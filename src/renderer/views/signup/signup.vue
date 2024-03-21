@@ -1,24 +1,71 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAsyncData } from '@/api'
-import { displacementEncrypt } from '@/common/utils/encrypt'
+import { ElMessage } from 'element-plus'
 import intlTelCode from 'intl-tel-code'
+
+import { useAsyncData } from '@/api'
+import { useGlobal } from '@/store'
+import { displacementEncrypt } from '@/common/utils/encrypt'
+
+import sendCode from '@/components/sendCode.vue'
+
 const account = ref('')
-const phonecode = ref('')
+const smsCode = ref('')
 const password = ref('')
-const checked1 = ref(false)
+const countryCode = ref('86')
+
 // router钩子，返回路由器实例
 const router = useRouter()
-console.log('intlTelCode==>', intlTelCode)
-// 注册
-const onSignup = () => {
-	const reData = {
-		userName: displacementEncrypt(account.value),
-		password: password.value,
+
+const onSignup = async () => {
+	// 注册
+	const phoneNumberRegex = /^\d{10,12}$/
+	if (!phoneNumberRegex.test(account.value)) {
+		//判断手机号是否合法
+		ElMessage.error('手机号格式不正确，请重新输入！')
+		return
 	}
-	let sss = useAsyncData('userLoginByChainless', reData)
-	console.log(sss)
+	if (smsCode.value.length !== 6) {
+		//判断验证码是否是6位
+		ElMessage.error('验证码不正确，请重新输入！')
+		return
+	}
+	if (password.value.length < 6) {
+		//判断密码是否合法
+		ElMessage.error('至少6位密码，请重新输入！')
+		return
+	}
+	const reData = {
+		countryCode: countryCode.value,
+		userAccount: displacementEncrypt(account.value),
+		userPassWord: password.value,
+		smsCode: smsCode.value,
+	}
+	let registerObj = await useAsyncData('userRegisterByChainless', reData)
+	console.log('registerObj===>', registerObj)
+	if (registerObj.data.resultCode == 200) {
+		ElMessage({
+			message: registerObj.data.resultDesc,
+			type: 'success',
+		})
+
+		//注册成功，存储token及用户信息
+		const { state: global, updateState } = useGlobal()
+		let newGlobal = Object.assign({}, global)
+		newGlobal.token = registerObj.data.content.token
+		newGlobal.refreshToken = registerObj.data.content.refreshToken
+		newGlobal.userInfo = registerObj.data.content.data
+		updateState(newGlobal)
+
+		//跳转首页
+		router.push({ name: home })
+	} else {
+		ElMessage({
+			message: registerObj.data.resultDesc,
+			type: 'warning',
+		})
+	}
 }
 </script>
 
@@ -26,24 +73,30 @@ const onSignup = () => {
 	<div class="P-login">
 		<p class="app-name">CLChat</p>
 		<div class="ipt-con">
-			<el-input v-model="account" placeholder="请输入手机号">
+			<el-input v-model="account" maxlength="11" placeholder="请输入手机号">
 				<template #prefix>
 					<el-icon><Iphone /></el-icon>
+					<el-select v-model="countryCode" size="small" placeholder="Select" style="width: 60px">
+						<el-option v-for="item in intlTelCode" :key="item.code" :label="item.code" :value="item.code">
+							<span style="float: left">{{ `+${item.code}` }}</span>
+							<span style="float: right; color: var(--el-text-color-secondary); font-size: 13px">{{ item.cn }}</span>
+						</el-option>
+					</el-select>
 				</template>
 			</el-input>
 		</div>
 		<div class="ipt-con">
-			<el-input v-model="phonecode" max="6" placeholder="请输入验证码">
+			<el-input v-model="smsCode" maxlength="6" placeholder="请输入验证码">
 				<template #prefix>
 					<el-icon><Message /></el-icon>
 				</template>
 				<template #suffix>
-					<el-button type="warning">发送验证码</el-button>
+					<send-code :phone="account" :type="1" :countryCode="countryCode"></send-code>
 				</template>
 			</el-input>
 		</div>
 		<div class="ipt-con">
-			<el-input v-model="password" type="password" placeholder="新密码" show-password>
+			<el-input v-model="password" type="password" placeholder="请输入至少6位新密码" show-password>
 				<template #prefix>
 					<el-icon><Unlock /></el-icon>
 				</template>
@@ -51,10 +104,6 @@ const onSignup = () => {
 		</div>
 		<div class="ipt-con">
 			<el-button style="width: 100%" @click="onSignup">注册</el-button>
-		</div>
-		<div class="ipt-con">
-			<el-checkbox v-model="checked1"></el-checkbox>
-			<p>我已阅读并同意私米<a href="">《用户服务协议》</a>、<a href="">《隐私政策》</a>并清楚的了解私米的使用条例</p>
 		</div>
 	</div>
 </template>

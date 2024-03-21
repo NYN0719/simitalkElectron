@@ -10,13 +10,13 @@ const checked1 = ref(false)
 const router = useRouter()
 
 // 登录
-const onLogin = () => {
+const onLogin = async () => {
 	const reData = {
 		userName: displacementEncrypt(account.value),
 		password: password.value,
 	}
-	let sss = useAsyncData('userLoginByChainless', reData)
-	console.log(sss)
+	let loginObj = await useAsyncData('userLoginByChainless', reData)
+	console.log('loginObj===>', loginObj)
 }
 
 const toPath = path => {

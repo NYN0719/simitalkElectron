@@ -8,7 +8,6 @@ const key = 'PRooC73BjLKokdQF'
  * @returns {string}
  */
 function generateSignature(params, token, timestamp) {
-	console.log(params)
 	// 参数按照字母顺序排序
 	const sortedParams = Object.keys(params)
 		.sort()
@@ -29,7 +28,6 @@ function generateSignature(params, token, timestamp) {
 		paramString += `${token}&`
 	}
 	paramString += `${timestamp}&${key}`
-	console.log('paramString==>', paramString)
 	return md5(paramString)
 }
 

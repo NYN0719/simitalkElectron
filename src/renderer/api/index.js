@@ -8,11 +8,9 @@ export function useAsyncData(type, args) {
 	return new Promise((resolve, reject) => {
 		axios(resFetchParam(fetchObj[type], args))
 			.then(res => {
-				console.log(res)
 				resolve(res)
 			})
 			.catch(e => {
-				console.log(e)
 				reject(e.message)
 			})
 	})
