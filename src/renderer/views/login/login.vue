@@ -3,8 +3,8 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAsyncData } from '@/api'
 import { displacementEncrypt } from '@/common/utils/encrypt'
-const account = ref('18800106053')
-const password = ref('923229780wc')
+const account = ref('')
+const password = ref('')
 const checked1 = ref(false)
 // router钩子，返回路由器实例
 const router = useRouter()
@@ -26,7 +26,7 @@ const toPath = path => {
 
 <template>
 	<div class="P-login">
-		<img src="../../assets/images/logo.png" class="logo" />
+		<img src="@/assets/images/logo.png" class="logo" />
 		<p class="app-name">CLChat</p>
 		<div class="ipt-con">
 			<el-input v-model="account" placeholder="账号">

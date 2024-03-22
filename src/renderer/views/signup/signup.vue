@@ -9,17 +9,24 @@ import { useGlobal } from '@/store'
 import { displacementEncrypt } from '@/common/utils/encrypt'
 
 import sendCode from '@/components/sendCode.vue'
+import privacyCheck from '@/components/privacycheck.vue'
 
 const account = ref('')
 const smsCode = ref('')
 const password = ref('')
 const countryCode = ref('86')
+const privacyChecked = ref(false)
 
 // router钩子，返回路由器实例
 const router = useRouter()
 
 const onSignup = async () => {
 	// 注册
+	if (!privacyChecked.value) {
+		//是否勾选了隐私协议
+		ElMessage.error('请勾选隐私协议和用户协议')
+		return
+	}
 	const phoneNumberRegex = /^\d{10,12}$/
 	if (!phoneNumberRegex.test(account.value)) {
 		//判断手机号是否合法
@@ -67,10 +74,15 @@ const onSignup = async () => {
 		})
 	}
 }
+
+const getPrivacyChecked = e => {
+	privacyChecked.value = e
+}
 </script>
 
 <template>
 	<div class="P-login">
+		<img src="@/assets/images/logo.png" class="logo" />
 		<p class="app-name">CLChat</p>
 		<div class="ipt-con">
 			<el-input v-model="account" maxlength="11" placeholder="请输入手机号">
@@ -105,6 +117,7 @@ const onSignup = async () => {
 		<div class="ipt-con">
 			<el-button style="width: 100%" @click="onSignup">注册</el-button>
 		</div>
+		<privacy-check @getPrivacyChecked="getPrivacyChecked"></privacy-check>
 	</div>
 </template>
 
