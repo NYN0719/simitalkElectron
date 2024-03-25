@@ -42,7 +42,4 @@ function countdown(second) {
 		<el-button type="warning" :text="isDisabled" :disabled="isDisabled" @click="sendCode">{{ btnText }}</el-button>
 	</div>
 </template>
-<style scoped lang="less">
-.sendcode {
-}
-</style>
+<style scoped lang="less"></style>

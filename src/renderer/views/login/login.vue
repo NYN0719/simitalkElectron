@@ -1,11 +1,16 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, inject } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+
 import { useAsyncData } from '@/api'
 import { displacementEncrypt } from '@/common/utils/encrypt'
+
+import privacyCheck from '@/components/privacycheck.vue'
 const account = ref('')
 const password = ref('')
-const checked1 = ref(false)
+const privacyChecked = ref(false)
+
 // router钩子，返回路由器实例
 const router = useRouter()
 
@@ -17,10 +22,42 @@ const onLogin = async () => {
 	}
 	let loginObj = await useAsyncData('userLoginByChainless', reData)
 	console.log('loginObj===>', loginObj)
+	if (loginObj.data.resultCode == '345') {
+		//未注册
+		showMyAlert()
+	} else if (loginObj.data.resultCode == '200') {
+		//跳转主页
+	} else {
+		ElMessage.error(loginObj.data.resultDesc)
+	}
 }
 
 const toPath = path => {
 	router.push({ name: path })
+}
+const getPrivacyChecked = e => {
+	privacyChecked.value = e
+}
+
+const popupData = ref({
+	popupTitle: '手机号未注册',
+	popupMessage: '我们没有查询到您的手机号请您根据 提示进行注册',
+	confirmText: '去注册',
+	callback: () => {
+		console.log(111)
+	},
+})
+const { showAlert } = inject('globalPopup')
+const showMyAlert = () => {
+	showAlert(
+		'这是一个全局提示框',
+		() => {
+			console.log('用户点击了确认')
+		},
+		() => {
+			console.log('用户点击了取消')
+		}
+	)
 }
 </script>
 
@@ -53,10 +90,7 @@ const toPath = path => {
 				忘记密码？
 			</el-button>
 		</div>
-		<div class="ipt-con">
-			<el-checkbox v-model="checked1"></el-checkbox>
-			<p>我已阅读并同意私米<a href="">《用户服务协议》</a>、<a href="">《隐私政策》</a>并清楚的了解私米的使用条例</p>
-		</div>
+		<privacy-check @getPrivacyChecked="getPrivacyChecked"></privacy-check>
 	</div>
 </template>
 
