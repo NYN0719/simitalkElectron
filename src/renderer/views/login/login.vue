@@ -3,6 +3,7 @@ import { ref, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
+import { useGlobal } from '@/store'
 import { useAsyncData } from '@/api'
 import { displacementEncrypt } from '@/common/utils/encrypt'
 
@@ -22,13 +23,20 @@ const onLogin = async () => {
 	}
 	let loginObj = await useAsyncData('userLoginByChainless', reData)
 	console.log('loginObj===>', loginObj)
-	if (loginObj.data.resultCode == '345') {
+	if (loginObj.resultCode == '345') {
 		//未注册
 		showMyAlert()
-	} else if (loginObj.data.resultCode == '200') {
-		//跳转主页
+	} else if (loginObj.resultCode == '200') {
+		//登录成功，存储token及用户信息 跳转主页
+		const { state: global, updateState } = useGlobal()
+		let newGlobal = Object.assign({}, global)
+		newGlobal.token = loginObj.content.token
+		newGlobal.refreshToken = loginObj.content.refreshToken
+		newGlobal.userInfo = loginObj.content.data
+		updateState(newGlobal)
+		router.push({ name: 'home', replace: true })
 	} else {
-		ElMessage.error(loginObj.data.resultDesc)
+		ElMessage.error(loginObj.resultDesc)
 	}
 }
 
@@ -39,14 +47,14 @@ const getPrivacyChecked = e => {
 	privacyChecked.value = e
 }
 
-const popupData = ref({
-	popupTitle: '手机号未注册',
-	popupMessage: '我们没有查询到您的手机号请您根据 提示进行注册',
-	confirmText: '去注册',
-	callback: () => {
-		console.log(111)
-	},
-})
+// const popupData = ref({
+// 	popupTitle: '手机号未注册',
+// 	popupMessage: '我们没有查询到您的手机号请您根据 提示进行注册',
+// 	confirmText: '去注册',
+// 	callback: () => {
+// 		console.log(111)
+// 	},
+// })
 const { showAlert } = inject('globalPopup')
 const showMyAlert = () => {
 	showAlert(

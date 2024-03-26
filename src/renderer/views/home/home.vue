@@ -1,8 +1,10 @@
 <script setup>
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import { useAsyncData } from '@/api'
 import { displacementEncrypt } from '@/common/utils/encrypt'
+
 // router钩子，返回路由器实例
 const router = useRouter()
 
@@ -37,17 +39,7 @@ const getElectronVersion = () => {
 }
 
 //接口测试
-function test() {
-	const reData = {
-		countryCode: '86',
-		userAccount: displacementEncrypt('18800106053'),
-		userNick: '',
-		userPassWord: '923229780wc',
-		smsCode: '111111',
-	}
-	let sss = useAsyncData('userRegisterByChainless', reData)
-	console.log(sss)
-}
+function test() {}
 </script>
 
 <template>
@@ -60,7 +52,7 @@ function test() {
 			<el-button type="primary" @click="getElectronVersion">查看Electron版本</el-button>
 		</div>
 		<div class="ipt-con">
-			<el-button @click="test">组件外跳转</el-button>
+			<el-button @click="test">测试按钮</el-button>
 		</div>
 		<div class="ipt-con">
 			<el-button @click="goto('/login')">返回登录</el-button>

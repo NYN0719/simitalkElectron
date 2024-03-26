@@ -51,18 +51,18 @@ const onSignup = async () => {
 	}
 	let registerObj = await useAsyncData('userRegisterByChainless', reData)
 	console.log('registerObj===>', registerObj)
-	if (registerObj.data.resultCode == 200) {
+	if (registerObj.resultCode == 200) {
 		ElMessage({
-			message: registerObj.data.resultDesc,
+			message: registerObj.resultDesc,
 			type: 'success',
 		})
 
 		//注册成功，存储token及用户信息
 		const { state: global, updateState } = useGlobal()
 		let newGlobal = Object.assign({}, global)
-		newGlobal.token = registerObj.data.content.token
-		newGlobal.refreshToken = registerObj.data.content.refreshToken
-		newGlobal.userInfo = registerObj.data.content.data
+		newGlobal.token = registerObj.content.token
+		newGlobal.refreshToken = registerObj.content.refreshToken
+		newGlobal.userInfo = registerObj.content.data
 		updateState(newGlobal)
 
 		//跳转首页

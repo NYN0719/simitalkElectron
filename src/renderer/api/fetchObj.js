@@ -20,4 +20,10 @@ export default {
 		method: 'post',
 		url: baseUrl + '/v1/user/sendSmsCodeByChainless',
 	},
+	userRefreshToken: {
+		// 刷新token
+		method: 'post',
+		url: baseUrl + '/v1/user/refreshToken',
+	},
+	// 以上五个请求不需要token
 }
