@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import { useAsyncData } from '@/api'
-import { displacementEncrypt } from '@/common/utils/encrypt'
+import { useGlobal } from '@/store'
 
 // router钩子，返回路由器实例
 const router = useRouter()
@@ -39,7 +39,15 @@ const getElectronVersion = () => {
 }
 
 //接口测试
-function test() {}
+async function test() {
+	const { state: global } = useGlobal()
+	const reData = {
+		userId: global.userInfo.id,
+		userSex: 1,
+	}
+	const userUpdateUserSexObj = await useAsyncData('userUpdateUserSex', reData)
+	console.log('userUpdateUserSexObj==>', userUpdateUserSexObj)
+}
 </script>
 
 <template>

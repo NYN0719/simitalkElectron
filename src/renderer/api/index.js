@@ -12,6 +12,7 @@ export function useAsyncData(type, args) {
 				switch (res.data.resultCode) {
 					case '401':
 						refreshToken()
+						// useAsyncData(type, args)
 						break
 					default:
 						resolve(res.data)
@@ -27,11 +28,12 @@ function resFetchParam(params, args) {
 	const { state: global } = useGlobal()
 	const timestamp = new Date().getTime()
 	let newArgs = Object.assign({}, args)
+	let Authorization = global.token ? `Bearer ${global.token}` : ''
 	function handleHeaders() {
 		return {
 			timestamp,
-			signature: generateSignature(newArgs, global.token, timestamp),
-			Authorization: global.token,
+			signature: generateSignature(newArgs, Authorization, timestamp),
+			Authorization,
 			'App-Version': global.appVersion,
 		}
 	}

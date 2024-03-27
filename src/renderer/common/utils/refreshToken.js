@@ -2,22 +2,25 @@ import router from '@/router'
 import { useGlobal } from '@/store'
 import { useAsyncData } from '@/api'
 
-const refreshToken = async () => {
-	//刷新访问token
-	const { state: global, updateState } = useGlobal()
-	let newGlobal = Object.assign({}, global)
-	if (judgeRefreshToken(newGlobal.refreshToken)) {
-		const reData = {
-			token: newGlobal.refreshToken,
+const refreshToken = () => {
+	return new Promise(async (resolve, reject) => {
+		//刷新访问token
+		const { state: global, updateState } = useGlobal()
+		let newGlobal = Object.assign({}, global)
+		if (judgeRefreshToken(newGlobal.refreshToken)) {
+			const reData = {
+				token: newGlobal.refreshToken,
+			}
+			let refreshTokenObj = await useAsyncData('userRefreshToken', reData)
+			newGlobal.token = refreshTokenObj.content.token
+			newGlobal.refreshToken = refreshTokenObj.content.refreshToken
+			updateState(newGlobal)
+			resolve(newGlobal)
+		} else {
+			//去登录
+			router.push({ name: 'login', replace: true })
 		}
-		let refreshTokenObj = await useAsyncData('userRefreshToken', reData)
-		newGlobal.token = refreshTokenObj.content.token
-		newGlobal.refreshToken = refreshTokenObj.content.refreshToken
-		updateState(newGlobal)
-	} else {
-		//去登录
-		router.push({ name: 'login', replace: true })
-	}
+	})
 }
 
 function judgeRefreshToken(token) {

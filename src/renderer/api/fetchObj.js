@@ -26,4 +26,9 @@ export default {
 		url: baseUrl + '/v1/user/refreshToken',
 	},
 	// 以上五个请求不需要token
+	userUpdateUserSex: {
+		// 更新用户性别
+		method: 'post',
+		url: baseUrl + '/v1/user/updateUserSex',
+	},
 }

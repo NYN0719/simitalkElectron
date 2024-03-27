@@ -8,8 +8,8 @@ import { useAsyncData } from '@/api'
 import { displacementEncrypt } from '@/common/utils/encrypt'
 
 import privacyCheck from '@/components/privacycheck.vue'
-const account = ref('')
-const password = ref('')
+const account = ref('18800106053')
+const password = ref('923229780wc')
 const privacyChecked = ref(false)
 
 // router钩子，返回路由器实例
@@ -34,6 +34,7 @@ const onLogin = async () => {
 		newGlobal.refreshToken = loginObj.content.refreshToken
 		newGlobal.userInfo = loginObj.content.data
 		updateState(newGlobal)
+		console.log('newGlobal==>', newGlobal)
 		router.push({ name: 'home', replace: true })
 	} else {
 		ElMessage.error(loginObj.resultDesc)
@@ -55,17 +56,17 @@ const getPrivacyChecked = e => {
 // 		console.log(111)
 // 	},
 // })
-const { showAlert } = inject('globalPopup')
+// const { showAlert } = inject('globalPopup')
 const showMyAlert = () => {
-	showAlert(
-		'这是一个全局提示框',
-		() => {
-			console.log('用户点击了确认')
-		},
-		() => {
-			console.log('用户点击了取消')
-		}
-	)
+	// showAlert(
+	// 	'这是一个全局提示框',
+	// 	() => {
+	// 		console.log('用户点击了确认')
+	// 	},
+	// 	() => {
+	// 		console.log('用户点击了取消')
+	// 	}
+	// )
 }
 </script>
 
