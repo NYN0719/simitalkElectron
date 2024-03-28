@@ -6,8 +6,6 @@ import { useGlobal } from '@/store'
 
 const router = useRouter()
 const { state: global } = useGlobal()
-console.log(global)
-console.log(global.token)
 if (global.token && global.refreshToken) {
 	//
 	router.push({ name: 'home', replace: true })

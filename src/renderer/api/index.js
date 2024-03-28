@@ -5,9 +5,65 @@ import { generateSignature } from '@/common/utils'
 import { useGlobal } from '@/store'
 import refreshToken from '@/common/utils/refreshToken.js'
 
+let isRefreshing = false
+let subscribers = []
+
+const $axios = axios.create({
+	baseURL: 'http://192.168.1.21:18005',
+	timeout: 10000,
+})
+$axios.interceptors.response.use(
+	response => {
+		return response
+	},
+	async error => {
+		console.log('error===>', error)
+		const originalRequest = error.config
+
+		if (error.response && error.data.resultCode == 401 && !originalRequest._retry) {
+			if (isRefreshing) {
+				// 等待刷新完成后重新发送请求
+				return new Promise(resolve => {
+					subscribeTokenRefresh(() => {
+						originalRequest._retry = true
+						resolve($axios(originalRequest))
+					})
+				})
+			}
+
+			isRefreshing = true
+			originalRequest._retry = true
+
+			try {
+				// 发送请求刷新访问令牌
+				const refreshTokenObj = await refreshToken()
+				console.log('refreshTokenObj===>', refreshTokenObj)
+				// 将所有待重新发送的请求重新发送
+				onRrefreshed(newAccessToken)
+				return $axios(originalRequest)
+			} catch (refreshError) {
+				return Promise.reject(refreshError)
+			} finally {
+				isRefreshing = false
+			}
+		}
+
+		return Promise.reject(error)
+	}
+)
+
+function subscribeTokenRefresh(callback) {
+	subscribers.push(callback)
+}
+
+function onRrefreshed(newAccessToken) {
+	subscribers.forEach(callback => callback(newAccessToken))
+	subscribers = []
+}
+
 export function useAsyncData(type, args) {
 	return new Promise((resolve, reject) => {
-		axios(resFetchParam(fetchObj[type], args))
+		$axios(resFetchParam(fetchObj[type], args))
 			.then(res => {
 				switch (res.data.resultCode) {
 					case '401':
