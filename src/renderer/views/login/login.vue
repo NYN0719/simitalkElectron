@@ -1,22 +1,47 @@
 <script setup>
-import { ref, inject } from 'vue'
+import { ref, getCurrentInstance } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
 
 import { useGlobal } from '@/store'
 import { useAsyncData } from '@/api'
 import { displacementEncrypt } from '@/common/utils/encrypt'
-
 import privacyCheck from '@/components/privacycheck.vue'
-const account = ref('18800106053')
-const password = ref('923229780wc')
-const privacyChecked = ref(false)
 
 // router钩子，返回路由器实例
 const router = useRouter()
 
+const { proxy } = getCurrentInstance()
+const $message = proxy?.$message
+// 手机号
+const account = ref('18800106053')
+// 密码
+const password = ref('923229780wc')
+//是否勾选隐私协议
+const privacyChecked = ref(false)
+//弹窗是否展示
+const dialogVisible = ref(false)
+// 弹窗展示内容
+const popupData = ref({
+	popupTitle: '手机号未注册',
+	popupMessage: '我们没有查询到您的手机号请您根据 提示进行注册',
+	confirmText: '去注册',
+	callback: () => {
+		router.push({ name: 'signup' })
+	},
+})
+
 // 登录
 const onLogin = async () => {
+	if (!privacyChecked.value) {
+		$message.error('请勾选隐私协议和用户协议')
+		return
+	}
+	const phoneNumberRegex = /^\d{10,12}$/
+	if (!phoneNumberRegex.test(account.value)) {
+		//判断手机号是否合法
+		$message.error('手机号格式不正确，请重新输入！')
+		return
+	}
 	const reData = {
 		userName: displacementEncrypt(account.value),
 		password: password.value,
@@ -25,7 +50,7 @@ const onLogin = async () => {
 	console.log('loginObj===>', loginObj)
 	if (loginObj.resultCode == '345') {
 		//未注册
-		showMyAlert()
+		dialogVisible.value = true
 	} else if (loginObj.resultCode == '200') {
 		//登录成功，存储token及用户信息 跳转主页
 		const { state: global, updateState } = useGlobal()
@@ -37,7 +62,7 @@ const onLogin = async () => {
 		console.log('newGlobal==>', newGlobal)
 		router.push({ name: 'home', replace: true })
 	} else {
-		ElMessage.error(loginObj.resultDesc)
+		$message.error(loginObj.resultDesc)
 	}
 }
 
@@ -46,27 +71,6 @@ const toPath = path => {
 }
 const getPrivacyChecked = e => {
 	privacyChecked.value = e
-}
-
-// const popupData = ref({
-// 	popupTitle: '手机号未注册',
-// 	popupMessage: '我们没有查询到您的手机号请您根据 提示进行注册',
-// 	confirmText: '去注册',
-// 	callback: () => {
-// 		console.log(111)
-// 	},
-// })
-// const { showAlert } = inject('globalPopup')
-const showMyAlert = () => {
-	// showAlert(
-	// 	'这是一个全局提示框',
-	// 	() => {
-	// 		console.log('用户点击了确认')
-	// 	},
-	// 	() => {
-	// 		console.log('用户点击了取消')
-	// 	}
-	// )
 }
 </script>
 
@@ -92,14 +96,25 @@ const showMyAlert = () => {
 			<el-button style="width: 100%" @click="onLogin">登录</el-button>
 		</div>
 		<div class="ipt-con">
-			<el-button text @click="toPath('signup')">注册</el-button>
+			<el-button link @click="toPath('signup')">注册</el-button>
 		</div>
 		<div class="ipt-con">
-			<el-button text tag="a" href="https://github.com/element-plus/element-plus" target="_blank" rel="noopener noreferrer">
+			<el-button link @click="toPath('signup')">
 				忘记密码？
 			</el-button>
 		</div>
 		<privacy-check @getPrivacyChecked="getPrivacyChecked"></privacy-check>
+		<el-dialog v-model="dialogVisible" :title="popupData.popupTitle">
+			<span>{{ popupData.popupMessage }}</span>
+			<template #footer>
+				<div class="dialog-footer">
+					<el-button @click="dialogVisible = false">取消</el-button>
+					<el-button type="primary" @click="popupData.callback">
+						{{ popupData.confirmText }}
+					</el-button>
+				</div>
+			</template>
+		</el-dialog>
 	</div>
 </template>
 

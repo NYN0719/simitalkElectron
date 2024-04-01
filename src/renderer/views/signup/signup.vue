@@ -1,7 +1,6 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, getCurrentInstance } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
 import intlTelCode from 'intl-tel-code'
 
 import { useAsyncData } from '@/api'
@@ -11,6 +10,8 @@ import { displacementEncrypt } from '@/common/utils/encrypt'
 import sendCode from '@/components/sendCode.vue'
 import privacyCheck from '@/components/privacycheck.vue'
 
+const { proxy } = getCurrentInstance()
+const $message = proxy?.$message
 const account = ref('')
 const smsCode = ref('')
 const password = ref('')
@@ -24,23 +25,23 @@ const onSignup = async () => {
 	// 注册
 	if (!privacyChecked.value) {
 		//是否勾选了隐私协议
-		ElMessage.error('请勾选隐私协议和用户协议')
+		$message.error('请勾选隐私协议和用户协议')
 		return
 	}
 	const phoneNumberRegex = /^\d{10,12}$/
 	if (!phoneNumberRegex.test(account.value)) {
 		//判断手机号是否合法
-		ElMessage.error('手机号格式不正确，请重新输入！')
+		$message.error('手机号格式不正确，请重新输入！')
 		return
 	}
 	if (smsCode.value.length !== 6) {
 		//判断验证码是否是6位
-		ElMessage.error('验证码不正确，请重新输入！')
+		$message.error('验证码不正确，请重新输入！')
 		return
 	}
 	if (password.value.length < 6) {
-		//判断密码是否合法
-		ElMessage.error('至少6位密码，请重新输入！')
+		//判断密码是否合法w
+		$message.error('至少6位密码，请重新输入！')
 		return
 	}
 	const reData = {
@@ -52,7 +53,7 @@ const onSignup = async () => {
 	let registerObj = await useAsyncData('userRegisterByChainless', reData)
 	console.log('registerObj===>', registerObj)
 	if (registerObj.resultCode == 200) {
-		ElMessage({
+		$message({
 			message: registerObj.resultDesc,
 			type: 'success',
 		})
@@ -68,7 +69,7 @@ const onSignup = async () => {
 		//跳转首页
 		router.push({ name: home })
 	} else {
-		ElMessage({
+		$message({
 			message: registerObj.data.resultDesc,
 			type: 'warning',
 		})

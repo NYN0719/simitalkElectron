@@ -18,5 +18,8 @@ const privacyCheckChange = e => {
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	p {
+		color: #fff;
+	}
 }
 </style>
