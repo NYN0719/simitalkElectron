@@ -4,6 +4,7 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { readDir } from './readDir'
 import { getElectronVersion } from './version'
+import { socketDemo } from './socket'
 
 function createWindow() {
 	// Create the browser window.
@@ -20,6 +21,9 @@ function createWindow() {
 			webSecurity: false,
 			// 禁止build环境使用DevTool
 			devTools: is.dev ? true : false,
+			// 允许使用 Node.js 模块
+			nodeIntegration: true,
+			nodeIntegrationInWorker: true,
 		},
 	})
 
@@ -108,3 +112,4 @@ if (!gotTheLock) {
 // 但是由于Vite的机制，打包的时候会忽略require()，因此只能通过import方式来引入外部方法。
 ipcMain.on('readDir', readDir)
 ipcMain.handle('getElectronVersion', getElectronVersion)
+ipcMain.handle('socketDemo', socketDemo)
