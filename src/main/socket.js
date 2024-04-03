@@ -1,33 +1,40 @@
-const net = require('net')
+const WebSocket = require('ws')
 
-export function socketDemo() {
-	console.log(111111)
-	// 创建一个 socket 连接到指定的地址和端口
-	const socket = net.createConnection({
-		host: '192.168.1.21',
-		port: 18998,
-	})
+// 指定主机和端口
+const host = '111.193.48.174'
+const port = 8198
+function createWebSocket(event, config) {
+	console.log(config)
+	// 创建一个WebSocket实例
+	const ws = new WebSocket(`ws://${host}:${port}`, config)
 
-	// 监听连接成功的事件
-	socket.on('connect', () => {
-		console.log('Connected to server!')
+	// 当连接建立时触发
+	ws.on('open', function open() {
+		console.log('WebSocket open.')
 
 		// 发送消息到服务器
-		socket.write('Hello, server! This is client.')
+		ws.send('Hello Server!')
 	})
 
-	// 监听接收到服务器消息的事件
-	socket.on('data', data => {
-		console.log('Received data from server:', data.toString())
+	// 当接收到消息时触发
+	ws.on('message', function incoming(message) {
+		console.log('get message :', message)
 	})
 
-	// 监听连接关闭的事件
-	socket.on('close', () => {
-		console.log('Connection closed.')
+	// 当发生错误时触发
+	ws.on('error', function error(error) {
+		console.error('WebSocket error :', error)
 	})
 
-	// 监听连接错误的事件
-	socket.on('error', error => {
-		console.error('Socket error:', error.message)
+	// 当连接关闭时触发
+	ws.on('close', function close() {
+		console.log('WebSocket close.')
+	})
+
+	// 当连接断开时触发
+	ws.on('disconnect', function disconnect() {
+		console.log('WebSocket disconnect.')
 	})
 }
+
+export { createWebSocket }

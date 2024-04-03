@@ -9,7 +9,7 @@ let isRefreshing = false
 let subscribers = []
 
 const $axios = axios.create({
-	baseURL: 'http://192.168.1.21:18005',
+	baseURL: 'http://111.193.48.174:8199',
 	timeout: 10000,
 })
 $axios.interceptors.response.use(

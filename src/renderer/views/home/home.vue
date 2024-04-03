@@ -3,8 +3,10 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
+
 import { useAsyncData } from '@/api'
 import { useGlobal } from '@/store'
+import { generateSignature } from '@/common/utils'
 
 import chatListItem from '@/components/chatListItem.vue'
 // router钩子，返回路由器实例
@@ -42,12 +44,18 @@ const getElectronVersion = () => {
 
 //测试socket
 const testSocket = () => {
-	ipcRenderer.invoke('socketDemo').then(result => {
-		console.log(result)
-		// ElMessageBox.alert(result, 'Electron版本号', {
-		// 	confirmButtonText: 'OK',
-		// })
-	})
+	const { state: global } = useGlobal()
+	const timestamp = new Date().getTime()
+	let Authorization = global.token ? `Bearer ${global.token}` : ''
+	const config = {
+		headers: {
+			timestamp,
+			signature: generateSignature({}, Authorization, timestamp),
+			Authorization,
+		},
+	}
+	console.log('config==>', config)
+	ipcRenderer.send('createWebSocket', config)
 }
 
 //接口测试
