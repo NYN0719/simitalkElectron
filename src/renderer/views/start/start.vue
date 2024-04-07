@@ -1,17 +1,33 @@
 <!-- 判断是否登录 两个token是否失效， -->
 <script setup>
-import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useGlobal } from '@/store'
+import { getState } from '@/store'
+import judgeRefreshToken from '@/common/utils/judgeToken'
+import refreshToken from '@/common/utils/refreshToken'
+import getHeader from '@/common/utils/getHeader'
 
+const { ipcRenderer } = window.electron
 const router = useRouter()
-const { state: global } = useGlobal()
-if (global.token && global.refreshToken) {
-	//
-	router.push({ name: 'home', replace: true })
-} else {
-	router.push({ name: 'login', replace: true })
+
+const checkToken = async () => {
+	const global = await getState()
+	console.log('global===>', global)
+	if (judgeRefreshToken(global.token)) {
+		//访问token已过期
+		const refreshTokenObj = await refreshToken()
+		console.log('refreshTokenObj==>', refreshTokenObj)
+	} else {
+		router.push({ name: 'home', replace: true })
+	}
 }
+
+//测试socket
+const testSocket = async () => {
+	const headers = await getHeader({}, 'socket')
+	ipcRenderer.send('createWebSocket', { headers })
+}
+testSocket()
+checkToken()
 </script>
 <template>
 	<div class="start">

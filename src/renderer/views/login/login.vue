@@ -2,7 +2,7 @@
 import { ref, getCurrentInstance } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { useGlobal } from '@/store'
+import { setState, getState } from '@/store'
 import { useAsyncData } from '@/api'
 import { displacementEncrypt } from '@/common/utils/encrypt'
 import privacyCheck from '@/components/privacycheck.vue'
@@ -47,19 +47,17 @@ const onLogin = async () => {
 		password: password.value,
 	}
 	let loginObj = await useAsyncData('userLoginByChainless', reData)
-	console.log('loginObj===>', loginObj)
 	if (loginObj.resultCode == '345') {
 		//未注册
 		dialogVisible.value = true
 	} else if (loginObj.resultCode == '200') {
 		//登录成功，存储token及用户信息 跳转主页
-		const { state: global, updateState } = useGlobal()
+		const global = await getState()
 		let newGlobal = Object.assign({}, global)
 		newGlobal.token = loginObj.content.token
 		newGlobal.refreshToken = loginObj.content.refreshToken
 		newGlobal.userInfo = loginObj.content.data
-		updateState(newGlobal)
-		console.log('newGlobal==>', newGlobal)
+		setState(newGlobal)
 		router.push({ name: 'home', replace: true })
 	} else {
 		$message.error(loginObj.resultDesc)
@@ -99,9 +97,7 @@ const getPrivacyChecked = e => {
 			<el-button link @click="toPath('signup')">注册</el-button>
 		</div>
 		<div class="ipt-con">
-			<el-button link @click="toPath('signup')">
-				忘记密码？
-			</el-button>
+			<el-button link @click="toPath('signup')"> 忘记密码？ </el-button>
 		</div>
 		<privacy-check @getPrivacyChecked="getPrivacyChecked"></privacy-check>
 		<el-dialog v-model="dialogVisible" :title="popupData.popupTitle">

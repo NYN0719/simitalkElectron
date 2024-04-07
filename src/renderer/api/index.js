@@ -1,17 +1,17 @@
 // finish
 import axios from 'axios'
 import fetchObj from './fetchObj.js'
-import { generateSignature } from '@/common/utils'
-import { useGlobal } from '@/store'
-import refreshToken from '@/common/utils/refreshToken.js'
+import getHeader from '@/common/utils/getHeader'
+import refreshToken from '@/common/utils/refreshToken'
 
 let isRefreshing = false
 let subscribers = []
 
 const $axios = axios.create({
-	baseURL: 'http://111.193.48.174:8199',
+	baseURL: 'http://192.168.1.21:18005',
 	timeout: 10000,
 })
+
 $axios.interceptors.response.use(
 	response => {
 		return response
@@ -62,17 +62,11 @@ function onRrefreshed(newAccessToken) {
 }
 
 export function useAsyncData(type, args) {
-	return new Promise((resolve, reject) => {
-		$axios(resFetchParam(fetchObj[type], args))
+	return new Promise(async (resolve, reject) => {
+		const resFetch = await resFetchParam(fetchObj[type], args)
+		$axios(resFetch)
 			.then(res => {
-				switch (res.data.resultCode) {
-					case '401':
-						refreshToken()
-						// useAsyncData(type, args)
-						break
-					default:
-						resolve(res.data)
-				}
+				resolve(res.data)
 			})
 			.catch(e => {
 				reject(e.message)
@@ -80,26 +74,16 @@ export function useAsyncData(type, args) {
 	})
 }
 
-function resFetchParam(params, args) {
-	const { state: global } = useGlobal()
-	const timestamp = new Date().getTime()
+async function resFetchParam(params, args) {
 	let newArgs = Object.assign({}, args)
-	let Authorization = global.token ? `Bearer ${global.token}` : ''
-	function handleHeaders() {
-		return {
-			timestamp,
-			signature: generateSignature(newArgs, Authorization, timestamp),
-			Authorization,
-			'App-Version': global.appVersion,
-		}
-	}
+	const header = await getHeader(newArgs, 'api')
 	function handleParams() {
 		const formData = new FormData()
 		for (let i in newArgs) {
 			formData.append(i, newArgs[i])
 		}
 		params.data = formData
-		params.headers = handleHeaders()
+		params.headers = header
 	}
 	handleParams()
 	return params

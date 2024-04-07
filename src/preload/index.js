@@ -10,6 +10,11 @@ const api = {
 			callback(event, result)
 		})
 	},
+	getStateReply: callback => {
+		ipcRenderer.once('getState-reply', (event, result) => {
+			callback(event, result)
+		})
+	},
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

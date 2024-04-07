@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import intlTelCode from 'intl-tel-code'
 
 import { useAsyncData } from '@/api'
-import { useGlobal } from '@/store'
+import { setState, getState } from '@/store'
 import { displacementEncrypt } from '@/common/utils/encrypt'
 
 import sendCode from '@/components/sendCode.vue'
@@ -59,13 +59,14 @@ const onSignup = async () => {
 		})
 
 		//注册成功，存储token及用户信息
-		const { state: global, updateState } = useGlobal()
+		const global = await getState()
 		let newGlobal = Object.assign({}, global)
 		newGlobal.token = registerObj.content.token
 		newGlobal.refreshToken = registerObj.content.refreshToken
 		newGlobal.userInfo = registerObj.content.data
-		updateState(newGlobal)
-
+		setState(newGlobal)
+		//存储用户信息到本地localStorage
+		localStorage.setItem('global', JSON.stringify(newGlobal))
 		//跳转首页
 		router.push({ name: home })
 	} else {

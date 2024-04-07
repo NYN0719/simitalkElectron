@@ -5,8 +5,7 @@ import { ElMessageBox } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
 
 import { useAsyncData } from '@/api'
-import { useGlobal } from '@/store'
-import { generateSignature } from '@/common/utils'
+import { getState } from '@/store'
 
 import chatListItem from '@/components/chatListItem.vue'
 // router钩子，返回路由器实例
@@ -42,25 +41,9 @@ const getElectronVersion = () => {
 	})
 }
 
-//测试socket
-const testSocket = () => {
-	const { state: global } = useGlobal()
-	const timestamp = new Date().getTime()
-	let Authorization = global.token ? `Bearer ${global.token}` : ''
-	const config = {
-		headers: {
-			timestamp,
-			signature: generateSignature({}, Authorization, timestamp),
-			Authorization,
-		},
-	}
-	console.log('config==>', config)
-	ipcRenderer.send('createWebSocket', config)
-}
-
 //接口测试
 async function test() {
-	const { state: global } = useGlobal()
+	const global = await getState()
 	const reData = {
 		userId: global.userInfo.id,
 		userSex: 1,
@@ -107,7 +90,7 @@ const stopDrag = () => {
 	<div class="home">
 		<div class="sidebar" :style="{ width: `${sidebarWidth}px` }">
 			<div class="sidebar-top">
-				<el-icon @click="testSocket" class="el-icon-menu"><Expand /></el-icon>
+				<el-icon class="el-icon-menu"><Expand /></el-icon>
 				<el-input v-model="input" :prefix-icon="Search" class="sidebar-top-search" placeholder="Search" />
 			</div>
 			<ul class="chat-list">

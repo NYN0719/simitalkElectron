@@ -1,11 +1,11 @@
 import router from '@/router'
-import { useGlobal } from '@/store'
+import { setState, getState } from '@/store'
 import { useAsyncData } from '@/api'
 
 const refreshToken = () => {
 	return new Promise(async (resolve, reject) => {
 		//刷新访问token
-		const { state: global, updateState } = useGlobal()
+		const global = await getState()
 		let newGlobal = Object.assign({}, global)
 		if (judgeRefreshToken(newGlobal.refreshToken)) {
 			const reData = {
@@ -14,7 +14,7 @@ const refreshToken = () => {
 			let refreshTokenObj = await useAsyncData('userRefreshToken', reData)
 			newGlobal.token = refreshTokenObj.content.token
 			newGlobal.refreshToken = refreshTokenObj.content.refreshToken
-			updateState(newGlobal)
+			setState(newGlobal)
 			resolve(newGlobal)
 		} else {
 			//去登录
@@ -27,7 +27,6 @@ function judgeRefreshToken(token) {
 	//判断刷新token是否过期
 	if (token) {
 		const tokenArr = token.split('.')
-		console.log(tokenArr)
 		if (tokenArr && tokenArr[1]) {
 			const exp = atob(tokenArr[1])
 			const expObj = JSON.parse(exp)

@@ -1,23 +1,14 @@
-import { ref } from 'vue'
-import { defineStore } from 'pinia'
+const { ipcRenderer } = window.electron
+function setState(newGlobal) {
+	ipcRenderer.send('update-state', newGlobal)
+}
+function getState() {
+	return new Promise((resolve, reject) => {
+		ipcRenderer.send('get-state', arguments[0] || '')
+		window.api.getStateReply((event, result) => {
+			resolve(result)
+		})
+	})
+}
 
-export const useGlobal = defineStore('global', () => {
-	const isRouterLoading = ref(false) // 全局loading标志
-	const state = ref({
-		token: '',
-		appVersion: '2.1',
-	}) // 全局数据入口
-
-	function changeRouter() {
-		isRouterLoading.value = state
-	}
-	function updateState(param) {
-		state.value = param
-	}
-	return {
-		isRouterLoading,
-		changeRouter,
-		state,
-		updateState,
-	}
-})
+export { setState, getState }

@@ -1,19 +1,30 @@
+import { getState } from './ele-store'
 const WebSocket = require('ws')
 
 // 指定主机和端口
-const host = '111.193.48.174'
-const port = 8198
+// const host = '111.193.48.174'
+// const port = 18998
+
+const host = '192.168.1.21'
+const port = 18998
+let ws = null
+let socketIsOpen = false
+// 检查连接状态的函数
+function isWebSocketConnected() {
+	return ws.readyState === WebSocket.OPEN
+}
 function createWebSocket(event, config) {
-	console.log(config)
+	if (socketIsOpen) {
+		return
+	}
+	socketIsOpen = true
 	// 创建一个WebSocket实例
-	const ws = new WebSocket(`ws://${host}:${port}`, config)
+	ws = new WebSocket(`ws://${host}:${port}`, config)
 
 	// 当连接建立时触发
 	ws.on('open', function open() {
 		console.log('WebSocket open.')
-
-		// 发送消息到服务器
-		ws.send('Hello Server!')
+		//链接成功 发送上线和保持心跳
 	})
 
 	// 当接收到消息时触发
@@ -37,4 +48,10 @@ function createWebSocket(event, config) {
 	})
 }
 
-export { createWebSocket }
+function snedMessage(event, msg) {
+	if (socketIsOpen) {
+		ws.send(msg)
+	}
+}
+
+export { createWebSocket, snedMessage }

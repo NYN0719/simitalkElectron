@@ -5,6 +5,7 @@ import icon from '../../resources/icon.png?asset'
 import { readDir } from './readDir'
 import { getElectronVersion } from './version'
 import { createWebSocket } from './socket'
+import { updateState, getState } from './ele-store'
 
 function createWindow() {
 	// Create the browser window.
@@ -111,5 +112,9 @@ if (!gotTheLock) {
 // 以上英文注释是Electron官方的main.js注释，意思是通过require()来引入其他代码文件。
 // 但是由于Vite的机制，打包的时候会忽略require()，因此只能通过import方式来引入外部方法。
 ipcMain.on('readDir', readDir)
-ipcMain.on('createWebSocket', createWebSocket)
 ipcMain.handle('getElectronVersion', getElectronVersion)
+
+//以下为新增方法
+ipcMain.on('createWebSocket', createWebSocket)
+ipcMain.on('update-state', updateState)
+ipcMain.on('get-state', getState)

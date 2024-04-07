@@ -1,10 +1,5 @@
-import { useGlobal } from '@/store'
-
-const judgeRefreshToken = () => {
+const judgeRefreshToken = token => {
 	//判断访问token是否过期
-	const { state: global } = useGlobal()
-	let newGlobal = Object.assign({}, global)
-	const token = newGlobal.token
 	if (token) {
 		const tokenArr = token.split('.')
 		if (tokenArr && tokenArr[1]) {
