@@ -8,15 +8,18 @@ import { useAsyncData } from '@/api'
 import { getState } from '@/store'
 
 import chatListItem from '@/components/chatListItem.vue'
+import getHeader from '@/common/utils/getHeader'
 // router钩子，返回路由器实例
 const router = useRouter()
 
 const { ipcRenderer } = window.electron
 
-// 登录
-const goto = path => {
-	router.push(path)
+//连接socket
+const connectSocket = async () => {
+	const headers = await getHeader({}, 'socket')
+	ipcRenderer.send('createWebSocket', { headers })
 }
+connectSocket()
 
 // 读取目录文件列表
 const readDir = () => {

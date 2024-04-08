@@ -4,9 +4,7 @@ import { useRouter } from 'vue-router'
 import { getState } from '@/store'
 import judgeRefreshToken from '@/common/utils/judgeToken'
 import refreshToken from '@/common/utils/refreshToken'
-import getHeader from '@/common/utils/getHeader'
 
-const { ipcRenderer } = window.electron
 const router = useRouter()
 
 const checkToken = async () => {
@@ -16,17 +14,15 @@ const checkToken = async () => {
 		//访问token已过期
 		const refreshTokenObj = await refreshToken()
 		console.log('refreshTokenObj==>', refreshTokenObj)
+		if (refreshTokenObj.token && refreshTokenObj.refreshToken) {
+			router.push({ name: 'home', replace: true })
+		} else {
+			router.push({ name: 'login', replace: true })
+		}
 	} else {
 		router.push({ name: 'home', replace: true })
 	}
 }
-
-//测试socket
-const testSocket = async () => {
-	const headers = await getHeader({}, 'socket')
-	ipcRenderer.send('createWebSocket', { headers })
-}
-testSocket()
 checkToken()
 </script>
 <template>
