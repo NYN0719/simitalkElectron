@@ -11,6 +11,7 @@ import chatListItem from '@/components/chatListItem.vue'
 import getHeader from '@/common/utils/getHeader'
 // router钩子，返回路由器实例
 const router = useRouter()
+const searchText = ref('')
 
 const { ipcRenderer } = window.electron
 
@@ -47,6 +48,7 @@ const getElectronVersion = () => {
 //接口测试
 async function test() {
 	const global = await getState()
+	console.log('global==>', global)
 	const reData = {
 		userId: global.userInfo.id,
 		userSex: 1,
@@ -87,14 +89,23 @@ const stopDrag = () => {
 	document.removeEventListener('mouseup', stopDrag)
 	document.removeEventListener('touchend', stopDrag)
 }
+
+//openMenu
+const drawer = ref(false)
+const openMenu = () => {
+	drawer.value = true
+}
+const handleSelect = (key, keyPath) => {
+	console.log(key, keyPath)
+}
 </script>
 
 <template>
 	<div class="home">
 		<div class="sidebar" :style="{ width: `${sidebarWidth}px` }">
 			<div class="sidebar-top">
-				<el-icon class="el-icon-menu"><Expand /></el-icon>
-				<el-input v-model="input" :prefix-icon="Search" class="sidebar-top-search" placeholder="Search" />
+				<el-icon class="el-icon-menu" @click="openMenu"><Expand /></el-icon>
+				<el-input v-model="searchText" :prefix-icon="Search" class="sidebar-top-search" placeholder="Search" />
 			</div>
 			<ul class="chat-list">
 				<chatListItem v-for="item in 6" />
@@ -104,6 +115,39 @@ const stopDrag = () => {
 		<div class="main" :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }">
 			<p>Select a chat to start messaging</p>
 		</div>
+		<!-- 菜单组件 -->
+		<el-drawer v-model="drawer" direction="ltr" :with-header="false" class="menu-drawer">
+			<template #default>
+				<div class="menu-box">
+					<div class="userinfo">
+						<el-image class="img-head" src="https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg" fit="cover" />
+						<p class="username">十万个为什么</p>
+					</div>
+					<el-menu @select="handleSelect">
+						<el-menu-item index="1">
+							<el-icon><EditPen /></el-icon>
+							<span>编辑个人资料</span>
+						</el-menu-item>
+						<el-menu-item index="2">
+							<el-icon><Bell /></el-icon>
+							<span>通知提醒</span>
+						</el-menu-item>
+						<el-menu-item index="3">
+							<el-icon><SwitchButton /></el-icon>
+							<span>退出登录</span>
+						</el-menu-item>
+						<el-menu-item index="4">
+							<el-icon><setting /></el-icon>
+							<span>设置</span>
+						</el-menu-item>
+					</el-menu>
+				</div>
+			</template>
+			<template #footer>
+				<span>version:2.1.0</span>
+			</template>
+		</el-drawer>
+		<!-- 菜单组件 -->
 	</div>
 </template>
 
@@ -175,6 +219,36 @@ const stopDrag = () => {
 			font-size: 14px;
 			background-color: rgba(0, 0, 0, 0.3);
 		}
+	}
+	.menu-drawer {
+		.userinfo {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			justify-content: center;
+			width: 100%;
+			border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+			box-sizing: border-box;
+			padding: 16px;
+			.img-head {
+				width: 60px;
+				height: 60px;
+				border-radius: 50%;
+			}
+			.username {
+				color: #171717;
+				font-weight: 600;
+				font-size: 15px;
+				margin-top: 16px;
+			}
+		}
+	}
+}
+</style>
+<style>
+.menu-drawer {
+	.el-drawer__body {
+		padding: 0 !important;
 	}
 }
 </style>
