@@ -30,4 +30,19 @@ export default {
 		method: 'post',
 		url: '/v1/user/updateUserSex',
 	},
+	userAddFriend: {
+		// 根据userId请求添加好友
+		method: 'post',
+		url: '/v1/user/addFriend',
+	},
+	groupGetUserInfoOrChatByKeyWord: {
+		// 根据keyWord搜索好友,私密聊天室或者群
+		method: 'get',
+		url: '/v1/group/getUserInfoOrChatByKeyWord',
+	},
+	userUnreadmessagecount: {
+		// 获取未读的消息数量
+		method: 'get',
+		url: '/v2/user/unreadmessagecount',
+	},
 }

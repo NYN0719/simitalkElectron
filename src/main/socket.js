@@ -1,4 +1,5 @@
-import { getState } from './ele-store'
+import { store } from './ele-store'
+import { getRequestString } from './utils'
 const WebSocket = require('ws')
 
 // 指定主机和端口
@@ -25,11 +26,18 @@ function createWebSocket(event, config) {
 	ws.on('open', function open() {
 		console.log('WebSocket open.')
 		//链接成功 发送上线和保持心跳
+		let data = {
+			objectType: 100,
+			userId: store.get(`state.userInfo.id`),
+		}
+		const requestString = getRequestString(data)
+		ws.send(requestString)
 	})
 
 	// 当接收到消息时触发
 	ws.on('message', function incoming(message) {
-		console.log('get message :', message)
+		const messageString = message.toString()
+		console.log('get message :', messageString)
 	})
 
 	// 当发生错误时触发
@@ -54,4 +62,4 @@ function snedMessage(event, msg) {
 	}
 }
 
-export { createWebSocket, snedMessage }
+export { createWebSocket }

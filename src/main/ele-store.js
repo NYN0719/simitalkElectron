@@ -23,4 +23,4 @@ function updateState(event, data) {
 	store.set('state', data)
 }
 
-export { updateState, getState }
+export { store, updateState, getState }

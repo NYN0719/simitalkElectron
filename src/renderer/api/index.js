@@ -85,6 +85,26 @@ async function resFetchParam(params, args) {
 		params.data = formData
 		params.headers = header
 	}
-	handleParams()
+	function appendParamsToUrl() {
+		let queryString = ''
+		// 构建查询字符串
+		for (let key in newArgs) {
+			if (newArgs.hasOwnProperty(key)) {
+				if (queryString.length === 0) {
+					queryString += `?${key}=${encodeURIComponent(newArgs[key])}`
+				} else {
+					queryString += `&${key}=${encodeURIComponent(newArgs[key])}`
+				}
+			}
+		}
+		params.url = params.url + queryString
+		params.headers = header
+	}
+	if (params.method === 'post') {
+		handleParams()
+	} else if (params.method === 'get') {
+		appendParamsToUrl()
+	}
+
 	return params
 }

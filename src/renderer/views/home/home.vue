@@ -51,10 +51,10 @@ async function test() {
 	console.log('global==>', global)
 	const reData = {
 		userId: global.userInfo.id,
-		userSex: 1,
+		messageType: 8,
 	}
-	const userUpdateUserSexObj = await useAsyncData('userUpdateUserSex', reData)
-	console.log('userUpdateUserSexObj==>', userUpdateUserSexObj)
+	const userUnreadmessagecountObj = await useAsyncData('userUnreadmessagecount', reData)
+	console.log('userUnreadmessagecount==>', userUnreadmessagecountObj)
 }
 
 //窗口可拖动
@@ -92,11 +92,15 @@ const stopDrag = () => {
 
 //openMenu
 const drawer = ref(false)
+const innerDrawer = ref(false)
 const openMenu = () => {
 	drawer.value = true
 }
 const handleSelect = (key, keyPath) => {
 	console.log(key, keyPath)
+	if (key == '2') {
+		innerDrawer.value = true
+	}
 }
 </script>
 
@@ -113,7 +117,7 @@ const handleSelect = (key, keyPath) => {
 		</div>
 		<div class="drag-bar" @mousedown="startDrag" @touchstart="startDrag" :style="{ width: `${dragBarwidth}px` }"></div>
 		<div class="main" :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }">
-			<p>Select a chat to start messaging</p>
+			<p @click="test">Select a chat to start messaging</p>
 		</div>
 		<!-- 菜单组件 -->
 		<el-drawer v-model="drawer" direction="ltr" :with-header="false" class="menu-drawer">
@@ -141,6 +145,18 @@ const handleSelect = (key, keyPath) => {
 							<span>设置</span>
 						</el-menu-item>
 					</el-menu>
+					<el-drawer v-model="innerDrawer" size="70%" title="通知提醒" :append-to-body="true">
+						<ul class="notification-list">
+							<li>
+								<el-image class="img-head" src="https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg" fit="cover" />
+								<div>
+									<p>用户昵称</p>
+									<p>打招呼打招呼打招呼打招呼</p>
+								</div>
+								<el-button type="success" round>接受</el-button>
+							</li>
+						</ul>
+					</el-drawer>
 				</div>
 			</template>
 			<template #footer>
