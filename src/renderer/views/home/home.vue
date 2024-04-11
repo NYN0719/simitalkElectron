@@ -3,12 +3,15 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
+import { md5 } from 'js-md5'
 
 import { useAsyncData } from '@/api'
 import { getState } from '@/store'
+import { debounce } from '@/common/utils'
 
-import chatListItem from '@/components/chatListItem.vue'
 import getHeader from '@/common/utils/getHeader'
+import chatListItem from '@/components/chatListItem.vue'
+import notificationList from '@/components/notificationList.vue'
 // router钩子，返回路由器实例
 const router = useRouter()
 const searchText = ref('')
@@ -98,10 +101,44 @@ const openMenu = () => {
 }
 const handleSelect = (key, keyPath) => {
 	console.log(key, keyPath)
-	if (key == '2') {
-		innerDrawer.value = true
+
+	switch (key) {
+		case '1':
+			//编辑个人资料
+			break
+		case '2':
+			//添加好友
+			addFriendDialogTableVisible.value = true
+			break
+		case '3':
+			//消息通知
+			innerDrawer.value = true
+			break
+		case '4':
+			//设置
+			break
+		case '5':
+			//退出登录
+			break
+		default:
+			break
 	}
 }
+
+//搜索并添加好友
+const addFriendDialogTableVisible = ref(false)
+const keyWord = ref('')
+const fnkeyWordChange = async val => {
+	const global = await getState()
+	const reData = {
+		userId: global.userInfo.id,
+		keyWord: val,
+		keyWordMD5: md5(val),
+	}
+	const groupGetUserInfoOrChatByKeyWordObj = await useAsyncData('groupGetUserInfoOrChatByKeyWord', reData)
+	console.log('groupGetUserInfoOrChatByKeyWord==>', groupGetUserInfoOrChatByKeyWordObj)
+}
+const keyWordChange = debounce(fnkeyWordChange, 500)
 </script>
 
 <template>
@@ -127,35 +164,32 @@ const handleSelect = (key, keyPath) => {
 						<el-image class="img-head" src="https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg" fit="cover" />
 						<p class="username">十万个为什么</p>
 					</div>
-					<el-menu @select="handleSelect">
+					<el-menu @select="handleSelect" active-text-color="#303133">
 						<el-menu-item index="1">
 							<el-icon><EditPen /></el-icon>
 							<span>编辑个人资料</span>
 						</el-menu-item>
 						<el-menu-item index="2">
-							<el-icon><Bell /></el-icon>
-							<span>通知提醒</span>
+							<el-icon><User /></el-icon>
+							<span>添加好友</span>
 						</el-menu-item>
 						<el-menu-item index="3">
-							<el-icon><SwitchButton /></el-icon>
-							<span>退出登录</span>
+							<el-icon><Bell /></el-icon>
+							<span>通知提醒</span>
 						</el-menu-item>
 						<el-menu-item index="4">
 							<el-icon><setting /></el-icon>
 							<span>设置</span>
 						</el-menu-item>
+						<el-menu-item index="5">
+							<el-icon><SwitchButton /></el-icon>
+							<span>退出登录</span>
+						</el-menu-item>
 					</el-menu>
-					<el-drawer v-model="innerDrawer" size="70%" title="通知提醒" :append-to-body="true">
-						<ul class="notification-list">
-							<li>
-								<el-image class="img-head" src="https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg" fit="cover" />
-								<div>
-									<p>用户昵称</p>
-									<p>打招呼打招呼打招呼打招呼</p>
-								</div>
-								<el-button type="success" round>接受</el-button>
-							</li>
-						</ul>
+					<el-drawer v-model="innerDrawer" size="70%" title="通知提醒" :append-to-body="true" class="notification-drawer">
+						<template #default>
+							<notification-list></notification-list>
+						</template>
 					</el-drawer>
 				</div>
 			</template>
@@ -164,6 +198,15 @@ const handleSelect = (key, keyPath) => {
 			</template>
 		</el-drawer>
 		<!-- 菜单组件 -->
+
+		<!-- 搜索并添加好友弹窗 -->
+		<el-dialog v-model="addFriendDialogTableVisible" title="搜索并添加好友">
+			<el-input v-model="keyWord" placeholder="请输入关键字" prefix-icon="Search" @input="keyWordChange"></el-input>
+			<ul>
+				<li></li>
+			</ul>
+		</el-dialog>
+		<!-- 搜索并添加好友弹窗 -->
 	</div>
 </template>
 
@@ -262,9 +305,7 @@ const handleSelect = (key, keyPath) => {
 }
 </style>
 <style>
-.menu-drawer {
-	.el-drawer__body {
-		padding: 0 !important;
-	}
+.el-drawer__body {
+	padding: 0 !important;
 }
 </style>

@@ -63,7 +63,7 @@ function onRrefreshed(newAccessToken) {
 
 export function useAsyncData(type, args) {
 	return new Promise(async (resolve, reject) => {
-		const resFetch = await resFetchParam(fetchObj[type], args)
+		const resFetch = await resFetchParam(Object.assign({}, fetchObj[type]), args)
 		$axios(resFetch)
 			.then(res => {
 				resolve(res.data)
