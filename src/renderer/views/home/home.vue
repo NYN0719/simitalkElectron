@@ -131,12 +131,11 @@ const keyWord = ref('')
 const fnkeyWordChange = async val => {
 	const global = await getState()
 	const reData = {
-		userId: global.userInfo.id,
-		keyWord: val,
-		keyWordMD5: md5(val),
+		myUserId: global.userInfo.id,
+		searchContent: val,
 	}
-	const groupGetUserInfoOrChatByKeyWordObj = await useAsyncData('groupGetUserInfoOrChatByKeyWord', reData)
-	console.log('groupGetUserInfoOrChatByKeyWord==>', groupGetUserInfoOrChatByKeyWordObj)
+	const userInfoByUserNameOrUserAccountObj = await useAsyncData('userInfoByUserNameOrUserAccount', reData)
+	console.log('userInfoByUserNameOrUserAccount==>', userInfoByUserNameOrUserAccountObj.content.list)
 }
 const keyWordChange = debounce(fnkeyWordChange, 500)
 </script>
@@ -202,7 +201,7 @@ const keyWordChange = debounce(fnkeyWordChange, 500)
 		<!-- 搜索并添加好友弹窗 -->
 		<el-dialog v-model="addFriendDialogTableVisible" title="搜索并添加好友">
 			<el-input v-model="keyWord" placeholder="请输入关键字" prefix-icon="Search" @input="keyWordChange"></el-input>
-			<ul>
+			<ul class="friend-list">
 				<li></li>
 			</ul>
 		</el-dialog>
@@ -301,6 +300,11 @@ const keyWordChange = debounce(fnkeyWordChange, 500)
 				margin-top: 16px;
 			}
 		}
+	}
+	.friend-list {
+		width: 100%;
+		height: 360px;
+		background: #333;
 	}
 }
 </style>

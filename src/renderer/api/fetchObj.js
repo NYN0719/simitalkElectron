@@ -30,10 +30,25 @@ export default {
 		method: 'post',
 		url: '/v1/user/updateUserSex',
 	},
+	userInfoByUserNameOrUserAccount: {
+		// 根据userName用户名精确查找用户信息
+		method: 'post',
+		url: '/v1/user/userInfoByUserNameOrUserAccount',
+	},
 	userAddFriend: {
 		// 根据userId请求添加好友
 		method: 'post',
 		url: '/v1/user/addFriend',
+	},
+	userFriendReqList: {
+		// 获取好友请求列表
+		method: 'get',
+		url: '/v1/user/friendReqList',
+	},
+	userVerifyFriend: {
+		// 验证好友请求
+		method: 'post',
+		url: '/v1/user/verifyFriend',
 	},
 	groupGetUserInfoOrChatByKeyWord: {
 		// 根据keyWord搜索好友,私密聊天室或者群
