@@ -22,10 +22,10 @@ onMounted(() => {
 	<el-scrollbar>
 		<ul class="notification-list">
 			<li v-for="item in notificationList" :key="item.id">
-				<el-image class="img-head" src="https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg" fit="cover" />
+				<el-image class="img-head" :src="item.userHeadUrl" fit="cover" />
 				<div class="notification-content">
-					<p>用户昵称</p>
-					<p>打招呼打招呼打招呼打招呼打招呼打招呼打招呼打招呼</p>
+					<p>{{ item.userNick }}</p>
+					<p>{{ item.reqContent }}</p>
 				</div>
 				<el-button type="success" round class="notification-btn">接受</el-button>
 			</li>

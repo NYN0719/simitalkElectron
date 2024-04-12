@@ -53,7 +53,6 @@ const getElectronVersion = () => {
 const userInfo = ref({})
 async function getUserInfo() {
 	const global = await getState()
-	console.log(global)
 	userInfo.value = Object.assign({}, global.userInfo)
 }
 
@@ -90,7 +89,7 @@ const stopDrag = () => {
 	document.removeEventListener('touchend', stopDrag)
 }
 
-//openMenu
+//打开菜单
 const drawer = ref(false)
 const innerDrawer = ref(false)
 const openMenu = () => {
@@ -116,6 +115,7 @@ const handleSelect = (key, keyPath) => {
 			break
 		case '5':
 			//退出登录
+			logout()
 			break
 		default:
 			break
@@ -137,34 +137,51 @@ const fnkeyWordChange = async val => {
 		searchContent: val,
 	}
 	const userInfoByUserNameOrUserAccountObj = await useAsyncData('userInfoByUserNameOrUserAccount', reData)
-	console.log('userInfoByUserNameOrUserAccount==>', userInfoByUserNameOrUserAccountObj.content.list)
 	addFriendSearchResultList.value = userInfoByUserNameOrUserAccountObj.content.list
 }
 const keyWordChange = debounce(fnkeyWordChange, 500)
 
 const addFriend = async () => {
 	if (friendUserId.value == -99) {
-		sendAddFriendDialogTableVisible.value = false
-		greetWord.value = ''
+		cancelAddFriend()
 		return false
 	}
 	const reData = {
 		userId: userInfo.value.id,
 		friendUserId: friendUserId.value,
-		reqContent: greetWord,
+		reqContent: greetWord.value,
 		friendMarkName: notesWord.value,
 	}
 	const userAddFriendObj = await useAsyncData('userAddFriend', reData)
-	console.log('userAddFriendObj==>', userAddFriendObj)
 	if (userAddFriendObj.resultCode == 200) {
 		$message.success('已发送')
-		sendAddFriendDialogTableVisible.value = false
-		greetWord.value = ''
+		cancelAddFriend()
 	} else {
 		$message.error(userAddFriendObj.resultDesc)
 	}
 }
 
+// 取消添加好友弹窗
+const cancelAddFriend = () => {
+	sendAddFriendDialogTableVisible.value = false
+	greetWord.value = ''
+	notesWord.value = ''
+}
+
+//退出登录
+const logout = () => {
+	ElMessageBox.confirm('确认退出登录？', '提示', {
+		confirmButtonText: '确定',
+		cancelButtonText: '取消',
+		type: 'warning',
+	})
+		.then(e => {
+			console.log(e)
+		})
+		.catch(e => {
+			console.log(e)
+		})
+}
 // 生命周期-挂载
 onMounted(() => {
 	getUserInfo()
@@ -251,7 +268,7 @@ onMounted(() => {
 						type="success"
 						round
 						class="notification-btn"
-						@click="(sendAddFriendDialogTableVisible = true), (friendUserId = item.id)"
+						@click="(sendAddFriendDialogTableVisible = true), (friendUserId = item.userId)"
 						>+ 添加好友</el-button
 					>
 				</li>
@@ -267,7 +284,7 @@ onMounted(() => {
 				</el-space>
 				<template #footer>
 					<div class="dialog-footer">
-						<el-button @click="(sendAddFriendDialogTableVisible = false), (greetWord = '')">取消</el-button>
+						<el-button @click="cancelAddFriend">取消</el-button>
 						<el-button type="primary" @click="addFriend"> 发送 </el-button>
 					</div>
 				</template>
