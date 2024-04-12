@@ -68,10 +68,10 @@ const onSignup = async () => {
 		//存储用户信息到本地localStorage
 		localStorage.setItem('global', JSON.stringify(newGlobal))
 		//跳转首页
-		router.push({ name: home })
+		router.push({ name: 'home' })
 	} else {
 		$message({
-			message: registerObj.data.resultDesc,
+			message: registerObj.resultDesc,
 			type: 'warning',
 		})
 	}
