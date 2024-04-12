@@ -9,16 +9,20 @@ const router = useRouter()
 
 const checkToken = async () => {
 	const global = await getState()
-	if (judgeRefreshToken(global.token)) {
-		//访问token已过期
-		const refreshTokenObj = await refreshToken()
-		if (refreshTokenObj.token && refreshTokenObj.refreshToken) {
-			router.push({ name: 'home', replace: true })
+	if (global.token) {
+		if (judgeRefreshToken(global.token)) {
+			//访问token已过期
+			const refreshTokenObj = await refreshToken()
+			if (refreshTokenObj.token && refreshTokenObj.refreshToken) {
+				router.push({ name: 'home', replace: true })
+			} else {
+				router.push({ name: 'login', replace: true })
+			}
 		} else {
-			router.push({ name: 'login', replace: true })
+			router.push({ name: 'home', replace: true })
 		}
 	} else {
-		router.push({ name: 'home', replace: true })
+		router.push({ name: 'login', replace: true })
 	}
 }
 checkToken()
