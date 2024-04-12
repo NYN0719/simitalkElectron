@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, getCurrentInstance } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
@@ -17,7 +17,8 @@ const router = useRouter()
 const searchText = ref('')
 
 const { ipcRenderer } = window.electron
-
+const { proxy } = getCurrentInstance()
+const $message = proxy?.$message
 //连接socket
 const connectSocket = async () => {
 	const headers = await getHeader({}, 'socket')
@@ -48,16 +49,12 @@ const getElectronVersion = () => {
 	})
 }
 
-//接口测试
-async function test() {
+// 获取用户个人信息
+const userInfo = ref({})
+async function getUserInfo() {
 	const global = await getState()
-	console.log('global==>', global)
-	const reData = {
-		userId: global.userInfo.id,
-		messageType: 8,
-	}
-	const userUnreadmessagecountObj = await useAsyncData('userUnreadmessagecount', reData)
-	console.log('userUnreadmessagecount==>', userUnreadmessagecountObj)
+	console.log(global)
+	userInfo.value = Object.assign({}, global.userInfo)
 }
 
 //窗口可拖动
@@ -126,8 +123,13 @@ const handleSelect = (key, keyPath) => {
 }
 
 //搜索并添加好友
-const addFriendDialogTableVisible = ref(false)
-const keyWord = ref('')
+const addFriendDialogTableVisible = ref(false) //搜索好友对话框
+const sendAddFriendDialogTableVisible = ref(false) //发送添加好友对话框
+const keyWord = ref('') //搜索好友的关键词
+const greetWord = ref('') //添加好友时给好友发送的问候语
+const notesWord = ref('') //添加好友时给好友设置的备注
+const addFriendSearchResultList = ref([]) //搜索结果list
+const friendUserId = ref(-99)
 const fnkeyWordChange = async val => {
 	const global = await getState()
 	const reData = {
@@ -136,8 +138,37 @@ const fnkeyWordChange = async val => {
 	}
 	const userInfoByUserNameOrUserAccountObj = await useAsyncData('userInfoByUserNameOrUserAccount', reData)
 	console.log('userInfoByUserNameOrUserAccount==>', userInfoByUserNameOrUserAccountObj.content.list)
+	addFriendSearchResultList.value = userInfoByUserNameOrUserAccountObj.content.list
 }
 const keyWordChange = debounce(fnkeyWordChange, 500)
+
+const addFriend = async () => {
+	if (friendUserId.value == -99) {
+		sendAddFriendDialogTableVisible.value = false
+		greetWord.value = ''
+		return false
+	}
+	const reData = {
+		userId: userInfo.value.id,
+		friendUserId: friendUserId.value,
+		reqContent: greetWord,
+		friendMarkName: notesWord.value,
+	}
+	const userAddFriendObj = await useAsyncData('userAddFriend', reData)
+	console.log('userAddFriendObj==>', userAddFriendObj)
+	if (userAddFriendObj.resultCode == 200) {
+		$message.success('已发送')
+		sendAddFriendDialogTableVisible.value = false
+		greetWord.value = ''
+	} else {
+		$message.error(userAddFriendObj.resultDesc)
+	}
+}
+
+// 生命周期-挂载
+onMounted(() => {
+	getUserInfo()
+})
 </script>
 
 <template>
@@ -153,15 +184,15 @@ const keyWordChange = debounce(fnkeyWordChange, 500)
 		</div>
 		<div class="drag-bar" @mousedown="startDrag" @touchstart="startDrag" :style="{ width: `${dragBarwidth}px` }"></div>
 		<div class="main" :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }">
-			<p @click="test">Select a chat to start messaging</p>
+			<p>Select a chat to start messaging</p>
 		</div>
 		<!-- 菜单组件 -->
 		<el-drawer v-model="drawer" direction="ltr" :with-header="false" class="menu-drawer">
 			<template #default>
 				<div class="menu-box">
 					<div class="userinfo">
-						<el-image class="img-head" src="https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg" fit="cover" />
-						<p class="username">十万个为什么</p>
+						<el-image class="img-head" :src="userInfo.userHeadUrl" fit="cover" />
+						<p class="username">{{ userInfo.userNick }}</p>
 					</div>
 					<el-menu @select="handleSelect" active-text-color="#303133">
 						<el-menu-item index="1">
@@ -199,11 +230,48 @@ const keyWordChange = debounce(fnkeyWordChange, 500)
 		<!-- 菜单组件 -->
 
 		<!-- 搜索并添加好友弹窗 -->
-		<el-dialog v-model="addFriendDialogTableVisible" title="搜索并添加好友">
-			<el-input v-model="keyWord" placeholder="请输入关键字" prefix-icon="Search" @input="keyWordChange"></el-input>
-			<ul class="friend-list">
-				<li></li>
+		<el-dialog class="add-friend-dialog" style="border-radius: 20px" v-model="addFriendDialogTableVisible" title="搜索并添加好友">
+			<el-input
+				v-model="keyWord"
+				class="addFriend-search"
+				placeholder="请输入关键字"
+				prefix-icon="Search"
+				@input="keyWordChange"
+			></el-input>
+			<ul class="add-friend-list">
+				<li v-for="item in addFriendSearchResultList">
+					<el-image class="img-head" :src="item.userHeadUrl" fit="cover" />
+					<div>
+						<p class="username">{{ item.userNick }}</p>
+						<el-tooltip :content="item.userSign" placement="bottom" effect="light" v-if="item.userSign">
+							<p class="userdesc">{{ item.userSign }}</p>
+						</el-tooltip>
+					</div>
+					<el-button
+						type="success"
+						round
+						class="notification-btn"
+						@click="(sendAddFriendDialogTableVisible = true), (friendUserId = item.id)"
+						>+ 添加好友</el-button
+					>
+				</li>
 			</ul>
+			<el-dialog v-model="sendAddFriendDialogTableVisible" title="发送好友申请信息" append-to-body align-center>
+				<el-space direction="vertical" alignment="start">
+					<el-input v-model="greetWord" placeholder="跟新朋友打个招呼吧！">
+						<template #prepend>问候</template>
+					</el-input>
+					<el-input v-model="notesWord" placeholder="设置好友备注">
+						<template #prepend>备注</template>
+					</el-input>
+				</el-space>
+				<template #footer>
+					<div class="dialog-footer">
+						<el-button @click="(sendAddFriendDialogTableVisible = false), (greetWord = '')">取消</el-button>
+						<el-button type="primary" @click="addFriend"> 发送 </el-button>
+					</div>
+				</template>
+			</el-dialog>
 		</el-dialog>
 		<!-- 搜索并添加好友弹窗 -->
 	</div>
@@ -301,10 +369,47 @@ const keyWordChange = debounce(fnkeyWordChange, 500)
 			}
 		}
 	}
-	.friend-list {
-		width: 100%;
-		height: 360px;
-		background: #333;
+	.add-friend-dialog {
+		.addFriend-search {
+			margin-bottom: 16px;
+		}
+		.add-friend-list {
+			width: 100%;
+			height: 360px;
+			overflow-y: scroll;
+			li {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				margin-bottom: 10px;
+				.img-head {
+					width: 50px;
+					height: 50px;
+					border-radius: 50%;
+					margin-right: 10px;
+				}
+				div {
+					display: flex;
+					flex-direction: column;
+					align-items: flex-start;
+					justify-content: space-around;
+					width: 240px;
+					height: 50px;
+					.username {
+						font-size: 14px;
+						font-weight: 600;
+						color: #000;
+					}
+					.userdesc {
+						font-size: 14px;
+						color: #999;
+						text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
+						white-space: nowrap; /*让文字不换行*/
+						overflow: hidden; /*超出要隐藏*/
+					}
+				}
+			}
+		}
 	}
 }
 </style>

@@ -4,20 +4,18 @@ import { useAsyncData } from '@/api'
 import { getState } from '@/store'
 
 const notificationList = ref([])
-//接口测试
-async function test() {
+//获取好友请求列表
+async function getFriendReqList() {
 	const global = await getState()
-	console.log('global==>', global)
 	const reData = {
 		userId: global.userInfo.id,
-		messageType: 8,
 	}
-	const userUnreadmessagecountObj = await useAsyncData('userUnreadmessagecount', reData)
-	console.log('userUnreadmessagecount==>', userUnreadmessagecountObj)
-	notificationList.value = userUnreadmessagecountObj.content.data
+	const userFriendReqListObj = await useAsyncData('userFriendReqList', reData)
+	console.log('userFriendReqList==>', userFriendReqListObj)
+	notificationList.value = userFriendReqListObj.content.data
 }
 onMounted(() => {
-	test()
+	getFriendReqList()
 })
 </script>
 <template>
