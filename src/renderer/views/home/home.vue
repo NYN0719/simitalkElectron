@@ -223,6 +223,7 @@ onMounted(() => {
 						<el-menu-item index="3">
 							<el-icon><Bell /></el-icon>
 							<span>通知提醒</span>
+							<span class="badge">99+</span>
 						</el-menu-item>
 						<el-menu-item index="4">
 							<el-icon><setting /></el-icon>
@@ -384,6 +385,19 @@ onMounted(() => {
 				font-size: 15px;
 				margin-top: 16px;
 			}
+		}
+		.badge {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 22px;
+			height: 20px;
+			font-size: 12px;
+			color: #ff0000;
+			border-radius: 50%;
+			text-align: center;
+			line-height: 18px;
+			margin-left: 5px;
 		}
 	}
 	.add-friend-dialog {

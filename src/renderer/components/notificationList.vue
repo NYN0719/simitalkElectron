@@ -14,6 +14,18 @@ async function getFriendReqList() {
 	console.log('userFriendReqList==>', userFriendReqListObj)
 	notificationList.value = userFriendReqListObj.content.data
 }
+
+//验证好友请求
+const handleFriendReq = async id => {
+	const global = await getState()
+	const reData = {
+		userId: global.userInfo.id,
+		friendUserId: id,
+		verifyState: 1, //验证状态(1:同意，2:拒绝)
+	}
+	const userVerifyFriendObj = await useAsyncData('userVerifyFriend', reData)
+	console.log('userVerifyFriendObj==>', userVerifyFriendObj)
+}
 onMounted(() => {
 	getFriendReqList()
 })
@@ -27,7 +39,7 @@ onMounted(() => {
 					<p>{{ item.userNick }}</p>
 					<p>{{ item.reqContent }}</p>
 				</div>
-				<el-button type="success" round class="notification-btn">接受</el-button>
+				<el-button type="success" round class="notification-btn" @click="handleFriendReq(item.userId)">接受</el-button>
 			</li>
 			<li v-if="notificationList.length === 0">
 				<el-empty description="暂无消息" />
