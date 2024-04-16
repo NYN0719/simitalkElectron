@@ -1,22 +1,13 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { ref, getCurrentInstance } from 'vue'
 import { useAsyncData } from '@/api'
 import { getState } from '@/store'
-
-const notificationList = ref([])
-//获取好友请求列表
-async function getFriendReqList() {
-	const global = await getState()
-	const reData = {
-		userId: global.userInfo.id,
-	}
-	const userFriendReqListObj = await useAsyncData('userFriendReqList', reData)
-	console.log('userFriendReqList==>', userFriendReqListObj)
-	notificationList.value = userFriendReqListObj.content.data
-}
+const { proxy } = getCurrentInstance()
+const $message = proxy?.$message
+const props = defineProps(['notificationListObj'])
 
 //验证好友请求
-const handleFriendReq = async id => {
+const handleFriendReq = async (id, ind) => {
 	const global = await getState()
 	const reData = {
 		userId: global.userInfo.id,
@@ -24,24 +15,32 @@ const handleFriendReq = async id => {
 		verifyState: 1, //验证状态(1:同意，2:拒绝)
 	}
 	const userVerifyFriendObj = await useAsyncData('userVerifyFriend', reData)
-	console.log('userVerifyFriendObj==>', userVerifyFriendObj)
+	if (userVerifyFriendObj.resultCode === '200') {
+		props.notificationListObj[ind].reqState = 1
+		$message.success('已添加')
+	}
 }
-onMounted(() => {
-	getFriendReqList()
-})
 </script>
 <template>
 	<el-scrollbar>
 		<ul class="notification-list">
-			<li v-for="item in notificationList" :key="item.id">
+			<li v-for="(item, index) in notificationListObj" :key="item.id">
 				<el-image class="img-head" :src="item.userHeadUrl" fit="cover" />
 				<div class="notification-content">
 					<p>{{ item.userNick }}</p>
 					<p>{{ item.reqContent }}</p>
 				</div>
-				<el-button type="success" round class="notification-btn" @click="handleFriendReq(item.userId)">接受</el-button>
+				<el-button
+					type="success"
+					round
+					class="notification-btn"
+					v-if="item.reqState === 0"
+					@click="handleFriendReq(item.requestUserId, index)"
+					>接受</el-button
+				>
+				<span v-else>已添加</span>
 			</li>
-			<li v-if="notificationList.length === 0">
+			<li v-if="notificationListObj.length === 0">
 				<el-empty description="暂无消息" />
 			</li>
 		</ul>
@@ -77,10 +76,15 @@ onMounted(() => {
 				width: 100%;
 				font-size: 14px;
 				font-weight: 500;
+				line-height: 22px;
 				text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
 				white-space: nowrap; /*让文字不换行*/
 				overflow: hidden; /*超出要隐藏*/
 			}
+		}
+		span {
+			font-size: 14px;
+			color: #999;
 		}
 	}
 	li:last-child {

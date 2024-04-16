@@ -6,12 +6,13 @@ import { Search } from '@element-plus/icons-vue'
 import { md5 } from 'js-md5'
 
 import { useAsyncData } from '@/api'
-import { getState } from '@/store'
+import { setState, getState } from '@/store'
 import { debounce } from '@/common/utils'
 
 import getHeader from '@/common/utils/getHeader'
 import chatListItem from '@/components/chatListItem.vue'
 import notificationList from '@/components/notificationList.vue'
+import Login from '../login/login.vue'
 // router钩子，返回路由器实例
 const router = useRouter()
 const searchText = ref('')
@@ -94,6 +95,7 @@ const drawer = ref(false)
 const innerDrawer = ref(false)
 const openMenu = () => {
 	drawer.value = true
+	getFriendReqList()
 }
 const handleSelect = (key, keyPath) => {
 	console.log(key, keyPath)
@@ -153,7 +155,7 @@ const addFriend = async () => {
 		friendMarkName: notesWord.value,
 	}
 	const userAddFriendObj = await useAsyncData('userAddFriend', reData)
-	if (userAddFriendObj.resultCode == 200) {
+	if (userAddFriendObj.resultCode === '200') {
 		$message.success('已发送')
 		cancelAddFriend()
 	} else {
@@ -168,6 +170,20 @@ const cancelAddFriend = () => {
 	notesWord.value = ''
 }
 
+//获取好友请求列表
+const notificationListObj = ref([])
+const getFriendReqList = async () => {
+	const global = await getState()
+	const reData = {
+		userId: global.userInfo.id,
+	}
+	const userFriendReqListObj = await useAsyncData('userFriendReqList', reData)
+	console.log('userFriendReqList==>', userFriendReqListObj)
+	if (userFriendReqListObj.resultCode === '200') {
+		notificationListObj.value = userFriendReqListObj.content.data
+	}
+}
+
 //退出登录
 const logout = () => {
 	ElMessageBox.confirm('确认退出登录？', '提示', {
@@ -176,7 +192,8 @@ const logout = () => {
 		type: 'warning',
 	})
 		.then(e => {
-			console.log(e)
+			setState({})
+			router.push({ name: 'login', replace: true })
 		})
 		.catch(e => {
 			console.log(e)
@@ -186,6 +203,16 @@ const logout = () => {
 onMounted(() => {
 	getUserInfo()
 })
+
+const testApi = async () => {
+	const global = await getState()
+	const reData = {
+		userId: global.userInfo.id,
+		friendUserId: 323,
+	}
+	const userRemoveFriendObj = await useAsyncData('userRemoveFriend', reData)
+	console.log(userRemoveFriendObj)
+}
 </script>
 
 <template>
@@ -201,7 +228,7 @@ onMounted(() => {
 		</div>
 		<div class="drag-bar" @mousedown="startDrag" @touchstart="startDrag" :style="{ width: `${dragBarwidth}px` }"></div>
 		<div class="main" :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }">
-			<p>Select a chat to start messaging</p>
+			<p @click="testApi">Select a chat to start messaging</p>
 		</div>
 		<!-- 菜单组件 -->
 		<el-drawer v-model="drawer" direction="ltr" :with-header="false" class="menu-drawer">
@@ -236,7 +263,7 @@ onMounted(() => {
 					</el-menu>
 					<el-drawer v-model="innerDrawer" size="70%" title="通知提醒" :append-to-body="true" class="notification-drawer">
 						<template #default>
-							<notification-list></notification-list>
+							<notification-list :notificationListObj="notificationListObj"></notification-list>
 						</template>
 					</el-drawer>
 				</div>

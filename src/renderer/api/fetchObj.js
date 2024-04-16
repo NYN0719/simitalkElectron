@@ -50,6 +50,11 @@ export default {
 		method: 'post',
 		url: '/v1/user/verifyFriend',
 	},
+	userRemoveFriend: {
+		// 删除好友
+		method: 'post',
+		url: '/v1/user/removeFriend',
+	},
 	groupGetUserInfoOrChatByKeyWord: {
 		// 根据keyWord搜索好友,私密聊天室或者群
 		method: 'get',
