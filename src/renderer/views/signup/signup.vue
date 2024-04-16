@@ -64,7 +64,7 @@ const onSignup = async () => {
 		newGlobal.token = registerObj.content.token
 		newGlobal.refreshToken = registerObj.content.refreshToken
 		newGlobal.userInfo = registerObj.content.data
-		setState(newGlobal)
+		setState(newGlobal, 'state')
 		//存储用户信息到本地localStorage
 		localStorage.setItem('global', JSON.stringify(newGlobal))
 		//跳转首页

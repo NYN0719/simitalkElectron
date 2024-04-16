@@ -1,7 +1,7 @@
 <!-- 判断是否登录 两个token是否失效， -->
 <script setup>
 import { useRouter } from 'vue-router'
-import { getState } from '@/store'
+import { setState, getState } from '@/store'
 import judgeRefreshToken from '@/common/utils/judgeToken'
 import refreshToken from '@/common/utils/refreshToken'
 
@@ -25,6 +25,7 @@ const checkToken = async () => {
 	} else {
 		router.push({ name: 'login', replace: true })
 	}
+	setState('2.2', 'appVersion')
 }
 checkToken()
 </script>

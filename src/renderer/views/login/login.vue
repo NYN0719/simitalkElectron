@@ -57,7 +57,7 @@ const onLogin = async () => {
 		newGlobal.token = loginObj.content.token
 		newGlobal.refreshToken = loginObj.content.refreshToken
 		newGlobal.userInfo = loginObj.content.data
-		setState(newGlobal)
+		setState(newGlobal, 'state')
 		router.push({ name: 'home', replace: true })
 	} else {
 		$message.error(loginObj.resultDesc)

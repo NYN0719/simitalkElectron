@@ -2,6 +2,7 @@ import { getState } from '@/store'
 import { generateSignature } from './index'
 const getHeader = async (args, type) => {
 	const global = await getState()
+	const appVersion = await getState('appVersion')
 	const timestamp = new Date().getTime()
 	let Authorization = global && global.token ? `Bearer ${global.token}` : ''
 	const headers = {
@@ -10,9 +11,9 @@ const getHeader = async (args, type) => {
 		Authorization,
 	}
 	if (type === 'api') {
-		headers['App-Version'] = global && global.token ? global.appVersion : '2.1'
+		headers['App-Version'] = appVersion ? appVersion : '2.2'
 	}
-
+	console.log('headers', headers)
 	return headers
 }
 

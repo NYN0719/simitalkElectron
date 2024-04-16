@@ -35,6 +35,11 @@ export default {
 		method: 'post',
 		url: '/v1/user/userInfoByUserNameOrUserAccount',
 	},
+	userRiendList: {
+		// 获取好友列表
+		method: 'get',
+		url: '/v1/user/friendList',
+	},
 	userAddFriend: {
 		// 根据userId请求添加好友
 		method: 'post',

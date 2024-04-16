@@ -192,7 +192,7 @@ const logout = () => {
 		type: 'warning',
 	})
 		.then(e => {
-			setState({})
+			setState({}, 'state')
 			router.push({ name: 'login', replace: true })
 		})
 		.catch(e => {
@@ -208,10 +208,9 @@ const testApi = async () => {
 	const global = await getState()
 	const reData = {
 		userId: global.userInfo.id,
-		friendUserId: 323,
 	}
-	const userRemoveFriendObj = await useAsyncData('userRemoveFriend', reData)
-	console.log(userRemoveFriendObj)
+	const userRiendListObj = await useAsyncData('userRiendList', reData)
+	console.log(userRiendListObj)
 }
 </script>
 

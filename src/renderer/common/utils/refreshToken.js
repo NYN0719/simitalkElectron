@@ -14,7 +14,7 @@ const refreshToken = () => {
 			let refreshTokenObj = await useAsyncData('userRefreshToken', reData)
 			newGlobal.token = refreshTokenObj.content.token
 			newGlobal.refreshToken = refreshTokenObj.content.refreshToken
-			setState(newGlobal)
+			setState(newGlobal, 'state')
 			resolve(newGlobal)
 		} else {
 			//去登录
