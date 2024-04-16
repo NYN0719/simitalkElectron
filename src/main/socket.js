@@ -71,12 +71,13 @@ function online() {
 	const data = {
 		objectType: 5,
 		userId: store.get(`state.userInfo.id`),
-		deviceType: 2,
+		deviceType: 2, //0-Android 1-IOS 2-PC
 		deviceToken: '',
 		listCount: 10,
 		friendList: [],
 		groupList: [],
 		messageBody: {},
+		sortType: 'all', //desc-降序，asc-升序,all-全部
 	}
 	const requestString = getRequestString(data)
 	ws.send(requestString)
