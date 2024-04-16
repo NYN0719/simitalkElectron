@@ -10,6 +10,7 @@ const host = '192.168.1.21'
 const port = 18998
 let ws = null
 let socketIsOpen = false
+let timer = null
 // 检查连接状态的函数
 function isWebSocketConnected() {
 	return ws.readyState === WebSocket.OPEN
@@ -26,18 +27,14 @@ function createWebSocket(event, config) {
 	ws.on('open', function open() {
 		console.log('WebSocket open.')
 		//链接成功 发送上线和保持心跳
-		let data = {
-			objectType: 100,
-			userId: store.get(`state.userInfo.id`),
-		}
-		const requestString = getRequestString(data)
-		ws.send(requestString)
+		online()
+		heartbeat()
 	})
 
 	// 当接收到消息时触发
 	ws.on('message', function incoming(message) {
-		const messageString = message.toString()
-		console.log('get message :', messageString)
+		const messageString = JSON.parse(message.toString())
+		handleMessage(messageString)
 	})
 
 	// 当发生错误时触发
@@ -56,9 +53,61 @@ function createWebSocket(event, config) {
 	})
 }
 
-function snedMessage(event, msg) {
-	if (socketIsOpen) {
-		ws.send(msg)
+//保持心跳
+function heartbeat() {
+	const data = {
+		objectType: 100,
+		userId: store.get(`state.userInfo.id`),
+	}
+	timer && clearInterval(timer)
+	timer = setInterval(() => {
+		const requestString = getRequestString(data)
+		ws.send(requestString)
+	}, 10000)
+}
+
+//上线
+function online() {
+	const data = {
+		objectType: 5,
+		userId: store.get(`state.userInfo.id`),
+		deviceType: 2,
+		deviceToken: '',
+		listCount: 10,
+		friendList: [],
+		groupList: [],
+		messageBody: {},
+	}
+	const requestString = getRequestString(data)
+	ws.send(requestString)
+}
+
+//下线
+function Offline() {
+	const data = {
+		objectType: 6,
+		userId: store.get(`state.userInfo.id`),
+	}
+	const requestString = getRequestString(data)
+	ws.send(requestString)
+}
+
+//处理返回message
+function handleMessage(messageString) {
+	console.log('messageString===>', messageString)
+	switch (Number(messageString.objectType)) {
+		case 100:
+			// 100代表心跳
+			break
+		case 5:
+			// 5代表上线
+			break
+		case 1:
+			// 1代表聊天
+			break
+		default:
+			console.log('get message :', messageString)
+			break
 	}
 }
 
