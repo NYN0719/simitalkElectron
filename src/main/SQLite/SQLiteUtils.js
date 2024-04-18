@@ -1,0 +1,134 @@
+import sqlite from 'sqlite3'
+import { resolve } from 'path'
+const sqlite3 = sqlite.verbose()
+let db = undefined
+/**
+ * [initDB 创建数据库]
+ * @param  {type} userID 用户id，每一个用户独立对应一个数据库
+ */
+function initDB(userid) {
+	const dbPath = resolve(__dirname, `im_${userid}.sqlite`)
+	// 连接到数据库，如果不存在将会自动创建
+	db = new sqlite3.Database(dbPath, err => {
+		if (err) {
+			console.error('Failed to create/open database:', err.message)
+		} else {
+			console.log('Connected to the SQLite database:', dbPath)
+		}
+	})
+}
+
+/**
+ * 关闭数据库连接。
+ * 无参数。
+ * 没有返回值。
+ */
+function closeDB() {
+	db.close(err => {
+		if (err) {
+			console.error('Failed to close database:', err.message)
+		} else {
+			console.log('Closed the SQLite database connection.')
+		}
+	})
+}
+
+/**
+ * [createTable 创建表]
+ * @param  {string} sql sql语句
+ */
+function createTable(sql) {
+	db.run(sql, err => {
+		if (err) {
+			console.error('Failed to create table:', err.message)
+		} else {
+			console.log('Created table.')
+		}
+	})
+}
+
+/**
+ * 将数据插入到指定的数据库表中。
+ * @param {string} tableName 要插入数据的表名。
+ * @param {Object} data 要插入的数据对象，键值对形式表示。
+ */
+function insertDataToTable(tableName, data) {
+	// 获取数据对象中的所有键
+	const keys = Object.keys(data)
+	// 获取数据对象中的所有值
+	const values = Object.values(data)
+	// 构造SQL语句
+	const sql = `INSERT INTO ${tableName} (${keys.join(',')}) VALUES (${values.map(v => '?').join(',')})`
+
+	// 执行SQL语句
+	db.run(sql, values, function (err) {
+		if (err) {
+			// 如果有错误，打印错误信息
+			return console.error(err.message)
+		}
+	})
+}
+
+/**
+ * 从指定表中删除满足条件的数据行
+ * @param {string} tableName 要操作的表名
+ * @param {string} key 删除条件中的键名
+ * @param {any} value 删除条件中的键值
+ * @returns {void} 不返回任何内容
+ */
+function deleteDataFromTable(tableName, key, value) {
+	db.run(`DELETE FROM ${tableName} WHERE ${key} = ?`, [value], function (err) {
+		if (err) {
+			return console.error(err.message)
+		}
+		console.log(`Deleted row(s) with ${key} ${value}`)
+	})
+}
+
+/**
+ * 更新表格中的数据
+ * @param {string} tableName 表格名称
+ * @param {Object} data 要更新的数据对象，键值对形式
+ * @param {string} key 更新数据时使用的查询键
+ * @param {any} value 更新数据时使用的查询值
+ */
+function updateDataInTable(tableName, data, key, value) {
+	// 获取数据对象中的所有键
+	const keys = Object.keys(data)
+	// 获取数据对象中的所有值
+	const values = Object.values(data)
+	// 构造SQL语句，使用占位符以防止SQL注入
+	const sql = `UPDATE ${tableName} SET ${keys.map(k => `${k} = ?`).join(',')} WHERE ${key} =?`
+	// 执行SQL语句
+	db.run(sql, [...values, value], function (err) {
+		if (err) {
+			// 如果有错误，打印错误信息
+			return console.error(err.message)
+		}
+		// 如果没有错误，执行的SQL语句会更新对应的行数据
+	})
+}
+
+/**
+ * 从指定表格中根据键值对获取数据
+ * @param {string} tableName 表格名称
+ * @param {string} key 键名
+ * @param {string} value 键对应的值
+ * @returns {Promise} 返回一个Promise对象，成功时解析为查询到的行数据数组，失败时reject错误对象
+ */
+function getDataFromTable(tableName, key, value) {
+	return new Promise((resolve, reject) => {
+		// 使用提供的表格名、键名和值执行SQL查询
+		db.all(`SELECT * FROM ${tableName} WHERE ${key} = ?`, [value], (err, rows) => {
+			if (err) {
+				// 查询出错时，拒绝Promise
+				reject(err)
+			} else {
+				// 查询成功时，解决Promise
+				resolve(rows)
+			}
+		})
+	})
+}
+
+export { initDB, closeDB, createTable, insertDataToTable, deleteDataFromTable, updateDataInTable, getDataFromTable }
