@@ -9,7 +9,7 @@ const router = useRouter()
 
 const checkToken = async () => {
 	const global = await getState()
-	console.log(global)
+	setState('2.5', 'appVersion')
 	if (global) {
 		if (judgeRefreshToken(global.token)) {
 			//访问token已过期
@@ -25,7 +25,6 @@ const checkToken = async () => {
 	} else {
 		router.push({ name: 'login', replace: true })
 	}
-	setState('2.2', 'appVersion')
 }
 checkToken()
 </script>
