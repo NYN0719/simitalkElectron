@@ -2,6 +2,7 @@
 import { ref, getCurrentInstance } from 'vue'
 import { useRouter } from 'vue-router'
 import intlTelCode from 'intl-tel-code'
+import { md5 } from 'js-md5'
 
 import { useAsyncData } from '@/api'
 import { setState, getState } from '@/store'
@@ -47,7 +48,7 @@ const onSignup = async () => {
 	const reData = {
 		countryCode: countryCode.value,
 		userAccount: displacementEncrypt(account.value),
-		userPassWord: password.value,
+		userPassWord: md5(password.value),
 		smsCode: smsCode.value,
 	}
 	let registerObj = await useAsyncData('userRegisterByChainless', reData)

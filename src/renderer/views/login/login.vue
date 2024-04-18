@@ -1,6 +1,7 @@
 <script setup>
 import { ref, getCurrentInstance } from 'vue'
 import { useRouter } from 'vue-router'
+import { md5 } from 'js-md5'
 
 import { setState, getState } from '@/store'
 import { useAsyncData } from '@/api'
@@ -44,7 +45,7 @@ const onLogin = async () => {
 	}
 	const reData = {
 		userName: displacementEncrypt(account.value),
-		password: password.value,
+		password: md5(password.value),
 	}
 	let loginObj = await useAsyncData('userLoginByChainless', reData)
 	if (loginObj.resultCode == '345') {
