@@ -15,6 +15,8 @@ function createWindow() {
 		show: false,
 		autoHideMenuBar: true,
 		icon,
+		//隐藏标题栏
+		frame: false,
 		webPreferences: {
 			preload: join(__dirname, '../preload/index.js'),
 			sandbox: false,
