@@ -38,6 +38,32 @@ function createWindow() {
 		shell.openExternal(details.url)
 		return { action: 'deny' }
 	})
+	// 监听拖动事件
+	mainWindow.webContents.on('did-finish-load', () => {
+		mainWindow.webContents.executeJavaScript(`
+    const draggableRegion = document.querySelector('.draggable-region');
+
+    let offsetX = 0;
+    let offsetY = 0;
+
+    draggableRegion.addEventListener('mousedown', (e) => {
+      offsetX = e.clientX;
+      offsetY = e.clientY;
+    });
+
+    draggableRegion.addEventListener('mouseup', () => {
+      offsetX = 0;
+      offsetY = 0;
+    });
+
+    draggableRegion.addEventListener('mousemove', (e) => {
+      if (offsetX !== 0 && offsetY !== 0) {
+        const bounds = require('electron').remote.getCurrentWindow().getBounds();
+        require('electron').remote.getCurrentWindow().setPosition(bounds.x + e.clientX - offsetX, bounds.y + e.clientY - offsetY);
+      }
+    });
+  `)
+	})
 
 	// HMR for renderer base on electron-vite cli.
 	// Load the remote URL for development or the local html file for production.

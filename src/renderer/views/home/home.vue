@@ -216,6 +216,7 @@ const testApi = async () => {
 
 <template>
 	<div class="home">
+		<div class="draggable-region" style="-webkit-app-region: drag"></div>
 		<div class="sidebar" :style="{ width: `${sidebarWidth}px` }">
 			<div class="sidebar-top">
 				<el-icon class="el-icon-menu" @click="openMenu"><Expand /></el-icon>
@@ -332,6 +333,11 @@ const testApi = async () => {
 	width: 100%;
 	background: linear-gradient(#f48c8d, #f4c58d);
 	overflow: hidden;
+	.draggable-region {
+		width: 20px;
+		height: 100%;
+		background-color: #333;
+	}
 	.sidebar {
 		display: flex;
 		flex-direction: column;
