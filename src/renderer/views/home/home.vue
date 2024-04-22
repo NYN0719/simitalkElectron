@@ -3,16 +3,14 @@ import { ref, onMounted, getCurrentInstance } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
-import { md5 } from 'js-md5'
 
 import { useAsyncData } from '@/api'
 import { setState, getState } from '@/store'
 import { debounce } from '@/common/utils'
 
-import getHeader from '@/common/utils/getHeader'
 import chatListItem from '@/components/chatListItem.vue'
 import notificationList from '@/components/notificationList.vue'
-import Login from '../login/login.vue'
+import draggableRegion from '@/components/draggableRegion.vue'
 // router钩子，返回路由器实例
 const router = useRouter()
 const searchText = ref('')
@@ -20,12 +18,6 @@ const searchText = ref('')
 const { ipcRenderer } = window.electron
 const { proxy } = getCurrentInstance()
 const $message = proxy?.$message
-//连接socket
-const connectSocket = async () => {
-	const headers = await getHeader({}, 'socket')
-	ipcRenderer.send('createWebSocket', { headers })
-}
-connectSocket()
 
 // 读取目录文件列表
 const readDir = () => {
@@ -62,7 +54,7 @@ const isDragging = ref(false)
 const dragBarwidth = ref(2)
 const startX = ref(0)
 const startWidth = ref(0)
-const sidebarWidth = ref(260)
+const sidebarWidth = ref(282)
 const startDrag = event => {
 	isDragging.value = true
 	startX.value = event.pageX || event.touches[0].pageX
@@ -133,9 +125,8 @@ const notesWord = ref('') //添加好友时给好友设置的备注
 const addFriendSearchResultList = ref([]) //搜索结果list
 const friendUserId = ref(-99)
 const fnkeyWordChange = async val => {
-	const global = await getState()
 	const reData = {
-		myUserId: global.userInfo.id,
+		myUserId: userInfo.id,
 		searchContent: val,
 	}
 	const userInfoByUserNameOrUserAccountObj = await useAsyncData('userInfoByUserNameOrUserAccount', reData)
@@ -173,9 +164,8 @@ const cancelAddFriend = () => {
 //获取好友请求列表
 const notificationListObj = ref([])
 const getFriendReqList = async () => {
-	const global = await getState()
 	const reData = {
-		userId: global.userInfo.id,
+		userId: userInfo.id,
 	}
 	const userFriendReqListObj = await useAsyncData('userFriendReqList', reData)
 	console.log('userFriendReqList==>', userFriendReqListObj)
@@ -203,20 +193,11 @@ const logout = () => {
 onMounted(() => {
 	getUserInfo()
 })
-
-const testApi = async () => {
-	const global = await getState()
-	const reData = {
-		userId: global.userInfo.id,
-	}
-	const userRiendListObj = await useAsyncData('userRiendList', reData)
-	console.log(userRiendListObj)
-}
 </script>
 
 <template>
 	<div class="home">
-		<div class="draggable-region" style="-webkit-app-region: drag"></div>
+		<draggableRegion :userHeadUrl="userInfo.userHeadUrl"></draggableRegion>
 		<div class="sidebar" :style="{ width: `${sidebarWidth}px` }">
 			<div class="sidebar-top">
 				<el-icon class="el-icon-menu" @click="openMenu"><Expand /></el-icon>
@@ -227,8 +208,8 @@ const testApi = async () => {
 			</ul>
 		</div>
 		<div class="drag-bar" @mousedown="startDrag" @touchstart="startDrag" :style="{ width: `${dragBarwidth}px` }"></div>
-		<div class="main" :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }">
-			<p @click="testApi">Select a chat to start messaging</p>
+		<div class="main" :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth + 64}px)` }">
+			<p>Select a chat to start messaging</p>
 		</div>
 		<!-- 菜单组件 -->
 		<el-drawer v-model="drawer" direction="ltr" :with-header="false" class="menu-drawer">
@@ -333,11 +314,6 @@ const testApi = async () => {
 	width: 100%;
 	background: linear-gradient(#f48c8d, #f4c58d);
 	overflow: hidden;
-	.draggable-region {
-		width: 20px;
-		height: 100%;
-		background-color: #333;
-	}
 	.sidebar {
 		display: flex;
 		flex-direction: column;

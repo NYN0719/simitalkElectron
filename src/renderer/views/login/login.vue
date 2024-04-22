@@ -7,6 +7,7 @@ import { setState, getState } from '@/store'
 import { useAsyncData } from '@/api'
 import { displacementEncrypt } from '@/common/utils/encrypt'
 import privacyCheck from '@/components/privacycheck.vue'
+import init from '@/common/utils/init'
 
 // router钩子，返回路由器实例
 const router = useRouter()
@@ -59,6 +60,7 @@ const onLogin = async () => {
 		newGlobal.refreshToken = loginObj.content.refreshToken
 		newGlobal.userInfo = loginObj.content.data
 		setState(newGlobal, 'state')
+		init()
 		router.push({ name: 'home', replace: true })
 	} else {
 		$message.error(loginObj.resultDesc)

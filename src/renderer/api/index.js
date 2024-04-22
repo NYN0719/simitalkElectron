@@ -6,9 +6,11 @@ import refreshToken from '@/common/utils/refreshToken'
 
 let isRefreshing = false
 let subscribers = []
+const host = '192.168.1.21'
+const port = 8765
 
 const $axios = axios.create({
-	baseURL: 'http://192.168.1.21:8765',
+	baseURL: `http://${host}:${port}`,
 	timeout: 10000,
 })
 

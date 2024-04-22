@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { setState, getState } from '@/store'
 import judgeRefreshToken from '@/common/utils/judgeToken'
 import refreshToken from '@/common/utils/refreshToken'
-
+import init from '@/common/utils/init'
 const router = useRouter()
 
 const checkToken = async () => {
@@ -15,11 +15,13 @@ const checkToken = async () => {
 			//访问token已过期
 			const refreshTokenObj = await refreshToken()
 			if (refreshTokenObj.token && refreshTokenObj.refreshToken) {
+				init()
 				router.push({ name: 'home', replace: true })
 			} else {
 				router.push({ name: 'login', replace: true })
 			}
 		} else {
+			init()
 			router.push({ name: 'home', replace: true })
 		}
 	} else {

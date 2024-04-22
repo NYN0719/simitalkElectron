@@ -7,6 +7,7 @@ import { md5 } from 'js-md5'
 import { useAsyncData } from '@/api'
 import { setState, getState } from '@/store'
 import { displacementEncrypt } from '@/common/utils/encrypt'
+import init from '@/common/utils/init'
 
 import sendCode from '@/components/sendCode.vue'
 import privacyCheck from '@/components/privacycheck.vue'
@@ -68,6 +69,8 @@ const onSignup = async () => {
 		setState(newGlobal, 'state')
 		//存储用户信息到本地localStorage
 		localStorage.setItem('global', JSON.stringify(newGlobal))
+		//初始化
+		init()
 		//跳转首页
 		router.push({ name: 'home' })
 	} else {
