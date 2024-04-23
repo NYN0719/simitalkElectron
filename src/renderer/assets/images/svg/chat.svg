@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="62" height="62" viewBox="0 0 62 62">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #5388f4;
+        fill-rule: evenodd;
+      }
+    </style>
+  </defs>
+  <path id="圆角矩形_1" data-name="圆角矩形 1" class="cls-1" d="M31,55c-0.675,0-1.339.055-2,0H12.7A5.7,5.7,0,0,1,7,49.3V31A24,24,0,1,1,31,55ZM23,27a3,3,0,1,1-3,3A3,3,0,0,1,23,27Zm16,0a3,3,0,1,1-3,3A3,3,0,0,1,39,27Z"/>
+</svg>
