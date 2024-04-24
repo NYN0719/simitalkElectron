@@ -5,9 +5,9 @@ const { ipcRenderer } = window.electron
 // 在获取用户信息之后做的初始化操作
 function init() {
 	//1.连接socket
-	// connectSocket()
+	connectSocket()
 	//2.获取好友列表
-	// getFriendList()
+	getFriendList()
 }
 
 const connectSocket = async () => {

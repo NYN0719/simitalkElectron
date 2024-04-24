@@ -1,4 +1,5 @@
 import { md5 } from 'js-md5'
+import CryptoJS from 'crypto-js'
 import { store } from './ele-store'
 
 const key = 'PRooC73BjLKokdQF'
@@ -54,4 +55,49 @@ const getRequestString = args => {
 	return JSON.stringify(reData)
 }
 
-export { getRequestString }
+// AES 加密函数
+function aesEncrypt(msgId, pass) {
+	const theKey = displacementEncrypt(msgId)
+	const ciphertext = CryptoJS.AES.encrypt(pass, theKey).toString()
+	return [ciphertext]
+}
+
+// AES 解密函数
+function aesDecrypt(msgId, ciphertext) {
+	const theKey = displacementEncrypt(msgId)
+
+	const bytes = CryptoJS.AES.decrypt(ciphertext[0], theKey)
+	const originalText = bytes.toString(CryptoJS.enc.Utf8)
+
+	return originalText
+}
+
+/**
+ * 位移加密
+ * 用于参数加密
+ * @param {string} s
+ * @returns {string}
+ */
+function displacementEncrypt(s) {
+	let ss = ''
+	let STR_AZ = 'aigmzp79Y6FOodkI4etj5XbfxGrRSHEZcAw0UDPn8LBhV1yqMuvKWsJlCN3T2Q'
+	let k = s.length // 加密算法位移量
+	for (let i = 0; i < s.length; i++) {
+		const tempi = s.charAt(i)
+		let index = 0
+		for (let j = 0; j < STR_AZ.length; j++) {
+			// 大于最大位后，从初的A取。形成循环
+			if (tempi === STR_AZ.charAt(j)) {
+				index = j + k
+				if (index / STR_AZ.length >= 1) {
+					index = index % STR_AZ.length
+				}
+				ss += STR_AZ.charAt(index)
+			}
+		}
+		k--
+	}
+	return ss
+}
+
+export { getRequestString, aesEncrypt, aesDecrypt }

@@ -57,4 +57,18 @@ function displacementDecrypt(s) {
 	return ssde
 }
 
-export { displacementEncrypt, displacementDecrypt }
+/**
+ * 生成一个特定格式的消息ID
+ * 该函数不接受任何参数
+ *
+ * @returns {string} 返回一个32位的十六进制字符串作为消息ID
+ */
+function messageIdGenerator() {
+	return 'xxxxxxxxxxxx4xxxyxxxyyxxxxxxxxyx'.replace(/[xy]/g, c => {
+		let r = (Math.random() * 16) | 0,
+			v = c == 'x' ? r : (r & 0x3) | 0x8
+		return v.toString(16)
+	})
+}
+
+export { displacementEncrypt, displacementDecrypt, messageIdGenerator }
