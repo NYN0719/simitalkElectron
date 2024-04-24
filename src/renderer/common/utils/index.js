@@ -31,7 +31,14 @@ function generateSignature(params, token, timestamp) {
 	return md5(paramString)
 }
 
-const debounce = (func, delay) => {
+/**
+ * 防抖函数生成器。
+ * 函数防抖的用途是限制某个函数的执行频率，常用于输入事件的处理中，以减少不必要的执行。
+ * @param {Function} func 需要被延迟执行的函数。
+ * @param {number} delay 延迟时间（毫秒）。
+ * @returns {Function} 返回一个经过防抖处理的函数。
+ */
+function debounce(func, delay) {
 	let timerId
 	return function (...args) {
 		// 每次调用防抖函数时，先清除之前的定时器
@@ -43,4 +50,22 @@ const debounce = (func, delay) => {
 	}
 }
 
-export { generateSignature, debounce }
+/**
+ * 在光标处插入文本到文本区域。
+ * @param {HTMLTextAreaElement} textarea - 要插入文本的文本区域元素。
+ * @param {string} text - 要插入的文本。
+ */
+function insertTextAtCursor(textarea, text) {
+	const start = textarea.selectionStart
+	const end = textarea.selectionEnd
+
+	const before = textarea.value.substring(0, start)
+	const after = textarea.value.substring(end, textarea.value.length)
+
+	textarea.value = before + text + after
+	textarea.selectionStart = textarea.selectionEnd = start + text.length
+
+	textarea.focus()
+}
+
+export { generateSignature, debounce, insertTextAtCursor }
