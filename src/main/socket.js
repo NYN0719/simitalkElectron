@@ -95,12 +95,8 @@ function Offline() {
 
 //处理返回message
 function handleMessage(messageString) {
-	// const str = '1111wcc'
-	// const msg = aesEncrypt('999e67aa2501488b8dd7a94fea056525', str)
-	// console.log('aesEncrypt-msg===>', msg)
-	const msg2 = ['U2FsdGVkX183tQKRIo0tzY2mkRpQoQ/VhLBHy5sqJf4=']
-	console.log('aesDecrypt-msg===>', aesDecrypt('1fd4a05d3c08422f8558c05c33cbdad9', msg2))
-	// console.log('messageString===>', JSON.stringify(messageString))
+	console.log('messageString===>', JSON.stringify(messageString))
+
 	switch (Number(messageString.objectType)) {
 		case 100:
 			// 100代表心跳
@@ -113,16 +109,12 @@ function handleMessage(messageString) {
 			break
 		case 0:
 			// 0代表未读消息
-			for (let i = 0; i < messageString.unreadFriendList.length; i++) {
-				// console.log('messageString.unreadFriendList[i]===>', messageString.unreadFriendList[i].chartList)
-				for (let j = 0; j < messageString.unreadFriendList[i].chartList.length; j++) {
-					console.log(
-						'messageString.unreadFriendList[i].chartList[j]===>',
-						messageString.unreadFriendList[i].chartList[j].messageBody.clientMessageContent,
-						messageString.unreadFriendList[i].chartList[j].messageBody.messageId
-					)
-				}
+			//处理群聊未读消息
+			if (messageString.unreadGroupList.length > 0) {
 			}
+			if (messageString.unreadFriendList.length > 0) {
+			}
+			//处理私聊未读消息
 			break
 		default:
 			console.log('get message :', messageString)

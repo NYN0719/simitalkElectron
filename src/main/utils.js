@@ -65,8 +65,7 @@ function aesEncrypt(msgId, pass) {
 // AES 解密函数
 function aesDecrypt(msgId, ciphertext) {
 	const theKey = displacementEncrypt(msgId)
-
-	const bytes = CryptoJS.AES.decrypt(ciphertext[0], theKey)
+	const bytes = CryptoJS.AES.decrypt(ciphertext, theKey)
 	const originalText = bytes.toString(CryptoJS.enc.Utf8)
 
 	return originalText
