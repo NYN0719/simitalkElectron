@@ -110,6 +110,50 @@ function updateDataInTable(tableName, data, key, value) {
 }
 
 /**
+ * 更新数据库表中多条记录的特定字段值。
+ * @param {string} tableName 表名。
+ * @param {string} key 需要更新的字段名。
+ * @param {string} value 更新后的值。
+ * @param {string} field 用于筛选记录的字段名。
+ * @param {Array} fieldvaluelist 用于筛选记录的字段值列表。
+ *
+ * 注意：该函数不返回任何值，直接在控制台输出错误或成功信息。
+ */
+function updateMultipleDataInTable(tableName, key, value, field, fieldvaluelist) {
+	// 验证输入，确保它们是预期的类型和格式。在实际应用中，应该有更详细的验证逻辑
+	if (
+		typeof tableName !== 'string' ||
+		typeof key !== 'string' ||
+		typeof value !== 'string' ||
+		typeof field !== 'string' ||
+		!Array.isArray(fieldvaluelist)
+	) {
+		console.error('Invalid input types')
+		return
+	}
+
+	// 使用参数化查询，防止SQL注入
+	// 由于fieldvaluelist是多个值，而参数化查询通常一个占位符对应一个值，我们需要构造一个参数数组
+	const params = [value, ...fieldvaluelist]
+
+	//构造参数化查询的SQL语句
+	const sql = `UPDATE ${tableName} SET ${key} = ? WHERE ${field} IN (?)`
+
+	// 执行数据库操作
+	db.run(sql, params, function (err) {
+		if (err) {
+			// 错误处理：在控制台打印错误信息，并考虑将错误信息发送到错误监控系统
+			console.error(err.message)
+			// 这里可以添加错误上报逻辑
+			return
+		}
+
+		// 操作成功，可以添加日志记录逻辑，记录关键操作的成功
+		console.log(`Successfully updated data in table ${tableName}`)
+	})
+}
+
+/**
  * 从指定表格中根据键值对获取数据
  * @param {string} tableName 表格名称
  * @param {string} key 键名
@@ -131,4 +175,13 @@ function getDataFromTable(tableName, key, value) {
 	})
 }
 
-export { initDB, closeDB, createTable, insertDataToTable, deleteDataFromTable, updateDataInTable, getDataFromTable }
+export {
+	initDB,
+	closeDB,
+	createTable,
+	insertDataToTable,
+	deleteDataFromTable,
+	updateDataInTable,
+	getDataFromTable,
+	updateMultipleDataInTable,
+}

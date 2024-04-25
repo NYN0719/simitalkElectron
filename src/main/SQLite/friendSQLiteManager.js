@@ -1,4 +1,4 @@
-import { createTable, insertDataToTable, getDataFromTable } from './SQLiteUtils'
+import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable } from './SQLiteUtils'
 
 /**
  * [createFriendTable 创建好友表]
@@ -34,6 +34,10 @@ function createFriendTable() {
 
 function insertFriendToTable(data) {
 	insertDataToTable('friend_list', data)
+}
+
+function deleteFriendFromTable(friendID) {
+	deleteDataFromTable('friend_list', 'friendID', friendID)
 }
 
 async function getFriendFromTable(key, value) {
