@@ -1,12 +1,14 @@
 import sqlite from 'sqlite3'
+import { store } from '../ele-store.js'
 import { resolve } from 'path'
 const sqlite3 = sqlite.verbose()
 let db = undefined
+let userid = store.get(`state.userInfo.id`)
 /**
  * [initDB 创建数据库]
  * @param  {type} userID 用户id，每一个用户独立对应一个数据库
  */
-function initDB(userid) {
+function initDB() {
 	const dbPath = resolve(__dirname, `im_${userid}.sqlite`)
 	// 连接到数据库，如果不存在将会自动创建
 	db = new sqlite3.Database(dbPath, err => {

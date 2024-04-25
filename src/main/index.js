@@ -6,6 +6,7 @@ import { readDir } from './readDir'
 import { getElectronVersion } from './version'
 import { createWebSocket } from './socket'
 import { updateState, getState } from './ele-store'
+import { initDB } from './SQLite/SQLiteUtils'
 
 function createWindow() {
 	// Create the browser window.
@@ -143,6 +144,10 @@ ipcMain.on('readDir', readDir)
 ipcMain.handle('getElectronVersion', getElectronVersion)
 
 //以下为新增方法
-ipcMain.on('createWebSocket', createWebSocket)
+//全局数据存储与读取
 ipcMain.on('update-state', updateState)
 ipcMain.on('get-state', getState)
+//初始化数据库
+ipcMain.on('initDB', initDB)
+//连接socket
+ipcMain.on('createWebSocket', createWebSocket)
