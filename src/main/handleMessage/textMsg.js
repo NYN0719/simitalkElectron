@@ -1,6 +1,6 @@
 import { insertChatToTable } from '../SQLite/chatSQLiteManager'
-
 import { aesDecrypt } from '../utils'
+import { handleReadCallback } from '../socket/readCallback'
 function handleTextMessage(msgItem) {
 	const msgData = {
 		clientMsgID: msgItem.messageBody.clientMessageId,
@@ -53,8 +53,13 @@ function handleTextMessage(msgItem) {
 	}
 	//插入好友消息
 	insertChatToTable(msgItem.friendUserId, msgData, callback)
-	function callback(err, result) {
-		console.log(err, result)
+	function callback() {
+		const reData = {
+			objectType: 3,
+			chartType: 0,
+			messageId: msgItem.messageBody.messageId,
+		}
+		handleReadCallback(reData)
 	}
 }
 

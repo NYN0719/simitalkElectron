@@ -1,10 +1,8 @@
 import { handleTextMessage } from './textMsg'
 import { createChatTable } from '../SQLite/chatSQLiteManager'
-import { deleteTable } from '../SQLite/SQLiteUtils'
 
 function handleFirendMessage(unreadList) {
 	unreadList.forEach(element => {
-		deleteTable('friend_msg_360')
 		//创建好友消息表
 		createChatTable(element.friendUserId)
 		setTimeout(() => {

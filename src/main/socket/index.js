@@ -96,6 +96,7 @@ function Offline() {
 
 //处理返回message
 function handleMessage(messageString) {
+	console.log('get messageString:', JSON.stringify(messageString))
 	switch (Number(messageString.objectType)) {
 		case 100:
 			// 100代表心跳
@@ -121,5 +122,13 @@ function handleMessage(messageString) {
 			break
 	}
 }
+/**
+ * 发送消息到WebSocket服务器。
+ * @param {Object} data - 要发送的数据对象，将被转换成请求字符串。
+ */
+function sendMsg(data) {
+	const requestString = getRequestString(data)
+	ws.send(requestString)
+}
 
-export { createWebSocket }
+export { createWebSocket, sendMsg }
