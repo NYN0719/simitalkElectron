@@ -24,9 +24,7 @@ const getFriendList = async () => {
 		userId: global.userInfo.id,
 	}
 	const userRiendListObj = await useAsyncData('userRiendList', reData)
-	console.log(userRiendListObj.content.data)
 	userRiendListObj.content.data.forEach(element => {
-		console.log(element.data)
 		element.data.forEach(item => {
 			ipcRenderer.send('icpInsertFriendToTable', item)
 		})

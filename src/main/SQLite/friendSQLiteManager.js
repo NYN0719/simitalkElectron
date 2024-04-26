@@ -58,7 +58,6 @@ function insertFriendToTable(data) {
 	insertDataToTable('friend_list', data)
 }
 function icpInsertFriendToTable(event, data) {
-	console.log('icpInsertFriendToTable', data)
 	data.isOpenDisturb ? (data.isOpenDisturb = 1) : (data.isOpenDisturb = 0)
 	insertFriendToTable(data)
 }

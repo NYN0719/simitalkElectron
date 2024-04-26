@@ -95,8 +95,6 @@ function Offline() {
 
 //处理返回message
 function handleMessage(messageString) {
-	console.log('messageString===>', JSON.stringify(messageString))
-
 	switch (Number(messageString.objectType)) {
 		case 100:
 			// 100代表心跳
