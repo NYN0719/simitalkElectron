@@ -3,31 +3,47 @@ import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable }
 /**
  * [createFriendTable 创建好友表]
  *
- * {[ID]}                 [主键]
- * {[friendID]}           [用户ID]
- * {[friendPublicKey]}    [用户公钥]
- * {[friendNick]}         [用户昵称]
- * {[friendMark]}         [用户备注]
- * {[friendName]}         [用户名称]
- * {[avatarURL]}          [用户头像]
- * {[avatarName]}         [头像名称]
- * {[friendStatus]}       [好友状态   0 正常  1 黑名单  2  删除 CSR(客服) 3  marketing channel(客服) 4]
- * {[friendTime]}         [创建时间 时间戳]
- * {[friendAccount]}      [用户账户]
+ * {[ID]}                     [主键]
+ * {[artificialLanguage]}     [人工语言，默认为0]
+ * {[artificialType]}         [人工类型标记，默认为0]
+ * {[createTime]}             [创建时间]
+ * {[friendNickLetter]}       [朋友昵称的首字母]
+ * {[isOpenDisturb]}          [是否开启防打扰，默认为0]
+ * {[markName]}               [备注]
+ * {[redWalletMax]}           [最大红包金额，默认为0.0]
+ * {[redWalletMin]}           [最小红包金额，默认为0.0]
+ * {[userAccount]}            [用户账号-手机号]
+ * {[userCode]}               []
+ * {[userHeadUrl]}            [用户头像URL]
+ * {[userId]}                 [用户ID]
+ * {[userName]}               [用户名]
+ * {[userNick]}               [用户昵称]
+ * {[userPk]}                 [用户公钥]
+ * {[userQrcodeUrl]}          [用户二维码URL]
+ * {[userSex]}                [用户性别]
+ * {[userSign]}               [用户签名]
  */
 function createFriendTable() {
 	const sql = `CREATE TABLE IF NOT EXISTS friend_list (
     ID INTEGER PRIMARY KEY AUTOINCREMENT,
-    friendID TEXT NOT NULL UNIQUE,
-    friendPublicKey TEXT NOT NULL,
-    friendNick TEXT,
-    friendMark TEXT,
-    friendName TEXT,
-    avatarURL TEXT,
-    avatarName TEXT,
-    friendStatus TEXT,
-    friendTime TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    friendAccount TEXT
+    artificialLanguage INTEGER NOT NULL DEFAULT 0,
+    artificialType INTEGER NOT NULL DEFAULT 0,
+    createTime TEXT NOT NULL,
+    friendNickLetter TEXT,
+    isOpenDisturb INTEGER NOT NULL DEFAULT 0,
+    markName TEXT,
+    redWalletMax REAL NOT NULL DEFAULT 0.0,
+    redWalletMin REAL NOT NULL DEFAULT 0.0,
+    userAccount TEXT NOT NULL,
+    userCode TEXT NOT NULL,
+    userHeadUrl TEXT,
+    userId TEXT NOT NULL UNIQUE,
+    userName TEXT NOT NULL,
+    userNick TEXT NOT NULL,
+    userPk TEXT NOT NULL,
+    userQrcodeUrl TEXT,
+    userSex INTEGER NOT NULL DEFAULT -1,
+    userSign TEXT
     )`
 	createTable(sql)
 }
@@ -39,19 +55,12 @@ function createFriendTable() {
  * 注意：此函数不直接处理数据插入的逻辑，而是调用`insertDataToTable`函数完成实际的插入操作。
  */
 function insertFriendToTable(data) {
-	const reData = {
-		friendID: '',
-		friendPublicKey: '',
-		friendNick: '',
-		friendMark: '',
-		friendName: '',
-		avatarURL: '',
-		avatarName: '',
-		friendStatus: '',
-		friendTime: '',
-		friendAccount: '',
-	}
-	insertDataToTable('friend_list', reData)
+	insertDataToTable('friend_list', data)
+}
+function icpInsertFriendToTable(event, data) {
+	console.log('icpInsertFriendToTable', data)
+	data.isOpenDisturb ? (data.isOpenDisturb = 1) : (data.isOpenDisturb = 0)
+	insertFriendToTable(data)
 }
 
 /**
@@ -73,4 +82,4 @@ async function getFriendFromTable(key, value) {
 	return data
 }
 
-export { createFriendTable, insertFriendToTable, deleteFriendFromTable, getFriendFromTable }
+export { createFriendTable, insertFriendToTable, icpInsertFriendToTable, deleteFriendFromTable, getFriendFromTable }

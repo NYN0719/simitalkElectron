@@ -18,12 +18,21 @@ const connectSocket = async () => {
 }
 
 const getFriendList = async () => {
+	ipcRenderer.send('createFriendTable', {})
 	const global = await getState()
 	const reData = {
 		userId: global.userInfo.id,
 	}
 	const userRiendListObj = await useAsyncData('userRiendList', reData)
 	console.log(userRiendListObj.content.data)
+	userRiendListObj.content.data.forEach(element => {
+		console.log(element.data)
+		element.data.forEach(item => {
+			ipcRenderer.send('icpInsertFriendToTable', item)
+		})
+	})
+
+	// ipcRenderer.send('icpInsertFriendToTable', userRiendListObj.content.data)
 }
 
 export default init

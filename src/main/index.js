@@ -7,6 +7,7 @@ import { getElectronVersion } from './version'
 import { createWebSocket } from './socket'
 import { updateState, getState } from './ele-store'
 import { initDB } from './SQLite/SQLiteUtils'
+import { createFriendTable, icpInsertFriendToTable } from './SQLite/friendSQLiteManager'
 
 function createWindow() {
 	// Create the browser window.
@@ -149,5 +150,7 @@ ipcMain.on('update-state', updateState)
 ipcMain.on('get-state', getState)
 //初始化数据库
 ipcMain.on('initDB', initDB)
+ipcMain.on('createFriendTable', createFriendTable)
+ipcMain.on('icpInsertFriendToTable', icpInsertFriendToTable)
 //连接socket
 ipcMain.on('createWebSocket', createWebSocket)
