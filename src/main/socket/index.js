@@ -1,5 +1,6 @@
-import { store } from './ele-store'
-import { getRequestString, aesEncrypt, aesDecrypt } from './utils'
+import { store } from '../ele-store'
+import { getRequestString } from '../utils'
+import handleFirendMessage from '../handleMessage'
 const WebSocket = require('ws')
 
 // 指定主机和端口
@@ -108,9 +109,10 @@ function handleMessage(messageString) {
 		case 0:
 			// 0代表未读消息
 			//处理群聊未读消息
-			if (messageString.unreadGroupList.length > 0) {
+			if (messageString.unreadGroupList && messageString.unreadGroupList.length > 0) {
 			}
-			if (messageString.unreadFriendList.length > 0) {
+			if (messageString.unreadFriendList && messageString.unreadFriendList.length > 0) {
+				handleFirendMessage(messageString.unreadFriendList)
 			}
 			//处理私聊未读消息
 			break

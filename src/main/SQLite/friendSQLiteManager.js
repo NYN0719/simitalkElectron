@@ -55,7 +55,7 @@ function createFriendTable() {
  * 注意：此函数不直接处理数据插入的逻辑，而是调用`insertDataToTable`函数完成实际的插入操作。
  */
 function insertFriendToTable(data) {
-	insertDataToTable('friend_list', data)
+	insertDataToTable('friend_list', data, () => {})
 }
 function icpInsertFriendToTable(event, data) {
 	data.isOpenDisturb ? (data.isOpenDisturb = 1) : (data.isOpenDisturb = 0)

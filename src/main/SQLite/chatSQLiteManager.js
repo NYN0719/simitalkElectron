@@ -117,8 +117,8 @@ function createChatTable(friendID) {
  * @param {object} chatInfo - 包含聊天内容和其他信息的对象。
  *
  */
-function insertChatToTable(friendID, chatInfo) {
-	insertDataToTable(createTableName(friendID), chatInfo)
+function insertChatToTable(friendID, chatInfo, callback) {
+	insertDataToTable(createTableName(friendID), chatInfo, callback)
 }
 
 /**

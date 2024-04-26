@@ -53,8 +53,9 @@ function createTable(sql) {
  * 将数据插入到指定的数据库表中。
  * @param {string} tableName 要插入数据的表名。
  * @param {Object} data 要插入的数据对象，键值对形式表示。
+ * @param {function} callback 回调方法。
  */
-function insertDataToTable(tableName, data) {
+function insertDataToTable(tableName, data, callback) {
 	// 获取数据对象中的所有键
 	const keys = Object.keys(data)
 	// 获取数据对象中的所有值
@@ -68,6 +69,7 @@ function insertDataToTable(tableName, data) {
 			// 如果有错误，打印错误信息
 			return console.error(err.message)
 		}
+		callback()
 	})
 }
 
@@ -177,6 +179,26 @@ function getDataFromTable(tableName, key, value) {
 	})
 }
 
+function selectTable(tableName) {
+	db.each(`SELECT * FROM ${tableName}`, function (err, row) {
+		if (row) {
+			console.log('row==>', row)
+		}
+		if (err) {
+			console.log('err==>', err)
+		}
+	})
+}
+
+function deleteTable(tableName) {
+	db.run(`DROP TABLE IF EXISTS ${tableName}`, function (err) {
+		if (err) {
+			return console.error(err.message)
+		}
+		console.log(`Table ${tableName} deleted`)
+	})
+}
+
 export {
 	initDB,
 	closeDB,
@@ -186,4 +208,6 @@ export {
 	updateDataInTable,
 	getDataFromTable,
 	updateMultipleDataInTable,
+	selectTable,
+	deleteTable,
 }
