@@ -4,12 +4,6 @@ import { electronAPI } from '@electron-toolkit/preload'
 // Custom APIs for renderer
 // 自定义的主进程方法API
 const api = {
-	// 读取目录文件列表回调
-	readDirReply: callback => {
-		ipcRenderer.once('readDir-reply', (event, result) => {
-			callback(event, result)
-		})
-	},
 	getStateReply: callback => {
 		ipcRenderer.once('getState-reply', (event, result) => {
 			callback(event, result)

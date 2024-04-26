@@ -1,24 +1,9 @@
 <script setup>
-import { ref } from 'vue'
 import { ElMessageBox } from 'element-plus'
 import draggableRegion from '@/components/draggableRegion.vue'
 import homeMain from '@/components/homeMain.vue'
 
 const { ipcRenderer } = window.electron
-
-// 读取目录文件列表
-const readDir = () => {
-	// 给主进程发送消息
-	ipcRenderer.send('readDir', { msg: 'test' })
-	// 通过preload接收主进程的回调信息
-	window.api.readDirReply((event, result) => {
-		if (!result.canceled) {
-			console.log(result)
-		} else {
-			console.log('取消选择操作。')
-		}
-	})
-}
 
 // 获取Electron版本号 - 给主进程发送消息并异步等待结果
 const getElectronVersion = () => {
