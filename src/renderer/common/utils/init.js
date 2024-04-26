@@ -29,8 +29,6 @@ const getFriendList = async () => {
 			ipcRenderer.send('icpInsertFriendToTable', item)
 		})
 	})
-
-	// ipcRenderer.send('icpInsertFriendToTable', userRiendListObj.content.data)
 }
 
 export default init
