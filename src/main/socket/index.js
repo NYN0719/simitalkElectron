@@ -8,7 +8,7 @@ const WebSocket = require('ws')
 // const port = 18998
 
 const host = '192.168.1.21'
-const port = 18998
+const port = 18765
 let ws = null
 let socketIsOpen = false
 let timer = null

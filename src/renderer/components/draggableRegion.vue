@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, getCurrentInstance } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 
@@ -8,6 +8,10 @@ import { setState, getState } from '@/store'
 import { debounce } from '@/common/utils'
 
 import notificationList from '@/components/notificationList.vue'
+
+const { proxy } = getCurrentInstance()
+const $message = proxy?.$message
+
 // router钩子，返回路由器实例
 const router = useRouter()
 
