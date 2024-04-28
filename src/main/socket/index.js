@@ -1,6 +1,6 @@
 import { store } from '../ele-store'
 import { getRequestString } from '../utils'
-import handleFirendMessage from '../handleMessage'
+import { handleFirendMessage, handleGroupMessage, handleChatMessage } from '../handleMessage'
 const WebSocket = require('ws')
 
 // 指定主机和端口
@@ -26,7 +26,7 @@ function createWebSocket(event, config) {
 
 	// 当连接建立时触发
 	ws.on('open', function open() {
-		console.log('WebSocket open.')
+		console.log(`WebSocket open. (time: ${new Date().toLocaleString()}) `)
 		//链接成功 发送上线和保持心跳
 		online()
 		heartbeat()
@@ -40,17 +40,17 @@ function createWebSocket(event, config) {
 
 	// 当发生错误时触发
 	ws.on('error', function error(error) {
-		console.error('WebSocket error :', error)
+		console.error(`WebSocket error (time: ${new Date().toLocaleString()}) :`, error)
 	})
 
 	// 当连接关闭时触发
 	ws.on('close', function close() {
-		console.log('WebSocket close.')
+		console.log(`WebSocket close.(time: ${new Date().toLocaleString()})`)
 	})
 
 	// 当连接断开时触发
 	ws.on('disconnect', function disconnect() {
-		console.log('WebSocket disconnect.')
+		console.log(`WebSocket disconnect. (time: ${new Date().toLocaleString()}) `)
 	})
 }
 
@@ -96,7 +96,7 @@ function Offline() {
 
 //处理返回message
 function handleMessage(messageString) {
-	console.log('get messageString:', JSON.stringify(messageString))
+	console.log(`get messageString (time: ${new Date().toLocaleString()}) :`, JSON.stringify(messageString))
 	switch (Number(messageString.objectType)) {
 		case 100:
 			// 100代表心跳
@@ -106,11 +106,13 @@ function handleMessage(messageString) {
 			break
 		case 1:
 			// 1代表聊天
+			handleChatMessage(messageString)
 			break
 		case 0:
 			// 0代表未读消息
 			//处理群聊未读消息
 			if (messageString.unreadGroupList && messageString.unreadGroupList.length > 0) {
+				handleGroupMessage(messageString.unreadGroupList)
 			}
 			if (messageString.unreadFriendList && messageString.unreadFriendList.length > 0) {
 				handleFirendMessage(messageString.unreadFriendList)

@@ -63,7 +63,7 @@ function createTableName(friendID) {
   *   redPacketDesc      红包文字
   *   redPacketState     红包状态   0 未领取  1 领取
  */
-function createChatTable(friendID) {
+async function createChatTable(friendID) {
 	let sql = `CREATE TABLE IF NOT EXISTS ${createTableName(friendID)}(
     ID INTEGER PRIMARY KEY AUTOINCREMENT,
     clientMsgID VARCHAR UNIQUE,
@@ -108,7 +108,7 @@ function createChatTable(friendID) {
     withdrawText VARCHAR,
     quoteData TEXT,
     redPacketState INTEGER)`
-	createTable(sql)
+	await createTable(sql)
 }
 
 /**
@@ -117,8 +117,8 @@ function createChatTable(friendID) {
  * @param {object} chatInfo - 包含聊天内容和其他信息的对象。
  *
  */
-function insertChatToTable(friendID, chatInfo, callback) {
-	insertDataToTable(createTableName(friendID), chatInfo, callback)
+async function insertChatToTable(friendID, chatInfo) {
+	await insertDataToTable(createTableName(friendID), chatInfo)
 }
 
 /**
@@ -127,8 +127,8 @@ function insertChatToTable(friendID, chatInfo, callback) {
  * @param {string} msgID 想要删除的消息ID
  * 该函数没有返回值
  */
-function deleteChatFromTable(friendID, msgID) {
-	deleteDataFromTable(createTableName(friendID), 'clientMsgID', msgID)
+async function deleteChatFromTable(friendID, msgID) {
+	await deleteDataFromTable(createTableName(friendID), 'clientMsgID', msgID)
 }
 
 /**
@@ -136,8 +136,8 @@ function deleteChatFromTable(friendID, msgID) {
  * @param {string} friendID 好友的ID，用于生成表格的名称。
  * @param {Object} chatInfo 包含聊天信息的对象，必须包含客户端消息ID（clientMsgID）。
  */
-function updateChatToTable(friendID, chatInfo) {
-	updateDataInTable(createTableName(friendID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
+async function updateChatToTable(friendID, chatInfo) {
+	await updateDataInTable(createTableName(friendID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
 }
 
 /**
@@ -146,8 +146,8 @@ function updateChatToTable(friendID, chatInfo) {
  * @param {string} msgID 想要获取的消息ID
  * @returns {Object} 返回一个包含聊天信息的对象
  */
-function getChatFromTable(friendID, msgID) {
-	return getDataFromTable(createTableName(friendID), 'clientMsgID', msgID)
+async function getChatFromTable(friendID, msgID) {
+	await getDataFromTable(createTableName(friendID), 'clientMsgID', msgID)
 }
 
 export { createChatTable, insertChatToTable, deleteChatFromTable, updateChatToTable, getChatFromTable }

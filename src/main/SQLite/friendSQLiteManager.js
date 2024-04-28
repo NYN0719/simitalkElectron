@@ -23,7 +23,7 @@ import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable }
  * {[userSex]}                [用户性别]
  * {[userSign]}               [用户签名]
  */
-function createFriendTable() {
+async function createFriendTable() {
 	const sql = `CREATE TABLE IF NOT EXISTS friend_list (
     ID INTEGER PRIMARY KEY AUTOINCREMENT,
     artificialLanguage INTEGER NOT NULL DEFAULT 0,
@@ -45,7 +45,7 @@ function createFriendTable() {
     userSex INTEGER NOT NULL DEFAULT -1,
     userSign TEXT
     )`
-	createTable(sql)
+	await createTable(sql)
 }
 
 /**
@@ -54,19 +54,19 @@ function createFriendTable() {
  *
  * 注意：此函数不直接处理数据插入的逻辑，而是调用`insertDataToTable`函数完成实际的插入操作。
  */
-function insertFriendToTable(data) {
-	insertDataToTable('friend_list', data, () => {})
+async function insertFriendToTable(data) {
+	await insertDataToTable('friend_list', data, () => {})
 }
-function icpInsertFriendToTable(event, data) {
+async function icpInsertFriendToTable(event, data) {
 	data.isOpenDisturb ? (data.isOpenDisturb = 1) : (data.isOpenDisturb = 0)
-	insertFriendToTable(data)
+	await insertFriendToTable(data)
 }
 
 /**
  * 从朋友列表中删除指定的朋友
  * @param {number} friendID - 要删除的朋友的ID。
  */
-function deleteFriendFromTable(friendID) {
+async function deleteFriendFromTable(friendID) {
 	deleteDataFromTable('friend_list', 'friendID', friendID)
 }
 
