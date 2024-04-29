@@ -1,5 +1,8 @@
-import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable } from './SQLiteUtils'
+import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable } from './SQLiteUtils'
 
+function createTableName() {
+	return `friend_list`
+}
 /**
  * [createFriendTable 创建好友表]
  *
@@ -24,7 +27,7 @@ import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable }
  * {[userSign]}               [用户签名]
  */
 async function createFriendTable() {
-	const sql = `CREATE TABLE IF NOT EXISTS friend_list (
+	const sql = `CREATE TABLE IF NOT EXISTS ${createTableName()} (
     ID INTEGER PRIMARY KEY AUTOINCREMENT,
     artificialLanguage INTEGER NOT NULL DEFAULT 0,
     artificialType INTEGER NOT NULL DEFAULT 0,
@@ -55,7 +58,7 @@ async function createFriendTable() {
  * 注意：此函数不直接处理数据插入的逻辑，而是调用`insertDataToTable`函数完成实际的插入操作。
  */
 async function insertFriendToTable(data) {
-	await insertDataToTable('friend_list', data, () => {})
+	await insertDataToTable(createTableName(), data)
 }
 async function icpInsertFriendToTable(event, data) {
 	data.isOpenDisturb ? (data.isOpenDisturb = 1) : (data.isOpenDisturb = 0)
@@ -67,7 +70,15 @@ async function icpInsertFriendToTable(event, data) {
  * @param {number} friendID - 要删除的朋友的ID。
  */
 async function deleteFriendFromTable(friendID) {
-	deleteDataFromTable('friend_list', 'friendID', friendID)
+	deleteDataFromTable(createTableName(), 'userId', friendID)
+}
+
+/**
+ * 更新朋友信息
+ * @param {Object} data - 要更新的朋友信息数据，包含朋友ID和其他需要更新的字段。
+ */
+async function updateFriendToTable(friendID, friendInfo) {
+	await updateDataInTable(createTableName(friendID), friendInfo, 'userId', friendInfo.userId)
 }
 
 /**
@@ -77,8 +88,8 @@ async function deleteFriendFromTable(friendID) {
  * @returns {Promise<Object>} 返回一个承诺(Promise)，该承诺解析为从表中获取的朋友信息数据
  */
 async function getFriendFromTable(key, value) {
-	const data = await getDataFromTable('friend_list', key, value)
+	const data = await getDataFromTable(createTableName(), key, value)
 	return data
 }
 
-export { createFriendTable, insertFriendToTable, icpInsertFriendToTable, deleteFriendFromTable, getFriendFromTable }
+export { createFriendTable, insertFriendToTable, icpInsertFriendToTable, deleteFriendFromTable, getFriendFromTable, updateFriendToTable }

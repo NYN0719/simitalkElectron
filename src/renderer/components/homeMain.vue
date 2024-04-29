@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { Search } from '@element-plus/icons-vue'
 
-import chatList from '@/components/chatList.vue'
+import sessionList from '@/components/sessionList.vue'
 // router钩子，返回路由器实例
 const searchText = ref('')
 
@@ -48,7 +48,7 @@ const textarea = ref('')
 			<div class="sidebar-top">
 				<el-input v-model="searchText" :prefix-icon="Search" class="sidebar-top-search" placeholder="Search" />
 			</div>
-			<chatList />
+			<sessionList />
 		</div>
 		<div class="drag-bar" @mousedown="startDrag" @touchstart="startDrag" :style="{ width: `${dragBarwidth}px` }"></div>
 		<div class="main" :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }">

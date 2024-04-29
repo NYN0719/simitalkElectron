@@ -3,10 +3,6 @@ import { getRequestString } from '../utils'
 import { handleFirendMessage, handleGroupMessage, handleChatMessage } from '../handleMessage'
 const WebSocket = require('ws')
 
-// 指定主机和端口
-// const host = '111.193.48.174'
-// const port = 18998
-
 const host = '192.168.1.21'
 const port = 18765
 let ws = null
@@ -62,8 +58,7 @@ function heartbeat() {
 	}
 	timer && clearInterval(timer)
 	timer = setInterval(() => {
-		const requestString = getRequestString(data)
-		ws.send(requestString)
+		sendMsg(data)
 	}, 10000)
 }
 
@@ -80,8 +75,7 @@ function online() {
 		messageBody: {},
 		sortType: 'all', //desc-降序，asc-升序,all-全部
 	}
-	const requestString = getRequestString(data)
-	ws.send(requestString)
+	sendMsg(data)
 }
 
 //下线
@@ -90,8 +84,7 @@ function Offline() {
 		objectType: 6,
 		userId: store.get(`state.userInfo.id`),
 	}
-	const requestString = getRequestString(data)
-	ws.send(requestString)
+	sendMsg(data)
 }
 
 //处理返回message

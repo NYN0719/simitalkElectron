@@ -18,7 +18,6 @@ const connectSocket = async () => {
 }
 
 const getFriendList = async () => {
-	ipcRenderer.send('createFriendTable', {})
 	const global = await getState()
 	const reData = {
 		userId: global.userInfo.id,

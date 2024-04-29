@@ -1,6 +1,8 @@
 import sqlite from 'sqlite3'
 import { store } from '../ele-store.js'
 import { resolve } from 'path'
+import { createFriendTable } from './friendSQLiteManager.js'
+import { createSessionTable } from './sessionSQLiteManager.js'
 const sqlite3 = sqlite.verbose()
 let db = undefined
 let userid = store.get(`state.userInfo.id`)
@@ -16,6 +18,11 @@ function initDB() {
 			console.error('Failed to create/open database:', err.message)
 		} else {
 			console.log('Connected to the SQLite database:', dbPath)
+			//创建数据库成功后 创建必要表
+			//好友表
+			createFriendTable()
+			//会话表
+			createSessionTable()
 		}
 	})
 }
@@ -145,7 +152,7 @@ async function updateDataInTable(tableName, data, key, value) {
  */
 async function updateMultipleDataInTable(tableName, key, value, field, fieldvaluelist) {
 	return new Promise((resolve, reject) => {
-		// 验证输入，确保它们是预期的类型和格式。在实际应用中，应该有更详细的验证逻辑
+		// 验证输入，确保它们是预期的类型和格式。
 		if (
 			typeof tableName !== 'string' ||
 			typeof key !== 'string' ||
@@ -211,9 +218,14 @@ async function getDataFromTable(tableName, key, value) {
 	}
 }
 
-async function selectTable(tableName) {
+/**
+ * 查询表中所有数据
+ * @param {*} tableName
+ * @returns
+ */
+function selectTable(tableName) {
 	return new Promise((resolve, reject) => {
-		db.each(`SELECT * FROM ${tableName}`, function (err, row) {
+		db.all(`SELECT * FROM ${tableName}`, function (err, row) {
 			if (err) {
 				console.error('Error in selectTable:', err.message)
 				reject(err)
@@ -221,7 +233,7 @@ async function selectTable(tableName) {
 				if (row) {
 					console.log('row==>', row)
 				}
-				resolve()
+				resolve(row)
 			}
 		})
 	})
