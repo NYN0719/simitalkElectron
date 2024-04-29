@@ -4,8 +4,6 @@ import { aesDecrypt } from '../utils'
 import { handleReadCallback } from '../socket/readCallback'
 async function handleTextMessage(msgItem) {
 	const senderID = msgItem.sendUserId || msgItem.friendUserId
-	console.log('senderID==>', senderID)
-	console.log('chartType==>', msgItem.chartType)
 	if (msgItem.chartType === 0) {
 		//chartType=0 私聊
 		const msgData = {
@@ -121,7 +119,7 @@ async function handleTextMessage(msgItem) {
 	function callback() {
 		const reData = {
 			objectType: 3,
-			chartType: 0,
+			chartType: msgItem.chartType,
 			messageId: msgItem.messageBody.messageId,
 		}
 		handleReadCallback(reData)
