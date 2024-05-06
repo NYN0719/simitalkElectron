@@ -1,7 +1,6 @@
 import sqlite from 'sqlite3'
 import { store } from '../ele-store.js'
 import { resolve } from 'path'
-import { createFriendTable } from './friendSQLiteManager.js'
 import { createSessionTable } from './sessionSQLiteManager.js'
 const sqlite3 = sqlite.verbose()
 let db = undefined
@@ -19,8 +18,6 @@ function initDB() {
 		} else {
 			console.log('Connected to the SQLite database:', dbPath)
 			//创建数据库成功后 创建必要表
-			//好友表
-			createFriendTable()
 			//会话表
 			createSessionTable()
 		}
