@@ -1,5 +1,5 @@
 import getHeader from '@/common/utils/getHeader'
-import { getState } from '@/store'
+import { setState, getState } from '@/store'
 import { useAsyncData } from '@/api'
 const { ipcRenderer } = window.electron
 // 在获取用户信息之后做的初始化操作
@@ -22,8 +22,8 @@ const getFriendList = async () => {
 	const reData = {
 		userId: global.userInfo.id,
 	}
-	const userRiendListObj = await useAsyncData('userRiendList', reData)
-	console.log('userRiendListObj==>', userRiendListObj)
+	const userFiendListObj = await useAsyncData('userFiendList', reData)
+	setState(userFiendListObj.content.data, 'fiendList')
 }
 
 export default init

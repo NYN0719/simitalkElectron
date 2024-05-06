@@ -35,7 +35,7 @@ export default {
 		method: 'post',
 		url: '/v1/user/userInfoByUserNameOrUserAccount',
 	},
-	userRiendList: {
+	userFiendList: {
 		// 获取好友列表
 		method: 'get',
 		url: '/v1/user/friendList',
