@@ -13,7 +13,6 @@ const getHeader = async (args, type) => {
 	if (type === 'api') {
 		headers['App-Version'] = appVersion ? appVersion : '2.5'
 	}
-	console.log('headers', headers)
 	return headers
 }
 

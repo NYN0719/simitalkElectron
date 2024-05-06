@@ -8,8 +8,8 @@ function init() {
 	ipcRenderer.send('initDB', {})
 	//2.连接socket
 	connectSocket()
-	//3.获取好友列表
-	getFriendList()
+	//3.获取好友列表和群列表
+	getFriendListAndGroupList()
 }
 
 const connectSocket = async () => {
@@ -17,12 +17,14 @@ const connectSocket = async () => {
 	ipcRenderer.send('createWebSocket', { headers })
 }
 
-const getFriendList = async () => {
+const getFriendListAndGroupList = async () => {
 	const global = await getState()
 	const reData = {
 		userId: global.userInfo.id,
 	}
 	const userFiendListObj = await useAsyncData('userFiendList', reData)
+  const groupGroupListObj = await useAsyncData('groupGroupList',reData)
+	setState(groupGroupListObj.content.data, 'groupList')
 	setState(userFiendListObj.content.data, 'fiendList')
 }
 

@@ -1,7 +1,9 @@
 <script setup>
+import { ref } from 'vue'
 import { ElMessageBox } from 'element-plus'
 import draggableRegion from '@/components/draggableRegion.vue'
 import homeMain from '@/components/homeMain.vue'
+import friendList from '@/components/friendList.vue'
 
 const { ipcRenderer } = window.electron
 
@@ -13,12 +15,19 @@ const getElectronVersion = () => {
 		})
 	})
 }
+
+//切换nav
+const navIndex = ref(1)
+const toNav = e => {
+	navIndex.value = e
+}
 </script>
 
 <template>
 	<div class="home">
-		<draggable-region></draggable-region>
-		<home-main></home-main>
+		<draggable-region @to-nav="toNav"></draggable-region>
+		<home-main v-if="navIndex === 1"></home-main>
+		<friend-list v-if="navIndex === 2"></friend-list>
 	</div>
 </template>
 

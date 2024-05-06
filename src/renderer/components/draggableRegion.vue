@@ -1,5 +1,5 @@
 <script setup>
-import { ref, getCurrentInstance } from 'vue'
+import { ref, getCurrentInstance, defineEmits } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 
@@ -14,6 +14,14 @@ const $message = proxy?.$message
 
 // router钩子，返回路由器实例
 const router = useRouter()
+
+//nav传值
+const emits = defineEmits(['to-nav'])
+const navInd = ref(1)
+const toggleNav = ind => {
+	navInd.value = ind
+	emits('to-nav', ind)
+}
 
 // 获取用户个人信息
 const userInfo = ref({})
@@ -139,10 +147,20 @@ const logout = () => {
 				<el-image class="img-head" :src="userInfo.userHeadUrl" fit="cover" />
 			</li>
 			<li>
-				<el-icon class="icon-act" size="26px"><ChatDotRound /></el-icon>
+				<img
+					src="../assets/images/svg/chat_act.svg"
+					alt=""
+					:class="{ 'icon-nav-active': navInd === 1, 'icon-nav': true }"
+					@click="toggleNav(1)"
+				/>
 			</li>
 			<li>
-				<el-icon size="26px"><User /></el-icon>
+				<img
+					src="../assets/images/svg/friend_act.svg"
+					alt=""
+					:class="{ 'icon-nav-active': navInd === 2, 'icon-nav': true }"
+					@click="toggleNav(2)"
+				/>
 			</li>
 		</ul>
 		<el-image class="img-menu" src="../assets/images/svg/menu.svg" fit="cover" @click="openMenu" />
@@ -272,8 +290,13 @@ const logout = () => {
 				height: 39px;
 				border-radius: 13px;
 			}
-			.icon-act {
-				color: #5388f4;
+			.icon-nav {
+				width: 32px;
+				height: 32px;
+				filter: hue-rotate(0deg) saturate(0%) brightness(70%) contrast(100%) invert(0%);
+			}
+			.icon-nav.icon-nav-active {
+				filter: none;
 			}
 		}
 	}

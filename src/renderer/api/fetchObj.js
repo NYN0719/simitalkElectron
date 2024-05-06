@@ -70,4 +70,14 @@ export default {
 		method: 'get',
 		url: '/v2/user/unreadmessagecount',
 	},
+  groupGroupList: {
+		// 获取用户所在的群列表
+		method: 'get',
+		url: '/v1/group/groupList',
+	},
+  groupGetGroupUserByOrder: {
+		// 获取当前群成员（排序用）
+		method: 'get',
+		url: '/v1/group/getGroupUserByOrder',
+	},
 }
