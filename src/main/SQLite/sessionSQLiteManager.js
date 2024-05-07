@@ -68,7 +68,15 @@ async function updateSessionToTable(sessionInfo) {
  * @returns {Promise} - 返回一个Promise对象，成功时返回会话数据，失败时返回错误信息
  */
 async function getSessionFromTable(thirdID) {
-	await getDataFromTable(createTableName(), 'thirdID', thirdID)
+  return new Promise((resolve, reject) => {
+    getDataFromTable(createTableName(), 'thirdID', thirdID)
+      .then(data => {
+        resolve(data)
+      })
+      .catch(error => {
+        reject(error)
+      })
+  })
 }
 
 async function getSessionTable() {

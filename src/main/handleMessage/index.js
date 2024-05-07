@@ -1,17 +1,8 @@
 import { handleTextMessage } from './textMsg'
+import { setSession } from './session'
 import { createChatTable } from '../SQLite/chatSQLiteManager'
 import { createGroupChatTable } from '../SQLite/groupChatSQLiteManager'
-
-const MESSAGETYPE = {
-	TEXT: 0, //文本消息
-	IMAGE: 1, //图片
-	VOICE: 2, //语音
-	RED_PACKET: 4, //红包
-	FILE: 5, //文件
-	CARD: 6, //个人名片
-	ADDGROUP: 12, //加入群的消息
-	VIDEO: 13, //视频
-}
+import { MESSAGETYPE } from './constant'
 
 /**
  * 并行处理好友消息的函数。
@@ -103,6 +94,10 @@ async function handleChatMessage(chatObj) {
 	}
 
 	await identifyMessageType(chatObj)
+
+  //会话表插入数据
+  await setSession(chatObj)
+
 }
 
 /**
@@ -125,6 +120,7 @@ async function identifyMessageType(item) {
 		case MESSAGETYPE.ADDGROUP:
 			break
 		case MESSAGETYPE.CARD:
+      break
 		default:
 			console.log(`switch default:${item.messageType}`)
 	}
