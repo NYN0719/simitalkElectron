@@ -74,8 +74,8 @@ const selectFriend = async (item)=>{
       orderName:4
     }
     const groupGetGroupUserByOrderObj = await useAsyncData('groupGetGroupUserByOrder',reData)
+    console.log('groupGetGroupUserByOrderObj==>',groupGetGroupUserByOrderObj)
     obj.groupUser = groupGetGroupUserByOrderObj.content.data
-    console.log(obj)
   }
   selectedfriend.value = obj
   setState(obj,'selectedfriend')
@@ -110,16 +110,20 @@ const selectFriend = async (item)=>{
 		<div class="drag-bar" @mousedown="startDrag" @touchstart="startDrag" :style="{ width: `${dragBarwidth}px` }"></div>
 		<div class="friend-detail" :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }">
       <div class="friend-box" v-if="selectedfriend.userId">
+        <el-image :src="selectedfriend.userHeadUrl" class="img-header"/>
         <p>{{ selectedfriend.userId }}</p>
+        <p>{{ selectedfriend.markName || selectedfriend.userNick }}</p>
+        <p class="group-send-btn">发消息</p>
       </div>
       <div class="group-box" v-if="selectedfriend.id">
         <p class="title">{{ `${ selectedfriend.groupName } (${selectedfriend.groupCurrenPersonNum})` }}</p>
-        <ul>
+        <ul class="group-user-list">
           <li v-for="item in selectedfriend.groupUser" :key="item.userId">
             <el-image :src="item.userHeadUrl" class="img-header"/>
             <p>{{ item.userNick }}</p>
           </li>
         </ul>
+        <p class="group-send-btn">发消息</p>
       </div>
     </div>
 	</div>
@@ -205,6 +209,31 @@ const selectFriend = async (item)=>{
 		white-space: nowrap; /*让文字不换行*/
 		overflow: hidden; /*超出要隐藏*/
     background-color: rgb(239, 239, 239);
+    .friend-box{
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      width: 90%;
+      .img-header{
+        width: 40px;
+        height: 40px;
+      }
+      .group-send-btn{
+        width: 130px;
+        height: 40px;
+        background-color: rgb(1, 173, 25);
+        text-align: center;
+        line-height: 40px;
+        color: #fff;
+        font-size: 16px;
+        cursor: pointer;
+        margin-top: 20px;
+      }
+      .group-send-btn:hover{
+        background-color: rgb(18, 150, 17);
+      }
+    }
     .group-box{
       display: flex;
       flex-direction: column;
@@ -212,7 +241,6 @@ const selectFriend = async (item)=>{
       justify-content: flex-start;
       width: 100%;
       height: 100%;
-      
       .title{
         width: 100%;
         padding:20px 10px;
@@ -220,6 +248,52 @@ const selectFriend = async (item)=>{
         font-size: 24px;
         color: #1a1a1a;
         border-bottom: 1px solid rgb(231, 231, 231);
+      }
+      .group-user-list{
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-start;
+        width: 80%;
+        // height: calc(100% - 145px);
+        max-height: calc(100% - 145px);
+        padding: 20px 0 20px 0;
+        box-sizing: border-box;
+        overflow-y: scroll;
+        li{
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          width: 45px;
+          height: 80px;
+          margin-right: 20px;
+          .img-header{
+            width: 100%;
+          }
+          p{
+            width: 100%;
+            font-size: 14px;
+            margin-top: 5px;
+            text-align: center;
+            text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
+            white-space: nowrap; /*让文字不换行*/
+            overflow: hidden; /*超出要隐藏*/
+          }
+        }
+      }
+      .group-send-btn{
+        width: 130px;
+        height: 40px;
+        background-color: rgb(1, 173, 25);
+        text-align: center;
+        line-height: 40px;
+        color: #fff;
+        font-size: 16px;
+        cursor: pointer;
+        margin-top: 20px;
+      }
+      .group-send-btn:hover{
+        background-color: rgb(18, 150, 17);
       }
     }
 	}
