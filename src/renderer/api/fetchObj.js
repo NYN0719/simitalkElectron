@@ -80,4 +80,10 @@ export default {
 		method: 'get',
 		url: '/v1/group/getGroupUserByOrder',
 	},
+  groupGroupInfo: {
+		// 获取群详情
+		method: 'get',
+		url: '/v1/group/groupInfo',
+	},
+  
 }
