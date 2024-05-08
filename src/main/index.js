@@ -149,3 +149,7 @@ ipcMain.on('get-state', getState)
 ipcMain.on('initDB', initDB)
 //连接socket
 ipcMain.on('createWebSocket', createWebSocket)
+
+export {
+  myWindow
+}

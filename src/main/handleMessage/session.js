@@ -1,21 +1,28 @@
 import { getSessionFromTable,insertSessionToTable,updateSessionToTable } from '../SQLite/sessionSQLiteManager'
 import { MESSAGETYPE } from './constant'
 import { aesDecrypt } from '../utils'
+import { getGroupInfo } from '../ipcMainEvents'
 async function setSession(item){
   const newItem = Object.assign({},item)
-  const senderID = newItem.sendUserId || newItem.friendUserId
-  const sessionArr = await getSessionFromTable(senderID)
+  const thirdID = newItem.groupId || newItem.friendUserId
+  const sessionArr = await getSessionFromTable(thirdID)
   const sessionObj = sessionArr && sessionArr[0] ? sessionArr[0] : null;
 
   let sessionPic = '';
   let sessionName = '';
   if(newItem.chartType === 1){
     //通过查询群聊天表获取群头像和群名称
+    const groupInfo = await getGroupInfo(thirdID)
+    sessionPic = groupInfo.groupHeadUrl
+    sessionName = groupInfo.groupName
   }else if(newItem.chartType === 0){
     sessionPic = newItem.userBody.userHeadUrl
     sessionName = newItem.userBody.userNick
   }
   if(sessionObj){
+    if(sessionObj.sessionTime > newItem.msgTime){
+      return false
+    }
     sessionObj.sessionPic = sessionPic
     sessionObj.sessionName = sessionName
     sessionObj.sessionContent = handleMsg(newItem)
@@ -24,7 +31,7 @@ async function setSession(item){
     await updateSessionToTable(sessionObj)
   }else{
     const sqlData = {
-      thirdID: senderID,
+      thirdID,
       thirdType:newItem.chartType,
       sessionPic,
       sessionName,
@@ -54,6 +61,8 @@ function handleMsg(item){
       return '[新成员]'
 		case MESSAGETYPE.CARD:
       return '[名片]'
+    case MESSAGETYPE.EXITGROUP:
+      return '[成员退出群]'
 		default:
       console.log(`switch default:${item.messageType}`)
       return '[新消息]'

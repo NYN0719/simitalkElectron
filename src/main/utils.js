@@ -99,4 +99,9 @@ function displacementEncrypt(s) {
 	return ss
 }
 
+//判断新的群成员中有没有自己
+function isInGroup(item) {
+	
+}
+
 export { getRequestString, aesEncrypt, aesDecrypt }

@@ -3,6 +3,7 @@ import { setSession } from './session'
 import { createChatTable } from '../SQLite/chatSQLiteManager'
 import { createGroupChatTable } from '../SQLite/groupChatSQLiteManager'
 import { MESSAGETYPE } from './constant'
+import { callback } from './temporary'
 
 /**
  * 并行处理好友消息的函数。
@@ -44,7 +45,7 @@ async function handleFirendMessage(unreadList) {
  * 不返回任何内容，即没有返回值。
  */
 async function handleGroupMessage(unreadList) {
-	if (!unreadList && unreadList.length == 0) {
+	if (!unreadList && unreadList.length === 0) {
 		return
 	}
 	try {
@@ -80,12 +81,14 @@ async function handleChatMessage(chatObj) {
 		throw new Error('Invalid chat object')
 	}
 	chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
+  chatObj.messageType = Number(chatObj.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
 	const { chartType, sendUserId, groupId } = chatObj
 	if (typeof chartType !== 'number' || (!sendUserId && chartType === 0) || (!groupId && chartType !== 0)) {
 		throw new Error('Invalid chat object properties')
 	}
 
 	if (chatObj.chartType === 0) {
+    chatObj.friendUserId = chatObj.sendUserId //为了兼容未读消息的格式做的妥协
 		// 创建好友消息表
 		await createChatTable(chatObj.sendUserId)
 	} else if (chatObj.chartType === 1) {
@@ -94,10 +97,6 @@ async function handleChatMessage(chatObj) {
 	}
 
 	await identifyMessageType(chatObj)
-
-  //会话表插入数据
-  await setSession(chatObj)
-
 }
 
 /**
@@ -106,6 +105,8 @@ async function handleChatMessage(chatObj) {
  * @returns {Promise<void>} 不返回任何内容。
  */
 async function identifyMessageType(item) {
+  //会话表插入数据
+  await setSession(item)
 	switch (item.messageType) {
 		case MESSAGETYPE.TEXT:
 			await handleTextMessage(item)
@@ -118,8 +119,12 @@ async function identifyMessageType(item) {
 		case MESSAGETYPE.FILE:
 			break
 		case MESSAGETYPE.ADDGROUP:
+      callback(item)
 			break
 		case MESSAGETYPE.CARD:
+      break
+    case MESSAGETYPE.EXITGROUP:
+      callback(item)
       break
 		default:
 			console.log(`switch default:${item.messageType}`)
