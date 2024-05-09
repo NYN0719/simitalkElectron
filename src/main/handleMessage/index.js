@@ -30,6 +30,7 @@ async function handleFirendMessage(unreadList) {
 					return identifyMessageType(item)
 				})
 				await Promise.all(promises)
+        unreadSetSession(element.chartList)
 			})
 		)
 	} catch (error) {
@@ -61,6 +62,7 @@ async function handleGroupMessage(unreadList) {
 					return identifyMessageType(item)
 				})
 				await Promise.all(promises)
+        unreadSetSession(element.chartList)
 			})
 		)
 	} catch (error) {
@@ -97,6 +99,8 @@ async function handleChatMessage(chatObj) {
 	}
 
 	await identifyMessageType(chatObj)
+  //会话表插入数据
+  await setSession(chatObj)
 }
 
 /**
@@ -105,8 +109,6 @@ async function handleChatMessage(chatObj) {
  * @returns {Promise<void>} 不返回任何内容。
  */
 async function identifyMessageType(item) {
-  //会话表插入数据
-  await setSession(item)
 	switch (item.messageType) {
 		case MESSAGETYPE.TEXT:
 			await handleTextMessage(item)
@@ -129,5 +131,24 @@ async function identifyMessageType(item) {
 		default:
 			console.log(`switch default:${item.messageType}`)
 	}
+}
+
+async function unreadSetSession(chartList){
+  //获取chartList中msgTime 最大的一条消息
+  let maxMsg = chartList.reduce((max, current) => {
+    // 将 msgTime 转换为 Date 对象进行比较
+    let maxDate = new Date(max.msgTime);
+    let currentDate = new Date(current.msgTime);
+
+    // 如果当前消息的 msgTime 更大，则更新 max
+    if (currentDate > maxDate) {
+        return current;
+    } else {
+        return max;
+    }
+  }, chartList[0]);
+  //会话表插入数据
+  await setSession(maxMsg)
+
 }
 export { handleFirendMessage, handleGroupMessage, handleChatMessage }

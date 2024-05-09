@@ -1,6 +1,6 @@
 import { getSessionFromTable,insertSessionToTable,updateSessionToTable } from '../SQLite/sessionSQLiteManager'
 import { MESSAGETYPE } from './constant'
-import { aesDecrypt } from '../utils'
+import { aesDecrypt,isInGroup } from '../utils'
 import { getGroupInfo } from '../ipcMainEvents'
 async function setSession(item){
   const newItem = Object.assign({},item)
@@ -11,15 +11,21 @@ async function setSession(item){
   let sessionPic = '';
   let sessionName = '';
   if(newItem.chartType === 1){
-    //通过查询群聊天表获取群头像和群名称
-    const groupInfo = await getGroupInfo(thirdID)
-    sessionPic = groupInfo.groupHeadUrl
-    sessionName = groupInfo.groupName
+    if(newItem.messageType === 12 && isInGroup(newItem)){
+      //通过查询群聊天表获取群头像和群名称
+      const groupInfo = await getGroupInfo(thirdID)
+      sessionPic = groupInfo.groupHeadUrl
+      sessionName = groupInfo.groupName
+    }
+    if(sessionObj){
+      sessionPic = sessionObj.sessionPic
+      sessionName = sessionObj.sessionName
+    }
   }else if(newItem.chartType === 0){
     sessionPic = newItem.userBody.userHeadUrl
     sessionName = newItem.userBody.userNick
   }
-  if(sessionObj){
+  if(sessionObj){ 
     if(sessionObj.sessionTime > newItem.msgTime){
       return false
     }
@@ -27,7 +33,7 @@ async function setSession(item){
     sessionObj.sessionName = sessionName
     sessionObj.sessionContent = handleMsg(newItem)
     sessionObj.sessionTime = newItem.msgTime
-    sessionObj.unreadNum = sessionObj.unreadNum + 1
+    sessionObj.unreadNum = (sessionObj.unreadNum || 0) + 1;
     await updateSessionToTable(sessionObj)
   }else{
     const sqlData = {

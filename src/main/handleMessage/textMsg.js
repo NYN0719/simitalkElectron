@@ -110,7 +110,7 @@ async function handleTextMessage(msgItem) {
 			groupAvatarURL: '',
 			groupName: '',
 			groupDes: '',
-			callIDList: [],
+			callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
 		}
 		await insertGroupChatToTable(msgItem.groupId, msgData)
 		callback()

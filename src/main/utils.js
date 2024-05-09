@@ -101,7 +101,9 @@ function displacementEncrypt(s) {
 
 //判断新的群成员中有没有自己
 function isInGroup(item) {
-	
+  const userId = store.get(`state.userInfo.id`)
+  //查询数组中是否有自己
+  return item.messageBody.joinGroupMessage.beInviteUser.some(item => item.userId === userId)
 }
 
-export { getRequestString, aesEncrypt, aesDecrypt }
+export { getRequestString, aesEncrypt, aesDecrypt,isInGroup }
