@@ -1,13 +1,22 @@
 // finish
 import axios from 'axios'
 import fetchObj from './fetchObj.js'
+import { parseQueryString,formDataToJson } from '@/common/utils'
 import getHeader from '@/common/utils/getHeader'
 import refreshToken from '@/common/utils/refreshToken'
+import router from '@/router'
 
+const notTokenUrl = {
+	userLoginByChainless: '/v1/user/loginByChainless',
+	userResetPassword: '/v1/user/resetPassword',
+	userRegisterByChainless: '/v1/user/registerByChainless',
+	userSendSmsCodeByChainless: '/v1/user/sendSmsCodeByChainless',
+	userRefreshToken: '/v1/user/refreshToken',
+}
 let isRefreshing = false
 let subscribers = []
 const host = '192.168.1.21'
-const port = 8765
+const port = 18005
 
 const $axios = axios.create({
 	baseURL: `http://${host}:${port}`,
@@ -15,53 +24,90 @@ const $axios = axios.create({
 })
 
 $axios.interceptors.response.use(
-	response => {
-		return response
-	},
-	async error => {
-		console.log('error===>', error)
-		const originalRequest = error.config
-
-		if (error.response && error.data.resultCode == 401 && !originalRequest._retry) {
-			if (isRefreshing) {
-				// 等待刷新完成后重新发送请求
-				return new Promise(resolve => {
-					subscribeTokenRefresh(() => {
-						originalRequest._retry = true
-						resolve($axios(originalRequest))
-					})
-				})
-			}
-
-			isRefreshing = true
-			originalRequest._retry = true
-
-			try {
-				// 发送请求刷新访问令牌
-				const refreshTokenObj = await refreshToken()
-				console.log('refreshTokenObj===>', refreshTokenObj)
-				// 将所有待重新发送的请求重新发送
-				onRrefreshed(newAccessToken)
-				return $axios(originalRequest)
-			} catch (refreshError) {
-				return Promise.reject(refreshError)
-			} finally {
-				isRefreshing = false
-			}
+	async response => {
+		if (isUrlExcluded(response.config.url)) {
+      const originalRequest = response.config
+      if(response.data.resultCode === '401' && !originalRequest._retry){
+        if (isRefreshing) {
+          // 等待刷新完成后重新发送请求
+          return new Promise(resolve => {
+            subscribeTokenRefresh(() => {
+              originalRequest._retry = true
+              resolve($axios(originalRequest))
+            })
+          })
+        }
+        isRefreshing = true
+			  originalRequest._retry = true
+        
+        try {
+          // 发送请求刷新访问令牌
+          const refreshTokenObj = await refreshToken()
+          if(refreshTokenObj.type === 1){
+            // 将所有待重新发送的请求重新发送
+            onRrefreshed()
+            const newConfig = await handleConfig(originalRequest)
+            return $axios(newConfig)
+          }else if(refreshTokenObj.type === 0){
+            router.push({name:'login',replace: true})
+          }
+          
+          
+        } catch (refreshError) {
+          return Promise.reject(refreshError)
+        } finally {
+          isRefreshing = false
+        }
+      }
+			return response
+		} else {
+			return response
 		}
-
-		return Promise.reject(error)
+	},
+	error => {
+		return error
 	}
 )
+
+function isUrlExcluded(url) {
+	for (const key in notTokenUrl) {
+		if (notTokenUrl.hasOwnProperty(key)) {
+			if (url.includes(notTokenUrl[key])) {
+				return false // 如果包含任何一个URL，则返回false
+			}
+		}
+	}
+	return true // 如果不包含任何一个URL，则返回true
+}
 
 function subscribeTokenRefresh(callback) {
 	subscribers.push(callback)
 }
 
-function onRrefreshed(newAccessToken) {
-	subscribers.forEach(callback => callback(newAccessToken))
+function onRrefreshed() {
+	subscribers.forEach(callback => callback())
 	subscribers = []
 }
+
+//处理旧的config
+async function handleConfig(config) {
+  let newConfig = Object.assign({}, config)
+  switch (newConfig.method){
+    case 'get':
+      const newGetArgs = parseQueryString(newConfig.url)
+      const getHeaderObj = await getHeader(newGetArgs, 'api')
+      newConfig.headers = {...newConfig.headers,...getHeaderObj}
+      break
+    case 'post':
+      const newPostArgs = formDataToJson(newConfig.data)
+      const postHeaderObj = await getHeader(newPostArgs, 'api')
+      newConfig.headers = {...newConfig.headers,...postHeaderObj}
+      break
+  }
+  return newConfig
+}
+
+
 
 export function useAsyncData(type, args) {
 	return new Promise(async (resolve, reject) => {

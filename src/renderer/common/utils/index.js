@@ -68,4 +68,30 @@ function insertTextAtCursor(textarea, text) {
 	textarea.focus()
 }
 
-export { generateSignature, debounce, insertTextAtCursor }
+// 解析URL参数为对象格式
+function parseQueryString(url) {
+  const queryStringIndex = url.indexOf('?');
+  const queryParams = {};
+
+  if (queryStringIndex !== -1) {
+    const queryString = url.substring(queryStringIndex + 1);
+    const queryParamsArray = queryString.split('&');
+    
+    queryParamsArray.forEach(param => {
+      const [key, value] = param.split('=');
+      queryParams[key] = decodeURIComponent(value);
+    });
+  }
+
+  return queryParams;
+}
+// 将 FormData 对象转换为 JSON 对象
+function formDataToJson(formData) {
+  const jsonObject = {};
+  formData.forEach((value, key) => {
+    jsonObject[key] = value;
+  });
+  return jsonObject;
+}
+
+export { generateSignature, debounce, insertTextAtCursor,parseQueryString,formDataToJson }

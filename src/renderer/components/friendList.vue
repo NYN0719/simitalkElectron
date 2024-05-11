@@ -74,7 +74,6 @@ const selectFriend = async (item)=>{
       orderName:4
     }
     const groupGetGroupUserByOrderObj = await useAsyncData('groupGetGroupUserByOrder',reData)
-    console.log('groupGetGroupUserByOrderObj==>',groupGetGroupUserByOrderObj)
     obj.groupUser = groupGetGroupUserByOrderObj.content.data
   }
   selectedfriend.value = obj

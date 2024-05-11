@@ -7,10 +7,7 @@ function init() {
 	//1.连接数据库
 	ipcRenderer.send('initDB', {})
 	//2.连接socket
-  setTimeout(() => {
-    connectSocket()
-  }, 3000)
-	
+  connectSocket()
 	//3.获取好友列表和群列表
 	getFriendListAndGroupList()
 }

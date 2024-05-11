@@ -75,7 +75,7 @@ const addFriendSearchResultList = ref([]) //搜索结果list
 const friendUserId = ref(-99)
 const fnkeyWordChange = async val => {
 	const reData = {
-		myUserId: userInfo.id,
+		myUserId: userInfo.value.id,
 		searchContent: val,
 	}
 	const userInfoByUserNameOrUserAccountObj = await useAsyncData('userInfoByUserNameOrUserAccount', reData)
@@ -114,7 +114,7 @@ const cancelAddFriend = () => {
 const notificationListObj = ref([])
 const getFriendReqList = async () => {
 	const reData = {
-		userId: userInfo.id,
+		userId: userInfo.value.id,
 	}
 	const userFriendReqListObj = await useAsyncData('userFriendReqList', reData)
 	console.log('userFriendReqList==>', userFriendReqListObj)

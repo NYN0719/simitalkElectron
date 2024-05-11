@@ -4,7 +4,7 @@ import { handleFirendMessage, handleGroupMessage, handleChatMessage } from '../h
 const WebSocket = require('ws')
 
 const host = '192.168.1.21'
-const port = 18765
+const port = 18998
 let ws = null
 let socketIsOpen = false
 let timer = null
