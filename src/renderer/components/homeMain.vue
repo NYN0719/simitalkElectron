@@ -54,7 +54,9 @@ const stopDrag = () => {
 const getSessionItem = (sItem) => {
 	sessionItem.value = sItem
   setState(JSON.parse(JSON.stringify(sItem)),'sessionItem')
-  nowGroupData.value = groupList.flatMap(group => group.data).find(item => item.id === sItem.thirdID);
+  if(sItem.thirdType === 1){
+    nowGroupData.value = groupList.flatMap(group => group.data).find(item => item.id === sItem.thirdID);
+  }
 }
 </script>
 <template>
@@ -63,7 +65,7 @@ const getSessionItem = (sItem) => {
 			<div class="sidebar-top">
 				<el-input v-model="searchText" :prefix-icon="Search" class="sidebar-top-search" placeholder="Search" />
 			</div>
-			<sessionList @get-session-item="getSessionItem" />
+			<sessionList @get-session-item="getSessionItem" :sessionItem="sessionItem"/>
 		</div>
 		<div class="drag-bar" @mousedown="startDrag" @touchstart="startDrag" :style="{ width: `${dragBarwidth}px` }"></div>
 		<div class="main" :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }">

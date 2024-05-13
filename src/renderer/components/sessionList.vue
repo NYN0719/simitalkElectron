@@ -1,17 +1,17 @@
 <script setup>
 import { ref } from 'vue'
 import { formatTimestamp } from '@/common/utils'
+import { getState } from '@/store'
 const { ipcRenderer } = window.electron
+const props = defineProps(['sessionItem'])
 const emits = defineEmits(['get-session-item'])
-
 const sessionList = ref([])
-const getSessionData = () => {
-	ipcRenderer.invoke('getSessionData').then(result => {
-		console.log('getSessionData==>',result)
+const initSession = async ()=>{
+  ipcRenderer.invoke('getSessionData').then(result => {
     sessionList.value = result
 	})
 }
-getSessionData()
+initSession()
 
 const selectSession = (item) => {
   emits('get-session-item', item)
@@ -19,7 +19,7 @@ const selectSession = (item) => {
 </script>
 <template>
 	<ul class="session-list">
-		<li v-for="item in sessionList" :key="item.ID" @click="selectSession(item)">
+		<li :class="{'act':sessionItem.thirdID === item.thirdID}" v-for="item in sessionList" :key="item.ID" @click="selectSession(item)">
 			<el-image class="img-head" :src="item.sessionPic" fit="cover" />
 			<div class="session-list-box">
 				<p class="session-list-info">
