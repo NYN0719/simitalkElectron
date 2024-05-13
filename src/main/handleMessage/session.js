@@ -1,5 +1,5 @@
 import { getSessionFromTable,insertSessionToTable,updateSessionToTable } from '../SQLite/sessionSQLiteManager'
-import { MESSAGETYPE } from './constant'
+import { MESSAGETYPE } from '../constant'
 import { aesDecrypt,isInGroup } from '../utils'
 import { getGroupInfo } from '../ipcMainEvents'
 async function setSession(item){

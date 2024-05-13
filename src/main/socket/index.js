@@ -1,6 +1,7 @@
 import { store } from '../ele-store'
 import { getRequestString } from '../utils'
 import { handleFirendMessage, handleGroupMessage, handleChatMessage } from '../handleMessage'
+import { OBJECTTYPE } from '../constant'
 const WebSocket = require('ws')
 
 const host = '192.168.1.21'
@@ -91,26 +92,26 @@ function Offline() {
 function handleMessage(messageString) {
 	console.log(`get messageString (time: ${new Date().toLocaleString()}) :`, JSON.stringify(messageString))
 	switch (Number(messageString.objectType)) {
-		case 100:
+		case OBJECTTYPE.HEART:
 			// 100代表心跳
 			break
-		case 5:
+		case OBJECTTYPE.ONLINE:
 			// 5代表上线
 			break
-		case 1:
+		case OBJECTTYPE.CHAT:
 			// 1代表聊天
 			handleChatMessage(messageString)
 			break
-		case 0:
+		case OBJECTTYPE.UNREADMSG:
 			// 0代表未读消息
 			//处理群聊未读消息
 			if (messageString.unreadGroupList && messageString.unreadGroupList.length > 0) {
 				handleGroupMessage(messageString.unreadGroupList)
 			}
+      //处理私聊未读消息
 			if (messageString.unreadFriendList && messageString.unreadFriendList.length > 0) {
 				handleFirendMessage(messageString.unreadFriendList)
 			}
-			//处理私聊未读消息
 			break
 		default:
 			console.log('get message :', messageString)

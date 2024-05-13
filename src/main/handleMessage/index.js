@@ -2,7 +2,7 @@ import { handleTextMessage } from './textMsg'
 import { setSession } from './session'
 import { createChatTable } from '../SQLite/chatSQLiteManager'
 import { createGroupChatTable } from '../SQLite/groupChatSQLiteManager'
-import { MESSAGETYPE } from './constant'
+import { MESSAGETYPE } from '../constant'
 import { callback } from './temporary'
 
 /**

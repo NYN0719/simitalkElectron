@@ -10,4 +10,11 @@ const MESSAGETYPE = {
   EXITGROUP:20,//退出群
 }
 
-export { MESSAGETYPE }
+const OBJECTTYPE = {
+  HEART:100,//心跳
+  ONLINE:5,//上线
+  CHAT:1,//聊天
+  UNREADMSG:0,//未读消息
+}
+
+export { MESSAGETYPE,OBJECTTYPE }
