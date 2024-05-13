@@ -11,13 +11,14 @@ const refreshToken = () => {
       token: newGlobal.refreshToken,
     }
     let refreshTokenObj = await useAsyncData('userRefreshToken', reData)
+    console.log('refreshTokenObj===>',refreshTokenObj)
     if(refreshTokenObj.content.token && refreshTokenObj.content.refreshToken){
       newGlobal.token = refreshTokenObj.content.token
       newGlobal.refreshToken = refreshTokenObj.content.refreshToken
       setState(newGlobal, 'state')
       resolve({ type:1,msg: '刷新token成功',token: refreshTokenObj.content.token })
     }else{
-      reject({ type:0,msg: '刷新token失败' })
+      resolve({ type:0,msg: '刷新token失败' })
     }
     
 	})

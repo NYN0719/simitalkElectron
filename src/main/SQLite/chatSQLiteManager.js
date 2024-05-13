@@ -15,7 +15,7 @@ function createTableName(friendID) {
  * @param {string} friendID 朋友的ID，用于在表名中标识不同的朋友。
 
   *   ID                 主键
-  *   clientMsgID        客户端发送时自己生成的id，服务端是 clientMessageId
+  *   clientMsgID        客户端发送时自己生成的id
   *   serverMsgID
   *   senderID           谁发送的这条消息，就是谁的id
   *   msgBelong          谁发送的   0 自己  1 朋友  2 提醒消息
