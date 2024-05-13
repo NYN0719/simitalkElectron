@@ -3,14 +3,25 @@
 import { useRouter } from 'vue-router'
 import { setState, getState } from '@/store'
 import init from '@/common/utils/init'
+import judgeRefreshToken from '@/common/utils/judgeToken'
+import refreshToken from '@/common/utils/refreshToken'
 const router = useRouter()
 
 const checkToken = async () => {
 	const global = await getState()
-	setState('2.5', 'appVersion')
 	if (global) {
-		init()
-		router.push({ name: 'home', replace: true })
+    if(judgeRefreshToken(global.token)){
+      const refreshTokenObj = await refreshToken()
+      if(refreshTokenObj.type === 1){
+        init()
+		    router.push({ name: 'home', replace: true })
+      }else if(refreshTokenObj.type === 0){
+        router.push({ name: 'login', replace: true })
+      }
+    }else{
+      init()
+		  router.push({ name: 'home', replace: true })
+    }
 	} else {
 		router.push({ name: 'login', replace: true })
 	}
