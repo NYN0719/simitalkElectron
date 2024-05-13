@@ -1,18 +1,32 @@
-<script setup></script>
+<script setup>
+import { ref } from 'vue'
+import { formatTimestamp } from '@/common/utils'
+const { ipcRenderer } = window.electron
+const emits = defineEmits(['get-session-item'])
+
+const sessionList = ref([])
+const getSessionData = () => {
+	ipcRenderer.invoke('getSessionData').then(result => {
+		console.log('getSessionData==>',result)
+    sessionList.value = result
+	})
+}
+getSessionData()
+
+const selectSession = (item) => {
+  emits('get-session-item', item)
+}
+</script>
 <template>
 	<ul class="session-list">
-		<li>
-			<el-image class="img-head" src="https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg" fit="cover" />
+		<li v-for="item in sessionList" :key="item.ID" @click="selectSession(item)">
+			<el-image class="img-head" :src="item.sessionPic" fit="cover" />
 			<div class="session-list-box">
 				<p class="session-list-info">
-					<span class="session-list-info-name">十万个为什么</span>
-					<span class="session-list-info-time">2020/03/22</span>
+					<span class="session-list-info-name">{{ item.sessionName }}</span>
+					<span class="session-list-info-time">{{ formatTimestamp(item.sessionTime) }}</span>
 				</p>
-				<p class="session-list-msg">
-					Upgrade to the latest version to get Telegram Business, free premium giveaways, name and profile colors, improved call quality,
-					new features for stories including stories from channels and groups, read time for private messages, plenty of battery
-					optimizations and much more.
-				</p>
+				<p class="session-list-msg">{{ item.sessionContent }}</p>
 			</div>
 		</li>
 	</ul>
@@ -46,7 +60,7 @@
 			display: flex;
 			flex-direction: column;
 			align-items: flex-start;
-			justify-content: space-around;
+			justify-content: space-between;
 			width: calc(100% - 49px);
 			height: 39px;
 			.session-list-info {
@@ -56,6 +70,7 @@
 				width: 100%;
 				.session-list-info-name {
 					width: calc(100% - 70px);
+          line-height: 20px;
 					font-size: 16px;
 					color: #1a1a1a;
 					font-weight: 500;
@@ -67,13 +82,14 @@
 					width: 70px;
 					font-size: 11px;
 					color: #737373;
+          text-align: right;
 				}
 			}
 			.session-list-msg {
 				width: 100%;
+        line-height: 16px;
 				font-size: 13px;
 				color: #737373;
-				margin-top: 10px;
 				text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
 				white-space: nowrap; /*让文字不换行*/
 				overflow: hidden; /*超出要隐藏*/

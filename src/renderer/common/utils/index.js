@@ -94,4 +94,30 @@ function formDataToJson(formData) {
   return jsonObject;
 }
 
-export { generateSignature, debounce, insertTextAtCursor,parseQueryString,formDataToJson }
+function formatTimestamp(timestamp) {
+  const now = new Date();
+  const targetDate = new Date(timestamp);
+  const diff = now - targetDate;
+  const oneMinute = 60 * 1000;
+  const oneHour = oneMinute * 60;
+  const oneDay = oneHour * 24;
+
+  if (diff < oneMinute) {
+      return '刚刚';
+  } else if (diff < oneHour) {
+      const minutes = Math.floor(diff / oneMinute);
+      return `${minutes} 分钟前`;
+  } else if (diff < oneDay && targetDate.getDate() === now.getDate()) {
+      const hours = Math.floor(diff / oneHour);
+      return `${hours} 小时前`;
+  } else if (diff < oneDay * 2 && targetDate.getDate() === now.getDate() - 1) {
+      return '昨天';
+  } else {
+      const year = targetDate.getFullYear();
+      const month = targetDate.getMonth() + 1;
+      const day = targetDate.getDate();
+      return `${year}-${month}-${day}`;
+  }
+}
+
+export { generateSignature, debounce, insertTextAtCursor,parseQueryString,formDataToJson,formatTimestamp }

@@ -19,10 +19,10 @@ const startDrag = event => {
 	startX.value = event.pageX || event.touches[0].pageX
 	startWidth.value = sidebarWidth.value
 
-	document.addEventListener('mousemove', doDrag)
-	document.addEventListener('touchmove', doDrag)
-	document.addEventListener('mouseup', stopDrag)
-	document.addEventListener('touchend', stopDrag)
+	document.addEventListener('mousemove', doDrag,{ passive: true })
+	document.addEventListener('touchmove', doDrag,{ passive: true })
+	document.addEventListener('mouseup', stopDrag,{ passive: true })
+	document.addEventListener('touchend', stopDrag,{ passive: true })
 }
 const doDrag = event => {
 	if (isDragging.value) {

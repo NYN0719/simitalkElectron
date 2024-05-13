@@ -80,7 +80,15 @@ async function getSessionFromTable(thirdID) {
 }
 
 async function getSessionTable() {
-	await selectTable(createTableName())
+  return new Promise((resolve, reject) => {
+    selectTable(createTableName())
+      .then(data => {
+        resolve(data)
+      })
+      .catch(error => {
+        reject(error)
+      })
+  })
 }
 
 export { createSessionTable, insertSessionToTable, deleteSessionFromTable, updateSessionToTable, getSessionFromTable, getSessionTable }

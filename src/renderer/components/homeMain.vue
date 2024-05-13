@@ -1,11 +1,23 @@
 <script setup>
 import { ref } from 'vue'
 import { Search } from '@element-plus/icons-vue'
-
+import { setState,getState } from '@/store'
 import sessionList from '@/components/sessionList.vue'
-// router钩子，返回路由器实例
-const searchText = ref('')
 
+const searchText = ref('')
+const textarea = ref('')
+const sessionItem = ref({})
+const nowGroupData = ref({})
+let groupList;
+const initSession = async ()=>{
+  groupList = await getState('groupList')
+  const sessionItemObj = await getState('sessionItem')
+  if(sessionItemObj && sessionItemObj.thirdID){
+    sessionItem.value = sessionItemObj
+    nowGroupData.value = groupList.flatMap(group => group.data).find(item => item.id === sessionItemObj.thirdID);
+  }
+}
+initSession()
 //窗口可拖动
 const isDragging = ref(false)
 const dragBarwidth = ref(2)
@@ -17,10 +29,10 @@ const startDrag = event => {
 	startX.value = event.pageX || event.touches[0].pageX
 	startWidth.value = sidebarWidth.value
 
-	document.addEventListener('mousemove', doDrag)
-	document.addEventListener('touchmove', doDrag)
-	document.addEventListener('mouseup', stopDrag)
-	document.addEventListener('touchend', stopDrag)
+	document.addEventListener('mousemove', doDrag,{ passive: true })
+	document.addEventListener('touchmove', doDrag,{ passive: true })
+	document.addEventListener('mouseup', stopDrag,{ passive: true })
+	document.addEventListener('touchend', stopDrag,{ passive: true })
 }
 const doDrag = event => {
 	if (isDragging.value) {
@@ -39,8 +51,11 @@ const stopDrag = () => {
 	document.removeEventListener('touchend', stopDrag)
 }
 
-//输入框
-const textarea = ref('')
+const getSessionItem = (sItem) => {
+	sessionItem.value = sItem
+  setState(JSON.parse(JSON.stringify(sItem)),'sessionItem')
+  nowGroupData.value = groupList.flatMap(group => group.data).find(item => item.id === sItem.thirdID);
+}
 </script>
 <template>
 	<div class="homemain">
@@ -48,17 +63,19 @@ const textarea = ref('')
 			<div class="sidebar-top">
 				<el-input v-model="searchText" :prefix-icon="Search" class="sidebar-top-search" placeholder="Search" />
 			</div>
-			<sessionList />
+			<sessionList @get-session-item="getSessionItem" />
 		</div>
 		<div class="drag-bar" @mousedown="startDrag" @touchstart="startDrag" :style="{ width: `${dragBarwidth}px` }"></div>
 		<div class="main" :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }">
-			<p class="nochat" v-if="false">Select a chat to start messaging</p>
-			<div class="main-box">
+			<p class="nochat" v-if="!sessionItem.ID">Select a chat to start messaging</p>
+			<div class="main-box" v-else>
 				<div class="main-box-top">
-					<p class="main-box-top-title">曼谷小裙裙</p>
-					<p class="main-box-top-count">(4)</p>
+					<p class="main-box-top-title">{{ sessionItem.sessionName }}</p>
+					<p class="main-box-top-count" v-if="sessionItem.thirdType === 1">{{ `(${nowGroupData.groupCurrenPersonNum})` }}</p>
 				</div>
-				<div class="main-box-content"></div>
+				<div class="main-box-content">
+          <!-- chat-list -->
+        </div>
 				<div class="main-box-bottom">
 					<div class="tool">
 						<img src="../assets/images/svg/emoji.svg" alt="" />
@@ -145,8 +162,9 @@ const textarea = ref('')
 				justify-content: flex-start;
 				padding-left: 27px;
 				.main-box-top-title {
+          line-height: 22px;
 					font-weight: 500;
-					font-size: 17px;
+					font-size: 18px;
 					color: #1a1a1a;
 					max-width: 300px;
 					text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/

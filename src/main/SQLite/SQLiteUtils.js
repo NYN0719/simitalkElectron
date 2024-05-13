@@ -228,9 +228,10 @@ function selectTable(tableName) {
 				reject(err)
 			} else {
 				if (row) {
-					console.log('row==>', row)
-				}
-				resolve(row)
+          resolve(row)
+				}else{
+          resolve([])
+        }
 			}
 		})
 	})
