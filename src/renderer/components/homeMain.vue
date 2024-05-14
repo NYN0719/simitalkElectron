@@ -79,14 +79,18 @@ ipcRenderer.on('getChatDataResult',async (event,data)=>{
 
 ipcRenderer.on('getGroupChatDataResult',async (event,data)=>{
   console.log(data)
-  // const global = await getState()
-  // data.forEach(item => {
-  //   item.avatar = (item.msgBelong === 1) ? sessionItem.value.sessionPic : global.userInfo.userHeadUrl;
-  //   item.nickName = (item.msgBelong === 1) ? sessionItem.value.sessionName : '';
-  // });
-  // chatListObj.value = data
+  const groupUsersInfo = await getState('groupUsersInfo')
+  const global = await getState()
+  data.forEach(item => {
+    const obj = groupUsersInfo.reduce((map, element) => {
+      map[element.userId] = element;
+      return map;
+    }, {});
+    item.avatar = (item.msgBelong === 1) ? obj[item.senderID].userGroupHead : global.userInfo.userHeadUrl;
+    item.nickName = (item.msgBelong === 1) ? obj[item.senderID].userGroupNick : '';
+  });
+  chatListObj.value = data
 })
-
 </script>
 <template>
 	<div class="homemain">
