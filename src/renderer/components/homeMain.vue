@@ -3,18 +3,22 @@ import { ref } from 'vue'
 import { Search } from '@element-plus/icons-vue'
 import { setState,getState } from '@/store'
 import sessionList from '@/components/sessionList.vue'
+import editor from '@/components/editor.vue'
+import chatList from '@/components/chatList.vue'
+import { getChatData } from '@/common/utils/ipcRendererEvents'
+const { ipcRenderer } = window.electron
 
 const searchText = ref('')
-const textarea = ref('')
 const sessionItem = ref({})
 const nowGroupData = ref({})
-let groupList;
 const initSession = async ()=>{
-  groupList = await getState('groupList')
   const sessionItemObj = await getState('sessionItem')
   if(sessionItemObj && sessionItemObj.thirdID){
     sessionItem.value = sessionItemObj
-    nowGroupData.value = groupList.flatMap(group => group.data).find(item => item.id === sessionItemObj.thirdID);
+    if(sessionItemObj.thirdType === 1){
+      const groupList = await getState('groupList')
+      nowGroupData.value = groupList.flatMap(group => group.data).find(item => item.id === sessionItemObj.thirdID);
+    }
   }
 }
 initSession()
@@ -51,13 +55,38 @@ const stopDrag = () => {
 	document.removeEventListener('touchend', stopDrag)
 }
 
-const getSessionItem = (sItem) => {
+const getSessionItem = async (sItem) => {
 	sessionItem.value = sItem
+  getChatData(sItem)
   setState(JSON.parse(JSON.stringify(sItem)),'sessionItem')
   if(sItem.thirdType === 1){
+    const groupList = await getState('groupList')
     nowGroupData.value = groupList.flatMap(group => group.data).find(item => item.id === sItem.thirdID);
   }
 }
+
+//根据选择的会话获取聊天记录
+const chatListObj = ref({})
+ipcRenderer.on('getChatDataResult',async (event,data)=>{
+  console.log(data)
+  const global = await getState()
+  data.forEach(item => {
+    item.avatar = (item.msgBelong === 1) ? sessionItem.value.sessionPic : global.userInfo.userHeadUrl;
+    item.nickName = (item.msgBelong === 1) ? sessionItem.value.sessionName : '';
+  });
+  chatListObj.value = data
+})
+
+ipcRenderer.on('getGroupChatDataResult',async (event,data)=>{
+  console.log(data)
+  // const global = await getState()
+  // data.forEach(item => {
+  //   item.avatar = (item.msgBelong === 1) ? sessionItem.value.sessionPic : global.userInfo.userHeadUrl;
+  //   item.nickName = (item.msgBelong === 1) ? sessionItem.value.sessionName : '';
+  // });
+  // chatListObj.value = data
+})
+
 </script>
 <template>
 	<div class="homemain">
@@ -76,19 +105,9 @@ const getSessionItem = (sItem) => {
 					<p class="main-box-top-count" v-if="sessionItem.thirdType === 1">{{ `(${nowGroupData.groupCurrenPersonNum})` }}</p>
 				</div>
 				<div class="main-box-content">
-          <!-- chat-list -->
+          <chat-list :chatList="chatListObj"></chat-list>
         </div>
-				<div class="main-box-bottom">
-					<div class="tool">
-						<img src="../assets/images/svg/emoji.svg" alt="" />
-						<img src="../assets/images/svg/folder.svg" alt="" />
-						<img src="../assets/images/svg/jq.svg" alt="" />
-					</div>
-					<textarea class="textarea" name="story" v-model="textarea"></textarea>
-					<div class="submit">
-						<el-button type="primary" plain class="submit-button">发送</el-button>
-					</div>
-				</div>
+				<editor></editor>
 			</div>
 		</div>
 	</div>
@@ -184,57 +203,6 @@ const getSessionItem = (sItem) => {
 				height: calc(100% - 240px);
 				overflow-y: scroll;
 				background-color: #f3f3f3;
-			}
-			.main-box-bottom {
-				width: 100%;
-				height: 174px;
-				background: #f3f3f3;
-				box-shadow: 0px -1px 0px 0px #e0e0e0;
-				display: flex;
-				flex-direction: column;
-				align-items: center;
-				justify-content: flex-start;
-				.tool {
-					display: flex;
-					align-items: center;
-					justify-content: flex-start;
-					width: 100%;
-					height: 40px;
-					padding: 10px;
-					box-sizing: border-box;
-					img {
-						width: 21px;
-						height: 21px;
-						margin-left: 15px;
-						cursor: pointer;
-					}
-					img:hover {
-						fill: red;
-					}
-				}
-
-				.textarea {
-					width: 100%;
-					height: calc(100% - 90px);
-					border: none;
-					outline: none;
-					background: none;
-					box-sizing: border-box;
-					padding: 0 15px;
-					margin: 0 0 0 15px;
-					font-size: 15px;
-					color: #1a1a1a;
-					line-height: 24px;
-				}
-				.submit {
-					width: 100%;
-					height: 50px;
-					display: flex;
-					align-items: center;
-					justify-content: flex-end;
-					box-sizing: border-box;
-					padding: 0 30px;
-				}
 			}
 		}
 	}

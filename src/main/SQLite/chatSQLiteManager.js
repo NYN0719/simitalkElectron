@@ -5,6 +5,7 @@ import {
 	deleteDataFromTable,
 	updateDataInTable,
 	updateMultipleDataInTable,
+  selectTable
 } from './SQLiteUtils'
 
 function createTableName(friendID) {
@@ -150,4 +151,16 @@ async function getChatFromTable(friendID, msgID) {
 	await getDataFromTable(createTableName(friendID), 'clientMsgID', msgID)
 }
 
-export { createChatTable, insertChatToTable, deleteChatFromTable, updateChatToTable, getChatFromTable }
+async function getChatAllTable(friendID) {
+  return new Promise((resolve, reject) => {
+    selectTable(createTableName(friendID))
+      .then(data => {
+        resolve(data)
+      })
+      .catch(error => {
+        reject(error)
+      })
+  })
+}
+
+export { createChatTable, insertChatToTable, deleteChatFromTable, updateChatToTable, getChatFromTable,getChatAllTable }

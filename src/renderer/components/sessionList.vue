@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from 'vue'
 import { formatTimestamp } from '@/common/utils'
-import { getState } from '@/store'
 const { ipcRenderer } = window.electron
 const props = defineProps(['sessionItem'])
 const emits = defineEmits(['get-session-item'])

@@ -26,4 +26,8 @@ function sendMessage(data) {
   ipcRenderer.send('sendMessage', sendData)
 }
 
-export {sendMessage}
+function getChatData(data){
+  ipcRenderer.send('getChatData',JSON.stringify(data))
+}
+
+export {sendMessage,getChatData}

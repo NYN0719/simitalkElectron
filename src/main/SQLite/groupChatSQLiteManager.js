@@ -1,4 +1,4 @@
-import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable } from './SQLiteUtils'
+import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable,selectTable } from './SQLiteUtils'
 
 function groupChatTableName(groupID) {
 	return `groupChatTable_${groupID}`
@@ -150,4 +150,16 @@ async function getGroupChatFromTable(groupID, msgID) {
 	await getDataFromTable(groupChatTableName(groupID), 'clientMsgID', msgID)
 }
 
-export { createGroupChatTable, insertGroupChatToTable, deleteGroupChatFromTable, updateGroupChatToTable, getGroupChatFromTable }
+async function getGroupChatAllTable(groupID) {
+  return new Promise((resolve, reject) => {
+    selectTable(groupChatTableName(groupID))
+      .then(data => {
+        resolve(data)
+      })
+      .catch(error => {
+        reject(error)
+      })
+  })
+}
+
+export { createGroupChatTable, insertGroupChatToTable, deleteGroupChatFromTable, updateGroupChatToTable, getGroupChatFromTable,getGroupChatAllTable }
