@@ -19,7 +19,10 @@ const selectSession = (item) => {
 <template>
 	<ul class="session-list">
 		<li :class="{'act':sessionItem.thirdID === item.thirdID}" v-for="item in sessionList" :key="item.ID" @click="selectSession(item)">
-			<el-image class="img-head" :src="item.sessionPic" fit="cover" />
+      <div class="img-head">
+        <img :src="item.sessionPic" alt="" fit="cover">
+        <i class="session-list-info-unread" v-if="item.unreadNum !== 0">{{ item.unreadNum }}</i>
+      </div>
 			<div class="session-list-box">
 				<p class="session-list-info">
 					<span class="session-list-info-name">{{ item.sessionName }}</span>
@@ -52,8 +55,27 @@ const selectSession = (item) => {
 		.img-head {
 			width: 39px;
 			height: 39px;
-			border-radius: 13px;
 			margin-right: 10px;
+      position: relative;
+      img{
+        width: 100%;
+        height: 100%;
+        border-radius: 13px;
+      }
+      .session-list-info-unread{
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background-color: #ff0000;
+        color: #fff;
+        font-size: 10px;
+        text-align: center;
+        line-height: 16px;
+        transform: translate(50%, -50%);
+      }
 		}
 		.session-list-box {
 			display: flex;

@@ -1,6 +1,5 @@
 <script setup>
 import { ref } from 'vue'
-import { ElMessageBox } from 'element-plus'
 import draggableRegion from '@/components/draggableRegion.vue'
 import homeMain from '@/components/homeMain.vue'
 import friendList from '@/components/friendList.vue'
