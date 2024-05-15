@@ -1,5 +1,5 @@
 <script setup>
-import { ref, getCurrentInstance, defineEmits } from 'vue'
+import { ref,computed, getCurrentInstance, defineEmits } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 
@@ -138,6 +138,13 @@ const logout = () => {
 			console.log(e)
 		})
 }
+
+import { useChatStore } from '@/store/pinia';
+const chatStore = useChatStore();
+
+const unreadNum = computed(()=>{
+  return ref(chatStore.unreadNumber).value;
+})
 </script>
 <template>
 	<div class="menu">
@@ -153,6 +160,7 @@ const logout = () => {
 					:class="{ 'icon-nav-active': navInd === 1, 'icon-nav': true }"
 					@click="toggleNav(1)"
 				/>
+        <i class="unread" v-if="unreadNum > 0">{{ unreadNum }}</i>
 			</li>
 			<li>
 				<img
@@ -285,6 +293,7 @@ const logout = () => {
 		li {
 			margin-bottom: 24px;
 			cursor: pointer;
+      position: relative;
 			.img-head {
 				width: 39px;
 				height: 39px;
@@ -298,6 +307,20 @@ const logout = () => {
 			.icon-nav.icon-nav-active {
 				filter: none;
 			}
+      .unread{
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background-color: #ff0000;
+        color: #fff;
+        font-size: 10px;
+        text-align: center;
+        line-height: 16px;
+        transform: translate(50%, -50%);
+      }
 		}
 	}
 	.img-menu {

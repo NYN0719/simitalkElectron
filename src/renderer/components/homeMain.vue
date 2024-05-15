@@ -1,27 +1,31 @@
 <script setup>
-import { ref } from 'vue'
+import { ref,computed,watch } from 'vue'
 import { Search } from '@element-plus/icons-vue'
-import { setState,getState } from '@/store'
 import sessionList from '@/components/sessionList.vue'
 import editor from '@/components/editor.vue'
 import chatList from '@/components/chatList.vue'
-import { getChatData } from '@/common/utils/ipcRendererEvents'
+import { useChatStore } from '@/store/pinia';
+const chatStore = useChatStore();
 const { ipcRenderer } = window.electron
 
 const searchText = ref('')
-const sessionItem = ref({})
-const nowGroupData = ref({})
-const initSession = async ()=>{
-  const sessionItemObj = await getState('sessionItem')
-  if(sessionItemObj && sessionItemObj.thirdID){
-    sessionItem.value = sessionItemObj
-    if(sessionItemObj.thirdType === 1){
-      const groupList = await getState('groupList')
-      nowGroupData.value = groupList.flatMap(group => group.data).find(item => item.id === sessionItemObj.thirdID);
-    }
+const nowSession = computed(() => {
+  return ref(chatStore.nowSession).value;
+});
+const nowGroup = computed(() => {
+  return ref(chatStore.nowGroup).value;
+});
+watch(nowSession, async (newValue, oldValue) => {
+  let chatList;
+  // 在这里可以执行你想要的逻辑
+  if(newValue.thirdType === 0){
+    chatList = await ipcRenderer.invoke('getChat',newValue.thirdID)
+  }else if(newValue.thirdType === 1){
+    chatList = await ipcRenderer.invoke('getGroupChat',newValue.thirdID)
   }
-}
-initSession()
+  chatStore.setChatList(chatList)
+});
+
 //窗口可拖动
 const isDragging = ref(false)
 const dragBarwidth = ref(2)
@@ -54,43 +58,6 @@ const stopDrag = () => {
 	document.removeEventListener('mouseup', stopDrag)
 	document.removeEventListener('touchend', stopDrag)
 }
-
-const getSessionItem = async (sItem) => {
-	sessionItem.value = sItem
-  getChatData(sItem)
-  setState(JSON.parse(JSON.stringify(sItem)),'sessionItem')
-  if(sItem.thirdType === 1){
-    const groupList = await getState('groupList')
-    nowGroupData.value = groupList.flatMap(group => group.data).find(item => item.id === sItem.thirdID);
-  }
-}
-
-//根据选择的会话获取聊天记录
-const chatListObj = ref({})
-ipcRenderer.on('getChatDataResult',async (event,data)=>{
-  console.log(data)
-  const global = await getState()
-  data.forEach(item => {
-    item.avatar = (item.msgBelong === 1) ? sessionItem.value.sessionPic : global.userInfo.userHeadUrl;
-    item.nickName = (item.msgBelong === 1) ? sessionItem.value.sessionName : '';
-  });
-  chatListObj.value = data
-})
-
-ipcRenderer.on('getGroupChatDataResult',async (event,data)=>{
-  console.log(data)
-  const groupUsersInfo = await getState('groupUsersInfo')
-  const global = await getState()
-  data.forEach(item => {
-    const obj = groupUsersInfo.reduce((map, element) => {
-      map[element.userId] = element;
-      return map;
-    }, {});
-    item.avatar = (item.msgBelong === 1) ? obj[item.senderID].userGroupHead : global.userInfo.userHeadUrl;
-    item.nickName = (item.msgBelong === 1) ? obj[item.senderID].userGroupNick : '';
-  });
-  chatListObj.value = data
-})
 </script>
 <template>
 	<div class="homemain">
@@ -98,18 +65,18 @@ ipcRenderer.on('getGroupChatDataResult',async (event,data)=>{
 			<div class="sidebar-top">
 				<el-input v-model="searchText" :prefix-icon="Search" class="sidebar-top-search" placeholder="Search" />
 			</div>
-			<sessionList @get-session-item="getSessionItem" :sessionItem="sessionItem"/>
+			<sessionList/>
 		</div>
 		<div class="drag-bar" @mousedown="startDrag" @touchstart="startDrag" :style="{ width: `${dragBarwidth}px` }"></div>
 		<div class="main" :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }">
-			<p class="nochat" v-if="!sessionItem.ID">Select a chat to start messaging</p>
+			<p class="nochat" v-if="!nowSession.ID">Select a chat to start messaging</p>
 			<div class="main-box" v-else>
 				<div class="main-box-top">
-					<p class="main-box-top-title">{{ sessionItem.sessionName }}</p>
-					<p class="main-box-top-count" v-if="sessionItem.thirdType === 1">{{ `(${nowGroupData.groupCurrenPersonNum})` }}</p>
+					<p class="main-box-top-title">{{ nowSession.sessionName }}</p>
+					<p class="main-box-top-count" v-if="nowSession.thirdType === 1">{{ `(${nowGroup.groupCurrenPersonNum})` }}</p>
 				</div>
 				<div class="main-box-content">
-          <chat-list :chatList="chatListObj"></chat-list>
+          <chat-list></chat-list>
         </div>
 				<editor></editor>
 			</div>

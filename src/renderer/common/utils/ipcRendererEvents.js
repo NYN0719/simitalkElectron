@@ -3,6 +3,7 @@ const { ipcRenderer } = window.electron
 import { useAsyncData } from '@/api'
 import { messageIdGenerator } from '@/common/utils/encrypt'
 import { getState } from '@/store'
+import { useChatStore } from '@/store/pinia';
 
 const global = await getState()
 
@@ -15,6 +16,11 @@ ipcRenderer.on('getGroupInfo', async (event, data) => {
   ipcRenderer.send('groupInfoResult',groupInfoObj.content.groupInfo)
 });
 
+ipcRenderer.on('sendSessionData',(event, data) => {
+  const chatStore = useChatStore();
+  chatStore.setSessionList(data)
+})
+
 function sendMessage(data) {
   const sendData = {
     messageType:data.messageType,
@@ -25,9 +31,4 @@ function sendMessage(data) {
   }
   ipcRenderer.send('sendMessage', sendData)
 }
-
-function getChatData(data){
-  ipcRenderer.send('getChatData',JSON.stringify(data))
-}
-
-export {sendMessage,getChatData}
+export {sendMessage}

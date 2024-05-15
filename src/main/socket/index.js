@@ -1,6 +1,7 @@
 import { store } from '../ele-store'
 import { getRequestString } from '../utils'
 import { handleFirendMessage, handleGroupMessage, handleChatMessage } from '../handleMessage'
+import { sendSessionData } from '../handleMessage/session'
 import { OBJECTTYPE } from '../constant'
 const WebSocket = require('ws')
 
@@ -97,6 +98,8 @@ function handleMessage(messageString) {
 			break
 		case OBJECTTYPE.ONLINE:
 			// 5代表上线
+      //可以在这里运行初始化代码
+      sendSessionData()
 			break
 		case OBJECTTYPE.CHAT:
 			// 1代表聊天

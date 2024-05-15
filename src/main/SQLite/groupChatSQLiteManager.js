@@ -152,7 +152,7 @@ async function getGroupChatFromTable(groupID, msgID) {
 
 async function getGroupChatAllTable(groupID) {
   return new Promise((resolve, reject) => {
-    selectTable(groupChatTableName(groupID))
+    selectTable(groupChatTableName(groupID),'msgTime','ASC')
       .then(data => {
         resolve(data)
       })

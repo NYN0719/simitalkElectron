@@ -153,7 +153,7 @@ async function getChatFromTable(friendID, msgID) {
 
 async function getChatAllTable(friendID) {
   return new Promise((resolve, reject) => {
-    selectTable(createTableName(friendID))
+    selectTable(createTableName(friendID),'msgTime','ASC')
       .then(data => {
         resolve(data)
       })

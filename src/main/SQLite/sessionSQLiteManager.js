@@ -40,7 +40,15 @@ async function createSessionTable() {
  * @param {Object} sessionInfo - 包含会话信息的对象。
  */
 async function insertSessionToTable(sessionInfo) {
-	await insertDataToTable(createTableName(), sessionInfo)
+  return new Promise((resolve, reject) => {
+    insertDataToTable(createTableName(), sessionInfo)
+      .then(() => {
+        resolve({type:1,msg:'会话列表插入成功'})
+      })
+      .catch(error => {
+        reject(error)
+      })
+  })
 }
 
 /**
@@ -59,7 +67,15 @@ async function deleteSessionFromTable(thirdID) {
  * @returns {Promise} - 表示异步操作完成的Promise对象。
  */
 async function updateSessionToTable(sessionInfo) {
-	await updateDataInTable(createTableName(), sessionInfo, 'thirdID', sessionInfo.thirdID)
+  return new Promise((resolve, reject) => {
+    updateDataInTable(createTableName(), sessionInfo, 'thirdID', sessionInfo.thirdID)
+      .then(() => {
+        resolve({type:1,msg:'会话列表更新成功'})
+      })
+      .catch(error => {
+        reject(error)
+      })
+  })
 }
 
 /**
@@ -81,7 +97,7 @@ async function getSessionFromTable(thirdID) {
 
 async function getSessionTable() {
   return new Promise((resolve, reject) => {
-    selectTable(createTableName())
+    selectTable(createTableName(),'sessionTime','DESC')
       .then(data => {
         resolve(data)
       })

@@ -1,7 +1,13 @@
-import { getSessionTable } from './SQLite/sessionSQLiteManager'
-const getSessionData = async () => {
-  const data = await getSessionTable()
+import { getChatAllTable } from './SQLite/chatSQLiteManager'
+import { getGroupChatAllTable } from './SQLite/groupChatSQLiteManager'
+const getChat = async (event,friendID) => {
+  const data = await getChatAllTable(friendID)
 	return data
 }
 
-export { getSessionData }
+const getGroupChat = async (event,groupID) => {
+  const data = await getGroupChatAllTable(groupID)
+	return data
+}
+
+export { getChat,getGroupChat }

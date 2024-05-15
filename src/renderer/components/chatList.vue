@@ -1,12 +1,16 @@
 <script setup>
-import { ref } from 'vue'
+import { ref,computed } from 'vue'
+import { useChatStore } from '@/store/pinia';
 import chatItem from './chatItem.vue';
-
-const props = defineProps(['chatList'])
+const chatStore = useChatStore();
+const chatListObj = computed(() => {
+  console.log(chatStore.chatList[0]);
+  return ref(chatStore.chatList).value;
+});
 </script>
 <template>
   <div class="chat-list">
-    <chatItem v-for="item in chatList" :key="item.ID" :chatItem="item"/>
+    <chatItem v-for="item in chatListObj" :key="item.ID" :chatItem="item"/>
   </div>
 </template>
 <style scoped lang='less'>

@@ -1,24 +1,28 @@
 <script setup>
-import { ref } from 'vue'
+import { ref,computed } from 'vue'
 import { formatTimestamp } from '@/common/utils'
-const { ipcRenderer } = window.electron
-const props = defineProps(['sessionItem'])
-const emits = defineEmits(['get-session-item'])
-const sessionList = ref([])
-const initSession = async ()=>{
-  ipcRenderer.invoke('getSessionData').then(result => {
-    sessionList.value = result
-	})
-}
-initSession()
+import { useChatStore } from '@/store/pinia';
+import { getState } from '@/store'
+const chatStore = useChatStore();
 
-const selectSession = (item) => {
-  emits('get-session-item', item)
+const nowSession = computed(() => {
+  return ref(chatStore.nowSession).value;
+});
+const sessionList = computed(() => {
+  return ref(chatStore.sessionList).value;
+});
+const selectSession = async (items) => {
+  chatStore.setNowSession(items)
+  if(items.thirdType === 1){
+    const groupList = await getState('groupList')
+    const nowGroup = groupList.flatMap(group => group.data).find(item => item.id === items.thirdID);
+    chatStore.setNowGroup(nowGroup)
+  }
 }
 </script>
 <template>
 	<ul class="session-list">
-		<li :class="{'act':sessionItem.thirdID === item.thirdID}" v-for="item in sessionList" :key="item.ID" @click="selectSession(item)">
+		<li :class="{'act':nowSession.thirdID === item.thirdID}" v-for="item in sessionList" :key="item.ID" @click="selectSession(item)">
       <div class="img-head">
         <img :src="item.sessionPic" alt="" fit="cover">
         <i class="session-list-info-unread" v-if="item.unreadNum !== 0">{{ item.unreadNum }}</i>

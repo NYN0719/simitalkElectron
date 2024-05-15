@@ -1,22 +1,32 @@
 // store.js
 import { defineStore } from 'pinia';
-
-export const useCounterStore = defineStore({
-  id: 'counter',
+export const useChatStore = defineStore({
+  id: 'clchat',
   state: () => ({
-    count: 0,
+    sessionList: [],
+    chatList:[],
+    nowSession: {},
+    nowGroup:{}
   }),
   getters: {
-    doubleCount() {
-      return this.count * 2;
-    },
+    unreadNumber(){
+      return this.sessionList.reduce((acc, cur) => {
+        return acc + cur.unreadNum;
+      }, 0);
+    }
   },
   actions: {
-    increment() {
-      this.count++;
+    setSessionList(list) {
+      this.sessionList = list;
     },
-    decrement() {
-      this.count--;
+    setChatList(list){
+      this.chatList = list;
     },
-  },
+    setNowSession(item) {
+      this.nowSession = item;
+    },
+    setNowGroup(item){
+      this.nowGroup = item;
+    }
+  }
 });

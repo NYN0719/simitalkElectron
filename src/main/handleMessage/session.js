@@ -1,7 +1,7 @@
-import { getSessionFromTable,insertSessionToTable,updateSessionToTable } from '../SQLite/sessionSQLiteManager'
+import { getSessionFromTable,insertSessionToTable,updateSessionToTable,getSessionTable } from '../SQLite/sessionSQLiteManager'
 import { MESSAGETYPE } from '../constant'
 import { aesDecrypt,isInGroup } from '../utils'
-import { getGroupInfo } from '../ipcMainEvents'
+import { notifyRenderer,getGroupInfo } from '../ipcMainEvents'
 async function setSession(item){
   const newItem = Object.assign({},item)
   const thirdID = newItem.groupId || newItem.friendUserId
@@ -34,7 +34,10 @@ async function setSession(item){
     sessionObj.sessionContent = handleMsg(newItem)
     sessionObj.sessionTime = newItem.msgTime
     sessionObj.unreadNum = (sessionObj.unreadNum || 0) + 1;
-    await updateSessionToTable(sessionObj)
+    const updataObj = await updateSessionToTable(sessionObj)
+    if(updataObj.type === 1){
+      sendSessionData()
+    }
   }else{
     const sqlData = {
       thirdID,
@@ -47,7 +50,10 @@ async function setSession(item){
       unreadNum:1,
       show:0
     }
-    await insertSessionToTable(sqlData)
+    const insertObj = await insertSessionToTable(sqlData)
+    if(insertObj.type === 1){
+      sendSessionData()
+    }
   }
 }
 
@@ -75,4 +81,9 @@ function handleMsg(item){
 	}
 }
 
-export { setSession }
+async function sendSessionData(){
+  const sessionArr = await getSessionTable()
+  notifyRenderer('sendSessionData',sessionArr)
+}
+
+export { setSession,sendSessionData }

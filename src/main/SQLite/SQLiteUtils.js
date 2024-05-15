@@ -81,7 +81,7 @@ async function insertDataToTable(tableName, data) {
 				// 如果有错误，打印错误信息
 				reject(err)
 			} else {
-				resolve()
+        resolve({type:1,msg:'插入成功'})
 			}
 		})
 	})
@@ -131,7 +131,7 @@ async function updateDataInTable(tableName, data, key, value) {
 				reject(err)
 			} else {
 				// 如果没有错误，执行的SQL语句会更新对应的行数据
-				resolve()
+				resolve({type:1,msg:'更新成功'})
 			}
 		})
 	})
@@ -220,9 +220,9 @@ async function getDataFromTable(tableName, key, value) {
  * @param {*} tableName
  * @returns
  */
-function selectTable(tableName) {
+function selectTable(tableName,column,sort) {
 	return new Promise((resolve, reject) => {
-		db.all(`SELECT * FROM ${tableName}`, function (err, row) {
+		db.all(`SELECT * FROM ${tableName} ORDER BY ${column} ${sort}`, function (err, row) {
 			if (err) {
 				console.error('Error in selectTable:', err.message)
 				reject(err)
