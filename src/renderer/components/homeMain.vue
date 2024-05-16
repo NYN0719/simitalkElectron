@@ -18,7 +18,7 @@ const nowGroup = computed(() => {
 });
 watch(nowSession, async (newValue, oldValue) => {
   let chatList;
-  const userInfo = getUserInfo()
+  const userInfo = await getUserInfo()
   // 在这里可以执行你想要的逻辑
   if(newValue.thirdType === 0){
     chatList = await ipcRenderer.invoke('getChat',newValue.thirdID)
