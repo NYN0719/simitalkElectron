@@ -4,7 +4,6 @@ import { useChatStore } from '@/store/pinia';
 import chatItem from './chatItem.vue';
 const chatStore = useChatStore();
 const chatListObj = computed(() => {
-  console.log(chatStore.chatList[0]);
   return ref(chatStore.chatList).value;
 });
 </script>

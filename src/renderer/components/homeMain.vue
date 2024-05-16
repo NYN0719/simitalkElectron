@@ -1,5 +1,6 @@
 <script setup>
 import { ref,computed,watch } from 'vue'
+import { getUserInfo } from '@/store'
 import { Search } from '@element-plus/icons-vue'
 import sessionList from '@/components/sessionList.vue'
 import editor from '@/components/editor.vue'
@@ -17,13 +18,31 @@ const nowGroup = computed(() => {
 });
 watch(nowSession, async (newValue, oldValue) => {
   let chatList;
+  const userInfo = getUserInfo()
   // 在这里可以执行你想要的逻辑
   if(newValue.thirdType === 0){
     chatList = await ipcRenderer.invoke('getChat',newValue.thirdID)
+    chatList.forEach(item => {
+      item.avatar = (item.msgBelong === 1) ? newValue.sessionPic : userInfo.userHeadUrl;
+      item.nickName = (item.msgBelong === 1) ? newValue.sessionName : userInfo.userName;
+    });
+    chatStore.setChatList(chatList)
   }else if(newValue.thirdType === 1){
     chatList = await ipcRenderer.invoke('getGroupChat',newValue.thirdID)
+    const promises = chatList.map(async item => {
+      const groupUserInfo = await ipcRenderer.invoke('getGroupUserInfo', item.senderID, newValue.thirdID);
+      if (groupUserInfo.length > 0) {
+          item.avatar = (item.msgBelong === 1) ? groupUserInfo[0].userHeadUrl : userInfo.userHeadUrl;
+          item.nickName = (item.msgBelong === 1) ? groupUserInfo[0].userNick : userInfo.userName;
+      }
+      return item;
+    });
+    const processedChatList = await Promise.all(promises);
+    chatStore.setChatList(processedChatList)
   }
-  chatStore.setChatList(chatList)
+  
+
+  
 });
 
 //窗口可拖动

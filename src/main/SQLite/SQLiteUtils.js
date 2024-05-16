@@ -2,6 +2,7 @@ import sqlite from 'sqlite3'
 import { store } from '../ele-store.js'
 import { resolve } from 'path'
 import { createSessionTable } from './sessionSQLiteManager.js'
+import { createGroupUserTable } from './groupUserManager.js'
 const sqlite3 = sqlite.verbose()
 let db = undefined
 let userid = store.get(`state.userInfo.id`)
@@ -20,6 +21,8 @@ function initDB() {
 			//创建数据库成功后 创建必要表
 			//会话表
 			createSessionTable()
+      //群成员表
+      createGroupUserTable()
 		}
 	})
 }
@@ -216,6 +219,44 @@ async function getDataFromTable(tableName, key, value) {
 }
 
 /**
+ * 异步从数据库表中根据多个条件获取数据
+ * @param {string} tableName - 表格名称
+ * @param {string} key1 - 第一个查询键名
+ * @param {any} value1 - 第一个查询键对应的值
+ * @param {Array} conditionList - 包含查询条件的数组，每个条件是一个对象，有key和value属性
+ * @returns {Promise<Array>} 返回查询结果的数组
+ */
+async function getMultipleDataFromTable(tableName,key1,value1,conditionList) {
+	try {
+    const values = [value1]
+    let sql = `SELECT * FROM ${tableName} WHERE ${key1} = ?`
+    for(let i=0;i<conditionList.length;i++){
+      const {key,value} = conditionList[i]
+      sql += ` AND ${key} = ?`
+      values.push(value)
+    }
+		// 使用提供的表格名、键名和值执行SQL查询
+		const rows = await new Promise((resolve, reject) => {
+			db.all(sql, values, (err, rows) => {
+				if (err) {
+					// 查询出错时，拒绝Promise
+					reject(err)
+				} else {
+					// 查询成功时，解决Promise
+					resolve(rows)
+				}
+			})
+		})
+		return rows
+	} catch (err) {
+		// 捕获可能的错误并进行处理
+		console.error('Error in getDataFromTable:', err.message)
+		throw err
+	}
+}
+
+
+/**
  * 查询表中所有数据
  * @param {*} tableName
  * @returns
@@ -251,6 +292,31 @@ async function deleteTable(tableName) {
 	})
 }
 
+/**
+ * 将数据插入或替换到指定的数据库表中。
+ * @param {string} tableName - 要操作的表名。
+ * @param {Object} data - 要插入或替换的数据对象，其键值对代表表的列和对应的值。
+ * @returns {Promise} 返回一个Promise对象，成功时resolve一个包含操作类型和消息的对象，失败时reject一个错误对象。
+ */
+function insertOrReplaceToTable(tableName,data){
+  return new Promise((resolve, reject) => {
+    // 获取数据对象中的所有键
+    const keys = Object.keys(data)
+    // 获取数据对象中的所有值
+    const values = Object.values(data)
+    const sql = `INSERT OR REPLACE INTO ${tableName} (${keys.join(',')}) VALUES (${values.map(v => '?').join(',')})`
+    // 执行SQL语句
+    db.run(sql, values, function (err) {
+      if (err) {
+        // 如果有错误，打印错误信息
+        reject(err)
+      } else {
+        resolve({type:1,msg:'插入成功'})
+      }
+    })
+  })
+}
+
 export {
 	initDB,
 	closeDB,
@@ -258,8 +324,10 @@ export {
 	insertDataToTable,
 	deleteDataFromTable,
 	updateDataInTable,
+  getMultipleDataFromTable,
 	getDataFromTable,
 	updateMultipleDataInTable,
 	selectTable,
 	deleteTable,
+  insertOrReplaceToTable
 }

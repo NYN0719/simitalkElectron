@@ -2,7 +2,7 @@ import { app, shell, BrowserWindow, ipcMain, globalShortcut, dialog } from 'elec
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
-import { getChat,getGroupChat } from './getSqlData'
+import { getChat,getGroupChat,getGroupUserInfo } from './getSqlData'
 import { createWebSocket } from './socket'
 import { updateState, getState } from './ele-store'
 import { initDB } from './SQLite/SQLiteUtils'
@@ -141,6 +141,7 @@ if (!gotTheLock) {
 // 但是由于Vite的机制，打包的时候会忽略require()，因此只能通过import方式来引入外部方法。
 ipcMain.handle('getChat', getChat)
 ipcMain.handle('getGroupChat', getGroupChat)
+ipcMain.handle('getGroupUserInfo', getGroupUserInfo)
 //全局数据存储与读取
 ipcMain.on('update-state', updateState)
 ipcMain.on('get-state', getState)

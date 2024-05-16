@@ -11,4 +11,9 @@ function getState(attribute) {
 	})
 }
 
-export { setState, getState }
+async function getUserInfo(){
+  const global = await getState()
+  return global.userInfo
+}
+
+export { setState, getState,getUserInfo}
