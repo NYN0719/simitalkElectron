@@ -6,6 +6,7 @@ import { getChat,getGroupChat,getGroupUserInfo } from './getSqlData'
 import { createWebSocket } from './socket'
 import { updateState, getState } from './ele-store'
 import { initDB } from './SQLite/SQLiteUtils'
+import sendMessage from './sendMessage/index.js'
 
 function createWindow() {
 	// Create the browser window.

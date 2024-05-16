@@ -1,9 +1,10 @@
 import { store } from '../ele-store'
 import { aesEncrypt } from '../utils'
-import { sendMsg } from './socket'
+import { sendMsg } from '../socket/index.js'
 import { insertChatToTable } from '../SQLite/chatSQLiteManager'
 const userInfo = store.get(`state.userInfo`)
 async function sendTextMsg(data){
+  console.log('sendTextMsg',data)
   if(data.chartType === 0){
     const msgData = {
 			clientMsgID: data.msgID,

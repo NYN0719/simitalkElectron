@@ -26,7 +26,7 @@ function sendMessage(data) {
     messageType:data.messageType,
     chartType:data.chartType,
     msgID:messageIdGenerator(),
-    msgContent: data.text,
+    msgContent: data.msgContent,
     targetID:data.targetID,
   }
   ipcRenderer.send('sendMessage', sendData)

@@ -1,8 +1,21 @@
 <script setup>
-import { ref } from 'vue'
+import { ref,computed } from 'vue'
+import { sendMessage } from '@/common/utils/ipcRendererEvents'
+import { useChatStore } from '@/store/pinia';
+const chatStore = useChatStore();
+const nowSession = computed(() => {
+  return ref(chatStore.nowSession).value;
+});
 const editormain = ref('')
 const saveContent = () => {
   console.log(editormain.value)
+  const sendData = {
+    messageType:0,
+    chartType:nowSession.value.thirdType,
+    msgContent:editormain.value,
+    targetID:nowSession.value.thirdID
+  }
+  sendMessage(sendData)
 }
 </script>
 <template>
