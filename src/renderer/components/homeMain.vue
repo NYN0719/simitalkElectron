@@ -17,18 +17,17 @@ const nowGroup = computed(() => {
   return ref(chatStore.nowGroup).value;
 });
 watch(nowSession, async (newValue, oldValue) => {
-  let chatList;
   const userInfo = await getUserInfo()
   // 在这里可以执行你想要的逻辑
   if(newValue.thirdType === 0){
-    chatList = await ipcRenderer.invoke('getChat',newValue.thirdID)
+    const chatList = await ipcRenderer.invoke('getChat',newValue.thirdID)
     chatList.forEach(item => {
       item.avatar = (item.msgBelong === 1) ? newValue.sessionPic : userInfo.userHeadUrl;
       item.nickName = (item.msgBelong === 1) ? newValue.sessionName : userInfo.userName;
     });
     chatStore.setChatList(chatList)
   }else if(newValue.thirdType === 1){
-    chatList = await ipcRenderer.invoke('getGroupChat',newValue.thirdID)
+    const chatList = await ipcRenderer.invoke('getGroupChat',newValue.thirdID)
     const promises = chatList.map(async item => {
       const groupUserInfo = await ipcRenderer.invoke('getGroupUserInfo', item.senderID, newValue.thirdID);
       if (groupUserInfo.length > 0) {

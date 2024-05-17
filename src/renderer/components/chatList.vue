@@ -1,14 +1,26 @@
 <script setup>
-import { ref,computed } from 'vue'
+import { ref,computed,watch } from 'vue'
 import { useChatStore } from '@/store/pinia';
 import chatItem from './chatItem.vue';
 const chatStore = useChatStore();
 const chatListObj = computed(() => {
   return ref(chatStore.chatList).value;
 });
+// 定义一个方法，将滚动条滚动到最底端
+const scrollToBottom = () => {
+  const scrollable = document.getElementById('chat-list');
+  scrollable.scrollTop = scrollable.scrollHeight;
+};
+watch(chatListObj,(newValue, oldValue)=>{
+  console.log(newValue)
+  setTimeout(()=>{
+    scrollToBottom()
+  },10)
+  
+})
 </script>
 <template>
-  <div class="chat-list">
+  <div class="chat-list" id="chat-list">
     <chatItem v-for="item in chatListObj" :key="item.ID" :chatItem="item"/>
   </div>
 </template>

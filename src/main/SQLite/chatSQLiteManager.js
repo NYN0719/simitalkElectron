@@ -119,7 +119,13 @@ async function createChatTable(friendID) {
  *
  */
 async function insertChatToTable(friendID, chatInfo) {
-	await insertDataToTable(createTableName(friendID), chatInfo)
+  return new Promise((resolve, reject) => {
+    insertDataToTable(createTableName(friendID), chatInfo).then((res) => {
+      resolve(res)
+    }).catch(err => {
+      reject(err)
+    })
+  })
 }
 
 /**

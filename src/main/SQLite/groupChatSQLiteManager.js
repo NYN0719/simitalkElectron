@@ -118,7 +118,13 @@ async function createGroupChatTable(groupID) {
  *
  */
 async function insertGroupChatToTable(groupID, chatInfo, callback) {
-	await insertDataToTable(groupChatTableName(groupID), chatInfo, callback)
+  return new Promise(async (resolve, reject) => {
+    insertDataToTable(groupChatTableName(groupID), chatInfo, callback).then((res)=>{
+      resolve(res)
+    }).catch((err)=>{
+      reject(err)
+    })
+  })
 }
 
 /**

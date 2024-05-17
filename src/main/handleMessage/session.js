@@ -2,42 +2,63 @@ import { getSessionFromTable,insertSessionToTable,updateSessionToTable,getSessio
 import { MESSAGETYPE } from '../constant'
 import { aesDecrypt,isInGroup } from '../utils'
 import { notifyRenderer,getGroupInfo } from '../ipcMainEvents'
+/**
+ * 设置会话信息。
+ * @param {Object} item 包含会话相关数据的对象
+ * @returns {Boolean} 如果更新了会话信息返回false，否则无返回值（async 函数总是返回 Promise）
+ */
 async function setSession(item){
+  console.log('arguments==>',arguments[1])
+  // 复制item对象，避免直接修改传入的对象
   const newItem = Object.assign({},item)
+  // 根据新建项目类型获取相应的ID
   const thirdID = newItem.groupId || newItem.friendUserId
+  // 从会话表中根据thirdID获取会话信息
   const sessionArr = await getSessionFromTable(thirdID)
+  // 处理获取的会话信息，确保其为单个对象或null
   const sessionObj = sessionArr && sessionArr[0] ? sessionArr[0] : null;
 
+  // 初始化会话图片和名称变量
   let sessionPic = '';
   let sessionName = '';
+  // 如果是群组聊天
   if(newItem.chartType === 1){
+    // 如果是群消息且在群中，则查询群信息获取头像和名称
     if(newItem.messageType === 12 && isInGroup(newItem)){
-      //通过查询群聊天表获取群头像和群名称
       const groupInfo = await getGroupInfo(thirdID)
       sessionPic = groupInfo.groupHeadUrl
       sessionName = groupInfo.groupName
     }
+    // 如果存在会话对象，则使用会话对象中的图片和名称
     if(sessionObj){
       sessionPic = sessionObj.sessionPic
       sessionName = sessionObj.sessionName
     }
+  // 如果是私聊
   }else if(newItem.chartType === 0){
+    // 从newItem中直接获取私聊头像和昵称
     sessionPic = newItem.userBody.userHeadUrl
     sessionName = newItem.userBody.userNick
   }
+  // 如果存在会话对象，更新会话信息
   if(sessionObj){ 
-    if(sessionObj.sessionTime > newItem.msgTime){
+    // 如果会话中的时间晚于新消息时间，则不更新会话
+    if(sessionObj.sessionTime > ( newItem.msgTime || arguments[1] || new Date().getTime() )){
       return false
     }
+    // 更新会话图片、名称、内容、时间和未读数
     sessionObj.sessionPic = sessionPic
     sessionObj.sessionName = sessionName
     sessionObj.sessionContent = handleMsg(newItem)
-    sessionObj.sessionTime = newItem.msgTime
+    sessionObj.sessionTime = newItem.msgTime || arguments[1] || new Date().getTime()
     sessionObj.unreadNum = (sessionObj.unreadNum || 0) + 1;
+    // 将更新后的会话对象写回会话表
     const updataObj = await updateSessionToTable(sessionObj)
+    // 如果更新成功，发送会话数据
     if(updataObj.type === 1){
       sendSessionData()
     }
+  // 如果不存在会话对象，插入新会话信息到表中
   }else{
     const sqlData = {
       thirdID,
@@ -46,11 +67,12 @@ async function setSession(item){
       sessionName,
       isTop:0,
       sessionContent:handleMsg(newItem),
-      sessionTime:newItem.msgTime,
+      sessionTime:newItem.msgTime || arguments[1] || new Date().getTime(),
       unreadNum:1,
       show:0
     }
     const insertObj = await insertSessionToTable(sqlData)
+    // 如果插入成功，发送会话数据
     if(insertObj.type === 1){
       sendSessionData()
     }

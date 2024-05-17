@@ -57,7 +57,6 @@ const insertTextAtCaret = (text) => {
 const sendContent = () => {
   const messageContent = editor.value.innerHTML; // 获取HTML内容
   const messages = parseMessages(messageContent);
-  console.log('Messages:', messages);
   for(let i = 0;i<messages.length;i++){
     if(messages[i].type === 'image'){
       const file = base64ToFile(messages[i].content, 'chatImage.png');
@@ -72,6 +71,7 @@ const sendContent = () => {
       sendMessage(sendData)
     }
   }
+  editor.value.innerHTML = '';
 };
 const parseMessages = (messageContent) => {
   const regex = /(<img[^>]+>)/g; // 匹配所有&lt;img&gt;标签

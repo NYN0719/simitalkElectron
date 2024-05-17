@@ -2,6 +2,7 @@ import { insertChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { aesDecrypt } from '../utils'
 import { handleReadCallback } from '../socket/readCallback'
+import { notifyRenderer } from '../ipcMainEvents'
 async function handleTextMessage(msgItem) {
 	const senderID = msgItem.sendUserId || msgItem.friendUserId
 	if (msgItem.chartType === 0) {
@@ -56,8 +57,13 @@ async function handleTextMessage(msgItem) {
 			redPacketState: '',
 		}
 		//插入好友消息
-		await insertChatToTable(senderID, msgData)
-		callback()
+		const insertChatToTableResult = await insertChatToTable(senderID, msgData)
+    if(insertChatToTableResult.type === 1){
+      //入库成功 渲染页面
+      notifyRenderer('renderChatPage',{targetID:senderID})
+      callback()
+    }
+		
 	} else if (msgItem.chartType === 1) {
 		//chartType=1 群聊
 		const msgData = {
@@ -112,8 +118,12 @@ async function handleTextMessage(msgItem) {
 			groupDes: '',
 			callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
 		}
-		await insertGroupChatToTable(msgItem.groupId, msgData)
-		callback()
+		const insertGroupChatToTableResult = await insertGroupChatToTable(msgItem.groupId, msgData)
+		if(insertGroupChatToTableResult.type === 1){
+      //入库成功 渲染页面
+      notifyRenderer('renderChatPage',{targetID:msgItem.groupId})
+      callback()
+    }
 	}
 
 	function callback() {

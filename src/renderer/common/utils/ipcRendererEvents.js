@@ -4,6 +4,8 @@ import { useAsyncData } from '@/api'
 import { messageIdGenerator } from '@/common/utils/encrypt'
 import { getState } from '@/store'
 import { useChatStore } from '@/store/pinia';
+import { getUserInfo } from '@/store'
+
 
 const global = await getState()
 
@@ -19,6 +21,40 @@ ipcRenderer.on('getGroupInfo', async (event, data) => {
 ipcRenderer.on('sendSessionData',(event, data) => {
   const chatStore = useChatStore();
   chatStore.setSessionList(data)
+})
+
+ipcRenderer.on('renderChatPage',async (event, data) => {
+  const chatStore = useChatStore();
+  const nowSession = chatStore.nowSession;
+  console.log('nowSession.thirdType==>',nowSession.thirdType)
+  if(data.targetID === nowSession.thirdID){
+    const userInfo = await getUserInfo()
+    // 在这里可以执行你想要的逻辑
+    if(nowSession.thirdType === 0){
+      const chatList = await ipcRenderer.invoke('getChat',nowSession.thirdID)
+      chatList.forEach(item => {
+        item.avatar = (item.msgBelong === 1) ? nowSession.sessionPic : userInfo.userHeadUrl;
+        item.nickName = (item.msgBelong === 1) ? nowSession.sessionName : userInfo.userName;
+      });
+      chatStore.setChatList(chatList)
+    }else if(nowSession.thirdType === 1){
+      const chatList = await ipcRenderer.invoke('getGroupChat',nowSession.thirdID)
+      const promises = chatList.map(async item => {
+        const groupUserInfo = await ipcRenderer.invoke('getGroupUserInfo', item.senderID, nowSession.thirdID);
+        if (groupUserInfo.length > 0) {
+            item.avatar = (item.msgBelong === 1) ? groupUserInfo[0].userHeadUrl : userInfo.userHeadUrl;
+            item.nickName = (item.msgBelong === 1) ? groupUserInfo[0].userNick : userInfo.userName;
+        }
+        return item;
+      });
+      const processedChatList = await Promise.all(promises);
+      chatStore.setChatList(processedChatList)
+    }
+  }else{
+    console.log('data.targetID==>',data.targetID)
+    console.log('nowSession.targetID==>',nowSession.thirdID)
+  }
+  
 })
 
 function sendMessage(data) {

@@ -2,10 +2,13 @@ import { store } from '../ele-store'
 import { aesEncrypt } from '../utils'
 import { sendMsg } from '../socket/index.js'
 import { insertChatToTable } from '../SQLite/chatSQLiteManager'
+import { setSession } from '../handleMessage/session'
+import { notifyRenderer } from '../ipcMainEvents'
 const userInfo = store.get(`state.userInfo`)
 async function sendTextMsg(data){
   console.log('sendTextMsg',data)
   if(data.chartType === 0){
+    const timestamp = new Date().getTime()
     const msgData = {
 			clientMsgID: data.msgID,
 			serverMsgID: '',
@@ -13,12 +16,18 @@ async function sendTextMsg(data){
 			msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
 			msgType: data.messageType,
 			msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
-			msgTime: new Date().getTime(),
+			msgTime: timestamp,
 			//文本消息内容
 			msgContent: data.msgContent,
 		}
 		//插入好友消息
-		await insertChatToTable(data.targetID, msgData)
+		const insertChatToTableResult = await insertChatToTable(data.targetID, msgData)
+    if(insertChatToTableResult.type === 1){
+      //入库成功 渲染页面
+      notifyRenderer('renderChatPage',{targetID:data.targetID})
+    }else{
+      
+    }
 
     const socketMsg = {
       objectType:1,
@@ -39,6 +48,7 @@ async function sendTextMsg(data){
         clientMessageContent: aesEncrypt(data.msgID,data.msgContent), // 加密后的文本
       },
     }
+    setSession(socketMsg,timestamp)
     sendMsg(socketMsg)
   }else if(data.chartType === 1){
     // const socketMsg = {
