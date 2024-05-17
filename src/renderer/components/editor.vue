@@ -2,21 +2,90 @@
 import { ref,computed } from 'vue'
 import { sendMessage } from '@/common/utils/ipcRendererEvents'
 import { useChatStore } from '@/store/pinia';
+import base64ToFile from '@/common/utils/base64ToFile';
 const chatStore = useChatStore();
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
 });
-const editormain = ref('')
-const saveContent = () => {
-  console.log(editormain.value)
-  const sendData = {
-    messageType:0,
-    chartType:nowSession.value.thirdType,
-    msgContent:editormain.value,
-    targetID:nowSession.value.thirdID
+const editor = ref(null);
+const handlePaste = (event) => {
+  event.preventDefault();
+  const items = (event.clipboardData || window.clipboardData).items;
+  for (let item of items) {
+    if (item.type.indexOf('image') !== -1) {
+      const file = item.getAsFile();
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = document.createElement('img');
+        img.src = event.target.result;
+        img.setAttribute('style', 'max-width: 70%; max-height: 100%; height: auto;');
+        insertNodeAtCaret(img);
+      };
+      reader.readAsDataURL(file);
+    } else if (item.kind === 'string') {
+      item.getAsString((text) => {
+        insertTextAtCaret(text);
+      });
+    }
   }
-  sendMessage(sendData)
-}
+};
+
+const insertNodeAtCaret = (node) => {
+  const sel = window.getSelection();
+  if (sel.rangeCount) {
+    const range = sel.getRangeAt(0);
+    range.deleteContents();
+    range.insertNode(node);
+    range.collapse(false);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+};
+
+const insertTextAtCaret = (text) => {
+  const sel = window.getSelection();
+  if (sel.rangeCount) {
+    const range = sel.getRangeAt(0);
+    range.deleteContents();
+    const textNode = document.createTextNode(text);
+    range.insertNode(textNode);
+    range.collapse(false);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+};
+const sendContent = () => {
+  const messageContent = editor.value.innerHTML; // 获取HTML内容
+  const messages = parseMessages(messageContent);
+  console.log('Messages:', messages);
+  for(let i = 0;i<messages.length;i++){
+    if(messages[i].type === 'image'){
+      const file = base64ToFile(messages[i].content, 'chatImage.png');
+      console.log('file==>',file);
+    }else if(messages[i].type === 'text'){
+      const sendData = {
+        messageType:0,
+        chartType:nowSession.value.thirdType,
+        msgContent:messages[i].content,
+        targetID:nowSession.value.thirdID
+      }
+      sendMessage(sendData)
+    }
+  }
+};
+const parseMessages = (messageContent) => {
+  const regex = /(<img[^>]+>)/g; // 匹配所有&lt;img&gt;标签
+  const messages = messageContent.split(regex).filter(item => item.trim()); // 分割字符串并去除空白项
+  return messages.map(item => {
+    if (item.startsWith('<img')) {
+      const srcRegex = /src="([^"]*)"/;
+      const match = item.match(srcRegex);
+      return { type: 'image', content: match?.[1] || '' };
+    } else {
+      return { type: 'text', content: item };
+    }
+  });
+};
 </script>
 <template>
   <div class="editor">
@@ -25,9 +94,14 @@ const saveContent = () => {
       <img src="../assets/images/svg/folder.svg" alt="" />
       <img src="../assets/images/svg/jq.svg" alt="" />
     </div>
-    <textarea class="editormain" v-model="editormain"></textarea>
+    <div
+      ref="editor"
+      contenteditable="true"
+      @paste="handlePaste"
+      class="editormain"
+    ></div>
     <div class="submit">
-      <el-button type="primary" plain class="submit-button" @click="saveContent">发送</el-button>
+      <el-button type="primary" plain class="submit-button" @click="sendContent">发送</el-button>
     </div>
   </div>
 </template>
@@ -72,6 +146,14 @@ const saveContent = () => {
 					font-size: 15px;
 					color: #1a1a1a;
 					line-height: 24px;
+          overflow-y: scroll;
+          white-space: pre-wrap; /* 保留换行符并自动换行 */
+          word-wrap: break-word; /* 长单词换行 */
+          .dynamic-img{
+            max-width: 70% !important; /* 确保图片宽度不超过容器宽度 */
+            max-height: 70% !important; /* 确保图片高度不超过容器高度 */
+            height: auto !important;
+          }
 				}
 				.submit {
 					width: 100%;
