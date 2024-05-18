@@ -12,7 +12,6 @@ const scrollToBottom = () => {
   scrollable.scrollTop = scrollable.scrollHeight;
 };
 watch(chatListObj,(newValue, oldValue)=>{
-  console.log(newValue)
   setTimeout(()=>{
     scrollToBottom()
   },10)

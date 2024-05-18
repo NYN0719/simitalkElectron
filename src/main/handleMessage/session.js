@@ -8,7 +8,6 @@ import { notifyRenderer,getGroupInfo } from '../ipcMainEvents'
  * @returns {Boolean} 如果更新了会话信息返回false，否则无返回值（async 函数总是返回 Promise）
  */
 async function setSession(item){
-  console.log('arguments==>',arguments[1])
   // 复制item对象，避免直接修改传入的对象
   const newItem = Object.assign({},item)
   // 根据新建项目类型获取相应的ID

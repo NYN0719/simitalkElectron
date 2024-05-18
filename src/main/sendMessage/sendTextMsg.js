@@ -2,11 +2,11 @@ import { store } from '../ele-store'
 import { aesEncrypt } from '../utils'
 import { sendMsg } from '../socket/index.js'
 import { insertChatToTable } from '../SQLite/chatSQLiteManager'
+import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { setSession } from '../handleMessage/session'
 import { notifyRenderer } from '../ipcMainEvents'
 const userInfo = store.get(`state.userInfo`)
 async function sendTextMsg(data){
-  console.log('sendTextMsg',data)
   if(data.chartType === 0){
     const timestamp = new Date().getTime()
     const msgData = {
@@ -51,17 +51,40 @@ async function sendTextMsg(data){
     setSession(socketMsg,timestamp)
     sendMsg(socketMsg)
   }else if(data.chartType === 1){
-    // const socketMsg = {
-    //   objectType: 1, //对象类型：1-聊天
-    //   chartType: data.chartType, //聊天类型：1-群聊   0 单聊    2 转发消息
-    //   messageType: 0, //消息类型：0-文本消息
-    //   groupId: groupID,
-    //   messageBody: {
-    //     clientMessageId: data.msgID,
-    //     clientMessageContent: cMsg, // 加密后的文本
-    //     callIdList: callIdList, //被@人的id列表
-    //   },
-    // };
+    const timestamp = new Date().getTime()
+    const msgData = {
+			clientMsgID: data.msgID,
+			serverMsgID: '',
+			senderID: userInfo.id,
+			msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
+			msgType: data.messageType,
+			msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
+			msgTime: timestamp,
+			//文本消息内容
+			msgContent: data.msgContent,
+			//群组消息内容
+			groupID: data.targetID,
+			callIDList: JSON.stringify([]),
+		}
+		const insertGroupChatToTableResult = await insertGroupChatToTable(data.targetID, msgData)
+    if(insertGroupChatToTableResult.type === 1){
+      //入库成功 渲染页面
+      notifyRenderer('renderChatPage',{targetID:data.targetID})
+    }
+
+    const socketMsg = {
+      sendUserId:userInfo.id,
+      objectType:1,
+      chartType:data.chartType,//聊天类型：1-群聊   0 单聊    2 转发消息
+      messageType:0,
+      groupId:data.targetID,
+      messageBody: {
+        clientMessageId: data.msgID,
+        clientMessageContent: aesEncrypt(data.msgID,data.msgContent), // 加密后的文本
+      }
+    }
+    setSession(socketMsg,timestamp)
+    sendMsg(socketMsg)
   }
   
 }

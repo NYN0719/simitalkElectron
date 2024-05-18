@@ -112,8 +112,8 @@ async function createGroupChatTable(groupID) {
 }
 
 /**
- * 将聊天信息插入到与朋友ID对应的表格中。
- * @param {number/string} groupID - 朋友的ID，用于生成表格的名称。
+ * 将聊天信息插入到与群ID对应的表格中。
+ * @param {number/string} groupID - 群的ID，用于生成表格的名称。
  * @param {object} chatInfo - 包含聊天内容和其他信息的对象。
  *
  */

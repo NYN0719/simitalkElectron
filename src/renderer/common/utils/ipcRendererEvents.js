@@ -26,7 +26,6 @@ ipcRenderer.on('sendSessionData',(event, data) => {
 ipcRenderer.on('renderChatPage',async (event, data) => {
   const chatStore = useChatStore();
   const nowSession = chatStore.nowSession;
-  console.log('nowSession.thirdType==>',nowSession.thirdType)
   if(data.targetID === nowSession.thirdID){
     const userInfo = await getUserInfo()
     // 在这里可以执行你想要的逻辑

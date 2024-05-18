@@ -11,7 +11,6 @@ const refreshToken = () => {
       token: newGlobal.refreshToken,
     }
     let refreshTokenObj = await useAsyncData('userRefreshToken', reData)
-    console.log('refreshTokenObj===>',refreshTokenObj)
     if(refreshTokenObj.content.token && refreshTokenObj.content.refreshToken){
       newGlobal.token = refreshTokenObj.content.token
       newGlobal.refreshToken = refreshTokenObj.content.refreshToken
