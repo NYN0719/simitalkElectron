@@ -1,5 +1,6 @@
 <script setup>
 const props = defineProps(['chatItem'])
+console.log(props.chatItem)
 </script>
 <template>
   <div :class="{'chat-item':true,'chat-item-right':chatItem.msgBelong === 0}">
@@ -10,7 +11,8 @@ const props = defineProps(['chatItem'])
       <p class="content-nick" v-if="chatItem.msgBelong !== 0">{{ chatItem.nickName }}</p>
       <div class="content-box">
         <!-- 有可能是文字 也可能是图片 也可能是文件 -->
-        <p class="content-text">{{ chatItem.msgContent }}</p>
+        <p class="content-text" v-if="chatItem.msgType === 0">{{ chatItem.msgContent }}</p>
+        <img :src="chatItem.thumbURL" alt="" class="content-img" v-if="chatItem.msgType === 1">
       </div>
     </div>
   </div>
@@ -57,6 +59,10 @@ const props = defineProps(['chatItem'])
           color: #1a1a1a;
           font-size: 14px;
           line-height: 20px;
+        }
+        .content-img{
+          width: 100%;
+          height: auto;
         }
       }
     }

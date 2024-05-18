@@ -2,9 +2,8 @@
 const { ipcRenderer } = window.electron
 import { useAsyncData } from '@/api'
 import { messageIdGenerator } from '@/common/utils/encrypt'
-import { getState } from '@/store'
+import { getState,getUserInfo } from '@/store'
 import { useChatStore } from '@/store/pinia';
-import { getUserInfo } from '@/store'
 
 
 const global = await getState()
@@ -57,12 +56,37 @@ ipcRenderer.on('renderChatPage',async (event, data) => {
 })
 
 function sendMessage(data) {
-  const sendData = {
-    messageType:data.messageType,
-    chartType:data.chartType,
-    msgID:messageIdGenerator(),
-    msgContent: data.msgContent,
-    targetID:data.targetID,
+  let sendData;
+  switch(data.messageType){
+    case 0:
+      sendData = {
+        messageType:data.messageType,
+        chartType:data.chartType,
+        msgID:messageIdGenerator(),
+        msgContent: data.msgContent,
+        targetID:data.targetID,
+      }
+      break;
+    case 1:
+      sendData = {
+        messageType:data.messageType,
+        chartType:data.chartType,
+        targetID:data.targetID,
+        messageBody:{
+          clientMessageId:messageIdGenerator(),
+          ...data.messageBody
+        }
+      }
+      break;
+    case 2:
+      // sendVoiceMsg(data)
+      break;
+    case 3:
+      // sendVideoMsg(data)
+      break;
+    case 4:
+      // sendRedPacketMsg(data)
+     break;
   }
   ipcRenderer.send('sendMessage', sendData)
 }

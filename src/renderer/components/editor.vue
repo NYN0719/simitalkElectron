@@ -2,6 +2,7 @@
 import { ref,computed } from 'vue'
 import { sendMessage } from '@/common/utils/ipcRendererEvents'
 import { useChatStore } from '@/store/pinia';
+import { uploadFile } from '@/api'
 import base64ToFile from '@/common/utils/base64ToFile';
 const chatStore = useChatStore();
 const nowSession = computed(() => {
@@ -54,13 +55,32 @@ const insertTextAtCaret = (text) => {
     sel.addRange(range);
   }
 };
-const sendContent = () => {
+const sendContent = async () => {
   const messageContent = editor.value.innerHTML; // 获取HTML内容
   const messages = parseMessages(messageContent);
   for(let i = 0;i<messages.length;i++){
     if(messages[i].type === 'image'){
       const file = base64ToFile(messages[i].content, 'chatImage.png');
-      console.log('file==>',file);
+		  let userUploadIOSFileObj = await uploadFile(file)
+      if(userUploadIOSFileObj.resultCode === '200'){
+        const sendData = {
+          messageType: 1,
+          chartType: nowSession.value.thirdType,
+          targetID: nowSession.value.thirdID,
+          messageBody: {
+            smallImageUrl: userUploadIOSFileObj.content.fileThumbnailUrl,
+            smallImageWide: userUploadIOSFileObj.content.thumbnailFileWidth,
+            smallImageHeight: userUploadIOSFileObj.content.thumbnailFileHeight,
+            imageUrl: userUploadIOSFileObj.content.fileUrl,
+            imageWide: userUploadIOSFileObj.content.fileWidth,
+            imageHeight: userUploadIOSFileObj.content.fileHeight,
+            imageSuffix: userUploadIOSFileObj.content.fileSuffix,
+          }
+        };
+        sendMessage(sendData)
+      }else{
+        console.log('图片上传失败')
+      }
     }else if(messages[i].type === 'text'){
       const sendData = {
         messageType:0,

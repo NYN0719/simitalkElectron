@@ -85,5 +85,9 @@ export default {
 		method: 'get',
 		url: '/v1/group/groupInfo',
 	},
-  
+  userUploadIOSFile: {
+		// ios文件上传接口
+		method: 'post',
+		url: '/v1/user/uploadIOSFile',
+	},
 }

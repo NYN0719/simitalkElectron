@@ -107,9 +107,7 @@ async function handleConfig(config) {
   return newConfig
 }
 
-
-
-export function useAsyncData(type, args) {
+function useAsyncData(type, args) {
 	return new Promise(async (resolve, reject) => {
 		const resFetch = await resFetchParam(Object.assign({}, fetchObj[type]), args)
 		$axios(resFetch)
@@ -155,4 +153,30 @@ async function resFetchParam(params, args) {
 	}
 
 	return params
+}
+
+//上传文件通用接口
+function uploadFile(file) {
+  return new Promise(async (resolve, reject) => {
+    const header = await getHeader({}, 'api');
+    header['Content-Type'] = 'multipart/form-data;charset=utf-8';
+    const formData = new FormData();
+    formData.append('file', file);
+    $axios({
+      ...fetchObj['userUploadIOSFile'],
+      data: formData,
+      headers: header
+    })
+      .then(res => {
+        resolve(res.data)
+      })
+      .catch(e => {
+        reject(e.message)
+     })
+  })
+}
+
+export {
+  uploadFile,
+  useAsyncData
 }
