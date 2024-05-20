@@ -113,6 +113,7 @@ async function identifyMessageType(item) {
 	switch (item.messageType) {
 		case MESSAGETYPE.TEXT:
 			await handleTextMessage(item)
+      break
 		case MESSAGETYPE.IMAGE:
       await handleImageMessage(item)
 			break

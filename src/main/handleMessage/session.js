@@ -2,12 +2,15 @@ import { getSessionFromTable,insertSessionToTable,updateSessionToTable,getSessio
 import { MESSAGETYPE } from '../constant'
 import { aesDecrypt,isInGroup } from '../utils'
 import { notifyRenderer,getGroupInfo } from '../ipcMainEvents'
+import { store } from '../ele-store'
+const userId = store.get(`state.userInfo.id`)
 /**
  * 设置会话信息。
  * @param {Object} item 包含会话相关数据的对象
  * @returns {Boolean} 如果更新了会话信息返回false，否则无返回值（async 函数总是返回 Promise）
  */
 async function setSession(item){
+  let isAddUnreadNum = true;
   // 复制item对象，避免直接修改传入的对象
   const newItem = Object.assign({},item)
   // 根据新建项目类型获取相应的ID
@@ -33,14 +36,20 @@ async function setSession(item){
       sessionPic = sessionObj.sessionPic
       sessionName = sessionObj.sessionName
     }
+    if(userId === newItem.senderID){
+      isAddUnreadNum = false
+    }
   // 如果是私聊
   }else if(newItem.chartType === 0){
     // 从newItem中直接获取私聊头像和昵称
     sessionPic = newItem.userBody.userHeadUrl
     sessionName = newItem.userBody.userNick
+    if(userId === newItem.userBody.userId){
+      isAddUnreadNum = false
+    }
   }
   // 如果存在会话对象，更新会话信息
-  if(sessionObj){ 
+  if(sessionObj){
     // 如果会话中的时间晚于新消息时间，则不更新会话
     if(sessionObj.sessionTime > ( newItem.msgTime || arguments[1] || new Date().getTime() )){
       return false
@@ -50,7 +59,7 @@ async function setSession(item){
     sessionObj.sessionName = sessionName
     sessionObj.sessionContent = handleMsg(newItem)
     sessionObj.sessionTime = newItem.msgTime || arguments[1] || new Date().getTime()
-    sessionObj.unreadNum = (sessionObj.unreadNum || 0) + 1;
+    sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + 1 : 0;
     // 将更新后的会话对象写回会话表
     const updataObj = await updateSessionToTable(sessionObj)
     // 如果更新成功，发送会话数据
@@ -67,7 +76,7 @@ async function setSession(item){
       isTop:0,
       sessionContent:handleMsg(newItem),
       sessionTime:newItem.msgTime || arguments[1] || new Date().getTime(),
-      unreadNum:1,
+      unreadNum:isAddUnreadNum ? 1 : 0,
       show:0
     }
     const insertObj = await insertSessionToTable(sqlData)
