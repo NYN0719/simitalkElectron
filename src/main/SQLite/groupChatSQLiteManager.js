@@ -117,9 +117,9 @@ async function createGroupChatTable(groupID) {
  * @param {object} chatInfo - 包含聊天内容和其他信息的对象。
  *
  */
-async function insertGroupChatToTable(groupID, chatInfo, callback) {
+async function insertGroupChatToTable(groupID, chatInfo) {
   return new Promise(async (resolve, reject) => {
-    insertDataToTable(groupChatTableName(groupID), chatInfo, callback).then((res)=>{
+    insertDataToTable(groupChatTableName(groupID), chatInfo).then((res)=>{
       resolve(res)
     }).catch((err)=>{
       reject(err)
@@ -143,7 +143,13 @@ async function deleteGroupChatFromTable(groupID, msgID) {
  * @param {Object} chatInfo 包含聊天信息的对象，必须包含客户端消息ID（clientMsgID）。
  */
 async function updateGroupChatToTable(groupID, chatInfo) {
-	await updateDataInTable(groupChatTableName(groupID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
+  return new Promise((resolve, reject) => {
+    updateDataInTable(groupChatTableName(groupID), chatInfo, 'clientMsgID', chatInfo.clientMsgID).then(res => {
+      resolve(res)
+    }).catch(err => {
+      reject(err)
+    })
+  })
 }
 
 /**

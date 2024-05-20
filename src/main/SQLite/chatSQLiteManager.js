@@ -144,7 +144,13 @@ async function deleteChatFromTable(friendID, msgID) {
  * @param {Object} chatInfo 包含聊天信息的对象，必须包含客户端消息ID（clientMsgID）。
  */
 async function updateChatToTable(friendID, chatInfo) {
-	await updateDataInTable(createTableName(friendID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
+  return new Promise((resolve, reject) => {
+    updateDataInTable(createTableName(friendID), chatInfo, 'clientMsgID', chatInfo.clientMsgID).then(res => {
+      resolve(res)
+    }).catch(err => {
+      reject(err)
+    })
+  })
 }
 
 /**

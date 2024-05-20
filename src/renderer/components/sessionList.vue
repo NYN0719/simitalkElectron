@@ -3,6 +3,7 @@ import { ref,computed } from 'vue'
 import { formatTimestamp } from '@/common/utils'
 import { useChatStore } from '@/store/pinia';
 import { getState } from '@/store'
+import { changeSessionTable } from '@/common/utils/ipcRendererEvents';
 const chatStore = useChatStore();
 
 const nowSession = computed(() => {
@@ -13,6 +14,7 @@ const sessionList = computed(() => {
 });
 const selectSession = async (items) => {
   chatStore.setNowSession(items)
+  changeSessionTable(items)
   if(items.thirdType === 1){
     const groupList = await getState('groupList')
     const nowGroup = groupList.flatMap(group => group.data).find(item => item.id === items.thirdID);

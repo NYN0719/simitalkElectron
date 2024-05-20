@@ -90,4 +90,12 @@ function sendMessage(data) {
   }
   ipcRenderer.send('sendMessage', sendData)
 }
-export {sendMessage}
+
+function changeSessionTable(data){
+  const ipcData = {
+    thirdID:data.thirdID,
+    unreadNum:0
+  }
+  ipcRenderer.send('changeSessionTable',ipcData)
+}
+export {sendMessage,changeSessionTable}

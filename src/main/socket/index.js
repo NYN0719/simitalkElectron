@@ -3,6 +3,7 @@ import { getRequestString } from '../utils'
 import { handleFirendMessage, handleGroupMessage, handleChatMessage } from '../handleMessage'
 import { sendSessionData } from '../handleMessage/session'
 import { OBJECTTYPE } from '../constant'
+import changeMsgState from '../handleMessage/changeMsgState'
 const WebSocket = require('ws')
 
 const host = '192.168.1.21'
@@ -108,6 +109,7 @@ function handleMessage(messageString) {
     case OBJECTTYPE.SENDMSGCALLBACK:
       // 3代表发送消息回执
       //根据好友ID确认修改的表名，消息Id修改消息发送状态 msgState  //消息状态  0原生  1  发送中  2 成功  3 失败
+      changeMsgState(messageString)
       break
 		case OBJECTTYPE.UNREADMSG:
 			// 0代表未读消息

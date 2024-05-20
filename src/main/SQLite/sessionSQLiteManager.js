@@ -69,8 +69,8 @@ async function deleteSessionFromTable(thirdID) {
 async function updateSessionToTable(sessionInfo) {
   return new Promise((resolve, reject) => {
     updateDataInTable(createTableName(), sessionInfo, 'thirdID', sessionInfo.thirdID)
-      .then(() => {
-        resolve({type:1,msg:'会话列表更新成功'})
+      .then((res) => {
+        resolve(res)
       })
       .catch(error => {
         reject(error)
