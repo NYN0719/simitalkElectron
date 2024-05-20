@@ -36,7 +36,7 @@ async function setSession(item){
       sessionPic = sessionObj.sessionPic
       sessionName = sessionObj.sessionName
     }
-    if(userId === newItem.senderID){
+    if(userId === newItem.sendUserId){
       isAddUnreadNum = false
     }
   // 如果是私聊

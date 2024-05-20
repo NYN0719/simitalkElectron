@@ -145,7 +145,7 @@ ipcMain.handle('getGroupChat', getGroupChat)
 ipcMain.handle('getGroupUserInfo', getGroupUserInfo)
 //全局数据存储与读取
 ipcMain.on('update-state', updateState)
-ipcMain.on('get-state', getState)
+ipcMain.handle('get-state', getState)
 //初始化数据库
 ipcMain.on('initDB', initDB)
 //连接socket

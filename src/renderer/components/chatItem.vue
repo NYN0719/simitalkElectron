@@ -1,6 +1,5 @@
 <script setup>
 const props = defineProps(['chatItem'])
-console.log(props.chatItem)
 </script>
 <template>
   <div :class="{'chat-item':true,'chat-item-right':chatItem.msgBelong === 0}">

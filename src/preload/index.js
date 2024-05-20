@@ -4,11 +4,7 @@ import { electronAPI } from '@electron-toolkit/preload'
 // Custom APIs for renderer
 // 自定义的主进程方法API
 const api = {
-	getStateReply: callback => {
-		ipcRenderer.once('getState-reply', (event, result) => {
-			callback(event, result)
-		})
-	},
+	
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

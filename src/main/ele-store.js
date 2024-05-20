@@ -14,8 +14,7 @@ function getState(event, attribute) {
 	} else {
 		reData = store.get(`state`)
 	}
-	// 将处理结果返回给渲染进程
-	event.reply('getState-reply', reData)
+	return reData
 }
 function updateState(event, data, attribute) {
 	if (attribute) {
