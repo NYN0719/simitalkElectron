@@ -12,7 +12,7 @@ console.log(props.chatItem)
       <div class="content-box">
         <!-- 有可能是文字 也可能是图片 也可能是文件 -->
         <p class="content-text" v-if="chatItem.msgType === 0">{{ chatItem.msgContent }}</p>
-        <img :src="chatItem.thumbURL" alt="" class="content-img" v-if="chatItem.msgType === 1">
+        <el-image :src="chatItem.thumbURL" fit="cover" class="content-img" v-if="chatItem.msgType === 1"/>
       </div>
     </div>
   </div>
@@ -50,7 +50,7 @@ console.log(props.chatItem)
         border-radius: 10px;
         box-sizing: border-box;
         padding: 14px;
-        max-width: 70%;
+        max-width: 60%;
         background-color: #fff;
         overflow: hidden;
         .content-text{
@@ -63,6 +63,7 @@ console.log(props.chatItem)
         .content-img{
           width: 100%;
           height: auto;
+          max-height: 260px;
         }
       }
     }

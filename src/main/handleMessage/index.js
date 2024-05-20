@@ -1,4 +1,5 @@
 import { handleTextMessage } from './textMsg'
+import { handleImageMessage } from './imageMsg'
 import { setSession } from './session'
 import { createChatTable } from '../SQLite/chatSQLiteManager'
 import { createGroupChatTable } from '../SQLite/groupChatSQLiteManager'
@@ -113,6 +114,7 @@ async function identifyMessageType(item) {
 		case MESSAGETYPE.TEXT:
 			await handleTextMessage(item)
 		case MESSAGETYPE.IMAGE:
+      await handleImageMessage(item)
 			break
 		case MESSAGETYPE.VOICE:
 			break
@@ -129,6 +131,7 @@ async function identifyMessageType(item) {
       callback(item)
       break
 		default:
+      callback(item)
 			console.log(`switch default:${item.messageType}`)
 	}
 }
