@@ -6,7 +6,8 @@ export const useChatStore = defineStore({
     sessionList: [],
     chatList:[],
     nowSession: {},
-    nowGroup:{}
+    nowGroup:{},
+    navInd: 1,
   }),
   getters: {
     unreadNumber(){
@@ -27,6 +28,9 @@ export const useChatStore = defineStore({
     },
     setNowGroup(item){
       this.nowGroup = item;
+    },
+    setNavInd(ind){
+      this.navInd = ind;
     }
   }
 });

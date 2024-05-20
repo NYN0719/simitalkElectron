@@ -2,7 +2,8 @@
 import { ref } from 'vue'
 import { useAsyncData } from '@/api'
 import { setState, getState } from '@/store'
-
+import { useChatStore } from '@/store/pinia';
+const chatStore = useChatStore();
 const GROUPTITLEMAP = {
   'isMaster':'我拥有的群',
   'isDeputyMaster':'我管理的群',
@@ -80,6 +81,14 @@ const selectFriend = async (item)=>{
   setState(obj,'selectedfriend')
 }
 
+const sendMsg = (e)=>{
+  console.log(111111)
+  chatStore.setNavInd(1)
+  const sessionItem = {
+
+  }
+}
+
 
 </script>
 <template>
@@ -112,7 +121,7 @@ const selectFriend = async (item)=>{
         <el-image :src="selectedfriend.userHeadUrl" class="img-header"/>
         <p>{{ selectedfriend.userId }}</p>
         <p>{{ selectedfriend.markName || selectedfriend.userNick }}</p>
-        <p class="group-send-btn">发消息</p>
+        <p class="group-send-btn"  @click="sendMsg">发消息</p>
       </div>
       <div class="group-box" v-if="selectedfriend.id">
         <p class="title">{{ `${ selectedfriend.groupName } (${selectedfriend.groupCurrenPersonNum})` }}</p>
@@ -122,7 +131,7 @@ const selectFriend = async (item)=>{
             <p>{{ item.userNick }}</p>
           </li>
         </ul>
-        <p class="group-send-btn">发消息</p>
+        <p class="group-send-btn" @click="sendMsg">发消息</p>
       </div>
     </div>
 	</div>

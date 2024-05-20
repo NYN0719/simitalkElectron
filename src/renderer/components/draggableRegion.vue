@@ -1,11 +1,13 @@
 <script setup>
-import { ref,computed, getCurrentInstance, defineEmits } from 'vue'
+import { ref,computed, getCurrentInstance } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 
 import { useAsyncData } from '@/api'
 import { setState, getState } from '@/store'
 import { debounce } from '@/common/utils'
+import { useChatStore } from '@/store/pinia';
+const chatStore = useChatStore();
 
 import notificationList from '@/components/notificationList.vue'
 
@@ -16,11 +18,11 @@ const $message = proxy?.$message
 const router = useRouter()
 
 //nav传值
-const emits = defineEmits(['to-nav'])
-const navInd = ref(1)
+const navInd = computed(() => {
+  return ref(chatStore.navInd).value;
+});
 const toggleNav = ind => {
-	navInd.value = ind
-	emits('to-nav', ind)
+	chatStore.setNavInd(ind)
 }
 
 // 获取用户个人信息
@@ -138,10 +140,6 @@ const logout = () => {
 			console.log(e)
 		})
 }
-
-import { useChatStore } from '@/store/pinia';
-const chatStore = useChatStore();
-
 const unreadNum = computed(()=>{
   return ref(chatStore.unreadNumber).value;
 })

@@ -1,13 +1,14 @@
 <script setup>
-import { ref } from 'vue'
+import { ref,computed } from 'vue'
 import draggableRegion from '@/components/draggableRegion.vue'
 import homeMain from '@/components/homeMain.vue'
 import friendList from '@/components/friendList.vue'
+import { useChatStore } from '@/store/pinia';
+const chatStore = useChatStore();
 //切换nav
-const navIndex = ref(1)
-const toNav = e => {
-	navIndex.value = e
-}
+const navIndex = computed(() => {
+  return ref(chatStore.navInd).value;
+});
 </script>
 
 <template>
