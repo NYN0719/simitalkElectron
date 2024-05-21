@@ -1,7 +1,7 @@
 import { ipcMain } from 'electron'
 import { myWindow } from './index'
 import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
-import { updateSessionToTable } from './SQLite/sessionSQLiteManager'
+import { updateSessionToTable,insertOrReplaceSessionToTable } from './SQLite/sessionSQLiteManager'
 import { sendSessionData } from './handleMessage/session'
 function notifyRenderer(methodName,data){
   myWindow.webContents.send(methodName, data);
@@ -28,6 +28,16 @@ ipcMain.on('changeSessionTable',(event,args)=>{
     }
   })
 })
+
+ipcMain.on('insertOrReplaceSessionToTable',(event,args)=>{
+  insertOrReplaceSessionToTable(args).then((res)=>{
+    console.log(res)
+    if(res.type === 1){
+      sendSessionData()
+    }
+  })
+})
+
 
 
 export {

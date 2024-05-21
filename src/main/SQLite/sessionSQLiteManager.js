@@ -1,4 +1,4 @@
-import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable } from './SQLiteUtils'
+import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable,insertOrReplaceToTable } from './SQLiteUtils'
 
 function createTableName() {
 	return `sessionList`
@@ -78,6 +78,18 @@ async function updateSessionToTable(sessionInfo) {
   })
 }
 
+async function insertOrReplaceSessionToTable(sessionInfo) {
+  return new Promise((resolve, reject) => {
+    insertOrReplaceToTable(createTableName(),sessionInfo)
+      .then((res) => {
+        resolve(res)
+      })
+      .catch((error) => {
+        reject(error)
+      })
+  })
+}
+
 /**
  * 根据thirdID从表中获取会话数据
  * @param {string} thirdID - 第三方标识ID，用于查询会话数据
@@ -107,4 +119,4 @@ async function getSessionTable() {
   })
 }
 
-export { createSessionTable, insertSessionToTable, deleteSessionFromTable, updateSessionToTable, getSessionFromTable, getSessionTable }
+export { createSessionTable, insertSessionToTable, deleteSessionFromTable, updateSessionToTable, getSessionFromTable, getSessionTable,insertOrReplaceSessionToTable }
