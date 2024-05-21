@@ -17,6 +17,7 @@ const OBJECTTYPE = {
   CHAT:1,//聊天
   SENDMSGCALLBACK:3,//发送消息回执
   UNREADMSG:0,//未读消息
+  OTHERDEVICELOGIN:40,//其他设备登录
 }
 
 export { MESSAGETYPE,OBJECTTYPE }

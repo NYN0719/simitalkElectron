@@ -132,6 +132,8 @@ function handleMessage(messageString) {
 				handleFirendMessage(messageString.unreadFriendList)
 			}
 			break
+    case OBJECTTYPE.OTHERDEVICELOGIN:
+      break
 		default:
 			console.log('get message :', messageString)
 			break

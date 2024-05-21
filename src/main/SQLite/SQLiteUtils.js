@@ -1,3 +1,4 @@
+import { app } from 'electron'
 import sqlite from 'sqlite3'
 import { store } from '../ele-store.js'
 import { resolve } from 'path'
@@ -11,7 +12,9 @@ let userid = store.get(`state.userInfo.id`)
  * @param  {type} userID 用户id，每一个用户独立对应一个数据库
  */
 function initDB() {
-	const dbPath = resolve(__dirname, `/clchatsqlite/im_${userid}.sqlite`)
+  // 获取应用缓存目录
+  const userDataPath = app.getPath('userData');
+	const dbPath = resolve(userDataPath, `im_${userid}.sqlite`)
 	// 连接到数据库，如果不存在将会自动创建
 	db = new sqlite3.Database(dbPath, err => {
 		if (err) {
