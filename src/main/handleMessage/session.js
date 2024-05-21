@@ -1,4 +1,4 @@
-import { getSessionFromTable,insertSessionToTable,updateSessionToTable,getSessionTable } from '../SQLite/sessionSQLiteManager'
+import { getSessionFromTable,insertSessionToTable,updateSessionToTable,getSessionTable,insertOrReplaceSessionToTable } from '../SQLite/sessionSQLiteManager'
 import { MESSAGETYPE } from '../constant'
 import { aesDecrypt,isInGroup } from '../utils'
 import { notifyRenderer,getGroupInfo } from '../ipcMainEvents'
@@ -116,4 +116,13 @@ async function sendSessionData(){
   notifyRenderer('sendSessionData',sessionArr)
 }
 
-export { setSession,sendSessionData }
+function updateSessionToTableMain(data){
+  insertOrReplaceSessionToTable(data).then((res)=>{
+    console.log(res)
+    if(res.type === 1){
+      sendSessionData()
+    }
+  })
+}
+
+export { setSession,sendSessionData,updateSessionToTableMain }

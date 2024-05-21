@@ -3,7 +3,7 @@ import { aesEncrypt } from '../utils'
 import { sendMsg } from '../socket/index.js'
 import { createChatTable,insertChatToTable } from '../SQLite/chatSQLiteManager'
 import { createGroupChatTable,insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
-import { setSession } from '../handleMessage/session'
+import { updateSessionToTableMain } from '../handleMessage/session'
 import { notifyRenderer } from '../ipcMainEvents'
 const userInfo = store.get(`state.userInfo`)
 async function sendTextMsg(data){
@@ -49,8 +49,22 @@ async function sendTextMsg(data){
         clientMessageContent: aesEncrypt(data.msgID,data.msgContent), // 加密后的文本
       },
     }
-    setSession(socketMsg,timestamp)
     sendMsg(socketMsg)
+    const friendList = store.get(`fiendList`)
+    const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.targetID) || null;
+    const sessionItem = {
+      thirdID: data.targetID,
+      thirdType:data.chartType,
+      sessionPic:friend.userHeadUrl,
+      sessionName:friend.markName || friend.userNick,
+      isTop:0,
+      sessionContent:data.msgContent,
+      sessionTime:timestamp,
+      unreadNum:0,
+      show:0
+    }
+    updateSessionToTableMain(sessionItem)
+    
   }else if(data.chartType === 1){
     await createGroupChatTable(data.targetID)
     const timestamp = new Date().getTime()
@@ -85,8 +99,21 @@ async function sendTextMsg(data){
         clientMessageContent: aesEncrypt(data.msgID,data.msgContent), // 加密后的文本
       }
     }
-    setSession(socketMsg,timestamp)
     sendMsg(socketMsg)
+    const groupList = store.get(`groupList`)
+    const group = groupList.flatMap(group => group.data).find(group => group.id === data.targetID) || null;
+    const sessionItem = {
+      thirdID: data.targetID,
+      thirdType:data.chartType,
+      sessionPic:group.groupHeadUrl,
+      sessionName:group.groupName,
+      isTop:0,
+      sessionContent:data.msgContent,
+      sessionTime:timestamp,
+      unreadNum:0,
+      show:0
+    }
+    updateSessionToTableMain(sessionItem)
   }
   
 }

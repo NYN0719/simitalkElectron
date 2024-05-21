@@ -1,9 +1,10 @@
 <script setup>
 import { ref } from 'vue'
 import { useAsyncData } from '@/api'
-import { setState, getState } from '@/store'
+import { setState, getState, getUserInfo } from '@/store'
 import { useChatStore } from '@/store/pinia';
 const chatStore = useChatStore();
+const { ipcRenderer } = window.electron
 const GROUPTITLEMAP = {
   'isMaster':'我拥有的群',
   'isDeputyMaster':'我管理的群',
@@ -81,12 +82,56 @@ const selectFriend = async (item)=>{
   setState(obj,'selectedfriend')
 }
 
-const sendMsg = (e)=>{
-  console.log(111111)
-  chatStore.setNavInd(1)
+const sendMsg = async (chartType)=>{
+  const thirdID = chartType === 0 ? selectedfriend.value.userId : selectedfriend.value.id
   const sessionItem = {
-
+    thirdID: thirdID,
+    thirdType:chartType,
+    sessionPic:chartType === 0 ? selectedfriend.value.userHeadUrl : selectedfriend.value.groupHeadUrl,
+    sessionName:chartType === 0 ? selectedfriend.value.markName || selectedfriend.value.userNick : selectedfriend.value.groupName,
+    isTop:0,
+    sessionContent:'',
+    sessionTime:new Date().getTime(),
+    unreadNum:0,
+    show:0
   }
+  chatStore.setNavInd(1)
+  ipcRenderer.send('insertOrReplaceSessionToTable',sessionItem)
+  chatStore.setNowSession(Object.assign({ID:9999},sessionItem))
+  if(chartType === 1){
+    const groupList = await getState('groupList')
+    const nowGroup = groupList.flatMap(group => group.data).find(item => item.id === thirdID);
+    chatStore.setNowGroup(nowGroup)
+  }
+
+
+
+  const userInfo = await getUserInfo()
+  // 在这里可以执行你想要的逻辑
+  if(chartType === 0){
+    const chatList = await ipcRenderer.invoke('getChat',thirdID)
+    chatList.forEach(item => {
+      item.avatar = (item.msgBelong === 1) ? selectedfriend.value.sessionPic : userInfo.userHeadUrl;
+      item.nickName = (item.msgBelong === 1) ? selectedfriend.value.sessionName : userInfo.userName;
+    });
+    chatStore.setChatList(chatList)
+  }else if(chartType === 1){
+    const chatList = await ipcRenderer.invoke('getGroupChat',thirdID)
+    const promises = chatList.map(async item => {
+      const groupUserInfo = await ipcRenderer.invoke('getGroupUserInfo', item.senderID, thirdID);
+      if (groupUserInfo.length > 0) {
+          item.avatar = (item.msgBelong === 1) ? groupUserInfo[0].userHeadUrl : userInfo.userHeadUrl;
+          item.nickName = (item.msgBelong === 1) ? groupUserInfo[0].userNick : userInfo.userName;
+      }
+      return item;
+    });
+    const processedChatList = await Promise.all(promises);
+    chatStore.setChatList(processedChatList)
+  }
+
+
+
+
 }
 
 
@@ -121,7 +166,7 @@ const sendMsg = (e)=>{
         <el-image :src="selectedfriend.userHeadUrl" class="img-header"/>
         <p>{{ selectedfriend.userId }}</p>
         <p>{{ selectedfriend.markName || selectedfriend.userNick }}</p>
-        <p class="group-send-btn"  @click="sendMsg">发消息</p>
+        <p class="group-send-btn"  @click="sendMsg(0)">发消息</p>
       </div>
       <div class="group-box" v-if="selectedfriend.id">
         <p class="title">{{ `${ selectedfriend.groupName } (${selectedfriend.groupCurrenPersonNum})` }}</p>
@@ -131,7 +176,7 @@ const sendMsg = (e)=>{
             <p>{{ item.userNick }}</p>
           </li>
         </ul>
-        <p class="group-send-btn" @click="sendMsg">发消息</p>
+        <p class="group-send-btn" @click="sendMsg(1)">发消息</p>
       </div>
     </div>
 	</div>

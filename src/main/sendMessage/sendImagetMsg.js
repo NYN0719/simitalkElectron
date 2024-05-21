@@ -2,7 +2,7 @@ import { store } from '../ele-store'
 import { sendMsg } from '../socket/index.js'
 import { insertChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
-import { setSession } from '../handleMessage/session'
+import { updateSessionToTableMain } from '../handleMessage/session'
 import { notifyRenderer } from '../ipcMainEvents'
 const userInfo = store.get(`state.userInfo`)
 
@@ -53,8 +53,22 @@ async function sendImagetMsg(data){
         ...data.messageBody
       },
     };
-    setSession(socketMsg,timestamp)
     sendMsg(socketMsg)
+
+    const friendList = store.get(`fiendList`)
+    const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.targetID) || null;
+    const sessionItem = {
+      thirdID: data.targetID,
+      thirdType:data.chartType,
+      sessionPic:friend.userHeadUrl,
+      sessionName:friend.markName || friend.userNick,
+      isTop:0,
+      sessionContent:'[图片]',
+      sessionTime:timestamp,
+      unreadNum:0,
+      show:0
+    }
+    updateSessionToTableMain(sessionItem)
   }else if(data.chartType === 1){
     const timestamp = new Date().getTime()
     const msgData = {
@@ -101,8 +115,21 @@ async function sendImagetMsg(data){
         ...data.messageBody
       },
     }
-    setSession(socketMsg,timestamp)
     sendMsg(socketMsg)
+    const groupList = store.get(`groupList`)
+    const group = groupList.flatMap(group => group.data).find(group => group.id === data.targetID) || null;
+    const sessionItem = {
+      thirdID: data.targetID,
+      thirdType:data.chartType,
+      sessionPic:group.groupHeadUrl,
+      sessionName:group.groupName,
+      isTop:0,
+      sessionContent:'[图片]',
+      sessionTime:timestamp,
+      unreadNum:0,
+      show:0
+    }
+    updateSessionToTableMain(sessionItem)
   }
 }
 export default sendImagetMsg

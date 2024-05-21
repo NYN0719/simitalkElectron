@@ -1,6 +1,8 @@
 import { store } from '../ele-store'
 import { getRequestString } from '../utils'
 import { handleFirendMessage, handleGroupMessage, handleChatMessage } from '../handleMessage'
+import { createChatTable } from '../SQLite/chatSQLiteManager'
+import { createGroupChatTable } from '../SQLite/groupChatSQLiteManager'
 import { sendSessionData } from '../handleMessage/session'
 import { OBJECTTYPE } from '../constant'
 import changeMsgState from '../handleMessage/changeMsgState'
@@ -105,6 +107,9 @@ function handleMessage(messageString) {
 			// 5代表上线
       //可以在这里运行初始化代码
       sendSessionData()
+      //创建好友表和群表
+      createFriendTables()
+      createGroupTables()
 			break
     case OBJECTTYPE.OFFLINE:
 	    console.log(`get messageString (time: ${new Date().toLocaleString()}) :xia xian le`)
@@ -143,6 +148,58 @@ function handleMessage(messageString) {
 function sendMsg(data) {
 	const requestString = getRequestString(data)
 	ws.send(requestString)
+}
+
+async function createFriendTables(){ // 修改函数名以匹配复数形式
+  // 从存储中获取朋友列表，假设已进行适当的安全性和有效性验证
+  const friendList = store.get(`fiendList`);
+  
+  // 提取并扁平化所有用户ID
+  const userIds = friendList.flatMap(group => {
+    if (!group || !Array.isArray(group.data) || group.data.length === 0) {
+      return []; // 处理空或无效的group.data
+    }
+    return group.data.map(friend => friend.userId);
+  });
+
+  if (userIds.length === 0) {
+    console.log('no userIds'); // 处理空userIds数组
+    return; // 提前退出，如果没有任何用户ID
+  }
+
+  try {
+    // 使用Promise.all并行处理所有用户ID的创建聊天表任务
+    await Promise.all(userIds.map(userId => createChatTable(userId)));
+    console.log('userIds end .');
+  } catch (error) {
+    // 捕获并处理任何在创建聊天表过程中发生的错误
+    console.error('userIds==>error:', error);
+  }
+}
+
+async function createGroupTables(){
+  const groupList = store.get(`groupList`)
+  // 提取并扁平化所有群ID
+  const groupIds = groupList.flatMap(group => {
+    if (!group || !Array.isArray(group.data) || group.data.length === 0) {
+      return []; // 处理空或无效的group.data
+    }
+    return group.data.map(group => group.id);
+  });
+
+  if (groupIds.length === 0) {
+    console.log('no groupIds。'); // 处理空groupIds数组
+    return; // 提前退出，如果没有任何用户ID
+  }
+
+  try {
+    // 使用Promise.all并行处理所有用户ID的创建聊天表任务
+    await Promise.all(groupIds.map(groupId => createGroupChatTable(groupId)));
+    console.log('groupIds end .');
+  } catch (error) {
+    // 捕获并处理任何在创建聊天表过程中发生的错误
+    console.error('groupIds==>error:', error);
+  }
 }
 
 export { createWebSocket, sendMsg, Offline }
