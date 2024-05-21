@@ -67,12 +67,8 @@ const onSignup = async () => {
 		newGlobal.refreshToken = registerObj.content.refreshToken
 		newGlobal.userInfo = registerObj.content.data
 		setState(newGlobal, 'state')
-		//存储用户信息到本地localStorage
-		localStorage.setItem('global', JSON.stringify(newGlobal))
-		//初始化
-		init()
-		//跳转首页
-		router.push({ name: 'home' })
+    init(registerObj.content.data.id)
+    router.push({ name: 'home', replace: true })
 	} else {
 		$message({
 			message: registerObj.resultDesc,

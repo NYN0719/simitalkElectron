@@ -1,7 +1,7 @@
 <!-- 判断是否登录 两个token是否失效， -->
 <script setup>
 import { useRouter } from 'vue-router'
-import { setState, getState } from '@/store'
+import { getState } from '@/store'
 import init from '@/common/utils/init'
 import judgeRefreshToken from '@/common/utils/judgeToken'
 import refreshToken from '@/common/utils/refreshToken'
@@ -13,13 +13,13 @@ const checkToken = async () => {
     if(judgeRefreshToken(global.token)){
       const refreshTokenObj = await refreshToken()
       if(refreshTokenObj.type === 1){
-        init()
+        init(global.userInfo.id)
 		    router.push({ name: 'home', replace: true })
       }else if(refreshTokenObj.type === 0){
         router.push({ name: 'login', replace: true })
       }
     }else{
-      init()
+      init(global.userInfo.id)
 		  router.push({ name: 'home', replace: true })
     }
 	} else {

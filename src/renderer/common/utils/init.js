@@ -3,9 +3,9 @@ import { setState, getState } from '@/store'
 import { useAsyncData } from '@/api'
 const { ipcRenderer } = window.electron
 // 在获取用户信息之后做的初始化操作
-function init() {
+function init(id) {
 	//1.连接数据库
-	ipcRenderer.send('initDB', {})
+	ipcRenderer.send('initDB', id)
 	//2.连接socket
   connectSocket()
 	//3.获取好友列表和群列表

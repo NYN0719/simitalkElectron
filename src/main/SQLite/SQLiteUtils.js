@@ -6,12 +6,12 @@ import { createSessionTable } from './sessionSQLiteManager.js'
 import { createGroupUserTable } from './groupUserManager.js'
 const sqlite3 = sqlite.verbose()
 let db = undefined
-let userid = store.get(`state.userInfo.id`)
 /**
  * [initDB 创建数据库]
  * @param  {type} userID 用户id，每一个用户独立对应一个数据库
  */
-function initDB() {
+function initDB(event,userId) {
+  let userid = userId || store.get(`state.userInfo.id`)
   // 获取应用缓存目录
   const userDataPath = app.getPath('userData');
 	const dbPath = resolve(userDataPath, `im_${userid}.sqlite`)
