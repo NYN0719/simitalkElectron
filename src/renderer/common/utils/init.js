@@ -9,10 +9,7 @@ function init() {
 	//2.连接socket
   connectSocket()
 	//3.获取好友列表和群列表
-  setTimeout(() => {
 	getFriendListAndGroupList()
-
-  }, 3000);
 }
 
 const connectSocket = async () => {

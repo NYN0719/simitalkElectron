@@ -13,6 +13,7 @@ const MESSAGETYPE = {
 const OBJECTTYPE = {
   HEART:100,//心跳
   ONLINE:5,//上线
+  OFFLINE:6,//下线
   CHAT:1,//聊天
   SENDMSGCALLBACK:3,//发送消息回执
   UNREADMSG:0,//未读消息

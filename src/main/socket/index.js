@@ -83,11 +83,18 @@ function online() {
 
 //下线
 function Offline() {
+  console.log(`xia xian le `)
 	const data = {
 		objectType: 6,
 		userId: store.get(`state.userInfo.id`),
 	}
 	sendMsg(data)
+  clearInterval(timer)
+  store.set('state',{})
+  store.set('selectedfriend',{})
+  store.set('groupList',[])
+  store.set('fiendList',[])
+  socketIsOpen = false
 }
 
 //处理返回message
@@ -102,6 +109,9 @@ function handleMessage(messageString) {
       //可以在这里运行初始化代码
       sendSessionData()
 			break
+    case OBJECTTYPE.OFFLINE:
+	    console.log(`get messageString (time: ${new Date().toLocaleString()}) :xia xian le`)
+      break
 		case OBJECTTYPE.CHAT:
 			// 1代表聊天
 			handleChatMessage(messageString)
@@ -136,4 +146,4 @@ function sendMsg(data) {
 	ws.send(requestString)
 }
 
-export { createWebSocket, sendMsg }
+export { createWebSocket, sendMsg, Offline }

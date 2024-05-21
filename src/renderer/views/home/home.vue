@@ -13,7 +13,7 @@ const navIndex = computed(() => {
 
 <template>
 	<div class="home">
-		<draggable-region @to-nav="toNav"></draggable-region>
+		<draggable-region></draggable-region>
 		<home-main v-if="navIndex === 1"></home-main>
 		<friend-list v-if="navIndex === 2"></friend-list>
 	</div>

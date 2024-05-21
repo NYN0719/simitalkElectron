@@ -3,9 +3,9 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { getChat,getGroupChat,getGroupUserInfo } from './getSqlData'
-import { createWebSocket } from './socket'
+import { createWebSocket,Offline } from './socket'
 import { updateState, getState } from './ele-store'
-import { initDB } from './SQLite/SQLiteUtils'
+import { initDB,closeDB } from './SQLite/SQLiteUtils'
 import sendMessage from './sendMessage/index.js'
 
 function createWindow() {
@@ -148,8 +148,10 @@ ipcMain.on('update-state', updateState)
 ipcMain.handle('get-state', getState)
 //初始化数据库
 ipcMain.on('initDB', initDB)
+ipcMain.on('closeDB', closeDB)
 //连接socket
 ipcMain.on('createWebSocket', createWebSocket)
+ipcMain.on('Offline', Offline)
 
 export {
   myWindow

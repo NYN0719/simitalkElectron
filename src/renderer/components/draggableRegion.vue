@@ -8,6 +8,7 @@ import { setState, getState } from '@/store'
 import { debounce } from '@/common/utils'
 import { useChatStore } from '@/store/pinia';
 const chatStore = useChatStore();
+const { ipcRenderer } = window.electron
 
 import notificationList from '@/components/notificationList.vue'
 
@@ -133,7 +134,9 @@ const logout = () => {
 		type: 'warning',
 	})
 		.then(e => {
-			setState({}, 'state')
+      chatStore.clearPinia()
+      ipcRenderer.send('Offline')
+      ipcRenderer.send('closeDB')
 			router.push({ name: 'login', replace: true })
 		})
 		.catch(e => {

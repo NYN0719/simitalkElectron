@@ -31,6 +31,13 @@ export const useChatStore = defineStore({
     },
     setNavInd(ind){
       this.navInd = ind;
+    },
+    clearPinia(){
+      this.sessionList = [];
+      this.chatList = [];
+      this.nowSession = {};
+      this.nowGroup = {};
+      this.navInd = 1;
     }
   }
 });
