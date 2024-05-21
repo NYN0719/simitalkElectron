@@ -88,10 +88,10 @@ function Offline() {
 	}
 	sendMsg(data)
   clearInterval(timer)
-  store.set('state',{})
-  store.set('selectedfriend',{})
-  store.set('groupList',[])
-  store.set('fiendList',[])
+  store.delete(`state`)
+  store.delete(`selectedfriend`)
+  store.delete(`groupList`)
+  store.delete(`fiendList`)
 }
 
 //处理返回message

@@ -4,7 +4,7 @@ const Store = require('electron-store')
 const store = new Store()
 
 // 设置版本号
-const packageVersion = process.env.npm_package_version;
+const packageVersion = process.env.npm_package_version || '2.5.0';
 store.set('appVersion', packageVersion)
 
 function getState(event, attribute) {
@@ -18,10 +18,34 @@ function getState(event, attribute) {
 }
 function updateState(event, data, attribute) {
 	if (attribute) {
-		store.set(`${attribute}`, data)
+    if(isEmpty(data)){
+      store.delete(`${attribute}`)
+    }else{
+		  store.set(`${attribute}`, data)
+    }
 	} else {
-		store.set('state', data)
+    if(isEmpty(data)){
+      store.delete(`state`)
+    }else{
+		  store.set(`state`, data)
+    }
 	}
+}
+
+function isEmpty(value) {
+  if (Array.isArray(value)) {
+    // 判断是否为空数组
+    return value.length === 0;
+  } else if (value && typeof value === 'object' && value.constructor === Object) {
+    // 判断是否为空对象
+    return Object.keys(value).length === 0;
+  } else if (typeof value === 'string') {
+    // 判断是否为空字符串
+    return value.trim().length === 0;
+  } else {
+    // 不是数组、对象或字符串，则不为空
+    return false;
+  }
 }
 
 export { store, updateState, getState }
