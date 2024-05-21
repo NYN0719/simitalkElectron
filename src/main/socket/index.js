@@ -9,17 +9,12 @@ const WebSocket = require('ws')
 const host = '192.168.1.21'
 const port = 18998
 let ws = null
-let socketIsOpen = false
 let timer = null
 // 检查连接状态的函数
 function isWebSocketConnected() {
-	return ws.readyState === WebSocket.OPEN
+  console.log('readyState', ws.readyState)
 }
 function createWebSocket(event, config) {
-	if (socketIsOpen) {
-		return
-	}
-	socketIsOpen = true
 	// 创建一个WebSocket实例
 	ws = new WebSocket(`ws://${host}:${port}`, config)
 
@@ -40,6 +35,9 @@ function createWebSocket(event, config) {
 	// 当发生错误时触发
 	ws.on('error', function error(error) {
 		console.error(`WebSocket error (time: ${new Date().toLocaleString()}) :`, error)
+    if (error.message.includes('401')) {
+      console.error('Unauthorized access: 401 error');
+    }
 	})
 
 	// 当连接关闭时触发
@@ -94,7 +92,6 @@ function Offline() {
   store.set('selectedfriend',{})
   store.set('groupList',[])
   store.set('fiendList',[])
-  socketIsOpen = false
 }
 
 //处理返回message
