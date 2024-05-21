@@ -1,13 +1,14 @@
 import { store } from '../ele-store'
 import { aesEncrypt } from '../utils'
 import { sendMsg } from '../socket/index.js'
-import { insertChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
+import { createChatTable,insertChatToTable } from '../SQLite/chatSQLiteManager'
+import { createGroupChatTable,insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { setSession } from '../handleMessage/session'
 import { notifyRenderer } from '../ipcMainEvents'
 const userInfo = store.get(`state.userInfo`)
 async function sendTextMsg(data){
   if(data.chartType === 0){
+    await createChatTable(data.targetID)
     const timestamp = new Date().getTime()
     const msgData = {
 			clientMsgID: data.msgID,
@@ -51,6 +52,7 @@ async function sendTextMsg(data){
     setSession(socketMsg,timestamp)
     sendMsg(socketMsg)
   }else if(data.chartType === 1){
+    await createGroupChatTable(data.targetID)
     const timestamp = new Date().getTime()
     const msgData = {
 			clientMsgID: data.msgID,
