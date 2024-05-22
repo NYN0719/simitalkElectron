@@ -24,6 +24,8 @@ const getFriendListAndGroupList = async () => {
 	}
 	const userFiendListObj = await useAsyncData('userFiendList', reData)
   const groupGroupListObj = await useAsyncData('groupGroupList',reData)
+  ipcRenderer.send('createFriendTables', userFiendListObj.content.data)
+  ipcRenderer.send('createGroupTables', groupGroupListObj.content.data)
 	setState(groupGroupListObj.content.data, 'groupList')
 	setState(userFiendListObj.content.data, 'fiendList')
   for(let i = 0; i < groupGroupListObj.content.data.length; i++){

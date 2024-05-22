@@ -35,6 +35,12 @@ async function setSession(item){
     if(sessionObj){
       sessionPic = sessionObj.sessionPic
       sessionName = sessionObj.sessionName
+    }else{
+      if(!sessionPic || !sessionName){
+        const groupInfo = await getGroupInfo(thirdID)
+        sessionPic = groupInfo.groupHeadUrl
+        sessionName = groupInfo.groupName
+      }
     }
     if(userId === newItem.sendUserId){
       isAddUnreadNum = false
