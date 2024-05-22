@@ -172,7 +172,7 @@ const unreadNum = computed(()=>{
 				/>
 			</li>
 		</ul>
-		<el-image class="img-menu" src="../assets/images/svg/menu.svg" fit="cover" @click="openMenu" />
+    <img class="img-menu" src="../assets/images/svg/menu.svg" @click="openMenu">
 		<!-- 菜单组件 -->
 		<el-drawer v-model="drawer" direction="ltr" :with-header="false" class="menu-drawer">
 			<template #default>
@@ -331,6 +331,7 @@ const unreadNum = computed(()=>{
 		bottom: 32px;
 		left: 19px;
 		z-index: 2;
+    object-fit: cover;
 		cursor: pointer;
 	}
 	.menu-drawer {
