@@ -14,13 +14,11 @@ const checkToken = async () => {
       const refreshTokenObj = await refreshToken()
       if(refreshTokenObj.type === 1){
         init(global.userInfo.id)
-		    router.push({ name: 'home', replace: true })
       }else if(refreshTokenObj.type === 0){
         router.push({ name: 'login', replace: true })
       }
     }else{
       init(global.userInfo.id)
-		  router.push({ name: 'home', replace: true })
     }
 	} else {
 		router.push({ name: 'login', replace: true })

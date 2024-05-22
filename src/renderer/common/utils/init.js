@@ -1,6 +1,7 @@
 import getHeader from '@/common/utils/getHeader'
 import { setState, getState } from '@/store'
 import { useAsyncData } from '@/api'
+import router from '@/router'
 const { ipcRenderer } = window.electron
 // 在获取用户信息之后做的初始化操作
 function init(id) {
@@ -34,6 +35,7 @@ const getFriendListAndGroupList = async () => {
       getGroupUser(global.userInfo.id,groupID)
     }
   }
+  router.push({ name: 'home', replace: true })
 }
 
 async function getGroupUser(userID,groupID){
