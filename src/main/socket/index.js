@@ -13,6 +13,7 @@ let timer = null
 // 检查连接状态的函数
 function isWebSocketConnected() {
   console.log('readyState', ws.readyState)
+  return ws.readyState
 }
 function createWebSocket(event, config) {
 	// 创建一个WebSocket实例
@@ -36,6 +37,7 @@ function createWebSocket(event, config) {
 	ws.on('error', function error(error) {
 		console.error(`WebSocket error (time: ${new Date().toLocaleString()}) :`, error)
     if (error.message.includes('401')) {
+      createWebSocket(event,config)
       console.error('Unauthorized access: 401 error');
     }
 	})
