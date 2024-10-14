@@ -1,0 +1,121 @@
+import { store } from '../ele-store'
+import { aesEncrypt } from '../utils'
+import { sendMsg } from '../socket/index.js'
+import { createChatTable,insertChatToTable } from '../SQLite/chatSQLiteManager'
+import { createGroupChatTable,insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
+import { updateSessionToTableMain } from '../handleMessage/session'
+import { notifyRenderer } from '../ipcMainEvents'
+async function sendTextMsg(data){
+  const userInfo = store.get(`state.userInfo`)
+  if(data.chartType === 0){
+    await createChatTable(data.targetID)
+    const timestamp = new Date().getTime()
+    const msgData = {
+			clientMsgID: data.msgID,
+			serverMsgID: '',
+			senderID: userInfo.id,
+			msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
+			msgType: data.messageType,
+			msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
+			msgTime: timestamp,
+			//文本消息内容
+			msgContent: data.msgContent,
+		}
+		//插入好友消息
+		const insertChatToTableResult = await insertChatToTable(data.targetID, msgData)
+    if(insertChatToTableResult.type === 1){
+      //入库成功 渲染页面
+      notifyRenderer('renderChatPage',{targetID:data.targetID})
+    }else{
+      
+    }
+
+    const socketMsg = {
+      objectType:1,
+      chartType:data.chartType,//聊天类型：1-群聊   0 单聊    2 转发消息
+      messageType:0,
+      userBody: {
+        userId: userInfo.id,
+        userCode: userInfo.countryCode,
+        userHeadUrl: userInfo.userHeadUrl,
+        userSex: userInfo.userSex,
+        userNick: userInfo.userNick,
+        userSign: userInfo.userSign,
+        userPk: userInfo.userPk,
+      },
+      friendUserId:data.targetID,
+      messageBody: {
+        cryptoVersion:1,
+        clientMessageId: data.msgID,
+        clientMessageContent: aesEncrypt(data.msgID,data.msgContent), // 加密后的文本
+      },
+    }
+    sendMsg(socketMsg)
+    const friendList = store.get(`fiendList`)
+    const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.targetID) || null;
+    const sessionItem = {
+      thirdID: data.targetID,
+      thirdType:data.chartType,
+      sessionPic:friend.userHeadUrl,
+      sessionName:friend.markName || friend.userNick,
+      isTop:0,
+      sessionContent:data.msgContent,
+      sessionTime:timestamp,
+      unreadNum:0,
+      show:0
+    }
+    updateSessionToTableMain(sessionItem)
+    
+  }else if(data.chartType === 1){
+    await createGroupChatTable(data.targetID)
+    const timestamp = new Date().getTime()
+    const msgData = {
+			clientMsgID: data.msgID,
+			serverMsgID: '',
+			senderID: userInfo.id,
+			msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
+			msgType: data.messageType,
+			msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
+			msgTime: timestamp,
+			//文本消息内容
+			msgContent: data.msgContent,
+			callIDList: JSON.stringify([]),
+		}
+		const insertGroupChatToTableResult = await insertGroupChatToTable(data.targetID, msgData)
+    if(insertGroupChatToTableResult.type === 1){
+      //入库成功 渲染页面
+      notifyRenderer('renderChatPage',{targetID:data.targetID})
+    }
+
+    const socketMsg = {
+      sendUserId:userInfo.id,
+      objectType:1,
+      chartType:data.chartType,//聊天类型：1-群聊   0 单聊    2 转发消息
+      messageType:0,
+      groupId:data.targetID,
+      messageBody: {
+        cryptoVersion:1,
+        clientMessageId: data.msgID,
+        clientMessageContent: aesEncrypt(data.msgID,data.msgContent), // 加密后的文本
+      }
+    }
+    sendMsg(socketMsg)
+    const groupList = store.get(`groupList`)
+    const group = groupList.flatMap(group => group.data).find(group => group.id === data.targetID) || null;
+    const sessionItem = {
+      thirdID: data.targetID,
+      thirdType:data.chartType,
+      sessionPic:group.groupHeadUrl,
+      sessionName:group.groupName,
+      isTop:0,
+      sessionContent:data.msgContent,
+      sessionTime:timestamp,
+      unreadNum:0,
+      show:0
+    }
+    updateSessionToTableMain(sessionItem)
+  }
+  
+}
+
+export default sendTextMsg

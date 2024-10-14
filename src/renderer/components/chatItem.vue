@@ -1,0 +1,857 @@
+<script setup>
+import { ref, computed, watch } from "vue";
+import { useChatStore } from "@/store/pinia";
+import { chatFormatTimestamp, formatBytes, formatString } from "@/common/utils";
+import { useAsyncData } from "@/api";
+import { getUserInfo, getState } from "@/store";
+const { ipcRenderer } = window.electron;
+const { downloadChatFile } = window.api;
+const props = defineProps(["chatItem", "lastItemTime"]);
+const chatStore = useChatStore();
+const percentage = ref(0);
+const colors = [
+  { color: "#f56c6c", percentage: 25 },
+  { color: "#e6a23c", percentage: 50 },
+  { color: "#5cb87a", percentage: 75 },
+  { color: "#1989fa", percentage: 100 },
+];
+const isShowTime = ref(false);
+const timeout = 2 * 60 * 1000;
+const foldedLength = ref(28);
+if (props.lastItemTime === false) {
+  isShowTime.value = true;
+} else {
+  if (props.chatItem.msgTime - props.lastItemTime.msgTime > timeout) {
+    isShowTime.value = true;
+  }
+}
+const str = ref("");
+if (
+  props.chatItem.msgType === 0 &&
+  props.chatItem.msgBelong === 1 &&
+  props.chatItem.msgContent.length > 300
+) {
+  str.value =
+    props.chatItem.msgContent.substring(0, foldedLength.value) +
+    `<span style=" color: #3D8AF5;
+            cursor: pointer;">...更多</span>`;
+}
+if (props.chatItem.msgType === 5) {
+  if (Number(props.chatItem.fileState) === 1) {
+    percentage.value = 100;
+  }
+}
+const moreClcik = (e, val) => {
+  if (e.target.nodeName == "SPAN") {
+    if (e.target.innerText == "...更多") {
+      e.target.innerText = "收起";
+      str.value =
+        val +
+        `<span style=" color: #3D8AF5;
+            cursor: pointer;">收起</span>`;
+    } else if (e.target.innerText == "收起") {
+      e.target.innerText = "...更多";
+      str.value =
+        val.substring(0, foldedLength.value) +
+        `<span style=" color: #3D8AF5;
+            cursor: pointer;">...更多</span>`;
+    }
+  }
+};
+// const moreText = ref('...更多');
+// const showMore = () => {
+//   if (moreText.value == '...更多') {
+//     moreText.value = '收起';
+//     foldedLength.value = props.chatItem.msgContent.length
+//   } else if (moreText.value == '收起') {
+//     moreText.value = '...更多';
+//     foldedLength.value = 28
+//   }
+// }
+
+//右键增强菜单
+const showMenu = (event, item) => {
+  chatStore.setChatItem(item);
+  chatStore.setContextMenu({
+    show: true,
+    x: event.pageX,
+    y: event.pageY,
+  });
+};
+
+const downloadFileFun = async () => {
+  if (Number(props.chatItem.fileState) === 0) {
+    const item = {
+      fileName: props.chatItem.fileName,
+      fileURL: props.chatItem.fileURL,
+    };
+    ipcRenderer.on(`downloadProgress-${item.fileName}`, (event, data) => {
+      console.log("progress==>", data.progress);
+      percentage.value = data.progress.toFixed(0);
+    });
+    const downloadChatFilePath = await downloadChatFile(item);
+    //下载完成后 更新数据库数据
+    const changeFileStateData = JSON.parse(JSON.stringify(props.chatItem));
+    changeFileStateData.localUrl = downloadChatFilePath;
+    changeFileStateData.fileState = 1;
+    changeFileStateData.groupID = chatStore.nowSession.thirdID;
+    ipcRenderer.send("changeFileState", changeFileStateData);
+    props.chatItem.fileState = 1;
+    props.chatItem.localUrl = downloadChatFilePath;
+  } else if (Number(props.chatItem.fileState) === 1) {
+    //打开文件
+    console.log(props.chatItem);
+    if (props.chatItem.msgBelong === 0) {
+      ipcRenderer.send("open-file", props.chatItem.fileURL);
+    } else if (props.chatItem.msgBelong === 1) {
+      ipcRenderer.send("open-file", props.chatItem.localUrl);
+    }
+  }
+};
+const reEdit = (withdrawText) => {
+  chatStore.setWithdrawText(withdrawText);
+};
+const showCard = async (event, id) => {
+  const userInfo = await getUserInfo();
+  if (userInfo.id === id) {
+    return false;
+  }
+  const friendListObj = await getState("fiendList");
+  const friend = friendListObj
+    .flatMap((friend) => friend.data)
+    .find((item) => item.userId === id);
+
+  if (friend) {
+    const userInfoCardObj = {
+      show: true,
+      x: event.pageX,
+      y: event.pageY,
+      userInfo: {
+        isFriend: true,
+        ...friend,
+      },
+    };
+    chatStore.setUserInfoCard(userInfoCardObj);
+  } else {
+    const reData = {
+      userId: id,
+    };
+    let userUserInfoObj = await useAsyncData("userUserInfo", reData);
+    if (userUserInfoObj.resultCode === "200") {
+      const userInfoCardObj = {
+        show: true,
+        x: event.pageX,
+        y: event.pageY,
+        userInfo: {
+          isFriend: false,
+          ...userUserInfoObj.content.data,
+        },
+      };
+      chatStore.setUserInfoCard(userInfoCardObj);
+    }
+  }
+};
+
+const showImg = (url) => {
+  console.log(url);
+  //打开文件
+  ipcRenderer.send("open-file", url);
+};
+const voiceIsPlay = ref(false);
+const voiceClientMsgID = computed(() => {
+  return ref(chatStore.voiceClientMsgID).value;
+});
+
+watch(voiceClientMsgID, (newValue, oldValue) => {
+  if (newValue !== props.chatItem.clientMsgID) {
+    voiceIsPlay.value = false;
+  }
+});
+const playvoice = () => {
+  chatStore.setVoiceClientMsgID(props.chatItem.clientMsgID);
+  if (voiceIsPlay.value) {
+    const voiceObj = {
+      isPlay: false,
+      voiceUrl: "",
+      voiceTime: 0,
+    };
+    chatStore.setVoiceObj(voiceObj);
+    voiceIsPlay.value = false;
+  } else {
+    const voiceObj = {
+      isPlay: true,
+      voiceUrl: props.chatItem.voiceURL,
+      voiceTime: props.chatItem.voiceTime,
+    };
+    chatStore.setVoiceObj(voiceObj);
+    voiceIsPlay.value = true;
+    setTimeout(
+      () => {
+        voiceIsPlay.value = false;
+      },
+      Number(props.chatItem.voiceTime) * 1000
+    );
+  }
+};
+const parsedData = computed(() => {
+  try {
+    return JSON.parse(props.chatItem.qutamsg);
+  } catch (e) {
+    return props.chatItem.qutamsg;
+  }
+});
+</script>
+<template>
+  <div class="chat-item-box">
+    <p class="chat-item-time" v-if="isShowTime">
+      {{ chatFormatTimestamp(chatItem.msgTime) }}
+    </p>
+    <div v-if="chatItem.msgType === 9" class="chat-item-revoke">
+      <!-- 撤回消息 -->
+      <p>
+        {{
+          `${chatItem.msgBelong === 1 ? chatItem.nickName : "你"}撤回了一条消息`
+        }}<span
+          @click="reEdit(chatItem.msgContent)"
+          v-if="chatItem.msgState === 4"
+          >重新编辑</span
+        >
+      </p>
+    </div>
+
+    <div
+      :class="{
+        'chat-item': true,
+        'chat-item-right': chatItem.msgBelong === 0,
+      }"
+      v-else
+    >
+      <div class="avatar" @click="showCard($event, chatItem.senderID)">
+        <img :src="chatItem.avatar" alt="" />
+      </div>
+      <div class="content">
+        <p class="content-nick" v-if="chatItem.msgBelong !== 0">
+          {{ chatItem.nickName }}
+        </p>
+        <div class="content-box" @contextmenu="showMenu($event, chatItem)">
+          <!-- 文字消息 -->
+          <p
+            class="content-text"
+            v-if="
+              chatItem.msgContent &&
+              chatItem.msgType === 0 &&
+              chatItem.msgBelong === 0
+            "
+            v-html="chatItem.msgContent"
+          ></p>
+          <p
+            class="content-text"
+            v-if="
+              chatItem.msgType === 0 &&
+              chatItem.msgBelong === 1 &&
+              chatItem.msgContent.length <= 300
+            "
+            v-html="chatItem.msgContent"
+          ></p>
+          <p
+            class="content-text"
+            v-if="
+              chatItem.msgType === 0 &&
+              chatItem.msgBelong === 1 &&
+              chatItem.msgContent.length > 300
+            "
+            v-html="str"
+            @click="moreClcik($event, chatItem.msgContent)"
+          ></p>
+          <!-- {{ `${chatItem.msgContent.substring(0, foldedLength)}` }} <span class="more" @click="showMore">{{ `${moreText}` }}</span> -->
+          <!-- 图片消息 -->
+          <el-image
+            :src="chatItem.picOriginalURL"
+            fit="cover"
+            class="content-img"
+            v-if="chatItem.msgType === 1 && chatItem.msgBelong == 1"
+            @click="showImg(chatItem.localUrl)"
+          />
+          <el-image
+            :src="chatItem.picOriginalURL"
+            fit="cover"
+            class="content-img"
+            v-if="chatItem.msgType === 1 && chatItem.msgBelong == 0"
+            @click="showImg(chatItem.localUrl)"
+          />
+          <!-- 视频消息 -->
+          <video
+            :src="chatItem.fileURL"
+            v-if="chatItem.msgType === 13"
+            controls
+            autoplay
+            class="content-video"
+          ></video>
+          <!-- 文件消息 -->
+          <div
+            class="content-file"
+            v-if="chatItem.msgType === 5 && chatItem.msgBelong === 1"
+            @click="downloadFileFun()"
+          >
+            <div class="img-filetype">
+              <img
+                v-if="Number(chatItem.fileType) === 0"
+                src="../assets/images/filetype/filetype_0.png"
+                alt=""
+              />
+              <img
+                v-if="Number(chatItem.fileType) === 1"
+                src="../assets/images/filetype/filetype_1.png"
+                alt=""
+              />
+              <img
+                v-if="Number(chatItem.fileType) === 2"
+                src="../assets/images/filetype/filetype_2.png"
+                alt=""
+              />
+              <img
+                v-if="Number(chatItem.fileType) === 3"
+                src="../assets/images/filetype/filetype_3.png"
+                alt=""
+              />
+              <img
+                v-if="Number(chatItem.fileType) === 4"
+                src="../assets/images/filetype/filetype_4.png"
+                alt=""
+              />
+              <img
+                v-if="Number(chatItem.fileType) === 5"
+                src="../assets/images/filetype/filetype_5.png"
+                alt=""
+              />
+              <img
+                v-if="Number(chatItem.fileType) === 6"
+                src="../assets/images/filetype/filetype_6.png"
+                alt=""
+              />
+              <div
+                class="percentage-box"
+                v-if="
+                  percentage < 100 && Number(props.chatItem.fileState) === 0
+                "
+              >
+                <el-progress
+                  type="circle"
+                  :width="33"
+                  :stroke-width="4"
+                  :percentage="percentage"
+                  :color="colors"
+                >
+                  <template #default="{ percentage }">
+                    <span class="percentage-value">{{
+                      percentage === 0 ? "" : `${percentage}%`
+                    }}</span>
+                  </template>
+                </el-progress>
+              </div>
+            </div>
+            <div class="content-file-info">
+              <p class="filename">{{ formatString(chatItem.fileName, 20) }}</p>
+              <p class="filesize">{{ chatItem.fileSize }}</p>
+            </div>
+          </div>
+          <!-- 文件消息 自己发送 -->
+          <div
+            class="content-file"
+            v-if="chatItem.msgType === 5 && chatItem.msgBelong === 0"
+            @click="downloadFileFun()"
+          >
+            <div class="img-filetype">
+              <img
+                v-if="Number(chatItem.fileType) === 0"
+                src="../assets/images/filetype/filetype_0.png"
+                alt=""
+              />
+              <img
+                v-if="Number(chatItem.fileType) === 1"
+                src="../assets/images/filetype/filetype_1.png"
+                alt=""
+              />
+              <img
+                v-if="Number(chatItem.fileType) === 2"
+                src="../assets/images/filetype/filetype_2.png"
+                alt=""
+              />
+              <img
+                v-if="Number(chatItem.fileType) === 3"
+                src="../assets/images/filetype/filetype_3.png"
+                alt=""
+              />
+              <img
+                v-if="Number(chatItem.fileType) === 4"
+                src="../assets/images/filetype/filetype_4.png"
+                alt=""
+              />
+              <img
+                v-if="Number(chatItem.fileType) === 5"
+                src="../assets/images/filetype/filetype_5.png"
+                alt=""
+              />
+              <img
+                v-if="Number(chatItem.fileType) === 6"
+                src="../assets/images/filetype/filetype_6.png"
+                alt=""
+              />
+            </div>
+            <div class="content-file-info">
+              <p class="filename">{{ formatString(chatItem.fileName, 20) }}</p>
+              <p class="filesize">{{ formatBytes(chatItem.fileSize) }}</p>
+            </div>
+          </div>
+
+          <!-- 语音消息 -->
+          <div
+            class="content-voice"
+            v-if="chatItem.msgType === 2"
+            :style="{ width: `${(chatItem.voiceTime / 45) * 100 + 40}px` }"
+            @click="playvoice"
+          >
+            <img
+              class="icon-voice"
+              src="../assets/images/icon_voice.png"
+              alt=""
+              v-if="!voiceIsPlay"
+            />
+            <img
+              class="icon-voice"
+              src="../assets/images/icon_voice01.gif"
+              alt=""
+              v-else
+            />
+            <p class="voice-time">{{ `${chatItem.voiceTime + "″"}` }}</p>
+          </div>
+
+          <!-- 名片消息  -->
+          <div class="content-card" v-if="chatItem.msgType === 6">
+            <div class="card-info">
+              <img :src="chatItem.cardAvatarURL" alt="" class="card-avatar" />
+              <div class="card-info-box">
+                <p class="card-nick">{{ chatItem.cardNick }}</p>
+                <p class="card-id">CID:{{ chatItem.cardName }}</p>
+              </div>
+            </div>
+            <p class="card-text">个人名片</p>
+          </div>
+
+          <!-- 文章消息 -->
+          <div class="content-article" v-if="chatItem.msgType === 69">
+            <div class="article-info">
+              <p class="article-preview">{{ chatItem.contentPreview }}</p>
+              <img
+                src="../assets/images/img_article.png"
+                alt=""
+                class="article-img"
+              />
+            </div>
+            <div class="article-userinfo">
+              <img
+                :src="chatItem.userHeadUrl"
+                alt=""
+                class="article-userheader"
+              />
+              <p class="article-username">{{ chatItem.userNick }}</p>
+            </div>
+          </div>
+
+          <!-- 群公告消息 -->
+          <div class="content-quote" v-if="chatItem.msgType === 11">
+            <p class="content-text">群公告 <br />{{ chatItem.groupNotice }}</p>
+          </div>
+          <!-- 引用消息 -->
+          <div class="content-quote" v-if="chatItem.msgType === 25">
+            <p class="content-text">
+              {{ chatItem.text }}
+            </p>
+          </div>
+        </div>
+        <!-- 引用消息展示  -->
+        <div v-if="chatItem.msgType === 25" class="qutedataObj">
+          <div class="qutedata" v-if="!parsedData?.picSuffix">
+            <p>
+              {{ `${chatItem.quoteData.user.userNick} : ${chatItem.qutamsg}` }}
+            </p>
+          </div>
+          <div class="qutedata" v-else>
+            <div>{{ `${chatItem.quoteData.user.userNick}： ` }}</div>
+            <div>
+              <el-image
+                :src="parsedData.picOriginalURL"
+                fit="cover"
+                class="content-img"
+                @click="showImg(parsedData.localUrl)"
+                style="width: 50px; height: 50px"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<style scoped lang="less">
+.chat-item-box {
+  width: 100%;
+  margin-top: 12px;
+
+  .chat-item-time {
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    color: #aaa;
+  }
+
+  .chat-item-revoke {
+    width: 100%;
+    text-align: center;
+
+    p {
+      width: 100%;
+      font-size: 14px;
+      color: #aaa;
+      line-height: 36px;
+
+      span {
+        color: #3d8af5;
+        cursor: pointer;
+      }
+    }
+  }
+
+  .chat-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    width: 100%;
+    position: relative;
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      margin: 6px;
+      overflow: hidden;
+
+      img {
+        width: 100%;
+        height: 100%;
+      }
+    }
+
+    .content {
+      width: calc(100% - 44px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+
+      .content-nick {
+        font-size: 14px;
+        color: #aaa;
+        padding: 6px 0 5px 4px;
+      }
+
+      .content-box {
+        border-radius: 10px;
+        box-sizing: border-box;
+        padding: 14px;
+        max-width: 60%;
+        background-color: #fff;
+        overflow: hidden;
+        position: relative;
+
+        .content-text {
+          width: 100%;
+          white-space: pre-wrap;
+          word-wrap: break-word;
+          color: #1a1a1a;
+          font-size: 14px;
+          line-height: 20px;
+          user-select: text;
+
+          .more {
+            color: #3d8af5;
+            cursor: pointer;
+          }
+        }
+
+        .content-img {
+          width: 100%;
+          height: auto;
+          max-height: 260px;
+        }
+
+        .content-video {
+          max-width: 100%;
+          max-height: 200px;
+        }
+
+        .content-file {
+          display: flex;
+          flex-direction: row-reverse;
+          align-items: flex-start;
+          justify-content: space-between;
+
+          .content-file-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-right: 20px;
+
+            .filename {
+              font-size: 15px;
+              color: #191919;
+              line-height: 20px;
+              margin-bottom: 10px;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            }
+
+            .filesize {
+              font-size: 14px;
+              color: #b2b2b2;
+            }
+          }
+
+          .img-filetype {
+            width: 35px;
+            height: 46px;
+            position: relative;
+            cursor: pointer;
+
+            img {
+              width: 100%;
+              height: 100%;
+            }
+
+            .percentage-box {
+              width: 100%;
+              height: 100%;
+              box-sizing: border-box;
+              padding-top: 9px;
+              padding-left: 1px;
+              position: absolute;
+              top: 0;
+              left: 0;
+              background-color: rgba(0, 0, 0, 0.3);
+
+              .percentage-value {
+                display: inline-block;
+                width: 23px;
+                font-size: 12px;
+                color: #fff;
+                text-align: center;
+                line-height: 23px;
+                margin-left: -30%;
+              }
+
+              .download {
+                width: 23px;
+                height: 23px;
+                color: #b2b2b2;
+                position: absolute;
+                top: 17px;
+                left: 6px;
+                cursor: pointer;
+              }
+            }
+          }
+        }
+
+        .img-loading {
+          position: absolute;
+          left: -12px;
+          top: 50%;
+        }
+
+        .content-voice {
+          display: flex;
+          align-items: center;
+          justify-content: flex-start;
+          cursor: pointer;
+
+          .icon-voice {
+            width: 16px;
+            height: 16px;
+          }
+
+          .voice-time {
+            font-size: 14px;
+            line-height: 20px;
+            margin-left: 5px;
+          }
+        }
+
+        .content-card {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: center;
+          cursor: pointer;
+
+          .card-info {
+            display: flex;
+            align-items: center;
+
+            .card-avatar {
+              width: 48px;
+              height: 48px;
+              border-radius: 13px;
+            }
+
+            .card-info-box {
+              width: 200px;
+              height: 44px;
+              display: flex;
+              flex-direction: column;
+              justify-content: space-between;
+              margin-left: 10px;
+
+              .card-nick {
+                font-size: 16px;
+                color: #191919;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+              }
+
+              .card-id {
+                font-size: 12px;
+                color: #999;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+              }
+            }
+          }
+
+          .card-text {
+            width: 100%;
+            font-size: 14px;
+            color: #999;
+            border-top: 1px solid #a0a0a82f;
+            padding-top: 10px;
+            margin-top: 10px;
+          }
+        }
+
+        .content-article {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: center;
+          cursor: pointer;
+
+          .article-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            .article-preview {
+              width: 200px;
+              height: 48px;
+              /* 高度设置为2行的高度，具体数值根据行高调整 */
+              font-size: 14px;
+              line-height: 24px;
+              /* 行高 */
+              overflow: hidden;
+              text-overflow: ellipsis;
+              display: -webkit-box;
+              -webkit-line-clamp: 2;
+              /* 限制显示的行数为2行 */
+              -webkit-box-orient: vertical;
+              word-wrap: break-word;
+              /* 确保单词在达到指定宽度时换行 */
+              white-space: normal;
+              /* 确保文本在达到指定宽度时换行 */
+            }
+
+            .article-img {
+              width: 48px;
+              height: 48px;
+            }
+          }
+
+          .article-userinfo {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            width: 100%;
+            border-top: 1px solid #a0a0a82f;
+            padding-top: 10px;
+            margin-top: 10px;
+
+            .article-userheader {
+              width: 16px;
+              height: 16px;
+            }
+
+            .article-username {
+              font-size: 14px;
+              color: #191919;
+              margin-left: 5px;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .chat-item-right {
+    flex-direction: row-reverse;
+    margin-top: 24px;
+
+    .avatar {
+      margin-top: 0;
+    }
+
+    .content {
+      align-items: flex-end;
+
+      .content-box {
+        background-color: #3d8af5;
+
+        .content-text {
+          color: #fff;
+        }
+
+        .content-file {
+          width: calc(100% + 28px);
+          min-width: 200px;
+          padding: 14px;
+          box-sizing: border-box;
+          background-color: #fff;
+          margin: -14px;
+        }
+      }
+    }
+  }
+}
+.qutedataObj {
+  margin-top: 6px;
+  padding: 12px 18px;
+  background: #e7e7e7;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #737373;
+  max-width: 60%;
+}
+.qutedata {
+  display: flex;
+  align-items: center;
+  p {
+    line-height: 1.5;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis; /* 在多行情况下可能不起作用 */
+    white-space: pre-wrap; /* 或者根据需要改为 nowrap */
+    display: -webkit-box; /* 必须设置以使 -webkit-line-clamp 生效 */
+  }
+}
+</style>

@@ -1,0 +1,216 @@
+<script setup>
+import { ref, computed, defineProps, defineEmits } from 'vue'
+import { useAsyncData, uploadFile } from '@/api'
+import { ElMessage } from 'element-plus'
+const props = defineProps({
+    reportShow: {
+        type: Boolean,
+        default: false
+    },
+    nowSession: {
+        type: Object,
+    }
+})
+const emit = defineEmits(['update:modelValue'])
+const cancle = async () => {
+    emit('update:reportShow', false)
+}
+const reportList = ref([])
+const reportIndex = ref(null)
+const reportName = ref(null)
+const textarea = ref('')
+const reportClick = async (item, index) => {
+    reportIndex.value = index
+    reportName.value = item
+}
+const isDisabled = computed(() => {
+    return reportName.value && textarea.value
+})
+const getReportList = async () => {
+    const reportReasonRes = await useAsyncData('reportReasonList')
+    reportList.value = reportReasonRes.content.data
+}
+getReportList()
+const submit = async () => {
+    const data = {
+        articleType: props.nowSession.thirdType == 0 ? '3' : '4', // 举报类型 0 社区 1 博客 2评论 3 用户 4群组
+        reportTitle: reportName.value, // 举报标题
+        reportReason: textarea.value,// 举报原因
+        reportImages: imgList.value,// 举报的图片
+        byReportUser: props.nowSession.thirdType == 0 ? props.nowSession.thirdID : '',//被举报的用户ID
+        byReportGroup: props.nowSession.thirdType == 1 ? props.nowSession.thirdID : '',// 被举报的群组id
+    }
+    const reportRes = await useAsyncData('addReport', data)
+    if (reportRes.resultCode == 200) {
+        ElMessage.success(reportRes.resultDesc)
+        setTimeout(() => {
+            cancle()
+        })
+    } else {
+        ElMessage.error(reportRes.resultDesc)
+        setTimeout(() => {
+            cancle()
+        })
+    }
+}
+const imgList = ref([])
+const handleSuccess = async (response) => {
+    imgList.value.push(response.content.thumbnailList[0].fileThumbnailUrl)
+}
+const handleRemove = async (response) => {
+    const index = imgList.value.findIndex(item => item === response.response.content.thumbnailList[0].fileThumbnailUrl)
+    if (index !== -1) {
+        imgList.value.splice(index, 1)
+    }
+}
+const dialogVisible = ref(false)
+const dialogImageUrl = ref('')
+const handlepreview = async (response) => {
+    dialogImageUrl.value = response.response.content.thumbnailList[0].fileThumbnailUrl
+    dialogVisible.value = true
+}
+</script>
+<template>
+    <div class="reportItem">
+        <el-dialog :model-value="reportShow" width="40%" center :show-close="false" @close="cancle">
+            <div class="content">
+                <div class="contentFrientList">
+                    <div class="reportMsgtitle">请选择您投诉的原因：（必选）</div>
+                    <div class="reportItemClass">
+                        <div v-for="(item, index) in reportList" :key="index"
+                            :class="[reportIndex == index ? 'active' : 'reportItemClassItem']"
+                            @click="reportClick(item, index)">
+                            <span>{{ item }}</span>
+                        </div>
+                    </div>
+                    <div class="mb-10">
+                        <el-input v-model="textarea" resize="none" style="height: 150px;" show-word-limit
+                            :maxlength="2000" :minlength="2" type="textarea" placeholder="请填写详细投诉原因：必填（2-1000字）" />
+                    </div>
+                    <div>
+                        <div class="reportImgTitle">请选择投诉的照片</div>
+                        <el-upload :file-list="imgList" action="http://111.193.48.174:8199/v1/user/uploadImageFileBatch"
+                            list-type="picture-card" :on-success="handleSuccess" @remove="handleRemove"
+                            :on-preview="handlepreview">
+                            <el-icon>
+                                <Plus />
+                            </el-icon>
+                        </el-upload>
+                    </div>
+                </div>
+            </div>
+            <span slot="footer" class="dialog-footer">
+                <el-button @click="cancle">取 消</el-button>
+                <el-button type="primary" @click="submit" :disabled="!isDisabled">确 定</el-button>
+            </span>
+
+        </el-dialog>
+        <el-dialog v-model="dialogVisible">
+            <div class="dialogImg">
+                <img w-full :src="dialogImageUrl" alt="Preview Image" v-lazy="dialogImageUrl" />
+            </div>
+        </el-dialog>
+    </div>
+</template>
+<style scoped>
+.dialogImg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mb-10 {
+    margin-bottom: 10px;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+}
+
+.reportMsgtitle {
+    margin-bottom: 10px;
+}
+
+.reportItemClass {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+
+    .reportItemClassItem {
+        padding: 10px;
+        display: flex;
+
+        span {
+            background: #E0E1E2;
+            padding: 10px;
+            border-radius: 8px;
+            color: black;
+        }
+    }
+
+    .active {
+        padding: 10px;
+        display: flex;
+
+        span {
+            background: #3D8AF5;
+            padding: 10px;
+            border-radius: 8px;
+            color: #fff;
+        }
+    }
+}
+
+.reportImgTitle {
+    color: #7F7F7F;
+    margin-bottom: 10px;
+}
+
+.dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.contentList {
+    margin: 35px 0;
+    display: flex;
+    align-items: center;
+
+    img {
+        width: 30px;
+        height: 30px;
+    }
+}
+:deep(.el-icon--close-tip){
+    display: none;
+}
+</style>
+<style>
+.reportItem {
+    ::v-deep .el-dialog {
+        background: #C8C8C8 !important;
+    }
+
+    ::v-deep .el-input__wrapper {
+        border-radius: 15px !important;
+    }
+
+    ::v-deep .el-dialog__header {
+        padding-bottom: 0 !important;
+    }
+
+    ::v-deep .el-checkbox__inner {
+        width: 15px !important;
+        height: 15px !important;
+        margin-right: 10px;
+    }
+
+}
+
+.reportItem textarea.el-textarea__inner {
+    min-height: 0;
+    height: 150px;
+}
+
+</style>

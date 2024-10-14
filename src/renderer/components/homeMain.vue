@@ -1,0 +1,1029 @@
+<script setup>
+import { ref, computed, watch } from "vue";
+import { useAsyncData } from "@/api";
+import { getUserInfo, getState, setState } from "@/store";
+import { Search } from "@element-plus/icons-vue";
+import sessionList from "@/components/sessionList.vue";
+import createChatList from "@/components/createChatList.vue"; // 私聊点击加号创建群聊
+import reportItem from "@/components/reportItem.vue"; // 举报
+import announcement from "@/components/announcement.vue"; // 群公告
+import groupFileList from "@/components/groupFileList.vue"; // 群文件
+import forwardSession from "@/components/forwardSession.vue"; // 转发
+import editor from "@/components/editor.vue";
+import chatList from "@/components/chatList.vue";
+import { useChatStore } from "@/store/pinia";
+import { ElMessageBox, ElMessage } from "element-plus";
+import { updateSessionobj,deleteSessionHistory } from "@/common/utils/ipcRendererEvents.js"
+const chatStore = useChatStore();
+const { ipcRenderer } = window.electron;
+const nowSession = computed(() => {
+  return ref(chatStore.nowSession).value;
+});
+const nowGroup = computed(() => {
+  return ref(chatStore.nowGroup).value;
+});
+const forwardTxt = computed(() => {
+  return ref(chatStore.forwardTxt).value;
+});
+const forwardSessionShow = ref(false)
+const forwardSessionContent = ref({})
+watch(
+  () => forwardTxt.value,
+  (newText) => {
+   if(newText.msgContent){
+    forwardSessionShow.value = true
+    forwardSessionContent.value = newText
+   }
+  }
+);
+watch(nowSession, async (newValue, oldValue) => {
+  moredrawer.value = false
+  forwardSessionContent.value={}
+  if (JSON.stringify(newValue) === "{}") {
+    return false;
+  }
+  const userInfo = await getUserInfo();
+  // 在这里可以执行你想要的逻辑
+  if (newValue.thirdType === 0) {
+    const chatList = await ipcRenderer.invoke("getChat", newValue.thirdID);
+    chatList.forEach((item) => {
+      item.avatar =
+        item.msgBelong === 1 ? newValue.sessionPic : userInfo.userHeadUrl;
+      item.nickName =
+        item.msgBelong === 1 ? newValue.sessionName : userInfo.userName;
+    });
+    chatStore.setChatList(chatList);
+  } else if (newValue.thirdType === 1) {
+    const chatList = await ipcRenderer.invoke("getGroupChat", newValue.thirdID);
+    const promises = chatList.map(async (item) => {
+      const groupUserInfo = await ipcRenderer.invoke(
+        "getGroupUserInfo",
+        item.senderID,
+        newValue.thirdID
+      );
+      if (groupUserInfo.length > 0) {
+        item.avatar =
+          item.msgBelong === 1
+            ? groupUserInfo[0].userHeadUrl
+            : userInfo.userHeadUrl;
+        item.nickName =
+          item.msgBelong === 1 ? groupUserInfo[0].userNick : userInfo.userName;
+      }
+      return item;
+    });
+    const processedChatList = await Promise.all(promises);
+    chatStore.setChatList(processedChatList);
+  }
+});
+
+//窗口可拖动
+const isDragging = ref(false);
+const dragBarwidth = ref(2);
+const startX = ref(0);
+const startWidth = ref(0);
+const sidebarWidth = ref(282);
+const startDrag = (event) => {
+  isDragging.value = true;
+  startX.value = event.pageX || event.touches[0].pageX;
+  startWidth.value = sidebarWidth.value;
+
+  document.addEventListener("mousemove", doDrag, { passive: true });
+  document.addEventListener("touchmove", doDrag, { passive: true });
+  document.addEventListener("mouseup", stopDrag, { passive: true });
+  document.addEventListener("touchend", stopDrag, { passive: true });
+};
+const doDrag = (event) => {
+  if (isDragging.value) {
+    document.body.style.cursor =
+      'url("../../assets/images/svg/cursor-left-right.svg") 16 16,move';
+    const pageX = event.pageX || event.touches[0].pageX;
+    const offset = startX.value - pageX;
+    startWidth.value - offset > 400
+      ? (sidebarWidth.value = 400)
+      : (sidebarWidth.value = Math.max(220, startWidth.value - offset));
+  }
+};
+const stopDrag = () => {
+  isDragging.value = false;
+  document.body.style.cursor = "default";
+  document.removeEventListener("mousemove", doDrag);
+  document.removeEventListener("touchmove", doDrag);
+  document.removeEventListener("mouseup", stopDrag);
+  document.removeEventListener("touchend", stopDrag);
+};
+
+// 右侧公告展示
+const groupLog = ref([]); // 群名称下的公告展示
+const groupDetail = ref({
+  groupType:false,
+}) //群详情
+const sessionGG = async () => {
+ if(nowSession.value.thirdType == 1){
+  const userInfo = await getUserInfo();
+  const reData = {
+    userId: userInfo.id,
+    groupId: nowSession.value.thirdID,
+  };
+  try{
+    // 获取群详情
+    const groupInfo = await useAsyncData('groupGroupInfo',reData)
+    if(groupInfo.resultCode == 200){
+      groupDetail.value.groupType = true 
+      // 获取群公告列表
+      const getGroupNotice = await useAsyncData("getGroupNotice", reData);
+      groupLog.value = getGroupNotice.content?.data;
+    }
+    else{
+      // groupDetail.value.groupType = false
+      groupDetail.value.groupType = false
+      groupLog.value = []
+    }
+  }catch{
+  }
+  return
+ }else{
+  groupDetail.value.groupType = true
+ }
+};
+sessionGG();
+
+const moredrawer = ref(false);
+const searchGroupName = ref("");
+const moredrawerObj = ref({});
+const typeShow = ref(false); //群好友列表展开收缩状态
+
+const userInfoMsg = ref({});
+const showMore = async () => {
+  moredrawerObj.value = {
+    userList: [],
+    groupNoticeLog: {
+      noticeContent: "",
+    },
+    isGroupMaster:false
+  };
+  searchGroupName.value = ""; // 清空筛选条件的值
+  const userInfo = await getUserInfo();
+  userInfoMsg.value = userInfo;
+  // 先判断群聊还是单聊，然后根据thirdID从store中获取fiendList或者groupList信息
+  if (nowSession.value.thirdType === 1) {
+    //群聊
+    // 查询群详情
+    const reData = {
+      userId: userInfo.id,
+      groupId: nowSession.value.thirdID,
+    };
+    const groupInfoObj = await useAsyncData("groupGroupInfo", reData);
+    moredrawerObj.value = groupInfoObj.content.groupInfo;
+    if (moredrawerObj.value.groupUserId === userInfo.id) {
+      moredrawerObj.value.isGroupMaster = true;
+    } else {
+      moredrawerObj.value.isGroupMaster = false;
+    }
+  } else if (nowSession.value.thirdType === 0) {
+    // moredrawerObj.value = userInfo
+    //单聊
+    // moredrawerObj.value.userList = [
+    //   {
+    //     userHeadUrl:'',
+    //     userNick:''
+    //   }
+    // ]
+  }
+  moredrawer.value = true;
+};
+
+const changeGroupUserSetting = async () => {
+  const userInfo = await getUserInfo();
+  const reData = {
+    userId: userInfo.id,
+    groupId: nowSession.value.thirdID,
+    disturbSetting: moredrawerObj.value.disturbSetting ? 1 : 0,
+    isTopChat: moredrawerObj.value.isTopChat ? 1 : 0,
+    isShowCard: 1,
+  };
+  const groupUpdateUserSettingObj = await useAsyncData(
+    "groupUpdateUserSetting",
+    reData
+  );
+};
+const changeGroupSetting = async () => {
+  const userInfo = await getUserInfo();
+  const reData = {
+    userId: userInfo.id,
+    groupId: nowSession.value.thirdID,
+    groupUserReport: moredrawerObj.value.groupUserReport ? 1 : 0,
+  };
+  const groupUpdateGroupSettingObj = await useAsyncData(
+    "groupUpdateGroupSetting",
+    reData
+  );
+};
+// 点击群聊天或私聊加号
+const addFriendShow = ref(false);
+const mutualFriend = ref([]);
+const addFrientType = ref(0) // 0是群聊添加群成员 1踢群人员
+const addFriendClcik = async (val,num) => {
+  addFrientType.value = num
+  if (val == 1) {
+    // 群聊
+    mutualFriend.value = moredrawerObj.value.userList;
+  }
+  moredrawer.value = false;
+  addFriendShow.value = true;
+};
+// 黑名单
+const addblackClick = async () => {
+  moredrawer.value = false;
+  ElMessageBox.confirm("加入黑名单，你将不再收到对方消息", "加入黑名单", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+  }).then(async () => {
+    const userInfo = await getUserInfo();
+    const reData = {
+      userId: userInfo.id,
+      friendUserId: nowSession.value.thirdID,
+    };
+    const groupInfoObj = await useAsyncData("addBlackList", reData);
+    if (groupInfoObj.resultCode == 200) {
+      ElMessage({
+        message: groupInfoObj.resultDesc,
+        type: "success",
+      });
+    } else {
+      ElMessage({
+        message: groupInfoObj.resultDesc,
+        type: "warning",
+      });
+    }
+  });
+};
+// 举报
+const reportShow = ref(false);
+const reportclcik = async () => {
+  moredrawer.value = false;
+  reportShow.value = true;
+};
+// 清空聊天记录
+function clearMsg() {
+  moredrawer.value = false;
+  ElMessageBox.confirm("您确定要清空聊天记录吗", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+  }).then(() => {
+    deleteSessionHistory(nowSession.value.thirdID)
+    // ElMessage({
+    //   type: "success",
+    //   message: "删除成功",
+    // });
+  });
+}
+// 退出群聊
+const exitChat = async () => {
+  moredrawer.value = false;
+  const userInfo = await getUserInfo();
+  const msg = ref("您确定要退出群聊组吗？");
+  if (moredrawerObj.value.isGroupMaster) {
+    msg.value = "解散群聊后，群成员和群主将被移除群聊";
+  }
+  ElMessageBox.confirm(msg.value, {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+  }).then(async () => {
+    // 群主
+    const data = {
+      userId: userInfo.id,
+      groupId: nowSession.value.thirdID,
+    };
+    if (moredrawerObj.value.isGroupMaster) {
+      const editRespones = await useAsyncData("dissGroup", data);
+    } else {
+      const editRespones = await useAsyncData("signOutGroup", data);
+    }
+  });
+};
+// 群公告
+const announcementShow = ref(false);
+function announcementClick() {
+  moredrawer.value = false;
+  announcementShow.value = true;
+}
+const filteredList = computed(() => {
+  return moredrawerObj.value.userList.filter((item) => {
+    return item.userNick
+      .toLowerCase()
+      .includes(searchGroupName.value.toLowerCase());
+  });
+});
+//
+const inputMarkName = ref(false);
+//好友列表
+const friendList = ref([]);
+const updateFriendMarkName = async () => {
+  inputMarkName.value = false;
+  const userInfo = await getUserInfo();
+  const updateRepones = await useAsyncData("updateGroupName", {
+    userId: userInfo.id,
+    groupId: nowSession.value.thirdID,
+    groupName: nowSession.value.sessionName,
+  });
+  const groupListObj = await getState("groupList");
+  groupListObj.forEach(ele => {
+  const targetId = nowSession.value.thirdID;
+  const sessionName = nowSession.value.sessionName;
+  ele.data = ele.data.map(item => {
+    if (item.id === targetId) {
+      return { ...item, groupName: sessionName };
+    }
+    return item;
+    });
+  });
+  setState(groupListObj,'groupList')
+  updateSessionobj(nowSession.value)
+};
+//修改群名称
+const toggleMarkNameInput = async (event) => {
+  if (moredrawerObj.value.isGroupMaster) {
+    inputMarkName.value = true;
+  } else {
+    ElMessageBox.confirm("当前群聊仅群主/群管理可修改群聊名称", {
+      confirmButtonText: "我知道了",
+      showCancelButton: false,
+    }).then(async () => {
+
+    });
+  }
+};
+// 群列表点击联系人头像
+const showCard = async (event, id) => {
+  const userInfo = await getUserInfo();
+  if (userInfo.id === id) {
+    return false
+  }
+  const friendListObj = await getState('fiendList')
+  const friend = friendListObj.flatMap(friend => friend.data).find(item => item.userId === id);
+  if (friend) {
+    const userInfoCardObj = {
+      show: true,
+      x: event.pageX-300,
+      y: event.pageY,
+      userInfo: {
+        isFriend: true,
+        ...friend
+      }
+    }
+    chatStore.setUserInfoCard(userInfoCardObj)
+  } else {
+    const reData = {
+      userId: id
+    }
+    let userUserInfoObj = await useAsyncData('userUserInfo', reData)
+    if (userUserInfoObj.resultCode === '200') {
+      const userInfoCardObj = {
+        show: true,
+        x: event.pageX-300,
+        y: event.pageY,
+        userInfo: {
+          isFriend: false,
+          ...userUserInfoObj.content.data
+        }
+      }
+      chatStore.setUserInfoCard(userInfoCardObj)
+    }
+  }
+}
+// 群文件
+const groupFileShow = ref(false)
+const groupFileClick = async () => {
+  moredrawer.value = false;
+  groupFileShow.value = true;
+};
+const isShow = computed(()=>{
+ if(!typeShow.value && moredrawerObj.value.isGroupMaster){
+    return 18
+  }else if(!typeShow.value && !moredrawerObj.value.isGroupMaster){
+    return 19
+  }
+})
+</script>
+<template>
+  <div class="homemain">
+    <div class="sidebar" :style="{ width: `${sidebarWidth}px` }">
+      <sessionList @getList="sessionGG" />
+    </div>
+    <div
+      class="drag-bar"
+      @mousedown="startDrag"
+      @touchstart="startDrag"
+      :style="{ width: `${dragBarwidth}px` }"
+    ></div>
+    <div
+      class="main"
+      :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }"
+    >
+      <div class="nochat" v-if="!nowSession.ID"></div>
+      <div class="main-box" v-else>
+        <div class="main-box-top">
+          <div class="disFix">
+            <p class="main-box-top-title" @click="showMore">
+              {{ nowSession.sessionName }}
+            </p>
+            <p
+              class="main-box-top-count"
+              v-if="
+                nowSession.thirdType === 1 && nowGroup?.groupCurrenPersonNum
+              "
+            >
+              （{{nowGroup?.groupCurrenPersonNum }}）
+            </p>
+            <img
+              src="../assets/images/icon_more.png"
+              alt=""
+              class="icon_more"
+              @click="showMore"
+            />
+          </div>
+          <el-tooltip
+            effect="tooltip_customized"
+            placement="bottom"
+            popper-class="sub-poper-class"
+            v-if="nowSession.thirdType === 1"
+          >
+            <div class="notice">
+              <div
+                style="background: #fff"
+                v-for="(item, index) in groupLog"
+                :key="index"
+                v-show="index < 1"
+              >
+                <img src="../assets/images/icon@2x.png" alt="" />
+                <span class="noticeMsg">
+                  {{ item.groupNotice.replace(/\\n/g, "\n") }}</span
+                >
+                <span class="sumNotice">共{{ groupLog.length }}条</span>
+              </div>
+            </div>
+            <template #content>
+              <div class="notice" style="margin-bottom: 10px">
+                <div
+                  v-for="(item, index) in groupLog"
+                  :key="index"
+                  class="tipItem"
+                >
+                  <img src="../assets/images/icon@2x.png" alt="" />
+                  <span> {{ item.groupNotice.replace(/\\n/g, "\n") }}</span>
+                </div>
+              </div>
+            </template>
+          </el-tooltip>
+        </div>
+        <div class="main-box-content">
+          <chat-list></chat-list>
+        </div>
+        <editor :groupDetail="groupDetail"></editor>
+      </div>
+    </div>
+    <el-drawer
+      v-model="moredrawer"
+      size="300px"
+      :show-close="false"
+      :with-header="false"
+      @close="typeShow = false"
+    >
+      <div class="moredrawer">
+        <div class="moredrawer-input">
+          <el-input
+            class="moredrawer-top-search"
+            v-model="searchGroupName"
+            placeholder="搜索群成员"
+            :prefix-icon="Search"
+            v-if="nowSession.thirdType === 1"
+          />
+        </div>
+        <div class="moredrawer-top">
+         
+          <ul class="moredrawer-userlist">
+            <!-- 加上添加按钮显示20个 初始展示20个 查看更多全部展示 -->
+            <li
+              v-for="(item, index) in filteredList"
+              v-show="typeShow ?true:index < isShow"
+              :key="index"
+              @click="showCard($event,item.userId)"
+            >
+              <img :src="item.userHeadUrl" alt="" />
+              <span>{{ item.userNick }}</span>
+            </li>
+            <!-- isGroupMaster是否群主 -->
+            <!-- groupUserReport 是否需要审核 -->
+            <!-- thirdType 好友类型  0单聊   1群聊 -->
+            <!-- v-if="moredrawerObj.isGroupMaster || !moredrawerObj.groupUserReport || nowSession.thirdType === 0" -->
+            <li class="add" v-if="nowSession.thirdType == 0">
+              <img :src="nowSession.sessionPic" alt="" />
+              <span>{{ nowSession.sessionName }}</span>
+            </li>
+            <li class="add" @click="addFriendClcik(nowSession.thirdType, 0)">
+              <img src="../assets/images/icon_add.png" alt="" style="border: 1px dashed #b3b3b3;" />
+              <span>添加</span>
+            </li>
+            <li
+              class="add"
+              @click="addFriendClcik(nowSession.thirdType, 1)"
+              v-if="moredrawerObj.isGroupMaster"
+             
+            >
+              <img
+                src="../assets/images/sc@2x.png"
+                alt=""
+                style="border: none; width: 37px; height: 37px"
+              />
+              <span>删除</span>
+            </li>
+            <!-- 如果是展开并且是群聊并且长度小于19并且没有在搜索的时候 -->
+            <div
+              class="viewMore"
+              v-if="
+                !typeShow &&
+                nowSession.thirdType === 1 &&
+                moredrawerObj.userList.length > 19 &&
+                !searchGroupName
+              "
+              @click="typeShow = true"
+            >
+              查看更多>
+            </div>
+          </ul>
+          <div class="moredrawer-top-box">
+            <div v-if="nowSession.thirdType === 1">
+              <div>
+                <p class="top-box-title">群聊名称</p>
+              </div>
+              <div style="justify-content: flex-end;">
+                <p
+                  @click="toggleMarkNameInput"
+                  v-if="!inputMarkName"
+                  class="seesionName"
+                >
+                  {{ nowSession.sessionName }}
+                </p>
+                <el-input
+                  v-else
+                  v-model="nowSession.sessionName"
+                  placeholder="请输入备注"
+                  class="remark-input"
+                  style="width: 100%;"
+                  @blur="updateFriendMarkName"
+                />
+              </div>
+            </div>
+            <div v-if="nowSession.thirdType === 1" @click="announcementClick()">
+              <div style="overflow: hidden">
+                <p class="top-box-title">群公告</p>
+                <p
+                  class="top-box-content"
+                  v-if="!moredrawerObj.groupNoticeLog.noticeContent"
+                >
+                  群主未设置
+                </p>
+                <p class="top-box-content" v-else>
+                  {{
+                    moredrawerObj.groupNoticeLog.noticeContent.replace(
+                      /\\n/g,
+                      "\n"
+                    )
+                  }}
+                </p>
+              </div>
+              <img src="../assets/images/icon_arrow.png" alt="" />
+            </div>
+            <div v-if="nowSession.thirdType === 1" @click="groupFileClick">
+              <div>
+                <p class="top-box-title">群文件</p>
+              </div>
+              <img src="../assets/images/icon_arrow.png" alt="" />
+            </div>
+            <div @click="reportclcik">
+              <div>
+                <p class="top-box-title">举报</p>
+              </div>
+              <img src="../assets/images/icon_arrow.png" alt="" />
+            </div>
+            <div @click="addblackClick" v-if="nowSession.thirdType !== 1">
+              <div>
+                <p class="top-box-title">黑名单</p>
+              </div>
+              <img src="../assets/images/icon_arrow.png" alt="" />
+            </div>
+          </div>
+          <div class="moredrawer-top-box">
+            <div>
+              <div>
+                <p class="top-box-title">置顶聊天</p>
+              </div>
+              <el-switch
+                v-model="moredrawerObj.isTopChat"
+                style="--el-switch-on-color: #13ce66"
+                @change="changeGroupUserSetting"
+              />
+            </div>
+            <div>
+              <div>
+                <p class="top-box-title">消息免打扰</p>
+              </div>
+              <el-switch
+                v-model="moredrawerObj.disturbSetting"
+                style="--el-switch-on-color: #13ce66"
+                @change="changeGroupUserSetting"
+              />
+            </div>
+            <!-- <div
+              v-if="moredrawerObj.isGroupMaster && nowSession.thirdType === 1"
+            >
+              <div>
+                <p class="top-box-title">成员入群审核</p>
+              </div>
+              <el-switch
+                v-model="moredrawerObj.groupUserReport"
+                style="--el-switch-on-color: #13ce66"
+                @change="changeGroupSetting"
+              />
+            </div> -->
+          </div>
+        </div>
+        <p class="moredrawer-btn" @click="clearMsg()">清空聊天记录</p>
+        <p
+          class="moredrawer-btn"
+          v-if="nowSession.thirdType === 1"
+          @click="exitChat()"
+        >
+          {{ moredrawerObj.isGroupMaster ? "解散群聊" : "退出群聊" }}
+        </p>
+      </div>
+    </el-drawer>
+    <!-- 私聊点击加号 创建群聊 -->
+    <createChatList
+      v-if="addFriendShow"
+      v-model:addFriendShow="addFriendShow"
+      :mutualFriend="mutualFriend"
+      :thirdType="nowSession.thirdType"
+      :nowSession="nowSession"
+      :addFrientType="addFrientType"
+      :filteredList="moredrawerObj.userList"
+    ></createChatList>
+    <!-- 举报投诉 -->
+    <reportItem
+      v-if="reportShow"
+      v-model:reportShow="reportShow"
+      :nowSession="nowSession"
+    ></reportItem>
+    <!-- 群公告 -->
+    <announcement
+      v-if="announcementShow"
+      v-model:announcementShow="announcementShow"
+      :nowSession="nowSession"
+      :userInfoMsg="userInfoMsg"
+      :isGroupMaster="moredrawerObj.isGroupMaster"
+    ></announcement>
+    <!-- 群文件 -->
+    <groupFileList v-if="groupFileShow" v-model:groupFileShow="groupFileShow" :nowSession="nowSession"></groupFileList>
+    <!-- 转发 -->
+    <forwardSession v-if="forwardSessionShow" v-model:forwardSessionShow="forwardSessionShow" :forwardSessionContent="forwardSessionContent"></forwardSession>
+  </div>
+</template>
+<style scoped>
+.homemain {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: calc(100% - 64px);
+  height: 100%;
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    max-width: 400px;
+    height: 100%;
+    background-color: #f7f7f7;
+    overflow-y: scroll;
+
+    /* .sidebar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 12px;
+      box-sizing: border-box;
+
+      .el-icon-menu {
+        width: 1.5em;
+        height: 1.5em;
+        cursor: pointer;
+      }
+    } */
+  }
+
+  .drag-bar {
+    width: 1px;
+    height: 100%;
+    background-color: #e0e0e0;
+    cursor:
+      url("../../assets/images/svg/cursor-left-right.svg") 16 16,
+      move;
+  }
+
+  .main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-overflow: ellipsis;
+    /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
+    white-space: nowrap;
+    /*让文字不换行*/
+    overflow: hidden;
+
+    /*超出要隐藏*/
+    .nochat {
+      width: 128px;
+      height: 128px;
+      background: url(../assets/images/logo2.png) no-repeat;
+      background-size: 100%;
+    }
+
+    .main-box {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      .moredrawer-top-search {
+        position: sticky;
+        top: 0;
+      }
+      .main-box-top {
+        width: 100%;
+        /* height: 66px; */
+        background-color: #f3f3f3;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        /* align-items: center; */
+        justify-content: flex-start;
+        padding-left: 27px;
+        position: relative;
+        flex-direction: column;
+        padding: 25px 0 9px 25px;
+
+        .main-box-top-title {
+          line-height: 22px;
+          font-weight: 500;
+          font-size: 18px;
+          color: #1a1a1a;
+          max-width: 300px;
+          text-overflow: ellipsis;
+          /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
+          white-space: nowrap;
+          /*让文字不换行*/
+          overflow: hidden;
+          /*超出要隐藏*/
+        }
+
+        .main-box-top-count {
+          font-weight: 500;
+          font-size: 17px;
+          color: #1a1a1a;
+        }
+
+        .icon_more {
+          width: 24px;
+          height: 24px;
+          margin-left: auto;
+          margin-right: 30px;
+          cursor: pointer;
+        }
+      }
+
+      .main-box-content {
+        width: 100%;
+        height: calc(100% - 240px);
+        overflow-y: scroll;
+        background-color: #f3f3f3;
+      }
+    }
+  }
+
+  .moredrawer {
+    width: 100%;
+    /* overflow-x: hidden; */
+    .moredrawer-input{
+      padding: 20px 18px 0;
+      box-sizing: border-box;
+      background: #fff;
+      position: sticky;
+      top: 0;
+    }
+    .moredrawer-top {
+      padding: 0px 18px 20px; 
+      box-sizing: border-box;
+      .moredrawer-userlist {
+        width: 100%;
+
+        padding: 20px 13px 0;
+        /* box-sizing: border-box; */
+        border-bottom: 1px solid #ebebeb;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+
+        li {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          width: 40px;
+          margin-right: 26px;
+          margin-bottom: 17px;
+
+          img {
+            width: 33px;
+            height: 33px;
+            border-radius: 18px;
+          }
+
+          span {
+            display: inline-block;
+            width: 65px;
+            text-align: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 14px;
+            color: #7f7f7f;
+            margin-top: 8px;
+            padding-bottom: 2px;
+          }
+        }
+
+        li:nth-child(4n) {
+          margin-right: 0;
+        }
+
+        li.add {
+          img {
+            
+            border-radius: 10px;
+          }
+        }
+      }
+
+      .moredrawer-top-box {
+        width: 100%;
+        padding: 12px 0;
+        border-bottom: 1px solid #ebebeb;
+
+        div {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 10px 0;
+          overflow: hidden;
+          div {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 0;
+            flex-grow: 0;
+            flex-shrink: 0;
+            .top-box-title {
+              font-weight: 600;
+              font-size: 14px;
+              color: #191919;
+            }
+            .seesionName{
+              margin-left: 10px;
+              white-space: nowrap;
+              /* 确保文本在一行内显示 */
+              overflow: hidden;
+              /* 超出部分隐藏 */
+              text-overflow: ellipsis;
+              font-size: 14px;
+              color: #7f7f7f;
+              text-align: right;
+              flex: 1;
+            }
+            .top-box-content {
+              font-weight: 400;
+              font-size: 14px;
+              color: #7f7f7f;
+              margin-top: 9px;
+              white-space: nowrap;
+              /* 确保文本在一行内显示 */
+              overflow: hidden;
+              /* 超出部分隐藏 */
+              text-overflow: ellipsis;
+              /* 使用省略号表示文本溢出 */
+            }
+          }
+
+          img {
+            width: 20px;
+            height: 20px;
+          }
+        }
+      }
+
+      .moredrawer-top-box:last-child {
+        border-bottom: none;
+      }
+    }
+
+    .moredrawer-btn {
+      width: 100%;
+      font-size: 14px;
+      color: #e55e58;
+      text-align: center;
+      line-height: 56px;
+      border-top: 1px solid #ebebeb;
+    }
+  }
+
+  .viewMore {
+    width: 100%;
+    font-weight: 400;
+    font-size: 14px;
+    color: #7f7f7f;
+    padding-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.disFix {
+  display: flex;
+}
+
+.notice {
+  border-radius: 4px;
+  width: 300px;
+  max-height: 300px;
+  overflow-y: scroll;
+
+  div {
+    display: flex;
+    padding: 8px 12px;
+    background: #dadada;
+    align-items: center;
+    font-weight: 400;
+    font-size: 13px;
+    color: #9e9e9e;
+
+    .noticeMsg {
+      white-space: nowrap;
+      /* 确保文本在一行内显示 */
+      overflow: hidden;
+      /* 超出部分隐藏 */
+      text-overflow: ellipsis;
+      /* 使用省略号表示文本溢出 */
+    }
+
+    img {
+      width: 18px;
+      height: 18px;
+      margin-right: 10px;
+    }
+  }
+
+  .sumNotice {
+    margin-left: auto;
+  }
+
+  .tipItem {
+    background: #fff;
+    border-radius: 4px;
+    margin-top: 10px;
+
+    span {
+      white-space: nowrap;
+      /* 确保文本在一行内显示 */
+      overflow: hidden;
+      /* 超出部分隐藏 */
+      text-overflow: ellipsis;
+      /* 使用省略号表示文本溢出 */
+    }
+  }
+}
+</style>
+<style>
+.el-popper.is-tooltip_customized {
+  background: #f3f3f3;
+  border-radius: 12px;
+  box-shadow: 0 0 6px 1px #b0b0b0;
+  margin-left: 10px;
+}
+
+.el-popper.is-tooltip_customized .el-popper__arrow::before {
+  border: 1px solid #c4c1c1;
+  background: #f3f3f3;
+}
+</style>

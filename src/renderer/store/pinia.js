@@ -1,0 +1,146 @@
+// store.js
+import { el } from "element-plus/es/locales.mjs";
+import { defineStore } from "pinia";
+export const useChatStore = defineStore({
+  id: "SimiTalk",
+  state: () => ({
+    sessionList: [],
+    chatList: [],
+    nowSession: {}, //当前选择的会话
+    nowGroup: {}, //当前选择的群组，用于获取群组成员头像和名称
+    navInd: 1, //当前的导航栏索引
+    contextMenu: {
+      //聊天记录右键菜单是否展示和坐标
+      show: false,
+      x: 0,
+      y: 0,
+    },
+    chatItem: {}, //聊天框右键时选中的聊天记录
+    friendRequestNum: 0, //好友请求数量
+    historyEmoji: [], //历史表情
+    withdrawText: "", //重新编辑内容
+    userInfoCard: {
+      //用户信息卡片
+      show: false, //是否展示
+      x: 0, //坐标
+      y: 0,
+      userInfo: {}, //用户信息
+    },
+    voiceObj: {
+      isPlay: false, //是否播放
+      voiceUrl: "", //语音地址
+      voiceTime: 0, //语音时长
+    },
+    voiceClientMsgID: "", //语音消息clientMsgID
+    quoteContent: {}, // 引用消息
+    forwardTxt: {}, // 转发消息
+  }),
+  getters: {
+    unreadNumber() {
+      return this.sessionList.reduce((acc, cur) => {
+        return acc + cur.unreadNum;
+      }, 0);
+    },
+  },
+  actions: {
+    setSessionList(list) {
+      list.forEach((ele) => {
+        ele.sessionContent = ele.sessionContent.replace(/\*\\n/g, "");
+      });
+      this.sessionList = list;
+    },
+    setChatList(list) {
+      // 如果返回的消息类型🈶换行需把*\n转为换行标签
+      const msgMap = new Map();
+      // 遍历 list，填充 msgMap
+      list.forEach(firstObj => {
+        if (firstObj.clientMsgID && firstObj.msgContent) {
+          msgMap.set(firstObj.clientMsgID, firstObj.msgContent);
+        }
+      });
+      // 遍历 list 处理消息
+      list.forEach(ele => {
+        // 处理 msgType 为 0 的消息
+        if (ele.msgType === 0 && ele.msgBelong === 1) {
+          ele.msgContent = ele.msgContent.replace(/\*\\n/g, "<br/>");
+        }
+      
+        // 处理 msgType 为 25 的消息
+        if (ele.msgType === 25 && ele.quoteData) {
+          const quotedMsgContent = msgMap.get(ele.quoteData._id);
+          if (quotedMsgContent) {
+            ele.qutamsg = quotedMsgContent; // 如果找到对应的消息内容
+          } else {
+            ele.qutamsg = '该消息可能被删除或撤回'; // 如果没有找到
+          }
+        }
+      });
+      this.chatList = list;
+    },
+    setNowSession(item) {
+      this.nowSession = item;
+    },
+    setNowGroup(item) {
+      this.nowGroup = item;
+    },
+    setNavInd(ind) {
+      this.navInd = ind;
+    },
+    setContextMenu(item) {
+      this.contextMenu = item;
+    },
+    setChatItem(item) {
+      this.chatItem = item;
+    },
+    setFriendRequestNum(num) {
+      this.friendRequestNum = num;
+    },
+    clearPinia() {
+      this.sessionList = [];
+      this.chatList = [];
+      this.nowSession = {};
+      this.nowGroup = {};
+      this.navInd = 1;
+    },
+    setHistoryEmoji(emoji) {
+      const existingIndex = this.historyEmoji.indexOf(emoji);
+      if (existingIndex !== -1) {
+        this.historyEmoji.splice(existingIndex, 1);
+      }
+      if (this.historyEmoji.length >= 12) {
+        this.historyEmoji.shift();
+      }
+      this.historyEmoji.push(emoji);
+    },
+    setWithdrawText(text) {
+      this.withdrawText = text;
+    },
+    setUserInfoCard(item) {
+      this.userInfoCard = item;
+    },
+    setVoiceObj(item) {
+      this.voiceObj = item;
+    },
+    setVoiceClientMsgID(id) {
+      this.voiceClientMsgID = id;
+    },
+    // 引用消息
+    setQuoteContent(msg) {
+      console.log(msg,'123')
+      this.quoteContent = {};
+      if (msg.msgContent && msg.msgContent) {
+        msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
+        this.quoteContent = msg;
+      }
+    },
+    // 转发消息处理
+    setForwardText(msg) {
+      if (msg.msgContent) {
+        msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
+        this.forwardTxt = msg;
+      } else {
+        this.forwardTxt = {};
+      }
+    },
+  },
+});

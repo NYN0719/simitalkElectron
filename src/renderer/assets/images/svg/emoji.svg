@@ -1,0 +1,22 @@
+<svg id="ic_emoji" xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44">
+  <defs>
+    <style>
+      .cls-1, .cls-3 {
+        fill: none;
+        stroke: #494949;
+        stroke-width: 2px;
+      }
+
+      .cls-2 {
+        fill: #494949;
+      }
+
+      .cls-2, .cls-3 {
+        fill-rule: evenodd;
+      }
+    </style>
+  </defs>
+  <circle id="椭圆_27" data-name="椭圆 27" class="cls-1" cx="22" cy="22" r="19"/>
+  <path id="椭圆_28" data-name="椭圆 28" class="cls-2" d="M14.5,13A2.5,2.5,0,1,1,12,15.5,2.5,2.5,0,0,1,14.5,13Zm15,0A2.5,2.5,0,1,1,27,15.5,2.5,2.5,0,0,1,29.5,13Z"/>
+  <path id="椭圆_29" data-name="椭圆 29" class="cls-3" d="M33.45,22c0.029,0.33.05,0.662,0.05,1a11.5,11.5,0,0,1-23,0c0-.338.022-0.67,0.05-1h22.9Z"/>
+</svg>

@@ -1,0 +1,212 @@
+import { app,dialog,ipcMain } from 'electron'
+import path from 'path'
+import fs from 'fs'
+import https from  'https'
+import { myWindow } from './index'
+import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
+import { updateSessionToTable,insertOrReplaceSessionToTable,deleteSessionFromTable } from './SQLite/sessionSQLiteManager'
+import { sendSessionData } from './handleMessage/session'
+import changeFileState from './handleMessage/changeFileState'
+import { createChatTable,deleteChatFromTable } from './SQLite/chatSQLiteManager'
+import { createGroupChatTable,deleteGroupChatFromTable } from './SQLite/groupChatSQLiteManager'
+import { downloadFile,saveImageByBase64,openFile } from './utils'
+import { getChat,getGroupChat,getGroupUserInfo } from './getSqlData'
+import { createWebSocket,Offline } from './socket'
+import { updateState, getState } from './ele-store'
+import { initDB,closeDB } from './SQLite/SQLiteUtils'
+function notifyRenderer(methodName,data){
+  myWindow.webContents.send(methodName, data);
+}
+
+function getGroupInfo(groupId){
+  return new Promise((resolve, reject) => {
+    notifyRenderer('getGroupInfo', groupId);
+    ipcMain.on('groupInfoResult', (event, args) => {
+      resolve(args)
+    })
+  })
+}
+
+
+async function createFriendTables(event,friendList){  
+  // 提取并扁平化所有用户ID
+  const userIds = friendList.flatMap(group => {
+    if (!group || !Array.isArray(group.data) || group.data.length === 0) {
+      return []; // 处理空或无效的group.data
+    }
+    return group.data.map(friend => friend.userId);
+  });
+
+  if (userIds.length === 0) {
+    console.log('no userIds'); // 处理空userIds数组
+    return; // 提前退出，如果没有任何用户ID
+  }
+
+  try {
+    // 使用Promise.all并行处理所有用户ID的创建聊天表任务
+    await Promise.all(userIds.map(userId => createChatTable(userId)));
+  } catch (error) {
+    // 捕获并处理任何在创建聊天表过程中发生的错误
+    console.error('userIds==>error:', error);
+  }
+}
+
+async function createGroupTables(event,groupList){
+  // 提取并扁平化所有群ID
+  const groupIds = groupList.flatMap(group => {
+    if (!group || !Array.isArray(group.data) || group.data.length === 0) {
+      return []; // 处理空或无效的group.data
+    }
+    return group.data.map(group => group.id);
+  });
+
+  if (groupIds.length === 0) {
+    console.log('no groupIds。'); // 处理空groupIds数组
+    return; // 提前退出，如果没有任何用户ID
+  }
+
+  try {
+    // 使用Promise.all并行处理所有用户ID的创建聊天表任务
+    await Promise.all(groupIds.map(groupId => createGroupChatTable(groupId)));
+  } catch (error) {
+    // 捕获并处理任何在创建聊天表过程中发生的错误
+    console.error('groupIds==>error:', error);
+  }
+}
+
+function sendRefreshToken(data){
+  return new Promise((resolve, reject) => {
+    notifyRenderer('refreshToken',{})
+    ipcMain.on('refreshTokenResult', () => {
+      resolve(data)
+    })
+  })
+}
+
+ipcMain.on('setGroupUser', async (event, args) => {
+  const setGroupUserResult = await insertOrReplaceGroupUserToTable(args)
+})
+
+ipcMain.on('changeSessionTable',(event,args)=>{
+  updateSessionToTable(args).then((res)=>{
+    if(res.type === 1){
+      sendSessionData()
+    }
+  })
+})
+
+ipcMain.on('insertOrReplaceSessionToTable',(event,args)=>{
+  insertOrReplaceSessionToTable(args).then((res)=>{
+    if(res.type === 1){
+      sendSessionData()
+    }
+  })
+})
+
+ipcMain.on('createFriendTables', createFriendTables)
+ipcMain.on('createGroupTables', createGroupTables)
+
+ipcMain.handle('download-file', async (event, fileUrl) => {
+  const path = await downloadFile(fileUrl)
+  return path
+});
+
+ipcMain.handle('save-image-by-base64', async (event, base64) => {
+  const reData = await saveImageByBase64(base64)
+  console.log(reData)
+  return reData
+});
+
+ipcMain.handle('download-chat-file', async (event, item) => {
+  return new Promise((resolve, reject) => {
+    const userDataPath = app.getPath('userData');
+    const downloadDir = path.join(userDataPath, 'downloadfile');
+
+    if (!fs.existsSync(downloadDir)) {
+      fs.mkdirSync(downloadDir, { recursive: true });
+    }
+
+    const fileName = item.fileName;
+    const savePath = path.join(downloadDir, fileName);
+
+    const file = fs.createWriteStream(savePath);
+    const request = https.get(item.fileURL, response => {
+      const totalSize = parseInt(response.headers['content-length'], 10);
+      let downloadedSize = 0;
+      response.pipe(file);
+
+      response.on('data', chunk => {
+        downloadedSize += chunk.length;
+        const progress = (downloadedSize / totalSize) * 100;
+        notifyRenderer(`downloadProgress-${fileName}`, {progress});
+      });
+
+      file.on('finish', () => {
+        file.close(() => {
+          resolve(savePath);
+        });
+      });
+    });
+
+    request.on('error', err => {
+      fs.unlink(savePath, () => {}); // Delete the file async
+      dialog.showErrorBox('Download Error', `Failed to download file: ${err.message}`);
+      reject(err); // Reject the promise with the error
+    });
+  });
+});
+ipcMain.on('changeFileState', changeFileState)
+ipcMain.on('open-file', openFile)
+ipcMain.on('delete-chat-from-table', async (event, args) => {
+  if(args.thirdType === 1){
+    const result = await deleteGroupChatFromTable(args.thirdID, args.msgID)
+    if(result.type === 1){
+      notifyRenderer('renderChatPage',{targetID:args.thirdID})
+    }else{
+      console.log('result=1=>',result)
+    }
+  }else if(args.thirdType === 0){
+    const result = await deleteChatFromTable(args.thirdID, args.msgID)
+    if(result.type === 1){
+      notifyRenderer('renderChatPage',{targetID:args.thirdID})
+    }else{
+      console.log('result=0=>',result)
+    }
+  }
+})
+// 更新群名称
+ipcMain.on('update-sessionobj',async(event,data)=>{
+  updateSessionToTable(data).then((res)=>{
+    if(res.type === 1){
+      sendSessionData()
+    }
+  })
+})
+// 删除群聊天记录
+ipcMain.on('delete-session-history',(event,id)=>{
+  deleteSessionFromTable(id).then(res=>{
+    if(res.type === 1){
+      sendSessionData()
+    }
+  })
+})
+
+ipcMain.handle('getChat', getChat)
+ipcMain.handle('getGroupChat', getGroupChat)
+ipcMain.handle('getGroupUserInfo', getGroupUserInfo)
+//全局数据存储与读取
+ipcMain.on('update-state', updateState)
+ipcMain.handle('get-state', getState)
+//初始化数据库
+ipcMain.on('initDB', initDB)
+ipcMain.on('closeDB', closeDB)
+//连接socket
+ipcMain.on('createWebSocket', createWebSocket)
+ipcMain.on('Offline', Offline)
+export {
+  notifyRenderer,
+  createFriendTables,
+  createGroupTables,
+  sendRefreshToken,
+  getGroupInfo
+}

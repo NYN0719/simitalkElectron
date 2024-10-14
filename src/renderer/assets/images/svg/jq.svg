@@ -1,0 +1,20 @@
+<svg id="组_4" data-name="组 4" xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #494949;
+        fill-rule: evenodd;
+      }
+
+      .cls-2 {
+        fill: none;
+        stroke: #494949;
+        stroke-width: 2px;
+      }
+    </style>
+  </defs>
+  <path id="矩形_33" data-name="矩形 33" class="cls-1" d="M35.113,6.269l-9.566,14.49-1.163-1.868,9.06-13.723A1,1,0,0,1,35.113,6.269ZM23.122,24.432L18.033,32.14a1,1,0,1,1-1.669-1.1l5.594-8.474Z"/>
+  <path id="圆角矩形_8_拷贝" data-name="圆角矩形 8 拷贝" class="cls-1" d="M10.45,5.166a1.01,1.01,0,0,0-.282,1.392l17,25.987a0.989,0.989,0,0,0,1.379.285,1.01,1.01,0,0,0,.282-1.392l-17-25.987A0.989,0.989,0,0,0,10.45,5.166Z"/>
+  <circle id="椭圆_31" data-name="椭圆 31" class="cls-2" cx="11.5" cy="32.5" r="6.5"/>
+  <circle id="椭圆_31_拷贝" data-name="椭圆 31 拷贝" class="cls-2" cx="33.5" cy="32.5" r="6.5"/>
+</svg>

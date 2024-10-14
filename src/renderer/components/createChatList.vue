@@ -1,0 +1,416 @@
+<script setup>
+import { ref, defineProps, defineEmits, computed } from "vue";
+import { getState, getUserInfo } from "@/store";
+import { useAsyncData } from "@/api";
+import { useChatStore } from "@/store/pinia";
+const chatStore = useChatStore();
+import { ElMessageBox, ElMessage } from "element-plus";
+const { ipcRenderer } = window.electron;
+const searkey = ref(""); // 搜索
+const selectList = ref([]); // 选中的好友列表
+const friendList = ref([]); // 好友列表
+const loading = ref(false);
+// 获取好友列表
+const initFriendList = async () => {
+  const fiendListObj = await getState("fiendList");
+  if (fiendListObj && fiendListObj.length > 0) {
+    // 如果是群聊的状态下 通讯录好友有在群里的禁用
+    if (props.thirdType == 1 && props.addFrientType == 0) {
+      const mutualFriendIds = new Set(
+        props.mutualFriend.map((mutualFriendItem) => mutualFriendItem.userId)
+      );
+      fiendListObj.forEach((ele) => {
+        ele.data = ele.data.map((item) => ({
+          ...item,
+          checkBox: mutualFriendIds.has(item.userId),
+          disAble: mutualFriendIds.has(item.userId),
+        }));
+      });
+    } else {
+      // 私聊创建群聊
+      fiendListObj.forEach((ele) => {
+        ele.data.forEach((res) => {
+          if (res.userId == props.nowSession.thirdID) {
+            res.checkBox = true;
+            res.disAble = true;
+          }
+        });
+      });
+    }
+    // 如果是添加或者创建
+    if (props.addFrientType == 0) {
+      friendList.value = fiendListObj;
+    } else {
+      // 群主踢人
+      const userInfo = await getUserInfo();
+      const filtereduserID = props.filteredList.filter(
+        (e) => e.userId !== userInfo.id
+      ); // 过滤掉本人
+      // 重新整合数据
+      friendList.value = filtereduserID.map((item) => ({
+        data: [item],
+      }));
+    }
+  }
+};
+initFriendList();
+const props = defineProps({
+  addFriendShow: {
+    type: Boolean,
+    default: false,
+  },
+  mutualFriend: {
+    type: Array,
+  },
+  thirdType: {
+    type: String,
+  },
+  nowSession: {
+    type: Object,
+  },
+  addFrientType: {
+    type: Number,
+  },
+  filteredList: {
+    type: Array,
+  },
+});
+const emit = defineEmits(["update:modelValue"]);
+const cancle = async () => {
+  emit("update:addFriendShow", false);
+};
+// 点击复选框
+function checkChange(val, i) {
+  if (val.checkBox) {
+    selectList.value.push(val);
+  } else {
+    selectList.value.forEach((ele, index) => {
+      if (val.userId && val.userId == ele.userId) {
+        selectList.value.splice(index, 1);
+      }
+    });
+  }
+}
+// 点击删除左侧取消选中并且右边删除
+function deleSelectFriend(data, i) {
+  // 提取 friendList 的数据
+  const friends = friendList.value;
+  // 遍历每个 friendList 项
+  friends.forEach((ele) => {
+    // 查找匹配的用户
+    const matchedFriend = ele.data.find(
+      (res) => data.checkBox && data.userId === res.userId
+    );
+    // 如果找到了匹配的用户
+    if (matchedFriend) {
+      matchedFriend.checkBox = false; // 取消选中
+    }
+  });
+  // 更新 selectList，移除对应的项
+  selectList.value = selectList.value.filter((_, index) => index !== i);
+}
+// 过滤好友列表
+const filteredList = computed(() => {
+  const searchKeyLower = searkey.value.toLowerCase(); // 将搜索关键字转换为小写
+  return friendList.value
+    .map((item) => {
+      // 过滤每个 item.data 中的元素
+      const filteredData = item.data.filter((ele) =>
+        (ele.markName || ele.userNick).toLowerCase().includes(searchKeyLower)
+      );
+      // 只返回有匹配数据的项
+      return {
+        ...item,
+        data: filteredData, // 更新 data 为过滤后的结果
+      };
+    })
+    .filter((item) => item.data.length > 0); // 只保留有匹配数据的项
+});
+const selectListCopy = ref([]); // 拷贝一份选中列表
+// 添加群成员
+const submit = async () => {
+  loading.value = true;
+  const userInfo = await getUserInfo();
+  const data = {
+    userId: userInfo.id,
+    groupId: props.nowSession.thirdID,
+    userList: selectList.value.map((item) => item.userId),
+    kickedUserIdList: selectList.value.map((item) => item.userId),
+  };
+  //   判断是删除还是添加
+  if (props.addFrientType == 1) {
+    // 管理员踢人
+    delete data.userList;
+    try {
+      const respones = await useAsyncData("kickOutGroupUser", data);
+      if (respones.resultCode == 200) {
+        ElMessage({
+          message: "踢出成功",
+          type: "success",
+        });
+        const groupListObj = await getState("groupList");
+        // groupListObj.forEach((ele) => {
+        //   const targetId = props.nowSession.thirdID;
+        //   const sessionName = props.nowSession.sessionName;
+        //   ele.data = ele.data.map((item) => {
+        //     if (item.id === targetId) {
+        //       return { ...item, groupName: sessionName };
+        //     }
+        //     return item;
+        //   });
+        // });
+        setState(groupListObj, "groupList");
+        updateSessionobj(props.nowSession);
+      }
+      loading.value = false;
+    } catch {
+      loading.value = false;
+    }
+  } else {
+    // 如果是添加的话 判断当前是群聊还是私聊 如果是群聊直接添加 如果是私聊的话创建群聊
+    if (props.thirdType == 1) {
+      delete data.kickedUserIdList;
+      try {
+        const respones = await useAsyncData("addUser", data);
+        if (respones.resultCode == 200) {
+          ElMessage({
+            message: "添加成功",
+            type: "success",
+          });
+        }
+        loading.value = false;
+      } catch {
+        loading.value = false;
+      }
+    } else {
+      selectListCopy.value = JSON.parse(JSON.stringify(selectList.value)); // 深拷贝 push当前私聊人时禁止选中的数组里赠一加一条当前私聊人
+      selectListCopy.value.unshift(props.nowSession); //当前私聊的人
+      const obj = {
+        groupUserId: userInfo.id, // 群主id
+        groupManage: 1, //1:公开群，0：私密群，2：匿名群，默认1
+        groupName:
+          userInfo.userNick +
+          "、" +
+          selectListCopy.value
+            .map((item) => item.sessionName || item.markName)
+            .join("、"),
+        userIdList: selectListCopy.value.map(
+          (item) => item.thirdID || item.userId
+        ),
+      };
+      try {
+        const respones = await useAsyncData("create", obj);
+        if (respones.resultCode == 200) {
+          ElMessage({
+            message: "创建成功",
+            type: "success",
+          });
+          loading.value = false;
+          sendMsg(respones.content.groupInfo);
+        }
+      } catch (error) {
+        console.log(error, "1231111");
+      }
+    }
+  }
+  cancle();
+};
+
+const sendMsg = async (obj) => {
+  const thirdID = obj.id;
+  const sessionItem = {
+    thirdID: thirdID,
+    thirdType: 1,
+    sessionPic: obj.groupHeadUrl,
+    sessionName: obj.groupName,
+    isTop: 0,
+    sessionContent: "",
+    sessionTime: new Date().getTime(),
+    unreadNum: 0,
+    show: 0,
+  };
+  chatStore.setNavInd(1);
+  ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
+  chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
+  const processedChatList = await Promise.all(chatList);
+  chatStore.setChatList(processedChatList);
+};
+</script>
+<template>
+  <div class="friendBox">
+    <el-dialog
+      :model-value="addFriendShow"
+      width="50%"
+      style="border-radius: 15px"
+      center
+      :show-close="false"
+      @close="cancle"
+    >
+      <div class="content" v-loading="loading">
+        <div class="contentFrientList">
+          <el-input v-model="searkey" placeholder="搜索" @change="serchKey">
+          </el-input>
+          <div class="frientListArr">
+            <div
+              class="contentList"
+              v-for="(item, index) in filteredList"
+              :key="index"
+            >
+              <div
+                v-for="(data, i) in item.data"
+                :key="i"
+                class="contentListItem"
+              >
+                <div class="checkBox">
+                  <el-checkbox
+                    v-model="data.checkBox"
+                    size="medium"
+                    @change="checkChange(data, i)"
+                    :disabled="data.disAble"
+                  >
+                    <div class="header-box">
+                      <el-image class="header" :src="data.userHeadUrl" />
+                    </div>
+                    <span>{{ data.markName || data.userNick }}</span>
+                  </el-checkbox>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="selectFriient" style="min-height: 300px; max-height: 300px">
+          <div class="selectTitle">选择的联系人</div>
+          <div class="frientListArr">
+            <div
+              v-for="(data, i) in selectList"
+              :key="i"
+              class="contentListItem mt-10"
+              style="margin-top: 20px"
+            >
+              <div class="header-box">
+                <el-image class="header" :src="data.userHeadUrl" />
+              </div>
+              <span>{{ data.markName || data.userNick }}</span>
+              <div class="deleicon" @click="deleSelectFriend(data, i)">
+                <el-icon>
+                  <CircleClose />
+                </el-icon>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="cancle" :loading="loading">取 消</el-button>
+        <el-button
+          type="primary"
+          @click="submit"
+          :loading="loading"
+          :disabled="selectList.length == 0"
+          >确 定</el-button
+        >
+      </span>
+    </el-dialog>
+  </div>
+</template>
+<style scoped>
+.mt-10 {
+  margin-bottom: 20px;
+}
+
+.content {
+  display: flex;
+  min-height: 350px;
+}
+
+.contentFrientList {
+  width: 50%;
+  padding-right: 24px;
+  border-right: solid 1px #d6d6d6;
+}
+
+.contentFrientMsg {
+  padding: 0 54px;
+  border-left: #d6d6d6 1px solid;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.contentList {
+  /* margin: 35px 0;
+  display: flex;
+  align-items: center; */
+
+  img {
+    width: 30px;
+    height: 30px;
+    border-radius: 20px;
+  }
+}
+
+.contentCheckbox {
+  width: 32px;
+  height: 32px;
+}
+
+.header-box {
+  width: 36px;
+  height: 36px;
+}
+
+.contentListItem {
+  display: flex;
+  margin-top: 35px;
+  align-items: center;
+
+  span {
+    margin-left: 10px;
+  }
+}
+
+.checkBox {
+  margin-right: 10px;
+  display: flex;
+}
+
+.frientListArr {
+  max-height: 400px;
+  overflow-y: scroll;
+}
+
+.selectFriient {
+  width: 50%;
+  flex: 1;
+  padding: 0 30px;
+
+  .selectTitle {
+    /* margin-bottom: 46px; */
+    padding-bottom: 20px;
+  }
+
+  .deleicon {
+    margin-left: auto;
+  }
+}
+::v-deep .el-checkbox__label {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+</style>
+<style>
+.friendBox .el-dialog {
+  background-color: #f7f7f7;
+}
+
+.contentFrientList .el-input {
+  background-color: #eaeaea;
+}
+
+.header-box .el-image {
+  border-radius: 20px;
+}
+</style>

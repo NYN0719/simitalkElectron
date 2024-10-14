@@ -1,0 +1,287 @@
+<!-- 群公告 -->
+<script setup>
+import { ref, defineProps, defineEmits } from 'vue'
+import { useAsyncData } from '@/api'
+import moment from 'moment';
+import { ElMessageBox } from 'element-plus'
+
+const props = defineProps({
+    announcementShow: {
+        type: Boolean,
+        default: false
+    },
+    // 目前群详情
+    nowSession: {
+        type: Object
+    },
+    // 登录人信息
+    userInfoMsg: {
+        type: Object
+    },
+    // 是否群主
+    isGroupMaster:{
+        type:String
+    }
+})
+const emit = defineEmits(['update:modelValue'])
+const cancle = async () => {
+    emit('update:announcementShow', false)
+}
+const textarea = ref('')
+const announcementTitle = ref('')
+const announcementArr = ref([])
+const getList = async () => {
+    const res = {
+        userId: props.userInfoMsg.id,
+        groupId: props.nowSession.thirdID
+    }
+    const arr = await useAsyncData('getGroupNotice', res)
+    announcementArr.value = arr.content.data
+    announcementArr.value.forEach(ele => {
+        ele.groupNotice = ele.groupNotice.replace(/\\n/g, '\n')
+        ele.flag = false
+        if(ele.noticeCreateTime.length>10){
+            ele.noticeCreateTime = moment(ele.noticeCreateTime).format('YYYY年MM月DD日')
+        }
+    })
+    announcementTitle.value = props.nowSession.sessionName + '的群公告'
+}
+getList()
+const groupNoticeId = ref(null)
+const addAnnouncement = ref(false)
+
+// 新增公告
+const addItem = async () => {
+    textarea.value = ''
+    addAnnouncement.value = true
+}
+// 点击公告三个点
+const clickFlg = async (item) => {
+    announcementArr.value.forEach(ele => {
+        if (item.groupNoticeId == ele.groupNoticeId) {
+            ele.flag = !ele.flag
+        } else {
+            ele.flag = false
+        }
+    })
+}
+// 提交
+const submit = async () => {
+    const formattedContent = textarea.value.replace(/\n/g, '\\n');
+    const obj = {
+        userId: props.userInfoMsg.id,
+        groupId: props.nowSession.thirdID,
+        groupNotice: formattedContent,
+        groupNoticeId: groupNoticeId.value  || ''
+    }
+    const arr = await useAsyncData('updateGroupNotice', obj)
+    if (arr.resultCode == 200) {
+        getList()
+        addAnnouncement.value = false
+    }
+}
+// 编辑修改
+const menuItem = async (item, val) => {
+    if (val == 1) {
+        addAnnouncement.value = true
+        item.flag= false // 当前的编辑框为false
+        textarea.value = item.groupNotice // 群公告文字
+        groupNoticeId.value = item.groupNoticeId //群公告id
+    } else {
+        ElMessageBox.confirm('确定要删除此条群组公告？', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+        }).then(async() => {
+            const delResopone = await useAsyncData('delGroupNotice',{
+                userId:props.userInfoMsg.id,
+                groupNoticeId:item.groupNoticeId
+            })
+            if(delResopone.resultCode == 200){
+                getList()
+                item.flag = false
+            }
+        }).catch(()=>{
+            item.flag = false
+        })
+    }
+}
+const handleKeydown = async(event)=>{
+    // textarea.value = val.replace(/\n/g, '\\n');
+    if (event.key === 'Enter' && event.shiftKey) {
+        // 阻止默认行为，防止提交
+        event.preventDefault();
+        // 在输入框中插入换行符
+        textarea.value += '\n'; // 直接在 v-model 中添加换行符
+      }
+}
+</script>
+<template>
+    <div class="friendBox">
+        <el-dialog :model-value="announcementShow" style="width: 600px;background:#fff;" center  @close="cancle"
+            :title="announcementTitle">
+            <div class="content">
+                <div class="contentFrientList" v-if="addAnnouncement">
+                    <div class="mb-10">
+                        <el-input v-model="textarea" resize="none" show-word-limit :minlength="2" type="textarea"
+                            placeholder="输入文字到这里"  @keydown="handleKeydown" />
+                    </div>
+                </div>
+                <div class="contentList" v-else-if="announcementArr.length > 0">
+                    <div class="contentListItem" v-for="(item, index) in announcementArr" :key="index">
+                        <div class="contentListItem-date" v-if="item.noticeCreateTime<60">{{ item.noticeCreateTime }}分钟前</div>
+                        <div class="contentListItem-date" v-else-if="item.noticeCreateTime<=1440">{{ parseInt(item.noticeCreateTime/60) }}小时前</div>
+                        <div class="contentListItem-date" v-else>{{ item.noticeCreateTime }}</div>
+                        <div class="contentListItem-title">
+                            <div style="overflow:auto">{{ item.groupNotice }}</div>
+                            <div class="icon" @click="clickFlg(item)" v-if="isGroupMaster"><el-icon>
+                                    <More />
+                                </el-icon></div>
+                        </div>
+                        <div class="contentMenu" v-if="item.flag">
+                            <span @click="menuItem(item, '1')">编辑</span>
+                            <span @click="menuItem(item, '2')">删除</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="content display" v-else-if="!addAnnouncement && announcementArr.length == 0">
+                    暂无内容
+                </div>
+
+            </div>
+            <span slot="footer" class="dialog-footer" v-if="isGroupMaster && !addAnnouncement ">
+                <el-button type="primary" @click="addItem">新 增</el-button>
+            </span>
+            <span slot="footer" class="dialog-footer" v-else-if="isGroupMaster && addAnnouncement">
+                <el-button @click="addAnnouncement = false">取消</el-button>
+                <el-button type="primary" :disabled="!textarea" @click="submit">提 交</el-button>
+            </span>
+        </el-dialog>
+    </div>
+</template>
+<style scoped>
+.mb-10 {
+    margin-bottom: 10px;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    min-height: 300px;
+    position: relative;
+}
+
+.reportMsgtitle {
+    margin-bottom: 10px;
+}
+
+.reportItemClass {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+
+    .reportItemClassItem {
+        padding: 10px;
+        display: flex;
+
+        span {
+            background: #E0E1E2;
+            padding: 10px;
+            border-radius: 8px;
+            color: black;
+        }
+    }
+
+    .active {
+        padding: 10px;
+        display: flex;
+
+        span {
+            background: #3D8AF5;
+            padding: 10px;
+            border-radius: 8px;
+            color: #fff;
+        }
+    }
+}
+
+.reportImgTitle {
+    color: #7F7F7F;
+    margin-bottom: 10px;
+}
+
+.dialog-footer {
+    display: flex;
+    justify-content: center;
+    padding-top: 20px;
+    align-items: center;
+}
+
+.contentList {
+    display: flex;
+    flex-direction: column;
+    max-height: 500px;
+    overflow-y: scroll;
+
+    .contentListItem {
+        padding-top: 25px;
+        position: relative;
+
+        .contentListItem-date {
+            text-align: center;
+            font-weight: 400;
+            font-size: 14px;
+            color: #B2B2B2;
+            margin-bottom: 15px;
+        }
+
+        .contentListItem-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            white-space: pre-wrap;
+            padding: 15px;
+            background: #F2F2F2;
+            border-radius: 8px;
+            line-height: 1.5;
+            font-size: 14px;
+            color: #1A1A1A;
+
+            .icon {
+                transform: rotate(90deg);
+            }
+        }
+    }
+}
+
+.display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+:deep(.el-textarea__inner) {
+    min-height: 0 !important;
+    height: 300px;
+}
+
+.contentMenu {
+    /* width: 60px; */
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    background: #E4E4E3;
+    flex-direction: column;
+    position: absolute;
+    z-index: 99999;
+    right: 0;
+    bottom: -54px;
+
+    span {
+        padding: 10px;
+    }
+
+    span:hover {
+        background: #fff;
+    }
+}
+</style>
