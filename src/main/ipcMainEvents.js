@@ -1,24 +1,24 @@
-import { app,dialog,ipcMain } from 'electron'
+import { app, dialog, ipcMain } from 'electron'
 import path from 'path'
 import fs from 'fs'
-import https from  'https'
+import https from 'https'
 import { myWindow } from './index'
 import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
-import { updateSessionToTable,insertOrReplaceSessionToTable,deleteSessionFromTable } from './SQLite/sessionSQLiteManager'
+import { updateSessionToTable, insertOrReplaceSessionToTable, deleteSessionFromTable } from './SQLite/sessionSQLiteManager'
 import { sendSessionData } from './handleMessage/session'
 import changeFileState from './handleMessage/changeFileState'
-import { createChatTable,deleteChatFromTable } from './SQLite/chatSQLiteManager'
-import { createGroupChatTable,deleteGroupChatFromTable } from './SQLite/groupChatSQLiteManager'
-import { downloadFile,saveImageByBase64,openFile } from './utils'
-import { getChat,getGroupChat,getGroupUserInfo } from './getSqlData'
-import { createWebSocket,Offline } from './socket'
+import { createChatTable, deleteChatFromTable, clearChat } from './SQLite/chatSQLiteManager'
+import { createGroupChatTable, deleteGroupChatFromTable, clearChatGroup } from './SQLite/groupChatSQLiteManager'
+import { downloadFile, saveImageByBase64, openFile } from './utils'
+import { getChat, getGroupChat, getGroupUserInfo } from './getSqlData'
+import { createWebSocket, Offline } from './socket'
 import { updateState, getState } from './ele-store'
-import { initDB,closeDB } from './SQLite/SQLiteUtils'
-function notifyRenderer(methodName,data){
+import { initDB, closeDB } from './SQLite/SQLiteUtils'
+function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
 }
 
-function getGroupInfo(groupId){
+function getGroupInfo(groupId) {
   return new Promise((resolve, reject) => {
     notifyRenderer('getGroupInfo', groupId);
     ipcMain.on('groupInfoResult', (event, args) => {
@@ -28,7 +28,7 @@ function getGroupInfo(groupId){
 }
 
 
-async function createFriendTables(event,friendList){  
+async function createFriendTables(event, friendList) {
   // 提取并扁平化所有用户ID
   const userIds = friendList.flatMap(group => {
     if (!group || !Array.isArray(group.data) || group.data.length === 0) {
@@ -51,7 +51,7 @@ async function createFriendTables(event,friendList){
   }
 }
 
-async function createGroupTables(event,groupList){
+async function createGroupTables(event, groupList) {
   // 提取并扁平化所有群ID
   const groupIds = groupList.flatMap(group => {
     if (!group || !Array.isArray(group.data) || group.data.length === 0) {
@@ -74,9 +74,9 @@ async function createGroupTables(event,groupList){
   }
 }
 
-function sendRefreshToken(data){
+function sendRefreshToken(data) {
   return new Promise((resolve, reject) => {
-    notifyRenderer('refreshToken',{})
+    notifyRenderer('refreshToken', {})
     ipcMain.on('refreshTokenResult', () => {
       resolve(data)
     })
@@ -87,17 +87,17 @@ ipcMain.on('setGroupUser', async (event, args) => {
   const setGroupUserResult = await insertOrReplaceGroupUserToTable(args)
 })
 
-ipcMain.on('changeSessionTable',(event,args)=>{
-  updateSessionToTable(args).then((res)=>{
-    if(res.type === 1){
+ipcMain.on('changeSessionTable', (event, args) => {
+  updateSessionToTable(args).then((res) => {
+    if (res.type === 1) {
       sendSessionData()
     }
   })
 })
 
-ipcMain.on('insertOrReplaceSessionToTable',(event,args)=>{
-  insertOrReplaceSessionToTable(args).then((res)=>{
-    if(res.type === 1){
+ipcMain.on('insertOrReplaceSessionToTable', (event, args) => {
+  insertOrReplaceSessionToTable(args).then((res) => {
+    if (res.type === 1) {
       sendSessionData()
     }
   })
@@ -138,7 +138,7 @@ ipcMain.handle('download-chat-file', async (event, item) => {
       response.on('data', chunk => {
         downloadedSize += chunk.length;
         const progress = (downloadedSize / totalSize) * 100;
-        notifyRenderer(`downloadProgress-${fileName}`, {progress});
+        notifyRenderer(`downloadProgress-${fileName}`, { progress });
       });
 
       file.on('finish', () => {
@@ -149,7 +149,7 @@ ipcMain.handle('download-chat-file', async (event, item) => {
     });
 
     request.on('error', err => {
-      fs.unlink(savePath, () => {}); // Delete the file async
+      fs.unlink(savePath, () => { }); // Delete the file async
       dialog.showErrorBox('Download Error', `Failed to download file: ${err.message}`);
       reject(err); // Reject the promise with the error
     });
@@ -158,36 +158,47 @@ ipcMain.handle('download-chat-file', async (event, item) => {
 ipcMain.on('changeFileState', changeFileState)
 ipcMain.on('open-file', openFile)
 ipcMain.on('delete-chat-from-table', async (event, args) => {
-  if(args.thirdType === 1){
+  if (args.thirdType === 1) {
     const result = await deleteGroupChatFromTable(args.thirdID, args.msgID)
-    if(result.type === 1){
-      notifyRenderer('renderChatPage',{targetID:args.thirdID})
-    }else{
-      console.log('result=1=>',result)
+    if (result.type === 1) {
+      notifyRenderer('renderChatPage', { targetID: args.thirdID })
+    } else {
+      console.log('result=1=>', result)
     }
-  }else if(args.thirdType === 0){
+  } else if (args.thirdType === 0) {
     const result = await deleteChatFromTable(args.thirdID, args.msgID)
-    if(result.type === 1){
-      notifyRenderer('renderChatPage',{targetID:args.thirdID})
-    }else{
-      console.log('result=0=>',result)
+    if (result.type === 1) {
+      notifyRenderer('renderChatPage', { targetID: args.thirdID })
+    } else {
+      console.log('result=0=>', result)
     }
   }
 })
+ipcMain.on('delete-chat-all-from-table', async (event, args) => {
+  if (args.thirdType === 1) {
+    await clearChatGroup(args.thirdID)
+    notifyRenderer('renderChatPage', { targetID: args.thirdID })
+  } else if (args.thirdType === 0) {
+    await clearChat(args.thirdID)
+    notifyRenderer('renderChatPage', { targetID: args.thirdID })
+  }
+
+})
+
+
 // 更新群名称
-ipcMain.on('update-sessionobj',async(event,data)=>{
-  updateSessionToTable(data).then((res)=>{
-    if(res.type === 1){
+ipcMain.on('update-sessionobj', async (event, data) => {
+  updateSessionToTable(data).then((res) => {
+    if (res.type === 1) {
       sendSessionData()
     }
   })
 })
 // 删除群聊天记录
-ipcMain.on('delete-session-history',(event,id)=>{
-  deleteSessionFromTable(id).then(res=>{
-    if(res.type === 1){
-      sendSessionData()
-    }
+ipcMain.on('delete-session-history', (event, id) => {
+  clearChat(id).then((res) => {
+    notifyRenderer('renderChatPage', { targetID: id })
+
   })
 })
 

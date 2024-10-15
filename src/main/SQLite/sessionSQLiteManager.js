@@ -57,6 +57,7 @@ async function insertSessionToTable(sessionInfo) {
  * 不返回任何内容，操作结果直接通过数据库操作的 success/failure 表现。
  */
 async function deleteSessionFromTable(thirdID) {
+  console.log('删除会话', thirdID)
 	deleteDataFromTable(createTableName(), 'thirdID', thirdID)
 }
 

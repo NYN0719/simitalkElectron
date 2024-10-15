@@ -206,7 +206,7 @@ function updateSessionobj(data){
   ipcRenderer.send('update-sessionobj',{...data})
 }
 // 删除群聊天记录
-function deleteSessionHistory(id){
-  ipcRenderer.send('delete-session-history',id)
+function deleteSessionHistory(args){
+  ipcRenderer.send('delete-chat-all-from-table',{...args})
 }
 export {sendMessage,changeSessionTable,insertImageChat,insertFileChat,deleteChatFromTable,updateSessionobj,deleteSessionHistory}

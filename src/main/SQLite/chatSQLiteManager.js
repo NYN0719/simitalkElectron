@@ -1,15 +1,16 @@
 import {
-	createTable,
-	insertDataToTable,
-	getDataFromTable,
-	deleteDataFromTable,
-	updateDataInTable,
-	updateMultipleDataInTable,
-  selectTable
+  createTable,
+  insertDataToTable,
+  getDataFromTable,
+  deleteDataFromTable,
+  updateDataInTable,
+  updateMultipleDataInTable,
+  selectTable,
+  clearTable
 } from './SQLiteUtils'
 
 function createTableName(friendID) {
-	return `friend_msg_${friendID}`
+  return `friend_msg_${friendID}`
 }
 /**
   *   createChatTable     创建聊天表,每一位好友都有一个聊天表
@@ -69,7 +70,7 @@ function createTableName(friendID) {
   *   articleContent     文章内容
  */
 async function createChatTable(friendID) {
-	let sql = `CREATE TABLE IF NOT EXISTS ${createTableName(friendID)}(
+  let sql = `CREATE TABLE IF NOT EXISTS ${createTableName(friendID)}(
     ID INTEGER PRIMARY KEY AUTOINCREMENT,
     clientMsgID VARCHAR UNIQUE,
     serverMsgID VARCHAR,
@@ -79,7 +80,7 @@ async function createChatTable(friendID) {
     msgState INTEGER,
     msgTime INTEGER,
     msgContent VARCHAR)`
-	await createTable(sql)
+  await createTable(sql)
 }
 
 /**
@@ -105,13 +106,29 @@ async function insertChatToTable(friendID, chatInfo) {
  * 该函数没有返回值
  */
 async function deleteChatFromTable(friendID, msgID) {
-   return new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     deleteDataFromTable(createTableName(friendID), 'clientMsgID', msgID).then((res) => {
       resolve(res)
     }).catch(err => {
       reject(err)
     })
-   })
+  })
+}
+
+/**
+ * 清空聊天
+ * @param {string} friendID 好友的ID，用于生成表格名称
+ * 该函数没有返回值
+ */
+
+async function clearChat(friendID) {
+  return new Promise((resolve, reject) => {
+    clearTable(createTableName(friendID)).then((res) => {
+      resolve(res)
+    }).catch(err => {
+      reject(err)
+    })
+  })
 }
 
 /**
@@ -136,12 +153,12 @@ async function updateChatToTable(friendID, chatInfo) {
  * @returns {Object} 返回一个包含聊天信息的对象
  */
 async function getChatFromTable(friendID, msgID) {
-	await getDataFromTable(createTableName(friendID), 'clientMsgID', msgID)
+  await getDataFromTable(createTableName(friendID), 'clientMsgID', msgID)
 }
 
 async function getChatAllTable(friendID) {
   return new Promise((resolve, reject) => {
-    selectTable(createTableName(friendID),'msgTime','ASC')
+    selectTable(createTableName(friendID), 'msgTime', 'ASC')
       .then(data => {
         resolve(data)
       })
@@ -151,4 +168,4 @@ async function getChatAllTable(friendID) {
   })
 }
 
-export { createChatTable, insertChatToTable, deleteChatFromTable, updateChatToTable, getChatFromTable,getChatAllTable }
+export { createChatTable, insertChatToTable, deleteChatFromTable, updateChatToTable, getChatFromTable, getChatAllTable,clearChat }

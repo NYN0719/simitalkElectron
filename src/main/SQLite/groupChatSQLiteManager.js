@@ -1,4 +1,5 @@
-import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable,selectTable } from './SQLiteUtils'
+import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable,selectTable, clearTable
+} from './SQLiteUtils'
 
 function groupChatTableName(groupID) {
 	return `groupChatTable_${groupID}`
@@ -115,6 +116,23 @@ async function deleteGroupChatFromTable(groupID, msgID) {
    })
 }
 
+
+/**
+ * 清空群聊天
+ * @param {string} groupID  群id
+ * 该函数没有返回值
+ */
+
+async function clearChatGroup(groupID) {
+  return new Promise((resolve, reject) => {
+    clearTable(groupChatTableName(groupID)).then((res) => {
+      resolve(res)
+    }).catch(err => {
+      reject(err)
+    })
+  })
+}
+
 /**
  * 将聊天信息更新到对应的表格中。
  * @param {string} groupID 群组的ID，用于生成表格的名称。
@@ -152,4 +170,4 @@ async function getGroupChatAllTable(groupID) {
   })
 }
 
-export { createGroupChatTable, insertGroupChatToTable, deleteGroupChatFromTable, updateGroupChatToTable, getGroupChatFromTable,getGroupChatAllTable }
+export { createGroupChatTable, insertGroupChatToTable, deleteGroupChatFromTable, updateGroupChatToTable, getGroupChatFromTable,getGroupChatAllTable,clearChatGroup }
