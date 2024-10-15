@@ -195,7 +195,9 @@ const playvoice = () => {
 };
 const parsedData = computed(() => {
   try {
-    return JSON.parse(props.chatItem.qutamsg);
+    if (props.chatItem.msgType == 25) {
+      return JSON.parse(props.chatItem.qutamsg);
+    }
   } catch (e) {
     return props.chatItem.qutamsg;
   }
@@ -465,22 +467,17 @@ const parsedData = computed(() => {
           <!-- 引用消息 -->
           <div class="content-quote" v-if="chatItem.msgType === 25">
             <p class="content-text">
-              {{ chatItem.text }}
+              {{ chatItem.text||chatItem.msgContent }}
             </p>
           </div>
         </div>
         <!-- 引用消息展示  -->
-        <div v-if="chatItem.msgType === 25" class="qutedataObj">
-          <div class="qutedata" v-if="!parsedData?.picSuffix">
-            <p>
-              {{ `${chatItem.quoteData.user.userNick} : ${chatItem.qutamsg}` }}
-            </p>
-          </div>
-          <div class="qutedata" v-else>
+        <!-- <div v-if="chatItem.msgType === 25" class="qutedataObj">
+          <div class="qutedata" v-if="!chatItem?.quoteData.picSuffix">
             <div>{{ `${chatItem.quoteData.user.userNick}： ` }}</div>
             <div>
               <el-image
-                :src="parsedData.picOriginalURL"
+                :src="chatItem.quoteData.originalURL"
                 fit="cover"
                 class="content-img"
                 @click="showImg(parsedData.localUrl)"
@@ -488,7 +485,14 @@ const parsedData = computed(() => {
               />
             </div>
           </div>
-        </div>
+          <div class="qutedata" v-else>
+            <p>
+              {{ chatItem.qutamsg }} -->
+              <!-- {{ `${chatItem.quoteData.user.userNick} : ${chatItem.qutamsg}` }} -->
+            <!-- </p>
+          </div>
+          
+        </div> -->
       </div>
     </div>
   </div>

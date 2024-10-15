@@ -392,7 +392,7 @@ const groupListData = computed(() => {
           }}
         </p>
         <p class="group-send-btn" @click="sendMsg(1)">进入群聊</p>
-        <p class="group-del">删除并退出群聊</p>
+        <!-- <p class="group-del">删除并退出群聊</p> -->
       </div>
     </div>
   </div>
@@ -542,6 +542,9 @@ const groupListData = computed(() => {
               font-size: 13px;
               color: #7f7f7f;
               margin-bottom: 6px;
+              white-space: normal;
+              line-height: 1.5;
+
             }
           }
           .friend-info-title {

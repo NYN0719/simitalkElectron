@@ -526,7 +526,7 @@ const delQute = async () => {
             >{{ quoteObj.nickName }}:[个人名片]</span
           >
           <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 25"
-            >{{ quoteObj.nickName }}:{{ quoteObj.text }}</span
+            >{{ quoteObj.nickName }}:{{ quoteObj.text || quoteObj.msgContent }}</span
           >
           <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 5"
             >{{ quoteObj.nickName }}:

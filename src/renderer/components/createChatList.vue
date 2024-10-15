@@ -75,7 +75,7 @@ const props = defineProps({
     type: Array,
   },
 });
-const emit = defineEmits(["update:modelValue"]);
+const emit = defineEmits(["update:modelValue","getList"]);
 const cancle = async () => {
   emit("update:addFriendShow", false);
 };
@@ -213,6 +213,7 @@ const submit = async () => {
       }
     }
   }
+  emit("getList");
   cancle();
 };
 

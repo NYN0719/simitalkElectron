@@ -125,6 +125,7 @@ const sessionGG = async () => {
     groupId: nowSession.value.thirdID,
   };
   try{
+    getListArr()
     // 获取群详情
     const groupInfo = await useAsyncData('groupGroupInfo',reData)
     if(groupInfo.resultCode == 200){
@@ -404,6 +405,18 @@ const isShow = computed(()=>{
     return 19
   }
 })
+const groundList = ref([])
+const getListArr = async()=>{
+  const userInfo = await getUserInfo();
+  const reData = {
+      userId: userInfo.id,
+      groupId: nowSession.value.thirdID,
+    };
+    groundList.value = []
+    const groupInfoObj = await useAsyncData("groupGroupInfo", reData);
+    groundList.value = groupInfoObj.content.groupInfo.userList;
+}
+
 </script>
 <template>
   <div class="homemain">
@@ -433,7 +446,7 @@ const isShow = computed(()=>{
                 nowSession.thirdType === 1 && nowGroup?.groupCurrenPersonNum
               "
             >
-              （{{nowGroup?.groupCurrenPersonNum }}）
+              （{{groundList.length }}）
             </p>
             <img
               src="../assets/images/icon_more.png"
@@ -667,6 +680,7 @@ const isShow = computed(()=>{
       :nowSession="nowSession"
       :addFrientType="addFrientType"
       :filteredList="moredrawerObj.userList"
+      @getList="getListArr"
     ></createChatList>
     <!-- 举报投诉 -->
     <reportItem
