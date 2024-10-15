@@ -93,8 +93,8 @@ const deleteChatCancel = () =>  {
     >
       <ul>
         <li @click="copy">复制</li>
-        <li @click="forward" v-if="chatItemObj.msgType !== 6">转发</li>
-        <li @click="quote">引用</li>
+        <!-- <li @click="forward" v-if="chatItemObj.msgType !== 6">转发</li> -->
+        <!-- <li @click="quote">引用</li> -->
         <li @click="revoke" v-if="chatItemObj.msgBelong === 0">撤回</li>
         <li @click="deleteChatDialogVisible = true">删除</li>
       </ul>

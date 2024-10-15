@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, getCurrentInstance } from "vue";
 import { useRouter } from "vue-router";
-import { ElMessageBox } from "element-plus";
+import { ElMessageBox,ElMessage } from "element-plus";
 
 import { useAsyncData } from "@/api";
 import { getState } from "@/store";
@@ -10,6 +10,7 @@ import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
 
 import notificationList from "@/components/notificationList.vue";
+import { fa } from "element-plus/es/locales.mjs";
 
 const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
@@ -55,9 +56,14 @@ const handleSelect = (key, keyPath) => {
   switch (key) {
     case "1":
       //编辑个人资料
+      ElMessage({
+        type: "waring",
+        message: "功能暂未开放",
+      });
       break;
     case "2":
       //添加好友
+      keyWord.value= ''
       addFriendDialogTableVisible.value = true;
       break;
     case "3":
@@ -67,6 +73,10 @@ const handleSelect = (key, keyPath) => {
       break;
     case "4":
       //设置
+      ElMessage({
+        type: "waring",
+        message: "功能暂未开放",
+      });
       break;
     case "5":
       //退出登录
@@ -94,7 +104,7 @@ const fnkeyWordChange = async (val) => {
     "userInfoByUserNameOrUserAccount",
     reData
   );
-  addFriendSearchResultList.value =
+  addFriendSearchResultList.value = 
     userInfoByUserNameOrUserAccountObj.content.list;
 };
 const keyWordChange = debounce(fnkeyWordChange, 500);
@@ -124,6 +134,9 @@ const cancelAddFriend = () => {
   sendAddFriendDialogTableVisible.value = false;
   greetWord.value = "";
   notesWord.value = "";
+  addFriendDialogTableVisible.value = false
+  addFriendSearchResultList.value = []
+
 };
 
 //获取好友请求列表
@@ -267,11 +280,11 @@ const unreadNum = computed(() => {
 
     <!-- 搜索并添加好友弹窗 -->
     <el-dialog
-      v-if="addFriendDialogTableVisible"
       class="add-friend-dialog"
       style="border-radius: 20px;width: 35%;"
       v-model="addFriendDialogTableVisible"
       title="搜索并添加好友"
+      @close="cancelAddFriend"
     >
       <el-input
         v-model="keyWord"
@@ -311,7 +324,7 @@ const unreadNum = computed(() => {
         title="发送好友申请信息"
         append-to-body
         align-center
-		style="width: 30%;"
+		    style="width: 30%;"
       >
         <el-space direction="vertical" alignment="start">
           <el-input v-model="greetWord" placeholder="跟新朋友打个招呼吧！">

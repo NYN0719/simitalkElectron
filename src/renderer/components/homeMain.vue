@@ -418,7 +418,6 @@ const getListArr = async()=>{
     groundList.value = []
     const groupInfoObj = await useAsyncData("groupGroupInfo", reData);
     groundList.value = groupInfoObj.content.groupInfo.userList;
-    console.log(groundList.value)
 }
 </script>
 <template>

@@ -472,14 +472,14 @@ const parsedData = computed(() => {
           </div>
         </div>
         <!-- 引用消息展示  -->
-        <!-- <div v-if="chatItem.msgType === 25" class="qutedataObj">
-          <div class="qutedata" v-if="!parsedData?.picSuffix">
+        <div v-if="chatItem.msgType === 25" class="qutedataObj">
+          <div class="qutedata" v-if="!chatItem.quoteData?.picSuffix">
             <p>
-              {{ `${chatItem.quoteData.user.userNick} : ${chatItem.qutamsg}` }}
+              {{ `${chatItem.quoteData?.user.userNick} : ${chatItem.qutamsg}` }}
             </p>
           </div>
           <div class="qutedata" v-else>
-            <div>{{ `${chatItem.quoteData.user.userNick}： ` }}</div>
+            <div>{{ `${chatItem.quoteData?.user.userNick}： ` }}</div>
             <div>
               <el-image
                 :src="chatItem.quoteData.originalURL"
@@ -490,7 +490,7 @@ const parsedData = computed(() => {
               />
             </div>
           </div>
-        </div> -->
+        </div>
       </div>
     </div>
   </div>
