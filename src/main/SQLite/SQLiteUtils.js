@@ -101,6 +101,7 @@ async function insertDataToTable(tableName, data) {
  * @returns {void} 不返回任何内容
  */
 function deleteDataFromTable(tableName, key, value) {
+  console.log('----tableName:----', tableName, '----key:----', key, '----value:----', value);
   return new Promise((resolve, reject) => {
     db.run(
       `DELETE FROM ${tableName} WHERE ${key} = ?`,
@@ -316,6 +317,23 @@ async function deleteTable(tableName) {
   });
 }
 
+/** 
+ *  清空表中所有数据
+*/
+async function clearTable(tableName) {
+  return new Promise((resolve, reject) => {
+    db.run(`DELETE FROM ${tableName}`, function (err) {
+      if (err) {
+        console.error(err.message);
+        reject(err);
+      } else {
+        console.log(`Table ${tableName} cleared`);
+        resolve();
+      }
+    });
+  });
+}
+
 /**
  * 将数据插入或替换到指定的数据库表中。
  * @param {string} tableName - 要操作的表名。
@@ -354,4 +372,5 @@ export {
   selectTable,
   deleteTable,
   insertOrReplaceToTable,
+  clearTable
 };

@@ -470,7 +470,7 @@ const parsedData = computed(() => {
           </div>
         </div>
         <!-- 引用消息展示  -->
-        <div v-if="chatItem.msgType === 25" class="qutedataObj">
+        <!-- <div v-if="chatItem.msgType === 25" class="qutedataObj">
           <div class="qutedata" v-if="!parsedData?.picSuffix">
             <p>
               {{ `${chatItem.quoteData.user.userNick} : ${chatItem.qutamsg}` }}
@@ -488,7 +488,7 @@ const parsedData = computed(() => {
               />
             </div>
           </div>
-        </div>
+        </div> -->
       </div>
     </div>
   </div>

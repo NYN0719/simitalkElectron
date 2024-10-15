@@ -4,7 +4,7 @@ import { getGroupUserFromTable } from './SQLite/groupUserManager'
 const getChat = async (event,friendID) => {
   const data = await getChatAllTable(friendID)
   data.forEach(item => {
-    if (item.msgType !== 0 && item.msgType !== 9) {
+    if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 25) {
       try {
         const parsedContent = JSON.parse(item.msgContent);
         Object.assign(item, parsedContent);
