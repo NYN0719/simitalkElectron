@@ -13,6 +13,7 @@ const navIndex = computed(() => {
   return ref(chatStore.navInd).value;
 });
 </script>
+<!-- 修改 -->
 
 <template>
 	<div class="home">
