@@ -271,11 +271,14 @@ function clearMsg() {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
   }).then(() => {
-    deleteSessionHistory(nowSession.value.thirdID)
-    // ElMessage({
-    //   type: "success",
-    //   message: "删除成功",
-    // });
+    console.log(nowSession.value)
+    deleteSessionHistory(nowSession.value);
+    nowSession.value.sessionContent = "";
+    updateSessionobj(nowSession.value);
+    ElMessage({
+      type: "success",
+      message: "清空消息成功",
+    });
   });
 }
 // 退出群聊
