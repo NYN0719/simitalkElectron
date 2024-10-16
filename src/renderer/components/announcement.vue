@@ -220,6 +220,7 @@ const handleKeydown = async(event)=>{
     display: flex;
     flex-direction: column;
     max-height: 500px;
+    min-height: 400px;
     overflow-y: scroll;
 
     .contentListItem {

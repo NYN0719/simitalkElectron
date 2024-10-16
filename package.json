@@ -57,6 +57,7 @@
   },
   "build": {
     "mac": {
+      "icon":"resources/icon.icns",
       "target": [
         {
           "target": "dmg",

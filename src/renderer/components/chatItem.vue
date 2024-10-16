@@ -469,18 +469,30 @@ const parsedData = computed(() => {
           <!-- 引用消息 -->
           <div class="content-quote" v-if="chatItem.msgType === 25">
             <p class="content-text">
-              {{ chatItem.text||chatItem.msgContent }}
+              {{ chatItem.text || chatItem.msgContent }}
             </p>
           </div>
         </div>
         <!-- 引用消息展示  -->
         <div v-if="chatItem.msgType === 25" class="qutedataObj">
-          <div class="qutedata" v-if="!chatItem.quoteData?.picSuffix">
+          <!-- 文本 -->
+          <div class="qutedata" v-if="chatItem.quoteData?.messageType == 0">
             <p>
               {{ `${chatItem.quoteData?.user.userNick} : ${chatItem.qutamsg}` }}
             </p>
           </div>
-          <div class="qutedata" v-else>
+          <!-- 文件 -->
+          <div
+            class="qutedata"
+            v-else-if="chatItem.quoteData?.messageType == 5"
+          >
+            <p>{{ chatItem.quoteData?.user.userNick }}:【文件】</p>
+          </div>
+          <!-- 图片 -->
+          <div
+            class="qutedata"
+            v-else-if="chatItem.quoteData?.messageType == 1"
+          >
             <div>{{ `${chatItem.quoteData?.user.userNick}： ` }}</div>
             <div>
               <el-image
@@ -491,6 +503,40 @@ const parsedData = computed(() => {
                 style="width: 50px; height: 50px"
                 lazy
               />
+            </div>
+          </div>
+          <!-- 视频 -->
+          <div
+            class="qutedata"
+            v-else-if="chatItem.quoteData?.messageType == 13"
+          >
+            <div>{{ `${chatItem.quoteData?.user.userNick}： ` }}</div>
+            <div>
+              <video
+                :src="chatItem.quoteData.video"
+                controls
+                class="content-video"
+                style="width: 100px; height: 100px"
+              ></video>
+            </div>
+          </div>
+          <!-- 语音 -->
+          <div
+            class="qutedata"
+            v-else-if="chatItem.quoteData?.messageType == 2"
+          >
+            <div>{{ `${chatItem.quoteData?.user.userNick}： ` }}</div>
+            <div 
+              :style="{
+                width: `${(chatItem.quoteData.voiceTime / 45) * 100 + 40}px`,
+              }"
+            >
+              <img
+                class="qutaVoice"
+                src="../assets/images/icon_voice.png"
+                alt=""
+              />
+              <p class="voice-time" style="float: right;">{{ `${chatItem.quoteData.VoiceTime + "″"}` }}</p>
             </div>
           </div>
         </div>
@@ -858,5 +904,9 @@ const parsedData = computed(() => {
     white-space: pre-wrap; /* 或者根据需要改为 nowrap */
     display: -webkit-box; /* 必须设置以使 -webkit-line-clamp 生效 */
   }
+}
+.qutaVoice{
+  width: 16px;
+  height: 16px;
 }
 </style>
