@@ -453,6 +453,8 @@ const unreadNum = computed(() => {
         font-weight: 600;
         font-size: 15px;
         margin-top: 16px;
+        white-space: pre-wrap;
+        line-height: 1.5;
       }
     }
     .badge {

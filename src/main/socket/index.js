@@ -19,7 +19,7 @@ let timer = null
 let accident = true
 // 检查连接状态的函数
 function isWebSocketConnected() {
-  return ws.readyState
+  return ws && ws.readyState
 }
 function createWebSocket(event, config) {
 	// 创建一个WebSocket实例

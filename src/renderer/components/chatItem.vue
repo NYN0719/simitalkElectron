@@ -273,6 +273,7 @@ const parsedData = computed(() => {
             class="content-img"
             v-if="chatItem.msgType === 1 && chatItem.msgBelong == 1"
             @click="showImg(chatItem.localUrl)"
+            lazy
           />
           <el-image
             :src="chatItem.picOriginalURL"
@@ -280,6 +281,7 @@ const parsedData = computed(() => {
             class="content-img"
             v-if="chatItem.msgType === 1 && chatItem.msgBelong == 0"
             @click="showImg(chatItem.localUrl)"
+            lazy
           />
           <!-- 视频消息 -->
           <video
@@ -487,6 +489,7 @@ const parsedData = computed(() => {
                 class="content-img"
                 @click="showImg(parsedData.localUrl)"
                 style="width: 50px; height: 50px"
+                lazy
               />
             </div>
           </div>

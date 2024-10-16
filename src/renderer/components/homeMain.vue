@@ -830,7 +830,7 @@ const getListArr = async()=>{
 
   .moredrawer {
     width: 100%;
-    /* overflow-x: hidden; */
+    overflow-x: hidden;
     .moredrawer-input{
       padding: 20px 18px 0;
       box-sizing: border-box;

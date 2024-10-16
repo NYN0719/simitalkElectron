@@ -66,6 +66,12 @@
           ]
         }
       ]
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage"
     }
   },
   "__npminstall_done": false

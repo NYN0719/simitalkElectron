@@ -603,6 +603,9 @@ const groupListData = computed(() => {
         font-size: 22px;
         color: #1a1a1a;
         margin-bottom: 100px;
+        white-space: normal;
+        line-height: 1.5;
+        padding: 0 50px;
       }
       .group-send-btn {
         width: 151px;
