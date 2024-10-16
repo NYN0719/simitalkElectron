@@ -92,6 +92,7 @@ ipcRenderer.on('other-device-login', () => {
   })
 });
 function sendMessage(data) {
+  console.log('---ipcRendererEvents---',data)
   let sendData;
   switch(data.messageType){
     case 0:
@@ -155,7 +156,9 @@ function sendMessage(data) {
         }
       }
       break;
-
+      case 30:
+      sendData = data
+      break;
   }
   ipcRenderer.send('sendMessage', sendData)
 }
