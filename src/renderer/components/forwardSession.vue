@@ -10,8 +10,7 @@
     >
       <div class="content">
         <div class="contentFrientList">
-          <el-input v-model="searkey" placeholder="搜索">
-          </el-input>
+          <el-input v-model="searkey" placeholder="搜索"> </el-input>
           <div class="frientListArr">
             <div
               class="contentList"
@@ -76,9 +75,7 @@
                 effect="tooltip_customized1"
                 trigger="click"
                 placement="right-start"
-                v-if="
-                  forwardSessionContent.msgContent.length > 20
-                "
+                v-if="forwardSessionContent.msgContent.length > 20"
               >
                 <div class="sessionMsg" @click="tooltipvisible = true">
                   <div class="sessionMsgContent">
@@ -99,7 +96,10 @@
               </div>
             </div>
             <div v-if="forwardSessionContent.msgType == 1" class="contentClass">
-             <el-image :src="forwardSessionContent.picOriginalURL" style="width: 100px;height: 100px;"></el-image>
+              <el-image
+                :src="forwardSessionContent.picOriginalURL"
+                style="width: 100px; height: 100px"
+              ></el-image>
             </div>
             <div class="messageInput">
               <el-input
@@ -131,6 +131,12 @@ import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 import { ElMessageBox, ElMessage } from "element-plus";
+import { getMessage, SendForwardMessage } from "@/common/utils/message";
+import {
+  sendMessage,
+  insertImageChat,
+  insertFileChat,
+} from "@/common/utils/ipcRendererEvents";
 const searkey = ref(""); // 搜索
 const selectList = ref([]); // 选中的好友列表
 const friendList = ref([]); // 好友列表
@@ -164,6 +170,7 @@ const props = defineProps({
     type: Object,
   },
 });
+
 const emit = defineEmits(["update:modelValue"]);
 const cancle = async () => {
   emit("update:forwardSessionShow", false);
@@ -231,73 +238,35 @@ const filteredList = computed(() => {
 const selectListCopy = ref([]); // 拷贝一份选中列表
 // 添加群成员
 const submit = async () => {
-  loading.value = true;
-  const userInfo = await getUserInfo();
-  const data = {
-    userId: userInfo.id,
-    groupId: props.nowSession.thirdID,
-    userList: selectList.value.map((item) => item.userId),
-    kickedUserIdList: selectList.value.map((item) => item.userId),
-  };
-  //   判断是删除还是添加
-  if (props.addFrientType == 1) {
-    // 管理员踢人
-    delete data.userList;
-    try {
-      const respones = await useAsyncData("kickOutGroupUser", data);
-      if (respones.resultCode == 200) {
-        ElMessage({
-          message: "踢出成功",
-          type: "success",
-        });
-      }
-      loading.value = false;
-    } catch {
-      loading.value = false;
+  // 获取转发消息的类型和内容
+  const sendForwardMessage = new SendForwardMessage();
+  const { msgContent, msgType } = props.forwardSessionContent;
+  selectList.value.forEach((ele, index) => {
+    if (!sendForwardMessage.messageList[index]) {
+      sendForwardMessage.messageList[index] = [];
     }
-  } else {
-    // 如果是添加的话 判断当前是群聊还是私聊 如果是群聊直接添加 如果是私聊的话创建群聊
-    if (props.thirdType == 1) {
-      delete data.kickedUserIdList;
-      try {
-        const respones = await useAsyncData("addUser", data);
-        if (respones.resultCode == 200) {
-          ElMessage({
-            message: "添加成功",
-            type: "success",
-          });
-        }
-        loading.value = false;
-      } catch {
-        loading.value = false;
-      }
-    } else {
-      selectListCopy.value = JSON.parse(JSON.stringify(selectList.value)); // 深拷贝 push当前私聊人时禁止选中的数组里赠一加一条当前私聊人
-      selectListCopy.value.unshift(props.nowSession); //当前私聊的人
-      const obj = {
-        groupUserId: userInfo.id, // 群主id
-        groupManage: 1, //1:公开群，0：私密群，2：匿名群，默认1
-        groupName: selectListCopy.value
-          .map((item) => item.sessionName || item.markName)
-          .join("、"),
-        userIdList: selectListCopy.value.map(
-          (item) => item.thirdID || item.userId
-        ),
-      };
-      try {
-        const respones = await useAsyncData("create", obj);
-        if (respones.resultDesc == 200) {
-          ElMessage({
-            message: "创建成功",
-            type: "success",
-          });
-        }
-        loading.value = false;
-      } catch {
-        loading.value = false;
-      }
+    // 判断是群还是好友聊天
+    const data = {
+      msgType,
+      msgContent,
+    };
+    if (ele.markName) {
+      // 好友聊天
+      data.chartType = 0;
+      data.targetID = ele.userId;
+    } else if (ele.groupName) {
+      // 群聊
+      data.chartType = 1;
+      data.targetID = ele.id;
     }
-  }
+    if(leaveMessage.value){
+      // data.leaveMessage = leaveMessage.value;
+      
+    }
+    const message = getMessage(data);
+    sendForwardMessage.messageList[index].push(message);
+  });
+  sendMessage(sendForwardMessage);
 };
 </script>
 
@@ -412,9 +381,9 @@ const submit = async () => {
   max-height: 300px;
   overflow-y: scroll;
 }
-.contentClass{
+.contentClass {
   margin-top: 10px;
-  padding: 10px 0; 
+  padding: 10px 0;
   border-top: solid 1px #d6d6d6;
 }
 </style>

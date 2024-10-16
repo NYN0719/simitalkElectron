@@ -97,6 +97,7 @@ const insertTextAtCaret = (text) => {
 const sendContent = async () => {
   const messageContent = decodeHtml(editor.value.innerHTML); // 获取HTML内容
   const messages = parseMessages(messageContent);
+  console.log("---messages---", messages);
   for (let i = 0; i < messages.length; i++) {
     if (messages[i].type === "image") {
       const clientMessageId = messageIdGenerator();
@@ -526,14 +527,21 @@ const delQute = async () => {
             >{{ quoteObj.nickName }}:[个人名片]</span
           >
           <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 25"
-            >{{ quoteObj.nickName }}:{{ quoteObj.text || quoteObj.msgContent }}</span
+            >{{ quoteObj.nickName }}:{{
+              quoteObj.text || quoteObj.msgContent
+            }}</span
           >
           <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 5"
             >{{ quoteObj.nickName }}:
             <img class="quteImg" :src="quoteObj.picOriginalURL" alt="" />
           </span>
-          <span class="quoteClassMsg-text" v-if="quoteObj.picOriginalURL" >
-            <el-image :src="quoteObj.picOriginalURL" fit="cover" class="content-img" style="width: 50px;height: 50px;"/>
+          <span class="quoteClassMsg-text" v-if="quoteObj.picOriginalURL">
+            <el-image
+              :src="quoteObj.picOriginalURL"
+              fit="cover"
+              class="content-img"
+              style="width: 50px; height: 50px"
+            />
           </span>
         </div>
         <span class="quoteClassMsg-icon" @click="delQute">
