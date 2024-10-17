@@ -12,6 +12,7 @@ function getFileMsg(data) {
     objectType: 1,
     messageType: data.messageType,
     chartType: data.chartType,
+    fileType:data.messageBody.fileType,
     userBody: {
       userId: userInfo.id,
       userCode: userInfo.userCode,
