@@ -528,7 +528,7 @@ const getListArr = async()=>{
               v-for="(item, index) in filteredList"
               v-show="typeShow ?true:index < isShow"
               :key="index"
-              @click="showCard($event,item.userId)"
+              @click.stop="showCard($event,item.userId)"
             >
               <img :src="item.userHeadUrl" alt="" />
               <span>{{ item.userNick }}</span>

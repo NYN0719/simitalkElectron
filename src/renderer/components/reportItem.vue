@@ -72,7 +72,7 @@ const handlepreview = async (response) => {
 </script>
 <template>
     <div class="reportItem">
-        <el-dialog :model-value="reportShow" width="40%" center :show-close="false" @close="cancle">
+        <el-dialog :model-value="reportShow" width="500px" center :show-close="false" @close="cancle">
             <div class="content">
                 <div class="contentFrientList">
                     <div class="reportMsgtitle">请选择您投诉的原因：（必选）</div>

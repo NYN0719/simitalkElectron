@@ -86,7 +86,6 @@ const downloadFileFun = async () => {
       fileURL: props.chatItem.fileURL,
     };
     ipcRenderer.on(`downloadProgress-${item.fileName}`, (event, data) => {
-      console.log("progress==>", data.progress);
       percentage.value = data.progress.toFixed(0);
     });
     const downloadChatFilePath = await downloadChatFile(item);
@@ -287,12 +286,12 @@ const downloadQutaData = (item)=>{
             @click="showImg(chatItem.localUrl)"
             lazy
           />
-          <!-- 视频消息 -->
+          <!-- 视频消息 autoplay-->
+           
           <video
             :src="chatItem.fileURL"
             v-if="chatItem.msgType === 13"
             controls
-            autoplay
             class="content-video"
           ></video>
           <!-- 文件消息 -->
@@ -562,6 +561,15 @@ const downloadQutaData = (item)=>{
             <div>{{ `${chatItem.quoteData?.user.userNick}： ` }}</div>
             <div>
               <p>【个人名片】</p>
+            </div>
+          </div>
+          <div
+            class="qutedata"
+            v-else-if="chatItem.quoteData?.messageType == 69"
+          >
+            <div>{{ `${chatItem.quoteData?.user.userNick}： ` }}</div>
+            <div>
+              <p>【文章消息】</p>
             </div>
           </div>
         </div>

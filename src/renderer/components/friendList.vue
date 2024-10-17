@@ -6,7 +6,7 @@ import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
 import { ElMessage } from "element-plus";
 import { initAgora } from "@/common/utils/basicEngagement";
-import data from "intl-tel-code";
+import addFriend from "./addFriend.vue";
 const { ipcRenderer } = window.electron;
 const GROUPTITLEMAP = {
   isMaster: "我拥有的群",
@@ -248,6 +248,12 @@ const groupListData = computed(() => {
     })
     .filter((group) => group.data.length > 0); // 过滤掉空的数据组
 });
+
+
+const addFriendShow = ref(false)
+function addFriendClick(){
+  addFriendShow.value = true
+}
 </script>
 <template>
   <div class="friendList">
@@ -263,7 +269,14 @@ const groupListData = computed(() => {
               <el-icon class="el-input__icon"><search /></el-icon>
             </template>
           </el-input>
+          <div class="addFriend" @click="addFriendClick">
+            <img src="../assets/images/addfriend.png" alt="">
+          </div>
         </div>
+        <addFriend
+          v-if="addFriendShow"
+          v-model:addFriendShow="addFriendShow"
+        ></addFriend>
         <li v-for="item in groupListData" :key="item.title">
           <p class="list-title" v-if="item.data.length > 0">
             {{ GROUPTITLEMAP[item.title] }}
@@ -370,14 +383,14 @@ const groupListData = computed(() => {
             />
             <p>发消息</p>
           </li>
-          <li @click="voiceCall">
+          <!-- <li @click="voiceCall">
             <img
               src="../assets/images/dianhua.png"
               alt=""
               class="icon-operating"
             />
             <p>打电话</p>
-          </li>
+          </li> -->
           <!-- <li>
             <img src="../assets/images/blog.png" alt="" class="icon-operating">
             <p>博客</p>
@@ -419,6 +432,17 @@ const groupListData = computed(() => {
       width: 1.5em;
       height: 1.5em;
       cursor: pointer;
+    }
+    .addFriend {
+      margin-left: 12px;
+       background: #EAEAEA;
+       padding: 4px;
+       border-radius: 7px;
+       cursor: pointer;
+      img{
+        width: 18px;
+        height: 18px;
+      }
     }
   }
   ::v-deep .el-input__wrapper {
@@ -544,7 +568,6 @@ const groupListData = computed(() => {
               margin-bottom: 6px;
               white-space: normal;
               line-height: 1.5;
-
             }
           }
           .friend-info-title {

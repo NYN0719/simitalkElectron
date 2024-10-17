@@ -1,92 +1,128 @@
 <script setup>
-import { ref,computed } from 'vue';
-import { useAsyncData } from '@/api'
-import { setState, getState, getUserInfo } from '@/store'
-import { useChatStore } from '@/store/pinia';
+import { ref, computed } from "vue";
+import { useAsyncData } from "@/api";
+import { setState, getState, getUserInfo } from "@/store";
+import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
-const { ipcRenderer } = window.electron
+const { ipcRenderer } = window.electron;
 const userInfoCardObj = computed(() => {
   return ref(chatStore.userInfoCard).value;
 });
 const inputMarkName = ref(false);
 //修改备注
-const toggleMarkNameInput = async (event)=>{
-  inputMarkName.value = true
-}
-const updateFriendMarkName = async ()=>{
-  const userInfo = await getUserInfo()
+const toggleMarkNameInput = async (event) => {
+  inputMarkName.value = true;
+};
+const updateFriendMarkName = async () => {
+  const userInfo = await getUserInfo();
   const reData = {
     userId: userInfo.id,
-    friendUserId:userInfoCardObj.value.userInfo.userId,
-    friendMarkName:userInfoCardObj.value.userInfo.markName
-  }
-  const userUpdateFriendMarkNameObj = await useAsyncData('userUpdateFriendMarkName',reData)
-  console.log(userUpdateFriendMarkNameObj)
-  inputMarkName.value = false
+    friendUserId: userInfoCardObj.value.userInfo.userId,
+    friendMarkName: userInfoCardObj.value.userInfo.markName,
+  };
+  const userUpdateFriendMarkNameObj = await useAsyncData(
+    "userUpdateFriendMarkName",
+    reData
+  );
+  console.log(userUpdateFriendMarkNameObj);
+  inputMarkName.value = false;
   const fiendListReData = {
-		userId: userInfo.id,
-	}
-  const userFiendListObj = await useAsyncData('userFiendList', fiendListReData)
-  setState(userFiendListObj.content.data, 'fiendList')
-}
-const sendMsg = async (chartType,item)=>{
-  const thirdID = item.userId
+    userId: userInfo.id,
+  };
+  const userFiendListObj = await useAsyncData("userFiendList", fiendListReData);
+  setState(userFiendListObj.content.data, "fiendList");
+};
+const sendMsg = async (chartType, item) => {
+  const thirdID = item.userId;
   const sessionItem = {
     thirdID: thirdID,
-    thirdType:chartType,
-    sessionPic:item.userHeadUrl,
-    sessionName:item.markName,
-    isTop:0,
-    sessionContent:'',
-    sessionTime:new Date().getTime(),
-    unreadNum:0,
-    show:0
-  }
-  chatStore.setNavInd(1)
-  ipcRenderer.send('insertOrReplaceSessionToTable',sessionItem)
-  chatStore.setNowSession(Object.assign({ID:9999},sessionItem))
-  const userInfo = await getUserInfo()
+    thirdType: chartType,
+    sessionPic: item.userHeadUrl,
+    sessionName: item.markName,
+    isTop: 0,
+    sessionContent: "",
+    sessionTime: new Date().getTime(),
+    unreadNum: 0,
+    show: 0,
+  };
+  chatStore.setNavInd(1);
+  ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
+  chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
+  const userInfo = await getUserInfo();
   // 在这里可以执行你想要的逻辑
-  if(chartType === 0){
-    const chatList = await ipcRenderer.invoke('getChat',thirdID)
-    chatList.forEach(ele => {
-      ele.avatar = (ele.msgBelong === 1) ? item.userHeadUrl : userInfo.userHeadUrl;
-      ele.nickName = (ele.msgBelong === 1) ? item.markName : userInfo.userName;
+  if (chartType === 0) {
+    const chatList = await ipcRenderer.invoke("getChat", thirdID);
+    chatList.forEach((ele) => {
+      ele.avatar =
+        ele.msgBelong === 1 ? item.userHeadUrl : userInfo.userHeadUrl;
+      ele.nickName = ele.msgBelong === 1 ? item.markName : userInfo.userName;
     });
-    chatStore.setChatList(chatList)
-    hideCard()
+    chatStore.setChatList(chatList);
+    hideCard();
   }
-}
+};
 const hideCard = () => {
   chatStore.setUserInfoCard({
-    show:false,
-    x:0,
-    y:0,
-    userInfo:{}
-  })
+    show: false,
+    x: 0,
+    y: 0,
+    userInfo: {},
+    sendMoudleType:false
+  });
 };
+const sendMoudleType = ref(false);
+const sendFriendFun = async() => {
+  hideCard()
+  sendMoudleType.value= true
+};
+function cancle(){
+  sendMoudleType.value= false
+}
 </script>
 <template>
   <div class="userinfo-card" v-if="userInfoCardObj.show">
     <div class="userinfo-card-shadow" @click="hideCard"></div>
     <div
       :style="{ top: `${userInfoCardObj.y}px`, left: `${userInfoCardObj.x}px` }"
-      class="userinfo-card-main">
+      class="userinfo-card-main"
+    >
       <ul class="userinfo-list">
         <li>
-          <el-image :src="userInfoCardObj.userInfo.userHeadUrl" class="img-info-header"/>
+          <el-image
+            :src="userInfoCardObj.userInfo.userHeadUrl"
+            class="img-info-header"
+          />
           <div class="userinfo-box">
-            <p class="userinfo-markName">{{ userInfoCardObj.userInfo.markName || userInfoCardObj.userInfo.userNick }}</p>
-            <p class="userinfo-text">{{ `昵称：${userInfoCardObj.userInfo.userNick}` }}</p>
-            <p class="userinfo-text">{{ `SimiTalk：${userInfoCardObj.userInfo.userCode}` }}</p>
-            <p class="userinfo-text" v-if="userInfoCardObj.userInfo.userSign">{{ `个性签名：${userInfoCardObj.userInfo.userSign}` }}</p>
+            <p class="userinfo-markName">
+              {{
+                userInfoCardObj.userInfo.markName ||
+                userInfoCardObj.userInfo.userNick
+              }}
+            </p>
+            <p class="userinfo-text">
+              {{ `昵称：${userInfoCardObj.userInfo.userNick}` }}
+            </p>
+            <p class="userinfo-text">
+              {{ `SimiTalk：${userInfoCardObj.userInfo.userCode}` }}
+            </p>
+            <p class="userinfo-text" v-if="userInfoCardObj.userInfo.userSign">
+              {{ `个性签名：${userInfoCardObj.userInfo.userSign}` }}
+            </p>
           </div>
         </li>
         <li v-if="userInfoCardObj.userInfo.isFriend">
           <p class="userinfo-title">备注</p>
-          <el-input v-model="userInfoCardObj.userInfo.markName" placeholder="请输入备注" class="remark-input" v-if="inputMarkName" @blur="updateFriendMarkName"/>
+          <el-input
+            v-model="userInfoCardObj.userInfo.markName"
+            placeholder="请输入备注"
+            class="remark-input"
+            v-if="inputMarkName"
+            @blur="updateFriendMarkName"
+          />
           <p class="userinfo-value" v-else @dblclick="toggleMarkNameInput">
-            <span v-if="userInfoCardObj.userInfo.markName">{{ userInfoCardObj.userInfo.markName }}</span>
+            <span v-if="userInfoCardObj.userInfo.markName">{{
+              userInfoCardObj.userInfo.markName
+            }}</span>
             <span class="mark" v-else>添加备注名</span>
           </p>
         </li>
@@ -95,139 +131,170 @@ const hideCard = () => {
           <p class="userinfo-value">0个</p>
         </li> -->
       </ul>
-      <ul class="friend-operating-list" v-if="userInfoCardObj.userInfo.isFriend">
-        <li @click="sendMsg(0,userInfoCardObj.userInfo)">
-          <img src="../assets/images/xiaoxi.png" alt="" class="icon-operating">
+      <ul
+        class="friend-operating-list"
+        v-if="userInfoCardObj.userInfo.isFriend"
+      >
+        <li @click="sendMsg(0, userInfoCardObj.userInfo)">
+          <img
+            src="../assets/images/xiaoxi.png"
+            alt=""
+            class="icon-operating"
+          />
           <p>发消息</p>
         </li>
-        <li>
+        <!-- <li>
           <img src="../assets/images/dianhua.png" alt="" class="icon-operating">
           <p>打电话</p>
-        </li>
+        </li> -->
         <!-- <li>
           <img src="../assets/images/blog.png" alt="" class="icon-operating">
           <p>博客</p>
         </li> -->
       </ul>
-      <p class="add-friend-btn" v-else>添加好友</p>
+      <p class="add-friend-btn" v-else @click="sendFriendFun">添加好友111</p>
     </div>
+    <el-dialog
+      v-model="sendMoudleType"
+      title="发送好友申请信息"
+      align-top
+      style="width: 30%; border-radius: 10px"
+      @click="cancle"
+    >
+      <el-space direction="vertical" alignment="start">
+        <el-input v-model="greetWord" placeholder="跟新朋友打个招呼吧！">
+          <template #prepend>问候</template>
+        </el-input>
+        <el-input v-model="notesWord" placeholder="设置好友备注">
+          <template #prepend>备注</template>
+        </el-input>
+      </el-space>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="sendAddFriendDialogTableVisible = false"
+            >取消</el-button
+          >
+          <el-button type="primary" @click="addFriendSend"> 发送 </el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 <style scoped>
-.userinfo-card{
+.userinfo-card {
   width: 100%;
   height: 100%;
   position: fixed;
   top: 0;
   left: 0;
   z-index: 9999;
-  .userinfo-card-shadow{
+  .userinfo-card-shadow {
     width: 100%;
     height: 100%;
-    background: rgba(0,0,0,0);
+    background: rgba(0, 0, 0, 0);
     position: absolute;
     top: 0;
     left: 0;
     z-index: 1001;
   }
-  .userinfo-card-main{
+  .userinfo-card-main {
     width: 280px;
     background-color: #fff;
     border-radius: 10px;
-    border: 1px solid #C8C8C8;
+    border: 1px solid #c8c8c8;
     padding-bottom: 28px;
     position: absolute;
     z-index: 1002;
-    .userinfo-list{
+    .userinfo-list {
       width: 100%;
-      padding:10px 26px 0;
+      padding: 10px 26px 0;
       box-sizing: border-box;
-      li{
+      li {
         display: flex;
         align-items: flex-start;
         justify-content: flex-start;
-        border-bottom: 1px solid #EBEBEB;
+        border-bottom: 1px solid #ebebeb;
         box-sizing: border-box;
         padding: 16px 0;
-        .img-info-header{
+        .img-info-header {
           width: 52px;
           height: 52px;
           border-radius: 15px;
           flex-shrink: 0;
         }
-        .userinfo-box{
+        .userinfo-box {
           display: flex;
           flex-direction: column;
           align-items: flex-start;
           justify-content: flex-start;
           margin-left: 14px;
-          .userinfo-markName{
+          .userinfo-markName {
             font-weight: 600;
             font-size: 14px;
-            color: #1A1A1A;
+            color: #1a1a1a;
             margin: 4px 0 8px;
           }
-          .userinfo-text{
+          .userinfo-text {
             font-size: 10px;
-            color: #7F7F7F;
+            color: #7f7f7f;
             margin-bottom: 6px;
             line-height: 1.5;
           }
         }
-        .userinfo-title{
+        .userinfo-title {
           min-width: 67px;
           font-size: 12px;
-          color: #7F7F7F;
+          color: #7f7f7f;
         }
-        .remark-input{
+        .remark-input {
           height: 18px;
           font-size: 12px;
-          color: #1A1A1A;
+          color: #1a1a1a;
         }
-        .userinfo-value{
+        .userinfo-value {
           font-size: 12px;
-          color: #1A1A1A;
-          .mark{
+          color: #1a1a1a;
+          .mark {
             font-size: 12px;
-            color: #BABABA;
+            color: #bababa;
           }
         }
       }
-      li:last-child{
+      li:last-child {
         border-bottom: none;
       }
     }
-    .friend-operating-list{
+    .friend-operating-list {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      li{
+      li {
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         cursor: pointer;
         margin: 0 25px;
-        .icon-operating{
+        .icon-operating {
           width: 19px;
           height: 19px;
           margin-bottom: 7px;
         }
-        p{
+        p {
           font-size: 10px;
-          color: #5B6B92;
+          color: #5b6b92;
         }
       }
     }
-    .add-friend-btn{
+    .add-friend-btn {
       width: 145px;
       height: 40px;
-      background: #F2F2F2;
+      background: #f2f2f2;
       border-radius: 20px;
       font-weight: 500;
       font-size: 16px;
-      color: #3D8AF5;
+      color: #3d8af5;
       text-align: center;
       line-height: 40px;
       margin: 0 auto;

@@ -122,7 +122,7 @@ const downFile = async (data) => {
   <div class="reportItem">
     <el-dialog
       :model-value="groupFileShow"
-      width="35%"
+      width="500px"
       center
       @close="cancle"
       title="群文件"

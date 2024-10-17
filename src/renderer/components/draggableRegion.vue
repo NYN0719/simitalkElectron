@@ -61,11 +61,11 @@ const handleSelect = (key, keyPath) => {
         message: "功能暂未开放",
       });
       break;
-    case "2":
-      //添加好友
-      keyWord.value= ''
-      addFriendDialogTableVisible.value = true;
-      break;
+    // case "2":
+    //   //添加好友
+    //   keyWord.value= ''
+    //   addFriendDialogTableVisible.value = true;
+    //   break;
     case "3":
       //消息通知
       innerDrawer.value = true;
@@ -237,10 +237,10 @@ const unreadNum = computed(() => {
               <el-icon><DocumentCopy /></el-icon>
               <span>编辑个人资料</span>
             </el-menu-item>
-            <el-menu-item index="2">
+            <!-- <el-menu-item index="2">
               <el-icon><User /></el-icon>
               <span>添加好友</span>
-            </el-menu-item>
+            </el-menu-item> -->
             <el-menu-item index="3">
               <el-icon><Bell /></el-icon>
               <span>通知提醒</span>
