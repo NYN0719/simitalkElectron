@@ -243,10 +243,11 @@ const submit = async () => {
   // 获取转发消息的类型和内容
   const sendForwardMessage = new SendForwardMessage();
   const { msgContent, msgType } = props.forwardSessionContent;
+  sendForwardMessage.messageList[0] = [];
+  if (leaveMessage && leaveMessage.value) {
+    sendForwardMessage.messageList[1] = [];
+  }
   selectList.value.forEach((ele, index) => {
-    if (!sendForwardMessage.messageList[index]) {
-      sendForwardMessage.messageList[index] = [];
-    }
     // 判断是群还是好友聊天
     const data = {
       msgType,
@@ -261,12 +262,17 @@ const submit = async () => {
       data.chartType = 1;
       data.targetID = ele.id;
     }
-    if (leaveMessage.value) {
-      // data.leaveMessage = leaveMessage.value;
-    }
     const message = getMessage(data);
-    sendForwardMessage.messageList[index].push(message);
+    const messageLeave = getMessage({
+      ...data,
+      msgContent: leaveMessage.value,
+    });
+    sendForwardMessage.messageList[0].push(message);
+    if (leaveMessage && leaveMessage.value) {
+      sendForwardMessage.messageList[1].push(messageLeave);
+    }
   });
+  console.log("sendForwardMessage", sendForwardMessage);
 
   sendMessage(sendForwardMessage);
 };

@@ -239,7 +239,7 @@ function getTextMsg(data) {
   } else if (data.chartType === 1) { // 群聊
     socketMsg.groupId = data.targetID
   }
-  console.log('socketMsg', socketMsg)
+  console.log('----socketMsg----', socketMsg)
   return socketMsg
 }
 
