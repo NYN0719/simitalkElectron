@@ -243,6 +243,8 @@ const submit = async () => {
   // 获取转发消息的类型和内容
   const sendForwardMessage = new SendForwardMessage();
   const { msgContent, msgType } = props.forwardSessionContent;
+  console.log('msgContent',typeof msgContent)
+  console.log("msgContent", msgContent, "msgType", msgType);
   sendForwardMessage.messageList[0] = [];
   if (leaveMessage && leaveMessage.value) {
     sendForwardMessage.messageList[1] = [];
@@ -263,12 +265,14 @@ const submit = async () => {
       data.targetID = ele.id;
     }
     const message = getMessage(data);
-    const messageLeave = getMessage({
-      ...data,
-      msgContent: leaveMessage.value,
-    });
+
     sendForwardMessage.messageList[0].push(message);
+    // 留言相关
     if (leaveMessage && leaveMessage.value) {
+      const messageLeave = getMessage({
+        ...data,
+        msgContent: leaveMessage.value,
+      });
       sendForwardMessage.messageList[1].push(messageLeave);
     }
   });

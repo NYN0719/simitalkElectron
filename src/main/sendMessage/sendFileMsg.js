@@ -10,8 +10,8 @@ function getFileMsg(data) {
   const userInfo = store.get(`state.userInfo`)
   let socketMsg = {
     objectType: 1,
-    messageType,
-    chartType,
+    messageType:data.messageType,
+    chartType:data.chartType,
     userBody: {
       userId: userInfo.id,
       userCode: userInfo.userCode,

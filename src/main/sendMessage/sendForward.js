@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-15 15:43:41
- * @LastEditTime: 2024-10-17 15:39:21
+ * @LastEditTime: 2024-10-17 16:31:51
  * @LastEditors: MacBookPro.lan
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendForward.js
@@ -9,7 +9,7 @@
 import { sendMsg } from '../socket/index.js'
 import { getTextMsg, insertChart, updateChartSession } from './sendTextMsg.js'
 import { getImageMsg } from './sendImageMsg.js'
-import { getFileMsg } from './sendFileMsg.js'
+import { getFileMsg, insertFileChat } from './sendFileMsg.js'
 
 async function sendForward(data) {
     const { messageList } = data
@@ -22,7 +22,8 @@ async function sendForward(data) {
                 value[i] = getTextMsg(value[i])
             } else if (value[i].messageType === 1) {
                 value[i] = getImageMsg(value[i])
-            } else if (value[i].messageType === 2) {
+            } else if (value[i].messageType === 5) {
+                await insertFileChat(value[i])
                 value[i] = getFileMsg(value[i])
             }
         }

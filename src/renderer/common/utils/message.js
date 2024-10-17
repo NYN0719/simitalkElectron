@@ -9,14 +9,14 @@ class SendBaseMsg {
     targetID;
     messageBody = {
         // 唯一id，用于标识消息
-        messageIdGenerator: ''
+        clientMessageId: ''
     };
     msgID = "";
     constructor(data) {
         this.chartType = data.chartType;
         this.targetID = data.targetID;
         const id = messageIdGenerator();
-        this.messageBody.messageIdGenerator = id;
+        this.messageBody.clientMessageId = id;
         this.msgID = id
         if (data.messageBody) {
             this.messageBody = { ...this.messageType, ...data.messageBody }
@@ -112,10 +112,24 @@ const getFileType = (filename) => {
     }
 };
 
+const getFileSuffix = (filename) => {
+    const parts = filename.split(".");
+    return parts[parts.length - 1];
+};
 class SendFileMsg extends SendBaseMsg {
     messageType = 5;
     constructor(data) {
         super(data)
+        // msgContent 是字符串需要格式化一下
+        data.msgContent = JSON.parse(data.msgContent);
+        this.messageBody = {
+            ...this.messageBody,
+            fileName: data.msgContent.fileName,
+            fileSize: data.msgContent.fileSize,
+            fileUrl: data.msgContent.fileURL,
+            fileSuffix: data.msgContent.fileSuffix,
+            fileIcon: '',
+        };
     }
 }
 
