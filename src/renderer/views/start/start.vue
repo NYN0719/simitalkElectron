@@ -15,7 +15,7 @@ const { proxy } = getCurrentInstance()
 const $message = proxy?.$message
 const tabBar = ref(1)
 const showLogin = ref(false)
-const privacyCheck = ref(false)
+const privacyCheck = ref(true)
 const isRotate = ref(false)
 
 // 登录用到的变量
@@ -175,7 +175,7 @@ checkToken()
 
 const quickLogin = (phone) => {
   loginUsername.value = phone
-  loginPassword.value = 'niuyaning2024'
+  loginPassword.value = ''
   privacyCheck.value = true
   onLogin()
 }
@@ -183,8 +183,8 @@ const quickLogin = (phone) => {
 <template>
 	<div class="start" :class="{ 'show-login': showLogin }">
     <div class="start-content">
-      <img src="@/assets/images/logo.png" alt="" class="logo" @click="quickLogin('13832089639')" />
-      <p class="app-slogan" @click="quickLogin('13832089639')">私聊不存储用户数据</p>
+      <img src="@/assets/images/logo.png" alt="" class="logo" />
+      <p class="app-slogan" @click="quickLogin()">私聊不存储用户数据</p>
     </div>
     <div class="login-area" :class="{ 'rotate': isRotate }">
       <div class="box" v-if="tabBar === 1">
@@ -193,11 +193,15 @@ const quickLogin = (phone) => {
         <input type="password" placeholder="请输入密码" v-model="loginPassword">
         <button @click="onLogin">登录</button>
         <div class="options">
-          <span @click="gotoForgot">忘记密码</span> | <span @click="gotoSignup">注册新账号</span>
+          <span @click="gotoForgot">
+            <!-- 忘记密码 -->
+          </span> 
+          <!-- |  -->
+          <span @click="gotoSignup">注册新账号</span>
         </div>
         <p class="privacy-check">
-          <el-icon color="#3D8AF5" size="16px" v-if="!privacyCheck" @click="privacyCheck = true"><CircleCheck /></el-icon>
-          <el-icon color="#3D8AF5" size="16px" v-else @click="privacyCheck = false"><CircleCheckFilled /></el-icon>
+          <!-- <el-icon color="#3D8AF5" size="16px" @click="privacyCheck = true"><CircleCheck /></el-icon> -->
+          <el-icon color="#3D8AF5" size="16px"  @click="privacyCheck = false"><CircleCheckFilled /></el-icon>
           <span>我已阅读并同意SimiTalk《用户服务协议》《隐私政策》并清楚的了解SimiTalk的使用条例</span>
         </p>
       </div>
