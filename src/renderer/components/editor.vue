@@ -532,17 +532,17 @@ const delQute = async () => {
             }}</span
           >
           <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 5"
-            >{{ quoteObj.nickName }}:
-            <img class="quteImg" :src="quoteObj.picOriginalURL" alt="" />
+            >{{ quoteObj.nickName}}【文件】
           </span>
-          <span class="quoteClassMsg-text" v-if="quoteObj.picOriginalURL">
-            <el-image
-              :src="quoteObj.picOriginalURL"
-              fit="cover"
-              class="content-img"
-              style="width: 50px; height: 50px"
-            />
+          <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 1">
+           {{ quoteObj.nickName}}【图片】
           </span>
+          <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 2"
+            >{{ quoteObj.nickName }}:【语音】</span
+          >
+          <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 13"
+            >{{ quoteObj.nickName }}:【视频】</span
+          >
         </div>
         <span class="quoteClassMsg-icon" @click="delQute">
           <el-icon size="18"><CircleClose /></el-icon>
