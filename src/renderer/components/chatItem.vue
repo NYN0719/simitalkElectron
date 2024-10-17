@@ -202,6 +202,10 @@ const parsedData = computed(() => {
     return props.chatItem.qutamsg;
   }
 });
+// 打开引用文件
+const downloadQutaData = (item)=>{
+  ipcRenderer.send("open-file", item.File.uri);
+}
 </script>
 <template>
   <div class="chat-item-box">
@@ -485,6 +489,7 @@ const parsedData = computed(() => {
           <div
             class="qutedata"
             v-else-if="chatItem.quoteData?.messageType == 5"
+            @click="downloadQutaData(chatItem.quoteData)"
           >
             <p>{{ chatItem.quoteData?.user.userNick }}:【文件】</p>
           </div>
@@ -537,6 +542,26 @@ const parsedData = computed(() => {
                 alt=""
               />
               <p class="voice-time" style="float: right;">{{ `${chatItem.quoteData.VoiceTime + "″"}` }}</p>
+            </div>
+          </div>
+          <!-- 引用消息的消息文本 -->
+          <div
+            class="qutedata"
+            v-else-if="chatItem.quoteData?.messageType == 25"
+          >
+            <div>{{ `${chatItem.quoteData?.user.userNick}： ` }}</div>
+            <div>
+              <p>{{chatItem.quoteData.text }}</p>
+            </div>
+          </div>
+          <!-- 名片 -->
+          <div
+            class="qutedata"
+            v-else-if="chatItem.quoteData?.messageType == 6"
+          >
+            <div>{{ `${chatItem.quoteData?.user.userNick}： ` }}</div>
+            <div>
+              <p>【个人名片】</p>
             </div>
           </div>
         </div>

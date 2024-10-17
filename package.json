@@ -36,7 +36,7 @@
     "js-web-screen-shot": "^1.9.9-rc.20",
     "moment": "^2.30.1",
     "pinia": "^2.1.7",
-    "sqlite3": "^5.1.7",
+    "sqlite3": "5.1.6",
     "vue-router": "^4.3.0",
     "ws": "^8.16.0"
   },
@@ -67,6 +67,12 @@
           ]
         }
       ]
+    },
+    "win": {
+      "icon":"resources/icon.ico"
+    },
+    "linux": {
+      "icon":"resources/icon.png"
     }
   },
   "__npminstall_done": false

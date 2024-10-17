@@ -491,7 +491,7 @@ const delQute = async () => {
             @click="screenshots"
           />
         </div>
-        <div class="tool-right">
+        <!-- <div class="tool-right">
           <img
             src="../assets/images/svg/call.svg"
             alt="语音通话"
@@ -502,7 +502,7 @@ const delQute = async () => {
             alt="视频通话"
             @click="voiceCall('video')"
           />
-        </div>
+        </div> -->
       </div>
       <div
         ref="editor"

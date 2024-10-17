@@ -300,9 +300,15 @@ const exitChat = async () => {
     };
     if (moredrawerObj.value.isGroupMaster) {
       const editRespones = await useAsyncData("dissGroup", data);
+
     } else {
       const editRespones = await useAsyncData("signOutGroup", data);
     }
+    ElMessage({
+      type: "success",
+      message: "操作成功",
+    });
+    sessionGG()
   });
 };
 // 群公告
@@ -445,7 +451,7 @@ const getListArr = async()=>{
             <p
               class="main-box-top-count"
               v-if="
-                nowSession.thirdType === 1 && nowGroup?.groupCurrenPersonNum
+                nowSession.thirdType === 1 && groundList.length>0
               "
             >
               （{{groundList.length }}）
