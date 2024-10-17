@@ -124,14 +124,17 @@ class SendFileMsg extends SendBaseMsg {
         data.msgContent = JSON.parse(data.msgContent);
         this.messageBody = {
             ...this.messageBody,
+            fileUrl: data.msgContent.fileURL,
             fileName: data.msgContent.fileName,
             fileSize: data.msgContent.fileSize,
             //文件下载地址
-            fileUrl: data.msgContent.fileURL,
             fileSuffix: data.msgContent.fileSuffix,
             // 文件的本地地址
             fileUrlCdn: data.msgContent.fileUrlCdn,
             fileIcon: '',
+            fileType: data.msgContent.fileType,
+            fileState: data.msgContent.fileState,
+            fileIsPay: data.msgContent.fileIsPay,
         };
     }
 }
