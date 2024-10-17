@@ -10,8 +10,9 @@ function getFileMsg(data) {
   const userInfo = store.get(`state.userInfo`)
   let socketMsg = {
     objectType: 1,
-    messageType,
-    chartType,
+    messageType: data.messageType,
+    chartType: data.chartType,
+    fileType:data.messageBody.fileType,
     userBody: {
       userId: userInfo.id,
       userCode: userInfo.userCode,
@@ -24,6 +25,10 @@ function getFileMsg(data) {
     messageBody: {
       ...data.messageBody
     },
+  }
+  socketMsg.messageBody.fileUrl = data.messageBody.fileUrlCdn;
+  if (socketMsg.messageBody.fileUrlCdn) {
+    delete socketMsg.messageBody.fileUrlCdn
   }
   if (data.chartType === 0) {
     socketMsg.friendUserId = data.targetID
@@ -49,7 +54,8 @@ async function insertFileChat(data) {
     fileState: 1,
     fileIsPay: 0,
     filePayPrice: '',
-    filePayCurrency: ''
+    filePayCurrency: '',
+    fileUrlCdn: data.messageBody.fileUrlCdn
   })
   if (data.chartType === 0) {
     const timestamp = new Date().getTime()

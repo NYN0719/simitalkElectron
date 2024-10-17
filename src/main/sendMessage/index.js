@@ -7,7 +7,6 @@ import { sendRevokeMsg } from "./sendRevokeMsg";
 import { sendForward } from "./sendForward";
 
 ipcMain.on("sendMessage", (event, arg) => {
-  console.log('---sendMessage---',arg)
   switch (arg.messageType) {
     case MESSAGETYPE.TEXT:
       sendTextMsg(arg);
