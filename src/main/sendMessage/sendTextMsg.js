@@ -118,6 +118,100 @@ async function sendTextMsg(data) {
 
 }
 
+function updateChartSession(data) {
+  const timestamp = new Date().getTime()
+  const sessionItem = {
+    thirdID: data.targetID,
+    thirdType: data.chartType,
+    isTop: 0,
+    sessionContent: data.msgContent,
+    sessionTime: timestamp,
+    unreadNum: 0,
+    show: 0
+  }
+  if (data.chartType === 0) {
+    const friendList = store.get(`fiendList`)
+    const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.targetID) || null;
+    sessionItem.sessionPic = friend.userHeadUrl
+    sessionItem.sessionName = friend.markName || friend.userNick
+  } else if (data.chartType === 1) {
+    const groupList = store.get(`groupList`)
+    const group = groupList.flatMap(group => group.data).find(group => group.id === data.targetID) || null;
+    sessionItem.sessionPic = group.groupHeadUrl
+    sessionItem.sessionName = group.groupName
+  }
+
+  updateSessionToTableMain(sessionItem)
+}
+
+// 插入单人
+async function insertPersonChart(data) {
+  const userInfo = store.get(`state.userInfo`)
+  const timestamp = new Date().getTime()
+  const msgData = {
+    clientMsgID: data.msgID,
+    serverMsgID: '',
+    senderID: userInfo.id,
+    msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
+    msgType: data.messageType,
+    msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
+    msgTime: timestamp,
+    //文本消息内容
+    msgContent: data.msgContent,
+  }
+  //插入好友消息
+  try {
+    const insertChatToTableResult = await insertChatToTable(data.targetID, msgData)
+    if (insertChatToTableResult.type === 1) {
+      //入库成功 渲染页面
+      notifyRenderer('renderChatPage', { targetID: data.targetID })
+    } else {
+      console.log('sendTextMsg chart 插入失败')
+    }
+  } catch (error) {
+    console.log('sendTextMsg chart 插入失败')
+  }
+}
+
+// 插入群聊
+
+async function insertGroupChat(data) {
+  const userInfo = store.get(`state.userInfo`)
+  const timestamp = new Date().getTime()
+  const msgData = {
+    clientMsgID: data.msgID,
+    serverMsgID: '',
+    senderID: userInfo.id,
+    msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
+    msgType: data.messageType,
+    msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
+    msgTime: timestamp,
+    //文本消息内容
+    msgContent: data.msgContent,
+    callIDList: JSON.stringify([]),
+  }
+  try {
+    const insertGroupChatToTableResult = await insertGroupChatToTable(data.targetID, msgData)
+    if (insertGroupChatToTableResult.type === 1) {
+      //入库成功 渲染页面
+      notifyRenderer('renderChatPage', { targetID: data.targetID })
+    } else {
+      console.log('sendTextMsg 插入group失败')
+    }
+  } catch (error) {
+    console.log('sendTextMsg 插入group失败')
+
+  }
+}
+
+async function insertChart(data) {
+  if (data.chartType === 0) {
+    await insertPersonChart(data)
+  } else if (data.chartType === 1) {
+    await insertGroupChat(data)
+  }
+}
+
 
 function getTextMsg(data) {
   const userInfo = store.get(`state.userInfo`)
@@ -151,7 +245,10 @@ function getTextMsg(data) {
 
 
 export {
-  getTextMsg
+  getTextMsg,
+  insertChart,
+  updateChartSession,
+  insertGroupChat
 }
 
 export default sendTextMsg

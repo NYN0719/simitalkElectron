@@ -136,7 +136,9 @@ import {
   sendMessage,
   insertImageChat,
   insertFileChat,
+  updateSessionobj,
 } from "@/common/utils/ipcRendererEvents";
+
 const searkey = ref(""); // 搜索
 const selectList = ref([]); // 选中的好友列表
 const friendList = ref([]); // 好友列表
@@ -259,13 +261,13 @@ const submit = async () => {
       data.chartType = 1;
       data.targetID = ele.id;
     }
-    if(leaveMessage.value){
+    if (leaveMessage.value) {
       // data.leaveMessage = leaveMessage.value;
-      
     }
     const message = getMessage(data);
     sendForwardMessage.messageList[index].push(message);
   });
+
   sendMessage(sendForwardMessage);
 };
 </script>

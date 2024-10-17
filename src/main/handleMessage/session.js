@@ -136,6 +136,7 @@ async function sendSessionData(){
 
 function updateSessionToTableMain(data){
   insertOrReplaceSessionToTable(data).then((res)=>{
+    console.log('1111111111111')
     if(res.type === 1){
       sendSessionData()
     }
