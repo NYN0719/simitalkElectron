@@ -126,8 +126,11 @@ class SendFileMsg extends SendBaseMsg {
             ...this.messageBody,
             fileName: data.msgContent.fileName,
             fileSize: data.msgContent.fileSize,
+            //文件下载地址
             fileUrl: data.msgContent.fileURL,
             fileSuffix: data.msgContent.fileSuffix,
+            // 文件的本地地址
+            fileUrlCdn: data.msgContent.fileUrlCdn,
             fileIcon: '',
         };
     }

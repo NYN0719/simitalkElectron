@@ -228,27 +228,30 @@ const selectAndSendFile = async () => {
     };
     sendMessage(sendData);
   }
-  //文件消息入库
-  const clientMessageId = messageIdGenerator();
-  const fileData = {
-    messageType: 5,
-    chartType: nowSession.value.thirdType,
-    targetID: nowSession.value.thirdID,
-    messageBody: {
-      clientMessageId,
-      localUrl: file.value.path,
-      fileName: file.value.name,
-      fileUrl: file.value.path,
-      fileType: getFileType(file.value.name),
-      fileSuffix: getFileSuffix(file.value.name),
-      fileSize: file.value.size,
-    },
-  };
-  insertFileChat(fileData);
-  sendFileVisible.value = false;
+
   //上传文件并发送socket消息
   let userUploadFileObj = await uploadFile(file.value, updateProgress);
+
   if (userUploadFileObj.resultCode === "200") {
+    //文件消息入库
+    const clientMessageId = messageIdGenerator();
+    const fileDataLocal = {
+      messageType: 5,
+      chartType: nowSession.value.thirdType,
+      targetID: nowSession.value.thirdID,
+      messageBody: {
+        clientMessageId,
+        localUrl: file.value.path,
+        fileName: file.value.name,
+        fileUrl: file.value.path,
+        fileType: getFileType(file.value.name),
+        fileSuffix: getFileSuffix(file.value.name),
+        fileSize: file.value.size,
+        fileUrlCdn: userUploadFileObj.content.fileUrl,
+      },
+    };
+    insertFileChat(fileDataLocal);
+    sendFileVisible.value = false;
     const fileData = {
       messageType: 5,
       chartType: nowSession.value.thirdType,
@@ -256,13 +259,15 @@ const selectAndSendFile = async () => {
       messageBody: {
         clientMessageId,
         fileName: file.value.name,
-        fileUrl: userUploadFileObj.content.fileUrl,
+        fileUrl: file.value.path,
+        fileUrlCdn: userUploadFileObj.content.fileUrl,
         fileType: getFileType(file.value.name),
         fileSuffix: getFileSuffix(file.value.name),
         fileSize: file.value.size,
       },
     };
     sendMessage(fileData);
+    // fileData.fileUrlCdn = userUploadFileObj.content.fileUrl
   }
   fileMessage.value = "";
   file.value = null;

@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-15 15:43:41
- * @LastEditTime: 2024-10-17 16:31:51
+ * @LastEditTime: 2024-10-17 17:53:13
  * @LastEditors: MacBookPro.lan
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendForward.js
@@ -23,6 +23,7 @@ async function sendForward(data) {
             } else if (value[i].messageType === 1) {
                 value[i] = getImageMsg(value[i])
             } else if (value[i].messageType === 5) {
+                //插入的是远端的了
                 await insertFileChat(value[i])
                 value[i] = getFileMsg(value[i])
             }
