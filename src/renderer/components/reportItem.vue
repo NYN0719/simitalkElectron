@@ -89,7 +89,7 @@ const handlepreview = async (response) => {
                     </div>
                     <div>
                         <div class="reportImgTitle">请选择投诉的照片</div>
-                        <el-upload :file-list="imgList" action="http://111.193.48.174:8199/v1/user/uploadImageFileBatch"
+                        <el-upload :file-list="imgList" accept="image/*" action="http://111.193.48.174:8199/v1/user/uploadImageFileBatch"
                             list-type="picture-card" :on-success="handleSuccess" @remove="handleRemove"
                             :on-preview="handlepreview">
                             <el-icon>

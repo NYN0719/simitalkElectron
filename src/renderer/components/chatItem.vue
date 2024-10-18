@@ -6,6 +6,7 @@ import { useAsyncData } from "@/api";
 import { getUserInfo, getState } from "@/store";
 const { ipcRenderer } = window.electron;
 const { downloadChatFile, getImageBase64 } = window.api;
+import { ElMessage } from "element-plus";
 const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
 const percentage = ref(0);
@@ -107,11 +108,10 @@ const downloadFileFun = async () => {
     }
   }
 };
-const getUrl = (localUrl) => {
-  const message = getImageBase64(localUrl);
-  console.log("message", message.data);
-  if (message.code === 200) {
-    return message.data;
+const getUrl = async(localUrl) => {
+  const message = await getImageBase64(localUrl);
+  if (message.code == 200) {
+    return  message.data; 
   } else {
     return "";
   }
@@ -214,6 +214,12 @@ const parsedData = computed(() => {
 const downloadQutaData = (item) => {
   ipcRenderer.send("open-file", item.File.uri);
 };
+const tostClick =()=>{
+  ElMessage({
+    type: 'warning',
+    message: "请前往手机端查看",
+  })
+}
 </script>
 <template>
   <div class="chat-item-box">
@@ -280,11 +286,7 @@ const downloadQutaData = (item) => {
           <!-- {{ `${chatItem.msgContent.substring(0, foldedLength)}` }} <span class="more" @click="showMore">{{ `${moreText}` }}</span> -->
           <!-- 图片消息 -->
           <el-image
-            :src="
-              (localUrl) => {
-                getUrl(localUrl);
-              }
-            "
+            :src="chatItem.picOriginalURL"
             fit="cover"
             class="content-img"
             v-if="chatItem.msgType === 1"
@@ -440,7 +442,7 @@ const downloadQutaData = (item) => {
           </div>
 
           <!-- 名片消息  -->
-          <div class="content-card" v-if="chatItem.msgType === 6">
+          <div class="content-card" v-if="chatItem.msgType === 6"  @click="tostClick">
             <div class="card-info">
               <img :src="chatItem.cardAvatarURL" alt="" class="card-avatar" />
               <div class="card-info-box">
@@ -452,7 +454,7 @@ const downloadQutaData = (item) => {
           </div>
 
           <!-- 文章消息 -->
-          <div class="content-article" v-if="chatItem.msgType === 69">
+          <div class="content-article" v-if="chatItem.msgType === 69" @click="tostClick">
             <div class="article-info">
               <p class="article-preview">{{ chatItem.contentPreview }}</p>
               <img

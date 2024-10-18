@@ -96,25 +96,16 @@ const fileIcons = computed(() => {
     return { ...element, iconPath }; // 返回一个新的对象，包含原始文件信息和图标路径
   });
 });
-// const downFile = async(item)=>{
-//     // if(fileState.value == 0){
-//         window.location.href = item.fileUrl
-//     // }
-// }
 const downFile = async (data) => {
-  if (fileState.value == 0) {
+  if (fileState.value == 1) {
     const item = {
       fileName: data.fileName,
       fileURL:data.fileUrl
     }
-    // const downloadChatFilePath = await downloadChatFile(item)
-    // const changeFileStateData = JSON.parse(JSON.stringify(data));
-    // changeFileStateData.localUrl = downloadChatFilePath;
-    // changeFileStateData.groupID = chatStore.nowSession.thirdID;
-    // ipcRenderer.send('changeFileState', changeFileStateData)
-  } else if (fileState.value == 1) {
+  } else if (fileState.value == 0) {
     //打开文件
     ipcRenderer.send('open-file', data.fileUrl)
+    console.log(data,'123')
   }
 }
 </script>
@@ -130,17 +121,17 @@ const downFile = async (data) => {
 
     >
       <div class="content" v-if="!fileShow" style="min-height: 400px">
-        <div class="fileList" @click="openFile('0')">
-          <div class="fileList-title">下载文件</div>
-          <div class="fileList-num">
-            <span>{{ fileListArr.downLoadFiles.length || 0 }}</span
-            ><el-icon size="14"><ArrowRight /></el-icon>
-          </div>
-        </div>
         <div class="fileList" @click="openFile('1')">
           <div class="fileList-title">免费文件</div>
           <div class="fileList-num">
             <span>{{ fileListArr.freeFiles.length || 0 }}</span
+            ><el-icon size="14"><ArrowRight /></el-icon>
+          </div>
+        </div>
+        <div class="fileList" @click="openFile('0')">
+          <div class="fileList-title">下载文件</div>
+          <div class="fileList-num">
+            <span>{{ fileListArr.downLoadFiles.length || 0 }}</span
             ><el-icon size="14"><ArrowRight /></el-icon>
           </div>
         </div>

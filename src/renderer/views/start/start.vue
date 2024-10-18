@@ -21,6 +21,7 @@ const isRotate = ref(false)
 // 登录用到的变量
 const loginUsername = ref('')
 const loginPassword = ref('')
+const loading = ref(false)
 // 手机未注册弹窗是否展示
 const dialogVisible = ref(false)
 // 手机未注册弹窗展示内容
@@ -45,6 +46,7 @@ const onLogin = async () => {
 		$message.error('手机号格式不正确，请重新输入！')
 		return
 	}
+  loading.value = true
 	const reData = {
 		userName: displacementEncrypt(loginUsername.value),
 		password: md5(loginPassword.value),
@@ -54,6 +56,7 @@ const onLogin = async () => {
 	if (loginObj.resultCode == '345') {
 		//未注册
 		dialogVisible.value = true
+    loading.value = false
 	} else if (loginObj.resultCode == '200') {
 		//登录成功，存储token及用户信息 跳转主页
 		const global = await getState()
@@ -63,8 +66,10 @@ const onLogin = async () => {
 		newGlobal.userInfo = loginObj.content.data
 		setState(newGlobal, 'state')
     init(loginObj.content.data.id)
+    loading.value = false
 	} else {
 		$message.error(loginObj.resultDesc)
+    loading.value = false
 	}
 }
 
@@ -96,6 +101,7 @@ const onSignup = async () => {
 		$message.error('至少6位密码，请重新输入！')
 		return
 	}
+  loading.value = true
 	const reData = {
 		countryCode: '86',
 		userAccount: displacementEncrypt(signupUsername.value),
@@ -104,8 +110,8 @@ const onSignup = async () => {
     deviceType:2
 	}
 	let registerObj = await useAsyncData('userRegisterByChainless', reData)
-	console.log('registerObj===>', registerObj)
 	if (registerObj.resultCode == 200) {
+    loading.value = false
 		$message({
 			message: registerObj.resultDesc,
 			type: 'success',
@@ -121,6 +127,7 @@ const onSignup = async () => {
     init(registerObj.content.data.id)
     router.push({ name: 'home', replace: true })
 	} else {
+    loading.value = false
 		$message({
 			message: registerObj.resultDesc,
 			type: 'warning',
@@ -213,7 +220,7 @@ const quickLogin = (phone) => {
           <send-code :phone="signupUsername" :type="1" :countryCode="'86'"></send-code>
         </div>
         <input type="password" placeholder="请输入密码" v-model="signupPassword">
-        <button @click="onSignup">注册</button>
+        <button @click="onSignup" :loading="loading">注册</button>
         <p class="tologin" @click="gotoLogin">已注册，去登录</p>
         <p class="privacy-check">
           <el-icon color="#3D8AF5" size="16px" v-if="!privacyCheck" @click="privacyCheck = true"><CircleCheck /></el-icon>
@@ -302,6 +309,7 @@ const quickLogin = (phone) => {
           box-sizing: border-box;
           padding: 0 25px;
           margin-bottom: 0;
+          outline: none;
         }
       }
       .tologin{
