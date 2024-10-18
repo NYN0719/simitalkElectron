@@ -150,7 +150,6 @@ const showCard = async (event, id) => {
     }
   }
 };
-
 const showImg = (url) => {
   console.log(url);
   //打开文件
@@ -399,7 +398,8 @@ const downloadQutaData = (item)=>{
             </div>
             <div class="content-file-info">
               <p class="filename">{{ formatString(chatItem.fileName, 20) }}</p>
-              <p class="filesize">{{ formatBytes(chatItem.fileSize) }}</p>
+              <p class="filesize" v-if="Number(chatItem.fileSize)>0">{{ formatBytes(chatItem.fileSize)}}</p>
+              <p class="filesize" v-else>{{chatItem.fileSize}}</p>
             </div>
           </div>
 

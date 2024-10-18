@@ -68,39 +68,78 @@
             </div>
           </div>
           <div v-if="selectList.length > 0">
-            <div v-if="forwardSessionContent.msgType == 0">
-              <el-tooltip
-                class="item"
-                v-model="tooltipvisible"
-                effect="tooltip_customized1"
-                trigger="click"
-                placement="right-start"
-                v-if="forwardSessionContent.msgContent.length > 20"
-              >
-                <div class="sessionMsg" @click="tooltipvisible = true">
-                  <div class="sessionMsgContent">
-                    {{ forwardSessionContent.msgContent }}
+            <!-- 如果是转发的类型是25 取quteData数据 -->
+            <div
+              v-if="
+                forwardSessionContent.msgType == 25 &&
+                forwardSessionContent?.quoteData
+              "
+            >
+             
+            </div>
+
+            <div v-else>
+              <div v-if="forwardSessionContent.msgType == 0">
+                <el-tooltip
+                  class="item"
+                  v-model="tooltipvisible"
+                  effect="tooltip_customized1"
+                  trigger="click"
+                  placement="right-start"
+                  v-if="forwardSessionContent.msgContent.length > 20"
+                >
+                  <div class="sessionMsg" @click="tooltipvisible = true">
+                    <div class="sessionMsgContent">
+                      {{ forwardSessionContent.msgContent }}
+                    </div>
+                    <div>
+                      <el-icon><ArrowRight /></el-icon>
+                    </div>
                   </div>
-                  <div>
-                    <el-icon><ArrowRight /></el-icon>
-                  </div>
+                  <template #content>
+                    <div class="notice">
+                      {{ forwardSessionContent.msgContent }}
+                    </div>
+                  </template>
+                </el-tooltip>
+                <div class="sessionMsg" v-else>
+                  {{ forwardSessionContent.msgContent }}
                 </div>
-                <template #content>
-                  <div class="notice">
-                    {{ forwardSessionContent.msgContent }}
-                  </div>
-                </template>
-              </el-tooltip>
-              <div class="sessionMsg" v-else>
-                {{ forwardSessionContent.msgContent }}
+              </div>
+              <div
+                v-if="forwardSessionContent.msgType == 1"
+                class="contentClass"
+              >
+                <el-image
+                  :src="forwardSessionContent.picOriginalURL"
+                  style="width: 100px; height: 100px"
+                ></el-image>
+              </div>
+              <div
+                v-if="forwardSessionContent.msgType == 2"
+                class="contentClass"
+              >
+               【语音消息】
+              </div>
+              <div
+                v-if="forwardSessionContent.msgType == 13"
+                class="contentClass"
+              >
+              <video
+                :src="forwardSessionContent.fileURL"
+                controls
+                class="content-video"
+                style="width: 100px; height: 100px"
+              ></video>
+              </div>
+              <div
+                v-if="forwardSessionContent.msgType == 5"
+                class="contentClass"
+              >
+                {{ forwardSessionContent.fileName }}文件
               </div>
             </div>
-            <div v-if="forwardSessionContent.msgType == 1" class="contentClass">
-              <el-image
-                :src="forwardSessionContent.picOriginalURL"
-                style="width: 100px; height: 100px"
-              ></el-image>
-            </div>
+
             <div class="messageInput">
               <el-input
                 v-model="leaveMessage"
@@ -130,7 +169,7 @@ import { ref, defineProps, defineEmits, computed } from "vue";
 import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
-import { ElMessageBox, ElMessage } from "element-plus";
+import { ElMessage } from "element-plus";
 import { getMessage, SendForwardMessage } from "@/common/utils/message";
 import {
   sendMessage,
@@ -243,8 +282,6 @@ const submit = async () => {
   // 获取转发消息的类型和内容
   const sendForwardMessage = new SendForwardMessage();
   const { msgContent, msgType } = props.forwardSessionContent;
-  console.log('msgContent',typeof msgContent)
-  console.log("msgContent", msgContent, "msgType", msgType);
   sendForwardMessage.messageList[0] = [];
   if (leaveMessage && leaveMessage.value) {
     sendForwardMessage.messageList[1] = [];
@@ -265,7 +302,6 @@ const submit = async () => {
       data.targetID = ele.id;
     }
     const message = getMessage(data);
-
     sendForwardMessage.messageList[0].push(message);
     // 留言相关
     if (leaveMessage && leaveMessage.value) {
@@ -276,9 +312,12 @@ const submit = async () => {
       sendForwardMessage.messageList[1].push(messageLeave);
     }
   });
-  console.log("sendForwardMessage", sendForwardMessage);
-
   sendMessage(sendForwardMessage);
+  cancle()
+  ElMessage({
+    type:'success',
+    message: "转发成功",
+  })
 };
 </script>
 
@@ -307,6 +346,7 @@ const submit = async () => {
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
+  margin-top: 10px;
 }
 
 .contentList {
@@ -396,7 +436,10 @@ const submit = async () => {
 .contentClass {
   margin-top: 10px;
   padding: 10px 0;
+  min-height: 30px;
   border-top: solid 1px #d6d6d6;
+  display: flex;
+  align-items: center;
 }
 </style>
 <style>

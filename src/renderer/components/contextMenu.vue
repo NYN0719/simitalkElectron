@@ -91,11 +91,11 @@ const deleteChatCancel = () =>  {
 <template>
   <div class="context-menu-box" v-if="contextMenuObj.show" >
     <div class="context-menu-shadow" @click="hideMenu"></div>
-    <div
+    <div v-if="chatItemObj.msgType!==69"
       :style="{ top: `${contextMenuObj.y}px`, left: `${contextMenuObj.x}px` }" 
       class="context-menu"
     >
-      <ul>
+      <ul >
         <li @click="copy">复制</li>
         <li @click="forward" v-if="chatItemObj.msgType !== 6">转发</li>
          <li @click="quote">引用</li>
