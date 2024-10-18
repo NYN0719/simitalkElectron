@@ -274,15 +274,7 @@ const downloadQutaData = (item)=>{
             :src="chatItem.picOriginalURL"
             fit="cover"
             class="content-img"
-            v-if="chatItem.msgType === 1 && chatItem.msgBelong == 1"
-            @click="showImg(chatItem.localUrl)"
-            lazy
-          />
-          <el-image
-            :src="chatItem.picOriginalURL"
-            fit="cover"
-            class="content-img"
-            v-if="chatItem.msgType === 1 && chatItem.msgBelong == 0"
+            v-if="chatItem.msgType === 1"
             @click="showImg(chatItem.localUrl)"
             lazy
           />

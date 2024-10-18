@@ -19,7 +19,7 @@ let timer = null
 let accident = true
 // 检查连接状态的函数
 function isWebSocketConnected() {
-  return ws && ws.readyState
+  return ws?.readyState === ws.OPEN
 }
 function createWebSocket(event, config) {
 	// 创建一个WebSocket实例
@@ -182,7 +182,7 @@ function handleMessage(messageString) {
  * @param {Object} data - 要发送的数据对象，将被转换成请求字符串。
  */
 function sendMsg(data) {
-  if (isWebSocketConnected() === ws.OPEN) {
+  if (isWebSocketConnected()) {
     const requestString = getRequestString(data)
     ws.send(requestString)
   }else{

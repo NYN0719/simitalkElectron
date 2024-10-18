@@ -3,6 +3,7 @@ import { ref, computed } from "vue";
 import { useAsyncData } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
+import {ElMessage } from "element-plus";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 const userInfoCardObj = computed(() => {
@@ -13,6 +14,7 @@ const inputMarkName = ref(false);
 const toggleMarkNameInput = async (event) => {
   inputMarkName.value = true;
 };
+
 const updateFriendMarkName = async () => {
   const userInfo = await getUserInfo();
   const reData = {
@@ -67,17 +69,44 @@ const hideCard = () => {
     x: 0,
     y: 0,
     userInfo: {},
-    sendMoudleType:false
   });
 };
-const sendMoudleType = ref(false);
-const sendFriendFun = async() => {
-  hideCard()
-  sendMoudleType.value= true
+const sendMoudleType = ref(false); // 添加好友弹框
+const greetWord = ref(""); // 添加好友问候
+const notesWord = ref(""); // 备注
+const addfriendObj = ref({});
+const sendFriendFun = async () => {
+  addfriendObj.value = userInfoCardObj?.value.userInfo;
+  hideCard();
+  sendMoudleType.value = true;
 };
-function cancle(){
-  sendMoudleType.value= false
+function cancle() {
+  sendMoudleType.value = false;
 }
+const friendUserId = ref(-99);
+// 发送事件
+const addFriendSend = async () => {
+  const userInfo = await getUserInfo();
+  const reData = {
+    userId: userInfo.id,
+    friendUserId: addfriendObj.value.userId,
+    reqContent: greetWord.value,
+    friendMarkName: notesWord.value,
+  };
+  const userAddFriendObj = await useAsyncData("userAddFriend", reData);
+  if (userAddFriendObj.resultCode === "200") {
+    ElMessage({
+      type: "success",
+      message: "已发送",
+    });
+    cancle();
+  } else {
+    ElMessage({
+      type: "error",
+      message: userAddFriendObj.resultDesc,
+    });
+  }
+};
 </script>
 <template>
   <div class="userinfo-card" v-if="userInfoCardObj.show">
@@ -99,9 +128,9 @@ function cancle(){
                 userInfoCardObj.userInfo.userNick
               }}
             </p>
-            <p class="userinfo-text">
+            <!-- <p class="userinfo-text">
               {{ `昵称：${userInfoCardObj.userInfo.userNick}` }}
-            </p>
+            </p> -->
             <p class="userinfo-text">
               {{ `SimiTalk：${userInfoCardObj.userInfo.userCode}` }}
             </p>
@@ -152,33 +181,31 @@ function cancle(){
           <p>博客</p>
         </li> -->
       </ul>
-      <p class="add-friend-btn" v-else @click="sendFriendFun">添加好友111</p>
+      <p class="add-friend-btn" v-else @click="sendFriendFun">添加好友</p>
     </div>
-    <el-dialog
-      v-model="sendMoudleType"
-      title="发送好友申请信息"
-      align-top
-      style="width: 30%; border-radius: 10px"
-      @click="cancle"
-    >
-      <el-space direction="vertical" alignment="start">
-        <el-input v-model="greetWord" placeholder="跟新朋友打个招呼吧！">
-          <template #prepend>问候</template>
-        </el-input>
-        <el-input v-model="notesWord" placeholder="设置好友备注">
-          <template #prepend>备注</template>
-        </el-input>
-      </el-space>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="sendAddFriendDialogTableVisible = false"
-            >取消</el-button
-          >
-          <el-button type="primary" @click="addFriendSend"> 发送 </el-button>
-        </div>
-      </template>
-    </el-dialog>
   </div>
+  <el-dialog
+    v-model="sendMoudleType"
+    title="发送好友申请信息"
+    align-top
+    style="width: 30%; border-radius: 10px"
+    @close="cancle"
+  >
+    <el-space direction="vertical" alignment="start">
+      <el-input v-model="greetWord" placeholder="跟新朋友打个招呼吧！">
+        <template #prepend>问候</template>
+      </el-input>
+      <el-input v-model="notesWord" placeholder="设置好友备注">
+        <template #prepend>备注</template>
+      </el-input>
+    </el-space>
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button @click="sendMoudleType = false">取消</el-button>
+        <el-button type="primary" @click="addFriendSend"> 发送 </el-button>
+      </div>
+    </template>
+  </el-dialog>
 </template>
 <style scoped>
 .userinfo-card {
@@ -229,10 +256,14 @@ function cancle(){
           justify-content: flex-start;
           margin-left: 14px;
           .userinfo-markName {
+            width: 160px;
             font-weight: 600;
             font-size: 14px;
             color: #1a1a1a;
             margin: 4px 0 8px;
+            overflow: hidden; /* 确保超出部分隐藏 */
+            white-space: nowrap; /* 确保文本在一行内显示 */
+            text-overflow: ellipsis; /* 使用省略号表示超出的文本 */
           }
           .userinfo-text {
             font-size: 10px;

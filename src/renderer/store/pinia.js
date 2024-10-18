@@ -135,6 +135,7 @@ export const useChatStore = defineStore({
     },
     // 转发消息处理
     setForwardText(msg) {
+      console.log(msg,'123')
       if (msg.msgContent) {
         msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
         this.forwardTxt = msg;
