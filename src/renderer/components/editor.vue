@@ -439,7 +439,6 @@ const setFocusToEnd = () => {
 };
 
 ipcRenderer.on("screenshots-result", (event, data) => {
-  console.log(data);
   if (editor.value) {
     const img = document.createElement("img");
     img.src = data.dataUrl;

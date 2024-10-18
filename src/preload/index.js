@@ -17,9 +17,10 @@ const api = {
     readFiles: () => clipboard.readBuffer('application/x-moz-file').toString().split('\n')
   },
   downloadFile: (url) => ipcRenderer.invoke('download-file', url),
-  saveImageByBase64:(base64) => ipcRenderer.invoke('save-image-by-base64', base64),
+  saveImageByBase64: (base64) => ipcRenderer.invoke('save-image-by-base64', base64),
   downloadChatFile: (item) => ipcRenderer.invoke('download-chat-file', item),
   screenshots: () => ipcRenderer.invoke('screenshots'),
+  getImageBase64: (imagePath) => ipcRenderer.invoke('request-image-base64', imagePath)
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to
@@ -27,13 +28,13 @@ const api = {
 // just add to the DOM global.
 // 使用contextBridge将Electron API和自定义的主进程方法API暴露给渲染进程页面。
 if (process.contextIsolated) {
-	try {
-		contextBridge.exposeInMainWorld('electron', electronAPI)
-		contextBridge.exposeInMainWorld('api', api)
-	} catch (error) {
-		console.error(error)
-	}
+  try {
+    contextBridge.exposeInMainWorld('electron', electronAPI)
+    contextBridge.exposeInMainWorld('api', api)
+  } catch (error) {
+    console.error(error)
+  }
 } else {
-	window.electron = electronAPI
-	window.api = api
+  window.electron = electronAPI
+  window.api = api
 }

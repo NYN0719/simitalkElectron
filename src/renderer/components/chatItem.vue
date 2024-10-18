@@ -5,7 +5,7 @@ import { chatFormatTimestamp, formatBytes, formatString } from "@/common/utils";
 import { useAsyncData } from "@/api";
 import { getUserInfo, getState } from "@/store";
 const { ipcRenderer } = window.electron;
-const { downloadChatFile } = window.api;
+const { downloadChatFile, getImageBase64 } = window.api;
 const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
 const percentage = ref(0);
@@ -107,6 +107,16 @@ const downloadFileFun = async () => {
     }
   }
 };
+const getUrl = (localUrl) => {
+  const message = getImageBase64(localUrl);
+  console.log("message", message.data);
+  if (message.code === 200) {
+    return message.data;
+  } else {
+    return "";
+  }
+};
+
 const reEdit = (withdrawText) => {
   chatStore.setWithdrawText(withdrawText);
 };
@@ -201,9 +211,9 @@ const parsedData = computed(() => {
   }
 });
 // 打开引用文件
-const downloadQutaData = (item)=>{
+const downloadQutaData = (item) => {
   ipcRenderer.send("open-file", item.File.uri);
-}
+};
 </script>
 <template>
   <div class="chat-item-box">
@@ -270,7 +280,11 @@ const downloadQutaData = (item)=>{
           <!-- {{ `${chatItem.msgContent.substring(0, foldedLength)}` }} <span class="more" @click="showMore">{{ `${moreText}` }}</span> -->
           <!-- 图片消息 -->
           <el-image
-            :src="chatItem.picOriginalURL"
+            :src="
+              (localUrl) => {
+                getUrl(localUrl);
+              }
+            "
             fit="cover"
             class="content-img"
             v-if="chatItem.msgType === 1"
@@ -522,7 +536,7 @@ const downloadQutaData = (item)=>{
             v-else-if="chatItem.quoteData?.messageType == 2"
           >
             <div>{{ `${chatItem.quoteData?.user.userNick}： ` }}</div>
-            <div 
+            <div
               :style="{
                 width: `${(chatItem.quoteData.voiceTime / 45) * 100 + 40}px`,
               }"
@@ -532,7 +546,9 @@ const downloadQutaData = (item)=>{
                 src="../assets/images/icon_voice.png"
                 alt=""
               />
-              <p class="voice-time" style="float: right;">{{ `${chatItem.quoteData.VoiceTime + "″"}` }}</p>
+              <p class="voice-time" style="float: right">
+                {{ `${chatItem.quoteData.VoiceTime + "″"}` }}
+              </p>
             </div>
           </div>
           <!-- 引用消息的消息文本 -->
@@ -542,7 +558,7 @@ const downloadQutaData = (item)=>{
           >
             <div>{{ `${chatItem.quoteData?.user.userNick}： ` }}</div>
             <div>
-              <p>{{chatItem.quoteData.text }}</p>
+              <p>{{ chatItem.quoteData.text }}</p>
             </div>
           </div>
           <!-- 名片 -->
@@ -930,7 +946,7 @@ const downloadQutaData = (item)=>{
     display: -webkit-box; /* 必须设置以使 -webkit-line-clamp 生效 */
   }
 }
-.qutaVoice{
+.qutaVoice {
   width: 16px;
   height: 16px;
 }

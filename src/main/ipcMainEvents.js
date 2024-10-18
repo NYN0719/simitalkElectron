@@ -117,6 +117,32 @@ ipcMain.handle('save-image-by-base64', async (event, base64) => {
   return reData
 });
 
+ipcMain.handle('request-image-base64', (event, imagePath) => {
+
+  function getMimeType(imagePath) {
+    const ext = imagePath.split('.').pop().toLowerCase();
+    switch (ext) {
+      case 'jpg':
+      case 'jpeg':
+        return 'jpeg';
+      case 'png':
+        return 'png';
+      case 'gif':
+        return 'gif';
+      default:
+        return 'unknown';
+    }
+  }
+  try {
+    const imageBuffer = fs.readFileSync(imagePath);
+    const base64 = Buffer.from(imageBuffer).toString('base64');
+    const base64Image = `data:image/${getMimeType(imagePath)};base64,${base64}`; // 添加 MIME 类型
+
+    return { code: 200, data: base64Image }
+  } catch (error) {
+    return { code: 500, data: '' }
+  }
+});
 ipcMain.handle('download-chat-file', async (event, item) => {
   return new Promise((resolve, reject) => {
     const userDataPath = app.getPath('userData');
