@@ -2,6 +2,8 @@
 import { ref, getCurrentInstance } from 'vue'
 import { useAsyncData } from '@/api'
 import { getState } from '@/store'
+import { getFriendListAndGroupList } from "@/common/utils/init";
+
 const { proxy } = getCurrentInstance()
 const $message = proxy?.$message
 const props = defineProps(['notificationListObj'])
@@ -18,6 +20,7 @@ const handleFriendReq = async (id, ind) => {
 	if (userVerifyFriendObj.resultCode === '200') {
 		props.notificationListObj[ind].reqState = 1
 		$message.success('已添加')
+		getFriendListAndGroupList()
 	}
 }
 </script>

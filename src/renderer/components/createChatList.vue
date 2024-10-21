@@ -3,6 +3,7 @@ import { ref, defineProps, defineEmits, computed } from "vue";
 import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
+import { getFriendListAndGroupList } from "@/common/utils/init";
 const chatStore = useChatStore();
 import { ElMessageBox, ElMessage } from "element-plus";
 const { ipcRenderer } = window.electron;
@@ -75,7 +76,7 @@ const props = defineProps({
     type: Array,
   },
 });
-const emit = defineEmits(["update:modelValue","getList"]);
+const emit = defineEmits(["update:modelValue", "getList"]);
 const cancle = async () => {
   emit("update:addFriendShow", false);
 };
@@ -207,9 +208,9 @@ const submit = async () => {
           });
           loading.value = false;
           sendMsg(respones.content.groupInfo);
+          getFriendListAndGroupList();
         }
-      } catch (error) {
-      }
+      } catch (error) {}
     }
   }
   emit("getList");

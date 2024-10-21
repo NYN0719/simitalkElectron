@@ -76,3 +76,7 @@ async function friendRequest(){
 	}
 }
 export default init
+
+export {
+  getFriendListAndGroupList
+}
