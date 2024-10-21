@@ -211,7 +211,7 @@ const submit = async () => {
           });
           loading.value = false;
           sendMsg(respones.content.groupInfo);
-          
+          getFriendListAndGroupList();
         }
       } catch (error) {
         ElMessage({
