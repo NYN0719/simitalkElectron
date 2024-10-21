@@ -1,3 +1,4 @@
+
 import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable,insertOrReplaceToTable } from './SQLiteUtils'
 
 function createTableName() {
@@ -120,5 +121,15 @@ async function getSessionTable() {
   })
 }
 
-
-export { createSessionTable, insertSessionToTable, deleteSessionFromTable, updateSessionToTable, getSessionFromTable, getSessionTable,insertOrReplaceSessionToTable }
+async function deleSessionTable(thirdID) {
+  return new Promise((resolve, reject) => {
+    deleteDataFromTable(createTableName(),'thirdID',thirdID)
+      .then(data => {
+        resolve(data)
+      })
+      .catch(error => {
+        reject(error)
+      })
+  })
+}
+export { createSessionTable, insertSessionToTable, deleteSessionFromTable, updateSessionToTable, getSessionFromTable, getSessionTable,insertOrReplaceSessionToTable,deleSessionTable }

@@ -10,6 +10,9 @@ const searkey = ref(""); // 搜索
 const selectList = ref([]); // 选中的好友列表
 const friendList = ref([]); // 好友列表
 const loading = ref(false);
+import {
+  updateSessionobj
+} from "@/common/utils/ipcRendererEvents.js";
 // 获取好友列表
 const initFriendList = async () => {
   const fiendListObj = await getState("fiendList");
@@ -75,7 +78,8 @@ const props = defineProps({
     type: Array,
   },
 });
-const emit = defineEmits(["update:modelValue","getList"]);
+
+const emit = defineEmits(["update:modelValue", "getList"]);
 const cancle = async () => {
   emit("update:addFriendShow", false);
 };
@@ -207,12 +211,16 @@ const submit = async () => {
           });
           loading.value = false;
           sendMsg(respones.content.groupInfo);
+          
         }
       } catch (error) {
+        ElMessage({
+          message: "创建失败",
+          type: "error",
+        });
       }
     }
   }
-  emit("getList");
   cancle();
 };
 
@@ -232,8 +240,6 @@ const sendMsg = async (obj) => {
   chatStore.setNavInd(1);
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
-  const processedChatList = await Promise.all(chatList);
-  chatStore.setChatList(processedChatList);
 };
 </script>
 <template>

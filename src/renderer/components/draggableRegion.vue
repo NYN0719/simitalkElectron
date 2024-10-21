@@ -10,7 +10,7 @@ import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
 
 import notificationList from "@/components/notificationList.vue";
-import { fa } from "element-plus/es/locales.mjs";
+import EditProfile from "./editProfile.vue";
 
 const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
@@ -56,10 +56,8 @@ const handleSelect = (key, keyPath) => {
   switch (key) {
     case "1":
       //编辑个人资料
-      ElMessage({
-        type: "waring",
-        message: "功能暂未开放",
-      });
+      editProfileShow.value = true
+      drawer.value = false
       break;
     // case "2":
     //   //添加好友
@@ -150,7 +148,6 @@ const getFriendReqList = async () => {
     notificationListObj.value = userFriendReqListObj.content.data;
   }
 };
-
 //退出登录
 const logout = () => {
   ElMessageBox.confirm("确认退出登录？", "提示", {
@@ -168,6 +165,9 @@ const logout = () => {
 const unreadNum = computed(() => {
   return ref(chatStore.unreadNumber).value;
 });
+// 个人资料
+const editProfileShow = ref(false)
+
 </script>
 <template>
   <div class="menu">
@@ -276,10 +276,12 @@ const unreadNum = computed(() => {
         <span>version:{{ version }}</span>
       </template>
     </el-drawer>
+    <EditProfile v-if="editProfileShow" v-model:editProfileShow="editProfileShow"></EditProfile>
+
     <!-- 菜单组件 -->
 
     <!-- 搜索并添加好友弹窗 -->
-    <el-dialog
+    <!-- <el-dialog
       class="add-friend-dialog"
       style="border-radius: 20px;width: 35%;"
       v-model="addFriendDialogTableVisible"
@@ -341,7 +343,7 @@ const unreadNum = computed(() => {
           </div>
         </template>
       </el-dialog>
-    </el-dialog>
+    </el-dialog> -->
     <!-- 搜索并添加好友弹窗 -->
   </div>
 </template>

@@ -212,4 +212,8 @@ function updateSessionobj(data){
 function deleteSessionHistory(args){
   ipcRenderer.send('delete-chat-all-from-table',{...args})
 }
-export {sendMessage,changeSessionTable,insertImageChat,insertFileChat,deleteChatFromTable,updateSessionobj,deleteSessionHistory}
+// 删除左侧会话
+function deleteSessionGroud(args){
+  ipcRenderer.send('delete-session-group',{...args})
+}
+export {sendMessage,changeSessionTable,insertImageChat,insertFileChat,deleteChatFromTable,updateSessionobj,deleteSessionHistory,deleteSessionGroud}

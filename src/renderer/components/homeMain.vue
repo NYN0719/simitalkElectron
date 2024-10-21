@@ -13,7 +13,11 @@ import editor from "@/components/editor.vue";
 import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
 import { ElMessageBox, ElMessage } from "element-plus";
-import { updateSessionobj,deleteSessionHistory } from "@/common/utils/ipcRendererEvents.js"
+import {
+  updateSessionobj,
+  deleteSessionHistory,
+  deleteSessionGroud
+} from "@/common/utils/ipcRendererEvents.js";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 const nowSession = computed(() => {
@@ -25,20 +29,20 @@ const nowGroup = computed(() => {
 const forwardTxt = computed(() => {
   return ref(chatStore.forwardTxt).value;
 });
-const forwardSessionShow = ref(false)
-const forwardSessionContent = ref({})
+const forwardSessionShow = ref(false);
+const forwardSessionContent = ref({});
 watch(
   () => forwardTxt.value,
   (newText) => {
-   if(newText.msgContent){
-    forwardSessionShow.value = true
-    forwardSessionContent.value = newText
-   }
+    if (newText.msgContent) {
+      forwardSessionShow.value = true;
+      forwardSessionContent.value = newText;
+    }
   }
 );
 watch(nowSession, async (newValue, oldValue) => {
-  moredrawer.value = false
-  forwardSessionContent.value={}
+  moredrawer.value = false;
+  forwardSessionContent.value = {};
   if (JSON.stringify(newValue) === "{}") {
     return false;
   }
@@ -115,36 +119,34 @@ const stopDrag = () => {
 // 右侧公告展示
 const groupLog = ref([]); // 群名称下的公告展示
 const groupDetail = ref({
-  groupType:false,
-}) //群详情
+  groupType: false,
+}); //群详情
 const sessionGG = async () => {
- if(nowSession.value.thirdType == 1){
-  const userInfo = await getUserInfo();
-  const reData = {
-    userId: userInfo.id,
-    groupId: nowSession.value.thirdID,
-  };
-  try{
-    getListArr()
-    // 获取群详情
-    const groupInfo = await useAsyncData('groupGroupInfo',reData)
-    if(groupInfo.resultCode == 200){
-      groupDetail.value.groupType = true 
-      // 获取群公告列表
-      const getGroupNotice = await useAsyncData("getGroupNotice", reData);
-      groupLog.value = getGroupNotice.content?.data;
-    }
-    else{
-      // groupDetail.value.groupType = false
-      groupDetail.value.groupType = false
-      groupLog.value = []
-    }
-  }catch{
+  if (nowSession.value.thirdType == 1) {
+    const userInfo = await getUserInfo();
+    const reData = {
+      userId: userInfo.id,
+      groupId: nowSession.value.thirdID,
+    };
+    try {
+      getListArr();
+      // 获取群详情
+      const groupInfo = await useAsyncData("groupGroupInfo", reData);
+      if (groupInfo.resultCode == 200) {
+        groupDetail.value.groupType = true;
+        // 获取群公告列表
+        const getGroupNotice = await useAsyncData("getGroupNotice", reData);
+        groupLog.value = getGroupNotice.content?.data;
+      } else {
+        // groupDetail.value.groupType = false
+        groupDetail.value.groupType = false;
+        groupLog.value = [];
+      }
+    } catch {}
+    return;
+  } else {
+    groupDetail.value.groupType = true;
   }
-  return
- }else{
-  groupDetail.value.groupType = true
- }
 };
 sessionGG();
 
@@ -154,13 +156,14 @@ const moredrawerObj = ref({});
 const typeShow = ref(false); //群好友列表展开收缩状态
 
 const userInfoMsg = ref({});
+const groupDetails = ref(false); // 如果不在群主内展示只展示群主名称及删除群聊按钮
 const showMore = async () => {
   moredrawerObj.value = {
     userList: [],
     groupNoticeLog: {
       noticeContent: "",
     },
-    isGroupMaster:false
+    isGroupMaster: false,
   };
   searchGroupName.value = ""; // 清空筛选条件的值
   const userInfo = await getUserInfo();
@@ -174,18 +177,24 @@ const showMore = async () => {
       groupId: nowSession.value.thirdID,
     };
     const groupInfoObj = await useAsyncData("groupGroupInfo", reData);
-    moredrawerObj.value = groupInfoObj.content.groupInfo;
-    if (moredrawerObj.value.groupUserId === userInfo.id) {
-      moredrawerObj.value.isGroupMaster = true;
+    if (groupInfoObj.resultCode == 200) {
+      //如果在当前群主内
+      moredrawerObj.value = groupInfoObj.content.groupInfo;
+      groupDetails.value = false;
+      if (moredrawerObj.value.groupUserId === userInfo.id) {
+        moredrawerObj.value.isGroupMaster = true;
+      } else {
+        moredrawerObj.value.isGroupMaster = false;
+      }
     } else {
-      moredrawerObj.value.isGroupMaster = false;
+      groupDetails.value = true;
     }
   } else if (nowSession.value.thirdType === 0) {
-    console.log(nowSession.value,'123')
-    if(nowSession.value.disturbSetting == 1){
-      moredrawerObj.value.disturbSetting = true
-    }else{
-      moredrawerObj.value.disturbSetting = false
+    console.log(nowSession.value, "123");
+    if (nowSession.value.disturbSetting == 1) {
+      moredrawerObj.value.disturbSetting = true;
+    } else {
+      moredrawerObj.value.disturbSetting = false;
     }
     // moredrawerObj.value = userInfo
     //单聊
@@ -195,7 +204,6 @@ const showMore = async () => {
     //     userNick:''
     //   }
     // ]
-
   }
   moredrawer.value = true;
 };
@@ -213,17 +221,17 @@ const changeGroupUserSetting = async () => {
     "groupUpdateUserSetting",
     reData
   );
-  if(moredrawerObj.value.isTopChat){
-    nowSession.value.isTop= 1
-  }else{
-    nowSession.value.isTop = 0
+  if (moredrawerObj.value.isTopChat) {
+    nowSession.value.isTop = 1;
+  } else {
+    nowSession.value.isTop = 0;
   }
   // if(moredrawerObj.value.disturbSetting){
   //   nowSession.value.disturbSetting = 1
   // }else{
   //   nowSession.value.disturbSetting = 0
   // }
-  updateSessionobj(nowSession.value)
+  updateSessionobj(nowSession.value);
 };
 const changeGroupSetting = async () => {
   const userInfo = await getUserInfo();
@@ -240,9 +248,9 @@ const changeGroupSetting = async () => {
 // 点击群聊天或私聊加号
 const addFriendShow = ref(false);
 const mutualFriend = ref([]);
-const addFrientType = ref(0) // 0是群聊添加群成员 1踢群人员
-const addFriendClcik = async (val,num) => {
-  addFrientType.value = num
+const addFrientType = ref(0); // 0是群聊添加群成员 1踢群人员
+const addFriendClcik = async (val, num) => {
+  addFrientType.value = num;
   if (val == 1) {
     // 群聊
     mutualFriend.value = moredrawerObj.value.userList;
@@ -289,7 +297,7 @@ function clearMsg() {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
   }).then(() => {
-    console.log(nowSession.value)
+    console.log(nowSession.value);
     deleteSessionHistory(nowSession.value);
     nowSession.value.sessionContent = "";
     updateSessionobj(nowSession.value);
@@ -318,7 +326,6 @@ const exitChat = async () => {
     };
     if (moredrawerObj.value.isGroupMaster) {
       const editRespones = await useAsyncData("dissGroup", data);
-
     } else {
       const editRespones = await useAsyncData("signOutGroup", data);
     }
@@ -326,7 +333,7 @@ const exitChat = async () => {
       type: "success",
       message: "操作成功",
     });
-    sessionGG()
+    sessionGG();
   });
 };
 // 群公告
@@ -336,11 +343,13 @@ function announcementClick() {
   announcementShow.value = true;
 }
 const filteredList = computed(() => {
-  return moredrawerObj.value.userList?.filter((item) => {
-    return item.userNick
-      .toLowerCase()
-      .includes(searchGroupName.value.toLowerCase());
-  });
+  if (nowSession.value.thirdType === 1) {
+    return moredrawerObj.value.userList?.filter((item) => {
+      return item.userNick
+        .toLowerCase()
+        .includes(searchGroupName.value.toLowerCase());
+    });
+  }
 });
 //
 const inputMarkName = ref(false);
@@ -355,18 +364,18 @@ const updateFriendMarkName = async () => {
     groupName: nowSession.value.sessionName,
   });
   const groupListObj = await getState("groupList");
-  groupListObj.forEach(ele => {
-  const targetId = nowSession.value.thirdID;
-  const sessionName = nowSession.value.sessionName;
-  ele.data = ele.data.map(item => {
-    if (item.id === targetId) {
-      return { ...item, groupName: sessionName };
-    }
-    return item;
+  groupListObj.forEach((ele) => {
+    const targetId = nowSession.value.thirdID;
+    const sessionName = nowSession.value.sessionName;
+    ele.data = ele.data.map((item) => {
+      if (item.id === targetId) {
+        return { ...item, groupName: sessionName };
+      }
+      return item;
     });
   });
-  setState(groupListObj,'groupList')
-  updateSessionobj(nowSession.value)
+  setState(groupListObj, "groupList");
+  updateSessionobj(nowSession.value);
 };
 //修改群名称
 const toggleMarkNameInput = async (event) => {
@@ -376,72 +385,87 @@ const toggleMarkNameInput = async (event) => {
     ElMessageBox.confirm("当前群聊仅群主/群管理可修改群聊名称", {
       confirmButtonText: "我知道了",
       showCancelButton: false,
-    }).then(async () => {
-
-    });
+    }).then(async () => {});
   }
 };
 // 群列表点击联系人头像
 const showCard = async (event, id) => {
   const userInfo = await getUserInfo();
   if (userInfo.id === id) {
-    return false
+    return false;
   }
-  const friendListObj = await getState('fiendList')
-  const friend = friendListObj.flatMap(friend => friend.data).find(item => item.userId === id);
+  const friendListObj = await getState("fiendList");
+  const friend = friendListObj
+    .flatMap((friend) => friend.data)
+    .find((item) => item.userId === id);
   if (friend) {
     const userInfoCardObj = {
       show: true,
-      x: event.pageX-300,
+      x: event.pageX - 300,
       y: event.pageY,
       userInfo: {
         isFriend: true,
-        ...friend
-      }
-    }
-    chatStore.setUserInfoCard(userInfoCardObj)
+        ...friend,
+      },
+    };
+    chatStore.setUserInfoCard(userInfoCardObj);
   } else {
     const reData = {
-      userId: id
-    }
-    let userUserInfoObj = await useAsyncData('userUserInfo', reData)
-    if (userUserInfoObj.resultCode === '200') {
+      userId: id,
+    };
+    let userUserInfoObj = await useAsyncData("userUserInfo", reData);
+    if (userUserInfoObj.resultCode === "200") {
       const userInfoCardObj = {
         show: true,
-        x: event.pageX-300,
+        x: event.pageX - 300,
         y: event.pageY,
         userInfo: {
           isFriend: false,
-          ...userUserInfoObj.content.data
-        }
-      }
-      chatStore.setUserInfoCard(userInfoCardObj)
+          ...userUserInfoObj.content.data,
+        },
+      };
+      chatStore.setUserInfoCard(userInfoCardObj);
     }
   }
-}
+};
 // 群文件
-const groupFileShow = ref(false)
+const groupFileShow = ref(false);
 const groupFileClick = async () => {
   moredrawer.value = false;
   groupFileShow.value = true;
 };
-const isShow = computed(()=>{
- if(!typeShow.value && moredrawerObj.value.isGroupMaster){
-    return 18
-  }else if(!typeShow.value && !moredrawerObj.value.isGroupMaster){
-    return 19
+const isShow = computed(() => {
+  if (!typeShow.value && moredrawerObj.value.isGroupMaster) {
+    return 18;
+  } else if (!typeShow.value && !moredrawerObj.value.isGroupMaster) {
+    return 19;
   }
-})
-const groundList = ref([])
-const getListArr = async()=>{
+});
+const groundList = ref([]);
+const getListArr = async () => {
   const userInfo = await getUserInfo();
   const reData = {
-      userId: userInfo.id,
-      groupId: nowSession.value.thirdID,
-    };
-    groundList.value = []
-    const groupInfoObj = await useAsyncData("groupGroupInfo", reData);
-    groundList.value = groupInfoObj?.content?.groupInfo?.userList;
+    userId: userInfo.id,
+    groupId: nowSession.value.thirdID,
+  };
+  groundList.value = [];
+  const groupInfoObj = await useAsyncData("groupGroupInfo", reData);
+  groundList.value = groupInfoObj?.content?.groupInfo?.userList;
+};
+const deleteGrounp = () =>{
+  ElMessageBox.confirm("您确定要删除群聊嘛", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+  }).then(() => {
+    console.log(nowSession.value)
+    deleteSessionGroud(nowSession.value);
+    moredrawer.value = false
+    nowSession.value.ID = ''
+    ElMessage({
+      type: "success",
+      message: "删除成功",
+    });
+  });
 }
 </script>
 <template>
@@ -468,11 +492,9 @@ const getListArr = async()=>{
             </p>
             <p
               class="main-box-top-count"
-              v-if="
-                nowSession.thirdType === 1 && groundList?.length>0
-              "
+              v-if="nowSession.thirdType === 1 && groundList?.length > 0"
             >
-              （{{groundList.length }}）
+              （{{ groundList.length }}）
             </p>
             <img
               src="../assets/images/icon_more.png"
@@ -528,7 +550,7 @@ const getListArr = async()=>{
       :with-header="false"
       @close="typeShow = false"
     >
-      <div class="moredrawer">
+      <div class="moredrawer" v-if="!groupDetails">
         <div class="moredrawer-input">
           <el-input
             class="moredrawer-top-search"
@@ -539,14 +561,13 @@ const getListArr = async()=>{
           />
         </div>
         <div class="moredrawer-top">
-         
           <ul class="moredrawer-userlist">
             <!-- 加上添加按钮显示20个 初始展示20个 查看更多全部展示 -->
             <li
               v-for="(item, index) in filteredList"
-              v-show="typeShow ?true:index < isShow"
+              v-show="typeShow ? true : index < isShow"
               :key="index"
-              @click.stop="showCard($event,item.userId)"
+              @click.stop="showCard($event, item.userId)"
             >
               <img :src="item.userHeadUrl" alt="" />
               <span>{{ item.userNick }}</span>
@@ -560,14 +581,17 @@ const getListArr = async()=>{
               <span>{{ nowSession.sessionName }}</span>
             </li>
             <li class="add" @click="addFriendClcik(nowSession.thirdType, 0)">
-              <img src="../assets/images/icon_add.png" alt="" style="border: 1px dashed #b3b3b3;" />
+              <img
+                src="../assets/images/icon_add.png"
+                alt=""
+                style="border: 1px dashed #b3b3b3"
+              />
               <span>添加</span>
             </li>
             <li
               class="add"
               @click="addFriendClcik(nowSession.thirdType, 1)"
               v-if="moredrawerObj.isGroupMaster"
-             
             >
               <img
                 src="../assets/images/sc@2x.png"
@@ -595,7 +619,7 @@ const getListArr = async()=>{
               <div>
                 <p class="top-box-title">群聊名称</p>
               </div>
-              <div style="justify-content: flex-end;">
+              <div style="justify-content: flex-end">
                 <p
                   @click="toggleMarkNameInput"
                   v-if="!inputMarkName"
@@ -608,7 +632,7 @@ const getListArr = async()=>{
                   v-model="nowSession.sessionName"
                   placeholder="请输入备注"
                   class="remark-input"
-                  style="width: 100%;"
+                  style="width: 100%"
                   @blur="updateFriendMarkName"
                 />
               </div>
@@ -696,6 +720,15 @@ const getListArr = async()=>{
           {{ moredrawerObj.isGroupMaster ? "解散群聊" : "退出群聊" }}
         </p>
       </div>
+      <div class="moredrawer" v-else>
+       <div class="groupNameClass">
+        <div class="groupTitle">群聊名称</div>
+        <div class="groupNameMsg">{{ nowSession.sessionName }}</div>
+       </div>
+       <div class="deleteGroup">
+        <p class="moredrawer-btn" @click="deleteGrounp">删除群聊</p>
+       </div>
+      </div>
     </el-drawer>
     <!-- 私聊点击加号 创建群聊 -->
     <createChatList
@@ -722,12 +755,19 @@ const getListArr = async()=>{
       :userInfoMsg="userInfoMsg"
       :isGroupMaster="moredrawerObj.isGroupMaster"
       @getannuncementList="sessionGG"
-
     ></announcement>
     <!-- 群文件 -->
-    <groupFileList v-if="groupFileShow" v-model:groupFileShow="groupFileShow" :nowSession="nowSession"></groupFileList>
+    <groupFileList
+      v-if="groupFileShow"
+      v-model:groupFileShow="groupFileShow"
+      :nowSession="nowSession"
+    ></groupFileList>
     <!-- 转发 -->
-    <forwardSession v-if="forwardSessionShow" v-model:forwardSessionShow="forwardSessionShow" :forwardSessionContent="forwardSessionContent"></forwardSession>
+    <forwardSession
+      v-if="forwardSessionShow"
+      v-model:forwardSessionShow="forwardSessionShow"
+      :forwardSessionContent="forwardSessionContent"
+    ></forwardSession>
   </div>
 </template>
 <style scoped>
@@ -857,7 +897,7 @@ const getListArr = async()=>{
   .moredrawer {
     width: 100%;
     overflow-x: hidden;
-    .moredrawer-input{
+    .moredrawer-input {
       padding: 20px 18px 0;
       box-sizing: border-box;
       background: #fff;
@@ -865,7 +905,7 @@ const getListArr = async()=>{
       top: 0;
     }
     .moredrawer-top {
-      padding: 0px 18px 20px; 
+      padding: 0px 18px 20px;
       box-sizing: border-box;
       .moredrawer-userlist {
         width: 100%;
@@ -912,7 +952,6 @@ const getListArr = async()=>{
 
         li.add {
           img {
-            
             border-radius: 10px;
           }
         }
@@ -941,7 +980,7 @@ const getListArr = async()=>{
               font-size: 14px;
               color: #191919;
             }
-            .seesionName{
+            .seesionName {
               margin-left: 10px;
               white-space: nowrap;
               /* 确保文本在一行内显示 */
@@ -1053,6 +1092,24 @@ const getListArr = async()=>{
       text-overflow: ellipsis;
       /* 使用省略号表示文本溢出 */
     }
+  }
+}
+.groupNameClass{
+  padding: 30px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+  .groupTitle{
+    flex-shrink: 0;
+    margin-right: 10px;
+  }
+  .groupNameMsg{
+    font-size: 14px;
+    color: #7f7f7f;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 </style>

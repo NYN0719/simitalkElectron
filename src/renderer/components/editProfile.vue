@@ -1,0 +1,349 @@
+<template>
+  <div class="friendBox">
+    <!-- 搜索并添加好友弹窗 -->
+    <el-dialog
+      class="add-friend-dialog"
+      style="border-radius: 10px; width: 500px"
+      :model-value="editProfileShow"
+      title="个人资料"
+      center
+      @close="cancelAddFriend"
+    >
+      <div class="editContent">
+        <div class="editContent_item">
+          <div class="editContent_item_left">头像</div>
+          <div class="editContent_item_right">
+            <el-upload
+              :file-list="imgList"
+              accept="image/*"
+              action="http://111.193.48.174:8199/v1/user/uploadImageFileBatch"
+              list-type="picture-card"
+              :on-success="handleSuccess"
+              :before-upload="beforeAvatarUpload"
+              :limit="1"
+              style="width: 70px; height: 70px"
+              @remove="handleRemove"
+            >
+              <el-icon class="avatar-uploader-icon"><Plus /></el-icon>
+            </el-upload>
+          </div>
+        </div>
+        <div class="editContent_item">
+          <div class="editContent_item_left">名称</div>
+          <div
+            class="editContent_item_right"
+            @click="getFocus('1')"
+            v-if="!userNickFocus"
+          >
+            {{ userInfo.userNick }}
+          </div>
+          <div class="editContent_item_right" v-else>
+            <el-input
+              v-model="userInfo.userNick"
+              style="width: 240px"
+              placeholder="请输入"
+              @blur="lostBulr('1')"
+            />
+          </div>
+        </div>
+        <div class="editContent_item">
+          <div class="editContent_item_left">CID</div>
+          <div
+            class="editContent_item_right"
+            @click="copyTost(userInfo.userName)"
+            v-if="!focus"
+          >
+            {{ userInfo.userName }}
+          </div>
+        </div>
+        <div class="editContent_item">
+          <div class="editContent_item_left">性别</div>
+          <div
+            class="editContent_item_right"
+            @click="getFocus('2')"
+            v-if="!userSexFocus"
+          >
+            {{
+              userInfo.userSex == 0 ? "女" : userInfo.userSex == 1 ? "男" : ""
+            }}
+            <span class="noAdd" v-if="userInfo.userSex == -1">暂未添加</span>
+          </div>
+          <div class="editContent_item_right" v-else>
+            <!-- <el-input v-model="userInfo.userSex" style="width: 240px" placeholder="请输入" @blur="lostBulr('2')" /> -->
+            <el-select
+              v-model="userInfo.userSex"
+              placeholder="Select"
+              size="large"
+              style="width: 240px"
+              @blur="lostBulr('2')"
+            >
+              <el-option label="男" :value="Number(1)" />
+              <el-option label="女" :value="Number(0)" />
+              <el-option label="未知" :value="Number(-1)" />
+            </el-select>
+          </div>
+        </div>
+        <div class="editContent_item">
+          <div class="editContent_item_left">邮箱</div>
+          <div
+            class="editContent_item_right"
+            @click="getFocus('3')"
+            v-if="!emailFocus"
+          >
+            <span> {{ userInfo.email }}</span>
+            <span class="noAdd" v-if="!userInfo.email">暂未添加</span>
+          </div>
+          <div class="editContent_item_right" v-else>
+            <el-input
+              v-model="userInfo.email"
+              style="width: 240px"
+              placeholder="请输入"
+              @blur="lostBulr('3')"
+            />
+          </div>
+        </div>
+        <div class="editContent_item">
+          <div class="editContent_item_left">签名</div>
+          <div
+            class="editContent_item_right"
+            @click="getFocus('4')"
+            v-if="!userSignFocus"
+          >
+            <span> {{ userInfo.userSign }}</span>
+            <span class="noAdd">暂未添加</span>
+          </div>
+          <div class="editContent_item_right" v-else>
+            <el-input
+              v-model="userInfo.userSign"
+              style="width: 240px"
+              placeholder="请输入"
+              @blur="lostBulr('4')"
+            />
+          </div>
+        </div>
+        <div class="relatedAccounts">关联账号</div>
+        <div class="editContent_item">
+          <div class="editContent_item_left">Facebook</div>
+          <div
+            class="editContent_item_right"
+            @click="getFocus('5')"
+            v-if="!facebookFocus"
+          >
+            <span> {{ userInfo.facebook }}</span>
+            <span class="noAdd">暂未添加</span>
+          </div>
+          <div class="editContent_item_right" v-else>
+            <el-input
+              v-model="userInfo.facebook"
+              style="width: 240px"
+              placeholder="请输入"
+              @blur="lostBulr('5')"
+            />
+          </div>
+        </div>
+        <div class="editContent_item">
+          <div class="editContent_item_left">Twitter</div>
+          <div
+            class="editContent_item_right"
+            @click="getFocus('6')"
+            v-if="!twitterFocus"
+          >
+            <span> {{ userInfo.twitter }}</span>
+            <span class="noAdd">暂未添加</span>
+          </div>
+          <div class="editContent_item_right" v-else>
+            <el-input
+              v-model="userInfo.twitter"
+              style="width: 240px"
+              placeholder="请输入"
+              @blur="lostBulr('6')"
+            />
+          </div>
+        </div>
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="editProfileShow = false" :loading="loading"
+          >取 消</el-button
+        >
+        <el-button type="primary" @click="submit" :loading="loading"
+          >确 定</el-button
+        >
+      </span>
+    </el-dialog>
+  </div>
+</template>
+<!-- 编辑个人资料 -->
+<script setup>
+import { ref, defineProps, defineEmits } from "vue";
+import { useAsyncData } from "@/api";
+import { getState } from "@/store";
+import { ElMessageBox, ElMessage } from "element-plus";
+const props = defineProps({
+  editProfileShow: {
+    type: Boolean,
+    default: false,
+  },
+});
+// 获取用户个人信息
+const userInfo = ref({});
+const imgList = ref([]);
+async function getUserInfo() {
+  const global = await getState();
+  userInfo.value = Object.assign({}, global.userInfo);
+  imgList.value.push({ url: userInfo.value.userHeadUrl });
+}
+getUserInfo();
+const emit = defineEmits(["update:modelValue"]);
+const cancelAddFriend = async () => {
+  emit("update:editProfileShow", false);
+};
+const userNickFocus = ref(false);
+const userSexFocus = ref(false);
+const emailFocus = ref(false);
+const userSignFocus = ref(false);
+const facebookFocus = ref(false);
+const twitterFocus = ref(false);
+const isInputDisabled = ref(true);
+const getFocus = (num) => {
+  switch (num) {
+    case "1":
+      userNickFocus.value = true;
+      break;
+    case "2":
+      userSexFocus.value = true;
+      break;
+    case "3":
+      emailFocus.value = true;
+      break;
+    case "4":
+      userSignFocus.value = true;
+      break;
+    case "5":
+      facebookFocus.value = true;
+      break;
+    case "6":
+      twitterFocus.value = true;
+      break;
+    default:
+      break;
+  }
+};
+
+const lostBulr = async (num) => {
+  switch (num) {
+    case "1":
+      const res = await useAsyncData("updateNick", {
+        userId: userInfo.value.id,
+        userNick: userInfo.value.userNick,
+      });
+      userNickFocus.value = false;
+      break;
+    case "2":
+      userSexFocus.value = false;
+      break;
+    case "3":
+      const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+      if (userInfo.value.email) {
+        if (!emailPattern.test(userInfo.value.email)) {
+          ElMessage.error("请输入正确的邮箱格式");
+          // userInfo.value.email = ""
+        } else {
+          emailFocus.value = false;
+        }
+      }
+      //   emailFocus.value = false;
+      break;
+    case "4":
+      userSignFocus.value = false;
+      break;
+    case "5":
+      facebookFocus.value = false;
+      break;
+    case "6":
+      twitterFocus.value = false;
+      break;
+    default:
+      break;
+  }
+};
+const handleSuccess = async (response) => {
+  imgList.value.push({
+    url: response.content.thumbnailList[0].fileThumbnailUrl,
+  });
+};
+const handleRemove = (res) => {
+  imgList.value = [];
+};
+const copyTost = (val) => {
+  navigator.clipboard.writeText(val).then(() => {
+    ElMessage({
+      type: "success",
+      message: "复制成功",
+    });
+  });
+};
+</script>
+
+<style scoped lang="less">
+.editContent {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  .editContent_item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 35px;
+    .editContent_item_left {
+      flex-shrink: 0;
+    }
+    .editContent_item_right {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-left: 160px;
+      img {
+        width: 70px;
+        height: 70px;
+      }
+    }
+  }
+}
+::v-deep .el-upload-list .el-upload {
+  width: 70px !important;
+  height: 70px !important;
+}
+::v-deep .el-upload-list__item-actions {
+  width: 70px !important;
+  height: 70px !important;
+}
+::v-deep .el-upload-list__item {
+  width: 70px !important;
+  height: 70px !important;
+}
+::v-deep .el-icon--close-tip {
+  display: none !important;
+}
+::v-deep .el-upload-list__item-preview {
+  display: none !important;
+}
+::v-deep .el-upload-list__item-delete {
+  margin-left: -3px !important;
+  display: block !important;
+}
+.relatedAccounts {
+  margin-bottom: 30px;
+  font-weight: 500;
+  font-size: 16px;
+  color: #a4a3a3;
+}
+.noAdd {
+  font-weight: 400;
+  font-size: 14px;
+  color: #a4a3a3;
+}
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+</style>

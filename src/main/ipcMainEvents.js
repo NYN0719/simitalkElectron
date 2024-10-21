@@ -4,7 +4,7 @@ import fs from 'fs'
 import https from 'https'
 import { myWindow } from './index'
 import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
-import { updateSessionToTable, insertOrReplaceSessionToTable, deleteSessionFromTable } from './SQLite/sessionSQLiteManager'
+import { updateSessionToTable, insertOrReplaceSessionToTable, deleteSessionFromTable,deleSessionTable } from './SQLite/sessionSQLiteManager'
 import { sendSessionData } from './handleMessage/session'
 import changeFileState from './handleMessage/changeFileState'
 import { createChatTable, deleteChatFromTable, clearChat } from './SQLite/chatSQLiteManager'
@@ -224,9 +224,17 @@ ipcMain.on('update-sessionobj', async (event, data) => {
 ipcMain.on('delete-session-history', (event, id) => {
   clearChat(id).then((res) => {
     notifyRenderer('renderChatPage', { targetID: id })
-
   })
 })
+// 删除左侧会话
+ipcMain.on('delete-session-group', (event, data) => {
+  console.log('-------1111111-----',data)
+  deleSessionTable(data.thirdID).then((res) => {
+    sendSessionData()
+    notifyRenderer('renderChatPage', { targetID: data.thirdID })
+  })
+})
+
 
 ipcMain.handle('getChat', getChat)
 ipcMain.handle('getGroupChat', getGroupChat)

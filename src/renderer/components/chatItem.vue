@@ -228,7 +228,6 @@ const fileUrl = ref('');
       },
       { immediate: true } // 立即执行一次
     );
-
 </script>
 <template>
   <div class="chat-item-box">
