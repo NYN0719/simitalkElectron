@@ -111,7 +111,7 @@
                 class="contentClass"
               >
                 <el-image
-                  :src="forwardSessionContent.picOriginalURL"
+                  :src="imgUrl"
                   style="width: 100px; height: 100px"
                 ></el-image>
               </div>
@@ -165,7 +165,7 @@
   </div>
 </template>
 <script setup>
-import { ref, defineProps, defineEmits, computed } from "vue";
+import { ref, defineProps, defineEmits, computed,watchEffect } from "vue";
 import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
@@ -177,6 +177,8 @@ import {
   insertFileChat,
   updateSessionobj,
 } from "@/common/utils/ipcRendererEvents";
+const {  getImageBase64 } = window.api;
+
 
 const searkey = ref(""); // 搜索
 const selectList = ref([]); // 选中的好友列表
@@ -210,6 +212,23 @@ const props = defineProps({
   forwardSessionContent: {
     type: Object,
   },
+});
+
+const getUrl = async(localUrl) => {
+  const message = await getImageBase64(localUrl);
+  if (message.code == 200) {
+    return  message.data; 
+  } else {
+    return "";
+  }
+};
+const imgUrl = ref('')
+watchEffect(async() => {
+  if(props.picOriginalURL){
+    imgUrl.value = props.picOriginalURL
+  }else {
+    imgUrl.value = await getUrl(props.forwardSessionContent.localUrl)
+  }
 });
 
 const emit = defineEmits(["update:modelValue"]);
@@ -309,6 +328,7 @@ const submit = async () => {
       const messageLeave = getMessage({
         ...data,
         msgContent: leaveMessage.value,
+        msgType: 0,
       });
       sendForwardMessage.messageList[1].push(messageLeave);
     }
