@@ -7,7 +7,7 @@ import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
 import { updateSessionToTable, insertOrReplaceSessionToTable, deleteSessionFromTable,deleSessionTable } from './SQLite/sessionSQLiteManager'
 import { sendSessionData } from './handleMessage/session'
 import changeFileState from './handleMessage/changeFileState'
-import { createChatTable, deleteChatFromTable, clearChat } from './SQLite/chatSQLiteManager'
+import { createChatTable, deleteChatFromTable, clearChat, updateChatToTable } from './SQLite/chatSQLiteManager'
 import { createGroupChatTable, deleteGroupChatFromTable, clearChatGroup } from './SQLite/groupChatSQLiteManager'
 import { downloadFile, saveImageByBase64, openFile } from './utils'
 import { getChat, getGroupChat, getGroupUserInfo } from './getSqlData'
@@ -235,6 +235,18 @@ ipcMain.on('delete-session-group', (event, data) => {
   })
 })
 
+
+ipcMain.on('update-chart-item', async (event, args) => {
+  const message = { code: 200 }
+  const { id, data } = args
+  try {
+    await updateChatToTable(id, data)
+    notifyRenderer('renderChatPage', { targetID: data.thirdID })
+  } catch (error) {
+    data.code = 500;
+  }
+  return message
+})
 
 ipcMain.handle('getChat', getChat)
 ipcMain.handle('getGroupChat', getGroupChat)

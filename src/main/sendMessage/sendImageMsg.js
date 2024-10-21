@@ -137,6 +137,7 @@ async function insertImageChat(data) {
 }
 
 function getImageMsg(data) {
+  const userInfo = store.get(`state.userInfo`)
   let socketMsg = {
     objectType: 1,
     chartType: data.chartType,

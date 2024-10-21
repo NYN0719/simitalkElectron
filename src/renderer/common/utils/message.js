@@ -40,6 +40,7 @@ class SendImageMsg extends SendBaseMsg {
     localUrl;
     constructor(data) {
         super(data)
+        console.log('---data---',data)
         this.localUrl = data.localUrl;
         data.msgContent = JSON.parse(data.msgContent);
         const { thumbURL, thumbWidth, thumbHeight, picWidth, picHeight, picSuffix, picOriginalURL } = data.msgContent;

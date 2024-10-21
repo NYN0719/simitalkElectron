@@ -46,7 +46,7 @@ const filterSession = computed(() => {
   // 过滤会话
   const filtered = sessionList.value.filter((item) => {
     return item.sessionName
-      .toLowerCase()
+      ?.toLowerCase()
       .includes(searchText.value.toLowerCase());
   });
   // 排序会话
