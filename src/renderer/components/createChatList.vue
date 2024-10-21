@@ -209,7 +209,6 @@ const submit = async () => {
           sendMsg(respones.content.groupInfo);
         }
       } catch (error) {
-        console.log(error, "1231111");
       }
     }
   }

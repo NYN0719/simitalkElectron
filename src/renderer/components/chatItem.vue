@@ -220,10 +220,19 @@ const tostClick =()=>{
     message: "请前往手机端查看",
   })
 }
+const fileUrl = ref('');
+    // 监听 chatItem.localUrl 的变化
+    watch(() => props.chatItem.localUrl,
+      async (newUrl) => {
+        fileUrl.value = await getUrl(newUrl);
+      },
+      { immediate: true } // 立即执行一次
+    );
+
 </script>
 <template>
   <div class="chat-item-box">
-    <p class="chat-item-time" v-if="isShowTime">
+    <p class="chat-item-time" v-if="isShowTime && chatItem.msgContent">
       {{ chatFormatTimestamp(chatItem.msgTime) }}
     </p>
     <div v-if="chatItem.msgType === 9" class="chat-item-revoke">
@@ -244,7 +253,7 @@ const tostClick =()=>{
         'chat-item': true,
         'chat-item-right': chatItem.msgBelong === 0,
       }"
-      v-else
+      v-else-if="chatItem.msgType !== 9 && chatItem.msgContent"
     >
       <div class="avatar" @click="showCard($event, chatItem.senderID)">
         <img :src="chatItem.avatar" alt="" />
@@ -285,13 +294,11 @@ const tostClick =()=>{
           ></p>
           <!-- {{ `${chatItem.msgContent.substring(0, foldedLength)}` }} <span class="more" @click="showMore">{{ `${moreText}` }}</span> -->
           <!-- 图片消息 -->
-          <el-image
-            :src="chatItem.picOriginalURL"
-            fit="cover"
+          <img
+            :src="fileUrl"
             class="content-img"
             v-if="chatItem.msgType === 1"
             @click="showImg(chatItem.localUrl)"
-            lazy
           />
           <!-- 视频消息 autoplay-->
            

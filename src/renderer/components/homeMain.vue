@@ -181,6 +181,12 @@ const showMore = async () => {
       moredrawerObj.value.isGroupMaster = false;
     }
   } else if (nowSession.value.thirdType === 0) {
+    console.log(nowSession.value,'123')
+    if(nowSession.value.disturbSetting == 1){
+      moredrawerObj.value.disturbSetting = true
+    }else{
+      moredrawerObj.value.disturbSetting = false
+    }
     // moredrawerObj.value = userInfo
     //单聊
     // moredrawerObj.value.userList = [
@@ -189,6 +195,7 @@ const showMore = async () => {
     //     userNick:''
     //   }
     // ]
+
   }
   moredrawer.value = true;
 };
@@ -206,6 +213,17 @@ const changeGroupUserSetting = async () => {
     "groupUpdateUserSetting",
     reData
   );
+  if(moredrawerObj.value.isTopChat){
+    nowSession.value.isTop= 1
+  }else{
+    nowSession.value.isTop = 0
+  }
+  // if(moredrawerObj.value.disturbSetting){
+  //   nowSession.value.disturbSetting = 1
+  // }else{
+  //   nowSession.value.disturbSetting = 0
+  // }
+  updateSessionobj(nowSession.value)
 };
 const changeGroupSetting = async () => {
   const userInfo = await getUserInfo();
@@ -318,7 +336,7 @@ function announcementClick() {
   announcementShow.value = true;
 }
 const filteredList = computed(() => {
-  return moredrawerObj.value.userList.filter((item) => {
+  return moredrawerObj.value.userList?.filter((item) => {
     return item.userNick
       .toLowerCase()
       .includes(searchGroupName.value.toLowerCase());
@@ -423,7 +441,7 @@ const getListArr = async()=>{
     };
     groundList.value = []
     const groupInfoObj = await useAsyncData("groupGroupInfo", reData);
-    groundList.value = groupInfoObj.content.groupInfo.userList;
+    groundList.value = groupInfoObj?.content?.groupInfo?.userList;
 }
 </script>
 <template>
@@ -451,7 +469,7 @@ const getListArr = async()=>{
             <p
               class="main-box-top-count"
               v-if="
-                nowSession.thirdType === 1 && groundList.length>0
+                nowSession.thirdType === 1 && groundList?.length>0
               "
             >
               （{{groundList.length }}）
@@ -703,6 +721,8 @@ const getListArr = async()=>{
       :nowSession="nowSession"
       :userInfoMsg="userInfoMsg"
       :isGroupMaster="moredrawerObj.isGroupMaster"
+      @getannuncementList="sessionGG"
+
     ></announcement>
     <!-- 群文件 -->
     <groupFileList v-if="groupFileShow" v-model:groupFileShow="groupFileShow" :nowSession="nowSession"></groupFileList>

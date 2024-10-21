@@ -43,10 +43,22 @@ const showSessionMenu = (event,item) => {
 const searchText = ref(""); // 搜索
 // 过滤左侧消息列表
 const filterSession = computed(() => {
-  return sessionList.value.filter((item) => {
+  // 过滤会话
+  const filtered = sessionList.value.filter((item) => {
     return item.sessionName
       .toLowerCase()
       .includes(searchText.value.toLowerCase());
+  });
+  // 排序会话
+  return filtered.sort((a, b) => {
+    // 如果 a.isTop 和 b.isTop 都为 1，返回 0，保持原顺序
+    if (a.isTop === b.isTop) return 0;
+    // 如果 a.isTop 为 1，排在前面
+    if (a.isTop === 1) return -1;
+    // 如果 b.isTop 为 1，排在前面
+    if (b.isTop === 1) return 1;
+    // 其他情况保持原顺序
+    return 0;
   });
 });
 </script>
@@ -64,7 +76,7 @@ const filterSession = computed(() => {
   </div>
   <ul class="session-list">
     <li
-      :class="{ act: nowSession.thirdID === item.thirdID }"
+      :class="{ act: nowSession.thirdID === item.thirdID || item.isTop == 1 }"
       v-for="item in filterSession"
       :key="item.ID"
       @click="selectSession(item)"
@@ -72,7 +84,8 @@ const filterSession = computed(() => {
     >
       <div class="img-head">
         <img :src="item.sessionPic" alt="" fit="cover" />
-        <i class="session-list-info-unread" v-if="item.unreadNum !== 0">{{
+        
+        <i class="session-list-info-unread" v-if="item.unreadNum !== 0 && item.disturbSetting !==1">{{
           item.unreadNum
         }}</i>
       </div>

@@ -97,16 +97,20 @@ const fileIcons = computed(() => {
   });
 });
 const downFile = async (data) => {
-  if (fileState.value == 1) {
-    const item = {
-      fileName: data.fileName,
-      fileURL:data.fileUrl
-    }
-  } else if (fileState.value == 0) {
-    //打开文件
-    ipcRenderer.send('open-file', data.fileUrl)
-    console.log(data,'123')
-  }
+  ipcRenderer.send('open-file', data.fileUrl)
+  // if (fileState.value == 1) {
+  //   const item = {
+  //     fileName: data.fileName,
+  //     fileURL:data.fileUrl
+  //   }
+  //   ipcRenderer.on(`downloadProgress-${item.fileName}`, (event, data) => {
+  //     console.log(data,'12312')
+  //     percentage.value = data.progress.toFixed(0);
+  //   });
+  // } else if (fileState.value == 0) {
+  //   //打开文件
+  //   ipcRenderer.send('open-file', data.fileUrl)
+  // }
 }
 </script>
 <template>

@@ -42,7 +42,7 @@ const submit = async () => {
     }
     const reportRes = await useAsyncData('addReport', data)
     if (reportRes.resultCode == 200) {
-        ElMessage.success(reportRes.resultDesc)
+        ElMessage.success('举报成功')
         setTimeout(() => {
             cancle()
         })
