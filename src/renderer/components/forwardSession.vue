@@ -281,7 +281,7 @@ const selectListCopy = ref([]); // 拷贝一份选中列表
 const submit = async () => {
   // 获取转发消息的类型和内容
   const sendForwardMessage = new SendForwardMessage();
-  const { msgContent, msgType } = props.forwardSessionContent;
+  const { msgContent, msgType,localUrl } = props.forwardSessionContent;
   sendForwardMessage.messageList[0] = [];
   if (leaveMessage && leaveMessage.value) {
     sendForwardMessage.messageList[1] = [];
@@ -291,6 +291,7 @@ const submit = async () => {
     const data = {
       msgType,
       msgContent,
+      localUrl
     };
     if (ele.markName) {
       // 好友聊天
@@ -312,6 +313,7 @@ const submit = async () => {
       sendForwardMessage.messageList[1].push(messageLeave);
     }
   });
+  console.log('---sendForwardMessage---',sendForwardMessage)
   sendMessage(sendForwardMessage);
   cancle()
   ElMessage({
