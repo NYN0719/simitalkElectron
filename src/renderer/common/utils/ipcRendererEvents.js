@@ -216,12 +216,10 @@ function deleteSessionHistory(args) {
 function deleteSessionGroud(args){
   ipcRenderer.send('delete-session-group',{...args})
 }
-export {sendMessage,changeSessionTable,insertImageChat,insertFileChat,deleteChatFromTable,updateSessionobj,deleteSessionHistory,deleteSessionGroud}
-
 // 更新会话列表中的某一项
 function updateChartItem(args) {
   ipcRenderer.send('update-chart-item', { ...args })
 }
 
 
-export { sendMessage, changeSessionTable, insertImageChat, insertFileChat, deleteChatFromTable, updateSessionobj, deleteSessionHistory, updateChartItem }
+export { sendMessage, changeSessionTable, insertImageChat, insertFileChat, deleteChatFromTable, updateSessionobj, deleteSessionHistory, updateChartItem,deleteSessionGroud }
