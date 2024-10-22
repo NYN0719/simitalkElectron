@@ -276,7 +276,7 @@ const editProfileShow = ref(false)
         <span>version:{{ version }}</span>
       </template>
     </el-drawer>
-    <EditProfile v-if="editProfileShow" v-model:editProfileShow="editProfileShow"></EditProfile>
+    <EditProfile v-if="editProfileShow" v-model:editProfileShow="editProfileShow" @getInfo="getUserInfo"></EditProfile>
 
     <!-- 菜单组件 -->
 

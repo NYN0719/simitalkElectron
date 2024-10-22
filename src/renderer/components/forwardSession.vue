@@ -473,8 +473,11 @@ const submit = async () => {
   background-color: #eaeaea;
 }
 
+
 .header-box .el-image {
   border-radius: 20px;
+  width: 100%;
+  height: 100%;
 }
 
 .friendBox {

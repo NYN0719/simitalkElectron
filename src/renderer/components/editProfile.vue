@@ -203,7 +203,7 @@ async function getUserInfo() {
   imgList.value.push({ url: userInfo.value.userHeadUrl });
 }
 getUserInfo();
-const emit = defineEmits(["update:modelValue"]);
+const emit = defineEmits(["update:modelValue","getInfo"]);
 const cancelAddFriend = async () => {
   emit("update:editProfileShow", false);
 };
@@ -345,6 +345,7 @@ const submit = async () => {
       loading.value = false;
       const global = await getState();
       let newGlobal = Object.assign({}, global);
+      newGlobal.userInfo.userHeadUrl = imgList.value[0]?.url
       newGlobal.userInfo.userNick = userInfo.value.userNick
       newGlobal.userInfo.userSex = userInfo.value.userSex
       newGlobal.userInfo.userSign = userInfo.value.userSign
@@ -356,7 +357,9 @@ const submit = async () => {
         type: "success",
         message: "修改成功",
       });
+      emit('getInfo')
       cancelAddFriend();
+      
     } else {
       loading.value = false;
       // cancelAddFriend();
