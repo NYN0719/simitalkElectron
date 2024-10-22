@@ -345,15 +345,18 @@ const submit = async () => {
       loading.value = false;
       const global = await getState();
       let newGlobal = Object.assign({}, global);
-      data.userName = userInfo.value.userName
-      newGlobal.userInfo = data;
+      newGlobal.userInfo.userNick = userInfo.value.userNick
+      newGlobal.userInfo.userSex = userInfo.value.userSex
+      newGlobal.userInfo.userSign = userInfo.value.userSign
+      newGlobal.userInfo.email = userInfo.value.email
+      newGlobal.userInfo.facebook = userInfo.value.facebook
+      newGlobal.userInfo.twitter = userInfo.value.twitter
       setState(newGlobal, "state");
       ElMessage({
         type: "success",
         message: "修改成功",
       });
       cancelAddFriend();
-     
     } else {
       loading.value = false;
       // cancelAddFriend();

@@ -198,7 +198,7 @@ const quickLogin = (phone) => {
         <p class="box-title">账号登录</p>
         <input type="text" placeholder="账号" v-model="loginUsername">
         <input type="password" placeholder="请输入密码" v-model="loginPassword">
-        <button @click="onLogin">登录</button>
+        <el-button @click="onLogin" :loading="loading">登录</el-button>
         <div class="options">
           <span @click="gotoForgot">
             <!-- 忘记密码 -->
@@ -220,7 +220,7 @@ const quickLogin = (phone) => {
           <send-code :phone="signupUsername" :type="1" :countryCode="'86'"></send-code>
         </div>
         <input type="password" placeholder="请输入密码" v-model="signupPassword">
-        <button @click="onSignup" :loading="loading">注册</button>
+        <el-button @click="onSignup" :loading="loading">注册</el-button>
         <p class="tologin" @click="gotoLogin">已注册，去登录</p>
         <p class="privacy-check">
           <el-icon color="#3D8AF5" size="16px" v-if="!privacyCheck" @click="privacyCheck = true"><CircleCheck /></el-icon>
