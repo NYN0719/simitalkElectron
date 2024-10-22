@@ -98,7 +98,6 @@ const insertTextAtCaret = (text) => {
 const sendContent = async () => {
   const messageContent = decodeHtml(editor.value.innerHTML); // 获取HTML内容
   const messages = parseMessages(messageContent);
-  console.log("---messages---", messages);
   for (let i = 0; i < messages.length; i++) {
     if (messages[i].type === "image") {
       const clientMessageId = messageIdGenerator();
@@ -139,7 +138,6 @@ const sendContent = async () => {
           },
         };
         sendMessage(sendData);
-        updateChartItem(sendData);
       } else {
         console.log("图片上传失败");
       }

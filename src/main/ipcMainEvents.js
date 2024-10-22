@@ -240,10 +240,11 @@ ipcMain.on('update-chart-item', async (event, args) => {
   console.log('---args---', args)
   const message = { code: 200 }
   try {
-    await updateChatToTable(args.thirdID, data)
-    notifyRenderer('renderChatPage', { targetID: args.thirdID })
+    await updateChatToTable(args.targetID, args)
+    notifyRenderer('renderChatPage', { targetID: args.targetID })
   } catch (error) {
-    data.code = 500;
+    console.log('---error---', error)
+    message.code = 500;
   }
   return message
 })

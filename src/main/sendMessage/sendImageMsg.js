@@ -60,8 +60,11 @@ async function sendImageMsg(data) {
         ...data.messageBody
       },
     }
+
     sendMsg(socketMsg)
   }
+  // 更新ChatPage的数据
+  notifyRenderer('renderChatPage', { targetID: data.targetID })
 }
 
 async function insertImageChat(data) {
@@ -164,7 +167,5 @@ function getImageMsg(data) {
 
   return socketMsg
 }
-
-
 
 export { sendImageMsg, insertImageChat, getImageMsg }

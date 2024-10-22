@@ -218,6 +218,7 @@ function deleteSessionGroud(args){
 }
 // 更新会话列表中的某一项
 function updateChartItem(args) {
+  console.log('---更新mouyixiang---', args)
   ipcRenderer.send('update-chart-item', { ...args })
 }
 
