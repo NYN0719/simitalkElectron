@@ -237,11 +237,11 @@ ipcMain.on('delete-session-group', (event, data) => {
 
 
 ipcMain.on('update-chart-item', async (event, args) => {
+  console.log('---args---', args)
   const message = { code: 200 }
-  const { id, data } = args
   try {
-    await updateChatToTable(id, data)
-    notifyRenderer('renderChatPage', { targetID: data.thirdID })
+    await updateChatToTable(args.thirdID, data)
+    notifyRenderer('renderChatPage', { targetID: args.thirdID })
   } catch (error) {
     data.code = 500;
   }

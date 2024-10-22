@@ -11,6 +11,7 @@ import {
   sendMessage,
   insertImageChat,
   insertFileChat,
+  updateChartItem
 } from "@/common/utils/ipcRendererEvents";
 import { useChatStore } from "@/store/pinia";
 import { uploadFile, shengWangGetToken } from "@/api";
@@ -138,6 +139,7 @@ const sendContent = async () => {
           },
         };
         sendMessage(sendData);
+        updateChartItem(sendData);
       } else {
         console.log("图片上传失败");
       }
