@@ -536,10 +536,10 @@ const delQute = async () => {
             }}</span
           >
           <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 5"
-            >{{ quoteObj.nickName}}【文件】
+            >{{ quoteObj.nickName}}：【文件】
           </span>
           <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 1">
-           {{ quoteObj.nickName}}【图片】
+           {{ quoteObj.nickName}}：【图片】
           </span>
           <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 2"
             >{{ quoteObj.nickName }}:【语音】</span

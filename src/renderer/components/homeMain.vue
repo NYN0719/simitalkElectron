@@ -13,6 +13,8 @@ import editor from "@/components/editor.vue";
 import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
 import { ElMessageBox, ElMessage } from "element-plus";
+import { getFriendListAndGroupList } from "@/common/utils/init";
+
 import {
   updateSessionobj,
   deleteSessionHistory,
@@ -190,7 +192,7 @@ const showMore = async () => {
       groupDetails.value = true;
     }
   } else if (nowSession.value.thirdType === 0) {
-    console.log(nowSession.value, "123");
+    groupDetails.value = false;
     if (nowSession.value.disturbSetting == 1) {
       moredrawerObj.value.disturbSetting = true;
     } else {
@@ -460,6 +462,7 @@ const deleteGrounp = () =>{
     console.log(nowSession.value)
     deleteSessionGroud(nowSession.value);
     moredrawer.value = false
+    getFriendListAndGroupList()
     nowSession.value.ID = ''
     ElMessage({
       type: "success",

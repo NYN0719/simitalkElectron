@@ -923,7 +923,7 @@ const fileUrl = ref('');
         .content-file {
           width: calc(100% + 28px);
           min-width: 200px;
-          padding: 14px;
+          padding: 12px;
           box-sizing: border-box;
           background-color: #fff;
           margin: -14px;

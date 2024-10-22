@@ -15,6 +15,7 @@
           <div class="editContent_item_right">
             <el-upload
               :file-list="imgList"
+              :on-change="handleChange"
               accept="image/*"
               action="http://111.193.48.174:8199/v1/user/uploadImageFileBatch"
               list-type="picture-card"
@@ -42,6 +43,7 @@
               v-model="userInfo.userNick"
               style="width: 240px"
               placeholder="请输入"
+              ref="userNickInput"
               @blur="lostBulr('1')"
             />
           </div>
@@ -52,6 +54,7 @@
             class="editContent_item_right"
             @click="copyTost(userInfo.userName)"
             v-if="!focus"
+            style="cursor: pointer;"
           >
             {{ userInfo.userName }}
           </div>
@@ -76,6 +79,7 @@
               size="large"
               style="width: 240px"
               @blur="lostBulr('2')"
+              ref="userSexInput"
             >
               <el-option label="男" :value="Number(1)" />
               <el-option label="女" :value="Number(0)" />
@@ -98,6 +102,7 @@
               v-model="userInfo.email"
               style="width: 240px"
               placeholder="请输入"
+              ref="emailInput"
               @blur="lostBulr('3')"
             />
           </div>
@@ -110,14 +115,16 @@
             v-if="!userSignFocus"
           >
             <span> {{ userInfo.userSign }}</span>
-            <span class="noAdd">暂未添加</span>
+            <span class="noAdd" v-if="!userInfo.userSign">暂未添加</span>
           </div>
           <div class="editContent_item_right" v-else>
             <el-input
               v-model="userInfo.userSign"
               style="width: 240px"
               placeholder="请输入"
+              ref="userSignInput"
               @blur="lostBulr('4')"
+              maxlength="32"
             />
           </div>
         </div>
@@ -130,13 +137,14 @@
             v-if="!facebookFocus"
           >
             <span> {{ userInfo.facebook }}</span>
-            <span class="noAdd">暂未添加</span>
+            <span class="noAdd" v-if="!userInfo.facebook">暂未添加</span>
           </div>
           <div class="editContent_item_right" v-else>
             <el-input
               v-model="userInfo.facebook"
               style="width: 240px"
               placeholder="请输入"
+              ref="facebookInput"
               @blur="lostBulr('5')"
             />
           </div>
@@ -149,7 +157,7 @@
             v-if="!twitterFocus"
           >
             <span> {{ userInfo.twitter }}</span>
-            <span class="noAdd">暂未添加</span>
+            <span class="noAdd" v-if="!userInfo.twitter">暂未添加</span>
           </div>
           <div class="editContent_item_right" v-else>
             <el-input
@@ -157,6 +165,7 @@
               style="width: 240px"
               placeholder="请输入"
               @blur="lostBulr('6')"
+              ref="twitterInput"
             />
           </div>
         </div>
@@ -174,7 +183,7 @@
 </template>
 <!-- 编辑个人资料 -->
 <script setup>
-import { ref, defineProps, defineEmits } from "vue";
+import { ref, defineProps, defineEmits,nextTick } from "vue";
 import { useAsyncData } from "@/api";
 import { getState } from "@/store";
 import { ElMessageBox, ElMessage } from "element-plus";
@@ -184,6 +193,9 @@ const props = defineProps({
     default: false,
   },
 });
+const action = ref({
+
+})
 // 获取用户个人信息
 const userInfo = ref({});
 const imgList = ref([]);
@@ -197,32 +209,58 @@ const emit = defineEmits(["update:modelValue"]);
 const cancelAddFriend = async () => {
   emit("update:editProfileShow", false);
 };
+
 const userNickFocus = ref(false);
 const userSexFocus = ref(false);
 const emailFocus = ref(false);
 const userSignFocus = ref(false);
 const facebookFocus = ref(false);
 const twitterFocus = ref(false);
-const isInputDisabled = ref(true);
+
+const userNickInput = ref(null)
+const userSexInput = ref(null)
+const userSignInput = ref(null)
+const facebookInput = ref(null)
+const twitterInput = ref(null)
+const emailInput = ref(null)
+
 const getFocus = (num) => {
   switch (num) {
     case "1":
       userNickFocus.value = true;
+      nextTick(() => {
+        userNickInput.value.focus(); // 在获取焦点后调用 focus()
+      });
       break;
     case "2":
+      // nextTick(() => {
+      //   userSexInput.value.focus(); // 在获取焦点后调用 focus()
+      // });
       userSexFocus.value = true;
       break;
     case "3":
       emailFocus.value = true;
+      nextTick(() => {
+        emailInput.value.focus(); // 在获取焦点后调用 focus()
+      });
       break;
     case "4":
       userSignFocus.value = true;
+      nextTick(() => {
+        userSignInput.value.focus(); // 在获取焦点后调用 focus()
+      });
       break;
     case "5":
       facebookFocus.value = true;
+      nextTick(() => {
+        facebookInput.value.focus(); // 在获取焦点后调用 focus()
+      });
       break;
     case "6":
       twitterFocus.value = true;
+      nextTick(() => {
+        twitterInput.value.focus(); // 在获取焦点后调用 focus()
+      });
       break;
     default:
       break;
@@ -246,10 +284,11 @@ const lostBulr = async (num) => {
       if (userInfo.value.email) {
         if (!emailPattern.test(userInfo.value.email)) {
           ElMessage.error("请输入正确的邮箱格式");
-          // userInfo.value.email = ""
-        } else {
+          userInfo.value.email = ""
           emailFocus.value = false;
         }
+      }else{
+        emailFocus.value = false;
       }
       //   emailFocus.value = false;
       break;

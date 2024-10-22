@@ -24,7 +24,7 @@ const baseUrl = `http://${host}:${port}`;
 
 const $axios = axios.create({
 	baseURL: baseUrl,
-	timeout: 15000,
+	timeout: 20000,
 })
 
 $axios.interceptors.response.use(
