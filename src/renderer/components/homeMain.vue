@@ -228,11 +228,11 @@ const changeGroupUserSetting = async () => {
   } else {
     nowSession.value.isTop = 0;
   }
-  // if(moredrawerObj.value.disturbSetting){
-  //   nowSession.value.disturbSetting = 1
-  // }else{
-  //   nowSession.value.disturbSetting = 0
-  // }
+  if(moredrawerObj.value.disturbSetting){
+    nowSession.value.disturbSetting = 1
+  }else{
+    nowSession.value.disturbSetting = 0
+  }
   updateSessionobj(nowSession.value);
 };
 const changeGroupSetting = async () => {

@@ -31,9 +31,13 @@ const showRevoke = computed(() => {
   }
 });
 const copy = async () => {
-  if(chatItemObj.value.msgType === 0){
+  if(chatItemObj.value.msgType === 0 || chatItemObj.value.msgType === 11){
     chatItemObj.value.msgContent= chatItemObj.value.msgContent.replace(/<br\s*\/?>/gi, '\n')
-    clipboard.writeText(chatItemObj.value.msgContent)
+    if(chatItemObj.value.msgType === 11){
+      clipboard.writeText('群公告'+JSON.parse(chatItemObj.value.msgContent).groupNotice)
+    }else{
+      clipboard.writeText(chatItemObj.value.msgContent)
+    }
     $message.success('文字复制成功');
   }else if(chatItemObj.value.msgType === 1){
     const filePath = chatItemObj.value.picOriginalURL.includes("http") ? await downloadFile(chatItemObj.value.picOriginalURL) : chatItemObj.value.picOriginalURL;
@@ -91,15 +95,15 @@ const deleteChatCancel = () =>  {
 <template>
   <div class="context-menu-box" v-if="contextMenuObj.show" >
     <div class="context-menu-shadow" @click="hideMenu"></div>
-    <div v-if="chatItemObj.msgType!==69"
+    <div 
       :style="{ top: `${contextMenuObj.y}px`, left: `${contextMenuObj.x}px` }" 
       class="context-menu"
     >
       <ul >
-        <li @click="copy">复制</li>
-        <li @click="forward" v-if="chatItemObj.msgType !== 6">转发</li>
-         <li @click="quote">引用</li>
-        <li @click="revoke" v-if="chatItemObj.msgBelong === 0 && showRevoke">撤回</li>
+        <li @click="copy" v-if="chatItemObj.msgType!==2 && chatItemObj.msgType!==6 && chatItemObj.msgType!==69">复制</li>
+        <li @click="forward" v-if="chatItemObj.msgType !== 6 && chatItemObj.msgType!==2 && chatItemObj.msgType!==69 && chatItemObj.msgType!==11">转发</li>
+         <li @click="quote" v-if="chatItemObj.msgType!==2 && chatItemObj.msgType!==6 &chatItemObj.msgType!==69 && chatItemObj.msgType!==11">引用</li>
+        <li @click="revoke" v-if="chatItemObj.msgBelong === 0 && showRevoke && chatItemObj.msgType!==69">撤回</li>
         <li @click="deleteChatDialogVisible = true">删除</li>
       </ul>
       <canvas ref="canvas" style="display:none"></canvas>

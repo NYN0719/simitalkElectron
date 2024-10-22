@@ -16,8 +16,6 @@ const sessionList = computed(() => {
 });
 const emit = defineEmits(["getList"]);
 const selectSession = async (items) => {
-	// const groupGroupInfo = await useAsyncData('groupGroupInfo',{userId:2570,groupId:533})
-	// console.log(groupGroupInfo,'12321')
   chatStore.setNowSession(items);
   changeSessionTable(items);
   if (items.thirdType === 1) {
@@ -32,7 +30,7 @@ const selectSession = async (items) => {
     voiceUrl: "",
     voiceTime: 0,
   };
-  chatStore.setVoiceObj(voiceObj);
+  // chatStore.setVoiceObj(voiceObj);
 //   if (nowSession.value.thirdType == 1) {
     emit("getList");
 //   }

@@ -100,7 +100,6 @@ const downloadFileFun = async () => {
     props.chatItem.localUrl = downloadChatFilePath;
   } else if (Number(props.chatItem.fileState) === 1) {
     //打开文件
-    console.log(props.chatItem);
     if (props.chatItem.msgBelong === 0) {
       ipcRenderer.send("open-file", props.chatItem.fileURL);
     } else if (props.chatItem.msgBelong === 1) {

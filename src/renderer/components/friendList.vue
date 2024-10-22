@@ -86,7 +86,7 @@ const selectFriend = async (item) => {
       "groupGetGroupUserByOrder",
       reData
     );
-    obj.groupUser = groupGetGroupUserByOrderObj.content.data;
+    obj.groupUser = groupGetGroupUserByOrderObj?.content.data;
   }
   selectedfriend.value = obj;
   setState(obj, "selectedfriend");

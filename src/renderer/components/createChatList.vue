@@ -208,8 +208,9 @@ const submit = async () => {
             type: "success",
           });
           loading.value = false;
+
           sendMsg(respones.content.groupInfo);
-          // chatStore.setQuoteContent();
+          chatStore.setNowSession(respones.content.groupInfo);
           getFriendListAndGroupList();
         }
       } catch (error) {
@@ -241,6 +242,10 @@ const sendMsg = async (obj) => {
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
   const groupList = await getState("groupList");
+  console.log()
+
+
+
   const nowGroup = groupList
     .flatMap((group) => group.data)
     .find((item) => item.id === thirdID);

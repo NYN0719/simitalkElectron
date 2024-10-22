@@ -17,7 +17,7 @@
               :file-list="imgList"
               :on-change="handleChange"
               accept="image/*"
-              action="http://111.193.48.174:8199/v1/user/uploadImageFileBatch"
+              action="http://111.193.48.174:8199/v1/user/uploadUserHead"
               list-type="picture-card"
               :on-success="handleSuccess"
               :before-upload="beforeAvatarUpload"
@@ -37,6 +37,7 @@
             v-if="!userNickFocus"
           >
             {{ userInfo.userNick }}
+            <span class="noAdd" v-if="!userInfo.userNick">暂未添加</span>
           </div>
           <div class="editContent_item_right" v-else>
             <el-input
@@ -54,7 +55,7 @@
             class="editContent_item_right"
             @click="copyTost(userInfo.userName)"
             v-if="!focus"
-            style="cursor: pointer;"
+            style="cursor: pointer"
           >
             {{ userInfo.userName }}
           </div>
@@ -83,7 +84,7 @@
             >
               <el-option label="男" :value="Number(1)" />
               <el-option label="女" :value="Number(0)" />
-              <el-option label="未知" :value="Number(-1)" />
+              <el-option label="保密" :value="Number(-1)" />
             </el-select>
           </div>
         </div>
@@ -183,19 +184,16 @@
 </template>
 <!-- 编辑个人资料 -->
 <script setup>
-import { ref, defineProps, defineEmits,nextTick } from "vue";
+import { ref, defineProps, defineEmits, nextTick } from "vue";
 import { useAsyncData } from "@/api";
-import { getState } from "@/store";
-import { ElMessageBox, ElMessage } from "element-plus";
+import { getState, setState } from "@/store";
+import { ElMessage } from "element-plus";
 const props = defineProps({
   editProfileShow: {
     type: Boolean,
     default: false,
   },
 });
-const action = ref({
-
-})
 // 获取用户个人信息
 const userInfo = ref({});
 const imgList = ref([]);
@@ -217,12 +215,12 @@ const userSignFocus = ref(false);
 const facebookFocus = ref(false);
 const twitterFocus = ref(false);
 
-const userNickInput = ref(null)
-const userSexInput = ref(null)
-const userSignInput = ref(null)
-const facebookInput = ref(null)
-const twitterInput = ref(null)
-const emailInput = ref(null)
+const userNickInput = ref(null);
+const userSexInput = ref(null);
+const userSignInput = ref(null);
+const facebookInput = ref(null);
+const twitterInput = ref(null);
+const emailInput = ref(null);
 
 const getFocus = (num) => {
   switch (num) {
@@ -233,9 +231,6 @@ const getFocus = (num) => {
       });
       break;
     case "2":
-      // nextTick(() => {
-      //   userSexInput.value.focus(); // 在获取焦点后调用 focus()
-      // });
       userSexFocus.value = true;
       break;
     case "3":
@@ -270,10 +265,6 @@ const getFocus = (num) => {
 const lostBulr = async (num) => {
   switch (num) {
     case "1":
-      const res = await useAsyncData("updateNick", {
-        userId: userInfo.value.id,
-        userNick: userInfo.value.userNick,
-      });
       userNickFocus.value = false;
       break;
     case "2":
@@ -284,13 +275,13 @@ const lostBulr = async (num) => {
       if (userInfo.value.email) {
         if (!emailPattern.test(userInfo.value.email)) {
           ElMessage.error("请输入正确的邮箱格式");
-          userInfo.value.email = ""
+          userInfo.value.email = "";
           emailFocus.value = false;
         }
-      }else{
+        emailFocus.value = false;
+      } else {
         emailFocus.value = false;
       }
-      //   emailFocus.value = false;
       break;
     case "4":
       userSignFocus.value = false;
@@ -307,7 +298,7 @@ const lostBulr = async (num) => {
 };
 const handleSuccess = async (response) => {
   imgList.value.push({
-    url: response.content.thumbnailList[0].fileThumbnailUrl,
+    url: response.content.headUrl,
   });
 };
 const handleRemove = (res) => {
@@ -320,6 +311,61 @@ const copyTost = (val) => {
       message: "复制成功",
     });
   });
+};
+const loading = ref(false);
+const submit = async () => {
+  if (!userInfo.value.userHeadUrl || imgList.value?.length == 0) {
+    ElMessage({
+      type: "error",
+      message: "请上传头像",
+    });
+    return;
+  }
+  if (!userInfo.value.userNick) {
+    ElMessage({
+      type: "error",
+      message: "请填写名称",
+    });
+    return;
+  }
+
+  loading.value = true;
+  const data = {
+    userHeadUrl: imgList.value[0]?.url,
+    userNick: userInfo.value.userNick,
+    userSex: userInfo.value.userSex,
+    userSign: userInfo.value.userSign || "",
+    email: userInfo.value.email || "",
+    facebook: userInfo.value.facebook || "",
+    twitter: userInfo.value.twitter || "",
+  };
+  try {
+    const respones = await useAsyncData("updateUserInfo", data);
+    if (respones.resultCode == 200) {
+      loading.value = false;
+      const global = await getState();
+      let newGlobal = Object.assign({}, global);
+      data.userName = userInfo.value.userName
+      newGlobal.userInfo = data;
+      setState(newGlobal, "state");
+      ElMessage({
+        type: "success",
+        message: "修改成功",
+      });
+      cancelAddFriend();
+     
+    } else {
+      loading.value = false;
+      // cancelAddFriend();
+      ElMessage({
+        type: "error",
+        message: respones.resultDesc,
+      });
+    }
+  } catch {
+    loading.value = false;
+    cancelAddFriend();
+  }
 };
 </script>
 

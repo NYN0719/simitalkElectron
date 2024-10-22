@@ -177,14 +177,10 @@ export default {
     method: "get",
     url: "/v1/group/getGroupFiles",
   },
-  // 修改用户昵称
-  updateNick: {
+  // 更新用户信息
+  updateUserInfo: {
     method: "post",
-    url: "/v1/user/update",
+    url: "/v1/user/updateUserInfo",
   },
-  // 修改用户头像
-  uploadAvatar: {
-    method: "post",
-    url: "/v1/user/uploadAvatar",
-  },
+  
 };
