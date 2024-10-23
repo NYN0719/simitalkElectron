@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-22 17:08:38
- * @LastEditTime: 2024-10-22 17:55:44
- * @LastEditors: MacBookPro.lan
+ * @LastEditTime: 2024-10-23 11:59:10
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendQuoteMessage.js
  */
@@ -12,7 +12,7 @@
  *  将引用消息插入单聊和群聊本地数据库
  *  更新视图
  */
-import { store } from '../store/index.js'
+import { store } from '../ele-store'
 import { sendMsg } from '../socket/index.js'
 import { insertChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
@@ -22,9 +22,13 @@ async function sendQuoteMessage(data) {
     const userInfo = store.get(`state.userInfo`)
     if (data.chartType === 0) {
         let socketMsg = {
-            objectType: 1,
-            chartType: data.chartType,
+            sendUserId: data.targetID,
             messageType: data.messageType,
+            messageBody: {
+                cryptoVersion: 1,
+                ...data.messageBody
+            },
+            chartType: data.chartType,
             userBody: {
                 userId: userInfo.id,
                 userCode: userInfo.userCode,
@@ -34,15 +38,17 @@ async function sendQuoteMessage(data) {
                 userSign: userInfo.userSign,
                 userPk: userInfo.userPk,
             },
+            objectType: 1,
             friendUserId: data.targetID,
-            messageBody: {
-                ...data.messageBody
-            },
+
         };
+        console.log('quoteMessage', JSON.stringify(socketMsg))
+
         sendMsg(socketMsg)
     }
     else if (data.chartType === 1) {
         const socketMsg = {
+
             objectType: 1,
             chartType: data.chartType,
             messageType: data.messageType,
@@ -58,6 +64,7 @@ async function sendQuoteMessage(data) {
             },
             groupId: data.targetID,
             messageBody: {
+                cryptoVersion: 1,
                 ...data.messageBody
             },
         };

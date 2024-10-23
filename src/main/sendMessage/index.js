@@ -24,6 +24,7 @@ ipcMain.on("sendMessage", (event, arg) => {
     // 引用消息
     case MESSAGETYPE.QUOTE:
       sendQuoteMessage(arg);
+      break;
     // 转发消息
     case MESSAGETYPE.FORWARD:
       sendForward(arg);

@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-22 18:32:50
- * @LastEditTime: 2024-10-23 10:37:44
+ * @LastEditTime: 2024-10-23 10:47:58
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useQuote.js
@@ -40,7 +40,7 @@ export default function useQuote() {
 
         console.log('---sendmessage---', sendmessage)
         //发送消息
-        sendMessage(message)
+        sendMessage(sendmessage)
    
     }
     watch(

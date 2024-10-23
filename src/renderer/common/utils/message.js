@@ -101,39 +101,41 @@ class SendQuoteMsg extends SendBaseMsg {
         //thirdType: 会话类型
         const { ID: sessionID, isTop, sessionContent, sessionName, sessionPic, sessionTime, show, thirdID, thirdType, unreadNum } = nowSession
         const { avatar, clientMsgID, msgBelong, msgContent: chartMsgContent, msgState, msgTime, msgType, nickName, senderID, serverMsgID } = quoteObj
-        const chartID = quoteObj.ID
         this.chartType = thirdType
         this.targetID = thirdID;
-        const messageBody = {
-            clientMessageContent: msgContent,
-            callIdList: [],
-            callNameList: [],
-            quoteData: {
-                messageType: msgType,
-                _id: chartID,
-                translateStatus: 0,
-                "contentLanguage": "",
-                "translationLanguage": "",
-                createdAt: msgTime,
-                user: {
-                    _id: senderID,
-                    name: nickName,
-                    avatar: avatar,
-                    userGroupNick: "", //用户群昵称
-                },
-                isState: msgState,
-                withdrawText: "",
+        const quoteData = {
+            messageType: msgType,
+            _id: clientMsgID,
+            translateStatus: 0,
+            "contentLanguage": "",
+            "translationLanguage": "",
+            createdAt: msgTime,
+            user: {
+                _id: senderID,
+                name: nickName,
+                avatar: avatar,
+                userGroupNick: "", //用户群昵称
             },
-            cryptoVersion: 1
+            isState: msgState,
+            withdrawText: "",
         }
+
 
         // 引用的消息类型
         if (msgType === 0) {
-            messageBody.quoteData.text = [chartMsgContent]
+            quoteData.text = chartMsgContent
         } else if (msgType === 1) {
 
         } else if (msgType === 5) {
 
+
+        }
+        const messageBody = {
+            clientMessageContent: msgContent,
+            callIdList: [],
+            callNameList: [],
+            quoteData: JSON.stringify(quoteData),
+            cryptoVersion: 1
         }
         // console.log('--messageBody--', messageBody)
         return messageBody
