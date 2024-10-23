@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-22 17:08:38
- * @LastEditTime: 2024-10-23 18:03:49
+ * @LastEditTime: 2024-10-23 18:31:54
  * @LastEditors: MacBookPro.lan
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendQuoteMessage.js
@@ -16,7 +16,7 @@ import { store } from '../ele-store'
 import { sendMsg } from '../socket/index.js'
 import { insertChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
-import { updateSessionToTableMain } from '../handleMessage/session'
+// import { updateSessionToTableMain } from '../handleMessage/session'
 import { notifyRenderer } from '../ipcMainEvents'
 import { aesEncrypt } from '../utils'
 
@@ -46,60 +46,42 @@ const Adaptation = (messageText, callIdList) => {
 
 async function sendQuoteMessage(data) {
     const userInfo = store.get(`state.userInfo`)
-    const quoteDataObj = JSON.parse(data.messageBody.quoteData)
-    const { SENDTEXT } = Adaptation(quoteDataObj.text)
-    // 注意加密时,需要用到外层的msgId
-    const aesDecryptText = aesEncrypt(data.msgID, SENDTEXT)
-    quoteDataObj.text = aesDecryptText;
+    const socketMsg = {
+        messageType: data.messageType,
+        userBody: {
+            userId: userInfo.id,
+            userHeadUrl: userInfo.userHeadUrl,
+            userSex: userInfo.userSex,
+            userNick: userInfo.userNick,
+        },
+        chartType: data.chartType,
+        messageBody: {
+            clientMessageId: data.msgID,
+            clientMessageContent: aesEncrypt(data.msgID, data.msgContent),
+            cryptoVersion: 1,//加密版本
+        },
+        objectType: 1,
+    }
     // 单聊
     if (data.chartType === 0) {
-        let socketMsg = {
-            messageType: data.messageType,
-            messageBody: {
-                clientMessageId: data.msgID,
-                clientMessageContent: aesEncrypt(data.msgID, data.msgContent),
-                cryptoVersion: 1,
-                quoteData: JSON.stringify(quoteDataObj),
-            },
-            chartType: data.chartType,
-            userBody: {
-                userId: userInfo.id,
-                userHeadUrl: userInfo.userHeadUrl,
-                userSex: userInfo.userSex,
-                userNick: userInfo.userNick,
-            },
-            objectType: 1,
-            friendUserId: data.targetID,
-        };
-        // 插入自己发的消息
-        await insertChart(data)
-
-        sendMsg(socketMsg)
+        socketMsg.friendUserId = data.targetID; // 单聊
     }
     else if (data.chartType === 1) {
         // 群聊
-        const socketMsg = {
-            objectType: 1,
-            chartType: data.chartType,
-            messageType: data.messageType,
-            sendUserId: userInfo.id,
-            userBody: {
-                userId: userInfo.id,
-                userHeadUrl: userInfo.userHeadUrl,
-                userSex: userInfo.userSex,
-                userNick: userInfo.userNick,
-            },
-            groupId: data.targetID,
-            messageBody: {
-                clientMessageId: data.msgID,
-                clientMessageContent: aesEncrypt(data.msgID, data.msgContent),
-                cryptoVersion: 1,
-                quoteData: JSON.stringify(quoteDataObj),
-            },
-        };
-
-        sendMsg(socketMsg)
+        socketMsg.groupId = data.targetID; // 单聊
     }
+    // 引用消息的类型
+    const quoteDataObj = JSON.parse(data.messageBody.quoteData);
+    if (quoteDataObj.messageType === 0) {
+        const { SENDTEXT } = Adaptation(quoteDataObj.text)
+        // 注意加密时,需要用到外层的msgId
+        const aesDecryptText = aesEncrypt(data.msgID, SENDTEXT)
+        quoteDataObj.text = aesDecryptText;
+        socketMsg.messageBody.quoteData = JSON.stringify(quoteDataObj);
+    }
+    // 插入消息
+    await insertChart(data)
+    sendMsg(socketMsg)
 }
 
 
@@ -120,7 +102,16 @@ async function insertChart(data) {
             quoteData: JSON.parse(data.messageBody.quoteData)
         }),
     }
+
+    const quoteDataObj = JSON.parse(data.messageBody.quoteData);
+    if (quoteDataObj.messageType === 0) {
+        //文件消息
+    }
+
+
+
     if (data.chartType === 0) {
+        // 单聊
         const insertChatToTableResult = await insertChatToTable(data.targetID, msgData)
         if (insertChatToTableResult.type === 1) {
             //入库成功 渲染页面
@@ -129,7 +120,15 @@ async function insertChart(data) {
             console.log('sendTextMsg chart 插入失败')
         }
     } else if (data.chartType === 1) {
-        insertGroupChatToTable(data)
+        // 群聊
+        msgData.callIDList = JSON.stringify([]);
+        const insertGroupChatToTableResult = await insertGroupChatToTable(data.targetID, msgData)
+        if (insertGroupChatToTableResult.type === 1) {
+            //入库成功 渲染页面
+            notifyRenderer('renderChatPage', { targetID: data.targetID })
+        } else {
+            console.log('sendTextMsg chart 插入失败')
+        }
     }
 }
 
