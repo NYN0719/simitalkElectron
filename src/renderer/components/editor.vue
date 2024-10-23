@@ -468,6 +468,15 @@ const delQute = async () => {
   quoteObj.value = {};
   chatStore.setQuoteContent({});
 };
+const parsedData = computed(() => {
+  try {
+    if (quoteObj.value?.msgType == 25) {
+      return JSON.parse(quoteObj.value?.msgContent);
+    }
+  } catch (e) {
+    return quoteObj.value;
+  }
+});
 </script>
 <template>
   <div class="editor">
@@ -524,7 +533,7 @@ const delQute = async () => {
           >
           <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 25"
             >{{ quoteObj.nickName }}:{{
-              quoteObj.text || quoteObj.msgContent
+              parsedData.text || quoteObj.msgContent
             }}</span
           >
           <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 5"

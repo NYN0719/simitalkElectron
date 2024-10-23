@@ -67,16 +67,14 @@ export const useChatStore = defineStore({
       });
       // 遍历 list 处理消息
       list.forEach((ele) => {
-        console.log(ele,'12312')
         // 处理 msgType 为 0 的消息
         if (ele.msgType === 0 && ele.msgBelong === 1) {
           ele.msgContent = ele.msgContent.replace(/\*\\n/g, "<br/>");
         }
         // 处理 msgType 为 25 的消息
-        if (ele.msgType === 25 && ele.msgContent) {
+        if (ele.msgType === 25) {
           const obj = JSON.parse(ele.msgContent)
           const quotedMsgContent = msgMap.get(obj.quoteData?._id);
-          console.log(quotedMsgContent,'12312')
           if (quotedMsgContent) {
             ele.qutamsg = quotedMsgContent; // 如果找到对应的消息内容
           } else {
@@ -144,7 +142,6 @@ export const useChatStore = defineStore({
     },
     // 转发消息处理
     setForwardText(msg) {
-      console.log(msg, "123");
       if (msg.msgContent) {
         msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
         this.forwardTxt = msg;
