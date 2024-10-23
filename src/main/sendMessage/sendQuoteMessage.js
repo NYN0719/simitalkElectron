@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-22 17:08:38
- * @LastEditTime: 2024-10-23 16:32:40
+ * @LastEditTime: 2024-10-23 16:46:33
  * @LastEditors: MacBookPro.lan
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendQuoteMessage.js
@@ -47,14 +47,10 @@ const Adaptation = (messageText, callIdList) => {
 
 async function sendQuoteMessage(data) {
     const userInfo = store.get(`state.userInfo`)
-    console.log('----sendQuoteMessage----', data)
     if (data.chartType === 0) {
         const quoteDataObj = JSON.parse(data.messageBody.quoteData)
         const { SENDTEXT } = Adaptation(quoteDataObj.text)
         const aesDecryptText = aesEncrypt(data.msgID, SENDTEXT)
-        console.log('quoteDataObj._id', quoteDataObj._id)
-        console.log('quoteDataObj.text', quoteDataObj.text)
-        console.log('aesDecryptText', aesDecryptText)
         quoteDataObj.text = aesDecryptText;
         let socketMsg = {
             messageType: data.messageType,
@@ -73,10 +69,7 @@ async function sendQuoteMessage(data) {
             },
             objectType: 1,
             friendUserId: data.targetID,
-
         };
-        console.log('quoteMessage', JSON.stringify(socketMsg))
-
         sendMsg(socketMsg)
     }
     else if (data.chartType === 1) {
