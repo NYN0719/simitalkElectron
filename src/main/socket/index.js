@@ -185,7 +185,7 @@ function handleMessage(messageString) {
 function sendMsg(data) {
 	if (isWebSocketConnected()) {
 		const requestString = getRequestString(data)
-		// console.log(`---send message加密---: ${requestString}`)
+		console.log(`---send message加密---: ${requestString}`)
 		ws.send(requestString)
 	} else {
 		console.log('WebSocket is not connected.')

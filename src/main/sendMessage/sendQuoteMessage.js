@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-22 17:08:38
- * @LastEditTime: 2024-10-23 11:59:10
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-10-23 16:32:40
+ * @LastEditors: MacBookPro.lan
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendQuoteMessage.js
  */
@@ -18,25 +18,58 @@ import { insertChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { updateSessionToTableMain } from '../handleMessage/session'
 import { notifyRenderer } from '../ipcMainEvents'
+import { aesEncrypt } from '../utils'
+
+
+const callSign = '\u00A0';
+const Adaptation = (messageText, callIdList) => {
+    try {
+        let SENDTEXT = '';
+        let text = messageText.trim();
+        if (callIdList && messageText.lastIndexOf(callSign) == messageText.length - 1) {
+            text = text + callSign;
+        }
+        const textArr = text.split('\n');
+        for (let index = 0; index < textArr.length; index++) {
+            if (textArr.length > 1) {
+                SENDTEXT = SENDTEXT + textArr[index] + '*\\n';
+            } else {
+                SENDTEXT = SENDTEXT + textArr[index];
+            }
+        }
+        return { text, SENDTEXT };
+    } catch (error) {
+        let text = '',
+            SENDTEXT = '';
+        return { text, SENDTEXT };
+    }
+};
+
 async function sendQuoteMessage(data) {
     const userInfo = store.get(`state.userInfo`)
+    console.log('----sendQuoteMessage----', data)
     if (data.chartType === 0) {
+        const quoteDataObj = JSON.parse(data.messageBody.quoteData)
+        const { SENDTEXT } = Adaptation(quoteDataObj.text)
+        const aesDecryptText = aesEncrypt(data.msgID, SENDTEXT)
+        console.log('quoteDataObj._id', quoteDataObj._id)
+        console.log('quoteDataObj.text', quoteDataObj.text)
+        console.log('aesDecryptText', aesDecryptText)
+        quoteDataObj.text = aesDecryptText;
         let socketMsg = {
-            sendUserId: data.targetID,
             messageType: data.messageType,
             messageBody: {
+                clientMessageId: data.msgID,
+                clientMessageContent: aesEncrypt(data.msgID, data.msgContent),
                 cryptoVersion: 1,
-                ...data.messageBody
+                quoteData: JSON.stringify(quoteDataObj),
             },
             chartType: data.chartType,
             userBody: {
                 userId: userInfo.id,
-                userCode: userInfo.userCode,
                 userHeadUrl: userInfo.userHeadUrl,
                 userSex: userInfo.userSex,
                 userNick: userInfo.userNick,
-                userSign: userInfo.userSign,
-                userPk: userInfo.userPk,
             },
             objectType: 1,
             friendUserId: data.targetID,
@@ -48,7 +81,6 @@ async function sendQuoteMessage(data) {
     }
     else if (data.chartType === 1) {
         const socketMsg = {
-
             objectType: 1,
             chartType: data.chartType,
             messageType: data.messageType,

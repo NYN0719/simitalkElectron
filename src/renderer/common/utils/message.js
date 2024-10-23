@@ -105,12 +105,14 @@ class SendQuoteMsg extends SendBaseMsg {
         this.targetID = thirdID;
         const quoteData = {
             messageType: msgType,
+            // 消息的ID
             _id: clientMsgID,
             translateStatus: 0,
             "contentLanguage": "",
             "translationLanguage": "",
             createdAt: msgTime,
             user: {
+                // 消息所属人的id
                 _id: senderID,
                 name: nickName,
                 avatar: avatar,
@@ -119,8 +121,7 @@ class SendQuoteMsg extends SendBaseMsg {
             isState: msgState,
             withdrawText: "",
         }
-
-
+        
         // 引用的消息类型
         if (msgType === 0) {
             quoteData.text = chartMsgContent
@@ -132,8 +133,8 @@ class SendQuoteMsg extends SendBaseMsg {
         }
         const messageBody = {
             clientMessageContent: msgContent,
-            callIdList: [],
-            callNameList: [],
+            // callIdList: [],
+            // callNameList: [],
             quoteData: JSON.stringify(quoteData),
             cryptoVersion: 1
         }
