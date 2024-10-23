@@ -38,13 +38,17 @@ export const useChatStore = defineStore({
   getters: {
     unreadNumber() {
       return this.sessionList.reduce((acc, cur) => {
-        return acc + cur.unreadNum;
+        if (cur.disturbSetting !== 1) {
+          return acc + cur.unreadNum; // 只有在不等于 1 时才累加
+        }
+        return acc;
       }, 0);
     },
   },
   actions: {
     setSessionList(list) {
       list.forEach((ele) => {
+        // ele.disturbSetting = 0
         ele.sessionContent = ele.sessionContent.replace(/\*\\n/g, "").replace(/<br\s*\/?>/gi, "");
       });
       this.sessionList = list;

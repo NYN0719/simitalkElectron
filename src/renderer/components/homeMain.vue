@@ -18,7 +18,7 @@ import { getFriendListAndGroupList } from "@/common/utils/init";
 import {
   updateSessionobj,
   deleteSessionHistory,
-  deleteSessionGroud
+  deleteSessionGroud,
 } from "@/common/utils/ipcRendererEvents.js";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
@@ -192,20 +192,9 @@ const showMore = async () => {
       groupDetails.value = true;
     }
   } else if (nowSession.value.thirdType === 0) {
+    moredrawerObj.value.isTopChat =  nowSession.value.isTop ==1?true:false
+    moredrawerObj.value.disturbSetting =  nowSession.value.disturbSetting == 1 ? true : false
     groupDetails.value = false;
-    if (nowSession.value.disturbSetting == 1) {
-      moredrawerObj.value.disturbSetting = true;
-    } else {
-      moredrawerObj.value.disturbSetting = false;
-    }
-    // moredrawerObj.value = userInfo
-    //单聊
-    // moredrawerObj.value.userList = [
-    //   {
-    //     userHeadUrl:'',
-    //     userNick:''
-    //   }
-    // ]
   }
   moredrawer.value = true;
 };
@@ -223,16 +212,9 @@ const changeGroupUserSetting = async () => {
     "groupUpdateUserSetting",
     reData
   );
-  if (moredrawerObj.value.isTopChat) {
-    nowSession.value.isTop = 1;
-  } else {
-    nowSession.value.isTop = 0;
-  }
-  if(moredrawerObj.value.disturbSetting){
-    nowSession.value.disturbSetting = 1
-  }else{
-    nowSession.value.disturbSetting = 0
-  }
+  nowSession.value.isTop = moredrawerObj.value.isTopChat ? 1 : 0;
+  // nowSession.value.disturbSetting = moredrawerObj.value.disturbSetting ? 1 : 0;
+  chatStore.setNowSession(nowSession.value)
   updateSessionobj(nowSession.value);
 };
 const changeGroupSetting = async () => {
@@ -454,22 +436,22 @@ const getListArr = async () => {
   const groupInfoObj = await useAsyncData("groupGroupInfo", reData);
   groundList.value = groupInfoObj?.content?.groupInfo?.userList;
 };
-const deleteGrounp = () =>{
+const deleteGrounp = () => {
   ElMessageBox.confirm("您确定要删除群聊嘛", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
   }).then(() => {
-    console.log(nowSession.value)
+    console.log(nowSession.value);
     deleteSessionGroud(nowSession.value);
-    moredrawer.value = false
-    getFriendListAndGroupList()
-    nowSession.value.ID = ''
+    moredrawer.value = false;
+    getFriendListAndGroupList();
+    nowSession.value.ID = "";
     ElMessage({
       type: "success",
       message: "删除成功",
     });
   });
-}
+};
 </script>
 <template>
   <div class="homemain">
@@ -724,13 +706,13 @@ const deleteGrounp = () =>{
         </p>
       </div>
       <div class="moredrawer" v-else>
-       <div class="groupNameClass">
-        <div class="groupTitle">群聊名称</div>
-        <div class="groupNameMsg">{{ nowSession.sessionName }}</div>
-       </div>
-       <div class="deleteGroup">
-        <p class="moredrawer-btn" @click="deleteGrounp">删除群聊</p>
-       </div>
+        <div class="groupNameClass">
+          <div class="groupTitle">群聊名称</div>
+          <div class="groupNameMsg">{{ nowSession.sessionName }}</div>
+        </div>
+        <div class="deleteGroup">
+          <p class="moredrawer-btn" @click="deleteGrounp">删除群聊</p>
+        </div>
       </div>
     </el-drawer>
     <!-- 私聊点击加号 创建群聊 -->
@@ -1097,17 +1079,18 @@ const deleteGrounp = () =>{
     }
   }
 }
-.groupNameClass{
-  padding: 30px 20px;
+.groupNameClass {
+  padding:20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 20px;
-  .groupTitle{
+  /* margin-top: 10px; */
+  /* border-top: solid 1px #ccc; */
+  .groupTitle {
     flex-shrink: 0;
     margin-right: 10px;
   }
-  .groupNameMsg{
+  .groupNameMsg {
     font-size: 14px;
     color: #7f7f7f;
     overflow: hidden;

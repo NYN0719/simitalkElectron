@@ -248,10 +248,10 @@ const editProfileShow = ref(false)
                 friendReqNum > 99 ? "99+" : friendReqNum
               }}</span>
             </el-menu-item>
-            <el-menu-item index="4">
+            <!-- <el-menu-item index="4">
               <el-icon><setting /></el-icon>
               <span>设置</span>
-            </el-menu-item>
+            </el-menu-item> -->
             <el-menu-item index="5">
               <el-icon><SwitchButton /></el-icon>
               <span>退出登录</span>

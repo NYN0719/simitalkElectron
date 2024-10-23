@@ -82,7 +82,6 @@ const filterSession = computed(() => {
     >
       <div class="img-head">
         <img :src="item.sessionPic" alt="" fit="cover" />
-        
         <i class="session-list-info-unread" v-if="item.unreadNum !== 0 && item.disturbSetting !==1">{{
           item.unreadNum
         }}</i>
