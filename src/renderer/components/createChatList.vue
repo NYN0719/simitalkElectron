@@ -221,6 +221,7 @@ const submit = async () => {
       }
     }
   }
+  emit('getList')
   cancle();
 };
 

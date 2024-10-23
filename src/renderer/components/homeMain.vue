@@ -123,6 +123,7 @@ const groupLog = ref([]); // 群名称下的公告展示
 const groupDetail = ref({
   groupType: false,
 }); //群详情
+const groundList = ref([]);
 const sessionGG = async () => {
   if (nowSession.value.thirdType == 1) {
     const userInfo = await getUserInfo();
@@ -131,11 +132,11 @@ const sessionGG = async () => {
       groupId: nowSession.value.thirdID,
     };
     try {
-      getListArr();
       // 获取群详情
       const groupInfo = await useAsyncData("groupGroupInfo", reData);
       if (groupInfo.resultCode == 200) {
         groupDetail.value.groupType = true;
+        groundList.value = groupInfo?.content?.groupInfo?.userList;
         // 获取群公告列表
         const getGroupNotice = await useAsyncData("getGroupNotice", reData);
         groupLog.value = getGroupNotice.content?.data;
@@ -192,8 +193,9 @@ const showMore = async () => {
       groupDetails.value = true;
     }
   } else if (nowSession.value.thirdType === 0) {
-    moredrawerObj.value.isTopChat =  nowSession.value.isTop ==1?true:false
-    moredrawerObj.value.disturbSetting =  nowSession.value.disturbSetting == 1 ? true : false
+    moredrawerObj.value.isTopChat = nowSession.value.isTop == 1 ? true : false;
+    moredrawerObj.value.disturbSetting =
+      nowSession.value.disturbSetting == 1 ? true : false;
     groupDetails.value = false;
   }
   moredrawer.value = true;
@@ -214,7 +216,7 @@ const changeGroupUserSetting = async () => {
   );
   nowSession.value.isTop = moredrawerObj.value.isTopChat ? 1 : 0;
   // nowSession.value.disturbSetting = moredrawerObj.value.disturbSetting ? 1 : 0;
-  chatStore.setNowSession(nowSession.value)
+  chatStore.setNowSession(nowSession.value);
   updateSessionobj(nowSession.value);
 };
 const changeGroupSetting = async () => {
@@ -425,17 +427,7 @@ const isShow = computed(() => {
     return 19;
   }
 });
-const groundList = ref([]);
-const getListArr = async () => {
-  const userInfo = await getUserInfo();
-  const reData = {
-    userId: userInfo.id,
-    groupId: nowSession.value.thirdID,
-  };
-  groundList.value = [];
-  const groupInfoObj = await useAsyncData("groupGroupInfo", reData);
-  groundList.value = groupInfoObj?.content?.groupInfo?.userList;
-};
+
 const deleteGrounp = () => {
   ElMessageBox.confirm("您确定要删除群聊嘛", {
     confirmButtonText: "确定",
@@ -444,12 +436,13 @@ const deleteGrounp = () => {
     console.log(nowSession.value);
     deleteSessionGroud(nowSession.value);
     moredrawer.value = false;
-    getFriendListAndGroupList();
     nowSession.value.ID = "";
     ElMessage({
       type: "success",
       message: "删除成功",
     });
+    setState({}, "selectedfriend");
+    getFriendListAndGroupList();
   });
 };
 </script>
@@ -724,7 +717,7 @@ const deleteGrounp = () => {
       :nowSession="nowSession"
       :addFrientType="addFrientType"
       :filteredList="moredrawerObj.userList"
-      @getList="getListArr"
+      @getList="sessionGG"
     ></createChatList>
     <!-- 举报投诉 -->
     <reportItem
@@ -1080,7 +1073,7 @@ const deleteGrounp = () => {
   }
 }
 .groupNameClass {
-  padding:20px;
+  padding: 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
