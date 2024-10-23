@@ -11,7 +11,7 @@ import {
   sendMessage,
   insertImageChat,
   insertFileChat,
-  updateChartItem
+  updateChartItem,
 } from "@/common/utils/ipcRendererEvents";
 import { useChatStore } from "@/store/pinia";
 import { uploadFile, shengWangGetToken } from "@/api";
@@ -21,11 +21,13 @@ import { messageIdGenerator } from "@/common/utils/encrypt";
 import emojiList from "@/common/utils/emoji";
 import { getUserInfo } from "@/store";
 import { initAgora } from "@/common/utils/basicEngagement";
+import useQuote from "@/hook/useQuote.js";
 const { saveImageByBase64, screenshots } = window.api;
 const { ipcRenderer } = window.electron;
 const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
 const chatStore = useChatStore();
+const { sendQuoteMessage, quoteObj } = useQuote();
 const props = defineProps({
   groupDetail: {
     type: Object,
@@ -39,9 +41,6 @@ const historyEmoji = computed(() => {
 });
 const withdrawText = computed(() => {
   return ref(chatStore.withdrawText).value;
-});
-const quoteContent = computed(() => {
-  return ref(chatStore.quoteContent).value;
 });
 const editor = ref(null);
 const handlePaste = (event) => {
@@ -150,18 +149,22 @@ const sendContent = async () => {
       }
       editor.value.innerHTML = "";
       editor.value.focus();
-      const sendData = {
-        messageType: quoteObj.value.ID ? 25 : 0,
-        chartType: nowSession.value.thirdType,
-        msgContent: messages[i].content,
-        groupId: nowSession.value.thirdID,
-        targetID: nowSession.value.thirdID,
-        messageBody: {
-          clientMessageId,
-          quoteData: JSON.stringify(quoteObj.value),
-        },
-      };
-      sendMessage(sendData);
+      if (quoteObj.value.ID) {
+        //发送引用消息
+        sendQuoteMessage(nowSession.value, messages[i]);
+      } else {
+        const sendData = {
+          messageType: 0,
+          chartType: nowSession.value.thirdType,
+          msgContent: messages[i].content,
+          groupId: nowSession.value.thirdID,
+          targetID: nowSession.value.thirdID,
+          messageBody: {
+            clientMessageId,
+          },
+        };
+        sendMessage(sendData);
+      }
     }
   }
   quoteObj.value = {}; // 清空引用
@@ -411,17 +414,6 @@ watch(
     }
   }
 );
-const quoteObj = ref({});
-watch(
-  () => quoteContent.value,
-  async (newText) => {
-    if (newText.msgBelong == 0) {
-      const userInfo = await getUserInfo();
-      newText.nickName = userInfo.userNick;
-    }
-    quoteObj.value = newText;
-  }
-);
 
 const setFocusToEnd = () => {
   nextTick(() => {
@@ -536,10 +528,10 @@ const delQute = async () => {
             }}</span
           >
           <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 5"
-            >{{ quoteObj.nickName}}：【文件】
+            >{{ quoteObj.nickName }}：【文件】
           </span>
           <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 1">
-           {{ quoteObj.nickName}}：【图片】
+            {{ quoteObj.nickName }}：【图片】
           </span>
           <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 2"
             >{{ quoteObj.nickName }}:【语音】</span

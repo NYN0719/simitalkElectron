@@ -184,6 +184,7 @@ function handleMessage(messageString) {
 function sendMsg(data) {
   if (isWebSocketConnected()) {
     const requestString = getRequestString(data)
+	console.log(`---send message---: ${requestString}`)
     ws.send(requestString)
   }else{
     console.log('WebSocket is not connected.')
