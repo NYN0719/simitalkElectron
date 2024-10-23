@@ -203,10 +203,10 @@ const playvoice = () => {
 const parsedData = computed(() => {
   try {
     if (props.chatItem.msgType == 25) {
-      return JSON.parse(props.chatItem.qutamsg);
+      return JSON.parse(props.chatItem.msgContent);
     }
   } catch (e) {
-    return props.chatItem.qutamsg;
+    return props.chatItem.qutamsg ;
   }
 });
 // 打开引用文件
@@ -227,6 +227,7 @@ const fileUrl = ref('');
       },
       { immediate: true } // 立即执行一次
     );
+
 </script>
 <template>
   <div class="chat-item-box">
@@ -485,35 +486,36 @@ const fileUrl = ref('');
           <!-- 引用消息 -->
           <div class="content-quote" v-if="chatItem.msgType === 25">
             <p class="content-text">
-              {{ chatItem.text || chatItem.msgContent }}
+              {{ parsedData.text }}
+              <!-- {{ chatItem.text || chatItem.msgContent }} -->
             </p>
           </div>
         </div>
         <!-- 引用消息展示  -->
         <div v-if="chatItem.msgType === 25" class="qutedataObj">
           <!-- 文本 -->
-          <div class="qutedata" v-if="chatItem.quoteData?.messageType == 0">
+          <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
             <p>
-              {{ `${chatItem.quoteData?.user.userNick} : ${chatItem.qutamsg}` }}
+              {{ `${parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}
             </p>
           </div>
           <!-- 文件 -->
           <div
             class="qutedata"
-            v-else-if="chatItem.quoteData?.messageType == 5"
-            @click="downloadQutaData(chatItem.quoteData)"
+            v-else-if="parsedData.quoteData?.messageType == 5"
+            @click="downloadQutaData(parsedData.quoteData)"
           >
-            <p>{{ chatItem.quoteData?.user.userNick }}:【文件】</p>
+            <p>{{ parsedData.quoteData?.user.name }}:【文件】</p>
           </div>
           <!-- 图片 -->
           <div
             class="qutedata"
-            v-else-if="chatItem.quoteData?.messageType == 1"
+            v-else-if="parsedData.quoteData?.messageType == 1"
           >
-            <div>{{ `${chatItem.quoteData?.user.userNick}： ` }}</div>
+            <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
             <div>
               <el-image
-                :src="chatItem.quoteData.originalURL"
+                :src="parsedData.quoteData.originalURL"
                 fit="cover"
                 class="content-img"
                 @click="showImg(parsedData.localUrl)"
@@ -525,12 +527,12 @@ const fileUrl = ref('');
           <!-- 视频 -->
           <div
             class="qutedata"
-            v-else-if="chatItem.quoteData?.messageType == 13"
+            v-else-if="parsedData.quoteData?.messageType == 13"
           >
-            <div>{{ `${chatItem.quoteData?.user.userNick}： ` }}</div>
+            <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
             <div>
               <video
-                :src="chatItem.quoteData.video"
+                :src="parsedData.quoteData.video"
                 controls
                 class="content-video"
                 style="width: 100px; height: 100px"
@@ -540,12 +542,12 @@ const fileUrl = ref('');
           <!-- 语音 -->
           <div
             class="qutedata"
-            v-else-if="chatItem.quoteData?.messageType == 2"
+            v-else-if="parsedData.quoteData?.messageType == 2"
           >
-            <div>{{ `${chatItem.quoteData?.user.userNick}： ` }}</div>
+            <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
             <div
               :style="{
-                width: `${(chatItem.quoteData.voiceTime / 45) * 100 + 40}px`,
+                width: `${(parsedData.quoteData.voiceTime / 45) * 100 + 40}px`,
               }"
             >
               <img
@@ -554,35 +556,35 @@ const fileUrl = ref('');
                 alt=""
               />
               <p class="voice-time" style="float: right">
-                {{ `${chatItem.quoteData.VoiceTime + "″"}` }}
+                {{ `${parsedData.quoteData.VoiceTime + "″"}` }}
               </p>
             </div>
           </div>
           <!-- 引用消息的消息文本 -->
           <div
             class="qutedata"
-            v-else-if="chatItem.quoteData?.messageType == 25"
+            v-else-if="parsedData.quoteData?.messageType == 25"
           >
-            <div>{{ `${chatItem.quoteData?.user.userNick}： ` }}</div>
+            <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
             <div>
-              <p>{{ chatItem.quoteData.text }}</p>
+              <p>{{ parsedData.quoteData.text }}</p>
             </div>
           </div>
           <!-- 名片 -->
           <div
             class="qutedata"
-            v-else-if="chatItem.quoteData?.messageType == 6"
+            v-else-if="parsedData.quoteData?.messageType == 6"
           >
-            <div>{{ `${chatItem.quoteData?.user.userNick}： ` }}</div>
+            <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
             <div>
               <p>【个人名片】</p>
             </div>
           </div>
           <div
             class="qutedata"
-            v-else-if="chatItem.quoteData?.messageType == 69"
+            v-else-if="parsedData.quoteData?.messageType == 69"
           >
-            <div>{{ `${chatItem.quoteData?.user.userNick}： ` }}</div>
+            <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
             <div>
               <p>【文章消息】</p>
             </div>

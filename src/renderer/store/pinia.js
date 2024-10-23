@@ -49,33 +49,38 @@ export const useChatStore = defineStore({
     setSessionList(list) {
       list.forEach((ele) => {
         // ele.disturbSetting = 0
-        ele.sessionContent = ele.sessionContent.replace(/\*\\n/g, "").replace(/<br\s*\/?>/gi, "");
+        ele.sessionContent = ele.sessionContent
+          .replace(/\*\\n/g, "")
+          .replace(/<br\s*\/?>/gi, "");
       });
       this.sessionList = list;
     },
     setChatList(list) {
+      console.log(list, "12312");
       // 如果返回的消息类型🈶换行需把*\n转为换行标签
       const msgMap = new Map();
       // 遍历 list，填充 msgMap
-      list.forEach(firstObj => {
+      list.forEach((firstObj) => {
         if (firstObj.clientMsgID && firstObj.msgContent) {
           msgMap.set(firstObj.clientMsgID, firstObj.msgContent);
         }
       });
       // 遍历 list 处理消息
-      list.forEach(ele => {
+      list.forEach((ele) => {
+        console.log(ele,'12312')
         // 处理 msgType 为 0 的消息
         if (ele.msgType === 0 && ele.msgBelong === 1) {
           ele.msgContent = ele.msgContent.replace(/\*\\n/g, "<br/>");
         }
-      
         // 处理 msgType 为 25 的消息
-        if (ele.msgType === 25 && ele.quoteData) {
-          const quotedMsgContent = msgMap.get(ele.quoteData._id);
+        if (ele.msgType === 25 && ele.msgContent) {
+          const obj = JSON.parse(ele.msgContent)
+          const quotedMsgContent = msgMap.get(obj.quoteData?._id);
+          console.log(quotedMsgContent,'12312')
           if (quotedMsgContent) {
             ele.qutamsg = quotedMsgContent; // 如果找到对应的消息内容
           } else {
-            ele.qutamsg = '该消息可能被删除或撤回'; // 如果没有找到
+            ele.qutamsg = "该消息可能被删除或撤回"; // 如果没有找到
           }
         }
       });
@@ -130,7 +135,7 @@ export const useChatStore = defineStore({
     },
     // 引用消息
     setQuoteContent(msg) {
-      console.log(msg,'123')
+      console.log(msg, "123");
       this.quoteContent = {};
       if (msg.msgContent && msg.msgContent) {
         msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
@@ -139,7 +144,7 @@ export const useChatStore = defineStore({
     },
     // 转发消息处理
     setForwardText(msg) {
-      console.log(msg,'123')
+      console.log(msg, "123");
       if (msg.msgContent) {
         msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
         this.forwardTxt = msg;
