@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-22 17:08:38
- * @LastEditTime: 2024-10-23 16:46:33
+ * @LastEditTime: 2024-10-23 17:50:41
  * @LastEditors: MacBookPro.lan
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendQuoteMessage.js
@@ -20,9 +20,8 @@ import { updateSessionToTableMain } from '../handleMessage/session'
 import { notifyRenderer } from '../ipcMainEvents'
 import { aesEncrypt } from '../utils'
 
-
-const callSign = '\u00A0';
 const Adaptation = (messageText, callIdList) => {
+    const callSign = '\u00A0';
     try {
         let SENDTEXT = '';
         let text = messageText.trim();
@@ -47,11 +46,13 @@ const Adaptation = (messageText, callIdList) => {
 
 async function sendQuoteMessage(data) {
     const userInfo = store.get(`state.userInfo`)
+    const quoteDataObj = JSON.parse(data.messageBody.quoteData)
+    const { SENDTEXT } = Adaptation(quoteDataObj.text)
+    // 注意加密时,需要用到外层的msgId
+    const aesDecryptText = aesEncrypt(data.msgID, SENDTEXT)
+    quoteDataObj.text = aesDecryptText;
+    // 单聊
     if (data.chartType === 0) {
-        const quoteDataObj = JSON.parse(data.messageBody.quoteData)
-        const { SENDTEXT } = Adaptation(quoteDataObj.text)
-        const aesDecryptText = aesEncrypt(data.msgID, SENDTEXT)
-        quoteDataObj.text = aesDecryptText;
         let socketMsg = {
             messageType: data.messageType,
             messageBody: {
@@ -73,6 +74,7 @@ async function sendQuoteMessage(data) {
         sendMsg(socketMsg)
     }
     else if (data.chartType === 1) {
+        // 群聊
         const socketMsg = {
             objectType: 1,
             chartType: data.chartType,
@@ -80,28 +82,47 @@ async function sendQuoteMessage(data) {
             sendUserId: userInfo.id,
             userBody: {
                 userId: userInfo.id,
-                userCode: userInfo.userCode,
                 userHeadUrl: userInfo.userHeadUrl,
                 userSex: userInfo.userSex,
                 userNick: userInfo.userNick,
-                userSign: userInfo.userSign,
-                userPk: userInfo.userPk,
             },
             groupId: data.targetID,
             messageBody: {
+                clientMessageId: data.msgID,
+                clientMessageContent: aesEncrypt(data.msgID, data.msgContent),
                 cryptoVersion: 1,
-                ...data.messageBody
+                quoteData: JSON.stringify(quoteDataObj),
             },
         };
+        // 插入自己发的消息
+        insertChart(data)
         sendMsg(socketMsg)
     }
 }
 
 
-function insertChart(data) {
+async function insertChart(data) {
     const userInfo = store.get(`state.userInfo`)
+    const timestamp = new Date().getTime()
+    const msgData = {
+        clientMsgID: data.msgID,
+        serverMsgID: '',
+        senderID: userInfo.id,
+        msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
+        msgTime: timestamp,
+        msgType: data.messageType,
+        msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
+        msgTime: timestamp,
+        msgContent: JSON.stringify({
+            text: data.msgContent,
+            quoteData: JSON.parse(data.messageBody.quoteData)
+        }),
+    }
     if (data.chartType === 0) {
-        insertChatToTable(data)
+       const insertChatToTableResult =  await insertChatToTable(data.targetID,data)
+       if(insertChatToTableResult.type ===1){
+        
+       }
     } else if (data.chartType === 1) {
         insertGroupChatToTable(data)
     }

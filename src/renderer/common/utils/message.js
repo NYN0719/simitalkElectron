@@ -99,8 +99,8 @@ class SendQuoteMsg extends SendBaseMsg {
     // 获取messageBody 的内容
     getMessageBody({ nowSession, quoteObj, msgContent }) {
         //thirdType: 会话类型
-        const { ID: sessionID, isTop, sessionContent, sessionName, sessionPic, sessionTime, show, thirdID, thirdType, unreadNum } = nowSession
-        const { avatar, clientMsgID, msgBelong, msgContent: chartMsgContent, msgState, msgTime, msgType, nickName, senderID, serverMsgID } = quoteObj
+        const { thirdID, thirdType } = nowSession
+        const { avatar, clientMsgID, msgBelong, msgContent: chartMsgContent, msgState, msgTime, msgType, nickName, senderID } = quoteObj
         this.chartType = thirdType
         this.targetID = thirdID;
         const quoteData = {
@@ -121,7 +121,7 @@ class SendQuoteMsg extends SendBaseMsg {
             isState: msgState,
             withdrawText: "",
         }
-        
+
         // 引用的消息类型
         if (msgType === 0) {
             quoteData.text = chartMsgContent
@@ -133,12 +133,9 @@ class SendQuoteMsg extends SendBaseMsg {
         }
         const messageBody = {
             clientMessageContent: msgContent,
-            // callIdList: [],
-            // callNameList: [],
             quoteData: JSON.stringify(quoteData),
             cryptoVersion: 1
         }
-        // console.log('--messageBody--', messageBody)
         return messageBody
     }
 }
