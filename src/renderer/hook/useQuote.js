@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-22 18:32:50
- * @LastEditTime: 2024-10-23 10:47:58
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-10-23 17:55:55
+ * @LastEditors: MacBookPro.lan
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useQuote.js
  */
@@ -29,6 +29,7 @@ export default function useQuote() {
         console.log('---当前会话---', nowSession)
         console.log('---引用消息---', quoteObj.value)
         const data = {
+            chartType: nowSession.thirdType,
             msgType: 25,
             nowSession,
             quoteObj: quoteObj.value,
@@ -41,7 +42,7 @@ export default function useQuote() {
         console.log('---sendmessage---', sendmessage)
         //发送消息
         sendMessage(sendmessage)
-   
+
     }
     watch(
         () => quoteContent.value,

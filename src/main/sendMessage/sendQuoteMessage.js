@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-22 17:08:38
- * @LastEditTime: 2024-10-23 17:50:41
+ * @LastEditTime: 2024-10-23 18:03:49
  * @LastEditors: MacBookPro.lan
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendQuoteMessage.js
@@ -71,6 +71,9 @@ async function sendQuoteMessage(data) {
             objectType: 1,
             friendUserId: data.targetID,
         };
+        // 插入自己发的消息
+        await insertChart(data)
+
         sendMsg(socketMsg)
     }
     else if (data.chartType === 1) {
@@ -94,8 +97,7 @@ async function sendQuoteMessage(data) {
                 quoteData: JSON.stringify(quoteDataObj),
             },
         };
-        // 插入自己发的消息
-        insertChart(data)
+
         sendMsg(socketMsg)
     }
 }
@@ -119,10 +121,13 @@ async function insertChart(data) {
         }),
     }
     if (data.chartType === 0) {
-       const insertChatToTableResult =  await insertChatToTable(data.targetID,data)
-       if(insertChatToTableResult.type ===1){
-        
-       }
+        const insertChatToTableResult = await insertChatToTable(data.targetID, msgData)
+        if (insertChatToTableResult.type === 1) {
+            //入库成功 渲染页面
+            notifyRenderer('renderChatPage', { targetID: data.targetID })
+        } else {
+            console.log('sendTextMsg chart 插入失败')
+        }
     } else if (data.chartType === 1) {
         insertGroupChatToTable(data)
     }
