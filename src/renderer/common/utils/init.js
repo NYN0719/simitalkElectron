@@ -23,18 +23,19 @@ const connectSocket = async () => {
 
 const getFriendListAndGroupList = async () => {
 	const global = await getState()
+  console.log('global',global)
 	const reData = {
 		userId: global.userInfo.id,
 	}
 	const userFiendListObj = await useAsyncData('userFiendList', reData)
   const groupGroupListObj = await useAsyncData('groupGroupList',reData)
-  ipcRenderer.send('createFriendTables', userFiendListObj.content.data)
-  ipcRenderer.send('createGroupTables', groupGroupListObj.content.data)
-	setState(groupGroupListObj.content.data, 'groupList')
-	setState(userFiendListObj.content.data, 'fiendList')
-  for(let i = 0; i < groupGroupListObj.content.data.length; i++){
-    for(let j = 0; j < groupGroupListObj.content.data[i].data.length; j++){
-      const groupID = groupGroupListObj.content.data[i].data[j].id
+  ipcRenderer.send('createFriendTables', userFiendListObj?.content.data)
+  ipcRenderer.send('createGroupTables', groupGroupListObj?.content.data)
+	setState(groupGroupListObj?.content.data, 'groupList')
+	setState(userFiendListObj?.content.data, 'fiendList')
+  for(let i = 0; i < groupGroupListObj?.content.data.length; i++){
+    for(let j = 0; j < groupGroupListObj?.content.data[i].data.length; j++){
+      const groupID = groupGroupListObj?.content.data[i].data[j].id
       getGroupUser(global.userInfo.id,groupID)
     }
   }
@@ -70,7 +71,7 @@ async function friendRequest(){
 		userId: userInfo.id,
 	}
 	const userFriendReqListObj = await useAsyncData('userFriendReqList', reData)
-  if (userFriendReqListObj.resultCode === '200') {
+  if (userFriendReqListObj.resultCode == '200') {
     const reqStateOneElements = userFriendReqListObj.content.data.filter(element => element.reqState === 0);
 		chatStore.setFriendRequestNum(reqStateOneElements.length)
 	}

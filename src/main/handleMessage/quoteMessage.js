@@ -5,8 +5,9 @@ import { handleReadCallback } from '../socket/readCallback'
 import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 async function handleQuoteMessage(msgItem) {
+  console.log('quoteMessage msgItem', JSON.stringify(msgItem))
   const global = await getState()
-	const senderID = msgItem.sendUserId || msgItem.friendUserId;
+  const senderID = msgItem.sendUserId || msgItem.friendUserId;
   let msgData = {
     clientMsgID: msgItem.messageBody.clientMessageId,
     serverMsgID: msgItem.messageBody.messageId,
@@ -16,40 +17,40 @@ async function handleQuoteMessage(msgItem) {
     msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
     msgTime: msgItem.msgTime,
     msgContent: JSON.stringify({
-      text:aesDecrypt(msgItem.messageBody.clientMessageId, msgItem.messageBody.clientMessageContent[0]),
-      quoteData:JSON.parse(msgItem.messageBody.quoteData)
+      text: aesDecrypt(msgItem.messageBody.clientMessageId, msgItem.messageBody.clientMessageContent[0]),
+      quoteData: JSON.parse(msgItem.messageBody.quoteData)
     }),
   }
-	if (msgItem.chartType === 0) {
-		//chartType=0 私聊
-		
-		//插入好友消息
-		const insertChatToTableResult = await insertChatToTable(senderID, msgData)
-    if(insertChatToTableResult.type === 1){
-      //入库成功 渲染页面
-      notifyRenderer('renderChatPage',{targetID:senderID})
-      callback()
-    }
-		
-	} else if (msgItem.chartType === 1) {
-		//chartType=1 群聊
-		msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
-		const insertGroupChatToTableResult = await insertGroupChatToTable(msgItem.groupId, msgData)
-		if(insertGroupChatToTableResult.type === 1){
-      //入库成功 渲染页面
-      notifyRenderer('renderChatPage',{targetID:msgItem.groupId})
-      callback()
-    }
-	}
+  if (msgItem.chartType === 0) {
+    //chartType=0 私聊
 
-	function callback() {
-		const reData = {
-			objectType: 3,
-			chartType: msgItem.chartType,
-			messageId: msgItem.messageBody.messageId,
-		}
-		handleReadCallback(reData)
-	}
+    //插入好友消息
+    const insertChatToTableResult = await insertChatToTable(senderID, msgData)
+    if (insertChatToTableResult.type === 1) {
+      //入库成功 渲染页面
+      notifyRenderer('renderChatPage', { targetID: senderID })
+      callback()
+    }
+
+  } else if (msgItem.chartType === 1) {
+    //chartType=1 群聊
+    msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
+    const insertGroupChatToTableResult = await insertGroupChatToTable(msgItem.groupId, msgData)
+    if (insertGroupChatToTableResult.type === 1) {
+      //入库成功 渲染页面
+      notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
+      callback()
+    }
+  }
+
+  function callback() {
+    const reData = {
+      objectType: 3,
+      chartType: msgItem.chartType,
+      messageId: msgItem.messageBody.messageId,
+    }
+    handleReadCallback(reData)
+  }
 }
 
 export { handleQuoteMessage }

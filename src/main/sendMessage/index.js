@@ -5,6 +5,7 @@ import { sendImageMsg, insertImageChat } from "./sendImageMsg";
 import { sendFileMsg, insertFileChat } from "./sendFileMsg";
 import { sendRevokeMsg } from "./sendRevokeMsg";
 import { sendForward } from "./sendForward";
+import { sendQuoteMessage } from './sendQuoteMessage'
 
 ipcMain.on("sendMessage", (event, arg) => {
   switch (arg.messageType) {
@@ -20,8 +21,11 @@ ipcMain.on("sendMessage", (event, arg) => {
     case MESSAGETYPE.REVOKE:
       sendRevokeMsg(arg);
       break;
+    // 引用消息
     case MESSAGETYPE.QUOTE:
-      sendTextMsg(arg);
+      sendQuoteMessage(arg);
+      break;
+    // 转发消息
     case MESSAGETYPE.FORWARD:
       sendForward(arg);
       break;

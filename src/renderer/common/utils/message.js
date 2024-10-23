@@ -3,6 +3,9 @@
  */
 
 import { messageIdGenerator } from "@/common/utils/encrypt";
+import {
+    sendMessage,
+} from "@/common/utils/ipcRendererEvents";
 
 class SendBaseMsg {
     chartType;
@@ -40,7 +43,7 @@ class SendImageMsg extends SendBaseMsg {
     localUrl;
     constructor(data) {
         super(data)
-        console.log('---data---',data)
+        console.log('---data---', data)
         this.localUrl = data.localUrl;
         data.msgContent = JSON.parse(data.msgContent);
         const { thumbURL, thumbWidth, thumbHeight, picWidth, picHeight, picSuffix, picOriginalURL } = data.msgContent;
@@ -57,77 +60,6 @@ class SendImageMsg extends SendBaseMsg {
     }
 }
 
-
-const getFileType = (filename) => {
-    const suffix = getFileSuffix(filename);
-    if (
-        suffix === "jpg" ||
-        suffix === "png" ||
-        suffix === "jpeg" ||
-        suffix === "gif"
-    ) {
-        return 0;
-    } else if (
-        suffix === "mp4" ||
-        suffix === "avi" ||
-        suffix === "mov" ||
-        suffix === "wmv" ||
-        suffix === "flv" ||
-        suffix === "mkv" ||
-        suffix === "rmvb" ||
-        suffix === "rm" ||
-        suffix === "3gp" ||
-        suffix === "webm" ||
-        suffix === "m4v" ||
-        suffix === "mpg"
-    ) {
-        return 1;
-    } else if (
-        suffix === "mp3" ||
-        suffix === "wav" ||
-        suffix === "wma" ||
-        suffix === "aac" ||
-        suffix === "flac" ||
-        suffix === "ogg" ||
-        suffix === "m4a" ||
-        suffix === "aiff" ||
-        suffix === "wma" ||
-        suffix === "amr" ||
-        suffix === "mid" ||
-        suffix === "ape"
-    ) {
-        return 1;
-    } else if (suffix === "doc" || suffix === "docx") {
-        return 2;
-    } else if (suffix === "xls" || suffix === "xlsx") {
-        return 3;
-    } else if (suffix === "pdf") {
-        return 4;
-    } else if (
-        suffix === "zip" ||
-        suffix === "rar" ||
-        suffix === "7z" ||
-        suffix === "tar" ||
-        suffix === "gz" ||
-        suffix === "iso" ||
-        suffix === "cab" ||
-        suffix === "dmg" ||
-        suffix === "lzh" ||
-        suffix === "arj" ||
-        suffix === "z" ||
-        suffix === "ace" ||
-        suffix === "lz"
-    ) {
-        return 6;
-    } else {
-        return 5;
-    }
-};
-
-const getFileSuffix = (filename) => {
-    const parts = filename.split(".");
-    return parts[parts.length - 1];
-};
 class SendFileMsg extends SendBaseMsg {
     messageType = 5;
     constructor(data) {
@@ -151,18 +83,87 @@ class SendFileMsg extends SendBaseMsg {
     }
 }
 
+// 引用类型的消息
+class SendQuoteMsg extends SendBaseMsg {
+    messageType = 25;
+    msgContent;
+    constructor(data) {
+        super(data);
+        this.msgContent = data.msgContent;
+        const messageBody = this.getMessageBody(data)
+        this.messageBody = {
+            ...this.messageBody,
+            ...messageBody
+        }
+    }
+    // 获取messageBody 的内容
+    getMessageBody({ nowSession, quoteObj, msgContent }) {
+        //thirdType: 会话类型
+        const { ID: sessionID, isTop, sessionContent, sessionName, sessionPic, sessionTime, show, thirdID, thirdType, unreadNum } = nowSession
+        const { avatar, clientMsgID, msgBelong, msgContent: chartMsgContent, msgState, msgTime, msgType, nickName, senderID, serverMsgID } = quoteObj
+        this.chartType = thirdType
+        this.targetID = thirdID;
+        const quoteData = {
+            messageType: msgType,
+            // 消息的ID
+            _id: clientMsgID,
+            translateStatus: 0,
+            "contentLanguage": "",
+            "translationLanguage": "",
+            createdAt: msgTime,
+            user: {
+                // 消息所属人的id
+                _id: senderID,
+                name: nickName,
+                avatar: avatar,
+                userGroupNick: "", //用户群昵称
+            },
+            isState: msgState,
+            withdrawText: "",
+        }
+        
+        // 引用的消息类型
+        if (msgType === 0) {
+            quoteData.text = chartMsgContent
+        } else if (msgType === 1) {
+
+        } else if (msgType === 5) {
+
+
+        }
+        const messageBody = {
+            clientMessageContent: msgContent,
+            // callIdList: [],
+            // callNameList: [],
+            quoteData: JSON.stringify(quoteData),
+            cryptoVersion: 1
+        }
+        // console.log('--messageBody--', messageBody)
+        return messageBody
+    }
+}
+
+
+
 //获取消息
 function getMessage(data) {
     let message = null;
     switch (data.msgType) {
+        // 文本
         case 0:
             message = new SendTextMsg(data);
             break;
+        //图片
         case 1:
             message = new SendImageMsg(data);
             break;
+        //文件   
         case 5:
             message = new SendFileMsg(data);
+            break;
+        //引用    
+        case 25:
+            message = new SendQuoteMsg(data);
             break;
         default:
             break;

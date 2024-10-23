@@ -80,7 +80,14 @@ async function insertImageChat(data) {
       msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
       msgTime: timestamp,
       msgContent: JSON.stringify({
-        localUrl: data.messageBody.imageUrl
+        localUrl:data.localUrl,
+        thumbURL: data.messageBody.smallImageUrl,
+        thumbWidth: data.messageBody.smallImageWide,
+        thumbHeight: data.messageBody.smallImageHeight,
+        picWidth: data.messageBody.imageWide,
+        picHeight: data.messageBody.imageHeight,
+        picSuffix: data.messageBody.imageSuffix,
+        picOriginalURL: data.messageBody.imageUrl,
       })
     }
     //插入好友消息
