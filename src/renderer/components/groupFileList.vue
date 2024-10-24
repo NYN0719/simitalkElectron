@@ -67,6 +67,7 @@ const fileIcons = computed(() => {
         iconPath = "../assets/images/pdf.png";
         break;
       case "word":
+      case "docx":
         iconPath = "../assets/images/word.png";
         break;
       case "jpg":
@@ -81,6 +82,7 @@ const fileIcons = computed(() => {
         iconPath = "../assets/images/xlsx.png"; // 对于 xlsx 和 xls，你可能想要相同的图标，但最好确认一下
         break;
       case "video":
+      case "mp4":
         iconPath = "../assets/images/video.png";
         break;
       case "zip":

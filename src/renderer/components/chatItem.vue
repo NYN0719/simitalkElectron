@@ -204,9 +204,11 @@ const parsedData = computed(() => {
   try {
     if (props.chatItem.msgType == 25) {
       return JSON.parse(props.chatItem.msgContent);
+    }else{
+     
     }
   } catch (e) {
-    return props.chatItem.qutamsg ;
+    return props.chatItem.msgContent;
   }
 });
 // 打开引用文件
@@ -565,6 +567,7 @@ const fileUrl = ref('');
             class="qutedata"
             v-else-if="parsedData.quoteData?.messageType == 25"
           >
+          <!-- {{ parsedData.quoteData }} -->
             <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
             <div>
               <p>{{ parsedData.quoteData.text }}</p>
