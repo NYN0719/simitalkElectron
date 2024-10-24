@@ -101,9 +101,11 @@ class SendQuoteMsg extends SendBaseMsg {
         //thirdType: 会话类型
         const { thirdID, thirdType } = nowSession
         const { avatar, clientMsgID, msgBelong, msgContent: chartMsgContent, msgState, msgTime, msgType, nickName, senderID } = quoteObj
+        //id 这一块比较乱
         this.chartType = thirdType
         this.targetID = thirdID;
-        const quoteData = {
+        //
+        let quoteData = {
             messageType: msgType,
             // 消息的ID
             _id: clientMsgID,
@@ -122,14 +124,22 @@ class SendQuoteMsg extends SendBaseMsg {
             withdrawText: "",
         }
 
-        // 引用的消息类型
+
         if (msgType === 0) {
+            //文字, 图片, 文本, 
             quoteData.text = chartMsgContent
         } else if (msgType === 1) {
+            //图片
 
         } else if (msgType === 5) {
+            //文本
 
-
+        } else if (msgType === 25) {
+            //引用消息
+            const msgContent = JSON.parse(chartMsgContent)
+            quoteData.text = msgContent.text;
+        } else if (msgType === 30) {
+            // 转发消息
         }
         const messageBody = {
             clientMessageContent: msgContent,
