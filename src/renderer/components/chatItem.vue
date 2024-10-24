@@ -107,10 +107,10 @@ const downloadFileFun = async () => {
     }
   }
 };
-const getUrl = async(localUrl) => {
+const getUrl = async (localUrl) => {
   const message = await getImageBase64(localUrl);
   if (message.code == 200) {
-    return  message.data; 
+    return message.data;
   } else {
     return "";
   }
@@ -202,11 +202,7 @@ const playvoice = () => {
 };
 const parsedData = computed(() => {
   try {
-    if (props.chatItem.msgType == 25) {
-      return JSON.parse(props.chatItem.msgContent);
-    }else{
-     
-    }
+    return JSON.parse(props.chatItem.msgContent);
   } catch (e) {
     return props.chatItem.msgContent;
   }
@@ -215,21 +211,21 @@ const parsedData = computed(() => {
 const downloadQutaData = (item) => {
   ipcRenderer.send("open-file", item.File.uri);
 };
-const tostClick =()=>{
+const tostClick = () => {
   ElMessage({
-    type: 'warning',
+    type: "warning",
     message: "请前往手机端查看",
-  })
-}
-const fileUrl = ref('');
-    // 监听 chatItem.localUrl 的变化
-    watch(() => props.chatItem.localUrl,
-      async (newUrl) => {
-        fileUrl.value = await getUrl(newUrl);
-      },
-      { immediate: true } // 立即执行一次
-    );
-
+  });
+};
+const fileUrl = ref("");
+// 监听 chatItem.localUrl 的变化
+watch(
+  () => props.chatItem.localUrl,
+  async (newUrl) => {
+    fileUrl.value = await getUrl(newUrl);
+  },
+  { immediate: true } // 立即执行一次
+);
 </script>
 <template>
   <div class="chat-item-box">
@@ -302,7 +298,7 @@ const fileUrl = ref('');
             @click="showImg(chatItem.localUrl)"
           />
           <!-- 视频消息 autoplay-->
-           
+
           <video
             :src="chatItem.fileURL"
             v-if="chatItem.msgType === 13"
@@ -422,8 +418,10 @@ const fileUrl = ref('');
             </div>
             <div class="content-file-info">
               <p class="filename">{{ formatString(chatItem.fileName, 20) }}</p>
-              <p class="filesize" v-if="Number(chatItem.fileSize)>0">{{ formatBytes(chatItem.fileSize)}}</p>
-              <p class="filesize" v-else>{{chatItem.fileSize}}</p>
+              <p class="filesize" v-if="Number(chatItem.fileSize) > 0">
+                {{ formatBytes(chatItem.fileSize) }}
+              </p>
+              <p class="filesize" v-else>{{ chatItem.fileSize }}</p>
             </div>
           </div>
 
@@ -450,7 +448,11 @@ const fileUrl = ref('');
           </div>
 
           <!-- 名片消息  -->
-          <div class="content-card" v-if="chatItem.msgType === 6"  @click="tostClick">
+          <div
+            class="content-card"
+            v-if="chatItem.msgType === 6"
+            @click="tostClick"
+          >
             <div class="card-info">
               <img :src="chatItem.cardAvatarURL" alt="" class="card-avatar" />
               <div class="card-info-box">
@@ -462,7 +464,11 @@ const fileUrl = ref('');
           </div>
 
           <!-- 文章消息 -->
-          <div class="content-article" v-if="chatItem.msgType === 69" @click="tostClick">
+          <div
+            class="content-article"
+            v-if="chatItem.msgType === 69"
+            @click="tostClick"
+          >
             <div class="article-info">
               <p class="article-preview">{{ chatItem.contentPreview }}</p>
               <img
@@ -567,7 +573,7 @@ const fileUrl = ref('');
             class="qutedata"
             v-else-if="parsedData.quoteData?.messageType == 25"
           >
-          <!-- {{ parsedData.quoteData }} -->
+            <!-- {{ parsedData.quoteData }} -->
             <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
             <div>
               <p>{{ parsedData.quoteData.text }}</p>
