@@ -569,7 +569,7 @@ const parsedData = computed(() => {
       </div> -->
     </div>
 
-    <div class="editGround" v-else>
+    <div class="editGround" v-if="!groupDetail.groupType">
       <el-icon><Warning /></el-icon>无法在已解散/退出的群聊中发送消息
     </div>
     <input
