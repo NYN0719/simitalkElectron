@@ -63,9 +63,11 @@ ipcRenderer.on('refreshToken', async () => {
   // 发送请求刷新访问令牌
   const refreshTokenObj = await refreshToken()
   if (refreshTokenObj.type === 1) {
-    ipcRenderer.send('refreshTokenResult')
+    ipcRenderer.send('refreshTokenResult',refreshTokenObj)
   } else if (refreshTokenObj.type === 0) {
     logoutFunction()
+  }else if(refreshTokenObj.type ===2){
+    ipcRenderer.send('refreshTokenResult',refreshTokenObj)
   }
 });
 

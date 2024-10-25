@@ -23,9 +23,27 @@ let accident = true
 function isWebSocketConnected() {
 	return ws && ws.readyState === ws.OPEN
 }
-function createWebSocket(event, config) {
+
+
+function refreshToken() {
+	setTimeout(() => {
+		sendRefreshToken({}).then((res) => {
+			console.log('---res--', res)
+			if (res.type == 2) {
+				refreshToken()
+			} else {
+				const headers = getHeader({})
+				createWebSocket({ headers })
+			}
+
+		})
+	}, 3000)
+}
+
+function createWebSocket(config) {
 	// 创建一个WebSocket实例
 	ws = new WebSocket(wsUrl, config)
+	console.log('createWebSocket')
 
 	// 当连接建立时触发
 	ws.on('open', function open() {
@@ -46,13 +64,16 @@ function createWebSocket(event, config) {
 		console.error(`WebSocket error (time: ${new Date().toLocaleString()}) :`, error)
 		if (error.message.includes('401')) {
 			console.error('Unauthorized access: 401 error');
-			setTimeout(() => {
-				ws = null
-				sendRefreshToken({}).then((res) => {
-					const headers = getHeader({})
-					createWebSocket(event, { headers })
-				})
-			}, 5000)
+			// setTimeout(() => {
+			// 	ws = null
+			// 	sendRefreshToken({}).then((res) => {
+			// 		const headers = getHeader({})
+			// 		createWebSocket({ headers })
+			// 	}).catch((error) => {
+			// 		console.log('---error---', error)
+			// 	})
+			// }, 5000)
+			refreshToken()
 		}
 	})
 
@@ -60,13 +81,16 @@ function createWebSocket(event, config) {
 	ws.on('close', function close() {
 		console.log(`WebSocket close.(time: ${new Date().toLocaleString()})`)
 		if (accident) {
-			setTimeout(() => {
-				ws = null
-				sendRefreshToken({}).then((res) => {
-					const headers = getHeader({})
-					createWebSocket(event, { headers })
-				})
-			}, 10000)
+			// setTimeout(() => {
+			// 	ws = null
+			// 	sendRefreshToken({}).then((res) => {
+			// 		const headers = getHeader({})
+			// 		createWebSocket(event, { headers })
+			// 	}).catch((error) => {
+			// 		console.log('---error---', error)
+			// 	})
+			// }, 10000)
+			refreshToken()
 		}
 	})
 
@@ -187,7 +211,7 @@ function handleMessage(messageString) {
 function sendMsg(data) {
 	if (isWebSocketConnected()) {
 		const requestString = getRequestString(data)
-		console.log(`---send message加密---: ${requestString}`)
+		// console.log(`---send message加密---: ${requestString}`)
 		ws.send(requestString)
 	} else {
 		console.log('WebSocket is not connected.')

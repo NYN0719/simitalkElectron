@@ -77,8 +77,9 @@ async function createGroupTables(event, groupList) {
 function sendRefreshToken(data) {
   return new Promise((resolve, reject) => {
     notifyRenderer('refreshToken', {})
-    ipcMain.on('refreshTokenResult', () => {
-      resolve(data)
+    ipcMain.on('refreshTokenResult', (event,args) => {
+      console.log('----sendRefreshToken----',args)
+      resolve(args)
     })
   })
 }
