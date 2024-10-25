@@ -69,6 +69,7 @@ const handlepreview = async (response) => {
     dialogImageUrl.value = response.response.content.thumbnailList[0].fileThumbnailUrl
     dialogVisible.value = true
 }
+const uploadUrl = `${import.meta.env.VITE_API_URL}/v1/user/uploadImageFileBatch`;
 </script>
 <template>
     <div class="reportItem">
@@ -89,7 +90,7 @@ const handlepreview = async (response) => {
                     </div>
                     <div>
                         <div class="reportImgTitle">请选择投诉的照片</div>
-                        <el-upload :file-list="imgList" accept="image/*" action="http://111.193.48.174:8199/v1/user/uploadImageFileBatch"
+                        <el-upload :file-list="imgList" accept="image/*" :action="uploadUrl"
                             list-type="picture-card" :on-success="handleSuccess" @remove="handleRemove"
                             :on-preview="handlepreview">
                             <el-icon>

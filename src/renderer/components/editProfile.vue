@@ -17,7 +17,7 @@
               :file-list="imgList"
               :on-change="handleChange"
               accept="image/*"
-              action="http://111.193.48.174:8199/v1/user/uploadUserHead"
+              :action="uploadUrl"
               list-type="picture-card"
               :on-success="handleSuccess"
               :before-upload="beforeAvatarUpload"
@@ -203,6 +203,7 @@ async function getUserInfo() {
   imgList.value.push({ url: userInfo.value.userHeadUrl });
 }
 getUserInfo();
+const uploadUrl = `${import.meta.env.VITE_API_URL}/v1/user/uploadUserHead`;
 const emit = defineEmits(["update:modelValue","getInfo"]);
 const cancelAddFriend = async () => {
   emit("update:editProfileShow", false);

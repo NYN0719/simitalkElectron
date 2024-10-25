@@ -537,7 +537,7 @@ watch(
             <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
             <div>
               <el-image
-                :src="parsedData.quoteData.originalURL"
+                :src="parsedData.quoteData?.originalURL"
                 fit="cover"
                 class="content-img"
                 @click="showImg(parsedData.localUrl)"
