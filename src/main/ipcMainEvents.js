@@ -228,7 +228,6 @@ ipcMain.on('delete-session-history', (event, id) => {
 })
 // 删除左侧会话
 ipcMain.on('delete-session-group', (event, data) => {
-  console.log('-------1111111-----',data)
   deleSessionTable(data.thirdID).then((res) => {
     sendSessionData()
     notifyRenderer('renderChatPage', { targetID: data.thirdID })

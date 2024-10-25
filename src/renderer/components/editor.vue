@@ -217,11 +217,13 @@ const handleKeyDown = (event) => {
 };
 
 const sendFileVisible = ref(false);
+const loading = ref(false);
 const file = ref(null);
 const fileInput = ref(null);
 const fileMessage = ref("");
 const progress = ref(-1);
 const selectAndSendFile = async () => {
+  loading.value = true;
   if (fileMessage.value) {
     const sendData = {
       messageType: 0,
@@ -254,6 +256,7 @@ const selectAndSendFile = async () => {
       },
     };
     insertFileChat(fileDataLocal);
+    loading.value = false;
     sendFileVisible.value = false;
     const fileData = {
       messageType: 5,
@@ -272,6 +275,7 @@ const selectAndSendFile = async () => {
     sendMessage(fileData);
     // fileData.fileUrlCdn = userUploadFileObj.content.fileUrl
   }
+  loading.value = false;
   fileMessage.value = "";
   file.value = null;
 };
@@ -280,6 +284,7 @@ const cancelSendFile = () => {
   setTimeout(() => {
     fileMessage.value = "";
     file.value = null;
+    loading.value = false
   }, 300);
 };
 const handleFileChange = (event) => {
@@ -577,76 +582,80 @@ const parsedData = computed(() => {
       v-model="sendFileVisible"
       title="发送给:"
       :show-close="false"
-      width="348"
+      style="width: 400px; border-radius: 10px"
       class="send-file-dialog"
     >
-      <div class="user-info">
-        <img :src="nowSession.sessionPic" alt="" class="user-avatar" />
-        <p class="user-nick">{{ nowSession.sessionName }}</p>
-      </div>
-      <ul class="file-list">
-        <li>
-          <img
-            v-if="file && file.name && getFileType(file.name) === 0"
-            src="../assets/images/filetype/filetype_0.png"
-            alt=""
-            class="file-icon"
-          />
-          <img
-            v-if="file && file.name && getFileType(file.name) === 1"
-            src="../assets/images/filetype/filetype_1.png"
-            alt=""
-            class="file-icon"
-          />
-          <img
-            v-if="file && file.name && getFileType(file.name) === 2"
-            src="../assets/images/filetype/filetype_2.png"
-            alt=""
-            class="file-icon"
-          />
-          <img
-            v-if="file && file.name && getFileType(file.name) === 3"
-            src="../assets/images/filetype/filetype_3.png"
-            alt=""
-            class="file-icon"
-          />
-          <img
-            v-if="file && file.name && getFileType(file.name) === 4"
-            src="../assets/images/filetype/filetype_4.png"
-            alt=""
-            class="file-icon"
-          />
-          <img
-            v-if="file && file.name && getFileType(file.name) === 5"
-            src="../assets/images/filetype/filetype_5.png"
-            alt=""
-            class="file-icon"
-          />
-          <img
-            v-if="file && file.name && getFileType(file.name) === 6"
-            src="../assets/images/filetype/filetype_6.png"
-            alt=""
-            class="file-icon"
-          />
-          <p>
-            <span class="file-name">{{
-              file && file.name ? formatString(file.name, 28) : "文件1"
-            }}</span>
-            <span class="file-size">{{
-              file && file.size ? formatBytes(file.size) : "1mb"
-            }}</span>
-          </p>
-        </li>
-      </ul>
-      <input
-        type="text"
-        placeholder="给朋友留言"
-        class="file-send-message"
-        v-model="fileMessage"
-      />
-      <div class="btn-group">
-        <p class="btn-send" @click="selectAndSendFile">发送</p>
-        <p class="btn-cancel" @click="cancelSendFile">取消</p>
+      <div v-loading="loading">
+        <div class="user-info">
+          <img :src="nowSession.sessionPic" alt="" class="user-avatar" />
+          <p class="user-nick">{{ nowSession.sessionName }}</p>
+        </div>
+        <ul class="file-list">
+          <li>
+            <img
+              v-if="file && file.name && getFileType(file.name) === 0"
+              src="../assets/images/filetype/filetype_0.png"
+              alt=""
+              class="file-icon"
+            />
+            <img
+              v-if="file && file.name && getFileType(file.name) === 1"
+              src="../assets/images/filetype/filetype_1.png"
+              alt=""
+              class="file-icon"
+            />
+            <img
+              v-if="file && file.name && getFileType(file.name) === 2"
+              src="../assets/images/filetype/filetype_2.png"
+              alt=""
+              class="file-icon"
+            />
+            <img
+              v-if="file && file.name && getFileType(file.name) === 3"
+              src="../assets/images/filetype/filetype_3.png"
+              alt=""
+              class="file-icon"
+            />
+            <img
+              v-if="file && file.name && getFileType(file.name) === 4"
+              src="../assets/images/filetype/filetype_4.png"
+              alt=""
+              class="file-icon"
+            />
+            <img
+              v-if="file && file.name && getFileType(file.name) === 5"
+              src="../assets/images/filetype/filetype_5.png"
+              alt=""
+              class="file-icon"
+            />
+            <img
+              v-if="file && file.name && getFileType(file.name) === 6"
+              src="../assets/images/filetype/filetype_6.png"
+              alt=""
+              class="file-icon"
+            />
+            <p>
+              <span class="file-name">{{
+                file && file.name ? formatString(file.name, 28) : "文件1"
+              }}</span>
+              <span class="file-size">{{
+                file && file.size ? formatBytes(file.size) : "1mb"
+              }}</span>
+            </p>
+          </li>
+        </ul>
+        <input
+          type="text"
+          placeholder="给朋友留言"
+          class="file-send-message"
+          v-model="fileMessage"
+        />
+        <div class="btn-group">
+          <el-button type="primary" class="btn-send" @click="selectAndSendFile"
+            >发送</el-button
+          >
+          <el-button class="btn-cancel" @click="cancelSendFile">取消</el-button>
+        </div>
       </div>
     </el-dialog>
     <div class="emoji-box" v-if="emojiDisabled">
@@ -826,16 +835,16 @@ const parsedData = computed(() => {
       justify-content: center;
       width: 100%;
       padding: 30px 0 20px;
-      p {
+      button {
         width: 116px;
-        height: 30px;
-        border-radius: 5px;
-        font-weight: 500;
+        height: 35px;
         font-size: 15px;
         cursor: pointer;
         text-align: center;
         line-height: 30px;
         margin: 0 10px;
+        outline: none;
+        border: none;
       }
       .btn-send {
         color: #fff;

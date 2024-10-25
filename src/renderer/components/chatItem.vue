@@ -107,14 +107,6 @@ const downloadFileFun = async () => {
     }
   }
 };
-const getUrl = async (localUrl) => {
-  const message = await getImageBase64(localUrl);
-  if (message.code == 200) {
-    return message.data;
-  } else {
-    return "";
-  }
-};
 
 const reEdit = (withdrawText) => {
   chatStore.setWithdrawText(withdrawText);
@@ -160,7 +152,6 @@ const showCard = async (event, id) => {
   }
 };
 const showImg = (url) => {
-  console.log(url);
   //打开文件
   ipcRenderer.send("open-file", url);
 };
@@ -218,11 +209,27 @@ const tostClick = () => {
   });
 };
 const fileUrl = ref("");
+ const isloading = ref(true)
+const getUrl = async (localUrl) => {
+  const message = await getImageBase64(localUrl);
+  if (message.code == 200) {
+    return message.data;
+  } else {
+    return "";
+  }
+};
+const handleImageError = ()=>{
+  isloading.value = false
+}
 // 监听 chatItem.localUrl 的变化
 watch(
   () => props.chatItem.localUrl,
   async (newUrl) => {
+    isloading.value = true
     fileUrl.value = await getUrl(newUrl);
+    if(fileUrl.value ){
+      isloading.value = false
+    }
   },
   { immediate: true } // 立即执行一次
 );
@@ -291,12 +298,18 @@ watch(
           ></p>
           <!-- {{ `${chatItem.msgContent.substring(0, foldedLength)}` }} <span class="more" @click="showMore">{{ `${moreText}` }}</span> -->
           <!-- 图片消息 -->
-          <img
+         <div  v-if="chatItem.msgType === 1">
+          <el-image
             :src="fileUrl"
             class="content-img"
-            v-if="chatItem.msgType === 1"
-            @click="showImg(chatItem.localUrl)"
+            fit="cover" 
+            :preview-src-list="[fileUrl]"
+            @error="handleImageError"
+            @load="handleImageError"
+            v-if="!isloading"
           />
+          <div v-else style="color: #fff;">加载中...</div>
+         </div>
           <!-- 视频消息 autoplay-->
 
           <video
@@ -507,6 +520,7 @@ watch(
               {{ `${parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}
             </p>
           </div>
+
           <!-- 文件 -->
           <div
             class="qutedata"

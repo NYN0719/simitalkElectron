@@ -1,12 +1,13 @@
-<!-- 群公告 -->
+<!-- 添加好友 -->
 <script setup>
 import { ref, defineProps, defineEmits } from "vue";
 import { useAsyncData } from "@/api";
 import { getState } from "@/store";
-import moment from "moment";
-import { ElMessageBox,ElMessage } from "element-plus";
-import { debounce, logoutFunction } from "@/common/utils";
-
+import { useChatStore } from "@/store/pinia";
+const chatStore = useChatStore();
+import { ElMessage } from "element-plus";
+import { isTemplate } from "element-plus/es/utils/index.mjs";
+const { ipcRenderer } = window.electron;
 const props = defineProps({
   addFriendShow: {
     type: Boolean,
@@ -21,10 +22,10 @@ async function getUserInfo() {
 }
 getUserInfo();
 // 搜索
-const keyWord = ref('')
-const addFriendSearchResultList = ref([])
+const keyWord = ref("");
+const addFriendSearchResultList = ref([]);
 const fnkeyWordChange = async (val) => {
-  addFriendSearchResultList.value = []
+  addFriendSearchResultList.value = [];
   const reData = {
     myUserId: userInfo.value.id,
     searchContent: keyWord.value,
@@ -40,10 +41,41 @@ const emit = defineEmits(["update:modelValue"]);
 const cancelAddFriend = async () => {
   emit("update:addFriendShow", false);
 };
-const sendAddFriendDialogTableVisible = ref(false) // 发送好友申请
+const sendAddFriendDialogTableVisible = ref(false); // 发送好友申请
 const greetWord = ref(""); //添加好友时给好友发送的问候语
 const notesWord = ref(""); //添加好友时给好友设置的备注
 const friendUserId = ref(-99);
+const source = ref('') // 好友来源
+function openAddFriendDialog(item) {
+  if(userInfo.value.id == item.userId){
+    return ElMessage.error("不能添加自己为好友");
+  }
+  sendAddFriendDialogTableVisible.value = true;
+  friendUserId.value = item.userId;
+  source.value = item.source
+  greetWord.value = ''
+  notesWord.value = ''
+}
+// 去聊天
+const goSendMsg =async(item) =>{
+  const thirdID = item.userId ;
+  const sessionItem = {
+    thirdID: thirdID,
+    thirdType: 0,
+    sessionPic:item.userHeadUrl,
+    sessionName:item.userNick,
+    isTop: 0,
+    sessionContent: "",
+    sessionTime: new Date().getTime(),
+    unreadNum: 0,
+    show: 0,
+  };
+  chatStore.setNavInd(1);
+  ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
+  chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
+  cancelAddFriend()
+}
+
 const addFriendSend = async () => {
   if (friendUserId.value == -99) {
     cancelAddFriend();
@@ -54,6 +86,7 @@ const addFriendSend = async () => {
     friendUserId: friendUserId.value,
     reqContent: greetWord.value,
     friendMarkName: notesWord.value,
+    requestSource: source.value,
   };
   const userAddFriendObj = await useAsyncData("userAddFriend", reData);
   if (userAddFriendObj.resultCode === "200") {
@@ -74,19 +107,19 @@ const addFriendSend = async () => {
       title="搜索并添加好友"
       @close="cancelAddFriend"
     >
-     <div class="searInput">
-      <el-input
-        v-model="keyWord"
-        class="addFriend-search"
-        placeholder="请输入关键字"
-        prefix-icon="Search"
-        clearable
-        @clear="fnkeyWordChange"
-      ></el-input>
-      <el-button type="primary" @click="fnkeyWordChange">搜索</el-button>
-     </div>
+      <div class="searInput">
+        <el-input
+          v-model="keyWord"
+          class="addFriend-search"
+          placeholder="请输入关键字"
+          prefix-icon="Search"
+          clearable
+          @clear="fnkeyWordChange"
+        ></el-input>
+        <el-button type="primary" @click="fnkeyWordChange">搜索</el-button>
+      </div>
 
-      <ul class="add-friend-list" v-if="addFriendSearchResultList?.length>0">
+      <ul class="add-friend-list" v-if="addFriendSearchResultList?.length > 0">
         <li v-for="item in addFriendSearchResultList">
           <el-image class="img-head" :src="item.userHeadUrl" fit="cover" />
           <div>
@@ -101,14 +134,19 @@ const addFriendSend = async () => {
             </el-tooltip>
           </div>
           <el-button
-            type="success"
+          v-if="item.isFriend == 0"
             round
             class="notification-btn"
             @click="
-              (sendAddFriendDialogTableVisible = true),
-                (friendUserId = item.userId)
-            "
+              openAddFriendDialog(item)"
             >+ 添加好友</el-button
+          >
+          <el-button
+          v-else
+            round
+            class="notification-btn"
+            @click="goSendMsg(item)"
+            >去聊天</el-button
           >
         </li>
       </ul>
@@ -116,12 +154,12 @@ const addFriendSend = async () => {
         <el-empty description="暂无" />
       </div>
       <el-dialog
+        v-if="sendAddFriendDialogTableVisible"
         v-model="sendAddFriendDialogTableVisible"
         title="发送好友申请信息"
         append-to-body
         align-center
-        
-        style="width: 30%;border-radius: 10px;"
+        style="width: 30%; border-radius: 10px"
       >
         <el-space direction="vertical" alignment="start">
           <el-input v-model="greetWord" placeholder="跟新朋友打个招呼吧！">
@@ -133,7 +171,9 @@ const addFriendSend = async () => {
         </el-space>
         <template #footer>
           <div class="dialog-footer">
-            <el-button @click="sendAddFriendDialogTableVisible = false">取消</el-button>
+            <el-button @click="sendAddFriendDialogTableVisible = false"
+              >取消</el-button
+            >
             <el-button type="primary" @click="addFriendSend"> 发送 </el-button>
           </div>
         </template>
@@ -188,7 +228,7 @@ const addFriendSend = async () => {
     }
   }
 }
-.searInput{
+.searInput {
   display: flex;
 }
 </style>

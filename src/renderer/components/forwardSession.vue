@@ -70,14 +70,12 @@
           <div v-if="selectList.length > 0">
             <!-- 如果是转发的类型是25 取quteData数据 -->
             <div
-              v-if="
-                forwardSessionContent.msgType == 25 &&
-                forwardSessionContent?.quoteData
-              "
+              v-if="forwardSessionContent.msgType == 25"
             >
-             
+            <div class="contentClass">
+              {{ parsedData.text }}
             </div>
-
+            </div>
             <div v-else>
               <div v-if="forwardSessionContent.msgType == 0">
                 <el-tooltip
@@ -179,7 +177,6 @@ import {
 } from "@/common/utils/ipcRendererEvents";
 const {  getImageBase64 } = window.api;
 
-
 const searkey = ref(""); // 搜索
 const selectList = ref([]); // 选中的好友列表
 const friendList = ref([]); // 好友列表
@@ -214,6 +211,18 @@ const props = defineProps({
   },
 });
 
+
+
+
+const parsedData = computed(() => {
+  try {
+    if(props.forwardSessionContent?.msgType == 25){
+      return JSON.parse(props.forwardSessionContent?.msgContent);
+    }
+  } catch (e) {
+    return props.forwardSessionContent?.msgContent;
+  }
+});
 const getUrl = async(localUrl) => {
   const message = await getImageBase64(localUrl);
   if (message.code == 200) {

@@ -72,13 +72,29 @@ export const useChatStore = defineStore({
         }
         // 处理 msgType 为 25 的消息
         if (ele.msgType === 25) {
-          const obj = JSON.parse(ele.msgContent)
-          const quotedMsgContent = msgMap.get(obj.quoteData?._id);
-          if (quotedMsgContent) {
-            ele.qutamsg = quotedMsgContent; // 如果找到对应的消息内容
-          } else {
-            ele.qutamsg = "该消息可能被删除或撤回"; // 如果没有找到
+          try {
+            const obj = JSON.parse(ele.msgContent);
+            const quotedMsgContent = msgMap.get(obj.quoteData?._id);
+
+            // 检查 quotedMsgContent 是否存在
+            if (quotedMsgContent) {
+              // 检查 quotedMsgContent 对应的消息的 msgType
+              const quotedMsgType = list.find(
+                (item) => item.clientMsgID === obj.quoteData?._id
+              )?.msgType;
+              if (quotedMsgType === 9) {
+                ele.qutamsg = "该消息可能被删除或撤回"; // 如果引用的消息是 msgType 9
+              } else {
+                ele.qutamsg = quotedMsgContent; // 否则赋值找到的消息内容
+              }
+            } else {
+              ele.qutamsg = "该消息可能被删除或撤回"; // 否则赋予提示信息
+            }
+          } catch (error) {
+            ele.qutamsg = "该消息内容无法解析";
           }
+        } else if (ele.msgType === 9) {
+          ele.qutamsg = "该消息可能被删除或撤回"; // 直接赋值
         }
       });
       this.chatList = list;
@@ -141,6 +157,7 @@ export const useChatStore = defineStore({
     },
     // 转发消息处理
     setForwardText(msg) {
+      console.log(msg,'1111')
       if (msg.msgContent) {
         msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
         this.forwardTxt = msg;

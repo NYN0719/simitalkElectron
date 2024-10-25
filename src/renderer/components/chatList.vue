@@ -6,7 +6,6 @@ const chatStore = useChatStore();
 const chatListObj = computed(() => {
   return ref(chatStore.chatList).value;
 });
-console.log('---chatListObj---',chatListObj)
 // 定义一个方法，将滚动条滚动到最底端
 const scrollToBottom = () => {
   const scrollable = document.getElementById('chat-list');
