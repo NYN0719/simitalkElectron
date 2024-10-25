@@ -19,7 +19,9 @@ import {
   updateSessionobj,
   deleteSessionHistory,
   deleteSessionGroud,
+  changeSessionTableDist,
 } from "@/common/utils/ipcRendererEvents.js";
+
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 const nowSession = computed(() => {
@@ -214,9 +216,12 @@ const changeGroupUserSetting = async () => {
     "groupUpdateUserSetting",
     reData
   );
+
   nowSession.value.isTop = moredrawerObj.value.isTopChat ? 1 : 0;
-  // nowSession.value.disturbSetting = moredrawerObj.value.disturbSetting ? 1 : 0;
-  chatStore.setNowSession(nowSession.value);
+  nowSession.value.disturbSetting = moredrawerObj.value.disturbSetting ? 1 : 0;
+  console.log("homeMain.js", nowSession.value);
+  changeSessionTableDist(nowSession.value);
+  // chatStore.setNowSession(nowSession.value);
   updateSessionobj(nowSession.value);
 };
 const changeGroupSetting = async () => {
@@ -427,7 +432,7 @@ const isShow = computed(() => {
     return 19;
   }
 });
-const delSession = async()=>{
+const delSession = async () => {
   ElMessageBox.confirm("您确定要删除当前会话嘛", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
@@ -443,7 +448,7 @@ const delSession = async()=>{
     setState({}, "selectedfriend");
     getFriendListAndGroupList();
   });
-}
+};
 const deleteGrounp = () => {
   ElMessageBox.confirm("您确定要删除群聊嘛", {
     confirmButtonText: "确定",

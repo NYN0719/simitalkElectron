@@ -4,7 +4,7 @@ import fs from 'fs'
 import https from 'https'
 import { myWindow } from './index'
 import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
-import { updateSessionToTable, insertOrReplaceSessionToTable, deleteSessionFromTable,deleSessionTable } from './SQLite/sessionSQLiteManager'
+import { updateSessionToTable,updateSessionToTable2, insertOrReplaceSessionToTable, deleteSessionFromTable,deleSessionTable } from './SQLite/sessionSQLiteManager'
 import { sendSessionData } from './handleMessage/session'
 import changeFileState from './handleMessage/changeFileState'
 import { createChatTable, deleteChatFromTable, clearChat, updateChatToTable } from './SQLite/chatSQLiteManager'
@@ -90,6 +90,13 @@ ipcMain.on('setGroupUser', async (event, args) => {
 
 ipcMain.on('changeSessionTable', (event, args) => {
   updateSessionToTable(args).then((res) => {
+    if (res.type === 1) {
+      sendSessionData()
+    }
+  })
+})
+ipcMain.on('changeSessionTable2', (event, args) => {
+  updateSessionToTable2(args).then((res) => {
     if (res.type === 1) {
       sendSessionData()
     }

@@ -47,8 +47,8 @@ export const useChatStore = defineStore({
   },
   actions: {
     setSessionList(list) {
+      console.log('----list----',list)
       list.forEach((ele) => {
-        // ele.disturbSetting = 0
         ele.sessionContent = ele.sessionContent
           .replace(/\*\\n/g, "")
           .replace(/<br\s*\/?>/gi, "");

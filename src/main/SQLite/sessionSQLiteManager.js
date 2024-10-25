@@ -1,5 +1,5 @@
 
-import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable,insertOrReplaceToTable } from './SQLiteUtils'
+import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable,insertOrReplaceToTable,addColumnToTable } from './SQLiteUtils'
 
 function createTableName() {
 	return `sessionList`
@@ -31,6 +31,7 @@ async function createSessionTable() {
     sessionTime INTEGER,
     unreadNum INTEGER,
     show INTEGER,
+    disturbSetting VARCHAR,
     CONSTRAINT isunone UNIQUE (thirdID,thirdType))`
 
 	await createTable(sql)
@@ -79,6 +80,22 @@ async function updateSessionToTable(sessionInfo) {
       })
   })
 }
+async function updateSessionToTable2(sessionInfo) {
+  return new Promise( async(resolve, reject) => {
+
+    await addColumnToTable(createTableName(),'disturbSetting','VARCHAR')
+    updateDataInTable(createTableName(), sessionInfo, 'thirdID', sessionInfo.thirdID)
+      .then((res) => {
+        resolve(res)
+      })
+      .catch(error => {
+        reject(error)
+      })
+  })
+}
+
+
+
 
 async function insertOrReplaceSessionToTable(sessionInfo) {
   return new Promise((resolve, reject) => {
@@ -132,4 +149,6 @@ async function deleSessionTable(thirdID) {
       })
   })
 }
-export { createSessionTable, insertSessionToTable, deleteSessionFromTable, updateSessionToTable, getSessionFromTable, getSessionTable,insertOrReplaceSessionToTable,deleSessionTable }
+export { createSessionTable, insertSessionToTable, deleteSessionFromTable, updateSessionToTable,
+  updateSessionToTable2,
+  getSessionFromTable, getSessionTable,insertOrReplaceSessionToTable,deleSessionTable }

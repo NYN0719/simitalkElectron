@@ -93,7 +93,7 @@ const filterSession = computed(() => {
             formatTimestamp(item.sessionTime)
           }}</span>
         </p>
-        <p class="session-list-msg">{{ item.sessionContent }}</p>
+        <p class="session-list-msg">{{ item.sessionContent }}{{ item.disturbSetting}}</p>
       </div>
     </li>
   </ul>

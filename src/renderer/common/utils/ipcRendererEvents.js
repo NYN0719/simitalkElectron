@@ -197,6 +197,15 @@ function changeSessionTable(data) {
   ipcRenderer.send('changeSessionTable', ipcData)
 }
 
+function changeSessionTableDist(data){
+  const ipcData = {
+    thirdID: data.thirdID,
+    disturbSetting: data.disturbSetting
+  }
+  ipcRenderer.send('changeSessionTable2', ipcData)
+}
+
+
 function deleteChatFromTable(data) {
   const chatStore = useChatStore();
   let ipcData = {
@@ -225,4 +234,4 @@ function updateChartItem(args) {
 }
 
 
-export { sendMessage, changeSessionTable, insertImageChat, insertFileChat, deleteChatFromTable, updateSessionobj, deleteSessionHistory, updateChartItem,deleteSessionGroud }
+export { sendMessage, changeSessionTable, insertImageChat, insertFileChat, deleteChatFromTable, updateSessionobj, deleteSessionHistory, updateChartItem,deleteSessionGroud,changeSessionTableDist }

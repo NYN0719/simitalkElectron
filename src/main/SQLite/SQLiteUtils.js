@@ -101,7 +101,6 @@ async function insertDataToTable(tableName, data) {
  * @returns {void} 不返回任何内容
  */
 function deleteDataFromTable(tableName, key, value) {
-  console.log('----tableName:----', tableName, '----key:----', key, '----value:----', value);
   return new Promise((resolve, reject) => {
     db.run(
       `DELETE FROM ${tableName} WHERE ${key} = ?`,
@@ -147,6 +146,22 @@ async function updateDataInTable(tableName, data, key, value) {
     });
   });
 }
+
+async function addColumnToTable(tableName, columnName, columnType) {
+  return new Promise((resolve, reject) => {
+    db.run(`ALTER TABLE ${tableName} ADD COLUMN ${columnName} ${columnType}`, function (err) {
+      if (err) {
+        console.error(err.message);
+        resolve();
+      } else {
+        console.log(`Column ${columnName} added to table ${tableName}`);
+        resolve();
+      }
+    });
+  })
+}
+
+
 
 /**
  * 更新数据库表中多条记录的特定字段值。
@@ -366,6 +381,7 @@ export {
   insertDataToTable,
   deleteDataFromTable,
   updateDataInTable,
+  addColumnToTable,
   getMultipleDataFromTable,
   getDataFromTable,
   updateMultipleDataInTable,
