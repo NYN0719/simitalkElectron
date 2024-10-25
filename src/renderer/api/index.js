@@ -1,37 +1,39 @@
 // finish
 import axios from 'axios'
 import fetchObj from './fetchObj.js'
-import { parseQueryString,formDataToJson } from '@/common/utils'
+import { parseQueryString, formDataToJson } from '@/common/utils'
 import getHeader from '@/common/utils/getHeader'
 import refreshToken from '@/common/utils/refreshToken'
 import router from '@/router'
 
 const notTokenUrl = {
-	userLoginByChainless: '/v1/user/loginByChainless',
-	userResetPassword: '/v1/user/resetPassword',
-	userRegisterByChainless: '/v1/user/registerByChainless',
-	userSendSmsCodeByChainless: '/v1/user/sendSmsCodeByChainless',
-	userRefreshToken: '/v1/user/refreshToken',
+  userLoginByChainless: '/v1/user/loginByChainless',
+  userResetPassword: '/v1/user/resetPassword',
+  userRegisterByChainless: '/v1/user/registerByChainless',
+  userSendSmsCodeByChainless: '/v1/user/sendSmsCodeByChainless',
+  userRefreshToken: '/v1/user/refreshToken',
 }
 let isRefreshing = false
 let subscribers = []
-const host = '111.193.48.174'
-const port = 8199
-// const host = '192.168.1.50'
-// const port = 18005
-const baseUrl = `http://${host}:${port}`;
+
+// const host = '111.193.48.174'
+// const port = 8199
+const url = import.meta.env.VITE_API_URL
+// const port = import.meta.env.VITE_API_PORT
+const baseUrl = url
+// const baseUrl = `http://${host}:${port}`;
 // const baseUrl = `https://imapi2.dw20.net`;
 
 const $axios = axios.create({
-	baseURL: baseUrl,
-	timeout: 20000,
+  baseURL: baseUrl,
+  timeout: 20000,
 })
 
 $axios.interceptors.response.use(
-	async response => {
-		if (isUrlExcluded(response.config.url)) {
+  async response => {
+    if (isUrlExcluded(response.config.url)) {
       const originalRequest = response.config
-      if(response.data.resultCode === '401' && !originalRequest._retry){
+      if (response.data.resultCode === '401' && !originalRequest._retry) {
         if (isRefreshing) {
           // 等待刷新完成后重新发送请求
           return new Promise(resolve => {
@@ -42,128 +44,128 @@ $axios.interceptors.response.use(
           })
         }
         isRefreshing = true
-			  originalRequest._retry = true
-        
+        originalRequest._retry = true
+
         try {
           // 发送请求刷新访问令牌
           const refreshTokenObj = await refreshToken()
-          if(refreshTokenObj.type === 1){
+          if (refreshTokenObj.type === 1) {
             // 将所有待重新发送的请求重新发送
             onRrefreshed()
             const newConfig = await handleConfig(originalRequest)
             return $axios(newConfig)
-          }else if(refreshTokenObj.type === 0){
-            router.push({name:'start',replace: true})
+          } else if (refreshTokenObj.type === 0) {
+            router.push({ name: 'start', replace: true })
           }
-          
-          
+
+
         } catch (refreshError) {
           return Promise.reject(refreshError)
         } finally {
           isRefreshing = false
         }
       }
-			return response
-		} else {
-			return response
-		}
-	},
-	error => {
-    if(error.response.status === 502){
+      return response
+    } else {
+      return response
+    }
+  },
+  error => {
+    if (error.response.status === 502) {
       alert('后台网络错误，请退出重试！')
     }
-		return error
-	}
+    return error
+  }
 )
 
 function isUrlExcluded(url) {
-	for (const key in notTokenUrl) {
-		if (notTokenUrl.hasOwnProperty(key)) {
-			if (url.includes(notTokenUrl[key])) {
-				return false // 如果包含任何一个URL，则返回false
-			}
-		}
-	}
-	return true // 如果不包含任何一个URL，则返回true
+  for (const key in notTokenUrl) {
+    if (notTokenUrl.hasOwnProperty(key)) {
+      if (url.includes(notTokenUrl[key])) {
+        return false // 如果包含任何一个URL，则返回false
+      }
+    }
+  }
+  return true // 如果不包含任何一个URL，则返回true
 }
 
 function subscribeTokenRefresh(callback) {
-	subscribers.push(callback)
+  subscribers.push(callback)
 }
 
 function onRrefreshed() {
-	subscribers.forEach(callback => callback())
-	subscribers = []
+  subscribers.forEach(callback => callback())
+  subscribers = []
 }
 
 //处理旧的config
 async function handleConfig(config) {
   let newConfig = Object.assign({}, config)
-  switch (newConfig.method){
+  switch (newConfig.method) {
     case 'get':
       const newGetArgs = parseQueryString(newConfig.url)
       const getHeaderObj = await getHeader(newGetArgs, 'api')
-      newConfig.headers = {...newConfig.headers,...getHeaderObj}
+      newConfig.headers = { ...newConfig.headers, ...getHeaderObj }
       break
     case 'post':
       const newPostArgs = formDataToJson(newConfig.data)
       const postHeaderObj = await getHeader(newPostArgs, 'api')
-      newConfig.headers = {...newConfig.headers,...postHeaderObj}
+      newConfig.headers = { ...newConfig.headers, ...postHeaderObj }
       break
   }
   return newConfig
 }
 
 function useAsyncData(type, args) {
-	return new Promise(async (resolve, reject) => {
-		const resFetch = await resFetchParam(Object.assign({}, fetchObj[type]), args)
-		$axios(resFetch)
-			.then(res => {
-				resolve(res.data)
-			})
-			.catch(e => {
-				reject(e.message)
-			})
-	})
+  return new Promise(async (resolve, reject) => {
+    const resFetch = await resFetchParam(Object.assign({}, fetchObj[type]), args)
+    $axios(resFetch)
+      .then(res => {
+        resolve(res.data)
+      })
+      .catch(e => {
+        reject(e.message)
+      })
+  })
 }
 
 async function resFetchParam(params, args) {
-	let newArgs = Object.assign({}, args)
-	const header = await getHeader(newArgs, 'api')
-	function handleParams() {
-		const formData = new FormData()
-		for (let i in newArgs) {
-			formData.append(i, newArgs[i])
-		}
-		params.data = formData
-		params.headers = header
-	}
-	function appendParamsToUrl() {
-		let queryString = ''
-		// 构建查询字符串
-		for (let key in newArgs) {
-			if (newArgs.hasOwnProperty(key)) {
-				if (queryString.length === 0) {
-					queryString += `?${key}=${encodeURIComponent(newArgs[key])}`
-				} else {
-					queryString += `&${key}=${encodeURIComponent(newArgs[key])}`
-				}
-			}
-		}
-		params.url = params.url + queryString
-		params.headers = header
-	}
-	if (params.method === 'post') {
-		handleParams()
-	} else if (params.method === 'get') {
-		appendParamsToUrl()
-	}
+  let newArgs = Object.assign({}, args)
+  const header = await getHeader(newArgs, 'api')
+  function handleParams() {
+    const formData = new FormData()
+    for (let i in newArgs) {
+      formData.append(i, newArgs[i])
+    }
+    params.data = formData
+    params.headers = header
+  }
+  function appendParamsToUrl() {
+    let queryString = ''
+    // 构建查询字符串
+    for (let key in newArgs) {
+      if (newArgs.hasOwnProperty(key)) {
+        if (queryString.length === 0) {
+          queryString += `?${key}=${encodeURIComponent(newArgs[key])}`
+        } else {
+          queryString += `&${key}=${encodeURIComponent(newArgs[key])}`
+        }
+      }
+    }
+    params.url = params.url + queryString
+    params.headers = header
+  }
+  if (params.method === 'post') {
+    handleParams()
+  } else if (params.method === 'get') {
+    appendParamsToUrl()
+  }
 
-	return params
+  return params
 }
 
 //上传文件通用接口
-function uploadFile(file,onProgress) {
+function uploadFile(file, onProgress) {
   return new Promise(async (resolve, reject) => {
     const header = await getHeader({}, 'api');
     header['Content-Type'] = 'multipart/form-data;charset=utf-8';
@@ -174,7 +176,7 @@ function uploadFile(file,onProgress) {
       data: formData,
       headers: header,
       timeout: 2 * 60 * 1000,
-      onUploadProgress:(progressEvent)=>{
+      onUploadProgress: (progressEvent) => {
         if (onProgress && typeof onProgress === 'function') {
           const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
           onProgress(percentCompleted);
@@ -186,11 +188,11 @@ function uploadFile(file,onProgress) {
       })
       .catch(e => {
         reject(e.message)
-     })
+      })
   })
 }
 
-function shengWangGetToken(data){
+function shengWangGetToken(data) {
   return new Promise(async (resolve, reject) => {
     $axios({
       ...fetchObj['shengWangGetToken'],
@@ -202,7 +204,7 @@ function shengWangGetToken(data){
       })
       .catch(e => {
         reject(e.message)
-     })
+      })
   })
 }
 

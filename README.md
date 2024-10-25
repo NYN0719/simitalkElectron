@@ -32,3 +32,8 @@ $ npm run build:mac
 # For Linux
 $ npm run build:linux
 ```
+
+
+## 环境  
+
+通过  import.meta.env 设置环境

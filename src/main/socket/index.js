@@ -8,12 +8,14 @@ import { sendRefreshToken, notifyRenderer } from '../ipcMainEvents'
 import changeMsgState from '../handleMessage/changeMsgState'
 const WebSocket = require('ws')
 
-const host = '111.193.48.174'
-const port = 8198
-// const host = '192.168.1.50'
-// const port = 18998
-const wsUrl = `ws://${host}:${port}`
+
+// const host = '111.193.48.174'
+// const port = 8198
+
+const url = import.meta.env.VITE_SOCKET_URL
+// const wsUrl = `ws://${host}:${port}`
 // const wsUrl = `wss://imsk2.dw20.net`
+const wsUrl = url;
 let ws = null
 let timer = null
 let accident = true
@@ -121,7 +123,7 @@ function Offline() {
 
 //处理返回message
 function handleMessage(messageString) {
-	console.log('messageString',messageString)
+	console.log('messageString', messageString)
 	switch (Number(messageString.objectType)) {
 		case OBJECTTYPE.HEART:
 			// 100代表心跳
