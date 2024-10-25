@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-22 17:08:38
- * @LastEditTime: 2024-10-23 18:31:54
- * @LastEditors: MacBookPro.lan
+ * @LastEditTime: 2024-10-25 11:14:29
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendQuoteMessage.js
  */
@@ -59,6 +59,7 @@ async function sendQuoteMessage(data) {
             clientMessageId: data.msgID,
             clientMessageContent: aesEncrypt(data.msgID, data.msgContent),
             cryptoVersion: 1,//加密版本
+            quoteData: data.messageBody.quoteData,
         },
         objectType: 1,
     }
@@ -73,11 +74,14 @@ async function sendQuoteMessage(data) {
     // 引用消息的类型
     const quoteDataObj = JSON.parse(data.messageBody.quoteData);
     if (quoteDataObj.messageType === 0) {
+        // 是文字
         const { SENDTEXT } = Adaptation(quoteDataObj.text)
         // 注意加密时,需要用到外层的msgId
         const aesDecryptText = aesEncrypt(data.msgID, SENDTEXT)
         quoteDataObj.text = aesDecryptText;
         socketMsg.messageBody.quoteData = JSON.stringify(quoteDataObj);
+    }else {
+
     }
     // 插入消息
     await insertChart(data)

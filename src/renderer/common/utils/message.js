@@ -83,6 +83,11 @@ class SendFileMsg extends SendBaseMsg {
     }
 }
 
+//文字图片和文件合并
+function mergeQuoteData() {
+
+}
+
 // 引用类型的消息
 class SendQuoteMsg extends SendBaseMsg {
     messageType = 25;
@@ -104,14 +109,10 @@ class SendQuoteMsg extends SendBaseMsg {
         //id 这一块比较乱
         this.chartType = thirdType
         this.targetID = thirdID;
-        //
         let quoteData = {
             messageType: msgType,
             // 消息的ID
             _id: clientMsgID,
-            translateStatus: 0,
-            "contentLanguage": "",
-            "translationLanguage": "",
             createdAt: msgTime,
             user: {
                 // 消息所属人的id
@@ -119,27 +120,58 @@ class SendQuoteMsg extends SendBaseMsg {
                 name: nickName,
                 avatar: avatar,
                 userGroupNick: "", //用户群昵称
-            },
-            isState: msgState,
-            withdrawText: "",
+            }
         }
 
-
         if (msgType === 0) {
-            //文字, 图片, 文本, 
-            quoteData.text = chartMsgContent
+            const newQuoteData = {
+                translateStatus: 0,
+                "contentLanguage": "",
+                "translationLanguage": "",
+                isState: msgState,
+                withdrawText: "",
+                text: chartMsgContent
+            }
+            quoteData = { ...quoteData, ...newQuoteData }
         } else if (msgType === 1) {
             //图片
+            const msgContent = JSON.parse(chartMsgContent);
+            const { thumbURL, thumbWidth, thumbHeight, picWidth, picHeight, picSuffix, picOriginalURL } = msgContent;
+            const newQuoteData = {
+                image: picOriginalURL,
+                originalURL: picOriginalURL,
+                imageHeight: picHeight,
+                imageWidth: picWidth,
+                isState: msgState,
+                picSuffix,
+                picName: '',
+            }
+            quoteData = { ...quoteData, ...newQuoteData }
 
         } else if (msgType === 5) {
             //文本
-
+            // msgContent 是字符串需要格式化一下
+            const msgContent = JSON.parse(chartMsgContent);
+            const { fileURL, fileName, fileSize, fileSuffix, fileUrlCdn, fileType, fileState, fileIsPay } = msgContent;
+            const newQuoteData = {
+                File: {
+                    clicked: '',
+                    fileName,
+                    localFileName: fileURL,
+                    fileSize,
+                    isDownload: false,
+                    type: 0,
+                    uri: fileUrlCdn ? fileUrlCdn : fileURL,
+                }
+            }
+            quoteData = { ...quoteData, ...newQuoteData }
         } else if (msgType === 25) {
             //引用消息
             const msgContent = JSON.parse(chartMsgContent)
             quoteData.text = msgContent.text;
         } else if (msgType === 30) {
             // 转发消息
+
         }
         const messageBody = {
             clientMessageContent: msgContent,
