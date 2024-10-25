@@ -43,7 +43,6 @@ class SendImageMsg extends SendBaseMsg {
     localUrl;
     constructor(data) {
         super(data)
-        console.log('---data---', data)
         this.localUrl = data.localUrl;
         data.msgContent = JSON.parse(data.msgContent);
         const { thumbURL, thumbWidth, thumbHeight, picWidth, picHeight, picSuffix, picOriginalURL } = data.msgContent;
@@ -104,6 +103,7 @@ class SendQuoteMsg extends SendBaseMsg {
     // 获取messageBody 的内容
     getMessageBody({ nowSession, quoteObj, msgContent }) {
         //thirdType: 会话类型
+        //thirdID: 会话ID
         const { thirdID, thirdType } = nowSession
         const { avatar, clientMsgID, msgBelong, msgContent: chartMsgContent, msgState, msgTime, msgType, nickName, senderID } = quoteObj
         //id 这一块比较乱
