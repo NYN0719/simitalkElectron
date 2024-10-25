@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-22 18:32:50
- * @LastEditTime: 2024-10-23 17:55:55
- * @LastEditors: MacBookPro.lan
+ * @LastEditTime: 2024-10-25 14:09:53
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useQuote.js
  */
@@ -10,10 +10,7 @@
 import { useChatStore } from "@/store/pinia";
 import { ref, watch, computed } from "vue";
 import { getUserInfo } from "@/store";
-import { getMessage } from "@/common/utils/message";
-import {
-    sendMessage,
-} from "@/common/utils/ipcRendererEvents";
+import { MessageManager } from "@/common/utils/message";
 // 引用消息
 // 引用消息字段
 //发送引用消息
@@ -36,12 +33,13 @@ export default function useQuote() {
             // 引用上的文字内容
             msgContent: message.content
         }
+        //实例化
+        const  messageManager  =  new MessageManager()
         //获取消息
-        const sendmessage = getMessage(data)
-
-        console.log('---sendmessage---', sendmessage)
+        const  sendmessage  =  messageManager.getMessage(data)
         //发送消息
-        sendMessage(sendmessage)
+        messageManager.sendMessage(sendmessage)
+        console.log('---sendmessage---', sendmessage)
 
     }
     watch(
