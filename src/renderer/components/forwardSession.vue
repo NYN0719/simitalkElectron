@@ -74,9 +74,7 @@
                 forwardSessionContent.msgType == 25 &&
                 forwardSessionContent?.quoteData
               "
-            >
-             
-            </div>
+            ></div>
 
             <div v-else>
               <div v-if="forwardSessionContent.msgType == 0">
@@ -119,18 +117,18 @@
                 v-if="forwardSessionContent.msgType == 2"
                 class="contentClass"
               >
-               【语音消息】
+                【语音消息】
               </div>
               <div
                 v-if="forwardSessionContent.msgType == 13"
                 class="contentClass"
               >
-              <video
-                :src="forwardSessionContent.fileURL"
-                controls
-                class="content-video"
-                style="width: 100px; height: 100px"
-              ></video>
+                <video
+                  :src="forwardSessionContent.fileURL"
+                  controls
+                  class="content-video"
+                  style="width: 100px; height: 100px"
+                ></video>
               </div>
               <div
                 v-if="forwardSessionContent.msgType == 5"
@@ -165,20 +163,19 @@
   </div>
 </template>
 <script setup>
-import { ref, defineProps, defineEmits, computed,watchEffect } from "vue";
+import { ref, defineProps, defineEmits, computed, watchEffect } from "vue";
 import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 import { ElMessage } from "element-plus";
-import { getMessage, SendForwardMessage } from "@/common/utils/message";
+import { MessageManager } from "@/common/utils/message";
 import {
   sendMessage,
   insertImageChat,
   insertFileChat,
   updateSessionobj,
 } from "@/common/utils/ipcRendererEvents";
-const {  getImageBase64 } = window.api;
-
+const { getImageBase64 } = window.api;
 
 const searkey = ref(""); // 搜索
 const selectList = ref([]); // 选中的好友列表
@@ -214,20 +211,20 @@ const props = defineProps({
   },
 });
 
-const getUrl = async(localUrl) => {
+const getUrl = async (localUrl) => {
   const message = await getImageBase64(localUrl);
   if (message.code == 200) {
-    return  message.data; 
+    return message.data;
   } else {
     return "";
   }
 };
-const imgUrl = ref('')
-watchEffect(async() => {
-  if(props.picOriginalURL){
-    imgUrl.value = props.picOriginalURL
-  }else {
-    imgUrl.value = await getUrl(props.forwardSessionContent.localUrl)
+const imgUrl = ref("");
+watchEffect(async () => {
+  if (props.picOriginalURL) {
+    imgUrl.value = props.picOriginalURL;
+  } else {
+    imgUrl.value = await getUrl(props.forwardSessionContent.localUrl);
   }
 });
 
@@ -299,8 +296,10 @@ const selectListCopy = ref([]); // 拷贝一份选中列表
 // 添加群成员
 const submit = async () => {
   // 获取转发消息的类型和内容
-  const sendForwardMessage = new SendForwardMessage();
-  const { msgContent, msgType,localUrl } = props.forwardSessionContent;
+  const messageManager = new MessageManager();
+  //获取转发消息
+  const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
+  const { msgContent, msgType, localUrl } = props.forwardSessionContent;
   sendForwardMessage.messageList[0] = [];
   if (leaveMessage && leaveMessage.value) {
     sendForwardMessage.messageList[1] = [];
@@ -310,7 +309,7 @@ const submit = async () => {
     const data = {
       msgType,
       msgContent,
-      localUrl
+      localUrl,
     };
     if (ele.markName) {
       // 好友聊天
@@ -321,11 +320,12 @@ const submit = async () => {
       data.chartType = 1;
       data.targetID = ele.id;
     }
-    const message = getMessage(data);
+    // const message = getMessage(data);
+    const message = messageManager.getMessage(data);
     sendForwardMessage.messageList[0].push(message);
     // 留言相关
     if (leaveMessage && leaveMessage.value) {
-      const messageLeave = getMessage({
+      const messageLeave = messageManager.getMessage({
         ...data,
         msgContent: leaveMessage.value,
         msgType: 0,
@@ -333,13 +333,15 @@ const submit = async () => {
       sendForwardMessage.messageList[1].push(messageLeave);
     }
   });
-  console.log('---sendForwardMessage---',sendForwardMessage)
-  sendMessage(sendForwardMessage);
-  cancle()
+  // console.log("---sendForwardMessage---", sendForwardMessage);
+  //发送消息
+  messageManager.sendMessage(sendForwardMessage);
+  // sendMessage(sendForwardMessage);
+  cancle();
   ElMessage({
-    type:'success',
+    type: "success",
     message: "转发成功",
-  })
+  });
 };
 </script>
 
@@ -472,7 +474,6 @@ const submit = async () => {
 .contentFrientList .el-input {
   background-color: #eaeaea;
 }
-
 
 .header-box .el-image {
   border-radius: 20px;

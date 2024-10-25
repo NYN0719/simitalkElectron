@@ -1,5 +1,5 @@
 /*
- * 发送消息的基本类型
+ * 消息
  */
 
 import { messageIdGenerator } from "@/common/utils/encrypt";
@@ -7,7 +7,7 @@ import {
     sendMessage,
 } from "@/common/utils/ipcRendererEvents";
 
-class SendBaseMsg {
+class BaseMsg {
     chartType;
     targetID;
     messageBody = {
@@ -28,7 +28,7 @@ class SendBaseMsg {
     }
 }
 // 文本消息
-class SendTextMsg extends SendBaseMsg {
+class TextMsg extends BaseMsg {
     messageType = 0;
     msgContent;
     constructor(data) {
@@ -38,7 +38,7 @@ class SendTextMsg extends SendBaseMsg {
 }
 
 // 图片消息
-class SendImageMsg extends SendBaseMsg {
+class ImageMsg extends BaseMsg {
     messageType = 1;
     localUrl;
     constructor(data) {
@@ -59,7 +59,7 @@ class SendImageMsg extends SendBaseMsg {
     }
 }
 
-class SendFileMsg extends SendBaseMsg {
+class FileMsg extends BaseMsg {
     messageType = 5;
     constructor(data) {
         super(data)
@@ -82,13 +82,8 @@ class SendFileMsg extends SendBaseMsg {
     }
 }
 
-//文字图片和文件合并
-function mergeQuoteData() {
-
-}
-
 // 引用类型的消息
-class SendQuoteMsg extends SendBaseMsg {
+class QuoteMsg extends BaseMsg {
     messageType = 25;
     msgContent;
     constructor(data) {
@@ -181,6 +176,48 @@ class SendQuoteMsg extends SendBaseMsg {
         return messageBody
     }
 }
+//消息控制
+class MessageManager {
+    message = null;
+    //发送消息
+    sendMessage(message) {
+        if (message) {
+            sendMessage(message)
+        } else {
+            sendMessage(this.message)
+        }
+    }
+    getMessage(data) {
+        let message = null;
+        switch (data.msgType) {
+            // 文本
+            case 0:
+                message = new TextMsg(data);
+                break;
+            //图片
+            case 1:
+                message = new ImageMsg(data);
+                break;
+            //文件   
+            case 5:
+                message = new FileMsg(data);
+                break;
+            //引用    
+            case 25:
+                message = new QuoteMsg(data);
+                break;
+            //转发消息
+            case 30:
+                message = new ForwardMessage(data);
+                break;
+            default:
+                break;
+        }
+        this.message = message;
+        return message;
+    }
+}
+
 
 
 
@@ -190,19 +227,23 @@ function getMessage(data) {
     switch (data.msgType) {
         // 文本
         case 0:
-            message = new SendTextMsg(data);
+            message = new TextMsg(data);
             break;
         //图片
         case 1:
-            message = new SendImageMsg(data);
+            message = new ImageMsg(data);
             break;
         //文件   
         case 5:
-            message = new SendFileMsg(data);
+            message = new FileMsg(data);
             break;
         //引用    
         case 25:
             message = new SendQuoteMsg(data);
+            break;
+        //转发消息
+        case 30:
+            message = new SendForwardMessage(data);
             break;
         default:
             break;
@@ -212,17 +253,18 @@ function getMessage(data) {
 }
 
 // 转发消息
-class SendForwardMessage {
+class ForwardMessage {
     messageList = [];
     messageType = 30;
 
 }
 
 export {
-    SendBaseMsg,
-    SendTextMsg,
-    SendImageMsg,
-    SendFileMsg,
+    BaseMsg,
+    TextMsg,
+    ImageMsg,
+    FileMsg,
     getMessage,
-    SendForwardMessage
+    ForwardMessage,
+    MessageManager
 }
