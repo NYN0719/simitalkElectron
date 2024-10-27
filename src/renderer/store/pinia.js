@@ -38,7 +38,7 @@ export const useChatStore = defineStore({
   getters: {
     unreadNumber() {
       return this.sessionList.reduce((acc, cur) => {
-        if (cur.disturbSetting !== 1) {
+        if (cur.disturbSetting != 1) {
           return acc + cur.unreadNum; // 只有在不等于 1 时才累加
         }
         return acc;
@@ -47,7 +47,6 @@ export const useChatStore = defineStore({
   },
   actions: {
     setSessionList(list) {
-      console.log('----list----',list)
       list.forEach((ele) => {
         ele.sessionContent = ele.sessionContent
           .replace(/\*\\n/g, "")
@@ -148,7 +147,6 @@ export const useChatStore = defineStore({
     },
     // 引用消息
     setQuoteContent(msg) {
-      console.log(msg, "123");
       this.quoteContent = {};
       if (msg.msgContent && msg.msgContent) {
         msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
@@ -157,7 +155,6 @@ export const useChatStore = defineStore({
     },
     // 转发消息处理
     setForwardText(msg) {
-      console.log(msg,'1111')
       if (msg.msgContent) {
         msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
         this.forwardTxt = msg;
