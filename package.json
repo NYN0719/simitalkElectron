@@ -9,10 +9,8 @@
     "format": "prettier --write .",
     "lint": "eslint . --ext .js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix",
     "dev": "electron-vite dev",
-
     "start": "electron-vite dev --mode development",
     "start:prod": "electron-vite dev --mode production",
-
     "build:dev": "electron-vite build --mode development",
     "build:unpack:dev": "npm run build:dev && electron-builder --dir",
     "build:win:dev": "npm run build:dev && electron-builder --win",
@@ -20,7 +18,6 @@
     "build:mac:arm64:dev": "npm run build:dev && electron-builder --mac --arch arm64",
     "build:mac:x64:dev": "npm run build:dev && electron-builder --mac --arch x64",
     "build:linux:dev": "npm run build:dev && electron-builder --linux",
-
     "build": "electron-vite build --mode production",
     "postinstall": "electron-builder install-app-deps",
     "build:unpack": "npm run build && electron-builder --dir",
@@ -57,7 +54,7 @@
     "@vitejs/plugin-vue": "^5.0.3",
     "@vue/eslint-config-prettier": "^9.0.0",
     "electron": "^28.3.3",
-    "electron-builder": "^24.9.1",
+    "electron-builder": "25.1.8",
     "electron-vite": "^2.0.0",
     "eslint": "^8.56.0",
     "eslint-plugin-vue": "^9.20.1",

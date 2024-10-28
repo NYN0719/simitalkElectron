@@ -28,7 +28,6 @@ function isWebSocketConnected() {
 function refreshToken() {
 	setTimeout(() => {
 		sendRefreshToken({}).then((res) => {
-			console.log('---res--', res)
 			if (res.type == 2) {
 				refreshToken()
 			} else {

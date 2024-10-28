@@ -23,7 +23,6 @@ async function handleQuoteMessage(msgItem) {
   }
   if (msgItem.chartType === 0) {
     //chartType=0 私聊
-
     //插入好友消息
     const insertChatToTableResult = await insertChatToTable(senderID, msgData)
     if (insertChatToTableResult.type === 1) {
