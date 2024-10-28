@@ -446,7 +446,6 @@ const delSession = async () => {
       message: "删除成功",
     });
     setState({}, "selectedfriend");
-    getFriendListAndGroupList();
   });
 };
 const deleteGrounp = () => {
@@ -710,7 +709,7 @@ const deleteGrounp = () => {
             </div> -->
           </div>
         </div>
-        <!-- <p class="moredrawer-btn" v-if="nowSession.thirdType === 0" @click="delSession">删除会话</p> -->
+        <p class="moredrawer-btn" v-if="nowSession.thirdType === 0" @click="delSession">删除会话</p>
         <p class="moredrawer-btn" @click="clearMsg()">清空聊天记录</p>
         <p
           class="moredrawer-btn"
