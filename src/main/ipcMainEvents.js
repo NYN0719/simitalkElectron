@@ -78,7 +78,6 @@ function sendRefreshToken(data) {
   return new Promise((resolve, reject) => {
     notifyRenderer('refreshToken', {})
     ipcMain.on('refreshTokenResult', (event,args) => {
-      console.log('----sendRefreshToken----',args)
       resolve(args)
     })
   })

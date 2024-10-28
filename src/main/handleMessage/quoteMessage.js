@@ -5,7 +5,7 @@ import { handleReadCallback } from '../socket/readCallback'
 import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 async function handleQuoteMessage(msgItem) {
-  // console.log('quoteMessage msgItem', JSON.stringify(msgItem))
+  console.log('quoteMessage msgItem', JSON.stringify(msgItem))
   const global = await getState()
   const senderID = msgItem.sendUserId || msgItem.friendUserId;
   let msgData = {
@@ -18,7 +18,7 @@ async function handleQuoteMessage(msgItem) {
     msgTime: msgItem.msgTime,
     msgContent: JSON.stringify({
       text: aesDecrypt(msgItem.messageBody.clientMessageId, msgItem.messageBody.clientMessageContent[0]),
-      quoteData: JSON.parse(msgItem.messageBody.quoteData)
+      quoteData: msgItem.messageBody.quoteData ? JSON.parse(msgItem.messageBody.quoteData) : '',
     }),
   }
   if (msgItem.chartType === 0) {
