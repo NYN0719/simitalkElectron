@@ -13,6 +13,9 @@ const GROUPTITLEMAP = {
   isDeputyMaster: "我管理的群",
   isUser: "我加入的群",
 };
+const nowSession = computed(() => {
+  return ref(chatStore.nowSession).value;
+});
 const inputMarkName = ref(false);
 //窗口可拖动
 const isDragging = ref(false);
@@ -111,8 +114,10 @@ const sendMsg = async (chartType) => {
     sessionTime: new Date().getTime(),
     unreadNum: 0,
     show: 0,
+    disturbSetting:nowSession.value.disturbSetting,
   };
   chatStore.setNavInd(1);
+  
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
   if (chartType === 1) {

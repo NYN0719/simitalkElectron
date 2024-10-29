@@ -147,6 +147,7 @@ export const useChatStore = defineStore({
     },
     // 引用消息
     setQuoteContent(msg) {
+      console.log(msg,'111')
       this.quoteContent = {};
       if (msg.msgContent && msg.msgContent) {
         msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");

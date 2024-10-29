@@ -62,7 +62,8 @@ async function sendTextMsg(data) {
       sessionContent: data.msgContent,
       sessionTime: timestamp,
       unreadNum: 0,
-      show: 0
+      show: 0,
+      disturbSetting:data.disturbSetting
     }
     updateSessionToTableMain(sessionItem)
 
@@ -111,7 +112,8 @@ async function sendTextMsg(data) {
       sessionContent: data.msgContent,
       sessionTime: timestamp,
       unreadNum: 0,
-      show: 0
+      show: 0,
+      disturbSetting:data.disturbSetting
     }
     updateSessionToTableMain(sessionItem)
   }

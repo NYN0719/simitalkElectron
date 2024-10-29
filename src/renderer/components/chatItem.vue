@@ -383,7 +383,7 @@ watch(
             </div>
             <div class="content-file-info">
               <p class="filename">{{ formatString(chatItem.fileName, 20) }}</p>
-              <p class="filesize">{{ chatItem.fileSize }}</p>
+              <p class="filesize">{{ formatBytes(chatItem.fileSize) }}</p>
             </div>
           </div>
           <!-- 文件消息 自己发送 -->
@@ -434,7 +434,7 @@ watch(
               <p class="filesize" v-if="Number(chatItem.fileSize) > 0">
                 {{ formatBytes(chatItem.fileSize) }}
               </p>
-              <p class="filesize" v-else>{{ chatItem.fileSize }}</p>
+              <p class="filesize" v-else>{{ formatBytes(chatItem.fileSize) }}</p>
             </div>
           </div>
 
@@ -527,7 +527,10 @@ watch(
             v-else-if="parsedData.quoteData?.messageType == 5"
             @click="downloadQutaData(parsedData.quoteData)"
           >
-            <p>{{ parsedData.quoteData?.user.name }}:【文件】</p>
+            <p>{{ parsedData.quoteData?.user.name }}:
+              <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{ chatItem.qutamsg }}</span>
+              <span v-else>【文件】</span>
+            </p>
           </div>
           <!-- 图片 -->
           <div
@@ -535,7 +538,7 @@ watch(
             v-else-if="parsedData.quoteData?.messageType == 1"
           >
             <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
-            <div>
+            <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
               <el-image
                 :src="parsedData.quoteData?.originalURL"
                 fit="cover"
@@ -545,6 +548,9 @@ watch(
                 lazy
               />
             </div>
+            <div v-else>
+              {{ chatItem.qutamsg }}
+            </div>
           </div>
           <!-- 视频 -->
           <div
@@ -552,13 +558,16 @@ watch(
             v-else-if="parsedData.quoteData?.messageType == 13"
           >
             <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
-            <div>
+            <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
               <video
                 :src="parsedData.quoteData.video"
                 controls
                 class="content-video"
                 style="width: 100px; height: 100px"
               ></video>
+            </div>
+            <div v-else>
+              {{ chatItem.qutamsg }}
             </div>
           </div>
           <!-- 语音 -->
@@ -571,6 +580,7 @@ watch(
               :style="{
                 width: `${(parsedData.quoteData.voiceTime / 45) * 100 + 40}px`,
               }"
+              v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
             >
               <img
                 class="qutaVoice"
@@ -581,6 +591,9 @@ watch(
                 {{ `${parsedData.quoteData.VoiceTime + "″"}` }}
               </p>
             </div>
+            <div v-else>
+              {{ chatItem.qutamsg }}
+            </div>
           </div>
           <!-- 引用消息的消息文本 -->
           <div
@@ -590,7 +603,8 @@ watch(
             <!-- {{ parsedData.quoteData }} -->
             <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
             <div>
-              <p>{{ parsedData.quoteData.text }}</p>
+              <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">{{ parsedData.quoteData.text }}</p>
+              <p v-else>{{ chatItem.qutamsg }}</p>
             </div>
           </div>
           <!-- 名片 -->
@@ -600,7 +614,8 @@ watch(
           >
             <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
             <div>
-              <p>【个人名片】</p>
+              <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">【个人名片】</p>
+              <p v-else>{{ chatItem.qutamsg }}</p>
             </div>
           </div>
           <div
@@ -609,7 +624,8 @@ watch(
           >
             <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
             <div>
-              <p>【文章消息】</p>
+              <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">【文章消息】</p>
+              <p v-else>{{ chatItem.qutamsg }}</p>
             </div>
           </div>
         </div>

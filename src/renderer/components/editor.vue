@@ -107,6 +107,7 @@ const sendContent = async () => {
           messageType: 1,
           chartType: nowSession.value.thirdType,
           targetID: nowSession.value.thirdID,
+          disturbSetting:nowSession.value.disturbSetting,
           messageBody: {
             clientMessageId,
             imageUrl: saveData.filePath,
@@ -137,6 +138,7 @@ const sendContent = async () => {
           },
         };
         sendMessage(sendData);
+
       } else {
         console.log("图片上传失败");
       }
@@ -159,6 +161,7 @@ const sendContent = async () => {
           msgContent: messages[i].content,
           groupId: nowSession.value.thirdID,
           targetID: nowSession.value.thirdID,
+          disturbSetting:nowSession.value.disturbSetting,
           messageBody: {
             clientMessageId,
           },
