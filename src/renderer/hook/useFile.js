@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-10-29 11:57:56
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-10-29 16:03:37
+ * @LastEditors: MacBookPro.lan
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
  */
@@ -98,8 +98,8 @@ export default function useFile() {
     };
     const handleFileChange = (event) => {
         file.value = event.target.files[0];
-        if (file.value.size > 100 * 1024 * 1024) {
-            $message.error("文件大小超过100M，请重新选择！");
+        if (file.value.size > 200 * 1024 * 1024) {
+            $message.error("文件大小超过200M，请重新选择！");
         } else {
             //展开发送文件框
             sendFileVisible.value = true;

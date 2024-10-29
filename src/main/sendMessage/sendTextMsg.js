@@ -58,12 +58,12 @@ async function sendTextMsg(data) {
       thirdType: data.chartType,
       sessionPic: friend.userHeadUrl,
       sessionName: friend.markName || friend.userNick,
-      isTop: 0,
+      isTop: data.isTop,
       sessionContent: data.msgContent,
       sessionTime: timestamp,
       unreadNum: 0,
       show: 0,
-      disturbSetting:data.disturbSetting
+      disturbSetting: data.disturbSetting
     }
     updateSessionToTableMain(sessionItem)
 
@@ -108,12 +108,12 @@ async function sendTextMsg(data) {
       thirdType: data.chartType,
       sessionPic: group.groupHeadUrl,
       sessionName: group.groupName,
-      isTop: 0,
+      isTop: data.isTop,
       sessionContent: data.msgContent,
       sessionTime: timestamp,
       unreadNum: 0,
       show: 0,
-      disturbSetting:data.disturbSetting
+      disturbSetting: data.disturbSetting
     }
     updateSessionToTableMain(sessionItem)
   }
@@ -125,7 +125,7 @@ function updateChartSession(data) {
   const sessionItem = {
     thirdID: data.targetID,
     thirdType: data.chartType,
-    isTop: 0,
+    isTop: data.isTop,
     sessionContent: data.msgContent,
     sessionTime: timestamp,
     unreadNum: 0,

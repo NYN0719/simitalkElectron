@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-15 15:43:41
- * @LastEditTime: 2024-10-23 11:10:16
+ * @LastEditTime: 2024-10-29 16:22:44
  * @LastEditors: MacBookPro.lan
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendForward.js
@@ -12,7 +12,6 @@ import { getImageMsg, insertImageChat } from './sendImageMsg.js'
 import { getFileMsg, insertFileChat } from './sendFileMsg.js'
 
 async function sendForward(data) {
-    console.log('---sendForward---', data)
     const { messageList } = data
     for (let y = 0; y < messageList.length; y++) {
         const value = messageList[y]

@@ -95,7 +95,6 @@ ipcRenderer.on('other-device-login', () => {
   })
 });
 function sendMessage(data) {
-  console.log('---ipcRendererEvents---', data)
   let sendData;
   switch (data.messageType) {
     case 0:
@@ -105,6 +104,8 @@ function sendMessage(data) {
         msgID: messageIdGenerator(),
         msgContent: data.msgContent,
         targetID: data.targetID,
+        disturbSetting: data.disturbSetting,
+        isTop:data.isTop,//是否置顶
       }
       break;
     case 1:
@@ -113,6 +114,8 @@ function sendMessage(data) {
         chartType: data.chartType,
         targetID: data.targetID,
         localUrl: data.localUrl,
+        disturbSetting: data.disturbSetting,
+        isTop:data.isTop,//是否置顶
         messageBody: {
           ...data.messageBody
         }
@@ -132,6 +135,8 @@ function sendMessage(data) {
         messageType: data.messageType,
         chartType: data.chartType,
         targetID: data.targetID,
+        disturbSetting: data.disturbSetting,
+        isTop:data.isTop,//是否置顶
         messageBody: {
           ...data.messageBody
         }
@@ -141,6 +146,8 @@ function sendMessage(data) {
     case 9:
       sendData = {
         messageType: data.messageType,
+        disturbSetting: data.disturbSetting,
+        isTop:data.isTop,//是否置顶
         msgID: messageIdGenerator(),
         targetID: data.targetID,
         chartType: data.chartType,
@@ -150,6 +157,8 @@ function sendMessage(data) {
     case 25:
       sendData = {
         messageType: data.messageType,
+        disturbSetting: data.disturbSetting,
+        isTop:data.isTop,//是否置顶
         chartType: data.chartType,
         msgID: messageIdGenerator(),
         msgContent: data.msgContent,

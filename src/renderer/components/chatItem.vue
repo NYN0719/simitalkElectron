@@ -209,7 +209,7 @@ const tostClick = () => {
   });
 };
 const fileUrl = ref("");
- const isloading = ref(true)
+const isloading = ref(true);
 const getUrl = async (localUrl) => {
   const message = await getImageBase64(localUrl);
   if (message.code == 200) {
@@ -218,17 +218,17 @@ const getUrl = async (localUrl) => {
     return "";
   }
 };
-const handleImageError = ()=>{
-  isloading.value = false
-}
+const handleImageError = () => {
+  isloading.value = false;
+};
 // 监听 chatItem.localUrl 的变化
 watch(
   () => props.chatItem.localUrl,
   async (newUrl) => {
-    isloading.value = true
+    isloading.value = true;
     fileUrl.value = await getUrl(newUrl);
-    if(fileUrl.value ){
-      isloading.value = false
+    if (fileUrl.value) {
+      isloading.value = false;
     }
   },
   { immediate: true } // 立即执行一次
@@ -298,18 +298,20 @@ watch(
           ></p>
           <!-- {{ `${chatItem.msgContent.substring(0, foldedLength)}` }} <span class="more" @click="showMore">{{ `${moreText}` }}</span> -->
           <!-- 图片消息 -->
-         <div  v-if="chatItem.msgType === 1">
-          <el-image
-            :src="fileUrl"
-            class="content-img"
-            fit="cover" 
-            :preview-src-list="[fileUrl]"
-            @error="handleImageError"
-            @load="handleImageError"
-            v-if="!isloading"
-          />
-          <div v-else style="color: #fff;">加载中...</div>
-         </div>
+          <div v-if="chatItem.msgType === 1">
+            <el-image
+              :src="fileUrl"
+              class="content-img"
+              fit="cover"
+              :preview-src-list="[fileUrl]"
+              @error="handleImageError"
+              @load="handleImageError"
+            >
+              <template #error>
+                <el-icon><Loading /></el-icon>
+              </template>
+            </el-image>
+          </div>
           <!-- 视频消息 autoplay-->
 
           <video
@@ -434,7 +436,9 @@ watch(
               <p class="filesize" v-if="Number(chatItem.fileSize) > 0">
                 {{ formatBytes(chatItem.fileSize) }}
               </p>
-              <p class="filesize" v-else>{{ formatBytes(chatItem.fileSize) }}</p>
+              <p class="filesize" v-else>
+                {{ formatBytes(chatItem.fileSize) }}
+              </p>
             </div>
           </div>
 
@@ -527,8 +531,11 @@ watch(
             v-else-if="parsedData.quoteData?.messageType == 5"
             @click="downloadQutaData(parsedData.quoteData)"
           >
-            <p>{{ parsedData.quoteData?.user.name }}:
-              <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{ chatItem.qutamsg }}</span>
+            <p>
+              {{ parsedData.quoteData?.user.name }}:
+              <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
+                chatItem.qutamsg
+              }}</span>
               <span v-else>【文件】</span>
             </p>
           </div>
@@ -603,7 +610,9 @@ watch(
             <!-- {{ parsedData.quoteData }} -->
             <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
             <div>
-              <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">{{ parsedData.quoteData.text }}</p>
+              <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+                {{ parsedData.quoteData.text }}
+              </p>
               <p v-else>{{ chatItem.qutamsg }}</p>
             </div>
           </div>
@@ -614,7 +623,9 @@ watch(
           >
             <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
             <div>
-              <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">【个人名片】</p>
+              <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+                【个人名片】
+              </p>
               <p v-else>{{ chatItem.qutamsg }}</p>
             </div>
           </div>
@@ -624,7 +635,9 @@ watch(
           >
             <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
             <div>
-              <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">【文章消息】</p>
+              <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+                【文章消息】
+              </p>
               <p v-else>{{ chatItem.qutamsg }}</p>
             </div>
           </div>
@@ -637,6 +650,20 @@ watch(
 .chat-item-box {
   width: 100%;
   margin-top: 12px;
+  @keyframes rotate {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .el-image {
+    .el-icon {
+      color: #fff;
+      animation: rotate 2s linear infinite; /* 持续旋转动画 */
+    }
+  }
 
   .chat-item-time {
     width: 100%;

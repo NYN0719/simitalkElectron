@@ -40,7 +40,6 @@ function getFileMsg(data) {
 
 async function sendFileMsg(data) {
   //修改图片消息数据
-  console.log('-----sendFileMsg-----', data);
   const msgContent = JSON.stringify({
     fileURL: data.messageBody.fileUrl,
     fileName: data.messageBody.fileName,

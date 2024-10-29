@@ -121,6 +121,8 @@ const sendContent = async () => {
           chartType: nowSession.value.thirdType,
           targetID: nowSession.value.thirdID,
           disturbSetting:nowSession.value.disturbSetting,
+          isTop:nowSession.value.isTop,//是否置顶
+
           messageBody: {
             clientMessageId,
             imageUrl: saveData.filePath,
@@ -175,6 +177,7 @@ const sendContent = async () => {
           groupId: nowSession.value.thirdID,
           targetID: nowSession.value.thirdID,
           disturbSetting:nowSession.value.disturbSetting,
+          isTop:nowSession.value.isTop,//是否置顶
           messageBody: {
             clientMessageId,
           },
