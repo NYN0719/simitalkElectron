@@ -7,7 +7,6 @@ import packageJSON from '../../package.json'
 // 设置版本号
 // const packageVersion = process.env.npm_package_version || '5.5.0';
 const  packageVersion = packageJSON.version || '5.5.0';
-console.log('---packageVersion---', packageVersion)
 store.set('appVersion', packageVersion)
 
 function getState(event, attribute) {
