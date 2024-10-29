@@ -26,7 +26,7 @@ const loading = ref(false);
 const dialogVisible = ref(false);
 const dialogVisible1 = ref(false);
 let schemaPopoverData = reactive({
-  default: "+86",
+  default: "86",
   defaultVisible: false,
   defaultVisible2: false,
 });
@@ -58,6 +58,7 @@ const onLogin = async () => {
     userName: displacementEncrypt(loginUsername.value),
     password: md5(loginPassword.value),
     deviceType: 2,
+    countryCode:schemaPopoverData.default
   };
   let loginObj = await useAsyncData("userLoginByChainless", reData);
   if (loginObj.resultCode == "345") {
@@ -110,7 +111,7 @@ const onSignup = async () => {
   }
   loading.value = true;
   const reData = {
-    countryCode: "86",
+    countryCode:schemaPopoverData.default,
     userAccount: displacementEncrypt(signupUsername.value),
     userPassWord: md5(signupPassword.value),
     smsCode: signupCode.value,
@@ -162,6 +163,7 @@ const gotoForgot = () => {
 };
 const goRotate = () => {
   isRotate.value = true;
+  schemaPopoverData.default= '86'
   setTimeout(() => {
     isRotate.value = false;
   }, 300);
@@ -201,13 +203,6 @@ const quickLogin = (phone) => {
     </div>
     <div class="login-area" :class="{ rotate: isRotate }">
       <div class="box" v-if="tabBar === 1">
-        <!-- <el-button plain @click="dialogVisible1 = true">
-          Click to open the Dialog
-        </el-button>
-
-        <el-dialog v-model="dialogVisible1" title="Tips" width="500">
-          <vue3-country-intl v-model="countryCode" :use-chinese="true"></vue3-country-intl>
-        </el-dialog> -->
         <vue3-country-intl
           schema="popover"
           popover-class="popover-class1111"
@@ -215,17 +210,25 @@ const quickLogin = (phone) => {
           v-model:visible="schemaPopoverData.defaultVisible2"
           :use-chinese="true"
         >
-          <button
+          <div>
+            <button
             type="button"
-            @click="schemaPopoverData.defaultVisible2 = true"
+            @click="schemaPopoverData.defaultVisible2 =!schemaPopoverData.defaultVisible2"
             class="btn-popover"
           >
-            {{ schemaPopoverData.default }}
+            +{{ schemaPopoverData.default }}
+            <el-icon v-if="schemaPopoverData.defaultVisible2"><ArrowUp /></el-icon>
+            <el-icon v-else><ArrowDown /></el-icon>
           </button>
-          <!-- <template slot="emptyData"><h1>没有找到该国籍！</h1></template> -->
+          </div>
         </vue3-country-intl>
         <p class="box-title">账号登录</p>
-        <input type="text" placeholder="账号" v-model="loginUsername" />
+        <input
+          type="text"
+          placeholder="账号"
+          v-model="loginUsername"
+          class="accountNumber"
+        />
         <input
           type="password"
           placeholder="请输入密码"
@@ -261,12 +264,29 @@ const quickLogin = (phone) => {
         </p>
       </div>
       <div class="box" v-else-if="tabBar === 2">
+        <vue3-country-intl
+          schema="popover"
+          popover-class="popover-class1111"
+          v-model="schemaPopoverData.default"
+          v-model:visible="schemaPopoverData.defaultVisible2"
+          :use-chinese="true"
+        >
+          <button
+            type="button"
+            @click.stop="schemaPopoverData.defaultVisible2 = !schemaPopoverData.defaultVisible2"
+            class="btn-popover"
+          >
+            +{{ schemaPopoverData.default }}
+            <el-icon v-if="schemaPopoverData.defaultVisible2"><ArrowUp /></el-icon>
+            <el-icon v-else><ArrowDown /></el-icon>
+          </button>
+        </vue3-country-intl>
         <p class="box-title">注册账号</p>
-
         <input
           type="text"
           placeholder="请输入手机号"
           v-model="signupUsername"
+          class="accountNumber"
         />
         <div class="input-box">
           <input
@@ -276,6 +296,7 @@ const quickLogin = (phone) => {
             v-model="signupCode"
           />
           <send-code
+            class="sendCode"
             :phone="signupUsername"
             :type="1"
             :countryCode="'86'"
@@ -312,7 +333,7 @@ const quickLogin = (phone) => {
         <p class="box-title">忘记密码</p>
       </div>
     </div>
-    <el-dialog v-model="dialogVisible" :title="popupData.popupTitle">
+    <el-dialog v-model="dialogVisible" :title="popupData.popupTitle" style="width: 30%;" center>
       <span>{{ popupData.popupMessage }}</span>
       <template #footer>
         <div class="dialog-footer">
@@ -326,10 +347,20 @@ const quickLogin = (phone) => {
   </div>
 </template>
 <style lang="less">
+.accountNumber {
+  padding-left: 68px !important;
+}
+.vue-country-intl-popover {
+  width: 310px !important;
+  margin-top: 10px !important;
+  margin-left: 10px !important;
+
+}
+
+.vue-country-list-wrap {
+  overflow-x: hidden !important;
+}
 .start {
-  .popover-class1111 .vue-country-no-data {
-    color: blue;
-  }
   .vue-country-item.selected {
     background-color: #3d8af5;
   }
@@ -337,14 +368,18 @@ const quickLogin = (phone) => {
     width: 70px !important;
     color: #585e6d !important;
     font-weight: 500 !important;
-    font-size: 16px;
+    font-size: 16px !important;
     cursor: pointer;
     background-color: transparent !important;
-    border: none !important;;
+    border: none !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   .vue-country-intl-schema-popover {
     top: 56px;
     left: 0px;
+    height: 45px;
   }
   width: 100%;
   height: 100%;
@@ -357,7 +392,7 @@ const quickLogin = (phone) => {
   display: flex;
   justify-content: center;
   align-items: center;
-  overflow: hidden; 
+  overflow: hidden;
 
   .start-content {
     text-align: center;
@@ -403,6 +438,7 @@ const quickLogin = (phone) => {
         border: 1px solid #3d8af5;
         margin-bottom: 25px;
         overflow: hidden;
+        position: relative;
         input {
           width: 180px;
           line-height: 46px;
@@ -411,6 +447,21 @@ const quickLogin = (phone) => {
           padding: 0 25px;
           margin-bottom: 0;
           outline: none;
+        }
+        .sendCode {
+          //  width: 30%;
+          position: absolute;
+          right: 0;
+          button {
+            width: 100px;
+            margin-bottom: 0;
+            background: none;
+            outline: none;
+            font-family: PingFang SC;
+            font-weight: 400;
+            font-size: 14px;
+            color: #657787;
+          }
         }
       }
       .tologin {
@@ -425,10 +476,11 @@ const quickLogin = (phone) => {
         border-radius: 23px;
         border: 1px solid #3d8af5;
         box-sizing: border-box;
-        padding: 0 25px 0 40px;
+        padding: 0 25px;
         margin-bottom: 25px;
         font-weight: 500;
         font-size: 16px;
+        outline: none;
         color: #3d8af5;
       }
       input:focus {
@@ -499,5 +551,14 @@ const quickLogin = (phone) => {
   .login-area {
     right: 10%;
   }
+}
+.selected {
+  background: #3d8af5 !important;
+}
+.selected-text {
+  display: none !important;
+}
+.vue-country-item:hover {
+  background-color: #3d8af5 !important;
 }
 </style>
