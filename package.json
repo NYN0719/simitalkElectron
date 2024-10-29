@@ -1,6 +1,6 @@
 {
   "name": "simitalk",
-  "version": "5.6.0",
+  "version": "5.6.1",
   "description": "An Electron application with Vue",
   "main": "./out/main/index.js",
   "author": "example.com",
