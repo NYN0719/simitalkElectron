@@ -6,6 +6,10 @@ import '@/common/styles/frame.less'
 import 'element-plus/dist/index.css'
 import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
 
+import Vue3CountryIntl from 'vue3-country-intl';
+// 引入css
+import 'vue3-country-intl/lib/vue3-country-intl.css'
+
 import App from '@/App.vue'
 import router from '@/router'
 import { createPinia } from 'pinia';
@@ -16,6 +20,8 @@ console.log('import.meta.env.VITE_KEY', import.meta.env.VITE_KEY)
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
 	app.component(key, component)
 }
+app.component(Vue3CountryIntl.name, Vue3CountryIntl);
+
 app.use(ElementPlus, {
 	locale: zhCn,
 })

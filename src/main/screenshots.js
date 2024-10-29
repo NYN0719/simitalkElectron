@@ -20,6 +20,13 @@ function doScreenShot (){
     // screenshots.$view.webContents.openDevTools();
   });
 
+  globalShortcut.register('Escape', () => {
+    // 尝试取消截图 (这部分代码可能无效，取决于 macOS 的截图机制)
+    console.log('Escape key pressed. Attempting to cancel screenshot...');
+    // screenshots;
+    //  这里可以尝试一些系统调用，但成功率不高，且可能需要管理员权限
+  });
+
   // 点击确定按钮回调事件
   screenshots.on("ok", (e, buffer, bounds) => {
     // console.log("capture", buffer, bounds);
