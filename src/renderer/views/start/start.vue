@@ -348,7 +348,7 @@ const quickLogin = (phone) => {
 </template>
 <style lang="less">
 .accountNumber {
-  padding-left: 68px !important;
+  padding-left: 64px !important;
 }
 .vue-country-intl-popover {
   width: 310px !important;
