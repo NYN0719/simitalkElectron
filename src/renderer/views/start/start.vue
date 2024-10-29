@@ -334,7 +334,7 @@ const quickLogin = (phone) => {
     background-color: #3d8af5;
   }
   .btn-popover {
-    width: 40px !important;
+    width: 70px !important;
     color: #585e6d !important;
     font-weight: 500 !important;
     font-size: 16px;
@@ -357,7 +357,7 @@ const quickLogin = (phone) => {
   display: flex;
   justify-content: center;
   align-items: center;
-  overflow: hidden;
+  overflow: hidden; 
 
   .start-content {
     text-align: center;
@@ -386,7 +386,6 @@ const quickLogin = (phone) => {
       display: flex;
       flex-direction: column;
       align-items: center;
-      border: 1px solid red;
       position: relative;
       .box-title {
         font-weight: 500;
