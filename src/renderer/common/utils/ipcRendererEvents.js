@@ -33,6 +33,7 @@ ipcRenderer.on('renderChatPage', async (event, data) => {
     if (nowSession.thirdType === 0) {
       // 私聊
       const chatList = await ipcRenderer.invoke('getChat', nowSession.thirdID)
+      console.log('chatList==>', chatList);
       chatList.forEach(item => {
         item.avatar = (item.msgBelong === 1) ? nowSession.sessionPic : userInfo.userHeadUrl;
         item.nickName = (item.msgBelong === 1) ? nowSession.sessionName : userInfo.userName;
@@ -63,11 +64,11 @@ ipcRenderer.on('refreshToken', async () => {
   // 发送请求刷新访问令牌
   const refreshTokenObj = await refreshToken()
   if (refreshTokenObj.type === 1) {
-    ipcRenderer.send('refreshTokenResult',refreshTokenObj)
+    ipcRenderer.send('refreshTokenResult', refreshTokenObj)
   } else if (refreshTokenObj.type === 0) {
     logoutFunction()
-  }else if(refreshTokenObj.type ===2){
-    ipcRenderer.send('refreshTokenResult',refreshTokenObj)
+  } else if (refreshTokenObj.type === 2) {
+    ipcRenderer.send('refreshTokenResult', refreshTokenObj)
   }
 });
 
@@ -197,7 +198,7 @@ function changeSessionTable(data) {
   ipcRenderer.send('changeSessionTable', ipcData)
 }
 
-function changeSessionTableDist(data){
+function changeSessionTableDist(data) {
   const ipcData = {
     thirdID: data.thirdID,
     disturbSetting: data.disturbSetting
@@ -224,8 +225,8 @@ function deleteSessionHistory(args) {
   ipcRenderer.send('delete-chat-all-from-table', { ...args })
 }
 // 删除左侧会话
-function deleteSessionGroud(args){
-  ipcRenderer.send('delete-session-group',{...args})
+function deleteSessionGroud(args) {
+  ipcRenderer.send('delete-session-group', { ...args })
 }
 // 更新会话列表中的某一项
 function updateChartItem(args) {
@@ -234,4 +235,4 @@ function updateChartItem(args) {
 }
 
 
-export { sendMessage, changeSessionTable, insertImageChat, insertFileChat, deleteChatFromTable, updateSessionobj, deleteSessionHistory, updateChartItem,deleteSessionGroud,changeSessionTableDist }
+export { sendMessage, changeSessionTable, insertImageChat, insertFileChat, deleteChatFromTable, updateSessionobj, deleteSessionHistory, updateChartItem, deleteSessionGroud, changeSessionTableDist }

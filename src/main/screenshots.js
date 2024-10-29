@@ -11,12 +11,12 @@ function doScreenShot (){
         screenshots.cancel(); // 取消截图
         console.log("Screenshot canceled by Esc key");
         // 移除事件监听器
-        document.removeEventListener("keydown", handleKeyDown);
+        // document.removeEventListener("keydown", handleKeyDown);
       }
     };
 
     // 注册键盘事件监听器
-    document.addEventListener("keydown", handleKeyDown);
+    // document.addEventListener("keydown", handleKeyDown);
     // screenshots.$view.webContents.openDevTools();
   });
 
