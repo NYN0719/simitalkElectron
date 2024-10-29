@@ -6,6 +6,17 @@ function doScreenShot (){
   screenshots = new Screenshots();
   globalShortcut.register("CommandOrControl+shift+a", () => {
     screenshots.startCapture();
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") { // 检测是否按下 Esc 键
+        screenshots.cancel(); // 取消截图
+        console.log("Screenshot canceled by Esc key");
+        // 移除事件监听器
+        document.removeEventListener("keydown", handleKeyDown);
+      }
+    };
+
+    // 注册键盘事件监听器
+    document.addEventListener("keydown", handleKeyDown);
     // screenshots.$view.webContents.openDevTools();
   });
 

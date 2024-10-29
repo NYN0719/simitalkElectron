@@ -40,6 +40,9 @@ const submit = async () => {
         byReportUser: props.nowSession.thirdType == 0 ? props.nowSession.thirdID : '',//被举报的用户ID
         byReportGroup: props.nowSession.thirdType == 1 ? props.nowSession.thirdID : '',// 被举报的群组id
     }
+    if(imgList.value.length==0){
+        delete data.reportImages
+    }
     const reportRes = await useAsyncData('addReport', data)
     if (reportRes.resultCode == 200) {
         ElMessage.success('举报成功')

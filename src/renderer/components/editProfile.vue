@@ -70,7 +70,7 @@
             {{
               userInfo.userSex == 0 ? "女" : userInfo.userSex == 1 ? "男" : ""
             }}
-            <span class="noAdd" v-if="userInfo.userSex == -1">暂未添加</span>
+            <span class="noAdd" v-if="userInfo.userSex == -1">保密</span>
           </div>
           <div class="editContent_item_right" v-else>
             <!-- <el-input v-model="userInfo.userSex" style="width: 240px" placeholder="请输入" @blur="lostBulr('2')" /> -->
@@ -172,7 +172,7 @@
         </div>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="editProfileShow = false" :loading="loading"
+        <el-button @click="cancelAddFriend" :loading="loading"
           >取 消</el-button
         >
         <el-button type="primary" @click="submit" :loading="loading"
@@ -385,7 +385,7 @@ const submit = async () => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 35px;
+    margin-bottom: 25px;
     .editContent_item_left {
       flex-shrink: 0;
     }

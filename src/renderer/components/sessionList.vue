@@ -74,7 +74,10 @@ const filterSession = computed(() => {
   </div>
   <ul class="session-list">
     <li
-      :class="{ act: nowSession.thirdID === item.thirdID || item.isTop == 1 }"
+      :class="{ 
+        act: nowSession.thirdID === item.thirdID,
+        act1: item.isTop === 1,
+      }"
       v-for="item in filterSession"
       :key="item.ID"
       @click="selectSession(item)"
@@ -93,13 +96,32 @@ const filterSession = computed(() => {
             formatTimestamp(item.sessionTime)
           }}</span>
         </p>
-        <p class="session-list-msg">{{ item.sessionContent }}{{ item.disturbSetting}}</p>
+        <div class="sessionMsg">
+          <p class="session-list-msg">{{ item.sessionContent }}</p>
+          <div class="miandarao" v-if="item.disturbSetting ==1"><img src="../assets/images/miandarao.png" alt=""></div>
+        </div>
       </div>
     </li>
   </ul>
   <playvoice></playvoice>
 </template>
 <style scoped lang="less">
+.sessionMsg{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  .miandarao{
+    width: 24px;
+    height: 20px;
+    flex-shrink: 0;
+    img{
+      width: 100%;
+      height: 100%;
+    }
+  }
+}
+
 .session-list {
   display: flex;
   flex-direction: column;
@@ -109,6 +131,9 @@ const filterSession = computed(() => {
   width: 100%;
   li.act {
     background-color: #dedede;
+  }
+  li.act1{
+    background-color:#eaeaea;
   }
   li {
     display: flex;
@@ -173,7 +198,7 @@ const filterSession = computed(() => {
         }
       }
       .session-list-msg {
-        width: 100%;
+        width: 90%;
         line-height: 16px;
         font-size: 13px;
         color: #737373;

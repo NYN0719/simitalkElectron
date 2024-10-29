@@ -709,8 +709,7 @@ const deleteGrounp = () => {
             </div> -->
           </div>
         </div>
-        <p class="moredrawer-btn" v-if="nowSession.thirdType === 0" @click="delSession">删除会话</p>
-        <p class="moredrawer-btn" @click="clearMsg()">清空聊天记录</p>
+        <p class="moredrawer-btn" @click="delSession">删除会话</p>
         <p
           class="moredrawer-btn"
           v-if="nowSession.thirdType === 1"
@@ -718,6 +717,8 @@ const deleteGrounp = () => {
         >
           {{ moredrawerObj.isGroupMaster ? "解散群聊" : "退出群聊" }}
         </p>
+        <p class="moredrawer-btn" @click="clearMsg()">清空聊天记录</p>
+       
       </div>
       <div class="moredrawer" v-else>
         <div class="groupNameClass">
@@ -853,7 +854,7 @@ const deleteGrounp = () => {
         padding-left: 27px;
         position: relative;
         flex-direction: column;
-        padding: 25px 0 9px 25px;
+        padding: 15px 0 15px 25px;
 
         .main-box-top-title {
           line-height: 22px;

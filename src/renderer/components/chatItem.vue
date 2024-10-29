@@ -682,7 +682,7 @@ watch(
       .content-box {
         border-radius: 10px;
         box-sizing: border-box;
-        padding: 14px;
+        padding: 12px;
         max-width: 60%;
         background-color: #fff;
         overflow: hidden;

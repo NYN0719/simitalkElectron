@@ -583,6 +583,7 @@ const parsedData = computed(() => {
       title="发送给:"
       :show-close="false"
       style="width: 400px; border-radius: 10px"
+      :close-on-click-modal="false"
       class="send-file-dialog"
     >
       <div v-loading="loading">

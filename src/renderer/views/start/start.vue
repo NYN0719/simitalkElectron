@@ -207,8 +207,9 @@ const quickLogin = (phone) => {
           <span @click="gotoSignup">注册新账号</span>
         </div>
         <p class="privacy-check">
-          <!-- <el-icon color="#3D8AF5" size="16px" @click="privacyCheck = true"><CircleCheck /></el-icon> -->
-          <el-icon color="#3D8AF5" size="16px"  @click="privacyCheck = false"><CircleCheckFilled /></el-icon>
+          <!-- 选中 -->
+          <el-icon color="#3D8AF5" size="16px"  @click="privacyCheck = false" v-if="privacyCheck" ><CircleCheckFilled /></el-icon> 
+          <el-icon color="#3D8AF5" size="16px" @click="privacyCheck = true" v-else><CircleCheck /></el-icon>
           <span>我已阅读并同意SimiTalk《用户服务协议》《隐私政策》并清楚的了解SimiTalk的使用条例</span>
         </p>
       </div>
