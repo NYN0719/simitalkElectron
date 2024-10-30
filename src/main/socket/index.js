@@ -36,7 +36,7 @@ function refreshToken() {
 			}
 
 		})
-	}, 3000)
+	}, 5000)
 }
 
 function createWebSocket(config) {
@@ -146,7 +146,6 @@ function Offline() {
 
 //处理返回message
 function handleMessage(messageString) {
-	console.log('messageString', messageString)
 	switch (Number(messageString.objectType)) {
 		case OBJECTTYPE.HEART:
 			// 100代表心跳
