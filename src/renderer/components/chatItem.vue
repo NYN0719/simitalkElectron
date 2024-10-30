@@ -393,6 +393,7 @@ watch(
             class="content-file"
             v-if="chatItem.msgType === 5 && chatItem.msgBelong === 0"
             @click="downloadFileFun()"
+            v-loading="!chatItem.fileUrlCdn"
           >
             <div class="img-filetype">
               <img
@@ -647,6 +648,9 @@ watch(
   </div>
 </template>
 <style scoped lang="less">
+:deep(.el-loading-spinner) {
+  font-size: 10px; /* 将 30px 替换为你想要的大小 */
+}
 .chat-item-box {
   width: 100%;
   margin-top: 12px;

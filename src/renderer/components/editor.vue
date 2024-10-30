@@ -1,11 +1,5 @@
 <script setup>
-import {
-  ref,
-  computed,
-  getCurrentInstance,
-  watch,
-  nextTick,
-} from "vue";
+import { ref, computed, getCurrentInstance, watch, nextTick } from "vue";
 import {
   sendMessage,
   insertImageChat,
@@ -119,8 +113,8 @@ const sendContent = async () => {
           messageType: 1,
           chartType: nowSession.value.thirdType,
           targetID: nowSession.value.thirdID,
-          disturbSetting:nowSession.value.disturbSetting,
-          isTop:nowSession.value.isTop,//是否置顶
+          disturbSetting: nowSession.value.disturbSetting,
+          isTop: nowSession.value.isTop, //是否置顶
 
           messageBody: {
             clientMessageId,
@@ -152,7 +146,6 @@ const sendContent = async () => {
           },
         };
         sendMessage(sendData);
-
       } else {
         console.log("图片上传失败");
       }
@@ -175,8 +168,8 @@ const sendContent = async () => {
           msgContent: messages[i].content,
           groupId: nowSession.value.thirdID,
           targetID: nowSession.value.thirdID,
-          disturbSetting:nowSession.value.disturbSetting,
-          isTop:nowSession.value.isTop,//是否置顶
+          disturbSetting: nowSession.value.disturbSetting,
+          isTop: nowSession.value.isTop, //是否置顶
           messageBody: {
             clientMessageId,
           },
@@ -524,7 +517,8 @@ const parsedData = computed(() => {
         <li v-if="historyEmoji.length === 0"></li>
         <li
           class="emoji-list-main"
-          v-for="item in historyEmoji"
+          v-for="(item, index) in historyEmoji"
+          :key="index"
           @click="addEmoji(item)"
         >
           {{ item }}
@@ -534,7 +528,8 @@ const parsedData = computed(() => {
       <ul class="emoji-list">
         <li
           class="emoji-list-main"
-          v-for="item in emojiList"
+          v-for="(item, index) in emojiList"
+          :key="index"
           @click="addEmoji(item)"
         >
           {{ item }}
