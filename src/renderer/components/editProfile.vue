@@ -172,9 +172,7 @@
         </div>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="cancelAddFriend" :loading="loading"
-          >取 消</el-button
-        >
+        <el-button @click="cancelAddFriend" :loading="loading">取 消</el-button>
         <el-button type="primary" @click="submit" :loading="loading"
           >确 定</el-button
         >
@@ -204,7 +202,7 @@ async function getUserInfo() {
 }
 getUserInfo();
 const uploadUrl = `${import.meta.env.VITE_API_URL}/v1/user/uploadUserHead`;
-const emit = defineEmits(["update:modelValue","getInfo"]);
+const emit = defineEmits(["update:modelValue", "getInfo"]);
 const cancelAddFriend = async () => {
   emit("update:editProfileShow", false);
 };
@@ -346,21 +344,20 @@ const submit = async () => {
       loading.value = false;
       const global = await getState();
       let newGlobal = Object.assign({}, global);
-      newGlobal.userInfo.userHeadUrl = imgList.value[0]?.url
-      newGlobal.userInfo.userNick = userInfo.value.userNick
-      newGlobal.userInfo.userSex = userInfo.value.userSex
-      newGlobal.userInfo.userSign = userInfo.value.userSign
-      newGlobal.userInfo.email = userInfo.value.email
-      newGlobal.userInfo.facebook = userInfo.value.facebook
-      newGlobal.userInfo.twitter = userInfo.value.twitter
+      newGlobal.userInfo.userHeadUrl = imgList.value[0]?.url;
+      newGlobal.userInfo.userNick = userInfo.value.userNick;
+      newGlobal.userInfo.userSex = userInfo.value.userSex;
+      newGlobal.userInfo.userSign = userInfo.value.userSign;
+      newGlobal.userInfo.email = userInfo.value.email;
+      newGlobal.userInfo.facebook = userInfo.value.facebook;
+      newGlobal.userInfo.twitter = userInfo.value.twitter;
       setState(newGlobal, "state");
       ElMessage({
         type: "success",
         message: "修改成功",
       });
-      emit('getInfo')
+      emit("getInfo");
       cancelAddFriend();
-      
     } else {
       loading.value = false;
       // cancelAddFriend();
@@ -401,25 +398,25 @@ const submit = async () => {
     }
   }
 }
-::v-deep .el-upload-list .el-upload {
+:deep(.el-upload-list .el-upload) {
   width: 70px !important;
   height: 70px !important;
 }
-::v-deep .el-upload-list__item-actions {
+:deep(.el-upload-list__item-actions) {
   width: 70px !important;
   height: 70px !important;
 }
-::v-deep .el-upload-list__item {
+:deep(.el-upload-list__item) {
   width: 70px !important;
   height: 70px !important;
 }
-::v-deep .el-icon--close-tip {
+:deep(.el-icon--close-tip) {
   display: none !important;
 }
-::v-deep .el-upload-list__item-preview {
+:deep(.el-upload-list__item-preview) {
   display: none !important;
 }
-::v-deep .el-upload-list__item-delete {
+:deep(.el-upload-list__item-delete) {
   margin-left: -3px !important;
   display: block !important;
 }

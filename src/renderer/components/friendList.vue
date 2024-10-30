@@ -450,7 +450,7 @@ function addFriendClick(){
       }
     }
   }
-  ::v-deep .el-input__wrapper {
+  :deep(.el-input__wrapper ){
     background: #eaeaea !important;
     border-radius: 6px !important;
     outline: none !important;

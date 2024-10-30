@@ -69,12 +69,10 @@
           </div>
           <div v-if="selectList.length > 0">
             <!-- 如果是转发的类型是25 取quteData数据 -->
-            <div
-              v-if="forwardSessionContent.msgType == 25"
-            >
-            <div class="contentClass">
-              {{ parsedData.text }}
-            </div>
+            <div v-if="forwardSessionContent.msgType == 25">
+              <div class="contentClass">
+                {{ parsedData.text }}
+              </div>
             </div>
             <div v-else>
               <div v-if="forwardSessionContent.msgType == 0">
@@ -212,14 +210,14 @@ const props = defineProps({
 });
 const parsedData = computed(() => {
   try {
-    if(props.forwardSessionContent?.msgType == 25){
+    if (props.forwardSessionContent?.msgType == 25) {
       return JSON.parse(props.forwardSessionContent?.msgContent);
     }
   } catch (e) {
     return props.forwardSessionContent?.msgContent;
   }
 });
-const getUrl = async(localUrl) => {
+const getUrl = async (localUrl) => {
   const message = await getImageBase64(localUrl);
   if (message.code == 200) {
     return message.data;
@@ -353,7 +351,7 @@ const submit = async () => {
 };
 </script>
 
-<style scoped>
+<style scoped lang="less">
 .mt-10 {
   margin-bottom: 20px;
 }
@@ -443,7 +441,7 @@ const submit = async () => {
     margin-left: auto;
   }
 }
-::v-deep .el-checkbox__label {
+:deep(.el-checkbox__label) {
   display: flex !important;
   align-items: center !important;
   width: 100% !important;
@@ -474,7 +472,7 @@ const submit = async () => {
   align-items: center;
 }
 </style>
-<style>
+<style lang="less">
 .friendBox .el-dialog {
   background-color: #f7f7f7;
 }
@@ -490,19 +488,19 @@ const submit = async () => {
 }
 
 .friendBox {
-  ::v-deep .el-dialog {
+  :deep(.el-dialog) {
     background: #c8c8c8 !important;
   }
 
-  ::v-deep .el-input__wrapper {
+  :deep(.el-input__wrapper) {
     border-radius: 15px !important;
   }
 
-  ::v-deep .el-dialog__header {
+  :deep(.el-dialog__header) {
     padding-bottom: 0 !important;
   }
 
-  ::v-deep .el-checkbox__inner {
+  :deep(.el-checkbox__inner) {
     width: 15px !important;
     height: 15px !important;
     margin-right: 10px;
@@ -521,5 +519,5 @@ const submit = async () => {
 .el-popper.is-tooltip_customized1 .el-popper__arrow::before {
   border: 1px solid #c4c1c1;
   background: #f3f3f3;
-}
+} 
 </style>

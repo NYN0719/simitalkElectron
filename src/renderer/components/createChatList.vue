@@ -412,7 +412,7 @@ const sendMsg = async (obj) => {
     margin-left: auto;
   }
 }
-::v-deep .el-checkbox__label {
+::v-deep(.el-checkbox__label) {
   display: flex !important;
   align-items: center !important;
   width: 100% !important;

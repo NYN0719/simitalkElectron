@@ -31,13 +31,12 @@ const selectSession = async (items) => {
     voiceTime: 0,
   };
   // chatStore.setVoiceObj(voiceObj);
-//   if (nowSession.value.thirdType == 1) {
-    emit("getList");
-//   }
+  //   if (nowSession.value.thirdType == 1) {
+  emit("getList");
+  //   }
 };
 // 右键左侧会话列表弹出menu
-const showSessionMenu = (event,item) => {
-};
+const showSessionMenu = (event, item) => {};
 const searchText = ref(""); // 搜索
 // 过滤左侧消息列表
 const filterSession = computed(() => {
@@ -67,27 +66,29 @@ const filterSession = computed(() => {
       class="sidebar-top-search"
       placeholder="搜索"
     >
-	<template #prefix>
+      <template #prefix>
         <el-icon class="el-input__icon"><search /></el-icon>
       </template>
-	</el-input>
+    </el-input>
   </div>
   <ul class="session-list">
     <li
-      :class="{ 
+      :class="{
         act: nowSession.thirdID === item.thirdID,
         act1: item.isTop === 1,
       }"
       v-for="item in filterSession"
       :key="item.ID"
       @click="selectSession(item)"
-      @contextmenu="showSessionMenu($event,item)"
+      @contextmenu="showSessionMenu($event, item)"
     >
       <div class="img-head">
         <img :src="item.sessionPic" alt="" fit="cover" />
-        <i class="session-list-info-unread" v-if="item.unreadNum !== 0 && item.disturbSetting !=1">{{
-          item.unreadNum
-        }}</i>
+        <i
+          class="session-list-info-unread"
+          v-if="item.unreadNum !== 0 && item.disturbSetting != 1"
+          >{{ item.unreadNum }}</i
+        >
       </div>
       <div class="session-list-box">
         <p class="session-list-info">
@@ -98,7 +99,9 @@ const filterSession = computed(() => {
         </p>
         <div class="sessionMsg">
           <p class="session-list-msg">{{ item.sessionContent }}</p>
-          <div class="miandarao" v-if="item.disturbSetting ==1"><img src="../assets/images/miandarao.png" alt=""></div>
+          <div class="miandarao" v-if="item.disturbSetting == 1">
+            <img src="../assets/images/miandarao.png" alt="" />
+          </div>
         </div>
       </div>
     </li>
@@ -106,16 +109,16 @@ const filterSession = computed(() => {
   <playvoice></playvoice>
 </template>
 <style scoped lang="less">
-.sessionMsg{
+.sessionMsg {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  .miandarao{
+  .miandarao {
     width: 24px;
     height: 20px;
     flex-shrink: 0;
-    img{
+    img {
       width: 100%;
       height: 100%;
     }
@@ -132,8 +135,8 @@ const filterSession = computed(() => {
   li.act {
     background-color: #dedede;
   }
-  li.act1{
-    background-color:#eaeaea;
+  li.act1 {
+    background-color: #eaeaea;
   }
   li {
     display: flex;
@@ -214,28 +217,27 @@ const filterSession = computed(() => {
   li:hover {
     background-color: #eeeeee;
   }
-  
 }
 .sidebar-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding: 15px; 
-    box-sizing: border-box;
-	position: sticky;
-	top: 0;
-	z-index: 999;
-	background: #fff;
-    .el-icon-menu {
-      width: 1.5em;
-      height: 1.5em;
-      cursor: pointer;
-    }
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 15px;
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  background: #fff;
+  .el-icon-menu {
+    width: 1.5em;
+    height: 1.5em;
+    cursor: pointer;
   }
-  ::v-deep .el-input__wrapper{
-	background: #EAEAEA !important;
-	border-radius: 6px !important;
-	outline: none !important;
-  }
+}
+:deep(.el-input__wrapper) {
+  background: #eaeaea !important;
+  border-radius: 6px !important;
+  outline: none !important;
+}
 </style>
