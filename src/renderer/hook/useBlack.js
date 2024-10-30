@@ -10,11 +10,16 @@ export default function useBlack() {
             cancelButtonText: "取消",
         }).then(async () => {
             const userInfo = await getUserInfo();
-            const { nowSession } = useNowSession();
+            const { nowSession, updateNowSession, addNowSessionColumn } = useNowSession();
             const reData = {
                 userId: userInfo.id,
                 friendUserId: nowSession.value.thirdID,
             };
+            // balck 1 加入黑名单 2移除黑名单,入库相关操作
+            //客户端从黑名单里移除web端不太清楚?问题
+            await addNowSessionColumn({ name: 'black', type: 'INTEGER' });
+            //更新当前字段
+            updateNowSession({ black: 1 });
             const data = await useAsyncData("addBlackList", reData);
             if (data.resultCode == 200) {
                 // 删除当前会话
@@ -30,8 +35,12 @@ export default function useBlack() {
             }
         });
     }
+    //从黑名单移除
+    function deleteback() {
+    }
 
     return {
-        addblack
+        addblack,
+        deleteback
     }
 }

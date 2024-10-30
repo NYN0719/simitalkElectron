@@ -1,8 +1,8 @@
 
-import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable,insertOrReplaceToTable,addColumnToTable } from './SQLiteUtils'
+import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable, insertOrReplaceToTable, addColumnToTable } from './SQLiteUtils'
 
 function createTableName() {
-	return `sessionList`
+  return `sessionList`
 }
 
 /**
@@ -20,7 +20,7 @@ function createTableName() {
  * {[show]}               []
  */
 async function createSessionTable() {
-	let sql = `CREATE TABLE IF NOT EXISTS ${createTableName()}(
+  let sql = `CREATE TABLE IF NOT EXISTS ${createTableName()}(
     ID INTEGER PRIMARY KEY AUTOINCREMENT,
     thirdID INTEGER,
     thirdType INTEGER,
@@ -34,7 +34,7 @@ async function createSessionTable() {
     disturbSetting VARCHAR,
     CONSTRAINT isunone UNIQUE (thirdID,thirdType))`
 
-	await createTable(sql)
+  await createTable(sql)
 }
 
 /**
@@ -45,7 +45,7 @@ async function insertSessionToTable(sessionInfo) {
   return new Promise((resolve, reject) => {
     insertDataToTable(createTableName(), sessionInfo)
       .then(() => {
-        resolve({type:1,msg:'会话列表插入成功'})
+        resolve({ type: 1, msg: '会话列表插入成功' })
       })
       .catch(error => {
         reject(error)
@@ -60,7 +60,7 @@ async function insertSessionToTable(sessionInfo) {
  */
 async function deleteSessionFromTable(thirdID) {
   console.log('删除会话', thirdID)
-	deleteDataFromTable(createTableName(), 'thirdID', thirdID)
+  deleteDataFromTable(createTableName(), 'thirdID', thirdID)
 }
 
 /**
@@ -81,9 +81,8 @@ async function updateSessionToTable(sessionInfo) {
   })
 }
 async function updateSessionToTable2(sessionInfo) {
-  return new Promise( async(resolve, reject) => {
-
-    await addColumnToTable(createTableName(),'disturbSetting','VARCHAR')
+  return new Promise(async (resolve, reject) => {
+    await addColumnToTable(createTableName(), 'disturbSetting', 'VARCHAR')
     updateDataInTable(createTableName(), sessionInfo, 'thirdID', sessionInfo.thirdID)
       .then((res) => {
         resolve(res)
@@ -94,12 +93,13 @@ async function updateSessionToTable2(sessionInfo) {
   })
 }
 
-
-
+async function addSessionColumn(data) {
+  await addColumnToTable(createTableName(), data.name, data.type)
+}
 
 async function insertOrReplaceSessionToTable(sessionInfo) {
   return new Promise((resolve, reject) => {
-    insertOrReplaceToTable(createTableName(),sessionInfo)
+    insertOrReplaceToTable(createTableName(), sessionInfo)
       .then((res) => {
         resolve(res)
       })
@@ -128,7 +128,7 @@ async function getSessionFromTable(thirdID) {
 
 async function getSessionTable() {
   return new Promise((resolve, reject) => {
-    selectTable(createTableName(),'sessionTime','DESC')
+    selectTable(createTableName(), 'sessionTime', 'DESC')
       .then(data => {
         resolve(data)
       })
@@ -140,7 +140,7 @@ async function getSessionTable() {
 
 async function deleSessionTable(thirdID) {
   return new Promise((resolve, reject) => {
-    deleteDataFromTable(createTableName(),'thirdID',thirdID)
+    deleteDataFromTable(createTableName(), 'thirdID', thirdID)
       .then(data => {
         resolve(data)
       })
@@ -149,6 +149,10 @@ async function deleSessionTable(thirdID) {
       })
   })
 }
-export { createSessionTable, insertSessionToTable, deleteSessionFromTable, updateSessionToTable,
+export {
+  createSessionTable, insertSessionToTable, deleteSessionFromTable, updateSessionToTable,
   updateSessionToTable2,
-  getSessionFromTable, getSessionTable,insertOrReplaceSessionToTable,deleSessionTable }
+  getSessionFromTable, getSessionTable, insertOrReplaceSessionToTable, deleSessionTable,
+  // 添加session表字段
+  addSessionColumn
+}

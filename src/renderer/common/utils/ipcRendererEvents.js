@@ -105,7 +105,7 @@ function sendMessage(data) {
         msgContent: data.msgContent,
         targetID: data.targetID,
         disturbSetting: data.disturbSetting,
-        isTop:data.isTop,//是否置顶
+        isTop: data.isTop,//是否置顶
       }
       break;
     case 1:
@@ -115,7 +115,7 @@ function sendMessage(data) {
         targetID: data.targetID,
         localUrl: data.localUrl,
         disturbSetting: data.disturbSetting,
-        isTop:data.isTop,//是否置顶
+        isTop: data.isTop,//是否置顶
         messageBody: {
           ...data.messageBody
         }
@@ -136,7 +136,7 @@ function sendMessage(data) {
         chartType: data.chartType,
         targetID: data.targetID,
         disturbSetting: data.disturbSetting,
-        isTop:data.isTop,//是否置顶
+        isTop: data.isTop,//是否置顶
         messageBody: {
           ...data.messageBody
         }
@@ -147,7 +147,7 @@ function sendMessage(data) {
       sendData = {
         messageType: data.messageType,
         disturbSetting: data.disturbSetting,
-        isTop:data.isTop,//是否置顶
+        isTop: data.isTop,//是否置顶
         msgID: messageIdGenerator(),
         targetID: data.targetID,
         chartType: data.chartType,
@@ -158,7 +158,7 @@ function sendMessage(data) {
       sendData = {
         messageType: data.messageType,
         disturbSetting: data.disturbSetting,
-        isTop:data.isTop,//是否置顶
+        isTop: data.isTop,//是否置顶
         chartType: data.chartType,
         msgID: messageIdGenerator(),
         msgContent: data.msgContent,
@@ -207,6 +207,10 @@ function changeSessionTable(data) {
   ipcRenderer.send('changeSessionTable', ipcData)
 }
 
+function updateSessionTable(data) {
+  ipcRenderer.send('changeSessionTable', data)
+}
+
 function changeSessionTableDist(data) {
   const ipcData = {
     thirdID: data.thirdID,
@@ -215,6 +219,9 @@ function changeSessionTableDist(data) {
   ipcRenderer.send('changeSessionTable2', ipcData)
 }
 
+async function addSessionColumn(data) {
+  await ipcRenderer.invoke('addSessionColumn', data)
+}
 
 function deleteChatFromTable(data) {
   const chatStore = useChatStore();
@@ -244,4 +251,8 @@ function updateChartItem(args) {
 }
 
 
-export { sendMessage, changeSessionTable, insertImageChat, insertFileChat, deleteChatFromTable, updateSessionobj, deleteSessionHistory, updateChartItem, deleteSessionGroud, changeSessionTableDist }
+export {
+  sendMessage, changeSessionTable, insertImageChat, insertFileChat, deleteChatFromTable, updateSessionobj, deleteSessionHistory, updateChartItem, deleteSessionGroud, changeSessionTableDist,
+  addSessionColumn,
+  updateSessionTable
+}

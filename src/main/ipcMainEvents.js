@@ -4,7 +4,7 @@ import fs from 'fs'
 import https from 'https'
 import { myWindow } from './index'
 import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
-import { updateSessionToTable,updateSessionToTable2, insertOrReplaceSessionToTable, deleteSessionFromTable,deleSessionTable } from './SQLite/sessionSQLiteManager'
+import { updateSessionToTable, updateSessionToTable2, insertOrReplaceSessionToTable, deleteSessionFromTable, deleSessionTable, addSessionColumn } from './SQLite/sessionSQLiteManager'
 import { sendSessionData } from './handleMessage/session'
 import changeFileState from './handleMessage/changeFileState'
 import { createChatTable, deleteChatFromTable, clearChat, updateChatToTable } from './SQLite/chatSQLiteManager'
@@ -77,7 +77,7 @@ async function createGroupTables(event, groupList) {
 function sendRefreshToken(data) {
   return new Promise((resolve, reject) => {
     notifyRenderer('refreshToken', {})
-    ipcMain.on('refreshTokenResult', (event,args) => {
+    ipcMain.on('refreshTokenResult', (event, args) => {
       resolve(args)
     })
   })
@@ -88,6 +88,7 @@ ipcMain.on('setGroupUser', async (event, args) => {
 })
 
 ipcMain.on('changeSessionTable', (event, args) => {
+  console.log('----changeSessionTable----', args)
   updateSessionToTable(args).then((res) => {
     if (res.type === 1) {
       sendSessionData()
@@ -100,6 +101,10 @@ ipcMain.on('changeSessionTable2', (event, args) => {
       sendSessionData()
     }
   })
+})
+//添加session表字段
+ipcMain.handle('addSessionColumn', async (event, args) => {
+  await addSessionColumn(args)
 })
 
 ipcMain.on('insertOrReplaceSessionToTable', (event, args) => {

@@ -255,29 +255,6 @@ const addFriendClcik = async (val, num) => {
 const addblackClick = async () => {
   moredrawer.value = false;
   addblack(); // 加入黑名单
-  // ElMessageBox.confirm("加入黑名单，你将不再收到对方消息", "加入黑名单", {
-  //   confirmButtonText: "确定",
-  //   cancelButtonText: "取消",
-  // }).then(async () => {
-  //   const userInfo = await getUserInfo();
-  //   const reData = {
-  //     userId: userInfo.id,
-  //     friendUserId: nowSession.value.thirdID,
-  //   };
-  //   const groupInfoObj = await useAsyncData("addBlackList", reData);
-  //   if (groupInfoObj.resultCode == 200) {
-  //     // 删除当前会话
-  //     ElMessage({
-  //       message: groupInfoObj.resultDesc,
-  //       type: "success",
-  //     });
-  //   } else {
-  //     ElMessage({
-  //       message: groupInfoObj.resultDesc,
-  //       type: "warning",
-  //     });
-  //   }
-  // });
 };
 // 举报
 const reportShow = ref(false);
