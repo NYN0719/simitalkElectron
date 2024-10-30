@@ -21,8 +21,10 @@ import {
   deleteSessionGroud,
   changeSessionTableDist,
 } from "@/common/utils/ipcRendererEvents.js";
+import useBlack from "@/hook/useBlack";
 
 const chatStore = useChatStore();
+const { addblack } = useBlack();
 const { ipcRenderer } = window.electron;
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
@@ -252,28 +254,30 @@ const addFriendClcik = async (val, num) => {
 // 黑名单
 const addblackClick = async () => {
   moredrawer.value = false;
-  ElMessageBox.confirm("加入黑名单，你将不再收到对方消息", "加入黑名单", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-  }).then(async () => {
-    const userInfo = await getUserInfo();
-    const reData = {
-      userId: userInfo.id,
-      friendUserId: nowSession.value.thirdID,
-    };
-    const groupInfoObj = await useAsyncData("addBlackList", reData);
-    if (groupInfoObj.resultCode == 200) {
-      ElMessage({
-        message: groupInfoObj.resultDesc,
-        type: "success",
-      });
-    } else {
-      ElMessage({
-        message: groupInfoObj.resultDesc,
-        type: "warning",
-      });
-    }
-  });
+  addblack(); // 加入黑名单
+  // ElMessageBox.confirm("加入黑名单，你将不再收到对方消息", "加入黑名单", {
+  //   confirmButtonText: "确定",
+  //   cancelButtonText: "取消",
+  // }).then(async () => {
+  //   const userInfo = await getUserInfo();
+  //   const reData = {
+  //     userId: userInfo.id,
+  //     friendUserId: nowSession.value.thirdID,
+  //   };
+  //   const groupInfoObj = await useAsyncData("addBlackList", reData);
+  //   if (groupInfoObj.resultCode == 200) {
+  //     // 删除当前会话
+  //     ElMessage({
+  //       message: groupInfoObj.resultDesc,
+  //       type: "success",
+  //     });
+  //   } else {
+  //     ElMessage({
+  //       message: groupInfoObj.resultDesc,
+  //       type: "warning",
+  //     });
+  //   }
+  // });
 };
 // 举报
 const reportShow = ref(false);
@@ -718,7 +722,6 @@ const deleteGrounp = () => {
           {{ moredrawerObj.isGroupMaster ? "解散群聊" : "退出群聊" }}
         </p>
         <p class="moredrawer-btn" @click="clearMsg()">清空聊天记录</p>
-       
       </div>
       <div class="moredrawer" v-else>
         <div class="groupNameClass">
