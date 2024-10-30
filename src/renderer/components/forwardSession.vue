@@ -161,7 +161,7 @@
   </div>
 </template>
 <script setup>
-import { ref, defineProps, defineEmits, computed, watchEffect } from "vue";
+import { ref, computed, watchEffect } from "vue";
 import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";

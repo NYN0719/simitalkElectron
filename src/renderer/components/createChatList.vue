@@ -1,5 +1,5 @@
 <script setup>
-import { ref, defineProps, defineEmits, computed } from "vue";
+import { ref, computed } from "vue";
 import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
@@ -412,7 +412,7 @@ const sendMsg = async (obj) => {
     margin-left: auto;
   }
 }
-::v-deep(.el-checkbox__label) {
+:deep(.el-checkbox__label) {
   display: flex !important;
   align-items: center !important;
   width: 100% !important;

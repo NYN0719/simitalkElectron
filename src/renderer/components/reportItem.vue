@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, defineProps, defineEmits } from "vue";
+import { ref, computed } from "vue";
 import { useAsyncData, uploadFile } from "@/api";
 import { ElMessage } from "element-plus";
 const props = defineProps({

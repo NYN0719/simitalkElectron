@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, defineProps, defineEmits } from "vue";
+import { ref, computed } from "vue";
 import { ElMessage } from "element-plus";
 import { getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";

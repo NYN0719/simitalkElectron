@@ -5,7 +5,6 @@ import {
   getCurrentInstance,
   watch,
   nextTick,
-  defineProps,
 } from "vue";
 import {
   sendMessage,

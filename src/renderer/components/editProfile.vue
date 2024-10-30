@@ -182,7 +182,7 @@
 </template>
 <!-- 编辑个人资料 -->
 <script setup>
-import { ref, defineProps, defineEmits, nextTick } from "vue";
+import { ref, nextTick } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, setState } from "@/store";
 import { ElMessage } from "element-plus";

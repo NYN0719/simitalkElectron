@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, defineEmits } from "vue";
+import { ref, computed } from "vue";
 import { formatTimestamp } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
 import { getState, getUserInfo } from "@/store";

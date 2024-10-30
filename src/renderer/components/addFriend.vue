@@ -1,6 +1,6 @@
 <!-- 添加好友 -->
 <script setup>
-import { ref, defineProps, defineEmits } from "vue";
+import { ref } from "vue";
 import { useAsyncData } from "@/api";
 import { getState } from "@/store";
 import { useChatStore } from "@/store/pinia";

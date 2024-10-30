@@ -1,6 +1,6 @@
 <!-- 群公告 -->
 <script setup>
-import { ref, defineProps, defineEmits } from "vue";
+import { ref } from "vue";
 import { useAsyncData } from "@/api";
 import moment from "moment";
 import { ElMessageBox } from "element-plus";
