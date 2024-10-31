@@ -1,6 +1,6 @@
 <!-- 判断是否登录 两个token是否失效， -->
 <script setup>
-import { ref, getCurrentInstance, reactive } from "vue";
+import { ref, getCurrentInstance, reactive, onMounted, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
 import { setState, getState } from "@/store";
 import init from "@/common/utils/init";
@@ -9,6 +9,27 @@ import sendCode from "@/components/sendCode.vue";
 import { useAsyncData } from "@/api";
 import { displacementEncrypt } from "@/common/utils/encrypt";
 import { md5 } from "js-md5";
+
+let documentClickEvt = function (event) {
+  console.log("xixixi", event.target.className);
+  if (event.target.className === "vue-country-name") {
+    schemaPopoverData.defaultVisible2 = false;
+  }
+};
+
+onMounted(() => {
+  setTimeout(() => {
+    document.documentElement.addEventListener("click", documentClickEvt, false);
+  }, 800);
+});
+
+onUnmounted(function () {
+  document.documentElement.removeEventListener(
+    "click",
+    documentClickEvt,
+    false
+  );
+});
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
