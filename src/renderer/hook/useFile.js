@@ -17,7 +17,7 @@ import {
 import { useChatStore } from "@/store/pinia";
 import { uploadFile } from "@/api";
 import { messageIdGenerator } from "@/common/utils/encrypt";
-
+import { formatBytes } from "@/common/utils";
 
 export default function useFile() {
     const chatStore = useChatStore();
@@ -55,7 +55,7 @@ export default function useFile() {
                 fileUrl: file.value.path,
                 fileType: getFileType(file.value.name),
                 fileSuffix: getFileSuffix(file.value.name),
-                fileSize: file.value.size,
+                fileSize: formatBytes(file.value.size),
                 // fileUrlCdn: userUploadFileObj.content.fileUrl,
                 fileUrlCdn: "", //暂时不使用cdn
             },
@@ -79,7 +79,7 @@ export default function useFile() {
                     fileUrlCdn: userUploadFileObj.content.fileUrl,
                     fileType: getFileType(file.value.name),
                     fileSuffix: getFileSuffix(file.value.name),
-                    fileSize: file.value.size,
+                    fileSize: formatBytes(file.value.size),
                 },
             };
             sendMessage(fileData);

@@ -301,6 +301,7 @@ const resgisInput = () => {
           v-model="schemaPopoverData.default"
           v-model:visible="schemaPopoverData.defaultVisible2"
           :use-chinese="true"
+          :sort="sort"
         >
           <button
             type="button"

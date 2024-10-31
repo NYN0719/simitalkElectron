@@ -438,7 +438,7 @@ watch(
                 {{ formatBytes(chatItem.fileSize) }}
               </p>
               <p class="filesize" v-else>
-                {{ formatBytes(chatItem.fileSize) }}
+                {{ chatItem.fileSize }}
               </p>
             </div>
           </div>
@@ -540,37 +540,37 @@ watch(
               <span v-else> {{ parsedData.quoteData?.File.fileName }}</span>
             </p>
             <img
-                v-if="parsedData.quoteData?.File.type == 0"
+                v-if="parsedData.quoteData?.File.type == 0 && chatItem.qutamsg != '该消息可能被删除或撤回'"
                 src="../assets/images/filetype/filetype_0.png"
                 alt=""
               />
               <img
-                v-if="parsedData.quoteData?.File.type == 1"
+                v-if="parsedData.quoteData?.File.type == 1 && chatItem.qutamsg != '该消息可能被删除或撤回'"
                 src="../assets/images/filetype/filetype_1.png"
                 alt=""
               />
               <img
-                v-if="parsedData.quoteData?.File.type == 2"
+                v-if="parsedData.quoteData?.File.type == 2 && chatItem.qutamsg != '该消息可能被删除或撤回'"
                 src="../assets/images/filetype/filetype_2.png"
                 alt=""
               />
               <img
-                v-if="parsedData.quoteData?.File.type == 3"
+                v-if="parsedData.quoteData?.File.type == 3 && chatItem.qutamsg != '该消息可能被删除或撤回'"
                 src="../assets/images/filetype/filetype_3.png"
                 alt=""
               />
               <img
-                v-if="parsedData.quoteData?.File.type == 4"
+                v-if="parsedData.quoteData?.File.type == 4 && chatItem.qutamsg != '该消息可能被删除或撤回'"
                 src="../assets/images/filetype/filetype_4.png"
                 alt=""
               />
               <img
-                v-if="parsedData.quoteData?.File.type == 5"
+                v-if="parsedData.quoteData?.File.type == 5 && chatItem.qutamsg != '该消息可能被删除或撤回'"
                 src="../assets/images/filetype/filetype_5.png"
                 alt=""
               />
               <img
-                v-if="parsedData.quoteData?.File.type == 6"
+                v-if="parsedData.quoteData?.File.type == 6 && chatItem.qutamsg != '该消息可能被删除或撤回'"
                 src="../assets/images/filetype/filetype_6.png"
                 alt=""
               />
