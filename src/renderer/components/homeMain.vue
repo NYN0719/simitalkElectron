@@ -648,12 +648,12 @@ const deleteGrounp = () => {
               </div>
               <img src="../assets/images/icon_arrow.png" alt="" />
             </div>
-            <div @click="addblackClick" v-if="nowSession.thirdType !== 1">
+            <!-- <div @click="addblackClick" v-if="nowSession.thirdType !== 1">
               <div>
                 <p class="top-box-title">黑名单</p>
               </div>
               <img src="../assets/images/icon_arrow.png" alt="" />
-            </div>
+            </div> -->
           </div>
           <div class="moredrawer-top-box">
             <div>
