@@ -31,10 +31,19 @@ let schemaPopoverData = reactive({
   defaultVisible2: false,
 });
 
-const sort = (country) => {
-  console.log(country);
-  if (["cn", "tw", "hk"].includes(country.iso2)) {
-    return -1;
+const sort = (a, b) => {
+  const topCountries = ["cn", "hk", "tw"];
+  const aIndex = topCountries.indexOf(a.iso2);
+  const bIndex = topCountries.indexOf(b.iso2);
+  // 优先处理前三名
+  if (aIndex !== -1 && bIndex !== -1) {
+    return aIndex - bIndex; // 前三名按顺序排列
+  } else if (aIndex !== -1) {
+    return -1; // a 在前三名，b 不在
+  } else if (bIndex !== -1) {
+    return 1; // b 在前三名，a 不在
+  } else {
+    // return a.name.localeCompare(b.name); // 其余国家按名称排序
   }
 };
 // 手机未注册弹窗展示内容
