@@ -385,7 +385,7 @@ watch(
             </div>
             <div class="content-file-info">
               <p class="filename">{{ formatString(chatItem.fileName, 20) }}</p>
-              <p class="filesize">{{ formatBytes(chatItem.fileSize) }}</p>
+              <p class="filesize">{{ chatItem.fileSize }}</p>
             </div>
           </div>
           <!-- 文件消息 自己发送 -->
@@ -528,7 +528,7 @@ watch(
 
           <!-- 文件 -->
           <div
-            class="qutedata"
+            class="qutedata disAc"
             v-else-if="parsedData.quoteData?.messageType == 5"
             @click="downloadQutaData(parsedData.quoteData)"
           >
@@ -537,8 +537,12 @@ watch(
               <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
                 chatItem.qutamsg
               }}</span>
-              <span v-else>【文件】</span>
+              <span v-else> {{ parsedData.quoteData?.File.fileName }}</span>
             </p>
+            <img
+                src="../assets/images/filetype/filetype_5.png"
+                alt=""
+              />
           </div>
           <!-- 图片 -->
           <div
@@ -648,6 +652,16 @@ watch(
   </div>
 </template>
 <style scoped lang="less">
+.disAc{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  img{
+    width: 35px;
+    height: 46px;
+    margin-left: 10px;
+  }
+}
 :deep(.el-loading-spinner) {
   font-size: 10px; /* 将 30px 替换为你想要的大小 */
 }
