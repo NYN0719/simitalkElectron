@@ -88,7 +88,6 @@ ipcMain.on('setGroupUser', async (event, args) => {
 })
 
 ipcMain.on('changeSessionTable', (event, args) => {
-  console.log('----changeSessionTable----', args)
   updateSessionToTable(args).then((res) => {
     if (res.type === 1) {
       sendSessionData()

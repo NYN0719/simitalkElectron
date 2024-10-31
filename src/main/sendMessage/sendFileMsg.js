@@ -1,7 +1,7 @@
 import { store } from '../ele-store'
 import { sendMsg } from '../socket/index.js'
 import { insertChatToTable, updateChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
+import { insertGroupChatToTable, updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { updateSessionToTableMain } from '../handleMessage/session'
 import { notifyRenderer } from '../ipcMainEvents'
 
@@ -52,7 +52,12 @@ async function sendFileMsg(data) {
     filePayCurrency: '',
     fileUrlCdn: data.messageBody.fileUrlCdn
   })
-  await updateChatToTable(data.targetID, { clientMsgID: data.messageBody.clientMessageId, msgContent })
+  if (data.chartType === 0) {
+    await updateChatToTable(data.targetID, { clientMsgID: data.messageBody.clientMessageId, msgContent })
+  } else if (data.chartType === 1) {
+    await updateGroupChatToTable(data.targetID, { clientMsgID: data.messageBody.clientMessageId, msgContent })
+  }
+
   notifyRenderer('renderChatPage', { targetID: data.targetID })
   const socketMsg = getFileMsg(data)
   sendMsg(socketMsg)

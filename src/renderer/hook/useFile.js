@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-10-29 16:03:37
+ * @LastEditTime: 2024-10-31 17:53:46
  * @LastEditors: MacBookPro.lan
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -30,6 +30,7 @@ export default function useFile() {
     const nowSession = computed(() => {
         return ref(chatStore.nowSession).value;
     });
+    console.log('nowSession', nowSession.value);
     const selectAndSendFile = async () => {
         loading.value = true;
         if (fileMessage.value) {
