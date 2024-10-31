@@ -53,6 +53,11 @@ const onLogin = async () => {
     $message.error("手机号格式不正确，请重新输入！");
     return;
   }
+  if (!loginPassword.value) {
+    //判断手机号是否合法
+    $message.error("请输入密码");
+    return;
+  }
   loading.value = true;
   const reData = {
     userName: displacementEncrypt(loginUsername.value),
