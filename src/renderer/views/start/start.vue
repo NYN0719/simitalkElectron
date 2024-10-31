@@ -31,6 +31,12 @@ let schemaPopoverData = reactive({
   defaultVisible2: false,
 });
 
+const sort = (country) => {
+  console.log(country);
+  if (["cn", "tw", "hk"].includes(country.iso2)) {
+    return -1;
+  }
+};
 // 手机未注册弹窗展示内容
 const popupData = ref({
   popupTitle: "手机号未注册",
@@ -62,7 +68,7 @@ const onLogin = async () => {
     userName: displacementEncrypt(String(loginUsername.value)),
     password: md5(loginPassword.value),
     deviceType: 2,
-    countryCode:schemaPopoverData.default
+    countryCode: schemaPopoverData.default,
   };
   let loginObj = await useAsyncData("userLoginByChainless", reData);
   if (loginObj.resultCode == "345") {
@@ -114,7 +120,7 @@ const onSignup = async () => {
   }
   loading.value = true;
   const reData = {
-    countryCode:schemaPopoverData.default,
+    countryCode: schemaPopoverData.default,
     userAccount: displacementEncrypt(String(signupUsername.value)),
     userPassWord: md5(signupPassword.value),
     smsCode: signupCode.value,
@@ -166,7 +172,7 @@ const gotoForgot = () => {
 };
 const goRotate = () => {
   isRotate.value = true;
-  schemaPopoverData.default= '86'
+  schemaPopoverData.default = "86";
   setTimeout(() => {
     isRotate.value = false;
   }, 300);
@@ -197,13 +203,12 @@ const quickLogin = (phone) => {
   privacyCheck.value = true;
   onLogin();
 };
-const validateInput = ()=>{
-  loginUsername.value = loginUsername.value.replace(/[^0-9]/g, '')
-}
-const resgisInput = ()=>{
-  signupUsername.value = signupUsername.value.replace(/[^0-9]/g, '')
-}
-
+const validateInput = () => {
+  loginUsername.value = loginUsername.value.replace(/[^0-9]/g, "");
+};
+const resgisInput = () => {
+  signupUsername.value = signupUsername.value.replace(/[^0-9]/g, "");
+};
 </script>
 <template>
   <div class="start" :class="{ 'show-login': showLogin }">
@@ -219,17 +224,23 @@ const resgisInput = ()=>{
           v-model="schemaPopoverData.default"
           v-model:visible="schemaPopoverData.defaultVisible2"
           :use-chinese="true"
+          :sort="sort"
         >
           <div>
             <button
-            type="button"
-            @click="schemaPopoverData.defaultVisible2 =!schemaPopoverData.defaultVisible2"
-            class="btn-popover"
-          >
-            +{{ schemaPopoverData.default }}
-            <el-icon v-if="schemaPopoverData.defaultVisible2"><ArrowUp /></el-icon>
-            <el-icon v-else><ArrowDown /></el-icon>
-          </button>
+              type="button"
+              @click="
+                schemaPopoverData.defaultVisible2 =
+                  !schemaPopoverData.defaultVisible2
+              "
+              class="btn-popover"
+            >
+              +{{ schemaPopoverData.default }}
+              <el-icon v-if="schemaPopoverData.defaultVisible2"
+                ><ArrowUp
+              /></el-icon>
+              <el-icon v-else><ArrowDown /></el-icon>
+            </button>
           </div>
         </vue3-country-intl>
         <p class="box-title">账号登录</p>
@@ -284,11 +295,16 @@ const resgisInput = ()=>{
         >
           <button
             type="button"
-            @click.stop="schemaPopoverData.defaultVisible2 = !schemaPopoverData.defaultVisible2"
+            @click.stop="
+              schemaPopoverData.defaultVisible2 =
+                !schemaPopoverData.defaultVisible2
+            "
             class="btn-popover"
           >
             +{{ schemaPopoverData.default }}
-            <el-icon v-if="schemaPopoverData.defaultVisible2"><ArrowUp /></el-icon>
+            <el-icon v-if="schemaPopoverData.defaultVisible2"
+              ><ArrowUp
+            /></el-icon>
             <el-icon v-else><ArrowDown /></el-icon>
           </button>
         </vue3-country-intl>
@@ -345,7 +361,12 @@ const resgisInput = ()=>{
         <p class="box-title">忘记密码</p>
       </div>
     </div>
-    <el-dialog v-model="dialogVisible" :title="popupData.popupTitle" style="width: 30%;" center>
+    <el-dialog
+      v-model="dialogVisible"
+      :title="popupData.popupTitle"
+      style="width: 30%"
+      center
+    >
       <span>{{ popupData.popupMessage }}</span>
       <template #footer>
         <div class="dialog-footer">
@@ -366,7 +387,6 @@ const resgisInput = ()=>{
   width: 310px !important;
   margin-top: 10px !important;
   margin-left: 10px !important;
-
 }
 
 .vue-country-list-wrap {
@@ -574,14 +594,14 @@ const resgisInput = ()=>{
   background-color: #3d8af5 !important;
 }
 /* 对于 Chrome, Safari 和 Edge */
-input[type=number]::-webkit-inner-spin-button,
-input[type=number]::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 /* 对于 Firefox */
-input[type=number] {
-    -moz-appearance: textfield;
+input[type="number"] {
+  -moz-appearance: textfield;
 }
 </style>
