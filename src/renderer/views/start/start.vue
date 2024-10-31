@@ -47,10 +47,9 @@ const onLogin = async () => {
     $message.error("请勾选隐私协议和用户协议");
     return;
   }
-  const phoneNumberRegex = /^\d{10,12}$/;
-  if (!phoneNumberRegex.test(loginUsername.value)) {
+  if (!loginUsername.value) {
     //判断手机号是否合法
-    $message.error("手机号格式不正确，请重新输入！");
+    $message.error("请输入手机号！");
     return;
   }
   if (!loginPassword.value) {
@@ -60,7 +59,7 @@ const onLogin = async () => {
   }
   loading.value = true;
   const reData = {
-    userName: displacementEncrypt(loginUsername.value),
+    userName: displacementEncrypt(String(loginUsername.value)),
     password: md5(loginPassword.value),
     deviceType: 2,
     countryCode:schemaPopoverData.default
@@ -98,10 +97,9 @@ const onSignup = async () => {
     $message.error("请勾选隐私协议和用户协议");
     return;
   }
-  const phoneNumberRegex = /^\d{10,12}$/;
-  if (!phoneNumberRegex.test(signupUsername.value)) {
+  if (!signupUsername.value) {
     //判断手机号是否合法
-    $message.error("手机号格式不正确，请重新输入！");
+    $message.error("请输入手机号！");
     return;
   }
   if (signupCode.value.length !== 6) {
@@ -117,7 +115,7 @@ const onSignup = async () => {
   loading.value = true;
   const reData = {
     countryCode:schemaPopoverData.default,
-    userAccount: displacementEncrypt(signupUsername.value),
+    userAccount: displacementEncrypt(String(signupUsername.value)),
     userPassWord: md5(signupPassword.value),
     smsCode: signupCode.value,
     deviceType: 2,
@@ -199,6 +197,13 @@ const quickLogin = (phone) => {
   privacyCheck.value = true;
   onLogin();
 };
+const validateInput = ()=>{
+  loginUsername.value = loginUsername.value.replace(/[^0-9]/g, '')
+}
+const resgisInput = ()=>{
+  signupUsername.value = signupUsername.value.replace(/[^0-9]/g, '')
+}
+
 </script>
 <template>
   <div class="start" :class="{ 'show-login': showLogin }">
@@ -233,6 +238,7 @@ const quickLogin = (phone) => {
           placeholder="账号"
           v-model="loginUsername"
           class="accountNumber"
+          @input="validateInput"
         />
         <input
           type="password"
@@ -289,13 +295,14 @@ const quickLogin = (phone) => {
         <p class="box-title">注册账号</p>
         <input
           type="text"
+          @input="resgisInput"
           placeholder="请输入手机号"
           v-model="signupUsername"
           class="accountNumber"
         />
         <div class="input-box">
           <input
-            type="text"
+            type="number"
             max="6"
             placeholder="请输入验证码"
             v-model="signupCode"
@@ -565,5 +572,16 @@ const quickLogin = (phone) => {
 }
 .vue-country-item:hover {
   background-color: #3d8af5 !important;
+}
+/* 对于 Chrome, Safari 和 Edge */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* 对于 Firefox */
+input[type=number] {
+    -moz-appearance: textfield;
 }
 </style>

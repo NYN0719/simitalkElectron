@@ -195,6 +195,7 @@ export default function useFile() {
         selectAndSendFile,
         cancelSendFile,
         handleFileChange,
-        triggerFileInput
+        triggerFileInput,
+        getFileType
     }
 }

@@ -33,6 +33,8 @@ const {
   cancelSendFile,
   handleFileChange,
   triggerFileInput,
+  file,
+  getFileType
 } = useFile();
 const props = defineProps({
   groupDetail: {

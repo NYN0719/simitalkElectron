@@ -468,13 +468,14 @@ const deleteGrounp = () => {
           <div class="disFix">
             <p class="main-box-top-title" @click="showMore">
               {{ nowSession.sessionName }}
+              <span  v-if="nowSession.thirdType === 1 && groundList?.length > 0">({{ groundList.length }})</span>
             </p>
-            <p
+            <!-- <p
               class="main-box-top-count"
               v-if="nowSession.thirdType === 1 && groundList?.length > 0"
             >
               （{{ groundList.length }}）
-            </p>
+            </p> -->
             <img
               src="../assets/images/icon_more.png"
               alt=""
@@ -853,6 +854,7 @@ const deleteGrounp = () => {
         .main-box-top-count {
           font-weight: 500;
           font-size: 17px;
+          
           color: #1a1a1a;
         }
 

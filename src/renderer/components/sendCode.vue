@@ -7,9 +7,8 @@ const props = defineProps(['phone', 'type', 'countryCode'])
 const btnText = ref('发送验证码')
 const isDisabled = ref(false)
 const sendCode = async () => {
-	const phoneNumberRegex = /^\d{10,12}$/
-	if (phoneNumberRegex.test(props.phone)) {
-		countdown(10)
+	if (props.phone) {
+		countdown(60)
 		const reData = {
 			type: props.type,
 			countryCode: props.countryCode,
