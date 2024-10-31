@@ -155,7 +155,7 @@ class QuoteMsg extends BaseMsg {
                     localFileName: fileURL,
                     fileSize,
                     isDownload: false,
-                    type: 0,
+                    type:fileType ,
                     uri: fileUrlCdn ? fileUrlCdn : fileURL,
                 }
             }
