@@ -12,9 +12,11 @@ import { md5 } from "js-md5";
 
 let documentClickEvt = function (event) {
   console.log("xixixi", event.target.className);
-  if (event.target.className === "vue-country-name") {
-    schemaPopoverData.defaultVisible2 = false;
-  }
+  setTimeout(() => {
+    if (event.target.className !== "btn-popover" && event.target.className !== "search-input") {
+      schemaPopoverData.defaultVisible2 = false;
+    }
+  }, 100);
 };
 
 onMounted(() => {
