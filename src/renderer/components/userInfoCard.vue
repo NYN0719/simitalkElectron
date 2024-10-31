@@ -17,6 +17,7 @@ const toggleMarkNameInput = async (event) => {
 
 const updateFriendMarkName = async () => {
   const userInfo = await getUserInfo();
+  console.log('userInfo',userInfo)
   const reData = {
     userId: userInfo.id,
     friendUserId: userInfoCardObj.value.userInfo.userId,
@@ -132,7 +133,8 @@ const addFriendSend = async () => {
               {{ `昵称：${userInfoCardObj.userInfo.userNick}` }}
             </p> -->
             <p class="userinfo-text">
-              {{ `SimiTalk：${userInfoCardObj.userInfo.userCode}` }}
+              {{ userInfoCardObj.userInfo }}
+              {{ `CID:${userInfoCardObj.userInfo.userCode}` }}
             </p>
             <p class="userinfo-text" v-if="userInfoCardObj.userInfo.userSign">
               {{ `个性签名：${userInfoCardObj.userInfo.userSign}` }}
