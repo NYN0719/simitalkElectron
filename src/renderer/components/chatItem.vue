@@ -540,7 +540,38 @@ watch(
               <span v-else> {{ parsedData.quoteData?.File.fileName }}</span>
             </p>
             <img
+                v-if="parsedData.quoteData?.File.type == 0"
+                src="../assets/images/filetype/filetype_0.png"
+                alt=""
+              />
+              <img
+                v-if="parsedData.quoteData?.File.type == 1"
+                src="../assets/images/filetype/filetype_1.png"
+                alt=""
+              />
+              <img
+                v-if="parsedData.quoteData?.File.type == 2"
+                src="../assets/images/filetype/filetype_2.png"
+                alt=""
+              />
+              <img
+                v-if="parsedData.quoteData?.File.type == 3"
+                src="../assets/images/filetype/filetype_3.png"
+                alt=""
+              />
+              <img
+                v-if="parsedData.quoteData?.File.type == 4"
+                src="../assets/images/filetype/filetype_4.png"
+                alt=""
+              />
+              <img
+                v-if="parsedData.quoteData?.File.type == 5"
                 src="../assets/images/filetype/filetype_5.png"
+                alt=""
+              />
+              <img
+                v-if="parsedData.quoteData?.File.type == 6"
+                src="../assets/images/filetype/filetype_6.png"
                 alt=""
               />
           </div>
