@@ -62,6 +62,7 @@ class ImageMsg extends BaseMsg {
 class FileMsg extends BaseMsg {
     messageType = 5;
     constructor(data) {
+        console.log('---data---',data)
         super(data)
         // msgContent 是字符串需要格式化一下
         data.msgContent = JSON.parse(data.msgContent);
@@ -73,7 +74,7 @@ class FileMsg extends BaseMsg {
             //文件下载地址
             fileSuffix: data.msgContent.fileSuffix,
             // 文件的本地地址
-            fileUrlCdn: data.msgContent.fileUrlCdn,
+            fileUrlCdn: data.msgContent.fileUrlCdn||data.msgContent.fileURL ,
             fileIcon: '',
             fileType: data.msgContent.fileType,
             fileState: data.msgContent.fileState,
@@ -181,6 +182,7 @@ class MessageManager {
     message = null;
     //发送消息
     sendMessage(message) {
+        console.log('--message--',message)
         if (message) {
             sendMessage(message)
         } else {
