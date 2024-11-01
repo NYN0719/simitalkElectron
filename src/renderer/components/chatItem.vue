@@ -385,7 +385,12 @@ watch(
             </div>
             <div class="content-file-info">
               <p class="filename">{{ formatString(chatItem.fileName, 20) }}</p>
-              <p class="filesize">{{ chatItem.fileSize }}</p>
+              <p class="filesize" v-if="Number(chatItem.fileSize) > 0">
+                {{ formatBytes(chatItem.fileSize) }}
+              </p>
+              <p class="filesize" v-else>
+                {{ chatItem.fileSize }}
+              </p>
             </div>
           </div>
           <!-- 文件消息 自己发送 -->
@@ -586,7 +591,7 @@ watch(
                 :src="parsedData.quoteData?.originalURL"
                 fit="cover"
                 class="content-img"
-                @click="showImg(parsedData.localUrl)"
+                @click="showImg(parsedData.quoteData?.file.localFileName || parsedData.localUrl)"
                 style="width: 50px; height: 50px"
                 lazy
               />
