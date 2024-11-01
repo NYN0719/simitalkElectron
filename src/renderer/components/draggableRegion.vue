@@ -437,13 +437,13 @@ const editProfileShow = ref(false)
   }
   .menu-drawer {
     .userinfo {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      width: 100%;
+      // display: flex;
+      // flex-direction: column;
+      // align-items: flex-start;
+      // justify-content: center;
+      // width: 300px;
       border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-      box-sizing: border-box;
+      // box-sizing: border-box;
       padding: 16px;
       .img-head {
         width: 60px;
@@ -456,6 +456,7 @@ const editProfileShow = ref(false)
         font-size: 15px;
         margin-top: 16px;
         white-space: pre-wrap;
+        overflow-wrap: break-word; /* 强制长单词换行 */
         line-height: 1.5;
       }
     }
@@ -525,9 +526,8 @@ const editProfileShow = ref(false)
   flex: 0 0 auto;
   }
 }
-</style>
-<style>
-.el-drawer__body {
+::v-deep .el-drawer__body {
   padding: 0 !important;
 }
+
 </style>

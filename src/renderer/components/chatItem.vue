@@ -75,7 +75,7 @@ const showMenu = (event, item) => {
   chatStore.setChatItem(item);
   chatStore.setContextMenu({
     show: true,
-    x: event.pageX,
+    x: event.pageX-50,
     y: event.pageY,
   });
 };
@@ -280,8 +280,9 @@ watch(
               chatItem.msgType === 0 &&
               chatItem.msgBelong === 0
             "
-            v-html="chatItem.msgContent"
-          ></p>
+          >
+          {{chatItem.msgContent  }}
+        </p>
           <p
             class="content-text"
             v-if="
