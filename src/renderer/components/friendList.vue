@@ -345,9 +345,9 @@ function addFriendClick(){
                 {{ `昵称：${selectedfriend.userNick}` }}
               </p>
               <p class="friend-info-text">
-                {{ `SimiTalk：${selectedfriend.userCode}` }}
+                {{ `CID：${selectedfriend.userName}` }}
                 <el-icon
-                  @click="copyOrderNumber(selectedfriend.userCode)"
+                  @click="copyOrderNumber(selectedfriend.userName)"
                   style="cursor: pointer"
                   ><CopyDocument
                 /></el-icon>

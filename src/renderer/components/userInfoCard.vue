@@ -129,12 +129,8 @@ const addFriendSend = async () => {
                 userInfoCardObj.userInfo.userNick
               }}
             </p>
-            <!-- <p class="userinfo-text">
-              {{ `昵称：${userInfoCardObj.userInfo.userNick}` }}
-            </p> -->
             <p class="userinfo-text">
-              {{ userInfoCardObj.userInfo }}
-              {{ `CID:${userInfoCardObj.userInfo.userCode}` }}
+              {{ `CID:${userInfoCardObj.userInfo.userName}` }}
             </p>
             <p class="userinfo-text" v-if="userInfoCardObj.userInfo.userSign">
               {{ `个性签名：${userInfoCardObj.userInfo.userSign}` }}
@@ -143,18 +139,19 @@ const addFriendSend = async () => {
         </li>
         <li v-if="userInfoCardObj.userInfo.isFriend">
           <p class="userinfo-title">备注</p>
-          <el-input
+          <!-- <el-input
             v-model="userInfoCardObj.userInfo.markName"
             placeholder="请输入备注"
             class="remark-input"
             v-if="inputMarkName"
             @blur="updateFriendMarkName"
-          />
-          <p class="userinfo-value" v-else @dblclick="toggleMarkNameInput">
+          /> -->
+          <!-- v-else -->
+          <p class="userinfo-value">
             <span v-if="userInfoCardObj.userInfo.markName">{{
               userInfoCardObj.userInfo.markName
             }}</span>
-            <span class="mark" v-else>添加备注名</span>
+            <!-- <span class="mark" v-else>添加备注名</span> -->
           </p>
         </li>
         <!-- <li v-if="userInfoCardObj.userInfo.isFriend">
