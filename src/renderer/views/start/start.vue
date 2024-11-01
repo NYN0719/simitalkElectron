@@ -10,8 +10,8 @@ import { useAsyncData } from "@/api";
 import { displacementEncrypt } from "@/common/utils/encrypt";
 import { md5 } from "js-md5";
 
+// 国旗问题
 let documentClickEvt = function (event) {
-  console.log("xixixi", event.target.className);
   setTimeout(() => {
     if (event.target.className !== "btn-popover" && event.target.className !== "search-input") {
       schemaPopoverData.defaultVisible2 = false;

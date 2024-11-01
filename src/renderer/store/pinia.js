@@ -56,6 +56,7 @@ export const useChatStore = defineStore({
       this.sessionList = list;
     },
     setChatList(list) {
+
       // 如果返回的消息类型🈶换行需把*\n转为换行标签
       const msgMap = new Map();
       // 遍历 list，填充 msgMap
@@ -97,12 +98,14 @@ export const useChatStore = defineStore({
           ele.qutamsg = "该消息可能被删除或撤回"; // 直接赋值
         }
       });
+      console.log('this.chatList', list)
       this.chatList = list;
     },
     setNowSession(item) {
       this.nowSession = item;
     },
     setNowGroup(item) {
+      console.log('setNowGroup', item)
       this.nowGroup = item;
     },
     setNavInd(ind) {
