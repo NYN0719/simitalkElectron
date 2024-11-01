@@ -280,9 +280,8 @@ watch(
               chatItem.msgType === 0 &&
               chatItem.msgBelong === 0
             "
-          >
-          {{chatItem.msgContent}}
-        </p>
+      
+          >{{ chatItem.msgContent }}</p>
           <p
             class="content-text"
             v-if="
