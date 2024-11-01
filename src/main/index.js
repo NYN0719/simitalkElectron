@@ -97,13 +97,13 @@ function downloadTrayIcon() {
 		if (!fs.existsSync(downloadDir)) {
 			fs.mkdirSync(downloadDir, { recursive: true });
 		}
-		const fileName = 'icon_tray.png';
+		const fileName = 'icon_tray.png2';
 		const savePath = join(downloadDir, fileName);
 		if (fs.existsSync(savePath)) {
 			resolve(savePath)
 		} else {
 			const file = fs.createWriteStream(savePath);
-			const request = https.get('https://secretchat-test-us-west-1.s3.us-west-1.amazonaws.com/im-images/2024-06-19/1718784765815-Clogo20.png', response => {
+			const request = https.get('https://dcdn.clchatzts.top/n/cnv0rhttwcqq/b/bucket-im-test/o/im-images/2024-11-01/1730457480182-simi-Talk-icon20-1.png', response => {
 				response.pipe(file);
 				file.on('finish', () => {
 					file.close(() => {
