@@ -50,7 +50,11 @@ const copy = async () => {
 };
 
 const forward = () => {
-  chatStore.setForwardText(chatItemObj.value)
+  if(chatItemObj.value.msgType == 5 && chatItemObj.value.fileState !== 1){
+    $message.error('请下载后在转发');
+  }else{
+    chatStore.setForwardText(chatItemObj.value)
+  }
   hideMenu();
 };
 
