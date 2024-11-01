@@ -13,7 +13,10 @@ import { md5 } from "js-md5";
 // 国旗问题
 let documentClickEvt = function (event) {
   setTimeout(() => {
-    if (event.target.className !== "btn-popover" && event.target.className !== "search-input") {
+    if (
+      event.target.className !== "btn-popover" &&
+      event.target.className !== "search-input"
+    ) {
       schemaPopoverData.defaultVisible2 = false;
     }
   }, 100);
@@ -54,6 +57,14 @@ let schemaPopoverData = reactive({
   defaultVisible2: false,
 });
 
+
+const openUserService = async () => {
+  await window.api.openExternal('https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_service_agreement.html')
+}
+
+const openPrivacyPolicy = async () => {
+  await window.api.openExternal('https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_privacy_policy.html')
+}
 const sort = (a, b) => {
   const topCountries = ["cn", "hk", "tw"];
   const aIndex = topCountries.indexOf(a.iso2);
@@ -305,8 +316,9 @@ const resgisInput = () => {
             v-else
             ><CircleCheck
           /></el-icon>
-          <span
-            >我已阅读并同意SimiTalk《用户服务协议》《隐私政策》并清楚的了解SimiTalk的使用条例</span
+          <span>我已阅读并同意SimiTalk<span class="user-service" @click="openUserService">《用户服务协议》</span>
+            <span class="privacy-policy" @click="openPrivacyPolicy">《隐私政策》</span
+            >并清楚的了解SimiTalk的使用条例</span
           >
         </p>
       </div>
@@ -419,6 +431,10 @@ const resgisInput = () => {
   overflow-x: hidden !important;
 }
 .start {
+   .user-service, .privacy-policy {
+      color: #3d8af5;
+      cursor: pointer;
+   }
   .vue-country-item.selected {
     background-color: #3d8af5;
   }

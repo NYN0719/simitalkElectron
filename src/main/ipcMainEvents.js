@@ -1,4 +1,4 @@
-import { app, dialog, ipcMain } from 'electron'
+import { app, dialog, ipcMain,shell } from 'electron'
 import path from 'path'
 import fs from 'fs'
 import https from 'https'
@@ -128,6 +128,10 @@ ipcMain.handle('save-image-by-base64', async (event, base64) => {
   return reData
 });
 
+ // 监听来自渲染进程的 'open-external' 事件
+ ipcMain.handle('open-external', (event, url) => {
+  shell.openExternal(url);
+});
 ipcMain.handle('request-image-base64', (event, imagePath) => {
 
   function getMimeType(imagePath) {

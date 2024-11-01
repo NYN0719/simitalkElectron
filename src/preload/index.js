@@ -20,7 +20,10 @@ const api = {
   saveImageByBase64: (base64) => ipcRenderer.invoke('save-image-by-base64', base64),
   downloadChatFile: (item) => ipcRenderer.invoke('download-chat-file', item),
   screenshots: () => ipcRenderer.invoke('screenshots'),
-  getImageBase64: (imagePath) => ipcRenderer.invoke('request-image-base64', imagePath)
+  getImageBase64: (imagePath) => ipcRenderer.invoke('request-image-base64', imagePath),
+  openExternal: (url) => {
+    return ipcRenderer.invoke('open-external', url);
+  }
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to
