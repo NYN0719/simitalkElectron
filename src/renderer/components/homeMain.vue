@@ -550,7 +550,7 @@ const deleteGrounp = () => {
               @click.stop="showCard($event, item.userId)"
             >
               <img :src="item.userHeadUrl" alt="" />
-              <span>{{ item.userNick }}</span>
+              <span> {{ item.userMarkName || item.userNick }}</span>
             </li>
             <!-- isGroupMaster是否群主 -->
             <!-- groupUserReport 是否需要审核 -->
