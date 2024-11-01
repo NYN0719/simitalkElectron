@@ -228,13 +228,6 @@ const checkToken = async () => {
   }
 };
 checkToken();
-
-const quickLogin = (phone) => {
-  loginUsername.value = phone;
-  loginPassword.value = "";
-  privacyCheck.value = true;
-  onLogin();
-};
 const validateInput = () => {
   loginUsername.value = loginUsername.value.replace(/[^0-9]/g, "");
 };
@@ -246,7 +239,7 @@ const resgisInput = () => {
   <div class="start" :class="{ 'show-login': showLogin }">
     <div class="start-content">
       <img src="@/assets/images/logo.png" alt="" class="logo" />
-      <p class="app-slogan" @click="quickLogin()">私聊不存储用户数据</p>
+      <p class="app-slogan">私聊不存储用户数据</p>
     </div>
     <div class="login-area" :class="{ rotate: isRotate }">
       <div class="box" v-if="tabBar === 1">
