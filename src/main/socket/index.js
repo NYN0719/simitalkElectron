@@ -130,7 +130,6 @@ function online() {
 
 //下线
 function Offline() {
-	console.log(`xia xian le `)
 	const data = {
 		objectType: 6,
 		userId: store.get(`state.userInfo.id`),

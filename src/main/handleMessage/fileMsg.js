@@ -16,7 +16,6 @@ async function handleFileMessage(msgItem) {
 			msgType: msgItem.messageType,
 			msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
 			msgTime: msgItem.msgTime,
-			// fileType: msgItem.messageBody.fileType,
       msgContent:JSON.stringify({
         fileURL: msgItem.messageBody.fileUrl,
         fileName: msgItem.messageBody.fileName,
@@ -52,7 +51,7 @@ async function handleFileMessage(msgItem) {
 			msgType: msgItem.messageType,
 			msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
 			msgTime: msgItem.msgTime,
-			fileType: msgItem.messageBody.fileType,
+			// fileType: msgItem.messageBody.fileType,
 			msgContent:JSON.stringify({
         fileURL: msgItem.messageBody.fileUrl,
         fileName: fileName,
