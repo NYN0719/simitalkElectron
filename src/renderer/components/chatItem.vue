@@ -281,7 +281,7 @@ watch(
               chatItem.msgBelong === 0
             "
           >
-          {{chatItem.msgContent  }}
+          {{chatItem.msgContent}}
         </p>
           <p
             class="content-text"

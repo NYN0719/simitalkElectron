@@ -34,13 +34,14 @@ const {
   handleFileChange,
   triggerFileInput,
   file,
-  getFileType
+  getFileType,
 } = useFile();
 const props = defineProps({
   groupDetail: {
     type: Object,
   },
 });
+const textarea1 = ref(null);
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
 });
@@ -164,10 +165,11 @@ const sendContent = async () => {
         //发送引用消息
         sendQuoteMessage(nowSession.value, messages[i]);
       } else {
+        console.log('textarea1.value',textarea1.value);
         const sendData = {
           messageType: 0,
           chartType: nowSession.value.thirdType,
-          msgContent: messages[i].content,
+          msgContent: textarea1.value,
           groupId: nowSession.value.thirdID,
           targetID: nowSession.value.thirdID,
           disturbSetting: nowSession.value.disturbSetting,
@@ -376,6 +378,14 @@ const parsedData = computed(() => {
         class="editormain"
         :style="{ height: quoteObj.msgContent ? '64px' : '110px' }"
       ></div>
+
+      <el-input
+        type="textarea"
+        autosize
+        placeholder="请输入内容"
+        v-model="textarea1"
+      >
+      </el-input>
       <div class="quoteClass" v-if="quoteObj.msgContent">
         <div class="quoteClassName"></div>
         <div class="quoteClassMsg">
