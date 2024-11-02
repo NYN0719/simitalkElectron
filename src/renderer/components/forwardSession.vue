@@ -326,10 +326,10 @@ const submit = async () => {
       data.chartType = 1;
       data.targetID = ele.id;
     }
-    console.log('引用消息', data);
+    console.log("引用消息", data);
     // const message = getMessage(data);
-    if(msgType === 25){
-      data.msgType =0;
+    if (msgType === 25) {
+      data.msgType = 0;
       data.msgContent = JSON.parse(data.msgContent).text;
     }
     const message = messageManager.getMessage(data);
@@ -414,12 +414,12 @@ const submit = async () => {
   overflow: hidden; /* 隐藏超出部分 */
   span {
     white-space: nowrap; /* 不换行 */
-  overflow: hidden; /* 隐藏超出部分 */
-  text-overflow: ellipsis; /* 超出部分显示为省略号 */
-  display: inline-block; /* 使得 text-overflow 生效 */
-  max-width: 165px; /* 设置最大宽度，根据需要调整 */
-  flex: 1;
-  margin-left: 10px;
+    overflow: hidden; /* 隐藏超出部分 */
+    text-overflow: ellipsis; /* 超出部分显示为省略号 */
+    display: inline-block; /* 使得 text-overflow 生效 */
+    max-width: 165px; /* 设置最大宽度，根据需要调整 */
+    flex: 1;
+    margin-left: 10px;
   }
 }
 
@@ -480,8 +480,6 @@ const submit = async () => {
   display: flex;
   align-items: center;
 }
-</style>
-<style lang="less">
 .friendBox .el-dialog {
   background-color: #f7f7f7;
 }
@@ -495,21 +493,34 @@ const submit = async () => {
   width: 36px;
   height: 36px;
 }
+</style>
+<style>
+.friendBox .el-dialog {
+  background-color: #f7f7f7;
+}
+
+.contentFrientList .el-input {
+  background-color: #eaeaea;
+}
+
+.header-box .el-image {
+  border-radius: 20px;
+}
 
 .friendBox {
-  :deep(.el-dialog) {
+  ::v-deep .el-dialog {
     background: #c8c8c8 !important;
   }
 
-  :deep(.el-input__wrapper) {
+  ::v-deep .el-input__wrapper {
     border-radius: 15px !important;
   }
 
-  :deep(.el-dialog__header) {
+  ::v-deep .el-dialog__header {
     padding-bottom: 0 !important;
   }
 
-  :deep(.el-checkbox__inner) {
+  ::v-deep .el-checkbox__inner {
     width: 15px !important;
     height: 15px !important;
     margin-right: 10px;
@@ -528,5 +539,5 @@ const submit = async () => {
 .el-popper.is-tooltip_customized1 .el-popper__arrow::before {
   border: 1px solid #c4c1c1;
   background: #f3f3f3;
-} 
+}
 </style>
