@@ -390,8 +390,9 @@ const resgisInput = () => {
             @click="privacyCheck = false"
             ><CircleCheckFilled
           /></el-icon>
-          <span
-            >我已阅读并同意CLChat《用户服务协议》《隐私政策》并清楚的了解CLChat的使用条例</span
+          <span>我已阅读并同意SimiTalk<span class="user-service" @click="openUserService">《用户服务协议》</span>
+            <span class="privacy-policy" @click="openPrivacyPolicy">《隐私政策》</span
+            >并清楚的了解SimiTalk的使用条例</span
           >
         </p>
       </div>
