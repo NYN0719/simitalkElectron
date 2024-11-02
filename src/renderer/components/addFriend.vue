@@ -128,10 +128,11 @@ const addFriendSend = async () => {
               :content="item.userSign"
               placement="bottom"
               effect="light"
-              v-if="item.userSign"
+              v-if="item.userSign && item.userSign.length>30"
             >
               <p class="userdesc">{{ item.userSign }}</p>
             </el-tooltip>
+            <p class="userdesc" v-else>{{ item.userSign }}</p>
           </div>
           <el-button
           v-if="item.isFriend == 0"
@@ -215,6 +216,10 @@ const addFriendSend = async () => {
           font-size: 14px;
           font-weight: 600;
           color: #000;
+          width: 100%;
+          text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
+          white-space: nowrap; /*让文字不换行*/
+          overflow: hidden; /*超出要隐藏*/
         }
         .userdesc {
           width: 100%;
