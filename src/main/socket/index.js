@@ -152,7 +152,7 @@ function handleMessage(messageString) {
 		case OBJECTTYPE.ONLINE:
 			// 5代表上线
 			//可以在这里运行初始化代码
-			sendSessionData()
+			// sendSessionData()
 			break
 		case OBJECTTYPE.OFFLINE:
 			console.log(`get messageString (time: ${new Date().toLocaleString()}) :xia xian le`)
