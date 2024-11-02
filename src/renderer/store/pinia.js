@@ -68,7 +68,6 @@ export const useChatStore = defineStore({
         if (ele.msgType === 0 && ele.msgBelong === 1) {
           // ele.msgContent = ele.msgContent.replace(/\*\\n/g, "<br/>");
           ele.msgContent = ele.msgContent.replace(/\*\\n/g, "\n");
-
         }
         // 处理 msgType 为 25 的消息
         if (ele.msgType === 25) {

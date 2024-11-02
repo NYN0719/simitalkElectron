@@ -179,7 +179,6 @@ const sendContent = async () => {
           // 发送引用消息
           sendQuoteMessage(nowSession.value, messages[i]);
         } else {
-          console.log("textarea1.value", textarea1.value);
           const sendData = {
             messageType: 0,
             chartType: nowSession.value.thirdType,
@@ -219,7 +218,6 @@ const sendContent = async () => {
           // 发送引用消息
           sendQuoteMessage(nowSession.value, messages[i]);
         } else {
-          console.log("textarea1.value", textarea1.value);
           const sendData = {
             messageType: 0,
             chartType: nowSession.value.thirdType,
@@ -369,7 +367,6 @@ const voiceCall = async (type) => {
     role: 1,
   };
   const shengWangGetTokenObj = await shengWangGetToken(reData);
-  console.log("shengWangGetTokenObj==>", shengWangGetTokenObj);
   if (shengWangGetTokenObj.code === "200") {
     const data = {
       token: shengWangGetTokenObj.token,

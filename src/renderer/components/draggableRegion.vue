@@ -437,13 +437,7 @@ const editProfileShow = ref(false)
   }
   .menu-drawer {
     .userinfo {
-      // display: flex;
-      // flex-direction: column;
-      // align-items: flex-start;
-      // justify-content: center;
-      // width: 300px;
       border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-      // box-sizing: border-box;
       padding: 16px;
       .img-head {
         width: 60px;
@@ -529,5 +523,4 @@ const editProfileShow = ref(false)
 ::v-deep .el-drawer__body {
   padding: 0 !important;
 }
-
 </style>
