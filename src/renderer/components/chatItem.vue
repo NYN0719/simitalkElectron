@@ -290,9 +290,7 @@ watch(
               chatItem.msgContent.length <= 300
             "
           >
-          <pre>
-            {{chatItem.msgContent }} 
-          </pre>
+          <pre>{{chatItem.msgContent}}</pre>
 
           </p>
           <p
@@ -305,9 +303,7 @@ watch(
           
             @click="moreClcik($event, chatItem.msgContent)"
           >
-          <pre>
-            {{str }} 
-          </pre>
+          <pre>{{str}}</pre>
         </p>
           <!-- {{ `${chatItem.msgContent.substring(0, foldedLength)}` }} <span class="more" @click="showMore">{{ `${moreText}` }}</span> -->
           <!-- 图片消息 -->
