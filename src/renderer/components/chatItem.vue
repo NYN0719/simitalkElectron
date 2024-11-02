@@ -289,8 +289,12 @@ watch(
               chatItem.msgBelong === 1 &&
               chatItem.msgContent.length <= 300
             "
-            v-html="chatItem.msgContent"
-          ></p>
+          >
+          <pre>
+            {{chatItem.msgContent }} 
+          </pre>
+
+          </p>
           <p
             class="content-text"
             v-if="
@@ -298,9 +302,13 @@ watch(
               chatItem.msgBelong === 1 &&
               chatItem.msgContent.length > 300
             "
-            v-html="str"
+          
             @click="moreClcik($event, chatItem.msgContent)"
-          ></p>
+          >
+          <pre>
+            {{str }} 
+          </pre>
+        </p>
           <!-- {{ `${chatItem.msgContent.substring(0, foldedLength)}` }} <span class="more" @click="showMore">{{ `${moreText}` }}</span> -->
           <!-- 图片消息 -->
           <div v-if="chatItem.msgType === 1">
