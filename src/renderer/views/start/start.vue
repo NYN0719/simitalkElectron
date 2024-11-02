@@ -151,7 +151,7 @@ const onSignup = async () => {
     $message.error("请输入手机号！");
     return;
   }
-  if (signupCode.value.length !== 6) {
+  if (signupCode.value.length != 6) {
     //判断验证码是否是6位
     $message.error("验证码不正确，请重新输入！");
     return;
@@ -356,7 +356,7 @@ const resgisInput = () => {
         />
         <div class="input-box">
           <input
-            type="number"
+            type="text"
             max="6"
             placeholder="请输入验证码"
             v-model="signupCode"
