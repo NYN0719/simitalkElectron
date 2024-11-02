@@ -1102,20 +1102,6 @@ const deleteGrounp = () => {
     white-space: nowrap;
   }
 }
-/* ::v-deep .el-popper.is-tooltip_customized {
-  background: #f3f3f3;
-  border-radius: 12px;
-  box-shadow: 0 0 6px 1px #b0b0b0;
-  margin-left: 10px;
-}
-
-::v-deep.el-popper.is-tooltip_customized .el-popper__arrow::before {
-  border: 1px solid #c4c1c1;
-  background: #f3f3f3;
-}
-::v-deep .el-drawer__body{
-  padding: 0 !important;
-} */
 </style>
 <style>
 .el-popper.is-tooltip_customized {
