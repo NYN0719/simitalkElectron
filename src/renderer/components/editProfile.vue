@@ -199,6 +199,7 @@ async function getUserInfo() {
   const global = await getState();
   userInfo.value = Object.assign({}, global.userInfo);
   imgList.value.push({ url: userInfo.value.userHeadUrl });
+  console.log(userInfo.value,'12321')
 }
 getUserInfo();
 const uploadUrl = `${import.meta.env.VITE_API_URL}/v1/user/uploadUserHead`;

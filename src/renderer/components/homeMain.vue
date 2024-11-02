@@ -125,7 +125,7 @@ const stopDrag = () => {
 // 右侧公告展示
 const groupLog = ref([]); // 群名称下的公告展示
 const groupDetail = ref({
-  groupType: false,
+  groupType: true,
 }); //群详情
 const groundList = ref([]);
 const sessionGG = async () => {
@@ -468,8 +468,9 @@ const deleteGrounp = () => {
           <div class="disFix">
             <p class="main-box-top-title" @click="showMore">
               {{ nowSession.sessionName }}
-              <span  v-if="nowSession.thirdType === 1 && groundList?.length > 0">({{ groundList.length }})</span>
+             
             </p>
+            <span  v-if="nowSession.thirdType === 1 && groundList?.length > 0">({{ groundList.length }})</span>
             <!-- <p
               class="main-box-top-count"
               v-if="nowSession.thirdType === 1 && groundList?.length > 0"
@@ -487,7 +488,7 @@ const deleteGrounp = () => {
             effect="tooltip_customized"
             placement="bottom"
             popper-class="sub-poper-class"
-            v-if="nowSession.thirdType === 1"
+            v-if="nowSession.thirdType === 1 && groupLog?.length>0"
           >
             <div class="notice">
               <div
@@ -1024,6 +1025,12 @@ const deleteGrounp = () => {
 
 .disFix {
   display: flex;
+  align-items: center;
+  span{
+    font-weight: 500;
+    font-size: 18px;
+    color: #1a1a1a;
+  }
 }
 
 .notice {
@@ -1096,15 +1103,15 @@ const deleteGrounp = () => {
   }
 }
 ::v-deep .el-popper.is-tooltip_customized {
-  background: #f3f3f3;
-  border-radius: 12px;
-  box-shadow: 0 0 6px 1px #b0b0b0;
-  margin-left: 10px;
+  background: #f3f3f3 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 0 6px 1px #b0b0b0 !important;
+  margin-left: 10px !important;
 }
 
-::v-deep.el-popper.is-tooltip_customized .el-popper__arrow::before {
-  border: 1px solid #c4c1c1;
-  background: #f3f3f3;
+::v-deep .el-popper.is-tooltip_customized .el-popper__arrow::before {
+  border: 1px solid #c4c1c1 !important;
+  background: #f3f3f3 !important;
 }
 ::v-deep .el-drawer__body{
   padding: 0 !important;

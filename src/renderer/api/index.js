@@ -26,7 +26,7 @@ const baseUrl = url
 
 const $axios = axios.create({
   baseURL: baseUrl,
-  timeout: 20000,
+  timeout: 30000,
 })
 
 $axios.interceptors.response.use(

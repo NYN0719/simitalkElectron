@@ -396,7 +396,7 @@ const parsedData = computed(() => {
 <template>
   <div class="editor">
     <!-- 判断是否有群详情id -->
-    <div v-if="groupDetail.groupType">
+    <div v-if="groupDetail?.groupType">
       <div class="tool">
         <div class="tool-left">
           <img src="../assets/images/svg/emoji.svg" alt="" @click="openEmoji" />
@@ -479,8 +479,7 @@ const parsedData = computed(() => {
         >
       </div> -->
     </div>
-
-    <div class="editGround" v-if="!groupDetail.groupType">
+    <div class="editGround" v-else>
       <el-icon><Warning /></el-icon>无法在已解散/退出的群聊中发送消息
     </div>
     <input

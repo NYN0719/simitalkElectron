@@ -261,6 +261,7 @@ const sendMsg = async (obj) => {
       style="border-radius: 15px"
       center
       :show-close="false"
+      :close-on-click-modal="false"
       @close="cancle"
     >
       <div class="content" v-loading="loading">
