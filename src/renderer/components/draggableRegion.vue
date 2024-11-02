@@ -273,7 +273,7 @@ const editProfileShow = ref(false)
         </div>
       </template>
       <template #footer>
-        <span>version:{{ version }}</span>
+        <span>version:{{ version }}beta</span>
       </template>
     </el-drawer>
     <EditProfile v-if="editProfileShow" v-model:editProfileShow="editProfileShow" @getInfo="getUserInfo"></EditProfile>
