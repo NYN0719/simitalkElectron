@@ -326,7 +326,12 @@ const submit = async () => {
       data.chartType = 1;
       data.targetID = ele.id;
     }
+    console.log('引用消息', data);
     // const message = getMessage(data);
+    if(msgType === 25){
+      data.msgType =0;
+      data.msgContent = JSON.parse(data.msgContent).text;
+    }
     const message = messageManager.getMessage(data);
     sendForwardMessage.messageList[0].push(message);
     // 留言相关
