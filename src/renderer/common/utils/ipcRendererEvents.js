@@ -8,6 +8,7 @@ import { logoutFunction } from '@/common/utils'
 import refreshToken from '@/common/utils/refreshToken'
 import { ElMessageBox } from 'element-plus'
 
+
 ipcRenderer.on('getGroupInfo', async (event, data) => {
   const userInfo = await getUserInfo()
   const reData = {
@@ -250,9 +251,15 @@ function updateChartItem(args) {
   ipcRenderer.send('update-chart-item', { ...args })
 }
 
+function getSessionList(){
+  ipcRenderer.send('get-session-list')
+}
+
+
 
 export {
   sendMessage, changeSessionTable, insertImageChat, insertFileChat, deleteChatFromTable, updateSessionobj, deleteSessionHistory, updateChartItem, deleteSessionGroud, changeSessionTableDist,
   addSessionColumn,
-  updateSessionTable
+  updateSessionTable,
+  getSessionList
 }

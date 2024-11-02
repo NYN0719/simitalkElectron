@@ -275,6 +275,9 @@ ipcMain.on('closeDB', closeDB)
 //连接socket
 ipcMain.on('createWebSocket', createWebSocket)
 ipcMain.on('Offline', Offline)
+ipcMain.on('get-session-list',()=>{
+  sendSessionData()
+})
 export {
   notifyRenderer,
   createFriendTables,
