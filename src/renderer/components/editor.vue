@@ -104,7 +104,8 @@ const insertTextAtCaret = (text) => {
   }
 };
 const sendContent = async () => {
-  const messageContent = decodeHtml(editor.value.innerHTML); // 获取HTML内容
+  // console.log('editor.value',editor.value.innerText)
+  const messageContent = decodeHtml(editor.value.innerText); // 获取HTML内容
   const messages = parseMessages(messageContent);
   for (let i = 0; i < messages.length; i++) {
     if (messages[i].type === "image") {
@@ -169,7 +170,7 @@ const sendContent = async () => {
         const sendData = {
           messageType: 0,
           chartType: nowSession.value.thirdType,
-          msgContent: textarea1.value,
+          msgContent:messageContent ,
           groupId: nowSession.value.thirdID,
           targetID: nowSession.value.thirdID,
           disturbSetting: nowSession.value.disturbSetting,
@@ -379,13 +380,7 @@ const parsedData = computed(() => {
         :style="{ height: quoteObj.msgContent ? '64px' : '110px' }"
       ></div>
 
-      <el-input
-        type="textarea"
-        autosize
-        placeholder="请输入内容"
-        v-model="textarea1"
-      >
-      </el-input>
+    
       <div class="quoteClass" v-if="quoteObj.msgContent">
         <div class="quoteClassName"></div>
         <div class="quoteClassMsg">

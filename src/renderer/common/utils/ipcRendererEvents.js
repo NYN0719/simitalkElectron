@@ -33,7 +33,7 @@ ipcRenderer.on('renderChatPage', async (event, data) => {
     if (nowSession.thirdType === 0) {
       // 私聊
       const chatList = await ipcRenderer.invoke('getChat', nowSession.thirdID)
-      console.log('chatList==>', chatList);
+      // console.log('chatList==>', chatList);
       chatList.forEach(item => {
         item.avatar = (item.msgBelong === 1) ? nowSession.sessionPic : userInfo.userHeadUrl;
         item.nickName = (item.msgBelong === 1) ? nowSession.sessionName : userInfo.userName;
