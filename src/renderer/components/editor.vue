@@ -104,22 +104,24 @@ const insertTextAtCaret = (text) => {
   }
 };
 const sendContent = async () => {
-  // console.log('editor.value',editor.value.innerText)
-  const messageContent = decodeHtml(editor.value.innerText); // 获取HTML内容
+  // 根据消息类型解码HTML内容
+  const messageContent = decodeHtml(editor.value.innerText || editor.value.innerHTML); // 默认使用 innerText
   const messages = parseMessages(messageContent);
   for (let i = 0; i < messages.length; i++) {
+    const clientMessageId = messageIdGenerator();
+    
     if (messages[i].type === "image") {
-      const clientMessageId = messageIdGenerator();
-      //将图片存本地并入库
-      const saveData = await saveImageByBase64(messages[i].content);
+      // 对于图片，使用 innerHTML
+      const imageContent = editor.value.innerHTML; // 获取图片的HTML内容
+      const saveData = await saveImageByBase64(imageContent);
+      
       if (saveData.success) {
         const sendData = {
           messageType: 1,
           chartType: nowSession.value.thirdType,
           targetID: nowSession.value.thirdID,
           disturbSetting: nowSession.value.disturbSetting,
-          isTop: nowSession.value.isTop, //是否置顶
-
+          isTop: nowSession.value.isTop, // 是否置顶
           messageBody: {
             clientMessageId,
             imageUrl: saveData.filePath,
@@ -127,11 +129,14 @@ const sendContent = async () => {
         };
         insertImageChat(sendData);
       }
+      
       editor.value.innerHTML = "";
       editor.value.focus();
-      //发送socket消息
+      
+      // 发送socket消息
       const imgfile = base64ToFile(messages[i].content, "chatImage.png");
       let userUploadIOSFileObj = await uploadFile(imgfile);
+      
       if (userUploadIOSFileObj.resultCode === "200") {
         const sendData = {
           messageType: 1,
@@ -153,28 +158,33 @@ const sendContent = async () => {
       } else {
         console.log("图片上传失败");
       }
+      
     } else if (messages[i].type === "text") {
-      const clientMessageId = messageIdGenerator();
-      if (messages[i].content.length > 10922) {
+      // 对于文本，使用 innerText
+      const textContent = editor.value.innerText; // 获取文本内容
+      
+      if (textContent.length > 10922) {
         $message.error("消息过长，请重新输入！");
         editor.value.focus();
         return false;
       }
+      
       editor.value.innerHTML = "";
       editor.value.focus();
+      
       if (quoteObj.value.ID) {
-        //发送引用消息
+        // 发送引用消息
         sendQuoteMessage(nowSession.value, messages[i]);
       } else {
-        console.log('textarea1.value',textarea1.value);
+        console.log('textarea1.value', textarea1.value);
         const sendData = {
           messageType: 0,
           chartType: nowSession.value.thirdType,
-          msgContent:messageContent ,
+          msgContent: textContent, // 这里使用 textContent
           groupId: nowSession.value.thirdID,
           targetID: nowSession.value.thirdID,
           disturbSetting: nowSession.value.disturbSetting,
-          isTop: nowSession.value.isTop, //是否置顶
+          isTop: nowSession.value.isTop, // 是否置顶
           messageBody: {
             clientMessageId,
           },
@@ -183,8 +193,10 @@ const sendContent = async () => {
       }
     }
   }
+  
   quoteObj.value = {}; // 清空引用
 };
+
 const parseMessages = (messageContent) => {
   const regex = /(<img[^>]+>)/g; // 匹配所有&lt;img&gt;标签
   const messages = messageContent.split(regex).filter((item) => item.trim()); // 分割字符串并去除空白项

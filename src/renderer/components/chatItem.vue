@@ -42,40 +42,40 @@ if (props.chatItem.msgType === 5) {
     percentage.value = 100;
   }
 }
-const moreClcik = (e, val) => {
-  if (e.target.nodeName == "SPAN") {
-    if (e.target.innerText == "...更多") {
-      e.target.innerText = "收起";
-      str.value =
-        val +
-        `<span style=" color: #3D8AF5;
-            cursor: pointer;">收起</span>`;
-    } else if (e.target.innerText == "收起") {
-      e.target.innerText = "...更多";
-      str.value =
-        val.substring(0, foldedLength.value) +
-        `<span style=" color: #3D8AF5;
-            cursor: pointer;">...更多</span>`;
-    }
+// const moreClcik = (e, val) => {
+//   if (e.target.nodeName == "SPAN") {
+//     if (e.target.innerText == "...更多") {
+//       e.target.innerText = "收起";
+//       str.value =
+//         val +
+//         `<span style=" color: #3D8AF5;
+//             cursor: pointer;">收起</span>`;
+//     } else if (e.target.innerText == "收起") {
+//       e.target.innerText = "...更多";
+//       str.value =
+//         val.substring(0, foldedLength.value) +
+//         `<span style=" color: #3D8AF5;
+//             cursor: pointer;">...更多</span>`;
+//     }
+//   }
+// };
+const moreText = ref("...更多");
+const showMore = () => {
+  if (moreText.value == "...更多") {
+    moreText.value = "收起";
+    foldedLength.value = props.chatItem.msgContent.length;
+  } else if (moreText.value == "收起") {
+    moreText.value = "...更多";
+    foldedLength.value = 28;
   }
 };
-// const moreText = ref('...更多');
-// const showMore = () => {
-//   if (moreText.value == '...更多') {
-//     moreText.value = '收起';
-//     foldedLength.value = props.chatItem.msgContent.length
-//   } else if (moreText.value == '收起') {
-//     moreText.value = '...更多';
-//     foldedLength.value = 28
-//   }
-// }
 
 //右键增强菜单
 const showMenu = (event, item) => {
   chatStore.setChatItem(item);
   chatStore.setContextMenu({
     show: true,
-    x: event.pageX-50,
+    x: event.pageX - 50,
     y: event.pageY,
   });
 };
@@ -273,16 +273,17 @@ watch(
         </p>
         <div class="content-box" @contextmenu="showMenu($event, chatItem)">
           <!-- 文字消息 -->
-          <p
+          <div
             class="content-text"
             v-if="
               chatItem.msgContent &&
               chatItem.msgType === 0 &&
               chatItem.msgBelong === 0
             "
-      
-          >{{ chatItem.msgContent }}</p>
-          <p
+          >
+            <pre>{{ chatItem.msgContent }}</pre>
+          </div>
+          <div
             class="content-text"
             v-if="
               chatItem.msgType === 0 &&
@@ -290,22 +291,19 @@ watch(
               chatItem.msgContent.length <= 300
             "
           >
-          <pre>{{chatItem.msgContent}}</pre>
-
-          </p>
-          <p
+            <pre>{{ chatItem.msgContent }}</pre>
+          </div>
+          <div
             class="content-text"
             v-if="
               chatItem.msgType === 0 &&
               chatItem.msgBelong === 1 &&
               chatItem.msgContent.length > 300
             "
-          
-            @click="moreClcik($event, chatItem.msgContent)"
           >
-          <pre>{{str}}</pre>
-        </p>
-          <!-- {{ `${chatItem.msgContent.substring(0, foldedLength)}` }} <span class="more" @click="showMore">{{ `${moreText}` }}</span> -->
+            <pre>{{ `${chatItem.msgContent.substring(0, foldedLength)}` }} <span class="more" @click="showMore">{{ `${moreText}` }}</span></pre>
+          </div>
+          <!--  -->
           <!-- 图片消息 -->
           <div v-if="chatItem.msgType === 1">
             <el-image
@@ -525,19 +523,21 @@ watch(
           </div>
           <!-- 引用消息 -->
           <div class="content-quote" v-if="chatItem.msgType === 25">
-            <p class="content-text">
-              {{ parsedData.text }}
+            <div class="content-text">
+              <pre>{{ parsedData.text }}</pre>
               <!-- {{ chatItem.text || chatItem.msgContent }} -->
-            </p>
+            </div>
           </div>
         </div>
         <!-- 引用消息展示  -->
         <div v-if="chatItem.msgType === 25" class="qutedataObj">
           <!-- 文本 -->
           <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
-            <p>
-              {{ `${parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}
-            </p>
+            <div>
+              <pre>{{
+                `${parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
+              }}</pre>
+            </div>
           </div>
 
           <!-- 文件 -->
@@ -621,7 +621,12 @@ watch(
                 :src="parsedData.quoteData?.originalURL"
                 fit="cover"
                 class="content-img"
-                @click="showImg(parsedData.quoteData?.file.localFileName || parsedData.localUrl)"
+                @click="
+                  showImg(
+                    parsedData.quoteData?.file.localFileName ||
+                      parsedData.localUrl
+                  )
+                "
                 style="width: 50px; height: 50px"
                 lazy
               />
@@ -718,6 +723,9 @@ watch(
   </div>
 </template>
 <style scoped lang="less">
+pre{
+  white-space:pre-wrap;
+}
 .disAc {
   display: flex;
   align-items: center;
@@ -1095,14 +1103,16 @@ watch(
 .qutedata {
   display: flex;
   align-items: center;
-  p {
-    line-height: 1.5;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis; /* 在多行情况下可能不起作用 */
-    white-space: pre-wrap; /* 或者根据需要改为 nowrap */
-    display: -webkit-box; /* 必须设置以使 -webkit-line-clamp 生效 */
+  div {
+    pre {
+      line-height: 1.5;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis; /* 在多行情况下可能不起作用 */
+      white-space: pre-wrap; /* 或者根据需要改为 nowrap */
+      display: -webkit-box; /* 必须设置以使 -webkit-line-clamp 生效 */
+    }
   }
 }
 .qutaVoice {
