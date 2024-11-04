@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-22 17:08:38
- * @LastEditTime: 2024-10-25 11:14:29
+ * @LastEditTime: 2024-11-04 18:12:18
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendQuoteMessage.js
@@ -16,7 +16,7 @@ import { store } from '../ele-store'
 import { sendMsg } from '../socket/index.js'
 import { insertChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
-// import { updateSessionToTableMain } from '../handleMessage/session'
+import { updateSessionToTableMain } from '../handleMessage/session'
 import { notifyRenderer } from '../ipcMainEvents'
 import { aesEncrypt } from '../utils'
 
@@ -63,13 +63,38 @@ async function sendQuoteMessage(data) {
         },
         objectType: 1,
     }
+
+    let sessionItemData = {
+        thirdID: data.targetID,
+        thirdType: data.chartType,
+        isTop: data.isTop,
+        sessionContent: '[引用消息]',
+        sessionTime: new Date().getTime(),
+        unreadNum:0,
+        show:0,
+        disturbSetting:0
+    }
     // 单聊
     if (data.chartType === 0) {
-        socketMsg.friendUserId = data.targetID; // 单聊
+        socketMsg.friendUserId = data.targetID; 
+        // session
+        const friendList = store.get(`fiendList`)
+        const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.targetID) || null;
+        const friendInfo = {
+            sessionPic: friend.userHeadUrl,
+            sessionName: friend.markName,
+        }
+        sessionItemData = { ...sessionItemData, ...friendInfo }
     }
     else if (data.chartType === 1) {
+
         // 群聊
-        socketMsg.groupId = data.targetID; // 单聊
+        socketMsg.groupId = data.targetID;
+        // session
+        const groupList = store.get(`groupList`)
+        const group = groupList.flatMap(group => group.data).find(group => group.id === data.targetID) || null;
+        const groupInfo = { sessionPic: group.groupHeadUrl, sessionName: group.groupName }
+        sessionItemData = { ...sessionItemData, ...groupInfo }
     }
     // 引用消息的类型
     const quoteDataObj = JSON.parse(data.messageBody.quoteData);
@@ -80,12 +105,14 @@ async function sendQuoteMessage(data) {
         const aesDecryptText = aesEncrypt(data.msgID, SENDTEXT)
         quoteDataObj.text = aesDecryptText;
         socketMsg.messageBody.quoteData = JSON.stringify(quoteDataObj);
-    }else {
+    } else {
 
     }
     // 插入消息
     await insertChart(data)
     sendMsg(socketMsg)
+    // 更新会话列表
+    updateSessionToTableMain(sessionItemData)
 }
 
 
@@ -111,8 +138,6 @@ async function insertChart(data) {
     if (quoteDataObj.messageType === 0) {
         //文件消息
     }
-
-
 
     if (data.chartType === 0) {
         // 单聊
