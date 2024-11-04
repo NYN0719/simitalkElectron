@@ -202,11 +202,9 @@ async function unreadSetSession(chartList) {
       return max;
     }
   }, chartList[0]);
-  console.log('maxMsg', maxMsg);
   if (maxMsg.messageType !== 9) {
     //会话表插入数据p
     const setSessionObj = await setSession(maxMsg, chartList.length)
-    console.log('xixi', setSessionObj)
   } else if (maxMsg.messageType === 9) {
     let charList = chartList.filter(item => item.messageType !== 9);
     const maxTimeMsg = charList.reduce((max, current) => {
