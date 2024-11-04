@@ -8,6 +8,7 @@ import { notifyRenderer } from '../ipcMainEvents'
 async function sendTextMsg(data) {
   const userInfo = store.get(`state.userInfo`)
   if (data.chartType === 0) {
+    // 如果不存在就创建
     await createChatTable(data.targetID)
     const timestamp = new Date().getTime()
     const msgData = {
@@ -65,6 +66,7 @@ async function sendTextMsg(data) {
       show: 0,
       disturbSetting: data.disturbSetting
     }
+    // 更新会话列表
     updateSessionToTableMain(sessionItem)
 
   } else if (data.chartType === 1) {

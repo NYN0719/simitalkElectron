@@ -50,6 +50,7 @@ function closeDB() {
  * @param  {string} sql sql语句
  */
 async function createTable(sql) {
+  console.log('sql',sql)
   try {
     await new Promise((resolve, reject) => {
       db.run(sql, (err) => {

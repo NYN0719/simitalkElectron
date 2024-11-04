@@ -155,7 +155,7 @@ function handleMessage(messageString) {
 			// sendSessionData()
 			break
 		case OBJECTTYPE.OFFLINE:
-			console.log(`get messageString (time: ${new Date().toLocaleString()}) :xia xian le`)
+			// console.log(`get messageString (time: ${new Date().toLocaleString()}) :xia xian le`)
 			break
 		case OBJECTTYPE.CHAT:
 			// 1代表聊天
@@ -197,7 +197,7 @@ function handleMessage(messageString) {
 			handleTelMessage(messageString)
 			break
 		default:
-			console.log('get message :', messageString)
+			// console.log('get message :', messageString)
 			break
 	}
 }

@@ -139,6 +139,8 @@ function updateSessionToTableMain(data){
     if(res.type === 1){
       sendSessionData()
     }
+  }).catch((err)=>{
+    console.log('----updateSessionToTableMainerr',err)
   })
 }
 
