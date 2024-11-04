@@ -110,7 +110,7 @@ const sendMsg = async (chartType) => {
         ? selectedfriend.value.markName || selectedfriend.value.userNick
         : selectedfriend.value.groupName,
     isTop: 0,
-    sessionContent: "",
+    // sessionContent: "",
     sessionTime: new Date().getTime(),
     unreadNum: 0,
     show: 0,

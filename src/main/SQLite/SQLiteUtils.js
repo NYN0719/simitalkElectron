@@ -365,6 +365,7 @@ function insertOrReplaceToTable(tableName, data) {
     const values = Object.values(data);
     const sql = `INSERT OR REPLACE INTO ${tableName} (${keys.join(",")}) VALUES (${values.map((v) => "?").join(",")})`;
     // 执行SQL语句
+    console.log('sql:',sql);
     db.run(sql, values, function (err) {
       if (err) {
         // 如果有错误，打印错误信息
