@@ -1,7 +1,13 @@
 <script setup>
-import { ref, computed, getCurrentInstance } from "vue";
+import {
+  ref,
+  computed,
+  getCurrentInstance,
+  onMounted,
+  onBeforeUnmount,
+} from "vue";
 import { useRouter } from "vue-router";
-import { ElMessageBox,ElMessage } from "element-plus";
+import { ElMessageBox, ElMessage } from "element-plus";
 
 import { useAsyncData } from "@/api";
 import { getState } from "@/store";
@@ -44,37 +50,24 @@ async function getUserInfo() {
 getUserInfo();
 
 //打开菜单
-const drawer = ref(false);
-const innerDrawer = ref(false);
+const drawer = ref(true);
+const innerDrawer = ref(false); // 通知提醒
 const openMenu = () => {
   drawer.value = true;
   getFriendReqList();
 };
 const handleSelect = (key, keyPath) => {
-  console.log(key, keyPath);
-
+  setMsgShow.value = false;
   switch (key) {
     case "1":
       //编辑个人资料
-      editProfileShow.value = true
-      drawer.value = false
+      editProfileShow.value = true;
       break;
-    // case "2":
-    //   //添加好友
-    //   keyWord.value= ''
-    //   addFriendDialogTableVisible.value = true;
-    //   break;
     case "3":
       //消息通知
+      getFriendReqList()
       innerDrawer.value = true;
       chatStore.setFriendRequestNum(0);
-      break;
-    case "4":
-      //设置
-      ElMessage({
-        type: "waring",
-        message: "功能暂未开放",
-      });
       break;
     case "5":
       //退出登录
@@ -102,7 +95,7 @@ const fnkeyWordChange = async (val) => {
     "userInfoByUserNameOrUserAccount",
     reData
   );
-  addFriendSearchResultList.value = 
+  addFriendSearchResultList.value =
     userInfoByUserNameOrUserAccountObj.content.list;
 };
 const keyWordChange = debounce(fnkeyWordChange, 500);
@@ -132,9 +125,8 @@ const cancelAddFriend = () => {
   sendAddFriendDialogTableVisible.value = false;
   greetWord.value = "";
   notesWord.value = "";
-  addFriendDialogTableVisible.value = false
-  addFriendSearchResultList.value = []
-
+  addFriendDialogTableVisible.value = false;
+  addFriendSearchResultList.value = [];
 };
 
 //获取好友请求列表
@@ -166,19 +158,35 @@ const unreadNum = computed(() => {
   return ref(chatStore.unreadNumber).value;
 });
 // 个人资料
-const editProfileShow = ref(false)
-const showCard = async(event,id)=>{
+const editProfileShow = ref(false);
+const showCard = async (event, id) => {
   const userInfoCardObj = {
-      show: true,
-      x: event.pageX,
-      y: event.pageY,
-      userInfo: {
-        isFriend: true,
-        ...userInfo.value
-      },
-    };
-    chatStore.setUserInfoCard(userInfoCardObj);
-}
+    show: true,
+    x: event.pageX,
+    y: event.pageY,
+    userInfo: {
+      isFriend: true,
+      isMe:userInfo.value.id == id ? true:false,
+      ...userInfo.value,
+    },
+  };
+  chatStore.setUserInfoCard(userInfoCardObj);
+};
+// 处理点击其他地方隐藏menu
+const setMsgShow = ref(false);
+const menu = ref(null);
+const handleClickOutside = (event) => {
+  if (menu.value && !menu.value.contains(event.target)) {
+    setMsgShow.value = false; // 点击菜单外部时关闭菜单
+  }
+};
+onMounted(() => {
+  document.addEventListener("click", handleClickOutside);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener("click", handleClickOutside);
+});
 </script>
 <template>
   <div class="menu">
@@ -219,15 +227,33 @@ const showCard = async(event,id)=>{
         />
       </li>
     </ul>
-    <div class="img-menu" @click="openMenu">
-      <img src="../assets/images/svg/menu.svg" />
+    <div class="img-menu" ref="menu">
+      <img
+        src="../assets/images/svg/menu.svg"
+        @click="setMsgShow = !setMsgShow"
+      />
       <span class="badge" v-if="friendReqNum > 0">{{
         friendReqNum > 99 ? "99+" : friendReqNum
       }}</span>
+      <div class="menu-list-edit" v-if="setMsgShow">
+        <div @click="handleSelect('1')"><el-icon><DocumentCopy /></el-icon>编辑个人资料</div>
+        <div @click="handleSelect('3')"><el-icon><Bell /></el-icon>通知提醒</div>
+        <div @click="handleSelect('5')"><el-icon><SwitchButton /></el-icon>退出登录</div>
+      </div>
+      <EditProfile
+        v-if="editProfileShow"
+        v-model:editProfileShow="editProfileShow"
+        @getInfo="getUserInfo"
+      ></EditProfile>
+      <notification-list
+        v-if="innerDrawer"
+        v-model:innerDrawer="innerDrawer"
+        :notificationListObj="notificationListObj"
+      ></notification-list>
     </div>
 
     <!-- 菜单组件 -->
-    <el-drawer
+    <!-- <el-drawer
       v-model="drawer"
       direction="ltr"
       :with-header="false"
@@ -248,10 +274,6 @@ const showCard = async(event,id)=>{
               <el-icon><DocumentCopy /></el-icon>
               <span>编辑个人资料</span>
             </el-menu-item>
-            <!-- <el-menu-item index="2">
-              <el-icon><User /></el-icon>
-              <span>添加好友</span>
-            </el-menu-item> -->
             <el-menu-item index="3">
               <el-icon><Bell /></el-icon>
               <span>通知提醒</span>
@@ -259,24 +281,20 @@ const showCard = async(event,id)=>{
                 friendReqNum > 99 ? "99+" : friendReqNum
               }}</span>
             </el-menu-item>
-            <!-- <el-menu-item index="4">
-              <el-icon><setting /></el-icon>
-              <span>设置</span>
-            </el-menu-item> -->
             <el-menu-item index="5">
               <el-icon><SwitchButton /></el-icon>
               <span>退出登录</span>
             </el-menu-item>
           </el-menu>
           <el-drawer
-            v-model="innerDrawer"
             size="70%"
+            v-if="innerDrawer"
             title="通知提醒"
             :append-to-body="true"
             class="notification-drawer"
           >
             <template #default>
-              <notification-list
+              <notification-list 
                 :notificationListObj="notificationListObj"
               ></notification-list>
             </template>
@@ -286,8 +304,7 @@ const showCard = async(event,id)=>{
       <template #footer>
         <span>version:{{ version }}beta</span>
       </template>
-    </el-drawer>
-    <EditProfile v-if="editProfileShow" v-model:editProfileShow="editProfileShow" @getInfo="getUserInfo"></EditProfile>
+    </el-drawer> -->
 
     <!-- 菜单组件 -->
 
@@ -419,9 +436,11 @@ const showCard = async(event,id)=>{
     height: 26px;
     position: absolute;
     bottom: 32px;
-    left: 19px;
+    // left: 19px;
     z-index: 2;
+    align-items: normal;
     cursor: pointer;
+    position: relative;
     img {
       width: 100%;
       height: 100%;
@@ -444,6 +463,30 @@ const showCard = async(event,id)=>{
       position: absolute;
       top: -10px;
       right: -11px;
+    }
+    .menu-list-edit {
+      position: absolute;
+      right: -140px;
+      bottom: 20px;
+      background: #e0e1e2;
+      border-radius: 0 8px 8px 0;
+      div {
+        display: flex;
+        height: 50px;
+        align-items:center;
+        padding-right: 10px;
+        line-height: 30px;
+        // margin-bottom: 20px;
+        font-size: 14px;
+        .el-icon{
+          margin-right: 5px;
+          padding-left: 10px;
+        }
+      }
+      div:hover{
+        background: #dedede;
+        border-radius: 0 8px 8px 0;
+      }
     }
   }
   .menu-drawer {
@@ -520,15 +563,15 @@ const showCard = async(event,id)=>{
             color: #999;
             text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
             white-space: nowrap; /*让文字不换行*/
-            overflow: hidden; /*超出要隐藏*/ 
+            overflow: hidden; /*超出要隐藏*/
           }
         }
       }
     }
   }
-  .notification-btn{
-	margin-left: auto;
-  flex: 0 0 auto;
+  .notification-btn {
+    margin-left: auto;
+    flex: 0 0 auto;
   }
 }
 ::v-deep .el-drawer__body {

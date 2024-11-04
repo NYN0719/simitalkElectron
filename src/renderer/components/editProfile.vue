@@ -174,11 +174,12 @@
           <div class="editContent_item_left">无链ID</div>
           <div
             class="editContent_item_right"
-            @click="copyTost(userInfo.tpUserId)"
-            v-if="!focus"
-            style="cursor: pointer"
+             
+             @click="copyTost( displacementDecrypt(userInfo.tpUserId))"
           >
-            {{ userInfo.tpUserId }}
+            <span v-if="userInfo.tpUserId"> {{ displacementDecrypt(userInfo.tpUserId) }}</span>
+            <!-- <span class="noAdd" v-if="!userInfo.tpUserId">暂未添加</span> -->
+             <a href="https://eco.chainless.top/download?code=861891016669DQ" class="aClass" v-if="!userInfo.tpUserId" target="_blank">未绑定无链ID 去绑定</a>
           </div>
         </div>
       </div>
@@ -210,7 +211,7 @@ const imgList = ref([]);
 async function getUserInfo() {
   const global = await getState();
   userInfo.value = Object.assign({}, global.userInfo);
-  userInfo.value.tpUserId = displacementDecrypt(userInfo.value.tpUserId)
+  // userInfo.value.tpUserId = displacementDecrypt(userInfo.value.tpUserId)
   imgList.value.push({ url: userInfo.value.userHeadUrl });
 }
 getUserInfo();
@@ -447,5 +448,8 @@ const submit = async () => {
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
+}
+.aClass{
+  color:#3d8af5 ;
 }
 </style>

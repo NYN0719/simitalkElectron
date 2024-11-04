@@ -77,7 +77,7 @@ watch(nowSession, async (newValue, oldValue) => {
             ? groupUserInfo[0].userHeadUrl
             : userInfo.userHeadUrl;
         item.nickName =
-          item.msgBelong === 1 ? groupUserInfo[0].userNick : userInfo.userName;
+          item.msgBelong === 1 ? (groupUserInfo[0].userMarkName || groupUserInfo[0].userNick) : userInfo.userName;
       }
       return item;
     });
@@ -933,7 +933,7 @@ const deleteGrounp = () => {
           img {
             width: 33px;
             height: 33px;
-            border-radius: 18px;
+            border-radius: 10px;
           }
 
           span {

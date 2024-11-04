@@ -47,7 +47,7 @@ ipcRenderer.on('renderChatPage', async (event, data) => {
         const groupUserInfo = await ipcRenderer.invoke('getGroupUserInfo', item.senderID, nowSession.thirdID);
         if (groupUserInfo.length > 0) {
           item.avatar = (item.msgBelong === 1) ? groupUserInfo[0].userHeadUrl : userInfo.userHeadUrl;
-          item.nickName = (item.msgBelong === 1) ? groupUserInfo[0].userNick : userInfo.userName;
+          item.nickName = (item.msgBelong === 1) ? (groupUserInfo[0].userMarkName || groupUserInfo[0].userNick) : userInfo.userName;
         }
         return item;
       });

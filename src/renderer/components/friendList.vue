@@ -117,7 +117,6 @@ const sendMsg = async (chartType) => {
     disturbSetting:nowSession.value.disturbSetting,
   };
   chatStore.setNavInd(1);
-  
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
   if (chartType === 1) {
@@ -156,7 +155,7 @@ const sendMsg = async (chartType) => {
             ? groupUserInfo[0].userHeadUrl
             : userInfo.userHeadUrl;
         item.nickName =
-          item.msgBelong === 1 ? groupUserInfo[0].userNick : userInfo.userName;
+          item.msgBelong === 1 ? (groupUserInfo[0].userMarkName || groupUserInfo[0].userNick) : userInfo.userName;
       }
       return item;
     });
@@ -296,7 +295,7 @@ function addFriendClick(){
             @click="selectFriend(data)"
           >
             <div class="header-box">
-              <el-image class="header" :src="data.groupHeadUrl" />
+              <el-image class="header" :src="data.groupHeadUrl" style="border-radius: 12px;" />
             </div>
             <p class="nick-name">{{ data.groupName }}</p>
           </div>
@@ -313,7 +312,7 @@ function addFriendClick(){
             @click="selectFriend(data)"
           >
             <div class="header-box">
-              <el-image class="header" :src="data.userHeadUrl" />
+              <el-image class="header" :src="data.userHeadUrl" style="border-radius: 12px;" />
             </div>
             <p class="nick-name">{{ data.markName || data.userNick }}</p>
           </div>
@@ -357,7 +356,7 @@ function addFriendClick(){
               </p>
             </div>
           </li>
-          <li>
+          <li style="align-items: center;">
             <p class="friend-info-title">备注</p>
             <el-input
               v-model="selectedfriend.markName"
@@ -373,6 +372,7 @@ function addFriendClick(){
               <span class="mark" v-else>添加备注名</span>
             </p>
           </li>
+         
           <!-- 产品说先不展示 -->
           <!-- <li>
             <p class="friend-info-title">共同群聊</p>
@@ -431,7 +431,7 @@ function addFriendClick(){
     box-sizing: border-box;
     position: sticky;
     top: 0;
-    z-index: 999;
+    z-index: 1;
     background: #fff;
     .el-icon-menu {
       width: 1.5em;
@@ -565,7 +565,7 @@ function addFriendClick(){
               font-weight: 600;
               font-size: 17px;
               color: #1a1a1a;
-              margin: 8px 0 16px;
+              margin: 8px 0;
             }
             .friend-info-text {
               font-size: 13px;
@@ -582,7 +582,7 @@ function addFriendClick(){
           }
           .friend-info-value {
             font-size: 15px;
-            color: #1a1a1a;
+            color: #7f7f7f;
             .mark {
               font-size: 15px;
               color: #bababa;

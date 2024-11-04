@@ -118,14 +118,13 @@ const reEdit = (withdrawText) => {
 };
 const showCard = async (event, id) => {
   const userInfo = await getUserInfo();
-  if (userInfo.id === id) {
-    return false;
-  }
+  // if (userInfo.id === id) {
+  //   return false;
+  // }
   const friendListObj = await getState("fiendList");
   const friend = friendListObj
     .flatMap((friend) => friend.data)
     .find((item) => item.userId === id);
-
   if (friend) {
     const userInfoCardObj = {
       show: true,
@@ -133,6 +132,7 @@ const showCard = async (event, id) => {
       y: event.pageY,
       userInfo: {
         isFriend: true,
+        isMe:userInfo.id == id ?true:false,
         ...friend,
       },
     };
@@ -149,6 +149,7 @@ const showCard = async (event, id) => {
         y: event.pageY,
         userInfo: {
           isFriend: false,
+          isMe:userInfo.id == id ?true:false,
           ...userUserInfoObj.content.data,
         },
       };

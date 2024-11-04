@@ -3,11 +3,12 @@ import { ref, computed } from "vue";
 import { useAsyncData } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
-import {ElMessage } from "element-plus";
-import { displacementDecrypt } from '@/common/utils/encrypt'
+import { ElMessage } from "element-plus";
+import { displacementDecrypt } from "@/common/utils/encrypt";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 const userInfoCardObj = computed(() => {
+  console.log(chatStore.userInfoCard,'111')
   return ref(chatStore.userInfoCard).value;
 });
 const inputMarkName = ref(false);
@@ -17,7 +18,6 @@ const toggleMarkNameInput = async (event) => {
 };
 const updateFriendMarkName = async () => {
   const userInfo = await getUserInfo();
-  console.log('userInfo',userInfo)
   const reData = {
     userId: userInfo.id,
     friendUserId: userInfoCardObj.value.userInfo.userId,
@@ -125,41 +125,58 @@ function copyOrderNumber(val) {
       class="userinfo-card-main"
     >
       <ul class="userinfo-list">
-        <li>
-          <el-image
-            :src="userInfoCardObj.userInfo.userHeadUrl"
-            class="img-info-header"
-          />
-          <div class="userinfo-box">
-            <p class="userinfo-markName">
-              {{
-                userInfoCardObj.userInfo.markName ||
-                userInfoCardObj.userInfo.userNick
-              }}
-            </p>
-            <p class="userinfo-text">
-              {{ `CID:${userInfoCardObj.userInfo.userName}` }}
-              <el-icon
+        <div class="userinfo-list-top">
+          <li>
+            <el-image
+              :src="userInfoCardObj.userInfo.userHeadUrl"
+              class="img-info-header"
+            />
+            <div class="userinfo-box">
+              <p class="userinfo-markName">
+                {{
+                  userInfoCardObj.userInfo.markName ||
+                  userInfoCardObj.userInfo.userNick
+                }}
+              </p>
+              <p class="userinfo-text" v-if="!userInfoCardObj.userInfo.isMe">
+                昵称：{{
+                  
+                  userInfoCardObj.userInfo.userNick
+                }}
+              </p>
+              <p class="userinfo-text">
+                {{ `CID:${userInfoCardObj.userInfo.userName}` }}
+                <el-icon
                   @click="copyOrderNumber(userInfoCardObj.userInfo.userName)"
                   style="cursor: pointer"
                   ><CopyDocument
                 /></el-icon>
-            </p>
-            <p class="userinfo-text" v-if="userInfoCardObj.userInfo.tpUserId">
-              {{ `无链ID：${userInfoCardObj.userInfo.tpUserId}` }}
-              <el-icon
-                  @click="copyOrderNumber(userInfoCardObj.userInfo.tpUserId)"
+              </p>
+              <p class="userinfo-text" v-if="userInfoCardObj.userInfo.tpUserId">
+                {{
+                  `无链ID：${displacementDecrypt(userInfoCardObj.userInfo.tpUserId)}`
+                }}
+                <el-icon
+                  @click="
+                    copyOrderNumber(
+                      displacementDecrypt(userInfoCardObj.userInfo.tpUserId)
+                    )
+                  "
                   style="cursor: pointer"
                   ><CopyDocument
                 /></el-icon>
-            </p>
-            <p class="userinfo-text" v-if="userInfoCardObj.userInfo.userSign">
-              {{ `个性签名：${userInfoCardObj.userInfo.userSign}` }}
-            </p>
-          </div>
-        </li>
-        <li v-if="userInfoCardObj.userInfo.isFriend">
-          <p class="userinfo-title">备注</p>
+              </p>
+            </div>
+          </li>
+        </div>
+       
+        <!-- <li
+          class="userinfo-list-bot"
+          v-if="
+            userInfoCardObj.userInfo.isFriend && !userInfoCardObj.userInfo.isMe
+          "
+        > -->
+          <!-- <p class="userinfo-title">备注：</p> -->
           <!-- <el-input
             v-model="userInfoCardObj.userInfo.markName"
             placeholder="请输入备注"
@@ -168,11 +185,16 @@ function copyOrderNumber(val) {
             @blur="updateFriendMarkName"
           /> -->
           <!-- v-else -->
-          <p class="userinfo-value">
+          <!-- <p class="userinfo-value">
             <span v-if="userInfoCardObj.userInfo.markName">{{
               userInfoCardObj.userInfo.markName
             }}</span>
             <span class="mark" v-else>暂无</span>
+          </p> -->
+        <!-- </li> -->
+        <li class="userinfo-list-bot">
+          <p class="userinfo-text">
+            个性签名:  {{ userInfoCardObj.userInfo.userSign  || '暂未设置'}}
           </p>
         </li>
         <!-- <li v-if="userInfoCardObj.userInfo.isFriend">
@@ -180,28 +202,31 @@ function copyOrderNumber(val) {
           <p class="userinfo-value">0个</p>
         </li> -->
       </ul>
-      <ul
-        class="friend-operating-list"
-        v-if="userInfoCardObj.userInfo.isFriend"
-      >
-        <li @click="sendMsg(0, userInfoCardObj.userInfo)">
-          <img
-            src="../assets/images/xiaoxi.png"
-            alt=""
-            class="icon-operating"
-          />
-          <p>发消息</p>
-        </li>
-        <!-- <li>
+      <div v-if="!userInfoCardObj.userInfo.isMe">
+        <ul
+          class="friend-operating-list"
+          v-if="
+          userInfoCardObj.userInfo.isFriend"
+        >
+          <li @click="sendMsg(0, userInfoCardObj.userInfo)">
+            <img
+              src="../assets/images/xiaoxi.png"
+              alt=""
+              class="icon-operating"
+            />
+            <p>发消息</p>
+          </li>
+          <!-- <li>
           <img src="../assets/images/dianhua.png" alt="" class="icon-operating">
           <p>打电话</p>
         </li> -->
-        <!-- <li>
+          <!-- <li>
           <img src="../assets/images/blog.png" alt="" class="icon-operating">
           <p>博客</p>
         </li> -->
-      </ul>
-      <p class="add-friend-btn" v-else @click="sendFriendFun">添加好友</p>
+        </ul>
+        <p class="add-friend-btn" v-else @click="sendFriendFun">添加好友</p>
+      </div>
     </div>
   </div>
   <el-dialog
@@ -249,20 +274,21 @@ function copyOrderNumber(val) {
     background-color: #fff;
     border-radius: 10px;
     border: 1px solid #c8c8c8;
-    padding-bottom: 28px;
+    /* padding-bottom: 28px; */
+
     position: absolute;
     z-index: 1002;
     .userinfo-list {
       width: 100%;
-      padding: 10px 26px 0;
+      padding: 20px 26px 20px;
       box-sizing: border-box;
       li {
         display: flex;
-        /* align-items: center; */
+        align-items: center;
         justify-content: flex-start;
-        border-bottom: 1px solid #ebebeb;
+        /* border-bottom: 1px solid #ebebeb; */
         box-sizing: border-box;
-        padding: 16px 0;
+        /* padding: 16px 0 0; */
         .img-info-header {
           width: 52px;
           height: 52px;
@@ -276,11 +302,13 @@ function copyOrderNumber(val) {
           justify-content: flex-start;
           margin-left: 14px;
           .userinfo-markName {
+            padding: 1px 0;
             width: 160px;
             font-weight: 600;
             font-size: 14px;
             color: #1a1a1a;
-            margin: 4px 0 8px;
+            /* margin: 2px 0; */
+            /* margin-top: 4px; */
             overflow: hidden; /* 确保超出部分隐藏 */
             white-space: nowrap; /* 确保文本在一行内显示 */
             text-overflow: ellipsis; /* 使用省略号表示超出的文本 */
@@ -288,7 +316,7 @@ function copyOrderNumber(val) {
           .userinfo-text {
             font-size: 10px;
             color: #7f7f7f;
-            margin-bottom: 6px;
+            margin-top: 4px;
             line-height: 1.5;
           }
         }
@@ -306,8 +334,8 @@ function copyOrderNumber(val) {
           font-size: 12px;
           color: #1a1a1a;
           overflow: hidden; /* 确保超出部分隐藏 */
-            white-space: nowrap; /* 确保文本在一行内显示 */
-            text-overflow: ellipsis; /* 使用省略号表示超出的文本 */
+          white-space: nowrap; /* 确保文本在一行内显示 */
+          text-overflow: ellipsis; /* 使用省略号表示超出的文本 */
           .mark {
             font-size: 12px;
             color: #bababa;
@@ -322,6 +350,7 @@ function copyOrderNumber(val) {
       width: 100%;
       display: flex;
       align-items: center;
+      padding-bottom: 20px;
       justify-content: center;
       li {
         display: flex;
@@ -351,8 +380,24 @@ function copyOrderNumber(val) {
       color: #3d8af5;
       text-align: center;
       line-height: 40px;
-      margin: 0 auto;
+      margin: 0 auto 20px;
       cursor: pointer;
+    }
+  }
+  .userinfo-list-top {
+    /* padding-bottom: 16px; */
+  }
+  .userinfo-list-bot {
+    font-size: 10px;
+    color: #7f7f7f;
+    margin: 10px 0;
+    line-height: 1.5;
+    display: flex;
+    .userinfo-text {
+      margin-top: 4px;
+      /* padding: 10px 0; */
+      border: none;
+      /* padding-bottom: 10px; */
     }
   }
 }

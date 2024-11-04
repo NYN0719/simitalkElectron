@@ -5,10 +5,24 @@ import { getState, getUserInfo } from "@/store";
 import { getFriendListAndGroupList } from "@/common/utils/init";
 const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
-const props = defineProps(["notificationListObj"]);
+
 import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
+const props = defineProps({
+  innerDrawer: {
+    type: Boolean,
+    default: false,
+  },
+  notificationListObj: {
+    type: Array, // 根据实际情况选择合适的类型
+    required: true, // 如果这个 prop 是必需的，可以设置为 true
+  },
+});
+const emit = defineEmits(["update:modelValue"]);
+const cancelAddFriend = async () => {
+  emit("update:innerDrawer", false);
+};
 //验证好友请求
 const handleFriendReq = async (id, ind, item) => {
   const global = await getState();
@@ -52,7 +66,13 @@ const sendMsg = async (item) => {
 };
 </script>
 <template>
-  <el-scrollbar>
+  <el-dialog
+    class="add-friend-dialog"
+    style="border-radius: 10px; width: 600px"
+    :model-value="innerDrawer"
+    title="通知提醒"
+    @close="cancelAddFriend"
+  >
     <ul class="notification-list">
       <li v-for="(item, index) in notificationListObj" :key="item.id">
         <el-image class="img-head" :src="item.userHeadUrl" fit="cover" />
@@ -77,16 +97,20 @@ const sendMsg = async (item) => {
         <el-empty description="暂无消息" />
       </li>
     </ul>
-  </el-scrollbar>
+  </el-dialog>
 </template>
 <style scoped lang="less">
 .notification-list {
-  width: 360px;
+  // width: 360px;
+  padding: 0 20px;
   margin: 0 auto;
+  max-height: 500px;
+  min-height: 500px;
+  overflow-y: scroll;
   li {
     display: flex;
     align-items: center;
-    justify-content: center;
+    // justify-content: center;
     border-bottom: 1px solid rgba(0, 0, 0, 0.2);
     padding: 12px 0;
     .img-head {
@@ -96,7 +120,7 @@ const sendMsg = async (item) => {
       margin-right: 10px;
     }
     .notification-content {
-      width: 230px;
+      width: 390px;
       height: 50px;
       margin-right: 10px;
       display: flex;
@@ -117,6 +141,7 @@ const sendMsg = async (item) => {
     }
     .notification-btn {
       width: 60px;
+      margin-left: auto;
     }
   }
   li:last-child {
