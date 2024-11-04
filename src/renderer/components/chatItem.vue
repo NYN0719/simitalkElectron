@@ -536,7 +536,7 @@ watch(
           <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
             <div>
               <pre>{{
-                `${parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
+                `${chatItem.nickName || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
               }}</pre>
             </div>
           </div>
@@ -548,7 +548,7 @@ watch(
             @click="downloadQutaData(parsedData.quoteData)"
           >
             <p>
-              {{ parsedData.quoteData?.user.name }}:
+              {{ chatItem.nickName || parsedData.quoteData?.user.name }}:
               <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
                 chatItem.qutamsg
               }}</span>
@@ -616,7 +616,7 @@ watch(
             class="qutedata"
             v-else-if="parsedData.quoteData?.messageType == 1"
           >
-            <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
+            <div>{{ `${chatItem.nickName || parsedData.quoteData?.user.name}： ` }}</div>
             <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
               <el-image
                 :src="parsedData.quoteData?.originalURL"
@@ -641,7 +641,7 @@ watch(
             class="qutedata"
             v-else-if="parsedData.quoteData?.messageType == 13"
           >
-            <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
+            <div>{{ `${chatItem.nickName || parsedData.quoteData?.user.name}： ` }}</div>
             <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
               <video
                 :src="parsedData.quoteData.video"
@@ -659,7 +659,7 @@ watch(
             class="qutedata"
             v-else-if="parsedData.quoteData?.messageType == 2"
           >
-            <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
+            <div>{{ `${chatItem.nickName || parsedData.quoteData?.user.name}： ` }}</div>
             <div
               :style="{
                 width: `${(parsedData.quoteData.voiceTime / 45) * 100 + 40}px`,
@@ -685,7 +685,7 @@ watch(
             v-else-if="parsedData.quoteData?.messageType == 25"
           >
             <!-- {{ parsedData.quoteData }} -->
-            <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
+            <div>{{ `${chatItem.nickName || parsedData.quoteData?.user.name}： ` }}</div>
             <div>
               <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
                 {{ parsedData.quoteData.text }}
@@ -698,7 +698,7 @@ watch(
             class="qutedata"
             v-else-if="parsedData.quoteData?.messageType == 6"
           >
-            <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
+            <div>{{ `${chatItem.nickName || parsedData.quoteData?.user.name}： ` }}</div>
             <div>
               <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
                 【个人名片】
@@ -710,7 +710,7 @@ watch(
             class="qutedata"
             v-else-if="parsedData.quoteData?.messageType == 69"
           >
-            <div>{{ `${parsedData.quoteData?.user.name}： ` }}</div>
+            <div>{{ `${chatItem.nickName || parsedData.quoteData?.user.name}： ` }}</div>
             <div>
               <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
                 【文章消息】
