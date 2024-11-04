@@ -221,7 +221,6 @@ const changeGroupUserSetting = async () => {
 
   nowSession.value.isTop = moredrawerObj.value.isTopChat ? 1 : 0;
   nowSession.value.disturbSetting = moredrawerObj.value.disturbSetting ? 1 : 0;
-  console.log("homeMain.js", nowSession.value);
   changeSessionTableDist(nowSession.value);
   // chatStore.setNowSession(nowSession.value);
   updateSessionobj(nowSession.value);
@@ -446,6 +445,27 @@ const deleteGrounp = () => {
     getFriendListAndGroupList();
   });
 };
+// const deleFriend  = async() =>{
+//   const userInfo = await getUserInfo();
+//   ElMessageBox.confirm("您确定要删除好友嘛", {
+//     confirmButtonText: "确定",
+//     cancelButtonText: "取消",
+//   }).then(async () => {
+//     const respones = await useAsyncData('userRemoveFriend',{
+//       userId: userInfo.id,
+//       friendUserId: nowSession.value.thirdID,
+//     })
+//     deleteSessionGroud(nowSession.value);
+//     moredrawer.value = false;
+//     nowSession.value.ID = "";
+//     ElMessage({
+//       type: "success",
+//       message: "删除成功",
+//     });
+//     setState({}, "selectedfriend");
+//     getFriendListAndGroupList();
+//   });
+// }
 </script>
 <template>
   <div class="homemain">
@@ -693,6 +713,7 @@ const deleteGrounp = () => {
           </div>
         </div>
         <p class="moredrawer-btn" @click="delSession">删除会话</p>
+        <!-- <p class="moredrawer-btn" @click="deleFriend">删除好友</p> -->
         <p
           class="moredrawer-btn"
           v-if="nowSession.thirdType === 1"

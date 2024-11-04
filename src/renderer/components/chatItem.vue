@@ -1104,6 +1104,8 @@ pre{
   display: flex;
   align-items: center;
   div {
+    max-width: 100%;
+    flex-grow: 1;
     pre {
       line-height: 1.5;
       -webkit-line-clamp: 2;
@@ -1112,6 +1114,7 @@ pre{
       text-overflow: ellipsis; /* 在多行情况下可能不起作用 */
       white-space: pre-wrap; /* 或者根据需要改为 nowrap */
       display: -webkit-box; /* 必须设置以使 -webkit-line-clamp 生效 */
+       width: 100%;
     }
   }
 }

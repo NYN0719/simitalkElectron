@@ -41,7 +41,7 @@ const copy = async () => {
     $message.success('文字复制成功');
   }else if(chatItemObj.value.msgType === 1){
     const filePath = chatItemObj.value.picOriginalURL.includes("http") ? await downloadFile(chatItemObj.value.picOriginalURL) : chatItemObj.value.picOriginalURL;
-    clipboard.writeImage(filePath)
+    clipboard.writeImage(filePath);
     $message.success('图片复制成功');
   }else if(chatItemObj.value.msgType === 5){
     $message.error('暂不支持复制文件');

@@ -99,6 +99,7 @@ const fileIcons = computed(() => {
   });
 });
 const downFile = async (data) => {
+  console.log(data,'123')
   ipcRenderer.send('open-file', data.fileUrl)
   // if (fileState.value == 1) {
   //   const item = {

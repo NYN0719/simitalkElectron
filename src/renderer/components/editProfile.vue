@@ -170,6 +170,17 @@
             />
           </div>
         </div>
+        <div class="editContent_item">
+          <div class="editContent_item_left">无链ID</div>
+          <div
+            class="editContent_item_right"
+            @click="copyTost(userInfo.tpUserId)"
+            v-if="!focus"
+            style="cursor: pointer"
+          >
+            {{ userInfo.tpUserId }}
+          </div>
+        </div>
       </div>
       <span slot="footer" class="dialog-footer">
         <el-button @click="cancelAddFriend" :loading="loading">取 消</el-button>
@@ -186,6 +197,7 @@ import { ref, nextTick } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, setState } from "@/store";
 import { ElMessage } from "element-plus";
+import { displacementDecrypt } from '@/common/utils/encrypt'
 const props = defineProps({
   editProfileShow: {
     type: Boolean,
@@ -198,8 +210,8 @@ const imgList = ref([]);
 async function getUserInfo() {
   const global = await getState();
   userInfo.value = Object.assign({}, global.userInfo);
+  userInfo.value.tpUserId = displacementDecrypt(userInfo.value.tpUserId)
   imgList.value.push({ url: userInfo.value.userHeadUrl });
-  console.log(userInfo.value,'12321')
 }
 getUserInfo();
 const uploadUrl = `${import.meta.env.VITE_API_URL}/v1/user/uploadUserHead`;

@@ -167,13 +167,24 @@ const unreadNum = computed(() => {
 });
 // 个人资料
 const editProfileShow = ref(false)
-
+const showCard = async(event,id)=>{
+  const userInfoCardObj = {
+      show: true,
+      x: event.pageX,
+      y: event.pageY,
+      userInfo: {
+        isFriend: true,
+        ...userInfo.value
+      },
+    };
+    chatStore.setUserInfoCard(userInfoCardObj);
+}
 </script>
 <template>
   <div class="menu">
     <div class="draggable-region"></div>
     <ul class="menu-list">
-      <li>
+      <li @click="showCard($event, userInfo.id)">
         <el-image class="img-head" :src="userInfo.userHeadUrl" fit="cover" />
       </li>
       <li>

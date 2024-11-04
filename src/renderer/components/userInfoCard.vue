@@ -4,6 +4,7 @@ import { useAsyncData } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
 import {ElMessage } from "element-plus";
+import { displacementDecrypt } from '@/common/utils/encrypt'
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 const userInfoCardObj = computed(() => {
@@ -14,7 +15,6 @@ const inputMarkName = ref(false);
 const toggleMarkNameInput = async (event) => {
   inputMarkName.value = true;
 };
-
 const updateFriendMarkName = async () => {
   const userInfo = await getUserInfo();
   console.log('userInfo',userInfo)
@@ -108,6 +108,14 @@ const addFriendSend = async () => {
     });
   }
 };
+function copyOrderNumber(val) {
+  navigator.clipboard.writeText(val).then(() => {
+    ElMessage({
+      type: "success",
+      message: "复制成功",
+    });
+  });
+}
 </script>
 <template>
   <div class="userinfo-card" v-if="userInfoCardObj.show">
@@ -131,6 +139,19 @@ const addFriendSend = async () => {
             </p>
             <p class="userinfo-text">
               {{ `CID:${userInfoCardObj.userInfo.userName}` }}
+              <el-icon
+                  @click="copyOrderNumber(userInfoCardObj.userInfo.userName)"
+                  style="cursor: pointer"
+                  ><CopyDocument
+                /></el-icon>
+            </p>
+            <p class="userinfo-text" v-if="userInfoCardObj.userInfo.tpUserId">
+              {{ `无链ID：${userInfoCardObj.userInfo.tpUserId}` }}
+              <el-icon
+                  @click="copyOrderNumber(userInfoCardObj.userInfo.tpUserId)"
+                  style="cursor: pointer"
+                  ><CopyDocument
+                /></el-icon>
             </p>
             <p class="userinfo-text" v-if="userInfoCardObj.userInfo.userSign">
               {{ `个性签名：${userInfoCardObj.userInfo.userSign}` }}
@@ -151,7 +172,7 @@ const addFriendSend = async () => {
             <span v-if="userInfoCardObj.userInfo.markName">{{
               userInfoCardObj.userInfo.markName
             }}</span>
-            <!-- <span class="mark" v-else>添加备注名</span> -->
+            <span class="mark" v-else>暂无</span>
           </p>
         </li>
         <!-- <li v-if="userInfoCardObj.userInfo.isFriend">
@@ -237,7 +258,7 @@ const addFriendSend = async () => {
       box-sizing: border-box;
       li {
         display: flex;
-        align-items: flex-start;
+        /* align-items: center; */
         justify-content: flex-start;
         border-bottom: 1px solid #ebebeb;
         box-sizing: border-box;
@@ -272,7 +293,7 @@ const addFriendSend = async () => {
           }
         }
         .userinfo-title {
-          min-width: 67px;
+          min-width: 30px;
           font-size: 12px;
           color: #7f7f7f;
         }
@@ -284,6 +305,9 @@ const addFriendSend = async () => {
         .userinfo-value {
           font-size: 12px;
           color: #1a1a1a;
+          overflow: hidden; /* 确保超出部分隐藏 */
+            white-space: nowrap; /* 确保文本在一行内显示 */
+            text-overflow: ellipsis; /* 使用省略号表示超出的文本 */
           .mark {
             font-size: 12px;
             color: #bababa;
