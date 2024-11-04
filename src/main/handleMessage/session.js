@@ -9,7 +9,8 @@ const userId = store.get(`state.userInfo.id`)
  * @param {Object} item 包含会话相关数据的对象
  * @returns {Boolean} 如果更新了会话信息返回false，否则无返回值（async 函数总是返回 Promise）
  */
-async function setSession(item){
+function setSession(item,length){
+  const addLength = length || 1
   return new Promise(async (resolve,reject)=>{
     let isAddUnreadNum = true;
     // 复制item对象，避免直接修改传入的对象
@@ -39,7 +40,7 @@ async function setSession(item){
       // 更新会话图片、名称、内容、时间和未读数
       sessionObj.sessionContent = handleMsg(newItem)
       sessionObj.sessionTime = newItem.msgTime || arguments[1] || new Date().getTime()
-      sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + 1 : (sessionObj.unreadNum || 0);
+      sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
       // 将更新后的会话对象写回会话表
       const updataObj = await updateSessionToTable(sessionObj)
       // 如果更新成功，发送会话数据
@@ -74,7 +75,7 @@ async function setSession(item){
         isTop:0,
         sessionContent:handleMsg(newItem),
         sessionTime:newItem.msgTime || arguments[1] || new Date().getTime(),
-        unreadNum:isAddUnreadNum ? 1 : 0,
+        unreadNum:isAddUnreadNum ? addLength : 0,
         show:0
       }
       const insertObj = await insertSessionToTable(sqlData)

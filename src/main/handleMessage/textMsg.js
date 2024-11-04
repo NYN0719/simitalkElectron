@@ -18,6 +18,7 @@ async function handleTextMessage(msgItem) {
     //文本消息内容
     msgContent: aesDecrypt(msgItem.messageBody.clientMessageId, msgItem.messageBody.clientMessageContent[0]),
   }
+
 	if (msgItem.chartType === 0) {
 		//chartType=0 私聊
 		

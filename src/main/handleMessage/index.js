@@ -24,31 +24,31 @@ import { notifyRenderer } from '../ipcMainEvents'
  *                           friendUserId 用于标识好友的用户ID，chartList 是该好友的未读消息列表。
  */
 async function handleFirendMessage(unreadList) {
-	if (!unreadList && unreadList.length == 0) {
-		return
-	}
-	try {
-		// 使用 Promise.all 来并行处理 unreadList 中的好友消息
-		await Promise.all(
-			unreadList.map(async element => {
-				// 创建好友消息表
-				await createChatTable(element.friendUserId)
+  if (!unreadList && unreadList.length == 0) {
+    return
+  }
+  try {
+    // 使用 Promise.all 来并行处理 unreadList 中的好友消息
+    await Promise.all(
+      unreadList.map(async element => {
+        // 创建好友消息表
+        await createChatTable(element.friendUserId)
+        // 排序
         element.chartList.sort((a, b) => a.msgTime - b.msgTime);
-				// 将 chartList 处理转换为 Promise 数组
-				const promises = element.chartList.map(item => {
-					item.chartType = 0
-					item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
-					return identifyMessageType(item)
-				})
-				await Promise.all(promises)
-        unreadSetSession(element.chartList)
-			})
-		)
-	} catch (error) {
-		// 错误处理逻辑
-		console.error('An error occurred while handling friend messages:', error)
-		// 根据业务需求，这里可以添加更多的错误处理逻辑，例如回滚操作、重试机制等
-	}
+        const promises = element.chartList.map(item => {
+          item.chartType = 0
+          item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
+          return identifyMessageType(item)
+        })
+        await Promise.all(promises)
+        await unreadSetSession(element.chartList)
+      })
+    )
+  } catch (error) {
+    // 错误处理逻辑
+    console.error('An error occurred while handling friend messages:', error)
+    // 根据业务需求，这里可以添加更多的错误处理逻辑，例如回滚操作、重试机制等
+  }
 }
 
 /**
@@ -57,30 +57,30 @@ async function handleFirendMessage(unreadList) {
  * 不返回任何内容，即没有返回值。
  */
 async function handleGroupMessage(unreadList) {
-	if (!unreadList && unreadList.length === 0) {
-		return
-	}
-	try {
-		// 使用 Promise.all 来并行处理 unreadList 中的好友消息
-		await Promise.all(
-			unreadList.map(async element => {
-				// 创建群组消息表
-				await createGroupChatTable(element.groupId)
+  if (!unreadList && unreadList.length === 0) {
+    return
+  }
+  try {
+    // 使用 Promise.all 来并行处理 unreadList 中的好友消息
+    await Promise.all(
+      unreadList.map(async element => {
+        // 创建群组消息表
+        await createGroupChatTable(element.groupId)
         element.chartList.sort((a, b) => a.msgTime - b.msgTime);
-				// 将 chartList 处理转换为 Promise 数组
-				const promises = element.chartList.map(item => {
-					item.chartType = 1
-					item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
-					return identifyMessageType(item)
-				})
-				await Promise.all(promises)
-        unreadSetSession(element.chartList)
-			})
-		)
-	} catch (error) {
-		// 错误处理逻辑
-		console.error('An error occurred while handling group messages:', error)
-	}
+        // 将 chartList 处理转换为 Promise 数组
+        const promises = element.chartList.map(item => {
+          item.chartType = 1
+          item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
+          return identifyMessageType(item)
+        })
+        await Promise.all(promises)
+        await unreadSetSession(element.chartList)
+      })
+    )
+  } catch (error) {
+    // 错误处理逻辑
+    console.error('An error occurred while handling group messages:', error)
+  }
 }
 
 /**
@@ -91,40 +91,40 @@ async function handleGroupMessage(unreadList) {
  * @throws {Error} 如果chatObj不是对象或其属性不符合要求，则抛出错误。
  */
 async function handleChatMessage(chatObj) {
-	if (!chatObj || typeof chatObj !== 'object') {
-		throw new Error('Invalid chat object')
-	}
-	chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
+  if (!chatObj || typeof chatObj !== 'object') {
+    throw new Error('Invalid chat object')
+  }
+  chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
   chatObj.messageType = Number(chatObj.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
-	const { chartType, sendUserId, groupId } = chatObj
-	if (typeof chartType !== 'number' || (!sendUserId && chartType === 0) || (!groupId && chartType !== 0)) {
-		throw new Error('Invalid chat object properties')
-	}
+  const { chartType, sendUserId, groupId } = chatObj
+  if (typeof chartType !== 'number' || (!sendUserId && chartType === 0) || (!groupId && chartType !== 0)) {
+    throw new Error('Invalid chat object properties')
+  }
 
-	if (chatObj.chartType === 0) {
+  if (chatObj.chartType === 0) {
     chatObj.friendUserId = chatObj.sendUserId //为了兼容未读消息的格式做的妥协
-		// 创建好友消息表
-		await createChatTable(chatObj.sendUserId)
-	} else if (chatObj.chartType === 1) {
-		// 创建群组消息表
-		await createGroupChatTable(chatObj.groupId)
-	}
+    // 创建好友消息表
+    await createChatTable(chatObj.sendUserId)
+  } else if (chatObj.chartType === 1) {
+    // 创建群组消息表
+    await createGroupChatTable(chatObj.groupId)
+  }
 
-	await identifyMessageType(chatObj)
-  if(chatObj.messageType != MESSAGETYPE.NEWFRIEND){
+  await identifyMessageType(chatObj)
+  if (chatObj.messageType != MESSAGETYPE.NEWFRIEND) {
     //会话表插入数据
     const setSessionObj = await setSession(chatObj)
   }
 }
 
-async function handleChatRevokeMessage(chatObj){
+async function handleChatRevokeMessage(chatObj) {
   if (!chatObj || typeof chatObj !== 'object') {
-		throw new Error('Invalid chat object')
-	}
-	chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
+    throw new Error('Invalid chat object')
+  }
+  chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
   chatObj.messageType = Number(chatObj.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
   await identifyMessageType(chatObj)
-  
+
   //处理会话消息
   const setSessionObj = await setSession(chatObj)
 }
@@ -135,32 +135,32 @@ async function handleChatRevokeMessage(chatObj){
  * @returns {Promise<void>} 不返回任何内容。
  */
 async function identifyMessageType(item) {
-	switch (item.messageType) {
-		case MESSAGETYPE.TEXT:
-			await handleTextMessage(item)
+  switch (item.messageType) {
+    case MESSAGETYPE.TEXT:
+      await handleTextMessage(item)
       break
-		case MESSAGETYPE.IMAGE:
+    case MESSAGETYPE.IMAGE:
       await handleImageMessage(item)
-			break
-		case MESSAGETYPE.VOICE:
+      break
+    case MESSAGETYPE.VOICE:
       await handleVoiceMessage(item)
-			break
-		case MESSAGETYPE.RED_PACKET:
+      break
+    case MESSAGETYPE.RED_PACKET:
       callback(item)
-			break
-		case MESSAGETYPE.FILE:
+      break
+    case MESSAGETYPE.FILE:
       handleFileMessage(item)
-			break
+      break
     case MESSAGETYPE.REVOKE:
       await handleRevokeMessage(item)
       break
     case MESSAGETYPE.GROUPANNOUNCEMENT:
       await handleGroupAnnouncementMessage(item)
       break
-		case MESSAGETYPE.ADDGROUP:
+    case MESSAGETYPE.ADDGROUP:
       callback(item)
-			break
-		case MESSAGETYPE.CARD:
+      break
+    case MESSAGETYPE.CARD:
       //名片
       handCardMessage(item)
       break
@@ -175,20 +175,20 @@ async function identifyMessageType(item) {
       break
     case MESSAGETYPE.NEWFRIEND:
       //新朋友 告诉渲染进程做相应处理
-      notifyRenderer('send-friend-request',{})
+      notifyRenderer('send-friend-request', {})
       callback(item)
       break
     case MESSAGETYPE.QUOTE:
       //引用消息
       handleQuoteMessage(item)
       break
-		default:
+    default:
       callback(item)
-			console.log(`identifyMessageType switch default:${item.messageType}`)
-	}
+      console.log(`identifyMessageType switch default:${item.messageType}`)
+  }
 }
 
-async function unreadSetSession(chartList){
+async function unreadSetSession(chartList) {
   //获取chartList中msgTime 最大的一条消息
   let maxMsg = chartList.reduce((max, current) => {
     // 将 msgTime 转换为 Date 对象进行比较
@@ -197,38 +197,40 @@ async function unreadSetSession(chartList){
 
     // 如果当前消息的 msgTime 更大，则更新 max
     if (currentDate > maxDate) {
-        return current;
+      return current;
     } else {
-        return max;
+      return max;
     }
   }, chartList[0]);
-  if(maxMsg.messageType !== 9){
-    //会话表插入数据
-    const setSessionObj = await setSession(maxMsg)
-  }else if(maxMsg.messageType === 9){
+  console.log('maxMsg', maxMsg);
+  if (maxMsg.messageType !== 9) {
+    //会话表插入数据p
+    const setSessionObj = await setSession(maxMsg, chartList.length)
+    console.log('xixi', setSessionObj)
+  } else if (maxMsg.messageType === 9) {
     let charList = chartList.filter(item => item.messageType !== 9);
     const maxTimeMsg = charList.reduce((max, current) => {
       // 将 msgTime 转换为 Date 对象进行比较
       let maxDate = new Date(max.msgTime);
       let currentDate = new Date(current.msgTime);
-  
+
       // 如果当前消息的 msgTime 更大，则更新 max
       if (currentDate > maxDate) {
-          return current;
+        return current;
       } else {
-          return max;
+        return max;
       }
     }, charList[0]);
-    if(maxTimeMsg.msgTime > maxMsg.messageBody.withdrawTime){ //这个判断可能有问题
+    if (maxTimeMsg.msgTime > maxMsg.messageBody.withdrawTime) { //这个判断可能有问题
       //会话表插入数据
-      const setSessionObj = await setSession(maxTimeMsg)
-    }else{
-      const setSessionObj = await setSession(maxMsg)
+      const setSessionObj = await setSession(maxTimeMsg, chartList.length)
+    } else {
+      const setSessionObj = await setSession(maxMsg, chartList.length)
     }
-    
+
   }
 }
-function handleTelMessage(chatObj){
+function handleTelMessage(chatObj) {
 
 };
-export { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage,handleTelMessage }
+export { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, handleTelMessage }
