@@ -35,6 +35,8 @@ function createWindow() {
     mainWindow.on('ready-to-show', () => {
         mainWindow.show();
     });
+    // 
+    mainWindow.webContents.openDevTools();
 
     mainWindow.on('close', (event) => {
         if (!app.isQuiting) {

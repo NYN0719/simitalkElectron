@@ -16,13 +16,13 @@ function init(id) {
   //4.获取好友请求
   friendRequest()
   //5. 获取sessionList
-  getSessionList()
+    getSessionList()
 }
 
 
 const connectSocket = async () => {
   const headers = await getHeader({}, 'socket')
-  console.log('connectSocket', connectSocket)
+  console.log('connectSocket',)
   ipcRenderer.send('createWebSocket', { headers })
 }
 
