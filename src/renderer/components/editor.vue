@@ -195,12 +195,11 @@ const sendContent = async () => {
         }
       }
     }
-  }else if(editor.value.innerText){
+  } else if (editor.value.innerText) {
     for (let i = 0; i < messages.length; i++) {
       const clientMessageId = messageIdGenerator();
 
       if (messages[i].type === "image") {
-   
       } else if (messages[i].type === "text") {
         // 对于文本，使用 innerText
         const textContent = editor.value.innerText; // 获取文本内容
@@ -230,7 +229,9 @@ const sendContent = async () => {
               clientMessageId,
             },
           };
-          sendMessage(sendData);
+          if (textContent) {
+            sendMessage(sendData);
+          }
         }
       }
     }
