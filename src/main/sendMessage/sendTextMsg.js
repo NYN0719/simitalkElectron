@@ -65,6 +65,8 @@ async function sendTextMsg(data) {
       show: 0,
       disturbSetting: data.disturbSetting
     }
+    // 更新会话列表
+    console.log('sessionContent',data.msgContent)
     updateSessionToTableMain(sessionItem)
 
   } else if (data.chartType === 1) {
