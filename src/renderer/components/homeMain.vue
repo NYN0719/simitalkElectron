@@ -900,7 +900,7 @@ const deleteGrounp = () => {
 
   .moredrawer {
     width: 100%;
-    overflow-x: hidden;
+    /* overflow-x: hidden; */
     .moredrawer-input {
       padding: 20px 18px 0;
       box-sizing: border-box;
@@ -913,11 +913,11 @@ const deleteGrounp = () => {
       box-sizing: border-box;
       .moredrawer-userlist {
         width: 100%;
-
-        padding: 20px 13px 0;
+        padding: 20px 0;
         /* box-sizing: border-box; */
         border-bottom: 1px solid #ebebeb;
         display: flex;
+        /* justify-content: space-between; */
         align-items: center;
         flex-wrap: wrap;
 
@@ -926,8 +926,7 @@ const deleteGrounp = () => {
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          width: 40px;
-          margin-right: 26px;
+          width: 25%;
           margin-bottom: 17px;
 
           img {

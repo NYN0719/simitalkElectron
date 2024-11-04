@@ -8,7 +8,7 @@
       :show-close="false"
       @close="cancle"
     >
-      <div class="content">
+      <div class="content" v-loading="pageLoading">
         <div class="contentFrientList">
           <el-input v-model="searkey" placeholder="搜索"> </el-input>
           <div class="frientListArr">
@@ -179,6 +179,7 @@ const searkey = ref(""); // 搜索
 const selectList = ref([]); // 选中的好友列表
 const friendList = ref([]); // 好友列表
 const loading = ref(false);
+const pageLoading = ref(true);
 const leaveMessage = ref(""); // 给朋友留言
 const chatStore = useChatStore();
 const tooltipvisible = ref(false);
@@ -189,14 +190,19 @@ const sessionList = computed(() => {
 const allFriendList = ref([]);
 // 获取好友列表
 const initFriendList = async () => {
-  const global = await getState();
-  // 获取所有好友
-  const userFiendListArr = await useAsyncData("userFiendList", {
-    userId: global.userInfo.id,
-  });
-  // 获取所有的群
-  const groupListObj = await getState("groupList");
-  friendList.value = [...userFiendListArr.content.data, ...groupListObj];
+  try {
+    const global = await getState();
+    // 获取所有好友
+    const userFiendListArr = await useAsyncData("userFiendList", {
+      userId: global.userInfo.id,
+    });
+    pageLoading.value = false;
+    // 获取所有的群
+    const groupListObj = await getState("groupList");
+    friendList.value = [...userFiendListArr.content.data, ...groupListObj];
+  } catch {
+    pageLoading.value = false;
+  }
 };
 initFriendList();
 const props = defineProps({

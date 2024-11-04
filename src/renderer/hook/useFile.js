@@ -30,7 +30,6 @@ export default function useFile() {
     const nowSession = computed(() => {
         return ref(chatStore.nowSession).value;
     });
-    console.log('nowSession', nowSession.value);
     const selectAndSendFile = async () => {
         loading.value = true;
         if (fileMessage.value) {

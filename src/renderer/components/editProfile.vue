@@ -15,12 +15,10 @@
           <div class="editContent_item_right">
             <el-upload
               :file-list="imgList"
-              :on-change="handleChange"
               accept="image/*"
               :action="uploadUrl"
               list-type="picture-card"
               :on-success="handleSuccess"
-              :before-upload="beforeAvatarUpload"
               :limit="1"
               style="width: 70px; height: 70px"
               @remove="handleRemove"
@@ -54,7 +52,6 @@
           <div
             class="editContent_item_right"
             @click="copyTost(userInfo.userName)"
-            v-if="!focus"
             style="cursor: pointer"
           >
             {{ userInfo.userName }}

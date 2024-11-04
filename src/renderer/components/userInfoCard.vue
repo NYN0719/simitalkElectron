@@ -8,7 +8,6 @@ import { displacementDecrypt } from "@/common/utils/encrypt";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 const userInfoCardObj = computed(() => {
-  console.log(chatStore.userInfoCard,'111')
   return ref(chatStore.userInfoCard).value;
 });
 const inputMarkName = ref(false);

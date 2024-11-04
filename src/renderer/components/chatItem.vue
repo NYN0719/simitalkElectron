@@ -132,7 +132,7 @@ const showCard = async (event, id) => {
       y: event.pageY,
       userInfo: {
         isFriend: true,
-        isMe:userInfo.id == id ?true:false,
+        isMe: userInfo.id == id ? true : false,
         ...friend,
       },
     };
@@ -149,7 +149,7 @@ const showCard = async (event, id) => {
         y: event.pageY,
         userInfo: {
           isFriend: false,
-          isMe:userInfo.id == id ?true:false,
+          isMe: userInfo.id == id ? true : false,
           ...userUserInfoObj.content.data,
         },
       };
@@ -724,13 +724,25 @@ watch(
   </div>
 </template>
 <style scoped lang="less">
-pre{
-  white-space:pre-wrap;
+pre {
+  white-space: pre-wrap;
 }
 .disAc {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  p {
+    width: 100%;
+    display: -webkit-box; /* 使用 -webkit-box 显示模式 */
+    -webkit-box-orient: vertical; /* 设置为垂直方向 */
+    overflow: hidden; /* 隐藏溢出的内容 */
+    text-overflow: ellipsis; /* 使用省略号表示溢出内容 */
+    -webkit-line-clamp: 2; /* 限制显示的行数为2行 */
+    span {
+      word-wrap: break-word; /* 确保单词在达到指定宽度时换行 */
+      white-space: normal; /* 确保文本在达到指定宽度时换行 */
+    }
+  }
   img {
     width: 35px;
     height: 46px;
@@ -1115,7 +1127,7 @@ pre{
       text-overflow: ellipsis; /* 在多行情况下可能不起作用 */
       white-space: pre-wrap; /* 或者根据需要改为 nowrap */
       display: -webkit-box; /* 必须设置以使 -webkit-line-clamp 生效 */
-       width: 100%;
+      width: 100%;
     }
   }
 }
