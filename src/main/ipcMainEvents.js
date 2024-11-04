@@ -1,10 +1,10 @@
-import { app, dialog, ipcMain,shell } from 'electron'
+import { app, dialog, ipcMain, shell } from 'electron'
 import path from 'path'
 import fs from 'fs'
 import https from 'https'
 import { myWindow } from './index'
 import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
-import { updateSessionToTable, updateSessionToTable2, insertOrReplaceSessionToTable, deleteSessionFromTable, deleSessionTable, addSessionColumn } from './SQLite/sessionSQLiteManager'
+import { updateSessionToTable, updateSessionToTable2, insertOrReplaceSessionToTable, deleteSessionFromTable, deleSessionTable, addSessionColumn, getSessionFromTable } from './SQLite/sessionSQLiteManager'
 import { sendSessionData } from './handleMessage/session'
 import changeFileState from './handleMessage/changeFileState'
 import { createChatTable, deleteChatFromTable, clearChat, updateChatToTable } from './SQLite/chatSQLiteManager'
@@ -87,6 +87,11 @@ ipcMain.on('setGroupUser', async (event, args) => {
   const setGroupUserResult = await insertOrReplaceGroupUserToTable(args)
 })
 
+
+ipcMain.handle('getSessionFromTable', async (event, args) => {
+  return getSessionFromTable(args)
+})
+
 ipcMain.on('changeSessionTable', (event, args) => {
   updateSessionToTable(args).then((res) => {
     if (res.type === 1) {
@@ -128,8 +133,8 @@ ipcMain.handle('save-image-by-base64', async (event, base64) => {
   return reData
 });
 
- // 监听来自渲染进程的 'open-external' 事件
- ipcMain.handle('open-external', (event, url) => {
+// 监听来自渲染进程的 'open-external' 事件
+ipcMain.handle('open-external', (event, url) => {
   shell.openExternal(url);
 });
 ipcMain.handle('request-image-base64', (event, imagePath) => {
@@ -275,7 +280,7 @@ ipcMain.on('closeDB', closeDB)
 //连接socket
 ipcMain.on('createWebSocket', createWebSocket)
 ipcMain.on('Offline', Offline)
-ipcMain.on('get-session-list',()=>{
+ipcMain.on('get-session-list', () => {
   sendSessionData()
 })
 export {
