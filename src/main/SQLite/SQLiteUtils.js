@@ -85,7 +85,7 @@ async function insertDataToTable(tableName, data) {
     db.run(sql, values, function (err) {
       if (err) {
         // 如果有错误，打印错误信息
-        console.log("插入报错:", err,sql,values);
+        console.log("插入报错:");
         // reject(err);
         resolve({ type: 1, msg: "插入成功" });
       } else {
@@ -364,14 +364,24 @@ function insertOrReplaceToTable(tableName, data) {
     // 获取数据对象中的所有值
     const values = Object.values(data);
     const sql = `INSERT OR REPLACE INTO ${tableName} (${keys.join(",")}) VALUES (${values.map((v) => "?").join(",")})`;
-    // 执行SQL语句
-    console.log('sql:',sql);
     db.run(sql, values, function (err) {
       if (err) {
         // 如果有错误，打印错误信息
         reject(err);
       } else {
         resolve({ type: 1, msg: "插入成功" });
+      }
+    });
+  });
+}
+
+function getLastItemFromTable(tableName) {
+  return new Promise((resolve, reject) => {
+    db.get(`SELECT * FROM ${tableName} WHERE msgTime IS NOT NULL ORDER BY msgTime DESC LIMIT 1`, (err, row) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve(row);
       }
     });
   });
@@ -391,5 +401,6 @@ export {
   selectTable,
   deleteTable,
   insertOrReplaceToTable,
-  clearTable
+  clearTable,
+  getLastItemFromTable
 };

@@ -1,5 +1,7 @@
 
 import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable, insertOrReplaceToTable, addColumnToTable } from './SQLiteUtils'
+import { getLastItemChatFromTable } from './chatSQLiteManager'
+import { getLastItemGroupChatFromTable } from './groupChatSQLiteManager'
 
 function createTableName() {
   return `sessionList`
@@ -125,18 +127,61 @@ async function getSessionFromTable(thirdID) {
       })
   })
 }
-
+/**
+ * 获取会话表
+ * @returns {Promise} - 返回一个Promise对象，成功时返回会话数据，失败时返回错误信息
+ * @returns {Object} - 返回一个对象，code为状态码
+ * @returns {Object} - 返回一个对象，content为会话数据
+ */
 async function getSessionTable() {
-  return new Promise((resolve, reject) => {
-    selectTable(createTableName(), 'sessionTime', 'DESC')
-      .then(data => {
-        resolve(data)
-      })
-      .catch(error => {
-        reject(error)
-      })
-  })
+  let data = {
+    code: 200,
+    content: '',
+  }
+  try {
+    const content = await selectTable(createTableName(), 'sessionTime', 'DESC')
+    content.forEach(async (item) => {
+      if (!item.sessionContent) {
+        if (item.thirdType === 0) {
+          const data = await getLastItemChatFromTable(item.thirdID)
+          if (data.code === 200) {
+            if (data && data.content && data.content.msgContent) {
+              item.sessionContent = data.content.msgContent
+              await insertOrReplaceSessionToTable(item)
+            }
+
+          } else if (data.code === 500) {
+            console.log('getSessionTableerr', data.content)
+          }
+
+        } else if (item.thirdType === 1) {
+          const data = await getLastItemGroupChatFromTable(item.thirdID)
+          console.log('---data---', data)
+          if (data.code === 200) {
+            if (data && data.content && data.content.msgContent) {
+              item.sessionContent = data.content.msgContent
+              console.log('---item---', item)
+              await insertOrReplaceSessionToTable(item)
+            }
+          } else if (data.code === 500) {
+            console.log('getSessionTableerr', data.content)
+          }
+        }
+      }
+    })
+    data.content = content
+
+  } catch (error) {
+    data.code = 500
+    data.content = error
+  }
+  return data
 }
+/**
+ * 异步删除特定会话人ID的会话数据从表中
+ * @param {string} thirdID - 需要删除的会话的会话人ID。
+ * 不返回任何内容，操作结果直接通过数据库操作的 success/failure 表现。
+ */
 
 async function deleSessionTable(thirdID) {
   return new Promise((resolve, reject) => {

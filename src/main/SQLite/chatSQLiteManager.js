@@ -6,7 +6,8 @@ import {
   updateDataInTable,
   updateMultipleDataInTable,
   selectTable,
-  clearTable
+  clearTable,
+  getLastItemFromTable
 } from './SQLiteUtils'
 
 function createTableName(friendID) {
@@ -156,6 +157,12 @@ async function getChatFromTable(friendID, msgID) {
   await getDataFromTable(createTableName(friendID), 'clientMsgID', msgID)
 }
 
+/**
+ * 从聊天表中获取所有消息
+ * @param {string} friendID 好友的ID，用于生成表格名称
+ * @returns {Array} 返回一个包含所有聊天信息的数组
+ * 
+ */
 async function getChatAllTable(friendID) {
   return new Promise((resolve, reject) => {
     selectTable(createTableName(friendID), 'msgTime', 'ASC')
@@ -168,4 +175,28 @@ async function getChatAllTable(friendID) {
   })
 }
 
-export { createChatTable, insertChatToTable, deleteChatFromTable, updateChatToTable, getChatFromTable, getChatAllTable,clearChat }
+/**
+ * 从聊天表中获取最后一条消息
+ * @param {string} groupID 群组的ID，用于生成表格名称
+ * @returns {Object} 返回一个包含聊天信息的对象
+ *  
+ * 
+ * */
+
+async function getLastItemChatFromTable(friendID) {
+  let data = {
+    code: '',
+    content: ''
+  }
+  try {
+    const content = await getLastItemFromTable(createTableName(friendID))
+    data.code = 200;
+    data.content = content
+  } catch (error) {
+    data.code = 500;
+    data.content = error;
+  }
+  return data
+}
+
+export { createChatTable, insertChatToTable, deleteChatFromTable, updateChatToTable, getChatFromTable, getChatAllTable, clearChat, getLastItemChatFromTable }

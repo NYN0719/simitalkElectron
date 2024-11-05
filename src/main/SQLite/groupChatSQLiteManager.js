@@ -1,8 +1,10 @@
-import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable,selectTable, clearTable
+import {
+  createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable, clearTable,
+  getLastItemFromTable
 } from './SQLiteUtils'
 
 function groupChatTableName(groupID) {
-	return `groupChatTable_${groupID}`
+  return `groupChatTable_${groupID}`
 }
 /**
   *   createGroupChatTable     创建群聊天表,每一个群都有一个表
@@ -70,7 +72,7 @@ function groupChatTableName(groupID) {
   *   callIDList         群中被@的人的id列表
  */
 async function createGroupChatTable(groupID) {
-	let sql = `CREATE TABLE IF NOT EXISTS ${groupChatTableName(groupID)}(
+  let sql = `CREATE TABLE IF NOT EXISTS ${groupChatTableName(groupID)}(
     ID INTEGER PRIMARY KEY AUTOINCREMENT,
     clientMsgID VARCHAR UNIQUE,
     serverMsgID VARCHAR,
@@ -81,7 +83,7 @@ async function createGroupChatTable(groupID) {
     msgTime INTEGER,
     msgContent VARCHAR,
     callIDList VARCHAR)`
-	await createTable(sql)
+  await createTable(sql)
 }
 
 /**
@@ -92,9 +94,9 @@ async function createGroupChatTable(groupID) {
  */
 async function insertGroupChatToTable(groupID, chatInfo) {
   return new Promise(async (resolve, reject) => {
-    insertDataToTable(groupChatTableName(groupID), chatInfo).then((res)=>{
+    insertDataToTable(groupChatTableName(groupID), chatInfo).then((res) => {
       resolve(res)
-    }).catch((err)=>{
+    }).catch((err) => {
       reject(err)
     })
   })
@@ -113,7 +115,7 @@ async function deleteGroupChatFromTable(groupID, msgID) {
     }).catch(err => {
       reject(err)
     })
-   })
+  })
 }
 
 
@@ -155,12 +157,12 @@ async function updateGroupChatToTable(groupID, chatInfo) {
  * @returns {Object} 返回一个包含聊天信息的对象
  */
 async function getGroupChatFromTable(groupID, msgID) {
-	await getDataFromTable(groupChatTableName(groupID), 'clientMsgID', msgID)
+  await getDataFromTable(groupChatTableName(groupID), 'clientMsgID', msgID)
 }
 
 async function getGroupChatAllTable(groupID) {
   return new Promise((resolve, reject) => {
-    selectTable(groupChatTableName(groupID),'msgTime','ASC')
+    selectTable(groupChatTableName(groupID), 'msgTime', 'ASC')
       .then(data => {
         resolve(data)
       })
@@ -170,4 +172,27 @@ async function getGroupChatAllTable(groupID) {
   })
 }
 
-export { createGroupChatTable, insertGroupChatToTable, deleteGroupChatFromTable, updateGroupChatToTable, getGroupChatFromTable,getGroupChatAllTable,clearChatGroup }
+/**
+ * 从聊天表中获取最后一条消息
+ * @param {string} groupID 群组的ID，用于生成表格名称
+ * @returns {Object} 返回一个包含聊天信息的对象
+ *  
+ * 
+ */
+async function getLastItemGroupChatFromTable(groupID) {
+  let data = {
+    code: '',
+    content: ''
+  }
+  try {
+    const content = await getLastItemFromTable(groupChatTableName(groupID))
+    data.code = 200;
+    data.content = content
+  } catch (error) {
+    data.code = 500;
+    data.content = error;
+  }
+  return data
+}
+
+export { createGroupChatTable, insertGroupChatToTable, deleteGroupChatFromTable, updateGroupChatToTable, getGroupChatFromTable,  clearChatGroup, getGroupChatAllTable,getLastItemGroupChatFromTable }
