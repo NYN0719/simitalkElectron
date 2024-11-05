@@ -150,7 +150,6 @@ async function getSessionTable() {
         const data = await getLastItemChatFromTable(content[i].thirdID)
         if (data.code === 200) {
           if (data && data.content && data.content.msgContent) {
-            console.log('getSessionContent(data.content)', getSessionContent(data.content))
             content[i].sessionContent = getSessionContent(data.content)
             await insertOrReplaceSessionToTable(content[i])
           }
