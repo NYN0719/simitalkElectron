@@ -1176,7 +1176,7 @@ pre {
       text-overflow: ellipsis; /* 在多行情况下可能不起作用 */
       white-space: pre-wrap; /* 或者根据需要改为 nowrap */
       display: -webkit-box; /* 必须设置以使 -webkit-line-clamp 生效 */
-      width: 95%;
+      // width: 95%;
   }
 }
 </style>
