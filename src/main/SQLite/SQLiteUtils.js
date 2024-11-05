@@ -228,6 +228,7 @@ async function updateMultipleDataInTable(
  * @returns {Promise} 返回一个Promise对象，成功时解析为查询到的行数据数组，失败时reject错误对象
  */
 async function getDataFromTable(tableName, key, value) {
+  console.log('---tableName---', tableName, key, value);
   try {
     // 使用提供的表格名、键名和值执行SQL查询
     const rows = await new Promise((resolve, reject) => {

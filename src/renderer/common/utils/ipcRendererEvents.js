@@ -20,7 +20,6 @@ ipcRenderer.on('getGroupInfo', async (event, data) => {
 });
 
 ipcRenderer.on('sendSessionData', (event, data) => {
-  console.log('sendSessionData==>', data)
   const chatStore = useChatStore();
   chatStore.setSessionList(data)
 })
@@ -96,6 +95,7 @@ ipcRenderer.on('other-device-login', () => {
     }
   })
 });
+
 function sendMessage(data) {
   let sendData;
   switch (data.messageType) {
@@ -251,15 +251,12 @@ function updateChartItem(args) {
   ipcRenderer.send('update-chart-item', { ...args })
 }
 
-function getSessionList(){
+function getSessionList() {
   ipcRenderer.send('get-session-list')
 }
-
-
-
 export {
   sendMessage, changeSessionTable, insertImageChat, insertFileChat, deleteChatFromTable, updateSessionobj, deleteSessionHistory, updateChartItem, deleteSessionGroud, changeSessionTableDist,
   addSessionColumn,
   updateSessionTable,
-  getSessionList
+  getSessionList,
 }

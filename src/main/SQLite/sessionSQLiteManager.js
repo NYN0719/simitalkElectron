@@ -117,15 +117,19 @@ async function insertOrReplaceSessionToTable(sessionInfo) {
  * @returns {Promise} - 返回一个Promise对象，成功时返回会话数据，失败时返回错误信息
  */
 async function getSessionFromTable(thirdID) {
-  return new Promise((resolve, reject) => {
-    getDataFromTable(createTableName(), 'thirdID', thirdID)
-      .then(data => {
-        resolve(data)
-      })
-      .catch(error => {
-        reject(error)
-      })
-  })
+  let data = {
+    code: '',
+    content: ''
+  }
+  try {
+    let content = await getDataFromTable(createTableName(), 'thirdID', thirdID)
+    console.log('content===>', content)
+    data.content = content
+  } catch (error) {
+    data.code = 500
+    data.content = error
+  }
+  return data
 }
 /**
  * 获取会话表
@@ -156,11 +160,9 @@ async function getSessionTable() {
 
         } else if (item.thirdType === 1) {
           const data = await getLastItemGroupChatFromTable(item.thirdID)
-          console.log('---data---', data)
           if (data.code === 200) {
             if (data && data.content && data.content.msgContent) {
               item.sessionContent = data.content.msgContent
-              console.log('---item---', item)
               await insertOrReplaceSessionToTable(item)
             }
           } else if (data.code === 500) {
@@ -170,7 +172,6 @@ async function getSessionTable() {
       }
     })
     data.content = content
-
   } catch (error) {
     data.code = 500
     data.content = error

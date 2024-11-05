@@ -5,6 +5,8 @@ import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
 import { ElMessage } from "element-plus";
 import { displacementDecrypt } from "@/common/utils/encrypt";
+import useNowSession from "@/hook/useNowSeesion";
+const { getNowSessionItem } = useNowSession();
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 const userInfoCardObj = computed(() => {
@@ -36,17 +38,23 @@ const updateFriendMarkName = async () => {
 };
 const sendMsg = async (chartType, item) => {
   const thirdID = item.userId;
-  const sessionItem = {
-    thirdID: thirdID,
-    thirdType: chartType,
-    sessionPic: item.userHeadUrl,
-    sessionName: item.markName,
-    isTop: 0,
-    // sessionContent: "",
-    sessionTime: new Date().getTime(),
-    unreadNum: 0,
-    show: 0,
-  };
+  const data = await getNowSessionItem(thirdID);
+  let sessionItem = {};
+  if (data && data.content && data.content.length > 0) {
+    sessionItem = { ...data.content[0], isTop: 0 };
+  } else {
+    sessionItem = {
+      thirdID: thirdID,
+      thirdType: chartType,
+      sessionPic: item.userHeadUrl,
+      sessionName: item.markName,
+      isTop: 0,
+      sessionContent: "",
+      sessionTime: new Date().getTime(),
+      unreadNum: 0,
+      show: 0,
+    };
+  }
   chatStore.setNavInd(1);
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
@@ -138,10 +146,7 @@ function copyOrderNumber(val) {
                 }}
               </p>
               <p class="userinfo-text" v-if="!userInfoCardObj.userInfo.isMe">
-                昵称：{{
-                  
-                  userInfoCardObj.userInfo.userNick
-                }}
+                昵称：{{ userInfoCardObj.userInfo.userNick }}
               </p>
               <p class="userinfo-text">
                 {{ `CID:${userInfoCardObj.userInfo.userName}` }}
@@ -168,23 +173,23 @@ function copyOrderNumber(val) {
             </div>
           </li>
         </div>
-       
+
         <!-- <li
           class="userinfo-list-bot"
           v-if="
             userInfoCardObj.userInfo.isFriend && !userInfoCardObj.userInfo.isMe
           "
         > -->
-          <!-- <p class="userinfo-title">备注：</p> -->
-          <!-- <el-input
+        <!-- <p class="userinfo-title">备注：</p> -->
+        <!-- <el-input
             v-model="userInfoCardObj.userInfo.markName"
             placeholder="请输入备注"
             class="remark-input"
             v-if="inputMarkName"
             @blur="updateFriendMarkName"
           /> -->
-          <!-- v-else -->
-          <!-- <p class="userinfo-value">
+        <!-- v-else -->
+        <!-- <p class="userinfo-value">
             <span v-if="userInfoCardObj.userInfo.markName">{{
               userInfoCardObj.userInfo.markName
             }}</span>
@@ -193,7 +198,7 @@ function copyOrderNumber(val) {
         <!-- </li> -->
         <li class="userinfo-list-bot">
           <p class="userinfo-text">
-            个性签名:  {{ userInfoCardObj.userInfo.userSign  || '暂未设置'}}
+            个性签名: {{ userInfoCardObj.userInfo.userSign || "暂未设置" }}
           </p>
         </li>
         <!-- <li v-if="userInfoCardObj.userInfo.isFriend">
@@ -204,8 +209,7 @@ function copyOrderNumber(val) {
       <div v-if="!userInfoCardObj.userInfo.isMe">
         <ul
           class="friend-operating-list"
-          v-if="
-          userInfoCardObj.userInfo.isFriend"
+          v-if="userInfoCardObj.userInfo.isFriend"
         >
           <li @click="sendMsg(0, userInfoCardObj.userInfo)">
             <img

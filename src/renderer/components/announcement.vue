@@ -69,19 +69,29 @@ const clickFlg = async (item) => {
 };
 // 提交
 const submit = async () => {
-  const formattedContent = textarea.value.replace(/\n/g, "\\n");
-  const obj = {
-    userId: props.userInfoMsg.id,
-    groupId: props.nowSession.thirdID,
-    groupNotice: formattedContent,
-    groupNoticeId: groupNoticeId.value || "",
-  };
-  const arr = await useAsyncData("updateGroupNotice", obj);
-  if (arr.resultCode == 200) {
-    getList();
-    emit("getannuncementList");
-    addAnnouncement.value = false;
-  }
+  ElMessageBox.confirm("该公告会通知全部群组成员，是否要发布？", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+  })
+    .then(async () => {
+      const formattedContent = textarea.value.replace(/\n/g, "\\n");
+      const obj = {
+        userId: props.userInfoMsg.id,
+        groupId: props.nowSession.thirdID,
+        groupNotice: formattedContent,
+        groupNoticeId: groupNoticeId.value || "",
+      };
+      const arr = await useAsyncData("updateGroupNotice", obj);
+      if (arr.resultCode == 200) {
+        
+        getList();
+        emit("getannuncementList");
+        addAnnouncement.value = false;
+      }
+    })
+    .catch(() => {
+      addAnnouncement.value = false;
+    });
 };
 // 编辑修改
 const menuItem = async (item, val) => {
@@ -120,17 +130,17 @@ const handleKeydown = async (event) => {
     textarea.value += "\n"; // 直接在 v-model 中添加换行符
   }
 };
-const flagShow = ()=>{
-    announcementArr.value.forEach((ele) => {
-      ele.flag = false;
+const flagShow = () => {
+  announcementArr.value.forEach((ele) => {
+    ele.flag = false;
   });
-}
+};
 </script>
 <template>
   <div class="friendBox">
     <el-dialog
       :model-value="announcementShow"
-      style="width: 600px; background: #fff;border-radius: 12px;"
+      style="width: 600px; background: #fff; border-radius: 12px"
       center
       @close="cancle"
       :title="announcementTitle"
@@ -149,7 +159,11 @@ const flagShow = ()=>{
             />
           </div>
         </div>
-        <div class="contentList" v-else-if="announcementArr.length > 0" @click="flagShow">
+        <div
+          class="contentList"
+          v-else-if="announcementArr.length > 0"
+          @click="flagShow"
+        >
           <div
             class="contentListItem"
             v-for="(item, index) in announcementArr"
@@ -169,7 +183,11 @@ const flagShow = ()=>{
             </div>
             <div class="contentListItem-title">
               <div style="overflow: auto">{{ item.groupNotice }}</div>
-              <div class="icon" @click.stop="clickFlg(item)" v-if="isGroupMaster">
+              <div
+                class="icon"
+                @click.stop="clickFlg(item)"
+                v-if="isGroupMaster"
+              >
                 <el-icon>
                   <More />
                 </el-icon>
@@ -264,7 +282,6 @@ const flagShow = ()=>{
   justify-content: center;
   margin-top: 40px;
   align-items: center;
-  
 }
 
 .contentList {

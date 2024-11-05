@@ -7,7 +7,9 @@ const chatStore = useChatStore();
 import { ElMessage } from "element-plus";
 import { initAgora } from "@/common/utils/basicEngagement";
 import addFriend from "./addFriend.vue";
+import useNowSession from "@/hook/useNowSeesion";
 const { ipcRenderer } = window.electron;
+const { getNowSessionItem } = useNowSession();
 const GROUPTITLEMAP = {
   isMaster: "我拥有的群",
   isDeputyMaster: "我管理的群",
@@ -101,27 +103,34 @@ const selectFriend = async (item) => {
 const sendMsg = async (chartType) => {
   const thirdID =
     chartType === 0 ? selectedfriend.value.userId : selectedfriend.value.id;
-  const sessionItem = {
-    thirdID: thirdID,
-    thirdType: chartType,
-    sessionPic:
-      chartType === 0
-        ? selectedfriend.value.userHeadUrl
-        : selectedfriend.value.groupHeadUrl,
-    sessionName:
-      chartType === 0
-        ? selectedfriend.value.markName || selectedfriend.value.userNick
-        : selectedfriend.value.groupName,
-    isTop: 0,
-    // sessionContent: "",
-    sessionTime: new Date().getTime(),
-    unreadNum: 0,
-    show: 0,
-    disturbSetting: nowSession.value.disturbSetting,
-  };
+  const data = await getNowSessionItem(thirdID);
+  let sessionItem = {};
+  if (data && data.content && data.content.length > 0) {
+    sessionItem = { ...data.content[0], isTop: 0 };
+  } else {
+    sessionItem = {
+      thirdID: thirdID,
+      thirdType: chartType,
+      sessionPic:
+        chartType === 0
+          ? selectedfriend.value.userHeadUrl
+          : selectedfriend.value.groupHeadUrl,
+      sessionName:
+        chartType === 0
+          ? selectedfriend.value.markName || selectedfriend.value.userNick
+          : selectedfriend.value.groupName,
+      isTop: 0,
+      sessionContent: "",
+      sessionTime: new Date().getTime(),
+      unreadNum: 0,
+      show: 0,
+      disturbSetting: nowSession.value.disturbSetting,
+    };
+  }
   chatStore.setNavInd(1);
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
+
   if (chartType === 1) {
     const groupList = await getState("groupList");
     const nowGroup = groupList
