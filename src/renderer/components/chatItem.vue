@@ -6,7 +6,7 @@ import { useAsyncData } from "@/api";
 import { getUserInfo, getState } from "@/store";
 const { ipcRenderer } = window.electron;
 const { downloadChatFile, getImageBase64 } = window.api;
-import { ElMessage } from "element-plus";
+import { ElMessage,ElMessageBox } from "element-plus";
 const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
 const percentage = ref(0);
@@ -149,7 +149,7 @@ const showCard = async (event, id) => {
     if (userUserInfoObj.resultCode === "200") {
       const userInfoCardObj = {
         show: true,
-        x: event.pageX,
+        x: userInfo.id != id? event.pageX :event.pageX-300,
         y: event.pageY,
         userInfo: {
           isFriend: false,
@@ -243,6 +243,16 @@ watch(
   },
   { immediate: true } // 立即执行一次
 );
+
+
+const openQuat = (item)=>{
+  ElMessageBox.alert(item, {
+    confirmButtonText: 'OK',
+    closeOnClickModal:true,
+    showClose:false,
+    customClass: 'custom-message-box', // 添加自定义类
+  })
+}
 </script>
 <template>
   <div class="chat-item-box">
@@ -317,6 +327,7 @@ watch(
               class="content-img"
               fit="cover"
               :preview-src-list="[fileUrl]"
+              :hide-on-click-modal="true"
               @error="handleImageError"
               @load="handleImageError"
             >
@@ -541,7 +552,7 @@ watch(
         <div v-if="chatItem.msgType === 25" class="qutedataObj">
           <!-- 文本 -->
           <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
-            <div>
+            <div @click="openQuat(chatItem.qutamsg)">
               <pre style="white-space:normal;">{{
                 `${parsedData.quoteData?.user.userNick || parsedData.quoteData.user.name } : ${chatItem.qutamsg}`
               }}</pre>
@@ -629,6 +640,8 @@ watch(
             <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
               <el-image
                 :src="parsedData.quoteData?.originalURL"
+                :preview-src-list="[parsedData.quoteData?.originalURL]"
+                :hide-on-click-modal="true"
                 fit="cover"
                 class="content-img"
                 @click="
@@ -702,7 +715,7 @@ watch(
               {{  `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
             </div>
             <div class="qutaQuatText">
-              <pre v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" style="white-space:normal;">
+              <pre v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" style="white-space:normal;" @click="openQuat(parsedData.quoteData.text)">
                 {{ parsedData.quoteData.text }}
               </pre>
               <p v-else>{{ chatItem.qutamsg }}</p>
@@ -1179,4 +1192,25 @@ pre {
       // width: 95%;
   }
 }
+.custom-message-box{
+  white-space: pre-wrap;
+  white-space: break-spaces;
+ 
+ 
+}
+::v-deep .el-message-box{
+  max-height: 600px !important;
+  overflow-y: scroll !important;
+}
+</style>
+<style>
+.el-message-box__message{
+  width: 400px !important;
+  max-height: 500px !important;
+  overflow-y: scroll !important;
+}
+ .el-message-box__message p {
+    white-space: pre-wrap !important;
+    white-space: break-spaces !important;
+  }
 </style>

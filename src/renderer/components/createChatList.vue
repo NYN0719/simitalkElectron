@@ -243,10 +243,6 @@ const sendMsg = async (obj) => {
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
   const groupList = await getState("groupList");
-  console.log()
-
-
-
   const nowGroup = groupList
     .flatMap((group) => group.data)
     .find((item) => item.id === thirdID);
@@ -289,7 +285,7 @@ const sendMsg = async (obj) => {
                     <div class="header-box">
                       <el-image class="header" :src="data.userHeadUrl" />
                     </div>
-                    <span>{{ data.markName || data.userNick }}</span>
+                    <span>{{ data.userMarkName || data.userNick }}</span>
                   </el-checkbox>
                 </div>
               </div>

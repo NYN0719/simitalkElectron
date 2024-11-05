@@ -35,6 +35,7 @@ const handleFriendReq = async (id, ind, item) => {
   if (userVerifyFriendObj.resultCode === "200") {
     props.notificationListObj[ind].reqState = 1;
     $message.success("已添加");
+    cancelAddFriend()
     getFriendListAndGroupList();
     sendMsg(item);
   }
