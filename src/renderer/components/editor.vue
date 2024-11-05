@@ -41,6 +41,15 @@ const props = defineProps({
     type: Object,
   },
 });
+
+let isPinYin = false;
+const handleCompositionStart = () => {
+  isPinYin = true;
+};
+const handleCompositionEnd = () => {
+  isPinYin = false;
+};
+
 const textarea1 = ref(null);
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
@@ -262,7 +271,7 @@ function decodeHtml(html) {
 }
 // 处理回车键事件
 const handleKeyDown = (event) => {
-  if (event.key === "Enter" && event.shiftKey) {
+  if (event.key === "Enter" && event.shiftKey ) {
     // 阻止默认行为，防止新的段落创建
     event.preventDefault();
     // 获取当前选区
@@ -279,7 +288,7 @@ const handleKeyDown = (event) => {
     selection.addRange(range);
     return;
   }
-  if (event.key === "Enter") {
+  if (event.key === "Enter"&& !isPinYin) {
     // 阻止默认行为
     event.preventDefault();
     sendContent();
@@ -319,7 +328,7 @@ watch(
   (newText) => {
     if (newText) {
       editor.value.innerHTML = newText;
-      chatStore.setWithdrawText('')
+      chatStore.setWithdrawText("");
       setFocusToEnd();
     }
   },
@@ -434,6 +443,8 @@ const parsedData = computed(() => {
         contenteditable="true"
         @paste="handlePaste"
         @keydown.enter.prevent="handleKeyDown"
+        @compositionstart="handleCompositionStart"
+        @compositionend="handleCompositionEnd"
         class="editormain"
         :style="{ height: quoteObj.msgContent ? '64px' : '110px' }"
       ></div>

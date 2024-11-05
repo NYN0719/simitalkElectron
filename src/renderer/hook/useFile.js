@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-10-31 17:53:46
- * @LastEditors: MacBookPro.lan
+ * @LastEditTime: 2024-11-05 20:05:50
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
  */
@@ -31,6 +31,7 @@ export default function useFile() {
         return ref(chatStore.nowSession).value;
     });
     const selectAndSendFile = async () => {
+        console.log('111',fileInput.value)
         loading.value = true;
         if (fileMessage.value) {
             const sendData = {
@@ -63,6 +64,9 @@ export default function useFile() {
         loading.value = false;
         sendFileVisible.value = false;
         //上传文件并发送socket消息
+        if (fileInput.value) {
+            fileInput.value.value = null;
+        }
         let userUploadFileObj = await uploadFile(file.value, updateProgress);
 
         if (userUploadFileObj.resultCode === "200") {
@@ -87,6 +91,7 @@ export default function useFile() {
         loading.value = false;
         fileMessage.value = "";
         file.value = null;
+       
     };
     const cancelSendFile = () => {
         sendFileVisible.value = false;
