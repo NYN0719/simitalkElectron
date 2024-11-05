@@ -542,7 +542,7 @@ watch(
           <!-- 文本 -->
           <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
             <div>
-              <pre>{{
+              <pre style="white-space:normal;">{{
                 `${parsedData.quoteData?.user.userNick || parsedData.quoteData.user.name } : ${chatItem.qutamsg}`
               }}</pre>
             </div>
@@ -701,10 +701,10 @@ watch(
             <div>
               {{  `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
             </div>
-            <div>
-              <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+            <div class="qutaQuatText">
+              <pre v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" style="white-space:normal;">
                 {{ parsedData.quoteData.text }}
-              </p>
+              </pre>
               <p v-else>{{ chatItem.qutamsg }}</p>
             </div>
           </div>
@@ -1134,6 +1134,7 @@ pre {
 }
 .qutedata {
   display: flex;
+  overflow: hidden;
   align-items: center;
   div {
     max-width: 100%;
@@ -1165,5 +1166,17 @@ pre {
   width: 100%;
   height: 100%;
   background-color: rgba(255, 255, 255, 0.8); /* 可选：添加背景色以提高可读性 */
+}
+.qutaQuatText{
+  p{
+    line-height: 1.5;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis; /* 在多行情况下可能不起作用 */
+      white-space: pre-wrap; /* 或者根据需要改为 nowrap */
+      display: -webkit-box; /* 必须设置以使 -webkit-line-clamp 生效 */
+      width: 95%;
+  }
 }
 </style>
