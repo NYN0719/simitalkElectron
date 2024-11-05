@@ -64,8 +64,6 @@ async function sendRevokeMsg(data){
       }
     }
   }
-
-  
   setSession(sessionItem)
   sendMsg(sessionItem)
 }

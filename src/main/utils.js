@@ -1,11 +1,13 @@
-import { app,dialog,shell } from 'electron'
+import { app, dialog, shell } from 'electron'
 import path from 'path'
 import fs from 'fs'
 import { exec } from 'child_process';
-import https from  'https'
+import https from 'https'
 import { md5 } from 'js-md5'
 import CryptoJS from 'crypto-js'
 import { store } from './ele-store'
+import { MESSAGETYPE } from './constant'
+
 
 const key = 'PRooC73BjLKokdQF'
 /**
@@ -19,65 +21,65 @@ function generateSignature(params, token, timestamp) {
 
   // 移除值为空的参数
   const filteredParams = Object.keys(params)
-  .filter(k => params[k] !== null && params[k] !== undefined && params[k] !== '')
-  .reduce((acc, key) => {
+    .filter(k => params[k] !== null && params[k] !== undefined && params[k] !== '')
+    .reduce((acc, key) => {
       acc[key] = params[key]
       return acc
-  }, {})
+    }, {})
 
-	// 参数按照字母顺序排序
-	const sortedParams = Object.keys(filteredParams)
-		.sort()
-		.reduce((acc, key) => {
-			acc[key] = params[key]
-			return acc
-		}, {})
+  // 参数按照字母顺序排序
+  const sortedParams = Object.keys(filteredParams)
+    .sort()
+    .reduce((acc, key) => {
+      acc[key] = params[key]
+      return acc
+    }, {})
 
-	// 构建参数字符串
-	let paramString = ''
-	for (const key in sortedParams) {
-		paramString += `${key}=${sortedParams[key]}&`
-	}
+  // 构建参数字符串
+  let paramString = ''
+  for (const key in sortedParams) {
+    paramString += `${key}=${sortedParams[key]}&`
+  }
 
-	// 添加 token、timestamp 和 key
-	// paramString += `${token}&${timestamp}&${key}`
-	if (token) {
-		paramString += `${token}&`
-	}
-	paramString += `${timestamp}&${key}`
-	return md5(paramString)
+  // 添加 token、timestamp 和 key
+  // paramString += `${token}&${timestamp}&${key}`
+  if (token) {
+    paramString += `${token}&`
+  }
+  paramString += `${timestamp}&${key}`
+  return md5(paramString)
 }
 
 const getHeader = args => {
-	const timestamp = new Date().getTime()
-	let Authorization = store.get(`state.token`) ? 'Bearer ' + store.get(`state.token`) : ''
-	const headers = {
-		timestamp,
-		signature: generateSignature(args, Authorization, timestamp),
-		Authorization,
-	}
+  const timestamp = new Date().getTime()
+  let Authorization = store.get(`state.token`) ? 'Bearer ' + store.get(`state.token`) : ''
+  const headers = {
+    timestamp,
+    signature: generateSignature(args, Authorization, timestamp),
+    Authorization,
+  }
 
-	return headers
+  return headers
 }
 
 const getRequestString = args => {
   if (args.hasOwnProperty('timestamp')) {
     delete args.timestamp;
   }
-  
+
   if (args.hasOwnProperty('signature')) {
     delete args.signature;
   }
-  
+
   if (args.hasOwnProperty('Authorization')) {
     delete args.Authorization;
   }
-	const header = getHeader(args)
-	const reData = {
-		...args,
-		...header,
-	}
-	return JSON.stringify(reData)
+  const header = getHeader(args)
+  const reData = {
+    ...args,
+    ...header,
+  }
+  return JSON.stringify(reData)
 }
 
 // AES 加密函数
@@ -140,34 +142,34 @@ const generateIV = msgID => {
  * @returns {string}
  */
 function displacementEncrypt(s) {
-	let ss = ''
-	let STR_AZ = 'aigmzp79Y6FOodkI4etj5XbfxGrRSHEZcAw0UDPn8LBhV1yqMuvKWsJlCN3T2Q'
-	let k = s.length // 加密算法位移量
-	for (let i = 0; i < s.length; i++) {
-		const tempi = s.charAt(i)
-		let index = 0
-		for (let j = 0; j < STR_AZ.length; j++) {
-			// 大于最大位后，从初的A取。形成循环
-			if (tempi === STR_AZ.charAt(j)) {
-				index = j + k
-				if (index / STR_AZ.length >= 1) {
-					index = index % STR_AZ.length
-				}
-				ss += STR_AZ.charAt(index)
-			}
-		}
-		k--
-	}
-	return ss
+  let ss = ''
+  let STR_AZ = 'aigmzp79Y6FOodkI4etj5XbfxGrRSHEZcAw0UDPn8LBhV1yqMuvKWsJlCN3T2Q'
+  let k = s.length // 加密算法位移量
+  for (let i = 0; i < s.length; i++) {
+    const tempi = s.charAt(i)
+    let index = 0
+    for (let j = 0; j < STR_AZ.length; j++) {
+      // 大于最大位后，从初的A取。形成循环
+      if (tempi === STR_AZ.charAt(j)) {
+        index = j + k
+        if (index / STR_AZ.length >= 1) {
+          index = index % STR_AZ.length
+        }
+        ss += STR_AZ.charAt(index)
+      }
+    }
+    k--
+  }
+  return ss
 }
 
 //判断新的群成员中有没有自己
 function isInGroup(item) {
   const userId = store.get(`state.userInfo.id`)
   //查询数组中是否有自己
-  if(Number(item.objectType) === 1){
+  if (Number(item.objectType) === 1) {
     return item.messageBody.joinGroupMessage.beInviteUser.some(item => item.userId === userId)
-  }else if(Number(item.objectType) === 0){
+  } else if (Number(item.objectType) === 0) {
     return item.messageBody.beInviteUser.some(item => item.userId === userId)
   }
 }
@@ -196,14 +198,14 @@ function downloadFile(fileUrl) {
     });
 
     request.on('error', err => {
-      fs.unlink(savePath, () => {}); // Delete the file async
+      fs.unlink(savePath, () => { }); // Delete the file async
       dialog.showErrorBox('Download Error', `Failed to download file: ${err.message}`);
       reject(err); // Reject the promise with the error
     });
   });
 }
 
-function saveImageByBase64(base64Data){
+function saveImageByBase64(base64Data) {
   return new Promise((resolve, reject) => {
     const userDataPath = app.getPath('userData');
     const downloadDir = path.join(userDataPath, 'downloadfile');
@@ -217,16 +219,16 @@ function saveImageByBase64(base64Data){
     const base64Image = base64Data.split(';base64,').pop();
     fs.writeFile(filePath, base64Image, { encoding: 'base64' }, (err) => {
       if (err) {
-        resolve( { success: false, message: err.message, filePath: null })
+        resolve({ success: false, message: err.message, filePath: null })
       } else {
-        resolve( { success: true, message: 'Image saved successfully!', filePath: filePath })
+        resolve({ success: true, message: 'Image saved successfully!', filePath: filePath })
       }
     });
   });
-  
+
 }
 
-function openFile(event,filePath){
+function openFile(event, filePath) {
   let command;
 
   switch (process.platform) {
@@ -251,4 +253,50 @@ function openFile(event,filePath){
   });
 }
 
-export { getRequestString, aesEncrypt, aesDecrypt,isInGroup,downloadFile,saveImageByBase64,openFile,getHeader }
+
+
+function handleMsg(item) {
+  switch (item.msgType) {
+    case MESSAGETYPE.TEXT:
+      return item.msgContent
+    case MESSAGETYPE.IMAGE:
+      return '[图片]'
+    case MESSAGETYPE.VOICE:
+      return '[语音]'
+    case MESSAGETYPE.RED_PACKET:
+      return '[红包]'
+    case MESSAGETYPE.FILE:
+      return '[文件]'
+    case MESSAGETYPE.ADDGROUP:
+      return '[新成员]'
+    case MESSAGETYPE.CARD:
+      return '[名片]'
+    case MESSAGETYPE.EXITGROUP:
+      return '[成员退出群]'
+    case MESSAGETYPE.REVOKE:
+      return '[撤回了一条消息]'
+    case MESSAGETYPE.GROUPANNOUNCEMENT:
+      return '[群公告]'
+    case MESSAGETYPE.VIDEO:
+      return '[视频]'
+    case MESSAGETYPE.VOICECALL:
+      return '[语音通话]'
+    case MESSAGETYPE.CHANGEDBAN:
+      return '[群消息权限变更]'
+    case MESSAGETYPE.ADMINSPEAKS:
+      return '[群消息权限变更]'
+    case MESSAGETYPE.GROUPAVATAR:
+      return '[群头像变更]'
+    case MESSAGETYPE.QUOTE:
+      return '[引用消息]'
+    case MESSAGETYPE.ARTICLE:
+      return '[文章消息]'
+    default:
+      console.log(`setSession switch default:${item.messageType}`)
+      return '[新消息]'
+  }
+}
+function getSessionContent(message) {
+  return handleMsg(message)
+}
+export { getRequestString, aesEncrypt, aesDecrypt, isInGroup, downloadFile, saveImageByBase64, openFile, getHeader, getSessionContent }

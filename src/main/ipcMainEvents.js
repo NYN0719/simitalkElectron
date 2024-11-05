@@ -208,6 +208,7 @@ ipcMain.on('delete-chat-from-table', async (event, args) => {
   if (args.thirdType === 1) {
     const result = await deleteGroupChatFromTable(args.thirdID, args.msgID)
     if (result.type === 1) {
+      sendSessionData()
       notifyRenderer('renderChatPage', { targetID: args.thirdID })
     } else {
       console.log('result=1=>', result)
@@ -215,7 +216,9 @@ ipcMain.on('delete-chat-from-table', async (event, args) => {
   } else if (args.thirdType === 0) {
     const result = await deleteChatFromTable(args.thirdID, args.msgID)
     if (result.type === 1) {
+      sendSessionData()
       notifyRenderer('renderChatPage', { targetID: args.thirdID })
+
     } else {
       console.log('result=0=>', result)
     }

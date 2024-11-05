@@ -2,6 +2,7 @@
 import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable, insertOrReplaceToTable, addColumnToTable } from './SQLiteUtils'
 import { getLastItemChatFromTable } from './chatSQLiteManager'
 import { getLastItemGroupChatFromTable } from './groupChatSQLiteManager'
+import { getSessionContent } from '../utils'
 
 function createTableName() {
   return `sessionList`
@@ -61,7 +62,6 @@ async function insertSessionToTable(sessionInfo) {
  * 不返回任何内容，操作结果直接通过数据库操作的 success/failure 表现。
  */
 async function deleteSessionFromTable(thirdID) {
-  console.log('删除会话', thirdID)
   deleteDataFromTable(createTableName(), 'thirdID', thirdID)
 }
 
@@ -123,8 +123,8 @@ async function getSessionFromTable(thirdID) {
   }
   try {
     let content = await getDataFromTable(createTableName(), 'thirdID', thirdID)
-    console.log('content===>', content)
     data.content = content
+    data.code = 200
   } catch (error) {
     data.code = 500
     data.content = error
@@ -144,33 +144,32 @@ async function getSessionTable() {
   }
   try {
     const content = await selectTable(createTableName(), 'sessionTime', 'DESC')
-    content.forEach(async (item) => {
-      if (!item.sessionContent) {
-        if (item.thirdType === 0) {
-          const data = await getLastItemChatFromTable(item.thirdID)
-          if (data.code === 200) {
-            if (data && data.content && data.content.msgContent) {
-              item.sessionContent = data.content.msgContent
-              await insertOrReplaceSessionToTable(item)
-            }
-
-          } else if (data.code === 500) {
-            console.log('getSessionTableerr', data.content)
+    // 只能用循环遍历不然会提前返回
+    for (let i = 0; i < content.length; i++) {
+      if (content[i].thirdType === 0) {
+        const data = await getLastItemChatFromTable(content[i].thirdID)
+        if (data.code === 200) {
+          if (data && data.content && data.content.msgContent) {
+            console.log('getSessionContent(data.content)', getSessionContent(data.content))
+            content[i].sessionContent = getSessionContent(data.content)
+            await insertOrReplaceSessionToTable(content[i])
           }
+        } else if (data.code === 500) {
+          console.log('getSessionTableerr', data.content)
+        }
 
-        } else if (item.thirdType === 1) {
-          const data = await getLastItemGroupChatFromTable(item.thirdID)
-          if (data.code === 200) {
-            if (data && data.content && data.content.msgContent) {
-              item.sessionContent = data.content.msgContent
-              await insertOrReplaceSessionToTable(item)
-            }
-          } else if (data.code === 500) {
-            console.log('getSessionTableerr', data.content)
+      } else if (content[i].thirdType === 1) {
+        const data = await getLastItemGroupChatFromTable(content[i].thirdID)
+        if (data.code === 200) {
+          if (data && data.content && data.content.msgContent) {
+            content[i].sessionContent =  getSessionContent(data.content)
+            await insertOrReplaceSessionToTable(content[i])
           }
+        } else if (data.code === 500) {
+          console.log('getSessionTableerr', data.content)
         }
       }
-    })
+    }
     data.content = content
   } catch (error) {
     data.code = 500
