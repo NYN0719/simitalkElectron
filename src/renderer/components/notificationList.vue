@@ -70,7 +70,7 @@ const sendMsg = async (item) => {
     class="add-friend-dialog"
     style="border-radius: 10px; width: 600px"
     :model-value="innerDrawer"
-    title="通知提醒"
+    title="好友添加通知提醒"
     @close="cancelAddFriend"
   >
     <ul class="notification-list">

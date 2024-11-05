@@ -317,9 +317,13 @@ const addEmoji = (item) => {
 watch(
   () => withdrawText.value,
   (newText) => {
-    editor.value.innerHTML = newText;
-    setFocusToEnd();
-  }
+    if (newText) {
+      editor.value.innerHTML = newText;
+      chatStore.setWithdrawText('')
+      setFocusToEnd();
+    }
+  },
+  { immediate: true } // 立即执行
 );
 watch(
   () => nowSession.value,

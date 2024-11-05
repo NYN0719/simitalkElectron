@@ -16,6 +16,9 @@ const GROUPTITLEMAP = {
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
 });
+const sessionList = computed(() => {
+  return ref(chatStore.sessionList).value;
+});
 const inputMarkName = ref(false);
 //窗口可拖动
 const isDragging = ref(false);
@@ -114,7 +117,7 @@ const sendMsg = async (chartType) => {
     sessionTime: new Date().getTime(),
     unreadNum: 0,
     show: 0,
-    disturbSetting:nowSession.value.disturbSetting,
+    disturbSetting: nowSession.value.disturbSetting,
   };
   chatStore.setNavInd(1);
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
@@ -155,7 +158,9 @@ const sendMsg = async (chartType) => {
             ? groupUserInfo[0].userHeadUrl
             : userInfo.userHeadUrl;
         item.nickName =
-          item.msgBelong === 1 ? (groupUserInfo[0].userMarkName || groupUserInfo[0].userNick) : userInfo.userName;
+          item.msgBelong === 1
+            ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
+            : userInfo.userName;
       }
       return item;
     });
@@ -187,6 +192,13 @@ const updateFriendMarkName = async () => {
   const userFiendListObj = await useAsyncData("userFiendList", fiendListReData);
   friendList.value = userFiendListObj.content.data;
   setState(userFiendListObj.content.data, "fiendList");
+  sessionList.value.forEach(ele=>{
+    if(selectedfriend.value.userId == ele.thirdID){
+      ele.sessionName = selectedfriend.value.markName
+      chatStore.setNowSession(ele)
+    }
+  })
+  chatStore.setSessionList(sessionList.value)
 };
 function copyOrderNumber(val) {
   navigator.clipboard.writeText(val).then(() => {
@@ -253,10 +265,9 @@ const groupListData = computed(() => {
     .filter((group) => group.data.length > 0); // 过滤掉空的数据组
 });
 
-
-const addFriendShow = ref(false)
-function addFriendClick(){
-  addFriendShow.value = true
+const addFriendShow = ref(false);
+function addFriendClick() {
+  addFriendShow.value = true;
 }
 </script>
 <template>
@@ -274,7 +285,7 @@ function addFriendClick(){
             </template>
           </el-input>
           <div class="addFriend" @click="addFriendClick">
-            <img src="../assets/images/addfriend.png" alt="">
+            <img src="../assets/images/addfriend.png" alt="" />
           </div>
         </div>
         <addFriend
@@ -295,7 +306,11 @@ function addFriendClick(){
             @click="selectFriend(data)"
           >
             <div class="header-box">
-              <el-image class="header" :src="data.groupHeadUrl" style="border-radius: 12px;" />
+              <el-image
+                class="header"
+                :src="data.groupHeadUrl"
+                style="border-radius: 12px"
+              />
             </div>
             <p class="nick-name">{{ data.groupName }}</p>
           </div>
@@ -312,7 +327,11 @@ function addFriendClick(){
             @click="selectFriend(data)"
           >
             <div class="header-box">
-              <el-image class="header" :src="data.userHeadUrl" style="border-radius: 12px;" />
+              <el-image
+                class="header"
+                :src="data.userHeadUrl"
+                style="border-radius: 12px"
+              />
             </div>
             <p class="nick-name">{{ data.markName || data.userNick }}</p>
           </div>
@@ -356,7 +375,7 @@ function addFriendClick(){
               </p>
             </div>
           </li>
-          <li style="align-items: center;">
+          <li style="align-items: center">
             <p class="friend-info-title">备注</p>
             <el-input
               v-model="selectedfriend.markName"
@@ -372,7 +391,7 @@ function addFriendClick(){
               <span class="mark" v-else>添加备注名</span>
             </p>
           </li>
-         
+
           <!-- 产品说先不展示 -->
           <!-- <li>
             <p class="friend-info-title">共同群聊</p>
@@ -440,17 +459,17 @@ function addFriendClick(){
     }
     .addFriend {
       margin-left: 12px;
-       background: #EAEAEA;
-       padding: 4px;
-       border-radius: 7px;
-       cursor: pointer;
-      img{
+      background: #eaeaea;
+      padding: 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      img {
         width: 18px;
         height: 18px;
       }
     }
   }
-  :deep(.el-input__wrapper ){
+  :deep(.el-input__wrapper) {
     background: #eaeaea !important;
     border-radius: 6px !important;
     outline: none !important;
@@ -655,4 +674,5 @@ function addFriendClick(){
     }
   }
 }
+
 </style>

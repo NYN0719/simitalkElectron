@@ -47,6 +47,8 @@ watch(
   }
 );
 watch(nowSession, async (newValue, oldValue) => {
+  // nowSession.value.seesionName= newValue.seesionName
+  getFriendListAndGroupList()
   moredrawer.value = false;
   forwardSessionContent.value = {};
   if (JSON.stringify(newValue) === "{}") {
@@ -83,6 +85,7 @@ watch(nowSession, async (newValue, oldValue) => {
     });
     const processedChatList = await Promise.all(promises);
     chatStore.setChatList(processedChatList);
+
   }
 });
 
@@ -488,7 +491,6 @@ const deleteGrounp = () => {
           <div class="disFix">
             <p class="main-box-top-title" @click="showMore">
               {{ nowSession.sessionName }}
-             
             </p>
             <span  v-if="nowSession.thirdType === 1 && groundList?.length > 0">({{ groundList.length }})</span>
             <!-- <p
