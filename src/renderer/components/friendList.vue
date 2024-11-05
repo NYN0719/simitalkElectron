@@ -7,7 +7,9 @@ const chatStore = useChatStore();
 import { ElMessage } from "element-plus";
 import { initAgora } from "@/common/utils/basicEngagement";
 import addFriend from "./addFriend.vue";
+import useNowSession from "@/hook/useNowSeesion";
 const { ipcRenderer } = window.electron;
+const { getNowSessionItem } = useNowSession();
 const GROUPTITLEMAP = {
   isMaster: "我拥有的群",
   isDeputyMaster: "我管理的群",
@@ -98,27 +100,34 @@ const selectFriend = async (item) => {
 const sendMsg = async (chartType) => {
   const thirdID =
     chartType === 0 ? selectedfriend.value.userId : selectedfriend.value.id;
-  const sessionItem = {
-    thirdID: thirdID,
-    thirdType: chartType,
-    sessionPic:
-      chartType === 0
-        ? selectedfriend.value.userHeadUrl
-        : selectedfriend.value.groupHeadUrl,
-    sessionName:
-      chartType === 0
-        ? selectedfriend.value.markName || selectedfriend.value.userNick
-        : selectedfriend.value.groupName,
-    isTop: 0,
-    // sessionContent: "",
-    sessionTime: new Date().getTime(),
-    unreadNum: 0,
-    show: 0,
-    disturbSetting:nowSession.value.disturbSetting,
-  };
+  const data = await getNowSessionItem(thirdID);
+  let sessionItem = {};
+  if (data && data.content && data.content.length > 0) {
+    sessionItem = { ...data.content[0], isTop: 0 };
+  } else {
+    sessionItem = {
+      thirdID: thirdID,
+      thirdType: chartType,
+      sessionPic:
+        chartType === 0
+          ? selectedfriend.value.userHeadUrl
+          : selectedfriend.value.groupHeadUrl,
+      sessionName:
+        chartType === 0
+          ? selectedfriend.value.markName || selectedfriend.value.userNick
+          : selectedfriend.value.groupName,
+      isTop: 0,
+      sessionContent: "",
+      sessionTime: new Date().getTime(),
+      unreadNum: 0,
+      show: 0,
+      disturbSetting: nowSession.value.disturbSetting,
+    };
+  }
   chatStore.setNavInd(1);
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
+
   if (chartType === 1) {
     const groupList = await getState("groupList");
     const nowGroup = groupList
@@ -155,7 +164,9 @@ const sendMsg = async (chartType) => {
             ? groupUserInfo[0].userHeadUrl
             : userInfo.userHeadUrl;
         item.nickName =
-          item.msgBelong === 1 ? (groupUserInfo[0].userMarkName || groupUserInfo[0].userNick) : userInfo.userName;
+          item.msgBelong === 1
+            ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
+            : userInfo.userName;
       }
       return item;
     });
@@ -253,10 +264,9 @@ const groupListData = computed(() => {
     .filter((group) => group.data.length > 0); // 过滤掉空的数据组
 });
 
-
-const addFriendShow = ref(false)
-function addFriendClick(){
-  addFriendShow.value = true
+const addFriendShow = ref(false);
+function addFriendClick() {
+  addFriendShow.value = true;
 }
 </script>
 <template>
@@ -274,7 +284,7 @@ function addFriendClick(){
             </template>
           </el-input>
           <div class="addFriend" @click="addFriendClick">
-            <img src="../assets/images/addfriend.png" alt="">
+            <img src="../assets/images/addfriend.png" alt="" />
           </div>
         </div>
         <addFriend
@@ -295,7 +305,11 @@ function addFriendClick(){
             @click="selectFriend(data)"
           >
             <div class="header-box">
-              <el-image class="header" :src="data.groupHeadUrl" style="border-radius: 12px;" />
+              <el-image
+                class="header"
+                :src="data.groupHeadUrl"
+                style="border-radius: 12px"
+              />
             </div>
             <p class="nick-name">{{ data.groupName }}</p>
           </div>
@@ -312,7 +326,11 @@ function addFriendClick(){
             @click="selectFriend(data)"
           >
             <div class="header-box">
-              <el-image class="header" :src="data.userHeadUrl" style="border-radius: 12px;" />
+              <el-image
+                class="header"
+                :src="data.userHeadUrl"
+                style="border-radius: 12px"
+              />
             </div>
             <p class="nick-name">{{ data.markName || data.userNick }}</p>
           </div>
@@ -356,7 +374,7 @@ function addFriendClick(){
               </p>
             </div>
           </li>
-          <li style="align-items: center;">
+          <li style="align-items: center">
             <p class="friend-info-title">备注</p>
             <el-input
               v-model="selectedfriend.markName"
@@ -372,7 +390,7 @@ function addFriendClick(){
               <span class="mark" v-else>添加备注名</span>
             </p>
           </li>
-         
+
           <!-- 产品说先不展示 -->
           <!-- <li>
             <p class="friend-info-title">共同群聊</p>
@@ -440,17 +458,17 @@ function addFriendClick(){
     }
     .addFriend {
       margin-left: 12px;
-       background: #EAEAEA;
-       padding: 4px;
-       border-radius: 7px;
-       cursor: pointer;
-      img{
+      background: #eaeaea;
+      padding: 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      img {
         width: 18px;
         height: 18px;
       }
     }
   }
-  :deep(.el-input__wrapper ){
+  :deep(.el-input__wrapper) {
     background: #eaeaea !important;
     border-radius: 6px !important;
     outline: none !important;

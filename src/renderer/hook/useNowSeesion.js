@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-30 15:54:23
- * @LastEditTime: 2024-10-30 18:27:57
+ * @LastEditTime: 2024-11-05 15:26:22
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useNowSeesion.js
@@ -10,8 +10,10 @@ import { useChatStore } from "@/store/pinia";
 import { computed, ref } from "vue";
 import {
     addSessionColumn,
-    updateSessionTable
+    updateSessionTable,
 } from "@/common/utils/ipcRendererEvents.js";
+const { ipcRenderer } = window.electron
+
 
 // 对当前 nowSession 进行处理, 获取当前会话,更新当前会话,删除当前会话
 export default function useNowSession() {
@@ -34,10 +36,15 @@ export default function useNowSession() {
     const addNowSessionColumn = async (data) => {
         await addSessionColumn(data)
     }
+    const getNowSessionItem = async (thirdID) => {
+        return await ipcRenderer.invoke('getSessionFromTable', { thirdID: thirdID ? thirdID : nowSession.value.thirdID })
+    }
+
     return {
         nowSession,
         updateNowSession,
         deleteNowSession,
-        addNowSessionColumn
+        addNowSessionColumn,
+        getNowSessionItem
     };
 }

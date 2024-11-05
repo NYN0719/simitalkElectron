@@ -5,7 +5,7 @@ import { handleReadCallback } from '../socket/readCallback'
 import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 async function handleQuoteMessage(msgItem) {
-  console.log('quoteMessage msgItem', JSON.stringify(msgItem))
+  // console.log('quoteMessage msgItem', JSON.stringify(msgItem))
   const global = await getState()
   const senderID = msgItem.sendUserId || msgItem.friendUserId;
   let msgData = {
