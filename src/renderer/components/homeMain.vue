@@ -271,7 +271,6 @@ function clearMsg() {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
   }).then(() => {
-    console.log(nowSession.value);
     deleteSessionHistory(nowSession.value);
     nowSession.value.sessionContent = "";
     updateSessionobj(nowSession.value);
@@ -428,6 +427,9 @@ const delSession = async () => {
       type: "success",
       message: "删除成功",
     });
+    deleteSessionHistory(nowSession.value);
+    nowSession.value.sessionContent = "";
+    updateSessionobj(nowSession.value);
     setState({}, "selectedfriend");
   });
 };

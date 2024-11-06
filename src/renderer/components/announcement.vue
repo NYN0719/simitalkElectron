@@ -46,7 +46,7 @@ const getList = async () => {
       );
     }
   });
-  announcementTitle.value = props.nowSession.sessionName + "的群公告";
+  announcementTitle.value =  + "的群公告";
 };
 getList();
 const groupNoticeId = ref(null);
@@ -143,7 +143,7 @@ const flagShow = () => {
       style="width: 600px; background: #fff; border-radius: 12px"
       center
       @close="cancle"
-      :title="announcementTitle"
+      title="群组的公告"
     >
       <div class="content">
         <div class="contentFrientList" v-if="addAnnouncement">
@@ -153,8 +153,9 @@ const flagShow = () => {
               resize="none"
               show-word-limit
               :minlength="2"
+              :maxlength="4000"
               type="textarea"
-              placeholder="输入文字到这里"
+              placeholder="请输入公告内容（1-4000）字符"
               @keydown="handleKeydown"
             />
           </div>

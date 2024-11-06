@@ -540,6 +540,10 @@ const openQuat = (item)=>{
           <div class="content-quote" v-if="chatItem.msgType === 11">
             <p class="content-text">群公告 <br />{{ chatItem.groupNotice }}</p>
           </div>
+            <!-- 语音通话消息 -->
+            <div class="content-quote" v-if="chatItem.msgType === 16 || chatItem.msgType == 30">
+            <p class="content-text">您有新的消息，请前往移动端查看</p>
+          </div>
           <!-- 引用消息 -->
           <div class="content-quote" v-if="chatItem.msgType === 25">
             <div class="content-text">
@@ -749,6 +753,12 @@ const openQuat = (item)=>{
               </p>
               <p v-else>{{ chatItem.qutamsg }}</p>
             </div>
+          </div>
+          <div
+            class="qutedata"
+            v-else-if="parsedData.quoteData?.messageType == 30"
+          >
+            该引用消息暂不支持查看，请前往手机端查看
           </div>
         </div>
       </div>
