@@ -21,6 +21,7 @@
               :on-success="handleSuccess"
               :limit="1"
               style="width: 70px; height: 70px"
+              :before-upload="beforeUpload"
               @remove="handleRemove"
             >
               <el-icon class="avatar-uploader-icon"><Plus /></el-icon>
@@ -171,12 +172,19 @@
           <div class="editContent_item_left">无链ID</div>
           <div
             class="editContent_item_right"
-             
-             @click="copyTost( displacementDecrypt(userInfo.tpUserId))"
+            @click="copyTost(displacementDecrypt(userInfo.tpUserId))"
           >
-            <span v-if="userInfo.tpUserId"> {{ displacementDecrypt(userInfo.tpUserId) }}</span>
+            <span v-if="userInfo.tpUserId">
+              {{ displacementDecrypt(userInfo.tpUserId) }}</span
+            >
             <!-- <span class="noAdd" v-if="!userInfo.tpUserId">暂未添加</span> -->
-             <a href="https://eco.chainless.top/download?code=861891016669DQ" class="aClass" v-if="!userInfo.tpUserId" target="_blank">未绑定无链ID 去绑定</a>
+            <a
+              href="https://eco.chainless.top/download?code=861891016669DQ"
+              class="aClass"
+              v-if="!userInfo.tpUserId"
+              target="_blank"
+              >未绑定无链ID 去绑定</a
+            >
           </div>
         </div>
       </div>
@@ -195,7 +203,7 @@ import { ref, nextTick } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, setState } from "@/store";
 import { ElMessage } from "element-plus";
-import { displacementDecrypt } from '@/common/utils/encrypt'
+import { displacementDecrypt } from "@/common/utils/encrypt";
 const props = defineProps({
   editProfileShow: {
     type: Boolean,
@@ -231,7 +239,18 @@ const userSignInput = ref(null);
 const facebookInput = ref(null);
 const twitterInput = ref(null);
 const emailInput = ref(null);
+function beforeUpload(file) {
+  const isImage = file.type.startsWith("image/"); // 检查文件类型
+  const isLt3M = file.size / 1024 / 1024 < 3; // 检查文件大小
 
+  if (!isImage) {
+    ElMessage.error("上传文件必须是图片格式!");
+  }
+  if (!isLt3M) {
+    ElMessage.error("上传图片大小不能超过 3MB!");
+  }
+  return isImage && isLt3M; // 返回 true 允许上传，返回 false 阻止上传
+}
 const getFocus = (num) => {
   switch (num) {
     case "1":
@@ -446,7 +465,7 @@ const submit = async () => {
   display: flex;
   justify-content: flex-end;
 }
-.aClass{
-  color:#3d8af5 ;
+.aClass {
+  color: #3d8af5;
 }
 </style>
