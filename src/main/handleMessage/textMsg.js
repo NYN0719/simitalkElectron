@@ -5,9 +5,8 @@ import { handleReadCallback } from '../socket/readCallback'
 import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 async function handleTextMessage(msgItem) {
-  console.log('textMsg', msgItem)
   const global = await getState()
-  const senderID = msgItem.sendUserId || msgItem.friendUserId;
+  const senderID = Number(msgItem.sendUserId || msgItem.friendUserId);
   let msgContent = '';
 
   try {
@@ -28,6 +27,8 @@ async function handleTextMessage(msgItem) {
     //文本消息内容
     msgContent: msgContent,
   }
+
+  console.log('---msgData---', msgData)
 
   if (msgItem.chartType === 0) {
     //chartType=0 私聊
