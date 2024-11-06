@@ -54,7 +54,9 @@ function createWebSocket(config) {
 
 	// 当接收到消息时触发
 	ws.on('message', function incoming(message) {
+		// console.log('---meessage---', message)
 		const messageString = JSON.parse(message.toString())
+		console.log('---messageString---', messageString)
 		handleMessage(messageString)
 	})
 
