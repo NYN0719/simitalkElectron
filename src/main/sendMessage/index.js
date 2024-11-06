@@ -6,6 +6,7 @@ import { sendFileMsg, insertFileChat } from "./sendFileMsg";
 import { sendRevokeMsg } from "./sendRevokeMsg";
 import { sendForward } from "./sendForward";
 import { sendQuoteMessage } from './sendQuoteMessage'
+import sendAddFriendMsg from './sendAddFriendMsg'
 
 ipcMain.on("sendMessage", (event, arg) => {
   switch (arg.messageType) {
@@ -28,6 +29,9 @@ ipcMain.on("sendMessage", (event, arg) => {
     // 转发消息
     case MESSAGETYPE.FORWARD:
       sendForward(arg);
+      break;
+    case MESSAGETYPE.NEWFRIEND:
+      sendAddFriendMsg(arg);
       break;
   }
 });

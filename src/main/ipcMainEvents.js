@@ -14,6 +14,7 @@ import { getChat, getGroupChat, getGroupUserInfo } from './getSqlData'
 import { createWebSocket, Offline } from './socket'
 import { updateState, getState } from './ele-store'
 import { initDB, closeDB } from './SQLite/SQLiteUtils'
+// import sendAddFriend from './sendMessage/sendAddFriend'
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
 }
@@ -25,7 +26,7 @@ function getGroupInfo(groupId) {
       resolve(args)
     })
   })
-}
+} 
 
 
 async function createFriendTables(event, friendList) {
@@ -86,6 +87,8 @@ function sendRefreshToken(data) {
 ipcMain.on('setGroupUser', async (event, args) => {
   const setGroupUserResult = await insertOrReplaceGroupUserToTable(args)
 })
+
+
 
 
 ipcMain.handle('getSessionFromTable', (event, args) => {
