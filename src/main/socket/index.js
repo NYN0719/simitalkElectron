@@ -120,7 +120,7 @@ function online() {
 		userId: store.get(`state.userInfo.id`),
 		deviceType: 2, //0-Android 1-IOS 2-PC
 		deviceToken: '',
-		listCount: 100,
+		listCount: 5,
 		friendList: [],
 		groupList: [],
 		messageBody: {},
