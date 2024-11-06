@@ -3,7 +3,7 @@ import { getCurrentInstance } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, getUserInfo } from "@/store";
 import { getFriendListAndGroupList } from "@/common/utils/init";
-import { sendMessage } from "@/common/utils/ipcRendererEvents";
+
 const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
 
@@ -34,12 +34,6 @@ const handleFriendReq = async (id, ind, item) => {
   };
   const userVerifyFriendObj = await useAsyncData("userVerifyFriend", reData);
   if (userVerifyFriendObj.resultCode === "200") {
-    // await ipcRenderer.invoke("sendAddFriend", {});
-    sendMessage({
-      messageType: 21,
-      fromUserId: global.userInfo.id,
-      chartType:0,
-    });
     props.notificationListObj[ind].reqState = 1;
     $message.success("已添加");
     cancelAddFriend()

@@ -6,8 +6,8 @@ import { getState } from "@/store";
 import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
 import { ElMessage } from "element-plus";
-import { isTemplate } from "element-plus/es/utils/index.mjs";
 const { ipcRenderer } = window.electron;
+import { sendMessage } from "@/common/utils/ipcRendererEvents";
 const props = defineProps({
   addFriendShow: {
     type: Boolean,
@@ -46,10 +46,16 @@ const greetWord = ref(""); //添加好友时给好友发送的问候语
 const notesWord = ref(""); //添加好友时给好友设置的备注
 const friendUserId = ref(-99);
 const source = ref('') // 好友来源
-function openAddFriendDialog(item) {
+const  openAddFriendDialog = async(item)=> {
   if(userInfo.value.id == item.userId){
     return ElMessage.error("不能添加自己为好友");
   }
+  // await ipcRenderer.invoke("sendAddFriend", {});
+  sendMessage({
+      messageType: 21,
+      fromUserId: userInfo.value.id,
+      chartType:0,
+    });
   sendAddFriendDialogTableVisible.value = true;
   friendUserId.value = item.userId;
   source.value = item.source
