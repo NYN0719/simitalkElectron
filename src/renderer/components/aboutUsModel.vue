@@ -35,7 +35,7 @@ const cancelAddFriend = async () => {
         </div>
         <div class="versionMsg">
           <p class="versionMsg-title">SimiTalk</p>
-          <p class="versionMsg-version">V{{ version }}</p>
+          <p class="versionMsg-version">V{{ version }} Base</p>
         </div>
         <div class="reserved">
           <p class="reservedCompany">北京隋唐史信息科技有限公司版权所有</p>

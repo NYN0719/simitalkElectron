@@ -490,7 +490,7 @@ const deleteGrounp = () => {
       <div class="nochat" v-if="!nowSession.ID"></div>
       <div class="main-box" v-else>
         <div class="main-box-top">
-          <div class="disFix">
+          <div class="disFix" :style="{marginBottom: groupLog?.length>0 && nowSession.thirdType === 1 ? '10px' : '0px'}">
             <p class="main-box-top-title" @click="showMore">
               {{ nowSession.sessionName }}
             </p>
@@ -1050,7 +1050,6 @@ const deleteGrounp = () => {
 .disFix {
   display: flex;
   align-items: center;
-  margin-bottom: 10px;
   span{
     font-weight: 500;
     font-size: 18px;

@@ -16,6 +16,8 @@ function createWindow() {
     const mainWindow = new BrowserWindow({
         width: 900,
         height: 700,
+        minWidth: 900, // Set the minimum width
+        minHeight: 700, // Set the minimum height
         show: false,
         autoHideMenuBar: true,
         icon,
