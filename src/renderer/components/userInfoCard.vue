@@ -5,6 +5,7 @@ import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
 import { ElMessage } from "element-plus";
 import { displacementDecrypt } from "@/common/utils/encrypt";
+import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import useNowSession from "@/hook/useNowSeesion";
 const { getNowSessionItem } = useNowSession();
 const chatStore = useChatStore();
@@ -112,6 +113,11 @@ const addFriendSend = async () => {
       type: "success",
       message: "已发送",
     });
+    sendMessage({
+      messageType: 21,
+      targetID: addfriendObj.value.userId,
+      chartType:0,
+    })
     cancle();
   } else {
     ElMessage({

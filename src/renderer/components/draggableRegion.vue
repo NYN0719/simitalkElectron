@@ -17,6 +17,7 @@ const chatStore = useChatStore();
 
 import notificationList from "@/components/notificationList.vue";
 import EditProfile from "./editProfile.vue";
+import aboutUsModel from "./aboutUsModel.vue";
 
 const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
@@ -52,10 +53,7 @@ getUserInfo();
 //打开菜单
 const drawer = ref(true);
 const innerDrawer = ref(false); // 通知提醒
-const openMenu = () => {
-  drawer.value = true;
-  getFriendReqList();
-};
+const aboutUsModelShow = ref(false); // 关于我们
 const handleSelect = (key, keyPath) => {
   setMsgShow.value = false;
   switch (key) {
@@ -68,6 +66,10 @@ const handleSelect = (key, keyPath) => {
       getFriendReqList();
       innerDrawer.value = true;
       chatStore.setFriendRequestNum(0);
+      break;
+    case "4":
+      //关于我们
+      aboutUsModelShow.value = true;
       break;
     case "5":
       //退出登录
@@ -243,24 +245,29 @@ onBeforeUnmount(() => {
           <!-- {{friendReqNum > 99 ? "99+" : friendReqNum}} -->
           <span class="notifiBaseNum" v-if="friendReqNum > 0"></span>
         </div>
-        <div @click="handleSelect('5')">
-          <img src="../assets/images/logo2.png" alt="" style="width: 28px;height: 28px;">
-         关于SimiTalk
+        <div @click="handleSelect('4')">
+          <el-icon><HomeFilled /></el-icon>
+          <!-- <img src="../assets/images/logo2.png" alt="" style="width: 28px;height: 28px;"> -->
+          关于SimiTalk
         </div>
         <div @click="handleSelect('5')">
           <el-icon><SwitchButton /></el-icon>退出登录
         </div>
       </div>
+      <!-- 修改个人资料 -->
       <EditProfile
         v-if="editProfileShow"
         v-model:editProfileShow="editProfileShow"
         @getInfo="getUserInfo"
       ></EditProfile>
+      <!-- 通知提醒 -->
       <notification-list
         v-if="innerDrawer"
         v-model:innerDrawer="innerDrawer"
         :notificationListObj="notificationListObj"
       ></notification-list>
+      <!-- 关于我们 -->
+      <aboutUsModel v-if="aboutUsModelShow" v-model:aboutUsModelShow="aboutUsModelShow" />
     </div>
 
     <!-- 菜单组件 -->
