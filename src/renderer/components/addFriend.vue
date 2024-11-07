@@ -51,11 +51,6 @@ const  openAddFriendDialog = async(item)=> {
     return ElMessage.error("不能添加自己为好友");
   }
   // await ipcRenderer.invoke("sendAddFriend", {});
-  sendMessage({
-      messageType: 21,
-      fromUserId: userInfo.value.id,
-      chartType:0,
-    });
   sendAddFriendDialogTableVisible.value = true;
   friendUserId.value = item.userId;
   source.value = item.source
@@ -96,6 +91,11 @@ const addFriendSend = async () => {
   };
   const userAddFriendObj = await useAsyncData("userAddFriend", reData);
   if (userAddFriendObj.resultCode === "200") {
+    sendMessage({
+      messageType: 21,
+      targetID: friendUserId.value,
+      chartType:0,
+    });
     ElMessage.success("已发送");
     cancelAddFriend();
   } else {

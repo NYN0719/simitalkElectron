@@ -4,7 +4,8 @@ import { ref } from "vue";
 import { useAsyncData } from "@/api";
 import moment from "moment";
 import { ElMessageBox } from "element-plus";
-
+import { messageIdGenerator } from "@/common/utils/encrypt";
+import { sendMessage } from "@/common/utils/ipcRendererEvents";
 const props = defineProps({
   announcementShow: {
     type: Boolean,
@@ -46,7 +47,7 @@ const getList = async () => {
       );
     }
   });
-  announcementTitle.value =  + "的群公告";
+  announcementTitle.value = +"的群公告";
 };
 getList();
 const groupNoticeId = ref(null);
@@ -83,8 +84,19 @@ const submit = async () => {
       };
       const arr = await useAsyncData("updateGroupNotice", obj);
       if (arr.resultCode == 200) {
-        
+        const clientMessageId = messageIdGenerator();
+        const sendData = {
+          messageType:0,
+          targetID:props.nowSession.thirdID,
+          chartType:1,
+          msgContent:'群公告\n'+ formattedContent,
+          messageBody:{
+            clientMessageId,
+          }
+        }
+        sendMessage(sendData);
         getList();
+        cancle()
         emit("getannuncementList");
         addAnnouncement.value = false;
       }
@@ -112,6 +124,7 @@ const menuItem = async (item, val) => {
         });
         if (delResopone.resultCode == 200) {
           getList();
+          cancle()
           emit("getannuncementList");
           item.flag = false;
         }

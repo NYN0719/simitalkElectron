@@ -12,7 +12,6 @@ let myWindow = null;
 let tray = null;
 
 app.isQuiting = false; // 初始化退出标志
-
 function createWindow() {
     const mainWindow = new BrowserWindow({
         width: 900,
@@ -31,7 +30,6 @@ function createWindow() {
             nodeIntegrationInWorker: true,
         },
     });
-
     mainWindow.on('ready-to-show', () => {
         mainWindow.show();
     });
@@ -142,7 +140,13 @@ if (!gotTheLock) {
         }
     });
 
-    app.whenReady().then(() => {
+    app.whenReady().then(async() => {
+        app.setAboutPanelOptions({
+            applicationName: 'SimiTalk',
+            applicationVersion: `3.2.3Base`, // 这里设置你的版本号
+            copyright: '版权所有© 2025 SimiTalk.com，保留所有权利。北京隋唐史信息科技有限公司 All rights reserved.', // 这里设置你的版权信息
+            version: `3.2.3`, // 这里也可以设置版本号
+          });
         // Set app user model id for windows
         electronApp.setAppUserModelId('com.electron');
 
@@ -188,7 +192,6 @@ if (!gotTheLock) {
         }
     });
 }
-
 // 导出 myWindow 以供其他模块使用
 export {
     myWindow

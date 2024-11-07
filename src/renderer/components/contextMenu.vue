@@ -66,7 +66,7 @@ const quote = () => {
 
 const revoke = () => {
   if((new Date().getTime() - chatItemObj.value.msgTime ) < 3 * 60 * 1000){
-    $message.success('撤回');
+    $message.success('撤回成功');
     const msgItem = {
       messageType:9,
       targetID:nowSession.value.thirdID,

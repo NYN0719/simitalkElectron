@@ -5,8 +5,9 @@ import { sendImageMsg, insertImageChat } from "./sendImageMsg";
 import { sendFileMsg, insertFileChat } from "./sendFileMsg";
 import { sendRevokeMsg } from "./sendRevokeMsg";
 import { sendForward } from "./sendForward";
-import { sendQuoteMessage } from './sendQuoteMessage'
-import sendAddFriendMsg from './sendAddFriendMsg'
+import { sendQuoteMessage } from "./sendQuoteMessage";
+import sendAddFriendMsg from "./sendAddFriendMsg";
+import sendGroupAnnouncement from "./sendGroupAnnouncement";
 
 ipcMain.on("sendMessage", (event, arg) => {
   switch (arg.messageType) {
@@ -30,8 +31,13 @@ ipcMain.on("sendMessage", (event, arg) => {
     case MESSAGETYPE.FORWARD:
       sendForward(arg);
       break;
+      // 新朋友
     case MESSAGETYPE.NEWFRIEND:
       sendAddFriendMsg(arg);
+      break;
+      // 群公告
+    case MESSAGETYPE.GROUPANNOUNCEMENT:
+      sendGroupAnnouncement(arg);
       break;
   }
 });

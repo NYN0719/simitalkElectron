@@ -256,7 +256,7 @@ const openQuat = (item)=>{
 </script>
 <template>
   <div class="chat-item-box">
-    <p class="chat-item-time" v-if="isShowTime && chatItem.msgContent">
+    <p class="chat-item-time" v-if="isShowTime && chatItem.msgContent && chatItem.msgType!==11">
       {{ chatFormatTimestamp(chatItem.msgTime) }}
     </p>
     <div v-if="chatItem.msgType === 9" class="chat-item-revoke">
@@ -277,7 +277,7 @@ const openQuat = (item)=>{
         'chat-item': true,
         'chat-item-right': chatItem.msgBelong === 0,
       }"
-      v-else-if="chatItem.msgType !== 9 && chatItem.msgContent"
+      v-else-if="chatItem.msgType !== 9 && chatItem.msgContent && chatItem.msgType!==11"
     >
       <div class="avatar" @click="showCard($event, chatItem.senderID)">
         <img :src="chatItem.avatar" alt="" />
@@ -537,9 +537,9 @@ const openQuat = (item)=>{
           </div>
 
           <!-- 群公告消息 -->
-          <div class="content-quote" v-if="chatItem.msgType === 11">
+          <!-- <div class="content-quote" v-if="chatItem.msgType === 11">
             <p class="content-text">群公告 <br />{{ chatItem.groupNotice }}</p>
-          </div>
+          </div> -->
             <!-- 语音通话消息 -->
             <div class="content-quote" v-if="chatItem.msgType === 16 || chatItem.msgType == 30">
             <p class="content-text">您有新的消息，请前往移动端查看</p>

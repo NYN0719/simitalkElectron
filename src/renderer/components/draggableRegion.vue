@@ -65,7 +65,7 @@ const handleSelect = (key, keyPath) => {
       break;
     case "3":
       //消息通知
-      getFriendReqList()
+      getFriendReqList();
       innerDrawer.value = true;
       chatStore.setFriendRequestNum(0);
       break;
@@ -166,7 +166,7 @@ const showCard = async (event, id) => {
     y: event.pageY,
     userInfo: {
       isFriend: true,
-      isMe:userInfo.value.id == id ? true:false,
+      isMe: userInfo.value.id == id ? true : false,
       ...userInfo.value,
     },
   };
@@ -198,13 +198,13 @@ onBeforeUnmount(() => {
       <li>
         <img
           v-if="navInd === 1"
-          src="../assets/images/chat_act.png"
+          src="../assets/images/chaticon-chat.png"
           alt=""
           class="icon-nav"
         />
         <img
           v-else
-          src="../assets/images/chat.png"
+          src="../assets/images/chaticon.png"
           alt=""
           class="icon-nav"
           @click="toggleNav(1)"
@@ -214,13 +214,13 @@ onBeforeUnmount(() => {
       <li>
         <img
           v-if="navInd === 2"
-          src="../assets/images/friend_act.png"
+          src="../assets/images/txl_click-chat.png"
           alt=""
           class="icon-nav"
         />
         <img
           v-else
-          src="../assets/images/friend.png"
+          src="../assets/images/txl_click.png"
           alt=""
           class="icon-nav"
           @click="toggleNav(2)"
@@ -232,13 +232,24 @@ onBeforeUnmount(() => {
         src="../assets/images/svg/menu.svg"
         @click="setMsgShow = !setMsgShow"
       />
-      <span class="badge" v-if="friendReqNum > 0">{{
-        friendReqNum > 99 ? "99+" : friendReqNum
-      }}</span>
+
+      <span class="badge" v-if="friendReqNum > 0"></span>
       <div class="menu-list-edit" v-if="setMsgShow">
-        <div @click="handleSelect('1')"><el-icon><DocumentCopy /></el-icon>编辑个人资料</div>
-        <div @click="handleSelect('3')"><el-icon><Bell /></el-icon>通知提醒</div>
-        <div @click="handleSelect('5')"><el-icon><SwitchButton /></el-icon>退出登录</div>
+        <div @click="handleSelect('1')">
+          <el-icon><DocumentCopy /></el-icon>编辑个人资料
+        </div>
+        <div @click="handleSelect('3')" class="notifiBase">
+          <el-icon><Bell /> </el-icon>通知提醒
+          <!-- {{friendReqNum > 99 ? "99+" : friendReqNum}} -->
+          <span class="notifiBaseNum" v-if="friendReqNum > 0"></span>
+        </div>
+        <div @click="handleSelect('5')">
+          <img src="../assets/images/logo2.png" alt="" style="width: 28px;height: 28px;">
+         关于SimiTalk
+        </div>
+        <div @click="handleSelect('5')">
+          <el-icon><SwitchButton /></el-icon>退出登录
+        </div>
       </div>
       <EditProfile
         v-if="editProfileShow"
@@ -450,19 +461,19 @@ onBeforeUnmount(() => {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 20px;
-      height: 20px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #fff;
+      width: 8px;
+      height: 8px;
+      // font-size: 12px;
+      // font-weight: 600;
+      // color: #fff;
       background-color: #ff0000;
       border-radius: 50%;
-      text-align: center;
-      line-height: 18px;
-      margin-left: 5px;
+      // text-align: center;
+      // line-height: 18px;
+      // margin-left: 5px;
       position: absolute;
-      top: -10px;
-      right: -11px;
+      top: 2px;
+      right: -2px;
     }
     .menu-list-edit {
       position: absolute;
@@ -473,17 +484,17 @@ onBeforeUnmount(() => {
       div {
         display: flex;
         height: 50px;
-        align-items:center;
+        align-items: center;
         padding-right: 10px;
         line-height: 30px;
         // margin-bottom: 20px;
         font-size: 14px;
-        .el-icon{
+        .el-icon {
           margin-right: 5px;
           padding-left: 10px;
         }
       }
-      div:hover{
+      div:hover {
         background: #dedede;
         border-radius: 0 8px 8px 0;
       }
@@ -576,5 +587,17 @@ onBeforeUnmount(() => {
 }
 ::v-deep .el-drawer__body {
   padding: 0 !important;
+}
+.notifiBase {
+  position: relative;
+  .notifiBaseNum {
+    width: 8px;
+    height: 8px;
+    background-color: #ff0000;
+    border-radius: 50%;
+    position: absolute;
+    top: 14px;
+    right: 28px;
+  }
 }
 </style>

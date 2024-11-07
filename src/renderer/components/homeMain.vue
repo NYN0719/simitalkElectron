@@ -48,7 +48,7 @@ watch(
 );
 watch(nowSession, async (newValue, oldValue) => {
   // nowSession.value.seesionName= newValue.seesionName
-  getFriendListAndGroupList()
+  // getFriendListAndGroupList()
   moredrawer.value = false;
   forwardSessionContent.value = {};
   if (JSON.stringify(newValue) === "{}") {
@@ -1050,6 +1050,7 @@ const deleteGrounp = () => {
 .disFix {
   display: flex;
   align-items: center;
+  margin-bottom: 10px;
   span{
     font-weight: 500;
     font-size: 18px;

@@ -80,7 +80,6 @@ const initFriendList = async () => {
   }
 };
 initFriendList();
-
 const selectFriend = async (item) => {
   const obj = JSON.parse(JSON.stringify(item));
   if (obj.id) {
@@ -345,6 +344,7 @@ function addFriendClick() {
                 class="header"
                 :src="data.userHeadUrl"
                 style="border-radius: 12px"
+                fit="cover"
               />
             </div>
             <p class="nick-name">{{ data.markName || data.userNick }}</p>
