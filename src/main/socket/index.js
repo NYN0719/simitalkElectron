@@ -74,7 +74,7 @@ function createWebSocket(config) {
 		console.error(`WebSocket error (time: ${new Date().toLocaleString()}) :`, error)
 		if (error.message.includes('401')) {
 			console.error('Unauthorized access: 401 error');
-			refreshToken(5000)
+			refreshToken(1000)
 		}
 	})
 
