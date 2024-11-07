@@ -19,29 +19,38 @@ const wsUrl = url;
 let ws = null
 let timer = null
 let accident = true
+let isConnnecting = false;
 // 检查连接状态的函数
 function isWebSocketConnected() {
 	return ws && ws.readyState === ws.OPEN
 }
 
 
-function refreshToken() {
+function refreshToken(time) {
 	setTimeout(() => {
-		sendRefreshToken({}).then((res) => {
-			if (res.type == 2) {
-				refreshToken()
-			} else {
-				const headers = getHeader({})
-				createWebSocket({ headers })
-			}
+		// console.log('ws', ws)
+		console.log('ws.readyState', ws.readyState);
+		if (!ws || (ws?.readyState !== 1 && ws?.readyState !== 0)) {
+			sendRefreshToken({}).then((res) => {
+				if (res.type == 2) {
+					refreshToken()
+				} else {
+					const headers = getHeader({})
+					createWebSocket({ headers })
+				}
 
-		})
-	}, 5000)
+			})
+		}
+
+	}, time)
 }
 
 function createWebSocket(config) {
 	// 创建一个WebSocket实例
+	// console.log('+++ws+++', ws.readyState)
+
 	ws = new WebSocket(wsUrl, config)
+	// console.log('---ws---', ws.readyState)
 	console.log('createWebSocket')
 
 	// 当连接建立时触发
@@ -61,36 +70,20 @@ function createWebSocket(config) {
 
 	// 当发生错误时触发
 	ws.on('error', function error(error) {
+		ws.close()
 		console.error(`WebSocket error (time: ${new Date().toLocaleString()}) :`, error)
 		if (error.message.includes('401')) {
 			console.error('Unauthorized access: 401 error');
-			// setTimeout(() => {
-			// 	ws = null
-			// 	sendRefreshToken({}).then((res) => {
-			// 		const headers = getHeader({})
-			// 		createWebSocket({ headers })
-			// 	}).catch((error) => {
-			// 		console.log('---error---', error)
-			// 	})
-			// }, 5000)
-			refreshToken()
+			refreshToken(5000)
 		}
 	})
 
 	// 当连接关闭时触发
-	ws.on('close', function close() {
-		console.log(`WebSocket close.(time: ${new Date().toLocaleString()})`)
+	ws.on('close', function close(error) {
+		ws.close()
+		console.log(`WebSocket close.(time: ${new Date().toLocaleString()})`, error)
 		if (accident) {
-			// setTimeout(() => {
-			// 	ws = null
-			// 	sendRefreshToken({}).then((res) => {
-			// 		const headers = getHeader({})
-			// 		createWebSocket(event, { headers })
-			// 	}).catch((error) => {
-			// 		console.log('---error---', error)
-			// 	})
-			// }, 10000)
-			refreshToken()
+			refreshToken(10000)
 		}
 	})
 
@@ -146,6 +139,7 @@ function Offline() {
 
 //处理返回message
 function handleMessage(messageString) {
+	console.log(`get messageString (time: ${new Date().toLocaleString()}) `, JSON.stringify(messageString))
 	switch (Number(messageString.objectType)) {
 		case OBJECTTYPE.HEART:
 			// 100代表心跳
@@ -209,7 +203,7 @@ function handleMessage(messageString) {
 function sendMsg(data) {
 	if (isWebSocketConnected()) {
 		const requestString = getRequestString(data)
-		// console.log(`---send message加密---: ${requestString}`)
+		// console.log('---requestString---',requestString)
 		ws.send(requestString)
 	} else {
 		console.log('WebSocket is not connected.')

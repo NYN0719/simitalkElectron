@@ -109,6 +109,10 @@ function aesDecrypt(msgId, pass) {
   const ivHex = pass.slice(0, 16); // 8 字节 IV 对应的 16 个十六进制字符
   const ciphertext = pass.slice(16);
 
+  if (msgId.includes('_forword')) {
+    msgId = msgId.replace('_forword', '')
+  }
+
   const theKey = displacementEncrypt(msgId)
   const keyWordArray = CryptoJS.enc.Utf8.parse(theKey);
   const ivWordArray = CryptoJS.enc.Utf8.parse(ivHex);

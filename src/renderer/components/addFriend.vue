@@ -50,7 +50,6 @@ const  openAddFriendDialog = async(item)=> {
   if(userInfo.value.id == item.userId){
     return ElMessage.error("不能添加自己为好友");
   }
-  // await ipcRenderer.invoke("sendAddFriend", {});
   sendAddFriendDialogTableVisible.value = true;
   friendUserId.value = item.userId;
   source.value = item.source
@@ -126,7 +125,7 @@ const addFriendSend = async () => {
       </div>
 
       <ul class="add-friend-list" v-if="addFriendSearchResultList?.length > 0">
-        <li v-for="item in addFriendSearchResultList">
+        <li v-for="item in addFriendSearchResultList" :Key="item.userId">
           <el-image class="img-head" :src="item.userHeadUrl" fit="cover" />
           <div>
             <p class="username">{{ item.userNick }}</p>
