@@ -94,7 +94,7 @@ const sendMsg = async (item) => {
         >
         <!-- <span v-else>已添加</span> -->
       </li>
-      <li v-if="notificationListObj.length === 0">
+      <li v-if="notificationListObj.length === 0" class="disCenter">
         <el-empty description="暂无消息" />
       </li>
     </ul>
@@ -148,5 +148,10 @@ const sendMsg = async (item) => {
   li:last-child {
     border-bottom: none;
   }
+}
+.disCenter{
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>
