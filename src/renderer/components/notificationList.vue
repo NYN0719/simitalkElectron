@@ -1,8 +1,9 @@
 <script setup>
-import { ref, getCurrentInstance } from "vue";
+import { getCurrentInstance } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, getUserInfo } from "@/store";
 import { getFriendListAndGroupList } from "@/common/utils/init";
+
 const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
 

@@ -156,6 +156,11 @@ function sendMessage(data) {
         chatData: data.chatData
       }
       break;
+    case 21:
+      sendData = {
+        ...data,
+        msgID: messageIdGenerator(),
+      }
     case 25:
       sendData = {
         messageType: data.messageType,

@@ -55,6 +55,7 @@ function createWebSocket(config) {
 	// 当接收到消息时触发
 	ws.on('message', function incoming(message) {
 		const messageString = JSON.parse(message.toString())
+		// console.log('---messageString---', messageString)
 		handleMessage(messageString)
 	})
 
@@ -118,7 +119,7 @@ function online() {
 		userId: store.get(`state.userInfo.id`),
 		deviceType: 2, //0-Android 1-IOS 2-PC
 		deviceToken: '',
-		listCount: 100,
+		listCount: 5,
 		friendList: [],
 		groupList: [],
 		messageBody: {},

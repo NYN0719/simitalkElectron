@@ -35,6 +35,10 @@ function updateState(event, data, attribute) {
 }
 
 function isEmpty(value) {
+  if (value === undefined || value === null) {
+    // 处理 undefined 和 null
+    return true;
+  }
   if (Array.isArray(value)) {
     // 判断是否为空数组
     return value.length === 0;
