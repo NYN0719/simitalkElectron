@@ -909,6 +909,7 @@ pre {
           flex-direction: row-reverse;
           align-items: flex-start;
           justify-content: space-between;
+          z-index: 1;
 
           .content-file-info {
             display: flex;
