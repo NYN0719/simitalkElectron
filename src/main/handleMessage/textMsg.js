@@ -8,14 +8,9 @@ async function handleTextMessage(msgItem) {
   const global = await getState()
   const senderID = Number(msgItem.sendUserId || msgItem.friendUserId);
   let msgContent = '';
-
-  try {
-    let data = aesDecrypt(msgItem.messageBody.clientMessageId, msgItem.messageBody.clientMessageContent[0]);
-    msgContent = data;
-
-  } catch (e) {
-    msgContent = '';
-  }
+  let data = aesDecrypt(msgItem.messageBody.clientMessageId, msgItem.messageBody.clientMessageContent[0]);
+  msgContent = data;
+ 
   let msgData = {
     clientMsgID: msgItem.messageBody.clientMessageId,
     serverMsgID: msgItem.messageBody.messageId,
@@ -28,7 +23,7 @@ async function handleTextMessage(msgItem) {
     msgContent: msgContent,
   }
 
-  console.log('---msgData---', msgData)
+  // console.log('---msgData---', msgData)
 
   if (msgItem.chartType === 0) {
     //chartType=0 私聊
