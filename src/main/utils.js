@@ -260,6 +260,7 @@ function openFile(event, filePath) {
 
 
 function handleMsg(item) {
+  // console.log('handleMsg:', item)
   switch (item.msgType) {
     case MESSAGETYPE.TEXT:
       return item.msgContent
@@ -283,11 +284,11 @@ function handleMsg(item) {
       return '[群公告]'
     case MESSAGETYPE.VIDEO:
       return '[视频]'
-    case MESSAGETYPE.VOICECALL:
+    case 18:
+      return '[语音挂断]'
+    case 14:
       return '[语音通话]'
     case MESSAGETYPE.CHANGEDBAN:
-      return '[群消息权限变更]'
-    case MESSAGETYPE.ADMINSPEAKS:
       return '[群消息权限变更]'
     case MESSAGETYPE.GROUPAVATAR:
       return '[群头像变更]'

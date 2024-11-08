@@ -88,7 +88,6 @@ async function setSession(item, length) {
 }
 
 function handleMsg(item) {
-  console.log('handleMsg',item)
   switch (item.messageType) {
     case MESSAGETYPE.TEXT:
       return aesDecrypt(item.messageBody.clientMessageId, item.messageBody.clientMessageContent[0])
@@ -117,7 +116,7 @@ function handleMsg(item) {
     case MESSAGETYPE.CHANGEDBAN:
       return '[群消息权限变更]'
     case MESSAGETYPE.ADMINSPEAKS:
-      return '[群消息权限变更]'
+      return '[语音消息]'
     case MESSAGETYPE.GROUPAVATAR:
       return '[群头像变更]'
     case MESSAGETYPE.QUOTE:

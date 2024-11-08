@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-01 11:52:54
- * @LastEditTime: 2024-11-08 16:02:06
+ * @LastEditTime: 2024-11-08 18:23:25
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/handleMessage/telMessage.js
@@ -24,12 +24,20 @@ async function handleTelMessage(msgItem) {
       msgBelong: global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
       msgType: msgItem.messageType,
       msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
-      msgTime: msgItem.msgTime,
-      msgContent: JSON.stringify(messageBody)
+      msgTime: msgItem.messageBody.msgTime,
+      msgContent: JSON.stringify(msgItem.messageBody)
     }
     //插入好友消息
     const insertChatToTableResult = await insertChatToTable(senderID, msgData)
     if (insertChatToTableResult.type === 1) {
+      function callback() {
+        const reData = {
+          objectType: 3,
+          chartType: msgItem.chartType,
+          messageId: msgItem.messageBody.messageId,
+        }
+        handleReadCallback(reData)
+      }
       //入库成功 渲染页面
       notifyRenderer('renderChatPage', { targetID: senderID })
       callback()
@@ -37,12 +45,5 @@ async function handleTelMessage(msgItem) {
   }
 }
 
-function callback() {
-  const reData = {
-    objectType: 3,
-    chartType: msgItem.chartType,
-    messageId: msgItem.messageBody.messageId,
-  }
-  handleReadCallback(reData)
-}
+
 export default handleTelMessage

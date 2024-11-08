@@ -203,6 +203,10 @@ async function identifyMessageType(item) {
       break
     case 18:
       handleTelMessage(item)
+      break
+    case 14:
+      handleTelMessage(item)
+      break;
     default:
       callback(item)
       console.log(`identifyMessageType switch default:${item.messageType}`)
