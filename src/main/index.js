@@ -319,6 +319,7 @@ function getCPUModel() {
 // 辅助函数：获取芯片类型
 function getChipType() {
   const cpuModel = getCPUModel();
+
   if (cpuModel.includes("Apple")) {
     if (cpuModel.includes("M1")) {
       return "Apple M1";
@@ -329,14 +330,15 @@ function getChipType() {
     } else if (cpuModel.includes("M4")) {
       return "Apple M4";
     } else {
-      return "Apple Silicon (Unknown Model)"; // Other Apple Silicon models
+      return "Apple Silicon (Unknown Model)"; // 其他 Apple Silicon 型号
     }
   } else if (cpuModel.includes("Intel")) {
-    return "Intel"; // Intel processors
+    return "Intel"; // Intel 处理器
+  } else if (cpuModel.includes("AMD")) {
+    return "AMD"; // AMD 处理器
   } else {
-    return "Unknown Chip"; // Other chip types
+    return "Unknown Chip"; // 其他芯片类型
   }
 }
-
 // 导出 myWindow 以供其他模块使用
 export { myWindow };

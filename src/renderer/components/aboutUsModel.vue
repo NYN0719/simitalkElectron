@@ -53,7 +53,7 @@ const copyInfo = () => {
         系统语言: ${systemInfo.value.language}
         当前App版本: 3.2.3 Beta (1)
         网络信息：${systemInfo.value.network && systemInfo.value.network.length > 0 ? systemInfo.value.network[0].type : '无网络信息'}
-        分辨率: ${systemInfo.value.displays.map(item => `(${item.size.width}x${item.size.height}/${item.label})`).join(', ')}
+        分辨率: ${systemInfo.value.displays.map(item => `(${item.size.width}x${item.size.height}/${item.label || '内置显示屏'})`).join(', ')}
       `;
 
 
@@ -143,7 +143,7 @@ const copyInfo = () => {
         <div class="userSystemClass-title">分辨率:</div>
         <div class="display-container">
           <div class="userSystemClass-msg" v-for="(item, index) in systemInfo.displays" :key="index" style="margin-bottom: 10px;">
-            ({{ item.size.width }}x{{ item.size.height }}/{{ item.label }})
+            ({{ item.size.width }}x{{ item.size.height }}/{{ item.label || '内置显示屏' }})
           </div>
         </div>
       </div>
