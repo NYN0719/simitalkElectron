@@ -288,7 +288,7 @@ function handleMsg(item) {
     case MESSAGETYPE.CHANGEDBAN:
       return '[群消息权限变更]'
     case MESSAGETYPE.ADMINSPEAKS:
-      return '[群消息权限变更]'
+      return '[语音消息]'
     case MESSAGETYPE.GROUPAVATAR:
       return '[群头像变更]'
     case MESSAGETYPE.QUOTE:

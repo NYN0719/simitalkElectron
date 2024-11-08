@@ -3,6 +3,7 @@ import { getGroupChatAllTable } from './SQLite/groupChatSQLiteManager'
 import { getGroupUserFromTable } from './SQLite/groupUserManager'
 const getChat = async (event,friendID) => {
   const data = await getChatAllTable(friendID)
+  console.log('---data---',data)
   data.forEach(item => {
     if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 25) {
       try {

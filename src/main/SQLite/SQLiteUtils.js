@@ -88,6 +88,8 @@ async function insertDataToTable(tableName, data) {
     const keys = Object.keys(data);
     // 获取数据对象中的所有值
     const values = Object.values(data);
+    console.log('---keys---', keys)
+    console.log('---values---', values)
 
     // 构造SQL语句
     const sql = `INSERT INTO ${tableName} (${keys.join(",")}) VALUES (${values.map((v) => "?").join(",")})`;
@@ -275,7 +277,7 @@ async function getDataFromTableRow(tableName, key, value) {
   //   }
   //  });
   return new Promise((resolve, reject) => {
-    console.log('getDataFromTableRow', tableName, key, value)
+    // console.log('getDataFromTableRow', tableName, key, value)
     db.get(`SELECT * FROM ${tableName} WHERE ${key} = ?`, value, (err, result) => {
       if (err) {
         console.log(err);
