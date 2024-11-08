@@ -88,6 +88,7 @@ async function setSession(item, length) {
 }
 
 function handleMsg(item) {
+  console.log('handleMsg',item)
   switch (item.messageType) {
     case MESSAGETYPE.TEXT:
       return aesDecrypt(item.messageBody.clientMessageId, item.messageBody.clientMessageContent[0])
