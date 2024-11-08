@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed,watch } from "vue";
 import { formatTimestamp } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
 import { getState, getUserInfo } from "@/store";
@@ -15,6 +15,11 @@ const nowSession = computed(() => {
 });
 const sessionList = computed(() => {
   return ref(chatStore.sessionList).value;
+});
+watch(() => sessionList.value.length, (newLength, oldLength) => {
+  getFriendListAndGroupList()
+  console.log('sessionList length has changed:', newLength);
+  // 在这里可以执行其他操作，比如更新 UI 或者发送请求
 });
 const emit = defineEmits(["getList"]);
 const selectSession = async (items) => {

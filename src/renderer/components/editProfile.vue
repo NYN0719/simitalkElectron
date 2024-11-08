@@ -172,19 +172,20 @@
           <div class="editContent_item_left">无链ID</div>
           <div
             class="editContent_item_right"
-            @click="copyTost(displacementDecrypt(userInfo.tpUserId))"
+            
           >
-            <span v-if="userInfo.tpUserId">
+            <span v-if="userInfo.tpUserId" @click="copyTost(displacementDecrypt(userInfo.tpUserId))">
               {{ displacementDecrypt(userInfo.tpUserId) }}</span
             >
             <!-- <span class="noAdd" v-if="!userInfo.tpUserId">暂未添加</span> -->
-            <a
+            <!-- <a
               href="https://eco.chainless.top/download?code=861891016669DQ"
               class="aClass"
               v-if="!userInfo.tpUserId"
               target="_blank"
               >未绑定无链ID 去绑定</a
-            >
+            > -->
+            <span @click="goBlank" class="aClass"  v-if="!userInfo.tpUserId">未绑定无链ID 去绑定</span>
           </div>
         </div>
       </div>
@@ -202,7 +203,7 @@
 import { ref, nextTick } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, setState } from "@/store";
-import { ElMessage } from "element-plus";
+import { ElMessage,ElMessageBox } from "element-plus";
 import { displacementDecrypt } from "@/common/utils/encrypt";
 const props = defineProps({
   editProfileShow: {
@@ -239,6 +240,17 @@ const userSignInput = ref(null);
 const facebookInput = ref(null);
 const twitterInput = ref(null);
 const emailInput = ref(null);
+
+const goBlank = ()=>{
+  ElMessageBox.confirm("需使用注册SimiTalk账号所使用的相同手机号注册无链，否则无法绑定",'提示',{
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+  }).then(async () => {
+    await window.api.openExternal('https://eco.chainless.top/download?code=861891016669DQ')
+  }).catch(()=>{
+    
+  })
+}
 function beforeUpload(file) {
   const isImage = file.type.startsWith("image/"); // 检查文件类型
   const isLt3M = file.size / 1024 / 1024 < 3; // 检查文件大小
@@ -467,5 +479,7 @@ const submit = async () => {
 }
 .aClass {
   color: #3d8af5;
+  text-decoration: underline;
+
 }
 </style>

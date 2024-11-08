@@ -3,7 +3,7 @@
 import { ref } from "vue";
 import { useAsyncData } from "@/api";
 import moment from "moment";
-import { ElMessageBox } from "element-plus";
+import { ElMessageBox,ElMessage } from "element-plus";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
 const props = defineProps({
@@ -99,6 +99,8 @@ const submit = async () => {
         cancle()
         emit("getannuncementList");
         addAnnouncement.value = false;
+      }else{
+        ElMessage.error(arr.resultDesc)
       }
     })
     .catch(() => {

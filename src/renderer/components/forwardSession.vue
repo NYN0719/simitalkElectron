@@ -432,6 +432,7 @@ const submit = async () => {
 .checkBox {
   margin-right: 10px;
   display: flex;
+  padding: 2px 0;
 }
 
 .frientListArr {

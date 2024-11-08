@@ -79,13 +79,14 @@ watch(nowSession, async (newValue, oldValue) => {
             ? groupUserInfo[0].userHeadUrl
             : userInfo.userHeadUrl;
         item.nickName =
-          item.msgBelong === 1 ? (groupUserInfo[0].userMarkName || groupUserInfo[0].userNick) : userInfo.userName;
+          item.msgBelong === 1
+            ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
+            : userInfo.userName;
       }
       return item;
     });
     const processedChatList = await Promise.all(promises);
     chatStore.setChatList(processedChatList);
-
   }
 });
 
@@ -329,6 +330,9 @@ const inputMarkName = ref(false);
 //好友列表
 const friendList = ref([]);
 const updateFriendMarkName = async () => {
+  if(nowSession.value.sessionName == '') {
+    return ElMessage.error('群名称不能为空')
+  }
   inputMarkName.value = false;
   const userInfo = await getUserInfo();
   const updateRepones = await useAsyncData("updateGroupName", {
@@ -490,11 +494,21 @@ const deleteGrounp = () => {
       <div class="nochat" v-if="!nowSession.ID"></div>
       <div class="main-box" v-else>
         <div class="main-box-top">
-          <div class="disFix" :style="{marginBottom: groupLog?.length>0 && nowSession.thirdType === 1 ? '10px' : '0px'}">
+          <div
+            class="disFix"
+            :style="{
+              marginBottom:
+                groupLog?.length > 0 && nowSession.thirdType === 1
+                  ? '10px'
+                  : '0px',
+            }"
+          >
             <p class="main-box-top-title" @click="showMore">
               {{ nowSession.sessionName }}
             </p>
-            <span  v-if="nowSession.thirdType === 1 && groundList?.length > 0">({{ groundList.length }})</span>
+            <span v-if="nowSession.thirdType === 1 && groundList?.length > 0"
+              >({{ groundList.length }})</span
+            >
             <!-- <p
               class="main-box-top-count"
               v-if="nowSession.thirdType === 1 && groundList?.length > 0"
@@ -512,7 +526,7 @@ const deleteGrounp = () => {
             effect="tooltip_customized"
             placement="bottom"
             popper-class="sub-poper-class"
-            v-if="nowSession.thirdType === 1 && groupLog?.length>0"
+            v-if="nowSession.thirdType === 1 && groupLog?.length > 0"
           >
             <div class="notice">
               <div
@@ -638,7 +652,9 @@ const deleteGrounp = () => {
                   placeholder="请输入备注"
                   class="remark-input"
                   style="width: 100%"
+                  :maxlength="18"
                   @blur="updateFriendMarkName"
+                  @input="handleInput"
                 />
               </div>
             </div>
@@ -880,7 +896,7 @@ const deleteGrounp = () => {
         .main-box-top-count {
           font-weight: 500;
           font-size: 17px;
-          
+
           color: #1a1a1a;
         }
 
@@ -1050,7 +1066,7 @@ const deleteGrounp = () => {
 .disFix {
   display: flex;
   align-items: center;
-  span{
+  span {
     font-weight: 500;
     font-size: 18px;
     color: #1a1a1a;
@@ -1126,7 +1142,7 @@ const deleteGrounp = () => {
     white-space: nowrap;
   }
 }
-::v-deep .el-drawer__body{
+::v-deep .el-drawer__body {
   padding: 0 !important;
 }
 </style>

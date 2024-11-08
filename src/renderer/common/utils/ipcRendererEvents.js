@@ -22,7 +22,7 @@ ipcRenderer.on("getGroupInfo", async (event, data) => {
 ipcRenderer.on("sendSessionData", (event, data) => {
   const chatStore = useChatStore();
   chatStore.setSessionList(data);
-  getFriendListAndGroupList()
+  // getFriendListAndGroupList()
 });
 
 ipcRenderer.on("renderChatPage", async (event, data) => {

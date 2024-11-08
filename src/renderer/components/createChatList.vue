@@ -253,8 +253,7 @@ const sendMsg = async (obj) => {
   <div class="friendBox">
     <el-dialog
       :model-value="addFriendShow"
-      width="50%"
-      style="border-radius: 15px"
+      style="border-radius: 15px;width: 600px;"
       center
       :show-close="false"
       :close-on-click-modal="false"
@@ -379,8 +378,15 @@ const sendMsg = async (obj) => {
   display: flex;
   margin-top: 35px;
   align-items: center;
-
+  max-width: 100%; /* 确保不超出父容器 */
+  overflow: hidden; /* 隐藏超出部分 */
   span {
+    white-space: nowrap; /* 不换行 */
+    overflow: hidden; /* 隐藏超出部分 */
+    text-overflow: ellipsis; /* 超出部分显示为省略号 */
+    display: inline-block; /* 使得 text-overflow 生效 */
+    max-width: 170px; /* 设置最大宽度，根据需要调整 */
+    flex: 1;
     margin-left: 10px;
   }
 }
@@ -388,6 +394,7 @@ const sendMsg = async (obj) => {
 .checkBox {
   margin-right: 10px;
   display: flex;
+  padding: 2px 0;
 }
 
 .frientListArr {
