@@ -7,6 +7,7 @@ import { useAsyncData } from "@/api";
 import { changeSessionTable } from "@/common/utils/ipcRendererEvents";
 import playvoice from "@/components/playvoice.vue";
 import { getFriendListAndGroupList } from "@/common/utils/init";
+const { ipcRenderer } = window.electron;
 const chatStore = useChatStore();
 
 const nowSession = computed(() => {
@@ -17,7 +18,6 @@ const sessionList = computed(() => {
 });
 const emit = defineEmits(["getList"]);
 const selectSession = async (items) => {
-  getFriendListAndGroupList()
   chatStore.setNowSession(items);
   changeSessionTable(items);
   if (items.thirdType === 1) {
@@ -26,6 +26,44 @@ const selectSession = async (items) => {
       .flatMap((group) => group.data)
       .find((item) => item.id === items.thirdID);
     chatStore.setNowGroup(nowGroup);
+  }
+  const userInfo = await getUserInfo();
+  // 在这里可以执行你想要的逻辑
+  if (items.thirdType === 0) {
+    const chatList = await ipcRenderer.invoke("getChat", items.thirdID);
+    chatList.forEach((item) => {
+      item.avatar =
+        item.msgBelong === 1
+          ? items.sessionPic
+          : userInfo.userHeadUrl;
+      item.nickName =
+        item.msgBelong === 1
+          ? items.sessionName
+          : userInfo.userName;
+    });
+    chatStore.setChatList(chatList);
+  } else if (items.thirdType === 1) {
+    const chatList = await ipcRenderer.invoke("getGroupChat", items.thirdID);
+    const promises = chatList.map(async (item) => {
+      const groupUserInfo = await ipcRenderer.invoke(
+        "getGroupUserInfo",
+        item.senderID,
+        items.thirdID
+      );
+      if (groupUserInfo.length > 0) {
+        item.avatar =
+          item.msgBelong === 1
+            ? groupUserInfo[0].userHeadUrl
+            : userInfo.userHeadUrl;
+        item.nickName =
+          item.msgBelong === 1
+            ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
+            : userInfo.userName;
+      }
+      return item;
+    });
+    const processedChatList = await Promise.all(promises);
+    chatStore.setChatList(processedChatList);
   }
   const voiceObj = {
     isPlay: false,
