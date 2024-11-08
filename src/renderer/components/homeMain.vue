@@ -47,7 +47,6 @@ watch(
   }
 );
 watch(nowSession, async (newValue, oldValue) => {
-  // nowSession.value.seesionName= newValue.seesionName
   // getFriendListAndGroupList()
   moredrawer.value = false;
   forwardSessionContent.value = {};
@@ -168,6 +167,7 @@ const typeShow = ref(false); //群好友列表展开收缩状态
 
 const userInfoMsg = ref({});
 const groupDetails = ref(false); // 如果不在群主内展示只展示群主名称及删除群聊按钮
+const newGroupName = ref("");
 const showMore = async () => {
   moredrawerObj.value = {
     userList: [],
@@ -176,6 +176,7 @@ const showMore = async () => {
     },
     isGroupMaster: false,
   };
+
   searchGroupName.value = ""; // 清空筛选条件的值
   const userInfo = await getUserInfo();
   userInfoMsg.value = userInfo;
@@ -329,34 +330,89 @@ const filteredList = computed(() => {
 const inputMarkName = ref(false);
 //好友列表
 const friendList = ref([]);
-const updateFriendMarkName = async () => {
-  if(nowSession.value.sessionName == '') {
-    return ElMessage.error('群名称不能为空')
+
+const currentLength = ref(null); //输入的群名称长度
+// 输入焦点更新群名称
+const handleInput = () => {
+  currentLength.value = calculateEffectiveLength(newGroupName.value);
+  // 检查输入的有效性
+  if (newGroupName.value.trim() === "") {
+    // errorMessage.value = "输入不能为空";
+    ElMessage.error("输入不能为空");
+  } else if (currentLength.value > 36) {
+    ElMessage.error("总计不能超过36个字符");
+  } else {
   }
-  inputMarkName.value = false;
-  const userInfo = await getUserInfo();
-  const updateRepones = await useAsyncData("updateGroupName", {
-    userId: userInfo.id,
-    groupId: nowSession.value.thirdID,
-    groupName: nowSession.value.sessionName,
-  });
-  const groupListObj = await getState("groupList");
-  groupListObj.forEach((ele) => {
-    const targetId = nowSession.value.thirdID;
-    const sessionName = nowSession.value.sessionName;
-    ele.data = ele.data.map((item) => {
-      if (item.id === targetId) {
-        return { ...item, groupName: sessionName };
-      }
-      return item;
-    });
-  });
-  setState(groupListObj, "groupList");
-  updateSessionobj(nowSession.value);
 };
+const calculateEffectiveLength = (str) => {
+  let length = 0;
+  for (let char of str) {
+    // 判断字符是否为汉字
+    if (/[\u4e00-\u9fa5]/.test(char)) {
+      length += 2; // 汉字算作2个字符
+    } else {
+      length += 1; // 字母或其他字符算作1个字符
+    }
+  }
+  return length;
+};
+const updateFriendMarkName = async () => {
+  if (newGroupName.value.trim() === "") {
+    ElMessage.error("输入不能为空");
+  } else if (currentLength.value > 36) {
+    ElMessage.error("总计不能超过36个字符");
+  } else {
+    // 更新备注名称的逻辑
+    inputMarkName.value = false;
+    const userInfo = await getUserInfo();
+    const updateRepones = await useAsyncData("updateGroupName", {
+      userId: userInfo.id,
+      groupId: nowSession.value.thirdID,
+      groupName: newGroupName.value,
+    });
+    const groupListObj = await getState("groupList");
+    groupListObj.forEach((ele) => {
+      const targetId = nowSession.value.thirdID;
+      // const sessionName = newGroupName.value;
+      ele.data = ele.data.map((item) => {
+        if (item.id === targetId) {
+          return { ...item, groupName: newGroupName.value };
+        }
+        return item;
+      });
+    });
+    nowSession.value.sessionName = newGroupName.value
+    setState(groupListObj, "groupList");
+    updateSessionobj(nowSession.value);
+  }
+};
+// const updateFriendMarkName = async () => {
+//   inputMarkName.value = false;
+//   const userInfo = await getUserInfo();
+//   const updateRepones = await useAsyncData("updateGroupName", {
+//     userId: userInfo.id,
+//     groupId: nowSession.value.thirdID,
+//     groupName: nowSession.value.sessionName,
+//   });
+//   const groupListObj = await getState("groupList");
+//   groupListObj.forEach((ele) => {
+//     const targetId = nowSession.value.thirdID;
+//     const sessionName = nowSession.value.sessionName;
+//     ele.data = ele.data.map((item) => {
+//       if (item.id === targetId) {
+//         return { ...item, groupName: sessionName };
+//       }
+//       return item;
+//     });
+//   });
+//   setState(groupListObj, "groupList");
+//   updateSessionobj(nowSession.value);
+// };
+
 //修改群名称
 const toggleMarkNameInput = async (event) => {
   if (moredrawerObj.value.isGroupMaster) {
+    newGroupName.value = nowSession.value.sessionName; // 给新的群名称赋值
     inputMarkName.value = true;
   } else {
     ElMessageBox.confirm("当前群聊仅群主/群管理可修改群聊名称", {
@@ -509,12 +565,6 @@ const deleteGrounp = () => {
             <span v-if="nowSession.thirdType === 1 && groundList?.length > 0"
               >({{ groundList.length }})</span
             >
-            <!-- <p
-              class="main-box-top-count"
-              v-if="nowSession.thirdType === 1 && groundList?.length > 0"
-            >
-              （{{ groundList.length }}）
-            </p> -->
             <img
               src="../assets/images/icon_more.png"
               alt=""
@@ -648,11 +698,10 @@ const deleteGrounp = () => {
                 </p>
                 <el-input
                   v-else
-                  v-model="nowSession.sessionName"
+                  v-model="newGroupName"
                   placeholder="请输入备注"
                   class="remark-input"
                   style="width: 100%"
-                  :maxlength="18"
                   @blur="updateFriendMarkName"
                   @input="handleInput"
                 />

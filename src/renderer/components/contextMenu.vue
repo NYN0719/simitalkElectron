@@ -103,7 +103,7 @@ const deleteChatCancel = () =>  {
       :style="{ top: `${contextMenuObj.y}px`, left: `${contextMenuObj.x}px` }" 
       class="context-menu"
     >
-      <ul >
+      <ul  v-if="chatItemObj.msgType != 16 || chatItemObj.msgType != 30 || chatItemObj.msgType != 18 || chatItemObj.msgType != 14">
         <li @click="copy" v-if="chatItemObj.msgType!==2 && chatItemObj.msgType!==6 && chatItemObj.msgType!==69">复制</li>
         <li @click="forward" v-if="chatItemObj.msgType !== 6 && chatItemObj.msgType!==2 && chatItemObj.msgType!==69 && chatItemObj.msgType!==11 && chatItemObj.msgType!==13">转发</li>
          <li @click="quote" v-if="chatItemObj.msgType!==2 && chatItemObj.msgType!==6 &chatItemObj.msgType!==69 && chatItemObj.msgType!==11 && chatItemObj.msgType!==13">引用</li>
