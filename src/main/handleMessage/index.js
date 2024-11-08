@@ -15,6 +15,7 @@ import { MESSAGETYPE } from '../constant'
 import { callback } from './temporary'
 import { notifyRenderer } from '../ipcMainEvents'
 import handleTelMessage from './telMessage'
+import handleHeBingMessage from './handleHeBingMessage'
 
 /**
  * 并行处理好友消息的函数。
@@ -209,7 +210,10 @@ async function identifyMessageType(item) {
       break
     case 14:
       handleTelMessage(item)
-      break;
+      break
+    case 30:
+      handleHeBingMessage(item)
+      break
     default:
       callback(item)
       console.log(`identifyMessageType switch default:${item.messageType}`)

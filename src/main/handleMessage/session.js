@@ -88,6 +88,7 @@ async function setSession(item, length) {
 }
 
 function handleMsg(item) {
+  console.log('---item---',item)
   switch (item.messageType) {
     case MESSAGETYPE.TEXT:
       return aesDecrypt(item.messageBody.clientMessageId, item.messageBody.clientMessageContent[0])
@@ -123,6 +124,8 @@ function handleMsg(item) {
       return '[引用消息]'
     case MESSAGETYPE.ARTICLE:
       return '[文章消息]'
+    case MESSAGETYPE.FORWARD:
+      return '[合并转发消息]'
     // case 130:
     //   console.log(`setSession switch 130:${item.messageType}`)
 
