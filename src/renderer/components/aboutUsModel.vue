@@ -2,12 +2,24 @@
 <script setup>
 import { ref } from "vue";
 import { getState } from "@/store";
+const { ipcRenderer } = window.electron;
+import { ElMessage } from "element-plus";
 const props = defineProps({
   aboutUsModelShow: {
     type: Boolean,
     default: false,
   },
 });
+const systemInfo = ref({});
+const getObjInfo = async () => {
+  try {
+    systemInfo.value = await ipcRenderer.invoke("get-system-info");
+    console.log(systemInfo.value, "12312");
+  } catch (error) {
+    console.error("获取系统信息失败:", error);
+  }
+};
+getObjInfo();
 const version = ref("2.6.0");
 const getVersion = async () => {
   version.value = await getState("appVersion");
@@ -16,6 +28,42 @@ getVersion();
 const emit = defineEmits(["update:modelValue"]);
 const cancelAddFriend = async () => {
   emit("update:aboutUsModelShow", false);
+};
+const openUserService = async () => {
+  await window.api.openExternal(
+    "https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_service_agreement.html"
+  );
+};
+
+const openPrivacyPolicy = async () => {
+  await window.api.openExternal(
+    "https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_privacy_policy.html"
+  );
+};
+const dialogTableVisible = ref(false);
+const systemVersionClcik = () => {
+  dialogTableVisible.value = true;
+};
+const copyInfo = () => {
+  const info = `
+      设备类型: ${systemInfo.value.osName}
+        CPU: ${systemInfo.value.architecture}
+        系统版本: ${systemInfo.value.release}
+        系统语言: ${systemInfo.value.language}
+        当前App版本: 3.2.3 Beta (1)
+        显示器: (${systemInfo.value.displays[0].size.width}x${systemInfo.value.displays[0].size.height})/${systemInfo.value.displays[0].label}
+      `;
+
+  // 使用 Clipboard API 复制信息
+  navigator.clipboard
+    .writeText(info)
+    .then(() => {
+      ElMessage.success('复制成功')
+      // 可以在这里添加用户反馈，比如弹出提示
+    })
+    .catch((err) => {
+      console.error("复制失败:", err);
+    });
 };
 </script>
 <template>
@@ -35,12 +83,61 @@ const cancelAddFriend = async () => {
         </div>
         <div class="versionMsg">
           <p class="versionMsg-title">SimiTalk</p>
-          <p class="versionMsg-version">V{{ version }} Beta</p>
+          <p class="versionMsg-version">V{{ version }} Beta (1)</p>
+        </div>
+        <div class="systemVersion" @click="systemVersionClcik">
+          系统版本信息
+        </div>
+        <div class="userAgreement">
+          <p class="userAgreement-agreement" @click="openUserService">
+            服务协议
+          </p>
+          <p class="userAgreementLine">|</p>
+          <p class="userAgreement-agreement" @click="openPrivacyPolicy">
+            隐私政策
+          </p>
         </div>
         <div class="reserved">
           <p class="reservedCompany">北京隋唐史信息科技有限公司版权所有</p>
-          <p class="reservedMsg">Copytight ©️ 2025SimiTalk com，All Rights Reserved</p>
+          <p class="reservedMsg">
+            Copytight ©️ 2025SimiTalk com，All Rights Reserved
+          </p>
         </div>
+      </div>
+    </el-dialog>
+    <el-dialog v-model="dialogTableVisible" title="版本信息" width="500">
+      <div class="userSystemClass">
+        <div class="userSystemClass-title">设备类型:</div>
+        <div class="userSystemClass-msg">{{ systemInfo.osName }}</div>
+      </div>
+      <div class="userSystemClass">
+        <div class="userSystemClass-title">CPU:</div>
+        <div class="userSystemClass-msg">{{ systemInfo.architecture }}</div>
+      </div>
+      <div class="userSystemClass">
+        <div class="userSystemClass-title">系统版本:</div>
+        <div class="userSystemClass-msg">{{ systemInfo.release }}</div>
+      </div>
+      <div class="userSystemClass">
+        <div class="userSystemClass-title">系统语言:</div>
+        <div class="userSystemClass-msg">
+          {{ systemInfo.language }}
+        </div>
+      </div>
+      <div class="userSystemClass">
+        <div class="userSystemClass-title">当前App版本:</div>
+        <div class="userSystemClass-msg">3.2.3 Beta (1)</div>
+      </div>
+      <div class="userSystemClass">
+        <div class="userSystemClass-title">显示器:</div>
+        <div class="userSystemClass-msg">
+          ({{ systemInfo.displays[0].size.width }}x{{
+            systemInfo.displays[0].size.height
+          }})/{{ systemInfo.displays[0].label }}
+        </div>
+      </div>
+      <div @click="copyInfo" class="copySystemMsg">
+        <div>复制版本信息</div>
       </div>
     </el-dialog>
   </div>
@@ -69,21 +166,66 @@ const cancelAddFriend = async () => {
     margin-bottom: 4px;
     color: #1a1a1a;
   }
-  .versionMsg-version{
+  .versionMsg-version {
     font-weight: 400;
     font-size: 14px;
-    color: #1A1A1A;
+    color: #1a1a1a;
   }
 }
-.reserved{
-    margin-top: 20px;
-    font-weight: 500;
-    font-size: 12px;
-    color: #B2B2B2;
-    text-align: center;
-    padding-bottom: 23px;
-    .reservedCompany{
-        margin-bottom: 4px;
-    }
+.reserved {
+  margin-top: 20px;
+  font-weight: 500;
+  font-size: 12px;
+  color: #b2b2b2;
+  text-align: center;
+  padding-bottom: 23px;
+  .reservedCompany {
+    margin-bottom: 4px;
+  }
+}
+.systemVersion {
+  margin: 10px 0 20px;
+  background: #f3f3f3;
+  padding: 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.userAgreement {
+  display: flex;
+  .userAgreement-agreement {
+    color: #3d8af5;
+    cursor: pointer;
+  }
+  .userAgreementLine {
+    margin: 0 20px;
+  }
+}
+.userSystemClass {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  .userSystemClass-title {
+    flex: 0 0 100px; /* 固定宽度 */
+    font-weight: bold; /* 加粗字体 */
+  }
+
+  .userSystemClass-msg {
+    flex: 1; /* 占据剩余空间 */
+    margin-left: 10px; /* 左边距 */
+    overflow-wrap: break-word; /* 允许单词换行 */
+  }
+}
+.copySystemMsg{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 20px;
+  div{
+    padding: 6px;
+    background: #ccc;
+  display: inline-block;
+  border-radius: 4px;
+  }
 }
 </style>
