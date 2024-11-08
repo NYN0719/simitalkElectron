@@ -542,7 +542,11 @@ const openQuat = (item)=>{
           </div> -->
             <!-- 语音通话消息 -->
             <div class="content-quote" v-if="chatItem.msgType == 16 || chatItem.msgType == 30 || chatItem.msgType == 18 || chatItem.msgType == 14">
-            <p class="content-text">您有新的消息，请前往移动端查看</p>
+            <p class="content-text">您有新的语音通话消息，请前往移动端查看</p>
+          </div>
+          <!-- 合并转发消息 -->
+          <div class="content-quote" v-if="chatItem.msgType == 30">
+            <p class="content-text">您有一条新的合并转发消息，请前往移动端查看</p>
           </div>
           <!-- 引用消息 -->
           <div class="content-quote" v-if="chatItem.msgType === 25">

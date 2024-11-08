@@ -223,11 +223,12 @@ const changeGroupUserSetting = async () => {
     "groupUpdateUserSetting",
     reData
   );
-
   nowSession.value.isTop = moredrawerObj.value.isTopChat ? 1 : 0;
   nowSession.value.disturbSetting = moredrawerObj.value.disturbSetting ? 1 : 0;
+  nowSession.value.unreadNum = 0
   changeSessionTableDist(nowSession.value);
   // chatStore.setNowSession(nowSession.value);
+
   updateSessionobj(nowSession.value);
 };
 const changeGroupSetting = async () => {
@@ -487,8 +488,8 @@ const delSession = async () => {
       type: "success",
       message: "删除成功",
     });
-    deleteSessionHistory(nowSession.value);
     nowSession.value.sessionContent = "";
+    deleteSessionHistory(nowSession.value);
     updateSessionobj(nowSession.value);
     setState({}, "selectedfriend");
   });
@@ -727,12 +728,12 @@ const deleteGrounp = () => {
               </div>
               <img src="../assets/images/icon_arrow.png" alt="" />
             </div>
-            <div v-if="nowSession.thirdType === 1" @click="groupFileClick">
+            <!-- <div v-if="nowSession.thirdType === 1" @click="groupFileClick">
               <div>
                 <p class="top-box-title">群文件</p>
               </div>
               <img src="../assets/images/icon_arrow.png" alt="" />
-            </div>
+            </div> -->
             <div @click="reportclcik">
               <div>
                 <p class="top-box-title">举报</p>
