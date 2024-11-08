@@ -546,7 +546,7 @@ const openQuat = (item)=>{
           </div>
           <!-- 合并转发消息 -->
           <div class="content-quote" v-if="chatItem.msgType == 30">
-            <p class="content-text">您有新的消息，请前往移动端查看</p>
+            <p class="content-text">您有新的一条合并转发消息，请前往移动端查看</p>
           </div>
           <!-- 引用消息 -->
           <div class="content-quote" v-if="chatItem.msgType === 25">
