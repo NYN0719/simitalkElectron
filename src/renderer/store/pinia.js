@@ -58,6 +58,7 @@ export const useChatStore = defineStore({
       this.sessionList = list;
     },
     setChatList(list) {
+      console.log('chatList',list)
       // 如果返回的消息类型🈶换行需把*\n转为换行标签
       const msgMap = new Map();
       // 遍历 list，填充 msgMap

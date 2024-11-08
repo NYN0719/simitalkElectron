@@ -14,6 +14,7 @@ import { createGroupChatTable } from '../SQLite/groupChatSQLiteManager'
 import { MESSAGETYPE } from '../constant'
 import { callback } from './temporary'
 import { notifyRenderer } from '../ipcMainEvents'
+import handleTelMessage from './telMessage'
 
 /**
  * 并行处理好友消息的函数。
@@ -100,7 +101,6 @@ async function handleChatMessage(chatObj) {
   if (typeof chartType !== 'number' || (!sendUserId && chartType === 0) || (!groupId && chartType !== 0)) {
     throw new Error('Invalid chat object properties')
   }
-
   if (chatObj.chartType === 0) {
     chatObj.friendUserId = chatObj.sendUserId //为了兼容未读消息的格式做的妥协
     // 创建好友消息表
@@ -111,9 +111,28 @@ async function handleChatMessage(chatObj) {
   }
 
   await identifyMessageType(chatObj)
+
   if (chatObj.messageType != MESSAGETYPE.NEWFRIEND) {
-    //会话表插入数据
     const setSessionObj = await setSession(chatObj)
+  }
+}
+
+async function telMessage(chatObj) {
+  if (!chatObj || typeof chatObj !== 'object') {
+    throw new Error('Invalid chat object')
+  }
+  chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
+  chatObj.messageType = Number(chatObj.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
+  if (chatObj.chartType === 0) {
+    chatObj.friendUserId = chatObj.messageBody.friendId
+    chatObj.sendUserId = chatObj.messageBody.userId
+    // 创建好友消息表
+    await createChatTable(chatObj.userBody.userId)
+    await identifyMessageType(chatObj)
+    if (chatObj.messageType != MESSAGETYPE.NEWFRIEND) {
+      chatObj.friendUserId = chatObj.userBody.userId;
+      const setSessionObj = await setSession(chatObj)
+    }
   }
 }
 
@@ -123,8 +142,8 @@ async function handleChatRevokeMessage(chatObj) {
   }
   chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
   chatObj.messageType = Number(chatObj.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
-  await identifyMessageType(chatObj)
 
+  await identifyMessageType(chatObj)
   //处理会话消息
   const setSessionObj = await setSession(chatObj)
 }
@@ -182,6 +201,8 @@ async function identifyMessageType(item) {
       //引用消息
       handleQuoteMessage(item)
       break
+    case 18:
+      handleTelMessage(item)
     default:
       callback(item)
       console.log(`identifyMessageType switch default:${item.messageType}`)
@@ -228,7 +249,4 @@ async function unreadSetSession(chartList) {
 
   }
 }
-function handleTelMessage(chatObj) {
-
-};
-export { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, handleTelMessage }
+export { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, telMessage }
