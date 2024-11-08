@@ -188,7 +188,7 @@ function handleMessage(messageString) {
 			break
 		case OBJECTTYPE.TELSERVICE:
 			//处理电话业务
-			// console.log('get TELSERVICE :', messageString)
+			console.log('get TELSERVICE :', messageString)
 			// telMessage(messageString)
 			break
 		default:
