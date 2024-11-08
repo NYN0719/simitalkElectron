@@ -6,6 +6,7 @@ import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { changeSessionTable } from "@/common/utils/ipcRendererEvents";
 import playvoice from "@/components/playvoice.vue";
+import { getFriendListAndGroupList } from "@/common/utils/init";
 const chatStore = useChatStore();
 
 const nowSession = computed(() => {
@@ -16,6 +17,7 @@ const sessionList = computed(() => {
 });
 const emit = defineEmits(["getList"]);
 const selectSession = async (items) => {
+  getFriendListAndGroupList()
   chatStore.setNowSession(items);
   changeSessionTable(items);
   if (items.thirdType === 1) {
