@@ -49,21 +49,31 @@ function closeDB() {
  * [createTable 创建表]
  * @param  {string} sql sql语句
  */
-async function createTable(sql) {
-  try {
-    await new Promise((resolve, reject) => {
-      db.run(sql, (err) => {
-        if (err) {
-          reject(err);
-        } else {
-          resolve();
-        }
-      });
+ function createTable(sql) {
+  // try {
+  //   await new Promise((resolve, reject) => {
+  //     db.run(sql, (err) => {
+  //       if (err) {
+  //         reject(err);
+  //       } else {
+  //         resolve();
+  //       }
+  //     });
+  //   });
+
+  //   console.log("Created table.");
+  // } catch (err) {
+  //   console.error("Failed to create table:", err.message);
+  // }
+  return new Promise((resolve, reject) => {
+    db.run(sql, (err) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve();
+      }
     });
-    console.log("Created table.");
-  } catch (err) {
-    console.error("Failed to create table:", err.message);
-  }
+  })
 }
 
 /**
@@ -85,7 +95,7 @@ async function insertDataToTable(tableName, data) {
     db.run(sql, values, function (err) {
       if (err) {
         // 如果有错误，打印错误信息
-        console.log("插入报错:");
+        console.log("插入报错:", err);
         // reject(err);
         resolve({ type: 1, msg: "插入成功" });
       } else {
@@ -228,30 +238,56 @@ async function updateMultipleDataInTable(
  * @returns {Promise} 返回一个Promise对象，成功时解析为查询到的行数据数组，失败时reject错误对象
  */
 async function getDataFromTable(tableName, key, value) {
+  // 使用提供的表格名、键名和值执行SQL查询
+  // return new Promise((resolve, reject) => {
   try {
-    // 使用提供的表格名、键名和值执行SQL查询
-    const rows = await new Promise((resolve, reject) => {
-      db.all(
-        `SELECT * FROM ${tableName} WHERE ${key} = ?`,
-        [value],
-        (err, rows) => {
-          if (err) {
-            // 查询出错时，拒绝Promise
-            reject(err);
-          } else {
-            // 查询成功时，解决Promise
-            resolve(rows);
-          }
-        }
-      );
-    });
-    return rows;
-  } catch (err) {
-    // 捕获可能的错误并进行处理
-    console.error("Error in getDataFromTable:", err.message);
-    throw err;
+
+    const data = await db.all(
+      `SELECT * FROM ${tableName} WHERE ${key} = ?`,
+      [value],
+      // (err, rows) => {
+      //   console.log('---rows---', rows)
+      //   if (err) {
+      //     // 查询出错时，拒绝Promise
+      //     reject(err);
+      //   } else {
+      //     // 查询成功时，解决Promise
+      //     resolve(rows);
+      //   }
+      // }
+    );
+    console.log('---data---', data)
+  } catch (error) {
+    console.log('---error---', error)
   }
+
+
+  // });
 }
+
+async function getDataFromTableRow(tableName, key, value) {
+  // const result = await db.get(`SELECT * FROM ${tableName} WHERE ${key} = ?`, value);
+  //  db.all('SELECT * FROM sessionList', (err, result) => {
+  //   if (err) {
+  //     console.log(err);
+  //   } else {
+  //     console.log('result',result)
+  //   }
+  //  });
+  return new Promise((resolve, reject) => {
+    console.log('getDataFromTableRow', tableName, key, value)
+    db.get(`SELECT * FROM ${tableName} WHERE ${key} = ?`, value, (err, result) => {
+      if (err) {
+        console.log(err);
+        resolve([])
+      } else {
+        resolve([result])
+        console.log('result', result)
+      }
+    })
+  })
+}
+
 
 /**
  * 异步从数据库表中根据多个条件获取数据
@@ -310,6 +346,7 @@ function selectTable(tableName, column, sort) {
           reject(err);
         } else {
           if (row) {
+            // console.log('---row---',row)
             resolve(row);
           } else {
             resolve([]);
@@ -402,5 +439,6 @@ export {
   deleteTable,
   insertOrReplaceToTable,
   clearTable,
-  getLastItemFromTable
+  getLastItemFromTable,
+  getDataFromTableRow
 };
