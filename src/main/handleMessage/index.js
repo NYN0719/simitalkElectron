@@ -92,29 +92,32 @@ async function handleGroupMessage(unreadList) {
  * @throws {Error} 如果chatObj不是对象或其属性不符合要求，则抛出错误。
  */
 async function handleChatMessage(chatObj) {
-  if (!chatObj || typeof chatObj !== 'object') {
-    throw new Error('Invalid chat object')
-  }
-  chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
-  chatObj.messageType = Number(chatObj.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
-  const { chartType, sendUserId, groupId } = chatObj
-  if (typeof chartType !== 'number' || (!sendUserId && chartType === 0) || (!groupId && chartType !== 0)) {
-    throw new Error('Invalid chat object properties')
-  }
-  if (chatObj.chartType === 0) {
-    chatObj.friendUserId = chatObj.sendUserId //为了兼容未读消息的格式做的妥协
-    // 创建好友消息表
-    await createChatTable(chatObj.sendUserId)
-  } else if (chatObj.chartType === 1) {
-    // 创建群组消息表
-    await createGroupChatTable(chatObj.groupId)
+  if (chatObj.messageType !== 130) {
+    if (!chatObj || typeof chatObj !== 'object') {
+      throw new Error('Invalid chat object')
+    }
+    chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
+    chatObj.messageType = Number(chatObj.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
+    const { chartType, sendUserId, groupId } = chatObj
+    if (typeof chartType !== 'number' || (!sendUserId && chartType === 0) || (!groupId && chartType !== 0)) {
+      throw new Error('Invalid chat object properties')
+    }
+    if (chatObj.chartType === 0) {
+      chatObj.friendUserId = chatObj.sendUserId //为了兼容未读消息的格式做的妥协
+      // 创建好友消息表
+      await createChatTable(chatObj.sendUserId)
+    } else if (chatObj.chartType === 1) {
+      // 创建群组消息表
+      await createGroupChatTable(chatObj.groupId)
+    }
+
+    await identifyMessageType(chatObj)
+
+    if (chatObj.messageType != MESSAGETYPE.NEWFRIEND) {
+      const setSessionObj = await setSession(chatObj)
+    }
   }
 
-  await identifyMessageType(chatObj)
-
-  if (chatObj.messageType != MESSAGETYPE.NEWFRIEND) {
-    const setSessionObj = await setSession(chatObj)
-  }
 }
 
 async function telMessage(chatObj) {

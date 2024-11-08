@@ -123,6 +123,9 @@ function handleMsg(item) {
       return '[引用消息]'
     case MESSAGETYPE.ARTICLE:
       return '[文章消息]'
+    // case 130:
+    //   console.log(`setSession switch 130:${item.messageType}`)
+
     default:
       console.log(`setSession switch default:${item.messageType}`)
       return '[新消息]'
