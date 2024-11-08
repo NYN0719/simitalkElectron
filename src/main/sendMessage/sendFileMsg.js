@@ -8,6 +8,12 @@ import { notifyRenderer } from '../ipcMainEvents'
 
 function getFileMsg(data) {
   const userInfo = store.get(`state.userInfo`)
+  const fileUrlArray = data.messageBody.fileUrl.split('/')
+  const fileNameArray = fileUrlArray[fileUrlArray.length - 1]
+  const fileNameArray1 = fileNameArray.split('-')
+  const fileName = fileNameArray1[fileNameArray1.length - 1]
+  // 后期再加吧
+  console.log(fileName)
   let socketMsg = {
     objectType: 1,
     messageType: data.messageType,
@@ -23,7 +29,8 @@ function getFileMsg(data) {
       userPk: userInfo.userPk,
     },
     messageBody: {
-      ...data.messageBody
+      ...data.messageBody,
+      // fileName: `${data.messageBody.fileName}+filePath:${data.messageBody.fileUrl}`,
     },
   }
   socketMsg.messageBody.fileUrl = data.messageBody.fileUrlCdn;

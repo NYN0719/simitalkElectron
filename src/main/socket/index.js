@@ -139,7 +139,7 @@ function Offline() {
 
 //处理返回message
 function handleMessage(messageString) {
-	// console.log(`get messageString (time: ${new Date().toLocaleString()}) `, JSON.stringify(messageString))
+	console.log(`get messageString (time: ${new Date().toLocaleString()}) `, JSON.stringify(messageString))
 	switch (Number(messageString.objectType)) {
 		case OBJECTTYPE.HEART:
 			// 100代表心跳
@@ -188,8 +188,8 @@ function handleMessage(messageString) {
 			break
 		case OBJECTTYPE.TELSERVICE:
 			//处理电话业务
-			console.log('get TELSERVICE :', messageString)
-			telMessage(messageString)
+			// console.log('get TELSERVICE :', messageString)
+			// telMessage(messageString)
 			break
 		default:
 			// console.log('get message :', messageString)

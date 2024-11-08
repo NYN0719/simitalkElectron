@@ -62,7 +62,6 @@ class ImageMsg extends BaseMsg {
 class FileMsg extends BaseMsg {
     messageType = 5;
     constructor(data) {
-        console.log('---data---',data)
         super(data)
         // msgContent 是字符串需要格式化一下
         data.msgContent = JSON.parse(data.msgContent);
@@ -89,7 +88,6 @@ class QuoteMsg extends BaseMsg {
     msgContent;
     constructor(data) {
         super(data);
-        console.log('---data----',data)
         this.msgContent = data.msgContent;
         const messageBody = this.getMessageBody(data)
         this.messageBody = {
