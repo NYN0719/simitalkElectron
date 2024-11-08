@@ -8,10 +8,10 @@ import {
   nativeImage,
   ipcMain,
   powerMonitor,
-  screen
+  screen,
 } from "electron";
 import fs from "fs";
-const os = require('os');
+const os = require("os");
 import https from "https";
 import { join } from "path";
 import { electronApp, optimizer, is } from "@electron-toolkit/utils";
@@ -231,43 +231,112 @@ if (!gotTheLock) {
       cpu: os.cpus(), // 获取 CPU 信息
       architecture: os.arch(), // 获取 CPU 架构
       osName: getOSName(), // 获取操作系统名称
-      cpuModel: getCPUModel() // 获取 CPU 型号
+      cpuModel: getCPUModel(), // 获取 CPU 型号
+      chip: getChipType(), // 获取芯片类型
+      network: getNetworkInfo(), // 获取网络信息
     };
     return systemInfo;
   });
 }
+// 获取网络信息的函数
+function getNetworkInfo() {
+  const networkInterfaces = os.networkInterfaces();
+  const networkInfo = [];
+
+  for (const interfaceName in networkInterfaces) {
+    networkInterfaces[interfaceName].forEach((iface) => {
+      // 只获取 IPv4 地址
+      if (iface.family === "IPv4" && !iface.internal) {
+        const networkType = determineNetworkType(iface.address);
+        networkInfo.push({
+          interface: interfaceName,
+          address: iface.address,
+          netmask: iface.netmask,
+          mac: iface.mac,
+          type: networkType, // 添加网络类型
+        });
+      }
+    });
+  }
+
+  return networkInfo;
+}
+
+// 判断网络类型的函数
+function determineNetworkType(ip) {
+  const ipParts = ip.split(".").map(Number);
+
+  // 判断是否为内网 IP
+  if (
+    ipParts[0] === 10 || // 10.0.0.0 - 10.255.255.255
+    (ipParts[0] === 172 && ipParts[1] >= 16 && ipParts[1] <= 31) || // 172.16.0.0 - 172.31.255.255
+    (ipParts[0] === 192 && ipParts[1] === 168) // 192.168.0.0 - 192.168.255.255
+  ) {
+    return "内网";
+  }
+
+  // 判断是否为热点
+  if (ipParts[0] === 192 && ipParts[1] === 168 && ipParts[2] === 43) {
+    return "热点"; // 假设热点的 IP 范围
+  }
+
+  // 判断是否为 Wi-Fi
+  if (ipParts[0] === 172 && ipParts[1] === 20) {
+    return "Wi-Fi"; // 假设 Wi-Fi 的 IP 范围
+  }
+
+  return "其他"; // 其他类型的网络
+}
 // 辅助函数：获取操作系统名称
 function getOSName() {
-    const platform = os.platform();
-    switch (platform) {
-      case 'darwin':
-        return 'macOS';
-      case 'win32':
-        return 'Windows';
-      case 'linux':
-        return 'Linux';
-      default:
-        return 'Unknown';
-    }
+  const platform = os.platform();
+  switch (platform) {
+    case "darwin":
+      return "macOS";
+    case "win32":
+      return "Windows";
+    case "linux":
+      return "Linux";
+    default:
+      return "Unknown";
   }
-  function getCPUModel() {
-    const cpus = os.cpus();
-    if (os.platform() === 'darwin') {
-      // macOS
-      const model = cpus[0].model;
-      if (model.includes('Apple')) {
-        return 'Apple Silicon'; // M1, M2, M3, M4 等
-      } else {
-        return 'Intel'; // Intel 处理器
-      }
-    } else if (os.platform() === 'win32') {
-      // Windows
-      return cpus[0].model; // 返回 CPU 型号
-    } else if (os.platform() === 'linux') {
-      // Linux
-      return cpus[0].model; // 返回 CPU 型号
-    }
-    return 'Unknown CPU';
+}
+function getCPUModel() {
+  const cpus = os.cpus();
+  if (os.platform() === "darwin") {
+    // macOS
+    const model = cpus[0].model;
+    return model; // Return the actual model name
+  } else if (os.platform() === "win32") {
+    // Windows
+    return cpus[0].model; // Return CPU model
+  } else if (os.platform() === "linux") {
+    // Linux
+    return cpus[0].model; // Return CPU model
   }
+  return "Unknown CPU";
+}
+// 辅助函数：获取芯片类型
+function getChipType() {
+  const cpuModel = getCPUModel();
+  if (cpuModel.includes("Apple")) {
+    if (cpuModel.includes("M1")) {
+      return "Apple M1";
+    } else if (cpuModel.includes("M2")) {
+      return "Apple M2";
+    } else if (cpuModel.includes("M3")) {
+      return "Apple M3";
+    } else if (cpuModel.includes("M4")) {
+      return "Apple M4";
+    } else {
+      return "Apple Silicon (Unknown Model)"; // Other Apple Silicon models
+    }
+  } else if (cpuModel.includes("Intel")) {
+    return "Intel"; // Intel processors
+  } else {
+    return "Unknown Chip"; // Other chip types
+  }
+}
+
 // 导出 myWindow 以供其他模块使用
 export { myWindow };

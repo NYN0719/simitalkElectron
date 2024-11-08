@@ -45,20 +45,23 @@ const systemVersionClcik = () => {
   dialogTableVisible.value = true;
 };
 const copyInfo = () => {
-  const info = `
-      设备类型: ${systemInfo.value.osName}
+      const info = `
+        设备类型: ${systemInfo.value.osName}
+        芯片: ${systemInfo.value.chip}
         CPU: ${systemInfo.value.architecture}
         系统版本: ${systemInfo.value.release}
         系统语言: ${systemInfo.value.language}
         当前App版本: 3.2.3 Beta (1)
-        显示器: (${systemInfo.value.displays[0].size.width}x${systemInfo.value.displays[0].size.height})/${systemInfo.value.displays[0].label}
+        网络信息：${systemInfo.value.network && systemInfo.value.network.length > 0 ? systemInfo.value.network[0].type : '无网络信息'}
+        分辨率: ${systemInfo.value.displays.map(item => `(${item.size.width}x${item.size.height}/${item.label})`).join(', ')}
       `;
+
 
   // 使用 Clipboard API 复制信息
   navigator.clipboard
     .writeText(info)
     .then(() => {
-      ElMessage.success('复制成功')
+      ElMessage.success("复制成功");
       // 可以在这里添加用户反馈，比如弹出提示
     })
     .catch((err) => {
@@ -105,10 +108,14 @@ const copyInfo = () => {
         </div>
       </div>
     </el-dialog>
-    <el-dialog v-model="dialogTableVisible" title="版本信息" width="500">
+    <el-dialog v-model="dialogTableVisible" title="版本信息" width="470">
       <div class="userSystemClass">
         <div class="userSystemClass-title">设备类型:</div>
         <div class="userSystemClass-msg">{{ systemInfo.osName }}</div>
+      </div>
+      <div class="userSystemClass">
+        <div class="userSystemClass-title">芯片:</div>
+        <div class="userSystemClass-msg">{{ systemInfo.chip }}</div>
       </div>
       <div class="userSystemClass">
         <div class="userSystemClass-title">CPU:</div>
@@ -129,11 +136,15 @@ const copyInfo = () => {
         <div class="userSystemClass-msg">3.2.3 Beta (1)</div>
       </div>
       <div class="userSystemClass">
-        <div class="userSystemClass-title">显示器:</div>
-        <div class="userSystemClass-msg">
-          ({{ systemInfo.displays[0].size.width }}x{{
-            systemInfo.displays[0].size.height
-          }})/{{ systemInfo.displays[0].label }}
+        <div class="userSystemClass-title">网络信息:</div>
+        <div class="userSystemClass-msg">{{ systemInfo.network[0].type}}</div>
+      </div>
+      <div class="userSystemClass">
+        <div class="userSystemClass-title">分辨率:</div>
+        <div class="display-container">
+          <div class="userSystemClass-msg" v-for="(item, index) in systemInfo.displays" :key="index" style="margin-bottom: 10px;">
+            ({{ item.size.width }}x{{ item.size.height }}/{{ item.label }})
+          </div>
         </div>
       </div>
       <div @click="copyInfo" class="copySystemMsg">
@@ -216,16 +227,20 @@ const copyInfo = () => {
     overflow-wrap: break-word; /* 允许单词换行 */
   }
 }
-.copySystemMsg{
+.copySystemMsg {
   display: flex;
   align-items: center;
   justify-content: center;
   padding-top: 20px;
-  div{
+  div {
     padding: 6px;
     background: #ccc;
-  display: inline-block;
-  border-radius: 4px;
+    display: inline-block;
+    border-radius: 4px;
   }
+}
+.display-container{
+  flex-wrap: wrap; /* 超出时换行 */
+  gap: 10px; /* 可选：设置元素之间的间距 */
 }
 </style>
