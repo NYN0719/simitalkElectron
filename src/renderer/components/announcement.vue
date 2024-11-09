@@ -76,6 +76,8 @@ const submit = async () => {
   })
     .then(async () => {
       const formattedContent = textarea.value.replace(/\n/g, "\\n");
+      // const formattedContent = textarea.value
+      const newFormattedContent = textarea.value
       const obj = {
         userId: props.userInfoMsg.id,
         groupId: props.nowSession.thirdID,
@@ -89,7 +91,7 @@ const submit = async () => {
           messageType:0,
           targetID:props.nowSession.thirdID,
           chartType:1,
-          msgContent:'群公告\n'+ formattedContent,
+          msgContent:'群公告\n'+ newFormattedContent,
           messageBody:{
             clientMessageId,
           }
