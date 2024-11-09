@@ -7,6 +7,13 @@ import { getState } from '../ele-store'
 async function handleImageMessage (msgItem){
   const global = await getState()
   const senderID = msgItem.sendUserId || msgItem.friendUserId
+  let localUrl =''
+  try{
+    localUrl =   await downloadFile(msgItem.messageBody.imageUrl)
+  }catch (e) {
+    console.log(e)
+  }
+     
   if (msgItem.chartType === 0) {
     const msgData = {
 			clientMsgID: msgItem.messageBody.clientMessageId,
@@ -24,7 +31,7 @@ async function handleImageMessage (msgItem){
         thumbURL: msgItem.messageBody.smallImageUrl,
         thumbWidth: msgItem.messageBody.smallImageWide,
         thumbHeight: msgItem.messageBody.smallImageHeight,
-        localUrl: await downloadFile(msgItem.messageBody.imageUrl)
+        localUrl: localUrl,
       }),
 			
 		}
@@ -52,7 +59,7 @@ async function handleImageMessage (msgItem){
         thumbURL: msgItem.messageBody.smallImageUrl,
         thumbWidth: msgItem.messageBody.smallImageWide,
         thumbHeight: msgItem.messageBody.smallImageHeight,
-        localUrl: await downloadFile(msgItem.messageBody.imageUrl)
+        localUrl: localUrl,
       }),
 			callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     }
