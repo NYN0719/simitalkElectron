@@ -521,6 +521,10 @@ function addFriendClick() {
             flex-wrap: wrap;
             width: 36px;
             height: 36px;
+            .header{
+              width:36px;
+              height:36px;
+            }
           }
           .nick-name {
             
