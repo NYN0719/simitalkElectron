@@ -29,7 +29,6 @@ const connectSocket = async () => {
 
 const getFriendListAndGroupList = async () => {
   const global = await getState()
-  console.log('global', global)
   const reData = {
     userId: global.userInfo.id,
   }

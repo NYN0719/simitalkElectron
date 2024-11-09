@@ -92,7 +92,7 @@ ipcMain.on('setGroupUser', async (event, args) => {
 
 
 ipcMain.handle('getSessionFromTable', (event, args) => {
-  console.log('args==>', args)
+  console.log('args==>qweqw', args)
   return getSessionFromTable(args.thirdID)
 })
 

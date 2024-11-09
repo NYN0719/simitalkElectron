@@ -104,7 +104,7 @@ const sendMsg = async (chartType) => {
     chartType === 0 ? selectedfriend.value.userId : selectedfriend.value.id;
   const data = await getNowSessionItem(thirdID);
   let sessionItem = {};
-  if (data && data.content && data.content.length > 0) {
+  if (data && data.content && data.content.length >0) {
     sessionItem = {
       ...data.content[0],
       isTop: 0,

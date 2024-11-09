@@ -47,6 +47,7 @@ watch(
   }
 );
 watch(nowSession, async (newValue, oldValue) => {
+  sessionGG()
   // getFriendListAndGroupList()
   moredrawer.value = false;
   forwardSessionContent.value = {};

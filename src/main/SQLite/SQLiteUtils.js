@@ -279,7 +279,7 @@ async function getDataFromTableRow(tableName, key, value) {
         console.log(err);
         resolve([])
       } else {
-        resolve([result])
+        resolve(result ? [result] : []);
       }
     })
   })

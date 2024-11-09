@@ -46,7 +46,6 @@ export const useChatStore = defineStore({
   },
   actions: {
     setSessionList(list) {
-      console.log('setSessionList', list)
       list.forEach((ele) => {
         if (ele.sessionContent) {
           ele.sessionContent = ele.sessionContent
@@ -57,7 +56,6 @@ export const useChatStore = defineStore({
       this.sessionList = list;
     },
     setChatList(list) {
-      console.log(list,'12321')
       // 如果返回的消息类型🈶换行需把*\n转为换行标签
       const msgMap = new Map();
       // 遍历 list，填充 msgMap
@@ -68,12 +66,14 @@ export const useChatStore = defineStore({
       });
       // 遍历 list 处理消息
       list.forEach((ele) => {
-        console.log(ele,'123')
         // 处理 msgType 为 0 的消息
         if (ele.msgType === 0 && ele.msgBelong === 1) {
           // ele.msgContent = ele.msgContent.replace(/\*\\n/g, "<br/>");
           ele.msgContent = ele.msgContent.replace(/\*\\n/g, "\n") ;
         }
+        // else if(ele.msgType === 0 && ele.msgBelong === 0){
+        //   ele.msgContent = ele.msgContent.replace(/\\\\n/g, "\n");
+        // }
         // 处理 msgType 为 25 的消息
         if (ele.msgType === 25) {
           try {
