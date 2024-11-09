@@ -98,6 +98,7 @@ async function insertDataToTable(tableName, data) {
         // reject(err);
         resolve({ type: 1, msg: "插入成功" });
       } else {
+        console.log('插入成功')
         resolve({ type: 1, msg: "插入成功" });
       }
     });

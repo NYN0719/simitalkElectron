@@ -54,8 +54,10 @@ async function setSession(item, length) {
     }
     if (newItem.chartType === 1) {
       const groupInfo = await getGroupInfo(newItem.groupId)
+
       sessionPic = groupInfo.groupHeadUrl
       sessionName = groupInfo.groupName
+      console.log('sessionName', sessionName,newItem.groupId)
       if (userId === newItem.sendUserId) {
         isAddUnreadNum = false
       }
@@ -88,7 +90,6 @@ async function setSession(item, length) {
 }
 
 function handleMsg(item) {
-  console.log('---item---',item)
   switch (item.messageType) {
     case MESSAGETYPE.TEXT:
       return aesDecrypt(item.messageBody.clientMessageId, item.messageBody.clientMessageContent[0])

@@ -46,6 +46,7 @@ export const useChatStore = defineStore({
   },
   actions: {
     setSessionList(list) {
+      console.log('---sessionList----',list)
       list.forEach((ele) => {
         if (ele.sessionContent) {
           ele.sessionContent = ele.sessionContent

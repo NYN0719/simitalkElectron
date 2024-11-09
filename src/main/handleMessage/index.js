@@ -43,7 +43,7 @@ async function handleFirendMessage(unreadList) {
           return identifyMessageType(item)
         })
         await Promise.all(promises)
-        await unreadSetSession(element.chartList)
+        await unreadSetSession(element.chartList) 
       })
     )
   } catch (error) {
@@ -63,22 +63,36 @@ async function handleGroupMessage(unreadList) {
     return
   }
   try {
-    // 使用 Promise.all 来并行处理 unreadList 中的好友消息
-    await Promise.all(
-      unreadList.map(async element => {
-        // 创建群组消息表
-        await createGroupChatTable(element.groupId)
-        element.chartList.sort((a, b) => a.msgTime - b.msgTime);
-        // 将 chartList 处理转换为 Promise 数组
-        const promises = element.chartList.map(item => {
-          item.chartType = 1
-          item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
-          return identifyMessageType(item)
-        })
-        await Promise.all(promises)
-        await unreadSetSession(element.chartList)
+    // 使用 Promise.all 来并行处理 unreadList 中的好友消息, 不要并行处理
+    for( let i = 0; i < unreadList.length; i++) {
+      const element = unreadList[i]
+      // 创建群组消息表
+      await createGroupChatTable(element.groupId)
+      element.chartList.sort((a, b) => a.msgTime - b.msgTime);
+      // 将 chartList 处理转换为 Promise 数组
+      const promises = element.chartList.map(item => {
+        item.chartType = 1
+        item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
+        return identifyMessageType(item)
       })
-    )
+      await Promise.all(promises)
+      await unreadSetSession(element.chartList)
+    }
+    // await Promise.all(
+    //   unreadList.map(async element => {
+    //     // 创建群组消息表
+    //     await createGroupChatTable(element.groupId)
+    //     element.chartList.sort((a, b) => a.msgTime - b.msgTime);
+    //     // 将 chartList 处理转换为 Promise 数组
+    //     const promises = element.chartList.map(item => {
+    //       item.chartType = 1
+    //       item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
+    //       return identifyMessageType(item)
+    //     })
+    //     await Promise.all(promises)
+    //     await unreadSetSession(element.chartList)
+    //   })
+    // )
   } catch (error) {
     // 错误处理逻辑
     console.error('An error occurred while handling group messages:', error)
