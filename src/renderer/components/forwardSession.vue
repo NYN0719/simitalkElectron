@@ -108,6 +108,9 @@
               >
                 <el-image
                   :src="imgUrl"
+                  :preview-src-list="[imgUrl]"
+                   :hide-on-click-modal="true"
+                  fit="cover"
                   style="width: 100px; height: 100px"
                 ></el-image>
               </div>

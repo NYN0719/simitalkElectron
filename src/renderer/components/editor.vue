@@ -185,8 +185,10 @@ const sendContent = async () => {
         editor.value.focus();
 
         if (quoteObj.value.ID) {
+          console.log('1')
           // 发送引用消息
           sendQuoteMessage(nowSession.value, messages[i]);
+          quoteObj.value = {}; // 清空引用
         } else {
           const sendData = {
             messageType: 0,
@@ -225,6 +227,7 @@ const sendContent = async () => {
         if (quoteObj.value.ID) {
           // 发送引用消息
           sendQuoteMessage(nowSession.value, messages[i]);
+          quoteObj.value = {}; // 清空引用
         } else {
           const sendData = {
             messageType: 0,
@@ -245,8 +248,6 @@ const sendContent = async () => {
       }
     }
   }
-
-  quoteObj.value = {}; // 清空引用
 };
 
 const parseMessages = (messageContent) => {
@@ -446,10 +447,9 @@ const parsedData = computed(() => {
         @compositionstart="handleCompositionStart"
         @compositionend="handleCompositionEnd"
         class="editormain"
-        :style="{ height: quoteObj.msgContent ? '64px' : '110px' }"
+        :style="{ height: quoteObj.ID ? '64px' : '110px' }"
       ></div>
-
-      <div class="quoteClass" v-if="quoteObj.msgContent">
+      <div class="quoteClass" v-if="quoteObj.ID">
         <div class="quoteClassName"></div>
         <div class="quoteClassMsg">
           <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 0"
