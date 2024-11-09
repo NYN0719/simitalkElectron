@@ -164,6 +164,7 @@ const flagShow = () => {
         <div class="contentFrientList" v-if="addAnnouncement">
           <div class="mb-10">
             <el-input
+              ref="textArea"
               v-model="textarea"
               resize="none"
               show-word-limit
