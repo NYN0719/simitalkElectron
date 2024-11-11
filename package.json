@@ -35,7 +35,7 @@
     "axios": "^1.6.8",
     "crypto-js": "^4.2.0",
     "electron-screenshots": "^0.5.26",
-    "electron-store": "^8.2.0",
+    "electron-store": "^10.0.0",
     "electron-updater": "^6.1.7",
     "element-plus": "^2.6.1",
     "emojilib": "^3.0.12",
@@ -75,7 +75,12 @@
       ]
     },
     "win": {
+      "target": "nsis",
       "icon": "resources/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
     },
     "linux": {
       "icon": "resources/icon.png"
