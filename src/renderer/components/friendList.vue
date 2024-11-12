@@ -135,6 +135,7 @@ const sendMsg = async (chartType) => {
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
 
+  //当前会话
   if (chartType === 1) {
     const groupList = await getState("groupList");
     const nowGroup = groupList
@@ -142,44 +143,45 @@ const sendMsg = async (chartType) => {
       .find((item) => item.id === thirdID);
     chatStore.setNowGroup(nowGroup);
   }
-  const userInfo = await getUserInfo();
-  // 在这里可以执行你想要的逻辑
-  if (chartType === 0) {
-    const chatList = await ipcRenderer.invoke("getChat", thirdID);
-    chatList.forEach((item) => {
-      item.avatar =
-        item.msgBelong === 1
-          ? selectedfriend.value.userHeadUrl
-          : userInfo.userHeadUrl;
-      item.nickName =
-        item.msgBelong === 1
-          ? selectedfriend.value.markName
-          : userInfo.userName;
-    });
-    chatStore.setChatList(chatList);
-  } else if (chartType === 1) {
-    const chatList = await ipcRenderer.invoke("getGroupChat", thirdID);
-    const promises = chatList.map(async (item) => {
-      const groupUserInfo = await ipcRenderer.invoke(
-        "getGroupUserInfo",
-        item.senderID,
-        thirdID
-      );
-      if (groupUserInfo.length > 0) {
-        item.avatar =
-          item.msgBelong === 1
-            ? groupUserInfo[0].userHeadUrl
-            : userInfo.userHeadUrl;
-        item.nickName =
-          item.msgBelong === 1
-            ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
-            : userInfo.userName;
-      }
-      return item;
-    });
-    const processedChatList = await Promise.all(promises);
-    chatStore.setChatList(processedChatList);
-  }
+  // const userInfo = await getUserInfo();
+  // // 在这里可以执行你想要的逻辑
+  // if (chartType === 0) {
+  //   const chatList = await ipcRenderer.invoke("getChat", thirdID);
+  //   chatList.forEach((item) => {
+  //     item.avatar =
+  //       item.msgBelong === 1
+  //         ? selectedfriend.value.userHeadUrl
+  //         : userInfo.userHeadUrl;
+  //     item.nickName =
+  //       item.msgBelong === 1
+  //         ? selectedfriend.value.markName
+  //         : userInfo.userName;
+  //   });
+  //   chatStore.setChatList(chatList);
+  // } else if (chartType === 1) {
+  //   const chatList = await ipcRenderer.invoke("getGroupChat", thirdID);
+  //   const promises = chatList.map(async (item) => {
+  //     const groupUserInfo = await ipcRenderer.invoke(
+  //       "getGroupUserInfo",
+  //       item.senderID,
+  //       thirdID
+  //     );
+  //     if (groupUserInfo.length > 0) {
+  //       item.avatar =
+  //         item.msgBelong === 1
+  //           ? groupUserInfo[0].userHeadUrl
+  //           : userInfo.userHeadUrl;
+  //       item.nickName =
+  //         item.msgBelong === 1
+  //           ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
+  //           : userInfo.userName;
+  //     }
+  //     return item;
+  //   });
+  //   const processedChatList = await Promise.all(promises);
+  //   chatStore.setChatList(processedChatList);
+  // }
+  chatStore.setChatList({thirdID});
 };
 
 //修改备注

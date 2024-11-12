@@ -45,25 +45,25 @@ const sendAddFriendDialogTableVisible = ref(false); // 发送好友申请
 const greetWord = ref(""); //添加好友时给好友发送的问候语
 const notesWord = ref(""); //添加好友时给好友设置的备注
 const friendUserId = ref(-99);
-const source = ref('') // 好友来源
-const  openAddFriendDialog = async(item)=> {
-  if(userInfo.value.id == item.userId){
+const source = ref(""); // 好友来源
+const openAddFriendDialog = async (item) => {
+  if (userInfo.value.id == item.userId) {
     return ElMessage.error("不能添加自己为好友");
   }
   sendAddFriendDialogTableVisible.value = true;
   friendUserId.value = item.userId;
-  source.value = item.source
-  greetWord.value = ''
-  notesWord.value = ''
-}
+  source.value = item.source;
+  greetWord.value = "";
+  notesWord.value = "";
+};
 // 去聊天
-const goSendMsg =async(item) =>{
-  const thirdID = item.userId ;
+const goSendMsg = async (item) => {
+  const thirdID = item.userId;
   const sessionItem = {
     thirdID: thirdID,
     thirdType: 0,
-    sessionPic:item.userHeadUrl,
-    sessionName:item.userNick,
+    sessionPic: item.userHeadUrl,
+    sessionName: item.userNick,
     isTop: 0,
     sessionContent: "",
     sessionTime: new Date().getTime(),
@@ -73,17 +73,17 @@ const goSendMsg =async(item) =>{
   chatStore.setNavInd(1);
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
-  // const userInfo = await getUserInfo();
-  console.log(userInfo.value,'1111222')
-  const chatList = await ipcRenderer.invoke("getChat", thirdID);
-    chatList.forEach((ele) => {
-      ele.avatar =
-        ele.msgBelong === 1 ? item.userHeadUrl : userInfo.value.userHeadUrl;
-      ele.nickName = ele.msgBelong === 1 ? item.markName : userInfo.value.userName;
-    });
-    chatStore.setChatList(chatList);
-  cancelAddFriend()
-}
+
+  // const chatList = await ipcRenderer.invoke("getChat", thirdID);
+  // chatList.forEach((ele) => {
+  //   ele.avatar =
+  //     ele.msgBelong === 1 ? item.userHeadUrl : userInfo.value.userHeadUrl;
+  //   ele.nickName =
+  //     ele.msgBelong === 1 ? item.markName : userInfo.value.userName;
+  // });
+  chatStore.setChatList({ thirdID });
+  cancelAddFriend();
+};
 
 const addFriendSend = async () => {
   if (friendUserId.value == -99) {
@@ -102,7 +102,7 @@ const addFriendSend = async () => {
     sendMessage({
       messageType: 21,
       targetID: friendUserId.value,
-      chartType:0,
+      chartType: 0,
     });
     ElMessage.success("已发送");
     cancelAddFriend();
@@ -142,22 +142,21 @@ const addFriendSend = async () => {
               :content="item.userSign"
               placement="bottom"
               effect="light"
-              v-if="item.userSign && item.userSign.length>30"
+              v-if="item.userSign && item.userSign.length > 30"
             >
               <p class="userdesc">{{ item.userSign }}</p>
             </el-tooltip>
             <p class="userdesc" v-else>{{ item.userSign }}</p>
           </div>
           <el-button
-          v-if="item.isFriend == 0"
+            v-if="item.isFriend == 0"
             round
             class="notification-btn"
-            @click="
-              openAddFriendDialog(item)"
+            @click="openAddFriendDialog(item)"
             >+ 添加好友</el-button
           >
           <el-button
-          v-else
+            v-else
             round
             class="notification-btn"
             @click="goSendMsg(item)"
