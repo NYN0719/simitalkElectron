@@ -36,7 +36,7 @@ const handleFriendReq = async (id, ind, item) => {
   if (userVerifyFriendObj.resultCode === "200") {
     props.notificationListObj[ind].reqState = 1;
     $message.success("已添加");
-    cancelAddFriend()
+    cancelAddFriend();
     getFriendListAndGroupList();
     sendMsg(item);
   }
@@ -57,14 +57,14 @@ const sendMsg = async (item) => {
   chatStore.setNavInd(1);
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
-  const userInfo = await getUserInfo();
-  // 在这里可以执行你想要的逻辑
-  const chatList = await ipcRenderer.invoke("getChat", thirdID);
-  chatList.forEach((ele) => {
-    ele.avatar = ele.msgBelong === 1 ? item.userHeadUrl : userInfo.userHeadUrl;
-    ele.nickName = ele.msgBelong === 1 ? item.markName : userInfo.userName;
-  });
-  chatStore.setChatList(chatList);
+  // const userInfo = await getUserInfo();
+  // // 在这里可以执行你想要的逻辑
+  // const chatList = await ipcRenderer.invoke("getChat", thirdID);
+  // chatList.forEach((ele) => {
+  //   ele.avatar = ele.msgBelong === 1 ? item.userHeadUrl : userInfo.userHeadUrl;
+  //   ele.nickName = ele.msgBelong === 1 ? item.markName : userInfo.userName;
+  // });
+  chatStore.setChatList({ thirdID: sessionItem.thirdID });
 };
 </script>
 <template>
@@ -150,7 +150,7 @@ const sendMsg = async (item) => {
     border-bottom: none;
   }
 }
-.disCenter{
+.disCenter {
   display: flex;
   align-items: center;
   justify-content: center;

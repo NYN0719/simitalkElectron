@@ -16,13 +16,13 @@ function init(id) {
   //4.获取好友请求
   friendRequest()
   //5. 获取sessionList
-    getSessionList()
+  getSessionList()
 }
 
 
 const connectSocket = async () => {
   const headers = await getHeader({}, 'socket')
-  console.log('headers',headers)
+  console.log('headers', headers)
   console.log('connectSocket',)
   ipcRenderer.send('createWebSocket', { headers })
 }
@@ -38,35 +38,7 @@ const getFriendListAndGroupList = async () => {
   ipcRenderer.send('createGroupTables', groupGroupListObj?.content.data)
   setState(groupGroupListObj?.content.data, 'groupList')
   setState(userFiendListObj?.content.data, 'fiendList')
-  for (let i = 0; i < groupGroupListObj?.content.data.length; i++) {
-    for (let j = 0; j < groupGroupListObj?.content.data[i].data.length; j++) {
-      const groupID = groupGroupListObj?.content.data[i].data[j].id
-      getGroupUser(global.userInfo.id, groupID)
-    }
-  }
   router.push({ name: 'home', replace: true })
-}
-
-async function getGroupUser(userID, groupID) {
-  const reData = {
-    userId: userID,
-    groupId: groupID,
-    orderName: 4
-  }
-  const groupGetGroupUserByOrderObj = await useAsyncData('groupGetGroupUserByOrder', reData)
-  for (let i = 0; i < groupGetGroupUserByOrderObj.content.data.length; i++) {
-    const sendData = {
-      groupId: groupID,
-      userId: groupGetGroupUserByOrderObj.content.data[i].userId,
-      userHeadUrl: groupGetGroupUserByOrderObj.content.data[i].userHeadUrl,
-      userMarkName: groupGetGroupUserByOrderObj.content.data[i].userMarkName,
-      userNick: groupGetGroupUserByOrderObj.content.data[i].userNick,
-      userGroupNick: groupGetGroupUserByOrderObj.content.data[i].userGroupNick,
-      userGroupHead: groupGetGroupUserByOrderObj.content.data[i].userGroupHead,
-      isFriend: groupGetGroupUserByOrderObj.content.data[i].isFriend
-    }
-    ipcRenderer.send('setGroupUser', sendData)
-  }
 }
 
 async function friendRequest() {

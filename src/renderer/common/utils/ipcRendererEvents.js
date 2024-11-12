@@ -7,7 +7,6 @@ import { useChatStore } from "@/store/pinia";
 import { logoutFunction } from "@/common/utils";
 import refreshToken from "@/common/utils/refreshToken";
 import { ElMessageBox } from "element-plus";
-import { getFriendListAndGroupList } from "@/common/utils/init";
 
 ipcRenderer.on("getGroupInfo", async (event, data) => {
   const userInfo = await getUserInfo();
@@ -20,59 +19,14 @@ ipcRenderer.on("getGroupInfo", async (event, data) => {
 });
 
 ipcRenderer.on("sendSessionData", (event, data) => {
+  console.log('sendSessionData')
   const chatStore = useChatStore();
   chatStore.setSessionList(data);
-  // getFriendListAndGroupList()
 });
 
 ipcRenderer.on("renderChatPage", async (event, data) => {
   const chatStore = useChatStore();
-  const nowSession = chatStore.nowSession;
-  if (data.targetID === nowSession.thirdID) {
-    const userInfo = await getUserInfo();
-    // 在这里可以执行你想要的逻辑
-    if (nowSession.thirdType === 0) {
-      // 私聊
-      const chatList = await ipcRenderer.invoke("getChat", nowSession.thirdID);
-      console.log('chatList==>', chatList);
-      chatList.forEach((item) => {
-        item.avatar =
-          item.msgBelong === 1 ? nowSession.sessionPic : userInfo.userHeadUrl;
-        item.nickName =
-          item.msgBelong === 1 ? nowSession.sessionName : userInfo.userName;
-      });
-      chatStore.setChatList(chatList);
-    } else if (nowSession.thirdType === 1) {
-      // 群聊
-      const chatList = await ipcRenderer.invoke(
-        "getGroupChat",
-        nowSession.thirdID
-      );
-      const promises = chatList.map(async (item) => {
-        const groupUserInfo = await ipcRenderer.invoke(
-          "getGroupUserInfo",
-          item.senderID,
-          nowSession.thirdID
-        );
-        if (groupUserInfo.length > 0) {
-          item.avatar =
-            item.msgBelong === 1
-              ? groupUserInfo[0].userHeadUrl
-              : userInfo.userHeadUrl;
-          item.nickName =
-            item.msgBelong === 1
-              ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
-              : userInfo.userName;
-        }
-        return item;
-      });
-      const processedChatList = await Promise.all(promises);
-      chatStore.setChatList(processedChatList);
-    }
-  } else {
-    console.log("data.targetID==>", data.targetID);
-    console.log("nowSession.targetID==>", nowSession.thirdID);
-  }
+  chatStore.setChatList({ thirdID: data.targetID });
 });
 
 ipcRenderer.on("refreshToken", async () => {

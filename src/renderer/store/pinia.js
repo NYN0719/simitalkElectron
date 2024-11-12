@@ -1,5 +1,9 @@
 // store.js
 import { defineStore } from "pinia";
+import { getUserInfo } from "@/store";
+const { ipcRenderer } = window.electron;
+import { setGroupUserInfo } from "@/common/utils/groupUserManage";
+
 export const useChatStore = defineStore({
   id: "SimiTalk",
   state: () => ({
@@ -46,7 +50,7 @@ export const useChatStore = defineStore({
   },
   actions: {
     setSessionList(list) {
-      console.log('---sessionList----',list)
+      console.log('---sessionList----', list)
       list.forEach((ele) => {
         if (ele.sessionContent) {
           ele.sessionContent = ele.sessionContent
@@ -56,7 +60,88 @@ export const useChatStore = defineStore({
       });
       this.sessionList = list;
     },
-    setChatList(list) {
+
+    //
+    async mergeChatList(data) {
+      const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
+      if (data.thirdID === thirdID) {
+        const userInfo = await getUserInfo();
+        // 私聊
+        if (thirdType === 0) {
+          const chatList = await ipcRenderer.invoke("getChat", thirdID);
+          chatList.forEach((item) => {
+            item.avatar =
+              item.msgBelong === 1 ? this.nowSession.sessionPic : userInfo.userHeadUrl;
+            item.nickName =
+              item.msgBelong === 1 ? this.nowSession.sessionName : userInfo.userName;
+          });
+          return chatList;
+          // 群聊
+        } else if (thirdType === 1) {
+          const chatList = await ipcRenderer.invoke(
+            "getGroupChat",
+            thirdID
+          );
+          console.log('userInfo', userInfo, thirdID)
+
+          // await setGroupUserInfo(userInfo.id, thirdID);
+          let noNikeNameArray = []
+          const promises = chatList.map(async (item) => {
+            // 获取图片信息
+            const groupUserInfo = await ipcRenderer.invoke(
+              "getGroupUserInfo",
+              item.senderID,
+              thirdID
+            );
+            if (groupUserInfo.length > 0) {
+              item.avatar =
+                item.msgBelong === 1
+                  ? groupUserInfo[0].userHeadUrl
+                  : userInfo.userHeadUrl;
+              item.nickName =
+                item.msgBelong === 1
+                  ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
+                  : userInfo.userName;
+            } else {
+              noNikeNameArray.push(item)
+            }
+            return item;
+          });
+          const processedChatList = await Promise.all(promises);
+          console.log('noNikeNameArray', noNikeNameArray)
+          if (noNikeNameArray.length > 0) {
+            await setGroupUserInfo(userInfo.id, thirdID);
+
+            const noNikeNamePromises = noNikeNameArray.map(async (item) => {
+              // 获取图片信息
+              const groupUserInfo = await ipcRenderer.invoke(
+                "getGroupUserInfo",
+                item.senderID,
+                thirdID
+              );
+              if (groupUserInfo.length > 0) {
+                item.avatar =
+                  item.msgBelong === 1
+                    ? groupUserInfo[0].userHeadUrl
+                    : userInfo.userHeadUrl;
+                item.nickName =
+                  item.msgBelong === 1
+                    ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
+                    : userInfo.userName;
+              }
+              return item;
+            });
+            await Promise.all(noNikeNamePromises);
+          }
+          return processedChatList;
+        }
+      } else {
+        console.log("data.targetID==>", data.targetID);
+        return [];
+      }
+    },
+    async setChatList(data) {
+      const list = await this.mergeChatList(data); // 合并消息
       // 如果返回的消息类型🈶换行需把*\n转为换行标签
       const msgMap = new Map();
       // 遍历 list，填充 msgMap
@@ -70,7 +155,7 @@ export const useChatStore = defineStore({
         // 处理 msgType 为 0 的消息
         if (ele.msgType === 0 && ele.msgBelong === 1) {
           // ele.msgContent = ele.msgContent.replace(/\*\\n/g, "<br/>");
-          ele.msgContent = ele.msgContent.replace(/\*\\n/g, "\n") ;
+          ele.msgContent = ele.msgContent.replace(/\*\\n/g, "\n");
         }
         // else if(ele.msgType === 0 && ele.msgBelong === 0){
         //   ele.msgContent = ele.msgContent.replace(/\\\\n/g, "\n");
@@ -105,6 +190,7 @@ export const useChatStore = defineStore({
       this.chatList = list;
     },
     setNowSession(item) {
+      console.log('setNowSession==>', item);
       this.nowSession = item;
     },
     setNowGroup(item) {
