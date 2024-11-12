@@ -1,0 +1,7 @@
+#!groovy
+
+/* groovylint-disable-next-line CompileStatic, NoDef, VariableName, VariableTypeRequired test taggie*/
+@Library('jenkins-ops-pipeline-library@main') _
+
+opsHomeCIPipeline.groovy codeType: 'pc',
+                 packagePath: 'target/SecretChat-API.jar'
