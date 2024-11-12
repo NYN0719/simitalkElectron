@@ -47,47 +47,13 @@ watch(
   }
 );
 watch(nowSession, async (newValue, oldValue) => {
-  sessionGG()
-  // getFriendListAndGroupList()
+  // sessionGG();
   moredrawer.value = false;
   forwardSessionContent.value = {};
   if (JSON.stringify(newValue) === "{}") {
     return false;
   }
-  const userInfo = await getUserInfo();
-  // 在这里可以执行你想要的逻辑
-  if (newValue.thirdType === 0) {
-    const chatList = await ipcRenderer.invoke("getChat", newValue.thirdID);
-    chatList.forEach((item) => {
-      item.avatar =
-        item.msgBelong === 1 ? newValue.sessionPic : userInfo.userHeadUrl;
-      item.nickName =
-        item.msgBelong === 1 ? newValue.sessionName : userInfo.userName;
-    });
-    chatStore.setChatList(chatList);
-  } else if (newValue.thirdType === 1) {
-    const chatList = await ipcRenderer.invoke("getGroupChat", newValue.thirdID);
-    const promises = chatList.map(async (item) => {
-      const groupUserInfo = await ipcRenderer.invoke(
-        "getGroupUserInfo",
-        item.senderID,
-        newValue.thirdID
-      );
-      if (groupUserInfo.length > 0) {
-        item.avatar =
-          item.msgBelong === 1
-            ? groupUserInfo[0].userHeadUrl
-            : userInfo.userHeadUrl;
-        item.nickName =
-          item.msgBelong === 1
-            ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
-            : userInfo.userName;
-      }
-      return item;
-    });
-    const processedChatList = await Promise.all(promises);
-    chatStore.setChatList(processedChatList);
-  }
+  // chatStore.setChatList({ thirdID: newValue.thirdID });
 });
 
 //窗口可拖动
@@ -133,6 +99,7 @@ const groupDetail = ref({
 }); //群详情
 const groundList = ref([]);
 const sessionGG = async () => {
+  console.log('1111')
   if (nowSession.value.thirdType == 1) {
     const userInfo = await getUserInfo();
     const reData = {
@@ -226,7 +193,7 @@ const changeGroupUserSetting = async () => {
   );
   nowSession.value.isTop = moredrawerObj.value.isTopChat ? 1 : 0;
   nowSession.value.disturbSetting = moredrawerObj.value.disturbSetting ? 1 : 0;
-  nowSession.value.unreadNum = 0
+  nowSession.value.unreadNum = 0;
   changeSessionTableDist(nowSession.value);
   // chatStore.setNowSession(nowSession.value);
 
@@ -383,7 +350,7 @@ const updateFriendMarkName = async () => {
         return item;
       });
     });
-    nowSession.value.sessionName = newGroupName.value
+    nowSession.value.sessionName = newGroupName.value;
     setState(groupListObj, "groupList");
     updateSessionobj(nowSession.value);
   }

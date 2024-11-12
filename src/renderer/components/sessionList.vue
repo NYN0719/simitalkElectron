@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed,watch } from "vue";
+import { ref, computed, watch } from "vue";
 import { formatTimestamp } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
 import { getState, getUserInfo } from "@/store";
@@ -16,11 +16,14 @@ const nowSession = computed(() => {
 const sessionList = computed(() => {
   return ref(chatStore.sessionList).value;
 });
-watch(() => sessionList.value.length, (newLength, oldLength) => {
-  getFriendListAndGroupList()
-  console.log('sessionList length has changed:', newLength);
-  // 在这里可以执行其他操作，比如更新 UI 或者发送请求
-});
+watch(
+  () => sessionList.value.length,
+  (newLength, oldLength) => {
+    getFriendListAndGroupList();
+    console.log("sessionList length has changed:", newLength);
+    // 在这里可以执行其他操作，比如更新 UI 或者发送请求
+  }
+);
 const emit = defineEmits(["getList"]);
 const selectSession = async (items) => {
   chatStore.setNowSession(items);
@@ -32,44 +35,47 @@ const selectSession = async (items) => {
       .find((item) => item.id === items.thirdID);
     chatStore.setNowGroup(nowGroup);
   }
-  const userInfo = await getUserInfo();
-  // 在这里可以执行你想要的逻辑
-  if (items.thirdType === 0) {
-    const chatList = await ipcRenderer.invoke("getChat", items.thirdID);
-    chatList.forEach((item) => {
-      item.avatar =
-        item.msgBelong === 1
-          ? items.sessionPic
-          : userInfo.userHeadUrl;
-      item.nickName =
-        item.msgBelong === 1
-          ? items.sessionName
-          : userInfo.userName;
-    });
-    chatStore.setChatList(chatList);
-  } else if (items.thirdType === 1) {
-    const chatList = await ipcRenderer.invoke("getGroupChat", items.thirdID);
-    const promises = chatList.map(async (item) => {
-      const groupUserInfo = await ipcRenderer.invoke(
-        "getGroupUserInfo",
-        item.senderID,
-        items.thirdID
-      );
-      if (groupUserInfo.length > 0) {
-        item.avatar =
-          item.msgBelong === 1
-            ? groupUserInfo[0].userHeadUrl
-            : userInfo.userHeadUrl;
-        item.nickName =
-          item.msgBelong === 1
-            ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
-            : userInfo.userName;
-      }
-      return item;
-    });
-    const processedChatList = await Promise.all(promises);
-    chatStore.setChatList(processedChatList);
-  }
+  // const userInfo = await getUserInfo();
+  // // 在这里可以执行你想要的逻辑
+  // if (items.thirdType === 0) {
+  //   const chatList = await ipcRenderer.invoke("getChat", items.thirdID);
+  //   chatList.forEach((item) => {
+  //     item.avatar =
+  //       item.msgBelong === 1
+  //         ? items.sessionPic
+  //         : userInfo.userHeadUrl;
+  //     item.nickName =
+  //       item.msgBelong === 1
+  //         ? items.sessionName
+  //         : userInfo.userName;
+  //   });
+  //   chatStore.setChatList(chatList);
+  // } else if (items.thirdType === 1) {
+  //   const chatList = await ipcRenderer.invoke("getGroupChat", items.thirdID);
+  //   const promises = chatList.map(async (item) => {
+  //     const groupUserInfo = await ipcRenderer.invoke(
+  //       "getGroupUserInfo",
+  //       item.senderID,
+  //       items.thirdID
+  //     );
+  //     if (groupUserInfo.length > 0) {
+  //       item.avatar =
+  //         item.msgBelong === 1
+  //           ? groupUserInfo[0].userHeadUrl
+  //           : userInfo.userHeadUrl;
+  //       item.nickName =
+  //         item.msgBelong === 1
+  //           ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
+  //           : userInfo.userName;
+  //     }
+  //     return item;
+  //   });
+  //   const processedChatList = await Promise.all(promises);
+  //   chatStore.setChatList(processedChatList);
+  // }
+  console.log("items", items);
+  chatStore.setChatList({ thirdID: items.thirdID });
+
   const voiceObj = {
     isPlay: false,
     voiceUrl: "",

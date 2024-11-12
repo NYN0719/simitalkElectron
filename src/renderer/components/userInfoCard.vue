@@ -64,16 +64,17 @@ const sendMsg = async (chartType, item) => {
   chatStore.setNavInd(1);
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
-  const userInfo = await getUserInfo();
+  // const userInfo = await getUserInfo();
   // 在这里可以执行你想要的逻辑
   if (chartType === 0) {
-    const chatList = await ipcRenderer.invoke("getChat", thirdID);
-    chatList.forEach((ele) => {
-      ele.avatar =
-        ele.msgBelong === 1 ? item.userHeadUrl : userInfo.userHeadUrl;
-      ele.nickName = ele.msgBelong === 1 ? item.markName : userInfo.userName;
-    });
-    chatStore.setChatList(chatList);
+    // const chatList = await ipcRenderer.invoke("getChat", thirdID);
+    // chatList.forEach((ele) => {
+    //   ele.avatar =
+    //     ele.msgBelong === 1 ? item.userHeadUrl : userInfo.userHeadUrl;
+    //   ele.nickName = ele.msgBelong === 1 ? item.markName : userInfo.userName;
+    // });
+    // chatStore.setChatList(chatList);
+    chatStore.setChatList({thirdID:sessionItem.thirdID});
     hideCard();
   }
 };
