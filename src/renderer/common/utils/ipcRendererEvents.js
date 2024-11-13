@@ -20,7 +20,6 @@ ipcRenderer.on("getGroupInfo", async (event, data) => {
 });
 
 ipcRenderer.on("sendSessionData", (event, data) => {
-  console.log('sendSessionData')
   const chatStore = useChatStore();
   chatStore.setSessionList(data);
   // getFriendListAndGroupList()

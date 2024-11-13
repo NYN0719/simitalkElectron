@@ -99,7 +99,6 @@ const groupDetail = ref({
 }); //群详情
 const groundList = ref([]);
 const sessionGG = async () => {
-  console.log('1111')
   if (nowSession.value.thirdType == 1) {
     const userInfo = await getUserInfo();
     const reData = {

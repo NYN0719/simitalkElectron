@@ -22,8 +22,6 @@ function init(id) {
 
 const connectSocket = async () => {
   const headers = await getHeader({}, 'socket')
-  console.log('headers', headers)
-  console.log('connectSocket',)
   ipcRenderer.send('createWebSocket', { headers })
 }
 

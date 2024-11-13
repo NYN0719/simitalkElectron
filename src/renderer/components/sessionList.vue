@@ -20,7 +20,6 @@ watch(
   () => sessionList.value.length,
   (newLength, oldLength) => {
     getFriendListAndGroupList();
-    console.log("sessionList length has changed:", newLength);
     // 在这里可以执行其他操作，比如更新 UI 或者发送请求
   }
 );
