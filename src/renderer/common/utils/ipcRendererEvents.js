@@ -7,7 +7,6 @@ import { useChatStore } from "@/store/pinia";
 import { logoutFunction } from "@/common/utils";
 import refreshToken from "@/common/utils/refreshToken";
 import { ElMessageBox } from "element-plus";
-import { getFriendListAndGroupList } from "@/common/utils/init";
 
 ipcRenderer.on("getGroupInfo", async (event, data) => {
   const userInfo = await getUserInfo();
@@ -22,7 +21,6 @@ ipcRenderer.on("getGroupInfo", async (event, data) => {
 ipcRenderer.on("sendSessionData", (event, data) => {
   const chatStore = useChatStore();
   chatStore.setSessionList(data);
-  // getFriendListAndGroupList()
 });
 
 ipcRenderer.on("renderChatPage", async (event, data) => {
