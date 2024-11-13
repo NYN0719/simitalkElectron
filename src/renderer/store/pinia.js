@@ -50,7 +50,6 @@ export const useChatStore = defineStore({
   },
   actions: {
     setSessionList(list) {
-      console.log('---sessionList----', list)
       list.forEach((ele) => {
         if (ele.sessionContent) {
           ele.sessionContent = ele.sessionContent
@@ -82,9 +81,6 @@ export const useChatStore = defineStore({
             "getGroupChat",
             thirdID
           );
-          console.log('userInfo', userInfo, thirdID)
-
-          // await setGroupUserInfo(userInfo.id, thirdID);
           let noNikeNameArray = []
           const promises = chatList.map(async (item) => {
             // 获取图片信息
@@ -108,9 +104,10 @@ export const useChatStore = defineStore({
             return item;
           });
           const processedChatList = await Promise.all(promises);
+          // 找到未被插入的
           console.log('noNikeNameArray', noNikeNameArray)
           if (noNikeNameArray.length > 0) {
-            await setGroupUserInfo(userInfo.id, thirdID);
+            await setGroupUserInfo(userInfo.id, thirdID,noNikeNameArray);
 
             const noNikeNamePromises = noNikeNameArray.map(async (item) => {
               // 获取图片信息
@@ -190,7 +187,6 @@ export const useChatStore = defineStore({
       this.chatList = list;
     },
     setNowSession(item) {
-      console.log('setNowSession==>', item);
       this.nowSession = item;
     },
     setNowGroup(item) {
