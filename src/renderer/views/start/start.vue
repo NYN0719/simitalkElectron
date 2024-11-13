@@ -1,6 +1,6 @@
 <!-- 判断是否登录 两个token是否失效， -->
 <script setup>
-import { ref, getCurrentInstance, reactive, onMounted, onUnmounted } from "vue";
+import { ref, getCurrentInstance, reactive, onMounted, onUnmounted,computed } from "vue";
 import { useRouter } from "vue-router";
 import { setState, getState } from "@/store";
 import init from "@/common/utils/init";
@@ -9,7 +9,11 @@ import sendCode from "@/components/sendCode.vue";
 import { useAsyncData } from "@/api";
 import { displacementEncrypt } from "@/common/utils/encrypt";
 import { md5 } from "js-md5";
-
+import { useChatStore } from "@/store/pinia";
+const chatStore = useChatStore();
+const userInfo = computed(() => {
+  return ref(chatStore.userInfo).value;
+});
 // 国旗问题
 let documentClickEvt = function (event) {
   setTimeout(() => {
@@ -26,6 +30,10 @@ onMounted(() => {
   setTimeout(() => {
     document.documentElement.addEventListener("click", documentClickEvt, false);
   }, 800);
+  if(userInfo.value?.userAccount){
+    loginUsername.value = userInfo.value.userAccount
+    schemaPopoverData.default = userInfo.value.countryCode
+  }
 });
 
 onUnmounted(function () {
@@ -245,6 +253,9 @@ const validateInput = () => {
 const resgisInput = () => {
   signupUsername.value = signupUsername.value.replace(/[^0-9]/g, "");
 };
+onMounted(()=>{
+  
+})
 </script>
 <template>
   <div class="start" :class="{ 'show-login': showLogin }">

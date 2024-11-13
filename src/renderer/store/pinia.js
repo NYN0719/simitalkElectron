@@ -37,6 +37,7 @@ export const useChatStore = defineStore({
     voiceClientMsgID: "", //语音消息clientMsgID
     quoteContent: {}, // 引用消息
     forwardTxt: {}, // 转发消息
+    userInfo:{}, // 用户信息
   }),
   getters: {
     unreadNumber() {
@@ -231,5 +232,9 @@ export const useChatStore = defineStore({
         this.forwardTxt = {};
       }
     },
+    // 退出登录后回显账号
+    setUserInfo(msg){
+      this.userInfo = msg
+    }
   },
 });

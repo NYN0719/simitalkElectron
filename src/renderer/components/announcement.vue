@@ -327,7 +327,7 @@ const flagShow = () => {
 .contentList {
   display: flex;
   flex-direction: column;
-  max-height: 500px;
+  max-height: 400px;
   min-height: 400px;
   overflow-y: scroll;
 

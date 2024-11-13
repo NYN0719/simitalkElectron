@@ -73,7 +73,6 @@ const selectSession = async (items) => {
   //   const processedChatList = await Promise.all(promises);
   //   chatStore.setChatList(processedChatList);
   // }
-  console.log("items", items);
   chatStore.setChatList({ thirdID: items.thirdID });
 
   const voiceObj = {

@@ -151,6 +151,7 @@ const logout = () => {
   })
     .then((e) => {
       logoutFunction();
+      chatStore.setUserInfo(userInfo.value)
     })
     .catch((e) => {
       console.log(e);
