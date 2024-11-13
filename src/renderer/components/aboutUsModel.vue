@@ -1,6 +1,6 @@
 <!-- 添加好友 -->
 <script setup>
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import { getState } from "@/store";
 const { ipcRenderer } = window.electron;
 import { ElMessage } from "element-plus";
@@ -14,7 +14,6 @@ const systemInfo = ref({});
 const getObjInfo = async () => {
   try {
     systemInfo.value = await ipcRenderer.invoke("get-system-info");
-    console.log(systemInfo.value, "12312");
   } catch (error) {
     console.error("获取系统信息失败:", error);
   }
@@ -45,17 +44,16 @@ const systemVersionClcik = () => {
   dialogTableVisible.value = true;
 };
 const copyInfo = () => {
-      const info = `
+  const info = `
         设备类型: ${systemInfo.value.osName}
         芯片: ${systemInfo.value.chip}
         CPU: ${systemInfo.value.architecture}
         系统版本: ${systemInfo.value.release}
         系统语言: ${systemInfo.value.language}
         当前App版本: 3.2.3 Beta (2)
-        网络信息：${systemInfo.value.network && systemInfo.value.network.length > 0 ? systemInfo.value.network[0].type : '无网络信息'}
-        分辨率: ${systemInfo.value.displays.map(item => `(${item.size.width}x${item.size.height}/${item.label || '内置显示屏'})`).join(', ')}
+        网络信息：${systemInfo.value.network && systemInfo.value.network.length > 0 ? systemInfo.value.network[0].type : "无网络信息"}
+        分辨率: ${systemInfo.value.displays.map((item) => `(${item.size.width}x${item.size.height}/${item.label || "内置显示屏"})`).join(", ")}
       `;
-
 
   // 使用 Clipboard API 复制信息
   navigator.clipboard
@@ -68,6 +66,13 @@ const copyInfo = () => {
       console.error("复制失败:", err);
     });
 };
+const nodeEnvTitle = ref("");
+onMounted(() => {
+  if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
+    // 开发环境
+    nodeEnvTitle.value = "dev";
+  }
+});
 </script>
 <template>
   <div>
@@ -86,7 +91,10 @@ const copyInfo = () => {
         </div>
         <div class="versionMsg">
           <p class="versionMsg-title">SimiTalk</p>
-          <p class="versionMsg-version">V{{ version }} Beta (2)</p>
+          <p class="versionMsg-version">
+            V{{ version }} Beta (2)
+            <span v-if="nodeEnvTitle"> {{ nodeEnvTitle }}</span>
+          </p>
         </div>
         <div class="systemVersion" @click="systemVersionClcik">
           系统版本信息
@@ -137,13 +145,20 @@ const copyInfo = () => {
       </div>
       <div class="userSystemClass">
         <div class="userSystemClass-title">网络信息:</div>
-        <div class="userSystemClass-msg">{{ systemInfo.network[0].type}}</div>
+        <div class="userSystemClass-msg">{{ systemInfo.network[0].type }}</div>
       </div>
       <div class="userSystemClass">
         <div class="userSystemClass-title">分辨率:</div>
         <div class="display-container">
-          <div class="userSystemClass-msg" v-for="(item, index) in systemInfo.displays" :key="index" style="margin-bottom: 10px;">
-            ({{ item.size.width }}x{{ item.size.height }}/{{ item.label || '内置显示屏' }})
+          <div
+            class="userSystemClass-msg"
+            v-for="(item, index) in systemInfo.displays"
+            :key="index"
+            style="margin-bottom: 10px"
+          >
+            ({{ item.size.width }}x{{ item.size.height }}/{{
+              item.label || "内置显示屏"
+            }})
           </div>
         </div>
       </div>
@@ -239,7 +254,7 @@ const copyInfo = () => {
     border-radius: 4px;
   }
 }
-.display-container{
+.display-container {
   flex-wrap: wrap; /* 超出时换行 */
   gap: 10px; /* 可选：设置元素之间的间距 */
 }
