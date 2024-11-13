@@ -105,9 +105,7 @@ export const useChatStore = defineStore({
             return item;
           });
           const processedChatList = await Promise.all(promises);
-          console.log('processedChatList',processedChatList)
           // 找到未被插入的
-          console.log('noNikeNameArray', noNikeNameArray)
           if (noNikeNameArray.length > 0) {
             await setGroupUserInfo(userInfo.id, thirdID,noNikeNameArray);
             // const noNikeNamePromises = noNikeNameArray.map(async (item) => {
@@ -140,6 +138,7 @@ export const useChatStore = defineStore({
     },
     async setChatList(data) {
       const list = await this.mergeChatList(data); // 合并消息
+      console.log('chatList', list)
       // 如果返回的消息类型🈶换行需把*\n转为换行标签
       const msgMap = new Map();
       // 遍历 list，填充 msgMap
