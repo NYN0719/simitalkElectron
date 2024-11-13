@@ -282,7 +282,17 @@ const exitChat = async () => {
 };
 // 群公告
 const announcementShow = ref(false);
-function announcementClick() {
+const noticeMsg = ref({
+  type:1,
+  obj:{}
+})
+async function announcementClick (val,item) {
+  if(val == 2){
+    const userInfo = await getUserInfo();
+    userInfoMsg.value = userInfo;
+  }
+  noticeMsg.value.type = val
+  noticeMsg.value.obj = item
   moredrawer.value = false;
   announcementShow.value = true;
 }
@@ -567,6 +577,7 @@ const deleteGrounp = () => {
                   v-for="(item, index) in groupLog"
                   :key="index"
                   class="tipItem"
+                  @click="announcementClick(2,item)"
                 >
                   <img src="../assets/images/icon@2x.png" alt="" />
                   <span> {{ item.groupNotice.replace(/\\n/g, "\n") }}</span>
@@ -676,7 +687,7 @@ const deleteGrounp = () => {
                 />
               </div>
             </div>
-            <div v-if="nowSession.thirdType === 1" @click="announcementClick()">
+            <div v-if="nowSession.thirdType === 1" @click="announcementClick(1,{})">
               <div style="overflow: hidden">
                 <p class="top-box-title">群公告</p>
                 <p
@@ -795,6 +806,7 @@ const deleteGrounp = () => {
       :nowSession="nowSession"
       :userInfoMsg="userInfoMsg"
       :isGroupMaster="moredrawerObj.isGroupMaster"
+      :noticeMsg="noticeMsg"
       @getannuncementList="sessionGG"
     ></announcement>
     <!-- 群文件 -->

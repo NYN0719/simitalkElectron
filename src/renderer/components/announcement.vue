@@ -1,11 +1,12 @@
 <!-- 群公告 -->
 <script setup>
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import { useAsyncData } from "@/api";
 import moment from "moment";
-import { ElMessageBox,ElMessage } from "element-plus";
+import { ElMessageBox, ElMessage } from "element-plus";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
+import { useOldValue } from "element-plus/es/components/time-picker/src/composables/use-time-picker.mjs";
 const props = defineProps({
   announcementShow: {
     type: Boolean,
@@ -23,7 +24,13 @@ const props = defineProps({
   isGroupMaster: {
     type: String,
   },
+  // 是从群详情进来还是查看
+  noticeMsg: {
+    type: Object,
+  },
 });
+const groupNoticeId = ref(null);
+const addAnnouncement = ref(false);
 const emit = defineEmits(["update:modelValue", "getannuncementList"]);
 const cancle = async () => {
   emit("update:announcementShow", false);
@@ -32,26 +39,31 @@ const textarea = ref("");
 const announcementTitle = ref("");
 const announcementArr = ref([]);
 const getList = async () => {
-  const res = {
-    userId: props.userInfoMsg.id,
-    groupId: props.nowSession.thirdID,
-  };
-  const arr = await useAsyncData("getGroupNotice", res);
-  announcementArr.value = arr.content.data;
-  announcementArr.value.forEach((ele) => {
-    ele.groupNotice = ele.groupNotice.replace(/\\n/g, "\n");
-    ele.flag = false;
-    if (ele.noticeCreateTime.length > 10) {
-      ele.noticeCreateTime = moment(ele.noticeCreateTime).format(
-        "YYYY年MM月DD日"
-      );
-    }
-  });
+  console.log(props.noticeMsg.type)
+  if (props.noticeMsg.type == 1) {
+    const res = {
+      userId: props.userInfoMsg.id,
+      groupId: props.nowSession.thirdID,
+    };
+    const arr = await useAsyncData("getGroupNotice", res);
+    announcementArr.value = arr.content.data;
+    announcementArr.value.forEach((ele) => {
+      ele.groupNotice = ele.groupNotice.replace(/\\n/g, "\n");
+      ele.flag = false;
+      if (ele.noticeCreateTime.length > 10) {
+        ele.noticeCreateTime = moment(ele.noticeCreateTime).format(
+          "YYYY年MM月DD日"
+        );
+      }
+    });
+  }else{
+    addAnnouncement.value = true
+    textarea.value = props.noticeMsg.obj.groupNotice.replace(/\\n/g, "\n")
+  }
   announcementTitle.value = +"的群公告";
 };
 getList();
-const groupNoticeId = ref(null);
-const addAnnouncement = ref(false);
+
 
 // 新增公告
 const addItem = async () => {
@@ -77,7 +89,7 @@ const submit = async () => {
     .then(async () => {
       const formattedContent = textarea.value.replace(/\n/g, "\\n");
       // const formattedContent = textarea.value
-      const newFormattedContent = textarea.value
+      const newFormattedContent = textarea.value;
       const obj = {
         userId: props.userInfoMsg.id,
         groupId: props.nowSession.thirdID,
@@ -88,21 +100,21 @@ const submit = async () => {
       if (arr.resultCode == 200) {
         const clientMessageId = messageIdGenerator();
         const sendData = {
-          messageType:0,
-          targetID:props.nowSession.thirdID,
-          chartType:1,
-          msgContent:'群公告\n'+ newFormattedContent,
-          messageBody:{
+          messageType: 0,
+          targetID: props.nowSession.thirdID,
+          chartType: 1,
+          msgContent: "群公告\n" + newFormattedContent,
+          messageBody: {
             clientMessageId,
-          }
-        }
+          },
+        };
         sendMessage(sendData);
         getList();
-        cancle()
+        cancle();
         emit("getannuncementList");
         addAnnouncement.value = false;
-      }else{
-        ElMessage.error(arr.resultDesc)
+      } else {
+        ElMessage.error(arr.resultDesc);
       }
     })
     .catch(() => {
@@ -128,7 +140,8 @@ const menuItem = async (item, val) => {
         });
         if (delResopone.resultCode == 200) {
           getList();
-          cancle()
+          // cancle();
+          addAnnouncement.value =false
           emit("getannuncementList");
           item.flag = false;
         }
@@ -167,6 +180,7 @@ const flagShow = () => {
           <div class="mb-10">
             <el-input
               ref="textArea"
+              :disabled="noticeMsg.type == 2"
               v-model="textarea"
               resize="none"
               show-word-limit
@@ -235,12 +249,19 @@ const flagShow = () => {
       <span
         slot="footer"
         class="dialog-footer"
-        v-else-if="isGroupMaster && addAnnouncement"
+        v-else-if="isGroupMaster && addAnnouncement && noticeMsg.type == 1"
       >
         <el-button @click="addAnnouncement = false">取消</el-button>
         <el-button type="primary" :disabled="!textarea" @click="submit"
           >提 交</el-button
         >
+      </span>
+      <span
+        slot="footer"
+        class="dialog-footer"
+        v-if="noticeMsg.type == 2"
+      >
+        <el-button type="primary" @click="cancle">我知道啦</el-button>
       </span>
     </el-dialog>
   </div>
@@ -299,7 +320,7 @@ const flagShow = () => {
 .dialog-footer {
   display: flex;
   justify-content: center;
-  margin-top: 40px;
+  margin-top: 10px;
   align-items: center;
 }
 
@@ -349,7 +370,7 @@ const flagShow = () => {
 
 :deep(.el-textarea__inner) {
   min-height: 0 !important;
-  height: 300px;
+  height: 350px;
 }
 
 .contentMenu {

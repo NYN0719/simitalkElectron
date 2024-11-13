@@ -1,6 +1,6 @@
 <template>
   <div class="friendBox">
-    <!-- 搜索并添加好友弹窗 -->
+    <!-- 个人资料 -->
     <el-dialog
       class="add-friend-dialog"
       style="border-radius: 10px; width: 500px"
@@ -8,7 +8,15 @@
       title="个人资料"
       center
       @close="cancelAddFriend"
+      :close-on-click-modal="false"
+      :show-close="false"
     >
+      <template #title>
+        <div class="add-friend-dialog-header">
+          <span>个人资料</span>
+          <div @click="editClcik">{{ !editClcikShow ? "编辑" : "取消" }}</div>
+        </div>
+      </template>
       <div class="editContent">
         <div class="editContent_item">
           <div class="editContent_item_left">头像</div>
@@ -23,6 +31,7 @@
               style="width: 70px; height: 70px"
               :before-upload="beforeUpload"
               @remove="handleRemove"
+              :disabled="!editClcikShow"
             >
               <el-icon class="avatar-uploader-icon"><Plus /></el-icon>
             </el-upload>
@@ -30,11 +39,7 @@
         </div>
         <div class="editContent_item">
           <div class="editContent_item_left">名称</div>
-          <div
-            class="editContent_item_right"
-            @click="getFocus('1')"
-            v-if="!userNickFocus"
-          >
+          <div class="editContent_item_right" v-if="!userNickFocus">
             {{ userInfo.userNick }}
             <span class="noAdd" v-if="!userInfo.userNick">暂未添加</span>
           </div>
@@ -44,7 +49,6 @@
               style="width: 240px"
               placeholder="请输入"
               ref="userNickInput"
-              @blur="lostBulr('1')"
             />
           </div>
         </div>
@@ -60,11 +64,7 @@
         </div>
         <div class="editContent_item">
           <div class="editContent_item_left">性别</div>
-          <div
-            class="editContent_item_right"
-            @click="getFocus('2')"
-            v-if="!userSexFocus"
-          >
+          <div class="editContent_item_right" v-if="!userSexFocus">
             {{
               userInfo.userSex == 0 ? "女" : userInfo.userSex == 1 ? "男" : ""
             }}
@@ -77,7 +77,6 @@
               placeholder="Select"
               size="large"
               style="width: 240px"
-              @blur="lostBulr('2')"
               ref="userSexInput"
             >
               <el-option label="男" :value="Number(1)" />
@@ -88,11 +87,7 @@
         </div>
         <div class="editContent_item">
           <div class="editContent_item_left">邮箱</div>
-          <div
-            class="editContent_item_right"
-            @click="getFocus('3')"
-            v-if="!emailFocus"
-          >
+          <div class="editContent_item_right" v-if="!emailFocus">
             <span> {{ userInfo.email }}</span>
             <span class="noAdd" v-if="!userInfo.email">暂未添加</span>
           </div>
@@ -102,17 +97,12 @@
               style="width: 240px"
               placeholder="请输入"
               ref="emailInput"
-              @blur="lostBulr('3')"
             />
           </div>
         </div>
         <div class="editContent_item">
           <div class="editContent_item_left">签名</div>
-          <div
-            class="editContent_item_right"
-            @click="getFocus('4')"
-            v-if="!userSignFocus"
-          >
+          <div class="editContent_item_right" v-if="!userSignFocus">
             <span> {{ userInfo.userSign }}</span>
             <span class="noAdd" v-if="!userInfo.userSign">暂未添加</span>
           </div>
@@ -122,7 +112,6 @@
               style="width: 240px"
               placeholder="请输入"
               ref="userSignInput"
-              @blur="lostBulr('4')"
               maxlength="32"
             />
           </div>
@@ -130,11 +119,7 @@
         <div class="relatedAccounts">关联账号</div>
         <div class="editContent_item">
           <div class="editContent_item_left">Facebook</div>
-          <div
-            class="editContent_item_right"
-            @click="getFocus('5')"
-            v-if="!facebookFocus"
-          >
+          <div class="editContent_item_right" v-if="!facebookFocus">
             <span> {{ userInfo.facebook }}</span>
             <span class="noAdd" v-if="!userInfo.facebook">暂未添加</span>
           </div>
@@ -144,17 +129,12 @@
               style="width: 240px"
               placeholder="请输入"
               ref="facebookInput"
-              @blur="lostBulr('5')"
             />
           </div>
         </div>
         <div class="editContent_item">
           <div class="editContent_item_left">Twitter</div>
-          <div
-            class="editContent_item_right"
-            @click="getFocus('6')"
-            v-if="!twitterFocus"
-          >
+          <div class="editContent_item_right" v-if="!twitterFocus">
             <span> {{ userInfo.twitter }}</span>
             <span class="noAdd" v-if="!userInfo.twitter">暂未添加</span>
           </div>
@@ -163,18 +143,17 @@
               v-model="userInfo.twitter"
               style="width: 240px"
               placeholder="请输入"
-              @blur="lostBulr('6')"
               ref="twitterInput"
             />
           </div>
         </div>
         <div class="editContent_item">
           <div class="editContent_item_left">无链ID</div>
-          <div
-            class="editContent_item_right"
-            
-          >
-            <span v-if="userInfo.tpUserId" @click="copyTost(displacementDecrypt(userInfo.tpUserId))">
+          <div class="editContent_item_right">
+            <span
+              v-if="userInfo.tpUserId"
+              @click="copyTost(displacementDecrypt(userInfo.tpUserId))"
+            >
               {{ displacementDecrypt(userInfo.tpUserId) }}</span
             >
             <!-- <span class="noAdd" v-if="!userInfo.tpUserId">暂未添加</span> -->
@@ -185,7 +164,9 @@
               target="_blank"
               >未绑定无链ID 去绑定</a
             > -->
-            <span @click="goBlank" class="aClass"  v-if="!userInfo.tpUserId">未绑定无链ID 去绑定</span>
+            <span @click="goBlank" class="aClass" v-if="!userInfo.tpUserId"
+              >未绑定无链ID 去绑定</span
+            >
           </div>
         </div>
       </div>
@@ -203,8 +184,9 @@
 import { ref, nextTick } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, setState } from "@/store";
-import { ElMessage,ElMessageBox } from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
 import { displacementDecrypt } from "@/common/utils/encrypt";
+import { disableLogUpload } from "agora-rtc-sdk-ng/esm";
 const props = defineProps({
   editProfileShow: {
     type: Boolean,
@@ -241,16 +223,36 @@ const facebookInput = ref(null);
 const twitterInput = ref(null);
 const emailInput = ref(null);
 
-const goBlank = ()=>{
-  ElMessageBox.confirm("需使用注册SimiTalk账号所使用的相同手机号注册无链，否则无法绑定",'提示',{
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-  }).then(async () => {
-    await window.api.openExternal('https://eco.chainless.top/download?code=861891016669DQ')
-  }).catch(()=>{
-    
-  })
-}
+const goBlank = () => {
+  ElMessageBox.confirm(
+    "需使用注册SimiTalk账号所使用的相同手机号注册无链，否则无法绑定",
+    "提示",
+    {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+    }
+  )
+    .then(async () => {
+      await window.api.openExternal(
+        "https://eco.chainless.top/download?code=861891016669DQ"
+      );
+    })
+    .catch(() => {});
+};
+// 编辑状态
+const editClcikShow = ref(false);
+const editClcik = () => {
+  editClcikShow.value = !editClcikShow.value;
+  userNickFocus.value = !userNickFocus.value;
+  emailFocus.value = !emailFocus.value;
+  userSignFocus.value = !userSignFocus.value;
+  userSexFocus.value = !userSexFocus.value;
+  facebookFocus.value = !facebookFocus.value;
+  twitterFocus.value = !twitterFocus.value;
+  // nextTick(() => {
+  //   userNickInput.value.focus(); // 在获取焦点后调用 focus()
+  // });
+};
 function beforeUpload(file) {
   const isImage = file.type.startsWith("image/"); // 检查文件类型
   const isLt3M = file.size / 1024 / 1024 < 3; // 检查文件大小
@@ -369,7 +371,14 @@ const submit = async () => {
     });
     return;
   }
-
+  const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  if (userInfo.value.email) {
+    if (!emailPattern.test(userInfo.value.email)) {
+      ElMessage.error("请输入正确的邮箱格式");
+      userInfo.value.email = "";
+      return
+    }
+  }
   loading.value = true;
   const data = {
     userHeadUrl: imgList.value[0]?.url,
@@ -399,7 +408,8 @@ const submit = async () => {
         message: "修改成功",
       });
       emit("getInfo");
-      cancelAddFriend();
+      // cancelAddFriend();
+      editProfileShow.value = false
     } else {
       loading.value = false;
       // cancelAddFriend();
@@ -480,6 +490,17 @@ const submit = async () => {
 .aClass {
   color: #3d8af5;
   text-decoration: underline;
-
+}
+.add-friend-dialog-header {
+  span {
+    font-size: 15px;
+    color: #181818;
+  }
+  div {
+    float: right;
+    font-weight: 400;
+    font-size: 14px;
+    color: #181818;
+  }
 }
 </style>
