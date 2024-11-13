@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-12 11:16:39
- * @LastEditTime: 2024-11-13 10:36:38
+ * @LastEditTime: 2024-11-13 11:07:44
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/groupUserManage.js
@@ -16,9 +16,11 @@ export const setGroupUserInfo = async (userID, groupID, noNikeNameArray) => {
         orderName: 4
     }
     const groupGetGroupUserByOrderObj = await useAsyncData('groupGetGroupUserByOrder', reData)
-    for (let r = 0; i < noNikeNameArray.length; r++) {
+    for (let r = 0; r < noNikeNameArray.length; r++) {
         for (let i = 0; i < groupGetGroupUserByOrderObj.content.data.length; i++) {
-            if (noNikeNameArray[r].userId == groupGetGroupUserByOrderObj.content.data[i].userId) {
+            if (noNikeNameArray[r].senderID == groupGetGroupUserByOrderObj.content.data[i].userId) {
+                noNikeNameArray[r].avatar = groupGetGroupUserByOrderObj.content.data[i].userHeadUrl
+                noNikeNameArray[r].nickName = groupGetGroupUserByOrderObj.content.data[i].userMarkName || groupGetGroupUserByOrderObj.content.data[i].userNick
                 const sendData = {
                     groupId: groupID,
                     userId: groupGetGroupUserByOrderObj.content.data[i].userId,

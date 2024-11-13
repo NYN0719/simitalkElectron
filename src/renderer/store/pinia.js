@@ -104,40 +104,41 @@ export const useChatStore = defineStore({
             return item;
           });
           const processedChatList = await Promise.all(promises);
+          console.log('processedChatList',processedChatList)
           // 找到未被插入的
           console.log('noNikeNameArray', noNikeNameArray)
           if (noNikeNameArray.length > 0) {
             await setGroupUserInfo(userInfo.id, thirdID,noNikeNameArray);
-
-            const noNikeNamePromises = noNikeNameArray.map(async (item) => {
-              // 获取图片信息
-              const groupUserInfo = await ipcRenderer.invoke(
-                "getGroupUserInfo",
-                item.senderID,
-                thirdID
-              );
-              if (groupUserInfo.length > 0) {
-                item.avatar =
-                  item.msgBelong === 1
-                    ? groupUserInfo[0].userHeadUrl
-                    : userInfo.userHeadUrl;
-                item.nickName =
-                  item.msgBelong === 1
-                    ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
-                    : userInfo.userName;
-              }
-              return item;
-            });
-            await Promise.all(noNikeNamePromises);
+            // const noNikeNamePromises = noNikeNameArray.map(async (item) => {
+            //   // 获取图片信息
+            //   const groupUserInfo = await ipcRenderer.invoke(
+            //     "getGroupUserInfo",
+            //     item.senderID,
+            //     thirdID
+            //   );
+            //   if (groupUserInfo.length > 0) {
+            //     item.avatar =
+            //       item.msgBelong === 1
+            //         ? groupUserInfo[0].userHeadUrl
+            //         : userInfo.userHeadUrl;
+            //     item.nickName =
+            //       item.msgBelong === 1
+            //         ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
+            //         : userInfo.userName;
+            //   }
+            //   return item;
+            // });
+            // await Promise.all(noNikeNamePromises);
           }
           return processedChatList;
         }
       } else {
-        console.log("data.targetID==>", data.targetID);
+        console.log("data.thirdID==>", data.thirdID);
         return [];
       }
     },
     async setChatList(data) {
+
       const list = await this.mergeChatList(data); // 合并消息
       // 如果返回的消息类型🈶换行需把*\n转为换行标签
       const msgMap = new Map();
