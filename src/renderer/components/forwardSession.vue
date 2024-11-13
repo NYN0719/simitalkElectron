@@ -299,8 +299,10 @@ const filteredList = computed(() => {
     .map((item) => {
       // 过滤每个 item.data 中的元素
       const filteredData = item.data.filter((ele) =>
-        (ele.markName || ele.groupName).toLowerCase().includes(searchKeyLower)
+        ele.markName?.toLowerCase().includes(searchKeyLower) || ele.groupName?.toLowerCase().includes(searchKeyLower) || ele.userNick?.toLowerCase().includes(searchKeyLower)
+        // ele.markName.toLowerCase().includes(searchKeyLower) || ele.groupName.toLowerCase().includes(searchKeyLower)
       );
+      
       // 只返回有匹配数据的项
       return {
         ...item,

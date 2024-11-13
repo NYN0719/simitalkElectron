@@ -119,7 +119,7 @@ const filteredList = computed(() => {
     .map((item) => {
       // 过滤每个 item.data 中的元素
       const filteredData = item.data.filter((ele) =>
-        (ele.markName || ele.userNick).toLowerCase().includes(searchKeyLower)
+        ele.markName.toLowerCase().includes(searchKeyLower) || ele.userNick.toLowerCase().includes(searchKeyLower)
       );
       // 只返回有匹配数据的项
       return {
@@ -129,7 +129,6 @@ const filteredList = computed(() => {
     })
     .filter((item) => item.data.length > 0); // 只保留有匹配数据的项
 });
-console.log(filteredList,'111111')
 const selectListCopy = ref([]); // 拷贝一份选中列表
 // 添加群成员
 const submit = async () => {

@@ -256,13 +256,12 @@ const filteredData = computed(() => {
       return {
         ...group,
         data: group.data.filter((item) =>
-          item.markName.toLowerCase().includes(query)
+          item.markName?.toLowerCase().includes(query) || item.userNick?.toLowerCase().includes(query)
         ),
       };
     })
     .filter((group) => group.data.length > 0); // 过滤掉空的数据组
 });
-
 const groupListData = computed(() => {
   if (searchText.value === "") {
     return groupList.value;
@@ -272,14 +271,15 @@ const groupListData = computed(() => {
     .map((group) => {
       return {
         ...group,
-        data: group.data.filter((item) =>
+        data: group.data.filter((item) =>{
           item.groupName.toLowerCase().includes(query)
+        }
         ),
       };
     })
     .filter((group) => group.data.length > 0); // 过滤掉空的数据组
 });
-
+console.log(groupListData,'12321321')
 const addFriendShow = ref(false);
 function addFriendClick() {
   addFriendShow.value = true;
