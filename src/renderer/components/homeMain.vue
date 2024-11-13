@@ -586,6 +586,7 @@ const deleteGrounp = () => {
           </el-tooltip>
         </div>
         <div class="main-box-content">
+          <!-- 聊天室 -->
           <chat-list></chat-list>
         </div>
         <editor :groupDetail="groupDetail"></editor>
