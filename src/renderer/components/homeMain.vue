@@ -1141,7 +1141,7 @@ const deleteGrounp = () => {
     background: #fff;
     border-radius: 4px;
     margin-top: 10px;
-
+    cursor: pointer;
     span {
       white-space: nowrap;
       /* 确保文本在一行内显示 */

@@ -39,7 +39,6 @@ const textarea = ref("");
 const announcementTitle = ref("");
 const announcementArr = ref([]);
 const getList = async () => {
-  console.log(props.noticeMsg.type)
   if (props.noticeMsg.type == 1) {
     const res = {
       userId: props.userInfoMsg.id,
