@@ -129,6 +129,7 @@ const filteredList = computed(() => {
     })
     .filter((item) => item.data.length > 0); // 只保留有匹配数据的项
 });
+console.log(filteredList,'111111')
 const selectListCopy = ref([]); // 拷贝一份选中列表
 // 添加群成员
 const submit = async () => {
@@ -282,9 +283,9 @@ const sendMsg = async (obj) => {
                     :disabled="data.disAble"
                   >
                     <div class="header-box">
-                      <el-image class="header" :src="data.userHeadUrl" />
+                      <el-image class="header" :src="data.userHeadUrl" style="width: 100%;height: 100%;" />
                     </div>
-                    <span>{{ data.userMarkName || data.userNick }}</span>
+                    <span style="padding: 1px 0;">{{ data.markName || data.userNick }}</span>
                   </el-checkbox>
                 </div>
               </div>
@@ -301,9 +302,9 @@ const sendMsg = async (obj) => {
               style="margin-top: 20px"
             >
               <div class="header-box">
-                <el-image class="header" :src="data.userHeadUrl" />
+                <el-image class="header" :src="data.userHeadUrl" style="width: 100%;height: 100%;" />
               </div>
-              <span>{{ data.markName || data.userNick }}</span>
+              <span style="padding: 1px 0;">{{ data.markName || data.userNick }}</span>
               <div class="deleicon" @click="deleSelectFriend(data, i)">
                 <el-icon>
                   <CircleClose />

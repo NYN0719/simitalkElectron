@@ -82,20 +82,20 @@ const initFriendList = async () => {
 initFriendList();
 const selectFriend = async (item) => {
   const obj = JSON.parse(JSON.stringify(item));
-  if (obj.id) {
-    const global = await getState();
-    const reData = {
-      userId: global.userInfo.id,
-      groupId: obj.id,
-      orderName: 4,
-    };
-    const groupGetGroupUserByOrderObj = await useAsyncData(
-      "groupGetGroupUserByOrder",
-      reData
-    );
-    obj.groupUser = groupGetGroupUserByOrderObj?.content.data;
-  }
-  selectedfriend.value = obj;
+  // if (obj.id) {
+  //   const global = await getState();
+  //   const reData = {
+  //     userId: global.userInfo.id,
+  //     groupId: obj.id,
+  //     orderName: 4,
+  //   };
+  //   const groupGetGroupUserByOrderObj = await useAsyncData(
+  //     "groupGetGroupUserByOrder",
+  //     reData
+  //   );
+  //   obj.groupUser = groupGetGroupUserByOrderObj?.content.data;
+  // }
+  selectedfriend.value = item;
   setState(obj, "selectedfriend");
 };
 
@@ -131,10 +131,10 @@ const sendMsg = async (chartType) => {
       disturbSetting: nowSession.value.disturbSetting,
     };
   }
-  chatStore.setNavInd(1);
+ 
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
-
+  chatStore.setNavInd(1);
   //当前会话
   if (chartType === 1) {
     const groupList = await getState("groupList");
@@ -441,7 +441,7 @@ function addFriendClick() {
         <el-image :src="selectedfriend.groupHeadUrl" class="img-header" />
         <p class="group-name">
           {{
-            `${selectedfriend.groupName} (${selectedfriend.groupCurrenPersonNum})`
+            `${selectedfriend.groupName}`
           }}
         </p>
         <p class="group-send-btn" @click="sendMsg(1)">进入群聊</p>

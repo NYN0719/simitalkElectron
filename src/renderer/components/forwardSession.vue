@@ -32,6 +32,7 @@
                       <el-image
                         class="header"
                         :src="data.userHeadUrl || data.groupHeadUrl"
+                        style="width: 100%;height: 100%;"
                       />
                     </div>
                     <span>{{ data.markName || data.groupName }}</span>
@@ -57,6 +58,7 @@
                 <el-image
                   class="header"
                   :src="data.userHeadUrl || data.groupHeadUrl"
+                  style="width: 100%;height: 100%;"
                 />
               </div>
               <span>{{ data.markName || data.groupName }}</span>

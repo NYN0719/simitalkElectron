@@ -439,6 +439,7 @@ const submit = async () => {
       flex-shrink: 0;
     }
     .editContent_item_right {
+      padding: 1px 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

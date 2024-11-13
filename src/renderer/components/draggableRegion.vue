@@ -212,7 +212,7 @@ onBeforeUnmount(() => {
           class="icon-nav"
           @click="toggleNav(1)"
         />
-        <i class="unread" v-if="unreadNum > 0">{{ unreadNum }}</i>
+        <i class="unread" v-if="unreadNum>0">{{ unreadNum<=99 ? unreadNum : '...' }}</i>
       </li>
       <li>
         <img
@@ -436,8 +436,8 @@ onBeforeUnmount(() => {
       }
       .unread {
         position: absolute;
-        top: 0;
-        right: 0;
+        top: 4px;
+        right: 4px;
         width: 16px;
         height: 16px;
         border-radius: 50%;
