@@ -155,7 +155,7 @@ async function getSessionTable() {
             await insertOrReplaceSessionToTable(content[i])
           }
         } else if (data.code === 500) {
-          console.log('getSessionTableerr', data.content)
+          console.log('getSessionTableerr')
         }
 
       } else if (content[i].thirdType === 1) {
@@ -166,7 +166,7 @@ async function getSessionTable() {
             await insertOrReplaceSessionToTable(content[i])
           }
         } else if (data.code === 500) {
-          console.log('getSessionTableerr', data.content)
+          console.log('getSessionTableerr')
         }
       }
     }

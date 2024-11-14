@@ -4,7 +4,7 @@ import { handleReadCallback } from '../socket/readCallback'
 import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 async function handleVideoMessage(msgItem) {
-  const global = await getState()
+	const global = await getState()
 	const senderID = msgItem.sendUserId || msgItem.friendUserId
 	if (msgItem.chartType === 0) {
 		//chartType=0 私聊
@@ -16,26 +16,26 @@ async function handleVideoMessage(msgItem) {
 			msgType: msgItem.messageType,
 			msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
 			msgTime: msgItem.msgTime,
-      msgContent: JSON.stringify({
-        fileURL: msgItem.messageBody.videoUrl,
-        fileName: 'video',
-        fileSize: msgItem.messageBody.videoSize,
-        fileType: 5,
-        fileSuffix: msgItem.messageBody.videoSuffix,
-        filePayPrice: '',
-        filePayCurrency: '',
-        fileState: 0,
-        fileIsPay: 0,
-      })
+			msgContent: JSON.stringify({
+				fileURL: msgItem.messageBody.videoUrl,
+				fileName: 'video',
+				fileSize: msgItem.messageBody.videoSize,
+				fileType: 5,
+				fileSuffix: msgItem.messageBody.videoSuffix,
+				filePayPrice: '',
+				filePayCurrency: '',
+				fileState: 0,
+				fileIsPay: 0,
+			})
 		}
 		//插入好友消息
-		const insertChatToTableResult = await insertChatToTable(senderID, msgData)
-    if(insertChatToTableResult.type === 1){
-      //入库成功 渲染页面
-      notifyRenderer('renderChatPage',{targetID:senderID})
-      callback()
-    }
-		
+		const insertChatToTableResult = await insertChatToTable(msgItem.clientTableId, msgData)
+		if (insertChatToTableResult.type === 1) {
+			//入库成功 渲染页面
+			notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
+			callback()
+		}
+
 	} else if (msgItem.chartType === 1) {
 		//chartType=1 群聊
 		const msgData = {
@@ -47,24 +47,24 @@ async function handleVideoMessage(msgItem) {
 			msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
 			msgTime: msgItem.msgTime,
 			msgContent: JSON.stringify({
-        fileURL: msgItem.messageBody.videoUrl,
-        fileName: 'video',
-        fileSize: msgItem.messageBody.videoSize,
-        fileType: 5,
-        fileSuffix: msgItem.messageBody.videoSuffix,
-        filePayPrice: '',
-        filePayCurrency: '',
-        fileState: 0,
-        fileIsPay: 0,
-      }),
+				fileURL: msgItem.messageBody.videoUrl,
+				fileName: 'video',
+				fileSize: msgItem.messageBody.videoSize,
+				fileType: 5,
+				fileSuffix: msgItem.messageBody.videoSuffix,
+				filePayPrice: '',
+				filePayCurrency: '',
+				fileState: 0,
+				fileIsPay: 0,
+			}),
 			callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
 		}
 		const insertGroupChatToTableResult = await insertGroupChatToTable(msgItem.groupId, msgData)
-		if(insertGroupChatToTableResult.type === 1){
-      //入库成功 渲染页面
-      notifyRenderer('renderChatPage',{targetID:msgItem.groupId})
-      callback()
-    }
+		if (insertGroupChatToTableResult.type === 1) {
+			//入库成功 渲染页面
+			notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
+			callback()
+		}
 	}
 
 	function callback() {

@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-01 11:52:54
- * @LastEditTime: 2024-11-08 18:23:25
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-11-14 16:22:06
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/handleMessage/telMessage.js
  */
@@ -28,7 +28,7 @@ async function handleTelMessage(msgItem) {
       msgContent: JSON.stringify(msgItem.messageBody)
     }
     //插入好友消息
-    const insertChatToTableResult = await insertChatToTable(senderID, msgData)
+    const insertChatToTableResult = await insertChatToTable(msgItem.clientTableId, msgData)
     if (insertChatToTableResult.type === 1) {
       function callback() {
         const reData = {
@@ -39,7 +39,7 @@ async function handleTelMessage(msgItem) {
         handleReadCallback(reData)
       }
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage', { targetID: senderID })
+      notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
       callback()
     }
   }

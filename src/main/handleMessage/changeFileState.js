@@ -15,7 +15,7 @@ function changeFileState(event, msgItem) {
     }
 
   } else {
-    const targetId = msgItem.senderID;
+    const targetId = msgItem.clientTableId;
     const clientMessageId = msgItem.clientMsgID
     try {
       msgContent.localUrl = msgItem.localUrl

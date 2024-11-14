@@ -30,13 +30,17 @@ async function handleFirendMessage(unreadList) {
     return
   }
 
-for(let i = 0; i < unreadList.length; i++) {
+  for (let i = 0; i < unreadList.length; i++) {
     const element = unreadList[i]
     // 创建好友消息表
     await createChatTable(element.friendUserId)
     // 排序
     element.chartList.sort((a, b) => a.msgTime - b.msgTime)
     const promises = element.chartList.map(item => {
+      const { clientTableId } = item
+      if (!clientTableId) {
+        item.clientTableId = Number(item.sendUserId || item.friendUserId)
+      }
       item.chartType = 0
       item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
       return identifyMessageType(item)
@@ -130,14 +134,17 @@ async function handleChatMessage(chatObj) {
     }
     chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
     chatObj.messageType = Number(chatObj.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
-    const { chartType, sendUserId, groupId } = chatObj
+    const { chartType, sendUserId, groupId, clientTableId } = chatObj
     if (typeof chartType !== 'number' || (!sendUserId && chartType === 0) || (!groupId && chartType !== 0)) {
       throw new Error('Invalid chat object properties')
     }
     if (chatObj.chartType === 0) {
+      if (!clientTableId) {
+        chatObj.clientTableId = Number(chatObj.sendUserId || chatObj.friendUserId)
+      }
       chatObj.friendUserId = chatObj.sendUserId //为了兼容未读消息的格式做的妥协
       // 创建好友消息表
-      await createChatTable(chatObj.sendUserId)
+      await createChatTable(chatObj.clientTableId)
     } else if (chatObj.chartType === 1) {
       // 创建群组消息表
       await createGroupChatTable(chatObj.groupId)

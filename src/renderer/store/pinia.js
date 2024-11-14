@@ -37,7 +37,7 @@ export const useChatStore = defineStore({
     voiceClientMsgID: "", //语音消息clientMsgID
     quoteContent: {}, // 引用消息
     forwardTxt: {}, // 转发消息
-    userInfo:{}, // 用户信息
+    userInfo: {}, // 用户信息
   }),
   getters: {
     unreadNumber() {
@@ -60,131 +60,136 @@ export const useChatStore = defineStore({
       });
       this.sessionList = list;
     },
-
     //
     async mergeChatList(data) {
-      const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
-      if (data.thirdID === thirdID) {
-        const userInfo = await getUserInfo();
-        // 私聊
-        if (thirdType === 0) {
-          const chatList = await ipcRenderer.invoke("getChat", thirdID);
-          chatList.forEach((item) => {
-            item.avatar =
-              item.msgBelong === 1 ? this.nowSession.sessionPic : userInfo.userHeadUrl;
-            item.nickName =
-              item.msgBelong === 1 ? this.nowSession.sessionName : userInfo.userName;
-          });
-          return chatList;
-          // 群聊
-        } else if (thirdType === 1) {
-          const chatList = await ipcRenderer.invoke(
-            "getGroupChat",
+      const { thirdID, thirdType } = this.nowSession; 
+      const userInfo = await getUserInfo();
+      // 私聊
+      if (thirdType === 0) {
+        const chatList = await ipcRenderer.invoke("getChat", thirdID);
+        chatList.forEach((item) => {
+          item.avatar =
+            item.msgBelong === 1 ? this.nowSession.sessionPic : userInfo.userHeadUrl;
+          item.nickName =
+            item.msgBelong === 1 ? this.nowSession.sessionName : userInfo.userName;
+        });
+        return chatList;
+        // 群聊
+      } else if (thirdType === 1) {
+        const chatList = await ipcRenderer.invoke(
+          "getGroupChat",
+          thirdID
+        );
+        let noNikeNameArray = []
+        const promises = chatList.map(async (item) => {
+          // 获取图片信息
+          const groupUserInfo = await ipcRenderer.invoke(
+            "getGroupUserInfo",
+            item.senderID,
             thirdID
           );
-          let noNikeNameArray = []
-          const promises = chatList.map(async (item) => {
-            // 获取图片信息
-            const groupUserInfo = await ipcRenderer.invoke(
-              "getGroupUserInfo",
-              item.senderID,
-              thirdID
-            );
-            if (groupUserInfo.length > 0) {
-              item.avatar =
-                item.msgBelong === 1
-                  ? groupUserInfo[0].userHeadUrl
-                  : userInfo.userHeadUrl;
-              item.nickName =
-                item.msgBelong === 1
-                  ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
-                  : userInfo.userName;
-            } else {
-              noNikeNameArray.push(item)
-            }
-            return item;
-          });
-          const processedChatList = await Promise.all(promises);
-          // 找到未被插入的
-          if (noNikeNameArray.length > 0) {
-            await setGroupUserInfo(userInfo.id, thirdID,noNikeNameArray);
-            // const noNikeNamePromises = noNikeNameArray.map(async (item) => {
-            //   // 获取图片信息
-            //   const groupUserInfo = await ipcRenderer.invoke(
-            //     "getGroupUserInfo",
-            //     item.senderID,
-            //     thirdID
-            //   );
-            //   if (groupUserInfo.length > 0) {
-            //     item.avatar =
-            //       item.msgBelong === 1
-            //         ? groupUserInfo[0].userHeadUrl
-            //         : userInfo.userHeadUrl;
-            //     item.nickName =
-            //       item.msgBelong === 1
-            //         ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
-            //         : userInfo.userName;
-            //   }
-            //   return item;
-            // });
-            // await Promise.all(noNikeNamePromises);
+          if (groupUserInfo.length > 0) {
+            item.avatar =
+              item.msgBelong === 1
+                ? groupUserInfo[0].userHeadUrl
+                : userInfo.userHeadUrl;
+            item.nickName =
+              item.msgBelong === 1
+                ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
+                : userInfo.userName;
+          } else {
+            noNikeNameArray.push(item)
           }
+          return item;
+        });
+        const processedChatList = await Promise.all(promises);
+        // 找到未被插入的
+        if (noNikeNameArray.length > 0) {
+          await setGroupUserInfo(userInfo.id, thirdID, noNikeNameArray);
+          // const noNikeNamePromises = noNikeNameArray.map(async (item) => {
+          //   // 获取图片信息
+          //   const groupUserInfo = await ipcRenderer.invoke(
+          //     "getGroupUserInfo",
+          //     item.senderID,
+          //     thirdID
+          //   );
+          //   if (groupUserInfo.length > 0) {
+          //     item.avatar =
+          //       item.msgBelong === 1
+          //         ? groupUserInfo[0].userHeadUrl
+          //         : userInfo.userHeadUrl;
+          //     item.nickName =
+          //       item.msgBelong === 1
+          //         ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
+          //         : userInfo.userName;
+          //   }
+          //   return item;
+          // });
+          // await Promise.all(noNikeNamePromises);
+
           return processedChatList;
         }
-      } else {
-        console.log("data.thirdID==>", data.thirdID);
-        return [];
       }
     },
     async setChatList(data) {
-      const list = await this.mergeChatList(data); // 合并消息
-      console.log('chatList', list)
-      // 如果返回的消息类型🈶换行需把*\n转为换行标签
-      const msgMap = new Map();
-      // 遍历 list，填充 msgMap
-      list.forEach((firstObj) => {
-        if (firstObj.clientMsgID && firstObj.msgContent) {
-          msgMap.set(firstObj.clientMsgID, firstObj.msgContent);
-        }
-      });
-      // 遍历 list 处理消息
-      list.forEach((ele) => {
-        // 处理 msgType 为 0 的消息
-        if (ele.msgType === 0 && ele.msgBelong === 1) {
-          // ele.msgContent = ele.msgContent.replace(/\*\\n/g, "<br/>");
-          ele.msgContent = ele.msgContent.replace(/\*\\n/g, "\n");
-        }
-        // else if(ele.msgType === 0 && ele.msgBelong === 0){
-        //   ele.msgContent = ele.msgContent.replace(/\\\\n/g, "\n");
-        // }
-        // 处理 msgType 为 25 的消息
-        if (ele.msgType === 25) {
-          try {
-            const obj = JSON.parse(ele.msgContent);
-            const quotedMsgContent = msgMap.get(obj.quoteData?._id);
+      const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
+      if (data.thirdID === thirdID) {
 
-            // 检查 quotedMsgContent 是否存在
-            if (quotedMsgContent) {
-              // 检查 quotedMsgContent 对应的消息的 msgType
-              const quotedMsgType = list.find(
-                (item) => item.clientMsgID === obj.quoteData?._id
-              )?.msgType;
-              if (quotedMsgType === 9) {
-                ele.qutamsg = "该消息可能被删除或撤回"; // 如果引用的消息是 msgType 9
-              } else {
-                ele.qutamsg = quotedMsgContent; // 否则赋值找到的消息内容
-              }
-            } else {
-              ele.qutamsg = "该消息可能被删除或撤回"; // 否则赋予提示信息
-            }
-          } catch (error) {
-            ele.qutamsg = "该消息内容无法解析";
+
+
+        const list = await this.mergeChatList(data); // 合并消息
+        console.log('chatList', list)
+        // 如果返回的消息类型🈶换行需把*\n转为换行标签
+        const msgMap = new Map();
+        // 遍历 list，填充 msgMap
+        list.forEach((firstObj) => {
+          if (firstObj.clientMsgID && firstObj.msgContent) {
+            msgMap.set(firstObj.clientMsgID, firstObj.msgContent);
           }
-        } else if (ele.msgType === 9) {
-          ele.qutamsg = "该消息可能被删除或撤回"; // 直接赋值
-        }
-      });
-      this.chatList = list;
+        });
+        // 遍历 list 处理消息
+        list.forEach((ele) => {
+          // 处理 msgType 为 0 的消息
+          if (ele.msgType === 0 && ele.msgBelong === 1) {
+            // ele.msgContent = ele.msgContent.replace(/\*\\n/g, "<br/>");
+            ele.msgContent = ele.msgContent.replace(/\*\\n/g, "\n");
+          }
+          // else if(ele.msgType === 0 && ele.msgBelong === 0){
+          //   ele.msgContent = ele.msgContent.replace(/\\\\n/g, "\n");
+          // }
+          // 处理 msgType 为 25 的消息
+          if (ele.msgType === 25) {
+            try {
+              const obj = JSON.parse(ele.msgContent);
+              const quotedMsgContent = msgMap.get(obj.quoteData?._id);
+
+              // 检查 quotedMsgContent 是否存在
+              if (quotedMsgContent) {
+                // 检查 quotedMsgContent 对应的消息的 msgType
+                const quotedMsgType = list.find(
+                  (item) => item.clientMsgID === obj.quoteData?._id
+                )?.msgType;
+                if (quotedMsgType === 9) {
+                  ele.qutamsg = "该消息可能被删除或撤回"; // 如果引用的消息是 msgType 9
+                } else {
+                  ele.qutamsg = quotedMsgContent; // 否则赋值找到的消息内容
+                }
+              } else {
+                ele.qutamsg = "该消息可能被删除或撤回"; // 否则赋予提示信息
+              }
+            } catch (error) {
+              ele.qutamsg = "该消息内容无法解析";
+            }
+          } else if (ele.msgType === 9) {
+            ele.qutamsg = "该消息可能被删除或撤回"; // 直接赋值
+          }
+        });
+        this.chatList = list;
+      }
+      else {
+        console.log("data.thirdID==>", data.thirdID);
+        return [];
+      }
     },
     setNowSession(item) {
       this.nowSession = item;
@@ -252,7 +257,7 @@ export const useChatStore = defineStore({
       }
     },
     // 退出登录后回显账号
-    setUserInfo(msg){
+    setUserInfo(msg) {
       this.userInfo = msg
     }
   },

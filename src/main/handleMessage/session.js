@@ -15,7 +15,7 @@ async function setSession(item, length) {
   // 复制item对象，避免直接修改传入的对象
   const newItem = Object.assign({}, item)
   // 根据新建项目类型获取相应的ID
-  const thirdID = newItem.groupId || newItem.friendUserId
+  const thirdID = newItem.groupId || newItem.clientTableId
   // 从会话表中根据thirdID获取会话信息
   const { content: sessionArr } = await getSessionFromTable(thirdID)
   // 处理获取的会话信息，确保其为单个对象或null
@@ -32,7 +32,14 @@ async function setSession(item, length) {
         return false
       }
     }
-    sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
+    // 如果是自己发送的消息，不增加未读数
+    if (userId !== newItem.sendUserId) {
+      sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
+    }
+
+
+
+    
     // 如果会话中的时间晚于新消息时间，则不更新会话
     if (sessionObj.sessionTime > (newItem.msgTime || arguments[1] || new Date().getTime())) {
       return false
@@ -57,16 +64,21 @@ async function setSession(item, length) {
 
       sessionPic = groupInfo.groupHeadUrl
       sessionName = groupInfo.groupName
-      console.log('sessionName', sessionName,newItem.groupId)
+      console.log('sessionName', sessionName, newItem.groupId)
       if (userId === newItem.sendUserId) {
         isAddUnreadNum = false
       }
     } else if (newItem.chartType === 0) {
-      const thirdID2 = newItem.friendUserId || newItem.sendUserId
+      const thirdID2 = newItem.clientTableId
       const fiendList = store.get(`fiendList`);
       const fiendInfo = fiendList.flatMap(fiend => fiend.data).find(item => item.userId === thirdID2);
-      sessionPic = fiendInfo.userHeadUrl
-      sessionName = fiendInfo.markName
+      if (fiendInfo) {
+        sessionPic = fiendInfo.userHeadUrl
+        sessionName = fiendInfo.markName
+      }else {
+
+      }
+
     }
     const sqlData = {
       thirdID,
