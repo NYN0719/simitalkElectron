@@ -64,7 +64,7 @@ const sendMsg = async (item) => {
   //   ele.avatar = ele.msgBelong === 1 ? item.userHeadUrl : userInfo.userHeadUrl;
   //   ele.nickName = ele.msgBelong === 1 ? item.markName : userInfo.userName;
   // });
-  chatStore.setChatList({ thirdID: sessionItem.thirdID });
+  chatStore.setChatList({ thirdID: thirdID });
 };
 </script>
 <template>

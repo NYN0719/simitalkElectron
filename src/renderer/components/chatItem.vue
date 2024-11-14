@@ -1,12 +1,12 @@
 <script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { useChatStore } from "@/store/pinia";
 import { chatFormatTimestamp, formatBytes, formatString } from "@/common/utils";
 import { useAsyncData } from "@/api";
 import { getUserInfo, getState } from "@/store";
 const { ipcRenderer } = window.electron;
 const { downloadChatFile, getImageBase64 } = window.api;
-import { ElMessage,ElMessageBox } from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
 const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
 const percentage = ref(0);
@@ -149,7 +149,7 @@ const showCard = async (event, id) => {
     if (userUserInfoObj.resultCode === "200") {
       const userInfoCardObj = {
         show: true,
-        x: userInfo.id != id? event.pageX :event.pageX-300,
+        x: userInfo.id != id ? event.pageX : event.pageX - 300,
         y: event.pageY,
         userInfo: {
           isFriend: false,
@@ -244,19 +244,90 @@ watch(
   { immediate: true } // 立即执行一次
 );
 
-
-const openQuat = (item)=>{
+const openQuat = (item) => {
   ElMessageBox.alert(item, {
-    confirmButtonText: 'OK',
-    closeOnClickModal:true,
-    showClose:false,
-    customClass: 'custom-message-box', // 添加自定义类
-  })
-}
+    confirmButtonText: "OK",
+    closeOnClickModal: true,
+    showClose: false,
+    customClass: "custom-message-box", // 添加自定义类
+  });
+};
+// 视屏播放
+const videoPlayer = ref(null);
+const currentTime = ref(0);
+const duration = ref(0);
+const isPlaying = ref(false);
+const updateProgress = () => {
+  if (videoPlayer.value) {
+    currentTime.value = videoPlayer.value.currentTime;
+  }
+};
+
+const setDuration = () => {
+  if (videoPlayer.value) {
+    duration.value = videoPlayer.value.duration;
+  }
+};
+
+const toggleFullscreen = () => {
+  if (videoPlayer.value) {
+    if (document.fullscreenElement) {
+      exitFullscreen();
+    } else {
+      // 重置视频时间到0
+      videoPlayer.value.currentTime = 0; // 从头开始播放
+      videoPlayer.value
+        .requestFullscreen()
+        .then(() => {
+          videoPlayer.value.classList.add('hide-controls'); // 进入全屏时添加类
+          videoPlayer.value.play(); // 自动播放
+          isPlaying.value = true; // 更新播放状态
+        })
+        .catch((err) => {
+          console.error("Error attempting to enable full-screen mode:", err);
+        });
+    }
+  }
+};
+
+const exitFullscreen = () => {
+  if (document.fullscreenElement) {
+    document.exitFullscreen().then(() => {
+      if (videoPlayer.value) {
+        videoPlayer.value.pause(); // 退出全屏时暂停视频
+        isPlaying.value = false; // 更新播放状态
+      }
+    }).catch((err) => {
+      console.error("Error attempting to exit full-screen mode:", err);
+    });
+  }
+};
+
+const handleClickOutside = (event) => {
+  // 检查是否在全屏模式下，并且点击的目标不在视频元素内
+  if (
+    document.fullscreenElement &&
+    videoPlayer.value &&
+    !videoPlayer.value.contains(event.target)
+  ) {
+    exitFullscreen();
+  }
+};
+
+onMounted(() => {
+  document.addEventListener("click", handleClickOutside);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener("click", handleClickOutside);
+});
 </script>
 <template>
   <div class="chat-item-box">
-    <p class="chat-item-time" v-if="isShowTime && chatItem.msgContent && chatItem.msgType!==11">
+    <p
+      class="chat-item-time"
+      v-if="isShowTime && chatItem.msgContent && chatItem.msgType !== 11"
+    >
       {{ chatFormatTimestamp(chatItem.msgTime) }}
     </p>
     <div v-if="chatItem.msgType === 9" class="chat-item-revoke">
@@ -277,7 +348,9 @@ const openQuat = (item)=>{
         'chat-item': true,
         'chat-item-right': chatItem.msgBelong === 0,
       }"
-      v-else-if="chatItem.msgType !== 9 && chatItem.msgContent && chatItem.msgType!==11"
+      v-else-if="
+        chatItem.msgType !== 9 && chatItem.msgContent && chatItem.msgType !== 11
+      "
     >
       <div class="avatar" @click="showCard($event, chatItem.senderID)">
         <img :src="chatItem.avatar" alt="" />
@@ -320,9 +393,17 @@ const openQuat = (item)=>{
           </div>
           <!--  -->
           <!-- 图片消息 -->
-          <div v-if="chatItem.msgType === 1" style="display: flex;align-items: center;justify-content: center;position: relative;">
+          <div
+            v-if="chatItem.msgType === 1"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              position: relative;
+            "
+          >
             <el-image
-              style="width: 200px; height: 200px;"
+              style="width: 200px; height: 200px"
               :src="fileUrl"
               class="content-img"
               fit="cover"
@@ -339,13 +420,17 @@ const openQuat = (item)=>{
             </el-image>
           </div>
           <!-- 视频消息 autoplay-->
-
-          <video
-            :src="chatItem.fileURL"
-            v-if="chatItem.msgType === 13"
-            controls
-            class="content-video"
-          ></video>
+          <div class="videoItem" v-if="chatItem.msgType === 13" @click="toggleFullscreen">
+            <video
+              ref="videoPlayer"
+              :src="chatItem.fileURL"
+              class="content-video"
+              @loadedmetadata="setDuration"
+              @timeupdate="updateProgress"
+              style="width: 100%"
+            ></video>
+            <div class="playClass"  v-if="!isPlaying"></div>
+          </div>
           <!-- 文件消息 -->
           <div
             class="content-file"
@@ -410,9 +495,9 @@ const openQuat = (item)=>{
               </div>
             </div>
             <div class="content-file-info">
-              <p class="filename">{{ formatString(chatItem.fileName, 20) }}</p>
+              <p class="filename" v-if="chatItem.fileName">{{ formatString(chatItem.fileName, 20) }}</p>
               <p class="filesize" v-if="Number(chatItem.fileSize) > 0">
-                {{ formatBytes(chatItem.fileSize) }}
+                {{ formatBytes(Number(chatItem.fileSize)) }}
               </p>
               <p class="filesize" v-else>
                 {{ chatItem.fileSize }}
@@ -540,13 +625,22 @@ const openQuat = (item)=>{
           <!-- <div class="content-quote" v-if="chatItem.msgType === 11">
             <p class="content-text">群公告 <br />{{ chatItem.groupNotice }}</p>
           </div> -->
-            <!-- 语音通话消息 -->
-            <div class="content-quote" v-if="chatItem.msgType == 16  || chatItem.msgType == 18 || chatItem.msgType == 14">
+          <!-- 语音通话消息 -->
+          <div
+            class="content-quote"
+            v-if="
+              chatItem.msgType == 16 ||
+              chatItem.msgType == 18 ||
+              chatItem.msgType == 14
+            "
+          >
             <p class="content-text">您有新的消息，请前往移动端查看</p>
           </div>
           <!-- 合并转发消息 -->
           <div class="content-quote" v-if="chatItem.msgType == 30">
-            <p class="content-text">您有新的一条合并转发消息，请前往移动端查看</p>
+            <p class="content-text">
+              您有新的一条合并转发消息，请前往移动端查看
+            </p>
           </div>
           <!-- 引用消息 -->
           <div class="content-quote" v-if="chatItem.msgType === 25">
@@ -561,8 +655,8 @@ const openQuat = (item)=>{
           <!-- 文本 -->
           <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
             <div @click="openQuat(chatItem.qutamsg)">
-              <pre style="white-space:normal;">{{
-                `${parsedData.quoteData?.user.userNick || parsedData.quoteData.user.name } : ${chatItem.qutamsg}`
+              <pre style="white-space: normal">{{
+                `${parsedData.quoteData?.user.userNick || parsedData.quoteData.user.name} : ${chatItem.qutamsg}`
               }}</pre>
             </div>
           </div>
@@ -720,10 +814,14 @@ const openQuat = (item)=>{
           >
             <!-- {{ parsedData.quoteData }} -->
             <div>
-              {{  `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
+              {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
             </div>
             <div class="qutaQuatText">
-              <pre v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" style="white-space:normal;" @click="openQuat(parsedData.quoteData.text)">
+              <pre
+                v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
+                style="white-space: normal"
+                @click="openQuat(parsedData.quoteData.text)"
+              >
                 {{ parsedData.quoteData.text }}
               </pre>
               <p v-else>{{ chatItem.qutamsg }}</p>
@@ -906,6 +1004,7 @@ pre {
         .content-video {
           max-width: 100%;
           max-height: 200px;
+          // object-fit: cover;
         }
 
         .content-file {
@@ -1183,7 +1282,7 @@ pre {
   width: 16px;
   height: 16px;
 }
-.error-icon{
+.error-icon {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -1195,37 +1294,51 @@ pre {
   height: 100%;
   background-color: rgba(255, 255, 255, 0.8); /* 可选：添加背景色以提高可读性 */
 }
-.qutaQuatText{
-  p{
+.qutaQuatText {
+  p {
     line-height: 1.5;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      text-overflow: ellipsis; /* 在多行情况下可能不起作用 */
-      white-space: pre-wrap; /* 或者根据需要改为 nowrap */
-      display: -webkit-box; /* 必须设置以使 -webkit-line-clamp 生效 */
-      // width: 95%;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis; /* 在多行情况下可能不起作用 */
+    white-space: pre-wrap; /* 或者根据需要改为 nowrap */
+    display: -webkit-box; /* 必须设置以使 -webkit-line-clamp 生效 */
+    // width: 95%;
   }
 }
-.custom-message-box{
+.custom-message-box {
   white-space: pre-wrap;
   white-space: break-spaces;
- 
- 
 }
-::v-deep .el-message-box{
+::v-deep .el-message-box {
   max-height: 600px !important;
   overflow-y: scroll !important;
 }
+.videoItem {
+  position: relative;
+  cursor: pointer;
+}
+.playClass {
+  width: 0;
+  height: 0;
+  border-top: 10px solid transparent; /* 上边框透明 */
+  border-bottom: 10px solid transparent; /* 下边框透明 */
+  border-left: 15px solid white; /* 左边框为白色，形成三角形 */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
 </style>
 <style>
-.el-message-box__message{
+.el-message-box__message {
   width: 400px !important;
   max-height: 500px !important;
   overflow-y: scroll !important;
 }
- .el-message-box__message p {
-    white-space: pre-wrap !important;
-    white-space: break-spaces !important;
-  }
+.el-message-box__message p {
+  white-space: pre-wrap !important;
+  white-space: break-spaces !important;
+}
 </style>

@@ -191,11 +191,17 @@ function formatBytes(bytes) {
 
 //根据字符串长度判断，超过32个字符，截取前5位和后5位，中间用...代替
 function formatString(str,length) {
-  if (str.length > length) {
-      return str.substring(0, 7) + '...' + str.substring(str.length - 7);
-  } else {
-      return str;
-  }
+  if (typeof str !== 'string') {
+    console.warn('Expected a string, but received:', str);
+    return ''; // 返回空字符串或其他默认值
+}
+
+// 根据字符串长度判断
+if (str.length > length) {
+    return str.substring(0, 5) + '...' + str.substring(str.length - 5);
+} else {
+    return str;
+}
 }
 
 
