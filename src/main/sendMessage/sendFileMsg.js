@@ -8,12 +8,7 @@ import { notifyRenderer } from '../ipcMainEvents'
 
 function getFileMsg(data) {
   const userInfo = store.get(`state.userInfo`)
-  const typeArray = data.messageBody.fileUrl.split('.')
-  const type = typeArray[typeArray.length - 1]
-  const fileUrlArray = data.messageBody.fileUrl.split('/')
-  const fileNameArray = fileUrlArray[fileUrlArray.length - 1]
-  const fileNameArray1 = fileNameArray.split('-')
-  const fileName = fileNameArray1[fileNameArray1.length - 1]
+
   let socketMsg = {
     objectType: 1,
     messageType: data.messageType,
@@ -30,7 +25,7 @@ function getFileMsg(data) {
     },
     messageBody: {
       ...data.messageBody,
-      fileName: `${fileName}+filePath:${data.messageBody.clientMessageId}.${type}`,
+      fileName: data.messageBody.fileName,
     },
   }
   socketMsg.messageBody.fileUrl = data.messageBody.fileUrlCdn;
@@ -40,7 +35,15 @@ function getFileMsg(data) {
   if (data.chartType === 0) {
     socketMsg.friendUserId = data.targetID
   } else if (data.chartType === 1) {
+    const typeArray = data.messageBody.fileUrl.split('.')
+    const type = typeArray[typeArray.length - 1]
+    const fileUrlArray = data.messageBody.fileUrl.split('/')
+    const fileNameArray = fileUrlArray[fileUrlArray.length - 1]
+    const fileNameArray1 = fileNameArray.split('-')
+    const fileName = fileNameArray1[fileNameArray1.length - 1]
+    const newFileName = `${fileName}+filePath:${data.messageBody.clientMessageId}.${type}`
     socketMsg.groupId = data.targetID
+    socketMsg.messageBody.fileName = newFileName
   }
   return socketMsg
 }
