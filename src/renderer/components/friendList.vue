@@ -9,6 +9,7 @@ import { initAgora } from "@/common/utils/basicEngagement";
 import addFriend from "./addFriend.vue";
 import useNowSession from "@/hook/useNowSeesion";
 const { ipcRenderer } = window.electron;
+import { getFriendListAndGroupList } from "@/common/utils/init";
 const { getNowSessionItem } = useNowSession();
 const GROUPTITLEMAP = {
   isMaster: "我拥有的群",
@@ -207,6 +208,12 @@ const updateFriendMarkName = async () => {
   const userFiendListObj = await useAsyncData("userFiendList", fiendListReData);
   friendList.value = userFiendListObj.content.data;
   setState(userFiendListObj.content.data, "fiendList");
+   // 更新 selectedfriend 的状态
+   const updatedSelectedFriend = {
+    ...selectedfriend.value,
+    markName: selectedfriend.value.markName, // 更新备注名称
+  };
+  setState(updatedSelectedFriend, "selectedfriend"); // 存储更新后的 selectedfriend
   sessionList.value.forEach(ele=>{
     if(selectedfriend.value.userId == ele.thirdID){
       ele.sessionName = selectedfriend.value.markName
@@ -279,7 +286,6 @@ const groupListData = computed(() => {
     })
     .filter((group) => group.data.length > 0); // 过滤掉空的数据组
 });
-console.log(groupListData,'12321321')
 const addFriendShow = ref(false);
 function addFriendClick() {
   addFriendShow.value = true;
