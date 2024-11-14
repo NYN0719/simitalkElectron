@@ -30,10 +30,10 @@ async function handleHeBingMessage(msgItem) {
         //chartType=0 私聊
 
         //插入好友消息
-        const insertChatToTableResult = await insertChatToTable(senderID, msgData)
+        const insertChatToTableResult = await insertChatToTable(msgItem.clientTableId, msgData)
         if (insertChatToTableResult.type === 1) {
             //入库成功 渲染页面
-            notifyRenderer('renderChatPage', { targetID: senderID })
+            notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
             callback()
         }
 

@@ -10,7 +10,7 @@ async function handleTextMessage(msgItem) {
   let msgContent = '';
   let data = aesDecrypt(msgItem.messageBody.clientMessageId, msgItem.messageBody.clientMessageContent[0]);
   msgContent = data;
- 
+
   let msgData = {
     clientMsgID: msgItem.messageBody.clientMessageId,
     serverMsgID: msgItem.messageBody.messageId,
@@ -22,17 +22,14 @@ async function handleTextMessage(msgItem) {
     //文本消息内容
     msgContent: msgContent,
   }
-
-  // console.log('---msgData---', msgData)
-
   if (msgItem.chartType === 0) {
     //chartType=0 私聊
 
     //插入好友消息
-    const insertChatToTableResult = await insertChatToTable(senderID, msgData)
+    const insertChatToTableResult = await insertChatToTable(msgItem.clientTableId, msgData)
     if (insertChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage', { targetID: senderID })
+      notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
       callback()
     }
 

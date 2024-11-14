@@ -4,26 +4,26 @@ import { handleReadCallback } from '../socket/readCallback'
 import { notifyRenderer } from '../ipcMainEvents'
 import { downloadFile } from '../utils'
 import { getState } from '../ele-store'
-async function handleImageMessage (msgItem){
+async function handleImageMessage(msgItem) {
   const global = await getState()
   const senderID = msgItem.sendUserId || msgItem.friendUserId
-  let localUrl =''
-  try{
-    localUrl =   await downloadFile(msgItem.messageBody.imageUrl)
-  }catch (e) {
+  let localUrl = ''
+  try {
+    localUrl = await downloadFile(msgItem.messageBody.imageUrl)
+  } catch (e) {
     console.log(e)
   }
-     
+
   if (msgItem.chartType === 0) {
     const msgData = {
-			clientMsgID: msgItem.messageBody.clientMessageId,
-			serverMsgID: msgItem.messageBody.messageId,
-			senderID: senderID,
-			msgBelong: global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
-			msgType: msgItem.messageType,
-			msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
-			msgTime: msgItem.msgTime,
-			msgContent: JSON.stringify({
+      clientMsgID: msgItem.messageBody.clientMessageId,
+      serverMsgID: msgItem.messageBody.messageId,
+      senderID: senderID,
+      msgBelong: global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
+      msgType: msgItem.messageType,
+      msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
+      msgTime: msgItem.msgTime,
+      msgContent: JSON.stringify({
         picOriginalURL: msgItem.messageBody.imageUrl,
         picWidth: msgItem.messageBody.imageWide,
         picHeight: msgItem.messageBody.imageHeight,
@@ -33,25 +33,25 @@ async function handleImageMessage (msgItem){
         thumbHeight: msgItem.messageBody.smallImageHeight,
         localUrl: localUrl,
       }),
-			
-		}
+
+    }
     //插入好友消息
-		const insertChatToTableResult = await insertChatToTable(senderID, msgData)
-    if(insertChatToTableResult.type === 1){
+    const insertChatToTableResult = await insertChatToTable(msgItem.clientTableId, msgData)
+    if (insertChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage',{targetID:senderID})
+      notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
       callback(msgItem)
     }
-  }else if(msgItem.chartType === 1){
+  } else if (msgItem.chartType === 1) {
     const msgData = {
-			clientMsgID: msgItem.messageBody.clientMessageId,
-			serverMsgID: msgItem.messageBody.messageId,
-			senderID: senderID,
-			msgBelong: global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
-			msgType: msgItem.messageType,
-			msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
-			msgTime: msgItem.msgTime,
-			msgContent: JSON.stringify({
+      clientMsgID: msgItem.messageBody.clientMessageId,
+      serverMsgID: msgItem.messageBody.messageId,
+      senderID: senderID,
+      msgBelong: global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
+      msgType: msgItem.messageType,
+      msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
+      msgTime: msgItem.msgTime,
+      msgContent: JSON.stringify({
         picOriginalURL: msgItem.messageBody.imageUrl,
         picWidth: msgItem.messageBody.imageWide,
         picHeight: msgItem.messageBody.imageHeight,
@@ -61,12 +61,12 @@ async function handleImageMessage (msgItem){
         thumbHeight: msgItem.messageBody.smallImageHeight,
         localUrl: localUrl,
       }),
-			callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
+      callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     }
     const insertGroupChatToTableResult = await insertGroupChatToTable(msgItem.groupId, msgData)
-		if(insertGroupChatToTableResult.type === 1){
+    if (insertGroupChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage',{targetID:msgItem.groupId})
+      notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
       callback(msgItem)
     }
   }

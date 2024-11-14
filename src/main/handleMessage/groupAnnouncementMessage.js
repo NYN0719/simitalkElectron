@@ -2,9 +2,9 @@ import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
-async function handleGroupAnnouncementMessage(msgItem){
+async function handleGroupAnnouncementMessage(msgItem) {
   const global = await getState()
-	const senderID = msgItem.sendUserId || msgItem.friendUserId;
+  const senderID = msgItem.sendUserId || msgItem.friendUserId;
   let msgData = {
     clientMsgID: msgItem.messageBody.clientMessageId,
     serverMsgID: msgItem.messageBody.messageId,
@@ -14,29 +14,29 @@ async function handleGroupAnnouncementMessage(msgItem){
     msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
     msgTime: msgItem.msgTime,
     msgContent: JSON.stringify({
-      groupNotice:msgItem.messageBody.groupNotice
+      groupNotice: msgItem.messageBody.groupNotice
     }),
   }
   if (msgItem.chartType === 1) {
-		//chartType=1 群聊
-		msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
-		const insertGroupChatToTableResult = await insertGroupChatToTable(msgItem.groupId, msgData)
-		if(insertGroupChatToTableResult.type === 1){
+    //chartType=1 群聊
+    msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
+    const insertGroupChatToTableResult = await insertGroupChatToTable(msgItem.groupId, msgData)
+    if (insertGroupChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage',{targetID:msgItem.groupId})
+      notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
       callback()
     }
-	}
+  }
 
-	function callback() {
-		const reData = {
-			objectType: 3,
-			chartType: msgItem.chartType,
-			messageId: msgItem.messageBody.messageId,
-		}
-    console.log('callback==reData==>',reData)
-		handleReadCallback(reData)
-	}
+  function callback() {
+    const reData = {
+      objectType: 3,
+      chartType: msgItem.chartType,
+      messageId: msgItem.messageBody.messageId,
+    }
+    console.log('callback==reData==>', reData)
+    handleReadCallback(reData)
+  }
 }
 export {
   handleGroupAnnouncementMessage
