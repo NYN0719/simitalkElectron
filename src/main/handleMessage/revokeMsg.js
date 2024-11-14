@@ -12,7 +12,7 @@ async function handleRevokeMessage(item) {
     const updateObj = await updateChatToTable(targetId, { clientMsgID: clientMessageId, msgType: 9 })
     if (updateObj.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
+      notifyRenderer('renderChatPage', { targetID: item.clientTableId })
       callback()
     }
   } else if (item.chartType === 1) {

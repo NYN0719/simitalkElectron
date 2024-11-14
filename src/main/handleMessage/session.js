@@ -32,7 +32,14 @@ async function setSession(item, length) {
         return false
       }
     }
-    sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
+    // 如果是自己发送的消息，不增加未读数
+    if (userId !== newItem.sendUserId) {
+      sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
+    }
+
+
+
+    
     // 如果会话中的时间晚于新消息时间，则不更新会话
     if (sessionObj.sessionTime > (newItem.msgTime || arguments[1] || new Date().getTime())) {
       return false
@@ -69,7 +76,7 @@ async function setSession(item, length) {
         sessionPic = fiendInfo.userHeadUrl
         sessionName = fiendInfo.markName
       }else {
-        
+
       }
 
     }
