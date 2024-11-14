@@ -126,17 +126,13 @@ export const useChatStore = defineStore({
           //   return item;
           // });
           // await Promise.all(noNikeNamePromises);
-
-          return processedChatList;
         }
+        return processedChatList;
       }
     },
     async setChatList(data) {
       const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
       if (data.thirdID === thirdID) {
-
-
-
         const list = await this.mergeChatList(data); // 合并消息
         console.log('chatList', list)
         // 如果返回的消息类型🈶换行需把*\n转为换行标签
