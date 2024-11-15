@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-11-15 17:06:59
+ * @LastEditTime: 2024-11-15 17:32:07
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -70,7 +70,6 @@ export default function useFile() {
       if (userUploadFileObj.resultCode === "200") {
         fileData.messageBody.uploadState = 2;
         fileData.messageBody.fileUrlCdn = userUploadFileObj.content.fileUrl;
-        uploadFile.value = 2
         sendMessage(fileData);
       } else {
         fileData.messageBody.uploadState = 3
@@ -180,7 +179,6 @@ export default function useFile() {
       return 5;
     }
   };
-
 
   return {
     sendFileVisible,

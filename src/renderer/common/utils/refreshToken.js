@@ -21,7 +21,6 @@ const refreshToken = () => {
         resolve({ type: 0, msg: '刷新token失败' })
       }
     } catch (error) {
-      console.log('刷新失败')
       resolve({ type: 2, msg: '没有网络' })
     }
 

@@ -33,7 +33,7 @@ function refreshToken(time) {
 		if (!ws || (ws?.readyState !== 1 && ws?.readyState !== 0)) {
 			sendRefreshToken({}).then((res) => {
 				if (res.type == 2) {
-					refreshToken()
+					refreshToken(1000)
 				} else {
 					const headers = getHeader({})
 					createWebSocket({ headers })
