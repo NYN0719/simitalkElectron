@@ -281,7 +281,7 @@ const toggleFullscreen = () => {
       videoPlayer.value
         .requestFullscreen()
         .then(() => {
-          videoPlayer.value.classList.add('hide-controls'); // 进入全屏时添加类
+          videoPlayer.value.classList.add("hide-controls"); // 进入全屏时添加类
           videoPlayer.value.play(); // 自动播放
           isPlaying.value = true; // 更新播放状态
           hasPlayedToEnd.value = false; // 重置播放完毕状态
@@ -295,18 +295,21 @@ const toggleFullscreen = () => {
 
 const exitFullscreen = () => {
   if (document.fullscreenElement) {
-    document.exitFullscreen().then(() => {
-      if (videoPlayer.value) {
-        // 退出全屏时检查视频是否播放完
-          videoPlayer.value.pause()
-        if (!hasPlayedToEnd.value) {
-          videoPlayer.value.pause(); // 如果未播放完，暂停视频
+    document
+      .exitFullscreen()
+      .then(() => {
+        if (videoPlayer.value) {
+          // 退出全屏时检查视频是否播放完
+          videoPlayer.value.pause();
+          if (!hasPlayedToEnd.value) {
+            videoPlayer.value.pause(); // 如果未播放完，暂停视频
+          }
+          isPlaying.value = false; // 更新播放状态
         }
-        isPlaying.value = false; // 更新播放状态
-      }
-    }).catch((err) => {
-      console.error("Error attempting to exit full-screen mode:", err);
-    });
+      })
+      .catch((err) => {
+        console.error("Error attempting to exit full-screen mode:", err);
+      });
   }
 };
 
@@ -333,19 +336,16 @@ const handleClickOutside = (event) => {
 onMounted(() => {
   document.addEventListener("click", handleClickOutside);
   if (videoPlayer.value) {
-    videoPlayer.value.addEventListener('ended', handleVideoEnded); // 监听视频结束事件
+    videoPlayer.value.addEventListener("ended", handleVideoEnded); // 监听视频结束事件
   }
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleClickOutside);
   if (videoPlayer.value) {
-    videoPlayer.value.removeEventListener('ended', handleVideoEnded); // 移除事件监听
+    videoPlayer.value.removeEventListener("ended", handleVideoEnded); // 移除事件监听
   }
 });
-
-
-
 </script>
 <template>
   <div class="chat-item-box">
@@ -445,7 +445,11 @@ onBeforeUnmount(() => {
             </el-image>
           </div>
           <!-- 视频消息 autoplay-->
-          <div class="videoItem" v-if="chatItem.msgType === 13" @click="toggleFullscreen">
+          <div
+            class="videoItem"
+            v-if="chatItem.msgType === 13"
+            @click="toggleFullscreen"
+          >
             <video
               ref="videoPlayer"
               :src="chatItem.fileURL"
@@ -454,7 +458,7 @@ onBeforeUnmount(() => {
               @timeupdate="updateProgress"
               style="width: 100%"
             ></video>
-            <div class="playClass"  v-if="!isPlaying"></div>
+            <div class="playClass" v-if="!isPlaying"></div>
           </div>
           <!-- 文件消息 -->
           <div
@@ -520,7 +524,9 @@ onBeforeUnmount(() => {
               </div>
             </div>
             <div class="content-file-info">
-              <p class="filename" v-if="chatItem.fileName">{{ formatString(chatItem.fileName, 20) }}</p>
+              <p class="filename" v-if="chatItem.fileName">
+                {{ formatString(chatItem.fileName, 20) }}
+              </p>
               <p class="filesize" v-if="Number(chatItem.fileSize) > 0">
                 {{ formatBytes(Number(chatItem.fileSize)) }}
               </p>
@@ -529,13 +535,19 @@ onBeforeUnmount(() => {
               </p>
             </div>
           </div>
-          <!-- 文件消息 自己发送 -->
           <div
             class="content-file"
+            style="position: relative;"
             v-if="chatItem.msgType === 5 && chatItem.msgBelong === 0"
             @click="downloadFileFun()"
             v-loading="!chatItem.fileUrlCdn"
           >
+            <div v-if="chatItem.fileState === 1 && !chatItem.fileUrlCdn" class="upload-retry-indicator">
+              <span class="retry-dot"><el-icon><Refresh /></el-icon></span>
+              <!-- 这里可以使用图标或其他样式 -->
+              <span class="retry-text">重新上传</span>
+            </div>
+
             <div class="img-filetype">
               <img
                 v-if="Number(chatItem.fileType) === 0"
@@ -1354,6 +1366,30 @@ pre {
   left: 50%;
   transform: translate(-50%, -50%);
   cursor: pointer;
+}
+.upload-retry-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.8);
+  padding: 5px;
+  border-radius: 5px;
+  margin-bottom: 5px; /* 调整与文件信息的间距 */
+  color: #737373;
+}
+
+.retry-dot {
+  margin-right: 5px; /* 调整图标与文本之间的间距 */
+  // color: red; /* 可以根据需要调整颜色 */
 }
 </style>
 <style>

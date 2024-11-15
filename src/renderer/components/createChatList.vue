@@ -114,14 +114,20 @@ function deleSelectFriend(data, i) {
 }
 // 过滤好友列表
 const filteredList = computed(() => {
-  const searchKeyLower = searkey.value.toLowerCase(); // 将搜索关键字转换为小写
+  // 确保 searkey 已定义并且是字符串
+  const searchKeyLower = (searkey.value || '').toLowerCase(); // 将搜索关键字转换为小写
+  const filterData = (data) => {
+    return data.filter((ele) => {
+      // 确保 markName 和 userNick 是字符串
+      const markName = ele.markName || ''; // 如果未定义则使用空字符串
+      const userNick = ele.userNick || ''; // 如果未定义则使用空字符串
+      return markName.toLowerCase().includes(searchKeyLower) || 
+             userNick.toLowerCase().includes(searchKeyLower);
+    });
+  };
   return friendList.value
     .map((item) => {
-      // 过滤每个 item.data 中的元素
-      const filteredData = item.data.filter((ele) =>
-        ele.markName.toLowerCase().includes(searchKeyLower) || ele.userNick.toLowerCase().includes(searchKeyLower)
-      );
-      // 只返回有匹配数据的项
+      const filteredData = filterData(item.data); // 过滤每个 item.data 中的元素
       return {
         ...item,
         data: filteredData, // 更新 data 为过滤后的结果

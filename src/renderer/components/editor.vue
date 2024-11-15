@@ -146,30 +146,33 @@ const sendContent = async () => {
         editor.value.focus();
 
         // 发送socket消息
-        const imgfile = base64ToFile(messages[i].content, "chatImage.png");
-        let userUploadIOSFileObj = await uploadFile(imgfile);
-
-        if (userUploadIOSFileObj.resultCode === "200") {
-          const sendData = {
-            messageType: 1,
-            chartType: nowSession.value.thirdType,
-            targetID: nowSession.value.thirdID,
-            localUrl: saveData.filePath,
-            messageBody: {
-              clientMessageId,
-              smallImageUrl: userUploadIOSFileObj.content.fileThumbnailUrl,
-              smallImageWide: userUploadIOSFileObj.content.thumbnailFileWidth,
-              smallImageHeight:
-                userUploadIOSFileObj.content.thumbnailFileHeight,
-              imageUrl: userUploadIOSFileObj.content.fileUrl,
-              imageWide: userUploadIOSFileObj.content.fileWidth,
-              imageHeight: userUploadIOSFileObj.content.fileHeight,
-              imageSuffix: userUploadIOSFileObj.content.fileSuffix,
-            },
-          };
-          sendMessage(sendData);
-        } else {
-          console.log("图片上传失败");
+        try {
+          const imgfile = base64ToFile(messages[i].content, "chatImage.png");
+          let userUploadIOSFileObj = await uploadFile(imgfile);
+          if (userUploadIOSFileObj.resultCode === "200") {
+            const sendData = {
+              messageType: 1,
+              chartType: nowSession.value.thirdType,
+              targetID: nowSession.value.thirdID,
+              localUrl: saveData.filePath,
+              messageBody: {
+                clientMessageId,
+                smallImageUrl: userUploadIOSFileObj.content.fileThumbnailUrl,
+                smallImageWide: userUploadIOSFileObj.content.thumbnailFileWidth,
+                smallImageHeight:
+                  userUploadIOSFileObj.content.thumbnailFileHeight,
+                imageUrl: userUploadIOSFileObj.content.fileUrl,
+                imageWide: userUploadIOSFileObj.content.fileWidth,
+                imageHeight: userUploadIOSFileObj.content.fileHeight,
+                imageSuffix: userUploadIOSFileObj.content.fileSuffix,
+              },
+            };
+            sendMessage(sendData);
+          } else {
+            console.log("图片上传失败");
+          }
+        } catch (error) {
+          console.error("上传过程中发生错误:", error);
         }
       } else if (messages[i].type === "text") {
         // 对于文本，使用 innerText
@@ -185,7 +188,7 @@ const sendContent = async () => {
         editor.value.focus();
 
         if (quoteObj.value.ID) {
-          console.log('1')
+          console.log("1");
           // 发送引用消息
           sendQuoteMessage(nowSession.value, messages[i]);
           quoteObj.value = {}; // 清空引用
@@ -272,7 +275,7 @@ function decodeHtml(html) {
 }
 // 处理回车键事件
 const handleKeyDown = (event) => {
-  if (event.key === "Enter" && event.shiftKey ) {
+  if (event.key === "Enter" && event.shiftKey) {
     // 阻止默认行为，防止新的段落创建
     event.preventDefault();
     // 获取当前选区
@@ -289,7 +292,7 @@ const handleKeyDown = (event) => {
     selection.addRange(range);
     return;
   }
-  if (event.key === "Enter"&& !isPinYin) {
+  if (event.key === "Enter" && !isPinYin) {
     // 阻止默认行为
     event.preventDefault();
     sendContent();
