@@ -282,6 +282,7 @@ const toggleFullscreen = () => {
         .requestFullscreen()
         .then(() => {
           videoPlayer.value.classList.add("hide-controls"); // 进入全屏时添加类
+          videoPlayer.value.classList.add("fullscreen-video"); // 添加全屏样式
           videoPlayer.value.play(); // 自动播放
           isPlaying.value = true; // 更新播放状态
           hasPlayedToEnd.value = false; // 重置播放完毕状态
@@ -346,6 +347,7 @@ onBeforeUnmount(() => {
     videoPlayer.value.removeEventListener("ended", handleVideoEnded); // 移除事件监听
   }
 });
+
 </script>
 <template>
   <div class="chat-item-box">
@@ -539,15 +541,14 @@ onBeforeUnmount(() => {
             class="content-file"
             style="position: relative;"
             v-if="chatItem.msgType === 5 && chatItem.msgBelong === 0"
-            @click="downloadFileFun()"
-            v-loading="!chatItem.fileUrlCdn"
+            @click.stop="downloadFileFun()"
+            v-loading="parsedData.uploadState == 1"
           >
-            <div v-if="chatItem.fileState === 1 && !chatItem.fileUrlCdn" class="upload-retry-indicator">
+            <div v-if="parsedData.uploadState == 3" class="upload-retry-indicator" @click.prevent="refreshClick()">
               <span class="retry-dot"><el-icon><Refresh /></el-icon></span>
               <!-- 这里可以使用图标或其他样式 -->
               <span class="retry-text">重新上传</span>
             </div>
-
             <div class="img-filetype">
               <img
                 v-if="Number(chatItem.fileType) === 0"
