@@ -3,8 +3,6 @@ import { ref, computed, getCurrentInstance, watch, nextTick } from "vue";
 import {
   sendMessage,
   insertImageChat,
-  insertFileChat,
-  updateChartItem,
 } from "@/common/utils/ipcRendererEvents";
 import { useChatStore } from "@/store/pinia";
 import { uploadFile, shengWangGetToken } from "@/api";
@@ -25,7 +23,6 @@ const { sendQuoteMessage, quoteObj } = useQuote();
 // 文件hook
 const {
   sendFileVisible,
-  loading,
   fileInput,
   fileMessage,
   progress,
@@ -515,7 +512,7 @@ const parsedData = computed(() => {
       :close-on-click-modal="false"
       class="send-file-dialog"
     >
-      <div v-loading="loading">
+      <div>
         <div class="user-info">
           <img :src="nowSession.sessionPic" alt="" class="user-avatar" />
           <p class="user-nick">{{ nowSession.sessionName }}</p>

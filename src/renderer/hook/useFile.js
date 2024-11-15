@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-11-05 20:05:50
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-11-15 17:06:59
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
  */
@@ -10,9 +10,7 @@
 import { ref, computed } from "vue";
 import {
   sendMessage,
-  insertImageChat,
-  insertFileChat,
-  updateChartItem,
+  insertFileChatSync,
 } from "@/common/utils/ipcRendererEvents";
 import { useChatStore } from "@/store/pinia";
 import { uploadFile } from "@/api";
@@ -23,7 +21,6 @@ import { ElMessage } from "element-plus";
 export default function useFile() {
   const chatStore = useChatStore();
   const sendFileVisible = ref(false);
-  const loading = ref(false);
   const file = ref(null);
   const fileInput = ref(null);
   const fileMessage = ref("");
@@ -32,7 +29,6 @@ export default function useFile() {
     return ref(chatStore.nowSession).value;
   });
   const selectAndSendFile = async () => {
-    loading.value = true;
     if (fileMessage.value) {
       const sendData = {
         messageType: 0,
@@ -44,7 +40,7 @@ export default function useFile() {
     }
     //文件消息入库
     const clientMessageId = messageIdGenerator();
-    const fileDataLocal = {
+    const fileData = {
       messageType: 5,
       chartType: nowSession.value.thirdType,
       targetID: nowSession.value.thirdID,
@@ -53,15 +49,17 @@ export default function useFile() {
         localUrl: file.value.path,
         fileName: file.value.name,
         fileUrl: file.value.path,
+        fileUrlCdn: "", //暂时不使用cdn
         fileType: getFileType(file.value.name),
         fileSuffix: getFileSuffix(file.value.name),
         fileSize: formatBytes(file.value.size),
-        // fileUrlCdn: userUploadFileObj.content.fileUrl,
-        fileUrlCdn: "", //暂时不使用cdn
+        // 1, 上传中, 2, 上传成功, 3, 上传失败
+        uploadState: 1
       },
     };
-    insertFileChat(fileDataLocal);
-    loading.value = false;
+    await insertFileChatSync(fileData);
+    //更新聊天列表
+    chatStore.setChatList({ thirdId: nowSession.value.thirdID })
     sendFileVisible.value = false;
     //上传文件并发送socket消息
     if (fileInput.value) {
@@ -70,36 +68,20 @@ export default function useFile() {
     try {
       let userUploadFileObj = await uploadFile(file.value, updateProgress);
       if (userUploadFileObj.resultCode === "200") {
-        const fileData = {
-          messageType: 5,
-          chartType: nowSession.value.thirdType,
-          targetID: nowSession.value.thirdID,
-          messageBody: {
-            clientMessageId,
-            fileName: file.value.name,
-            fileUrl: file.value.path,
-            fileUrlCdn: userUploadFileObj.content.fileUrl,
-            fileType: getFileType(file.value.name),
-            fileSuffix: getFileSuffix(file.value.name),
-            fileSize: formatBytes(file.value.size),
-          },
-        };
+        fileData.messageBody.uploadState = 2;
+        fileData.messageBody.fileUrlCdn = userUploadFileObj.content.fileUrl;
+        uploadFile.value = 2
         sendMessage(fileData);
-        // fileData.fileUrlCdn = userUploadFileObj.content.fileUrl
       } else {
+        fileData.messageBody.uploadState = 3
+       await insertFileChatSync(fileData);
         ElMessage.error(userUploadFileObj.resultDesc)
-        // console.log(
-        //   "文件上传失败，返回的结果代码:",
-        //   userUploadFileObj.resultCode
-        // );
       }
     } catch (error) {
-        ElMessage.error(error.resultDesc)
-        
-      // 这里可以添加更多的错误处理逻辑，比如提示用户上传失败
+      fileData.messageBody.uploadState = 3
+     await  insertFileChatSync(fileData);
+      ElMessage.error(error.resultDesc)
     }
-
-    loading.value = false;
     fileMessage.value = "";
     file.value = null;
   };
@@ -108,7 +90,6 @@ export default function useFile() {
     setTimeout(() => {
       fileMessage.value = "";
       file.value = null;
-      loading.value = false;
     }, 300);
   };
   const handleFileChange = (event) => {
@@ -200,9 +181,9 @@ export default function useFile() {
     }
   };
 
+
   return {
     sendFileVisible,
-    loading,
     file,
     fileInput,
     fileMessage,

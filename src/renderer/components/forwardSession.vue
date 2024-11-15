@@ -172,12 +172,6 @@ import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 import { ElMessage } from "element-plus";
 import { MessageManager } from "@/common/utils/message";
-import {
-  sendMessage,
-  insertImageChat,
-  insertFileChat,
-  updateSessionobj,
-} from "@/common/utils/ipcRendererEvents";
 const { getImageBase64 } = window.api;
 
 const searkey = ref(""); // 搜索

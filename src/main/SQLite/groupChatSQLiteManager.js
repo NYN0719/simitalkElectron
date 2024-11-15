@@ -1,6 +1,7 @@
 import {
   createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable, clearTable,
-  getLastItemFromTable
+  getLastItemFromTable,
+  insertOrReplaceToTable
 } from './SQLiteUtils'
 
 function groupChatTableName(groupID) {
@@ -102,6 +103,15 @@ async function insertGroupChatToTable(groupID, chatInfo) {
   })
 }
 
+async function insertOrReplaceGruopChatToTable(groupID, data) {
+  try {
+    const result = await insertOrReplaceToTable(groupChatTableName(groupID), data)
+    return result
+  } catch (error) {
+    return error
+  }
+}
+
 /**
  * 从聊天表中删除指定的消息
  * @param {string} groupID 群组的ID，用于生成表格名称
@@ -195,4 +205,4 @@ async function getLastItemGroupChatFromTable(groupID) {
   return data
 }
 
-export { createGroupChatTable, insertGroupChatToTable, deleteGroupChatFromTable, updateGroupChatToTable, getGroupChatFromTable,  clearChatGroup, getGroupChatAllTable,getLastItemGroupChatFromTable }
+export { createGroupChatTable, insertGroupChatToTable, deleteGroupChatFromTable, updateGroupChatToTable, getGroupChatFromTable, clearChatGroup, getGroupChatAllTable, getLastItemGroupChatFromTable, insertOrReplaceGruopChatToTable }

@@ -7,6 +7,7 @@ import {
   updateMultipleDataInTable,
   selectTable,
   clearTable,
+  insertOrReplaceToTable,
   getLastItemFromTable
 } from './SQLiteUtils'
 
@@ -148,6 +149,21 @@ async function updateChatToTable(friendID, chatInfo) {
 }
 
 /**
+ * 将聊天信息插入到对应的表格中。
+ * @param {string} friendID 好友的ID，用于生成表格的名称。
+ * @param {Object} chatInfo 包含聊天信息的对象，必须包含客户端消息ID（clientMsgID）。
+ * 该函数没有返回值
+ */
+async function insertOrReplaceChatToTable(friendID, data) {
+  try {
+    const result = await insertOrReplaceToTable(createTableName(friendID), data)
+    return result
+  } catch (error) {
+    return error
+  }
+}
+
+/**
  * 从聊天表中获取指定消息
  * @param {string} friendID 好友的ID，用于生成表格名称
  * @param {string} msgID 想要获取的消息ID
@@ -199,4 +215,4 @@ async function getLastItemChatFromTable(friendID) {
   return data
 }
 
-export { createChatTable, insertChatToTable, deleteChatFromTable, updateChatToTable, getChatFromTable, getChatAllTable, clearChat, getLastItemChatFromTable }
+export { createChatTable, insertChatToTable, deleteChatFromTable, updateChatToTable, getChatFromTable, getChatAllTable, clearChat, getLastItemChatFromTable, insertOrReplaceChatToTable }

@@ -179,6 +179,7 @@ function insertImageChat(data) {
   ipcRenderer.send("insertImageChat", sendData);
 }
 
+// 异步插入或者更新文件
 function insertFileChat(data) {
   const sendData = {
     messageType: data.messageType,
@@ -190,6 +191,11 @@ function insertFileChat(data) {
   };
   ipcRenderer.send("insertFileChat", sendData);
 }
+// 同步插入或者更新文件
+function insertFileChatSync(data) {
+  ipcRenderer.invoke("insertFileChatSync", data);
+}
+
 
 function changeSessionTable(data) {
   const ipcData = {
@@ -249,6 +255,7 @@ export {
   changeSessionTable,
   insertImageChat,
   insertFileChat,
+  insertFileChatSync,
   deleteChatFromTable,
   updateSessionobj,
   deleteSessionHistory,

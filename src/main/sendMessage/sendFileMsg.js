@@ -1,7 +1,7 @@
 import { store } from '../ele-store'
 import { sendMsg } from '../socket/index.js'
-import { insertChatToTable, updateChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertGroupChatToTable, updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
+import { insertChatToTable, updateChatToTable, insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
+import { insertGroupChatToTable, updateGroupChatToTable, insertOrReplaceGruopChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { updateSessionToTableMain } from '../handleMessage/session'
 import { notifyRenderer } from '../ipcMainEvents'
 
@@ -73,6 +73,19 @@ async function sendFileMsg(data) {
   sendMsg(socketMsg)
 }
 
+/**
+ *  
+ * 插入或者更新文件消息
+ * @param {Object} data
+ * @param {Number} data.chartType 0 单聊 1 群聊
+ * @param {Object} data.messageBody
+ * @param {String} data.messageBody.fileUrl 文件地址
+ * @param {String} data.messageBody.fileName 文件名
+ * @param {String} data.messageBody.fileSize 文件大小
+ * @param {String} data.messageBody.fileType 文件类型
+ * @param {String} data.messageBody.fileSuffix 文件后缀
+ * @param {String} data.messageBody.fileUrlCdn 文件cdn地址
+ *  */
 async function insertFileChat(data) {
   const userInfo = store.get(`state.userInfo`)
   const msgContent = JSON.stringify({
@@ -85,7 +98,8 @@ async function insertFileChat(data) {
     fileIsPay: 0,
     filePayPrice: '',
     filePayCurrency: '',
-    fileUrlCdn: data.messageBody.fileUrlCdn
+    fileUrlCdn: data.messageBody.fileUrlCdn,
+    uploadState: data.messageBody.uploadState
   })
   if (data.chartType === 0) {
     const timestamp = new Date().getTime()
@@ -100,7 +114,7 @@ async function insertFileChat(data) {
       msgContent: msgContent
     }
     //插入好友消息
-    const insertChatToTableResult = await insertChatToTable(data.targetID, msgData)
+    const insertChatToTableResult = await insertOrReplaceChatToTable(data.targetID, msgData)
     if (insertChatToTableResult.type === 1) {
       //入库成功 渲染页面
       notifyRenderer('renderChatPage', { targetID: data.targetID })
@@ -131,7 +145,7 @@ async function insertFileChat(data) {
       msgTime: timestamp,
       msgContent: msgContent
     }
-    const insertGroupChatToTableResult = await insertGroupChatToTable(data.targetID, msgData)
+    const insertGroupChatToTableResult = await insertOrReplaceGruopChatToTable(data.targetID, msgData)
     if (insertGroupChatToTableResult.type === 1) {
       //入库成功 渲染页面
       notifyRenderer('renderChatPage', { targetID: data.targetID })

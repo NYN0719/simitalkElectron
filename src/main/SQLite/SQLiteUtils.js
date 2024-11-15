@@ -49,7 +49,7 @@ function closeDB() {
  * [createTable 创建表]
  * @param  {string} sql sql语句
  */
- function createTable(sql) {
+function createTable(sql) {
   // try {
   //   await new Promise((resolve, reject) => {
   //     db.run(sql, (err) => {
@@ -402,7 +402,7 @@ function insertOrReplaceToTable(tableName, data) {
     db.run(sql, values, function (err) {
       if (err) {
         // 如果有错误，打印错误信息
-        reject(err);
+        reject({ type: 0, msg: err.message });
       } else {
         resolve({ type: 1, msg: "插入成功" });
       }

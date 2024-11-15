@@ -31,11 +31,11 @@ ipcMain.on("sendMessage", (event, arg) => {
     case MESSAGETYPE.FORWARD:
       sendForward(arg);
       break;
-      // 新朋友
+    // 新朋友
     case MESSAGETYPE.NEWFRIEND:
       sendAddFriendMsg(arg);
       break;
-      // 群公告
+    // 群公告
     case MESSAGETYPE.GROUPANNOUNCEMENT:
       sendGroupAnnouncement(arg);
       break;
@@ -44,7 +44,10 @@ ipcMain.on("sendMessage", (event, arg) => {
 ipcMain.on("insertImageChat", (event, arg) => {
   insertImageChat(arg);
 });
-ipcMain.on("insertFileChat", (event, arg) => {
-  insertFileChat(arg);
+ipcMain.on("insertFileChat", async (event, arg) => {
+  await insertFileChat(arg);
 });
+ipcMain.on("insertFileChatSync", (event, arg) => {
+
+})
 export default {};
