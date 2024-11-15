@@ -48,7 +48,7 @@ watch(
 );
 watch(nowSession, async (newValue, oldValue) => {
   // sessionGG();
-  moredrawer.value = false;
+  // moredrawer.value = false;
   forwardSessionContent.value = {};
   if (JSON.stringify(newValue) === "{}") {
     return false;
@@ -144,6 +144,7 @@ const showMore = async () => {
   };
 
   searchGroupName.value = ""; // 清空筛选条件的值
+ 
   const userInfo = await getUserInfo();
   userInfoMsg.value = userInfo;
   // 先判断群聊还是单聊，然后根据thirdID从store中获取fiendList或者groupList信息
@@ -297,7 +298,8 @@ async function announcementClick (val,item) {
 const filteredList = computed(() => {
   if (nowSession.value.thirdType === 1) {
     return moredrawerObj.value.userList?.filter((item) => {
-      return item.userNick
+      return item.userMarkName?.toLowerCase()
+      .includes(searchGroupName.value.toLowerCase()) || item.userNick
         .toLowerCase()
         .includes(searchGroupName.value.toLowerCase());
     });
@@ -336,6 +338,7 @@ const calculateEffectiveLength = (str) => {
 const updateFriendMarkName = async () => {
   if (newGroupName.value.trim() === "") {
     ElMessage.error("输入不能为空");
+    inputMarkName.value = false;
   } else if (currentLength.value > 36) {
     ElMessage.error("总计不能超过36个字符");
   } else {
@@ -487,6 +490,15 @@ const deleteGrounp = () => {
     getFriendListAndGroupList();
   });
 };
+// const moredrawerClocse = ref(false)
+const moredrawerClocse = ()=>{
+  if(!newGroupName.value){
+    return moredrawer.value = true
+  }else{
+    moredrawer.value = false
+    typeShow.value = false
+  }
+}
 // const deleFriend  = async() =>{
 //   const userInfo = await getUserInfo();
 //   ElMessageBox.confirm("您确定要删除好友嘛", {
@@ -508,6 +520,11 @@ const deleteGrounp = () => {
 //     getFriendListAndGroupList();
 //   });
 // }
+const handleClose = ()=>{
+  if(newGroupName.value){
+    moredrawer.value = false
+  }
+}
 </script>
 <template>
   <div class="homemain">
@@ -596,7 +613,7 @@ const deleteGrounp = () => {
       size="300px"
       :show-close="false"
       :with-header="false"
-      @close="typeShow = false"
+      @close="handleClose"
     >
       <div class="moredrawer" v-if="!groupDetails">
         <div class="moredrawer-input">
