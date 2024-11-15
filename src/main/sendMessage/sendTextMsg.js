@@ -27,8 +27,6 @@ async function sendTextMsg(data) {
     if (insertChatToTableResult.type === 1) {
       //入库成功 渲染页面
       notifyRenderer('renderChatPage', { targetID: data.targetID })
-    } else {
-
     }
 
     const socketMsg = {

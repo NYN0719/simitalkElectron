@@ -3,68 +3,68 @@ import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { notifyRenderer } from '../ipcMainEvents'
 import { setSession } from '../handleMessage/session'
 import { sendMsg } from '../socket/index.js'
-async function sendRevokeMsg(data){
+import { sendSessionData } from '../handleMessage/session.js'
+async function sendRevokeMsg(data) {
   let sessionItem;
   const timestamp = new Date().getTime()
-  if(data.chartType === 0){
+  if (data.chartType === 0) {
     const targetId = data.targetID;
     const updateData = {
-      clientMsgID:data.chatData.clientMsgID,
-      msgType:data.messageType,
+      clientMsgID: data.chatData.clientMsgID,
+      msgType: data.messageType,
     }
-    if(data.chatData.msgType === 0){
+    if (data.chatData.msgType === 0) {
       updateData.msgState = 4
     }
-    const updateObj = await updateChatToTable(targetId,updateData)
-    if(updateObj.type === 1){
+    const updateObj = await updateChatToTable(targetId, updateData)
+    if (updateObj.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage',{targetID:targetId})
+      notifyRenderer('renderChatPage', { targetID: targetId })
     }
 
     sessionItem = {
-      messageType:data.messageType,
-      chartType:0,
-      objectType:2,
-      friendUserId:targetId,
+      messageType: data.messageType,
+      chartType: 0,
+      objectType: 2,
+      friendUserId: targetId,
       msgTime: timestamp,
-      messageBody:{
-        clientMessageId:data.msgID,
-        withdrawMessageId:data.chatData.clientMsgID,
-        withdrawTime:data.chatData.msgTime,
+      messageBody: {
+        clientMessageId: data.msgID,
+        withdrawMessageId: data.chatData.clientMsgID,
+        withdrawTime: data.chatData.msgTime,
       }
     }
 
 
 
-  }else if(data.chartType === 1){
+  } else if (data.chartType === 1) {
     const targetId = data.targetID;
     const updateData = {
-      clientMsgID:data.chatData.clientMsgID,
-      msgType:data.messageType,
+      clientMsgID: data.chatData.clientMsgID,
+      msgType: data.messageType,
     }
-    if(data.chatData.msgType === 0){
+    if (data.chatData.msgType === 0) {
       updateData.msgState = 4
     }
     const updateObj = await updateGroupChatToTable(targetId, updateData)
-    if(updateObj.type === 1){
+    if (updateObj.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage',{targetID:targetId})
+      notifyRenderer('renderChatPage', { targetID: targetId })
     }
-
-    sessionItem = {
-      messageType:data.messageType,
-      chartType:1,
-      objectType:2,
-      groupId:targetId,
-      msgTime: timestamp,
-      messageBody:{
-        clientMessageId:data.msgID,
-        withdrawMessageId:data.chatData.clientMsgID,
-        withdrawTime:data.chatData.msgTime,
-      }
-    }
+    // sessionItem = {
+    //   messageType: data.messageType,
+    //   chartType: 1,
+    //   objectType: 2,
+    //   groupId: targetId,
+    //   msgTime: timestamp,
+    //   messageBody: {
+    //     clientMessageId: data.msgID,
+    //     withdrawMessageId: data.chatData.clientMsgID,
+    //     withdrawTime: data.chatData.msgTime,
+    //   }
+    // }
   }
-  setSession(sessionItem)
+  sendSessionData()
   sendMsg(sessionItem)
 }
 

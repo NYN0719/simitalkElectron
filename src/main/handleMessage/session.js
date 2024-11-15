@@ -1,6 +1,4 @@
 import { getSessionFromTable, insertSessionToTable, updateSessionToTable, getSessionTable, insertOrReplaceSessionToTable } from '../SQLite/sessionSQLiteManager'
-import { MESSAGETYPE } from '../constant'
-import { aesDecrypt } from '../utils'
 import { notifyRenderer, getGroupInfo } from '../ipcMainEvents'
 import { store } from '../ele-store'
 import { getSessionContent } from "../utils"
@@ -74,7 +72,7 @@ async function setSession(item, length) {
       if (fiendInfo) {
         sessionPic = fiendInfo.userHeadUrl
         sessionName = fiendInfo.markName
-      } 
+      }
       if (userId === newItem.sendUserId) {
         isAddUnreadNum = false
       }
@@ -97,7 +95,6 @@ async function setSession(item, length) {
       return ({ type: 1 })
     }
   }
-
 }
 
 async function sendSessionData() {

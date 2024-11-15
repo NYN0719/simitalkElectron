@@ -304,4 +304,4 @@ function getSessionContent(item) {
       return '[新消息]'
   }
 }
-export { getRequestString, aesEncrypt, aesDecrypt, isInGroup, downloadFile, saveImageByBase64, openFile, getHeader, getSessionContent ,handleMsg}
+export { getRequestString, aesEncrypt, aesDecrypt, isInGroup, downloadFile, saveImageByBase64, openFile, getHeader, getSessionContent }

@@ -2,7 +2,7 @@
 import { store } from '../ele-store'
 import { getRequestString, getHeader } from '../utils'
 import { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, telMessage } from '../handleMessage'
-import { sendSessionData } from '../handleMessage/session'
+// import { sendSessionData } from '../handleMessage/session'
 import { OBJECTTYPE } from '../constant'
 import { sendRefreshToken, notifyRenderer } from '../ipcMainEvents'
 import changeMsgState from '../handleMessage/changeMsgState'
