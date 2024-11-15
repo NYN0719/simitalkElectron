@@ -552,11 +552,11 @@ onBeforeUnmount(() => {
               class="upload-retry-indicator"
               @click.stop="refreshClick(chatItem)"
             >
-              <span class="retry-dot"
+              <!-- <span class="retry-dot"
                 ><el-icon><Refresh /></el-icon
-              ></span>
+              ></span> -->
               <!-- 这里可以使用图标或其他样式 -->
-              <span class="retry-text">重新上传</span>
+              <span class="retry-text">上传失败</span>
             </div>
             <div class="img-filetype">
               <img
