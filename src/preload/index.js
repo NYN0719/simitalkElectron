@@ -16,6 +16,8 @@ const api = {
     },
     readFiles: () => clipboard.readBuffer('application/x-moz-file').toString().split('\n')
   },
+
+  readFile: (url) => ipcRenderer.invoke('read-file',url),
   downloadFile: (url) => ipcRenderer.invoke('download-file', url),
   saveImageByBase64: (base64) => ipcRenderer.invoke('save-image-by-base64', base64),
   downloadChatFile: (item) => ipcRenderer.invoke('download-chat-file', item),

@@ -3,6 +3,7 @@ import { ref, computed, getCurrentInstance, watch, nextTick } from "vue";
 import {
   sendMessage,
   insertImageChat,
+  insertFileChatSync,
 } from "@/common/utils/ipcRendererEvents";
 import { useChatStore } from "@/store/pinia";
 import { uploadFile, shengWangGetToken } from "@/api";

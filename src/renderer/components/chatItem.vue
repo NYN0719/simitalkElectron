@@ -2,8 +2,9 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { useChatStore } from "@/store/pinia";
 import { chatFormatTimestamp, formatBytes, formatString } from "@/common/utils";
-import { useAsyncData } from "@/api";
+import { useAsyncData, uploadFile } from "@/api";
 import { getUserInfo, getState } from "@/store";
+
 const { ipcRenderer } = window.electron;
 const { downloadChatFile, getImageBase64 } = window.api;
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -70,8 +71,19 @@ const showMore = () => {
   }
 };
 
-const refreshClick = (item) => {
-  console.log("refreshClick", item);
+const refreshClick = async (item) => {
+  const msgContent = JSON.parse(item.msgContent);
+  console.log(msgContent);
+  const result = await window.api.readFile(msgContent.fileURL);
+  const { code, data } = result;
+  
+  if (code == 200) {
+    const blob = new Blob([data], { type: "application/octet-stream" }); // 创建 Blob 对象
+    const file = new File([blob], msgContent.fileName); // 创建 File 对象
+    let userUploadFileObj = await uploadFile(file);
+  }else {
+
+  }
 };
 
 //右键增强菜单
