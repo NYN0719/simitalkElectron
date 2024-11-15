@@ -278,7 +278,7 @@ function getSessionContent(item) {
     case MESSAGETYPE.EXITGROUP:
       return '[成员退出群]'
     case MESSAGETYPE.REVOKE:
-      console.log('get---- revoke:', item)
+      // console.log('get---- revoke:', item)
       return '[撤回了一条消息]'
     case MESSAGETYPE.GROUPANNOUNCEMENT:
       return '[群公告]'
