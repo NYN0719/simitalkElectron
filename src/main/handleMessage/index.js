@@ -184,10 +184,14 @@ async function handleChatRevokeMessage(chatObj) {
   }
   chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
   chatObj.messageType = Number(chatObj.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
-
+  if (chatObj.chartType === 0) {
+    if (!chatObj.clientTableId) {
+      chatObj.clientTableId = Number(chatObj.sendUserId || chatObj.friendUserId)
+    }
+  }
   await identifyMessageType(chatObj)
   //处理会话消息
-  const setSessionObj = await setSession(chatObj)
+  await setSession(chatObj)
 }
 
 /**

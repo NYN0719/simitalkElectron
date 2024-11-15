@@ -259,8 +259,7 @@ function openFile(event, filePath) {
 
 
 
-function handleMsg(item) {
-  // console.log('handleMsg:', item)
+function getSessionContent(item) {
   switch (item.msgType) {
     case MESSAGETYPE.TEXT:
       return item.msgContent
@@ -279,6 +278,7 @@ function handleMsg(item) {
     case MESSAGETYPE.EXITGROUP:
       return '[成员退出群]'
     case MESSAGETYPE.REVOKE:
+      console.log('get---- revoke:', item)
       return '[撤回了一条消息]'
     case MESSAGETYPE.GROUPANNOUNCEMENT:
       return '[群公告]'
@@ -293,6 +293,7 @@ function handleMsg(item) {
     case MESSAGETYPE.GROUPAVATAR:
       return '[群头像变更]'
     case MESSAGETYPE.QUOTE:
+
       return '[引用消息]'
     case MESSAGETYPE.ARTICLE:
       return '[文章消息]'
@@ -303,7 +304,4 @@ function handleMsg(item) {
       return '[新消息]'
   }
 }
-function getSessionContent(message) {
-  return handleMsg(message)
-}
-export { getRequestString, aesEncrypt, aesDecrypt, isInGroup, downloadFile, saveImageByBase64, openFile, getHeader, getSessionContent }
+export { getRequestString, aesEncrypt, aesDecrypt, isInGroup, downloadFile, saveImageByBase64, openFile, getHeader, getSessionContent ,handleMsg}

@@ -3,6 +3,7 @@ import { MESSAGETYPE } from '../constant'
 import { aesDecrypt } from '../utils'
 import { notifyRenderer, getGroupInfo } from '../ipcMainEvents'
 import { store } from '../ele-store'
+import { getSessionContent } from "../utils"
 const userId = store.get(`state.userInfo.id`)
 /**
  * 设置会话信息。
@@ -27,25 +28,24 @@ async function setSession(item, length) {
   // 如果存在会话对象，更新会话信息
   if (sessionObj) {
     if (newItem.messageType === 9) {
-      isAddUnreadNum = false
-      if (sessionObj.sessionTime > newItem.messageBody.withdrawTime) {
-        return false
-      }
+      // 这个无用
+      // isAddUnreadNum = false
+      // 如果当前的会话时间晚于撤回消息的时间，则不更新会话
+      // if (sessionObj.sessionTime > newItem.messageBody.withdrawTime) {
+      //   return false
+      // }
     }
     // 如果是自己发送的消息，不增加未读数
     if (userId !== newItem.sendUserId) {
       sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
     }
 
-
-
-    
     // 如果会话中的时间晚于新消息时间，则不更新会话
     if (sessionObj.sessionTime > (newItem.msgTime || arguments[1] || new Date().getTime())) {
       return false
     }
     // 更新会话图片、名称、内容、时间和未读数
-    sessionObj.sessionContent = handleMsg(newItem)
+    sessionObj.sessionContent = getSessionContent(newItem)
     sessionObj.sessionTime = newItem.msgTime || arguments[1] || new Date().getTime()
     // 将更新后的会话对象写回会话表
     const updataObj = await updateSessionToTable(sessionObj)
@@ -64,7 +64,6 @@ async function setSession(item, length) {
 
       sessionPic = groupInfo.groupHeadUrl
       sessionName = groupInfo.groupName
-      console.log('sessionName', sessionName, newItem.groupId)
       if (userId === newItem.sendUserId) {
         isAddUnreadNum = false
       }
@@ -75,10 +74,10 @@ async function setSession(item, length) {
       if (fiendInfo) {
         sessionPic = fiendInfo.userHeadUrl
         sessionName = fiendInfo.markName
-      }else {
-
+      } 
+      if (userId === newItem.sendUserId) {
+        isAddUnreadNum = false
       }
-
     }
     const sqlData = {
       thirdID,
@@ -86,7 +85,7 @@ async function setSession(item, length) {
       sessionPic,
       sessionName,
       isTop: 0,
-      sessionContent: handleMsg(newItem),
+      sessionContent: getSessionContent(newItem),
       sessionTime: newItem.msgTime || arguments[1] || new Date().getTime(),
       unreadNum: isAddUnreadNum ? addLength : 0,
       show: 0
@@ -99,53 +98,6 @@ async function setSession(item, length) {
     }
   }
 
-}
-
-function handleMsg(item) {
-  switch (item.messageType) {
-    case MESSAGETYPE.TEXT:
-      return aesDecrypt(item.messageBody.clientMessageId, item.messageBody.clientMessageContent[0])
-    case MESSAGETYPE.IMAGE:
-      return '[图片]'
-    case MESSAGETYPE.VOICE:
-      return '[语音]'
-    case MESSAGETYPE.RED_PACKET:
-      return '[红包]'
-    case MESSAGETYPE.FILE:
-      return '[文件]'
-    case MESSAGETYPE.ADDGROUP:
-      return '[新成员]'
-    case MESSAGETYPE.CARD:
-      return '[名片]'
-    case MESSAGETYPE.EXITGROUP:
-      return '[成员退出群]'
-    case MESSAGETYPE.REVOKE:
-      return '[撤回了一条消息]'
-    case MESSAGETYPE.GROUPANNOUNCEMENT:
-      return '[群公告]'
-    case MESSAGETYPE.VIDEO:
-      return '[视频]'
-    case MESSAGETYPE.VOICECALL:
-      return '[语音通话]'
-    case MESSAGETYPE.CHANGEDBAN:
-      return '[群消息权限变更]'
-    case MESSAGETYPE.ADMINSPEAKS:
-      return '[语音消息]'
-    case MESSAGETYPE.GROUPAVATAR:
-      return '[群头像变更]'
-    case MESSAGETYPE.QUOTE:
-      return '[引用消息]'
-    case MESSAGETYPE.ARTICLE:
-      return '[文章消息]'
-    case MESSAGETYPE.FORWARD:
-      return '[合并转发消息]'
-    // case 130:
-    //   console.log(`setSession switch 130:${item.messageType}`)
-
-    default:
-      console.log(`setSession switch default:${item.messageType}`)
-      return '[新消息]'
-  }
 }
 
 async function sendSessionData() {
