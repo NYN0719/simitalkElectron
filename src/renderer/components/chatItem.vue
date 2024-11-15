@@ -70,6 +70,10 @@ const showMore = () => {
   }
 };
 
+const refreshClick = (item) => {
+  console.log("refreshClick", item);
+};
+
 //右键增强菜单
 const showMenu = (event, item) => {
   chatStore.setChatItem(item);
@@ -347,7 +351,6 @@ onBeforeUnmount(() => {
     videoPlayer.value.removeEventListener("ended", handleVideoEnded); // 移除事件监听
   }
 });
-
 </script>
 <template>
   <div class="chat-item-box">
@@ -539,13 +542,19 @@ onBeforeUnmount(() => {
           </div>
           <div
             class="content-file"
-            style="position: relative;"
+            style="position: relative"
             v-if="chatItem.msgType === 5 && chatItem.msgBelong === 0"
             @click.stop="downloadFileFun()"
             v-loading="parsedData.uploadState == 1"
           >
-            <div v-if="parsedData.uploadState == 3" class="upload-retry-indicator" @click.prevent="refreshClick()">
-              <span class="retry-dot"><el-icon><Refresh /></el-icon></span>
+            <div
+              v-if="parsedData.uploadState == 3"
+              class="upload-retry-indicator"
+              @click.stop="refreshClick(chatItem)"
+            >
+              <span class="retry-dot"
+                ><el-icon><Refresh /></el-icon
+              ></span>
               <!-- 这里可以使用图标或其他样式 -->
               <span class="retry-text">重新上传</span>
             </div>
