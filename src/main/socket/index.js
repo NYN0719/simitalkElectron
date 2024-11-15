@@ -117,7 +117,7 @@ function online() {
 		groupList: [],
 		messageBody: {},
 		sortType: 'all', //desc-降序，asc-升序,all-全部
-		requestVersion: 2
+		requestVersion: 1
 	}
 	sendMsg(data)
 }
@@ -203,7 +203,7 @@ function handleMessage(messageString) {
 function sendMsg(data) {
 	if (isWebSocketConnected()) {
 		const requestString = getRequestString(data)
-		console.log('---sendMsg---',requestString)
+		// console.log('---sendMsg---',requestString)
 		ws.send(requestString)
 	} else {
 		console.log('WebSocket is not connected.')
