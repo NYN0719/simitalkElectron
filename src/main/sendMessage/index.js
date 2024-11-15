@@ -44,10 +44,10 @@ ipcMain.on("sendMessage", (event, arg) => {
 ipcMain.on("insertImageChat", (event, arg) => {
   insertImageChat(arg);
 });
-ipcMain.on("insertFileChat", async (event, arg) => {
-  await insertFileChat(arg);
+ipcMain.on("insertFileChat", (event, arg) => {
+  insertFileChat(arg);
 });
-ipcMain.on("insertFileChatSync", (event, arg) => {
-
+ipcMain.handle("insertFileChatSync", async (event, arg) => {
+  await insertFileChat(arg);
 })
 export default {};
