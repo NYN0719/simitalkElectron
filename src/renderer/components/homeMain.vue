@@ -53,7 +53,6 @@ watch(nowSession, async (newValue, oldValue) => {
   if (JSON.stringify(newValue) === "{}") {
     return false;
   }
-  // chatStore.setChatList({ thirdID: newValue.thirdID });
 });
 
 //窗口可拖动

@@ -3,15 +3,15 @@
     <el-dialog
       :model-value="forwardSessionShow"
       width="600px"
-      style="border-radius: 15px"
       center
+      style="border-radius: 15px"
       :show-close="false"
       @close="cancle"
     >
       <div class="content" v-loading="pageLoading">
         <div class="contentFrientList">
           <el-input v-model="searkey" placeholder="搜索"> </el-input>
-          <div class="frientListArr">
+          <div class="frientListArr" :style="{height:forwardSessionContent.msgType?'450px':'300px'}">
             <div
               class="contentList"
               v-for="(item, index) in filteredList"
@@ -376,7 +376,7 @@ const submit = async () => {
 
 .content {
   display: flex;
-  min-height: 350px;
+  // min-height: 350px;
 }
 
 .contentFrientList {
@@ -443,7 +443,8 @@ const submit = async () => {
 }
 
 .frientListArr {
-  max-height: 400px;
+  height: 350px;
+  // max-height: 350px;
   overflow-x: hidden;
   overflow-y: scroll;
 }

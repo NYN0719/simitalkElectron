@@ -257,6 +257,8 @@ const videoPlayer = ref(null);
 const currentTime = ref(0);
 const duration = ref(0);
 const isPlaying = ref(false);
+const hasPlayedToEnd = ref(false); // 新增状态，标记视频是否播放完
+
 const updateProgress = () => {
   if (videoPlayer.value) {
     currentTime.value = videoPlayer.value.currentTime;
@@ -282,6 +284,7 @@ const toggleFullscreen = () => {
           videoPlayer.value.classList.add('hide-controls'); // 进入全屏时添加类
           videoPlayer.value.play(); // 自动播放
           isPlaying.value = true; // 更新播放状态
+          hasPlayedToEnd.value = false; // 重置播放完毕状态
         })
         .catch((err) => {
           console.error("Error attempting to enable full-screen mode:", err);
@@ -294,12 +297,25 @@ const exitFullscreen = () => {
   if (document.fullscreenElement) {
     document.exitFullscreen().then(() => {
       if (videoPlayer.value) {
-        videoPlayer.value.pause(); // 退出全屏时暂停视频
+        // 退出全屏时检查视频是否播放完
+          videoPlayer.value.pause()
+        if (!hasPlayedToEnd.value) {
+          videoPlayer.value.pause(); // 如果未播放完，暂停视频
+        }
         isPlaying.value = false; // 更新播放状态
       }
     }).catch((err) => {
       console.error("Error attempting to exit full-screen mode:", err);
     });
+  }
+};
+
+// 监听视频播放结束事件
+const handleVideoEnded = () => {
+  hasPlayedToEnd.value = true; // 标记视频已播放完
+  if (videoPlayer.value) {
+    videoPlayer.value.pause(); // 播放完后暂停视频
+    isPlaying.value = false; // 更新播放状态
   }
 };
 
@@ -316,11 +332,20 @@ const handleClickOutside = (event) => {
 
 onMounted(() => {
   document.addEventListener("click", handleClickOutside);
+  if (videoPlayer.value) {
+    videoPlayer.value.addEventListener('ended', handleVideoEnded); // 监听视频结束事件
+  }
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleClickOutside);
+  if (videoPlayer.value) {
+    videoPlayer.value.removeEventListener('ended', handleVideoEnded); // 移除事件监听
+  }
 });
+
+
+
 </script>
 <template>
   <div class="chat-item-box">

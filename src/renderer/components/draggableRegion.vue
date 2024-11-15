@@ -34,8 +34,12 @@ getVersion();
 const navInd = computed(() => {
   return ref(chatStore.navInd).value;
 });
+const nowSession = computed(() => {
+  return ref(chatStore.nowSession).value;
+});
 const toggleNav = (ind) => {
   chatStore.setNavInd(ind);
+  chatStore.setChatList({thirdID:nowSession.value.thirdID})
 };
 
 const friendReqNum = computed(() => {

@@ -8,6 +8,7 @@ import { ElMessage } from "element-plus";
 import { initAgora } from "@/common/utils/basicEngagement";
 import addFriend from "./addFriend.vue";
 import useNowSession from "@/hook/useNowSeesion";
+import { changeSessionTable,updateSessionobj} from "@/common/utils/ipcRendererEvents";
 const { ipcRenderer } = window.electron;
 import { getFriendListAndGroupList } from "@/common/utils/init";
 const { getNowSessionItem } = useNowSession();
@@ -220,6 +221,8 @@ const updateFriendMarkName = async () => {
       chatStore.setNowSession(ele)
     }
   })
+  nowSession.value.sessionName = selectedfriend.value.markName
+  updateSessionobj(nowSession.value);
   chatStore.setSessionList(sessionList.value)
 };
 function copyOrderNumber(val) {
