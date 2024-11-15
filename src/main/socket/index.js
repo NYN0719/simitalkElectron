@@ -203,7 +203,7 @@ function handleMessage(messageString) {
 function sendMsg(data) {
 	if (isWebSocketConnected()) {
 		const requestString = getRequestString(data)
-		console.log('---sendMsg---',requestString)
+		// console.log('---sendMsg---',requestString)
 		ws.send(requestString)
 	} else {
 		console.log('WebSocket is not connected.')
