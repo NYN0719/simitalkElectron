@@ -248,17 +248,17 @@ const handleImageError = () => {
   isloading.value = false;
 };
 // 监听 chatItem.localUrl 的变化
-// watch(
-//   () => props.chatItem.localUrl,
-//   async (newUrl) => {
-//     isloading.value = true;
-//     fileUrl.value = await getUrl(newUrl);
-//     if (fileUrl.value) {
-//       isloading.value = false;
-//     }
-//   },
-//   { immediate: true } // 立即执行一次
-// );
+watch(
+  () => props.chatItem.localUrl,
+  async (newUrl) => {
+    isloading.value = true;
+    fileUrl.value = await getUrl(newUrl);
+    if (fileUrl.value) {
+      isloading.value = false;
+    }
+  },
+  { immediate: true } // 立即执行一次
+);
 
 const openQuat = (item) => {
   ElMessageBox.alert(item, {
