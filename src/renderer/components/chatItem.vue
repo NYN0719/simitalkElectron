@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
+import { ref, computed, watch, nextTick } from "vue";
 import { useChatStore } from "@/store/pinia";
 import { chatFormatTimestamp, formatBytes, formatString } from "@/common/utils";
 import { useAsyncData, uploadFile } from "@/api";
@@ -76,13 +76,12 @@ const refreshClick = async (item) => {
   console.log(msgContent);
   const result = await window.api.readFile(msgContent.fileURL);
   const { code, data } = result;
-  
+
   if (code == 200) {
     const blob = new Blob([data], { type: "application/octet-stream" }); // 创建 Blob 对象
     const file = new File([blob], msgContent.fileName); // 创建 File 对象
     let userUploadFileObj = await uploadFile(file);
-  }else {
-
+  } else {
   }
 };
 
@@ -286,83 +285,31 @@ const setDuration = () => {
     duration.value = videoPlayer.value.duration;
   }
 };
-
+const videoModel = ref(false);
 const toggleFullscreen = () => {
-  if (videoPlayer.value) {
-    if (document.fullscreenElement) {
-      exitFullscreen();
-    } else {
-      // 重置视频时间到0
-      videoPlayer.value.currentTime = 0; // 从头开始播放
-      videoPlayer.value
-        .requestFullscreen()
-        .then(() => {
-          videoPlayer.value.classList.add("hide-controls"); // 进入全屏时添加类
-          videoPlayer.value.classList.add("fullscreen-video"); // 添加全屏样式
-          videoPlayer.value.play(); // 自动播放
-          isPlaying.value = true; // 更新播放状态
-          hasPlayedToEnd.value = false; // 重置播放完毕状态
-        })
-        .catch((err) => {
-          console.error("Error attempting to enable full-screen mode:", err);
-        });
+  videoModel.value = true; // 打开弹框
+  nextTick(() => {
+    if (videoPlayer.value) {
+      videoPlayer.value.play(); // 自动播放
+      isPlaying.value = true; // 更新播放状态
     }
-  }
+  });
 };
 
-const exitFullscreen = () => {
-  if (document.fullscreenElement) {
-    document
-      .exitFullscreen()
-      .then(() => {
-        if (videoPlayer.value) {
-          // 退出全屏时检查视频是否播放完
-          videoPlayer.value.pause();
-          if (!hasPlayedToEnd.value) {
-            videoPlayer.value.pause(); // 如果未播放完，暂停视频
-          }
-          isPlaying.value = false; // 更新播放状态
-        }
-      })
-      .catch((err) => {
-        console.error("Error attempting to exit full-screen mode:", err);
-      });
-  }
-};
-
-// 监听视频播放结束事件
-const handleVideoEnded = () => {
-  hasPlayedToEnd.value = true; // 标记视频已播放完
+// const handleClose = (done) => {
+//   if (videoPlayer.value) {
+//     videoPlayer.value.pause(); // 暂停视频
+//     videoPlayer.value.currentTime = 0; // 可选：重置视频时间到0
+//     isPlaying.value = false; // 更新播放状态
+//   }
+//   done(); // 关闭弹框
+// };
+const playVideo = () => {
   if (videoPlayer.value) {
-    videoPlayer.value.pause(); // 播放完后暂停视频
-    isPlaying.value = false; // 更新播放状态
+    videoPlayer.value.play(); // Play video when dialog opens
+    isPlaying.value = true; // Update playing state
   }
 };
-
-const handleClickOutside = (event) => {
-  // 检查是否在全屏模式下，并且点击的目标不在视频元素内
-  if (
-    document.fullscreenElement &&
-    videoPlayer.value &&
-    !videoPlayer.value.contains(event.target)
-  ) {
-    exitFullscreen();
-  }
-};
-
-onMounted(() => {
-  document.addEventListener("click", handleClickOutside);
-  if (videoPlayer.value) {
-    videoPlayer.value.addEventListener("ended", handleVideoEnded); // 监听视频结束事件
-  }
-});
-
-onBeforeUnmount(() => {
-  document.removeEventListener("click", handleClickOutside);
-  if (videoPlayer.value) {
-    videoPlayer.value.removeEventListener("ended", handleVideoEnded); // 移除事件监听
-  }
-});
 </script>
 <template>
   <div class="chat-item-box">
@@ -468,14 +415,30 @@ onBeforeUnmount(() => {
             @click="toggleFullscreen"
           >
             <video
-              ref="videoPlayer"
               :src="chatItem.fileURL"
               class="content-video"
-              @loadedmetadata="setDuration"
-              @timeupdate="updateProgress"
               style="width: 100%"
             ></video>
-            <div class="playClass" v-if="!isPlaying"></div>
+            <div class="playClass"></div>
+            <el-dialog
+              v-model="videoModel"
+              width="500"
+              center
+              :before-close="handleClose"
+              style="border-radius: 8px"
+              @open="playVideo"
+            >
+              <video
+                v-if="videoModel"
+                controls
+                ref="videoPlayer"
+                class="content-video1"
+                :src="chatItem.fileURL"
+                @loadedmetadata="setDuration"
+                @timeupdate="updateProgress"
+                style="width: 500px; height: 600px"
+              ></video>
+            </el-dialog>
           </div>
           <!-- 文件消息 -->
           <div
@@ -1062,8 +1025,16 @@ pre {
 
         .content-video {
           max-width: 100%;
+          // display: flex;
+          // align-items: center;
+          // justify-content: center;
           max-height: 200px;
           // object-fit: cover;
+        }
+        .content-video1 {
+          max-width: 400px;
+          max-height: 700px;
+          border-radius: 4px;
         }
 
         .content-file {
@@ -1412,6 +1383,11 @@ pre {
 .retry-dot {
   margin-right: 5px; /* 调整图标与文本之间的间距 */
   // color: red; /* 可以根据需要调整颜色 */
+}
+::v-deep .el-dialog__body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>
 <style>

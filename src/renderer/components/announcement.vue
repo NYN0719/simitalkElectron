@@ -55,14 +55,13 @@ const getList = async () => {
         );
       }
     });
-  }else{
-    addAnnouncement.value = true
-    textarea.value = props.noticeMsg.obj.groupNotice.replace(/\\n/g, "\n")
+  } else {
+    addAnnouncement.value = true;
+    textarea.value = props.noticeMsg.obj.groupNotice.replace(/\\n/g, "\n");
   }
   announcementTitle.value = +"的群公告";
 };
 getList();
-
 
 // 新增公告
 const addItem = async () => {
@@ -140,7 +139,7 @@ const menuItem = async (item, val) => {
         if (delResopone.resultCode == 200) {
           getList();
           // cancle();
-          addAnnouncement.value =false
+          addAnnouncement.value = false;
           emit("getannuncementList");
           item.flag = false;
         }
@@ -220,14 +219,14 @@ const flagShow = () => {
                 @click.stop="clickFlg(item)"
                 v-if="isGroupMaster"
               >
-                <el-icon>
+                <el-icon style="transform: rotate(90deg);">
                   <More />
                 </el-icon>
+                <div class="contentMenu" v-if="item.flag">
+                  <span @click="menuItem(item, '1')">编辑</span>
+                  <span @click="menuItem(item, '2')">删除</span>
+                </div>
               </div>
-            </div>
-            <div class="contentMenu" v-if="item.flag">
-              <span @click="menuItem(item, '1')">编辑</span>
-              <span @click="menuItem(item, '2')">删除</span>
             </div>
           </div>
         </div>
@@ -255,11 +254,7 @@ const flagShow = () => {
           >提 交</el-button
         >
       </span>
-      <span
-        slot="footer"
-        class="dialog-footer"
-        v-if="noticeMsg.type == 2"
-      >
+      <span slot="footer" class="dialog-footer" v-if="noticeMsg.type == 2">
         <el-button type="primary" @click="cancle">我知道啦</el-button>
       </span>
     </el-dialog>
@@ -355,7 +350,31 @@ const flagShow = () => {
       color: #1a1a1a;
 
       .icon {
-        transform: rotate(90deg);
+        position: relative;
+        display: block;
+        .contentMenu {
+          width: 60px;
+          border-radius: 4px;
+          display: flex;
+          align-items: center;
+          background: #e4e4e3;
+          flex-direction: column;
+          position: absolute;
+          z-index: 99999;
+          right: 0;
+
+          span {
+            padding: 10px 0;
+            display: block;
+            width: 100%;
+            text-align: center;
+          }
+
+          span:hover {
+            /* width: 60px; */
+            background: #fff;
+          }
+        }
       }
     }
   }
@@ -370,26 +389,5 @@ const flagShow = () => {
 :deep(.el-textarea__inner) {
   min-height: 0 !important;
   height: 350px;
-}
-
-.contentMenu {
-  /* width: 60px; */
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  background: #e4e4e3;
-  flex-direction: column;
-  position: absolute;
-  z-index: 99999;
-  right: 0;
-  bottom: -54px;
-
-  span {
-    padding: 10px;
-  }
-
-  span:hover {
-    background: #fff;
-  }
 }
 </style>

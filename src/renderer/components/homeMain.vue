@@ -320,7 +320,7 @@ const handleInput = () => {
     ElMessage.error("输入不能为空");
   } else if (currentLength.value > 36) {
     ElMessage.error("总计不能超过36个字符");
-  } else {
+    newGroupName.value = newGroupName.value.slice(0, calculateMaxLength(newGroupName.value));
   }
 };
 const calculateEffectiveLength = (str) => {
@@ -338,6 +338,7 @@ const calculateEffectiveLength = (str) => {
 const updateFriendMarkName = async () => {
   if (newGroupName.value.trim() === "") {
     ElMessage.error("输入不能为空");
+    newGroupName.value = nowSession.value.seesionName
     inputMarkName.value = false;
   } else if (currentLength.value > 36) {
     ElMessage.error("总计不能超过36个字符");
