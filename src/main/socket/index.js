@@ -189,7 +189,7 @@ function handleMessage(messageString) {
 		case OBJECTTYPE.TELSERVICE:
 			//处理电话业务
 			console.log('get TELSERVICE :', messageString)
-			// telMessage(messageString)
+			telMessage(messageString)
 			break
 		default:
 			// console.log('get message :', messageString)
