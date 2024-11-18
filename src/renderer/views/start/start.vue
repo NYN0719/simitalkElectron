@@ -297,13 +297,15 @@ onMounted(()=>{
           v-model="loginUsername"
           class="accountNumber"
           @input="validateInput"
+          @keyup.enter="onLogin"
         />
         <input
           type="password"
           placeholder="请输入密码"
           v-model="loginPassword"
+          @keyup.enter="onLogin"
         />
-        <el-button @click="onLogin" :loading="loading">登录</el-button>
+        <el-button @click="onLogin" :loading="loading" >登录</el-button>
         <div class="options">
           <span @click="gotoForgot">
             <!-- 忘记密码 -->
