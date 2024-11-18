@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-01 11:52:54
- * @LastEditTime: 2024-11-18 15:56:27
+ * @LastEditTime: 2024-11-18 16:28:15
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/handleMessage/telMessage.js
@@ -12,7 +12,6 @@ import { notifyRenderer } from '../ipcMainEvents'
 import { handleReadCallback } from '../socket/readCallback'
 
 async function handleTelMessage(msgItem) {
-  console.log('handleTelMessage', msgItem)
   const global = await getState()
   const senderID = msgItem.sendUserId || msgItem.friendUserId;
   if (msgItem.chartType === 0) {
