@@ -22,6 +22,7 @@ import {
   changeSessionTableDist,
 } from "@/common/utils/ipcRendererEvents.js";
 import useBlack from "@/hook/useBlack";
+import { fa } from "element-plus/es/locales.mjs";
 
 const chatStore = useChatStore();
 const { addblack } = useBlack();
@@ -125,7 +126,6 @@ const sessionGG = async () => {
   }
 };
 sessionGG();
-
 const moredrawer = ref(false);
 const searchGroupName = ref("");
 const moredrawerObj = ref({});
@@ -144,7 +144,7 @@ const showMore = async () => {
   };
 
   searchGroupName.value = ""; // 清空筛选条件的值
- 
+
   const userInfo = await getUserInfo();
   userInfoMsg.value = userInfo;
   // 先判断群聊还是单聊，然后根据thirdID从store中获取fiendList或者groupList信息
@@ -282,34 +282,37 @@ const exitChat = async () => {
 // 群公告
 const announcementShow = ref(false);
 const noticeMsg = ref({
-  type:1,
-  obj:{}
-})
-async function announcementClick (val,item) {
-  if(val == 2){
+  type: 1,
+  obj: {},
+});
+async function announcementClick(val, item) {
+  if (val == 2) {
     const userInfo = await getUserInfo();
     userInfoMsg.value = userInfo;
   }
-  noticeMsg.value.type = val
-  noticeMsg.value.obj = item
+  noticeMsg.value.type = val;
+  noticeMsg.value.obj = item;
   moredrawer.value = false;
   announcementShow.value = true;
 }
+// 群成员搜索过滤
 const filteredList = computed(() => {
   if (nowSession.value.thirdType === 1) {
     return moredrawerObj.value.userList?.filter((item) => {
-      return item.userMarkName?.toLowerCase()
-      .includes(searchGroupName.value.toLowerCase()) || item.userNick
-        .toLowerCase()
-        .includes(searchGroupName.value.toLowerCase());
+      return (
+        item.userMarkName
+          ?.toLowerCase()
+          .includes(searchGroupName.value.toLowerCase()) ||
+        item.userNick
+          .toLowerCase()
+          .includes(searchGroupName.value.toLowerCase())
+      );
     });
   }
 });
-//
+//输入框校验状态
 const inputMarkName = ref(false);
 //好友列表
-const friendList = ref([]);
-
 const currentLength = ref(null); //输入的群名称长度
 // 输入焦点更新群名称
 const handleInput = () => {
@@ -317,12 +320,13 @@ const handleInput = () => {
   // 检查输入的有效性
   if (newGroupName.value.trim() === "") {
     // errorMessage.value = "输入不能为空";
-    ElMessage.error("输入不能为空");
+    ElMessage.error("群聊名称不能为空");
   } else if (currentLength.value > 36) {
     ElMessage.error("总计不能超过36个字符");
-    newGroupName.value = newGroupName.value.slice(0, calculateMaxLength(newGroupName.value));
+    newGroupName.value = truncateToValidLength(newGroupName.value, 36);
   }
 };
+// 计算一个文字等于两个字符
 const calculateEffectiveLength = (str) => {
   let length = 0;
   for (let char of str) {
@@ -335,11 +339,28 @@ const calculateEffectiveLength = (str) => {
   }
   return length;
 };
+// 截取群聊名称到有效长度的函数
+const truncateToValidLength = (str, maxLength) => {
+  let length = 0;
+  let result = "";
+  for (let char of str) {
+    if (/[\u4e00-\u9fa5]/.test(char)) {
+      length += 2; // 汉字算作2个字符
+    } else {
+      length += 1; // 字母或其他字符算作1个字符
+    }
+    if (length > maxLength) {
+      break;
+    }
+    result += char;
+  }
+  return result;
+};
 const updateFriendMarkName = async () => {
   if (newGroupName.value.trim() === "") {
-    ElMessage.error("输入不能为空");
-    newGroupName.value = nowSession.value.seesionName
-    inputMarkName.value = false;
+    ElMessage.error("群聊名称不能为空");
+    // newGroupName.value = nowSession.value.seesionName
+    // inputMarkName.value = false;
   } else if (currentLength.value > 36) {
     ElMessage.error("总计不能超过36个字符");
   } else {
@@ -367,28 +388,6 @@ const updateFriendMarkName = async () => {
     updateSessionobj(nowSession.value);
   }
 };
-// const updateFriendMarkName = async () => {
-//   inputMarkName.value = false;
-//   const userInfo = await getUserInfo();
-//   const updateRepones = await useAsyncData("updateGroupName", {
-//     userId: userInfo.id,
-//     groupId: nowSession.value.thirdID,
-//     groupName: nowSession.value.sessionName,
-//   });
-//   const groupListObj = await getState("groupList");
-//   groupListObj.forEach((ele) => {
-//     const targetId = nowSession.value.thirdID;
-//     const sessionName = nowSession.value.sessionName;
-//     ele.data = ele.data.map((item) => {
-//       if (item.id === targetId) {
-//         return { ...item, groupName: sessionName };
-//       }
-//       return item;
-//     });
-//   });
-//   setState(groupListObj, "groupList");
-//   updateSessionobj(nowSession.value);
-// };
 
 //修改群名称
 const toggleMarkNameInput = async (event) => {
@@ -492,40 +491,25 @@ const deleteGrounp = () => {
   });
 };
 // const moredrawerClocse = ref(false)
-const moredrawerClocse = ()=>{
-  if(!newGroupName.value){
-    return moredrawer.value = true
+const moredrawerClocse = () => {
+  if (!newGroupName.value) {
+    return (moredrawer.value = true);
+  } else {
+    moredrawer.value = false;
+    typeShow.value = false;
+  }
+};
+const handleClose = () => {
+  if (inputMarkName.value && !newGroupName.value) {
+    ElMessage({
+      type: "error",
+      message: "群聊名称不能为空",
+    });
   }else{
     moredrawer.value = false
     typeShow.value = false
   }
-}
-// const deleFriend  = async() =>{
-//   const userInfo = await getUserInfo();
-//   ElMessageBox.confirm("您确定要删除好友嘛", {
-//     confirmButtonText: "确定",
-//     cancelButtonText: "取消",
-//   }).then(async () => {
-//     const respones = await useAsyncData('userRemoveFriend',{
-//       userId: userInfo.id,
-//       friendUserId: nowSession.value.thirdID,
-//     })
-//     deleteSessionGroud(nowSession.value);
-//     moredrawer.value = false;
-//     nowSession.value.ID = "";
-//     ElMessage({
-//       type: "success",
-//       message: "删除成功",
-//     });
-//     setState({}, "selectedfriend");
-//     getFriendListAndGroupList();
-//   });
-// }
-const handleClose = ()=>{
-  // if(newGroupName.value){
-  //   moredrawer.value = false
-  // }
-}
+};
 </script>
 <template>
   <div class="homemain">
@@ -593,7 +577,7 @@ const handleClose = ()=>{
                   v-for="(item, index) in groupLog"
                   :key="index"
                   class="tipItem"
-                  @click="announcementClick(2,item)"
+                  @click="announcementClick(2, item)"
                 >
                   <img src="../assets/images/icon@2x.png" alt="" />
                   <span> {{ item.groupNotice.replace(/\\n/g, "\n") }}</span>
@@ -614,7 +598,7 @@ const handleClose = ()=>{
       size="300px"
       :show-close="false"
       :with-header="false"
-      @close="handleClose"
+      :before-close="handleClose"
     >
       <div class="moredrawer" v-if="!groupDetails">
         <div class="moredrawer-input">
@@ -704,7 +688,10 @@ const handleClose = ()=>{
                 />
               </div>
             </div>
-            <div v-if="nowSession.thirdType === 1" @click="announcementClick(1,{})">
+            <div
+              v-if="nowSession.thirdType === 1"
+              @click="announcementClick(1, {})"
+            >
               <div style="overflow: hidden">
                 <p class="top-box-title">群公告</p>
                 <p
@@ -1063,6 +1050,7 @@ const handleClose = ()=>{
               flex: 1;
             }
             .top-box-content {
+              width: 250px; /* 或其他合适的宽度 */
               font-weight: 400;
               font-size: 14px;
               color: #7f7f7f;

@@ -188,7 +188,7 @@ const sendContent = async () => {
         if (quoteObj.value.ID) {
           console.log("1");
           // 发送引用消息
-          console.log('messages[i]',messages[i]);
+          console.log("messages[i]", messages[i]);
           sendQuoteMessage(nowSession.value, messages[i]);
           quoteObj.value = {}; // 清空引用
         } else {
@@ -450,6 +450,7 @@ const parsedData = computed(() => {
         @compositionend="handleCompositionEnd"
         class="editormain"
         :style="{ height: quoteObj.ID ? '64px' : '110px' }"
+        @input="handleInput"
       ></div>
       <div class="quoteClass" v-if="quoteObj.ID">
         <div class="quoteClassName"></div>
@@ -487,19 +488,19 @@ const parsedData = computed(() => {
           <el-icon size="18"><CircleClose /></el-icon>
         </span>
       </div>
-      <!-- <div class="submit">
+      <div class="submit">
         <el-button
           type="primary"
-          plain
           class="submit-button"
           @click="sendContent"
           >发送</el-button
         >
-      </div> -->
+      </div>
     </div>
     <div class="editGround" v-else>
       <el-icon><Warning /></el-icon>无法在已解散/退出的群聊中发送消息
     </div>
+
     <input
       type="file"
       class="file-input"
@@ -678,15 +679,7 @@ const parsedData = computed(() => {
       height: auto !important;
     }
   }
-  .submit {
-    width: 100%;
-    height: 50px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    box-sizing: border-box;
-    padding: 0 30px;
-  }
+
   .file-input {
     display: none;
   }
@@ -914,5 +907,12 @@ const parsedData = computed(() => {
   justify-content: center;
   font-size: 12px;
   color: #737373;
+}
+.submit {
+  height: 50px;
+  position: absolute;
+  right: 20px;
+  bottom: 10px;
+  border-radius: 10px;
 }
 </style>
