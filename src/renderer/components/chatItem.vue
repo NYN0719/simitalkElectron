@@ -348,7 +348,7 @@ const playVideo = () => {
         <p class="content-nick" v-if="chatItem.msgBelong !== 0">
           {{ chatItem.nickName }}
         </p>
-        <div class="content-box" @contextmenu="showMenu($event, chatItem)">
+        <div class="content-box"  @contextmenu="showMenu($event, chatItem)">
           <!-- 文字消息 -->
           <div
             class="content-text"
@@ -763,7 +763,7 @@ const playVideo = () => {
             </div>
             <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
               <el-image
-                :src="parsedData.quoteData?.originalURL"
+                :src="parsedData.quoteData?.originalURL || parsedData?.picOriginalURL"
                 :preview-src-list="[parsedData.quoteData?.originalURL]"
                 :hide-on-click-modal="true"
                 fit="cover"
@@ -1388,6 +1388,9 @@ pre {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.no-background{
+  background:none;
 }
 </style>
 <style>

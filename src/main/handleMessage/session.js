@@ -3,6 +3,9 @@ import { notifyRenderer, getGroupInfo } from '../ipcMainEvents'
 import { store } from '../ele-store'
 import { getSessionContent } from "../utils"
 const userId = store.get(`state.userInfo.id`)
+
+// @/common/utils/init
+
 /**
  * 设置会话信息。
  * @param {Object} item 包含会话相关数据的对象
@@ -72,6 +75,9 @@ async function setSession(item, length) {
       if (fiendInfo) {
         sessionPic = fiendInfo.userHeadUrl
         sessionName = fiendInfo.markName
+      }else {
+        //重新获取 fiendList
+        
       }
       if (userId === newItem.sendUserId) {
         isAddUnreadNum = false

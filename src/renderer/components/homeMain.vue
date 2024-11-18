@@ -522,9 +522,9 @@ const moredrawerClocse = ()=>{
 //   });
 // }
 const handleClose = ()=>{
-  if(newGroupName.value){
-    moredrawer.value = false
-  }
+  // if(newGroupName.value){
+  //   moredrawer.value = false
+  // }
 }
 </script>
 <template>

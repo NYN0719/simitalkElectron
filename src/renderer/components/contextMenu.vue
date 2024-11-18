@@ -104,10 +104,10 @@ const deleteChatCancel = () =>  {
       class="context-menu"
     >
       <ul>
-        <li @click="copy" v-if="chatItemObj.msgType!==2 && chatItemObj.msgType!==6 && chatItemObj.msgType!==69 && chatItemObj.msgType !== 13 || chatItemObj.localUrl">复制</li>
-        <li @click="forward" v-if="chatItemObj.msgType !== 6 && chatItemObj.msgType!==2 && chatItemObj.msgType!==69 && chatItemObj.msgType!==11 && chatItemObj.msgType!==13  || chatItemObj.localUrl">转发</li>
-         <li @click="quote" v-if="chatItemObj.msgType!==2 && chatItemObj.msgType!==6 &chatItemObj.msgType!==69 && chatItemObj.msgType!==11 && chatItemObj.msgType!==13  || chatItemObj.localUrl">引用</li>
-        <li @click="revoke" v-if="chatItemObj.msgBelong === 0 && showRevoke && chatItemObj.msgType!==69 && chatItemObj.msgType!==25 || chatItemObj.localUrl">撤回</li>
+        <li @click="copy" v-if="(chatItemObj.msgType!==2 && chatItemObj.msgType!==6 && chatItemObj.msgType!==69 && chatItemObj.msgType !== 13 ) && chatItemObj.localUrl">复制</li>
+        <li @click="forward" v-if="(chatItemObj.msgType !== 6 && chatItemObj.msgType!==2 && chatItemObj.msgType!==69 && chatItemObj.msgType!==11 && chatItemObj.msgType!==13) && chatItemObj.localUrl">转发</li>
+         <li @click="quote" v-if="(chatItemObj.msgType!==2 && chatItemObj.msgType!==6 &chatItemObj.msgType!==69 && chatItemObj.msgType!==11 && chatItemObj.msgType!==13) && chatItemObj.localUrl">引用</li>
+        <li @click="revoke" v-if="(chatItemObj.msgBelong === 0 && showRevoke && chatItemObj.msgType!==69 && chatItemObj.msgType!==25) && chatItemObj.localUrl">撤回</li>
         <li @click="deleteChatDialogVisible = true">删除</li>
       </ul>
       <canvas ref="canvas" style="display:none"></canvas>

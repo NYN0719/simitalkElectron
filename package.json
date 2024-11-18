@@ -15,16 +15,16 @@
     "build:unpack:dev": "npm run build:dev && electron-builder --dir",
     "build:win:dev": "npm run build:dev && electron-builder --win",
     "build:mac:dev": "npm run build:dev && electron-builder --mac",
-    "build:mac:arm64:dev": "npm run build:dev && electron-builder --mac --arch arm64",
-    "build:mac:x64:dev": "npm run build:dev && electron-builder --mac --arch x64",
+    "build:mac:arm64:dev": "npm run build:dev && electron-builder --mac --arm64",
+    "build:mac:x64:dev": "npm run build:dev && electron-builder --mac --x64",
     "build:linux:dev": "npm run build:dev && electron-builder --linux",
     "build": "electron-vite build --mode production",
     "postinstall": "electron-builder install-app-deps",
     "build:unpack": "npm run build && electron-builder --dir",
     "build:win": "npm run build && electron-builder --win",
     "build:mac": "npm run build && electron-builder --mac",
-    "build:mac:arm64": "npm run build && electron-builder --mac --arch arm64",
-    "build:mac:x64": "npm run build && electron-builder --mac --arch x64",
+    "build:mac:arm64": "npm run build && electron-builder --mac --arm64",
+    "build:mac:x64": "npm run build && electron-builder --mac --x64",
     "build:linux": "npm run build && electron-builder --linux"
   },
   "dependencies": {
@@ -84,7 +84,16 @@
     },
     "linux": {
       "icon": "resources/icon.png"
+    },
+     "publish": [
+    {
+      "provider": "github",
+      "owner": "CLChater",
+      "repo": "SimiTalk",
+      "channel": "beta"
     }
+  ]
   },
-  "__npminstall_done": false
+  "__npminstall_done": false,
+  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
 }
