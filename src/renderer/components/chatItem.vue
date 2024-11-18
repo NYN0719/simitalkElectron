@@ -1,13 +1,19 @@
 <script setup>
 import { ref, computed, watch, nextTick } from "vue";
+import useNowSession from "@/hook/useNowSeesion";
 import { useChatStore } from "@/store/pinia";
 import { chatFormatTimestamp, formatBytes, formatString } from "@/common/utils";
 import { useAsyncData, uploadFile } from "@/api";
 import { getUserInfo, getState } from "@/store";
+import {
+  sendMessage,
+  insertFileChatSync,
+} from "@/common/utils/ipcRendererEvents";
 
 const { ipcRenderer } = window.electron;
 const { downloadChatFile, getImageBase64 } = window.api;
 import { ElMessage, ElMessageBox } from "element-plus";
+const { nowSession } = useNowSession();
 const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
 const percentage = ref(0);
@@ -73,14 +79,48 @@ const showMore = () => {
 
 const refreshClick = async (item) => {
   const msgContent = JSON.parse(item.msgContent);
-  console.log(msgContent);
   const result = await window.api.readFile(msgContent.fileURL);
   const { code, data } = result;
 
   if (code == 200) {
     const blob = new Blob([data], { type: "application/octet-stream" }); // 创建 Blob 对象
-    const file = new File([blob], msgContent.fileName); // 创建 File 对象
-    let userUploadFileObj = await uploadFile(file);
+    const file = new File([blob], msgContent.fileName);
+    // 创建 File 对象
+    const fileData = {
+      messageType: item.msgType,
+      chartType: chatStore.nowSession.thirdType,
+      targetID: chatStore.nowSession.thirdID,
+      messageBody: {
+        clientMessageId: item.clientMsgID,
+        localUrl: msgContent.fileURL,
+        fileName: msgContent.fileName,
+        fileUrl: msgContent.fileURL,
+        fileUrlCdn: "",
+        fileType: msgContent.fileType,
+        fileSuffix: msgContent.fileSuffix,
+        fileSize: msgContent.fileSize,
+        uploadState: 1,
+      },
+    };
+    console.log("fileData", fileData);
+    await insertFileChatSync(fileData);
+    try {
+      let userUploadFileObj = await uploadFile(file);
+
+      if (userUploadFileObj.resultCode === "200") {
+        fileData.messageBody.uploadState = 2;
+        fileData.messageBody.fileUrlCdn = userUploadFileObj.content.fileUrl;
+        sendMessage(fileData);
+      } else {
+        fileData.messageBody.uploadState = 3;
+        await insertFileChatSync(fileData);
+        ElMessage.error(userUploadFileObj.resultDesc);
+      }
+    } catch (error) {
+      fileData.messageBody.uploadState = 3;
+      await insertFileChatSync(fileData);
+      ElMessage.error(error.resultDesc);
+    }
   } else {
   }
 };
@@ -527,11 +567,11 @@ const playVideo = () => {
               class="upload-retry-indicator"
               @click.stop="refreshClick(chatItem)"
             >
-              <!-- <span class="retry-dot"
+              <span class="retry-dot"
                 ><el-icon><Refresh /></el-icon
-              ></span> -->
+              ></span>
               <!-- 这里可以使用图标或其他样式 -->
-              <span class="retry-text">上传失败</span>
+              <span class="retry-text">重新上传</span>
             </div>
             <div class="img-filetype">
               <img
@@ -656,7 +696,7 @@ const playVideo = () => {
               chatItem.msgType == 14
             "
           >
-            <p class="content-text">您有新的消息，请前往移动端查看</p>
+            <p class="content-text">您有新的语音消息，请前往移动端查看</p>
           </div>
           <!-- 合并转发消息 -->
           <div class="content-quote" v-if="chatItem.msgType == 30">
