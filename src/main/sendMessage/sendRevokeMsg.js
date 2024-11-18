@@ -34,9 +34,6 @@ async function sendRevokeMsg(data) {
         withdrawTime: data.chatData.msgTime,
       }
     }
-
-
-
   } else if (data.chartType === 1) {
     const targetId = data.targetID;
     const updateData = {
@@ -51,18 +48,18 @@ async function sendRevokeMsg(data) {
       //入库成功 渲染页面
       notifyRenderer('renderChatPage', { targetID: targetId })
     }
-    // sessionItem = {
-    //   messageType: data.messageType,
-    //   chartType: 1,
-    //   objectType: 2,
-    //   groupId: targetId,
-    //   msgTime: timestamp,
-    //   messageBody: {
-    //     clientMessageId: data.msgID,
-    //     withdrawMessageId: data.chatData.clientMsgID,
-    //     withdrawTime: data.chatData.msgTime,
-    //   }
-    // }
+    sessionItem = {
+      messageType: data.messageType,
+      chartType: 1,
+      objectType: 2,
+      groupId: targetId,
+      msgTime: timestamp,
+      messageBody: {
+        clientMessageId: data.msgID,
+        withdrawMessageId: data.chatData.clientMsgID,
+        withdrawTime: data.chatData.msgTime,
+      }
+    }
   }
   sendSessionData()
   sendMsg(sessionItem)
