@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-15 15:43:41
- * @LastEditTime: 2024-10-29 16:22:44
- * @LastEditors: MacBookPro.lan
+ * @LastEditTime: 2024-11-18 15:17:10
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendForward.js
  */
@@ -22,7 +22,7 @@ async function sendForward(data) {
                 value[i] = getTextMsg(value[i])
             } else if (value[i].messageType === 1) {
                 const data = JSON.parse(JSON.stringify(value[i]))
-                data.messageBody.imageUrl = data.localUrl
+                // data.messageBody.imageUrl = data.localUrl
                 await insertImageChat(data);
                 value[i] = getImageMsg(value[i])
             } else if (value[i].messageType === 5) {
