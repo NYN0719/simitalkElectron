@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-22 18:32:50
- * @LastEditTime: 2024-11-04 17:49:00
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-11-18 15:09:23
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useQuote.js
  */
@@ -23,6 +23,7 @@ export default function useQuote() {
     });
 
     function sendQuoteMessage(nowSession, message) {
+        console.log('---message---',message)
         const data = {
             chartType: nowSession.thirdType,
             msgType: 25,

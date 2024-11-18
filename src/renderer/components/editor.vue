@@ -188,6 +188,7 @@ const sendContent = async () => {
         if (quoteObj.value.ID) {
           console.log("1");
           // 发送引用消息
+          console.log('messages[i]',messages[i]);
           sendQuoteMessage(nowSession.value, messages[i]);
           quoteObj.value = {}; // 清空引用
         } else {
