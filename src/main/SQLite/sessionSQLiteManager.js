@@ -151,7 +151,7 @@ async function getSessionTable() {
         const data = await getLastItemChatFromTable(content[i].thirdID)
         if (data.code === 200) {
           if (data && data.content && data.content.msgContent) {
-            content[i].sessionContent = getSessionContent(data.content)
+            content[i].sessionContent = await getSessionContent(data.content, content[i])
             await insertOrReplaceSessionToTable(content[i])
           }
         } else if (data.code === 500) {
@@ -162,7 +162,7 @@ async function getSessionTable() {
         const data = await getLastItemGroupChatFromTable(content[i].thirdID)
         if (data.code === 200) {
           if (data && data.content && data.content.msgContent) {
-            content[i].sessionContent = getSessionContent(data.content)
+            content[i].sessionContent = await getSessionContent(data.content, content[i])
             await insertOrReplaceSessionToTable(content[i])
           }
         } else if (data.code === 500) {

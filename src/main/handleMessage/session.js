@@ -46,7 +46,7 @@ async function setSession(item, length) {
       return false
     }
     // 更新会话图片、名称、内容、时间和未读数
-    sessionObj.sessionContent = getSessionContent(newItem)
+    sessionObj.sessionContent = await getSessionContent(newItem,sessionObj)
     sessionObj.sessionTime = newItem.msgTime || arguments[1] || new Date().getTime()
     // 将更新后的会话对象写回会话表
     const updataObj = await updateSessionToTable(sessionObj)
@@ -89,7 +89,7 @@ async function setSession(item, length) {
       sessionPic,
       sessionName,
       isTop: 0,
-      sessionContent: getSessionContent(newItem),
+      sessionContent: await getSessionContent(newItem,sqlData),
       sessionTime: newItem.msgTime || arguments[1] || new Date().getTime(),
       unreadNum: isAddUnreadNum ? addLength : 0,
       show: 0
