@@ -7,6 +7,7 @@ import { md5 } from 'js-md5'
 import CryptoJS from 'crypto-js'
 import { store } from './ele-store'
 import { MESSAGETYPE } from './constant'
+import { getGroupUserFromTable } from './SQLite/groupUserManager'
 
 
 const key = 'PRooC73BjLKokdQF'
@@ -257,9 +258,26 @@ function openFile(event, filePath) {
   });
 }
 
+async function resolveName(item, session) {
+  const userInfo = store.get(`state.userInfo`);
+  console.log('resolveitem', item)
+  console.log('resolvesession', session)
+  if (item.senderID == userInfo.id) {
+    return '[你撤回了一条消息]'
+  } else if (session.thirdType === 0) {
+    return '[对方撤回了一条消息]'
+  } else if (session.thirdType === 1) {
+    const groupUser = await getGroupUserFromTable(item.senderID, session.thirdID)
+    console.log('groupUser', groupUser)
+    if (groupUser && groupUser.length > 0) {
+      return `[${groupUser[0].userMarkName || groupUser[0].userGroupNick || groupUser[0].userNick}撤回了一条消息]`
+    } else {
+      return '[消息撤回]'
+    }
+  }
+}
 
-
-function getSessionContent(item) {
+async function getSessionContent(item, session) {
   switch (item.msgType) {
     case MESSAGETYPE.TEXT:
       return item.msgContent
@@ -278,8 +296,8 @@ function getSessionContent(item) {
     case MESSAGETYPE.EXITGROUP:
       return '[成员退出群]'
     case MESSAGETYPE.REVOKE:
-      // console.log('get---- revoke:', item)
-      return '[撤回了一条消息]'
+      const content = await resolveName(item, session)
+      return content
     case MESSAGETYPE.GROUPANNOUNCEMENT:
       return '[群公告]'
     case MESSAGETYPE.VIDEO:

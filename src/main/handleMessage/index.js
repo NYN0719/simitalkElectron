@@ -160,7 +160,6 @@ async function handleChatMessage(chatObj) {
 }
 
 async function telMessage(chatObj) {
-  console.log('---telMessagechatObj---', chatObj)
   if (!chatObj || typeof chatObj !== 'object') {
     throw new Error('Invalid chat object')
   }
