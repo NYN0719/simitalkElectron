@@ -1,5 +1,5 @@
 
-import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable, insertOrReplaceToTable, addColumnToTable,getDataFromTableRow } from './SQLiteUtils'
+import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable, insertOrReplaceToTable, addColumnToTable, getDataFromTableRow } from './SQLiteUtils'
 import { getLastItemChatFromTable } from './chatSQLiteManager'
 import { getLastItemGroupChatFromTable } from './groupChatSQLiteManager'
 import { getSessionContent } from '../utils'
@@ -162,7 +162,7 @@ async function getSessionTable() {
         const data = await getLastItemGroupChatFromTable(content[i].thirdID)
         if (data.code === 200) {
           if (data && data.content && data.content.msgContent) {
-            content[i].sessionContent =  getSessionContent(data.content)
+            content[i].sessionContent = getSessionContent(data.content)
             await insertOrReplaceSessionToTable(content[i])
           }
         } else if (data.code === 500) {

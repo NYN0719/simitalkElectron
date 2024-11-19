@@ -8,13 +8,7 @@ import { sendRefreshToken, notifyRenderer } from '../ipcMainEvents'
 import changeMsgState from '../handleMessage/changeMsgState'
 const WebSocket = require('ws')
 
-
-// const host = '111.193.48.174'
-// const port = 8198
-
 const url = import.meta.env.VITE_SOCKET_URL
-// const wsUrl = `ws://${host}:${port}`
-// const wsUrl = `wss://imsk2.dw20.net`
 const wsUrl = url;
 let ws = null
 let timer = null
@@ -36,7 +30,7 @@ function refreshToken(time) {
 					refreshToken(1000)
 				} else {
 					const headers = getHeader({})
-					createWebSocket({ headers })
+					createWebSocket('',{ headers })
 				}
 
 			})
@@ -45,14 +39,13 @@ function refreshToken(time) {
 	}, time)
 }
 
-function createWebSocket(config) {
+function createWebSocket(event,config) {
 	// 创建一个WebSocket实例
 	// console.log('+++ws+++', ws.readyState)
 
 	ws = new WebSocket(wsUrl, config)
 	// console.log('---ws---', ws.readyState)
 	console.log('createWebSocket')
-
 	// 当连接建立时触发
 	ws.on('open', function open() {
 		console.log(`WebSocket open. (time: ${new Date().toLocaleString()}) `)
