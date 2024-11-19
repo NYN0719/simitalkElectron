@@ -160,12 +160,17 @@ async function handleChatMessage(chatObj) {
 }
 
 async function telMessage(chatObj) {
-  console.log('---telMessagechatObj---',chatObj)
+  console.log('---telMessagechatObj---', chatObj)
   if (!chatObj || typeof chatObj !== 'object') {
     throw new Error('Invalid chat object')
   }
+
   chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
-  chatObj.messageType = Number(chatObj.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
+  chatObj.messageType = Number(chatObj.messageType)
+  if (chatObj.messageType === 18) {
+    return
+  }
+  //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
   if (chatObj.chartType === 0) {
     chatObj.friendUserId = chatObj.userBody.userId
     chatObj.sendUserId = chatObj.userBody.userId
@@ -251,15 +256,15 @@ async function identifyMessageType(item) {
       //引用消息
       handleQuoteMessage(item)
       break
-      // 电话消息
+    // 电话消息
     case 18:
       handleTelMessage(item)
       break
-      // 电话消息
+    // 电话消息
     case 14:
       handleTelMessage(item)
       break
-      // 合并消息
+    // 合并消息
     case 30:
       handleHeBingMessage(item)
       break
