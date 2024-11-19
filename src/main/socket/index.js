@@ -30,7 +30,7 @@ function refreshToken(time) {
 					refreshToken(1000)
 				} else {
 					const headers = getHeader({})
-					createWebSocket('',{ headers })
+					createWebSocket('', { headers })
 				}
 
 			})
@@ -39,7 +39,7 @@ function refreshToken(time) {
 	}, time)
 }
 
-function createWebSocket(event,config) {
+function createWebSocket(event, config) {
 	// 创建一个WebSocket实例
 	// console.log('+++ws+++', ws.readyState)
 
@@ -132,7 +132,9 @@ function Offline() {
 
 //处理返回message
 function handleMessage(messageString) {
-	// console.log(`get messageString (time: ${new Date().toLocaleString()}) `, JSON.stringify(messageString))
+	if (messageString.objectType !== 100) {
+		console.log(`get messageString (time: ${new Date().toLocaleString()}) `, JSON.stringify(messageString))
+	}
 	switch (Number(messageString.objectType)) {
 		case OBJECTTYPE.HEART:
 			// 100代表心跳
@@ -196,7 +198,7 @@ function handleMessage(messageString) {
 function sendMsg(data) {
 	if (isWebSocketConnected()) {
 		const requestString = getRequestString(data)
-		// console.log('---sendMsg---',requestString)
+		// console.log('---sendMsg---', requestString)
 		ws.send(requestString)
 	} else {
 		console.log('WebSocket is not connected.')

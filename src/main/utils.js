@@ -260,15 +260,14 @@ function openFile(event, filePath) {
 
 async function resolveName(item, session) {
   const userInfo = store.get(`state.userInfo`);
-  console.log('resolveitem', item)
-  console.log('resolvesession', session)
+  // console.log('resolvesession', session)
   if (item.senderID == userInfo.id) {
     return '[你撤回了一条消息]'
   } else if (session.thirdType === 0) {
     return '[对方撤回了一条消息]'
   } else if (session.thirdType === 1) {
     const groupUser = await getGroupUserFromTable(item.senderID, session.thirdID)
-    console.log('groupUser', groupUser)
+    // console.log('groupUser', groupUser)
     if (groupUser && groupUser.length > 0) {
       return `[${groupUser[0].userMarkName || groupUser[0].userGroupNick || groupUser[0].userNick}撤回了一条消息]`
     } else {
