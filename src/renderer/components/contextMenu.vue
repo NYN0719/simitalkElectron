@@ -1,10 +1,13 @@
 <script setup>
-import { ref,getCurrentInstance,computed } from 'vue';
-import { useChatStore } from '@/store/pinia';
-import { deleteChatFromTable,sendMessage } from '@/common/utils/ipcRendererEvents'
-const { clipboard,downloadFile } = window.api
-const { proxy } = getCurrentInstance()
-const $message = proxy?.$message
+import { ref, getCurrentInstance, computed } from "vue";
+import { useChatStore } from "@/store/pinia";
+import {
+  deleteChatFromTable,
+  sendMessage,
+} from "@/common/utils/ipcRendererEvents";
+const { clipboard, downloadFile } = window.api;
+const { proxy } = getCurrentInstance();
+const $message = proxy?.$message;
 const chatStore = useChatStore();
 const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
@@ -20,101 +23,147 @@ const nowSession = computed(() => {
 
 const hideMenu = () => {
   chatStore.setContextMenu({
-    show:false,
-    x:0,
-    y:0
-  })
+    show: false,
+    x: 0,
+    y: 0,
+  });
 };
 const showRevoke = computed(() => {
-  if((new Date().getTime() - chatItemObj.value.msgTime ) < 3 * 60 * 1000){
-    return true
+  if (new Date().getTime() - chatItemObj.value.msgTime < 3 * 60 * 1000) {
+    return true;
   }
 });
 const copy = async () => {
-  if(chatItemObj.value.msgType === 0 || chatItemObj.value.msgType === 11){
-    chatItemObj.value.msgContent= chatItemObj.value.msgContent.replace(/<br\s*\/?>/gi, '\n')
-    if(chatItemObj.value.msgType === 11){
-      clipboard.writeText('群公告'+JSON.parse(chatItemObj.value.msgContent).groupNotice)
-    }else{
-      clipboard.writeText(chatItemObj.value.msgContent)
+  console.log(chatItemObj.value,'12321')
+  if (chatItemObj.value.msgType === 0 || chatItemObj.value.msgType === 11 || chatItemObj.value.msgType === 25) {
+    chatItemObj.value.msgContent = chatItemObj.value.msgContent.replace(
+      /<br\s*\/?>/gi,
+      "\n"
+    );
+    if (chatItemObj.value.msgType === 11) {
+      clipboard.writeText(
+        "群公告" + JSON.parse(chatItemObj.value.msgContent).groupNotice
+      );
+    } else if (chatItemObj.value.msgType === 25) {
+      const content = JSON.parse(chatItemObj.value.msgContent)
+      clipboard.writeText(content.text);
+    } else {
+      clipboard.writeText(chatItemObj.value.msgContent);
     }
-    $message.success('文字复制成功');
-  }else if(chatItemObj.value.msgType === 1){
-    const filePath = chatItemObj.value.picOriginalURL.includes("http") ? await downloadFile(chatItemObj.value.picOriginalURL) : chatItemObj.value.picOriginalURL;
+    $message.success("文字复制成功");
+  } else if (chatItemObj.value.msgType === 1) {
+    const filePath = chatItemObj.value.picOriginalURL.includes("http")
+      ? await downloadFile(chatItemObj.value.picOriginalURL)
+      : chatItemObj.value.picOriginalURL;
     clipboard.writeImage(filePath);
-    $message.success('图片复制成功');
-  }else if(chatItemObj.value.msgType === 5){
-    $message.error('暂不支持复制文件');
+    $message.success("图片复制成功");
+  } else if (chatItemObj.value.msgType === 5) {
+    $message.error("暂不支持复制文件");
   }
   hideMenu();
 };
 
 const forward = () => {
-  if(chatItemObj.value.msgType == 5 && chatItemObj.value.fileState !== 1){
-    $message.error('请下载后在转发');
-  }else{
-    chatStore.setForwardText(chatItemObj.value)
+  if (chatItemObj.value.msgType == 5 && chatItemObj.value.fileState !== 1) {
+    $message.error("请下载后在转发");
+  } else {
+    chatStore.setForwardText(chatItemObj.value);
   }
   hideMenu();
 };
 
 const quote = () => {
-  chatStore.setQuoteContent(chatItemObj.value)
+  chatStore.setQuoteContent(chatItemObj.value);
   // $message.success('引用成功');
   hideMenu();
 };
 
 const revoke = () => {
-  if((new Date().getTime() - chatItemObj.value.msgTime ) < 3 * 60 * 1000){
-    $message.success('撤回成功');
+  if (new Date().getTime() - chatItemObj.value.msgTime < 3 * 60 * 1000) {
+    $message.success("撤回成功");
     const msgItem = {
-      messageType:9,
-      targetID:nowSession.value.thirdID,
-      chartType:nowSession.value.thirdType,
-      chatData:{
-        ...chatItemObj.value
-      }
-    }
-    sendMessage(msgItem)
-    
-  }else{
-    $message.error('超过撤回时间');
+      messageType: 9,
+      targetID: nowSession.value.thirdID,
+      chartType: nowSession.value.thirdType,
+      chatData: {
+        ...chatItemObj.value,
+      },
+    };
+    sendMessage(msgItem);
+  } else {
+    $message.error("超过撤回时间");
   }
   hideMenu();
 };
 
 const deleteChatDialogVisible = ref(false);
 const deleteChat = () => {
-  deleteChatDialogVisible.value = false
-  deleteChatFromTable(chatItemObj.value)
-  $message.success('删除');
+  deleteChatDialogVisible.value = false;
+  deleteChatFromTable(chatItemObj.value);
+  $message.success("删除");
   hideMenu();
 };
-const deleteChatCancel = () =>  {
-  deleteChatDialogVisible.value = false
+const deleteChatCancel = () => {
+  deleteChatDialogVisible.value = false;
   hideMenu();
-}
-
+};
+const isMenuShow = computed(() => {
+  if (
+    chatItemObj.value.msgType === 0 ||
+    chatItemObj.value.msgType === 25 ||
+    (chatItemObj.value.msgType !== 6 &&
+      chatItemObj.value.msgType !== 2 &&
+      chatItemObj.value.msgType !== 69 &&
+      chatItemObj.value.msgType !== 11 &&
+      chatItemObj.value.msgType !== 13 &&
+      !(chatItemObj.value.msgType === 1 && !chatItemObj.value.localUrl) &&
+      !(
+        chatItemObj.value.msgType === 5 && chatItemObj.value.uploadState == 2
+      ) &&
+      chatItemObj.value.uploadState !== 1 &&
+      (chatItemObj.value.fileURL || chatItemObj.value.localUrl))
+  ) {
+    return true;
+  }
+});
 </script>
 <template>
-  <div class="context-menu-box" v-if="contextMenuObj.show && chatItemObj.msgType !== 16 && chatItemObj.msgType !==30 && chatItemObj.msgType !== 18 && chatItemObj.msgType !== 14" >
+  <div
+    class="context-menu-box"
+    v-if="
+      contextMenuObj.show &&
+      chatItemObj.msgType !== 16 &&
+      chatItemObj.msgType !== 30 &&
+      chatItemObj.msgType !== 18 &&
+      chatItemObj.msgType !== 14
+    "
+  >
     <div class="context-menu-shadow" @click="hideMenu"></div>
-    <div 
-      :style="{ top: `${contextMenuObj.y}px`, left: `${contextMenuObj.x}px` }" 
+    <div
+      :style="{ top: `${contextMenuObj.y}px`, left: `${contextMenuObj.x}px` }"
       class="context-menu"
     >
       <ul>
-        <li @click="copy" v-if="(chatItemObj.msgType!==2 && chatItemObj.msgType!==6 && chatItemObj.msgType!==69 && chatItemObj.msgType !== 13 ) && chatItemObj.localUrl">复制</li>
-        <li @click="forward" v-if="(chatItemObj.msgType !== 6 && chatItemObj.msgType!==2 && chatItemObj.msgType!==69 && chatItemObj.msgType!==11 && chatItemObj.msgType!==13) && chatItemObj.localUrl">转发</li>
-         <li @click="quote" v-if="(chatItemObj.msgType!==2 && chatItemObj.msgType!==6 &chatItemObj.msgType!==69 && chatItemObj.msgType!==11 && chatItemObj.msgType!==13) && chatItemObj.localUrl">引用</li>
-        <li @click="revoke" v-if="(chatItemObj.msgBelong === 0 && showRevoke && chatItemObj.msgType!==69 && chatItemObj.msgType!==25) && chatItemObj.localUrl">撤回</li>
+        <li @click="copy" v-if="isMenuShow && chatItemObj.msgType!==5">复制</li>
+        <li @click="forward" v-if="isMenuShow">转发</li>
+        <li @click="quote" v-if="isMenuShow">引用</li>
+        <li
+          @click="revoke"
+          v-if="chatItemObj.msgBelong === 0 && showRevoke && isMenuShow"
+        >
+          撤回
+        </li>
         <li @click="deleteChatDialogVisible = true">删除</li>
       </ul>
-      <canvas ref="canvas" style="display:none"></canvas>
-      <el-dialog v-model="deleteChatDialogVisible" title="警告" width="300" center>
-        <span>
-          是否删除消息？
-        </span>
+
+      <canvas ref="canvas" style="display: none"></canvas>
+      <el-dialog
+        v-model="deleteChatDialogVisible"
+        title="警告"
+        width="300"
+        center
+      >
+        <span> 是否删除消息？ </span>
         <template #footer>
           <div class="dialog-footer">
             <el-button @click="deleteChatCancel">取消</el-button>
@@ -126,7 +175,7 @@ const deleteChatCancel = () =>  {
   </div>
 </template>
 <style scoped lang="less">
-.context-menu-box{
+.context-menu-box {
   width: 100%;
   height: 100%;
   position: fixed;
@@ -136,8 +185,8 @@ const deleteChatCancel = () =>  {
 }
 .context-menu {
   position: absolute;
-  background-color: #E4E4E3;
-  border: 1px solid #C3C3C3;
+  background-color: #e4e4e3;
+  border: 1px solid #c3c3c3;
   z-index: 1000;
   width: 90px;
   border-radius: 10px;
@@ -153,14 +202,14 @@ const deleteChatCancel = () =>  {
 .context-menu li {
   padding: 10px 20px;
   cursor: pointer;
-  color: #1A1A1A;
+  color: #1a1a1a;
   font-size: 14px;
 }
 
 .context-menu li:hover {
   background-color: #eee;
 }
-.context-menu-shadow{
+.context-menu-shadow {
   width: 100%;
   height: 100%;
   position: absolute;

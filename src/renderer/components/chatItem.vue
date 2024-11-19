@@ -135,35 +135,65 @@ const showMenu = (event, item) => {
   });
 };
 
+const isDownloading = ref(false); // 判断文件下载状态
+
 const downloadFileFun = async () => {
-  if (!props.chatItem.fileURL)
+  if (!props.chatItem.fileURL) {
     return ElMessage({
       type: "error",
       message: "下载失败",
     });
+  }
+
+  if (isDownloading.value) {
+    return; // 如果正在下载，直接返回
+  }
+
   if (Number(props.chatItem.fileState) === 0) {
+    isDownloading.value = true; // 开始下载，设置状态
+
     const item = {
       fileName: props.chatItem.fileName,
       fileURL: props.chatItem.fileURL,
     };
+
+    // 移除之前的事件监听器
+    ipcRenderer.removeAllListeners(`downloadProgress-${item.fileName}`);
+
+    // 注册新的事件监听器
     ipcRenderer.on(`downloadProgress-${item.fileName}`, (event, data) => {
-      percentage.value = data.progress.toFixed(0);
+      if (data.progress !== percentage.value) {
+        percentage.value = data.progress.toFixed(0);
+      }
     });
-    const downloadChatFilePath = await downloadChatFile(item);
-    //下载完成后 更新数据库数据
-    const changeFileStateData = JSON.parse(JSON.stringify(props.chatItem));
-    changeFileStateData.localUrl = downloadChatFilePath;
-    changeFileStateData.fileState = 1;
-    if (chatStore.nowSession.thirdType === 1) {
-      changeFileStateData.groupID = chatStore.nowSession.thirdID;
-    } else if (chatStore.nowSession.thirdType === 0) {
-      changeFileStateData.senderID = chatStore.nowSession.thirdID;
+
+    try {
+      const downloadChatFilePath = await downloadChatFile(item);
+
+      // 下载完成后更新数据库数据
+      const changeFileStateData = JSON.parse(JSON.stringify(props.chatItem));
+      changeFileStateData.localUrl = downloadChatFilePath;
+      changeFileStateData.fileState = 1;
+
+      if (chatStore.nowSession.thirdType === 1) {
+        changeFileStateData.groupID = chatStore.nowSession.thirdID;
+      } else if (chatStore.nowSession.thirdType === 0) {
+        changeFileStateData.senderID = chatStore.nowSession.thirdID;
+      }
+
+      ipcRenderer.send("changeFileState", changeFileStateData);
+      props.chatItem.fileState = 1;
+      props.chatItem.localUrl = downloadChatFilePath;
+    } catch (error) {
+      ElMessage({
+        type: "error",
+        message: "下载过程中发生错误",
+      });
+    } finally {
+      isDownloading.value = false; // 下载完成，重置状态
     }
-    ipcRenderer.send("changeFileState", changeFileStateData);
-    props.chatItem.fileState = 1;
-    props.chatItem.localUrl = downloadChatFilePath;
   } else if (Number(props.chatItem.fileState) === 1) {
-    //打开文件
+    // 打开文件
     if (props.chatItem.msgBelong === 0) {
       ipcRenderer.send("open-file", props.chatItem.fileURL);
     } else if (props.chatItem.msgBelong === 1) {
@@ -171,6 +201,7 @@ const downloadFileFun = async () => {
     }
   }
 };
+
 
 const reEdit = (withdrawText) => {
   chatStore.setWithdrawText(withdrawText);
@@ -730,7 +761,7 @@ const playVideo = () => {
             @click="downloadQutaData(parsedData.quoteData)"
           >
             <p>
-              {{ chatItem.nickName || parsedData.quoteData?.user.name }}:
+              {{ parsedData.quoteData?.user.name }}:
               <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
                 chatItem.qutamsg
               }}</span>
@@ -799,7 +830,7 @@ const playVideo = () => {
             v-else-if="parsedData.quoteData?.messageType == 1"
           >
             <div>
-              {{ `${chatItem.nickName || parsedData.quoteData?.user.name}： ` }}
+              {{ `${parsedData.quoteData?.user.name}： ` }}
             </div>
             <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
               <el-image
@@ -828,7 +859,7 @@ const playVideo = () => {
             v-else-if="parsedData.quoteData?.messageType == 13"
           >
             <div>
-              {{ `${chatItem.nickName || parsedData.quoteData?.user.name}： ` }}
+              {{ `${parsedData.quoteData?.user.name}： ` }}
             </div>
             <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
               <video
@@ -848,7 +879,7 @@ const playVideo = () => {
             v-else-if="parsedData.quoteData?.messageType == 2"
           >
             <div>
-              {{ `${chatItem.nickName || parsedData.quoteData?.user.name}： ` }}
+              {{ `${parsedData.quoteData?.user.name}： ` }}
             </div>
             <div
               :style="{
