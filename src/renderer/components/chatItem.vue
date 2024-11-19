@@ -419,7 +419,8 @@ const playVideo = () => {
         <p class="content-nick" v-if="chatItem.msgBelong !== 0">
           {{ chatItem.nickName }}
         </p>
-        <div class="content-box"  @contextmenu="showMenu($event, chatItem)">
+        <!-- 如果是自己发送的名片背景色为白色 -->
+        <div class="content-box"  :style="{ background: (chatItem.msgBelong === 0 && chatItem.msgType === 6) ? '#fff' : '' }"  @contextmenu="showMenu($event, chatItem)">
           <!-- 文字消息 -->
           <div
             class="content-text"
