@@ -132,7 +132,7 @@ const filterSession = computed(() => {
       @contextmenu="showSessionMenu($event, item)"
     >
       <div class="img-head">
-        <img :src="item.sessionPic" alt="" fit="cover" />
+        <img :src="item.sessionPic || ('../assets/images/mrPoto.png')" alt="" fit="cover" />
         <i
           class="session-list-info-unread"
           v-if="item.unreadNum !== 0 && item.disturbSetting != 1"

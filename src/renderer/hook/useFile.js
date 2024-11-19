@@ -74,12 +74,12 @@ export default function useFile() {
       } else {
         fileData.messageBody.uploadState = 3
        await insertFileChatSync(fileData);
-        ElMessage.error(userUploadFileObj.resultDesc)
+        // ElMessage.error(userUploadFileObj.resultDesc)
       }
     } catch (error) {
       fileData.messageBody.uploadState = 3
      await  insertFileChatSync(fileData);
-      ElMessage.error(error.resultDesc)
+      // ElMessage.error(error.resultDesc)
     }
     fileMessage.value = "";
     file.value = null;

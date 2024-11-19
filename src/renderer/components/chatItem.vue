@@ -114,12 +114,12 @@ const refreshClick = async (item) => {
       } else {
         fileData.messageBody.uploadState = 3;
         await insertFileChatSync(fileData);
-        ElMessage.error(userUploadFileObj.resultDesc);
+        ElMessage.error('上传失败');
       }
     } catch (error) {
       fileData.messageBody.uploadState = 3;
       await insertFileChatSync(fileData);
-      ElMessage.error(error.resultDesc);
+      ElMessage.error('上传失败');
     }
   } else {
   }
