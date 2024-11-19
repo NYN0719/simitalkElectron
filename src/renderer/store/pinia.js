@@ -63,7 +63,7 @@ export const useChatStore = defineStore({
     },
     //
     async mergeChatList(data) {
-      const { thirdID, thirdType } = this.nowSession; 
+      const { thirdID, thirdType } = this.nowSession;
       const userInfo = await getUserInfo();
       // 私聊
       if (thirdType === 0) {
@@ -107,26 +107,6 @@ export const useChatStore = defineStore({
         // 找到未被插入的
         if (noNikeNameArray.length > 0) {
           await setGroupUserInfo(userInfo.id, thirdID, noNikeNameArray);
-          // const noNikeNamePromises = noNikeNameArray.map(async (item) => {
-          //   // 获取图片信息
-          //   const groupUserInfo = await ipcRenderer.invoke(
-          //     "getGroupUserInfo",
-          //     item.senderID,
-          //     thirdID
-          //   );
-          //   if (groupUserInfo.length > 0) {
-          //     item.avatar =
-          //       item.msgBelong === 1
-          //         ? groupUserInfo[0].userHeadUrl
-          //         : userInfo.userHeadUrl;
-          //     item.nickName =
-          //       item.msgBelong === 1
-          //         ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
-          //         : userInfo.userName;
-          //   }
-          //   return item;
-          // });
-          // await Promise.all(noNikeNamePromises);
         }
         return processedChatList;
       }

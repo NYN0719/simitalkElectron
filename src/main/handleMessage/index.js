@@ -175,6 +175,8 @@ async function telMessage(chatObj) {
     chatObj.sendUserId = chatObj.userBody.userId
     if (!chatObj.clientTableId) {
       chatObj.clientTableId = Number(chatObj.sendUserId || chatObj.friendUserId)
+    }else {
+      chatObj.clientTableId = Number(chatObj.clientTableId)
     }
     // 创建好友消息表
     await createChatTable(chatObj.clientTableId)

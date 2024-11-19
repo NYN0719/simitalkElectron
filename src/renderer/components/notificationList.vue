@@ -57,13 +57,6 @@ const sendMsg = async (item) => {
   chatStore.setNavInd(1);
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
-  // const userInfo = await getUserInfo();
-  // // 在这里可以执行你想要的逻辑
-  // const chatList = await ipcRenderer.invoke("getChat", thirdID);
-  // chatList.forEach((ele) => {
-  //   ele.avatar = ele.msgBelong === 1 ? item.userHeadUrl : userInfo.userHeadUrl;
-  //   ele.nickName = ele.msgBelong === 1 ? item.markName : userInfo.userName;
-  // });
   chatStore.setChatList({ thirdID: thirdID });
 };
 </script>

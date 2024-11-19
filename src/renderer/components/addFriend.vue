@@ -73,14 +73,6 @@ const goSendMsg = async (item) => {
   chatStore.setNavInd(1);
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
-
-  // const chatList = await ipcRenderer.invoke("getChat", thirdID);
-  // chatList.forEach((ele) => {
-  //   ele.avatar =
-  //     ele.msgBelong === 1 ? item.userHeadUrl : userInfo.value.userHeadUrl;
-  //   ele.nickName =
-  //     ele.msgBelong === 1 ? item.markName : userInfo.value.userName;
-  // });
   chatStore.setChatList({ thirdID });
   cancelAddFriend();
 };
