@@ -8,9 +8,11 @@ import { ElMessage } from "element-plus";
 import { initAgora } from "@/common/utils/basicEngagement";
 import addFriend from "./addFriend.vue";
 import useNowSession from "@/hook/useNowSeesion";
-import { changeSessionTable,updateSessionobj} from "@/common/utils/ipcRendererEvents";
+import {
+  updateSessionobj,
+} from "@/common/utils/ipcRendererEvents";
+
 const { ipcRenderer } = window.electron;
-import { getFriendListAndGroupList } from "@/common/utils/init";
 const { getNowSessionItem } = useNowSession();
 const GROUPTITLEMAP = {
   isMaster: "我拥有的群",
@@ -106,7 +108,7 @@ const sendMsg = async (chartType) => {
     chartType === 0 ? selectedfriend.value.userId : selectedfriend.value.id;
   const data = await getNowSessionItem(thirdID);
   let sessionItem = {};
-  if (data && data.content && data.content.length >0) {
+  if (data && data.content && data.content.length > 0) {
     sessionItem = {
       ...data.content[0],
       isTop: 0,
@@ -133,7 +135,7 @@ const sendMsg = async (chartType) => {
       disturbSetting: nowSession.value.disturbSetting,
     };
   }
- 
+
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
   chatStore.setNavInd(1);
@@ -145,7 +147,7 @@ const sendMsg = async (chartType) => {
       .find((item) => item.id === thirdID);
     chatStore.setNowGroup(nowGroup);
   }
-  chatStore.setChatList({thirdID});
+  chatStore.setChatList({ thirdID });
 };
 
 //修改备注
@@ -153,6 +155,7 @@ const toggleMarkNameInput = async (event) => {
   console.log(event);
   inputMarkName.value = true;
 };
+//更新好友备注
 const updateFriendMarkName = async () => {
   const global = await getState();
   const reData = {
@@ -160,10 +163,7 @@ const updateFriendMarkName = async () => {
     friendUserId: selectedfriend.value.userId,
     friendMarkName: selectedfriend.value.markName,
   };
-  const userUpdateFriendMarkNameObj = await useAsyncData(
-    "userUpdateFriendMarkName",
-    reData
-  );
+  await useAsyncData("userUpdateFriendMarkName", reData);
   inputMarkName.value = false;
   const fiendListReData = {
     userId: global.userInfo.id,
@@ -171,21 +171,20 @@ const updateFriendMarkName = async () => {
   const userFiendListObj = await useAsyncData("userFiendList", fiendListReData);
   friendList.value = userFiendListObj.content.data;
   setState(userFiendListObj.content.data, "fiendList");
-   // 更新 selectedfriend 的状态
-   const updatedSelectedFriend = {
+  // 更新 selectedfriend 的状态
+  const updatedSelectedFriend = {
     ...selectedfriend.value,
     markName: selectedfriend.value.markName, // 更新备注名称
   };
   setState(updatedSelectedFriend, "selectedfriend"); // 存储更新后的 selectedfriend
-  sessionList.value.forEach(ele=>{
-    if(selectedfriend.value.userId == ele.thirdID){
-      ele.sessionName = selectedfriend.value.markName
-      chatStore.setNowSession(ele)
+  sessionList.value.forEach((ele) => {
+    if (selectedfriend.value.userId == ele.thirdID) {
+      ele.sessionName = selectedfriend.value.markName;
+      chatStore.setNowSession(ele);
     }
-  })
-  nowSession.value.sessionName = selectedfriend.value.markName
+  });
+  nowSession.value.sessionName = selectedfriend.value.markName;
   updateSessionobj(nowSession.value);
-  chatStore.setSessionList(sessionList.value)
 };
 function copyOrderNumber(val) {
   navigator.clipboard.writeText(val).then(() => {
@@ -227,8 +226,10 @@ const filteredData = computed(() => {
     .map((group) => {
       return {
         ...group,
-        data: group.data.filter((item) =>
-          item.markName?.toLowerCase().includes(query) || item.userNick?.toLowerCase().includes(query)
+        data: group.data.filter(
+          (item) =>
+            item.markName?.toLowerCase().includes(query) ||
+            item.userNick?.toLowerCase().includes(query)
         ),
       };
     })
@@ -243,10 +244,9 @@ const groupListData = computed(() => {
     .map((group) => {
       return {
         ...group,
-        data: group.data.filter((item) =>{
-          item.groupName.toLowerCase().includes(query)
-        }
-        ),
+        data: group.data.filter((item) => {
+          item.groupName.toLowerCase().includes(query);
+        }),
       };
     })
     .filter((group) => group.data.length > 0); // 过滤掉空的数据组
@@ -411,9 +411,7 @@ function addFriendClick() {
       <div class="group-box" v-if="selectedfriend.id">
         <el-image :src="selectedfriend.groupHeadUrl" class="img-header" />
         <p class="group-name">
-          {{
-            `${selectedfriend.groupName}`
-          }}
+          {{ `${selectedfriend.groupName}` }}
         </p>
         <p class="group-send-btn" @click="sendMsg(1)">进入群聊</p>
         <!-- <p class="group-del">删除并退出群聊</p> -->
@@ -494,13 +492,12 @@ function addFriendClick() {
             flex-wrap: wrap;
             width: 36px;
             height: 36px;
-            .header{
-              width:36px;
-              height:36px;
+            .header {
+              width: 36px;
+              height: 36px;
             }
           }
           .nick-name {
-            
             width: calc(100% - 41px);
             font-size: 16px;
             color: #1a1a1a;
@@ -508,7 +505,7 @@ function addFriendClick() {
             text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
             white-space: nowrap; /*让文字不换行*/
             overflow: hidden; /*超出要隐藏*/
-            padding-bottom:1px ;
+            padding-bottom: 1px;
           }
         }
         .friend-list-box:hover {
@@ -667,5 +664,4 @@ function addFriendClick() {
     }
   }
 }
-
 </style>

@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-12 11:16:39
- * @LastEditTime: 2024-11-13 11:07:44
+ * @LastEditTime: 2024-11-20 16:28:36
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/groupUserManage.js
@@ -9,6 +9,8 @@
 
 const { ipcRenderer } = window.electron
 import { useAsyncData } from '@/api'
+import { setOrUpdateGroupUser } from "@/common/utils/ipcRender/ipcRenderGroupUser"
+
 export const setGroupUserInfo = async (userID, groupID, noNikeNameArray) => {
     const reData = {
         userId: userID,
@@ -31,7 +33,8 @@ export const setGroupUserInfo = async (userID, groupID, noNikeNameArray) => {
                     userGroupHead: groupGetGroupUserByOrderObj.content.data[i].userGroupHead,
                     isFriend: groupGetGroupUserByOrderObj.content.data[i].isFriend
                 }
-                ipcRenderer.send('setGroupUser', sendData)
+                // ipcRenderer.send('setOrUpdateGroupUser', sendData)
+                setOrUpdateGroupUser(data)
             }
         }
     }

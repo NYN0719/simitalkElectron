@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 10:49:42
- * @LastEditTime: 2024-11-20 11:09:24
+ * @LastEditTime: 2024-11-20 11:42:51
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/api/addressBook.js
@@ -9,9 +9,11 @@
 import { useAsyncData } from '@/api'
 import { useChatStore } from '@/store/pinia'
 import { getUserInfo } from '@/store'
+import { setState, setStateSync } from '@/store'
+
 
 /**
- * @description: 获取好友列表
+ * @description: 获取好友请求
  * @param {*}
  * @return {*}
  */
@@ -25,5 +27,23 @@ export async function getFriendReq() {
     if (userFriendReqListObj.resultCode == '200') {
         const reqStateOneElements = userFriendReqListObj.content.data.filter(element => element.reqState === 0);
         chatStore.setFriendRequestNum(reqStateOneElements.length)
+    }
+}
+/**
+ * @description: 获取好友列表同步到store, 
+ * @param isSync 是否是同步方法 ,默认是非同步
+ * @return {*}
+ */
+
+export async function getFriendList({ isSync = false }) {
+    const userInfo = await getUserInfo()
+    const reData = {
+        userId: userInfo.id,
+    }
+    const userFiendListObj = await useAsyncData('userFiendList', reData)
+    if (isSync) {
+        setStateSync(userFiendListObj?.content.data, 'fiendList')
+    } else {
+        setState(userFiendListObj?.content.data, 'fiendList')
     }
 }

@@ -1,7 +1,6 @@
 import { updateChatToTable } from '../SQLite/chatSQLiteManager';
 import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager';
 function changeFileState(event, msgItem) {
-  console.log('---msgItem---', msgItem)
   if (typeof msgItem.msgContent === 'string') {
     const msgContent = JSON.parse(msgItem.msgContent)
     msgContent.localUrl = msgItem.localUrl

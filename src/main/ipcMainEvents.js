@@ -3,7 +3,7 @@ import path from 'path'
 import fs from 'fs'
 import https from 'https'
 import { myWindow } from './index'
-import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
+// import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
 import { updateSessionToTable, updateSessionToTable2, insertOrReplaceSessionToTable, deleteSessionFromTable, deleSessionTable, addSessionColumn, getSessionFromTable } from './SQLite/sessionSQLiteManager'
 import { sendSessionData } from './handleMessage/session'
 import changeFileState from './handleMessage/changeFileState'
@@ -14,6 +14,7 @@ import { getChat, getGroupChat, getGroupUserInfo } from './getSqlData'
 import { createWebSocket, Offline } from './socket'
 import { updateState, getState } from './ele-store'
 import { initDB, closeDB } from './SQLite/SQLiteUtils'
+import './ipcMain/ipcMainGroupUser'
 // import sendAddFriend from './sendMessage/sendAddFriend'
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
@@ -100,9 +101,7 @@ function sendRefreshToken(data) {
   })
 }
 
-ipcMain.on('setGroupUser', async (event, args) => {
-  const setGroupUserResult = await insertOrReplaceGroupUserToTable(args)
-})
+
 
 
 
@@ -307,6 +306,7 @@ ipcMain.handle('getGroupChat', getGroupChat)
 ipcMain.handle('getGroupUserInfo', getGroupUserInfo)
 //全局数据存储与读取
 ipcMain.on('update-state', updateState)
+ipcMain.handle('update-state-sync', updateState)
 ipcMain.handle('get-state', getState)
 //初始化数据库
 ipcMain.on('initDB', initDB)
@@ -317,6 +317,8 @@ ipcMain.on('Offline', Offline)
 ipcMain.on('get-session-list', () => {
   sendSessionData()
 })
+
+
 export {
   notifyRenderer,
   createFriendTables,

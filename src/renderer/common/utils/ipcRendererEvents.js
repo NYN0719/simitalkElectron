@@ -7,7 +7,9 @@ import { useChatStore } from "@/store/pinia";
 import { logoutFunction } from "@/common/utils";
 import refreshToken from "@/common/utils/refreshToken";
 import { ElMessageBox } from "element-plus";
-import { getFriendReq } from "@/api/addressBook"
+import { getFriendReq, getFriendList } from "@/api/addressBook"
+import './ipcRender/ipcRenderGroupUser'
+
 
 ipcRenderer.on("getGroupInfo", async (event, data) => {
   const userInfo = await getUserInfo();
@@ -20,6 +22,7 @@ ipcRenderer.on("getGroupInfo", async (event, data) => {
 });
 ipcRenderer.on("updateFriendList", async (event, data) => {
   // await getFriendList()
+  await getFriendList({ isSync: true })
   ipcRenderer.send("updateFriendListResult", "success");
 })
 

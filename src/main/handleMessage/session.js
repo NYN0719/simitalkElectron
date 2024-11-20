@@ -1,5 +1,5 @@
 import { getSessionFromTable, insertSessionToTable, updateSessionToTable, getSessionTable, insertOrReplaceSessionToTable } from '../SQLite/sessionSQLiteManager'
-import { notifyRenderer, getGroupInfo } from '../ipcMainEvents'
+import { notifyRenderer, getGroupInfo, updateFriendList } from '../ipcMainEvents'
 import { store } from '../ele-store'
 import { getSessionContent } from "../utils"
 const userId = store.get(`state.userInfo.id`)
@@ -69,17 +69,24 @@ async function setSession(item, length) {
         isAddUnreadNum = false
       }
     } else if (newItem.chartType === 0) {
+      console.log('1111')
       const thirdID2 = newItem.clientTableId
       const fiendList = store.get(`fiendList`);
       const fiendInfo = fiendList.flatMap(fiend => fiend.data).find(item => item.userId === thirdID2);
-      if (fiendInfo) {
+      if (fiendInfo && fiendInfo.userHeadUrl && fiendInfo.markName) {
         sessionPic = fiendInfo.userHeadUrl
         sessionName = fiendInfo.markName
       } else {
         //重新获取 friendList
-        
-
+        await updateFriendList()
+        const fiendList = store.get(`fiendList`);
+        const fiendInfo = fiendList.flatMap(fiend => fiend.data).find(item => item.userId === thirdID2);
+        if (fiendInfo) {
+          sessionPic = fiendInfo.userHeadUrl
+          sessionName = fiendInfo.markName
+        }
       }
+
       if (userId === newItem.sendUserId) {
         isAddUnreadNum = false
       }
