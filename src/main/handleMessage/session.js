@@ -46,7 +46,7 @@ async function setSession(item, length) {
       return false
     }
     // 更新会话图片、名称、内容、时间和未读数
-    sessionObj.sessionContent = await getSessionContent(newItem,sessionObj)
+    sessionObj.sessionContent = await getSessionContent(newItem, sessionObj)
     sessionObj.sessionTime = newItem.msgTime || arguments[1] || new Date().getTime()
     // 将更新后的会话对象写回会话表
     const updataObj = await updateSessionToTable(sessionObj)
@@ -75,9 +75,9 @@ async function setSession(item, length) {
       if (fiendInfo) {
         sessionPic = fiendInfo.userHeadUrl
         sessionName = fiendInfo.markName
-      }else {
-        //重新获取 fiendList
-        
+      } else {
+        //重新获取 friendList
+
       }
       if (userId === newItem.sendUserId) {
         isAddUnreadNum = false
@@ -89,11 +89,13 @@ async function setSession(item, length) {
       sessionPic,
       sessionName,
       isTop: 0,
-      sessionContent: await getSessionContent(newItem,sqlData),
+      sessionContent: '',
       sessionTime: newItem.msgTime || arguments[1] || new Date().getTime(),
       unreadNum: isAddUnreadNum ? addLength : 0,
       show: 0
     }
+    const sessionContent = await getSessionContent(newItem, sqlData)
+    sqlData.sessionContent = sessionContent
     const insertObj = await insertSessionToTable(sqlData)
     // 如果插入成功，发送会话数据
     if (insertObj.type === 1) {
