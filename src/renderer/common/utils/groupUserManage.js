@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-12 11:16:39
- * @LastEditTime: 2024-11-20 16:28:36
- * @LastEditors: localhost
+ * @LastEditTime: 2024-11-20 18:31:00
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/groupUserManage.js
  */
@@ -34,7 +34,7 @@ export const setGroupUserInfo = async (userID, groupID, noNikeNameArray) => {
                     isFriend: groupGetGroupUserByOrderObj.content.data[i].isFriend
                 }
                 // ipcRenderer.send('setOrUpdateGroupUser', sendData)
-                setOrUpdateGroupUser(data)
+                setOrUpdateGroupUser(sendData)
             }
         }
     }

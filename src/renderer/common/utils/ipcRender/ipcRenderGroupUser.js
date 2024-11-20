@@ -1,16 +1,8 @@
 /*
  * @Author: your name
- * @Date: 2024-11-20 16:22:10
- * @LastEditTime: 2024-11-20 16:55:36
- * @LastEditors: localhost
- * @Description: In User Settings Edit
- * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender/ipcRenderGroup.js
- */
-/*
- * @Author: your name
  * @Date: 2024-11-20 16:13:33
- * @LastEditTime: 2024-11-20 16:15:55
- * @LastEditors: localhost
+ * @LastEditTime: 2024-11-20 18:03:20
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender.js
  */
