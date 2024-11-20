@@ -98,7 +98,7 @@ const filterSession = computed(() => {
         <i
           class="session-list-info-unread"
           v-if="item.unreadNum !== 0 && item.disturbSetting != 1"
-          >{{ item.unreadNum>99?'99':item.unreadNum }}</i
+          >{{ item.unreadNum>99?'...':item.unreadNum }}</i
         >
       </div>
       <div class="session-list-box">

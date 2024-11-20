@@ -29,7 +29,7 @@ const hideMenu = () => {
   });
 };
 const showRevoke = computed(() => {
-  if (new Date().getTime() - chatItemObj.value.msgTime < 3 * 60 * 1000) {
+  if (new Date().getTime() - chatItemObj.value.msgTime < 3 * 60 * 1000 ) {
     return true;
   }
 });
@@ -149,7 +149,7 @@ const isMenuShow = computed(() => {
         <li @click="quote" v-if="isMenuShow">引用</li>
         <li
           @click="revoke"
-          v-if="chatItemObj.msgBelong === 0 && showRevoke && isMenuShow"
+          v-if="chatItemObj.msgBelong === 0 && showRevoke && isMenuShow && chatItemObj.msgType!==25"
         >
           撤回
         </li>
