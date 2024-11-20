@@ -77,6 +77,7 @@ async function setSession(item, length) {
         sessionName = fiendInfo.markName
       } else {
         //重新获取 friendList
+        
 
       }
       if (userId === newItem.sendUserId) {

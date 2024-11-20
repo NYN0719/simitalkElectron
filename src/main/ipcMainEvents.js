@@ -18,7 +18,11 @@ import { initDB, closeDB } from './SQLite/SQLiteUtils'
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
 }
-
+/**
+ * 获取群信息
+ * @param {Number} groupId 群ID
+ * @returns {Promise} 包含群信息的 Promise 对象 
+ */
 function getGroupInfo(groupId) {
   return new Promise((resolve, reject) => {
     notifyRenderer('getGroupInfo', groupId);
@@ -27,7 +31,19 @@ function getGroupInfo(groupId) {
     })
   })
 }
+/**
+ * 
+ * @returns {Promise} 包含好友列表的 Promise 对象
+ */
 
+function updateFriendList() {
+  return new Promise((resolve, reject) => {
+    notifyRenderer('updateFriendList', {});
+    ipcMain.on('updateFriendListResult', (event, args) => {
+      resolve(args)
+    })
+  })
+}
 
 async function createFriendTables(event, friendList) {
   // 提取并扁平化所有用户ID
@@ -306,5 +322,6 @@ export {
   createFriendTables,
   createGroupTables,
   sendRefreshToken,
-  getGroupInfo
+  getGroupInfo,
+  updateFriendList
 }

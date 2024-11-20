@@ -7,6 +7,7 @@ import { useChatStore } from "@/store/pinia";
 import { logoutFunction } from "@/common/utils";
 import refreshToken from "@/common/utils/refreshToken";
 import { ElMessageBox } from "element-plus";
+import { getFriendReq } from "@/api/addressBook"
 
 ipcRenderer.on("getGroupInfo", async (event, data) => {
   const userInfo = await getUserInfo();
@@ -17,6 +18,10 @@ ipcRenderer.on("getGroupInfo", async (event, data) => {
   const groupInfoObj = await useAsyncData("groupGroupInfo", reData);
   ipcRenderer.send("groupInfoResult", groupInfoObj.content.groupInfo);
 });
+ipcRenderer.on("updateFriendList", async (event, data) => {
+  // await getFriendList()
+  ipcRenderer.send("updateFriendListResult", "success");
+})
 
 ipcRenderer.on("sendSessionData", (event, data) => {
   const chatStore = useChatStore();
@@ -41,18 +46,7 @@ ipcRenderer.on("refreshToken", async () => {
 });
 
 ipcRenderer.on("send-friend-request", async () => {
-  const chatStore = useChatStore();
-  const userInfo = await getUserInfo();
-  const reData = {
-    userId: userInfo.id,
-  };
-  const userFriendReqListObj = await useAsyncData("userFriendReqList", reData);
-  if (userFriendReqListObj.resultCode === "200") {
-    const reqStateOneElements = userFriendReqListObj.content.data.filter(
-      (element) => element.reqState === 0
-    );
-    chatStore.setFriendRequestNum(reqStateOneElements.length);
-  }
+  await getFriendReq()
 });
 
 ipcRenderer.on("other-device-login", () => {
