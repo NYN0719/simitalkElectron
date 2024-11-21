@@ -50,21 +50,6 @@ function closeDB() {
  * @param  {string} sql sql语句
  */
 function createTable(sql) {
-  // try {
-  //   await new Promise((resolve, reject) => {
-  //     db.run(sql, (err) => {
-  //       if (err) {
-  //         reject(err);
-  //       } else {
-  //         resolve();
-  //       }
-  //     });
-  //   });
-
-  //   console.log("Created table.");
-  // } catch (err) {
-  //   console.error("Failed to create table:", err.message);
-  // }
   return new Promise((resolve, reject) => {
     db.run(sql, (err) => {
       if (err) {
@@ -98,7 +83,7 @@ async function insertDataToTable(tableName, data) {
         // reject(err);
         resolve({ type: 1, msg: "插入成功" });
       } else {
-        console.log('插入成功')
+        // console.log('插入成功')
         resolve({ type: 1, msg: "插入成功" });
       }
     });

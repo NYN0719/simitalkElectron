@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-11-15 17:32:07
+ * @LastEditTime: 2024-11-21 11:25:34
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -73,12 +73,13 @@ export default function useFile() {
         sendMessage(fileData);
       } else {
         fileData.messageBody.uploadState = 3
-       await insertFileChatSync(fileData);
+        await insertFileChatSync(fileData);
         // ElMessage.error(userUploadFileObj.resultDesc)
       }
     } catch (error) {
       fileData.messageBody.uploadState = 3
-     await  insertFileChatSync(fileData);
+      await insertFileChatSync(fileData);
+      console.log('error', error)
       // ElMessage.error(error.resultDesc)
     }
     fileMessage.value = "";

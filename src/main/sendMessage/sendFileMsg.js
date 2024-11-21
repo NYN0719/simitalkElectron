@@ -35,6 +35,7 @@ function getFileMsg(data) {
   if (data.chartType === 0) {
     socketMsg.friendUserId = data.targetID
   } else if (data.chartType === 1) {
+    console.log('fileUrl', data.messageBody.fileUrl);
     const typeArray = data.messageBody.fileUrl.split('.')
     const type = typeArray[typeArray.length - 1]
     const fileUrlArray = data.messageBody.fileUrl.split('/')
@@ -42,6 +43,7 @@ function getFileMsg(data) {
     const fileNameArray1 = fileNameArray.split('-')
     const fileName = fileNameArray1[fileNameArray1.length - 1]
     const newFileName = `${fileName}+filePath:${data.messageBody.clientMessageId}.${type}`
+    console.log('--newFileName--', newFileName)
     socketMsg.groupId = data.targetID
     socketMsg.messageBody.fileName = newFileName
   }
