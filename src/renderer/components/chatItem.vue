@@ -1,5 +1,12 @@
 <script setup>
-import { ref, computed, watch, nextTick,onMounted,onBeforeUnmount } from "vue";
+import {
+  ref,
+  computed,
+  watch,
+  nextTick,
+  onMounted,
+  onBeforeUnmount,
+} from "vue";
 import useNowSession from "@/hook/useNowSeesion";
 import { useChatStore } from "@/store/pinia";
 import { chatFormatTimestamp, formatBytes, formatString } from "@/common/utils";
@@ -114,12 +121,12 @@ const refreshClick = async (item) => {
       } else {
         fileData.messageBody.uploadState = 3;
         await insertFileChatSync(fileData);
-        ElMessage.error('上传失败');
+        ElMessage.error("上传失败");
       }
     } catch (error) {
       fileData.messageBody.uploadState = 3;
       await insertFileChatSync(fileData);
-      ElMessage.error('上传失败');
+      ElMessage.error("上传失败");
     }
   } else {
   }
@@ -214,8 +221,6 @@ onBeforeUnmount(() => {
   // 清理事件监听器
   ipcRenderer.removeAllListeners(`downloadProgress-${props.chatItem.fileName}`);
 });
-
-
 
 const reEdit = (withdrawText) => {
   chatStore.setWithdrawText(withdrawText);
@@ -434,7 +439,20 @@ const playVideo = () => {
           {{ chatItem.nickName }}
         </p>
         <!-- 如果是自己发送的名片背景色为白色 -->
-        <div class="content-box"  :style="{ background: chatItem.msgBelong === 0 && (chatItem.msgType === 6 || chatItem.msgType === 69 || chatItem.msgType === 2 || chatItem.msgType === 1) ?  '#fff' : '' }"  @contextmenu="showMenu($event, chatItem)">
+        <div
+          class="content-box"
+          :style="{
+            background:
+              chatItem.msgBelong === 0 &&
+              (chatItem.msgType === 6 ||
+                chatItem.msgType === 69 ||
+                chatItem.msgType === 2 ||
+                chatItem.msgType === 1)
+                ? '#fff'
+                : '',
+          }"
+          @contextmenu="showMenu($event, chatItem)"
+        >
           <!-- 文字消息 -->
           <div
             class="content-text"
@@ -671,7 +689,10 @@ const playVideo = () => {
           <!-- 语音消息 如裹clientMsgID后拼接_forword为转发的语音消息 消息体展示语音二字 否则正常展示-->
           <div
             class="content-voice"
-            v-if="chatItem.msgType === 2 && !chatItem.clientMsgID.includes('forword')"
+            v-if="
+              chatItem.msgType === 2 &&
+              !chatItem.clientMsgID.includes('forword')
+            "
             :style="{ width: `${(chatItem.voiceTime / 45) * 100 + 40}px` }"
             @click="playvoice"
           >
@@ -689,7 +710,12 @@ const playVideo = () => {
             />
             <p class="voice-time">{{ `${chatItem.voiceTime + "″"}` }}</p>
           </div>
-          <div  class="voice-time" v-else-if="chatItem.msgType === 2 && chatItem.clientMsgID.includes('forword')">
+          <div
+            class="voice-time"
+            v-else-if="
+              chatItem.msgType === 2 && chatItem.clientMsgID.includes('forword')
+            "
+          >
             语音
           </div>
           <!-- 名片消息  -->
@@ -739,7 +765,8 @@ const playVideo = () => {
           <!-- 语音通话消息 -->
           <div
             class="content-quote"
-            v-if="chatItem.msgType == 16 ||
+            v-if="
+              chatItem.msgType == 16 ||
               chatItem.msgType == 18 ||
               chatItem.msgType == 14
             "
@@ -748,9 +775,7 @@ const playVideo = () => {
           </div>
           <!-- 合并转发消息 -->
           <div class="content-quote" v-if="chatItem.msgType == 30">
-            <p class="content-text">
-              暂不支持消息类型，请前往移动端查看
-            </p>
+            <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
           </div>
           <!-- 引用消息 -->
           <div class="content-quote" v-if="chatItem.msgType === 25">
@@ -771,9 +796,9 @@ const playVideo = () => {
             </div>
           </div>
           <!-- 语音消息 -->
-          <div v-if="parsedData.quoteData?.messageType == 130" class="qutedata">
+          <div v-if="parsedData?.quoteData?.messageType == 130" class="qutedata">
             <p>
-              {{ parsedData.quoteData?.user.name }}:
+              {{ parsedData?.quoteData?.user.name }}:
               <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
                 chatItem.qutamsg
               }}</span>
@@ -783,7 +808,7 @@ const playVideo = () => {
           <!-- 文件 -->
           <div
             class="qutedata disAc"
-            v-else-if="parsedData.quoteData?.messageType == 5"
+            v-else-if="parsedData?.quoteData?.messageType == 5"
             @click="downloadQutaData(parsedData.quoteData)"
           >
             <p>
@@ -860,7 +885,10 @@ const playVideo = () => {
             </div>
             <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
               <el-image
-                :src="parsedData.quoteData?.originalURL || parsedData?.picOriginalURL"
+                :src="
+                  parsedData.quoteData?.originalURL ||
+                  parsedData?.picOriginalURL
+                "
                 :preview-src-list="[parsedData.quoteData?.originalURL]"
                 :hide-on-click-modal="true"
                 fit="cover"
@@ -926,15 +954,20 @@ const playVideo = () => {
               {{ chatItem.qutamsg }}
             </div>
           </div>
-          
+
           <!-- 引用消息的消息文本 -->
           <div
             class="qutedata"
             v-else-if="parsedData.quoteData?.messageType == 25"
           >
             <!-- {{ parsedData.quoteData }} -->
-            <div>
+            <div v-if="nowSession.thirdType == 0">
               {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
+            </div>
+            <div v-else>
+              {{
+                `${parsedData.quoteData?.user.userGroupNick || parsedData.quoteData?.user.name}： `
+              }}
             </div>
             <div class="qutaQuatText">
               <pre
@@ -952,8 +985,13 @@ const playVideo = () => {
             class="qutedata"
             v-else-if="parsedData.quoteData?.messageType == 6"
           >
-            <div>
+            <div v-if="nowSession.thirdType == 0">
               {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
+            </div>
+            <div v-else>
+              {{
+                `${parsedData.quoteData?.user.userGroupNick || parsedData.quoteData?.user.name}： `
+              }}
             </div>
             <div>
               <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
@@ -966,8 +1004,13 @@ const playVideo = () => {
             class="qutedata"
             v-else-if="parsedData.quoteData?.messageType == 69"
           >
-            <div>
+            <div v-if="nowSession.thirdType == 0">
               {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
+            </div>
+            <div v-else>
+              {{
+                `${parsedData.quoteData?.user.userGroupNick || parsedData.quoteData?.user.name}： `
+              }}
             </div>
             <div>
               <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
@@ -1490,8 +1533,8 @@ pre {
   align-items: center;
   justify-content: center;
 }
-.no-background{
-  background:none;
+.no-background {
+  background: none;
 }
 </style>
 <style>
