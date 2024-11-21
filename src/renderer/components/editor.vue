@@ -303,6 +303,7 @@ const handleKeyDown = (event) => {
 const emojiDisabled = ref(false);
 const openEmoji = () => {
   emojiDisabled.value = true;
+  editor.value.focus();
 };
 const closeEmoji = () => {
   emojiDisabled.value = false;

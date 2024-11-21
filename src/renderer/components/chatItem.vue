@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, nextTick } from "vue";
+import { ref, computed, watch, nextTick,onMounted,onBeforeUnmount } from "vue";
 import useNowSession from "@/hook/useNowSeesion";
 import { useChatStore } from "@/store/pinia";
 import { chatFormatTimestamp, formatBytes, formatString } from "@/common/utils";
@@ -136,7 +136,6 @@ const showMenu = (event, item) => {
 };
 
 const isDownloading = ref(false); // 判断文件下载状态
-
 const downloadFileFun = async () => {
   if (!props.chatItem.fileURL) {
     return ElMessage({
@@ -201,6 +200,21 @@ const downloadFileFun = async () => {
     }
   }
 };
+
+// 在组件的生命周期中处理下载状态
+onMounted(() => {
+  // 检查当前文件的下载状态
+  if (Number(props.chatItem.fileState) === 1) {
+    // 如果文件已下载，更新 UI 状态
+    percentage.value = 100; // 或者其他表示已完成的状态
+  }
+});
+
+onBeforeUnmount(() => {
+  // 清理事件监听器
+  ipcRenderer.removeAllListeners(`downloadProgress-${props.chatItem.fileName}`);
+});
+
 
 
 const reEdit = (withdrawText) => {
@@ -468,6 +482,7 @@ const playVideo = () => {
               :src="fileUrl"
               class="content-img"
               fit="cover"
+              :lazy="true"
               :preview-src-list="[fileUrl]"
               :hide-on-click-modal="true"
               @error="handleImageError"
@@ -653,10 +668,10 @@ const playVideo = () => {
             </div>
           </div>
 
-          <!-- 语音消息 如果voiceSize没有值证明是转发的消息 不展示该消息 否则正常展示-->
+          <!-- 语音消息 如裹clientMsgID后拼接_forword为转发的语音消息 消息体展示语音二字 否则正常展示-->
           <div
             class="content-voice"
-            v-if="chatItem.msgType === 2 && chatItem.voiceSize"
+            v-if="chatItem.msgType === 2 && !chatItem.clientMsgID.includes('forword')"
             :style="{ width: `${(chatItem.voiceTime / 45) * 100 + 40}px` }"
             @click="playvoice"
           >
@@ -674,7 +689,7 @@ const playVideo = () => {
             />
             <p class="voice-time">{{ `${chatItem.voiceTime + "″"}` }}</p>
           </div>
-          <div  class="voice-time" v-else-if="chatItem.msgType === 2 && !chatItem.voiceSize">
+          <div  class="voice-time" v-else-if="chatItem.msgType === 2 && chatItem.clientMsgID.includes('forword')">
             语音
           </div>
           <!-- 名片消息  -->
@@ -762,7 +777,7 @@ const playVideo = () => {
               <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
                 chatItem.qutamsg
               }}</span>
-              <span v-else> 【语言消息】</span>
+              <span v-else> 【语音通话】</span>
             </p>
           </div>
           <!-- 文件 -->

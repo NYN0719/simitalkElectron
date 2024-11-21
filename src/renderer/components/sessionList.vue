@@ -90,6 +90,7 @@ const filterSession = computed(() => {
       }"
       v-for="item in filterSession"
       :key="item.ID"
+      v-show="item.ID"
       @click="selectSession(item)"
       @contextmenu="showSessionMenu($event, item)"
     >

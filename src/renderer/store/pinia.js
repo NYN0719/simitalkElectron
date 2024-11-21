@@ -51,7 +51,7 @@ export const useChatStore = defineStore({
   },
   actions: {
     setSessionList(list) {
-      console.log('---session list---', list)
+      console.log("---session list---", list);
       list.forEach((ele) => {
         if (ele.sessionContent) {
           ele.sessionContent = ele.sessionContent
@@ -68,20 +68,42 @@ export const useChatStore = defineStore({
       // 私聊
       if (thirdType === 0) {
         const chatList = await ipcRenderer.invoke("getChat", thirdID);
+
         chatList.forEach((item) => {
+          // 设置头像和昵称
           item.avatar =
-            item.msgBelong === 1 ? this.nowSession.sessionPic : userInfo.userHeadUrl;
+            item.msgBelong === 1
+              ? this.nowSession.sessionPic
+              : userInfo.userHeadUrl;
           item.nickName =
-            item.msgBelong === 1 ? this.nowSession.sessionName : userInfo.userName;
+            item.msgBelong === 1
+              ? this.nowSession.sessionName
+              : userInfo.userName;
+
+          // 处理 msgType 为 25 的消息 如果是引用本人消息的话 处理引用的名字
+          if (item.msgType === 25) {
+            let msgContent;
+            // 尝试解析 msgContent
+            try {
+              msgContent = JSON.parse(item.msgContent);
+            } catch (error) {
+              return; // 如果解析失败，跳过当前 item
+            }
+            // 检查 quoteData 和 user 是否存在
+            if (msgContent.quoteData && msgContent.quoteData.user) {
+              // 检查用户 ID 是否匹配
+              if (msgContent.quoteData.user._id === userInfo.id) {
+                msgContent.quoteData.user.name = userInfo.userNick; // 修改用户名称
+              }
+            }
+            // 如果需要，将修改后的 msgContent 重新赋值给 item.msgContent
+            item.msgContent = JSON.stringify(msgContent);
+          }
         });
-        return chatList;
-        // 群聊
+        return chatList; // 返回修改后的 chatList
       } else if (thirdType === 1) {
-        const chatList = await ipcRenderer.invoke(
-          "getGroupChat",
-          thirdID
-        );
-        let noNikeNameArray = []
+        const chatList = await ipcRenderer.invoke("getGroupChat", thirdID);
+        let noNikeNameArray = [];
         const promises = chatList.map(async (item) => {
           // 获取图片信息
           const groupUserInfo = await ipcRenderer.invoke(
@@ -99,7 +121,7 @@ export const useChatStore = defineStore({
                 ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
                 : userInfo.userName;
           } else {
-            noNikeNameArray.push(item)
+            noNikeNameArray.push(item);
           }
           return item;
         });
@@ -115,7 +137,6 @@ export const useChatStore = defineStore({
       const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
       if (data.thirdID === thirdID) {
         const list = await this.mergeChatList(data); // 合并消息
-        console.log('chatList', list)
         if (list && list.length) {
           // 如果返回的消息类型🈶换行需把*\n转为换行标签
           const msgMap = new Map();
@@ -129,12 +150,8 @@ export const useChatStore = defineStore({
           list.forEach((ele) => {
             // 处理 msgType 为 0 的消息
             if (ele.msgType === 0 && ele.msgBelong === 1) {
-              // ele.msgContent = ele.msgContent.replace(/\*\\n/g, "<br/>");
               ele.msgContent = ele.msgContent.replace(/\*\\n/g, "\n");
             }
-            // else if(ele.msgType === 0 && ele.msgBelong === 0){
-            //   ele.msgContent = ele.msgContent.replace(/\\\\n/g, "\n");
-            // }
             // 处理 msgType 为 25 的消息
             if (ele.msgType === 25) {
               try {
@@ -164,10 +181,7 @@ export const useChatStore = defineStore({
           });
           this.chatList = list;
         }
-
-      }
-      else {
-        console.log("data.thirdID==>", data.thirdID);
+      } else {
         return [];
       }
     },
@@ -220,7 +234,7 @@ export const useChatStore = defineStore({
     },
     // 引用消息
     setQuoteContent(msg) {
-      console.log(msg, '111')
+      console.log(msg, "111");
       this.quoteContent = {};
       if (msg.msgContent && msg.msgContent) {
         msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
@@ -238,7 +252,7 @@ export const useChatStore = defineStore({
     },
     // 退出登录后回显账号
     setUserInfo(msg) {
-      this.userInfo = msg
-    }
+      this.userInfo = msg;
+    },
   },
 });
