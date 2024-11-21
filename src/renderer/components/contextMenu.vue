@@ -29,13 +29,17 @@ const hideMenu = () => {
   });
 };
 const showRevoke = computed(() => {
-  if (new Date().getTime() - chatItemObj.value.msgTime < 3 * 60 * 1000 ) {
+  if (new Date().getTime() - chatItemObj.value.msgTime < 3 * 60 * 1000) {
     return true;
   }
 });
 const copy = async () => {
-  console.log(chatItemObj.value,'12321')
-  if (chatItemObj.value.msgType === 0 || chatItemObj.value.msgType === 11 || chatItemObj.value.msgType === 25) {
+  console.log(chatItemObj.value, "12321");
+  if (
+    chatItemObj.value.msgType === 0 ||
+    chatItemObj.value.msgType === 11 ||
+    chatItemObj.value.msgType === 25
+  ) {
     chatItemObj.value.msgContent = chatItemObj.value.msgContent.replace(
       /<br\s*\/?>/gi,
       "\n"
@@ -45,24 +49,70 @@ const copy = async () => {
         "群公告" + JSON.parse(chatItemObj.value.msgContent).groupNotice
       );
     } else if (chatItemObj.value.msgType === 25) {
-      const content = JSON.parse(chatItemObj.value.msgContent)
+      const content = JSON.parse(chatItemObj.value.msgContent);
       clipboard.writeText(content.text);
     } else {
       clipboard.writeText(chatItemObj.value.msgContent);
     }
     $message.success("文字复制成功");
   } else if (chatItemObj.value.msgType === 1) {
-    const filePath = chatItemObj.value.picOriginalURL.includes("http")
-      ? await downloadFile(chatItemObj.value.picOriginalURL)
-      : chatItemObj.value.picOriginalURL;
-    clipboard.writeImage(filePath);
-    $message.success("图片复制成功");
+    // const filePath = chatItemObj.value.picOriginalURL.includes("http")
+    //   ? await downloadFile(chatItemObj.value.picOriginalURL)
+    //   : chatItemObj.value.picOriginalURL;
+    // clipboard.writeImage(filePath);
+    copyImageFromPath(chatItemObj.value.picOriginalURL);
+    // $message.success("图片复制成功");
   } else if (chatItemObj.value.msgType === 5) {
     $message.error("暂不支持复制文件");
   }
   hideMenu();
 };
+const copyImageFromPath = (imagePath) => {
+  // 确保路径是有效的
+  if (!imagePath) {
+    $message.error("无效的图片路径");
+    return;
+  }
 
+  // 使用 clipboard API 复制图片
+  try {
+    const image = new Image();
+    image.src = imagePath;
+
+    // 创建一个 canvas 元素
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+
+    // 当图片加载完成后，将其绘制到 canvas 上
+    image.onload = () => {
+      canvas.width = image.width;
+      canvas.height = image.height;
+      context.drawImage(image, 0, 0);
+
+      // 将 canvas 转换为 Blob
+      canvas.toBlob((blob) => {
+        if (blob) {
+          const item = new ClipboardItem({ "image/png": blob });
+          navigator.clipboard
+            .write([item])
+            .then(() => {
+              $message.success("图片复制成功");
+            })
+            .catch((err) => {
+              $message.error("图片复制失败: " + err.message);
+            });
+        }
+      }, "image/png");
+    };
+
+    // 处理图片加载错误
+    image.onerror = () => {
+      $message.error("加载图片失败");
+    };
+  } catch (error) {
+    $message.error("复制图片时发生错误: " + error.message);
+  }
+};
 const forward = () => {
   if (chatItemObj.value.msgType == 5 && chatItemObj.value.fileState !== 1) {
     $message.error("请下载后在转发");
@@ -144,12 +194,19 @@ const isMenuShow = computed(() => {
       class="context-menu"
     >
       <ul>
-        <li @click="copy" v-if="isMenuShow && chatItemObj.msgType!==5">复制</li>
+        <li @click="copy" v-if="isMenuShow && chatItemObj.msgType !== 5">
+          复制
+        </li>
         <li @click="forward" v-if="isMenuShow">转发</li>
         <li @click="quote" v-if="isMenuShow">引用</li>
         <li
           @click="revoke"
-          v-if="chatItemObj.msgBelong === 0 && showRevoke && isMenuShow && chatItemObj.msgType!==25"
+          v-if="
+            chatItemObj.msgBelong === 0 &&
+            showRevoke &&
+            isMenuShow &&
+            chatItemObj.msgType !== 25
+          "
         >
           撤回
         </li>

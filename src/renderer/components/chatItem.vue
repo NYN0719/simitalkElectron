@@ -420,7 +420,7 @@ const playVideo = () => {
           {{ chatItem.nickName }}
         </p>
         <!-- 如果是自己发送的名片背景色为白色 -->
-        <div class="content-box"  :style="{ background: (chatItem.msgBelong === 0 && chatItem.msgType === 6) ? '#fff' : '' }"  @contextmenu="showMenu($event, chatItem)">
+        <div class="content-box"  :style="{ background: chatItem.msgBelong === 0 && (chatItem.msgType === 6 || chatItem.msgType === 69 || chatItem.msgType === 2 || chatItem.msgType === 1) ?  '#fff' : '' }"  @contextmenu="showMenu($event, chatItem)">
           <!-- 文字消息 -->
           <div
             class="content-text"
@@ -653,10 +653,10 @@ const playVideo = () => {
             </div>
           </div>
 
-          <!-- 语音消息 -->
+          <!-- 语音消息 如果voiceSize没有值证明是转发的消息 不展示该消息 否则正常展示-->
           <div
             class="content-voice"
-            v-if="chatItem.msgType === 2"
+            v-if="chatItem.msgType === 2 && chatItem.voiceSize"
             :style="{ width: `${(chatItem.voiceTime / 45) * 100 + 40}px` }"
             @click="playvoice"
           >
@@ -674,7 +674,9 @@ const playVideo = () => {
             />
             <p class="voice-time">{{ `${chatItem.voiceTime + "″"}` }}</p>
           </div>
-
+          <div  class="voice-time" v-else-if="chatItem.msgType === 2 && !chatItem.voiceSize">
+            语音
+          </div>
           <!-- 名片消息  -->
           <div
             class="content-card"
@@ -722,18 +724,17 @@ const playVideo = () => {
           <!-- 语音通话消息 -->
           <div
             class="content-quote"
-            v-if="
-              chatItem.msgType == 16 ||
+            v-if="chatItem.msgType == 16 ||
               chatItem.msgType == 18 ||
               chatItem.msgType == 14
             "
           >
-            <p class="content-text">您有新的语音消息，请前往移动端查看</p>
+            <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
           </div>
           <!-- 合并转发消息 -->
           <div class="content-quote" v-if="chatItem.msgType == 30">
             <p class="content-text">
-              您有新的一条合并转发消息，请前往移动端查看
+              暂不支持消息类型，请前往移动端查看
             </p>
           </div>
           <!-- 引用消息 -->
@@ -754,7 +755,16 @@ const playVideo = () => {
               }}</pre>
             </div>
           </div>
-
+          <!-- 语音消息 -->
+          <div v-if="parsedData.quoteData?.messageType == 130" class="qutedata">
+            <p>
+              {{ parsedData.quoteData?.user.name }}:
+              <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
+                chatItem.qutamsg
+              }}</span>
+              <span v-else> 【语言消息】</span>
+            </p>
+          </div>
           <!-- 文件 -->
           <div
             class="qutedata disAc"
@@ -901,6 +911,7 @@ const playVideo = () => {
               {{ chatItem.qutamsg }}
             </div>
           </div>
+          
           <!-- 引用消息的消息文本 -->
           <div
             class="qutedata"
@@ -1309,6 +1320,7 @@ pre {
             .article-userheader {
               width: 16px;
               height: 16px;
+              border-radius: 50%;
             }
 
             .article-username {
@@ -1417,6 +1429,8 @@ pre {
   overflow-y: scroll !important;
 }
 .videoItem {
+  width: 110px;
+  height: 200px;
   position: relative;
   cursor: pointer;
 }
