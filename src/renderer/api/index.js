@@ -164,13 +164,25 @@ async function resFetchParam(params, args) {
   return params
 }
 
+
+function renameFile(originalFile, newName) {
+  return new File([originalFile], newName, {
+    type: originalFile.type,
+    lastModified: originalFile.lastModified,
+  });
+}
+
 //上传文件通用接口
 function uploadFile(file, onProgress) {
   return new Promise(async (resolve, reject) => {
     const header = await getHeader({}, 'api');
     header['Content-Type'] = 'multipart/form-data;charset=utf-8';
     const formData = new FormData();
-    formData.append('file', file);
+    console.log('file', file)
+    const newFile = renameFile(file, `${new Date().getTime()}`);
+    console.log('newFile', newFile)
+    formData.append('file', newFile);
+    console.log('formData', formData)
     $axios({
       ...fetchObj['userUploadIOSFile'],
       data: formData,
@@ -184,6 +196,7 @@ function uploadFile(file, onProgress) {
       }
     })
       .then(res => {
+        console.log('--res.data--',res.data)
         resolve(res.data)
       })
       .catch(e => {
