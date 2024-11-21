@@ -36,6 +36,14 @@ async function handleFirendMessage(unreadList) {
     await createChatTable(element.friendUserId)
     // 排序
     element.chartList.sort((a, b) => a.msgTime - b.msgTime)
+    // 过滤撤回消息
+    let revokeMsg = []
+    element.chartList.forEach(item => {
+      if (item.messageType == MESSAGETYPE.REVOKE) {
+        revokeMsg.push(item)
+      }
+    })
+    element.chartList = element.chartList.filter(item => revokeMsg.some(item2 => item2.messageBody.withdrawMessageId != item.messageBody.messageBody))
     const promises = element.chartList.map(item => {
       const { clientTableId } = item
       if (!clientTableId) {
@@ -90,6 +98,14 @@ async function handleGroupMessage(unreadList) {
       // 创建群组消息表
       await createGroupChatTable(element.groupId)
       element.chartList.sort((a, b) => a.msgTime - b.msgTime);
+      // 过滤撤回消息
+      let revokeMsg = []
+      element.chartList.forEach(item => {
+        if (item.messageType == MESSAGETYPE.REVOKE) {
+          revokeMsg.push(item)
+        }
+      })
+      element.chartList = element.chartList.filter(item => revokeMsg.some(item2 => item2.messageBody.withdrawMessageId != item.messageBody.messageBody))
       // 将 chartList 处理转换为 Promise 数组
       const promises = element.chartList.map(item => {
         item.chartType = 1
@@ -175,7 +191,7 @@ async function telMessage(chatObj) {
     chatObj.sendUserId = chatObj.userBody.userId
     if (!chatObj.clientTableId) {
       chatObj.clientTableId = Number(chatObj.sendUserId || chatObj.friendUserId)
-    }else {
+    } else {
       chatObj.clientTableId = Number(chatObj.clientTableId)
     }
     // 创建好友消息表
