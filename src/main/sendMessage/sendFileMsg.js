@@ -39,9 +39,7 @@ function getFileMsg(data) {
     const typeArray = data.messageBody.fileUrl.split('.')
     const type = typeArray[typeArray.length - 1]
     const fileUrlArray = data.messageBody.fileUrl.split('/')
-    const fileNameArray = fileUrlArray[fileUrlArray.length - 1]
-    const fileNameArray1 = fileNameArray.split('-')
-    const fileName = fileNameArray1[fileNameArray1.length - 1]
+    const fileName= fileUrlArray[fileUrlArray.length - 1]
     const newFileName = `${fileName}+filePath:${data.messageBody.clientMessageId}.${type}`
     console.log('--newFileName--', newFileName)
     socketMsg.groupId = data.targetID
