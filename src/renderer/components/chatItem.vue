@@ -200,7 +200,7 @@ const downloadFileFun = async () => {
     }
   } else if (Number(props.chatItem.fileState) === 1) {
     // 打开文件
-    if (props.chatItem.msgBelong === 0) {
+    if (props.chatItem.msgBelong === 0 && parsedData.uploadState ==2) {
       ipcRenderer.send("open-file", props.chatItem.fileURL);
     } else if (props.chatItem.msgBelong === 1) {
       ipcRenderer.send("open-file", props.chatItem.localUrl);

@@ -203,8 +203,7 @@ const isMenuShow = computed(() => {
           @click="revoke"
           v-if="
             chatItemObj.msgBelong === 0 &&
-            showRevoke &&
-            isMenuShow 
+            showRevoke
           "
         >
           撤回
