@@ -5,7 +5,7 @@ import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 async function handleFileMessage(msgItem) {
 	const global = await getState()
-	const senderID = msgItem.sendUserId || msgItem.friendUserId
+	const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
 	if (msgItem.chartType === 0) {
 		//chartType=0 私聊
 		const msgData = {

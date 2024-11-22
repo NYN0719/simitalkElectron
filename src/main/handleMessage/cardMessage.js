@@ -5,7 +5,7 @@ import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 async function handCardMessage(msgItem) {
 	const global = await getState()
-	const senderID = msgItem.sendUserId || msgItem.friendUserId
+	const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
 	if (msgItem.chartType === 0) {
 		const visitingCard = JSON.parse(msgItem.messageBody.visitingCard)
 		//chartType=0 私聊

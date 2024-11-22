@@ -5,7 +5,7 @@ import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 async function handArticleMessage(msgItem) {
 	const global = await getState()
-	const senderID = msgItem.sendUserId || msgItem.friendUserId
+	const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
 	typeof msgItem.messageBody.messageContent === 'object' ? msgItem.messageBody.messageContent = JSON.stringify(msgItem.messageBody.messageContent) : null
 	if (msgItem.chartType === 0) {
 		//chartType=0 私聊
