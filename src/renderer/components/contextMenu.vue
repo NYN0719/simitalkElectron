@@ -84,7 +84,7 @@ const copyImageFromPath = (imagePath) => {
 
     // 当图片加载完成后，将其绘制到 canvas 上
     image.onload = () => {
-      
+
       canvas.width = image.width;
       canvas.height = image.height;
       context.drawImage(image, 0, 0);
@@ -204,8 +204,7 @@ const isMenuShow = computed(() => {
           v-if="
             chatItemObj.msgBelong === 0 &&
             showRevoke &&
-            isMenuShow &&
-            chatItemObj.msgType !== 25
+            isMenuShow 
           "
         >
           撤回

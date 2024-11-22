@@ -126,7 +126,7 @@ function sendMessage(data) {
         msgID: messageIdGenerator(),
         targetID: data.targetID,
         chartType: data.chartType,
-        chatData: data.chatData,
+        chatData:JSON.parse(JSON.stringify(data.chatData)),
       };
       break;
     case 11:
@@ -164,6 +164,7 @@ function sendMessage(data) {
       sendData = data;
       break;
   }
+  console.log(sendData,'123213321')
   ipcRenderer.send("sendMessage", sendData);
 }
 
