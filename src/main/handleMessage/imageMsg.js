@@ -6,7 +6,7 @@ import { downloadFile } from '../utils'
 import { getState } from '../ele-store'
 async function handleImageMessage(msgItem) {
   const global = await getState()
-  const senderID = msgItem.sendUserId || msgItem.friendUserId
+  const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
   let localUrl = ''
   try {
     localUrl = await downloadFile(msgItem.messageBody.imageUrl)

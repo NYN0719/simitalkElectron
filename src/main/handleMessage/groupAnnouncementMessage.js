@@ -4,7 +4,7 @@ import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 async function handleGroupAnnouncementMessage(msgItem) {
   const global = await getState()
-  const senderID = msgItem.sendUserId || msgItem.friendUserId;
+  const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
   let msgData = {
     clientMsgID: msgItem.messageBody.clientMessageId,
     serverMsgID: msgItem.messageBody.messageId,

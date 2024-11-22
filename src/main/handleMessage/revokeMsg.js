@@ -26,7 +26,7 @@ async function handleRevokeMessage(msgItem) {
     //   objectType: '2',
     //   timestamp: '1732244741176'
     // }
-    const senderID = Number(msgItem.userId);
+    const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);;
     const targetId = Number(msgItem.clientTableId)
     const clientMessageId = msgItem.messageBody.withdrawMessageId;
     const data = await getChatFromTable(targetId, clientMessageId)

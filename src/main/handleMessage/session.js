@@ -12,7 +12,6 @@ const userId = store.get(`state.userInfo.id`)
  * @returns {Boolean} 如果更新了会话信息返回false，否则无返回值（async 函数总是返回 Promise）
  */
 async function setSession(item, length) {
-  console.log('---item---', item)
   const addLength = length || 1
   let isAddUnreadNum = true;
   // 复制item对象，避免直接修改传入的对象

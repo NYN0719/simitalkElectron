@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-01 11:52:54
- * @LastEditTime: 2024-11-19 17:25:07
+ * @LastEditTime: 2024-11-22 15:19:00
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/handleMessage/telMessage.js
@@ -13,7 +13,7 @@ import { handleReadCallback } from '../socket/readCallback'
 
 async function handleTelMessage(msgItem) {
   const global = await getState()
-  const senderID = msgItem.sendUserId || msgItem.friendUserId;
+  const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);;
   if (msgItem.chartType === 0) {
     //chartType=0 私聊
     const msgData = {

@@ -6,7 +6,7 @@ import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 async function handleTextMessage(msgItem) {
   const global = await getState()
-  const senderID = Number(msgItem.sendUserId || msgItem.friendUserId);
+  const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
   let msgContent = '';
   let data = aesDecrypt(msgItem.messageBody.clientMessageId, msgItem.messageBody.clientMessageContent[0]);
   msgContent = data;
