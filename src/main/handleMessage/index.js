@@ -272,30 +272,30 @@ async function unreadSetSession(chartList) {
       return max;
     }
   }, chartList[0]);
-  if (maxMsg.messageType !== 9) {
-    //会话表插入数据p
-    const setSessionObj = await setSession(maxMsg, chartList.length)
-  } else if (maxMsg.messageType === 9) {
-    let charList = chartList.filter(item => item.messageType !== 9);
-    const maxTimeMsg = charList.reduce((max, current) => {
-      // 将 msgTime 转换为 Date 对象进行比较
-      let maxDate = new Date(max.msgTime);
-      let currentDate = new Date(current.msgTime);
+  const setSessionObj = await setSession(maxMsg, chartList.length)
+  // if (maxMsg.messageType !== 9) {
+  //   //会话表插入数据p
+  // } else if (maxMsg.messageType === 9) {
+  //   let charList = chartList.filter(item => item.messageType !== 9);
+  //   const maxTimeMsg = charList.reduce((max, current) => {
+  //     // 将 msgTime 转换为 Date 对象进行比较
+  //     let maxDate = new Date(max.msgTime);
+  //     let currentDate = new Date(current.msgTime);
 
-      // 如果当前消息的 msgTime 更大，则更新 max
-      if (currentDate > maxDate) {
-        return current;
-      } else {
-        return max;
-      }
-    }, charList[0]);
-    if (maxTimeMsg.msgTime > maxMsg.messageBody.withdrawTime) { //这个判断可能有问题
-      //会话表插入数据
-      const setSessionObj = await setSession(maxTimeMsg, chartList.length)
-    } else {
-      const setSessionObj = await setSession(maxMsg, chartList.length)
-    }
+  //     // 如果当前消息的 msgTime 更大，则更新 max
+  //     if (currentDate > maxDate) {
+  //       return current;
+  //     } else {
+  //       return max;
+  //     }
+  //   }, charList[0]);
 
-  }
+  //   if (maxTimeMsg.msgTime > maxMsg.messageBody.withdrawTime) { //这个判断可能有问题
+  //     //会话表插入数据
+  //     const setSessionObj = await setSession(maxTimeMsg, chartList.length)
+  //   } else {
+  //     const setSessionObj = await setSession(maxMsg, chartList.length)
+  //   }
+  // }
 }
 export { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, telMessage }

@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-06 11:36:26
- * @LastEditTime: 2024-11-06 16:44:01
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-11-22 15:49:29
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendAddFriend.js
  */
@@ -21,6 +21,5 @@ export default async function sendAddFriendMsg(data) {
       clientMessageId: data.msgID,
     },
   };
-  console.log('------socketMsg-------',socketMsg)
   sendMsg(socketMsg);
 }
