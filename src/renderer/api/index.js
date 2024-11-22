@@ -178,11 +178,9 @@ function uploadFile(file, onProgress) {
     const header = await getHeader({}, 'api');
     header['Content-Type'] = 'multipart/form-data;charset=utf-8';
     const formData = new FormData();
-    console.log('file', file)
-    const newFile = renameFile(file, `${new Date().getTime()}`);
-    console.log('newFile', newFile)
+    const type = file.name.split('.').pop();
+    const newFile = renameFile(file, `${new Date().getTime()}.${type}`);
     formData.append('file', newFile);
-    console.log('formData', formData)
     $axios({
       ...fetchObj['userUploadIOSFile'],
       data: formData,
