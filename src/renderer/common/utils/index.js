@@ -179,7 +179,7 @@ function logoutFunction(){
 
 function formatBytes(bytes) {
   if (bytes < 1024) {
-      return bytes + ' Bytes';
+      return bytes + 'Bytes';
   } else if (bytes < 1024 * 1024) {
       return (bytes / 1024).toFixed(2) + ' KB';
   } else if (bytes < 1024 * 1024 * 1024) {

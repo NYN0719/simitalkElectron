@@ -510,6 +510,16 @@ const handleClose = () => {
     typeShow.value = false
   }
 };
+const changFileValue = ref({})
+const editorRef = ref(null)
+const handleDrop = (event)=>{
+  const files = event.dataTransfer.files;
+  if (files.length > 0) {
+    // 设置文件并显示弹出层
+    changFileValue.value = files[0]; // 假设只处理第一个文件
+    console.log(editorRef.value,'1111')
+  }
+}
 </script>
 <template>
   <div class="homemain">
@@ -586,11 +596,12 @@ const handleClose = () => {
             </template>
           </el-tooltip>
         </div>
-        <div class="main-box-content">
+        <div class="main-box-content" @dragover.prevent 
+        @drop.prevent="handleDrop">
           <!-- 聊天室 -->
           <chat-list></chat-list>
         </div>
-        <editor :groupDetail="groupDetail"></editor>
+        <editor :groupDetail="groupDetail" :changFileValue="changFileValue"></editor>
       </div>
     </div>
     <el-drawer

@@ -38,7 +38,23 @@ const props = defineProps({
   groupDetail: {
     type: Object,
   },
+  changFileValue: {
+    type: Object,
+  },
 });
+// 如果是文件的时候拖拽到聊天记录里有值证明是调用的
+watch(
+  () => props.changFileValue,
+  (newValue, oldValue) => {
+    if(newValue.lastModified){
+      file.value = newValue
+      sendFileVisible.value = true
+    }
+    console.log(newValue)
+    // 在这里处理 changFileValue 变化的逻辑
+  },
+  { deep: true } // 如果需要深度监听对象的变化
+);
 
 let isPinYin = false;
 const handleCompositionStart = () => {
@@ -410,6 +426,18 @@ const parsedData = computed(() => {
     return quoteObj.value;
   }
 });
+const handleDragOver = (event) => {
+  // 可以在这里添加一些样式来指示可以放置文件
+};
+
+const handleDrop = (event) => {
+  const files = event.dataTransfer.files;
+  if (files.length > 0) {
+    // 设置文件并显示弹出层
+    file.value = files[0]; // 假设只处理第一个文件
+    sendFileVisible.value = true; // 显示发送文件的弹出层
+  }
+};
 </script>
 <template>
   <div class="editor">
@@ -449,6 +477,8 @@ const parsedData = computed(() => {
         @keydown.enter.prevent="handleKeyDown"
         @compositionstart="handleCompositionStart"
         @compositionend="handleCompositionEnd"
+        @dragover.prevent="handleDragOver"
+        @drop.prevent="handleDrop"
         class="editormain"
         :style="{ height: quoteObj.ID ? '64px' : '110px' }"
         @input="handleInput"
@@ -490,10 +520,7 @@ const parsedData = computed(() => {
         </span>
       </div>
       <div class="submit">
-        <el-button
-          type="primary"
-          class="submit-button"
-          @click="sendContent"
+        <el-button type="primary" class="submit-button" @click="sendContent"
           >发送</el-button
         >
       </div>

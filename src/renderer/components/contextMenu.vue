@@ -34,7 +34,6 @@ const showRevoke = computed(() => {
   }
 });
 const copy = async () => {
-  console.log(chatItemObj.value, "12321");
   if (
     chatItemObj.value.msgType === 0 ||
     chatItemObj.value.msgType === 11 ||
@@ -85,6 +84,7 @@ const copyImageFromPath = (imagePath) => {
 
     // 当图片加载完成后，将其绘制到 canvas 上
     image.onload = () => {
+      
       canvas.width = image.width;
       canvas.height = image.height;
       context.drawImage(image, 0, 0);
