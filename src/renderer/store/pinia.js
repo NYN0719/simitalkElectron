@@ -134,7 +134,6 @@ export const useChatStore = defineStore({
     },
     async setChatList(data) {
       const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
-      this.chatList = []
       if (data.thirdID === thirdID) {
         const list = await this.mergeChatList(data); // 合并消息
         if (list && list.length) {
