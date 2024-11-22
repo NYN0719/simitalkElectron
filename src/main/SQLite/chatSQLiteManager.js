@@ -2,6 +2,7 @@ import {
   createTable,
   insertDataToTable,
   getDataFromTable,
+  getDataFromTableRow,
   deleteDataFromTable,
   updateDataInTable,
   updateMultipleDataInTable,
@@ -159,18 +160,19 @@ async function insertOrReplaceChatToTable(friendID, data) {
     const result = await insertOrReplaceToTable(createTableName(friendID), data)
     return result
   } catch (error) {
+    console.log('error', error)
     return error
   }
 }
 
 /**
  * 从聊天表中获取指定消息
- * @param {string} friendID 好友的ID，用于生成表格名称
+ * @param {string} friendID 好友的ID，用于生成表格名称,表的名称
  * @param {string} msgID 想要获取的消息ID
  * @returns {Object} 返回一个包含聊天信息的对象
  */
-async function getChatFromTable(friendID, msgID) {
-  await getDataFromTable(createTableName(friendID), 'clientMsgID', msgID)
+async function getChatFromTable(clientTableId, msgID) {
+  return await getDataFromTableRow(createTableName(clientTableId), 'clientMsgID', msgID)
 }
 
 /**
@@ -215,4 +217,16 @@ async function getLastItemChatFromTable(friendID) {
   return data
 }
 
-export { createChatTable, insertChatToTable, deleteChatFromTable, updateChatToTable, getChatFromTable, getChatAllTable, clearChat, getLastItemChatFromTable, insertOrReplaceChatToTable }
+
+
+export {
+  createChatTable,
+  insertChatToTable,
+  deleteChatFromTable,
+  updateChatToTable,
+  getChatFromTable,
+  getChatAllTable,
+  clearChat,
+  getLastItemChatFromTable,
+  insertOrReplaceChatToTable,
+}

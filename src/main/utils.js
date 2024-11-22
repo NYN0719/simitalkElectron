@@ -277,7 +277,11 @@ async function resolveName(item, session) {
 }
 
 async function getSessionContent(item, session) {
-  switch (item.msgType) {
+  let type = item.msgType
+  if (type === undefined) {
+    type = item.messageType
+  }
+  switch (type) {
     case MESSAGETYPE.TEXT:
       return item.msgContent
     case MESSAGETYPE.IMAGE:
@@ -310,14 +314,13 @@ async function getSessionContent(item, session) {
     case MESSAGETYPE.GROUPAVATAR:
       return '[群头像变更]'
     case MESSAGETYPE.QUOTE:
-
       return '[引用消息]'
     case MESSAGETYPE.ARTICLE:
       return '[文章消息]'
     case MESSAGETYPE.FORWARD:
       return '[合并转发消息]'
     default:
-      console.log(`setSession switch default:${item.messageType}`)
+      console.log(`setSession switch default:${item.msgType}|| ${item.messageType}`)
       return '[新消息]'
   }
 }

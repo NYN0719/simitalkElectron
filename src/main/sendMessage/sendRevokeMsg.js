@@ -3,7 +3,7 @@ import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { notifyRenderer } from '../ipcMainEvents'
 import { setSession } from '../handleMessage/session'
 import { sendMsg } from '../socket/index.js'
-import { sendSessionData } from '../handleMessage/session.js'
+import { notifyRendererSession } from '../handleMessage/session.js'
 async function sendRevokeMsg(data) {
   let sessionItem;
   const timestamp = new Date().getTime()
@@ -61,7 +61,7 @@ async function sendRevokeMsg(data) {
       }
     }
   }
-  sendSessionData()
+  notifyRendererSession()
   sendMsg(sessionItem)
 }
 

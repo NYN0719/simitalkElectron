@@ -2,7 +2,6 @@
 import { store } from '../ele-store'
 import { getRequestString, getHeader } from '../utils'
 import { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, telMessage } from '../handleMessage'
-// import { sendSessionData } from '../handleMessage/session'
 import { OBJECTTYPE } from '../constant'
 import { sendRefreshToken, notifyRenderer } from '../ipcMainEvents'
 import changeMsgState from '../handleMessage/changeMsgState'
@@ -132,9 +131,7 @@ function Offline() {
 
 //处理返回message
 function handleMessage(messageString) {
-	if (messageString.objectType !== 100) {
-		console.log(`get messageString (time: ${new Date().toLocaleString()}) `, JSON.stringify(messageString))
-	}
+	console.log(`get messageString `, JSON.stringify(messageString))
 	switch (Number(messageString.objectType)) {
 		case OBJECTTYPE.HEART:
 			// 100代表心跳
@@ -142,7 +139,6 @@ function handleMessage(messageString) {
 		case OBJECTTYPE.ONLINE:
 			// 5代表上线
 			//可以在这里运行初始化代码
-			// sendSessionData()
 			break
 		case OBJECTTYPE.OFFLINE:
 			// console.log(`get messageString (time: ${new Date().toLocaleString()}) :xia xian le`)

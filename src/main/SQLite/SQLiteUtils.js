@@ -223,30 +223,17 @@ async function updateMultipleDataInTable(
  * @returns {Promise} 返回一个Promise对象，成功时解析为查询到的行数据数组，失败时reject错误对象
  */
 async function getDataFromTable(tableName, key, value) {
-  // 使用提供的表格名、键名和值执行SQL查询
-  // return new Promise((resolve, reject) => {
-  try {
+  return new Promise((resolve, reject) => {
+    db.all(`SELECT * FROM ${tableName} WHERE ${key} = ?`, [value], (err, rows) => {
+      if (err) {
+        console.error(err.message);
+        reject(err);
+        return;
+      }
+      resolve(rows);
 
-    const data = await db.all(
-      `SELECT * FROM ${tableName} WHERE ${key} = ?`,
-      [value],
-      // (err, rows) => {
-      //   console.log('---rows---', rows)
-      //   if (err) {
-      //     // 查询出错时，拒绝Promise
-      //     reject(err);
-      //   } else {
-      //     // 查询成功时，解决Promise
-      //     resolve(rows);
-      //   }
-      // }
-    );
-  } catch (error) {
-    console.log('---error---', error)
-  }
-
-
-  // });
+    });
+  });
 }
 
 async function getDataFromTableRow(tableName, key, value) {
@@ -387,8 +374,10 @@ function insertOrReplaceToTable(tableName, data) {
     db.run(sql, values, function (err) {
       if (err) {
         // 如果有错误，打印错误信息
+        console.log('insertOrReplaceToTable', err);
         reject({ type: 0, msg: err.message });
       } else {
+        console.log('insertOrReplaceToTable success')
         resolve({ type: 1, msg: "插入成功" });
       }
     });

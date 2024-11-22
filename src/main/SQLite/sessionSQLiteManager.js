@@ -1,5 +1,5 @@
 
-import { createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable, insertOrReplaceToTable, addColumnToTable, getDataFromTableRow } from './SQLiteUtils'
+import { createTable, insertDataToTable, deleteDataFromTable, updateDataInTable, selectTable, insertOrReplaceToTable, addColumnToTable, getDataFromTableRow } from './SQLiteUtils'
 import { getLastItemChatFromTable } from './chatSQLiteManager'
 import { getLastItemGroupChatFromTable } from './groupChatSQLiteManager'
 import { getSessionContent } from '../utils'
@@ -122,7 +122,6 @@ async function getSessionFromTable(thirdID) {
     content: ''
   }
   try {
-    // let content = await getDataFromTable(createTableName(), 'thirdID', thirdID)
     let content = await getDataFromTableRow(createTableName(), 'thirdID', thirdID)
     data.content = content
     data.code = 200

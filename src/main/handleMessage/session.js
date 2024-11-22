@@ -12,6 +12,7 @@ const userId = store.get(`state.userInfo.id`)
  * @returns {Boolean} 如果更新了会话信息返回false，否则无返回值（async 函数总是返回 Promise）
  */
 async function setSession(item, length) {
+  console.log('---item---', item)
   const addLength = length || 1
   let isAddUnreadNum = true;
   // 复制item对象，避免直接修改传入的对象
@@ -28,16 +29,8 @@ async function setSession(item, length) {
   let sessionName = '';
   // 如果存在会话对象，更新会话信息
   if (sessionObj) {
-    if (newItem.messageType === 9) {
-      // 这个无用
-      // isAddUnreadNum = false
-      // 如果当前的会话时间晚于撤回消息的时间，则不更新会话
-      // if (sessionObj.sessionTime > newItem.messageBody.withdrawTime) {
-      //   return false
-      // }
-    }
     // 如果是自己发送的消息，不增加未读数
-    if (userId !== newItem.sendUserId) {
+    if (userId !== newItem.sendUserId && newItem.messageType !== 9) {
       sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
     }
 
@@ -52,14 +45,15 @@ async function setSession(item, length) {
     const updataObj = await updateSessionToTable(sessionObj)
     // 如果更新成功，发送会话数据
     if (updataObj.type === 1) {
-      await sendSessionData()
+      await notifyRendererSession()
       return ({ type: 1 })
     }
   } else {
-    // 如果不存在会话对象，插入新会话信息到表中
-    if (newItem.messageType === 9) {
-      return false
+
+    if(newItem.messageType === 9){
+      isAddUnreadNum = false
     }
+    // 如果不存在会话对象，插入新会话信息到表中
     if (newItem.chartType === 1) {
       const groupInfo = await getGroupInfo(newItem.groupId)
 
@@ -69,7 +63,6 @@ async function setSession(item, length) {
         isAddUnreadNum = false
       }
     } else if (newItem.chartType === 0) {
-      console.log('1111')
       const thirdID2 = newItem.clientTableId
       const fiendList = store.get(`fiendList`);
       const fiendInfo = fiendList.flatMap(fiend => fiend.data).find(item => item.userId === thirdID2);
@@ -104,32 +97,34 @@ async function setSession(item, length) {
     }
     const sessionContent = await getSessionContent(newItem, sqlData)
     sqlData.sessionContent = sessionContent
+    // 插入会话数据到表中
     const insertObj = await insertSessionToTable(sqlData)
     // 如果插入成功，发送会话数据
     if (insertObj.type === 1) {
-      await sendSessionData()
+
+      await notifyRendererSession()
       return ({ type: 1 })
     }
   }
 }
 
-async function sendSessionData() {
+async function notifyRendererSession() {
   const { code, content: sessionArr } = await getSessionTable()
   if (code === 200) {
-    notifyRenderer('sendSessionData', sessionArr)
+    notifyRenderer('notifyRendererSession', sessionArr)
   } else if (code === 500) {
-    console.log('----sendSessionData err', sessionArr)
+    console.log('notifyRendererSession err', sessionArr)
   }
 }
 
 function updateSessionToTableMain(data) {
   insertOrReplaceSessionToTable(data).then((res) => {
     if (res.type === 1) {
-      sendSessionData()
+      notifyRendererSession()
     }
   }).catch((err) => {
     console.log('----updateSessionToTableMainerr', err)
   })
 }
 
-export { setSession, sendSessionData, updateSessionToTableMain }
+export { setSession, notifyRendererSession, updateSessionToTableMain }

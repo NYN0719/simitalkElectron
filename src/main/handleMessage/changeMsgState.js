@@ -7,6 +7,9 @@ function changeMsgState(msgItem) {
   //根据好友ID确认修改的表名，消息Id修改消息发送状态 msgState  //消息状态  0原生  1  发送中  2 成功  3 失败
   //{"objectType":"3","chartType":"0","friendUserId":"360","clientMessageId":"904934226e7d43ff93ec8beed67762a5","messageId":"2355c623dfca453ab2e9dc3eed3a8e68","sendState":"200","stateDescribe":"鎴愬姛"}
   if (Number(msgItem.chartType) === 0) {
+    if (!msgItem.clientTableId) {
+      msgItem.clientTableId = Number(msgItem.friendUserId)
+    }
     const targetId = msgItem.clientTableId;
     const clientMessageId = msgItem.clientMessageId
     const messageId = msgItem.messageId

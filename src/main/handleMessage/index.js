@@ -37,13 +37,16 @@ async function handleFirendMessage(unreadList) {
     // 排序
     element.chartList.sort((a, b) => a.msgTime - b.msgTime)
     // 过滤撤回消息
-    let revokeMsg = []
+    let revokeMsg = [];
     element.chartList.forEach(item => {
       if (item.messageType == MESSAGETYPE.REVOKE) {
-        revokeMsg.push(item)
+        revokeMsg.push(item);
       }
-    })
-    element.chartList = element.chartList.filter(item => revokeMsg.some(item2 => item2.messageBody.withdrawMessageId != item.messageBody.messageBody))
+    });
+    // 过滤掉被撤回的消息
+    element.chartList = element.chartList.filter(item =>
+      !revokeMsg.some(item2 => item2.messageBody.withdrawMessageId === item.messageBody.clientMessageId)
+    );
     const promises = element.chartList.map(item => {
       const { clientTableId } = item
       if (!clientTableId) {
@@ -56,30 +59,6 @@ async function handleFirendMessage(unreadList) {
     await Promise.all(promises)
     await unreadSetSession(element.chartList)
   }
-
-  // try {
-  //   // 使用 Promise.all 来并行处理 unreadList 中的好友消息
-
-  //   await Promise.all(
-  //     unreadList.map(async element => {
-  //       // 创建好友消息表
-  //       await createChatTable(element.friendUserId)
-  //       // 排序
-  //       element.chartList.sort((a, b) => a.msgTime - b.msgTime);
-  //       const promises = element.chartList.map(item => {
-  //         item.chartType = 0
-  //         item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
-  //         return identifyMessageType(item)
-  //       })
-  //       await Promise.all(promises)
-  //       await unreadSetSession(element.chartList)
-  //     })
-  //   )
-  // } catch (error) {
-  //   // 错误处理逻辑
-  //   console.error('An error occurred while handling friend messages:', error)
-  //   // 根据业务需求，这里可以添加更多的错误处理逻辑，例如回滚操作、重试机制等
-  // }
 }
 
 /**
@@ -105,7 +84,10 @@ async function handleGroupMessage(unreadList) {
           revokeMsg.push(item)
         }
       })
-      element.chartList = element.chartList.filter(item => revokeMsg.some(item2 => item2.messageBody.withdrawMessageId != item.messageBody.messageBody))
+      if (revokeMsg.length > 0) {
+        element.chartList = element.chartList.filter(item => revokeMsg.some(item2 => item2.messageBody.withdrawMessageId != item.messageBody.clientMessageId))
+      }
+
       // 将 chartList 处理转换为 Promise 数组
       const promises = element.chartList.map(item => {
         item.chartType = 1
@@ -115,21 +97,6 @@ async function handleGroupMessage(unreadList) {
       await Promise.all(promises)
       await unreadSetSession(element.chartList)
     }
-    // await Promise.all(
-    //   unreadList.map(async element => {
-    //     // 创建群组消息表
-    //     await createGroupChatTable(element.groupId)
-    //     element.chartList.sort((a, b) => a.msgTime - b.msgTime);
-    //     // 将 chartList 处理转换为 Promise 数组
-    //     const promises = element.chartList.map(item => {
-    //       item.chartType = 1
-    //       item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
-    //       return identifyMessageType(item)
-    //     })
-    //     await Promise.all(promises)
-    //     await unreadSetSession(element.chartList)
-    //   })
-    // )
   } catch (error) {
     // 错误处理逻辑
     console.error('An error occurred while handling group messages:', error)

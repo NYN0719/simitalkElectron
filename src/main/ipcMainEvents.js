@@ -5,7 +5,7 @@ import https from 'https'
 import { myWindow } from './index'
 // import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
 import { updateSessionToTable, updateSessionToTable2, insertOrReplaceSessionToTable, deleteSessionFromTable, deleSessionTable, addSessionColumn, getSessionFromTable } from './SQLite/sessionSQLiteManager'
-import { sendSessionData } from './handleMessage/session'
+import { notifyRendererSession } from './handleMessage/session'
 import changeFileState from './handleMessage/changeFileState'
 import { createChatTable, deleteChatFromTable, clearChat, updateChatToTable } from './SQLite/chatSQLiteManager'
 import { createGroupChatTable, deleteGroupChatFromTable, clearChatGroup } from './SQLite/groupChatSQLiteManager'
@@ -114,14 +114,14 @@ ipcMain.handle('getSessionFromTable', (event, args) => {
 ipcMain.on('changeSessionTable', (event, args) => {
   updateSessionToTable(args).then((res) => {
     if (res.type === 1) {
-      sendSessionData()
+      notifyRendererSession()
     }
   })
 })
 ipcMain.on('changeSessionTable2', (event, args) => {
   updateSessionToTable2(args).then((res) => {
     if (res.type === 1) {
-      sendSessionData()
+      notifyRendererSession()
     }
   })
 })
@@ -133,7 +133,7 @@ ipcMain.handle('addSessionColumn', async (event, args) => {
 ipcMain.on('insertOrReplaceSessionToTable', (event, args) => {
   insertOrReplaceSessionToTable(args).then((res) => {
     if (res.type === 1) {
-      sendSessionData()
+      notifyRendererSession()
     }
   })
 })
@@ -237,7 +237,7 @@ ipcMain.on('delete-chat-from-table', async (event, args) => {
   if (args.thirdType === 1) {
     const result = await deleteGroupChatFromTable(args.thirdID, args.msgID)
     if (result.type === 1) {
-      sendSessionData()
+      notifyRendererSession()
       notifyRenderer('renderChatPage', { targetID: args.thirdID })
     } else {
       console.log('result=1=>', result)
@@ -245,7 +245,7 @@ ipcMain.on('delete-chat-from-table', async (event, args) => {
   } else if (args.thirdType === 0) {
     const result = await deleteChatFromTable(args.thirdID, args.msgID)
     if (result.type === 1) {
-      sendSessionData()
+      notifyRendererSession()
       notifyRenderer('renderChatPage', { targetID: args.thirdID })
 
     } else {
@@ -269,7 +269,7 @@ ipcMain.on('delete-chat-all-from-table', async (event, args) => {
 ipcMain.on('update-sessionobj', async (event, data) => {
   updateSessionToTable(data).then((res) => {
     if (res.type === 1) {
-      sendSessionData()
+      notifyRendererSession()
     }
   })
 })
@@ -282,7 +282,7 @@ ipcMain.on('delete-session-history', (event, id) => {
 // 删除左侧会话
 ipcMain.on('delete-session-group', (event, data) => {
   deleSessionTable(data.thirdID).then((res) => {
-    sendSessionData()
+    notifyRendererSession()
     notifyRenderer('renderChatPage', { targetID: data.thirdID })
   })
 })
@@ -315,7 +315,7 @@ ipcMain.on('closeDB', closeDB)
 ipcMain.on('createWebSocket', createWebSocket)
 ipcMain.on('Offline', Offline)
 ipcMain.on('get-session-list', () => {
-  sendSessionData()
+  notifyRendererSession()
 })
 
 

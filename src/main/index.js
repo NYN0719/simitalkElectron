@@ -16,9 +16,10 @@ import https from "https";
 import { join } from "path";
 import { electronApp, optimizer, is } from "@electron-toolkit/utils";
 import icon from "../../resources/icon.png";
-import { sendSessionData } from "./handleMessage/session";
+import { notifyRendererSession } from "./handleMessage/session";
 import { doScreenShot } from "./screenshots";
 import "./sendMessage/index.js";
+import './log.js'
 
 let myWindow = null;
 let tray = null;
@@ -188,14 +189,14 @@ if (!gotTheLock) {
     myWindow = createWindow();
     createTray();
 
-    // 监听计算机的睡眠和唤醒事件
+    // 监听计算机的睡眠事件
     powerMonitor.on("suspend", () => {
       console.log("The system is going to sleep");
     });
-
+    // 监听计算机的唤醒事件
     powerMonitor.on("resume", () => {
       console.log("The system has resumed");
-      sendSessionData();
+      notifyRendererSession();
     });
 
     app.on("activate", function () {
