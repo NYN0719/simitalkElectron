@@ -47,6 +47,7 @@ watch(
     }
   }
 );
+const chatHistoryloading = ref(false)
 watch(nowSession, async (newValue, oldValue) => {
   // sessionGG();
   // moredrawer.value = false;
@@ -99,6 +100,7 @@ const groupDetail = ref({
 }); //群详情
 const groundList = ref([]);
 const sessionGG = async () => {
+  chatHistoryloading.value = true
   if (nowSession.value.thirdType == 1) {
     const userInfo = await getUserInfo();
     const reData = {
@@ -114,14 +116,18 @@ const sessionGG = async () => {
         // 获取群公告列表
         const getGroupNotice = await useAsyncData("getGroupNotice", reData);
         groupLog.value = getGroupNotice.content?.data;
+        chatHistoryloading.value = false
       } else {
         // groupDetail.value.groupType = false
         groupDetail.value.groupType = false;
         groupLog.value = [];
+        chatHistoryloading.value = false
       }
     } catch {}
     return;
   } else {
+    chatHistoryloading.value = false
+    console.log(chatHistoryloading.value)
     groupDetail.value.groupType = true;
   }
 };
@@ -520,6 +526,8 @@ const handleDrop = (event)=>{
     console.log(editorRef.value,'1111')
   }
 }
+
+
 </script>
 <template>
   <div class="homemain">
@@ -535,6 +543,7 @@ const handleDrop = (event)=>{
     <div
       class="main"
       :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }"
+      v-loading="chatHistoryloading"
     >
       <div class="nochat" v-if="!nowSession.ID"></div>
       <div class="main-box" v-else>
