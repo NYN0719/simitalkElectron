@@ -34,6 +34,14 @@ function getFileMsg(data) {
   if (data.chartType === 0) {
     socketMsg.friendUserId = data.targetID
   } else if (data.chartType === 1) {
+    //
+    if(process.platform !== 'darwin'){
+      data.messageBody.fileUrl = data.messageBody.fileUrl.replace(/\\/g,"/");
+      console.log('data.messageBody.fileUrl',data.messageBody.fileUrl)
+    }
+   
+   
+
     const typeArray = data.messageBody.fileUrl.split('.')
     const type = typeArray[typeArray.length - 1]
     const fileUrlArray = data.messageBody.fileUrl.split('/')
