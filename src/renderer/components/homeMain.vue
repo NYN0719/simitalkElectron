@@ -123,7 +123,9 @@ const sessionGG = async () => {
         groupLog.value = [];
         chatHistoryloading.value = false
       }
-    } catch {}
+    } catch {
+      chatHistoryloading.value = false
+    }
     return;
   } else {
     chatHistoryloading.value = false
@@ -543,7 +545,7 @@ const handleDrop = (event)=>{
     <div
       class="main"
       :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }"
-      v-loading="chatHistoryloading"
+      
     >
       <div class="nochat" v-if="!nowSession.ID"></div>
       <div class="main-box" v-else>
@@ -606,9 +608,9 @@ const handleDrop = (event)=>{
           </el-tooltip>
         </div>
         <div class="main-box-content" @dragover.prevent 
-        @drop.prevent="handleDrop">
+        @drop.prevent="handleDrop" v-loading="chatHistoryloading">
           <!-- 聊天室 -->
-          <chat-list></chat-list>
+          <chat-list ></chat-list>
         </div>
         <editor :groupDetail="groupDetail" :changFileValue="changFileValue"></editor>
       </div>
