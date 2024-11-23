@@ -447,7 +447,7 @@ const playVideo = () => {
               (chatItem.msgType === 6 ||
                 chatItem.msgType === 69 ||
                 chatItem.msgType === 2 ||
-                chatItem.msgType === 1)
+                chatItem.msgType === 1  ||  chatItem.msgType == 13) 
                 ? '#fff'
                 : '',
           }"
