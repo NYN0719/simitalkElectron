@@ -179,6 +179,8 @@ export const useChatStore = defineStore({
             }
           });
           this.chatList = list;
+        }else{
+          this.chatList = []
         }
       } else {
         return [];
