@@ -12,6 +12,8 @@ import { useChatStore } from "@/store/pinia";
 import { chatFormatTimestamp, formatBytes, formatString } from "@/common/utils";
 import { useAsyncData, uploadFile } from "@/api";
 import { getUserInfo, getState } from "@/store";
+import LoadingComponent from "./LoadingComponent.vue";
+import  WarnComponent from "./WarnComponent.vue";
 import {
   sendMessage,
   insertFileChatSync,
@@ -200,7 +202,7 @@ const downloadFileFun = async () => {
     }
   } else if (Number(props.chatItem.fileState) === 1) {
     // 打开文件
-    if (props.chatItem.msgBelong === 0 && parsedData.uploadState ==2) {
+    if (props.chatItem.msgBelong === 0 && parsedData.uploadState == 2) {
       ipcRenderer.send("open-file", props.chatItem.fileURL);
     } else if (props.chatItem.msgBelong === 1) {
       ipcRenderer.send("open-file", props.chatItem.localUrl);
@@ -435,6 +437,17 @@ const playVideo = () => {
         <img :src="chatItem.avatar" alt="" />
       </div>
       <div class="content">
+        <div class="self-left" v-if="chatItem.msgBelong == 0">
+          <div class="self-loading" v-if="chatItem.msgState === 1">
+            <LoadingComponent />
+          </div>
+          <div class="self-loading" v-if="chatItem.msgState === 2">
+             发送成功
+          </div>
+          <div class="self-loading" v-if="chatItem.msgState === 3">
+            <WarnComponent/>
+          </div>
+        </div>
         <p class="content-nick" v-if="chatItem.msgBelong !== 0">
           {{ chatItem.nickName }}
         </p>
@@ -447,7 +460,8 @@ const playVideo = () => {
               (chatItem.msgType === 6 ||
                 chatItem.msgType === 69 ||
                 chatItem.msgType === 2 ||
-                chatItem.msgType === 1  ||  chatItem.msgType == 13) 
+                chatItem.msgType === 1 ||
+                chatItem.msgType == 13)
                 ? '#fff'
                 : '',
           }"
@@ -529,7 +543,6 @@ const playVideo = () => {
               v-model="videoModel"
               width="500"
               center
-              :before-close="handleClose"
               style="border-radius: 8px"
               @open="playVideo"
             >
@@ -796,7 +809,10 @@ const playVideo = () => {
             </div>
           </div>
           <!-- 语音消息 -->
-          <div v-if="parsedData?.quoteData?.messageType == 130" class="qutedata">
+          <div
+            v-if="parsedData?.quoteData?.messageType == 130"
+            class="qutedata"
+          >
             <p>
               {{ parsedData?.quoteData?.user.name }}:
               <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
@@ -1401,8 +1417,9 @@ pre {
     }
 
     .content {
-      align-items: flex-end;
-
+      flex-direction: row;
+      justify-content: right;
+      align-items: center;
       .content-box {
         background-color: #3d8af5;
 

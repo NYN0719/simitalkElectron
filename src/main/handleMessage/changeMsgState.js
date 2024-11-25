@@ -1,6 +1,7 @@
 import { updateChatToTable } from '../SQLite/chatSQLiteManager';
 import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager';
-function changeMsgState(msgItem) {
+import { notifyRenderer } from '../ipcMainEvents';
+async function changeMsgState(msgItem) {
   if (msgItem.sendState != 200) {
     return false
   }
@@ -10,20 +11,26 @@ function changeMsgState(msgItem) {
     if (!msgItem.clientTableId) {
       msgItem.clientTableId = Number(msgItem.friendUserId)
     }
-    const targetId = msgItem.clientTableId;
+    const targetId = Number(msgItem.clientTableId);
     const clientMessageId = msgItem.clientMessageId
     const messageId = msgItem.messageId
-    updateChatToTable(targetId, { clientMsgID: clientMessageId, serverMsgID: messageId, msgState: 2 }).then((res) => {
-      console.log(res)
-    })
+    try {
+      await updateChatToTable(targetId, { clientMsgID: clientMessageId, serverMsgID: messageId, msgState: 2 })
+      notifyRenderer('renderChatPage', { targetID: targetId })
+    } catch (error) {
+      console.log('updateChatToTable error')
+    }
   } else if (Number(msgItem.chartType) === 1) {
     //{"objectType":"3","chartType":"1","groupId":"203","clientMessageId":"46d4b7545a06436781468be8c6d402b1","messageId":"774a80ea9f0348e99604e0c7edc5596a","sendState":"200","stateDescribe":"鎴愬姛","responseTime":1716189110802}
-    const targetId = msgItem.groupId;
+    const targetId = Number(msgItem.groupId);
     const clientMessageId = msgItem.clientMessageId
     const messageId = msgItem.messageId
-    updateGroupChatToTable(targetId, { clientMsgID: clientMessageId, serverMsgID: messageId, msgState: 2 }).then((res) => {
-      console.log(res)
-    })
+    try {
+      await updateGroupChatToTable(targetId, { clientMsgID: clientMessageId, serverMsgID: messageId, msgState: 2 })
+      notifyRenderer('renderChatPage', { targetID: targetId })
+    } catch (error) {
+      console.log('updateGroupChatToTable error')
+    }
   }
 }
 
