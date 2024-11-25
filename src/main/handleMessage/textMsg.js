@@ -24,7 +24,6 @@ async function handleTextMessage(msgItem) {
   }
   if (msgItem.chartType === 0) {
     //chartType=0 私聊
-
     //插入好友消息
     const insertChatToTableResult = await insertChatToTable(msgItem.clientTableId, msgData)
     if (insertChatToTableResult.type === 1) {
