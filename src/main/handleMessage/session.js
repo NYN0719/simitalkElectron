@@ -100,7 +100,6 @@ async function setSession(item, length) {
     const insertObj = await insertSessionToTable(sqlData)
     // 如果插入成功，发送会话数据
     if (insertObj.type === 1) {
-
       await notifyRendererSession()
       return ({ type: 1 })
     }
