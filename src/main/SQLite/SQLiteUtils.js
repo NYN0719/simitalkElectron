@@ -396,6 +396,21 @@ function getLastItemFromTable(tableName) {
   });
 }
 
+function getAllGroup() {
+  const sql = `SELECT * FROM groupChatTable_247 gc LEFT JOIN groupUserTable gu ON gc.senderID = gu.userId
+  WHERE gu.groupId = 247 ORDER BY gc.msgTime ASC`;
+  return new Promise((resolve, reject) => {
+    db.all(sql, (err, rows) => {
+      console.log('getAllGroup', rows)
+      if (err) {
+        reject(err);
+      } else {
+        resolve(rows);
+      }
+    })
+  })
+};
+
 export {
   initDB,
   closeDB,

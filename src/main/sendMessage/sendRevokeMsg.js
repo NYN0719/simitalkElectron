@@ -1,7 +1,6 @@
 import { updateChatToTable } from '../SQLite/chatSQLiteManager'
 import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { notifyRenderer } from '../ipcMainEvents'
-import { setSession } from '../handleMessage/session'
 import { sendMsg } from '../socket/index.js'
 import { notifyRendererSession } from '../handleMessage/session.js'
 async function sendRevokeMsg(data) {
