@@ -15,6 +15,7 @@ import { useChatStore } from "@/store/pinia";
 import { ElMessageBox, ElMessage } from "element-plus";
 import { getFriendListAndGroupList } from "@/common/utils/init";
 
+
 import {
   updateSessionobj,
   deleteSessionHistory,
@@ -22,7 +23,8 @@ import {
   changeSessionTableDist,
 } from "@/common/utils/ipcRendererEvents.js";
 import useBlack from "@/hook/useBlack";
-import { fa } from "element-plus/es/locales.mjs";
+import { useOnline } from '@vueuse/core'
+const online = useOnline()
 
 const chatStore = useChatStore();
 const { addblack } = useBlack();
@@ -47,7 +49,7 @@ watch(
     }
   }
 );
-const chatHistoryloading = ref(false)
+const chatHistoryloading = ref(false);
 watch(nowSession, async (newValue, oldValue) => {
   // sessionGG();
   // moredrawer.value = false;
@@ -100,7 +102,7 @@ const groupDetail = ref({
 }); //群详情
 const groundList = ref([]);
 const sessionGG = async () => {
-  chatHistoryloading.value = true
+  chatHistoryloading.value = true;
   if (nowSession.value.thirdType == 1) {
     const userInfo = await getUserInfo();
     const reData = {
@@ -116,20 +118,20 @@ const sessionGG = async () => {
         // 获取群公告列表
         const getGroupNotice = await useAsyncData("getGroupNotice", reData);
         groupLog.value = getGroupNotice.content?.data;
-        chatHistoryloading.value = false
+        chatHistoryloading.value = false;
       } else {
         // groupDetail.value.groupType = false
         groupDetail.value.groupType = false;
         groupLog.value = [];
-        chatHistoryloading.value = false
+        chatHistoryloading.value = false;
       }
     } catch {
-      chatHistoryloading.value = false
+      chatHistoryloading.value = false;
     }
     return;
   } else {
-    chatHistoryloading.value = false
-    console.log(chatHistoryloading.value)
+    chatHistoryloading.value = false;
+    console.log(chatHistoryloading.value);
     groupDetail.value.groupType = true;
   }
 };
@@ -513,23 +515,21 @@ const handleClose = () => {
       type: "error",
       message: "群聊名称不能为空",
     });
-  }else{
-    moredrawer.value = false
-    typeShow.value = false
+  } else {
+    moredrawer.value = false;
+    typeShow.value = false;
   }
 };
-const changFileValue = ref({})
-const editorRef = ref(null)
-const handleDrop = (event)=>{
+const changFileValue = ref({});
+const editorRef = ref(null);
+const handleDrop = (event) => {
   const files = event.dataTransfer.files;
   if (files.length > 0) {
     // 设置文件并显示弹出层
     changFileValue.value = files[0]; // 假设只处理第一个文件
-    console.log(editorRef.value,'1111')
+    console.log(editorRef.value, "1111");
   }
-}
-
-
+};
 </script>
 <template>
   <div class="homemain">
@@ -545,7 +545,6 @@ const handleDrop = (event)=>{
     <div
       class="main"
       :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }"
-      
     >
       <div class="nochat" v-if="!nowSession.ID"></div>
       <div class="main-box" v-else>
@@ -607,12 +606,20 @@ const handleDrop = (event)=>{
             </template>
           </el-tooltip>
         </div>
-        <div class="main-box-content" @dragover.prevent 
-        @drop.prevent="handleDrop" v-loading="chatHistoryloading">
+        <div class="netWorkCLass" v-if="!online">当前网络不可用，需检查你的网络设置。</div>
+        <div
+          class="main-box-content"
+          @dragover.prevent
+          @drop.prevent="handleDrop"
+          v-loading="chatHistoryloading"
+        >
           <!-- 聊天室 -->
-          <chat-list ></chat-list>
+          <chat-list></chat-list>
         </div>
-        <editor :groupDetail="groupDetail" :changFileValue="changFileValue"></editor>
+        <editor
+          :groupDetail="groupDetail"
+          :changFileValue="changFileValue"
+        ></editor>
       </div>
     </div>
     <el-drawer
@@ -1201,6 +1208,15 @@ const handleDrop = (event)=>{
 }
 ::v-deep .el-drawer__body {
   padding: 0 !important;
+}
+.netWorkCLass {
+  color: #747474;
+  background: #f4e8e8;
+  line-height: 1.5;
+  padding: 10px 0;
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
 }
 </style>
 <style>

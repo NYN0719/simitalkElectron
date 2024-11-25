@@ -84,7 +84,6 @@ const copyImageFromPath = (imagePath) => {
 
     // 当图片加载完成后，将其绘制到 canvas 上
     image.onload = () => {
-
       canvas.width = image.width;
       canvas.height = image.height;
       context.drawImage(image, 0, 0);
@@ -168,7 +167,7 @@ const isMenuShow = computed(() => {
       chatItemObj.value.msgType !== 13 &&
       !(chatItemObj.value.msgType === 1 && !chatItemObj.value.localUrl) &&
       !(
-        chatItemObj.value.msgType === 5 && chatItemObj.value.uploadState == 2
+        chatItemObj.value.msgType === 5 && chatItemObj.value.uploadState == 2 && chatItemObj.value.fileState == 1
       ) &&
       chatItemObj.value.uploadState !== 1 &&
       (chatItemObj.value.fileURL || chatItemObj.value.localUrl))
@@ -176,6 +175,34 @@ const isMenuShow = computed(() => {
     return true;
   }
 });
+const saveFile = async () => {
+  // 要保存的内容
+  const fileUrl = chatItemObj.value.fileUrlCdn || chatItemObj.value.fileURL; // 替换为你的文件 URL
+  // 使用 fetch API 获取文件
+  fetch(fileUrl)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("网络错误");
+      }
+      return response.blob(); // 将响应转换为 Blob
+    })
+    .then((blob) => {
+      // 创建一个 URL 对象
+      const url = window.URL.createObjectURL(blob);
+      // 创建一个 a 标签
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = chatItemObj.value.fileName; // 设置下载文件的名称
+      document.body.appendChild(a);
+      a.click(); // 触发下载
+      a.remove(); // 下载后移除 a 标签
+      window.URL.revokeObjectURL(url); // 释放 URL 对象
+    })
+    .catch((error) => {
+      console.error("下载失败:", error);
+    });
+  hideMenu();
+};
 </script>
 <template>
   <div
@@ -199,13 +226,8 @@ const isMenuShow = computed(() => {
         </li>
         <li @click="forward" v-if="isMenuShow">转发</li>
         <li @click="quote" v-if="isMenuShow">引用</li>
-        <li
-          @click="revoke"
-          v-if="
-            chatItemObj.msgBelong === 0 &&
-            showRevoke
-          "
-        >
+        <li @click="saveFile" v-if="chatItemObj.msgType == 5">另存为</li>
+        <li @click="revoke" v-if="chatItemObj.msgBelong === 0 && showRevoke">
           撤回
         </li>
         <li @click="deleteChatDialogVisible = true">删除</li>
