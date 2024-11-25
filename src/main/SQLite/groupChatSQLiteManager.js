@@ -153,6 +153,7 @@ async function clearChatGroup(groupID) {
 async function updateGroupChatToTable(groupID, chatInfo) {
   return new Promise((resolve, reject) => {
     updateDataInTable(groupChatTableName(groupID), chatInfo, 'clientMsgID', chatInfo.clientMsgID).then(res => {
+      console.log('haha')
       resolve(res)
     }).catch(err => {
       reject(err)

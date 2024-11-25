@@ -5,6 +5,7 @@ import { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatR
 import { OBJECTTYPE } from '../constant'
 import { sendRefreshToken, notifyRenderer } from '../ipcMainEvents'
 import changeMsgState from '../handleMessage/changeMsgState'
+import MessageQueue from './messageQueue'
 const WebSocket = require('ws')
 
 const url = import.meta.env.VITE_SOCKET_URL
@@ -13,11 +14,12 @@ let ws = null
 let timer = null
 let accident = true
 let isConnnecting = false;
+// 发送的消息队列
+let messageQueue = new MessageQueue()
 // 检查连接状态的函数
 function isWebSocketConnected() {
 	return ws && ws.readyState === ws.OPEN
 }
-
 
 function refreshToken(time) {
 	setTimeout(() => {

@@ -51,6 +51,7 @@ export const useChatStore = defineStore({
   },
   actions: {
     setSessionList(list) {
+      console.log("sessionList", list)
       list.forEach((ele) => {
         if (ele.sessionContent) {
           ele.sessionContent = ele.sessionContent
@@ -133,9 +134,11 @@ export const useChatStore = defineStore({
       }
     },
     async setChatList(data) {
+      console.log('11111', data)
       const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
       if (data.thirdID === thirdID) {
         const list = await this.mergeChatList(data); // 合并消息
+        console.log('chatList', list)
         if (list && list.length) {
           // 如果返回的消息类型🈶换行需把*\n转为换行标签
           const msgMap = new Map();
@@ -179,7 +182,7 @@ export const useChatStore = defineStore({
             }
           });
           this.chatList = list;
-        }else{
+        } else {
           this.chatList = []
         }
       } else {
