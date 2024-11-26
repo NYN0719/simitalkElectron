@@ -13,33 +13,33 @@ const key = 'PRooC73BjLKokdQF'
 function generateSignature(params, token, timestamp) {
   // 移除值为空的参数
   const filteredParams = Object.keys(params)
-  .filter(k => params[k] !== null && params[k] !== undefined && params[k] !== '')
-  .reduce((acc, key) => {
+    .filter(k => params[k] !== null && params[k] !== undefined && params[k] !== '')
+    .reduce((acc, key) => {
       acc[key] = params[key]
       return acc
-  }, {})
-  
-	// 参数按照字母顺序排序
-	const sortedParams = Object.keys(filteredParams)
-		.sort()
-		.reduce((acc, key) => {
-			acc[key] = params[key]
-			return acc
-		}, {})
+    }, {})
 
-	// 构建参数字符串
-	let paramString = ''
-	for (const key in sortedParams) {
-		paramString += `${key}=${sortedParams[key]}&`
-	}
+  // 参数按照字母顺序排序
+  const sortedParams = Object.keys(filteredParams)
+    .sort()
+    .reduce((acc, key) => {
+      acc[key] = params[key]
+      return acc
+    }, {})
 
-	// 添加 token、timestamp 和 key
-	// paramString += `${token}&${timestamp}&${key}`
-	if (token) {
-		paramString += `${token}&`
-	}
-	paramString += `${timestamp}&${key}`
-	return md5(paramString)
+  // 构建参数字符串
+  let paramString = ''
+  for (const key in sortedParams) {
+    paramString += `${key}=${sortedParams[key]}&`
+  }
+
+  // 添加 token、timestamp 和 key
+  // paramString += `${token}&${timestamp}&${key}`
+  if (token) {
+    paramString += `${token}&`
+  }
+  paramString += `${timestamp}&${key}`
+  return md5(paramString)
 }
 
 /**
@@ -50,15 +50,15 @@ function generateSignature(params, token, timestamp) {
  * @returns {Function} 返回一个经过防抖处理的函数。
  */
 function debounce(func, delay) {
-	let timerId
-	return function (...args) {
-		// 每次调用防抖函数时，先清除之前的定时器
-		clearTimeout(timerId)
-		// 创建一个新的定时器，在指定的延迟时间后执行传入的函数
-		timerId = setTimeout(() => {
-			func.apply(this, args)
-		}, delay)
-	}
+  let timerId
+  return function (...args) {
+    // 每次调用防抖函数时，先清除之前的定时器
+    clearTimeout(timerId)
+    // 创建一个新的定时器，在指定的延迟时间后执行传入的函数
+    timerId = setTimeout(() => {
+      func.apply(this, args)
+    }, delay)
+  }
 }
 
 /**
@@ -67,16 +67,16 @@ function debounce(func, delay) {
  * @param {string} text - 要插入的文本。
  */
 function insertTextAtCursor(textarea, text) {
-	const start = textarea.selectionStart
-	const end = textarea.selectionEnd
+  const start = textarea.selectionStart
+  const end = textarea.selectionEnd
 
-	const before = textarea.value.substring(0, start)
-	const after = textarea.value.substring(end, textarea.value.length)
+  const before = textarea.value.substring(0, start)
+  const after = textarea.value.substring(end, textarea.value.length)
 
-	textarea.value = before + text + after
-	textarea.selectionStart = textarea.selectionEnd = start + text.length
+  textarea.value = before + text + after
+  textarea.selectionStart = textarea.selectionEnd = start + text.length
 
-	textarea.focus()
+  textarea.focus()
 }
 
 // 解析URL参数为对象格式
@@ -87,7 +87,7 @@ function parseQueryString(url) {
   if (queryStringIndex !== -1) {
     const queryString = url.substring(queryStringIndex + 1);
     const queryParamsArray = queryString.split('&');
-    
+
     queryParamsArray.forEach(param => {
       const [key, value] = param.split('=');
       queryParams[key] = decodeURIComponent(value);
@@ -114,62 +114,62 @@ function formatTimestamp(timestamp) {
   const oneDay = oneHour * 24;
 
   if (diff < oneMinute) {
-      return '刚刚';
+    return '刚刚';
   } else if (diff < oneHour) {
-      const minutes = Math.floor(diff / oneMinute);
-      return `${minutes} 分钟前`;
+    const minutes = Math.floor(diff / oneMinute);
+    return `${minutes} 分钟前`;
   } else if (diff < oneDay && targetDate.getDate() === now.getDate()) {
-      const hours = Math.floor(diff / oneHour);
-      return `${hours} 小时前`;
+    const hours = Math.floor(diff / oneHour);
+    return `${hours} 小时前`;
   } else if (diff < oneDay * 2 && targetDate.getDate() === now.getDate() - 1) {
-      return '昨天';
+    return '昨天';
   } else {
-      const year = targetDate.getFullYear();
-      const month = targetDate.getMonth() + 1;
-      const day = targetDate.getDate();
-      return `${year}-${month}-${day}`;
+    const year = targetDate.getFullYear();
+    const month = targetDate.getMonth() + 1;
+    const day = targetDate.getDate();
+    return `${year}-${month}-${day}`;
   }
 }
 
 function chatFormatTimestamp(timestamp) {
   const date = new Date(timestamp);
   const now = new Date();
-  
+
   // Helper functions
   const padZero = (num) => (num < 10 ? '0' : '') + num;
-  
+
   // 时:分
   const getTime = (date) => `${padZero(date.getHours())}:${padZero(date.getMinutes())}`;
-  
+
   // 判断是否为昨天
   const isYesterday = (date, now) => {
-      const yesterday = new Date(now);
-      yesterday.setDate(now.getDate() - 1);
-      return date.getDate() === yesterday.getDate() && 
-             date.getMonth() === yesterday.getMonth() && 
-             date.getFullYear() === yesterday.getFullYear();
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    return date.getDate() === yesterday.getDate() &&
+      date.getMonth() === yesterday.getMonth() &&
+      date.getFullYear() === yesterday.getFullYear();
   };
 
   // 判断是否为今天
   const isToday = (date, now) => {
-      return date.getDate() === now.getDate() &&
-             date.getMonth() === now.getMonth() &&
-             date.getFullYear() === now.getFullYear();
+    return date.getDate() === now.getDate() &&
+      date.getMonth() === now.getMonth() &&
+      date.getFullYear() === now.getFullYear();
   };
 
   if (isToday(date, now)) {
-      return getTime(date);
+    return getTime(date);
   } else if (isYesterday(date, now)) {
-      return `昨天 ${getTime(date)}`;
+    return `昨天 ${getTime(date)}`;
   } else {
-      const year = date.getFullYear();
-      const month = padZero(date.getMonth() + 1); // 月份从0开始，需要+1
-      const day = padZero(date.getDate());
-      return `${year}年${month}月${day}日 ${getTime(date)}`;
+    const year = date.getFullYear();
+    const month = padZero(date.getMonth() + 1); // 月份从0开始，需要+1
+    const day = padZero(date.getDate());
+    return `${year}年${month}月${day}日 ${getTime(date)}`;
   }
 }
 
-function logoutFunction(){
+function logoutFunction() {
   const chatStore = useChatStore();
   chatStore.clearPinia()
   ipcRenderer.send('Offline')
@@ -179,13 +179,13 @@ function logoutFunction(){
 
 function formatBytes(bytes) {
   if (bytes < 1024) {
-      return bytes + 'Bytes';
+    return bytes + 'Bytes';
   } else if (bytes < 1024 * 1024) {
-      return (bytes / 1024).toFixed(2) + ' KB';
+    return (bytes / 1024).toFixed(2) + ' KB';
   } else if (bytes < 1024 * 1024 * 1024) {
-      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
   } else {
-      return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+    return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
   }
 }
 
@@ -194,15 +194,45 @@ function formatString(str,length = 20) {
   if (typeof str !== 'string') {
     console.warn('Expected a string, but received:', str);
     return ''; // 返回空字符串或其他默认值
-}
+  }
 
 // 根据字符串长度判断
 if (str.length >= length) {
     return str.slice(0, 5) + '...' + str.slice(-8);
 } else {
     return str;
+  }
 }
+
+// 将DB 数据转化为 ViewData 数据进行发送
+function dBDataToViewData(DBdata) {
+  // 获取DB 数据
+  // 文本消息
+  const { msgType } = DBdata
+  if (msgType === 0) {
+    let { ID, avatar, clientMsgID, msgBelong, msgContent, msgState, msgTime, nickName, senderID, serverMsgID, } = DBdata
+    return {
+      messageType: msgType,
+      msgContent,
+      msgID: clientMsgID,
+      msgTime,
+      msgBelong,
+      msgState: 1,
+
+    }
+  } else if (msgType === 1) {
+
+  }
+}
+
+function viewDataMergeNowSession(data, nowSession) {
+  return {
+    ...data,
+    chartType: nowSession.thirdType,
+    targetID: nowSession.thirdID,
+  }
+
 }
 
 
-export { generateSignature, debounce, insertTextAtCursor,parseQueryString,formDataToJson,formatTimestamp,logoutFunction,chatFormatTimestamp,formatBytes,formatString }
+export { generateSignature, debounce, insertTextAtCursor, parseQueryString, formDataToJson, formatTimestamp, logoutFunction, chatFormatTimestamp, formatBytes, formatString, dBDataToViewData, viewDataMergeNowSession }

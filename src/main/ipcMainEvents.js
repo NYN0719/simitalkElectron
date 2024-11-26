@@ -101,11 +101,6 @@ function sendRefreshToken(data) {
   })
 }
 
-
-
-
-
-
 ipcMain.handle('getSessionFromTable', (event, args) => {
   console.log('args==>qweqw', args)
   return getSessionFromTable(args.thirdID)

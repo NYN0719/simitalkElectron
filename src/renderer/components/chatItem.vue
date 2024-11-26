@@ -111,11 +111,9 @@ const refreshClick = async (item) => {
         uploadState: 1,
       },
     };
-    console.log("fileData", fileData);
     await insertFileChatSync(fileData);
     try {
       let userUploadFileObj = await uploadFile(file);
-
       if (userUploadFileObj.resultCode === "200") {
         fileData.messageBody.uploadState = 2;
         fileData.messageBody.fileUrlCdn = userUploadFileObj.content.fileUrl;
