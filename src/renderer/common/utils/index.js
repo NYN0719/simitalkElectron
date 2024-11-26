@@ -190,7 +190,11 @@ function formatBytes(bytes) {
 }
 
 //根据字符串长度判断，超过32个字符，截取前5位和后5位，中间用...代替
+<<<<<<< HEAD
 function formatString(str,length = 20) {
+=======
+function formatString(str,length = 25) {
+>>>>>>> 3acc00c (feat:修改重发)
   if (typeof str !== 'string') {
     console.warn('Expected a string, but received:', str);
     return ''; // 返回空字符串或其他默认值

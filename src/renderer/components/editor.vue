@@ -137,9 +137,13 @@ const sendContent = async () => {
       const clientMessageId = messageIdGenerator();
 
       if (messages[i].type === "image") {
+        console.log("messages[i]", messages[i]);
+
         // 对于图片，使用 innerHTML
         const imageContent = editor.value.innerHTML; // 获取图片的HTML内容
+        console.log("imageContent", imageContent);
         const saveData = await saveImageByBase64(imageContent);
+        console.log('--saveData--', saveData)
 
         if (saveData.success) {
           const sendData = {
@@ -382,12 +386,12 @@ const setFocusToEnd = () => {
 
 ipcRenderer.on("screenshots-result", (event, data) => {
   if (editor.value) {
-    console.log("---dataUrl---", data);
     const img = document.createElement("img");
     img.src = data.dataUrl;
     img.style.maxWidth = "70%";
     img.style.maxHeight = "70%";
     img.style.height = "auto";
+    // img.id = data.localPath;
     editor.value.appendChild(img);
   }
 });

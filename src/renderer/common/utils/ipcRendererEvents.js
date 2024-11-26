@@ -73,7 +73,6 @@ function sendMessage(data) {
   let sendData;
   switch (data.messageType) {
     case 0:
-
       sendData = {
         messageType: data.messageType,
         chartType: data.chartType,
