@@ -535,7 +535,7 @@ const imageSrc = computed(() => {
               >
                 <template #error>
                   <div class="error-icon">
-                    <el-icon><Loading /></el-icon>
+                    <el-icon style="color: #000;"><Loading /></el-icon>
                   </div>
                 </template>
               </el-image>
@@ -617,9 +617,10 @@ const imageSrc = computed(() => {
               style="position: relative"
               v-if="chatItem.msgType === 5 && chatItem.msgBelong === 0"
               @click.stop="downloadFileFun()"
-              v-loading="parsedData.uploadState == 1"
+              
             >
-              <div
+            <!-- v-loading="parsedData.uploadState == 1" -->
+              <!-- <div
                 v-if="parsedData.uploadState == 3"
                 class="upload-retry-indicator"
                 @click.stop="refreshClick(chatItem)"
@@ -627,9 +628,8 @@ const imageSrc = computed(() => {
                 <span class="retry-dot"
                   ><el-icon><Refresh /></el-icon
                 ></span>
-                <!-- 这里可以使用图标或其他样式 -->
                 <span class="retry-text">重新上传</span>
-              </div>
+              </div> -->
               <div class="img-filetype">
                 <img v-if="isValidFileType" :src="imageSrc" alt="" />
                 <!-- <img
