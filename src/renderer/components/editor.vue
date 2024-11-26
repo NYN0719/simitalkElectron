@@ -2,9 +2,9 @@
 import { ref, computed, getCurrentInstance, watch, nextTick } from "vue";
 import {
   sendMessage,
-  insertImageChat,
   insertFileChatSync,
 } from "@/common/utils/ipcRendererEvents";
+import {insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";
 import { uploadFile, shengWangGetToken } from "@/api";
 import { formatBytes, formatString } from "@/common/utils";
@@ -157,6 +157,7 @@ const sendContent = async () => {
               imageUrl: saveData.filePath,
             },
           };
+          console.log('---sendData---', sendData)
           insertImageChat(sendData);
         }
 

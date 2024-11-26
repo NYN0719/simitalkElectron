@@ -9,6 +9,7 @@ import refreshToken from "@/common/utils/refreshToken";
 import { ElMessageBox } from "element-plus";
 import { getFriendReq, getFriendList } from "@/api/addressBook"
 import './ipcRender/ipcRenderGroupUser'
+import './ipcRender/ipcRenderImg'
 
 
 ipcRenderer.on("getGroupInfo", async (event, data) => {
@@ -168,18 +169,6 @@ function sendMessage(data) {
   ipcRenderer.send("sendMessage", sendData);
 }
 
-function insertImageChat(data) {
-  const sendData = {
-    messageType: data.messageType,
-    chartType: data.chartType,
-    targetID: data.targetID,
-    messageBody: {
-      ...data.messageBody,
-    },
-  };
-  ipcRenderer.send("insertImageChat", sendData);
-}
-
 // 异步插入或者更新文件
 function insertFileChat(data) {
   const sendData = {
@@ -254,7 +243,6 @@ function getSessionList() {
 export {
   sendMessage,
   changeSessionTable,
-  insertImageChat,
   insertFileChat,
   insertFileChatSync,
   deleteChatFromTable,
