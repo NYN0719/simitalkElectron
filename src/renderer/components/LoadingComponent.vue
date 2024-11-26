@@ -25,7 +25,8 @@ onMounted(() => {
 </script>
 <style lang="less" scoped>
 img {
-  width: 100px;
+  width: 20px;
+  margin-right: 10px;
 //   height: 40px;
 }
 </style>

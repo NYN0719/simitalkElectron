@@ -402,6 +402,15 @@ const playVideo = () => {
     isPlaying.value = true; // Update playing state
   }
 };
+
+const isValidFileType = computed(() => {
+  const fileType = Number(props.chatItem.fileType);
+  return Number.isInteger(fileType) && fileType >= 0 && fileType <= 6;
+});
+const imageSrc = computed(() => {
+  const fileType = Number(props.chatItem.fileType);
+  return `../assets/images/filetype/filetype_${fileType}.png`;
+});
 </script>
 <template>
   <div class="chat-item-box">
@@ -452,7 +461,9 @@ const playVideo = () => {
           {{ chatItem.nickName }}
         </p>
         <!-- 如果是自己发送的名片背景色为白色 -->
-        <div
+         <div :class="{ 'chatItemClass': true,
+        'chatItemClassRight': chatItem.msgBelong === 0}">
+          <div
           class="content-box"
           :style="{
             background:
@@ -566,38 +577,8 @@ const playVideo = () => {
           >
             <div class="img-filetype">
               <img
-                v-if="Number(chatItem.fileType) === 0"
-                src="../assets/images/filetype/filetype_0.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 1"
-                src="../assets/images/filetype/filetype_1.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 2"
-                src="../assets/images/filetype/filetype_2.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 3"
-                src="../assets/images/filetype/filetype_3.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 4"
-                src="../assets/images/filetype/filetype_4.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 5"
-                src="../assets/images/filetype/filetype_5.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 6"
-                src="../assets/images/filetype/filetype_6.png"
+                v-if="isValidFileType"
+                :src="imageSrc"
                 alt=""
               />
               <div
@@ -653,6 +634,11 @@ const playVideo = () => {
             </div>
             <div class="img-filetype">
               <img
+                v-if="isValidFileType"
+                :src="imageSrc"
+                alt=""
+              />
+              <!-- <img
                 v-if="Number(chatItem.fileType) === 0"
                 src="../assets/images/filetype/filetype_0.png"
                 alt=""
@@ -686,10 +672,11 @@ const playVideo = () => {
                 v-if="Number(chatItem.fileType) === 6"
                 src="../assets/images/filetype/filetype_6.png"
                 alt=""
-              />
+              /> -->
+              
             </div>
             <div class="content-file-info">
-              <p class="filename">{{ formatString(chatItem.fileName, 20) }}</p>
+              <p class="filename">{{ formatString(chatItem.fileName) }}</p>
               <p class="filesize" v-if="Number(chatItem.fileSize) > 0">
                 {{ formatBytes(chatItem.fileSize) }}
               </p>
@@ -1042,6 +1029,7 @@ const playVideo = () => {
             该引用消息暂不支持查看，请前往手机端查看
           </div>
         </div>
+       </div>
       </div>
     </div>
   </div>
@@ -1149,15 +1137,22 @@ pre {
         color: #aaa;
         padding: 6px 0 5px 4px;
       }
-
+      .chatItemClass{
+        max-width: 60%;
+        flex-direction: column;
+      }
+      .chatItemClassRight{
+        display: flex;
+        align-items: flex-end;
+      }
       .content-box {
         border-radius: 10px;
         box-sizing: border-box;
         padding: 12px;
-        max-width: 60%;
         background-color: #fff;
         overflow: hidden;
-        position: relative;
+        display: inline-block;
+        // position: relative;
 
         .content-text {
           width: 100%;
@@ -1446,12 +1441,13 @@ pre {
   border-radius: 8px;
   font-size: 12px;
   color: #737373;
-  max-width: 60%;
+  // max-width: 60%;
 }
 .qutedata {
   display: flex;
   overflow: hidden;
   align-items: center;
+  line-height: 1.5;
   div {
     max-width: 100%;
     flex-grow: 1;
