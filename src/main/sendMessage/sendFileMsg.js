@@ -35,12 +35,12 @@ function getFileMsg(data) {
     socketMsg.friendUserId = data.targetID
   } else if (data.chartType === 1) {
     //
-    if(process.platform !== 'darwin'){
-      data.messageBody.fileUrl = data.messageBody.fileUrl.replace(/\\/g,"/");
-      console.log('data.messageBody.fileUrl',data.messageBody.fileUrl)
+    if (process.platform !== 'darwin') {
+      data.messageBody.fileUrl = data.messageBody.fileUrl.replace(/\\/g, "/");
+      console.log('data.messageBody.fileUrl', data.messageBody.fileUrl)
     }
-   
-   
+
+
 
     const typeArray = data.messageBody.fileUrl.split('.')
     const type = typeArray[typeArray.length - 1]
@@ -68,8 +68,10 @@ async function sendFileMsg(data) {
     fileUrlCdn: data.messageBody.fileUrlCdn
   })
   if (data.chartType === 0) {
+    // 更新
     await updateChatToTable(data.targetID, { clientMsgID: data.messageBody.clientMessageId, msgContent })
   } else if (data.chartType === 1) {
+    // 更新
     await updateGroupChatToTable(data.targetID, { clientMsgID: data.messageBody.clientMessageId, msgContent })
   }
 

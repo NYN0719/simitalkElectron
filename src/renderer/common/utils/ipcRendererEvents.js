@@ -73,10 +73,11 @@ function sendMessage(data) {
   let sendData;
   switch (data.messageType) {
     case 0:
+
       sendData = {
         messageType: data.messageType,
         chartType: data.chartType,
-        msgID: messageIdGenerator(),
+        msgID: data.msgID || messageIdGenerator(),
         msgContent: data.msgContent,
         targetID: data.targetID,
         disturbSetting: data.disturbSetting,
@@ -126,7 +127,7 @@ function sendMessage(data) {
         msgID: messageIdGenerator(),
         targetID: data.targetID,
         chartType: data.chartType,
-        chatData:JSON.parse(JSON.stringify(data.chatData)),
+        chatData: JSON.parse(JSON.stringify(data.chatData)),
       };
       break;
     case 11:
@@ -164,7 +165,7 @@ function sendMessage(data) {
       sendData = data;
       break;
   }
-  console.log(sendData,'123213321')
+  console.log(sendData, '123213321')
   ipcRenderer.send("sendMessage", sendData);
 }
 

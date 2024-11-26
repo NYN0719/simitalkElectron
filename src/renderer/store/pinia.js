@@ -67,39 +67,8 @@ export const useChatStore = defineStore({
       const userInfo = await getUserInfo();
       // 私聊
       if (thirdType === 0) {
+        // 获取聊天记录
         const chatList = await ipcRenderer.invoke("getChat", thirdID);
-
-        chatList.forEach((item) => {
-          // 设置头像和昵称
-          item.avatar =
-            item.msgBelong === 1
-              ? this.nowSession.sessionPic
-              : userInfo.userHeadUrl;
-          item.nickName =
-            item.msgBelong === 1
-              ? this.nowSession.sessionName
-              : userInfo.userName;
-
-          // 处理 msgType 为 25 的消息 如果是引用本人消息的话 处理引用的名字
-          if (item.msgType === 25) {
-            let msgContent;
-            // 尝试解析 msgContent
-            try {
-              msgContent = JSON.parse(item.msgContent);
-            } catch (error) {
-              return; // 如果解析失败，跳过当前 item
-            }
-            // 检查 quoteData 和 user 是否存在
-            if (msgContent.quoteData && msgContent.quoteData.user) {
-              // 检查用户 ID 是否匹配
-              if (msgContent.quoteData.user._id === userInfo.id) {
-                msgContent.quoteData.user.name = userInfo.userNick; // 修改用户名称
-              }
-            }
-            // 如果需要，将修改后的 msgContent 重新赋值给 item.msgContent
-            item.msgContent = JSON.stringify(msgContent);
-          }
-        });
         return chatList; // 返回修改后的 chatList
       } else if (thirdType === 1) {
         const chatList = await ipcRenderer.invoke("getGroupChat", thirdID);
@@ -134,7 +103,6 @@ export const useChatStore = defineStore({
       }
     },
     async setChatList(data) {
-      console.log('11111', data)
       const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
       if (data.thirdID === thirdID) {
         const list = await this.mergeChatList(data); // 合并消息

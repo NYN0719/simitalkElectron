@@ -1,7 +1,7 @@
 import { store } from '../ele-store'
 import { aesEncrypt } from '../utils'
 import { sendMsg } from '../socket/index.js'
-import { createChatTable, insertChatToTable } from '../SQLite/chatSQLiteManager'
+import { createChatTable, insertChatToTable, insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
 import { createGroupChatTable, insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { updateSessionToTableMain } from '../handleMessage/session'
 import { notifyRenderer } from '../ipcMainEvents'
@@ -23,7 +23,7 @@ async function sendTextMsg(data) {
       msgContent: data.msgContent,
     }
     //插入好友消息
-    const insertChatToTableResult = await insertChatToTable(data.targetID, msgData)
+    const insertChatToTableResult = await insertOrReplaceChatToTable(data.targetID, msgData)
     if (insertChatToTableResult.type === 1) {
       //入库成功 渲染页面
       notifyRenderer('renderChatPage', { targetID: data.targetID })
@@ -176,7 +176,6 @@ async function insertPersonChart(data) {
 }
 
 // 插入群聊
-
 async function insertGroupChat(data) {
   const userInfo = store.get(`state.userInfo`)
   const timestamp = new Date().getTime()

@@ -13,7 +13,7 @@ import { chatFormatTimestamp, formatBytes, formatString } from "@/common/utils";
 import { useAsyncData, uploadFile } from "@/api";
 import { getUserInfo, getState } from "@/store";
 import LoadingComponent from "./LoadingComponent.vue";
-import  WarnComponent from "./WarnComponent.vue";
+import WarnComponent from "./WarnComponent.vue";
 import {
   sendMessage,
   insertFileChatSync,
@@ -111,11 +111,9 @@ const refreshClick = async (item) => {
         uploadState: 1,
       },
     };
-    console.log("fileData", fileData);
     await insertFileChatSync(fileData);
     try {
       let userUploadFileObj = await uploadFile(file);
-
       if (userUploadFileObj.resultCode === "200") {
         fileData.messageBody.uploadState = 2;
         fileData.messageBody.fileUrlCdn = userUploadFileObj.content.fileUrl;
@@ -451,10 +449,10 @@ const imageSrc = computed(() => {
             <LoadingComponent />
           </div>
           <div class="self-loading" v-if="chatItem.msgState === 2">
-             发送成功
+            发送成功
           </div>
           <div class="self-loading" v-if="chatItem.msgState === 3">
-            <WarnComponent/>
+            <WarnComponent :chatItem="chatItem" />
           </div>
         </div>
         <p class="content-nick" v-if="chatItem.msgBelong !== 0">

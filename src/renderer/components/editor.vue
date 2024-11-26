@@ -46,11 +46,11 @@ const props = defineProps({
 watch(
   () => props.changFileValue,
   (newValue, oldValue) => {
-    if(newValue.lastModified){
-      file.value = newValue
-      sendFileVisible.value = true
+    if (newValue.lastModified) {
+      file.value = newValue;
+      sendFileVisible.value = true;
     }
-    console.log(newValue)
+    console.log(newValue);
     // 在这里处理 changFileValue 变化的逻辑
   },
   { deep: true } // 如果需要深度监听对象的变化
@@ -382,6 +382,7 @@ const setFocusToEnd = () => {
 
 ipcRenderer.on("screenshots-result", (event, data) => {
   if (editor.value) {
+    console.log("---dataUrl---", data);
     const img = document.createElement("img");
     img.src = data.dataUrl;
     img.style.maxWidth = "70%";
