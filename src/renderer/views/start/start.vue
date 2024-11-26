@@ -134,6 +134,7 @@ const onLogin = async () => {
     newGlobal.refreshToken = loginObj.content.refreshToken;
     newGlobal.userInfo = loginObj.content.data;
     setState(newGlobal, "state");
+    setState({}, "selectedfriend"); // 切换环境的时候 清除在通讯录选中的好友 避免在另一环境出现
     init(loginObj.content.data.id);
     loading.value = false;
   } else {

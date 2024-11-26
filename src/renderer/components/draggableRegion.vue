@@ -8,9 +8,8 @@ import {
 } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessageBox, ElMessage } from "element-plus";
-
 import { useAsyncData } from "@/api";
-import { getState } from "@/store";
+import { getState,setState } from "@/store";
 import { debounce, logoutFunction } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
@@ -156,6 +155,7 @@ const logout = () => {
     .then((e) => {
       logoutFunction();
       chatStore.setUserInfo(userInfo.value)
+      setState({}, "selectedfriend");
     })
     .catch((e) => {
       console.log(e);
