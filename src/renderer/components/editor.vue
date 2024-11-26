@@ -486,9 +486,9 @@ const handleDrop = (event) => {
       <div class="quoteClass" v-if="quoteObj.ID">
         <div class="quoteClassName"></div>
         <div class="quoteClassMsg">
-          <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 0"
-            >{{ quoteObj.nickName }}:{{ quoteObj.msgContent }}</span
-          >
+          <div class="quoteClassMsg-text" v-if="quoteObj.msgType == 0">
+            <span style="white-space: nowrap;">{{ quoteObj.nickName }}</span>:<span class="qutaMsgContent">{{ quoteObj.msgContent }}</span>
+          </div>
           <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 11"
             >{{ quoteObj.nickName }}:[群公告] <br />{{
               quoteObj.groupNotice
@@ -907,14 +907,18 @@ const handleDrop = (event) => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    span {
-      line-height: 1.5;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      text-overflow: ellipsis; /* 在多行情况下可能不起作用 */
-      white-space: pre-wrap; /* 或者根据需要改为 nowrap */
-      display: -webkit-box; /* 必须设置以使 -webkit-line-clamp 生效 */
+    max-width: 100%;
+    .quoteClassMsg-text {
+      display: -webkit-box; /* 使用 WebKit 盒子模型 */
+      -webkit-box-orient: vertical; /* 设置盒子方向为垂直 */
+      -webkit-line-clamp: 2; /* 限制文本显示为2行 */
+      overflow: hidden; /* 隐藏超出内容 */
+      text-overflow: ellipsis; /* 超出部分显示省略号 */
+      white-space: normal; /* 允许换行 */
+      line-height: 1.5; /* 设置行高 */
+      flex: 1; /* 消息内容占据剩余空间 */
+      overflow-wrap: break-word; /* 允许长单词换行 */
+      word-wrap: break-word; /* 兼容性处理 */
     }
   }
   .quoteClassMsg-icon {

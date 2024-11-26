@@ -13,7 +13,7 @@ import { chatFormatTimestamp, formatBytes, formatString } from "@/common/utils";
 import { useAsyncData, uploadFile } from "@/api";
 import { getUserInfo, getState } from "@/store";
 import LoadingComponent from "./LoadingComponent.vue";
-import  WarnComponent from "./WarnComponent.vue";
+import WarnComponent from "./WarnComponent.vue";
 import {
   sendMessage,
   insertFileChatSync,
@@ -446,199 +446,195 @@ const imageSrc = computed(() => {
         <img :src="chatItem.avatar" alt="" />
       </div>
       <div class="content">
-        <div class="self-left" v-if="chatItem.msgBelong == 0">
-          <div class="self-loading" v-if="chatItem.msgState === 1">
-            <LoadingComponent />
-          </div>
-          <div class="self-loading" v-if="chatItem.msgState === 2">
-             发送成功
-          </div>
-          <div class="self-loading" v-if="chatItem.msgState === 3">
-            <WarnComponent/>
-          </div>
-        </div>
-        <p class="content-nick" v-if="chatItem.msgBelong !== 0">
-          {{ chatItem.nickName }}
-        </p>
         <!-- 如果是自己发送的名片背景色为白色 -->
-         <div :class="{ 'chatItemClass': true,
-        'chatItemClassRight': chatItem.msgBelong === 0}">
-          <div
-          class="content-box"
-          :style="{
-            background:
-              chatItem.msgBelong === 0 &&
-              (chatItem.msgType === 6 ||
-                chatItem.msgType === 69 ||
-                chatItem.msgType === 2 ||
-                chatItem.msgType === 1 ||
-                chatItem.msgType == 13)
-                ? '#fff'
-                : '',
+        <div
+          :class="{
+            chatItemClass: true,
+            chatItemClassRight: chatItem.msgBelong === 0,
           }"
-          @contextmenu="showMenu($event, chatItem)"
         >
-          <!-- 文字消息 -->
-          <div
-            class="content-text"
-            v-if="
-              chatItem.msgContent &&
-              chatItem.msgType === 0 &&
-              chatItem.msgBelong === 0
-            "
-          >
-            <pre>{{ chatItem.msgContent }}</pre>
+          <div class="self-left" v-if="chatItem.msgBelong == 0">
+            <div class="self-loading" v-if="chatItem.msgState === 1">
+              <LoadingComponent />
+            </div>
+            <div class="self-loading" v-if="chatItem.msgState === 2">
+              发送成功
+            </div>
+            <div class="self-loading" v-if="chatItem.msgState === 3">
+              <WarnComponent />
+            </div>
           </div>
+          <p class="content-nick" v-if="chatItem.msgBelong !== 0">
+            {{ chatItem.nickName }}
+          </p>
           <div
-            class="content-text"
-            v-if="
-              chatItem.msgType === 0 &&
-              chatItem.msgBelong === 1 &&
-              chatItem.msgContent.length <= 300
-            "
+            class="content-box"
+            :style="{
+              background:
+                chatItem.msgBelong === 0 &&
+                (chatItem.msgType === 6 ||
+                  chatItem.msgType === 69 ||
+                  chatItem.msgType === 2 ||
+                  chatItem.msgType === 1 ||
+                  chatItem.msgType == 13)
+                  ? '#fff'
+                  : '',
+            }"
+            @contextmenu="showMenu($event, chatItem)"
           >
-            <pre>{{ chatItem.msgContent }}</pre>
-          </div>
-          <div
-            class="content-text"
-            v-if="
-              chatItem.msgType === 0 &&
-              chatItem.msgBelong === 1 &&
-              chatItem.msgContent.length > 300
-            "
-          >
-            <pre>{{ `${chatItem.msgContent.substring(0, foldedLength)}` }} <span class="more" @click="showMore">{{ `${moreText}` }}</span></pre>
-          </div>
-          <!--  -->
-          <!-- 图片消息 -->
-          <div
-            v-if="chatItem.msgType === 1"
-            style="
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              position: relative;
-            "
-          >
-            <el-image
-              style="width: 200px; height: 200px"
-              :src="fileUrl"
-              class="content-img"
-              fit="cover"
-              :lazy="true"
-              :preview-src-list="[fileUrl]"
-              :hide-on-click-modal="true"
-              @error="handleImageError"
-              @load="handleImageError"
+            <!-- 文字消息 -->
+            <div
+              class="content-text"
+              v-if="
+                chatItem.msgContent &&
+                chatItem.msgType === 0 &&
+                chatItem.msgBelong === 0
+              "
             >
-              <template #error>
-                <div class="error-icon">
-                  <el-icon><Loading /></el-icon>
-                </div>
-              </template>
-            </el-image>
-          </div>
-          <!-- 视频消息 autoplay-->
-          <div
-            class="videoItem"
-            v-if="chatItem.msgType === 13"
-            @click="toggleFullscreen"
-          >
-            <video
-              :src="chatItem.fileURL"
-              class="content-video"
-              style="width: 100%"
-            ></video>
-            <div class="playClass"></div>
-            <el-dialog
-              v-model="videoModel"
-              width="500"
-              center
-              style="border-radius: 8px"
-              @open="playVideo"
+              <pre>{{ chatItem.msgContent }}</pre>
+            </div>
+            <div
+              class="content-text"
+              v-if="
+                chatItem.msgType === 0 &&
+                chatItem.msgBelong === 1 &&
+                chatItem.msgContent.length <= 300
+              "
+            >
+              <pre>{{ chatItem.msgContent }}</pre>
+            </div>
+            <div
+              class="content-text"
+              v-if="
+                chatItem.msgType === 0 &&
+                chatItem.msgBelong === 1 &&
+                chatItem.msgContent.length > 300
+              "
+            >
+              <pre>{{ `${chatItem.msgContent.substring(0, foldedLength)}` }} <span class="more" @click="showMore">{{ `${moreText}` }}</span></pre>
+            </div>
+            <!--  -->
+            <!-- 图片消息 -->
+            <div
+              v-if="chatItem.msgType === 1"
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: relative;
+              "
+            >
+              <el-image
+                style="width: 200px; height: 200px"
+                :src="fileUrl"
+                class="content-img"
+                fit="cover"
+                :lazy="true"
+                :preview-src-list="[fileUrl]"
+                :hide-on-click-modal="true"
+                @error="handleImageError"
+                @load="handleImageError"
+              >
+                <template #error>
+                  <div class="error-icon">
+                    <el-icon><Loading /></el-icon>
+                  </div>
+                </template>
+              </el-image>
+            </div>
+            <!-- 视频消息 autoplay-->
+            <div
+              class="videoItem"
+              v-if="chatItem.msgType === 13"
+              @click="toggleFullscreen"
             >
               <video
-                v-if="videoModel"
-                controls
-                ref="videoPlayer"
-                class="content-video1"
                 :src="chatItem.fileURL"
-                @loadedmetadata="setDuration"
-                @timeupdate="updateProgress"
-                style="width: 500px; height: 600px"
+                class="content-video"
+                style="width: 100%"
               ></video>
-            </el-dialog>
-          </div>
-          <!-- 文件消息 -->
-          <div
-            class="content-file"
-            v-if="chatItem.msgType === 5 && chatItem.msgBelong === 1"
-            @click="downloadFileFun()"
-          >
-            <div class="img-filetype">
-              <img
-                v-if="isValidFileType"
-                :src="imageSrc"
-                alt=""
-              />
-              <div
-                class="percentage-box"
-                v-if="
-                  percentage < 100 && Number(props.chatItem.fileState) === 0
-                "
+              <div class="playClass"></div>
+              <el-dialog
+                v-model="videoModel"
+                width="500"
+                center
+                style="border-radius: 8px"
+                @open="playVideo"
               >
-                <el-progress
-                  type="circle"
-                  :width="33"
-                  :stroke-width="4"
-                  :percentage="percentage"
-                  :color="colors"
+                <video
+                  v-if="videoModel"
+                  controls
+                  ref="videoPlayer"
+                  class="content-video1"
+                  :src="chatItem.fileURL"
+                  @loadedmetadata="setDuration"
+                  @timeupdate="updateProgress"
+                  style="width: 500px; height: 600px"
+                ></video>
+              </el-dialog>
+            </div>
+            <!-- 文件消息 -->
+            <div
+              class="content-file"
+              v-if="chatItem.msgType === 5 && chatItem.msgBelong === 1"
+              @click="downloadFileFun()"
+            >
+              <div class="img-filetype">
+                <img v-if="isValidFileType" :src="imageSrc" alt="" />
+                <div
+                  class="percentage-box"
+                  v-if="
+                    percentage < 100 && Number(props.chatItem.fileState) === 0
+                  "
                 >
-                  <template #default="{ percentage }">
-                    <span class="percentage-value">{{
-                      percentage === 0 ? "" : `${percentage}%`
-                    }}</span>
-                  </template>
-                </el-progress>
+                  <el-progress
+                    type="circle"
+                    :width="33"
+                    :stroke-width="4"
+                    :percentage="percentage"
+                    :color="colors"
+                  >
+                    <template #default="{ percentage }">
+                      <span class="percentage-value">{{
+                        percentage === 0 ? "" : `${percentage}%`
+                      }}</span>
+                    </template>
+                  </el-progress>
+                </div>
+              </div>
+              <div class="content-file-info">
+                <p class="filename" v-if="chatItem.fileName">
+                  {{ formatString(chatItem.fileName, 20) }}
+                </p>
+                <p class="filesize" v-if="Number(chatItem.fileSize) > 0">
+                  {{ formatBytes(Number(chatItem.fileSize)) }}
+                </p>
+                <p class="filesize" v-else>
+                  {{ chatItem.fileSize }}
+                </p>
               </div>
             </div>
-            <div class="content-file-info">
-              <p class="filename" v-if="chatItem.fileName">
-                {{ formatString(chatItem.fileName, 20) }}
-              </p>
-              <p class="filesize" v-if="Number(chatItem.fileSize) > 0">
-                {{ formatBytes(Number(chatItem.fileSize)) }}
-              </p>
-              <p class="filesize" v-else>
-                {{ chatItem.fileSize }}
-              </p>
-            </div>
-          </div>
-          <div
-            class="content-file"
-            style="position: relative"
-            v-if="chatItem.msgType === 5 && chatItem.msgBelong === 0"
-            @click.stop="downloadFileFun()"
-            v-loading="parsedData.uploadState == 1"
-          >
             <div
-              v-if="parsedData.uploadState == 3"
-              class="upload-retry-indicator"
-              @click.stop="refreshClick(chatItem)"
+              class="content-file"
+              style="position: relative"
+              v-if="chatItem.msgType === 5 && chatItem.msgBelong === 0"
+              @click.stop="downloadFileFun()"
+              v-loading="parsedData.uploadState == 1"
             >
-              <span class="retry-dot"
-                ><el-icon><Refresh /></el-icon
-              ></span>
-              <!-- 这里可以使用图标或其他样式 -->
-              <span class="retry-text">重新上传</span>
-            </div>
-            <div class="img-filetype">
-              <img
-                v-if="isValidFileType"
-                :src="imageSrc"
-                alt=""
-              />
-              <!-- <img
+              <div
+                v-if="parsedData.uploadState == 3"
+                class="upload-retry-indicator"
+                @click.stop="refreshClick(chatItem)"
+              >
+                <span class="retry-dot"
+                  ><el-icon><Refresh /></el-icon
+                ></span>
+                <!-- 这里可以使用图标或其他样式 -->
+                <span class="retry-text">重新上传</span>
+              </div>
+              <div class="img-filetype">
+                <img v-if="isValidFileType" :src="imageSrc" alt="" />
+                <!-- <img
                 v-if="Number(chatItem.fileType) === 0"
                 src="../assets/images/filetype/filetype_0.png"
                 alt=""
@@ -673,115 +669,116 @@ const imageSrc = computed(() => {
                 src="../assets/images/filetype/filetype_6.png"
                 alt=""
               /> -->
-              
-            </div>
-            <div class="content-file-info">
-              <p class="filename">{{ formatString(chatItem.fileName) }}</p>
-              <p class="filesize" v-if="Number(chatItem.fileSize) > 0">
-                {{ formatBytes(chatItem.fileSize) }}
-              </p>
-              <p class="filesize" v-else>
-                {{ chatItem.fileSize }}
-              </p>
-            </div>
-          </div>
-
-          <!-- 语音消息 如裹clientMsgID后拼接_forword为转发的语音消息 消息体展示语音二字 否则正常展示-->
-          <div
-            class="content-voice"
-            v-if="
-              chatItem.msgType === 2 &&
-              !chatItem.clientMsgID.includes('forword')
-            "
-            :style="{ width: `${(chatItem.voiceTime / 45) * 100 + 40}px` }"
-            @click="playvoice"
-          >
-            <img
-              class="icon-voice"
-              src="../assets/images/icon_voice.png"
-              alt=""
-              v-if="!voiceIsPlay"
-            />
-            <img
-              class="icon-voice"
-              src="../assets/images/icon_voice01.gif"
-              alt=""
-              v-else
-            />
-            <p class="voice-time">{{ `${chatItem.voiceTime + "″"}` }}</p>
-          </div>
-          <div
-            class="voice-time"
-            v-else-if="
-              chatItem.msgType === 2 && chatItem.clientMsgID.includes('forword')
-            "
-          >
-            语音
-          </div>
-          <!-- 名片消息  -->
-          <div
-            class="content-card"
-            v-if="chatItem.msgType === 6"
-            @click="tostClick"
-          >
-            <div class="card-info">
-              <img :src="chatItem.cardAvatarURL" alt="" class="card-avatar" />
-              <div class="card-info-box">
-                <p class="card-nick">{{ chatItem.cardNick }}</p>
-                <p class="card-id">CID:{{ chatItem.cardName }}</p>
+              </div>
+              <div class="content-file-info">
+                <p class="filename">{{ formatString(chatItem.fileName) }}</p>
+                <p class="filesize" v-if="Number(chatItem.fileSize) > 0">
+                  {{ formatBytes(chatItem.fileSize) }}
+                </p>
+                <p class="filesize" v-else>
+                  {{ chatItem.fileSize }}
+                </p>
               </div>
             </div>
-            <p class="card-text">个人名片</p>
-          </div>
 
-          <!-- 文章消息 -->
-          <div
-            class="content-article"
-            v-if="chatItem.msgType === 69"
-            @click="tostClick"
-          >
-            <div class="article-info">
-              <p class="article-preview">{{ chatItem.contentPreview }}</p>
+            <!-- 语音消息 如裹clientMsgID后拼接_forword为转发的语音消息 消息体展示语音二字 否则正常展示-->
+            <div
+              class="content-voice"
+              v-if="
+                chatItem.msgType === 2 &&
+                !chatItem.clientMsgID.includes('forword')
+              "
+              :style="{ width: `${(chatItem.voiceTime / 45) * 100 + 40}px` }"
+              @click="playvoice"
+            >
               <img
-                src="../assets/images/img_article.png"
+                class="icon-voice"
+                src="../assets/images/icon_voice.png"
                 alt=""
-                class="article-img"
+                v-if="!voiceIsPlay"
               />
-            </div>
-            <div class="article-userinfo">
               <img
-                :src="chatItem.userHeadUrl"
+                class="icon-voice"
+                src="../assets/images/icon_voice01.gif"
                 alt=""
-                class="article-userheader"
+                v-else
               />
-              <p class="article-username">{{ chatItem.userNick }}</p>
+              <p class="voice-time">{{ `${chatItem.voiceTime + "″"}` }}</p>
             </div>
-          </div>
+            <div
+              class="voice-time"
+              v-else-if="
+                chatItem.msgType === 2 &&
+                chatItem.clientMsgID.includes('forword')
+              "
+            >
+              语音
+            </div>
+            <!-- 名片消息  -->
+            <div
+              class="content-card"
+              v-if="chatItem.msgType === 6"
+              @click="tostClick"
+            >
+              <div class="card-info">
+                <img :src="chatItem.cardAvatarURL" alt="" class="card-avatar" />
+                <div class="card-info-box">
+                  <p class="card-nick">{{ chatItem.cardNick }}</p>
+                  <p class="card-id">CID:{{ chatItem.cardName }}</p>
+                </div>
+              </div>
+              <p class="card-text">个人名片</p>
+            </div>
 
-          <!-- 群公告消息 -->
-          <!-- <div class="content-quote" v-if="chatItem.msgType === 11">
+            <!-- 文章消息 -->
+            <div
+              class="content-article"
+              v-if="chatItem.msgType === 69"
+              @click="tostClick"
+            >
+              <div class="article-info">
+                <p class="article-preview">{{ chatItem.contentPreview }}</p>
+                <img
+                  src="../assets/images/img_article.png"
+                  alt=""
+                  class="article-img"
+                />
+              </div>
+              <div class="article-userinfo">
+                <img
+                  :src="chatItem.userHeadUrl"
+                  alt=""
+                  class="article-userheader"
+                />
+                <p class="article-username">{{ chatItem.userNick }}</p>
+              </div>
+            </div>
+
+            <!-- 群公告消息 -->
+            <!-- <div class="content-quote" v-if="chatItem.msgType === 11">
             <p class="content-text">群公告 <br />{{ chatItem.groupNotice }}</p>
           </div> -->
-          <!-- 语音通话消息 -->
-          <div
-            class="content-quote"
-            v-if="
-              chatItem.msgType == 16 ||
-              chatItem.msgType == 18 ||
-              chatItem.msgType == 14
-            "
-          >
-            <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
-          </div>
-          <!-- 合并转发消息 -->
-          <div class="content-quote" v-if="chatItem.msgType == 30">
-            <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
-          </div>
-          <!-- 引用消息 -->
-          <div class="content-quote" v-if="chatItem.msgType === 25">
-            <div class="content-text">
-              <pre>{{ parsedData.text }}</pre>
-              <!-- {{ chatItem.text || chatItem.msgContent }} -->
+            <!-- 语音通话消息 -->
+            <div
+              class="content-quote"
+              v-if="
+                chatItem.msgType == 16 ||
+                chatItem.msgType == 18 ||
+                chatItem.msgType == 14
+              "
+            >
+              <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
+            </div>
+            <!-- 合并转发消息 -->
+            <div class="content-quote" v-if="chatItem.msgType == 30">
+              <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
+            </div>
+            <!-- 引用消息 -->
+            <div class="content-quote" v-if="chatItem.msgType === 25">
+              <div class="content-text">
+                <pre>{{ parsedData.text }}</pre>
+                <!-- {{ chatItem.text || chatItem.msgContent }} -->
+              </div>
             </div>
           </div>
         </div>
@@ -819,7 +816,7 @@ const imageSrc = computed(() => {
               <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
                 chatItem.qutamsg
               }}</span>
-              <span v-else> {{ parsedData.quoteData?.File.fileName }}</span>
+              <span v-else> {{ formatString(parsedData.quoteData?.File.fileName) }}</span>
             </p>
             <img
               v-if="
@@ -1029,7 +1026,6 @@ const imageSrc = computed(() => {
             该引用消息暂不支持查看，请前往手机端查看
           </div>
         </div>
-       </div>
       </div>
     </div>
   </div>
@@ -1037,6 +1033,8 @@ const imageSrc = computed(() => {
 <style scoped lang="less">
 pre {
   white-space: pre-wrap;
+  overflow-wrap: break-word; /* 允许长单词换行 */
+  white-space: pre;
 }
 .disAc {
   display: flex;
@@ -1137,13 +1135,13 @@ pre {
         color: #aaa;
         padding: 6px 0 5px 4px;
       }
-      .chatItemClass{
+      .chatItemClass {
         max-width: 60%;
-        flex-direction: column;
+        // flex-direction: column;
       }
-      .chatItemClassRight{
+      .chatItemClassRight {
         display: flex;
-        align-items: flex-end;
+        align-items: center;
       }
       .content-box {
         border-radius: 10px;
@@ -1152,6 +1150,8 @@ pre {
         background-color: #fff;
         overflow: hidden;
         display: inline-block;
+        max-width: 100%;
+        // width: 100%;
         // position: relative;
 
         .content-text {
@@ -1412,9 +1412,10 @@ pre {
     }
 
     .content {
-      flex-direction: row;
-      justify-content: right;
-      align-items: center;
+      align-items: flex-end;
+      // flex-direction: row;
+      // justify-content: right;
+      // align-items: center;
       .content-box {
         background-color: #3d8af5;
 
@@ -1441,7 +1442,7 @@ pre {
   border-radius: 8px;
   font-size: 12px;
   color: #737373;
-  // max-width: 60%;
+  max-width: 40%;
 }
 .qutedata {
   display: flex;

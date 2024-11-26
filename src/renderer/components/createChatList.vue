@@ -115,14 +115,18 @@ function deleSelectFriend(data, i) {
 // 过滤好友列表
 const filteredList = computed(() => {
   // 确保 searkey 已定义并且是字符串
-  const searchKeyLower = (searkey.value || '').toLowerCase(); // 将搜索关键字转换为小写
+  const searchKeyLower = (searkey.value || "").toLowerCase(); // 将搜索关键字转换为小写
   const filterData = (data) => {
     return data.filter((ele) => {
       // 确保 markName 和 userNick 是字符串
-      const markName = ele.markName || ''; // 如果未定义则使用空字符串
-      const userNick = ele.userNick || ''; // 如果未定义则使用空字符串
-      return markName.toLowerCase().includes(searchKeyLower) || 
-             userNick.toLowerCase().includes(searchKeyLower);
+      const markName = ele.markName || ""; // 如果未定义则使用空字符串
+      const userMarkName = ele.userMarkName || ""; // 如果未定义则使用空字符串
+      const userNick = ele.userNick || ""; // 如果未定义则使用空字符串
+      return (
+        markName.toLowerCase().includes(searchKeyLower) ||
+        userMarkName.toLowerCase().includes(searchKeyLower) ||
+        userNick.toLowerCase().includes(searchKeyLower)
+      );
     });
   };
   return friendList.value
@@ -157,6 +161,7 @@ const submit = async () => {
           message: "踢出成功",
           type: "success",
         });
+
         const groupListObj = await getState("groupList");
         // groupListObj.forEach((ele) => {
         //   const targetId = props.nowSession.thirdID;
@@ -227,7 +232,7 @@ const submit = async () => {
       }
     }
   }
-  emit('getList')
+  emit("getList");
   cancle();
 };
 
@@ -259,7 +264,7 @@ const sendMsg = async (obj) => {
   <div class="friendBox">
     <el-dialog
       :model-value="addFriendShow"
-      style="border-radius: 15px;width: 600px;"
+      style="border-radius: 15px; width: 600px"
       center
       :show-close="false"
       :close-on-click-modal="false"
@@ -288,9 +293,15 @@ const sendMsg = async (obj) => {
                     :disabled="data.disAble"
                   >
                     <div class="header-box">
-                      <el-image class="header" :src="data.userHeadUrl" style="width: 100%;height: 100%;" />
+                      <el-image
+                        class="header"
+                        :src="data.userHeadUrl"
+                        style="width: 100%; height: 100%"
+                      />
                     </div>
-                    <span style="padding: 1px 0;">{{ data.markName || data.userNick }}</span>
+                    <span style="padding: 1px 0">{{
+                      data.markName || data.userMarkName || data.userNick
+                    }}</span>
                   </el-checkbox>
                 </div>
               </div>
@@ -307,9 +318,15 @@ const sendMsg = async (obj) => {
               style="margin-top: 20px"
             >
               <div class="header-box">
-                <el-image class="header" :src="data.userHeadUrl" style="width: 100%;height: 100%;" />
+                <el-image
+                  class="header"
+                  :src="data.userHeadUrl"
+                  style="width: 100%; height: 100%"
+                />
               </div>
-              <span style="padding: 1px 0;">{{ data.markName || data.userNick }}</span>
+              <span style="padding: 1px 0">{{
+                data.markName || data.userNick
+              }}</span>
               <div class="deleicon" @click="deleSelectFriend(data, i)">
                 <el-icon>
                   <CircleClose />
