@@ -1,8 +1,8 @@
 <!--
  * @Author: your name
  * @Date: 2024-11-25 17:34:08
- * @LastEditTime: 2024-11-26 15:17:01
- * @LastEditors: localhost
+ * @LastEditTime: 2024-11-26 17:00:25
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/components/warnComponent.vue
 -->
@@ -21,7 +21,6 @@ import { sendMessage } from "@/common/utils/ipcRendererEvents";
 const props = defineProps(["chatItem"]);
 const chatStore = useChatStore();
 const reStart = () => {
-  const chatItem = props.chatItem;
   const nowSession = chatStore.nowSession;
   //普通消息文字消息
   const viewData = dBDataToViewData(props.chatItem);

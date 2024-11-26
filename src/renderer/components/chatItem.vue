@@ -459,7 +459,7 @@ const imageSrc = computed(() => {
               发送成功
             </div>
             <div class="self-loading" v-if="chatItem.msgState === 3">
-              <WarnComponent />
+              <WarnComponent :chatItem="chatItem" />
             </div>
           </div>
           <p class="content-nick" v-if="chatItem.msgBelong !== 0">
@@ -535,7 +535,7 @@ const imageSrc = computed(() => {
               >
                 <template #error>
                   <div class="error-icon">
-                    <el-icon style="color: #000;"><Loading /></el-icon>
+                    <el-icon style="color: #000"><Loading /></el-icon>
                   </div>
                 </template>
               </el-image>
@@ -617,9 +617,8 @@ const imageSrc = computed(() => {
               style="position: relative"
               v-if="chatItem.msgType === 5 && chatItem.msgBelong === 0"
               @click.stop="downloadFileFun()"
-              
             >
-            <!-- v-loading="parsedData.uploadState == 1" -->
+              <!-- v-loading="parsedData.uploadState == 1" -->
               <!-- <div
                 v-if="parsedData.uploadState == 3"
                 class="upload-retry-indicator"
@@ -814,7 +813,9 @@ const imageSrc = computed(() => {
               <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
                 chatItem.qutamsg
               }}</span>
-              <span v-else> {{ formatString(parsedData.quoteData?.File.fileName) }}</span>
+              <span v-else>
+                {{ formatString(parsedData.quoteData?.File.fileName) }}</span
+              >
             </p>
             <img
               v-if="
