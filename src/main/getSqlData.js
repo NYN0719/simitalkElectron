@@ -1,5 +1,5 @@
 import { getChatAllTable, updateChatToTable } from './SQLite/chatSQLiteManager'
-import { getGroupChatAllTable, getGroupAllInfo,updateGroupChatToTable } from './SQLite/groupChatSQLiteManager'
+import { getGroupChatAllTable, getGroupAllInfo, updateGroupChatToTable } from './SQLite/groupChatSQLiteManager'
 import { getGroupUserFromTable } from './SQLite/groupUserManager'
 import { getSessionFromTable } from './SQLite/sessionSQLiteManager'
 import { getGroupUserByGroupId, insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
@@ -92,9 +92,9 @@ const getChat = async (event, friendID) => {
 const getGroupChat = async (event, groupID) => {
   // 获取信息
   let groupAllInfo = await getGroupAllInfo(groupID)
-  console.log('---groupAllInfo---',groupAllInfo)
   if (groupAllInfo && groupAllInfo.length) {
     const hasNoHeaderUrl = groupAllInfo.some(item => !item.userHeadUrl)
+    console.log('hasNoHeaderUrl', hasNoHeaderUrl)
     if (hasNoHeaderUrl) {
       const { userInfo } = getState()
       const groupUserArray = await getGroupUserAll({ groupId: groupID, userId: userInfo.id })
@@ -120,19 +120,19 @@ const getGroupChat = async (event, groupID) => {
           if (time > 5) {
             item.msgState = 3;
             // 异步更新数据库
-            updateGroupChatToTable(groupID, item)
+            updateGroupChatToTable(groupID, { msgState: 3, clientMsgID: item.clientMsgID })
           }
         } else if (item.msgType === 1) {
           if (time > 60 * 1) {
             item.msgState = 3;
             // 异步更新数据库
-            updateGroupChatToTable(groupID, item)
+            updateGroupChatToTable(groupID, { msgState: 3, clientMsgID: item.clientMsgID })
           }
         } else if (item.msgType === 5) {
           if (time > 60 * 3) {
             item.msgState = 3;
             // 异步更新数据库
-            updateGroupChatToTable(groupID, item)
+            updateGroupChatToTable(groupID, { msgState: 3, clientMsgID: item.clientMsgID })
           }
         }
 

@@ -409,6 +409,7 @@ function getGroupAll(groupId) {
   ORDER BY gc.msgTime ASC`;
   return new Promise((resolve) => {
     db.all(sql, (err, rows) => {
+      console.log('err', err)
       if (err) {
         resolve([]);
       } else {
