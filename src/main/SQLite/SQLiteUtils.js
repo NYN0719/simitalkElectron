@@ -397,11 +397,18 @@ function getLastItemFromTable(tableName) {
 }
 
 function getGroupAll(groupId) {
-  const sql = `SELECT * FROM groupChatTable_${groupId} gc LEFT JOIN groupUserTable gu ON gc.senderID = gu.userId
-  AND gu.groupId = ${groupId} ORDER BY gc.msgTime ASC`;
+  const sql = `SELECT 
+  gc.*,
+  gu.userHeadUrl,
+  gu.userMarkName,
+  gu.userNick
+  FROM 
+  groupChatTable_${groupId} gc 
+  LEFT JOIN 
+  groupUserTable gu ON gc.senderID = gu.userId AND gu.groupId = ${groupId} 
+  ORDER BY gc.msgTime ASC`;
   return new Promise((resolve) => {
     db.all(sql, (err, rows) => {
-      console.log('getAllGroup', rows)
       if (err) {
         resolve([]);
       } else {

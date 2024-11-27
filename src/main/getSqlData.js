@@ -1,5 +1,5 @@
 import { getChatAllTable, updateChatToTable } from './SQLite/chatSQLiteManager'
-import { getGroupChatAllTable, getGroupAllInfo } from './SQLite/groupChatSQLiteManager'
+import { getGroupChatAllTable, getGroupAllInfo,updateGroupChatToTable } from './SQLite/groupChatSQLiteManager'
 import { getGroupUserFromTable } from './SQLite/groupUserManager'
 import { getSessionFromTable } from './SQLite/sessionSQLiteManager'
 import { getGroupUserByGroupId, insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
@@ -27,14 +27,20 @@ const getChat = async (event, friendID) => {
             // 异步更新数据库
             updateChatToTable(friendID, item)
           }
-        }
-        if (item.msgType === 1 || item.msgType === 5) {
-          if (time > 60 * 5) {
+        } else if (item.msgType === 1) {
+          if (time > 60 * 1) {
+            item.msgState = 3;
+            // 异步更新数据库
+            updateChatToTable(friendID, item)
+          }
+        } else if (item.msgType === 5) {
+          if (time > 60 * 3) {
             item.msgState = 3;
             // 异步更新数据库
             updateChatToTable(friendID, item)
           }
         }
+
       }
       item.avatar =
         item.msgBelong === 1
@@ -86,6 +92,7 @@ const getChat = async (event, friendID) => {
 const getGroupChat = async (event, groupID) => {
   // 获取信息
   let groupAllInfo = await getGroupAllInfo(groupID)
+  console.log('---groupAllInfo---',groupAllInfo)
   if (groupAllInfo && groupAllInfo.length) {
     const hasNoHeaderUrl = groupAllInfo.some(item => !item.userHeadUrl)
     if (hasNoHeaderUrl) {
@@ -104,6 +111,34 @@ const getGroupChat = async (event, groupID) => {
         item.avatar = item.userHeadUrl;
         item.nickName = item.userMarkName || item.userNick
       }
+
+      if (item.msgState === 1) {
+        const msgTime = item.msgTime;
+        const nowTime = new Date().getTime();
+        const time = (nowTime - msgTime) / 1000;
+        if (item.msgType === 0 || item.msgType === 25) {
+          if (time > 5) {
+            item.msgState = 3;
+            // 异步更新数据库
+            updateGroupChatToTable(groupID, item)
+          }
+        } else if (item.msgType === 1) {
+          if (time > 60 * 1) {
+            item.msgState = 3;
+            // 异步更新数据库
+            updateGroupChatToTable(groupID, item)
+          }
+        } else if (item.msgType === 5) {
+          if (time > 60 * 3) {
+            item.msgState = 3;
+            // 异步更新数据库
+            updateGroupChatToTable(groupID, item)
+          }
+        }
+
+      }
+
+
       if (item.msgType !== 0 && item.msgType !== 9) {
         try {
           const parsedContent = JSON.parse(item.msgContent);
