@@ -1,7 +1,9 @@
 import {
   createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable, clearTable,
   getLastItemFromTable,
-  insertOrReplaceToTable
+  insertOrReplaceToTable,
+  getGroupAll
+
 } from './SQLiteUtils'
 
 function groupChatTableName(groupID) {
@@ -206,4 +208,21 @@ async function getLastItemGroupChatFromTable(groupID) {
   return data
 }
 
-export { createGroupChatTable, insertGroupChatToTable, deleteGroupChatFromTable, updateGroupChatToTable, getGroupChatFromTable, clearChatGroup, getGroupChatAllTable, getLastItemGroupChatFromTable, insertOrReplaceGruopChatToTable }
+
+function getGroupAllInfo(groupID) {
+  return getGroupAll(groupID)
+}
+
+
+export {
+  createGroupChatTable,
+  insertGroupChatToTable,
+  deleteGroupChatFromTable,
+  updateGroupChatToTable,
+  getGroupChatFromTable,
+  clearChatGroup,
+  getGroupChatAllTable,
+  getLastItemGroupChatFromTable,
+  insertOrReplaceGruopChatToTable,
+  getGroupAllInfo
+}

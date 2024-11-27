@@ -2,7 +2,7 @@
 import { defineStore } from "pinia";
 import { getUserInfo } from "@/store";
 const { ipcRenderer } = window.electron;
-import { setGroupUserInfo } from "@/common/utils/groupUserManage";
+// import { setGroupUserInfo } from "@/common/utils/groupUserManage";
 
 export const useChatStore = defineStore({
   id: "SimiTalk",
@@ -21,7 +21,7 @@ export const useChatStore = defineStore({
     chatItem: {}, //聊天框右键时选中的聊天记录
     friendRequestNum: 0, //好友请求数量
     historyEmoji: [], //历史表情
-    withdrawText: "", //重新编辑内容
+    withdrawText: "", //重新编辑内容 
     userInfoCard: {
       //用户信息卡片
       show: false, //是否展示
@@ -64,7 +64,6 @@ export const useChatStore = defineStore({
     //
     async mergeChatList(data) {
       const { thirdID, thirdType } = this.nowSession;
-      const userInfo = await getUserInfo();
       // 私聊
       if (thirdType === 0) {
         // 获取聊天记录
@@ -72,34 +71,7 @@ export const useChatStore = defineStore({
         return chatList; // 返回修改后的 chatList
       } else if (thirdType === 1) {
         const chatList = await ipcRenderer.invoke("getGroupChat", thirdID);
-        let noNikeNameArray = [];
-        const promises = chatList.map(async (item) => {
-          // 获取图片信息 
-          const groupUserInfo = await ipcRenderer.invoke(
-            "getGroupUserInfo",
-            item.senderID,
-            thirdID
-          );
-          if (groupUserInfo.length > 0) {
-            item.avatar =
-              item.msgBelong === 1
-                ? groupUserInfo[0].userHeadUrl
-                : userInfo.userHeadUrl;
-            item.nickName =
-              item.msgBelong === 1
-                ? groupUserInfo[0].userMarkName || groupUserInfo[0].userNick
-                : userInfo.userName;
-          } else {
-            noNikeNameArray.push(item);
-          }
-          return item;
-        });
-        const processedChatList = await Promise.all(promises);
-        // 找到未被插入的
-        if (noNikeNameArray.length > 0) {
-          await setGroupUserInfo(userInfo.id, thirdID, noNikeNameArray);
-        }
-        return processedChatList;
+        return chatList;
       }
     },
     async setChatList(data) {

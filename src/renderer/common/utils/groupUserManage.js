@@ -1,43 +1,63 @@
 /*
  * @Author: your name
  * @Date: 2024-11-12 11:16:39
- * @LastEditTime: 2024-11-20 18:31:00
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-11-27 17:12:26
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/groupUserManage.js
  */
 
-const { ipcRenderer } = window.electron
 import { useAsyncData } from '@/api'
 import { setOrUpdateGroupUser } from "@/common/utils/ipcRender/ipcRenderGroupUser"
 
-export const setGroupUserInfo = async (userID, groupID, noNikeNameArray) => {
+export const getGroupInfoAll = async ({ userId, groupId, noNikeNameArray }) => {
     const reData = {
-        userId: userID,
-        groupId: groupID,
+        userId: userId,
+        groupId: groupId,
         orderName: 4
     }
-    const groupGetGroupUserByOrderObj = await useAsyncData('groupGetGroupUserByOrder', reData)
-    for (let r = 0; r < noNikeNameArray.length; r++) {
-        for (let i = 0; i < groupGetGroupUserByOrderObj.content.data.length; i++) {
-            if (noNikeNameArray[r].senderID == groupGetGroupUserByOrderObj.content.data[i].userId) {
-                noNikeNameArray[r].avatar = groupGetGroupUserByOrderObj.content.data[i].userHeadUrl
-                noNikeNameArray[r].nickName = groupGetGroupUserByOrderObj.content.data[i].userMarkName || groupGetGroupUserByOrderObj.content.data[i].userNick
-                const sendData = {
-                    groupId: groupID,
-                    userId: groupGetGroupUserByOrderObj.content.data[i].userId,
-                    userHeadUrl: groupGetGroupUserByOrderObj.content.data[i].userHeadUrl,
-                    userMarkName: groupGetGroupUserByOrderObj.content.data[i].userMarkName,
-                    userNick: groupGetGroupUserByOrderObj.content.data[i].userNick,
-                    userGroupNick: groupGetGroupUserByOrderObj.content.data[i].userGroupNick,
-                    userGroupHead: groupGetGroupUserByOrderObj.content.data[i].userGroupHead,
-                    isFriend: groupGetGroupUserByOrderObj.content.data[i].isFriend
+    const result = await useAsyncData('groupGetGroupUserByOrder', reData)
+    console.log('----result', result)
+    if (noNikeNameArray) {
+        for (let r = 0; r < noNikeNameArray.length; r++) {
+            for (let i = 0; i < result.content.data.length; i++) {
+                if (noNikeNameArray[r].senderID == result.content.data[i].userId) {
+                    noNikeNameArray[r].avatar = result.content.data[i].userHeadUrl
+                    noNikeNameArray[r].nickName = result.content.data[i].userMarkName || result.content.data[i].userNick
+                    const sendData = {
+                        groupId: groupId,
+                        userId: result.content.data[i].userId,
+                        userHeadUrl: result.content.data[i].userHeadUrl,
+                        userMarkName: result.content.data[i].userMarkName,
+                        userNick: result.content.data[i].userNick,
+                        userGroupNick: result.content.data[i].userGroupNick,
+                        userGroupHead: result.content.data[i].userGroupHead,
+                        isFriend: result.content.data[i].isFriend
+                    }
+                    // ipcRenderer.send('setOrUpdateGroupUser', sendData)
+                    // setOrUpdateGroupUser(sendData)
                 }
-                // ipcRenderer.send('setOrUpdateGroupUser', sendData)
-                setOrUpdateGroupUser(sendData)
             }
         }
+        return noNikeNameArray
+    } else {
+        let data = []
+        for (let i = 0; i < result.content.data.length; i++) {
+            const sendData = {
+                groupId: groupId,
+                userId: result.content.data[i].userId,
+                userHeadUrl: result.content.data[i].userHeadUrl,
+                userMarkName: result.content.data[i].userMarkName,
+                userNick: result.content.data[i].userNick,
+                userGroupNick: result.content.data[i].userGroupNick,
+                userGroupHead: result.content.data[i].userGroupHead,
+                isFriend: result.content.data[i].isFriend
+            }
+            data.push(sendData)
+        }
+        return data
     }
+
 
 }
 

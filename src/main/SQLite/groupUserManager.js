@@ -1,6 +1,6 @@
-import { createTable, insertOrReplaceToTable, getMultipleDataFromTable } from './SQLiteUtils'
+import { createTable, insertOrReplaceToTable, getMultipleDataFromTable,getDataFromTable } from './SQLiteUtils'
 function groupUserTableName() {
-	return `groupUserTable`
+  return `groupUserTable`
 }
 
 /**
@@ -10,7 +10,7 @@ function groupUserTableName() {
  * 
  * @returns {Promise<void>} 不返回任何内容
  */
-async function createGroupUserTable(){
+async function createGroupUserTable() {
   const sql = `CREATE TABLE IF NOT EXISTS ${groupUserTableName()}(
     ID INTEGER PRIMARY KEY,
     groupId INTEGER,
@@ -23,7 +23,7 @@ async function createGroupUserTable(){
     isFriend INTEGER,
     UNIQUE(groupId, userId)
   )`
-	await createTable(sql)
+  await createTable(sql)
 }
 
 /**
@@ -33,7 +33,7 @@ async function createGroupUserTable(){
  */
 async function insertOrReplaceGroupUserToTable(data) {
   return new Promise((resolve, reject) => {
-    insertOrReplaceToTable(groupUserTableName(),data)
+    insertOrReplaceToTable(groupUserTableName(), data)
       .then((res) => {
         resolve(res)
       })
@@ -48,9 +48,9 @@ async function insertOrReplaceGroupUserToTable(data) {
  * @param {string} userId 用户的唯一标识ID。
  * @returns {Promise} 返回一个Promise对象，成功时携带从表中获取的数据。
  */
-async function getGroupUserFromTable(userId,groupId) {
+function getGroupUserFromTable(userId, groupId) {
   return new Promise((resolve, reject) => {
-    const conditionList = [{key:'groupId',value:groupId}]
+    const conditionList = [{ key: 'groupId', value: groupId }]
     getMultipleDataFromTable(groupUserTableName(), 'userId', userId, conditionList)
       .then((data) => {
         resolve(data)
@@ -61,5 +61,16 @@ async function getGroupUserFromTable(userId,groupId) {
   })
 }
 
+function getGroupUserByGroupId(groupId) {
+  return getDataFromTable(groupUserTableName(), 'groupId', groupId)
 
-export { createGroupUserTable,insertOrReplaceGroupUserToTable,getGroupUserFromTable }
+}
+
+
+
+export {
+  createGroupUserTable,
+  insertOrReplaceGroupUserToTable,
+  getGroupUserFromTable,
+  getGroupUserByGroupId
+}

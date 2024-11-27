@@ -396,14 +396,14 @@ function getLastItemFromTable(tableName) {
   });
 }
 
-function getAllGroup() {
-  const sql = `SELECT * FROM groupChatTable_247 gc LEFT JOIN groupUserTable gu ON gc.senderID = gu.userId
-  WHERE gu.groupId = 247 ORDER BY gc.msgTime ASC`;
-  return new Promise((resolve, reject) => {
+function getGroupAll(groupId) {
+  const sql = `SELECT * FROM groupChatTable_${groupId} gc LEFT JOIN groupUserTable gu ON gc.senderID = gu.userId
+  AND gu.groupId = ${groupId} ORDER BY gc.msgTime ASC`;
+  return new Promise((resolve) => {
     db.all(sql, (err, rows) => {
       console.log('getAllGroup', rows)
       if (err) {
-        reject(err);
+        resolve([]);
       } else {
         resolve(rows);
       }
@@ -427,5 +427,6 @@ export {
   insertOrReplaceToTable,
   clearTable,
   getLastItemFromTable,
-  getDataFromTableRow
+  getDataFromTableRow,
+  getGroupAll
 };

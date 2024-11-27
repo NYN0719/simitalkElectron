@@ -1,8 +1,10 @@
 import { getChatAllTable, updateChatToTable } from './SQLite/chatSQLiteManager'
-import { getGroupChatAllTable } from './SQLite/groupChatSQLiteManager'
+import { getGroupChatAllTable, getGroupAllInfo } from './SQLite/groupChatSQLiteManager'
 import { getGroupUserFromTable } from './SQLite/groupUserManager'
 import { getSessionFromTable } from './SQLite/sessionSQLiteManager'
+import { getGroupUserByGroupId, insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
 import { getState } from './ele-store'
+import { getGroupUserAll } from './ipcMain/ipcMainGroupUser'
 
 
 //所有单聊的数据都在这里处理
@@ -82,18 +84,37 @@ const getChat = async (event, friendID) => {
 }
 
 const getGroupChat = async (event, groupID) => {
-  const data = await getGroupChatAllTable(groupID)
-  data.forEach(item => {
-    if (item.msgType !== 0 && item.msgType !== 9) {
-      try {
-        const parsedContent = JSON.parse(item.msgContent);
-        Object.assign(item, parsedContent);
-      } catch (error) {
-        console.error('JSON parse error for item:', item, error);
+  // 获取信息
+  let groupAllInfo = await getGroupAllInfo(groupID)
+  if (groupAllInfo && groupAllInfo.length) {
+    const hasNoHeaderUrl = groupAllInfo.some(item => !item.userHeadUrl)
+    if (hasNoHeaderUrl) {
+      const { userInfo } = getState()
+      const groupUserArray = await getGroupUserAll({ groupId: groupID, userId: userInfo.id })
+      if (groupUserArray && groupUserArray.length > 0) {
+        for (let i = 0; i < groupUserArray.length; i++) {
+          const user = groupUserArray[i]
+          await insertOrReplaceGroupUserToTable(user)
+        }
       }
+      groupAllInfo = await getGroupAllInfo(groupID)
     }
-  });
-  return data
+    groupAllInfo.forEach(item => {
+      if (item.userHeadUrl) {
+        item.avatar = item.userHeadUrl;
+        item.nickName = item.userMarkName || item.userNick
+      }
+      if (item.msgType !== 0 && item.msgType !== 9) {
+        try {
+          const parsedContent = JSON.parse(item.msgContent);
+          Object.assign(item, parsedContent);
+        } catch (error) {
+          console.error('JSON parse error for item:', item, error);
+        }
+      }
+    });
+  }
+  return groupAllInfo
 }
 
 const getGroupUserInfo = async (event, userId, groupId) => {
