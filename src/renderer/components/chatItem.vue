@@ -1033,7 +1033,7 @@ const imageSrc = computed(() => {
 pre {
   white-space: pre-wrap;
   overflow-wrap: break-word; /* 允许长单词换行 */
-  white-space: pre;
+  // white-space: pre;
 }
 .disAc {
   display: flex;

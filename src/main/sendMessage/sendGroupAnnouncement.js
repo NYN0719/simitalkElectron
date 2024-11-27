@@ -20,6 +20,6 @@ export default async function sendGroupAnnouncement(data) {
         clientMessageContent: aesEncrypt(data.msgID, data.msgContent)
     }
   }
-  
+  notifyRenderer('renderChatPage', { targetID: data.targetID })
   sendMsg(socketMsg);
 }

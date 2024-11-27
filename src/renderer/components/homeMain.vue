@@ -101,7 +101,7 @@ const groupDetail = ref({
   groupType: true,
 }); //群详情
 const sessionGG = async () => {
-  // chatHistoryloading.value = true;
+  chatHistoryloading.value = true;
   if (nowSession.value.thirdType == 1) {
     const userInfo = await getUserInfo();
     const reData = {
