@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:25:19
- * @LastEditTime: 2024-11-26 17:53:04
+ * @LastEditTime: 2024-11-27 11:06:57
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender/ipcRenderImg.js
@@ -28,13 +28,5 @@ export function insertImageChat(data) {
  *  
  */
 export function updateImageChat(data) {
-    const sendData = {
-        messageType: data.messageType,
-        chartType: data.chartType,
-        targetID: data.targetID,
-        messageBody: {
-            ...data.messageBody,
-        },
-    };
-    ipcRenderer.send("updateImageChat", sendData);
+    ipcRenderer.send("updateImageChat", data);
 }

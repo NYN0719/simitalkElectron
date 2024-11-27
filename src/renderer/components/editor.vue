@@ -4,7 +4,7 @@ import {
   sendMessage,
   insertFileChatSync,
 } from "@/common/utils/ipcRendererEvents";
-import {insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
+import { insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";
 import { uploadFile, shengWangGetToken } from "@/api";
 import { formatBytes, formatString } from "@/common/utils";
@@ -135,16 +135,10 @@ const sendContent = async () => {
   if (!editor.value.innerText && editor.value.innerHTML) {
     for (let i = 0; i < messages.length; i++) {
       const clientMessageId = messageIdGenerator();
-
       if (messages[i].type === "image") {
-        console.log("messages[i]", messages[i]);
-
         // 对于图片，使用 innerHTML
         const imageContent = editor.value.innerHTML; // 获取图片的HTML内容
-        console.log("imageContent", imageContent);
         const saveData = await saveImageByBase64(imageContent);
-        console.log('--saveData--', saveData)
-
         if (saveData.success) {
           const sendData = {
             messageType: 1,
@@ -152,12 +146,13 @@ const sendContent = async () => {
             targetID: nowSession.value.thirdID,
             disturbSetting: nowSession.value.disturbSetting,
             isTop: nowSession.value.isTop, // 是否置顶
+            // localUrl: saveData.filePath,
             messageBody: {
               clientMessageId,
-              imageUrl: saveData.filePath,
+              localUrl: saveData.filePath,
             },
           };
-          console.log('---sendData---', sendData)
+          console.log("---sendData---", sendData);
           insertImageChat(sendData);
         }
 
@@ -493,7 +488,8 @@ const handleDrop = (event) => {
         <div class="quoteClassName"></div>
         <div class="quoteClassMsg">
           <div class="quoteClassMsg-text" v-if="quoteObj.msgType == 0">
-            <span style="white-space: nowrap;">{{ quoteObj.nickName }}</span>:<span class="qutaMsgContent">{{ quoteObj.msgContent }}</span>
+            <span style="white-space: nowrap">{{ quoteObj.nickName }}</span
+            >:<span class="qutaMsgContent">{{ quoteObj.msgContent }}</span>
           </div>
           <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 11"
             >{{ quoteObj.nickName }}:[群公告] <br />{{

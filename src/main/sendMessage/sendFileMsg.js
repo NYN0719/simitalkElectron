@@ -206,4 +206,47 @@ async function insertFileChat(data) {
   }
 }
 
-export { sendFileMsg, insertFileChat, getFileMsg };
+async function updateFileChat(data) {
+  const timestamp = new Date().getTime()
+  const { thirdType, thirdID, ...other } = data
+  if (thirdType === 0) {
+    await updateChatToTable(thirdID, { ...other, msgTime: timestamp })
+    notifyRenderer('renderChatPage', { targetID: data.thirdID })
+    const friendList = store.get(`fiendList`)
+    const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.thirdID) || null;
+    const sessionItem = {
+      thirdID: data.thirdID,
+      thirdType: data.thirdType,
+      sessionPic: friend.userHeadUrl,
+      sessionName: friend.markName || friend.userNick,
+      isTop: 0,
+      sessionContent: '[文件]',
+      sessionTime: timestamp,
+      unreadNum: 0,
+      show: 0
+    }
+    updateSessionToTableMain(sessionItem)
+  } else if (thirdType === 1) {
+    await updateGroupChatToTable(thirdID, { ...other, msgTime: timestamp })
+    notifyRenderer('renderChatPage', { targetID: data.thirdID })
+    const groupList = store.get(`groupList`)
+    const group = groupList.flatMap(group => group.data).find(group => group.id === data.thirdID) || null;
+    const sessionItem = {
+      thirdID: data.thirdID,
+      thirdType: data.thirdType,
+      sessionPic: group.groupHeadUrl,
+      sessionName: group.groupName,
+      isTop: 0,
+      sessionContent: '[文件]',
+      sessionTime: timestamp,
+      unreadNum: 0,
+      show: 0
+    }
+    updateSessionToTableMain(sessionItem)
+  }
+}
+
+
+
+
+export { sendFileMsg, insertFileChat, getFileMsg, updateFileChat }

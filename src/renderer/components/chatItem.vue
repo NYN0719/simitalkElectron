@@ -90,7 +90,6 @@ const refreshClick = async (item) => {
   const msgContent = JSON.parse(item.msgContent);
   const result = await window.api.readFile(msgContent.fileURL);
   const { code, data } = result;
-
   if (code == 200) {
     const blob = new Blob([data], { type: "application/octet-stream" }); // 创建 Blob 对象
     const file = new File([blob], msgContent.fileName);

@@ -19,13 +19,21 @@ const getChat = async (event, friendID) => {
         const msgTime = item.msgTime;
         const nowTime = new Date().getTime();
         const time = (nowTime - msgTime) / 1000;
-        if (time > 5) {
-          item.msgState = 3;
-          // 异步更新数据库
-          updateChatToTable(friendID, item)
+        if (item.msgType === 0) {
+          if (time > 5) {
+            item.msgState = 3;
+            // 异步更新数据库
+            updateChatToTable(friendID, item)
+          }
+        }
+        if (item.msgType === 1 || item.msgType === 5) {
+          if (time > 60 * 5) {
+            item.msgState = 3;
+            // 异步更新数据库
+            updateChatToTable(friendID, item)
+          }
         }
       }
-
       item.avatar =
         item.msgBelong === 1
           ? nowSession[0].sessionPic

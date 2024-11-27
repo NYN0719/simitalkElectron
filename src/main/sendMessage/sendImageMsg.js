@@ -80,7 +80,7 @@ async function insertImageChat(data) {
       msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
       msgTime: timestamp,
       msgContent: JSON.stringify({
-        localUrl: data.localUrl,
+        localUrl: data.messageBody.localUrl,
         thumbURL: data.messageBody.smallImageUrl,
         thumbWidth: data.messageBody.smallImageWide,
         thumbHeight: data.messageBody.smallImageHeight,
@@ -90,6 +90,8 @@ async function insertImageChat(data) {
         picOriginalURL: data.messageBody.imageUrl,
       })
     }
+
+    console.log('---msgData---', msgData)
     //插入好友消息
     const insertChatToTableResult = await insertChatToTable(data.targetID, msgData)
     if (insertChatToTableResult.type === 1) {
@@ -183,17 +185,43 @@ function getImageMsg(data) {
 }
 
 async function updateImageChat(data) {
-  const userInfo = store.get(`state.userInfo`)
   const timestamp = new Date().getTime()
-  const { chartType } = data
-  if (chartType === 0) {
-
-  } else if (chartType === 1) {
-
+  const { thirdType, thirdID, ...other } = data
+  if (thirdType === 0) {
+    await updateChatToTable(thirdID, { ...other, msgTime: timestamp })
+    notifyRenderer('renderChatPage', { targetID: data.thirdID })
+    const friendList = store.get(`fiendList`)
+    const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.thirdID) || null;
+    const sessionItem = {
+      thirdID: data.thirdID,
+      thirdType: data.thirdType,
+      sessionPic: friend.userHeadUrl,
+      sessionName: friend.markName || friend.userNick,
+      isTop: 0,
+      sessionContent: '[图片]',
+      sessionTime: timestamp,
+      unreadNum: 0,
+      show: 0
+    }
+    updateSessionToTableMain(sessionItem)
+  } else if (thirdType === 1) {
+    await updateGroupChatToTable(thirdID, { ...other, msgTime: timestamp })
+    notifyRenderer('renderChatPage', { targetID: data.thirdID })
+    const groupList = store.get(`groupList`)
+    const group = groupList.flatMap(group => group.data).find(group => group.id === data.thirdID) || null;
+    const sessionItem = {
+      thirdID: data.thirdID,
+      thirdType: data.thirdType,
+      sessionPic: group.groupHeadUrl,
+      sessionName: group.groupName,
+      isTop: 0,
+      sessionContent: '[图片]',
+      sessionTime: timestamp,
+      unreadNum: 0,
+      show: 0
+    }
+    updateSessionToTableMain(sessionItem)
   }
-
 }
-
-
 
 export { sendImageMsg, insertImageChat, getImageMsg, updateImageChat }
