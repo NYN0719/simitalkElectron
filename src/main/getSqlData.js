@@ -94,7 +94,6 @@ const getGroupChat = async (event, groupID) => {
   let groupAllInfo = await getGroupAllInfo(groupID)
   if (groupAllInfo && groupAllInfo.length) {
     const hasNoHeaderUrl = groupAllInfo.some(item => !item.userHeadUrl)
-    console.log('hasNoHeaderUrl', hasNoHeaderUrl)
     if (hasNoHeaderUrl) {
       const { userInfo } = getState()
       const groupUserArray = await getGroupUserAll({ groupId: groupID, userId: userInfo.id })
