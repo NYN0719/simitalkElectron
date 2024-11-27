@@ -28,7 +28,7 @@ async function sendForward(data) {
             } else if (value[i].messageType === 5) {
                 //插入的是远端的了
                 await insertFileChat(value[i])
-                value[i] = getFileMsg(value[i])
+                value[i] = getFileMsg(value[i],true)
             }
         }
     }

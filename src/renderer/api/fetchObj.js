@@ -90,6 +90,12 @@ export default {
     method: "get",
     url: "/v1/group/groupInfo",
   },
+  // 查询不带群成员信息的详情
+  simpleGroupInfo: {
+    // 获取群详情
+    method: "get",
+    url: "/v1/group/simpleGroupInfo",
+  },
   groupUpdateGroupSetting: {
     method: "post",
     url: "/v1/group/updateGroupSetting",

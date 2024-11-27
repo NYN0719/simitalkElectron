@@ -1,12 +1,18 @@
-import { store } from '../ele-store'
-import { sendMsg } from '../socket/index.js'
-import { updateChatToTable, insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
-import { updateGroupChatToTable, insertOrReplaceGruopChatToTable } from '../SQLite/groupChatSQLiteManager'
-import { updateSessionToTableMain } from '../handleMessage/session'
-import { notifyRenderer } from '../ipcMainEvents'
+import { store } from "../ele-store";
+import { sendMsg } from "../socket/index.js";
+import {
+  updateChatToTable,
+  insertOrReplaceChatToTable,
+} from "../SQLite/chatSQLiteManager";
+import {
+  updateGroupChatToTable,
+  insertOrReplaceGruopChatToTable,
+} from "../SQLite/groupChatSQLiteManager";
+import { updateSessionToTableMain } from "../handleMessage/session";
+import { notifyRenderer } from "../ipcMainEvents";
 
-function getFileMsg(data) {
-  const userInfo = store.get(`state.userInfo`)
+function getFileMsg(data, isforward = false) {
+  const userInfo = store.get(`state.userInfo`);
 
   let socketMsg = {
     objectType: 1,
@@ -26,31 +32,39 @@ function getFileMsg(data) {
       ...data.messageBody,
       fileName: data.messageBody.fileName,
     },
-  }
+  };
   socketMsg.messageBody.fileUrl = data.messageBody.fileUrlCdn;
   if (socketMsg.messageBody.fileUrlCdn) {
-    delete socketMsg.messageBody.fileUrlCdn
+    delete socketMsg.messageBody.fileUrlCdn;
   }
   if (data.chartType === 0) {
-    socketMsg.friendUserId = data.targetID
+    socketMsg.friendUserId = data.targetID;
   } else if (data.chartType === 1) {
     //
-    if (process.platform !== 'darwin') {
+    if (process.platform !== "darwin") {
       data.messageBody.fileUrl = data.messageBody.fileUrl.replace(/\\/g, "/");
-      console.log('data.messageBody.fileUrl', data.messageBody.fileUrl)
+      console.log("data.messageBody.fileUrl", data.messageBody.fileUrl);
     }
+    if (isforward) {
+      socketMsg.groupId = data.targetID;
+      const typeArray = data.messageBody.fileUrl.split(".");
+      // const type = typeArray[typeArray.length - 1];
+      const fileUrlArray = data.messageBody.fileUrl.split("/");
+      const fileName = fileUrlArray[fileUrlArray.length - 1];
+      socketMsg.messageBody.fileName = fileName
+    } else {
 
-
-
-    const typeArray = data.messageBody.fileUrl.split('.')
-    const type = typeArray[typeArray.length - 1]
-    const fileUrlArray = data.messageBody.fileUrl.split('/')
-    const fileName = fileUrlArray[fileUrlArray.length - 1]
-    const newFileName = `${fileName}+filePath:${data.messageBody.clientMessageId}.${type}`
-    socketMsg.groupId = data.targetID
-    socketMsg.messageBody.fileName = newFileName
+      const typeArray = data.messageBody.fileUrl.split(".");
+      const type = typeArray[typeArray.length - 1];
+      const fileUrlArray = data.messageBody.fileUrl.split("/");
+      const fileName = fileUrlArray[fileUrlArray.length - 1];
+      const newFileName = `${fileName}+filePath:${data.messageBody.clientMessageId}.${type}`;
+      socketMsg.groupId = data.targetID;
+      socketMsg.messageBody.fileName = newFileName;
+    }
   }
-  return socketMsg
+
+  return socketMsg;
 }
 
 async function sendFileMsg(data) {
@@ -63,25 +77,31 @@ async function sendFileMsg(data) {
     fileSuffix: data.messageBody.fileSuffix,
     fileState: 1,
     fileIsPay: 0,
-    filePayPrice: '',
-    filePayCurrency: '',
-    fileUrlCdn: data.messageBody.fileUrlCdn
-  })
+    filePayPrice: "",
+    filePayCurrency: "",
+    fileUrlCdn: data.messageBody.fileUrlCdn,
+  });
   if (data.chartType === 0) {
     // 更新
-    await updateChatToTable(data.targetID, { clientMsgID: data.messageBody.clientMessageId, msgContent })
+    await updateChatToTable(data.targetID, {
+      clientMsgID: data.messageBody.clientMessageId,
+      msgContent,
+    });
   } else if (data.chartType === 1) {
     // 更新
-    await updateGroupChatToTable(data.targetID, { clientMsgID: data.messageBody.clientMessageId, msgContent })
+    await updateGroupChatToTable(data.targetID, {
+      clientMsgID: data.messageBody.clientMessageId,
+      msgContent,
+    });
   }
 
-  notifyRenderer('renderChatPage', { targetID: data.targetID })
-  const socketMsg = getFileMsg(data)
-  sendMsg(socketMsg)
+  notifyRenderer("renderChatPage", { targetID: data.targetID });
+  const socketMsg = getFileMsg(data);
+  sendMsg(socketMsg);
 }
 
 /**
- *  
+ *
  * 插入或者更新文件消息
  * @param {Object} data
  * @param {Number} data.chartType 0 单聊 1 群聊
@@ -94,7 +114,7 @@ async function sendFileMsg(data) {
  * @param {String} data.messageBody.fileUrlCdn 文件cdn地址
  *  */
 async function insertFileChat(data) {
-  const userInfo = store.get(`state.userInfo`)
+  const userInfo = store.get(`state.userInfo`);
   const msgContent = JSON.stringify({
     fileURL: data.messageBody.fileUrl,
     fileName: data.messageBody.fileName,
@@ -103,76 +123,87 @@ async function insertFileChat(data) {
     fileSuffix: data.messageBody.fileSuffix,
     fileState: 1,
     fileIsPay: 0,
-    filePayPrice: '',
-    filePayCurrency: '',
+    filePayPrice: "",
+    filePayCurrency: "",
     fileUrlCdn: data.messageBody.fileUrlCdn,
-    uploadState: data.messageBody.uploadState
-  })
+    uploadState: data.messageBody.uploadState,
+  });
   if (data.chartType === 0) {
-    const timestamp = new Date().getTime()
+    const timestamp = new Date().getTime();
     const msgData = {
       clientMsgID: data.messageBody.clientMessageId,
-      serverMsgID: '',
+      serverMsgID: "",
       senderID: userInfo.id,
       msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
       msgType: data.messageType,
       msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
       msgTime: timestamp,
-      msgContent: msgContent
-    }
+      msgContent: msgContent,
+    };
     //插入好友消息
-    const insertChatToTableResult = await insertOrReplaceChatToTable(data.targetID, msgData)
+    const insertChatToTableResult = await insertOrReplaceChatToTable(
+      data.targetID,
+      msgData
+    );
     if (insertChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage', { targetID: data.targetID })
+      notifyRenderer("renderChatPage", { targetID: data.targetID });
     }
-    const friendList = store.get(`fiendList`)
-    const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.targetID) || null;
+    const friendList = store.get(`fiendList`);
+    const friend =
+      friendList
+        .flatMap((group) => group.data)
+        .find((friend) => friend.userId === data.targetID) || null;
     const sessionItem = {
       thirdID: data.targetID,
       thirdType: data.chartType,
       sessionPic: friend.userHeadUrl,
       sessionName: friend.markName || friend.userNick,
       isTop: 0,
-      sessionContent: '[文件]',
+      sessionContent: "[文件]",
       sessionTime: timestamp,
       unreadNum: 0,
-      show: 0
-    }
-    updateSessionToTableMain(sessionItem)
+      show: 0,
+    };
+    updateSessionToTableMain(sessionItem);
   } else if (data.chartType === 1) {
-    const timestamp = new Date().getTime()
+    const timestamp = new Date().getTime();
     const msgData = {
       clientMsgID: data.messageBody.clientMessageId,
-      serverMsgID: '',
+      serverMsgID: "",
       senderID: userInfo.id,
       msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
       msgType: data.messageType,
       msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
       msgTime: timestamp,
-      msgContent: msgContent
-    }
-    const insertGroupChatToTableResult = await insertOrReplaceGruopChatToTable(data.targetID, msgData)
+      msgContent: msgContent,
+    };
+    const insertGroupChatToTableResult = await insertOrReplaceGruopChatToTable(
+      data.targetID,
+      msgData
+    );
     if (insertGroupChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage', { targetID: data.targetID })
+      notifyRenderer("renderChatPage", { targetID: data.targetID });
     }
-    const groupList = store.get(`groupList`)
-    const group = groupList.flatMap(group => group.data).find(group => group.id === data.targetID) || null;
+    const groupList = store.get(`groupList`);
+    const group =
+      groupList
+        .flatMap((group) => group.data)
+        .find((group) => group.id === data.targetID) || null;
     const sessionItem = {
       thirdID: data.targetID,
       thirdType: data.chartType,
       sessionPic: group.groupHeadUrl,
       sessionName: group.groupName,
       isTop: 0,
-      sessionContent: '[文件]',
+      sessionContent: "[文件]",
       sessionTime: timestamp,
       unreadNum: 0,
-      show: 0
-    }
-    updateSessionToTableMain(sessionItem)
+      show: 0,
+    };
+    updateSessionToTableMain(sessionItem);
   }
 }
 
-
-export { sendFileMsg, insertFileChat, getFileMsg }
+export { sendFileMsg, insertFileChat, getFileMsg };

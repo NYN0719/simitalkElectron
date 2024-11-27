@@ -100,23 +100,22 @@ const groupLog = ref([]); // 群名称下的公告展示
 const groupDetail = ref({
   groupType: true,
 }); //群详情
-const groundList = ref([]);
 const sessionGG = async () => {
-  chatHistoryloading.value = true;
+  // chatHistoryloading.value = true;
   if (nowSession.value.thirdType == 1) {
     const userInfo = await getUserInfo();
     const reData = {
       userId: userInfo.id,
       groupId: nowSession.value.thirdID,
     };
+   
     try {
       // 获取群详情
-      const groupInfo = await useAsyncData("groupGroupInfo", reData);
+      const groupInfo = await useAsyncData("simpleGroupInfo", reData);
+      const getGroupNotice = await useAsyncData("getGroupNotice", reData);
       if (groupInfo.resultCode == 200) {
         groupDetail.value.groupType = true;
-        groundList.value = groupInfo?.content?.groupInfo?.userList;
         // 获取群公告列表
-        const getGroupNotice = await useAsyncData("getGroupNotice", reData);
         groupLog.value = getGroupNotice.content?.data;
         chatHistoryloading.value = false;
       } else {
@@ -126,12 +125,12 @@ const sessionGG = async () => {
         chatHistoryloading.value = false;
       }
     } catch {
+      groupDetail.value.groupType = false;
       chatHistoryloading.value = false;
     }
     return;
   } else {
     chatHistoryloading.value = false;
-    console.log(chatHistoryloading.value);
     groupDetail.value.groupType = true;
   }
 };
@@ -561,8 +560,8 @@ const handleDrop = (event) => {
             <p class="main-box-top-title" @click="showMore">
               {{ nowSession.sessionName }}
             </p>
-            <span v-if="nowSession.thirdType === 1 && groundList?.length > 0"
-              >({{ groundList.length }})</span
+            <span v-if="nowSession.thirdType === 1 && nowGroup?.groupCurrenPersonNum > 0 && groupDetail?.groupType"
+              >({{ nowGroup.groupCurrenPersonNum }})</span
             >
             <img
               src="../assets/images/icon_more.png"
