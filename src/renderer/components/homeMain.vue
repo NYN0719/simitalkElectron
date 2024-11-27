@@ -100,7 +100,8 @@ const groupLog = ref([]); // 群名称下的公告展示
 const groupDetail = ref({
   groupType: true,
 }); //群详情
-const sessionGG = async () => {
+const sessionGG = async () => { 
+  if(!online.value) return
   chatHistoryloading.value = true;
   if (nowSession.value.thirdType == 1) {
     const userInfo = await getUserInfo();

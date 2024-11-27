@@ -119,7 +119,7 @@ export const useChatStore = defineStore({
           // 遍历 list 处理消息
           list.forEach((ele) => {
             // 处理 msgType 为 0 的消息
-            if (ele.msgType === 0 && ele.msgBelong === 1) {
+            if (ele.msgType === 0) {
               ele.msgContent = ele.msgContent.replace(/\*\\n/g, "\n");
             }
             // 处理 msgType 为 25 的消息
