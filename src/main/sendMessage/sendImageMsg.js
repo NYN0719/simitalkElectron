@@ -80,7 +80,7 @@ async function insertImageChat(data) {
       msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
       msgTime: timestamp,
       msgContent: JSON.stringify({
-        localUrl:data.localUrl,
+        localUrl: data.localUrl,
         thumbURL: data.messageBody.smallImageUrl,
         thumbWidth: data.messageBody.smallImageWide,
         thumbHeight: data.messageBody.smallImageHeight,
@@ -182,4 +182,18 @@ function getImageMsg(data) {
   return socketMsg
 }
 
-export { sendImageMsg, insertImageChat, getImageMsg }
+async function updateImageChat(data) {
+  const userInfo = store.get(`state.userInfo`)
+  const timestamp = new Date().getTime()
+  const { chartType } = data
+  if (chartType === 0) {
+
+  } else if (chartType === 1) {
+
+  }
+
+}
+
+
+
+export { sendImageMsg, insertImageChat, getImageMsg, updateImageChat }

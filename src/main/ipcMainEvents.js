@@ -15,6 +15,7 @@ import { createWebSocket, Offline } from './socket'
 import { updateState, getState } from './ele-store'
 import { initDB, closeDB } from './SQLite/SQLiteUtils'
 import './ipcMain/ipcMainGroupUser'
+import './ipcMain/ipcMainImg'
 // import sendAddFriend from './sendMessage/sendAddFriend'
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);

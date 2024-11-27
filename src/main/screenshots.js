@@ -46,7 +46,6 @@ function doScreenShot() {
     // 构建 Data URL（假设是 PNG 格式）
     const dataUrl = `data:image/png;base64,${base64String}`;
     const data = { dataUrl, bounds }
-    console.log('data', data)
     notifyRenderer("screenshots-result", data);
   });
   // 点击取消按钮回调事件
