@@ -19,7 +19,7 @@ const getChat = async (event, friendID) => {
         const msgTime = item.msgTime;
         const nowTime = new Date().getTime();
         const time = (nowTime - msgTime) / 1000;
-        if (item.msgType === 0) {
+        if (item.msgType === 0 || item.msgType === 25) {
           if (time > 5) {
             item.msgState = 3;
             // 异步更新数据库

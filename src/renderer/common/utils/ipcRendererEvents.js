@@ -147,13 +147,14 @@ function sendMessage(data) {
         ...data,
         msgID: messageIdGenerator(),
       };
+    // 引用消息
     case 25:
       sendData = {
         messageType: data.messageType,
         disturbSetting: data.disturbSetting,
         isTop: data.isTop, //是否置顶
         chartType: data.chartType,
-        msgID: messageIdGenerator(),
+        msgID: data.clientMsgID || messageIdGenerator(),
         msgContent: data.msgContent,
         targetID: data.targetID,
         messageBody: {
@@ -165,7 +166,6 @@ function sendMessage(data) {
       sendData = data;
       break;
   }
-  console.log(sendData, '123213321')
   ipcRenderer.send("sendMessage", sendData);
 }
 

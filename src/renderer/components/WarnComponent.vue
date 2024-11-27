@@ -1,10 +1,10 @@
 <!--
  * @Author: your name
  * @Date: 2024-11-25 17:34:08
- * @LastEditTime: 2024-11-27 11:47:32
- * @LastEditors: localhost
+ * @LastEditTime: 2024-11-27 15:20:55
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
- * @FilePath: /SimiTalk-electron/src/renderer/components/warnComponent.vue
+ * @FilePath: /SimiTalk-electron/src/renderer/components/warnComponent.vue 
 -->
 <template>
   <div @click="reStart">
@@ -126,7 +126,7 @@ const reStart = async () => {
           });
         }
       } catch (error) {
-        console.log('上传失败', error);
+        console.log("上传失败", error);
         updateFileChat({
           thirdID: chatStore.nowSession.thirdID,
           thirdType: chatStore.nowSession.thirdType,
@@ -142,6 +142,24 @@ const reStart = async () => {
         msgState: 3,
       });
     }
+  } else if (props.chatItem.msgType === 25) {
+    const msgContent = JSON.parse(props.chatItem.msgContent);
+    //引用消息重发
+    const data = {
+      messageType: props.chatItem.msgType,
+      targetID: chatStore.nowSession.thirdID,
+      chartType: chatStore.nowSession.thirdType,
+      clientMsgID: props.chatItem.clientMsgID,
+      msgContent: msgContent.text,
+      messageBody: {
+        clientMessageContent: msgContent.text,
+        quoteData: JSON.stringify(msgContent.quoteData),
+        cryptoVersion: 1,
+        clientMessageId: "",
+      },
+    };
+
+    sendMessage(data);
   }
 };
 </script>

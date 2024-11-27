@@ -74,7 +74,7 @@ export const useChatStore = defineStore({
         const chatList = await ipcRenderer.invoke("getGroupChat", thirdID);
         let noNikeNameArray = [];
         const promises = chatList.map(async (item) => {
-          // 获取图片信息
+          // 获取图片信息 
           const groupUserInfo = await ipcRenderer.invoke(
             "getGroupUserInfo",
             item.senderID,

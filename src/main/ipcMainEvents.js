@@ -10,13 +10,15 @@ import changeFileState from './handleMessage/changeFileState'
 import { createChatTable, deleteChatFromTable, clearChat, updateChatToTable } from './SQLite/chatSQLiteManager'
 import { createGroupChatTable, deleteGroupChatFromTable, clearChatGroup } from './SQLite/groupChatSQLiteManager'
 import { downloadFile, saveImageByBase64, openFile } from './utils'
-import { getChat, getGroupChat, getGroupUserInfo } from './getSqlData'
+import { getGroupUserInfo } from './getSqlData'
 import { createWebSocket, Offline } from './socket'
 import { updateState, getState } from './ele-store'
 import { initDB, closeDB } from './SQLite/SQLiteUtils'
 import './ipcMain/ipcMainGroupUser'
 import './ipcMain/ipcMainImg'
 import './ipcMain/ipcMainFile'
+import './ipcMain/ipcMainGroupChat'
+import './ipcMain/ipcMainChat'
 // import sendAddFriend from './sendMessage/sendAddFriend'
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
@@ -298,8 +300,7 @@ ipcMain.on('update-chart-item', async (event, args) => {
   return message
 })
 
-ipcMain.handle('getChat', getChat)
-ipcMain.handle('getGroupChat', getGroupChat)
+
 ipcMain.handle('getGroupUserInfo', getGroupUserInfo)
 //全局数据存储与读取
 ipcMain.on('update-state', updateState)
