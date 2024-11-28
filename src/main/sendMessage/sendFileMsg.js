@@ -13,7 +13,7 @@ import { notifyRenderer } from "../ipcMainEvents";
 
 function getFileMsg(data, isforward = false) {
   const userInfo = store.get(`state.userInfo`);
-
+  console.log('---data---', data)
   let socketMsg = {
     objectType: 1,
     messageType: data.messageType,
@@ -41,17 +41,14 @@ function getFileMsg(data, isforward = false) {
     socketMsg.friendUserId = data.targetID;
   } else if (data.chartType === 1) {
     //
+
     if (process.platform !== "darwin") {
       data.messageBody.fileUrl = data.messageBody.fileUrl.replace(/\\/g, "/");
       console.log("data.messageBody.fileUrl", data.messageBody.fileUrl);
     }
     if (isforward) {
       socketMsg.groupId = data.targetID;
-      const typeArray = data.messageBody.fileUrl.split(".");
-      // const type = typeArray[typeArray.length - 1];
-      const fileUrlArray = data.messageBody.fileUrl.split("/");
-      const fileName = fileUrlArray[fileUrlArray.length - 1];
-      socketMsg.messageBody.fileName = fileName
+      socketMsg.messageBody.fileName = data.messageBody.fileName;
     } else {
 
       const typeArray = data.messageBody.fileUrl.split(".");
