@@ -577,7 +577,7 @@ const imageSrc = computed(() => {
               @click="downloadFileFun()"
             >
               <div class="img-filetype">
-                <img v-if="isValidFileType" :src="imageSrc" alt="" />
+                <img v-if="isValidFileType" :src="`../assets/images/filetype/filetype_${chatItem.fileType}.png`" alt="" />
                 <div
                   class="percentage-box"
                   v-if="
@@ -643,7 +643,7 @@ const imageSrc = computed(() => {
                 </p>
               </div> -->
               <div class="img-filetype">
-                <img v-if="isValidFileType" :src="imageSrc" alt="" />
+                <img v-if="isValidFileType" :src="`../assets/images/filetype/filetype_${chatItem.fileType}.png`" alt="" />
                 <div
                   class="percentage-box"
                   v-if="
