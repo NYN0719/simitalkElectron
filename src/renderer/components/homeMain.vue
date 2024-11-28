@@ -99,11 +99,12 @@ const stopDrag = () => {
 const groupLog = ref([]); // 群名称下的公告展示
 const groupDetail = ref({
   groupType: true,
-}); //群详情
+}); //群详情判断当前的群组是否存在
 const sessionGG = async () => { 
   if(!online.value) return
-  chatHistoryloading.value = true;
+  // chatHistoryloading.value = true; 判断当前的loading加载
   if (nowSession.value.thirdType == 1) {
+    groupDetail.value.groupType = true;
     const userInfo = await getUserInfo();
     const reData = {
       userId: userInfo.id,
@@ -113,8 +114,9 @@ const sessionGG = async () => {
     try {
       // 获取群详情
       const groupInfo = await useAsyncData("simpleGroupInfo", reData);
-      const getGroupNotice = await useAsyncData("getGroupNotice", reData);
+     
       if (groupInfo.resultCode == 200) {
+        const getGroupNotice = await useAsyncData("getGroupNotice", reData);
         groupDetail.value.groupType = true;
         // 获取群公告列表
         groupLog.value = getGroupNotice.content?.data;

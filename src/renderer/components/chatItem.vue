@@ -199,9 +199,9 @@ const downloadFileFun = async () => {
     }
   } else if (Number(props.chatItem.fileState) === 1) {
     // 打开文件
-    if (props.chatItem.msgBelong === 0 && parsedData.uploadState == 2) {
-      ipcRenderer.send("open-file", props.chatItem.fileURL);
-    } else if (props.chatItem.msgBelong === 1) {
+    if (props.chatItem.msgBelong === 0 && props.chatItem.msgState == 2) {
+      ipcRenderer.send("open-file", (props.chatItem.localUrl || props.chatItem.fileURL) || props.chatItem.fileUrlCdn);
+    } else if (props.chatItem.msgBelong === 1 ) {
       ipcRenderer.send("open-file", props.chatItem.localUrl);
     }
   }
@@ -615,7 +615,8 @@ const imageSrc = computed(() => {
               class="content-file"
               style="position: relative"
               v-if="chatItem.msgType === 5 && chatItem.msgBelong === 0"
-              @click.stop="downloadFileFun()"
+              @click="downloadFileFun()"
+              
             >
               <!-- v-loading="parsedData.uploadState == 1" -->
               <!-- <div

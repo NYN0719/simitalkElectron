@@ -8,6 +8,7 @@ import {
   nativeImage,
   ipcMain,
   powerMonitor,
+  dialog,
   screen,
 } from "electron";
 import fs from "fs";
@@ -19,7 +20,8 @@ import icon from "../../resources/icon.png";
 import { notifyRendererSession } from "./handleMessage/session";
 import { doScreenShot } from "./screenshots";
 import "./sendMessage/index.js";
-import './log.js'
+import "./log.js";
+const path = require("path");
 
 let myWindow = null;
 let tray = null;
@@ -214,6 +216,34 @@ if (!gotTheLock) {
     });
     // 截图功能
     doScreenShot();
+    ipcMain.on("save-file", async (event, filePath) => {
+      const result = await dialog.showSaveDialog({
+        title: "保存文件",
+        defaultPath: filePath, // 默认文件名
+        // filters: [
+        //   { name: "Documents", extensions: ["doc", "docx","xlsx",""] }, // 过滤器
+        // ],
+      });
+
+      if (result.canceled) {
+        event.reply("save-file-response", {
+          success: false,
+          error: "用户取消了操作",
+        });
+      } else {
+        const destination = result.filePath;
+        fs.copyFile(filePath, destination, (err) => {
+          if (err) {
+            event.reply("save-file-response", {
+              success: false,
+              error: '源文件路径不存在，保存失败',
+            });
+          } else {
+            event.reply("save-file-response", { success: true });
+          }
+        });
+      }
+    });
   });
 
   // 当所有窗口关闭时退出，除了在 macOS 上

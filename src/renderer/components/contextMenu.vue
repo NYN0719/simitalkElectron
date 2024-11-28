@@ -1,5 +1,11 @@
 <script setup>
-import { ref, getCurrentInstance, computed } from "vue";
+import {
+  ref,
+  getCurrentInstance,
+  computed,
+  onMounted,
+  onBeforeUnmount,
+} from "vue";
 import { useChatStore } from "@/store/pinia";
 import {
   deleteChatFromTable,
@@ -9,6 +15,9 @@ const { clipboard, downloadFile } = window.api;
 const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
 const chatStore = useChatStore();
+const { ipcRenderer } = window.electron;
+import { useOnline } from "@vueuse/core";
+const online = useOnline();
 const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
 });
@@ -167,7 +176,9 @@ const isMenuShow = computed(() => {
       chatItemObj.value.msgType !== 13 &&
       !(chatItemObj.value.msgType === 1 && !chatItemObj.value.localUrl) &&
       !(
-        chatItemObj.value.msgType === 5 && chatItemObj.value.uploadState == 2 && chatItemObj.value.fileState == 1
+        chatItemObj.value.msgType === 5 &&
+        chatItemObj.value.uploadState == 2 &&
+        chatItemObj.value.fileState == 1
       ) &&
       chatItemObj.value.uploadState !== 1 &&
       (chatItemObj.value.fileURL || chatItemObj.value.localUrl))
@@ -175,34 +186,59 @@ const isMenuShow = computed(() => {
     return true;
   }
 });
+const fileURL = ref("");
 const saveFile = async () => {
   // 要保存的内容
-  const fileUrl = chatItemObj.value.fileUrlCdn || chatItemObj.value.fileURL; // 替换为你的文件 URL
+  if (chatItemObj.value.msgBelong == 0) {
+    fileURL.value = chatItemObj.value.fileURL;
+  } else {
+    fileURL.value = chatItemObj.value.localUrl;
+  }
+  // const fileURL = chatItemObj.value.localUrl; // 替换为你的文件 URL
   // 使用 fetch API 获取文件
-  fetch(fileUrl)
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error("网络错误");
-      }
-      return response.blob(); // 将响应转换为 Blob
-    })
-    .then((blob) => {
-      // 创建一个 URL 对象
-      const url = window.URL.createObjectURL(blob);
-      // 创建一个 a 标签
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = chatItemObj.value.fileName; // 设置下载文件的名称
-      document.body.appendChild(a);
-      a.click(); // 触发下载
-      a.remove(); // 下载后移除 a 标签
-      window.URL.revokeObjectURL(url); // 释放 URL 对象
-    })
-    .catch((error) => {
-      console.error("下载失败:", error);
-    });
+  // fetch(fileUrl)
+  //   .then((response) => {
+  //     if (!response.ok) {
+  //       throw new Error("网络错误");
+  //     }
+  //     return response.blob(); // 将响应转换为 Blob
+  //   })
+  //   .then((blob) => {
+  //     // 创建一个 URL 对象
+  //     const url = window.URL.createObjectURL(blob);
+  //     // 创建一个 a 标签
+  //     const a = document.createElement("a");
+  //     a.href = url;
+  //     a.download = chatItemObj.value.fileName; // 设置下载文件的名称
+  //     document.body.appendChild(a);
+  //     a.click(); // 触发下载
+  //     a.remove(); // 下载后移除 a 标签
+  //     window.URL.revokeObjectURL(url); // 释放 URL 对象
+  //   })
+  //   .catch((error) => {
+  //     console.error("下载失败:", error);
+  //   });
+  // const result = await ipcRenderer.invoke("save-file", chatItemObj.value.fileURL, chatItemObj.value.fileName);
+  ipcRenderer.send("save-file", fileURL.value);
   hideMenu();
 };
+const handleSaveFileResponse = (event, response) => {
+  if (response.success) {
+    // 使用适合 Vue 3 的消息提示方式
+    $message.success("保存成功");
+  } else {
+    $message.error(response.error);
+  }
+};
+onMounted(() => {
+  // 只在组件挂载时注册一次事件监听器
+  ipcRenderer.on("save-file-response", handleSaveFileResponse);
+});
+
+onBeforeUnmount(() => {
+  // 在组件销毁时移除事件监听器
+  ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
+});
 </script>
 <template>
   <div
@@ -224,7 +260,7 @@ const saveFile = async () => {
         <li @click="copy" v-if="isMenuShow && chatItemObj.msgType !== 5">
           复制
         </li>
-        <li @click="forward" v-if="isMenuShow">转发</li>
+        <li @click="forward" v-if="isMenuShow && online">转发</li>
         <li @click="quote" v-if="isMenuShow">引用</li>
         <li @click="saveFile" v-if="chatItemObj.msgType == 5">另存为</li>
         <li @click="revoke" v-if="chatItemObj.msgBelong === 0 && showRevoke">

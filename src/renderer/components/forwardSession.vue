@@ -11,7 +11,7 @@
       <div class="content" v-loading="pageLoading">
         <div class="contentFrientList">
           <el-input v-model="searkey" placeholder="搜索"> </el-input>
-          <div class="frientListArr" :style="{height:forwardSessionContent.msgType?'450px':'300px'}">
+          <div class="frientListArr">
             <div
               class="contentList"
               v-for="(item, index) in filteredList"
@@ -437,7 +437,7 @@ const submit = async () => {
 }
 
 .frientListArr {
-  height: 350px;
+  height: 400px;
   // max-height: 350px;
   overflow-x: hidden;
   overflow-y: scroll;
