@@ -101,11 +101,13 @@ const groupLog = ref([]); // 群名称下的公告展示
 const groupDetail = ref({
   groupType: true,
 }); //群详情判断当前的群组是否存在
-const sessionGG = async () => { 
-  if(!online.value) {
-   return  groupDetail.value.groupType = true;
+const sessionGG = async () => {
+  if (!online.value) {
+    groupDetail.value.groupType = true;
+    chatHistoryloading.value = false;
+    return;
   }
-  // chatHistoryloading.value = true; 判断当前的loading加载
+  chatHistoryloading.value = true; // 判断当前的loading加载
   if (nowSession.value.thirdType == 1) {
     groupDetail.value.groupType = true;
     const userInfo = await getUserInfo();
@@ -113,11 +115,9 @@ const sessionGG = async () => {
       userId: userInfo.id,
       groupId: nowSession.value.thirdID,
     };
-
     try {
       // 获取群详情
       const groupInfo = await useAsyncData("simpleGroupInfo", reData);
-     
       if (groupInfo.resultCode == 200) {
         const getGroupNotice = await useAsyncData("getGroupNotice", reData);
         groupDetail.value.groupType = true;
@@ -530,9 +530,15 @@ const editorRef = ref(null);
 const handleDrop = (event) => {
   const files = event.dataTransfer.files;
   if (files.length > 0) {
+    if (files[0].size > 209715200) {
+      ElMessage({
+        type: "error",
+        message: "文件不能大于200MB",
+      });
+      return;
+    }
     // 设置文件并显示弹出层
     changFileValue.value = files[0]; // 假设只处理第一个文件
-    console.log(editorRef.value, "1111");
   }
 };
 </script>
@@ -629,6 +635,7 @@ const handleDrop = (event) => {
           <chat-list></chat-list>
         </div>
         <editor
+          @drop.prevent="handleDrop"
           :groupDetail="groupDetail"
           :changFileValue="changFileValue"
         ></editor>

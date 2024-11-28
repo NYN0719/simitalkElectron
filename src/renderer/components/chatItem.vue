@@ -26,6 +26,8 @@ const { nowSession } = useNowSession();
 const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
 const percentage = ref(0);
+import { useOnline } from "@vueuse/core";
+const online = useOnline();
 const colors = [
   { color: "#f56c6c", percentage: 25 },
   { color: "#e6a23c", percentage: 50 },
@@ -143,6 +145,12 @@ const showMenu = (event, item) => {
 
 const isDownloading = ref(false); // 判断文件下载状态
 const downloadFileFun = async () => {
+  if(!online.value){
+    return ElMessage({
+      type: "error",
+      message: "请连接网络后重试",
+    });
+  }
   if (!props.chatItem.fileURL) {
     return ElMessage({
       type: "error",
@@ -200,7 +208,7 @@ const downloadFileFun = async () => {
   } else if (Number(props.chatItem.fileState) === 1) {
     // 打开文件
     if (props.chatItem.msgBelong === 0 && props.chatItem.msgState == 2) {
-      ipcRenderer.send("open-file", (props.chatItem.localUrl || props.chatItem.fileURL) || props.chatItem.fileUrlCdn);
+      ipcRenderer.send("open-file", props.chatItem.localUrl || props.chatItem.fileURL);
     } else if (props.chatItem.msgBelong === 1 ) {
       ipcRenderer.send("open-file", props.chatItem.localUrl);
     }
@@ -754,7 +762,7 @@ const playVideo = () => {
                 chatItem.clientMsgID.includes('forword')
               "
             >
-              语音
+              [语音]
             </div>
             <!-- 名片消息  -->
             <div

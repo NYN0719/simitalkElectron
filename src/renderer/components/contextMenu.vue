@@ -223,6 +223,29 @@ const handleSaveFileResponse = (event, response) => {
   }
   ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
 };
+const openFile = ref('')
+const openFileLocation = async()=>{
+  if (
+      chatItemObj.value.msgBelong == 0 &&
+      chatItemObj.value.clientMsgID.includes("forword")
+    ) {
+      openFile.value = chatItemObj.value.localUrl;
+    } else if (
+      chatItemObj.value.msgBelong == 0 &&
+      !chatItemObj.value.clientMsgID.includes("forword")
+    ) {
+      openFile.value = chatItemObj.value.fileURL;
+    } else {
+      openFile.value = chatItemObj.value.localUrl;
+    }
+    ipcRenderer.send('open-file-location', openFile.value);
+    hideMenu();
+}
+ipcRenderer.on('file-location-response', (event, response) => {
+  if (response.success === false) {
+    $message.error(response.message); // 提示用户文件已移除
+  }
+});
 onMounted(() => {
   // 只在组件挂载时注册一次事件监听器
   ipcRenderer.on("save-file-response", handleSaveFileResponse);
@@ -254,8 +277,8 @@ onBeforeUnmount(() => {
           复制
         </li>
         <li @click="forward" v-if="isMenuShow && online">转发</li>
-        <li @click="quote" v-if="isMenuShow">引用</li>
-        <li @click="saveFile" v-if="isMenuShow">另存为</li>
+        <li @click="quote">引用</li>
+        <li @click="saveFile" v-if="isMenuShow && chatItemObj.msgType == 5">另存为</li>
         <li
           @click="revoke"
           v-if="
@@ -267,6 +290,7 @@ onBeforeUnmount(() => {
         >
           撤回
         </li>
+        <li @click="openFileLocation" v-if="chatItemObj.msgType == 5 && chatItemObj.msgState == 2 && chatItemObj.fileState == 1">在文件夹中显示</li>
         <li @click="deleteChatDialogVisible = true">删除</li>
       </ul>
 
@@ -302,7 +326,6 @@ onBeforeUnmount(() => {
   background-color: #e4e4e3;
   border: 1px solid #c3c3c3;
   z-index: 1000;
-  width: 90px;
   border-radius: 10px;
   overflow: hidden;
 }

@@ -431,14 +431,15 @@ const handleDragOver = (event) => {
   // 可以在这里添加一些样式来指示可以放置文件
 };
 
-const handleDrop = (event) => {
-  const files = event.dataTransfer.files;
-  if (files.length > 0) {
-    // 设置文件并显示弹出层
-    file.value = files[0]; // 假设只处理第一个文件
-    sendFileVisible.value = true; // 显示发送文件的弹出层
-  }
-};
+// const handleDrop = (event) => {
+//   const files = event.dataTransfer.files;
+//   if (files.length > 0) {
+//     if(files[0].size >  )
+//     // 设置文件并显示弹出层
+//     file.value = files[0]; // 假设只处理第一个文件
+//     sendFileVisible.value = true; // 显示发送文件的弹出层
+//   }
+// };
 </script>
 <template>
   <div class="editor">
@@ -479,7 +480,6 @@ const handleDrop = (event) => {
         @compositionstart="handleCompositionStart"
         @compositionend="handleCompositionEnd"
         @dragover.prevent="handleDragOver"
-        @drop.prevent="handleDrop"
         class="editormain"
         :style="{ height: quoteObj.ID ? '64px' : '110px' }"
         @input="handleInput"

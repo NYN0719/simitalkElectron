@@ -244,6 +244,15 @@ if (!gotTheLock) {
         });
       }
     });
+    ipcMain.on('open-file-location', (event, filePath) => {
+      // 检查文件是否存在
+      if (fs.existsSync(filePath)) {
+        shell.showItemInFolder(filePath);
+      } else {
+        // 文件不存在，发送错误消息
+        event.reply('file-location-response', { success: false, message: '文件已移除' });
+      }
+    });
   });
 
   // 当所有窗口关闭时退出，除了在 macOS 上

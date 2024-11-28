@@ -24,26 +24,31 @@ watch(
   }
 );
 const emit = defineEmits(["getList"]);
+const lastSelectedTime = ref(0);
 const selectSession = async (items) => {
-  chatStore.setNowSession(items);
-  changeSessionTable(items);
-  if (items.thirdType === 1) {
-    const groupList = await getState("groupList");
-    const nowGroup = groupList
-      .flatMap((group) => group.data)
-      .find((item) => item.id === items.thirdID);
-    chatStore.setNowGroup(nowGroup);
+  const now = Date.now();
+  if (now - lastSelectedTime.value > 300) {
+    // 300ms 允许的点击间隔
+    chatStore.setNowSession(items);
+    changeSessionTable(items);
+    if (items.thirdType === 1) {
+      const groupList = await getState("groupList");
+      const nowGroup = groupList
+        .flatMap((group) => group.data)
+        .find((item) => item.id === items.thirdID);
+      chatStore.setNowGroup(nowGroup);
+    }
+    chatStore.setChatList({ thirdID: items.thirdID });
+    emit("getList");
   }
-  chatStore.setChatList({ thirdID: items.thirdID });
-
-  const voiceObj = {
-    isPlay: false,
-    voiceUrl: "",
-    voiceTime: 0,
-  };
+  // const voiceObj = {
+  //   isPlay: false,
+  //   voiceUrl: "",
+  //   voiceTime: 0,
+  // };
   // chatStore.setVoiceObj(voiceObj);
   //   if (nowSession.value.thirdType == 1) {
-  emit("getList");
+
   //   }
 };
 // 右键左侧会话列表弹出menu
@@ -95,11 +100,15 @@ const filterSession = computed(() => {
       @contextmenu="showSessionMenu($event, item)"
     >
       <div class="img-head">
-        <img :src="item.sessionPic || ('../assets/images/mrPoto.png')" alt="" fit="cover" />
+        <img
+          :src="item.sessionPic || '../assets/images/mrPoto.png'"
+          alt=""
+          fit="cover"
+        />
         <i
           class="session-list-info-unread"
           v-if="item.unreadNum !== 0 && item.disturbSetting != 1"
-          >{{ item.unreadNum>99?'...':item.unreadNum }}</i
+          >{{ item.unreadNum > 99 ? "..." : item.unreadNum }}</i
         >
       </div>
       <div class="session-list-box">
