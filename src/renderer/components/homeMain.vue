@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, watchEffect } from "vue";
 import { useAsyncData } from "@/api";
 import { getUserInfo, getState, setState } from "@/store";
 import { Search } from "@element-plus/icons-vue";
@@ -15,7 +15,6 @@ import { useChatStore } from "@/store/pinia";
 import { ElMessageBox, ElMessage } from "element-plus";
 import { getFriendListAndGroupList } from "@/common/utils/init";
 
-
 import {
   updateSessionobj,
   deleteSessionHistory,
@@ -23,12 +22,10 @@ import {
   changeSessionTableDist,
 } from "@/common/utils/ipcRendererEvents.js";
 import useBlack from "@/hook/useBlack";
-import { useOnline } from '@vueuse/core'
-const online = useOnline()
-
+import { useOnline } from "@vueuse/core";
+const online = useOnline();
 const chatStore = useChatStore();
 const { addblack } = useBlack();
-const { ipcRenderer } = window.electron;
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
 });
@@ -50,6 +47,10 @@ watch(
   }
 );
 const chatHistoryloading = ref(false);
+watch(online, () => {
+  console.log("网络状态", online.value);
+  chatStore.setChatList({ thirdID: nowSession.value.thirdID }, "changeOnline");
+});
 watch(nowSession, async (newValue, oldValue) => {
   // sessionGG();
   // moredrawer.value = false;
@@ -99,12 +100,19 @@ const stopDrag = () => {
 const groupLog = ref([]); // 群名称下的公告展示
 const groupDetail = ref({
   groupType: true,
+<<<<<<< HEAD
 }); //群详情判断当前的群组是否存在
 const sessionGG = async () => { 
   if(!online.value) {
    return  groupDetail.value.groupType = true;
   }
   // chatHistoryloading.value = true; 判断当前的loading加载
+=======
+}); //群详情
+const sessionGG = async () => {
+  if (!online.value) return;
+  chatHistoryloading.value = true;
+>>>>>>> 41346f3 (feat:断网重连逻辑)
   if (nowSession.value.thirdType == 1) {
     groupDetail.value.groupType = true;
     const userInfo = await getUserInfo();
@@ -112,7 +120,7 @@ const sessionGG = async () => {
       userId: userInfo.id,
       groupId: nowSession.value.thirdID,
     };
-   
+
     try {
       // 获取群详情
       const groupInfo = await useAsyncData("simpleGroupInfo", reData);
@@ -565,7 +573,12 @@ const handleDrop = (event) => {
             <p class="main-box-top-title" @click="showMore">
               {{ nowSession.sessionName }}
             </p>
-            <span v-if="nowSession.thirdType === 1 && nowGroup?.groupCurrenPersonNum > 0 && groupDetail?.groupType"
+            <span
+              v-if="
+                nowSession.thirdType === 1 &&
+                nowGroup?.groupCurrenPersonNum > 0 &&
+                groupDetail?.groupType
+              "
               >({{ nowGroup.groupCurrenPersonNum }})</span
             >
             <img
@@ -610,7 +623,9 @@ const handleDrop = (event) => {
             </template>
           </el-tooltip>
         </div>
-        <div class="netWorkCLass" v-if="!online">当前网络不可用，需检查你的网络设置。</div>
+        <div class="netWorkCLass" v-if="!online">
+          当前网络不可用，需检查你的网络设置。
+        </div>
         <div
           class="main-box-content"
           @dragover.prevent

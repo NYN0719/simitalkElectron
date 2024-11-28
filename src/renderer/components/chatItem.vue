@@ -454,9 +454,9 @@ const imageSrc = computed(() => {
             <div class="self-loading" v-if="chatItem.msgState === 1">
               <LoadingComponent />
             </div>
-            <div class="self-loading" v-if="chatItem.msgState === 2">
+            <!-- <div class="self-loading" v-if="chatItem.msgState === 2">
               发送成功
-            </div>
+            </div> -->
             <div class="self-loading" v-if="chatItem.msgState === 3">
               <WarnComponent :chatItem="chatItem" />
             </div>

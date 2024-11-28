@@ -377,7 +377,7 @@ function insertOrReplaceToTable(tableName, data) {
         console.log('insertOrReplaceToTable', err);
         reject({ type: 0, msg: err.message });
       } else {
-        console.log('insertOrReplaceToTable success')
+        // console.log('insertOrReplaceToTable success')
         resolve({ type: 1, msg: "插入成功" });
       }
     });
@@ -409,8 +409,8 @@ function getGroupAll(groupId) {
   ORDER BY gc.msgTime ASC`;
   return new Promise((resolve) => {
     db.all(sql, (err, rows) => {
-      console.log('err', err)
       if (err) {
+        console.log('SQLiteUtils getGroupAll error', err);
         resolve([]);
       } else {
         resolve(rows);

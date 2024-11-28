@@ -1,8 +1,7 @@
 // store.js
 import { defineStore } from "pinia";
-import { getUserInfo } from "@/store";
-const { ipcRenderer } = window.electron;
-// import { setGroupUserInfo } from "@/common/utils/groupUserManage";
+import { getChat } from "@/common/utils/ipcRender/ipcRenderChat";
+import { getGroupChat } from "@/common/utils/ipcRender/ipcRenderGroupChat";
 
 export const useChatStore = defineStore({
   id: "SimiTalk",
@@ -62,22 +61,21 @@ export const useChatStore = defineStore({
       this.sessionList = list;
     },
     //
-    async mergeChatList(data) {
+    async mergeChatList(data, online) {
       const { thirdID, thirdType } = this.nowSession;
       // 私聊
       if (thirdType === 0) {
         // 获取聊天记录
-        const chatList = await ipcRenderer.invoke("getChat", thirdID);
-        return chatList; // 返回修改后的 chatList
+        console.log('online',online)
+        return await getChat({ thirdID, online });
       } else if (thirdType === 1) {
-        const chatList = await ipcRenderer.invoke("getGroupChat", thirdID);
-        return chatList;
+        return await getGroupChat({ thirdID, online })
       }
     },
-    async setChatList(data) {
+    async setChatList(data, online) {
       const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
       if (data.thirdID === thirdID) {
-        const list = await this.mergeChatList(data); // 合并消息
+        const list = await this.mergeChatList(data, online); // 合并消息
         console.log('chatList', list)
         if (list && list.length) {
           // 如果返回的消息类型🈶换行需把*\n转为换行标签

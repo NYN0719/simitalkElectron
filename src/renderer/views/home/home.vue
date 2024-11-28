@@ -1,40 +1,41 @@
 <script setup>
-import { ref,computed } from 'vue'
-import draggableRegion from '@/components/draggableRegion.vue'
-import homeMain from '@/components/homeMain.vue'
-import friendList from '@/components/friendList.vue'
-import contextMenu from '@/components/contextMenu.vue'
-import userInfoCard from '@/components/userInfoCard.vue'
-
-import { useChatStore } from '@/store/pinia';
+import { ref, computed, watch } from "vue";
+import draggableRegion from "@/components/draggableRegion.vue";
+import homeMain from "@/components/homeMain.vue";
+import friendList from "@/components/friendList.vue";
+import contextMenu from "@/components/contextMenu.vue";
+import userInfoCard from "@/components/userInfoCard.vue";
+import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
 //切换nav
 const navIndex = computed(() => {
   return ref(chatStore.navInd).value;
 });
+
+
 </script>
 <!-- 修改 -->
 
 <template>
-	<div class="home">
-		<draggable-region></draggable-region>
-		<home-main v-if="navIndex === 1"></home-main>
-		<friend-list v-if="navIndex === 2"></friend-list>
-    	<context-menu></context-menu>
-    	<user-info-card></user-info-card>
-	</div>
+  <div class="home">
+    <draggable-region></draggable-region>
+    <home-main v-if="navIndex === 1"></home-main>
+    <friend-list v-if="navIndex === 2"></friend-list>
+    <context-menu></context-menu>
+    <user-info-card></user-info-card>
+  </div>
 </template>
 
 <style scoped lang="less">
 .home {
-	position: absolute;
-	top: 0;
-	bottom: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 100%;
-	background-color: rgba(245, 245, 245, 1);
-	overflow: hidden;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background-color: rgba(245, 245, 245, 1);
+  overflow: hidden;
 }
 </style>
