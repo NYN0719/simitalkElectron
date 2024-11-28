@@ -629,48 +629,48 @@ const imageSrc = computed(() => {
                 ></span>
                 <span class="retry-text">重新上传</span>
               </div> -->
-              <div class="img-filetype">
+
+              <!-- <div class="img-filetype">
                 <img v-if="isValidFileType" :src="imageSrc" alt="" />
-                <!-- <img
-                v-if="Number(chatItem.fileType) === 0"
-                src="../assets/images/filetype/filetype_0.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 1"
-                src="../assets/images/filetype/filetype_1.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 2"
-                src="../assets/images/filetype/filetype_2.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 3"
-                src="../assets/images/filetype/filetype_3.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 4"
-                src="../assets/images/filetype/filetype_4.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 5"
-                src="../assets/images/filetype/filetype_5.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 6"
-                src="../assets/images/filetype/filetype_6.png"
-                alt=""
-              /> -->
               </div>
               <div class="content-file-info">
                 <p class="filename">{{ formatString(chatItem.fileName) }}</p>
                 <p class="filesize" v-if="Number(chatItem.fileSize) > 0">
                   {{ formatBytes(chatItem.fileSize) }}
+                </p>
+                <p class="filesize" v-else>
+                  {{ chatItem.fileSize }}
+                </p>
+              </div> -->
+              <div class="img-filetype">
+                <img v-if="isValidFileType" :src="imageSrc" alt="" />
+                <div
+                  class="percentage-box"
+                  v-if="
+                    percentage < 100 && Number(props.chatItem.fileState) === 0
+                  "
+                >
+                  <el-progress
+                    type="circle"
+                    :width="33"
+                    :stroke-width="4"
+                    :percentage="percentage"
+                    :color="colors"
+                  >
+                    <template #default="{ percentage }">
+                      <span class="percentage-value">{{
+                        percentage === 0 ? "" : `${percentage}%`
+                      }}</span>
+                    </template>
+                  </el-progress>
+                </div>
+              </div>
+              <div class="content-file-info">
+                <p class="filename" v-if="chatItem.fileName">
+                  {{ formatString(chatItem.fileName, 20) }}
+                </p>
+                <p class="filesize" v-if="Number(chatItem.fileSize) > 0">
+                  {{ formatBytes(Number(chatItem.fileSize)) }}
                 </p>
                 <p class="filesize" v-else>
                   {{ chatItem.fileSize }}

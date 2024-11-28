@@ -177,58 +177,51 @@ const isMenuShow = computed(() => {
       !(chatItemObj.value.msgType === 1 && !chatItemObj.value.localUrl) &&
       !(
         chatItemObj.value.msgType === 5 &&
-        chatItemObj.value.uploadState == 2 &&
-        chatItemObj.value.fileState == 1
+        chatItemObj.value.fileState != 1 &&
+        chatItemObj.value.msgState == 1
       ) &&
-      chatItemObj.value.uploadState !== 1 &&
-      (chatItemObj.value.fileURL || chatItemObj.value.localUrl))
+      (chatItemObj.value.fileURL || chatItemObj.value.localUrl) &&
+      chatItemObj.value.msgState == 2)
   ) {
     return true;
   }
 });
 const fileURL = ref("");
 const saveFile = async () => {
-  // 要保存的内容
-  if (chatItemObj.value.msgBelong == 0) {
-    fileURL.value = chatItemObj.value.fileURL;
+  if (chatItemObj.value.msgType == 5 && chatItemObj.value.fileState !== 1) {
+    $message.error("请下载后在另存");
   } else {
-    fileURL.value = chatItemObj.value.localUrl;
+    // 如果是消息同步rn发过来的数据clientMsgID后会拼接forword 需要自己下载 然后取localUrl 否则正常
+    // 如果是对方发过来的 也是需要下载 取localUrl
+    if (
+      chatItemObj.value.msgBelong == 0 &&
+      chatItemObj.value.clientMsgID.includes("forword")
+    ) {
+      fileURL.value = chatItemObj.value.localUrl;
+    } else if (
+      chatItemObj.value.msgBelong == 0 &&
+      !chatItemObj.value.clientMsgID.includes("forword")
+    ) {
+      fileURL.value = chatItemObj.value.fileURL;
+    } else {
+      fileURL.value = chatItemObj.value.localUrl;
+    }
+    isResponseHandled = false;
+    ipcRenderer.send("save-file", fileURL.value);
   }
-  // const fileURL = chatItemObj.value.localUrl; // 替换为你的文件 URL
-  // 使用 fetch API 获取文件
-  // fetch(fileUrl)
-  //   .then((response) => {
-  //     if (!response.ok) {
-  //       throw new Error("网络错误");
-  //     }
-  //     return response.blob(); // 将响应转换为 Blob
-  //   })
-  //   .then((blob) => {
-  //     // 创建一个 URL 对象
-  //     const url = window.URL.createObjectURL(blob);
-  //     // 创建一个 a 标签
-  //     const a = document.createElement("a");
-  //     a.href = url;
-  //     a.download = chatItemObj.value.fileName; // 设置下载文件的名称
-  //     document.body.appendChild(a);
-  //     a.click(); // 触发下载
-  //     a.remove(); // 下载后移除 a 标签
-  //     window.URL.revokeObjectURL(url); // 释放 URL 对象
-  //   })
-  //   .catch((error) => {
-  //     console.error("下载失败:", error);
-  //   });
-  // const result = await ipcRenderer.invoke("save-file", chatItemObj.value.fileURL, chatItemObj.value.fileName);
-  ipcRenderer.send("save-file", fileURL.value);
   hideMenu();
 };
+let isResponseHandled = false; // 标志位
 const handleSaveFileResponse = (event, response) => {
+  if (isResponseHandled) return;
+  isResponseHandled = true; // 设置标志位为已处理
   if (response.success) {
     // 使用适合 Vue 3 的消息提示方式
     $message.success("保存成功");
   } else {
     $message.error(response.error);
   }
+  ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
 };
 onMounted(() => {
   // 只在组件挂载时注册一次事件监听器
@@ -262,8 +255,16 @@ onBeforeUnmount(() => {
         </li>
         <li @click="forward" v-if="isMenuShow && online">转发</li>
         <li @click="quote" v-if="isMenuShow">引用</li>
-        <li @click="saveFile" v-if="chatItemObj.msgType == 5">另存为</li>
-        <li @click="revoke" v-if="chatItemObj.msgBelong === 0 && showRevoke">
+        <li @click="saveFile" v-if="isMenuShow">另存为</li>
+        <li
+          @click="revoke"
+          v-if="
+            chatItemObj.msgBelong === 0 &&
+            showRevoke &&
+            chatItemObj.msgType == 5 &&
+            chatItemObj.msgState == 2
+          "
+        >
           撤回
         </li>
         <li @click="deleteChatDialogVisible = true">删除</li>
