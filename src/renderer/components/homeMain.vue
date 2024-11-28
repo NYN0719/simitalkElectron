@@ -100,19 +100,12 @@ const stopDrag = () => {
 const groupLog = ref([]); // 群名称下的公告展示
 const groupDetail = ref({
   groupType: true,
-<<<<<<< HEAD
 }); //群详情判断当前的群组是否存在
 const sessionGG = async () => { 
   if(!online.value) {
    return  groupDetail.value.groupType = true;
   }
   // chatHistoryloading.value = true; 判断当前的loading加载
-=======
-}); //群详情
-const sessionGG = async () => {
-  if (!online.value) return;
-  chatHistoryloading.value = true;
->>>>>>> 41346f3 (feat:断网重连逻辑)
   if (nowSession.value.thirdType == 1) {
     groupDetail.value.groupType = true;
     const userInfo = await getUserInfo();
