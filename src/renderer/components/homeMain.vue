@@ -46,10 +46,14 @@ watch(
     }
   }
 );
+let time = null;
 const chatHistoryloading = ref(false);
 watch(online, () => {
-  console.log("网络状态", online.value);
-  chatStore.setChatList({ thirdID: nowSession.value.thirdID }, "changeOnline");
+  if(time){
+    chatStore.setChatList({ thirdID: nowSession.value.thirdID }, "changeOnline");
+  }
+  
+
 });
 watch(nowSession, async (newValue, oldValue) => {
   // sessionGG();
