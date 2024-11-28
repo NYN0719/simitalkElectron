@@ -226,10 +226,10 @@ if (!gotTheLock) {
       });
 
       if (result.canceled) {
-        event.reply("save-file-response", {
-          success: false,
-          error: "用户取消了操作",
-        });
+        // event.reply("save-file-response", {
+        //   success: false,
+        //   error: "用户取消了操作",
+        // });
       } else {
         const destination = result.filePath;
         fs.copyFile(filePath, destination, (err) => {

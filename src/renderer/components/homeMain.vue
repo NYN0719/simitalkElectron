@@ -101,7 +101,9 @@ const groupDetail = ref({
   groupType: true,
 }); //群详情判断当前的群组是否存在
 const sessionGG = async () => { 
-  if(!online.value) return
+  if(!online.value) {
+   return  groupDetail.value.groupType = true;
+  }
   // chatHistoryloading.value = true; 判断当前的loading加载
   if (nowSession.value.thirdType == 1) {
     groupDetail.value.groupType = true;
