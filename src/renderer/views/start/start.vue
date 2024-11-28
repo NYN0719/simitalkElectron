@@ -10,6 +10,8 @@ import { useAsyncData } from "@/api";
 import { displacementEncrypt } from "@/common/utils/encrypt";
 import { md5 } from "js-md5";
 import { useChatStore } from "@/store/pinia";
+import { useOnline } from "@vueuse/core";
+const online = useOnline();
 const chatStore = useChatStore();
 const userInfo = computed(() => {
   return ref(chatStore.userInfo).value;
@@ -100,6 +102,10 @@ const popupData = ref({
 });
 // 登录
 const onLogin = async () => {
+  if(!online.value){
+    $message.error("请检查您的网络");
+    return;
+  }
   if (!privacyCheck.value) {
     $message.error("请勾选隐私协议和用户协议");
     return;
@@ -149,6 +155,10 @@ const signupPassword = ref("");
 const signupCode = ref("");
 //注册
 const onSignup = async () => {
+  if(!online.value){
+    $message.error("请检查您的网络");
+    return;
+  }
   // 注册
   if (!privacyCheck.value) {
     //是否勾选了隐私协议
