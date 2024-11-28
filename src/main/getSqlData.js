@@ -121,7 +121,7 @@ function modifyGroupItem(item) {
 const getGroupChat = async (event, { thirdID: groupID, online }) => {
   // 获取信息
   let groupAllInfo = await getGroupAllInfo(groupID)
-  if (online !== 'undefined') {
+  if (online === 'changeOnline') {
     groupAllInfo.forEach(item => {
       if (item.msgState === 1) {
         item.msgState = 3;
