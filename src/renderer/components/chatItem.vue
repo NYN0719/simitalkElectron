@@ -6,6 +6,7 @@ import {
   nextTick,
   onMounted,
   onBeforeUnmount,
+  onUnmounted,
 } from "vue";
 import useNowSession from "@/hook/useNowSeesion";
 import { useChatStore } from "@/store/pinia";
@@ -145,7 +146,7 @@ const showMenu = (event, item) => {
 
 const isDownloading = ref(false); // 判断文件下载状态
 const downloadFileFun = async () => {
-  if(!online.value){
+  if (!online.value) {
     return ElMessage({
       type: "error",
       message: "请连接网络后重试",
@@ -208,8 +209,11 @@ const downloadFileFun = async () => {
   } else if (Number(props.chatItem.fileState) === 1) {
     // 打开文件
     if (props.chatItem.msgBelong === 0 && props.chatItem.msgState == 2) {
-      ipcRenderer.send("open-file", props.chatItem.localUrl || props.chatItem.fileURL);
-    } else if (props.chatItem.msgBelong === 1 ) {
+      ipcRenderer.send(
+        "open-file",
+        props.chatItem.localUrl || props.chatItem.fileURL
+      );
+    } else if (props.chatItem.msgBelong === 1) {
       ipcRenderer.send("open-file", props.chatItem.localUrl);
     }
   }
@@ -227,6 +231,10 @@ onMounted(() => {
 onBeforeUnmount(() => {
   // 清理事件监听器
   ipcRenderer.removeAllListeners(`downloadProgress-${props.chatItem.fileName}`);
+});
+onUnmounted(() => {
+  console.log(' xixixi')
+  // stopWach();
 });
 
 const reEdit = (withdrawText) => {
@@ -344,18 +352,6 @@ const handleImageError = () => {
   isloading.value = false;
 };
 // 监听 chatItem.localUrl 的变化
-watch(
-  () => props.chatItem.localUrl,
-  async (newUrl) => {
-    isloading.value = true;
-    fileUrl.value = await getUrl(newUrl);
-    if (fileUrl.value) {
-      isloading.value = false;
-    }
-  },
-  { immediate: true } // 立即执行一次
-);
-
 const openQuat = (item) => {
   ElMessageBox.alert(item, {
     confirmButtonText: "OK",
@@ -531,7 +527,7 @@ const playVideo = () => {
             >
               <el-image
                 style="width: 200px; height: 200px"
-                :src="fileUrl"
+                :src="`file://${chatItem.localUrl}`"
                 class="content-img"
                 fit="cover"
                 :lazy="true"
@@ -586,40 +582,40 @@ const playVideo = () => {
             >
               <div class="img-filetype">
                 <img
-                v-if="Number(chatItem.fileType) === 0"
-                src="../assets/images/filetype/filetype_0.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 1"
-                src="../assets/images/filetype/filetype_1.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 2"
-                src="../assets/images/filetype/filetype_2.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 3"
-                src="../assets/images/filetype/filetype_3.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 4"
-                src="../assets/images/filetype/filetype_4.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 5"
-                src="../assets/images/filetype/filetype_5.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 6"
-                src="../assets/images/filetype/filetype_6.png"
-                alt=""
-              />
+                  v-if="Number(chatItem.fileType) === 0"
+                  src="../assets/images/filetype/filetype_0.png"
+                  alt=""
+                />
+                <img
+                  v-if="Number(chatItem.fileType) === 1"
+                  src="../assets/images/filetype/filetype_1.png"
+                  alt=""
+                />
+                <img
+                  v-if="Number(chatItem.fileType) === 2"
+                  src="../assets/images/filetype/filetype_2.png"
+                  alt=""
+                />
+                <img
+                  v-if="Number(chatItem.fileType) === 3"
+                  src="../assets/images/filetype/filetype_3.png"
+                  alt=""
+                />
+                <img
+                  v-if="Number(chatItem.fileType) === 4"
+                  src="../assets/images/filetype/filetype_4.png"
+                  alt=""
+                />
+                <img
+                  v-if="Number(chatItem.fileType) === 5"
+                  src="../assets/images/filetype/filetype_5.png"
+                  alt=""
+                />
+                <img
+                  v-if="Number(chatItem.fileType) === 6"
+                  src="../assets/images/filetype/filetype_6.png"
+                  alt=""
+                />
 
                 <div
                   class="percentage-box"
@@ -662,40 +658,40 @@ const playVideo = () => {
             >
               <div class="img-filetype">
                 <img
-                v-if="Number(chatItem.fileType) === 0"
-                src="../assets/images/filetype/filetype_0.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 1"
-                src="../assets/images/filetype/filetype_1.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 2"
-                src="../assets/images/filetype/filetype_2.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 3"
-                src="../assets/images/filetype/filetype_3.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 4"
-                src="../assets/images/filetype/filetype_4.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 5"
-                src="../assets/images/filetype/filetype_5.png"
-                alt=""
-              />
-              <img
-                v-if="Number(chatItem.fileType) === 6"
-                src="../assets/images/filetype/filetype_6.png"
-                alt=""
-              />
+                  v-if="Number(chatItem.fileType) === 0"
+                  src="../assets/images/filetype/filetype_0.png"
+                  alt=""
+                />
+                <img
+                  v-if="Number(chatItem.fileType) === 1"
+                  src="../assets/images/filetype/filetype_1.png"
+                  alt=""
+                />
+                <img
+                  v-if="Number(chatItem.fileType) === 2"
+                  src="../assets/images/filetype/filetype_2.png"
+                  alt=""
+                />
+                <img
+                  v-if="Number(chatItem.fileType) === 3"
+                  src="../assets/images/filetype/filetype_3.png"
+                  alt=""
+                />
+                <img
+                  v-if="Number(chatItem.fileType) === 4"
+                  src="../assets/images/filetype/filetype_4.png"
+                  alt=""
+                />
+                <img
+                  v-if="Number(chatItem.fileType) === 5"
+                  src="../assets/images/filetype/filetype_5.png"
+                  alt=""
+                />
+                <img
+                  v-if="Number(chatItem.fileType) === 6"
+                  src="../assets/images/filetype/filetype_6.png"
+                  alt=""
+                />
 
                 <div
                   class="percentage-box"
