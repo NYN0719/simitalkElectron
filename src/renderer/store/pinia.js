@@ -7,7 +7,7 @@ export const useChatStore = defineStore({
   id: "SimiTalk",
   state: () => ({
     sessionStateSet: new Set(),
-    sessionList: {},
+    sessionList: [],
     chatList: [],
     nowSession: {}, //当前选择的会话
     nowGroup: {}, //当前选择的群组，用于获取群组成员头像和名称
