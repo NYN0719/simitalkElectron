@@ -49,13 +49,13 @@ function modifyChatItem(item, nowSession) {
 
 
 //所有单聊的数据都在这里处理
-const getChat = async (event, { thirdID: friendID, online }) => {
+const getChat = async (event, { thirdID: friendID, netChange }) => {
   // 获取好友的所有聊天记录
-  console.log('online',online)
+  console.log('netChange', netChange)
   const data = await getChatAllTable(friendID)
   const { content: nowSession, code } = await getSessionFromTable(friendID) //获取当前会话数据
   if (code === 200) {
-    if (online === 'changeOnline') {
+    if (netChange) {
       for (let i = 0; i < data.length; i++) {
         const item = data[i];
         if (item.msgState === 1) {
@@ -118,10 +118,10 @@ function modifyGroupItem(item) {
   }
 }
 
-const getGroupChat = async (event, { thirdID: groupID, online }) => {
+const getGroupChat = async (event, { thirdID: groupID, netChange }) => {
   // 获取信息
   let groupAllInfo = await getGroupAllInfo(groupID)
-  if (online === 'changeOnline') {
+  if (netChange) {
     groupAllInfo.forEach(item => {
       if (item.msgState === 1) {
         item.msgState = 3;
