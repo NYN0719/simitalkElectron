@@ -225,6 +225,11 @@ const handleSaveFileResponse = (event, response) => {
 };
 const openFile = ref('')
 const openFileLocation = async()=>{
+  if (chatItemObj.value.msgType == 5 && chatItemObj.value.fileState !== 1) {
+     $message.error("请下载后在另存");
+     hideMenu();
+     return
+  }
   if (
       chatItemObj.value.msgBelong == 0 &&
       chatItemObj.value.clientMsgID.includes("forword")
@@ -290,7 +295,7 @@ onBeforeUnmount(() => {
         >
           撤回
         </li>
-        <li @click="openFileLocation" v-if="chatItemObj.msgType == 5 && chatItemObj.msgState == 2 && chatItemObj.fileState == 1">在文件夹中显示</li>
+        <li @click="openFileLocation" v-if="chatItemObj.msgType == 5">在文件夹中显示</li>
         <li @click="deleteChatDialogVisible = true">删除</li>
       </ul>
 
