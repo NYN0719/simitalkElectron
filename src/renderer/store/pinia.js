@@ -6,7 +6,8 @@ import { getGroupChat } from "@/common/utils/ipcRender/ipcRenderGroupChat";
 export const useChatStore = defineStore({
   id: "SimiTalk",
   state: () => ({
-    sessionList: [],
+    sessionStateSet: new Set(),
+    sessionList: {},
     chatList: [],
     nowSession: {}, //当前选择的会话
     nowGroup: {}, //当前选择的群组，用于获取群组成员头像和名称
@@ -49,8 +50,12 @@ export const useChatStore = defineStore({
     },
   },
   actions: {
+    setSessionState() {
+      this.sessionList.forEach(item => {
+        this.sessionStateSet.add(item.thirdID)
+      })
+    },
     setSessionList(list) {
-      console.log("sessionList", list)
       list.forEach((ele) => {
         if (ele.sessionContent) {
           ele.sessionContent = ele.sessionContent
@@ -61,21 +66,28 @@ export const useChatStore = defineStore({
       this.sessionList = list;
     },
     //
-    async mergeChatList(data, online) {
+    async mergeChatList(data) {
       const { thirdID, thirdType } = this.nowSession;
+      // const filterArray = this.sessionState.filter((item) => item.key === thirdID);
+      let netChange = false;
+      if(this.sessionStateSet.has(thirdID)) {
+        netChange = true;
+        this.sessionStateSet.delete(thirdID)
+      }
+      console.log(this.sessionStateSet)
+
       // 私聊
       if (thirdType === 0) {
         // 获取聊天记录
-        console.log('online',online)
-        return await getChat({ thirdID, online });
+        return await getChat({ thirdID, netChange });
       } else if (thirdType === 1) {
-        return await getGroupChat({ thirdID, online })
+        return await getGroupChat({ thirdID, netChange })
       }
     },
-    async setChatList(data, online) {
+    async setChatList(data) {
       const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
       if (data.thirdID === thirdID) {
-        const list = await this.mergeChatList(data, online); // 合并消息
+        const list = await this.mergeChatList(data); // 合并消息
         console.log('chatList', list)
         if (list && list.length) {
           // 如果返回的消息类型🈶换行需把*\n转为换行标签

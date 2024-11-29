@@ -49,25 +49,18 @@ watch(
 let time = null;
 const chatHistoryloading = ref(false);
 watch(online, () => {
-  console.log("1111");
   if (time) {
     const newTime = new Date().getTime();
     if (newTime - time > 1000) {
-      chatStore.setChatList(
-        { thirdID: nowSession.value.thirdID },
-        "changeOnline"
-      );
+      chatStore.setSessionState();
+      chatStore.setChatList({ thirdID: nowSession.value.thirdID });
     }
   } else {
-    chatStore.setChatList(
-      { thirdID: nowSession.value.thirdID },
-      "changeOnline"
-    );
+    chatStore.setSessionState();
+    chatStore.setChatList({ thirdID: nowSession.value.thirdID });
   }
 });
 watch(nowSession, async (newValue, oldValue) => {
-  // sessionGG();
-  // moredrawer.value = false;
   forwardSessionContent.value = {};
   if (JSON.stringify(newValue) === "{}") {
     return false;

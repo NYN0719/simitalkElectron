@@ -54,6 +54,7 @@ async function handleFirendMessage(unreadList) {
       }
       item.chartType = 0
       item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
+      item.userId = item.friendUserId
       return identifyMessageType(item)
     })
     await Promise.all(promises)

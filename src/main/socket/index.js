@@ -76,6 +76,7 @@ function createWebSocket(event, config) {
 	ws.on('close', function close(error) {
 		ws.close()
 		console.log(`WebSocket close.(time: ${new Date().toLocaleString()})`, error)
+		console.log('accident',accident)
 		if (accident) {
 			refreshToken(10000)
 		}
