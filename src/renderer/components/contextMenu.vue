@@ -226,7 +226,7 @@ const handleSaveFileResponse = (event, response) => {
 const openFile = ref('')
 const openFileLocation = async()=>{
   if (chatItemObj.value.msgType == 5 && chatItemObj.value.fileState !== 1) {
-     $message.error("请下载后在另存");
+     $message.error("请下载后在打开");
      hideMenu();
      return
   }

@@ -142,7 +142,6 @@ const showMenu = (event, item) => {
     y: event.pageY,
   });
 };
-
 const isDownloading = ref(false); // 判断文件下载状态
 const downloadFileFun = async () => {
   if (!online.value) {
@@ -157,7 +156,6 @@ const downloadFileFun = async () => {
       message: "下载失败",
     });
   }
-
   if (isDownloading.value) {
     return; // 如果正在下载，直接返回
   }
@@ -228,6 +226,10 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  const item = {
+      fileName: props.chatItem.fileName,
+      fileURL: props.chatItem.fileURL,
+    };
   // 清理事件监听器
   ipcRenderer.removeAllListeners(`downloadProgress-${props.chatItem.fileName}`);
 });
@@ -285,11 +287,11 @@ const voiceClientMsgID = computed(() => {
   return ref(chatStore.voiceClientMsgID).value;
 });
 
-watch(voiceClientMsgID, (newValue, oldValue) => {
-  if (newValue !== props.chatItem.clientMsgID) {
-    voiceIsPlay.value = false;
-  }
-});
+// watch(voiceClientMsgID, (newValue, oldValue) => {
+//   if (newValue !== props.chatItem.clientMsgID) {
+//     voiceIsPlay.value = false;
+//   }
+// });
 const playvoice = () => {
   chatStore.setVoiceClientMsgID(props.chatItem.clientMsgID);
   if (voiceIsPlay.value) {
@@ -935,20 +937,11 @@ const qutaVoiceClick = ()=>{
             </div>
             <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
               <el-image
-                :src="
-                  parsedData.quoteData?.originalURL ||
-                  parsedData?.picOriginalURL
-                "
-                :preview-src-list="[parsedData.quoteData?.originalURL]"
+                :src="JSON.parse(chatItem.qutamsg).picOriginalURL"
+                :preview-src-list="[JSON.parse(chatItem.qutamsg).picOriginalURL]"
                 :hide-on-click-modal="true"
                 fit="cover"
                 class="content-img"
-                @click="
-                  showImg(
-                    parsedData.quoteData?.file.localFileName ||
-                      parsedData.localUrl
-                  )
-                "
                 style="width: 50px; height: 50px"
                 lazy
               />

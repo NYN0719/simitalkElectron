@@ -1,6 +1,13 @@
 <!-- 判断是否登录 两个token是否失效， -->
 <script setup>
-import { ref, getCurrentInstance, reactive, onMounted, onUnmounted,computed } from "vue";
+import {
+  ref,
+  getCurrentInstance,
+  reactive,
+  onMounted,
+  onUnmounted,
+  computed,
+} from "vue";
 import { useRouter } from "vue-router";
 import { setState, getState } from "@/store";
 import init from "@/common/utils/init";
@@ -32,9 +39,9 @@ onMounted(() => {
   setTimeout(() => {
     document.documentElement.addEventListener("click", documentClickEvt, false);
   }, 800);
-  if(userInfo.value?.userAccount){
-    loginUsername.value = userInfo.value.userAccount
-    schemaPopoverData.default = userInfo.value.countryCode
+  if (userInfo.value?.userAccount) {
+    loginUsername.value = userInfo.value.userAccount;
+    schemaPopoverData.default = userInfo.value.countryCode;
   }
 });
 
@@ -67,14 +74,17 @@ let schemaPopoverData = reactive({
   defaultVisible2: false,
 });
 
-
 const openUserService = async () => {
-  await window.api.openExternal('https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_service_agreement.html')
-}
+  await window.api.openExternal(
+    "https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_service_agreement.html"
+  );
+};
 
 const openPrivacyPolicy = async () => {
-  await window.api.openExternal('https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_privacy_policy.html')
-}
+  await window.api.openExternal(
+    "https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_privacy_policy.html"
+  );
+};
 const sort = (a, b) => {
   const topCountries = ["cn", "hk", "tw"];
   const aIndex = topCountries.indexOf(a.iso2);
@@ -102,50 +112,62 @@ const popupData = ref({
 });
 // 登录
 const onLogin = async () => {
-  if(!online.value){
-    $message.error("请检查您的网络");
-    return;
-  }
-  if (!privacyCheck.value) {
-    $message.error("请勾选隐私协议和用户协议");
-    return;
-  }
-  if (!loginUsername.value) {
-    //判断手机号是否合法
-    $message.error("请输入手机号！");
-    return;
-  }
-  if (!loginPassword.value) {
-    //判断手机号是否合法
-    $message.error("请输入密码");
-    return;
-  }
-  loading.value = true;
-  const reData = {
-    userName: displacementEncrypt(String(loginUsername.value)),
-    password: md5(loginPassword.value),
-    deviceType: 2,
-    countryCode: schemaPopoverData.default,
-  };
-  let loginObj = await useAsyncData("userLoginByChainless", reData);
-  if (loginObj.resultCode == "345") {
-    //未注册
-    dialogVisible.value = true;
-    loading.value = false;
-  } else if (loginObj.resultCode == "200") {
-    //登录成功，存储token及用户信息 跳转主页
-    const global = await getState();
-    let newGlobal = Object.assign({}, global);
-    newGlobal.token = loginObj.content.token;
-    newGlobal.refreshToken = loginObj.content.refreshToken;
-    newGlobal.userInfo = loginObj.content.data;
-    setState(newGlobal, "state");
-    setState({}, "selectedfriend"); // 切换环境的时候 清除在通讯录选中的好友 避免在另一环境出现
-    init(loginObj.content.data.id);
-    loading.value = false;
-  } else {
-    $message.error(loginObj.resultDesc);
-    loading.value = false;
+  try {
+    if (!online.value) {
+      $message.error("请检查您的网络");
+      return;
+    }
+    
+    if (!privacyCheck.value) {
+      $message.error("请勾选隐私协议和用户协议");
+      return;
+    }
+    
+    if (!loginUsername.value) {
+      // 判断手机号是否合法
+      $message.error("请输入手机号！");
+      return;
+    }
+    
+    if (!loginPassword.value) {
+      // 判断手机号是否合法
+      $message.error("请输入密码");
+      return;
+    }
+    
+    loading.value = true;
+    const reData = {
+      userName: displacementEncrypt(String(loginUsername.value)),
+      password: md5(loginPassword.value),
+      deviceType: 2,
+      countryCode: schemaPopoverData.default,
+    };
+    
+    let loginObj = await useAsyncData("userLoginByChainless", reData);
+    
+    if (loginObj.resultCode === "345") {
+      // 未注册
+      dialogVisible.value = true;
+      loading.value = false;
+    } else if (loginObj.resultCode === "200") {
+      // 登录成功，存储 token 及用户信息，跳转主页
+      const global = await getState();
+      let newGlobal = Object.assign({}, global);
+      newGlobal.token = loginObj.content.token;
+      newGlobal.refreshToken = loginObj.content.refreshToken;
+      newGlobal.userInfo = loginObj.content.data;
+      setState(newGlobal, "state");
+      setState({}, "selectedfriend"); // 切换环境的时候清除在通讯录选中的好友，避免在另一环境出现
+      init(loginObj.content.data.id);
+      loading.value = false;
+    } else {
+      $message.error(loginObj.resultDesc);
+      loading.value = false;
+    }
+  } catch (error) {
+    loading.value = false; // 确保在发生错误时停止加载状态
+    console.error("登录过程中发生错误:", error); // 打印错误信息
+    $message.error("登录失败，请稍后重试！"); // 提示用户
   }
 };
 
@@ -155,62 +177,76 @@ const signupPassword = ref("");
 const signupCode = ref("");
 //注册
 const onSignup = async () => {
-  if(!online.value){
-    $message.error("请检查您的网络");
-    return;
-  }
-  // 注册
-  if (!privacyCheck.value) {
-    //是否勾选了隐私协议
-    $message.error("请勾选隐私协议和用户协议");
-    return;
-  }
-  if (!signupUsername.value) {
-    //判断手机号是否合法
-    $message.error("请输入手机号！");
-    return;
-  }
-  if (signupCode.value.length != 6) {
-    //判断验证码是否是6位
-    $message.error("验证码不正确，请重新输入！");
-    return;
-  }
-  if (signupPassword.value.length < 6) {
-    //判断密码是否合法w
-    $message.error("至少6位密码，请重新输入！");
-    return;
-  }
-  loading.value = true;
-  const reData = {
-    countryCode: schemaPopoverData.default,
-    userAccount: displacementEncrypt(String(signupUsername.value)),
-    userPassWord: md5(signupPassword.value),
-    smsCode: signupCode.value,
-    deviceType: 2,
-  };
-  let registerObj = await useAsyncData("userRegisterByChainless", reData);
-  if (registerObj.resultCode == 200) {
-    loading.value = false;
-    $message({
-      message: registerObj.resultDesc,
-      type: "success",
-    });
+  try {
+    if (!online.value) {
+      $message.error("请检查您的网络");
+      return;
+    }
 
-    //注册成功，存储token及用户信息
-    const global = await getState();
-    let newGlobal = Object.assign({}, global);
-    newGlobal.token = registerObj.content.token;
-    newGlobal.refreshToken = registerObj.content.refreshToken;
-    newGlobal.userInfo = registerObj.content.data;
-    setState(newGlobal, "state");
-    init(registerObj.content.data.id);
-    router.push({ name: "home", replace: true });
-  } else {
-    loading.value = false;
-    $message({
-      message: registerObj.resultDesc,
-      type: "warning",
-    });
+    // 注册
+    if (!privacyCheck.value) {
+      // 是否勾选了隐私协议
+      $message.error("请勾选隐私协议和用户协议");
+      return;
+    }
+
+    if (!signupUsername.value) {
+      // 判断手机号是否合法
+      $message.error("请输入手机号！");
+      return;
+    }
+
+    if (signupCode.value.length !== 6) {
+      // 判断验证码是否是6位
+      $message.error("验证码不正确，请重新输入！");
+      return;
+    }
+
+    if (signupPassword.value.length < 6) {
+      // 判断密码是否合法
+      $message.error("至少6位密码，请重新输入！");
+      return;
+    }
+
+    loading.value = true;
+
+    const reData = {
+      countryCode: schemaPopoverData.default,
+      userAccount: displacementEncrypt(String(signupUsername.value)),
+      userPassWord: md5(signupPassword.value),
+      smsCode: signupCode.value,
+      deviceType: 2,
+    };
+
+    let registerObj = await useAsyncData("userRegisterByChainless", reData);
+
+    if (registerObj.resultCode === 200) {
+      loading.value = false;
+      $message({
+        message: registerObj.resultDesc,
+        type: "success",
+      });
+
+      // 注册成功，存储 token 及用户信息
+      const global = await getState();
+      let newGlobal = Object.assign({}, global);
+      newGlobal.token = registerObj.content.token;
+      newGlobal.refreshToken = registerObj.content.refreshToken;
+      newGlobal.userInfo = registerObj.content.data;
+      setState(newGlobal, "state");
+      init(registerObj.content.data.id);
+      router.push({ name: "home", replace: true });
+    } else {
+      loading.value = false;
+      $message({
+        message: registerObj.resultDesc,
+        type: "warning",
+      });
+    }
+  } catch (error) {
+    loading.value = false; // 确保在发生错误时停止加载状态
+    console.error("注册过程中发生错误:", error); // 打印错误信息
+    $message.error("注册失败，请稍后重试！"); // 提示用户
   }
 };
 
@@ -264,9 +300,7 @@ const validateInput = () => {
 const resgisInput = () => {
   signupUsername.value = signupUsername.value.replace(/[^0-9]/g, "");
 };
-onMounted(()=>{
-  
-})
+onMounted(() => {});
 </script>
 <template>
   <div class="start" :class="{ 'show-login': showLogin }">
@@ -316,7 +350,7 @@ onMounted(()=>{
           v-model="loginPassword"
           @keyup.enter="onLogin"
         />
-        <el-button @click="onLogin" :loading="loading" >登录</el-button>
+        <el-button @click="onLogin" :loading="loading">登录</el-button>
         <div class="options">
           <span @click="gotoForgot">
             <!-- 忘记密码 -->
@@ -340,8 +374,14 @@ onMounted(()=>{
             v-else
             ><CircleCheck
           /></el-icon>
-          <span>我已阅读并同意SimiTalk<span class="user-service" @click="openUserService">《用户服务协议》</span>
-            <span class="privacy-policy" @click="openPrivacyPolicy">《隐私政策》</span
+          <span
+            >我已阅读并同意SimiTalk<span
+              class="user-service"
+              @click="openUserService"
+              >《用户服务协议》</span
+            >
+            <span class="privacy-policy" @click="openPrivacyPolicy"
+              >《隐私政策》</span
             >并清楚的了解SimiTalk的使用条例</span
           >
         </p>
@@ -414,8 +454,14 @@ onMounted(()=>{
             @click="privacyCheck = false"
             ><CircleCheckFilled
           /></el-icon>
-          <span>我已阅读并同意SimiTalk<span class="user-service" @click="openUserService">《用户服务协议》</span>
-            <span class="privacy-policy" @click="openPrivacyPolicy">《隐私政策》</span
+          <span
+            >我已阅读并同意SimiTalk<span
+              class="user-service"
+              @click="openUserService"
+              >《用户服务协议》</span
+            >
+            <span class="privacy-policy" @click="openPrivacyPolicy"
+              >《隐私政策》</span
             >并清楚的了解SimiTalk的使用条例</span
           >
         </p>
@@ -456,10 +502,11 @@ onMounted(()=>{
   overflow-x: hidden !important;
 }
 .start {
-   .user-service, .privacy-policy {
-      color: #3d8af5;
-      cursor: pointer;
-   }
+  .user-service,
+  .privacy-policy {
+    color: #3d8af5;
+    cursor: pointer;
+  }
   .vue-country-item.selected {
     background-color: #3d8af5;
   }
