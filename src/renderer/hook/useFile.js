@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-11-21 11:25:34
+ * @LastEditTime: 2024-11-29 14:23:45
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -44,6 +44,7 @@ export default function useFile() {
       messageType: 5,
       chartType: nowSession.value.thirdType,
       targetID: nowSession.value.thirdID,
+      msgState: 1,
       messageBody: {
         clientMessageId,
         localUrl: file.value.path,
@@ -69,18 +70,16 @@ export default function useFile() {
       let userUploadFileObj = await uploadFile(file.value, updateProgress);
       if (userUploadFileObj.resultCode === "200") {
         fileData.messageBody.uploadState = 2;
+        fileData.msgState = 2;
         fileData.messageBody.fileUrlCdn = userUploadFileObj.content.fileUrl;
         sendMessage(fileData);
       } else {
-        fileData.messageBody.uploadState = 3
+        fileData.msgState = 3
         await insertFileChatSync(fileData);
-        // ElMessage.error(userUploadFileObj.resultDesc)
       }
     } catch (error) {
-      fileData.messageBody.uploadState = 3
+      fileData.msgState = 3;
       await insertFileChatSync(fileData);
-      console.log('error', error)
-      // ElMessage.error(error.resultDesc)
     }
     fileMessage.value = "";
     file.value = null;

@@ -194,6 +194,8 @@ function handleMessage(messageString) {
  * @param {Object} data - 要发送的数据对象，将被转换成请求字符串。
  */
 function sendMsg(data) {
+
+
 	if (isWebSocketConnected()) {
 		const requestString = getRequestString(data)
 		console.log('sendMsg', requestString)
