@@ -124,7 +124,7 @@ async function insertImageChat(data) {
       msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
       msgTime: timestamp,
       msgContent: JSON.stringify({
-        localUrl: data.messageBody.localUrl,
+        localUrl: data.messageBody.localUrl ||data.localUrl,
         thumbURL: data.messageBody.smallImageUrl,
         thumbWidth: data.messageBody.smallImageWide,
         thumbHeight: data.messageBody.smallImageHeight,

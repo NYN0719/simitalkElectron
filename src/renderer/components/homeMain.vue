@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, watchEffect } from "vue";
+import { ref, computed, watch } from "vue";
 import { useAsyncData } from "@/api";
 import { getUserInfo, getState, setState } from "@/store";
 import { Search } from "@element-plus/icons-vue";
@@ -49,11 +49,12 @@ watch(
 let time = null;
 const chatHistoryloading = ref(false);
 watch(online, () => {
-  if(time){
-    chatStore.setChatList({ thirdID: nowSession.value.thirdID }, "changeOnline");
+  if (time) {
+    chatStore.setChatList(
+      { thirdID: nowSession.value.thirdID },
+      "changeOnline"
+    );
   }
-  
-
 });
 watch(nowSession, async (newValue, oldValue) => {
   // sessionGG();
