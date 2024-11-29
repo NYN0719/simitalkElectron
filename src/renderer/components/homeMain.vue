@@ -51,6 +51,14 @@ const chatHistoryloading = ref(false);
 watch(online, () => {
   console.log("1111");
   if (time) {
+    const newTime = new Date().getTime();
+    if (newTime - time > 1000) {
+      chatStore.setChatList(
+        { thirdID: nowSession.value.thirdID },
+        "changeOnline"
+      );
+    }
+  } else {
     chatStore.setChatList(
       { thirdID: nowSession.value.thirdID },
       "changeOnline"
