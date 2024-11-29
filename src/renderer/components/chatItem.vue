@@ -5,8 +5,7 @@ import {
   watch,
   nextTick,
   onMounted,
-  onBeforeUnmount,
-  onUnmounted,
+  onBeforeUnmount
 } from "vue";
 import useNowSession from "@/hook/useNowSeesion";
 import { useChatStore } from "@/store/pinia";
@@ -232,10 +231,6 @@ onBeforeUnmount(() => {
   // 清理事件监听器
   ipcRenderer.removeAllListeners(`downloadProgress-${props.chatItem.fileName}`);
 });
-onUnmounted(() => {
-  console.log(' xixixi')
-  // stopWach();
-});
 
 const reEdit = (withdrawText) => {
   chatStore.setWithdrawText(withdrawText);
@@ -330,7 +325,11 @@ const parsedData = computed(() => {
 });
 // 打开引用文件
 const downloadQutaData = (item) => {
-  ipcRenderer.send("open-file", item.File.uri);
+  // ipcRenderer.send("open-file", item.File.uri);
+  ElMessage({
+    type: "warning",
+    message: "暂不支持打开",
+  });
 };
 const tostClick = () => {
   ElMessage({
@@ -379,14 +378,21 @@ const setDuration = () => {
   }
 };
 const videoModel = ref(false);
+const prviewVideo = ref('')
 const toggleFullscreen = () => {
   videoModel.value = true; // 打开弹框
-  nextTick(() => {
+  if(props.chatItem.msgType == 25 ){
+    prviewVideo.value = JSON.parse(props.chatItem.qutamsg).fileURL
+    console.log(JSON.parse(props.chatItem.qutamsg),'111')
+  }else{
+    prviewVideo.value =  props.chatItem.fileURL
+    nextTick(() => {
     if (videoPlayer.value) {
       videoPlayer.value.play(); // 自动播放
       isPlaying.value = true; // 更新播放状态
     }
   });
+  }
 };
 
 // const handleClose = (done) => {
@@ -403,15 +409,10 @@ const playVideo = () => {
     isPlaying.value = true; // Update playing state
   }
 };
+const qutaVoiceClick = ()=>{
+  videoModel.value = true
 
-// const isValidFileType = computed(() => {
-//   const fileType = Number(props.chatItem.fileType);
-//   return Number.isInteger(fileType) && fileType >= 0 && fileType <= 6;
-// });
-// const imageSrc = computed(() => {
-//   const fileType = Number(props.chatItem.fileType);
-//   return `../assets/images/filetype/filetype_${fileType}.png`;
-// });
+}
 </script>
 <template>
   <div class="chat-item-box">
@@ -555,7 +556,9 @@ const playVideo = () => {
                 style="width: 100%"
               ></video>
               <div class="playClass"></div>
-              <el-dialog
+              
+            </div>
+            <el-dialog
                 v-model="videoModel"
                 width="500"
                 center
@@ -567,13 +570,12 @@ const playVideo = () => {
                   controls
                   ref="videoPlayer"
                   class="content-video1"
-                  :src="chatItem.fileURL"
+                  :src="prviewVideo"
                   @loadedmetadata="setDuration"
                   @timeupdate="updateProgress"
                   style="width: 500px; height: 600px"
                 ></video>
               </el-dialog>
-            </div>
             <!-- 文件消息 -->
             <div
               class="content-file"
@@ -963,13 +965,12 @@ const playVideo = () => {
             <div>
               {{ `${parsedData.quoteData?.user.name}： ` }}
             </div>
-            <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+            <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" @click="toggleFullscreen" class="qutavideoItem">
               <video
-                :src="parsedData.quoteData.video"
-                controls
-                class="content-video"
+                :src="JSON.parse(chatItem.qutamsg)?.fileURL"
                 style="width: 100px; height: 100px"
               ></video>
+              <div class="playClass"></div>
             </div>
             <div v-else>
               {{ chatItem.qutamsg }}
@@ -977,7 +978,7 @@ const playVideo = () => {
           </div>
           <!-- 语音 -->
           <div
-            class="qutedata"
+            class="qutedata" @click=""
             v-else-if="parsedData.quoteData?.messageType == 2"
           >
             <div>
@@ -995,7 +996,8 @@ const playVideo = () => {
                 alt=""
               />
               <p class="voice-time" style="float: right">
-                {{ `${parsedData.quoteData.VoiceTime + "″"}` }}
+                {{ JSON.parse(chatItem.qutamsg).voiceTime + "″" }}
+                <!-- {{ `${parsedData.quoteData.voiceTime + "″"}` }} -->
               </p>
             </div>
             <div v-else>
@@ -1597,6 +1599,9 @@ pre {
 }
 .no-background {
   background: none;
+}
+.qutavideoItem{
+  position: relative;
 }
 </style>
 <style>

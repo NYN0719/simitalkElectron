@@ -112,7 +112,7 @@ const sessionGG = async () => {
     chatHistoryloading.value = false;
     return;
   }
-  chatHistoryloading.value = true; // 判断当前的loading加载
+  // chatHistoryloading.value = true; // 判断当前的loading加载
   if (nowSession.value.thirdType == 1) {
     groupDetail.value.groupType = true;
     const userInfo = await getUserInfo();
@@ -120,14 +120,15 @@ const sessionGG = async () => {
       userId: userInfo.id,
       groupId: nowSession.value.thirdID,
     };
+    const getGroupNotice = await useAsyncData("getGroupNotice", reData);
+    groupLog.value = getGroupNotice.content?.data;
     try {
       // 获取群详情
       const groupInfo = await useAsyncData("simpleGroupInfo", reData);
       if (groupInfo.resultCode == 200) {
-        const getGroupNotice = await useAsyncData("getGroupNotice", reData);
         groupDetail.value.groupType = true;
         // 获取群公告列表
-        groupLog.value = getGroupNotice.content?.data;
+       
         chatHistoryloading.value = false;
       } else {
         // groupDetail.value.groupType = false
