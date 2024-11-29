@@ -49,6 +49,7 @@ watch(
 let time = null;
 const chatHistoryloading = ref(false);
 watch(online, () => {
+  console.log("1111");
   if (time) {
     chatStore.setChatList(
       { thirdID: nowSession.value.thirdID },

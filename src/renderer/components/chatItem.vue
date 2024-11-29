@@ -531,7 +531,7 @@ const playVideo = () => {
                 class="content-img"
                 fit="cover"
                 :lazy="true"
-                :preview-src-list="[fileUrl]"
+                :preview-src-list="[`file://${chatItem.localUrl}`]"
                 :hide-on-click-modal="true"
                 @error="handleImageError"
                 @load="handleImageError"
