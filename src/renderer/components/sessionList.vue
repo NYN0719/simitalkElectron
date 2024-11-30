@@ -25,31 +25,29 @@ watch(
 );
 const emit = defineEmits(["getList"]);
 const lastSelectedTime = ref(0);
+const selectedThirdID = ref(null); // 新增状态标志
+
 const selectSession = async (items) => {
   const now = Date.now();
   if (now - lastSelectedTime.value > 300) {
     // 300ms 允许的点击间隔
-    chatStore.setNowSession(items);
-    changeSessionTable(items);
-    if (items.thirdType === 1) {
-      const groupList = await getState("groupList");
-      const nowGroup = groupList
-        .flatMap((group) => group.data)
-        .find((item) => item.id === items.thirdID);
-      chatStore.setNowGroup(nowGroup);
+    if (selectedThirdID.value !== items.thirdID) { // 检查是否为同一项
+      lastSelectedTime.value = now; // 更新上次选择时间
+      selectedThirdID.value = items.thirdID; // 更新已选择的项
+      // 执行请求
+      chatStore.setNowSession(items);
+      changeSessionTable(items);
+      if (items.thirdType === 1) {
+        const groupList = await getState("groupList");
+        const nowGroup = groupList
+          .flatMap((group) => group.data)
+          .find((item) => item.id === items.thirdID);
+        chatStore.setNowGroup(nowGroup);
+      }
+      chatStore.setChatList({ thirdID: items.thirdID });
+      // emit("getList");
     }
-    chatStore.setChatList({ thirdID: items.thirdID });
-    emit("getList");
   }
-  // const voiceObj = {
-  //   isPlay: false,
-  //   voiceUrl: "",
-  //   voiceTime: 0,
-  // };
-  // chatStore.setVoiceObj(voiceObj);
-  //   if (nowSession.value.thirdType == 1) {
-
-  //   }
 };
 // 右键左侧会话列表弹出menu
 const showSessionMenu = (event, item) => {};

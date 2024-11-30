@@ -114,7 +114,7 @@ const sessionGG = async () => {
     chatHistoryloading.value = false;
     return;
   }
-  chatHistoryloading.value = true; // 判断当前的loading加载
+  // chatHistoryloading.value = true; // 判断当前的loading加载
   if (nowSession.value.thirdType == 1) {
     groupDetail.value.groupType = true;
     const userInfo = await getUserInfo();
@@ -139,11 +139,11 @@ const sessionGG = async () => {
         groupLog.value = [];
         chatHistoryloading.value = false;
       }
-    } catch {
+    } 
+    catch {
       groupDetail.value.groupType = false;
       chatHistoryloading.value = false;
     }
-    return;
   } else {
     chatHistoryloading.value = false;
     groupDetail.value.groupType = true;
