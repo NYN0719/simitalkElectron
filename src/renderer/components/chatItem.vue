@@ -162,7 +162,7 @@ const downloadFileFun = async () => {
 
   if (Number(props.chatItem.fileState) === 0) {
     isDownloading.value = true; // 开始下载，设置状态
-
+    percentage.value = 0
     const item = {
       fileName: props.chatItem.fileName,
       fileURL: props.chatItem.fileURL,
@@ -177,7 +177,6 @@ const downloadFileFun = async () => {
         percentage.value = data.progress.toFixed(0);
       }
     });
-
     try {
       const downloadChatFilePath = await downloadChatFile(item);
 

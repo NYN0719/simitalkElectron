@@ -85,60 +85,62 @@ export const useChatStore = defineStore({
       }
     },
     async setChatList(data) {
-      const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
-      if (data.thirdID === thirdID) {
-        const list = await this.mergeChatList(data); // 合并消息
-        console.log('chatList', list)
-        if (list && list.length) {
-          // 如果返回的消息类型🈶换行需把*\n转为换行标签
-          const msgMap = new Map();
-          // 遍历 list，填充 msgMap
-          list.forEach((firstObj) => {
-            if (firstObj.clientMsgID && firstObj.msgContent) {
-              msgMap.set(firstObj.clientMsgID, firstObj.msgContent);
-            }
-          });
-          // 遍历 list 处理消息
-          list.forEach((ele) => {
-            // 处理 msgType 为 0 的消息
-            if (ele.msgType === 0) {
-              ele.msgContent = ele.msgContent.replace(/\*\\n/g, "\n");
-            }
-            // 处理 msgType 为 25 的消息
-            if (ele.msgType === 25) {
-              try {
-                const obj = JSON.parse(ele.msgContent);
-                const quotedMsgContent = msgMap.get(obj.quoteData?._id);
-
-                // 检查 quotedMsgContent 是否存在
-                if (quotedMsgContent) {
-                  // 检查 quotedMsgContent 对应的消息的 msgType
-                  const quotedMsgType = list.find(
-                    (item) => item.clientMsgID === obj.quoteData?._id
-                  )?.msgType;
-                  if (quotedMsgType === 9) {
-                    ele.qutamsg = "该消息可能被删除或撤回"; // 如果引用的消息是 msgType 9
-                  } else {
-                    ele.qutamsg = quotedMsgContent; // 否则赋值找到的消息内容
-                  }
-                } else {
-                  ele.qutamsg = "该消息可能被删除或撤回"; // 否则赋予提示信息
-                }
-              } catch (error) {
-                ele.qutamsg = "该消息内容无法解析";
-              }
-            } else if (ele.msgType === 9) {
-              ele.qutamsg = "该消息可能被删除或撤回"; // 直接赋值
-            }
-          });
-          this.chatList = list;
-        } else {
-          this.chatList = []
-        }
-      } else {
+      const { thirdID } = this.nowSession; // 当前会话的 thirdID
+      if (data.thirdID !== thirdID) {
         return [];
       }
+    
+      const list = await this.mergeChatList(data); // 合并消息
+      this.chatList = list && list.length ? this.processMessages(list) : [];
     },
+    
+    processMessages(list) {
+      const msgMap = new Map();
+    
+      // 合并填充 msgMap 和处理消息的逻辑
+      for (const ele of list) {
+        // 填充 msgMap
+        if (ele.clientMsgID && ele.msgContent) {
+          msgMap.set(ele.clientMsgID, ele.msgContent);
+        }
+    
+        // 处理 msgType 为 0 的消息
+        if (ele.msgType === 0) {
+          ele.msgContent = ele.msgContent.replace(/\*\\n/g, "\n");
+        }
+    
+        // 处理 msgType 为 25 的消息
+        if (ele.msgType === 25) {
+          this.handleQuotedMessage(ele, msgMap);
+        } else if (ele.msgType === 9) {
+          ele.qutamsg = "该消息可能被删除或撤回"; // 直接赋值
+        }
+      }
+    
+      return list;
+    },
+    //获取引用消息内容
+    handleQuotedMessage(ele, msgMap) {
+      try {
+        const obj = JSON.parse(ele.msgContent);
+        const quotedMsgContent = msgMap.get(obj.quoteData?._id);
+    
+        if (quotedMsgContent) {
+          const quotedMsgType = this.chatList.find(
+            (item) => item.clientMsgID === obj.quoteData?._id
+          )?.msgType;
+    
+          ele.qutamsg = quotedMsgType === 9
+            ? "该消息可能被删除或撤回"
+            : quotedMsgContent;
+        } else {
+          ele.qutamsg = "该消息可能被删除或撤回"; // 否则赋予提示信息
+        }
+      } catch (error) {
+        ele.qutamsg = "该消息内容无法解析";
+      }
+    },
+    
     setNowSession(item) {
       this.nowSession = item;
     },
