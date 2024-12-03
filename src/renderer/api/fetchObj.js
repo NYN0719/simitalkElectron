@@ -173,7 +173,7 @@ export default {
     url: "/v1/group/addUser",
   },
   // 私聊创建群
-  
+
   create: {
     method: "post",
     url: "/v1/group/create",
@@ -188,5 +188,41 @@ export default {
     method: "post",
     url: "/v1/user/updateUserInfo",
   },
-  
+
+  //上传图片
+  uploadPrivateChatFile: {
+    method: "post",
+    url: '/v1/upload/uploadPrivateChatFile',
+  },
+
+  // 创建上传文件签名, 获取上传地址,进行上传
+  createUploadChatFileAuthenticationInfo: {
+    method: "post",
+    url: '/v1/upload/createUploadChatFileAuthenticationInfo',
+  },
+  // 查看文件获取签名
+  getPrivateFileSignature: {
+    method: "post",
+    url: '/v1/upload/getPrivateFileSignature',
+  },
+  //创建分段上传任务
+  createChatFileMultipartUpload: {
+    method: "post",
+    url: 'v1/upload/createChatFileMultipartUpload'
+  },
+  //创建分段上传认证信息
+  createChatFileMultipartUploadPartAuthenticationInfo: {
+    method: "post",
+    url: 'v1/upload/createChatFileMultipartUploadPartAuthenticationInfo'
+  },
+  //提交分段上传
+  commitChatFileMultipartUpload: {
+    method: 'post',
+    url: 'v1/upload/commitChatFileMultipartUpload'
+  },
+  //取消分段上传
+  abortChatFileMultipartUpload: {
+    method: 'post',
+    url: 'abortChatFileMultipartUpload'
+  }
 };
