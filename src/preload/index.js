@@ -17,7 +17,8 @@ const api = {
     readFiles: () => clipboard.readBuffer('application/x-moz-file').toString().split('\n')
   },
 
-  readFile: (url) => ipcRenderer.invoke('read-file',url),
+  // 读取文件内容
+  readFile: (url) => ipcRenderer.invoke('read-file', url),
   downloadFile: (url) => ipcRenderer.invoke('download-file', url),
   saveImageByBase64: (base64) => ipcRenderer.invoke('save-image-by-base64', base64),
   downloadChatFile: (item) => ipcRenderer.invoke('download-chat-file', item),
@@ -25,7 +26,8 @@ const api = {
   getImageBase64: (imagePath) => ipcRenderer.invoke('request-image-base64', imagePath),
   openExternal: (url) => {
     return ipcRenderer.invoke('open-external', url);
-  }
+  },
+  openFileDialog: (options) => ipcRenderer.invoke('open-file-dialog', options),
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

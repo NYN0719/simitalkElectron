@@ -1,13 +1,13 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-11-29 14:23:45
+ * @LastEditTime: 2024-12-03 17:54:05
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
  */
 // 文件上传钩子
-import { ref, computed } from "vue";
+import { ref, computed, getCurrentInstance } from "vue";
 import {
   sendMessage,
   insertFileChatSync,
@@ -16,18 +16,22 @@ import { useChatStore } from "@/store/pinia";
 import { uploadFile } from "@/api";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import { formatBytes } from "@/common/utils";
-import { ElMessage } from "element-plus";
+// import { ElMessage } from "element-plus";
+
 
 export default function useFile() {
+  const { proxy } = getCurrentInstance();
+  const $message = proxy?.$message;
   const chatStore = useChatStore();
   const sendFileVisible = ref(false);
-  const file = ref(null);
+  const file = ref({});
   const fileInput = ref(null);
   const fileMessage = ref("");
   const progress = ref(-1); //文件上传进度
   const nowSession = computed(() => {
     return ref(chatStore.nowSession).value;
   });
+  //发送文件
   const selectAndSendFile = async () => {
     if (fileMessage.value) {
       const sendData = {
@@ -67,7 +71,7 @@ export default function useFile() {
       fileInput.value.value = null;
     }
     try {
-      let userUploadFileObj = await uploadFile(file.value, updateProgress);
+      // let userUploadFileObj = await uploadFile(file.value, updateProgress);
       if (userUploadFileObj.resultCode === "200") {
         fileData.messageBody.uploadState = 2;
         fileData.msgState = 2;
@@ -82,27 +86,33 @@ export default function useFile() {
       await insertFileChatSync(fileData);
     }
     fileMessage.value = "";
-    file.value = null;
+    // file.value = null;
   };
+  // 取消发送文件
   const cancelSendFile = () => {
     sendFileVisible.value = false;
-    setTimeout(() => {
-      fileMessage.value = "";
-      file.value = null;
-    }, 300);
+    // setTimeout(() => {
+    //   fileMessage.value = "";
+    //   file.value = null;
+    // }, 300);
   };
-  const handleFileChange = (event) => {
-    file.value = event.target.files[0];
-    if (file.value.size > 200 * 1024 * 1024) {
-      $message.error("文件大小超过200M，请重新选择！");
-    } else {
-      //展开发送文件框
-      sendFileVisible.value = true;
-    }
-  };
-  const triggerFileInput = () => {
-    console.log("fileInput", fileInput.value);
-    fileInput.value.click();
+  // const handleFileChange = (event) => {
+  //   file.value = event.target.files[0];
+  //   if (file.value.size > 200 * 1024 * 1024) {
+  //     // $message.error("文件大小超过200M，请重新选择！");
+  //     console.log('文件大小超过200M，请重新选择！')
+  //   } else {
+  //     //展开发送文件框
+  //     sendFileVisible.value = true;
+  //   }
+  // };
+  const triggerFileInput = async () => {
+    // console.log("fileInput", fileInput.value);
+    // fileInput.value.click();
+    const data = await window.api.openFileDialog()
+    file.value.name = data.fileName
+    file.value.size = data.fileSizeInBytes
+    sendFileVisible.value = true;
   };
 
   const updateProgress = (value) => {
@@ -188,7 +198,7 @@ export default function useFile() {
     progress,
     selectAndSendFile,
     cancelSendFile,
-    handleFileChange,
+    // handleFileChange,
     triggerFileInput,
     getFileType,
   };

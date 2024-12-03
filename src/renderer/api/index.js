@@ -203,6 +203,39 @@ function uploadFile(file, onProgress) {
   })
 }
 
+
+// 上传图片通用接口
+function uploadImge(file, onProgress) {
+  return new Promise(async (resolve, reject) => {
+    const header = await getHeader({}, 'api');
+    header['Content-Type'] = 'multipart/form-data;charset=utf-8';
+    const formData = new FormData();
+    const type = file.name.split('.').pop();
+    const newFile = renameFile(file, `${new Date().getTime()}.${type}`);
+    formData.append('file', newFile);
+    $axios({
+      ...fetchObj['uploadPrivateChatFile'],
+      data: formData,
+      headers: header,
+      timeout: 2 * 60 * 1000,
+      onUploadProgress: (progressEvent) => {
+        if (onProgress && typeof onProgress === 'function') {
+          const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+          onProgress(percentCompleted);
+        }
+      }
+    })
+      .then(res => {
+        console.log('--res.data--', res.data)
+        resolve(res.data)
+      })
+      .catch(e => {
+        reject(e.message)
+      })
+  })
+}
+
+
 function shengWangGetToken(data) {
   return new Promise(async (resolve, reject) => {
     $axios({
@@ -227,5 +260,6 @@ function shengWangGetToken(data) {
 export {
   uploadFile,
   shengWangGetToken,
-  useAsyncData
+  useAsyncData,
+  uploadImge
 }

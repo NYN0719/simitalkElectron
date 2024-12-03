@@ -88,50 +88,50 @@ const showMore = () => {
   }
 };
 
-const refreshClick = async (item) => {
-  const msgContent = JSON.parse(item.msgContent);
-  const result = await window.api.readFile(msgContent.fileURL);
-  const { code, data } = result;
-  if (code == 200) {
-    const blob = new Blob([data], { type: "application/octet-stream" }); // 创建 Blob 对象
-    const file = new File([blob], msgContent.fileName);
-    // 创建 File 对象
-    const fileData = {
-      messageType: item.msgType,
-      chartType: chatStore.nowSession.thirdType,
-      targetID: chatStore.nowSession.thirdID,
-      messageBody: {
-        clientMessageId: item.clientMsgID,
-        localUrl: msgContent.fileURL,
-        fileName: msgContent.fileName,
-        fileUrl: msgContent.fileURL,
-        fileUrlCdn: "",
-        fileType: msgContent.fileType,
-        fileSuffix: msgContent.fileSuffix,
-        fileSize: msgContent.fileSize,
-        uploadState: 1,
-      },
-    };
-    await insertFileChatSync(fileData);
-    try {
-      let userUploadFileObj = await uploadFile(file);
-      if (userUploadFileObj.resultCode === "200") {
-        fileData.messageBody.uploadState = 2;
-        fileData.messageBody.fileUrlCdn = userUploadFileObj.content.fileUrl;
-        sendMessage(fileData);
-      } else {
-        fileData.messageBody.uploadState = 3;
-        await insertFileChatSync(fileData);
-        ElMessage.error("上传失败");
-      }
-    } catch (error) {
-      fileData.messageBody.uploadState = 3;
-      await insertFileChatSync(fileData);
-      ElMessage.error("上传失败");
-    }
-  } else {
-  }
-};
+// const refreshClick = async (item) => {
+//   const msgContent = JSON.parse(item.msgContent);
+//   const result = await window.api.readFile(msgContent.fileURL);
+//   const { code, data } = result;
+//   if (code == 200) {
+//     const blob = new Blob([data], { type: "application/octet-stream" }); // 创建 Blob 对象
+//     const file = new File([blob], msgContent.fileName);
+//     // 创建 File 对象
+//     const fileData = {
+//       messageType: item.msgType,
+//       chartType: chatStore.nowSession.thirdType,
+//       targetID: chatStore.nowSession.thirdID,
+//       messageBody: {
+//         clientMessageId: item.clientMsgID,
+//         localUrl: msgContent.fileURL,
+//         fileName: msgContent.fileName,
+//         fileUrl: msgContent.fileURL,
+//         fileUrlCdn: "",
+//         fileType: msgContent.fileType,
+//         fileSuffix: msgContent.fileSuffix,
+//         fileSize: msgContent.fileSize,
+//         uploadState: 1,
+//       },
+//     };
+//     await insertFileChatSync(fileData);
+//     try {
+//       let userUploadFileObj = await uploadFile(file);
+//       if (userUploadFileObj.resultCode === "200") {
+//         fileData.messageBody.uploadState = 2;
+//         fileData.messageBody.fileUrlCdn = userUploadFileObj.content.fileUrl;
+//         sendMessage(fileData);
+//       } else {
+//         fileData.messageBody.uploadState = 3;
+//         await insertFileChatSync(fileData);
+//         ElMessage.error("上传失败");
+//       }
+//     } catch (error) {
+//       fileData.messageBody.uploadState = 3;
+//       await insertFileChatSync(fileData);
+//       ElMessage.error("上传失败");
+//     }
+//   } else {
+//   }
+// };
 
 //右键增强菜单
 const showMenu = (event, item) => {
