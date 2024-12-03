@@ -64,7 +64,6 @@ const handleCompositionEnd = () => {
   isPinYin = false;
 };
 
-const textarea1 = ref(null);
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
 });
@@ -216,6 +215,7 @@ const sendContent = async () => {
             targetID: nowSession.value.thirdID,
             disturbSetting: nowSession.value.disturbSetting,
             isTop: nowSession.value.isTop, // 是否置顶
+            callIDList:['2584'],
             messageBody: {
               clientMessageId,
             },
@@ -255,6 +255,7 @@ const sendContent = async () => {
             targetID: nowSession.value.thirdID,
             disturbSetting: nowSession.value.disturbSetting,
             isTop: nowSession.value.isTop, // 是否置顶
+            callIDList:['2584'],
             messageBody: {
               clientMessageId,
             },
@@ -430,16 +431,159 @@ const parsedData = computed(() => {
 const handleDragOver = (event) => {
   // 可以在这里添加一些样式来指示可以放置文件
 };
+const showSuggestions = ref(false);
+const filteredPeople = ref([]);
+const userSearchKey = ref("");
+const callIDList = ref([])
+const handleInput = (event) => {
+  if (nowSession.value.thirdType == 0) return;
+  console.log(props.groupDetail);
+  // Clear search keyword
+  userSearchKey.value = "";
+  // Get editor content
+  const content = editor.value.innerText;
+  const lastAtIndex = content.lastIndexOf("@");
+  // Check if it's a delete operation
+    // 检查是否是删除操作
+    if (
+    event.inputType === "deleteContentBackward" ||
+    event.inputType === "deleteByCut"
+  ) {
+    if (lastAtIndex !== -1) {
+      // 获取 @ 符号后面的内容
+      const query = content.slice(lastAtIndex);
+      // 如果 @ 符号后面没有内容或只有空格，移除对应的 userId
+      if (query.trim() === "@" || query.trim() === "") {
+        const userIdToRemove = callIDList.value.pop(); // 获取最后一个添加的 userId
+        const index = callIDList.value.indexOf(userIdToRemove);
+        if (index !== -1) {
+          callIDList.value.splice(index, 1); // 从数组中移除 userId
+        }
+      } else {
+        // 如果 @ 符号后面有内容，检查是否删除了名字的一部分
+        const nameEndIndex = query.indexOf(" ");
+        const nameToRemove = nameEndIndex === -1 ? query.slice(1) : query.slice(1, nameEndIndex);
+        const userIdToRemove = callIDList.value.find(id => {
+          // 假设 callIDList 中存储的是与名字对应的用户 ID
+          return props.groupDetail.userList.some(person => person.userId === id && 
+            (person.userMarkName.includes(nameToRemove) || person.userNick.includes(nameToRemove)));
+        });
+        if (userIdToRemove) {
+          const index = callIDList.value.indexOf(userIdToRemove);
+          if (index !== -1) {
+            callIDList.value.splice(index, 1); // 从数组中移除 userId
+          }
+        }
+      }
+    }
+    console.log(callIDList.value,'2233')
+    // 不显示建议框
+    showSuggestions.value = false;
+    return;
+  }
+  // If there's an @ symbol, filter the user list
+  if (lastAtIndex !== -1) {
+    const query = content.slice(lastAtIndex + 1);
+    filteredPeople.value = props.groupDetail?.userList.filter((person) =>
+      person.userMarkName.toLowerCase().includes(query.toLowerCase()) || 
+      person.userNick.toLowerCase().includes(query.toLowerCase())
+    );
+    showSuggestions.value = filteredPeople.value.length > 0;
+  } else {
+    showSuggestions.value = false;
+  }
+};
 
-// const handleDrop = (event) => {
-//   const files = event.dataTransfer.files;
-//   if (files.length > 0) {
-//     if(files[0].size >  )
-//     // 设置文件并显示弹出层
-//     file.value = files[0]; // 假设只处理第一个文件
-//     sendFileVisible.value = true; // 显示发送文件的弹出层
-//   }
-// };
+
+const selectPerson = (item) => {
+  const content = editor.value.innerText;
+  const lastAtIndex = content.lastIndexOf("@");
+
+  // 生成新的内容
+  const newContent = content.slice(0, lastAtIndex) + "@" + item.userNick + " ";
+
+  // 更新内容
+  editor.value.innerText = newContent;
+
+  // 关闭建议框
+  showSuggestions.value = false;
+
+  // 设置光标位置
+  const newCursorPosition = newContent.length; // 光标位置在新内容的末尾
+  editor.value.focus(); // 重新聚焦输入框
+  // 使用 setSelectionRange 设置光标位置
+  const range = document.createRange();
+  const selection = window.getSelection();
+  range.setStart(editor.value.childNodes[0], newCursorPosition);
+  range.collapse(true);
+  selection.removeAllRanges();
+  selection.addRange(range);
+  if (!callIDList.value.includes(item.userId)) {
+    callIDList.value.push(item.userId);
+  }
+  console.log(callIDList.value,'11112222')
+};
+const userInfo = ref({});
+const fetchUserInfo = async () => {
+  userInfo.value = await getUserInfo(); // 获取用户信息
+};
+fetchUserInfo();
+const filteredUserList = computed(() => {
+  // 过滤用户列表
+  const filteredList = props.groupDetail?.userList.filter((item) => {
+    const name = item.userMarkName || item.userNick;
+    return (
+      userInfo.value.id !== item.userId &&
+      name.toLowerCase().includes(userSearchKey.value.toLowerCase())
+    );
+  });
+
+  // 创建一个新的数组并进行排序
+  const sortedList = [...filteredList].sort((a, b) => {
+    const nameA = (a.userMarkName || a.userNick).toLowerCase();
+    const nameB = (b.userMarkName || b.userNick).toLowerCase();
+
+    // 自定义排序逻辑
+    const orderA = getOrder(nameA);
+    const orderB = getOrder(nameB);
+
+    // 如果两个字符串的顺序相同，则按字母顺序排序
+    if (orderA === orderB) {
+      return nameA.localeCompare(nameB);
+    }
+
+    return orderA - orderB;
+  });
+  // 检查 userInfo.value.id 是否在 deputyMasterIdList 中
+  if (props.groupDetail.groupUserId == userInfo.value.id || props.groupDetail.deputyMasterIdList.length > 0) {
+    const containsId = props.groupDetail.deputyMasterIdList.some(id => id === userInfo.value.id);
+    if (containsId || props.groupDetail.groupUserId == userInfo.value.id) {
+      // 如果包含，推入所有用户数据到数组的第一项
+      sortedList.unshift({
+        userHeadUrl: 'https://objectstorage.ap-singapore-1.oraclecloud.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fim_userdefault.png',
+        userMarkName: '所有人',
+        userNick:'所有人',
+        userId:`isCallAll${nowSession.value.thirdID}`
+      });
+    }
+  }
+  console.log(sortedList)
+  // 返回排序后的列表
+  return sortedList;
+});
+
+// 获取字符的排序顺序
+function getOrder(name) {
+  if (/^[\u4e00-\u9fa5]+/.test(name)) {
+    return 1; // 文字（汉字）
+  } else if (/^[a-zA-Z]/.test(name)) {
+    return 2; // 字母（A-Z）
+  } else if (/^[0-9]/.test(name)) {
+    return 3; // 数字（0-9）
+  } else {
+    return 4; // 其他字符
+  }
+}
 </script>
 <template>
   <div class="editor">
@@ -644,6 +788,44 @@ const handleDragOver = (event) => {
       </ul>
     </div>
     <div class="emoji-shadow" v-if="emojiDisabled" @click="closeEmoji"></div>
+    <!-- <ul v-if="showSuggestions" class="suggestions-list">
+      <li
+        v-for="person in filteredPeople"
+        :key="person.id"
+        @click="selectPerson(person)"
+      >
+        {{ person.name }}
+      </li>
+    </ul> -->
+    <!-- @人的样式 -->
+    <el-dialog
+      v-model="showSuggestions"
+      style="width: 400px; border-radius: 10px"
+      class="send-file-dialog"
+    >
+      <div class="searchUserkey">
+        <el-input
+          v-model="userSearchKey"
+          class="sidebar-top-search"
+          placeholder="搜索"
+        >
+          <template #prefix>
+            <el-icon class="el-input__icon"><search /></el-icon>
+          </template>
+        </el-input>
+      </div>
+      <div class="userListArr">
+        <div
+          v-for="(item, index) in filteredUserList"
+          :key="index"
+          class="userListClass"
+          @click="selectPerson(item)"
+        >
+          <div class="headerImg"><img :src="item.userHeadUrl" alt="" /></div>
+          <div class="userName">{{ item.userMarkName || item.userNick }}</div>
+        </div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 <style scoped lang="less">
@@ -703,6 +885,7 @@ const handleDragOver = (event) => {
     overflow-y: scroll;
     white-space: pre-wrap; /* 保留换行符并自动换行 */
     word-wrap: break-word; /* 长单词换行 */
+    position: relative; /* 使下拉列表相对于编辑器定位 */
     .dynamic-img {
       max-width: 70% !important; /* 确保图片宽度不超过容器宽度 */
       max-height: 70% !important; /* 确保图片高度不超过容器高度 */
@@ -948,5 +1131,50 @@ const handleDragOver = (event) => {
   right: 20px;
   bottom: 10px;
   border-radius: 10px;
+}
+.suggestions-list {
+  border: 1px solid #ccc;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  position: absolute; /* 使下拉列表绝对定位 */
+  background: white; /* 背景颜色 */
+  z-index: 1000; /* 确保下拉列表在其他元素之上 */
+}
+.suggestions-list li {
+  padding: 8px;
+  cursor: pointer;
+}
+.suggestions-list li:hover {
+  background-color: #f0f0f0;
+}
+.userListArr {
+  max-height: 300px;
+  overflow-y: scroll;
+}
+.searchUserkey {
+  margin: 10px 0 20px;
+}
+.userListClass {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+  cursor: pointer; /* 鼠标指针 */
+  .headerImg {
+    width: 30px;
+    height: 30px;
+    margin-right: 10px;
+    flex-shrink: 0;
+    img {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+    }
+  }
+  .userName {
+    white-space: nowrap; /* 不换行 */
+    overflow: hidden; /* 隐藏超出部分 */
+    text-overflow: ellipsis; /* 显示省略号 */
+  }
 }
 </style>

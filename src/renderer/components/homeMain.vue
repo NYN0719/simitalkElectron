@@ -126,12 +126,12 @@ const sessionGG = async () => {
     groupLog.value = getGroupNotice.content?.data;
     try {
       // 获取群详情
-      const groupInfo = await useAsyncData("simpleGroupInfo", reData);
-      // const groupInfo = await useAsyncData("groupGroupInfo", reData);
+      // const groupInfo = await useAsyncData("simpleGroupInfo", reData);
+      const groupInfo = await useAsyncData("groupGroupInfo", reData);
       if (groupInfo.resultCode == 200) {
-        groupDetail.value.groupType = true;
         // 获取群公告列表
-       
+        groupDetail.value = groupInfo.content.groupInfo;
+        groupDetail.value.groupType = true;
         chatHistoryloading.value = false;
       } else {
         // groupDetail.value.groupType = false

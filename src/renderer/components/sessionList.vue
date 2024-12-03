@@ -72,6 +72,10 @@ const filterSession = computed(() => {
     return 0;
   });
 });
+const setDefaultAvatar = (event) =>{
+  event.target.src = '../assets/images/mrPoto.png';
+}
+
 </script>
 <template>
   <div class="sidebar-top">
@@ -99,9 +103,10 @@ const filterSession = computed(() => {
     >
       <div class="img-head">
         <img
-          :src="item.sessionPic || '../assets/images/mrPoto.png'"
+          :src="item.sessionPic"
           alt=""
           fit="cover"
+          @error="setDefaultAvatar"
         />
         <i
           class="session-list-info-unread"
