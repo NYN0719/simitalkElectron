@@ -61,6 +61,9 @@ async function sendQuoteMessage(data) {
             clientMessageContent: aesEncrypt(data.msgID, data.msgContent),
             cryptoVersion: 1,//加密版本
             quoteData: data.messageBody.quoteData,
+            callIdList:JSON.parse(data.messageBody.callIdList),
+            callNameList:JSON.parse(data.messageBody.callNameList)
+
         },
         objectType: 1,
     }

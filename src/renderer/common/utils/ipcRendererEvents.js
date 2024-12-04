@@ -71,6 +71,7 @@ ipcRenderer.on("other-device-login", () => {
 });
 
 function sendMessage(data) {
+  console.log(data,'123231')
   let sendData;
   switch (data.messageType) {
     case 0:
@@ -82,6 +83,10 @@ function sendMessage(data) {
         targetID: data.targetID,
         disturbSetting: data.disturbSetting,
         isTop: data.isTop, //是否置顶
+        messageBody: {
+          callNameList:JSON.stringify(data.messageBody.callNameList),
+          callIdList:JSON.stringify(data.messageBody.callIdList),
+        },
       };
       break;
     case 1:
@@ -149,6 +154,8 @@ function sendMessage(data) {
       };
     // 引用消息
     case 25:
+      console.log('ipcRenderEvents',data)
+      const {callIdList,callNameList,...otherMessageBody} = data.messageBody
       sendData = {
         messageType: data.messageType,
         disturbSetting: data.disturbSetting,
@@ -158,7 +165,9 @@ function sendMessage(data) {
         msgContent: data.msgContent,
         targetID: data.targetID,
         messageBody: {
-          ...data.messageBody,
+          callIdList :JSON.stringify(callIdList),
+          callNameList:JSON.stringify(callNameList),
+          ...otherMessageBody,
         },
       };
       break;
@@ -166,6 +175,7 @@ function sendMessage(data) {
       sendData = data;
       break;
   }
+  console.log('nima de ',sendData)
   ipcRenderer.send("sendMessage", sendData);
 }
 

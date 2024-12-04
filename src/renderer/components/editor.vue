@@ -204,7 +204,10 @@ const sendContent = async () => {
           console.log("1");
           // 发送引用消息
           console.log("messages[i]", messages[i]);
-          sendQuoteMessage(nowSession.value, messages[i]);
+          sendQuoteMessage(nowSession.value, messages[i],{
+            callIdList:callIdList.value,
+            callNameList:callNameList.value
+          });
           quoteObj.value = {}; // 清空引用
         } else {
           const sendData = {
@@ -215,9 +218,10 @@ const sendContent = async () => {
             targetID: nowSession.value.thirdID,
             disturbSetting: nowSession.value.disturbSetting,
             isTop: nowSession.value.isTop, // 是否置顶
-            callIDList:['2584'],
             messageBody: {
               clientMessageId,
+              callIdList:callIdList.value,
+              callNameList:callNameList.value
             },
           };
           sendMessage(sendData);
@@ -244,7 +248,10 @@ const sendContent = async () => {
 
         if (quoteObj.value.ID) {
           // 发送引用消息
-          sendQuoteMessage(nowSession.value, messages[i]);
+          sendQuoteMessage(nowSession.value, messages[i],{
+            callIdList:callIdList.value,
+            callNameList:callNameList.value
+          });
           quoteObj.value = {}; // 清空引用
         } else {
           const sendData = {
@@ -255,9 +262,10 @@ const sendContent = async () => {
             targetID: nowSession.value.thirdID,
             disturbSetting: nowSession.value.disturbSetting,
             isTop: nowSession.value.isTop, // 是否置顶
-            callIDList:['2584'],
             messageBody: {
               clientMessageId,
+              callIdList:callIdList.value,
+              callNameList:callNameList.value
             },
           };
           if (textContent) {
@@ -267,6 +275,8 @@ const sendContent = async () => {
       }
     }
   }
+  callIdList.value = []
+  callNameList.value = []
 };
 
 const parseMessages = (messageContent) => {
@@ -362,6 +372,8 @@ watch(
       editor.value.innerHTML = "";
       editor.value.focus();
       quoteObj.value = {};
+      callIdList.value = []
+      callNameList.value = []
     }
   }
 );
@@ -434,65 +446,81 @@ const handleDragOver = (event) => {
 const showSuggestions = ref(false);
 const filteredPeople = ref([]);
 const userSearchKey = ref("");
-const callIDList = ref([])
+const callIdList = ref([])
+const callNameList = ref([])
 const handleInput = (event) => {
-  if (nowSession.value.thirdType == 0) return;
-  console.log(props.groupDetail);
-  // Clear search keyword
+  // 检查当前会话是否允许提及
+  if (nowSession.value.thirdType === 0) return;
+
+  // 清空搜索关键词
   userSearchKey.value = "";
-  // Get editor content
+
+  // 获取编辑器内容
   const content = editor.value.innerText;
   const lastAtIndex = content.lastIndexOf("@");
-  // Check if it's a delete operation
-    // 检查是否是删除操作
-    if (
+
+  if (content.trim() === "") {
+    callIdList.value = [];
+    callNameList.value = [];
+    showSuggestions.value = false; // 隐藏建议框
+    return;
+  }
+
+  // 检查是否是删除操作
+  if (
     event.inputType === "deleteContentBackward" ||
     event.inputType === "deleteByCut"
   ) {
     if (lastAtIndex !== -1) {
-      // 获取 @ 符号后面的内容
-      const query = content.slice(lastAtIndex);
-      // 如果 @ 符号后面没有内容或只有空格，移除对应的 userId
-      if (query.trim() === "@" || query.trim() === "") {
-        const userIdToRemove = callIDList.value.pop(); // 获取最后一个添加的 userId
-        const index = callIDList.value.indexOf(userIdToRemove);
-        if (index !== -1) {
-          callIDList.value.splice(index, 1); // 从数组中移除 userId
-        }
-      } else {
-        // 如果 @ 符号后面有内容，检查是否删除了名字的一部分
+      // 获取最后一个“@”符号后的内容
+      const query = content.trim().slice(lastAtIndex);
+      
+      // 检查光标位置
+      const selection = window.getSelection();
+      const cursorPosition = selection.anchorOffset; // 获取光标位置
+      const lastMentionEndIndex = lastAtIndex + query.length; // 计算最后一个提及的结束位置
+      
+      // 如果光标在最后一个提及的结束位置
+      if (cursorPosition === lastMentionEndIndex) {
+        // 找到最后一个提及的用户 ID
         const nameEndIndex = query.indexOf(" ");
         const nameToRemove = nameEndIndex === -1 ? query.slice(1) : query.slice(1, nameEndIndex);
-        const userIdToRemove = callIDList.value.find(id => {
-          // 假设 callIDList 中存储的是与名字对应的用户 ID
-          return props.groupDetail.userList.some(person => person.userId === id && 
-            (person.userMarkName.includes(nameToRemove) || person.userNick.includes(nameToRemove)));
-        });
-        if (userIdToRemove) {
-          const index = callIDList.value.indexOf(userIdToRemove);
+        
+        // 找到对应的用户
+        const personToRemove = props.groupDetail.userList.find(person => 
+          person.userMarkName.includes(nameToRemove) || person.userNick.includes(nameToRemove)
+        );
+
+        if (personToRemove) {
+          const userIdToRemove = personToRemove.userId;
+          const index = callIdList.value.indexOf(userIdToRemove);
           if (index !== -1) {
-            callIDList.value.splice(index, 1); // 从数组中移除 userId
+            callIdList.value.splice(index, 1); // 从数组中移除 userId
+            callNameList.value.splice(index, 1); // 从数组中移除对应的名称
           }
         }
       }
     }
-    console.log(callIDList.value,'2233')
+    console.log(callIdList.value, '删除');
+    console.log(callNameList.value, '删除');
     // 不显示建议框
     showSuggestions.value = false;
     return;
   }
-  // If there's an @ symbol, filter the user list
+
+  // 如果有“@”符号，过滤用户列表
   if (lastAtIndex !== -1) {
     const query = content.slice(lastAtIndex + 1);
     filteredPeople.value = props.groupDetail?.userList.filter((person) =>
       person.userMarkName.toLowerCase().includes(query.toLowerCase()) || 
       person.userNick.toLowerCase().includes(query.toLowerCase())
     );
-    showSuggestions.value = filteredPeople.value.length > 0;
+    showSuggestions.value = filteredPeople.value.length > 0; // 根据过滤结果显示或隐藏建议
   } else {
-    showSuggestions.value = false;
+    showSuggestions.value = false; // 如果没有“@”，则隐藏建议
   }
 };
+
 
 
 const selectPerson = (item) => {
@@ -518,10 +546,10 @@ const selectPerson = (item) => {
   range.collapse(true);
   selection.removeAllRanges();
   selection.addRange(range);
-  if (!callIDList.value.includes(item.userId)) {
-    callIDList.value.push(item.userId);
-  }
-  console.log(callIDList.value,'11112222')
+  callIdList.value.push(item.userId);
+  callNameList.value.push(item.userNick);
+  console.log(callIdList.value,'11112222')
+  console.log(callNameList.value,'22333')
 };
 const userInfo = ref({});
 const fetchUserInfo = async () => {
@@ -531,10 +559,10 @@ fetchUserInfo();
 const filteredUserList = computed(() => {
   // 过滤用户列表
   const filteredList = props.groupDetail?.userList.filter((item) => {
-    const name = item.userMarkName || item.userNick;
     return (
       userInfo.value.id !== item.userId &&
-      name.toLowerCase().includes(userSearchKey.value.toLowerCase())
+      (item.userMarkName.toLowerCase().includes(userSearchKey.value.toLowerCase()) || 
+      item.userNick.toLowerCase().includes(userSearchKey.value.toLowerCase()))
     );
   });
 

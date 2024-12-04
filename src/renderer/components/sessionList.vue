@@ -122,7 +122,7 @@ const setDefaultAvatar = (event) =>{
           }}</span>
         </p>
         <div class="sessionMsg">
-          <p class="session-list-msg">{{ item.sessionContent }}</p>
+          <p class="session-list-msg"><span style="color: red;" v-if="item.thirdType == 1 && item.unreadNum>0">[有人@我]</span>{{ item.sessionContent }}</p>
           <div class="miandarao" v-if="item.disturbSetting == 1">
             <img src="../assets/images/miandarao.png" alt="" />
           </div>

@@ -22,21 +22,23 @@ export default function useQuote() {
         return ref(chatStore.quoteContent).value;
     });
 
-    function sendQuoteMessage(nowSession, message) {
-        console.log('---message---',message)
+    function sendQuoteMessage(nowSession, message,{callIdList,callNameList}) {
         const data = {
             chartType: nowSession.thirdType,
             msgType: 25,
             nowSession,
             quoteObj: quoteObj.value,
             // 引用上的文字内容
-            msgContent: message.content
+            msgContent: message.content,
+            callIdList:callIdList,
+            callNameList:callNameList
         }
         //实例化
         const  messageManager  =  new MessageManager()
         //获取消息
         const  sendmessage  =  messageManager.getMessage(data)
         //发送消息
+        console.log('sendmessage',sendmessage)
         messageManager.sendMessage(sendmessage)
     }
     watch(

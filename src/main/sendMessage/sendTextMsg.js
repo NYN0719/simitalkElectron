@@ -80,14 +80,13 @@ async function sendTextMsg(data) {
       msgTime: timestamp,
       //文本消息内容
       msgContent: data.msgContent,
-      callIDList: JSON.stringify([]),
+      callIDList:[],
     }
     const insertGroupChatToTableResult = await insertGroupChatToTable(data.targetID, msgData)
     if (insertGroupChatToTableResult.type === 1) {
       //入库成功 渲染页面
       notifyRenderer('renderChatPage', { targetID: data.targetID })
     }
-
     const socketMsg = {
       sendUserId: userInfo.id,
       objectType: 1,
@@ -98,6 +97,8 @@ async function sendTextMsg(data) {
         cryptoVersion: 1,
         clientMessageId: data.msgID,
         clientMessageContent: aesEncrypt(data.msgID, data.msgContent), // 加密后的文本
+        callNameList:JSON.parse(data.messageBody.callNameList),
+        callIdList:JSON.parse(data.messageBody.callIdList),
       }
     }
     sendMsg(socketMsg)

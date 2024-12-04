@@ -92,7 +92,9 @@ class QuoteMsg extends BaseMsg {
         const messageBody = this.getMessageBody(data)
         this.messageBody = {
             ...this.messageBody,
-            ...messageBody
+            ...messageBody,
+            callIdList:data.callIdList,
+            callNameList:data.callNameList
         }
     }
     // 获取messageBody 的内容
@@ -171,6 +173,7 @@ class QuoteMsg extends BaseMsg {
         }
         const messageBody = {
             clientMessageContent: msgContent,
+
             quoteData: JSON.stringify(quoteData),
             cryptoVersion: 1
         }
