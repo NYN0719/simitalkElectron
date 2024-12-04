@@ -98,6 +98,8 @@ async function createGroupTables(event, groupList) {
 function sendRefreshToken(data) {
   return new Promise((resolve, reject) => {
     notifyRenderer('refreshToken', {})
+    //删除 refreshTokenResult 监听
+    ipcMain.removeAllListeners('refreshTokenResult')
     ipcMain.on('refreshTokenResult', (event, args) => {
       resolve(args)
     })

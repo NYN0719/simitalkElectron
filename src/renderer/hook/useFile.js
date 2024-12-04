@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-12-03 17:54:05
+ * @LastEditTime: 2024-12-03 18:36:57
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -13,9 +13,10 @@ import {
   insertFileChatSync,
 } from "@/common/utils/ipcRendererEvents";
 import { useChatStore } from "@/store/pinia";
-import { uploadFile } from "@/api";
+// import { uploadFile } from "@/api";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import { formatBytes } from "@/common/utils";
+import { uploadFile, cancleUploadFile } from "@/common/utils/ipcRender/ipcRenderFile"
 // import { ElMessage } from "element-plus";
 
 
@@ -72,15 +73,16 @@ export default function useFile() {
     }
     try {
       // let userUploadFileObj = await uploadFile(file.value, updateProgress);
-      if (userUploadFileObj.resultCode === "200") {
-        fileData.messageBody.uploadState = 2;
-        fileData.msgState = 2;
-        fileData.messageBody.fileUrlCdn = userUploadFileObj.content.fileUrl;
-        sendMessage(fileData);
-      } else {
-        fileData.msgState = 3
-        await insertFileChatSync(fileData);
-      }
+      uploadFile(file.value.id);
+      // if (userUploadFileObj.resultCode === "200") {
+      //   fileData.messageBody.uploadState = 2;
+      //   fileData.msgState = 2;
+      //   fileData.messageBody.fileUrlCdn = userUploadFileObj.content.fileUrl;
+      //   sendMessage(fileData);
+      // } else {
+      //   fileData.msgState = 3
+      //   await insertFileChatSync(fileData);
+      // }
     } catch (error) {
       fileData.msgState = 3;
       await insertFileChatSync(fileData);
@@ -112,6 +114,7 @@ export default function useFile() {
     const data = await window.api.openFileDialog()
     file.value.name = data.fileName
     file.value.size = data.fileSizeInBytes
+    file.value.id = data.id
     sendFileVisible.value = true;
   };
 

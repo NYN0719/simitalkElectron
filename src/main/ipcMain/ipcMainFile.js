@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-03 18:18:30
+ * @LastEditTime: 2024-12-03 18:56:02
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -11,7 +11,7 @@ import * as path from 'node:path';
 import { updateFileChat } from '../sendMessage/sendFileMsg'
 import { ipcMain, dialog } from 'electron'
 import { myWindow } from '../index'
-import { processFileInSlices, createUploadChatFileAuthenticationInfo, getFileInfo } from '../file/index'
+import { processFileInSlices, createUploadChatFileAuthenticationInfo, getFileInfo, readAndUploadFile } from '../file/index'
 
 
 /**
@@ -31,13 +31,12 @@ ipcMain.on('updateFileChat', (event, arg) => {
 
 ipcMain.handle('open-file-dialog', async (event, options) => {
   const result = await dialog.showOpenDialog(myWindow, options);
-  console.log('result', result)
   if (!result.canceled) {
     const path = result.filePaths[0]; // 返回选择的第一个文件路径
     // const data = await getFileInfoAsync(path)
     let data = await getFileInfo(path)
     // 获取当前时间戳
-    data.timestamp = new Date().getTime();
+    data.id = new Date().getTime();
     // processFileInSlices(path, 1024 * 1024); // 1MB 切片
     uploadAndCancleHanlder(data)
     return data
@@ -46,22 +45,28 @@ ipcMain.handle('open-file-dialog', async (event, options) => {
 });
 
 async function uploadAndCancleHanlder(data) {
-  const { timestamp } = data;
-  ipcMain.on(`upload-file-${timestamp}`, async (event) => {
+  const { id } = data;
+  ipcMain.on(`upload-file-${id}`, async (event) => {
     try {
       const authInfo = await createUploadChatFileAuthenticationInfo({ fileName: data.fileName, contentLength: data.fileSizeInBytes })
+      console.log('authInfo',authInfo)
       if (authInfo.resultCode === '200') {
         const { headers, url } = authInfo.content
+        await readAndUploadFile({ headers, url, ...data })
       }
+
     } catch (error) {
+      //移除监听
+      ipcMain.removeAllListeners(`upload-file-${id}`)
+      ipcMain.removeAllListeners(`cancle-upload-file-${id}`)
       console.log(error)
     }
   })
   //取消上传
-  ipcMain.on(`cancle-upload-file-${timestamp}`, async (event, data) => {
+  ipcMain.on(`cancle-upload-file-${id}`, async (event, data) => {
     //移除ipc监听
-    ipcMain.removeAllListeners(`upload-file-${timestamp}`)
-    ipcMain.removeAllListeners(`cancle-upload-file-${timestamp}`)
+    ipcMain.removeAllListeners(`upload-file-${id}`)
+    ipcMain.removeAllListeners(`cancle-upload-file-${id}`)
   })
 }
 //读取文件信息

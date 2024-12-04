@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-02 16:01:06
- * @LastEditTime: 2024-12-03 17:14:34
+ * @LastEditTime: 2024-12-04 10:58:42
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/index.js
@@ -32,9 +32,9 @@ $axios.interceptors.response.use(
 )
 
 async function resFetchParam(params, args) {
-    console.log('params',params,args)
+    console.log('params', params, args)
     let newArgs = Object.assign({}, args)
-    const header = getHeader(args,'api')
+    const header = getHeader(args, 'api')
     function handleParams() {
         const formData = new FormData()
         for (let i in newArgs) {
@@ -71,7 +71,6 @@ async function resFetchParam(params, args) {
 export function useAsyncData(type, args) {
     return new Promise(async (resolve, reject) => {
         const resFetch = await resFetchParam(Object.assign({}, fetchObj[type]), args)
-        console.log('resFetch', resFetch)
         $axios(resFetch)
             .then(res => {
                 resolve(res.data)
@@ -79,5 +78,24 @@ export function useAsyncData(type, args) {
             .catch(e => {
                 reject(e.message)
             })
+    })
+}
+
+export function uploadOracleAddProgress(data) {
+    const { arrayBuffer, url, headers } = data
+    console.log('url', url)
+    console.log('headers', headers)
+    console.log('headers.date',headers[1].date)
+    return axios({
+        method: 'put',
+        url,
+        data: arrayBuffer,
+        headers: { authorization: headers[0].authorization, date: headers[1].date },
+        timeout: 60 * 60000,
+        onUploadProgress: (progressEvent) => {
+            console.log('嘻嘻')
+            let num = ((progressEvent.loaded / progressEvent.total) * 100) | 0 //百分比
+            console.log('num', num)
+        },
     })
 }
