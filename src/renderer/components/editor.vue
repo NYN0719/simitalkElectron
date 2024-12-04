@@ -289,6 +289,7 @@ const sendContent = async () => {
   }
   callIdList.value = [];
   callNameList.value = [];
+  callList = [];
 };
 
 const parseMessages = (messageContent) => {
@@ -386,6 +387,7 @@ watch(
       quoteObj.value = {};
       callIdList.value = [];
       callNameList.value = [];
+      callList = [];
     }
   }
 );
@@ -460,6 +462,7 @@ const filteredPeople = ref([]);
 const userSearchKey = ref("");
 const callIdList = ref([]);
 const callNameList = ref([]);
+let callList = [];
 const handleInput = (event) => {
   // 检查当前会话是否允许提及
   if (nowSession.value.thirdType === 0) return;
@@ -472,8 +475,9 @@ const handleInput = (event) => {
   const lastAtIndex = content.lastIndexOf("@");
 
   if (content.trim() === "") {
-    callIdList.value = [];
+    callList = [];
     callNameList.value = [];
+    callIdList.value = [];
     showSuggestions.value = false; // 隐藏建议框
     return;
   }
@@ -483,41 +487,53 @@ const handleInput = (event) => {
     event.inputType === "deleteContentBackward" ||
     event.inputType === "deleteByCut"
   ) {
-    if (lastAtIndex !== -1) {
-      // 获取最后一个“@”符号后的内容
-      const query = content.trim().slice(lastAtIndex);
-
-      // 检查光标位置
-      const selection = window.getSelection();
-      const cursorPosition = selection.anchorOffset; // 获取光标位置
-      const lastMentionEndIndex = lastAtIndex + query.length; // 计算最后一个提及的结束位置
-
-      // 如果光标在最后一个提及的结束位置
-      if (cursorPosition === lastMentionEndIndex) {
-        // 找到最后一个提及的用户 ID
-        const nameEndIndex = query.indexOf(" ");
-        const nameToRemove =
-          nameEndIndex === -1 ? query.slice(1) : query.slice(1, nameEndIndex);
-
-        // 找到对应的用户
-        const personToRemove = props.groupDetail.userList.find(
-          (person) =>
-            person.userMarkName.includes(nameToRemove) ||
-            person.userNick.includes(nameToRemove)
-        );
-
-        if (personToRemove) {
-          const userIdToRemove = personToRemove.userId;
-          const index = callIdList.value.indexOf(userIdToRemove);
-          if (index !== -1) {
-            callIdList.value.splice(index, 1); // 从数组中移除 userId
-            callNameList.value.splice(index, 1); // 从数组中移除对应的名称
-          }
-        }
+    let newCallList = [];
+    for (var i = 0; i < callList.length; i++) {
+      const item = callList[i];
+      const content = editor.value.innerText;
+      if (content.includes(item.userNick)) {
+        newCallList.push(item);
       }
     }
-    console.log(callIdList.value, "删除");
-    console.log(callNameList.value, "删除");
+    callList = newCallList;
+    console.log("newCallList", newCallList);
+    console.log("callList", callList);
+    // if (lastAtIndex !== -1) {
+    //   // 获取最后一个“@”符号后的内容
+    //   const query = content.trim().slice(lastAtIndex);
+
+    //   // 检查光标位置
+    //   const selection = window.getSelection();
+    //   const cursorPosition = selection.anchorOffset; // 获取光标位置
+    //   const lastMentionEndIndex = lastAtIndex + query.length; // 计算最后一个提及的结束位置
+
+    //   // 如果光标在最后一个提及的结束位置
+    //   if (cursorPosition === lastMentionEndIndex) {
+    //     // 找到最后一个提及的用户 ID
+    //     const nameEndIndex = query.indexOf(" ");
+    //     const nameToRemove =
+    //       nameEndIndex === -1 ? query.slice(1) : query.slice(1, nameEndIndex);
+
+    //     // 找到对应的用户
+    //     const personToRemove = props.groupDetail.userList.find(
+    //       (person) =>
+    //         person.userMarkName.includes(nameToRemove) ||
+    //         person.userNick.includes(nameToRemove)
+    //     );
+
+    //     if (personToRemove) {
+    //       const userIdToRemove = personToRemove.userId;
+    //       const index = callIdList.value.indexOf(userIdToRemove);
+    //       if (index !== -1) {
+    //         callIdList.value.splice(index, 1); // 从数组中移除 userId
+    //         callNameList.value.splice(index, 1); // 从数组中移除对应的名称
+    //       }
+    //     }
+    //   }
+    // }
+
+    // console.log(callIdList.value, "删除");
+    // console.log(callNameList.value, "删除");
     // 不显示建议框
     showSuggestions.value = false;
     return;
@@ -560,6 +576,7 @@ const selectPerson = (item) => {
   range.collapse(true);
   selection.removeAllRanges();
   selection.addRange(range);
+  callList.push(item);
   callIdList.value.push(item.userId);
   callNameList.value.push(item.userNick);
   console.log(callIdList.value, "11112222");
