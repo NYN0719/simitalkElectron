@@ -7,6 +7,7 @@ export const useChatStore = defineStore({
   id: "SimiTalk",
   state: () => ({
     sessionStateSet: new Set(),
+    sessionCallIds: new Set(),
     sessionList: [],
     chatList: [],
     nowSession: {}, //当前选择的会话
@@ -21,7 +22,7 @@ export const useChatStore = defineStore({
     chatItem: {}, //聊天框右键时选中的聊天记录
     friendRequestNum: 0, //好友请求数量
     historyEmoji: [], //历史表情
-    withdrawText: "", //重新编辑内容 
+    withdrawText: "", //重新编辑内容
     userInfoCard: {
       //用户信息卡片
       show: false, //是否展示
@@ -38,6 +39,7 @@ export const useChatStore = defineStore({
     quoteContent: {}, // 引用消息
     forwardTxt: {}, // 转发消息
     userInfo: {}, // 用户信息
+    callListArr: [], // 存储艾特人的信息
   }),
   getters: {
     unreadNumber() {
@@ -51,9 +53,9 @@ export const useChatStore = defineStore({
   },
   actions: {
     setSessionState() {
-      this.sessionList.forEach(item => {
-        this.sessionStateSet.add(item.thirdID)
-      })
+      this.sessionList.forEach((item) => {
+        this.sessionStateSet.add(item.thirdID);
+      });
     },
     setSessionList(list) {
       list.forEach((ele) => {
@@ -62,7 +64,13 @@ export const useChatStore = defineStore({
             .replace(/\*\\n/g, "")
             .replace(/<br\s*\/?>/gi, "");
         }
+        if (ele.thirdType == 1) {
+          if (ele.isCallShow) {
+            this.sessionCallIds.add(ele.thirdID);
+          }
+        }
       });
+      console.log(list,'123')
       this.sessionList = list;
     },
     //
@@ -70,25 +78,25 @@ export const useChatStore = defineStore({
       const { thirdID, thirdType } = this.nowSession;
       // const filterArray = this.sessionState.filter((item) => item.key === thirdID);
       let netChange = false;
-      if(this.sessionStateSet.has(thirdID)) {
+      if (this.sessionStateSet.has(thirdID)) {
         netChange = true;
-        this.sessionStateSet.delete(thirdID)
+        this.sessionStateSet.delete(thirdID);
       }
-      console.log(this.sessionStateSet)
+      console.log(this.sessionStateSet);
 
       // 私聊
       if (thirdType === 0) {
         // 获取聊天记录
         return await getChat({ thirdID, netChange });
       } else if (thirdType === 1) {
-        return await getGroupChat({ thirdID, netChange })
+        return await getGroupChat({ thirdID, netChange });
       }
     },
     async setChatList(data) {
       const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
       if (data.thirdID === thirdID) {
         const list = await this.mergeChatList(data); // 合并消息
-        console.log('chatList', list)
+        console.log("chatList", list);
         if (list && list.length) {
           // 如果返回的消息类型🈶换行需把*\n转为换行标签
           const msgMap = new Map();
@@ -133,7 +141,7 @@ export const useChatStore = defineStore({
           });
           this.chatList = list;
         } else {
-          this.chatList = []
+          this.chatList = [];
         }
       } else {
         return [];
@@ -207,6 +215,13 @@ export const useChatStore = defineStore({
     // 退出登录后回显账号
     setUserInfo(msg) {
       this.userInfo = msg;
+    },
+    clearsessionCallIds(id){
+      this.sessionCallIds.delete(id)
+    },
+    setCallListArr(arr) {
+      this.callListArr = arr;
+      console.log(arr);
     },
   },
 });

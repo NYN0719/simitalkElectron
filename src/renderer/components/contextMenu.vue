@@ -289,7 +289,6 @@ onBeforeUnmount(() => {
           v-if="
             chatItemObj.msgBelong === 0 &&
             showRevoke &&
-            chatItemObj.msgType == 5 &&
             chatItemObj.msgState == 2
           "
         >

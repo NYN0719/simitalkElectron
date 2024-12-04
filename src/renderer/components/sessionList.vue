@@ -13,6 +13,9 @@ const chatStore = useChatStore();
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
 });
+const sessionCallIds = computed(() => {
+  return ref(chatStore.sessionCallIds).value;
+});
 const sessionList = computed(() => {
   return ref(chatStore.sessionList).value;
 });
@@ -31,7 +34,8 @@ const selectSession = async (items) => {
   const now = Date.now();
   if (now - lastSelectedTime.value > 300) {
     // 300ms 允许的点击间隔
-    if (selectedThirdID.value !== items.thirdID) { // 检查是否为同一项
+    if (selectedThirdID.value !== items.thirdID) {
+      // 检查是否为同一项
       lastSelectedTime.value = now; // 更新上次选择时间
       selectedThirdID.value = items.thirdID; // 更新已选择的项
       // 执行请求
@@ -45,6 +49,7 @@ const selectSession = async (items) => {
         chatStore.setNowGroup(nowGroup);
       }
       chatStore.setChatList({ thirdID: items.thirdID });
+      chatStore.clearsessionCallIds(items.thirdID)
       emit("getList");
     }
   }
@@ -72,10 +77,9 @@ const filterSession = computed(() => {
     return 0;
   });
 });
-const setDefaultAvatar = (event) =>{
-  event.target.src = '../assets/images/mrPoto.png';
-}
-
+const setDefaultAvatar = (event) => {
+  event.target.src = "../assets/images/mrPoto.png";
+};
 </script>
 <template>
   <div class="sidebar-top">
@@ -122,7 +126,12 @@ const setDefaultAvatar = (event) =>{
           }}</span>
         </p>
         <div class="sessionMsg">
-          <p class="session-list-msg"><span style="color: red;" v-if="item.thirdType == 1 && item.unreadNum>0">[有人@我]</span>{{ item.sessionContent }}</p>
+          <p class="session-list-msg">
+            <span style="color: red" v-if="sessionCallIds.has(item.thirdID)"
+              >[有人@我]</span
+            >
+            {{ item.sessionContent }}
+          </p>
           <div class="miandarao" v-if="item.disturbSetting == 1">
             <img src="../assets/images/miandarao.png" alt="" />
           </div>

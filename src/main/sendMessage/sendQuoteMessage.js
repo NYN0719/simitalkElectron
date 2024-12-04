@@ -134,7 +134,8 @@ async function insertChart(data) {
         msgTime: timestamp,
         msgContent: JSON.stringify({
             text: data.msgContent,
-            quoteData: JSON.parse(data.messageBody.quoteData)
+            quoteData: JSON.parse(data.messageBody.quoteData),
+            callIdList:JSON.parse(data.messageBody.callIdList),
         }),
     }
 

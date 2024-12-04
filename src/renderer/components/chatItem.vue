@@ -5,7 +5,7 @@ import {
   watch,
   nextTick,
   onMounted,
-  onBeforeUnmount
+  onBeforeUnmount,
 } from "vue";
 import useNowSession from "@/hook/useNowSeesion";
 import { useChatStore } from "@/store/pinia";
@@ -27,6 +27,7 @@ const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
 const percentage = ref(0);
 import { useOnline } from "@vueuse/core";
+import { fa } from "element-plus/es/locales.mjs";
 const online = useOnline();
 const colors = [
   { color: "#f56c6c", percentage: 25 },
@@ -227,9 +228,9 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   const item = {
-      fileName: props.chatItem.fileName,
-      fileURL: props.chatItem.fileURL,
-    };
+    fileName: props.chatItem.fileName,
+    fileURL: props.chatItem.fileURL,
+  };
   // 清理事件监听器
   ipcRenderer.removeAllListeners(`downloadProgress-${props.chatItem.fileName}`);
 });
@@ -237,11 +238,12 @@ onBeforeUnmount(() => {
 const reEdit = (withdrawText) => {
   chatStore.setWithdrawText(withdrawText);
 };
+const isLongPress = ref(false);
+const longPressTimeout = ref(null);
+
 const showCard = async (event, id) => {
+  console.log('我点击啦')
   const userInfo = await getUserInfo();
-  // if (userInfo.id === id) {
-  //   return false;
-  // }
   const friendListObj = await getState("fiendList");
   const friend = friendListObj
     .flatMap((friend) => friend.data)
@@ -277,6 +279,28 @@ const showCard = async (event, id) => {
       chatStore.setUserInfoCard(userInfoCardObj);
     }
   }
+};
+const arr = ref([]); // 使用响应式数组
+const startLongPress = async (chatItem) => {
+  const userInfo = await getUserInfo();
+  isLongPress.value = false; // 重置长按状态
+  longPressTimeout.value = setTimeout(() => {
+    isLongPress.value = true;
+   if(chatItem.senderID !== userInfo.id){
+    arr.value.push(chatItem)
+    chatStore.setCallListArr(arr.value)
+   }
+  }, 1000); // 1000ms 作为长按的阈值
+};
+
+const stopLongPress = (event,item) => {
+  if(!isLongPress.value){
+    showCard(event,item)
+  }else{
+    clearTimeout(longPressTimeout.value);
+    isLongPress.value = false; // 重置状态
+  }
+
 };
 const showImg = (url) => {
   //打开文件
@@ -380,20 +404,20 @@ const setDuration = () => {
   }
 };
 const videoModel = ref(false);
-const prviewVideo = ref('')
+const prviewVideo = ref("");
 const toggleFullscreen = () => {
   videoModel.value = true; // 打开弹框
-  if(props.chatItem.msgType == 25 ){
-    prviewVideo.value = JSON.parse(props.chatItem.qutamsg).fileURL
-    console.log(JSON.parse(props.chatItem.qutamsg),'111')
-  }else{
-    prviewVideo.value =  props.chatItem.fileURL
+  if (props.chatItem.msgType == 25) {
+    prviewVideo.value = JSON.parse(props.chatItem.qutamsg).fileURL;
+    console.log(JSON.parse(props.chatItem.qutamsg), "111");
+  } else {
+    prviewVideo.value = props.chatItem.fileURL;
     nextTick(() => {
-    if (videoPlayer.value) {
-      videoPlayer.value.play(); // 自动播放
-      isPlaying.value = true; // 更新播放状态
-    }
-  });
+      if (videoPlayer.value) {
+        videoPlayer.value.play(); // 自动播放
+        isPlaying.value = true; // 更新播放状态
+      }
+    });
   }
 };
 
@@ -411,10 +435,9 @@ const playVideo = () => {
     isPlaying.value = true; // Update playing state
   }
 };
-const qutaVoiceClick = ()=>{
-  videoModel.value = true
-
-}
+const qutaVoiceClick = () => {
+  videoModel.value = true;
+};
 </script>
 <template>
   <div class="chat-item-box">
@@ -446,8 +469,13 @@ const qutaVoiceClick = ()=>{
         chatItem.msgType !== 9 && chatItem.msgContent && chatItem.msgType !== 11
       "
     >
-      <div class="avatar" @click="showCard($event, chatItem.senderID)">
-        <img :src="chatItem.avatar" alt="" />
+      <div class="avatar">
+        <img
+          :src="chatItem.avatar"
+          alt=""
+          @mousedown="startLongPress(chatItem)"
+          @mouseup="stopLongPress($event, chatItem.senderID)"
+        />
       </div>
       <div class="content">
         <!-- 如果是自己发送的名片背景色为白色 -->
@@ -558,26 +586,25 @@ const qutaVoiceClick = ()=>{
                 style="width: 100%"
               ></video>
               <div class="playClass"></div>
-              
             </div>
             <el-dialog
-                v-model="videoModel"
-                width="500"
-                center
-                style="border-radius: 8px"
-                @open="playVideo"
-              >
-                <video
-                  v-if="videoModel"
-                  controls
-                  ref="videoPlayer"
-                  class="content-video1"
-                  :src="prviewVideo"
-                  @loadedmetadata="setDuration"
-                  @timeupdate="updateProgress"
-                  style="width: 500px; height: 600px"
-                ></video>
-              </el-dialog>
+              v-model="videoModel"
+              width="500"
+              center
+              style="border-radius: 8px"
+              @open="playVideo"
+            >
+              <video
+                v-if="videoModel"
+                controls
+                ref="videoPlayer"
+                class="content-video1"
+                :src="prviewVideo"
+                @loadedmetadata="setDuration"
+                @timeupdate="updateProgress"
+                style="width: 500px; height: 600px"
+              ></video>
+            </el-dialog>
             <!-- 文件消息 -->
             <div
               class="content-file"
@@ -938,7 +965,9 @@ const qutaVoiceClick = ()=>{
             <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
               <el-image
                 :src="JSON.parse(chatItem.qutamsg).picOriginalURL"
-                :preview-src-list="[JSON.parse(chatItem.qutamsg).picOriginalURL]"
+                :preview-src-list="[
+                  JSON.parse(chatItem.qutamsg).picOriginalURL,
+                ]"
                 :hide-on-click-modal="true"
                 fit="cover"
                 class="content-img"
@@ -958,7 +987,11 @@ const qutaVoiceClick = ()=>{
             <div>
               {{ `${parsedData.quoteData?.user.name}： ` }}
             </div>
-            <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" @click="toggleFullscreen" class="qutavideoItem">
+            <div
+              v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
+              @click="toggleFullscreen"
+              class="qutavideoItem"
+            >
               <video
                 :src="JSON.parse(chatItem.qutamsg)?.fileURL"
                 style="width: 100px; height: 100px"
@@ -971,7 +1004,8 @@ const qutaVoiceClick = ()=>{
           </div>
           <!-- 语音 -->
           <div
-            class="qutedata" @click=""
+            class="qutedata"
+            @click=""
             v-else-if="parsedData.quoteData?.messageType == 2"
           >
             <div>
@@ -1593,7 +1627,7 @@ pre {
 .no-background {
   background: none;
 }
-.qutavideoItem{
+.qutavideoItem {
   position: relative;
 }
 </style>

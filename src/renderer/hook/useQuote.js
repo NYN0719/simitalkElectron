@@ -22,6 +22,7 @@ export default function useQuote() {
         return ref(chatStore.quoteContent).value;
     });
 
+
     function sendQuoteMessage(nowSession, message,{callIdList,callNameList}) {
         const data = {
             chartType: nowSession.thirdType,
@@ -51,6 +52,7 @@ export default function useQuote() {
             quoteObj.value = newText;
         }
     );
+    
 
     //返回数据
     return {
