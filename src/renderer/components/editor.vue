@@ -2,7 +2,6 @@
 import { ref, computed, getCurrentInstance, watch, nextTick } from "vue";
 import {
   sendMessage,
-  insertFileChatSync,
 } from "@/common/utils/ipcRendererEvents";
 import { insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";

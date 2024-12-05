@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-12-03 18:36:57
+ * @LastEditTime: 2024-12-05 11:13:11
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -10,14 +10,12 @@
 import { ref, computed, getCurrentInstance } from "vue";
 import {
   sendMessage,
-  insertFileChatSync,
 } from "@/common/utils/ipcRendererEvents";
+import { insertChatSync } from "@/common/utils/ipcRender/ipcRenderChat"
 import { useChatStore } from "@/store/pinia";
-// import { uploadFile } from "@/api";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import { formatBytes } from "@/common/utils";
 import { uploadFile, cancleUploadFile } from "@/common/utils/ipcRender/ipcRenderFile"
-// import { ElMessage } from "element-plus";
 
 
 export default function useFile() {
@@ -32,7 +30,8 @@ export default function useFile() {
   const nowSession = computed(() => {
     return ref(chatStore.nowSession).value;
   });
-  //发送文件
+  const clientMessageId = messageIdGenerator();
+  // 选择文件并且发送
   const selectAndSendFile = async () => {
     if (fileMessage.value) {
       const sendData = {
@@ -44,7 +43,6 @@ export default function useFile() {
       sendMessage(sendData);
     }
     //文件消息入库
-    const clientMessageId = messageIdGenerator();
     const fileData = {
       messageType: 5,
       chartType: nowSession.value.thirdType,
@@ -63,17 +61,17 @@ export default function useFile() {
         uploadState: 1
       },
     };
-    await insertFileChatSync(fileData);
+    await insertChatSync(fileData);
     //更新聊天列表
     chatStore.setChatList({ thirdId: nowSession.value.thirdID })
     sendFileVisible.value = false;
     //上传文件并发送socket消息
-    if (fileInput.value) {
-      fileInput.value.value = null;
-    }
+    // if (fileInput.value) {
+    //   fileInput.value.value = null;
+    // }
     try {
       // let userUploadFileObj = await uploadFile(file.value, updateProgress);
-      uploadFile(file.value.id);
+      uploadFile({ id: file.value.id, messageId: clientMessageId, thirdId: nowSession.value.thirdID, thirdType: nowSession.value.thirdType });
       // if (userUploadFileObj.resultCode === "200") {
       //   fileData.messageBody.uploadState = 2;
       //   fileData.msgState = 2;
@@ -85,7 +83,7 @@ export default function useFile() {
       // }
     } catch (error) {
       fileData.msgState = 3;
-      await insertFileChatSync(fileData);
+      await insertChatSync(fileData);
     }
     fileMessage.value = "";
     // file.value = null;
@@ -196,7 +194,7 @@ export default function useFile() {
   return {
     sendFileVisible,
     file,
-    fileInput,
+    // fileInput,
     fileMessage,
     progress,
     selectAndSendFile,

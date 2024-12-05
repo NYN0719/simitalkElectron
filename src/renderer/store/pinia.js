@@ -1,7 +1,6 @@
 // store.js
 import { defineStore } from "pinia";
-import { getChat } from "@/common/utils/ipcRender/ipcRenderChat";
-import { getGroupChat } from "@/common/utils/ipcRender/ipcRenderGroupChat";
+import { getChat,getGroupChat } from "@/common/utils/ipcRender/ipcRenderChat";
 
 export const useChatStore = defineStore({
   id: "SimiTalk",

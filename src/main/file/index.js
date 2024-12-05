@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-03 16:14:36
- * @LastEditTime: 2024-12-04 10:57:34
+ * @LastEditTime: 2024-12-05 10:15:29
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/index.js
@@ -55,6 +55,11 @@ export async function readAndUploadFile(data) {
         let fileData = await fs.readFile(filePath);
         // fileData = bufferToBinaryString(fileData);
         const result = await uploadOracleAddProgress({ ...data, arrayBuffer: fileData })
+        if(result.status == 200){
+
+        }else {
+            
+        }
 
     } catch (error) {
         console.log('readAndUploadFile error', error)

@@ -16,7 +16,6 @@ import { initDB, closeDB } from './SQLite/SQLiteUtils'
 import './ipcMain/ipcMainGroupUser'
 import './ipcMain/ipcMainImg'
 import './ipcMain/ipcMainFile'
-import './ipcMain/ipcMainGroupChat'
 import './ipcMain/ipcMainChat'
 // import sendAddFriend from './sendMessage/sendAddFriend'
 function notifyRenderer(methodName, data) {

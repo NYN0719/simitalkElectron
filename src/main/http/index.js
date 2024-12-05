@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-02 16:01:06
- * @LastEditTime: 2024-12-04 10:58:42
+ * @LastEditTime: 2024-12-05 10:10:25
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/index.js
@@ -84,8 +84,6 @@ export function useAsyncData(type, args) {
 export function uploadOracleAddProgress(data) {
     const { arrayBuffer, url, headers } = data
     console.log('url', url)
-    console.log('headers', headers)
-    console.log('headers.date',headers[1].date)
     return axios({
         method: 'put',
         url,
@@ -93,7 +91,6 @@ export function uploadOracleAddProgress(data) {
         headers: { authorization: headers[0].authorization, date: headers[1].date },
         timeout: 60 * 60000,
         onUploadProgress: (progressEvent) => {
-            console.log('嘻嘻')
             let num = ((progressEvent.loaded / progressEvent.total) * 100) | 0 //百分比
             console.log('num', num)
         },

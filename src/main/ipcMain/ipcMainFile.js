@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-03 18:56:02
+ * @LastEditTime: 2024-12-05 10:29:02
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -12,6 +12,7 @@ import { updateFileChat } from '../sendMessage/sendFileMsg'
 import { ipcMain, dialog } from 'electron'
 import { myWindow } from '../index'
 import { processFileInSlices, createUploadChatFileAuthenticationInfo, getFileInfo, readAndUploadFile } from '../file/index'
+
 
 
 /**
@@ -46,13 +47,16 @@ ipcMain.handle('open-file-dialog', async (event, options) => {
 
 async function uploadAndCancleHanlder(data) {
   const { id } = data;
-  ipcMain.on(`upload-file-${id}`, async (event) => {
+  ipcMain.on(`upload-file-${id}`, async (event,arg) => {
+    console.log('upload-file',arg)
     try {
       const authInfo = await createUploadChatFileAuthenticationInfo({ fileName: data.fileName, contentLength: data.fileSizeInBytes })
       console.log('authInfo',authInfo)
       if (authInfo.resultCode === '200') {
         const { headers, url } = authInfo.content
         await readAndUploadFile({ headers, url, ...data })
+        //更新文件状态
+        
       }
 
     } catch (error) {
