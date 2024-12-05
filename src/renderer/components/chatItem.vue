@@ -292,8 +292,7 @@ const startLongPress = async (chatItem) => {
         userId: chatItem.senderID // 假设 senderID 是 userID
     };
     // 将新对象推送到 callListArr
-    callListArr.value.push(newCallItem);
-    chatStore.setCallListArr(callListArr)
+    chatStore.setAddCallItem(newCallItem)
    }
   }, 1000); // 1000ms 作为长按的阈值
 };

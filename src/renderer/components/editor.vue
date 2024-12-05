@@ -73,48 +73,45 @@ const historyEmoji = computed(() => {
 const withdrawText = computed(() => {
   return ref(chatStore.withdrawText).value;
 });
-// const callListArr = computed(() => {
-//   return chatStore.callListArr
-// });
-// watch(
-//   () => callListArr.value,
-//   (newValue, oldValue) => {
-//     const content = editor.value.innerText;
-//     const lastAtIndex = content.lastIndexOf("@");
-//     // 获取数组的最后一项
-//     const lastUserNick = newValue[newValue.length - 1]?.userNick;
+let isInserting = false; // 标志位
+watch(
+  () => JSON.stringify(chatStore.callListArr),
+  (newValue) => {
+    if (isInserting) return; // 如果正在插入，直接返回
+    isInserting = true; // 设置标志位
 
-//     // 如果存在最后一项且有 "@" 符号
-//     if (lastUserNick && lastAtIndex !== -1) {
-//       // 检查最后一个 "@" 后面是否已经有相同的用户昵称
-//       const currentMention = content.slice(lastAtIndex + 1, content.indexOf(" ", lastAtIndex + 1)).trim();
-//       if (currentMention === lastUserNick) {
-//         return; // 如果已经提到过这个用户，直接返回
-//       }
+    const parsedList = JSON.parse(newValue);
+    const content = editor.value.innerText;
+    const lastUserNick = parsedList[parsedList.length - 1]?.userNick;
 
-//       // 获取光标位置
-//       const selection = window.getSelection();
-//       const cursorPosition = selection.focusOffset;
+    if (lastUserNick) {
+      const selection = window.getSelection();
+      const cursorPosition = selection.focusOffset;
+      let newContent;
 
-//       // 在光标位置插入新内容
-//       const newContent = content.slice(0, lastAtIndex + 1) + lastUserNick + " " + content.slice(cursorPosition);
-//       editor.value.innerText = newContent;
+      if (content.trim() === "") {
+        newContent = "@" + lastUserNick + " ";
+      } else {
+        newContent = content.slice(0, cursorPosition) + "@" + lastUserNick + " " + content.slice(cursorPosition);
+      }
 
-//       // 设置光标位置到新内容后面
-//       const newRange = document.createRange();
-//       const newSelection = window.getSelection();
-//       newRange.setStart(editor.value.childNodes[0], lastAtIndex + 1 + lastUserNick.length + 1); // +1 for space
-//       newRange.collapse(true);
-//       newSelection.removeAllRanges();
-//       newSelection.addRange(newRange);
-//     }
-//   },
-//   { deep: true } // 如果需要深度监听对象的变化
-// );
+      // 检查是否已经插入过相同的内容
+      if (!content.includes("@" + lastUserNick)) {
+        editor.value.innerText = newContent;
 
+        const newRange = document.createRange();
+        const newSelection = window.getSelection();
+        const newCursorPosition = content.trim() === "" ? lastUserNick.length + 1 : cursorPosition + lastUserNick.length + 1;
+        newRange.setStart(editor.value.childNodes[0], newCursorPosition);
+        newRange.collapse(true);
+        newSelection.removeAllRanges();
+        newSelection.addRange(newRange);
+      }
+    }
 
-
-
+    isInserting = false; // 重置标志位
+  }
+);
 const editor = ref(null);
 const handlePaste = (event) => {
   event.preventDefault();
@@ -247,8 +244,8 @@ const sendContent = async () => {
           // 发送引用消息
           console.log("messages[i]", messages[i]);
           sendQuoteMessage(nowSession.value, messages[i], {
-            callIdList: callList.map((item) => item.userId),
-            callNameList: callList.map((item) => item.userNick),
+            callIdList: chatStore.callListArr.map((item) => item.userId),
+            callNameList: chatStore.callListArr.map((item) => item.userNick),
           });
           quoteObj.value = {}; // 清空引用
         } else {
@@ -262,8 +259,8 @@ const sendContent = async () => {
             isTop: nowSession.value.isTop, // 是否置顶
             messageBody: {
               clientMessageId,
-              callIdList: callList.map((item) => item.userId),
-              callNameList: callList.map((item) => item.userNick),
+              callIdList: chatStore.callListArr.map((item) => item.userId),
+              callNameList: chatStore.callListArr.map((item) => item.userNick),
             },
           };
           sendMessage(sendData);
@@ -291,8 +288,8 @@ const sendContent = async () => {
         if (quoteObj.value.ID) {
           // 发送引用消息
           sendQuoteMessage(nowSession.value, messages[i], {
-            callIdList: callList.map((item) => item.userId),
-            callNameList: callList.map((item) => item.userNick),
+            callIdList: chatStore.callListArr.map((item) => item.userId),
+            callNameList: chatStore.callListArr.map((item) => item.userNick),
           });
           quoteObj.value = {}; // 清空引用
         } else {
@@ -306,8 +303,8 @@ const sendContent = async () => {
             isTop: nowSession.value.isTop, // 是否置顶
             messageBody: {
               clientMessageId,
-              callIdList: callList.map((item) => item.userId),
-              callNameList: callList.map((item) => item.userNick),
+              callIdList: chatStore.callListArr.map((item) => item.userId),
+              callNameList: chatStore.callListArr.map((item) => item.userNick),
             },
           };
           if (textContent) {
@@ -317,7 +314,7 @@ const sendContent = async () => {
       }
     }
   }
-  callList = [];
+  chatStore.clearCallListArr();
   // callListArr.value = [];
   // chatStore.setCallListArr(callListArr);
 };
@@ -415,9 +412,9 @@ watch(
       editor.value.innerHTML = "";
       editor.value.focus();
       quoteObj.value = {};
-      callList = [];
+      // callList = [];
       // callListArr.value = [];
-      // chatStore.setCallListArr(callListArr);
+      chatStore.clearCallListArr();
     }
   }
 );
@@ -503,26 +500,28 @@ const handleInput = (event) => {
   // 获取编辑器内容
   const content = editor.value.innerText;
   const lastAtIndex = content.lastIndexOf("@");
-  
+
   if (content.trim() === "") {
-    chatStore.setCallListArr([]);
+    chatStore.clearCallListArr();
     showSuggestions.value = false; // 隐藏建议框
     return;
   }
-
   // 检查是否是删除操作
   if (
     event.inputType === "deleteContentBackward" ||
     event.inputType === "deleteByCut"
   ) {
     let newCallList = [];
-    for (var i = 0; i < callList.length; i++) {
-      const item = callList[i];
+    for (var i = 0; i < chatStore.callListArr.length; i++) {
+      const item = chatStore.callListArr[i];
       if (content.includes(item.userNick)) {
         newCallList.push(item);
+      } else {
+        // 如果不包含该用户昵称，删除该用户
+        chatStore.removeCallItem(item.userId); // 从 Pinia Store 中删除用户
       }
     }
-    callList = newCallList;
+    chatStore.callListArr = newCallList; // 更新 callList
     showSuggestions.value = false; // 不显示建议框
     return;
   }
@@ -534,42 +533,6 @@ const handleInput = (event) => {
     showSuggestions.value = false; // 如果不是“@”，则隐藏建议
   }
 };
-
-// 选择建议的处理函数
-const selectSuggestion = (suggestion) => {
-  const content = editor.value.innerText;
-  const lastAtIndex = content.lastIndexOf("@");
-  
-  // 确保只插入一个 @ 字符
-  const newContent = content.slice(0, lastAtIndex) + "@" + suggestion + " ";
-  editor.value.innerText = newContent;
-
-  // 更新光标位置
-  const range = document.createRange();
-  const selection = window.getSelection();
-  range.setStart(editor.value.childNodes[0], newContent.length);
-  range.collapse(true);
-  selection.removeAllRanges();
-  selection.addRange(range);
-
-  // 隐藏建议框
-  showSuggestions.value = false;
-};
-
-
-// const selectPerson = (item) => {
-//   const content = editor.value.innerText;
-//   const lastAtIndex = content.lastIndexOf("@");
-//   showSuggestions.value = false;
-//   const newCallItem = {
-//     userNick: item.userNick,
-//     userId: item.userId, // 假设 senderID 是 userId
-//   };
-//   // 将新对象推送到 callListArr
-//   callList.push(newCallItem)
-//   // callListArr.value.push(newCallItem);
-//   // chatStore.setCallListArr(callListArr);
-// };
 const selectPerson = (item) => {
   const content = editor.value.innerText;
 
@@ -584,10 +547,20 @@ const selectPerson = (item) => {
   let newContent;
   if (lastAtIndex !== -1 && cursorPosition > lastAtIndex) {
     // 如果光标在最后一个 @ 后面，替换掉 @ 后面的内容
-    newContent = content.slice(0, lastAtIndex) + "@" + item.userNick + " " + content.slice(cursorPosition);
+    newContent =
+      content.slice(0, lastAtIndex) +
+      "@" +
+      item.userNick +
+      " " +
+      content.slice(cursorPosition);
   } else {
     // 如果光标在 @ 前面，直接插入
-    newContent = content.slice(0, cursorPosition) + "@" + item.userNick + " " + content.slice(cursorPosition);
+    newContent =
+      content.slice(0, cursorPosition) +
+      "@" +
+      item.userNick +
+      " " +
+      content.slice(cursorPosition);
   }
 
   // 更新内容
@@ -597,7 +570,10 @@ const selectPerson = (item) => {
   showSuggestions.value = false;
 
   // 设置光标位置
-  const newCursorPosition = lastAtIndex !== -1 ? lastAtIndex + item.userNick.length + 2 : cursorPosition + item.userNick.length + 2; // 光标位置在新内容的末尾
+  const newCursorPosition =
+    lastAtIndex !== -1
+      ? lastAtIndex + item.userNick.length + 2
+      : cursorPosition + item.userNick.length + 2; // 光标位置在新内容的末尾
   editor.value.focus(); // 重新聚焦输入框
 
   // 使用 setSelectionRange 设置光标位置
@@ -613,13 +589,9 @@ const selectPerson = (item) => {
     userId: item.userId, // 假设 senderID 是 userId
   };
   // 将选中的用户添加到 callList
-  callList.push(newCallItem);
+  // callList.push(newCallItem);
+  chatStore.setAddCallItem(newCallItem);
 };
-
-
-
-
-
 const userInfo = ref({});
 const fetchUserInfo = async () => {
   userInfo.value = await getUserInfo(); // 获取用户信息
@@ -892,15 +864,6 @@ function getOrder(name) {
       </ul>
     </div>
     <div class="emoji-shadow" v-if="emojiDisabled" @click="closeEmoji"></div>
-    <!-- <ul v-if="showSuggestions" class="suggestions-list">
-      <li
-        v-for="person in filteredPeople"
-        :key="person.id"
-        @click="selectPerson(person)"
-      >
-        {{ person.name }}
-      </li>
-    </ul> -->
     <!-- @人的样式 -->
     <el-dialog
       v-model="showSuggestions"
@@ -1279,6 +1242,7 @@ function getOrder(name) {
     white-space: nowrap; /* 不换行 */
     overflow: hidden; /* 隐藏超出部分 */
     text-overflow: ellipsis; /* 显示省略号 */
+    padding: 1px 0;
   }
 }
 </style>

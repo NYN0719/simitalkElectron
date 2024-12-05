@@ -72,7 +72,6 @@ export const useChatStore = defineStore({
           }
         }
       });
-      console.log(list,'123')
       this.sessionList = list;
     },
     //
@@ -84,7 +83,6 @@ export const useChatStore = defineStore({
         netChange = true;
         this.sessionStateSet.delete(thirdID);
       }
-      console.log(this.sessionStateSet);
 
       // 私聊
       if (thirdType === 0) {
@@ -98,7 +96,6 @@ export const useChatStore = defineStore({
       const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
       if (data.thirdID === thirdID) {
         const list = await this.mergeChatList(data); // 合并消息
-        console.log("chatList", list);
         if (list && list.length) {
           // 如果返回的消息类型🈶换行需把*\n转为换行标签
           const msgMap = new Map();
@@ -221,9 +218,16 @@ export const useChatStore = defineStore({
     clearsessionCallIds(id){
       this.sessionCallIds.delete(id)
     },
-    setCallListArr(arr) {
-      this.callListArr = arr; // 直接赋值
-      // console.log(this.callListArr,'pinia')
+    setAddCallItem(item) {
+      this.callListArr.push(item);
+      console.log(this.callListArr,'123213')
+    },
+    removeCallItem(userId) {
+      this.callListArr = this.callListArr.filter(item => item.userId !== userId);
+      console.log(this.callListArr,'remove')
+    },
+    clearCallListArr() {
+      this.callListArr = [];
     },
   },
 });
