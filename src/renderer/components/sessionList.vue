@@ -32,9 +32,11 @@ const selectedThirdID = ref(null); // 新增状态标志
 
 const selectSession = async (items) => {
   const now = Date.now();
+  chatStore.clearsessionCallIds(items.thirdID);
   if (now - lastSelectedTime.value > 300) {
     // 300ms 允许的点击间隔
     if (selectedThirdID.value !== items.thirdID) {
+     
       // 检查是否为同一项
       lastSelectedTime.value = now; // 更新上次选择时间
       selectedThirdID.value = items.thirdID; // 更新已选择的项
@@ -47,10 +49,10 @@ const selectSession = async (items) => {
           .flatMap((group) => group.data)
           .find((item) => item.id === items.thirdID);
         chatStore.setNowGroup(nowGroup);
+        emit("getList");
       }
       chatStore.setChatList({ thirdID: items.thirdID });
-      chatStore.clearsessionCallIds(items.thirdID)
-      emit("getList");
+      chatStore.clearsessionCallIds(items.thirdID);
     }
   }
 };
