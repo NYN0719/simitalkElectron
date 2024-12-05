@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-12-05 11:13:11
+ * @LastEditTime: 2024-12-05 14:23:29
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -20,11 +20,9 @@ import { uploadFile, cancleUploadFile } from "@/common/utils/ipcRender/ipcRender
 
 export default function useFile() {
   const { proxy } = getCurrentInstance();
-  const $message = proxy?.$message;
   const chatStore = useChatStore();
   const sendFileVisible = ref(false);
   const file = ref({});
-  const fileInput = ref(null);
   const fileMessage = ref("");
   const progress = ref(-1); //文件上传进度
   const nowSession = computed(() => {
@@ -65,36 +63,11 @@ export default function useFile() {
     //更新聊天列表
     chatStore.setChatList({ thirdId: nowSession.value.thirdID })
     sendFileVisible.value = false;
-    //上传文件并发送socket消息
-    // if (fileInput.value) {
-    //   fileInput.value.value = null;
-    // }
-    try {
-      // let userUploadFileObj = await uploadFile(file.value, updateProgress);
-      uploadFile({ id: file.value.id, messageId: clientMessageId, thirdId: nowSession.value.thirdID, thirdType: nowSession.value.thirdType });
-      // if (userUploadFileObj.resultCode === "200") {
-      //   fileData.messageBody.uploadState = 2;
-      //   fileData.msgState = 2;
-      //   fileData.messageBody.fileUrlCdn = userUploadFileObj.content.fileUrl;
-      //   sendMessage(fileData);
-      // } else {
-      //   fileData.msgState = 3
-      //   await insertFileChatSync(fileData);
-      // }
-    } catch (error) {
-      fileData.msgState = 3;
-      await insertChatSync(fileData);
-    }
-    fileMessage.value = "";
-    // file.value = null;
+    uploadFile({ id: file.value.id, clientMsgID: clientMessageId, thirdID: nowSession.value.thirdID, thirdType: nowSession.value.thirdType, fileData });
   };
   // 取消发送文件
   const cancelSendFile = () => {
     sendFileVisible.value = false;
-    // setTimeout(() => {
-    //   fileMessage.value = "";
-    //   file.value = null;
-    // }, 300);
   };
   // const handleFileChange = (event) => {
   //   file.value = event.target.files[0];
@@ -107,12 +80,12 @@ export default function useFile() {
   //   }
   // };
   const triggerFileInput = async () => {
-    // console.log("fileInput", fileInput.value);
-    // fileInput.value.click();
     const data = await window.api.openFileDialog()
     file.value.name = data.fileName
     file.value.size = data.fileSizeInBytes
     file.value.id = data.id
+    file.value.path = data.filePath
+    file.value.sizeInM = data.fileSizeInM
     sendFileVisible.value = true;
   };
 

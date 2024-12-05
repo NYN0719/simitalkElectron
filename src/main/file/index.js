@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-03 16:14:36
- * @LastEditTime: 2024-12-05 10:15:29
+ * @LastEditTime: 2024-12-05 18:58:21
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/index.js
@@ -9,10 +9,15 @@
 
 
 import * as fs from 'node:fs/promises';
-import { useAsyncData } from "../http/index.js"
 import path from 'node:path';
 var mime = require('mime-types')
-import { uploadOracleAddProgress } from '../http/index.js'
+import {
+    uploadOracleAddProgress,
+    createUploadChatFileAuthenticationInfo,
+
+} from '../http/file.js'
+import { sendFileMsg } from "../sendMessage/sendFileMsg"
+
 
 //文件切片
 export async function processFileInSlices(filePath, sliceSize) {
@@ -34,12 +39,6 @@ export async function processFileInSlices(filePath, sliceSize) {
     }
 }
 
-//创建上传文件认证信息
-export function createUploadChatFileAuthenticationInfo(data) {
-    return useAsyncData('createUploadChatFileAuthenticationInfo', data)
-}
-
-
 function bufferToBinaryString(buffer) {
     let binaryString = '';
     for (let i = 0; i < buffer.length; i++) {
@@ -48,25 +47,6 @@ function bufferToBinaryString(buffer) {
     return binaryString.trim(); // 去除尾部空格
 }
 
-//读取文件 
-export async function readAndUploadFile(data) {
-    const { id, filePath } = data;
-    try {
-        let fileData = await fs.readFile(filePath);
-        // fileData = bufferToBinaryString(fileData);
-        const result = await uploadOracleAddProgress({ ...data, arrayBuffer: fileData })
-        if(result.status == 200){
-
-        }else {
-            
-        }
-
-    } catch (error) {
-        console.log('readAndUploadFile error', error)
-    }
-
-
-}
 
 /**
  * 获取文件信息
@@ -78,6 +58,8 @@ export async function getFileInfo(filePath) {
         const stats = await fs.stat(filePath);
         const fileName = path.basename(filePath);
         const fileSizeInBytes = stats.size;
+        // b转化为M
+        const fileSizeInM = fileSizeInBytes / 1024 / 1024;
         const filePathResolved = path.resolve(filePath);
         const fileType = mime.lookup(filePath) || 'unknown'; // 获取文件类型，如果无法识别则返回'unknown'
 
@@ -89,6 +71,7 @@ export async function getFileInfo(filePath) {
             isDirectory: stats.isDirectory(),
             isFile: stats.isFile(),
             fileType,
+            fileSizeInM
         };
     } catch (err) {
         if (err.code === 'ENOENT') {
@@ -100,8 +83,36 @@ export async function getFileInfo(filePath) {
             return { error: 'Error getting file info' };
         }
     }
+}
 
 
+//读取文件 
+export async function readAndUploadFile(data) {
+    const { id, filePath } = data;
+    let fileData = await fs.readFile(filePath);
+    const result = await uploadOracleAddProgress({ ...data, arrayBuffer: fileData })
+    if (result.status === 200) {
+        console.log('上传成功')
+    } else {
+        throw new Error(`uploadOracleAddProgress code ${result.status}`)
+    }
+}
+
+export async function uploadSmallFile({ data, arg, fileData, id }) {
+    const authInfo = await createUploadChatFileAuthenticationInfo({ fileName: data.fileName, contentLength: data.fileSizeInBytes })
+    if (authInfo.resultCode === '200') {
+        const { headers, url } = authInfo.content
+        await readAndUploadFile({ headers, url, ...data })
+        //更新文件状态
+        fileData.messageBody.fileUrlCdn = url;
+        sendFileMsg(fileData)
+    } else {
+        throw new Error(`createUploadChatFileAuthenticationInfo code ${authInfo.resultCode}`);
+    }
+}
+
+export async function uploadBigFile({ data, arg, fileData, id, fileSliceUploader }) {
+    fileSliceUploader.start({ fileName: data.fileName })
 }
 
 

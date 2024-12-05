@@ -81,18 +81,3 @@ export function useAsyncData(type, args) {
     })
 }
 
-export function uploadOracleAddProgress(data) {
-    const { arrayBuffer, url, headers } = data
-    console.log('url', url)
-    return axios({
-        method: 'put',
-        url,
-        data: arrayBuffer,
-        headers: { authorization: headers[0].authorization, date: headers[1].date },
-        timeout: 60 * 60000,
-        onUploadProgress: (progressEvent) => {
-            let num = ((progressEvent.loaded / progressEvent.total) * 100) | 0 //百分比
-            console.log('num', num)
-        },
-    })
-}

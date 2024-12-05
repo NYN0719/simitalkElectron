@@ -13,7 +13,6 @@ import { notifyRenderer } from "../ipcMainEvents";
 
 function getFileMsg(data, isforward = false) {
   const userInfo = store.get(`state.userInfo`);
-  console.log('---data---', data)
   let socketMsg = {
     objectType: 1,
     messageType: data.messageType,
@@ -41,7 +40,6 @@ function getFileMsg(data, isforward = false) {
     socketMsg.friendUserId = data.targetID;
   } else if (data.chartType === 1) {
     //
-
     if (process.platform !== "darwin") {
       data.messageBody.fileUrl = data.messageBody.fileUrl.replace(/\\/g, "/");
       console.log("data.messageBody.fileUrl", data.messageBody.fileUrl);
@@ -111,6 +109,7 @@ async function sendFileMsg(data) {
  * @param {String} data.messageBody.fileUrlCdn 文件cdn地址
  *  */
 async function insertFileChat(data) {
+  console.log('insertFileChat',data)
   const userInfo = store.get(`state.userInfo`);
   const msgContent = JSON.stringify({
     fileURL: data.messageBody.fileUrl,
@@ -204,6 +203,7 @@ async function insertFileChat(data) {
 }
 
 async function updateFileChat(data) {
+  console.log('updateFileChat',data)
   const timestamp = new Date().getTime()
   const { thirdType, thirdID, ...other } = data
   if (thirdType === 0) {

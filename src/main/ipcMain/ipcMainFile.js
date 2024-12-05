@@ -1,19 +1,17 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-05 10:29:02
+ * @LastEditTime: 2024-12-05 18:12:42
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
  */
 import * as fs from 'node:fs/promises';
-import * as path from 'node:path';
-import { updateFileChat } from '../sendMessage/sendFileMsg'
 import { ipcMain, dialog } from 'electron'
 import { myWindow } from '../index'
-import { processFileInSlices, createUploadChatFileAuthenticationInfo, getFileInfo, readAndUploadFile } from '../file/index'
-
-
+import { getFileInfo, uploadBigFile, uploadSmallFile } from '../file/index'
+import { updateFileChat } from "../sendMessage/sendFileMsg"
+import FileSliceUploader from '../file/fileSliceUploader'
 
 /**
  * 更新文件消息
@@ -34,7 +32,6 @@ ipcMain.handle('open-file-dialog', async (event, options) => {
   const result = await dialog.showOpenDialog(myWindow, options);
   if (!result.canceled) {
     const path = result.filePaths[0]; // 返回选择的第一个文件路径
-    // const data = await getFileInfoAsync(path)
     let data = await getFileInfo(path)
     // 获取当前时间戳
     data.id = new Date().getTime();
@@ -46,33 +43,43 @@ ipcMain.handle('open-file-dialog', async (event, options) => {
 });
 
 async function uploadAndCancleHanlder(data) {
-  const { id } = data;
-  ipcMain.on(`upload-file-${id}`, async (event,arg) => {
-    console.log('upload-file',arg)
+  const { id, fileSizeInM } = data;
+  // 切片上传工具
+  const fileSliceUploader = new FileSliceUploader(data.filePath)
+  ipcMain.on(`upload-file-${id}`, async (event, arg) => {
+    const { id, fileData, ...otherArg } = arg
+    ipcMain.removeAllListeners(`upload-file-${id}`)
     try {
-      const authInfo = await createUploadChatFileAuthenticationInfo({ fileName: data.fileName, contentLength: data.fileSizeInBytes })
-      console.log('authInfo',authInfo)
-      if (authInfo.resultCode === '200') {
-        const { headers, url } = authInfo.content
-        await readAndUploadFile({ headers, url, ...data })
-        //更新文件状态
-        
+      if (fileSizeInM <= 2) {
+        // 上传小文件
+        uploadSmallFile({ data, arg, fileData, id })
+      } else {
+        // 上传大文件
+        uploadBigFile({ data, arg, fileData, id, fileSliceUploader })
       }
-
-    } catch (error) {
       //移除监听
-      ipcMain.removeAllListeners(`upload-file-${id}`)
-      ipcMain.removeAllListeners(`cancle-upload-file-${id}`)
-      console.log(error)
+    } catch (error) {
+      console.error('uploadAndCancleHanlder')
+      updateFileChat({ msgState: 3, ...otherArg })
     }
   })
   //取消上传
   ipcMain.on(`cancle-upload-file-${id}`, async (event, data) => {
     //移除ipc监听
-    ipcMain.removeAllListeners(`upload-file-${id}`)
     ipcMain.removeAllListeners(`cancle-upload-file-${id}`)
   })
+  //继续上传
+  ipcMain.on(`continue-upload-file-${id}`, async (event, data) => {
+    //移除ipc监听
+  })
+  //重新上传
+  ipcMain.on(`again-upload-file-${id}`, async (event, data) => {
+    //移除ipc监听
+
+  })
 }
+
+
 //读取文件信息
 ipcMain.handle('read-file', async (event, fileUrl) => {
   try {
