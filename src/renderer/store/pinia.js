@@ -220,8 +220,8 @@ export const useChatStore = defineStore({
       this.sessionCallIds.delete(id)
     },
     setCallListArr(arr) {
-      this.callListArr = arr;
-      console.log(arr);
+      this.callListArr = arr; // 直接赋值
+      console.log(this.callListArr,'pinia')
     },
   },
 });

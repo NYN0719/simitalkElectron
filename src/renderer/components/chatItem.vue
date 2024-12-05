@@ -27,7 +27,6 @@ const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
 const percentage = ref(0);
 import { useOnline } from "@vueuse/core";
-import { fa } from "element-plus/es/locales.mjs";
 const online = useOnline();
 const colors = [
   { color: "#f56c6c", percentage: 25 },
@@ -242,7 +241,6 @@ const isLongPress = ref(false);
 const longPressTimeout = ref(null);
 
 const showCard = async (event, id) => {
-  console.log('我点击啦')
   const userInfo = await getUserInfo();
   const friendListObj = await getState("fiendList");
   const friend = friendListObj
@@ -280,15 +278,22 @@ const showCard = async (event, id) => {
     }
   }
 };
-const arr = ref([]); // 使用响应式数组
+const callListArr = computed(() => {
+  return ref(chatStore.callListArr).value;
+});
 const startLongPress = async (chatItem) => {
   const userInfo = await getUserInfo();
   isLongPress.value = false; // 重置长按状态
   longPressTimeout.value = setTimeout(() => {
     isLongPress.value = true;
    if(chatItem.senderID !== userInfo.id){
-    arr.value.push(chatItem)
-    chatStore.setCallListArr(arr.value)
+    const newCallItem = {
+        userNick: chatItem.userNick,
+        userId: chatItem.senderID // 假设 senderID 是 userID
+    };
+    // 将新对象推送到 callListArr
+    callListArr.value.push(newCallItem);
+    chatStore.setCallListArr(callListArr)
    }
   }, 1000); // 1000ms 作为长按的阈值
 };
