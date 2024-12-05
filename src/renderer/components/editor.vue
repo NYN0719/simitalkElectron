@@ -503,6 +503,7 @@ const handleInput = (event) => {
   // 获取编辑器内容
   const content = editor.value.innerText;
   const lastAtIndex = content.lastIndexOf("@");
+  
   if (content.trim() === "") {
     chatStore.setCallListArr([]);
     showSuggestions.value = false; // 隐藏建议框
@@ -517,26 +518,44 @@ const handleInput = (event) => {
     let newCallList = [];
     for (var i = 0; i < callList.length; i++) {
       const item = callList[i];
-      const content = editor.value.innerText;
       if (content.includes(item.userNick)) {
         newCallList.push(item);
       }
     }
     callList = newCallList;
-    // callListArr.value = newCallList;
-    // console.log(newCallList,'12321')
-    // chatStore.setCallListArr(newCallList); // 更新 chatStore
     showSuggestions.value = false; // 不显示建议框
     return;
   }
 
- // 只在输入“@”时显示建议框
- if (event.data === "@") {
+  // 只在输入“@”时显示建议框
+  if (event.data === "@") {
     showSuggestions.value = true; // 直接显示建议框
   } else {
     showSuggestions.value = false; // 如果不是“@”，则隐藏建议
   }
 };
+
+// 选择建议的处理函数
+const selectSuggestion = (suggestion) => {
+  const content = editor.value.innerText;
+  const lastAtIndex = content.lastIndexOf("@");
+  
+  // 确保只插入一个 @ 字符
+  const newContent = content.slice(0, lastAtIndex) + "@" + suggestion + " ";
+  editor.value.innerText = newContent;
+
+  // 更新光标位置
+  const range = document.createRange();
+  const selection = window.getSelection();
+  range.setStart(editor.value.childNodes[0], newContent.length);
+  range.collapse(true);
+  selection.removeAllRanges();
+  selection.addRange(range);
+
+  // 隐藏建议框
+  showSuggestions.value = false;
+};
+
 
 // const selectPerson = (item) => {
 //   const content = editor.value.innerText;

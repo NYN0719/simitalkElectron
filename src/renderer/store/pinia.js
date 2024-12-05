@@ -221,7 +221,7 @@ export const useChatStore = defineStore({
     },
     setCallListArr(arr) {
       this.callListArr = arr; // 直接赋值
-      console.log(this.callListArr,'pinia')
+      // console.log(this.callListArr,'pinia')
     },
   },
 });
