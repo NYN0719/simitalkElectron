@@ -186,7 +186,6 @@ async function getSessionTable() {
       } else if (content[i].thirdType === 1) {
         // 最后一条消息
         const data = await getLastItemGroupChatFromTable(content[i].thirdID);
-        console.log("---最后一条消息", data);
         if (data.code === 200) {
           if (data && data.content && data.content.msgContent) {
             //获取内容
