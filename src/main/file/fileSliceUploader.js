@@ -129,12 +129,14 @@ export default class FileSliceUploader {
     }
 
     resume() {
+        //回复上传
         this.isPaused = false;
         this.processQueue();
         console.log('上传已恢复');
     }
 
     cancel() {
+        // 取消上传
         this.isCancelled = true;
         this.abortController.abort(); // 取消所有上传请求
         console.log('上传已取消');

@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-03 16:14:36
- * @LastEditTime: 2024-12-05 18:58:21
+ * @LastEditTime: 2024-12-06 14:28:34
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/index.js
@@ -12,11 +12,8 @@ import * as fs from 'node:fs/promises';
 import path from 'node:path';
 var mime = require('mime-types')
 import {
-    uploadOracleAddProgress,
-    createUploadChatFileAuthenticationInfo,
-
+    uploadOracleAddProgress
 } from '../http/file.js'
-import { sendFileMsg } from "../sendMessage/sendFileMsg"
 
 
 //文件切片
@@ -46,7 +43,6 @@ function bufferToBinaryString(buffer) {
     }
     return binaryString.trim(); // 去除尾部空格
 }
-
 
 /**
  * 获取文件信息
@@ -96,23 +92,6 @@ export async function readAndUploadFile(data) {
     } else {
         throw new Error(`uploadOracleAddProgress code ${result.status}`)
     }
-}
-
-export async function uploadSmallFile({ data, arg, fileData, id }) {
-    const authInfo = await createUploadChatFileAuthenticationInfo({ fileName: data.fileName, contentLength: data.fileSizeInBytes })
-    if (authInfo.resultCode === '200') {
-        const { headers, url } = authInfo.content
-        await readAndUploadFile({ headers, url, ...data })
-        //更新文件状态
-        fileData.messageBody.fileUrlCdn = url;
-        sendFileMsg(fileData)
-    } else {
-        throw new Error(`createUploadChatFileAuthenticationInfo code ${authInfo.resultCode}`);
-    }
-}
-
-export async function uploadBigFile({ data, arg, fileData, id, fileSliceUploader }) {
-    fileSliceUploader.start({ fileName: data.fileName })
 }
 
 

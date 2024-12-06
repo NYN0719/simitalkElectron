@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-05 14:35:44
- * @LastEditTime: 2024-12-06 11:51:18
+ * @LastEditTime: 2024-12-06 14:21:46
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/file.js
@@ -41,7 +41,7 @@ export function abortChatFileMultipartUpload(data) {
     return useAsyncData('abortChatFileMultipartUpload', data)
 }
 
-// 上传文件 (带进度)
+// 上传文件 oracle (带进度)
 
 export function uploadOracleAddProgress(data, signal, retries = 3) {
     const { arrayBuffer, url, headers } = data
@@ -72,18 +72,16 @@ export function uploadOracleAddProgress(data, signal, retries = 3) {
         }
     }
 
-
-
-    return axios({
-        method: 'put',
-        url,
-        data: arrayBuffer,
-        headers: { authorization: headers[0].authorization, date: headers[1].date },
-        timeout: 60 * 60000,
-        signal, // 取消请求
-        onUploadProgress: (progressEvent) => {
-            let num = ((progressEvent.loaded / progressEvent.total) * 100) | 0 //百分比
-            console.log('num', num)
-        },
-    })
+    // return axios({
+    //     method: 'put',
+    //     url,
+    //     data: arrayBuffer,
+    //     headers: { authorization: headers[0].authorization, date: headers[1].date },
+    //     timeout: 60 * 60000,
+    //     signal, // 取消请求
+    //     onUploadProgress: (progressEvent) => {
+    //         let num = ((progressEvent.loaded / progressEvent.total) * 100) | 0 //百分比
+    //         console.log('num', num)
+    //     },
+    // })
 }
