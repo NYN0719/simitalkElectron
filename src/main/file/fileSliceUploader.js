@@ -7,7 +7,7 @@ import {
 
 } from '../http/file'
 
-const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 12; // 默认切片大小为 1MB
+const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 10; // 默认切片大小为 1MB
 const MAX_CONCURRENT_UPLOADS = 5; // 最大并发上传数
 const MAX_RETRIES = 3; // 最大重试次数
 const RETRY_DELAY = 1000; // 重试延迟 (毫秒)
@@ -92,6 +92,7 @@ export default class FileSliceUploader {
             //     }
             //   }
             if (result.resultCode == 200) {
+                console.log('上传成功', result.content.url)
                 //发送请求
             } else {
                 throw new Error(`commitChatFileMultipartUpload code ${result.resultCode}`)
@@ -100,7 +101,6 @@ export default class FileSliceUploader {
     }
 
     async uploadChunk(chunkIndex, retries = MAX_RETRIES) {
-
         const start = chunkIndex * this.chunkSize;
         const end = Math.min(start + this.chunkSize, fs.statSync(this.filePath).size);
         const buffer = await readeFileStream(this.filePath, start, end)

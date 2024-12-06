@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-05 18:12:42
+ * @LastEditTime: 2024-12-06 10:47:13
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -13,14 +13,22 @@ import { getFileInfo, uploadBigFile, uploadSmallFile } from '../file/index'
 import { updateFileChat } from "../sendMessage/sendFileMsg"
 import FileSliceUploader from '../file/fileSliceUploader'
 
+
+
+
 /**
- * 更新文件消息
+ *  * 更新文件消息
  *  
  */
 ipcMain.on('updateFileChat', (event, arg) => {
   updateFileChat(arg)
 })
 
+/**
+ * 文件切片上传工具数组
+ * 
+ */
+const fileSliceUploaderArray = new Map();
 
 /**
  * 
@@ -33,14 +41,72 @@ ipcMain.handle('open-file-dialog', async (event, options) => {
   if (!result.canceled) {
     const path = result.filePaths[0]; // 返回选择的第一个文件路径
     let data = await getFileInfo(path)
-    // 获取当前时间戳
-    data.id = new Date().getTime();
-    // processFileInSlices(path, 1024 * 1024); // 1MB 切片
-    uploadAndCancleHanlder(data)
+    // uploadAndCancleHanlder(data)
     return data
   }
   return null; // 用户取消选择
 });
+
+/**
+ * 
+ *  开始上传文件
+ */
+ipcMain.on(`start-upload-file`, async (event, arg) => {
+  const { clientMsgID, fileData, data, ...otherArg } = arg;
+  const { fileSizeInM } = data;
+  // 切片上传工具
+  const fileSliceUploader = new FileSliceUploader(data.filePath)
+  fileSliceUploaderArray.set(clientMsgID, fileSliceUploader)
+  try {
+    if (fileSizeInM <= 2) {
+      // 上传小文件
+      uploadSmallFile({ data, arg, fileData, id: clientMsgID })
+    } else {
+      // 上传大文件
+      uploadBigFile({ data, arg, fileData, id, fileSliceUploader })
+    }
+    //移除监听
+  } catch (error) {
+    console.error('uploadAndCancleHanlder')
+    updateFileChat({ msgState: 3, ...otherArg, clientMsgID })
+  }
+
+});
+
+/**
+ * 取消上传
+ *
+ */
+ipcMain.on(`cancle-upload-file`, async (event, data) => {
+  const { clientMsgID } = data;
+  if (fileSliceUploaderArray.has(clientMsgID)) {
+    fileSliceUploaderArray.get(clientMsgID).cancleUpload()
+    fileSliceUploaderArray.delete(clientMsgID)
+  }
+})
+
+/**
+ * 暂停上传
+ * @param {*} data 
+ */
+
+ipcMain.on(`pause-upload-file`, async (event, data) => {
+  const { id } = data;
+  ipcMain.removeAllListeners(`upload-file-${id}`)
+})
+
+/**
+ * 
+ * 重新上传
+ *
+ */
+
+ipcMain.on(`again-upload-file`, async (event, data) => {
+  console.log('重新上传')
+})
+
+
+
 
 async function uploadAndCancleHanlder(data) {
   const { id, fileSizeInM } = data;

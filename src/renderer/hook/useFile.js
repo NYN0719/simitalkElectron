@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-12-05 14:23:29
+ * @LastEditTime: 2024-12-06 10:38:59
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -15,7 +15,6 @@ import { insertChatSync } from "@/common/utils/ipcRender/ipcRenderChat"
 import { useChatStore } from "@/store/pinia";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import { formatBytes } from "@/common/utils";
-import { uploadFile, cancleUploadFile } from "@/common/utils/ipcRender/ipcRenderFile"
 
 
 export default function useFile() {
@@ -63,7 +62,8 @@ export default function useFile() {
     //更新聊天列表
     chatStore.setChatList({ thirdId: nowSession.value.thirdID })
     sendFileVisible.value = false;
-    uploadFile({ id: file.value.id, clientMsgID: clientMessageId, thirdID: nowSession.value.thirdID, thirdType: nowSession.value.thirdType, fileData });
+    // uploadFile({ clientMsgID: clientMessageId, thirdID: nowSession.value.thirdID, thirdType: nowSession.value.thirdType, fileData });
+    window.api.startUploadFile({ clientMsgID: clientMessageId, thirdID: nowSession.value.thirdID, thirdType: nowSession.value.thirdType, fileData, data: file.value.data });
   };
   // 取消发送文件
   const cancelSendFile = () => {
@@ -81,11 +81,13 @@ export default function useFile() {
   // };
   const triggerFileInput = async () => {
     const data = await window.api.openFileDialog()
+    if (!data) return
     file.value.name = data.fileName
     file.value.size = data.fileSizeInBytes
     file.value.id = data.id
     file.value.path = data.filePath
     file.value.sizeInM = data.fileSizeInM
+    file.value.data = data
     sendFileVisible.value = true;
   };
 

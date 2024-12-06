@@ -27,7 +27,10 @@ const api = {
   openExternal: (url) => {
     return ipcRenderer.invoke('open-external', url);
   },
-  openFileDialog: (options) => ipcRenderer.invoke('open-file-dialog', options),
+  openFileDialog: (data) => ipcRenderer.invoke('open-file-dialog', data),
+  startUploadFile: (data) => ipcRenderer.send('start-upload-file', data),
+  cancleUploadFile: (data) => ipcRenderer.send('cancle-upload-file', data),
+  pauseUploadFile: (data) => ipcRenderer.send('pause-upload-file', data),
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to
