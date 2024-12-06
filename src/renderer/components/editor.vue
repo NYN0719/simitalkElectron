@@ -74,44 +74,68 @@ const withdrawText = computed(() => {
   return ref(chatStore.withdrawText).value;
 });
 let isInserting = false; // 标志位
+let isDeleting = false; // 标志位，指示是否正在删除
+watch(
+  () => chatStore.callListArr.length,
+  (newLength,oldLength) => {
+    if(newLength<oldLength){
+      isDeleting = true
+    }else{
+      isDeleting = false
+    }
+  }
+);
 watch(
   () => JSON.stringify(chatStore.callListArr),
   (newValue) => {
-    if (isInserting) return; // 如果正在插入，直接返回
-    isInserting = true; // 设置标志位
-
+    if (isInserting || isDeleting) return; // 如果正在插入或删除，直接返回
+    isInserting = true; // 设置插入标志位
     const parsedList = JSON.parse(newValue);
-    const content = editor.value.innerText;
     const lastUserNick = parsedList[parsedList.length - 1]?.userNick;
 
     if (lastUserNick) {
       const selection = window.getSelection();
       const cursorPosition = selection.focusOffset;
+      const content = editor.value.innerText;
       let newContent;
 
-      if (content.trim() === "") {
-        newContent = "@" + lastUserNick + " ";
+      // 检查光标前一个字符是否为 '@'
+      const charBeforeCursor = content[cursorPosition - 1];
+
+      // 如果光标前没有 '@'，则插入 '@' 和用户昵称
+      if (charBeforeCursor !== "@") {
+        newContent =
+          content.slice(0, cursorPosition) +
+          "@" +
+          lastUserNick +
+          " " +
+          content.slice(cursorPosition);
       } else {
-        newContent = content.slice(0, cursorPosition) + "@" + lastUserNick + " " + content.slice(cursorPosition);
+        // 如果光标前有 '@'，则只插入用户昵称
+        newContent =
+          content.slice(0, cursorPosition) +
+          lastUserNick +
+          " " +
+          content.slice(cursorPosition);
       }
 
-      // 检查是否已经插入过相同的内容
-      if (!content.includes("@" + lastUserNick)) {
-        editor.value.innerText = newContent;
+      // 更新输入框内容
+      editor.value.innerText = newContent;
 
-        const newRange = document.createRange();
-        const newSelection = window.getSelection();
-        const newCursorPosition = content.trim() === "" ? lastUserNick.length + 1 : cursorPosition + lastUserNick.length + 1;
-        newRange.setStart(editor.value.childNodes[0], newCursorPosition);
-        newRange.collapse(true);
-        newSelection.removeAllRanges();
-        newSelection.addRange(newRange);
-      }
+      // 设置新的光标位置
+      const newRange = document.createRange();
+      const newSelection = window.getSelection();
+      const newCursorPosition = cursorPosition + lastUserNick.length + 1; // 光标位置在插入后更新
+      newRange.setStart(editor.value.childNodes[0], newCursorPosition);
+      newRange.collapse(true);
+      newSelection.removeAllRanges();
+      newSelection.addRange(newRange);
     }
 
     isInserting = false; // 重置标志位
   }
 );
+
 const editor = ref(null);
 const handlePaste = (event) => {
   event.preventDefault();
@@ -485,11 +509,7 @@ const handleDragOver = (event) => {
   // 可以在这里添加一些样式来指示可以放置文件
 };
 const showSuggestions = ref(false);
-const filteredPeople = ref([]);
 const userSearchKey = ref("");
-// const callIdList = ref([]);
-// const callNameList = ref([]);
-let callList = [];
 const handleInput = (event) => {
   // 检查当前会话是否允许提及
   if (nowSession.value.thirdType === 0) return;
@@ -506,14 +526,17 @@ const handleInput = (event) => {
     showSuggestions.value = false; // 隐藏建议框
     return;
   }
+
   // 检查是否是删除操作
   if (
     event.inputType === "deleteContentBackward" ||
     event.inputType === "deleteByCut"
   ) {
+    isDeleting = true; // 设置标志位为 true
     let newCallList = [];
     for (var i = 0; i < chatStore.callListArr.length; i++) {
       const item = chatStore.callListArr[i];
+      const content = editor.value.innerText; // 获取当前输入框内容
       if (content.includes(item.userNick)) {
         newCallList.push(item);
       } else {
@@ -534,63 +557,65 @@ const handleInput = (event) => {
   }
 };
 const selectPerson = (item) => {
-  const content = editor.value.innerText;
+  // const content = editor.value.innerText;
 
-  // 获取光标位置
-  const selection = window.getSelection();
-  const cursorPosition = selection.focusOffset;
+  // // 获取光标位置
+  // const selection = window.getSelection();
+  // const cursorPosition = selection.focusOffset;
 
-  // 检查光标前面是否有 @ 符号
-  const lastAtIndex = content.lastIndexOf("@", cursorPosition - 1);
+  // // 检查光标前面是否有 @ 符号
+  // const lastAtIndex = content.lastIndexOf("@", cursorPosition - 1);
 
-  // 生成新的内容
-  let newContent;
-  if (lastAtIndex !== -1 && cursorPosition > lastAtIndex) {
-    // 如果光标在最后一个 @ 后面，替换掉 @ 后面的内容
-    newContent =
-      content.slice(0, lastAtIndex) +
-      "@" +
-      item.userNick +
-      " " +
-      content.slice(cursorPosition);
-  } else {
-    // 如果光标在 @ 前面，直接插入
-    newContent =
-      content.slice(0, cursorPosition) +
-      "@" +
-      item.userNick +
-      " " +
-      content.slice(cursorPosition);
-  }
+  // // 生成新的内容
+  // let newContent;
+  // if (lastAtIndex !== -1 && cursorPosition > lastAtIndex) {
+  //   // 如果光标在最后一个 @ 后面，替换掉 @ 后面的内容
+  //   newContent =
+  //     content.slice(0, lastAtIndex) +
+  //     "@" +
+  //     item.userNick +
+  //     " " +
+  //     content.slice(cursorPosition);
+  // } else {
+  //   // 如果光标在 @ 前面，直接插入
+  //   newContent =
+  //     content.slice(0, cursorPosition) +
+  //     "@" +
+  //     item.userNick +
+  //     " " +
+  //     content.slice(cursorPosition);
+  // }
 
-  // 更新内容
-  editor.value.innerText = newContent;
+  // // 更新内容
+  // editor.value.innerText = newContent;
 
-  // 关闭建议框
-  showSuggestions.value = false;
+  // // 关闭建议框
+  // showSuggestions.value = false;
 
-  // 设置光标位置
-  const newCursorPosition =
-    lastAtIndex !== -1
-      ? lastAtIndex + item.userNick.length + 2
-      : cursorPosition + item.userNick.length + 2; // 光标位置在新内容的末尾
-  editor.value.focus(); // 重新聚焦输入框
+  // // 设置光标位置
+  // const newCursorPosition =
+  //   lastAtIndex !== -1
+  //     ? lastAtIndex + item.userNick.length + 2
+  //     : cursorPosition + item.userNick.length + 2; // 光标位置在新内容的末尾
+  // editor.value.focus(); // 重新聚焦输入框
 
-  // 使用 setSelectionRange 设置光标位置
-  const range = document.createRange();
-  range.selectNodeContents(editor.value); // 选择整个内容
-  range.collapse(true); // 将光标移动到内容的末尾
-  range.setStart(editor.value.childNodes[0], newCursorPosition); // 设置光标位置
-  selection.removeAllRanges();
-  selection.addRange(range);
-
+  // // 使用 setSelectionRange 设置光标位置
+  // const range = document.createRange();
+  // range.selectNodeContents(editor.value); // 选择整个内容
+  // range.collapse(true); // 将光标移动到内容的末尾
+  // range.setStart(editor.value.childNodes[0], newCursorPosition); // 设置光标位置
+  // selection.removeAllRanges();
+  // selection.addRange(range);
+  isDeleting = false; // 设置标志位为 true
   const newCallItem = {
     userNick: item.userNick,
     userId: item.userId, // 假设 senderID 是 userId
   };
+
   // 将选中的用户添加到 callList
   // callList.push(newCallItem);
   chatStore.setAddCallItem(newCallItem);
+  showSuggestions.value = false;
 };
 const userInfo = ref({});
 const fetchUserInfo = async () => {

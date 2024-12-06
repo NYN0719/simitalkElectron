@@ -7,7 +7,6 @@ import { useAsyncData } from "@/api";
 import { changeSessionTable } from "@/common/utils/ipcRendererEvents";
 import playvoice from "@/components/playvoice.vue";
 import { getFriendListAndGroupList } from "@/common/utils/init";
-const { ipcRenderer } = window.electron;
 const chatStore = useChatStore();
 
 const nowSession = computed(() => {
@@ -33,6 +32,7 @@ const selectedThirdID = ref(null); // 新增状态标志
 const selectSession = async (items) => {
   const now = Date.now();
   chatStore.clearsessionCallIds(items.thirdID);
+  changeSessionTable(items);
   if (now - lastSelectedTime.value > 300) {
     // 300ms 允许的点击间隔
     if (selectedThirdID.value !== items.thirdID) {
@@ -41,7 +41,6 @@ const selectSession = async (items) => {
       selectedThirdID.value = items.thirdID; // 更新已选择的项
       // 执行请求
       chatStore.setNowSession(items);
-      changeSessionTable(items);
       if (items.thirdType === 1) {
         const groupList = await getState("groupList");
         const nowGroup = groupList
@@ -51,7 +50,7 @@ const selectSession = async (items) => {
         emit("getList");
       }
       chatStore.setChatList({ thirdID: items.thirdID });
-      chatStore.clearsessionCallIds(items.thirdID);
+      // chatStore.clearsessionCallIds(items.thirdID);
     }
   }
 };
