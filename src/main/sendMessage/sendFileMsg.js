@@ -109,7 +109,6 @@ async function sendFileMsg(data) {
  * @param {String} data.messageBody.fileUrlCdn 文件cdn地址
  *  */
 async function insertFileChat(data) {
-  console.log('insertFileChat',data)
   const userInfo = store.get(`state.userInfo`);
   const msgContent = JSON.stringify({
     fileURL: data.messageBody.fileUrl,

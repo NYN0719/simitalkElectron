@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-06 12:04:48
+ * @LastEditTime: 2024-12-06 14:47:30
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -13,9 +13,6 @@ import { getFileInfo } from '../file/index'
 import { updateFileChat } from "../sendMessage/sendFileMsg"
 import FileSliceUploader from '../file/fileSliceUploader'
 import FileUploader from '../file/fileUploader';
-
-
-
 
 /**
  *  * 更新文件消息
@@ -53,8 +50,11 @@ ipcMain.handle('open-file-dialog', async (event, options) => {
  *  开始上传文件
  */
 ipcMain.on(`start-upload-file`, async (event, arg) => {
-  const { clientMsgID, fileData, data, ...otherArg } = arg;
+  let { clientMsgID, fileData, data, ...otherArg } = arg;
+  data = JSON.parse(data)
+  fileData = JSON.parse(fileData)
   const { fileSizeInM } = data;
+  console.log('fileSizeInM', fileSizeInM)
   try {
     if (fileSizeInM <= 2) {
       // 上传小文件

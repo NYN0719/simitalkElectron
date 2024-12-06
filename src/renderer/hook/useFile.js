@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-12-06 10:38:59
+ * @LastEditTime: 2024-12-06 14:46:19
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -63,7 +63,7 @@ export default function useFile() {
     chatStore.setChatList({ thirdId: nowSession.value.thirdID })
     sendFileVisible.value = false;
     // uploadFile({ clientMsgID: clientMessageId, thirdID: nowSession.value.thirdID, thirdType: nowSession.value.thirdType, fileData });
-    window.api.startUploadFile({ clientMsgID: clientMessageId, thirdID: nowSession.value.thirdID, thirdType: nowSession.value.thirdType, fileData, data: file.value.data });
+    window.api.startUploadFile({ clientMsgID: clientMessageId, thirdID: nowSession.value.thirdID, thirdType: nowSession.value.thirdType, fileData: JSON.stringify(fileData), data: JSON.stringify(file.value.data) });
   };
   // 取消发送文件
   const cancelSendFile = () => {

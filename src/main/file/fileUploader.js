@@ -1,16 +1,13 @@
 /*
  * @Author: your name
  * @Date: 2024-12-06 11:55:47
- * @LastEditTime: 2024-12-06 14:27:22
+ * @LastEditTime: 2024-12-06 14:30:50
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileUploader.js
  */
-import {
-    createUploadChatFileAuthenticationInfo,
-    readAndUploadFile
-
-} from '../http/file.js'
+import { createUploadChatFileAuthenticationInfo } from '../http/file.js'
+import { readAndUploadFile } from './index'
 import { sendFileMsg } from "../sendMessage/sendFileMsg"
 
 
