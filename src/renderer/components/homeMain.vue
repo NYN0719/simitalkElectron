@@ -122,13 +122,13 @@ const sessionGG = async () => {
       userId: userInfo.id,
       groupId: nowSession.value.thirdID,
     };
-    const getGroupNotice = await useAsyncData("getGroupNotice", reData);
-    groupLog.value = getGroupNotice.content?.data;
     try {
       // 获取群详情
       // const groupInfo = await useAsyncData("simpleGroupInfo", reData);
       const groupInfo = await useAsyncData("groupGroupInfo", reData);
       if (groupInfo.resultCode == 200) {
+        const getGroupNotice = await useAsyncData("getGroupNotice", reData);
+        groupLog.value = getGroupNotice.content?.data;
         // 获取群公告列表
         groupDetail.value = groupInfo.content.groupInfo;
         groupDetail.value.groupType = true;
