@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-05 14:35:44
- * @LastEditTime: 2024-12-05 17:35:47
+ * @LastEditTime: 2024-12-06 11:51:18
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/file.js
@@ -41,15 +41,46 @@ export function abortChatFileMultipartUpload(data) {
     return useAsyncData('abortChatFileMultipartUpload', data)
 }
 
+// 上传文件 (带进度)
 
-export function uploadOracleAddProgress(data) {
+export function uploadOracleAddProgress(data, signal, retries = 3) {
     const { arrayBuffer, url, headers } = data
+    for (let i = 0; i < retries; i++) {
+        try {
+            const response = axios({
+                method: 'put',
+                url,
+                data: arrayBuffer,
+                headers: { authorization: headers[0].authorization, date: headers[1].date },
+                timeout: 60 * 60000,
+                signal, // 取消请求
+                onUploadProgress: (prog) => {
+                    // data.onUploadProgress(prog)
+                    console.log('上传进度:', prog)
+                }
+            })
+            return response
+        } catch (error) {
+            if (err.name === 'AbortError') {
+                console.log(`请求被取消: ${url}`);
+                return; // 如果请求被取消，直接返回
+            } else if (i < retries - 1) {
+                console.log(`请求失败，正在重试... (${i + 1}/${retries})`);
+            } else {
+                console.error(`请求失败: ${url}`, err);
+            }
+        }
+    }
+
+
+
     return axios({
         method: 'put',
         url,
         data: arrayBuffer,
         headers: { authorization: headers[0].authorization, date: headers[1].date },
         timeout: 60 * 60000,
+        signal, // 取消请求
         onUploadProgress: (progressEvent) => {
             let num = ((progressEvent.loaded / progressEvent.total) * 100) | 0 //百分比
             console.log('num', num)

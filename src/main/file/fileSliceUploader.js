@@ -8,7 +8,6 @@ import {
 } from '../http/file'
 
 const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 10; // 默认切片大小为 1MB
-const MAX_CONCURRENT_UPLOADS = 5; // 最大并发上传数
 const MAX_RETRIES = 3; // 最大重试次数
 const RETRY_DELAY = 1000; // 重试延迟 (毫秒)
 
@@ -28,21 +27,12 @@ export default class FileSliceUploader {
         this.uploadId = ''
         this.fileName = ''
         this.partInfoList = [];
-        // this.limit = pLimit(MAX_CONCURRENT_UPLOADS);
+        this.abortController = new AbortController(); // 创建 AbortController 实例
     }
 
     async start(data) {
         const result = await createChatFileMultipartUpload({ fileName: data.fileName })
         if (result.resultCode == 200) {
-            // {
-            //     resultCode: '200',
-            //     resultNewCode: '200',
-            //     resultDesc: '操作成功',      数据格式
-            //     content: {
-            //       fileName: 'im-files/2024-12-05/b8hs0-1733381949859-Visual Studio 安装向导 v1260.exe',
-            //       uploadId: '6feefc08-160c-647c-70cc-8601964ba8c6'
-            //     }
-            //   }
             const { uploadId, fileName } = result.content
             this.uploadId = uploadId
             this.fileName = fileName
@@ -75,7 +65,7 @@ export default class FileSliceUploader {
             const promises = [];
             for (let i = 0; i < this.maxConcurrentUploads && this.uploadQueue.length > 0; i++) {
                 const chunkIndex = this.uploadQueue.shift();
-                promises.push(this.uploadChunk(chunkIndex));
+                promises.push(this.uploadChunk(chunkIndex, this.abortController.signal));
             }
             await Promise.all(promises); // 等待所有 Promise 完成
         }
@@ -83,14 +73,6 @@ export default class FileSliceUploader {
         if (!this.isCancelled) {
             console.log('所有切片上传完成');
             const result = await commitChatFileMultipartUpload({ uploadId: this.uploadId, fileName: this.fileName, partInfoList: JSON.stringify(this.partInfoList) })
-            // result {
-            //     resultCode: '200',
-            //     resultNewCode: '200',
-            //     resultDesc: '操作成功',
-            //     content: {
-            //       url: 'https://dcdn.simitalk.com/n/cnv0rhttwcqq/b/im-test-private/o/im-files/2024-12-05/grhqi-1733395972244-SQLiteStudio-3.4.4-osx-installer.dmg'
-            //     }
-            //   }
             if (result.resultCode == 200) {
                 console.log('上传成功', result.content.url)
                 //发送请求
@@ -100,7 +82,7 @@ export default class FileSliceUploader {
         }
     }
 
-    async uploadChunk(chunkIndex, retries = MAX_RETRIES) {
+    async uploadChunk(chunkIndex, signal, retries = MAX_RETRIES) {
         const start = chunkIndex * this.chunkSize;
         const end = Math.min(start + this.chunkSize, fs.statSync(this.filePath).size);
         const buffer = await readeFileStream(this.filePath, start, end)
@@ -116,7 +98,8 @@ export default class FileSliceUploader {
             const resultUpload = await uploadOracleAddProgress({
                 arrayBuffer: buffer,
                 url,
-                headers
+                headers,
+                signal
             })
             if (resultUpload.status === 200) {
                 const { etag } = resultUpload.headers
@@ -132,31 +115,6 @@ export default class FileSliceUploader {
         } else {
             throw new Error(`createChatFileMultipartUploadPartAuthenticationInfo code ${result.resultCode}`)
         }
-
-
-        // try {
-        //     const response = await axios.post(this.uploadUrl, chunkStream, {
-        //         headers: {
-        //             'Content-Type': 'application/octet-stream',
-        //             'chunk-index': chunkIndex,
-        //         },
-        //         timeout: 30000, // 设置超时时间
-        //     });
-
-        //     this.uploadedChunks++;
-        //     console.log(`切片 ${chunkIndex + 1}/${this.totalChunks} 上传成功`);
-
-        //     // 控制上传速度
-        //     await this.delay(this.chunkSize / this.uploadSpeed * 1000); // 计算延迟时间（毫秒）
-        // } catch (error) {
-        //     if (retries > 0 && !this.isCancelled) {
-        //         console.error(`切片 ${chunkIndex + 1} 上传失败，重试剩余次数：${retries - 1}`, error);
-        //         await new Promise(resolve => setTimeout(resolve, RETRY_DELAY));
-        //         await this.uploadChunk(chunkIndex, retries - 1);
-        //     } else {
-        //         console.error(`切片 ${chunkIndex + 1} 上传失败，重试次数用尽`, error);
-        //     }
-        // }
     }
 
     // 延迟函数
@@ -166,6 +124,7 @@ export default class FileSliceUploader {
 
     pause() {
         this.isPaused = true;
+        this.abortController.abort(); // 取消所有上传请求
         console.log('上传已暂停');
     }
 
@@ -177,6 +136,7 @@ export default class FileSliceUploader {
 
     cancel() {
         this.isCancelled = true;
+        this.abortController.abort(); // 取消所有上传请求
         console.log('上传已取消');
     }
 
