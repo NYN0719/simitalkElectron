@@ -38,7 +38,6 @@ export const useChatStore = defineStore({
     voiceClientMsgID: "", //语音消息clientMsgID
     quoteContent: {}, // 引用消息
     forwardTxt: {}, // 转发消息
-    userInfo: {}, // 用户信息
     callListArr: [], // 存储艾特人的信息
   }),
   getters: {
@@ -109,6 +108,7 @@ export const useChatStore = defineStore({
           list.forEach((ele) => {
             // 处理 msgType 为 0 的消息
             if (ele.msgType === 0) {
+              
               ele.msgContent = ele.msgContent.replace(/\*\\n/g, "\n");
             }
             // 处理 msgType 为 25 的消息
@@ -210,10 +210,6 @@ export const useChatStore = defineStore({
       } else {
         this.forwardTxt = {};
       }
-    },
-    // 退出登录后回显账号
-    setUserInfo(msg) {
-      this.userInfo = msg;
     },
     clearsessionCallIds(id){
       this.sessionCallIds.delete(id)

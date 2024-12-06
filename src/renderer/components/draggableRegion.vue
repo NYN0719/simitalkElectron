@@ -154,7 +154,6 @@ const logout = () => {
   })
     .then((e) => {
       logoutFunction();
-      chatStore.setUserInfo(userInfo.value)
       setState({}, "selectedfriend");
     })
     .catch((e) => {

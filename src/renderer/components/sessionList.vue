@@ -36,7 +36,6 @@ const selectSession = async (items) => {
   if (now - lastSelectedTime.value > 300) {
     // 300ms 允许的点击间隔
     if (selectedThirdID.value !== items.thirdID) {
-     
       // 检查是否为同一项
       lastSelectedTime.value = now; // 更新上次选择时间
       selectedThirdID.value = items.thirdID; // 更新已选择的项

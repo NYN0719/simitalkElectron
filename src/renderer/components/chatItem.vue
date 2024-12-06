@@ -286,7 +286,7 @@ const startLongPress = async (chatItem) => {
   isLongPress.value = false; // 重置长按状态
   longPressTimeout.value = setTimeout(() => {
     isLongPress.value = true;
-   if(chatItem.senderID !== userInfo.id){
+   if(chatItem.senderID !== userInfo.id && nowSession.value.thirdType == 1){
     const newCallItem = {
         userNick: chatItem.userNick,
         userId: chatItem.senderID // 假设 senderID 是 userID
@@ -1039,6 +1039,7 @@ const qutaVoiceClick = () => {
           <!-- 引用消息的消息文本 -->
           <div
             class="qutedata"
+            style="align-items: normal;"
             v-else-if="parsedData.quoteData?.messageType == 25"
           >
             <!-- {{ parsedData.quoteData }} -->
