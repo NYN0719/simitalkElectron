@@ -226,6 +226,7 @@ function dBDataToViewData(DBdata) {
 }
 
 function viewDataMergeNowSession(data, nowSession) {
+  console.log(data,'123312')
   return {
     ...data,
     chartType: nowSession.thirdType,

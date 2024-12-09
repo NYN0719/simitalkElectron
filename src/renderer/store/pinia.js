@@ -66,8 +66,6 @@ export const useChatStore = defineStore({
         if (ele.thirdType == 1) {
           if (ele.isCallShow) {
             this.sessionCallIds.add(ele.thirdID);
-          }else{
-            this.sessionCallIds.delete(ele.thirdID);
           }
         }
       });
