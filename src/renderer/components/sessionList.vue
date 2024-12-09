@@ -47,8 +47,8 @@ const selectSession = async (items) => {
           .flatMap((group) => group.data)
           .find((item) => item.id === items.thirdID);
         chatStore.setNowGroup(nowGroup);
-        emit("getList");
       }
+      emit("getList");
       chatStore.setChatList({ thirdID: items.thirdID });
       // chatStore.clearsessionCallIds(items.thirdID);
     }
