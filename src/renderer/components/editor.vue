@@ -104,9 +104,11 @@ watch(
       if (lastAtIndex === -1) {
         newContent = content + "@" + lastUserNick + " ";
       } else {
-        // 检查最后一个 '@' 后是否已经有用户昵称
-        const textAfterLastAt = content.slice(lastAtIndex + 1);
-        if (!textAfterLastAt.startsWith(lastUserNick)) {
+        // 检查最后一个 '@' 后的内容
+        const textAfterLastAt = content.slice(lastAtIndex + 1).trim();
+        
+        // 如果最后一个 '@' 后没有内容，或者内容不是用户昵称
+        if (textAfterLastAt === "" || textAfterLastAt.split(" ")[0] !== lastUserNick) {
           // 在最后一个 '@' 后插入用户昵称
           newContent =
             content.slice(0, lastAtIndex + 1) + // 包含最后一个 '@'
