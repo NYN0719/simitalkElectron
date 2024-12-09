@@ -772,19 +772,22 @@ const qutaVoiceClick = () => {
               :style="{ width: `${(chatItem.voiceTime / 45) * 100 + 40}px` }"
               @click="playvoice"
             >
+              <p class="voice-time">{{ `${chatItem.voiceTime + "″"}` }}</p>
               <img
                 class="icon-voice"
+                :class="{ 'rotate-180': chatItem.msgBelong === 0 }"
                 src="../assets/images/icon_voice.png"
                 alt=""
                 v-if="!voiceIsPlay"
               />
               <img
                 class="icon-voice"
+                :class="{ 'rotate-180': chatItem.msgBelong === 0 }"
                 src="../assets/images/icon_voice01.gif"
                 alt=""
                 v-else
               />
-              <p class="voice-time">{{ `${chatItem.voiceTime + "″"}` }}</p>
+             
             </div>
             <div
               class="voice-time"
@@ -1360,6 +1363,10 @@ pre {
           .icon-voice {
             width: 16px;
             height: 16px;
+            
+          }
+          .rotate-180{
+            transform: rotate(180deg);
           }
 
           .voice-time {

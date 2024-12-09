@@ -300,6 +300,7 @@ const exitChat = async () => {
       type: "success",
       message: "操作成功",
     });
+    getFriendListAndGroupList();
     sessionGG();
   });
 };

@@ -997,6 +997,9 @@ function getOrder(name) {
         font-size: 15px;
         color: #191919;
         margin-left: 10px;
+        white-space: nowrap; /* 不换行 */
+        overflow: hidden; /* 隐藏溢出内容 */
+        text-overflow: ellipsis; /* 显示省略号 */
       }
     }
     .file-list {
