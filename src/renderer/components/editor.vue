@@ -617,24 +617,27 @@ const filteredUserList = computed(() => {
     sortedList.unshift(currentUser);
   }
 
-  // 检查 userInfo.value.id 是否在 deputyMasterIdList 中
-  if (
-    props.groupDetail.groupUserId == userInfo.value.id ||
-    props.groupDetail.deputyMasterIdList.length > 0
-  ) {
-    const containsId = props.groupDetail.deputyMasterIdList.some(
-      (id) => id === userInfo.value.id
-    );
-    if (containsId || props.groupDetail.groupUserId == userInfo.value.id) {
-      // 如果包含，推入所有用户数据到数组的第一项
-      sortedList.unshift({
-        userHeadUrl:
-          "https://dcdn.simitalk.com/n/cnv0rhttwcqq/b/bucket-im-test/o/im-images/2024-12-06/283f9-1733471937273-1733471937266syr_thumbnail.png",
-        userMarkName: "所有人",
-        userNick: "所有人",
-        userId: `isCallAll${nowSession.value.thirdID}`,
-      });
-    }
+  // 检查 deputyMasterIdList 是否有值
+  if (props.groupDetail.deputyMasterIdList.length > 0) {
+    // 将副组长用户放到最上面
+    props.groupDetail.deputyMasterIdList.forEach((deputyId) => {
+      const deputyUser = props.groupDetail.userList.find(user => user.userId === deputyId);
+      if (deputyUser) {
+        sortedList.unshift(deputyUser);
+      }
+    });
+  }
+
+  // 检查 userInfo.value.id 是否在 groupUserId 中
+  if (props.groupDetail.groupUserId === userInfo.value.id) {
+    // 如果是组长，推入所有用户数据到数组的第一项
+    sortedList.unshift({
+      userHeadUrl:
+        "https://dcdn.simitalk.com/n/cnv0rhttwcqq/b/bucket-im-test/o/im-images/2024-12-06/283f9-1733471937273-1733471937266syr_thumbnail.png",
+      userMarkName: "所有人",
+      userNick: "所有人",
+      userId: `isCallAll${nowSession.value.thirdID}`,
+    });
   }
 
   // 返回排序后的列表
@@ -653,6 +656,7 @@ function getOrder(name) {
     return 4; // 其他字符
   }
 }
+
 
 </script>
 <template>

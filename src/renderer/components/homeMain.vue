@@ -107,7 +107,7 @@ const stopDrag = () => {
 const groupLog = ref([]); // 群名称下的公告展示
 const groupDetail = ref({
   groupType: true,
-}); //群详情判断当前的群组是否存在
+}); //群详情判断当前的群是否存在
 const sessionGG = async () => {
   if (!online.value) {
     groupDetail.value.groupType = true;
