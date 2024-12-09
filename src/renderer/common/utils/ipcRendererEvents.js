@@ -83,11 +83,17 @@ function sendMessage(data) {
         targetID: data.targetID,
         disturbSetting: data.disturbSetting,
         isTop: data.isTop, //是否置顶
-        messageBody: {
-          callNameList:JSON.stringify(data.messageBody.callNameList),
-          callIdList:JSON.stringify(data.messageBody.callIdList),
-        },
+        // messageBody: {
+        //   callNameList:JSON.stringify(data.messageBody.callNameList),
+        //   callIdList:JSON.stringify(data.messageBody.callIdList),
+        // },
       };
+      if (data.messageBody) {
+        sendData.messageBody = {
+          callNameList: JSON.stringify(data.messageBody.callNameList || []), // 确保 callNameList 存在
+          callIdList: JSON.stringify(data.messageBody.callIdList || []), // 确保 callIdList 存在
+        };
+      }
       break;
     case 1:
       sendData = {

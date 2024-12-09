@@ -30,7 +30,7 @@ const reStart = async () => {
   if (props.chatItem.msgType === 0) {
     const viewData = dBDataToViewData(props.chatItem);
     const data = viewDataMergeNowSession(viewData, nowSession);
-    console.log(data,'123123')
+    // console.log(data,'123123')
     sendMessage(data);
   } else if (props.chatItem.msgType === 1) {
     updateImageChat({

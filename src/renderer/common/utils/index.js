@@ -218,7 +218,6 @@ function dBDataToViewData(DBdata) {
       msgTime,
       msgBelong,
       msgState: 1,
-
     }
   } else if (msgType === 1) {
 
@@ -226,7 +225,6 @@ function dBDataToViewData(DBdata) {
 }
 
 function viewDataMergeNowSession(data, nowSession) {
-  console.log(data,'123312')
   return {
     ...data,
     chartType: nowSession.thirdType,

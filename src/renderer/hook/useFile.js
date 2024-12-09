@@ -35,7 +35,12 @@ export default function useFile() {
         chartType: nowSession.value.thirdType,
         msgContent: fileMessage.value,
         targetID: nowSession.value.thirdID,
+        messageBody:{
+          callNameList:[],
+          callIdList:[]
+        }
       };
+      console.log(sendData)
       sendMessage(sendData);
     }
     //文件消息入库
