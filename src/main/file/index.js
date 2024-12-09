@@ -1,40 +1,20 @@
 /*
  * @Author: your name
  * @Date: 2024-12-03 16:14:36
- * @LastEditTime: 2024-12-06 14:28:34
+ * @LastEditTime: 2024-12-09 09:55:04
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/index.js
  */
 
 
-import * as fs from 'node:fs/promises';
+import * as fs from 'node:fs';
 import path from 'node:path';
 var mime = require('mime-types')
 import {
     uploadOracleAddProgress
 } from '../http/file.js'
 
-
-//文件切片
-export async function processFileInSlices(filePath, sliceSize) {
-    try {
-        const stats = await fs.stat(filePath);
-        const fileSize = stats.size;
-        const numSlices = Math.ceil(fileSize / sliceSize);
-
-        for (let i = 0; i < numSlices; i++) {
-            const start = i * sliceSize;
-            const end = Math.min((i + 1) * sliceSize, fileSize);
-            const slice = await fs.readFile(filePath, { start, end });
-            // 处理切片 slice
-            console.log('slice', slice)
-            console.log(`Processed slice ${i + 1} of size ${slice.length}`);
-        }
-    } catch (err) {
-        console.error('Error processing file:', err);
-    }
-}
 
 function bufferToBinaryString(buffer) {
     let binaryString = '';
@@ -51,15 +31,14 @@ function bufferToBinaryString(buffer) {
 
 export async function getFileInfo(filePath) {
     try {
-        const stats = await fs.stat(filePath);
+        const stats = fs.statSync(filePath);
+        console.log('stats', stats)
         const fileName = path.basename(filePath);
         const fileSizeInBytes = stats.size;
         // b转化为M
         const fileSizeInM = fileSizeInBytes / 1024 / 1024;
         const filePathResolved = path.resolve(filePath);
         const fileType = mime.lookup(filePath) || 'unknown'; // 获取文件类型，如果无法识别则返回'unknown'
-
-
         return {
             fileName,
             fileSizeInBytes,
@@ -81,13 +60,13 @@ export async function getFileInfo(filePath) {
     }
 }
 
-
 //读取文件 
 export async function readAndUploadFile(data) {
-    const { id, filePath } = data;
-    let fileData = await fs.readFile(filePath);
-    const result = await uploadOracleAddProgress({ ...data, arrayBuffer: fileData })
+    const { id, filePath, signal } = data;
+    let fileData = fs.readFileSync(filePath);
+    const result = await uploadOracleAddProgress({ ...data, arrayBuffer: fileData, signal })
     if (result.status === 200) {
+        console.log('readAndUploadFile result data', result.data)
         console.log('上传成功')
     } else {
         throw new Error(`uploadOracleAddProgress code ${result.status}`)

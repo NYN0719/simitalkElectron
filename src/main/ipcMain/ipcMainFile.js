@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-06 14:47:30
+ * @LastEditTime: 2024-12-09 15:41:59
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -56,7 +56,7 @@ ipcMain.on(`start-upload-file`, async (event, arg) => {
   const { fileSizeInM } = data;
   console.log('fileSizeInM', fileSizeInM)
   try {
-    if (fileSizeInM <= 2) {
+    if (fileSizeInM <= 1) {
       // 上传小文件
       const fileUploader = new FileUploader()
       fileUploaderArray.set(clientMsgID, fileUploader)
@@ -65,7 +65,7 @@ ipcMain.on(`start-upload-file`, async (event, arg) => {
       // 大文件 切片上传工具
       const fileSliceUploader = new FileSliceUploader(data.filePath)
       fileSliceUploaderArray.set(clientMsgID, fileSliceUploader)
-      fileSliceUploader.start({ fileName: data.fileName })
+      fileSliceUploader.start({ fileName: data.fileName, fileData })
       // 上传大文件
     }
     //移除监听
@@ -81,11 +81,6 @@ ipcMain.on(`start-upload-file`, async (event, arg) => {
  *
  */
 ipcMain.on(`cancle-upload-file`, async (event, data) => {
-  const { clientMsgID } = data;
-  // if (fileSliceUploaderArray.has(clientMsgID)) {
-  //   fileSliceUploaderArray.get(clientMsgID).cancleUpload()
-  //   fileSliceUploaderArray.delete(clientMsgID)
-  // }
 })
 
 /**
@@ -94,8 +89,30 @@ ipcMain.on(`cancle-upload-file`, async (event, data) => {
  */
 
 ipcMain.on(`pause-upload-file`, async (event, data) => {
-  const { id } = data;
-  ipcMain.removeAllListeners(`upload-file-${id}`)
+  console.log('暂停上传')
+  const { clientMsgID, thirdType, thirdID } = data;
+  if (fileSliceUploaderArray.has(clientMsgID)) {
+    fileSliceUploaderArray.get(clientMsgID).cancel()
+  } else if (fileUploaderArray.has(clientMsgID)) {
+    fileUploaderArray.get(clientMsgID).cancel()
+  } else {
+    console.error('暂停上传上传失败')
+  }
+  updateFileChat({ clientMsgID, thirdType, thirdID, msgState: 4 })
+})
+/**
+ * 继续上传
+ * 
+ */
+ipcMain.on(`continue-upload-file`, async (event, data) => {
+  console.log('继续上传')
+  const { clientMsgID, thirdType, thirdID } = data;
+  updateFileChat({ clientMsgID, thirdType, thirdID, msgState: 1 })
+  const fileSliceUploader = new FileSliceUploader(data.fileURL)
+  fileSliceUploaderArray.set(clientMsgID, fileSliceUploader)
+  fileSliceUploader.resume(data)
+
+
 })
 
 /**
@@ -109,44 +126,6 @@ ipcMain.on(`again-upload-file`, async (event, data) => {
 })
 
 
-
-
-// async function uploadAndCancleHanlder(data) {
-//   const { id, fileSizeInM } = data;
-//   // 切片上传工具
-//   const fileSliceUploader = new FileSliceUploader(data.filePath)
-//   ipcMain.on(`upload-file-${id}`, async (event, arg) => {
-//     const { id, fileData, ...otherArg } = arg
-//     ipcMain.removeAllListeners(`upload-file-${id}`)
-//     try {
-//       if (fileSizeInM <= 2) {
-//         // 上传小文件
-//         uploadSmallFile({ data, arg, fileData, id })
-//       } else {
-//         // 上传大文件
-//         uploadBigFile({ data, arg, fileData, id, fileSliceUploader })
-//       }
-//       //移除监听
-//     } catch (error) {
-//       console.error('uploadAndCancleHanlder')
-//       updateFileChat({ msgState: 3, ...otherArg })
-//     }
-//   })
-//   //取消上传
-//   ipcMain.on(`cancle-upload-file-${id}`, async (event, data) => {
-//     //移除ipc监听
-//     ipcMain.removeAllListeners(`cancle-upload-file-${id}`)
-//   })
-//   //继续上传
-//   ipcMain.on(`continue-upload-file-${id}`, async (event, data) => {
-//     //移除ipc监听
-//   })
-//   //重新上传
-//   ipcMain.on(`again-upload-file-${id}`, async (event, data) => {
-//     //移除ipc监听
-
-//   })
-// }
 
 
 //读取文件信息

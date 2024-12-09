@@ -27,10 +27,18 @@ const api = {
   openExternal: (url) => {
     return ipcRenderer.invoke('open-external', url);
   },
+  //选择文件
   openFileDialog: (data) => ipcRenderer.invoke('open-file-dialog', data),
+  //开始上传
   startUploadFile: (data) => { ipcRenderer.send('start-upload-file', data) },
+  //取消上传
   cancleUploadFile: (data) => ipcRenderer.send('cancle-upload-file', data),
+  //暂停上传
   pauseUploadFile: (data) => ipcRenderer.send('pause-upload-file', data),
+  //继续上传
+  continueUploadFile: (data) => ipcRenderer.send('continue-upload-file', data),
+  //重新上传
+  againUploadFile: (data) => ipcRenderer.send('again-upload-file', data),
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

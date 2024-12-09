@@ -3,47 +3,56 @@ import {
     createChatFileMultipartUploadPartAuthenticationInfo,
     createChatFileMultipartUpload,
     uploadOracleAddProgress,
-    commitChatFileMultipartUpload
+    commitChatFileMultipartUpload,
+    listChatFileMultipartUploadParts
 
 } from '../http/file'
 
-const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 10; // 默认切片大小为 1MB
+import { sendFileMsg, insertFileChat } from "../sendMessage/sendFileMsg"
+
+
+const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 5; // 默认切片大小为 1MB
 const MAX_RETRIES = 3; // 最大重试次数
 const RETRY_DELAY = 1000; // 重试延迟 (毫秒)
 
 export default class FileSliceUploader {
-    constructor(filePath, uploadUrl, chunkSize = DEFAULT_CHUNK_SIZE, uploadSpeed = 1024 * 1024) {
+    constructor(filePath, chunkSize = DEFAULT_CHUNK_SIZE) {
         this.filePath = filePath;
-        this.uploadUrl = uploadUrl;
         this.chunkSize = chunkSize;
-        this.uploadSpeed = uploadSpeed; // 上传速度（字节/秒）
         this.totalChunks = 0;
         this.uploadedChunks = 0;
         this.uploadQueue = [];
-        this.isPaused = false;
         this.isCancelled = false;
         // 最大并发上传数
-        this.maxConcurrentUploads = 6;
+        this.maxConcurrentUploads = 5;
         this.uploadId = ''
         this.fileName = ''
         this.partInfoList = [];
         this.abortController = new AbortController(); // 创建 AbortController 实例
+        this.fileData = ''
+        this.uploadedChunks = 0;
+        this.totalChunks = 0;
+    }
+
+    computedTotalChunks() {
+        const stats = fs.statSync(this.filePath);
+        this.totalChunks = Math.ceil(stats.size / this.chunkSize);
     }
 
     async start(data) {
+        this.fileData = data.fileData
         const result = await createChatFileMultipartUpload({ fileName: data.fileName })
         if (result.resultCode == 200) {
             const { uploadId, fileName } = result.content
+            this.fileData.messageBody.uploadId = uploadId;
+            this.fileData.messageBody.taskFileName = fileName;
+            insertFileChat(this.fileData)
             this.uploadId = uploadId
             this.fileName = fileName
-            //uploadId 上传的id, 上传的名字
             this.isCancelled = false;
             this.uploadedChunks = 0;
             this.uploadQueue = [];
-
-            const stats = fs.statSync(this.filePath);
-            this.totalChunks = Math.ceil(stats.size / this.chunkSize);
-
+            this.computedTotalChunks({ isStart: true })
             // 初始化上传队列
             for (let i = 0; i < this.totalChunks; i++) {
                 this.uploadQueue.push(i);
@@ -58,10 +67,6 @@ export default class FileSliceUploader {
 
     async processQueue() {
         while (!this.isCancelled && this.uploadQueue.length > 0) {
-            if (this.isPaused) {
-                await new Promise(resolve => setTimeout(resolve, 100)); // 定期检查暂停状态
-                continue;
-            }
             const promises = [];
             for (let i = 0; i < this.maxConcurrentUploads && this.uploadQueue.length > 0; i++) {
                 const chunkIndex = this.uploadQueue.shift();
@@ -71,10 +76,11 @@ export default class FileSliceUploader {
         }
 
         if (!this.isCancelled) {
-            console.log('所有切片上传完成');
             const result = await commitChatFileMultipartUpload({ uploadId: this.uploadId, fileName: this.fileName, partInfoList: JSON.stringify(this.partInfoList) })
             if (result.resultCode == 200) {
-                console.log('上传成功', result.content.url)
+                console.log('所有切片上传完成,并且提交成功', this.fileData)
+                this.fileData.messageBody.fileUrl = result.content.url;
+                sendFileMsg(this.fileData)
                 //发送请求
             } else {
                 throw new Error(`commitChatFileMultipartUpload code ${result.resultCode}`)
@@ -94,53 +100,117 @@ export default class FileSliceUploader {
         })
         if (result.resultCode == 200) {
             const { url, headers } = result.content
-            console.log('uploadPartUrl', url)
             const resultUpload = await uploadOracleAddProgress({
                 arrayBuffer: buffer,
                 url,
                 headers,
                 signal
             })
-            if (resultUpload.status === 200) {
+            if (resultUpload && resultUpload.status === 200) {
                 const { etag } = resultUpload.headers
                 this.partInfoList.push({
                     etag,
                     partNumber: chunkIndex + 1
                 })
-
-            } else {
-                throw new Error(`uploadOracleAddProgress code ${resultUpload.status}`)
+                this.uploadedChunks++; // 更新已上传的切片数量
+                console.log('当前上传进度:', this.getUploadProgress()); // 打印当前进度
             }
-            console.log('--resultUpload--', resultUpload.status)
         } else {
             throw new Error(`createChatFileMultipartUploadPartAuthenticationInfo code ${result.resultCode}`)
         }
     }
 
+
+    /**
+     * 
+     * @returns {Object} 上传进度
+     */
+    getUploadProgress() {
+        const progress = this.totalChunks > 0 ? (this.uploadedChunks / this.totalChunks) * 100 : 0;
+        return {
+            uploadedChunks: this.uploadedChunks,
+            totalChunks: this.totalChunks,
+            progress: Math.floor(progress)
+        };
+    }
+
+
     // 延迟函数
     delay(ms) {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
-
+    //暂时上传和取消是一样的逻辑
     pause() {
-        this.isPaused = true;
-        this.abortController.abort(); // 取消所有上传请求
-        console.log('上传已暂停');
-    }
-
-    resume() {
-        //回复上传
-        this.isPaused = false;
-        this.processQueue();
-        console.log('上传已恢复');
-    }
-
-    cancel() {
-        // 取消上传
+        // 暂停
         this.isCancelled = true;
         this.abortController.abort(); // 取消所有上传请求
-        console.log('上传已取消');
     }
+    //取消上传
+    cancel() {
+        this.isCancelled = true;
+        this.abortController.abort(); // 取消所有上传请求
+    }
+
+    //继续上传
+    async resume(data) {
+        const { uploadId,
+            taskFileName,
+            fileName,
+            clientMsgID,
+            fileType,
+            fileSuffix,
+            fileSize,
+            fileURL,
+            thirdType,
+            thirdID } = data
+        this.fileName = taskFileName
+        this.uploadId = uploadId;
+        this.fileData = {
+            messageType: 5,
+            chartType: thirdType,
+            targetID: thirdID,
+            msgState: 1,
+            messageBody: {
+                clientMessageId: clientMsgID,
+                localUrl: fileURL,
+                fileName,
+                fileUrl: fileURL,
+                fileUrlCdn: "", //暂时不使用cdn
+                fileType,
+                fileSuffix,
+                fileSize,
+                // 1, 上传中, 2, 上传成功, 3, 上传失败
+                uploadState: 1,
+                uploadId,
+                taskFileName,
+            },
+        };
+        try {
+            const result = await listChatFileMultipartUploadParts({ fileName: taskFileName, uploadId })
+            console.log('reslut', result)
+            if (result.resultCode == 200) {
+                const { multipartUploadPartSummaryList } = result.content
+                this.computedTotalChunks()
+                for (let i = 0; i < this.totalChunks; i++) {
+                    if (multipartUploadPartSummaryList.filter((item) => item.partNumber === i + 1).length === 0) {
+                        this.uploadQueue.push(i);
+                    } else {
+                        // 已上传的切片数量
+                        this.uploadedChunks++;
+                    }
+                }
+                this.partInfoList = multipartUploadPartSummaryList.map(item => ({ etag: item.etag, partNumber: item.partNumber }))
+                this.processQueue();
+            } else {
+                throw new Error(`listChatFileMultipartUploadParts code ${result.resultCode}`)
+            }
+
+        } catch (error) {
+            console.log('resume error', error)
+        }
+
+    }
+
 
     async reset() {
         this.uploadedChunks = 0;

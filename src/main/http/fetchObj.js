@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-03 16:05:31
- * @LastEditTime: 2024-12-03 16:05:32
+ * @LastEditTime: 2024-12-09 14:30:14
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/fetchObj.js
@@ -231,6 +231,11 @@ export default {
   //取消分段上传
   abortChatFileMultipartUpload: {
     method: 'post',
-    url: 'abortChatFileMultipartUpload'
+    url: '/v1/upload/abortChatFileMultipartUpload'
+  },
+
+  listChatFileMultipartUploadParts: {
+    method: 'post',
+    url: 'v1/upload/listChatFileMultipartUploadParts'
   }
 };

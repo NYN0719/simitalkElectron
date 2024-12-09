@@ -250,7 +250,14 @@ const openFileLocation = async () => {
 //   console.log(chatItemObj.value);
 //   console.log("重新上传");
 // };
-
+const pauseUpload = () => {
+  window.api.pauseUploadFile({ ...chatItemObj.value ,...nowSession.value});
+  hideMenu();
+};
+const continueUpload = () => {
+  window.api.continueUploadFile({ ...chatItemObj.value ,...nowSession.value});
+  hideMenu();
+};
 ipcRenderer.on("file-location-response", (event, response) => {
   if (response.success === false) {
     $message.error(response.message); // 提示用户文件已移除
@@ -305,8 +312,19 @@ onBeforeUnmount(() => {
         <li @click="openFileLocation" v-if="chatItemObj.msgType == 5">
           在文件夹中显示
         </li>
-        <!-- <li @click="reStartUpload" v-if="chatItemObj.msgType == 5">重新上传</li> -->
         <li @click="deleteChatDialogVisible = true">删除</li>
+        <li
+          @click="pauseUpload"
+          v-if="chatItemObj.msgType == 5 && chatItemObj.msgState == 1"
+        >
+          暂停
+        </li>
+        <li
+          @click="continueUpload"
+          v-if="chatItemObj.msgType == 5 && chatItemObj.msgState == 4"
+        >
+          继续
+        </li>
       </ul>
 
       <canvas ref="canvas" style="display: none"></canvas>
