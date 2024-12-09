@@ -40,7 +40,6 @@ export default function useFile() {
           callIdList:[]
         }
       };
-      console.log(sendData)
       sendMessage(sendData);
     }
     //文件消息入库
