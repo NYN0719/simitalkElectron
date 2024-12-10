@@ -1,11 +1,12 @@
 /*
  * @Author: your name
  * @Date: 2024-12-05 14:35:44
- * @LastEditTime: 2024-12-09 11:23:04
+ * @LastEditTime: 2024-12-10 10:57:09
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/file.js
  */
+import { get } from "@vueuse/core"
 import { useAsyncData } from "./index.js"
 import axios from 'axios'
 
@@ -37,6 +38,12 @@ export function commitChatFileMultipartUpload(data) {
 //取消分段上传
 export function abortChatFileMultipartUpload(data) {
     return useAsyncData('abortChatFileMultipartUpload', data)
+}
+
+//获取查看文件签名
+
+export function getPrivateFileHeadSignature(data) {
+    return useAsyncData('getPrivateFileHeadSignature', data)
 }
 
 // 上传文件 oracle (带进度)
@@ -71,16 +78,51 @@ export async function uploadOracleAddProgress(data, retries = 3) {
             }
         }
     }
-    // return axios({
-    //     method: 'put',
-    //     url,
-    //     data: arrayBuffer,
-    //     headers: { authorization: headers[0].authorization, date: headers[1].date },
-    //     timeout: 60 * 60000,
-    //     signal, // 取消请求
-    //     onUploadProgress: (progressEvent) => {
-    //         let num = ((progressEvent.loaded / progressEvent.total) * 100) | 0 //百分比
-    //         console.log('num', num)
-    //     },
-    // })
 }
+
+//获取文件下载头
+export async function getFileDownHeaders(headers, url) {
+    try {
+        const response = await axios({
+            method: 'HEAD',
+            url,
+            headers,
+            timeout: 5000,
+        })
+        console.log('response======', JSON.stringify(response));
+        return response.headers;
+    } catch (error) {
+        throw error;
+    }
+}
+
+//下载loadChunk
+export async function downLoadChunkOracle(data) {
+    const { url, headers, signal, start, end } = data
+    try {
+        const response = await axios({
+            method: 'GET',
+            url,
+            headers,
+            timeout: 5000,
+            signal,
+            responseType: 'arraybuffer',
+            onDownloadProgress: (progressEvent) => {
+                // const { loaded, total } = progressEvent;
+                // const percentCompleted = Math.round((loaded * 100) / total);
+                // console.log(`Download progress: ${percentCompleted}%`);
+            }
+        })
+        if (response.respInfo.status === 206 || response.respInfo.status === 200) {
+            return response;
+        } else {
+            throw new Error(`Unexpected status code: ${taskResult.respInfo.status}`);
+        }
+    } catch (error) {
+        throw error;
+    } finally {
+        console.log('下载完成');
+    }
+}
+
+
