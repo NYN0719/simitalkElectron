@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-12-03 16:05:31
- * @LastEditTime: 2024-12-09 19:33:50
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-10 14:12:53
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/fetchObj.js
  */
@@ -240,7 +240,7 @@ export default {
   },
   //获取查看文件Head签名
   getPrivateFileHeadSignature: {
-    post: 'post',
+    method: 'post',
     url: '/v1/upload/getPrivateFileHeadSignature'
   }
 

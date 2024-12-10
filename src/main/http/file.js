@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-12-05 14:35:44
- * @LastEditTime: 2024-12-10 10:57:09
- * @LastEditors: localhost
+ * @LastEditTime: 2024-12-10 15:38:54
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/file.js
  */
@@ -80,7 +80,7 @@ export async function uploadOracleAddProgress(data, retries = 3) {
     }
 }
 
-//获取文件下载头
+//
 export async function getFileDownHeaders(headers, url) {
     try {
         const response = await axios({
@@ -89,8 +89,13 @@ export async function getFileDownHeaders(headers, url) {
             headers,
             timeout: 5000,
         })
-        console.log('response======', JSON.stringify(response));
-        return response.headers;
+        if (response.status === 200) {
+            return response.headers;
+        } else {
+            throw new Error(`downLoadChunkOracle Unexpected status code: ${response.status}`);
+        }
+
+
     } catch (error) {
         throw error;
     }
@@ -98,7 +103,8 @@ export async function getFileDownHeaders(headers, url) {
 
 //下载loadChunk
 export async function downLoadChunkOracle(data) {
-    const { url, headers, signal, start, end } = data
+    const { url, headers, signal } = data
+    console.log('url and headers', url, headers)
     try {
         const response = await axios({
             method: 'GET',
@@ -106,20 +112,22 @@ export async function downLoadChunkOracle(data) {
             headers,
             timeout: 5000,
             signal,
-            responseType: 'arraybuffer',
+            // responseType: 'arraybuffer',
             onDownloadProgress: (progressEvent) => {
                 // const { loaded, total } = progressEvent;
                 // const percentCompleted = Math.round((loaded * 100) / total);
                 // console.log(`Download progress: ${percentCompleted}%`);
             }
         })
-        if (response.respInfo.status === 206 || response.respInfo.status === 200) {
+        console.log('response.status', response.status)
+        if (response.status === 206 || response.status === 200) {
             return response;
         } else {
-            throw new Error(`Unexpected status code: ${taskResult.respInfo.status}`);
+            throw new Error(`downLoadChunkOracle Unexpected status code: ${response.status}`);
         }
     } catch (error) {
-        throw error;
+        console.log('downLoadChunkOracle error', error)
+        // throw error;
     } finally {
         console.log('下载完成');
     }

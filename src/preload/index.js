@@ -39,6 +39,14 @@ const api = {
   continueUploadFile: (data) => ipcRenderer.send('continue-upload-file', data),
   //重新上传
   againUploadFile: (data) => ipcRenderer.send('again-upload-file', data),
+  //开始下载
+  startDownFile: (data) => ipcRenderer.send('start-down-flie', data),
+  //重新下载
+  againDownFile: (data) => ipcRenderer.send('again-down-flie', data),
+  //暂停下载
+  pauseDownFile: (data) => ipcRenderer.send('pause-down-flie', data),
+  //继续下载
+  continueDownFile: (data) => ipcRenderer.send('continue-down-flie', data),
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

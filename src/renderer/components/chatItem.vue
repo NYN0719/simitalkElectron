@@ -131,23 +131,28 @@ const downloadFileFun = async () => {
     });
 
     try {
-      const downloadChatFilePath = await downloadChatFile(item);
-
+      // const downloadChatFilePath = await downloadChatFile(item);
+      window.api.startDownFile({
+        ...props.chatItem,
+        fileName: item.fileName,
+        fileUrl: item.fileURL,
+      });
       // 下载完成后更新数据库数据
-      const changeFileStateData = JSON.parse(JSON.stringify(props.chatItem));
-      changeFileStateData.localUrl = downloadChatFilePath;
-      changeFileStateData.fileState = 1;
+      // const changeFileStateData = JSON.parse(JSON.stringify(props.chatItem));
+      // changeFileStateData.localUrl = downloadChatFilePath;
+      // changeFileStateData.fileState = 1;
 
-      if (chatStore.nowSession.thirdType === 1) {
-        changeFileStateData.groupID = chatStore.nowSession.thirdID;
-      } else if (chatStore.nowSession.thirdType === 0) {
-        changeFileStateData.senderID = chatStore.nowSession.thirdID;
-      }
+      // if (chatStore.nowSession.thirdType === 1) {
+      //   changeFileStateData.groupID = chatStore.nowSession.thirdID;
+      // } else if (chatStore.nowSession.thirdType === 0) {
+      //   changeFileStateData.senderID = chatStore.nowSession.thirdID;
+      // }
 
-      ipcRenderer.send("changeFileState", changeFileStateData);
-      props.chatItem.fileState = 1;
-      props.chatItem.localUrl = downloadChatFilePath;
+      // ipcRenderer.send("changeFileState", changeFileStateData);
+      // props.chatItem.fileState = 1;
+      // props.chatItem.localUrl = downloadChatFilePath;
     } catch (error) {
+      console.log("error", error);
       ElMessage({
         type: "error",
         message: "下载过程中发生错误",

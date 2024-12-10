@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-09 19:04:52
+ * @LastEditTime: 2024-12-10 14:04:40
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -13,6 +13,15 @@ import { getFileInfo } from '../file/index'
 import { updateFileChat } from "../sendMessage/sendFileMsg"
 import FileSliceUploader from '../file/fileSliceUploader'
 import FileUploader from '../file/fileUploader';
+import FileSliceDownloader from '../file/fileSliceDown';
+/**
+ * 文件切片上传工具数组
+ * 
+ */
+const fileSliceUploaderArray = new Map();
+const fileUploaderArray = new Map();
+const fileSliceDownloaderArray = new Map();
+/**
 
 /**
  *  * 更新文件消息
@@ -22,17 +31,6 @@ ipcMain.on('updateFileChat', (event, arg) => {
   updateFileChat(arg)
 })
 
-/**
- * 文件切片上传工具数组
- * 
- */
-const fileSliceUploaderArray = new Map();
-const fileUploaderArray = new Map();
-/**
- * 
- * 在主进程中处理文件选择对话框
- *
- *  */
 
 ipcMain.handle('open-file-dialog', async (event, options) => {
   const result = await dialog.showOpenDialog(myWindow, options);
@@ -140,9 +138,25 @@ ipcMain.handle('read-file', async (event, fileUrl) => {
 
 });
 
-export function sendUploadProgress({ clientMsgID, progress }) {
-  console.log('clientMsgID', clientMsgID, progress)
-  myWindow.webContents.send(`upload-progress-${clientMsgID}`, progress)
-}
+//  存入本地数据库
+// export function sendUploadProgress({ clientMsgID, progress }) {
+//   console.log('clientMsgID', clientMsgID, progress)
+//   myWindow.webContents.send(`upload-progress-${clientMsgID}`, progress)
+// }
 
+//开始下载
+ipcMain.on('start-down-flie', (event, arg) => {
+  let { clientMsgID } = arg;
+  const fileSliceDownloader = new FileSliceDownloader(arg)
+  fileSliceDownloaderArray.set(clientMsgID, fileSliceDownloader)
+  fileSliceDownloader.downloadFile(arg)
+})
+//重新下载
+ipcMain.on('again-down-flie', (event, arg) => {
 
+})
+//暂停下载
+ipcMain.on('pause-down-flie', (event, arg) => { })
+
+//继续下载
+ipcMain.on('continue-down-flie', (event, arg) => { })

@@ -31,8 +31,6 @@ export default class FileSliceUploader {
         this.partInfoList = [];
         this.abortController = new AbortController(); // 创建 AbortController 实例
         this.fileData = ''
-        this.uploadedChunks = 0;
-        this.totalChunks = 0;
     }
 
     computedTotalChunks() {
