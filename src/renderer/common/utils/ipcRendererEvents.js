@@ -56,18 +56,23 @@ ipcRenderer.on("send-friend-request", async () => {
   await getFriendReq()
 });
 
+let hasAlerted = false; // 标志变量，初始为 false
 ipcRenderer.on("other-device-login", () => {
-  ElMessageBox.alert(
-    "您的账号已在其他设备登录，如果不是您本人操作请修改密码！",
-    "警告",
-    {
-      confirmButtonText: "确定",
-      type: "warning",
-      callback: () => {
-        logoutFunction();
-      },
-    }
-  );
+  if (!hasAlerted) { // 检查是否已经弹出过警告框
+    hasAlerted = true; // 设置为 true，表示已经弹出过
+    ElMessageBox.alert(
+      "您的账号已在其他设备登录，如果不是您本人操作请修改密码！",
+      "警告",
+      {
+        confirmButtonText: "确定",
+        type: "warning",
+        callback: () => {
+          logoutFunction();
+          hasAlerted = false; // 在用户确认后重置标志，以便下次可以再次弹出
+        },
+      }
+    );
+  }
 });
 
 function sendMessage(data) {
@@ -162,7 +167,7 @@ function sendMessage(data) {
     // 引用消息
     case 25:
       console.log('ipcRenderEvents',data)
-      const {callIdList,callNameList,...otherMessageBody} = data.messageBody
+      const {callIdList,callNameList,...otherMessageBody} = data.messageBody 
       sendData = {
         messageType: data.messageType,
         disturbSetting: data.disturbSetting,
