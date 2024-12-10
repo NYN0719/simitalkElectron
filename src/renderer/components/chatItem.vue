@@ -579,10 +579,7 @@ const qutaVoiceClick = () => {
 
                 <div
                   class="percentage-box"
-                  v-if="
-                    props.chatItem.percentage < 100 &&
-                    Number(props.chatItem.fileState) === 0
-                  "
+                  v-if="Number(props.chatItem.fileState) === 0"
                 >
                   <el-progress
                     type="circle"
@@ -657,7 +654,8 @@ const qutaVoiceClick = () => {
                 <div
                   class="percentage-box"
                   v-if="
-                    props.chatItem.uploadProgress < 100 && Number(props.chatItem.fileState) === 0
+                    props.chatItem.uploadProgress < 100 &&
+                    Number(props.chatItem.fileState) === 0
                   "
                 >
                   <el-progress

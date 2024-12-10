@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-10 18:32:48
+ * @LastEditTime: 2024-12-10 18:57:15
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -183,8 +183,19 @@ export default class FileSliceDownloader {
         }
 
         writeStream.end(); // 结束写入
-        writeStream.on('finish', () => {
-            console.log('所有切片合并完成');
+        writeStream.on('finish', async () => {
+            let { thirdID, thirdType, clientMsgID, msgContent } = this.fileData
+            msgContent = JSON.parse(msgContent)
+            msgContent.fileState = 1
+            msgContent.localUrl = finalFilePath
+            msgContent = JSON.stringify(msgContent)
+            if (thirdType === 0) {
+                await updateChatToTable(thirdID, { clientMsgID, msgContent })
+            } else if (thirdType === 1) {
+                await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
+            }
+            notifyRenderer("renderChatPage", { targetID: thirdID });
+
             this.cleanUp(); // 清理临时文件
         });
     }
