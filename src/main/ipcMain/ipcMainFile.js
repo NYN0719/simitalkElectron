@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-09 15:41:59
+ * @LastEditTime: 2024-12-09 19:04:52
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -139,5 +139,10 @@ ipcMain.handle('read-file', async (event, fileUrl) => {
   }
 
 });
+
+export function sendUploadProgress({ clientMsgID, progress }) {
+  console.log('clientMsgID', clientMsgID, progress)
+  myWindow.webContents.send(`upload-progress-${clientMsgID}`, progress)
+}
 
 

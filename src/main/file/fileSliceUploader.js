@@ -9,6 +9,7 @@ import {
 } from '../http/file'
 
 import { sendFileMsg, insertFileChat } from "../sendMessage/sendFileMsg"
+import { sendUploadProgress } from "../ipcMain/ipcMainFile"
 
 
 const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 5; // 默认切片大小为 1MB
@@ -113,6 +114,11 @@ export default class FileSliceUploader {
                     partNumber: chunkIndex + 1
                 })
                 this.uploadedChunks++; // 更新已上传的切片数量
+                const progress = this.getUploadProgress();
+                // sendUploadProgress({ progress: progress.progress, clientMsgID: this.fileData.messageBody.clientMessageId })
+                this.fileData.messageBody.uploadProgress = progress.progress
+                insertFileChat(this.fileData)
+
                 console.log('当前上传进度:', this.getUploadProgress()); // 打印当前进度
             }
         } else {

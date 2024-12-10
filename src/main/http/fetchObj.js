@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-12-03 16:05:31
- * @LastEditTime: 2024-12-09 14:30:14
- * @LastEditors: localhost
+ * @LastEditTime: 2024-12-09 19:33:50
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/fetchObj.js
  */
@@ -237,5 +237,11 @@ export default {
   listChatFileMultipartUploadParts: {
     method: 'post',
     url: 'v1/upload/listChatFileMultipartUploadParts'
+  },
+  //获取查看文件Head签名
+  getPrivateFileHeadSignature: {
+    post: 'post',
+    url: '/v1/upload/getPrivateFileHeadSignature'
   }
+
 };

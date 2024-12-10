@@ -5,7 +5,7 @@ import {
   watch,
   nextTick,
   onMounted,
-  onBeforeUnmount
+  onBeforeUnmount,
 } from "vue";
 import useNowSession from "@/hook/useNowSeesion";
 import { useChatStore } from "@/store/pinia";
@@ -14,9 +14,7 @@ import { useAsyncData, uploadFile } from "@/api";
 import { getUserInfo, getState } from "@/store";
 import LoadingComponent from "./LoadingComponent.vue";
 import WarnComponent from "./WarnComponent.vue";
-import {
-  sendMessage,
-} from "@/common/utils/ipcRendererEvents";
+import { sendMessage } from "@/common/utils/ipcRendererEvents";
 
 const { ipcRenderer } = window.electron;
 const { downloadChatFile, getImageBase64 } = window.api;
@@ -86,7 +84,6 @@ const showMore = () => {
     foldedLength.value = 28;
   }
 };
-
 
 //右键增强菜单
 const showMenu = (event, item) => {
@@ -182,9 +179,9 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   const item = {
-      fileName: props.chatItem.fileName,
-      fileURL: props.chatItem.fileURL,
-    };
+    fileName: props.chatItem.fileName,
+    fileURL: props.chatItem.fileURL,
+  };
   // 清理事件监听器
   ipcRenderer.removeAllListeners(`downloadProgress-${props.chatItem.fileName}`);
 });
@@ -335,20 +332,20 @@ const setDuration = () => {
   }
 };
 const videoModel = ref(false);
-const prviewVideo = ref('')
+const prviewVideo = ref("");
 const toggleFullscreen = () => {
   videoModel.value = true; // 打开弹框
-  if(props.chatItem.msgType == 25 ){
-    prviewVideo.value = JSON.parse(props.chatItem.qutamsg).fileURL
-    console.log(JSON.parse(props.chatItem.qutamsg),'111')
-  }else{
-    prviewVideo.value =  props.chatItem.fileURL
+  if (props.chatItem.msgType == 25) {
+    prviewVideo.value = JSON.parse(props.chatItem.qutamsg).fileURL;
+    console.log(JSON.parse(props.chatItem.qutamsg), "111");
+  } else {
+    prviewVideo.value = props.chatItem.fileURL;
     nextTick(() => {
-    if (videoPlayer.value) {
-      videoPlayer.value.play(); // 自动播放
-      isPlaying.value = true; // 更新播放状态
-    }
-  });
+      if (videoPlayer.value) {
+        videoPlayer.value.play(); // 自动播放
+        isPlaying.value = true; // 更新播放状态
+      }
+    });
   }
 };
 
@@ -366,10 +363,9 @@ const playVideo = () => {
     isPlaying.value = true; // Update playing state
   }
 };
-const qutaVoiceClick = ()=>{
-  videoModel.value = true
-
-}
+const qutaVoiceClick = () => {
+  videoModel.value = true;
+};
 </script>
 <template>
   <div class="chat-item-box">
@@ -513,26 +509,25 @@ const qutaVoiceClick = ()=>{
                 style="width: 100%"
               ></video>
               <div class="playClass"></div>
-              
             </div>
             <el-dialog
-                v-model="videoModel"
-                width="500"
-                center
-                style="border-radius: 8px"
-                @open="playVideo"
-              >
-                <video
-                  v-if="videoModel"
-                  controls
-                  ref="videoPlayer"
-                  class="content-video1"
-                  :src="prviewVideo"
-                  @loadedmetadata="setDuration"
-                  @timeupdate="updateProgress"
-                  style="width: 500px; height: 600px"
-                ></video>
-              </el-dialog>
+              v-model="videoModel"
+              width="500"
+              center
+              style="border-radius: 8px"
+              @open="playVideo"
+            >
+              <video
+                v-if="videoModel"
+                controls
+                ref="videoPlayer"
+                class="content-video1"
+                :src="prviewVideo"
+                @loadedmetadata="setDuration"
+                @timeupdate="updateProgress"
+                style="width: 500px; height: 600px"
+              ></video>
+            </el-dialog>
             <!-- 文件消息 -->
             <div
               class="content-file"
@@ -662,7 +657,11 @@ const qutaVoiceClick = ()=>{
                     type="circle"
                     :width="33"
                     :stroke-width="4"
-                    :percentage="percentage"
+                    :percentage="
+                      props.chatItem.uploadProgress
+                        ? props.chatItem.uploadProgress
+                        : percentage
+                    "
                     :color="colors"
                   >
                     <template #default="{ percentage }">
@@ -893,7 +892,9 @@ const qutaVoiceClick = ()=>{
             <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
               <el-image
                 :src="JSON.parse(chatItem.qutamsg).picOriginalURL"
-                :preview-src-list="[JSON.parse(chatItem.qutamsg).picOriginalURL]"
+                :preview-src-list="[
+                  JSON.parse(chatItem.qutamsg).picOriginalURL,
+                ]"
                 :hide-on-click-modal="true"
                 fit="cover"
                 class="content-img"
@@ -913,7 +914,11 @@ const qutaVoiceClick = ()=>{
             <div>
               {{ `${parsedData.quoteData?.user.name}： ` }}
             </div>
-            <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" @click="toggleFullscreen" class="qutavideoItem">
+            <div
+              v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
+              @click="toggleFullscreen"
+              class="qutavideoItem"
+            >
               <video
                 :src="JSON.parse(chatItem.qutamsg)?.fileURL"
                 style="width: 100px; height: 100px"
@@ -926,7 +931,8 @@ const qutaVoiceClick = ()=>{
           </div>
           <!-- 语音 -->
           <div
-            class="qutedata" @click=""
+            class="qutedata"
+            @click=""
             v-else-if="parsedData.quoteData?.messageType == 2"
           >
             <div>
@@ -1548,7 +1554,7 @@ pre {
 .no-background {
   background: none;
 }
-.qutavideoItem{
+.qutavideoItem {
   position: relative;
 }
 </style>

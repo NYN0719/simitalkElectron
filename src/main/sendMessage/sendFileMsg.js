@@ -69,13 +69,15 @@ function msgContentToString(data) {
     fileSize: data.messageBody.fileSize,
     fileType: data.messageBody.fileType,
     fileSuffix: data.messageBody.fileSuffix,
-    fileState: 1,
+    //上传或者下载的状态
+    fileState: 0,
     fileIsPay: 0,
     filePayPrice: "",
     filePayCurrency: "",
     fileUrlCdn: data.messageBody.fileUrlCdn,
     uploadId: data.messageBody.uploadId ? data.messageBody.uploadId : '',
     taskFileName: data.messageBody.taskFileName ? data.messageBody.taskFileName : '',
+    uploadProgress:data.messageBody.uploadProgress ? data.messageBody.uploadProgress : 0,
   });
 }
 
