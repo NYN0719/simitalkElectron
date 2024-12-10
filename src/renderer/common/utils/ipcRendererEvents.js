@@ -158,6 +158,7 @@ function sendMessage(data) {
         ...data,
         msgID: messageIdGenerator(),
       };
+      break;
     // 引用消息
     case 25:
       console.log('ipcRenderEvents',data)

@@ -278,34 +278,30 @@ const showCard = async (event, id) => {
     }
   }
 };
-const callListArr = computed(() => {
-  return ref(chatStore.callListArr).value;
-});
 const startLongPress = async (chatItem) => {
   const userInfo = await getUserInfo();
   isLongPress.value = false; // 重置长按状态
   longPressTimeout.value = setTimeout(() => {
     isLongPress.value = true;
-   if(chatItem.senderID !== userInfo.id && nowSession.value.thirdType == 1){
-    const newCallItem = {
+    if (chatItem.senderID !== userInfo.id && nowSession.value.thirdType == 1) {
+      const newCallItem = {
         userNick: chatItem.userNick,
         userId: chatItem.senderID // 假设 senderID 是 userID
-    };
-    // 将新对象推送到 callListArr
-    chatStore.setAddCallItem(newCallItem)
-   }
+      };
+      // 将新对象推送到 callListArr
+      chatStore.setAddCallItem(newCallItem);
+    }
   }, 1000); // 1000ms 作为长按的阈值
 };
 
-const stopLongPress = (event,item) => {
-  if(!isLongPress.value){
-    showCard(event,item)
-  }else{
-    clearTimeout(longPressTimeout.value);
-    isLongPress.value = false; // 重置状态
+const stopLongPress = (event, item) => {
+  clearTimeout(longPressTimeout.value); // 清除定时器
+  if (!isLongPress.value) {
+    showCard(event, item); // 如果不是长按，执行 showCard
   }
-
+  isLongPress.value = false; // 重置状态
 };
+
 const showImg = (url) => {
   //打开文件
   ipcRenderer.send("open-file", url);
@@ -1542,6 +1538,7 @@ pre {
     max-width: 100%;
     flex-grow: 1;
     pre {
+      cursor: pointer;
       line-height: 1.5;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;

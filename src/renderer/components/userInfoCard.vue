@@ -110,6 +110,7 @@ const addFriendSend = async () => {
       targetID: addfriendObj.value.userId,
       chartType:0,
     })
+    sendMoudleType.value = false
     cancle();
   } else {
     ElMessage({

@@ -93,6 +93,7 @@ export default function useFile() {
     setTimeout(() => {
       fileMessage.value = "";
       file.value = null;
+      fileInput.value.value = null;
     }, 300);
   };
   const handleFileChange = (event) => {
