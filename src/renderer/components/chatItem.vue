@@ -22,7 +22,7 @@ import { ElMessage, ElMessageBox } from "element-plus";
 const { nowSession } = useNowSession();
 const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
-const percentage = ref(0);
+// const percentage = ref(0);
 import { useOnline } from "@vueuse/core";
 const online = useOnline();
 const colors = [
@@ -52,11 +52,11 @@ if (
     `<span style=" color: #3D8AF5;
             cursor: pointer;">...更多</span>`;
 }
-if (props.chatItem.msgType === 5) {
-  if (Number(props.chatItem.fileState) === 1) {
-    percentage.value = 100;
-  }
-}
+// if (props.chatItem.msgType === 5) {
+//   if (Number(props.chatItem.fileState) === 1) {
+//     percentage.value = 100;
+//   }
+// }
 // const moreClcik = (e, val) => {
 //   if (e.target.nodeName == "SPAN") {
 //     if (e.target.innerText == "...更多") {
@@ -121,19 +121,20 @@ const downloadFileFun = async () => {
     };
 
     // 移除之前的事件监听器
-    ipcRenderer.removeAllListeners(`downloadProgress-${item.fileName}`);
+    // ipcRenderer.removeAllListeners(`downloadProgress-${item.fileName}`);
 
-    // 注册新的事件监听器
-    ipcRenderer.on(`downloadProgress-${item.fileName}`, (event, data) => {
-      if (data.progress !== percentage.value) {
-        percentage.value = data.progress.toFixed(0);
-      }
-    });
+    // // 注册新的事件监听器
+    // ipcRenderer.on(`downloadProgress-${item.fileName}`, (event, data) => {
+    //   if (data.progress !== percentage.value) {
+    //     percentage.value = data.progress.toFixed(0);
+    //   }
+    // });
 
     try {
       // const downloadChatFilePath = await downloadChatFile(item);
       window.api.startDownFile({
         ...props.chatItem,
+        ...nowSession.value,
         fileName: item.fileName,
         fileUrl: item.fileURL,
       });
@@ -176,10 +177,10 @@ const downloadFileFun = async () => {
 // 在组件的生命周期中处理下载状态
 onMounted(() => {
   // 检查当前文件的下载状态
-  if (Number(props.chatItem.fileState) === 1) {
-    // 如果文件已下载，更新 UI 状态
-    percentage.value = 100; // 或者其他表示已完成的状态
-  }
+  // if (Number(props.chatItem.fileState) === 1) {
+  //   // 如果文件已下载，更新 UI 状态
+  //   percentage.value = 100; // 或者其他表示已完成的状态
+  // }
 });
 
 onBeforeUnmount(() => {
@@ -579,14 +580,15 @@ const qutaVoiceClick = () => {
                 <div
                   class="percentage-box"
                   v-if="
-                    percentage < 100 && Number(props.chatItem.fileState) === 0
+                    props.chatItem.percentage < 100 &&
+                    Number(props.chatItem.fileState) === 0
                   "
                 >
                   <el-progress
                     type="circle"
                     :width="33"
                     :stroke-width="4"
-                    :percentage="percentage"
+                    :percentage="props.chatItem.percentage"
                     :color="colors"
                   >
                     <template #default="{ percentage }">
@@ -655,7 +657,7 @@ const qutaVoiceClick = () => {
                 <div
                   class="percentage-box"
                   v-if="
-                    percentage < 100 && Number(props.chatItem.fileState) === 0
+                    props.chatItem.uploadProgress < 100 && Number(props.chatItem.fileState) === 0
                   "
                 >
                   <el-progress

@@ -134,9 +134,7 @@ export const useChatStore = defineStore({
         } else {
           this.chatList = []
         }
-      } else {
-        return [];
-      }
+      } 
     },
     setNowSession(item) {
       this.nowSession = item;

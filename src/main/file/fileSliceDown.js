@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-10 17:28:44
+ * @LastEditTime: 2024-12-10 18:32:48
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -12,9 +12,14 @@ import {
     getFileDownHeaders,
     downLoadChunkOracle
 } from '../http/file'
+import { updateChatToTable } from '../SQLite/chatSQLiteManager';
+import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager';
+import { notifyRenderer } from "../ipcMainEvents";
+
 import fs from 'fs'
 import path from 'path'; // 确保引入 path 模块
 import { app } from 'electron';
+
 
 
 
@@ -22,7 +27,7 @@ const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 5; // 默认切片大小为 1MB
 const MAX_RETRIES = 3; // 最大重试次数
 //文件切片下载
 export default class FileSliceDownloader {
-    constructor(data, chunkSize = DEFAULT_CHUNK_SIZE) {
+    constructor(fileData, chunkSize = DEFAULT_CHUNK_SIZE) {
         this.abortController = new AbortController(); // 创建 AbortController 实例
         this.chunkSize = chunkSize;
         // 总共的切片书
@@ -41,6 +46,7 @@ export default class FileSliceDownloader {
         this.fileName = '';
         this.signatureUrl = '';
         this.completedChunks = 0; // Track completed chunks
+        this.fileData = fileData
     }
     async downloadFile(fileInfo) {
         try {
@@ -122,8 +128,6 @@ export default class FileSliceDownloader {
         });
         headers['Range'] = `bytes=${start}-${end}`;
         const data = await downLoadChunkOracle({ url: result.url, headers, signal });
-        //data为切片数据
-        console.log('response======');
         //本地写相关逻辑
         // 将切片数据写入临时文件
         const userDataPath = app.getPath('userData');
@@ -141,9 +145,19 @@ export default class FileSliceDownloader {
         this.logProgress();
     }
 
-    logProgress() {
-        const progressPercentage = (this.completedChunks / this.totalChunks) * 100;
-        console.log(`下载进度: ${progressPercentage.toFixed(2)}% (${this.completedChunks}/${this.totalChunks} 切片)`);
+    async logProgress() {
+        const progressPercentage = Math.floor((this.completedChunks / this.totalChunks) * 100);
+        console.log(`下载进度: ${progressPercentage} (${this.completedChunks}/${this.totalChunks} 切片)`);
+        let { thirdID, thirdType, clientMsgID, msgContent } = this.fileData
+        msgContent = JSON.parse(msgContent)
+        msgContent.percentage = progressPercentage
+        msgContent = JSON.stringify(msgContent)
+        if (thirdType === 0) {
+            await updateChatToTable(thirdID, { clientMsgID, msgContent })
+        } else if (thirdType === 1) {
+            await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
+        }
+        notifyRenderer("renderChatPage", { targetID: thirdID });
     }
 
 
@@ -180,6 +194,13 @@ export default class FileSliceDownloader {
             const tempFilePath = path.join(userDataPath, 'temp', `${this.fileName}.part${i}`);
             fs.unlinkSync(tempFilePath); // 删除临时文件
             console.log(`删除临时文件 ${tempFilePath}`);
+            // 检查切片文件是否存在
+            if (fs.existsSync(tempFilePath)) {
+                fs.unlinkSync(tempFilePath); // 删除临时文件
+                console.log(`删除临时文件 ${tempFilePath}`);
+            } else {
+                console.log(`临时文件 ${tempFilePath} 不存在，跳过删除。`);
+            }
         }
     }
 
@@ -215,10 +236,6 @@ export default class FileSliceDownloader {
         this.isCancelled = true;
         console.log('file upload cancel')
         this.abortController.abort(); // 取消所有上传请求
-    }
-    //继续下载
-    resume(data) {
-
     }
 
 }

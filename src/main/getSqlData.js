@@ -20,11 +20,16 @@ function modifyChatItem(item, nowSession) {
   if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 25) {
     try {
       const parsedContent = JSON.parse(item.msgContent);
+      if (item.msgType === 5) {
+        parsedContent.percentage = parsedContent.percentage ? parsedContent.percentage : 0
+      }
       Object.assign(item, parsedContent);
     } catch (error) {
       console.error('JSON parse error for item:', item, error);
     }
   }
+
+
 
   // 处理 msgType 为 25 的消息 如果是引用本人消息的话 处理引用的名字
   if (item.msgType === 25) {
