@@ -2,7 +2,7 @@ import { ipcMain } from "electron";
 import { MESSAGETYPE } from "../constant";
 import sendTextMsg from "./sendTextMsg";
 import { sendImageMsg } from "./sendImageMsg";
-import { sendFileMsg, insertFileChat } from "./sendFileMsg";
+import { sendFileMsg } from "./sendFileMsg";
 import { sendRevokeMsg } from "./sendRevokeMsg";
 import { sendForward } from "./sendForward";
 import { sendQuoteMessage } from "./sendQuoteMessage";
@@ -42,10 +42,5 @@ ipcMain.on("sendMessage", (event, arg) => {
   }
 });
 
-ipcMain.on("insertFileChat", (event, arg) => {
-  insertFileChat(arg);
-});
-ipcMain.handle("insertFileChatSync", async (event, arg) => {
-  await insertFileChat(arg);
-})
+
 export default {};

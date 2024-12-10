@@ -1,6 +1,5 @@
 import { app, dialog, ipcMain, shell } from 'electron'
 import path from 'path'
-import fs from 'fs'
 import https from 'https'
 import { myWindow } from './index'
 // import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
@@ -17,7 +16,6 @@ import { initDB, closeDB } from './SQLite/SQLiteUtils'
 import './ipcMain/ipcMainGroupUser'
 import './ipcMain/ipcMainImg'
 import './ipcMain/ipcMainFile'
-import './ipcMain/ipcMainGroupChat'
 import './ipcMain/ipcMainChat'
 // import sendAddFriend from './sendMessage/sendAddFriend'
 function notifyRenderer(methodName, data) {
@@ -99,6 +97,8 @@ async function createGroupTables(event, groupList) {
 function sendRefreshToken(data) {
   return new Promise((resolve, reject) => {
     notifyRenderer('refreshToken', {})
+    //删除 refreshTokenResult 监听
+    ipcMain.removeAllListeners('refreshTokenResult')
     ipcMain.on('refreshTokenResult', (event, args) => {
       resolve(args)
     })
@@ -145,16 +145,7 @@ ipcMain.handle('download-file', async (event, fileUrl) => {
   return path
 });
 
-ipcMain.handle('read-file', async (event, fileUrl) => {
-  try {
-    const data = await fs.promises.readFile(fileUrl);
-    return { code: 200, data };
-  } catch (error) {
-    console.error('读取文件错误:', error);
-    return { code: 500, data: '' };
-  }
 
-});
 
 ipcMain.handle('save-image-by-base64', async (event, base64) => {
   const reData = await saveImageByBase64(base64)

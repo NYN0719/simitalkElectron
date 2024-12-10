@@ -1,0 +1,76 @@
+/*
+ * @Author: your name
+ * @Date: 2024-12-03 16:14:36
+ * @LastEditTime: 2024-12-09 09:55:04
+ * @LastEditors: localhost
+ * @Description: In User Settings Edit
+ * @FilePath: /SimiTalk-electron/src/main/file/index.js
+ */
+
+
+import * as fs from 'node:fs';
+import path from 'node:path';
+var mime = require('mime-types')
+import {
+    uploadOracleAddProgress
+} from '../http/file.js'
+
+
+function bufferToBinaryString(buffer) {
+    let binaryString = '';
+    for (let i = 0; i < buffer.length; i++) {
+        binaryString += buffer[i].toString(2).padStart(8, '0') + ' '; // 转换为二进制，补齐到8位，并添加空格分隔
+    }
+    return binaryString.trim(); // 去除尾部空格
+}
+
+/**
+ * 获取文件信息
+ * @param {string} filePath 文件路径
+ */
+
+export async function getFileInfo(filePath) {
+    try {
+        const stats = fs.statSync(filePath);
+        console.log('stats', stats)
+        const fileName = path.basename(filePath);
+        const fileSizeInBytes = stats.size;
+        // b转化为M
+        const fileSizeInM = fileSizeInBytes / 1024 / 1024;
+        const filePathResolved = path.resolve(filePath);
+        const fileType = mime.lookup(filePath) || 'unknown'; // 获取文件类型，如果无法识别则返回'unknown'
+        return {
+            fileName,
+            fileSizeInBytes,
+            filePath: filePathResolved,
+            isDirectory: stats.isDirectory(),
+            isFile: stats.isFile(),
+            fileType,
+            fileSizeInM
+        };
+    } catch (err) {
+        if (err.code === 'ENOENT') {
+            return { error: 'File not found' };
+        } else if (err.code === 'EACCES') {
+            return { error: 'Permission denied' }; // 处理权限不足的情况
+        } else {
+            console.error('Error getting file info:', err);
+            return { error: 'Error getting file info' };
+        }
+    }
+}
+
+//读取文件 
+export async function readAndUploadFile(data) {
+    const { id, filePath, signal } = data;
+    let fileData = fs.readFileSync(filePath);
+    const result = await uploadOracleAddProgress({ ...data, arrayBuffer: fileData, signal })
+    if (result.status === 200) {
+        console.log('readAndUploadFile result data', result.data)
+        console.log('上传成功')
+    } else {
+        throw new Error(`uploadOracleAddProgress code ${result.status}`)
+    }
+}
+
+

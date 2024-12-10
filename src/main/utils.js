@@ -51,13 +51,19 @@ function generateSignature(params, token, timestamp) {
   return md5(paramString)
 }
 
-const getHeader = args => {
+const getHeader = (args, type) => {
   const timestamp = new Date().getTime()
   let Authorization = store.get(`state.token`) ? 'Bearer ' + store.get(`state.token`) : ''
   const headers = {
     timestamp,
     signature: generateSignature(args, Authorization, timestamp),
     Authorization,
+  }
+
+  if (type === 'api') {
+
+    const appVersion = store.get(`appVersion`)
+    headers['App-Version'] = appVersion ? appVersion : '2.5'
   }
 
   return headers

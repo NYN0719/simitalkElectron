@@ -13,7 +13,6 @@ import { notifyRenderer } from "../ipcMainEvents";
 
 function getFileMsg(data, isforward = false) {
   const userInfo = store.get(`state.userInfo`);
-  console.log('---data---', data)
   let socketMsg = {
     objectType: 1,
     messageType: data.messageType,
@@ -41,7 +40,6 @@ function getFileMsg(data, isforward = false) {
     socketMsg.friendUserId = data.targetID;
   } else if (data.chartType === 1) {
     //
-
     if (process.platform !== "darwin") {
       data.messageBody.fileUrl = data.messageBody.fileUrl.replace(/\\/g, "/");
       console.log("data.messageBody.fileUrl", data.messageBody.fileUrl);
@@ -64,20 +62,29 @@ function getFileMsg(data, isforward = false) {
   return socketMsg;
 }
 
-async function sendFileMsg(data) {
-  //修改图片消息数据
-  const msgContent = JSON.stringify({
+function msgContentToString(data) {
+  return JSON.stringify({
     fileURL: data.messageBody.fileUrl,
     fileName: data.messageBody.fileName,
     fileSize: data.messageBody.fileSize,
     fileType: data.messageBody.fileType,
     fileSuffix: data.messageBody.fileSuffix,
-    fileState: 1,
+    //上传或者下载的状态
+    fileState: 0,
     fileIsPay: 0,
     filePayPrice: "",
     filePayCurrency: "",
     fileUrlCdn: data.messageBody.fileUrlCdn,
+    uploadId: data.messageBody.uploadId ? data.messageBody.uploadId : '',
+    taskFileName: data.messageBody.taskFileName ? data.messageBody.taskFileName : '',
+    uploadProgress:data.messageBody.uploadProgress ? data.messageBody.uploadProgress : 0,
   });
+}
+
+
+async function sendFileMsg(data) {
+  //修改图片消息数据
+  const msgContent = msgContentToString(data)
   if (data.chartType === 0) {
     // 更新
     await updateChatToTable(data.targetID, {
@@ -112,19 +119,7 @@ async function sendFileMsg(data) {
  *  */
 async function insertFileChat(data) {
   const userInfo = store.get(`state.userInfo`);
-  const msgContent = JSON.stringify({
-    fileURL: data.messageBody.fileUrl,
-    fileName: data.messageBody.fileName,
-    fileSize: data.messageBody.fileSize,
-    fileType: data.messageBody.fileType,
-    fileSuffix: data.messageBody.fileSuffix,
-    fileState: 1,
-    fileIsPay: 0,
-    filePayPrice: "",
-    filePayCurrency: "",
-    fileUrlCdn: data.messageBody.fileUrlCdn,
-    uploadState: data.messageBody.uploadState,
-  });
+  const msgContent = msgContentToString(data)
   if (data.chartType === 0) {
     const timestamp = new Date().getTime();
     const msgData = {
@@ -133,7 +128,7 @@ async function insertFileChat(data) {
       senderID: userInfo.id,
       msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
       msgType: data.messageType,
-      msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
+      msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败 4 暂停
       msgTime: timestamp,
       msgContent: msgContent,
     };
@@ -204,6 +199,7 @@ async function insertFileChat(data) {
 }
 
 async function updateFileChat(data) {
+  console.log('updateFileChat', data)
   const timestamp = new Date().getTime()
   const { thirdType, thirdID, ...other } = data
   if (thirdType === 0) {

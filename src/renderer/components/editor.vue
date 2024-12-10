@@ -2,11 +2,10 @@
 import { ref, computed, getCurrentInstance, watch, nextTick } from "vue";
 import {
   sendMessage,
-  insertFileChatSync,
 } from "@/common/utils/ipcRendererEvents";
 import { insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";
-import { uploadFile, shengWangGetToken } from "@/api";
+import { uploadFile,uploadImge, shengWangGetToken } from "@/api";
 import { formatBytes, formatString } from "@/common/utils";
 import base64ToFile from "@/common/utils/base64ToFile";
 import { messageIdGenerator } from "@/common/utils/encrypt";
@@ -161,7 +160,7 @@ const sendContent = async () => {
         // 发送socket消息
         try {
           const imgfile = base64ToFile(messages[i].content, "chatImage.png");
-          let userUploadIOSFileObj = await uploadFile(imgfile);
+          let userUploadIOSFileObj = await uploadImge(imgfile);
           if (userUploadIOSFileObj.resultCode === "200") {
             const sendData = {
               messageType: 1,
@@ -703,12 +702,12 @@ function getOrder(name) {
       <el-icon><Warning /></el-icon>无法在已解散/退出的群聊中发送消息
     </div>
 
-    <input
+    <!-- <input
       type="file"
       class="file-input"
       ref="fileInput"
       @change="handleFileChange"
-    />
+    /> -->
     <el-dialog
       v-model="sendFileVisible"
       title="发送给:"

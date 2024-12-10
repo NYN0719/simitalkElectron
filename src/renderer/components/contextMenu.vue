@@ -223,30 +223,42 @@ const handleSaveFileResponse = (event, response) => {
   }
   ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
 };
-const openFile = ref('')
-const openFileLocation = async()=>{
+const openFile = ref("");
+const openFileLocation = async () => {
   if (chatItemObj.value.msgType == 5 && chatItemObj.value.fileState !== 1) {
-     $message.error("请下载后在打开");
-     hideMenu();
-     return
+    $message.error("请下载后在打开");
+    hideMenu();
+    return;
   }
   if (
-      chatItemObj.value.msgBelong == 0 &&
-      chatItemObj.value.clientMsgID.includes("forword")
-    ) {
-      openFile.value = chatItemObj.value.localUrl;
-    } else if (
-      chatItemObj.value.msgBelong == 0 &&
-      !chatItemObj.value.clientMsgID.includes("forword")
-    ) {
-      openFile.value = chatItemObj.value.fileURL;
-    } else {
-      openFile.value = chatItemObj.value.localUrl;
-    }
-    ipcRenderer.send('open-file-location', openFile.value);
-    hideMenu();
-}
-ipcRenderer.on('file-location-response', (event, response) => {
+    chatItemObj.value.msgBelong == 0 &&
+    chatItemObj.value.clientMsgID.includes("forword")
+  ) {
+    openFile.value = chatItemObj.value.localUrl;
+  } else if (
+    chatItemObj.value.msgBelong == 0 &&
+    !chatItemObj.value.clientMsgID.includes("forword")
+  ) {
+    openFile.value = chatItemObj.value.fileURL;
+  } else {
+    openFile.value = chatItemObj.value.localUrl;
+  }
+  ipcRenderer.send("open-file-location", openFile.value);
+  hideMenu();
+};
+// const reStartUpload = () => {
+//   console.log(chatItemObj.value);
+//   console.log("重新上传");
+// };
+const pauseUpload = () => {
+  window.api.pauseUploadFile({ ...chatItemObj.value ,...nowSession.value});
+  hideMenu();
+};
+const continueUpload = () => {
+  window.api.continueUploadFile({ ...chatItemObj.value ,...nowSession.value});
+  hideMenu();
+};
+ipcRenderer.on("file-location-response", (event, response) => {
   if (response.success === false) {
     $message.error(response.message); // 提示用户文件已移除
   }
@@ -283,7 +295,9 @@ onBeforeUnmount(() => {
         </li>
         <li @click="forward" v-if="isMenuShow && online">转发</li>
         <li @click="quote">引用</li>
-        <li @click="saveFile" v-if="isMenuShow && chatItemObj.msgType == 5">另存为</li>
+        <li @click="saveFile" v-if="isMenuShow && chatItemObj.msgType == 5">
+          另存为
+        </li>
         <li
           @click="revoke"
           v-if="
@@ -295,8 +309,22 @@ onBeforeUnmount(() => {
         >
           撤回
         </li>
-        <li @click="openFileLocation" v-if="chatItemObj.msgType == 5">在文件夹中显示</li>
+        <li @click="openFileLocation" v-if="chatItemObj.msgType == 5">
+          在文件夹中显示
+        </li>
         <li @click="deleteChatDialogVisible = true">删除</li>
+        <li
+          @click="pauseUpload"
+          v-if="chatItemObj.msgType == 5 && chatItemObj.msgState == 1"
+        >
+          暂停
+        </li>
+        <li
+          @click="continueUpload"
+          v-if="chatItemObj.msgType == 5 && chatItemObj.msgState == 4"
+        >
+          继续
+        </li>
       </ul>
 
       <canvas ref="canvas" style="display: none"></canvas>

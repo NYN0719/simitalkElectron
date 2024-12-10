@@ -1,33 +1,34 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-11-29 14:23:45
+ * @LastEditTime: 2024-12-06 14:46:19
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
  */
 // 文件上传钩子
-import { ref, computed } from "vue";
+import { ref, computed, getCurrentInstance } from "vue";
 import {
   sendMessage,
-  insertFileChatSync,
 } from "@/common/utils/ipcRendererEvents";
+import { insertChatSync } from "@/common/utils/ipcRender/ipcRenderChat"
 import { useChatStore } from "@/store/pinia";
-import { uploadFile } from "@/api";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import { formatBytes } from "@/common/utils";
-import { ElMessage } from "element-plus";
+
 
 export default function useFile() {
+  const { proxy } = getCurrentInstance();
   const chatStore = useChatStore();
   const sendFileVisible = ref(false);
-  const file = ref(null);
-  const fileInput = ref(null);
+  const file = ref({});
   const fileMessage = ref("");
   const progress = ref(-1); //文件上传进度
   const nowSession = computed(() => {
     return ref(chatStore.nowSession).value;
   });
+  const clientMessageId = messageIdGenerator();
+  // 选择文件并且发送
   const selectAndSendFile = async () => {
     if (fileMessage.value) {
       const sendData = {
@@ -39,7 +40,6 @@ export default function useFile() {
       sendMessage(sendData);
     }
     //文件消息入库
-    const clientMessageId = messageIdGenerator();
     const fileData = {
       messageType: 5,
       chartType: nowSession.value.thirdType,
@@ -58,51 +58,37 @@ export default function useFile() {
         uploadState: 1
       },
     };
-    await insertFileChatSync(fileData);
+    await insertChatSync(fileData);
     //更新聊天列表
     chatStore.setChatList({ thirdId: nowSession.value.thirdID })
     sendFileVisible.value = false;
-    //上传文件并发送socket消息
-    if (fileInput.value) {
-      fileInput.value.value = null;
-    }
-    try {
-      let userUploadFileObj = await uploadFile(file.value, updateProgress);
-      if (userUploadFileObj.resultCode === "200") {
-        fileData.messageBody.uploadState = 2;
-        fileData.msgState = 2;
-        fileData.messageBody.fileUrlCdn = userUploadFileObj.content.fileUrl;
-        sendMessage(fileData);
-      } else {
-        fileData.msgState = 3
-        await insertFileChatSync(fileData);
-      }
-    } catch (error) {
-      fileData.msgState = 3;
-      await insertFileChatSync(fileData);
-    }
-    fileMessage.value = "";
-    file.value = null;
+    // uploadFile({ clientMsgID: clientMessageId, thirdID: nowSession.value.thirdID, thirdType: nowSession.value.thirdType, fileData });
+    window.api.startUploadFile({ clientMsgID: clientMessageId, thirdID: nowSession.value.thirdID, thirdType: nowSession.value.thirdType, fileData: JSON.stringify(fileData), data: JSON.stringify(file.value.data) });
   };
+  // 取消发送文件
   const cancelSendFile = () => {
     sendFileVisible.value = false;
-    setTimeout(() => {
-      fileMessage.value = "";
-      file.value = null;
-    }, 300);
   };
-  const handleFileChange = (event) => {
-    file.value = event.target.files[0];
-    if (file.value.size > 200 * 1024 * 1024) {
-      $message.error("文件大小超过200M，请重新选择！");
-    } else {
-      //展开发送文件框
-      sendFileVisible.value = true;
-    }
-  };
-  const triggerFileInput = () => {
-    console.log("fileInput", fileInput.value);
-    fileInput.value.click();
+  // const handleFileChange = (event) => {
+  //   file.value = event.target.files[0];
+  //   if (file.value.size > 200 * 1024 * 1024) {
+  //     // $message.error("文件大小超过200M，请重新选择！");
+  //     console.log('文件大小超过200M，请重新选择！')
+  //   } else {
+  //     //展开发送文件框
+  //     sendFileVisible.value = true;
+  //   }
+  // };
+  const triggerFileInput = async () => {
+    const data = await window.api.openFileDialog()
+    if (!data) return
+    file.value.name = data.fileName
+    file.value.size = data.fileSizeInBytes
+    file.value.id = data.id
+    file.value.path = data.filePath
+    file.value.sizeInM = data.fileSizeInM
+    file.value.data = data
+    sendFileVisible.value = true;
   };
 
   const updateProgress = (value) => {
@@ -183,12 +169,12 @@ export default function useFile() {
   return {
     sendFileVisible,
     file,
-    fileInput,
+    // fileInput,
     fileMessage,
     progress,
     selectAndSendFile,
     cancelSendFile,
-    handleFileChange,
+    // handleFileChange,
     triggerFileInput,
     getFileType,
   };
