@@ -1,16 +1,22 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-10 15:24:08
+ * @LastEditTime: 2024-12-10 17:28:44
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
  */
 import {
     getPrivateFileHeadSignature,
+    getPrivateFileSignature,
     getFileDownHeaders,
     downLoadChunkOracle
 } from '../http/file'
+import fs from 'fs'
+import path from 'path'; // 确保引入 path 模块
+import { app } from 'electron';
+
+
 
 const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 5; // 默认切片大小为 1MB
 const MAX_RETRIES = 3; // 最大重试次数
@@ -34,14 +40,13 @@ export default class FileSliceDownloader {
         // 文件
         this.fileName = '';
         this.signatureUrl = '';
-
-
+        this.completedChunks = 0; // Track completed chunks
     }
     async downloadFile(fileInfo) {
         try {
             this.downQueue = [];
             this.isCancelled = false;
-            const { fileName, fileUrl, finalFilePath } = fileInfo;
+            const { fileName, fileUrl } = fileInfo;
             this.fileName = fileName;
             this.fileUrl = fileUrl;
             const signature = await this.getPrivateFileHeadSignature();
@@ -51,7 +56,6 @@ export default class FileSliceDownloader {
             console.log('headers', headers)
 
             this.fileSize = parseInt(headers['content-length'], 10);
-            console.log('fileSize', this.fileSize)
             this.computedTotalChunks();
             this.getDownQueue()
             this.processQueue();
@@ -69,17 +73,20 @@ export default class FileSliceDownloader {
     }
     getDownQueue() {
         this.downQueue = [];
+        const userDataPath = app.getPath('userData'); // 获取用户数据路径
         for (let i = 0; i < this.totalChunks; i++) {
-            this.downQueue.push(i);
+            const tempFilePath = path.join(userDataPath, 'temp', `${this.fileName}.part${i}`);
+            // 检查切片文件是否存在
+            if (!fs.existsSync(tempFilePath)) {
+                this.downQueue.push(i); // 仅将未下载的切片添加到队列
+            } else {
+                this.completedChunks++; // 如果切片已存在，增加已完成的切片计数
+            }
         }
-        console.log(111)
     }
 
-
     async processQueue() {
-        console.log(222, this.downQueue.length)
         while (!this.isCancelled && this.downQueue.length > 0) {
-
             const promises = [];
             for (let i = 0; i < this.maxConcurrentUploads && this.downQueue.length > 0; i++) {
                 const chunkIndex = this.downQueue.shift();
@@ -87,28 +94,99 @@ export default class FileSliceDownloader {
             }
             await Promise.all(promises);
         }
+        // 所有切片下载完成后合并
+        const userDataPath = app.getPath('userData');
+        const finalFilePath = path.join(userDataPath, 'downloads', this.fileName); // 最终文件路径
+        await this.mergeChunks(finalFilePath);
     }
+    async getPrivateFileSignature() {
+        const result = await getPrivateFileSignature({ fileName: this.signatureUrl })
+        console.log('getPrivateFileSignature result', result)
+        if (result.resultCode == 200) {
+            return result.content
+        }
+        throw new Error('Failed to get file  signature');
+    }
+
 
     //下载文件
     async downChunk({ signal, chunkIndex }) {
         const start = this.chunkSize * chunkIndex;
         const end = Math.min((chunkIndex + 1) * this.chunkSize - 1, this.fileSize - 1);
         console.log('start', start, 'end', end)
-        const result = await this.getPrivateFileHeadSignature(this.signatureUrl)
+        const result = await this.getPrivateFileSignature()
         const headers = {};
         result.headers.forEach(header => {
             const [key, value] = Object.entries(header)[0];
             headers[key] = value;
         });
         headers['Range'] = `bytes=${start}-${end}`;
-        const response = await downLoadChunkOracle({ url: result.url, headers, signal });
-        console.log('response======', response);
+        const data = await downLoadChunkOracle({ url: result.url, headers, signal });
+        //data为切片数据
+        console.log('response======');
+        //本地写相关逻辑
+        // 将切片数据写入临时文件
+        const userDataPath = app.getPath('userData');
+        const tempDirPath = path.join(userDataPath, 'temp');
+        // 创建临时文件夹（如果不存在）
+        if (!fs.existsSync(tempDirPath)) {
+            fs.mkdirSync(tempDirPath, { recursive: true });
+        }
+        // 将切片数据写入临时文件
+        const tempFilePath = path.join(tempDirPath, `${this.fileName}.part${chunkIndex}`);
+        fs.writeFileSync(tempFilePath, data); // 使用同步写入
+        console.log(`切片 ${chunkIndex} 下载并保存到 ${tempFilePath}`);
+        // 更新已下载的切片数量并输出进度
+        this.completedChunks++;
+        this.logProgress();
     }
+
+    logProgress() {
+        const progressPercentage = (this.completedChunks / this.totalChunks) * 100;
+        console.log(`下载进度: ${progressPercentage.toFixed(2)}% (${this.completedChunks}/${this.totalChunks} 切片)`);
+    }
+
+
+
+    async mergeChunks(finalFilePath) {
+        const userDataPath = app.getPath('userData');
+        const tempDirPath = path.join(userDataPath, 'temp');
+        const finalDirPath = path.dirname(finalFilePath);
+        if (!fs.existsSync(finalDirPath)) {
+            fs.mkdirSync(finalDirPath, { recursive: true });
+        }
+        const writeStream = fs.createWriteStream(finalFilePath);
+        for (let i = 0; i < this.totalChunks; i++) {
+            const tempFilePath = path.join(tempDirPath, `${this.fileName}.part${i}`);
+            // 检查切片文件是否存在
+            if (fs.existsSync(tempFilePath)) {
+                const data = fs.readFileSync(tempFilePath); // 读取切片数据
+                writeStream.write(data); // 写入到最终文件
+                console.log(`合并切片 ${i} 到 ${finalFilePath}`);
+            } else {
+                console.warn(`切片 ${i} 不存在，无法合并。`);
+            }
+        }
+
+        writeStream.end(); // 结束写入
+        writeStream.on('finish', () => {
+            console.log('所有切片合并完成');
+            this.cleanUp(); // 清理临时文件
+        });
+    }
+    cleanUp() {
+        for (let i = 0; i < this.totalChunks; i++) {
+            const userDataPath = app.getPath('userData');
+            const tempFilePath = path.join(userDataPath, 'temp', `${this.fileName}.part${i}`);
+            fs.unlinkSync(tempFilePath); // 删除临时文件
+            console.log(`删除临时文件 ${tempFilePath}`);
+        }
+    }
+
 
     async getPrivateFileHeadSignature(url) {
 
         const result = await getPrivateFileHeadSignature({ fileName: url ? url : this.fileUrl })
-        console.log('result', result)
         if (result.resultCode == 200) {
             return result.content
         }
@@ -123,6 +201,7 @@ export default class FileSliceDownloader {
         });
         return await getFileDownHeaders(headers, url);
     }
+
 
 
 

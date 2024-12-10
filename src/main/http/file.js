@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-05 14:35:44
- * @LastEditTime: 2024-12-10 15:38:54
+ * @LastEditTime: 2024-12-10 16:38:10
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/file.js
@@ -40,10 +40,15 @@ export function abortChatFileMultipartUpload(data) {
     return useAsyncData('abortChatFileMultipartUpload', data)
 }
 
-//获取查看文件签名
+//获取查看文件头签名
 
 export function getPrivateFileHeadSignature(data) {
     return useAsyncData('getPrivateFileHeadSignature', data)
+}
+//获取文件签名
+export async function getPrivateFileSignature(data) {
+    console.log('getPrivateFileSignature data', data)
+    return useAsyncData('getPrivateFileSignature', data)
 }
 
 // 上传文件 oracle (带进度)
@@ -101,13 +106,16 @@ export async function getFileDownHeaders(headers, url) {
     }
 }
 
+
+
+
 //下载loadChunk
 export async function downLoadChunkOracle(data) {
     const { url, headers, signal } = data
     console.log('url and headers', url, headers)
     try {
         const response = await axios({
-            method: 'GET',
+            method: 'get',
             url,
             headers,
             timeout: 5000,
@@ -121,7 +129,7 @@ export async function downLoadChunkOracle(data) {
         })
         console.log('response.status', response.status)
         if (response.status === 206 || response.status === 200) {
-            return response;
+            return response.data;
         } else {
             throw new Error(`downLoadChunkOracle Unexpected status code: ${response.status}`);
         }
@@ -129,7 +137,7 @@ export async function downLoadChunkOracle(data) {
         console.log('downLoadChunkOracle error', error)
         // throw error;
     } finally {
-        console.log('下载完成');
+        // console.log('下载完成');
     }
 }
 
