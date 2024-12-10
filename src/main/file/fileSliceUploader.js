@@ -79,6 +79,7 @@ export default class FileSliceUploader {
             if (result.resultCode == 200) {
                 console.log('所有切片上传完成,并且提交成功', this.fileData)
                 this.fileData.messageBody.fileUrl = result.content.url;
+                this.fileData.messageBody.fileUrlCdn = result.content.url;
                 sendFileMsg(this.fileData)
                 //发送请求
             } else {
