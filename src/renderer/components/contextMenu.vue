@@ -188,29 +188,32 @@ const isMenuShow = computed(() => {
 });
 const fileURL = ref("");
 const saveFile = async () => {
-  if (chatItemObj.value.msgType == 5 && chatItemObj.value.fileState !== 1) {
+  const { msgType, fileState, msgBelong, clientMsgID, localUrl, fileURL: originalFileURL } = chatItemObj.value;
+
+  // 检查文件状态
+  if (msgType === 5 && fileState !== 1) {
     $message.error("请下载后在另存");
-  } else {
-    // 如果是消息同步rn发过来的数据clientMsgID后会拼接forword 需要自己下载 然后取localUrl 否则正常
-    // 如果是对方发过来的 也是需要下载 取localUrl
-    if (
-      chatItemObj.value.msgBelong == 0 &&
-      chatItemObj.value.clientMsgID.includes("forword")
-    ) {
-      fileURL.value = chatItemObj.value.localUrl;
-    } else if (
-      chatItemObj.value.msgBelong == 0 &&
-      !chatItemObj.value.clientMsgID.includes("forword")
-    ) {
-      fileURL.value = chatItemObj.value.fileURL;
-    } else {
-      fileURL.value = chatItemObj.value.localUrl;
-    }
-    isResponseHandled = false;
-    ipcRenderer.send("save-file", fileURL.value);
+    return; // 早期返回
   }
+
+  // 确定文件 URL
+  const getFileURL = () => {
+    if (msgType === 1) {
+      return localUrl; // 如果 msgType 为 1，直接返回 localUrl
+    }
+    if (msgBelong === 0) {
+      return clientMsgID.includes("forword") ? localUrl : originalFileURL;
+    }
+    return localUrl; // 其他情况
+  };
+
+  fileURL.value = getFileURL();
+  isResponseHandled = false;
+  ipcRenderer.send("save-file", fileURL.value);
   hideMenu();
 };
+
+
 let isResponseHandled = false; // 标志位
 const handleSaveFileResponse = (event, response) => {
   if (isResponseHandled) return;
@@ -223,29 +226,29 @@ const handleSaveFileResponse = (event, response) => {
   }
   ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
 };
-const openFile = ref('')
-const openFileLocation = async()=>{
-  if (chatItemObj.value.msgType == 5 && chatItemObj.value.fileState !== 1) {
-     $message.error("请下载后在打开");
-     hideMenu();
-     return
-  }
-  if (
-      chatItemObj.value.msgBelong == 0 &&
-      chatItemObj.value.clientMsgID.includes("forword")
-    ) {
-      openFile.value = chatItemObj.value.localUrl;
-    } else if (
-      chatItemObj.value.msgBelong == 0 &&
-      !chatItemObj.value.clientMsgID.includes("forword")
-    ) {
-      openFile.value = chatItemObj.value.fileURL;
-    } else {
-      openFile.value = chatItemObj.value.localUrl;
-    }
-    ipcRenderer.send('open-file-location', openFile.value);
+const openFile = ref('');
+const openFileLocation = async () => {
+  const { msgType, fileState, msgBelong, clientMsgID, localUrl, fileURL } = chatItemObj.value;
+  // 检查文件状态
+  if (msgType === 5 && fileState !== 1) {
+    $message.error("请下载后在打开");
     hideMenu();
-}
+    return; // 早期返回
+  }
+
+  // 确定打开的文件路径
+  const getOpenFilePath = () => {
+    if (msgBelong === 0) {
+      return clientMsgID.includes("forword") ? localUrl : fileURL;
+    }
+    return localUrl; // 其他情况
+  };
+
+  openFile.value = getOpenFilePath();
+  ipcRenderer.send('open-file-location', openFile.value);
+  hideMenu();
+};
+
 ipcRenderer.on('file-location-response', (event, response) => {
   if (response.success === false) {
     $message.error(response.message); // 提示用户文件已移除
@@ -283,7 +286,7 @@ onBeforeUnmount(() => {
         </li>
         <li @click="forward" v-if="isMenuShow && online">转发</li>
         <li @click="quote">引用</li>
-        <li @click="saveFile" v-if="isMenuShow && chatItemObj.msgType == 5">另存为</li>
+        <li @click="saveFile" v-if="isMenuShow && (chatItemObj.msgType == 5|| chatItemObj.msgType == 1)">另存为</li>
         <li
           @click="revoke"
           v-if="
