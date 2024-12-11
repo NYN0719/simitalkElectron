@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-11 13:06:03
- * @LastEditors: localhost
+ * @LastEditTime: 2024-12-11 16:43:08
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
  */
@@ -48,25 +48,11 @@ ipcMain.handle('open-file-dialog', async (event, options) => {
  *  开始上传文件
  */
 ipcMain.on(`start-upload-file`, async (event, arg) => {
-  let { clientMsgID, fileData, data, ...otherArg } = arg;
-  data = JSON.parse(data)
+  let { clientMsgID, fileData, filePath, fileName } = arg;
   fileData = JSON.parse(fileData)
-  const { fileSizeInM } = data;
-  console.log('fileSizeInM', fileSizeInM)
-  // if (fileSizeInM <= 1) {
-  //   // 上传小文件
-  //   const fileUploader = new FileUploader()
-  //   fileUploaderArray.set(clientMsgID, fileUploader)
-  //   fileUploader.start({ data, arg, fileData, id: clientMsgID })
-  // } else {
-
-  //   // 上传大文件
-  // }
-  // 大文件 切片上传工具
-  const fileSliceUploader = new FileSliceUploader(data.filePath)
+  const fileSliceUploader = new FileSliceUploader(filePath)
   fileSliceUploaderArray.set(clientMsgID, fileSliceUploader)
-  fileSliceUploader.start({ fileName: data.fileName, fileData })
-
+  fileSliceUploader.start({ fileName })
 });
 
 /**

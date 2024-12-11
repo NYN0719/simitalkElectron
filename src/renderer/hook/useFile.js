@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-12-11 10:30:29
- * @LastEditors: localhost
+ * @LastEditTime: 2024-12-11 16:43:41
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
  */
@@ -61,7 +61,14 @@ export default function useFile() {
     await insertChatSync(fileData);
     //更新聊天列表
     chatStore.setChatList({ thirdId: nowSession.value.thirdID })
-    window.api.startUploadFile({ clientMsgID: clientMessageId, thirdID: nowSession.value.thirdID, thirdType: nowSession.value.thirdType, fileData: JSON.stringify(fileData), data: JSON.stringify(file.value.data) });
+    window.api.startUploadFile({
+      clientMsgID: clientMessageId,
+      thirdID: nowSession.value.thirdID,
+      thirdType: nowSession.value.thirdType,
+      fileData: JSON.stringify(fileData),
+      filePath: file.value.path,
+      fileName: file.value.name,
+    });
     sendFileVisible.value = false;
   };
   // 取消发送文件
