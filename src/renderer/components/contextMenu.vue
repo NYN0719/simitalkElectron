@@ -254,7 +254,7 @@ const pauseFile = () => {
   window.api.pauseUploadFile({ ...chatItemObj.value, ...nowSession.value });
   hideMenu();
 };
-const continueFile = () => {
+const continueFile = (isUpload) => {
   window.api.continueUploadFile({ ...chatItemObj.value, ...nowSession.value });
   hideMenu();
 };
@@ -315,13 +315,13 @@ onBeforeUnmount(() => {
         <li @click="deleteChatDialogVisible = true">删除</li>
         <li
           @click="pauseFile"
-          v-if="chatItemObj.msgType == 5 && chatItemObj.msgState == 1"
+          v-if="chatItemObj.msgType == 5 && chatItemObj.fileState == 0"
         >
           暂停
         </li>
         <li
-          @click="continueFile"
-          v-if="chatItemObj.msgType == 5 && chatItemObj.msgState == 4"
+          @click="continueFile(chatItemObj.isUpload)"
+          v-if="chatItemObj.msgType == 5 && chatItemObj.fileState == 2"
         >
           继续
         </li>

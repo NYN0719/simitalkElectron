@@ -62,7 +62,7 @@ function getFileMsg(data, isforward = false) {
   return socketMsg;
 }
 
-function messageBodyToMsgContent(data) {
+export function messageBodyToMsgContent(messageBody) {
   const { fileUrl,
     fileName,
     fileSize,
@@ -74,7 +74,7 @@ function messageBodyToMsgContent(data) {
     taskFileName,
     percentage,
     isUpload,
-  } = data.messageBody
+  } = messageBody
   return JSON.stringify({
     fileURL: fileUrl,
     fileName: fileName,
@@ -100,7 +100,7 @@ function messageBodyToMsgContent(data) {
 
 async function sendFileMsg(data) {
   //修改图片消息数据
-  const msgContent = messageBodyToMsgContent(data)
+  const msgContent = messageBodyToMsgContent(data.messageBody)
   if (data.chartType === 0) {
     // 更新
     await updateChatToTable(data.targetID, {
@@ -135,7 +135,7 @@ async function sendFileMsg(data) {
  *  */
 async function insertFileChat(data) {
   const userInfo = store.get(`state.userInfo`);
-  const msgContent = messageBodyToMsgContent(data)
+  const msgContent = messageBodyToMsgContent(data.messageBody)
   if (data.chartType === 0) {
     const timestamp = new Date().getTime();
     const msgData = {
