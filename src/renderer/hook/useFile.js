@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-12-11 16:43:41
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-11 19:38:32
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
  */
@@ -27,9 +27,9 @@ export default function useFile() {
   const nowSession = computed(() => {
     return ref(chatStore.nowSession).value;
   });
-  const clientMessageId = messageIdGenerator();
   // 选择文件并且发送
   const selectAndSendFile = async () => {
+    const clientMessageId = messageIdGenerator();
     if (fileMessage.value) {
       const sendData = {
         messageType: 0,
