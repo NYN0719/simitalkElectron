@@ -254,7 +254,12 @@ const pauseFile = (isUpload) => {
   if (isUpload) {
     window.api.pauseUploadFile({ ...chatItemObj.value, ...nowSession.value });
   } else {
-    window.api.pauseDownFile({ ...chatItemObj.value, ...nowSession.value });
+    window.api.pauseDownFile({
+      ...chatItemObj.value,
+      ...nowSession.value,
+      fileName: chatItemObj.value.fileName,
+      fileUrl: chatItemObj.value.fileURL,
+    });
   }
   hideMenu();
 };
@@ -268,6 +273,8 @@ const continueFile = (isUpload) => {
     window.api.continueDownFile({
       ...chatItemObj.value,
       ...nowSession.value,
+      fileName: chatItemObj.value.fileName,
+      fileUrl: chatItemObj.value.fileURL,
     });
   }
   hideMenu();

@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-11 11:15:52
+ * @LastEditTime: 2024-12-11 13:06:03
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -147,7 +147,7 @@ ipcMain.on('again-down-flie', (event, arg) => {
 ipcMain.on('pause-down-flie', (event, arg) => {
   const { clientMsgID } = arg;
   if (fileSliceDownloaderArray.has(clientMsgID)) {
-    fileSliceDownloaderArray.get(clientMsgID).cancel()
+    fileSliceDownloaderArray.get(clientMsgID).cancel(arg)
   } else {
     console.error('暂停下载失败')
   }
