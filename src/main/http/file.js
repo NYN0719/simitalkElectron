@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-05 14:35:44
- * @LastEditTime: 2024-12-11 15:36:58
+ * @LastEditTime: 2024-12-11 15:37:40
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/file.js
@@ -52,7 +52,6 @@ export async function getPrivateFileSignature(data) {
 }
 
 // 上传文件 oracle (带进度)
-
 export async function uploadOracleAddProgress(data, retries = 3) {
     const { arrayBuffer, url, headers, signal } = data
     for (let i = 0; i < retries; i++) {
