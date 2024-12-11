@@ -120,38 +120,13 @@ const downloadFileFun = async () => {
       fileURL: props.chatItem.fileURL,
     };
 
-    // 移除之前的事件监听器
-    // ipcRenderer.removeAllListeners(`downloadProgress-${item.fileName}`);
-
-    // // 注册新的事件监听器
-    // ipcRenderer.on(`downloadProgress-${item.fileName}`, (event, data) => {
-    //   if (data.progress !== percentage.value) {
-    //     percentage.value = data.progress.toFixed(0);
-    //   }
-    // });
-
     try {
-      // const downloadChatFilePath = await downloadChatFile(item);
       window.api.startDownFile({
         ...props.chatItem,
         ...nowSession.value,
         fileName: item.fileName,
         fileUrl: item.fileURL,
       });
-      // 下载完成后更新数据库数据
-      // const changeFileStateData = JSON.parse(JSON.stringify(props.chatItem));
-      // changeFileStateData.localUrl = downloadChatFilePath;
-      // changeFileStateData.fileState = 1;
-
-      // if (chatStore.nowSession.thirdType === 1) {
-      //   changeFileStateData.groupID = chatStore.nowSession.thirdID;
-      // } else if (chatStore.nowSession.thirdType === 0) {
-      //   changeFileStateData.senderID = chatStore.nowSession.thirdID;
-      // }
-
-      // ipcRenderer.send("changeFileState", changeFileStateData);
-      // props.chatItem.fileState = 1;
-      // props.chatItem.localUrl = downloadChatFilePath;
     } catch (error) {
       console.log("error", error);
       ElMessage({
@@ -235,10 +210,6 @@ const showCard = async (event, id) => {
       chatStore.setUserInfoCard(userInfoCardObj);
     }
   }
-};
-const showImg = (url) => {
-  //打开文件
-  ipcRenderer.send("open-file", url);
 };
 const voiceIsPlay = ref(false);
 const voiceClientMsgID = computed(() => {
@@ -381,26 +352,26 @@ const pauseFile = (isUpload) => {
       ...props.chatItem,
       ...nowSession.value,
       fileName: props.chatItem.fileName,
-      fileUrl:  props.chatItem.fileURL,
+      fileUrl: props.chatItem.fileURL,
     });
   }
 };
-const continueFile = (isUpload,num) => {
+const continueFile = (isUpload, num) => {
   if (isUpload) {
     window.api.continueUploadFile({
       ...props.chatItem,
       ...nowSession.value,
     });
   } else {
-    if(num==0){
-      console.log('开始啦')
+    if (num == 0) {
+      console.log("开始啦");
       window.api.startDownFile({
         ...props.chatItem,
         ...nowSession.value,
         fileName: props.chatItem.fileName,
         fileUrl: props.chatItem.fileURL,
       });
-    }else{
+    } else {
       window.api.continueDownFile({
         ...props.chatItem,
         ...nowSession.value,
@@ -411,9 +382,7 @@ const continueFile = (isUpload,num) => {
   }
 };
 // 开始下载
-const startFile = ()=>{
-  
-}
+const startFile = () => {};
 </script>
 <template>
   <div class="chat-item-box">
@@ -561,7 +530,24 @@ const startFile = ()=>{
                 alt=""
                 style="width: 100%; height: 100%"
               />
-              <div class="playClass"></div>
+              <div class="playClass" v-if="chatItem.fileState == 1"></div>
+              <el-progress
+                type="circle"
+                :width="33"
+                :stroke-width="4"
+                percentage="20"
+                :color="colors"
+                class="videoProGress"
+              >
+                <template #default="{ percentage }">
+                  <div class="videoDownClass" v-if="chatItem.fileState == 0">
+                    <img src="../assets/images/upload.png" alt="" />
+                  </div>
+                  <div class="videoDownClass" v-if="chatItem.fileState == 2">
+                    <img src="../assets/images/pause.png" alt="" />
+                  </div>
+                </template>
+              </el-progress>
             </div>
             <el-dialog
               v-model="videoModel"
@@ -585,8 +571,8 @@ const startFile = ()=>{
             <div
               class="content-file"
               v-if="chatItem.msgType === 5 && chatItem.msgBelong === 1"
-               >
-               <!-- @click="downloadFileFun()"  -->
+            >
+              <!-- @click="downloadFileFun()"  -->
               <div class="img-filetype">
                 <img
                   v-if="Number(chatItem.fileType) === 0"
@@ -640,9 +626,22 @@ const startFile = ()=>{
                     v-if="chatItem.fileState !== 1"
                   >
                     <template #default="{ percentage }">
-                      <div class="icon-container" >
-                        <img src="../assets/images/pause.png" v-if="chatItem.fileState == 2" alt="" style="width: 15px;height: 15px;" @click="pauseFile(chatItem.isUpload)">
-                        <img src="../assets/images/upload.png" v-else alt="" style="width: 15px;height: 15px;" :class="{ rotated: !chatItem.isUpload }"  @click="continueFile(chatItem.isUpload)">
+                      <div class="icon-container">
+                        <img
+                          src="../assets/images/pause.png"
+                          v-if="chatItem.fileState == 2"
+                          alt=""
+                          style="width: 15px; height: 15px"
+                          @click="pauseFile(chatItem.isUpload)"
+                        />
+                        <img
+                          src="../assets/images/upload.png"
+                          v-else
+                          alt=""
+                          style="width: 15px; height: 15px"
+                          :class="{ rotated: !chatItem.isUpload }"
+                          @click="continueFile(chatItem.isUpload)"
+                        />
                       </div>
                     </template>
                   </el-progress>
@@ -720,12 +719,38 @@ const startFile = ()=>{
                   >
                     <template #default="{ percentage }">
                       <div class="icon-container" v-if="chatItem.isUpload">
-                        <img src="../assets/images/upload.png" v-if="chatItem.fileState == 2"  alt="" style="width: 15px;height: 15px;" :class="{ rotated: !chatItem.isUpload }" @click="continueFile(chatItem.isUpload)">
-                        <img src="../assets/images/pause.png"  alt="" v-else style="width: 15px;height: 15px;"  @click="pauseFile(chatItem.isUpload)">
+                        <img
+                          src="../assets/images/upload.png"
+                          v-if="chatItem.fileState == 2"
+                          alt=""
+                          style="width: 15px; height: 15px"
+                          :class="{ rotated: !chatItem.isUpload }"
+                          @click="continueFile(chatItem.isUpload)"
+                        />
+                        <img
+                          src="../assets/images/pause.png"
+                          alt=""
+                          v-else
+                          style="width: 15px; height: 15px"
+                          @click="pauseFile(chatItem.isUpload)"
+                        />
                       </div>
                       <div class="icon-container" v-else>
-                        <img src="../assets/images/upload.png" v-if="chatItem.fileState == 0"  alt="" style="width: 15px;height: 15px;" :class="{ rotated: !chatItem.isUpload }"   @click="continueFile(chatItem.isUpload,percentage)">
-                        <img src="../assets/images/pause.png" v-else alt="" style="width: 15px;height: 15px;" @click="pauseFile(chatItem.isUpload)"> 
+                        <img
+                          src="../assets/images/upload.png"
+                          v-if="chatItem.fileState == 0"
+                          alt=""
+                          style="width: 15px; height: 15px"
+                          :class="{ rotated: !chatItem.isUpload }"
+                          @click="continueFile(chatItem.isUpload, percentage)"
+                        />
+                        <img
+                          src="../assets/images/pause.png"
+                          v-else
+                          alt=""
+                          style="width: 15px; height: 15px"
+                          @click="pauseFile(chatItem.isUpload)"
+                        />
                       </div>
                     </template>
                   </el-progress>
@@ -1569,6 +1594,12 @@ pre {
   position: relative;
   cursor: pointer;
 }
+.videoProGress{
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
 .playClass {
   width: 0;
   height: 0;
@@ -1580,6 +1611,21 @@ pre {
   left: 50%;
   transform: translate(-50%, -50%);
   cursor: pointer;
+}
+.videoDownClass {
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-left: -9px;
+  margin-top: -9px;
+  cursor: pointer;
+  img {
+    width: 100%;
+    height: 100%;
+    transform: rotate(180deg);
+  }
 }
 .upload-retry-indicator {
   display: flex;
@@ -1616,17 +1662,17 @@ pre {
 .qutavideoItem {
   position: relative;
 }
-::v-deep .el-progress__text{
+::v-deep .el-progress__text {
   min-width: 0 !important;
   width: 100% !important;
 }
-.icon-container{
+.icon-container {
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.rotated{
+.rotated {
   transform: rotate(180deg);
 }
 </style>
@@ -1640,5 +1686,4 @@ pre {
   white-space: pre-wrap !important;
   white-space: break-spaces !important;
 }
-
 </style>
