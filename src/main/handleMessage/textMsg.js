@@ -22,7 +22,7 @@ async function handleTextMessage(msgItem) {
     msgTime: msgItem.msgTime,
     //文本消息内容
     msgContent: msgContent,
-    callIDList:msgItem.messageBody.callIdList
+    // callIDList:[]
   }
   if (msgItem.chartType === 0) {
     //chartType=0 私聊

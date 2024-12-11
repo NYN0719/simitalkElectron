@@ -218,7 +218,6 @@ function dBDataToViewData(DBdata) {
       msgTime,
       msgBelong,
       msgState: 1,
-
     }
   } else if (msgType === 1) {
 

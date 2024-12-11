@@ -19,10 +19,6 @@ import { md5 } from "js-md5";
 import { useChatStore } from "@/store/pinia";
 import { useOnline } from "@vueuse/core";
 const online = useOnline();
-const chatStore = useChatStore();
-const userInfo = computed(() => {
-  return ref(chatStore.userInfo).value;
-});
 // 国旗问题
 let documentClickEvt = function (event) {
   setTimeout(() => {
@@ -39,9 +35,9 @@ onMounted(() => {
   setTimeout(() => {
     document.documentElement.addEventListener("click", documentClickEvt, false);
   }, 800);
-  if (userInfo.value?.userAccount) {
-    loginUsername.value = userInfo.value.userAccount;
-    schemaPopoverData.default = userInfo.value.countryCode;
+  if (localStorage.getItem('phoneNumber')) {
+    loginUsername.value = localStorage.getItem('phoneNumber');
+    schemaPopoverData.default =localStorage.getItem('countryCode');
   }
 });
 
@@ -159,6 +155,8 @@ const onLogin = async () => {
       setState(newGlobal, "state");
       setState({}, "selectedfriend"); // 切换环境的时候清除在通讯录选中的好友，避免在另一环境出现
       init(loginObj.content.data.id);
+      localStorage.setItem('phoneNumber',loginUsername.value)
+      localStorage.setItem('countryCode',schemaPopoverData.default)
       loading.value = false;
     } else {
       $message.error(loginObj.resultDesc);

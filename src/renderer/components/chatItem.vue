@@ -170,11 +170,11 @@ onMounted(() => {
 const reEdit = (withdrawText) => {
   chatStore.setWithdrawText(withdrawText);
 };
+const isLongPress = ref(false);
+const longPressTimeout = ref(null);
+
 const showCard = async (event, id) => {
   const userInfo = await getUserInfo();
-  // if (userInfo.id === id) {
-  //   return false;
-  // }
   const friendListObj = await getState("fiendList");
   const friend = friendListObj
     .flatMap((friend) => friend.data)
@@ -210,6 +210,34 @@ const showCard = async (event, id) => {
       chatStore.setUserInfoCard(userInfoCardObj);
     }
   }
+};
+const startLongPress = async (chatItem) => {
+  const userInfo = await getUserInfo();
+  isLongPress.value = false; // 重置长按状态
+  longPressTimeout.value = setTimeout(() => {
+    isLongPress.value = true;
+    if (chatItem.senderID !== userInfo.id && nowSession.value.thirdType == 1) {
+      const newCallItem = {
+        userNick: chatItem.userNick,
+        userId: chatItem.senderID // 假设 senderID 是 userID
+      };
+      // 将新对象推送到 callListArr
+      chatStore.setAddCallItem(newCallItem);
+    }
+  }, 1000); // 1000ms 作为长按的阈值
+};
+
+const stopLongPress = (event, item) => {
+  clearTimeout(longPressTimeout.value); // 清除定时器
+  if (!isLongPress.value) {
+    showCard(event, item); // 如果不是长按，执行 showCard
+  }
+  isLongPress.value = false; // 重置状态
+};
+
+const showImg = (url) => {
+  //打开文件
+  ipcRenderer.send("open-file", url);
 };
 const voiceIsPlay = ref(false);
 const voiceClientMsgID = computed(() => {
@@ -440,8 +468,13 @@ const startFile = () => {};
         chatItem.msgType !== 9 && chatItem.msgContent && chatItem.msgType !== 11
       "
     >
-      <div class="avatar" @click="showCard($event, chatItem.senderID)">
-        <img :src="chatItem.avatar" alt="" />
+      <div class="avatar">
+        <img
+          :src="chatItem.avatar"
+          alt=""
+          @mousedown="startLongPress(chatItem)"
+          @mouseup="stopLongPress($event, chatItem.senderID)"
+        />
       </div>
       <div class="content">
         <!-- 如果是自己发送的名片背景色为白色 -->
@@ -821,19 +854,22 @@ const startFile = () => {};
               :style="{ width: `${(chatItem.voiceTime / 45) * 100 + 40}px` }"
               @click="playvoice"
             >
+              <p class="voice-time">{{ `${chatItem.voiceTime + "″"}` }}</p>
               <img
                 class="icon-voice"
+                :class="{ 'rotate-180': chatItem.msgBelong === 0 }"
                 src="../assets/images/icon_voice.png"
                 alt=""
                 v-if="!voiceIsPlay"
               />
               <img
                 class="icon-voice"
+                :class="{ 'rotate-180': chatItem.msgBelong === 0 }"
                 src="../assets/images/icon_voice01.gif"
                 alt=""
                 v-else
               />
-              <p class="voice-time">{{ `${chatItem.voiceTime + "″"}` }}</p>
+             
             </div>
             <div
               class="voice-time"
@@ -1088,6 +1124,7 @@ const startFile = () => {};
           <!-- 引用消息的消息文本 -->
           <div
             class="qutedata"
+            style="align-items: normal;"
             v-else-if="parsedData.quoteData?.messageType == 25"
           >
             <!-- {{ parsedData.quoteData }} -->
@@ -1408,6 +1445,10 @@ pre {
           .icon-voice {
             width: 16px;
             height: 16px;
+            
+          }
+          .rotate-180{
+            transform: rotate(180deg);
           }
 
           .voice-time {
@@ -1583,6 +1624,7 @@ pre {
     max-width: 100%;
     flex-grow: 1;
     pre {
+      cursor: pointer;
       line-height: 1.5;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -1632,7 +1674,7 @@ pre {
 }
 .videoItem {
   width: 110px;
-  height: 200px;
+  // height: 200px;
   position: relative;
   cursor: pointer;
 }

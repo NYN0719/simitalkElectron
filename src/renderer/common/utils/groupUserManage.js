@@ -7,60 +7,57 @@
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/groupUserManage.js
  */
 
-import { useAsyncData } from '@/api'
-import { setOrUpdateGroupUser } from "@/common/utils/ipcRender/ipcRenderGroupUser"
+import { useAsyncData } from "@/api";
 
 export const getGroupInfoAll = async ({ userId, groupId, noNikeNameArray }) => {
+  try {
     const reData = {
-        userId: userId,
-        groupId: groupId,
-        orderName: 4
-    }
-    const result = await useAsyncData('groupGetGroupUserByOrder', reData)
-    console.log('----result', result)
+      userId: userId,
+      groupId: groupId,
+      orderName: 4,
+    };
+    const result = await useAsyncData("groupGetGroupUserByOrder", reData);
+    console.log("----result", result);
     if (noNikeNameArray) {
-        for (let r = 0; r < noNikeNameArray.length; r++) {
-            for (let i = 0; i < result.content.data.length; i++) {
-                if (noNikeNameArray[r].senderID == result.content.data[i].userId) {
-                    noNikeNameArray[r].avatar = result.content.data[i].userHeadUrl
-                    noNikeNameArray[r].nickName = result.content.data[i].userMarkName || result.content.data[i].userNick
-                    const sendData = {
-                        groupId: groupId,
-                        userId: result.content.data[i].userId,
-                        userHeadUrl: result.content.data[i].userHeadUrl,
-                        userMarkName: result.content.data[i].userMarkName,
-                        userNick: result.content.data[i].userNick,
-                        userGroupNick: result.content.data[i].userGroupNick,
-                        userGroupHead: result.content.data[i].userGroupHead,
-                        isFriend: result.content.data[i].isFriend
-                    }
-                    // ipcRenderer.send('setOrUpdateGroupUser', sendData)
-                    // setOrUpdateGroupUser(sendData)
-                }
-            }
-        }
-        return noNikeNameArray
-    } else {
-        let data = []
+      for (let r = 0; r < noNikeNameArray.length; r++) {
         for (let i = 0; i < result.content.data.length; i++) {
+          if (noNikeNameArray[r].senderID == result.content.data[i].userId) {
+            noNikeNameArray[r].avatar = result.content.data[i].userHeadUrl;
+            noNikeNameArray[r].nickName =
+              result.content.data[i].userMarkName ||
+              result.content.data[i].userNick;
             const sendData = {
-                groupId: groupId,
-                userId: result.content.data[i].userId,
-                userHeadUrl: result.content.data[i].userHeadUrl,
-                userMarkName: result.content.data[i].userMarkName,
-                userNick: result.content.data[i].userNick,
-                userGroupNick: result.content.data[i].userGroupNick,
-                userGroupHead: result.content.data[i].userGroupHead,
-                isFriend: result.content.data[i].isFriend
-            }
-            data.push(sendData)
+              groupId: groupId,
+              userId: result.content.data[i].userId,
+              userHeadUrl: result.content.data[i].userHeadUrl,
+              userMarkName: result.content.data[i].userMarkName,
+              userNick: result.content.data[i].userNick,
+              userGroupNick: result.content.data[i].userGroupNick,
+              userGroupHead: result.content.data[i].userGroupHead,
+              isFriend: result.content.data[i].isFriend,
+            };
+          }
         }
-        return data
+      }
+      return noNikeNameArray;
+    } else {
+      let data = [];
+      for (let i = 0; i < result.content.data.length; i++) {
+        const sendData = {
+          groupId: groupId,
+          userId: result.content.data[i].userId,
+          userHeadUrl: result.content.data[i].userHeadUrl,
+          userMarkName: result.content.data[i].userMarkName,
+          userNick: result.content.data[i].userNick,
+          userGroupNick: result.content.data[i].userGroupNick,
+          userGroupHead: result.content.data[i].userGroupHead,
+          isFriend: result.content.data[i].isFriend,
+        };
+        data.push(sendData);
+      }
+      return data;
     }
+  } catch {}
+};
 
-
-}
-
-export const getGroupUserInfo = async (userID, groupID) => {
-
-}
+export const getGroupUserInfo = async (userID, groupID) => {};

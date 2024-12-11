@@ -107,7 +107,7 @@ const stopDrag = () => {
 const groupLog = ref([]); // 群名称下的公告展示
 const groupDetail = ref({
   groupType: true,
-}); //群详情判断当前的群组是否存在
+}); //群详情判断当前的群是否存在
 const sessionGG = async () => {
   if (!online.value) {
     groupDetail.value.groupType = true;
@@ -122,13 +122,13 @@ const sessionGG = async () => {
       userId: userInfo.id,
       groupId: nowSession.value.thirdID,
     };
-    const getGroupNotice = await useAsyncData("getGroupNotice", reData);
-    groupLog.value = getGroupNotice.content?.data;
     try {
       // 获取群详情
       // const groupInfo = await useAsyncData("simpleGroupInfo", reData);
       const groupInfo = await useAsyncData("groupGroupInfo", reData);
       if (groupInfo.resultCode == 200) {
+        const getGroupNotice = await useAsyncData("getGroupNotice", reData);
+        groupLog.value = getGroupNotice.content?.data;
         // 获取群公告列表
         groupDetail.value = groupInfo.content.groupInfo;
         groupDetail.value.groupType = true;
@@ -300,6 +300,7 @@ const exitChat = async () => {
       type: "success",
       message: "操作成功",
     });
+    getFriendListAndGroupList();
     sessionGG();
   });
 };
