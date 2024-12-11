@@ -372,6 +372,20 @@ const playVideo = () => {
 const qutaVoiceClick = () => {
   videoModel.value = true;
 };
+// 暂停下载
+const pauseFile = (isUpload) => {
+  if (isUpload) {
+    window.api.pauseUploadFile({ ...chatItem.value, ...nowSession.value });
+  } else {
+    window.api.pauseDownFile({
+      ...chatItem.value,
+      ...nowSession.value,
+      fileName: chatItem.value.fileName,
+      fileUrl: chatItem.value.fileURL,
+    });
+  }
+  hideMenu();
+};
 </script>
 <template>
   <div class="chat-item-box">
@@ -512,9 +526,13 @@ const qutaVoiceClick = () => {
               <!-- <video
                 :src="chatItem.fileURL"
                 class="content-video"
-                style="width: 100%"
+                
               ></video> -->
-              <img :src="chatItem.videoImageUrl" alt="">
+              <img
+                :src="chatItem.videoImageUrl"
+                alt=""
+                style="width: 100%; height: 100%"
+              />
               <div class="playClass"></div>
             </div>
             <el-dialog
@@ -591,11 +609,13 @@ const qutaVoiceClick = () => {
                     :stroke-width="4"
                     :percentage="props.chatItem.percentage"
                     :color="colors"
+                    v-if="chatItem.fileState !== 2"
                   >
                     <template #default="{ percentage }">
-                      <span class="percentage-value">{{
-                        percentage === 0 ? "" : `${percentage}%`
-                      }}</span>
+                      <div class="icon-container">
+                        <img src="../assets/images/pause.png" v-if="chatItem.fileState == 1" alt="" style="width: 15px;height: 15px;">
+                        <img src="../assets/images/upload.png" v-else alt="" style="width: 15px;height: 15px;" :class="{ rotated: !chatItem.isUpload }" @click="pauseFile(chatItem.isUpload)">
+                      </div>
                     </template>
                   </el-progress>
                 </div>
@@ -668,11 +688,13 @@ const qutaVoiceClick = () => {
                     :stroke-width="4"
                     :percentage="props.chatItem.percentage"
                     :color="colors"
+                    v-if="chatItem.fileState != 2"
                   >
                     <template #default="{ percentage }">
-                      <span class="percentage-value">{{
-                        percentage === 0 ? "" : `${percentage}%`
-                      }}</span>
+                      <div class="icon-container">
+                        <img src="../assets/images/pause.png" v-if="chatItem.fileState == 1" alt="" style="width: 15px;height: 15px;">
+                        <img src="../assets/images/upload.png" v-else alt="" style="width: 15px;height: 15px;" :class="{ rotated: !chatItem.isUpload }">
+                      </div>
                     </template>
                   </el-progress>
                 </div>
@@ -1562,6 +1584,19 @@ pre {
 .qutavideoItem {
   position: relative;
 }
+::v-deep .el-progress__text{
+  min-width: 0 !important;
+  width: 100% !important;
+}
+.icon-container{
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rotated{
+  transform: rotate(180deg);
+}
 </style>
 <style>
 .el-message-box__message {
@@ -1573,4 +1608,5 @@ pre {
   white-space: pre-wrap !important;
   white-space: break-spaces !important;
 }
+
 </style>
