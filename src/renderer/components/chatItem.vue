@@ -381,6 +381,32 @@ const continueFile = (isUpload, num) => {
     }
   }
 };
+
+const startOrcontinueDownFileVideo = (item) => {
+  if (item.fileState == 0) {
+    window.api.startDownFile({
+      ...item,
+      ...nowSession.value,
+      fileName: `${item.fileName}.${item.fileSuffix}`,
+      fileUrl: item.fileURL,
+    });
+  } else {
+    window.api.continueDownFile({
+      ...item,
+      ...nowSession.value,
+      fileName: `${item.fileName}.${item.fileSuffix}`,
+      fileUrl: item.fileURL,
+    });
+  }
+};
+const pauseFileVideo = (item) => {
+  window.api.pauseDownFile({
+    ...item,
+    ...nowSession.value,
+    fileName: item.fileName,
+    fileUrl: item.fileURL,
+  });
+};
 // 开始下载
 const startFile = () => {};
 </script>
@@ -515,11 +541,7 @@ const startFile = () => {};
               </el-image>
             </div>
             <!-- 视频消息 autoplay-->
-            <div
-              class="videoItem"
-              v-if="chatItem.msgType === 13"
-              @click="toggleFullscreen"
-            >
+            <div class="videoItem" v-if="chatItem.msgType === 13">
               <!-- <video
                 :src="chatItem.fileURL"
                 class="content-video"
@@ -530,20 +552,36 @@ const startFile = () => {};
                 alt=""
                 style="width: 100%; height: 100%"
               />
-              <div class="playClass" v-if="chatItem.fileState == 1"></div>
+              <div
+                class="playClass"
+                v-if="chatItem.fileState == 1"
+                @click="toggleFullscreen"
+              ></div>
               <el-progress
                 type="circle"
                 :width="33"
                 :stroke-width="4"
-                percentage="20"
+                :percentage="chatItem.percentage"
                 :color="colors"
                 class="videoProGress"
+                v-else
               >
                 <template #default="{ percentage }">
-                  <div class="videoDownClass" v-if="chatItem.fileState == 0">
+                  <div
+                    class="videoDownClass"
+                    v-if="
+                      (chatItem.fileState == 0 && chatItem.percentage == 0) ||
+                      chatItem.fileState == 2
+                    "
+                    @click="startOrcontinueDownFileVideo(chatItem)"
+                  >
                     <img src="../assets/images/upload.png" alt="" />
                   </div>
-                  <div class="videoDownClass" v-if="chatItem.fileState == 2">
+                  <div
+                    class="videoDownClass"
+                    v-if="chatItem.fileState == 0 && chatItem.percentage"
+                    @click="pauseFileVideo(chatItem)"
+                  >
                     <img src="../assets/images/pause.png" alt="" />
                   </div>
                 </template>
@@ -1594,7 +1632,7 @@ pre {
   position: relative;
   cursor: pointer;
 }
-.videoProGress{
+.videoProGress {
   position: absolute;
   top: 50%;
   left: 50%;

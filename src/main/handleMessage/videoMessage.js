@@ -43,8 +43,10 @@ async function handleVideoMessage(msgItem) {
 				//0
 				fileState: 0,
 				fileIsPay: 0,
-				videoImageUrl: msgItem.messageBody.videoImageUrl,
 				videoImageUrl: localUrl,
+				//进度
+				percentage: 0,
+				localUrl: '',
 			})
 		}
 		//插入好友消息
@@ -68,7 +70,7 @@ async function handleVideoMessage(msgItem) {
 
 			msgContent: JSON.stringify({
 				fileURL: msgItem.messageBody.videoUrl,
-				videoImageUrl: msgItem.messageBody.videoImageUrl,
+				videoImageUrl: localUrl,
 				fileName: 'video',
 				fileSize: msgItem.messageBody.videoSize,
 				fileType: 5,
@@ -77,6 +79,9 @@ async function handleVideoMessage(msgItem) {
 				filePayCurrency: '',
 				fileState: 0,
 				fileIsPay: 0,
+				//进度
+				percentage: 0,
+				vidoeLocalUrl: '',
 			}),
 			callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
 		}

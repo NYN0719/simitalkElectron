@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-11 17:35:07
+ * @LastEditTime: 2024-12-11 18:39:10
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -151,7 +151,7 @@ export default class FileSliceDownloader extends EventEmitter {
         const progressPercentage = Math.floor((this.completedChunks / this.totalChunks) * 100);
         console.log(`下载进度: ${progressPercentage} (${this.completedChunks}/${this.totalChunks} 切片)`);
         let { msgType } = this.fileData
-        if (msgType === 5) {
+        if (msgType === 5 || msgType === 13) {
             // 更新文件下载进度
             updateFilePercentageDB(this.fileData, progressPercentage)
         }
@@ -183,10 +183,19 @@ export default class FileSliceDownloader extends EventEmitter {
         writeStream.on('finish', async () => {
             console.log(`文件下载完成: ${finalFilePath}`);
             const { msgType } = this.fileData
-            if (msgType == 5) {
-                updateFileStateDB(this.fileData, 1)
-            } else if (msgType == 1) {
-
+            if (msgType == 5 || msgType == 13) {
+                let { thirdID, thirdType, msgContent, clientMsgID } = fileData;
+                msgContent = JSON.parse(msgContent)
+                // 继续下载
+                msgContent.localUrl = finalFilePath;
+                msgContent.fileState = 1
+                msgContent = JSON.stringify(msgContent)
+                if (thirdType === 0) {
+                    await updateChatToTable(thirdID, { clientMsgID, msgContent })
+                } else if (thirdType === 1) {
+                    await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
+                }
+                notifyRenderer("renderChatPage", { targetID: thirdID });
             }
             this.cleanUp(); // 清理临时文件
             this.emit('uploadSuccess', finalFilePath);
@@ -244,17 +253,17 @@ export default class FileSliceDownloader extends EventEmitter {
         this.abortController.abort(); // 取消所有上传请求
         this.fileData = fileData;
         const { msgType } = this.fileData;
-        if (msgType === 5) {
+        if (msgType === 5 || msgType === 13) {
             updateFileStateDB(this.fileData, 2)
         }
     }
-    
+
     //继续下载
     async resume(fileInfo) {
         this.downloadFile(fileInfo)
         console.log('file down resume')
         const { msgType } = this.fileData;
-        if (msgType === 5) {
+        if (msgType === 5 || msgType === 13) {
             updateFileStateDB(this.fileData, 0)
         }
     }
