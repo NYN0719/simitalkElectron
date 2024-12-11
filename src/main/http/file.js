@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-12-05 14:35:44
- * @LastEditTime: 2024-12-10 16:38:10
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-11 11:56:09
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/file.js
  */
@@ -134,7 +134,7 @@ export async function downLoadChunkOracle(data) {
             throw new Error(`downLoadChunkOracle Unexpected status code: ${response.status}`);
         }
     } catch (error) {
-        console.log('downLoadChunkOracle error', error)
+        console.log('downLoadChunkOracle error')
         // throw error;
     } finally {
         // console.log('下载完成');
