@@ -538,6 +538,7 @@ const changFileValue = ref({});
 const editorRef = ref(null);
 const handleDrop = (event) => {
   const files = event.dataTransfer.files;
+  console.log('files', files)
   if (files.length > 0) {
     if (files[0].size > 209715200) {
       ElMessage({
