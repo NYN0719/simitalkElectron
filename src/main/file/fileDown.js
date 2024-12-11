@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-11 14:54:53
- * @LastEditTime: 2024-12-11 15:35:48
+ * @LastEditTime: 2024-12-11 15:40:45
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileDown.js
@@ -47,10 +47,10 @@ export default class FileDownloader {
                     const writer = fs.createWriteStream(finalFilePath);
                     data.pipe(writer)
                     writer.on('finish', () => {
-                        resolve()
+                        resolve(finalFilePath)
                     });
                     writer.on('error', () => {
-
+                        reject()
                     });
 
                 }

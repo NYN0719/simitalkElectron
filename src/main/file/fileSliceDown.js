@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-11 14:35:25
+ * @LastEditTime: 2024-12-11 15:46:59
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -232,64 +232,20 @@ export default class FileSliceDownloader extends EventEmitter {
         console.log('file down pause')
         this.isCancelled = true
         this.fileData = fileData
-<<<<<<< HEAD
-        let { thirdID, thirdType, msgContent } = this.fileData;
-        msgContent = JSON.parse(msgContent)
-        // 暂停
-        msgContent.fileState = 2; // 更新文件状态为“暂停”
-        msgContent = JSON.stringify(msgContent); // 将更新后的消息内容转换回字符串
-    
-        try {
-            // 根据 thirdType 更新相应的聊天记录
-            if (thirdType === 0) {
-                await updateChatToTable(thirdID, { clientMsgID, msgContent });
-            } else if (thirdType === 1) {
-                await updateGroupChatToTable(thirdID, { clientMsgID, msgContent });
-            }
-            // 通知渲染进程更新聊天页面
-            notifyRenderer("renderChatPage", { targetID: thirdID });
-        } catch (error) {
-            console.error('Error while pausing download:', error);
-            // 这里可以添加用户反馈逻辑，比如显示错误提示
-        }
-    }    
-=======
         let { msgType } = this.fileData;
         if (msgType === 5) {
             updateFileStateDB(this.fileData, 2)
         }
     }
->>>>>>> 0ae6223 (feat:兼容图片上传问题)
     // 取消下载
     async cancel(fileData) {
         this.isCancelled = true;
         console.log('file down cancel')
         this.abortController.abort(); // 取消所有上传请求
         this.fileData = fileData;
-<<<<<<< HEAD
-        let { thirdID, thirdType, msgContent, clientMsgID } = this.fileData;
-        msgContent = JSON.parse(msgContent)
-        // 继续
-        msgContent.fileState = 2; // 更新文件状态为“继续”
-        msgContent = JSON.stringify(msgContent); // 将更新后的消息内容转换回字符串
-    
-        try {
-            // 根据 thirdType 更新相应的聊天记录
-            if (thirdType === 0) {
-                await updateChatToTable(thirdID, { clientMsgID, msgContent });
-            } else if (thirdType === 1) {
-                await updateGroupChatToTable(thirdID, { clientMsgID, msgContent });
-            }
-            // 通知渲染进程更新聊天页面
-            notifyRenderer("renderChatPage", { targetID: thirdID });
-        } catch (error) {
-            console.error('Error while canceling download:', error);
-            // 这里可以添加用户反馈逻辑，比如显示错误提示
-=======
         const { msgType } = this.fileData;
         if (msgType === 5) {
             updateFileStateDB(this.fileData, 2)
->>>>>>> 0ae6223 (feat:兼容图片上传问题)
         }
     }
     
@@ -297,30 +253,9 @@ export default class FileSliceDownloader extends EventEmitter {
     async resume(fileInfo) {
         this.downloadFile(fileInfo)
         console.log('file down resume')
-<<<<<<< HEAD
-        let { thirdID, thirdType, msgContent, clientMsgID } = this.fileData;
-        msgContent = JSON.parse(msgContent)
-        // 继续下载
-        msgContent.fileState = 0; // 更新文件状态为“继续”
-        msgContent = JSON.stringify(msgContent); // 将更新后的消息内容转换回字符串
-    
-        try {
-            // 根据 thirdType 更新相应的聊天记录
-            if (thirdType === 0) {
-                await updateChatToTable(thirdID, { clientMsgID, msgContent });
-            } else if (thirdType === 1) {
-                await updateGroupChatToTable(thirdID, { clientMsgID, msgContent });
-            }
-            // 通知渲染进程更新聊天页面
-            notifyRenderer("renderChatPage", { targetID: thirdID });
-        } catch (error) {
-            console.error('Error while resuming download:', error);
-            // 这里可以添加用户反馈逻辑，比如显示错误提示
-=======
         const { msgType } = this.fileData;
         if (msgType === 5) {
             updateFileStateDB(this.fileData, 0)
->>>>>>> 0ae6223 (feat:兼容图片上传问题)
         }
     }
 }
