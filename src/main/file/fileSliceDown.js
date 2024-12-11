@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-11 18:49:47
+ * @LastEditTime: 2024-12-11 19:17:17
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -100,8 +100,10 @@ export default class FileSliceDownloader extends EventEmitter {
         }
         // 所有切片下载完成后合并
         if (!this.isCancelled) {
+            //获取当前时间戳
+            const timestamp = new Date().getTime();
             const userDataPath = app.getPath('userData');
-            const finalFilePath = path.join(userDataPath, 'downloads', this.fileName); // 最终文件路径
+            const finalFilePath = path.join(userDataPath, 'downloads', `${timestamp}-${this.fileName}`); // 最终文件路径
             await this.mergeChunks(finalFilePath);
         }
 

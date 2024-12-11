@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-12-11 14:54:53
- * @LastEditTime: 2024-12-11 15:49:08
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-11 19:18:36
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileDown.js
  */
@@ -37,7 +37,9 @@ export default class FileDownloader {
                 if (data) {
                     //数据
                     const userDataPath = app.getPath('userData');
-                    const finalFilePath = path.join(userDataPath, 'downloads', this.fileName); //
+                    //获取当前时间戳
+                    const timestamp = new Date().getTime();
+                    const finalFilePath = path.join(userDataPath, 'downloads', `${timestamp}-${this.fileName}`); //
                     const finalDirPath = path.dirname(finalFilePath);
                     if (!fs.existsSync(finalDirPath)) {
                         fs.mkdirSync(finalDirPath, { recursive: true });
