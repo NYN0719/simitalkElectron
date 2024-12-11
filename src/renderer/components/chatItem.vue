@@ -509,11 +509,12 @@ const qutaVoiceClick = () => {
               v-if="chatItem.msgType === 13"
               @click="toggleFullscreen"
             >
-              <video
+              <!-- <video
                 :src="chatItem.fileURL"
                 class="content-video"
                 style="width: 100%"
-              ></video>
+              ></video> -->
+              <img :src="chatItem.videoImageUrl" alt="">
               <div class="playClass"></div>
             </div>
             <el-dialog
