@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-11 10:57:57
+ * @LastEditTime: 2024-12-11 11:55:19
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -101,9 +101,12 @@ export default class FileSliceDownloader {
             await Promise.all(promises);
         }
         // 所有切片下载完成后合并
-        const userDataPath = app.getPath('userData');
-        const finalFilePath = path.join(userDataPath, 'downloads', this.fileName); // 最终文件路径
-        await this.mergeChunks(finalFilePath);
+        if (!this.isCancelled) {
+            const userDataPath = app.getPath('userData');
+            const finalFilePath = path.join(userDataPath, 'downloads', this.fileName); // 最终文件路径
+            await this.mergeChunks(finalFilePath);
+        }
+
     }
     async getPrivateFileSignature() {
         const result = await getPrivateFileSignature({ fileName: this.signatureUrl })
@@ -257,7 +260,7 @@ export default class FileSliceDownloader {
         this.isCancelled = true;
         console.log('file down cancel')
         this.abortController.abort(); // 取消所有上传请求
-        let { thirdID, thirdType, msgContent } = this.fileData;
+        let { thirdID, thirdType, msgContent, clientMsgID } = this.fileData;
         msgContent = JSON.parse(msgContent)
         // 继续
         msgContent.fileState = 2
@@ -274,7 +277,7 @@ export default class FileSliceDownloader {
         console.log('file down resume')
         this.downloadFile(fileInfo)
         this.isCancelled = true
-        let { thirdID, thirdType, msgContent } = this.fileData;
+        let { thirdID, thirdType, msgContent, clientMsgID } = this.fileData;
         msgContent = JSON.parse(msgContent)
         // 继续下载
         msgContent.fileState = 0
