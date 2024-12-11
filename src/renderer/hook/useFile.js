@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-12-10 19:32:11
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-11 10:30:29
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
  */
@@ -39,7 +39,7 @@ export default function useFile() {
       };
       sendMessage(sendData);
     }
-    //文件消息入库
+    //文件消息入库,这一块有存在的必要性吗?
     const fileData = {
       messageType: 5,
       chartType: nowSession.value.thirdType,
@@ -54,16 +54,15 @@ export default function useFile() {
         fileType: getFileType(file.value.name),
         fileSuffix: getFileSuffix(file.value.name),
         fileSize: formatBytes(file.value.size),
-        // 0 未上传 1, 上传中, 2, 上传成功, 3, 上传暂停
+        // 0 未上传 上传中, 1, 上传成功, 2, 上传暂停
         fileState: 0,
       },
     };
     await insertChatSync(fileData);
     //更新聊天列表
     chatStore.setChatList({ thirdId: nowSession.value.thirdID })
-    sendFileVisible.value = false;
-    // uploadFile({ clientMsgID: clientMessageId, thirdID: nowSession.value.thirdID, thirdType: nowSession.value.thirdType, fileData });
     window.api.startUploadFile({ clientMsgID: clientMessageId, thirdID: nowSession.value.thirdID, thirdType: nowSession.value.thirdType, fileData: JSON.stringify(fileData), data: JSON.stringify(file.value.data) });
+    sendFileVisible.value = false;
   };
   // 取消发送文件
   const cancelSendFile = () => {

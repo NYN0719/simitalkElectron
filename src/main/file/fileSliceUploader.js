@@ -9,7 +9,9 @@ import {
 } from '../http/file'
 
 import { sendFileMsg, insertFileChat } from "../sendMessage/sendFileMsg"
-import { sendUploadProgress } from "../ipcMain/ipcMainFile"
+import { updateChatToTable } from '../SQLite/chatSQLiteManager';
+import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager';
+import { notifyRenderer } from "../ipcMainEvents";
 
 
 const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 5; // 默认切片大小为 1MB
@@ -38,31 +40,41 @@ export default class FileSliceUploader {
         this.totalChunks = Math.ceil(stats.size / this.chunkSize);
     }
 
-
+    //开始上传
     async start(data) {
-        this.fileData = data.fileData
-        const result = await createChatFileMultipartUpload({ fileName: data.fileName })
-        if (result.resultCode == 200) {
-            const { uploadId, fileName } = result.content
-            this.fileData.messageBody.uploadId = uploadId;
-            this.fileData.messageBody.taskFileName = fileName;
-            insertFileChat(this.fileData)
-            this.uploadId = uploadId
-            this.fileName = fileName
-            this.isCancelled = false;
-            this.uploadedChunks = 0;
-            this.uploadQueue = [];
-            this.computedTotalChunks({ isStart: true })
-            // 初始化上传队列
-            for (let i = 0; i < this.totalChunks; i++) {
-                this.uploadQueue.push(i);
+        try {
+            this.fileData = data.fileData
+            const result = await createChatFileMultipartUpload({ fileName: data.fileName })
+            if (result.resultCode == 200) {
+                const { uploadId, fileName } = result.content
+                this.fileData.messageBody.uploadId = uploadId;
+                this.fileData.messageBody.taskFileName = fileName;
+                insertFileChat(this.fileData)
+                this.uploadId = uploadId
+                this.fileName = fileName
+                this.isCancelled = false;
+                this.uploadedChunks = 0;
+                this.uploadQueue = [];
+                this.computedTotalChunks({ isStart: true })
+                // 初始化上传队列
+                for (let i = 0; i < this.totalChunks; i++) {
+                    this.uploadQueue.push(i);
+                }
+                this.processQueue();
+
+            } else {
+                throw new Error(`createChatFileMultipartUpload coee ${startTaskData.resultCode}`)
             }
-            this.processQueue();
-
-        } else {
-            throw new Error(`createChatFileMultipartUpload coee ${startTaskData.resultCode}`)
+        } catch (error) {
+            console.log('FileSliceUploader start error', error)
+            let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
+            if (thirdType === 0) {
+                await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgState: 3 })
+            } else {
+                await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgState: 3 })
+            }
+            notifyRenderer("renderChatPage", { targetID: thirdID });
         }
-
     }
 
     async processQueue() {
@@ -147,10 +159,18 @@ export default class FileSliceUploader {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
     //暂时上传和取消是一样的逻辑
-    pause() {
+    async pause() {
         // 暂停
         this.isCancelled = true;
         this.abortController.abort(); // 取消所有上传请求
+        let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
+        messageBody.fileState = 2;
+        if (thirdType === 0) {
+            await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: JSON.stringify(messageBody) })
+        } else {
+            await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: JSON.stringify(messageBody) })
+        }
+        notifyRenderer("renderChatPage", { targetID: thirdID });
     }
     //取消上传
     cancel() {
@@ -192,6 +212,17 @@ export default class FileSliceUploader {
                 taskFileName,
             },
         };
+
+
+
+        let { messageBody } = this.fileData
+        messageBody.fileState = 0;
+        if (thirdType === 0) {
+            await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: JSON.stringify(messageBody) })
+        } else {
+            await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: JSON.stringify(messageBody) })
+        }
+        notifyRenderer("renderChatPage", { targetID: thirdID });
         try {
             const result = await listChatFileMultipartUploadParts({ fileName: taskFileName, uploadId })
             console.log('reslut', result)

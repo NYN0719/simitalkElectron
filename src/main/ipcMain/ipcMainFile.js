@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-11 09:54:45
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-11 10:26:21
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
  */
@@ -69,7 +69,7 @@ ipcMain.on(`start-upload-file`, async (event, arg) => {
     fileSliceUploader.start({ fileName: data.fileName, fileData })
   } catch (error) {
     console.error('uploadAndCancleHanlder')
-    updateFileChat({ msgState: 3, ...otherArg, clientMsgID })
+    // updateFileChat({ msgState: 3, ...otherArg, clientMsgID })
   }
 
 });
@@ -79,7 +79,7 @@ ipcMain.on(`start-upload-file`, async (event, arg) => {
  *
  */
 ipcMain.on(`cancle-upload-file`, async (event, data) => {
-  
+
 })
 
 /**
@@ -88,17 +88,14 @@ ipcMain.on(`cancle-upload-file`, async (event, data) => {
  */
 
 ipcMain.on(`pause-upload-file`, async (event, data) => {
-  console.log('暂停上传')
   const { clientMsgID, thirdType, thirdID } = data;
   if (fileSliceUploaderArray.has(clientMsgID)) {
     fileSliceUploaderArray.get(clientMsgID).cancel()
-  } else if (fileUploaderArray.has(clientMsgID)) {
-    fileUploaderArray.get(clientMsgID).cancel()
   } else {
     console.error('暂停上传上传失败')
   }
   // updateFileChat({ clientMsgID, thirdType, thirdID, msgState: 4 })
-  
+
 })
 /**
  * 继续上传
@@ -107,7 +104,7 @@ ipcMain.on(`pause-upload-file`, async (event, data) => {
 ipcMain.on(`continue-upload-file`, async (event, data) => {
   console.log('继续上传')
   const { clientMsgID, thirdType, thirdID } = data;
-  updateFileChat({ clientMsgID, thirdType, thirdID, msgState: 1 })
+  // updateFileChat({ clientMsgID, thirdType, thirdID, msgState: 1 })
   const fileSliceUploader = new FileSliceUploader(data.fileURL)
   fileSliceUploaderArray.set(clientMsgID, fileSliceUploader)
   fileSliceUploader.resume(data)
