@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-11 18:39:10
+ * @LastEditTime: 2024-12-11 18:49:47
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -127,7 +127,7 @@ export default class FileSliceDownloader extends EventEmitter {
             headers[key] = value;
         });
         headers['Range'] = `bytes=${start}-${end}`;
-        const data = await downLoadChunkOracle({ url: result.url, headers, signal });
+        const data = await downLoadChunkOracle({ url: result.url, headers, signal, responseType: 'arraybuffer' });
         if (data) {
             //本地写相关逻辑
             // 将切片数据写入临时文件
@@ -184,7 +184,7 @@ export default class FileSliceDownloader extends EventEmitter {
             console.log(`文件下载完成: ${finalFilePath}`);
             const { msgType } = this.fileData
             if (msgType == 5 || msgType == 13) {
-                let { thirdID, thirdType, msgContent, clientMsgID } = fileData;
+                let { thirdID, thirdType, msgContent, clientMsgID } = this.fileData;
                 msgContent = JSON.parse(msgContent)
                 // 继续下载
                 msgContent.localUrl = finalFilePath;
