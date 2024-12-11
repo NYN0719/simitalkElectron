@@ -74,6 +74,7 @@ export function messageBodyToMsgContent(messageBody) {
     taskFileName,
     percentage,
     isUpload,
+    localUrl
   } = messageBody
   return JSON.stringify({
     fileURL: fileUrl,
@@ -93,7 +94,8 @@ export function messageBodyToMsgContent(messageBody) {
     uploadId: uploadId ? uploadId : '',
     taskFileName: taskFileName ? taskFileName : '',
     percentage: percentage ? percentage : 0,
-    isUpload: true
+    isUpload: true,
+    localUrl: localUrl ? localUrl : ''
   });
 }
 

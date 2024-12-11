@@ -94,6 +94,7 @@ export default class FileSliceUploader {
                 this.fileData.messageBody.fileUrl = result.content.url;
                 this.fileData.messageBody.fileUrlCdn = result.content.url;
                 this.fileData.messageBody.fileState = 1;
+                this.fileData.messageBody.localUrl = this.filePath;
                 sendFileMsg(this.fileData)
                 //发送请求
             } else {
