@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-11 16:43:08
+ * @LastEditTime: 2024-12-11 16:53:53
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -52,8 +52,8 @@ ipcMain.on(`start-upload-file`, async (event, arg) => {
   fileData = JSON.parse(fileData)
   const fileSliceUploader = new FileSliceUploader(filePath)
   fileSliceUploaderArray.set(clientMsgID, fileSliceUploader)
-  fileSliceUploader.start({ fileName })
-});
+  fileSliceUploader.start({ fileData, fileName })
+})
 
 /**
  * 取消上传
