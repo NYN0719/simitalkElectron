@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-11 10:55:55
+ * @LastEditTime: 2024-12-11 11:15:52
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -95,7 +95,6 @@ ipcMain.on(`pause-upload-file`, async (event, data) => {
  * 
  */
 ipcMain.on(`continue-upload-file`, async (event, data) => {
-  console.log('继续上传')
   const { clientMsgID } = data;
   const fileSliceUploader = new FileSliceUploader(data.fileURL)
   fileSliceUploaderArray.set(clientMsgID, fileSliceUploader)

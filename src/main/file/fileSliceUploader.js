@@ -8,7 +8,7 @@ import {
 
 } from '../http/file'
 
-import { sendFileMsg, insertFileChat } from "../sendMessage/sendFileMsg"
+import { sendFileMsg, insertFileChat, messageBodyToMsgContent } from "../sendMessage/sendFileMsg"
 import { updateChatToTable } from '../SQLite/chatSQLiteManager';
 import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager';
 import { notifyRenderer } from "../ipcMainEvents";
@@ -158,6 +158,7 @@ export default class FileSliceUploader {
     delay(ms) {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
+
     //暂时上传和取消是一样的逻辑
     async pause() {
         // 暂停
@@ -166,9 +167,9 @@ export default class FileSliceUploader {
         let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
         messageBody.fileState = 2;
         if (thirdType === 0) {
-            await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: JSON.stringify(messageBody) })
+            await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
         } else {
-            await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: JSON.stringify(messageBody) })
+            await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
         }
         notifyRenderer("renderChatPage", { targetID: thirdID });
     }
@@ -179,16 +180,16 @@ export default class FileSliceUploader {
         let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
         messageBody.fileState = 2;
         if (thirdType === 0) {
-            await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: JSON.stringify(messageBody) })
+            await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
         } else {
-            await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: JSON.stringify(messageBody) })
+            await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
         }
         notifyRenderer("renderChatPage", { targetID: thirdID });
     }
 
     //继续上传
     async resume(data) {
-        const { uploadId,
+        let { uploadId,
             taskFileName,
             fileName,
             clientMsgID,
@@ -197,7 +198,8 @@ export default class FileSliceUploader {
             fileSize,
             fileURL,
             thirdType,
-            thirdID } = data
+            thirdID,
+            percentage, } = data
         this.fileName = taskFileName
         this.uploadId = uploadId;
         this.fileData = {
@@ -214,21 +216,18 @@ export default class FileSliceUploader {
                 fileType,
                 fileSuffix,
                 fileSize,
-                // 1, 上传中, 2, 上传成功, 3, 上传失败
-                uploadState: 1,
                 uploadId,
                 taskFileName,
+                percentage,
+                fileState: 0,
             },
         };
-
-
-
         let { messageBody } = this.fileData
         messageBody.fileState = 0;
         if (thirdType === 0) {
-            await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: JSON.stringify(messageBody) })
+            await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
         } else {
-            await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: JSON.stringify(messageBody) })
+            await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
         }
         notifyRenderer("renderChatPage", { targetID: thirdID });
         try {
