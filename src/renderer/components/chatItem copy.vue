@@ -1,8 +1,8 @@
 <!--
  * @Author: your name
  * @Date: 2024-12-10 17:59:14
- * @LastEditTime: 2024-12-10 17:59:15
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-11 13:13:55
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/components/chatItem copy.vue
 -->
@@ -129,14 +129,14 @@ const downloadFileFun = async () => {
     };
 
     // 移除之前的事件监听器
-    ipcRenderer.removeAllListeners(`downloadProgress-${item.fileName}`);
+    // ipcRenderer.removeAllListeners(`downloadProgress-${item.fileName}`);
 
     // 注册新的事件监听器
-    ipcRenderer.on(`downloadProgress-${item.fileName}`, (event, data) => {
-      if (data.progress !== percentage.value) {
-        percentage.value = data.progress.toFixed(0);
-      }
-    });
+    // ipcRenderer.on(`downloadProgress-${item.fileName}`, (event, data) => {
+    //   if (data.progress !== percentage.value) {
+    //     percentage.value = data.progress.toFixed(0);
+    //   }
+    // });
 
     try {
       // const downloadChatFilePath = await downloadChatFile(item);

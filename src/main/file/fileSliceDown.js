@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-11 11:55:19
+ * @LastEditTime: 2024-12-11 13:18:29
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -131,21 +131,23 @@ export default class FileSliceDownloader {
         });
         headers['Range'] = `bytes=${start}-${end}`;
         const data = await downLoadChunkOracle({ url: result.url, headers, signal });
-        //本地写相关逻辑
-        // 将切片数据写入临时文件
-        const userDataPath = app.getPath('userData');
-        const tempDirPath = path.join(userDataPath, 'temp');
-        // 创建临时文件夹（如果不存在）
-        if (!fs.existsSync(tempDirPath)) {
-            fs.mkdirSync(tempDirPath, { recursive: true });
+        if (data) {
+            //本地写相关逻辑
+            // 将切片数据写入临时文件
+            const userDataPath = app.getPath('userData');
+            const tempDirPath = path.join(userDataPath, 'temp');
+            // 创建临时文件夹（如果不存在）
+            if (!fs.existsSync(tempDirPath)) {
+                fs.mkdirSync(tempDirPath, { recursive: true });
+            }
+            // 将切片数据写入临时文件
+            const tempFilePath = path.join(tempDirPath, `${this.fileName}.part${chunkIndex}`);
+            fs.writeFileSync(tempFilePath, data); // 使用同步写入
+            console.log(`切片 ${chunkIndex} 下载并保存到 ${tempFilePath}`);
+            // 更新已下载的切片数量并输出进度
+            this.completedChunks++;
+            this.logProgress();
         }
-        // 将切片数据写入临时文件
-        const tempFilePath = path.join(tempDirPath, `${this.fileName}.part${chunkIndex}`);
-        fs.writeFileSync(tempFilePath, data); // 使用同步写入
-        console.log(`切片 ${chunkIndex} 下载并保存到 ${tempFilePath}`);
-        // 更新已下载的切片数量并输出进度
-        this.completedChunks++;
-        this.logProgress();
     }
 
     async logProgress() {
@@ -220,9 +222,9 @@ export default class FileSliceDownloader {
 
 
     async getPrivateFileHeadSignature(url) {
-
+        console.log(url)
         const result = await getPrivateFileHeadSignature({ fileName: url ? url : this.fileUrl })
-        if (result.resultCode == 200) {
+        if (result && result.resultCode == 200) {
             return result.content
         }
         throw new Error('Failed to get file head signature');
@@ -238,9 +240,10 @@ export default class FileSliceDownloader {
     }
 
     //暂停下载
-    async pause() {
+    async pause(fileData) {
         console.log('file down pause')
         this.isCancelled = true
+        this.fileData = fileData
         let { thirdID, thirdType, msgContent } = this.fileData;
         msgContent = JSON.parse(msgContent)
         // 暂停
@@ -262,10 +265,11 @@ export default class FileSliceDownloader {
         }
     }    
     // 取消下载
-    async cancel() {
-        this.isCancelled = true; // 设置取消状态
-        console.log('file down cancel');
+    async cancel(fileData) {
+        this.isCancelled = true;
+        console.log('file down cancel')
         this.abortController.abort(); // 取消所有上传请求
+        this.fileData = fileData;
         let { thirdID, thirdType, msgContent, clientMsgID } = this.fileData;
         msgContent = JSON.parse(msgContent)
         // 继续
@@ -289,9 +293,8 @@ export default class FileSliceDownloader {
     
     //继续下载
     async resume(fileInfo) {
-        console.log('file down resume')
         this.downloadFile(fileInfo)
-        this.isCancelled = true
+        console.log('file down resume')
         let { thirdID, thirdType, msgContent, clientMsgID } = this.fileData;
         msgContent = JSON.parse(msgContent)
         // 继续下载
