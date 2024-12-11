@@ -431,12 +431,37 @@ const pauseFileVideo = (item) => {
   window.api.pauseDownFile({
     ...item,
     ...nowSession.value,
-    fileName: item.fileName,
+    fileName: `${item.fileName}.${item.fileSuffix}`,
     fileUrl: item.fileURL,
   });
 };
-// 开始下载
-const startFile = () => {};
+// 消息同步开始下载
+const startFileSync = (item) => {
+  window.api.startDownFile({
+      ...item,
+      ...nowSession.value,
+      fileName: `${item.fileName}.${item.fileSuffix}`,
+      fileUrl: item.fileURL,
+    });
+};
+// 消息同步暂停
+const pauseFileSync = (item) => {
+  window.api.pauseDownFile({
+      ...item,
+      ...nowSession.value,
+      fileName: `${item.fileName}.${item.fileSuffix}`,
+      fileUrl: item.fileURL,
+    });
+};
+// 消息同步继续下载
+const continueFileSync = (item)=>{
+  window.api.continueDownFile({
+      ...item,
+      ...nowSession.value,
+      fileName: `${item.fileName}.${item.fileSuffix}`,
+      fileUrl: item.fileURL,
+    });
+}
 </script>
 <template>
   <div class="chat-item-box">
@@ -707,7 +732,7 @@ const startFile = () => {};
                           alt=""
                           style="width: 15px; height: 15px"
                           :class="{ rotated: !chatItem.isUpload }"
-                           @click="startOrcontinueDownFileVideo(chatItem)"
+                           @click="pauseFile(chatItem)"
                         />
                         <img
                           src="../assets/images/pause.png"
@@ -813,19 +838,20 @@ const startFile = () => {};
                       <div class="icon-container" v-else>
                         <img
                           src="../assets/images/upload.png"
-                          v-if="chatItem.fileState == 0 && percentage > 0"
+                          v-if="chatItem.fileState == 0 && percentage == 0"
                           alt=""
                           style="width: 15px; height: 15px"
                           class="rotated"
-                           @click="pauseFile(chatItem.isUpload)"
+                          @click="startFileSync(chatItem)"
                         />
                         <img
                           src="../assets/images/pause.png"
-                          v-else
+                          v-if="chatItem.fileState == 0 && percentage > 0"
                           alt=""
                           style="width: 15px; height: 15px"
-                          @click="continueFile(chatItem.isUpload, percentage)"
+                          @click="pauseFileSync(chatItem)"
                         />
+                        <el-icon size="20" @click="continueFileSync(chatItem)" v-if="chatItem.fileState == 2 && percentage > 0"><CaretRight /></el-icon>
                       </div>
                     </template>
                   </el-progress>

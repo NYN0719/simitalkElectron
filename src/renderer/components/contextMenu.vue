@@ -188,7 +188,14 @@ const isMenuShow = computed(() => {
 });
 const fileURL = ref("");
 const saveFile = async () => {
-  const { msgType, fileState, msgBelong, clientMsgID, localUrl, fileURL: originalFileURL } = chatItemObj.value;
+  const {
+    msgType,
+    fileState,
+    msgBelong,
+    clientMsgID,
+    localUrl,
+    fileURL: originalFileURL,
+  } = chatItemObj.value;
 
   // 检查文件状态
   if (msgType === 5 && fileState !== 1) {
@@ -213,7 +220,6 @@ const saveFile = async () => {
   hideMenu();
 };
 
-
 let isResponseHandled = false; // 标志位
 const handleSaveFileResponse = (event, response) => {
   if (isResponseHandled) return;
@@ -226,9 +232,10 @@ const handleSaveFileResponse = (event, response) => {
   }
   ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
 };
-const openFile = ref('');
+const openFile = ref("");
 const openFileLocation = async () => {
-  const { msgType, fileState, msgBelong, clientMsgID, localUrl, fileURL } = chatItemObj.value;
+  const { msgType, fileState, msgBelong, clientMsgID, localUrl, fileURL } =
+    chatItemObj.value;
   // 检查文件状态
   if (msgType === 5 && fileState !== 1) {
     $message.error("请下载后在打开");
@@ -245,11 +252,11 @@ const openFileLocation = async () => {
   };
 
   openFile.value = getOpenFilePath();
-  ipcRenderer.send('open-file-location', openFile.value);
+  ipcRenderer.send("open-file-location", openFile.value);
   hideMenu();
 };
 
-ipcRenderer.on('file-location-response', (event, response) => {
+ipcRenderer.on("file-location-response", (event, response) => {
   if (response.success === false) {
     $message.error(response.message); // 提示用户文件已移除
   }
@@ -263,6 +270,35 @@ onBeforeUnmount(() => {
   // 在组件销毁时移除事件监听器
   ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
 });
+const pauseFile = (isUpload) => {
+  if (isUpload) {
+    window.api.pauseUploadFile({ ...chatItemObj.value, ...nowSession.value });
+  } else {
+    window.api.pauseDownFile({
+      ...chatItemObj.value,
+      ...nowSession.value,
+      fileName: chatItemObj.value.fileName,
+      fileUrl: chatItemObj.value.fileURL,
+    });
+  }
+  hideMenu()
+};
+const continueFile = (isUpload, num) => {
+  if (isUpload) {
+    window.api.continueUploadFile({
+      ...chatItemObj.value,
+      ...nowSession.value,
+    });
+  } else {
+    window.api.continueDownFile({
+      ...chatItemObj.value,
+      ...nowSession.value,
+      fileName: chatItemObj.value.fileName,
+      fileUrl: chatItemObj.value.fileURL,
+    });
+  }
+  hideMenu()
+};
 </script>
 <template>
   <div
@@ -286,7 +322,14 @@ onBeforeUnmount(() => {
         </li>
         <li @click="forward" v-if="isMenuShow && online">转发</li>
         <li @click="quote">引用</li>
-        <li @click="saveFile" v-if="isMenuShow && (chatItemObj.msgType == 5|| chatItemObj.msgType == 1)">另存为</li>
+        <li
+          @click="saveFile"
+          v-if="
+            isMenuShow && (chatItemObj.msgType == 5 || chatItemObj.msgType == 1)
+          "
+        >
+          另存为
+        </li>
         <li
           @click="revoke"
           v-if="
