@@ -183,14 +183,14 @@ onMounted(() => {
   // }
 });
 
-onBeforeUnmount(() => {
-  const item = {
-    fileName: props.chatItem.fileName,
-    fileURL: props.chatItem.fileURL,
-  };
-  // 清理事件监听器
-  ipcRenderer.removeAllListeners(`downloadProgress-${props.chatItem.fileName}`);
-});
+// onBeforeUnmount(() => {
+//   const item = {
+//     fileName: props.chatItem.fileName,
+//     fileURL: props.chatItem.fileURL,
+//   };
+//   // 清理事件监听器
+//   ipcRenderer.removeAllListeners(`downloadProgress-${props.chatItem.fileName}`);
+// });
 
 const reEdit = (withdrawText) => {
   chatStore.setWithdrawText(withdrawText);

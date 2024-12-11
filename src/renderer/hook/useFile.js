@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-12-06 14:46:19
- * @LastEditors: localhost
+ * @LastEditTime: 2024-12-10 19:32:11
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
  */
@@ -54,8 +54,8 @@ export default function useFile() {
         fileType: getFileType(file.value.name),
         fileSuffix: getFileSuffix(file.value.name),
         fileSize: formatBytes(file.value.size),
-        // 1, 上传中, 2, 上传成功, 3, 上传失败
-        uploadState: 1
+        // 0 未上传 1, 上传中, 2, 上传成功, 3, 上传暂停
+        fileState: 0,
       },
     };
     await insertChatSync(fileData);

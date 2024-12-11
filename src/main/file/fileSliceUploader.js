@@ -38,6 +38,7 @@ export default class FileSliceUploader {
         this.totalChunks = Math.ceil(stats.size / this.chunkSize);
     }
 
+
     async start(data) {
         this.fileData = data.fileData
         const result = await createChatFileMultipartUpload({ fileName: data.fileName })
@@ -80,6 +81,7 @@ export default class FileSliceUploader {
                 console.log('所有切片上传完成,并且提交成功', this.fileData)
                 this.fileData.messageBody.fileUrl = result.content.url;
                 this.fileData.messageBody.fileUrlCdn = result.content.url;
+                this.fileData.messageBody.fileState = 1;
                 sendFileMsg(this.fileData)
                 //发送请求
             } else {
@@ -115,7 +117,7 @@ export default class FileSliceUploader {
                 this.uploadedChunks++; // 更新已上传的切片数量
                 const progress = this.getUploadProgress();
                 // sendUploadProgress({ progress: progress.progress, clientMsgID: this.fileData.messageBody.clientMessageId })
-                this.fileData.messageBody.uploadProgress = progress.progress
+                this.fileData.messageBody.percentage = progress.progress
                 insertFileChat(this.fileData)
 
                 console.log('当前上传进度:', this.getUploadProgress()); // 打印当前进度

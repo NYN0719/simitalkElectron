@@ -250,12 +250,12 @@ const openFileLocation = async () => {
 //   console.log(chatItemObj.value);
 //   console.log("重新上传");
 // };
-const pauseUpload = () => {
-  window.api.pauseUploadFile({ ...chatItemObj.value ,...nowSession.value});
+const pauseFile = () => {
+  window.api.pauseUploadFile({ ...chatItemObj.value, ...nowSession.value });
   hideMenu();
 };
-const continueUpload = () => {
-  window.api.continueUploadFile({ ...chatItemObj.value ,...nowSession.value});
+const continueFile = () => {
+  window.api.continueUploadFile({ ...chatItemObj.value, ...nowSession.value });
   hideMenu();
 };
 ipcRenderer.on("file-location-response", (event, response) => {
@@ -314,13 +314,13 @@ onBeforeUnmount(() => {
         </li>
         <li @click="deleteChatDialogVisible = true">删除</li>
         <li
-          @click="pauseUpload"
+          @click="pauseFile"
           v-if="chatItemObj.msgType == 5 && chatItemObj.msgState == 1"
         >
           暂停
         </li>
         <li
-          @click="continueUpload"
+          @click="continueFile"
           v-if="chatItemObj.msgType == 5 && chatItemObj.msgState == 4"
         >
           继续

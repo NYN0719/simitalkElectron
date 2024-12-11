@@ -69,15 +69,19 @@ function msgContentToString(data) {
     fileSize: data.messageBody.fileSize,
     fileType: data.messageBody.fileType,
     fileSuffix: data.messageBody.fileSuffix,
-    //上传或者下载的状态
-    fileState: 0,
+    //上传
+    // 0 未上传 上传中 1 上传成功,2,上传暂停  3, 上传失败
+    // 下载
+    // 0 未下载  下载中 1 下载完成  2 下载暂停  3 下载失败
+    fileState: data.messageBody.fileState ? data.messageBody.fileState : 0,
     fileIsPay: 0,
     filePayPrice: "",
     filePayCurrency: "",
     fileUrlCdn: data.messageBody.fileUrlCdn,
     uploadId: data.messageBody.uploadId ? data.messageBody.uploadId : '',
     taskFileName: data.messageBody.taskFileName ? data.messageBody.taskFileName : '',
-    uploadProgress:data.messageBody.uploadProgress ? data.messageBody.uploadProgress : 0,
+    uploadProgress: data.messageBody.uploadProgress ? data.messageBody.uploadProgress : 0,
+    isUpload: ture
   });
 }
 
@@ -128,7 +132,8 @@ async function insertFileChat(data) {
       senderID: userInfo.id,
       msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
       msgType: data.messageType,
-      msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败 4 暂停
+      // 消息状态  0原生  1  发送中  2 成功  3 失败 
+      msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败 
       msgTime: timestamp,
       msgContent: msgContent,
     };

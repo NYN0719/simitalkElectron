@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-10 18:57:15
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-11 10:09:24
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
  */
@@ -234,19 +234,60 @@ export default class FileSliceDownloader {
         return await getFileDownHeaders(headers, url);
     }
 
-
-
-
     //暂停下载
-    pause() {
+    async pause() {
+        console.log('file down pause')
         this.isCancelled = true
+        const { thirdID, thirdType, msgContent } = this.fileData;
+        msgContent = JSON.parse(msgContent)
+        // 暂停
+        msgContent.fileState = 2
+        msgContent = JSON.stringify(msgContent)
+        if (thirdType === 0) {
+            await updateChatToTable(thirdID, { clientMsgID, msgContent })
+        } else if (thirdType === 1) {
+            await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
+        }
+        notifyRenderer("renderChatPage", { targetID: thirdID });
+
 
     }
     // 取消下载
-    cancel() {
+    async cancel() {
         this.isCancelled = true;
-        console.log('file upload cancel')
+        console.log('file down cancel')
         this.abortController.abort(); // 取消所有上传请求
+        const { thirdID, thirdType, msgContent } = this.fileData;
+        msgContent = JSON.parse(msgContent)
+        // 继续
+        msgContent.fileState = 2
+        msgContent = JSON.stringify(msgContent)
+        if (thirdType === 0) {
+            await updateChatToTable(thirdID, { clientMsgID, msgContent })
+        } else if (thirdType === 1) {
+            await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
+        }
+        notifyRenderer("renderChatPage", { targetID: thirdID });
+    }
+    //继续下载
+    async resume(fileInfo) {
+        console.log('file down resume')
+        this.downloadFile(fileInfo)
+        this.isCancelled = true
+        const { thirdID, thirdType, msgContent } = this.fileData;
+        msgContent = JSON.parse(msgContent)
+        // 继续下载
+        msgContent.fileState = 0
+        msgContent = JSON.stringify(msgContent)
+
+        if (thirdType === 0) {
+            await updateChatToTable(thirdID, { clientMsgID, msgContent })
+        } else if (thirdType === 1) {
+            await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
+        }
+        notifyRenderer("renderChatPage", { targetID: thirdID });
+
+
     }
 
 }

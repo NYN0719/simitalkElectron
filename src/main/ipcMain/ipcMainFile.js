@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-10 14:04:40
- * @LastEditors: localhost
+ * @LastEditTime: 2024-12-11 09:54:45
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
  */
@@ -54,19 +54,19 @@ ipcMain.on(`start-upload-file`, async (event, arg) => {
   const { fileSizeInM } = data;
   console.log('fileSizeInM', fileSizeInM)
   try {
-    if (fileSizeInM <= 1) {
-      // 上传小文件
-      const fileUploader = new FileUploader()
-      fileUploaderArray.set(clientMsgID, fileUploader)
-      fileUploader.start({ data, arg, fileData, id: clientMsgID })
-    } else {
-      // 大文件 切片上传工具
-      const fileSliceUploader = new FileSliceUploader(data.filePath)
-      fileSliceUploaderArray.set(clientMsgID, fileSliceUploader)
-      fileSliceUploader.start({ fileName: data.fileName, fileData })
-      // 上传大文件
-    }
-    //移除监听
+    // if (fileSizeInM <= 1) {
+    //   // 上传小文件
+    //   const fileUploader = new FileUploader()
+    //   fileUploaderArray.set(clientMsgID, fileUploader)
+    //   fileUploader.start({ data, arg, fileData, id: clientMsgID })
+    // } else {
+
+    //   // 上传大文件
+    // }
+    // 大文件 切片上传工具
+    const fileSliceUploader = new FileSliceUploader(data.filePath)
+    fileSliceUploaderArray.set(clientMsgID, fileSliceUploader)
+    fileSliceUploader.start({ fileName: data.fileName, fileData })
   } catch (error) {
     console.error('uploadAndCancleHanlder')
     updateFileChat({ msgState: 3, ...otherArg, clientMsgID })
@@ -79,6 +79,7 @@ ipcMain.on(`start-upload-file`, async (event, arg) => {
  *
  */
 ipcMain.on(`cancle-upload-file`, async (event, data) => {
+  
 })
 
 /**
@@ -96,7 +97,8 @@ ipcMain.on(`pause-upload-file`, async (event, data) => {
   } else {
     console.error('暂停上传上传失败')
   }
-  updateFileChat({ clientMsgID, thirdType, thirdID, msgState: 4 })
+  // updateFileChat({ clientMsgID, thirdType, thirdID, msgState: 4 })
+  
 })
 /**
  * 继续上传
@@ -109,8 +111,6 @@ ipcMain.on(`continue-upload-file`, async (event, data) => {
   const fileSliceUploader = new FileSliceUploader(data.fileURL)
   fileSliceUploaderArray.set(clientMsgID, fileSliceUploader)
   fileSliceUploader.resume(data)
-
-
 })
 
 /**
