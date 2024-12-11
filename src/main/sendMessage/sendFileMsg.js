@@ -62,25 +62,37 @@ function getFileMsg(data, isforward = false) {
   return socketMsg;
 }
 
-function msgContentToString(data) {
+function messageBodyToMsgContent(data) {
+  const { fileUrl,
+    fileName,
+    fileSize,
+    fileType,
+    fileSuffix,
+    fileState,
+    fileUrlCdn,
+    uploadId,
+    taskFileName,
+    percentage,
+    isUpload,
+  } = data.messageBody
   return JSON.stringify({
-    fileURL: data.messageBody.fileUrl,
-    fileName: data.messageBody.fileName,
-    fileSize: data.messageBody.fileSize,
-    fileType: data.messageBody.fileType,
-    fileSuffix: data.messageBody.fileSuffix,
+    fileURL: fileUrl,
+    fileName: fileName,
+    fileSize: fileSize,
+    fileType: fileType,
+    fileSuffix: fileSuffix,
     //上传
     // 0 未上传 上传中 1 上传成功,2,上传暂停  3, 上传失败
     // 下载
     // 0 未下载  下载中 1 下载完成  2 下载暂停  3 下载失败
-    fileState: data.messageBody.fileState ? data.messageBody.fileState : 0,
+    fileState: fileState ? fileState : 0,
     fileIsPay: 0,
     filePayPrice: "",
     filePayCurrency: "",
-    fileUrlCdn: data.messageBody.fileUrlCdn,
-    uploadId: data.messageBody.uploadId ? data.messageBody.uploadId : '',
-    taskFileName: data.messageBody.taskFileName ? data.messageBody.taskFileName : '',
-    uploadProgress: data.messageBody.uploadProgress ? data.messageBody.uploadProgress : 0,
+    fileUrlCdn: fileUrlCdn,
+    uploadId: uploadId ? uploadId : '',
+    taskFileName: taskFileName ? taskFileName : '',
+    percentage: percentage ? percentage : 0,
     isUpload: ture
   });
 }
@@ -88,7 +100,7 @@ function msgContentToString(data) {
 
 async function sendFileMsg(data) {
   //修改图片消息数据
-  const msgContent = msgContentToString(data)
+  const msgContent = messageBodyToMsgContent(data)
   if (data.chartType === 0) {
     // 更新
     await updateChatToTable(data.targetID, {
@@ -123,7 +135,7 @@ async function sendFileMsg(data) {
  *  */
 async function insertFileChat(data) {
   const userInfo = store.get(`state.userInfo`);
-  const msgContent = msgContentToString(data)
+  const msgContent = messageBodyToMsgContent(data)
   if (data.chartType === 0) {
     const timestamp = new Date().getTime();
     const msgData = {
