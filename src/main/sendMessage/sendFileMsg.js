@@ -93,7 +93,7 @@ function messageBodyToMsgContent(data) {
     uploadId: uploadId ? uploadId : '',
     taskFileName: taskFileName ? taskFileName : '',
     percentage: percentage ? percentage : 0,
-    isUpload: ture
+    isUpload: true
   });
 }
 

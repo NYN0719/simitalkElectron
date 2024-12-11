@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-11 10:09:24
+ * @LastEditTime: 2024-12-11 10:57:57
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -238,7 +238,7 @@ export default class FileSliceDownloader {
     async pause() {
         console.log('file down pause')
         this.isCancelled = true
-        const { thirdID, thirdType, msgContent } = this.fileData;
+        let { thirdID, thirdType, msgContent } = this.fileData;
         msgContent = JSON.parse(msgContent)
         // 暂停
         msgContent.fileState = 2
@@ -257,7 +257,7 @@ export default class FileSliceDownloader {
         this.isCancelled = true;
         console.log('file down cancel')
         this.abortController.abort(); // 取消所有上传请求
-        const { thirdID, thirdType, msgContent } = this.fileData;
+        let { thirdID, thirdType, msgContent } = this.fileData;
         msgContent = JSON.parse(msgContent)
         // 继续
         msgContent.fileState = 2
@@ -274,7 +274,7 @@ export default class FileSliceDownloader {
         console.log('file down resume')
         this.downloadFile(fileInfo)
         this.isCancelled = true
-        const { thirdID, thirdType, msgContent } = this.fileData;
+        let { thirdID, thirdType, msgContent } = this.fileData;
         msgContent = JSON.parse(msgContent)
         // 继续下载
         msgContent.fileState = 0
@@ -286,8 +286,5 @@ export default class FileSliceDownloader {
             await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
         }
         notifyRenderer("renderChatPage", { targetID: thirdID });
-
-
     }
-
 }
