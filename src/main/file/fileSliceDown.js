@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-11 10:09:24
+ * @LastEditTime: 2024-12-11 10:57:57
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -236,11 +236,10 @@ export default class FileSliceDownloader {
 
     //暂停下载
     async pause() {
-        console.log('file down pause');
-        this.isCancelled = true; // 设置下载状态为已取消
-        const { thirdID, thirdType, msgContent: originalMsgContent } = this.fileData; // 解构获取文件数据
-        let msgContent = JSON.parse(originalMsgContent); // 解析消息内容为对象
-    
+        console.log('file down pause')
+        this.isCancelled = true
+        let { thirdID, thirdType, msgContent } = this.fileData;
+        msgContent = JSON.parse(msgContent)
         // 暂停
         msgContent.fileState = 2; // 更新文件状态为“暂停”
         msgContent = JSON.stringify(msgContent); // 将更新后的消息内容转换回字符串
@@ -264,9 +263,8 @@ export default class FileSliceDownloader {
         this.isCancelled = true; // 设置取消状态
         console.log('file down cancel');
         this.abortController.abort(); // 取消所有上传请求
-        const { thirdID, thirdType, msgContent: originalMsgContent } = this.fileData; // 解构获取文件数据
-        let msgContent = JSON.parse(originalMsgContent); // 解析消息内容为对象
-    
+        let { thirdID, thirdType, msgContent } = this.fileData;
+        msgContent = JSON.parse(msgContent)
         // 继续
         msgContent.fileState = 2; // 更新文件状态为“继续”
         msgContent = JSON.stringify(msgContent); // 将更新后的消息内容转换回字符串
@@ -288,12 +286,11 @@ export default class FileSliceDownloader {
     
     //继续下载
     async resume(fileInfo) {
-        console.log('file down resume'); // 输出恢复下载的日志
-        this.downloadFile(fileInfo); // 调用下载文件的方法
-        this.isCancelled = false; // 设置为 false，表示下载未被取消
-        const { thirdID, thirdType, msgContent: originalMsgContent } = this.fileData; // 解构获取文件数据
-        let msgContent = JSON.parse(originalMsgContent); // 解析消息内容为对象
-    
+        console.log('file down resume')
+        this.downloadFile(fileInfo)
+        this.isCancelled = true
+        let { thirdID, thirdType, msgContent } = this.fileData;
+        msgContent = JSON.parse(msgContent)
         // 继续下载
         msgContent.fileState = 0; // 更新文件状态为“继续”
         msgContent = JSON.stringify(msgContent); // 将更新后的消息内容转换回字符串
@@ -311,7 +308,6 @@ export default class FileSliceDownloader {
             console.error('Error while resuming download:', error);
             // 这里可以添加用户反馈逻辑，比如显示错误提示
         }
+        notifyRenderer("renderChatPage", { targetID: thirdID });
     }
-    
-
 }

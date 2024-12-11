@@ -173,9 +173,17 @@ export default class FileSliceUploader {
         notifyRenderer("renderChatPage", { targetID: thirdID });
     }
     //取消上传
-    cancel() {
+    async cancel() {
         this.isCancelled = true;
         this.abortController.abort(); // 取消所有上传请求
+        let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
+        messageBody.fileState = 2;
+        if (thirdType === 0) {
+            await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: JSON.stringify(messageBody) })
+        } else {
+            await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: JSON.stringify(messageBody) })
+        }
+        notifyRenderer("renderChatPage", { targetID: thirdID });
     }
 
     //继续上传
