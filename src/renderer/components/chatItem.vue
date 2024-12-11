@@ -599,7 +599,7 @@ const startFile = () => {};
                 controls
                 ref="videoPlayer"
                 class="content-video1"
-                :src="chatItem.localUrl"
+                :src="`file://${chatItem.localUrl}`"
                 @loadedmetadata="setDuration"
                 @timeupdate="updateProgress"
                 style="width: 500px; height: 600px"
@@ -667,19 +667,23 @@ const startFile = () => {};
                       <div class="icon-container">
                         <img
                           src="../assets/images/upload.png"
-                           v-if="chatItem.fileState == 0"
+                          v-if="
+                          (chatItem.fileState == 0 && percentage == 0) ||
+                          chatItem.fileState == 2
+                          "
                           alt=""
                           style="width: 15px; height: 15px"
                           :class="{ rotated: !chatItem.isUpload }"
-                          @click="continueFile(chatItem.isUpload)"
+                           @click="startOrcontinueDownFileVideo(chatItem)"
                         />
                         <img
                           src="../assets/images/pause.png"
-                          v-else
+                          v-if="chatItem.fileState == 0 && percentage>0"
                           alt=""
                           style="width: 15px; height: 15px"
                           @click="pauseFile(chatItem.isUpload)"
                         />
+
                       </div>
                     </template>
                   </el-progress>
@@ -756,7 +760,7 @@ const startFile = () => {};
                     v-if="chatItem.fileState != 1"
                   >
                     <template #default="{ percentage }">
-                      <div class="icon-container" v-if="chatItem.isUpload && percentage>0">
+                      <div class="icon-container" v-if="chatItem.isUpload && percentage > 0">
                         <img
                           src="../assets/images/upload.png"
                           v-if="chatItem.fileState == 2"
@@ -1656,8 +1660,8 @@ pre {
   position: absolute;
   top: 50%;
   left: 50%;
-  margin-left: -9px;
-  margin-top: -9px;
+  margin-left: -10px;
+  margin-top: -10px;
   cursor: pointer;
   img {
     width: 100%;
