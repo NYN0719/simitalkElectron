@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-11 14:54:53
- * @LastEditTime: 2024-12-11 15:40:45
+ * @LastEditTime: 2024-12-11 15:49:08
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileDown.js
@@ -15,6 +15,7 @@ import path from 'path'; // 确保引入 path 模块
 import { app } from 'electron';
 
 
+// 文件下载器,单个文件
 export default class FileDownloader {
     constructor(data) {
         const { fileName, fileUrl } = data
@@ -32,7 +33,7 @@ export default class FileDownloader {
                     const [key, value] = Object.entries(header)[0];
                     headers[key] = value;
                 });
-                const data = await downLoadChunkOracle({ url: this.fileUrl, headers, signal: this.abortController.signal,  responseType: 'stream' })
+                const data = await downLoadChunkOracle({ url: this.fileUrl, headers, signal: this.abortController.signal, responseType: 'stream' })
                 if (data) {
                     //数据
                     const userDataPath = app.getPath('userData');

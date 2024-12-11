@@ -3,10 +3,25 @@ import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
+import FileDownloader from '../file/fileDown'
+import path from 'path';
+
+
 async function handleVideoMessage(msgItem) {
-	console.log(msgItem,'-----videoItem----')
 	const global = await getState()
 	const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
+
+
+	// 下载图片
+	let localUrl = ''
+	try {
+		const parsedUrl = new URL(msgItem.messageBody.videoImageUrl);
+		const fileNameWithExt = path.basename(parsedUrl.pathname);
+		const fileSliceDownloader = new FileDownloader({ fileName: `${fileNameWithExt}`, fileUrl: msgItem.messageBody.videoImageUrl })
+		localUrl = await fileSliceDownloader.downloadFile()
+	} catch (error) {
+		console.log(e)
+	}
 	if (msgItem.chartType === 0) {
 		//chartType=0 私聊
 		const msgData = {
@@ -25,9 +40,11 @@ async function handleVideoMessage(msgItem) {
 				fileSuffix: msgItem.messageBody.videoSuffix,
 				filePayPrice: '',
 				filePayCurrency: '',
+				//0
 				fileState: 0,
 				fileIsPay: 0,
-				videoImageUrl:msgItem.messageBody.videoImageUrl,
+				videoImageUrl: msgItem.messageBody.videoImageUrl,
+				videoImageUrl: localUrl,
 			})
 		}
 		//插入好友消息
@@ -48,10 +65,10 @@ async function handleVideoMessage(msgItem) {
 			msgType: msgItem.messageType,
 			msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
 			msgTime: msgItem.msgTime,
-			
+
 			msgContent: JSON.stringify({
 				fileURL: msgItem.messageBody.videoUrl,
-				videoImageUrl:msgItem.messageBody.videoImageUrl,
+				videoImageUrl: msgItem.messageBody.videoImageUrl,
 				fileName: 'video',
 				fileSize: msgItem.messageBody.videoSize,
 				fileType: 5,

@@ -10,10 +10,10 @@ async function handleImageMessage(msgItem) {
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
 
 
-  const fileSliceDownloader = new FileDownloader({ fileName: `${msgItem.messageBody.clientMessageId}.${msgItem.messageBody.imageSuffix}`, fileUrl: msgItem.messageBody.imageUrl })
   // 下载图片
   let localUrl = ''
   try {
+    const fileSliceDownloader = new FileDownloader({ fileName: `${msgItem.messageBody.clientMessageId}.${msgItem.messageBody.imageSuffix}`, fileUrl: msgItem.messageBody.imageUrl })
     localUrl = await fileSliceDownloader.downloadFile()
   } catch (error) {
     console.log(e)

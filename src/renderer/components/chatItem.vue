@@ -543,7 +543,7 @@ const continueFile = (isUpload) => {
                 
               ></video> -->
               <img
-                :src="chatItem.videoImageUrl"
+                :src="`file://${chatItem.videoImageUrl}`"
                 alt=""
                 style="width: 100%; height: 100%"
               />
