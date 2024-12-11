@@ -561,7 +561,7 @@ const startFile = () => {};
                 controls
                 ref="videoPlayer"
                 class="content-video1"
-                :src="prviewVideo"
+                :src="chatItem.localUrl"
                 @loadedmetadata="setDuration"
                 @timeupdate="updateProgress"
                 style="width: 500px; height: 600px"
@@ -571,8 +571,8 @@ const startFile = () => {};
             <div
               class="content-file"
               v-if="chatItem.msgType === 5 && chatItem.msgBelong === 1"
+              @click="downloadFileFun()"
             >
-              <!-- @click="downloadFileFun()"  -->
               <div class="img-filetype">
                 <img
                   v-if="Number(chatItem.fileType) === 0"
@@ -628,19 +628,19 @@ const startFile = () => {};
                     <template #default="{ percentage }">
                       <div class="icon-container">
                         <img
-                          src="../assets/images/pause.png"
-                          v-if="chatItem.fileState == 2"
-                          alt=""
-                          style="width: 15px; height: 15px"
-                          @click="pauseFile(chatItem.isUpload)"
-                        />
-                        <img
                           src="../assets/images/upload.png"
-                          v-else
+                           v-if="chatItem.fileState == 0"
                           alt=""
                           style="width: 15px; height: 15px"
                           :class="{ rotated: !chatItem.isUpload }"
                           @click="continueFile(chatItem.isUpload)"
+                        />
+                        <img
+                          src="../assets/images/pause.png"
+                          v-else
+                          alt=""
+                          style="width: 15px; height: 15px"
+                          @click="pauseFile(chatItem.isUpload)"
                         />
                       </div>
                     </template>
@@ -718,7 +718,7 @@ const startFile = () => {};
                     v-if="chatItem.fileState != 1"
                   >
                     <template #default="{ percentage }">
-                      <div class="icon-container" v-if="chatItem.isUpload">
+                      <div class="icon-container" v-if="chatItem.isUpload && percentage>0">
                         <img
                           src="../assets/images/upload.png"
                           v-if="chatItem.fileState == 2"
@@ -738,18 +738,18 @@ const startFile = () => {};
                       <div class="icon-container" v-else>
                         <img
                           src="../assets/images/upload.png"
-                          v-if="chatItem.fileState == 0"
+                          v-if="chatItem.fileState == 0 && percentage > 0"
                           alt=""
                           style="width: 15px; height: 15px"
-                          :class="{ rotated: !chatItem.isUpload }"
-                          @click="continueFile(chatItem.isUpload, percentage)"
+                          class="rotated"
+                           @click="pauseFile(chatItem.isUpload)"
                         />
                         <img
                           src="../assets/images/pause.png"
                           v-else
                           alt=""
                           style="width: 15px; height: 15px"
-                          @click="pauseFile(chatItem.isUpload)"
+                          @click="continueFile(chatItem.isUpload, percentage)"
                         />
                       </div>
                     </template>
