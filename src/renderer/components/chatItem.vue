@@ -385,21 +385,35 @@ const pauseFile = (isUpload) => {
     });
   }
 };
-const continueFile = (isUpload) => {
+const continueFile = (isUpload,num) => {
   if (isUpload) {
     window.api.continueUploadFile({
       ...props.chatItem,
       ...nowSession.value,
     });
   } else {
-    window.api.continueDownFile({
-      ...props.chatItem,
-      ...nowSession.value,
-      fileName: props.chatItem.fileName,
-      fileUrl: props.chatItem.fileURL,
-    });
+    if(num==0){
+      console.log('开始啦')
+      window.api.startDownFile({
+        ...props.chatItem,
+        ...nowSession.value,
+        fileName: props.chatItem.fileName,
+        fileUrl: props.chatItem.fileURL,
+      });
+    }else{
+      window.api.continueDownFile({
+        ...props.chatItem,
+        ...nowSession.value,
+        fileName: props.chatItem.fileName,
+        fileUrl: props.chatItem.fileURL,
+      });
+    }
   }
 };
+// 开始下载
+const startFile = ()=>{
+  
+}
 </script>
 <template>
   <div class="chat-item-box">
@@ -571,7 +585,8 @@ const continueFile = (isUpload) => {
             <div
               class="content-file"
               v-if="chatItem.msgType === 5 && chatItem.msgBelong === 1"
-               @click="downloadFileFun()" >
+               >
+               <!-- @click="downloadFileFun()"  -->
               <div class="img-filetype">
                 <img
                   v-if="Number(chatItem.fileType) === 0"
@@ -626,8 +641,8 @@ const continueFile = (isUpload) => {
                   >
                     <template #default="{ percentage }">
                       <div class="icon-container" >
-                        <img src="../assets/images/pause.png" v-if="chatItem.fileState == 2" alt="" style="width: 15px;height: 15px;" @click="continueFile(chatItem.isUpload)">
-                        <img src="../assets/images/upload.png" v-else alt="" style="width: 15px;height: 15px;" :class="{ rotated: !chatItem.isUpload }" @click="pauseFile(chatItem.isUpload)">
+                        <img src="../assets/images/pause.png" v-if="chatItem.fileState == 2" alt="" style="width: 15px;height: 15px;" @click="pauseFile(chatItem.isUpload)">
+                        <img src="../assets/images/upload.png" v-else alt="" style="width: 15px;height: 15px;" :class="{ rotated: !chatItem.isUpload }"  @click="continueFile(chatItem.isUpload)">
                       </div>
                     </template>
                   </el-progress>
@@ -704,10 +719,13 @@ const continueFile = (isUpload) => {
                     v-if="chatItem.fileState != 1"
                   >
                     <template #default="{ percentage }">
-                      <div class="icon-container">
+                      <div class="icon-container" v-if="chatItem.isUpload">
                         <img src="../assets/images/upload.png" v-if="chatItem.fileState == 2"  alt="" style="width: 15px;height: 15px;" :class="{ rotated: !chatItem.isUpload }" @click="continueFile(chatItem.isUpload)">
                         <img src="../assets/images/pause.png"  alt="" v-else style="width: 15px;height: 15px;"  @click="pauseFile(chatItem.isUpload)">
-
+                      </div>
+                      <div class="icon-container" v-else>
+                        <img src="../assets/images/upload.png" v-if="chatItem.fileState == 0"  alt="" style="width: 15px;height: 15px;" :class="{ rotated: !chatItem.isUpload }"   @click="continueFile(chatItem.isUpload,percentage)">
+                        <img src="../assets/images/pause.png" v-else alt="" style="width: 15px;height: 15px;" @click="pauseFile(chatItem.isUpload)"> 
                       </div>
                     </template>
                   </el-progress>
