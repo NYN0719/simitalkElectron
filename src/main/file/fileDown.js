@@ -1,0 +1,71 @@
+/*
+ * @Author: your name
+ * @Date: 2024-12-11 14:54:53
+ * @LastEditTime: 2024-12-11 15:35:48
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @Description: In User Settings Edit
+ * @FilePath: /SimiTalk-electron/src/main/file/fileDown.js
+ */
+import {
+    getPrivateFileSignature,
+    downLoadChunkOracle
+} from '../http/file'
+import fs from 'fs'
+import path from 'path'; // 确保引入 path 模块
+import { app } from 'electron';
+
+
+export default class FileDownloader {
+    constructor(data) {
+        const { fileName, fileUrl } = data
+        this.fileUrl = fileUrl
+        this.fileName = fileName
+        this.abortController = new AbortController(); // 创建 AbortController 实例
+
+    }
+    downloadFile() {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const result = await this.getPrivateFileSignature()
+                const headers = {};
+                result.headers.forEach(header => {
+                    const [key, value] = Object.entries(header)[0];
+                    headers[key] = value;
+                });
+                const data = await downLoadChunkOracle({ url: this.fileUrl, headers, signal: this.abortController.signal,  responseType: 'stream' })
+                if (data) {
+                    //数据
+                    const userDataPath = app.getPath('userData');
+                    const finalFilePath = path.join(userDataPath, 'downloads', this.fileName); //
+                    const finalDirPath = path.dirname(finalFilePath);
+                    if (!fs.existsSync(finalDirPath)) {
+                        fs.mkdirSync(finalDirPath, { recursive: true });
+                    }
+                    // fs.writeFileSync(finalFilePath, data);
+                    // console.log('---finish---')
+
+                    const writer = fs.createWriteStream(finalFilePath);
+                    data.pipe(writer)
+                    writer.on('finish', () => {
+                        resolve()
+                    });
+                    writer.on('error', () => {
+
+                    });
+
+                }
+
+            } catch (error) {
+                reject(error)
+            }
+        })
+    }
+
+    async getPrivateFileSignature() {
+        const result = await getPrivateFileSignature({ fileName: this.fileUrl })
+        if (result.resultCode == 200) {
+            return result.content
+        }
+        throw new Error('Failed to get file  signature');
+    }
+}

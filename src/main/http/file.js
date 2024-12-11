@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-12-05 14:35:44
- * @LastEditTime: 2024-12-11 11:59:39
- * @LastEditors: localhost
+ * @LastEditTime: 2024-12-11 15:36:58
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/file.js
  */
@@ -111,22 +111,25 @@ export async function getFileDownHeaders(headers, url) {
 
 //下载loadChunk
 export async function downLoadChunkOracle(data) {
-    const { url, headers, signal } = data
+    const { url, headers, signal,responseType } = data
     console.log('url and headers', url, headers)
     try {
-        const response = await axios({
+         const params = {
             method: 'get',
             url,
             headers,
             timeout: 5000,
             signal,
-            // responseType: 'arraybuffer',
             onDownloadProgress: (progressEvent) => {
                 // const { loaded, total } = progressEvent;
                 // const percentCompleted = Math.round((loaded * 100) / total);
                 // console.log(`Download progress: ${percentCompleted}%`);
             }
-        })
+         }
+         if(responseType){
+            params.responseType = responseType
+         }
+        const response = await axios(params)
         console.log('response.status', response.status)
         if (response.status === 206 || response.status === 200) {
             return response.data;

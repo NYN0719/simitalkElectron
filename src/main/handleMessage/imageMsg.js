@@ -4,15 +4,18 @@ import { handleReadCallback } from '../socket/readCallback'
 import { notifyRenderer } from '../ipcMainEvents'
 import { downloadFile } from '../utils'
 import { getState } from '../ele-store'
+// import FileSliceDownloader from '../file/fileSliceDown'
+import FileDownloader from '../file/fileDown'
 async function handleImageMessage(msgItem) {
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
+
   let localUrl = ''
-  try {
-    localUrl = await downloadFile(msgItem.messageBody.imageUrl)
-  } catch (e) {
-    console.log(e)
-  }
+  // try {
+  //   localUrl = await downloadFile(msgItem.messageBody.imageUrl)
+  // } catch (e) {
+  //   console.log(e)
+  // }
 
   if (msgItem.chartType === 0) {
     const msgData = {
@@ -35,6 +38,10 @@ async function handleImageMessage(msgItem) {
       }),
 
     }
+
+    const fileSliceDownloader = new FileDownloader({ fileName: `${msgItem.messageBody.clientMessageId}.${msgItem.messageBody.imageSuffix}`, fileUrl: msgItem.messageBody.imageUrl })
+    // 下载图片
+     fileSliceDownloader.downloadFile()
     //插入好友消息
     const insertChatToTableResult = await insertChatToTable(msgItem.clientTableId, msgData)
     if (insertChatToTableResult.type === 1) {
