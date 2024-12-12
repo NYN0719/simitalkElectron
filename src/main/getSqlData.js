@@ -23,7 +23,12 @@ function modifyChatItem(item, nowSession) {
       const parsedContent = JSON.parse(item.msgContent);
       if (item.msgType === 5 || item.msgType === 13) {
         const { clientMsgID } = item;
-        parsedContent.percentage = parsedContent.percentage ? parsedContent.percentage : 0
+        const { fileState } = parsedContent;
+        if (fileState == 0) {
+          if (!fileSliceDownloaderArray.get(clientMsgID) && !fileSliceUploaderArray.get(clientMsgID)) {
+            parsedContent.fileState = 2;
+          }
+        }
       }
       Object.assign(item, parsedContent);
     } catch (error) {
@@ -66,6 +71,26 @@ const getChat = async (event, { thirdID: friendID, netChange }) => {
         const item = data[i];
         if (item.msgState === 1) {
           item.msgState = 3;
+          if (item.msgType === 5 || item.msgType === 13) {
+            const { clientMsgID, msgContent } = item;
+            const parsedContent = JSON.parse(msgContent);
+            // 文件状态
+            parsedContent.fileState = 2;
+            item.msgContent = JSON.stringify(parsedContent)
+
+            // 暂停上传
+            const fileSliceUploader = fileSliceUploaderArray.get(clientMsgID);
+            if (fileSliceUploader) {
+              fileSliceUploader.cancelOrPause();
+              fileSliceUploaderArray.delete(clientMsgID);
+            }
+            // 暂停下载
+            const fileSliceDownloader = fileSliceDownloaderArray.get(clientMsgID);
+            if (fileSliceDownloader) {
+              fileSliceDownloader.cancelOrPause({ ...item, thirdID: friendID, thirdType: 0 });
+              fileSliceDownloader.delete(clientMsgID);
+            }
+          }
           updateChatToTable(friendID, item)
         }
         modifyChatItem(item, nowSession)

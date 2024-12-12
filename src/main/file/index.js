@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-03 16:14:36
- * @LastEditTime: 2024-12-09 09:55:04
+ * @LastEditTime: 2024-12-12 15:46:21
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/index.js
@@ -32,7 +32,6 @@ function bufferToBinaryString(buffer) {
 export async function getFileInfo(filePath) {
     try {
         const stats = fs.statSync(filePath);
-        console.log('stats', stats)
         const fileName = path.basename(filePath);
         const fileSizeInBytes = stats.size;
         // b转化为M
