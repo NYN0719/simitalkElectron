@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-05 14:35:44
- * @LastEditTime: 2024-12-11 15:37:40
+ * @LastEditTime: 2024-12-11 20:18:14
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/file.js
@@ -53,7 +53,12 @@ export async function getPrivateFileSignature(data) {
 
 // 上传文件 oracle (带进度)
 export async function uploadOracleAddProgress(data, retries = 3) {
-    const { arrayBuffer, url, headers, signal } = data
+    let { arrayBuffer, url, headers, signal } = data
+    // url 中文兼容
+    
+    url = encodeURI(url);
+    console.log('---url---', url)
+    console.log('---headers---', headers)
     for (let i = 0; i < retries; i++) {
         try {
             const response = await axios({
@@ -76,7 +81,7 @@ export async function uploadOracleAddProgress(data, retries = 3) {
                 console.log(`请求被取消: ${url}`);
                 return; // 如果请求被取消，直接返回
             } else if (i < retries - 1) {
-                console.log(`请求失败，正在重试... (${i + 1}/${retries})`);
+                console.log(`请求失败，正在重试... (${i + 1}/${retries})`,error);
             } else {
                 console.error(`请求失败: ${url}`, error.name);
             }
@@ -110,10 +115,10 @@ export async function getFileDownHeaders(headers, url) {
 
 //下载loadChunk
 export async function downLoadChunkOracle(data) {
-    const { url, headers, signal,responseType } = data
+    const { url, headers, signal, responseType } = data
     console.log('url and headers', url, headers)
     try {
-         const params = {
+        const params = {
             method: 'get',
             url,
             headers,
@@ -124,10 +129,10 @@ export async function downLoadChunkOracle(data) {
                 // const percentCompleted = Math.round((loaded * 100) / total);
                 // console.log(`Download progress: ${percentCompleted}%`);
             }
-         }
-         if(responseType){
+        }
+        if (responseType) {
             params.responseType = responseType
-         }
+        }
         const response = await axios(params)
         console.log('response.status', response.status)
         if (response.status === 206 || response.status === 200) {

@@ -33,6 +33,7 @@ export default class FileSliceUploader {
         this.partInfoList = [];
         this.abortController = new AbortController(); // 创建 AbortController 实例
         this.fileData = ''
+        this.taskFileName = ''
     }
 
     computedTotalChunks() {
@@ -44,14 +45,16 @@ export default class FileSliceUploader {
     async start(data) {
         try {
             this.fileData = data.fileData
-            const result = await createChatFileMultipartUpload({ fileName: data.fileName })
+            //获取当前时间戳
+            const timestamp = new Date().getTime();
+            const result = await createChatFileMultipartUpload({ fileName: timestamp })
             if (result.resultCode == 200) {
                 const { uploadId, fileName } = result.content
                 this.fileData.messageBody.uploadId = uploadId;
                 this.fileData.messageBody.taskFileName = fileName;
+                this.taskFileName = fileName
                 insertFileChat(this.fileData)
                 this.uploadId = uploadId
-                this.fileName = fileName
                 this.isCancelled = false;
                 this.uploadedChunks = 0;
                 this.uploadQueue = [];
@@ -88,7 +91,9 @@ export default class FileSliceUploader {
         }
 
         if (!this.isCancelled) {
-            const result = await commitChatFileMultipartUpload({ uploadId: this.uploadId, fileName: this.fileName, partInfoList: JSON.stringify(this.partInfoList) })
+            const result = await commitChatFileMultipartUpload(
+                { uploadId: this.uploadId, fileName: this.taskFileName, partInfoList: JSON.stringify(this.partInfoList) }
+            )
             if (result.resultCode == 200) {
                 console.log('所有切片上传完成,并且提交成功', this.fileData)
                 this.fileData.messageBody.fileUrl = result.content.url;
@@ -108,7 +113,7 @@ export default class FileSliceUploader {
         const end = Math.min(start + this.chunkSize, fs.statSync(this.filePath).size);
         const buffer = await readeFileStream(this.filePath, start, end)
         const result = await createChatFileMultipartUploadPartAuthenticationInfo({
-            fileName: this.fileName,
+            fileName: this.taskFileName,
             contentLength: end - start,
             uploadPartNum: chunkIndex + 1,
             uploadId: this.uploadId
@@ -201,7 +206,8 @@ export default class FileSliceUploader {
             thirdType,
             thirdID,
             percentage, } = data
-        this.fileName = taskFileName
+        this.fileName = fileName
+        this.taskFileName = taskFileName
         this.uploadId = uploadId;
         this.fileData = {
             messageType: 5,
