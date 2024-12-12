@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-12 11:47:15
+ * @LastEditTime: 2024-12-12 13:25:34
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -138,18 +138,27 @@ ipcMain.on('again-down-flie', handleAgainDownFile)
 //开始下载
 const handleStartDownFile = debounce((event, arg) => {
   let { clientMsgID } = arg;
-  const fileSliceDownloader = new FileSliceDownloader(arg);
-  fileSliceDownloaderArray.set(clientMsgID, fileSliceDownloader);
-  fileSliceDownloader.downloadFile(arg);
+  arg.downType = 'start'
+
+  if (fileSliceDownloaderArray.has(clientMsgID)) {
+    fileSliceDownloaderArray.delete(clientMsgID)
+  } else {
+    const fileSliceDownloader = new FileSliceDownloader(arg);
+    fileSliceDownloaderArray.set(clientMsgID, fileSliceDownloader);
+    fileSliceDownloader.downloadFile(arg);
+
+  }
+
 }, 300);
 ipcMain.on('start-down-flie', handleStartDownFile)
 
 
 //暂停下载
-const handlePauseDownFile = debounce((event, arg) => {
+const handlePauseDownFile = debounce(async (event, arg) => {
   const { clientMsgID } = arg;
   if (fileSliceDownloaderArray.has(clientMsgID)) {
-    fileSliceDownloaderArray.get(clientMsgID).cancelOrPause(arg)
+    await fileSliceDownloaderArray.get(clientMsgID).cancelOrPause(arg)
+    fileSliceDownloaderArray.delete(clientMsgID)
   } else {
     console.error('暂停下载失败')
   }

@@ -342,7 +342,7 @@ const toggleFullscreen = () => {
   videoModel.value = true; // 打开弹框
   if (props.chatItem.msgType == 25) {
     prviewVideo.value = JSON.parse(props.chatItem.qutamsg).localUrl;
-    console.log(prviewVideo.value,'123231')
+    console.log(prviewVideo.value, "123231");
   } else {
     prviewVideo.value = props.chatItem.localUrl;
     nextTick(() => {
@@ -644,14 +644,14 @@ const videoSrc = computed(() => {
                       (chatItem.fileState == 0 && chatItem.percentage == 0) ||
                       chatItem.fileState == 2
                     "
-                    @click="startOrcontinueDownFileVideo(chatItem)"
+                    @click.stop="startOrcontinueDownFileVideo(chatItem)"
                   >
                     <img src="../assets/images/upload.png" alt="" />
                   </div>
                   <div
                     class="videoDownClass"
                     v-if="chatItem.fileState == 0 && chatItem.percentage"
-                    @click="pauseFileVideo(chatItem)"
+                    @click.stop="pauseFileVideo(chatItem)"
                   >
                     <img src="../assets/images/pause.png" alt="" />
                   </div>
@@ -745,14 +745,14 @@ const videoSrc = computed(() => {
                           alt=""
                           style="width: 15px; height: 15px"
                           :class="{ rotated: !chatItem.isUpload }"
-                          @click="continueFile(chatItem.isUpload,percentage)"
+                          @click.stop="continueFile(chatItem.isUpload, percentage)"
                         />
                         <img
                           src="../assets/images/pause.png"
                           v-if="chatItem.fileState == 0 && percentage > 0"
                           alt=""
                           style="width: 15px; height: 15px"
-                          @click="pauseFile(chatItem.isUpload)"
+                          @click.stop="pauseFile(chatItem.isUpload)"
                         />
                       </div>
                     </template>
@@ -840,14 +840,14 @@ const videoSrc = computed(() => {
                           alt=""
                           style="width: 15px; height: 15px"
                           :class="{ rotated: !chatItem.isUpload }"
-                          @click="continueFile(chatItem.isUpload)"
+                          @click.stop="continueFile(chatItem.isUpload)"
                         />
                         <img
                           src="../assets/images/pause.png"
                           alt=""
                           v-else
                           style="width: 15px; height: 15px"
-                          @click="pauseFile(chatItem.isUpload)"
+                          @click.stop="pauseFile(chatItem.isUpload)"
                         />
                       </div>
                       <div class="icon-container" v-else>
@@ -857,18 +857,18 @@ const videoSrc = computed(() => {
                           alt=""
                           style="width: 15px; height: 15px"
                           class="rotated"
-                          @click="startFileSync(chatItem)"
+                          @click.stop="startFileSync(chatItem)"
                         />
                         <img
                           src="../assets/images/pause.png"
                           v-if="chatItem.fileState == 0 && percentage > 0"
                           alt=""
                           style="width: 15px; height: 15px"
-                          @click="pauseFileSync(chatItem)"
+                          @click.stop="pauseFileSync(chatItem)"
                         />
                         <el-icon
                           size="20"
-                          @click="continueFileSync(chatItem)"
+                          @click.stop="continueFileSync(chatItem)"
                           v-if="chatItem.fileState == 2 && percentage > 0"
                           ><CaretRight
                         /></el-icon>

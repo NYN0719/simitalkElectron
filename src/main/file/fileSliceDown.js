@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-12 11:45:32
+ * @LastEditTime: 2024-12-12 13:54:49
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -110,7 +110,10 @@ export default class FileSliceDownloader extends EventEmitter {
     }
 
     async processQueue() {
-        while (!this.isCancelled && this.downQueue.length > 0) {
+        while (this.downQueue.length > 0) {
+            if(this.isCancelled){
+                break;
+            }
             const promises = [];
             for (let i = 0; i < this.maxConcurrentUploads && this.downQueue.length > 0; i++) {
                 const chunkIndex = this.downQueue.shift();
@@ -228,8 +231,6 @@ export default class FileSliceDownloader extends EventEmitter {
         for (let i = 0; i < this.totalChunks; i++) {
             const userDataPath = app.getPath('userData');
             const tempFilePath = path.join(userDataPath, 'temp', `${this.fileName}.part${i}`);
-            fs.unlinkSync(tempFilePath); // 删除临时文件
-            console.log(`删除临时文件 ${tempFilePath}`);
             // 检查切片文件是否存在
             if (fs.existsSync(tempFilePath)) {
                 fs.unlinkSync(tempFilePath); // 删除临时文件
@@ -268,17 +269,20 @@ export default class FileSliceDownloader extends EventEmitter {
         this.abortController.abort(); // 取消所有上传请求
         this.fileData = fileData;
         const { msgType } = this.fileData;
+        // 释放实例的其他资源
+        this.downQueue = []; // 清空下载队列
+        this.completedChunks = 0; // 重置已完成的切片计数
+        this.fileSize = 0; // 重置文件大小
+        this.totalChunks = 0; // 重置总切片数
+        // 清空文件数据
         if (msgType === 5 || msgType === 13) {
-            updateFileStateDB(this.fileData, 2)
+            await updateFileStateDB(this.fileData, 2)
         }
+        this.fileData = null;
+
     }
 }
 //更新文件进度
-
-
-
-
-
 
 //更新文件 FileState
 export async function updateFileStateDB(fileData, fileState) {
@@ -293,6 +297,7 @@ export async function updateFileStateDB(fileData, fileState) {
         await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
     }
     notifyRenderer("renderChatPage", { targetID: thirdID });
+
 }
 
 export function updateMsgStateDB() {
