@@ -216,7 +216,7 @@ const saveFile = async () => {
 
   fileURL.value = getFileURL();
   isResponseHandled = false;
-  ipcRenderer.send("save-file", fileURL.value);
+  ipcRenderer.send("save-file", fileURL.value,chatItemObj.value.fileName);
   hideMenu();
 };
 
@@ -283,7 +283,7 @@ const pauseFile = (isUpload) => {
   }
   hideMenu()
 };
-const continueFile = (isUpload, num) => {
+const continueFile = (isUpload) => {
   if (isUpload) {
     window.api.continueUploadFile({
       ...chatItemObj.value,

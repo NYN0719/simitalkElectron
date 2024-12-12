@@ -5,7 +5,7 @@ import chatItem from './chatItem.vue';
 
 const chatStore = useChatStore();
 const chatListObj = computed(() => chatStore.chatList);
-
+const nowSession = computed(()=>chatStore.nowSession)
 const shouldScrollToBottom = ref(false); // 用于标记是否需要滚动到底部
 const isLoaing = ref(true)
 // 定义一个方法，将滚动条滚动到最底端

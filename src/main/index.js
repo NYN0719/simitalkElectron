@@ -216,10 +216,10 @@ if (!gotTheLock) {
     });
     // 截图功能
     doScreenShot();
-    ipcMain.on("save-file", async (event, filePath) => {
+    ipcMain.on("save-file", async (event, filePath,fileName) => {
       const result = await dialog.showSaveDialog({
         title: "保存文件",
-        defaultPath: filePath, // 默认文件名
+        defaultPath: fileName, // 默认文件名
         // filters: [
         //   { name: "Documents", extensions: ["doc", "docx","xlsx",""] }, // 过滤器
         // ],

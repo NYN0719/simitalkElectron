@@ -219,7 +219,7 @@ const startLongPress = async (chatItem) => {
     if (chatItem.senderID !== userInfo.id && nowSession.value.thirdType == 1) {
       const newCallItem = {
         userNick: chatItem.userNick,
-        userId: chatItem.senderID // 假设 senderID 是 userID
+        userId: chatItem.senderID, // 假设 senderID 是 userID
       };
       // 将新对象推送到 callListArr
       chatStore.setAddCallItem(newCallItem);
@@ -341,10 +341,10 @@ const prviewVideo = ref("");
 const toggleFullscreen = () => {
   videoModel.value = true; // 打开弹框
   if (props.chatItem.msgType == 25) {
-    prviewVideo.value = JSON.parse(props.chatItem.qutamsg).fileURL;
-    console.log(JSON.parse(props.chatItem.qutamsg), "111");
+    prviewVideo.value = JSON.parse(props.chatItem.qutamsg).localUrl;
+    console.log(prviewVideo.value,'123231')
   } else {
-    prviewVideo.value = props.chatItem.fileURL;
+    prviewVideo.value = props.chatItem.localUrl;
     nextTick(() => {
       if (videoPlayer.value) {
         videoPlayer.value.play(); // 自动播放
@@ -438,30 +438,44 @@ const pauseFileVideo = (item) => {
 // 消息同步开始下载
 const startFileSync = (item) => {
   window.api.startDownFile({
-      ...item,
-      ...nowSession.value,
-      fileName: `${item.fileName}.${item.fileSuffix}`,
-      fileUrl: item.fileURL,
-    });
+    ...item,
+    ...nowSession.value,
+    fileName: `${item.fileName}.${item.fileSuffix}`,
+    fileUrl: item.fileURL,
+  });
 };
 // 消息同步暂停
 const pauseFileSync = (item) => {
   window.api.pauseDownFile({
-      ...item,
-      ...nowSession.value,
-      fileName: `${item.fileName}.${item.fileSuffix}`,
-      fileUrl: item.fileURL,
-    });
+    ...item,
+    ...nowSession.value,
+    fileName: `${item.fileName}.${item.fileSuffix}`,
+    fileUrl: item.fileURL,
+  });
 };
 // 消息同步继续下载
-const continueFileSync = (item)=>{
+const continueFileSync = (item) => {
   window.api.continueDownFile({
-      ...item,
-      ...nowSession.value,
-      fileName: `${item.fileName}.${item.fileSuffix}`,
-      fileUrl: item.fileURL,
-    });
-}
+    ...item,
+    ...nowSession.value,
+    fileName: `${item.fileName}.${item.fileSuffix}`,
+    fileUrl: item.fileURL,
+  });
+};
+const videoSrc = computed(() => {
+  // 检查 quoteData 是否存在
+  if (!props.chatItem.qutamsg) {
+    console.warn("quoteData is undefined or null");
+    return ""; // 返回一个默认值或空字符串
+  }
+  try {
+    const qutamsg = JSON.parse(props.chatItem.qutamsg);
+    console.log(qutamsg.localUrl,'11111')
+    return `file://${qutamsg.localUrl}`;
+  } catch (e) {
+    return ""; // 或者返回一个默认的视频 URL
+  }
+});
 </script>
 <template>
   <div class="chat-item-box">
@@ -657,7 +671,7 @@ const continueFileSync = (item)=>{
                 controls
                 ref="videoPlayer"
                 class="content-video1"
-                :src="`file://${chatItem.localUrl}`"
+                :src="`file://${prviewVideo}`"
                 @loadedmetadata="setDuration"
                 @timeupdate="updateProgress"
                 style="width: 500px; height: 600px"
@@ -726,22 +740,21 @@ const continueFileSync = (item)=>{
                         <img
                           src="../assets/images/upload.png"
                           v-if="
-                          (chatItem.fileState == 0 && percentage == 0) ||
-                          chatItem.fileState == 2
+                            (chatItem.fileState == 0 && percentage == 0) ||
+                            chatItem.fileState == 2
                           "
                           alt=""
                           style="width: 15px; height: 15px"
                           :class="{ rotated: !chatItem.isUpload }"
-                           @click="pauseFile(chatItem)"
+                          @click="pauseFile(chatItem)"
                         />
                         <img
                           src="../assets/images/pause.png"
-                          v-if="chatItem.fileState == 0 && percentage>0"
+                          v-if="chatItem.fileState == 0 && percentage > 0"
                           alt=""
                           style="width: 15px; height: 15px"
                           @click="pauseFile(chatItem.isUpload)"
                         />
-
                       </div>
                     </template>
                   </el-progress>
@@ -818,7 +831,10 @@ const continueFileSync = (item)=>{
                     v-if="chatItem.fileState != 1"
                   >
                     <template #default="{ percentage }">
-                      <div class="icon-container" v-if="chatItem.isUpload && percentage > 0">
+                      <div
+                        class="icon-container"
+                        v-if="chatItem.isUpload && percentage > 0"
+                      >
                         <img
                           src="../assets/images/upload.png"
                           v-if="chatItem.fileState == 2"
@@ -851,7 +867,12 @@ const continueFileSync = (item)=>{
                           style="width: 15px; height: 15px"
                           @click="pauseFileSync(chatItem)"
                         />
-                        <el-icon size="20" @click="continueFileSync(chatItem)" v-if="chatItem.fileState == 2 && percentage > 0"><CaretRight /></el-icon>
+                        <el-icon
+                          size="20"
+                          @click="continueFileSync(chatItem)"
+                          v-if="chatItem.fileState == 2 && percentage > 0"
+                          ><CaretRight
+                        /></el-icon>
                       </div>
                     </template>
                   </el-progress>
@@ -895,7 +916,6 @@ const continueFileSync = (item)=>{
                 alt=""
                 v-else
               />
-             
             </div>
             <div
               class="voice-time"
@@ -1108,7 +1128,7 @@ const continueFileSync = (item)=>{
               class="qutavideoItem"
             >
               <video
-                :src="JSON.parse(chatItem.qutamsg)?.fileURL"
+                :src="videoSrc"
                 style="width: 100px; height: 100px"
               ></video>
               <div class="playClass"></div>
@@ -1150,7 +1170,7 @@ const continueFileSync = (item)=>{
           <!-- 引用消息的消息文本 -->
           <div
             class="qutedata"
-            style="align-items: normal;"
+            style="align-items: normal"
             v-else-if="parsedData.quoteData?.messageType == 25"
           >
             <!-- {{ parsedData.quoteData }} -->
@@ -1471,9 +1491,8 @@ pre {
           .icon-voice {
             width: 16px;
             height: 16px;
-            
           }
-          .rotate-180{
+          .rotate-180 {
             transform: rotate(180deg);
           }
 
