@@ -470,7 +470,6 @@ const videoSrc = computed(() => {
   }
   try {
     const qutamsg = JSON.parse(props.chatItem.qutamsg);
-    console.log(qutamsg.localUrl,'11111')
     return `file://${qutamsg.localUrl}`;
   } catch (e) {
     return ""; // 或者返回一个默认的视频 URL
@@ -746,7 +745,7 @@ const videoSrc = computed(() => {
                           alt=""
                           style="width: 15px; height: 15px"
                           :class="{ rotated: !chatItem.isUpload }"
-                          @click="pauseFile(chatItem)"
+                          @click="continueFile(chatItem.isUpload,percentage)"
                         />
                         <img
                           src="../assets/images/pause.png"
