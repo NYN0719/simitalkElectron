@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-12 10:36:08
+ * @LastEditTime: 2024-12-12 10:46:29
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -48,10 +48,17 @@ export default class FileSliceDownloader extends EventEmitter {
         this.completedChunks = 0; // Track completed chunks
         this.fileData = fileData
     }
+    //开始下载和继续下载一个逻辑
     async downloadFile(fileInfo) {
+        console.log('file down or down resume')
+        const { msgType, downType } = this.fileData;
+        if ((msgType === 5 || msgType === 13) && downType === 'continue') {
+            // 继续下载
+            updateFileStateDB(this.fileData, 0)
+        }
         try {
-            this.downQueue = [];
             this.isCancelled = false;
+            this.downQueue = [];
             const { fileName, fileUrl } = fileInfo;
             this.fileName = fileName;
             this.fileUrl = fileUrl;
@@ -248,16 +255,6 @@ export default class FileSliceDownloader extends EventEmitter {
         const { msgType } = this.fileData;
         if (msgType === 5 || msgType === 13) {
             updateFileStateDB(this.fileData, 2)
-        }
-    }
-
-    //继续下载
-    async resume(fileInfo) {
-        this.downloadFile(fileInfo)
-        console.log('file down resume')
-        const { msgType } = this.fileData;
-        if (msgType === 5 || msgType === 13) {
-            updateFileStateDB(this.fileData, 0)
         }
     }
 }

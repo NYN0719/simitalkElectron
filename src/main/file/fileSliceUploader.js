@@ -256,7 +256,7 @@ export default class FileSliceUploader {
         this.totalChunks = Math.ceil(stats.size / this.chunkSize);
         for (let i = 0; i < this.totalChunks; i++) {
             this.uploadQueue.push(i);
-        }˝
+        }
         console.log('切片已重置');
     }
 }
