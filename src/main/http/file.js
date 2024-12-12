@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-05 14:35:44
- * @LastEditTime: 2024-12-12 13:56:47
+ * @LastEditTime: 2024-12-12 17:40:56
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/file.js
@@ -135,8 +135,9 @@ export async function downLoadChunkOracle(data) {
             throw new Error(`downLoadChunkOracle Unexpected status code: ${response.status}`);
         }
     } catch (error) {
-        // console.log('downLoadChunkOracle error')
-        throw error;
+        console.log('downLoadChunkOracle error')
+        // throw error;
+        // throw new Error(`downLoadChunkOracle`);
     }
 }
 

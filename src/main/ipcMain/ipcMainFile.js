@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-12 16:45:26
+ * @LastEditTime: 2024-12-12 18:45:05
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -131,13 +131,13 @@ ipcMain.handle('read-file', async (event, fileUrl) => {
 
 
 //重新下载
-const handleAgainDownFile = debounce((event, arg) => { 
+const handleAgainDownFile = debounce((event, arg) => {
   //重新下载逻辑
 }, 300);
 ipcMain.on('again-down-flie', handleAgainDownFile)
 
-//开始下载
-const handleStartDownFile = debounce((event, arg) => {
+ipcMain.on('start-down-flie', (event, arg) => {
+  console.log('开始下载')
   let { clientMsgID } = arg;
   arg.downType = 'start'
   if (fileSliceDownloaderArray.has(clientMsgID)) {
@@ -146,32 +146,31 @@ const handleStartDownFile = debounce((event, arg) => {
     const fileSliceDownloader = new FileSliceDownloader(arg);
     fileSliceDownloaderArray.set(clientMsgID, fileSliceDownloader);
     fileSliceDownloader.downloadFile(arg);
-
   }
-
-}, 300);
-ipcMain.on('start-down-flie', handleStartDownFile)
+})
 
 
-//暂停下载
-const handlePauseDownFile = debounce(async (event, arg) => {
-  const { clientMsgID } = arg;
+
+ipcMain.on('pause-down-flie', async (event, arg) => {
+  console.log('暂停下载')
+  let { clientMsgID } = arg;
   if (fileSliceDownloaderArray.has(clientMsgID)) {
     await fileSliceDownloaderArray.get(clientMsgID).cancelOrPause(arg)
     fileSliceDownloaderArray.delete(clientMsgID)
   } else {
     console.error('暂停下载失败')
   }
-}, 300);
-ipcMain.on('pause-down-flie', handlePauseDownFile)
+})
 
-
-//继续下载
-const handleContinueDownFile = debounce((event, arg) => {
+ipcMain.on('continue-down-flie', (event, arg) => {
+  console.log('继续下载')
   const { clientMsgID } = arg;
-  const fileSliceDownloader = new FileSliceDownloader(arg)
-  fileSliceDownloaderArray.set(clientMsgID, fileSliceDownloader)
   arg.downType = 'continue'
-  fileSliceDownloader.downloadFile(arg)
-}, 300);
-ipcMain.on('continue-down-flie', handleContinueDownFile)
+  if (fileSliceDownloaderArray.has(clientMsgID)) {
+    fileSliceDownloaderArray.delete(clientMsgID)
+  } else {
+    const fileSliceDownloader = new FileSliceDownloader(arg);
+    fileSliceDownloaderArray.set(clientMsgID, fileSliceDownloader);
+    fileSliceDownloader.downloadFile(arg);
+  }
+})

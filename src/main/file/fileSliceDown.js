@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-12 16:49:04
+ * @LastEditTime: 2024-12-12 19:34:20
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -63,10 +63,12 @@ export default class FileSliceDownloader extends EventEmitter {
     }
     //开始下载和继续下载一个逻辑
     async downloadFile(fileInfo) {
-        console.log('file down or down resume')
+        console.log('file down or down resume 开始下载')
         const { msgType, downType } = this.fileData;
+        console.log('this.fileData', this.fileData)
         if ((msgType === 5 || msgType === 13) && downType === 'continue') {
             // 继续下载
+            console.log('继续下载11111')
             updateFileStateDB(this.fileData, 0)
         } else if ((msgType === 5 || msgType === 13) && downType === 'start') {
             //开始下载
@@ -111,7 +113,7 @@ export default class FileSliceDownloader extends EventEmitter {
 
     async processQueue() {
         while (this.downQueue.length > 0) {
-            if(this.isCancelled){
+            if (this.isCancelled) {
                 break;
             }
             const promises = [];
@@ -264,7 +266,7 @@ export default class FileSliceDownloader extends EventEmitter {
 
     // 取消下载 或取消
     async cancelOrPause(fileData) {
-        console.log('file down pause or cancel')
+        console.log('file down pause or cancel 下载暂停或取消')
         this.isCancelled = true;
         this.abortController.abort(); // 取消所有上传请求
         this.fileData = fileData;
@@ -276,6 +278,7 @@ export default class FileSliceDownloader extends EventEmitter {
         this.totalChunks = 0; // 重置总切片数
         // 清空文件数据
         if (msgType === 5 || msgType === 13) {
+            console.log('状态被更新为2了')
             await updateFileStateDB(this.fileData, 2)
         }
         this.fileData = null;
@@ -309,7 +312,10 @@ export async function updateFilePercentageDB(fileData, percentage) {
     msgContent = JSON.parse(msgContent)
     // 更新文件下载进度
     msgContent.percentage = percentage
+    msgContent.fileState = 0;
+    console.log('---进度条---', msgContent.fileState)
     msgContent = JSON.stringify(msgContent)
+
     if (thirdType === 0) {
         await updateChatToTable(thirdID, { clientMsgID, msgContent })
     } else if (thirdType === 1) {
