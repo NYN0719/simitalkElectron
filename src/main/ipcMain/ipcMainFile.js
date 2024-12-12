@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-12 10:37:53
+ * @LastEditTime: 2024-12-12 10:46:54
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -144,5 +144,6 @@ ipcMain.on('continue-down-flie', (event, arg) => {
   const { clientMsgID } = arg;
   const fileSliceDownloader = new FileSliceDownloader(arg)
   fileSliceDownloaderArray.set(clientMsgID, fileSliceDownloader)
-  fileSliceDownloader.resume(arg)
+  arg.downType = 'continue'
+  fileSliceDownloader.downloadFile(arg)
 })
