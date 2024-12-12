@@ -130,16 +130,21 @@ watch(
 
       // 确保光标位置有效
       if (newCursorPosition <= newContent.length) {
-        newRange.setStart(editor.value.childNodes[0], newCursorPosition);
-        newRange.collapse(true);
-        newSelection.removeAllRanges();
-        newSelection.addRange(newRange);
+        // 确保光标位置在有效范围内
+        const textNode = editor.value.childNodes[0];
+        if (textNode) {
+          newRange.setStart(textNode, newCursorPosition);
+          newRange.collapse(true);
+          newSelection.removeAllRanges();
+          newSelection.addRange(newRange);
+        }
       }
     }
 
     isInserting = false; // 重置标志位
   }
 );
+
 
 
 
