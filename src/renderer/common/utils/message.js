@@ -70,6 +70,7 @@ class FileMsg extends BaseMsg {
             fileUrl: data.msgContent.fileURL,
             fileName: data.msgContent.fileName,
             fileSize: data.msgContent.fileSize,
+            localUrl: data.msgContent.localUrl,
             //文件下载地址
             fileSuffix: data.msgContent.fileSuffix,
             // 文件的本地地址
@@ -78,6 +79,7 @@ class FileMsg extends BaseMsg {
             fileType: data.msgContent.fileType,
             fileState: data.msgContent.fileState,
             fileIsPay: data.msgContent.fileIsPay,
+            
         };
     }
 }
