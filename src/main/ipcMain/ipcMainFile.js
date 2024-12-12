@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-12 11:04:23
+ * @LastEditTime: 2024-12-12 11:27:28
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -19,9 +19,9 @@ import FileSliceDownloader from '../file/fileSliceDown';
 function debounce(func, delay) {
   let timeout;
   return function (...args) {
-      const context = this;
-      clearTimeout(timeout);
-      timeout = setTimeout(() => func.apply(context, args), delay);
+    const context = this;
+    clearTimeout(timeout);
+    timeout = setTimeout(() => func.apply(context, args), delay);
   };
 }
 /**
@@ -128,32 +128,39 @@ ipcMain.handle('read-file', async (event, fileUrl) => {
 //   myWindow.webContents.send(`upload-progress-${clientMsgID}`, progress)
 // }
 
-//开始下载
-ipcMain.on('start-down-flie', (event, arg) => {
+//下载相关
+
+// 创建防抖后的事件处理程序
+const handleStartDownFile = debounce((event, arg) => {
   let { clientMsgID } = arg;
-  const fileSliceDownloader = new FileSliceDownloader(arg)
-  fileSliceDownloaderArray.set(clientMsgID, fileSliceDownloader)
-  fileSliceDownloader.downloadFile(arg)
-})
+  const fileSliceDownloader = new FileSliceDownloader(arg);
+  fileSliceDownloaderArray.set(clientMsgID, fileSliceDownloader);
+  fileSliceDownloader.downloadFile(arg);
+}, 300); // 300ms 防抖
+
+//开始下载
+ipcMain.on('start-down-flie', handleStartDownFile)
 //重新下载
 ipcMain.on('again-down-flie', (event, arg) => {
 
 })
-//暂停下载
-ipcMain.on('pause-down-flie', (event, arg) => {
+const handlePauseDownFile = debounce((event, arg) => {
   const { clientMsgID } = arg;
   if (fileSliceDownloaderArray.has(clientMsgID)) {
     fileSliceDownloaderArray.get(clientMsgID).cancelOrPause(arg)
   } else {
     console.error('暂停下载失败')
   }
-})
+}, 300); // 300ms 防抖
+//暂停下载
+ipcMain.on('pause-down-flie', handlePauseDownFile)
 
-//继续下载
-ipcMain.on('continue-down-flie', (event, arg) => {
+const handleContinueDownFile = debounce((event, arg) => {
   const { clientMsgID } = arg;
   const fileSliceDownloader = new FileSliceDownloader(arg)
   fileSliceDownloaderArray.set(clientMsgID, fileSliceDownloader)
   arg.downType = 'continue'
   fileSliceDownloader.downloadFile(arg)
-})
+}, 300); // 300ms 防抖
+//继续下载
+ipcMain.on('continue-down-flie', handleContinueDownFile)
