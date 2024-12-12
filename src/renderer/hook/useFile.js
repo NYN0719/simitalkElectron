@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-12-11 19:38:32
+ * @LastEditTime: 2024-12-12 14:38:02
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -36,9 +36,9 @@ export default function useFile() {
         chartType: nowSession.value.thirdType,
         msgContent: fileMessage.value,
         targetID: nowSession.value.thirdID,
-        messageBody:{
-          callNameList:[],
-          callIdList:[]
+        messageBody: {
+          callNameList: [],
+          callIdList: []
         }
       };
       sendMessage(sendData);
@@ -60,6 +60,7 @@ export default function useFile() {
         fileSize: formatBytes(file.value.size),
         // 0 未上传 上传中, 1, 上传成功, 2, 上传暂停
         fileState: 0,
+        percentage: 1
       },
     };
     await insertChatSync(fileData);
