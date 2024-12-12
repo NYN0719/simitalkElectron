@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-12 11:27:28
+ * @LastEditTime: 2024-12-12 11:47:15
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -130,20 +130,22 @@ ipcMain.handle('read-file', async (event, fileUrl) => {
 
 //下载相关
 
-// 创建防抖后的事件处理程序
+
+//重新下载
+const handleAgainDownFile = debounce((event, arg) => { }, 300);
+ipcMain.on('again-down-flie', handleAgainDownFile)
+
+//开始下载
 const handleStartDownFile = debounce((event, arg) => {
   let { clientMsgID } = arg;
   const fileSliceDownloader = new FileSliceDownloader(arg);
   fileSliceDownloaderArray.set(clientMsgID, fileSliceDownloader);
   fileSliceDownloader.downloadFile(arg);
-}, 300); // 300ms 防抖
-
-//开始下载
+}, 300);
 ipcMain.on('start-down-flie', handleStartDownFile)
-//重新下载
-ipcMain.on('again-down-flie', (event, arg) => {
 
-})
+
+//暂停下载
 const handlePauseDownFile = debounce((event, arg) => {
   const { clientMsgID } = arg;
   if (fileSliceDownloaderArray.has(clientMsgID)) {
@@ -151,16 +153,16 @@ const handlePauseDownFile = debounce((event, arg) => {
   } else {
     console.error('暂停下载失败')
   }
-}, 300); // 300ms 防抖
-//暂停下载
+}, 300);
 ipcMain.on('pause-down-flie', handlePauseDownFile)
 
+
+//继续下载
 const handleContinueDownFile = debounce((event, arg) => {
   const { clientMsgID } = arg;
   const fileSliceDownloader = new FileSliceDownloader(arg)
   fileSliceDownloaderArray.set(clientMsgID, fileSliceDownloader)
   arg.downType = 'continue'
   fileSliceDownloader.downloadFile(arg)
-}, 300); // 300ms 防抖
-//继续下载
+}, 300);
 ipcMain.on('continue-down-flie', handleContinueDownFile)

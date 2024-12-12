@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-12 11:11:27
+ * @LastEditTime: 2024-12-12 11:45:32
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -68,6 +68,9 @@ export default class FileSliceDownloader extends EventEmitter {
         if ((msgType === 5 || msgType === 13) && downType === 'continue') {
             // 继续下载
             updateFileStateDB(this.fileData, 0)
+        } else if ((msgType === 5 || msgType === 13) && downType === 'start') {
+            //开始下载
+            updateFilePercentageDB(this.fileData, 1)
         }
         this.isCancelled = false;
         this.downQueue = [];
@@ -248,7 +251,7 @@ export default class FileSliceDownloader extends EventEmitter {
     }
 
     async getFileHeaders(url, signatureHeaders) {
-        console.log('getFileHeaders')
+        console.log('get File Headers')
         const headers = {};
         signatureHeaders.forEach(header => {
             const [key, value] = Object.entries(header)[0];
@@ -270,6 +273,12 @@ export default class FileSliceDownloader extends EventEmitter {
         }
     }
 }
+//更新文件进度
+
+
+
+
+
 
 //更新文件 FileState
 export async function updateFileStateDB(fileData, fileState) {

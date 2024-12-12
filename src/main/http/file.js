@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-12-05 14:35:44
- * @LastEditTime: 2024-12-11 20:18:14
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-12 11:40:45
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/file.js
  */
@@ -54,11 +54,6 @@ export async function getPrivateFileSignature(data) {
 // 上传文件 oracle (带进度)
 export async function uploadOracleAddProgress(data, retries = 3) {
     let { arrayBuffer, url, headers, signal } = data
-    // url 中文兼容
-    
-    url = encodeURI(url);
-    console.log('---url---', url)
-    console.log('---headers---', headers)
     for (let i = 0; i < retries; i++) {
         try {
             const response = await axios({
@@ -116,7 +111,6 @@ export async function getFileDownHeaders(headers, url) {
 //下载loadChunk
 export async function downLoadChunkOracle(data) {
     const { url, headers, signal, responseType } = data
-    console.log('url and headers', url, headers)
     try {
         const params = {
             method: 'get',
