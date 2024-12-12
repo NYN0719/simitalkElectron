@@ -1,10 +1,11 @@
 import { getChatAllTable, updateChatToTable } from './SQLite/chatSQLiteManager'
-import { getGroupChatAllTable, getGroupAllInfo, updateGroupChatToTable } from './SQLite/groupChatSQLiteManager'
+import { getGroupAllInfo, updateGroupChatToTable } from './SQLite/groupChatSQLiteManager'
 import { getGroupUserFromTable } from './SQLite/groupUserManager'
 import { getSessionFromTable } from './SQLite/sessionSQLiteManager'
-import { getGroupUserByGroupId, insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
+import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
 import { getState } from './ele-store'
 import { getGroupUserAll } from './ipcMain/ipcMainGroupUser'
+import { fileSliceUploaderArray, fileSliceDownloaderArray } from './ipcMain/ipcMainFile'
 
 function modifyChatItem(item, nowSession) {
   const { userInfo } = getState()
@@ -20,7 +21,8 @@ function modifyChatItem(item, nowSession) {
   if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 25) {
     try {
       const parsedContent = JSON.parse(item.msgContent);
-      if (item.msgType === 5) {
+      if (item.msgType === 5 || item.msgType === 13) {
+        const { clientMsgID } = item;
         parsedContent.percentage = parsedContent.percentage ? parsedContent.percentage : 0
       }
       Object.assign(item, parsedContent);

@@ -1,6 +1,6 @@
 // store.js
 import { defineStore } from "pinia";
-import { getChat,getGroupChat } from "@/common/utils/ipcRender/ipcRenderChat";
+import { getChat, getGroupChat } from "@/common/utils/ipcRender/ipcRenderChat";
 
 export const useChatStore = defineStore({
   id: "SimiTalk",
@@ -95,17 +95,19 @@ export const useChatStore = defineStore({
         if (list && list.length) {
           // 如果返回的消息类型🈶换行需把*\n转为换行标签
           const msgMap = new Map();
+          const msgInfoMap = new Map()
           // 遍历 list，填充 msgMap
           list.forEach((firstObj) => {
             if (firstObj.clientMsgID && firstObj.msgContent) {
               msgMap.set(firstObj.clientMsgID, firstObj.msgContent);
+              msgInfoMap.set(firstObj.clientMsgID, firstObj)
             }
           });
           // 遍历 list 处理消息
           list.forEach((ele) => {
             // 处理 msgType 为 0 的消息
             if (ele.msgType === 0) {
-              
+
               ele.msgContent = ele.msgContent.replace(/\*\\n/g, "\n");
             }
             // 处理 msgType 为 25 的消息
@@ -113,7 +115,7 @@ export const useChatStore = defineStore({
               try {
                 const obj = JSON.parse(ele.msgContent);
                 const quotedMsgContent = msgMap.get(obj.quoteData?._id);
-
+                const quotedMsgInfo = msgInfoMap.get(obj.quoteData?._id)
                 // 检查 quotedMsgContent 是否存在
                 if (quotedMsgContent) {
                   // 检查 quotedMsgContent 对应的消息的 msgType
@@ -124,6 +126,7 @@ export const useChatStore = defineStore({
                     ele.qutamsg = "该消息可能被删除或撤回"; // 如果引用的消息是 msgType 9
                   } else {
                     ele.qutamsg = quotedMsgContent; // 否则赋值找到的消息内容
+                    ele.quotedMsgInfo = quotedMsgInfo;
                   }
                 } else {
                   ele.qutamsg = "该消息可能被删除或撤回"; // 否则赋予提示信息
@@ -139,7 +142,7 @@ export const useChatStore = defineStore({
         } else {
           this.chatList = [];
         }
-      } 
+      }
     },
     setNowSession(item) {
       this.nowSession = item;
@@ -206,16 +209,16 @@ export const useChatStore = defineStore({
         this.forwardTxt = {};
       }
     },
-    clearsessionCallIds(id){
+    clearsessionCallIds(id) {
       this.sessionCallIds.delete(id)
     },
     setAddCallItem(item) {
       this.callListArr.push(item);
-      console.log(this.callListArr,'123213')
+      console.log(this.callListArr, '123213')
     },
     removeCallItem(userId) {
       this.callListArr = this.callListArr.filter(item => item.userId !== userId);
-      console.log(this.callListArr,'remove')
+      console.log(this.callListArr, 'remove')
     },
     clearCallListArr() {
       this.callListArr = [];

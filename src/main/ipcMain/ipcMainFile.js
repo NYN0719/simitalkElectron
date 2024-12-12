@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-12 13:25:34
+ * @LastEditTime: 2024-12-12 14:48:13
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -28,9 +28,8 @@ function debounce(func, delay) {
  * 文件切片上传工具数组
  * 
  */
-const fileSliceUploaderArray = new Map();
-const fileUploaderArray = new Map();
-const fileSliceDownloaderArray = new Map();
+export const fileSliceUploaderArray = new Map();
+export const fileSliceDownloaderArray = new Map();
 /**
 
 /**
