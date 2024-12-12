@@ -84,7 +84,21 @@ const reStart = async () => {
       }
     }
   } else if (props.chatItem.msgType === 5) {
-    
+    console.log(props.chatItem)
+    console.log(chatStore.nowSession)
+    if (props.chatItem.isUpload) {
+      window.api.continueUploadFile({
+        ...props.chatItem,
+        ...chatStore.nowSession,
+      });
+    } else {
+      window.api.continueDownFile({
+        ...props.chatItem,
+        ...chatStore.nowSession,
+        fileName: props.chatItem.fileName,
+        fileUrl: props.chatItem.fileURL,
+      });
+    }
     // updateFileChat({
     //   thirdID: chatStore.nowSession.thirdID,
     //   thirdType: chatStore.nowSession.thirdType,
