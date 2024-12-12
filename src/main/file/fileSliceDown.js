@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-11 19:17:17
+ * @LastEditTime: 2024-12-12 10:36:08
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -238,20 +238,11 @@ export default class FileSliceDownloader extends EventEmitter {
         return await getFileDownHeaders(headers, url);
     }
 
-    //暂停下载
-    async pause(fileData) {
-        console.log('file down pause')
-        this.isCancelled = true
-        this.fileData = fileData
-        let { msgType } = this.fileData;
-        if (msgType === 5) {
-            updateFileStateDB(this.fileData, 2)
-        }
-    }
-    // 取消下载
-    async cancel(fileData) {
+
+    // 取消下载 或取消
+    async cancelOrPause(fileData) {
+        console.log('file down pause or cancel')
         this.isCancelled = true;
-        console.log('file down cancel')
         this.abortController.abort(); // 取消所有上传请求
         this.fileData = fileData;
         const { msgType } = this.fileData;

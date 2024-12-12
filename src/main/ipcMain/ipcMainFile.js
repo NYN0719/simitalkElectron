@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-11 17:42:04
+ * @LastEditTime: 2024-12-12 10:37:53
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -71,7 +71,7 @@ ipcMain.on(`cancle-upload-file`, async (event, data) => {
 ipcMain.on(`pause-upload-file`, async (event, data) => {
   const { clientMsgID, thirdType, thirdID } = data;
   if (fileSliceUploaderArray.has(clientMsgID)) {
-    fileSliceUploaderArray.get(clientMsgID).cancel()
+    fileSliceUploaderArray.get(clientMsgID).cancelOrPause()
   } else {
     console.error('暂停上传上传失败')
   }
@@ -133,7 +133,7 @@ ipcMain.on('again-down-flie', (event, arg) => {
 ipcMain.on('pause-down-flie', (event, arg) => {
   const { clientMsgID } = arg;
   if (fileSliceDownloaderArray.has(clientMsgID)) {
-    fileSliceDownloaderArray.get(clientMsgID).cancel(arg)
+    fileSliceDownloaderArray.get(clientMsgID).cancelOrPause(arg)
   } else {
     console.error('暂停下载失败')
   }

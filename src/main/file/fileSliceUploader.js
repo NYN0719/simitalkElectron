@@ -164,23 +164,8 @@ export default class FileSliceUploader {
     delay(ms) {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
-
-    //暂时上传和取消是一样的逻辑
-    async pause() {
-        // 暂停
-        this.isCancelled = true;
-        this.abortController.abort(); // 取消所有上传请求
-        let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
-        messageBody.fileState = 2;
-        if (thirdType === 0) {
-            await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
-        } else {
-            await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
-        }
-        notifyRenderer("renderChatPage", { targetID: thirdID });
-    }
-    //取消上传
-    async cancel() {
+    //取消或暂停
+    async cancelOrPause() {
         this.isCancelled = true;
         this.abortController.abort(); // 取消所有上传请求
         let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
@@ -263,7 +248,7 @@ export default class FileSliceUploader {
 
     }
 
-
+    //重置切片
     async reset() {
         this.uploadedChunks = 0;
         this.uploadQueue = [];
@@ -271,7 +256,7 @@ export default class FileSliceUploader {
         this.totalChunks = Math.ceil(stats.size / this.chunkSize);
         for (let i = 0; i < this.totalChunks; i++) {
             this.uploadQueue.push(i);
-        }
+        }˝
         console.log('切片已重置');
     }
 }
