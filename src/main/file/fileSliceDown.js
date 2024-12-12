@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-12 10:46:29
+ * @LastEditTime: 2024-12-12 10:52:20
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -25,9 +25,22 @@ import { app } from 'electron';
 const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 5; // 默认切片大小为 1MB
 const MAX_RETRIES = 3; // 最大重试次数
 //文件切片下载
+// 防抖函数
+function debounce(func, delay) {
+    let timeout;
+    return function (...args) {
+        const context = this;
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(context, args), delay);
+    };
+}
+
 export default class FileSliceDownloader extends EventEmitter {
     constructor(fileData, chunkSize = DEFAULT_CHUNK_SIZE) {
         super(); // 先调用父类的构造函数
+        // ... 其他初始化代码
+        this.downloadFile = debounce(this.downloadFile.bind(this), 300); // 300ms 防抖
+        this.cancelOrPause = debounce(this.cancelOrPause.bind(this), 300); //300ms 防抖
         this.abortController = new AbortController(); // 创建 AbortController 实例
         this.chunkSize = chunkSize;
         // 总共的切片书
@@ -56,12 +69,12 @@ export default class FileSliceDownloader extends EventEmitter {
             // 继续下载
             updateFileStateDB(this.fileData, 0)
         }
+        this.isCancelled = false;
+        this.downQueue = [];
+        const { fileName, fileUrl } = fileInfo;
+        this.fileName = fileName;
+        this.fileUrl = fileUrl;
         try {
-            this.isCancelled = false;
-            this.downQueue = [];
-            const { fileName, fileUrl } = fileInfo;
-            this.fileName = fileName;
-            this.fileUrl = fileUrl;
             const signature = await this.getPrivateFileHeadSignature();
             const signatureHeaders = signature.headers;
             this.signatureUrl = signature.url;
@@ -72,10 +85,7 @@ export default class FileSliceDownloader extends EventEmitter {
             this.processQueue();
         } catch (error) {
             console.log('error', error)
-        } finally {
-            console.log('执行完成')
         }
-
     }
     // 计算总切片数
     computedTotalChunks() {
