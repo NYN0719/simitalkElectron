@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-12 13:54:49
+ * @LastEditTime: 2024-12-12 16:49:04
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -288,7 +288,6 @@ export default class FileSliceDownloader extends EventEmitter {
 export async function updateFileStateDB(fileData, fileState) {
     let { thirdID, thirdType, msgContent, clientMsgID } = fileData;
     msgContent = JSON.parse(msgContent)
-    // 继续下载
     msgContent.fileState = fileState
     msgContent = JSON.stringify(msgContent)
     if (thirdType === 0) {

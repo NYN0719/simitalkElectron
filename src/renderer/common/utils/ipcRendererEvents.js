@@ -187,7 +187,6 @@ function sendMessage(data) {
       sendData = data;
       break;
   }
-  console.log('nima de ',sendData)
   ipcRenderer.send("sendMessage", sendData);
 }
 

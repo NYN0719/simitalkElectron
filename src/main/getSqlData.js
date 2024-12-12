@@ -23,15 +23,18 @@ function modifyChatItem(item, nowSession) {
       const parsedContent = JSON.parse(item.msgContent);
       if (item.msgType === 5 || item.msgType === 13) {
         const { clientMsgID } = item;
-        parsedContent.percentage = parsedContent.percentage ? parsedContent.percentage : 0
+        const { fileState } = parsedContent;
+        if (fileState == 0) {
+          if (!fileSliceDownloaderArray.get(clientMsgID) && !fileSliceUploaderArray.get(clientMsgID)) {
+            parsedContent.fileState = 2;
+          }
+        }
       }
       Object.assign(item, parsedContent);
     } catch (error) {
       console.error('JSON parse error for item:', item, error);
     }
   }
-
-
 
   // 处理 msgType 为 25 的消息 如果是引用本人消息的话 处理引用的名字
   if (item.msgType === 25) {
@@ -66,6 +69,26 @@ const getChat = async (event, { thirdID: friendID, netChange }) => {
         const item = data[i];
         if (item.msgState === 1) {
           item.msgState = 3;
+          if (item.msgType === 5 || item.msgType === 13) {
+            const { clientMsgID, msgContent } = item;
+            const parsedContent = JSON.parse(msgContent);
+            // 文件状态
+            parsedContent.fileState = 2;
+            item.msgContent = JSON.stringify(parsedContent)
+
+            // 暂停上传
+            const fileSliceUploader = fileSliceUploaderArray.get(clientMsgID);
+            if (fileSliceUploader) {
+              fileSliceUploader.cancelOrPause();
+              fileSliceUploaderArray.delete(clientMsgID);
+            }
+            // 暂停下载
+            const fileSliceDownloader = fileSliceDownloaderArray.get(clientMsgID);
+            if (fileSliceDownloader) {
+              fileSliceDownloader.cancelOrPause({ ...item, thirdID: friendID, thirdType: 0 });
+              fileSliceDownloader.delete(clientMsgID);
+            }
+          }
           updateChatToTable(friendID, item)
         }
         modifyChatItem(item, nowSession)
@@ -117,6 +140,15 @@ function modifyGroupItem(item) {
   if (item.msgType !== 0 && item.msgType !== 9) {
     try {
       const parsedContent = JSON.parse(item.msgContent);
+      if (item.msgType === 5 || item.msgType === 13) {
+        const { clientMsgID } = item;
+        const { fileState } = parsedContent;
+        if (fileState == 0) {
+          if (!fileSliceDownloaderArray.get(clientMsgID) && !fileSliceUploaderArray.get(clientMsgID)) {
+            parsedContent.fileState = 2;
+          }
+        }
+      }
       Object.assign(item, parsedContent);
     } catch (error) {
       console.error('JSON parse error for item:', item, error);
@@ -131,6 +163,25 @@ const getGroupChat = async (event, { thirdID: groupID, netChange }) => {
     groupAllInfo.forEach(item => {
       if (item.msgState === 1) {
         item.msgState = 3;
+        if (item.msgType === 5 || item.msgType === 13) {
+          const { clientMsgID, msgContent } = item;
+          const parsedContent = JSON.parse(msgContent);
+          // 文件状态
+          parsedContent.fileState = 2;
+          item.msgContent = JSON.stringify(parsedContent)
+          // 暂停上传
+          const fileSliceUploader = fileSliceUploaderArray.get(clientMsgID);
+          if (fileSliceUploader) {
+            fileSliceUploader.cancelOrPause();
+            fileSliceUploaderArray.delete(clientMsgID);
+          }
+          // 暂停下载
+          const fileSliceDownloader = fileSliceDownloaderArray.get(clientMsgID);
+          if (fileSliceDownloader) {
+            fileSliceDownloader.cancelOrPause({ ...item, thirdID: groupID, thirdType: 1 });
+            fileSliceDownloader.delete(clientMsgID);
+          }
+        }
         updateGroupChatToTable(groupID, { msgState: 3, clientMsgID: item.clientMsgID })
       }
       modifyGroupItem(item)
@@ -169,7 +220,7 @@ const getGroupChat = async (event, { thirdID: groupID, netChange }) => {
             updateGroupChatToTable(groupID, { msgState: 3, clientMsgID: item.clientMsgID })
           }
         } else if (item.msgType === 5) {
-          if (time > 60 * 3) {
+          if (time > 60 * 60 * 24) {
             item.msgState = 3;
             // 异步更新数据库
             updateGroupChatToTable(groupID, { msgState: 3, clientMsgID: item.clientMsgID })

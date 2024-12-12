@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-12 14:48:13
+ * @LastEditTime: 2024-12-12 16:45:26
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -131,14 +131,15 @@ ipcMain.handle('read-file', async (event, fileUrl) => {
 
 
 //重新下载
-const handleAgainDownFile = debounce((event, arg) => { }, 300);
+const handleAgainDownFile = debounce((event, arg) => { 
+  //重新下载逻辑
+}, 300);
 ipcMain.on('again-down-flie', handleAgainDownFile)
 
 //开始下载
 const handleStartDownFile = debounce((event, arg) => {
   let { clientMsgID } = arg;
   arg.downType = 'start'
-
   if (fileSliceDownloaderArray.has(clientMsgID)) {
     fileSliceDownloaderArray.delete(clientMsgID)
   } else {
