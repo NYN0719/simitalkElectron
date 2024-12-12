@@ -19,7 +19,6 @@ const scrollToBottom = () => {
 };
 // 监听聊天列表的变化
 watch(() => chatListObj.value.length, async (newLength) => {
-  console.log(newLength)
   // 等待 DOM 更新
   await nextTick();
   // 在 DOM 更新后滚动到底部

@@ -172,8 +172,7 @@ const isMenuShow = computed(() => {
     (chatItemObj.value.msgType !== 6 &&
       chatItemObj.value.msgType !== 2 &&
       chatItemObj.value.msgType !== 69 &&
-      chatItemObj.value.msgType !== 11 &&
-      chatItemObj.value.msgType !== 13 &&
+      chatItemObj.value.msgType !== 11  &&
       !(chatItemObj.value.msgType === 1 && !chatItemObj.value.localUrl) &&
       !(
         chatItemObj.value.msgType === 5 &&
@@ -205,18 +204,22 @@ const saveFile = async () => {
 
   // 确定文件 URL
   const getFileURL = () => {
-    if (msgType === 1) {
-      return localUrl; // 如果 msgType 为 1，直接返回 localUrl
-    }
-    if (msgBelong === 0) {
-      return clientMsgID.includes("forword") ? localUrl : originalFileURL;
-    }
+    // if (msgType === 1) {
+    //   return localUrl; // 如果 msgType 为 1，直接返回 localUrl
+    // }
+    // if (msgBelong === 0) {
+    //   return clientMsgID.includes("forword") ? localUrl : originalFileURL;
+    // }
     return localUrl; // 其他情况
   };
 
   fileURL.value = getFileURL();
   isResponseHandled = false;
-  ipcRenderer.send("save-file", fileURL.value,chatItemObj.value.fileName);
+  let fileName = ''
+  if(msgType == 1 || msgType == 13){
+   fileName = localUrl.substring(localUrl.lastIndexOf('/') + 1)   
+  }
+  ipcRenderer.send("save-file", fileURL.value, fileName || chatItemObj.value.fileName );
   hideMenu();
 };
 
@@ -317,15 +320,15 @@ const continueFile = (isUpload) => {
       class="context-menu"
     >
       <ul>
-        <li @click="copy" v-if="isMenuShow && chatItemObj.msgType !== 5">
+        <li @click="copy" v-if="isMenuShow && chatItemObj.msgType !== 5 && chatItemObj.msgType !== 13">
           复制
         </li>
-        <li @click="forward" v-if="isMenuShow && online">转发</li>
+        <li @click="forward" v-if="isMenuShow && online && chatItemObj.msgType !== 13">转发</li>
         <li @click="quote">引用</li>
         <li
           @click="saveFile"
           v-if="
-            isMenuShow && (chatItemObj.msgType == 5 || chatItemObj.msgType == 1)
+            isMenuShow && (chatItemObj.msgType == 5 || chatItemObj.msgType == 1 || chatItemObj.msgType == 13)
           "
         >
           另存为
@@ -340,7 +343,7 @@ const continueFile = (isUpload) => {
         >
           撤回
         </li>
-        <li @click="openFileLocation" v-if="chatItemObj.msgType == 5">
+        <li @click="openFileLocation" v-if="chatItemObj.msgType == 5 || chatItemObj.msgType == 1  || chatItemObj.msgType == 13">
           在文件夹中显示
         </li>
         <li @click="deleteChatDialogVisible = true">删除</li>

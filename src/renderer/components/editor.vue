@@ -551,7 +551,6 @@ const handleInput = (event) => {
         chatStore.removeCallItem(item.userId); // 从 Pinia Store 中删除用户
       }
     }
-    console.log(newCallList,'12312')
     chatStore.callListArr = newCallList; // 更新 callList
     showSuggestions.value = false; // 不显示建议框
     return;
