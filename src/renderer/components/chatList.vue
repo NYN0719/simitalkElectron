@@ -17,16 +17,14 @@ const scrollToBottom = () => {
     shouldScrollToBottom.value = true; // 如果 scrollable 为 null，设置标志
   }
 };
-
 // 监听聊天列表的变化
-watch(chatListObj, async () => {
+watch(() => chatListObj.value.length, async (newLength) => {
+  console.log(newLength)
   // 等待 DOM 更新
   await nextTick();
   // 在 DOM 更新后滚动到底部
   scrollToBottom();
-  isLoaing.value = false
 });
-
 // 监听 shouldScrollToBottom 标志
 watch(shouldScrollToBottom, (newValue) => {
   if (newValue) {
@@ -41,7 +39,7 @@ watch(shouldScrollToBottom, (newValue) => {
 </script>
 
 <template>
-  <div class="chat-list" id="chat-list" v-if="!isLoaing">
+  <div class="chat-list" id="chat-list">
     <chatItem 
       v-for="(item, index) in chatListObj" 
       :key="item.ID" 
