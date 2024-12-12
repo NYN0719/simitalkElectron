@@ -23,8 +23,8 @@ function modifyChatItem(item, nowSession) {
       const parsedContent = JSON.parse(item.msgContent);
       if (item.msgType === 5 || item.msgType === 13) {
         const { clientMsgID } = item;
-        const { fileState } = parsedContent;
-        if (fileState == 0) {
+        const { fileState, isUpload } = parsedContent;
+        if (fileState == 0 && isUpload) {
           if (!fileSliceDownloaderArray.get(clientMsgID) && !fileSliceUploaderArray.get(clientMsgID)) {
             parsedContent.fileState = 2;
           }
@@ -142,8 +142,8 @@ function modifyGroupItem(item) {
       const parsedContent = JSON.parse(item.msgContent);
       if (item.msgType === 5 || item.msgType === 13) {
         const { clientMsgID } = item;
-        const { fileState } = parsedContent;
-        if (fileState == 0) {
+        const { fileState, isUpload } = parsedContent;
+        if (fileState == 0 && isUpload) {
           if (!fileSliceDownloaderArray.get(clientMsgID) && !fileSliceUploaderArray.get(clientMsgID)) {
             parsedContent.fileState = 2;
           }
