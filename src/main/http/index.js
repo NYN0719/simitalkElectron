@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-02 16:01:06
- * @LastEditTime: 2024-12-09 14:31:19
+ * @LastEditTime: 2024-12-12 11:10:08
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/index.js
@@ -32,7 +32,6 @@ $axios.interceptors.response.use(
 )
 
 async function resFetchParam(params, args) {
-    console.log('params', params, args)
     let newArgs = Object.assign({}, args)
     const header = getHeader(args, 'api')
     function handleParams() {
