@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-12 10:46:54
+ * @LastEditTime: 2024-12-12 11:04:23
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -14,6 +14,16 @@ import { updateFileChat } from "../sendMessage/sendFileMsg"
 import FileSliceUploader from '../file/fileSliceUploader'
 import FileUploader from '../file/fileUploader';
 import FileSliceDownloader from '../file/fileSliceDown';
+
+// 防抖函数
+function debounce(func, delay) {
+  let timeout;
+  return function (...args) {
+      const context = this;
+      clearTimeout(timeout);
+      timeout = setTimeout(() => func.apply(context, args), delay);
+  };
+}
 /**
  * 文件切片上传工具数组
  * 
