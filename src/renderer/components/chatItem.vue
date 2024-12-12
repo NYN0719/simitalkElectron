@@ -462,15 +462,15 @@ const continueFileSync = (item) => {
     fileUrl: item.fileURL,
   });
 };
-const videoSrc = computed(() => {
+const videoQutoItem = computed(() => {
   // 检查 quoteData 是否存在
   if (!props.chatItem.qutamsg) {
     console.warn("quoteData is undefined or null");
     return ""; // 返回一个默认值或空字符串
   }
   try {
-    const qutamsg = JSON.parse(props.chatItem.qutamsg);
-    return `file://${qutamsg.localUrl}`;
+    const videoQuto = JSON.parse(props.chatItem.qutamsg);
+    return videoQuto;
   } catch (e) {
     return ""; // 或者返回一个默认的视频 URL
   }
@@ -745,7 +745,9 @@ const videoSrc = computed(() => {
                           alt=""
                           style="width: 15px; height: 15px"
                           :class="{ rotated: !chatItem.isUpload }"
-                          @click.stop="continueFile(chatItem.isUpload, percentage)"
+                          @click.stop="
+                            continueFile(chatItem.isUpload, percentage)
+                          "
                         />
                         <img
                           src="../assets/images/pause.png"
@@ -1123,14 +1125,47 @@ const videoSrc = computed(() => {
             </div>
             <div
               v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
-              @click="toggleFullscreen"
               class="qutavideoItem"
             >
-              <video
-                :src="videoSrc"
-                style="width: 100px; height: 100px"
-              ></video>
-              <div class="playClass"></div>
+              <img
+                :src="`file://${videoQutoItem.videoImageUrl}`"
+                alt=""
+                style="width: 60px; height: 80px"
+              />
+              <div
+                class="playClass"
+                v-if="videoQutoItem.fileState == 1"
+                @click="toggleFullscreen"
+              ></div>
+              <el-progress
+                type="circle"
+                :width="33"
+                :stroke-width="4"
+                :percentage="videoQutoItem.percentage"
+                :color="colors"
+                class="videoProGress"
+                v-else
+              >
+                <template #default="{ percentage }">
+                  <div
+                    class="videoDownClass"
+                    v-if="
+                      (videoQutoItem.fileState == 0 && videoQutoItem.percentage == 0) ||
+                      videoQutoItem.fileState == 2
+                    "
+                    @click.stop="startOrcontinueDownFileVideo(chatItem.quotedMsgInfo)"
+                  >
+                    <img src="../assets/images/upload.png" alt="" />
+                  </div>
+                  <div
+                    class="videoDownClass"
+                    v-if="videoQutoItem.fileState == 0 && videoQutoItem.percentage"
+                    @click.stop="pauseFileVideo(videoQutoItem)"
+                  >
+                    <img src="../assets/images/pause.png" alt="" />
+                  </div>
+                </template>
+              </el-progress>
             </div>
             <div v-else>
               {{ chatItem.qutamsg }}

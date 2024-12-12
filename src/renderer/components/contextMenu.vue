@@ -234,7 +234,7 @@ const handleSaveFileResponse = (event, response) => {
 };
 const openFile = ref("");
 const openFileLocation = async () => {
-  const { msgType, fileState, msgBelong, clientMsgID, localUrl, fileURL } =
+  const { msgType, fileState, msgBelong, clientMsgID, localUrl,  } =
     chatItemObj.value;
   // 检查文件状态
   if (msgType === 5 && fileState !== 1) {
@@ -246,7 +246,7 @@ const openFileLocation = async () => {
   // 确定打开的文件路径
   const getOpenFilePath = () => {
     if (msgBelong === 0) {
-      return clientMsgID.includes("forword") ? localUrl : fileURL;
+      return clientMsgID.includes("forword") ? localUrl : localUrl;
     }
     return localUrl; // 其他情况
   };
