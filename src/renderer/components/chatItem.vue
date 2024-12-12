@@ -372,7 +372,11 @@ const qutaVoiceClick = () => {
   videoModel.value = true;
 };
 // 暂停下载
+const fileLoading = ref(false)
 const pauseFile = (isUpload) => {
+  if (fileLoading.value) return; // 如果正在加载，直接返回
+
+    fileLoading.value = true; // 设置加载状态为 true
   if (isUpload) {
     window.api.pauseUploadFile({ ...props.chatItem, ...nowSession.value });
   } else {
@@ -383,8 +387,13 @@ const pauseFile = (isUpload) => {
       fileUrl: props.chatItem.fileURL,
     });
   }
+  setTimeout(()=>{
+    fileLoading.value = false
+  },2000)
 };
 const continueFile = (isUpload, num) => {
+  if(fileLoading.value) return
+  fileLoading.value = true
   if (isUpload) {
     window.api.continueUploadFile({
       ...props.chatItem,
@@ -408,6 +417,10 @@ const continueFile = (isUpload, num) => {
       });
     }
   }
+  
+  setTimeout(()=>{
+    fileLoading.value = false
+  },2000)
 };
 
 const startOrcontinueDownFileVideo = (item) => {
@@ -734,13 +747,13 @@ const videoQutoItem = computed(() => {
                     :color="colors"
                     v-if="chatItem.fileState !== 1"
                   >
-                    <template #default="{ percentage }">
+                    <template #default="{ percentage }" >
                       <div class="icon-container">
                         <img
                           src="../assets/images/upload.png"
                           v-if="
                             (chatItem.fileState == 0 && percentage == 0) ||
-                            chatItem.fileState == 2
+                            chatItem.fileState == 2 && !fileLoading
                           "
                           alt=""
                           style="width: 15px; height: 15px"
@@ -751,11 +764,12 @@ const videoQutoItem = computed(() => {
                         />
                         <img
                           src="../assets/images/pause.png"
-                          v-if="chatItem.fileState == 0 && percentage > 0"
+                          v-if="chatItem.fileState == 0 && percentage > 0 && !fileLoading"
                           alt=""
                           style="width: 15px; height: 15px"
                           @click.stop="pauseFile(chatItem.isUpload)"
                         />
+                        <el-icon v-if="fileLoading" size="20"><Loading /></el-icon>
                       </div>
                     </template>
                   </el-progress>
