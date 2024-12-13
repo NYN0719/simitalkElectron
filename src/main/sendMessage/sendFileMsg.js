@@ -51,9 +51,9 @@ function getFileMsg(data, isforward = false) {
 
       const typeArray = data.messageBody.fileUrl.split(".");
       const type = typeArray[typeArray.length - 1];
-      const fileUrlArray = data.messageBody.fileUrl.split("/");
-      const fileName = fileUrlArray[fileUrlArray.length - 1];
-      const newFileName = `${fileName}+filePath:${data.messageBody.clientMessageId}.${type}`;
+      // const fileUrlArray = data.messageBody.fileUrl.split("/");
+      // const fileName = fileUrlArray[fileUrlArray.length - 1];
+      const newFileName = `${data.messageBody.fileName}+filePath:${data.messageBody.clientMessageId}.${type}`;
       socketMsg.groupId = data.targetID;
       socketMsg.messageBody.fileName = newFileName;
     }
