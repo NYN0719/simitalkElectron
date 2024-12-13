@@ -1,13 +1,13 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:17:25
- * @LastEditTime: 2024-11-27 16:58:50
+ * @LastEditTime: 2024-12-13 14:07:30
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainGroup.js
  */
 import { ipcMain } from 'electron'
-import { insertOrReplaceGroupUserToTable, getGroupUserFromTable } from '../SQLite/groupUserManager'
+import { insertOrReplaceGroupUserToTable, getGroupUserFromTable, getGroupUserByGroupId } from '../SQLite/groupUserManager'
 import { myWindow } from '../index'
 
 /** 
@@ -22,6 +22,15 @@ ipcMain.handle('setOrUpdateGroupUserSync', async (event, args) => {
 ipcMain.on('setOrUpdateGroupUser', async (event, args) => {
     await insertOrReplaceGroupUserToTable(args)
 })
+
+/**
+ * 获取群里所有用户信息
+ *
+ */
+ipcMain.handle('getGroupUserByGroupId', async (event, args) => {
+    await getGroupUserByGroupId(args)
+})
+
 
 /*
 * 异步更新群用户表中的某个人信息
@@ -38,6 +47,9 @@ ipcMain.on('upateGroupUser', async (event, args) => {
 
 })
 
+
+
+
 export function getGroupUserAll(data) {
     return new Promise((resolve, reject) => {
         myWindow.webContents.send('getGroupUserAll', data)
@@ -45,6 +57,7 @@ export function getGroupUserAll(data) {
             resolve(args)
         })
     })
-
 }
+
+
 
