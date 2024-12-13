@@ -82,7 +82,6 @@ async function sendTextMsg(data) {
       msgContent: data.msgContent,
       callIDList:JSON.stringify(data.messageBody.callIdList),
     }
-    console.log(msgData,'入库消息')
     const insertGroupChatToTableResult = await insertGroupChatToTable(data.targetID, msgData)
     if (insertGroupChatToTableResult.type === 1) {
       //入库成功 渲染页面
