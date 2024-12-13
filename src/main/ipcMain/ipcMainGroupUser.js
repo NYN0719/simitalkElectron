@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:17:25
- * @LastEditTime: 2024-12-13 14:07:30
+ * @LastEditTime: 2024-12-13 14:24:46
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainGroup.js
@@ -28,7 +28,7 @@ ipcMain.on('setOrUpdateGroupUser', async (event, args) => {
  *
  */
 ipcMain.handle('getGroupUserByGroupId', async (event, args) => {
-    await getGroupUserByGroupId(args)
+    return await getGroupUserByGroupId(args)
 })
 
 
