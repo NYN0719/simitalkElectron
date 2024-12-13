@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-13 09:53:11
+ * @LastEditTime: 2024-12-13 15:02:35
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -312,7 +312,6 @@ export async function updateFilePercentageDB(fileData, percentage) {
     // 更新文件下载进度
     msgContent.percentage = percentage
     msgContent.fileState = 0;
-    console.log('---进度条---', msgContent.fileState)
     msgContent = JSON.stringify(msgContent)
 
     if (thirdType === 0) {
