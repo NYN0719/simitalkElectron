@@ -68,58 +68,33 @@ const copy = async () => {
     //   ? await downloadFile(chatItemObj.value.picOriginalURL)
     //   : chatItemObj.value.picOriginalURL;
     // clipboard.writeImage(filePath);
-    copyImageFromPath(chatItemObj.value.picOriginalURL);
+    copyImageFromPath(chatItemObj.value.localUrl);
     // $message.success("图片复制成功");
   } else if (chatItemObj.value.msgType === 5) {
     $message.error("暂不支持复制文件");
   }
   hideMenu();
 };
-const copyImageFromPath = (imagePath) => {
+const  copyImageFromPath = async(localUrl) => {
   // 确保路径是有效的
-  if (!imagePath) {
+  if (!localUrl) {
     $message.error("无效的图片路径");
     return;
   }
 
-  // 使用 clipboard API 复制图片
-  try {
-    const image = new Image();
-    image.src = imagePath;
+  const data =await  window.api.readFile(localUrl);
+  //将arrayBuffer转为blob对象
+  const blob = new Blob([data.data], { type: "image/png" });
+  const item = new ClipboardItem({ "image/png": blob });
 
-    // 创建一个 canvas 元素
-    const canvas = document.createElement("canvas");
-    const context = canvas.getContext("2d");
-
-    // 当图片加载完成后，将其绘制到 canvas 上
-    image.onload = () => {
-      canvas.width = image.width;
-      canvas.height = image.height;
-      context.drawImage(image, 0, 0);
-
-      // 将 canvas 转换为 Blob
-      canvas.toBlob((blob) => {
-        if (blob) {
-          const item = new ClipboardItem({ "image/png": blob });
-          navigator.clipboard
-            .write([item])
-            .then(() => {
-              $message.success("图片复制成功");
-            })
-            .catch((err) => {
-              $message.error("图片复制失败: " + err.message);
-            });
-        }
-      }, "image/png");
-    };
-
-    // 处理图片加载错误
-    image.onerror = () => {
-      $message.error("加载图片失败");
-    };
-  } catch (error) {
-    $message.error("复制图片时发生错误: " + error.message);
-  }
+  navigator.clipboard
+    .write([item])
+    .then(() => {
+      $message.success("图片复制成功");
+    })
+    .catch((err) => {
+      $message.error("图片复制失败: " + err.message);
+    });
 };
 const forward = () => {
   if (chatItemObj.value.msgType == 5 && chatItemObj.value.fileState !== 1) {
@@ -172,7 +147,7 @@ const isMenuShow = computed(() => {
     (chatItemObj.value.msgType !== 6 &&
       chatItemObj.value.msgType !== 2 &&
       chatItemObj.value.msgType !== 69 &&
-      chatItemObj.value.msgType !== 11  &&
+      chatItemObj.value.msgType !== 11 &&
       !(chatItemObj.value.msgType === 1 && !chatItemObj.value.localUrl) &&
       !(
         chatItemObj.value.msgType === 5 &&
@@ -215,11 +190,15 @@ const saveFile = async () => {
 
   fileURL.value = getFileURL();
   isResponseHandled = false;
-  let fileName = ''
-  if(msgType == 1 || msgType == 13){
-   fileName = localUrl.substring(localUrl.lastIndexOf('/') + 1)   
+  let fileName = "";
+  if (msgType == 1 || msgType == 13) {
+    fileName = localUrl.substring(localUrl.lastIndexOf("/") + 1);
   }
-  ipcRenderer.send("save-file", fileURL.value, fileName || chatItemObj.value.fileName );
+  ipcRenderer.send(
+    "save-file",
+    fileURL.value,
+    fileName || chatItemObj.value.fileName
+  );
   hideMenu();
 };
 
@@ -237,7 +216,7 @@ const handleSaveFileResponse = (event, response) => {
 };
 const openFile = ref("");
 const openFileLocation = async () => {
-  const { msgType, fileState, msgBelong, clientMsgID, localUrl,  } =
+  const { msgType, fileState, msgBelong, clientMsgID, localUrl } =
     chatItemObj.value;
   // 检查文件状态
   if (msgType === 5 && fileState !== 1) {
@@ -284,7 +263,7 @@ const pauseFile = (isUpload) => {
       fileUrl: chatItemObj.value.fileURL,
     });
   }
-  hideMenu()
+  hideMenu();
 };
 const continueFile = (isUpload) => {
   if (isUpload) {
@@ -300,7 +279,7 @@ const continueFile = (isUpload) => {
       fileUrl: chatItemObj.value.fileURL,
     });
   }
-  hideMenu()
+  hideMenu();
 };
 </script>
 <template>
@@ -320,7 +299,14 @@ const continueFile = (isUpload) => {
       class="context-menu"
     >
       <ul>
-        <li @click="copy" v-if="isMenuShow && chatItemObj.msgType !== 5 && chatItemObj.msgType !== 13">
+        <li
+          @click="copy"
+          v-if="
+            isMenuShow &&
+            chatItemObj.msgType !== 5 &&
+            chatItemObj.msgType !== 13
+          "
+        >
           复制
         </li>
         <li @click="forward" v-if="isMenuShow && online && chatItemObj.msgType !== 13">转发</li>
@@ -328,7 +314,10 @@ const continueFile = (isUpload) => {
         <li
           @click="saveFile"
           v-if="
-            isMenuShow && (chatItemObj.msgType == 5 || chatItemObj.msgType == 1 || chatItemObj.msgType == 13)
+            isMenuShow &&
+            (chatItemObj.msgType == 5 ||
+              chatItemObj.msgType == 1 ||
+              chatItemObj.msgType == 13)
           "
         >
           另存为
@@ -343,13 +332,24 @@ const continueFile = (isUpload) => {
         >
           撤回
         </li>
-        <li @click="openFileLocation" v-if="chatItemObj.msgType == 5 || chatItemObj.msgType == 1  || chatItemObj.msgType == 13">
+        <li
+          @click="openFileLocation"
+          v-if="
+            chatItemObj.msgType == 5 ||
+            chatItemObj.msgType == 1 ||
+            chatItemObj.msgType == 13
+          "
+        >
           在文件夹中显示
         </li>
         <li @click="deleteChatDialogVisible = true">删除</li>
         <li
           @click="pauseFile(chatItemObj.isUpload)"
-          v-if="chatItemObj.msgType == 5 && chatItemObj.fileState == 0 && chatItemObj.percentage>0"
+          v-if="
+            chatItemObj.msgType == 5 &&
+            chatItemObj.fileState == 0 &&
+            chatItemObj.percentage > 0
+          "
         >
           暂停
         </li>
