@@ -516,7 +516,7 @@ const videoQutoItem = computed(() => {
       </p>
     </div>
     <div v-if="chatItem.msgType === 15" class="chat-item-revoke">
-      <!-- 撤回消息 -->
+      <!-- 修改群名称消息 -->
       <p>{{ chatItem.msgContent }}</p>
     </div>
 
