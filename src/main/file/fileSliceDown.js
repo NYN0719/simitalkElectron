@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-12 19:34:20
+ * @LastEditTime: 2024-12-13 09:53:11
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -278,7 +278,6 @@ export default class FileSliceDownloader extends EventEmitter {
         this.totalChunks = 0; // 重置总切片数
         // 清空文件数据
         if (msgType === 5 || msgType === 13) {
-            console.log('状态被更新为2了')
             await updateFileStateDB(this.fileData, 2)
         }
         this.fileData = null;

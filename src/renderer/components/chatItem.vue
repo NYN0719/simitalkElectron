@@ -389,7 +389,11 @@ const pauseFile = (isUpload) => {
   }
   setTimeout(()=>{
     fileLoading.value = false
+<<<<<<< HEAD
   },10000)
+=======
+  },1000)
+>>>>>>> 41445d5 (feat:判断大小)
 };
 const continueFile = (isUpload, num) => {
   if(fileLoading.value) return
@@ -421,7 +425,11 @@ const continueFile = (isUpload, num) => {
   
   setTimeout(()=>{
     fileLoading.value = false
+<<<<<<< HEAD
   },10000)
+=======
+  },1000)
+>>>>>>> 41445d5 (feat:判断大小)
 };
 
 const startOrcontinueDownFileVideo = (item) => {

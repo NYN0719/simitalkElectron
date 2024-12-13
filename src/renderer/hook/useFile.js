@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-12-12 14:38:02
+ * @LastEditTime: 2024-12-13 10:08:19
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -15,6 +15,8 @@ import { insertChatSync } from "@/common/utils/ipcRender/ipcRenderChat"
 import { useChatStore } from "@/store/pinia";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import { formatBytes } from "@/common/utils";
+// import  {$message} from "e";
+import { $message } from "element-plus";
 
 
 export default function useFile() {
@@ -80,16 +82,6 @@ export default function useFile() {
   const cancelSendFile = () => {
     sendFileVisible.value = false;
   };
-  // const handleFileChange = (event) => {
-  //   file.value = event.target.files[0];
-  //   if (file.value.size > 200 * 1024 * 1024) {
-  //     // $message.error("文件大小超过200M，请重新选择！");
-  //     console.log('文件大小超过200M，请重新选择！')
-  //   } else {
-  //     //展开发送文件框
-  //     sendFileVisible.value = true;
-  //   }
-  // };
   const triggerFileInput = async () => {
     const data = await window.api.openFileDialog()
     if (!data) return
@@ -99,7 +91,14 @@ export default function useFile() {
     file.value.path = data.filePath
     file.value.sizeInM = data.fileSizeInM
     file.value.data = data
-    sendFileVisible.value = true;
+    if (file.value.size > 500 * 1024 * 1024) {
+      $message.error("文件大小超过200M，请重新选择！");
+      console.log('文件大小超过200M，请重新选择！')
+    } else {
+      //展开发送文件框
+      sendFileVisible.value = true;
+      
+    }
   };
 
   const updateProgress = (value) => {
