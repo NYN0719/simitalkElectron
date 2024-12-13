@@ -6,7 +6,6 @@
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/file.js
  */
-import { get } from "@vueuse/core"
 import { useAsyncData } from "./index.js"
 import axios from 'axios'
 
