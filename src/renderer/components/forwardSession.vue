@@ -109,8 +109,8 @@
                 class="contentClass"
               >
                 <el-image
-                  :src="imgUrl"
-                  :preview-src-list="[imgUrl]"
+                  :src="`file://${forwardSessionContent.localUrl}`"
+                  :preview-src-list="[`file://${forwardSessionContent.localUrl}`]"
                    :hide-on-click-modal="true"
                   fit="cover"
                   style="width: 100px; height: 100px"
@@ -230,14 +230,14 @@ const getUrl = async (localUrl) => {
     return "";
   }
 };
-const imgUrl = ref("");
-watchEffect(async () => {
-  if (props.picOriginalURL) {
-    imgUrl.value = props.picOriginalURL;
-  } else {
-    imgUrl.value = await getUrl(props.forwardSessionContent.localUrl);
-  }
-});
+// const imgUrl = ref("");
+// watchEffect(async () => {
+//   if (props.picOriginalURL) {
+//     imgUrl.value = props.picOriginalURL;
+//   } else {
+//     imgUrl.value = await getUrl(props.forwardSessionContent.localUrl);
+//   }
+// });
 
 const emit = defineEmits(["update:modelValue"]);
 const cancle = async () => {
@@ -486,8 +486,7 @@ const submit = async () => {
   padding: 10px 0;
   min-height: 30px;
   border-top: solid 1px #d6d6d6;
-  display: flex;
-  align-items: center;
+
 }
 .friendBox .el-dialog {
   background-color: #f7f7f7;

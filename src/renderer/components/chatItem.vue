@@ -889,12 +889,14 @@ const videoQutoItem = computed(() => {
                           style="width: 15px; height: 15px"
                           @click.stop="pauseFileSync(chatItem)"
                         />
-                        <el-icon
-                          size="20"
-                          @click.stop="continueFileSync(chatItem)"
+                        <img
+                          src="../assets/images/upload.png"
+                          alt=""
+                          style="width: 15px; height: 15px"
+                           @click.stop="continueFileSync(chatItem)"
                           v-if="chatItem.fileState == 2 && percentage > 0"
-                          ><CaretRight
-                        /></el-icon>
+                          class="rotated"
+                        />
                       </div>
                     </template>
                   </el-progress>
