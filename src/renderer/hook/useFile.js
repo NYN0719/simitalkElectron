@@ -16,7 +16,7 @@ import { useChatStore } from "@/store/pinia";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import { formatBytes } from "@/common/utils";
 // import  {$message} from "e";
-import { $message } from "element-plus";
+import { ElMessage } from "element-plus";
 
 
 export default function useFile() {
@@ -92,8 +92,8 @@ export default function useFile() {
     file.value.sizeInM = data.fileSizeInM
     file.value.data = data
     if (file.value.size > 500 * 1024 * 1024) {
-      $message.error("文件大小超过200M，请重新选择！");
-      console.log('文件大小超过200M，请重新选择！')
+      ElMessage.error("文件大小超过500，请重新选择！");
+      console.log('文件大小超过500M，请重新选择！')
     } else {
       //展开发送文件框
       sendFileVisible.value = true;

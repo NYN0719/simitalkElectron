@@ -24,14 +24,14 @@ watch(() => chatListObj.value.length, async (newLength) => {
   // 在 DOM 更新后滚动到底部
   scrollToBottom();
 });
+
 // 监听 shouldScrollToBottom 标志
 watch(shouldScrollToBottom, (newValue) => {
   if (newValue) {
     // 如果需要滚动到底部，等待下次 DOM 更新
     nextTick(() => {
       scrollToBottom();
-      shouldScrollToBottom.value = false; // 重置标志
-      
+      shouldScrollToBottom.value = false; // 重置标志  
     });
   }
 });
