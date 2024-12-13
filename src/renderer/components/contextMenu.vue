@@ -349,7 +349,7 @@ const continueFile = (isUpload) => {
         <li @click="deleteChatDialogVisible = true">删除</li>
         <li
           @click="pauseFile(chatItemObj.isUpload)"
-          v-if="chatItemObj.msgType == 5 && chatItemObj.fileState == 0"
+          v-if="chatItemObj.msgType == 5 && chatItemObj.fileState == 0 && chatItemObj.percentage>0"
         >
           暂停
         </li>
