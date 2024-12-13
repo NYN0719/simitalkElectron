@@ -30,8 +30,8 @@ export default async function sendChangeGroupNameMsg(data) {
   const socketMsg = {
     sendUserId: userInfo.id,
     objectType: 1,
-    chartType: 15,//聊天类型：1-群聊   0 单聊    2 转发消息
-    messageType: 1,
+    chartType: 1,//聊天类型：1-群聊   0 单聊    2 转发消息
+    messageType: 15,
     groupId: data.targetID,
     messageBody: {
       cryptoVersion: 1,
@@ -50,9 +50,9 @@ export default async function sendChangeGroupNameMsg(data) {
     thirdID: data.targetID,
     thirdType: data.chartType,
     sessionPic: group.groupHeadUrl,
-    sessionName: group.groupName,
+    sessionName: data.messageBody.groupName,
     isTop: data.isTop,
-    sessionContent: data.msgContent,
+    sessionContent: data.messageBody.message,
     sessionTime: timestamp,
     unreadNum: 0,
     show: 0,
