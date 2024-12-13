@@ -77,10 +77,12 @@ export default function useFile() {
       fileName: file.value.name,
     });
     sendFileVisible.value = false;
+    fileMessage.value=''
   };
   // 取消发送文件
   const cancelSendFile = () => {
     sendFileVisible.value = false;
+    fileMessage.value = ''
   };
   const triggerFileInput = async () => {
     const data = await window.api.openFileDialog()

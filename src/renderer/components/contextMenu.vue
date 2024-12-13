@@ -324,7 +324,7 @@ const continueFile = (isUpload) => {
           复制
         </li>
         <li @click="forward" v-if="isMenuShow && online && chatItemObj.msgType !== 13">转发</li>
-        <li @click="quote">引用</li>
+        <li @click="quote" v-if="isMenuShow">引用</li>
         <li
           @click="saveFile"
           v-if="

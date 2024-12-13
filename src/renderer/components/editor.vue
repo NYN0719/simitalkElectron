@@ -595,7 +595,7 @@ const fetchUserInfo = async () => {
 fetchUserInfo();
 const filteredUserList = computed(() => {
   // 过滤用户列表
-  const filteredList = props.groupDetail?.userList.filter((item) => {
+  const filteredList =  groupUserList.value.filter((item) => {
     return (
       userInfo.value.id !== item.userId &&
       (item.userMarkName

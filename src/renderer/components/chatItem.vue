@@ -1121,9 +1121,9 @@ const videoQutoItem = computed(() => {
             </div>
             <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
               <el-image
-                :src="JSON.parse(chatItem.qutamsg).picOriginalURL"
+                :src="`file://${JSON.parse(chatItem.qutamsg).localUrl}`"
                 :preview-src-list="[
-                  JSON.parse(chatItem.qutamsg).picOriginalURL,
+                  `file://${JSON.parse(chatItem.qutamsg).localUrl}`
                 ]"
                 :hide-on-click-modal="true"
                 fit="cover"
