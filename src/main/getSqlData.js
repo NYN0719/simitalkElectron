@@ -133,10 +133,19 @@ const getChat = async (event, { thirdID: friendID, netChange }) => {
 }
 
 function modifyGroupItem(item) {
-  if (item.userHeadUrl) {
-    item.avatar = item.userHeadUrl;
-    item.nickName = item.userMarkName || item.userNick
+  const { userInfo } = getState()
+  if (item.senderID === userInfo.id) {
+    console.log('userInfo', JSON.stringify(userInfo))
+    item.avatar = userInfo.userHeadUrl
+    item.nickName = userInfo.userName
+  } else {
+
+    if (item.userHeadUrl) {
+      item.avatar = item.userHeadUrl;
+      item.nickName = item.userMarkName || item.userNick
+    }
   }
+
   if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 15) {
     try {
       const parsedContent = JSON.parse(item.msgContent);
