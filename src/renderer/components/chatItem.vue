@@ -543,9 +543,9 @@ const videoQutoItem = computed(() => {
           }"
         >
           <div class="self-left" v-if="chatItem.msgBelong == 0">
-            <!-- <div class="self-loading" v-if="chatItem.msgState === 1">
+            <div class="self-loading" v-if="chatItem.msgState === 1 && chatItem.msgType !=5">
               <LoadingComponent />
-            </div> -->
+            </div>
             <!-- <div class="self-loading" v-if="chatItem.msgState === 2">
               发送成功
             </div> -->
