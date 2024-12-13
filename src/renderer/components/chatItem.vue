@@ -515,6 +515,10 @@ const videoQutoItem = computed(() => {
         >
       </p>
     </div>
+    <div v-if="chatItem.msgType === 15" class="chat-item-revoke">
+      <!-- 撤回消息 -->
+      <p>{{ chatItem.msgContent }}</p>
+    </div>
 
     <div
       :class="{
@@ -522,7 +526,7 @@ const videoQutoItem = computed(() => {
         'chat-item-right': chatItem.msgBelong === 0,
       }"
       v-else-if="
-        chatItem.msgType !== 9 && chatItem.msgContent && chatItem.msgType !== 11
+        chatItem.msgType !== 9 && chatItem.msgContent && chatItem.msgType !== 11 && chatItem.msgType!==15
       "
     >
       <div class="avatar">
