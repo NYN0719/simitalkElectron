@@ -343,7 +343,7 @@ const continueFile = (isUpload) => {
         >
           撤回
         </li>
-        <li @click="openFileLocation" v-if="chatItemObj.msgType == 5 || chatItemObj.msgType == 1  || chatItemObj.msgType == 13">
+        <li @click="openFileLocation" v-if="(chatItemObj.msgType == 5 || chatItemObj.msgType == 1  || chatItemObj.msgType == 13) && chatItemObj.fileState == 1">
           在文件夹中显示
         </li>
         <li @click="deleteChatDialogVisible = true">删除</li>
