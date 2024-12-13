@@ -137,7 +137,7 @@ function modifyGroupItem(item) {
     item.avatar = item.userHeadUrl;
     item.nickName = item.userMarkName || item.userNick
   }
-  if (item.msgType !== 0 && item.msgType !== 9) {
+  if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 15) {
     try {
       const parsedContent = JSON.parse(item.msgContent);
       if (item.msgType === 5 || item.msgType === 13) {

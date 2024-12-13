@@ -8,6 +8,7 @@ import { sendForward } from "./sendForward";
 import { sendQuoteMessage } from "./sendQuoteMessage";
 import sendAddFriendMsg from "./sendAddFriendMsg";
 import sendGroupAnnouncement from "./sendGroupAnnouncement";
+import sendChangeGroupNameMsg from "./sendChangeGroupNameMsg ";
 
 ipcMain.on("sendMessage", (event, arg) => {
   switch (arg.messageType) {
@@ -39,6 +40,8 @@ ipcMain.on("sendMessage", (event, arg) => {
     case MESSAGETYPE.GROUPANNOUNCEMENT:
       sendGroupAnnouncement(arg);
       break;
+    case MESSAGETYPE.CHANGEDGROUPNAME:
+      sendChangeGroupNameMsg(arg);
   }
 });
 

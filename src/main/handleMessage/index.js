@@ -16,6 +16,7 @@ import { callback } from './temporary'
 import { notifyRenderer } from '../ipcMainEvents'
 import handleTelMessage from './telMessage'
 import handleHeBingMessage from './handleHeBingMessage'
+import handleChangeChatGroupName from './handleChangeChatGroupName.js'
 
 /**
  * 并行处理好友消息的函数。
@@ -54,10 +55,10 @@ async function handleFirendMessage(unreadList) {
       }
       item.chartType = 0
       item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
-      if(!item.isSelf){
+      if (!item.isSelf) {
         item.userId = item.friendUserId
       }
-   
+
       return identifyMessageType(item)
     })
     await Promise.all(promises)
@@ -255,6 +256,11 @@ async function identifyMessageType(item) {
     // 合并消息
     case 30:
       handleHeBingMessage(item)
+      break
+
+    case MESSAGETYPE.CHANGEDGROUPNAME:
+      //群聊名称修改
+      handleChangeChatGroupName(item)
       break
     default:
       callback(item)

@@ -139,6 +139,7 @@ export const useChatStore = defineStore({
               ele.qutamsg = "该消息可能被删除或撤回"; // 直接赋值
             }
           });
+          console.log('list', list)
           this.chatList = list;
         } else {
           this.chatList = [];

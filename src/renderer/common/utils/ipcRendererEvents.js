@@ -79,6 +79,12 @@ function sendMessage(data) {
   console.log(data,'123231')
   let sendData;
   switch (data.messageType) {
+    case 15:
+      sendData = {
+        ...data,
+        msgID: data.msgID || messageIdGenerator(),
+      }
+      break;
     case 0:
       sendData = {
         messageType: data.messageType,

@@ -39,6 +39,10 @@ async function setSession(item, length) {
     }
     // 更新会话图片、名称、内容、时间和未读数
     sessionObj.sessionContent = await getSessionContent(newItem, sessionObj)
+    if (newItem.messageType === 15) {
+      sessionObj.sessionName = newItem.messageBody.groupName
+    }
+
     sessionObj.sessionTime = newItem.msgTime || arguments[1] || new Date().getTime()
     // 将更新后的会话对象写回会话表
     const updataObj = await updateSessionToTable(sessionObj)
@@ -97,6 +101,9 @@ async function setSession(item, length) {
     const sessionContent = await getSessionContent(newItem, sqlData)
     sqlData.sessionContent = sessionContent
     // 插入会话数据到表中
+    if (newItem.messageType === 15) {
+      sessionObj.sessionName = newItem.messageBody.groupName
+    }
     const insertObj = await insertSessionToTable(sqlData)
     // 如果插入成功，发送会话数据
     if (insertObj.type === 1) {

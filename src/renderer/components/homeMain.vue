@@ -20,6 +20,7 @@ import {
   deleteSessionHistory,
   deleteSessionGroud,
   changeSessionTableDist,
+  sendMessage,
 } from "@/common/utils/ipcRendererEvents.js";
 import useBlack from "@/hook/useBlack";
 import { useOnline } from "@vueuse/core";
@@ -139,8 +140,7 @@ const sessionGG = async () => {
         groupLog.value = [];
         chatHistoryloading.value = false;
       }
-    } 
-    catch {
+    } catch {
       groupDetail.value.groupType = false;
       chatHistoryloading.value = false;
     }
@@ -397,6 +397,7 @@ const updateFriendMarkName = async () => {
       groupId: nowSession.value.thirdID,
       groupName: newGroupName.value,
     });
+
     const groupListObj = await getState("groupList");
     groupListObj.forEach((ele) => {
       const targetId = nowSession.value.thirdID;
@@ -410,7 +411,19 @@ const updateFriendMarkName = async () => {
     });
     nowSession.value.sessionName = newGroupName.value;
     setState(groupListObj, "groupList");
-    updateSessionobj(nowSession.value);
+    const data = {
+      messageType: 15,
+      chartType: nowSession.value.thirdType,
+      targetID: nowSession.value.thirdID,
+      msgState: 1,
+      messageBody: {
+        groupName: newGroupName.value,
+        message: "群主修改了群组名称",
+      },
+    };
+
+    sendMessage(data);
+    // updateSessionobj(nowSession.value);
   }
 };
 
@@ -539,7 +552,7 @@ const changFileValue = ref({});
 const editorRef = ref(null);
 const handleDrop = (event) => {
   const files = event.dataTransfer.files;
-  console.log('files', files)
+  console.log("files", files);
   if (files.length > 0) {
     if (files[0].size > 509715200) {
       ElMessage({

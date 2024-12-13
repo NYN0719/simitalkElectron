@@ -393,7 +393,6 @@ const pauseFile = (isUpload) => {
 };
 const continueFile = (isUpload, num) => {
   if(fileLoading.value) return
-  console.log('我进来啦')
   fileLoading.value = true
   if (isUpload) {
     window.api.continueUploadFile({

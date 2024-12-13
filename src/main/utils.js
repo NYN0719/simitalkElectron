@@ -288,7 +288,7 @@ async function getSessionContent(item, session) {
     type = item.messageType
   }
   switch (type) {
-    case MESSAGETYPE.TEXT:
+    case MESSAGETYPE.TEXT || MESSAGETYPE.CHANGEDGROUPNAME:
       return item.msgContent
     case MESSAGETYPE.IMAGE:
       return '[图片]'
