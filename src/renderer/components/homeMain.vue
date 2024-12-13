@@ -124,8 +124,8 @@ const sessionGG = async () => {
     };
     try {
       // 获取群详情
-      // const groupInfo = await useAsyncData("simpleGroupInfo", reData);
-      const groupInfo = await useAsyncData("groupGroupInfo", reData);
+      const groupInfo = await useAsyncData("simpleGroupInfo", reData);
+      // const groupInfo = await useAsyncData("groupGroupInfo", reData);
       if (groupInfo.resultCode == 200) {
         const getGroupNotice = await useAsyncData("getGroupNotice", reData);
         groupLog.value = getGroupNotice.content?.data;

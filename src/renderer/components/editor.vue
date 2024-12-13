@@ -2,7 +2,9 @@
 import { ref, computed, getCurrentInstance, watch, nextTick } from "vue";
 import {
   sendMessage,
+  
 } from "@/common/utils/ipcRendererEvents";
+import {getGroupUserByGroupId} from '@/common/utils/ipcRender/ipcRenderGroupUser'
 import { insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";
 import { uploadFile,uploadImge, shengWangGetToken } from "@/api";
@@ -443,7 +445,7 @@ watch(
 );
 watch(
   () => nowSession.value,
-  (newText) => {
+  async(newText) => {
     if (newText.thirdType && props.groupDetail.groupType) {
       editor.value.innerHTML = "";
       editor.value.focus();
@@ -451,6 +453,10 @@ watch(
       // callList = [];
       // callListArr.value = [];
       chatStore.clearCallListArr();
+      if(newText.thirdType == 1){
+      groupUserList.value = await getGroupUserByGroupId(newText.thirdID)
+      console.log('111111',groupUserList.value)
+  }
     }
   }
 );
@@ -581,8 +587,10 @@ const selectPerson = (item) => {
   showSuggestions.value = false;
 };
 const userInfo = ref({});
+const groupUserList = ref([])
 const fetchUserInfo = async () => {
   userInfo.value = await getUserInfo(); // 获取用户信息
+  
 };
 fetchUserInfo();
 const filteredUserList = computed(() => {
