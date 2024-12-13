@@ -157,7 +157,7 @@ const logout = () => {
       setState({}, "selectedfriend");
     })
     .catch((e) => {
-      console.log(e);
+      console.log(error);
     });
 };
 const unreadNum = computed(() => {

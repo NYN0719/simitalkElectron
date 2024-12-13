@@ -121,12 +121,12 @@ const downloadFileFun = async () => {
     };
 
     try {
-      window.api.startDownFile({
-        ...props.chatItem,
-        ...nowSession.value,
-        fileName: item.fileName,
-        fileUrl: item.fileURL,
-      });
+      // window.api.startDownFile({
+      //   ...props.chatItem,
+      //   ...nowSession.value,
+      //   fileName: item.fileName,
+      //   fileUrl: item.fileURL,
+      // });
     } catch (error) {
       console.log("error", error);
       ElMessage({
@@ -375,8 +375,8 @@ const qutaVoiceClick = () => {
 const fileLoading = ref(false)
 const pauseFile = (isUpload) => {
   if (fileLoading.value) return; // 如果正在加载，直接返回
-
-    fileLoading.value = true; // 设置加载状态为 true
+      console.log('我进来啦')
+      fileLoading.value = true; // 设置加载状态为 true
   if (isUpload) {
     window.api.pauseUploadFile({ ...props.chatItem, ...nowSession.value });
   } else {
@@ -389,10 +389,11 @@ const pauseFile = (isUpload) => {
   }
   setTimeout(()=>{
     fileLoading.value = false
-  },2000)
+  },10000)
 };
 const continueFile = (isUpload, num) => {
   if(fileLoading.value) return
+  console.log('我进来啦')
   fileLoading.value = true
   if (isUpload) {
     window.api.continueUploadFile({
@@ -420,10 +421,13 @@ const continueFile = (isUpload, num) => {
   
   setTimeout(()=>{
     fileLoading.value = false
-  },2000)
+  },10000)
 };
 
 const startOrcontinueDownFileVideo = (item) => {
+  if (fileLoading.value) return; // 如果正在加载，直接返回
+      console.log('我进来啦')
+      fileLoading.value = true; // 设置加载状态为 true
   if (item.fileState == 0) {
     window.api.startDownFile({
       ...item,
@@ -439,6 +443,9 @@ const startOrcontinueDownFileVideo = (item) => {
       fileUrl: item.fileURL,
     });
   }
+  setTimeout(()=>{
+    fileLoading.value = false
+  },10000)
 };
 const pauseFileVideo = (item) => {
   window.api.pauseDownFile({

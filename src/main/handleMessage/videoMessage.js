@@ -20,7 +20,7 @@ async function handleVideoMessage(msgItem) {
 		const fileSliceDownloader = new FileDownloader({ fileName: `${fileNameWithExt}`, fileUrl: msgItem.messageBody.videoImageUrl })
 		localUrl = await fileSliceDownloader.downloadFile()
 	} catch (error) {
-		console.log(e)
+		console.log(error)
 	}
 	if (msgItem.chartType === 0) {
 		//chartType=0 私聊

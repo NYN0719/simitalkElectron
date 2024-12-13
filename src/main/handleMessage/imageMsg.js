@@ -16,7 +16,7 @@ async function handleImageMessage(msgItem) {
     const fileSliceDownloader = new FileDownloader({ fileName: `${msgItem.messageBody.clientMessageId}.${msgItem.messageBody.imageSuffix}`, fileUrl: msgItem.messageBody.imageUrl })
     localUrl = await fileSliceDownloader.downloadFile()
   } catch (error) {
-    console.log(e)
+    console.log(error)
   }
 
   if (msgItem.chartType === 0) {
