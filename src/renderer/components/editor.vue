@@ -1,13 +1,10 @@
 <script setup>
 import { ref, computed, getCurrentInstance, watch, nextTick } from "vue";
-import {
-  sendMessage,
-  
-} from "@/common/utils/ipcRendererEvents";
-import {getGroupUserByGroupId} from '@/common/utils/ipcRender/ipcRenderGroupUser'
+import { sendMessage } from "@/common/utils/ipcRendererEvents";
+import { getGroupUserByGroupId } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";
-import { uploadFile,uploadImge, shengWangGetToken } from "@/api";
+import { uploadFile, uploadImge, shengWangGetToken } from "@/api";
 import { formatBytes, formatString } from "@/common/utils";
 import base64ToFile from "@/common/utils/base64ToFile";
 import { messageIdGenerator } from "@/common/utils/encrypt";
@@ -99,7 +96,7 @@ watch(
       let newContent;
 
       // 查找最后一个 '@' 的位置
-      const lastAtIndex = content.lastIndexOf('@');
+      const lastAtIndex = content.lastIndexOf("@");
 
       // 如果没有 '@'，则直接在末尾插入
       if (lastAtIndex === -1) {
@@ -107,9 +104,12 @@ watch(
       } else {
         // 检查最后一个 '@' 后的内容
         const textAfterLastAt = content.slice(lastAtIndex + 1).trim();
-        
+
         // 如果最后一个 '@' 后没有内容，或者内容不是用户昵称
-        if (textAfterLastAt === "" || textAfterLastAt.split(" ")[0] !== lastUserNick) {
+        if (
+          textAfterLastAt === "" ||
+          textAfterLastAt.split(" ")[0] !== lastUserNick
+        ) {
           // 在最后一个 '@' 后插入用户昵称
           newContent =
             content.slice(0, lastAtIndex + 1) + // 包含最后一个 '@'
@@ -146,9 +146,6 @@ watch(
     isInserting = false; // 重置标志位
   }
 );
-
-
-
 
 const editor = ref(null);
 const handlePaste = (event) => {
@@ -445,7 +442,7 @@ watch(
 );
 watch(
   () => nowSession.value,
-  async(newText) => {
+  async (newText) => {
     if (newText.thirdType && props.groupDetail.groupType) {
       editor.value.innerHTML = "";
       editor.value.focus();
@@ -453,10 +450,10 @@ watch(
       // callList = [];
       // callListArr.value = [];
       chatStore.clearCallListArr();
-      if(newText.thirdType == 1){
-      groupUserList.value = await getGroupUserByGroupId(newText.thirdID)
-      console.log('111111',groupUserList.value)
-  }
+      if (newText.thirdType == 1) {
+        groupUserList.value = []
+        groupUserList.value = await getGroupUserByGroupId(newText.thirdID);
+      }
     }
   }
 );
@@ -587,15 +584,17 @@ const selectPerson = (item) => {
   showSuggestions.value = false;
 };
 const userInfo = ref({});
-const groupUserList = ref([])
+const groupUserList = ref([]);
 const fetchUserInfo = async () => {
   userInfo.value = await getUserInfo(); // 获取用户信息
-  
+  if (nowSession.value.thirdType == 1) {
+    groupUserList.value = await getGroupUserByGroupId(nowSession.value.thirdID);
+  }
 };
 fetchUserInfo();
 const filteredUserList = computed(() => {
   // 过滤用户列表
-  const filteredList =  groupUserList.value.filter((item) => {
+  const filteredList = groupUserList.value.filter((item) => {
     return (
       userInfo.value.id !== item.userId &&
       (item.userMarkName
@@ -676,8 +675,6 @@ function getOrder(name) {
     return 4; // 其他字符
   }
 }
-
-
 </script>
 <template>
   <div class="editor">
@@ -904,7 +901,6 @@ function getOrder(name) {
         </el-input>
       </div>
       <div class="userListArr">
-       
         <div
           v-for="(item, index) in filteredUserList"
           :key="index"
