@@ -85,23 +85,33 @@ export default function useFile() {
     fileMessage.value = ''
   };
   const triggerFileInput = async () => {
-    const data = await window.api.openFileDialog()
-    if (!data) return
-    file.value.name = data.fileName
-    file.value.size = data.fileSizeInBytes
-    file.value.id = data.id
-    file.value.path = data.filePath
-    file.value.sizeInM = data.fileSizeInM
-    file.value.data = data
-    if (file.value.size > 500 * 1024 * 1024) {
-      ElMessage.error("文件大小超过500，请重新选择！");
-      console.log('文件大小超过500M，请重新选择！')
+    const data = await window.api.openFileDialog();
+    console.log(data, '12332123');
+    
+    if (!data) return;
+  
+    // 创建一个新的文件对象来存储文件信息
+    const fileInfo = {
+      name: data.fileName,
+      size: data.fileSizeInBytes,
+      id: data.id,
+      path: data.filePath,
+      sizeInM: data.fileSizeInM,
+      data: data
+    };
+  
+    // 检查文件大小
+    if (fileInfo.size > 500 * 1024 * 1024) {
+      ElMessage.error("文件大小超过500MB，请重新选择！");
+      console.log('文件大小超过500MB，请重新选择！');
     } else {
-      //展开发送文件框
+      // 展开发送文件框
       sendFileVisible.value = true;
-      
+      // 如果需要，可以将 fileInfo 赋值给 file.value
+      file.value = fileInfo; // 这里假设 file 是一个响应式对象
     }
   };
+  
 
   const updateProgress = (value) => {
     console.log("进度：", value);

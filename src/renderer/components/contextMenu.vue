@@ -172,8 +172,9 @@ const saveFile = async () => {
   } = chatItemObj.value;
 
   // 检查文件状态
-  if (msgType === 5 && fileState !== 1) {
+  if ((msgType === 5 || msgType === 13) && fileState !== 1) {
     $message.error("请下载后在另存");
+    hideMenu()
     return; // 早期返回
   }
 

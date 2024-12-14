@@ -617,6 +617,7 @@ const videoQutoItem = computed(() => {
               "
             >
               <el-image
+                v-if="chatItem.localUrl"
                 style="width: 200px; height: 200px"
                 :src="`file://${chatItem.localUrl}`"
                 class="content-img"
@@ -642,6 +643,7 @@ const videoQutoItem = computed(() => {
                 
               ></video> -->
               <img
+                v-if="chatItem.videoImageUrl"
                 :src="`file://${chatItem.videoImageUrl}`"
                 alt=""
                 style="width: 100%; height: 100%"
@@ -689,7 +691,7 @@ const videoQutoItem = computed(() => {
               @open="playVideo"
             >
               <video
-                v-if="videoModel"
+                v-if="videoModel && prviewVideo"
                 controls
                 ref="videoPlayer"
                 class="content-video1"
@@ -779,7 +781,7 @@ const videoQutoItem = computed(() => {
                           style="width: 15px; height: 15px"
                           @click.stop="pauseFile(chatItem.isUpload)"
                         />
-                        <el-icon v-if="fileLoading" size="20"><Loading /></el-icon>
+                        <el-icon v-if="fileLoading&& percentage > 0" size="20"><Loading /></el-icon>
                       </div>
                     </template>
                   </el-progress>
@@ -1126,6 +1128,7 @@ const videoQutoItem = computed(() => {
             </div>
             <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
               <el-image
+                v-if="JSON.parse(chatItem.qutamsg).localUrl"
                 :src="`file://${JSON.parse(chatItem.qutamsg).localUrl}`"
                 :preview-src-list="[
                   `file://${JSON.parse(chatItem.qutamsg).localUrl}`
@@ -1154,6 +1157,7 @@ const videoQutoItem = computed(() => {
               class="qutavideoItem"
             >
               <img
+                v-if="videoQutoItem.videoImageUrl"
                 :src="`file://${videoQutoItem.videoImageUrl}`"
                 alt=""
                 style="width: 60px; height: 80px"
@@ -1781,6 +1785,8 @@ pre {
   width: 110px;
   // height: 200px;
   position: relative;
+  max-height: 180px;
+  overflow: hidden;
   cursor: pointer;
 }
 .videoProGress {

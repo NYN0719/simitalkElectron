@@ -1,48 +1,58 @@
 <script setup>
-import { ref, computed, watch, nextTick, onMounted } from "vue";
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from "vue";
 import { useChatStore } from "@/store/pinia";
 import chatItem from "./chatItem.vue";
 
 const chatStore = useChatStore();
 const chatListObj = computed(() => chatStore.chatList);
+const nowSession = computed(() => chatStore.nowSession);
 const navInd = computed(() => chatStore.navInd);
-const shouldScrollToBottom = ref(false); // 用于标记是否需要滚动到底部
-const isLoaing = ref(true);
+const shouldScrollToBottom = ref(false);
+let timeoutId = null; // 用于存储 setTimeout 的 ID
+
 // 定义一个方法，将滚动条滚动到最底端
 const scrollToBottom = () => {
   const scrollable = document.getElementById("chat-list");
   if (scrollable) {
     scrollable.scrollTop = scrollable.scrollHeight; // 滚动到最底部
-  } else {
-    shouldScrollToBottom.value = true; // 如果 scrollable 为 null，设置标志
   }
 };
-// 监听聊天列表的变化
-watch(
-  () => chatListObj.value.length,
-  async (newLength) => {
-    // 等待 DOM 更新
+
+// 监听 nowSession 的变化
+const nowSessionWatcher = watch(
+  () => nowSession.value.thirdID,
+  async (newValue) => {
+    console.log(newValue, '我进来啦');
     await nextTick();
-    // 在 DOM 更新后滚动到底部
-    scrollToBottom();
+    timeoutId = setTimeout(() => {
+      scrollToBottom();
+    }, 0);
   }
 );
 
-// 监听 shouldScrollToBottom 标志
-watch(shouldScrollToBottom, (newValue) => {
-  if (newValue) {
-    // 如果需要滚动到底部，等待下次 DOM 更新
-    nextTick(() => {
+// 监听 chatListObj 的变化
+const chatListWatcher = watch(
+  () => chatListObj.value.length,
+  async () => {
+    await nextTick();
+    timeoutId = setTimeout(() => {
       scrollToBottom();
-      shouldScrollToBottom.value = false; // 重置标志
-    });
+    }, 0);
   }
-});
+);
+
 onMounted(async () => {
   if (navInd.value === 1) {
-    await nextTick(); // 等待 DOM 更新
-    scrollToBottom(); // 滚动到底部
+    await nextTick();
+    scrollToBottom();
   }
+});
+
+// 清理监听器和定时器
+onBeforeUnmount(() => {
+  nowSessionWatcher(); // 停止监听 nowSession
+  chatListWatcher(); // 停止监听 chatListObj
+  clearTimeout(timeoutId); // 清理定时器
 });
 </script>
 

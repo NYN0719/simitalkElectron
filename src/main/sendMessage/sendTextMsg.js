@@ -80,8 +80,9 @@ async function sendTextMsg(data) {
       msgTime: timestamp,
       //文本消息内容
       msgContent: data.msgContent,
-      callIDList:JSON.stringify(data.messageBody.callIdList),
+      callIdList: data.messageBody.callIdList ? JSON.parse(data.messageBody.callIdList) : [],
     }
+    console.log(msgData,'123321321')
     const insertGroupChatToTableResult = await insertGroupChatToTable(data.targetID, msgData)
     if (insertGroupChatToTableResult.type === 1) {
       //入库成功 渲染页面
@@ -97,8 +98,9 @@ async function sendTextMsg(data) {
         cryptoVersion: 1,
         clientMessageId: data.msgID,
         clientMessageContent: aesEncrypt(data.msgID, data.msgContent), // 加密后的文本
-        callNameList:JSON.parse(data.messageBody.callNameList),
-        callIdList:JSON.parse(data.messageBody.callIdList),
+        callNameList: data.messageBody.callNameList ? JSON.parse(data.messageBody.callNameList) : [], // 如果存在则解析，否则传递空数组
+        callIdList: data.messageBody.callIdList ? JSON.parse(data.messageBody.callIdList) : [], // 如果存在则解析，否则传递空数组
+        }
       }
     }
     sendMsg(socketMsg)
@@ -117,9 +119,8 @@ async function sendTextMsg(data) {
       disturbSetting: data.disturbSetting
     }
     updateSessionToTableMain(sessionItem)
-  }
-
 }
+
 
 function updateChartSession(data) {
   const timestamp = new Date().getTime()
@@ -190,7 +191,7 @@ async function insertGroupChat(data) {
     msgTime: timestamp,
     //文本消息内容
     msgContent: data.msgContent,
-    callIDList: JSON.stringify([]),
+    // callIDList: JSON.stringify([]),
   }
   try {
     const insertGroupChatToTableResult = await insertGroupChatToTable(data.targetID, msgData)
