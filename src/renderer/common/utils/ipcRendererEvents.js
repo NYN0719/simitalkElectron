@@ -101,8 +101,8 @@ function sendMessage(data) {
       };
       if (data.messageBody) {
         sendData.messageBody = {
-          callNameList: JSON.stringify(data.messageBody.callNameList || []), // 确保 callNameList 存在
-          callIdList: JSON.stringify(data.messageBody.callIdList || []), // 确保 callIdList 存在
+          callNameList: JSON.stringify(data.messageBody.callNameList) || [], // 确保 callNameList 存在
+          callIdList: JSON.stringify(data.messageBody.callIdList ) || [], // 确保 callIdList 存在
         };
       }
       break;
