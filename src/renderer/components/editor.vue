@@ -73,6 +73,8 @@ const withdrawText = computed(() => {
 });
 let isInserting = false; // 标志位
 let isDeleting = false; // 标志位，指示是否正在删除
+let lastCursorPosition = null; // 用于跟踪上次光标位置
+
 watch(
   () => chatStore.callListArr.length,
   (newLength, oldLength) => {
@@ -81,71 +83,72 @@ watch(
     } else {
       isDeleting = false;
     }
-  }
-);
-watch(
-  () => JSON.stringify(chatStore.callListArr),
-  (newValue) => {
-    if (isInserting || isDeleting) return; // 如果正在插入或删除，直接返回
-    isInserting = true; // 设置插入标志位
-    const parsedList = JSON.parse(newValue);
-    const lastUserNick = parsedList[parsedList.length - 1]?.userNick;
 
-    if (lastUserNick) {
-      const content = editor.value.innerText;
-      let newContent;
+    if (!isInserting && !isDeleting) {
+      isInserting = true;
+      const lastUserNick = chatStore.callListArr[newLength - 1]?.userNick;
 
-      // 查找最后一个 '@' 的位置
-      const lastAtIndex = content.lastIndexOf("@");
+      const editor = document.querySelector('[contenteditable="true"]');
+      const selection = window.getSelection();
+      const range = selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
 
-      // 如果没有 '@'，则直接在末尾插入
-      if (lastAtIndex === -1) {
-        newContent = content + "@" + lastUserNick + " ";
-      } else {
-        // 检查最后一个 '@' 后的内容
-        const textAfterLastAt = content.slice(lastAtIndex + 1).trim();
+      // 检查光标是否存在
+      if (range) {
+        const cursorPosition = range.startOffset;
+        lastCursorPosition = cursorPosition; // 记录光标位置
 
-        // 如果最后一个 '@' 后没有内容，或者内容不是用户昵称
-        if (
-          textAfterLastAt === "" ||
-          textAfterLastAt.split(" ")[0] !== lastUserNick
-        ) {
-          // 在最后一个 '@' 后插入用户昵称
-          newContent =
-            content.slice(0, lastAtIndex + 1) + // 包含最后一个 '@'
-            lastUserNick +
-            " " +
-            content.slice(lastAtIndex + 1);
+        const content = editor.innerText;
+        let newContent;
+
+        // 插入用户昵称
+        if (content.slice(cursorPosition - 1, cursorPosition) === "@") {
+          // 如果光标前面已经有 @，则只插入用户昵称
+          newContent = content.slice(0, cursorPosition) + lastUserNick + " " + content.slice(cursorPosition);
         } else {
-          // 如果已经有用户昵称，保持原内容
-          newContent = content;
+          // 否则插入 @ 符号和用户昵称
+          newContent = content.slice(0, cursorPosition) + "@" + lastUserNick + " " + content.slice(cursorPosition);
         }
-      }
 
-      // 更新输入框内容
-      editor.value.innerText = newContent;
+        editor.innerText = newContent;
 
-      // 设置新的光标位置
-      const newRange = document.createRange();
-      const newSelection = window.getSelection();
-      const newCursorPosition = lastAtIndex + lastUserNick.length + 2; // 光标位置在插入后更新
+        const newRange = document.createRange();
+        const newCursorPosition = cursorPosition + lastUserNick.length + 1; // +2 是因为 @ 和空格
 
-      // 确保光标位置有效
-      if (newCursorPosition <= newContent.length) {
-        // 确保光标位置在有效范围内
-        const textNode = editor.value.childNodes[0];
-        if (textNode) {
-          newRange.setStart(textNode, newCursorPosition);
+        if (newCursorPosition <= newContent.length) {
+          const textNode = editor.childNodes[0];
+          if (textNode) {
+            newRange.setStart(textNode, newCursorPosition);
+            newRange.collapse(true);
+            selection.removeAllRanges();
+            selection.addRange(newRange);
+          }
+        }
+      } else {
+        // 如果光标丢失，使用上次记录的位置
+        const content = editor.innerText;
+        if (lastCursorPosition !== null && lastCursorPosition <= content.length) {
+          // 在光标丢失的位置插入 @ 符号和用户昵称
+          const newContent = content.slice(0, lastCursorPosition) + "@" + lastUserNick + " " + content.slice(lastCursorPosition);
+          editor.innerText = newContent;
+
+          const newRange = document.createRange();
+          newRange.setStart(editor.childNodes[0], lastCursorPosition + lastUserNick.length + 1); // +2 是因为 @ 和空格
           newRange.collapse(true);
-          newSelection.removeAllRanges();
-          newSelection.addRange(newRange);
+          selection.removeAllRanges();
+          selection.addRange(newRange);
         }
       }
-    }
 
-    isInserting = false; // 重置标志位
+      isInserting = false;
+    }
   }
 );
+
+
+
+
+
+
 
 const editor = ref(null);
 const handlePaste = (event) => {
@@ -451,7 +454,7 @@ watch(
       // callListArr.value = [];
       chatStore.clearCallListArr();
       if (newText.thirdType == 1) {
-        groupUserList.value = []
+        groupUserList.value = [];
         groupUserList.value = await getGroupUserByGroupId(newText.thirdID);
       }
     }
