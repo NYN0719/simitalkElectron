@@ -446,6 +446,7 @@ watch(
 watch(
   () => nowSession.value,
   async (newText) => {
+    props.groupDetail.groupType = true
     if (newText.thirdType && props.groupDetail.groupType) {
       editor.value.innerHTML = "";
       editor.value.focus();
