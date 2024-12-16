@@ -619,7 +619,7 @@ const videoQutoItem = computed(() => {
               <el-image
                 v-if="chatItem.localUrl || chatItem.picOriginalURL"
                 style="width: 200px; height: 200px"
-                :src="chatItem.localUrl?`file://${chatItem.localUrl}`:chatItem.picOriginalURL"
+                :src="chatItem.localUrl && chatItem.picOriginalURL?`file://${chatItem.localUrl}`:chatItem.picOriginalURL"
                 class="content-img"
                 fit="cover"
                 :lazy="true"
@@ -640,15 +640,14 @@ const videoQutoItem = computed(() => {
               <!-- <video
                 :src="chatItem.fileURL"
                 class="content-video"
-                
               ></video> -->
               <img
                 v-if="chatItem.videoImageUrl"
                 :src="`file://${chatItem.videoImageUrl}`"
-                alt=""
+                alt="加载失败"
                 style="width: 100%; height: 100%"
               />
-              <video v-else :src="chatItem.fileURL" style="width: 100%; height: 100%"></video>
+              <!-- <video v-if="!chatItem.videoImageUrl" :src="chatItem.fileURL" style="width: 100%; height: 100%"></video> -->
               <div
                 class="playClass"
                 v-if="chatItem.fileState == 1"
