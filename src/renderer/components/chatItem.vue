@@ -27,9 +27,9 @@ import { useOnline } from "@vueuse/core";
 const online = useOnline();
 const colors = [
   { color: "#f56c6c", percentage: 25 },
-  { color: "#e6a23c", percentage: 50 },
-  { color: "#5cb87a", percentage: 75 },
-  { color: "#1989fa", percentage: 100 },
+  { color: "#f56c6c", percentage: 50 },
+  { color: "#f56c6c", percentage: 75 },
+  { color: "#f56c6c", percentage: 100 },
 ];
 const isShowTime = ref(false);
 const timeout = 2 * 60 * 1000;
