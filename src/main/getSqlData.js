@@ -135,7 +135,6 @@ const getChat = async (event, { thirdID: friendID, netChange }) => {
 function modifyGroupItem(item) {
   const { userInfo } = getState()
   if (item.senderID === userInfo.id) {
-    console.log('userInfo', JSON.stringify(userInfo))
     item.avatar = userInfo.userHeadUrl
     item.nickName = userInfo.userName
   } else {
