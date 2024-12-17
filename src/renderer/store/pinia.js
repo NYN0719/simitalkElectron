@@ -42,7 +42,7 @@ export const useChatStore = defineStore({
   getters: {
     unreadNumber() {
       return this.sessionList.reduce((acc, cur) => {
-        if (cur.disturbSetting != 1) {
+        if (cur.disturbSetting != 1 && cur.sessionPic) {
           return acc + cur.unreadNum; // 只有在不等于 1 时才累加
         }
         return acc;
@@ -68,6 +68,7 @@ export const useChatStore = defineStore({
           }
         }
       });
+      console.log(list,'123321')
       this.sessionList = list;
     },
     //
@@ -79,7 +80,6 @@ export const useChatStore = defineStore({
         netChange = true;
         this.sessionStateSet.delete(thirdID);
       }
-
       // 私聊
       if (thirdType === 0) {
         // 获取聊天记录
