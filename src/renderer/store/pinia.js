@@ -68,7 +68,6 @@ export const useChatStore = defineStore({
           }
         }
       });
-      console.log(list,'123321')
       this.sessionList = list;
     },
     //

@@ -22,7 +22,6 @@ const scrollToBottom = () => {
 const nowSessionWatcher = watch(
   () => nowSession.value.thirdID,
   async (newValue) => {
-    console.log(newValue, '我进来啦');
     await nextTick();
     timeoutId = setTimeout(() => {
       scrollToBottom();
