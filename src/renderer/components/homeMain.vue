@@ -24,6 +24,7 @@ import {
 } from "@/common/utils/ipcRendererEvents.js";
 import useBlack from "@/hook/useBlack";
 import { useOnline } from "@vueuse/core";
+import { fa } from "element-plus/es/locale/index.mjs";
 const online = useOnline();
 const chatStore = useChatStore();
 const { addblack } = useBlack();
@@ -62,6 +63,7 @@ watch(online, () => {
   }
 });
 watch(nowSession, async (newValue, oldValue) => {
+  moredrawer.value = false
   forwardSessionContent.value = {};
   if (JSON.stringify(newValue) === "{}") {
     return false;
