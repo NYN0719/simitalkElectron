@@ -384,7 +384,7 @@ const continueFile = (isUpload) => {
           在文件夹中显示
         </li>
         <li @click="deleteChatDialogVisible = true">删除</li>
-        <li
+        <!-- <li
           @click="pauseFile(chatItemObj.isUpload)"
           v-if="
             chatItemObj.msgType == 5 &&
@@ -399,7 +399,7 @@ const continueFile = (isUpload) => {
           v-if="chatItemObj.msgType == 5 && chatItemObj.fileState == 2"
         >
           继续
-        </li>
+        </li> -->
       </ul>
 
       <canvas ref="canvas" style="display: none"></canvas>
