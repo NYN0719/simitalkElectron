@@ -447,6 +447,9 @@ watch(
   () => nowSession.value,
   async (newText) => {
     props.groupDetail.groupType = true
+    if (!editor.value) {
+      return; // 退出函数，避免后续代码执行
+    }
     if (newText.thirdType && props.groupDetail.groupType) {
       editor.value.innerHTML = "";
       editor.value.focus();
