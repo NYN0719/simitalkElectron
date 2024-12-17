@@ -617,13 +617,13 @@ const videoQutoItem = computed(() => {
               "
             >
               <el-image
-                v-if="chatItem.localUrl || chatItem.picOriginalURL"
+                v-if="chatItem.localUrl"
                 style="width: 200px; height: 200px"
-                :src="chatItem.localUrl && chatItem.picOriginalURL?`file://${chatItem.localUrl}`:chatItem.picOriginalURL"
+                :src="`file://${chatItem.localUrl}`"
                 class="content-img"
                 fit="cover"
                 :lazy="true"
-                :preview-src-list="[chatItem.localUrl?`file://${chatItem.localUrl}`:chatItem.picOriginalURL]"
+                :preview-src-list="[`file://${chatItem.localUrl}`]"
                 :hide-on-click-modal="true"
                 @error="handleImageError"
                 @load="handleImageError"

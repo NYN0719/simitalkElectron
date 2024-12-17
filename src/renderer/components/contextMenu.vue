@@ -96,6 +96,53 @@ const  copyImageFromPath = async(localUrl) => {
       $message.error("图片复制失败: " + err.message);
     });
 };
+// const copyImageFromPath = (imagePath) => {
+//   // 确保路径是有效的
+//   if (!imagePath) {
+//     $message.error("无效的图片路径");
+//     return;
+//   }
+//   // 使用 clipboard API 复制图片
+//   try {
+//     const image = new Image();
+//     image.src =  `file://${imagePath}`;
+
+//     // 创建一个 canvas 元素
+//     const canvas = document.createElement("canvas");
+//     const context = canvas.getContext("2d");
+
+//     // 当图片加载完成后，将其绘制到 canvas 上
+//     image.onload = () => {
+//       canvas.width = image.width;
+//       canvas.height = image.height;
+//       context.drawImage(image, 0, 0);
+
+//       // 将 canvas 转换为 Blob
+//       canvas.toBlob((blob) => {
+//         if (blob) {
+//           const item = new ClipboardItem({ "image/png": blob });
+//           navigator.clipboard
+//             .write([item])
+//             .then(() => {
+//               $message.success("图片复制成功");
+//             })
+//             .catch((err) => {
+//               $message.error("图片复制失败: " + err.message);
+//             });
+//         }
+//       }, "image/png");
+//     };
+
+//     // 处理图片加载错误
+//     image.onerror = () => {
+//       $message.error("加载图片失败");
+//     };
+//   } catch (error) {
+//     $message.error("复制图片时发生错误: " + error.message);
+//   }
+// };
+
+
 const forward = () => {
   if (chatItemObj.value.msgType == 5 && chatItemObj.value.fileState !== 1) {
     $message.error("请下载后在转发");

@@ -61,8 +61,8 @@ async function sendQuoteMessage(data) {
             clientMessageContent: aesEncrypt(data.msgID, data.msgContent),
             cryptoVersion: 1,//加密版本
             quoteData: data.messageBody.quoteData,
-            callIdList:JSON.parse(data.messageBody.callIdList),
-            callNameList:JSON.parse(data.messageBody.callNameList)
+            callIdList:JSON.parse(data.messageBody.callIdList  || '[]'),
+            callNameList:JSON.parse(data.messageBody.callNameList || '[]')
 
         },
         objectType: 1,
@@ -134,8 +134,8 @@ async function insertChart(data) {
         msgTime: timestamp,
         msgContent: JSON.stringify({
             text: data.msgContent,
-            quoteData: JSON.parse(data.messageBody.quoteData),
-            callIdList:JSON.parse(data.messageBody.callIdList),
+            quoteData: JSON.parse(data.messageBody.quoteData || '[]'),
+            callIdList:JSON.parse(data.messageBody.callIdList || '[]'),
         }),
     }
 
