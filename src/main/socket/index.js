@@ -6,6 +6,7 @@ import { OBJECTTYPE } from '../constant'
 import { sendRefreshToken, notifyRenderer } from '../ipcMainEvents'
 import changeMsgState from '../handleMessage/changeMsgState'
 import MessageQueue from './messageQueue'
+import {fileSliceDownloaderArray} from'../ipcMain/ipcMainFile'
 const WebSocket = require('ws')
 
 const url = import.meta.env.VITE_SOCKET_URL
