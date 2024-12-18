@@ -81,7 +81,23 @@ function createWindow() {
   globalShortcut.register("CommandOrControl+Shift+i", function () {
     mainWindow.webContents.openDevTools();
   });
+  // 初始化缩放级别
+  let zoomLevel = 0; // 0 表示 100%
+  const minZoomLevel = -0.5; // 设置最小缩放级别（-2 表示 50%）
 
+  // 注册全局快捷键放大
+  globalShortcut.register('CommandOrControl+=', () => {
+    zoomLevel += 0.5; // 每次放大 50%
+    mainWindow.webContents.setZoomLevel(zoomLevel);
+  });
+
+  // 注册全局快捷键缩小
+  globalShortcut.register('CommandOrControl+-', () => {
+    if (zoomLevel > minZoomLevel) { // 检查是否超过最小缩放级别
+      zoomLevel -= 0.5; // 每次缩小 50%
+      mainWindow.webContents.setZoomLevel(zoomLevel);
+    }
+  });
   return mainWindow;
 }
 

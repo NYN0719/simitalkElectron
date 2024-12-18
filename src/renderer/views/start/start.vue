@@ -130,7 +130,10 @@ const onLogin = async () => {
       $message.error("请输入密码");
       return;
     }
-    
+    // 防止重复点击
+    if (loading.value) {
+      return; // 如果正在加载，直接返回
+    }
     loading.value = true;
     const reData = {
       userName: displacementEncrypt(String(loginUsername.value)),
