@@ -5,7 +5,7 @@ import { handleReadCallback } from '../socket/readCallback'
 import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 async function handleTextMessage(msgItem) {
-  console.log(msgItem,'---msgItem----12312312')
+  // console.log(msgItem,'---msgItem----12312312')
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
   let msgContent = '';

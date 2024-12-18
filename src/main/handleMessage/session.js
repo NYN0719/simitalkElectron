@@ -59,9 +59,12 @@ async function setSession(item, length) {
     // 如果不存在会话对象，插入新会话信息到表中
     if (newItem.chartType === 1) {
       const groupInfo = await getGroupInfo(newItem.groupId)
+      if(groupInfo){
+        sessionPic = groupInfo.groupHeadUrl
+        sessionName = groupInfo.groupName
+      }
 
-      sessionPic = groupInfo.groupHeadUrl
-      sessionName = groupInfo.groupName
+    
       if (userId === newItem.sendUserId) {
         isAddUnreadNum = false
       }
