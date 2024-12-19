@@ -277,7 +277,15 @@ const playvoice = () => {
 };
 const parsedData = computed(() => {
   try {
-    return JSON.parse(props.chatItem.msgContent);
+    const data = JSON.parse(props.chatItem.msgContent);
+    // 判断 messageType 是否为 25，并进行替换
+    if (data.quoteData?.messageType === 25) {
+      data.text = data.text.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
+    }else{
+      data.text = data.text.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
+    }
+    console.log(data,'11111')
+    return data;
   } catch (e) {
     return props.chatItem.msgContent;
   }
@@ -1238,21 +1246,21 @@ const videoQutoItem = computed(() => {
             v-else-if="parsedData.quoteData?.messageType == 25"
           >
             <!-- {{ parsedData.quoteData }} -->
-            <div v-if="nowSession.thirdType == 0">
+            <!-- <div v-if="nowSession.thirdType == 0">
               {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
             </div>
             <div v-else>
               {{
                 `${chatItem.quotedMsgInfo?.userNick}： `
               }}
-            </div>
+            </div> -->
             <div class="qutaQuatText">
               <pre
                 v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
                 style="white-space: normal"
                 @click="openQuat(parsedData.quoteData.text)"
               >
-                {{ parsedData.quoteData.text }}
+              {{nowSession.thirdType == 0? parsedData.quoteData?.user.name || chatItem.nickName:chatItem.quotedMsgInfo?.userNick }}: {{ parsedData.quoteData.text }}
               </pre>
               <p v-else>{{ chatItem.qutamsg }}</p>
             </div>
