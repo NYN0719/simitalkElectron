@@ -284,7 +284,6 @@ const parsedData = computed(() => {
     }else{
       data.text = data.text.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
     }
-    console.log(data,'11111')
     return data;
   } catch (e) {
     return props.chatItem.msgContent;

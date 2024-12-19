@@ -615,14 +615,13 @@ const userInfo = ref({});
 const groupUserList = ref([]);
 const fetchUserInfo = async () => {
   try {
-    const userInfo = await getUserInfo(); // 获取用户信息
+     userInfo.value = await getUserInfo(); // 获取用户信息
     const localData = await getGroupUserByGroupId(nowSession.value.thirdID);
-    console.log(localData)
     if (localData.length>0) {
       groupUserList.value = localData;
     } else {
       const data = await useAsyncData("groupGroupInfo", {
-        userId: userInfo.id,
+        userId: userInfo.value.id,
         groupId: nowSession.value.thirdID,
       });
       if (data.resultCode != 200) return;
@@ -690,7 +689,9 @@ const filteredUserList = computed(() => {
   // }
 
   // 检查 userInfo.value.id 是否在 groupUserId 中
+  console.log(props.groupDetail.groupUserId,userInfo.value.id,'123321')
   if (props.groupDetail.groupUserId === userInfo.value.id) {
+
     // 如果是组长，推入所有用户数据到数组的第一项
     sortedList.unshift({
       userHeadUrl:
@@ -702,6 +703,7 @@ const filteredUserList = computed(() => {
   }
 
   // 返回排序后的列表
+
   return sortedList;
 });
 
