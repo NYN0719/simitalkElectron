@@ -45,9 +45,11 @@ export default class FileSliceUploader {
     async start(data) {
         try {
             this.fileData = data.fileData
+            console.log('this.fileData',this.fileData)
             //获取当前时间戳
             const timestamp = new Date().getTime();
-            const result = await createChatFileMultipartUpload({ fileName: timestamp })
+            const result = await createChatFileMultipartUpload({ fileName: `${timestamp}.${this.fileData.messageBody.fileSuffix}`})
+            console.log('result',result)
             if (result.resultCode == 200) {
                 const { uploadId, fileName } = result.content
                 this.fileData.messageBody.uploadId = uploadId;
@@ -95,6 +97,7 @@ export default class FileSliceUploader {
                 { uploadId: this.uploadId, fileName: this.taskFileName, partInfoList: JSON.stringify(this.partInfoList) }
             )
             if (result.resultCode == 200) {
+                console.log('---result---',result)
                 console.log('所有切片上传完成,并且提交成功', this.fileData)
                 this.fileData.messageBody.fileUrl = result.content.url;
                 this.fileData.messageBody.fileUrlCdn = result.content.url;
