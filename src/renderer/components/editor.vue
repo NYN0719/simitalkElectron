@@ -104,10 +104,19 @@ watch(
         // 插入用户昵称
         if (content.slice(cursorPosition - 1, cursorPosition) === "@") {
           // 如果光标前面已经有 @，则只插入用户昵称
-          newContent = content.slice(0, cursorPosition) + lastUserNick + " " + content.slice(cursorPosition);
+          newContent =
+            content.slice(0, cursorPosition) +
+            lastUserNick +
+            " " +
+            content.slice(cursorPosition);
         } else {
           // 否则插入 @ 符号和用户昵称
-          newContent = content.slice(0, cursorPosition) + "@" + lastUserNick + " " + content.slice(cursorPosition);
+          newContent =
+            content.slice(0, cursorPosition) +
+            "@" +
+            lastUserNick +
+            " " +
+            content.slice(cursorPosition);
         }
 
         editor.innerText = newContent;
@@ -127,13 +136,24 @@ watch(
       } else {
         // 如果光标丢失，使用上次记录的位置
         const content = editor.innerText;
-        if (lastCursorPosition !== null && lastCursorPosition <= content.length) {
+        if (
+          lastCursorPosition !== null &&
+          lastCursorPosition <= content.length
+        ) {
           // 在光标丢失的位置插入 @ 符号和用户昵称
-          const newContent = content.slice(0, lastCursorPosition) + "@" + lastUserNick + " " + content.slice(lastCursorPosition);
+          const newContent =
+            content.slice(0, lastCursorPosition) +
+            "@" +
+            lastUserNick +
+            " " +
+            content.slice(lastCursorPosition);
           editor.innerText = newContent;
 
           const newRange = document.createRange();
-          newRange.setStart(editor.childNodes[0], lastCursorPosition + lastUserNick.length + 1); // +2 是因为 @ 和空格
+          newRange.setStart(
+            editor.childNodes[0],
+            lastCursorPosition + lastUserNick.length + 1
+          ); // +2 是因为 @ 和空格
           newRange.collapse(true);
           selection.removeAllRanges();
           selection.addRange(newRange);
@@ -144,12 +164,6 @@ watch(
     }
   }
 );
-
-
-
-
-
-
 
 const editor = ref(null);
 const handlePaste = (event) => {
@@ -447,7 +461,8 @@ watch(
 watch(
   () => nowSession.value,
   async (newText) => {
-    props.groupDetail.groupType = true
+    console.log("我进来啦");
+    props.groupDetail.groupType = true;
     if (!editor.value) {
       return; // 退出函数，避免后续代码执行
     }
@@ -459,16 +474,7 @@ watch(
       // callListArr.value = [];
       chatStore.clearCallListArr();
       if (newText.thirdType == 1) {
-        groupUserList.value = [];
-        groupUserList.value = await getGroupUserByGroupId(newText.thirdID)
-        if(groupUserList.value.length == 0){
-          const userInfo = await getUserInfo();
-          const data =  await useAsyncData("groupGroupInfo", {
-            userId: userInfo.id,
-            groupId: newText.thirdID,
-          })
-          groupUserList.value = data.content.groupInfo.userList
-        }
+        fetchUserInfo();
       }
     }
   }
@@ -536,7 +542,7 @@ const parsedData = computed(() => {
       return data; // 返回处理后的数据
     }
     // 如果 msgType 不是 25，返回原始对象
-    return quoteObj.value; 
+    return quoteObj.value;
   } catch (e) {
     return quoteObj.value; // 返回原始对象以防解析失败
   }
@@ -608,12 +614,26 @@ const selectPerson = (item) => {
 const userInfo = ref({});
 const groupUserList = ref([]);
 const fetchUserInfo = async () => {
-  userInfo.value = await getUserInfo(); // 获取用户信息
-  if (nowSession.value.thirdType == 1) {
-    groupUserList.value = await getGroupUserByGroupId(nowSession.value.thirdID);
+  try {
+    const userInfo = await getUserInfo(); // 获取用户信息
+    const localData = await getGroupUserByGroupId(nowSession.value.thirdID);
+    console.log(localData)
+    if (localData.length>0) {
+      groupUserList.value = localData;
+    } else {
+      const data = await useAsyncData("groupGroupInfo", {
+        userId: userInfo.id,
+        groupId: nowSession.value.thirdID,
+      });
+      if (data.resultCode != 200) return;
+      groupUserList.value = data.content?.groupInfo.userList || [];
+    }
+  } catch (error) {
+    console.error("Error fetching user info:", error);
+    // 这里可以添加更多的错误处理逻辑
   }
 };
-fetchUserInfo();
+ fetchUserInfo()
 const filteredUserList = computed(() => {
   // 过滤用户列表
   const filteredList = groupUserList.value.filter((item) => {
@@ -906,7 +926,7 @@ function getOrder(name) {
     <div class="emoji-shadow" v-if="emojiDisabled" @click="closeEmoji"></div>
     <!-- @人的样式 -->
     <el-dialog
-      v-if="showSuggestions && filteredUserList.length>0"
+      v-if="showSuggestions"
       v-model="showSuggestions"
       style="width: 400px; border-radius: 10px"
       class="send-file-dialog"
