@@ -520,13 +520,19 @@ const delQute = async () => {
 };
 const parsedData = computed(() => {
   try {
-    if (quoteObj.value?.msgType == 25) {
-      return JSON.parse(quoteObj.value?.msgContent);
+    if (quoteObj.value?.msgType === 25) {
+      const data = JSON.parse(quoteObj.value?.msgContent);
+      // 先替换 *\n 为 ''
+      data.text = data.text.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
+      return data; // 返回处理后的数据
     }
+    // 如果 msgType 不是 25，返回原始对象
+    return quoteObj.value; 
   } catch (e) {
-    return quoteObj.value;
+    return quoteObj.value; // 返回原始对象以防解析失败
   }
 });
+
 const handleDragOver = (event) => {
   // 可以在这里添加一些样式来指示可以放置文件
 };
