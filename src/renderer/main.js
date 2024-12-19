@@ -1,6 +1,10 @@
 import { createApp } from 'vue'
 import ElementPlus from 'element-plus'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+import 'vue-virtual-scroller/dist/vue-virtual-scroller.css'
+import VirtualScroller from 'vue-virtual-scroller'
+
+
 // 全局样式
 import '@/common/styles/frame.less'
 import 'element-plus/dist/index.css'
@@ -26,6 +30,7 @@ app.use(ElementPlus, {
 	locale: zhCn,
 })
 // +
+app.use(VirtualScroller)
 app.use(router)
 app.use(createPinia())
 app.mount('#app')
