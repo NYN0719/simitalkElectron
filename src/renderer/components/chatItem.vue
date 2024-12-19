@@ -1037,7 +1037,7 @@ const videoQutoItem = computed(() => {
           <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
             <div @click="openQuat(chatItem.qutamsg)">
               <pre style="white-space: normal">{{
-                `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
+                `${chatItem.quotedMsgInfo?.userNick  || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
               }}</pre>
             </div>
           </div>
@@ -1132,7 +1132,7 @@ const videoQutoItem = computed(() => {
             v-else-if="parsedData.quoteData?.messageType == 1"
           >
             <div>
-              {{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}： ` }}
+              {{ `${chatItem.quotedMsgInfo?.userNick  || parsedData.quoteData?.user.name}： ` }}
             </div>
             <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
               <el-image
@@ -1158,7 +1158,7 @@ const videoQutoItem = computed(() => {
             v-else-if="parsedData.quoteData?.messageType == 13"
           >
             <div>
-              {{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}： ` }}
+              {{ `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.name}： ` }}
             </div>
             <div
               v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"

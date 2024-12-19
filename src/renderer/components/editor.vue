@@ -9,6 +9,7 @@ import { formatBytes, formatString } from "@/common/utils";
 import base64ToFile from "@/common/utils/base64ToFile";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import emojiList from "@/common/utils/emoji";
+import { useAsyncData } from "@/api";
 import { getUserInfo } from "@/store";
 import { initAgora } from "@/common/utils/basicEngagement";
 import useQuote from "@/hook/useQuote.js";
@@ -459,7 +460,15 @@ watch(
       chatStore.clearCallListArr();
       if (newText.thirdType == 1) {
         groupUserList.value = [];
-        groupUserList.value = await getGroupUserByGroupId(newText.thirdID);
+        groupUserList.value = await getGroupUserByGroupId(newText.thirdID)
+        if(groupUserList.value.length == 0){
+          const userInfo = await getUserInfo();
+          const data =  await useAsyncData("groupGroupInfo", {
+            userId: userInfo.id,
+            groupId: newText.thirdID,
+          })
+          groupUserList.value = data.content.groupInfo.userList
+        }
       }
     }
   }
@@ -897,7 +906,7 @@ function getOrder(name) {
     <div class="emoji-shadow" v-if="emojiDisabled" @click="closeEmoji"></div>
     <!-- @人的样式 -->
     <el-dialog
-      v-if="showSuggestions"
+      v-if="showSuggestions && filteredUserList.length>0"
       v-model="showSuggestions"
       style="width: 400px; border-radius: 10px"
       class="send-file-dialog"

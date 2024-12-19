@@ -19,7 +19,7 @@ let isConnnecting = false;
 let messageQueue = new MessageQueue()
 // 检查连接状态的函数
 function isWebSocketConnected() {
-	return ws && ws.readyState === WebSocket.OPEN
+	return ws && ws.readyState === ws.OPEN
 }
 
 function refreshToken(time) {
