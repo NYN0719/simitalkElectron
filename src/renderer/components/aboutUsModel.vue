@@ -50,7 +50,7 @@ const copyInfo = () => {
         CPU: ${systemInfo.value.architecture}
         系统版本: ${systemInfo.value.release}
         系统语言: ${systemInfo.value.language}
-        当前App版本: 3.2.3 Beta (5)
+        当前App版本: 3.2.3 Beta (6)
         网络信息：${systemInfo.value.network && systemInfo.value.network.length > 0 ? systemInfo.value.network[0].type : "无网络信息"}
         分辨率: ${systemInfo.value.displays.map((item) => `(${item.size.width}x${item.size.height}/${item.label || "内置显示屏"})`).join(", ")}
       `;
@@ -92,7 +92,7 @@ onMounted(() => {
         <div class="versionMsg">
           <p class="versionMsg-title">SimiTalk</p>
           <p class="versionMsg-version">
-            V{{ version }} Beta (5)
+            V{{ version }} Beta (6)
             <span v-if="nodeEnvTitle"> {{ nodeEnvTitle }}</span>
           </p>
         </div>
@@ -141,7 +141,7 @@ onMounted(() => {
       </div>
       <div class="userSystemClass">
         <div class="userSystemClass-title">当前App版本:</div>
-        <div class="userSystemClass-msg">3.2.3 Beta (5)</div>
+        <div class="userSystemClass-msg">3.2.3 Beta (6)</div>
       </div>
       <div class="userSystemClass">
         <div class="userSystemClass-title">网络信息:</div>
