@@ -6,7 +6,6 @@ import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
 import { getState } from './ele-store'
 import { getGroupUserAll } from './ipcMain/ipcMainGroupUser'
 import { fileSliceUploaderArray, fileSliceDownloaderArray } from './ipcMain/ipcMainFile'
-import { timestamp } from '@vueuse/core'
 
 function modifyChatItem(item, nowSession) {
   const { userInfo } = getState()

@@ -273,7 +273,8 @@ async function getMultipleDataFromTable(
   value1,
   conditionList
 ) {
-  try {
+  // 使用提供的表格名、键名和值执行SQL查询
+  return new Promise((resolve, reject) => {
     const values = [value1];
     let sql = `SELECT * FROM ${tableName} WHERE ${key1} = ?`;
     for (let i = 0; i < conditionList.length; i++) {
@@ -281,24 +282,19 @@ async function getMultipleDataFromTable(
       sql += ` AND ${key} = ?`;
       values.push(value);
     }
-    // 使用提供的表格名、键名和值执行SQL查询
-    const rows = await new Promise((resolve, reject) => {
-      db.all(sql, values, (err, rows) => {
-        if (err) {
-          // 查询出错时，拒绝Promise
-          reject(err);
-        } else {
-          // 查询成功时，解决Promise
-          resolve(rows);
-        }
-      });
+    console.log('getMultipleDataFromTable sql', sql)
+    console.log('values', values)
+    db.all(sql, values, (err, rows) => {
+      if (err) {
+        // 查询出错时，拒绝Promise
+        reject(err);
+      } else {
+        // 查询成功时，解决Promise
+        resolve(rows);
+      }
     });
-    return rows;
-  } catch (err) {
-    // 捕获可能的错误并进行处理
-    console.error("Error in getDataFromTable:", err.message);
-    throw err;
-  }
+  });
+
 }
 
 /**

@@ -1,6 +1,8 @@
 // store.js
 import { defineStore } from "pinia";
 import { getChat, getGroupChat } from "@/common/utils/ipcRender/ipcRenderChat";
+import eventBus from '@/common/utils/eventBus';
+
 
 export const useChatStore = defineStore({
   id: "SimiTalk",
@@ -70,11 +72,6 @@ export const useChatStore = defineStore({
       });
       this.sessionList = list;
     },
-    //
-    async mergeChatList() {
-      const { thirdID, thirdType } = this.nowSession;
-
-    },
     async setChatList(data) {
       const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
       if (data.thirdID === thirdID) {
@@ -141,10 +138,39 @@ export const useChatStore = defineStore({
           });
           this.chatList = [...list, ...this.chatList];
           console.log('this.chatList', this.chatList)
+          if (data.isFirst) {
+            eventBus.emit('scrollToBottomNext')
+          }
         }
         return list
       }
     },
+    pushDataChat(data) {
+      const { thirdID, msgData, isSelf } = data
+      if (this.nowSession.thirdID === thirdID) {
+        console.log('msgData', msgData)
+        this.chatList.push(msgData)
+        if (isSelf) {
+          eventBus.emit('scrollToBottom')
+        }
+        console.log('this.chatList', this.chatList)
+      }
+    },
+
+    updateDataChat(data) {
+      const { thirdID, clientMsgID, ...otherData } = data
+      if (this.nowSession.thirdID === thirdID) {
+        this.chatList = this.chatList.map(item => {
+          if (item.clientMsgID === clientMsgID) {
+            return { ...item, ...otherData }
+          }
+          return item
+        })
+      }
+      console.log('updateDataChat this.chatList', this.chatList)
+    },
+
+
     setNowSession(item) {
       this.nowSession = item;
     },

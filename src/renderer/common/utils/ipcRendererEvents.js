@@ -10,6 +10,7 @@ import { ElMessageBox } from "element-plus";
 import { getFriendReq, getFriendList } from "@/api/addressBook"
 import './ipcRender/ipcRenderGroupUser'
 import './ipcRender/ipcRenderImg'
+import './ipcRender/ipcRenderChat'
 
 
 ipcRenderer.on("getGroupInfo", async (event, data) => {
@@ -35,10 +36,7 @@ ipcRenderer.on("notifyRendererSession", (event, data) => {
   chatStore.setSessionList(data);
 });
 
-ipcRenderer.on("renderChatPage", async (event, data) => {
-  const chatStore = useChatStore();
-  chatStore.setChatList({ thirdID: data.targetID });
-});
+
 
 ipcRenderer.on("refreshToken", async () => {
   // 发送请求刷新访问令牌
@@ -76,7 +74,6 @@ ipcRenderer.on("other-device-login", () => {
 });
 
 function sendMessage(data) {
-  console.log(data,'123231')
   let sendData;
   switch (data.messageType) {
     case 15:

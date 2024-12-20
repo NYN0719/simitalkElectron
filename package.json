@@ -46,6 +46,7 @@
     "js-web-screen-shot": "^1.9.9-rc.20",
     "mime": "^4.0.4",
     "mime-types": "^2.1.35",
+    "mitt": "^3.0.1",
     "moment": "^2.30.1",
     "p-limit": "^6.1.0",
     "pinia": "^2.1.7",

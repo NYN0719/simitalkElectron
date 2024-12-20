@@ -16,7 +16,7 @@ async function changeMsgState(msgItem) {
     const messageId = msgItem.messageId
     try {
       await updateChatToTable(targetId, { clientMsgID: clientMessageId, serverMsgID: messageId, msgState: 2 })
-      notifyRenderer('renderChatPage', { targetID: targetId })
+      notifyRenderer('updateDataChat', { thirdID: targetId, clientMsgID:clientMessageId, msgState: 2 })
     } catch (error) {
       console.log('updateChatToTable error')
     }
@@ -27,7 +27,9 @@ async function changeMsgState(msgItem) {
     const messageId = msgItem.messageId
     try {
       await updateGroupChatToTable(targetId, { clientMsgID: clientMessageId, serverMsgID: messageId, msgState: 2 })
-      notifyRenderer('renderChatPage', { targetID: targetId })
+      // notifyRenderer('renderChatPage', { targetID: targetId })
+      notifyRenderer('updateDataChat', { thirdID: targetId, clientMsgID:clientMessageId, msgState: 2 })
+
     } catch (error) {
       console.log('updateGroupChatToTable error')
     }

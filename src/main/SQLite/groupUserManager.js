@@ -1,4 +1,4 @@
-import { createTable, insertOrReplaceToTable, getMultipleDataFromTable,getDataFromTable } from './SQLiteUtils'
+import { createTable, insertOrReplaceToTable, getMultipleDataFromTable, getDataFromTable } from './SQLiteUtils'
 function groupUserTableName() {
   return `groupUserTable`
 }
@@ -49,16 +49,9 @@ async function insertOrReplaceGroupUserToTable(data) {
  * @returns {Promise} 返回一个Promise对象，成功时携带从表中获取的数据。
  */
 function getGroupUserFromTable(userId, groupId) {
-  return new Promise((resolve, reject) => {
-    const conditionList = [{ key: 'groupId', value: groupId }]
-    getMultipleDataFromTable(groupUserTableName(), 'userId', userId, conditionList)
-      .then((data) => {
-        resolve(data)
-      })
-      .catch((error) => {
-        reject(error)
-      })
-  })
+  const conditionList = [{ key: 'groupId', value: groupId }]
+  return getMultipleDataFromTable(groupUserTableName(), 'userId', userId, conditionList)
+
 }
 
 function getGroupUserByGroupId(groupId) {

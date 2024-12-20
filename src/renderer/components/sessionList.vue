@@ -50,7 +50,7 @@ const selectSession = async (items) => {
         chatStore.setNowGroup(nowGroup);
       }
       emit("getList");
-      chatStore.setChatList({ thirdID: items.thirdID });
+      chatStore.setChatList({ thirdID: items.thirdID, isFirst: true });
       // chatStore.clearsessionCallIds(items.thirdID);
     }
   }

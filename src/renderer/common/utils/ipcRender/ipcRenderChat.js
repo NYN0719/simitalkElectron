@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:40:45
- * @LastEditTime: 2024-12-05 11:11:22
+ * @LastEditTime: 2024-12-20 17:46:23
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender/ipcRenderChat.js
@@ -10,6 +10,8 @@
 //聊天室相关 ipc
 
 const { ipcRenderer } = window.electron;
+import { useChatStore } from "@/store/pinia";
+
 
 
 /**
@@ -46,3 +48,27 @@ export function insertChat(data) {
 export function insertChatSync(data) {
     ipcRenderer.invoke("insertChatSync", data);
 }
+
+
+ipcRenderer.on("renderChatPage", async (event, data) => {
+    const chatStore = useChatStore();
+    chatStore.setChatList({ thirdID: data.targetID });
+});
+
+
+ipcRenderer.on('pushDataChatSelf', async (event, data) => {
+    const chatStore = useChatStore();
+    chatStore.pushDataChat({ ...data, isSelf: true })
+})
+ipcRenderer.on('pushDataChatOther', (event, data) => {
+    const chatStore = useChatStore();
+    chatStore.pushDataChat({ ...data, isSelf: true })
+})
+
+ipcRenderer.on('updateDataChat', async (event, data) => {
+    const chatStore = useChatStore();
+    chatStore.updateDataChat(data)
+})
+
+
+

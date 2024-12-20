@@ -11,7 +11,7 @@ import {
   insertGroupChatToTable,
 } from "../SQLite/groupChatSQLiteManager";
 import { updateSessionToTableMain } from "../handleMessage/session";
-import { notifyRenderer } from "../ipcMainEvents";
+import { pushDataChatSelf } from "./utils.js"
 async function sendTextMsg(data) {
   const userInfo = store.get(`state.userInfo`);
   if (data.chartType === 0) {
@@ -36,7 +36,7 @@ async function sendTextMsg(data) {
     );
     if (insertChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer("renderChatPage", { targetID: data.targetID });
+      pushDataChatSelf({ msgData, thirdID: data.targetID })
     }
 
     const socketMsg = {
@@ -94,7 +94,7 @@ async function sendTextMsg(data) {
       msgContent: data.msgContent,
       // callIdList:data.messageBody.callIdList? JSON.stringify(data.messageBody?.callIdList) :[],
     };
-    if(data.messageBody){
+    if (data.messageBody) {
       msgData.callIdList = JSON.stringify(data.messageBody?.callIdList)
     }
     const insertGroupChatToTableResult = await insertGroupChatToTable(
@@ -103,7 +103,7 @@ async function sendTextMsg(data) {
     );
     if (insertGroupChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer("renderChatPage", { targetID: data.targetID });
+      pushDataChatSelf({ msgData, thirdID: data.targetID })
     }
     const socketMsg = {
       sendUserId: userInfo.id,
@@ -119,9 +119,9 @@ async function sendTextMsg(data) {
         // callIdList: data.messageBody.callIdList ? JSON.parse(data.messageBody.callIdList) : [], // 如果存在则解析，否则传递空数组
       },
     };
-    if(data.messageBody){
-      socketMsg.messageBody.callNameList = JSON.parse(data.messageBody.callNameList) 
-      socketMsg.messageBody.callIdList = JSON.parse(data.messageBody.callIdList) 
+    if (data.messageBody) {
+      socketMsg.messageBody.callNameList = JSON.parse(data.messageBody.callNameList)
+      socketMsg.messageBody.callIdList = JSON.parse(data.messageBody.callIdList)
     }
     sendMsg(socketMsg);
     const groupList = store.get(`groupList`);
@@ -200,7 +200,8 @@ async function insertPersonChart(data) {
     );
     if (insertChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer("renderChatPage", { targetID: data.targetID });
+      pushDataChatSelf({ msgData, thirdID: data.targetID })
+
     } else {
       console.log("sendTextMsg chart 插入失败");
     }
@@ -211,7 +212,6 @@ async function insertPersonChart(data) {
 
 // 插入群聊
 async function insertGroupChat(data) {
-  console.log(data,'---123123---')
   const userInfo = store.get(`state.userInfo`);
   const timestamp = new Date().getTime();
   const msgData = {
@@ -233,7 +233,8 @@ async function insertGroupChat(data) {
     );
     if (insertGroupChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer("renderChatPage", { targetID: data.targetID });
+      pushDataChatSelf({ msgData, thirdID: data.targetID })
+
     } else {
       console.log("sendTextMsg 插入group失败");
     }

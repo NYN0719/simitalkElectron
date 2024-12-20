@@ -1,8 +1,8 @@
 <!--
  * @Author: your name
  * @Date: 2024-12-20 10:39:46
- * @LastEditTime: 2024-12-20 11:23:17
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-20 16:49:33
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/components/chatList copy.vue
 -->
@@ -20,8 +20,8 @@ import {
 } from "vue";
 import { useChatStore } from "@/store/pinia";
 import chatItem from "./chatItem.vue";
-console.log("xixi");
-//绑定 scroll
+import eventBus from "../common/utils/eventBus.js";
+
 const scroller = ref(null);
 const updateParts = reactive({
   viewStartIdx: 0,
@@ -40,66 +40,36 @@ let timeoutId = null; // 用于存储 setTimeout 的 ID
 
 // 定义一个方法，将滚动条滚动到最底端
 const scrollToBottom = () => {
-  console.log("滚动到最底部");
-  scroller.value.scrollToBottom();
   console.log("scroller.value", scroller.value);
+  scroller.value.scrollToBottom();
 };
-//watch 如何监听nowSession.value.thirdID 和chatListObj.value.length 的变化
-// watch(
-//   [() => nowSession.value.thirdID, () => chatListObj.value.length],
-//   ([newThirdID, newChatListLength], [oldThirdID, oldChatListLength]) => {
-//     console.log("xixi", newThirdID, oldThirdID, newChatListLength);
-//     if (newThirdID != oldThirdID ) {
-//       scrollToBottom();
-//     }
-//   }
-// );
 
-watch(
-  () => nowSession.value.thirdID,
-  (newThirdID, oldThirdID) => {
-    console.log("newThirdID", newThirdID);
-    console.log("oldThirdID", oldThirdID);
+const scrollToBottomNext = () => {
+  nextTick(() => {
+    console.log("下一次渲染");
     setTimeout(() => {
-      if (newThirdID != oldThirdID) {
-        scrollToBottom();
-      }
-    }, 100);
-  }
-);
+      scrollToBottom();
+    },100);
+  });
+};
 
 onMounted(() => {
-  //   let virtualScroller = document.getElementById("virtualScroller");
-  //   virtualScroller
-  //     ? virtualScroller.addEventListener("scroll", handleScroll)
-  //     : "";
+  eventBus.on("scrollToBottom", scrollToBottom);
+  eventBus.on("scrollToBottomNext", scrollToBottomNext);
 });
-// onMounted(async () => {
-//   if (navInd.value === 1) {
-//     await nextTick();
-//     scroller.value.scrollToBottom();
-//   }
-// });
 
-// 清理监听器和定时器
 onBeforeUnmount(() => {
-  // chatListWatcher(); // 停止监听 chatListObj
+  eventBus.off("scrollToBottom");
+  eventBus.on("scrollToBottomNext");
 });
-const onResize = () => {
-  console.log("111");
-  // scrollToBottom();
-};
+
+const onResize = () => {};
 const onUpdate = (
   viewStartIndex,
   viewEndIndex,
   visibleStartIndex,
   visibleEndIndex
-) => {
-  // updateParts.viewStartIdx = viewStartIndex;
-  // updateParts.viewEndIdx = viewEndIndex;
-  // updateParts.visibleStartIdx = visibleStartIndex;
-  // updateParts.visibleEndIdx = visibleEndIndex;
-};
+) => {};
 const changeMessage = () => {};
 
 const handleScroll = (event) => {
