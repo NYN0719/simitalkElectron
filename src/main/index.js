@@ -191,7 +191,7 @@ if (!gotTheLock) {
   app.whenReady().then(async () => {
     app.setAboutPanelOptions({
       applicationName: "SimiTalk",
-      applicationVersion: `3.2.3 Beta5`, // 这里设置你的版本号
+      applicationVersion: `3.2.3 Beta6`, // 这里设置你的版本号
       copyright:
         "版权所有© 2025 SimiTalk.com，保留所有权利。北京隋唐史信息科技有限公司 All rights reserved.", // 这里设置你的版权信息
       version: `3.2.3`, // 这里也可以设置版本号
