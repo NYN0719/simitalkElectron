@@ -722,9 +722,9 @@ function getOrder(name) {
 //窗口可拖动
 const isDragging = ref(false);
 const startY = ref(0);
-const startHeight = ref(250); // 初始高度
-const sidebarHeight = ref(250); // 当前高度
-const minHeight = 250; // 最小高度
+const startHeight = ref(200); // 初始高度
+const sidebarHeight = ref(200); // 当前高度
+const minHeight = 200; // 最小高度
 const maxHeight = 600; // 最大高度
 
 const startDrag = (event) => {
@@ -807,7 +807,7 @@ const stopDrag = () => {
         @compositionend="handleCompositionEnd"
         @dragover.prevent="handleDragOver"
         class="editormain"
-        :style="{ height: quoteObj.ID ? (sidebarHeight-120) + 'px' : (sidebarHeight-120) + 'px' }"
+        :style="{ height: quoteObj.ID ? (sidebarHeight-120) + 'px' : (sidebarHeight-100) + 'px' }"
         @input="handleInput"
       ></div>
       <div class="quoteClass" v-if="quoteObj.clientMsgID">
@@ -1001,7 +1001,7 @@ const stopDrag = () => {
         </div>
       </div>
     </el-dialog>
-    <div class="submit">
+    <div class="submit" v-if="groupDetail?.groupType">
         <el-button type="primary" class="submit-button" @click="sendContent"
           >发送</el-button
         >
@@ -1316,7 +1316,7 @@ const stopDrag = () => {
   color: #737373;
 }
 .submit {
-  height: 50px;
+  height: 45px;
   width: 100%;
   position: absolute;
   bottom: 0px;
