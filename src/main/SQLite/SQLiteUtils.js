@@ -396,7 +396,14 @@ function getLastItemFromTable(tableName) {
   });
 }
 
-function getGroupAll(groupId) {
+// page页数, pageSize每页条数
+function getGroupAll({
+  groupId,
+  pageSize = 20, // 设置默认值为 10
+  //最老的时间戳
+  msgTime = new Date().getTime(),
+}) {
+  //获取当前时间戳
   const sql = `SELECT 
   gc.*,
   gu.userHeadUrl,
@@ -406,14 +413,19 @@ function getGroupAll(groupId) {
   groupChatTable_${groupId} gc 
   LEFT JOIN 
   groupUserTable gu ON gc.senderID = gu.userId AND gu.groupId = ${groupId} 
-  ORDER BY gc.msgTime ASC`;
+  WHERE gc.msgTime < ${msgTime}
+  ORDER BY gc.msgTime DESC
+  LIMIT ${pageSize} 
+  `;
   return new Promise((resolve) => {
     db.all(sql, (err, rows) => {
       if (err) {
         console.log('SQLiteUtils getGroupAll error', err);
         resolve([]);
       } else {
-        resolve(rows);
+        // 数据进行翻转
+        const newRows = rows.reverse()
+        resolve(newRows);
       }
     })
   })

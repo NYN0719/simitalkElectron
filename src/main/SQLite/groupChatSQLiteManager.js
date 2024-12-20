@@ -208,8 +208,8 @@ async function getLastItemGroupChatFromTable(groupID) {
 }
 
 
-function getGroupAllInfo(groupID) {
-  return getGroupAll(groupID)
+function getGroupAllInfo(data) {
+  return getGroupAll(data)
 }
 
 

@@ -31,6 +31,7 @@ const selectedThirdID = ref(null); // 新增状态标志
 
 const selectSession = async (items) => {
   const now = Date.now();
+  chatStore.chatList = [];
   chatStore.clearsessionCallIds(items.thirdID);
   changeSessionTable(items);
   if (now - lastSelectedTime.value > 300) {

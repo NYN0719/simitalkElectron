@@ -1,3 +1,11 @@
+<!--
+ * @Author: your name
+ * @Date: 2024-12-20 10:39:46
+ * @LastEditTime: 2024-12-20 11:23:17
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @Description: In User Settings Edit
+ * @FilePath: /SimiTalk-electron/src/renderer/components/chatList copy.vue
+-->
 <script setup>
 import {
   ref,
@@ -7,12 +15,14 @@ import {
   onMounted,
   onBeforeUnmount,
   reactive,
+  watchEffect,
+  onUnmounted,
 } from "vue";
 import { useChatStore } from "@/store/pinia";
 import chatItem from "./chatItem.vue";
+console.log("xixi");
 //绑定 scroll
 const scroller = ref(null);
-
 const updateParts = reactive({
   viewStartIdx: 0,
   viewEndIdx: 0,
@@ -24,59 +34,60 @@ const chatStore = useChatStore();
 const chatListObj = computed(() => chatStore.chatList);
 const nowSession = computed(() => chatStore.nowSession);
 const navInd = computed(() => chatStore.navInd);
-const shouldScrollToBottom = ref(false);
+// 处理滚动事件
+// let lastScrollTop = 0;
 let timeoutId = null; // 用于存储 setTimeout 的 ID
 
 // 定义一个方法，将滚动条滚动到最底端
-// const scrollToBottom = () => {
-//   const scrollable = document.getElementById("chat-list");
-//   if (scrollable) {
-//     scrollable.scrollTop = scrollable.scrollHeight; // 滚动到最底部
+const scrollToBottom = () => {
+  console.log("滚动到最底部");
+  scroller.value.scrollToBottom();
+  console.log("scroller.value", scroller.value);
+};
+//watch 如何监听nowSession.value.thirdID 和chatListObj.value.length 的变化
+// watch(
+//   [() => nowSession.value.thirdID, () => chatListObj.value.length],
+//   ([newThirdID, newChatListLength], [oldThirdID, oldChatListLength]) => {
+//     console.log("xixi", newThirdID, oldThirdID, newChatListLength);
+//     if (newThirdID != oldThirdID ) {
+//       scrollToBottom();
+//     }
 //   }
-// };
+// );
 
-// 监听 nowSession 的变化
-const nowSessionWatcher = watch(
+watch(
   () => nowSession.value.thirdID,
-  async (newValue) => {
-    await nextTick();
-    timeoutId = setTimeout(() => {
-      // scrollToBottom();
-      scroller.value.scrollToBottom()
-    }, 0);
+  (newThirdID, oldThirdID) => {
+    console.log("newThirdID", newThirdID);
+    console.log("oldThirdID", oldThirdID);
+    setTimeout(() => {
+      if (newThirdID != oldThirdID) {
+        scrollToBottom();
+      }
+    }, 100);
   }
 );
 
-// 监听 chatListObj 的变化
-const chatListWatcher = watch(
-  () => chatListObj.value.length,
-  async () => {
-    await nextTick();
-    timeoutId = setTimeout(() => {
-      // scrollToBottom();
-      scroller.value.scrollToBottom()
-    }, 0);
-  }
-);
-
-onMounted(async () => {
-  if (navInd.value === 1) {
-    await nextTick();
-    // scrollToBottom();
-    scroller.value.scrollToBottom()
-  }
+onMounted(() => {
+  //   let virtualScroller = document.getElementById("virtualScroller");
+  //   virtualScroller
+  //     ? virtualScroller.addEventListener("scroll", handleScroll)
+  //     : "";
 });
+// onMounted(async () => {
+//   if (navInd.value === 1) {
+//     await nextTick();
+//     scroller.value.scrollToBottom();
+//   }
+// });
 
 // 清理监听器和定时器
 onBeforeUnmount(() => {
-  nowSessionWatcher(); // 停止监听 nowSession
-  chatListWatcher(); // 停止监听 chatListObj
-  clearTimeout(timeoutId); // 清理定时器
+  // chatListWatcher(); // 停止监听 chatListObj
 });
 const onResize = () => {
-  console.log('111')
-  scroller.value.scrollToBottom()
-
+  console.log("111");
+  // scrollToBottom();
 };
 const onUpdate = (
   viewStartIndex,
@@ -84,63 +95,84 @@ const onUpdate = (
   visibleStartIndex,
   visibleEndIndex
 ) => {
-  // scroller.value.scrollToBottom()
-  updateParts.viewStartIdx = viewStartIndex;
-  updateParts.viewEndIdx = viewEndIndex;
-  updateParts.visibleStartIdx = visibleStartIndex;
-  updateParts.visibleEndIdx = visibleEndIndex;
+  // updateParts.viewStartIdx = viewStartIndex;
+  // updateParts.viewEndIdx = viewEndIndex;
+  // updateParts.visibleStartIdx = visibleStartIndex;
+  // updateParts.visibleEndIdx = visibleEndIndex;
 };
 const changeMessage = () => {};
+
+const handleScroll = (event) => {
+  const { scrollTop, scrollHeight, clientHeight } = event.target;
+  console.log("scrollTop", scrollTop);
+  console.log("scrollHeight", scrollHeight);
+  console.log("clientHeight", clientHeight);
+  if (scrollTop <= 5) {
+    console.log("上滑动加载更多");
+    loadMore();
+  }
+  // console.log("lastScrollTop", lastScrollTop);
+  // console.log("scrollTop", scrollTop);
+  // if (scrollTop < lastScrollTop) {
+
+  // } else {
+  //   console.log("哈哈");
+  // }
+  // lastScrollTop = scrollTop <= 5 ? 0 : scrollTop; // For Mobile or negative scrolling
+  // 检查是否滚动到达顶部
+};
+
+const loadMore = async () => {
+  if (chatListObj?.value[0]?.msgTime) {
+    const msgTime = chatListObj.value[0].msgTime;
+    const list = await chatStore.setChatList({
+      msgTime,
+      thirdID: nowSession.value.thirdID,
+    });
+    scroller.value.scrollToItem(list.length - 1);
+  }
+};
+const handleStart = () => {
+  console.log("开始");
+};
+const handleEnd = () => {
+  console.log("结束");
+};
 </script>
 
 <template>
   <div class="chat-list" id="chat-list">
-    <div class="dynamic-scroller-demo">
-      <div class="toolbar">
-        <span
-          >({{ updateParts.viewStartIdx }} - [{{
-            updateParts.visibleStartIdx
-          }}
-          - {{ updateParts.visibleEndIdx }}] -
-          {{ updateParts.viewEndIdx }})</span
+    <DynamicScroller
+      :items="chatListObj"
+      :min-item-size="20"
+      :emit-update="true"
+      class="scroller"
+      ref="scroller"
+      @resize="onResize"
+      @update="onUpdate"
+      key-field="clientMsgID"
+      id="virtualScroller"
+      @scroll-start="handleStart"
+      @scroll-end="handleEnd"
+      @scroll="handleScroll"
+    >
+      <template #default="{ item, index, active }">
+        <DynamicScrollerItem
+          :item="item"
+          :active="active"
+          :data-index="index"
+          :data-active="active"
+          :title="`Click to change message ${index}`"
+          class="message"
         >
-      </div>
-      <DynamicScroller
-        :items="chatListObj"
-        :min-item-size="20"
-        :emit-update="true"
-        class="scroller"
-        ref="scroller"
-        @resize="onResize"
-        @update="onUpdate"
-        
-        key-field="clientMsgID"
-      >
-        <template #before>
-          <div class="notice">The message heights are unknown.</div>
-        </template>
-        <!-- <template #after>
-          <div class="notice">You have reached the end.</div>
-        </template> -->
-        <template #default="{ item, index, active }">
-          <DynamicScrollerItem
-            :item="item"
-            :active="active"
-            :data-index="index"
-            :data-active="active"
-            :title="`Click to change message ${index}`"
-            class="message"
-            @click="changeMessage(item)"
-          >
-            <chatItem
-              :key="item.clientMsgID"
-              :chatItem="item"
-              :lastItemTime="index === 0 ? false : chatListObj[index - 1]"
-            />
-          </DynamicScrollerItem>
-        </template>
-      </DynamicScroller>
-    </div>
+          <chatItem
+            :key="item.clientMsgID"
+            :chatItem="item"
+            :lastItemTime="index === 0 ? false : chatListObj[index - 1]"
+          />
+        </DynamicScrollerItem>
+      </template>
+    </DynamicScroller>
   </div>
 </template>
 
@@ -148,22 +180,16 @@ const changeMessage = () => {};
 .chat-list {
   width: 100%;
   height: 100%;
-  box-sizing: border-box;
   padding: 12px;
-  overflow-y: scroll;
-  .dynamic-scroller-demo {
+  overflow: hidden;
+  border: 1px solid red;
+  box-sizing: border-box;
+
+  .scroller {
     height: 100%;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .scroller {
-    flex: auto 1 1;
-  }
-
-  .scroller {
     border: solid 1px #42b983;
+    box-sizing: border-box;
+    overflow-y: auto;
   }
 
   .toolbar {

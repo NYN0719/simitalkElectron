@@ -71,26 +71,27 @@ export const useChatStore = defineStore({
       this.sessionList = list;
     },
     //
-    async mergeChatList(data) {
+    async mergeChatList() {
       const { thirdID, thirdType } = this.nowSession;
-      // const filterArray = this.sessionState.filter((item) => item.key === thirdID);
-      let netChange = false;
-      if (this.sessionStateSet.has(thirdID)) {
-        netChange = true;
-        this.sessionStateSet.delete(thirdID);
-      }
-      // 私聊
-      if (thirdType === 0) {
-        // 获取聊天记录
-        return await getChat({ thirdID, netChange });
-      } else if (thirdType === 1) {
-        return await getGroupChat({ thirdID, netChange });
-      }
+
     },
     async setChatList(data) {
       const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
       if (data.thirdID === thirdID) {
-        const list = await this.mergeChatList(data); // 合并消息
+        let netChange = false;
+        if (this.sessionStateSet.has(thirdID)) {
+          netChange = true;
+          this.sessionStateSet.delete(thirdID);
+        }
+        let list = []
+        // 私聊
+        if (thirdType === 0) {
+          // 获取聊天记录
+          list = await getChat({ thirdID, netChange, msgTime: data.msgTime });
+        } else if (thirdType === 1) {
+          list = await getGroupChat({ thirdID, netChange, msgTime: data.msgTime });
+        }
+        console.log('list', list)
         if (list && list.length) {
           // 如果返回的消息类型🈶换行需把*\n转为换行标签
           const msgMap = new Map();
@@ -109,7 +110,7 @@ export const useChatStore = defineStore({
 
               ele.msgContent = ele.msgContent.replace(/\*\\n/g, "\n");
             }
-            
+
             // 处理 msgType 为 25 的消息
             if (ele.msgType === 25) {
               try {
@@ -138,11 +139,10 @@ export const useChatStore = defineStore({
               ele.qutamsg = "该消息可能被删除或撤回"; // 直接赋值
             }
           });
-          console.log('list', list)
-          this.chatList = list;
-        } else {
-          this.chatList = [];
+          this.chatList = [...list, ...this.chatList];
+          console.log('this.chatList', this.chatList)
         }
+        return list
       }
     },
     setNowSession(item) {

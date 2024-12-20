@@ -6,6 +6,7 @@ import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
 import { getState } from './ele-store'
 import { getGroupUserAll } from './ipcMain/ipcMainGroupUser'
 import { fileSliceUploaderArray, fileSliceDownloaderArray } from './ipcMain/ipcMainFile'
+import { timestamp } from '@vueuse/core'
 
 function modifyChatItem(item, nowSession) {
   const { userInfo } = getState()
@@ -164,9 +165,9 @@ function modifyGroupItem(item) {
   }
 }
 
-const getGroupChat = async (event, { thirdID: groupID, netChange }) => {
+const getGroupChat = async (event, { thirdID: groupID, netChange, pageSize, msgTime }) => {
   // 获取信息
-  let groupAllInfo = await getGroupAllInfo(groupID)
+  let groupAllInfo = await getGroupAllInfo({ groupId: groupID, pageSize, msgTime })
   if (netChange) {
     groupAllInfo.forEach(item => {
       if (item.msgState === 1) {
@@ -208,7 +209,7 @@ const getGroupChat = async (event, { thirdID: groupID, netChange }) => {
           await insertOrReplaceGroupUserToTable(user)
         }
       }
-      groupAllInfo = await getGroupAllInfo(groupID)
+      groupAllInfo = await getGroupAllInfo({ groupId: groupID, pageSize, msgTime })
     }
     groupAllInfo.forEach(item => {
       if (item.msgState === 1) {
