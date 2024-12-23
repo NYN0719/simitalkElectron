@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-20 17:07:56
- * @LastEditTime: 2024-12-23 18:16:28
+ * @LastEditTime: 2024-12-23 18:32:52
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/handleMessage/utils.js
@@ -9,6 +9,7 @@
 import { getState, store } from '../ele-store'
 import { notifyRenderer } from "../ipcMainEvents";
 import { getGroupUserFromTable } from "../SQLite/groupUserManager"
+import { getDataFromTable } from "../utils/index"
 export async function pushDataChatOther({ thirdID, thirdType, msgData }) {
     const { userInfo } = getState()
     if (msgData.clientMsgID == userInfo.id) {
@@ -50,12 +51,12 @@ export async function pushDataChatOther({ thirdID, thirdType, msgData }) {
     } catch (error) {
 
     }
-
     const { msgType } = msgData
     if (msgType === 0) {
         msgData.msgContent = msgData.msgContent.replace(/\*\\n/g, "\n");
     } else if (msgType === 25) {
         try {
+            console.log('---msgData---',msgData)
             const quoteDataClientMsgId = msgData.quoteData._id;
             //从数据库获取数据
             const quoteData = await getDataFromTable({ thirdID, thirdType, id: quoteDataClientMsgId })

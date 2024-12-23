@@ -168,8 +168,8 @@ async function updateGroupChatToTable(groupID, chatInfo) {
  * @param {string} msgID 想要获取的消息ID
  * @returns {Object} 返回一个包含聊天信息的对象
  */
-async function getGroupChatFromTable(groupID, msgID) {
-  await getDataFromTable(groupChatTableName(groupID), 'clientMsgID', msgID)
+function getGroupChatFromTable(groupID, msgID) {
+  return getDataFromTable(groupChatTableName(groupID), 'clientMsgID', msgID)
 }
 
 async function getGroupChatAllTable(groupID) {

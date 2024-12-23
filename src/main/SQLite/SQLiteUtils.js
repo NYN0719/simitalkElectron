@@ -230,6 +230,8 @@ async function getDataFromTable(tableName, key, value) {
         reject(err);
         return;
       }
+      console.log('---getDataFromTable---',rows)
+
       resolve(rows);
 
     });
