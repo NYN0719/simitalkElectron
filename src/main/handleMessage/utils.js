@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-20 17:07:56
- * @LastEditTime: 2024-12-23 18:01:09
+ * @LastEditTime: 2024-12-23 18:16:28
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/handleMessage/utils.js
@@ -22,7 +22,9 @@ export async function pushDataChatOther({ thirdID, thirdType, msgData }) {
                 .find((friend) => friend.userId === thirdID) || null;
             if (friend) {
                 msgData.avatar = friend.userHeadUrl
-                msgData.userName = friend.markName || friend.userNick || friend.userName
+                msgData.userName = friend.userName
+                msgData.markName = friend.markName
+                msgData.nickName = friend.markName || friend.userNick || friend.userName
             } else {
                 msgData.avatar = "";
                 msgData.userName = "";
@@ -32,7 +34,9 @@ export async function pushDataChatOther({ thirdID, thirdType, msgData }) {
             if (data && data.length > 0) {
                 const { userHeadUrl, userNick, userGroupNick, userMarkName } = data[0]
                 msgData.avatar = userHeadUrl
-                msgData.userName = userMarkName || userGroupNick || userNick
+                msgData.userName = userMarkName
+                msgData.markName = userGroupNick
+                msgData.nickName = userMarkName || userGroupNick || userNick
             } else {
                 msgData.avatar = "";
                 msgData.userName = "";
