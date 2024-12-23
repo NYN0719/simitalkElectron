@@ -3,6 +3,8 @@ import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { notifyRenderer } from '../ipcMainEvents'
 import { sendMsg } from '../socket/index.js'
 import { notifyRendererSession } from '../handleMessage/session.js'
+import { pushDataChatSelf } from "./utils.js"
+
 async function sendRevokeMsg(data) {
   let sessionItem;
   const timestamp = new Date().getTime()
@@ -18,7 +20,8 @@ async function sendRevokeMsg(data) {
     const updateObj = await updateChatToTable(targetId, updateData)
     if (updateObj.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage', { targetID: targetId })
+      // notifyRenderer('renderChatPage', { targetID: targetId })
+      pushDataChatSelf({ thirdID: targetId, msgData: updateData })
     }
 
     sessionItem = {
@@ -45,7 +48,9 @@ async function sendRevokeMsg(data) {
     const updateObj = await updateGroupChatToTable(targetId, updateData)
     if (updateObj.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage', { targetID: targetId })
+      // notifyRenderer('renderChatPage', { targetID: targetId })
+      pushDataChatSelf({ thirdID: targetId, msgData: updateData })
+
     }
     sessionItem = {
       messageType: data.messageType,

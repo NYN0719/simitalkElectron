@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-22 17:08:38
- * @LastEditTime: 2024-11-27 15:21:22
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-23 15:12:28
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendQuoteMessage.js
  */
@@ -14,11 +14,11 @@
  */
 import { store } from '../ele-store'
 import { sendMsg } from '../socket/index.js'
-import { insertChatToTable, insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertGroupChatToTable, insertOrReplaceGruopChatToTable } from '../SQLite/groupChatSQLiteManager'
+import { insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
+import { insertOrReplaceGruopChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { updateSessionToTableMain } from '../handleMessage/session'
-import { notifyRenderer } from '../ipcMainEvents'
 import { aesEncrypt } from '../utils'
+import { pushDataChatSelf, updateDataChatSelf } from "./utils.js"
 
 const Adaptation = (messageText, callIdList) => {
     const callSign = '\u00A0';
@@ -45,7 +45,6 @@ const Adaptation = (messageText, callIdList) => {
 };
 
 async function sendQuoteMessage(data) {
-    console.log('sendQuoteMessage', data)
     const userInfo = store.get(`state.userInfo`)
     const socketMsg = {
         messageType: data.messageType,
@@ -61,8 +60,8 @@ async function sendQuoteMessage(data) {
             clientMessageContent: aesEncrypt(data.msgID, data.msgContent),
             cryptoVersion: 1,//加密版本
             quoteData: data.messageBody.quoteData,
-            callIdList:JSON.parse(data.messageBody.callIdList  || '[]'),
-            callNameList:JSON.parse(data.messageBody.callNameList || '[]')
+            callIdList: JSON.parse(data.messageBody.callIdList || '[]'),
+            callNameList: JSON.parse(data.messageBody.callNameList || '[]')
 
         },
         objectType: 1,
@@ -135,7 +134,7 @@ async function insertChart(data) {
         msgContent: JSON.stringify({
             text: data.msgContent,
             quoteData: JSON.parse(data.messageBody.quoteData || '[]'),
-            callIdList:JSON.parse(data.messageBody.callIdList || '[]'),
+            callIdList: JSON.parse(data.messageBody.callIdList || '[]'),
         }),
     }
 
@@ -149,7 +148,7 @@ async function insertChart(data) {
         const insertChatToTableResult = await insertOrReplaceChatToTable(data.targetID, msgData)
         if (insertChatToTableResult.type === 1) {
             //入库成功 渲染页面
-            notifyRenderer('renderChatPage', { targetID: data.targetID })
+            pushDataChatSelf({ thirdID: data.targetID, msgData })
         } else {
             console.log('sendTextMsg chart 插入失败')
         }
@@ -159,7 +158,7 @@ async function insertChart(data) {
         const insertGroupChatToTableResult = await insertOrReplaceGruopChatToTable(data.targetID, msgData)
         if (insertGroupChatToTableResult.type === 1) {
             //入库成功 渲染页面
-            notifyRenderer('renderChatPage', { targetID: data.targetID })
+            pushDataChatSelf({ thirdID: data.targetID, msgData })
         } else {
             console.log('sendTextMsg chart 插入失败')
         }

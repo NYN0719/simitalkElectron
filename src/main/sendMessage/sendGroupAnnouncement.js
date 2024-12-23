@@ -1,14 +1,16 @@
 /*
  * @Author: your name
  * @Date: 2024-11-06 11:36:26
- * @LastEditTime: 2024-11-06 14:18:01
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-23 15:04:44
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendAddFriend.js
  */
 import { store } from "../ele-store.js";
 import { sendMsg } from "../socket/index.js";
 import { aesEncrypt } from '../utils'
+import { pushDataChatSelf } from "./utils.js"
+// 暂停没用的文件
 export default async function sendGroupAnnouncement(data) {
   const userInfo = store.get(`state.userInfo`);
   const socketMsg = {
@@ -20,6 +22,6 @@ export default async function sendGroupAnnouncement(data) {
         clientMessageContent: aesEncrypt(data.msgID, data.msgContent)
     }
   }
-  notifyRenderer('renderChatPage', { targetID: data.targetID })
+  // notifyRenderer('renderChatPage', { targetID: data.targetID })
   sendMsg(socketMsg);
 }

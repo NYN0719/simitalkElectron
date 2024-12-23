@@ -6,7 +6,6 @@ import moment from "moment";
 import { ElMessageBox, ElMessage } from "element-plus";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
-import { useOldValue } from "element-plus/es/components/time-picker/src/composables/use-time-picker.mjs";
 const props = defineProps({
   announcementShow: {
     type: Boolean,

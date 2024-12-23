@@ -120,8 +120,13 @@ async function sendTextMsg(data) {
       },
     };
     if (data.messageBody) {
-      socketMsg.messageBody.callNameList = JSON.parse(data.messageBody.callNameList)
-      socketMsg.messageBody.callIdList = JSON.parse(data.messageBody.callIdList)
+      try {
+        socketMsg.messageBody.callNameList = JSON.parse(data.messageBody.callNameList)
+        socketMsg.messageBody.callIdList = JSON.parse(data.messageBody.callIdList)
+      } catch (error) {
+
+      }
+
     }
     sendMsg(socketMsg);
     const groupList = store.get(`groupList`);
