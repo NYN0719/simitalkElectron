@@ -132,7 +132,6 @@ const handleEnd = () => {
           :active="active"
           :data-index="index"
           :data-active="active"
-          :title="`Click to change message ${index}`"
           class="message"
         >
           <chatItem

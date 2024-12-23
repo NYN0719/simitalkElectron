@@ -723,10 +723,10 @@ function getOrder(name) {
         @compositionend="handleCompositionEnd"
         @dragover.prevent="handleDragOver"
         class="editormain"
-        :style="{ height: quoteObj.ID ? '64px' : '110px' }"
+        :style="{ height: quoteObj.clientMsgID ? '64px' : '110px' }"
         @input="handleInput"
       ></div>
-      <div class="quoteClass" v-if="quoteObj.ID">
+      <div class="quoteClass" v-if="quoteObj.clientMsgID">
         <div class="quoteClassName"></div>
         <div class="quoteClassMsg">
           <div class="quoteClassMsg-text" v-if="quoteObj.msgType == 0">
@@ -1282,3 +1282,4 @@ function getOrder(name) {
   border-bottom: solid 1px #e9e9e9;
 }
 </style>
+
