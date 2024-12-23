@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-23 16:00:20
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-23 19:06:27
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
  */
@@ -226,6 +226,7 @@ export default class FileSliceDownloader extends EventEmitter {
                 // notifyRenderer("renderChatPage", { targetID: thirdID });
                 updateFileChat({
                     thirdID,
+                    thirdType,
                     clientMsgID,
                     msgContent
                 })
@@ -306,6 +307,7 @@ export async function updateFileStateDB(fileData, fileState) {
     // notifyRenderer("renderChatPage", { targetID: thirdID });
     updateFileChat({
         thirdID,
+        thirdType,
         clientMsgID,
         msgContent
     })
@@ -333,6 +335,7 @@ export async function updateFilePercentageDB(fileData, percentage) {
     // notifyRenderer("renderChatPage", { targetID: thirdID });
     updateFileChat({
         thirdID,
+        thirdType,
         clientMsgID,
         msgContent
     })

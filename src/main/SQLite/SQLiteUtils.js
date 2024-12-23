@@ -230,8 +230,6 @@ async function getDataFromTable(tableName, key, value) {
         reject(err);
         return;
       }
-      console.log('---getDataFromTable---',rows)
-
       resolve(rows);
 
     });
@@ -240,7 +238,6 @@ async function getDataFromTable(tableName, key, value) {
 
 async function getDataFromTableRow(tableName, key, value) {
   return new Promise((resolve, reject) => {
-    // console.log('getDataFromTableRow', tableName, key, value)
     db.get(`SELECT * FROM ${tableName} WHERE ${key} = ?`, value, (err, result) => {
       if (err) {
         console.log(err);
@@ -421,6 +418,13 @@ function getGroupInfoTable({
     })
   })
 };
+
+// function getGroupInfoOne({
+//   groupId,
+
+// }){
+
+// }
 
 
 function getChatInfoTable({
