@@ -152,12 +152,10 @@ const handleEnd = () => {
   height: 100%;
   padding: 12px;
   overflow: hidden;
-  border: 1px solid red;
   box-sizing: border-box;
 
   .scroller {
     height: 100%;
-    border: solid 1px #42b983;
     box-sizing: border-box;
     overflow-y: auto;
   }
