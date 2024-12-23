@@ -10,6 +10,8 @@ import {
 } from "../SQLite/groupChatSQLiteManager";
 import { updateSessionToTableMain } from "../handleMessage/session";
 import { notifyRenderer } from "../ipcMainEvents";
+import { pushDataChatSelf, updateDataChatSelf } from "./utils.js"
+
 
 function getFileMsg(data, isforward = false) {
   const userInfo = store.get(`state.userInfo`);
@@ -42,7 +44,6 @@ function getFileMsg(data, isforward = false) {
     //
     if (process.platform !== "darwin") {
       data.messageBody.fileUrl = data.messageBody.fileUrl.replace(/\\/g, "/");
-      console.log("data.messageBody.fileUrl", data.messageBody.fileUrl);
     }
     if (isforward) {
       socketMsg.groupId = data.targetID;
@@ -51,8 +52,6 @@ function getFileMsg(data, isforward = false) {
 
       const typeArray = data.messageBody.fileUrl.split(".");
       const type = typeArray[typeArray.length - 1];
-      // const fileUrlArray = data.messageBody.fileUrl.split("/");
-      // const fileName = fileUrlArray[fileUrlArray.length - 1];
       const newFileName = `${data.messageBody.fileName}+filePath:${data.messageBody.clientMessageId}.${type}`;
       socketMsg.groupId = data.targetID;
       socketMsg.messageBody.fileName = newFileName;
@@ -116,8 +115,8 @@ async function sendFileMsg(data) {
       msgContent,
     });
   }
-
-  notifyRenderer("renderChatPage", { targetID: data.targetID });
+  // updateDataChatSelf({ thirdID: data.targetID, msgData: { msgContent } })
+  // notifyRenderer("renderChatPage", { targetID: data.targetID });
   const socketMsg = getFileMsg(data);
   sendMsg(socketMsg);
 }
@@ -158,7 +157,8 @@ async function insertFileChat(data) {
     );
     if (insertChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer("renderChatPage", { targetID: data.targetID });
+      // notifyRenderer("renderChatPage", { targetID: data.targetID });
+      pushDataChatSelf({ thirdID: data.targetID, msgData })
     }
     const friendList = store.get(`fiendList`);
     const friend =
@@ -195,7 +195,8 @@ async function insertFileChat(data) {
     );
     if (insertGroupChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer("renderChatPage", { targetID: data.targetID });
+      // notifyRenderer("renderChatPage", { targetID: data.targetID });
+      pushDataChatSelf({ thirdID: data.targetID, msgData })
     }
     const groupList = store.get(`groupList`);
     const group =
@@ -223,7 +224,8 @@ async function updateFileChat(data) {
   const { thirdType, thirdID, ...other } = data
   if (thirdType === 0) {
     await updateChatToTable(thirdID, { ...other, msgTime: timestamp })
-    notifyRenderer('renderChatPage', { targetID: data.thirdID })
+    // notifyRenderer('renderChatPage', { targetID: data.thirdID })
+    updateDataChatSelf({ thirdID: data.thirdID, clientMsgID: other.clientMsgID, msgData: { ...other, msgTime: timestamp } })
     const friendList = store.get(`fiendList`)
     const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.thirdID) || null;
     const sessionItem = {
@@ -240,7 +242,8 @@ async function updateFileChat(data) {
     updateSessionToTableMain(sessionItem)
   } else if (thirdType === 1) {
     await updateGroupChatToTable(thirdID, { ...other, msgTime: timestamp })
-    notifyRenderer('renderChatPage', { targetID: data.thirdID })
+    // notifyRenderer('renderChatPage', { targetID: data.thirdID })
+    updateDataChatSelf({ thirdID: data.thirdID, clientMsgID: other.clientMsgID, msgData: { ...other, msgTime: timestamp } })
     const groupList = store.get(`groupList`)
     const group = groupList.flatMap(group => group.data).find(group => group.id === data.thirdID) || null;
     const sessionItem = {

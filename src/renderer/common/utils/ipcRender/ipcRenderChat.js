@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:40:45
- * @LastEditTime: 2024-12-20 17:46:23
+ * @LastEditTime: 2024-12-23 14:22:38
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender/ipcRenderChat.js
@@ -57,6 +57,7 @@ ipcRenderer.on("renderChatPage", async (event, data) => {
 
 
 ipcRenderer.on('pushDataChatSelf', async (event, data) => {
+    console.log('---data---', data)
     const chatStore = useChatStore();
     chatStore.pushDataChat({ ...data, isSelf: true })
 })
@@ -67,6 +68,12 @@ ipcRenderer.on('pushDataChatOther', (event, data) => {
 
 ipcRenderer.on('updateDataChat', async (event, data) => {
     const chatStore = useChatStore();
+    chatStore.updateDataChat(data)
+})
+
+ipcRenderer.on('updateDataChatSelf', async (event, data) => {
+    const chatStore = useChatStore();
+    console.log('updateDataChatSelf',data)
     chatStore.updateDataChat(data)
 })
 

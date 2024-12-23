@@ -8,7 +8,7 @@ import {
 
 } from '../http/file'
 
-import { sendFileMsg, insertFileChat, messageBodyToMsgContent } from "../sendMessage/sendFileMsg"
+import { sendFileMsg, insertFileChat, messageBodyToMsgContent, updateFileChat } from "../sendMessage/sendFileMsg"
 import { updateChatToTable } from '../SQLite/chatSQLiteManager';
 import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager';
 import { notifyRenderer } from "../ipcMainEvents";
@@ -45,11 +45,9 @@ export default class FileSliceUploader {
     async start(data) {
         try {
             this.fileData = data.fileData
-            console.log('this.fileData',this.fileData)
             //获取当前时间戳
             const timestamp = new Date().getTime();
-            const result = await createChatFileMultipartUpload({ fileName: `${timestamp}.${this.fileData.messageBody.fileSuffix}`})
-            console.log('result',result)
+            const result = await createChatFileMultipartUpload({ fileName: `${timestamp}.${this.fileData.messageBody.fileSuffix}` })
             if (result.resultCode == 200) {
                 const { uploadId, fileName } = result.content
                 this.fileData.messageBody.uploadId = uploadId;
@@ -73,12 +71,14 @@ export default class FileSliceUploader {
         } catch (error) {
             console.log('FileSliceUploader start error', error)
             let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
-            if (thirdType === 0) {
-                await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgState: 3 })
-            } else {
-                await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgState: 3 })
-            }
-            notifyRenderer("renderChatPage", { targetID: thirdID });
+            updateFileChat({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgState: 3 })
+            // if (thirdType === 0) {
+            //     await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgState: 3 })
+
+            // } else {
+            //     await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgState: 3 })
+            // }
+            // notifyRenderer("renderChatPage", { targetID: thirdID });
         }
     }
 
@@ -97,7 +97,7 @@ export default class FileSliceUploader {
                 { uploadId: this.uploadId, fileName: this.taskFileName, partInfoList: JSON.stringify(this.partInfoList) }
             )
             if (result.resultCode == 200) {
-                console.log('---result---',result)
+                console.log('---result---', result)
                 console.log('所有切片上传完成,并且提交成功', this.fileData)
                 this.fileData.messageBody.fileUrl = result.content.url;
                 this.fileData.messageBody.fileUrlCdn = result.content.url;
@@ -139,8 +139,9 @@ export default class FileSliceUploader {
                 const progress = this.getUploadProgress();
                 // sendUploadProgress({ progress: progress.progress, clientMsgID: this.fileData.messageBody.clientMessageId })
                 this.fileData.messageBody.percentage = progress.progress
-                insertFileChat(this.fileData)
-
+                let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
+                // insertFileChat(this.fileData)
+                updateFileChat({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
                 console.log('当前上传进度:', this.getUploadProgress()); // 打印当前进度
             }
         } else {
@@ -173,12 +174,13 @@ export default class FileSliceUploader {
         this.abortController.abort(); // 取消所有上传请求
         let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
         messageBody.fileState = 2;
-        if (thirdType === 0) {
-            await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
-        } else {
-            await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
-        }
-        notifyRenderer("renderChatPage", { targetID: thirdID });
+        updateFileChat({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
+        // if (thirdType === 0) {
+        //     await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
+        // } else {
+        //     await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
+        // }
+        // notifyRenderer("renderChatPage", { targetID: thirdID });
     }
 
     //继续上传
@@ -219,12 +221,13 @@ export default class FileSliceUploader {
         };
         let { messageBody } = this.fileData
         messageBody.fileState = 0;
-        if (thirdType === 0) {
-            await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
-        } else {
-            await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
-        }
-        notifyRenderer("renderChatPage", { targetID: thirdID });
+        // if (thirdType === 0) {
+        //     await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
+        // } else {
+        //     await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
+        // }
+        updateFileChat({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
+        // notifyRenderer("renderChatPage", { targetID: thirdID });
         try {
             const result = await listChatFileMultipartUploadParts({ fileName: taskFileName, uploadId })
             console.log('reslut', result)

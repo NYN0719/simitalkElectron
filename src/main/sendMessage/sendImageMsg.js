@@ -3,10 +3,11 @@ import { sendMsg } from '../socket/index.js'
 import { insertChatToTable, updateChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable, updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { updateSessionToTableMain } from '../handleMessage/session'
-import { notifyRenderer } from '../ipcMainEvents'
+import { pushDataChatSelf, updateDataChatSelf } from "./utils.js"
 async function sendImageMsg(data) {
   const userInfo = store.get(`state.userInfo`)
-  const msgContent = JSON.stringify({
+
+  const msgContent = {
     thumbURL: data.messageBody.smallImageUrl,
     thumbWidth: data.messageBody.smallImageWide,
     thumbHeight: data.messageBody.smallImageHeight,
@@ -15,10 +16,11 @@ async function sendImageMsg(data) {
     picSuffix: data.messageBody.imageSuffix,
     picOriginalURL: data.messageBody.imageUrl,
     localUrl: data.localUrl
-  })
+  }
+  const msgContentString = JSON.stringify(msgContent)
   if (data.chartType === 0) {
     //修改图片消息数据
-    const updateChatToTableObj = await updateChatToTable(data.targetID, { clientMsgID: data.messageBody.clientMessageId, msgContent })
+    const updateChatToTableObj = await updateChatToTable(data.targetID, { clientMsgID: data.messageBody.clientMessageId, msgContent: msgContentString })
     let socketMsg = {
       objectType: 1,
       chartType: data.chartType,
@@ -40,7 +42,7 @@ async function sendImageMsg(data) {
     sendMsg(socketMsg)
   } else if (data.chartType === 1) {
     //修改图片消息数据
-    const updateGroupChatToTableObj = await updateGroupChatToTable(data.targetID, { clientMsgID: data.messageBody.clientMessageId, msgContent })
+    const updateGroupChatToTableObj = await updateGroupChatToTable(data.targetID, { clientMsgID: data.messageBody.clientMessageId, msgContent: msgContentString })
     const socketMsg = {
       objectType: 1,
       chartType: data.chartType,
@@ -63,14 +65,23 @@ async function sendImageMsg(data) {
 
     sendMsg(socketMsg)
   }
-  // 更新ChatPage的数据
-  notifyRenderer('renderChatPage', { targetID: data.targetID })
+  // updateDataChatSelf({ thirdID: data.targetID, msgData: { msgContent: msgContentString } })
 }
 
 async function insertImageChat(data) {
-  console.log('---data',data)
   const userInfo = store.get(`state.userInfo`)
   if (data.chartType === 0) {
+    const msgContent = {
+      localUrl: data.messageBody.localUrl || data.localUrl,
+      thumbURL: data.messageBody.smallImageUrl,
+      thumbWidth: data.messageBody.smallImageWide,
+      thumbHeight: data.messageBody.smallImageHeight,
+      picWidth: data.messageBody.imageWide,
+      picHeight: data.messageBody.imageHeight,
+      picSuffix: data.messageBody.imageSuffix,
+      picOriginalURL: data.messageBody.imageUrl,
+    }
+    const msgContentString = JSON.stringify(msgContent)
     const timestamp = new Date().getTime()
     const msgData = {
       clientMsgID: data.messageBody.clientMessageId,
@@ -80,24 +91,14 @@ async function insertImageChat(data) {
       msgType: data.messageType,
       msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
       msgTime: timestamp,
-      msgContent: JSON.stringify({
-        localUrl: data.messageBody.localUrl ||data.localUrl,
-        thumbURL: data.messageBody.smallImageUrl,
-        thumbWidth: data.messageBody.smallImageWide,
-        thumbHeight: data.messageBody.smallImageHeight,
-        picWidth: data.messageBody.imageWide,
-        picHeight: data.messageBody.imageHeight,
-        picSuffix: data.messageBody.imageSuffix,
-        picOriginalURL: data.messageBody.imageUrl,
-      })
+      msgContent: msgContentString
     }
 
-    console.log('---msgData---', msgData)
     //插入好友消息
     const insertChatToTableResult = await insertChatToTable(data.targetID, msgData)
     if (insertChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage', { targetID: data.targetID })
+      pushDataChatSelf({ msgData: { ...msgData, ...msgContent }, thirdID: data.targetID })
     }
     const friendList = store.get(`fiendList`)
     const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.targetID) || null;
@@ -115,6 +116,17 @@ async function insertImageChat(data) {
     updateSessionToTableMain(sessionItem)
   } else if (data.chartType === 1) {
     const timestamp = new Date().getTime()
+    const msgContent = {
+      localUrl: data.messageBody.localUrl || data.localUrl,
+      thumbURL: data.messageBody.smallImageUrl,
+      thumbWidth: data.messageBody.smallImageWide,
+      thumbHeight: data.messageBody.smallImageHeight,
+      picWidth: data.messageBody.imageWide,
+      picHeight: data.messageBody.imageHeight,
+      picSuffix: data.messageBody.imageSuffix,
+      picOriginalURL: data.messageBody.imageUrl,
+    }
+    const msgContentString = JSON.stringify(msgContent)
     const msgData = {
       clientMsgID: data.messageBody.clientMessageId,
       serverMsgID: '',
@@ -123,21 +135,13 @@ async function insertImageChat(data) {
       msgType: data.messageType,
       msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
       msgTime: timestamp,
-      msgContent: JSON.stringify({
-        localUrl: data.messageBody.localUrl ||data.localUrl,
-        thumbURL: data.messageBody.smallImageUrl,
-        thumbWidth: data.messageBody.smallImageWide,
-        thumbHeight: data.messageBody.smallImageHeight,
-        picWidth: data.messageBody.imageWide,
-        picHeight: data.messageBody.imageHeight,
-        picSuffix: data.messageBody.imageSuffix,
-        picOriginalURL: data.messageBody.imageUrl,
-      })
+      msgContent: msgContentString
     }
     const insertGroupChatToTableResult = await insertGroupChatToTable(data.targetID, msgData)
     if (insertGroupChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage', { targetID: data.targetID })
+      pushDataChatSelf({ msgData: { ...msgData, ...msgContent }, thirdID: data.targetID })
+
     }
     const groupList = store.get(`groupList`)
     const group = groupList.flatMap(group => group.data).find(group => group.id === data.targetID) || null;
@@ -190,7 +194,7 @@ async function updateImageChat(data) {
   const { thirdType, thirdID, ...other } = data
   if (thirdType === 0) {
     await updateChatToTable(thirdID, { ...other, msgTime: timestamp })
-    notifyRenderer('renderChatPage', { targetID: data.thirdID })
+    updateDataChatSelf({ thirdID, msgData: { ...other } })
     const friendList = store.get(`fiendList`)
     const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.thirdID) || null;
     const sessionItem = {
@@ -207,7 +211,7 @@ async function updateImageChat(data) {
     updateSessionToTableMain(sessionItem)
   } else if (thirdType === 1) {
     await updateGroupChatToTable(thirdID, { ...other, msgTime: timestamp })
-    notifyRenderer('renderChatPage', { targetID: data.thirdID })
+    updateDataChatSelf({ thirdID, msgData: { ...other } })
     const groupList = store.get(`groupList`)
     const group = groupList.flatMap(group => group.data).find(group => group.id === data.thirdID) || null;
     const sessionItem = {

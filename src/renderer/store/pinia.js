@@ -162,6 +162,7 @@ export const useChatStore = defineStore({
       if (this.nowSession.thirdID === thirdID) {
         this.chatList = this.chatList.map(item => {
           if (item.clientMsgID === clientMsgID) {
+            console.log('otherData', otherData)
             return { ...item, ...otherData }
           }
           return item

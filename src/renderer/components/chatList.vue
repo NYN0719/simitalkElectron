@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2024-12-20 10:39:46
- * @LastEditTime: 2024-12-20 16:49:33
+ * @LastEditTime: 2024-12-23 11:20:45
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/components/chatList copy.vue
@@ -46,7 +46,7 @@ const scrollToBottom = () => {
 
 const scrollToBottomNext = () => {
   nextTick(() => {
-    console.log("下一次渲染");
+    // console.log("下一次渲染");
     setTimeout(() => {
       scrollToBottom();
     },100);
@@ -74,9 +74,9 @@ const changeMessage = () => {};
 
 const handleScroll = (event) => {
   const { scrollTop, scrollHeight, clientHeight } = event.target;
-  console.log("scrollTop", scrollTop);
-  console.log("scrollHeight", scrollHeight);
-  console.log("clientHeight", clientHeight);
+  // console.log("scrollTop", scrollTop);
+  // console.log("scrollHeight", scrollHeight);
+  // console.log("clientHeight", clientHeight);
   if (scrollTop <= 5) {
     console.log("上滑动加载更多");
     loadMore();
@@ -103,10 +103,10 @@ const loadMore = async () => {
   }
 };
 const handleStart = () => {
-  console.log("开始");
+  // console.log("开始");
 };
 const handleEnd = () => {
-  console.log("结束");
+  // console.log("结束");
 };
 </script>
 

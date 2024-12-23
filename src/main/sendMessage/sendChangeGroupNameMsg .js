@@ -1,10 +1,10 @@
 import { store } from '../ele-store'
-import { aesEncrypt } from '../utils'
 import { sendMsg } from '../socket/index.js'
-import { createChatTable, insertChatToTable, insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
 import { createGroupChatTable, insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { updateSessionToTableMain } from '../handleMessage/session'
-import { notifyRenderer } from '../ipcMainEvents'
+// import { notifyRenderer } from '../ipcMainEvents'
+import { pushDataChatSelf } from "./utils.js"
+
 export default async function sendChangeGroupNameMsg(data) {
   const userInfo = store.get(`state.userInfo`)
 
@@ -25,7 +25,8 @@ export default async function sendChangeGroupNameMsg(data) {
   const insertGroupChatToTableResult = await insertGroupChatToTable(data.targetID, msgData)
   if (insertGroupChatToTableResult.type === 1) {
     //入库成功 渲染页面
-    notifyRenderer('renderChatPage', { targetID: data.targetID })
+    // notifyRenderer('renderChatPage', { targetID: data.targetID })
+    pushDataChatSelf({ targetID: data.targetID, msgData })
   }
   const socketMsg = {
     sendUserId: userInfo.id,

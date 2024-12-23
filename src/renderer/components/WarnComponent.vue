@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2024-11-25 17:34:08
- * @LastEditTime: 2024-12-12 17:00:30
+ * @LastEditTime: 2024-12-23 10:21:51
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/components/warnComponent.vue 
@@ -30,7 +30,6 @@ const reStart = async () => {
   if (props.chatItem.msgType === 0) {
     const viewData = dBDataToViewData(props.chatItem);
     const data = viewDataMergeNowSession(viewData, nowSession);
-    console.log(data,'1231231231231')
     sendMessage(data);
   } else if (props.chatItem.msgType === 1) {
     updateImageChat({
