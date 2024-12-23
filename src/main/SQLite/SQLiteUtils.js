@@ -393,7 +393,7 @@ function getLastItemFromTable(tableName) {
 }
 
 // page页数, pageSize每页条数
-function getGroupAll({
+function getGroupInfo({
   groupId,
   pageSize = 20, // 设置默认值为 10
   //最老的时间戳
@@ -416,7 +416,7 @@ function getGroupAll({
   return new Promise((resolve) => {
     db.all(sql, (err, rows) => {
       if (err) {
-        console.log('SQLiteUtils getGroupAll error', err);
+        console.log('SQLiteUtils getGroupInfo error', err);
         resolve([]);
       } else {
         // 数据进行翻转
@@ -444,5 +444,5 @@ export {
   clearTable,
   getLastItemFromTable,
   getDataFromTableRow,
-  getGroupAll
+  getGroupInfo
 };

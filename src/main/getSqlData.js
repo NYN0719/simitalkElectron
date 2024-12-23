@@ -1,5 +1,5 @@
 import { getChatAllTable, updateChatToTable } from './SQLite/chatSQLiteManager'
-import { getGroupAllInfo, updateGroupChatToTable } from './SQLite/groupChatSQLiteManager'
+import { getGroupInfo, updateGroupChatToTable } from './SQLite/groupChatSQLiteManager'
 import { getGroupUserFromTable } from './SQLite/groupUserManager'
 import { getSessionFromTable } from './SQLite/sessionSQLiteManager'
 import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
@@ -166,7 +166,7 @@ function modifyGroupItem(item) {
 
 const getGroupChat = async (event, { thirdID: groupID, netChange, pageSize, msgTime }) => {
   // 获取信息
-  let groupAllInfo = await getGroupAllInfo({ groupId: groupID, pageSize, msgTime })
+  let groupAllInfo = await getGroupInfo({ groupId: groupID, pageSize, msgTime })
   if (netChange) {
     groupAllInfo.forEach(item => {
       if (item.msgState === 1) {
@@ -208,7 +208,7 @@ const getGroupChat = async (event, { thirdID: groupID, netChange, pageSize, msgT
           await insertOrReplaceGroupUserToTable(user)
         }
       }
-      groupAllInfo = await getGroupAllInfo({ groupId: groupID, pageSize, msgTime })
+      groupAllInfo = await getGroupInfo({ groupId: groupID, pageSize, msgTime })
     }
     groupAllInfo.forEach(item => {
       if (item.msgState === 1) {
