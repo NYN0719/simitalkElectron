@@ -435,19 +435,19 @@ function getChatInfoTable({
   msgTime = new Date().getTime(),
   friendID
 }) {
-  return new Promise(() => {
+  return new Promise((resolve) => {
     //获取当前时间戳
     const sql = `SELECT 
-  ci.*,
+  ci.*
   FROM 
   friend_msg_${friendID} ci 
-  WHERE gc.msgTime < ${msgTime}
-  ORDER BY gc.msgTime DESC
+  WHERE ci.msgTime < ${msgTime}
+  ORDER BY ci.msgTime DESC
   LIMIT ${pageSize} 
   `;
     db.all(sql, (err, rows) => {
       if (err) {
-        console.log('SQLiteUtils getGroupInfo error', err);
+        console.log('SQLiteUtils getChatInfoTable error', err);
         resolve([]);
       } else {
         // 数据进行翻转
@@ -455,9 +455,7 @@ function getChatInfoTable({
         resolve(newRows);
       }
     })
-
   })
-
 }
 
 export {

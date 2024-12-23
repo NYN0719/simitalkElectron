@@ -59,9 +59,9 @@ function modifyChatItem(item, nowSession) {
 
 
 //所有单聊的数据都在这里处理
-const getChat = async (event, { thirdID: friendID, netChange }) => {
+const getChat = async (event, { thirdID: friendID, netChange, msgTime }) => {
   // 获取好友的所有聊天记录
-  const data = await getChatInfo({ friendID })
+  const data = await getChatInfo({ friendID, msgTime })
   const { content: nowSession, code } = await getSessionFromTable(friendID) //获取当前会话数据
   if (code === 200) {
     if (netChange) {
