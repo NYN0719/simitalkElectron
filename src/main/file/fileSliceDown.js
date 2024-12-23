@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-13 15:02:35
- * @LastEditors: localhost
+ * @LastEditTime: 2024-12-23 16:00:20
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
  */
@@ -16,11 +16,11 @@ import { updateChatToTable } from '../SQLite/chatSQLiteManager';
 import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager';
 import { notifyRenderer } from "../ipcMainEvents";
 import { EventEmitter } from 'events';
-
-
 import fs from 'fs'
 import path from 'path'; // 确保引入 path 模块
 import { app } from 'electron';
+import { updateFileChat } from "../sendMessage/sendFileMsg"
+
 
 const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 5; // 默认切片大小为 1MB
 const MAX_RETRIES = 3; // 最大重试次数
@@ -218,12 +218,18 @@ export default class FileSliceDownloader extends EventEmitter {
                 msgContent.localUrl = finalFilePath;
                 msgContent.fileState = 1
                 msgContent = JSON.stringify(msgContent)
-                if (thirdType === 0) {
-                    await updateChatToTable(thirdID, { clientMsgID, msgContent })
-                } else if (thirdType === 1) {
-                    await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
-                }
-                notifyRenderer("renderChatPage", { targetID: thirdID });
+                // if (thirdType === 0) {
+                //     await updateChatToTable(thirdID, { clientMsgID, msgContent })
+                // } else if (thirdType === 1) {
+                //     await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
+                // }
+                // notifyRenderer("renderChatPage", { targetID: thirdID });
+                updateFileChat({
+                    thirdID,
+                    clientMsgID,
+                    msgContent
+                })
+
             }
             this.cleanUp(); // 清理临时文件
             this.emit('uploadSuccess', finalFilePath);
@@ -292,12 +298,18 @@ export async function updateFileStateDB(fileData, fileState) {
     msgContent = JSON.parse(msgContent)
     msgContent.fileState = fileState
     msgContent = JSON.stringify(msgContent)
-    if (thirdType === 0) {
-        await updateChatToTable(thirdID, { clientMsgID, msgContent })
-    } else if (thirdType === 1) {
-        await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
-    }
-    notifyRenderer("renderChatPage", { targetID: thirdID });
+    // if (thirdType === 0) {
+    //     await updateChatToTable(thirdID, { clientMsgID, msgContent })
+    // } else if (thirdType === 1) {
+    //     await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
+    // }
+    // notifyRenderer("renderChatPage", { targetID: thirdID });
+    updateFileChat({
+        thirdID,
+        clientMsgID,
+        msgContent
+    })
+
 
 }
 
@@ -313,12 +325,17 @@ export async function updateFilePercentageDB(fileData, percentage) {
     msgContent.percentage = percentage
     msgContent.fileState = 0;
     msgContent = JSON.stringify(msgContent)
+    // if (thirdType === 0) {
+    //     await updateChatToTable(thirdID, { clientMsgID, msgContent })
+    // } else if (thirdType === 1) {
+    //     await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
+    // }
+    // notifyRenderer("renderChatPage", { targetID: thirdID });
+    updateFileChat({
+        thirdID,
+        clientMsgID,
+        msgContent
+    })
 
-    if (thirdType === 0) {
-        await updateChatToTable(thirdID, { clientMsgID, msgContent })
-    } else if (thirdType === 1) {
-        await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
-    }
-    notifyRenderer("renderChatPage", { targetID: thirdID });
 
 }
