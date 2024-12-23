@@ -1,7 +1,7 @@
 import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
-import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
+import { pushDataChatOther } from './utils'
 async function handleGroupAnnouncementMessage(msgItem) {
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
@@ -23,7 +23,7 @@ async function handleGroupAnnouncementMessage(msgItem) {
     const insertGroupChatToTableResult = await insertGroupChatToTable(msgItem.groupId, msgData)
     if (insertGroupChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
+      pushDataChatOther({ thirdID: msgItem.groupId, msgData, thirdType: msgItem.chartType })
       callback()
     }
   }

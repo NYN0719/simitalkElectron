@@ -1,10 +1,11 @@
 import { insertChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
-import { notifyRenderer } from '../ipcMainEvents'
+// import { notifyRenderer } from '../ipcMainEvents'
 import { downloadFile } from '../utils'
 import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
+import { pushDataChatOther } from './utils'
 async function handleImageMessage(msgItem) {
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
@@ -43,7 +44,12 @@ async function handleImageMessage(msgItem) {
     const insertChatToTableResult = await insertChatToTable(msgItem.clientTableId, msgData)
     if (insertChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
+      // notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
+      pushDataChatOther({
+        thirdID: msgItem.clientTableId,
+        thirdType: msgItem.chartType,
+        msgData
+      })
       callback(msgItem)
     }
   } else if (msgItem.chartType === 1) {
@@ -70,7 +76,12 @@ async function handleImageMessage(msgItem) {
     const insertGroupChatToTableResult = await insertGroupChatToTable(msgItem.groupId, msgData)
     if (insertGroupChatToTableResult.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
+      pushDataChatOther({
+        thirdID: msgItem.groupId,
+        thirdType: msgItem.chartType,
+        msgData
+      })
+      // notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
       callback(msgItem)
     }
   }

@@ -1,15 +1,17 @@
 /*
  * @Author: your name
  * @Date: 2024-11-01 11:52:54
- * @LastEditTime: 2024-11-22 15:48:03
+ * @LastEditTime: 2024-12-23 15:32:47
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/handleMessage/telMessage.js
  */
 import { getState } from '../ele-store'
 import { insertChatToTable } from '../SQLite/chatSQLiteManager'
-import { notifyRenderer } from '../ipcMainEvents'
+// import { notifyRenderer } from '../ipcMainEvents'
 import { handleReadCallback } from '../socket/readCallback'
+import { pushDataChatOther } from './utils'
+
 
 async function handleTelMessage(msgItem) {
   const global = await getState()
@@ -38,7 +40,12 @@ async function handleTelMessage(msgItem) {
         handleReadCallback(reData)
       }
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
+      pushDataChatOther({
+        thirdID: msgItem.clientTableId,
+        thirdType: msgItem.chartType,
+        msgData
+      })
+      // notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
       callback()
     }
   }

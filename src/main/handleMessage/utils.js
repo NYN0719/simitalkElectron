@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-20 17:07:56
- * @LastEditTime: 2024-12-20 18:53:43
+ * @LastEditTime: 2024-12-23 15:22:18
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/handleMessage/utils.js
@@ -38,6 +38,13 @@ export async function pushDataChatOther({ thirdID, thirdType, msgData }) {
                 msgData.userName = "";
             }
         }
+    }
+
+    try {
+        let msgContent = JSON.parse(msgData.msgContent)
+        msgData = { ...msgData, ...msgContent }
+    } catch (error) {
+
     }
     notifyRenderer("pushDataChatOther", { thirdID, msgData });
 }

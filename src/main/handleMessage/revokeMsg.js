@@ -2,8 +2,9 @@
 import { insertOrReplaceChatToTable, getChatFromTable } from '../SQLite/chatSQLiteManager'
 import { insertOrReplaceGruopChatToTable, getGroupChatFromTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
-import { notifyRenderer } from '../ipcMainEvents'
+// import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
+import { pushDataChatOther } from './utils'
 
 async function handleRevokeMessage(msgItem) {
   const global = await getState()
@@ -52,7 +53,12 @@ async function handleRevokeMessage(msgItem) {
     const updateObj = await insertOrReplaceChatToTable(targetId, msgData)
     if (updateObj.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
+      // notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
+      pushDataChatOther({
+        thirdID: msgItem.clientTableId,
+        thirdType: msgItem.chartType,
+        msgData
+      })
       callback()
     }
   } else if (msgItem.chartType === 1) {
@@ -101,7 +107,12 @@ async function handleRevokeMessage(msgItem) {
     const updateObj = await insertOrReplaceGruopChatToTable(targetId, msgData)
     if (updateObj.type === 1) {
       //入库成功 渲染页面
-      notifyRenderer('renderChatPage', { targetID: targetId })
+      // notifyRenderer('renderChatPage', { targetID: targetId })
+      pushDataChatOther({
+        thirdID: targetId,
+        thirdType: msgItem.chartType,
+        msgData
+      })
       callback()
     }
   }

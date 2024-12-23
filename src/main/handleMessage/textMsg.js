@@ -2,7 +2,6 @@ import { insertChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { aesDecrypt } from '../utils'
 import { handleReadCallback } from '../socket/readCallback'
-import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 import { pushDataChatOther } from './utils'
 async function handleTextMessage(msgItem) {
