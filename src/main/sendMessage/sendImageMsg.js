@@ -194,7 +194,7 @@ async function updateImageChat(data) {
   const { thirdType, thirdID, ...other } = data
   if (thirdType === 0) {
     await updateChatToTable(thirdID, { ...other, msgTime: timestamp })
-    updateDataChatSelf({ thirdID, msgData: { ...other } })
+    updateDataChatSelf({ thirdID, ...other, msgTime: timestamp })
     const friendList = store.get(`fiendList`)
     const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.thirdID) || null;
     const sessionItem = {
@@ -211,7 +211,7 @@ async function updateImageChat(data) {
     updateSessionToTableMain(sessionItem)
   } else if (thirdType === 1) {
     await updateGroupChatToTable(thirdID, { ...other, msgTime: timestamp })
-    updateDataChatSelf({ thirdID, msgData: { ...other } })
+    updateDataChatSelf({ thirdID, ...other, msgTime: timestamp })
     const groupList = store.get(`groupList`)
     const group = groupList.flatMap(group => group.data).find(group => group.id === data.thirdID) || null;
     const sessionItem = {

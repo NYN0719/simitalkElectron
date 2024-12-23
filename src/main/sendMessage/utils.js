@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-20 15:02:44
- * @LastEditTime: 2024-12-23 14:41:51
+ * @LastEditTime: 2024-12-23 14:51:17
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/utils.js
@@ -25,7 +25,7 @@ export function pushDataChatSelf({ thirdID, msgData }) {
 }
 
 
-export async function updateDataChatSelf({ thirdID, msgData }) {
+export async function updateDataChatSelf({ thirdID, ...msgData }) {
     let msgContent = msgData.msgContent
     if (msgContent) {
         try {

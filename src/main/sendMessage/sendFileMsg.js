@@ -115,8 +115,7 @@ async function sendFileMsg(data) {
       msgContent,
     });
   }
-  // updateDataChatSelf({ thirdID: data.targetID, msgData: { msgContent } })
-  // notifyRenderer("renderChatPage", { targetID: data.targetID });
+  updateDataChatSelf({ thirdID: data.targetID, clientMsgID: data.messageBody.clientMessageId, msgContent })
   const socketMsg = getFileMsg(data);
   sendMsg(socketMsg);
 }
@@ -225,7 +224,11 @@ async function updateFileChat(data) {
   if (thirdType === 0) {
     await updateChatToTable(thirdID, { ...other, msgTime: timestamp })
     // notifyRenderer('renderChatPage', { targetID: data.thirdID })
-    updateDataChatSelf({ thirdID: data.thirdID, clientMsgID: other.clientMsgID, msgData: { ...other, msgTime: timestamp } })
+    updateDataChatSelf({
+      thirdID: data.thirdID,
+      ...other,
+      msgTime: timestamp
+    })
     const friendList = store.get(`fiendList`)
     const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.thirdID) || null;
     const sessionItem = {
@@ -243,7 +246,11 @@ async function updateFileChat(data) {
   } else if (thirdType === 1) {
     await updateGroupChatToTable(thirdID, { ...other, msgTime: timestamp })
     // notifyRenderer('renderChatPage', { targetID: data.thirdID })
-    updateDataChatSelf({ thirdID: data.thirdID, clientMsgID: other.clientMsgID, msgData: { ...other, msgTime: timestamp } })
+    updateDataChatSelf({
+      thirdID: data.thirdID,
+      ...other,
+      msgTime: timestamp
+    })
     const groupList = store.get(`groupList`)
     const group = groupList.flatMap(group => group.data).find(group => group.id === data.thirdID) || null;
     const sessionItem = {
