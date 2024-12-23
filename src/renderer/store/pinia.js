@@ -88,7 +88,6 @@ export const useChatStore = defineStore({
         } else if (thirdType === 1) {
           list = await getGroupChat({ thirdID, netChange, msgTime: data.msgTime });
         }
-        console.log('list', list)
         if (list && list.length) {
           // 如果返回的消息类型🈶换行需把*\n转为换行标签
           const msgMap = new Map();
@@ -111,6 +110,7 @@ export const useChatStore = defineStore({
             // 处理 msgType 为 25 的消息
             if (ele.msgType === 25) {
               try {
+                console.log('ele.msgContent', ele.msgContent)
                 const obj = JSON.parse(ele.msgContent);
                 const quotedMsgContent = msgMap.get(obj.quoteData?._id);
                 const quotedMsgInfo = msgInfoMap.get(obj.quoteData?._id)
@@ -137,7 +137,6 @@ export const useChatStore = defineStore({
             }
           });
           this.chatList = [...list, ...this.chatList];
-          console.log('this.chatList', this.chatList)
           if (data.isFirst) {
             eventBus.emit('scrollToBottomNext')
           }
@@ -148,12 +147,10 @@ export const useChatStore = defineStore({
     pushDataChat(data) {
       const { thirdID, msgData, isSelf } = data
       if (this.nowSession.thirdID === thirdID) {
-        console.log('msgData', msgData)
         this.chatList.push(msgData)
         if (isSelf) {
           eventBus.emit('scrollToBottom')
         }
-        console.log('this.chatList', this.chatList)
       }
     },
 

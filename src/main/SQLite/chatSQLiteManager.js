@@ -172,8 +172,8 @@ async function insertOrReplaceChatToTable(friendID, data) {
  * @param {string} msgID 想要获取的消息ID
  * @returns {Object} 返回一个包含聊天信息的对象
  */
-async function getChatFromTable(clientTableId, msgID) {
-  return await getDataFromTableRow(createTableName(clientTableId), 'clientMsgID', msgID)
+function getChatFromTable(clientTableId, msgID) {
+  return getDataFromTableRow(createTableName(clientTableId), 'clientMsgID', msgID)
 }
 
 /**
@@ -198,10 +198,6 @@ async function getChatInfo(data) {
   return getChatInfoTable(data)
 }
 
-
-async function getChatFromTablePage(data) {
-
-}
 
 /**
  * 从聊天表中获取最后一条消息

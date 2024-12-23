@@ -237,14 +237,6 @@ async function getDataFromTable(tableName, key, value) {
 }
 
 async function getDataFromTableRow(tableName, key, value) {
-  // const result = await db.get(`SELECT * FROM ${tableName} WHERE ${key} = ?`, value);
-  //  db.all('SELECT * FROM sessionList', (err, result) => {
-  //   if (err) {
-  //     console.log(err);
-  //   } else {
-  //     console.log('result',result)
-  //   }
-  //  });
   return new Promise((resolve, reject) => {
     // console.log('getDataFromTableRow', tableName, key, value)
     db.get(`SELECT * FROM ${tableName} WHERE ${key} = ?`, value, (err, result) => {
