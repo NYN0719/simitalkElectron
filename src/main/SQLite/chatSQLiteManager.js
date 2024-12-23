@@ -9,7 +9,8 @@ import {
   selectTable,
   clearTable,
   insertOrReplaceToTable,
-  getLastItemFromTable
+  getLastItemFromTable,
+  getChatInfoTable
 } from './SQLiteUtils'
 
 function createTableName(friendID) {
@@ -193,6 +194,15 @@ async function getChatAllTable(friendID) {
   })
 }
 
+async function getChatInfo(data) {
+  return getChatInfoTable(data)
+}
+
+
+async function getChatFromTablePage(data) {
+
+}
+
 /**
  * 从聊天表中获取最后一条消息
  * @param {string} groupID 群组的ID，用于生成表格名称
@@ -229,4 +239,5 @@ export {
   clearChat,
   getLastItemChatFromTable,
   insertOrReplaceChatToTable,
+  getChatInfo
 }

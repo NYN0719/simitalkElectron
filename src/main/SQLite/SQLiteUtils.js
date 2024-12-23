@@ -393,7 +393,7 @@ function getLastItemFromTable(tableName) {
 }
 
 // page页数, pageSize每页条数
-function getGroupInfo({
+function getGroupInfoTable({
   groupId,
   pageSize = 20, // 设置默认值为 10
   //最老的时间戳
@@ -414,6 +414,7 @@ function getGroupInfo({
   LIMIT ${pageSize} 
   `;
   return new Promise((resolve) => {
+
     db.all(sql, (err, rows) => {
       if (err) {
         console.log('SQLiteUtils getGroupInfo error', err);
@@ -426,6 +427,38 @@ function getGroupInfo({
     })
   })
 };
+
+
+function getChatInfoTable({
+  pageSize = 20, // 设置默认值为 10
+  //最老的时间戳
+  msgTime = new Date().getTime(),
+  friendID
+}) {
+  return new Promise(() => {
+    //获取当前时间戳
+    const sql = `SELECT 
+  ci.*,
+  FROM 
+  friend_msg_${friendID} ci 
+  WHERE gc.msgTime < ${msgTime}
+  ORDER BY gc.msgTime DESC
+  LIMIT ${pageSize} 
+  `;
+    db.all(sql, (err, rows) => {
+      if (err) {
+        console.log('SQLiteUtils getGroupInfo error', err);
+        resolve([]);
+      } else {
+        // 数据进行翻转
+        const newRows = rows.reverse()
+        resolve(newRows);
+      }
+    })
+
+  })
+
+}
 
 export {
   initDB,
@@ -444,5 +477,6 @@ export {
   clearTable,
   getLastItemFromTable,
   getDataFromTableRow,
-  getGroupInfo
+  getGroupInfoTable,
+  getChatInfoTable,
 };

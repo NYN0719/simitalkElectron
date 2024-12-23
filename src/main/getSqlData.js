@@ -1,4 +1,4 @@
-import { getChatAllTable, updateChatToTable } from './SQLite/chatSQLiteManager'
+import { getChatInfo, updateChatToTable } from './SQLite/chatSQLiteManager'
 import { getGroupInfo, updateGroupChatToTable } from './SQLite/groupChatSQLiteManager'
 import { getGroupUserFromTable } from './SQLite/groupUserManager'
 import { getSessionFromTable } from './SQLite/sessionSQLiteManager'
@@ -61,7 +61,7 @@ function modifyChatItem(item, nowSession) {
 //所有单聊的数据都在这里处理
 const getChat = async (event, { thirdID: friendID, netChange }) => {
   // 获取好友的所有聊天记录
-  const data = await getChatAllTable(friendID)
+  const data = await getChatInfo({ friendID })
   const { content: nowSession, code } = await getSessionFromTable(friendID) //获取当前会话数据
   if (code === 200) {
     if (netChange) {
