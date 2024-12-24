@@ -339,19 +339,19 @@ const setDuration = () => {
 const videoModel = ref(false);
 const prviewVideo = ref("");
 const toggleFullscreen = () => {
-  videoModel.value = true; // 打开弹框
-  if (props.chatItem.msgType == 25) {
-    prviewVideo.value = JSON.parse(props.chatItem.qutamsg).localUrl;
-    console.log(prviewVideo.value, "123231");
-  } else {
-    prviewVideo.value = props.chatItem.localUrl;
-    nextTick(() => {
-      if (videoPlayer.value) {
-        videoPlayer.value.play(); // 自动播放
-        isPlaying.value = true; // 更新播放状态
-      }
-    });
-  }
+  // videoModel.value = true; // 打开弹框
+  // if (props.chatItem.msgType == 25) {
+  //   prviewVideo.value = JSON.parse(props.chatItem.qutamsg).localUrl;
+  //   console.log(prviewVideo.value, "123231");
+  // } else {
+  //   prviewVideo.value = props.chatItem.localUrl;
+  //   nextTick(() => {
+  //     if (videoPlayer.value) {
+  //       videoPlayer.value.play(); // 自动播放
+  //       isPlaying.value = true; // 更新播放状态
+  //     }
+  //   });
+  // }
 };
 
 // const handleClose = (done) => {
@@ -372,11 +372,11 @@ const qutaVoiceClick = () => {
   videoModel.value = true;
 };
 // 暂停下载
-const fileLoading = ref(false)
+const fileLoading = ref(false);
 const pauseFile = (isUpload) => {
   if (fileLoading.value) return; // 如果正在加载，直接返回
-      console.log('我进来啦')
-      fileLoading.value = true; // 设置加载状态为 true
+  console.log("我进来啦");
+  fileLoading.value = true; // 设置加载状态为 true
   if (isUpload) {
     window.api.pauseUploadFile({ ...props.chatItem, ...nowSession.value });
   } else {
@@ -387,13 +387,13 @@ const pauseFile = (isUpload) => {
       fileUrl: props.chatItem.fileURL,
     });
   }
-  setTimeout(()=>{
-    fileLoading.value = false
-  },1000)
+  setTimeout(() => {
+    fileLoading.value = false;
+  }, 1000);
 };
 const continueFile = (isUpload, num) => {
-  if(fileLoading.value) return
-  fileLoading.value = true
+  if (fileLoading.value) return;
+  fileLoading.value = true;
   if (isUpload) {
     window.api.continueUploadFile({
       ...props.chatItem,
@@ -417,16 +417,16 @@ const continueFile = (isUpload, num) => {
       });
     }
   }
-  
-  setTimeout(()=>{
-    fileLoading.value = false
-  },1000)
+
+  setTimeout(() => {
+    fileLoading.value = false;
+  }, 1000);
 };
 
 const startOrcontinueDownFileVideo = (item) => {
   if (fileLoading.value) return; // 如果正在加载，直接返回
-      console.log('我进来啦')
-      fileLoading.value = true; // 设置加载状态为 true
+  console.log("我进来啦");
+  fileLoading.value = true; // 设置加载状态为 true
   if (item.fileState == 0) {
     window.api.startDownFile({
       ...item,
@@ -442,9 +442,9 @@ const startOrcontinueDownFileVideo = (item) => {
       fileUrl: item.fileURL,
     });
   }
-  setTimeout(()=>{
-    fileLoading.value = false
-  },10000)
+  setTimeout(() => {
+    fileLoading.value = false;
+  }, 10000);
 };
 const pauseFileVideo = (item) => {
   window.api.pauseDownFile({
@@ -494,6 +494,27 @@ const videoQutoItem = computed(() => {
     return ""; // 或者返回一个默认的视频 URL
   }
 });
+// 预览图片、视频
+const prviewChat = (chatItem) => {
+  chatStore.chatPrviewObj = {};
+  if (chatItem.msgType == 25 && chatItem.quotedMsgInfo.msgType == 1) {
+    const obj = {
+      clientMsgID:chatItem.clientMsgID,
+      msgType: 1,
+      localUrl: JSON.parse(chatItem.qutamsg).localUrl,
+      thumbWidth: JSON.parse(chatItem.qutamsg).thumbWidth,
+    };
+    return chatStore.setPrivewChat(obj);
+  } else if (chatItem.msgType == 25 && chatItem.quotedMsgInfo.msgType == 13) {
+    const obj = {
+      clientMsgID:chatItem.clientMsgID,
+      msgType: 13,
+      localUrl: JSON.parse(chatItem.qutamsg).localUrl,
+    };
+    return chatStore.setPrivewChat(obj);
+  }
+  chatStore.setPrivewChat(chatItem);
+};
 </script>
 <template>
   <div class="chat-item-box">
@@ -526,7 +547,10 @@ const videoQutoItem = computed(() => {
         'chat-item-right': chatItem.msgBelong === 0,
       }"
       v-else-if="
-        chatItem.msgType !== 9 && chatItem.msgContent && chatItem.msgType !== 11 && chatItem.msgType!==15
+        chatItem.msgType !== 9 &&
+        chatItem.msgContent &&
+        chatItem.msgType !== 11 &&
+        chatItem.msgType !== 15
       "
     >
       <div class="avatar">
@@ -546,7 +570,10 @@ const videoQutoItem = computed(() => {
           }"
         >
           <div class="self-left" v-if="chatItem.msgBelong == 0">
-            <div class="self-loading" v-if="chatItem.msgState === 1 && chatItem.msgType !=5">
+            <div
+              class="self-loading"
+              v-if="chatItem.msgState === 1 && chatItem.msgType != 5"
+            >
               <LoadingComponent />
             </div>
             <!-- <div class="self-loading" v-if="chatItem.msgState === 2">
@@ -608,6 +635,7 @@ const videoQutoItem = computed(() => {
             <!--  -->
             <!-- 图片消息 -->
             <div
+              @click="prviewChat(chatItem)"
               v-if="chatItem.msgType === 1"
               style="
                 display: flex;
@@ -618,12 +646,11 @@ const videoQutoItem = computed(() => {
             >
               <el-image
                 v-if="chatItem.localUrl"
-                style="width: 200px; height: 200px"
+                style="width: 200px; height: 200px;cursor: pointer;"
                 :src="`file://${chatItem.localUrl}`"
                 class="content-img"
                 fit="cover"
                 :lazy="true"
-                :preview-src-list="[`file://${chatItem.localUrl}`]"
                 :hide-on-click-modal="true"
                 @error="handleImageError"
                 @load="handleImageError"
@@ -651,7 +678,7 @@ const videoQutoItem = computed(() => {
               <div
                 class="playClass"
                 v-if="chatItem.fileState == 1"
-                @click="toggleFullscreen"
+                @click="prviewChat(chatItem)"
               ></div>
               <el-progress
                 type="circle"
@@ -683,7 +710,7 @@ const videoQutoItem = computed(() => {
                 </template>
               </el-progress>
             </div>
-            <el-dialog
+            <!-- <el-dialog
               v-model="videoModel"
               width="500"
               center
@@ -698,9 +725,8 @@ const videoQutoItem = computed(() => {
                 :src="`file://${prviewVideo}`"
                 @loadedmetadata="setDuration"
                 @timeupdate="updateProgress"
-                style="width: 500px; height: 600px"
               ></video>
-            </el-dialog>
+            </el-dialog> -->
             <!-- 文件消息 -->
             <div
               class="content-file"
@@ -759,13 +785,13 @@ const videoQutoItem = computed(() => {
                     :color="colors"
                     v-if="chatItem.fileState !== 1"
                   >
-                    <template #default="{ percentage }" >
+                    <template #default="{ percentage }">
                       <div class="icon-container">
                         <img
                           src="../assets/images/upload.png"
                           v-if="
                             (chatItem.fileState == 0 && percentage == 0) ||
-                            chatItem.fileState == 2 && !fileLoading
+                            (chatItem.fileState == 2 && !fileLoading)
                           "
                           alt=""
                           style="width: 15px; height: 15px"
@@ -776,12 +802,18 @@ const videoQutoItem = computed(() => {
                         />
                         <img
                           src="../assets/images/pause.png"
-                          v-if="chatItem.fileState == 0 && percentage > 0 && !fileLoading"
+                          v-if="
+                            chatItem.fileState == 0 &&
+                            percentage > 0 &&
+                            !fileLoading
+                          "
                           alt=""
                           style="width: 15px; height: 15px"
                           @click.stop="pauseFile(chatItem.isUpload)"
                         />
-                        <el-icon v-if="fileLoading&& percentage > 0" size="20"><Loading /></el-icon>
+                        <el-icon v-if="fileLoading && percentage > 0" size="20"
+                          ><Loading
+                        /></el-icon>
                       </div>
                     </template>
                   </el-progress>
@@ -898,7 +930,7 @@ const videoQutoItem = computed(() => {
                           src="../assets/images/upload.png"
                           alt=""
                           style="width: 15px; height: 15px"
-                           @click.stop="continueFileSync(chatItem)"
+                          @click.stop="continueFileSync(chatItem)"
                           v-if="chatItem.fileState == 2 && percentage > 0"
                           class="rotated"
                         />
@@ -1039,7 +1071,7 @@ const videoQutoItem = computed(() => {
             class="qutedata"
           >
             <p>
-              {{ parsedData?.quoteData?.user.name  }}:
+              {{ parsedData?.quoteData?.user.name }}:
               <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
                 chatItem.qutamsg
               }}</span>
@@ -1053,7 +1085,10 @@ const videoQutoItem = computed(() => {
             @click="downloadQutaData(parsedData.quoteData)"
           >
             <p>
-              {{ chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name }}:
+              {{
+                chatItem.quotedMsgInfo?.userNick ||
+                parsedData.quoteData?.user.name
+              }}:
               <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
                 chatItem.qutamsg
               }}</span>
@@ -1124,15 +1159,15 @@ const videoQutoItem = computed(() => {
             v-else-if="parsedData.quoteData?.messageType == 1"
           >
             <div>
-              {{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}： ` }}
+              {{
+                `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.name}： `
+              }}
             </div>
             <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
               <el-image
                 v-if="JSON.parse(chatItem.qutamsg).localUrl"
                 :src="`file://${JSON.parse(chatItem.qutamsg).localUrl}`"
-                :preview-src-list="[
-                  `file://${JSON.parse(chatItem.qutamsg).localUrl}`
-                ]"
+                @click="prviewChat(chatItem)"
                 :hide-on-click-modal="true"
                 fit="cover"
                 class="content-img"
@@ -1150,7 +1185,9 @@ const videoQutoItem = computed(() => {
             v-else-if="parsedData.quoteData?.messageType == 13"
           >
             <div>
-              {{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}： ` }}
+              {{
+                `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName ||  parsedData.quoteData?.user.name}： `
+              }}
             </div>
             <div
               v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
@@ -1165,7 +1202,7 @@ const videoQutoItem = computed(() => {
               <div
                 class="playClass"
                 v-if="videoQutoItem.fileState == 1"
-                @click="toggleFullscreen"
+                 @click="prviewChat(chatItem)"
               ></div>
               <el-progress
                 type="circle"
@@ -1180,16 +1217,21 @@ const videoQutoItem = computed(() => {
                   <div
                     class="videoDownClass"
                     v-if="
-                      (videoQutoItem.fileState == 0 && videoQutoItem.percentage == 0) ||
+                      (videoQutoItem.fileState == 0 &&
+                        videoQutoItem.percentage == 0) ||
                       videoQutoItem.fileState == 2
                     "
-                    @click.stop="startOrcontinueDownFileVideo(chatItem.quotedMsgInfo)"
+                    @click.stop="
+                      startOrcontinueDownFileVideo(chatItem.quotedMsgInfo)
+                    "
                   >
                     <img src="../assets/images/upload.png" alt="" />
                   </div>
                   <div
                     class="videoDownClass"
-                    v-if="videoQutoItem.fileState == 0 && videoQutoItem.percentage"
+                    v-if="
+                      videoQutoItem.fileState == 0 && videoQutoItem.percentage
+                    "
                     @click.stop="pauseFileVideo(videoQutoItem)"
                   >
                     <img src="../assets/images/pause.png" alt="" />
@@ -1208,7 +1250,9 @@ const videoQutoItem = computed(() => {
             v-else-if="parsedData.quoteData?.messageType == 2"
           >
             <div>
-              {{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}： ` }}
+              {{
+                `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}： `
+              }}
             </div>
             <div
               :style="{
@@ -1242,9 +1286,7 @@ const videoQutoItem = computed(() => {
               {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
             </div>
             <div v-else>
-              {{
-                `${chatItem.quotedMsgInfo?.userNick}： `
-              }}
+              {{ `${chatItem.quotedMsgInfo?.userNick}： ` }}
             </div>
             <div class="qutaQuatText">
               <pre
@@ -1266,9 +1308,7 @@ const videoQutoItem = computed(() => {
               {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
             </div>
             <div v-else>
-              {{
-                `${chatItem.quotedMsgInfo?.userNick}： `
-              }}
+              {{ `${chatItem.quotedMsgInfo?.userNick}： ` }}
             </div>
             <div>
               <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
@@ -1285,9 +1325,7 @@ const videoQutoItem = computed(() => {
               {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
             </div>
             <div v-else>
-              {{
-                `${chatItem.quotedMsgInfo?.userNick}： `
-              }}
+              {{ `${chatItem.quotedMsgInfo?.userNick}： ` }}
             </div>
             <div>
               <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
@@ -1450,6 +1488,7 @@ pre {
           width: 100%;
           height: auto;
           max-height: 260px;
+          cursor: pointer;
         }
 
         .content-video {

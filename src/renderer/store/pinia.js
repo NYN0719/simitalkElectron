@@ -40,6 +40,7 @@ export const useChatStore = defineStore({
     quoteContent: {}, // 引用消息
     forwardTxt: {}, // 转发消息
     callListArr: [], // 存储艾特人的信息
+    chatPrviewObj:{}, // 预览消息的视频或者图片
   }),
   getters: {
     unreadNumber() {
@@ -245,19 +246,26 @@ export const useChatStore = defineStore({
         this.forwardTxt = {};
       }
     },
+     // 清除会话列表上的@人的
     clearsessionCallIds(id) {
       this.sessionCallIds.delete(id)
     },
+    // 添加@人列表
     setAddCallItem(item) {
       this.callListArr.push(item);
-      console.log(this.callListArr, '123213')
     },
+    // 移除@人列表
     removeCallItem(userId) {
       this.callListArr = this.callListArr.filter(item => item.userId !== userId);
-      console.log(this.callListArr, 'remove')
     },
+    // 清除@所有人数据
     clearCallListArr() {
       this.callListArr = [];
     },
+    //聊天记录 视频或图片 查看
+    setPrivewChat(obj){
+      this.chatPrviewObj = obj
+      console.log(obj,'112233')
+    }
   },
 });

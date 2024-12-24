@@ -5,6 +5,7 @@ import homeMain from "@/components/homeMain.vue";
 import friendList from "@/components/friendList.vue";
 import contextMenu from "@/components/contextMenu.vue";
 import userInfoCard from "@/components/userInfoCard.vue";
+import prviewDialong from "@/components/prviewDialong.vue";
 import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
 //切换nav
@@ -23,6 +24,7 @@ const navIndex = computed(() => {
     <friend-list v-if="navIndex === 2"></friend-list>
     <context-menu></context-menu>
     <user-info-card></user-info-card>
+    <prviewDialong></prviewDialong>
   </div>
 </template>
 
