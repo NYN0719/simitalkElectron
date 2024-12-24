@@ -51,6 +51,7 @@ const selectSession = async (items) => {
       }
       emit("getList");
       chatStore.chatList = [];
+
       chatStore.setChatList({ thirdID: items.thirdID, isFirst: true });
       // chatStore.clearsessionCallIds(items.thirdID);
     }
@@ -129,7 +130,7 @@ const setDefaultAvatar = (event) => {
         </p>
         <div class="sessionMsg">
           <p class="session-list-msg">
-            <span style="color: red" v-if="sessionCallIds.has(item.thirdID)"
+            <span style="color: red" v-if="sessionCallIds.has(item.thirdID) && item.sessionContent"
               >[有人@我]</span
             >
             {{ item.sessionContent }}

@@ -1,115 +1,3 @@
-<!--
- * @Author: your name
- * @Date: 2024-12-20 10:39:46
- * @LastEditTime: 2024-12-23 11:20:45
- * @LastEditors: localhost
- * @Description: In User Settings Edit
- * @FilePath: /SimiTalk-electron/src/renderer/components/chatList copy.vue
--->
-<script setup>
-import {
-  ref,
-  computed,
-  watch,
-  nextTick,
-  onMounted,
-  onBeforeUnmount,
-  reactive,
-  watchEffect,
-  onUnmounted,
-} from "vue";
-import { useChatStore } from "@/store/pinia";
-import chatItem from "./chatItem.vue";
-import eventBus from "../common/utils/eventBus.js";
-
-const scroller = ref(null);
-const updateParts = reactive({
-  viewStartIdx: 0,
-  viewEndIdx: 0,
-  visibleStartIdx: 0,
-  visibleEndIdx: 0,
-});
-
-const chatStore = useChatStore();
-const chatListObj = computed(() => chatStore.chatList);
-const nowSession = computed(() => chatStore.nowSession);
-const navInd = computed(() => chatStore.navInd);
-// 处理滚动事件
-// let lastScrollTop = 0;
-let timeoutId = null; // 用于存储 setTimeout 的 ID
-
-// 定义一个方法，将滚动条滚动到最底端
-const scrollToBottom = () => {
-  console.log("scroller.value", scroller.value);
-  scroller.value.scrollToBottom();
-};
-
-const scrollToBottomNext = () => {
-  nextTick(() => {
-    // console.log("下一次渲染");
-    setTimeout(() => {
-      scrollToBottom();
-    },100);
-  });
-};
-
-onMounted(() => {
-  eventBus.on("scrollToBottom", scrollToBottom);
-  eventBus.on("scrollToBottomNext", scrollToBottomNext);
-});
-
-onBeforeUnmount(() => {
-  eventBus.off("scrollToBottom");
-  eventBus.on("scrollToBottomNext");
-});
-
-const onResize = () => {};
-const onUpdate = (
-  viewStartIndex,
-  viewEndIndex,
-  visibleStartIndex,
-  visibleEndIndex
-) => {};
-const changeMessage = () => {};
-
-const handleScroll = (event) => {
-  const { scrollTop, scrollHeight, clientHeight } = event.target;
-  // console.log("scrollTop", scrollTop);
-  // console.log("scrollHeight", scrollHeight);
-  // console.log("clientHeight", clientHeight);
-  if (scrollTop <= 5) {
-    console.log("上滑动加载更多");
-    loadMore();
-  }
-  // console.log("lastScrollTop", lastScrollTop);
-  // console.log("scrollTop", scrollTop);
-  // if (scrollTop < lastScrollTop) {
-
-  // } else {
-  //   console.log("哈哈");
-  // }
-  // lastScrollTop = scrollTop <= 5 ? 0 : scrollTop; // For Mobile or negative scrolling
-  // 检查是否滚动到达顶部
-};
-
-const loadMore = async () => {
-  if (chatListObj?.value[0]?.msgTime) {
-    const msgTime = chatListObj.value[0].msgTime;
-    const list = await chatStore.setChatList({
-      msgTime,
-      thirdID: nowSession.value.thirdID,
-    });
-    scroller.value.scrollToItem(list.length - 1);
-  }
-};
-const handleStart = () => {
-  // console.log("开始");
-};
-const handleEnd = () => {
-  // console.log("结束");
-};
-</script>
-
 <template>
   <div class="chat-list" id="chat-list">
     <DynamicScroller
@@ -144,6 +32,90 @@ const handleEnd = () => {
     </DynamicScroller>
   </div>
 </template>
+
+<script setup>
+import {
+  ref,
+  computed,
+  nextTick,
+  onMounted,
+  onBeforeUnmount,
+  reactive,
+} from "vue";
+import { useChatStore } from "@/store/pinia";
+import chatItem from "./chatItem.vue";
+import eventBus from "../common/utils/eventBus.js";
+
+const scroller = ref(null);
+const chatStore = useChatStore();
+const chatListObj = computed(() => chatStore.chatList);
+const nowSession = computed(() => chatStore.nowSession);
+
+// 定义一个方法，将滚动条滚动到最底端
+const scrollToBottom = () => {
+  if (scroller.value) {
+    scroller.value.scrollToBottom();
+  } else {
+    console.error("scroller is null");
+  }
+};
+
+const scrollToBottomNext = () => {
+  nextTick(() => {
+    setTimeout(() => {
+      scrollToBottom();
+    }, 100);
+  });
+};
+
+onMounted(() => {
+  eventBus.on("scrollToBottom", scrollToBottom);
+  eventBus.on("scrollToBottomNext", scrollToBottomNext);
+  scrollToBottom(); // 在组件挂载后自动滚动到底部
+});
+
+onBeforeUnmount(() => {
+  eventBus.off("scrollToBottom", scrollToBottom);
+  eventBus.off("scrollToBottomNext", scrollToBottomNext);
+});
+
+const handleScroll = (event) => {
+  const { scrollTop } = event.target;
+  if (scrollTop <= 5) {
+    console.log("上滑动加载更多");
+    loadMore();
+  }
+};
+
+const loadMore = async () => {
+  if (chatListObj?.value[0]?.msgTime) {
+    const msgTime = chatListObj.value[0].msgTime;
+    const list = await chatStore.setChatList({
+      msgTime,
+      thirdID: nowSession.value.thirdID,
+    });
+    if (scroller.value) {
+      scroller.value.scrollToItem(list.length - 1);
+    }
+  }
+};
+
+const handleStart = () => {
+  // 处理滚动开始事件
+};
+
+const handleEnd = () => {
+  // 处理滚动结束事件
+};
+
+const onResize = () => {
+  // 处理组件大小变化
+};
+
+const onUpdate = (viewStartIndex, viewEndIndex, visibleStartIndex, visibleEndIndex) => {
+  // 处理更新事件
+};
+</script>
 
 <style scoped lang="less">
 .chat-list {

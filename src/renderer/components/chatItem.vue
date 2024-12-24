@@ -687,7 +687,7 @@ const videoQutoItem = computed(() => {
               v-model="videoModel"
               width="500"
               center
-              style="border-radius: 8px"
+              style="border-radius: 8px;"
               @open="playVideo"
             >
               <video
@@ -1340,7 +1340,7 @@ pre {
 }
 .chat-item-box {
   width: 100%;
-  margin-top: 12px;
+  // margin-top: 12px;
   @keyframes rotate {
     from {
       transform: rotate(0deg);
