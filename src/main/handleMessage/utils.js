@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-20 17:07:56
- * @LastEditTime: 2024-12-23 18:32:52
+ * @LastEditTime: 2024-12-24 10:49:13
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/handleMessage/utils.js
@@ -56,7 +56,6 @@ export async function pushDataChatOther({ thirdID, thirdType, msgData }) {
         msgData.msgContent = msgData.msgContent.replace(/\*\\n/g, "\n");
     } else if (msgType === 25) {
         try {
-            console.log('---msgData---',msgData)
             const quoteDataClientMsgId = msgData.quoteData._id;
             //从数据库获取数据
             const quoteData = await getDataFromTable({ thirdID, thirdType, id: quoteDataClientMsgId })
@@ -66,7 +65,7 @@ export async function pushDataChatOther({ thirdID, thirdType, msgData }) {
                     msgData.qutamsg = "该消息可能被删除或撤回"; // 如果引用的消息是 msgType 9
                 } else {
                     msgData.qutamsg = msgContent; // 否则赋值找到的消息内容
-                    msgData.quotedMsgInfo = msgContent;
+                    msgData.quotedMsgInfo = quoteData[0];
                 }
             } else {
                 msgData.qutamsg = "该消息可能被删除或撤回"; // 否则赋予提示信息

@@ -450,13 +450,6 @@ function getGroupInfoByClientMsgID({
     });
   });
 }
-// function getGroupInfoOne({
-//   groupId,
-
-// }){
-
-// }
-
 
 function getChatInfoTable({
   pageSize = 20, // 设置默认值为 10

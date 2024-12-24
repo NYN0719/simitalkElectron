@@ -57,7 +57,6 @@ function modifyChatItem(item, nowSession) {
   }
 }
 
-
 //所有单聊的数据都在这里处理
 const getChat = async (event, { thirdID: friendID, netChange, msgTime }) => {
   // 获取好友的所有聊天记录

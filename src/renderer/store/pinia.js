@@ -82,11 +82,12 @@ export const useChatStore = defineStore({
         }
         let list = []
         // 私聊
+        const msgTime = data.msgTime ? data.msgTime : new Date().getTime()
         if (thirdType === 0) {
           // 获取聊天记录
-          list = await getChat({ thirdID, netChange, msgTime: data.msgTime });
+          list = await getChat({ thirdID, netChange, msgTime });
         } else if (thirdType === 1) {
-          list = await getGroupChat({ thirdID, netChange, msgTime: data.msgTime });
+          list = await getGroupChat({ thirdID, netChange, msgTime });
         }
         if (list && list.length) {
           // 如果返回的消息类型🈶换行需把*\n转为换行标签
@@ -143,6 +144,14 @@ export const useChatStore = defineStore({
         }
         return list
       }
+    },
+    clearChatList(data) {
+      console.log('clearChatList',data)
+      const { thirdID, thirdType } = this.nowSession;
+      if (data.thirdID == thirdID) {
+        this.chatList = [];
+      }
+
     },
     pushDataChat(data) {
       const { thirdID, msgData, isSelf } = data

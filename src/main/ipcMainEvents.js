@@ -18,7 +18,7 @@ import './ipcMain/ipcMainImg'
 import './ipcMain/ipcMainFile'
 import './ipcMain/ipcMainChat'
 // import sendAddFriend from './sendMessage/sendAddFriend'
-function notifyRenderer(methodName, data) {
+ function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
 }
 /**
@@ -243,16 +243,7 @@ ipcMain.on('delete-chat-from-table', async (event, args) => {
     }
   }
 })
-ipcMain.on('delete-chat-all-from-table', async (event, args) => {
-  if (args.thirdType === 1) {
-    await clearChatGroup(args.thirdID)
-    notifyRenderer('renderChatPage', { targetID: args.thirdID })
-  } else if (args.thirdType === 0) {
-    await clearChat(args.thirdID)
-    notifyRenderer('renderChatPage', { targetID: args.thirdID })
-  }
 
-})
 
 
 // 更新群名称
