@@ -80,11 +80,9 @@ async function insertDataToTable(tableName, data) {
       if (err) {
         // 如果有错误，打印错误信息
         console.log("插入报错:", err);
-        // reject(err);
-        resolve({ type: 1, msg: "插入成功" });
+        reject(err)
       } else {
-        // console.log('插入成功')
-        resolve({ type: 1, msg: "插入成功" });
+        resolve();
       }
     });
   });

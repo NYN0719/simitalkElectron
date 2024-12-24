@@ -107,11 +107,12 @@ async function setSession(item, length) {
     if (newItem.messageType === 15) {
       sessionObj.sessionName = newItem.messageBody.groupName
     }
-    const insertObj = await insertSessionToTable(sqlData)
-    // 如果插入成功，发送会话数据
-    if (insertObj.type === 1) {
+    try {
+      await insertSessionToTable(sqlData)
       await notifyRendererSession()
       return ({ type: 1 })
+    } catch (error) {
+      console.error('setSession insertSessionToTable error', error)
     }
   }
 }

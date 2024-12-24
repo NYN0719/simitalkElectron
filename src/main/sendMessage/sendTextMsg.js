@@ -97,14 +97,17 @@ async function sendTextMsg(data) {
     if (data.messageBody) {
       msgData.callIdList = JSON.stringify(data.messageBody?.callIdList)
     }
-    const insertGroupChatToTableResult = await insertGroupChatToTable(
-      data.targetID,
-      msgData
-    );
-    if (insertGroupChatToTableResult.type === 1) {
-      //入库成功 渲染页面
+
+    try {
+      await insertGroupChatToTable(
+        data.targetID,
+        msgData
+      );
       pushDataChatSelf({ msgData, thirdID: data.targetID })
+    } catch (error) {
+      console.error('sendTextMsg insertGroupChatToTable error', error)
     }
+
     const socketMsg = {
       sendUserId: userInfo.id,
       objectType: 1,
@@ -197,22 +200,19 @@ async function insertPersonChart(data) {
     //文本消息内容
     msgContent: data.msgContent,
   };
-  //插入好友消息
+  // 插入好友消息
   try {
-    const insertChatToTableResult = await insertChatToTable(
+    await insertChatToTable(
       data.targetID,
       msgData
     );
-    if (insertChatToTableResult.type === 1) {
-      //入库成功 渲染页面
-      pushDataChatSelf({ msgData, thirdID: data.targetID })
-
-    } else {
-      console.log("sendTextMsg chart 插入失败");
-    }
+    pushDataChatSelf({ msgData, thirdID: data.targetID })
   } catch (error) {
-    console.log("sendTextMsg chart 插入失败");
+    console.error('insertPersonChart insertChatToTable error', error)
   }
+
+
+
 }
 
 // 插入群聊
@@ -232,20 +232,15 @@ async function insertGroupChat(data) {
     callIdList: JSON.stringify([]),
   };
   try {
-    const insertGroupChatToTableResult = await insertGroupChatToTable(
+    await insertGroupChatToTable(
       data.targetID,
       msgData
     );
-    if (insertGroupChatToTableResult.type === 1) {
-      //入库成功 渲染页面
-      pushDataChatSelf({ msgData, thirdID: data.targetID })
-
-    } else {
-      console.log("sendTextMsg 插入group失败");
-    }
+    pushDataChatSelf({ msgData, thirdID: data.targetID })
   } catch (error) {
-    console.log("sendTextMsg 插入group失败");
+    console.error('insertGroupChat insertGroupChatToTable error', error)
   }
+
 }
 
 async function insertChart(data) {

@@ -27,13 +27,13 @@ async function handCardMessage(msgItem) {
 			})
 		}
 		//插入好友消息
-		const insertChatToTableResult = await insertChatToTable(msgItem.clientTableId, msgData)
-		if (insertChatToTableResult.type === 1) {
-			//入库成功 渲染页面
+		try {
+			await insertChatToTable(msgItem.clientTableId, msgData)
 			pushDataChatOther({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
 			callback()
+		} catch (error) {
+			console.error('handCardMessage  insertChatToTable error', error)
 		}
-
 	} else if (msgItem.chartType === 1) {
 		const visitingCard = JSON.parse(msgItem.messageBody.visitingCard)
 		//chartType=1 群聊
@@ -54,11 +54,13 @@ async function handCardMessage(msgItem) {
 			}),
 			callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
 		}
-		const insertGroupChatToTableResult = await insertGroupChatToTable(msgItem.groupId, msgData)
-		if (insertGroupChatToTableResult.type === 1) {
+		try {
+			await insertGroupChatToTable(msgItem.groupId, msgData)
 			//入库成功 渲染页面
 			pushDataChatOther({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
 			callback()
+		} catch (error) {
+			console.error("handCardMessage insertGroupChatToTable error", error)
 		}
 	}
 

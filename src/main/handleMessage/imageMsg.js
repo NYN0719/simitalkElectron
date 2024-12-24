@@ -41,16 +41,17 @@ async function handleImageMessage(msgItem) {
       }),
 
     }
-    const insertChatToTableResult = await insertChatToTable(msgItem.clientTableId, msgData)
-    if (insertChatToTableResult.type === 1) {
-      //入库成功 渲染页面
-      // notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
+
+    try {
+      await insertChatToTable(msgItem.clientTableId, msgData)
       pushDataChatOther({
         thirdID: msgItem.clientTableId,
         thirdType: msgItem.chartType,
         msgData
       })
       callback(msgItem)
+    } catch (error) {
+      console.error('handleImageMessage insertChatToTable error', error)
     }
   } else if (msgItem.chartType === 1) {
     const msgData = {
@@ -73,8 +74,9 @@ async function handleImageMessage(msgItem) {
       }),
       callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     }
-    const insertGroupChatToTableResult = await insertGroupChatToTable(msgItem.groupId, msgData)
-    if (insertGroupChatToTableResult.type === 1) {
+
+    try {
+      await insertGroupChatToTable(msgItem.groupId, msgData)
       //入库成功 渲染页面
       pushDataChatOther({
         thirdID: msgItem.groupId,
@@ -83,6 +85,8 @@ async function handleImageMessage(msgItem) {
       })
       // notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
       callback(msgItem)
+    } catch (error) {
+      console.error('handleImageMessage insertGroupChatToTable error', error)
     }
   }
 }

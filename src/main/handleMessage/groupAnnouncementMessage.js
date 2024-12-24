@@ -20,11 +20,12 @@ async function handleGroupAnnouncementMessage(msgItem) {
   if (msgItem.chartType === 1) {
     //chartType=1 群聊
     msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
-    const insertGroupChatToTableResult = await insertGroupChatToTable(msgItem.groupId, msgData)
-    if (insertGroupChatToTableResult.type === 1) {
-      //入库成功 渲染页面
+    try {
+      await insertGroupChatToTable(msgItem.groupId, msgData)
       pushDataChatOther({ thirdID: msgItem.groupId, msgData, thirdType: msgItem.chartType })
       callback()
+    } catch (error) {
+      console.error('handleGroupAnnouncementMessage insertGroupChatToTable error', error)
     }
   }
 

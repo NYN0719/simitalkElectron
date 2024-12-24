@@ -22,11 +22,13 @@ export default async function sendChangeGroupNameMsg(data) {
     msgContent: data.msgContent,
     callIDList: '',
   }
-  const insertGroupChatToTableResult = await insertGroupChatToTable(data.targetID, msgData)
-  if (insertGroupChatToTableResult.type === 1) {
+  try {
+    await insertGroupChatToTable(data.targetID, msgData)
     //入库成功 渲染页面
     // notifyRenderer('renderChatPage', { targetID: data.targetID })
     pushDataChatSelf({ targetID: data.targetID, msgData })
+  } catch (error) {
+    console.error('sendChangeGroupNameMsg  insertGroupChatToTable error', error)
   }
   const socketMsg = {
     sendUserId: userInfo.id,

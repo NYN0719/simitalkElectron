@@ -26,24 +26,22 @@ async function handleTextMessage(msgItem) {
   if (msgItem.chartType === 0) {
     //chartType=0 私聊
     //插入好友消息
-    const insertChatToTableResult = await insertChatToTable(msgItem.clientTableId, msgData)
-    if (insertChatToTableResult.type === 1) {
-      //入库成功 渲染页面
-      // notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
+    try {
+      await insertChatToTable(msgItem.clientTableId, msgData)
       pushDataChatOther({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
       callback()
+    } catch (error) {
+      console.error('handleTextMessage insertChatToTable', error)
     }
-
   } else if (msgItem.chartType === 1) {
     //chartType=1 群聊
     msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
-    const insertGroupChatToTableResult = await insertGroupChatToTable(msgItem.groupId, msgData)
-    if (insertGroupChatToTableResult.type === 1) {
-      //入库成功 渲染页面
-      // notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
+    try {
+      await insertGroupChatToTable(msgItem.groupId, msgData)
       pushDataChatOther({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
-
       callback()
+    } catch (error) {
+      console.error('handleTextMessage  insertGroupChatToTable error', error)
     }
   }
 

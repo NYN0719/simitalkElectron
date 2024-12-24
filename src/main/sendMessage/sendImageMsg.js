@@ -95,10 +95,11 @@ async function insertImageChat(data) {
     }
 
     //插入好友消息
-    const insertChatToTableResult = await insertChatToTable(data.targetID, msgData)
-    if (insertChatToTableResult.type === 1) {
-      //入库成功 渲染页面
+    try {
+      await insertChatToTable(data.targetID, msgData)
       pushDataChatSelf({ msgData: { ...msgData, ...msgContent }, thirdID: data.targetID })
+    } catch (error) {
+      console.error('insertImageChat insertChatToTable error', error)
     }
     const friendList = store.get(`fiendList`)
     const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.targetID) || null;
@@ -137,11 +138,12 @@ async function insertImageChat(data) {
       msgTime: timestamp,
       msgContent: msgContentString
     }
-    const insertGroupChatToTableResult = await insertGroupChatToTable(data.targetID, msgData)
-    if (insertGroupChatToTableResult.type === 1) {
-      //入库成功 渲染页面
-      pushDataChatSelf({ msgData: { ...msgData, ...msgContent }, thirdID: data.targetID })
 
+    try {
+      await insertGroupChatToTable(data.targetID, msgData)
+      pushDataChatSelf({ msgData: { ...msgData, ...msgContent }, thirdID: data.targetID })
+    } catch (error) {
+      console.error('insertImageChat insertGroupChatToTable error', error)
     }
     const groupList = store.get(`groupList`)
     const group = groupList.flatMap(group => group.data).find(group => group.id === data.targetID) || null;
