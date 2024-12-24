@@ -7,18 +7,6 @@ import { getGroupUserAll } from './ipcMain/ipcMainGroupUser'
 import { fileSliceUploaderArray, fileSliceDownloaderArray } from './ipcMain/ipcMainFile'
 import { getDataFromTable } from './utils/index'
 
-// async function updateFileState(item) {
-//   const { clientMsgID, msgContent } = item;
-//   const parsedContent = JSON.parse(msgContent);
-//   const { fileState, isUpload } = parsedContent;
-
-//   if (fileState === 0 && isUpload) {
-//     if (!fileSliceDownloaderArray.get(clientMsgID) && !fileSliceUploaderArray.get(clientMsgID)) {
-//       parsedContent.fileState = 2;
-//     }
-//   }
-//   item.msgContent = JSON.stringify(parsedContent);
-// }
 
 export async function commonModifyItem(item, { thirdID, thirdType }) {
   const { msgType } = item
@@ -101,7 +89,6 @@ export async function modifyChatItem(item, nowSession) {
     item.msgContent = JSON.stringify(msgContent);
   }
   await commonModifyItem(item, nowSession[0])
-
 }
 
 //所有单聊的数据都在这里处理
@@ -120,8 +107,7 @@ export const getChat = async (event, { thirdID: friendID, netChange, msgTime }) 
             const parsedContent = JSON.parse(msgContent);
             // 文件状态
             parsedContent.fileState = 2;
-            item.msgContent = JSON.stringify(parsedContent)
-
+            item.msgContent = JSON.stringify(parsedContent)]
             // 暂停上传
             const fileSliceUploader = fileSliceUploaderArray.get(clientMsgID);
             if (fileSliceUploader) {
@@ -137,7 +123,7 @@ export const getChat = async (event, { thirdID: friendID, netChange, msgTime }) 
           }
           updateChatToTable(friendID, item)
         }
-      await  modifyChatItem(item, nowSession)
+        await modifyChatItem(item, nowSession)
       }
       return data;
     }
@@ -169,7 +155,7 @@ export const getChat = async (event, { thirdID: friendID, netChange, msgTime }) 
         }
 
       }
-    await  modifyChatItem(item, nowSession)
+      await modifyChatItem(item, nowSession)
     }
     return data
   } else {
