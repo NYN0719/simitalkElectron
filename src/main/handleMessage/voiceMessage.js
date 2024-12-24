@@ -3,7 +3,8 @@ import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
-import { pushDataChatOther } from './utils'
+import {pushDataChat} from '../ipcMain/ipcMainChat'
+
 
 async function handleVoiceMessage(msgItem) {
 	const global = await getState()
@@ -29,7 +30,7 @@ async function handleVoiceMessage(msgItem) {
 		//插入好友消息
 		try {
 			await insertChatToTable(msgItem.clientTableId, msgData)
-			pushDataChatOther({
+			pushDataChat({
 				thirdID: msgItem.clientTableId,
 				thirdType: msgItem.chartType,
 				msgData
@@ -63,7 +64,7 @@ async function handleVoiceMessage(msgItem) {
 			await insertGroupChatToTable(msgItem.groupId, msgData)
 			//入库成功 渲染页面
 			// notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
-			pushDataChatOther({
+			pushDataChat({
 				thirdID: msgItem.thirdID,
 				thirdType: msgItem.chartType,
 				msgData

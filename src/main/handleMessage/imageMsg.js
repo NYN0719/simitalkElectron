@@ -5,7 +5,8 @@ import { handleReadCallback } from '../socket/readCallback'
 import { downloadFile } from '../utils'
 import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
-import { pushDataChatOther } from './utils'
+import {pushDataChat} from '../ipcMain/ipcMainChat'
+
 async function handleImageMessage(msgItem) {
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
@@ -44,7 +45,7 @@ async function handleImageMessage(msgItem) {
 
     try {
       await insertChatToTable(msgItem.clientTableId, msgData)
-      pushDataChatOther({
+      pushDataChat({
         thirdID: msgItem.clientTableId,
         thirdType: msgItem.chartType,
         msgData
@@ -78,7 +79,7 @@ async function handleImageMessage(msgItem) {
     try {
       await insertGroupChatToTable(msgItem.groupId, msgData)
       //入库成功 渲染页面
-      pushDataChatOther({
+      pushDataChat({
         thirdID: msgItem.groupId,
         thirdType: msgItem.chartType,
         msgData

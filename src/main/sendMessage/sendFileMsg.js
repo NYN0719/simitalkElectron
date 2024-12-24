@@ -10,7 +10,8 @@ import {
 } from "../SQLite/groupChatSQLiteManager";
 import { updateSessionToTableMain } from "../handleMessage/session";
 import { notifyRenderer } from "../ipcMainEvents";
-import { pushDataChatSelf, updateDataChatSelf } from "./utils.js"
+import {pushDataChat,updateDataChatSelf} from '../ipcMain/ipcMainChat'
+
 
 
 function getFileMsg(data, isforward = false) {
@@ -155,7 +156,7 @@ async function insertFileChat(data) {
         data.targetID,
         msgData
       );
-      pushDataChatSelf({ thirdID: data.targetID, msgData })
+      pushDataChat({ thirdID: data.targetID, msgData })
     } catch (error) {
       console.error('insertFileChat error', error)
     }
@@ -193,7 +194,7 @@ async function insertFileChat(data) {
         data.targetID,
         msgData
       );
-      pushDataChatSelf({ thirdID: data.targetID, msgData })
+      pushDataChat({ thirdID: data.targetID, msgData })
     } catch (error) {
       console.error('insertOrReplaceGruopChatToTable error', error)
     }

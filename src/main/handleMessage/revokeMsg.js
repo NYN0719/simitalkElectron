@@ -4,7 +4,8 @@ import { insertOrReplaceGruopChatToTable, getGroupChatFromTable } from '../SQLit
 import { handleReadCallback } from '../socket/readCallback'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
-import { pushDataChatOther } from './utils'
+import {pushDataChat} from '../ipcMain/ipcMainChat'
+
 
 async function handleRevokeMessage(msgItem) {
   const global = await getState()
@@ -52,7 +53,7 @@ async function handleRevokeMessage(msgItem) {
     }
     try {
       await insertOrReplaceChatToTable(targetId, msgData)
-      pushDataChatOther({
+      pushDataChat({
         thirdID: msgItem.clientTableId,
         thirdType: msgItem.chartType,
         msgData
@@ -107,7 +108,7 @@ async function handleRevokeMessage(msgItem) {
     }
     try {
       await insertOrReplaceGruopChatToTable(targetId, msgData)
-      pushDataChatOther({
+      pushDataChat({
         thirdID: targetId,
         thirdType: msgItem.chartType,
         msgData

@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-01 11:52:54
- * @LastEditTime: 2024-12-24 16:37:24
+ * @LastEditTime: 2024-12-24 17:59:07
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/handleMessage/telMessage.js
@@ -10,7 +10,8 @@ import { getState } from '../ele-store'
 import { insertChatToTable } from '../SQLite/chatSQLiteManager'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { handleReadCallback } from '../socket/readCallback'
-import { pushDataChatOther } from './utils'
+import {pushDataChat} from '../ipcMain/ipcMainChat'
+
 
 
 async function handleTelMessage(msgItem) {
@@ -40,7 +41,7 @@ async function handleTelMessage(msgItem) {
         handleReadCallback(reData)
       }
       //入库成功 渲染页面
-      pushDataChatOther({
+      pushDataChat({
         thirdID: msgItem.clientTableId,
         thirdType: msgItem.chartType,
         msgData

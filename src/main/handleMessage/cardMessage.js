@@ -2,7 +2,8 @@ import { insertChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
-import { pushDataChatOther } from './utils'
+import {pushDataChat} from '../ipcMain/ipcMainChat'
+
 
 async function handCardMessage(msgItem) {
 	const global = await getState()
@@ -29,7 +30,7 @@ async function handCardMessage(msgItem) {
 		//插入好友消息
 		try {
 			await insertChatToTable(msgItem.clientTableId, msgData)
-			pushDataChatOther({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
+			pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
 			callback()
 		} catch (error) {
 			console.error('handCardMessage  insertChatToTable error', error)
@@ -57,7 +58,7 @@ async function handCardMessage(msgItem) {
 		try {
 			await insertGroupChatToTable(msgItem.groupId, msgData)
 			//入库成功 渲染页面
-			pushDataChatOther({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
+			pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
 			callback()
 		} catch (error) {
 			console.error("handCardMessage insertGroupChatToTable error", error)

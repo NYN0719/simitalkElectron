@@ -3,7 +3,8 @@ import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { aesDecrypt } from '../utils'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
-import { pushDataChatOther } from './utils'
+import {pushDataChat} from '../ipcMain/ipcMainChat'
+
 async function handleTextMessage(msgItem) {
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
@@ -28,7 +29,7 @@ async function handleTextMessage(msgItem) {
     //插入好友消息
     try {
       await insertChatToTable(msgItem.clientTableId, msgData)
-      pushDataChatOther({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
+      pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
       callback()
     } catch (error) {
       console.error('handleTextMessage insertChatToTable', error)
@@ -38,7 +39,7 @@ async function handleTextMessage(msgItem) {
     msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     try {
       await insertGroupChatToTable(msgItem.groupId, msgData)
-      pushDataChatOther({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
+      pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
       callback()
     } catch (error) {
       console.error('handleTextMessage  insertGroupChatToTable error', error)

@@ -3,7 +3,8 @@ import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { aesDecrypt } from '../utils'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
-import { pushDataChatOther } from './utils'
+import {pushDataChat} from '../ipcMain/ipcMainChat'
+
 
 async function handleHeBingMessage(msgItem) {
     const global = await getState()
@@ -33,7 +34,7 @@ async function handleHeBingMessage(msgItem) {
         //插入好友消息
         try {
             await insertChatToTable(msgItem.clientTableId, msgData)
-            pushDataChatOther({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
+            pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
             callback()
         } catch (error) {
             console.error('handleHeBingMessage insertChatToTable', error)
@@ -44,7 +45,7 @@ async function handleHeBingMessage(msgItem) {
         try {
             await insertGroupChatToTable(msgItem.groupId, msgData)
             // notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
-            pushDataChatOther({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
+            pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
             callback()
 
         } catch (error) {

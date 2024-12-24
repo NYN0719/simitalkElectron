@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-23 19:06:27
+ * @LastEditTime: 2024-12-24 17:40:21
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -12,9 +12,6 @@ import {
     getFileDownHeaders,
     downLoadChunkOracle
 } from '../http/file'
-import { updateChatToTable } from '../SQLite/chatSQLiteManager';
-import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager';
-import { notifyRenderer } from "../ipcMainEvents";
 import { EventEmitter } from 'events';
 import fs from 'fs'
 import path from 'path'; // 确保引入 path 模块

@@ -11,7 +11,8 @@ import {
   insertGroupChatToTable,
 } from "../SQLite/groupChatSQLiteManager";
 import { updateSessionToTableMain } from "../handleMessage/session";
-import { pushDataChatSelf } from "./utils.js"
+import { pushDataChat } from '../ipcMain/ipcMainChat'
+
 async function sendTextMsg(data) {
   const userInfo = store.get(`state.userInfo`);
   if (data.chartType === 0) {
@@ -35,7 +36,7 @@ async function sendTextMsg(data) {
         data.targetID,
         msgData
       );
-      pushDataChatSelf({ msgData, thirdID: data.targetID })
+      pushDataChat({ msgData, thirdID: data.targetID })
     } catch (error) {
       console.error('sendTextMsg error', error)
     }
@@ -103,7 +104,7 @@ async function sendTextMsg(data) {
         data.targetID,
         msgData
       );
-      pushDataChatSelf({ msgData, thirdID: data.targetID })
+      pushDataChat({ msgData, thirdID: data.targetID })
     } catch (error) {
       console.error('sendTextMsg insertGroupChatToTable error', error)
     }
@@ -206,7 +207,7 @@ async function insertPersonChart(data) {
       data.targetID,
       msgData
     );
-    pushDataChatSelf({ msgData, thirdID: data.targetID })
+    pushDataChat({ msgData, thirdID: data.targetID })
   } catch (error) {
     console.error('insertPersonChart insertChatToTable error', error)
   }
@@ -236,7 +237,7 @@ async function insertGroupChat(data) {
       data.targetID,
       msgData
     );
-    pushDataChatSelf({ msgData, thirdID: data.targetID })
+    pushDataChat({ msgData, thirdID: data.targetID })
   } catch (error) {
     console.error('insertGroupChat insertGroupChatToTable error', error)
   }

@@ -5,7 +5,8 @@ import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
 import path from 'path';
-import { pushDataChatOther } from './utils'
+import {pushDataChat} from '../ipcMain/ipcMainChat'
+
 
 
 async function handleVideoMessage(msgItem) {
@@ -55,7 +56,7 @@ async function handleVideoMessage(msgItem) {
 			await insertChatToTable(msgItem.clientTableId, msgData)
 			//入库成功 渲染页面
 			// notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
-			pushDataChatOther({
+			pushDataChat({
 				thirdID: msgItem.clientTableId,
 				thirdType: msgItem.chartType,
 				msgData
@@ -98,7 +99,7 @@ async function handleVideoMessage(msgItem) {
 			await insertGroupChatToTable(msgItem.groupId, msgData)
 			//入库成功 渲染页面
 			// notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
-			pushDataChatOther({
+			pushDataChat({
 				thirdID: msgItem.groupId,
 				thirdType: msgItem.chartType,
 				msgData

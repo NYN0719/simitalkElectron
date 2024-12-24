@@ -3,7 +3,8 @@ import { sendMsg } from '../socket/index.js'
 import { createGroupChatTable, insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { updateSessionToTableMain } from '../handleMessage/session'
 // import { notifyRenderer } from '../ipcMainEvents'
-import { pushDataChatSelf } from "./utils.js"
+import {pushDataChat} from '../ipcMain/ipcMainChat'
+
 
 export default async function sendChangeGroupNameMsg(data) {
   const userInfo = store.get(`state.userInfo`)
@@ -26,7 +27,7 @@ export default async function sendChangeGroupNameMsg(data) {
     await insertGroupChatToTable(data.targetID, msgData)
     //入库成功 渲染页面
     // notifyRenderer('renderChatPage', { targetID: data.targetID })
-    pushDataChatSelf({ targetID: data.targetID, msgData })
+    pushDataChat({ targetID: data.targetID, msgData })
   } catch (error) {
     console.error('sendChangeGroupNameMsg  insertGroupChatToTable error', error)
   }

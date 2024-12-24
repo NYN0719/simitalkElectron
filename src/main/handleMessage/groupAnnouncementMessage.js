@@ -1,7 +1,8 @@
 import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
-import { pushDataChatOther } from './utils'
+import {pushDataChat} from '../ipcMain/ipcMainChat'
+
 async function handleGroupAnnouncementMessage(msgItem) {
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
@@ -22,7 +23,7 @@ async function handleGroupAnnouncementMessage(msgItem) {
     msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     try {
       await insertGroupChatToTable(msgItem.groupId, msgData)
-      pushDataChatOther({ thirdID: msgItem.groupId, msgData, thirdType: msgItem.chartType })
+      pushDataChat({ thirdID: msgItem.groupId, msgData, thirdType: msgItem.chartType })
       callback()
     } catch (error) {
       console.error('handleGroupAnnouncementMessage insertGroupChatToTable error', error)

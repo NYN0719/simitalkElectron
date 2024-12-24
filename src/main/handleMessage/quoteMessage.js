@@ -4,7 +4,8 @@ import { aesDecrypt } from '../utils'
 import { handleReadCallback } from '../socket/readCallback'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
-import { pushDataChatOther } from './utils'
+import {pushDataChat} from '../ipcMain/ipcMainChat'
+
 
 async function handleQuoteMessage(msgItem) {
   // console.log('quoteMessage msgItem', JSON.stringify(msgItem))
@@ -28,7 +29,7 @@ async function handleQuoteMessage(msgItem) {
     //插入好友消息
     try {
       await insertChatToTable(msgItem.clientTableId, msgData)
-      pushDataChatOther({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
+      pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
       callback()
     } catch (error) {
       console.error('handleQuoteMessage insertChatToTable', error)
@@ -39,7 +40,7 @@ async function handleQuoteMessage(msgItem) {
     try {
       await insertGroupChatToTable(msgItem.groupId, msgData)
       // notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
-      pushDataChatOther({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
+      pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
 
       callback()
     } catch (error) {
