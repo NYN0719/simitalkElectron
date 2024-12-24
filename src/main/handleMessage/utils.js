@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-12-20 17:07:56
- * @LastEditTime: 2024-12-24 11:56:05
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-24 17:09:24
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/handleMessage/utils.js
  */
@@ -66,7 +66,14 @@ export async function pushDataChatOther({ thirdID, thirdType, msgData }) {
                     msgData.qutamsg = "该消息可能被删除或撤回"; // 如果引用的消息是 msgType 9
                 } else {
                     msgData.qutamsg = msgContent; // 否则赋值找到的消息内容
-                    msgData.quotedMsgInfo = quoteData[0];
+                    let data = quoteData[0]
+                    try {
+                        let msgContentParse = JSON.parse(data.msgContent)
+                        data = { ...data, ...msgContentParse }
+                    } catch (error) {
+
+                    }
+                    msgData.quotedMsgInfo = data;
                 }
             } else {
                 msgData.qutamsg = "该消息可能被删除或撤回"; // 否则赋予提示信息
