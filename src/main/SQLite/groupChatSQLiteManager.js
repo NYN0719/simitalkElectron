@@ -107,6 +107,7 @@ async function insertGroupChatToTable(groupID, chatInfo) {
 
 async function insertOrReplaceGruopChatToTable(groupID, data) {
   try {
+    console.log('---data---', data)
     const result = await insertOrReplaceToTable(groupChatTableName(groupID), data)
     return result
   } catch (error) {

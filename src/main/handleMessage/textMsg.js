@@ -5,7 +5,6 @@ import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
 import { pushDataChatOther } from './utils'
 async function handleTextMessage(msgItem) {
-  // console.log(msgItem,'---msgItem----12312312')
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
   let msgContent = '';

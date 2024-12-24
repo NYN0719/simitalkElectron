@@ -83,26 +83,27 @@ async function handleRevokeMessage(msgItem) {
     const senderID = Number(msgItem.sendUserId);
     const targetId = Number(msgItem.groupId);
     const clientMessageId = msgItem.messageBody.withdrawMessageId;
-    const data = await getGroupChatFromTable(targetId, clientMessageId)
-    let msgData = null
+    // const data = await getGroupChatFromTable(targetId, clientMessageId)
+    // let msgData = null
 
-    if (data && data.length > 0) {
-      msgData = {
-        ...data[0],
-        msgType: msgItem.messageType
-      }
-    } else {
-      msgData = {
-        clientMsgID: clientMessageId,
-        serverMsgID: msgItem.messageBody.messageId,
-        senderID: senderID,
-        msgBelong: global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
-        msgType: msgItem.messageType,
-        msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
-        msgTime: msgItem.messageBody.withdrawTime,
-        //文本消息内容
-        msgContent: '',
-      }
+    // if (data && data.length > 0) {
+    //   msgData = {
+    //     ...data[0],
+    //     msgType: msgItem.messageType
+    //   }
+    // } else {
+
+    // }
+    const msgData = {
+      clientMsgID: clientMessageId,
+      serverMsgID: msgItem.messageBody.messageId,
+      senderID: senderID,
+      msgBelong: global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
+      msgType: msgItem.messageType,
+      msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
+      msgTime: msgItem.messageBody.withdrawTime,
+      //文本消息内容
+      msgContent: '',
     }
     const updateObj = await insertOrReplaceGruopChatToTable(targetId, msgData)
     if (updateObj.type === 1) {

@@ -443,7 +443,6 @@ function getGroupInfoByClientMsgID({
         console.log('SQLiteUtils getGroupInfoByClientMsgID error', err);
         reject(err);
       } else {
-        console.log('---getGroupInfoByClientMsgID---', rows)
         // 如果找到记录，返回第一条记录；否则返回空数组
         resolve(rows.length > 0 ? rows : []);
       }

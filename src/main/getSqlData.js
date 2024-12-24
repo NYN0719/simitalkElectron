@@ -25,7 +25,6 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
 
           item.qutamsg = msgContent; // 否则赋值找到的消息内容
           item.quotedMsgInfo = quoteData[0];
-          console.log('msgContent', item)
         }
       } else {
         item.qutamsg = "该消息可能被删除或撤回"; // 否则赋予提示信息
@@ -107,7 +106,7 @@ export const getChat = async (event, { thirdID: friendID, netChange, msgTime }) 
             const parsedContent = JSON.parse(msgContent);
             // 文件状态
             parsedContent.fileState = 2;
-            item.msgContent = JSON.stringify(parsedContent)]
+            item.msgContent = JSON.stringify(parsedContent)
             // 暂停上传
             const fileSliceUploader = fileSliceUploaderArray.get(clientMsgID);
             if (fileSliceUploader) {
