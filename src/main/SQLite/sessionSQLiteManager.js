@@ -152,41 +152,43 @@ async function getSessionTable() {
         }
       } else if (content[i].thirdType === 1) {
         // 最后一条消息
-        const data = await getLastItemGroupChatFromTable(content[i].thirdID);
-        if (data.code === 200) {
-          if (data && data.content && data.content.msgContent) {
-            //获取内容
-            content[i].sessionContent = await getSessionContent(
-              data.content,
-              content[i]
-            );
-            try {
-              await insertOrReplaceSessionToTable(content[i]);
-            } catch (error) {
-              console.error('getSessionTable error', error)
-            }
-
-
-            if (data.content.callIDList) {
-              content[i].isCallShow = false;
-              if (content[i].unreadNum != 0) {
-                try {
-                  const userInfo = store.get(`state.userInfo`);
-                  const callIDList = JSON.parse(data.content.callIDList);
-                  if (
-                    callIDList.some(
-                      (item) => typeof item === 'string' && item.includes("isCallAll") || item === userInfo.id
-                    )
-                  ) {
-                    content[i].isCallShow = true;
-                  }
-                } catch (error) { }
+        try {
+          const data = await getLastItemGroupChatFromTable(content[i].thirdID);
+            if (data && data && data.msgContent) {
+              //获取内容
+              content[i].sessionContent = await getSessionContent(
+                data,
+                content[i]
+              );
+              try {
+                await insertOrReplaceSessionToTable(content[i]);
+              } catch (error) {
+                console.error('getSessionTable error', error)
+              }
+              if (data.callIDList) {
+                content[i].isCallShow = false;
+                if (content[i].unreadNum != 0) {
+                  try {
+                    const userInfo = store.get(`state.userInfo`);
+                    const callIDList = JSON.parse(data.content.callIDList);
+                    if (
+                      callIDList.some(
+                        (item) => typeof item === 'string' && item.includes("isCallAll") || item === userInfo.id
+                      )
+                    ) {
+                      content[i].isCallShow = true;
+                    }
+                  } catch (error) { }
+                }
               }
             }
-          }
-        } else if (data.code === 500) {
-          console.log("getSessionTableerr");
+          
+        } catch (error) {
+          console.error('getLastItemGroupChatFromTable error',error)
         }
+
+
+    
       }
     }
     data.content = content;

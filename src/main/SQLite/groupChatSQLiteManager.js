@@ -154,20 +154,9 @@ function getGroupChatAllTable(groupID) {
  *  
  * 
  */
-async function getLastItemGroupChatFromTable(groupID) {
-  let data = {
-    code: '',
-    content: ''
-  }
-  try {
-    const content = await getLastItemFromTable(groupChatTableName(groupID))
-    data.code = 200;
-    data.content = content
-  } catch (error) {
-    data.code = 500;
-    data.content = error;
-  }
-  return data
+function getLastItemGroupChatFromTable(groupID) {
+
+  return getLastItemFromTable(groupChatTableName(groupID))
 }
 
 
