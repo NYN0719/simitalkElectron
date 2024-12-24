@@ -157,29 +157,27 @@ const copyImageFromPath = async (localUrl) => {
 };
 
 // 解析 EXIF 数据以获取方向
+// 解析 EXIF 数据以获取方向
 const getExifOrientation = (arrayBuffer) => {
   const dataView = new DataView(arrayBuffer);
   const length = dataView.byteLength;
 
   let offset = 0;
-  while (offset < length) {
+  // 查找 JPEG SOI (Start of Image)
+  while (offset < length - 1) {
     if (dataView.getUint16(offset) === 0xffd8) {
-      // JPEG SOI
-      break;
+      break; // 找到 JPEG 开头
     }
     offset++;
   }
 
   // 查找 EXIF 标记
-  while (offset < length) {
-    if (offset + 2 > length) {
-      break; // 防止超出边界
-    }
+  while (offset < length - 1) {
     const marker = dataView.getUint16(offset);
-    if (marker === 0xffe1) {
-      // APP1
+    if (marker === 0xffe1) { // APP1
       const app1Length = dataView.getUint16(offset + 2);
-      if (offset + 4 + app1Length - 2 > length) {
+      // 确保不会超出边界
+      if (offset + 4 + app1Length > length) {
         break; // 防止超出边界
       }
       const exifData = new Uint8Array(arrayBuffer, offset + 4, app1Length - 2);
@@ -192,19 +190,20 @@ const getExifOrientation = (arrayBuffer) => {
 
 // 解析 EXIF 数据以获取方向
 const parseExifOrientation = (exifData) => {
-  const exifString = new TextDecoder().decode(exifData);
-  const orientationTag = "Orientation";
-  const orientationIndex = exifString.indexOf(orientationTag);
+  const dataView = new DataView(exifData.buffer);
+  const length = dataView.byteLength;
 
-  if (orientationIndex !== -1) {
-    const orientationValue = exifString.charCodeAt(
-      orientationIndex + orientationTag.length + 1
-    );
-    return orientationValue; // 返回方向值
+  // 查找 Orientation 标签
+  for (let i = 0; i < length - 1; i++) {
+    if (dataView.getUint16(i) === 0x0112) { // 0x0112 是 Orientation 标签的 ID
+      return dataView.getUint16(i + 2); // 返回方向值
+    }
   }
 
   return 1; // 默认方向
 };
+
+
 // const copyImageFromPath = (imagePath) => {
 //   // 确保路径是有效的
 //   if (!imagePath) {

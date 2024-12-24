@@ -62,10 +62,8 @@ export default class FileSliceDownloader extends EventEmitter {
     async downloadFile(fileInfo) {
         console.log('file down or down resume 开始下载')
         const { msgType, downType } = this.fileData;
-        console.log('this.fileData', this.fileData)
         if ((msgType === 5 || msgType === 13) && downType === 'continue') {
             // 继续下载
-            console.log('继续下载11111')
             updateFileStateDB(this.fileData, 0)
         } else if ((msgType === 5 || msgType === 13) && downType === 'start') {
             //开始下载

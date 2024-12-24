@@ -181,19 +181,24 @@ const handlePaste = (event) => {
           "max-width: 70%; max-height: 100%; height: auto;"
         );
         insertNodeAtCaret(img);
+        scrollToBottom();
       };
       reader.readAsDataURL(file);
     } else if (item.kind === "string") {
-      
       if (item.type === "text/plain") {
         item.getAsString((text) => {
           insertTextAtCaret(text);
+          scrollToBottom();
         });
       }
     }
   }
 };
-
+const scrollToBottom = () => {
+  if (editor.value) {
+    editor.value.scrollTop = editor.value.scrollHeight; // 设置滚动位置为内容的高度
+  }
+};
 const insertNodeAtCaret = (node) => {
   const sel = window.getSelection();
   if (sel.rangeCount) {
@@ -740,11 +745,13 @@ const startDrag = (event) => {
 
 const doDrag = (event) => {
   if (isDragging.value) {
-    const pageY = event.pageY || (event.touches && event.touches[0] ? event.touches[0].pageY : 0);
+    const pageY =
+      event.pageY ||
+      (event.touches && event.touches[0] ? event.touches[0].pageY : 0);
     const offset = startY.value - pageY; // 计算偏移量
-    
-    document.body.style.cursor =
-    'url("../../assets/images/svg/cursor-top.svg") 8 8, ns-resize';
+
+    // document.body.style.cursor =
+    // 'url("../../assets/images/svg/cursor-top.svg") 8 8, ns-resize';
 
     // 计算新的高度，反转 offset 的影响
     const newHeight = startHeight.value + offset;
@@ -764,14 +771,11 @@ const stopDrag = () => {
 };
 </script>
 <template>
-  <div
-    class="editor"
-    :style="{ height: `${sidebarHeight}px` }"
-  >
+  <div class="editor" :style="{ height: `${sidebarHeight}px` }">
+    <div class="startLine" @mousedown="startDrag" @touchstart="startDrag"></div>
     <!-- 判断是否有群详情id -->
     <div v-if="groupDetail?.groupType">
-      <div class="tool"  @mousedown="startDrag"
-      @touchstart="startDrag">
+      <div class="tool">
         <div class="tool-left">
           <img src="../assets/images/svg/emoji.svg" alt="" @click="openEmoji" />
           <img
@@ -807,48 +811,59 @@ const stopDrag = () => {
         @compositionend="handleCompositionEnd"
         @dragover.prevent="handleDragOver"
         class="editormain"
-        :style="{ height: quoteObj.ID ? (sidebarHeight-120) + 'px' : (sidebarHeight-100) + 'px' }"
+        :style="{
+          height: quoteObj.ID
+            ? sidebarHeight - 120 + 'px'
+            : sidebarHeight - 100 + 'px',
+        }"
         @input="handleInput"
       ></div>
-      <div class="quoteClass" v-if="quoteObj.clientMsgID">
-        <div class="quoteClassName"></div>
-        <div class="quoteClassMsg">
-          <div class="quoteClassMsg-text" v-if="quoteObj.msgType == 0">
-            <span style="white-space: nowrap">{{ quoteObj.nickName }}</span
-            >:<span class="qutaMsgContent">{{ quoteObj.msgContent }}</span>
+      <div class="footerBtn" :class="{ 'justify-between': quoteObj.clientMsgID, 'justify-end': !quoteObj.clientMsgID }">
+        <div class="quoteClass" v-if="quoteObj.clientMsgID">
+          <div class="quoteClassName"></div>
+          <div class="quoteClassMsg">
+            <div class="quoteClassMsg-text" v-if="quoteObj.msgType == 0">
+              <span style="white-space: nowrap">{{ quoteObj.nickName }}</span
+              >:<span class="qutaMsgContent">{{ quoteObj.msgContent }}</span>
+            </div>
+            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 11"
+              >{{ quoteObj.nickName }}:[群公告] <br />{{
+                quoteObj.groupNotice
+              }}</span
+            >
+            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 6"
+              >{{ quoteObj.nickName }}:[个人名片]</span
+            >
+            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 25"
+              >{{ quoteObj.nickName }}:{{
+                parsedData.text || quoteObj.msgContent
+              }}</span
+            >
+            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 5"
+              >{{ quoteObj.nickName }}：【文件】
+            </span>
+            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 1">
+              {{ quoteObj.nickName }}：【图片】
+            </span>
+            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 2"
+              >{{ quoteObj.nickName }}:【语音】</span
+            >
+            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 13"
+              >{{ quoteObj.nickName }}:【视频】</span
+            >
+            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 69"
+              >{{ quoteObj.nickName }}:【文章消息】</span
+            >
           </div>
-          <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 11"
-            >{{ quoteObj.nickName }}:[群公告] <br />{{
-              quoteObj.groupNotice
-            }}</span
-          >
-          <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 6"
-            >{{ quoteObj.nickName }}:[个人名片]</span
-          >
-          <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 25"
-            >{{ quoteObj.nickName }}:{{
-              parsedData.text || quoteObj.msgContent
-            }}</span
-          >
-          <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 5"
-            >{{ quoteObj.nickName }}：【文件】
+          <span class="quoteClassMsg-icon" @click="delQute">
+            <el-icon size="18"><CircleClose /></el-icon>
           </span>
-          <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 1">
-            {{ quoteObj.nickName }}：【图片】
-          </span>
-          <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 2"
-            >{{ quoteObj.nickName }}:【语音】</span
-          >
-          <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 13"
-            >{{ quoteObj.nickName }}:【视频】</span
-          >
-          <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 69"
-            >{{ quoteObj.nickName }}:【文章消息】</span
+        </div>
+        <div class="submit">
+          <el-button type="primary" class="submit-button" @click="sendContent"
+            >发送</el-button
           >
         </div>
-        <span class="quoteClassMsg-icon" @click="delQute">
-          <el-icon size="18"><CircleClose /></el-icon>
-        </span>
       </div>
     </div>
     <div class="editGround" v-else>
@@ -1001,11 +1016,9 @@ const stopDrag = () => {
         </div>
       </div>
     </el-dialog>
-    <div class="submit" v-if="groupDetail?.groupType">
-        <el-button type="primary" class="submit-button" @click="sendContent"
-          >发送</el-button
-        >
-      </div>
+    <!-- <div class="submit" v-if="groupDetail?.groupType">
+      
+    </div> -->
   </div>
 </template>
 <style scoped lang="less">
@@ -1019,7 +1032,12 @@ const stopDrag = () => {
   // align-items: center;
   justify-content: flex-start;
   position: relative;
-  border-top: 1px solid #e0e0e0;
+  .startLine {
+    border-top: 2px solid #e0e0e0;
+    cursor:
+      url("../../assets/images/svg/cursor-top.svg") 8 8,
+      move;
+  }
   .tool {
     display: flex;
     align-items: center;
@@ -1028,6 +1046,7 @@ const stopDrag = () => {
     height: 40px;
     padding: 10px;
     box-sizing: border-box;
+
     .tool-left {
       display: flex;
       align-items: center;
@@ -1060,14 +1079,14 @@ const stopDrag = () => {
     background: none;
     box-sizing: border-box;
     padding: 0 15px;
-    font-size: 15px;
+    font-size: 16px;
     color: #1a1a1a;
     line-height: 24px;
     // overflow-y: scroll;
     white-space: pre-wrap; /* 保留换行符并自动换行 */
     word-wrap: break-word; /* 长单词换行 */
     position: relative; /* 使下拉列表相对于编辑器定位 */
-    overflow-y:auto;
+    overflow-y: auto;
     .dynamic-img {
       max-width: 70% !important; /* 确保图片宽度不超过容器宽度 */
       max-height: 70% !important; /* 确保图片高度不超过容器高度 */
@@ -1315,16 +1334,18 @@ const stopDrag = () => {
   font-size: 12px;
   color: #737373;
 }
-.submit {
+.footerBtn {
   height: 45px;
   width: 100%;
-  position: absolute;
-  bottom: 0px;
-  right: 0;
   border-radius: 10px;
   display: flex;
+  align-items: center;
   padding-right: 20px;
-  justify-content: flex-end;
+  justify-content: space-between;
+  margin-top: 10px;
+  .submit{
+    margin-right: 20px;
+  }
 }
 .suggestions-list {
   border: 1px solid #ccc;
@@ -1384,6 +1405,13 @@ const stopDrag = () => {
   bottom: 0; /* 手柄在底部 */
   left: 0;
   width: 100%; /* 手柄宽度 */
+}
+.justify-between {
+  justify-content: space-between; /* Align items to both ends */
+}
+
+.justify-end {
+  justify-content: flex-end; /* Align items to the right */
 }
 </style>
 
