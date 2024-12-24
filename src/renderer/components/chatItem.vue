@@ -1051,7 +1051,7 @@ const prviewChat = (chatItem) => {
           <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
             <div @click="openQuat(chatItem.qutamsg)">
               <pre style="white-space: normal">{{
-                `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
+                `${chatItem.quotedMsgInfo?.userNick  || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
               }}</pre>
             </div>
           </div>
@@ -1149,9 +1149,13 @@ const prviewChat = (chatItem) => {
             v-else-if="parsedData.quoteData?.messageType == 1"
           >
             <div>
+<<<<<<< HEAD
               {{
                 `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.name}： `
               }}
+=======
+              {{ `${chatItem.quotedMsgInfo?.userNick  || parsedData.quoteData?.user.name}： ` }}
+>>>>>>> 9e40da1 (feat：兼容引用视频名称及修改@人列表)
             </div>
             <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
               <el-image
@@ -1175,9 +1179,13 @@ const prviewChat = (chatItem) => {
             v-else-if="parsedData.quoteData?.messageType == 13"
           >
             <div>
+<<<<<<< HEAD
               {{
                 `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName ||  parsedData.quoteData?.user.name}： `
               }}
+=======
+              {{ `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.name}： ` }}
+>>>>>>> 9e40da1 (feat：兼容引用视频名称及修改@人列表)
             </div>
             <div
               v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
