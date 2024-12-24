@@ -134,7 +134,7 @@ async function updateDataInTable(tableName, data, key, value) {
     db.run(sql, [...values, value], function (err) {
       if (err) {
         // 如果有错误，打印错误信息
-        console.error(err.message);
+        console.error('updateDataInTable', err.message);
         reject(err);
       } else {
         // 如果没有错误，执行的SQL语句会更新对应的行数据

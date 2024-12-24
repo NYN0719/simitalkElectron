@@ -146,7 +146,7 @@ export const useChatStore = defineStore({
       }
     },
     clearChatList(data) {
-      console.log('clearChatList',data)
+      console.log('clearChatList', data)
       const { thirdID, thirdType } = this.nowSession;
       if (data.thirdID == thirdID) {
         this.chatList = [];
@@ -154,6 +154,7 @@ export const useChatStore = defineStore({
 
     },
     pushDataChat(data) {
+      console.log('pushDataChat', data)
       const { thirdID, msgData, isSelf } = data
       if (this.nowSession.thirdID === thirdID) {
         this.chatList.push(msgData)
@@ -164,6 +165,7 @@ export const useChatStore = defineStore({
     },
 
     updateDataChat(data) {
+      console.log('updateDataChat', data)
       const { thirdID, clientMsgID, ...otherData } = data
       if (this.nowSession.thirdID === thirdID) {
         this.chatList = this.chatList.map(item => {

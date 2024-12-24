@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-27 12:03:17
- * @LastEditTime: 2024-12-24 11:21:50
+ * @LastEditTime: 2024-12-24 11:33:20
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
@@ -54,6 +54,5 @@ ipcMain.on('delete-chat-all-from-table', async (event, args) => {
     } else if (args.thirdType === 0) {
         await clearChat(args.thirdID)
     }
-    console.log("11111")
     notifyRenderer('clearDataChat', { targetID: args.thirdID })
 })
