@@ -1,11 +1,9 @@
 import {
   createTable,
   insertDataToTable,
-  getDataFromTable,
   getDataFromTableRow,
   deleteDataFromTable,
   updateDataInTable,
-  updateMultipleDataInTable,
   selectTable,
   clearTable,
   insertOrReplaceToTable,
@@ -93,14 +91,8 @@ async function createChatTable(friendID) {
  * @param {object} chatInfo - 包含聊天内容和其他信息的对象。
  *
  */
-async function insertChatToTable(friendID, chatInfo) {
-  return new Promise((resolve, reject) => {
-    insertDataToTable(createTableName(friendID), chatInfo).then((res) => {
-      resolve(res)
-    }).catch(err => {
-      reject(err)
-    })
-  })
+function insertChatToTable(friendID, chatInfo) {
+  return insertDataToTable(createTableName(friendID), chatInfo)
 }
 
 /**
@@ -109,14 +101,8 @@ async function insertChatToTable(friendID, chatInfo) {
  * @param {string} msgID 想要删除的消息ID
  * 该函数没有返回值
  */
-async function deleteChatFromTable(friendID, msgID) {
-  return new Promise((resolve, reject) => {
-    deleteDataFromTable(createTableName(friendID), 'clientMsgID', msgID).then((res) => {
-      resolve(res)
-    }).catch(err => {
-      reject(err)
-    })
-  })
+function deleteChatFromTable(friendID, msgID) {
+  return deleteDataFromTable(createTableName(friendID), 'clientMsgID', msgID)
 }
 
 /**
@@ -125,14 +111,8 @@ async function deleteChatFromTable(friendID, msgID) {
  * 该函数没有返回值
  */
 
-async function clearChat(friendID) {
-  return new Promise((resolve, reject) => {
-    clearTable(createTableName(friendID)).then((res) => {
-      resolve(res)
-    }).catch(err => {
-      reject(err)
-    })
-  })
+function clearChat(friendID) {
+  return clearTable(createTableName(friendID))
 }
 
 /**
@@ -141,13 +121,7 @@ async function clearChat(friendID) {
  * @param {Object} chatInfo 包含聊天信息的对象，必须包含客户端消息ID（clientMsgID）。
  */
 async function updateChatToTable(friendID, chatInfo) {
-  return new Promise((resolve, reject) => {
-    updateDataInTable(createTableName(friendID), chatInfo, 'clientMsgID', chatInfo.clientMsgID).then(res => {
-      resolve(res)
-    }).catch(err => {
-      reject(err)
-    })
-  })
+  return updateDataInTable(createTableName(friendID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
 }
 
 /**
@@ -157,13 +131,8 @@ async function updateChatToTable(friendID, chatInfo) {
  * 该函数没有返回值
  */
 async function insertOrReplaceChatToTable(friendID, data) {
-  try {
-    const result = await insertOrReplaceToTable(createTableName(friendID), data)
-    return result
-  } catch (error) {
-    console.log('error', error)
-    return error
-  }
+  return insertOrReplaceToTable(createTableName(friendID), data)
+
 }
 
 /**
@@ -183,15 +152,7 @@ function getChatFromTable(clientTableId, msgID) {
  * 
  */
 async function getChatAllTable(friendID) {
-  return new Promise((resolve, reject) => {
-    selectTable(createTableName(friendID), 'msgTime', 'ASC')
-      .then(data => {
-        resolve(data)
-      })
-      .catch(error => {
-        reject(error)
-      })
-  })
+  return selectTable(createTableName(friendID), 'msgTime', 'ASC')
 }
 
 async function getChatInfo(data) {

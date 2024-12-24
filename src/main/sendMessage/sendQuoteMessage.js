@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-22 17:08:38
- * @LastEditTime: 2024-12-23 17:08:32
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-24 15:54:27
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendQuoteMessage.js
  */
@@ -145,22 +145,21 @@ async function insertChart(data) {
 
     if (data.chartType === 0) {
         // 单聊
-        const insertChatToTableResult = await insertOrReplaceChatToTable(data.targetID, msgData)
-        if (insertChatToTableResult.type === 1) {
-            //入库成功 渲染页面
+        try {
+            await insertOrReplaceChatToTable(data.targetID, msgData)
             pushDataChatSelf({ thirdID: data.targetID, msgData, thirdType: data.chartType })
-        } else {
-            console.log('sendTextMsg chart 插入失败')
+        } catch (error) {
+            console.error('insertChart error', error)
+
         }
     } else if (data.chartType === 1) {
         // 群聊
         msgData.callIDList = JSON.stringify([]);
-        const insertGroupChatToTableResult = await insertOrReplaceGruopChatToTable(data.targetID, msgData)
-        if (insertGroupChatToTableResult.type === 1) {
-            //入库成功 渲染页面
+        try {
+            insertOrReplaceGruopChatToTable(data.targetID, msgData)
             pushDataChatSelf({ thirdID: data.targetID, msgData, thirdType: data.chartType })
-        } else {
-            console.log('sendTextMsg chart 插入失败')
+        } catch (error) {
+            console.error('insertOrReplaceGruopChatToTable', error)
         }
     }
 }

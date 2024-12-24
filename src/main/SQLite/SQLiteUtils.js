@@ -359,11 +359,10 @@ function insertOrReplaceToTable(tableName, data) {
     db.run(sql, values, function (err) {
       if (err) {
         // 如果有错误，打印错误信息
-        console.log('insertOrReplaceToTable', err);
-        reject({ type: 0, msg: err.message });
+        reject(err);
       } else {
         // console.log('insertOrReplaceToTable success')
-        resolve({ type: 1, msg: "插入成功" });
+        resolve();
       }
     });
   });

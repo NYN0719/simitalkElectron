@@ -53,18 +53,18 @@ async function setSession(item, length) {
     }
   } else {
 
-    if(newItem.messageType === 9){
+    if (newItem.messageType === 9) {
       isAddUnreadNum = false
     }
     // 如果不存在会话对象，插入新会话信息到表中
     if (newItem.chartType === 1) {
       const groupInfo = await getGroupInfo(newItem.groupId)
-      if(groupInfo){
+      if (groupInfo) {
         sessionPic = groupInfo.groupHeadUrl
         sessionName = groupInfo.groupName
       }
 
-    
+
       if (userId === newItem.sendUserId) {
         isAddUnreadNum = false
       }
@@ -125,14 +125,13 @@ async function notifyRendererSession() {
   }
 }
 
-function updateSessionToTableMain(data) {
-  insertOrReplaceSessionToTable(data).then((res) => {
-    if (res.type === 1) {
-      notifyRendererSession()
-    }
-  }).catch((err) => {
-    console.log('----updateSessionToTableMainerr', err)
-  })
+async function updateSessionToTableMain(data) {
+  try {
+    await insertOrReplaceSessionToTable(data)
+    notifyRendererSession()
+  } catch (error) {
+    console.error('updateSessionToTableMain error', error)
+  }
 }
 
 export { setSession, notifyRendererSession, updateSessionToTableMain }

@@ -238,7 +238,12 @@ export const getGroupChat = async (event, { thirdID: groupID, netChange, pageSiz
       if (groupUserArray && groupUserArray.length > 0) {
         for (let i = 0; i < groupUserArray.length; i++) {
           const user = groupUserArray[i]
-          await insertOrReplaceGroupUserToTable(user)
+          try {
+            await insertOrReplaceGroupUserToTable(user)
+          } catch (error) {
+            console.error('getGroupChat error', error)
+          }
+
         }
       }
       groupInfo = await getGroupInfo({ groupId: groupID, pageSize, msgTime })

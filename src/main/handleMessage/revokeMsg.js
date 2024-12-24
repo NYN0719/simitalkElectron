@@ -50,16 +50,16 @@ async function handleRevokeMessage(msgItem) {
         msgContent: '',
       }
     }
-    const updateObj = await insertOrReplaceChatToTable(targetId, msgData)
-    if (updateObj.type === 1) {
-      //入库成功 渲染页面
-      // notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
+    try {
+      await insertOrReplaceChatToTable(targetId, msgData)
       pushDataChatOther({
         thirdID: msgItem.clientTableId,
         thirdType: msgItem.chartType,
         msgData
       })
       callback()
+    } catch (error) {
+      console.error('handleRevokeMessage error', error)
     }
   } else if (msgItem.chartType === 1) {
     //群聊撤回的消息体群聊
@@ -105,16 +105,16 @@ async function handleRevokeMessage(msgItem) {
       //文本消息内容
       msgContent: '',
     }
-    const updateObj = await insertOrReplaceGruopChatToTable(targetId, msgData)
-    if (updateObj.type === 1) {
-      //入库成功 渲染页面
-      // notifyRenderer('renderChatPage', { targetID: targetId })
+    try {
+      await insertOrReplaceGruopChatToTable(targetId, msgData)
       pushDataChatOther({
         thirdID: targetId,
         thirdType: msgItem.chartType,
         msgData
       })
       callback()
+    } catch (error) {
+      console.error('insertOrReplaceGruopChatToTable error', error)
     }
   }
   function callback() {

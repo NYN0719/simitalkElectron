@@ -105,14 +105,8 @@ async function insertGroupChatToTable(groupID, chatInfo) {
   })
 }
 
-async function insertOrReplaceGruopChatToTable(groupID, data) {
-  try {
-    console.log('---data---', data)
-    const result = await insertOrReplaceToTable(groupChatTableName(groupID), data)
-    return result
-  } catch (error) {
-    return error
-  }
+function insertOrReplaceGruopChatToTable(groupID, data) {
+  return insertOrReplaceToTable(groupChatTableName(groupID), data)
 }
 
 /**
@@ -121,14 +115,8 @@ async function insertOrReplaceGruopChatToTable(groupID, data) {
  * @param {string} msgID 想要删除的消息ID
  * 该函数没有返回值
  */
-async function deleteGroupChatFromTable(groupID, msgID) {
-  return new Promise((resolve, reject) => {
-    deleteDataFromTable(groupChatTableName(groupID), 'clientMsgID', msgID).then((res) => {
-      resolve(res)
-    }).catch(err => {
-      reject(err)
-    })
-  })
+function deleteGroupChatFromTable(groupID, msgID) {
+  return deleteDataFromTable(groupChatTableName(groupID), 'clientMsgID', msgID)
 }
 
 
@@ -138,14 +126,8 @@ async function deleteGroupChatFromTable(groupID, msgID) {
  * 该函数没有返回值
  */
 
-async function clearChatGroup(groupID) {
-  return new Promise((resolve, reject) => {
-    clearTable(groupChatTableName(groupID)).then((res) => {
-      resolve(res)
-    }).catch(err => {
-      reject(err)
-    })
-  })
+function clearChatGroup(groupID) {
+  return clearTable(groupChatTableName(groupID))
 }
 
 /**
@@ -153,14 +135,8 @@ async function clearChatGroup(groupID) {
  * @param {string} groupID 群组的ID，用于生成表格的名称。
  * @param {Object} chatInfo 包含聊天信息的对象，必须包含客户端消息ID（clientMsgID）。
  */
-async function updateGroupChatToTable(groupID, chatInfo) {
-  return new Promise((resolve, reject) => {
-    updateDataInTable(groupChatTableName(groupID), chatInfo, 'clientMsgID', chatInfo.clientMsgID).then(res => {
-      resolve(res)
-    }).catch(err => {
-      reject(err)
-    })
-  })
+function updateGroupChatToTable(groupID, chatInfo) {
+  return updateDataInTable(groupChatTableName(groupID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
 }
 
 /**
@@ -170,19 +146,11 @@ async function updateGroupChatToTable(groupID, chatInfo) {
  * @returns {Object} 返回一个包含聊天信息的对象
  */
 function getGroupChatFromTable(groupID, msgID) {
-  // return getDataFromTable(groupChatTableName(groupID), 'clientMsgID', msgID)
   return getGroupInfoByClientMsgID({ groupId: groupID, clientMsgID: msgID })
 }
-async function getGroupChatAllTable(groupID) {
-  return new Promise((resolve, reject) => {
-    selectTable(groupChatTableName(groupID), 'msgTime', 'ASC')
-      .then(data => {
-        resolve(data)
-      })
-      .catch(error => {
-        reject(error)
-      })
-  })
+
+function getGroupChatAllTable(groupID) {
+  return selectTable(groupChatTableName(groupID), 'msgTime', 'ASC')
 }
 
 /**

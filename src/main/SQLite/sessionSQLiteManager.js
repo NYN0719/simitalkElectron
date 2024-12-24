@@ -119,15 +119,7 @@ async function addSessionColumn(data) {
 }
 
 async function insertOrReplaceSessionToTable(sessionInfo) {
-  return new Promise((resolve, reject) => {
-    insertOrReplaceToTable(createTableName(), sessionInfo)
-      .then((res) => {
-        resolve(res);
-      })
-      .catch((error) => {
-        reject(error);
-      });
-  });
+  return insertOrReplaceToTable(createTableName(), sessionInfo)
 }
 
 /**
@@ -178,7 +170,12 @@ async function getSessionTable() {
               data.content,
               content[i]
             );
-            await insertOrReplaceSessionToTable(content[i]);
+            try {
+              await insertOrReplaceSessionToTable(content[i]);
+            } catch (error) {
+              console.error('getSessionTable error', error)
+            }
+
           }
         } else if (data.code === 500) {
           console.log("getSessionTableerr");
@@ -193,7 +190,12 @@ async function getSessionTable() {
               data.content,
               content[i]
             );
-            await insertOrReplaceSessionToTable(content[i]);
+            try {
+              await insertOrReplaceSessionToTable(content[i]);
+            } catch (error) {
+              console.error('getSessionTable error', error)
+            }
+
 
             if (data.content.callIDList) {
               content[i].isCallShow = false;
@@ -208,7 +210,7 @@ async function getSessionTable() {
                   ) {
                     content[i].isCallShow = true;
                   }
-                } catch (error) {}
+                } catch (error) { }
               }
             }
           }
