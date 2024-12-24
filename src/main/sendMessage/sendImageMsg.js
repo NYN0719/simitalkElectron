@@ -3,7 +3,7 @@ import { sendMsg } from '../socket/index.js'
 import { insertChatToTable, updateChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable, updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { updateSessionToTableMain } from '../handleMessage/session'
-import {pushDataChat,updateDataChatSelf} from '../ipcMain/ipcMainChat'
+import { pushDataChat, updateDataChatSelf } from '../ipcMain/ipcMainChat'
 
 async function sendImageMsg(data) {
   const userInfo = store.get(`state.userInfo`)
@@ -98,7 +98,7 @@ async function insertImageChat(data) {
     //插入好友消息
     try {
       await insertChatToTable(data.targetID, msgData)
-      pushDataChat({ msgData: { ...msgData, ...msgContent }, thirdID: data.targetID })
+      pushDataChat({ msgData: { ...msgData, ...msgContent }, thirdID: data.targetID, isSelf: true })
     } catch (error) {
       console.error('insertImageChat insertChatToTable error', error)
     }
@@ -142,7 +142,7 @@ async function insertImageChat(data) {
 
     try {
       await insertGroupChatToTable(data.targetID, msgData)
-      pushDataChat({ msgData: { ...msgData, ...msgContent }, thirdID: data.targetID })
+      pushDataChat({ msgData: { ...msgData, ...msgContent }, thirdID: data.targetID, isSelf: true })
     } catch (error) {
       console.error('insertImageChat insertGroupChatToTable error', error)
     }

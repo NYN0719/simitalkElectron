@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-22 17:08:38
- * @LastEditTime: 2024-12-24 18:01:50
+ * @LastEditTime: 2024-12-24 18:07:33
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendQuoteMessage.js
@@ -18,7 +18,7 @@ import { insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertOrReplaceGruopChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { updateSessionToTableMain } from '../handleMessage/session'
 import { aesEncrypt } from '../utils'
-import {pushDataChat,updateDataChatSelf} from '../ipcMain/ipcMainChat'
+import { pushDataChat, updateDataChatSelf } from '../ipcMain/ipcMainChat'
 
 
 
@@ -149,7 +149,7 @@ async function insertChart(data) {
         // 单聊
         try {
             await insertOrReplaceChatToTable(data.targetID, msgData)
-            pushDataChat({ thirdID: data.targetID, msgData, thirdType: data.chartType })
+            pushDataChat({ thirdID: data.targetID, msgData, thirdType: data.chartType, isSelf: true })
         } catch (error) {
             console.error('insertChart error', error)
 
@@ -159,7 +159,7 @@ async function insertChart(data) {
         msgData.callIDList = JSON.stringify([]);
         try {
             insertOrReplaceGruopChatToTable(data.targetID, msgData)
-            pushDataChat({ thirdID: data.targetID, msgData, thirdType: data.chartType })
+            pushDataChat({ thirdID: data.targetID, msgData, thirdType: data.chartType, isSelf: true })
         } catch (error) {
             console.error('insertOrReplaceGruopChatToTable', error)
         }

@@ -36,7 +36,7 @@ async function sendTextMsg(data) {
         data.targetID,
         msgData
       );
-      pushDataChat({ msgData, thirdID: data.targetID })
+      pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
     } catch (error) {
       console.error('sendTextMsg error', error)
     }
@@ -104,7 +104,7 @@ async function sendTextMsg(data) {
         data.targetID,
         msgData
       );
-      pushDataChat({ msgData, thirdID: data.targetID })
+      pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
     } catch (error) {
       console.error('sendTextMsg insertGroupChatToTable error', error)
     }
@@ -207,7 +207,7 @@ async function insertPersonChart(data) {
       data.targetID,
       msgData
     );
-    pushDataChat({ msgData, thirdID: data.targetID })
+    pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
   } catch (error) {
     console.error('insertPersonChart insertChatToTable error', error)
   }
@@ -237,7 +237,7 @@ async function insertGroupChat(data) {
       data.targetID,
       msgData
     );
-    pushDataChat({ msgData, thirdID: data.targetID })
+    pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
   } catch (error) {
     console.error('insertGroupChat insertGroupChatToTable error', error)
   }

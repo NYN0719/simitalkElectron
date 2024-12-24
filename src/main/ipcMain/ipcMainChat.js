@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-27 12:03:17
- * @LastEditTime: 2024-12-24 17:55:51
+ * @LastEditTime: 2024-12-24 18:09:20
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
@@ -184,7 +184,7 @@ export async function pushDataChatSelf({ thirdID, thirdType, msgData }) {
     notifyRenderer("pushDataChatSelf", { thirdID, msgData });
 }
 
-export async function pushDataChat({ thirdID, thirdType, msgData }) {
+export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
     const { msgType } = msgData
     if (msgType === 0) {
         msgData.msgContent = msgData.msgContent.replace(/\*\\n/g, "\n");
@@ -219,7 +219,7 @@ export async function pushDataChat({ thirdID, thirdType, msgData }) {
         msgData.qutamsg = "该消息可能被删除或撤回"; // 直接赋值
     }
     await mergeAvatarAndName({ thirdID, thirdType, msgData })
-    notifyRenderer("pushDataChat", { thirdID, msgData });
+    notifyRenderer("pushDataChat", { thirdID, msgData, isSelf });
 }
 
 
