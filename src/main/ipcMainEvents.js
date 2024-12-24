@@ -248,6 +248,8 @@ ipcMain.on('delete-chat-from-table', async (event, args) => {
 
 // 更新群名称
 ipcMain.on('update-sessionobj', async (event, data) => {
+  console.log('---data---',data)
+  delete data.isCallShow
   updateSessionToTable(data).then((res) => {
     if (res.type === 1) {
       notifyRendererSession()
