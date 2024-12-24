@@ -336,9 +336,9 @@ const setDuration = () => {
     duration.value = videoPlayer.value.duration;
   }
 };
-const videoModel = ref(false);
-const prviewVideo = ref("");
-const toggleFullscreen = () => {
+// const videoModel = ref(false);
+// const prviewVideo = ref("");
+// const toggleFullscreen = () => {
   // videoModel.value = true; // 打开弹框
   // if (props.chatItem.msgType == 25) {
   //   prviewVideo.value = JSON.parse(props.chatItem.qutamsg).localUrl;
@@ -352,25 +352,7 @@ const toggleFullscreen = () => {
   //     }
   //   });
   // }
-};
-
-// const handleClose = (done) => {
-//   if (videoPlayer.value) {
-//     videoPlayer.value.pause(); // 暂停视频
-//     videoPlayer.value.currentTime = 0; // 可选：重置视频时间到0
-//     isPlaying.value = false; // 更新播放状态
-//   }
-//   done(); // 关闭弹框
 // };
-const playVideo = () => {
-  if (videoPlayer.value) {
-    videoPlayer.value.play(); // Play video when dialog opens
-    isPlaying.value = true; // Update playing state
-  }
-};
-const qutaVoiceClick = () => {
-  videoModel.value = true;
-};
 // 暂停下载
 const fileLoading = ref(false);
 const pauseFile = (isUpload) => {
@@ -1194,21 +1176,21 @@ const prviewChat = (chatItem) => {
               class="qutavideoItem"
             >
               <img
-                v-if="videoQutoItem.videoImageUrl"
-                :src="`file://${videoQutoItem.videoImageUrl}`"
+                v-if="chatItem.quotedMsgInfo?.videoImageUrl"
+                :src="`file://${chatItem.quotedMsgInfo?.videoImageUrl}`"
                 alt=""
                 style="width: 60px; height: 80px"
               />
               <div
                 class="playClass"
-                v-if="videoQutoItem.fileState == 1"
+                v-if="chatItem.quotedMsgInfo?.fileState == 1"
                  @click="prviewChat(chatItem)"
               ></div>
               <el-progress
                 type="circle"
                 :width="33"
                 :stroke-width="4"
-                :percentage="videoQutoItem.percentage"
+                :percentage="chatItem.quotedMsgInfo?.percentage"
                 :color="colors"
                 class="videoProGress"
                 v-else
@@ -1217,9 +1199,9 @@ const prviewChat = (chatItem) => {
                   <div
                     class="videoDownClass"
                     v-if="
-                      (videoQutoItem.fileState == 0 &&
-                        videoQutoItem.percentage == 0) ||
-                      videoQutoItem.fileState == 2
+                      (chatItem.quotedMsgInfo?.fileState == 0 &&
+                      chatItem.quotedMsgInfo?.percentage == 0) ||
+                      chatItem.quotedMsgInfo?.fileState == 2
                     "
                     @click.stop="
                       startOrcontinueDownFileVideo(chatItem.quotedMsgInfo)
@@ -1230,9 +1212,9 @@ const prviewChat = (chatItem) => {
                   <div
                     class="videoDownClass"
                     v-if="
-                      videoQutoItem.fileState == 0 && videoQutoItem.percentage
+                      chatItem.quotedMsgInfo?.fileState == 0 && chatItem.quotedMsgInfo?.percentage
                     "
-                    @click.stop="pauseFileVideo(videoQutoItem)"
+                    @click.stop="pauseFileVideo(chatItem.quotedMsgInfo)"
                   >
                     <img src="../assets/images/pause.png" alt="" />
                   </div>
