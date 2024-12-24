@@ -273,8 +273,6 @@ async function getMultipleDataFromTable(
       sql += ` AND ${key} = ?`;
       values.push(value);
     }
-    console.log('getMultipleDataFromTable sql', sql)
-    console.log('values', values)
     db.all(sql, values, (err, rows) => {
       if (err) {
         // 查询出错时，拒绝Promise
