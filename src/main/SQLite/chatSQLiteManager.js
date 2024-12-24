@@ -71,7 +71,7 @@ function createTableName(friendID) {
 
   *   articleContent     文章内容
  */
-async function createChatTable(friendID) {
+export async function createChatTable(friendID) {
   let sql = `CREATE TABLE IF NOT EXISTS ${createTableName(friendID)}(
     ID INTEGER PRIMARY KEY AUTOINCREMENT,
     clientMsgID VARCHAR UNIQUE,
@@ -91,7 +91,7 @@ async function createChatTable(friendID) {
  * @param {object} chatInfo - 包含聊天内容和其他信息的对象。
  *
  */
-function insertChatToTable(friendID, chatInfo) {
+export function insertChatToTable(friendID, chatInfo) {
   return insertDataToTable(createTableName(friendID), chatInfo)
 }
 
@@ -101,7 +101,7 @@ function insertChatToTable(friendID, chatInfo) {
  * @param {string} msgID 想要删除的消息ID
  * 该函数没有返回值
  */
-function deleteChatFromTable(friendID, msgID) {
+export function deleteChatFromTable(friendID, msgID) {
   return deleteDataFromTable(createTableName(friendID), 'clientMsgID', msgID)
 }
 
@@ -111,7 +111,7 @@ function deleteChatFromTable(friendID, msgID) {
  * 该函数没有返回值
  */
 
-function clearChat(friendID) {
+export function clearChat(friendID) {
   return clearTable(createTableName(friendID))
 }
 
@@ -120,7 +120,7 @@ function clearChat(friendID) {
  * @param {string} friendID 好友的ID，用于生成表格的名称。
  * @param {Object} chatInfo 包含聊天信息的对象，必须包含客户端消息ID（clientMsgID）。
  */
-async function updateChatToTable(friendID, chatInfo) {
+export async function updateChatToTable(friendID, chatInfo) {
   return updateDataInTable(createTableName(friendID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
 }
 
@@ -130,7 +130,7 @@ async function updateChatToTable(friendID, chatInfo) {
  * @param {Object} chatInfo 包含聊天信息的对象，必须包含客户端消息ID（clientMsgID）。
  * 该函数没有返回值
  */
-async function insertOrReplaceChatToTable(friendID, data) {
+export async function insertOrReplaceChatToTable(friendID, data) {
   return insertOrReplaceToTable(createTableName(friendID), data)
 
 }
@@ -141,7 +141,7 @@ async function insertOrReplaceChatToTable(friendID, data) {
  * @param {string} msgID 想要获取的消息ID
  * @returns {Object} 返回一个包含聊天信息的对象
  */
-function getChatFromTable(clientTableId, msgID) {
+export function getChatFromTable(clientTableId, msgID) {
   return getDataFromTableRow(createTableName(clientTableId), 'clientMsgID', msgID)
 }
 
@@ -151,15 +151,13 @@ function getChatFromTable(clientTableId, msgID) {
  * @returns {Array} 返回一个包含所有聊天信息的数组
  * 
  */
-async function getChatAllTable(friendID) {
+export async function getChatAllTable(friendID) {
   return selectTable(createTableName(friendID), 'msgTime', 'ASC')
 }
 
-async function getChatInfo(data) {
+export async function getChatInfo(data) {
   return getChatInfoTable(data)
 }
-
-
 /**
  * 从聊天表中获取最后一条消息
  * @param {string} groupID 群组的ID，用于生成表格名称
@@ -168,18 +166,7 @@ async function getChatInfo(data) {
  * 
  * */
 
-function getLastItemChatFromTable(friendID) {
+export function getLastItemChatFromTable(friendID) {
   return getLastItemFromTable(createTableName(friendID))
 }
-export {
-  createChatTable,
-  insertChatToTable,
-  deleteChatFromTable,
-  updateChatToTable,
-  getChatFromTable,
-  getChatAllTable,
-  clearChat,
-  getLastItemChatFromTable,
-  insertOrReplaceChatToTable,
-  getChatInfo
-}
+
