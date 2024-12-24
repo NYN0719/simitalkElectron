@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-20 15:02:44
- * @LastEditTime: 2024-12-23 18:23:26
+ * @LastEditTime: 2024-12-24 10:32:43
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/utils.js
@@ -31,6 +31,7 @@ export async function pushDataChatSelf({ thirdID, msgData, thirdType }) {
             const quoteDataClientMsgId = msgData.quoteData._id;
             //从数据库获取数据
             const quoteData = await getDataFromTable({ thirdID, thirdType, id: quoteDataClientMsgId })
+            console.log('---qutoData----',quoteData)
             if (quoteData && quoteData.length > 0) {
                 const { msgType, msgContent } = quoteData[0]
                 if (msgType === 9) {

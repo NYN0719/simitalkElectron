@@ -419,6 +419,37 @@ function getGroupInfoTable({
   })
 };
 
+function getGroupInfoByClientMsgID({
+  groupId,
+  clientMsgID
+}) {
+  // 获取当前时间戳
+  const sql = `SELECT 
+    gc.*,
+    gu.userHeadUrl,
+    gu.userMarkName,
+    gu.userNick
+    FROM 
+    groupChatTable_${groupId} gc 
+    LEFT JOIN 
+    groupUserTable gu ON gc.senderID = gu.userId AND gu.groupId = ${groupId} 
+    WHERE gc.clientMsgID = ? 
+    LIMIT 1
+  `;
+
+  return new Promise((resolve, reject) => {
+    db.all(sql, [clientMsgID], (err, rows) => {
+      if (err) {
+        console.log('SQLiteUtils getGroupInfoByClientMsgID error', err);
+        reject(err);
+      } else {
+        console.log('---getGroupInfoByClientMsgID---', rows)
+        // 如果找到记录，返回第一条记录；否则返回空数组
+        resolve(rows.length > 0 ? rows : []);
+      }
+    });
+  });
+}
 // function getGroupInfoOne({
 //   groupId,
 
@@ -475,4 +506,5 @@ export {
   getDataFromTableRow,
   getGroupInfoTable,
   getChatInfoTable,
+  getGroupInfoByClientMsgID,
 };

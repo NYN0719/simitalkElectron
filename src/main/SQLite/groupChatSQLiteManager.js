@@ -2,8 +2,8 @@ import {
   createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable, clearTable,
   getLastItemFromTable,
   insertOrReplaceToTable,
-  getGroupInfoTable
-
+  getGroupInfoTable,
+  getGroupInfoByClientMsgID
 } from './SQLiteUtils'
 
 function groupChatTableName(groupID) {
@@ -169,9 +169,9 @@ async function updateGroupChatToTable(groupID, chatInfo) {
  * @returns {Object} 返回一个包含聊天信息的对象
  */
 function getGroupChatFromTable(groupID, msgID) {
-  return getDataFromTable(groupChatTableName(groupID), 'clientMsgID', msgID)
+  // return getDataFromTable(groupChatTableName(groupID), 'clientMsgID', msgID)
+  return getGroupInfoByClientMsgID({ groupId: groupID, clientMsgID: msgID })
 }
-
 async function getGroupChatAllTable(groupID) {
   return new Promise((resolve, reject) => {
     selectTable(groupChatTableName(groupID), 'msgTime', 'ASC')
