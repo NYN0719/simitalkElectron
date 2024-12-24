@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-12 11:16:39
- * @LastEditTime: 2024-11-27 17:12:26
- * @LastEditors: localhost
+ * @LastEditTime: 2024-12-24 11:58:23
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/groupUserManage.js
  */
@@ -60,4 +60,3 @@ export const getGroupInfoAll = async ({ userId, groupId, noNikeNameArray }) => {
   } catch {}
 };
 
-export const getGroupUserInfo = async (userID, groupID) => {};

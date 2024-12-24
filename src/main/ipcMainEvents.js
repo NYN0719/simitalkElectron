@@ -9,7 +9,6 @@ import changeFileState from './handleMessage/changeFileState'
 import { createChatTable, deleteChatFromTable, clearChat, updateChatToTable } from './SQLite/chatSQLiteManager'
 import { createGroupChatTable, deleteGroupChatFromTable, clearChatGroup } from './SQLite/groupChatSQLiteManager'
 import { downloadFile, saveImageByBase64, openFile } from './utils'
-import { getGroupUserInfo } from './getSqlData'
 import { createWebSocket, Offline } from './socket'
 import { updateState, getState } from './ele-store'
 import { initDB, closeDB } from './SQLite/SQLiteUtils'
@@ -272,7 +271,6 @@ ipcMain.on('delete-session-group', (event, data) => {
 
 
 ipcMain.on('update-chart-item', async (event, args) => {
-  console.log('---args---', args)
   const message = { code: 200 }
   try {
     await updateChatToTable(args.targetID, args)
@@ -285,7 +283,6 @@ ipcMain.on('update-chart-item', async (event, args) => {
 })
 
 
-ipcMain.handle('getGroupUserInfo', getGroupUserInfo)
 //全局数据存储与读取
 ipcMain.on('update-state', updateState)
 ipcMain.handle('update-state-sync', updateState)

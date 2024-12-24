@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-12-20 17:07:56
- * @LastEditTime: 2024-12-24 10:49:13
- * @LastEditors: localhost
+ * @LastEditTime: 2024-12-24 11:56:05
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/handleMessage/utils.js
  */
@@ -12,7 +12,8 @@ import { getGroupUserFromTable } from "../SQLite/groupUserManager"
 import { getDataFromTable } from "../utils/index"
 export async function pushDataChatOther({ thirdID, thirdType, msgData }) {
     const { userInfo } = getState()
-    if (msgData.clientMsgID == userInfo.id) {
+    //判断是否是自己
+    if (msgData.senderID == userInfo.id) {
         msgData.avatar = userInfo.userHeadUrl
         msgData.userName = userInfo.userName
     } else {

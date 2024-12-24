@@ -1,13 +1,12 @@
 import { getChatInfo, updateChatToTable } from './SQLite/chatSQLiteManager'
 import { getGroupInfo, updateGroupChatToTable } from './SQLite/groupChatSQLiteManager'
-import { getGroupUserFromTable } from './SQLite/groupUserManager'
 import { getSessionFromTable } from './SQLite/sessionSQLiteManager'
 import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
 import { getState } from './ele-store'
 import { getGroupUserAll } from './ipcMain/ipcMainGroupUser'
 import { fileSliceUploaderArray, fileSliceDownloaderArray } from './ipcMain/ipcMainFile'
 
-function modifyChatItem(item, nowSession) {
+export function modifyChatItem(item, nowSession) {
   const { userInfo } = getState()
   item.avatar =
     item.msgBelong === 1
@@ -58,7 +57,7 @@ function modifyChatItem(item, nowSession) {
 }
 
 //所有单聊的数据都在这里处理
-const getChat = async (event, { thirdID: friendID, netChange, msgTime }) => {
+export const getChat = async (event, { thirdID: friendID, netChange, msgTime }) => {
   // 获取好友的所有聊天记录
   const data = await getChatInfo({ friendID, msgTime })
   const { content: nowSession, code } = await getSessionFromTable(friendID) //获取当前会话数据
@@ -128,16 +127,13 @@ const getChat = async (event, { thirdID: friendID, netChange, msgTime }) => {
   } else {
     return []
   }
-
 }
-
-function modifyGroupItem(item) {
+export function modifyGroupItem(item) {
   const { userInfo } = getState()
   if (item.senderID === userInfo.id) {
     item.avatar = userInfo.userHeadUrl
     item.nickName = userInfo.userName
   } else {
-
     if (item.userHeadUrl) {
       item.avatar = item.userHeadUrl;
       item.nickName = item.userMarkName || item.userNick
@@ -163,13 +159,14 @@ function modifyGroupItem(item) {
   }
 }
 
-const getGroupChat = async (event, { thirdID: groupID, netChange, pageSize, msgTime }) => {
+export const getGroupChat = async (event, { thirdID: groupID, netChange, pageSize, msgTime }) => {
   // 获取信息
-  let groupAllInfo = await getGroupInfo({ groupId: groupID, pageSize, msgTime })
+  let groupInfo = await getGroupInfo({ groupId: groupID, pageSize, msgTime })
   if (netChange) {
-    groupAllInfo.forEach(item => {
+    getGroupInfo.forEach(item => {
       if (item.msgState === 1) {
         item.msgState = 3;
+        // 文件或者视频
         if (item.msgType === 5 || item.msgType === 13) {
           const { clientMsgID, msgContent } = item;
           const parsedContent = JSON.parse(msgContent);
@@ -194,10 +191,11 @@ const getGroupChat = async (event, { thirdID: groupID, netChange, pageSize, msgT
       modifyGroupItem(item)
     })
 
-    return groupAllInfo
+    return groupInfo
   }
-  if (groupAllInfo && groupAllInfo.length) {
-    const hasNoHeaderUrl = groupAllInfo.some(item => !item.userHeadUrl)
+  if (groupInfo && groupInfo.length) {
+    const hasNoHeaderUrl = groupInfo.some(item => !item.userHeadUrl)
+    // 判断是否有没有头像的
     if (hasNoHeaderUrl) {
       const { userInfo } = getState()
       const groupUserArray = await getGroupUserAll({ groupId: groupID, userId: userInfo.id })
@@ -207,9 +205,9 @@ const getGroupChat = async (event, { thirdID: groupID, netChange, pageSize, msgT
           await insertOrReplaceGroupUserToTable(user)
         }
       }
-      groupAllInfo = await getGroupInfo({ groupId: groupID, pageSize, msgTime })
+      groupInfo = await getGroupInfo({ groupId: groupID, pageSize, msgTime })
     }
-    groupAllInfo.forEach(item => {
+    groupInfo.forEach(item => {
       if (item.msgState === 1) {
         const msgTime = item.msgTime;
         const nowTime = new Date().getTime();
@@ -238,12 +236,6 @@ const getGroupChat = async (event, { thirdID: groupID, netChange, pageSize, msgT
       modifyGroupItem(item)
     });
   }
-  return groupAllInfo
+  return groupInfo
 }
 
-const getGroupUserInfo = async (event, userId, groupId) => {
-  const data = await getGroupUserFromTable(userId, groupId)
-  return data
-}
-
-export { getChat, getGroupChat, getGroupUserInfo }
