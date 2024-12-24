@@ -6,7 +6,7 @@ import {
   getGroupInfoByClientMsgID
 } from './SQLiteUtils'
 
-function groupChatTableName(groupID) {
+export function groupChatTableName(groupID) {
   return `groupChatTable_${groupID}`
 }
 /**
@@ -74,7 +74,7 @@ function groupChatTableName(groupID) {
   *   groupDes           群简介
   *   callIDList         群中被@的人的id列表
  */
-async function createGroupChatTable(groupID) {
+export async function createGroupChatTable(groupID) {
   let sql = `CREATE TABLE IF NOT EXISTS ${groupChatTableName(groupID)}(
     ID INTEGER PRIMARY KEY AUTOINCREMENT,
     clientMsgID VARCHAR UNIQUE,
@@ -95,11 +95,11 @@ async function createGroupChatTable(groupID) {
  * @param {object} chatInfo - 包含聊天内容和其他信息的对象。
  *
  */
-function insertGroupChatToTable(groupID, chatInfo) {
+export function insertGroupChatToTable(groupID, chatInfo) {
   return insertDataToTable(groupChatTableName(groupID), chatInfo)
 }
 
-function insertOrReplaceGruopChatToTable(groupID, data) {
+export function insertOrReplaceGruopChatToTable(groupID, data) {
   return insertOrReplaceToTable(groupChatTableName(groupID), data)
 }
 
@@ -109,7 +109,7 @@ function insertOrReplaceGruopChatToTable(groupID, data) {
  * @param {string} msgID 想要删除的消息ID
  * 该函数没有返回值
  */
-function deleteGroupChatFromTable(groupID, msgID) {
+export function deleteGroupChatFromTable(groupID, msgID) {
   return deleteDataFromTable(groupChatTableName(groupID), 'clientMsgID', msgID)
 }
 
@@ -120,7 +120,7 @@ function deleteGroupChatFromTable(groupID, msgID) {
  * 该函数没有返回值
  */
 
-function clearChatGroup(groupID) {
+export function clearChatGroup(groupID) {
   return clearTable(groupChatTableName(groupID))
 }
 
@@ -129,7 +129,7 @@ function clearChatGroup(groupID) {
  * @param {string} groupID 群组的ID，用于生成表格的名称。
  * @param {Object} chatInfo 包含聊天信息的对象，必须包含客户端消息ID（clientMsgID）。
  */
-function updateGroupChatToTable(groupID, chatInfo) {
+export function updateGroupChatToTable(groupID, chatInfo) {
   return updateDataInTable(groupChatTableName(groupID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
 }
 
@@ -139,11 +139,11 @@ function updateGroupChatToTable(groupID, chatInfo) {
  * @param {string} msgID 想要获取的消息ID
  * @returns {Object} 返回一个包含聊天信息的对象
  */
-function getGroupChatFromTable(groupID, msgID) {
+export function getGroupChatFromTable(groupID, msgID) {
   return getGroupInfoByClientMsgID({ groupId: groupID, clientMsgID: msgID })
 }
 
-function getGroupChatAllTable(groupID) {
+export function getGroupChatAllTable(groupID) {
   return selectTable(groupChatTableName(groupID), 'msgTime', 'ASC')
 }
 
@@ -154,26 +154,14 @@ function getGroupChatAllTable(groupID) {
  *  
  * 
  */
-function getLastItemGroupChatFromTable(groupID) {
+export function getLastItemGroupChatFromTable(groupID) {
 
   return getLastItemFromTable(groupChatTableName(groupID))
 }
 
 
-function getGroupInfo(data) {
+export function getGroupInfo(data) {
   return getGroupInfoTable(data)
 }
 
 
-export {
-  createGroupChatTable,
-  insertGroupChatToTable,
-  deleteGroupChatFromTable,
-  updateGroupChatToTable,
-  getGroupChatFromTable,
-  clearChatGroup,
-  getGroupChatAllTable,
-  getLastItemGroupChatFromTable,
-  insertOrReplaceGruopChatToTable,
-  getGroupInfo
-}

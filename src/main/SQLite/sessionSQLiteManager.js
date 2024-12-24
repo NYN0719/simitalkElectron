@@ -13,7 +13,7 @@ import { getLastItemGroupChatFromTable } from "./groupChatSQLiteManager";
 import { getSessionContent } from "../utils";
 import { store } from "../ele-store";
 
-function createTableName() {
+export function createTableName() {
   return `sessionList`;
 }
 
@@ -31,7 +31,7 @@ function createTableName() {
  * {[unreadNum]}          [未读消息条数]
  * {[show]}               []
  */
-async function createSessionTable() {
+export async function createSessionTable() {
   let sql = `CREATE TABLE IF NOT EXISTS ${createTableName()}(
     ID INTEGER PRIMARY KEY AUTOINCREMENT,
     thirdID INTEGER,
@@ -53,7 +53,7 @@ async function createSessionTable() {
  * 异步将会话信息插入到表中。
  * @param {Object} sessionInfo - 包含会话信息的对象。
  */
-function insertSessionToTable(sessionInfo) {
+export function insertSessionToTable(sessionInfo) {
   return insertDataToTable(createTableName(), sessionInfo)
 }
 
@@ -62,7 +62,7 @@ function insertSessionToTable(sessionInfo) {
  * @param {string} thirdID - 需要删除的会话的会话人ID。
  * 不返回任何内容，操作结果直接通过数据库操作的 success/failure 表现。
  */
-async function deleteSessionFromTable(thirdID) {
+export async function deleteSessionFromTable(thirdID) {
   deleteDataFromTable(createTableName(), "thirdID", thirdID);
 }
 
@@ -72,7 +72,7 @@ async function deleteSessionFromTable(thirdID) {
  *   其中必须包含thirdID作为键值对的一部分。
  * @returns {Promise} - 表示异步操作完成的Promise对象。
  */
-async function updateSessionToTable(sessionInfo) {
+export async function updateSessionToTable(sessionInfo) {
   return updateDataInTable(createTableName(), sessionInfo, "thirdID", sessionInfo.thirdID)
 }
 async function updateSessionToTable2(sessionInfo) {
@@ -85,11 +85,11 @@ async function updateSessionToTable2(sessionInfo) {
   )
 }
 
-async function addSessionColumn(data) {
+export async function addSessionColumn(data) {
   await addColumnToTable(createTableName(), data.name, data.type);
 }
 
-async function insertOrReplaceSessionToTable(sessionInfo) {
+export async function insertOrReplaceSessionToTable(sessionInfo) {
   return insertOrReplaceToTable(createTableName(), sessionInfo)
 }
 
@@ -98,7 +98,7 @@ async function insertOrReplaceSessionToTable(sessionInfo) {
  * @param {string} thirdID - 第三方标识ID，用于查询会话数据
  * @returns {Promise} - 返回一个Promise对象，成功时返回会话数据，失败时返回错误信息
  */
-async function getSessionFromTable(thirdID) {
+export async function getSessionFromTable(thirdID) {
   let data = {
     code: "",
     content: "",
@@ -123,7 +123,7 @@ async function getSessionFromTable(thirdID) {
  * @returns {Object} - 返回一个对象，code为状态码
  * @returns {Object} - 返回一个对象，content为会话数据
  */
-async function getSessionTable() {
+export  async function getSessionTable() {
   let data = {
     code: 200,
     content: "",
@@ -204,19 +204,7 @@ async function getSessionTable() {
  * 不返回任何内容，操作结果直接通过数据库操作的 success/failure 表现。
  */
 
-async function deleSessionTable(thirdID) {
+export async function deleSessionTable(thirdID) {
   return deleteDataFromTable(createTableName(), "thirdID", thirdID)
 }
-export {
-  createSessionTable,
-  insertSessionToTable,
-  deleteSessionFromTable,
-  updateSessionToTable,
-  updateSessionToTable2,
-  getSessionFromTable,
-  getSessionTable,
-  insertOrReplaceSessionToTable,
-  deleSessionTable,
-  // 添加session表字段
-  addSessionColumn,
-};
+

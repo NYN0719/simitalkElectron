@@ -1,5 +1,5 @@
 import { createTable, insertOrReplaceToTable, getMultipleDataFromTable, getDataFromTable } from './SQLiteUtils'
-function groupUserTableName() {
+export function groupUserTableName() {
   return `groupUserTable`
 }
 
@@ -10,7 +10,7 @@ function groupUserTableName() {
  * 
  * @returns {Promise<void>} 不返回任何内容
  */
-async function createGroupUserTable() {
+export async function createGroupUserTable() {
   const sql = `CREATE TABLE IF NOT EXISTS ${groupUserTableName()}(
     ID INTEGER PRIMARY KEY,
     groupId INTEGER,
@@ -31,7 +31,7 @@ async function createGroupUserTable() {
  * @param {Object} data - 要插入或替换的数据对象，必须包含群组用户的相关信息。
  * @returns {Promise} - 不返回任何内容，但操作可能失败并抛出异常。
  */
-function insertOrReplaceGroupUserToTable(data) {
+export function insertOrReplaceGroupUserToTable(data) {
   return insertOrReplaceToTable(groupUserTableName(), data)
 
 }
@@ -41,22 +41,13 @@ function insertOrReplaceGroupUserToTable(data) {
  * @param {string} userId 用户的唯一标识ID。
  * @returns {Promise} 返回一个Promise对象，成功时携带从表中获取的数据。
  */
-function getGroupUserFromTable(userId, groupId) {
+export function getGroupUserFromTable(userId, groupId) {
   const conditionList = [{ key: 'groupId', value: groupId }]
   return getMultipleDataFromTable(groupUserTableName(), 'userId', userId, conditionList)
 
 }
 
-function getGroupUserByGroupId(groupId) {
+export function getGroupUserByGroupId(groupId) {
   return getDataFromTable(groupUserTableName(), 'groupId', groupId)
 
-}
-
-
-
-export {
-  createGroupUserTable,
-  insertOrReplaceGroupUserToTable,
-  getGroupUserFromTable,
-  getGroupUserByGroupId
 }
