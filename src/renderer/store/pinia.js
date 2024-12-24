@@ -90,53 +90,6 @@ export const useChatStore = defineStore({
           list = await getGroupChat({ thirdID, netChange, msgTime });
         }
         if (list && list.length) {
-          // 如果返回的消息类型🈶换行需把*\n转为换行标签
-          const msgMap = new Map();
-          const msgInfoMap = new Map()
-          // 遍历 list，填充 msgMap
-          list.forEach((firstObj) => {
-            if (firstObj.clientMsgID && firstObj.msgContent) {
-              msgMap.set(firstObj.clientMsgID, firstObj.msgContent);
-              msgInfoMap.set(firstObj.clientMsgID, firstObj)
-            }
-          });
-          // 遍历 list 处理消息
-          list.forEach((ele) => {
-            // 处理 msgType 为 0 的消息
-            if (ele.msgType === 0) {
-
-              ele.msgContent = ele.msgContent.replace(/\*\\n/g, "\n");
-            }
-
-            // 处理 msgType 为 25 的消息
-            if (ele.msgType === 25) {
-              try {
-                console.log('ele.msgContent', ele.msgContent)
-                const obj = JSON.parse(ele.msgContent);
-                const quotedMsgContent = msgMap.get(obj.quoteData?._id);
-                const quotedMsgInfo = msgInfoMap.get(obj.quoteData?._id)
-                // 检查 quotedMsgContent 是否存在
-                if (quotedMsgContent) {
-                  // 检查 quotedMsgContent 对应的消息的 msgType
-                  const quotedMsgType = list.find(
-                    (item) => item.clientMsgID === obj.quoteData?._id
-                  )?.msgType;
-                  if (quotedMsgType === 9) {
-                    ele.qutamsg = "该消息可能被删除或撤回"; // 如果引用的消息是 msgType 9
-                  } else {
-                    ele.qutamsg = quotedMsgContent; // 否则赋值找到的消息内容
-                    ele.quotedMsgInfo = quotedMsgInfo;
-                  }
-                } else {
-                  ele.qutamsg = "该消息可能被删除或撤回"; // 否则赋予提示信息
-                }
-              } catch (error) {
-                ele.qutamsg = "该消息内容无法解析";
-              }
-            } else if (ele.msgType === 9) {
-              ele.qutamsg = "该消息可能被删除或撤回"; // 直接赋值
-            }
-          });
           this.chatList = [...list, ...this.chatList];
           if (data.isFirst) {
             eventBus.emit('scrollToBottomNext')
