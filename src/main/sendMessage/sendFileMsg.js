@@ -150,14 +150,14 @@ async function insertFileChat(data) {
       msgContent: msgContent,
     };
     //插入好友消息
-    const insertChatToTableResult = await insertOrReplaceChatToTable(
-      data.targetID,
-      msgData
-    );
-    if (insertChatToTableResult.type === 1) {
-      //入库成功 渲染页面
-      // notifyRenderer("renderChatPage", { targetID: data.targetID });
+    try {
+      insertOrReplaceChatToTable(
+        data.targetID,
+        msgData
+      );
       pushDataChatSelf({ thirdID: data.targetID, msgData })
+    } catch (error) {
+      console.error('insertFileChat error', error)
     }
     const friendList = store.get(`fiendList`);
     const friend =
@@ -188,14 +188,14 @@ async function insertFileChat(data) {
       msgTime: timestamp,
       msgContent: msgContent,
     };
-    const insertGroupChatToTableResult = await insertOrReplaceGruopChatToTable(
-      data.targetID,
-      msgData
-    );
-    if (insertGroupChatToTableResult.type === 1) {
-      //入库成功 渲染页面
-      // notifyRenderer("renderChatPage", { targetID: data.targetID });
+    try {
+      await insertOrReplaceGruopChatToTable(
+        data.targetID,
+        msgData
+      );
       pushDataChatSelf({ thirdID: data.targetID, msgData })
+    } catch (error) {
+      console.error('insertOrReplaceGruopChatToTable error', error)
     }
     const groupList = store.get(`groupList`);
     const group =

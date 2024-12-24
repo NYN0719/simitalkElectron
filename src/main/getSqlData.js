@@ -5,8 +5,40 @@ import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
 import { getState } from './ele-store'
 import { getGroupUserAll } from './ipcMain/ipcMainGroupUser'
 import { fileSliceUploaderArray, fileSliceDownloaderArray } from './ipcMain/ipcMainFile'
+import { getDataFromTable } from './utils/index'
 
-export function modifyChatItem(item, nowSession) {
+
+export async function commonModifyItem(item, { thirdID, thirdType }) {
+  const { msgType } = item
+  if (msgType === 0) {
+    item.msgContent = item.msgContent.replace(/\*\\n/g, "\n");
+  } else if (msgType === 25) {
+    try {
+      const quoteDataClientMsgId = item.quoteData._id;
+      //从数据库获取数据
+      const quoteData = await getDataFromTable({ thirdID, thirdType, id: quoteDataClientMsgId })
+      if (quoteData && quoteData.length > 0) {
+        const { msgType, msgContent } = quoteData[0]
+        if (msgType === 9) {
+          item.qutamsg = "该消息可能被删除或撤回"; // 如果引用的消息是 msgType 9
+        } else {
+
+          item.qutamsg = msgContent; // 否则赋值找到的消息内容
+          item.quotedMsgInfo = quoteData[0];
+        }
+      } else {
+        item.qutamsg = "该消息可能被删除或撤回"; // 否则赋予提示信息
+      }
+    } catch (error) {
+      console.log('error', error)
+      item.qutamsg = "该消息内容无法解析";
+    }
+  } else if (msgType === 9) {
+    item.qutamsg = "该消息可能被删除或撤回"; // 直接赋值
+  }
+}
+
+export async function modifyChatItem(item, nowSession) {
   const { userInfo } = getState()
   item.avatar =
     item.msgBelong === 1
@@ -17,7 +49,7 @@ export function modifyChatItem(item, nowSession) {
       ? nowSession[0].sessionName
       : userInfo.userName;
 
-  if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 25) {
+  if (item.msgType !== 0 && item.msgType !== 9) {
     try {
       const parsedContent = JSON.parse(item.msgContent);
       if (item.msgType === 5 || item.msgType === 13) {
@@ -52,8 +84,10 @@ export function modifyChatItem(item, nowSession) {
       }
     }
     // 如果需要，将修改后的 msgContent 重新赋值给 item.msgContent
+
     item.msgContent = JSON.stringify(msgContent);
   }
+  await commonModifyItem(item, nowSession[0])
 }
 
 //所有单聊的数据都在这里处理
@@ -73,7 +107,6 @@ export const getChat = async (event, { thirdID: friendID, netChange, msgTime }) 
             // 文件状态
             parsedContent.fileState = 2;
             item.msgContent = JSON.stringify(parsedContent)
-
             // 暂停上传
             const fileSliceUploader = fileSliceUploaderArray.get(clientMsgID);
             if (fileSliceUploader) {
@@ -89,7 +122,7 @@ export const getChat = async (event, { thirdID: friendID, netChange, msgTime }) 
           }
           updateChatToTable(friendID, item)
         }
-        modifyChatItem(item, nowSession)
+        await modifyChatItem(item, nowSession)
       }
       return data;
     }
@@ -121,14 +154,14 @@ export const getChat = async (event, { thirdID: friendID, netChange, msgTime }) 
         }
 
       }
-      modifyChatItem(item, nowSession)
+      await modifyChatItem(item, nowSession)
     }
     return data
   } else {
     return []
   }
 }
-export function modifyGroupItem(item) {
+export async function modifyGroupItem(item, nowSession) {
   const { userInfo } = getState()
   if (item.senderID === userInfo.id) {
     item.avatar = userInfo.userHeadUrl
@@ -157,13 +190,16 @@ export function modifyGroupItem(item) {
       console.error('JSON parse error for item:', item, error);
     }
   }
+  await commonModifyItem(item, nowSession)
 }
 
 export const getGroupChat = async (event, { thirdID: groupID, netChange, pageSize, msgTime }) => {
   // 获取信息
   let groupInfo = await getGroupInfo({ groupId: groupID, pageSize, msgTime })
   if (netChange) {
-    getGroupInfo.forEach(item => {
+    // 将 groupInfo 的forEach 修改为for
+    for (let i = 0; i < groupInfo.length; i++) {
+      const item = groupInfo[i];
       if (item.msgState === 1) {
         item.msgState = 3;
         // 文件或者视频
@@ -188,8 +224,8 @@ export const getGroupChat = async (event, { thirdID: groupID, netChange, pageSiz
         }
         updateGroupChatToTable(groupID, { msgState: 3, clientMsgID: item.clientMsgID })
       }
-      modifyGroupItem(item)
-    })
+      await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 })
+    }
 
     return groupInfo
   }
@@ -202,12 +238,19 @@ export const getGroupChat = async (event, { thirdID: groupID, netChange, pageSiz
       if (groupUserArray && groupUserArray.length > 0) {
         for (let i = 0; i < groupUserArray.length; i++) {
           const user = groupUserArray[i]
-          await insertOrReplaceGroupUserToTable(user)
+          try {
+            await insertOrReplaceGroupUserToTable(user)
+          } catch (error) {
+            console.error('getGroupChat error', error)
+          }
+
         }
       }
       groupInfo = await getGroupInfo({ groupId: groupID, pageSize, msgTime })
     }
-    groupInfo.forEach(item => {
+    // 将 groupInfo 的forEach 改为 for
+    for (let i = 0; i < groupInfo.length; i++) {
+      const item = groupInfo[i];
       if (item.msgState === 1) {
         const msgTime = item.msgTime;
         const nowTime = new Date().getTime();
@@ -231,10 +274,9 @@ export const getGroupChat = async (event, { thirdID: groupID, netChange, pageSiz
             updateGroupChatToTable(groupID, { msgState: 3, clientMsgID: item.clientMsgID })
           }
         }
-
       }
-      modifyGroupItem(item)
-    });
+      await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 })
+    }
   }
   return groupInfo
 }

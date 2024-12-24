@@ -273,8 +273,6 @@ async function getMultipleDataFromTable(
       sql += ` AND ${key} = ?`;
       values.push(value);
     }
-    console.log('getMultipleDataFromTable sql', sql)
-    console.log('values', values)
     db.all(sql, values, (err, rows) => {
       if (err) {
         // 查询出错时，拒绝Promise
@@ -303,7 +301,6 @@ function selectTable(tableName, column, sort) {
           reject(err);
         } else {
           if (row) {
-            // console.log('---row---',row)
             resolve(row);
           } else {
             resolve([]);
@@ -361,11 +358,10 @@ function insertOrReplaceToTable(tableName, data) {
     db.run(sql, values, function (err) {
       if (err) {
         // 如果有错误，打印错误信息
-        console.log('insertOrReplaceToTable', err);
-        reject({ type: 0, msg: err.message });
+        reject(err);
       } else {
         // console.log('insertOrReplaceToTable success')
-        resolve({ type: 1, msg: "插入成功" });
+        resolve();
       }
     });
   });
@@ -443,7 +439,6 @@ function getGroupInfoByClientMsgID({
         console.log('SQLiteUtils getGroupInfoByClientMsgID error', err);
         reject(err);
       } else {
-        console.log('---getGroupInfoByClientMsgID---', rows)
         // 如果找到记录，返回第一条记录；否则返回空数组
         resolve(rows.length > 0 ? rows : []);
       }

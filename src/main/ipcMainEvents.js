@@ -17,7 +17,7 @@ import './ipcMain/ipcMainImg'
 import './ipcMain/ipcMainFile'
 import './ipcMain/ipcMainChat'
 // import sendAddFriend from './sendMessage/sendAddFriend'
- function notifyRenderer(methodName, data) {
+function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
 }
 /**
@@ -128,12 +128,13 @@ ipcMain.handle('addSessionColumn', async (event, args) => {
   await addSessionColumn(args)
 })
 
-ipcMain.on('insertOrReplaceSessionToTable', (event, args) => {
-  insertOrReplaceSessionToTable(args).then((res) => {
-    if (res.type === 1) {
-      notifyRendererSession()
-    }
-  })
+ipcMain.on('insertOrReplaceSessionToTable', async (event, args) => {
+  try {
+    await insertOrReplaceSessionToTable(args)
+    notifyRendererSession()
+  } catch (error) {
+    console.error('insertOrReplaceSessionToTable error', error)
+  }
 })
 
 ipcMain.on('createFriendTables', createFriendTables)
@@ -247,7 +248,7 @@ ipcMain.on('delete-chat-from-table', async (event, args) => {
 
 // 更新群名称
 ipcMain.on('update-sessionobj', async (event, data) => {
-  console.log('---data---',data)
+  console.log('---data---', data)
   delete data.isCallShow
   updateSessionToTable(data).then((res) => {
     if (res.type === 1) {

@@ -30,15 +30,15 @@ async function sendTextMsg(data) {
       msgContent: data.msgContent,
     };
     //插入好友消息
-    const insertChatToTableResult = await insertOrReplaceChatToTable(
-      data.targetID,
-      msgData
-    );
-    if (insertChatToTableResult.type === 1) {
-      //入库成功 渲染页面
+    try {
+      await insertOrReplaceChatToTable(
+        data.targetID,
+        msgData
+      );
       pushDataChatSelf({ msgData, thirdID: data.targetID })
+    } catch (error) {
+      console.error('sendTextMsg error', error)
     }
-
     const socketMsg = {
       objectType: 1,
       chartType: data.chartType, //聊天类型：1-群聊   0 单聊    2 转发消息

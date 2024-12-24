@@ -31,16 +31,9 @@ async function createGroupUserTable() {
  * @param {Object} data - 要插入或替换的数据对象，必须包含群组用户的相关信息。
  * @returns {Promise} - 不返回任何内容，但操作可能失败并抛出异常。
  */
-async function insertOrReplaceGroupUserToTable(data) {
-  return new Promise((resolve, reject) => {
-    insertOrReplaceToTable(groupUserTableName(), data)
-      .then((res) => {
-        resolve(res)
-      })
-      .catch((error) => {
-        reject(error)
-      })
-  })
+function insertOrReplaceGroupUserToTable(data) {
+  return insertOrReplaceToTable(groupUserTableName(), data)
+
 }
 
 /**
