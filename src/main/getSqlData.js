@@ -1,5 +1,5 @@
 import { getChatInfo, updateChatToTable } from './SQLite/chatSQLiteManager'
-import { getGroupInfo, updateGroupChatToTable } from './SQLite/groupChatSQLiteManager'
+import { getGroupInfoFromTable, updateGroupChatToTable } from './SQLite/groupChatSQLiteManager'
 import { getSessionFromTable } from './SQLite/sessionSQLiteManager'
 import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
 import { getState } from './ele-store'
@@ -202,7 +202,7 @@ export async function modifyGroupItem(item, nowSession) {
 
 export const getGroupChat = async (event, { thirdID: groupID, netChange, pageSize, msgTime }) => {
   // 获取信息
-  let groupInfo = await getGroupInfo({ groupId: groupID, pageSize, msgTime })
+  let groupInfo = await getGroupInfoFromTable({ groupId: groupID, pageSize, msgTime })
   if (netChange) {
     // 将 groupInfo 的forEach 修改为for
     for (let i = 0; i < groupInfo.length; i++) {
@@ -253,7 +253,7 @@ export const getGroupChat = async (event, { thirdID: groupID, netChange, pageSiz
 
         }
       }
-      groupInfo = await getGroupInfo({ groupId: groupID, pageSize, msgTime })
+      groupInfo = await getGroupInfoFromTable({ groupId: groupID, pageSize, msgTime })
     }
     // 将 groupInfo 的forEach 改为 for
     for (let i = 0; i < groupInfo.length; i++) {

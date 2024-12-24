@@ -113,7 +113,6 @@ export function deleteGroupChatFromTable(groupID, msgID) {
   return deleteDataFromTable(groupChatTableName(groupID), 'clientMsgID', msgID)
 }
 
-
 /**
  * 清空群聊天
  * @param {string} groupID  群id
@@ -160,7 +159,7 @@ export function getLastItemGroupChatFromTable(groupID) {
 }
 
 
-export function getGroupInfo(data) {
+export function getGroupInfoFromTable(data) {
   return getGroupInfoTable(data)
 }
 
