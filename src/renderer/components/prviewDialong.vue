@@ -15,7 +15,7 @@
           class="prviewImg-Img"
           :style="{
             width: chatPrviewObj.thumbWidth>720? chatPrviewObj.thumbWidth - 400 + 'px' :'100%',
-            transform: chatPrviewObj.thumbWidth > 720 ? 'scale(1.3)' : 'scale(1)'
+            transform: chatPrviewObj.thumbWidth > 1000 ? 'scale(1.3)' : 'scale(1)'
           }"
         >
         </el-image>

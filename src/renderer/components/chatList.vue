@@ -149,7 +149,7 @@ const onUpdate = (viewStartIndex, viewEndIndex, visibleStartIndex, visibleEndInd
   .message {
     display: flex;
     min-height: 32px;
-    padding: 12px;
+    padding: 12px 0;
     box-sizing: border-box;
   }
 

@@ -219,7 +219,7 @@ export async function pushDataChat({ thirdID, thirdType, msgData }) {
         msgData.qutamsg = "该消息可能被删除或撤回"; // 直接赋值
     }
     await mergeAvatarAndName({ thirdID, thirdType, msgData })
-    notifyRenderer("pushDataChat", { thirdID, msgData });˝
+    notifyRenderer("pushDataChat", { thirdID, msgData });
 }
 
 
