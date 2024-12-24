@@ -75,26 +75,135 @@ const copy = async () => {
   }
   hideMenu();
 };
-const  copyImageFromPath = async(localUrl) => {
+const copyImageFromPath = async (localUrl) => {
   // 确保路径是有效的
   if (!localUrl) {
     $message.error("无效的图片路径");
     return;
   }
 
-  const data =await  window.api.readFile(localUrl);
-  //将arrayBuffer转为blob对象
-  const blob = new Blob([data.data], { type: "image/png" });
-  const item = new ClipboardItem({ "image/png": blob });
+  try {
+    const data = await window.api.readFile(localUrl);
 
-  navigator.clipboard
-    .write([item])
-    .then(() => {
-      $message.success("图片复制成功");
-    })
-    .catch((err) => {
-      $message.error("图片复制失败: " + err.message);
-    });
+    // 确保 data.data 是 ArrayBuffer
+    const arrayBuffer =
+      data.data instanceof ArrayBuffer
+        ? data.data
+        : data.data.buffer.slice(
+            data.data.byteOffset,
+            data.data.byteOffset + data.data.byteLength
+          );
+
+    // 创建一个 Blob 对象
+    const blob = new Blob([arrayBuffer], { type: "image/jpeg" });
+    const img = new Image();
+    img.src = URL.createObjectURL(blob);
+
+    img.onload = () => {
+      // 读取 EXIF 数据
+      const orientation = getExifOrientation(arrayBuffer);
+
+      // 创建一个 canvas 元素
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+
+      // 根据方向调整图像
+      switch (orientation) {
+        case 1: // 正常
+          canvas.width = img.width;
+          canvas.height = img.height;
+          ctx.drawImage(img, 0, 0);
+          break;
+        case 6: // 旋转 90 度
+          canvas.width = img.height;
+          canvas.height = img.width;
+          ctx.rotate((90 * Math.PI) / 180);
+          ctx.drawImage(img, 0, -img.height);
+          break;
+        case 8: // 旋转 -90 度
+          canvas.width = img.height;
+          canvas.height = img.width;
+          ctx.rotate((-90 * Math.PI) / 180);
+          ctx.drawImage(img, -img.width, 0);
+          break;
+        case 3: // 旋转 180 度
+          canvas.width = img.width;
+          canvas.height = img.height;
+          ctx.rotate((180 * Math.PI) / 180);
+          ctx.drawImage(img, -img.width, -img.height);
+          break;
+        default:
+          canvas.width = img.width;
+          canvas.height = img.height;
+          ctx.drawImage(img, 0, 0);
+          break;
+      }
+
+      // 将 canvas 转换为 Blob
+      canvas.toBlob(async (blob) => {
+        const item = new ClipboardItem({ "image/png": blob });
+
+        try {
+          await navigator.clipboard.write([item]);
+          $message.success("图片复制成功");
+        } catch (err) {
+          $message.error("图片复制失败: " + err.message);
+        }
+      }, "image/png");
+    };
+  } catch (error) {
+    $message.error("读取文件失败: " + error.message);
+  }
+};
+
+// 解析 EXIF 数据以获取方向
+const getExifOrientation = (arrayBuffer) => {
+  const dataView = new DataView(arrayBuffer);
+  const length = dataView.byteLength;
+
+  let offset = 0;
+  while (offset < length) {
+    if (dataView.getUint16(offset) === 0xffd8) {
+      // JPEG SOI
+      break;
+    }
+    offset++;
+  }
+
+  // 查找 EXIF 标记
+  while (offset < length) {
+    if (offset + 2 > length) {
+      break; // 防止超出边界
+    }
+    const marker = dataView.getUint16(offset);
+    if (marker === 0xffe1) {
+      // APP1
+      const app1Length = dataView.getUint16(offset + 2);
+      if (offset + 4 + app1Length - 2 > length) {
+        break; // 防止超出边界
+      }
+      const exifData = new Uint8Array(arrayBuffer, offset + 4, app1Length - 2);
+      return parseExifOrientation(exifData);
+    }
+    offset += 2; // 跳过标记
+  }
+  return 1; // 默认方向
+};
+
+// 解析 EXIF 数据以获取方向
+const parseExifOrientation = (exifData) => {
+  const exifString = new TextDecoder().decode(exifData);
+  const orientationTag = "Orientation";
+  const orientationIndex = exifString.indexOf(orientationTag);
+
+  if (orientationIndex !== -1) {
+    const orientationValue = exifString.charCodeAt(
+      orientationIndex + orientationTag.length + 1
+    );
+    return orientationValue; // 返回方向值
+  }
+
+  return 1; // 默认方向
 };
 // const copyImageFromPath = (imagePath) => {
 //   // 确保路径是有效的
@@ -141,7 +250,6 @@ const  copyImageFromPath = async(localUrl) => {
 //     $message.error("复制图片时发生错误: " + error.message);
 //   }
 // };
-
 
 const forward = () => {
   if (chatItemObj.value.msgType == 5 && chatItemObj.value.fileState !== 1) {
@@ -221,7 +329,7 @@ const saveFile = async () => {
   // 检查文件状态
   if ((msgType === 5 || msgType === 13) && fileState !== 1) {
     $message.error("请下载后在另存");
-    hideMenu()
+    hideMenu();
     return; // 早期返回
   }
 
@@ -357,7 +465,12 @@ const continueFile = (isUpload) => {
         >
           复制
         </li>
-        <li @click="forward" v-if="isMenuShow && online && chatItemObj.msgType !== 13">转发</li>
+        <li
+          @click="forward"
+          v-if="isMenuShow && online && chatItemObj.msgType !== 13"
+        >
+          转发
+        </li>
         <li @click="quote" v-if="isMenuShow">引用</li>
         <li
           @click="saveFile"
@@ -380,7 +493,15 @@ const continueFile = (isUpload) => {
         >
           撤回
         </li>
-        <li @click="openFileLocation" v-if="(chatItemObj.msgType == 5 || chatItemObj.msgType == 1  || chatItemObj.msgType == 13) && chatItemObj.fileState == 1">
+        <li
+          @click="openFileLocation"
+          v-if="
+            (chatItemObj.msgType == 5 ||
+              chatItemObj.msgType == 1 ||
+              chatItemObj.msgType == 13) &&
+            chatItemObj.fileState == 1
+          "
+        >
           在文件夹中显示
         </li>
         <li @click="deleteChatDialogVisible = true">删除</li>

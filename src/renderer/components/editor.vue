@@ -184,6 +184,7 @@ const handlePaste = (event) => {
       };
       reader.readAsDataURL(file);
     } else if (item.kind === "string") {
+      
       if (item.type === "text/plain") {
         item.getAsString((text) => {
           insertTextAtCaret(text);
@@ -615,9 +616,9 @@ const userInfo = ref({});
 const groupUserList = ref([]);
 const fetchUserInfo = async () => {
   try {
-     userInfo.value = await getUserInfo(); // 获取用户信息
+    userInfo.value = await getUserInfo(); // 获取用户信息
     const localData = await getGroupUserByGroupId(nowSession.value.thirdID);
-    if (localData.length>0) {
+    if (localData.length > 0) {
       groupUserList.value = localData;
     } else {
       const data = await useAsyncData("groupGroupInfo", {
@@ -632,7 +633,7 @@ const fetchUserInfo = async () => {
     // 这里可以添加更多的错误处理逻辑
   }
 };
- fetchUserInfo()
+fetchUserInfo();
 const filteredUserList = computed(() => {
   // 过滤用户列表
   const filteredList = groupUserList.value.filter((item) => {
@@ -689,9 +690,8 @@ const filteredUserList = computed(() => {
   // }
 
   // 检查 userInfo.value.id 是否在 groupUserId 中
-  console.log(props.groupDetail.groupUserId,userInfo.value.id,'123321')
+  console.log(props.groupDetail.groupUserId, userInfo.value.id, "123321");
   if (props.groupDetail.groupUserId === userInfo.value.id) {
-
     // 如果是组长，推入所有用户数据到数组的第一项
     sortedList.unshift({
       userHeadUrl:
@@ -719,12 +719,59 @@ function getOrder(name) {
     return 4; // 其他字符
   }
 }
+//窗口可拖动
+const isDragging = ref(false);
+const startY = ref(0);
+const startHeight = ref(250); // 初始高度
+const sidebarHeight = ref(250); // 当前高度
+const minHeight = 250; // 最小高度
+const maxHeight = 600; // 最大高度
+
+const startDrag = (event) => {
+  isDragging.value = true;
+  startY.value = event.pageY || event.touches[0].pageY;
+  startHeight.value = sidebarHeight.value;
+
+  document.addEventListener("mousemove", doDrag);
+  document.addEventListener("touchmove", doDrag);
+  document.addEventListener("mouseup", stopDrag);
+  document.addEventListener("touchend", stopDrag);
+};
+
+const doDrag = (event) => {
+  if (isDragging.value) {
+    const pageY = event.pageY || (event.touches && event.touches[0] ? event.touches[0].pageY : 0);
+    const offset = startY.value - pageY; // 计算偏移量
+    
+    document.body.style.cursor =
+    'url("../../assets/images/svg/cursor-top.svg") 8 8, ns-resize';
+
+    // 计算新的高度，反转 offset 的影响
+    const newHeight = startHeight.value + offset;
+
+    // 限制高度在最小和最大范围内
+    sidebarHeight.value = Math.min(maxHeight, Math.max(minHeight, newHeight));
+  }
+};
+
+const stopDrag = () => {
+  isDragging.value = false;
+  document.body.style.cursor = "default";
+  document.removeEventListener("mousemove", doDrag);
+  document.removeEventListener("touchmove", doDrag);
+  document.removeEventListener("mouseup", stopDrag);
+  document.removeEventListener("touchend", stopDrag);
+};
 </script>
 <template>
-  <div class="editor">
+  <div
+    class="editor"
+    :style="{ height: `${sidebarHeight}px` }"
+  >
     <!-- 判断是否有群详情id -->
     <div v-if="groupDetail?.groupType">
-      <div class="tool">
+      <div class="tool"  @mousedown="startDrag"
+      @touchstart="startDrag">
         <div class="tool-left">
           <img src="../assets/images/svg/emoji.svg" alt="" @click="openEmoji" />
           <img
@@ -760,7 +807,7 @@ function getOrder(name) {
         @compositionend="handleCompositionEnd"
         @dragover.prevent="handleDragOver"
         class="editormain"
-        :style="{ height: quoteObj.clientMsgID ? '64px' : '110px' }"
+        :style="{ height: quoteObj.ID ? (sidebarHeight-120) + 'px' : (sidebarHeight-120) + 'px' }"
         @input="handleInput"
       ></div>
       <div class="quoteClass" v-if="quoteObj.clientMsgID">
@@ -802,11 +849,6 @@ function getOrder(name) {
         <span class="quoteClassMsg-icon" @click="delQute">
           <el-icon size="18"><CircleClose /></el-icon>
         </span>
-      </div>
-      <div class="submit">
-        <el-button type="primary" class="submit-button" @click="sendContent"
-          >发送</el-button
-        >
       </div>
     </div>
     <div class="editGround" v-else>
@@ -959,19 +1001,25 @@ function getOrder(name) {
         </div>
       </div>
     </el-dialog>
+    <div class="submit">
+        <el-button type="primary" class="submit-button" @click="sendContent"
+          >发送</el-button
+        >
+      </div>
   </div>
 </template>
 <style scoped lang="less">
 .editor {
   width: 100%;
-  height: 174px;
+  // height: 174px;
   background: #f3f3f3;
-  box-shadow: 0px -1px 0px 0px #e0e0e0;
+  // box-shadow: 0px -1px 0px 0px #e0e0e0;
   display: flex;
   flex-direction: column;
   // align-items: center;
   justify-content: flex-start;
   position: relative;
+  border-top: 1px solid #e0e0e0;
   .tool {
     display: flex;
     align-items: center;
@@ -1006,7 +1054,7 @@ function getOrder(name) {
 
   .editormain {
     width: 100%;
-    height: calc(174px - 100px);
+    // height: calc(174px - 100px);
     border: none;
     outline: none;
     background: none;
@@ -1015,10 +1063,11 @@ function getOrder(name) {
     font-size: 15px;
     color: #1a1a1a;
     line-height: 24px;
-    overflow-y: scroll;
+    // overflow-y: scroll;
     white-space: pre-wrap; /* 保留换行符并自动换行 */
     word-wrap: break-word; /* 长单词换行 */
     position: relative; /* 使下拉列表相对于编辑器定位 */
+    overflow-y:auto;
     .dynamic-img {
       max-width: 70% !important; /* 确保图片宽度不超过容器宽度 */
       max-height: 70% !important; /* 确保图片高度不超过容器高度 */
@@ -1213,6 +1262,9 @@ function getOrder(name) {
   }
 }
 .quoteClass {
+  position: absolute;
+  left: 0;
+  bottom: 0;
   padding: 12px;
   // width: 60%;
   margin-left: 15px;
@@ -1224,6 +1276,7 @@ function getOrder(name) {
   max-width: 320px;
   display: inline-block;
   position: relative;
+  margin-bottom: 10px;
   .quoteClassMsg {
     display: flex;
     align-items: center;
@@ -1247,6 +1300,7 @@ function getOrder(name) {
     right: -24px;
     top: 50%;
     transform: translateY(-50%);
+    z-index: 99999;
   }
   .quteImg {
     width: 40px;
@@ -1263,10 +1317,14 @@ function getOrder(name) {
 }
 .submit {
   height: 50px;
+  width: 100%;
   position: absolute;
-  right: 20px;
-  bottom: 10px;
+  bottom: 0px;
+  right: 0;
   border-radius: 10px;
+  display: flex;
+  padding-right: 20px;
+  justify-content: flex-end;
 }
 .suggestions-list {
   border: 1px solid #ccc;
@@ -1317,6 +1375,15 @@ function getOrder(name) {
 }
 .border-bottom {
   border-bottom: solid 1px #e9e9e9;
+}
+.resize-handle {
+  height: 10px; /* 拖动手柄的高度 */
+  cursor: ns-resize; /* 鼠标样式 */
+  background-color: #ccc; /* 手柄背景色 */
+  position: absolute;
+  bottom: 0; /* 手柄在底部 */
+  left: 0;
+  width: 100%; /* 手柄宽度 */
 }
 </style>
 
