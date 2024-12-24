@@ -168,24 +168,9 @@ async function getChatInfo(data) {
  * 
  * */
 
-async function getLastItemChatFromTable(friendID) {
-  let data = {
-    code: '',
-    content: ''
-  }
-  try {
-    const content = await getLastItemFromTable(createTableName(friendID))
-    data.code = 200;
-    data.content = content
-  } catch (error) {
-    data.code = 500;
-    data.content = error;
-  }
-  return data
+function getLastItemChatFromTable(friendID) {
+  return getLastItemFromTable(createTableName(friendID))
 }
-
-
-
 export {
   createChatTable,
   insertChatToTable,

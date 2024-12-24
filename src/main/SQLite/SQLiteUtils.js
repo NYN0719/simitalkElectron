@@ -301,7 +301,6 @@ function selectTable(tableName, column, sort) {
           reject(err);
         } else {
           if (row) {
-            // console.log('---row---',row)
             resolve(row);
           } else {
             resolve([]);

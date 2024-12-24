@@ -95,14 +95,8 @@ async function createGroupChatTable(groupID) {
  * @param {object} chatInfo - 包含聊天内容和其他信息的对象。
  *
  */
-async function insertGroupChatToTable(groupID, chatInfo) {
-  return new Promise(async (resolve, reject) => {
-    insertDataToTable(groupChatTableName(groupID), chatInfo).then((res) => {
-      resolve(res)
-    }).catch((err) => {
-      reject(err)
-    })
-  })
+function insertGroupChatToTable(groupID, chatInfo) {
+  return insertDataToTable(groupChatTableName(groupID), chatInfo)
 }
 
 function insertOrReplaceGruopChatToTable(groupID, data) {

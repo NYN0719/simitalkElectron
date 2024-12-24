@@ -53,16 +53,8 @@ async function createSessionTable() {
  * 异步将会话信息插入到表中。
  * @param {Object} sessionInfo - 包含会话信息的对象。
  */
-async function insertSessionToTable(sessionInfo) {
-  return new Promise((resolve, reject) => {
-    insertDataToTable(createTableName(), sessionInfo)
-      .then(() => {
-        resolve({ type: 1, msg: "会话列表插入成功" });
-      })
-      .catch((error) => {
-        reject(error);
-      });
-  });
+function insertSessionToTable(sessionInfo) {
+  return insertDataToTable(createTableName(), sessionInfo)
 }
 
 /**
@@ -81,37 +73,16 @@ async function deleteSessionFromTable(thirdID) {
  * @returns {Promise} - 表示异步操作完成的Promise对象。
  */
 async function updateSessionToTable(sessionInfo) {
-  return new Promise((resolve, reject) => {
-    updateDataInTable(
-      createTableName(),
-      sessionInfo,
-      "thirdID",
-      sessionInfo.thirdID
-    )
-      .then((res) => {
-        resolve(res);
-      })
-      .catch((error) => {
-        reject(error);
-      });
-  });
+  return updateDataInTable(createTableName(), sessionInfo, "thirdID", sessionInfo.thirdID)
 }
 async function updateSessionToTable2(sessionInfo) {
-  return new Promise(async (resolve, reject) => {
-    await addColumnToTable(createTableName(), "disturbSetting", "VARCHAR");
-    updateDataInTable(
-      createTableName(),
-      sessionInfo,
-      "thirdID",
-      sessionInfo.thirdID
-    )
-      .then((res) => {
-        resolve(res);
-      })
-      .catch((error) => {
-        reject(error);
-      });
-  });
+  await addColumnToTable(createTableName(), "disturbSetting", "VARCHAR");
+  return updateDataInTable(
+    createTableName(),
+    sessionInfo,
+    "thirdID",
+    sessionInfo.thirdID
+  )
 }
 
 async function addSessionColumn(data) {
@@ -163,22 +134,21 @@ async function getSessionTable() {
     // 只能用循环遍历不然会提前返回
     for (let i = 0; i < content.length; i++) {
       if (content[i].thirdType === 0) {
-        const data = await getLastItemChatFromTable(content[i].thirdID);
-        if (data.code === 200) {
-          if (data && data.content && data.content.msgContent) {
+        try {
+          const data = await getLastItemChatFromTable(content[i].thirdID);
+          if (data && data.msgContent) {
             content[i].sessionContent = await getSessionContent(
-              data.content,
+              data,
               content[i]
             );
             try {
               await insertOrReplaceSessionToTable(content[i]);
             } catch (error) {
-              console.error('getSessionTable error', error)
+              console.error('getSessionTable insertOrReplaceSessionToTable error', error)
             }
-
           }
-        } else if (data.code === 500) {
-          console.log("getSessionTableerr");
+        } catch (error) {
+          console.error("getSessionTable  getLastItemChatFromTable error", error);
         }
       } else if (content[i].thirdType === 1) {
         // 最后一条消息
@@ -233,15 +203,7 @@ async function getSessionTable() {
  */
 
 async function deleSessionTable(thirdID) {
-  return new Promise((resolve, reject) => {
-    deleteDataFromTable(createTableName(), "thirdID", thirdID)
-      .then((data) => {
-        resolve(data);
-      })
-      .catch((error) => {
-        reject(error);
-      });
-  });
+  return deleteDataFromTable(createTableName(), "thirdID", thirdID)
 }
 export {
   createSessionTable,
