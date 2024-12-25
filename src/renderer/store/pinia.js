@@ -137,6 +137,13 @@ export const useChatStore = defineStore({
         });
       }
     },
+    deleteDataChat(data) {
+      console.log('pinia deleteDataChat', data);
+      const { thirdID, clientMsgID } = data;
+      if (this.nowSession.thirdID === thirdID) {
+        this.chatList = this.chatList.filter(item => item.clientMsgID !== clientMsgID);
+      }
+    },
     setNowSession(item) {
       this.nowSession = item;
     },

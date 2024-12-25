@@ -106,7 +106,7 @@ function deleteDataFromTable(tableName, key, value) {
           reject(err);
         } else {
           console.log(`Deleted row(s) with ${key} ${value}`);
-          resolve({ type: 1, msg: "删除成功" });
+          resolve();
         }
       }
     );

@@ -3,11 +3,11 @@ import path from 'path'
 import https from 'https'
 import { myWindow } from './index'
 // import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
-import { updateSessionToTable, updateSessionToTable2, insertOrReplaceSessionToTable, deleteSessionFromTable, deleSessionTableFromTable, addSessionColumn, getSessionByThirIdFromTable } from './SQLite/sessionSQLiteManager'
+import { updateSessionToTable, updateSessionToTable2, insertOrReplaceSessionToTable, deleSessionTableFromTable, addSessionColumn, getSessionByThirIdFromTable } from './SQLite/sessionSQLiteManager'
 import { notifyRendererSession } from './handleMessage/session'
 import changeFileState from './handleMessage/changeFileState'
-import { createChatTable, deleteChatFromTable, clearChat, updateChatToTable } from './SQLite/chatSQLiteManager'
-import { createGroupChatTable, deleteGroupChatFromTable } from './SQLite/groupChatSQLiteManager'
+import { createChatTable, clearChat, updateChatToTable } from './SQLite/chatSQLiteManager'
+import { createGroupChatTable } from './SQLite/groupChatSQLiteManager'
 import { downloadFile, saveImageByBase64, openFile } from './utils'
 import { createWebSocket, Offline } from './socket'
 import { updateState, getState } from './ele-store'
@@ -223,27 +223,6 @@ ipcMain.handle('download-chat-file', async (event, item) => {
 });
 ipcMain.on('changeFileState', changeFileState)
 ipcMain.on('open-file', openFile)
-ipcMain.on('delete-chat-from-table', async (event, args) => {
-  if (args.thirdType === 1) {
-    const result = await deleteGroupChatFromTable(args.thirdID, args.msgID)
-    if (result.type === 1) {
-      notifyRendererSession()
-      notifyRenderer('renderChatPage', { targetID: args.thirdID })
-    } else {
-      console.log('result=1=>', result)
-    }
-  } else if (args.thirdType === 0) {
-    const result = await deleteChatFromTable(args.thirdID, args.msgID)
-    if (result.type === 1) {
-      notifyRendererSession()
-      notifyRenderer('renderChatPage', { targetID: args.thirdID })
-
-    } else {
-      console.log('result=0=>', result)
-    }
-  }
-})
-
 
 
 // 更新群名称
@@ -255,12 +234,7 @@ ipcMain.on('update-sessionobj', async (event, data) => {
     }
   })
 })
-// 删除群聊天记录
-ipcMain.on('delete-session-history', (event, id) => {
-  clearChat(id).then((res) => {
-    notifyRenderer('renderChatPage', { targetID: id })
-  })
-})
+
 // 删除左侧会话
 ipcMain.on('delete-session-group', async (event, data) => {
   try {

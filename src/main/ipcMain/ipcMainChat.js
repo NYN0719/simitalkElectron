@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-27 12:03:17
- * @LastEditTime: 2024-12-25 13:19:36
+ * @LastEditTime: 2024-12-25 14:01:22
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
@@ -11,11 +11,13 @@ import { getChat } from '../getSqlData'
 import { insertFileChat } from "../sendMessage/sendFileMsg";
 import { getGroupChat } from '../getSqlData'
 import { notifyRenderer } from '../ipcMainEvents'
-import { clearChatGroupToTable } from '../SQLite/groupChatSQLiteManager'
-import { clearChat } from '../SQLite/chatSQLiteManager'
+import { clearChatGroupToTable, deleteGroupChatFromTable } from '../SQLite/groupChatSQLiteManager'
+import { clearChat, deleteChatFromTable } from '../SQLite/chatSQLiteManager'
 import { getGroupUserByGroupIdAndUserIdFromTable } from "../SQLite/groupUserManager"
 import { getDataFromTable } from "../utils/index"
 import { getState, store } from '../ele-store'
+import { notifyRendererSession } from '../handleMessage/session'
+
 
 /*
  * 获取单聊信息
@@ -59,6 +61,30 @@ ipcMain.on('delete-chat-all-from-table', async (event, args) => {
 })
 
 
+ipcMain.on('delete-chat-from-table', async (event, args) => {
+    if (args.thirdType === 1) {
+        try {
+            await deleteGroupChatFromTable(args.thirdID, args.msgID)
+            notifyRendererSession()
+            notifyRenderer("deleteDataChat", { thirdID, clientMsgID: args.msgID });
+        } catch (error) {
+            console.error('delete-chat-from-table deleteGroupChatFromTable  error', error)
+        }
+
+    } else if (args.thirdType === 0) {
+        try {
+            await deleteChatFromTable(args.thirdID, args.msgID)
+            notifyRendererSession()
+            notifyRenderer("deleteDataChat", { thirdID, clientMsgID: args.msgID });
+        } catch (error) {
+            console.error('delete-chat-from-table deleteChatFromTable error', error)
+        }
+    }
+})
+
+
+
+
 export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
     const { msgType } = msgData
     try {
@@ -85,9 +111,9 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
                         let msgContentParse = JSON.parse(data.msgContent)
                         data = { ...data, ...msgContentParse }
                     } catch (error) {
-                        
+
                     }
-                    console.log('--data---',data)
+                    console.log('--data---', data)
                     msgData.quotedMsgInfo = data;
                 }
             } else {
@@ -143,9 +169,9 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
 
 }
 
-export async function updateDataChat({thirdID,...msgData}){
+export async function updateDataChat({ thirdID, ...msgData }) {
     let msgContent = msgData.msgContent
-    if(msgContent){
+    if (msgContent) {
         try {
             const msgContentData = JSON.parse(msgContent)
             msgData = { ...msgData, ...msgContentData }
@@ -155,3 +181,4 @@ export async function updateDataChat({thirdID,...msgData}){
     }
     notifyRenderer("updateDataChat", { thirdID, ...msgData });
 }
+
