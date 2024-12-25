@@ -1,4 +1,4 @@
-import { getSessionFromTableByThirId, insertSessionToTable, updateSessionToTable, getSessionAllFromTable, insertOrReplaceSessionToTable } from '../SQLite/sessionSQLiteManager'
+import { getSessionByThirIdFromTable, insertSessionToTable, updateSessionToTable, getSessionAllFromTable, insertOrReplaceSessionToTable } from '../SQLite/sessionSQLiteManager'
 import { notifyRenderer, getGroupInfo, updateFriendList } from '../ipcMainEvents'
 import { store } from '../ele-store'
 import { getSessionContent } from "../utils"
@@ -19,7 +19,7 @@ async function setSession(item, length) {
   // 根据新建项目类型获取相应的ID
   const thirdID = newItem.groupId || newItem.clientTableId
   // 从会话表中根据thirdID获取会话信息
-  const sessionArr = await getSessionFromTableByThirId(thirdID)
+  const sessionArr = await getSessionByThirIdFromTable(thirdID)
   // 处理获取的会话信息，确保其为单个对象或null
   const sessionObj = sessionArr && sessionArr[0] ? sessionArr[0] : null;
   // 初始化会话图片和名称变量

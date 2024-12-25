@@ -77,12 +77,7 @@ export async function updateSessionToTable(sessionInfo) {
 }
 export async function updateSessionToTable2(sessionInfo) {
   await addColumnToTable(createTableName(), "disturbSetting", "VARCHAR");
-  return updateDataInTable(
-    createTableName(),
-    sessionInfo,
-    "thirdID",
-    sessionInfo.thirdID
-  )
+  return updateDataInTable(createTableName(), sessionInfo, "thirdID", sessionInfo.thirdID)
 }
 
 export async function addSessionColumn(data) {
@@ -103,7 +98,7 @@ export async function insertOrReplaceSessionToTable(sessionInfo) {
  * @param {string} thirdID - 第三方标识ID，用于查询会话数据
  * @returns {Promise} - 返回一个Promise对象，成功时返回会话数据，失败时返回错误信息
  */
-export async function getSessionFromTableByThirId(thirdID) {
+export async function getSessionByThirIdFromTable(thirdID) {
   return await getDataFromTableRow(createTableName(), "thirdID", thirdID)
 }
 /**

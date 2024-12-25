@@ -138,13 +138,10 @@ export function updateGroupChatToTable(groupID, chatInfo) {
  * @param {string} msgID 想要获取的消息ID
  * @returns {Object} 返回一个包含聊天信息的对象
  */
-export function getGroupChatFromTable(groupID, msgID) {
+export function getGroupChatByClientMsgIDFromTable(groupID, msgID) {
   return getGroupInfoByClientMsgID({ groupId: groupID, clientMsgID: msgID })
 }
 
-export function getGroupChatAllTable(groupID) {
-  return selectTable(groupChatTableName(groupID), 'msgTime', 'ASC')
-}
 
 /**
  * 从聊天表中获取最后一条消息
@@ -158,8 +155,18 @@ export function getLastItemGroupChatFromTable(groupID) {
   return getLastItemFromTable(groupChatTableName(groupID))
 }
 
+/*
+*  获取全部 groupChat
+*/
 
-export function getGroupInfoFromTable(data) {
+export function getGroupChatAllFromTable(groupID) {
+  return selectTable(groupChatTableName(groupID), 'msgTime', 'ASC')
+}
+
+/*
+* 分页获取 groupchat
+*/
+export function getGroupChatFromTable(data) {
   return getGroupInfoTable(data)
 }
 

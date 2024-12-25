@@ -1,6 +1,6 @@
 //根据消息id修改消息为撤回消息，通知渲染进程，刷新聊天记录
-import { insertOrReplaceChatToTable, getChatFromTable } from '../SQLite/chatSQLiteManager'
-import { insertOrReplaceGruopChatToTable, getGroupChatFromTable } from '../SQLite/groupChatSQLiteManager'
+import { insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
+import { insertOrReplaceGruopChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
@@ -31,7 +31,6 @@ async function handleRevokeMessage(msgItem) {
     const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);;
     const targetId = Number(msgItem.clientTableId)
     const clientMessageId = msgItem.messageBody.withdrawMessageId;
-    const data = await getChatFromTable(targetId, clientMessageId)
     // let msgData = null
     // if (data && data.length > 0) {
     //   msgData = {
@@ -86,7 +85,6 @@ async function handleRevokeMessage(msgItem) {
     const senderID = Number(msgItem.sendUserId);
     const targetId = Number(msgItem.groupId);
     const clientMessageId = msgItem.messageBody.withdrawMessageId;
-    // const data = await getGroupChatFromTable(targetId, clientMessageId)
     // let msgData = null
 
     // if (data && data.length > 0) {

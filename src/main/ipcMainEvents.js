@@ -3,7 +3,7 @@ import path from 'path'
 import https from 'https'
 import { myWindow } from './index'
 // import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
-import { updateSessionToTable, updateSessionToTable2, insertOrReplaceSessionToTable, deleteSessionFromTable, deleSessionTable, addSessionColumn, getSessionFromTableByThirId } from './SQLite/sessionSQLiteManager'
+import { updateSessionToTable, updateSessionToTable2, insertOrReplaceSessionToTable, deleteSessionFromTable, deleSessionTable, addSessionColumn, getSessionByThirIdFromTable } from './SQLite/sessionSQLiteManager'
 import { notifyRendererSession } from './handleMessage/session'
 import changeFileState from './handleMessage/changeFileState'
 import { createChatTable, deleteChatFromTable, clearChat, updateChatToTable } from './SQLite/chatSQLiteManager'
@@ -104,9 +104,9 @@ function sendRefreshToken(data) {
   })
 }
 
-ipcMain.handle('getSessionFromTableByThirId', (event, args) => {
+ipcMain.handle('getSessionByThirIdFromTable', (event, args) => {
   console.log('args==>qweqw', args)
-  return getSessionFromTableByThirId(args.thirdID)
+  return getSessionByThirIdFromTable(args.thirdID)
 })
 
 ipcMain.on('changeSessionTable', (event, args) => {

@@ -1,6 +1,6 @@
-import { getChatInfo, updateChatToTable } from './SQLite/chatSQLiteManager'
-import { getGroupInfoFromTable, updateGroupChatToTable } from './SQLite/groupChatSQLiteManager'
-import { getSessionFromTableByThirId } from './SQLite/sessionSQLiteManager'
+import { getChatFromTable, updateChatToTable } from './SQLite/chatSQLiteManager'
+import { getGroupChatFromTable, updateGroupChatToTable } from './SQLite/groupChatSQLiteManager'
+import { getSessionByThirIdFromTable } from './SQLite/sessionSQLiteManager'
 import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
 import { getState } from './ele-store'
 import { getGroupUserAll } from './ipcMain/ipcMainGroupUser'
@@ -101,8 +101,8 @@ export async function modifyChatItem(item, nowSession) {
 export const getChat = async (event, { thirdID: friendID, netChange, msgTime }) => {
   try {
     // 获取好友的所有聊天记录
-    const data = await getChatInfo({ friendID, msgTime }) //获取当前会话数据
-    const nowSession = await getSessionFromTableByThirId(friendID)
+    const data = await getChatFromTable({ friendID, msgTime }) //获取当前会话数据
+    const nowSession = await getSessionByThirIdFromTable(friendID)
     if (netChange) {
       for (let i = 0; i < data.length; i++) {
         const item = data[i];
@@ -165,6 +165,7 @@ export const getChat = async (event, { thirdID: friendID, netChange, msgTime }) 
     }
     return data
   } catch (error) {
+    console.error('getChat error', error)
     return []
   }
 
@@ -204,7 +205,7 @@ export async function modifyGroupItem(item, nowSession) {
 
 export const getGroupChat = async (event, { thirdID: groupID, netChange, pageSize, msgTime }) => {
   // 获取信息
-  let groupInfo = await getGroupInfoFromTable({ groupId: groupID, pageSize, msgTime })
+  let groupInfo = await getGroupChatFromTable({ groupId: groupID, pageSize, msgTime })
   if (netChange) {
     // 将 groupInfo 的forEach 修改为for
     for (let i = 0; i < groupInfo.length; i++) {
@@ -255,7 +256,7 @@ export const getGroupChat = async (event, { thirdID: groupID, netChange, pageSiz
 
         }
       }
-      groupInfo = await getGroupInfoFromTable({ groupId: groupID, pageSize, msgTime })
+      groupInfo = await getGroupChatFromTable({ groupId: groupID, pageSize, msgTime })
     }
     // 将 groupInfo 的forEach 改为 for
     for (let i = 0; i < groupInfo.length; i++) {

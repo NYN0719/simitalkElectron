@@ -136,26 +136,21 @@ export async function insertOrReplaceChatToTable(friendID, data) {
 }
 
 /**
- * 从聊天表中获取指定消息
- * @param {string} friendID 好友的ID，用于生成表格名称,表的名称
- * @param {string} msgID 想要获取的消息ID
- * @returns {Object} 返回一个包含聊天信息的对象
- */
-export function getChatFromTable(clientTableId, msgID) {
-  return getDataFromTableRow(createTableName(clientTableId), 'clientMsgID', msgID)
-}
-
-/**
  * 从聊天表中获取所有消息
  * @param {string} friendID 好友的ID，用于生成表格名称
  * @returns {Array} 返回一个包含所有聊天信息的数组
  * 
  */
-export async function getChatAllTable(friendID) {
+export async function getChatFromTable(friendID) {
   return selectTable(createTableName(friendID), 'msgTime', 'ASC')
 }
 
-export async function getChatInfo(data) {
+
+/*
+* 分页获取 chatInfo 信息
+*/
+
+export async function getChatFromTable(data) {
   return getChatInfoTable(data)
 }
 /**
@@ -170,3 +165,13 @@ export function getLastItemChatFromTable(friendID) {
   return getLastItemFromTable(createTableName(friendID))
 }
 
+
+/**
+ * 从聊天表中获取指定消息
+ * @param {string} friendID 好友的ID，用于生成表格名称,表的名称
+ * @param {string} msgID 想要获取的消息ID
+ * @returns {Object} 返回一个包含聊天信息的对象
+ */
+export function getChatByclientMsgIDFromTable(clientTableId, msgID) {
+  return getDataFromTableRow(createTableName(clientTableId), 'clientMsgID', msgID)
+}
