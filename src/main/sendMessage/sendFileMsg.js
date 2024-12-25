@@ -136,8 +136,8 @@ async function sendFileMsg(data) {
 async function insertFileChat(data) {
   const userInfo = store.get(`state.userInfo`);
   const msgContent = messageBodyToMsgContent(data.messageBody)
+  const timestamp = new Date().getTime();
   if (data.chartType === 0) {
-    const timestamp = new Date().getTime();
     const msgData = {
       clientMsgID: data.messageBody.clientMessageId,
       serverMsgID: "",
@@ -177,7 +177,6 @@ async function insertFileChat(data) {
     };
     updateSessionToTableMain(sessionItem);
   } else if (data.chartType === 1) {
-    const timestamp = new Date().getTime();
     const msgData = {
       clientMsgID: data.messageBody.clientMessageId,
       serverMsgID: "",
@@ -218,7 +217,6 @@ async function insertFileChat(data) {
 }
 
 async function updateFileChat(data) {
-  console.log('updateFileChat', data)
   const timestamp = new Date().getTime()
   const { thirdType, thirdID, ...other } = data
   if (thirdType === 0) {

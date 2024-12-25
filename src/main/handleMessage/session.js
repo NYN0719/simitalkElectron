@@ -1,4 +1,4 @@
-import { getSessionFromTable, insertSessionToTable, updateSessionToTable, getSessionTable, insertOrReplaceSessionToTable } from '../SQLite/sessionSQLiteManager'
+import { getSessionFromTable, insertSessionToTable, updateSessionToTable, getSessionAllFromTable, insertOrReplaceSessionToTable } from '../SQLite/sessionSQLiteManager'
 import { notifyRenderer, getGroupInfo, updateFriendList } from '../ipcMainEvents'
 import { store } from '../ele-store'
 import { getSessionContent } from "../utils"
@@ -117,8 +117,11 @@ async function setSession(item, length) {
   }
 }
 
+/*
+* 重新所有渲染会话
+*/
 async function notifyRendererSession() {
-  const { code, content: sessionArr } = await getSessionTable()
+  const { code, content: sessionArr } = await getSessionAllFromTable()
   if (code === 200) {
     notifyRenderer('notifyRendererSession', sessionArr)
   } else if (code === 500) {

@@ -89,6 +89,11 @@ export async function addSessionColumn(data) {
   await addColumnToTable(createTableName(), data.name, data.type);
 }
 
+/*
+* 插入session
+*/
+
+
 export async function insertOrReplaceSessionToTable(sessionInfo) {
   return insertOrReplaceToTable(createTableName(), sessionInfo)
 }
@@ -123,7 +128,7 @@ export async function getSessionFromTable(thirdID) {
  * @returns {Object} - 返回一个对象，code为状态码
  * @returns {Object} - 返回一个对象，content为会话数据
  */
-export  async function getSessionTable() {
+export  async function getSessionAllFromTable() {
   let data = {
     code: 200,
     content: "",
@@ -144,11 +149,11 @@ export  async function getSessionTable() {
             try {
               await insertOrReplaceSessionToTable(content[i]);
             } catch (error) {
-              console.error('getSessionTable insertOrReplaceSessionToTable error', error)
+              console.error('getSessionAllFromTable insertOrReplaceSessionToTable error', error)
             }
           }
         } catch (error) {
-          console.error("getSessionTable  getLastItemChatFromTable error", error);
+          console.error("getSessionAllFromTable  getLastItemChatFromTable error", error);
         }
       } else if (content[i].thirdType === 1) {
         // 最后一条消息
@@ -163,7 +168,7 @@ export  async function getSessionTable() {
               try {
                 await insertOrReplaceSessionToTable(content[i]);
               } catch (error) {
-                console.error('getSessionTable error', error)
+                console.error('getSessionAllFromTable error', error)
               }
               if (data.callIDList) {
                 content[i].isCallShow = false;
