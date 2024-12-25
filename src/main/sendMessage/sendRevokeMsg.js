@@ -24,6 +24,7 @@ async function sendRevokeMsg(data) {
       //入库成功 渲染页面
       // notifyRenderer('renderChatPage', { targetID: targetId })
       // pushDataChat({ thirdID: targetId, msgData: updateData, isSelf: true })
+      updateDataChatSelf({ thirdID: targetId, ...updateData })
     }
 
     sessionItem = {
