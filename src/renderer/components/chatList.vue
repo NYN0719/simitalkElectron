@@ -90,7 +90,7 @@ const handleScroll = (event) => {
 const loadMore = async () => {
   if (chatListObj?.value[0]?.msgTime) {
     const msgTime = chatListObj.value[0].msgTime;
-    const list = await chatStore.setChatList({
+    const list = await chatStore.getChaList({
       msgTime,
       thirdID: nowSession.value.thirdID,
     });

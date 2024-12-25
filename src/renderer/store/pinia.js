@@ -73,7 +73,7 @@ export const useChatStore = defineStore({
       });
       this.sessionList = list;
     },
-    async setChatList(data) {
+    async getChaList(data) {
       const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
       if (data.thirdID === thirdID) {
         let netChange = false;

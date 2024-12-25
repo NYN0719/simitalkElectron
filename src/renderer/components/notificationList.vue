@@ -57,7 +57,7 @@ const sendMsg = async (item) => {
   chatStore.setNavInd(1);
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
-  chatStore.setChatList({ thirdID: thirdID, isFirst: true });
+  chatStore.getChaList({ thirdID: thirdID, isFirst: true });
 };
 </script>
 <template>

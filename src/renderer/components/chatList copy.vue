@@ -124,7 +124,7 @@ const handleScroll = (event) => {
 const loadMore = () => {
   if (chatListObj?.value[0]?.msgTime) {
     const msgTime = chatListObj.value[0].msgTime;
-    chatStore.setChatList({ msgTime, thirdID: nowSession.value.thirdID });
+    chatStore.getChaList({ msgTime, thirdID: nowSession.value.thirdID });
   }
 };
 const handleStart = () => {

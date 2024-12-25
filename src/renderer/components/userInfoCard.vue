@@ -66,7 +66,7 @@ const sendMsg = async (chartType, item) => {
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
   if (chartType === 0) {
     chatStore.chatList = [];
-    chatStore.setChatList({ thirdID: sessionItem.thirdID, isFirst: true });
+    chatStore.getChaList({ thirdID: sessionItem.thirdID, isFirst: true });
     hideCard();
   }
 };

@@ -55,11 +55,11 @@ watch(online, () => {
     const newTime = new Date().getTime();
     if (newTime - time > 1000) {
       chatStore.setSessionState();
-      chatStore.setChatList({ thirdID: nowSession.value.thirdID });
+      chatStore.getChaList({ thirdID: nowSession.value.thirdID });
     }
   } else {
     chatStore.setSessionState();
-    chatStore.setChatList({ thirdID: nowSession.value.thirdID });
+    chatStore.getChaList({ thirdID: nowSession.value.thirdID });
   }
 });
 watch(nowSession, async (newValue, oldValue) => {

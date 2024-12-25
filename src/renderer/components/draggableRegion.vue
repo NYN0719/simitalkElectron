@@ -38,7 +38,7 @@ const nowSession = computed(() => {
 });
 const toggleNav = (ind) => {
   chatStore.setNavInd(ind);
-  chatStore.setChatList({ thirdID: nowSession.value.thirdID, isFirst: true });
+  chatStore.getChaList({ thirdID: nowSession.value.thirdID, isFirst: true });
 };
 
 const friendReqNum = computed(() => {

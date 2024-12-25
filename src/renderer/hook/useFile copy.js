@@ -71,7 +71,7 @@
 //     };
 //     await insertFileChatSync(fileData);
 //     //更新聊天列表
-//     chatStore.setChatList({ thirdId: nowSession.value.thirdID })
+//     chatStore.getChaList({ thirdId: nowSession.value.thirdID })
 //     sendFileVisible.value = false;
 //     //上传文件并发送socket消息
 //     if (fileInput.value) {

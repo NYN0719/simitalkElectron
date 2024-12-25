@@ -52,7 +52,7 @@ export function insertChatSync(data) {
 
 ipcRenderer.on("renderChatPage", async (event, data) => {
     const chatStore = useChatStore();
-    chatStore.setChatList({ thirdID: data.targetID });
+    chatStore.getChaList({ thirdID: data.targetID });
 });
 
 

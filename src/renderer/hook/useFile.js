@@ -67,7 +67,7 @@ export default function useFile() {
     };
     // await insertChatSync(fileData);
     //更新聊天列表
-    // chatStore.setChatList({ thirdId: nowSession.value.thirdID })
+    // chatStore.getChaList({ thirdId: nowSession.value.thirdID })
     window.api.startUploadFile({
       clientMsgID: clientMessageId,
       thirdID: nowSession.value.thirdID,

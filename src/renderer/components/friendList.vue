@@ -145,9 +145,9 @@ const sendMsg = async (chartType) => {
       .find((item) => item.id === thirdID);
     chatStore.setNowGroup(nowGroup);
   }
-  // chatStore.setChatList({ thirdID });
+  // chatStore.getChaList({ thirdID });
   chatStore.chatList = [];
-  chatStore.setChatList({ thirdID, isFirst: true });
+  chatStore.getChaList({ thirdID, isFirst: true });
 };
 
 //修改备注

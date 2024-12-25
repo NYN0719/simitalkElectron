@@ -240,10 +240,6 @@ function deleteSessionHistory(args) {
 function deleteSessionGroud(args) {
   ipcRenderer.send("delete-session-group", { ...args });
 }
-// 更新会话列表中的某一项
-function updateChartItem(args) {
-  ipcRenderer.send("update-chart-item", { ...args });
-}
 
 function getSessionList() {
   ipcRenderer.send("get-session-list");
