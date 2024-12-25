@@ -1,6 +1,6 @@
 import { getChatInfo, updateChatToTable } from './SQLite/chatSQLiteManager'
 import { getGroupInfoFromTable, updateGroupChatToTable } from './SQLite/groupChatSQLiteManager'
-import { getSessionFromTable } from './SQLite/sessionSQLiteManager'
+import { getSessionFromTableByThirId } from './SQLite/sessionSQLiteManager'
 import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
 import { getState } from './ele-store'
 import { getGroupUserAll } from './ipcMain/ipcMainGroupUser'
@@ -99,10 +99,10 @@ export async function modifyChatItem(item, nowSession) {
 
 //所有单聊的数据都在这里处理
 export const getChat = async (event, { thirdID: friendID, netChange, msgTime }) => {
-  // 获取好友的所有聊天记录
-  const data = await getChatInfo({ friendID, msgTime })
-  const { content: nowSession, code } = await getSessionFromTable(friendID) //获取当前会话数据
-  if (code === 200) {
+  try {
+    // 获取好友的所有聊天记录
+    const data = await getChatInfo({ friendID, msgTime }) //获取当前会话数据
+    const nowSession = await getSessionFromTableByThirId(friendID)
     if (netChange) {
       for (let i = 0; i < data.length; i++) {
         const item = data[i];
@@ -164,9 +164,11 @@ export const getChat = async (event, { thirdID: friendID, netChange, msgTime }) 
       await modifyChatItem(item, nowSession)
     }
     return data
-  } else {
+  } catch (error) {
     return []
   }
+
+
 }
 export async function modifyGroupItem(item, nowSession) {
   const { userInfo } = getState()

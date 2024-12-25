@@ -103,24 +103,8 @@ export async function insertOrReplaceSessionToTable(sessionInfo) {
  * @param {string} thirdID - 第三方标识ID，用于查询会话数据
  * @returns {Promise} - 返回一个Promise对象，成功时返回会话数据，失败时返回错误信息
  */
-export async function getSessionFromTable(thirdID) {
-  let data = {
-    code: "",
-    content: "",
-  };
-  try {
-    let content = await getDataFromTableRow(
-      createTableName(),
-      "thirdID",
-      thirdID
-    );
-    data.content = content;
-    data.code = 200;
-  } catch (error) {
-    data.code = 500;
-    data.content = error;
-  }
-  return data;
+export async function getSessionFromTableByThirId(thirdID) {
+  return await getDataFromTableRow(createTableName(), "thirdID", thirdID)
 }
 /**
  * 获取会话表

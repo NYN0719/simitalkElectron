@@ -8,9 +8,7 @@ import { ElMessage } from "element-plus";
 import { initAgora } from "@/common/utils/basicEngagement";
 import addFriend from "./addFriend.vue";
 import useNowSession from "@/hook/useNowSeesion";
-import {
-  updateSessionobj,
-} from "@/common/utils/ipcRendererEvents";
+import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
 
 const { ipcRenderer } = window.electron;
 const { getNowSessionItem } = useNowSession();
@@ -108,9 +106,9 @@ const sendMsg = async (chartType) => {
     chartType === 0 ? selectedfriend.value.userId : selectedfriend.value.id;
   const data = await getNowSessionItem(thirdID);
   let sessionItem = {};
-  if (data && data.content && data.content.length > 0) {
+  if (data && data.length > 0) {
     sessionItem = {
-      ...data.content[0],
+      ...data[0],
       isTop: 0,
       sessionTime: new Date().getTime(),
       unreadNum: 0,

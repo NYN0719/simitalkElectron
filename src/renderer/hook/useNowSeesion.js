@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-30 15:54:23
- * @LastEditTime: 2024-11-05 15:26:22
+ * @LastEditTime: 2024-12-25 11:57:34
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useNowSeesion.js
@@ -37,7 +37,7 @@ export default function useNowSession() {
         await addSessionColumn(data)
     }
     const getNowSessionItem = async (thirdID) => {
-        return await ipcRenderer.invoke('getSessionFromTable', { thirdID: thirdID ? thirdID : nowSession.value.thirdID })
+        return await ipcRenderer.invoke('getSessionFromTableByThirId', { thirdID: thirdID ? thirdID : nowSession.value.thirdID })
     }
 
     return {

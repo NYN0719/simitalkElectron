@@ -41,9 +41,9 @@ const sendMsg = async (chartType, item) => {
   const thirdID = item.userId;
   const data = await getNowSessionItem(thirdID);
   let sessionItem = {};
-  if (data && data.content && data.content.length > 0) {
+  if (data && data && data.length > 0) {
     sessionItem = {
-      ...data.content[0],
+      ...data[0],
       isTop: 0,
       sessionTime: new Date().getTime(),
       unreadNum: 0,
