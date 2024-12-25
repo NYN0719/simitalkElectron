@@ -247,17 +247,6 @@ ipcMain.on('delete-session-group', async (event, data) => {
 })
 
 
-ipcMain.on('update-chart-item', async (event, args) => {
-  const message = { code: 200 }
-  try {
-    await updateChatToTable(args.targetID, args)
-    notifyRenderer('renderChatPage', { targetID: args.targetID })
-  } catch (error) {
-    message.code = 500;
-  }
-  return message
-})
-
 
 //全局数据存储与读取
 ipcMain.on('update-state', updateState)

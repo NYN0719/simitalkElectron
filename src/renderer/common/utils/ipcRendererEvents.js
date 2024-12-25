@@ -250,7 +250,6 @@ export {
   deleteChatFromTable,
   updateSessionobj,
   deleteSessionHistory,
-  updateChartItem,
   deleteSessionGroud,
   changeSessionTableDist,
   addSessionColumn,
