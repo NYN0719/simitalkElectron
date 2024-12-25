@@ -121,11 +121,11 @@ async function setSession(item, length) {
 * 重新所有渲染会话
 */
 async function notifyRendererSession() {
-  const { code, content: sessionArr } = await getSessionAllFromTable()
-  if (code === 200) {
+  try {
+    const sessionArr = await getSessionAllFromTable()
     notifyRenderer('notifyRendererSession', sessionArr)
-  } else if (code === 500) {
-    console.log('notifyRendererSession err', sessionArr)
+  } catch (error) {
+    console.error('notifyRendererSession getSessionAllFromTable error', error)
   }
 }
 

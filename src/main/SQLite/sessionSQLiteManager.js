@@ -128,80 +128,70 @@ export async function getSessionFromTable(thirdID) {
  * @returns {Object} - 返回一个对象，code为状态码
  * @returns {Object} - 返回一个对象，content为会话数据
  */
-export  async function getSessionAllFromTable() {
-  let data = {
-    code: 200,
-    content: "",
-  };
-  try {
-    //获取到所有会话
-    const content = await selectTable(createTableName(), "sessionTime", "DESC");
-    // 只能用循环遍历不然会提前返回
-    for (let i = 0; i < content.length; i++) {
-      if (content[i].thirdType === 0) {
-        try {
-          const data = await getLastItemChatFromTable(content[i].thirdID);
-          if (data && data.msgContent) {
-            content[i].sessionContent = await getSessionContent(
-              data,
-              content[i]
-            );
-            try {
-              await insertOrReplaceSessionToTable(content[i]);
-            } catch (error) {
-              console.error('getSessionAllFromTable insertOrReplaceSessionToTable error', error)
+export async function getSessionAllFromTable() {
+  //获取到所有会话
+  const content = await selectTable(createTableName(), "sessionTime", "DESC");
+  // 只能用循环遍历不然会提前返回
+  for (let i = 0; i < content.length; i++) {
+    if (content[i].thirdType === 0) {
+      try {
+        const data = await getLastItemChatFromTable(content[i].thirdID);
+        if (data && data.msgContent) {
+          content[i].sessionContent = await getSessionContent(
+            data,
+            content[i]
+          );
+          try {
+            await insertOrReplaceSessionToTable(content[i]);
+          } catch (error) {
+            console.error('getSessionAllFromTable insertOrReplaceSessionToTable error', error)
+          }
+        }
+      } catch (error) {
+        console.error("getSessionAllFromTable  getLastItemChatFromTable error", error);
+      }
+    } else if (content[i].thirdType === 1) {
+      // 最后一条消息
+      try {
+        const data = await getLastItemGroupChatFromTable(content[i].thirdID);
+        if (data && data && data.msgContent) {
+          //获取内容
+          content[i].sessionContent = await getSessionContent(
+            data,
+            content[i]
+          );
+          try {
+            await insertOrReplaceSessionToTable(content[i]);
+          } catch (error) {
+            console.error('getSessionAllFromTable error', error)
+          }
+          if (data.callIDList) {
+            content[i].isCallShow = false;
+            if (content[i].unreadNum != 0) {
+              try {
+                const userInfo = store.get(`state.userInfo`);
+                const callIDList = JSON.parse(data.content.callIDList);
+                if (
+                  callIDList.some(
+                    (item) => typeof item === 'string' && item.includes("isCallAll") || item === userInfo.id
+                  )
+                ) {
+                  content[i].isCallShow = true;
+                }
+              } catch (error) { }
             }
           }
-        } catch (error) {
-          console.error("getSessionAllFromTable  getLastItemChatFromTable error", error);
-        }
-      } else if (content[i].thirdType === 1) {
-        // 最后一条消息
-        try {
-          const data = await getLastItemGroupChatFromTable(content[i].thirdID);
-            if (data && data && data.msgContent) {
-              //获取内容
-              content[i].sessionContent = await getSessionContent(
-                data,
-                content[i]
-              );
-              try {
-                await insertOrReplaceSessionToTable(content[i]);
-              } catch (error) {
-                console.error('getSessionAllFromTable error', error)
-              }
-              if (data.callIDList) {
-                content[i].isCallShow = false;
-                if (content[i].unreadNum != 0) {
-                  try {
-                    const userInfo = store.get(`state.userInfo`);
-                    const callIDList = JSON.parse(data.content.callIDList);
-                    if (
-                      callIDList.some(
-                        (item) => typeof item === 'string' && item.includes("isCallAll") || item === userInfo.id
-                      )
-                    ) {
-                      content[i].isCallShow = true;
-                    }
-                  } catch (error) { }
-                }
-              }
-            }
-          
-        } catch (error) {
-          console.error('getLastItemGroupChatFromTable error',error)
         }
 
-
-    
+      } catch (error) {
+        console.error('getLastItemGroupChatFromTable error', error)
       }
+
+
+
     }
-    data.content = content;
-  } catch (error) {
-    data.code = 500;
-    data.content = error;
   }
-  return data;
+  return content;
 }
 /**
  * 异步删除特定会话人ID的会话数据从表中
