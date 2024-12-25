@@ -625,8 +625,9 @@ const fetchUserInfo = async () => {
   try {
     userInfo.value = await getUserInfo(); // 获取用户信息
     const localData = await getGroupUserByGroupId(nowSession.value.thirdID);
-    if (localData.length > 0) {
-      groupUserList.value = localData;
+    // && props.groupDetail.groupCurrenPersonNum == localData.length
+    if (localData.length == props.groupDetail.groupCurrenPersonNum) {
+     return groupUserList.value = localData;
     } else {
       const data = await useAsyncData("groupGroupInfo", {
         userId: userInfo.value.id,
@@ -697,7 +698,6 @@ const filteredUserList = computed(() => {
   // }
 
   // 检查 userInfo.value.id 是否在 groupUserId 中
-  console.log(props.groupDetail.groupUserId, userInfo.value.id, "123321");
   if (props.groupDetail.groupUserId === userInfo.value.id) {
     // 如果是组长，推入所有用户数据到数组的第一项
     sortedList.unshift({

@@ -13,7 +13,6 @@
           :lazy="true"
           :hide-on-click-modal="true"
           class="prviewImg-Img"
-          
         >
         </el-image>
       </div>
@@ -53,7 +52,7 @@ const cancle = () => {
 }
 .prviewImg-Img {
   width: 100%;
-  max-height: 600px;
+  // max-height: 600px;
   
 }
 .custom-dialog {

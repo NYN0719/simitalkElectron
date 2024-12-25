@@ -54,7 +54,9 @@ const nowSession = computed(() => chatStore.nowSession);
 // 定义一个方法，将滚动条滚动到最底端
 const scrollToBottom = () => {
   if (scroller.value) {
-    scroller.value.scrollToBottom();
+    setTimeout(() => {
+      scroller.value.scrollToBottom();
+    }, 100); // 调整延迟时间
   } else {
     console.error("scroller is null");
   }
@@ -96,6 +98,7 @@ const loadMore = async () => {
     });
     if (scroller.value) {
       scroller.value.scrollToItem(list.length - 1);
+      scrollToBottom(); // 确保加载更多后滚动到底部
     }
   }
 };
