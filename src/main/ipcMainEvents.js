@@ -15,6 +15,7 @@ import './ipcMain/ipcMainGroupUser'
 import './ipcMain/ipcMainImg'
 import './ipcMain/ipcMainFile'
 import './ipcMain/ipcMainChat'
+import './ipcMain/ipcMainNet'
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
 }

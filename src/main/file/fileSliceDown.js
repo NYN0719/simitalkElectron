@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-24 17:40:21
+ * @LastEditTime: 2024-12-25 15:10:05
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -271,7 +271,7 @@ export default class FileSliceDownloader extends EventEmitter {
         console.log('file down pause or cancel 下载暂停或取消')
         this.isCancelled = true;
         this.abortController.abort(); // 取消所有上传请求
-        this.fileData = fileData;
+        // this.fileData = fileData;
         const { msgType } = this.fileData;
         // 释放实例的其他资源
         this.downQueue = []; // 清空下载队列
@@ -294,20 +294,12 @@ export async function updateFileStateDB(fileData, fileState) {
     msgContent = JSON.parse(msgContent)
     msgContent.fileState = fileState
     msgContent = JSON.stringify(msgContent)
-    // if (thirdType === 0) {
-    //     await updateChatToTable(thirdID, { clientMsgID, msgContent })
-    // } else if (thirdType === 1) {
-    //     await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
-    // }
-    // notifyRenderer("renderChatPage", { targetID: thirdID });
     updateFileChat({
         thirdID,
         thirdType,
         clientMsgID,
         msgContent
     })
-
-
 }
 
 export function updateMsgStateDB() {
@@ -322,12 +314,6 @@ export async function updateFilePercentageDB(fileData, percentage) {
     msgContent.percentage = percentage
     msgContent.fileState = 0;
     msgContent = JSON.stringify(msgContent)
-    // if (thirdType === 0) {
-    //     await updateChatToTable(thirdID, { clientMsgID, msgContent })
-    // } else if (thirdType === 1) {
-    //     await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
-    // }
-    // notifyRenderer("renderChatPage", { targetID: thirdID });
     updateFileChat({
         thirdID,
         thirdType,

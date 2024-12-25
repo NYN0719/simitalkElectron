@@ -4,7 +4,7 @@ import { getSessionByThirIdFromTable } from './SQLite/sessionSQLiteManager'
 import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
 import { getState } from './ele-store'
 import { getGroupUserAll } from './ipcMain/ipcMainGroupUser'
-import { fileSliceUploaderArray, fileSliceDownloaderArray } from './ipcMain/ipcMainFile'
+import { fileSliceUploaderMap, fileSliceDownloaderMap } from './ipcMain/ipcMainFile'
 import { getDataFromTable } from './utils/index'
 
 
@@ -63,7 +63,7 @@ export async function modifyChatItem(item, nowSession) {
         const { clientMsgID } = item;
         const { fileState, isUpload } = parsedContent;
         if (fileState == 0 && isUpload) {
-          if (!fileSliceDownloaderArray.get(clientMsgID) && !fileSliceUploaderArray.get(clientMsgID)) {
+          if (!fileSliceDownloaderMap.get(clientMsgID) && !fileSliceUploaderMap.get(clientMsgID)) {
             parsedContent.fileState = 2;
           }
         }
@@ -115,17 +115,17 @@ export const getChat = async (event, { thirdID: friendID, netChange, msgTime }) 
             parsedContent.fileState = 2;
             item.msgContent = JSON.stringify(parsedContent)
             // 暂停上传
-            const fileSliceUploader = fileSliceUploaderArray.get(clientMsgID);
-            if (fileSliceUploader) {
-              fileSliceUploader.cancelOrPause();
-              fileSliceUploaderArray.delete(clientMsgID);
-            }
+            // const fileSliceUploader = fileSliceUploaderMap.get(clientMsgID);
+            // if (fileSliceUploader) {
+            //   fileSliceUploader.cancelOrPause();
+            //   fileSliceUploaderMap.delete(clientMsgID);
+            // }
             // 暂停下载
-            const fileSliceDownloader = fileSliceDownloaderArray.get(clientMsgID);
-            if (fileSliceDownloader) {
-              fileSliceDownloader.cancelOrPause({ ...item, thirdID: friendID, thirdType: 0 });
-              fileSliceDownloader.delete(clientMsgID);
-            }
+            // const fileSliceDownloader = fileSliceDownloaderMap.get(clientMsgID);
+            // if (fileSliceDownloader) {
+            //   fileSliceDownloader.cancelOrPause({ ...item, thirdID: friendID, thirdType: 0 });
+            //   fileSliceDownloader.delete(clientMsgID);
+            // }
           }
           updateChatToTable(friendID, item)
         }
@@ -190,7 +190,7 @@ export async function modifyGroupItem(item, nowSession) {
         const { clientMsgID } = item;
         const { fileState, isUpload } = parsedContent;
         if (fileState == 0 && isUpload) {
-          if (!fileSliceDownloaderArray.get(clientMsgID) && !fileSliceUploaderArray.get(clientMsgID)) {
+          if (!fileSliceDownloaderMap.get(clientMsgID) && !fileSliceUploaderMap.get(clientMsgID)) {
             parsedContent.fileState = 2;
           }
         }
@@ -220,17 +220,17 @@ export const getGroupChat = async (event, { thirdID: groupID, netChange, pageSiz
           parsedContent.fileState = 2;
           item.msgContent = JSON.stringify(parsedContent)
           // 暂停上传
-          const fileSliceUploader = fileSliceUploaderArray.get(clientMsgID);
-          if (fileSliceUploader) {
-            fileSliceUploader.cancelOrPause();
-            fileSliceUploaderArray.delete(clientMsgID);
-          }
+          // const fileSliceUploader = fileSliceUploaderMap.get(clientMsgID);
+          // if (fileSliceUploader) {
+          //   fileSliceUploader.cancelOrPause();
+          //   fileSliceUploaderMap.delete(clientMsgID);
+          // }
           // 暂停下载
-          const fileSliceDownloader = fileSliceDownloaderArray.get(clientMsgID);
-          if (fileSliceDownloader) {
-            fileSliceDownloader.cancelOrPause({ ...item, thirdID: groupID, thirdType: 1 });
-            fileSliceDownloader.delete(clientMsgID);
-          }
+          // const fileSliceDownloader = fileSliceDownloaderMap.get(clientMsgID);
+          // if (fileSliceDownloader) {
+          //   fileSliceDownloader.cancelOrPause({ ...item, thirdID: groupID, thirdType: 1 });
+          //   fileSliceDownloader.delete(clientMsgID);
+          // }
         }
         updateGroupChatToTable(groupID, { msgState: 3, clientMsgID: item.clientMsgID })
       }

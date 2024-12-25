@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-25 13:38:22
+ * @LastEditTime: 2024-12-25 15:06:39
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -26,8 +26,8 @@ function debounce(func, delay) {
  * 文件切片上传工具数组
  * 
  */
-export const fileSliceUploaderArray = new Map();
-export const fileSliceDownloaderArray = new Map();
+export const fileSliceUploaderMap = new Map();
+export const fileSliceDownloaderMap = new Map();
 
 
 ipcMain.handle('open-file-dialog', async (event, options) => {
@@ -49,7 +49,7 @@ ipcMain.on(`start-upload-file`, async (event, arg) => {
   let { clientMsgID, fileData, filePath, fileName } = arg;
   fileData = JSON.parse(fileData)
   const fileSliceUploader = new FileSliceUploader(filePath)
-  fileSliceUploaderArray.set(clientMsgID, fileSliceUploader)
+  fileSliceUploaderMap.set(clientMsgID, fileSliceUploader)
   fileSliceUploader.start({ fileData, fileName })
 })
 
@@ -68,8 +68,8 @@ ipcMain.on(`cancle-upload-file`, async (event, data) => {
 
 ipcMain.on(`pause-upload-file`, async (event, data) => {
   const { clientMsgID, thirdType, thirdID } = data;
-  if (fileSliceUploaderArray.has(clientMsgID)) {
-    fileSliceUploaderArray.get(clientMsgID).cancelOrPause()
+  if (fileSliceUploaderMap.has(clientMsgID)) {
+    fileSliceUploaderMap.get(clientMsgID).cancelOrPause()
   } else {
     console.error('暂停上传上传失败')
   }
@@ -81,7 +81,7 @@ ipcMain.on(`pause-upload-file`, async (event, data) => {
 ipcMain.on(`continue-upload-file`, async (event, data) => {
   const { clientMsgID } = data;
   const fileSliceUploader = new FileSliceUploader(data.fileURL)
-  fileSliceUploaderArray.set(clientMsgID, fileSliceUploader)
+  fileSliceUploaderMap.set(clientMsgID, fileSliceUploader)
   fileSliceUploader.resume(data)
 })
 /**
@@ -128,11 +128,11 @@ ipcMain.on('start-down-flie', (event, arg) => {
   console.log('开始下载')
   let { clientMsgID } = arg;
   arg.downType = 'start'
-  if (fileSliceDownloaderArray.has(clientMsgID)) {
-    fileSliceDownloaderArray.delete(clientMsgID)
+  if (fileSliceDownloaderMap.has(clientMsgID)) {
+    fileSliceDownloaderMap.delete(clientMsgID)
   } else {
     const fileSliceDownloader = new FileSliceDownloader(arg);
-    fileSliceDownloaderArray.set(clientMsgID, fileSliceDownloader);
+    fileSliceDownloaderMap.set(clientMsgID, fileSliceDownloader);
     fileSliceDownloader.downloadFile(arg);
   }
 })
@@ -140,11 +140,10 @@ ipcMain.on('start-down-flie', (event, arg) => {
 
 
 ipcMain.on('pause-down-flie', async (event, arg) => {
-  console.log('暂停下载')
   let { clientMsgID } = arg;
-  if (fileSliceDownloaderArray.has(clientMsgID)) {
-    await fileSliceDownloaderArray.get(clientMsgID).cancelOrPause(arg)
-    fileSliceDownloaderArray.delete(clientMsgID)
+  if (fileSliceDownloaderMap.has(clientMsgID)) {
+    await fileSliceDownloaderMap.get(clientMsgID).cancelOrPause(arg)
+    fileSliceDownloaderMap.delete(clientMsgID)
   } else {
     console.error('暂停下载失败')
   }
@@ -154,11 +153,11 @@ ipcMain.on('continue-down-flie', (event, arg) => {
   console.log('继续下载')
   const { clientMsgID } = arg;
   arg.downType = 'continue'
-  if (fileSliceDownloaderArray.has(clientMsgID)) {
-    fileSliceDownloaderArray.delete(clientMsgID)
+  if (fileSliceDownloaderMap.has(clientMsgID)) {
+    fileSliceDownloaderMap.delete(clientMsgID)
   } else {
     const fileSliceDownloader = new FileSliceDownloader(arg);
-    fileSliceDownloaderArray.set(clientMsgID, fileSliceDownloader);
+    fileSliceDownloaderMap.set(clientMsgID, fileSliceDownloader);
     fileSliceDownloader.downloadFile(arg);
   }
 })

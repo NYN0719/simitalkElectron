@@ -166,18 +166,19 @@ export default class FileSliceUploader {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
     //取消或暂停
-    async cancelOrPause() {
+    async cancelOrPause({ isNetChange=false } = {}) {
         this.isCancelled = true;
         this.abortController.abort(); // 取消所有上传请求
         let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
         messageBody.fileState = 2;
-        updateFileChat({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
-        // if (thirdType === 0) {
-        //     await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
-        // } else {
-        //     await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
-        // }
-        // notifyRenderer("renderChatPage", { targetID: thirdID });
+        const updateData = {
+            thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody)
+        }
+        // 是否是网络切换
+        if (isNetChange) {
+            updateData.msgState = 2
+        }
+        updateFileChat(updateData)
     }
 
     //继续上传
