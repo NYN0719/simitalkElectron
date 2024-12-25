@@ -40,7 +40,7 @@ export const useChatStore = defineStore({
     quoteContent: {}, // 引用消息
     forwardTxt: {}, // 转发消息
     callListArr: [], // 存储艾特人的信息
-    chatPrviewObj:{}, // 预览消息的视频或者图片
+    chatPrviewObj: {}, // 预览消息的视频或者图片
   }),
   getters: {
     unreadNumber() {
@@ -100,7 +100,7 @@ export const useChatStore = defineStore({
       }
     },
     clearChatList(data) {
-      console.log('clearChatList', data)
+      console.log('pinia clearChatList', data)
       const { thirdID, thirdType } = this.nowSession;
       if (data.thirdID == thirdID) {
         this.chatList = [];
@@ -108,7 +108,7 @@ export const useChatStore = defineStore({
 
     },
     pushDataChat(data) {
-      console.log('pushDataChat', data)
+      console.log('pinia pushDataChat', data)
       const { thirdID, msgData, isSelf } = data
       if (this.nowSession.thirdID === thirdID) {
         this.chatList.push(msgData)
@@ -117,21 +117,26 @@ export const useChatStore = defineStore({
         }
       }
     },
-
     updateDataChat(data) {
-      console.log('updateDataChat', data)
-      const { thirdID, clientMsgID, ...otherData } = data
+      console.log('pinia updateDataChat', data);
+      const { thirdID, clientMsgID, ...otherData } = data;
+
       if (this.nowSession.thirdID === thirdID) {
-        this.chatList = this.chatList.map(item => {
+        this.chatList.forEach(item => {
           if (item.clientMsgID === clientMsgID) {
-            return { ...item, ...otherData }
+            // 更新 item
+            Object.assign(item, otherData);
           }
-          return item
-        })
+          if (item.msgType === 25) {
+            if (item.quotedMsgInfo.clientMsgID === clientMsgID) {
+              // 更新引用的消息信息
+              Object.assign(item.quotedMsgInfo, otherData);
+            }
+          }
+          console.log('item', item);
+        });
       }
     },
-
-
     setNowSession(item) {
       this.nowSession = item;
     },
@@ -197,7 +202,7 @@ export const useChatStore = defineStore({
         this.forwardTxt = {};
       }
     },
-     // 清除会话列表上的@人的
+    // 清除会话列表上的@人的
     clearsessionCallIds(id) {
       this.sessionCallIds.delete(id)
     },
@@ -214,9 +219,9 @@ export const useChatStore = defineStore({
       this.callListArr = [];
     },
     //聊天记录 视频或图片 查看
-    setPrivewChat(obj){
+    setPrivewChat(obj) {
       this.chatPrviewObj = obj
-      console.log(obj,'112233')
+      console.log(obj, '112233')
     }
   },
 });

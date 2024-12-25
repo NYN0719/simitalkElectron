@@ -50,9 +50,6 @@ async function sendRevokeMsg(data) {
     }
     const updateObj = await updateGroupChatToTable(targetId, updateData)
     if (updateObj.type === 1) {
-      //入库成功 渲染页面
-      // notifyRenderer('renderChatPage', { targetID: targetId })
-      // pushDataChat({ thirdID: targetId, msgData: updateData })
       updateDataChatSelf({ thirdID: targetId, ...updateData })
 
     }

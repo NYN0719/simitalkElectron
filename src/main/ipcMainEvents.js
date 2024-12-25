@@ -248,7 +248,6 @@ ipcMain.on('delete-chat-from-table', async (event, args) => {
 
 // 更新群名称
 ipcMain.on('update-sessionobj', async (event, data) => {
-  console.log('---data---', data)
   delete data.isCallShow
   updateSessionToTable(data).then((res) => {
     if (res.type === 1) {
@@ -277,7 +276,6 @@ ipcMain.on('update-chart-item', async (event, args) => {
     await updateChatToTable(args.targetID, args)
     notifyRenderer('renderChatPage', { targetID: args.targetID })
   } catch (error) {
-    console.log('---error---', error)
     message.code = 500;
   }
   return message

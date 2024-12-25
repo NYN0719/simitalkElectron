@@ -42,7 +42,7 @@ async function handleRevokeMessage(msgItem) {
     
     // }
 
-    msgData = {
+    const  msgData = {
       clientMsgID: clientMessageId,
       serverMsgID: msgItem.messageBody.messageId,
       senderID: senderID,
