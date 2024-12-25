@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-27 12:03:17
- * @LastEditTime: 2024-12-25 14:01:22
+ * @LastEditTime: 2024-12-25 14:04:05
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
@@ -62,20 +62,21 @@ ipcMain.on('delete-chat-all-from-table', async (event, args) => {
 
 
 ipcMain.on('delete-chat-from-table', async (event, args) => {
-    if (args.thirdType === 1) {
+    const { thirdID, thirdType, msgID } = args
+    if (thirdType === 1) {
         try {
-            await deleteGroupChatFromTable(args.thirdID, args.msgID)
+            await deleteGroupChatFromTable(thirdID, msgID)
             notifyRendererSession()
-            notifyRenderer("deleteDataChat", { thirdID, clientMsgID: args.msgID });
+            notifyRenderer("deleteDataChat", { thirdID, clientMsgID: msgID });
         } catch (error) {
             console.error('delete-chat-from-table deleteGroupChatFromTable  error', error)
         }
 
-    } else if (args.thirdType === 0) {
+    } else if (thirdType === 0) {
         try {
-            await deleteChatFromTable(args.thirdID, args.msgID)
+            await deleteChatFromTable(thirdID, msgID)
             notifyRendererSession()
-            notifyRenderer("deleteDataChat", { thirdID, clientMsgID: args.msgID });
+            notifyRenderer("deleteDataChat", { thirdID, clientMsgID: msgID });
         } catch (error) {
             console.error('delete-chat-from-table deleteChatFromTable error', error)
         }
