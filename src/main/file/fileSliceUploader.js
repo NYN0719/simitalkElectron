@@ -9,10 +9,6 @@ import {
 } from '../http/file'
 
 import { sendFileMsg, insertFileChat, messageBodyToMsgContent, updateFileChat } from "../sendMessage/sendFileMsg"
-import { updateChatToTable } from '../SQLite/chatSQLiteManager';
-import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager';
-import { notifyRenderer } from "../ipcMainEvents";
-
 
 const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 5; // 默认切片大小为 1MB
 const MAX_RETRIES = 3; // 最大重试次数
@@ -140,7 +136,6 @@ export default class FileSliceUploader {
                 // sendUploadProgress({ progress: progress.progress, clientMsgID: this.fileData.messageBody.clientMessageId })
                 this.fileData.messageBody.percentage = progress.progress
                 let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
-                // insertFileChat(this.fileData)
                 updateFileChat({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
                 console.log('当前上传进度:', this.getUploadProgress()); // 打印当前进度
             }

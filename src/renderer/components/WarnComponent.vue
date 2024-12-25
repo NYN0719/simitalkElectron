@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2024-11-25 17:34:08
- * @LastEditTime: 2024-12-23 10:21:51
+ * @LastEditTime: 2024-12-25 13:26:30
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/components/warnComponent.vue 
@@ -19,7 +19,6 @@ import {
 import { useChatStore } from "@/store/pinia";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import { updateImageChat } from "@/common/utils/ipcRender/ipcRenderImg";
-import { updateFileChat } from "@/common/utils/ipcRender/ipcRenderFile";
 import { uploadFile } from "@/api";
 
 const props = defineProps(["chatItem"]);
@@ -83,8 +82,6 @@ const reStart = async () => {
       }
     }
   } else if (props.chatItem.msgType === 5) {
-    console.log(props.chatItem)
-    console.log(chatStore.nowSession)
     if (props.chatItem.isUpload) {
       window.api.continueUploadFile({
         ...props.chatItem,
@@ -98,65 +95,6 @@ const reStart = async () => {
         fileUrl: props.chatItem.fileURL,
       });
     }
-    // updateFileChat({
-    //   thirdID: chatStore.nowSession.thirdID,
-    //   thirdType: chatStore.nowSession.thirdType,
-    //   clientMsgID: props.chatItem.clientMsgID,
-    //   msgState: 1,
-    // });
-    // const msgContent = JSON.parse(props.chatItem.msgContent);
-    // const result = await window.api.readFile(msgContent.fileURL);
-    // const { code, data } = result;
-    // if (code == 200) {
-    //   const blob = new Blob([data], { type: "application/octet-stream" }); // 创建 Blob 对象
-    //   const file = new File([blob], msgContent.fileName);
-    //   // 创建 File 对象
-    //   const fileData = {
-    //     messageType: props.chatItem.msgType,
-    //     chartType: chatStore.nowSession.thirdType,
-    //     targetID: chatStore.nowSession.thirdID,
-    //     msgState: 1,
-    //     messageBody: {
-    //       clientMessageId: props.chatItem.clientMsgID,
-    //       localUrl: msgContent.fileURL,
-    //       fileName: msgContent.fileName,
-    //       fileUrl: msgContent.fileURL,
-    //       fileUrlCdn: "",
-    //       fileType: msgContent.fileType,
-    //       fileSuffix: msgContent.fileSuffix,
-    //       fileSize: msgContent.fileSize,
-    //     },
-    //   };
-    //   try {
-    //     let userUploadFileObj = await uploadFile(file);
-    //     if (userUploadFileObj.resultCode === "200") {
-    //       fileData.messageBody.fileUrlCdn = userUploadFileObj.content.fileUrl;
-    //       sendMessage(fileData);
-    //     } else {
-    //       updateFileChat({
-    //         thirdID: chatStore.nowSession.thirdID,
-    //         thirdType: chatStore.nowSession.thirdType,
-    //         clientMsgID: props.chatItem.clientMsgID,
-    //         msgState: 3,
-    //       });
-    //     }
-    //   } catch (error) {
-    //     console.log("上传失败", error);
-    //     updateFileChat({
-    //       thirdID: chatStore.nowSession.thirdID,
-    //       thirdType: chatStore.nowSession.thirdType,
-    //       clientMsgID: props.chatItem.clientMsgID,
-    //       msgState: 3,
-    //     });
-    //   }
-    // } else {
-    //   updateFileChat({
-    //     thirdID: chatStore.nowSession.thirdID,
-    //     thirdType: chatStore.nowSession.thirdType,
-    //     clientMsgID: props.chatItem.clientMsgID,
-    //     msgState: 3,
-    //   });
-    // }
   } else if (props.chatItem.msgType === 25) {
     const msgContent = JSON.parse(props.chatItem.msgContent);
     //引用消息重发

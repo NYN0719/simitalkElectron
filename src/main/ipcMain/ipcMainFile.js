@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2024-12-12 18:45:05
+ * @LastEditTime: 2024-12-25 13:38:22
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -10,9 +10,7 @@ import * as fs from 'node:fs/promises';
 import { ipcMain, dialog } from 'electron'
 import { myWindow } from '../index'
 import { getFileInfo } from '../file/index'
-import { updateFileChat } from "../sendMessage/sendFileMsg"
 import FileSliceUploader from '../file/fileSliceUploader'
-import FileUploader from '../file/fileUploader';
 import FileSliceDownloader from '../file/fileSliceDown';
 
 // 防抖函数
@@ -30,15 +28,6 @@ function debounce(func, delay) {
  */
 export const fileSliceUploaderArray = new Map();
 export const fileSliceDownloaderArray = new Map();
-/**
-
-/**
- *  * 更新文件消息
- *  
- */
-ipcMain.on('updateFileChat', (event, arg) => {
-  updateFileChat(arg)
-})
 
 
 ipcMain.handle('open-file-dialog', async (event, options) => {
@@ -95,7 +84,6 @@ ipcMain.on(`continue-upload-file`, async (event, data) => {
   fileSliceUploaderArray.set(clientMsgID, fileSliceUploader)
   fileSliceUploader.resume(data)
 })
-
 /**
  * 
  * 重新上传

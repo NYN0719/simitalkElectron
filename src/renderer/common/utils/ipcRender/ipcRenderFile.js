@@ -1,21 +1,14 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 14:44:09
- * @LastEditTime: 2024-12-09 17:57:50
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-25 13:27:12
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender/ipcRenderFile.js
  */
 
 const { ipcRenderer } = window.electron;
 
-/**
- * 更新文件消息
- *  
- */
-export function updateFileChat(data) {
-    ipcRenderer.send("updateFileChat", data);
-}
 /**
  * 
  * 在渲染进程中发送上传文件

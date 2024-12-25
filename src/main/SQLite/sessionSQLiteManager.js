@@ -178,7 +178,7 @@ export async function getSessionAllFromTable() {
  * 不返回任何内容，操作结果直接通过数据库操作的 success/failure 表现。
  */
 
-export async function deleSessionTable(thirdID) {
+export async function deleSessionTableFromTable(thirdID) {
   return deleteDataFromTable(createTableName(), "thirdID", thirdID)
 }
 

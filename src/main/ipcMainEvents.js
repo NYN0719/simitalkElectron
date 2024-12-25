@@ -3,7 +3,7 @@ import path from 'path'
 import https from 'https'
 import { myWindow } from './index'
 // import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
-import { updateSessionToTable, updateSessionToTable2, insertOrReplaceSessionToTable, deleteSessionFromTable, deleSessionTable, addSessionColumn, getSessionByThirIdFromTable } from './SQLite/sessionSQLiteManager'
+import { updateSessionToTable, updateSessionToTable2, insertOrReplaceSessionToTable, deleteSessionFromTable, deleSessionTableFromTable, addSessionColumn, getSessionByThirIdFromTable } from './SQLite/sessionSQLiteManager'
 import { notifyRendererSession } from './handleMessage/session'
 import changeFileState from './handleMessage/changeFileState'
 import { createChatTable, deleteChatFromTable, clearChat, updateChatToTable } from './SQLite/chatSQLiteManager'
@@ -262,11 +262,14 @@ ipcMain.on('delete-session-history', (event, id) => {
   })
 })
 // 删除左侧会话
-ipcMain.on('delete-session-group', (event, data) => {
-  deleSessionTable(data.thirdID).then((res) => {
+ipcMain.on('delete-session-group', async (event, data) => {
+  try {
+    await deleSessionTableFromTable(data.thirdID)
     notifyRendererSession()
     notifyRenderer('renderChatPage', { targetID: data.thirdID })
-  })
+  } catch (error) {
+    console.error('delete-session-group error', error)
+  }
 })
 
 
