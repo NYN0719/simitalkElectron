@@ -7,7 +7,7 @@ import { md5 } from 'js-md5'
 import CryptoJS from 'crypto-js'
 import { store } from './ele-store'
 import { MESSAGETYPE } from './constant'
-import { getGroupUserFromTable } from './SQLite/groupUserManager'
+import { getGroupUserByGroupIdAndUserIdFromTable } from './SQLite/groupUserManager'
 
 
 const key = 'PRooC73BjLKokdQF'
@@ -272,7 +272,7 @@ async function resolveName(item, session) {
   } else if (session.thirdType === 0) {
     return '[对方撤回了一条消息]'
   } else if (session.thirdType === 1) {
-    const groupUser = await getGroupUserFromTable(item.senderID, session.thirdID)
+    const groupUser = await getGroupUserByGroupIdAndUserIdFromTable(item.senderID, session.thirdID)
     // console.log('groupUser', groupUser)
     if (groupUser && groupUser.length > 0) {
       return `[${groupUser[0].userMarkName || groupUser[0].userGroupNick || groupUser[0].userNick}撤回了一条消息]`

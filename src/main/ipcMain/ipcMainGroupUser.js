@@ -1,13 +1,13 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:17:25
- * @LastEditTime: 2024-12-24 15:51:37
+ * @LastEditTime: 2024-12-25 13:17:30
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainGroup.js
  */
 import { ipcMain } from 'electron'
-import { insertOrReplaceGroupUserToTable, getGroupUserFromTable, getGroupUserByGroupId } from '../SQLite/groupUserManager'
+import { insertOrReplaceGroupUserToTable, getGroupUserByGroupIdAndUserIdFromTable, getGroupUserByGroupIdFromTable } from '../SQLite/groupUserManager'
 import { myWindow } from '../index'
 
 /** 
@@ -41,7 +41,7 @@ ipcMain.on('setOrUpdateGroupUser', async (event, args) => {
  *
  */
 ipcMain.handle('getGroupUserByGroupId', async (event, args) => {
-    return await getGroupUserByGroupId(args)
+    return await getGroupUserByGroupIdFromTable(args)
 })
 
 
@@ -51,7 +51,7 @@ ipcMain.handle('getGroupUserByGroupId', async (event, args) => {
 ipcMain.on('upateGroupUser', async (event, args) => {
     const { userId, groupId } = args
     try {
-        const userData = await getGroupUserFromTable(userId, groupId)
+        const userData = await getGroupUserByGroupIdAndUserIdFromTable(userId, groupId)
         console.log('user', userData);
     } catch (error) {
         console.log('upateGroupUser errror')

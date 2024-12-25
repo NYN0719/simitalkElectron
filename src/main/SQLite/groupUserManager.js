@@ -41,13 +41,13 @@ export function insertOrReplaceGroupUserToTable(data) {
  * @param {string} userId 用户的唯一标识ID。
  * @returns {Promise} 返回一个Promise对象，成功时携带从表中获取的数据。
  */
-export function getGroupUserFromTable(userId, groupId) {
+export function getGroupUserByGroupIdAndUserIdFromTable(userId, groupId) {
   const conditionList = [{ key: 'groupId', value: groupId }]
   return getMultipleDataFromTable(groupUserTableName(), 'userId', userId, conditionList)
 
 }
 
-export function getGroupUserByGroupId(groupId) {
+export function getGroupUserByGroupIdFromTable(groupId) {
   return getDataFromTable(groupUserTableName(), 'groupId', groupId)
 
 }
