@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-27 12:03:17
- * @LastEditTime: 2024-12-25 11:05:33
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-25 13:19:36
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
  */
@@ -13,7 +13,7 @@ import { getGroupChat } from '../getSqlData'
 import { notifyRenderer } from '../ipcMainEvents'
 import { clearChatGroupToTable } from '../SQLite/groupChatSQLiteManager'
 import { clearChat } from '../SQLite/chatSQLiteManager'
-import { getGroupUserFromTable } from "../SQLite/groupUserManager"
+import { getGroupUserByGroupIdAndUserIdFromTable } from "../SQLite/groupUserManager"
 import { getDataFromTable } from "../utils/index"
 import { getState, store } from '../ele-store'
 
@@ -127,7 +127,7 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
                 msgData.userName = "";
             }
         } else if (thirdType === 1) {
-            const data = await getGroupUserFromTable(msgData.senderID, thirdID)
+            const data = await getGroupUserByGroupIdAndUserIdFromTable(msgData.senderID, thirdID)
             if (data && data.length > 0) {
                 const { userHeadUrl, userNick, userGroupNick, userMarkName } = data[0]
                 msgData.avatar = userHeadUrl
