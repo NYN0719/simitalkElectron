@@ -100,14 +100,12 @@ const copyImageFromPath = async (localUrl) => {
     img.src = URL.createObjectURL(blob);
 
     img.onload = () => {
-      // 读取 EXIF 数据
       const orientation = getExifOrientation(arrayBuffer);
+      console.log("Parsed EXIF Orientation:", orientation);
 
-      // 创建一个 canvas 元素
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
 
-      // 根据方向调整图像
       switch (orientation) {
         case 1: // 正常
           canvas.width = img.width;
@@ -127,10 +125,14 @@ const copyImageFromPath = async (localUrl) => {
           ctx.drawImage(img, -img.width, 0);
           break;
         case 3: // 旋转 180 度
+          // canvas.width = img.width;
+          // canvas.height = img.height;
+          // ctx.rotate((180 * Math.PI) / 180);
+          // ctx.drawImage(img, -img.width, -img.height);
+          // break;
           canvas.width = img.width;
           canvas.height = img.height;
-          ctx.rotate((180 * Math.PI) / 180);
-          ctx.drawImage(img, -img.width, -img.height);
+          ctx.drawImage(img, 0, 0);
           break;
         default:
           canvas.width = img.width;
@@ -174,7 +176,8 @@ const getExifOrientation = (arrayBuffer) => {
   // 查找 EXIF 标记
   while (offset < length - 1) {
     const marker = dataView.getUint16(offset);
-    if (marker === 0xffe1) { // APP1
+    if (marker === 0xffe1) {
+      // APP1
       const app1Length = dataView.getUint16(offset + 2);
       // 确保不会超出边界
       if (offset + 4 + app1Length > length) {
@@ -195,14 +198,14 @@ const parseExifOrientation = (exifData) => {
 
   // 查找 Orientation 标签
   for (let i = 0; i < length - 1; i++) {
-    if (dataView.getUint16(i) === 0x0112) { // 0x0112 是 Orientation 标签的 ID
+    if (dataView.getUint16(i) === 0x0112) {
+      // 0x0112 是 Orientation 标签的 ID
       return dataView.getUint16(i + 2); // 返回方向值
     }
   }
 
   return 1; // 默认方向
 };
-
 
 // const copyImageFromPath = (imagePath) => {
 //   // 确保路径是有效的
@@ -583,4 +586,3 @@ const continueFile = (isUpload) => {
   z-index: 999;
 }
 </style>
-

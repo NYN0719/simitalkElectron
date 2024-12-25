@@ -498,7 +498,7 @@ const prviewChat = (chatItem) => {
     const obj = {
       clientMsgID:chatItem.clientMsgID,
       msgType: 13,
-      localUrl: JSON.parse(chatItem.qutamsg).localUrl,
+      localUrl: chatItem.quotedMsgInfo.localUrl,
     };
     return chatStore.setPrivewChat(obj);
   }

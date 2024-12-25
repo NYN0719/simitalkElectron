@@ -13,14 +13,11 @@
           :lazy="true"
           :hide-on-click-modal="true"
           class="prviewImg-Img"
-          :style="{
-            width: chatPrviewObj.thumbWidth>720? chatPrviewObj.thumbWidth - 400 + 'px' :'100%',
-            transform: chatPrviewObj.thumbWidth > 1000 ? 'scale(1.3)' : 'scale(1)'
-          }"
+          
         >
         </el-image>
       </div>
-      <div v-if="chatPrviewObj.msgType == 13" class="prviewVideo">
+      <div v-if="chatPrviewObj.msgType == 13 && chatPrviewObj.localUrl" class="prviewVideo">
         <video
           :src="`file://${chatPrviewObj.localUrl}`"
           autoplay
@@ -56,8 +53,7 @@ const cancle = () => {
 }
 .prviewImg-Img {
   width: 100%;
-  height: 600px;
-  max-height: 800px;
+  max-height: 600px;
   
 }
 .custom-dialog {
