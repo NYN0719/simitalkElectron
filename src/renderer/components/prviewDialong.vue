@@ -21,7 +21,7 @@
           :src="`file://${chatPrviewObj.localUrl}`"
           autoplay
           controls
-          style="width: 500px; height: 600px"
+          style="height: 600px"
         ></video>
       </div>
     </el-dialog>

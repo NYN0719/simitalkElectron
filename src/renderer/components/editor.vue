@@ -478,8 +478,6 @@ watch(
       editor.value.innerHTML = "";
       editor.value.focus();
       quoteObj.value = {};
-      // callList = [];
-      // callListArr.value = [];
       chatStore.clearCallListArr();
       if (newText.thirdType == 1) {
         fetchUserInfo();
@@ -487,7 +485,15 @@ watch(
     }
   }
 );
-
+watch(
+  () => props.groupDetail.groupCurrenPersonNum,
+  (newLength) => {
+    if (newLength) {
+      fetchUserInfo()
+      // 在这里可以执行其他逻辑，比如触发某个事件或更新状态
+    }
+  }
+);
 const setFocusToEnd = () => {
   nextTick(() => {
     const el = editor.value;
