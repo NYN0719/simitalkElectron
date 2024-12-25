@@ -1042,6 +1042,7 @@ const stopDrag = () => {
   position: relative;
   .startLine {
     border-top: 2px solid #e0e0e0;
+    padding: 4px 0;
     cursor:
       url("../../assets/images/svg/cursor-top.svg") 8 8,
       move;

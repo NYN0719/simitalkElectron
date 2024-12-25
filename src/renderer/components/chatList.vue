@@ -98,7 +98,7 @@ const loadMore = async () => {
     });
     if (scroller.value) {
       scroller.value.scrollToItem(list.length - 1);
-      scrollToBottom(); // 确保加载更多后滚动到底部
+      // scrollToBottom(); // 确保加载更多后滚动到底部
     }
   }
 };
