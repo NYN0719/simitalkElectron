@@ -9,7 +9,6 @@ import {
   insertOrReplaceGruopChatToTable,
 } from "../SQLite/groupChatSQLiteManager";
 import { updateSessionToTableMain } from "../handleMessage/session";
-import { notifyRenderer } from "../ipcMainEvents";
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 
 
@@ -223,12 +222,11 @@ async function updateFileChat(data) {
   const timestamp = new Date().getTime()
   const { thirdType, thirdID, ...other } = data
   if (thirdType === 0) {
-    await updateChatToTable(thirdID, { ...other, msgTime: timestamp })
+    await updateChatToTable(thirdID, { ...other })
     // notifyRenderer('renderChatPage', { targetID: data.thirdID })
     updateDataChat({
       thirdID: data.thirdID,
       ...other,
-      msgTime: timestamp
     })
     const friendList = store.get(`fiendList`)
     const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.thirdID) || null;
@@ -245,12 +243,10 @@ async function updateFileChat(data) {
     }
     updateSessionToTableMain(sessionItem)
   } else if (thirdType === 1) {
-    await updateGroupChatToTable(thirdID, { ...other, msgTime: timestamp })
-    // notifyRenderer('renderChatPage', { targetID: data.thirdID })
+    await updateGroupChatToTable(thirdID, { ...other })
     updateDataChat({
       thirdID: data.thirdID,
-      ...other,
-      msgTime: timestamp
+      ...other
     })
     const groupList = store.get(`groupList`)
     const group = groupList.flatMap(group => group.data).find(group => group.id === data.thirdID) || null;

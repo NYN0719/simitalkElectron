@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-27 12:03:17
- * @LastEditTime: 2024-12-25 11:00:17
+ * @LastEditTime: 2024-12-25 11:05:33
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
@@ -16,9 +16,6 @@ import { clearChat } from '../SQLite/chatSQLiteManager'
 import { getGroupUserFromTable } from "../SQLite/groupUserManager"
 import { getDataFromTable } from "../utils/index"
 import { getState, store } from '../ele-store'
-
-
-
 
 /*
  * 获取单聊信息
