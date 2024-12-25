@@ -9,7 +9,7 @@ import {
 import { useRouter } from "vue-router";
 import { ElMessageBox, ElMessage } from "element-plus";
 import { useAsyncData } from "@/api";
-import { getState,setState } from "@/store";
+import { getState, setState } from "@/store";
 import { debounce, logoutFunction } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
@@ -38,7 +38,7 @@ const nowSession = computed(() => {
 });
 const toggleNav = (ind) => {
   chatStore.setNavInd(ind);
-  chatStore.setChatList({thirdID:nowSession.value.thirdID})
+  chatStore.setChatList({ thirdID: nowSession.value.thirdID, isFirst: true });
 };
 
 const friendReqNum = computed(() => {
@@ -215,7 +215,9 @@ onBeforeUnmount(() => {
           class="icon-nav"
           @click="toggleNav(1)"
         />
-        <i class="unread" v-if="unreadNum>0">{{ unreadNum<=99 ? unreadNum : '...' }}</i>
+        <i class="unread" v-if="unreadNum > 0">{{
+          unreadNum <= 99 ? unreadNum : "..."
+        }}</i>
       </li>
       <li>
         <img
@@ -271,7 +273,10 @@ onBeforeUnmount(() => {
         :notificationListObj="notificationListObj"
       ></notification-list>
       <!-- 关于我们 -->
-      <aboutUsModel v-if="aboutUsModelShow" v-model:aboutUsModelShow="aboutUsModelShow" />
+      <aboutUsModel
+        v-if="aboutUsModelShow"
+        v-model:aboutUsModelShow="aboutUsModelShow"
+      />
     </div>
 
     <!-- 菜单组件 -->
