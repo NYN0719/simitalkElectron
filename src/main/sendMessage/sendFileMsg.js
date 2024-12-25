@@ -10,7 +10,7 @@ import {
 } from "../SQLite/groupChatSQLiteManager";
 import { updateSessionToTableMain } from "../handleMessage/session";
 import { notifyRenderer } from "../ipcMainEvents";
-import { pushDataChat, updateDataChatSelf } from '../ipcMain/ipcMainChat'
+import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 
 
 
@@ -116,7 +116,7 @@ async function sendFileMsg(data) {
       msgContent,
     });
   }
-  updateDataChatSelf({ thirdID: data.targetID, clientMsgID: data.messageBody.clientMessageId, msgContent })
+  updateDataChat({ thirdID: data.targetID, clientMsgID: data.messageBody.clientMessageId, msgContent })
   const socketMsg = getFileMsg(data);
   sendMsg(socketMsg);
 }
@@ -225,7 +225,7 @@ async function updateFileChat(data) {
   if (thirdType === 0) {
     await updateChatToTable(thirdID, { ...other, msgTime: timestamp })
     // notifyRenderer('renderChatPage', { targetID: data.thirdID })
-    updateDataChatSelf({
+    updateDataChat({
       thirdID: data.thirdID,
       ...other,
       msgTime: timestamp
@@ -247,7 +247,7 @@ async function updateFileChat(data) {
   } else if (thirdType === 1) {
     await updateGroupChatToTable(thirdID, { ...other, msgTime: timestamp })
     // notifyRenderer('renderChatPage', { targetID: data.thirdID })
-    updateDataChatSelf({
+    updateDataChat({
       thirdID: data.thirdID,
       ...other,
       msgTime: timestamp

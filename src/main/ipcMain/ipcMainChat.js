@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-27 12:03:17
- * @LastEditTime: 2024-12-24 18:19:28
- * @LastEditors: localhost
+ * @LastEditTime: 2024-12-25 11:00:17
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
  */
@@ -146,12 +146,9 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
 
 }
 
-
-
-
-export async function updateDataChatSelf({ thirdID, ...msgData }) {
+export async function updateDataChat({thirdID,...msgData}){
     let msgContent = msgData.msgContent
-    if (msgContent) {
+    if(msgContent){
         try {
             const msgContentData = JSON.parse(msgContent)
             msgData = { ...msgData, ...msgContentData }
@@ -159,5 +156,5 @@ export async function updateDataChatSelf({ thirdID, ...msgData }) {
 
         }
     }
-    notifyRenderer("updateDataChatSelf", { thirdID, ...msgData });
+    notifyRenderer("updateDataChat", { thirdID, ...msgData });
 }

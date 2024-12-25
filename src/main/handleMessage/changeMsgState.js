@@ -1,6 +1,6 @@
 import { updateChatToTable } from '../SQLite/chatSQLiteManager';
 import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager';
-import { notifyRenderer } from '../ipcMainEvents';
+import { updateDataChat } from '../ipcMain/ipcMainChat'
 async function changeMsgState(msgItem) {
   if (msgItem.sendState != 200) {
     return false
@@ -16,7 +16,7 @@ async function changeMsgState(msgItem) {
     const messageId = msgItem.messageId
     try {
       await updateChatToTable(targetId, { clientMsgID: clientMessageId, serverMsgID: messageId, msgState: 2 })
-      notifyRenderer('updateDataChat', { thirdID: targetId, clientMsgID:clientMessageId, msgState: 2 })
+      updateDataChat({ thirdID: targetId, clientMsgID: clientMessageId, msgState: 2 })
     } catch (error) {
       console.log('updateChatToTable error')
     }
@@ -27,9 +27,7 @@ async function changeMsgState(msgItem) {
     const messageId = msgItem.messageId
     try {
       await updateGroupChatToTable(targetId, { clientMsgID: clientMessageId, serverMsgID: messageId, msgState: 2 })
-      // notifyRenderer('renderChatPage', { targetID: targetId })
-      notifyRenderer('updateDataChat', { thirdID: targetId, clientMsgID:clientMessageId, msgState: 2 })
-
+      updateDataChat({ thirdID: targetId, clientMsgID: clientMessageId, msgState: 2 })
     } catch (error) {
       console.log('updateGroupChatToTable error')
     }

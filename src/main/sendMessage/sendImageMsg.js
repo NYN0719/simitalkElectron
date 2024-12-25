@@ -3,7 +3,7 @@ import { sendMsg } from '../socket/index.js'
 import { insertChatToTable, updateChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable, updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { updateSessionToTableMain } from '../handleMessage/session'
-import { pushDataChat, updateDataChatSelf } from '../ipcMain/ipcMainChat'
+import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 
 async function sendImageMsg(data) {
   const userInfo = store.get(`state.userInfo`)
@@ -197,7 +197,7 @@ async function updateImageChat(data) {
   const { thirdType, thirdID, ...other } = data
   if (thirdType === 0) {
     await updateChatToTable(thirdID, { ...other, msgTime: timestamp })
-    updateDataChatSelf({ thirdID, ...other, msgTime: timestamp })
+    updateDataChat({ thirdID, ...other, msgTime: timestamp })
     const friendList = store.get(`fiendList`)
     const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.thirdID) || null;
     const sessionItem = {
@@ -214,7 +214,7 @@ async function updateImageChat(data) {
     updateSessionToTableMain(sessionItem)
   } else if (thirdType === 1) {
     await updateGroupChatToTable(thirdID, { ...other, msgTime: timestamp })
-    updateDataChatSelf({ thirdID, ...other, msgTime: timestamp })
+    updateDataChat({ thirdID, ...other, msgTime: timestamp })
     const groupList = store.get(`groupList`)
     const group = groupList.flatMap(group => group.data).find(group => group.id === data.thirdID) || null;
     const sessionItem = {
