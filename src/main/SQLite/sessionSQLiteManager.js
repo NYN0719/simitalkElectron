@@ -75,7 +75,7 @@ export async function deleteSessionFromTable(thirdID) {
 export async function updateSessionToTable(sessionInfo) {
   return updateDataInTable(createTableName(), sessionInfo, "thirdID", sessionInfo.thirdID)
 }
-async function updateSessionToTable2(sessionInfo) {
+export async function updateSessionToTable2(sessionInfo) {
   await addColumnToTable(createTableName(), "disturbSetting", "VARCHAR");
   return updateDataInTable(
     createTableName(),

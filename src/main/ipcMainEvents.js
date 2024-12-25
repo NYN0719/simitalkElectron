@@ -7,7 +7,7 @@ import { updateSessionToTable, updateSessionToTable2, insertOrReplaceSessionToTa
 import { notifyRendererSession } from './handleMessage/session'
 import changeFileState from './handleMessage/changeFileState'
 import { createChatTable, deleteChatFromTable, clearChat, updateChatToTable } from './SQLite/chatSQLiteManager'
-import { createGroupChatTable, deleteGroupChatFromTable, clearChatGroup } from './SQLite/groupChatSQLiteManager'
+import { createGroupChatTable, deleteGroupChatFromTable } from './SQLite/groupChatSQLiteManager'
 import { downloadFile, saveImageByBase64, openFile } from './utils'
 import { createWebSocket, Offline } from './socket'
 import { updateState, getState } from './ele-store'

@@ -4,6 +4,7 @@ import { notifyRenderer } from '../ipcMainEvents'
 import { sendMsg } from '../socket/index.js'
 import { notifyRendererSession } from '../handleMessage/session.js'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
+import { updateDataChatSelf } from '../ipcMain/ipcMainChat'
 
 
 async function sendRevokeMsg(data) {
@@ -22,7 +23,7 @@ async function sendRevokeMsg(data) {
     if (updateObj.type === 1) {
       //入库成功 渲染页面
       // notifyRenderer('renderChatPage', { targetID: targetId })
-      pushDataChat({ thirdID: targetId, msgData: updateData, isSelf: true })
+      // pushDataChat({ thirdID: targetId, msgData: updateData, isSelf: true })
     }
 
     sessionItem = {
@@ -50,7 +51,8 @@ async function sendRevokeMsg(data) {
     if (updateObj.type === 1) {
       //入库成功 渲染页面
       // notifyRenderer('renderChatPage', { targetID: targetId })
-      pushDataChat({ thirdID: targetId, msgData: updateData })
+      // pushDataChat({ thirdID: targetId, msgData: updateData })
+      updateDataChatSelf({ thirdID: targetId, ...updateData })
 
     }
     sessionItem = {
