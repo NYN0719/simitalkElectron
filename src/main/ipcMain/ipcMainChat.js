@@ -11,7 +11,7 @@ import { getChat } from '../getSqlData'
 import { insertFileChat } from "../sendMessage/sendFileMsg";
 import { getGroupChat } from '../getSqlData'
 import { notifyRenderer } from '../ipcMainEvents'
-import { clearChatGroup } from '../SQLite/groupChatSQLiteManager'
+import { clearChatGroupToTable } from '../SQLite/groupChatSQLiteManager'
 import { clearChat } from '../SQLite/chatSQLiteManager'
 import { getGroupUserFromTable } from "../SQLite/groupUserManager"
 import { getDataFromTable } from "../utils/index"
@@ -51,7 +51,7 @@ ipcMain.handle("insertChatSync", async (event, arg) => {
 */
 ipcMain.on('delete-chat-all-from-table', async (event, args) => {
     if (args.thirdType === 1) {
-        await clearChatGroup(args.thirdID)
+        await clearChatGroupToTable(args.thirdID)
     } else if (args.thirdType === 0) {
         await clearChat(args.thirdID)
     }

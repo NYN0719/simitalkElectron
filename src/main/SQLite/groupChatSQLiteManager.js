@@ -99,6 +99,13 @@ export function insertGroupChatToTable(groupID, chatInfo) {
   return insertDataToTable(groupChatTableName(groupID), chatInfo)
 }
 
+/**
+ *  插入或者更新 table
+ * @param {*} groupID 
+ * @param {*} data 
+ * @returns  
+ */
+
 export function insertOrReplaceGruopChatToTable(groupID, data) {
   return insertOrReplaceToTable(groupChatTableName(groupID), data)
 }
@@ -119,7 +126,7 @@ export function deleteGroupChatFromTable(groupID, msgID) {
  * 该函数没有返回值
  */
 
-export function clearChatGroup(groupID) {
+export function clearChatGroupToTable(groupID) {
   return clearTable(groupChatTableName(groupID))
 }
 

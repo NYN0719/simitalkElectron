@@ -141,7 +141,7 @@ export async function insertOrReplaceChatToTable(friendID, data) {
  * @returns {Array} 返回一个包含所有聊天信息的数组
  * 
  */
-export async function getChatFromTable(friendID) {
+export async function getChatAllFromTable(friendID) {
   return selectTable(createTableName(friendID), 'msgTime', 'ASC')
 }
 
