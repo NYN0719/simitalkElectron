@@ -78,8 +78,6 @@ async function insertDataToTable(tableName, data) {
     // 执行SQL语句
     db.run(sql, values, function (err) {
       if (err) {
-        // 如果有错误，打印错误信息
-        console.log("插入报错:", err);
         reject(err)
       } else {
         resolve();
@@ -102,10 +100,8 @@ function deleteDataFromTable(tableName, key, value) {
       [value],
       function (err) {
         if (err) {
-          console.error(err.message);
           reject(err);
         } else {
-          console.log(`Deleted row(s) with ${key} ${value}`);
           resolve();
         }
       }
@@ -224,7 +220,6 @@ async function getDataFromTable(tableName, key, value) {
   return new Promise((resolve, reject) => {
     db.all(`SELECT * FROM ${tableName} WHERE ${key} = ?`, [value], (err, rows) => {
       if (err) {
-        console.error(err.message);
         reject(err);
         return;
       }

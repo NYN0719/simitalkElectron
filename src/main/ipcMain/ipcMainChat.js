@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-27 12:03:17
- * @LastEditTime: 2024-12-25 14:04:05
+ * @LastEditTime: 2024-12-25 14:05:22
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
@@ -82,9 +82,6 @@ ipcMain.on('delete-chat-from-table', async (event, args) => {
         }
     }
 })
-
-
-
 
 export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
     const { msgType } = msgData
