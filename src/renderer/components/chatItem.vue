@@ -1752,7 +1752,7 @@ pre {
   border-radius: 8px;
   font-size: 12px;
   color: #737373;
-  max-width: 40%;
+  max-width: 50%;
 }
 .qutedata {
   display: flex;
