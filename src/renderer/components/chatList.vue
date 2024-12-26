@@ -56,32 +56,6 @@ onBeforeUnmount(() => {
   eventBus.off("scrollToBottom", scrollToBottom);
 });
 
-// const handleScroll = (event) => {
-//   const { scrollTop, scrollHeight, clientHeight } = event.target;
-//   console.log("scrollTop", scrollTop);
-//   console.log("scrollHeight", scrollHeight);
-//   console.log("clientHeight", clientHeight);
-//   console.log("event.target", event.target);
-//   if (scrollTop <= 5) {
-//     console.log("上滑动加载更多");
-//     // loadMore();
-//   }
-// };
-
-// const loadMore = async () => {
-//   if (chatListObj?.value[0]?.msgTime) {
-//     const msgTime = chatListObj.value[0].msgTime;
-//     const list = await chatStore.getChaList({
-//       msgTime,
-//       thirdID: nowSession.value.thirdID,
-//     });
-//     if (scroller.value) {
-//       scroller.value.scrollToItem(list.length - 1);
-//       // scrollToBottom(); // 确保加载更多后滚动到底部
-//     }
-//   }
-// };
-
 // 定义一个变量来存储上一个 scrollTop 值
 let lastScrollTop = 0;
 
