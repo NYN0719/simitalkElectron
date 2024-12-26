@@ -120,26 +120,49 @@ export const useChatStore = defineStore({
           eventBus.emit('scrollToBottom')
         }
       }
-      console.log('this.chatList', this.chatList)
+
     },
     updateDataChat(data) {
       console.log('pinia updateDataChat', data);
+      console.log('this.chatList', this.chatList)
       const { thirdID, clientMsgID, ...otherData } = data;
-
+      console.log('otherData', otherData)
       if (this.nowSession.thirdID === thirdID) {
-
-        //将forEach 改为for循环，提高性能
+        console.log(11111)
         for (let i = 0; i < this.chatList.length; i++) {
           const item = this.chatList[i];
           if (item.clientMsgID === clientMsgID) {
             // 更新 item
+            // if (msgType === 9) {
+            //   otherData.msgType = 9;
+            // }
             Object.assign(item, otherData);
             break;
           }
+          // if(otherData.msgType === 9) {
+          //   if (item.msgType === 25) {
+          //     if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
+          //       Object.assign(item, {qutamsg: '该消息已被撤回'});
+          //     }
+          //   }
+          // }
+
+
+          // if (msgType === 9) {
+          //   console.log(33333)
+          //   if (item.msgType === 25) {
+          //     console.log(4444)
+          //     if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
+          //       // 更新引用的消息信息
+          //       Object.assign(item.quotedMsgInfo, otherData);
+          //     }
+          //   }
+          //   break;
+          // }
 
           // if (item.msgType === 25) {
-
-          //   if (item.quotedMsgInfo.clientMsgID === clientMsgID) {
+          //   console.log('item.quotedMsgInfo', item.quotedMsgInfo)
+          //   if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
           //     // 更新引用的消息信息
           //     Object.assign(item.quotedMsgInfo, otherData);
           //   }
@@ -152,7 +175,7 @@ export const useChatStore = defineStore({
 
         }
 
-    
+
       }
       console.log('执行结束')
     },
@@ -250,5 +273,5 @@ export const useChatStore = defineStore({
       console.log(obj, '112233')
     }
   },
-  
+
 });

@@ -65,7 +65,7 @@ async function handleVoiceMessage(msgItem) {
 			//入库成功 渲染页面
 			// notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
 			pushDataChat({
-				thirdID: msgItem.thirdID,
+				thirdID: msgItem.groupId,
 				thirdType: msgItem.chartType,
 				msgData
 			})

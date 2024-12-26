@@ -15,7 +15,6 @@ async function sendRevokeMsg(data) {
     const updateData = {
       clientMsgID: data.chatData.clientMsgID,
       msgType: data.messageType,
-      qutamsg: '该消息已被撤回',
     }
     if (data.chatData.msgType === 0) {
       updateData.msgState = 4
@@ -23,9 +22,7 @@ async function sendRevokeMsg(data) {
     const updateObj = await updateChatToTable(targetId, updateData)
     if (updateObj.type === 1) {
       //入库成功 渲染页面
-      // notifyRenderer('renderChatPage', { targetID: targetId })
-      // pushDataChat({ thirdID: targetId, msgData: updateData, isSelf: true })
-      updateDataChat({ thirdID: targetId, ...updateData })
+      updateDataChat({ thirdID: targetId, ...updateData, qutamsg: '该消息已被撤回', })
     }
 
     sessionItem = {
@@ -45,13 +42,14 @@ async function sendRevokeMsg(data) {
     const updateData = {
       clientMsgID: data.chatData.clientMsgID,
       msgType: data.messageType,
+
     }
     if (data.chatData.msgType === 0) {
       updateData.msgState = 4
     }
     const updateObj = await updateGroupChatToTable(targetId, updateData)
     if (updateObj.type === 1) {
-      updateDataChat({ thirdID: targetId, ...updateData })
+      updateDataChat({ thirdID: targetId, ...updateData, qutamsg: "该消息可能被删除或撤回" })
 
     }
     sessionItem = {
