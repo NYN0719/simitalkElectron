@@ -63,7 +63,7 @@ export async function modifyChatItem(item, nowSession) {
         const { clientMsgID } = item;
         const { fileState, isUpload } = parsedContent;
         if (fileState == 0 && isUpload) {
-          if (!fileSliceDownloaderMap.get(clientMsgID) && !fileSliceUploaderMap.get(clientMsgID)) {
+          if (!fileSliceUploaderMap.get(clientMsgID)) {
             parsedContent.fileState = 2;
           }
         }
@@ -109,23 +109,12 @@ export const getChat = async (event, { thirdID: friendID, netChange, msgTime }) 
         if (item.msgState === 1) {
           item.msgState = 3;
           if (item.msgType === 5 || item.msgType === 13) {
-            const { clientMsgID, msgContent } = item;
+            const { msgContent } = item;
             const parsedContent = JSON.parse(msgContent);
             // 文件状态
             parsedContent.fileState = 2;
             item.msgContent = JSON.stringify(parsedContent)
             // 暂停上传
-            // const fileSliceUploader = fileSliceUploaderMap.get(clientMsgID);
-            // if (fileSliceUploader) {
-            //   fileSliceUploader.cancelOrPause();
-            //   fileSliceUploaderMap.delete(clientMsgID);
-            // }
-            // 暂停下载
-            // const fileSliceDownloader = fileSliceDownloaderMap.get(clientMsgID);
-            // if (fileSliceDownloader) {
-            //   fileSliceDownloader.cancelOrPause({ ...item, thirdID: friendID, thirdType: 0 });
-            //   fileSliceDownloader.delete(clientMsgID);
-            // }
           }
           updateChatToTable(friendID, item)
         }
@@ -190,7 +179,7 @@ export async function modifyGroupItem(item, nowSession) {
         const { clientMsgID } = item;
         const { fileState, isUpload } = parsedContent;
         if (fileState == 0 && isUpload) {
-          if (!fileSliceDownloaderMap.get(clientMsgID) && !fileSliceUploaderMap.get(clientMsgID)) {
+          if (!fileSliceUploaderMap.get(clientMsgID)) {
             parsedContent.fileState = 2;
           }
         }

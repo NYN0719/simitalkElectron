@@ -75,6 +75,9 @@ export const useChatStore = defineStore({
     },
     async getChaList(data) {
       const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
+      if (data.isFirst) {
+        this.chatList = [];
+      }
       if (data.thirdID === thirdID) {
         let netChange = false;
         if (this.sessionStateSet.has(thirdID)) {
@@ -93,7 +96,7 @@ export const useChatStore = defineStore({
         if (list && list.length) {
           this.chatList = [...list, ...this.chatList];
           if (data.isFirst) {
-            eventBus.emit('scrollToBottomNext')
+            eventBus.emit('scrollToBottom')
           }
         }
         return list

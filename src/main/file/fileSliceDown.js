@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-25 15:10:05
+ * @LastEditTime: 2024-12-25 16:26:42
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -267,7 +267,7 @@ export default class FileSliceDownloader extends EventEmitter {
 
 
     // 取消下载 或取消
-    async cancelOrPause(fileData) {
+    async cancelOrPause({ isNetChange = false } = {}) {
         console.log('file down pause or cancel 下载暂停或取消')
         this.isCancelled = true;
         this.abortController.abort(); // 取消所有上传请求
@@ -280,6 +280,9 @@ export default class FileSliceDownloader extends EventEmitter {
         this.totalChunks = 0; // 重置总切片数
         // 清空文件数据
         if (msgType === 5 || msgType === 13) {
+            if (isNetChange) {
+                this.fileData.msgState = 2; // 网络切换
+            }
             await updateFileStateDB(this.fileData, 2)
         }
         this.fileData = null;

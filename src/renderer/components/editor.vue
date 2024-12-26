@@ -469,7 +469,7 @@ watch(
 watch(
   () => nowSession.value,
   async (newText) => {
-    console.log("我进来啦");
+    // console.log("我进来啦");
     props.groupDetail.groupType = true;
     if (!editor.value) {
       return; // 退出函数，避免后续代码执行

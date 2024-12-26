@@ -410,35 +410,22 @@ onBeforeUnmount(() => {
   // 在组件销毁时移除事件监听器
   ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
 });
-const pauseFile = (isUpload) => {
-  if (isUpload) {
-    window.api.pauseUploadFile({ ...chatItemObj.value, ...nowSession.value });
-  } else {
-    window.api.pauseDownFile({
-      ...chatItemObj.value,
-      ...nowSession.value,
-      fileName: chatItemObj.value.fileName,
-      fileUrl: chatItemObj.value.fileURL,
-    });
-  }
-  hideMenu();
-};
-const continueFile = (isUpload) => {
-  if (isUpload) {
-    window.api.continueUploadFile({
-      ...chatItemObj.value,
-      ...nowSession.value,
-    });
-  } else {
-    window.api.continueDownFile({
-      ...chatItemObj.value,
-      ...nowSession.value,
-      fileName: chatItemObj.value.fileName,
-      fileUrl: chatItemObj.value.fileURL,
-    });
-  }
-  hideMenu();
-};
+// const continueFile = (isUpload) => {
+//   if (isUpload) {
+//     window.api.continueUploadFile({
+//       ...chatItemObj.value,
+//       ...nowSession.value,
+//     });
+//   } else {
+//     window.api.continueDownFile({
+//       ...chatItemObj.value,
+//       ...nowSession.value,
+//       fileName: chatItemObj.value.fileName,
+//       fileUrl: chatItemObj.value.fileURL,
+//     });
+//   }
+//   hideMenu();
+// };
 </script>
 <template>
   <div

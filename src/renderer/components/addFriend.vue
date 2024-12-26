@@ -73,7 +73,7 @@ const goSendMsg = async (item) => {
   chatStore.setNavInd(1);
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
-  chatStore.getChaList({ thirdID });
+  chatStore.getChaList({ thirdID, isFirst: true });
   cancelAddFriend();
 };
 
@@ -168,10 +168,18 @@ const addFriendSend = async () => {
         style="width: 30%; border-radius: 10px"
       >
         <el-space direction="vertical" alignment="start">
-          <el-input v-model="greetWord" placeholder="跟新朋友打个招呼吧！" maxlength="32">
+          <el-input
+            v-model="greetWord"
+            placeholder="跟新朋友打个招呼吧！"
+            maxlength="32"
+          >
             <template #prepend>问候</template>
           </el-input>
-          <el-input v-model="notesWord" placeholder="设置好友备注" maxlength="15">
+          <el-input
+            v-model="notesWord"
+            placeholder="设置好友备注"
+            maxlength="15"
+          >
             <template #prepend>备注</template>
           </el-input>
         </el-space>

@@ -364,7 +364,7 @@ const setDuration = () => {
 const fileLoading = ref(false);
 const pauseFile = (isUpload) => {
   if (fileLoading.value) return; // 如果正在加载，直接返回
-  console.log("我进来啦");
+  // console.log("我进来啦");
   fileLoading.value = true; // 设置加载状态为 true
   if (isUpload) {
     window.api.pauseUploadFile({ ...props.chatItem, ...nowSession.value });
@@ -414,7 +414,7 @@ const continueFile = (isUpload, num) => {
 
 const startOrcontinueDownFileVideo = (item) => {
   if (fileLoading.value) return; // 如果正在加载，直接返回
-  console.log("我进来啦");
+  // console.log("我进来啦");
   fileLoading.value = true; // 设置加载状态为 true
   if (item.fileState == 0) {
     window.api.startDownFile({
