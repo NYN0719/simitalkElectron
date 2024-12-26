@@ -624,7 +624,6 @@ const prviewChat = (chatItem) => {
             <!--  -->
             <!-- 图片消息 -->
             <div
-              @click="prviewChat(chatItem)"
               v-if="chatItem.msgType === 1"
               style="
                 display: flex;
@@ -637,6 +636,7 @@ const prviewChat = (chatItem) => {
                 v-if="chatItem.localUrl"
                 style="width: 200px; height: 200px;cursor: pointer;"
                 :src="`file://${chatItem.localUrl}`"
+                :preview-src-list="[`file://${chatItem.localUrl}`]"
                 class="content-img"
                 fit="cover"
                 :lazy="true"
@@ -1156,7 +1156,7 @@ const prviewChat = (chatItem) => {
               <el-image
                 v-if="JSON.parse(chatItem.qutamsg).localUrl"
                 :src="`file://${JSON.parse(chatItem.qutamsg).localUrl}`"
-                @click="prviewChat(chatItem)"
+                :preview-src-list="[`file://${JSON.parse(chatItem.qutamsg).localUrl}`]"
                 :hide-on-click-modal="true"
                 fit="cover"
                 class="content-img"
@@ -1509,7 +1509,6 @@ pre {
             align-items: flex-start;
             justify-content: space-between;
             margin-right: 20px;
-
             .filename {
               font-size: 15px;
               color: #191919;
@@ -1517,6 +1516,7 @@ pre {
               margin-bottom: 10px;
               overflow: hidden;
               text-overflow: ellipsis;
+              white-space: break-spaces;
             }
 
             .filesize {
@@ -1530,7 +1530,7 @@ pre {
             height: 46px;
             position: relative;
             cursor: pointer;
-
+            flex-shrink: 0;
             img {
               width: 100%;
               height: 100%;

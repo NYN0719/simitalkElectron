@@ -119,6 +119,5 @@ const handleScroll = (event) => {
   padding: 12px;
   overflow: hidden;
   box-sizing: border-box;
-  border: 1px solid blue;
 }
 </style>

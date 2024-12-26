@@ -6,6 +6,7 @@
       center
       @close="cancle"
       class="custom-dialog"
+       style="border-radius: 10px; width: 800px"
     >
       <div v-if="chatPrviewObj.msgType == 1" class="prviewImg">
         <el-image
@@ -57,6 +58,7 @@ const cancle = () => {
 }
 .custom-dialog {
   display: flex;
+  width: 800px;
   align-items: center;
   justify-content: center;
 }
