@@ -1351,7 +1351,8 @@ const stopDrag = () => {
   align-items: center;
   padding-right: 20px;
   justify-content: space-between;
-  margin: 10px 0;
+  margin-bottom: 20px;
+  // margin: 10px 0;
   .submit{
     margin-right: 20px;
   }

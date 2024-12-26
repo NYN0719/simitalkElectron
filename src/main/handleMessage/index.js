@@ -1,7 +1,7 @@
 import { handleTextMessage } from './textMsg'
 import { handleImageMessage } from './imageMsg'
 import { handleFileMessage } from './fileMsg'
-import {   } from './revokeMsg'
+import { handleRevokeMessage  } from './revokeMsg'
 import { handleVoiceMessage } from './voiceMessage'
 import { handCardMessage } from './cardMessage'
 import { handArticleMessage } from './articleMessage'
