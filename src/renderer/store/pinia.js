@@ -127,19 +127,34 @@ export const useChatStore = defineStore({
       const { thirdID, clientMsgID, ...otherData } = data;
 
       if (this.nowSession.thirdID === thirdID) {
-        this.chatList.forEach(item => {
+
+        //将forEach 改为for循环，提高性能
+        for (let i = 0; i < this.chatList.length; i++) {
+          const item = this.chatList[i];
           if (item.clientMsgID === clientMsgID) {
             // 更新 item
             Object.assign(item, otherData);
+            break;
           }
-          if (item.msgType === 25) {
-            if (item.quotedMsgInfo.clientMsgID === clientMsgID) {
-              // 更新引用的消息信息
-              Object.assign(item.quotedMsgInfo, otherData);
-            }
-          }
-        });
+
+          // if (item.msgType === 25) {
+
+          //   if (item.quotedMsgInfo.clientMsgID === clientMsgID) {
+          //     // 更新引用的消息信息
+          //     Object.assign(item.quotedMsgInfo, otherData);
+          //   }
+          // }
+          // if (item.msgType === 9) {
+          //   if (item.recommendInfo.clientMsgID === clientMsgID) {
+          //     Object.assign(item.recommendInfo, otherData)
+          //   }
+          // }
+
+        }
+
+    
       }
+      console.log('执行结束')
     },
     deleteDataChat(data) {
       console.log('pinia deleteDataChat', data);
@@ -235,4 +250,5 @@ export const useChatStore = defineStore({
       console.log(obj, '112233')
     }
   },
+  
 });

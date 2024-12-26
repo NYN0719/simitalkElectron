@@ -15,6 +15,7 @@ async function sendRevokeMsg(data) {
     const updateData = {
       clientMsgID: data.chatData.clientMsgID,
       msgType: data.messageType,
+      qutamsg: '该消息已被撤回',
     }
     if (data.chatData.msgType === 0) {
       updateData.msgState = 4

@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:40:45
- * @LastEditTime: 2024-12-25 13:52:43
+ * @LastEditTime: 2024-12-26 17:37:36
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender/ipcRenderChat.js
@@ -64,6 +64,7 @@ ipcRenderer.on('clearDataChat', async (event, data) => {
 })
 //添加聊天室消息
 ipcRenderer.on('pushDataChat', (event, data) => {
+    console.log('pushDataChat')
     const chatStore = useChatStore();
     chatStore.pushDataChat({ ...data, isSelf: true })
 })
