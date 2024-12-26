@@ -91,9 +91,6 @@ const debouncedLoadMore = debounce(loadMore, 300);
 
 const handleScroll = (event) => {
   const { scrollTop } = event.target;
-  console.log("滑动");
-  console.log("scrollTop", scrollTop);
-  console.log("lastScrollTop", lastScrollTop);
   // 判断是上滑还是下滑
   if (
     scrollTop < lastScrollTop &&
@@ -105,8 +102,6 @@ const handleScroll = (event) => {
       // 调用防抖后的加载更多函数
       debouncedLoadMore();
     }
-
-    // 更新 lastScrollTop
   }
   lastScrollTop = scrollTop;
 };
