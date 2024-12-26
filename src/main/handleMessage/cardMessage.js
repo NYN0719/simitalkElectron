@@ -2,7 +2,7 @@ import { insertChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
-import {pushDataChat} from '../ipcMain/ipcMainChat'
+import { pushDataChat } from '../ipcMain/ipcMainChat'
 
 
 async function handCardMessage(msgItem) {
@@ -31,10 +31,10 @@ async function handCardMessage(msgItem) {
 		try {
 			await insertChatToTable(msgItem.clientTableId, msgData)
 			pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
-			callback()
 		} catch (error) {
 			console.error('handCardMessage  insertChatToTable error', error)
 		}
+		callback()
 	} else if (msgItem.chartType === 1) {
 		const visitingCard = JSON.parse(msgItem.messageBody.visitingCard)
 		//chartType=1 群聊
@@ -59,10 +59,10 @@ async function handCardMessage(msgItem) {
 			await insertGroupChatToTable(msgItem.groupId, msgData)
 			//入库成功 渲染页面
 			pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
-			callback()
 		} catch (error) {
 			console.error("handCardMessage insertGroupChatToTable error", error)
 		}
+		callback()
 	}
 
 	function callback() {

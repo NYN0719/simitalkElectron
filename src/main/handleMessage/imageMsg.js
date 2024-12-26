@@ -40,9 +40,7 @@ async function handleImageMessage(msgItem) {
         thumbHeight: msgItem.messageBody.smallImageHeight,
         localUrl: localUrl,
       }),
-
     }
-
     try {
       await insertChatToTable(msgItem.clientTableId, msgData)
       pushDataChat({
@@ -50,10 +48,11 @@ async function handleImageMessage(msgItem) {
         thirdType: msgItem.chartType,
         msgData
       })
-      callback(msgItem)
+
     } catch (error) {
       console.error('handleImageMessage insertChatToTable error', error)
     }
+    callback(msgItem)
   } else if (msgItem.chartType === 1) {
     const msgData = {
       clientMsgID: msgItem.messageBody.clientMessageId,
@@ -85,10 +84,11 @@ async function handleImageMessage(msgItem) {
         msgData
       })
       // notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
-      callback(msgItem)
+
     } catch (error) {
       console.error('handleImageMessage insertGroupChatToTable error', error)
     }
+    callback(msgItem)
   }
 }
 

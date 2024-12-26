@@ -45,10 +45,10 @@ async function handArticleMessage(msgItem) {
 			await insertGroupChatToTable(msgItem.groupId, msgData)
 			//入库成功 渲染页面
 			pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
-			callback()
 		} catch (error) {
 			console.error('handArticleMessage insertGroupChatToTable error', error)
 		}
+		callback()
 	}
 
 	function callback() {

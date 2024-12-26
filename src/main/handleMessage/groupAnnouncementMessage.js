@@ -24,10 +24,11 @@ async function handleGroupAnnouncementMessage(msgItem) {
     try {
       await insertGroupChatToTable(msgItem.groupId, msgData)
       pushDataChat({ thirdID: msgItem.groupId, msgData, thirdType: msgItem.chartType })
-      callback()
+ 
     } catch (error) {
       console.error('handleGroupAnnouncementMessage insertGroupChatToTable error', error)
     }
+    callback()
   }
 
   function callback() {

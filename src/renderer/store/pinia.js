@@ -99,6 +99,7 @@ export const useChatStore = defineStore({
             eventBus.emit('scrollToBottom')
           }
         }
+        console.log('this.chatList', this.chatList)
         return list
       }
     },
@@ -119,6 +120,7 @@ export const useChatStore = defineStore({
           eventBus.emit('scrollToBottom')
         }
       }
+      console.log('this.chatList', this.chatList)
     },
     updateDataChat(data) {
       console.log('pinia updateDataChat', data);
@@ -136,7 +138,6 @@ export const useChatStore = defineStore({
               Object.assign(item.quotedMsgInfo, otherData);
             }
           }
-          console.log('item', item);
         });
       }
     },
