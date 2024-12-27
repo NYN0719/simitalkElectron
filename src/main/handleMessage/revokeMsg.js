@@ -4,7 +4,7 @@ import { insertOrReplaceGruopChatToTable } from '../SQLite/groupChatSQLiteManage
 import { handleReadCallback } from '../socket/readCallback'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
-import {updateDataChat} from '../ipcMain/ipcMainChat'
+import { updateDataChat } from '../ipcMain/ipcMainChat'
 
 
 async function handleRevokeMessage(msgItem) {
@@ -28,7 +28,7 @@ async function handleRevokeMessage(msgItem) {
     //   objectType: '2',
     //   timestamp: '1732244741176'
     // }
-    const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);;
+    const senderID = Number(msgItem.friendUserId || msgItem.userId || msgItem.sendUserId);;
     const targetId = Number(msgItem.clientTableId)
     const clientMessageId = msgItem.messageBody.withdrawMessageId;
     // let msgData = null
@@ -38,10 +38,10 @@ async function handleRevokeMessage(msgItem) {
     //     msgType: msgItem.messageType
     //   }
     // } else {
-    
+
     // }
 
-    const  msgData = {
+    const msgData = {
       clientMsgID: clientMessageId,
       serverMsgID: msgItem.messageBody.messageId,
       senderID: senderID,
