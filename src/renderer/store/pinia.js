@@ -1,8 +1,7 @@
 // store.js
 import { defineStore } from "pinia";
 import { getChat, getGroupChat } from "@/common/utils/ipcRender/ipcRenderChat";
-import eventBus from '@/common/utils/eventBus';
-
+import eventBus from "@/common/utils/eventBus";
 
 export const useChatStore = defineStore({
   id: "SimiTalk",
@@ -82,31 +81,31 @@ export const useChatStore = defineStore({
           netChange = true;
           this.sessionStateSet.delete(thirdID);
         }
-        const msgTime = data.msgTime ? data.msgTime : new Date().getTime()
+        const msgTime = data.msgTime ? data.msgTime : new Date().getTime();
 
-        const params = { thirdID, netChange, msgTime, pageSize: length }
+        const params = { thirdID, netChange, msgTime, pageSize: length };
         if (data.watchOnline) {
-          params.pageSize = this.chatList.length
+          params.pageSize = this.chatList.length;
         }
         if (data.isFirst) {
           this.chatList = [];
         }
-        let list = []
+        let list = [];
         if (thirdType === 0) {
           // 获取聊天记录
           list = await getChat(params);
         } else if (thirdType === 1) {
           list = await getGroupChat(params);
         }
-        console.log('list', list)
+        console.log("list", list);
         if (list && list.length) {
           this.chatList = [...list, ...this.chatList];
           if (data.isFirst) {
-            eventBus.emit('scrollToBottom')
+            eventBus.emit("scrollToBottom");
           }
         }
-        console.log('this.chatList', this.chatList)
-        return list
+        console.log("this.chatList", this.chatList);
+        return list;
       }
     },
     clearChatList(data) {
@@ -114,30 +113,33 @@ export const useChatStore = defineStore({
       if (data.thirdID == thirdID) {
         this.chatList = [];
       }
-
     },
     pushDataChat(data) {
-      console.log('pinia pushDataChat', data)
-      const { thirdID, msgData, isSelf } = data
+      console.log("pinia pushDataChat", data);
+      const { thirdID, msgData, isSelf } = data;
       if (this.nowSession.thirdID === thirdID) {
-        this.chatList.push(msgData)
+        this.chatList.push(msgData);
+        this.chatList = Array.from(
+          new Map(
+            this.chatList.map((item) => [item.msgTime, item]) // 使用 msgTime 作为键
+          ).values() // 获取去重后的值
+        ).sort((a, b) => a.msgTime - b.msgTime); // 根据 msgTime 排序
         if (isSelf) {
-          eventBus.emit('scrollToBottom')
+          eventBus.emit("scrollToBottom");
         }
       }
-
     },
     updateDataChat(data) {
-      console.log('pinia updateDataChat', data);
+      console.log("pinia updateDataChat", data);
       const { thirdID, clientMsgID, ...otherData } = data;
-      console.log('otherData', otherData)
+      console.log("otherData", otherData);
       if (this.nowSession.thirdID === thirdID) {
         for (let i = 0; i < this.chatList.length; i++) {
           const item = this.chatList[i];
           //引用的消息
           if (item.msgType === 25 && data.msgType === 9) {
             if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
-              Object.assign(item, { qutamsg: '该消息可能被删除或撤回' });
+              Object.assign(item, { qutamsg: "该消息可能被删除或撤回" });
             }
           } else if (item.msgType === 25) {
             if (item.clientMsgID === clientMsgID) {
@@ -150,14 +152,24 @@ export const useChatStore = defineStore({
           }
         }
       }
-      console.log('this.chatList', this.chatList)
-      console.log('执行结束')
+      console.log("this.chatList", this.chatList);
+      console.log("执行结束");
     },
     deleteDataChat(data) {
-      console.log('pinia deleteDataChat', data);
+      console.log("pinia deleteDataChat", data);
       const { thirdID, clientMsgID } = data;
       if (this.nowSession.thirdID === thirdID) {
-        this.chatList = this.chatList.filter(item => item.clientMsgID !== clientMsgID);
+        this.chatList = this.chatList.filter(
+          (item) => item.clientMsgID !== clientMsgID
+        );
+        for (let i = 0; i < this.chatList.length; i++) {
+          const item = this.chatList[i];
+          if (item.msgType == 25) {
+            if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
+              Object.assign(item, { qutamsg: "该消息可能被删除或撤回" });
+            }
+          }
+        }
       }
     },
     setNowSession(item) {
@@ -227,7 +239,7 @@ export const useChatStore = defineStore({
     },
     // 清除会话列表上的@人的
     clearsessionCallIds(id) {
-      this.sessionCallIds.delete(id)
+      this.sessionCallIds.delete(id);
     },
     // 添加@人列表
     setAddCallItem(item) {
@@ -235,7 +247,9 @@ export const useChatStore = defineStore({
     },
     // 移除@人列表
     removeCallItem(userId) {
-      this.callListArr = this.callListArr.filter(item => item.userId !== userId);
+      this.callListArr = this.callListArr.filter(
+        (item) => item.userId !== userId
+      );
     },
     // 清除@所有人数据
     clearCallListArr() {
@@ -243,9 +257,8 @@ export const useChatStore = defineStore({
     },
     //聊天记录 视频或图片 查看
     setPrivewChat(obj) {
-      this.chatPrviewObj = obj
-      console.log(obj, '112233')
-    }
+      this.chatPrviewObj = obj;
+      console.log(obj, "112233");
+    },
   },
-
 });

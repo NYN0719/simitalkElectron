@@ -20,10 +20,19 @@ import { useChatStore } from "@/store/pinia";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import { updateImageChat } from "@/common/utils/ipcRender/ipcRenderImg";
 import { uploadFile } from "@/api";
+import { ElMessage } from "element-plus";
 
 const props = defineProps(["chatItem"]);
 const chatStore = useChatStore();
+import { useOnline } from "@vueuse/core";
+const online = useOnline();
 const reStart = async () => {
+  if (!online.value) {
+    return ElMessage({
+      type: "error",
+      message: "请连接网络后重试",
+    });
+  }
   const nowSession = chatStore.nowSession;
   //普通消息文字消息
   if (props.chatItem.msgType === 0) {
