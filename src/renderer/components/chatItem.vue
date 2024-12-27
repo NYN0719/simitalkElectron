@@ -504,6 +504,10 @@ const prviewChat = (chatItem) => {
   }
   chatStore.setPrivewChat(chatItem);
 };
+// 点击图片阻止事件冒泡
+const handleImageContextMenu =(event)=>{
+  event.preventDefault();
+}
 </script>
 <template>
   <div class="chat-item-box">
@@ -587,7 +591,7 @@ const prviewChat = (chatItem) => {
                   ? '#fff'
                   : '',
             }"
-            @contextmenu="showMenu($event, chatItem)"
+            @contextmenu.stop="showMenu($event, chatItem)"
           >
             <!-- 文字消息 -->
             <div
@@ -642,6 +646,7 @@ const prviewChat = (chatItem) => {
                 :hide-on-click-modal="true"
                 @error="handleImageError"
                 @load="handleImageError"
+                @contextmenu.stop="handleImageContextMenu"
               >
                 <template #error>
                   <div class="error-icon">
