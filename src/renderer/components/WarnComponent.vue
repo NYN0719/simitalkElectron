@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2024-11-25 17:34:08
- * @LastEditTime: 2024-12-25 13:26:30
+ * @LastEditTime: 2024-12-27 15:31:17
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/components/warnComponent.vue 

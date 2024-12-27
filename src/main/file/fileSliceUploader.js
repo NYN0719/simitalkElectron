@@ -224,7 +224,7 @@ export default class FileSliceUploader {
         // } else {
         //     await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
         // }
-        updateFileChat({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
+        updateFileChat({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody),msgState: 1 })
         // notifyRenderer("renderChatPage", { targetID: thirdID });
         try {
             const result = await listChatFileMultipartUploadParts({ fileName: taskFileName, uploadId })
