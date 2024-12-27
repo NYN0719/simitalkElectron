@@ -38,6 +38,7 @@ const forwardTxt = computed(() => {
 });
 const forwardSessionShow = ref(false);
 const forwardSessionContent = ref({});
+const chatHistoryloading = ref(false);
 watch(
   () => forwardTxt.value,
   (newText) => {
@@ -47,30 +48,45 @@ watch(
     }
   }
 );
-let time = null;
-const chatHistoryloading = ref(false);
+const time = ref(null); // 假设这是你的时间
+let hasExecutedElse = false; // 状态标志
+const debouncedGetChaList = debounce(() => {
+  chatStore.getChaList({
+    thirdID: nowSession.value.thirdID,
+    isFirst: true,
+    watchOnline: true,
+  });
+}, 300); // 300ms 防抖
+
 watch(online, () => {
-  if (time) {
+  if (time.value) {
     const newTime = new Date().getTime();
-    if (newTime - time > 1000) {
-      console.log('haha111')
+    if (newTime - time.value > 1000) {
+      console.log('haha111');
       chatStore.setSessionState();
-      chatStore.getChaList({
-        thirdID: nowSession.value.thirdID,
-        isFirst: true,
-        watchOnline: true,
-      });
+      debouncedGetChaList();
+      hasExecutedElse = false; // 重置状态标志
     }
   } else {
-    chatStore.setSessionState();
-    console.log('haha2222')
-    chatStore.getChaList({
-      thirdID: nowSession.value.thirdID,
-      isFirst: true,
-      watchOnline: true,
-    });
+    if (!hasExecutedElse) { // 只在未执行过的情况下执行
+      chatStore.setSessionState();
+      debouncedGetChaList();
+      hasExecutedElse = true; // 设置状态标志
+    }
   }
 });
+
+// 防抖函数
+function debounce(func, delay) {
+  let timeout;
+  return function (...args) {
+    const context = this;
+    clearTimeout(timeout);
+    timeout = setTimeout(() => {
+      func.apply(context, args);
+    }, delay);
+  };
+}
 watch(nowSession, async (newValue, oldValue) => {
   moredrawer.value = false;
   forwardSessionContent.value = {};

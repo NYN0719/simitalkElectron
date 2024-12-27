@@ -1,5 +1,10 @@
 <template>
   <div class="chat-list" id="chat-list">
+    <div v-if="loading" class="loading-indicator">
+      <el-icon class="loading-icon">
+        <Loading />
+      </el-icon>
+    </div>
     <VirtList
       itemKey="clientMsgID"
       :list="chatListObj"
@@ -38,6 +43,9 @@ const chatStore = useChatStore();
 const chatListObj = computed(() => chatStore.chatList);
 const nowSession = computed(() => chatStore.nowSession);
 
+// Loading state
+const loading = ref(false);
+
 // 定义一个方法，将滚动条滚动到最底端
 const scrollToBottom = () => {
   if (scroller.value) {
@@ -73,17 +81,22 @@ function debounce(func, delay) {
 
 // 加载更多的函数
 const loadMore = async () => {
-  if (chatListObj?.value[0]?.msgTime) {
-    const msgTime = chatListObj.value[0].msgTime;
-    const list = await chatStore.getChaList({
-      msgTime,
-      thirdID: nowSession.value.thirdID,
-    });
-    if (scroller.value) {
-      scroller.value.scrollToIndex(list.length);
-      // scrollToBottom(); // 确保加载更多后滚动到底部
+  if (loading.value) return; // Prevent multiple loads
+  loading.value = true; // Set loading to true
+
+  setTimeout(async () => {
+    if (chatListObj?.value[0]?.msgTime) {
+      const msgTime = chatListObj.value[0].msgTime;
+      const list = await chatStore.getChaList({
+        msgTime,
+        thirdID: nowSession.value.thirdID,
+      });
+      if (scroller.value) {
+        scroller.value.scrollToIndex(list.length);
+      }
     }
-  }
+    loading.value = false;
+  }, 500);
 };
 
 // 使用防抖处理 loadMore 函数
@@ -114,5 +127,20 @@ const handleScroll = (event) => {
   padding: 12px;
   overflow: hidden;
   box-sizing: border-box;
+}
+.loading-indicator {
+  text-align: center;
+}
+.loading-icon {
+  animation: spin 1s linear infinite; /* 添加旋转动画 */
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 </style>
