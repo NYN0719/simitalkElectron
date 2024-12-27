@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-12-23 13:54:05
+ * @LastEditTime: 2024-12-27 18:39:50
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -65,7 +65,7 @@ export default function useFile() {
         percentage: 1
       },
     };
-    // await insertChatSync(fileData);
+    await insertChatSync(fileData);
     //更新聊天列表
     // chatStore.getChaList({ thirdId: nowSession.value.thirdID })
     window.api.startUploadFile({

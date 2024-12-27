@@ -51,7 +51,7 @@ export default class FileSliceUploader {
                 this.fileData.messageBody.uploadId = uploadId;
                 this.fileData.messageBody.taskFileName = fileName;
                 this.taskFileName = fileName
-                insertFileChat(this.fileData)
+                updateFileChat({ ...this.fileData })
                 this.uploadId = uploadId
                 this.isCancelled = false;
                 this.uploadedChunks = 0;
@@ -166,7 +166,7 @@ export default class FileSliceUploader {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
     //取消或暂停
-    async cancelOrPause({ isNetChange=false } = {}) {
+    async cancelOrPause({ isNetChange = false } = {}) {
         this.isCancelled = true;
         this.abortController.abort(); // 取消所有上传请求
         let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
@@ -224,7 +224,7 @@ export default class FileSliceUploader {
         // } else {
         //     await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
         // }
-        updateFileChat({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody),msgState: 1 })
+        updateFileChat({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody), msgState: 1 })
         // notifyRenderer("renderChatPage", { targetID: thirdID });
         try {
             const result = await listChatFileMultipartUploadParts({ fileName: taskFileName, uploadId })

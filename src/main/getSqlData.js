@@ -113,7 +113,7 @@ export const getChat = async (event, { thirdID: friendID, netChange, msgTime, pa
         if (item.msgState === 1) {
           item.msgState = 3;
           if (item.msgType === 5 || item.msgType === 13) {
-            const { msgContent } = item;
+            const { msgContent ,clientMsgID} = item;
             const parsedContent = JSON.parse(msgContent);
             // 文件状态
             parsedContent.fileState = 2;
