@@ -508,6 +508,10 @@ const prviewChat = (chatItem) => {
 const handleImageContextMenu =(event)=>{
   event.preventDefault();
 }
+// 默认头像
+const setDefaultAvatar = (event) => {
+  event.target.src = "../assets/images/mrPoto.png";
+};
 </script>
 <template>
   <div class="chat-item-box">
@@ -548,7 +552,7 @@ const handleImageContextMenu =(event)=>{
     >
       <div class="avatar">
         <img
-          :src="chatItem.avatar"
+          :src="chatItem.avatar || '../assets/images/mrPoto.png'"
           alt=""
           @mousedown="startLongPress(chatItem)"
           @mouseup="stopLongPress($event, chatItem.senderID)"
