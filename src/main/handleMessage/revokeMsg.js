@@ -4,7 +4,7 @@ import { insertOrReplaceGruopChatToTable } from '../SQLite/groupChatSQLiteManage
 import { handleReadCallback } from '../socket/readCallback'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
-import {pushDataChat} from '../ipcMain/ipcMainChat'
+import {updateDataChat} from '../ipcMain/ipcMainChat'
 
 
 async function handleRevokeMessage(msgItem) {
@@ -54,15 +54,16 @@ async function handleRevokeMessage(msgItem) {
     }
     try {
       await insertOrReplaceChatToTable(targetId, msgData)
-      pushDataChat({
+      updateDataChat({
         thirdID: msgItem.clientTableId,
         thirdType: msgItem.chartType,
-        msgData
+        ...msgData
       })
-      callback()
+
     } catch (error) {
       console.error('handleRevokeMessage error', error)
     }
+    callback()
   } else if (msgItem.chartType === 1) {
     //群聊撤回的消息体群聊
     // {
@@ -108,15 +109,15 @@ async function handleRevokeMessage(msgItem) {
     }
     try {
       await insertOrReplaceGruopChatToTable(targetId, msgData)
-      pushDataChat({
+      updateDataChat({
         thirdID: targetId,
         thirdType: msgItem.chartType,
-        msgData
+        ...msgData
       })
-      callback()
     } catch (error) {
       console.error('insertOrReplaceGruopChatToTable error', error)
     }
+    callback()
   }
   function callback() {
     const reData = {
