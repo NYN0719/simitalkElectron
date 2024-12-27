@@ -582,7 +582,6 @@ const prviewChat = (chatItem) => {
                 chatItem.msgBelong === 0 &&
                 (chatItem.msgType === 6 ||
                   chatItem.msgType === 69 ||
-                  chatItem.msgType === 2 ||
                   chatItem.msgType === 1 ||
                   chatItem.msgType == 13)
                   ? '#fff'
@@ -1059,8 +1058,8 @@ const prviewChat = (chatItem) => {
             v-if="parsedData?.quoteData?.messageType == 130"
             class="qutedata"
           >
-            <p>
-              {{ parsedData?.quoteData?.user.name }}:
+            <p >
+             <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'"> {{ parsedData?.quoteData?.user.name }}:</span>
               <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
                 chatItem.qutamsg
               }}</span>
@@ -1073,11 +1072,11 @@ const prviewChat = (chatItem) => {
             v-else-if="parsedData?.quoteData?.messageType == 5"
             @click="downloadQutaData(parsedData.quoteData)"
           >
-            <p>
-              {{
+            <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+             <span v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"> {{
                 chatItem.quotedMsgInfo?.userNick ||
                 parsedData.quoteData?.user.name
-              }}:
+              }}:</span>
               <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
                 chatItem.qutamsg
               }}</span>
@@ -1147,7 +1146,7 @@ const prviewChat = (chatItem) => {
             class="qutedata"
             v-else-if="parsedData.quoteData?.messageType == 1"
           >
-            <div>
+            <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
               {{
                 `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.name}： `
               }}
@@ -1173,7 +1172,7 @@ const prviewChat = (chatItem) => {
             class="qutedata"
             v-else-if="parsedData.quoteData?.messageType == 13"
           >
-            <div>
+            <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
               {{
                 `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName ||  parsedData.quoteData?.user.name}： `
               }}
@@ -1238,7 +1237,7 @@ const prviewChat = (chatItem) => {
             @click=""
             v-else-if="parsedData.quoteData?.messageType == 2"
           >
-            <div>
+            <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
               {{
                 `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}： `
               }}

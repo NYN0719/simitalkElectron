@@ -58,23 +58,32 @@ const debouncedGetChaList = debounce(() => {
   });
 }, 300); // 300ms 防抖
 
-watch(online, () => {
-  if (time.value) {
-    const newTime = new Date().getTime();
-    if (newTime - time.value > 1000) {
-      console.log('haha111');
-      chatStore.setSessionState();
-      debouncedGetChaList();
-      hasExecutedElse = false; // 重置状态标志
-    }
+watch(online, (newValue) => {
+  // 当网络恢复时（online 为 true）
+  if (newValue) {
+    console.log('网络恢复');
+    chatStore.setSessionState();
+    debouncedGetChaList(); // 直接获取聊天列表
   } else {
-    if (!hasExecutedElse) { // 只在未执行过的情况下执行
-      chatStore.setSessionState();
-      debouncedGetChaList();
-      hasExecutedElse = true; // 设置状态标志
+    // 当网络断开时
+    if (time.value) {
+      const newTime = new Date().getTime();
+      if (newTime - time.value > 1000) {
+        console.log('haha111');
+        chatStore.setSessionState();
+        debouncedGetChaList();
+        hasExecutedElse = false; // 重置状态标志
+      }
+    } else {
+      if (!hasExecutedElse) { // 只在未执行过的情况下执行
+        chatStore.setSessionState();
+        debouncedGetChaList();
+        hasExecutedElse = true; // 设置状态标志
+      }
     }
   }
 });
+
 
 // 防抖函数
 function debounce(func, delay) {
