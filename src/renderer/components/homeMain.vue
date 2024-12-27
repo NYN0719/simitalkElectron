@@ -53,15 +53,22 @@ watch(online, () => {
   if (time) {
     const newTime = new Date().getTime();
     if (newTime - time > 1000) {
+      console.log('haha111')
       chatStore.setSessionState();
       chatStore.getChaList({
         thirdID: nowSession.value.thirdID,
         isFirst: true,
+        watchOnline: true,
       });
     }
   } else {
     chatStore.setSessionState();
-    chatStore.getChaList({ thirdID: nowSession.value.thirdID, isFirst: true });
+    console.log('haha2222')
+    chatStore.getChaList({
+      thirdID: nowSession.value.thirdID,
+      isFirst: true,
+      watchOnline: true,
+    });
   }
 });
 watch(nowSession, async (newValue, oldValue) => {

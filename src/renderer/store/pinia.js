@@ -82,20 +82,21 @@ export const useChatStore = defineStore({
           netChange = true;
           this.sessionStateSet.delete(thirdID);
         }
+        const msgTime = data.msgTime ? data.msgTime : new Date().getTime()
 
-
-        const length = this.chatList.length;
+        const params = { thirdID, netChange, msgTime, pageSize: length }
+        if (data.watchOnline) {
+          params.pageSize = this.chatList.length
+        }
         if (data.isFirst) {
           this.chatList = [];
         }
         let list = []
-        // 私聊
-        const msgTime = data.msgTime ? data.msgTime : new Date().getTime()
         if (thirdType === 0) {
           // 获取聊天记录
-          list = await getChat({ thirdID, netChange, msgTime, pageSize: length });
+          list = await getChat(params);
         } else if (thirdType === 1) {
-          list = await getGroupChat({ thirdID, netChange, msgTime, pageSize: length });
+          list = await getGroupChat(params);
         }
         console.log('list', list)
         if (list && list.length) {
