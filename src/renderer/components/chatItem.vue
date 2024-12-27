@@ -1368,7 +1368,7 @@ pre {
 }
 .chat-item-box {
   width: 100%;
-  margin-top: 12px;
+  // margin-top: 12px;
   @keyframes rotate {
     from {
       transform: rotate(0deg);
@@ -1715,7 +1715,8 @@ pre {
 
   .chat-item-right {
     flex-direction: row-reverse;
-    margin-top: 24px;
+    // margin-top: 24px;
+    padding-top:24px;
 
     .avatar {
       margin-top: 0;
