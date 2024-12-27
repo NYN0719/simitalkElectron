@@ -119,11 +119,13 @@ export const useChatStore = defineStore({
       const { thirdID, msgData, isSelf } = data;
       if (this.nowSession.thirdID === thirdID) {
         this.chatList.push(msgData);
-        this.chatList = Array.from(
-          new Map(
-            this.chatList.map((item) => [item.msgTime, item]) // 使用 msgTime 作为键
-          ).values() // 获取去重后的值
-        ).sort((a, b) => a.msgTime - b.msgTime); // 根据 msgTime 排序
+        if(data.msgBelong !==0){
+          this.chatList = Array.from(
+            new Map(
+              this.chatList.map((item) => [item.msgTime, item]) // 使用 msgTime 作为键
+            ).values() // 获取去重后的值
+          ).sort((a, b) => a.msgTime - b.msgTime); // 根据 msgTime 排序
+        }
         if (isSelf) {
           eventBus.emit("scrollToBottom");
         }

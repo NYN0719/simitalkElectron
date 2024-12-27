@@ -146,7 +146,7 @@ const sendMsg = async (chartType) => {
     chatStore.setNowGroup(nowGroup);
   }
   // chatStore.getChaList({ thirdID });
-  chatStore.chatList = [];
+  // chatStore.chatList = [];
   chatStore.getChaList({ thirdID, isFirst: true });
 };
 
