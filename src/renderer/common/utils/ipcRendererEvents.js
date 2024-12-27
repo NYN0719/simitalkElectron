@@ -91,6 +91,7 @@ function sendMessage(data) {
         targetID: data.targetID,
         disturbSetting: data.disturbSetting,
         isTop: data.isTop, //是否置顶
+        isReStart:data.isReStart, //是否重发
         // messageBody: {
         //   callNameList:JSON.stringify(data.messageBody.callNameList),
         //   callIdList:JSON.stringify(data.messageBody.callIdList),

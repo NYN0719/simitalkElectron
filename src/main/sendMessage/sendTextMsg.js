@@ -11,7 +11,7 @@ import {
   insertGroupChatToTable,
 } from "../SQLite/groupChatSQLiteManager";
 import { updateSessionToTableMain } from "../handleMessage/session";
-import { pushDataChat } from '../ipcMain/ipcMainChat'
+import { pushDataChat,updateDataChat } from '../ipcMain/ipcMainChat'
 
 async function sendTextMsg(data) {
   const userInfo = store.get(`state.userInfo`);
@@ -36,7 +36,12 @@ async function sendTextMsg(data) {
         data.targetID,
         msgData
       );
-      pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
+      if (data.isReStart) {
+        updateDataChat({...msgData, msgState: 1,thirdID: data.targetID, isSelf: true})
+      } else {
+        pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
+      }
+
     } catch (error) {
       console.error('sendTextMsg error', error)
     }
