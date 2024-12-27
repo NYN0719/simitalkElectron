@@ -646,7 +646,6 @@ const handleImageContextMenu =(event)=>{
                 :hide-on-click-modal="true"
                 @error="handleImageError"
                 @load="handleImageError"
-                @contextmenu.stop="handleImageContextMenu"
               >
                 <template #error>
                   <div class="error-icon">
@@ -889,7 +888,10 @@ const handleImageContextMenu =(event)=>{
                       >
                         <img
                           src="../assets/images/upload.png"
-                          v-if="chatItem.fileState == 2"
+                          v-if="
+                            (chatItem.fileState == 0 && percentage == 0) ||
+                            (chatItem.fileState == 2 && !fileLoading)
+                          "
                           alt=""
                           style="width: 15px; height: 15px"
                           :class="{ rotated: !chatItem.isUpload }"
@@ -898,10 +900,17 @@ const handleImageContextMenu =(event)=>{
                         <img
                           src="../assets/images/pause.png"
                           alt=""
-                          v-else
+                          v-if="
+                            chatItem.fileState == 0 &&
+                            percentage > 0 &&
+                            !fileLoading
+                          "
                           style="width: 15px; height: 15px"
                           @click.stop="pauseFile(chatItem.isUpload)"
                         />
+                        <el-icon v-if="fileLoading && percentage > 0" size="20"
+                          ><Loading
+                        /></el-icon>
                       </div>
                       <div class="icon-container" v-else>
                         <img
@@ -919,14 +928,17 @@ const handleImageContextMenu =(event)=>{
                           style="width: 15px; height: 15px"
                           @click.stop="pauseFileSync(chatItem)"
                         />
-                        <img
+                        <!-- <img
                           src="../assets/images/upload.png"
                           alt=""
                           style="width: 15px; height: 15px"
                           @click.stop="continueFileSync(chatItem)"
                           v-if="chatItem.fileState == 2 && percentage > 0"
                           class="rotated"
-                        />
+                        /> -->
+                        <el-icon v-if="fileLoading && percentage > 0" size="20"
+                          ><Loading
+                        /></el-icon>
                       </div>
                     </template>
                   </el-progress>
@@ -1074,10 +1086,10 @@ const handleImageContextMenu =(event)=>{
           <!-- 文件 -->
           <div
             class="qutedata disAc"
-            v-else-if="parsedData?.quoteData?.messageType == 5"
+            v-else-if="chatItem.quoteData?.messageType == 5"
             @click="downloadQutaData(parsedData.quoteData)"
           >
-            <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+            <p>
              <span v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"> {{
                 chatItem.quotedMsgInfo?.userNick ||
                 parsedData.quoteData?.user.name
@@ -1374,7 +1386,7 @@ pre {
 .chat-item-box {
   width: 100%;
   // margin-top: 12px;
-  padding-top: 10px;
+  padding-top: 15px;
   @keyframes rotate {
     from {
       transform: rotate(0deg);
@@ -1395,6 +1407,7 @@ pre {
     text-align: center;
     font-size: 12px;
     color: #aaa;
+    padding-bottom: 10px;
   }
 
   .chat-item-revoke {
@@ -1722,7 +1735,7 @@ pre {
   .chat-item-right {
     flex-direction: row-reverse;
     // margin-top: 24px;
-    padding-top:24px;
+    // padding-top:24px;
 
     .avatar {
       margin-top: 0;
