@@ -134,14 +134,26 @@ export const useChatStore = defineStore({
       if (this.nowSession.thirdID === thirdID) {
         for (let i = 0; i < this.chatList.length; i++) {
           const item = this.chatList[i];
-          if (item.clientMsgID === clientMsgID) {
-            // 更新 item
-            // if (msgType === 9) {
-            //   otherData.msgType = 9;
-            // }
-            Object.assign(item, otherData);
-            break;
+          // 判断是否有msgType
+          if (data.msgType !== "undefined") {
+            if (data.msgType === 9) {
+              if (item.clientMsgID === clientMsgID) {
+                Object.assign(item, otherData);
+              }
+
+              if (item.msgType === 25) {
+                if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
+                  Object.assign(item, { qutamsg: '该消息可能被删除或撤回' });
+                }
+              }
+            }
+          } else {
+            //回执消息
+            if (item.clientMsgID === clientMsgID) {
+              Object.assign(item, otherData);
+            }
           }
+
           // if(otherData.msgType === 9) {
           //   if (item.msgType === 25) {
           //     if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {

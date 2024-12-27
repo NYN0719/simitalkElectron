@@ -213,7 +213,6 @@ export const getGroupChat = async (event, { thirdID: groupID, netChange, pageSiz
   if (pageSize && netChange) {
     args.pageSize = pageSize
   }
-  console.log('args', args)
   let groupInfo = await getGroupChatFromTable(args)
   if (netChange) {
     // 将 groupInfo 的forEach 修改为for
