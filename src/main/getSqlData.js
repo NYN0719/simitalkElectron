@@ -264,7 +264,7 @@ export const getGroupChat = async (event, { thirdID: groupID, netChange, pageSiz
 
         }
       }
-      groupInfo = await getGroupChatFromTable({ groupId: groupID, pageSize, msgTime })
+      groupInfo = await getGroupChatFromTable(args)
     }
     // 将 groupInfo 的forEach 改为 for
     for (let i = 0; i < groupInfo.length; i++) {
