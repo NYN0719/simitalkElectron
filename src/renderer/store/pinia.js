@@ -134,63 +134,21 @@ export const useChatStore = defineStore({
       if (this.nowSession.thirdID === thirdID) {
         for (let i = 0; i < this.chatList.length; i++) {
           const item = this.chatList[i];
-          // 判断是否有msgType
-          if (data.msgType !== "undefined") {
-            if (data.msgType === 9) {
-              if (item.clientMsgID === clientMsgID) {
-                Object.assign(item, otherData);
-              }
-
-              if (item.msgType === 25) {
-                if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
-                  Object.assign(item, { qutamsg: '该消息可能被删除或撤回' });
-                }
-              }
+          //引用的消息
+          if (item.msgType === 25 && data.msgType === 9) {
+            if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
+              Object.assign(item, { qutamsg: '该消息可能被删除或撤回' });
+            }
+          } else if (item.msgType === 25) {
+            if (item.clientMsgID === clientMsgID) {
+              Object.assign(item, otherData);
             }
           } else {
-            //回执消息
             if (item.clientMsgID === clientMsgID) {
               Object.assign(item, otherData);
             }
           }
-
-          // if(otherData.msgType === 9) {
-          //   if (item.msgType === 25) {
-          //     if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
-          //       Object.assign(item, {qutamsg: '该消息已被撤回'});
-          //     }
-          //   }
-          // }
-
-
-          // if (msgType === 9) {
-          //   console.log(33333)
-          //   if (item.msgType === 25) {
-          //     console.log(4444)
-          //     if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
-          //       // 更新引用的消息信息
-          //       Object.assign(item.quotedMsgInfo, otherData);
-          //     }
-          //   }
-          //   break;
-          // }
-
-          // if (item.msgType === 25) {
-          //   console.log('item.quotedMsgInfo', item.quotedMsgInfo)
-          //   if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
-          //     // 更新引用的消息信息
-          //     Object.assign(item.quotedMsgInfo, otherData);
-          //   }
-          // }
-          // if (item.msgType === 9) {
-          //   if (item.recommendInfo.clientMsgID === clientMsgID) {
-          //     Object.assign(item.recommendInfo, otherData)
-          //   }
-          // }
-
         }
-
-
       }
       console.log('this.chatList', this.chatList)
       console.log('执行结束')
