@@ -66,7 +66,11 @@ async function sendImageMsg(data) {
 
     sendMsg(socketMsg)
   }
-  // updateDataChatSelf({ thirdID: data.targetID, msgData: { msgContent: msgContentString } })
+  updateDataChat({
+    thirdID: data.targetID,
+    clientMsgID: data.messageBody.clientMessageId,
+    msgContent: msgContentString, ...msgContent
+  })
 }
 
 async function insertImageChat(data) {
@@ -188,7 +192,7 @@ function getImageMsg(data) {
   } else if (data.chartType === 1) {
     socketMsg.groupId = data.targetID
   }
-
+  console.log('socketMsg', socketMsg)
   return socketMsg
 }
 
