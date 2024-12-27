@@ -1369,7 +1369,7 @@ pre {
 }
 .chat-item-box {
   width: 100%;
-  // margin-top: 12px;
+  margin-top: 12px;
   @keyframes rotate {
     from {
       transform: rotate(0deg);
@@ -1401,6 +1401,7 @@ pre {
       font-size: 14px;
       color: #aaa;
       line-height: 36px;
+      padding: 10px 0;
 
       span {
         color: #3d8af5;
