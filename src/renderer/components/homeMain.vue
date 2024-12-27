@@ -24,7 +24,6 @@ import {
 } from "@/common/utils/ipcRendererEvents.js";
 import useBlack from "@/hook/useBlack";
 import { useOnline } from "@vueuse/core";
-import { fa } from "element-plus/es/locale/index.mjs";
 const online = useOnline();
 const chatStore = useChatStore();
 const { addblack } = useBlack();
@@ -55,15 +54,18 @@ watch(online, () => {
     const newTime = new Date().getTime();
     if (newTime - time > 1000) {
       chatStore.setSessionState();
-      chatStore.getChaList({ thirdID: nowSession.value.thirdID });
+      chatStore.getChaList({
+        thirdID: nowSession.value.thirdID,
+        isFirst: true,
+      });
     }
   } else {
     chatStore.setSessionState();
-    chatStore.getChaList({ thirdID: nowSession.value.thirdID });
+    chatStore.getChaList({ thirdID: nowSession.value.thirdID, isFirst: true });
   }
 });
 watch(nowSession, async (newValue, oldValue) => {
-  moredrawer.value = false
+  moredrawer.value = false;
   forwardSessionContent.value = {};
   if (JSON.stringify(newValue) === "{}") {
     return false;

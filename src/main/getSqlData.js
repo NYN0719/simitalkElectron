@@ -98,10 +98,14 @@ export async function modifyChatItem(item, nowSession) {
 }
 
 //所有单聊的数据都在这里处理
-export const getChat = async (event, { thirdID: friendID, netChange, msgTime }) => {
+export const getChat = async (event, { thirdID: friendID, netChange, msgTime, pageSize }) => {
   try {
     // 获取好友的所有聊天记录
-    const data = await getChatFromTable({ friendID, msgTime }) //获取当前会话数据
+    const args = { friendID, msgTime }
+    if (pageSize) {
+      args.pageSize = pageSize
+    }
+    const data = await getChatFromTable(args) //获取当前会话数据
     const nowSession = await getSessionByThirIdFromTable(friendID)
     if (netChange) {
       for (let i = 0; i < data.length; i++) {
@@ -115,6 +119,17 @@ export const getChat = async (event, { thirdID: friendID, netChange, msgTime }) 
             parsedContent.fileState = 2;
             item.msgContent = JSON.stringify(parsedContent)
             // 暂停上传
+            const fileSliceUploader = fileSliceUploaderMap.get(clientMsgID);
+            if (fileSliceUploader) {
+              fileSliceUploader.cancelOrPause();
+              fileSliceUploaderMap.delete(clientMsgID);
+            }
+            // 暂停下载
+            const fileSliceDownloader = fileSliceDownloaderMap.get(clientMsgID);
+            if (fileSliceDownloader) {
+              fileSliceDownloader.cancelOrPause({ ...item, thirdID: groupID, thirdType: 1 });
+              fileSliceDownloader.delete(clientMsgID);
+            }
           }
           updateChatToTable(friendID, item)
         }
@@ -194,7 +209,11 @@ export async function modifyGroupItem(item, nowSession) {
 
 export const getGroupChat = async (event, { thirdID: groupID, netChange, pageSize, msgTime }) => {
   // 获取信息
-  let groupInfo = await getGroupChatFromTable({ groupId: groupID, pageSize, msgTime })
+  const args = { groupId: groupID, pageSize, msgTime }
+  if (pageSize) {
+    args.pageSize = pageSize
+  }
+  let groupInfo = await getGroupChatFromTable(args)
   if (netChange) {
     // 将 groupInfo 的forEach 修改为for
     for (let i = 0; i < groupInfo.length; i++) {
@@ -209,17 +228,17 @@ export const getGroupChat = async (event, { thirdID: groupID, netChange, pageSiz
           parsedContent.fileState = 2;
           item.msgContent = JSON.stringify(parsedContent)
           // 暂停上传
-          // const fileSliceUploader = fileSliceUploaderMap.get(clientMsgID);
-          // if (fileSliceUploader) {
-          //   fileSliceUploader.cancelOrPause();
-          //   fileSliceUploaderMap.delete(clientMsgID);
-          // }
+          const fileSliceUploader = fileSliceUploaderMap.get(clientMsgID);
+          if (fileSliceUploader) {
+            fileSliceUploader.cancelOrPause();
+            fileSliceUploaderMap.delete(clientMsgID);
+          }
           // 暂停下载
-          // const fileSliceDownloader = fileSliceDownloaderMap.get(clientMsgID);
-          // if (fileSliceDownloader) {
-          //   fileSliceDownloader.cancelOrPause({ ...item, thirdID: groupID, thirdType: 1 });
-          //   fileSliceDownloader.delete(clientMsgID);
-          // }
+          const fileSliceDownloader = fileSliceDownloaderMap.get(clientMsgID);
+          if (fileSliceDownloader) {
+            fileSliceDownloader.cancelOrPause({ ...item, thirdID: groupID, thirdType: 1 });
+            fileSliceDownloader.delete(clientMsgID);
+          }
         }
         updateGroupChatToTable(groupID, { msgState: 3, clientMsgID: item.clientMsgID })
       }

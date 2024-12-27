@@ -75,24 +75,29 @@ export const useChatStore = defineStore({
     },
     async getChaList(data) {
       const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
-      if (data.isFirst) {
-        this.chatList = [];
-      }
+
       if (data.thirdID === thirdID) {
         let netChange = false;
         if (this.sessionStateSet.has(thirdID)) {
           netChange = true;
           this.sessionStateSet.delete(thirdID);
         }
+
+
+        const length = this.chatList.length;
+        if (data.isFirst) {
+          this.chatList = [];
+        }
         let list = []
         // 私聊
         const msgTime = data.msgTime ? data.msgTime : new Date().getTime()
         if (thirdType === 0) {
           // 获取聊天记录
-          list = await getChat({ thirdID, netChange, msgTime });
+          list = await getChat({ thirdID, netChange, msgTime, pageSize: length });
         } else if (thirdType === 1) {
-          list = await getGroupChat({ thirdID, netChange, msgTime });
+          list = await getGroupChat({ thirdID, netChange, msgTime, pageSize: length });
         }
+        console.log('list', list)
         if (list && list.length) {
           this.chatList = [...list, ...this.chatList];
           if (data.isFirst) {
@@ -104,7 +109,6 @@ export const useChatStore = defineStore({
       }
     },
     clearChatList(data) {
-      console.log('pinia clearChatList', data)
       const { thirdID, thirdType } = this.nowSession;
       if (data.thirdID == thirdID) {
         this.chatList = [];
@@ -124,11 +128,9 @@ export const useChatStore = defineStore({
     },
     updateDataChat(data) {
       console.log('pinia updateDataChat', data);
-      console.log('this.chatList', this.chatList)
       const { thirdID, clientMsgID, ...otherData } = data;
       console.log('otherData', otherData)
       if (this.nowSession.thirdID === thirdID) {
-        console.log(11111)
         for (let i = 0; i < this.chatList.length; i++) {
           const item = this.chatList[i];
           if (item.clientMsgID === clientMsgID) {
@@ -177,6 +179,7 @@ export const useChatStore = defineStore({
 
 
       }
+      console.log('this.chatList', this.chatList)
       console.log('执行结束')
     },
     deleteDataChat(data) {

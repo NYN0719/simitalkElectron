@@ -30,10 +30,11 @@ async function handleQuoteMessage(msgItem) {
     try {
       await insertChatToTable(msgItem.clientTableId, msgData)
       pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
-      callback()
+
     } catch (error) {
       console.error('handleQuoteMessage insertChatToTable', error)
     }
+    callback()
   } else if (msgItem.chartType === 1) {
     //chartType=1 群聊
     msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
@@ -41,11 +42,10 @@ async function handleQuoteMessage(msgItem) {
       await insertGroupChatToTable(msgItem.groupId, msgData)
       // notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
       pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
-
-      callback()
     } catch (error) {
       console.error('handleQuoteMessage insertGroupChatToTable error', error)
     }
+    callback()
   }
 
   function callback() {
