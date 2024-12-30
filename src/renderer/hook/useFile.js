@@ -101,9 +101,9 @@ export default function useFile() {
     };
   
     // 检查文件大小
-    if (fileInfo.size > 500 * 1024 * 1024) {
-      ElMessage.error("文件大小超过500MB，请重新选择！");
-      console.log('文件大小超过500MB，请重新选择！');
+    if (fileInfo.size > 600 * 1024 * 1024) {
+      ElMessage.error("文件大小超过600MB，请重新选择！");
+      console.log('文件大小超过600MB，请重新选择！');
     } else {
       // 展开发送文件框
       sendFileVisible.value = true;
