@@ -64,6 +64,7 @@ const getHeader = (args, type) => {
 
     const appVersion = store.get(`appVersion`)
     headers['App-Version'] = appVersion ? appVersion : '2.5'
+    headers['App-Type'] = 'pc'
   }
 
   return headers
