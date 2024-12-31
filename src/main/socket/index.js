@@ -10,6 +10,7 @@ import {
 import { sendRefreshToken, notifyRenderer } from '../ipcMainEvents'
 import changeMsgState from '../handleMessage/changeMsgState'
 import MessageQueue from './messageQueue'
+import { timePanelSharedProps } from 'element-plus/es/components/time-picker/src/props/shared.mjs'
 const WebSocket = require('ws')
 
 const url = import.meta.env.VITE_SOCKET_URL
@@ -46,6 +47,7 @@ function refreshToken(time) {
 }
 
 function createWebSocket(event, config) {
+	accident = true
 	// 创建一个WebSocket实例
 	// console.log('+++ws+++', ws.readyState)
 	ws = new WebSocket(wsUrl, config)
