@@ -3,7 +3,10 @@ import { store } from '../ele-store'
 import { getRequestString, getHeader } from '../utils'
 import { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, telMessage } from '../handleMessage'
 import { OBJECTTYPE } from '../constant'
-import { getHistoryChatResult } from "../ipcMain/ipcMainChat"
+import {
+	getHistoryChatResult,
+	getAllHistoryChatResult
+} from "../ipcMain/ipcMainChat"
 import { sendRefreshToken, notifyRenderer } from '../ipcMainEvents'
 import changeMsgState from '../handleMessage/changeMsgState'
 import MessageQueue from './messageQueue'
@@ -102,7 +105,7 @@ function heartbeat() {
 	}, 10000)
 }
 
-function getOnlineHistroyMessageList({ sortType = 'all', listCount = histroyListCount }) {
+function getOnlineHistroyMessageList({ listCount = histroyListCount }) {
 	const data = {
 		objectType: 5,
 		userId: store.get(`state.userInfo.id`),
@@ -193,6 +196,7 @@ async function handleMessage(messageString) {
 				await handleFirendMessage(messageString.unreadFriendList, true)
 			}
 			if (messageString.sortType === 'all') {
+				getAllHistoryChatResult()
 
 			} else if (messageString.sortType === 'desc') {
 				getHistoryChatResult()

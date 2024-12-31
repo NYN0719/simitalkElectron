@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-27 12:03:17
- * @LastEditTime: 2024-12-31 11:30:45
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2024-12-31 16:19:50
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
  */
@@ -193,3 +193,11 @@ export async function updateDataChat({ thirdID, ...msgData }) {
 export function getHistoryChatResult() {
     myWindow.webContents.send(`getHistoryChatResult`)
 }
+
+
+export function  getAllHistoryChatResult() {
+    myWindow.webContents.send(`getAllHistoryChatResult`)
+    //重新加载当前聊天室数据
+    myWindow.webContents.send(`reloadCurrentChatRoomData`)
+}
+ 

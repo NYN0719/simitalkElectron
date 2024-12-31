@@ -4,20 +4,27 @@ import { useAsyncData } from '@/api'
 import router from '@/router'
 import { getSessionList } from '@/common/utils/ipcRendererEvents'
 import { getFriendReq } from '@/api/addressBook'
+import {getAllHistoryChat} from "@/common/utils/ipcRender/ipcRenderChat"
 const { ipcRenderer } = window.electron
 // 在获取用户信息之后做的初始化操作
-function init(id) {
+async function init(id) {
   //1.连接数据库
   ipcRenderer.send('initDB', id)
   //2.连接socket
   connectSocket()
-  //3.获取好友列表和群列表
-  getFriendListAndGroupList()
+  //3.获取好友列表和群列表 
+  await getFriendListAndGroupList()
+
+  await getAllHistoryChat()
   //4.获取好友请求
   getFriendReq()
   //5. 获取sessionList
   getSessionList()
+  router.push({ name: 'home', replace: true })
 }
+
+
+
 
 
 const connectSocket = async () => {
@@ -37,7 +44,6 @@ const getFriendListAndGroupList = async () => {
   ipcRenderer.send('createGroupTables', groupGroupListObj?.content.data)
   setState(groupGroupListObj?.content.data, 'groupList')
   setState(userFiendListObj?.content.data, 'fiendList')
-  router.push({ name: 'home', replace: true })
 }
 export default init
 

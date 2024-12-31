@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:40:45
- * @LastEditTime: 2024-12-31 10:17:21
+ * @LastEditTime: 2024-12-31 16:31:51
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender/ipcRenderChat.js
@@ -74,6 +74,33 @@ export function getHistoryChat(data) {
     });
 }
 
+export function getAllHistoryChat(data) {
+    return new Promise((resolve, reject) => {
+        const listener = (event, result) => {
+            // 移除事件监听器
+            ipcRenderer.removeListener("getAllHistoryChatResult", listener);
+            resolve();
+        };
+
+        // 添加事件监听器
+        ipcRenderer.on("getAllHistoryChatResult", listener);
+
+        // 你可以在这里添加错误处理逻辑，例如超时或其他条件
+        // 例如，如果在一定时间内没有收到响应，可以调用 reject
+    });
+}
+
+
+ipcRenderer.on('reloadCurrentChatRoomData',async (event, data) => {
+    const chatStore = useChatStore();
+    //获取当前会话
+    const nowSession = chatStore.nowSession
+    console.log("当前会话",nowSession)
+    if(nowSession && nowSession.thirdID){
+        chatStore.getChaList({ thirdID: nowSession.thirdID ,isFirst:true});
+    }
+})
+
 ipcRenderer.on("renderChatPage", async (event, data) => {
     const chatStore = useChatStore();
     chatStore.getChaList({ thirdID: data.targetID });
@@ -103,6 +130,7 @@ ipcRenderer.on('deleteDataChat', async (event, data) => {
     const chatStore = useChatStore();
     chatStore.deleteDataChat(data)
 })
+
 
 
 
