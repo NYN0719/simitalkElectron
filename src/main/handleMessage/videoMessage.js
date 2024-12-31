@@ -5,11 +5,11 @@ import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
 import path from 'path';
-import {pushDataChat} from '../ipcMain/ipcMainChat'
+import { pushDataChat } from '../ipcMain/ipcMainChat'
 
 
 
-async function handleVideoMessage(msgItem) {
+async function handleVideoMessage(msgItem, isHistory) {
 	const global = await getState()
 	const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
 
@@ -55,18 +55,18 @@ async function handleVideoMessage(msgItem) {
 		try {
 			await insertChatToTable(msgItem.clientTableId, msgData)
 			//入库成功 渲染页面
-			// notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
-			pushDataChat({
-				thirdID: msgItem.clientTableId,
-				thirdType: msgItem.chartType,
-				msgData
-			})
-			callback()
+			if (!isHistory) {
+				pushDataChat({
+					thirdID: msgItem.clientTableId,
+					thirdType: msgItem.chartType,
+					msgData
+				})
+			}
+
 		} catch (error) {
 			console.error('handleVideoMessage insertChatToTable error', error)
 		}
-
-
+		callback()
 	} else if (msgItem.chartType === 1) {
 		//chartType=1 群聊
 		const msgData = {
@@ -98,16 +98,18 @@ async function handleVideoMessage(msgItem) {
 		try {
 			await insertGroupChatToTable(msgItem.groupId, msgData)
 			//入库成功 渲染页面
-			// notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
-			pushDataChat({
-				thirdID: msgItem.groupId,
-				thirdType: msgItem.chartType,
-				msgData
-			})
-			callback()
+			if (!isHistory) {
+				pushDataChat({
+					thirdID: msgItem.groupId,
+					thirdType: msgItem.chartType,
+					msgData
+				})
+			}
+
 		} catch (error) {
 			console.error('handleVideoMessage insertGroupChatToTable', error)
 		}
+		callback()
 	}
 
 	function callback() {

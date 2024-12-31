@@ -5,9 +5,9 @@ import { handleReadCallback } from '../socket/readCallback'
 import { downloadFile } from '../utils'
 import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
-import {pushDataChat} from '../ipcMain/ipcMainChat'
+import { pushDataChat } from '../ipcMain/ipcMainChat'
 
-async function handleImageMessage(msgItem) {
+async function handleImageMessage(msgItem, isHistory) {
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
 
@@ -43,14 +43,17 @@ async function handleImageMessage(msgItem) {
     }
     try {
       await insertChatToTable(msgItem.clientTableId, msgData)
-      pushDataChat({
-        thirdID: msgItem.clientTableId,
-        thirdType: msgItem.chartType,
-        msgData
-      })
+      if (!isHistory) {
+        pushDataChat({
+          thirdID: msgItem.clientTableId,
+          thirdType: msgItem.chartType,
+          msgData
+        })
+      }
+
 
     } catch (error) {
-      console.error('handleImageMessage insertChatToTable error', error)
+      console.error(`handleImageMessage insertChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
     }
     callback(msgItem)
   } else if (msgItem.chartType === 1) {
@@ -78,15 +81,15 @@ async function handleImageMessage(msgItem) {
     try {
       await insertGroupChatToTable(msgItem.groupId, msgData)
       //入库成功 渲染页面
-      pushDataChat({
-        thirdID: msgItem.groupId,
-        thirdType: msgItem.chartType,
-        msgData
-      })
-      // notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
-
+      if (!isHistory) {
+        pushDataChat({
+          thirdID: msgItem.groupId,
+          thirdType: msgItem.chartType,
+          msgData
+        })
+      }
     } catch (error) {
-      console.error('handleImageMessage insertGroupChatToTable error', error)
+      console.error(`handleImageMessage insertGroupChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
     }
     callback(msgItem)
   }

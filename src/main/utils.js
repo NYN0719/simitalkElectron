@@ -48,6 +48,7 @@ function generateSignature(params, token, timestamp) {
     paramString += `${token}&`
   }
   paramString += `${timestamp}&${key}`
+  console.log('paramString',paramString)
   return md5(paramString)
 }
 

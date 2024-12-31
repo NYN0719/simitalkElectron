@@ -1,7 +1,7 @@
 import { handleTextMessage } from './textMsg'
 import { handleImageMessage } from './imageMsg'
 import { handleFileMessage } from './fileMsg'
-import { handleRevokeMessage  } from './revokeMsg'
+import { handleRevokeMessage } from './revokeMsg'
 import { handleVoiceMessage } from './voiceMessage'
 import { handCardMessage } from './cardMessage'
 import { handArticleMessage } from './articleMessage'
@@ -71,7 +71,7 @@ async function handleFirendMessage(unreadList) {
  * @param {Array} unreadList 一个包含群组未读消息对象的数组。每个对象包含群组ID和消息列表。
  * 不返回任何内容，即没有返回值。
  */
-async function handleGroupMessage(unreadList) {
+async function handleGroupMessage(unreadList, isHistory) {
   if (!unreadList && unreadList.length === 0) {
     return
   }
@@ -97,7 +97,7 @@ async function handleGroupMessage(unreadList) {
       const promises = element.chartList.map(item => {
         item.chartType = 1
         item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
-        return identifyMessageType(item)
+        return identifyMessageType(item, isHistory)
       })
       await Promise.all(promises)
       await unreadSetSession(element.chartList)
@@ -141,7 +141,7 @@ async function handleChatMessage(chatObj) {
     await identifyMessageType(chatObj)
 
     if (chatObj.messageType != MESSAGETYPE.NEWFRIEND) {
-      const setSessionObj = await setSession(chatObj)
+      await setSession(chatObj)
     }
   }
 
@@ -171,7 +171,7 @@ async function telMessage(chatObj) {
     await identifyMessageType(chatObj)
     if (chatObj.messageType != MESSAGETYPE.NEWFRIEND) {
       chatObj.friendUserId = chatObj.userBody.userId;
-      const setSessionObj = await setSession(chatObj)
+      await setSession(chatObj)
     }
   }
 }
@@ -197,73 +197,73 @@ async function handleChatRevokeMessage(chatObj) {
  * @param {Object} item - 消息对象，包含消息类型和消息内容。
  * @returns {Promise<void>} 不返回任何内容。
  */
-async function identifyMessageType(item) {
+async function identifyMessageType(item, isHistory) {
   switch (item.messageType) {
     case MESSAGETYPE.TEXT:
-      await handleTextMessage(item)
+      await handleTextMessage(item, isHistory)
       break
     case MESSAGETYPE.IMAGE:
-      await handleImageMessage(item)
+      await handleImageMessage(item, isHistory)
       break
     case MESSAGETYPE.VOICE:
-      await handleVoiceMessage(item)
+      await handleVoiceMessage(item, isHistory)
       break
     case MESSAGETYPE.RED_PACKET:
-      callback(item)
+      callback(item, isHistory)
       break
     case MESSAGETYPE.FILE:
-      handleFileMessage(item)
+      await handleFileMessage(item, isHistory)
       break
     case MESSAGETYPE.REVOKE:
-      await handleRevokeMessage(item)
+      await handleRevokeMessage(item, isHistory)
       break
     case MESSAGETYPE.GROUPANNOUNCEMENT:
-      await handleGroupAnnouncementMessage(item)
+      await handleGroupAnnouncementMessage(item, isHistory)
       break
     case MESSAGETYPE.ADDGROUP:
-      callback(item)
+      callback(item, isHistory)
       break
     case MESSAGETYPE.CARD:
       //名片
-      handCardMessage(item)
+      await handCardMessage(item, isHistory)
       break
     case MESSAGETYPE.ARTICLE:
-      handArticleMessage(item)
+      await handArticleMessage(item, isHistory)
       break
     case MESSAGETYPE.VIDEO:
-      handleVideoMessage(item)
+      await handleVideoMessage(item, isHistory)
       break
     case MESSAGETYPE.EXITGROUP:
-      callback(item)
+      callback(item, isHistory)
       break
     case MESSAGETYPE.NEWFRIEND:
       //新朋友 告诉渲染进程做相应处理
       notifyRenderer('send-friend-request', {})
-      callback(item)
+      callback(item, isHistory)
       break
     case MESSAGETYPE.QUOTE:
       //引用消息
-      handleQuoteMessage(item)
+      await handleQuoteMessage(item, isHistory)
       break
     // 电话消息
     case 18:
-      handleTelMessage(item)
+      await handleTelMessage(item, isHistory)
       break
     // 电话消息
     case 14:
-      handleTelMessage(item)
+      handleTelMessage(item, isHistory)
       break
     // 合并消息
     case 30:
-      handleHeBingMessage(item)
+      await handleHeBingMessage(item, isHistory)
       break
 
     case MESSAGETYPE.CHANGEDGROUPNAME:
       //群聊名称修改
-      handleChangeChatGroupName(item)
+      await handleChangeChatGroupName(item, isHistory)
       break
     default:
-      callback(item)
+      callback(item, isHistory)
       console.log(`identifyMessageType switch default:${item.messageType}`)
   }
 }
@@ -282,7 +282,7 @@ async function unreadSetSession(chartList) {
       return max;
     }
   }, chartList[0]);
-  const setSessionObj = await setSession(maxMsg, chartList.length)
+  await setSession(maxMsg, chartList.length)
   // if (maxMsg.messageType !== 9) {
   //   //会话表插入数据p
   // } else if (maxMsg.messageType === 9) {

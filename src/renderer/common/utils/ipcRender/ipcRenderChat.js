@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:40:45
- * @LastEditTime: 2024-12-26 17:37:36
+ * @LastEditTime: 2024-12-31 10:17:21
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender/ipcRenderChat.js
@@ -50,6 +50,30 @@ export function insertChatSync(data) {
 }
 
 
+
+//获取历史消息
+export function getHistoryChat(data) {
+    return new Promise((resolve, reject) => {
+        // 先调用 invoke
+        ipcRenderer.invoke("getHistoryChat", data)
+            .then(() => {
+                // 监听结果
+                const listener = (event, result) => {
+                    // 处理结果并解析 Promise
+                    resolve(result);
+                    // 移除事件监听器
+                    ipcRenderer.removeListener('getHistoryChatResult', listener);
+                };
+                // 添加事件监听器
+                ipcRenderer.on('getHistoryChatResult', listener);
+            })
+            .catch((error) => {
+                // 处理 invoke 的错误
+                reject(error);
+            });
+    });
+}
+
 ipcRenderer.on("renderChatPage", async (event, data) => {
     const chatStore = useChatStore();
     chatStore.getChaList({ thirdID: data.targetID });
@@ -79,6 +103,9 @@ ipcRenderer.on('deleteDataChat', async (event, data) => {
     const chatStore = useChatStore();
     chatStore.deleteDataChat(data)
 })
+
+
+
 
 
 

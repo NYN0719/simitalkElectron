@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-27 12:03:17
- * @LastEditTime: 2024-12-25 14:05:22
- * @LastEditors: localhost
+ * @LastEditTime: 2024-12-31 11:30:45
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
  */
@@ -17,7 +17,17 @@ import { getGroupUserByGroupIdAndUserIdFromTable } from "../SQLite/groupUserMana
 import { getDataFromTable } from "../utils/index"
 import { getState, store } from '../ele-store'
 import { notifyRendererSession } from '../handleMessage/session'
+import { getHistoryMessageList } from "../socket/index"
+import { myWindow } from '../index'
 
+
+
+
+
+
+ipcMain.handle('getHistoryChat', async (event, arg) => {
+    getHistoryMessageList(arg)
+})
 
 /*
  * 获取单聊信息
@@ -111,7 +121,6 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
                     } catch (error) {
 
                     }
-                    console.log('--data---', data)
                     msgData.quotedMsgInfo = data;
                 }
             } else {
@@ -180,3 +189,7 @@ export async function updateDataChat({ thirdID, ...msgData }) {
     notifyRenderer("updateDataChat", { thirdID, ...msgData });
 }
 
+
+export function getHistoryChatResult() {
+    myWindow.webContents.send(`getHistoryChatResult`)
+}

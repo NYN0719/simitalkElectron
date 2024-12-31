@@ -5,7 +5,7 @@ import { getState } from '../ele-store'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 
 
-async function handCardMessage(msgItem) {
+async function handCardMessage(msgItem, isHistory) {
 	const global = await getState()
 	const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
 	if (msgItem.chartType === 0) {
@@ -30,9 +30,11 @@ async function handCardMessage(msgItem) {
 		//插入好友消息
 		try {
 			await insertChatToTable(msgItem.clientTableId, msgData)
-			pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
+			if (!isHistory) {
+				pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
+			}
 		} catch (error) {
-			console.error('handCardMessage  insertChatToTable error', error)
+			console.error(`handCardMessage  insertChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
 		}
 		callback()
 	} else if (msgItem.chartType === 1) {
@@ -58,9 +60,12 @@ async function handCardMessage(msgItem) {
 		try {
 			await insertGroupChatToTable(msgItem.groupId, msgData)
 			//入库成功 渲染页面
-			pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
+			if (!isHistory) {
+				pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
+
+			}
 		} catch (error) {
-			console.error("handCardMessage insertGroupChatToTable error", error)
+			console.error(`handCardMessage insertGroupChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
 		}
 		callback()
 	}

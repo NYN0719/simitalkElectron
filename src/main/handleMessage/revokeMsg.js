@@ -7,7 +7,7 @@ import { getState } from '../ele-store'
 import { updateDataChat } from '../ipcMain/ipcMainChat'
 
 
-async function handleRevokeMessage(msgItem) {
+async function handleRevokeMessage(msgItem, isHistory) {
   const global = await getState()
   if (msgItem.chartType === 0) {
     //获取到的消息体单聊
@@ -54,14 +54,15 @@ async function handleRevokeMessage(msgItem) {
     }
     try {
       await insertOrReplaceChatToTable(targetId, msgData)
-      updateDataChat({
-        thirdID: msgItem.clientTableId,
-        thirdType: msgItem.chartType,
-        ...msgData
-      })
-
+      if (!isHistory) {
+        updateDataChat({
+          thirdID: msgItem.clientTableId,
+          thirdType: msgItem.chartType,
+          ...msgData
+        })
+      }
     } catch (error) {
-      console.error('handleRevokeMessage error', error)
+      console.error(`handleRevokeMessage error clientMsgID:${msgData.clientMsgID}`, error)
     }
     callback()
   } else if (msgItem.chartType === 1) {
@@ -109,11 +110,14 @@ async function handleRevokeMessage(msgItem) {
     }
     try {
       await insertOrReplaceGruopChatToTable(targetId, msgData)
-      updateDataChat({
-        thirdID: targetId,
-        thirdType: msgItem.chartType,
-        ...msgData
-      })
+      if (!isHistory) {
+        updateDataChat({
+          thirdID: targetId,
+          thirdType: msgItem.chartType,
+          ...msgData
+        })
+      }
+
     } catch (error) {
       console.error('insertOrReplaceGruopChatToTable error', error)
     }

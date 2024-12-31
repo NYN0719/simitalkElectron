@@ -1,7 +1,8 @@
 // store.js
 import { defineStore } from "pinia";
-import { getChat, getGroupChat } from "@/common/utils/ipcRender/ipcRenderChat";
+import { getChat, getGroupChat,getHistoryChat } from "@/common/utils/ipcRender/ipcRenderChat";
 import eventBus from "@/common/utils/eventBus";
+
 
 export const useChatStore = defineStore({
   id: "SimiTalk",
@@ -74,7 +75,6 @@ export const useChatStore = defineStore({
     },
     async getChaList(data) {
       const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
-
       if (data.thirdID === thirdID) {
         let netChange = false;
         if (this.sessionStateSet.has(thirdID)) {
@@ -82,7 +82,10 @@ export const useChatStore = defineStore({
           this.sessionStateSet.delete(thirdID);
         }
         const msgTime = data.msgTime ? data.msgTime : new Date().getTime();
-
+        //获取历史消息
+        if(!data.isFirst){
+          await getHistoryChat({msgTime,thirdID,thirdType})
+        }
         const params = { thirdID, netChange, msgTime, pageSize: length };
         if (data.watchOnline) {
           params.pageSize = this.chatList.length;

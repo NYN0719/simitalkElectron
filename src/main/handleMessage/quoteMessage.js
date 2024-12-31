@@ -7,7 +7,7 @@ import { getState } from '../ele-store'
 import {pushDataChat} from '../ipcMain/ipcMainChat'
 
 
-async function handleQuoteMessage(msgItem) {
+async function handleQuoteMessage(msgItem,isHistory) {
   // console.log('quoteMessage msgItem', JSON.stringify(msgItem))
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
@@ -29,7 +29,10 @@ async function handleQuoteMessage(msgItem) {
     //插入好友消息
     try {
       await insertChatToTable(msgItem.clientTableId, msgData)
-      pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
+      if(!isHistory){
+        pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
+
+      }
 
     } catch (error) {
       console.error('handleQuoteMessage insertChatToTable', error)
@@ -41,7 +44,9 @@ async function handleQuoteMessage(msgItem) {
     try {
       await insertGroupChatToTable(msgItem.groupId, msgData)
       // notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
-      pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
+      if(!isHistory){
+        pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
+      }
     } catch (error) {
       console.error('handleQuoteMessage insertGroupChatToTable error', error)
     }

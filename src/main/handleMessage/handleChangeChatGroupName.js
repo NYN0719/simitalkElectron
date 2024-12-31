@@ -29,7 +29,7 @@ export default async function handleChangeChatGroupName(msgItem) {
             //   notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
             callback()
         } catch (error) {
-            console.error('handleChangeChatGroupName insertChatToTable error', error)
+            console.error(`handleChangeChatGroupName insertChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
         }
 
     } else if (msgItem.chartType === 1) {
@@ -42,7 +42,7 @@ export default async function handleChangeChatGroupName(msgItem) {
             //   notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
             callback()
         } catch (error) {
-            console.error('handleChangeChatGroupName insertGroupChatToTable', error)
+            console.error(`handleChangeChatGroupName insertGroupChatToTable clientMsgID:${msgData.clientMsgID}`, error)
         }
     }
 

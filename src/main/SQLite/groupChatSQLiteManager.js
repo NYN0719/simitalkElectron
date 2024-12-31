@@ -1,5 +1,11 @@
 import {
-  createTable, insertDataToTable, getDataFromTable, deleteDataFromTable, updateDataInTable, selectTable, clearTable,
+  createTable,
+  insertDataToTable,
+  getDataFromTable,
+  deleteDataFromTable,
+  updateDataInTable,
+  selectTable,
+  clearTable,
   getLastItemFromTable,
   insertOrReplaceToTable,
   getGroupInfoTable,

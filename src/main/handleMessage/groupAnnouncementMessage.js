@@ -1,9 +1,9 @@
 import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
-import {pushDataChat} from '../ipcMain/ipcMainChat'
+import { pushDataChat } from '../ipcMain/ipcMainChat'
 
-async function handleGroupAnnouncementMessage(msgItem) {
+async function handleGroupAnnouncementMessage(msgItem, isHistory) {
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
   let msgData = {
@@ -23,10 +23,12 @@ async function handleGroupAnnouncementMessage(msgItem) {
     msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     try {
       await insertGroupChatToTable(msgItem.groupId, msgData)
-      pushDataChat({ thirdID: msgItem.groupId, msgData, thirdType: msgItem.chartType })
- 
+      if (!isHistory) {
+        pushDataChat({ thirdID: msgItem.groupId, msgData, thirdType: msgItem.chartType })
+      }
+
     } catch (error) {
-      console.error('handleGroupAnnouncementMessage insertGroupChatToTable error', error)
+      console.error(`handleGroupAnnouncementMessage insertGroupChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
     }
     callback()
   }
@@ -37,7 +39,6 @@ async function handleGroupAnnouncementMessage(msgItem) {
       chartType: msgItem.chartType,
       messageId: msgItem.messageBody.messageId,
     }
-    console.log('callback==reData==>', reData)
     handleReadCallback(reData)
   }
 }

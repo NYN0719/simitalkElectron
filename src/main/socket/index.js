@@ -3,10 +3,10 @@ import { store } from '../ele-store'
 import { getRequestString, getHeader } from '../utils'
 import { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, telMessage } from '../handleMessage'
 import { OBJECTTYPE } from '../constant'
+import { getHistoryChatResult } from "../ipcMain/ipcMainChat"
 import { sendRefreshToken, notifyRenderer } from '../ipcMainEvents'
 import changeMsgState from '../handleMessage/changeMsgState'
 import MessageQueue from './messageQueue'
-import {fileSliceDownloaderMap} from'../ipcMain/ipcMainFile'
 const WebSocket = require('ws')
 
 const url = import.meta.env.VITE_SOCKET_URL
@@ -18,6 +18,7 @@ let isConnnecting = false;
 // 发送的消息队列
 let messageQueue = new MessageQueue()
 // 检查连接状态的函数
+const histroyListCount = 20; // 拉取历史消息条数
 function isWebSocketConnected() {
 	return ws && ws.readyState === ws.OPEN
 }
@@ -44,7 +45,6 @@ function refreshToken(time) {
 function createWebSocket(event, config) {
 	// 创建一个WebSocket实例
 	// console.log('+++ws+++', ws.readyState)
-
 	ws = new WebSocket(wsUrl, config)
 	// console.log('---ws---', ws.readyState)
 	console.log('createWebSocket')
@@ -52,7 +52,8 @@ function createWebSocket(event, config) {
 	ws.on('open', function open() {
 		console.log(`WebSocket open. (time: ${new Date().toLocaleString()}) `)
 		//链接成功 发送上线和保持心跳
-		online()
+		// getHistoryMessageList({ sortType: 'all', listCount: histroyListCount })
+		getOnlineHistroyMessageList({ sortType: 'all', listCount: histroyListCount })
 		heartbeat()
 	})
 
@@ -77,7 +78,7 @@ function createWebSocket(event, config) {
 	ws.on('close', function close(error) {
 		ws.close()
 		console.log(`WebSocket close.(time: ${new Date().toLocaleString()})`, error)
-		console.log('accident',accident)
+		console.log('accident', accident)
 		if (accident) {
 			refreshToken(10000)
 		}
@@ -101,14 +102,13 @@ function heartbeat() {
 	}, 10000)
 }
 
-//上线
-function online() {
+function getOnlineHistroyMessageList({ sortType = 'all', listCount = histroyListCount }) {
 	const data = {
 		objectType: 5,
 		userId: store.get(`state.userInfo.id`),
 		deviceType: 2, //0-Android 1-IOS 2-PC
 		deviceToken: '',
-		listCount: 100,
+		listCount,
 		friendList: [],
 		groupList: [],
 		messageBody: {},
@@ -116,7 +116,29 @@ function online() {
 		requestVersion: 2
 	}
 	sendMsg(data)
+
 }
+
+// 获取 历史消息列表, 参数默认值
+function getHistoryMessageList({ sortType = 'desc', listCount = histroyListCount, msgTime = new Date().getTime(),
+	thirdType, thirdID
+}) {
+	const data = {
+		objectType: 21,
+		userId: store.get(`state.userInfo.id`),
+		deviceType: 2, //0-Android 1-IOS 2-PC
+		listCount,
+		msgTime,
+		messageBody: "{}",
+		sortType, //desc-降序，asc-升序,all-全部
+		requestVersion: 2,
+		relationType: String(thirdType),
+		thirdId: thirdID
+	}
+	sendMsg(data)
+}
+
+
 
 //下线
 function Offline() {
@@ -134,7 +156,7 @@ function Offline() {
 }
 
 //处理返回message
-function handleMessage(messageString) {
+async function handleMessage(messageString) {
 	console.log(`get messageString `, JSON.stringify(messageString))
 	switch (Number(messageString.objectType)) {
 		case OBJECTTYPE.HEART:
@@ -164,11 +186,16 @@ function handleMessage(messageString) {
 			// 0代表未读消息
 			//处理群聊未读消息
 			if (messageString.unreadGroupList && messageString.unreadGroupList.length > 0) {
-				handleGroupMessage(messageString.unreadGroupList)
+				await handleGroupMessage(messageString.unreadGroupList, true)
 			}
-			//处理私聊未读消息
+			// 处理私聊未读消息
 			if (messageString.unreadFriendList && messageString.unreadFriendList.length > 0) {
-				handleFirendMessage(messageString.unreadFriendList)
+				await handleFirendMessage(messageString.unreadFriendList, true)
+			}
+			if (messageString.sortType === 'all') {
+
+			} else if (messageString.sortType === 'desc') {
+				getHistoryChatResult()
 			}
 			break
 		case OBJECTTYPE.OTHERDEVICELOGIN:
@@ -207,4 +234,4 @@ function sendMsg(data) {
 	}
 }
 
-export { createWebSocket, sendMsg, Offline }
+export { createWebSocket, sendMsg, Offline, getHistoryMessageList }

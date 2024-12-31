@@ -2,9 +2,9 @@ import { insertChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
-import {pushDataChat} from '../ipcMain/ipcMainChat'
+import { pushDataChat } from '../ipcMain/ipcMainChat'
 
-async function handArticleMessage(msgItem) {
+async function handArticleMessage(msgItem, isHistory) {
 	const global = await getState()
 	const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
 	typeof msgItem.messageBody.messageContent === 'object' ? msgItem.messageBody.messageContent = JSON.stringify(msgItem.messageBody.messageContent) : null
@@ -23,11 +23,13 @@ async function handArticleMessage(msgItem) {
 		//插入好友消息
 		try {
 			await insertChatToTable(msgItem.clientTableId, msgData)
-			pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
-			callback()
+			if (!isHistory) {
+				pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
+			}
 		} catch (error) {
 			console.error('handArticleMessage insertChatToTable error', error)
 		}
+		callback()
 	} else if (msgItem.chartType === 1) {
 		//chartType=1 群聊
 		const msgData = {
@@ -44,7 +46,9 @@ async function handArticleMessage(msgItem) {
 		try {
 			await insertGroupChatToTable(msgItem.groupId, msgData)
 			//入库成功 渲染页面
-			pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
+			if (!isHistory) {
+				pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
+			}
 		} catch (error) {
 			console.error('handArticleMessage insertGroupChatToTable error', error)
 		}

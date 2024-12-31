@@ -2,7 +2,14 @@ import { app, dialog, ipcMain, shell } from 'electron'
 import path from 'path'
 import https from 'https'
 import { myWindow } from './index'
-import { updateSessionToTable, updateSessionToTable2, insertOrReplaceSessionToTable, deleSessionTableFromTable, addSessionColumn, getSessionByThirIdFromTable } from './SQLite/sessionSQLiteManager'
+import {
+  updateSessionToTable,
+  updateSessionToTable2,
+  insertOrReplaceSessionToTable,
+  deleteSessionFromTable,
+  addSessionColumn,
+  getSessionByThirIdFromTable
+} from './SQLite/sessionSQLiteManager'
 import { notifyRendererSession } from './handleMessage/session'
 import changeFileState from './handleMessage/changeFileState'
 import { createChatTable } from './SQLite/chatSQLiteManager'
@@ -237,7 +244,7 @@ ipcMain.on('update-sessionobj', async (event, data) => {
 // 删除左侧会话
 ipcMain.on('delete-session-group', async (event, data) => {
   try {
-    await deleSessionTableFromTable(data.thirdID)
+    await deleteSessionFromTable(data.thirdID)
     notifyRendererSession()
     notifyRenderer('renderChatPage', { targetID: data.thirdID })
   } catch (error) {

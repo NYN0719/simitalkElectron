@@ -63,7 +63,7 @@ export function insertSessionToTable(sessionInfo) {
  * 不返回任何内容，操作结果直接通过数据库操作的 success/failure 表现。
  */
 export async function deleteSessionFromTable(thirdID) {
-  deleteDataFromTable(createTableName(), "thirdID", thirdID);
+  return  deleteDataFromTable(createTableName(), "thirdID", thirdID);
 }
 
 /**
@@ -87,8 +87,6 @@ export async function addSessionColumn(data) {
 /*
 * 插入session
 */
-
-
 export async function insertOrReplaceSessionToTable(sessionInfo) {
   return insertOrReplaceToTable(createTableName(), sessionInfo)
 }
@@ -99,7 +97,7 @@ export async function insertOrReplaceSessionToTable(sessionInfo) {
  * @returns {Promise} - 返回一个Promise对象，成功时返回会话数据，失败时返回错误信息
  */
 export async function getSessionByThirIdFromTable(thirdID) {
-  return await getDataFromTableRow(createTableName(), "thirdID", thirdID)
+  return  getDataFromTableRow(createTableName(), "thirdID", thirdID)
 }
 /**
  * 获取会话表
@@ -172,13 +170,3 @@ export async function getSessionAllFromTable() {
   }
   return content;
 }
-/**
- * 异步删除特定会话人ID的会话数据从表中
- * @param {string} thirdID - 需要删除的会话的会话人ID。
- * 不返回任何内容，操作结果直接通过数据库操作的 success/failure 表现。
- */
-
-export async function deleSessionTableFromTable(thirdID) {
-  return deleteDataFromTable(createTableName(), "thirdID", thirdID)
-}
-
