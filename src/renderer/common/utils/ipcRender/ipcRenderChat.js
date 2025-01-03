@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:40:45
- * @LastEditTime: 2025-01-03 15:28:18
- * @LastEditors: localhost
+ * @LastEditTime: 2025-01-03 17:56:28
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender/ipcRenderChat.js
  */
@@ -53,7 +53,7 @@ export function insertChatSync(data) {
 
 
 
-export function getHistoryChat(data, timeout = 500) { // 默认超时时间为500毫秒
+export function getHistoryChat(data, timeout = 300) { // 默认超时时间为500毫秒
     return new Promise((resolve, reject) => {
         // 先调用 invoke
         ipcRenderer.invoke("getHistoryChat", data)

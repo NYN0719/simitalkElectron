@@ -102,7 +102,7 @@ const loadMore = async () => {
 };
 
 // 使用防抖处理 loadMore 函数
-const debouncedLoadMore = debounce(loadMore, 300);
+const debouncedLoadMore = debounce(loadMore, 20);
 
 const handleScroll = (event) => {
   const { scrollTop } = event.target;
@@ -114,9 +114,9 @@ const handleScroll = (event) => {
   ) {
     if (scrollTop <= 5) {
       console.log("下拉加载更多");
-      loadMore();
+      // loadMore();
       // 调用防抖后的加载更多函数
-      // debouncedLoadMore();
+      debouncedLoadMore();
     }
   }
   lastScrollTop = scrollTop;

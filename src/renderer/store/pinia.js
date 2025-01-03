@@ -93,7 +93,12 @@ export const useChatStore = defineStore({
         }
         //获取历史消息
         if (!data.isFirst) {
-          await getHistoryChat({ msgTime, thirdID, thirdType })
+          try {
+            await getHistoryChat({ msgTime, thirdID, thirdType })
+          } catch (error) {
+            console.log('error', error)
+          }
+
         }
         let list = [];
         if (thirdType === 0) {
@@ -105,7 +110,12 @@ export const useChatStore = defineStore({
         }
         console.log("list", list);
         if (list && list.length) {
-          this.chatList = [...list, ...this.chatList];
+          if (data.isFirst) {
+            this.chatList = list;
+          } else {
+            this.chatList = [...list, ...this.chatList];
+          }
+
           if (data.isFirst) {
             eventBus.emit("scrollToBottom");
           }
