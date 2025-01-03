@@ -50,6 +50,7 @@ const loading = ref(false);
 const scrollToBottom = () => {
   if (scroller.value) {
     lastScrollTop = 0;
+    loading.value = false;
     scroller.value.scrollToBottom();
     console.log("scroller is");
   } else {
@@ -82,7 +83,7 @@ function debounce(func, delay) {
 
 // 加载更多的函数
 const loadMore = async () => {
-  if (loading.value) return; // Prevent multiple loads
+  // if (loading.value) return; // Prevent multiple loads
   loading.value = true; // Set loading to true
 
   setTimeout(async () => {
@@ -113,8 +114,9 @@ const handleScroll = (event) => {
   ) {
     if (scrollTop <= 5) {
       console.log("下拉加载更多");
+      loadMore();
       // 调用防抖后的加载更多函数
-      debouncedLoadMore();
+      // debouncedLoadMore();
     }
   }
   lastScrollTop = scrollTop;
