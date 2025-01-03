@@ -1019,7 +1019,7 @@ const setDefaultAvatar = (event) => {
               @click="tostClick"
             >
               <div class="article-info">
-                <p class="article-preview">{{ chatItem.contentPreview }}</p>
+                <p class="article-preview">{{ chatItem.contentPreview || chatItem.content }}</p>
                 <img
                   src="../assets/images/img_article.png"
                   alt=""

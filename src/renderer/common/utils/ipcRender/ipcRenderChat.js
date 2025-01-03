@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:40:45
- * @LastEditTime: 2024-12-31 16:31:51
+ * @LastEditTime: 2025-01-03 15:28:18
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender/ipcRenderChat.js
@@ -51,8 +51,9 @@ export function insertChatSync(data) {
 
 
 
-//获取历史消息
-export function getHistoryChat(data) {
+
+
+export function getHistoryChat(data, timeout = 500) { // 默认超时时间为500毫秒
     return new Promise((resolve, reject) => {
         // 先调用 invoke
         ipcRenderer.invoke("getHistoryChat", data)
@@ -66,6 +67,21 @@ export function getHistoryChat(data) {
                 };
                 // 添加事件监听器
                 ipcRenderer.on('getHistoryChatResult', listener);
+
+                // 设置超时处理
+                const timeoutId = setTimeout(() => {
+                    // 移除事件监听器
+                    ipcRenderer.removeListener('getHistoryChatResult', listener);
+                    // 触发超时
+                    reject(new Error('Request timed out'));
+                }, timeout);
+
+                // 在成功接收到结果后清除超时
+                const originalResolve = resolve;
+                resolve = (result) => {
+                    clearTimeout(timeoutId); // 清除超时
+                    originalResolve(result); // 调用原始的 resolve
+                };
             })
             .catch((error) => {
                 // 处理 invoke 的错误

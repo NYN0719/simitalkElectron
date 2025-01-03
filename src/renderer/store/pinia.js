@@ -1,6 +1,6 @@
 // store.js
 import { defineStore } from "pinia";
-import { getChat, getGroupChat,getHistoryChat } from "@/common/utils/ipcRender/ipcRenderChat";
+import { getChat, getGroupChat, getHistoryChat } from "@/common/utils/ipcRender/ipcRenderChat";
 import eventBus from "@/common/utils/eventBus";
 
 
@@ -59,7 +59,7 @@ export const useChatStore = defineStore({
       });
     },
     setSessionList(list) {
-      console.log('setSessionList list',list)
+      console.log('setSessionList list', list)
       list.forEach((ele) => {
         if (ele.sessionContent) {
           ele.sessionContent = ele.sessionContent
@@ -83,10 +83,7 @@ export const useChatStore = defineStore({
           this.sessionStateSet.delete(thirdID);
         }
         const msgTime = data.msgTime ? data.msgTime : new Date().getTime();
-        //获取历史消息
-        if(!data.isFirst){
-          await getHistoryChat({msgTime,thirdID,thirdType})
-        }
+
         const params = { thirdID, netChange, msgTime, pageSize: length };
         if (data.watchOnline) {
           params.pageSize = this.chatList.length;
@@ -94,10 +91,14 @@ export const useChatStore = defineStore({
         if (data.isFirst) {
           this.chatList = [];
         }
+        //获取历史消息
+        if (!data.isFirst) {
+          await getHistoryChat({ msgTime, thirdID, thirdType })
+        }
         let list = [];
         if (thirdType === 0) {
           // 获取聊天记录
-          console.log('--params--',params)
+          console.log('--params--', params)
           list = await getChat(params);
         } else if (thirdType === 1) {
           list = await getGroupChat(params);
@@ -124,7 +125,7 @@ export const useChatStore = defineStore({
       const { thirdID, msgData, isSelf } = data;
       if (this.nowSession.thirdID === thirdID) {
         this.chatList.push(msgData);
-        if(data.msgBelong !==0){
+        if (data.msgBelong !== 0) {
           this.chatList = Array.from(
             new Map(
               this.chatList.map((item) => [item.msgTime, item]) // 使用 msgTime 作为键
