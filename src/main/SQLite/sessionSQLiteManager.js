@@ -107,7 +107,9 @@ export async function getSessionByThirIdFromTable(thirdID) {
  */
 export async function getSessionAllFromTable() {
   //获取到所有会话
-  const content = await selectTable(createTableName(), "sessionTime", "DESC");
+  let content = await selectTable(createTableName(), "sessionTime", "DESC");
+  content = content.filter(item => (item.thirdID !== null && item.sessionPic != ''));
+
   // 只能用循环遍历不然会提前返回
   for (let i = 0; i < content.length; i++) {
     if (content[i].thirdType === 0) {
