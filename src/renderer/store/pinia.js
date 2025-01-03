@@ -92,14 +92,21 @@ export const useChatStore = defineStore({
           this.chatList = [];
         }
         //获取历史消息
-        if (!data.isFirst) {
-          try {
-            await getHistoryChat({ msgTime, thirdID, thirdType })
-          } catch (error) {
-            console.log('error', error)
-          }
+        // if (!data.isFirst) {
+        //   try {
+        //     await getHistoryChat({ msgTime, thirdID, thirdType })
+        //   } catch (error) {
+        //     console.log('error', error)
+        //   }
 
+        // }
+
+        try {
+          await getHistoryChat({ msgTime, thirdID, thirdType })
+        } catch (error) {
+          console.log('error', error)
         }
+
         let list = [];
         if (thirdType === 0) {
           // 获取聊天记录
