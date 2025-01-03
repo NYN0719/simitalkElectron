@@ -157,7 +157,7 @@ const onLogin = async () => {
       newGlobal.userInfo = loginObj.content.data;
       setState(newGlobal, "state");
       setState({}, "selectedfriend"); // 切换环境的时候清除在通讯录选中的好友，避免在另一环境出现
-      init(loginObj.content.data.id);
+     await  init(loginObj.content.data.id);
       localStorage.setItem('phoneNumber',loginUsername.value)
       localStorage.setItem('countryCode',schemaPopoverData.default)
       loading.value = false;
@@ -235,7 +235,7 @@ const onSignup = async () => {
       newGlobal.refreshToken = registerObj.content.refreshToken;
       newGlobal.userInfo = registerObj.content.data;
       setState(newGlobal, "state");
-      init(registerObj.content.data.id);
+     await init(registerObj.content.data.id);
       router.push({ name: "home", replace: true });
     } else {
       loading.value = false;
@@ -282,7 +282,7 @@ const checkToken = async () => {
   if (global) {
     const refreshTokenObj = await refreshToken();
     if (refreshTokenObj.type === 1) {
-      init(global.userInfo.id);
+    await  init(global.userInfo.id);
     } else if (refreshTokenObj.type === 0) {
       setTimeout(() => {
         showLogin.value = true;
