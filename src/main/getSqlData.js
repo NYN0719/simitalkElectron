@@ -113,7 +113,7 @@ export const getChat = async (event, { thirdID: friendID, netChange, msgTime, pa
         if (item.msgState === 1) {
           item.msgState = 3;
           if (item.msgType === 5 || item.msgType === 13) {
-            const { msgContent ,clientMsgID} = item;
+            const { msgContent, clientMsgID } = item;
             const parsedContent = JSON.parse(msgContent);
             // 文件状态
             parsedContent.fileState = 2;
@@ -252,18 +252,22 @@ export const getGroupChat = async (event, { thirdID: groupID, netChange, pageSiz
     // 判断是否有没有头像的
     if (hasNoHeaderUrl) {
       const { userInfo } = getState()
-      const groupUserArray = await getGroupUserAll({ groupId: groupID, userId: userInfo.id })
-      if (groupUserArray && groupUserArray.length > 0) {
-        for (let i = 0; i < groupUserArray.length; i++) {
-          const user = groupUserArray[i]
-          try {
-            await insertOrReplaceGroupUserToTable(user)
-          } catch (error) {
-            console.error('getGroupChat error', error)
+      // 异步去要头像
+      getGroupUserAll({ groupId: groupID, userId: userInfo.id }).then(async (groupUserArray) => {
+        if (groupUserArray && groupUserArray.length > 0) {
+          for (let i = 0; i < groupUserArray.length; i++) {
+            const user = groupUserArray[i]
+            try {
+              await insertOrReplaceGroupUserToTable(user)
+            } catch (error) {
+              console.error('getGroupChat error', error)
+            }
           }
-
         }
-      }
+      }).catch(err => {
+        console.log('getGroupChat err', err)
+      })
+
       groupInfo = await getGroupChatFromTable(args)
     }
     // 将 groupInfo 的forEach 改为 for
