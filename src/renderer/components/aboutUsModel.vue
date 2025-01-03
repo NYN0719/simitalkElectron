@@ -92,7 +92,7 @@ onMounted(() => {
         <div class="versionMsg">
           <p class="versionMsg-title">SimiTalk</p>
           <p class="versionMsg-version">
-            V{{ version }} Beta (7)
+            V{{ version }} Beta (8)
             <span v-if="nodeEnvTitle"> {{ nodeEnvTitle }}</span>
           </p>
         </div>
