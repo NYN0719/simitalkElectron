@@ -97,7 +97,7 @@ const loadMore = async () => {
       }
     }
     loading.value = false;
-  }, 500);
+  }, 0);
 };
 
 // 使用防抖处理 loadMore 函数
