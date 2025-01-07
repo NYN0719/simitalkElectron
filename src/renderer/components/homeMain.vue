@@ -57,21 +57,25 @@ const debouncedGetChaList = debounce(() => {
   });
 }, 300); // 300ms 防抖
 
-let hasExecutedOnline = false;  // 标志：网络恢复时是否已执行
-let hasExecutedOffline = false;  // 标志：网络断开时是否已执行
+let hasExecutedOnline = false; // 标志：网络恢复时是否已执行
+let hasExecutedOffline = false; // 标志：网络断开时是否已执行
 
 watch(online, (newValue) => {
-  if (newValue) { // 网络恢复
-    if (!hasExecutedOnline) { // 只在未执行过的情况下执行
-      console.log('网络恢复');
+  if (newValue) {
+    // 网络恢复
+    if (!hasExecutedOnline) {
+      // 只在未执行过的情况下执行
+      console.log("网络恢复");
       chatStore.setSessionState();
       debouncedGetChaList(); // 直接获取聊天列表
       hasExecutedOnline = true; // 设置状态标志
     }
     hasExecutedOffline = false; // 重置离线状态标志
-  } else { // 网络断开
-    if (!hasExecutedOffline) { // 只在未执行过的情况下执行
-      console.log('网络断开');
+  } else {
+    // 网络断开
+    if (!hasExecutedOffline) {
+      // 只在未执行过的情况下执行
+      console.log("网络断开");
       chatStore.setSessionState();
       debouncedGetChaList(); // 直接获取聊天列表
       hasExecutedOffline = true; // 设置状态标志
@@ -164,7 +168,8 @@ const sessionGG = async () => {
         groupDetail.value = groupInfo.content.groupInfo;
         groupDetail.value.groupType = true;
         chatHistoryloading.value = false;
-        nowSession.value.sessionPic = groupInfo.content.groupInfo.groupHeadUrl
+        nowSession.value.sessionPic = groupInfo.content.groupInfo.groupHeadUrl;
+        nowSession.value.sessionName = groupInfo.content.groupInfo.groupName;
         updateSessionobj(nowSession.value);
       } else {
         groupDetail.value.groupType = false;
@@ -722,7 +727,17 @@ const handleDrop = (event) => {
               :key="index"
               @click.stop="showCard($event, item.userId)"
             >
-              <img :src="item.userHeadUrl" alt="" />
+              <img
+                :src="item.userHeadUrl"
+                alt=""
+                :style="{
+                  border: item.isDeputyGroupMaster
+                    ? '3px solid #07C160'
+                    : item.isGroupMaster
+                      ? '3px solid #EF872B'
+                      : 'none',
+                }"
+              />
               <span> {{ item.userMarkName || item.userNick }}</span>
             </li>
             <!-- isGroupMaster是否群主 -->

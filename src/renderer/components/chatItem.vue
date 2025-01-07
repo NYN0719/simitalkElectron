@@ -665,13 +665,12 @@ const setDefaultAvatar = (event) => {
                 :src="chatItem.fileURL"
                 class="content-video"
               ></video> -->
-              <img
-                v-if="chatItem.videoImageUrl"
-                :src="`file://${chatItem.videoImageUrl}`"
+              <!-- <img
+                :src="chatItem.videoImageUrl ? `file://${chatItem.videoImageUrl}` : '../assets/images/mrPoto.png'"
                 alt="加载失败"
                 style="width: 100%; height: 100%"
-              />
-              <!-- <video v-if="!chatItem.videoImageUrl" :src="chatItem.fileURL" style="width: 100%; height: 100%"></video> -->
+              /> -->
+              <video :src="`file://${chatItem.fileURL}`" style="width: 100%; height: 100%"></video>
               <div
                 class="playClass"
                 v-if="chatItem.fileState == 1"
