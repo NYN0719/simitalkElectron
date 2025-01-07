@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2025-01-07 14:03:55
- * @LastEditTime: 2025-01-07 14:13:22
+ * @LastEditTime: 2025-01-07 14:14:35
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/video/index.js
@@ -14,7 +14,7 @@ import { app } from 'electron';
 
 export function videoToImg(videoPath, fileName) {
     const userDataPath = app.getPath('userData');
-    const finalFilePath = path.join(userDataPath, 'downloads', `${timestamp}-${this.fileName}`); //
+    const finalFilePath = path.join(userDataPath, 'downloads', `${timestamp}`); //
     const finalDirPath = path.dirname(finalFilePath);
     if (!fs.existsSync(finalDirPath)) {
         fs.mkdirSync(finalDirPath, { recursive: true });

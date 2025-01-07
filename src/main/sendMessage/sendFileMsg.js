@@ -8,7 +8,7 @@ import {
   updateGroupChatToTable,
   insertOrReplaceGruopChatToTable,
 } from "../SQLite/groupChatSQLiteManager";
-import { updateSessionToTableMain } from "../handleMessage/session";
+import { updateSessionToTable } from "../handleMessage/session";
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 
 
@@ -72,7 +72,6 @@ export function messageBodyToMsgContent(messageBody) {
     uploadId,
     taskFileName,
     percentage,
-    isUpload,
     localUrl
   } = messageBody
   return JSON.stringify({
@@ -137,18 +136,19 @@ async function insertFileChat(data) {
   const userInfo = store.get(`state.userInfo`);
   const msgContent = messageBodyToMsgContent(data.messageBody)
   const timestamp = new Date().getTime();
+  let msgData = {
+    clientMsgID: data.messageBody.clientMessageId,
+    serverMsgID: "",
+    senderID: userInfo.id,
+    msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
+    msgType: data.messageType,
+    // 消息状态  0原生  1  发送中  2 成功  3 失败 
+    msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败 
+    msgTime: timestamp,
+    msgContent: msgContent,
+  }
+
   if (data.chartType === 0) {
-    const msgData = {
-      clientMsgID: data.messageBody.clientMessageId,
-      serverMsgID: "",
-      senderID: userInfo.id,
-      msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
-      msgType: data.messageType,
-      // 消息状态  0原生  1  发送中  2 成功  3 失败 
-      msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败 
-      msgTime: timestamp,
-      msgContent: msgContent,
-    };
     //插入好友消息
     try {
       insertOrReplaceChatToTable(
@@ -175,18 +175,8 @@ async function insertFileChat(data) {
       unreadNum: 0,
       show: 0,
     };
-    updateSessionToTableMain(sessionItem);
+    updateSessionToTable(sessionItem);
   } else if (data.chartType === 1) {
-    const msgData = {
-      clientMsgID: data.messageBody.clientMessageId,
-      serverMsgID: "",
-      senderID: userInfo.id,
-      msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
-      msgType: data.messageType,
-      msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
-      msgTime: timestamp,
-      msgContent: msgContent,
-    };
     try {
       await insertOrReplaceGruopChatToTable(
         data.targetID,
@@ -212,7 +202,7 @@ async function insertFileChat(data) {
       unreadNum: 0,
       show: 0,
     };
-    updateSessionToTableMain(sessionItem);
+    updateSessionToTable(sessionItem);
   }
 }
 
@@ -225,40 +215,12 @@ async function updateFileChat(data) {
       thirdID: data.thirdID,
       ...other,
     })
-    // const friendList = store.get(`fiendList`)
-    // const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.thirdID) || null;
-    // const sessionItem = {
-    //   thirdID: data.thirdID,
-    //   thirdType: data.thirdType,
-    //   sessionPic: friend.userHeadUrl,
-    //   sessionName: friend.markName || friend.userNick,
-    //   isTop: 0,
-    //   sessionContent: '[文件]',
-    //   sessionTime: timestamp,
-    //   unreadNum: 0,
-    //   show: 0
-    // }
-    // updateSessionToTableMain(sessionItem)
   } else if (thirdType === 1) {
     await updateGroupChatToTable(thirdID, { ...other })
     updateDataChat({
       thirdID: data.thirdID,
       ...other
     })
-    // const groupList = store.get(`groupList`)
-    // const group = groupList.flatMap(group => group.data).find(group => group.id === data.thirdID) || null;
-    // const sessionItem = {
-    //   thirdID: data.thirdID,
-    //   thirdType: data.thirdType,
-    //   sessionPic: group.groupHeadUrl,
-    //   sessionName: group.groupName,
-    //   isTop: 0,
-    //   sessionContent: '[文件]',
-    //   sessionTime: timestamp,
-    //   unreadNum: 0,
-    //   show: 0
-    // }
-    // updateSessionToTableMain(sessionItem)
   }
 }
 

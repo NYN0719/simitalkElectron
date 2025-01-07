@@ -2,7 +2,7 @@ import { store } from '../ele-store'
 import { sendMsg } from '../socket/index.js'
 import { insertChatToTable, updateChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable, updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
-import { updateSessionToTableMain } from '../handleMessage/session'
+import { updateSessionToTable } from '../handleMessage/session'
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 
 async function sendImageMsg(data) {
@@ -119,7 +119,7 @@ async function insertImageChat(data) {
       unreadNum: 0,
       show: 0
     }
-    updateSessionToTableMain(sessionItem)
+    updateSessionToTable(sessionItem)
   } else if (data.chartType === 1) {
     const timestamp = new Date().getTime()
     const msgContent = {
@@ -163,7 +163,7 @@ async function insertImageChat(data) {
       unreadNum: 0,
       show: 0
     }
-    updateSessionToTableMain(sessionItem)
+    updateSessionToTable(sessionItem)
   }
 }
 
@@ -215,7 +215,7 @@ async function updateImageChat(data) {
       unreadNum: 0,
       show: 0
     }
-    updateSessionToTableMain(sessionItem)
+    updateSessionToTable(sessionItem)
   } else if (thirdType === 1) {
     await updateGroupChatToTable(thirdID, { ...other, msgTime: timestamp })
     updateDataChat({ thirdID, ...other, msgTime: timestamp })
@@ -232,7 +232,7 @@ async function updateImageChat(data) {
       unreadNum: 0,
       show: 0
     }
-    updateSessionToTableMain(sessionItem)
+    updateSessionToTable(sessionItem)
   }
 }
 

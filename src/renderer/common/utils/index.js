@@ -190,16 +190,16 @@ function formatBytes(bytes) {
 }
 
 //根据字符串长度判断，超过32个字符，截取前5位和后5位，中间用...代替
-function formatString(str,length = 20) {
+function formatString(str, length = 20) {
   if (typeof str !== 'string') {
     console.warn('Expected a string, but received:', str);
     return ''; // 返回空字符串或其他默认值
   }
 
-// 根据字符串长度判断
-if (str.length >= length) {
+  // 根据字符串长度判断
+  if (str.length >= length) {
     return str.slice(0, 5) + '...' + str.slice(-8);
-} else {
+  } else {
     return str;
   }
 }
@@ -233,5 +233,32 @@ function viewDataMergeNowSession(data, nowSession) {
 
 }
 
+// 定义一个函数来判断文件是否是视频文件
+function isVideoFile(filePath) {
+  // 获取文件的后缀名
+  const ext = path.extname(filePath).toLowerCase();
 
-export { generateSignature, debounce, insertTextAtCursor, parseQueryString, formDataToJson, formatTimestamp, logoutFunction, chatFormatTimestamp, formatBytes, formatString, dBDataToViewData, viewDataMergeNowSession }
+  // 定义一个包含常见视频文件后缀的数组
+  const videoExtensions = ['.mp4', '.avi', '.mov', '.mkv', '.wmv', '.flv', '.webm', '.mpeg', '.mpg'];
+
+  // 检查后缀名是否在数组中
+  return videoExtensions.includes(ext);
+}
+
+
+
+export {
+  generateSignature,
+  debounce,
+  insertTextAtCursor,
+  parseQueryString,
+  formDataToJson,
+  formatTimestamp,
+  logoutFunction,
+  chatFormatTimestamp,
+  formatBytes,
+  formatString,
+  dBDataToViewData,
+  viewDataMergeNowSession,
+  isVideoFile
+}

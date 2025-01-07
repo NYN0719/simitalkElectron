@@ -128,13 +128,13 @@ async function notifyRendererSession() {
   }
 }
 
-async function updateSessionToTableMain(data) {
+async function updateSessionToTable(data) {
   try {
     await insertOrReplaceSessionToTable(data)
     notifyRendererSession()
   } catch (error) {
-    console.error('updateSessionToTableMain error', error)
+    console.error('updateSessionToTable error', error)
   }
 }
 
-export { setSession, notifyRendererSession, updateSessionToTableMain }
+export { setSession, notifyRendererSession, updateSessionToTable }

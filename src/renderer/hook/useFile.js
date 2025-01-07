@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2024-12-27 18:39:50
+ * @LastEditTime: 2025-01-07 14:50:10
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -14,7 +14,7 @@ import {
 import { insertChatSync } from "@/common/utils/ipcRender/ipcRenderChat"
 import { useChatStore } from "@/store/pinia";
 import { messageIdGenerator } from "@/common/utils/encrypt";
-import { formatBytes } from "@/common/utils";
+import { formatBytes, isVideoFile } from "@/common/utils";
 // import  {$message} from "e";
 import { ElMessage } from "element-plus";
 
@@ -45,11 +45,10 @@ export default function useFile() {
       };
       sendMessage(sendData);
     }
-    //文件消息入库,这一块有存在的必要性吗?
-    const fileData = {
-      messageType: 5,
+    let fileData = {
       chartType: nowSession.value.thirdType,
       targetID: nowSession.value.thirdID,
+      messageType: 5,
       msgState: 1,
       messageBody: {
         clientMessageId,
@@ -62,23 +61,32 @@ export default function useFile() {
         fileSize: formatBytes(file.value.size),
         // 0 未上传 上传中, 1, 上传成功, 2, 上传暂停
         fileState: 0,
-        percentage: 1
-      },
+        percentage: 1,
+        videoImageUrl: ''
+      }
+    }
+    if (isVideoFile(file.value.name)) {
+      fileData.messageType = 13;
+
+
+    } else {
+      await insertChatSync(fileData);
+      //更新聊天列表
+      // chatStore.getChaList({ thirdId: nowSession.value.thirdID })
+      window.api.startUploadFile({
+        clientMsgID: clientMessageId,
+        thirdID: nowSession.value.thirdID,
+        thirdType: nowSession.value.thirdType,
+        fileData: JSON.stringify(fileData),
+        filePath: file.value.path,
+        fileName: file.value.name,
+      });
+      sendFileVisible.value = false;
+      fileMessage.value = ''
     };
-    await insertChatSync(fileData);
-    //更新聊天列表
-    // chatStore.getChaList({ thirdId: nowSession.value.thirdID })
-    window.api.startUploadFile({
-      clientMsgID: clientMessageId,
-      thirdID: nowSession.value.thirdID,
-      thirdType: nowSession.value.thirdType,
-      fileData: JSON.stringify(fileData),
-      filePath: file.value.path,
-      fileName: file.value.name,
-    });
-    sendFileVisible.value = false;
-    fileMessage.value=''
-  };
+  }
+
+
   // 取消发送文件
   const cancelSendFile = () => {
     sendFileVisible.value = false;
@@ -87,9 +95,9 @@ export default function useFile() {
   const triggerFileInput = async () => {
     const data = await window.api.openFileDialog();
     console.log(data, '12332123');
-    
+
     if (!data) return;
-  
+
     // 创建一个新的文件对象来存储文件信息
     const fileInfo = {
       name: data.fileName,
@@ -99,7 +107,7 @@ export default function useFile() {
       sizeInM: data.fileSizeInM,
       data: data
     };
-  
+
     // 检查文件大小
     if (fileInfo.size > 600 * 1024 * 1024) {
       ElMessage.error("文件大小超过600MB，请重新选择！");
@@ -111,7 +119,7 @@ export default function useFile() {
       file.value = fileInfo; // 这里假设 file 是一个响应式对象
     }
   };
-  
+
 
   const updateProgress = (value) => {
     console.log("进度：", value);
