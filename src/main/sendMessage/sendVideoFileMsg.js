@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2025-01-06 14:32:52
- * @LastEditTime: 2025-01-07 16:46:10
+ * @LastEditTime: 2025-01-07 17:32:45
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendVideoFile.js
@@ -75,7 +75,7 @@ export async function insertVideoFileChat(data) {
         msgContent,
     }
 
-    videoToImg(data.messageBody.localUrl)
+    // videoToImg(data.messageBody.localUrl)
     if (chartType === 0) {
         //插入好友消息
         try {
