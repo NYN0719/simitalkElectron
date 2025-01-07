@@ -9,6 +9,7 @@ import { sendQuoteMessage } from "./sendQuoteMessage";
 import sendAddFriendMsg from "./sendAddFriendMsg";
 import sendGroupAnnouncement from "./sendGroupAnnouncement";
 import sendChangeGroupNameMsg from "./sendChangeGroupNameMsg ";
+import { updateSessionToTable } from "../SQLite/sessionSQLiteManager";
 
 ipcMain.on("sendMessage", (event, arg) => {
   switch (arg.messageType) {
@@ -44,6 +45,7 @@ ipcMain.on("sendMessage", (event, arg) => {
       sendChangeGroupNameMsg(arg);
   }
 });
+
 
 
 export default {};

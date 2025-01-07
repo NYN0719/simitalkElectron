@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2025-01-06 14:32:52
- * @LastEditTime: 2025-01-07 15:30:14
+ * @LastEditTime: 2025-01-07 16:11:52
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendVideoFile.js
@@ -73,8 +73,61 @@ export async function insertVideoFileChat(data) {
         msgTime,
         msgContent,
     }
+
     if (chartType === 0) {
-
+        //插入好友消息
+        try {
+            insertOrReplaceChatToTable(
+                data.targetID,
+                msgData
+            );
+            pushDataChat({ thirdID: data.targetID, msgData, isSelf: true })
+        } catch (error) {
+            console.error('insertFileChat error', error)
+        }
+        const friendList = store.get(`fiendList`);
+        const friend =
+            friendList
+                .flatMap((group) => group.data)
+                .find((friend) => friend.userId === data.targetID) || null;
+        const sessionItem = {
+            thirdID: data.targetID,
+            thirdType: data.chartType,
+            sessionPic: friend.userHeadUrl,
+            sessionName: friend.markName || friend.userNick,
+            isTop: 0,
+            sessionContent: "[视频文件]",
+            sessionTime: timestamp,
+            unreadNum: 0,
+            show: 0,
+        };
+        updateSessionToTable(sessionItem);
+    } else if (chartType === 1) {
+        try {
+            await insertOrReplaceGruopChatToTable(
+                data.targetID,
+                msgData
+            );
+            pushDataChat({ thirdID: data.targetID, msgData, isSelf: true })
+        } catch (error) {
+            console.error('insertOrReplaceGruopChatToTable error', error)
+        }
+        const groupList = store.get(`groupList`);
+        const group =
+            groupList
+                .flatMap((group) => group.data)
+                .find((group) => group.id === data.targetID) || null;
+        const sessionItem = {
+            thirdID: data.targetID,
+            thirdType: data.chartType,
+            sessionPic: group.groupHeadUrl,
+            sessionName: group.groupName,
+            isTop: 0,
+            sessionContent: "[视频文件]",
+            sessionTime: timestamp,
+            unreadNum: 0,
+            show: 0,
+        };
+        updateSessionToTable(sessionItem);
     }
-
 }
