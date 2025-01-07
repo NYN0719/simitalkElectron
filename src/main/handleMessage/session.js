@@ -44,12 +44,9 @@ async function setSession(item, length) {
 
     sessionObj.sessionTime = newItem.msgTime || arguments[1] || new Date().getTime()
     // 将更新后的会话对象写回会话表
-    const updataObj = await updateSessionToTable(sessionObj)
-    // 如果更新成功，发送会话数据
-    if (updataObj.type === 1) {
-      await notifyRendererSession()
-      return ({ type: 1 })
-    }
+    await updateSessionToTable(sessionObj)
+    await notifyRendererSession()
+    return ({ type: 1 })
   } else {
 
     if (newItem.messageType === 9) {

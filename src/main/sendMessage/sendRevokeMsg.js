@@ -19,11 +19,9 @@ async function sendRevokeMsg(data) {
     if (data.chatData.msgType === 0) {
       updateData.msgState = 4
     }
-    const updateObj = await updateChatToTable(targetId, updateData)
-    if (updateObj.type === 1) {
-      //入库成功 渲染页面
-      updateDataChat({ thirdID: targetId, ...updateData, qutamsg: '该消息已被撤回', })
-    }
+    await updateChatToTable(targetId, updateData)
+    //入库成功 渲染页面
+    updateDataChat({ thirdID: targetId, ...updateData, qutamsg: '该消息已被撤回', })
 
     sessionItem = {
       messageType: data.messageType,
@@ -47,11 +45,8 @@ async function sendRevokeMsg(data) {
     if (data.chatData.msgType === 0) {
       updateData.msgState = 4
     }
-    const updateObj = await updateGroupChatToTable(targetId, updateData)
-    if (updateObj.type === 1) {
-      updateDataChat({ thirdID: targetId, ...updateData, qutamsg: "该消息可能被删除或撤回" })
-
-    }
+    await updateGroupChatToTable(targetId, updateData)
+    updateDataChat({ thirdID: targetId, ...updateData, qutamsg: "该消息可能被删除或撤回" })
     sessionItem = {
       messageType: data.messageType,
       chartType: 1,

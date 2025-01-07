@@ -21,7 +21,7 @@ async function sendImageMsg(data) {
   const msgContentString = JSON.stringify(msgContent)
   if (data.chartType === 0) {
     //修改图片消息数据
-    const updateChatToTableObj = await updateChatToTable(data.targetID, { clientMsgID: data.messageBody.clientMessageId, msgContent: msgContentString })
+    await updateChatToTable(data.targetID, { clientMsgID: data.messageBody.clientMessageId, msgContent: msgContentString })
     let socketMsg = {
       objectType: 1,
       chartType: data.chartType,
@@ -43,7 +43,7 @@ async function sendImageMsg(data) {
     sendMsg(socketMsg)
   } else if (data.chartType === 1) {
     //修改图片消息数据
-    const updateGroupChatToTableObj = await updateGroupChatToTable(data.targetID, { clientMsgID: data.messageBody.clientMessageId, msgContent: msgContentString })
+    await updateGroupChatToTable(data.targetID, { clientMsgID: data.messageBody.clientMessageId, msgContent: msgContentString })
     const socketMsg = {
       objectType: 1,
       chartType: data.chartType,

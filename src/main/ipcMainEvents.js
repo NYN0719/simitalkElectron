@@ -115,19 +115,23 @@ ipcMain.handle('getSessionByThirIdFromTable', (event, args) => {
   return getSessionByThirIdFromTable(args.thirdID)
 })
 
-ipcMain.on('changeSessionTable', (event, args) => {
-  updateSessionToTable(args).then((res) => {
-    if (res.type === 1) {
-      notifyRendererSession()
-    }
-  })
+ipcMain.on('changeSessionTable', async (event, args) => {
+  try {
+    await updateSessionToTable(args)
+    notifyRendererSession()
+  } catch (error) {
+    console.error('ipcMain changeSessionTable error:', error);
+    console.error('ipcMain changeSessionTable error args:', args);
+  }
 })
-ipcMain.on('changeSessionTable2', (event, args) => {
-  updateSessionToTable2(args).then((res) => {
-    if (res.type === 1) {
-      notifyRendererSession()
-    }
-  })
+ipcMain.on('changeSessionTable2', async (event, args) => {
+  try {
+    updateSessionToTable2(args)
+    notifyRendererSession()
+  } catch (error) {
+    console.error('ipcMain changeSessionTable2 error:', error);
+    console.error('ipcMain changeSessionTable2 error args:', args);
+  }
 })
 //添加session表字段
 ipcMain.handle('addSessionColumn', async (event, args) => {
@@ -233,12 +237,16 @@ ipcMain.on('open-file', openFile)
 
 // 更新群名称
 ipcMain.on('update-sessionobj', async (event, data) => {
-  delete data.isCallShow
-  updateSessionToTable(data).then((res) => {
-    if (res.type === 1) {
-      notifyRendererSession()
-    }
-  })
+
+
+  try {
+    delete data.isCallShow
+    await updateSessionToTable(data)
+    notifyRendererSession()
+  } catch (error) {
+    console.error('ipcMain: update-sessionobj error', error);
+    console.error('ipcMain: update-sessionobj error data', data)
+  }
 })
 
 // 删除左侧会话

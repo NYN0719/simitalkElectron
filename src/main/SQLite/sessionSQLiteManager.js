@@ -2,7 +2,7 @@ import {
   createTable,
   insertDataToTable,
   deleteDataFromTable,
-  updateDataInTable,
+  updateDataToTable,
   selectTable,
   insertOrReplaceToTable,
   addColumnToTable,
@@ -63,7 +63,7 @@ export function insertSessionToTable(sessionInfo) {
  * 不返回任何内容，操作结果直接通过数据库操作的 success/failure 表现。
  */
 export async function deleteSessionFromTable(thirdID) {
-  return  deleteDataFromTable(createTableName(), "thirdID", thirdID);
+  return deleteDataFromTable(createTableName(), "thirdID", thirdID);
 }
 
 /**
@@ -73,13 +73,13 @@ export async function deleteSessionFromTable(thirdID) {
  * @returns {Promise} - 表示异步操作完成的Promise对象。
  */
 export async function updateSessionToTable(sessionInfo) {
-  return updateDataInTable(createTableName(), sessionInfo, "thirdID", sessionInfo.thirdID)
+  return updateDataToTable(createTableName(), sessionInfo, "thirdID", sessionInfo.thirdID)
 }
 
 
 export async function updateSessionToTable2(sessionInfo) {
   await addColumnToTable(createTableName(), "disturbSetting", "VARCHAR");
-  return updateDataInTable(createTableName(), sessionInfo, "thirdID", sessionInfo.thirdID)
+  return updateDataToTable(createTableName(), sessionInfo, "thirdID", sessionInfo.thirdID)
 }
 
 
@@ -101,7 +101,7 @@ export async function insertOrReplaceSessionToTable(sessionInfo) {
  * @returns {Promise} - 返回一个Promise对象，成功时返回会话数据，失败时返回错误信息
  */
 export async function getSessionByThirIdFromTable(thirdID) {
-  return  getDataFromTableRow(createTableName(), "thirdID", thirdID)
+  return getDataFromTableRow(createTableName(), "thirdID", thirdID)
 }
 /**
  * 获取会话表

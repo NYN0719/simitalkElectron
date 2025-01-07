@@ -116,7 +116,7 @@ function deleteDataFromTable(tableName, key, value) {
  * @param {string} key 更新数据时使用的查询键
  * @param {any} value 更新数据时使用的查询值
  */
-async function updateDataInTable(tableName, data, key, value) {
+async function updateDataToTable(tableName, data, key, value) {
   return new Promise((resolve, reject) => {
     // 获取数据对象中的所有键
     const keys = Object.keys(data);
@@ -128,11 +128,11 @@ async function updateDataInTable(tableName, data, key, value) {
     db.run(sql, [...values, value], function (err) {
       if (err) {
         // 如果有错误，打印错误信息
-        console.error('updateDataInTable', err.message);
+        console.error('updateDataToTable', err.message);
         reject(err);
       } else {
         // 如果没有错误，执行的SQL语句会更新对应的行数据
-        resolve({ type: 1, msg: "更新成功" });
+        resolve();
       }
     });
   });
@@ -472,7 +472,7 @@ export {
   createTable,
   insertDataToTable,
   deleteDataFromTable,
-  updateDataInTable,
+  updateDataToTable,
   addColumnToTable,
   getMultipleDataFromTable,
   getDataFromTable,

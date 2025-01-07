@@ -70,13 +70,6 @@ export default class FileSliceUploader {
             console.log('FileSliceUploader start error', error)
             let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
             updateFileChat({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgState: 3 })
-            // if (thirdType === 0) {
-            //     await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgState: 3 })
-
-            // } else {
-            //     await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgState: 3 })
-            // }
-            // notifyRenderer("renderChatPage", { targetID: thirdID });
         }
     }
 
@@ -219,11 +212,6 @@ export default class FileSliceUploader {
         };
         let { messageBody } = this.fileData
         messageBody.fileState = 0;
-        // if (thirdType === 0) {
-        //     await updateChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
-        // } else {
-        //     await updateGroupChatToTable(thirdID, { clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
-        // }
         updateFileChat({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody), msgState: 1 })
         // notifyRenderer("renderChatPage", { targetID: thirdID });
         try {

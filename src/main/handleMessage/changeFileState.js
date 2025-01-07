@@ -11,9 +11,12 @@ function changeFileState(event, msgItem) {
     if (msgItem.groupID) {
       const targetId = msgItem.groupID;
       const clientMessageId = msgItem.clientMsgID
-      updateGroupChatToTable(targetId, { clientMsgID: clientMessageId, msgContent: JSON.stringify(msgContent) }).then((res) => {
-      }).catch((err) => {
-      })
+      try {
+        updateGroupChatToTable(targetId, { clientMsgID: clientMessageId, msgContent: JSON.stringify(msgContent) })
+      } catch (error) {
+        console.error('changeFileState updateGroupChatToTable  error', error)
+        console.error('changeFileState updateGroupChatToTable  error msgItem', msgItem)
+      }
     } else {
       const targetId = msgItem.clientTableId || msgItem.senderID;
       const clientMessageId = msgItem.clientMsgID
@@ -23,7 +26,7 @@ function changeFileState(event, msgItem) {
         updateChatToTable(targetId, { clientMsgID: clientMessageId, msgContent: JSON.stringify(msgContent) }).then((res) => {
         })
       } catch (error) {
-  
+
       }
     }
   }

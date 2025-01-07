@@ -18,7 +18,7 @@ async function changeMsgState(msgItem) {
       await updateChatToTable(targetId, { clientMsgID: clientMessageId, serverMsgID: messageId, msgState: 2 })
       updateDataChat({ thirdID: targetId, clientMsgID: clientMessageId, msgState: 2 })
     } catch (error) {
-      console.log('updateChatToTable error')
+      console.error('updateChatToTable error')
     }
   } else if (Number(msgItem.chartType) === 1) {
     //{"objectType":"3","chartType":"1","groupId":"203","clientMessageId":"46d4b7545a06436781468be8c6d402b1","messageId":"774a80ea9f0348e99604e0c7edc5596a","sendState":"200","stateDescribe":"鎴愬姛","responseTime":1716189110802}
@@ -29,7 +29,8 @@ async function changeMsgState(msgItem) {
       await updateGroupChatToTable(targetId, { clientMsgID: clientMessageId, serverMsgID: messageId, msgState: 2 })
       updateDataChat({ thirdID: targetId, clientMsgID: clientMessageId, msgState: 2 })
     } catch (error) {
-      console.log('updateGroupChatToTable error')
+      console.error('changeMsgState updateGroupChatToTable error', error)
+      console.error('changeMsgState updateGroupChatToTable error msgItem', msgItem)
     }
   }
 }

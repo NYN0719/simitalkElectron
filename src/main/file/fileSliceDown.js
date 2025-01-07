@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2024-12-25 16:26:42
+ * @LastEditTime: 2025-01-07 15:43:49
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -213,12 +213,6 @@ export default class FileSliceDownloader extends EventEmitter {
                 msgContent.localUrl = finalFilePath;
                 msgContent.fileState = 1
                 msgContent = JSON.stringify(msgContent)
-                // if (thirdType === 0) {
-                //     await updateChatToTable(thirdID, { clientMsgID, msgContent })
-                // } else if (thirdType === 1) {
-                //     await updateGroupChatToTable(thirdID, { clientMsgID, msgContent })
-                // }
-                // notifyRenderer("renderChatPage", { targetID: thirdID });
                 updateFileChat({
                     thirdID,
                     thirdType,

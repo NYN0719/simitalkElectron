@@ -3,7 +3,7 @@ import {
   insertDataToTable,
   getDataFromTable,
   deleteDataFromTable,
-  updateDataInTable,
+  updateDataToTable,
   selectTable,
   clearTable,
   getLastItemFromTable,
@@ -142,7 +142,7 @@ export function clearChatGroupToTable(groupID) {
  * @param {Object} chatInfo 包含聊天信息的对象，必须包含客户端消息ID（clientMsgID）。
  */
 export function updateGroupChatToTable(groupID, chatInfo) {
-  return updateDataInTable(groupChatTableName(groupID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
+  return updateDataToTable(groupChatTableName(groupID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
 }
 
 /**

@@ -3,7 +3,7 @@ import {
   insertDataToTable,
   getDataFromTableRow,
   deleteDataFromTable,
-  updateDataInTable,
+  updateDataToTable,
   selectTable,
   clearTable,
   insertOrReplaceToTable,
@@ -121,7 +121,7 @@ export function clearChat(friendID) {
  * @param {Object} chatInfo 包含聊天信息的对象，必须包含客户端消息ID（clientMsgID）。
  */
 export async function updateChatToTable(friendID, chatInfo) {
-  return updateDataInTable(createTableName(friendID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
+  return updateDataToTable(createTableName(friendID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
 }
 
 /**
