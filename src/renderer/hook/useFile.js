@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2025-01-07 14:50:10
+ * @LastEditTime: 2025-01-07 16:20:23
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -65,10 +65,8 @@ export default function useFile() {
         videoImageUrl: ''
       }
     }
-    if (isVideoFile(file.value.name)) {
+    if (isVideoFile(fileData.messageBody.fileSuffix)) {
       fileData.messageType = 13;
-
-
     } else {
       await insertChatSync(fileData);
       //更新聊天列表
