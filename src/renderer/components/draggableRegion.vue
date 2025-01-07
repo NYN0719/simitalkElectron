@@ -166,6 +166,7 @@ const unreadNum = computed(() => {
 // 个人资料
 const editProfileShow = ref(false);
 const showCard = async (event, id) => {
+  const userUserInfo = await useAsyncData("userUserInfo", { userId: id });
   const userInfoCardObj = {
     show: true,
     x: event.pageX,
@@ -173,7 +174,7 @@ const showCard = async (event, id) => {
     userInfo: {
       isFriend: true,
       isMe: userInfo.value.id == id ? true : false,
-      ...userInfo.value,
+      ...userUserInfo.content.data,
     },
   };
   chatStore.setUserInfoCard(userInfoCardObj);

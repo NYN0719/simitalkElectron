@@ -556,6 +556,7 @@ const setDefaultAvatar = (event) => {
           alt=""
           @mousedown="startLongPress(chatItem)"
           @mouseup="stopLongPress($event, chatItem.senderID)"
+          @error="setDefaultAvatar"
         />
       </div>
       <div class="content">

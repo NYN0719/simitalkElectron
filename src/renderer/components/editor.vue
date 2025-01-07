@@ -119,8 +119,10 @@ watch(
             content.slice(cursorPosition);
         }
 
+        // 更新编辑器内容
         editor.innerText = newContent;
 
+        // 更新光标位置
         const newRange = document.createRange();
         const newCursorPosition = cursorPosition + lastUserNick.length + 1; // +2 是因为 @ 和空格
 
@@ -164,6 +166,7 @@ watch(
     }
   }
 );
+
 
 const editor = ref(null);
 const handlePaste = (event) => {
@@ -626,6 +629,7 @@ const selectPerson = (item) => {
 const userInfo = ref({});
 const groupUserList = ref([]);
 const fetchUserInfo = async () => {
+  groupUserList.value = []
   try {
     userInfo.value = await getUserInfo(); // 获取用户信息
     const localData = await getGroupUserByGroupId(nowSession.value.thirdID);
