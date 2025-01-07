@@ -382,9 +382,7 @@ function getGroupInfoTable({
   //获取当前时间戳
   const sql = `SELECT 
   gc.*,
-  gu.userHeadUrl,
-  gu.userMarkName,
-  gu.userNick
+  gu.*
   FROM 
   groupChatTable_${groupId} gc 
   LEFT JOIN 
