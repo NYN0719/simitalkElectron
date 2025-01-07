@@ -245,9 +245,6 @@ function isVideoFile(ext) {
   // 检查后缀名是否在数组中
   return videoExtensions.includes(ext);
 }
-
-
-
 export {
   generateSignature,
   debounce,

@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2025-01-06 14:32:52
- * @LastEditTime: 2025-01-07 16:32:25
+ * @LastEditTime: 2025-01-07 16:46:10
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendVideoFile.js
@@ -18,6 +18,7 @@ import {
 } from "../SQLite/groupChatSQLiteManager.js";
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session.js";
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat.js'
+import {videoToImg } from '../video/index.js'
 
 export function messageBodyToMsgContent(messageBody) {
     const { fileUrl,
@@ -74,6 +75,7 @@ export async function insertVideoFileChat(data) {
         msgContent,
     }
 
+    videoToImg(data.messageBody.localUrl)
     if (chartType === 0) {
         //插入好友消息
         try {
