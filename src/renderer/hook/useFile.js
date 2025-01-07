@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2025-01-07 16:20:23
+ * @LastEditTime: 2025-01-07 16:26:02
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -67,21 +67,18 @@ export default function useFile() {
     }
     if (isVideoFile(fileData.messageBody.fileSuffix)) {
       fileData.messageType = 13;
-    } else {
-      await insertChatSync(fileData);
-      //更新聊天列表
-      // chatStore.getChaList({ thirdId: nowSession.value.thirdID })
-      window.api.startUploadFile({
-        clientMsgID: clientMessageId,
-        thirdID: nowSession.value.thirdID,
-        thirdType: nowSession.value.thirdType,
-        fileData: JSON.stringify(fileData),
-        filePath: file.value.path,
-        fileName: file.value.name,
-      });
-      sendFileVisible.value = false;
-      fileMessage.value = ''
-    };
+    }
+    await insertChatSync(fileData);
+    // window.api.startUploadFile({
+    //   clientMsgID: clientMessageId,
+    //   thirdID: nowSession.value.thirdID,
+    //   thirdType: nowSession.value.thirdType,
+    //   fileData: JSON.stringify(fileData),
+    //   filePath: file.value.path,
+    //   fileName: file.value.name,
+    // });
+    sendFileVisible.value = false;
+    fileMessage.value = ''
   }
 
 

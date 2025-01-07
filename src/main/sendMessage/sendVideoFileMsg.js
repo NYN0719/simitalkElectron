@@ -1,23 +1,23 @@
 /*
  * @Author: your name
  * @Date: 2025-01-06 14:32:52
- * @LastEditTime: 2025-01-07 16:18:22
+ * @LastEditTime: 2025-01-07 16:32:25
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendVideoFile.js
  */
-import { store } from "../ele-store";
+import { store } from "../ele-store.js";
 import { sendMsg } from "../socket/index.js";
 import {
     updateChatToTable,
     insertOrReplaceChatToTable,
-} from "../SQLite/chatSQLiteManager";
+} from "../SQLite/chatSQLiteManager.js";
 import {
     updateGroupChatToTable,
     insertOrReplaceGruopChatToTable,
-} from "../SQLite/groupChatSQLiteManager";
-import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
-import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
+} from "../SQLite/groupChatSQLiteManager.js";
+import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session.js";
+import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat.js'
 
 export function messageBodyToMsgContent(messageBody) {
     const { fileUrl,
@@ -97,7 +97,7 @@ export async function insertVideoFileChat(data) {
             sessionName: friend.markName || friend.userNick,
             isTop: 0,
             sessionContent: "[视频文件]",
-            sessionTime: timestamp,
+            sessionTime: msgTime,
             unreadNum: 0,
             show: 0,
         };
@@ -124,7 +124,7 @@ export async function insertVideoFileChat(data) {
             sessionName: group.groupName,
             isTop: 0,
             sessionContent: "[视频文件]",
-            sessionTime: timestamp,
+            sessionTime: msgTime,
             unreadNum: 0,
             show: 0,
         };

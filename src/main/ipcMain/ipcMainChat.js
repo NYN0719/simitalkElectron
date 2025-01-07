@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-27 12:03:17
- * @LastEditTime: 2024-12-31 16:19:50
+ * @LastEditTime: 2025-01-07 16:31:44
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
@@ -9,6 +9,7 @@
 import { ipcMain } from 'electron'
 import { getChat } from '../getSqlData'
 import { insertFileChat } from "../sendMessage/sendFileMsg";
+import { insertVideoFileChat } from "../sendMessage/sendVideoFileMsg";
 import { getGroupChat } from '../getSqlData'
 import { notifyRenderer } from '../ipcMainEvents'
 import { clearChatGroupToTable, deleteGroupChatFromTable } from '../SQLite/groupChatSQLiteManager'
@@ -45,17 +46,25 @@ ipcMain.handle('getChat', getChat)
 ipcMain.handle('getGroupChat', getGroupChat)
 
 
-/*
-* 同步更新聊天内容
-*/
-ipcMain.on("insertChat", (event, arg) => {
-    insertFileChat(arg);
-});
 /** 
  * 异步更会聊天内容
 */
-ipcMain.handle("insertChatSync", async (event, arg) => {
-    await insertFileChat(arg);
+
+ipcMain.on("insertChat", (event, arg) => {
+    insertFileChat(arg);
+});
+
+/*
+* 同步更新聊天内容
+*/
+ipcMain.handle("insertChatSync", (event, arg) => {
+    const { messageType } = arg;
+    if (messageType === 5) {
+        return insertFileChat(arg);
+    } else if (messageType === 13) {
+        return insertVideoFileChat(arg);
+    }
+
 })
 
 /*
@@ -195,9 +204,8 @@ export function getHistoryChatResult() {
 }
 
 
-export function  getAllHistoryChatResult() {
+export function getAllHistoryChatResult() {
     myWindow.webContents.send(`getAllHistoryChatResult`)
     //重新加载当前聊天室数据
     myWindow.webContents.send(`reloadCurrentChatRoomData`)
 }
- 

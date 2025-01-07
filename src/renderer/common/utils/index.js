@@ -235,12 +235,13 @@ function viewDataMergeNowSession(data, nowSession) {
 
 // 定义一个函数来判断文件是否是视频文件
 function isVideoFile(ext) {
+  console.log('ext', ext)
   // 获取文件的后缀名
   // const ext = path.extname(filePath).toLowerCase();
 
   // 定义一个包含常见视频文件后缀的数组
-  const videoExtensions = ['.mp4', '.avi', '.mov', '.mkv', '.wmv', '.flv', '.webm', '.mpeg', '.mpg'];
-
+  const videoExtensions = ['mp4', 'avi', 'mov', 'mkv', 'wmv', 'flv', 'webm', 'mpeg', 'mpg'];
+  console.log('videoExtensions.includes(ext)',videoExtensions.includes(ext))
   // 检查后缀名是否在数组中
   return videoExtensions.includes(ext);
 }
