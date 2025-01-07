@@ -8,7 +8,7 @@ import {
   updateGroupChatToTable,
   insertOrReplaceGruopChatToTable,
 } from "../SQLite/groupChatSQLiteManager";
-import { updateSessionToTable } from "../handleMessage/session";
+import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 
 
@@ -175,7 +175,7 @@ async function insertFileChat(data) {
       unreadNum: 0,
       show: 0,
     };
-    updateSessionToTable(sessionItem);
+    updateSessionToTableAndNotifyRenderer(sessionItem);
   } else if (data.chartType === 1) {
     try {
       await insertOrReplaceGruopChatToTable(
@@ -202,7 +202,7 @@ async function insertFileChat(data) {
       unreadNum: 0,
       show: 0,
     };
-    updateSessionToTable(sessionItem);
+    updateSessionToTableAndNotifyRenderer(sessionItem);
   }
 }
 

@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2025-01-06 14:32:52
- * @LastEditTime: 2025-01-07 16:11:52
+ * @LastEditTime: 2025-01-07 16:18:22
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendVideoFile.js
@@ -16,7 +16,7 @@ import {
     updateGroupChatToTable,
     insertOrReplaceGruopChatToTable,
 } from "../SQLite/groupChatSQLiteManager";
-import { updateSessionToTable } from "../handleMessage/session";
+import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 
 export function messageBodyToMsgContent(messageBody) {
@@ -101,7 +101,7 @@ export async function insertVideoFileChat(data) {
             unreadNum: 0,
             show: 0,
         };
-        updateSessionToTable(sessionItem);
+        updateSessionToTableAndNotifyRenderer(sessionItem);
     } else if (chartType === 1) {
         try {
             await insertOrReplaceGruopChatToTable(
@@ -128,6 +128,6 @@ export async function insertVideoFileChat(data) {
             unreadNum: 0,
             show: 0,
         };
-        updateSessionToTable(sessionItem);
+        updateSessionToTableAndNotifyRenderer(sessionItem);
     }
 }

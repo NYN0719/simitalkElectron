@@ -10,7 +10,7 @@ import {
   createGroupChatTable,
   insertGroupChatToTable,
 } from "../SQLite/groupChatSQLiteManager";
-import { updateSessionToTable } from "../handleMessage/session";
+import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
 import { pushDataChat,updateDataChat } from '../ipcMain/ipcMainChat'
 
 async function sendTextMsg(data) {
@@ -84,7 +84,7 @@ async function sendTextMsg(data) {
       disturbSetting: data.disturbSetting,
     };
     // 更新会话列表
-    updateSessionToTable(sessionItem);
+    updateSessionToTableAndNotifyRenderer(sessionItem);
   } else if (data.chartType === 1) {
     await createGroupChatTable(data.targetID);
     const timestamp = new Date().getTime();
@@ -155,7 +155,7 @@ async function sendTextMsg(data) {
       show: 0,
       disturbSetting: data.disturbSetting,
     };
-    updateSessionToTable(sessionItem);
+    updateSessionToTableAndNotifyRenderer(sessionItem);
   }
 }
 
@@ -188,7 +188,7 @@ function updateChartSession(data) {
     sessionItem.sessionName = group.groupName;
   }
 
-  updateSessionToTable(sessionItem);
+  updateSessionToTableAndNotifyRenderer(sessionItem);
 }
 
 // 插入单人

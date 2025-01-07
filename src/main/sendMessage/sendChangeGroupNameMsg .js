@@ -1,7 +1,7 @@
 import { store } from '../ele-store'
 import { sendMsg } from '../socket/index.js'
 import { createGroupChatTable, insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
-import { updateSessionToTable } from '../handleMessage/session'
+import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 
@@ -62,7 +62,7 @@ export default async function sendChangeGroupNameMsg(data) {
     show: 0,
     disturbSetting: data.disturbSetting
   }
-  updateSessionToTable(sessionItem)
+  updateSessionToTableAndNotifyRenderer(sessionItem)
 }
 
 

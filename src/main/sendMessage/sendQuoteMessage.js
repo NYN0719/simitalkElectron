@@ -16,7 +16,7 @@ import { store } from '../ele-store'
 import { sendMsg } from '../socket/index.js'
 import { insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertOrReplaceGruopChatToTable } from '../SQLite/groupChatSQLiteManager'
-import { updateSessionToTable } from '../handleMessage/session'
+import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 import { aesEncrypt } from '../utils'
 import { pushDataChat, updateDataChatSelf } from '../ipcMain/ipcMainChat'
 
@@ -117,7 +117,7 @@ async function sendQuoteMessage(data) {
     await insertChart(data)
     sendMsg(socketMsg)
     // 更新会话列表
-    updateSessionToTable(sessionItemData)
+    updateSessionToTableAndNotifyRenderer(sessionItemData)
 }
 
 
