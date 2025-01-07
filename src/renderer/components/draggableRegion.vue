@@ -177,6 +177,12 @@ const showCard = async (event, id) => {
       ...userUserInfo.content.data,
     },
   };
+  const global = await getState();
+  let newGlobal = Object.assign({}, global);
+  newGlobal.userInfo.userHeadUrl = userUserInfo.content.data?.userHeadUrl;
+  newGlobal.userInfo.userNick = userUserInfo.content.data?.userNick;
+  setState(newGlobal, "state");
+  getUserInfo()
   chatStore.setUserInfoCard(userInfoCardObj);
 };
 // 处理点击其他地方隐藏menu

@@ -164,14 +164,15 @@ const sessionGG = async () => {
         groupDetail.value = groupInfo.content.groupInfo;
         groupDetail.value.groupType = true;
         chatHistoryloading.value = false;
+        nowSession.value.sessionPic = groupInfo.content.groupInfo.groupHeadUrl
+        updateSessionobj(nowSession.value);
       } else {
-        // groupDetail.value.groupType = false
         groupDetail.value.groupType = false;
         groupLog.value = [];
         chatHistoryloading.value = false;
       }
     } catch {
-      groupDetail.value.groupType = false;
+      groupDetail.value.groupType = true;
       chatHistoryloading.value = false;
     }
   } else {
