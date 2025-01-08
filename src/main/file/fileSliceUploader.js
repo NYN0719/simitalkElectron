@@ -10,7 +10,7 @@ import {
 
 import { sendFileMsg, updateFileToChatOrGroup } from "../sendMessage/sendFileMsg"
 import { sendVideoMsg } from '../sendMessage/sendVideoMsg'
-import { fileMsgBodyToMsgContent } from '../sendMessage/uitls/msgBodyToMsgContent'
+import { fileMsgBodyToMsgContent, videoMsgBodyToMsgContent } from '../sendMessage/uitls/msgBodyToMsgContent'
 
 
 
@@ -100,7 +100,7 @@ export default class FileSliceUploader {
                     sendFileMsg(this.fileData)
                     //发送请求
                 } else if (this.fileData.messageType === 13) {
-
+                    sendVideoMsg(this.fileData)
                 }
 
             } else {
@@ -138,8 +138,15 @@ export default class FileSliceUploader {
                 // sendUploadProgress({ progress: progress.progress, clientMsgID: this.fileData.messageBody.clientMessageId })
                 this.fileData.messageBody.percentage = progress.progress
                 let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
-                const { msgContentString } = fileMsgBodyToMsgContent(messageBody)
+                let msgContentString = '';
+                if (this.fileData.messageType === 5) {
+                    msgContentString = fileMsgBodyToMsgContent(messageBody).msgContentString
+                } else if (this.fileData.messageType === 13) {
+                    msgContentString = videoMsgBodyToMsgContent(messageBody).msgContentString
+                }
                 updateFileToChatOrGroup({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: msgContentString })
+
+
                 console.log('当前上传进度:', this.getUploadProgress()); // 打印当前进度
             }
         } else {
@@ -172,8 +179,12 @@ export default class FileSliceUploader {
         this.abortController.abort(); // 取消所有上传请求
         let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
         messageBody.fileState = 2;
-
-        const { msgContentString } = fileMsgBodyToMsgContent(messageBody)
+        let msgContentString = ''
+        if (this.fileData.messageType === 5) {
+            msgContentString = fileMsgBodyToMsgContent(messageBody).msgContentString
+        } else {
+            msgContentString = videoMsgBodyToMsgContent(messageBody).msgContentString
+        }
         const updateData = {
             thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: msgContentString
         }
@@ -222,7 +233,12 @@ export default class FileSliceUploader {
         };
         let { messageBody } = this.fileData
         messageBody.fileState = 0;
-        const { msgContentString } = fileMsgBodyToMsgContent(messageBody)
+        let msgContentString = '';
+        if (this.fileData.messageType == 5) {
+            msgContentString = fileMsgBodyToMsgContent(messageBody).msgContentString
+        } else if (this.fileData.messageType == 13) {
+            msgContentString = videoMsgBodyToMsgContent(messageBody).msgContentString
+        }
         updateFileToChatOrGroup({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: msgContentString, msgState: 1 })
         // notifyRenderer("renderChatPage", { targetID: thirdID });
         try {
