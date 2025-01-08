@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2025-01-08 15:30:58
+ * @LastEditTime: 2025-01-08 16:37:24
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -17,7 +17,7 @@ import { messageIdGenerator } from "@/common/utils/encrypt";
 import { formatBytes, isVideoFile } from "@/common/utils";
 // import  {$message} from "e";
 import { ElMessage } from "element-plus";
-const { saveImageByBase64, screenshots } = window.api;
+const { saveImageByBase64 } = window.api;
 import base64ToFile from "@/common/utils/base64ToFile";
 import { uploadImge } from "@/api";
 

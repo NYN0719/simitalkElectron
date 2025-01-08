@@ -9,7 +9,7 @@ import {
 } from '../http/file'
 
 import { sendFileMsg, updateFileToChatOrGroup } from "../sendMessage/sendFileMsg"
-import { sendVideoFileMsg } from '../sendMessage/sendVideoFileMsg'
+import { sendVideoMsg } from '../sendMessage/sendVideoMsg'
 import { fileMsgBodyToMsgContent } from '../sendMessage/uitls/msgBodyToMsgContent'
 
 
@@ -138,7 +138,6 @@ export default class FileSliceUploader {
                 // sendUploadProgress({ progress: progress.progress, clientMsgID: this.fileData.messageBody.clientMessageId })
                 this.fileData.messageBody.percentage = progress.progress
                 let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
-
                 const { msgContentString } = fileMsgBodyToMsgContent(messageBody)
                 updateFileToChatOrGroup({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: msgContentString })
                 console.log('当前上传进度:', this.getUploadProgress()); // 打印当前进度

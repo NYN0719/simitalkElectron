@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-27 12:03:17
- * @LastEditTime: 2025-01-08 14:27:51
+ * @LastEditTime: 2025-01-08 16:43:11
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
@@ -9,7 +9,7 @@
 import { ipcMain } from 'electron'
 import { getChat } from '../getSqlData'
 import { insertFileChat } from "../sendMessage/sendFileMsg";
-import { insertVideoToChat } from "../sendMessage/sendVideoFileMsg";
+import { insertVideoToChatOrGroup } from "../sendMessage/sendVideoMsg";
 import { getGroupChat } from '../getSqlData'
 import { notifyRenderer } from '../ipcMainEvents'
 import { clearChatGroupToTable, deleteGroupChatFromTable } from '../SQLite/groupChatSQLiteManager'
@@ -62,7 +62,7 @@ ipcMain.handle("insertChatSync", (event, arg) => {
     if (messageType === 5) {
         return insertFileChat(arg);
     } else if (messageType === 13) {
-        return insertVideoToChat(arg);
+        return insertVideoToChatOrGroup(arg);
     }
 
 })

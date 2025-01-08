@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2025-01-06 14:32:52
- * @LastEditTime: 2025-01-08 16:31:22
+ * @LastEditTime: 2025-01-08 16:39:03
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendVideoFile.js
@@ -22,7 +22,7 @@ import { videoMsgBodyToMsgContent } from './uitls/msgBodyToMsgContent.js'
 import { videoMsgToSocketMsg } from "./uitls/msgToSocketMsg.js";
 
 
-export async function insertVideoToChat(data) {
+export async function insertVideoToChatOrGroup(data) {
     const { messageType, chartType, messageBody } = data;
     const userInfo = store.get(`state.userInfo`);
     const { msgContentString } = videoMsgBodyToMsgContent(messageBody);
@@ -96,7 +96,7 @@ export async function insertVideoToChat(data) {
         updateSessionToTableAndNotifyRenderer(sessionItem);
     }
 }
-export async function sendVideoFileMsg(data) {
+export async function sendVideoMsg(data) {
     //修改图片消息数据
     const { msgContentString } = videoMsgBodyToMsgContent(data.messageBody)
     if (data.chartType === 0) {
@@ -116,6 +116,10 @@ export async function sendVideoFileMsg(data) {
     const socketMsg = videoMsgToSocketMsg(data);
     sendMsg(socketMsg)
 }
+
+
+export 
+
 
 /*
 *
