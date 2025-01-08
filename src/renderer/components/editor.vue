@@ -14,6 +14,7 @@ import { getUserInfo } from "@/store";
 import { initAgora } from "@/common/utils/basicEngagement";
 import useQuote from "@/hook/useQuote.js";
 import useFile from "@/hook/useFile";
+import { fa } from "element-plus/es/locale/index.mjs";
 const { saveImageByBase64, screenshots } = window.api;
 const { ipcRenderer } = window.electron;
 const { proxy } = getCurrentInstance();
@@ -75,7 +76,7 @@ const withdrawText = computed(() => {
 let isInserting = false; // 标志位
 let isDeleting = false; // 标志位，指示是否正在删除
 let lastCursorPosition = null; // 用于跟踪上次光标位置
-
+const focusShow = ref(false);
 watch(
   () => chatStore.callListArr.length,
   (newLength, oldLength) => {
@@ -111,12 +112,20 @@ watch(
             content.slice(cursorPosition);
         } else {
           // 否则插入 @ 符号和用户昵称
-          newContent =
-            content.slice(0, cursorPosition) +
-            "@" +
-            lastUserNick +
-            " " +
-            content.slice(cursorPosition);
+          if (!focusShow.value) {
+            newContent =
+              content.slice(0, cursorPosition) +
+              "@" +
+              lastUserNick +
+              " " +
+              content.slice(cursorPosition);
+          } else {
+            newContent =
+              content.slice(0, cursorPosition)+
+              lastUserNick +
+              " " +
+              content.slice(cursorPosition);
+          }
         }
 
         // 更新编辑器内容
@@ -124,7 +133,7 @@ watch(
 
         // 更新光标位置
         const newRange = document.createRange();
-        const newCursorPosition = cursorPosition + lastUserNick.length + 1; // +2 是因为 @ 和空格
+        const newCursorPosition = cursorPosition + lastUserNick.length + (focusShow.value ? 0 : 1); // +2 是因为 @ 和空格
 
         if (newCursorPosition <= newContent.length) {
           const textNode = editor.childNodes[0];
@@ -166,7 +175,6 @@ watch(
     }
   }
 );
-
 
 const editor = ref(null);
 const handlePaste = (event) => {
@@ -238,7 +246,7 @@ const sendContent = async () => {
       if (messages[i].type === "image") {
         // 对于图片，使用 innerHTML
         const imageContent = editor.value.innerHTML; // 获取图片的HTML内容
-        console.log('imgageContent', imageContent)
+        console.log("imgageContent", imageContent);
         const saveData = await saveImageByBase64(imageContent);
         if (saveData.success) {
           const sendData = {
@@ -372,7 +380,7 @@ const sendContent = async () => {
             sendMessage(sendData);
           }
         }
-      } 
+      }
     }
   }
   chatStore.clearCallListArr();
@@ -489,7 +497,7 @@ watch(
   () => props.groupDetail.groupCurrenPersonNum,
   (newLength) => {
     if (newLength) {
-      fetchUserInfo()
+      fetchUserInfo();
       // 在这里可以执行其他逻辑，比如触发某个事件或更新状态
     }
   }
@@ -609,6 +617,7 @@ const handleInput = (event) => {
   // 只在输入“@”时显示建议框
   if (event.data === "@") {
     showSuggestions.value = true; // 直接显示建议框
+    focusShow.value = false
   } else {
     showSuggestions.value = false; // 如果不是“@”，则隐藏建议
   }
@@ -622,19 +631,21 @@ const selectPerson = (item) => {
 
   // 将选中的用户添加到 callList
   // callList.push(newCallItem);
+  // focusShow.value = false
   chatStore.setAddCallItem(newCallItem);
   showSuggestions.value = false;
+  
 };
 const userInfo = ref({});
 const groupUserList = ref([]);
 const fetchUserInfo = async () => {
-  groupUserList.value = []
+  groupUserList.value = [];
   try {
     userInfo.value = await getUserInfo(); // 获取用户信息
     const localData = await getGroupUserByGroupId(nowSession.value.thirdID);
     // && props.groupDetail.groupCurrenPersonNum == localData.length
     if (localData.length == props.groupDetail.groupCurrenPersonNum) {
-     return groupUserList.value = localData;
+      return (groupUserList.value = localData);
     } else {
       const data = await useAsyncData("groupGroupInfo", {
         userId: userInfo.value.id,
@@ -827,7 +838,13 @@ const stopDrag = () => {
         }"
         @input="handleInput"
       ></div>
-      <div class="footerBtn" :class="{ 'justify-between': quoteObj.clientMsgID, 'justify-end': !quoteObj.clientMsgID }">
+      <div
+        class="footerBtn"
+        :class="{
+          'justify-between': quoteObj.clientMsgID,
+          'justify-end': !quoteObj.clientMsgID,
+        }"
+      >
         <div class="quoteClass" v-if="quoteObj.clientMsgID">
           <div class="quoteClassName"></div>
           <div class="quoteClassMsg">
@@ -1003,6 +1020,7 @@ const stopDrag = () => {
         <el-input
           v-model="userSearchKey"
           class="sidebar-top-search"
+          @focus="focusShow = true"
           placeholder="搜索"
         >
           <template #prefix>
@@ -1354,7 +1372,7 @@ const stopDrag = () => {
   justify-content: space-between;
   // margin-bottom: 20px;
   // margin: 10px 0;
-  .submit{
+  .submit {
     margin-right: 20px;
   }
 }
@@ -1425,4 +1443,3 @@ const stopDrag = () => {
   justify-content: flex-end; /* Align items to the right */
 }
 </style>
-

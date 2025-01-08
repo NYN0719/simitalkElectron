@@ -665,15 +665,16 @@ const setDefaultAvatar = (event) => {
                 :src="chatItem.fileURL"
                 class="content-video"
               ></video> -->
-              <!-- <img
+              <img
                 v-if="!chatItem.isUpload"
                 :src="`file://${chatItem.videoImageUrl}`"
                 style="width: 100%; height: 100%"
-              /> -->
+              />
               <video
                 :src="`file://${chatItem.localUrl}`"
                 :id="`video_${chatItem.clientMsgID}`"
                 style="width: 100%; height: 100%"
+                v-if="chatItem.isUpload"
               ></video>
               <canvas
                 :id="`canvas_${chatItem.clientMsgID}`"
@@ -681,6 +682,7 @@ const setDefaultAvatar = (event) => {
                 width="320"
                 height="240"
                 style="display: none"
+                v-if="chatItem.isUpload"
               ></canvas>
               <div
                 class="playClass"
@@ -697,22 +699,32 @@ const setDefaultAvatar = (event) => {
                 v-else
               >
                 <template #default="{ percentage }">
-                  <div
-                    class="videoDownClass"
-                    v-if="
-                      (chatItem.fileState == 0 && chatItem.percentage == 0) ||
-                      chatItem.fileState == 2
-                    "
-                    @click.stop="startOrcontinueDownFileVideo(chatItem)"
-                  >
-                    <img src="../assets/images/upload.png" alt="" />
-                  </div>
-                  <div
-                    class="videoDownClass"
-                    v-if="chatItem.fileState == 0 && chatItem.percentage"
-                    @click.stop="pauseFileVideo(chatItem)"
-                  >
-                    <img src="../assets/images/pause.png" alt="" />
+                  <div class="icon-container">
+                    <img
+                      src="../assets/images/upload.png"
+                      v-if="
+                        (chatItem.fileState == 0 && percentage == 0) ||
+                        (chatItem.fileState == 2 && !fileLoading)
+                      "
+                      alt=""
+                      style="width: 15px; height: 15px"
+                      :class="{ rotated: !chatItem.isUpload }"
+                      @click.stop="continueFile(chatItem.isUpload, percentage)"
+                    />
+                    <img
+                      src="../assets/images/pause.png"
+                      v-if="
+                        chatItem.fileState == 0 &&
+                        percentage > 0 &&
+                        !fileLoading
+                      "
+                      alt=""
+                      style="width: 15px; height: 15px"
+                      @click.stop="pauseFile(chatItem.isUpload)"
+                    />
+                    <el-icon v-if="fileLoading && percentage > 0" size="20"
+                      ><Loading
+                    /></el-icon>
                   </div>
                 </template>
               </el-progress>
