@@ -222,12 +222,12 @@ const showMore = async () => {
       groupDetails.value = false;
       moredrawerObj.value.userList.forEach((ele) => {
         setOrUpdateGroupUser({
-          // groupId: nowSession.value.thirdID,
+          groupId: nowSession.value.thirdID,
           userId: ele.userId,
           userHeadUrl: ele.userHeadUrl,
           userMarkName: ele.userMarkName,
           userNick: ele.userNick,
-          userName: ele.username,
+          // userName: ele.username,
         });
       });
       if (moredrawerObj.value.groupUserId === userInfo.id) {
@@ -643,6 +643,7 @@ const handleDrop = (event) => {
               {{ nowSession.sessionName }}
             </p>
             <span
+             @click="showMore"
               v-if="
                 nowSession.thirdType === 1 &&
                 nowGroup?.groupCurrenPersonNum > 0 &&

@@ -21,7 +21,7 @@ export async function createGroupUserTable() {
     userGroupNick TEXT,
     userGroupHead TEXT,
     isFriend INTEGER,
-    UNIQUE(userId)
+    UNIQUE(groupId,userId)
   )`
   await createTable(sql)
 }
