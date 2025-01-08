@@ -570,7 +570,7 @@ const setDefaultAvatar = (event) => {
           <div class="self-left" v-if="chatItem.msgBelong == 0">
             <div
               class="self-loading"
-              v-if="chatItem.msgState === 1 && chatItem.msgType != 5"
+              v-if="chatItem.msgState === 1 && chatItem.msgType != 5 && chatItem.msgType != 13"
             >
               <LoadingComponent />
             </div>
