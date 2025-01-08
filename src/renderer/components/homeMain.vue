@@ -222,7 +222,7 @@ const showMore = async () => {
       groupDetails.value = false;
       moredrawerObj.value.userList.forEach((ele) => {
         setOrUpdateGroupUser({
-          groupId: nowSession.value.thirdID,
+          // groupId: nowSession.value.thirdID,
           userId: ele.userId,
           userHeadUrl: ele.userHeadUrl,
           userMarkName: ele.userMarkName,
