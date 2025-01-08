@@ -32,7 +32,7 @@ async function sendFileMsg(data) {
       msgContent: msgContentString,
     });
   }
-  updateDataChat({ thirdID: data.targetID, clientMsgID: data.messageBody.clientMessageId, msgContent })
+  updateDataChat({ thirdID: data.targetID, clientMsgID: data.messageBody.clientMessageId, msgContent:msgContentString })
   const socketMsg = fileMsgToSocketMsg(data);
   sendMsg(socketMsg);
 }
