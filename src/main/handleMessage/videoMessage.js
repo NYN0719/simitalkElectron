@@ -45,7 +45,8 @@ async function handleVideoMessage(msgItem, isHistory) {
 				//0
 				fileState: 0,
 				fileIsPay: 0,
-				videoImageUrl: localUrl,
+				videoImageUrl: msgItem.messageBody.videoImageUrl,
+				videoImageLocalUrl: localUrl,
 				//进度
 				percentage: 0,
 				localUrl: '',

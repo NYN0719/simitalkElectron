@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2025-01-08 16:13:20
- * @LastEditTime: 2025-01-08 16:57:32
+ * @LastEditTime: 2025-01-08 17:49:39
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/uitls/msgToSocketMsg.js
@@ -44,7 +44,7 @@ export function videoMsgToSocketMsg(data) {
     return socketMsg;
 }
 
-export function fileMsgToSocketMsg(data, isforward = false) {
+export function fileMsgToSocketMsg(data, isforward = false) { 
     const userInfo = store.get(`state.userInfo`);
     let socketMsg = {
         objectType: 1,

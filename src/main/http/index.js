@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-02 16:01:06
- * @LastEditTime: 2024-12-12 11:10:08
+ * @LastEditTime: 2025-01-08 18:04:47
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/index.js
@@ -58,7 +58,7 @@ async function resFetchParam(params, args) {
         params.headers = header
     }
     if (params.method === 'post') {
-        console.log('post', params)
+        // console.log('post', params)
         handleParams()
     } else if (params.method === 'get') {
         appendParamsToUrl()
