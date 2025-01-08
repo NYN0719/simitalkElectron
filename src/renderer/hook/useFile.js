@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2025-01-07 18:30:13
+ * @LastEditTime: 2025-01-07 18:34:08
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -89,14 +89,14 @@ export default function useFile() {
       }, 100)
     };
     videoToCanvas()
-    // window.api.startUploadFile({
-    //   clientMsgID: clientMessageId,
-    //   thirdID: nowSession.value.thirdID,
-    //   thirdType: nowSession.value.thirdType,
-    //   fileData: JSON.stringify(fileData),
-    //   filePath: file.value.path,
-    //   fileName: file.value.name,
-    // });
+    window.api.startUploadFile({
+      clientMsgID: clientMessageId,
+      thirdID: nowSession.value.thirdID,
+      thirdType: nowSession.value.thirdType,
+      fileData: JSON.stringify(fileData),
+      filePath: file.value.path,
+      fileName: file.value.name,
+    });
     sendFileVisible.value = false;
     fileMessage.value = ''
   }

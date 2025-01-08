@@ -8,7 +8,7 @@ import {
 
 } from '../http/file'
 
-import { sendFileMsg, insertFileChat, messageBodyToMsgContent, updateFileChat } from "../sendMessage/sendFileMsg"
+import { sendFileMsg, messageBodyToMsgContent, updateFileChat } from "../sendMessage/sendFileMsg"
 
 
 

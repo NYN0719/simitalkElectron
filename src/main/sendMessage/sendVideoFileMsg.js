@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2025-01-06 14:32:52
- * @LastEditTime: 2025-01-07 17:32:45
+ * @LastEditTime: 2025-01-07 19:28:17
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendVideoFile.js
@@ -18,7 +18,7 @@ import {
 } from "../SQLite/groupChatSQLiteManager.js";
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session.js";
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat.js'
-import {videoToImg } from '../video/index.js'
+import { videoToImg } from '../video/index.js'
 
 export function messageBodyToMsgContent(messageBody) {
     const { fileUrl,
@@ -132,4 +132,52 @@ export async function insertVideoFileChat(data) {
         };
         updateSessionToTableAndNotifyRenderer(sessionItem);
     }
+}
+
+
+export function getVideoFileMsg(data) {
+    const { messageType, chartType, messageBody } = data;
+
+    let socketMsg = {
+        objectType: 1,
+        messageType,
+        chartType,
+        fileType: messageBody.fileType,
+        userBody: {
+            userId: userInfo.id,
+            userCode: userInfo.userCode,
+            userHeadUrl: userInfo.userHeadUrl,
+            userSex: userInfo.userSex,
+            userNick: userInfo.userNick,
+            userSign: userInfo.userSign,
+            userPk: userInfo.userPk,
+        },
+        messageBody: {
+            ...data.messageBody,
+            fileName: data.messageBody.fileName,
+        },
+    };
+
+}
+export async function sendVideoFileMsg(data) {
+    const userInfo = store.get(`state.userInfo`);
+
+    //修改图片消息数据
+    const msgContent = messageBodyToMsgContent(data.messageBody)
+    if (data.chartType === 0) {
+        // 更新
+        await updateChatToTable(data.targetID, {
+            clientMsgID: data.messageBody.clientMessageId,
+            msgContent,
+        });
+    } else if (data.chartType === 1) {
+        // 更新
+        await updateGroupChatToTable(data.targetID, {
+            clientMsgID: data.messageBody.clientMessageId,
+            msgContent,
+        });
+    }
+    updateDataChat({ thirdID: data.targetID, clientMsgID: data.messageBody.clientMessageId, msgContent })
+    const socketMsg = getFileMsg(data);
+    sendMsg(socketMsg)
 }
