@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2025-01-08 15:53:49
- * @LastEditTime: 2025-01-08 15:59:15
+ * @LastEditTime: 2025-01-08 18:01:50
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/uitls/msgBodyToMsgContent.js
@@ -64,7 +64,8 @@ export function videoMsgBodyToMsgContent(messageBody) {
         localUrl,
         videoImageUrl,
         videoImageWidth,
-        videoImageHeight
+        videoImageHeight,
+        videoImageLocalUrl
     } = messageBody
     const msgContent = {
         fileURL: fileUrl,
@@ -88,7 +89,8 @@ export function videoMsgBodyToMsgContent(messageBody) {
         localUrl: localUrl ? localUrl : '',
         videoImageUrl,
         videoImageWidth,
-        videoImageHeight
+        videoImageHeight,
+        videoImageLocalUrl
     }
     const msgContentString = JSON.stringify(msgContent)
     return {

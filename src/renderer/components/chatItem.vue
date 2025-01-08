@@ -1234,8 +1234,8 @@ const setDefaultAvatar = (event) => {
               class="qutavideoItem"
             >
               <img
-                v-if="chatItem.quotedMsgInfo?.videoImageUrl"
-                :src="`file://${chatItem.quotedMsgInfo?.videoImageUrl}`"
+                v-if="chatItem.quotedMsgInfo?.videoImageLocalUrl"
+                :src="`file://${chatItem.quotedMsgInfo?.videoImageLocalUrl}`"
                 alt=""
                 style="width: 60px; height: 80px"
               />

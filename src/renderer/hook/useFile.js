@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2025-01-08 17:18:42
+ * @LastEditTime: 2025-01-08 18:04:23
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -91,7 +91,7 @@ export default function useFile() {
               // 将 canvas 转换为图像数据 URL
               const base64Data = canvas.toDataURL('image/png');
               const videoImageLocalUrl = await saveImageByBase64(base64Data)
-              fileData.messageBody.videoImageLocalUrl = videoImageLocalUrl;
+              fileData.messageBody.videoImageLocalUrl = videoImageLocalUrl.filePath;
               const imgfile = base64ToFile(base64Data, "chatImage.png");
               let result = await uploadImge(imgfile);
               if (result.resultCode === "200") {

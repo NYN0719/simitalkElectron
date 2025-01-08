@@ -90,7 +90,6 @@ export default class FileSliceUploader {
                 { uploadId: this.uploadId, fileName: this.taskFileName, partInfoList: JSON.stringify(this.partInfoList) }
             )
             if (result.resultCode == 200) {
-                console.log('---result---', result)
                 console.log('所有切片上传完成,并且提交成功', this.fileData)
                 this.fileData.messageBody.fileUrl = result.content.url;
                 this.fileData.messageBody.fileUrlCdn = result.content.url;
