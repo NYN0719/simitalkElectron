@@ -671,7 +671,7 @@ const setDefaultAvatar = (event) => {
                 style="width: 100%; height: 100%"
               /> -->
               <video
-                :src="`file://${chatItem.fileURL}`"
+                :src="`file://${chatItem.localUrl}`"
                 :id="`video_${chatItem.clientMsgID}`"
                 style="width: 100%; height: 100%"
               ></video>
