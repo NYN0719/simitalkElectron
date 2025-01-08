@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2025-01-06 14:32:52
- * @LastEditTime: 2025-01-07 19:28:17
+ * @LastEditTime: 2025-01-08 10:14:41
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendVideoFile.js
@@ -161,7 +161,6 @@ export function getVideoFileMsg(data) {
 }
 export async function sendVideoFileMsg(data) {
     const userInfo = store.get(`state.userInfo`);
-
     //修改图片消息数据
     const msgContent = messageBodyToMsgContent(data.messageBody)
     if (data.chartType === 0) {

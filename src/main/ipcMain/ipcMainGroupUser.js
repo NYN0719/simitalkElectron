@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:17:25
- * @LastEditTime: 2024-12-25 13:17:30
+ * @LastEditTime: 2025-01-08 10:31:48
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainGroup.js
@@ -14,16 +14,7 @@ import { myWindow } from '../index'
  * 同步添加或更新群用户表中的某个人信息
 */
 ipcMain.handle('setOrUpdateGroupUserSync', async (event, args) => {
-    let reuslt = {
-        code: 200
-    }
-    try {
-        await insertOrReplaceGroupUserToTable(args)
-    } catch (error) {
-        reuslt.code = 500
-        console.error('setOrUpdateGroupUserSync error', error)
-    }
-    return reuslt
+    return insertOrReplaceGroupUserToTable(args)
 })
 /** 
  * 异步添加或更新群用户表中的某个人信息
