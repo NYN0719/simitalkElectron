@@ -227,6 +227,7 @@ const showMore = async () => {
           userHeadUrl: ele.userHeadUrl,
           userMarkName: ele.userMarkName,
           userNick: ele.userNick,
+          userName: ele.username,
         });
       });
       if (moredrawerObj.value.groupUserId === userInfo.id) {

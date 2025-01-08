@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:17:25
- * @LastEditTime: 2025-01-08 10:31:48
+ * @LastEditTime: 2025-01-08 11:46:05
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainGroup.js
@@ -20,11 +20,13 @@ ipcMain.handle('setOrUpdateGroupUserSync', async (event, args) => {
  * 异步添加或更新群用户表中的某个人信息
 */
 ipcMain.on('setOrUpdateGroupUser', async (event, args) => {
-    console.log(args,'1111')
     try {
         await insertOrReplaceGroupUserToTable(args)
     } catch (error) {
         console.error('setOrUpdateGroupUser', error)
+        if(error ==='SQLITE_ERROR: table groupUserTable has no column named userName'){
+            
+        }
     }
 })
 
