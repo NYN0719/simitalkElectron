@@ -10,8 +10,7 @@ import {
 } from "../SQLite/groupChatSQLiteManager";
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
-
-
+import { fileMsgBodyToMsgContent } from "./uitls/msgBodyToMsgContent.js"
 
 function getFileMsg(data, isforward = false) {
   const userInfo = store.get(`state.userInfo`);
@@ -61,57 +60,22 @@ function getFileMsg(data, isforward = false) {
   return socketMsg;
 }
 
-export function messageBodyToMsgContent(messageBody) {
-  const { fileUrl,
-    fileName,
-    fileSize,
-    fileType,
-    fileSuffix,
-    fileState,
-    fileUrlCdn,
-    uploadId,
-    taskFileName,
-    percentage,
-    localUrl
-  } = messageBody
-  return JSON.stringify({
-    fileURL: fileUrl,
-    fileName: fileName,
-    fileSize: fileSize,
-    fileType: fileType,
-    fileSuffix: fileSuffix,
-    //上传
-    // 0 未上传 上传中 1 上传成功,2,上传暂停  3, 上传失败
-    // 下载
-    // 0 未下载  下载中 1 下载完成  2 下载暂停  3 下载失败
-    fileState: fileState ? fileState : 0,
-    fileIsPay: 0,
-    filePayPrice: "",
-    filePayCurrency: "",
-    fileUrlCdn: fileUrlCdn,
-    uploadId: uploadId ? uploadId : '',
-    taskFileName: taskFileName ? taskFileName : '',
-    percentage: percentage ? percentage : 0,
-    isUpload: true,
-    localUrl: localUrl ? localUrl : ''
-  });
-}
 
 
 async function sendFileMsg(data) {
   //修改图片消息数据
-  const msgContent = messageBodyToMsgContent(data.messageBody)
+  const { msgContentString } = fileMsgBodyToMsgContent(data.messageBody)
   if (data.chartType === 0) {
     // 更新
     await updateChatToTable(data.targetID, {
       clientMsgID: data.messageBody.clientMessageId,
-      msgContent,
+      msgContent: msgContentString,
     });
   } else if (data.chartType === 1) {
     // 更新
     await updateGroupChatToTable(data.targetID, {
       clientMsgID: data.messageBody.clientMessageId,
-      msgContent,
+      msgContent: msgContentString,
     });
   }
   updateDataChat({ thirdID: data.targetID, clientMsgID: data.messageBody.clientMessageId, msgContent })
@@ -134,7 +98,7 @@ async function sendFileMsg(data) {
  *  */
 async function insertFileChat(data) {
   const userInfo = store.get(`state.userInfo`);
-  const msgContent = messageBodyToMsgContent(data.messageBody)
+  const { msgContentString } = fileMsgBodyToMsgContent(data.messageBody)
   const timestamp = new Date().getTime();
   let msgData = {
     clientMsgID: data.messageBody.clientMessageId,
@@ -145,7 +109,7 @@ async function insertFileChat(data) {
     // 消息状态  0原生  1  发送中  2 成功  3 失败 
     msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败 
     msgTime: timestamp,
-    msgContent: msgContent,
+    msgContent: msgContentString,
   }
 
   if (data.chartType === 0) {
@@ -207,21 +171,17 @@ async function insertFileChat(data) {
 }
 
 async function updateFileToChatOrGroup(data) {
-  const timestamp = new Date().getTime()
   const { thirdType, thirdID, ...other } = data
   if (thirdType === 0) {
     await updateChatToTable(thirdID, { ...other })
-    updateDataChat({
-      thirdID: data.thirdID,
-      ...other,
-    })
+
   } else if (thirdType === 1) {
     await updateGroupChatToTable(thirdID, { ...other })
-    updateDataChat({
-      thirdID: data.thirdID,
-      ...other
-    })
   }
+  updateDataChat({
+    thirdID: data.thirdID,
+    ...other,
+  })
 }
 
 

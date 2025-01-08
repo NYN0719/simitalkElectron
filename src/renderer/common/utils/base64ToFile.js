@@ -1,5 +1,6 @@
  // 将 base64 字符串转换为文件对象
 function base64ToFile(base64Data, filename) {
+  console.log('base64Data',base64Data);
   // 去掉 URL 前缀并解码 Base64 数据
   const base64Prefix = 'data:image/png;base64,';
   const base64Str = base64Data.replace(base64Prefix, '');

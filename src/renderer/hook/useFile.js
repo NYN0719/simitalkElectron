@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2025-01-08 14:59:35
+ * @LastEditTime: 2025-01-08 15:30:58
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -18,6 +18,10 @@ import { formatBytes, isVideoFile } from "@/common/utils";
 // import  {$message} from "e";
 import { ElMessage } from "element-plus";
 const { saveImageByBase64, screenshots } = window.api;
+import base64ToFile from "@/common/utils/base64ToFile";
+import { uploadImge } from "@/api";
+
+
 
 
 
@@ -64,7 +68,6 @@ export default function useFile() {
         // 0 未上传 上传中, 1, 上传成功, 2, 上传暂停
         fileState: 0,
         percentage: 1,
-        videoImageUrl: ''
       }
     }
     if (isVideoFile(fileData.messageBody.fileSuffix)) {
@@ -84,15 +87,28 @@ export default function useFile() {
               // 将视频的当前帧绘制到 canvas 上
               context.drawImage(video, 0, 0, canvas.width, canvas.height);
               // 将 canvas 转换为图像数据 URL
-              const dataURL = canvas.toDataURL('image/png');
-              const data = await saveImageByBase64(dataURL)
-              console.log('---data---', data)
-              // 显示截图
-              // screenshotImage.src = dataURL;
+              const base64Data = canvas.toDataURL('image/png');
+              const videoImageLocalUrl = await saveImageByBase64(base64Data)
+              fileData.messageBody.videoImageLocalUrl = videoImageLocalUrl;
+              const imgfile = base64ToFile(base64Data, "chatImage.png");
+              let result = await uploadImge(imgfile);
+              if (result.resultCode === "200") {
+                fileData.messageBody.videoImageUrl = result.content.fileUrl;
+                fileData.messageBody.videoImageWidth = result.content.fileWidth;
+                fileData.messageBody.videoImageHeight = result.content.fileHeight;
+              }
+              window.api.startUploadFile({
+                clientMsgID: clientMessageId,
+                thirdID: nowSession.value.thirdID,
+                thirdType: nowSession.value.thirdType,
+                fileData: JSON.stringify(fileData),
+                filePath: file.value.path,
+                fileName: file.value.name,
+              });
             } else {
               videoToCanvas()
             }
-          }, 1000)
+          }, 50)
         };
         videoToCanvas()
       })

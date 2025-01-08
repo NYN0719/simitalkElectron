@@ -8,7 +8,9 @@ import {
 
 } from '../http/file'
 
-import { sendFileMsg, messageBodyToMsgContent, updateFileToChatOrGroup } from "../sendMessage/sendFileMsg"
+import { sendFileMsg, updateFileToChatOrGroup } from "../sendMessage/sendFileMsg"
+import { sendVideoFileMsg } from '../sendMessage/sendVideoFileMsg'
+import { fileMsgBodyToMsgContent } from '../sendMessage/uitls/msgBodyToMsgContent'
 
 
 
@@ -94,8 +96,13 @@ export default class FileSliceUploader {
                 this.fileData.messageBody.fileUrlCdn = result.content.url;
                 this.fileData.messageBody.fileState = 1;
                 this.fileData.messageBody.localUrl = this.filePath;
-                sendFileMsg(this.fileData)
-                //发送请求
+                if (this.fileData.messageType === 5) {
+                    sendFileMsg(this.fileData)
+                    //发送请求
+                } else if (this.fileData.messageType === 13) {
+
+                }
+
             } else {
                 throw new Error(`commitChatFileMultipartUpload code ${result.resultCode}`)
             }
@@ -131,7 +138,9 @@ export default class FileSliceUploader {
                 // sendUploadProgress({ progress: progress.progress, clientMsgID: this.fileData.messageBody.clientMessageId })
                 this.fileData.messageBody.percentage = progress.progress
                 let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
-                updateFileToChatOrGroup({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
+
+                const { msgContentString } = fileMsgBodyToMsgContent(messageBody)
+                updateFileToChatOrGroup({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: msgContentString })
                 console.log('当前上传进度:', this.getUploadProgress()); // 打印当前进度
             }
         } else {
@@ -164,8 +173,10 @@ export default class FileSliceUploader {
         this.abortController.abort(); // 取消所有上传请求
         let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
         messageBody.fileState = 2;
+
+        const { msgContentString } = fileMsgBodyToMsgContent(messageBody)
         const updateData = {
-            thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody)
+            thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: msgContentString
         }
         // 是否是网络切换
         if (isNetChange) {
@@ -212,7 +223,8 @@ export default class FileSliceUploader {
         };
         let { messageBody } = this.fileData
         messageBody.fileState = 0;
-        updateFileToChatOrGroup({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody), msgState: 1 })
+        const { msgContentString } = fileMsgBodyToMsgContent(messageBody)
+        updateFileToChatOrGroup({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: msgContentString, msgState: 1 })
         // notifyRenderer("renderChatPage", { targetID: thirdID });
         try {
             const result = await listChatFileMultipartUploadParts({ fileName: taskFileName, uploadId })

@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2025-01-06 14:32:52
- * @LastEditTime: 2025-01-08 14:51:12
+ * @LastEditTime: 2025-01-08 16:08:22
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendVideoFile.js
@@ -18,7 +18,7 @@ import {
 } from "../SQLite/groupChatSQLiteManager.js";
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session.js";
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat.js'
-// import { videoToImg } from '../video/index.js'
+import { videoMsgBodyToMsgContent } from './uitls/msgBodyToMsgContent.js'
 
 export function messageBodyToMsgContent(messageBody) {
     const { fileUrl,
@@ -62,7 +62,7 @@ export function messageBodyToMsgContent(messageBody) {
 export async function insertVideoToChat(data) {
     const { messageType, chartType } = data;
     const userInfo = store.get(`state.userInfo`);
-    const msgContent = messageBodyToMsgContent(data.messageBody);
+    const { msgContentString } = videoMsgBodyToMsgContent(data.messageBody);
     const msgTime = new Date().getTime();
     let msgData = {
         clientMsgID: data.messageBody.clientMessageId,
@@ -72,7 +72,7 @@ export async function insertVideoToChat(data) {
         msgType: messageType, //消息类型
         msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
         msgTime,
-        msgContent,
+        msgContent: msgContentString,
     }
 
     // videoToImg(data.messageBody.localUrl)
@@ -196,6 +196,6 @@ export async function sendVideoFileMsg(data) {
 *
 * 更新videoChatToTable
 */
-export function updateVideoToChatTable(data) {
+export function updateFileToChatOrGroup(data) {
 
 }
