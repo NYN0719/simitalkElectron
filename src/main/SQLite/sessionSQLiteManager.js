@@ -153,7 +153,7 @@ export async function getSessionAllFromTable() {
             if (content[i].unreadNum != 0) {
               try {
                 const userInfo = store.get(`state.userInfo`);
-                const callIDList = JSON.parse(data.content.callIDList);
+                const callIDList = JSON.parse(data.callIDList);
                 if (
                   callIDList.some(
                     (item) => typeof item === 'string' && item.includes("isCallAll") || item === userInfo.id
