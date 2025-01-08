@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2025-01-06 14:32:52
- * @LastEditTime: 2025-01-08 10:14:41
+ * @LastEditTime: 2025-01-08 14:51:12
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendVideoFile.js
@@ -59,7 +59,7 @@ export function messageBodyToMsgContent(messageBody) {
     })
 }
 
-export async function insertVideoFileChat(data) {
+export async function insertVideoToChat(data) {
     const { messageType, chartType } = data;
     const userInfo = store.get(`state.userInfo`);
     const msgContent = messageBodyToMsgContent(data.messageBody);
@@ -135,14 +135,13 @@ export async function insertVideoFileChat(data) {
 }
 
 
-export function getVideoFileMsg(data) {
+export function videoToSocketMsg(data) {
     const { messageType, chartType, messageBody } = data;
 
     let socketMsg = {
         objectType: 1,
         messageType,
         chartType,
-        fileType: messageBody.fileType,
         userBody: {
             userId: userInfo.id,
             userCode: userInfo.userCode,
@@ -153,10 +152,22 @@ export function getVideoFileMsg(data) {
             userPk: userInfo.userPk,
         },
         messageBody: {
-            ...data.messageBody,
-            fileName: data.messageBody.fileName,
+            clientMessageId: '',
+            videoUrl: '',
+            videoTimeL: '', //视频长度
+            videoSize: '', //视频大小
+            videoSuffix: '', //视频后缀
+            videoImageWidth: '',
+            videoImageHeight: '',
+            videoImageUrl: '',
         },
     };
+    if (chartType === 0) {
+        socketMsg.friendUserId = data.targetID;
+    } else if (chartType === 1) {
+        socketMsg.groupId = data.targetID;
+    }
+    return socketMsg;
 
 }
 export async function sendVideoFileMsg(data) {
@@ -177,6 +188,14 @@ export async function sendVideoFileMsg(data) {
         });
     }
     updateDataChat({ thirdID: data.targetID, clientMsgID: data.messageBody.clientMessageId, msgContent })
-    const socketMsg = getFileMsg(data);
+    const socketMsg = videoToSocketMsg(data);
     sendMsg(socketMsg)
+}
+
+/*
+*
+* 更新videoChatToTable
+*/
+export function updateVideoToChatTable(data) {
+
 }

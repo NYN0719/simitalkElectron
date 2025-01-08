@@ -8,7 +8,7 @@ import {
 
 } from '../http/file'
 
-import { sendFileMsg, messageBodyToMsgContent, updateFileChat } from "../sendMessage/sendFileMsg"
+import { sendFileMsg, messageBodyToMsgContent, updateFileToChatOrGroup } from "../sendMessage/sendFileMsg"
 
 
 
@@ -51,7 +51,7 @@ export default class FileSliceUploader {
                 this.fileData.messageBody.uploadId = uploadId;
                 this.fileData.messageBody.taskFileName = fileName;
                 this.taskFileName = fileName
-                updateFileChat({ ...this.fileData })
+                updateFileToChatOrGroup({ ...this.fileData })
                 this.uploadId = uploadId
                 this.isCancelled = false;
                 this.uploadedChunks = 0;
@@ -69,7 +69,7 @@ export default class FileSliceUploader {
         } catch (error) {
             console.log('FileSliceUploader start error', error)
             let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
-            updateFileChat({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgState: 3 })
+            updateFileToChatOrGroup({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgState: 3 })
         }
     }
 
@@ -131,7 +131,7 @@ export default class FileSliceUploader {
                 // sendUploadProgress({ progress: progress.progress, clientMsgID: this.fileData.messageBody.clientMessageId })
                 this.fileData.messageBody.percentage = progress.progress
                 let { chartType: thirdType, targetID: thirdID, messageBody } = this.fileData
-                updateFileChat({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
+                updateFileToChatOrGroup({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody) })
                 console.log('当前上传进度:', this.getUploadProgress()); // 打印当前进度
             }
         } else {
@@ -171,7 +171,7 @@ export default class FileSliceUploader {
         if (isNetChange) {
             updateData.msgState = 2
         }
-        updateFileChat(updateData)
+        updateFileToChatOrGroup(updateData)
     }
 
     //继续上传
@@ -212,7 +212,7 @@ export default class FileSliceUploader {
         };
         let { messageBody } = this.fileData
         messageBody.fileState = 0;
-        updateFileChat({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody), msgState: 1 })
+        updateFileToChatOrGroup({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: messageBodyToMsgContent(messageBody), msgState: 1 })
         // notifyRenderer("renderChatPage", { targetID: thirdID });
         try {
             const result = await listChatFileMultipartUploadParts({ fileName: taskFileName, uploadId })

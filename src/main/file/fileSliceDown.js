@@ -16,7 +16,7 @@ import { EventEmitter } from 'events';
 import fs from 'fs'
 import path from 'path'; // 确保引入 path 模块
 import { app } from 'electron';
-import { updateFileChat } from "../sendMessage/sendFileMsg"
+import { updateFileToChatOrGroup } from "../sendMessage/sendFileMsg"
 
 
 const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 5; // 默认切片大小为 1MB
@@ -213,7 +213,7 @@ export default class FileSliceDownloader extends EventEmitter {
                 msgContent.localUrl = finalFilePath;
                 msgContent.fileState = 1
                 msgContent = JSON.stringify(msgContent)
-                updateFileChat({
+                updateFileToChatOrGroup({
                     thirdID,
                     thirdType,
                     clientMsgID,
@@ -291,7 +291,7 @@ export async function updateFileStateDB(fileData, fileState) {
     msgContent = JSON.parse(msgContent)
     msgContent.fileState = fileState
     msgContent = JSON.stringify(msgContent)
-    updateFileChat({
+    updateFileToChatOrGroup({
         thirdID,
         thirdType,
         clientMsgID,
@@ -311,7 +311,7 @@ export async function updateFilePercentageDB(fileData, percentage) {
     msgContent.percentage = percentage
     msgContent.fileState = 0;
     msgContent = JSON.stringify(msgContent)
-    updateFileChat({
+    updateFileToChatOrGroup({
         thirdID,
         thirdType,
         clientMsgID,

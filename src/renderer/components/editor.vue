@@ -238,6 +238,7 @@ const sendContent = async () => {
       if (messages[i].type === "image") {
         // 对于图片，使用 innerHTML
         const imageContent = editor.value.innerHTML; // 获取图片的HTML内容
+        console.log('imgageContent', imageContent)
         const saveData = await saveImageByBase64(imageContent);
         if (saveData.success) {
           const sendData = {
@@ -246,13 +247,11 @@ const sendContent = async () => {
             targetID: nowSession.value.thirdID,
             disturbSetting: nowSession.value.disturbSetting,
             isTop: nowSession.value.isTop, // 是否置顶
-            // localUrl: saveData.filePath,
             messageBody: {
               clientMessageId,
               localUrl: saveData.filePath,
             },
           };
-          console.log("---sendData---", sendData);
           insertImageChat(sendData);
         }
 

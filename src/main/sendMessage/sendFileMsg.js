@@ -206,7 +206,7 @@ async function insertFileChat(data) {
   }
 }
 
-async function updateFileChat(data) {
+async function updateFileToChatOrGroup(data) {
   const timestamp = new Date().getTime()
   const { thirdType, thirdID, ...other } = data
   if (thirdType === 0) {
@@ -227,4 +227,4 @@ async function updateFileChat(data) {
 
 
 
-export { sendFileMsg, insertFileChat, getFileMsg, updateFileChat }
+export { sendFileMsg, insertFileChat, getFileMsg, updateFileToChatOrGroup }

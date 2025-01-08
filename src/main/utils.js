@@ -228,7 +228,8 @@ function saveImageByBase64(base64Data) {
     const fileName = `${new Date().getTime()}.png`;
     const filePath = path.join(downloadDir, fileName);
 
-    const base64Image = base64Data.split(';base64,').pop();
+    // const base64Image = base64Data.split(';base64,').pop();
+    console.log('base64Image',base64Image)
     fs.writeFile(filePath, base64Image, { encoding: 'base64' }, (err) => {
       if (err) {
         resolve({ success: false, message: err.message, filePath: null })

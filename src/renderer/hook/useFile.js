@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2025-01-07 18:34:08
+ * @LastEditTime: 2025-01-08 14:59:35
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -17,6 +17,8 @@ import { messageIdGenerator } from "@/common/utils/encrypt";
 import { formatBytes, isVideoFile } from "@/common/utils";
 // import  {$message} from "e";
 import { ElMessage } from "element-plus";
+const { saveImageByBase64, screenshots } = window.api;
+
 
 
 export default function useFile() {
@@ -70,33 +72,43 @@ export default function useFile() {
       fileData.messageType = 13;
     }
     await insertChatSync(fileData);
-    function videoToCanvas() {
-      setTimeout(() => {
-        const video = document.getElementById(`video_${clientMessageId}`);
-        const canvas = document.getElementById(`canvas_${clientMessageId}`);
-        const context = canvas.getContext('2d');
-        if (video.readyState >= 2) {
-          // 将视频的当前帧绘制到 canvas 上
-          context.drawImage(video, 0, 0, canvas.width, canvas.height);
-          // 将 canvas 转换为图像数据 URL
-          const dataURL = canvas.toDataURL('image/png');
-          console.log('dataUrl', dataURL);
-          // 显示截图
-          // screenshotImage.src = dataURL;
-        } else {
-          videoToCanvas()
-        }
-      }, 100)
-    };
-    videoToCanvas()
-    window.api.startUploadFile({
-      clientMsgID: clientMessageId,
-      thirdID: nowSession.value.thirdID,
-      thirdType: nowSession.value.thirdType,
-      fileData: JSON.stringify(fileData),
-      filePath: file.value.path,
-      fileName: file.value.name,
-    });
+
+    if (isVideoFile(fileData.messageBody.fileSuffix)) {
+      nextTick(() => {
+        function videoToCanvas() {
+          setTimeout(async () => {
+            const video = document.getElementById(`video_${clientMessageId}`);
+            const canvas = document.getElementById(`canvas_${clientMessageId}`);
+            const context = canvas.getContext('2d');
+            if (video.readyState >= 2) {
+              // 将视频的当前帧绘制到 canvas 上
+              context.drawImage(video, 0, 0, canvas.width, canvas.height);
+              // 将 canvas 转换为图像数据 URL
+              const dataURL = canvas.toDataURL('image/png');
+              const data = await saveImageByBase64(dataURL)
+              console.log('---data---', data)
+              // 显示截图
+              // screenshotImage.src = dataURL;
+            } else {
+              videoToCanvas()
+            }
+          }, 1000)
+        };
+        videoToCanvas()
+      })
+    } else {
+      window.api.startUploadFile({
+        clientMsgID: clientMessageId,
+        thirdID: nowSession.value.thirdID,
+        thirdType: nowSession.value.thirdType,
+        fileData: JSON.stringify(fileData),
+        filePath: file.value.path,
+        fileName: file.value.name,
+      });
+    }
+
+
+
     sendFileVisible.value = false;
     fileMessage.value = ''
   }
