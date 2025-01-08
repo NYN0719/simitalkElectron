@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2025-01-06 14:32:52
- * @LastEditTime: 2025-01-08 16:08:22
+ * @LastEditTime: 2025-01-08 16:31:22
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendVideoFile.js
@@ -19,53 +19,16 @@ import {
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session.js";
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat.js'
 import { videoMsgBodyToMsgContent } from './uitls/msgBodyToMsgContent.js'
+import { videoMsgToSocketMsg } from "./uitls/msgToSocketMsg.js";
 
-export function messageBodyToMsgContent(messageBody) {
-    const { fileUrl,
-        fileName,
-        fileSize,
-        fileType,
-        fileSuffix,
-        fileState,
-        fileUrlCdn,
-        uploadId,
-        taskFileName,
-        percentage,
-        localUrl,
-        videoImageUrl
-    } = messageBody
-
-    return JSON.stringify({
-        fileURL: fileUrl,
-        fileName: fileName,
-        fileSize: fileSize,
-        fileType: fileType,
-        fileSuffix: fileSuffix,
-        //上传
-        // 0 未上传 上传中 1 上传成功,2,上传暂停  3, 上传失败
-        // 下载
-        // 0 未下载  下载中 1 下载完成  2 下载暂停  3 下载失败
-        fileState: fileState ? fileState : 0,
-        fileIsPay: 0,
-        filePayPrice: "",
-        filePayCurrency: "",
-        fileUrlCdn: fileUrlCdn,
-        uploadId: uploadId ? uploadId : '',
-        taskFileName: taskFileName ? taskFileName : '',
-        percentage: percentage ? percentage : 0,
-        isUpload: true,
-        localUrl: localUrl ? localUrl : '',
-        videoImageUrl: videoImageUrl ? videoImageUrl : ''
-    })
-}
 
 export async function insertVideoToChat(data) {
-    const { messageType, chartType } = data;
+    const { messageType, chartType, messageBody } = data;
     const userInfo = store.get(`state.userInfo`);
-    const { msgContentString } = videoMsgBodyToMsgContent(data.messageBody);
+    const { msgContentString } = videoMsgBodyToMsgContent(messageBody);
     const msgTime = new Date().getTime();
     let msgData = {
-        clientMsgID: data.messageBody.clientMessageId,
+        clientMsgID: messageBody.clientMessageId,
         serverMsgID: "",
         senderID: userInfo.id,
         msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
@@ -133,62 +96,24 @@ export async function insertVideoToChat(data) {
         updateSessionToTableAndNotifyRenderer(sessionItem);
     }
 }
-
-
-export function videoToSocketMsg(data) {
-    const { messageType, chartType, messageBody } = data;
-
-    let socketMsg = {
-        objectType: 1,
-        messageType,
-        chartType,
-        userBody: {
-            userId: userInfo.id,
-            userCode: userInfo.userCode,
-            userHeadUrl: userInfo.userHeadUrl,
-            userSex: userInfo.userSex,
-            userNick: userInfo.userNick,
-            userSign: userInfo.userSign,
-            userPk: userInfo.userPk,
-        },
-        messageBody: {
-            clientMessageId: '',
-            videoUrl: '',
-            videoTimeL: '', //视频长度
-            videoSize: '', //视频大小
-            videoSuffix: '', //视频后缀
-            videoImageWidth: '',
-            videoImageHeight: '',
-            videoImageUrl: '',
-        },
-    };
-    if (chartType === 0) {
-        socketMsg.friendUserId = data.targetID;
-    } else if (chartType === 1) {
-        socketMsg.groupId = data.targetID;
-    }
-    return socketMsg;
-
-}
 export async function sendVideoFileMsg(data) {
-    const userInfo = store.get(`state.userInfo`);
     //修改图片消息数据
-    const msgContent = messageBodyToMsgContent(data.messageBody)
+    const { msgContentString } = videoMsgBodyToMsgContent(data.messageBody)
     if (data.chartType === 0) {
         // 更新
         await updateChatToTable(data.targetID, {
             clientMsgID: data.messageBody.clientMessageId,
-            msgContent,
+            msgContent: msgContentString,
         });
     } else if (data.chartType === 1) {
         // 更新
         await updateGroupChatToTable(data.targetID, {
             clientMsgID: data.messageBody.clientMessageId,
-            msgContent,
+            msgContent: msgContentString,
         });
     }
     updateDataChat({ thirdID: data.targetID, clientMsgID: data.messageBody.clientMessageId, msgContent })
-    const socketMsg = videoToSocketMsg(data);
+    const socketMsg = videoMsgToSocketMsg(data);
     sendMsg(socketMsg)
 }
 

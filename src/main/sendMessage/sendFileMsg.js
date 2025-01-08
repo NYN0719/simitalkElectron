@@ -11,54 +11,8 @@ import {
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 import { fileMsgBodyToMsgContent } from "./uitls/msgBodyToMsgContent.js"
+import {fileMsgToSocketMsg} from "./uitls/msgToSocketMsg.js"
 
-function getFileMsg(data, isforward = false) {
-  const userInfo = store.get(`state.userInfo`);
-  let socketMsg = {
-    objectType: 1,
-    messageType: data.messageType,
-    chartType: data.chartType,
-    fileType: data.messageBody.fileType,
-    userBody: {
-      userId: userInfo.id,
-      userCode: userInfo.userCode,
-      userHeadUrl: userInfo.userHeadUrl,
-      userSex: userInfo.userSex,
-      userNick: userInfo.userNick,
-      userSign: userInfo.userSign,
-      userPk: userInfo.userPk,
-    },
-    messageBody: {
-      ...data.messageBody,
-      fileName: data.messageBody.fileName,
-    },
-  };
-  socketMsg.messageBody.fileUrl = data.messageBody.fileUrlCdn;
-  if (socketMsg.messageBody.fileUrlCdn) {
-    delete socketMsg.messageBody.fileUrlCdn;
-  }
-  if (data.chartType === 0) {
-    socketMsg.friendUserId = data.targetID;
-  } else if (data.chartType === 1) {
-    //
-    if (process.platform !== "darwin") {
-      data.messageBody.fileUrl = data.messageBody.fileUrl.replace(/\\/g, "/");
-    }
-    if (isforward) {
-      socketMsg.groupId = data.targetID;
-      socketMsg.messageBody.fileName = data.messageBody.fileName;
-    } else {
-
-      const typeArray = data.messageBody.fileUrl.split(".");
-      const type = typeArray[typeArray.length - 1];
-      const newFileName = `${data.messageBody.fileName}+filePath:${data.messageBody.clientMessageId}.${type}`;
-      socketMsg.groupId = data.targetID;
-      socketMsg.messageBody.fileName = newFileName;
-    }
-  }
-
-  return socketMsg;
-}
 
 
 
@@ -79,7 +33,7 @@ async function sendFileMsg(data) {
     });
   }
   updateDataChat({ thirdID: data.targetID, clientMsgID: data.messageBody.clientMessageId, msgContent })
-  const socketMsg = getFileMsg(data);
+  const socketMsg = fileMsgToSocketMsg(data);
   sendMsg(socketMsg);
 }
 
@@ -187,4 +141,4 @@ async function updateFileToChatOrGroup(data) {
 
 
 
-export { sendFileMsg, insertFileChat, getFileMsg, updateFileToChatOrGroup }
+export { sendFileMsg, insertFileChat, updateFileToChatOrGroup }

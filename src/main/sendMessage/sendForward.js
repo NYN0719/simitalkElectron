@@ -1,15 +1,16 @@
 /*
  * @Author: your name
  * @Date: 2024-10-15 15:43:41
- * @LastEditTime: 2024-11-18 15:17:10
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2025-01-08 16:24:02
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendForward.js
  */
 import { sendMsg } from '../socket/index.js'
 import { getTextMsg, insertChart, updateChartSession } from './sendTextMsg.js'
 import { getImageMsg, insertImageChat } from './sendImageMsg.js'
-import { getFileMsg, insertFileChat } from './sendFileMsg.js'
+import { insertFileChat } from './sendFileMsg.js'
+import {fileMsgToSocketMsg} from './uitls/msgToSocketMsg.js'
 
 async function sendForward(data) {
     const { messageList } = data
@@ -28,7 +29,7 @@ async function sendForward(data) {
             } else if (value[i].messageType === 5) {
                 //插入的是远端的了
                 await insertFileChat(value[i])
-                value[i] = getFileMsg(value[i],true)
+                value[i] = fileMsgToSocketMsg(value[i],true)
             }
         }
     }
