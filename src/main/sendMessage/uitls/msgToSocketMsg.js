@@ -1,12 +1,12 @@
 /*
  * @Author: your name
  * @Date: 2025-01-08 16:13:20
- * @LastEditTime: 2025-01-08 16:30:29
+ * @LastEditTime: 2025-01-08 16:57:32
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/uitls/msgToSocketMsg.js
  */
-import { store } from "../ele-store";
+import { store } from "../../ele-store";
 
 export function videoMsgToSocketMsg(data) {
     const { messageBody } = data;

@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2025-01-08 16:37:24
+ * @LastEditTime: 2025-01-08 17:18:42
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -82,6 +82,8 @@ export default function useFile() {
           setTimeout(async () => {
             const video = document.getElementById(`video_${clientMessageId}`);
             const canvas = document.getElementById(`canvas_${clientMessageId}`);
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
             const context = canvas.getContext('2d');
             if (video.readyState >= 2) {
               // 将视频的当前帧绘制到 canvas 上
@@ -108,7 +110,7 @@ export default function useFile() {
             } else {
               videoToCanvas()
             }
-          }, 50)
+          }, 500)
         };
         videoToCanvas()
       })

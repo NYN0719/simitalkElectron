@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2025-01-06 14:32:52
- * @LastEditTime: 2025-01-08 16:44:33
+ * @LastEditTime: 2025-01-08 16:57:05
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendVideoFile.js
@@ -110,7 +110,7 @@ export async function sendVideoMsg(data) {
             msgContent: msgContentString,
         });
     }
-    updateDataChat({ thirdID: data.targetID, clientMsgID: data.messageBody.clientMessageId, msgContent })
+    updateDataChat({ thirdID: data.targetID, clientMsgID: data.messageBody.clientMessageId, msgContent: msgContentString })
     const socketMsg = videoMsgToSocketMsg(data);
     sendMsg(socketMsg)
 }
