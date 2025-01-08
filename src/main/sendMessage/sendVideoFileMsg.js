@@ -18,7 +18,7 @@ import {
 } from "../SQLite/groupChatSQLiteManager.js";
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session.js";
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat.js'
-import { videoToImg } from '../video/index.js'
+// import { videoToImg } from '../video/index.js'
 
 export function messageBodyToMsgContent(messageBody) {
     const { fileUrl,

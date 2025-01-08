@@ -29,6 +29,7 @@ ipcMain.handle('setOrUpdateGroupUserSync', async (event, args) => {
  * 异步添加或更新群用户表中的某个人信息
 */
 ipcMain.on('setOrUpdateGroupUser', async (event, args) => {
+    console.log(args,'1111')
     try {
         await insertOrReplaceGroupUserToTable(args)
     } catch (error) {

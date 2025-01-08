@@ -14,7 +14,7 @@ import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
 import { ElMessageBox, ElMessage } from "element-plus";
 import { getFriendListAndGroupList } from "@/common/utils/init";
-
+import { setOrUpdateGroupUser } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import {
   updateSessionobj,
   deleteSessionHistory,
@@ -220,6 +220,15 @@ const showMore = async () => {
       //如果在当前群主内
       moredrawerObj.value = groupInfoObj.content.groupInfo;
       groupDetails.value = false;
+      moredrawerObj.value.userList.forEach((ele) => {
+        setOrUpdateGroupUser({
+          groupId: nowSession.value.thirdID,
+          userId: ele.userId,
+          userHeadUrl: ele.userHeadUrl,
+          userMarkName: ele.userMarkName,
+          userNick: ele.userNick,
+        });
+      });
       if (moredrawerObj.value.groupUserId === userInfo.id) {
         moredrawerObj.value.isGroupMaster = true;
       } else {
