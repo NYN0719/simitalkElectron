@@ -21,6 +21,7 @@ const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
 const chatStore = useChatStore();
 const { sendQuoteMessage, quoteObj } = useQuote();
+import { setOrUpdateGroupUser } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 // 文件hook
 const {
   sendFileVisible,
@@ -121,7 +122,7 @@ watch(
               content.slice(cursorPosition);
           } else {
             newContent =
-              content.slice(0, cursorPosition)+
+              content.slice(0, cursorPosition) +
               lastUserNick +
               " " +
               content.slice(cursorPosition);
@@ -133,7 +134,8 @@ watch(
 
         // 更新光标位置
         const newRange = document.createRange();
-        const newCursorPosition = cursorPosition + lastUserNick.length + (focusShow.value ? 0 : 1); // +2 是因为 @ 和空格
+        const newCursorPosition =
+          cursorPosition + lastUserNick.length + (focusShow.value ? 0 : 1); // +2 是因为 @ 和空格
 
         if (newCursorPosition <= newContent.length) {
           const textNode = editor.childNodes[0];
@@ -617,7 +619,7 @@ const handleInput = (event) => {
   // 只在输入“@”时显示建议框
   if (event.data === "@") {
     showSuggestions.value = true; // 直接显示建议框
-    focusShow.value = false
+    focusShow.value = false;
   } else {
     showSuggestions.value = false; // 如果不是“@”，则隐藏建议
   }
@@ -634,7 +636,6 @@ const selectPerson = (item) => {
   // focusShow.value = false
   chatStore.setAddCallItem(newCallItem);
   showSuggestions.value = false;
-  
 };
 const userInfo = ref({});
 const groupUserList = ref([]);
@@ -653,6 +654,16 @@ const fetchUserInfo = async () => {
       });
       if (data.resultCode != 200) return;
       groupUserList.value = data.content?.groupInfo.userList || [];
+      groupUserList.value.forEach((ele) => {
+        setOrUpdateGroupUser({
+          groupId: nowSession.value.thirdID,
+          userId: ele.userId,
+          userHeadUrl: ele.userHeadUrl,
+          userMarkName: ele.userMarkName,
+          userNick: ele.userNick,
+          // userName: ele.username,
+        });
+      });
     }
   } catch (error) {
     console.error("Error fetching user info:", error);

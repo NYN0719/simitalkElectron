@@ -32,7 +32,7 @@ const selectedThirdID = ref(null); // 新增状态标志
 const selectSession = async (items) => {
   const now = Date.now();
   chatStore.clearsessionCallIds(items.thirdID);
-  changeSessionTable(items);
+  await changeSessionTable(items);
   if (now - lastSelectedTime.value > 300) {
     // 300ms 允许的点击间隔
     if (selectedThirdID.value !== items.thirdID) {

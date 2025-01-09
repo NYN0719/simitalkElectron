@@ -183,6 +183,10 @@ const sessionGG = async () => {
   } else {
     chatHistoryloading.value = false;
     groupDetail.value.groupType = true;
+    if(!nowSession.value.thirdID) return
+    const userUserInfo = await useAsyncData("userUserInfo", { userId:nowSession.value.thirdID  });
+    nowSession.value.sessionPic = userUserInfo.content.data?.userHeadUrl;
+    updateSessionobj(nowSession.value);
   }
 };
 sessionGG();
@@ -220,16 +224,16 @@ const showMore = async () => {
       //如果在当前群主内
       moredrawerObj.value = groupInfoObj.content.groupInfo;
       groupDetails.value = false;
-      moredrawerObj.value.userList.forEach((ele) => {
-        setOrUpdateGroupUser({
-          groupId: nowSession.value.thirdID,
-          userId: ele.userId,
-          userHeadUrl: ele.userHeadUrl,
-          userMarkName: ele.userMarkName,
-          userNick: ele.userNick,
-          // userName: ele.username,
-        });
-      });
+      // moredrawerObj.value.userList.forEach((ele) => {
+      //   setOrUpdateGroupUser({
+      //     groupId: nowSession.value.thirdID,
+      //     userId: ele.userId,
+      //     userHeadUrl: ele.userHeadUrl,
+      //     userMarkName: ele.userMarkName,
+      //     userNick: ele.userNick,
+      //     // userName: ele.username,
+      //   });
+      // });
       if (moredrawerObj.value.groupUserId === userInfo.id) {
         moredrawerObj.value.isGroupMaster = true;
       } else {
