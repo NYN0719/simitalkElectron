@@ -4,21 +4,11 @@ import { insertChatToTable, updateChatToTable } from '../SQLite/chatSQLiteManage
 import { insertGroupChatToTable, updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
+import { imgMsgBodyToMsgContent } from './uitls/msgBodyToMsgContent.js'
 
 async function sendImageMsg(data) {
   const userInfo = store.get(`state.userInfo`)
-
-  const msgContent = {
-    thumbURL: data.messageBody.smallImageUrl,
-    thumbWidth: data.messageBody.smallImageWide,
-    thumbHeight: data.messageBody.smallImageHeight,
-    picWidth: data.messageBody.imageWide,
-    picHeight: data.messageBody.imageHeight,
-    picSuffix: data.messageBody.imageSuffix,
-    picOriginalURL: data.messageBody.imageUrl,
-    localUrl: data.localUrl
-  }
-  const msgContentString = JSON.stringify(msgContent)
+  const { msgContentString } = imgMsgBodyToMsgContent(data)
   if (data.chartType === 0) {
     //修改图片消息数据
     await updateChatToTable(data.targetID, { clientMsgID: data.messageBody.clientMessageId, msgContent: msgContentString })
@@ -76,17 +66,18 @@ async function sendImageMsg(data) {
 async function insertImageChat(data) {
   const userInfo = store.get(`state.userInfo`)
   if (data.chartType === 0) {
-    const msgContent = {
-      localUrl: data.messageBody.localUrl || data.localUrl,
-      thumbURL: data.messageBody.smallImageUrl,
-      thumbWidth: data.messageBody.smallImageWide,
-      thumbHeight: data.messageBody.smallImageHeight,
-      picWidth: data.messageBody.imageWide,
-      picHeight: data.messageBody.imageHeight,
-      picSuffix: data.messageBody.imageSuffix,
-      picOriginalURL: data.messageBody.imageUrl,
-    }
-    const msgContentString = JSON.stringify(msgContent)
+    // const msgContent = {
+    //   localUrl: data.messageBody.localUrl || data.localUrl,
+    //   thumbURL: data.messageBody.smallImageUrl,
+    //   thumbWidth: data.messageBody.smallImageWide,
+    //   thumbHeight: data.messageBody.smallImageHeight,
+    //   picWidth: data.messageBody.imageWide,
+    //   picHeight: data.messageBody.imageHeight,
+    //   picSuffix: data.messageBody.imageSuffix,
+    //   picOriginalURL: data.messageBody.imageUrl,
+    // }
+    // const msgContentString = JSON.stringify(msgContent)
+    const { msgContentString } = imgMsgBodyToMsgContent(data)
     const timestamp = new Date().getTime()
     const msgData = {
       clientMsgID: data.messageBody.clientMessageId,
@@ -122,17 +113,7 @@ async function insertImageChat(data) {
     updateSessionToTableAndNotifyRenderer(sessionItem)
   } else if (data.chartType === 1) {
     const timestamp = new Date().getTime()
-    const msgContent = {
-      localUrl: data.messageBody.localUrl || data.localUrl,
-      thumbURL: data.messageBody.smallImageUrl,
-      thumbWidth: data.messageBody.smallImageWide,
-      thumbHeight: data.messageBody.smallImageHeight,
-      picWidth: data.messageBody.imageWide,
-      picHeight: data.messageBody.imageHeight,
-      picSuffix: data.messageBody.imageSuffix,
-      picOriginalURL: data.messageBody.imageUrl,
-    }
-    const msgContentString = JSON.stringify(msgContent)
+    const { msgContentString } = imgMsgBodyToMsgContent(data)
     const msgData = {
       clientMsgID: data.messageBody.clientMessageId,
       serverMsgID: '',
@@ -182,7 +163,6 @@ function getImageMsg(data) {
       userSign: userInfo.userSign,
       userPk: userInfo.userPk,
     },
-    // friendUserId: data.targetID,
     messageBody: {
       ...data.messageBody
     },

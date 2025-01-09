@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2025-01-08 18:04:23
+ * @LastEditTime: 2025-01-09 09:43:38
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -14,7 +14,7 @@ import {
 import { insertChatSync } from "@/common/utils/ipcRender/ipcRenderChat"
 import { useChatStore } from "@/store/pinia";
 import { messageIdGenerator } from "@/common/utils/encrypt";
-import { formatBytes, isVideoFile } from "@/common/utils";
+import { formatBytes, isVideoFile, isImgFile } from "@/common/utils";
 // import  {$message} from "e";
 import { ElMessage } from "element-plus";
 const { saveImageByBase64 } = window.api;
@@ -114,7 +114,26 @@ export default function useFile() {
         };
         videoToCanvas()
       })
-    } else {
+    } else if (isImgFile(fileData.messageBody.fileSuffix)) {
+      let fileData = {
+        chartType: nowSession.value.thirdType,
+        targetID: nowSession.value.thirdID,
+        messageType: 1,
+        msgState: 1,
+        messageBody: {
+          clientMessageId,
+          smallImageUrl: '',
+          smallImageWide: '',
+          smallImageHeight: '',
+          imageUrl: '',
+          imageWide: '',
+          imageHeight: '',
+          imageSuffix: '',
+        }
+      }
+
+    }
+    else {
       window.api.startUploadFile({
         clientMsgID: clientMessageId,
         thirdID: nowSession.value.thirdID,
