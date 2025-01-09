@@ -13,6 +13,8 @@ import { getState, setState } from "@/store";
 import { debounce, logoutFunction } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
+import { getFriendListAndGroupList } from "@/common/utils/init";
+
 
 import notificationList from "@/components/notificationList.vue";
 import EditProfile from "./editProfile.vue";
@@ -39,6 +41,9 @@ const nowSession = computed(() => {
 const toggleNav = (ind) => {
   chatStore.setNavInd(ind);
   chatStore.getChaList({ thirdID: nowSession.value.thirdID, isFirst: true });
+  if(ind == 2){
+    getFriendListAndGroupList()
+  }
 };
 
 const friendReqNum = computed(() => {

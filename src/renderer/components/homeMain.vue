@@ -183,10 +183,10 @@ const sessionGG = async () => {
   } else {
     chatHistoryloading.value = false;
     groupDetail.value.groupType = true;
-    if(!nowSession.value.thirdID) return
-    const userUserInfo = await useAsyncData("userUserInfo", { userId:nowSession.value.thirdID  });
-    nowSession.value.sessionPic = userUserInfo.content.data?.userHeadUrl;
-    updateSessionobj(nowSession.value);
+    // if(!nowSession.value.thirdID) return
+    // const userUserInfo = await useAsyncData("userUserInfo", { userId:nowSession.value.thirdID  });
+    // nowSession.value.sessionPic = userUserInfo.content.data?.userHeadUrl;
+    // updateSessionobj(nowSession.value);
   }
 };
 sessionGG();
