@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2025-01-09 11:02:49
- * @LastEditors: localhost
+ * @LastEditTime: 2025-01-09 19:10:48
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
  */
@@ -221,7 +221,6 @@ export default function useFile() {
 
 
   const updateProgress = (value) => {
-    console.log("进度：", value);
     progress.value = value;
     //实时修改上传进度，100时修改消息状态
   };

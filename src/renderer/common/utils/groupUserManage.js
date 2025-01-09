@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-12 11:16:39
- * @LastEditTime: 2024-12-24 11:58:23
+ * @LastEditTime: 2025-01-09 19:08:55
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/groupUserManage.js
@@ -17,7 +17,6 @@ export const getGroupInfoAll = async ({ userId, groupId, noNikeNameArray }) => {
       orderName: 4,
     };
     const result = await useAsyncData("groupGetGroupUserByOrder", reData);
-    console.log("----result", result);
     if (noNikeNameArray) {
       for (let r = 0; r < noNikeNameArray.length; r++) {
         for (let i = 0; i < result.content.data.length; i++) {

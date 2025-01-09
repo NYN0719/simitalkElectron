@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:13:33
- * @LastEditTime: 2024-12-13 14:06:13
- * @LastEditors: localhost
+ * @LastEditTime: 2025-01-09 19:09:19
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender.js
  */
@@ -28,9 +28,7 @@ export const upateGroupUser = async (sendData) => {
 
 
 ipcRenderer.on('getGroupUserAll', async (event, args) => {
-    console.log('getGroupUserAll', args)
     const data = await getGroupInfoAll(args)
-    console.log('data', data)
     ipcRenderer.send('getGroupUserAllResult', data)
 })
 

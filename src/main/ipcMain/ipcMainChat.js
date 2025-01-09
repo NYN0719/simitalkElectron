@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-27 12:03:17
- * @LastEditTime: 2025-01-09 09:56:35
+ * @LastEditTime: 2025-01-09 17:20:41
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
@@ -110,7 +110,10 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
         const msgContentDataParse = JSON.parse(msgData.msgContent)
         msgData = { ...msgData, ...msgContentDataParse }
     } catch (error) {
-        console.log('pushDataChat 解析失败', error)
+        if (msgType !==0 ) {
+            console.log('pushDataChat 解析失败', error)    
+        }
+       
     }
     if (msgType === 0) {
         msgData.msgContent = msgData.msgContent.replace(/\*\\n/g, "\n");

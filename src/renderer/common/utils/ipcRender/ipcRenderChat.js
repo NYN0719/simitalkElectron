@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:40:45
- * @LastEditTime: 2025-01-03 17:56:28
+ * @LastEditTime: 2025-01-09 19:09:06
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender/ipcRenderChat.js
@@ -111,7 +111,6 @@ ipcRenderer.on('reloadCurrentChatRoomData',async (event, data) => {
     const chatStore = useChatStore();
     //获取当前会话
     const nowSession = chatStore.nowSession
-    console.log("当前会话",nowSession)
     if(nowSession && nowSession.thirdID){
         chatStore.getChaList({ thirdID: nowSession.thirdID ,isFirst:true});
     }
@@ -131,7 +130,6 @@ ipcRenderer.on('clearDataChat', async (event, data) => {
 })
 //添加聊天室消息
 ipcRenderer.on('pushDataChat', (event, data) => {
-    console.log('pushDataChat')
     const chatStore = useChatStore();
     chatStore.pushDataChat({ ...data, isSelf: true })
 })

@@ -9,14 +9,14 @@ let rtc = {
 };
 // 初始化引擎
 rtc.client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+// 设置日志级别
+AgoraRTC.setLogLevel(4);
 //加入频道并发布音视频轨道
 async function initAgora(data) {
   let options = {
     appId: "b0305ae82c354906a13ba3f4c71873e8",
     ...data
   };
-  console.log('options===>',options)
-  
   // Join an RTC channel.
   await rtc.client.join(options.appId, options.channel, options.token, options.uid);
   // Create a local audio track from the audio sampled by a microphone.

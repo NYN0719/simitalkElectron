@@ -194,7 +194,6 @@ function uploadFile(file, onProgress) {
       }
     })
       .then(res => {
-        console.log('--res.data--', res.data)
         resolve(res.data)
       })
       .catch(e => {
@@ -226,7 +225,6 @@ function uploadImge(file, onProgress) {
       }
     })
       .then(res => {
-        console.log('--res.data--', res.data)
         resolve(res.data)
       })
       .catch(e => {

@@ -29,7 +29,6 @@ export default function useNowSession() {
     //更新会话
     const updateNowSession = (data) => {
         const { thirdID } = nowSession.value;
-        console.log(nowSession.value)
         updateSessionTable({ ...data, thirdID })
     }
     //有则添加列,无则不添加

@@ -197,9 +197,11 @@ async function handleMessage(messageString) {
 				await handleFirendMessage(messageString.unreadFriendList, true)
 			}
 			if (messageString.sortType === 'all') {
+				console.log('getAllHistoryChatResult')
 				getAllHistoryChatResult()
 
 			} else if (messageString.sortType === 'desc') {
+				console.log('getHistoryChatResult')
 				getHistoryChatResult()
 			}
 			break

@@ -3,8 +3,6 @@ import ElementPlus from 'element-plus'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import 'vue-virtual-scroller/dist/vue-virtual-scroller.css'
 import VirtualScroller from 'vue-virtual-scroller'
-
-
 // 全局样式
 import '@/common/styles/frame.less'
 import 'element-plus/dist/index.css'
@@ -18,8 +16,8 @@ import App from '@/App.vue'
 import router from '@/router'
 import { createPinia } from 'pinia';
 import '@/common/utils/ipcRendererEvents'
+import '@/common/utils/log'
 const app = createApp(App)
-console.log('import.meta.env.VITE_KEY', import.meta.env.VITE_KEY)
 
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
 	app.component(key, component)

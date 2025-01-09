@@ -91,15 +91,6 @@ export const useChatStore = defineStore({
         if (data.isFirst) {
           this.chatList = [];
         }
-        //获取历史消息
-        // if (!data.isFirst) {
-        //   try {
-        //     await getHistoryChat({ msgTime, thirdID, thirdType })
-        //   } catch (error) {
-        //     console.log('error', error)
-        //   }
-
-        // }
 
         try {
           await getHistoryChat({ msgTime, thirdID, thirdType })
@@ -110,12 +101,10 @@ export const useChatStore = defineStore({
         let list = [];
         if (thirdType === 0) {
           // 获取聊天记录
-          console.log('--params--', params)
           list = await getChat(params);
         } else if (thirdType === 1) {
           list = await getGroupChat(params);
         }
-        console.log("list", list);
         if (list && list.length) {
           if (data.isFirst) {
             this.chatList = list;
@@ -127,7 +116,6 @@ export const useChatStore = defineStore({
             eventBus.emit("scrollToBottom");
           }
         }
-        console.log("this.chatList", this.chatList);
         return list;
       }
     },
@@ -157,7 +145,6 @@ export const useChatStore = defineStore({
     updateDataChat(data) {
       console.log("pinia updateDataChat", data);
       const { thirdID, clientMsgID, ...otherData } = data;
-      console.log("otherData", otherData);
       if (this.nowSession.thirdID === thirdID) {
         for (let i = 0; i < this.chatList.length; i++) {
           const item = this.chatList[i];
@@ -177,8 +164,6 @@ export const useChatStore = defineStore({
           }
         }
       }
-      console.log("this.chatList", this.chatList);
-      console.log("执行结束");
     },
     deleteDataChat(data) {
       console.log("pinia deleteDataChat", data);
@@ -246,7 +231,6 @@ export const useChatStore = defineStore({
     },
     // 引用消息
     setQuoteContent(msg) {
-      console.log(msg, "111");
       this.quoteContent = {};
       if (msg.msgContent && msg.msgContent) {
         msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
@@ -283,7 +267,6 @@ export const useChatStore = defineStore({
     //聊天记录 视频或图片 查看
     setPrivewChat(obj) {
       this.chatPrviewObj = obj;
-      console.log(obj, "112233");
     },
   },
 });
