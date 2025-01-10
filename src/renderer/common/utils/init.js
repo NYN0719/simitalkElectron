@@ -24,7 +24,7 @@ async function init(id) {
   getFriendReq()
   //5. 获取sessionList
   getSessionList()
-  console.group('router go home')
+  console.log('router go home')
   router.push({ name: 'home', replace: true })
 }
 

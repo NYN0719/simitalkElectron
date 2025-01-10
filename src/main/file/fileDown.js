@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-11 14:54:53
- * @LastEditTime: 2024-12-18 16:03:33
+ * @LastEditTime: 2025-01-10 11:48:16
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileDown.js
@@ -28,7 +28,7 @@ export default class FileDownloader {
         return new Promise(async (resolve, reject) => {
             try {
                 const result = await this.getPrivateFileSignature()
-                console.log('result',result)
+                console.log('downloadFile',result)
                 const headers = {};
                 result.headers.forEach(header => {
                     const [key, value] = Object.entries(header)[0];

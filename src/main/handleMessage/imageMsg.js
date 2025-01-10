@@ -1,11 +1,27 @@
-import { insertChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
+import { insertChatToTable, insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
+import { insertGroupChatToTable, insertOrReplaceGruopChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { downloadFile } from '../utils'
 import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
+
+function downloadImage(msgItem, isHistory, msgData) {
+  const fileSliceDownloader = new FileDownloader({ fileName: `${msgItem.messageBody.clientMessageId}.${msgItem.messageBody.imageSuffix}`, fileUrl: msgItem.messageBody.imageUrl })
+  fileSliceDownloader.downloadFile().then((res) => {
+    msgData.localUrl = res
+    updateDataChat({thirdID: msgItem.clientTableId, clientMsgID: msgItem.messageBody.clientMessageId, localUrl: res})
+    if (msgItem.chartType === 0) {
+      insertOrReplaceChatToTable(msgItem.clientTableId, res)
+    } else if (msgItem.chartType === 1) {
+      insertOrReplaceGruopChatToTable(msgItem.clientTableId, msgData)
+    }
+  }).catch((error) => {
+    console.log('fileSliceDownloader error', error)
+  })
+}
+
 
 async function handleImageMessage(msgItem, isHistory) {
   const global = await getState()
@@ -14,12 +30,6 @@ async function handleImageMessage(msgItem, isHistory) {
 
   // 下载图片
   let localUrl = ''
-  try {
-    const fileSliceDownloader = new FileDownloader({ fileName: `${msgItem.messageBody.clientMessageId}.${msgItem.messageBody.imageSuffix}`, fileUrl: msgItem.messageBody.imageUrl })
-    localUrl = await fileSliceDownloader.downloadFile()
-  } catch (error) {
-    console.log(error)
-  }
 
   if (msgItem.chartType === 0) {
     const msgData = {
@@ -41,6 +51,8 @@ async function handleImageMessage(msgItem, isHistory) {
         localUrl: localUrl,
       }),
     }
+
+    downloadImage(msgItem, isHistory, msgData)
     try {
       await insertChatToTable(msgItem.clientTableId, msgData)
       if (!isHistory) {
@@ -50,8 +62,6 @@ async function handleImageMessage(msgItem, isHistory) {
           msgData
         })
       }
-
-
     } catch (error) {
       console.error(`handleImageMessage insertChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
     }
@@ -77,7 +87,7 @@ async function handleImageMessage(msgItem, isHistory) {
       }),
       callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     }
-
+    downloadImage(msgItem, isHistory, msgData)
     try {
       await insertGroupChatToTable(msgItem.groupId, msgData)
       //入库成功 渲染页面
