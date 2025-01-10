@@ -141,11 +141,10 @@ const onLogin = async () => {
       deviceType: 2,
       countryCode: schemaPopoverData.default,
     };
-    
+    console.log('start userLoginByChainless')
     let loginObj = await useAsyncData("userLoginByChainless", reData);
-    
+    console.log('userLoginByChainless success code',loginObj.resultCode)
     if (loginObj.resultCode === "345") {
-      // 未注册
       dialogVisible.value = true;
       loading.value = false;
     } else if (loginObj.resultCode === "200") {
@@ -280,7 +279,9 @@ const goRotate = () => {
 const checkToken = async () => {
   const global = await getState();
   if (global) {
+    console.log('start refreshToken')
     const refreshTokenObj = await refreshToken();
+    console.log("refreshToken success type", refreshTokenObj.type);
     if (refreshTokenObj.type === 1) {
     await  init(global.userInfo.id);
     } else if (refreshTokenObj.type === 0) {
