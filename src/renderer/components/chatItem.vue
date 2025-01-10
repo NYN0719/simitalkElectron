@@ -646,7 +646,7 @@ const setDefaultAvatar = (event) => {
             >
               <el-image
                 style="width: 200px; height: 200px; cursor: pointer"
-                :src="`file://${chatItem.localUrl}` || '../assets/images/mrPoto.png'"
+                :src="`file://${chatItem.localUrl}`"
                 :preview-src-list="[`file://${chatItem.localUrl}`]"
                 class="content-img"
                 fit="cover"
@@ -669,8 +669,13 @@ const setDefaultAvatar = (event) => {
                 class="content-video"
               ></video> -->
               <img
-                v-if="!chatItem.isUpload"
-                :src="`file://${chatItem.videoImageUrl}`"
+                v-if="!chatItem.isUpload && chatItem.videoImageLocalUrl"
+                :src="`file://${chatItem.videoImageLocalUrl}`"
+                style="width: 100%; height: 100%"
+              />
+              <img
+                v-if="!chatItem.isUpload && !chatItem.videoImageLocalUrl"
+                src="../assets/images/mrPoto.png"
                 style="width: 100%; height: 100%"
               />
               <video
