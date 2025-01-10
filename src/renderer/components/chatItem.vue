@@ -11,7 +11,7 @@ import useNowSession from "@/hook/useNowSeesion";
 import { useChatStore } from "@/store/pinia";
 import { chatFormatTimestamp, formatBytes, formatString } from "@/common/utils";
 import { useAsyncData, uploadFile } from "@/api";
-import { getUserInfo, getState } from "@/store";
+import { getUserInfo, getState,setState } from "@/store";
 import LoadingComponent from "./LoadingComponent.vue";
 import WarnComponent from "./WarnComponent.vue";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
@@ -179,6 +179,21 @@ const showCard = async (event, id) => {
   const friend = friendListObj
     .flatMap((friend) => friend.data)
     .find((item) => item.userId === id);
+  const reData = {
+    userId: id,
+  };
+  let userUserInfoObj = await useAsyncData("userUserInfo", reData);
+  const global = await getState();
+  let newGlobal = Object.assign({}, global);
+  console.log(userUserInfoObj,'12321')
+  newGlobal.userInfo.userHeadUrl = userUserInfoObj.content.data.userHeadUrl;
+  newGlobal.userInfo.userNick = userUserInfoObj.content.data.userNick;
+  newGlobal.userInfo.userSex = userUserInfoObj.content.data.userSex;
+  newGlobal.userInfo.userSign = userUserInfoObj.content.data.userSign;
+  newGlobal.userInfo.email = userUserInfoObj.content.data.email;
+  newGlobal.userInfo.facebook = userUserInfoObj.content.data.facebook;
+  newGlobal.userInfo.twitter = userUserInfoObj.content.data.twitter;
+  setState(newGlobal, "state");
   if (friend) {
     const userInfoCardObj = {
       show: true,
@@ -192,10 +207,6 @@ const showCard = async (event, id) => {
     };
     chatStore.setUserInfoCard(userInfoCardObj);
   } else {
-    const reData = {
-      userId: id,
-    };
-    let userUserInfoObj = await useAsyncData("userUserInfo", reData);
     if (userUserInfoObj.resultCode === "200") {
       const userInfoCardObj = {
         show: true,
@@ -570,7 +581,11 @@ const setDefaultAvatar = (event) => {
           <div class="self-left" v-if="chatItem.msgBelong == 0">
             <div
               class="self-loading"
-              v-if="chatItem.msgState === 1 && chatItem.msgType != 5 && chatItem.msgType != 13"
+              v-if="
+                chatItem.msgState === 1 &&
+                chatItem.msgType != 5 &&
+                chatItem.msgType != 13
+              "
             >
               <LoadingComponent />
             </div>

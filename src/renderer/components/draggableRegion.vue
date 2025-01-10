@@ -15,7 +15,6 @@ import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
 import { getFriendListAndGroupList } from "@/common/utils/init";
 
-
 import notificationList from "@/components/notificationList.vue";
 import EditProfile from "./editProfile.vue";
 import aboutUsModel from "./aboutUsModel.vue";
@@ -41,8 +40,8 @@ const nowSession = computed(() => {
 const toggleNav = (ind) => {
   chatStore.setNavInd(ind);
   chatStore.getChaList({ thirdID: nowSession.value.thirdID, isFirst: true });
-  if(ind == 2){
-    getFriendListAndGroupList()
+  if (ind == 2) {
+    getFriendListAndGroupList();
   }
 };
 
@@ -57,7 +56,6 @@ async function getUserInfo() {
   userInfo.value = Object.assign({}, global.userInfo);
 }
 getUserInfo();
-
 //打开菜单
 const drawer = ref(true);
 const innerDrawer = ref(false); // 通知提醒
@@ -187,7 +185,7 @@ const showCard = async (event, id) => {
   newGlobal.userInfo.userHeadUrl = userUserInfo.content.data?.userHeadUrl;
   newGlobal.userInfo.userNick = userUserInfo.content.data?.userNick;
   setState(newGlobal, "state");
-  getUserInfo()
+  getUserInfo();
   chatStore.setUserInfoCard(userInfoCardObj);
 };
 // 处理点击其他地方隐藏menu

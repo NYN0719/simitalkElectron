@@ -73,6 +73,9 @@ onMounted(() => {
     nodeEnvTitle.value = "dev";
   }
 });
+const openLog = () =>{
+  ipcRenderer.send('open-log-folder');
+}
 </script>
 <template>
   <div>
@@ -106,6 +109,10 @@ onMounted(() => {
           <p class="userAgreementLine">|</p>
           <p class="userAgreement-agreement" @click="openPrivacyPolicy">
             隐私政策
+          </p>
+          <p class="userAgreementLine">|</p>
+          <p class="userAgreement-agreement" @click="openLog">
+            查看日志
           </p>
         </div>
         <div class="reserved">

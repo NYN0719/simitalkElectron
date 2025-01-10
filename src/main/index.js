@@ -21,6 +21,7 @@ import { notifyRendererSession } from "./handleMessage/session";
 import { doScreenShot } from "./screenshots";
 import "./sendMessage/index.js";
 import "./log.js";
+const log = require('electron-log');
 const path = require("path");
 
 let myWindow = null;
@@ -86,14 +87,15 @@ function createWindow() {
   const minZoomLevel = -0.5; // 设置最小缩放级别（-2 表示 50%）
 
   // 注册全局快捷键放大
-  globalShortcut.register('CommandOrControl+=', () => {
+  globalShortcut.register("CommandOrControl+=", () => {
     zoomLevel += 0.5; // 每次放大 50%
     mainWindow.webContents.setZoomLevel(zoomLevel);
   });
 
   // 注册全局快捷键缩小
-  globalShortcut.register('CommandOrControl+-', () => {
-    if (zoomLevel > minZoomLevel) { // 检查是否超过最小缩放级别
+  globalShortcut.register("CommandOrControl+-", () => {
+    if (zoomLevel > minZoomLevel) {
+      // 检查是否超过最小缩放级别
       zoomLevel -= 0.5; // 每次缩小 50%
       mainWindow.webContents.setZoomLevel(zoomLevel);
     }
@@ -232,7 +234,7 @@ if (!gotTheLock) {
     });
     // 截图功能
     doScreenShot();
-    ipcMain.on("save-file", async (event, filePath,fileName) => {
+    ipcMain.on("save-file", async (event, filePath, fileName) => {
       const result = await dialog.showSaveDialog({
         title: "保存文件",
         defaultPath: fileName, // 默认文件名
@@ -252,7 +254,7 @@ if (!gotTheLock) {
           if (err) {
             event.reply("save-file-response", {
               success: false,
-              error: '源文件路径不存在，保存失败',
+              error: "源文件路径不存在，保存失败",
             });
           } else {
             event.reply("save-file-response", { success: true });
@@ -260,15 +262,23 @@ if (!gotTheLock) {
         });
       }
     });
-    ipcMain.on('open-file-location', (event, filePath) => {
+    ipcMain.on("open-file-location", (event, filePath) => {
       // 检查文件是否存在
       if (fs.existsSync(filePath)) {
         shell.showItemInFolder(filePath);
       } else {
         // 文件不存在，发送错误消息
-        event.reply('file-location-response', { success: false, message: '文件已移除' });
+        event.reply("file-location-response", {
+          success: false,
+          message: "文件已移除",
+        });
       }
     });
+  });
+  ipcMain.on("open-log-folder", () => {
+    const logPath = log.transports.file.getFile().path;
+    const logDir = path.dirname(logPath);
+    shell.openPath(logDir); // 打开日志文件夹
   });
 
   // 当所有窗口关闭时退出，除了在 macOS 上
