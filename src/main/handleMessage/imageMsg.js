@@ -1,5 +1,5 @@
 import { insertChatToTable, insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertGroupChatToTable, insertOrReplaceGruopChatToTable } from '../SQLite/groupChatSQLiteManager'
+import { insertGroupChatToTable, insertOrReplaceGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
@@ -21,9 +21,9 @@ function downloadImage(msgItem, isHistory, msgData) {
       })
     } else if (msgItem.chartType === 1) {
       updateDataChat({ thirdID: msgItem.groupId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
-      insertOrReplaceGruopChatToTable(msgItem.groupId, msgData).then(() => {
+      insertOrReplaceGroupChatToTable(msgItem.groupId, msgData).then(() => {
       }).catch((error) => {
-        console.error('imageMsg downloadImage insertOrReplaceGruopChatToTable error', error)
+        console.error('imageMsg downloadImage insertOrReplaceGroupChatToTable error', error)
       })
     }
   }).catch((error) => {

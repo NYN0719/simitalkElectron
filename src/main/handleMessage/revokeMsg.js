@@ -1,6 +1,6 @@
 //根据消息id修改消息为撤回消息，通知渲染进程，刷新聊天记录
 import { insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertOrReplaceGruopChatToTable } from '../SQLite/groupChatSQLiteManager'
+import { insertOrReplaceGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
@@ -109,7 +109,7 @@ async function handleRevokeMessage(msgItem, isHistory) {
       msgContent: '',
     }
     try {
-      await insertOrReplaceGruopChatToTable(targetId, msgData)
+      await insertOrReplaceGroupChatToTable(targetId, msgData)
       if (!isHistory) {
         updateDataChat({
           thirdID: targetId,
@@ -119,7 +119,7 @@ async function handleRevokeMessage(msgItem, isHistory) {
       }
 
     } catch (error) {
-      console.error('insertOrReplaceGruopChatToTable error', error)
+      console.error('insertOrReplaceGroupChatToTable error', error)
     }
     callback()
   }

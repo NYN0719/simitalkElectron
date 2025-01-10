@@ -13,7 +13,7 @@ import {
 } from "./SQLite/chatSQLiteManager";
 import {
   updateGroupChatToTable,
-  insertOrReplaceGruopChatToTable,
+  insertOrReplaceGroupChatToTable,
 } from "../SQLite/groupChatSQLiteManager";
 
 export async function updateDataToChatOrGroup(data) {
@@ -43,7 +43,7 @@ export async function insertOrReplaceDataToChatOrGroup(data) {
       ...other,
     })
   } else if (thirdType === 1) {
-    await insertOrReplaceGruopChatToTable(thirdID, { ...other })
+    await insertOrReplaceGroupChatToTable(thirdID, { ...other })
     updateDataChat({
       thirdID: data.thirdID,
       ...other,

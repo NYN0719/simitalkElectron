@@ -6,7 +6,7 @@ import {
 } from "../SQLite/chatSQLiteManager";
 import {
   updateGroupChatToTable,
-  insertOrReplaceGruopChatToTable,
+  insertOrReplaceGroupChatToTable,
 } from "../SQLite/groupChatSQLiteManager";
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
@@ -96,13 +96,13 @@ async function insertFileChat(data) {
     updateSessionToTableAndNotifyRenderer(sessionItem);
   } else if (data.chartType === 1) {
     try {
-      await insertOrReplaceGruopChatToTable(
+      await insertOrReplaceGroupChatToTable(
         data.targetID,
         msgData
       );
       pushDataChat({ thirdID: data.targetID, msgData, isSelf: true })
     } catch (error) {
-      console.error('insertOrReplaceGruopChatToTable error', error)
+      console.error('insertOrReplaceGroupChatToTable error', error)
     }
     const groupList = store.get(`groupList`);
     const group =

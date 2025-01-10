@@ -14,7 +14,7 @@ import {
 } from "../SQLite/chatSQLiteManager.js";
 import {
     updateGroupChatToTable,
-    insertOrReplaceGruopChatToTable,
+    insertOrReplaceGroupChatToTable,
 } from "../SQLite/groupChatSQLiteManager.js";
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session.js";
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat.js'
@@ -67,13 +67,13 @@ export async function insertVideoToChatOrGroup(data) {
         updateSessionToTableAndNotifyRenderer(sessionItem);
     } else if (chartType === 1) {
         try {
-            await insertOrReplaceGruopChatToTable(
+            await insertOrReplaceGroupChatToTable(
                 data.targetID,
                 msgData
             );
             pushDataChat({ thirdID: data.targetID, msgData, isSelf: true })
         } catch (error) {
-            console.error('insertOrReplaceGruopChatToTable error', error)
+            console.error('insertOrReplaceGroupChatToTable error', error)
         }
         const groupList = store.get(`groupList`);
         const group =

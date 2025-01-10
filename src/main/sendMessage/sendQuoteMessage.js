@@ -15,7 +15,7 @@
 import { store } from '../ele-store'
 import { sendMsg } from '../socket/index.js'
 import { insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertOrReplaceGruopChatToTable } from '../SQLite/groupChatSQLiteManager'
+import { insertOrReplaceGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 import { aesEncrypt } from '../utils'
 import { pushDataChat, updateDataChatSelf } from '../ipcMain/ipcMainChat'
@@ -158,10 +158,10 @@ async function insertChart(data) {
         // 群聊
         msgData.callIDList = JSON.stringify([]);
         try {
-            insertOrReplaceGruopChatToTable(data.targetID, msgData)
+            insertOrReplaceGroupChatToTable(data.targetID, msgData)
             pushDataChat({ thirdID: data.targetID, msgData, thirdType: data.chartType, isSelf: true })
         } catch (error) {
-            console.error('insertOrReplaceGruopChatToTable', error)
+            console.error('insertOrReplaceGroupChatToTable', error)
         }
     }
 }

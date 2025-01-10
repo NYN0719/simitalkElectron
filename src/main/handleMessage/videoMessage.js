@@ -4,6 +4,7 @@ import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
+import path from 'path'
 
 
 
@@ -25,9 +26,9 @@ function downloadImage(msgItem, msgData) {
 			})
 		} else if (msgItem.chartType === 1) {
 			updateDataChat({ thirdID: msgItem.groupId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
-			insertOrReplaceGruopChatToTable(msgItem.groupId, msgData).then(() => {
+			insertOrReplaceGroupChatToTable(msgItem.groupId, msgData).then(() => {
 			}).catch((error) => {
-				console.error('imageMsg downloadImage insertOrReplaceGruopChatToTable error', error)
+				console.error('imageMsg downloadImage insertOrReplaceGroupChatToTable error', error)
 			})
 		}
 	}).catch((error) => {
@@ -99,7 +100,7 @@ async function handleVideoMessage(msgItem, isHistory) {
 
 			msgContent: JSON.stringify({
 				fileURL: msgItem.messageBody.videoUrl,
-				videoImageUrl: localUrl,
+				videoImageUrl: '',
 				fileName: 'video',
 				fileSize: msgItem.messageBody.videoSize,
 				fileType: 5,
@@ -131,9 +132,6 @@ async function handleVideoMessage(msgItem, isHistory) {
 		callback()
 		downloadImage(msgItem, { ...msgData })
 	}
-
-
-
 
 	function callback() {
 		const reData = {

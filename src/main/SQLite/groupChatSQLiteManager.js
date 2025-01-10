@@ -112,7 +112,7 @@ export function insertGroupChatToTable(groupID, chatInfo) {
  * @returns  
  */
 
-export function insertOrReplaceGruopChatToTable(groupID, data) {
+export function insertOrReplaceGroupChatToTable(groupID, data) {
   return insertOrReplaceToTable(groupChatTableName(groupID), data)
 }
 
