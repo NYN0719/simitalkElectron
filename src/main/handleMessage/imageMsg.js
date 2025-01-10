@@ -1,8 +1,6 @@
 import { insertChatToTable, insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable, insertOrReplaceGruopChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
-// import { notifyRenderer } from '../ipcMainEvents'
-import { downloadFile } from '../utils'
 import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'

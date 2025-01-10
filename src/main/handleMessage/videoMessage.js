@@ -1,13 +1,39 @@
-import { insertChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
+import { insertChatToTable, insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
+import { insertGroupChatToTable, insertOrReplaceGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
-// import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
-import path from 'path';
-import { pushDataChat } from '../ipcMain/ipcMainChat'
+import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 
 
+
+function downloadImage(msgItem, msgData) {
+	const parsedUrl = new URL(msgItem.messageBody.videoImageUrl);
+	const fileNameWithExt = path.basename(parsedUrl.pathname);
+	const fileSliceDownloader = new FileDownloader({ fileName: `${fileNameWithExt}`, fileUrl: msgItem.messageBody.videoImageUrl })
+	fileSliceDownloader.downloadFile().then((res) => {
+		const msgContentString = msgData.msgContent
+		const msgContent = JSON.parse(msgContentString)
+		msgContent.videoImageLocalUrl = res
+		msgData.msgContent = JSON.stringify(msgContent)
+		if (msgItem.chartType === 0) {
+			updateDataChat({ thirdID: msgItem.clientTableId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
+			insertOrReplaceChatToTable(msgItem.clientTableId, msgData).then(() => {
+
+			}).catch((error) => {
+				console.error('imageMsg downloadImage insertOrReplaceChatToTable error', error)
+			})
+		} else if (msgItem.chartType === 1) {
+			updateDataChat({ thirdID: msgItem.groupId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
+			insertOrReplaceGruopChatToTable(msgItem.groupId, msgData).then(() => {
+			}).catch((error) => {
+				console.error('imageMsg downloadImage insertOrReplaceGruopChatToTable error', error)
+			})
+		}
+	}).catch((error) => {
+		console.log('imageMsg downloadImage fileSliceDownloader error', error)
+	})
+}
 
 async function handleVideoMessage(msgItem, isHistory) {
 	const global = await getState()
@@ -15,15 +41,6 @@ async function handleVideoMessage(msgItem, isHistory) {
 
 
 	// 下载图片
-	let localUrl = ''
-	try {
-		const parsedUrl = new URL(msgItem.messageBody.videoImageUrl);
-		const fileNameWithExt = path.basename(parsedUrl.pathname);
-		const fileSliceDownloader = new FileDownloader({ fileName: `${fileNameWithExt}`, fileUrl: msgItem.messageBody.videoImageUrl })
-		localUrl = await fileSliceDownloader.downloadFile()
-	} catch (error) {
-		console.log(error)
-	}
 	if (msgItem.chartType === 0) {
 		//chartType=0 私聊
 		const msgData = {
@@ -46,7 +63,7 @@ async function handleVideoMessage(msgItem, isHistory) {
 				fileState: 0,
 				fileIsPay: 0,
 				videoImageUrl: msgItem.messageBody.videoImageUrl,
-				videoImageLocalUrl: localUrl,
+				videoImageLocalUrl: '',
 				//进度
 				percentage: 0,
 				localUrl: '',
@@ -68,6 +85,7 @@ async function handleVideoMessage(msgItem, isHistory) {
 			console.error('handleVideoMessage insertChatToTable error', error)
 		}
 		callback()
+		downloadImage(msgItem, { ...msgData })
 	} else if (msgItem.chartType === 1) {
 		//chartType=1 群聊
 		const msgData = {
@@ -111,7 +129,11 @@ async function handleVideoMessage(msgItem, isHistory) {
 			console.error('handleVideoMessage insertGroupChatToTable', error)
 		}
 		callback()
+		downloadImage(msgItem, { ...msgData })
 	}
+
+
+
 
 	function callback() {
 		const reData = {
