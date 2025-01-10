@@ -183,17 +183,16 @@ const showCard = async (event, id) => {
     userId: id,
   };
   let userUserInfoObj = await useAsyncData("userUserInfo", reData);
-  const global = await getState();
-  let newGlobal = Object.assign({}, global);
-  console.log(userUserInfoObj,'12321')
-  newGlobal.userInfo.userHeadUrl = userUserInfoObj.content.data.userHeadUrl;
-  newGlobal.userInfo.userNick = userUserInfoObj.content.data.userNick;
-  newGlobal.userInfo.userSex = userUserInfoObj.content.data.userSex;
-  newGlobal.userInfo.userSign = userUserInfoObj.content.data.userSign;
-  newGlobal.userInfo.email = userUserInfoObj.content.data.email;
-  newGlobal.userInfo.facebook = userUserInfoObj.content.data.facebook;
-  newGlobal.userInfo.twitter = userUserInfoObj.content.data.twitter;
-  setState(newGlobal, "state");
+  // const global = await getState();
+  // let newGlobal = Object.assign({}, global);
+  // newGlobal.userInfo.userHeadUrl = userUserInfoObj.content.data.userHeadUrl;
+  // newGlobal.userInfo.userNick = userUserInfoObj.content.data.userNick;
+  // newGlobal.userInfo.userSex = userUserInfoObj.content.data.userSex;
+  // newGlobal.userInfo.userSign = userUserInfoObj.content.data.userSign;
+  // newGlobal.userInfo.email = userUserInfoObj.content.data.email;
+  // newGlobal.userInfo.facebook = userUserInfoObj.content.data.facebook;
+  // newGlobal.userInfo.twitter = userUserInfoObj.content.data.twitter;
+  // setState(newGlobal, "state");
   if (friend) {
     const userInfoCardObj = {
       show: true,
@@ -209,7 +208,7 @@ const showCard = async (event, id) => {
   } else {
     if (userUserInfoObj.resultCode === "200") {
       const userInfoCardObj = {
-        show: true,
+        show: userInfo.id == id ? false : true,
         x: userInfo.id != id ? event.pageX : event.pageX - 300,
         y: event.pageY,
         userInfo: {
@@ -658,7 +657,7 @@ const setDefaultAvatar = (event) => {
               <el-image
                 v-if="chatItem.localUrl"
                 style="width: 200px; height: 200px; cursor: pointer"
-                :src="`file://${chatItem.localUrl}`"
+                :src="`file://${chatItem.localUrl}` || '../assets/images/mrPoto.png'"
                 :preview-src-list="[`file://${chatItem.localUrl}`]"
                 class="content-img"
                 fit="cover"
