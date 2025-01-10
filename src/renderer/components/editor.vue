@@ -491,6 +491,8 @@ watch(
       chatStore.clearCallListArr();
       if (newText.thirdType == 1) {
         fetchUserInfo();
+      }else{
+       
       }
     }
   }

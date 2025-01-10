@@ -61,12 +61,24 @@ getUserInfo();
 const drawer = ref(true);
 const innerDrawer = ref(false); // 通知提醒
 const aboutUsModelShow = ref(false); // 关于我们
-const handleSelect = (key, keyPath) => {
+const handleSelect = async (key, keyPath) => {
   setMsgShow.value = false;
   switch (key) {
     case "1":
       //编辑个人资料
+      const userUserInfo = await useAsyncData("userUserInfo", { userId: userInfo.value.id });
+      const global = await getState();
+      let newGlobal = Object.assign({}, global);
+      newGlobal.userInfo.userHeadUrl = userUserInfo.content.data?.userHeadUrl;
+      newGlobal.userInfo.userNick = userUserInfo.content.data?.userNick;
+      newGlobal.userInfo.twitter = userUserInfo.content.data?.twitter;
+      newGlobal.userInfo.email = userUserInfo.content.data?.email;
+      newGlobal.userInfo.userSex = userUserInfo.content.data?.userSex;
+      newGlobal.userInfo.userSign = userUserInfo.content.data?.userSign;
+      setState(newGlobal, "state");
       editProfileShow.value = true;
+      getUserInfo();
+
       break;
     case "3":
       //消息通知

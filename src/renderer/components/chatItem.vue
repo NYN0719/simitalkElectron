@@ -673,11 +673,7 @@ const setDefaultAvatar = (event) => {
                 :src="`file://${chatItem.videoImageLocalUrl}`"
                 style="width: 100%; height: 100%"
               />
-              <img
-                v-if="!chatItem.isUpload && !chatItem.videoImageLocalUrl"
-                src="../assets/images/mrPoto.png"
-                style="width: 100%; height: 100%"
-              />
+              <div class="imgEmpty"  v-if="!chatItem.isUpload && !chatItem.videoImageLocalUrl"></div>
               <video
                 :src="`file://${chatItem.localUrl}`"
                 :id="`video_${chatItem.clientMsgID}`"
@@ -1970,6 +1966,11 @@ pre {
 }
 .rotated {
   transform: rotate(180deg);
+}
+.imgEmpty{
+  width:200px;
+  height:200px;
+  background:#cccccc;
 }
 </style>
 <style>
