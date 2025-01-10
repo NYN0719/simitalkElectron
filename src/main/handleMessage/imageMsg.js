@@ -14,14 +14,22 @@ function downloadImage(msgItem, isHistory, msgData) {
     const msgContent = JSON.parse(msgContentString)
     msgContent.localUrl = res
     msgData.msgContent = JSON.stringify(msgContent)
-    updateDataChat({ thirdID: msgItem.clientTableId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
     if (msgItem.chartType === 0) {
-      insertOrReplaceChatToTable(msgItem.clientTableId, msgData)
+      updateDataChat({ thirdID: msgItem.clientTableId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
+      insertOrReplaceChatToTable(msgItem.clientTableId, msgData).then(() => {
+
+      }).catch((error) => {
+        console.error('imageMsg downloadImage insertOrReplaceChatToTable error', error)
+      })
     } else if (msgItem.chartType === 1) {
-      insertOrReplaceGruopChatToTable(msgItem.clientTableId, msgData)
+      updateDataChat({ thirdID: msgItem.groupId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
+      insertOrReplaceGruopChatToTable(msgItem.groupId, msgData).then(() => {
+      }).catch((error) => {
+        console.error('imageMsg downloadImage insertOrReplaceGruopChatToTable error', error)
+      })
     }
   }).catch((error) => {
-    console.log('fileSliceDownloader error', error)
+    console.log('imageMsg downloadImage fileSliceDownloader error', error)
   })
 }
 
