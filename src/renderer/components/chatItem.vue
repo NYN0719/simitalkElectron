@@ -183,16 +183,6 @@ const showCard = async (event, id) => {
     userId: id,
   };
   let userUserInfoObj = await useAsyncData("userUserInfo", reData);
-  // const global = await getState();
-  // let newGlobal = Object.assign({}, global);
-  // newGlobal.userInfo.userHeadUrl = userUserInfoObj.content.data.userHeadUrl;
-  // newGlobal.userInfo.userNick = userUserInfoObj.content.data.userNick;
-  // newGlobal.userInfo.userSex = userUserInfoObj.content.data.userSex;
-  // newGlobal.userInfo.userSign = userUserInfoObj.content.data.userSign;
-  // newGlobal.userInfo.email = userUserInfoObj.content.data.email;
-  // newGlobal.userInfo.facebook = userUserInfoObj.content.data.facebook;
-  // newGlobal.userInfo.twitter = userUserInfoObj.content.data.twitter;
-  // setState(newGlobal, "state");
   if (friend) {
     const userInfoCardObj = {
       show: true,
@@ -201,7 +191,7 @@ const showCard = async (event, id) => {
       userInfo: {
         isFriend: true,
         isMe: userInfo.id == id ? true : false,
-        ...friend,
+        ...userUserInfoObj.content.data,
       },
     };
     chatStore.setUserInfoCard(userInfoCardObj);
@@ -655,7 +645,6 @@ const setDefaultAvatar = (event) => {
               "
             >
               <el-image
-                v-if="chatItem.localUrl"
                 style="width: 200px; height: 200px; cursor: pointer"
                 :src="`file://${chatItem.localUrl}` || '../assets/images/mrPoto.png'"
                 :preview-src-list="[`file://${chatItem.localUrl}`]"

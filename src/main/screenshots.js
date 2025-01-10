@@ -11,11 +11,11 @@ function doScreenShot() {
     screenshots.startCapture();
   });
 
-  globalShortcut.register('Escape', () => {
-    if (screenshots) {
-      screenshots.endCapture()
-    }
-  });
+  // globalShortcut.register('Escape', () => {
+  //   if (screenshots) {
+  //     screenshots.endCapture()
+  //   }
+  // });
 
 
   function writeFileIfDirNotExist(data) {
@@ -47,10 +47,12 @@ function doScreenShot() {
     const dataUrl = `data:image/png;base64,${base64String}`;
     const data = { dataUrl, bounds }
     notifyRenderer("screenshots-result", data);
+
   });
   // 点击取消按钮回调事件
   screenshots.on("cancel", () => {
     console.log("capture", "cancel1");
+
   });
   // screenshots.on("cancel", (e) => {
   //   // 执行了preventDefault
