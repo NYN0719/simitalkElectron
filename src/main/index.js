@@ -21,11 +21,10 @@ import { notifyRendererSession } from "./handleMessage/session";
 import { doScreenShot } from "./screenshots";
 import "./sendMessage/index.js";
 import "./log.js";
-const path = require("path");
 
 let myWindow = null;
 let tray = null;
-
+console.log('app start')
 app.isQuiting = false; // 初始化退出标志
 function createWindow() {
   const mainWindow = new BrowserWindow({
@@ -73,9 +72,11 @@ function createWindow() {
   });
 
   if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
+    console.log('app loadFile index.html')
     mainWindow.loadURL(process.env["ELECTRON_RENDERER_URL"]);
   } else {
     mainWindow.loadFile(join(__dirname, "../renderer/index.html"));
+    console.log('app loadFile index.html')
   }
 
   globalShortcut.register("CommandOrControl+Shift+i", function () {
@@ -158,7 +159,7 @@ function downloadTrayIcon() {
       );
 
       request.on("error", (err) => {
-        fs.unlink(savePath, () => {}); // Delete the file async
+        fs.unlink(savePath, () => { }); // Delete the file async
         console.log(
           "Download Error",
           `Failed to download file: ${err.message}`
@@ -189,6 +190,7 @@ if (!gotTheLock) {
   );
 
   app.whenReady().then(async () => {
+    console.log('app when ready')
     app.setAboutPanelOptions({
       applicationName: "SimiTalk",
       applicationVersion: `3.2.3 Beta9`, // 这里设置你的版本号
@@ -232,7 +234,7 @@ if (!gotTheLock) {
     });
     // 截图功能
     doScreenShot();
-    ipcMain.on("save-file", async (event, filePath,fileName) => {
+    ipcMain.on("save-file", async (event, filePath, fileName) => {
       const result = await dialog.showSaveDialog({
         title: "保存文件",
         defaultPath: fileName, // 默认文件名
