@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-21 17:26:07
- * @LastEditTime: 2025-01-10 10:31:56
+ * @LastEditTime: 2025-01-10 10:53:43
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/log.js
@@ -18,7 +18,7 @@ log.initialize(); //
 // if (!fs.existsSync(logDir)) {
 //     fs.mkdirSync(logDir, { recursive: true }); // 创建目录及其父目录
 // }
-log.transports.file.resolvePathFn = () => path.join(app.getPath('userData'), '/log/main.log');
+log.transports.file.resolvePathFn = () => path.join(app.getPath('userData'), '/log/index.log');
 // log.transports.console.format = '{y}-{m}-{d} {h}:{i}:{s}:{ms} {level} {text}'
 log.transports.file.level = 'info'; // 设置日志级别
 // 设置最大文件大小和保留的文件数量
