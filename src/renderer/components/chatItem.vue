@@ -394,14 +394,14 @@ const continueFile = (isUpload, num) => {
       window.api.startDownFile({
         ...props.chatItem,
         ...nowSession.value,
-        fileName: props.chatItem.fileName,
+        fileName: `${props.chatItem.fileName}.${props.chatItem.fileSuffix}`,
         fileUrl: props.chatItem.fileURL,
       });
     } else {
       window.api.continueDownFile({
         ...props.chatItem,
         ...nowSession.value,
-        fileName: props.chatItem.fileName,
+        fileName: `${props.chatItem.fileName}.${props.chatItem.fileSuffix}`,
         fileUrl: props.chatItem.fileURL,
       });
     }
