@@ -143,7 +143,7 @@ export const useChatStore = defineStore({
       }
     },
     updateDataChat(data) {
-      console.log("pinia updateDataChat", data);
+      console.log("pinia updateDataChat", JSON.stringify(data));
       const { thirdID, clientMsgID, ...otherData } = data;
       if (this.nowSession.thirdID === thirdID) {
         for (let i = 0; i < this.chatList.length; i++) {

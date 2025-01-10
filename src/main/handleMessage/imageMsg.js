@@ -5,7 +5,7 @@ import { handleReadCallback } from '../socket/readCallback'
 import { downloadFile } from '../utils'
 import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
-import { pushDataChat } from '../ipcMain/ipcMainChat'
+import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 
 function downloadImage(msgItem, isHistory, msgData) {
   const fileSliceDownloader = new FileDownloader({ fileName: `${msgItem.messageBody.clientMessageId}.${msgItem.messageBody.imageSuffix}`, fileUrl: msgItem.messageBody.imageUrl })
