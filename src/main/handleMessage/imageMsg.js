@@ -10,10 +10,13 @@ import { pushDataChat } from '../ipcMain/ipcMainChat'
 function downloadImage(msgItem, isHistory, msgData) {
   const fileSliceDownloader = new FileDownloader({ fileName: `${msgItem.messageBody.clientMessageId}.${msgItem.messageBody.imageSuffix}`, fileUrl: msgItem.messageBody.imageUrl })
   fileSliceDownloader.downloadFile().then((res) => {
-    msgData.localUrl = res
-    updateDataChat({thirdID: msgItem.clientTableId, clientMsgID: msgItem.messageBody.clientMessageId, localUrl: res})
+    const msgContentString = msgData.msgContent
+    const msgContent = JSON.parse(msgContentString)
+    msgContent.localUrl = res
+    msgData.msgContent = JSON.stringify(msgContent)
+    updateDataChat({ thirdID: msgItem.clientTableId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
     if (msgItem.chartType === 0) {
-      insertOrReplaceChatToTable(msgItem.clientTableId, res)
+      insertOrReplaceChatToTable(msgItem.clientTableId, msgData)
     } else if (msgItem.chartType === 1) {
       insertOrReplaceGruopChatToTable(msgItem.clientTableId, msgData)
     }
@@ -21,7 +24,6 @@ function downloadImage(msgItem, isHistory, msgData) {
     console.log('fileSliceDownloader error', error)
   })
 }
-
 
 async function handleImageMessage(msgItem, isHistory) {
   const global = await getState()
@@ -52,7 +54,7 @@ async function handleImageMessage(msgItem, isHistory) {
       }),
     }
 
-    downloadImage(msgItem, isHistory, msgData)
+    downloadImage(msgItem, isHistory, { ...msgData })
     try {
       await insertChatToTable(msgItem.clientTableId, msgData)
       if (!isHistory) {
