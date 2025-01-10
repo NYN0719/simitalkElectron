@@ -1,7 +1,6 @@
 import {
   createTable,
   insertDataToTable,
-  getDataFromTable,
   deleteDataFromTable,
   updateDataToTable,
   selectTable,

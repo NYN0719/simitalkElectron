@@ -95,7 +95,7 @@ export const useChatStore = defineStore({
         try {
           await getHistoryChat({ msgTime, thirdID, thirdType })
         } catch (error) {
-          console.log('error', error)
+          console.log('getChaList', error)
         }
 
         let list = [];
