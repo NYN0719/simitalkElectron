@@ -75,6 +75,7 @@ const handleSelect = async (key, keyPath) => {
       newGlobal.userInfo.email = userUserInfo.content.data?.email;
       newGlobal.userInfo.userSex = userUserInfo.content.data?.userSex;
       newGlobal.userInfo.userSign = userUserInfo.content.data?.userSign;
+      newGlobal.userInfo.facebook = userUserInfo.content.data?.facebook;
       setState(newGlobal, "state");
       editProfileShow.value = true;
       getUserInfo();
