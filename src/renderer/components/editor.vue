@@ -121,10 +121,11 @@ watch(
               content.slice(cursorPosition);
           } else {
             newContent =
-              content.slice(0, cursorPosition) +
+              content.slice(0, lastCursorPosition1.value) +
               lastUserNick +
               " " +
-              content.slice(cursorPosition);
+              content.slice(lastCursorPosition1.value);
+            console.log(newContent, "1111");
           }
         }
 
@@ -134,7 +135,9 @@ watch(
         // 更新光标位置
         const newRange = document.createRange();
         const newCursorPosition =
-          cursorPosition + lastUserNick.length + (focusShow.value ? 0 : 1); // +2 是因为 @ 和空格
+          (lastCursorPosition1.value > 0 ? lastCursorPosition1.value : 0) + // 使用 lastCursorPosition1.value
+          lastUserNick.length +
+          (focusShow.value ? 0 : 1); // +1 是因为空格
 
         if (newCursorPosition <= newContent.length) {
           const textNode = editor.childNodes[0];
@@ -160,7 +163,6 @@ watch(
         //     " " +
         //     content.slice(lastCursorPosition);
         //   editor.innerText = newContent;
-
         //   const newRange = document.createRange();
         //   newRange.setStart(
         //     editor.childNodes[0],
@@ -176,7 +178,14 @@ watch(
     }
   }
 );
-
+const lastCursorPosition1 = ref(0);
+const fouceBlurNum = () => {
+  const selection = window.getSelection();
+  if (selection.rangeCount > 0) {
+    const range = selection.getRangeAt(0);
+    lastCursorPosition1.value = range.startOffset; // 记录光标位置
+  }
+};
 const editor = ref(null);
 const handlePaste = (event) => {
   event.preventDefault();
@@ -490,8 +499,7 @@ watch(
       chatStore.clearCallListArr();
       if (newText.thirdType == 1) {
         fetchUserInfo();
-      }else{
-       
+      } else {
       }
     }
   }
@@ -634,7 +642,7 @@ const selectPerson = (item) => {
 
   // 将选中的用户添加到 callList
   // callList.push(newCallItem);
-  // 
+  //
   chatStore.setAddCallItem(newCallItem);
   showSuggestions.value = false;
 };
@@ -849,6 +857,7 @@ const stopDrag = () => {
             : sidebarHeight - 100 + 'px',
         }"
         @input="handleInput"
+        @blur="fouceBlurNum"
       ></div>
       <div
         class="footerBtn"
