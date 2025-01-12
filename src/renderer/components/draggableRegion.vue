@@ -5,7 +5,7 @@ import {
   getCurrentInstance,
   onMounted,
   onBeforeUnmount,
-  watch
+  watch,
 } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessageBox, ElMessage } from "element-plus";
@@ -19,7 +19,16 @@ import { getFriendListAndGroupList } from "@/common/utils/init";
 import notificationList from "@/components/notificationList.vue";
 import EditProfile from "./editProfile.vue";
 import aboutUsModel from "./aboutUsModel.vue";
-
+import eventBus from "../hook/eventBus.js";
+watch(
+  () => eventBus.callB,
+  (newValue) => {
+    if (newValue) {
+      showCard(event,userInfo.value.id,false);
+      eventBus.callB = false; // 重置事件
+    }
+  }
+);
 const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
 
@@ -62,11 +71,13 @@ const drawer = ref(true);
 const innerDrawer = ref(false); // 通知提醒
 const aboutUsModelShow = ref(false); // 关于我们
 const handleSelect = async (key, keyPath) => {
-  setMsgShow.value = false;
+ 
   switch (key) {
     case "1":
       //编辑个人资料
-      const userUserInfo = await useAsyncData("userUserInfo", { userId: userInfo.value.id });
+      const userUserInfo = await useAsyncData("userUserInfo", {
+        userId: userInfo.value.id,
+      });
       const global = await getState();
       let newGlobal = Object.assign({}, global);
       newGlobal.userInfo.userHeadUrl = userUserInfo.content.data?.userHeadUrl;
@@ -79,7 +90,6 @@ const handleSelect = async (key, keyPath) => {
       setState(newGlobal, "state");
       editProfileShow.value = true;
       getUserInfo();
-
       break;
     case "3":
       //消息通知
@@ -98,6 +108,7 @@ const handleSelect = async (key, keyPath) => {
     default:
       break;
   }
+  setMsgShow.value = false;
 };
 
 //搜索并添加好友
@@ -182,10 +193,10 @@ const unreadNum = computed(() => {
 });
 // 个人资料
 const editProfileShow = ref(false);
-const showCard = async (event, id) => {
+const showCard = async (event, id,val) => {
   const userUserInfo = await useAsyncData("userUserInfo", { userId: id });
   const userInfoCardObj = {
-    show: true,
+    show: val,
     x: event.pageX,
     y: event.pageY,
     userInfo: {
@@ -222,7 +233,7 @@ onBeforeUnmount(() => {
   <div class="menu">
     <div class="draggable-region"></div>
     <ul class="menu-list">
-      <li @click="showCard($event, userInfo.id)">
+      <li @click="showCard($event, userInfo.id,true)">
         <el-image class="img-head" :src="userInfo.userHeadUrl" fit="cover" />
       </li>
       <li>

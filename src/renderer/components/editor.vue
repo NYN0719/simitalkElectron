@@ -14,7 +14,6 @@ import { getUserInfo } from "@/store";
 import { initAgora } from "@/common/utils/basicEngagement";
 import useQuote from "@/hook/useQuote.js";
 import useFile from "@/hook/useFile";
-import { fa } from "element-plus/es/locale/index.mjs";
 const { saveImageByBase64, screenshots } = window.api;
 const { ipcRenderer } = window.electron;
 const { proxy } = getCurrentInstance();
@@ -147,30 +146,30 @@ watch(
           }
         }
       } else {
-        // 如果光标丢失，使用上次记录的位置
-        const content = editor.innerText;
-        if (
-          lastCursorPosition !== null &&
-          lastCursorPosition <= content.length
-        ) {
-          // 在光标丢失的位置插入 @ 符号和用户昵称
-          const newContent =
-            content.slice(0, lastCursorPosition) +
-            "@" +
-            lastUserNick +
-            " " +
-            content.slice(lastCursorPosition);
-          editor.innerText = newContent;
+        // // 如果光标丢失，使用上次记录的位置
+        // const content = editor.innerText;
+        // if (
+        //   lastCursorPosition !== null &&
+        //   lastCursorPosition <= content.length
+        // ) {
+        //   // 在光标丢失的位置插入 @ 符号和用户昵称
+        //   const newContent =
+        //     content.slice(0, lastCursorPosition) +
+        //     "@" +
+        //     lastUserNick +
+        //     " " +
+        //     content.slice(lastCursorPosition);
+        //   editor.innerText = newContent;
 
-          const newRange = document.createRange();
-          newRange.setStart(
-            editor.childNodes[0],
-            lastCursorPosition + lastUserNick.length + 1
-          ); // +2 是因为 @ 和空格
-          newRange.collapse(true);
-          selection.removeAllRanges();
-          selection.addRange(newRange);
-        }
+        //   const newRange = document.createRange();
+        //   newRange.setStart(
+        //     editor.childNodes[0],
+        //     lastCursorPosition + lastUserNick.length + 1
+        //   ); // +2 是因为 @ 和空格
+        //   newRange.collapse(true);
+        //   selection.removeAllRanges();
+        //   selection.addRange(newRange);
+        // }
       }
 
       isInserting = false;
@@ -635,7 +634,7 @@ const selectPerson = (item) => {
 
   // 将选中的用户添加到 callList
   // callList.push(newCallItem);
-  // focusShow.value = false
+  // 
   chatStore.setAddCallItem(newCallItem);
   showSuggestions.value = false;
 };

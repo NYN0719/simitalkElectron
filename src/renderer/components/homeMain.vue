@@ -14,7 +14,8 @@ import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
 import { ElMessageBox, ElMessage } from "element-plus";
 import { getFriendListAndGroupList } from "@/common/utils/init";
-import { setOrUpdateGroupUser } from "@/common/utils/ipcRender/ipcRenderGroupUser";
+// import { setOrUpdateGroupUser } from "@/common/utils/ipcRender/ipcRenderGroupUser";
+import eventBus from '../hook/eventBus.js';
 import {
   updateSessionobj,
   deleteSessionHistory,
@@ -250,6 +251,7 @@ const showMore = async () => {
     groupDetails.value = false;
   }
   moredrawer.value = true;
+  eventBus.callB = true
 };
 
 const changeGroupUserSetting = async () => {
