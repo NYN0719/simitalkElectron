@@ -585,9 +585,16 @@ const setDefaultAvatar = (event) => {
               <WarnComponent :chatItem="chatItem" />
             </div>
           </div>
-          <p class="content-nick" v-if="chatItem.msgBelong !== 0">
+          <div class="content-nick" v-if="chatItem.msgBelong !== 0">
+            <span v-if="nowSession.thirdType == 1 && chatItem.userName" class="userCid" :style="{
+                  color:chatItem.isDeputyGroupMaster
+                    ? '#07C160'
+                    : chatItem.isGroupMaster
+                      ? '#EF872B'
+                      : '',
+                }">{{chatItem.userName}}</span>
             {{ chatItem.nickName }}
-          </p>
+          </div>
           <div
             class="content-box"
             :style="{
@@ -675,10 +682,10 @@ const setDefaultAvatar = (event) => {
               />
               <div class="imgEmpty"  v-if="!chatItem.isUpload && !chatItem.videoImageLocalUrl"></div>
               <video
+                v-if="chatItem.isUpload && chatItem.localUrl"
                 :src="`file://${chatItem.localUrl}`"
                 :id="`video_${chatItem.clientMsgID}`"
                 style="width: 100%; height: 100%"
-                v-if="chatItem.isUpload"
               ></video>
               <canvas
                 :id="`canvas_${chatItem.clientMsgID}`"
@@ -1506,6 +1513,8 @@ pre {
         font-size: 14px;
         color: #aaa;
         padding: 6px 0 5px 4px;
+        margin-bottom:10px;
+        margin-top:6px;
       }
       .chatItemClass {
         max-width: 60%;
@@ -1971,6 +1980,11 @@ pre {
   width:200px;
   height:200px;
   background:#cccccc;
+}
+.userCid{
+  padding:5px 8px;
+  background:#EDEDED;
+  border-radius:3px;
 }
 </style>
 <style>
