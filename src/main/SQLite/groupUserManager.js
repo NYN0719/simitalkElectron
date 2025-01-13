@@ -26,9 +26,22 @@ export async function createGroupUserTable() {
   )`
   try {
     await createTable(sql)
-    await insertColumnGroupUserToTable('userName', 'TEXT')
-    await insertColumnGroupUserToTable('isDeputyGroupMaster', 'INTEGER')
-    await insertColumnGroupUserToTable('isGroupMaster', 'INTEGER')
+    try {
+      await insertColumnGroupUserToTable('userName', 'TEXT')
+    } catch (error) {
+
+    }
+    try {
+      insertColumnGroupUserToTable('isDeputyGroupMaster', 'INTEGER')
+    } catch (error) {
+
+    }
+
+    try {
+      insertColumnGroupUserToTable('isGroupMaster', 'INTEGER')
+    } catch (error) {
+
+    }
 
   } catch (error) {
     console.log('createGroupUserTable error', error)
