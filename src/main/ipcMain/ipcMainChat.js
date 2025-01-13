@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-27 12:03:17
- * @LastEditTime: 2025-01-09 17:20:41
- * @LastEditors: localhost
+ * @LastEditTime: 2025-01-13 11:50:02
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
  */
@@ -176,9 +176,9 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
         } else if (thirdType === 1) {
             const data = await getGroupUserByGroupIdAndUserIdFromTable(msgData.senderID, thirdID)
             if (data && data.length > 0) {
-                const { userHeadUrl, userNick, userGroupNick, userMarkName } = data[0]
+                const { userHeadUrl, userNick, userGroupNick, userMarkName,userName } = data[0]
                 msgData.avatar = userHeadUrl
-                msgData.userName = userMarkName
+                msgData.userName = userName
                 msgData.markName = userGroupNick
                 msgData.nickName = userMarkName || userGroupNick || userNick
             } else {

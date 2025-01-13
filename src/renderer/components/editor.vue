@@ -662,20 +662,22 @@ const fetchUserInfo = async () => {
       const data = await useAsyncData("groupGroupInfo", {
         userId: userInfo.value.id,
         groupId: nowSession.value.thirdID,
-      });
-      if (data.resultCode != 200) return;
-      groupUserList.value = data.content?.groupInfo.userList || [];
-      groupUserList.value.forEach((ele) => {
-        console.log('ele',ele)
-        setOrUpdateGroupUser({
-          groupId: nowSession.value.thirdID,
-          userId: ele.userId,
-          userHeadUrl: ele.userHeadUrl,
-          userMarkName: ele.userMarkName,
-          userNick: ele.userNick,
-          userName: ele.username,
-        });
-      });
+      })
+        .then((data) => {
+          if (data.resultCode != 200) return;
+          groupUserList.value = data.content?.groupInfo.userList || [];
+          groupUserList.value.forEach((ele) => {
+            setOrUpdateGroupUser({
+              groupId: nowSession.value.thirdID,
+              userId: ele.userId,
+              userHeadUrl: ele.userHeadUrl,
+              userMarkName: ele.userMarkName,
+              userNick: ele.userNick,
+              userName: ele.userName,
+            });
+          });
+        })
+        .catch((error) => {});
     }
   } catch (error) {
     console.error("Error fetching user info:", error);

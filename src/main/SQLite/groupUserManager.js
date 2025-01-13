@@ -34,7 +34,7 @@ export async function createGroupUserTable() {
  * @returns {Promise} - 不返回任何内容，但操作可能失败并抛出异常。
  */
 export async function insertOrReplaceGroupUserToTable(data) {
-  
+  console.log('---insertOrReplaceGroupUserToTable data',data)
   try {
     await insertOrReplaceToTable(groupUserTableName(),data)
   } catch (error) {
