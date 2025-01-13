@@ -672,7 +672,7 @@ const fetchUserInfo = async () => {
               userHeadUrl: ele.userHeadUrl,
               userMarkName: ele.userMarkName,
               userNick: ele.userNick,
-              // userName: ele.userName,
+              userName: ele.userName,
               // isDeputyGroupMaster:ele.isDeputyGroupMaster,
               // isGroupMaster:ele.isGroupMaster
             });
