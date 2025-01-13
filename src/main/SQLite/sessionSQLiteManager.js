@@ -5,7 +5,7 @@ import {
   updateDataToTable,
   selectTable,
   insertOrReplaceToTable,
-  addColumnToTable,
+  insertColumnToTable,
   getDataFromTableRow,
 } from "./SQLiteUtils";
 import { getLastItemChatFromTable } from "./chatSQLiteManager";
@@ -78,14 +78,14 @@ export async function updateSessionToTable(sessionInfo) {
 
 
 export async function updateSessionToTable2(sessionInfo) {
-  await addColumnToTable(createTableName(), "disturbSetting", "VARCHAR");
+  await insertColumnToTable(createTableName(), "disturbSetting", "VARCHAR");
   return updateDataToTable(createTableName(), sessionInfo, "thirdID", sessionInfo.thirdID)
 }
 
 
 
 export async function addSessionColumn(data) {
-  await addColumnToTable(createTableName(), data.name, data.type);
+  await insertColumnToTable(createTableName(), data.name, data.type);
 }
 
 /*

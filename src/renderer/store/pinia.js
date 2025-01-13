@@ -116,6 +116,7 @@ export const useChatStore = defineStore({
             eventBus.emit("scrollToBottom");
           }
         }
+        console.log('list',list)
         return list;
       }
     },

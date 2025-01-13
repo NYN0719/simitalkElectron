@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-12 11:16:39
- * @LastEditTime: 2025-01-09 19:08:55
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2025-01-13 10:10:05
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/groupUserManage.js
  */
@@ -25,16 +25,16 @@ export const getGroupInfoAll = async ({ userId, groupId, noNikeNameArray }) => {
             noNikeNameArray[r].nickName =
               result.content.data[i].userMarkName ||
               result.content.data[i].userNick;
-            const sendData = {
-              groupId: groupId,
-              userId: result.content.data[i].userId,
-              userHeadUrl: result.content.data[i].userHeadUrl,
-              userMarkName: result.content.data[i].userMarkName,
-              userNick: result.content.data[i].userNick,
-              userGroupNick: result.content.data[i].userGroupNick,
-              userGroupHead: result.content.data[i].userGroupHead,
-              isFriend: result.content.data[i].isFriend,
-            };
+            // const sendData = {
+            //   groupId: groupId,
+            //   userId: result.content.data[i].userId,
+            //   userHeadUrl: result.content.data[i].userHeadUrl,
+            //   userMarkName: result.content.data[i].userMarkName,
+            //   userNick: result.content.data[i].userNick,
+            //   userGroupNick: result.content.data[i].userGroupNick,
+            //   userGroupHead: result.content.data[i].userGroupHead,
+            //   isFriend: result.content.data[i].isFriend,
+            // };
           }
         }
       }

@@ -1,4 +1,5 @@
 import { createTable, insertOrReplaceToTable, getMultipleDataFromTable, getDataFromTable } from './SQLiteUtils'
+import { insertColumnToTable } from './SQLiteUtils'
 export function groupUserTableName() {
   return `groupUserTable`
 }
@@ -21,6 +22,7 @@ export async function createGroupUserTable() {
     userGroupNick TEXT,
     userGroupHead TEXT,
     isFriend INTEGER,
+    userName TEXT,
     UNIQUE(groupId,userId)
   )`
   await createTable(sql)
@@ -31,9 +33,20 @@ export async function createGroupUserTable() {
  * @param {Object} data - 要插入或替换的数据对象，必须包含群组用户的相关信息。
  * @returns {Promise} - 不返回任何内容，但操作可能失败并抛出异常。
  */
-export function insertOrReplaceGroupUserToTable(data) {
-  return insertOrReplaceToTable(groupUserTableName(), data)
-
+export async function insertOrReplaceGroupUserToTable(data) {
+  
+  try {
+    await insertOrReplaceToTable(groupUserTableName(),data)
+  } catch (error) {
+    console.error('setOrUpdateGroupUser', error)
+    //如果error包含 userName  则插入userName列,并重新插入数据怎么写
+    // if(error.message.includes('userName')){
+    //   insertColumnGroupUserToTable('userName', 'TEXT')
+    //   await insertOrReplaceToTable(groupUserTableName(),data)
+    // }else {
+    //   throw error
+    // }
+  }
 }
 
 /**
@@ -50,4 +63,12 @@ export function getGroupUserByGroupIdAndUserIdFromTable(userId, groupId) {
 export function getGroupUserByGroupIdFromTable(groupId) {
   return getDataFromTable(groupUserTableName(), 'groupId', groupId)
 
+}
+
+
+/**
+ * 插入一列到群用户表中
+ */
+export function insertColumnGroupUserToTable(key, type) {
+  return insertColumnToTable(groupUserTableName(), key, type);
 }

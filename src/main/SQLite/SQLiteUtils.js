@@ -138,12 +138,12 @@ async function updateDataToTable(tableName, data, key, value) {
   });
 }
 
-async function addColumnToTable(tableName, columnName, columnType) {
+async function insertColumnToTable(tableName, columnName, columnType) {
   return new Promise((resolve, reject) => {
     db.run(`ALTER TABLE ${tableName} ADD COLUMN ${columnName} ${columnType}`, function (err) {
       if (err) {
         console.error(err.message);
-        resolve();
+        reject(err);
       } else {
         console.log(`Column ${columnName} added to table ${tableName}`);
         resolve();
@@ -473,7 +473,7 @@ export {
   insertDataToTable,
   deleteDataFromTable,
   updateDataToTable,
-  addColumnToTable,
+  insertColumnToTable,
   getMultipleDataFromTable,
   getDataFromTable,
   updateMultipleDataInTable,
