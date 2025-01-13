@@ -370,7 +370,8 @@ const sendContent = async () => {
             callIdList: chatStore.callListArr.map((item) => item.userId),
             callNameList: chatStore.callListArr.map((item) => item.userNick),
           });
-          quoteObj.value = {}; // 清空引用
+          // quoteObj.value = {}; // 清空引用
+          // chatStore.setQuoteContent({})
         } else {
           const sendData = {
             messageType: 0,
@@ -394,6 +395,7 @@ const sendContent = async () => {
     }
   }
   chatStore.clearCallListArr();
+  chatStore.setQuoteContent({})
   // callListArr.value = [];
   // chatStore.setCallListArr(callListArr);
 };
@@ -492,7 +494,7 @@ watch(
     if (!editor.value) {
       return; // 退出函数，避免后续代码执行
     }
-    if (newText.thirdType && props.groupDetail.groupType) {
+    if (newText.thirdType || props.groupDetail.groupType) {
       editor.value.innerHTML = "";
       editor.value.focus();
       quoteObj.value = {};

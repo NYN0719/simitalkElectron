@@ -6,7 +6,7 @@
       center
       @close="cancle"
       class="custom-dialog"
-       style="border-radius: 10px; width: 800px"
+      style="border-radius: 10px; width: 800px"
     >
       <div v-if="chatPrviewObj.msgType == 1" class="prviewImg">
         <el-image
@@ -17,7 +17,10 @@
         >
         </el-image>
       </div>
-      <div v-if="chatPrviewObj.msgType == 13 && chatPrviewObj.localUrl" class="prviewVideo">
+      <div
+        v-if="chatPrviewObj.msgType == 13 && chatPrviewObj.localUrl"
+        class="prviewVideo"
+      >
         <video
           :src="`file://${chatPrviewObj.localUrl}`"
           autoplay
@@ -54,7 +57,6 @@ const cancle = () => {
 .prviewImg-Img {
   width: 100%;
   // max-height: 600px;
-  
 }
 .custom-dialog {
   display: flex;
