@@ -192,17 +192,16 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
                         userId: msgData.senderID,
                         userHeadUrl: info.userHeadUrl,
                         userNick: info.userNick,
-                        userName: info.userName,
+                        // userName: info.userName,
                     })
                     msgData.avatar = info.userHeadUrl
-                    msgData.userName = info.userName
+                    // msgData.userName = info.userName
                     msgData.userNick = info.userNick
                 } else {
                     msgData.avatar = "";
                     msgData.userName = "";
                     msgData.userNick = "";
                 }
-
 
             }
         }

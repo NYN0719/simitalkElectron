@@ -24,28 +24,28 @@ export async function createGroupUserTable() {
     isFriend INTEGER,
     UNIQUE(groupId,userId)
   )`
-  try {
-    await createTable(sql)
-    try {
-      await insertColumnGroupUserToTable('userName', 'TEXT')
-    } catch (error) {
+  // try {
+  //   await createTable(sql)
+  //   try {
+  //     await insertColumnGroupUserToTable('userName', 'TEXT')
+  //   } catch (error) {
 
-    }
-    try {
-      insertColumnGroupUserToTable('isDeputyGroupMaster', 'INTEGER')
-    } catch (error) {
+  //   }
+  //   try {
+  //     await insertColumnGroupUserToTable('isDeputyGroupMaster', 'INTEGER')
+  //   } catch (error) {
 
-    }
+  //   }
 
-    try {
-      insertColumnGroupUserToTable('isGroupMaster', 'INTEGER')
-    } catch (error) {
+  //   try {
+  //     await insertColumnGroupUserToTable('isGroupMaster', 'INTEGER')
+  //   } catch (error) {
 
-    }
+  //   }
 
-  } catch (error) {
-    console.log('createGroupUserTable error', error)
-  }
+  // } catch (error) {
+  //   console.log('createGroupUserTable error', error)
+  // }
 
 }
 

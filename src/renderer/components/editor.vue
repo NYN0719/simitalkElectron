@@ -395,7 +395,7 @@ const sendContent = async () => {
     }
   }
   chatStore.clearCallListArr();
-  chatStore.setQuoteContent({})
+  chatStore.setQuoteContent({});
   // callListArr.value = [];
   // chatStore.setCallListArr(callListArr);
 };
@@ -653,33 +653,33 @@ const fetchUserInfo = async () => {
   groupUserList.value = [];
   try {
     userInfo.value = await getUserInfo(); // 获取用户信息
-    // const localData = await getGroupUserByGroupId(nowSession.value.thirdID);
+    const localData = await getGroupUserByGroupId(nowSession.value.thirdID);
     // && props.groupDetail.groupCurrenPersonNum == localData.length
-    // if (localData.length == props.groupDetail.groupCurrenPersonNum) {
-    //   return (groupUserList.value = localData);
-    // } else {
-      const data = await useAsyncData("groupGroupInfo", {
-        userId: userInfo.value.id,
-        groupId: nowSession.value.thirdID,
+    if (localData.length == props.groupDetail.groupCurrenPersonNum) {
+      return (groupUserList.value = localData);
+    } else {
+    const data = await useAsyncData("groupGroupInfo", {
+      userId: userInfo.value.id,
+      groupId: nowSession.value.thirdID,
+    })
+      .then((data) => {
+        if (data.resultCode != 200) return;
+        groupUserList.value = data.content?.groupInfo.userList || [];
+        // groupUserList.value.forEach((ele) => {
+        //   setOrUpdateGroupUser({
+        //     groupId: nowSession.value.thirdID,
+        //     userId: ele.userId,
+        //     userHeadUrl: ele.userHeadUrl,
+        //     userMarkName: ele.userMarkName,
+        //     userNick: ele.userNick,
+        //     userName: ele.userName,
+        //     isDeputyGroupMaster: ele.isDeputyGroupMaster ? 0 : 1,
+        //     isGroupMaster: ele.isGroupMaster ? 0 : 1,
+        //   });
+        // });
       })
-        .then((data) => {
-          if (data.resultCode != 200) return;
-          groupUserList.value = data.content?.groupInfo.userList || [];
-          groupUserList.value.forEach((ele) => {
-            setOrUpdateGroupUser({
-              groupId: nowSession.value.thirdID,
-              userId: ele.userId,
-              userHeadUrl: ele.userHeadUrl,
-              userMarkName: ele.userMarkName,
-              userNick: ele.userNick,
-              userName: ele.userName,
-              isDeputyGroupMaster:ele.isDeputyGroupMaster?0:1,
-              isGroupMaster:ele.isGroupMaster?0:1
-            });
-          });
-        })
-        .catch((error) => {});
-    // }
+      .catch((error) => {});
+    }
   } catch (error) {
     console.error("Error fetching user info:", error);
     // 这里可以添加更多的错误处理逻辑
