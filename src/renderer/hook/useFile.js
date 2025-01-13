@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2025-01-09 19:10:48
+ * @LastEditTime: 2025-01-13 17:38:16
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
@@ -35,6 +35,7 @@ export default function useFile() {
   // 选择文件并且发送
   const selectAndSendFile = async () => {
     const clientMessageId = messageIdGenerator();
+    console.log('clientMessageId', clientMessageId)
     if (fileMessage.value) {
       const sendData = {
         messageType: 0,
@@ -94,7 +95,7 @@ export default function useFile() {
     fileMessage.value = ''
     if (fileData.messageType === 13) {
       nextTick(() => {
-        function videoToCanvas() {
+        function videoToCanvas(localUrl, fileName) {
           setTimeout(async () => {
             const video = document.getElementById(`video_${clientMessageId}`);
             const canvas = document.getElementById(`canvas_${clientMessageId}`);
@@ -120,15 +121,15 @@ export default function useFile() {
                 thirdID: nowSession.value.thirdID,
                 thirdType: nowSession.value.thirdType,
                 fileData: JSON.stringify(fileData),
-                filePath: file.value.path,
-                fileName: file.value.name,
+                filePath: localUrl,
+                fileName: fileName
               });
             } else {
-              videoToCanvas()
+              videoToCanvas(localUrl, fileName)
             }
           }, 500)
         };
-        videoToCanvas()
+        videoToCanvas(fileData.messageBody.localUrl, fileData.messageBody.fileName)
       })
     } else if (fileData.messageType === 1) {
       // console.log("11111")
