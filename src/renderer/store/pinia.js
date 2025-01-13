@@ -159,7 +159,10 @@ export const useChatStore = defineStore({
               Object.assign(item, otherData);
             }
           } else {
+     
             if (item.clientMsgID === clientMsgID) {
+              console.log('item',item)
+              console.log('otherData',otherData)
               Object.assign(item, otherData);
             }
           }
