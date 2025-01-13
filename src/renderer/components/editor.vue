@@ -505,15 +505,15 @@ watch(
     }
   }
 );
-watch(
-  () => props.groupDetail.groupCurrenPersonNum,
-  (newLength) => {
-    if (newLength) {
-      fetchUserInfo();
-      // 在这里可以执行其他逻辑，比如触发某个事件或更新状态
-    }
-  }
-);
+// watch(
+//   () => props.groupDetail.groupCurrenPersonNum,
+//   (newLength) => {
+//     if (newLength) {
+//       fetchUserInfo();
+//       // 在这里可以执行其他逻辑，比如触发某个事件或更新状态
+//     }
+//   }
+// );
 const setFocusToEnd = () => {
   nextTick(() => {
     const el = editor.value;
@@ -673,8 +673,8 @@ const fetchUserInfo = async () => {
               userMarkName: ele.userMarkName,
               userNick: ele.userNick,
               userName: ele.userName,
-              // isDeputyGroupMaster:ele.isDeputyGroupMaster,
-              // isGroupMaster:ele.isGroupMaster
+              isDeputyGroupMaster:ele.isDeputyGroupMaster?0:1,
+              isGroupMaster:ele.isGroupMaster?0:1
             });
           });
         })

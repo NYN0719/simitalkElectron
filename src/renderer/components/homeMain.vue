@@ -187,8 +187,9 @@ const sessionGG = async () => {
     if(!nowSession.value.thirdID) return
     const userUserInfo = await useAsyncData("userUserInfo", { userId:nowSession.value.thirdID  });
     nowSession.value.sessionPic = userUserInfo.content.data?.userHeadUrl;
-    updateSessionobj(nowSession.value);
 
+    updateSessionobj(nowSession.value);
+    getFriendListAndGroupList()
   }
 };
 sessionGG();

@@ -236,17 +236,25 @@ function viewDataMergeNowSession(data, nowSession) {
 // 定义一个函数来判断文件是否是视频文件
 function isVideoFile(ext) {
   // 定义一个包含常见视频文件后缀的数组
-  const videoExtensions = ['mp4', 'avi', 'mov', 'mkv', 'wmv', 'flv', 'webm', 'mpeg', 'mpg'];
+  const videoExtensions = ['mp4', 'avi', 'mov', 'mkv', 'wmv', 'webm'];
+  
+  // 将传入的扩展名转换为小写
+  const lowerCaseExt = ext.toLowerCase();
+  
   // 检查后缀名是否在数组中
-  return videoExtensions.includes(ext);
+  return videoExtensions.includes(lowerCaseExt);
 }
 
 
 function isImgFile(ext) {
-  // 定义一个包含常见视频文件后缀的数组
-  const imgExtensions = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'svg', 'tiff'];
+  // 定义一个包含常见图片文件后缀的数组
+  const imgExtensions = ['png', 'jpg', 'jpeg', 'gif', 'bmp'];
+  
+  // 将传入的扩展名转换为小写
+  const lowerCaseExt = ext.toLowerCase();
+  
   // 检查后缀名是否在数组中
-  return imgExtensions.includes(ext);
+  return imgExtensions.includes(lowerCaseExt);
 }
 export {
   generateSignature,

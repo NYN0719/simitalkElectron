@@ -676,11 +676,11 @@ const setDefaultAvatar = (event) => {
                 class="content-video"
               ></video> -->
               <img
-                v-if="!chatItem.isUpload && chatItem.videoImageLocalUrl"
-                :src="`file://${chatItem.videoImageLocalUrl}`"
+                v-if="!chatItem.isUpload && (chatItem.videoImageLocalUrl || chatItem.videoImageUrl)"
+                :src="`file://${chatItem.videoImageLocalUrl || chatItem.videoImageUrl}`"
                 style="width: 100%; height: 100%"
               />
-              <div class="imgEmpty"  v-if="!chatItem.isUpload && !chatItem.videoImageLocalUrl"></div>
+              <div class="imgEmpty"  v-if="!chatItem.isUpload && (!chatItem.videoImageLocalUrl|| !chatItem.videoImageUrl)"></div>
               <video
                 v-if="chatItem.isUpload && chatItem.localUrl"
                 :src="`file://${chatItem.localUrl}`"
