@@ -12,14 +12,13 @@ async function init(id) {
   ipcRenderer.send('initDB', id)
   //2.连接socket
   connectSocket()
-  //使用promise.all
-  console.log('start getAllHistoryChat')
   await getAllHistoryChat()
   console.log('getAllHistoryChat success')
   //3.获取好友列表和群列表 
   console.log('start getFriendListAndGroupList')
   await getFriendListAndGroupList()
   console.log('getFriendListAndGroupList success')
+  console.log('start getAllHistoryChat')
   //4.获取好友请求
   getFriendReq()
   //5. 获取sessionList

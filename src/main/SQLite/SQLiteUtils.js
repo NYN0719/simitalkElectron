@@ -142,7 +142,6 @@ async function insertColumnToTable(tableName, columnName, columnType) {
   return new Promise((resolve, reject) => {
     db.run(`ALTER TABLE ${tableName} ADD COLUMN ${columnName} ${columnType}`, function (err) {
       if (err) {
-        console.error(err.message);
         reject(err);
       } else {
         console.log(`Column ${columnName} added to table ${tableName}`);

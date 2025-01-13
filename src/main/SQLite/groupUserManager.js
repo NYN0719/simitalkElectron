@@ -22,10 +22,15 @@ export async function createGroupUserTable() {
     userGroupNick TEXT,
     userGroupHead TEXT,
     isFriend INTEGER,
-    userName TEXT,
     UNIQUE(groupId,userId)
   )`
-  await createTable(sql)
+  try {
+    await createTable(sql)
+    await insertColumnGroupUserToTable('userName', 'TEXT')
+  } catch (error) {
+    console.log('createGroupUserTable error', error)
+  }
+
 }
 
 /**
