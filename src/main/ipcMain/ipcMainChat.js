@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-27 12:03:17
- * @LastEditTime: 2025-01-13 11:50:02
+ * @LastEditTime: 2025-01-13 14:38:51
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
@@ -21,10 +21,8 @@ import { getState, store } from '../ele-store'
 import { notifyRendererSession } from '../handleMessage/session'
 import { getHistoryMessageList } from "../socket/index"
 import { myWindow } from '../index'
-
-
-
-
+import { useAsyncData } from '../http/index'
+import { insertOrReplaceGroupUserToTable } from '../SQLite/groupUserManager'
 
 
 ipcMain.handle('getHistoryChat', async (event, arg) => {
@@ -110,10 +108,10 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
         const msgContentDataParse = JSON.parse(msgData.msgContent)
         msgData = { ...msgData, ...msgContentDataParse }
     } catch (error) {
-        if (msgType !==0 ) {
-            console.log('pushDataChat 解析失败', error)    
+        if (msgType !== 0) {
+            console.log('pushDataChat 解析失败', error)
         }
-       
+
     }
     if (msgType === 0) {
         msgData.msgContent = msgData.msgContent.replace(/\*\\n/g, "\n");
@@ -176,14 +174,36 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
         } else if (thirdType === 1) {
             const data = await getGroupUserByGroupIdAndUserIdFromTable(msgData.senderID, thirdID)
             if (data && data.length > 0) {
-                const { userHeadUrl, userNick, userGroupNick, userMarkName,userName } = data[0]
+                const { userHeadUrl, userNick, userGroupNick, userMarkName, userName } = data[0]
                 msgData.avatar = userHeadUrl
                 msgData.userName = userName
                 msgData.markName = userGroupNick
                 msgData.nickName = userMarkName || userGroupNick || userNick
             } else {
-                msgData.avatar = "";
-                msgData.userName = "";
+                //如果没有找到用户信息
+                const result = await useAsyncData('userUserInfo', { userId: msgData.senderID })
+                if (result.resultCode == 200) {
+                    const info = result.content.data
+                    //首先插入到数据库
+                    msgData.avatar = info.userHeadUrl
+                    msgData.userName = info.userName
+                    insertOrReplaceGroupUserToTable({
+                        groupId: thirdID,
+                        userId: msgData.senderID,
+                        userHeadUrl: info.userHeadUrl,
+                        userNick: info.userNick,
+                        userName: info.userName,
+                    })
+                    msgData.avatar = info.userHeadUrl
+                    msgData.userName = info.userName
+                    msgData.userNick = info.userNick
+                } else {
+                    msgData.avatar = "";
+                    msgData.userName = "";
+                    msgData.userNick = "";
+                }
+
+
             }
         }
     }

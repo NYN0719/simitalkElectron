@@ -34,19 +34,7 @@ export async function createGroupUserTable() {
  * @returns {Promise} - 不返回任何内容，但操作可能失败并抛出异常。
  */
 export async function insertOrReplaceGroupUserToTable(data) {
-  console.log('---insertOrReplaceGroupUserToTable data',data)
-  try {
-    await insertOrReplaceToTable(groupUserTableName(),data)
-  } catch (error) {
-    console.error('setOrUpdateGroupUser', error)
-    //如果error包含 userName  则插入userName列,并重新插入数据怎么写
-    // if(error.message.includes('userName')){
-    //   insertColumnGroupUserToTable('userName', 'TEXT')
-    //   await insertOrReplaceToTable(groupUserTableName(),data)
-    // }else {
-    //   throw error
-    // }
-  }
+  return insertOrReplaceToTable(groupUserTableName(), data)
 }
 
 /**
