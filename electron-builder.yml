@@ -1,5 +1,5 @@
 appId: com.simitalk.app
-productName: SimiTalk
+productName: 私米
 directories:
   buildResources: build
 files:
@@ -11,7 +11,7 @@ files:
 asarUnpack:
   - resources/**
 win:
-  executableName: SimiTalk
+  executableName: 私米
 nsis:
   artifactName: ${name}-${version}-setup.${ext}
   shortcutName: ${productName}

@@ -377,14 +377,14 @@ onMounted(() => {});
             ><CircleCheck
           /></el-icon>
           <span
-            >我已阅读并同意SimiTalk<span
+            >我已阅读并同意私米<span
               class="user-service"
               @click="openUserService"
               >《用户服务协议》</span
             >
             <span class="privacy-policy" @click="openPrivacyPolicy"
               >《隐私政策》</span
-            >并清楚的了解SimiTalk的使用条例</span
+            >并清楚的了解私米的使用条例</span
           >
         </p>
       </div>
@@ -457,14 +457,14 @@ onMounted(() => {});
             ><CircleCheckFilled
           /></el-icon>
           <span
-            >我已阅读并同意SimiTalk<span
+            >我已阅读并同意私米<span
               class="user-service"
               @click="openUserService"
               >《用户服务协议》</span
             >
             <span class="privacy-policy" @click="openPrivacyPolicy"
               >《隐私政策》</span
-            >并清楚的了解SimiTalk的使用条例</span
+            >并清楚的了解私米的使用条例</span
           >
         </p>
       </div>

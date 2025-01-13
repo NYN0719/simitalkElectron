@@ -1,5 +1,5 @@
 {
-  "name": "SimiTalk",
+  "name": "Simitalk",
   "version": "3.2.3",
   "description": "An Electron application with Vue",
   "main": "./out/main/index.js",
@@ -76,6 +76,7 @@
     "vue": "^3.4.15"
   },
   "build": {
+    "productName": "私米",
     "mac": {
       "icon": "resources/icon.icns",
       "target": [
@@ -100,7 +101,7 @@
       {
         "provider": "github",
         "owner": "CLChater",
-        "repo": "SimiTalk",
+        "repo": "私米",
         "channel": "beta"
       }
     ]

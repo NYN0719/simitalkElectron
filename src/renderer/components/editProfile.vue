@@ -225,7 +225,7 @@ const emailInput = ref(null);
 
 const goBlank = () => {
   ElMessageBox.confirm(
-    "需使用注册SimiTalk账号所使用的相同手机号注册无链，否则无法绑定",
+    "需使用注册私米账号所使用的相同手机号注册无链，否则无法绑定",
     "提示",
     {
       confirmButtonText: "确定",

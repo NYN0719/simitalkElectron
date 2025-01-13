@@ -289,7 +289,7 @@ onBeforeUnmount(() => {
         <div @click="handleSelect('4')">
           <el-icon><HomeFilled /></el-icon>
           <!-- <img src="../assets/images/logo2.png" alt="" style="width: 28px;height: 28px;"> -->
-          关于SimiTalk
+          关于私米
         </div>
         <div @click="handleSelect('5')">
           <el-icon><SwitchButton /></el-icon>退出登录

@@ -501,7 +501,6 @@ watch(
       chatStore.clearCallListArr();
       if (newText.thirdType == 1) {
         fetchUserInfo();
-      } else {
       }
     }
   }
@@ -654,11 +653,11 @@ const fetchUserInfo = async () => {
   groupUserList.value = [];
   try {
     userInfo.value = await getUserInfo(); // 获取用户信息
-    const localData = await getGroupUserByGroupId(nowSession.value.thirdID);
+    // const localData = await getGroupUserByGroupId(nowSession.value.thirdID);
     // && props.groupDetail.groupCurrenPersonNum == localData.length
-    if (localData.length == props.groupDetail.groupCurrenPersonNum) {
-      return (groupUserList.value = localData);
-    } else {
+    // if (localData.length == props.groupDetail.groupCurrenPersonNum) {
+    //   return (groupUserList.value = localData);
+    // } else {
       const data = await useAsyncData("groupGroupInfo", {
         userId: userInfo.value.id,
         groupId: nowSession.value.thirdID,
@@ -673,12 +672,14 @@ const fetchUserInfo = async () => {
               userHeadUrl: ele.userHeadUrl,
               userMarkName: ele.userMarkName,
               userNick: ele.userNick,
-              userName: ele.userName,
+              // userName: ele.userName,
+              // isDeputyGroupMaster:ele.isDeputyGroupMaster,
+              // isGroupMaster:ele.isGroupMaster
             });
           });
         })
         .catch((error) => {});
-    }
+    // }
   } catch (error) {
     console.error("Error fetching user info:", error);
     // 这里可以添加更多的错误处理逻辑

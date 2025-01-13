@@ -84,7 +84,7 @@ const openLog = () =>{
       class="add-friend-dialog"
       style="border-radius: 10px; width: 470px"
       :model-value="aboutUsModelShow"
-      title="关于SimiTalk"
+      title="关于私米"
       @close="cancelAddFriend"
       center
     >
@@ -93,7 +93,7 @@ const openLog = () =>{
           <img src="../assets/images/icon.png" alt="" />
         </div>
         <div class="versionMsg">
-          <p class="versionMsg-title">SimiTalk</p>
+          <p class="versionMsg-title">私米</p>
           <p class="versionMsg-version">
             V{{ version }} Beta (9)
             <span v-if="nodeEnvTitle"> {{ nodeEnvTitle }}</span>
@@ -118,7 +118,7 @@ const openLog = () =>{
         <div class="reserved">
           <p class="reservedCompany">北京隋唐史信息科技有限公司版权所有</p>
           <p class="reservedMsg">
-            Copytight ©️ 2025SimiTalk com，All Rights Reserved
+            Copytight ©️ 2025私米 com，All Rights Reserved
           </p>
         </div>
       </div>
