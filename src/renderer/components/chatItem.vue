@@ -586,13 +586,13 @@ const setDefaultAvatar = (event) => {
             </div>
           </div>
           <div class="content-nick" v-if="chatItem.msgBelong !== 0">
-            <span v-if="nowSession.thirdType == 1 && chatItem.userName" class="userCid" :style="{
+            <!-- <span v-if="nowSession.thirdType == 1 && chatItem.userName" class="userCid" :style="{
                   color:chatItem.isDeputyGroupMaster == 0 
                     ? '#07C160'
                     : chatItem.isGroupMaster == 0
                       ? '#EF872B'
                       : '',
-                }">{{chatItem.userName}}</span>
+                }">{{chatItem.userName}}</span> -->
             {{ chatItem.nickName }}
           </div>
           <div

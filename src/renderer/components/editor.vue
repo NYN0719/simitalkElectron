@@ -103,89 +103,111 @@ watch(
         let newContent;
 
         // 插入用户昵称
-        if (content.slice(cursorPosition - 1, cursorPosition) === "@") {
-          // 如果光标前面已经有 @，则只插入用户昵称
-          newContent =
-            content.slice(0, cursorPosition) +
-            lastUserNick +
-            " " +
-            content.slice(cursorPosition);
-        } else {
-          // 否则插入 @ 符号和用户昵称
-          if (!focusShow.value) {
-            newContent =
-              content.slice(0, cursorPosition) +
-              "@" +
-              lastUserNick +
-              " " +
-              content.slice(cursorPosition);
-          } else {
-            newContent =
-              content.slice(0, lastCursorPosition1.value) +
-              lastUserNick +
-              " " +
-              content.slice(lastCursorPosition1.value);
-            console.log(newContent, "1111");
-          }
-        }
+        newContent = insertAtLine(
+              content,
+              lastLineCursor.value,
+              lastUserNick + " "
+            );
 
         // 更新编辑器内容
         editor.innerText = newContent;
 
         // 更新光标位置
         const newRange = document.createRange();
-        const newCursorPosition =
-          (lastCursorPosition1.value > 0 ? lastCursorPosition1.value : 0) + // 使用 lastCursorPosition1.value
-          lastUserNick.length +
-          (focusShow.value ? 0 : 1); // +1 是因为空格
+        const newCursorPosition = newContent.length; // +1 是因为空格
 
+        // 确保 newCursorPosition 不超过新内容的长度
         if (newCursorPosition <= newContent.length) {
           const textNode = editor.childNodes[0];
           if (textNode) {
-            newRange.setStart(textNode, newCursorPosition);
-            newRange.collapse(true);
-            selection.removeAllRanges();
-            selection.addRange(newRange);
+            const nodeLength = textNode.textContent.length; // 获取文本节点的实际长度
+            // 确保 newCursorPosition 不超过节点长度
+            if (newCursorPosition <= nodeLength) {
+              newRange.setStart(textNode, newCursorPosition);
+              newRange.collapse(true);
+              selection.removeAllRanges();
+              selection.addRange(newRange);
+            } else {
+              console.warn(`Attempted to set cursor position ${newCursorPosition}, but node length is ${nodeLength}.`);
+            }
+          } else {
+            console.error("Text node not found.");
           }
         }
-      } else {
-        // // 如果光标丢失，使用上次记录的位置
-        // const content = editor.innerText;
-        // if (
-        //   lastCursorPosition !== null &&
-        //   lastCursorPosition <= content.length
-        // ) {
-        //   // 在光标丢失的位置插入 @ 符号和用户昵称
-        //   const newContent =
-        //     content.slice(0, lastCursorPosition) +
-        //     "@" +
-        //     lastUserNick +
-        //     " " +
-        //     content.slice(lastCursorPosition);
-        //   editor.innerText = newContent;
-        //   const newRange = document.createRange();
-        //   newRange.setStart(
-        //     editor.childNodes[0],
-        //     lastCursorPosition + lastUserNick.length + 1
-        //   ); // +2 是因为 @ 和空格
-        //   newRange.collapse(true);
-        //   selection.removeAllRanges();
-        //   selection.addRange(newRange);
-        // }
       }
-
       isInserting = false;
     }
   }
 );
 const lastCursorPosition1 = ref(0);
+const lastLineCursor = ref(0);
 const fouceBlurNum = () => {
   const selection = window.getSelection();
   if (selection.rangeCount > 0) {
     const range = selection.getRangeAt(0);
     lastCursorPosition1.value = range.startOffset; // 记录光标位置
+    const lineNumber = getLineNumber(range.startContainer.parentNode); // 传入父 DIV
+    lastLineCursor.value = lineNumber;
   }
 };
+function insertAtLine(content, lineNumber, insertContent) {
+  const lines = content.split("\n"); // 假设行是通过换行符分隔的
+  let currentLine = 0;
+  let position = 0;
+
+  // 找到目标行的起始位置
+  for (let i = 0; i < lines.length; i++) {
+    if (currentLine === lineNumber) {
+      break;
+    }
+    position += lines[i].length + 1; // +1 是为了计算换行符
+    currentLine++;
+  }
+
+  // 如果目标行存在，插入内容
+  if (currentLine === lineNumber) {
+    const newContent =
+      content.slice(0, position) + insertContent + content.slice(position);
+    return newContent;
+  }
+
+  return content; // 如果行不存在，返回原内容
+}
+function getLineNumber(node) {
+  let line = 0;
+  let currentNode = node;
+
+  if (
+    currentNode.nodeType === Node.ELEMENT_NODE &&
+    currentNode.tagName === "DIV"
+  ) {
+    let sibling = currentNode.previousSibling;
+    while (sibling) {
+      if (sibling.nodeType === Node.ELEMENT_NODE) {
+        if (sibling.tagName === "DIV") {
+          // line++;
+        } else if (sibling.tagName === "BR") {
+          line++;
+        }
+      }
+      sibling = sibling.previousSibling;
+    }
+
+    const childNodes = currentNode.childNodes;
+    for (let i = 0; i < childNodes.length; i++) {
+      const child = childNodes[i];
+      if (child.nodeType === Node.ELEMENT_NODE && child.tagName === "BR") {
+        line++;
+      }
+    }
+
+    if (currentNode.textContent.trim() !== "") {
+      line++;
+    }
+  }
+  return line;
+}
+
 const editor = ref(null);
 const handlePaste = (event) => {
   event.preventDefault();
@@ -425,20 +447,28 @@ const handleKeyDown = (event) => {
   if (event.key === "Enter" && event.shiftKey) {
     // 阻止默认行为，防止新的段落创建
     event.preventDefault();
+
     // 获取当前选区
     const selection = window.getSelection();
     const range = selection.getRangeAt(0);
+
     // 创建一个新的 <br> 元素
     const br = document.createElement("br");
+
     // 在光标位置插入 <br>
     range.insertNode(br);
+
     // 将光标移动到新插入的 <br> 后面
-    range.collapse(false);
+    range.setStartAfter(br);
+    range.collapse(true);
+
     // 更新选区
     selection.removeAllRanges();
     selection.addRange(range);
+    // fouceBlurNum()
     return;
   }
+
   if (event.key === "Enter" && !isPinYin) {
     // 阻止默认行为
     event.preventDefault();
@@ -658,27 +688,27 @@ const fetchUserInfo = async () => {
     if (localData.length == props.groupDetail.groupCurrenPersonNum) {
       return (groupUserList.value = localData);
     } else {
-    const data = await useAsyncData("groupGroupInfo", {
-      userId: userInfo.value.id,
-      groupId: nowSession.value.thirdID,
-    })
-      .then((data) => {
-        if (data.resultCode != 200) return;
-        groupUserList.value = data.content?.groupInfo.userList || [];
-        // groupUserList.value.forEach((ele) => {
-        //   setOrUpdateGroupUser({
-        //     groupId: nowSession.value.thirdID,
-        //     userId: ele.userId,
-        //     userHeadUrl: ele.userHeadUrl,
-        //     userMarkName: ele.userMarkName,
-        //     userNick: ele.userNick,
-        //     userName: ele.userName,
-        //     isDeputyGroupMaster: ele.isDeputyGroupMaster ? 0 : 1,
-        //     isGroupMaster: ele.isGroupMaster ? 0 : 1,
-        //   });
-        // });
+      const data = await useAsyncData("groupGroupInfo", {
+        userId: userInfo.value.id,
+        groupId: nowSession.value.thirdID,
       })
-      .catch((error) => {});
+        .then((data) => {
+          if (data.resultCode != 200) return;
+          groupUserList.value = data.content?.groupInfo.userList || [];
+          // groupUserList.value.forEach((ele) => {
+          //   setOrUpdateGroupUser({
+          //     groupId: nowSession.value.thirdID,
+          //     userId: ele.userId,
+          //     userHeadUrl: ele.userHeadUrl,
+          //     userMarkName: ele.userMarkName,
+          //     userNick: ele.userNick,
+          //     userName: ele.userName,
+          //     isDeputyGroupMaster: ele.isDeputyGroupMaster ? 0 : 1,
+          //     isGroupMaster: ele.isGroupMaster ? 0 : 1,
+          //   });
+          // });
+        })
+        .catch((error) => {});
     }
   } catch (error) {
     console.error("Error fetching user info:", error);
