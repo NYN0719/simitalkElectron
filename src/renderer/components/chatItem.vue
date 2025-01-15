@@ -212,19 +212,19 @@ const showCard = async (event, id) => {
   }
 };
 const startLongPress = async (chatItem) => {
-  const userInfo = await getUserInfo();
-  isLongPress.value = false; // 重置长按状态
-  longPressTimeout.value = setTimeout(() => {
-    isLongPress.value = true;
-    if (chatItem.senderID !== userInfo.id && nowSession.value.thirdType == 1) {
-      const newCallItem = {
-        userNick: chatItem.userNick,
-        userId: chatItem.senderID, // 假设 senderID 是 userID
-      };
-      // 将新对象推送到 callListArr
-      chatStore.setAddCallItem(newCallItem);
-    }
-  }, 1000); // 1000ms 作为长按的阈值
+  // const userInfo = await getUserInfo();
+  // isLongPress.value = false; // 重置长按状态
+  // longPressTimeout.value = setTimeout(() => {
+  //   isLongPress.value = true;
+  //   if (chatItem.senderID !== userInfo.id && nowSession.value.thirdType == 1) {
+  //     const newCallItem = {
+  //       userNick: chatItem.userNick,
+  //       userId: chatItem.senderID, // 假设 senderID 是 userID
+  //     };
+  //     // 将新对象推送到 callListArr
+  //     chatStore.setAddCallItem(newCallItem);
+  //   }
+  // }, 1000); // 1000ms 作为长按的阈值
 };
 
 const stopLongPress = (event, item) => {
