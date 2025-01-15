@@ -246,6 +246,7 @@ const showMore = async () => {
 
   const userInfo = await getUserInfo();
   userInfoMsg.value = userInfo;
+  moredrawer.value = true;
   // 先判断群聊还是单聊，然后根据thirdID从store中获取fiendList或者groupList信息
   if (nowSession.value.thirdType === 1) {
     //群聊
@@ -278,9 +279,11 @@ const showMore = async () => {
     // } else {
     //   groupDetails.value = true;
     // }
+   
 
     useAsyncData("groupGroupInfo", reData)
       .then((groupInfoObj) => {
+
         if (groupInfoObj.resultCode == 200) {
           //如果在当前群主内 
           moredrawerObj.value = groupInfoObj.content.groupInfo;
@@ -318,7 +321,6 @@ const showMore = async () => {
       nowSession.value.disturbSetting == 1 ? true : false;
     groupDetails.value = false;
   }
-  moredrawer.value = true;
   eventBus.callB = true;
 };
 

@@ -197,8 +197,8 @@ const showCard = async (event, id,val) => {
   const userUserInfo = await useAsyncData("userUserInfo", { userId: id });
   const userInfoCardObj = {
     show: val,
-    x: event.pageX,
-    y: event.pageY,
+    x: event?.pageX || 0,
+    y: event?.pageY || 0,
     userInfo: {
       isFriend: true,
       isMe: userInfo.value.id == id ? true : false,
