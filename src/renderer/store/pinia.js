@@ -102,20 +102,20 @@ export const useChatStore = defineStore({
         let list = [];
         if (thirdType === 0) {
           // 获取聊天记录
-          console.log('params',params)
+          console.log('params', params)
           list = await getChat(params);
         } else if (thirdType === 1) {
           list = await getGroupChat(params);
         }
-        console.log('getChat list',list)
+        console.log('getChat list', list)
         if (list && list.length) {
           if (data.isFirst) {
-            if(data.thirdID === this.nowSession.thirdID) {
+            if (data.thirdID === this.nowSession.thirdID) {
               this.chatList = list;
             }
           } else {
-            if(data.thirdID === this.nowSession.thirdID) {
-              this.chatList = [ ...list,...this.chatList];
+            if (data.thirdID === this.nowSession.thirdID) {
+              this.chatList = [...list, ...this.chatList];
             }
           }
 
@@ -133,7 +133,7 @@ export const useChatStore = defineStore({
       }
     },
     pushDataChat(data) {
-      console.log("pinia pushDataChat", data);
+      console.log("pinia pushDataChat", JSON.stringify(data));
       const { thirdID, msgData, isSelf } = data;
       if (this.nowSession.thirdID === thirdID) {
         this.chatList.push(msgData);
@@ -165,10 +165,10 @@ export const useChatStore = defineStore({
               Object.assign(item, otherData);
             }
           } else {
-     
+
             if (item.clientMsgID === clientMsgID) {
-              console.log('item',item)
-              console.log('otherData',otherData)
+              console.log('item', item)
+              console.log('otherData', otherData)
               Object.assign(item, otherData);
             }
           }
@@ -241,7 +241,7 @@ export const useChatStore = defineStore({
     },
     // 引用消息
     setQuoteContent(msg) {
-      console.log(msg,'1111')
+      console.log(msg, '1111')
       this.quoteContent = {};
       if (msg.msgContent && msg.msgContent) {
         msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
