@@ -96,7 +96,7 @@ function getAllTextNodes(editor) {
 function setCursorPosition(editor, targetPosition) {
   const selection = window.getSelection();
   const range = document.createRange();
-  
+
   try {
     let currentPosition = 0;
     const treeWalker = document.createTreeWalker(
@@ -104,20 +104,20 @@ function setCursorPosition(editor, targetPosition) {
       NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
       {
         acceptNode: (node) => {
-          if (node.nodeType === Node.TEXT_NODE || node.nodeName === 'BR') {
+          if (node.nodeType === Node.TEXT_NODE || node.nodeName === "BR") {
             return NodeFilter.FILTER_ACCEPT;
           }
           return NodeFilter.FILTER_SKIP;
-        }
+        },
       }
     );
 
     let currentNode;
     let found = false;
 
-    while (currentNode = treeWalker.nextNode()) {
-      const nodeLength = currentNode.nodeType === Node.TEXT_NODE ? 
-                        currentNode.length : 1;
+    while ((currentNode = treeWalker.nextNode())) {
+      const nodeLength =
+        currentNode.nodeType === Node.TEXT_NODE ? currentNode.length : 1;
 
       if (currentPosition + nodeLength >= targetPosition) {
         if (currentNode.nodeType === Node.TEXT_NODE) {
@@ -138,11 +138,11 @@ function setCursorPosition(editor, targetPosition) {
     range.collapse(true);
     selection.removeAllRanges();
     selection.addRange(range);
-    
+
     // 确保编辑器获得焦点
     editor.focus();
   } catch (error) {
-    console.error('设置光标位置失败:', error);
+    console.error("设置光标位置失败:", error);
   }
 }
 
@@ -160,43 +160,44 @@ watch(
       isInserting = true;
       const lastUserNick = chatStore.callListArr[newLength - 1]?.userNick;
       const editor = document.querySelector('[contenteditable="true"]');
-      
+
       if (!editor || !lastUserNick) {
         isInserting = false;
         return;
       }
 
-      const content = editor.innerText || '';
+      const content = editor.innerText || "";
       const insertContent = lastUserNick + " ";
-      
+
       // 计算插入位置
-      const lines = content.split('\n');
+      const lines = content.split("\n");
       let insertPosition = 0;
       const targetLine = Math.min(lastLineCursor.value, lines.length);
-      
+
       for (let i = 0; i < targetLine; i++) {
         insertPosition += lines[i].length + 1;
       }
 
       // 更新内容
-      const newContent = content.slice(0, insertPosition) + 
-                        insertContent + 
-                        content.slice(insertPosition);
-                        
-      editor.innerHTML = newContent.replace(/\n/g, '<br>');
+      const newContent =
+        content.slice(0, insertPosition) +
+        insertContent +
+        content.slice(insertPosition);
+
+      editor.innerHTML = newContent.replace(/\n/g, "<br>");
 
       // 确保DOM更新后设置光标
       setTimeout(() => {
         const finalPosition = insertPosition + insertContent.length;
         setCursorPosition(editor, finalPosition);
-        
+
         // 调试信息
-        if (process.env.NODE_ENV === 'development') {
+        if (process.env.NODE_ENV === "development") {
           console.log({
             targetLine: lastLineCursor.value,
             insertPosition,
             finalPosition,
-            content: newContent
+            content: newContent,
           });
         }
       }, 0);
@@ -218,24 +219,26 @@ const fouceBlurNum = () => {
 };
 function insertAtLine(content, lineNumber, insertContent) {
   // 基础检查
-  if (!content) return { 
-    newContent: insertContent, 
-    insertPosition: 0 
-  };
+  if (!content)
+    return {
+      newContent: insertContent,
+      insertPosition: 0,
+    };
 
-  const lines = content.split('\n');
+  const lines = content.split("\n");
   let position = 0;
-  
+
   // 确保行号有效
   const targetLine = Math.max(0, Math.min(lineNumber, lines.length));
-  
+
   for (let i = 0; i < targetLine; i++) {
     position += lines[i].length + 1;
   }
 
   return {
-    newContent: content.slice(0, position) + insertContent + content.slice(position),
-    insertPosition: position
+    newContent:
+      content.slice(0, position) + insertContent + content.slice(position),
+    insertPosition: position,
   };
 }
 function getLineNumber(node) {
@@ -743,22 +746,25 @@ const selectPerson = (item) => {
 };
 const userInfo = ref({});
 const groupUserList = ref([]);
-const fetchUserInfo = async (nowSession) => {
+// 获取@用户列表
+const fetchUserInfo = async (session) => {
   groupUserList.value = [];
   try {
     userInfo.value = await getUserInfo(); // 获取用户信息
-    const localData = await getGroupUserByGroupId(nowSession.thirdID);
+    const localData = await getGroupUserByGroupId(session.thirdID);
     // && props.groupDetail.groupCurrenPersonNum == localData.length
     if (localData.length == props.groupDetail.groupCurrenPersonNum) {
       return (groupUserList.value = localData);
     } else {
-      const data = await useAsyncData("groupGroupInfo", {
+      useAsyncData("groupGroupInfo", {
         userId: userInfo.value.id,
-        groupId: nowSession.thirdID,
+        groupId: session.thirdID,
       })
         .then((data) => {
           if (data.resultCode != 200) return;
-          groupUserList.value = data.content?.groupInfo.userList || [];
+          if(nowSession.value.thirdID == session.thirdID){
+            groupUserList.value = data.content?.groupInfo.userList || [];
+          }
           // groupUserList.value.forEach((ele) => {
           //   setOrUpdateGroupUser({
           //     groupId: nowSession.thirdID,
@@ -1007,7 +1013,10 @@ const stopDrag = () => {
           </span>
         </div>
         <div class="submit">
-          <el-button type="primary" class="submit-button" @click="sendContent(nowSession)"
+          <el-button
+            type="primary"
+            class="submit-button"
+            @click="sendContent(nowSession)"
             >发送</el-button
           >
         </div>
