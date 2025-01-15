@@ -759,18 +759,18 @@ const fetchUserInfo = async (nowSession) => {
         .then((data) => {
           if (data.resultCode != 200) return;
           groupUserList.value = data.content?.groupInfo.userList || [];
-          groupUserList.value.forEach((ele) => {
-            setOrUpdateGroupUser({
-              groupId: nowSession.thirdID,
-              userId: ele.userId,
-              userHeadUrl: ele.userHeadUrl,
-              userMarkName: ele.userMarkName,
-              userNick: ele.userNick,
-              // userName: ele.userName,
-              // isDeputyGroupMaster: ele.isDeputyGroupMaster ? 0 : 1,
-              // isGroupMaster: ele.isGroupMaster ? 0 : 1,
-            });
-          });
+          // groupUserList.value.forEach((ele) => {
+          //   setOrUpdateGroupUser({
+          //     groupId: nowSession.thirdID,
+          //     userId: ele.userId,
+          //     userHeadUrl: ele.userHeadUrl,
+          //     userMarkName: ele.userMarkName,
+          //     userNick: ele.userNick,
+          //     // userName: ele.userName,
+          //     // isDeputyGroupMaster: ele.isDeputyGroupMaster ? 0 : 1,
+          //     // isGroupMaster: ele.isGroupMaster ? 0 : 1,
+          //   });
+          // });
         })
         .catch((error) => {});
     }

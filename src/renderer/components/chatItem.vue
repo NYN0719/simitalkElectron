@@ -1996,4 +1996,20 @@ pre {
   white-space: pre-wrap !important;
   white-space: break-spaces !important;
 }
+/* 全局样式文件 */
+.custom-message-box .el-message-box__message {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+  cursor: text;
+}
+
+/* 优化文本显示 */
+.custom-message-box .el-message-box__content {
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 10px;
+  line-height: 1.4;
+}
 </style>
