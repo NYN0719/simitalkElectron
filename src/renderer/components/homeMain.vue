@@ -14,6 +14,7 @@ import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
 import { ElMessageBox, ElMessage } from "element-plus";
 import { getFriendListAndGroupList } from "@/common/utils/init";
+
 // import { setOrUpdateGroupUser } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import eventBus from "../hook/eventBus.js";
 import {
@@ -144,7 +145,6 @@ const groupLog = ref([]); // 群名称下的公告展示
 const groupDetail = ref({
   groupType: true,
 }); //群详情判断当前的群是否存在
-const fetchedUserIds = ref(new Set()); // Set to track fetched user IDs
 const sessionGG = async (nowSession) => {
   if (!online.value) {
     groupDetail.value.groupType = true;
@@ -163,41 +163,66 @@ const sessionGG = async (nowSession) => {
       // 获取群详情
       const groupInfo = await useAsyncData("simpleGroupInfo", reData);
       // const groupInfo = await useAsyncData("groupGroupInfo", reData);
+      // 非200 不在群
       if (groupInfo.resultCode == 200) {
-        const getGroupNotice = await useAsyncData("getGroupNotice", reData);
-        groupLog.value = getGroupNotice.content?.data;
+        // const getGroupNotice = await useAsyncData("getGroupNotice", reData);
+        // groupLog.value = getGroupNotice.content?.data;
+        // // 获取群公告列表
+        // groupDetail.value = groupInfo.content.groupInfo;
+        // groupDetail.value.groupType = true;
         // 获取群公告列表
         groupDetail.value = groupInfo.content.groupInfo;
         groupDetail.value.groupType = true;
-        chatHistoryloading.value = false;
-        // nowSession.value.sessionPic = groupInfo.content.groupInfo.groupHeadUrl;
-        // nowSession.value.sessionName = groupInfo.content.groupInfo.groupName;
-        // updateSessionobj(nowSession.value);
+
+        useAsyncData("getGroupNotice", reData)
+          .then((getGroupNotice) => {
+            groupLog.value = getGroupNotice.content?.data;
+          })
+          .catch((error) => {
+            console.error("sessionGG getGroupNotice error", error);
+          });
       } else {
         groupDetail.value.groupType = false;
         groupLog.value = [];
-        chatHistoryloading.value = false;
       }
     } catch {
       groupDetail.value.groupType = true;
-      chatHistoryloading.value = false;
     }
   } else {
-    const userId = nowSession.thirdID;
-    chatHistoryloading.value = false;
+    const thirdID = nowSession.thirdID;
     groupDetail.value.groupType = true;
-    if (!userId) return;
-    if (!fetchedUserIds.value.has(userId)) {
-      fetchedUserIds.value.add(userId);
-      try {
-        const userUserInfo = await useAsyncData("userUserInfo", { userId });
-        nowSession.sessionPic = userUserInfo.content.data?.userHeadUrl;
-        updateSessionobj(nowSession);
-        getFriendListAndGroupList();
-      } catch (error) {
-        console.error("Error fetching user info:", error);
-      }
-    }
+    if (!thirdID) return;
+    useAsyncData("userUserInfo", {
+      userId: thirdID,
+    }).then((userUserInfo) => {
+      console.log("userUserInfo", userUserInfo);
+      //更新本地 store
+      getState("fiendList")
+        .then((friendList) => {
+          const fiendInfo = friendList
+            .flatMap((fiend) => fiend.data)
+            .find((item) => item.userId === thirdID);
+          if (!fiendInfo) return;
+          if (
+            fiendInfo.userNick !== userUserInfo.content.data?.userNick ||
+            fiendInfo.userHeadUrl !== userUserInfo.content.data?.userHeadUrl ||
+            fiendInfo.userNick == fiendInfo.markName
+          ) {
+            if (fiendInfo.markName === fiendInfo.userNick) {
+              fiendInfo.markName = "";
+            }
+            fiendInfo.userNick = userUserInfo.content.data?.userNick;
+            fiendInfo.userHeadUrl = userUserInfo.content.data?.userHeadUrl;
+            nowSession.sessionPic = userUserInfo.content.data?.userHeadUrl;
+            nowSession.sessionName = fiendInfo.markName || fiendInfo.userNick;
+            updateSessionobj(nowSession);
+            setState(friendList, "fiendList");
+          }
+        })
+        .catch((error) => {
+          console.error("Error fetching user info:", error);
+        });
+    });
   }
 };
 sessionGG(nowSession.value);

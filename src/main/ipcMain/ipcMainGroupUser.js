@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:17:25
- * @LastEditTime: 2025-01-13 10:32:56
+ * @LastEditTime: 2025-01-15 16:44:33
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainGroup.js
@@ -16,6 +16,7 @@ import { myWindow } from '../index'
 ipcMain.handle('setOrUpdateGroupUserSync', async (event, args) => {
     return insertOrReplaceGroupUserToTable(args)
 })
+
 /** 
  * 异步添加或更新群用户表中的某个人信息
 */
@@ -26,6 +27,14 @@ ipcMain.on('setOrUpdateGroupUser', async (event, args) => {
         console.error('setOrUpdateGroupUser', error)
     }
 })
+/**
+ *  异步添加或更新用户表中的所有个人信息
+*/
+
+ipcMain.on('setOrUpdateGroupUserAll', async (event, args) => {
+
+})
+
 
 /**
  * 获取群里所有用户信息
