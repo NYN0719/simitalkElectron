@@ -173,7 +173,8 @@ const reEdit = (withdrawText) => {
 const isLongPress = ref(false);
 const longPressTimeout = ref(null);
 
-const showCard = async (event, id) => {
+const showCard = async (event, id,objInfo) => {
+  console.log(objInfo,'111')
   const userInfo = await getUserInfo();
   const friendListObj = await getState("fiendList");
   const friend = friendListObj
@@ -183,7 +184,9 @@ const showCard = async (event, id) => {
     userId: id,
   };
   let userUserInfoObj = await useAsyncData("userUserInfo", reData);
+  console.log(userUserInfoObj,'1111')
   if (friend) {
+    userUserInfoObj.content.data.markName = objInfo.nickName  
     const userInfoCardObj = {
       show: true,
       x: event.pageX,
@@ -227,10 +230,10 @@ const startLongPress = async (chatItem) => {
   // }, 1000); // 1000ms 作为长按的阈值
 };
 
-const stopLongPress = (event, item) => {
+const stopLongPress = (event, item,objInfo) => {
   clearTimeout(longPressTimeout.value); // 清除定时器
   if (!isLongPress.value) {
-    showCard(event, item); // 如果不是长按，执行 showCard
+    showCard(event, item,objInfo); // 如果不是长按，执行 showCard
   }
   isLongPress.value = false; // 重置状态
 };
@@ -555,7 +558,7 @@ const setDefaultAvatar = (event) => {
           :src="chatItem.avatar || '../assets/images/mrPoto.png'"
           alt=""
           @mousedown="startLongPress(chatItem)"
-          @mouseup="stopLongPress($event, chatItem.senderID)"
+          @mouseup="stopLongPress($event, chatItem.senderID,chatItem)"
           @error="setDefaultAvatar"
         />
       </div>
