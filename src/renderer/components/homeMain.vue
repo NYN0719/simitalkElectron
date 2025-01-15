@@ -15,7 +15,7 @@ import { useChatStore } from "@/store/pinia";
 import { ElMessageBox, ElMessage } from "element-plus";
 import { getFriendListAndGroupList } from "@/common/utils/init";
 // import { setOrUpdateGroupUser } from "@/common/utils/ipcRender/ipcRenderGroupUser";
-import eventBus from '../hook/eventBus.js';
+import eventBus from "../hook/eventBus.js";
 import {
   updateSessionobj,
   deleteSessionHistory,
@@ -144,19 +144,20 @@ const groupLog = ref([]); // 群名称下的公告展示
 const groupDetail = ref({
   groupType: true,
 }); //群详情判断当前的群是否存在
-const sessionGG = async () => {
+const fetchedUserIds = ref(new Set()); // Set to track fetched user IDs
+const sessionGG = async (nowSession) => {
   if (!online.value) {
     groupDetail.value.groupType = true;
     chatHistoryloading.value = false;
     return;
   }
   // chatHistoryloading.value = true; // 判断当前的loading加载
-  if (nowSession.value.thirdType == 1) {
+  if (nowSession.thirdType == 1) {
     groupDetail.value.groupType = true;
     const userInfo = await getUserInfo();
     const reData = {
       userId: userInfo.id,
-      groupId: nowSession.value.thirdID,
+      groupId: nowSession.thirdID,
     };
     try {
       // 获取群详情
@@ -182,17 +183,24 @@ const sessionGG = async () => {
       chatHistoryloading.value = false;
     }
   } else {
+    const userId = nowSession.thirdID;
     chatHistoryloading.value = false;
     groupDetail.value.groupType = true;
-    if(!nowSession.value.thirdID) return
-    const userUserInfo = await useAsyncData("userUserInfo", { userId:nowSession.value.thirdID  });
-    nowSession.value.sessionPic = userUserInfo.content.data?.userHeadUrl;
-
-    updateSessionobj(nowSession.value);
-    getFriendListAndGroupList()
+    if (!userId) return;
+    if (!fetchedUserIds.value.has(userId)) {
+      fetchedUserIds.value.add(userId);
+      try {
+        const userUserInfo = await useAsyncData("userUserInfo", { userId });
+        nowSession.sessionPic = userUserInfo.content.data?.userHeadUrl;
+        updateSessionobj(nowSession);
+        getFriendListAndGroupList();
+      } catch (error) {
+        console.error("Error fetching user info:", error);
+      }
+    }
   }
 };
-sessionGG();
+sessionGG(nowSession.value);
 const moredrawer = ref(false);
 const searchGroupName = ref("");
 const moredrawerObj = ref({});
@@ -252,7 +260,7 @@ const showMore = async () => {
     groupDetails.value = false;
   }
   moredrawer.value = true;
-  eventBus.callB = true
+  eventBus.callB = true;
 };
 
 const changeGroupUserSetting = async () => {
@@ -355,7 +363,7 @@ const exitChat = async () => {
       message: "操作成功",
     });
     getFriendListAndGroupList();
-    sessionGG();
+    sessionGG(nowSession.value);
   });
 };
 // 群公告
@@ -623,7 +631,7 @@ const handleDrop = (event) => {
 <template>
   <div class="homemain">
     <div class="sidebar" :style="{ width: `${sidebarWidth}px` }">
-      <sessionList @getList="sessionGG" />
+      <sessionList @getList="sessionGG(nowSession)" />
     </div>
     <div
       class="drag-bar"
@@ -651,7 +659,7 @@ const handleDrop = (event) => {
               {{ nowSession.sessionName }}
             </p>
             <span
-             @click="showMore"
+              @click="showMore"
               v-if="
                 nowSession.thirdType === 1 &&
                 nowGroup?.groupCurrenPersonNum > 0 &&
@@ -932,7 +940,7 @@ const handleDrop = (event) => {
       :nowSession="nowSession"
       :addFrientType="addFrientType"
       :filteredList="moredrawerObj.userList"
-      @getList="sessionGG"
+      @getList="sessionGG(nowSession)"
     ></createChatList>
     <!-- 举报投诉 -->
     <reportItem
@@ -948,7 +956,7 @@ const handleDrop = (event) => {
       :userInfoMsg="userInfoMsg"
       :isGroupMaster="moredrawerObj.isGroupMaster"
       :noticeMsg="noticeMsg"
-      @getannuncementList="sessionGG"
+      @getannuncementList="sessionGG(nowSession)"
     ></announcement>
     <!-- 群文件 -->
     <groupFileList

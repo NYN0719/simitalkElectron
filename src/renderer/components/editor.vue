@@ -408,7 +408,7 @@ const sendContent = async (nowSession) => {
           console.log("1");
           // 发送引用消息
           console.log("messages[i]", messages[i]);
-          sendQuoteMessage(nowSession.value, messages[i], {
+          sendQuoteMessage(nowSession, messages[i], {
             callIdList: chatStore.callListArr.map((item) => item.userId),
             callNameList: chatStore.callListArr.map((item) => item.userNick),
           });
@@ -416,12 +416,12 @@ const sendContent = async (nowSession) => {
         } else {
           const sendData = {
             messageType: 0,
-            chartType: nowSession.value.thirdType,
+            chartType: nowSession.thirdType,
             msgContent: textContent, // 这里使用 textContent
-            groupId: nowSession.value.thirdID,
-            targetID: nowSession.value.thirdID,
-            disturbSetting: nowSession.value.disturbSetting,
-            isTop: nowSession.value.isTop, // 是否置顶
+            groupId: nowSession.thirdID,
+            targetID: nowSession.thirdID,
+            disturbSetting: nowSession.disturbSetting,
+            isTop: nowSession.isTop, // 是否置顶
             messageBody: {
               clientMessageId,
               callIdList: chatStore.callListArr.map((item) => item.userId),
@@ -452,7 +452,7 @@ const sendContent = async (nowSession) => {
 
         if (quoteObj.value.clientMsgID) {
           // 发送引用消息
-          sendQuoteMessage(nowSession.value, messages[i], {
+          sendQuoteMessage(nowSession, messages[i], {
             callIdList: chatStore.callListArr.map((item) => item.userId),
             callNameList: chatStore.callListArr.map((item) => item.userNick),
           });
@@ -461,12 +461,12 @@ const sendContent = async (nowSession) => {
         } else {
           const sendData = {
             messageType: 0,
-            chartType: nowSession.value.thirdType,
+            chartType: nowSession.thirdType,
             msgContent: textContent, // 这里使用 textContent
-            groupId: nowSession.value.thirdID,
-            targetID: nowSession.value.thirdID,
-            disturbSetting: nowSession.value.disturbSetting,
-            isTop: nowSession.value.isTop, // 是否置顶
+            groupId: nowSession.thirdID,
+            targetID: nowSession.thirdID,
+            disturbSetting: nowSession.disturbSetting,
+            isTop: nowSession.isTop, // 是否置顶
             messageBody: {
               clientMessageId,
               callIdList: chatStore.callListArr.map((item) => item.userId),
