@@ -1,5 +1,5 @@
 {
-  "name": "Simitalk",
+  "name": "SimiTalk",
   "version": "3.2.3",
   "description": "An Electron application with Vue",
   "main": "./out/main/index.js",
