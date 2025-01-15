@@ -746,14 +746,17 @@ const selectPerson = (item) => {
 };
 const userInfo = ref({});
 const groupUserList = ref([]);
+const userListloading = ref(false);
 // 获取@用户列表
 const fetchUserInfo = async (session) => {
+  userListloading.value = true;
   groupUserList.value = [];
   try {
     userInfo.value = await getUserInfo(); // 获取用户信息
     const localData = await getGroupUserByGroupId(session.thirdID);
     // && props.groupDetail.groupCurrenPersonNum == localData.length
     if (localData.length == props.groupDetail.groupCurrenPersonNum) {
+      userListloading.value = false;
       return (groupUserList.value = localData);
     } else {
       useAsyncData("groupGroupInfo", {
@@ -761,6 +764,7 @@ const fetchUserInfo = async (session) => {
         groupId: session.thirdID,
       })
         .then((data) => {
+          userListloading.value = false;
           if (data.resultCode != 200) return;
           if(nowSession.value.thirdID == session.thirdID){
             groupUserList.value = data.content?.groupInfo.userList || [];
@@ -778,10 +782,13 @@ const fetchUserInfo = async (session) => {
           //   });
           // });
         })
-        .catch((error) => {});
+        .catch((error) => {
+          userListloading.value = false;
+        });
     }
   } catch (error) {
     console.error("Error fetching user info:", error);
+    userListloading.value = false;
     // 这里可以添加更多的错误处理逻辑
   }
 };
@@ -1158,7 +1165,7 @@ const stopDrag = () => {
           </template>
         </el-input>
       </div>
-      <div class="userListArr">
+      <div class="userListArr" v-loading="userListloading">
         <div
           v-for="(item, index) in filteredUserList"
           :key="index"
@@ -1523,8 +1530,9 @@ const stopDrag = () => {
   background-color: #f0f0f0;
 }
 .userListArr {
-  max-height: 300px;
+  height: 300px;
   overflow-y: scroll;
+
 }
 .searchUserkey {
   margin: 10px 0 20px;
@@ -1535,6 +1543,7 @@ const stopDrag = () => {
   margin-bottom: 10px;
   cursor: pointer; /* 鼠标指针 */
   padding-bottom: 10px;
+  // min-height:200px;
   .headerImg {
     width: 30px;
     height: 30px;
