@@ -77,6 +77,76 @@ let isInserting = false; // 标志位
 let isDeleting = false; // 标志位，指示是否正在删除
 let lastCursorPosition = null; // 用于跟踪上次光标位置
 const focusShow = ref(false);
+// 获取所有文本节点的辅助函数
+function getAllTextNodes(editor) {
+  const textNodes = [];
+  const walker = document.createTreeWalker(
+    editor,
+    NodeFilter.SHOW_TEXT,
+    null,
+    false
+  );
+
+  let node;
+  while ((node = walker.nextNode())) {
+    textNodes.push(node);
+  }
+  return textNodes;
+}
+function setCursorPosition(editor, targetPosition) {
+  const selection = window.getSelection();
+  const range = document.createRange();
+  
+  try {
+    let currentPosition = 0;
+    const treeWalker = document.createTreeWalker(
+      editor,
+      NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+      {
+        acceptNode: (node) => {
+          if (node.nodeType === Node.TEXT_NODE || node.nodeName === 'BR') {
+            return NodeFilter.FILTER_ACCEPT;
+          }
+          return NodeFilter.FILTER_SKIP;
+        }
+      }
+    );
+
+    let currentNode;
+    let found = false;
+
+    while (currentNode = treeWalker.nextNode()) {
+      const nodeLength = currentNode.nodeType === Node.TEXT_NODE ? 
+                        currentNode.length : 1;
+
+      if (currentPosition + nodeLength >= targetPosition) {
+        if (currentNode.nodeType === Node.TEXT_NODE) {
+          range.setStart(currentNode, targetPosition - currentPosition);
+        } else {
+          // BR节点情况
+          range.setStartAfter(currentNode);
+        }
+        found = true;
+        break;
+      }
+      currentPosition += nodeLength;
+    }
+    // 如果没找到合适位置，设置到最后
+    if (!found && editor.lastChild) {
+      range.setStartAfter(editor.lastChild);
+    }
+    range.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    
+    // 确保编辑器获得焦点
+    editor.focus();
+  } catch (error) {
+    console.error('设置光标位置失败:', error);
+  }
+}
+
+// 监听函数
 watch(
   () => chatStore.callListArr.length,
   (newLength, oldLength) => {
@@ -89,52 +159,48 @@ watch(
     if (!isInserting && !isDeleting) {
       isInserting = true;
       const lastUserNick = chatStore.callListArr[newLength - 1]?.userNick;
-
       const editor = document.querySelector('[contenteditable="true"]');
-      const selection = window.getSelection();
-      const range = selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
-
-      // 检查光标是否存在
-      if (range) {
-        const cursorPosition = range.startOffset;
-        lastCursorPosition = cursorPosition; // 记录光标位置
-
-        const content = editor.innerText;
-        let newContent;
-
-        // 插入用户昵称
-        newContent = insertAtLine(
-              content,
-              lastLineCursor.value,
-              lastUserNick + " "
-            );
-
-        // 更新编辑器内容
-        editor.innerText = newContent;
-
-        // 更新光标位置
-        const newRange = document.createRange();
-        const newCursorPosition = newContent.length; // +1 是因为空格
-
-        // 确保 newCursorPosition 不超过新内容的长度
-        if (newCursorPosition <= newContent.length) {
-          const textNode = editor.childNodes[0];
-          if (textNode) {
-            const nodeLength = textNode.textContent.length; // 获取文本节点的实际长度
-            // 确保 newCursorPosition 不超过节点长度
-            if (newCursorPosition <= nodeLength) {
-              newRange.setStart(textNode, newCursorPosition);
-              newRange.collapse(true);
-              selection.removeAllRanges();
-              selection.addRange(newRange);
-            } else {
-              console.warn(`Attempted to set cursor position ${newCursorPosition}, but node length is ${nodeLength}.`);
-            }
-          } else {
-            console.error("Text node not found.");
-          }
-        }
+      
+      if (!editor || !lastUserNick) {
+        isInserting = false;
+        return;
       }
+
+      const content = editor.innerText || '';
+      const insertContent = lastUserNick + " ";
+      
+      // 计算插入位置
+      const lines = content.split('\n');
+      let insertPosition = 0;
+      const targetLine = Math.min(lastLineCursor.value, lines.length);
+      
+      for (let i = 0; i < targetLine; i++) {
+        insertPosition += lines[i].length + 1;
+      }
+
+      // 更新内容
+      const newContent = content.slice(0, insertPosition) + 
+                        insertContent + 
+                        content.slice(insertPosition);
+                        
+      editor.innerHTML = newContent.replace(/\n/g, '<br>');
+
+      // 确保DOM更新后设置光标
+      setTimeout(() => {
+        const finalPosition = insertPosition + insertContent.length;
+        setCursorPosition(editor, finalPosition);
+        
+        // 调试信息
+        if (process.env.NODE_ENV === 'development') {
+          console.log({
+            targetLine: lastLineCursor.value,
+            insertPosition,
+            finalPosition,
+            content: newContent
+          });
+        }
+      }, 0);
+
       isInserting = false;
     }
   }
@@ -151,27 +217,26 @@ const fouceBlurNum = () => {
   }
 };
 function insertAtLine(content, lineNumber, insertContent) {
-  const lines = content.split("\n"); // 假设行是通过换行符分隔的
-  let currentLine = 0;
+  // 基础检查
+  if (!content) return { 
+    newContent: insertContent, 
+    insertPosition: 0 
+  };
+
+  const lines = content.split('\n');
   let position = 0;
-
-  // 找到目标行的起始位置
-  for (let i = 0; i < lines.length; i++) {
-    if (currentLine === lineNumber) {
-      break;
-    }
-    position += lines[i].length + 1; // +1 是为了计算换行符
-    currentLine++;
+  
+  // 确保行号有效
+  const targetLine = Math.max(0, Math.min(lineNumber, lines.length));
+  
+  for (let i = 0; i < targetLine; i++) {
+    position += lines[i].length + 1;
   }
 
-  // 如果目标行存在，插入内容
-  if (currentLine === lineNumber) {
-    const newContent =
-      content.slice(0, position) + insertContent + content.slice(position);
-    return newContent;
-  }
-
-  return content; // 如果行不存在，返回原内容
+  return {
+    newContent: content.slice(0, position) + insertContent + content.slice(position),
+    insertPosition: position
+  };
 }
 function getLineNumber(node) {
   let line = 0;
