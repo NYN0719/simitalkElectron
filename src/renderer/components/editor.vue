@@ -331,7 +331,7 @@ const insertTextAtCaret = (text) => {
     sel.addRange(range);
   }
 };
-const sendContent = async () => {
+const sendContent = async (nowSession) => {
   // 根据消息类型解码HTML内容
   const messageContent = decodeHtml(
     editor.value.innerText || editor.value.innerHTML
@@ -348,10 +348,10 @@ const sendContent = async () => {
         if (saveData.success) {
           const sendData = {
             messageType: 1,
-            chartType: nowSession.value.thirdType,
-            targetID: nowSession.value.thirdID,
-            disturbSetting: nowSession.value.disturbSetting,
-            isTop: nowSession.value.isTop, // 是否置顶
+            chartType: nowSession.thirdType,
+            targetID: nowSession.thirdID,
+            disturbSetting: nowSession.disturbSetting,
+            isTop: nowSession.isTop, // 是否置顶
             messageBody: {
               clientMessageId,
               localUrl: saveData.filePath,
@@ -370,8 +370,8 @@ const sendContent = async () => {
           if (userUploadIOSFileObj.resultCode === "200") {
             const sendData = {
               messageType: 1,
-              chartType: nowSession.value.thirdType,
-              targetID: nowSession.value.thirdID,
+              chartType: nowSession.thirdType,
+              targetID: nowSession.thirdID,
               localUrl: saveData.filePath,
               messageBody: {
                 clientMessageId,
@@ -537,7 +537,7 @@ const handleKeyDown = (event) => {
   if (event.key === "Enter" && !isPinYin) {
     // 阻止默认行为
     event.preventDefault();
-    sendContent();
+    sendContent(nowSession.value);
     return;
   }
 };
@@ -760,18 +760,18 @@ const fetchUserInfo = async () => {
         .then((data) => {
           if (data.resultCode != 200) return;
           groupUserList.value = data.content?.groupInfo.userList || [];
-          // groupUserList.value.forEach((ele) => {
-          //   setOrUpdateGroupUser({
-          //     groupId: nowSession.value.thirdID,
-          //     userId: ele.userId,
-          //     userHeadUrl: ele.userHeadUrl,
-          //     userMarkName: ele.userMarkName,
-          //     userNick: ele.userNick,
-          //     userName: ele.userName,
-          //     isDeputyGroupMaster: ele.isDeputyGroupMaster ? 0 : 1,
-          //     isGroupMaster: ele.isGroupMaster ? 0 : 1,
-          //   });
-          // });
+          groupUserList.value.forEach((ele) => {
+            setOrUpdateGroupUser({
+              groupId: nowSession.value.thirdID,
+              userId: ele.userId,
+              userHeadUrl: ele.userHeadUrl,
+              userMarkName: ele.userMarkName,
+              userNick: ele.userNick,
+              // userName: ele.userName,
+              // isDeputyGroupMaster: ele.isDeputyGroupMaster ? 0 : 1,
+              // isGroupMaster: ele.isGroupMaster ? 0 : 1,
+            });
+          });
         })
         .catch((error) => {});
     }
@@ -1008,7 +1008,7 @@ const stopDrag = () => {
           </span>
         </div>
         <div class="submit">
-          <el-button type="primary" class="submit-button" @click="sendContent"
+          <el-button type="primary" class="submit-button" @click="sendContent(nowSession)"
             >发送</el-button
           >
         </div>

@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2025-01-13 17:38:16
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2025-01-15 11:14:26
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
  */
@@ -95,7 +95,7 @@ export default function useFile() {
     fileMessage.value = ''
     if (fileData.messageType === 13) {
       nextTick(() => {
-        function videoToCanvas(localUrl, fileName) {
+        function videoToCanvas(localUrl, fileName, nowSession) {
           setTimeout(async () => {
             const video = document.getElementById(`video_${clientMessageId}`);
             const canvas = document.getElementById(`canvas_${clientMessageId}`);
@@ -118,8 +118,8 @@ export default function useFile() {
               }
               window.api.startUploadFile({
                 clientMsgID: clientMessageId,
-                thirdID: nowSession.value.thirdID,
-                thirdType: nowSession.value.thirdType,
+                thirdID: nowSession.thirdID,
+                thirdType: nowSession.thirdType,
                 fileData: JSON.stringify(fileData),
                 filePath: localUrl,
                 fileName: fileName
@@ -129,54 +129,56 @@ export default function useFile() {
             }
           }, 500)
         };
-        videoToCanvas(fileData.messageBody.localUrl, fileData.messageBody.fileName)
+        videoToCanvas(fileData.messageBody.localUrl, fileData.messageBody.fileName, nowSession.value)
       })
     } else if (fileData.messageType === 1) {
-      // console.log("11111")
-      const result = await window.api.readFile(file.value.path);
-      const { code, data } = result;
-      const blob = new Blob([data], { type: "image/png" }); // 创建 Blob 对象
-      const imgFile = new File([blob], "chatImage.png", { type: "image/png" });
+      async function uploadImge(file, nowSession) {
+        const result = await window.api.readFile(file.value.path);
+        const { code, data } = result;
+        const blob = new Blob([data], { type: "image/png" }); // 创建 Blob 对象
+        const imgFile = new File([blob], "chatImage.png", { type: "image/png" });
 
-      if (code == 200) {
-        try {
-          let userUploadFileObj = await uploadImge(imgFile);
-          if (userUploadFileObj.resultCode === "200") {
-            const sendData = {
-              messageType: 1,
-              chartType: nowSession.value.thirdType,
-              targetID: nowSession.value.thirdID,
-              localUrl: file.value.path,
-              messageBody: {
-                clientMessageId,
-                smallImageUrl: userUploadFileObj.content.fileThumbnailUrl,
-                smallImageWide: userUploadFileObj.content.thumbnailFileWidth,
-                smallImageHeight: userUploadFileObj.content.thumbnailFileHeight,
-                imageUrl: userUploadFileObj.content.fileUrl,
-                imageWide: userUploadFileObj.content.fileWidth,
-                imageHeight: userUploadFileObj.content.fileHeight,
-                imageSuffix: userUploadFileObj.content.fileSuffix,
+        if (code == 200) {
+          try {
+            let userUploadFileObj = await uploadImge(imgFile);
+            if (userUploadFileObj.resultCode === "200") {
+              const sendData = {
+                messageType: 1,
+                chartType: nowSession.thirdType,
+                targetID: nowSession.thirdID,
                 localUrl: file.value.path,
-              },
-            };
-            sendMessage(sendData);
-          } else {
+                messageBody: {
+                  clientMessageId,
+                  smallImageUrl: userUploadFileObj.content.fileThumbnailUrl,
+                  smallImageWide: userUploadFileObj.content.thumbnailFileWidth,
+                  smallImageHeight: userUploadFileObj.content.thumbnailFileHeight,
+                  imageUrl: userUploadFileObj.content.fileUrl,
+                  imageWide: userUploadFileObj.content.fileWidth,
+                  imageHeight: userUploadFileObj.content.fileHeight,
+                  imageSuffix: userUploadFileObj.content.fileSuffix,
+                  localUrl: file.value.path,
+                },
+              };
+              sendMessage(sendData);
+            } else {
+              updateImageChat({
+                thirdID: nowSession.thirdID,
+                thirdType: nowSession.thirdType,
+                clientMsgID: clientMessageId,
+                msgState: 3,
+              });
+            }
+          } catch (error) {
             updateImageChat({
-              thirdID: nowSession.value.thirdID,
-              thirdType: nowSession.value.thirdType,
+              thirdID: nowSession.thirdID,
+              thirdType: nowSession.thirdType,
               clientMsgID: clientMessageId,
               msgState: 3,
             });
           }
-        } catch (error) {
-          updateImageChat({
-            thirdID: nowSession.value.thirdID,
-            thirdType: nowSession.value.thirdType,
-            clientMsgID: clientMessageId,
-            msgState: 3,
-          });
         }
       }
+      uploadImge(file, nowSession.value)
     } else {
       window.api.startUploadFile({
         clientMsgID: clientMessageId,

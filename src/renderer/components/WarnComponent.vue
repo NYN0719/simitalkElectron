@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2024-11-25 17:34:08
- * @LastEditTime: 2024-12-27 19:09:39
+ * @LastEditTime: 2025-01-15 11:03:55
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/components/warnComponent.vue 
@@ -38,7 +38,7 @@ const reStart = async () => {
   if (props.chatItem.msgType === 0) {
     const viewData = dBDataToViewData(props.chatItem);
     const data = viewDataMergeNowSession(viewData, nowSession);
-    console.log('data', data)
+    console.log("data", data);
     data.isReStart = true;
     sendMessage(data);
   } else if (props.chatItem.msgType === 1) {
@@ -48,50 +48,53 @@ const reStart = async () => {
       clientMsgID: props.chatItem.clientMsgID,
       msgState: 1,
     });
-    const msgContent = JSON.parse(props.chatItem.msgContent);
-    const result = await window.api.readFile(msgContent.localUrl);
-    const { code, data } = result;
-    const blob = new Blob([data], { type: "image/png" }); // 创建 Blob 对象
-    const file = new File([blob], "chatImage.png", { type: "image/png" });
-
-    if (code == 200) {
-      try {
-        let userUploadFileObj = await uploadFile(file);
-        if (userUploadFileObj.resultCode === "200") {
-          const sendData = {
-            messageType: 1,
-            chartType: chatStore.nowSession.thirdType,
-            targetID: chatStore.nowSession.thirdID,
-            localUrl: msgContent.localUrl,
-            messageBody: {
-              clientMessageId: props.chatItem.clientMsgID,
-              smallImageUrl: userUploadFileObj.content.fileThumbnailUrl,
-              smallImageWide: userUploadFileObj.content.thumbnailFileWidth,
-              smallImageHeight: userUploadFileObj.content.thumbnailFileHeight,
-              imageUrl: userUploadFileObj.content.fileUrl,
-              imageWide: userUploadFileObj.content.fileWidth,
-              imageHeight: userUploadFileObj.content.fileHeight,
-              imageSuffix: userUploadFileObj.content.fileSuffix,
-            },
-          };
-          sendMessage(sendData);
-        } else {
+    async function uploadImg(nowSession, clientMsgID) {
+      const msgContent = JSON.parse(props.chatItem.msgContent);
+      const result = await window.api.readFile(msgContent.localUrl);
+      const { code, data } = result;
+      if (code == 200) {
+        const blob = new Blob([data], { type: "image/png" }); // 创建 Blob 对象
+        const file = new File([blob], "chatImage.png", { type: "image/png" });
+        try {
+          let userUploadFileObj = await uploadFile(file);
+          if (userUploadFileObj.resultCode === "200") {
+            const sendData = {
+              messageType: 1,
+              chartType: nowSession.thirdType,
+              targetID: nowSession.thirdID,
+              localUrl: msgContent.localUrl,
+              messageBody: {
+                clientMessageId: clientMsgID,
+                smallImageUrl: userUploadFileObj.content.fileThumbnailUrl,
+                smallImageWide: userUploadFileObj.content.thumbnailFileWidth,
+                smallImageHeight: userUploadFileObj.content.thumbnailFileHeight,
+                imageUrl: userUploadFileObj.content.fileUrl,
+                imageWide: userUploadFileObj.content.fileWidth,
+                imageHeight: userUploadFileObj.content.fileHeight,
+                imageSuffix: userUploadFileObj.content.fileSuffix,
+              },
+            };
+            sendMessage(sendData);
+          } else {
+            updateImageChat({
+              thirdID: nowSession.thirdID,
+              thirdType: nowSession.thirdType,
+              clientMsgID: clientMsgID,
+              msgState: 3,
+            });
+          }
+        } catch (error) {
           updateImageChat({
-            thirdID: chatStore.nowSession.thirdID,
-            thirdType: chatStore.nowSession.thirdType,
-            clientMsgID: props.chatItem.clientMsgID,
+            thirdID: nowSession.thirdID,
+            thirdType: nowSession.thirdType,
+            clientMsgID: clientMsgID,
             msgState: 3,
           });
         }
-      } catch (error) {
-        updateImageChat({
-          thirdID: chatStore.nowSession.thirdID,
-          thirdType: chatStore.nowSession.thirdType,
-          clientMsgID: props.chatItem.clientMsgID,
-          msgState: 3,
-        });
       }
     }
+
+    uploadImg(nowSession, props.chatItem.clientMsgID);
   } else if (props.chatItem.msgType === 5) {
     if (props.chatItem.isUpload) {
       window.api.continueUploadFile({
