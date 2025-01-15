@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:17:25
- * @LastEditTime: 2025-01-15 16:44:33
- * @LastEditors: localhost
+ * @LastEditTime: 2025-01-15 17:51:04
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainGroup.js
  */
@@ -31,7 +31,18 @@ ipcMain.on('setOrUpdateGroupUser', async (event, args) => {
  *  异步添加或更新用户表中的所有个人信息
 */
 
-ipcMain.on('setOrUpdateGroupUserAll', async (event, args) => {
+ipcMain.on('setOrUpdateGroupUserAll', async (event, { groupInfo, thirdID }) => {
+    groupInfo.userList.forEach((ele) => {
+        const data = {
+            groupId: thirdID,
+            userId: ele.userId,
+            userHeadUrl: ele.userHeadUrl,
+            userMarkName: ele.userMarkName,
+            userNick: ele.userNick,
+            // userName: ele.username,
+        }
+        insertOrReplaceGroupUserToTable(data)
+    });
 
 })
 

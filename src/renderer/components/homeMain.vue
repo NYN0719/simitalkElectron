@@ -15,7 +15,7 @@ import { useChatStore } from "@/store/pinia";
 import { ElMessageBox, ElMessage } from "element-plus";
 import { getFriendListAndGroupList } from "@/common/utils/init";
 
-// import { setOrUpdateGroupUser } from "@/common/utils/ipcRender/ipcRenderGroupUser";
+import { setOrUpdateGroupUserAll } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import eventBus from "../hook/eventBus.js";
 import {
   updateSessionobj,
@@ -195,7 +195,6 @@ const sessionGG = async (nowSession) => {
     useAsyncData("userUserInfo", {
       userId: thirdID,
     }).then((userUserInfo) => {
-      console.log("userUserInfo", userUserInfo);
       //更新本地 store
       getState("fiendList")
         .then((friendList) => {
@@ -255,29 +254,64 @@ const showMore = async () => {
       userId: userInfo.id,
       groupId: nowSession.value.thirdID,
     };
-    const groupInfoObj = await useAsyncData("groupGroupInfo", reData);
-    if (groupInfoObj.resultCode == 200) {
-      //如果在当前群主内
-      moredrawerObj.value = groupInfoObj.content.groupInfo;
-      groupDetails.value = false;
-      // moredrawerObj.value.userList.forEach((ele) => {
-      //   setOrUpdateGroupUser({
-      //     groupId: nowSession.value.thirdID,
-      //     userId: ele.userId,
-      //     userHeadUrl: ele.userHeadUrl,
-      //     userMarkName: ele.userMarkName,
-      //     userNick: ele.userNick,
-      //     // userName: ele.username,
-      //   });
-      // });
-      if (moredrawerObj.value.groupUserId === userInfo.id) {
-        moredrawerObj.value.isGroupMaster = true;
-      } else {
-        moredrawerObj.value.isGroupMaster = false;
-      }
-    } else {
-      groupDetails.value = true;
-    }
+    // const groupInfoObj = await useAsyncData("groupGroupInfo", reData);
+    // if (groupInfoObj.resultCode == 200) {
+    //   //如果在当前群主内
+    //   moredrawerObj.value = groupInfoObj.content.groupInfo;
+    //   groupDetails.value = false;
+    //   // moredrawerObj.value.userList.forEach((ele) => {
+    //   //   setOrUpdateGroupUser({
+    //   //     groupId: nowSession.value.thirdID,
+    //   //     userId: ele.userId,
+    //   //     userHeadUrl: ele.userHeadUrl,
+    //   //     userMarkName: ele.userMarkName,
+    //   //     userNick: ele.userNick,
+    //   //     // userName: ele.username,
+    //   //   });
+    //   // });
+
+    //   if (moredrawerObj.value.groupUserId === userInfo.id) {
+    //     moredrawerObj.value.isGroupMaster = true;
+    //   } else {
+    //     moredrawerObj.value.isGroupMaster = false;
+    //   }
+    // } else {
+    //   groupDetails.value = true;
+    // }
+
+    useAsyncData("groupGroupInfo", reData)
+      .then((groupInfoObj) => {
+        if (groupInfoObj.resultCode == 200) {
+          //如果在当前群主内 
+          moredrawerObj.value = groupInfoObj.content.groupInfo;
+          groupDetails.value = false;
+          setOrUpdateGroupUserAll({
+            groupInfo: groupInfoObj.content.groupInfo,
+            thirdID: nowSession.value.thirdID,
+          });
+          // moredrawerObj.value.userList.forEach((ele) => {
+          //   setOrUpdateGroupUser({
+          //     groupId: nowSession.value.thirdID,
+          //     userId: ele.userId,
+          //     userHeadUrl: ele.userHeadUrl,
+          //     userMarkName: ele.userMarkName,
+          //     userNick: ele.userNick,
+          //     // userName: ele.username,
+          //   });
+          // });
+
+          if (moredrawerObj.value.groupUserId === userInfo.id) {
+            moredrawerObj.value.isGroupMaster = true;
+          } else {
+            moredrawerObj.value.isGroupMaster = false;
+          }
+        } else {
+          groupDetails.value = true;
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+      });
   } else if (nowSession.value.thirdType === 0) {
     moredrawerObj.value.isTopChat = nowSession.value.isTop == 1 ? true : false;
     moredrawerObj.value.disturbSetting =

@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:13:33
- * @LastEditTime: 2025-01-13 14:39:57
+ * @LastEditTime: 2025-01-15 17:48:54
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender.js
@@ -16,6 +16,14 @@ import { getGroupInfoAll } from "@/common/utils/groupUserManage";
 */
 export const setOrUpdateGroupUser = async (sendData) => {
     ipcRenderer.send('setOrUpdateGroupUser', sendData)
+}
+
+
+/*
+ *   异步设置或更新群用户表中的所有个人信息
+*/
+export const setOrUpdateGroupUserAll = async (data) => {
+    ipcRenderer.send('setOrUpdateGroupUserAll', data)
 }
 
 /*
