@@ -74,6 +74,7 @@ export const useChatStore = defineStore({
       });
       this.sessionList = list;
     },
+    //传进去的session和当前 session做对比
     async getChaList(data) {
       const { thirdID, thirdType } = this.nowSession; // 当前会话的 thirdID
       if (data.thirdID === thirdID) {
@@ -109,7 +110,9 @@ export const useChatStore = defineStore({
           if (data.isFirst) {
             this.chatList = list;
           } else {
-            this.chatList = [...list, ...this.chatList];
+            if(thirdID === this.nowSession.thirdID) {
+              this.chatList = [...this.chatList, ...list];
+            }
           }
 
           if (data.isFirst) {
