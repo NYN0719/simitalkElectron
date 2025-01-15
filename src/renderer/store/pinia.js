@@ -110,11 +110,12 @@ export const useChatStore = defineStore({
         console.log('getChat list',list)
         if (list && list.length) {
           if (data.isFirst) {
-            this.chatList = list;
+            if(data.thirdID === this.nowSession.thirdID) {
+              this.chatList = list;
+            }
           } else {
             if(data.thirdID === this.nowSession.thirdID) {
               this.chatList = [ ...list,...this.chatList];
-
             }
           }
 
