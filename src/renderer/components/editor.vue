@@ -594,7 +594,7 @@ watch(
       quoteObj.value = {};
       chatStore.clearCallListArr();
       if (newText.thirdType == 1) {
-        fetchUserInfo();
+        fetchUserInfo(nowSession.value);
       }
     }
   }
@@ -743,25 +743,25 @@ const selectPerson = (item) => {
 };
 const userInfo = ref({});
 const groupUserList = ref([]);
-const fetchUserInfo = async () => {
+const fetchUserInfo = async (nowSession) => {
   groupUserList.value = [];
   try {
     userInfo.value = await getUserInfo(); // 获取用户信息
-    const localData = await getGroupUserByGroupId(nowSession.value.thirdID);
+    const localData = await getGroupUserByGroupId(nowSession.thirdID);
     // && props.groupDetail.groupCurrenPersonNum == localData.length
     if (localData.length == props.groupDetail.groupCurrenPersonNum) {
       return (groupUserList.value = localData);
     } else {
       const data = await useAsyncData("groupGroupInfo", {
         userId: userInfo.value.id,
-        groupId: nowSession.value.thirdID,
+        groupId: nowSession.thirdID,
       })
         .then((data) => {
           if (data.resultCode != 200) return;
           groupUserList.value = data.content?.groupInfo.userList || [];
           groupUserList.value.forEach((ele) => {
             setOrUpdateGroupUser({
-              groupId: nowSession.value.thirdID,
+              groupId: nowSession.thirdID,
               userId: ele.userId,
               userHeadUrl: ele.userHeadUrl,
               userMarkName: ele.userMarkName,
@@ -779,7 +779,7 @@ const fetchUserInfo = async () => {
     // 这里可以添加更多的错误处理逻辑
   }
 };
-fetchUserInfo();
+fetchUserInfo(nowSession.value);
 const filteredUserList = computed(() => {
   // 过滤用户列表
   const filteredList = groupUserList.value.filter((item) => {
