@@ -31,7 +31,7 @@ console.log('app start')
 app.isQuiting = false; // 初始化退出标志
 // Set app user model id for windows
 app.name = "私米";
-app.setAppUserModelId("com.simi.chat");
+app.setAppUserModelId("");
 function sendNotification(title, body) {
   if (Notification.isSupported()) {
     const notification = new Notification({
@@ -128,11 +128,34 @@ function createWindow() {
   });
   return mainWindow;
 }
+let isBlinking = false; // 控制闪烁状态
+let blinkInterval; // 闪烁定时器
+let mainTray =null;
+function startBlinking() {
+  if (!isBlinking) {
+      isBlinking = true;
+      let iconPath1 = path.join(__dirname, '../../resources/simi1.png'); // 正常图标
+      let iconPath2 = path.join(__dirname, '../../resources/simi2.png'); // 闪烁图标
 
+      blinkInterval = setInterval(() => {
+        mainTray.setImage(tray.getImage() === iconPath1 ? iconPath2 : iconPath1);
+      }, 500); // 每 500 毫秒切换图标
+  }
+}
+
+
+function stopBlinking() {
+  if (isBlinking) {
+      clearInterval(blinkInterval);
+      isBlinking = false;
+      mainTray.setImage(path.join(__dirname, '../../resources/simi1.png')); // 恢复正常图标
+  }
+}
 async function createTray() {
-  const trayIconPath = await downloadTrayIcon();
+  // const trayIconPath = await downloadTrayIcon();
+  const trayIconPath = path.join(__dirname, "../../resources/simi1.png");
   const icon = nativeImage.createFromPath(trayIconPath);
-  const mainTray = new Tray(icon);
+   mainTray = new Tray(icon);
   const contextMenu = Menu.buildFromTemplate([
     {
       label: "显示主界面",
@@ -300,7 +323,11 @@ if (!gotTheLock) {
         });
       }
     });
-    sendNotification('私米', '私米已启动')
+    app.dock.setBadge('...'); // 假设有 5 条未读消息
+
+    // sendNotification('私米', '私米已启动')
+    startBlinking(); // 开始闪烁
+
   });
   ipcMain.on("open-log-folder", () => {
     const logPath = log.transports.file.getFile().path;
