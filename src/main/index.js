@@ -10,6 +10,7 @@ import {
   powerMonitor,
   dialog,
   screen,
+  Notification
 } from "electron";
 import fs from "fs";
 const os = require("os");
@@ -201,6 +202,16 @@ if (!gotTheLock) {
         "版权所有© 2025 私米.com，保留所有权利。北京隋唐史信息科技有限公司 All rights reserved.", // 这里设置你的版权信息
       version: `3.2.3`, // 这里也可以设置版本号
     });
+
+    // 在窗口创建后显示通知
+    const notification = {
+      title: 'Hello!',
+      body: 'This is a notification from your Electron app.'
+  };
+
+  const myNotification = new Notification(notification);
+
+  myNotification.show();
     // Set app user model id for windows
     electronApp.setAppUserModelId("com.electron");
 
