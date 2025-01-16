@@ -29,6 +29,29 @@ let myWindow = null;
 let tray = null;
 console.log('app start')
 app.isQuiting = false; // 初始化退出标志
+// Set app user model id for windows
+app.name = "私米";
+app.setAppUserModelId("com.simi.chat");
+function sendNotification(title, body) {
+  if (Notification.isSupported()) {
+    const notification = new Notification({
+      title: title,
+      body: body,
+      icon: path.join(__dirname, '../../resources/icon.png'),
+      silent: false
+    });
+
+    notification.show();
+
+    notification.on('click', () => {
+      myWindow.show();
+      myWindow.focus();
+    });
+  }
+}
+
+
+
 function createWindow() {
   const mainWindow = new BrowserWindow({
     width: 900,
@@ -203,17 +226,6 @@ if (!gotTheLock) {
       version: `3.2.3`, // 这里也可以设置版本号
     });
 
-    // 在窗口创建后显示通知
-    const notification = {
-      title: 'Hello!',
-      body: 'This is a notification from your Electron app.'
-  };
-
-  const myNotification = new Notification(notification);
-
-  myNotification.show();
-    // Set app user model id for windows
-    electronApp.setAppUserModelId("com.electron");
 
     // Default open or close DevTools by F12 in development
     app.on("browser-window-created", (_, window) => {
@@ -288,6 +300,7 @@ if (!gotTheLock) {
         });
       }
     });
+    sendNotification('私米', '私米已启动')
   });
   ipcMain.on("open-log-folder", () => {
     const logPath = log.transports.file.getFile().path;
@@ -317,6 +330,7 @@ if (!gotTheLock) {
     };
     return systemInfo;
   });
+ 
 }
 // 获取网络信息的函数
 function getNetworkInfo() {
