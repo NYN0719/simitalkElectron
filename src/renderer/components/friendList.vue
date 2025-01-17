@@ -370,6 +370,7 @@ function addFriendClick() {
               class="remark-input"
               v-if="inputMarkName"
               @blur="updateFriendMarkName"
+              maxlength="20"
             />
             <p class="friend-info-value" v-else @dblclick="toggleMarkNameInput">
               <span v-if="selectedfriend.markName">{{
