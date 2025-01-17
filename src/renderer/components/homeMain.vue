@@ -235,6 +235,7 @@ const userInfoMsg = ref({});
 const groupDetails = ref(false); // 如果不在群主内展示只展示群主名称及删除群聊按钮
 const newGroupName = ref("");
 const showMore = async () => {
+  moredrawer.value = true;
   moredrawerObj.value = {
     userList: [],
     groupNoticeLog: {
@@ -308,7 +309,6 @@ const showMore = async () => {
       nowSession.value.disturbSetting == 1 ? true : false;
     groupDetails.value = false;
   }
-  moredrawer.value = true;
   eventBus.callB = true;
 };
 

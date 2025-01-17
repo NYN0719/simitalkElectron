@@ -52,6 +52,7 @@ const toggleNav = (ind) => {
   chatStore.getChaList({ thirdID: nowSession.value.thirdID, isFirst: true });
   if (ind == 2) {
     getFriendListAndGroupList();
+    setState({}, "selectedfriend");
   }
 };
 

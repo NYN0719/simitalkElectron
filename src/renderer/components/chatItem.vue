@@ -174,7 +174,6 @@ const isLongPress = ref(false);
 const longPressTimeout = ref(null);
 
 const showCard = async (event, id, objInfo) => {
-  console.log(objInfo, "111");
   const userInfo = await getUserInfo();
   const friendListObj = await getState("fiendList");
   const friend = friendListObj
