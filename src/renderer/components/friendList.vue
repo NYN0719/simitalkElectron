@@ -149,7 +149,45 @@ const sendMsg = async (chartType) => {
   // chatStore.chatList = [];
   chatStore.getChaList({ thirdID, isFirst: true });
 };
-
+const currentLength = ref(null); //输入的群名称长度
+const handleInput = (val) => {
+  currentLength.value = calculateEffectiveLength(val);
+  // 检查输入的有效性
+ if (currentLength.value > 20) {
+    ElMessage.error("总计不能超过20个字符");
+    selectedfriend.value.markName = truncateToValidLength(val, 20);
+  }
+};
+// 计算一个文字等于两个字符
+const calculateEffectiveLength = (str) => {
+  let length = 0;
+  for (let char of str) {
+    // 判断字符是否为汉字
+    if (/[\u4e00-\u9fa5]/.test(char)) {
+      length += 2; // 汉字算作2个字符
+    } else {
+      length += 1; // 字母或其他字符算作1个字符
+    }
+  }
+  return length;
+};
+// 截取群聊名称到有效长度的函数
+const truncateToValidLength = (str, maxLength) => {
+  let length = 0;
+  let result = "";
+  for (let char of str) {
+    if (/[\u4e00-\u9fa5]/.test(char)) {
+      length += 2; // 汉字算作2个字符
+    } else {
+      length += 1; // 字母或其他字符算作1个字符
+    }
+    if (length > maxLength) {
+      break;
+    }
+    result += char;
+  }
+  return result;
+};
 //修改备注
 const toggleMarkNameInput = async (event) => {
   console.log(event);
@@ -370,7 +408,7 @@ function addFriendClick() {
               class="remark-input"
               v-if="inputMarkName"
               @blur="updateFriendMarkName"
-              maxlength="20"
+              @input="handleInput"
             />
             <p class="friend-info-value" v-else @dblclick="toggleMarkNameInput">
               <span v-if="selectedfriend.markName">{{
