@@ -184,22 +184,22 @@ const showCard = async (event, id, objInfo) => {
     userId: id,
   };
   let userUserInfoObj = await useAsyncData("userUserInfo", reData);
-  console.log(userUserInfoObj, "1111");
-  if (friend) {
-    userUserInfoObj.content.data.markName = objInfo.nickName;
-    const userInfoCardObj = {
-      show: true,
-      x: event.pageX,
-      y: event.pageY,
-      userInfo: {
-        isFriend: true,
-        isMe: userInfo.id == id ? true : false,
-        ...userUserInfoObj.content.data,
-      },
-    };
-    chatStore.setUserInfoCard(userInfoCardObj);
-  } else {
-    if (userUserInfoObj.resultCode === "200") {
+  if (userUserInfoObj.resultCode === "200") {
+    if (friend) {
+      userUserInfoObj.content.data.markName = objInfo.markName;
+      userUserInfoObj.content.data.userNick = objInfo.nickName;
+      const userInfoCardObj = {
+        show: true,
+        x: event.pageX,
+        y: event.pageY,
+        userInfo: {
+          isFriend: true,
+          isMe: userInfo.id == id ? true : false,
+          ...userUserInfoObj.content.data,
+        },
+      };
+      chatStore.setUserInfoCard(userInfoCardObj);
+    } else {
       const userInfoCardObj = {
         show: userInfo.id == id ? false : true,
         x: userInfo.id != id ? event.pageX : event.pageX - 300,
@@ -208,6 +208,8 @@ const showCard = async (event, id, objInfo) => {
           isFriend: false,
           isMe: userInfo.id == id ? true : false,
           ...userUserInfoObj.content.data,
+          userName: objInfo.nickName,
+          userNick,
         },
       };
       chatStore.setUserInfoCard(userInfoCardObj);
@@ -596,7 +598,7 @@ const setDefaultAvatar = (event) => {
                       ? '#EF872B'
                       : '',
                 }">{{chatItem.userName}}</span> -->
-            {{ chatItem.nickName }}
+            {{ chatItem.markName || chatItem.nickName }}
           </div>
           <div
             class="content-box"

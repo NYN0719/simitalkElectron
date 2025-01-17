@@ -53,9 +53,9 @@ export async function modifyChatItem(item, nowSession) {
       .flatMap((fiend) => fiend.data)
       .find((info) => info.userId === item.senderID);
     item.avatar = fiendInfo.userHeadUrl;
-    // nickName  只取二十字符
-    item.nickName = fiendInfo.markName || fiendInfo.userNick;
-    if(item.nickName.length > 20){
+    item.nickName = fiendInfo.userNick;
+    item.markName = fiendInfo.markName;
+    if (item.nickName.length > 20) {
       item.nickName = item.nickName.slice(0, 20) + '...'
     }
   } else if (item.msgBelong === 0) {
@@ -189,7 +189,8 @@ export async function modifyGroupItem(item, nowSession) {
   } else {
     if (item.userHeadUrl) {
       item.avatar = item.userHeadUrl;
-      item.nickName = item.userMarkName || item.userNick
+      item.nickName = item.userNick
+      item.markName = item.userMarkName
     }
   }
 
