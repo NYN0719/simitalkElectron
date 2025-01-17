@@ -50,6 +50,27 @@ function sendNotification(title, body) {
   }
 }
 
+let unreadCount = 0;
+
+function updateTrayIcon(count) {
+  const canvas = createCanvas(16, 16); // 创建一个 16x16 的画布
+  const ctx = canvas.getContext('2d');
+
+  // 清空画布
+  ctx.clearRect(0, 0, 16, 16);
+
+  // 绘制背景
+  ctx.fillStyle = '#0078D7'; // 背景颜色
+  ctx.fillRect(0, 0, 16, 16);
+
+  // 绘制消息数
+  ctx.fillStyle = '#FFFFFF'; // 字体颜色
+  ctx.font = 'bold 10px Arial';
+  ctx.fillText(count.toString(), 2, 12); // 在画布上绘制消息数
+
+  const image = nativeImage.createFromBuffer(canvas.toBuffer());
+  mainTray.setImage(image); // 更新托盘图标
+}
 
 
 function createWindow() {
@@ -63,6 +84,7 @@ function createWindow() {
     icon,
     frame: true,
     title: "私米",
+    backgroundColor: "#000",
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
       sandbox: false,
@@ -74,6 +96,9 @@ function createWindow() {
   });
   mainWindow.on("ready-to-show", () => {
     mainWindow.show();
+    setTimeout(() => {
+      mainWindow.setIcon(path.join(__dirname, '../../resources/icon.png'));
+    })
   });
   //
   mainWindow.webContents.openDevTools();
@@ -130,32 +155,33 @@ function createWindow() {
 }
 let isBlinking = false; // 控制闪烁状态
 let blinkInterval; // 闪烁定时器
-let mainTray =null;
+let mainTray = null;
 function startBlinking() {
-  if (!isBlinking) {
-      isBlinking = true;
-      let iconPath1 = path.join(__dirname, '../../resources/simi1.png'); // 正常图标
-      let iconPath2 = path.join(__dirname, '../../resources/simi2.png'); // 闪烁图标
+  // if (!isBlinking) {
+  //     isBlinking = true;
+  //     let iconPath1 = path.join(__dirname, '../../resources/simi1.png'); // 正常图标
+  //     let iconPath2 = path.join(__dirname, '../../resources/simi2.png'); // 闪烁图标
 
-      blinkInterval = setInterval(() => {
-        mainTray.setImage(tray.getImage() === iconPath1 ? iconPath2 : iconPath1);
-      }, 500); // 每 500 毫秒切换图标
-  }
+  //     blinkInterval = setInterval(() => {
+  //       mainTray.setImage(tray.getImage() === iconPath1 ? iconPath2 : iconPath1);
+  //     }, 500); // 每 500 毫秒切换图标
+  // }
 }
+
 
 
 function stopBlinking() {
   if (isBlinking) {
-      clearInterval(blinkInterval);
-      isBlinking = false;
-      mainTray.setImage(path.join(__dirname, '../../resources/simi1.png')); // 恢复正常图标
+    clearInterval(blinkInterval);
+    isBlinking = false;
+    mainTray.setImage(path.join(__dirname, '../../resources/simi1.png')); // 恢复正常图标
   }
 }
 async function createTray() {
   // const trayIconPath = await downloadTrayIcon();
   const trayIconPath = path.join(__dirname, "../../resources/simi1.png");
   const icon = nativeImage.createFromPath(trayIconPath);
-   mainTray = new Tray(icon);
+  mainTray = new Tray(icon);
   const contextMenu = Menu.buildFromTemplate([
     {
       label: "显示主界面",
@@ -257,6 +283,11 @@ if (!gotTheLock) {
 
     myWindow = createWindow();
     createTray();
+    // 模拟未读消息数
+    setInterval(() => {
+      unreadCount += 1; // 增加未读消息数
+      updateTrayIcon(unreadCount); // 更新托盘图标
+    }, 1000);
 
     // 监听计算机的睡眠事件
     powerMonitor.on("suspend", () => {
@@ -325,8 +356,8 @@ if (!gotTheLock) {
     });
     app.dock.setBadge('...'); // 假设有 5 条未读消息
 
-    // sendNotification('私米', '私米已启动')
-    startBlinking(); // 开始闪烁
+    sendNotification('私米', '私米已启动')
+    // startBlinking(); // 开始闪烁
 
   });
   ipcMain.on("open-log-folder", () => {
@@ -357,7 +388,7 @@ if (!gotTheLock) {
     };
     return systemInfo;
   });
- 
+
 }
 // 获取网络信息的函数
 function getNetworkInfo() {
