@@ -55,8 +55,12 @@ export async function modifyChatItem(item, nowSession) {
     item.avatar = fiendInfo.userHeadUrl;
     item.nickName = fiendInfo.userNick;
     item.markName = fiendInfo.markName;
+    
     if (item.nickName.length > 20) {
       item.nickName = item.nickName.slice(0, 20) + '...'
+    }
+    if (item.markName.length > 20) {
+      item.markName = item.markName.slice(0, 20) + '...'
     }
   } else if (item.msgBelong === 0) {
     item.avatar = userInfo.userHeadUrl;
@@ -189,6 +193,12 @@ export async function modifyGroupItem(item, nowSession) {
   } else {
     if (item.userHeadUrl) {
       item.avatar = item.userHeadUrl;
+      if (item.userNick.length > 20) {
+        item.userNick = item.userNick.substring(0, 20) + '...'
+      }
+      if (item.userMarkName.length > 20) {
+        item.userMarkName = item.userMarkName.substring(0, 20) + '...'
+      }
       item.nickName = item.userNick
       item.markName = item.userMarkName
     }
