@@ -192,6 +192,7 @@ const sessionGG = async (nowSession) => {
     const thirdID = nowSession.thirdID;
     groupDetail.value.groupType = true;
     if (!thirdID) return;
+    // 实时更新好友信息
     useAsyncData("userUserInfo", {
       userId: thirdID,
     }).then((userUserInfo) => {

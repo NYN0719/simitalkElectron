@@ -11,7 +11,7 @@ import useNowSession from "@/hook/useNowSeesion";
 import { useChatStore } from "@/store/pinia";
 import { chatFormatTimestamp, formatBytes, formatString } from "@/common/utils";
 import { useAsyncData, uploadFile } from "@/api";
-import { getUserInfo, getState,setState } from "@/store";
+import { getUserInfo, getState, setState } from "@/store";
 import LoadingComponent from "./LoadingComponent.vue";
 import WarnComponent from "./WarnComponent.vue";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
@@ -173,8 +173,8 @@ const reEdit = (withdrawText) => {
 const isLongPress = ref(false);
 const longPressTimeout = ref(null);
 
-const showCard = async (event, id,objInfo) => {
-  console.log(objInfo,'111')
+const showCard = async (event, id, objInfo) => {
+  console.log(objInfo, "111");
   const userInfo = await getUserInfo();
   const friendListObj = await getState("fiendList");
   const friend = friendListObj
@@ -184,9 +184,9 @@ const showCard = async (event, id,objInfo) => {
     userId: id,
   };
   let userUserInfoObj = await useAsyncData("userUserInfo", reData);
-  console.log(userUserInfoObj,'1111')
+  console.log(userUserInfoObj, "1111");
   if (friend) {
-    userUserInfoObj.content.data.markName = objInfo.nickName  
+    userUserInfoObj.content.data.markName = objInfo.nickName;
     const userInfoCardObj = {
       show: true,
       x: event.pageX,
@@ -230,10 +230,10 @@ const startLongPress = async (chatItem) => {
   // }, 1000); // 1000ms 作为长按的阈值
 };
 
-const stopLongPress = (event, item,objInfo) => {
+const stopLongPress = (event, item, objInfo) => {
   clearTimeout(longPressTimeout.value); // 清除定时器
   if (!isLongPress.value) {
-    showCard(event, item,objInfo); // 如果不是长按，执行 showCard
+    showCard(event, item, objInfo); // 如果不是长按，执行 showCard
   }
   isLongPress.value = false; // 重置状态
 };
@@ -558,7 +558,7 @@ const setDefaultAvatar = (event) => {
           :src="chatItem.avatar || '../assets/images/mrPoto.png'"
           alt=""
           @mousedown="startLongPress(chatItem)"
-          @mouseup="stopLongPress($event, chatItem.senderID,chatItem)"
+          @mouseup="stopLongPress($event, chatItem.senderID, chatItem)"
           @error="setDefaultAvatar"
         />
       </div>
@@ -679,11 +679,21 @@ const setDefaultAvatar = (event) => {
                 class="content-video"
               ></video> -->
               <img
-                v-if="!chatItem.isUpload && (chatItem.videoImageLocalUrl || chatItem.videoImageUrl)"
+                v-if="
+                  !chatItem.isUpload &&
+                  (chatItem.videoImageLocalUrl || chatItem.videoImageUrl)
+                "
                 :src="`file://${chatItem.videoImageLocalUrl || chatItem.videoImageUrl}`"
                 style="width: 100%; height: 100%"
               />
-              <div class="imgEmpty" v-if="!chatItem.isUpload && !chatItem.videoImageLocalUrl && !chatItem.videoImageUrl"></div>
+              <div
+                class="imgEmpty"
+                v-if="
+                  !chatItem.isUpload &&
+                  !chatItem.videoImageLocalUrl &&
+                  !chatItem.videoImageUrl
+                "
+              ></div>
               <video
                 v-if="chatItem.isUpload && chatItem.localUrl"
                 :src="`file://${chatItem.localUrl}`"
@@ -1516,7 +1526,7 @@ pre {
         font-size: 14px;
         color: #aaa;
         padding: 6px 0 5px 4px;
-        margin-bottom:10px;
+        margin-bottom: 10px;
       }
       .chatItemClass {
         max-width: 60%;
@@ -1557,6 +1567,21 @@ pre {
           height: auto;
           max-height: 260px;
           cursor: pointer;
+          :deep(.el-image-viewer__wrapper) {
+            top: 5% !important;
+            left: 5% !important;
+            position: fixed;
+            right: 0;
+            /* top: 0; */
+            width: 90% !important;
+            height: 90% !important;
+            background: #fff;
+            border-radius: 10px;
+          }
+          :deep(.el-image-viewer__mask) {
+            background: transparent;
+            opacity: 0;
+          }
         }
 
         .content-video {
@@ -1978,15 +2003,15 @@ pre {
 .rotated {
   transform: rotate(180deg);
 }
-.imgEmpty{
-  width:200px;
-  height:200px;
-  background:#cccccc;
+.imgEmpty {
+  width: 200px;
+  height: 200px;
+  background: #cccccc;
 }
-.userCid{
-  padding:5px 8px;
-  background:#EDEDED;
-  border-radius:3px;
+.userCid {
+  padding: 5px 8px;
+  background: #ededed;
+  border-radius: 3px;
 }
 </style>
 <style>
