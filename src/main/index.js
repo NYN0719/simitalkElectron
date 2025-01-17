@@ -48,6 +48,7 @@ function createWindow() {
       nodeIntegrationInWorker: true,
     },
   });
+  mainWindow.setIcon(path.join(__dirname, "../../resources/icon.png"));
   mainWindow.on("ready-to-show", () => {
     mainWindow.show();
   });

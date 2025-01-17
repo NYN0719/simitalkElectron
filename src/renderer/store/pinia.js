@@ -102,7 +102,6 @@ export const useChatStore = defineStore({
         let list = [];
         if (thirdType === 0) {
           // 获取聊天记录
-          console.log('params', params)
           list = await getChat(params);
         } else if (thirdType === 1) {
           list = await getGroupChat(params);

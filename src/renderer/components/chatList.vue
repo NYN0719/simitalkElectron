@@ -52,7 +52,6 @@ const scrollToBottom = () => {
     lastScrollTop = 0;
     loading.value = false;
     scroller.value.scrollToBottom();
-    console.log("scroller is");
   } else {
     console.error("scroller is null");
   }

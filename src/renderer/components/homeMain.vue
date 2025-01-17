@@ -282,24 +282,13 @@ const showMore = async () => {
     useAsyncData("groupGroupInfo", reData)
       .then((groupInfoObj) => {
         if (groupInfoObj.resultCode == 200) {
-          //如果在当前群主内 
+          //如果在当前群主内
           moredrawerObj.value = groupInfoObj.content.groupInfo;
           groupDetails.value = false;
           setOrUpdateGroupUserAll({
             groupInfo: groupInfoObj.content.groupInfo,
             thirdID: nowSession.value.thirdID,
           });
-          // moredrawerObj.value.userList.forEach((ele) => {
-          //   setOrUpdateGroupUser({
-          //     groupId: nowSession.value.thirdID,
-          //     userId: ele.userId,
-          //     userHeadUrl: ele.userHeadUrl,
-          //     userMarkName: ele.userMarkName,
-          //     userNick: ele.userNick,
-          //     // userName: ele.username,
-          //   });
-          // });
-
           if (moredrawerObj.value.groupUserId === userInfo.id) {
             moredrawerObj.value.isGroupMaster = true;
           } else {
@@ -331,10 +320,7 @@ const changeGroupUserSetting = async () => {
     isTopChat: moredrawerObj.value.isTopChat ? 1 : 0,
     isShowCard: 1,
   };
-  const groupUpdateUserSettingObj = await useAsyncData(
-    "groupUpdateUserSetting",
-    reData
-  );
+  await useAsyncData("groupUpdateUserSetting", reData);
   nowSession.value.isTop = moredrawerObj.value.isTopChat ? 1 : 0;
   nowSession.value.disturbSetting = moredrawerObj.value.disturbSetting ? 1 : 0;
   nowSession.value.unreadNum = 0;

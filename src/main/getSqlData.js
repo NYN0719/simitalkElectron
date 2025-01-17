@@ -2,7 +2,7 @@ import { getChatFromTable, updateChatToTable } from './SQLite/chatSQLiteManager'
 import { getGroupChatFromTable, updateGroupChatToTable } from './SQLite/groupChatSQLiteManager'
 import { getSessionByThirIdFromTable } from './SQLite/sessionSQLiteManager'
 import { insertOrReplaceGroupUserToTable } from './SQLite/groupUserManager'
-import { getState } from './ele-store'
+import { getState, store } from './ele-store'
 import { getGroupUserAll } from './ipcMain/ipcMainGroupUser'
 import { fileSliceUploaderMap, fileSliceDownloaderMap } from './ipcMain/ipcMainFile'
 import { getDataFromTable } from './utils/index'
@@ -47,15 +47,17 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
 
 export async function modifyChatItem(item, nowSession) {
   const { userInfo } = getState()
-  item.avatar =
-    item.msgBelong === 1
-      ? nowSession[0].sessionPic
-      : userInfo.userHeadUrl;
-  item.nickName =
-    item.msgBelong === 1
-      ? nowSession[0].sessionName
-      : userInfo.userName;
-
+  if (item.msgBelong === 1) {
+    const friendList = store.get(`fiendList`);
+    const fiendInfo = friendList
+      .flatMap((fiend) => fiend.data)
+      .find((info) => info.userId === item.senderID);
+    item.avatar = fiendInfo.userHeadUrl;
+    item.nickName = fiendInfo.markName || fiendInfo.userNick;
+  } else if (item.msgBelong === 0) {
+    item.avatar = userInfo.userHeadUrl;
+    item.nickName = userInfo.userName;
+  }
   if (item.msgType !== 0 && item.msgType !== 9) {
     try {
       const parsedContent = JSON.parse(item.msgContent);
