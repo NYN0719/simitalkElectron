@@ -7,6 +7,38 @@ import { getGroupUserAll } from './ipcMain/ipcMainGroupUser'
 import { fileSliceUploaderMap, fileSliceDownloaderMap } from './ipcMain/ipcMainFile'
 import { getDataFromTable } from './utils/index'
 
+// 计算一个文字等于两个字符
+const calculateEffectiveLength = (str) => {
+  let length = 0;
+  for (let char of str) {
+    // 判断字符是否为汉字
+    if (/[\u4e00-\u9fa5]/.test(char)) {
+      length += 2; // 汉字算作2个字符
+    } else {
+      length += 1; // 字母或其他字符算作1个字符
+    }
+  }
+  return length;
+};
+// 截取群聊名称到有效长度的函数
+const truncateToValidLength = (str, maxLength) => {
+  let length = 0;
+  let result = "";
+  for (let char of str) {
+    if (/[\u4e00-\u9fa5]/.test(char)) {
+      length += 2; // 汉字算作2个字符
+    } else {
+      length += 1; // 字母或其他字符算作1个字符
+    }
+    if (length > maxLength) {
+      break;
+      // return result
+    }
+    result += char;
+  }
+  return result;
+};
+
 
 export async function commonModifyItem(item, { thirdID, thirdType }) {
   const { msgType } = item
@@ -55,12 +87,12 @@ export async function modifyChatItem(item, nowSession) {
     item.avatar = fiendInfo.userHeadUrl;
     item.nickName = fiendInfo.userNick;
     item.markName = fiendInfo.markName;
-    
-    if (item.nickName.length > 20) {
-      item.nickName = item.nickName.slice(0, 20) + '...'
+
+    if (calculateEffectiveLength(item.nickName) > 20) {
+      item.nickName = truncateToValidLength(item.nickName, 20) + '...'
     }
-    if (item.markName.length > 20) {
-      item.markName = item.markName.slice(0, 20) + '...'
+    if (calculateEffectiveLength(item.markName) > 20) {
+      item.markName = truncateToValidLength(item.markName, 20) + '...'
     }
   } else if (item.msgBelong === 0) {
     item.avatar = userInfo.userHeadUrl;
@@ -193,11 +225,11 @@ export async function modifyGroupItem(item, nowSession) {
   } else {
     if (item.userHeadUrl) {
       item.avatar = item.userHeadUrl;
-      if (item.userNick.length > 20) {
-        item.userNick = item.userNick.substring(0, 20) + '...'
+      if (calculateEffectiveLength(item.userNick) > 20) {
+        item.userNick = truncateToValidLength(item.userNick, 20) + '...'
       }
-      if (item.userMarkName.length > 20) {
-        item.userMarkName = item.userMarkName.substring(0, 20) + '...'
+      if (calculateEffectiveLength(item.userMarkName) > 20) {
+        item.userMarkName = truncateToValidLength(item.userMarkName, 20) + '...'
       }
       item.nickName = item.userNick
       item.markName = item.userMarkName
