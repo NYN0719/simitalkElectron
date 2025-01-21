@@ -1527,7 +1527,7 @@ pre {
         font-size: 14px;
         color: #aaa;
         padding: 6px 0 5px 4px;
-        margin-bottom: 10px;
+        // margin-bottom: 10px;
       }
       .chatItemClass {
         max-width: 60%;

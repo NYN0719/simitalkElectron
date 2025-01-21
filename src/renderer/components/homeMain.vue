@@ -662,10 +662,10 @@ const handleDrop = (event) => {
   const files = event.dataTransfer.files;
   console.log("files", files);
   if (files.length > 0) {
-    if (files[0].size > 629145600) {
+    if (files[0].size > 1000 * 1024 * 1024) {
       ElMessage({
         type: "error",
-        message: "文件不能大于600MB",
+        message: "文件不能大于1GB",
       });
       return;
     }
