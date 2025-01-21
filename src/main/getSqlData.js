@@ -249,7 +249,7 @@ export async function modifyGroupItem(item, nowSession) {
       }
       Object.assign(item, parsedContent);
     } catch (error) {
-      console.error('JSON parse error for item:', item, error);
+      console.log('JSON parse error for item:', item, error);
     }
   }
   await commonModifyItem(item, nowSession)

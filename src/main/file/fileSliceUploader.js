@@ -206,12 +206,13 @@ export default class FileSliceUploader {
             fileURL,
             thirdType,
             thirdID,
-            percentage, } = data
+            msgType,
+            percentage } = data
         this.fileName = fileName
         this.taskFileName = taskFileName
         this.uploadId = uploadId;
         this.fileData = {
-            messageType: 5,
+            messageType:msgType,
             chartType: thirdType,
             targetID: thirdID,
             msgState: 1,
