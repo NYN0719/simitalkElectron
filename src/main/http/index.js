@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-02 16:01:06
- * @LastEditTime: 2025-01-08 18:04:47
+ * @LastEditTime: 2025-01-21 14:22:43
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/index.js
@@ -24,7 +24,8 @@ $axios.interceptors.response.use(
         return response
     },
     error => {
-        if (error.response.status === 502) {
+        console.error('axios error', error)
+        if (error && error.response && error.response.status === 502) {
             // alert('后台网络错误，请退出重试！')
         }
         return error
