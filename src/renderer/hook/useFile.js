@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-10-29 11:09:16
- * @LastEditTime: 2025-01-15 11:14:26
- * @LastEditors: localhost
+ * @LastEditTime: 2025-01-21 22:38:03
+ * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/hook/useFile.js
  */
@@ -132,7 +132,7 @@ export default function useFile() {
         videoToCanvas(fileData.messageBody.localUrl, fileData.messageBody.fileName, nowSession.value)
       })
     } else if (fileData.messageType === 1) {
-      async function uploadImge(file, nowSession) {
+      async function uploadImgeTask(file, nowSession) {
         const result = await window.api.readFile(file.value.path);
         const { code, data } = result;
         const blob = new Blob([data], { type: "image/png" }); // 创建 Blob 对象
@@ -140,6 +140,7 @@ export default function useFile() {
 
         if (code == 200) {
           try {
+            console.log('imgFile',imgFile)
             let userUploadFileObj = await uploadImge(imgFile);
             if (userUploadFileObj.resultCode === "200") {
               const sendData = {
@@ -169,6 +170,7 @@ export default function useFile() {
               });
             }
           } catch (error) {
+            console.log('error', error);
             updateImageChat({
               thirdID: nowSession.thirdID,
               thirdType: nowSession.thirdType,
@@ -178,7 +180,7 @@ export default function useFile() {
           }
         }
       }
-      uploadImge(file, nowSession.value)
+      uploadImgeTask(file, nowSession.value)
     } else {
       window.api.startUploadFile({
         clientMsgID: clientMessageId,
