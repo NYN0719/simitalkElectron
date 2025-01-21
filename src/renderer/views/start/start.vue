@@ -293,12 +293,12 @@ const socketIplist = [
   "https://imsk4.simitalk.com",
 ];
 let socketIpIndex = 0;
-async function checkApi() {
+async function checkApi(url) {
   try {
     await axios({
       method: "get",
       url: "/v1/base/check",
-      baseURL: apiIpList[apiApIndex],
+      baseURL: url || apiIpList[apiApIndex],
     });
     //将 url 存入本地存储 state
     setState(apiIpList[apiApIndex], "apiIp");
@@ -318,14 +318,14 @@ async function checkApi() {
   }
 }
 
-async function checkSocket() {
+async function checkSocket(url) {
   if (socketIplist[socketIpIndex]) {
     try {
       console.log("socketIplist[socketIpIndex]", socketIplist[socketIpIndex]);
       await axios({
         method: "get",
         url: "/base/check",
-        baseURL: socketIplist[socketIpIndex],
+        baseURL: url || socketIplist[socketIpIndex],
       });
       setState(socketIplist[socketIpIndex], "socketIp");
       //将 url 存入本地存储
@@ -346,8 +346,10 @@ async function checkSocket() {
 }
 const checkToken = async () => {
   const global = await getState();
-  await checkApi();
-  await checkSocket();
+  const apiIp = await getState("apiIp");
+  const socketIp = await getState("socketIp");
+  await checkApi(apiIp);
+  await checkSocket(socketIp);
   if (global) {
     console.log("start refreshToken");
     const refreshTokenObj = await refreshToken();
