@@ -54,14 +54,14 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
         if (msgType === 9) {
           item.qutamsg = "该消息可能被删除或撤回"; // 如果引用的消息是 msgType 9
         } else {
-
+         
           item.qutamsg = msgContent; // 否则赋值找到的消息内容
+          item.qutamsg = item.qutamsg.replace(/\*\\n/g, "\n")
           let data = quoteData[0]
           try {
             let msgContentParse = JSON.parse(data.msgContent)
             data = { ...data, ...msgContentParse }
           } catch (error) {
-
           }
           item.quotedMsgInfo = data;
         }
@@ -133,7 +133,6 @@ export async function modifyChatItem(item, nowSession) {
       }
     }
     // 如果需要，将修改后的 msgContent 重新赋值给 item.msgContent
-
     item.msgContent = JSON.stringify(msgContent);
   }
   await commonModifyItem(item, nowSession[0])
