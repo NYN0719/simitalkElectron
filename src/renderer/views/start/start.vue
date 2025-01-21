@@ -281,12 +281,15 @@ const apiIpList = [
   "https://imapi.simitalk.com",
   "https://imapi5.simitalk.com",
   "https://imapi8.simitalk.com",
+  "https://imapi8.simitalk.com",
 ];
 let apiApIndex = 0;
 const socketIplist = [
-  "https://imapi.simitalk.com",
-  "https://imapi5.simitalk.com",
-  "https://imapi8.simitalk.com",
+  "https://imsk15.simitalk.com",
+  "https://imsk6.simitalk.com",
+  "https://imsk7.simitalk.com",
+  "https://imsk8.simitalk.com",
+  "https://imsk.simitalk.com",
 ];
 let socketIpIndex = 0;
 async function checkApi() {
@@ -315,25 +318,28 @@ async function checkApi() {
 }
 
 async function checkSocket() {
-  try {
-    await axios({
-      method: "get",
-      url: "/v1/base/check",
-      baseURL: socketIplist[socketIpIndex],
-    });
-    setState(socketIplist[socketIpIndex], "socketIp");
-    //将 url 存入本地存储
-  } catch (error) {
-    if (navigator.onLine) {
-      console.log("error", "域名异常");
-      if (socketIplist[socketIpIndex]) {
-        socketIpIndex = socketIplist + 1;
-        await checkSocket();
+  if (socketIplist[socketIpIndex]) {
+    try {
+      console.log("socketIplist[socketIpIndex]", socketIplist[socketIpIndex]);
+      await axios({
+        method: "get",
+        url: "/base/check",
+        baseURL: socketIplist[socketIpIndex],
+      });
+      setState(socketIplist[socketIpIndex], "socketIp");
+      //将 url 存入本地存储
+    } catch (error) {
+      if (navigator.onLine) {
+        console.log("error", "域名异常");
+        if (socketIplist[socketIpIndex]) {
+          socketIpIndex = socketIpIndex + 1;
+          await checkSocket();
+        } else {
+          throw new Error("没有可用ip");
+        }
       } else {
-        throw new Error("没有可用ip");
+        console.log("error", "网络异常");
       }
-    } else {
-      console.log("error", "网络异常");
     }
   }
 }

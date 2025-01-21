@@ -49,10 +49,12 @@ function createWebSocket(event, config) {
 	accident = true
 	// 创建一个WebSocket实例
 	// console.log('+++ws+++', ws.readyState)
-	const socketIp = getState('', 'socketIp')
+	let socketIp = getState('', 'socketIp')
+	console.log('socketIp',socketIp)
 	if (socketIp) {
 		//将 socketIp 中https 转化为wss
 		socketIp = socketIp.replace('https', 'wss') 
+		
 	}
 	const url = socketIp ? socketIp : wsUrl
 	ws = new WebSocket(url, config)
