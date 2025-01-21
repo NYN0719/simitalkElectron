@@ -726,6 +726,7 @@ const handleInput = (event) => {
   // 只在输入“@”时显示建议框
   if (event.data === "@") {
     showSuggestions.value = true; // 直接显示建议框
+    fetchUserInfo(nowSession.value);
     focusShow.value = false;
   } else {
     showSuggestions.value = false; // 如果不是“@”，则隐藏建议
