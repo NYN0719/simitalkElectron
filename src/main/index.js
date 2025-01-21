@@ -94,6 +94,10 @@ function createWindow() {
       nodeIntegrationInWorker: true,
     },
   });
+  mainWindow.once('focus',()=>{
+    mainWindow.flashFrame(false);
+  })
+  mainWindow.flashFrame(true);
   mainWindow.on("ready-to-show", () => {
     mainWindow.show();
     setTimeout(() => {
