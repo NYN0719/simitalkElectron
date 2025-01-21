@@ -5,6 +5,8 @@ import { parseQueryString, formDataToJson } from '@/common/utils'
 import getHeader from '@/common/utils/getHeader'
 import refreshToken from '@/common/utils/refreshToken'
 import router from '@/router'
+import { getState } from "@/store";
+
 
 const notTokenUrl = {
   userLoginByChainless: '/v1/user/loginByChainless',
@@ -119,7 +121,8 @@ async function handleConfig(config) {
 function useAsyncData(type, args) {
   return new Promise(async (resolve, reject) => {
     const resFetch = await resFetchParam(Object.assign({}, fetchObj[type]), args)
-    $axios(resFetch)
+    const url = await getState('apiIp')
+    $axios({ ...resFetch, baseURL: url })
       .then(res => {
         resolve(res.data)
       })

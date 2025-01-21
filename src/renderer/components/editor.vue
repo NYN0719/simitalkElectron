@@ -792,7 +792,7 @@ const fetchUserInfo = async (session) => {
     // 这里可以添加更多的错误处理逻辑
   }
 };
-fetchUserInfo(nowSession.value);
+// fetchUserInfo(nowSession.value);
 const filteredUserList = computed(() => {
   // 过滤用户列表
   const filteredList = groupUserList.value.filter((item) => {

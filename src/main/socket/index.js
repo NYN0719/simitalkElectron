@@ -1,5 +1,5 @@
 
-import { store } from '../ele-store'
+import { store, getState } from '../ele-store'
 import { getRequestString, getHeader } from '../utils'
 import { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, telMessage } from '../handleMessage'
 import { OBJECTTYPE } from '../constant'
@@ -49,7 +49,13 @@ function createWebSocket(event, config) {
 	accident = true
 	// 创建一个WebSocket实例
 	// console.log('+++ws+++', ws.readyState)
-	ws = new WebSocket(wsUrl, config)
+	const socketIp = getState('', 'socketIp')
+	if (socketIp) {
+		//将 socketIp 中https 转化为wss
+		socketIp = socketIp.replace('https', 'wss') 
+	}
+	const url = socketIp ? socketIp : wsUrl
+	ws = new WebSocket(url, config)
 	// console.log('---ws---', ws.readyState)
 	console.log('createWebSocket')
 	// 当连接建立时触发

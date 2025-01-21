@@ -8,6 +8,7 @@ import {
   onUnmounted,
   computed,
 } from "vue";
+import axios from "axios";
 import { useRouter } from "vue-router";
 import { setState, getState } from "@/store";
 import init from "@/common/utils/init";
@@ -35,9 +36,9 @@ onMounted(() => {
   setTimeout(() => {
     document.documentElement.addEventListener("click", documentClickEvt, false);
   }, 800);
-  if (localStorage.getItem('phoneNumber')) {
-    loginUsername.value = localStorage.getItem('phoneNumber');
-    schemaPopoverData.default =localStorage.getItem('countryCode');
+  if (localStorage.getItem("phoneNumber")) {
+    loginUsername.value = localStorage.getItem("phoneNumber");
+    schemaPopoverData.default = localStorage.getItem("countryCode");
   }
 });
 
@@ -113,18 +114,18 @@ const onLogin = async () => {
       $message.error("请检查您的网络");
       return;
     }
-    
+
     if (!privacyCheck.value) {
       $message.error("请勾选隐私协议和用户协议");
       return;
     }
-    
+
     if (!loginUsername.value) {
       // 判断手机号是否合法
       $message.error("请输入手机号！");
       return;
     }
-    
+
     if (!loginPassword.value) {
       // 判断手机号是否合法
       $message.error("请输入密码");
@@ -141,9 +142,9 @@ const onLogin = async () => {
       deviceType: 2,
       countryCode: schemaPopoverData.default,
     };
-    console.log('start userLoginByChainless')
+    console.log("start userLoginByChainless");
     let loginObj = await useAsyncData("userLoginByChainless", reData);
-    console.log('userLoginByChainless success code',loginObj.resultCode)
+    console.log("userLoginByChainless success code", loginObj.resultCode);
     if (loginObj.resultCode === "345") {
       dialogVisible.value = true;
       loading.value = false;
@@ -156,9 +157,9 @@ const onLogin = async () => {
       newGlobal.userInfo = loginObj.content.data;
       setState(newGlobal, "state");
       setState({}, "selectedfriend"); // 切换环境的时候清除在通讯录选中的好友，避免在另一环境出现
-     await  init(loginObj.content.data.id);
-      localStorage.setItem('phoneNumber',loginUsername.value)
-      localStorage.setItem('countryCode',schemaPopoverData.default)
+      await init(loginObj.content.data.id);
+      localStorage.setItem("phoneNumber", loginUsername.value);
+      localStorage.setItem("countryCode", schemaPopoverData.default);
       loading.value = false;
     } else {
       $message.error(loginObj.resultDesc);
@@ -234,7 +235,7 @@ const onSignup = async () => {
       newGlobal.refreshToken = registerObj.content.refreshToken;
       newGlobal.userInfo = registerObj.content.data;
       setState(newGlobal, "state");
-     await init(registerObj.content.data.id);
+      await init(registerObj.content.data.id);
       router.push({ name: "home", replace: true });
     } else {
       loading.value = false;
@@ -276,14 +277,76 @@ const goRotate = () => {
   }, 300);
 };
 
+const apiIpList = [
+  "https://imapi.simitalk.com",
+  "https://imapi5.simitalk.com",
+  "https://imapi8.simitalk.com",
+];
+let apiApIndex = 0;
+const socketIplist = [
+  "https://imapi.simitalk.com",
+  "https://imapi5.simitalk.com",
+  "https://imapi8.simitalk.com",
+];
+let socketIpIndex = 0;
+async function checkApi() {
+  try {
+    await axios({
+      method: "get",
+      url: "/v1/base/check",
+      baseURL: apiIpList[apiApIndex],
+    });
+    //将 url 存入本地存储 state
+    setState(apiIpList[apiApIndex], "apiIp");
+  } catch (error) {
+    console.log("error", error);
+    if (navigator.onLine) {
+      console.log(apiIpList[apiApIndex]);
+      if (apiIpList[apiApIndex]) {
+        apiApIndex = apiApIndex + 1;
+        await checkApi();
+      } else {
+        throw new Error("没有可用ip");
+      }
+    } else {
+      throw new Error("网络不可以用");
+    }
+  }
+}
+
+async function checkSocket() {
+  try {
+    await axios({
+      method: "get",
+      url: "/v1/base/check",
+      baseURL: socketIplist[socketIpIndex],
+    });
+    setState(socketIplist[socketIpIndex], "socketIp");
+    //将 url 存入本地存储
+  } catch (error) {
+    if (navigator.onLine) {
+      console.log("error", "域名异常");
+      if (socketIplist[socketIpIndex]) {
+        socketIpIndex = socketIplist + 1;
+        await checkSocket();
+      } else {
+        throw new Error("没有可用ip");
+      }
+    } else {
+      console.log("error", "网络异常");
+    }
+  }
+}
 const checkToken = async () => {
   const global = await getState();
+  await checkApi();
+  await checkSocket();
   if (global) {
-    console.log('start refreshToken')
+    console.log("start refreshToken");
     const refreshTokenObj = await refreshToken();
     console.log("refreshToken success type", refreshTokenObj.type);
     if (refreshTokenObj.type === 1) {
-    await  init(global.userInfo.id);
+      await init(global.userInfo.id);
     } else if (refreshTokenObj.type === 0) {
       setTimeout(() => {
         showLogin.value = true;

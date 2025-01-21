@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-02 16:01:06
- * @LastEditTime: 2025-01-21 14:22:43
+ * @LastEditTime: 2025-01-21 19:48:34
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/index.js
@@ -9,6 +9,8 @@
 import axios from 'axios'
 import fetchObj from './fetchObj.js'
 import { getHeader } from '../utils.js'
+import { getState } from '../ele-store.js'
+
 
 const url = import.meta.env.VITE_API_URL
 const baseUrl = url
@@ -70,8 +72,9 @@ async function resFetchParam(params, args) {
 
 export function useAsyncData(type, args) {
     return new Promise(async (resolve, reject) => {
+        const url = getState('', 'apiIp')
         const resFetch = await resFetchParam(Object.assign({}, fetchObj[type]), args)
-        $axios(resFetch)
+        $axios({ ...resFetch, baseURL: url })
             .then(res => {
                 resolve(res.data)
             })
