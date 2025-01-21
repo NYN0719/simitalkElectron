@@ -278,18 +278,19 @@ const goRotate = () => {
 };
 
 const apiIpList = [
+  "https://imapi2.simitalk.com",
+  "https://imapi1.simitalk.com",
+  "https://imapi3.simitalk.com",
+  "https://imapi4.simitalk.com",
   "https://imapi.simitalk.com",
-  "https://imapi5.simitalk.com",
-  "https://imapi8.simitalk.com",
-  "https://imapi8.simitalk.com",
 ];
 let apiApIndex = 0;
 const socketIplist = [
-  "https://imsk15.simitalk.com",
-  "https://imsk6.simitalk.com",
-  "https://imsk7.simitalk.com",
-  "https://imsk8.simitalk.com",
   "https://imsk.simitalk.com",
+  "https://imsk1.simitalk.com",
+  "https://imsk2.simitalk.com",
+  "https://imsk3.simitalk.com",
+  "https://imsk4.simitalk.com",
 ];
 let socketIpIndex = 0;
 async function checkApi() {
