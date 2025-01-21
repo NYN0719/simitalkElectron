@@ -9,6 +9,7 @@ import { getDataFromTable } from './utils/index'
 
 // 计算一个文字等于两个字符
 const calculateEffectiveLength = (str) => {
+  str = str ? str : '';
   let length = 0;
   for (let char of str) {
     // 判断字符是否为汉字
@@ -22,6 +23,7 @@ const calculateEffectiveLength = (str) => {
 };
 // 截取群聊名称到有效长度的函数
 const truncateToValidLength = (str, maxLength) => {
+  str = str ? str : '';
   let length = 0;
   let result = "";
   for (let char of str) {
@@ -54,7 +56,7 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
         if (msgType === 9) {
           item.qutamsg = "该消息可能被删除或撤回"; // 如果引用的消息是 msgType 9
         } else {
-         
+
           item.qutamsg = msgContent; // 否则赋值找到的消息内容
           item.qutamsg = item.qutamsg.replace(/\*\\n/g, "\n")
           let data = quoteData[0]
@@ -85,8 +87,8 @@ export async function modifyChatItem(item, nowSession) {
       .flatMap((fiend) => fiend.data)
       .find((info) => info.userId === item.senderID);
     item.avatar = fiendInfo.userHeadUrl;
-    item.nickName = fiendInfo.userNick;
-    item.markName = fiendInfo.markName;
+    item.nickName = fiendInfo.userNick ? fiendInfo.userNick : '';
+    item.markName = fiendInfo.markName ? fiendInfo.markName : '';
 
     if (calculateEffectiveLength(item.nickName) > 20) {
       item.nickName = truncateToValidLength(item.nickName, 20) + '...'
@@ -230,8 +232,8 @@ export async function modifyGroupItem(item, nowSession) {
       if (calculateEffectiveLength(item.userMarkName) > 20) {
         item.userMarkName = truncateToValidLength(item.userMarkName, 20) + '...'
       }
-      item.nickName = item.userNick
-      item.markName = item.userMarkName
+      item.nickName = item.userNick ? item.userNick : '';
+      item.markName = item.userMarkName ? item.userMarkName : '';
     }
   }
 
