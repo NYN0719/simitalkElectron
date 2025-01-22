@@ -74,6 +74,7 @@ const goSendMsg = async (item) => {
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
   chatStore.getChaList({ thirdID, isFirst: true });
+  chatStore.setLastSelectedThirdID(thirdID)
   cancelAddFriend();
 };
 
