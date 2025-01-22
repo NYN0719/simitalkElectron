@@ -147,6 +147,13 @@ const sendMsg = async (chartType) => {
   }
   // chatStore.getChaList({ thirdID });
   // chatStore.chatList = [];
+  sessionList.value.forEach((ele) => {
+    if (selectedfriend.value.userId == ele.thirdID) {
+      ele.sessionName = selectedfriend.value.groupName;
+    }
+    updateSessionobj(nowSession.value);
+  });
+
   chatStore.getChaList({ thirdID, isFirst: true });
 };
 const currentLength = ref(null); //输入的群名称长度
@@ -221,7 +228,7 @@ const updateFriendMarkName = async () => {
       chatStore.setNowSession(ele);
     }
   });
-  nowSession.value.sessionName = selectedfriend.value.markName;
+  // nowSession.value.sessionName = selectedfriend.value.markName;
   updateSessionobj(nowSession.value);
 };
 function copyOrderNumber(val) {
