@@ -42,7 +42,7 @@ export const useChatStore = defineStore({
     forwardTxt: {}, // 转发消息
     callListArr: [], // 存储艾特人的信息
     chatPrviewObj: {}, // 预览消息的视频或者图片
-    lastSelectedThirdID: null,
+    lastSelectedThirdID: null, //最后一次选中的会话id
   }),
   getters: {
     unreadNumber() {
@@ -280,5 +280,8 @@ export const useChatStore = defineStore({
     setPrivewChat(obj) {
       this.chatPrviewObj = obj;
     },
+    setLastSelectedThirdID(val){
+      this.lastSelectedThirdID = val
+    }
   },
 });

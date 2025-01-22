@@ -30,19 +30,16 @@ const lastSelectedTime = ref(0);
 const selectedThirdID = ref(null); // 新增状态标志
 
 const selectSession = async (items) => {
-  // console.log(,items.thirdID,'1111222333');
   const now = Date.now();
   chatStore.clearsessionCallIds(items.thirdID);
   await changeSessionTable(items);
   if (now - lastSelectedTime.value > 300) {
     // 300ms 允许的点击间隔
-    console.log('chatStore',chatStore)
-    if (chatStore.lastSelectedThirdID.value !== items.thirdID) {
+    if (chatStore.lastSelectedThirdID !== items.thirdID) {
       // 检查是否为同一项
       chatStore.setNowSession(items);
       lastSelectedTime.value = now; // 更新上次选择时间
-      chatStore.lastSelectedThirdID = items.thirdID; // 更新已选择的项
-
+      chatStore.setLastSelectedThirdID(items.thirdID); // 更新已选择的项
       if (items.thirdType === 1) {
         const groupList = await getState("groupList");
         const nowGroup = groupList
