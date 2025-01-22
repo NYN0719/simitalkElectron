@@ -47,13 +47,14 @@ const sendMsg = async (chartType, item) => {
       isTop: 0,
       sessionTime: new Date().getTime(),
       unreadNum: 0,
+      sessionName: item.markName|| item.userNick,
     };
   } else {
     sessionItem = {
       thirdID: thirdID,
       thirdType: chartType,
       sessionPic: item.userHeadUrl,
-      sessionName: item.markName,
+      sessionName: item.markName|| item.userNick,
       isTop: 0,
       sessionContent: "",
       sessionTime: new Date().getTime(),

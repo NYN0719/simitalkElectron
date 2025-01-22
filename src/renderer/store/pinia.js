@@ -7,6 +7,7 @@ import eventBus from "@/common/utils/eventBus";
 export const useChatStore = defineStore({
   id: "SimiTalk",
   state: () => ({
+
     sessionStateSet: new Set(),
     sessionCallIds: new Set(),
     sessionList: [],
@@ -41,6 +42,7 @@ export const useChatStore = defineStore({
     forwardTxt: {}, // 转发消息
     callListArr: [], // 存储艾特人的信息
     chatPrviewObj: {}, // 预览消息的视频或者图片
+    lastSelectedThirdID: null,
   }),
   getters: {
     unreadNumber() {

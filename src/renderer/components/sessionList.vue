@@ -30,17 +30,19 @@ const lastSelectedTime = ref(0);
 const selectedThirdID = ref(null); // 新增状态标志
 
 const selectSession = async (items) => {
+  // console.log(,items.thirdID,'1111222333');
   const now = Date.now();
   chatStore.clearsessionCallIds(items.thirdID);
   await changeSessionTable(items);
   if (now - lastSelectedTime.value > 300) {
     // 300ms 允许的点击间隔
-    if (selectedThirdID.value !== items.thirdID) {
+    console.log('chatStore',chatStore)
+    if (chatStore.lastSelectedThirdID.value !== items.thirdID) {
       // 检查是否为同一项
-      lastSelectedTime.value = now; // 更新上次选择时间
-      selectedThirdID.value = items.thirdID; // 更新已选择的项
-      // 执行请求
       chatStore.setNowSession(items);
+      lastSelectedTime.value = now; // 更新上次选择时间
+      chatStore.lastSelectedThirdID = items.thirdID; // 更新已选择的项
+
       if (items.thirdType === 1) {
         const groupList = await getState("groupList");
         const nowGroup = groupList
@@ -48,7 +50,7 @@ const selectSession = async (items) => {
           .find((item) => item.id === items.thirdID);
         chatStore.setNowGroup(nowGroup);
       }
-       emit("getList");
+      emit("getList");
       chatStore.getChaList({ thirdID: items.thirdID, isFirst: true });
       // chatStore.clearsessionCallIds(items.thirdID);
     }
@@ -127,7 +129,9 @@ const setDefaultAvatar = (event) => {
         </p>
         <div class="sessionMsg">
           <p class="session-list-msg">
-            <span style="color: red" v-if="sessionCallIds.has(item.thirdID) && item.sessionContent"
+            <span
+              style="color: red"
+              v-if="sessionCallIds.has(item.thirdID) && item.sessionContent"
               >[有人@我]</span
             >
             {{ item.sessionContent }}
