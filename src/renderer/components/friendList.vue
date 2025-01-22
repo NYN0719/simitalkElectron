@@ -133,7 +133,8 @@ const sendMsg = async (chartType) => {
       disturbSetting: nowSession.value.disturbSetting,
     };
   }
-
+  console.log("selectedfriend.value", selectedfriend.value);
+  console.log("sessionItem", sessionItem);
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
   chatStore.setNavInd(1);
@@ -144,23 +145,24 @@ const sendMsg = async (chartType) => {
       .flatMap((group) => group.data)
       .find((item) => item.id === thirdID);
     chatStore.setNowGroup(nowGroup);
+    sessionItem.sessionName = nowGroup.groupName;
   }
+
   // chatStore.getChaList({ thirdID });
   // chatStore.chatList = [];
   sessionList.value.forEach((ele) => {
     if (selectedfriend.value.userId == ele.thirdID) {
       ele.sessionName = selectedfriend.value.groupName;
     }
-    updateSessionobj(nowSession.value);
   });
-
+  updateSessionobj(sessionItem);
   chatStore.getChaList({ thirdID, isFirst: true });
 };
 const currentLength = ref(null); //输入的群名称长度
 const handleInput = (val) => {
   currentLength.value = calculateEffectiveLength(val);
   // 检查输入的有效性
- if (currentLength.value > 20) {
+  if (currentLength.value > 20) {
     ElMessage.error("总计不能超过20个字符");
     selectedfriend.value.markName = truncateToValidLength(val, 20);
   }
