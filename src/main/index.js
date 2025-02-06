@@ -37,23 +37,37 @@ function updateUnreadCount(count) {
   if (process.platform === 'darwin') {
     // macOS: 设置Dock图标的未读计数
     app.setBadgeCount(unreadCount);
-  } else if (process.platform === 'win32' && tray) {
-    // Windows: 当有未读消息时闪烁托盘图标
-    if (unreadCount > 0 && !flashInterval) {
-      let isVisible = true;
-      flashInterval = setInterval(() => {
-        if (isVisible) {
-          tray.setImage(nativeImage.createEmpty());
-        } else {
+  } else if (process.platform === 'win32') {
+    // Windows: 当有未读消息时闪烁托盘图标和主窗口图标
+    if (unreadCount > 0) {
+      // 闪烁托盘图标
+      if (tray && !flashInterval) {
+        let isVisible = true;
+        flashInterval = setInterval(() => {
+          if (isVisible) {
+            tray.setImage(nativeImage.createEmpty());
+          } else {
+            tray.setImage(nativeImage.createFromPath(path.join(__dirname, "../../resources/icon.png")));
+          }
+          isVisible = !isVisible;
+        }, 500);
+      }
+      // 闪烁主窗口图标
+      if (myWindow && !myWindow.isFocused()) {
+        myWindow.flashFrame(true);
+      }
+    } else {
+      // 停止闪烁
+      if (flashInterval) {
+        clearInterval(flashInterval);
+        flashInterval = null;
+        if (tray) {
           tray.setImage(nativeImage.createFromPath(path.join(__dirname, "../../resources/icon.png")));
         }
-        isVisible = !isVisible;
-      }, 500);
-    } else if (unreadCount === 0 && flashInterval) {
-      // 停止闪烁并恢复图标
-      clearInterval(flashInterval);
-      flashInterval = null;
-      tray.setImage(nativeImage.createFromPath(path.join(__dirname, "../../resources/icon.png")));
+      }
+      if (myWindow) {
+        myWindow.flashFrame(false);
+      }
     }
   }
 }
