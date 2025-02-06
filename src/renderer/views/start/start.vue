@@ -295,6 +295,11 @@ const socketIplist = [
 let socketIpIndex = 0;
 async function checkApi(url) {
   try {
+    if (import.meta.env.DEV) {
+      // 开发环境直接使用配置的API地址
+      setState(import.meta.env.VITE_API_URL, "apiIp");
+      return;
+    }
     await axios({
       method: "get",
       url: "/v1/base/check",
@@ -319,6 +324,11 @@ async function checkApi(url) {
 }
 
 async function checkSocket(url) {
+  if (import.meta.env.DEV) {
+    // 开发环境直接使用配置的Socket地址
+    setState(import.meta.env.VITE_SOCKET_URL, "socketIp");
+    return;
+  }
   if (socketIplist[socketIpIndex]) {
     try {
       console.log("socketIplist[socketIpIndex]", socketIplist[socketIpIndex]);
