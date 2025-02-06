@@ -2,6 +2,7 @@ import { getSessionByThirIdFromTable, insertSessionToTable, updateSessionToTable
 import { notifyRenderer, getGroupInfo, updateFriendList } from '../ipcMainEvents'
 import { store } from '../ele-store'
 import { getSessionContent } from "../utils"
+import { updateUnreadCount } from '../index'
 const userId = store.get(`state.userInfo.id`)
 
 // @/common/utils/init
@@ -120,6 +121,9 @@ async function notifyRendererSession() {
   try {
     const sessionArr = await getSessionAllFromTable()
     notifyRenderer('notifyRendererSession', sessionArr)
+    // 更新未读消息总数
+    const totalUnread = sessionArr.reduce((sum, session) => sum + (session.unreadNum || 0), 0)
+    updateUnreadCount(totalUnread)
   } catch (error) {
     console.error('notifyRendererSession getSessionAllFromTable error', error)
   }

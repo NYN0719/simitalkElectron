@@ -26,8 +26,37 @@ const path = require("path");
 
 let myWindow = null;
 let tray = null;
+let flashInterval = null; // 用于Windows托盘图标闪烁
+let unreadCount = 0; // 未读消息计数
 console.log('app start')
 app.isQuiting = false; // 初始化退出标志
+
+// 更新未读消息计数
+function updateUnreadCount(count) {
+  unreadCount = count;
+  if (process.platform === 'darwin') {
+    // macOS: 设置Dock图标的未读计数
+    app.setBadgeCount(unreadCount);
+  } else if (process.platform === 'win32' && tray) {
+    // Windows: 当有未读消息时闪烁托盘图标
+    if (unreadCount > 0 && !flashInterval) {
+      let isVisible = true;
+      flashInterval = setInterval(() => {
+        if (isVisible) {
+          tray.setImage(nativeImage.createEmpty());
+        } else {
+          tray.setImage(nativeImage.createFromPath(path.join(__dirname, "../../resources/icon.png")));
+        }
+        isVisible = !isVisible;
+      }, 500);
+    } else if (unreadCount === 0 && flashInterval) {
+      // 停止闪烁并恢复图标
+      clearInterval(flashInterval);
+      flashInterval = null;
+      tray.setImage(nativeImage.createFromPath(path.join(__dirname, "../../resources/icon.png")));
+    }
+  }
+}
 function createWindow() {
   const mainWindow = new BrowserWindow({
     width: 900,
@@ -51,6 +80,12 @@ function createWindow() {
   mainWindow.setIcon(path.join(__dirname, "../../resources/icon.png"));
   mainWindow.on("ready-to-show", () => {
     mainWindow.show();
+  });
+
+  // 监听窗口获得焦点事件
+  mainWindow.on('focus', () => {
+    // 清除未读消息计数
+    updateUnreadCount(0);
   });
   //
   mainWindow.webContents.openDevTools();
@@ -411,4 +446,4 @@ function getChipType() {
   }
 }
 // 导出 myWindow 以供其他模块使用
-export { myWindow };
+export { myWindow, updateUnreadCount };
