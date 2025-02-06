@@ -687,20 +687,16 @@ const userSearchKey = ref("");
 const handleInput = (event) => {
   // 检查当前会话是否允许提及
   if (nowSession.value.thirdType === 0) return;
-
   // 清空搜索关键词
   userSearchKey.value = "";
-
   // 获取编辑器内容
   const content = editor.value.innerText;
   const lastAtIndex = content.lastIndexOf("@");
-
   if (content.trim() === "") {
     chatStore.clearCallListArr();
     showSuggestions.value = false; // 隐藏建议框
     return;
   }
-
   // 检查是否是删除操作
   if (
     event.inputType === "deleteContentBackward" ||
@@ -722,14 +718,21 @@ const handleInput = (event) => {
     showSuggestions.value = false; // 不显示建议框
     return;
   }
-
-  // 只在输入“@”时显示建议框
+  // 只在输入"@"时显示建议框，并且确保不是连续的@@
   if (event.data === "@") {
-    showSuggestions.value = true; // 直接显示建议框
-    fetchUserInfo(nowSession.value);
-    focusShow.value = false;
+    const prevChar = content.charAt(lastAtIndex - 1);
+    if (prevChar !== "@") {
+      showSuggestions.value = true; // 显示建议框
+      fetchUserInfo(nowSession.value);
+      focusShow.value = false;
+    } else {
+      // 如果是连续的@@，删除一个@
+      const range = window.getSelection().getRangeAt(0);
+      range.setStart(range.startContainer, range.startOffset - 1);
+      range.deleteContents();
+    }
   } else {
-    showSuggestions.value = false; // 如果不是“@”，则隐藏建议
+    showSuggestions.value = false; // 如果不是"@"，则隐藏建议
   }
 };
 const selectPerson = (item) => {

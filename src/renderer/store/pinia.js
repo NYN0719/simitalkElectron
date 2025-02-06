@@ -154,25 +154,31 @@ export const useChatStore = defineStore({
       console.log("pinia updateDataChat", JSON.stringify(data));
       const { thirdID, clientMsgID, ...otherData } = data;
       if (this.nowSession.thirdID === thirdID) {
+        let updated = false;
         for (let i = 0; i < this.chatList.length; i++) {
           const item = this.chatList[i];
           //引用的消息
-          if (item.msgType === 25 && data.msgType === 9) {
+          if (item.msgType === 25) {
             if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
-              Object.assign(item, { qutamsg: "该消息可能被删除或撤回" });
+              if (data.msgType === 9) {
+                Object.assign(item, { qutamsg: "该消息可能被删除或撤回" });
+              } else {
+                Object.assign(item.quotedMsgInfo, otherData);
+              }
+              updated = true;
             }
-          } else if (item.msgType === 25) {
             if (item.clientMsgID === clientMsgID) {
               Object.assign(item, otherData);
+              updated = true;
             }
-          } else {
-
-            if (item.clientMsgID === clientMsgID) {
-              console.log('item', item)
-              console.log('otherData', otherData)
-              Object.assign(item, otherData);
-            }
+          } else if (item.clientMsgID === clientMsgID) {
+            Object.assign(item, otherData);
+            updated = true;
           }
+        }
+        if (updated) {
+          // 强制更新视图
+          this.chatList = [...this.chatList];
         }
       }
     },
