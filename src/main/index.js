@@ -144,7 +144,7 @@ function createWindow() {
 async function createTray() {
   const trayIconPath = await downloadTrayIcon();
   const icon = nativeImage.createFromPath(trayIconPath);
-  const mainTray = new Tray(icon);
+  tray = new Tray(icon);
   const contextMenu = Menu.buildFromTemplate([
     {
       label: "显示主界面",
@@ -161,15 +161,16 @@ async function createTray() {
     },
   ]);
 
-  mainTray.setToolTip("私米");
-  mainTray.setContextMenu(contextMenu);
-  mainTray.on("click", () => {
+  tray.setToolTip("私米");
+  tray.setContextMenu(contextMenu);
+  tray.on("click", () => {
     myWindow.isVisible()
       ? myWindow.isFocused()
         ? myWindow.show()
         : myWindow.focus()
       : myWindow.show();
   });
+  return tray;
 }
 
 function downloadTrayIcon() {
