@@ -52,28 +52,6 @@ if (
     `<span style=" color: #3D8AF5;
             cursor: pointer;">...更多</span>`;
 }
-// if (props.chatItem.msgType === 5) {
-//   if (Number(props.chatItem.fileState) === 1) {
-//     percentage.value = 100;
-//   }
-// }
-// const moreClcik = (e, val) => {
-//   if (e.target.nodeName == "SPAN") {
-//     if (e.target.innerText == "...更多") {
-//       e.target.innerText = "收起";
-//       str.value =
-//         val +
-//         `<span style=" color: #3D8AF5;
-//             cursor: pointer;">收起</span>`;
-//     } else if (e.target.innerText == "收起") {
-//       e.target.innerText = "...更多";
-//       str.value =
-//         val.substring(0, foldedLength.value) +
-//         `<span style=" color: #3D8AF5;
-//             cursor: pointer;">...更多</span>`;
-//     }
-//   }
-// };
 const moreText = ref("...更多");
 const showMore = () => {
   if (moreText.value == "...更多") {
@@ -158,15 +136,6 @@ onMounted(() => {
   // }
 });
 
-// onBeforeUnmount(() => {
-//   const item = {
-//     fileName: props.chatItem.fileName,
-//     fileURL: props.chatItem.fileURL,
-//   };
-//   // 清理事件监听器
-//   ipcRenderer.removeAllListeners(`downloadProgress-${props.chatItem.fileName}`);
-// });
-
 const reEdit = (withdrawText) => {
   chatStore.setWithdrawText(withdrawText);
 };
@@ -247,12 +216,6 @@ const voiceIsPlay = ref(false);
 const voiceClientMsgID = computed(() => {
   return ref(chatStore.voiceClientMsgID).value;
 });
-
-// watch(voiceClientMsgID, (newValue, oldValue) => {
-//   if (newValue !== props.chatItem.clientMsgID) {
-//     voiceIsPlay.value = false;
-//   }
-// });
 const playvoice = () => {
   chatStore.setVoiceClientMsgID(props.chatItem.clientMsgID);
   if (voiceIsPlay.value) {
@@ -347,23 +310,6 @@ const setDuration = () => {
     duration.value = videoPlayer.value.duration;
   }
 };
-// const videoModel = ref(false);
-// const prviewVideo = ref("");
-// const toggleFullscreen = () => {
-// videoModel.value = true; // 打开弹框
-// if (props.chatItem.msgType == 25) {
-//   prviewVideo.value = JSON.parse(props.chatItem.qutamsg).localUrl;
-//   console.log(prviewVideo.value, "123231");
-// } else {
-//   prviewVideo.value = props.chatItem.localUrl;
-//   nextTick(() => {
-//     if (videoPlayer.value) {
-//       videoPlayer.value.play(); // 自动播放
-//       isPlaying.value = true; // 更新播放状态
-//     }
-//   });
-// }
-// };
 // 暂停下载
 const fileLoading = ref(false);
 const pauseFile = (isUpload) => {
@@ -516,6 +462,7 @@ const handleImageContextMenu = (event) => {
 const setDefaultAvatar = (event) => {
   event.target.src = "../assets/images/mrPoto.png";
 };
+// 点击名片
 const cardInfoFun = async (event, cardInfo) => {
   let msgContent = JSON.parse(cardInfo.msgContent);
   const userInfo = await getUserInfo();
@@ -697,7 +644,6 @@ const cardInfoFun = async (event, cardInfo) => {
               "
             >
               <el-image
-                @contextmenu.prevent
                 style="max-width: 250px; max-height: 300px; width: auto; height: auto; cursor: pointer"
                 :src="`file://${chatItem.localUrl}`"
                 :preview-src-list="[`file://${chatItem.localUrl}`]"
@@ -707,6 +653,7 @@ const cardInfoFun = async (event, cardInfo) => {
                 :hide-on-click-modal="true"
                 @error="handleImageError"
                 @load="handleImageError"
+                
               >
                 <template #error>
                   <div class="error-icon">
