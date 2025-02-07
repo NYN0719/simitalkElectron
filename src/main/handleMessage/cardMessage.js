@@ -53,7 +53,7 @@ async function handCardMessage(msgItem, isHistory) {
 				cardNick: visitingCard.userNick,
 				cardName: visitingCard.userName,
 				cardAvatarURL: visitingCard.userHeadUrl,
-				cardID: '',
+				cardID: visitingCard.userId,
 				cardAccount: '',
 			}),
 			callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
