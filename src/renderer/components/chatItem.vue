@@ -230,7 +230,7 @@ const startLongPress = async (chatItem) => {
   //   }
   // }, 1000); // 1000ms 作为长按的阈值
 };
-
+  
 const stopLongPress = (event, item, objInfo) => {
   clearTimeout(longPressTimeout.value); // 清除定时器
   if (!isLongPress.value) {
@@ -518,7 +518,7 @@ const setDefaultAvatar = (event) => {
 };
 </script>
 <template>
-  <div class="chat-item-box">
+  <div class="chat-item-box" v-if="chatItem">
     <p
       class="chat-item-time"
       v-if="isShowTime && chatItem.msgContent && chatItem.msgType !== 11"
@@ -656,6 +656,7 @@ const setDefaultAvatar = (event) => {
               "
             >
               <el-image
+                @contextmenu.prevent
                 style="width: 200px; height: 200px; cursor: pointer"
                 :src="`file://${chatItem.localUrl}`"
                 :preview-src-list="[`file://${chatItem.localUrl}`]"
@@ -1229,6 +1230,7 @@ const setDefaultAvatar = (event) => {
             <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
               <el-image
                 v-if="JSON.parse(chatItem.qutamsg).localUrl"
+                @contextmenu.prevent
                 :src="`file://${JSON.parse(chatItem.qutamsg).localUrl}`"
                 :preview-src-list="[
                   `file://${JSON.parse(chatItem.qutamsg).localUrl}`,
@@ -2042,3 +2044,4 @@ pre {
   line-height: 1.4;
 }
 </style>
+

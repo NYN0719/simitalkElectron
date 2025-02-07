@@ -35,13 +35,24 @@ app.isQuiting = false; // 初始化退出标志
 function updateUnreadCount(count) {
   unreadCount = count;
   if (process.platform === 'darwin') {
-    // macOS: 设置Dock图标的未读计数
-    app.setBadgeCount(unreadCount);
-    // if (unreadCount > 0) {
-    //   // 播放macOS系统提示音
-    //   const { exec } = require('child_process');
-    //   exec('afplay /System/Library/Sounds/Ping.aiff');
-    // }
+    // macOS: 设置Dock图标和托盘图标的未读计数
+    if (count > 99) {
+      app.setBadgeCount(0);
+      app.dock.setBadge('...');
+      if (tray) {
+        tray.setTitle('99+');
+      }
+    } else if (count > 0) {
+      app.setBadgeCount(unreadCount);
+      if (tray) {
+        tray.setTitle(String(count));
+      }
+    } else {
+      app.setBadgeCount(0);
+      if (tray) {
+        tray.setTitle('');
+      }
+    }
   } else if (process.platform === 'win32') {
     // Windows: 当有未读消息时闪烁托盘图标和主窗口图标
     if (unreadCount > 0) {
