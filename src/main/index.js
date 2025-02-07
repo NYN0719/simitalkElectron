@@ -37,9 +37,17 @@ function updateUnreadCount(count) {
   if (process.platform === 'darwin') {
     // macOS: 设置Dock图标的未读计数
     app.setBadgeCount(unreadCount);
+    // if (unreadCount > 0) {
+    //   // 播放macOS系统提示音
+    //   const { exec } = require('child_process');
+    //   exec('afplay /System/Library/Sounds/Ping.aiff');
+    // }
   } else if (process.platform === 'win32') {
     // Windows: 当有未读消息时闪烁托盘图标和主窗口图标
     if (unreadCount > 0) {
+      // 播放Windows系统提示音
+      // const { shell } = require('electron');
+      // shell.beep();
       // 闪烁托盘图标
       if (tray && !flashInterval) {
         let isVisible = true;

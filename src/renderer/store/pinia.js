@@ -173,6 +173,10 @@ export const useChatStore = defineStore({
             }
           } else if (item.clientMsgID === clientMsgID) {
             Object.assign(item, otherData);
+            // 如果是撤回消息且当前会话有@标记，则清除@标记
+            if (data.msgType === 9 && this.sessionCallIds.has(thirdID)) {
+              this.sessionCallIds.delete(thirdID);
+            }
             updated = true;
           }
         }
