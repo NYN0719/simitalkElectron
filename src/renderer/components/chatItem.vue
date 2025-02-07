@@ -208,7 +208,7 @@ const showCard = async (event, id, objInfo) => {
           isMe: userInfo.id == id ? true : false,
           ...userUserInfoObj.content.data,
           userName: objInfo.nickName,
-          userNick:objInfo.nickName,
+          userNick: objInfo.nickName,
         },
       };
       chatStore.setUserInfoCard(userInfoCardObj);
@@ -230,7 +230,7 @@ const startLongPress = async (chatItem) => {
   //   }
   // }, 1000); // 1000ms 作为长按的阈值
 };
-  
+
 const stopLongPress = (event, item, objInfo) => {
   clearTimeout(longPressTimeout.value); // 清除定时器
   if (!isLongPress.value) {
@@ -515,6 +515,47 @@ const handleImageContextMenu = (event) => {
 // 默认头像
 const setDefaultAvatar = (event) => {
   event.target.src = "../assets/images/mrPoto.png";
+};
+const cardInfoFun = async (event, cardInfo) => {
+  let msgContent = JSON.parse(cardInfo.msgContent);
+  const userInfo = await getUserInfo();
+  const friendListObj = await getState("fiendList");
+  const friend = friendListObj
+    .flatMap((friend) => friend.data)
+    .find((item) => item.userId === msgContent.cardID);
+  const userInfoObj = {
+    markName:friend?.markName || '',
+    userNick:friend?.userNick || msgContent.cardNick,
+    userHeadUrl:msgContent.cardAvatarURL,
+    userId:msgContent.cardID,
+    addCardType:0,
+  };
+  if (friend) {
+    const userInfoCardObj = {
+      show: true,
+      x: cardInfo.msgBelong == 0 ?event.pageX-300 : event.pageX - 60,
+      y: event.pageY,
+      userInfo: {
+        isFriend: true,
+        isMe: userInfo.id == msgContent.cardID ? true : false,
+        ...userInfoObj,
+      },
+    };
+    chatStore.setUserInfoCard(userInfoCardObj);
+  } else {
+    console.log(userInfo.id,msgContent.cardID)
+    const userInfoCardObj = {
+      show: true,
+      x: userInfo.id != msgContent.cardID ? event.pageX : event.pageX - 300,
+      y: event.pageY,
+      userInfo: {
+        isFriend: false,
+        isMe: userInfo.id == msgContent.cardID ? true : false,
+        ...userInfoObj,
+      },
+    };
+    chatStore.setUserInfoCard(userInfoCardObj);
+  }
 };
 </script>
 <template>
@@ -1049,7 +1090,7 @@ const setDefaultAvatar = (event) => {
             <div
               class="content-card"
               v-if="chatItem.msgType === 6"
-              @click="tostClick"
+              @click="cardInfoFun($event, chatItem)"
             >
               <div class="card-info">
                 <img :src="chatItem.cardAvatarURL" alt="" class="card-avatar" />
@@ -1060,7 +1101,6 @@ const setDefaultAvatar = (event) => {
               </div>
               <p class="card-text">个人名片</p>
             </div>
-
             <!-- 文章消息 -->
             <div
               class="content-article"
@@ -2044,4 +2084,3 @@ pre {
   line-height: 1.4;
 }
 </style>
-

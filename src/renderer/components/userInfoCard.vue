@@ -152,10 +152,10 @@ function copyOrderNumber(val) {
                   userInfoCardObj.userInfo.userNick
                 }}
               </p>
-              <p class="userinfo-text" v-if="!userInfoCardObj.userInfo.isMe">
+              <p class="userinfo-text" v-if="!userInfoCardObj.userInfo.isMe && userInfoCardObj.userInfo.addCardType !== 0">
                 昵称：{{ userInfoCardObj.userInfo.userNick }}
               </p>
-              <p class="userinfo-text">
+              <p class="userinfo-text" v-if="userInfoCardObj.userInfo.userName">
                 {{ `CID:${userInfoCardObj.userInfo.userName}` }}
                 <el-icon
                   @click="copyOrderNumber(userInfoCardObj.userInfo.userName)"
@@ -203,7 +203,7 @@ function copyOrderNumber(val) {
             <span class="mark" v-else>暂无</span>
           </p> -->
         <!-- </li> -->
-        <li class="userinfo-list-bot">
+        <li class="userinfo-list-bot" v-if="userInfoCardObj.userInfo.addCardType !== 0">
           <p class="userinfo-text">
             个性签名: {{ userInfoCardObj.userInfo.userSign || "暂未设置" }}
           </p>
