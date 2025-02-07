@@ -23,8 +23,9 @@ async function handCardMessage(msgItem, isHistory) {
 				cardNick: visitingCard.userNick,
 				cardName: visitingCard.userName,
 				cardAvatarURL: visitingCard.userHeadUrl,
-				cardID: '',
+				cardID: visitingCard.userId,
 				cardAccount: '',
+
 			})
 		}
 		//插入好友消息
