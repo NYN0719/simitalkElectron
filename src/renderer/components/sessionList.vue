@@ -31,7 +31,6 @@ const selectedThirdID = ref(null); // 新增状态标志
 
 const selectSession = async (items) => {
   const now = Date.now();
-  chatStore.clearsessionCallIds(items.thirdID);
   await changeSessionTable(items);
   if (now - lastSelectedTime.value > 300) {
     // 300ms 允许的点击间隔
@@ -49,7 +48,7 @@ const selectSession = async (items) => {
       }
       emit("getList");
       chatStore.getChaList({ thirdID: items.thirdID, isFirst: true });
-      // chatStore.clearsessionCallIds(items.thirdID);
+      chatStore.clearsessionCallIds(items.thirdID); // 移动到这里，确保在会话更新后清除未读消息数
     }
   }
 };
