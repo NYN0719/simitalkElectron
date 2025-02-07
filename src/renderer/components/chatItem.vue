@@ -698,7 +698,7 @@ const cardInfoFun = async (event, cardInfo) => {
             >
               <el-image
                 @contextmenu.prevent
-                style="width: 200px; height: 200px; cursor: pointer"
+                style="max-width: 250px; max-height: 300px; width: auto; height: auto; cursor: pointer"
                 :src="`file://${chatItem.localUrl}`"
                 :preview-src-list="[`file://${chatItem.localUrl}`]"
                 class="content-img"
@@ -1606,10 +1606,13 @@ pre {
         }
 
         .content-img {
-          width: 100%;
+          width: auto;
           height: auto;
-          max-height: 260px;
+          max-width: 100%;
+          max-height: 400px;
           cursor: pointer;
+          display: block;
+          object-fit: contain;
           :deep(.el-image-viewer__wrapper) {
             top: 5% !important;
             left: 5% !important;
