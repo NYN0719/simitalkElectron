@@ -658,7 +658,7 @@ const handleClose = () => {
 };
 const changFileValue = ref({});
 const editorRef = ref(null);
-const handleDrop = (event) => {
+const handleDrop = async (event) => {
   const files = event.dataTransfer.files;
   console.log("files", files);
   if (files.length > 0) {
@@ -669,8 +669,29 @@ const handleDrop = (event) => {
       });
       return;
     }
-    // 设置文件并显示弹出层
-    changFileValue.value = files[0]; // 假设只处理第一个文件
+    // 检查文件路径是否存在
+    if (!files[0].path) {
+
+      ElMessage({
+        type: "error",
+        message: "无法获取文件路径",
+
+      });
+      return;
+    }
+    // copyFileToDownloads 调用
+    console.log('files[0]',files[0].path)
+
+    const data = await window.api.copyFileToDownloads(files[0].path);
+    // // 设置文件并显示弹出层
+    changFileValue.value = {
+      name:files[0].name,
+      path:data.filePath,
+      size:files[0].size,
+      type:files[0].type,
+      lastModified:files[0].lastModified,
+    };
+
   }
 };
 </script>
@@ -1394,3 +1415,5 @@ const handleDrop = (event) => {
   background: #f3f3f3;
 }
 </style>
+
+

@@ -1,13 +1,13 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2025-02-08 15:37:38
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2025-02-08 16:52:44
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
  */
 import * as fs from 'node:fs';
-import { ipcMain, dialog ,app} from 'electron'
+import { ipcMain, dialog, app } from 'electron'
 import { myWindow } from '../index'
 import { getFileInfo } from '../file/index'
 import FileSliceUploader from '../file/fileSliceUploader'
@@ -31,29 +31,23 @@ export const fileSliceUploaderMap = new Map();
 export const fileSliceDownloaderMap = new Map();
 
 
+import FileHandler from '../file/fileHandler';
+
+//复制文件
+ipcMain.handle('copy-file-to-downloads', async (event, sourcePath) => {
+
+  const fileInfo = await FileHandler.copyFileToDownloads(sourcePath);
+  const data = await getFileInfo(fileInfo.filePath);
+  return data;
+});
+
 ipcMain.handle('open-file-dialog', async (event, options) => {
   try {
     const result = await dialog.showOpenDialog(myWindow, options);
     if (!result.canceled) {
       const sourcePath = result.filePaths[0];
-      const userDataPath = app.getPath('userData');
-      const filesDir = path.join(userDataPath, 'downloads');
-      
-      // 确保目标目录存在
-      if (!fs.existsSync(filesDir)) {
-        await fs.promises.mkdir(filesDir, { recursive: true });
-      }
-      
-      // 生成目标文件路径，使用时间戳避免文件名冲突
-      const timestamp = new Date().getTime();
-      const originalFileName = path.basename(sourcePath);
-      const targetPath = path.join(filesDir, `${originalFileName}-${timestamp}`);
-      
-      // 使用 promises API 进行文件复制
-      await fs.promises.copyFile(sourcePath, targetPath);
-      
-      const data = await getFileInfo(targetPath);
-      data.fileName = originalFileName;
+      const fileInfo = await FileHandler.copyFileToDownloads(sourcePath);
+      const data = await getFileInfo(fileInfo.filePath);
       return data;
     }
     return null;
@@ -115,6 +109,8 @@ ipcMain.on(`continue-upload-file`, async (event, data) => {
 ipcMain.on(`again-upload-file`, async (event, data) => {
   console.log('重新上传')
 })
+
+
 
 
 

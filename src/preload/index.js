@@ -47,6 +47,8 @@ const api = {
   pauseDownFile: (data) => ipcRenderer.send('pause-down-flie', data),
   //继续下载
   continueDownFile: (data) => ipcRenderer.send('continue-down-flie', data),
+  //复制文件到 downloads 文件夹
+  copyFileToDownloads: (filePath) => ipcRenderer.invoke('copy-file-to-downloads', filePath),
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to
