@@ -118,13 +118,16 @@ ipcMain.on(`again-upload-file`, async (event, data) => {
 //读取文件信息
 ipcMain.handle('read-file', async (event, fileUrl) => {
   try {
-    const data = await fs.readFile(fileUrl);
+    const data = await fs.promises.readFile(fileUrl);
     return { code: 200, data };
   } catch (error) {
     console.error('读取文件错误:', error);
-    return { code: 500, data: '' };
+    return { 
+      code: 500, 
+      error: error.message,
+      data: null
+    };
   }
-
 });
 
 //  存入本地数据库
