@@ -1039,7 +1039,7 @@ const handleDrop = async (event) => {
     ></forwardSession>
   </div>
 </template>
-<style scoped>
+<style scoped lang="less">
 .homemain {
   display: flex;
   align-items: center;
