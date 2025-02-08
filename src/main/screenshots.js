@@ -1,6 +1,6 @@
 import { ipcMain, globalShortcut, app } from 'electron'
 import Screenshots from 'electron-screenshots'
-import { notifyRenderer } from './ipcMainEvents'
+import { notifyRenderer } from './ipcMain/ipcMainEvents'
 import * as fs from 'fs';
 import * as path from 'path';
 import { now } from 'moment';

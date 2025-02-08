@@ -7,7 +7,7 @@ import {
 	getHistoryChatResult,
 	getAllHistoryChatResult
 } from "../ipcMain/ipcMainChat"
-import { sendRefreshToken, notifyRenderer } from '../ipcMainEvents'
+import { sendRefreshToken, notifyRenderer } from '../ipcMain/ipcMainEvents'
 import changeMsgState from '../handleMessage/changeMsgState'
 import MessageQueue from './messageQueue'
 const WebSocket = require('ws')

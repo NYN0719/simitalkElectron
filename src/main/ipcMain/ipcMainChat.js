@@ -12,7 +12,7 @@ import { insertFileChat } from "../sendMessage/sendFileMsg";
 import { insertVideoToChatOrGroup } from "../sendMessage/sendVideoMsg";
 import { insertImageChat } from "../sendMessage/sendImageMsg";
 import { getGroupChat } from '../getSqlData'
-import { notifyRenderer } from '../ipcMainEvents'
+import { notifyRenderer } from './ipcMainEvents'
 import { clearChatGroupToTable, deleteGroupChatFromTable } from '../SQLite/groupChatSQLiteManager'
 import { clearChat, deleteChatFromTable } from '../SQLite/chatSQLiteManager'
 import { getGroupUserByGroupIdAndUserIdFromTable } from "../SQLite/groupUserManager"

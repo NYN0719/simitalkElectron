@@ -1,5 +1,5 @@
 import { getSessionByThirIdFromTable, insertSessionToTable, updateSessionToTable, getSessionAllFromTable, insertOrReplaceSessionToTable } from '../SQLite/sessionSQLiteManager'
-import { notifyRenderer, getGroupInfo, updateFriendList } from '../ipcMainEvents'
+import { notifyRenderer, getGroupInfo, updateFriendList } from '../ipcMain/ipcMainEvents'
 import { store } from '../ele-store'
 import { getSessionContent } from "../utils"
 import { updateUnreadCount } from '../index'

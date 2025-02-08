@@ -1,6 +1,6 @@
 import { updateChatToTable } from '../SQLite/chatSQLiteManager'
 import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
-import { notifyRenderer } from '../ipcMainEvents'
+import { notifyRenderer } from '../ipcMain/ipcMainEvents'
 import { sendMsg } from '../socket/index.js'
 import { notifyRendererSession } from '../handleMessage/session.js'
 import { pushDataChat } from '../ipcMain/ipcMainChat'

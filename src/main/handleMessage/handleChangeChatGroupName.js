@@ -2,7 +2,7 @@ import { insertChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { aesDecrypt } from '../utils'
 import { handleReadCallback } from '../socket/readCallback'
-import { notifyRenderer } from '../ipcMainEvents'
+import { notifyRenderer } from '../ipcMain/ipcMainEvents'
 import { getState } from '../ele-store'
 export default async function handleChangeChatGroupName(msgItem) {
     const global = await getState()
