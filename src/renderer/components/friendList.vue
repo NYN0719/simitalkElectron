@@ -291,9 +291,9 @@ const groupListData = computed(() => {
     .map((group) => {
       return {
         ...group,
-        data: group.data.filter((item) => {
-          item.groupName.toLowerCase().includes(query);
-        }),
+        data: group.data.filter((item) => 
+          item.groupName.toLowerCase().includes(query)
+        ),
       };
     })
     .filter((group) => group.data.length > 0); // 过滤掉空的数据组
