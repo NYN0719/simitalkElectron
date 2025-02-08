@@ -28,6 +28,7 @@ let myWindow = null;
 let tray = null;
 let flashInterval = null; // 用于Windows托盘图标闪烁
 let unreadCount = 0; // 未读消息计数
+let fileNotExistAlerted = false; // 用于跟踪文件不存在的提示状态
 console.log('app start')
 app.isQuiting = false; // 初始化退出标志
 
@@ -317,19 +318,23 @@ if (!gotTheLock) {
       });
 
       if (result.canceled) {
-        // event.reply("save-file-response", {
-        //   success: false,
-        //   error: "用户取消了操作",
-        // });
+        // 用户取消操作
       } else {
         const destination = result.filePath;
         fs.copyFile(filePath, destination, (err) => {
           if (err) {
-            event.reply("save-file-response", {
-              success: false,
-              error: "源文件路径不存在，请重新下载",
-            });
+            // 只在未提示过时显示提示
+            if (!fileNotExistAlerted) {
+              fileNotExistAlerted = true;
+              event.reply("save-file-response", {
+                success: false,
+                error: "源文件路径不存在，请重新下载",
+                fileState: 0, // 重置为未下载状态
+                needRedownload: true // 标记需要重新下载
+              });
+            }
           } else {
+            fileNotExistAlerted = false; // 重置提示状态
             event.reply("save-file-response", { success: true });
           }
         });
@@ -339,14 +344,18 @@ if (!gotTheLock) {
       // 检查文件是否存在
       if (fs.existsSync(filePath)) {
         shell.showItemInFolder(filePath);
+        fileNotExistAlerted = false; // 重置提示状态
       } else {
         // 文件不存在，重置文件状态并触发重新下载
-        event.reply("file-location-response", {
-          success: false,
-          message: "文件已移除，需重新下载",
-          fileState: 0, // 重置为未下载状态
-          needRedownload: true // 标记需要重新下载
-        });
+        if (!fileNotExistAlerted) { // 只在未提示过时显示提示
+          fileNotExistAlerted = true;
+          event.reply("file-location-response", {
+            success: false,
+            message: "文件已移除，需重新下载",
+            fileState: 0, // 重置为未下载状态
+            needRedownload: true // 标记需要重新下载
+          });
+        }
       }
     });
   });

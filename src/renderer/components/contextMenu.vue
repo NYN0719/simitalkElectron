@@ -413,14 +413,15 @@ ipcRenderer.on("file-location-response", (event, response) => {
     $message.error(response.message); // 提示用户文件已移除
     // 重置文件状态为未下载
     chatItemObj.value.fileState = 0;
+    chatItemObj.value.isUpload = false
+    chatItemObj.value.percentage = 0
     // 发送重新下载消息
     const msgItem = {
       messageType: 5,
       targetID: nowSession.value.thirdID,
       chartType: nowSession.value.thirdType,
       chatData: {
-        ...chatItemObj.value,
-        fileState: 0
+        ...chatItemObj.value, 
       },
     };
     sendMessage(msgItem);
