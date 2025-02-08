@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2025-02-08 15:14:05
+ * @LastEditTime: 2025-02-08 15:37:38
  * @LastEditors: guoweikaideMacBook-Pro-2.local
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -47,12 +47,13 @@ ipcMain.handle('open-file-dialog', async (event, options) => {
       // 生成目标文件路径，使用时间戳避免文件名冲突
       const timestamp = new Date().getTime();
       const originalFileName = path.basename(sourcePath);
-      const targetPath = path.join(filesDir, `${timestamp}-${originalFileName}`);
+      const targetPath = path.join(filesDir, `${originalFileName}-${timestamp}`);
       
       // 使用 promises API 进行文件复制
       await fs.promises.copyFile(sourcePath, targetPath);
       
       const data = await getFileInfo(targetPath);
+      data.fileName = originalFileName;
       return data;
     }
     return null;
