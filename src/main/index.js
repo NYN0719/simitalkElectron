@@ -327,7 +327,7 @@ if (!gotTheLock) {
           if (err) {
             event.reply("save-file-response", {
               success: false,
-              error: "源文件路径不存在，保存失败",
+              error: "源文件路径不存在，请重新下载",
             });
           } else {
             event.reply("save-file-response", { success: true });
@@ -340,10 +340,12 @@ if (!gotTheLock) {
       if (fs.existsSync(filePath)) {
         shell.showItemInFolder(filePath);
       } else {
-        // 文件不存在，发送错误消息
+        // 文件不存在，重置文件状态并触发重新下载
         event.reply("file-location-response", {
           success: false,
-          message: "文件已移除",
+          message: "文件已移除，需重新下载",
+          fileState: 0, // 重置为未下载状态
+          needRedownload: true // 标记需要重新下载
         });
       }
     });

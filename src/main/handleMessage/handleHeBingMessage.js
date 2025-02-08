@@ -7,6 +7,7 @@ import {pushDataChat} from '../ipcMain/ipcMainChat'
 
 
 async function handleHeBingMessage(msgItem) {
+    console.log(msgItem,'1112222333')
     const global = await getState()
     const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
     let msgData = {
@@ -18,15 +19,9 @@ async function handleHeBingMessage(msgItem) {
         msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
         msgTime: msgItem.msgTime,
         //文本消息内容
-        msgContent: JSON.stringify({
-            picOriginalURL: '',
-            picWidth: '',
-            picHeight: '',
-
-        })
+        msgContent:JSON.stringify(msgItem.messageBody.messageContent) || msgItem.messageBody.messageContent
     }
-
-    // console.log('---msgData---', msgData)
+    console.log('---msgData---', msgData)
 
     if (msgItem.chartType === 0) {
         //chartType=0 私聊

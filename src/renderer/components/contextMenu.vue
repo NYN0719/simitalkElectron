@@ -221,13 +221,11 @@ const parseExifOrientation = (exifData) => {
 //     // 创建一个 canvas 元素
 //     const canvas = document.createElement("canvas");
 //     const context = canvas.getContext("2d");
-
 //     // 当图片加载完成后，将其绘制到 canvas 上
 //     image.onload = () => {
 //       canvas.width = image.width;
 //       canvas.height = image.height;
 //       context.drawImage(image, 0, 0);
-
 //       // 将 canvas 转换为 Blob
 //       canvas.toBlob((blob) => {
 //         if (blob) {
@@ -243,7 +241,6 @@ const parseExifOrientation = (exifData) => {
 //         }
 //       }, "image/png");
 //     };
-
 //     // 处理图片加载错误
 //     image.onerror = () => {
 //       $message.error("加载图片失败");
@@ -369,6 +366,21 @@ const handleSaveFileResponse = (event, response) => {
     $message.success("保存成功");
   } else {
     $message.error(response.error);
+    // 如果是源文件不存在的错误，重置文件状态并触发重新下载
+    if (response.error.includes("源文件路径不存在")) {
+      chatItemObj.value.fileState = 0; // 重置为未下载状态
+      // 发送重新下载消息
+      const msgItem = {
+        messageType: 5,
+        targetID: nowSession.value.thirdID,
+        chartType: nowSession.value.thirdType,
+        chatData: {
+          ...chatItemObj.value,
+          fileState: 0
+        },
+      };
+      sendMessage(msgItem);
+    }
   }
   ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
 };
@@ -399,6 +411,19 @@ const openFileLocation = async () => {
 ipcRenderer.on("file-location-response", (event, response) => {
   if (response.success === false) {
     $message.error(response.message); // 提示用户文件已移除
+    // 重置文件状态为未下载
+    chatItemObj.value.fileState = 0;
+    // 发送重新下载消息
+    const msgItem = {
+      messageType: 5,
+      targetID: nowSession.value.thirdID,
+      chartType: nowSession.value.thirdType,
+      chatData: {
+        ...chatItemObj.value,
+        fileState: 0
+      },
+    };
+    sendMessage(msgItem);
   }
 });
 onMounted(() => {
@@ -433,7 +458,6 @@ onBeforeUnmount(() => {
     v-if="
       contextMenuObj.show &&
       chatItemObj.msgType !== 16 &&
-      chatItemObj.msgType !== 30 &&
       chatItemObj.msgType !== 18 &&
       chatItemObj.msgType !== 14
     "
@@ -468,6 +492,7 @@ onBeforeUnmount(() => {
             (chatItemObj.msgType == 5 ||
               chatItemObj.msgType == 1 ||
               chatItemObj.msgType == 13)
+              && chatItemObj.fileState == 1
           "
         >
           另存为

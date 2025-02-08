@@ -471,16 +471,16 @@ const cardInfoFun = async (event, cardInfo) => {
     .flatMap((friend) => friend.data)
     .find((item) => item.userId === msgContent.cardID);
   const userInfoObj = {
-    markName:friend?.markName || '',
-    userNick:friend?.userNick || msgContent.cardNick,
-    userHeadUrl:msgContent.cardAvatarURL,
-    userId:msgContent.cardID,
-    addCardType:0,
+    markName: friend?.markName || "",
+    userNick: friend?.userNick || msgContent.cardNick,
+    userHeadUrl: msgContent.cardAvatarURL,
+    userId: msgContent.cardID,
+    addCardType: 0,
   };
   if (friend) {
     const userInfoCardObj = {
       show: true,
-      x: cardInfo.msgBelong == 0 ?event.pageX-300 : event.pageX - 60,
+      x: cardInfo.msgBelong == 0 ? event.pageX - 300 : event.pageX - 60,
       y: event.pageY,
       userInfo: {
         isFriend: true,
@@ -490,7 +490,7 @@ const cardInfoFun = async (event, cardInfo) => {
     };
     chatStore.setUserInfoCard(userInfoCardObj);
   } else {
-    console.log(userInfo.id,msgContent.cardID)
+    console.log(userInfo.id, msgContent.cardID);
     const userInfoCardObj = {
       show: true,
       x: userInfo.id != msgContent.cardID ? event.pageX : event.pageX - 300,
@@ -504,6 +504,27 @@ const cardInfoFun = async (event, cardInfo) => {
     chatStore.setUserInfoCard(userInfoCardObj);
   }
 };
+// const messages = computed(() => {
+//   if (props.chatItem.msgType == 30 && props.chatItem.msgContent) {
+//     try {
+//       // 检查msgContent是否为字符串类型
+//       if (typeof props.chatItem.msgContent !== 'string') {
+//         return [];
+//       }
+//       const parsed = JSON.parse(props.chatItem.msgContent);
+//       // 检查解析结果是否为数组
+//       if (Array.isArray(parsed)) {
+//         return parsed;
+//       } else {
+//         console.warn('解析后的msgContent不是数组类型:', parsed);
+//         return []; // 返回空数组
+//       }
+//     } catch (error) {
+//       console.error("解析 msgContent 时出错:", error);
+//       return []; // 返回空数组
+//     }
+//   }
+// });
 </script>
 <template>
   <div class="chat-item-box" v-if="chatItem">
@@ -644,7 +665,13 @@ const cardInfoFun = async (event, cardInfo) => {
               "
             >
               <el-image
-                style="max-width: 250px; max-height: 300px; width: auto; height: auto; cursor: pointer"
+                style="
+                  max-width: 250px;
+                  max-height: 300px;
+                  width: auto;
+                  height: auto;
+                  cursor: pointer;
+                "
                 :src="`file://${chatItem.localUrl}`"
                 :preview-src-list="[`file://${chatItem.localUrl}`]"
                 class="content-img"
@@ -653,7 +680,6 @@ const cardInfoFun = async (event, cardInfo) => {
                 :hide-on-click-modal="true"
                 @error="handleImageError"
                 @load="handleImageError"
-                
               >
                 <template #error>
                   <div class="error-icon">
@@ -1089,10 +1115,24 @@ const cardInfoFun = async (event, cardInfo) => {
             >
               <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
             </div>
+            <div v-if="chatItem.msgType == 30">暂不支持消息类型，请前往移动端查看</div>
             <!-- 合并转发消息 -->
-            <div class="content-quote" v-if="chatItem.msgType == 30">
-              <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
-            </div>
+            <!-- <div class="content-quote forward-message" v-if="chatItem.msgType == 30 && messages.length>0">
+              <div class="forward-header">
+                <span class="forward-title">哈哈哈的聊天记录</span>
+              </div>
+              <div class="forward-content">
+                <div class="forward-item" v-for="(msg, index) in messages.slice(0, 3)" :key="index" >
+                  <div class="forward-info">
+                    <div class="forward-name">{{ msg.user.name }}：</div>
+                    <div class="forward-text">{{ msg.text }}</div>
+                  </div>
+                </div>
+              </div>
+              <p class="forward-footer">聊天记录</p>
+            </div> -->
+            <!-- 兼容之前的老数据 -->
+            <!-- <div v-if="chatItem.msgType == 30 && messages.length==0">暂不支持该消息，请前往移动端查看</div> -->
             <!-- 引用消息 -->
             <div class="content-quote" v-if="chatItem.msgType === 25">
               <div class="content-text">
@@ -2005,6 +2045,81 @@ pre {
   padding: 5px 8px;
   background: #ededed;
   border-radius: 3px;
+}
+
+.forward-message {
+  width: 250px;
+  background: #ffffff;
+  // border: 1px solid #e5e5e5;
+  border-radius: 4px;
+}
+
+.forward-header {
+  padding: 8px;
+  // border-bottom: 1px solid #e5e5e5;
+  display: flex;
+  align-items: center;
+}
+.forward-footer {
+  border-top: 0.5px solid #f2f2f2;
+  padding-top: 10px;
+  color: #b2b2b2;
+  font-size: 14px;
+  padding-left: 12px;
+}
+
+.forward-title {
+  font-size: 14px;
+  color: #191919;
+  white-space: nowrap; /* 不换行 */
+  overflow: hidden; /* 隐藏超出部分 */
+  text-overflow: ellipsis;
+}
+
+.forward-content {
+  padding: 0px 12px 8px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.forward-item {
+  display: flex;
+  align-items: flex-start;
+  // margin-bottom: 12px;
+}
+
+.forward-item:last-child {
+  margin-bottom: 0;
+}
+
+// .forward-avatar {
+//   width: 32px;
+//   height: 32px;
+//   border-radius: 50%;
+//   margin-right: 8px;
+// }
+
+.forward-info {
+  display: flex;
+  align-items: center;
+  white-space: nowrap; /* 不换行 */
+  overflow: hidden; /* 隐藏超出部分 */
+  text-overflow: ellipsis;
+}
+.forward-name {
+  font-size: 12px;
+  color: #999999;
+}
+.forward-text {
+  font-size: 13px;
+  color: #999999;
+  line-height: 1.4;
+  word-break: break-all;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
 }
 </style>
 <style>
