@@ -49,6 +49,8 @@ const api = {
   continueDownFile: (data) => ipcRenderer.send('continue-down-flie', data),
   //复制文件到 downloads 文件夹
   copyFileToDownloads: (filePath) => ipcRenderer.invoke('copy-file-to-downloads', filePath),
+  // 获取文件信息
+  checkFileExists:(filePath) => ipcRenderer.invoke('check-file-exists', filePath),
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

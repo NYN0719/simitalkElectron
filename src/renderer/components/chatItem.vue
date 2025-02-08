@@ -116,14 +116,25 @@ const downloadFileFun = async () => {
     }
   } else if (Number(props.chatItem.fileState) === 1) {
     // 打开文件
-    if (props.chatItem.msgBelong === 0 && props.chatItem.msgState == 2) {
-      ipcRenderer.send(
+    // if (props.chatItem.msgBelong === 0 && props.chatItem.msgState == 2) {
+      const data = await window.api.checkFileExists(props.chatItem.localUrl || props.chatItem.fileURL)
+      if(data.exists){
+        ipcRenderer.send(
         "open-file",
         props.chatItem.localUrl || props.chatItem.fileURL
       );
-    } else if (props.chatItem.msgBelong === 1) {
-      ipcRenderer.send("open-file", props.chatItem.localUrl);
-    }
+      }else{
+        ElMessage({
+          type: "error",
+          message: "文件不存在,请重新下载",
+        });
+        props.chatItem.fileState = 0;
+        props.chatItem.isUpload = false
+        props.chatItem.percentage = 0
+      }
+    // } else if (props.chatItem.msgBelong === 1) {
+    //   ipcRenderer.send("open-file", props.chatItem.localUrl);
+    // }
   }
 };
 

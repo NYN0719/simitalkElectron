@@ -179,3 +179,21 @@ ipcMain.on('continue-down-flie', (event, arg) => {
     fileSliceDownloader.downloadFile(arg);
   }
 })
+
+/**
+ * 检查文件路径是否存在
+ * @param {string} filePath 需要检查的文件路径
+ * @returns {Promise<{exists: boolean, error?: string}>}
+ */
+ipcMain.handle('check-file-exists', async (event, filePath) => {
+  try {
+    await fs.promises.access(filePath, fs.constants.F_OK);
+    return { exists: true };
+  } catch (error) {
+    console.error('文件路径检查错误:', error);
+    return { 
+      exists: false, 
+      error: error.code === 'ENOENT' ? '文件不存在' : '无法访问文件'
+    };
+  }
+});
