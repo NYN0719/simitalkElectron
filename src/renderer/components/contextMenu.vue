@@ -376,7 +376,7 @@ const handleSaveFileResponse = (event, response) => {
         chartType: nowSession.value.thirdType,
         chatData: {
           ...chatItemObj.value,
-          fileState: 0
+          fileState: 0,
         },
       };
       sendMessage(msgItem);
@@ -413,15 +413,15 @@ ipcRenderer.on("file-location-response", (event, response) => {
     $message.error(response.message); // 提示用户文件已移除
     // 重置文件状态为未下载
     chatItemObj.value.fileState = 0;
-    chatItemObj.value.isUpload = false
-    chatItemObj.value.percentage = 0
+    chatItemObj.value.isUpload = false;
+    chatItemObj.value.percentage = 0;
     // 发送重新下载消息
     const msgItem = {
       messageType: 5,
       targetID: nowSession.value.thirdID,
       chartType: nowSession.value.thirdType,
       chatData: {
-        ...chatItemObj.value, 
+        ...chatItemObj.value,
       },
     };
     sendMessage(msgItem);
@@ -490,10 +490,9 @@ onBeforeUnmount(() => {
           @click="saveFile"
           v-if="
             isMenuShow &&
-            (chatItemObj.msgType == 5 ||
+            ((chatItemObj.msgType == 5 && chatItemObj.fileState == 1) ||
               chatItemObj.msgType == 1 ||
               chatItemObj.msgType == 13)
-              && chatItemObj.fileState == 1
           "
         >
           另存为
@@ -511,10 +510,9 @@ onBeforeUnmount(() => {
         <li
           @click="openFileLocation"
           v-if="
-            (chatItemObj.msgType == 5 ||
+            ((chatItemObj.msgType == 5 && chatItemObj.fileState == 1) ||
               chatItemObj.msgType == 1 ||
-              chatItemObj.msgType == 13) &&
-            chatItemObj.fileState == 1
+              chatItemObj.msgType == 13)
           "
         >
           在文件夹中显示

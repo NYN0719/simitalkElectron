@@ -309,12 +309,15 @@ if (!gotTheLock) {
     // 截图功能
     doScreenShot();
     ipcMain.on("save-file", async (event, filePath, fileName) => {
+      // 移除文件名中的额外时间戳
+      let cleanFileName = fileName;
+      if (fileName && fileName.includes('.mp4-')) {
+        cleanFileName = fileName.split('.mp4-')[0] + '.mp4';
+      }
+      
       const result = await dialog.showSaveDialog({
         title: "保存文件",
-        defaultPath: fileName, // 默认文件名
-        // filters: [
-        //   { name: "Documents", extensions: ["doc", "docx","xlsx",""] }, // 过滤器
-        // ],
+        defaultPath: cleanFileName, // 使用处理后的文件名
       });
 
       if (result.canceled) {

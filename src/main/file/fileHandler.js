@@ -22,9 +22,10 @@ class FileHandler {
       }
       
       // 生成目标文件路径，使用时间戳避免文件名冲突
-      const timestamp = new Date().getTime();
       const originalFileName = path.basename(sourcePath);
-      const targetPath = path.join(filesDir, `${originalFileName}-${timestamp}`);
+      // 如果是视频文件，不添加时间戳
+      const isVideo = originalFileName.toLowerCase().endsWith('.mp4');
+      const targetPath = path.join(filesDir, isVideo ? originalFileName : `${new Date().getTime()}-${originalFileName}`);
       
       // 使用 promises API 进行文件复制
       await fs.promises.copyFile(sourcePath, targetPath);
