@@ -45,61 +45,71 @@ function refreshToken(time) {
 	}, time)
 }
 
+let reconnectAttempts = 0;
+const MAX_RECONNECT_ATTEMPTS = 5;
+const RECONNECT_INTERVAL = 5000;
+
 function createWebSocket(event, config) {
-	accident = true
-	// 创建一个WebSocket实例
-	// console.log('+++ws+++', ws.readyState)
-	let socketIp = getState('', 'socketIp')
-	console.log('socketIp',socketIp)
-	if (socketIp) {
-		//将 socketIp 中https 转化为wss
-		socketIp = socketIp.replace('https', 'wss') 
-		
-	}
-	const url = socketIp ? socketIp : wsUrl
-	ws = new WebSocket(url, config)
-	// console.log('---ws---', ws.readyState)
-	console.log('createWebSocket')
-	// 当连接建立时触发
-	ws.on('open', function open() {
-		console.log(`WebSocket open. (time: ${new Date().toLocaleString()}) `)
-		//链接成功 发送上线和保持心跳
-		// getHistoryMessageList({ sortType: 'all', listCount: histroyListCount })
-		getOnlineHistroyMessageList({ sortType: 'all', listCount: histroyListCount })
-		heartbeat()
-	})
+  accident = true;
+  reconnectAttempts = 0;
+  // 创建一个WebSocket实例
+  let socketIp = getState('', 'socketIp');
+  if (socketIp) {
+    socketIp = socketIp.replace('https', 'wss');
+  }
+  const url = socketIp ? socketIp : wsUrl;
+  ws = new WebSocket(url, config);
+  console.log('createWebSocket');
 
-	// 当接收到消息时触发
-	ws.on('message', function incoming(message) {
-		const messageString = JSON.parse(message.toString())
-		// console.log('---messageString---', messageString)
-		handleMessage(messageString)
-	})
+  ws.on('open', function open() {
+    console.log(`WebSocket open. (time: ${new Date().toLocaleString()}) `);
+    reconnectAttempts = 0;
+    getOnlineHistroyMessageList({ sortType: 'all', listCount: histroyListCount });
+    heartbeat();
+  });
 
-	// 当发生错误时触发
-	ws.on('error', function error(error) {
-		ws.close()
-		console.error(`WebSocket error (time: ${new Date().toLocaleString()}) :`, error)
-		if (error.message.includes('401')) {
-			console.error('Unauthorized access: 401 error');
-			refreshToken(1000)
-		}
-	})
+  ws.on('message', function incoming(message) {
+    const messageString = JSON.parse(message.toString());
+    handleMessage(messageString);
+  });
 
-	// 当连接关闭时触发
-	ws.on('close', function close(error) {
-		ws.close()
-		console.log(`WebSocket close.(time: ${new Date().toLocaleString()})`, error)
-		console.log('accident', accident)
-		if (accident) {
-			refreshToken(10000)
-		}
-	})
+  ws.on('error', function error(error) {
+    console.error(`WebSocket error (time: ${new Date().toLocaleString()}) :`, error);
+    if (error.message.includes('401')) {
+      console.error('Unauthorized access: 401 error');
+      refreshToken(1000);
+    } else {
+      attemptReconnect();
+    }
+  });
 
-	// 当连接断开时触发
-	ws.on('disconnect', function disconnect() {
-		console.log(`WebSocket disconnect. (time: ${new Date().toLocaleString()}) `)
-	})
+  ws.on('close', function close(error) {
+    console.log(`WebSocket close.(time: ${new Date().toLocaleString()})`, error);
+    if (accident) {
+      attemptReconnect();
+    }
+  });
+
+  ws.on('disconnect', function disconnect() {
+    console.log(`WebSocket disconnect. (time: ${new Date().toLocaleString()}) `);
+    attemptReconnect();
+  });
+}
+
+function attemptReconnect() {
+  if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+    reconnectAttempts++;
+    console.log(`Attempting to reconnect... (Attempt ${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})`);
+    setTimeout(() => {
+      if (!isWebSocketConnected()) {
+        const headers = getHeader({});
+        createWebSocket('', { headers });
+      }
+    }, RECONNECT_INTERVAL);
+  } else {
+    console.log('Max reconnection attempts reached. Please check your connection.');
+    refreshToken(10000);
+  }
 }
 
 //保持心跳
