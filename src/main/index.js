@@ -176,7 +176,19 @@ function createWindow() {
 }
 
 async function createTray() {
-  const trayIconPath = path.join(__dirname, "../../resources/icon.png");
+  let trayIconPath;
+  if (process.platform === 'darwin') {
+    // macOS: 下载托盘图标
+    try {
+      trayIconPath = await downloadTrayIcon();
+    } catch (error) {
+      console.error('下载托盘图标失败，使用默认图标', error);
+      trayIconPath = path.join(__dirname, "../../resources/icon.png");
+    }
+  } else {
+    // Windows: 使用本地图标
+    trayIconPath = path.join(__dirname, "../../resources/icon.png");
+  }
   const icon = nativeImage.createFromPath(trayIconPath).resize({ width: 20, height: 20 });
   tray = new Tray(icon);
   const contextMenu = Menu.buildFromTemplate([
