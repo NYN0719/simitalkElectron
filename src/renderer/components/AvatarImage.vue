@@ -40,27 +40,35 @@ const CACHE_PREFIX = "avatar_cache_";
 
 // 从本地缓存获取图片
 const getFromCache = (url) => {
-  const cacheKey = CACHE_PREFIX + url;
-  const cached = localStorage.getItem(cacheKey);
-  if (cached) {
-    const { data, timestamp } = JSON.parse(cached);
-    // 缓存24小时有效
-    if (Date.now() - timestamp < 24 * 60 * 60 * 1000) {
-      return data;
+  try {
+    const cacheKey = CACHE_PREFIX + url;
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) {
+      const { data, timestamp } = JSON.parse(cached);
+      // 缓存12小时有效，减少缓存时间
+      if (Date.now() - timestamp < 12 * 60 * 60 * 1000) {
+        return data;
+      }
+      localStorage.removeItem(cacheKey);
     }
-    localStorage.removeItem(cacheKey);
+  } catch (error) {
+    console.error('读取缓存失败:', error);
   }
   return null;
 };
 
 // 保存到本地缓存
 const saveToCache = (url, data) => {
-  const cacheKey = CACHE_PREFIX + url;
-  const cacheData = {
-    data,
-    timestamp: Date.now(),
-  };
   try {
+    const cacheKey = CACHE_PREFIX + url;
+    // 在保存之前检查缓存大小
+    if (data.length > 1024 * 1024) { // 如果大于1MB则不缓存
+      return;
+    }
+    const cacheData = {
+      data,
+      timestamp: Date.now(),
+    };
     localStorage.setItem(cacheKey, JSON.stringify(cacheData));
   } catch (e) {
     // 如果存储空间不足，清除所有头像缓存
@@ -74,29 +82,38 @@ const saveToCache = (url, data) => {
 
 // 加载图片
 const loadImage = async () => {
-  // 先尝试从缓存加载
-  const cached = getFromCache(props.src);
-  if (cached) {
-    currentSrc.value = cached;
-    imageLoaded.value = true;
-    return;
-  }
-
-  // 缓存中没有，则加载网络图片
   try {
-    const response = await fetch(props.src);
+    // 先尝试从缓存加载
+    const cached = getFromCache(props.src);
+    if (cached) {
+      currentSrc.value = cached;
+      imageLoaded.value = true;
+      return;
+    }
+
+    // 缓存中没有，则加载网络图片
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超时
+
+    const response = await fetch(props.src, {
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+
     if (!response.ok) throw new Error("Network response was not ok");
 
     const blob = await response.blob();
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const base64data = e.target.result;
-      currentSrc.value = base64data;
-      imageLoaded.value = true;
-      saveToCache(props.src, base64data);
-    };
-    reader.readAsDataURL(blob);
+    const base64data = await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result);
+      reader.readAsDataURL(blob);
+    });
+
+    currentSrc.value = base64data;
+    imageLoaded.value = true;
+    saveToCache(props.src, base64data);
   } catch (error) {
+    console.error('加载图片失败:', error);
     handleImageError();
   }
 };

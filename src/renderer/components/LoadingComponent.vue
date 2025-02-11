@@ -7,26 +7,37 @@
  * @FilePath: /SimiTalk-electron/src/renderer/components/LoadingComponent.vue
 -->
 <template>
-  <div v-if="showComponent">
-    <img src="../assets/loading.gif" alt="" />
+  <div class="loading-wrapper">
+    <div class="loading-spinner"></div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
-
-const showComponent = ref(false);
-
-onMounted(() => {
-  setTimeout(() => {
-    showComponent.value = true;
-  }, 3000);
-});
+// 使用CSS动画替代GIF图片，减少资源加载
 </script>
 <style lang="less" scoped>
-img {
-  width: 20px;
+.loading-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-right: 10px;
-//   height: 40px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.loading-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(243, 243, 243, 0.3);
+  border-top: 2px solid #3498db;
+  border-radius: 50%;
+  animation: spin 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 </style>
