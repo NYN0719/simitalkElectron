@@ -176,8 +176,8 @@ function createWindow() {
 }
 
 async function createTray() {
-  const trayIconPath = await downloadTrayIcon();
-  const icon = nativeImage.createFromPath(trayIconPath);
+  const trayIconPath = path.join(__dirname, "../../resources/icon.png");
+  const icon = nativeImage.createFromPath(trayIconPath).resize({ width: 20, height: 20 });
   tray = new Tray(icon);
   const contextMenu = Menu.buildFromTemplate([
     {
