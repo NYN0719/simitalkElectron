@@ -58,12 +58,11 @@ function updateUnreadCount(count) {
   } else if (process.platform === 'win32') {
     // Windows: 当有未读消息时闪烁托盘图标和主窗口图标
     if (unreadCount > 0) {
-      // 获取当前会话的免打扰状态
-      const currentSession = getState('state.nowSession', {});
-      const isDisturbMode = currentSession.disturbSetting === 1;
-
-      // 只在非免打扰状态下闪烁托盘图标
-      if (!isDisturbMode && tray && !flashInterval) {
+      // 播放Windows系统提示音
+      // const { shell } = require('electron');
+      // shell.beep();
+      // 闪烁托盘图标
+      if (tray && !flashInterval) {
         let isVisible = true;
         flashInterval = setInterval(() => {
           if (isVisible) {
@@ -74,8 +73,8 @@ function updateUnreadCount(count) {
           isVisible = !isVisible;
         }, 500);
       }
-      // 只在非免打扰状态下闪烁主窗口图标
-      if (!isDisturbMode && myWindow && !myWindow.isFocused()) {
+      // 闪烁主窗口图标
+      if (myWindow && !myWindow.isFocused()) {
         myWindow.flashFrame(true);
       }
     } else {
