@@ -66,7 +66,7 @@ export default class FileSliceUploader {
                 this.processQueue();
 
             } else {
-                throw new Error(`createChatFileMultipartUpload coee ${startTaskData.resultCode}`)
+                throw new Error(`createChatFileMultipartUpload coee ${result.resultCode}`)
             }
         } catch (error) {
             console.log('FileSliceUploader start error', error)
