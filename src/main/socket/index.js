@@ -11,6 +11,7 @@ import { sendRefreshToken, notifyRenderer } from '../ipcMain/ipcMainEvents'
 import changeMsgState from '../handleMessage/changeMsgState'
 import MessageQueue from './messageQueue'
 const WebSocket = require('ws')
+const { powerMonitor } = require('electron');
 
 const url = import.meta.env.VITE_SOCKET_URL
 const wsUrl = url;
@@ -49,9 +50,28 @@ let reconnectAttempts = 0;
 const MAX_RECONNECT_ATTEMPTS = 5;
 const RECONNECT_INTERVAL = 5000;
 
+// 监听系统睡眠和唤醒事件
+powerMonitor.on('resume', () => {
+  console.log('System resumed from sleep');
+  if (!isWebSocketConnected()) {
+    console.log('Reconnecting after system resume...');
+    const headers = getHeader({});
+    createWebSocket('', { headers });
+  }
+});
+
+powerMonitor.on('suspend', () => {
+  console.log('System going to sleep');
+  if (ws) {
+    accident = false; // 标记这是预期的断开，不需要立即重连
+    ws.close();
+  }
+});
+
 function createWebSocket(event, config) {
   accident = true;
   reconnectAttempts = 0;
+  notifyRenderer('connection-status', { status: 'connecting' });
   // 创建一个WebSocket实例
   let socketIp = getState('', 'socketIp');
   if (socketIp) {
@@ -64,6 +84,7 @@ function createWebSocket(event, config) {
   ws.on('open', function open() {
     console.log(`WebSocket open. (time: ${new Date().toLocaleString()}) `);
     reconnectAttempts = 0;
+    notifyRenderer('connection-status', { status: 'connected' });
     getOnlineHistroyMessageList({ sortType: 'all', listCount: histroyListCount });
     heartbeat();
   });
@@ -100,6 +121,7 @@ function attemptReconnect() {
   if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
     reconnectAttempts++;
     console.log(`Attempting to reconnect... (Attempt ${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})`);
+    notifyRenderer('connection-status', { status: 'reconnecting', attempt: reconnectAttempts });
     setTimeout(() => {
       if (!isWebSocketConnected()) {
         const headers = getHeader({});
@@ -108,6 +130,7 @@ function attemptReconnect() {
     }, RECONNECT_INTERVAL);
   } else {
     console.log('Max reconnection attempts reached. Please check your connection.');
+    notifyRenderer('connection-status', { status: 'failed', message: '连接失败，请检查网络后重试' });
     refreshToken(10000);
   }
 }
