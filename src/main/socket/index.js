@@ -11,6 +11,7 @@ import { sendRefreshToken, notifyRenderer } from '../ipcMain/ipcMainEvents'
 import changeMsgState from '../handleMessage/changeMsgState'
 import MessageQueue from './messageQueue'
 const WebSocket = require('ws')
+import { fileSliceUploaderMap, fileSliceDownloaderMap } from '../ipcMain/ipcMainFile'
 
 const url = import.meta.env.VITE_SOCKET_URL
 const wsUrl = url;
@@ -50,66 +51,66 @@ const MAX_RECONNECT_ATTEMPTS = 5;
 const RECONNECT_INTERVAL = 5000;
 
 function createWebSocket(event, config) {
-  accident = true;
-  reconnectAttempts = 0;
-  // 创建一个WebSocket实例
-  let socketIp = getState('', 'socketIp');
-  if (socketIp) {
-    socketIp = socketIp.replace('https', 'wss');
-  }
-  const url = socketIp ? socketIp : wsUrl;
-  ws = new WebSocket(url, config);
-  console.log('createWebSocket');
+	accident = true;
+	reconnectAttempts = 0;
+	// 创建一个WebSocket实例
+	let socketIp = getState('', 'socketIp');
+	if (socketIp) {
+		socketIp = socketIp.replace('https', 'wss');
+	}
+	const url = socketIp ? socketIp : wsUrl;
+	ws = new WebSocket(url, config);
+	console.log('createWebSocket');
 
-  ws.on('open', function open() {
-    console.log(`WebSocket open. (time: ${new Date().toLocaleString()}) `);
-    reconnectAttempts = 0;
-    getOnlineHistroyMessageList({ sortType: 'all', listCount: histroyListCount });
-    heartbeat();
-  });
+	ws.on('open', function open() {
+		console.log(`WebSocket open. (time: ${new Date().toLocaleString()}) `);
+		reconnectAttempts = 0;
+		getOnlineHistroyMessageList({ sortType: 'all', listCount: histroyListCount });
+		heartbeat();
+	});
 
-  ws.on('message', function incoming(message) {
-    const messageString = JSON.parse(message.toString());
-    handleMessage(messageString);
-  });
+	ws.on('message', function incoming(message) {
+		const messageString = JSON.parse(message.toString());
+		handleMessage(messageString);
+	});
 
-  ws.on('error', function error(error) {
-    console.error(`WebSocket error (time: ${new Date().toLocaleString()}) :`, error);
-    if (error.message.includes('401')) {
-      console.error('Unauthorized access: 401 error');
-      refreshToken(1000);
-    } else {
-      attemptReconnect();
-    }
-  });
+	ws.on('error', function error(error) {
+		console.error(`WebSocket error (time: ${new Date().toLocaleString()}) :`, error);
+		if (error.message.includes('401')) {
+			console.error('Unauthorized access: 401 error');
+			refreshToken(1000);
+		} else {
+			attemptReconnect();
+		}
+	});
 
-  ws.on('close', function close(error) {
-    console.log(`WebSocket close.(time: ${new Date().toLocaleString()})`, error);
-    if (accident) {
-      attemptReconnect();
-    }
-  });
+	ws.on('close', function close(error) {
+		console.log(`WebSocket close.(time: ${new Date().toLocaleString()})`, error);
+		if (accident) {
+			attemptReconnect();
+		}
+	});
 
-  ws.on('disconnect', function disconnect() {
-    console.log(`WebSocket disconnect. (time: ${new Date().toLocaleString()}) `);
-    attemptReconnect();
-  });
+	ws.on('disconnect', function disconnect() {
+		console.log(`WebSocket disconnect. (time: ${new Date().toLocaleString()}) `);
+		attemptReconnect();
+	});
 }
 
 function attemptReconnect() {
-  if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
-    reconnectAttempts++;
-    console.log(`Attempting to reconnect... (Attempt ${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})`);
-    setTimeout(() => {
-      if (!isWebSocketConnected()) {
-        const headers = getHeader({});
-        createWebSocket('', { headers });
-      }
-    }, RECONNECT_INTERVAL);
-  } else {
-    console.log('Max reconnection attempts reached. Please check your connection.');
-    refreshToken(10000);
-  }
+	if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+		reconnectAttempts++;
+		console.log(`Attempting to reconnect... (Attempt ${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})`);
+		setTimeout(() => {
+			if (!isWebSocketConnected()) {
+				const headers = getHeader({});
+				createWebSocket('', { headers });
+			}
+		}, RECONNECT_INTERVAL);
+	} else {
+		console.log('Max reconnection attempts reached. Please check your connection.');
+		refreshToken(10000);
+	}
 }
 
 //保持心跳
@@ -175,6 +176,17 @@ function Offline() {
 	store.delete(`selectedfriend`)
 	store.delete(`groupList`)
 	store.delete(`fiendList`)
+	// 遍历map并停止所有上传任务
+	fileSliceUploaderMap.forEach((value, key) => {
+		value.cancelOrPause();
+	});
+	fileSliceUploaderMap.clear();
+	
+	// 遍历map并停止所有下载任务
+	fileSliceDownloaderMap.forEach((value, key) => {
+		value.cancelOrPause()
+	});
+	fileSliceDownloaderMap.clear();
 }
 
 //处理返回message
