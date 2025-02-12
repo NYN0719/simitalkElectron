@@ -50,7 +50,7 @@ const copyInfo = () => {
         CPU: ${systemInfo.value.architecture}
         系统版本: ${systemInfo.value.release}
         系统语言: ${systemInfo.value.language}
-        当前App版本: v1.0.0
+        当前App版本: v${version}
         网络信息：${systemInfo.value.network && systemInfo.value.network.length > 0 ? systemInfo.value.network[0].type : "无网络信息"}
         分辨率: ${systemInfo.value.displays.map((item) => `(${item.size.width}x${item.size.height}/${item.label || "内置显示屏"})`).join(", ")}
       `;
@@ -148,7 +148,7 @@ const openLog = () =>{
       </div>
       <div class="userSystemClass">
         <div class="userSystemClass-title">当前App版本:</div>
-        <div class="userSystemClass-msg">v1.0.0</div>
+        <div class="userSystemClass-msg">V{{ version }}</div>
       </div>
       <div class="userSystemClass">
         <div class="userSystemClass-title">网络信息:</div>

@@ -21,6 +21,7 @@ import { notifyRendererSession } from "./handleMessage/session";
 import { doScreenShot } from "./screenshots";
 import "./sendMessage/index.js";
 import "./log.js";
+import { getState } from "./ele-store";
 const log = require('electron-log');
 const path = require("path");
 
@@ -279,7 +280,7 @@ if (!gotTheLock) {
     console.log('app when ready')
     app.setAboutPanelOptions({
       applicationName: "私米",
-      applicationVersion: `v1.0.0`, // 这里设置你的版本号
+      applicationVersion: getState('', 'appVersion'), // 从getState获取版本号，如果不存在则使用默认值
       copyright:
         "版权所有© 2025 私米.com，保留所有权利。北京隋唐史信息科技有限公司 All rights reserved.", // 这里设置你的版权信息
       // version: `3.2.3`, // 这里也可以设置版本号
