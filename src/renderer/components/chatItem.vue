@@ -187,7 +187,6 @@ const showCard = async (event, id, objInfo) => {
           isFriend: false,
           isMe: userInfo.id == id ? true : false,
           ...userUserInfoObj.content.data,
-          userName: objInfo.nickName,
           userNick: objInfo.nickName,
         },
       };
