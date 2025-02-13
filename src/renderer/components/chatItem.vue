@@ -1319,7 +1319,7 @@ const cardInfoFun = async (event, cardInfo) => {
                 class="videoProGress"
                 v-else
               >
-                <template #default="{ percentage }">
+                <template >
                   <div
                     class="videoDownClass"
                     v-if="
@@ -1353,7 +1353,6 @@ const cardInfoFun = async (event, cardInfo) => {
           <!-- 语音 -->
           <div
             class="qutedata"
-            @click=""
             v-else-if="parsedData.quoteData?.messageType == 2"
           >
             <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
