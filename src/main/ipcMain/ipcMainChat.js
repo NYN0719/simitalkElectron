@@ -1,14 +1,14 @@
 /*
  * @Author: your name
  * @Date: 2024-11-27 12:03:17
- * @LastEditTime: 2025-01-13 14:38:51
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2025-02-13 16:23:25
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
  */
 import { ipcMain } from 'electron'
 import { getChat } from '../getSqlData'
-import { insertFileChat } from "../sendMessage/sendFileMsg";
+import { insertFileChat,updateFileToChatOrGroup } from "../sendMessage/sendFileMsg";
 import { insertVideoToChatOrGroup } from "../sendMessage/sendVideoMsg";
 import { insertImageChat } from "../sendMessage/sendImageMsg";
 import { getGroupChat } from '../getSqlData'
@@ -49,8 +49,8 @@ ipcMain.handle('getGroupChat', getGroupChat)
  * 异步更会聊天内容
 */
 
-ipcMain.on("insertChat", (event, arg) => {
-    insertFileChat(arg);
+ipcMain.on("updateFileToChatOrGroup", (event, arg) => {
+    updateFileToChatOrGroup(arg);
 });
 
 /*

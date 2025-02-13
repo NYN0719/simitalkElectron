@@ -11,6 +11,7 @@ import {
   deleteChatFromTable,
   sendMessage,
 } from "@/common/utils/ipcRendererEvents";
+import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 const { clipboard, downloadFile } = window.api;
 const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
@@ -316,6 +317,7 @@ const isMenuShow = computed(() => {
 });
 const fileURL = ref("");
 const saveFile = async () => {
+  ipcRenderer.on("save-file-response", handleSaveFileResponse);
   const {
     msgType,
     fileState,
@@ -329,6 +331,7 @@ const saveFile = async () => {
   if ((msgType === 5 || msgType === 13) && fileState !== 1) {
     $message.error("请下载后在另存");
     hideMenu();
+    ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
     return; // 早期返回
   }
 
@@ -370,25 +373,17 @@ const handleSaveFileResponse = (event, response) => {
     // 如果是源文件不存在的错误，重置文件状态并触发重新下载
     if (response.error.includes("源文件路径不存在")) {
       chatItemObj.value.fileState = 0; // 重置为未下载状态
-      chatItemObj.value.isUpload = false;
-      chatItemObj.value.percentage = 0;
-      // 更新数据库中的文件状态
-      ipcRenderer.send("update-file-state", {
-        clientMsgID: chatItemObj.value.clientMsgID,
-        fileState: 0,
-        isUpload: false,
-        percentage: 0
-      });
-      // 发送重新下载消息
-      // const msgItem = {
-      //   messageType: 5,
-      //   targetID: nowSession.value.thirdID,
-      //   chartType: nowSession.value.thirdType,
-      //   chatData: {
-      //     ...chatItemObj.value,
-      //     fileState: 0,
-      //   },
-      // };
+      const msgContentObj = JSON.parse(chatItemObj.value.msgContent);
+      msgContentObj.fileState = 0;
+      (msgContentObj.isUpload = false),
+        (msgContentObj.percentage = 0),
+        (msgContentObj.fileUrl = chatItemObj.value.fileUrlCdn),
+        updateFileToChatOrGroup({
+          thirdID: nowSession.value.thirdID,
+          thirdType: nowSession.value.thirdType,
+          clientMsgID: chatItemObj.value.clientMsgID,
+          msgContent: JSON.stringify(msgContentObj),
+        });
       // sendMessage(msgItem);
     }
   }
@@ -396,15 +391,16 @@ const handleSaveFileResponse = (event, response) => {
 };
 const openFile = ref("");
 const openFileLocation = async () => {
+  ipcRenderer.on("save-file-response", handleSaveFileResponse);
   const { msgType, fileState, msgBelong, clientMsgID, localUrl } =
     chatItemObj.value;
   // 检查文件状态
   if (msgType === 5 && fileState !== 1) {
     $message.error("请下载后在打开");
     hideMenu();
+    ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
     return; // 早期返回
   }
-
   // 确定打开的文件路径
   const getOpenFilePath = () => {
     if (msgBelong === 0) {
@@ -416,6 +412,7 @@ const openFileLocation = async () => {
   openFile.value = getOpenFilePath();
   ipcRenderer.send("open-file-location", openFile.value);
   hideMenu();
+  ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
 };
 
 ipcRenderer.on("file-location-response", (event, response) => {
@@ -425,26 +422,27 @@ ipcRenderer.on("file-location-response", (event, response) => {
     chatItemObj.value.fileState = 0;
     chatItemObj.value.isUpload = false;
     chatItemObj.value.percentage = 0;
-    // 发送重新下载消息
-    const msgItem = {
-      messageType: 5,
-      targetID: nowSession.value.thirdID,
-      chartType: nowSession.value.thirdType,
-      chatData: {
-        ...chatItemObj.value,
-      },
-    };
-    sendMessage(msgItem);
+    const msgContentObj = JSON.parse(chatItemObj.value.msgContent);
+    msgContentObj.fileState = 0;
+    msgContentObj.isUpload = false;
+    msgContentObj.percentage = 0;
+
+    updateFileToChatOrGroup({
+      thirdID: nowSession.value.thirdID,
+      thirdType: nowSession.value.thirdType,
+      clientMsgID: chatItemObj.value.clientMsgID,
+      msgContent: JSON.stringify(msgContentObj),
+    });
   }
 });
 onMounted(() => {
   // 只在组件挂载时注册一次事件监听器
-  ipcRenderer.on("save-file-response", handleSaveFileResponse);
+  // ipcRenderer.on("save-file-response", handleSaveFileResponse);
 });
 
 onBeforeUnmount(() => {
   // 在组件销毁时移除事件监听器
-  ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
+  // ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
 });
 // const continueFile = (isUpload) => {
 //   if (isUpload) {
@@ -520,9 +518,9 @@ onBeforeUnmount(() => {
         <li
           @click="openFileLocation"
           v-if="
-            ((chatItemObj.msgType == 5 && chatItemObj.fileState == 1) ||
-              chatItemObj.msgType == 1 ||
-              chatItemObj.msgType == 13)
+            (chatItemObj.msgType == 5 && chatItemObj.fileState == 1) ||
+            chatItemObj.msgType == 1 ||
+            chatItemObj.msgType == 13
           "
         >
           在文件夹中显示

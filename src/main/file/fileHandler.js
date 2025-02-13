@@ -15,24 +15,24 @@ class FileHandler {
     try {
       const userDataPath = app.getPath('userData');
       const filesDir = path.join(userDataPath, 'downloads');
-      
+
       // 确保目标目录存在
       if (!fs.existsSync(filesDir)) {
         await fs.promises.mkdir(filesDir, { recursive: true });
       }
-      
+
       // 生成目标文件路径，使用时间戳避免文件名冲突
       const originalFileName = path.basename(sourcePath);
       // 如果是视频文件，不添加时间戳
-      const isVideo = originalFileName.toLowerCase().endsWith('.mp4');
-      const targetPath = path.join(filesDir, isVideo ? originalFileName : `${new Date().getTime()}-${originalFileName}`);
-      
+      // const isVideo = originalFileName.toLowerCase().endsWith('.mp4');
+      const targetPath = path.join(filesDir, `${new Date().getTime()}-${originalFileName}`);
+
       // 使用 promises API 进行文件复制
       await fs.promises.copyFile(sourcePath, targetPath);
-      
+
       // 获取文件信息
       const stats = await fs.promises.stat(targetPath);
-      
+
       return {
         fileName: originalFileName,
         filePath: targetPath,

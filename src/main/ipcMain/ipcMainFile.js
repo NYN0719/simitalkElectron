@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2025-02-08 16:52:44
+ * @LastEditTime: 2025-02-13 15:51:57
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -38,6 +38,7 @@ ipcMain.handle('copy-file-to-downloads', async (event, sourcePath) => {
 
   const fileInfo = await FileHandler.copyFileToDownloads(sourcePath);
   const data = await getFileInfo(fileInfo.filePath);
+  data.fileName= fileInfo.fileName
   return data;
 });
 
@@ -48,6 +49,7 @@ ipcMain.handle('open-file-dialog', async (event, options) => {
       const sourcePath = result.filePaths[0];
       const fileInfo = await FileHandler.copyFileToDownloads(sourcePath);
       const data = await getFileInfo(fileInfo.filePath);
+      data.fileName= fileInfo.fileName
       return data;
     }
     return null;

@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2024-11-20 16:40:45
- * @LastEditTime: 2025-01-09 19:09:06
- * @LastEditors: guoweikaideMacBook-Pro-2.local
+ * @LastEditTime: 2025-02-13 16:24:20
+ * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender/ipcRenderChat.js
  */
@@ -33,16 +33,16 @@ export function getGroupChat(data) {
 
 
 // 异步插入或者更新聊天室消息
-export function insertChat(data) {
-    const sendData = {
-        messageType: data.messageType,
-        chartType: data.chartType,
-        targetID: data.targetID,
-        messageBody: {
-            ...data.messageBody,
-        },
-    };
-    ipcRenderer.send("insertChat", sendData);
+export function updateFileToChatOrGroup(data) {
+    // const sendData = {
+    //     messageType: data.messageType,
+    //     chartType: data.chartType,
+    //     targetID: data.targetID,
+    //     messageBody: {
+    //         ...data.messageBody,
+    //     },
+    // };
+    ipcRenderer.send("updateFileToChatOrGroup",data );
 }
 // 同步插入或者更新聊天室消息
 export function insertChatSync(data) {
