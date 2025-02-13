@@ -1,5 +1,5 @@
 appId: com.simitalk.app
-productName: 私米
+productName: SimiTalk
 directories:
   buildResources: build
 files:
@@ -8,15 +8,22 @@ files:
   - '!electron.vite.config.{js,ts,mjs,cjs}'
   - '!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+  - '.env.development'
+  - '.env.production'
 asarUnpack:
   - resources/**
 win:
-  executableName: 私米
+  executableName: SimiTalk
+  target: nsis
+  icon: resources/icon.ico
+  sign: false
 nsis:
   artifactName: ${name}-${version}-setup.${ext}
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
   createDesktopShortcut: always
+  oneClick: false
+  allowToChangeInstallationDirectory: true
 mac:
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
@@ -38,7 +45,9 @@ appImage:
   artifactName: ${name}-${version}.${ext}
 npmRebuild: true
 publish:
-  provider: generic
-  url: https://example.com/auto-updates
+  provider: github
+  owner: CLChater
+  repo: simi-talk
+  channel: beta
 electronDownload:
   mirror: https://npmmirror.com/mirrors/electron/
