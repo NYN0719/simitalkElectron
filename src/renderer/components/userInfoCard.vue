@@ -47,14 +47,25 @@ const sendMsg = async (chartType, item) => {
       isTop: 0,
       sessionTime: new Date().getTime(),
       unreadNum: 0,
-      sessionName: item.markName|| item.userNick,
     };
   } else {
+    //从本地好友列表获取用户昵称
+    const fiendListObj = await getState("fiendList");
+    let userNickname = item.markName || item.userNick;
+    if (fiendListObj) {
+      for (const group of fiendListObj) {
+        const foundUser = group.data.find(user => user.userId === thirdID);
+        if (foundUser) {
+          userNickname = foundUser.markName || foundUser.userNick;
+          break;
+        }
+      }
+    }
     sessionItem = {
       thirdID: thirdID,
       thirdType: chartType,
       sessionPic: item.userHeadUrl,
-      sessionName: item.markName|| item.userNick,
+      sessionName: userNickname,
       isTop: 0,
       sessionContent: "",
       sessionTime: new Date().getTime(),
