@@ -88,6 +88,8 @@ const sendFriendFun = async () => {
   addfriendObj.value = userInfoCardObj?.value.userInfo;
   hideCard();
   sendMoudleType.value = true;
+  greetWord.value= ''
+  notesWord.value = ''
 };
 function cancle() {
   sendMoudleType.value = false;

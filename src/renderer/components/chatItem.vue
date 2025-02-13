@@ -490,7 +490,7 @@ const cardInfoFun = async (event, cardInfo) => {
   if (friend) {
     const userInfoCardObj = {
       show: true,
-      x: cardInfo.msgBelong == 0 ? event.pageX - 300 : event.pageX - 60,
+      x: event.pageX - 100,
       y: event.pageY,
       userInfo: {
         isFriend: true,
@@ -500,10 +500,9 @@ const cardInfoFun = async (event, cardInfo) => {
     };
     chatStore.setUserInfoCard(userInfoCardObj);
   } else {
-    console.log(userInfo.id, msgContent.cardID);
     const userInfoCardObj = {
       show: true,
-      x: userInfo.id != msgContent.cardID ? event.pageX : event.pageX - 300,
+      x: userInfo.id != msgContent.cardID ? event.pageX-200 : event.pageX - 200,
       y: event.pageY,
       userInfo: {
         isFriend: false,
@@ -1773,6 +1772,7 @@ pre {
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap;
+                padding-bottom: 1px;
               }
 
               .card-id {

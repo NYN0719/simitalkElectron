@@ -354,6 +354,7 @@ const saveFile = async () => {
     fileURL.value,
     fileName || chatItemObj.value.fileName
   );
+
   hideMenu();
 };
 
@@ -369,17 +370,26 @@ const handleSaveFileResponse = (event, response) => {
     // 如果是源文件不存在的错误，重置文件状态并触发重新下载
     if (response.error.includes("源文件路径不存在")) {
       chatItemObj.value.fileState = 0; // 重置为未下载状态
+      chatItemObj.value.isUpload = false;
+      chatItemObj.value.percentage = 0;
+      // 更新数据库中的文件状态
+      ipcRenderer.send("update-file-state", {
+        clientMsgID: chatItemObj.value.clientMsgID,
+        fileState: 0,
+        isUpload: false,
+        percentage: 0
+      });
       // 发送重新下载消息
-      const msgItem = {
-        messageType: 5,
-        targetID: nowSession.value.thirdID,
-        chartType: nowSession.value.thirdType,
-        chatData: {
-          ...chatItemObj.value,
-          fileState: 0,
-        },
-      };
-      sendMessage(msgItem);
+      // const msgItem = {
+      //   messageType: 5,
+      //   targetID: nowSession.value.thirdID,
+      //   chartType: nowSession.value.thirdType,
+      //   chatData: {
+      //     ...chatItemObj.value,
+      //     fileState: 0,
+      //   },
+      // };
+      // sendMessage(msgItem);
     }
   }
   ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
@@ -597,3 +607,4 @@ onBeforeUnmount(() => {
   z-index: 999;
 }
 </style>
+
