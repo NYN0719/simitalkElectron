@@ -157,6 +157,7 @@ const sendMsg = async (chartType) => {
   });
   updateSessionobj(sessionItem);
   chatStore.getChaList({ thirdID, isFirst: true });
+  chatStore.setLastSelectedThirdID(thirdID);
 };
 const currentLength = ref(null); //输入的群名称长度
 const handleInput = (val) => {
