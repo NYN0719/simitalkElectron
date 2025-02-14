@@ -1336,7 +1336,7 @@ const cardInfoFun = async (event, cardInfo) => {
                 "
                 :src="`file://${chatItem.quotedMsgInfo?.videoImageLocalUrl || chatItem.quotedMsgInfo?.videoImageUrl}`"
                 alt=""
-                style="width: 60px; height: 80px"
+                style="width: 60px; height: 80px;flex-shrink: 0;"
               />
               <div
                 class="playClass"
@@ -1348,11 +1348,10 @@ const cardInfoFun = async (event, cardInfo) => {
                 :width="33"
                 :stroke-width="4"
                 :percentage="chatItem.quotedMsgInfo?.percentage"
-                :color="colors"
                 class="videoProGress"
                 v-else
               >
-                <template>
+                <template #default>
                   <div
                     class="videoDownClass"
                     v-if="
@@ -1374,7 +1373,7 @@ const cardInfoFun = async (event, cardInfo) => {
                     "
                     @click.stop="pauseFileVideo(chatItem.quotedMsgInfo)"
                   >
-                    <img src="../assets/images/pause.png" alt="" />
+                    <img src="../assets/images/pause.png" alt=""/>
                   </div>
                 </template>
               </el-progress>
