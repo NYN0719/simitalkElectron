@@ -85,9 +85,10 @@ async function sendQuoteMessage(data) {
         // session
         const friendList = store.get(`fiendList`)
         const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.targetID) || null;
+        console.log(friend,'1111')
         const friendInfo = {
             sessionPic: friend.userHeadUrl,
-            sessionName: friend.markName,
+            sessionName: friend.markName || friend.userNick,
         }
         sessionItemData = { ...sessionItemData, ...friendInfo }
     }
@@ -116,6 +117,22 @@ async function sendQuoteMessage(data) {
     // 插入消息
     await insertChart(data)
     sendMsg(socketMsg)
+    // // 确保sessionName不为空
+    // if (!sessionItemData.sessionName) {
+    //     if (data.chartType === 0) {
+    //         const friendList = store.get(`fiendList`)
+    //         const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.targetID)
+    //         if (friend) {
+    //             sessionItemData.sessionName = friend.markName
+    //         }
+    //     } else if (data.chartType === 1) {
+    //         const groupList = store.get(`groupList`)
+    //         const group = groupList.flatMap(group => group.data).find(group => group.id === data.targetID)
+    //         if (group) {
+    //             sessionItemData.sessionName = group.groupName
+    //         }
+    //     }
+    // }
     // 更新会话列表
     updateSessionToTableAndNotifyRenderer(sessionItemData)
 }
