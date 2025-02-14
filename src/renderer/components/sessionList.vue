@@ -6,6 +6,7 @@ import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { changeSessionTable } from "@/common/utils/ipcRendererEvents";
 import playvoice from "@/components/playvoice.vue";
+import SessionAvatar from "@/components/SessionAvatar.vue";
 import { getFriendListAndGroupList } from "@/common/utils/init";
 const chatStore = useChatStore();
 
@@ -104,11 +105,8 @@ const setDefaultAvatar = (event) => {
       @contextmenu="showSessionMenu($event, item)"
     >
       <div class="img-head">
-        <img
+        <SessionAvatar
           :src="item.sessionPic"
-          alt=""
-          fit="cover"
-          @error="setDefaultAvatar"
         />
         <i
           class="session-list-info-unread"
