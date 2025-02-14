@@ -1771,7 +1771,7 @@ pre {
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap;
-                padding-bottom: 1px;
+                padding-bottom: 2px;
               }
 
               .card-id {

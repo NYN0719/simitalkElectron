@@ -121,42 +121,41 @@ const onLogin = async () => {
     }
 
     if (!loginUsername.value) {
-      // 判断手机号是否合法
       $message.error("请输入手机号！");
       return;
     }
 
     if (!loginPassword.value) {
-      // 判断手机号是否合法
       $message.error("请输入密码");
       return;
     }
     // 防止重复点击
     if (loading.value) {
-      return; // 如果正在加载，直接返回
+      return;
     }
     loading.value = true;
+    // $message.info("正在登录，请稍候...");
+
     const reData = {
       userName: displacementEncrypt(String(loginUsername.value)),
       password: md5(loginPassword.value),
       deviceType: 2,
       countryCode: schemaPopoverData.default,
     };
-    console.log("start userLoginByChainless");
     let loginObj = await useAsyncData("userLoginByChainless", reData);
-    console.log("userLoginByChainless success code", loginObj.resultCode);
+
     if (loginObj.resultCode === "345") {
       dialogVisible.value = true;
       loading.value = false;
     } else if (loginObj.resultCode === "200") {
-      // 登录成功，存储 token 及用户信息，跳转主页
+      // $message.info("正在初始化数据，请稍候...");
       const global = await getState();
       let newGlobal = Object.assign({}, global);
       newGlobal.token = loginObj.content.token;
       newGlobal.refreshToken = loginObj.content.refreshToken;
       newGlobal.userInfo = loginObj.content.data;
       setState(newGlobal, "state");
-      setState({}, "selectedfriend"); // 切换环境的时候清除在通讯录选中的好友，避免在另一环境出现
+      setState({}, "selectedfriend");
       await init(loginObj.content.data.id);
       localStorage.setItem("phoneNumber", loginUsername.value);
       localStorage.setItem("countryCode", schemaPopoverData.default);
@@ -166,9 +165,9 @@ const onLogin = async () => {
       loading.value = false;
     }
   } catch (error) {
-    loading.value = false; // 确保在发生错误时停止加载状态
-    console.error("登录过程中发生错误:", error); // 打印错误信息
-    $message.error("登录失败，请稍后重试！"); // 提示用户
+    loading.value = false;
+    console.error("登录过程中发生错误:", error);
+    $message.error("登录失败，请稍后重试！");
   }
 };
 

@@ -6,25 +6,38 @@ import { getSessionList } from '@/common/utils/ipcRendererEvents'
 import { getFriendReq } from '@/api/addressBook'
 import { getAllHistoryChat } from "@/common/utils/ipcRender/ipcRenderChat"
 const { ipcRenderer } = window.electron
+
 // 在获取用户信息之后做的初始化操作
 async function init(id) {
-  //1.连接数据库
-  ipcRenderer.send('initDB', id)
-  //2.连接socket
-  connectSocket()
-  await getAllHistoryChat()
-  console.log('getAllHistoryChat success')
-  //3.获取好友列表和群列表 
-  console.log('start getFriendListAndGroupList')
-  await getFriendListAndGroupList()
-  console.log('getFriendListAndGroupList success')
-  console.log('start getAllHistoryChat')
-  //4.获取好友请求
-  getFriendReq()
-  //5. 获取sessionList
-  getSessionList()
-  console.log('router go home')
-  router.push({ name: 'home', replace: true })
+  try {
+    // 1.连接数据库和socket可以并行处理
+    const initPromises = [
+      new Promise((resolve) => {
+        ipcRenderer.send('initDB', id)
+        resolve()
+      }),
+      connectSocket()
+    ]
+    await Promise.all(initPromises)
+
+    // 2.并行获取历史聊天记录和好友/群组列表
+    const [_, friendAndGroupData] = await Promise.all([
+      getAllHistoryChat(),
+      getFriendListAndGroupList()
+    ])
+
+    // 3.并行处理好友请求和会话列表
+    Promise.all([
+      getFriendReq(),
+      getSessionList()
+    ])
+
+    // 4.跳转到主页
+    router.push({ name: 'home', replace: true })
+  } catch (error) {
+    console.error('初始化过程出错:', error)
+    throw error
+  }
 }
 
 const connectSocket = async () => {
@@ -33,21 +46,33 @@ const connectSocket = async () => {
 }
 
 const getFriendListAndGroupList = async () => {
-  const global = await getState()
-  const reData = {
-    userId: global.userInfo.id,
+  try {
+    const global = await getState()
+    const reData = {
+      userId: global.userInfo.id,
+    }
+
+    // 并行获取好友列表和群组列表
+    const [userFiendListObj, groupGroupListObj] = await Promise.all([
+      useAsyncData('userFiendList', reData),
+      useAsyncData('groupGroupList', reData)
+    ])
+
+    // 并行处理数据存储
+    await Promise.all([
+      ipcRenderer.send('createFriendTables', userFiendListObj?.content.data),
+      ipcRenderer.send('createGroupTables', groupGroupListObj?.content.data),
+      setState(groupGroupListObj?.content.data, 'groupList'),
+      setState(userFiendListObj?.content.data, 'fiendList')
+    ])
+
+    return { userFiendListObj, groupGroupListObj }
+  } catch (error) {
+    console.error('获取好友和群组列表失败:', error)
+    throw error
   }
-  console.log('start userFiendList')
-  const userFiendListObj = await useAsyncData('userFiendList', reData)
-  console.log('userFiendList success')
-  console.log('get groupGroupList')
-  const groupGroupListObj = await useAsyncData('groupGroupList', reData)
-  console.log('groupGroupList success')
-  ipcRenderer.send('createFriendTables', userFiendListObj?.content.data)
-  ipcRenderer.send('createGroupTables', groupGroupListObj?.content.data)
-  setState(groupGroupListObj?.content.data, 'groupList')
-  setState(userFiendListObj?.content.data, 'fiendList')
 }
+
 export default init
 
 export {
