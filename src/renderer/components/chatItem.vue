@@ -15,7 +15,7 @@ import { getUserInfo, getState, setState } from "@/store";
 import LoadingComponent from "./LoadingComponent.vue";
 import WarnComponent from "./WarnComponent.vue";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
-
+import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 const { ipcRenderer } = window.electron;
 const { downloadChatFile, getImageBase64 } = window.api;
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -117,21 +117,23 @@ const downloadFileFun = async () => {
   } else if (Number(props.chatItem.fileState) === 1) {
     // 打开文件
     // if (props.chatItem.msgBelong === 0 && props.chatItem.msgState == 2) {
-      const data = await window.api.checkFileExists(props.chatItem.localUrl || props.chatItem.fileURL)
-      if(data.exists){
-        ipcRenderer.send(
+    const data = await window.api.checkFileExists(
+      props.chatItem.localUrl || props.chatItem.fileURL
+    );
+    if (data.exists) {
+      ipcRenderer.send(
         "open-file",
         props.chatItem.localUrl || props.chatItem.fileURL
       );
-      }else{
-        ElMessage({
-          type: "error",
-          message: "文件不存在,请重新下载",
-        });
-        props.chatItem.fileState = 0;
-        props.chatItem.isUpload = false
-        props.chatItem.percentage = 0
-      }
+    } else {
+      ElMessage({
+        type: "error",
+        message: "文件不存在,请重新下载",
+      });
+      props.chatItem.fileState = 0;
+      props.chatItem.isUpload = false;
+      props.chatItem.percentage = 0;
+    }
     // } else if (props.chatItem.msgBelong === 1) {
     //   ipcRenderer.send("open-file", props.chatItem.localUrl);
     // }
@@ -444,8 +446,34 @@ const videoQutoItem = computed(() => {
   }
 });
 // 预览图片、视频
-const prviewChat = (chatItem) => {
+const prviewChat = async (chatItem) => {
+  console.log(chatItem,'111')
   chatStore.chatPrviewObj = {};
+  if (chatItem.msgType === 13) {
+    // 检查视频文件是否存在
+    const data = await window.api.checkFileExists(chatItem.localUrl);
+    if (!data.exists) {
+      ElMessage({
+        type: "error",
+        message: "视频文件不存在,请重新下载",
+      });
+      // 重置视频状态
+      chatItem.fileState = 0;
+      chatItem.isUpload = false;
+      chatItem.percentage = 0;
+      const msgContentObj = JSON.parse(chatItem.msgContent);
+      msgContentObj.fileState = 0;
+      msgContentObj.isUpload = false;
+      msgContentObj.percentage = 0;
+      updateFileToChatOrGroup({
+        thirdID: nowSession.value.thirdID,
+        thirdType: nowSession.value.thirdType,
+        clientMsgID: chatItem.clientMsgID,
+        msgContent: JSON.stringify(msgContentObj),
+      });
+      return;
+    }
+  }
   if (chatItem.msgType == 25 && chatItem.quotedMsgInfo.msgType == 1) {
     const obj = {
       clientMsgID: chatItem.clientMsgID,
@@ -502,7 +530,10 @@ const cardInfoFun = async (event, cardInfo) => {
   } else {
     const userInfoCardObj = {
       show: true,
-      x: userInfo.id != msgContent.cardID ? event.pageX-200 : event.pageX - 200,
+      x:
+        userInfo.id != msgContent.cardID
+          ? event.pageX - 200
+          : event.pageX - 200,
       y: event.pageY,
       userInfo: {
         isFriend: false,
@@ -1124,7 +1155,9 @@ const cardInfoFun = async (event, cardInfo) => {
             >
               <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
             </div>
-            <div v-if="chatItem.msgType == 30">暂不支持消息类型，请前往移动端查看</div>
+            <div v-if="chatItem.msgType == 30">
+              暂不支持消息类型，请前往移动端查看
+            </div>
             <!-- 合并转发消息 -->
             <!-- <div class="content-quote forward-message" v-if="chatItem.msgType == 30 && messages.length>0">
               <div class="forward-header">
@@ -1319,7 +1352,7 @@ const cardInfoFun = async (event, cardInfo) => {
                 class="videoProGress"
                 v-else
               >
-                <template >
+                <template>
                   <div
                     class="videoDownClass"
                     v-if="
