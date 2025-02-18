@@ -236,7 +236,7 @@ const groupDetails = ref(false); // 如果不在群主内展示只展示群主�
 const newGroupName = ref("");
 const showMoreLoading = ref(false)
 const showMore = async () => {
-  showMoreLoading.value = true // 显示加载中
+  
   moredrawer.value = true;
   moredrawerObj.value = {
     userList: [],
@@ -252,6 +252,7 @@ const showMore = async () => {
   userInfoMsg.value = userInfo;
   // 先判断群聊还是单聊，然后根据thirdID从store中获取fiendList或者groupList信息
   if (nowSession.value.thirdType === 1) {
+    showMoreLoading.value = true // 显示加载中
     //群聊
     // 查询群详情
     const reData = {
@@ -308,6 +309,7 @@ const showMore = async () => {
         console.error(err);
       });
   } else if (nowSession.value.thirdType === 0) {
+    showMoreLoading.value = false // 显示加载中
     moredrawerObj.value.isTopChat = nowSession.value.isTop == 1 ? true : false;
     moredrawerObj.value.disturbSetting =
       nowSession.value.disturbSetting == 1 ? true : false;

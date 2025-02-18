@@ -8,6 +8,7 @@ import {
   onBeforeUnmount,
 } from "vue";
 import useNowSession from "@/hook/useNowSeesion";
+import AvatarImage from "./AvatarImage.vue";
 import { useChatStore } from "@/store/pinia";
 import { chatFormatTimestamp, formatBytes, formatString } from "@/common/utils";
 import { useAsyncData, uploadFile } from "@/api";
@@ -447,7 +448,7 @@ const videoQutoItem = computed(() => {
 });
 // 预览图片、视频
 const prviewChat = async (chatItem) => {
-  console.log(chatItem,'111')
+  console.log(chatItem, "111");
   chatStore.chatPrviewObj = {};
   if (chatItem.msgType === 13) {
     // 检查视频文件是否存在
@@ -604,12 +605,10 @@ const cardInfoFun = async (event, cardInfo) => {
       "
     >
       <div class="avatar">
-        <img
-          :src="chatItem.avatar || '../assets/images/mrPoto.png'"
-          alt=""
+        <AvatarImage
+          :src="chatItem.avatar"
           @mousedown="startLongPress(chatItem)"
           @mouseup="stopLongPress($event, chatItem.senderID, chatItem)"
-          @error="setDefaultAvatar"
         />
       </div>
       <div class="content">
@@ -1336,7 +1335,7 @@ const cardInfoFun = async (event, cardInfo) => {
                 "
                 :src="`file://${chatItem.quotedMsgInfo?.videoImageLocalUrl || chatItem.quotedMsgInfo?.videoImageUrl}`"
                 alt=""
-                style="width: 60px; height: 80px;flex-shrink: 0;"
+                style="width: 60px; height: 80px; flex-shrink: 0"
               />
               <div
                 class="playClass"
@@ -1373,7 +1372,7 @@ const cardInfoFun = async (event, cardInfo) => {
                     "
                     @click.stop="pauseFileVideo(chatItem.quotedMsgInfo)"
                   >
-                    <img src="../assets/images/pause.png" alt=""/>
+                    <img src="../assets/images/pause.png" alt="" />
                   </div>
                 </template>
               </el-progress>

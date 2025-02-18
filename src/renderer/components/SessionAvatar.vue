@@ -16,6 +16,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import defaultAvatar from '@/assets/images/mrPoto.png' 
 
 const props = defineProps({
   src: {
@@ -126,6 +127,8 @@ const handleImageError = () => {
     }, retryDelay);
   } else {
     imageLoaded.value = false;
+    currentSrc.value = defaultAvatar; // 清空错误的图片源
+    retryCount.value = 0; // 重置重试计数
   }
 };
 

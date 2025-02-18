@@ -3,13 +3,12 @@
     <img
       v-if="imageLoaded"
       :src="currentSrc"
-      :alt="alt"
       class="avatar-image"
       @error="handleImageError"
       @load="handleImageLoad"
     />
     <div v-else class="avatar-placeholder">
-      <el-icon class="placeholder-icon"><Avatar /></el-icon>
+      <img :src="defaultAvatar" alt="" class="default-avatar" />
     </div>
   </div>
 </template>
@@ -17,6 +16,7 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import { Avatar } from "@element-plus/icons-vue";
+import defaultAvatar from '@/assets/images/mrPoto.png' 
 
 const props = defineProps({
   src: {
@@ -32,8 +32,8 @@ const props = defineProps({
 const imageLoaded = ref(false);
 const currentSrc = ref("");
 const retryCount = ref(0);
-const maxRetries = 3;
-const retryDelay = 2000; // 2秒后重试
+const maxRetries = 2;
+const retryDelay = 1000; // 1秒后重试
 
 // 本地缓存key前缀
 const CACHE_PREFIX = "avatar_cache_";
@@ -118,7 +118,7 @@ const loadImage = async () => {
   }
 };
 
-// 处理图片加载错误
+// 修改处理图片加载错误的方法
 const handleImageError = () => {
   if (retryCount.value < maxRetries) {
     setTimeout(() => {
@@ -126,9 +126,12 @@ const handleImageError = () => {
       loadImage();
     }, retryDelay);
   } else {
-    imageLoaded.value = false;
+    currentSrc.value = defaultAvatar; // 使用导入的默认头像
+    imageLoaded.value = true; // 设置为 true 以显示默认头像
+    retryCount.value = 0; // 重置重试计数
   }
 };
+
 
 // 处理图片加载成功
 const handleImageLoad = () => {
@@ -144,7 +147,7 @@ onMounted(() => {
 .avatar-wrapper {
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  /* border-radius: 50%; */
   overflow: hidden;
   background-color: #f0f2f5;
 }
@@ -166,5 +169,9 @@ onMounted(() => {
 .placeholder-icon {
   font-size: 24px;
   color: #909399;
+}
+.default-avatar {
+  width: 100%;
+  height: 100%;
 }
 </style>
