@@ -183,6 +183,7 @@ const logout = () => {
   })
     .then((e) => {
       logoutFunction();
+      chatStore.setLastSelectedThirdID(0)
       setState({}, "selectedfriend");
     })
     .catch((e) => {
