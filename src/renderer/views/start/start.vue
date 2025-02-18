@@ -9,6 +9,7 @@ import {
   computed,
 } from "vue";
 import axios from "axios";
+const { ipcRenderer } = window.electron;
 import { useRouter } from "vue-router";
 import { setState, getState } from "@/store";
 import init from "@/common/utils/init";
@@ -384,6 +385,15 @@ const resgisInput = () => {
   signupUsername.value = signupUsername.value.replace(/[^0-9]/g, "");
 };
 onMounted(() => {});
+// 查看日志
+const viewClick = () => {
+  ipcRenderer.send('open-log-folder');
+};
+const version = ref("1.0.0");
+const getVersion = async () => {
+  version.value = await getState("appVersion");
+};
+getVersion();
 </script>
 <template>
   <div class="start" :class="{ 'show-login': showLogin }">
@@ -569,6 +579,10 @@ onMounted(() => {});
         </div>
       </template>
     </el-dialog>
+    <div class="footer">
+      <p class="version">私米 {{ version }}</p>
+      <p class="viewLog" @click="viewClick()">查看日志</p>
+    </div>
   </div>
 </template>
 <style lang="less">
@@ -589,6 +603,7 @@ onMounted(() => {});
   .privacy-policy {
     color: #3d8af5;
     cursor: pointer;
+    position: relative;
   }
   .vue-country-item.selected {
     background-color: #3d8af5;
@@ -800,5 +815,21 @@ input[type="number"]::-webkit-outer-spin-button {
 /* 对于 Firefox */
 input[type="number"] {
   -moz-appearance: textfield;
+}
+.footer{
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform:translate(-50%,0);
+  text-align: center;
+  color: #fff;
+  font-size: 14px;
+  .version{
+    margin-bottom: 10px;
+  }
+  .viewLog{
+    cursor: pointer;
+    font-size: 12px;
+  }
 }
 </style>
