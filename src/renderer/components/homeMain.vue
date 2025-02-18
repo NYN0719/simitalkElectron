@@ -234,7 +234,9 @@ const typeShow = ref(false); //群好友列表展开收缩状态
 const userInfoMsg = ref({});
 const groupDetails = ref(false); // 如果不在群主内展示只展示群主名称及删除群聊按钮
 const newGroupName = ref("");
+const showMoreLoading = ref(false)
 const showMore = async () => {
+  showMoreLoading.value = true // 显示加载中
   moredrawer.value = true;
   moredrawerObj.value = {
     userList: [],
@@ -285,6 +287,7 @@ const showMore = async () => {
       .then((groupInfoObj) => {
         if (groupInfoObj.resultCode == 200) {
           //如果在当前群主内
+          showMoreLoading.value = false
           moredrawerObj.value = groupInfoObj.content.groupInfo;
           groupDetails.value = false;
           setOrUpdateGroupUserAll({
@@ -301,6 +304,7 @@ const showMore = async () => {
         }
       })
       .catch((err) => {
+        showMoreLoading.value = false
         console.error(err);
       });
   } else if (nowSession.value.thirdType === 0) {
@@ -802,7 +806,7 @@ const handleDrop = async (event) => {
       :with-header="false"
       :before-close="handleClose"
     >
-      <div class="moredrawer" v-if="!groupDetails">
+      <div class="moredrawer" v-if="!groupDetails" v-loading="showMoreLoading">
         <div class="moredrawer-input">
           <el-input
             class="moredrawer-top-search"

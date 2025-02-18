@@ -49,28 +49,31 @@ const copy = async () => {
     chatItemObj.value.msgType === 11 ||
     chatItemObj.value.msgType === 25
   ) {
-    chatItemObj.value.msgContent = chatItemObj.value.msgContent.replace(
-      /<br\s*\/?>/gi,
-      "\n"
-    );
-    if (chatItemObj.value.msgType === 11) {
-      clipboard.writeText(
-        "群公告" + JSON.parse(chatItemObj.value.msgContent).groupNotice
-      );
-    } else if (chatItemObj.value.msgType === 25) {
-      const content = JSON.parse(chatItemObj.value.msgContent);
-      clipboard.writeText(content.text);
+    // 获取选中的文本
+    const selectedText = window.getSelection().toString();
+    
+    // 根据是否有选中文本决定复制内容
+    if (selectedText) {
+      clipboard.writeText(selectedText);
     } else {
-      clipboard.writeText(chatItemObj.value.msgContent);
+      chatItemObj.value.msgContent = chatItemObj.value.msgContent.replace(
+        /<br\s*\/?>/gi,
+        "\n"
+      );
+      if (chatItemObj.value.msgType === 11) {
+        clipboard.writeText(
+          "群公告" + JSON.parse(chatItemObj.value.msgContent).groupNotice
+        );
+      } else if (chatItemObj.value.msgType === 25) {
+        const content = JSON.parse(chatItemObj.value.msgContent);
+        clipboard.writeText(content.text);
+      } else {
+        clipboard.writeText(chatItemObj.value.msgContent);
+      }
     }
     $message.success("文字复制成功");
   } else if (chatItemObj.value.msgType === 1) {
-    // const filePath = chatItemObj.value.picOriginalURL.includes("http")
-    //   ? await downloadFile(chatItemObj.value.picOriginalURL)
-    //   : chatItemObj.value.picOriginalURL;
-    // clipboard.writeImage(filePath);
     copyImageFromPath(chatItemObj.value.localUrl);
-    // $message.success("图片复制成功");
   } else if (chatItemObj.value.msgType === 5) {
     $message.error("暂不支持复制文件");
   }
