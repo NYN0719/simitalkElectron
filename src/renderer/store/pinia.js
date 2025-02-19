@@ -41,6 +41,11 @@ export const useChatStore = defineStore('SimiTalk', () => {
   const callListArr = ref([]); // 存储艾特人的信息
   const chatPrviewObj = ref({}); // 预览消息的视频或者图片
   const lastSelectedThirdID = ref(null); //最后一次选中的会话id
+  // 合并消息查看
+  const hebingMsgData = ref({
+    show:false,
+    messages: []
+  })
 
   // Getters
   const unreadNumber = computed(() => {
@@ -306,6 +311,9 @@ export const useChatStore = defineStore('SimiTalk', () => {
   function setLastSelectedThirdID(val) {
     lastSelectedThirdID.value = val;
   }
+  function setHebingMsgData(data) {
+    hebingMsgData.value = data;
+  }
 
   return {
     // State
@@ -331,6 +339,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     lastSelectedThirdID,
     // Getters
     unreadNumber,
+    hebingMsgData,
     // Actions
     setSessionState,
     setSessionList,
@@ -358,6 +367,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     removeCallItem,
     clearCallListArr,
     setPrivewChat,
-    setLastSelectedThirdID
+    setLastSelectedThirdID,
+    setHebingMsgData
   };
 });

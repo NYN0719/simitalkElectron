@@ -19,7 +19,7 @@ async function handleHeBingMessage(msgItem) {
         msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
         msgTime: msgItem.msgTime,
         //文本消息内容
-        msgContent:JSON.stringify(msgItem.messageBody.messageContent) || msgItem.messageBody.messageContent
+        msgContent: msgItem.messageBody.messageContent
     }
     console.log('---msgData---', msgData)
 

@@ -9,6 +9,7 @@ import reportItem from "@/components/reportItem.vue"; // 举报
 import announcement from "@/components/announcement.vue"; // 群公告
 import groupFileList from "@/components/groupFileList.vue"; // 群文件
 import forwardSession from "@/components/forwardSession.vue"; // 转发
+import hebingMsg from '@/components/message/hebingMsg.vue'
 import editor from "@/components/editor.vue";
 import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
@@ -1053,6 +1054,7 @@ const handleDrop = async (event) => {
       v-model:forwardSessionShow="forwardSessionShow"
       :forwardSessionContent="forwardSessionContent"
     ></forwardSession>
+    <hebingMsg v-if="chatStore.hebingMsgData.show" />
   </div>
 </template>
 <style scoped lang="less">

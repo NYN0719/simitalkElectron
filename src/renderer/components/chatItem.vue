@@ -25,6 +25,7 @@ const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
 // const percentage = ref(0);
 import { useOnline } from "@vueuse/core";
+
 const online = useOnline();
 const colors = [
   { color: "#f56c6c", percentage: 25 },
@@ -545,27 +546,55 @@ const cardInfoFun = async (event, cardInfo) => {
     chatStore.setUserInfoCard(userInfoCardObj);
   }
 };
-// const messages = computed(() => {
-//   if (props.chatItem.msgType == 30 && props.chatItem.msgContent) {
-//     try {
-//       // 检查msgContent是否为字符串类型
-//       if (typeof props.chatItem.msgContent !== 'string') {
-//         return [];
-//       }
-//       const parsed = JSON.parse(props.chatItem.msgContent);
-//       // 检查解析结果是否为数组
-//       if (Array.isArray(parsed)) {
-//         return parsed;
-//       } else {
-//         console.warn('解析后的msgContent不是数组类型:', parsed);
-//         return []; // 返回空数组
-//       }
-//     } catch (error) {
-//       console.error("解析 msgContent 时出错:", error);
-//       return []; // 返回空数组
-//     }
-//   }
-// });
+const messages = computed(() => {
+  if (props.chatItem.msgType == 30 && props.chatItem.msgContent) {
+    try {
+      // 检查msgContent是否为字符串类型
+      if (typeof props.chatItem.msgContent !== 'string') {
+        return [];
+      }
+      const parsed = JSON.parse(props.chatItem.msgContent);
+      // 检查解析结果是否为数组
+      if (Array.isArray(parsed)) {
+        console.log(parsed,'1112222333')
+        return parsed;
+      } else {
+        console.warn('解析后的msgContent不是数组类型:', parsed);
+        return []; // 返回空数组
+      }
+    } catch (error) {
+      console.error("解析 msgContent 时出错:", error);
+      return []; // 返回空数组
+    }
+  }
+});
+const getMessageTypeText = (msgType) => {
+  switch (msgType) {
+    case 1:
+      return '[图片]';
+    case 2:
+      return '[语音]';
+    case 5:
+      return '[文件]';
+    case 6:
+      return '[名片]';
+    case 13:
+      return '[视频]';
+    case 69:
+      return '[文章]';
+    default:
+      return '暂不支持的消息类型';
+  }
+};
+const openHebingMsg = () => {
+  console.log('Opening hebing msg:', messages.value); // 添加调试日志
+  if (messages.value && messages.value.length > 0) {
+    chatStore.setHebingMsgData({
+      show: true,
+      messages: messages.value
+    });
+  }
+};
 </script>
 <template>
   <div class="chat-item-box" v-if="chatItem">
@@ -1154,26 +1183,27 @@ const cardInfoFun = async (event, cardInfo) => {
             >
               <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
             </div>
-            <div v-if="chatItem.msgType == 30">
+            <!-- <div v-if="chatItem.msgType == 30">
               暂不支持消息类型，请前往移动端查看
-            </div>
+            </div> -->
             <!-- 合并转发消息 -->
-            <!-- <div class="content-quote forward-message" v-if="chatItem.msgType == 30 && messages.length>0">
+            <div class="content-quote forward-message" v-if="chatItem.msgType == 30 && messages.length>0" @click="openHebingMsg">
               <div class="forward-header">
-                <span class="forward-title">哈哈哈的聊天记录</span>
+                <span class="forward-title">聊天记录</span>
               </div>
               <div class="forward-content">
                 <div class="forward-item" v-for="(msg, index) in messages.slice(0, 3)" :key="index" >
                   <div class="forward-info">
-                    <div class="forward-name">{{ msg.user.name }}：</div>
-                    <div class="forward-text">{{ msg.text }}</div>
+                    <div class="forward-name">{{ msg.user.userNick || msg.user.name }}：</div>
+                    <div class="forward-text" v-if="msg.messageType == 0 || msg.messageType == 25">{{ msg.text }}</div>
+                    <div class="forward-text" v-else>{{ getMessageTypeText(msg.messageType) }}</div>
                   </div>
                 </div>
               </div>
               <p class="forward-footer">聊天记录</p>
-            </div> -->
+            </div>
             <!-- 兼容之前的老数据 -->
-            <!-- <div v-if="chatItem.msgType == 30 && messages.length==0">暂不支持该消息，请前往移动端查看</div> -->
+            <div v-if="chatItem.msgType == 30 && messages.length==0">暂不支持该消息，请前往移动端查看</div>
             <!-- 引用消息 -->
             <div class="content-quote" v-if="chatItem.msgType === 25">
               <div class="content-text">
@@ -1183,6 +1213,7 @@ const cardInfoFun = async (event, cardInfo) => {
             </div>
           </div>
         </div>
+       
         <!-- 引用消息展示  -->
         <div v-if="chatItem.msgType === 25" class="qutedataObj">
           <!-- 文本 -->
@@ -1292,7 +1323,7 @@ const cardInfoFun = async (event, cardInfo) => {
           >
             <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
               {{
-                `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.name}： `
+                `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.userNick ||  parsedData.quoteData?.user.name}： `
               }}
             </div>
             <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">

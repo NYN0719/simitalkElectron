@@ -496,7 +496,7 @@ onBeforeUnmount(() => {
         >
           转发
         </li>
-        <li @click="quote" v-if="isMenuShow">引用</li>
+        <li @click="quote">引用</li>
         <li
           @click="saveFile"
           v-if="
