@@ -40,11 +40,13 @@ const updateFriendMarkName = async () => {
 const sendMsg = async (chartType, item) => {
   const thirdID = item.userId;
   const data = await getNowSessionItem(thirdID);
+  console.log(data,'11')
   let sessionItem = {};
-  if (data && data && data.length > 0) {
+  if (data && data.length > 0) {
     sessionItem = {
       ...data[0],
       isTop: 0,
+      sessionName: userInfoCardObj.value.userInfo.markName || data[0].sessionName || userInfoCardObj.value.userInfo.userNick,
       sessionTime: new Date().getTime(),
       unreadNum: 0,
     };
