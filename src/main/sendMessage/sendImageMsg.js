@@ -99,7 +99,7 @@ async function insertImageChat(data) {
       unreadNum: 0,
       show: 0
     }
-    updateSessionToTableAndNotifyRenderer(sessionItem)
+   await updateSessionToTableAndNotifyRenderer(sessionItem)
   } else if (data.chartType === 1) {
     const timestamp = new Date().getTime()
     const msgData = {
@@ -132,7 +132,7 @@ async function insertImageChat(data) {
       unreadNum: 0,
       show: 0
     }
-    updateSessionToTableAndNotifyRenderer(sessionItem)
+   await  updateSessionToTableAndNotifyRenderer(sessionItem)
   }
 }
 
@@ -183,7 +183,7 @@ async function updateImageChat(data) {
       unreadNum: 0,
       show: 0
     }
-    updateSessionToTableAndNotifyRenderer(sessionItem)
+   await updateSessionToTableAndNotifyRenderer(sessionItem)
   } else if (thirdType === 1) {
     await updateGroupChatToTable(thirdID, { ...other, msgTime: timestamp })
     updateDataChat({ thirdID, ...other, msgTime: timestamp })
@@ -200,7 +200,7 @@ async function updateImageChat(data) {
       unreadNum: 0,
       show: 0
     }
-    updateSessionToTableAndNotifyRenderer(sessionItem)
+   await updateSessionToTableAndNotifyRenderer(sessionItem)
   }
 }
 
