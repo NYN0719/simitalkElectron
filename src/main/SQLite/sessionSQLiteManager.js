@@ -78,7 +78,12 @@ export async function updateSessionToTable(sessionInfo) {
 
 
 export async function updateSessionToTable2(sessionInfo) {
-  await insertColumnToTable(createTableName(), "disturbSetting", "VARCHAR");
+  try {
+    await insertColumnToTable(createTableName(), "disturbSetting", "VARCHAR");
+  } catch (error) {
+    
+  }
+
   return updateDataToTable(createTableName(), sessionInfo, "thirdID", sessionInfo.thirdID)
 }
 
