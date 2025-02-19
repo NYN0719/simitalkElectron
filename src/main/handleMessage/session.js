@@ -134,7 +134,7 @@ async function notifyRendererSession() {
 async function updateSessionToTableAndNotifyRenderer(data) {
   try {
     await insertOrReplaceSessionToTable(data)
-    notifyRendererSession()
+    await notifyRendererSession()
   } catch (error) {
     console.error('updateSessionToTableAndNotifyRenderer error', error)
   }
