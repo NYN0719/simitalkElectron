@@ -17,7 +17,7 @@ import fs from 'fs'
 import path from 'path'; // 确保引入 path 模块
 import { app } from 'electron';
 import { updateFileToChatOrGroup } from "../sendMessage/sendFileMsg"
-
+import { fileSliceDownloaderMap } from '../ipcMain/ipcMainFile'
 
 const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 5; // 默认切片大小为 1MB
 const MAX_RETRIES = 3; // 最大重试次数
@@ -205,9 +205,9 @@ export default class FileSliceDownloader extends EventEmitter {
         writeStream.end(); // 结束写入
         writeStream.on('finish', async () => {
             console.log(`文件下载完成: ${finalFilePath}`);
-            const { msgType } = this.fileData
+            const { msgType, clientMsgID } = this.fileData
             if (msgType == 5 || msgType == 13) {
-                let { thirdID, thirdType, msgContent, clientMsgID } = this.fileData;
+                let { thirdID, thirdType, msgContent } = this.fileData;
                 msgContent = JSON.parse(msgContent)
                 // 继续下载
                 msgContent.localUrl = finalFilePath;
@@ -222,6 +222,10 @@ export default class FileSliceDownloader extends EventEmitter {
 
             }
             this.cleanUp(); // 清理临时文件
+            // 从Map中删除下载器实例
+            if (fileSliceDownloaderMap.has(clientMsgID)) {
+                fileSliceDownloaderMap.delete(clientMsgID);
+            }
             this.emit('uploadSuccess', finalFilePath);
         });
     }

@@ -106,6 +106,7 @@ export async function modifyChatItem(item, nowSession) {
       if (item.msgType === 5 || item.msgType === 13) {
         const { clientMsgID } = item;
         const { fileState, isUpload } = parsedContent;
+        console.log('---fileState---',fileState)
         if (fileState == 0 && isUpload) {
           if (!fileSliceUploaderMap.get(clientMsgID)) {
             parsedContent.fileState = 2;

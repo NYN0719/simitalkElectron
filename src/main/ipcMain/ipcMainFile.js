@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-11-26 17:53:31
- * @LastEditTime: 2025-02-13 15:51:57
+ * @LastEditTime: 2025-02-19 10:40:34
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
@@ -68,7 +68,18 @@ ipcMain.on(`start-upload-file`, async (event, arg) => {
   fileData = JSON.parse(fileData)
   const fileSliceUploader = new FileSliceUploader(filePath)
   fileSliceUploaderMap.set(clientMsgID, fileSliceUploader)
-  fileSliceUploader.start({ fileData, fileName })
+  fileSliceUploader.start({ fileData, fileName }).then(() => {
+    // 上传成功后删除实例
+    if (fileSliceUploaderMap.has(clientMsgID)) {
+      fileSliceUploaderMap.delete(clientMsgID);
+    }
+  }).catch(error => {
+    console.error('文件上传失败:', error);
+    // 上传失败也需要清理实例
+    if (fileSliceUploaderMap.has(clientMsgID)) {
+      fileSliceUploaderMap.delete(clientMsgID);
+    }
+  })
 })
 
 /**
@@ -156,7 +167,18 @@ ipcMain.on('start-down-flie', (event, arg) => {
   } else {
     const fileSliceDownloader = new FileSliceDownloader(arg);
     fileSliceDownloaderMap.set(clientMsgID, fileSliceDownloader);
-    fileSliceDownloader.downloadFile(arg);
+    fileSliceDownloader.downloadFile(arg).then(() => {
+      // 下载成功后删除实例
+      if (fileSliceDownloaderMap.has(clientMsgID)) {
+        fileSliceDownloaderMap.delete(clientMsgID);
+      }
+    }).catch(error => {
+      console.error('文件下载失败:', error);
+      // 下载失败也需要清理实例
+      if (fileSliceDownloaderMap.has(clientMsgID)) {
+        fileSliceDownloaderMap.delete(clientMsgID);
+      }
+    });
   }
 })
 
