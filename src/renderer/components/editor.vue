@@ -167,41 +167,19 @@ watch(
       }
 
       const content = editor.innerText || "";
+      const selection = window.getSelection();
+      const range = selection.getRangeAt(0);
       const insertContent = lastUserNick + " ";
-
-      // 计算插入位置
-      const lines = content.split("\n");
-      let insertPosition = 0;
-      const targetLine = Math.min(lastLineCursor.value, lines.length);
-
-      for (let i = 0; i < targetLine; i++) {
-        insertPosition += lines[i].length + 1;
-      }
-
-      // 更新内容
-      const newContent =
-        content.slice(0, insertPosition) +
-        insertContent +
-        content.slice(insertPosition);
-
-      editor.innerHTML = newContent.replace(/\n/g, "<br>");
-
-      // 确保DOM更新后设置光标
-      setTimeout(() => {
-        const finalPosition = insertPosition + insertContent.length;
-        setCursorPosition(editor, finalPosition);
-
-        // 调试信息
-        if (process.env.NODE_ENV === "development") {
-          console.log({
-            targetLine: lastLineCursor.value,
-            insertPosition,
-            finalPosition,
-            content: newContent,
-          });
-        }
-      }, 0);
-
+      
+      // 创建文本节点并插入
+      const textNode = document.createTextNode(insertContent);
+      range.insertNode(textNode);
+      
+      // 更新光标位置到插入内容后
+      range.setStartAfter(textNode);
+      range.setEndAfter(textNode);
+      selection.removeAllRanges();
+      selection.addRange(range);
       isInserting = false;
     }
   }
