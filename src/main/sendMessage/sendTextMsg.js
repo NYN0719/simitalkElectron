@@ -84,7 +84,7 @@ async function sendTextMsg(data) {
       disturbSetting: data.disturbSetting,
     };
     // 更新会话列表
-    updateSessionToTableAndNotifyRenderer(sessionItem);
+   await updateSessionToTableAndNotifyRenderer(sessionItem);
   } else if (data.chartType === 1) {
     await createGroupChatTable(data.targetID);
     const timestamp = new Date().getTime();
@@ -155,11 +155,11 @@ async function sendTextMsg(data) {
       show: 0,
       disturbSetting: data.disturbSetting,
     };
-    updateSessionToTableAndNotifyRenderer(sessionItem);
+   await updateSessionToTableAndNotifyRenderer(sessionItem);
   }
 }
 
-function updateChartSession(data) {
+async function updateChartSession(data) {
   const timestamp = new Date().getTime();
   const sessionItem = {
     thirdID: data.targetID,
@@ -188,7 +188,7 @@ function updateChartSession(data) {
     sessionItem.sessionName = group.groupName;
   }
 
-  updateSessionToTableAndNotifyRenderer(sessionItem);
+  await updateSessionToTableAndNotifyRenderer(sessionItem);
 }
 
 // 插入单人

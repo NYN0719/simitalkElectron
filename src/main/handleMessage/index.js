@@ -26,7 +26,7 @@ import handleChangeChatGroupName from './handleChangeChatGroupName.js'
  * @param {Array} unreadList 一个包含好友未读消息信息的数组。每个元素都包含一个 friendUserId 和一个 chartList。
  *                           friendUserId 用于标识好友的用户ID，chartList 是该好友的未读消息列表。
  */
-async function handleFirendMessage(unreadList) {
+async function handleFirendMessage(unreadList,isHistory) {
   if (!unreadList && unreadList.length == 0) {
     return
   }
@@ -58,8 +58,7 @@ async function handleFirendMessage(unreadList) {
       if (!item.isSelf) {
         item.userId = item.friendUserId
       }
-
-      return identifyMessageType(item)
+      return identifyMessageType(item,isHistory)
     })
     await Promise.all(promises)
     await unreadSetSession(element.chartList)

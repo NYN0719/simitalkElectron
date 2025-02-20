@@ -553,10 +553,9 @@ const messages = computed(() => {
       if (typeof props.chatItem.msgContent !== 'string') {
         return [];
       }
-      const parsed = JSON.parse(props.chatItem.msgContent);
+      const parsed = JSON.parse(props.chatItem.msgContent) || [];
       // 检查解析结果是否为数组
       if (Array.isArray(parsed)) {
-        console.log(parsed,'1112222333')
         return parsed;
       } else {
         console.warn('解析后的msgContent不是数组类型:', parsed);
@@ -684,7 +683,7 @@ const openHebingMsg = () => {
                 (chatItem.msgType === 6 ||
                   chatItem.msgType === 69 ||
                   chatItem.msgType === 1 ||
-                  chatItem.msgType == 13)
+                  chatItem.msgType == 13 || chatItem.msgType == 30)
                   ? '#fff'
                   : '',
             }"
@@ -1183,11 +1182,11 @@ const openHebingMsg = () => {
             >
               <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
             </div>
-            <!-- <div v-if="chatItem.msgType == 30">
+            <div v-if="chatItem.msgType == 30">
               暂不支持消息类型，请前往移动端查看
-            </div> -->
+            </div>
             <!-- 合并转发消息 -->
-            <div class="content-quote forward-message" v-if="chatItem.msgType == 30 && messages.length>0" @click="openHebingMsg">
+            <!-- <div class="content-quote forward-message" v-if="chatItem.msgType == 30 && messages.length>0" @click="openHebingMsg">
               <div class="forward-header">
                 <span class="forward-title">聊天记录</span>
               </div>
@@ -1201,9 +1200,9 @@ const openHebingMsg = () => {
                 </div>
               </div>
               <p class="forward-footer">聊天记录</p>
-            </div>
+            </div> -->
             <!-- 兼容之前的老数据 -->
-            <div v-if="chatItem.msgType == 30 && messages.length==0">暂不支持该消息，请前往移动端查看</div>
+            <!-- <div v-if="chatItem.msgType == 30 && messages.length==0">暂不支持该消息，请前往移动端查看</div> -->
             <!-- 引用消息 -->
             <div class="content-quote" v-if="chatItem.msgType === 25">
               <div class="content-text">

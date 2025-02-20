@@ -93,7 +93,7 @@ async function insertFileChat(data) {
       unreadNum: 0,
       show: 0,
     };
-    updateSessionToTableAndNotifyRenderer(sessionItem);
+   await updateSessionToTableAndNotifyRenderer(sessionItem);
   } else if (data.chartType === 1) {
     try {
       await insertOrReplaceGroupChatToTable(
@@ -120,7 +120,7 @@ async function insertFileChat(data) {
       unreadNum: 0,
       show: 0,
     };
-    updateSessionToTableAndNotifyRenderer(sessionItem);
+   await updateSessionToTableAndNotifyRenderer(sessionItem);
   }
 }
 

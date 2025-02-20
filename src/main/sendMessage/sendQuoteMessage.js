@@ -134,7 +134,7 @@ async function sendQuoteMessage(data) {
     //     }
     // }
     // 更新会话列表
-    updateSessionToTableAndNotifyRenderer(sessionItemData)
+   await updateSessionToTableAndNotifyRenderer(sessionItemData)
 }
 
 

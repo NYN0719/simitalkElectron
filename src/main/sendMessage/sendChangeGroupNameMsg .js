@@ -62,7 +62,7 @@ export default async function sendChangeGroupNameMsg(data) {
     show: 0,
     disturbSetting: data.disturbSetting
   }
-  updateSessionToTableAndNotifyRenderer(sessionItem)
+ await updateSessionToTableAndNotifyRenderer(sessionItem)
 }
 
 

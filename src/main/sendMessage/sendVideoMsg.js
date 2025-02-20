@@ -64,7 +64,7 @@ export async function insertVideoToChatOrGroup(data) {
             unreadNum: 0,
             show: 0,
         };
-        updateSessionToTableAndNotifyRenderer(sessionItem);
+       await updateSessionToTableAndNotifyRenderer(sessionItem);
     } else if (chartType === 1) {
         try {
             await insertOrReplaceGroupChatToTable(
@@ -91,7 +91,7 @@ export async function insertVideoToChatOrGroup(data) {
             unreadNum: 0,
             show: 0,
         };
-        updateSessionToTableAndNotifyRenderer(sessionItem);
+        await updateSessionToTableAndNotifyRenderer(sessionItem);
     }
 }
 export async function sendVideoMsg(data) {

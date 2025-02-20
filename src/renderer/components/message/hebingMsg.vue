@@ -2,26 +2,41 @@
   <el-dialog
     v-model="dialogVisible"
     title="聊天记录"
-    width="600px"
+    width="750px"
     :close-on-click-modal="false"
     :show-close="true"
     center
     destroy-on-close
     class="hebing-dialog"
-    style="border-radius: 9px;"
+    style="border-radius: 9px;background: #F3F3F3;"
   >
     <div class="hebing-messages">
       <div v-for="(msg, index) in messages" :key="index" class="message-item">
-        <div class="message-header">
-          <span class="user-name">{{ msg.user.userNick || msg.user.name }}</span>
+        <div class="message-header-left" v-if="!isSameUserAsPrevious(index)">
+          <img :src="msg.user.avatar" alt="" class="message-header-left_img" />
         </div>
-        <div class="message-content">
-          <template v-if="msg.messageType === 0 || msg.messageType === 25">
-            {{ msg.text }}
-          </template>
-          <template v-else>
-            {{ getMessageTypeText(msg.messageType) }}
-          </template>
+        <div class="message-header-left-placeholder" v-else></div>
+        <div class="message-header-right">
+          <div class="message-header-right_top">
+            <div class="user-name">
+              {{ msg.user.userNick || msg.user.name }}
+            </div>
+            <div class="user-time">{{  formatTimestamp(msg.createdAt) }}</div>
+          </div>
+          <div class="message-header-right_bot">
+            <!-- 文本 -->
+            <textHebingMsg :msg="msg" v-if="msg.messageType == 0"/> 
+            <!-- 图片 -->
+            <imgHebingMsg :msg="msg" v-if="msg.messageType == 1" />
+            <!-- 视频 -->
+            <videoHebingMsg :msg="msg" v-if="msg.messageType == 13" />
+            <!-- 语音 -->
+            <voiceHebingMsg :msg="msg" v-if="msg.messageType == 2"/>
+            <!-- 文件 -->
+             <fileHebingMsg :msg="msg" v-if="msg.messageType == 5" />
+             <!-- 名片 -->
+             <!-- <cardHebingMsg :msg="msg" v-if="msg.messageType == 6" /> -->
+          </div>
         </div>
       </div>
     </div>
@@ -33,21 +48,40 @@ import { ref, computed, watch } from "vue";
 import { useChatStore } from "@/store/pinia";
 const dialogVisible = ref(true);
 const chatStore = useChatStore();
+import { formatTimestamp } from "@/common/utils";
+import textHebingMsg from './textHebingMsg.vue'
+import imgHebingMsg from './imgHebingMsg.vue'
+import videoHebingMsg from './videoHebingMsg.vue'
+import voiceHebingMsg from './voiceHebingMsg.vue'
+import fileHebingMsg from './fileHebingMsg.vue'
+import cardHebingMsg from './cardHebingMsg.vue'
+
+
+
+// 判断是否是同一用户的连续消息
+const isSameUserAsPrevious = (currentIndex) => {
+  if (currentIndex === 0) return false;
+  const currentMsg = messages.value[currentIndex];
+  const previousMsg = messages.value[currentIndex - 1];
+  return currentMsg.user.name === previousMsg.user.name;
+};
 
 // 监听 store 中的显示状态
 watch(
   () => chatStore.hebingMsgData.show,
   (newVal) => {
-    console.log("Dialog visibility changed:", newVal); // 添加调试日志
+    console.log("Dialog visibility changed:", newVal);
     dialogVisible.value = newVal;
   },
   { immediate: true }
 );
+
 watch(dialogVisible, (newVal) => {
   if (!newVal) {
     handleClose();
   }
 });
+
 const messages = computed(() => chatStore.hebingMsgData.messages || []);
 
 const handleClose = () => {
@@ -93,12 +127,13 @@ const getMessageTypeText = (msgType) => {
 }
 
 .hebing-messages {
-  max-height: 400px;
+  max-height: 600px;
   overflow-y: auto;
-  padding: 16px 20px;
+  padding: 0 20px;
 
   .message-item {
     padding: 8px 0;
+    display: flex;
 
     .message-header {
       margin-bottom: 4px;
@@ -117,5 +152,35 @@ const getMessageTypeText = (msgType) => {
       margin: 0;
     }
   }
+}
+.message-header-left {
+  width: 40px;
+  height: 40px;
+  margin-right: 10px;
+  flex-shrink: 0;
+  img {
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+  }
+}
+.message-header-left-placeholder {
+  width: 40px;
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+.message-header-right {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  border-bottom: 1px #E7E7E7 solid;
+}
+.message-header-right_top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 400;
+  font-size: 14px;
+  color: #aaaaaa;
 }
 </style>
