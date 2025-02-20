@@ -8,6 +8,7 @@
     center
     destroy-on-close
     class="hebing-dialog"
+    style="border-radius: 9px;"
   >
     <div class="hebing-messages">
       <div v-for="(msg, index) in messages" :key="index" class="message-item">
@@ -80,7 +81,6 @@ const getMessageTypeText = (msgType) => {
     margin: 0;
     padding: 15px 20px;
     border-bottom: 1px solid #eee;
-    border-radius: 18px;
     .el-dialog__title {
       font-size: 16px;
       font-weight: 500;
