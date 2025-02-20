@@ -212,7 +212,7 @@ async function insertPersonChart(data) {
       data.targetID,
       msgData
     );
-    pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
+   await pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
   } catch (error) {
     console.error('insertPersonChart insertChatToTable error', error)
   }
@@ -242,7 +242,7 @@ async function insertGroupChat(data) {
       data.targetID,
       msgData
     );
-    pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
+   await pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
   } catch (error) {
     console.error('insertGroupChat insertGroupChatToTable error', error)
   }

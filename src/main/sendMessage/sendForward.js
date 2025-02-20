@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-10-15 15:43:41
- * @LastEditTime: 2025-01-08 16:24:02
+ * @LastEditTime: 2025-02-20 16:37:46
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendForward.js
@@ -19,7 +19,7 @@ async function sendForward(data) {
         for (let i = 0; i < value.length; i++) {
             if (value[i].messageType === 0) {
                 await insertChart(value[i]);
-                updateChartSession(value[i])
+               await updateChartSession(value[i])
                 value[i] = getTextMsg(value[i])
             } else if (value[i].messageType === 1) {
                 const data = JSON.parse(JSON.stringify(value[i]))
