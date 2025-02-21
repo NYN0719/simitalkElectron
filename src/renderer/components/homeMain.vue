@@ -174,7 +174,6 @@ const sessionGG = async (nowSession) => {
         // 获取群公告列表
         groupDetail.value = groupInfo.content.groupInfo;
         groupDetail.value.groupType = true;
-
         useAsyncData("getGroupNotice", reData)
           .then((getGroupNotice) => {
             groupLog.value = getGroupNotice.content?.data;
@@ -247,8 +246,9 @@ const showMore = async () => {
   };
 
   searchGroupName.value = ""; // 清空筛选条件的值
-
-  const userInfo = await getUserInfo();
+  console.log(nowSession.value);
+  nowSession.value.disturbSetting = Number(nowSession.value.disturbSetting)
+  const userInfo = await getUserInfo()
   userInfoMsg.value = userInfo;
   // 先判断群聊还是单聊，然后根据thirdID从store中获取fiendList或者groupList信息
   if (nowSession.value.thirdType === 1) {
@@ -311,44 +311,45 @@ const showMore = async () => {
   } else if (nowSession.value.thirdType === 0) {
     showMoreLoading.value = false; // 显示加载中
     moredrawerObj.value.isTopChat = nowSession.value.isTop == 1 ? true : false;
-    moredrawerObj.value.disturbSetting =
-      nowSession.value.disturbSetting == 1 ? true : false;
+    // moredrawerObj.value.disturbSetting =
+    //   nowSession.value.disturbSetting == 1 ? true : false;
     groupDetails.value = false;
   }
   eventBus.callB = true;
 };
 
 const changeGroupUserSetting = async () => {
-  if (nowSession.value.thirdType == 0) {
+  // if (nowSession.value.thirdType == 0) {
     // 私聊
+    console.log(nowSession.value)
     nowSession.value.isTop = moredrawerObj.value.isTopChat ? 1 : 0;
-    nowSession.value.disturbSetting = moredrawerObj.value.disturbSetting
-      ? 1
-      : 0;
+    nowSession.value.disturbSetting = nowSession.value.disturbSetting == 1
+      ? 0
+      : 1;
     nowSession.value.unreadNum = 0;
     changeSessionTableDist(nowSession.value);
     // chatStore.setNowSession(nowSession.value);
     updateSessionobj(nowSession.value);
     return;
-  }
-  const userInfo = await getUserInfo();
-  const reData = {
-    userId: userInfo.id,
-    groupId: nowSession.value.thirdID,
-    disturbSetting: moredrawerObj.value.disturbSetting ? 1 : 0,
-    isTopChat: moredrawerObj.value.isTopChat ? 1 : 0,
-    isShowCard: 1,
-  };
-  await useAsyncData("groupUpdateUserSetting", reData).then(async (res) => {
-    nowSession.value.isTop = moredrawerObj.value.isTopChat ? 1 : 0;
-    nowSession.value.disturbSetting = moredrawerObj.value.disturbSetting
-      ? 1
-      : 0;
-    nowSession.value.unreadNum = 0;
-    changeSessionTableDist(nowSession.value);
-    // chatStore.setNowSession(nowSession.value);
-    updateSessionobj(nowSession.value);
-  });
+  // }
+  // const userInfo = await getUserInfo();
+  // const reData = {
+  //   userId: userInfo.id,
+  //   groupId: nowSession.value.thirdID,
+  //   disturbSetting: moredrawerObj.value.disturbSetting ? 1 : 0,
+  //   isTopChat: moredrawerObj.value.isTopChat ? 1 : 0,
+  //   isShowCard: 1,
+  // };
+  // await useAsyncData("groupUpdateUserSetting", reData).then(async (res) => {
+  //   nowSession.value.isTop = moredrawerObj.value.isTopChat ? 1 : 0;
+  //   nowSession.value.disturbSetting = moredrawerObj.value.disturbSetting
+  //     ? 1
+  //     : 0;
+  //   nowSession.value.unreadNum = 0;
+  //   changeSessionTableDist(nowSession.value);
+  //   // chatStore.setNowSession(nowSession.value);
+  //   updateSessionobj(nowSession.value);
+  // });
 };
 const changeGroupSetting = async () => {
   const userInfo = await getUserInfo();
@@ -975,7 +976,7 @@ const handleDrop = async (event) => {
                 <p class="top-box-title">消息免打扰</p>
               </div>
               <el-switch
-                v-model="moredrawerObj.disturbSetting"
+                :model-value="nowSession.disturbSetting === 1"
                 style="--el-switch-on-color: #13ce66"
                 @change="changeGroupUserSetting"
               />
