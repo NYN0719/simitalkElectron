@@ -1,7 +1,7 @@
 <template>
   <div class="textMsg">
     <!-- <video :src="msg.video"></video> -->
-     <img :src="msg.videoImage" alt="">
+     <img :src="`file://${msg.videoImageLocalUrl}`" alt="" class="textMsgImg">
   </div>
 </template>
 <script setup>
@@ -11,7 +11,6 @@ const props = defineProps({
     type: Object,
   },
 });
-console.log(props.msg, "111");
 </script>
 <style scoped lang="less">
 .textMsg {
@@ -21,6 +20,11 @@ console.log(props.msg, "111");
   color: #333;
   line-height: 1.5;
   word-break: break-all;
+}
+.textMsgImg{
+  width: 110px;
+  max-height: 180px;
+  height: auto;
 }
 video {
   // width: 100%;

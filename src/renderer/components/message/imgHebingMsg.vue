@@ -1,6 +1,6 @@
 <template>
   <div class="ImgMsg">
-    <img :src="defaultAvatar" alt="" />
+    <img :src="imgSrc" alt="" />
   </div>
 </template>
 
@@ -12,6 +12,10 @@ const props = defineProps({
     type: Object,
   },
 });
+const imgSrc = computed(() => {
+  return props.msg.localUrl ? `file://${props.msg.localUrl}` : defaultAvatar;
+});
+console.log(props.msg);
 </script>
 <style scoped lang="less">
 .ImgMsg {

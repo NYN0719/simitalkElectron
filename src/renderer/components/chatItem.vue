@@ -665,7 +665,7 @@ const openHebingMsg = () => {
               <WarnComponent :chatItem="chatItem" />
             </div>
           </div>
-          <div class="content-nick" v-if="chatItem.msgBelong !== 0">
+          <div class="content-nick" v-if="chatItem.msgBelong !== 0 && nowSession.thirdType ==1 ">
             <!-- <span v-if="nowSession.thirdType == 1 && chatItem.userName" class="userCid" :style="{
                   color:chatItem.isDeputyGroupMaster == 0 
                     ? '#07C160'
@@ -1643,6 +1643,7 @@ pre {
         overflow: hidden;
         display: inline-block;
         max-width: 100%;
+        margin-top: 6px;
         // width: 100%;
         // position: relative;
 

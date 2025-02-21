@@ -4,6 +4,8 @@ import { aesDecrypt } from "../utils";
 import { handleReadCallback } from "../socket/readCallback";
 import { getState } from "../ele-store";
 import { pushDataChat } from "../ipcMain/ipcMainChat";
+import FileDownloader from "../file/fileDown";
+import path from 'path'
 
 async function handleHeBingMessage(msgItem, isHistory) {
   if (isHistory) {
@@ -11,10 +13,48 @@ async function handleHeBingMessage(msgItem, isHistory) {
       msgItem.messageBody.messageContent
     );
   }
+
   const global = await getState();
   const senderID = Number(
     msgItem.userId || msgItem.sendUserId || msgItem.friendUserId
   );
+  let messageList = JSON.parse(msgItem.messageBody.messageContent);
+  if (messageList.length > 0) {
+    // 使用 Promise.all 等待所有下载完成
+    await Promise.all(
+      messageList.map(async (item) => {
+        // 下载图片
+        if (item.messageType == 1) {
+          const fileSliceDownloader = new FileDownloader({
+            fileName: `${item._id}.${item.picSuffix}`,
+            fileUrl: item.image,
+          });
+          try {
+            const res = await fileSliceDownloader.downloadFile();
+            item.localUrl = res;
+          } catch (error) {
+            console.error("Download file error:", error);
+          }
+        }
+        // 下载视频
+        if (item.messageType == 13) {
+          const parsedUrl = new URL(item.videoImage);
+          const fileNameWithExt = path.basename(parsedUrl.pathname);
+          const fileSliceDownloader = new FileDownloader({
+            fileName: `${fileNameWithExt}`,
+            fileUrl: item.videoImage,
+          });
+          try {
+            const res = await fileSliceDownloader.downloadFile();
+            console.log("视频封面下载结果:", res);
+            item.videoImageLocalUrl = res;
+          } catch (error) {
+            console.error("视频封面下载错误:", error);
+          }
+        }
+      })
+    );
+  }
   let msgData = {
     clientMsgID: msgItem.messageBody.clientMessageId,
     serverMsgID: msgItem.messageBody.messageId,
@@ -24,9 +64,8 @@ async function handleHeBingMessage(msgItem, isHistory) {
     msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
     msgTime: msgItem.msgTime,
     //文本消息内容
-    msgContent: msgItem.messageBody.messageContent,
+    msgContent: JSON.stringify(messageList),
   };
-  console.log("---msgData---", msgData);
 
   if (msgItem.chartType === 0) {
     //chartType=0 私聊
