@@ -449,7 +449,6 @@ const videoQutoItem = computed(() => {
 });
 // 预览图片、视频
 const prviewChat = async (chatItem) => {
-  console.log(chatItem, "111");
   chatStore.chatPrviewObj = {};
   if (chatItem.msgType === 13) {
     // 检查视频文件是否存在
@@ -586,7 +585,6 @@ const getMessageTypeText = (msgType) => {
   }
 };
 const openHebingMsg = () => {
-  console.log('Opening hebing msg:', messages.value); // 添加调试日志
   if (messages.value && messages.value.length > 0) {
     chatStore.setHebingMsgData({
       show: true,

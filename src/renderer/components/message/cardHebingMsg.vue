@@ -10,7 +10,6 @@ const props = defineProps({
     type: Object,
   },
 });
-console.log(props.msg,'111');
 </script>
 <style scoped lang="less">
 .textMsg {

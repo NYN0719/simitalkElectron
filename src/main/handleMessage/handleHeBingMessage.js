@@ -46,7 +46,6 @@ async function handleHeBingMessage(msgItem, isHistory) {
           });
           try {
             const res = await fileSliceDownloader.downloadFile();
-            console.log("视频封面下载结果:", res);
             item.videoImageLocalUrl = res;
           } catch (error) {
             console.error("视频封面下载错误:", error);

@@ -85,7 +85,6 @@ async function sendQuoteMessage(data) {
         // session
         const friendList = store.get(`fiendList`)
         const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.targetID) || null;
-        console.log(friend,'1111')
         const friendInfo = {
             sessionPic: friend.userHeadUrl,
             sessionName: friend.markName || friend.userNick,

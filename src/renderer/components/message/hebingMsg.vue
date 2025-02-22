@@ -70,7 +70,6 @@ const isSameUserAsPrevious = (currentIndex) => {
 watch(
   () => chatStore.hebingMsgData.show,
   (newVal) => {
-    console.log("Dialog visibility changed:", newVal);
     dialogVisible.value = newVal;
   },
   { immediate: true }

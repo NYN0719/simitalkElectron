@@ -65,7 +65,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
   }
 
   function setSessionList(list) {
-    console.log('setSessionList list');
     list.forEach((ele) => {
       if (ele.sessionContent) {
         ele.sessionContent = ele.sessionContent
@@ -127,7 +126,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
           eventBus.emit("scrollToBottom");
         }
       }
-      console.log('list',list)
       return list;
     }
   }
@@ -140,7 +138,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
   }
 
   function pushDataChat(data) {
-    console.log("pinia pushDataChat", JSON.stringify(data));
     const { thirdID, msgData, isSelf } = data;
     if (nowSession.value.thirdID === thirdID) {
       chatList.value.push(msgData);
@@ -192,7 +189,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
   }
 
   function deleteDataChat(data) {
-    console.log("pinia deleteDataChat", data);
     const { thirdID, clientMsgID } = data;
     if (nowSession.value.thirdID === thirdID) {
       chatList.value = chatList.value.filter(
@@ -269,7 +265,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
   }
 
   function setQuoteContent(msg) {
-    console.log(msg, '1111');
     quoteContent.value = {};
     if (msg.msgContent && msg.msgContent) {
       msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");

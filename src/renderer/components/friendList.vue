@@ -200,7 +200,6 @@ const truncateToValidLength = (str, maxLength) => {
 };
 //修改备注
 const toggleMarkNameInput = async (event) => {
-  console.log(event);
   inputMarkName.value = true;
 };
 //更新好友备注
@@ -252,7 +251,6 @@ const voiceCall = async (type) => {
     role: 1,
   };
   const shengWangGetTokenObj = await shengWangGetToken(reData);
-  console.log("shengWangGetTokenObj==>", shengWangGetTokenObj);
   if (shengWangGetTokenObj.code === "200") {
     const data = {
       token: shengWangGetTokenObj.token,

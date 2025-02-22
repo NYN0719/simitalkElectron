@@ -15,7 +15,6 @@ const props = defineProps({
 const imgSrc = computed(() => {
   return props.msg.localUrl ? `file://${props.msg.localUrl}` : defaultAvatar;
 });
-console.log(props.msg);
 </script>
 <style scoped lang="less">
 .ImgMsg {

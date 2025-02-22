@@ -386,9 +386,7 @@ const sendContent = async (nowSession) => {
         editor.value.focus();
 
         if (quoteObj.value.clientMsgID) {
-          console.log("1");
           // 发送引用消息
-          console.log("messages[i]", messages[i]);
           sendQuoteMessage(nowSession, messages[i], {
             callIdList: chatStore.callListArr.map((item) => item.userId),
             callNameList: chatStore.callListArr.map((item) => item.userNick),
