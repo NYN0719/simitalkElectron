@@ -246,7 +246,6 @@ const showMore = async () => {
   };
 
   searchGroupName.value = ""; // 清空筛选条件的值
-  console.log(nowSession.value);
   nowSession.value.disturbSetting = Number(nowSession.value.disturbSetting)
   const userInfo = await getUserInfo()
   userInfoMsg.value = userInfo;
@@ -318,14 +317,18 @@ const showMore = async () => {
   eventBus.callB = true;
 };
 
-const changeGroupUserSetting = async () => {
+const changeGroupUserSetting = async (num) => {
   // if (nowSession.value.thirdType == 0) {
     // 私聊
-    console.log(nowSession.value)
-    nowSession.value.isTop = moredrawerObj.value.isTopChat ? 1 : 0;
-    nowSession.value.disturbSetting = nowSession.value.disturbSetting == 1
+    if(num ==1){
+      // 置顶聊天
+      nowSession.value.isTop = moredrawerObj.value.isTopChat ? 1 : 0;
+    }else{
+      // 消息免打扰
+      nowSession.value.disturbSetting = nowSession.value.disturbSetting == 1
       ? 0
       : 1;
+    }
     nowSession.value.unreadNum = 0;
     changeSessionTableDist(nowSession.value);
     // chatStore.setNowSession(nowSession.value);
@@ -626,7 +629,6 @@ const delSession = async () => {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
   }).then(() => {
-    console.log(nowSession.value);
     deleteSessionGroud(nowSession.value);
     moredrawer.value = false;
     nowSession.value.ID = "";
@@ -645,7 +647,6 @@ const deleteGrounp = () => {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
   }).then(() => {
-    console.log(nowSession.value);
     deleteSessionGroud(nowSession.value);
     moredrawer.value = false;
     nowSession.value.ID = "";
@@ -681,7 +682,6 @@ const changFileValue = ref({});
 const editorRef = ref(null);
 const handleDrop = async (event) => {
   const files = event.dataTransfer.files;
-  console.log("files", files);
   if (files.length > 0) {
     if (files[0].size > 1000 * 1024 * 1024) {
       ElMessage({
@@ -699,8 +699,6 @@ const handleDrop = async (event) => {
       return;
     }
     // copyFileToDownloads 调用
-    console.log("files[0]", files[0].path);
-
     const data = await window.api.copyFileToDownloads(files[0].path);
     // // 设置文件并显示弹出层
     changFileValue.value = {
@@ -968,7 +966,7 @@ const handleDrop = async (event) => {
               <el-switch
                 v-model="moredrawerObj.isTopChat"
                 style="--el-switch-on-color: #13ce66"
-                @change="changeGroupUserSetting"
+                @change="changeGroupUserSetting(1)"
               />
             </div>
             <div>
@@ -978,7 +976,7 @@ const handleDrop = async (event) => {
               <el-switch
                 :model-value="nowSession.disturbSetting === 1"
                 style="--el-switch-on-color: #13ce66"
-                @change="changeGroupUserSetting"
+                @change="changeGroupUserSetting(2)"
               />
             </div>
             <!-- <div

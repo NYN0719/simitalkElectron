@@ -496,6 +496,7 @@ const prviewChat = async (chatItem) => {
 // 点击图片阻止事件冒泡
 const handleImageContextMenu = (event) => {
   event.preventDefault();
+  event.stopPropagation(); // 阻止事件冒泡
 };
 // 默认头像
 const setDefaultAvatar = (event) => {
@@ -549,7 +550,7 @@ const messages = computed(() => {
   if (props.chatItem.msgType == 30 && props.chatItem.msgContent) {
     try {
       // 检查msgContent是否为字符串类型
-      if (typeof props.chatItem.msgContent !== 'string') {
+      if (typeof props.chatItem.msgContent !== "string") {
         return [];
       }
       const parsed = JSON.parse(props.chatItem.msgContent) || [];
@@ -557,7 +558,7 @@ const messages = computed(() => {
       if (Array.isArray(parsed)) {
         return parsed;
       } else {
-        console.warn('解析后的msgContent不是数组类型:', parsed);
+        console.warn("解析后的msgContent不是数组类型:", parsed);
         return []; // 返回空数组
       }
     } catch (error) {
@@ -569,26 +570,26 @@ const messages = computed(() => {
 const getMessageTypeText = (msgType) => {
   switch (msgType) {
     case 1:
-      return '[图片]';
+      return "[图片]";
     case 2:
-      return '[语音]';
+      return "[语音]";
     case 5:
-      return '[文件]';
+      return "[文件]";
     case 6:
-      return '[名片]';
+      return "[名片]";
     case 13:
-      return '[视频]';
+      return "[视频]";
     case 69:
-      return '[文章]';
+      return "[文章]";
     default:
-      return '暂不支持的消息类型';
+      return "暂不支持的消息类型";
   }
 };
 const openHebingMsg = () => {
   if (messages.value && messages.value.length > 0) {
     chatStore.setHebingMsgData({
       show: true,
-      messages: messages.value
+      messages: messages.value,
     });
   }
 };
@@ -663,7 +664,10 @@ const openHebingMsg = () => {
               <WarnComponent :chatItem="chatItem" />
             </div>
           </div>
-          <div class="content-nick" v-if="chatItem.msgBelong !== 0 && nowSession.thirdType ==1 ">
+          <div
+            class="content-nick"
+            v-if="chatItem.msgBelong !== 0 && nowSession.thirdType == 1"
+          >
             <!-- <span v-if="nowSession.thirdType == 1 && chatItem.userName" class="userCid" :style="{
                   color:chatItem.isDeputyGroupMaster == 0 
                     ? '#07C160'
@@ -681,11 +685,12 @@ const openHebingMsg = () => {
                 (chatItem.msgType === 6 ||
                   chatItem.msgType === 69 ||
                   chatItem.msgType === 1 ||
-                  chatItem.msgType == 13 || chatItem.msgType == 30)
+                  chatItem.msgType == 13 ||
+                  chatItem.msgType == 30)
                   ? '#fff'
                   : '',
             }"
-            @contextmenu.stop="showMenu($event, chatItem)"
+            @contextmenu.prevent="showMenu($event, chatItem)"
           >
             <!-- 文字消息 -->
             <div
@@ -745,6 +750,7 @@ const openHebingMsg = () => {
                 :hide-on-click-modal="true"
                 @error="handleImageError"
                 @load="handleImageError"
+                @contextmenu.prevent
               >
                 <template #error>
                   <div class="error-icon">
@@ -754,11 +760,20 @@ const openHebingMsg = () => {
               </el-image>
             </div>
             <!-- 视频消息 autoplay-->
-            <div class="videoItem" v-if="chatItem.msgType === 13">
-              <!-- <video
-                :src="chatItem.fileURL"
-                class="content-video"
-              ></video> -->
+            <div
+              class="videoItem"
+              v-if="chatItem.msgType === 13"
+              @click="
+                chatItem.fileState == 1
+                  ? prviewChat(chatItem)
+                  : (chatItem.fileState == 0 && chatItem.percentage == 0) ||
+                      chatItem.fileState == 2
+                    ? continueFile(chatItem.isUpload, chatItem.percentage)
+                    : chatItem.fileState == 0 && chatItem.percentage > 0
+                      ? pauseFile(chatItem.isUpload)
+                      : null
+              "
+            >
               <img
                 v-if="
                   !chatItem.isUpload &&
@@ -789,11 +804,8 @@ const openHebingMsg = () => {
                 style="display: none"
                 v-if="chatItem.isUpload"
               ></canvas>
-              <div
-                class="playClass"
-                v-if="chatItem.fileState == 1"
-                @click="prviewChat(chatItem)"
-              ></div>
+              <!-- 移除原有的点击事件，保留样式 -->
+              <div class="playClass" v-if="chatItem.fileState == 1"></div>
               <el-progress
                 type="circle"
                 :width="33"
@@ -814,7 +826,6 @@ const openHebingMsg = () => {
                       alt=""
                       style="width: 15px; height: 15px"
                       :class="{ rotated: !chatItem.isUpload }"
-                      @click.stop="continueFile(chatItem.isUpload, percentage)"
                     />
                     <img
                       src="../assets/images/pause.png"
@@ -825,7 +836,6 @@ const openHebingMsg = () => {
                       "
                       alt=""
                       style="width: 15px; height: 15px"
-                      @click.stop="pauseFile(chatItem.isUpload)"
                     />
                     <el-icon v-if="fileLoading && percentage > 0" size="20"
                       ><Loading
@@ -1210,7 +1220,7 @@ const openHebingMsg = () => {
             </div>
           </div>
         </div>
-       
+
         <!-- 引用消息展示  -->
         <div v-if="chatItem.msgType === 25" class="qutedataObj">
           <!-- 文本 -->
@@ -1320,7 +1330,7 @@ const openHebingMsg = () => {
           >
             <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
               {{
-                `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.userNick ||  parsedData.quoteData?.user.name}： `
+                `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name}： `
               }}
             </div>
             <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
