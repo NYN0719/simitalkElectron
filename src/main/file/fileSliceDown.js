@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2024-12-09 19:28:18
- * @LastEditTime: 2025-01-07 15:43:49
+ * @LastEditTime: 2025-02-24 14:30:40
  * @LastEditors: localhost
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/file/fileSliceDown.js
@@ -82,7 +82,7 @@ export default class FileSliceDownloader extends EventEmitter {
             this.fileSize = parseInt(headers['content-length'], 10);
             this.computedTotalChunks();
             this.getDownQueue()
-            this.processQueue();
+            await this.processQueue();
         } catch (error) {
             console.log('error', error)
         }
