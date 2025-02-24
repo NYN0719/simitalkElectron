@@ -6,7 +6,6 @@ import FileDownloader from '../file/fileDown'
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 
 function downloadImage(msgItem, isHistory, msgData) {
-  console.log('msgData',msgData)
   const fileSliceDownloader = new FileDownloader({ fileName: `${msgItem.messageBody.clientMessageId}.${msgItem.messageBody.imageSuffix}`, fileUrl: msgItem.messageBody.imageUrl })
   fileSliceDownloader.downloadFile().then((res) => {
     const msgContentString = msgData.msgContent
