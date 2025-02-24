@@ -265,6 +265,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
   }
 
   function setQuoteContent(msg) {
+    console.log("setQuoteContent", msg);
     quoteContent.value = {};
     if (msg.msgContent && msg.msgContent) {
       msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
