@@ -98,6 +98,9 @@ function debounce(func, delay) {
   };
 }
 watch(nowSession, async (newValue, oldValue) => {
+  if(newValue.thirdID == oldValue.thirdID){
+    return;
+  }
   moredrawer.value = false;
   forwardSessionContent.value = {};
   if (JSON.stringify(newValue) === "{}") {
@@ -247,6 +250,7 @@ const showMore = async () => {
 
   searchGroupName.value = ""; // 清空筛选条件的值
   nowSession.value.disturbSetting = Number(nowSession.value.disturbSetting)
+  nowSession.value.isTop = Number(nowSession.value.isTop)
   const userInfo = await getUserInfo()
   userInfoMsg.value = userInfo;
   // 先判断群聊还是单聊，然后根据thirdID从store中获取fiendList或者groupList信息
@@ -309,7 +313,7 @@ const showMore = async () => {
       });
   } else if (nowSession.value.thirdType === 0) {
     showMoreLoading.value = false; // 显示加载中
-    moredrawerObj.value.isTopChat = nowSession.value.isTop == 1 ? true : false;
+    // moredrawerObj.value.isTopChat = nowSession.value.isTop == 1 ? true : false;
     // moredrawerObj.value.disturbSetting =
     //   nowSession.value.disturbSetting == 1 ? true : false;
     groupDetails.value = false;
@@ -317,22 +321,25 @@ const showMore = async () => {
   eventBus.callB = true;
 };
 
-const changeGroupUserSetting = async (num) => {
+const changeGroupUserSetting = (num) => {
   // if (nowSession.value.thirdType == 0) {
     // 私聊
-    if(num ==1){
+    if(num == 1){
       // 置顶聊天
-      nowSession.value.isTop = moredrawerObj.value.isTopChat ? 1 : 0;
+      nowSession.value.isTop = nowSession.value.isTop == 0 ? 1 : 0;
+      updateSessionobj(nowSession.value);
     }else{
       // 消息免打扰
       nowSession.value.disturbSetting = nowSession.value.disturbSetting == 1
       ? 0
       : 1;
+      updateSessionobj(nowSession.value);
     }
+   
     nowSession.value.unreadNum = 0;
     changeSessionTableDist(nowSession.value);
     // chatStore.setNowSession(nowSession.value);
-    updateSessionobj(nowSession.value);
+   
     return;
   // }
   // const userInfo = await getUserInfo();
@@ -964,7 +971,7 @@ const handleDrop = async (event) => {
                 <p class="top-box-title">置顶聊天</p>
               </div>
               <el-switch
-                v-model="moredrawerObj.isTopChat"
+               :model-value="nowSession.isTop == 1"
                 style="--el-switch-on-color: #13ce66"
                 @change="changeGroupUserSetting(1)"
               />
@@ -974,7 +981,7 @@ const handleDrop = async (event) => {
                 <p class="top-box-title">消息免打扰</p>
               </div>
               <el-switch
-                :model-value="nowSession.disturbSetting === 1"
+                :model-value="nowSession.disturbSetting == 1"
                 style="--el-switch-on-color: #13ce66"
                 @change="changeGroupUserSetting(2)"
               />

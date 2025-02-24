@@ -646,22 +646,25 @@ const openHebingMsg = () => {
             chatItemClassRight: chatItem.msgBelong === 0,
           }"
         >
-          <div class="self-left" v-if="chatItem.msgBelong == 0">
-            <div
-              class="self-loading"
-              v-if="
+          <div
+            :class="{
+              'self-left': true,
+              'self-left-right': chatItem.msgBelong === 1,
+              'self-left-left': chatItem.msgBelong === 0,
+            }"
+          >
+            <div class="self-loading" v-if="
                 chatItem.msgState === 1 &&
-                chatItem.msgType != 5 &&
-                chatItem.msgType != 13
-              "
-            >
+                (chatItem.msgType != 5 && chatItem.msgBelong == 0) &&
+               ( chatItem.msgType !=13 && chatItem.msgBelong == 0)
+              ">
               <LoadingComponent />
             </div>
             <!-- <div class="self-loading" v-if="chatItem.msgState === 2">
               发送成功
             </div> -->
-            <div class="self-loading" v-if="chatItem.msgState === 3">
-              <WarnComponent :chatItem="chatItem" />
+            <div class="self-loading">
+              <WarnComponent :chatItem="chatItem" v-if="chatItem.msgState ==3"/>
             </div>
           </div>
           <div
@@ -734,30 +737,46 @@ const openHebingMsg = () => {
                 position: relative;
               "
             >
-              <el-image
-                style="
-                  max-width: 250px;
-                  max-height: 300px;
-                  width: auto;
-                  height: auto;
-                  cursor: pointer;
-                "
-                :src="`file://${chatItem.localUrl}`"
-                :preview-src-list="[`file://${chatItem.localUrl}`]"
-                class="content-img"
-                fit="cover"
-                :lazy="true"
-                :hide-on-click-modal="true"
-                @error="handleImageError"
-                @load="handleImageError"
-                @contextmenu.prevent
-              >
-                <template #error>
-                  <div class="error-icon">
-                    <el-icon style="color: #000"><Loading /></el-icon>
-                  </div>
-                </template>
-              </el-image>
+              <div v-if="!chatItem.localUrl">
+                <img
+                  style="
+                    max-width: 250px;
+                    max-height: 300px;
+                    width: auto;
+                    height: auto;
+                  "
+                  src="@/assets/def.png"
+                  class="content-img"
+                  fit="cover"
+                  :lazy="true"
+                />
+              </div>
+              <div v-else>
+                <el-image
+                  style="
+                    max-width: 250px;
+                    max-height: 300px;
+                    width: auto;
+                    height: auto;
+                    cursor: pointer;
+                  "
+                  :src="`file://${chatItem.localUrl}`"
+                  :preview-src-list="[`file://${chatItem.localUrl}`]"
+                  class="content-img"
+                  fit="cover"
+                  :lazy="true"
+                  :hide-on-click-modal="true"
+                  @error="handleImageError"
+                  @load="handleImageError"
+                  @contextmenu.prevent
+                >
+                  <template #error>
+                    <div class="error-icon">
+                      <el-icon style="color: #000"><Loading /></el-icon>
+                    </div>
+                  </template>
+                </el-image>
+              </div>
             </div>
             <!-- 视频消息 autoplay-->
             <div
@@ -1532,6 +1551,23 @@ pre {
   overflow-wrap: break-word; /* 允许长单词换行 */
   // white-space: pre;
 }
+.self-left {
+  position: absolute;
+  top: 60%;
+  transform: translateY(-60%);
+  display: flex;
+  align-items: center;
+
+  &.self-left-right {
+    top: 60%;
+    transform: translateY(-69%);
+    left: auto;
+    right: -35px;
+  }
+}
+.self-left-left {
+  left: -25px;
+}
 .disAc {
   display: flex;
   align-items: center;
@@ -1637,6 +1673,7 @@ pre {
       }
       .chatItemClass {
         max-width: 60%;
+        position: relative;
         // flex-direction: column;
       }
       .chatItemClassRight {

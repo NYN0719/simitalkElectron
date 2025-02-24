@@ -66,6 +66,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
 
   function setSessionList(list) {
     list.forEach((ele) => {
+      ele.disturbSetting = Number(ele.disturbSetting || 0)
+      ele.isTop = Number(ele.isTop || 0)
       if (ele.sessionContent) {
         ele.sessionContent = ele.sessionContent
           .replace(/\*\\n/g, "")
