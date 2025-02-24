@@ -76,6 +76,9 @@ export const useChatStore = defineStore('SimiTalk', () => {
           sessionCallIds.value.add(ele.thirdID);
         }
       }
+      if(ele.thirdID == nowSession.value.thirdID) {
+        setNowSession(ele)
+      }
     });
     sessionList.value = list;
   }
