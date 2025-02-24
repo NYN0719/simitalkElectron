@@ -229,6 +229,10 @@ export default class FileSliceUploader {
                 taskFileName,
                 percentage,
                 fileState: 0,
+                videoImageUrl: data.videoImageUrl,
+                videoImageWidth: data.videoImageWidth,
+                videoImageHeight: data.videoImageHeight,
+                videoImageLocalUrl: data.videoImageLocalUrl
             },
         };
         let { messageBody } = this.fileData

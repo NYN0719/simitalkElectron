@@ -155,7 +155,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
   }
 
   function updateDataChat(data) {
-    console.log("pinia updateDataChat", JSON.stringify(data));
     const { thirdID, clientMsgID, ...otherData } = data;
     if (nowSession.value.thirdID === thirdID) {
       let updated = false;
