@@ -265,7 +265,7 @@ export default class FileSliceDownloader extends EventEmitter {
 
 
     // 取消下载 或取消
-    async cancelOrPause({ isNetChange = false } = {}) {
+    async cancelOrPause({ isNetChange = false } = {},item) {
         console.log('file down pause or cancel 下载暂停或取消')
         this.isCancelled = true;
         this.abortController.abort(); // 取消所有上传请求
@@ -280,6 +280,11 @@ export default class FileSliceDownloader extends EventEmitter {
         if (msgType === 5 || msgType === 13) {
             if (isNetChange) {
                 this.fileData.msgState = 2; // 网络切换
+            }
+            if(item){
+                const msgContent = JSON.parse(this.fileData.msgContent)
+                msgContent.percentage = item.percentage
+               this.fileData.msgContent  = JSON.stringify(msgContent) 
             }
             await updateFileStateDB(this.fileData, 2)
         }

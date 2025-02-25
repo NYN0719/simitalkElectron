@@ -584,7 +584,7 @@ watch(
   { immediate: true } // 立即执行
 );
 watch(
-  () => nowSession.value,
+  () => nowSession.value.thirdID,
   async (newText) => {
     // console.log("我进来啦");
     props.groupDetail.groupType = true;

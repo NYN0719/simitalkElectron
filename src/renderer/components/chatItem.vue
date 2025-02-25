@@ -354,7 +354,6 @@ const continueFile = (isUpload, num) => {
     });
   } else {
     if (num == 0) {
-      console.log("开始啦");
       window.api.startDownFile({
         ...props.chatItem,
         ...nowSession.value,
@@ -1074,7 +1073,7 @@ const openHebingMsg = () => {
                       <div class="icon-container" v-else>
                         <img
                           src="../assets/images/upload.png"
-                          v-if="chatItem.fileState == 0 && percentage == 0"
+                          v-if="(chatItem.fileState == 0 && percentage == 0) || chatItem.fileState == 2"
                           alt=""
                           style="width: 15px; height: 15px"
                           class="rotated"

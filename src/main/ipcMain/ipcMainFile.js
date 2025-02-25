@@ -96,8 +96,10 @@ ipcMain.on(`cancle-upload-file`, async (event, data) => {
  */
 
 ipcMain.on(`pause-upload-file`, async (event, data) => {
+ 
   const { clientMsgID, thirdType, thirdID } = data;
   if (fileSliceUploaderMap.has(clientMsgID)) {
+    console.log('暂停上传')
     fileSliceUploaderMap.get(clientMsgID).cancelOrPause()
   } else {
     console.error('暂停上传上传失败')
@@ -185,9 +187,10 @@ ipcMain.on('start-down-flie', (event, arg) => {
 
 
 ipcMain.on('pause-down-flie', async (event, arg) => {
+
   let { clientMsgID } = arg;
   if (fileSliceDownloaderMap.has(clientMsgID)) {
-    await fileSliceDownloaderMap.get(clientMsgID).cancelOrPause(arg)
+    await fileSliceDownloaderMap.get(clientMsgID).cancelOrPause({},arg)
     fileSliceDownloaderMap.delete(clientMsgID)
   } else {
     console.error('暂停下载失败')
