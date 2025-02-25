@@ -664,7 +664,7 @@ const openHebingMsg = () => {
               发送成功
             </div> -->
             <div class="self-loading">
-              <WarnComponent :chatItem="chatItem" v-if="chatItem.msgState ==3"/>
+              <WarnComponent :chatItem="chatItem"  v-if="chatItem.msgState === 3 || (chatItem.msgType === 1 && !chatItem.localUrl)"/>
             </div>
           </div>
           <div
@@ -740,10 +740,8 @@ const openHebingMsg = () => {
               <div v-if="!chatItem.localUrl">
                 <img
                   style="
-                    max-width: 250px;
-                    max-height: 300px;
-                    width: auto;
-                    height: auto;
+                    width: 100px;
+                    height: 100px;
                   "
                   src="@/assets/def.png"
                   class="content-img"

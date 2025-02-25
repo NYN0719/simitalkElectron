@@ -23,6 +23,7 @@ import './ipcMainImg'
 import './ipcMainFile'
 import './ipcMainChat'
 import './ipcMainNet'
+import './ipcMainDownload'
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
 }

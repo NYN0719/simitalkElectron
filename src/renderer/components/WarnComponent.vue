@@ -42,6 +42,13 @@ const reStart = async () => {
     data.isReStart = true;
     sendMessage(data);
   } else if (props.chatItem.msgType === 1) {
+    if (!props.chatItem.localUrl && props.chatItem.msgBelong == 1) {
+      window.api.downloadImage({
+        ...props.chatItem,
+        thirdType: chatStore.nowSession.thirdType,
+        thirdID: chatStore.nowSession.thirdID,
+      });
+    }
     updateImageChat({
       thirdID: chatStore.nowSession.thirdID,
       thirdType: chatStore.nowSession.thirdType,
