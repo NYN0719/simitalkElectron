@@ -42,19 +42,22 @@ const reStart = async () => {
     data.isReStart = true;
     sendMessage(data);
   } else if (props.chatItem.msgType === 1) {
-    if (!props.chatItem.localUrl && props.chatItem.msgBelong == 1) {
-      window.api.downloadImage({
-        ...props.chatItem,
-        thirdType: chatStore.nowSession.thirdType,
-        thirdID: chatStore.nowSession.thirdID,
-      });
-    }
-    updateImageChat({
+    await updateImageChat({
       thirdID: chatStore.nowSession.thirdID,
       thirdType: chatStore.nowSession.thirdType,
       clientMsgID: props.chatItem.clientMsgID,
       msgState: 1,
     });
+    if (!props.chatItem.localUrl && !props.chatItem.isUpload) {
+      window.api.downloadImage({
+        ...props.chatItem,
+        thirdType: chatStore.nowSession.thirdType,
+        thirdID: chatStore.nowSession.thirdID,
+        groupId:chatStore.nowSession.thirdID
+      });
+      return
+    }
+
     async function uploadImg(nowSession, clientMsgID) {
       const msgContent = JSON.parse(props.chatItem.msgContent);
       const result = await window.api.readFile(msgContent.localUrl);
@@ -100,7 +103,6 @@ const reStart = async () => {
         }
       }
     }
-
     uploadImg(nowSession, props.chatItem.clientMsgID);
   } else if (props.chatItem.msgType === 5) {
     if (props.chatItem.isUpload) {

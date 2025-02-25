@@ -170,7 +170,6 @@ export function getLastItemGroupChatFromTable(groupID) {
 /*
 *  获取全部 groupChat
 */
-
 export function getGroupChatAllFromTable(groupID) {
   return selectTable(groupChatTableName(groupID), 'msgTime', 'ASC')
 }

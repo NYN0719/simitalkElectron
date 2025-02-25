@@ -90,7 +90,7 @@ ipcMain.handle("download-image", async (event, msgItem) => {
         .then(() => {})
         .catch((error) => {
           console.error(
-            "imageMsg downloadImage insertOrReplaceGroupChatToTable error",
+            "imageMsg downloadImage insertOrReplaceGroupChatToTable error111",
             error
           );
         });

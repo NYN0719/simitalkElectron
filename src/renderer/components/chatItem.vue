@@ -663,7 +663,7 @@ const openHebingMsg = () => {
               发送成功
             </div> -->
             <div class="self-loading">
-              <WarnComponent :chatItem="chatItem"  v-if="chatItem.msgState === 3 || (chatItem.msgType === 1 && !chatItem.localUrl)"/>
+              <WarnComponent :chatItem="chatItem"  v-if="chatItem.msgState === 3"/>
             </div>
           </div>
           <div
