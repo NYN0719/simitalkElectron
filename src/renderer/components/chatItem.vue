@@ -653,13 +653,11 @@ const handleQuoteVideoImageError = async (event) => {
         videoExists.value = true;
         console.log("文件不存在");
         // 如果文件不存在，更新消息内容
-        event.target.src = require("@/assets/def.png");
       }
       videoExists.value = false;
     } catch (error) {
       videoExists.value = true;
       console.error("检查文件是否存在时出错:", error);
-      event.target.src = require("@/assets/def.png");
     }
   }
 };
