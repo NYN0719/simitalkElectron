@@ -304,6 +304,7 @@ const handleImageError = async () => {
         // 如果文件不存在，更新消息内容
         const msgContentObj = JSON.parse(props.chatItem.msgContent);
         msgContentObj.localUrl = '';
+        msgContentObj.msgState = 3;
         updateFileToChatOrGroup({
           thirdID: nowSession.value.thirdID,
           thirdType: nowSession.value.thirdType,
