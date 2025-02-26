@@ -642,25 +642,30 @@ const openHebingMsg = () => {
   }
 };
 const videoExists = ref(false);
+// 视频
 const handleQuoteVideoImageError = async (event) => {
-  if (props.chatItem?.videoImageLocalUrl) {
+  if (props.chatItem.videoImageLocalUrl) {
     try {
       const result = await window.api.checkFileExists(
-        props.chatItem.videoImageLocalUrl || props.chatItem.videoImageUrl
+        props.chatItem.videoImageLocalUrl
       );
       console.log("检查文件结果:", result); // 添加这行来查看检查结果
       if (!result.exists) {
         videoExists.value = true;
         console.log("文件不存在");
         // 如果文件不存在，更新消息内容
+      } else {
+        videoExists.value = false;
       }
-      videoExists.value = false;
     } catch (error) {
       videoExists.value = true;
       console.error("检查文件是否存在时出错:", error);
     }
+  } else {
+    videoExists.value = true;
   }
 };
+const videoExistsQute = ref(false)
 const handleVideoErrorQute = async (event, msgItem) => {
   if (msgItem.videoImageLocalUrl) {
     try {
@@ -669,9 +674,12 @@ const handleVideoErrorQute = async (event, msgItem) => {
       );
       console.log("检查文件结果:", result); // 添加这行来查看检查结果
       if (!result.exists) {
+        videoExistsQute.value = true
         console.log("文件不存在");
         // 如果文件不存在，更新消息内容
         props.chatItem.qutamsg = "该消息可能被删除或撤回";
+      } else {
+        videoExistsQute.value = false
       }
     } catch (error) {
       console.error("检查文件是否存在时出错:", error);
@@ -788,7 +796,10 @@ const handleVideoErrorQute = async (event, msgItem) => {
                   chatItem.msgType == 30)
                   ? '#fff'
                   : '',
-              marginTop: nowSession.thirdType === 0 && chatItem.msgBelong == 1  ? '6px' : '',
+              marginTop:
+                nowSession.thirdType === 0 && chatItem.msgBelong == 1
+                  ? '6px'
+                  : '',
             }"
             @contextmenu.prevent="showMenu($event, chatItem)"
           >
@@ -895,12 +906,14 @@ const handleVideoErrorQute = async (event, msgItem) => {
                 :src="`file://${chatItem.videoImageLocalUrl || chatItem.videoImageUrl}`"
                 style="width: 100%; height: 100%"
               />
-              <img
-                src="../assets/def.png"
+
+              <!-- <img
+                src="@/assets/def.png"
                 alt=""
                 v-if="videoExists"
-                style="width: 100%; height: 100%"
-              />
+                
+              /> -->
+              <div v-if="videoExists" style="width: 200px; height: 300px; background:#EBEBEB "></div>
               <div
                 class="imgEmpty"
                 v-if="
@@ -1493,7 +1506,7 @@ const handleVideoErrorQute = async (event, msgItem) => {
                 v-if="
                   (chatItem.quotedMsgInfo?.videoImageLocalUrl ||
                     chatItem.quotedMsgInfo?.videoImageUrl) &&
-                  !videoExists
+                  !videoExistsQute
                 "
                 :src="`file://${chatItem.quotedMsgInfo?.videoImageLocalUrl || chatItem.quotedMsgInfo?.videoImageUrl}`"
                 alt=""
@@ -1501,7 +1514,8 @@ const handleVideoErrorQute = async (event, msgItem) => {
                 lazy
                 style="width: 60px; height: 80px; flex-shrink: 0"
               />
-              <img src="../assets/def.png" alt="" v-if="videoExists" />
+              <!-- <img src="../assets/def.png" alt="" v-if="videoExists" /> -->
+               <div style="width: 60px;height: 80px;background: #EBEBEB;" v-if="videoExistsQute"></div>
               <div
                 class="playClass"
                 v-if="chatItem.quotedMsgInfo?.fileState == 1"
