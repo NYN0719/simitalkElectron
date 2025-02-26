@@ -303,23 +303,37 @@ const handleImageError = async () => {
       if (!result.exists) {
         // 如果文件不存在，更新消息内容
         const msgContentObj = JSON.parse(props.chatItem.msgContent);
-        msgContentObj.localUrl = '';
+        msgContentObj.localUrl = "";
         msgContentObj.msgState = 3;
         updateFileToChatOrGroup({
           thirdID: nowSession.value.thirdID,
           thirdType: nowSession.value.thirdType,
           clientMsgID: props.chatItem.clientMsgID,
           msgContent: JSON.stringify(msgContentObj),
-          msgState:3
+          msgState: 3,
         });
       }
     } catch (error) {
-      console.error('检查文件是否存在时出错:', error);
+      console.error("检查文件是否存在时出错:", error);
       fileExists.value = true;
     }
   }
   isloading.value = false;
 };
+async function handleImageErrorQute(msgItem) {
+  if (msgItem.localUrl) {
+    try {
+      const result = await window.api.checkFileExists(msgItem.localUrl);
+      if (!result.exists) {
+        // 如果文件不存在，更新消息内容
+        props.chatItem.qutamsg = "该消息可能被删除或撤回";
+      }
+    } catch (error) {
+      console.error("检查文件是否存在时出错:", error);
+      chatItem.qutamsg = "文件已删除";
+    }
+  }
+}
 
 const handleImageLoad = async () => {
   // if (props.chatItem.localUrl) {
@@ -684,18 +698,26 @@ const openHebingMsg = () => {
               'self-left-left': chatItem.msgBelong === 0,
             }"
           >
-            <div class="self-loading" v-if="
+            <div
+              class="self-loading"
+              v-if="
                 chatItem.msgState === 1 &&
-                (chatItem.msgType != 5 && chatItem.msgBelong == 0) &&
-               ( chatItem.msgType !=13 && chatItem.msgBelong == 0)
-              ">
+                chatItem.msgType != 5 &&
+                chatItem.msgBelong == 0 &&
+                chatItem.msgType != 13 &&
+                chatItem.msgBelong == 0
+              "
+            >
               <LoadingComponent />
             </div>
             <!-- <div class="self-loading" v-if="chatItem.msgState === 2">
               发送成功
             </div> -->
             <div class="self-loading">
-              <WarnComponent :chatItem="chatItem"  v-if="chatItem.msgState === 3" />
+              <WarnComponent
+                :chatItem="chatItem"
+                v-if="chatItem.msgState === 3"
+              />
             </div>
           </div>
           <div
@@ -770,10 +792,7 @@ const openHebingMsg = () => {
             >
               <div v-if="!chatItem.localUrl">
                 <img
-                  style="
-                    width: 100px;
-                    height: 100px;
-                  "
+                  style="width: 100px; height: 100px"
                   src="@/assets/def.png"
                   class="content-img"
                   fit="cover"
@@ -1105,7 +1124,10 @@ const openHebingMsg = () => {
                       <div class="icon-container" v-else>
                         <img
                           src="../assets/images/upload.png"
-                          v-if="(chatItem.fileState == 0 && percentage == 0) || chatItem.fileState == 2"
+                          v-if="
+                            (chatItem.fileState == 0 && percentage == 0) ||
+                            chatItem.fileState == 2
+                          "
                           alt=""
                           style="width: 15px; height: 15px"
                           class="rotated"
@@ -1393,6 +1415,7 @@ const openHebingMsg = () => {
                 fit="cover"
                 class="content-img"
                 style="width: 50px; height: 50px"
+                @error="handleImageErrorQute(JSON.parse(chatItem.qutamsg))"
                 lazy
               />
             </div>
