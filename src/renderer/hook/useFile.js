@@ -35,6 +35,7 @@ export default function useFile() {
   // 选择文件并且发送
   const selectAndSendFile = async () => {
     const clientMessageId = messageIdGenerator();
+    const currentFile = { ...file.value };
     console.log('clientMessageId', clientMessageId)
     if (fileMessage.value) {
       const sendData = {
@@ -56,7 +57,7 @@ export default function useFile() {
       msgState: 1,
       messageBody: {
         clientMessageId,
-        localUrl: file.value.path,
+        localUrl: currentFile.path,
         fileName: file.value.name,
         fileUrl: file.value.path,
         fileUrlCdn: "", //暂时不使用cdn
@@ -86,13 +87,14 @@ export default function useFile() {
           imageWide: '',
           imageHeight: '',
           imageSuffix: getFileSuffix(file.value.name),
-          localUrl: file.value.path,
+          localUrl: currentFile.path,
         }
       }
     }
     await insertChatSync(fileData);
     sendFileVisible.value = false;
     fileMessage.value = ''
+    file.value = {}; 
     if (fileData.messageType === 13) {
       nextTick(() => {
         function videoToCanvas(localUrl, fileName, nowSession) {
@@ -121,7 +123,7 @@ export default function useFile() {
                 thirdID: nowSession.thirdID,
                 thirdType: nowSession.thirdType,
                 fileData: JSON.stringify(fileData),
-                filePath: localUrl,
+                filePath: currentFile.path,
                 fileName: fileName
               });
             } else {
@@ -132,8 +134,8 @@ export default function useFile() {
         videoToCanvas(fileData.messageBody.localUrl, fileData.messageBody.fileName, nowSession.value)
       })
     } else if (fileData.messageType === 1) {
-      async function uploadImgeTask(file, nowSession) {
-        const result = await window.api.readFile(file.value.path);
+      async function uploadImgeTask(currentFile, nowSession) {
+        const result = await window.api.readFile(currentFile.path);
         const { code, data } = result;
         const blob = new Blob([data], { type: "image/png" }); // 创建 Blob 对象
         const imgFile = new File([blob], "chatImage.png", { type: "image/png" });
@@ -147,7 +149,6 @@ export default function useFile() {
                 messageType: 1,
                 chartType: nowSession.thirdType,
                 targetID: nowSession.thirdID,
-                localUrl: file.value.path,
                 messageBody: {
                   clientMessageId,
                   smallImageUrl: userUploadFileObj.content.fileThumbnailUrl,
@@ -157,7 +158,7 @@ export default function useFile() {
                   imageWide: userUploadFileObj.content.fileWidth,
                   imageHeight: userUploadFileObj.content.fileHeight,
                   imageSuffix: userUploadFileObj.content.fileSuffix,
-                  localUrl: file.value.path,
+                  localUrl: currentFile.path,
                 },
               };
               sendMessage(sendData);
@@ -180,15 +181,15 @@ export default function useFile() {
           }
         }
       }
-      uploadImgeTask(file, nowSession.value)
+      uploadImgeTask(currentFile, nowSession.value)
     } else {
       window.api.startUploadFile({
         clientMsgID: clientMessageId,
         thirdID: nowSession.value.thirdID,
         thirdType: nowSession.value.thirdType,
         fileData: JSON.stringify(fileData),
-        filePath: file.value.path,
-        fileName: file.value.name,
+        filePath: currentFile.path,
+        fileName: currentFile.name,
       });
     }
   }
