@@ -210,7 +210,6 @@ function Offline() {
 
 //处理返回message
 async function handleMessage(messageString) {
-	console.log(`get messageString `, JSON.stringify(messageString))
 	switch (Number(messageString.objectType)) {
 		case OBJECTTYPE.HEART:
 			// 100代表心跳

@@ -332,6 +332,8 @@ async function handleImageErrorQute(msgItem) {
       console.error("检查文件是否存在时出错:", error);
       chatItem.qutamsg = "文件已删除";
     }
+  } else {
+    props.chatItem.qutamsg = "该消息可能被删除或撤回";
   }
 }
 
@@ -630,12 +632,55 @@ const getMessageTypeText = (msgType) => {
       return "暂不支持的消息类型";
   }
 };
+
 const openHebingMsg = () => {
   if (messages.value && messages.value.length > 0) {
     chatStore.setHebingMsgData({
       show: true,
       messages: messages.value,
     });
+  }
+};
+const videoExists = ref(false);
+const handleQuoteVideoImageError = async (event) => {
+  if (props.chatItem?.videoImageLocalUrl) {
+    try {
+      const result = await window.api.checkFileExists(
+        props.chatItem.videoImageLocalUrl || props.chatItem.videoImageUrl
+      );
+      console.log("检查文件结果:", result); // 添加这行来查看检查结果
+      if (!result.exists) {
+        videoExists.value = true;
+        console.log("文件不存在");
+        // 如果文件不存在，更新消息内容
+        event.target.src = require("@/assets/def.png");
+      }
+      videoExists.value = false;
+    } catch (error) {
+      videoExists.value = true;
+      console.error("检查文件是否存在时出错:", error);
+      event.target.src = require("@/assets/def.png");
+    }
+  }
+};
+const handleVideoErrorQute = async (event, msgItem) => {
+  if (msgItem.videoImageLocalUrl) {
+    try {
+      const result = await window.api.checkFileExists(
+        msgItem.videoImageLocalUrl || msgItem.videoImageUrl
+      );
+      console.log("检查文件结果:", result); // 添加这行来查看检查结果
+      if (!result.exists) {
+        console.log("文件不存在");
+        // 如果文件不存在，更新消息内容
+        props.chatItem.qutamsg = "该消息可能被删除或撤回";
+      }
+    } catch (error) {
+      console.error("检查文件是否存在时出错:", error);
+      props.chatItem.qutamsg = "该消息可能被删除或撤回";
+    }
+  } else {
+    props.chatItem.qutamsg = "该消息可能被删除或撤回";
   }
 };
 </script>
@@ -745,6 +790,7 @@ const openHebingMsg = () => {
                   chatItem.msgType == 30)
                   ? '#fff'
                   : '',
+              marginTop: nowSession.thirdType === 0 && chatItem.msgBelong == 1  ? '6px' : '',
             }"
             @contextmenu.prevent="showMenu($event, chatItem)"
           >
@@ -844,9 +890,17 @@ const openHebingMsg = () => {
               <img
                 v-if="
                   !chatItem.isUpload &&
-                  (chatItem.videoImageLocalUrl || chatItem.videoImageUrl)
+                  (chatItem.videoImageLocalUrl || chatItem.videoImageUrl) &&
+                  !videoExists
                 "
+                @error="handleQuoteVideoImageError"
                 :src="`file://${chatItem.videoImageLocalUrl || chatItem.videoImageUrl}`"
+                style="width: 100%; height: 100%"
+              />
+              <img
+                src="../assets/def.png"
+                alt=""
+                v-if="videoExists"
                 style="width: 100%; height: 100%"
               />
               <div
@@ -1439,13 +1493,17 @@ const openHebingMsg = () => {
             >
               <img
                 v-if="
-                  chatItem.quotedMsgInfo?.videoImageLocalUrl ||
-                  chatItem.quotedMsgInfo?.videoImageUrl
+                  (chatItem.quotedMsgInfo?.videoImageLocalUrl ||
+                    chatItem.quotedMsgInfo?.videoImageUrl) &&
+                  !videoExists
                 "
                 :src="`file://${chatItem.quotedMsgInfo?.videoImageLocalUrl || chatItem.quotedMsgInfo?.videoImageUrl}`"
                 alt=""
+                @error="handleVideoErrorQute($event, chatItem.quotedMsgInfo)"
+                lazy
                 style="width: 60px; height: 80px; flex-shrink: 0"
               />
+              <img src="../assets/def.png" alt="" v-if="videoExists" />
               <div
                 class="playClass"
                 v-if="chatItem.quotedMsgInfo?.fileState == 1"
@@ -1740,7 +1798,7 @@ pre {
         overflow: hidden;
         display: inline-block;
         max-width: 100%;
-        margin-top: 6px;
+        // margin-top: 6px;
         // width: 100%;
         // position: relative;
 
