@@ -25,7 +25,7 @@
           :src="`file://${chatPrviewObj.localUrl}`"
           autoplay
           controls
-          style="width:100%;height:100%;"
+          style="width: 100%; height: 100%"
         ></video>
       </div>
     </el-dialog>
@@ -70,7 +70,15 @@ const cancle = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow:hidden;
+  overflow: hidden;
+  video {
+    video {
+      transform: rotate(0deg) !important;
+      -webkit-transform: rotate(0deg) !important;
+      object-fit: contain;
+      transform-origin: center center;
+    }
+  }
 }
 :deep(.el-dialog__body) {
   display: flex !important;

@@ -294,8 +294,39 @@ const getUrl = async (localUrl) => {
     return "";
   }
 };
-const handleImageError = () => {
+const fileExists = ref(false);
+const handleImageError = async () => {
+  if (props.chatItem.localUrl) {
+    try {
+      const result = await window.api.checkFileExists(props.chatItem.localUrl);
+      fileExists.value = result.exists;
+      if (!result.exists) {
+        // 如果文件不存在，更新消息内容
+        const msgContentObj = JSON.parse(props.chatItem.msgContent);
+        msgContentObj.localUrl = '';
+        updateFileToChatOrGroup({
+          thirdID: nowSession.value.thirdID,
+          thirdType: nowSession.value.thirdType,
+          clientMsgID: props.chatItem.clientMsgID,
+          msgContent: JSON.stringify(msgContentObj),
+          msgState:3
+        });
+      }
+    } catch (error) {
+      console.error('检查文件是否存在时出错:', error);
+      fileExists.value = true;
+    }
+  }
   isloading.value = false;
+};
+
+const handleImageLoad = async () => {
+  // if (props.chatItem.localUrl) {
+  //   const result = await window.api.checkFileExists(props.chatItem.localUrl);
+  //   console.log("result", result);
+  //   fileExists.value = result.exists;
+  // }
+  // isloading.value = false;
 };
 // 监听 chatItem.localUrl 的变化
 const openQuat = (item) => {
@@ -663,7 +694,7 @@ const openHebingMsg = () => {
               发送成功
             </div> -->
             <div class="self-loading">
-              <WarnComponent :chatItem="chatItem"  v-if="chatItem.msgState === 3"/>
+              <WarnComponent :chatItem="chatItem"  v-if="chatItem.msgState === 3" />
             </div>
           </div>
           <div
@@ -764,7 +795,7 @@ const openHebingMsg = () => {
                   :lazy="true"
                   :hide-on-click-modal="true"
                   @error="handleImageError"
-                  @load="handleImageError"
+                  @load="handleImageLoad"
                   @contextmenu.prevent
                 >
                   <template #error>
