@@ -1,5 +1,5 @@
 import { insertChatToTable } from "../SQLite/chatSQLiteManager";
-import { insertGroupChatToTable } from "../SQLite/groupChatSQLiteManager";
+import { insertGroupChatToTable, insertOrReplaceGroupChatToTable } from "../SQLite/groupChatSQLiteManager";
 import { aesDecrypt } from "../utils";
 import { handleReadCallback } from "../socket/readCallback";
 import { getState } from "../ele-store";
@@ -47,6 +47,20 @@ async function handleHeBingMessage(msgItem, isHistory) {
           try {
             const res = await fileSliceDownloader.downloadFile();
             item.videoImageLocalUrl = res;
+            item.percentage = 0
+            item.fileState = 0
+            item.msgContent = JSON.stringify({
+              fileURL:item.video,
+              fileName: item.fileName,
+              fileSuffix: item.fileSuffix,
+              fileType: 5,
+              fileState:item.fileState,
+              videoImageUrl:item.video,
+              percentage:0,
+              localUrl:'',
+              fileSize:item.fileSize,
+              videoImageLocalUrl:item.videoImageLocalUrl,
+            })
           } catch (error) {
             console.error("视频封面下载错误:", error);
           }
@@ -87,8 +101,7 @@ async function handleHeBingMessage(msgItem, isHistory) {
       ? JSON.stringify(msgItem.messageBody.callIdList)
       : null;
     try {
-      await insertGroupChatToTable(msgItem.groupId, msgData);
-      // notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
+      await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData);
       pushDataChat({
         thirdID: msgItem.groupId,
         thirdType: msgItem.chartType,

@@ -1,14 +1,14 @@
 <template>
   <el-dialog
     v-model="dialogVisible"
-    title="聊天记录"
-    width="750px"
+    :title="`${chatStore.hebingMsgData.title}的聊天记录`"
+    width="700px"
     :close-on-click-modal="false"
     :show-close="true"
     center
     destroy-on-close
     class="hebing-dialog"
-    style="border-radius: 9px;background: #F3F3F3;"
+    style="border-radius: 9px; background: #f3f3f3"
   >
     <div class="hebing-messages">
       <div v-for="(msg, index) in messages" :key="index" class="message-item">
@@ -21,21 +21,25 @@
             <div class="user-name">
               {{ msg.user.userNick || msg.user.name }}
             </div>
-            <div class="user-time">{{  formatTimestamp(msg.createdAt) }}</div>
+            <div class="user-time">{{ formatTimestamp(msg.createdAt) }}</div>
           </div>
           <div class="message-header-right_bot">
             <!-- 文本 -->
-            <textHebingMsg :msg="msg" v-if="msg.messageType == 0"/> 
+            <textHebingMsg :msg="msg" v-if="msg.messageType == 0" />
             <!-- 图片 -->
             <imgHebingMsg :msg="msg" v-if="msg.messageType == 1" />
             <!-- 视频 -->
             <videoHebingMsg :msg="msg" v-if="msg.messageType == 13" />
             <!-- 语音 -->
-            <voiceHebingMsg :msg="msg" v-if="msg.messageType == 2"/>
+            <voiceHebingMsg :msg="msg" v-if="msg.messageType == 2" />
             <!-- 文件 -->
-             <fileHebingMsg :msg="msg" v-if="msg.messageType == 5" />
-             <!-- 名片 -->
-             <!-- <cardHebingMsg :msg="msg" v-if="msg.messageType == 6" /> -->
+            <fileHebingMsg :msg="msg" v-if="msg.messageType == 5" />
+            <!-- 文章 -->
+            <articleHebingMsg :msg="msg" v-if="msg.messageType == 69" />
+            <!-- 语音通话 -->
+            <voiceCallHebingMsg :msg="msg" v-if="msg.messageType == 131" />
+            <!-- 名片 -->
+            <!-- <cardHebingMsg :msg="msg" v-if="msg.messageType == 6" /> -->
           </div>
         </div>
       </div>
@@ -49,14 +53,14 @@ import { useChatStore } from "@/store/pinia";
 const dialogVisible = ref(true);
 const chatStore = useChatStore();
 import { formatTimestamp } from "@/common/utils";
-import textHebingMsg from './textHebingMsg.vue'
-import imgHebingMsg from './imgHebingMsg.vue'
-import videoHebingMsg from './videoHebingMsg.vue'
-import voiceHebingMsg from './voiceHebingMsg.vue'
-import fileHebingMsg from './fileHebingMsg.vue'
-import cardHebingMsg from './cardHebingMsg.vue'
-
-
+import textHebingMsg from "./textHebingMsg.vue";
+import imgHebingMsg from "./imgHebingMsg.vue";
+import videoHebingMsg from "./videoHebingMsg.vue";
+import voiceHebingMsg from "./voiceHebingMsg.vue";
+import fileHebingMsg from "./fileHebingMsg.vue";
+import voiceCallHebingMsg from "./voiceCallHebingMsg.vue";
+import articleHebingMsg from "./articleHebingMsg.vue";
+import cardHebingMsg from "./cardHebingMsg.vue";
 
 // 判断是否是同一用户的连续消息
 const isSameUserAsPrevious = (currentIndex) => {
@@ -102,10 +106,13 @@ const getMessageTypeText = (msgType) => {
       return "[视频]";
     case 69:
       return "[文章]";
+    case 131:
+      return "[语音通话]";
     default:
       return "暂不支持的消息类型";
   }
 };
+console.log(messages.value);
 </script>
 
 <style scoped lang="less">
@@ -172,7 +179,7 @@ const getMessageTypeText = (msgType) => {
   display: flex;
   flex-direction: column;
   flex: 1;
-  border-bottom: 1px #E7E7E7 solid;
+  border-bottom: 1px #e7e7e7 solid;
 }
 .message-header-right_top {
   display: flex;

@@ -194,6 +194,12 @@ ipcMain.on('pause-down-flie', async (event, arg) => {
     fileSliceDownloaderMap.delete(clientMsgID)
   } else {
     console.error('暂停下载失败')
+    // myWindow.webContents.send('update-message-state', {
+    //   clientMsgID,
+    //   msgState: 3,
+    //   thirdID: arg.thirdID,
+    //   thirdType: arg.thirdType
+    // });
   }
 })
 

@@ -119,7 +119,8 @@ const loadImage = async () => {
 };
 
 // 修改处理图片加载错误的方法
-const handleImageError = () => {
+const handleImageError = (event) => {
+  event.target.src = defaultAvatar; // 使用导入的默认头像
   if (retryCount.value < maxRetries) {
     setTimeout(() => {
       retryCount.value++;

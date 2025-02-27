@@ -1,6 +1,27 @@
 <template>
   <div class="ImgMsg">
-    <img :src="imgSrc" alt="" />
+    <!-- <img :src="imgSrc" alt="" /> -->
+    <el-image
+      style="
+        max-width: 250px;
+        max-height: 300px;
+        width: auto;
+        height: auto;
+        cursor: pointer;
+      "
+      :src="imgSrc"
+      :preview-src-list="[imgSrc]"
+      class="content-img"
+      fit="cover"
+      :lazy="true"
+      :hide-on-click-modal="true"
+    >
+      <template #error>
+        <div class="error-icon">
+          <el-icon style="color: #000"><Loading /></el-icon>
+        </div>
+      </template>
+    </el-image>
   </div>
 </template>
 

@@ -628,16 +628,19 @@ const getMessageTypeText = (msgType) => {
       return "[视频]";
     case 69:
       return "[文章]";
+    case 131:
+      return "[语音通话]";
     default:
       return "暂不支持的消息类型";
   }
 };
-
+// 打开合并转发
 const openHebingMsg = () => {
   if (messages.value && messages.value.length > 0) {
     chatStore.setHebingMsgData({
       show: true,
       messages: messages.value,
+      title:getMessageSenders.value,
     });
   }
 };
@@ -665,7 +668,7 @@ const handleQuoteVideoImageError = async (event) => {
     videoExists.value = true;
   }
 };
-const videoExistsQute = ref(false)
+const videoExistsQute = ref(false);
 const handleVideoErrorQute = async (event, msgItem) => {
   if (msgItem.videoImageLocalUrl) {
     try {
@@ -674,12 +677,12 @@ const handleVideoErrorQute = async (event, msgItem) => {
       );
       console.log("检查文件结果:", result); // 添加这行来查看检查结果
       if (!result.exists) {
-        videoExistsQute.value = true
+        videoExistsQute.value = true;
         console.log("文件不存在");
         // 如果文件不存在，更新消息内容
         props.chatItem.qutamsg = "该消息可能被删除或撤回";
       } else {
-        videoExistsQute.value = false
+        videoExistsQute.value = false;
       }
     } catch (error) {
       console.error("检查文件是否存在时出错:", error);
@@ -689,6 +692,25 @@ const handleVideoErrorQute = async (event, msgItem) => {
     props.chatItem.qutamsg = "该消息可能被删除或撤回";
   }
 };
+// 合并转发上的名字tilte展示
+const getMessageSenders = computed(() => {
+  if (!messages.value || messages.value.length === 0) return '';
+  
+  // 获取所有不重复的用户名
+  const uniqueUsers = new Set(
+    messages.value.map(msg => msg.user.userNick || msg.user.name)
+  );
+
+  const userArray = Array.from(uniqueUsers);
+
+  if (userArray.length === 1) {
+    return userArray[0];
+  } else if (userArray.length === 2) {
+    return `${userArray[0]}与${userArray[1]}`;
+  } else {
+    return '群聊';
+  }
+});
 </script>
 <template>
   <div class="chat-item-box" v-if="chatItem">
@@ -913,7 +935,10 @@ const handleVideoErrorQute = async (event, msgItem) => {
                 v-if="videoExists"
                 
               /> -->
-              <div v-if="videoExists" style="width: 200px; height: 300px; background:#EBEBEB "></div>
+              <div
+                v-if="videoExists"
+                style="width: 200px; height: 300px; background: #ebebeb"
+              ></div>
               <div
                 class="imgEmpty"
                 v-if="
@@ -1325,27 +1350,46 @@ const handleVideoErrorQute = async (event, msgItem) => {
             >
               <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
             </div>
-            <div v-if="chatItem.msgType == 30">
+            <!-- <div v-if="chatItem.msgType == 30">
               暂不支持消息类型，请前往移动端查看
-            </div>
+            </div> -->
             <!-- 合并转发消息 -->
-            <!-- <div class="content-quote forward-message" v-if="chatItem.msgType == 30 && messages.length>0" @click="openHebingMsg">
+            <div
+              class="content-quote forward-message"
+              v-if="chatItem.msgType == 30 && messages.length > 0"
+              @click="openHebingMsg"
+            >
               <div class="forward-header">
-                <span class="forward-title">聊天记录</span>
+                <span class="forward-title">{{getMessageSenders}}的聊天记录</span>
               </div>
               <div class="forward-content">
-                <div class="forward-item" v-for="(msg, index) in messages.slice(0, 3)" :key="index" >
+                <div
+                  class="forward-item"
+                  v-for="(msg, index) in messages.slice(0, 4)"
+                  :key="index"
+                >
                   <div class="forward-info">
-                    <div class="forward-name">{{ msg.user.userNick || msg.user.name }}：</div>
-                    <div class="forward-text" v-if="msg.messageType == 0 || msg.messageType == 25">{{ msg.text }}</div>
-                    <div class="forward-text" v-else>{{ getMessageTypeText(msg.messageType) }}</div>
+                    <div class="forward-name">
+                      {{ msg.user.userNick || msg.user.name }}：
+                    </div>
+                    <div
+                      class="forward-text"
+                      v-if="msg.messageType == 0 || msg.messageType == 25"
+                    >
+                      {{ msg.text }}
+                    </div>
+                    <div class="forward-text" v-else>
+                      {{ getMessageTypeText(msg.messageType) }}
+                    </div>
                   </div>
                 </div>
               </div>
               <p class="forward-footer">聊天记录</p>
-            </div> -->
+            </div>
             <!-- 兼容之前的老数据 -->
-            <!-- <div v-if="chatItem.msgType == 30 && messages.length==0">暂不支持该消息，请前往移动端查看</div> -->
+            <div v-if="chatItem.msgType == 30 && messages.length == 0">
+              暂不支持该消息，请前往移动端查看
+            </div>
             <!-- 引用消息 -->
             <div class="content-quote" v-if="chatItem.msgType === 25">
               <div class="content-text">
@@ -1515,7 +1559,10 @@ const handleVideoErrorQute = async (event, msgItem) => {
                 style="width: 60px; height: 80px; flex-shrink: 0"
               />
               <!-- <img src="../assets/def.png" alt="" v-if="videoExists" /> -->
-               <div style="width: 60px;height: 80px;background: #EBEBEB;" v-if="videoExistsQute"></div>
+              <div
+                style="width: 60px; height: 80px; background: #ebebeb"
+                v-if="videoExistsQute"
+              ></div>
               <div
                 class="playClass"
                 v-if="chatItem.quotedMsgInfo?.fileState == 1"
@@ -2286,7 +2333,8 @@ pre {
 }
 
 .forward-message {
-  width: 250px;
+  cursor: pointer;
+  width: 230px;
   background: #ffffff;
   // border: 1px solid #e5e5e5;
   border-radius: 4px;
