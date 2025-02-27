@@ -187,21 +187,19 @@ ipcMain.on('start-down-flie', (event, arg) => {
 
 
 ipcMain.on('pause-down-flie', async (event, arg) => {
-
   let { clientMsgID } = arg;
-  if (fileSliceDownloaderMap.has(clientMsgID)) {
-    await fileSliceDownloaderMap.get(clientMsgID).cancelOrPause({},arg)
-    fileSliceDownloaderMap.delete(clientMsgID)
-  } else {
-    console.error('暂停下载失败')
-    // myWindow.webContents.send('update-message-state', {
-    //   clientMsgID,
-    //   msgState: 3,
-    //   thirdID: arg.thirdID,
-    //   thirdType: arg.thirdType
-    // });
+  try {
+    if (fileSliceDownloaderMap.has(clientMsgID)) {
+      await fileSliceDownloaderMap.get(clientMsgID).cancelOrPause({}, arg);
+      fileSliceDownloaderMap.delete(clientMsgID);
+    } else {
+      throw new Error('下载实例不存在，暂停失败');
+    }
+  } catch (error) {
+    console.error('暂停下载失败，原因:', error);
+    // 可以在这里添加其他错误处理逻辑
   }
-})
+});
 
 ipcMain.on('continue-down-flie', (event, arg) => {
   console.log('继续下载')
