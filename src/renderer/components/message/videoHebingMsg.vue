@@ -110,6 +110,10 @@ console.log(props.msg, "videoMsg");
   width: 110px;
   height: 180px;
   background: #dbdbdb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
 }
 
 .textMsgImg {

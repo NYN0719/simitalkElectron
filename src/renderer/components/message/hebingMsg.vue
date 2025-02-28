@@ -2,7 +2,7 @@
   <el-dialog
     v-model="dialogVisible"
     :title="`${chatStore.hebingMsgData.title}的聊天记录`"
-    width="700px"
+    width="600px"
     :close-on-click-modal="false"
     :show-close="true"
     center
@@ -133,7 +133,7 @@ console.log(messages.value);
 }
 
 .hebing-messages {
-  max-height: 600px;
+  max-height:450px;
   overflow-y: auto;
   padding: 0 20px;
 
