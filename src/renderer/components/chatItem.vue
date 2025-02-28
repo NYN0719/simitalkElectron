@@ -2239,6 +2239,7 @@ pre {
   max-height: 180px;
   overflow: hidden;
   cursor: pointer;
+  background: #EBEBEB;
 }
 .videoProGress {
   position: absolute;
@@ -2341,7 +2342,7 @@ pre {
 }
 
 .forward-header {
-  padding: 8px;
+  padding: 8px 0;
   // border-bottom: 1px solid #e5e5e5;
   display: flex;
   align-items: center;
@@ -2351,7 +2352,6 @@ pre {
   padding-top: 10px;
   color: #b2b2b2;
   font-size: 14px;
-  padding-left: 12px;
 }
 
 .forward-title {
@@ -2363,7 +2363,7 @@ pre {
 }
 
 .forward-content {
-  padding: 0px 12px 8px;
+  padding: 0px 0 8px;
   max-height: 300px;
   overflow-y: auto;
 }
@@ -2385,27 +2385,26 @@ pre {
 //   margin-right: 8px;
 // }
 
+.forward-text {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  // color: #999;
+}
+
 .forward-info {
   display: flex;
   align-items: center;
-  white-space: nowrap; /* 不换行 */
-  overflow: hidden; /* 隐藏超出部分 */
-  text-overflow: ellipsis;
+  width: 100%;
+  color: #B2B2B2;
+  margin: 4px 0;
+  font-size: 14px;
+  // color: #999;
 }
+
 .forward-name {
-  font-size: 12px;
-  color: #999999;
-}
-.forward-text {
-  font-size: 13px;
-  color: #999999;
-  line-height: 1.4;
-  word-break: break-all;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
+  flex-shrink: 0;
 }
 </style>
 <style>

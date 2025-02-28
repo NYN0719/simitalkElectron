@@ -92,6 +92,7 @@ const pauseFile = () => {
   window.api.pauseDownFile({
     ...props.msg,
     ...nowSession.value,
+    clientMsgID: props.msg._id,  // 添加 clientMsgID
     fileName: `${props.msg.fileName}.${props.msg.fileSuffix}`,
     fileUrl: props.msg.video,
   });
@@ -106,6 +107,9 @@ console.log(props.msg, "videoMsg");
   position: relative;
   display: inline-block;
   margin-top: 10px;
+  width: 110px;
+  height: 180px;
+  background: #dbdbdb;
 }
 
 .textMsgImg {

@@ -193,6 +193,13 @@ ipcMain.on('pause-down-flie', async (event, arg) => {
       await fileSliceDownloaderMap.get(clientMsgID).cancelOrPause({}, arg);
       fileSliceDownloaderMap.delete(clientMsgID);
     } else {
+      myWindow.webContents.send("update-message-state", {
+        clientMsgID: arg.clientMsgID,
+        fileState:0,
+        percentage:0,
+        thirdID: arg.thirdID,
+        thirdType: arg.thirdType,
+      });
       throw new Error('下载实例不存在，暂停失败');
     }
   } catch (error) {
