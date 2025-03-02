@@ -237,6 +237,7 @@ const playvoice = () => {
       isPlay: false,
       voiceUrl: "",
       voiceTime: 0,
+      localUrl:''
     };
     chatStore.setVoiceObj(voiceObj);
     voiceIsPlay.value = false;
@@ -245,6 +246,7 @@ const playvoice = () => {
       isPlay: true,
       voiceUrl: props.chatItem.voiceURL,
       voiceTime: props.chatItem.voiceTime,
+      localUrl:props.chatItem.localUrl
     };
     chatStore.setVoiceObj(voiceObj);
     voiceIsPlay.value = true;

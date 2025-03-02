@@ -4,81 +4,88 @@ import { handleReadCallback } from '../socket/readCallback'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
+import FileDownloader from '../file/fileDown'
 
 
 async function handleVoiceMessage(msgItem, isHistory) {
 	const global = await getState()
 	const senderID = msgItem.sendUserId || msgItem.friendUserId
-	if (msgItem.chartType === 0) {
-		//chartType=0 私聊
-		const msgData = {
-			clientMsgID: msgItem.messageBody.clientMessageId,
-			serverMsgID: msgItem.messageBody.messageId,
-			senderID: senderID,
-			msgBelong: global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
-			msgType: msgItem.messageType,
-			msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
-			msgTime: msgItem.msgTime,
-			msgContent: JSON.stringify({
-				voiceURL: msgItem.messageBody.voiceUrl,
-				voiceTime: msgItem.messageBody.voiceTimeL,
-				voiceName: '语音消息',
-				voiceSize: msgItem.messageBody.voiceSize,
-				voiceSuffix: msgItem.messageBody.voiceSuffix
-			})
-		}
-		//插入好友消息
-		try {
-			await insertChatToTable(msgItem.clientTableId, msgData)
-			if (!isHistory) {
-				pushDataChat({
-					thirdID: msgItem.clientTableId,
-					thirdType: msgItem.chartType,
-					msgData
+	const fileSliceDownloader = new FileDownloader({ fileName: `${msgItem.messageBody.clientMessageId}.${msgItem.messageBody.voiceSuffix}`, fileUrl: msgItem.messageBody.voiceUrl })
+	fileSliceDownloader.downloadFile().then(async(res) => {
+		if (msgItem.chartType === 0) {
+			//chartType=0 私聊
+			const msgData = {
+				clientMsgID: msgItem.messageBody.clientMessageId,
+				serverMsgID: msgItem.messageBody.messageId,
+				senderID: senderID,
+				msgBelong: global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
+				msgType: msgItem.messageType,
+				msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
+				msgTime: msgItem.msgTime,
+				msgContent: JSON.stringify({
+					voiceURL: msgItem.messageBody.voiceUrl,
+					voiceTime: msgItem.messageBody.voiceTimeL,
+					voiceName: '语音消息',
+					voiceSize: msgItem.messageBody.voiceSize,
+					voiceSuffix: msgItem.messageBody.voiceSuffix,
+					localUrl: res
 				})
 			}
-
-		} catch (error) {
-			console.error(`handleVoiceMessage insertChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
-		}
-		callback()
-
-	} else if (msgItem.chartType === 1) {
-		//chartType=1 群聊
-		const msgData = {
-			clientMsgID: msgItem.messageBody.clientMessageId,
-			serverMsgID: msgItem.messageBody.messageId,
-			senderID: senderID,
-			msgBelong: global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
-			msgType: msgItem.messageType,
-			msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
-			msgTime: msgItem.msgTime,
-			msgContent: JSON.stringify({
-				voiceURL: msgItem.messageBody.voiceUrl,
-				voiceTime: msgItem.messageBody.voiceTimeL,
-				voiceName: '语音消息',
-				voiceSize: msgItem.messageBody.voiceSize,
-				voiceSuffix: msgItem.messageBody.voiceSuffix
-			}),
-			callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
-		}
-
-		try {
-			await insertGroupChatToTable(msgItem.groupId, msgData)
-			//入库成功 渲染页面
-			// notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
-			if (!isHistory) {
-				pushDataChat({
-					thirdID: msgItem.groupId,
-					thirdType: msgItem.chartType,
-					msgData
-				})
+			//插入好友消息
+			try {
+				await insertChatToTable(msgItem.clientTableId, msgData)
+				if (!isHistory) {
+					pushDataChat({
+						thirdID: msgItem.clientTableId,
+						thirdType: msgItem.chartType,
+						msgData
+					})
+				}
+	
+			} catch (error) {
+				console.error(`handleVoiceMessage insertChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
 			}
-		} catch (error) {
-			console.error(`handleVoiceMessage insertGroupChatToTable error clientMsgID:${msgData.clientMsgID} `, error)
+			callback()
+	
+		} else if (msgItem.chartType === 1) {
+			//chartType=1 群聊
+			const msgData = {
+				clientMsgID: msgItem.messageBody.clientMessageId,
+				serverMsgID: msgItem.messageBody.messageId,
+				senderID: senderID,
+				msgBelong: global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
+				msgType: msgItem.messageType,
+				msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
+				msgTime: msgItem.msgTime,
+				msgContent: JSON.stringify({
+					voiceURL: msgItem.messageBody.voiceUrl,
+					voiceTime: msgItem.messageBody.voiceTimeL,
+					voiceName: '语音消息',
+					voiceSize: msgItem.messageBody.voiceSize,
+					voiceSuffix: msgItem.messageBody.voiceSuffix,
+					localUrl: res
+				}),
+				callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
+			}
+	
+			try {
+				await insertGroupChatToTable(msgItem.groupId, msgData)
+				//入库成功 渲染页面
+				// notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
+				if (!isHistory) {
+					pushDataChat({
+						thirdID: msgItem.groupId,
+						thirdType: msgItem.chartType,
+						msgData
+					})
+				}
+			} catch (error) {
+				console.error(`handleVoiceMessage insertGroupChatToTable error clientMsgID:${msgData.clientMsgID} `, error)
+			}
+			callback()
 		}
-		callback()
-	}
+	})
+	
 
 	function callback() {
 		const reData = {
