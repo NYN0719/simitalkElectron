@@ -189,4 +189,7 @@ console.log(messages.value);
   font-size: 14px;
   color: #aaaaaa;
 }
+.el-message-box__message p {
+    white-space: break-spaces !important;
+}
 </style>

@@ -1,6 +1,13 @@
 <template>
   <div class="textMsg">
-    {{ msg.text }}
+    <div @contextmenu.prevent="showContextMenu" @mouseup="handleMouseUp">
+      {{ msg.text }}
+    </div>
+    <contextMenuHebing
+      ref="copyButtonRef"
+      :content="msg.text"
+      :selected-text="selectedContent"
+    />
     <!-- 引用的文本 -->
     <div
       v-if="parseQuoteData && parseQuoteData.messageType == 0"
@@ -13,34 +20,75 @@
       v-if="parseQuoteData && parseQuoteData.messageType == 6"
       class="cardMsg"
     >
-      <div>{{ formatQuoteText }}：{{ parseQuoteData.BusinessCard.userNick }}</div>
+      <div>
+        {{ formatQuoteText }}：{{ parseQuoteData.BusinessCard.userNick }}
+      </div>
       <img :src="parseQuoteData.BusinessCard.userHeadUrl" alt="" />
     </div>
     <!-- 引用的视频 -->
-    <div v-if="parseQuoteData && parseQuoteData.messageType == 13" class="qutoData qutaVieo">
+    <div
+      v-if="parseQuoteData && parseQuoteData.messageType == 13"
+      class="qutoData qutaVieo"
+    >
       <div>{{ formatQuoteText }}:</div>
       [视频]
     </div>
-     <!-- 引用的图片 -->
-     <div v-if="parseQuoteData && parseQuoteData.messageType == 1" class="qutoData qutaVieo">
+    <!-- 引用的图片 -->
+    <div
+      v-if="parseQuoteData && parseQuoteData.messageType == 1"
+      class="qutoData qutaVieo"
+    >
       <div>{{ formatQuoteText }}:</div>
       [图片]
     </div>
-     <!-- 引用的图片 -->
-     <div v-if="parseQuoteData && parseQuoteData.messageType == 5" class="qutoData qutaVieo">
+    <!-- 引用的图片 -->
+    <div
+      v-if="parseQuoteData && parseQuoteData.messageType == 5"
+      class="qutoData qutaVieo"
+    >
       <div>{{ formatQuoteText }}:</div>
       [文件]
     </div>
   </div>
 </template>
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import contextMenuHebing from "./contextMenuHebing.vue";
 const props = defineProps({
   msg: {
     type: Object,
   },
 });
+const showMenu = ref(false);
+const menuPosition = ref({
+  top: "0px",
+  left: "0px",
+});
+const copyButtonRef = ref(null);
+const selectedContent = ref("");
 
+const showContextMenu = (event) => {
+  event.preventDefault();
+  copyButtonRef.value?.show(event.clientX, event.clientY);
+};
+
+const handleMouseUp = () => {
+  const selection = window.getSelection();
+  if (selection.toString().trim()) {
+    selectedContent.value = selection.toString();
+  }
+};
+// 点击其他地方关闭菜单
+const handleClickOutside = () => {
+  showMenu.value = false;
+};
+onMounted(() => {
+  document.addEventListener("click", handleClickOutside);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener("click", handleClickOutside);
+});
 const parseQuoteData = computed(() => {
   try {
     if (props.msg.quoteData) {
@@ -68,6 +116,8 @@ const formatQuoteText = computed(() => {
   color: #333;
   line-height: 1.5;
   word-break: break-all;
+  user-select: text; // 允许文本选择
+  cursor: text; // 显示文本选择光标
 }
 .qutoData {
   position: relative;
@@ -106,7 +156,7 @@ const formatQuoteText = computed(() => {
     margin-left: 10px;
   }
 }
-.qutaVieo{
+.qutaVieo {
   display: flex;
 }
 </style>

@@ -32,6 +32,7 @@ const selectedThirdID = ref(null); // 新增状态标志
 
 const selectSession = async (items) => {
   const now = Date.now();
+  // 获取最后一条消息的时间戳
   await changeSessionTable(items);
   if (now - lastSelectedTime.value > 300) {
     // 300ms 允许的点击间隔

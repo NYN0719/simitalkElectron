@@ -698,15 +698,18 @@ const handleVideoErrorQute = async (event, msgItem) => {
 const getMessageSenders = computed(() => {
   if (!messages.value || messages.value.length === 0) return '';
   
+  // 检查是否有群昵称
+  const hasGroupNick = messages.value.some(msg => msg.user.userGroupNick);
+  if (hasGroupNick) {
+    return '群聊';
+  }
   // 获取所有不重复的用户名
   const uniqueUsers = new Set(
     messages.value.map(msg => msg.user.userNick || msg.user.name)
   );
-
   const userArray = Array.from(uniqueUsers);
-
   if (userArray.length === 1) {
-    return userArray[0];
+    return userArray[0] === props.chatItem.userNick ? userArray[0] : `${userArray[0]}与${props.chatItem.userNick}`;
   } else if (userArray.length === 2) {
     return `${userArray[0]}与${userArray[1]}`;
   } else {
@@ -1639,7 +1642,6 @@ const getMessageSenders = computed(() => {
               {{ chatItem.qutamsg }}
             </div>
           </div>
-
           <!-- 引用消息的消息文本 -->
           <div
             class="qutedata"
@@ -1709,7 +1711,13 @@ const getMessageSenders = computed(() => {
             class="qutedata"
             v-else-if="parsedData.quoteData?.messageType == 30"
           >
-            该引用消息暂不支持查看，请前往手机端查看
+          <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"> {{ `${parsedData.quoteData?.user.name || chatItem.nickName} ` }}：</div>
+          <div>
+              <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+                【聊天记录】
+              </p>
+              <p v-else>{{ chatItem.qutamsg }}</p>
+            </div>
           </div>
         </div>
       </div>
