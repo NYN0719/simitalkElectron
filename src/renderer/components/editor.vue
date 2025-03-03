@@ -160,48 +160,40 @@ watch(
       isInserting = true;
       const lastUserNick = chatStore.callListArr[newLength - 1]?.userNick;
       const editor = document.querySelector('[contenteditable="true"]');
-
+    
       if (!editor || !lastUserNick) {
         isInserting = false;
         return;
       }
-
+    
       const content = editor.innerText || "";
       const insertContent = lastUserNick + " ";
-
-      // 计算插入位置
+    
+      // 使用lastLineCursor.value和lastCursorPosition1.value来定位插入位置
       const lines = content.split("\n");
       let insertPosition = 0;
       const targetLine = Math.min(lastLineCursor.value, lines.length);
-
-      for (let i = 0; i < targetLine; i++) {
+    
+      // 计算到目标行的位置
+      for (let i = 0; i < targetLine - 1; i++) {
         insertPosition += lines[i].length + 1;
       }
-
+    
+      // 在当前行添加光标位置
+      if (targetLine > 0 && lines[targetLine - 1]) {
+        insertPosition += Math.min(lastCursorPosition1.value, lines[targetLine - 1].length);
+      }
+    
       // 更新内容
-      const newContent =
-        content.slice(0, insertPosition) +
-        insertContent +
-        content.slice(insertPosition);
-
+      const newContent = content.slice(0, insertPosition) + insertContent + content.slice(insertPosition);
       editor.innerHTML = newContent.replace(/\n/g, "<br>");
-
+    
       // 确保DOM更新后设置光标
       setTimeout(() => {
         const finalPosition = insertPosition + insertContent.length;
         setCursorPosition(editor, finalPosition);
-
-        // 调试信息
-        if (process.env.NODE_ENV === "development") {
-          console.log({
-            targetLine: lastLineCursor.value,
-            insertPosition,
-            finalPosition,
-            content: newContent,
-          });
-        }
       }, 0);
-
+    
       isInserting = false;
     }
   }
@@ -215,6 +207,7 @@ const fouceBlurNum = () => {
     lastCursorPosition1.value = range.startOffset; // 记录光标位置
     const lineNumber = getLineNumber(range.startContainer.parentNode); // 传入父 DIV
     lastLineCursor.value = lineNumber;
+    console.log(lastCursorPosition1.value,lastLineCursor.value)
   }
 };
 function insertAtLine(content, lineNumber, insertContent) {
@@ -584,7 +577,7 @@ watch(
   { immediate: true } // 立即执行
 );
 watch(
-  () => nowSession.value.thirdID,
+  () => nowSession.value,
   async (newText) => {
     // console.log("我进来啦");
     props.groupDetail.groupType = true;
@@ -687,16 +680,20 @@ const userSearchKey = ref("");
 const handleInput = (event) => {
   // 检查当前会话是否允许提及
   if (nowSession.value.thirdType === 0) return;
+
   // 清空搜索关键词
   userSearchKey.value = "";
+
   // 获取编辑器内容
   const content = editor.value.innerText;
   const lastAtIndex = content.lastIndexOf("@");
+
   if (content.trim() === "") {
     chatStore.clearCallListArr();
     showSuggestions.value = false; // 隐藏建议框
     return;
   }
+
   // 检查是否是删除操作
   if (
     event.inputType === "deleteContentBackward" ||
@@ -718,21 +715,14 @@ const handleInput = (event) => {
     showSuggestions.value = false; // 不显示建议框
     return;
   }
-  // 只在输入"@"时显示建议框，并且确保不是连续的@@
+
+  // 只在输入“@”时显示建议框
   if (event.data === "@") {
-    const prevChar = content.charAt(lastAtIndex - 1);
-    if (prevChar !== "@") {
-      showSuggestions.value = true; // 显示建议框
-      fetchUserInfo(nowSession.value);
-      focusShow.value = false;
-    } else {
-      // 如果是连续的@@，删除一个@
-      const range = window.getSelection().getRangeAt(0);
-      range.setStart(range.startContainer, range.startOffset - 1);
-      range.deleteContents();
-    }
+    showSuggestions.value = true; // 直接显示建议框
+    fetchUserInfo(nowSession.value);
+    focusShow.value = false;
   } else {
-    showSuggestions.value = false; // 如果不是"@"，则隐藏建议
+    showSuggestions.value = false; // 如果不是“@”，则隐藏建议
   }
 };
 const selectPerson = (item) => {
@@ -757,12 +747,12 @@ const fetchUserInfo = async (session) => {
   groupUserList.value = [];
   try {
     userInfo.value = await getUserInfo(); // 获取用户信息
-    // const localData = await getGroupUserByGroupId(session.thirdID);
+    const localData = await getGroupUserByGroupId(session.thirdID);
     // && props.groupDetail.groupCurrenPersonNum == localData.length
-    // if (localData.length == props.groupDetail.groupCurrenPersonNum) {
-    //   userListloading.value = false;
-    //   return (groupUserList.value = localData);
-    // } else {
+    if (localData.length == props.groupDetail.groupCurrenPersonNum) {
+      userListloading.value = false;
+      return (groupUserList.value = localData);
+    } else {
       useAsyncData("groupGroupInfo", {
         userId: userInfo.value.id,
         groupId: session.thirdID,
@@ -789,7 +779,7 @@ const fetchUserInfo = async (session) => {
         .catch((error) => {
           userListloading.value = false;
         });
-    // }
+    }
   } catch (error) {
     console.error("Error fetching user info:", error);
     userListloading.value = false;
@@ -865,9 +855,9 @@ const filteredUserList = computed(() => {
   }
 
   // 返回排序后的列表
-
   return sortedList;
 });
+
 
 // 获取字符的排序顺序
 function getOrder(name) {
