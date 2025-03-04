@@ -778,12 +778,12 @@ const fetchUserInfo = async (session) => {
   groupUserList.value = [];
   try {
     userInfo.value = await getUserInfo(); // 获取用户信息
-    const localData = await getGroupUserByGroupId(session.thirdID);
+    // const localData = await getGroupUserByGroupId(session.thirdID);
     // && props.groupDetail.groupCurrenPersonNum == localData.length
-    if (localData.length == props.groupDetail.groupCurrenPersonNum) {
-      userListloading.value = false;
-      return (groupUserList.value = localData);
-    } else {
+    // if (localData.length == props.groupDetail.groupCurrenPersonNum) {
+    //   userListloading.value = false;
+    //   return (groupUserList.value = localData);
+    // } else {
       useAsyncData("groupGroupInfo", {
         userId: userInfo.value.id,
         groupId: session.thirdID,
@@ -810,7 +810,7 @@ const fetchUserInfo = async (session) => {
         .catch((error) => {
           userListloading.value = false;
         });
-    }
+    // }
   } catch (error) {
     console.error("Error fetching user info:", error);
     userListloading.value = false;

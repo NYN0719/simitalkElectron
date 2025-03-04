@@ -222,7 +222,8 @@ const submit = async () => {
 
           sendMsg(respones.content.groupInfo);
           chatStore.setNowSession(respones.content.groupInfo);
-          getFriendListAndGroupList();
+          // 移除这里的调用
+          // getFriendListAndGroupList();
         }
       } catch (error) {
         ElMessage({
@@ -232,7 +233,7 @@ const submit = async () => {
       }
     }
   }
- await getFriendListAndGroupList();
+//  await getFriendListAndGroupList();
   const groupList = await getState("groupList") ||[];
   const nowGroup = groupList
     .flatMap((group) => group.data)
