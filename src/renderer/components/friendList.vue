@@ -102,15 +102,19 @@ const selectFriend = async (item) => {
 };
 
 const sendMsg = async (chartType) => {
+ 
   const thirdID =
     chartType === 0 ? selectedfriend.value.userId : selectedfriend.value.id;
+  const existingSession = sessionList.value.some(
+    (session) => session.thirdID === thirdID
+  );
   const data = await getNowSessionItem(thirdID);
   let sessionItem = {};
   if (data && data.length > 0) {
     sessionItem = {
       ...data[0],
       isTop: 0,
-      sessionTime: new Date().getTime(),
+      sessionTime: existingSession ? data[0].sessionTime : new Date().getTime(),
       unreadNum: 0,
     };
   } else {
@@ -127,14 +131,12 @@ const sendMsg = async (chartType) => {
           : selectedfriend.value.groupName,
       isTop: 0,
       sessionContent: "",
-      sessionTime: new Date().getTime(),
+      sessionTime: existingSession ? data[0].sessionTime : new Date().getTime(),
       unreadNum: 0,
       show: 0,
       disturbSetting: nowSession.value.disturbSetting,
     };
   }
-  console.log("selectedfriend.value", selectedfriend.value);
-  console.log("sessionItem", sessionItem);
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
   chatStore.setNavInd(1);
@@ -290,7 +292,7 @@ const groupListData = computed(() => {
     .map((group) => {
       return {
         ...group,
-        data: group.data.filter((item) => 
+        data: group.data.filter((item) =>
           item.groupName.toLowerCase().includes(query)
         ),
       };

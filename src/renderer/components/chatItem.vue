@@ -237,7 +237,7 @@ const playvoice = () => {
       isPlay: false,
       voiceUrl: "",
       voiceTime: 0,
-      localUrl:''
+      localUrl: "",
     };
     chatStore.setVoiceObj(voiceObj);
     voiceIsPlay.value = false;
@@ -246,7 +246,7 @@ const playvoice = () => {
       isPlay: true,
       voiceUrl: props.chatItem.voiceURL,
       voiceTime: props.chatItem.voiceTime,
-      localUrl:props.chatItem.localUrl
+      localUrl: props.chatItem.localUrl,
     };
     chatStore.setVoiceObj(voiceObj);
     voiceIsPlay.value = true;
@@ -637,13 +637,25 @@ const getMessageTypeText = (msgType) => {
   }
 };
 // 打开合并转发
-const openHebingMsg = () => {
-  if (messages.value && messages.value.length > 0) {
-    chatStore.setHebingMsgData({
-      show: true,
-      messages: messages.value,
-      title:getMessageSenders.value,
-    });
+const openHebingMsg = (num, itemObj) => {
+  if (num == 1) {
+    //正常点击的合并转发消息
+    if (messages.value && messages.value.length > 0) {
+      chatStore.setHebingMsgData({
+        show: true,
+        messages: messages.value,
+        title: getMessageSenders.value,
+      });
+    }
+  } else {
+    // 点击引用的合并转发消息
+    if (itemObj.quotedMsgInfo.ID) {
+      chatStore.setHebingMsgData({
+        show: true,
+        messages: JSON.parse(itemObj.quotedMsgInfo.msgContent),
+        title: getMessageSenders.value,
+      });
+    }
   }
 };
 const videoExists = ref(false);
@@ -696,26 +708,60 @@ const handleVideoErrorQute = async (event, msgItem) => {
 };
 // 合并转发上的名字tilte展示
 const getMessageSenders = computed(() => {
-  if (!messages.value || messages.value.length === 0) return '';
-  
-  // 检查是否有群昵称
-  const hasGroupNick = messages.value.some(msg => msg.user.userGroupNick);
-  if (hasGroupNick) {
-    return '群聊';
+  // 处理引用的合并转发消息
+  if (
+    props.chatItem.quotedMsgInfo?.ID &&
+    props.chatItem.quotedMsgInfo?.msgType == 30
+  ) {
+    const qutaMageList = JSON.parse(props.chatItem.quotedMsgInfo.msgContent);
+    if (!qutaMageList || qutaMageList.length === 0) return "";
+    const hasGroupNick = qutaMageList.some((msg) => msg.user.userGroupNick);
+    if (hasGroupNick) {
+      return "群聊";
+    }
+    const uniqueUsers = new Set(
+      qutaMageList.map((msg) => msg.user.userNick || msg.user.name)
+    );
+    const userArray = Array.from(uniqueUsers);
+    return processUserArray(userArray);
   }
-  // 获取所有不重复的用户名
+
+  // 处理普通合并转发消息
+  if (!messages.value || messages.value.length === 0) return "";
+  const hasGroupNick = messages.value.some((msg) => msg.user.userGroupNick);
+  if (hasGroupNick) {
+    return "群聊";
+  }
   const uniqueUsers = new Set(
-    messages.value.map(msg => msg.user.userNick || msg.user.name)
+    messages.value.map((msg) => msg.user.userNick || msg.user.name)
   );
   const userArray = Array.from(uniqueUsers);
-  if (userArray.length === 1) {
-    return userArray[0] === props.chatItem.userNick ? userArray[0] : `${userArray[0]}与${props.chatItem.userNick}`;
-  } else if (userArray.length === 2) {
-    return `${userArray[0]}与${userArray[1]}`;
-  } else {
-    return '群聊';
-  }
+  return processUserArray(userArray);
 });
+// 抽取公共的用户数组处理逻辑
+const processUserArray = (userArray) => {
+  if (!userArray || userArray.length === 0) {
+    return "群聊";
+  }
+
+  const currentUserName =
+    nowSession.value.thirdType === 1
+      ? props.chatItem.userNick
+      : props.chatItem.nickName;
+
+  if (userArray.length === 1) {
+    const senderName = userArray[0];
+    return senderName === currentUserName
+      ? senderName
+      : `${currentUserName}与${senderName}`;
+  }
+
+  if (userArray.length === 2) {
+    return `${userArray[0]}与${userArray[1]}`;
+  }
+
+  return "群聊";
+};
 </script>
 <template>
   <div class="chat-item-box" v-if="chatItem">
@@ -809,7 +855,7 @@ const getMessageSenders = computed(() => {
                       ? '#EF872B'
                       : '',
                 }">{{chatItem.userName}}</span> -->
-            {{ chatItem.markName || chatItem.nickName }}
+            {{ chatItem.markName || chatItem.nickName}}
           </div>
           <div
             class="content-box"
@@ -1362,10 +1408,12 @@ const getMessageSenders = computed(() => {
             <div
               class="content-quote forward-message"
               v-if="chatItem.msgType == 30 && messages.length > 0"
-              @click="openHebingMsg"
+              @click="openHebingMsg('1')"
             >
               <div class="forward-header">
-                <span class="forward-title">{{getMessageSenders}}的聊天记录</span>
+                <span class="forward-title"
+                  >{{ getMessageSenders }}的聊天记录</span
+                >
               </div>
               <div class="forward-content">
                 <div
@@ -1711,10 +1759,15 @@ const getMessageSenders = computed(() => {
             class="qutedata"
             v-else-if="parsedData.quoteData?.messageType == 30"
           >
-          <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"> {{ `${parsedData.quoteData?.user.name || chatItem.nickName} ` }}：</div>
-          <div>
-              <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
-                【聊天记录】
+            <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+              {{ `${parsedData.quoteData?.user.name || chatItem.nickName} ` }}：
+            </div>
+            <div>
+              <p
+                v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
+                @click="openHebingMsg('2', chatItem)"
+              >
+                [聊天记录]{{ getMessageSenders }}的聊天记录
               </p>
               <p v-else>{{ chatItem.qutamsg }}</p>
             </div>
@@ -2190,6 +2243,7 @@ pre {
   overflow: hidden;
   align-items: center;
   line-height: 1.5;
+  cursor: pointer;
   div {
     max-width: 100%;
     flex-grow: 1;
@@ -2249,7 +2303,7 @@ pre {
   max-height: 180px;
   overflow: hidden;
   cursor: pointer;
-  background: #EBEBEB;
+  background: #ebebeb;
 }
 .videoProGress {
   position: absolute;
@@ -2407,7 +2461,7 @@ pre {
   display: flex;
   align-items: center;
   width: 100%;
-  color: #B2B2B2;
+  color: #b2b2b2;
   margin: 4px 0;
   font-size: 14px;
   // color: #999;

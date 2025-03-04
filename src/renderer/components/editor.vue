@@ -204,10 +204,41 @@ const fouceBlurNum = () => {
   const selection = window.getSelection();
   if (selection.rangeCount > 0) {
     const range = selection.getRangeAt(0);
-    lastCursorPosition1.value = range.startOffset; // 记录光标位置
-    const lineNumber = getLineNumber(range.startContainer.parentNode); // 传入父 DIV
-    lastLineCursor.value = lineNumber;
-    console.log(lastCursorPosition1.value,lastLineCursor.value)
+    const container = range.startContainer;
+    
+    // 获取编辑器元素
+    const editor = document.querySelector('[contenteditable="true"]');
+    
+    // 计算光标之前的所有文本
+    let textBeforeCursor = '';
+    const treeWalker = document.createTreeWalker(
+      editor,
+      NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+      null,
+      false
+    );
+    
+    let currentNode;
+    let found = false;
+    
+    while ((currentNode = treeWalker.nextNode()) && !found) {
+      if (currentNode === container) {
+        textBeforeCursor += currentNode.textContent.substring(0, range.startOffset);
+        found = true;
+      } else if (currentNode.nodeType === Node.TEXT_NODE) {
+        textBeforeCursor += currentNode.textContent;
+      } else if (currentNode.nodeName === 'BR') {
+        textBeforeCursor += '\n';
+      }
+    }
+    
+    // 计算行号
+    const lines = textBeforeCursor.split('\n');
+    lastLineCursor.value = lines.length;
+    
+    // 计算当前行的光标位置
+    const currentLineContent = lines[lines.length - 1] || '';
+    lastCursorPosition1.value = currentLineContent.length;
   }
 };
 function insertAtLine(content, lineNumber, insertContent) {
