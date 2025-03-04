@@ -185,6 +185,11 @@ export default class FileSliceDownloader extends EventEmitter {
     async mergeChunks(finalFilePath) {
         const userDataPath = app.getPath('userData');
         const tempDirPath = path.join(userDataPath, 'temp');
+        // 处理文件名，避免重复后缀
+        const parsedFileName = path.parse(this.fileName);
+        const timestamp = new Date().getTime();
+        const finalFileName = `${timestamp}-${parsedFileName.name}${parsedFileName.ext}`;
+        const finalFilePath = path.join(userDataPath, 'downloads', finalFileName);
         const finalDirPath = path.dirname(finalFilePath);
         if (!fs.existsSync(finalDirPath)) {
             fs.mkdirSync(finalDirPath, { recursive: true });
