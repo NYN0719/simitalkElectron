@@ -645,6 +645,7 @@ const openHebingMsg = (num, itemObj) => {
         show: true,
         messages: messages.value,
         title: getMessageSenders.value,
+        data:props.chatItem,
       });
     }
   } else {

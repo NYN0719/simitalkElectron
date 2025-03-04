@@ -29,7 +29,7 @@
             <!-- 图片 -->
             <imgHebingMsg :msg="msg" v-if="msg.messageType == 1" />
             <!-- 视频 -->
-            <videoHebingMsg :msg="msg" v-if="msg.messageType == 13" />
+            <videoHebingMsg :msg="msg" v-if="msg.messageType == 13" :chatItemData="chatItemData" />
             <!-- 语音 -->
             <voiceHebingMsg :msg="msg" v-if="msg.messageType == 2" />
             <!-- 文件 -->
@@ -86,7 +86,7 @@ watch(dialogVisible, (newVal) => {
 });
 
 const messages = computed(() => chatStore.hebingMsgData.messages || []);
-
+const chatItemData = computed(() => chatStore.hebingMsgData.data || []);
 const handleClose = () => {
   dialogVisible.value = false;
   chatStore.setHebingMsgData({ show: false, messages: [] });

@@ -22,14 +22,14 @@
             alt=""
             class="uploadIcon"
             style="width: 15px; height: 15px"
-            @click="continueFile(percentage)"
+            @click="continueFile(msg,percentage)"
           />
           <img
             src="../../assets/images/pause.png"
             v-if="msg.fileState == 0 && percentage > 0 && !fileLoading"
             alt=""
             style="width: 15px; height: 15px"
-            @click="pauseFile"
+            @click="pauseFile(msg,percentage)"
           />
           <el-icon v-if="fileLoading && percentage > 0" size="20"
             ><Loading
@@ -45,36 +45,33 @@ import useNowSession from "@/hook/useNowSeesion";
 const { nowSession } = useNowSession();
 const props = defineProps({
   msg: {
-    type: Object,
+    type: Object,// 单条消息体
+  },
+  chatItemData: {
+    type: Object,// 整个消息体
   },
 });
 
 const fileLoading = ref(false);
-const continueFile = async (num) => {
+const continueFile = async (msg,num) => {
   if (fileLoading.value) return;
   fileLoading.value = true;
   const data = {
-    fileUrl:props.msg.video,
-    clientMsgID:props.msg._id,
-    fileName: `${props.msg.fileName}.${props.msg.fileSuffix}`,
-    percentage: props.msg.percentage,
-    messageType:13,
-    msgContent:JSON.stringify({
-      fileURL:props.msg.video,
-      fileName: props.msg.fileName,
-      fileSuffix: props.msg.fileSuffix,
+    clientMsgID: props.chatItemData.clientMsgID,
+    thirdID: nowSession.value.thirdID,
+    thirdType: nowSession.value.thirdType,
+    msgType: 13,
+    msgContent: JSON.stringify({
+      fileURL: msg.video,
+      fileName: msg.videoName,
+      fileSuffix: msg.fileSuffix,
       fileType: 5,
-      fileState:props.msg.fileState,
-      videoImageUrl:props.msg.video,
-      percentage:0,
-      localUrl:'',
-      videoImageLocalUrl:props.msg.videoImageLocalUrl,
-    }),
-    fileSuffix:props.msg.fileSuffix,
-    fileSize:props.msg.fileSize,
-    fileState:props.msg.fileState,
-    thirdID:nowSession.value.thirdID,
-    thirdType:nowSession.value.thirdType,
+      fileState: msg.fileState,
+      videoImageUrl: msg.videoImageUrl,
+      percentage: num,
+      localUrl: '',
+      videoImageLocalUrl: msg.videoImageLocalUrl,
+    })
   }
   if (num == 0) {
     window.api.startDownFile(data);
