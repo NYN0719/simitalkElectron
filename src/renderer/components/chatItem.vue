@@ -856,7 +856,7 @@ const processUserArray = (userArray) => {
                       ? '#EF872B'
                       : '',
                 }">{{chatItem.userName}}</span> -->
-            {{ chatItem.markName || chatItem.nickName}}
+            {{ chatItem.markName || chatItem.nickName || chatItem.userNick}}
           </div>
           <div
             class="content-box"
@@ -1402,11 +1402,11 @@ const processUserArray = (userArray) => {
             >
               <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
             </div>
-            <!-- <div v-if="chatItem.msgType == 30">
+            <div v-if="chatItem.msgType == 30">
               暂不支持消息类型，请前往移动端查看
-            </div> -->
+            </div>
             <!-- 合并转发消息 -->
-            <div
+            <!-- <div
               class="content-quote forward-message"
               v-if="chatItem.msgType == 30 && messages.length > 0"
               @click="openHebingMsg('1')"
@@ -1439,11 +1439,11 @@ const processUserArray = (userArray) => {
                 </div>
               </div>
               <p class="forward-footer">聊天记录</p>
-            </div>
+            </div> -->
             <!-- 兼容之前的老数据 -->
-            <div v-if="chatItem.msgType == 30 && messages.length == 0">
+            <!-- <div v-if="chatItem.msgType == 30 && messages.length == 0">
               暂不支持该消息，请前往移动端查看
-            </div>
+            </div> -->
             <!-- 引用消息 -->
             <div class="content-quote" v-if="chatItem.msgType === 25">
               <div class="content-text">
@@ -1766,12 +1766,14 @@ const processUserArray = (userArray) => {
             <div>
               <p
                 v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
-                @click="openHebingMsg('2', chatItem)"
               >
-                [聊天记录]{{ getMessageSenders }}的聊天记录
+              <!-- @click="openHebingMsg('2', chatItem)" -->
+                <!-- [聊天记录]{{ getMessageSenders }}的聊天记录 -->
+                [聊天记录]
               </p>
               <p v-else>{{ chatItem.qutamsg }}</p>
             </div>
+            
           </div>
         </div>
       </div>

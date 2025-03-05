@@ -162,9 +162,10 @@ export function getGroupChatByClientMsgIDFromTable(groupID, msgID) {
  *  
  * 
  */
-export function getLastItemGroupChatFromTable(groupID) {
-
-  return getLastItemFromTable(groupChatTableName(groupID))
+export async function getLastItemGroupChatFromTable(groupID) {
+  // 确保群聊表已创建
+  await createGroupChatTable(groupID);
+  return  getLastItemFromTable(groupChatTableName(groupID));
 }
 
 /*

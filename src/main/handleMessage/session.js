@@ -59,6 +59,12 @@ async function setSession(item, length) {
       if (groupInfo) {
         sessionPic = groupInfo.groupHeadUrl
         sessionName = groupInfo.groupName
+        // 确保群成员信息已加载
+        try {
+          await createGroupChatTable(newItem.groupId)
+        } catch (error) {
+          console.error('创建群聊表失败:', error)
+        }
       }
 
 
