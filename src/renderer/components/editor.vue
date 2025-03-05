@@ -610,8 +610,9 @@ watch(
 watch(
   () => nowSession.value,
   async (newText) => {
-    // console.log("我进来啦");
-    props.groupDetail.groupType = true;
+    if(newText.thirdType == 1 && !chatStore.nowGroup?.id){
+      props.groupDetail.groupType = false;
+    }
     if (!editor.value) {
       return; // 退出函数，避免后续代码执行
     }
@@ -947,6 +948,7 @@ const stopDrag = () => {
   document.removeEventListener("mouseup", stopDrag);
   document.removeEventListener("touchend", stopDrag);
 };
+console.log(props.groupDetail?.groupType,'11123123')
 </script>
 <template>
   <div class="editor" :style="{ height: `${sidebarHeight}px` }">
@@ -1057,7 +1059,7 @@ const stopDrag = () => {
         </div>
       </div>
     </div>
-    <div class="editGround" v-else>
+    <div class="editGround" v-else-if="!groupDetail?.groupType || !isUserInGroup">
       <el-icon><Warning /></el-icon>无法在已解散/退出的群聊中发送消息
     </div>
 

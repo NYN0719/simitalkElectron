@@ -65,7 +65,7 @@ const props = defineProps({
     type: Array,
   },
   thirdType: {
-    type: String,
+    type: Number,
   },
   nowSession: {
     type: Object,
@@ -279,7 +279,7 @@ const sendMsg = async (obj) => {
     >
       <div class="content" v-loading="loading">
         <div class="contentFrientList">
-          <el-input v-model="searkey" placeholder="搜索" @change="serchKey">
+          <el-input v-model="searkey" placeholder="搜索">
           </el-input>
           <div class="frientListArr">
             <div
@@ -295,7 +295,7 @@ const sendMsg = async (obj) => {
                 <div class="checkBox">
                   <el-checkbox
                     v-model="data.checkBox"
-                    size="medium"
+                    size="default"
                     @change="checkChange(data, i)"
                     :disabled="data.disAble"
                   >
