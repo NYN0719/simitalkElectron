@@ -42,11 +42,13 @@ const selectSession = async (items) => {
       lastSelectedTime.value = now; // 更新上次选择时间
       chatStore.setLastSelectedThirdID(items.thirdID); // 更新已选择的项
       if (items.thirdType === 1) {
-        const groupList = await getState("groupList");
-        const nowGroup = groupList
-          .flatMap((group) => group.data)
-          .find((item) => item.id === items.thirdID);
-        chatStore.setNowGroup(nowGroup);
+        const groupList = (await getState("groupList")) || [];
+        if (groupList.length > 0) {
+          const nowGroup = groupList
+            .flatMap((group) => group.data)
+            .find((item) => item.id === items.thirdID);
+          chatStore.setNowGroup(nowGroup);
+        }
       }
       emit("getList");
       chatStore.getChaList({ thirdID: items.thirdID, isFirst: true });
@@ -106,9 +108,7 @@ const setDefaultAvatar = (event) => {
       @contextmenu="showSessionMenu($event, item)"
     >
       <div class="img-head">
-        <SessionAvatar
-          :src="item.sessionPic"
-        />
+        <SessionAvatar :src="item.sessionPic" />
         <i
           class="session-list-info-unread"
           v-if="item.unreadNum !== 0 && item.disturbSetting != 1"

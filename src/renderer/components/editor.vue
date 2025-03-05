@@ -50,7 +50,6 @@ watch(
       file.value = newValue;
       sendFileVisible.value = true;
     }
-    console.log(newValue);
     // 在这里处理 changFileValue 变化的逻辑
   },
   { deep: true } // 如果需要深度监听对象的变化
@@ -432,9 +431,7 @@ const sendContent = async (nowSession) => {
         editor.value.focus();
 
         if (quoteObj.value.clientMsgID) {
-          console.log("1");
           // 发送引用消息
-          console.log("messages[i]", messages[i]);
           sendQuoteMessage(nowSession, messages[i], {
             callIdList: chatStore.callListArr.map((item) => item.userId),
             callNameList: chatStore.callListArr.map((item) => item.userNick),
@@ -948,7 +945,6 @@ const stopDrag = () => {
   document.removeEventListener("mouseup", stopDrag);
   document.removeEventListener("touchend", stopDrag);
 };
-console.log(props.groupDetail?.groupType,'11123123')
 </script>
 <template>
   <div class="editor" :style="{ height: `${sidebarHeight}px` }">

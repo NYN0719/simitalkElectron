@@ -31,7 +31,7 @@
             style="width: 15px; height: 15px"
             @click="pauseFile(msg,percentage)"
           />
-          <el-icon v-if="fileLoading && percentage > 0" size="20"
+          <el-icon v-if="fileLoading && percentage > 0" style="margin-left: -13px;" size="20" color="#fff"
             ><Loading
           /></el-icon>
         </div>
@@ -51,26 +51,40 @@ const props = defineProps({
     type: Object,// 整个消息体
   },
 });
-
 const fileLoading = ref(false);
-const continueFile = async (msg,num) => {
+const continueFile = async (msg, num) => {
   if (fileLoading.value) return;
   fileLoading.value = true;
+  
+  // Create a clean object with only the properties we need
+  // let obj = props.msg;
+
   const data = {
-    clientMsgID: props.chatItemData.clientMsgID,
+    clientMsgID: msg._id,
     thirdID: nowSession.value.thirdID,
     thirdType: nowSession.value.thirdType,
-    msgType: 13,
-    msgContent: JSON.stringify({
-      fileURL: msg.video,
+    video: msg.video,
+    videoName: msg.videoName,
+    fileSuffix:msg.fileSuffix,
+    fileState:msg.fileState,
+    fileSize:msg.fileSize,
+    videoImageUrl: msg.videoImageUrl,
+    videoImageLocalUrl:msg.videoImageLocalUrl,
+    percentage: num,
+    fileUrl: msg.video,
+    msgType: msg.messageType,
+    msgState: msg.msgState,
+    senderID:msg.user._id,
+    fileName: `${msg.videoName}.${msg.fileSuffix}`,
+    msgContent:JSON.stringify({
+      fileURL:msg.video,
+      videoImageUrl:msg.videoImageUrl,
       fileName: msg.videoName,
-      fileSuffix: msg.fileSuffix,
-      fileType: 5,
-      fileState: msg.fileState,
-      videoImageUrl: msg.videoImageUrl,
-      percentage: num,
-      localUrl: '',
-      videoImageLocalUrl: msg.videoImageLocalUrl,
+      fileSize:msg.fileSize,
+      fileState:msg.fileState,
+      fileSuffix:msg.fileSuffix,
+      fileType:5,
+      percentage:num,
     })
   }
   if (num == 0) {
@@ -78,6 +92,7 @@ const continueFile = async (msg,num) => {
   } else {
     window.api.continueDownFile(data);
   }
+  
   setTimeout(() => {
     fileLoading.value = false;
   }, 1000);
@@ -86,13 +101,21 @@ const continueFile = async (msg,num) => {
 const pauseFile = () => {
   if (fileLoading.value) return;
   fileLoading.value = true;
-  window.api.pauseDownFile({
-    ...props.msg,
-    ...nowSession.value,
-    clientMsgID: props.msg._id,  // 添加 clientMsgID
-    fileName: `${props.msg.fileName}.${props.msg.fileSuffix}`,
-    fileUrl: props.msg.video,
-  });
+  
+  // Create a clean object with only the properties we need
+  const data = {
+    clientMsgID: props.chatItemData.clientMsgID || props.msg._id,
+    thirdID: nowSession.value.thirdID,
+    thirdType: nowSession.value.thirdType,
+    video: props.msg.video,
+    videoName: props.msg.videoName,
+    fileSuffix: props.msg.fileSuffix,
+    fileName: `${props.msg.videoName}.${props.msg.fileSuffix}`,
+    fileUrl: props.msg.video
+  }
+  
+  window.api.pauseDownFile(data);
+  
   setTimeout(() => {
     fileLoading.value = false;
   }, 1000);
