@@ -8,6 +8,8 @@ const chatStore = useChatStore();
 import { ElMessage } from "element-plus";
 const { ipcRenderer } = window.electron;
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
+import useNowSession from "@/hook/useNowSeesion";
+const { getNowSessionItem } = useNowSession();
 const props = defineProps({
   addFriendShow: {
     type: Boolean,
@@ -59,6 +61,7 @@ const openAddFriendDialog = async (item) => {
 // 去聊天
 const goSendMsg = async (item) => {
   const thirdID = item.userId;
+  const data = await getNowSessionItem(thirdID);
   const sessionItem = {
     thirdID: thirdID,
     thirdType: 0,
@@ -66,7 +69,7 @@ const goSendMsg = async (item) => {
     sessionName: item.userNick,
     isTop: 0,
     sessionContent: "",
-    sessionTime: new Date().getTime(),
+    sessionTime: data.length > 0 ? data[0].sessionTime : new Date().getTime(),
     unreadNum: 0,
     show: 0,
   };
@@ -74,7 +77,7 @@ const goSendMsg = async (item) => {
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
   chatStore.getChaList({ thirdID, isFirst: true });
-  chatStore.setLastSelectedThirdID(thirdID)
+  chatStore.setLastSelectedThirdID(thirdID);
   cancelAddFriend();
 };
 

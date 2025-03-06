@@ -42,11 +42,18 @@ const sendMsg = async (chartType, item) => {
   const data = await getNowSessionItem(thirdID);
   let sessionItem = {};
   if (data && data.length > 0) {
+    // 如果checkThirdIDExists 为true 则不更新sessionName
+    const exists = data[0].thirdID  == thirdID;
     sessionItem = {
       ...data[0],
       isTop: 0,
-      sessionName: userInfoCardObj.value.userInfo.markName || data[0].sessionName || userInfoCardObj.value.userInfo.userNick,
-      sessionTime: new Date().getTime(),
+      sessionName:
+        userInfoCardObj.value.userInfo.markName ||
+        data[0].sessionName ||
+        userInfoCardObj.value.userInfo.userNick,
+      sessionTime: exists
+        ? data[0].sessionTime
+        : new Date().getTime(),
       unreadNum: 0,
     };
   } else {
@@ -55,7 +62,7 @@ const sendMsg = async (chartType, item) => {
     let userNickname = item.markName || item.userNick;
     if (fiendListObj) {
       for (const group of fiendListObj) {
-        const foundUser = group.data.find(user => user.userId === thirdID);
+        const foundUser = group.data.find((user) => user.userId === thirdID);
         if (foundUser) {
           userNickname = foundUser.markName || foundUser.userNick;
           break;
@@ -77,7 +84,7 @@ const sendMsg = async (chartType, item) => {
   chatStore.setNavInd(1);
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
-  chatStore.setLastSelectedThirdID(sessionItem.thirdID)
+  chatStore.setLastSelectedThirdID(sessionItem.thirdID);
   if (chartType === 0) {
     chatStore.chatList = [];
     chatStore.getChaList({ thirdID: sessionItem.thirdID, isFirst: true });
@@ -100,8 +107,8 @@ const sendFriendFun = async () => {
   addfriendObj.value = userInfoCardObj?.value.userInfo;
   hideCard();
   sendMoudleType.value = true;
-  greetWord.value= ''
-  notesWord.value = ''
+  greetWord.value = "";
+  notesWord.value = "";
 };
 function cancle() {
   sendMoudleType.value = false;
@@ -125,9 +132,9 @@ const addFriendSend = async () => {
     sendMessage({
       messageType: 21,
       targetID: addfriendObj.value.userId,
-      chartType:0,
-    })
-    sendMoudleType.value = false
+      chartType: 0,
+    });
+    sendMoudleType.value = false;
     cancle();
   } else {
     ElMessage({
@@ -166,7 +173,13 @@ function copyOrderNumber(val) {
                   userInfoCardObj.userInfo.userNick
                 }}
               </p>
-              <p class="userinfo-text" v-if="!userInfoCardObj.userInfo.isMe && userInfoCardObj.userInfo.addCardType !== 0">
+              <p
+                class="userinfo-text"
+                v-if="
+                  !userInfoCardObj.userInfo.isMe &&
+                  userInfoCardObj.userInfo.addCardType !== 0
+                "
+              >
                 昵称：{{ userInfoCardObj.userInfo.userNick }}
               </p>
               <p class="userinfo-text" v-if="userInfoCardObj.userInfo.userName">
@@ -217,7 +230,10 @@ function copyOrderNumber(val) {
             <span class="mark" v-else>暂无</span>
           </p> -->
         <!-- </li> -->
-        <li class="userinfo-list-bot" v-if="userInfoCardObj.userInfo.addCardType !== 0">
+        <li
+          class="userinfo-list-bot"
+          v-if="userInfoCardObj.userInfo.addCardType !== 0"
+        >
           <p class="userinfo-text">
             个性签名: {{ userInfoCardObj.userInfo.userSign || "暂未设置" }}
           </p>
@@ -261,7 +277,11 @@ function copyOrderNumber(val) {
     @close="cancle"
   >
     <el-space direction="vertical" alignment="start">
-      <el-input v-model="greetWord" placeholder="跟新朋友打个招呼吧！" maxlength="32">
+      <el-input
+        v-model="greetWord"
+        placeholder="跟新朋友打个招呼吧！"
+        maxlength="32"
+      >
         <template #prepend>问候</template>
       </el-input>
       <el-input v-model="notesWord" placeholder="设置好友备注" maxlength="15">

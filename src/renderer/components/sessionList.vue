@@ -1,5 +1,4 @@
 <script setup>
-import { ref, computed, watch } from "vue";
 import { formatTimestamp } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
 import { getState, getUserInfo } from "@/store";
@@ -8,6 +7,7 @@ import { changeSessionTable } from "@/common/utils/ipcRendererEvents";
 import playvoice from "@/components/playvoice.vue";
 import SessionAvatar from "@/components/SessionAvatar.vue";
 import { getFriendListAndGroupList } from "@/common/utils/init";
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from "vue";
 const chatStore = useChatStore();
 
 const nowSession = computed(() => {
@@ -53,7 +53,20 @@ const selectSession = async (items) => {
       emit("getList");
       chatStore.getChaList({ thirdID: items.thirdID, isFirst: true });
       chatStore.clearsessionCallIds(items.thirdID); // 移动到这里，确保在会话更新后清除未读消息数
+      
+      // 添加滚动到选中会话的逻辑
+      nextTick(() => {
+        scrollToSelectedSession(items.thirdID);
+      });
     }
+  }
+};
+
+// 添加滚动到选中会话的方法
+const scrollToSelectedSession = (thirdID) => {
+  const sessionElement = document.querySelector(`[data-session-id="${thirdID}"]`);
+  if (sessionElement) {
+    sessionElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 };
 // 右键左侧会话列表弹出menu
@@ -82,6 +95,17 @@ const filterSession = computed(() => {
 const setDefaultAvatar = (event) => {
   event.target.src = "../assets/images/mrPoto.png";
 };
+// 在组件的 mounted 钩子中添加事件监听
+onMounted(() => {
+  window.electron.ipcRenderer.on("scrollToSession", (event, thirdID) => {
+    scrollToSelectedSession(thirdID);
+  });
+});
+
+// 在组件的 unmounted 钩子中移除事件监听
+onUnmounted(() => {
+  window.electron.ipcRenderer.removeAllListeners("scrollToSession");
+});
 </script>
 <template>
   <div class="sidebar-top">
@@ -106,6 +130,7 @@ const setDefaultAvatar = (event) => {
       v-show="item.sessionPic"
       @click="selectSession(item)"
       @contextmenu="showSessionMenu($event, item)"
+      :data-session-id="item.thirdID"
     >
       <div class="img-head">
         <SessionAvatar :src="item.sessionPic" />

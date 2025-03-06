@@ -159,10 +159,10 @@ const longPressTimeout = ref(null);
 
 const showCard = async (event, id, objInfo) => {
   const userInfo = await getUserInfo();
-  const friendListObj = await getState("fiendList");
+  const friendListObj = await getState("fiendList") || [];
   const friend = friendListObj
     .flatMap((friend) => friend.data)
-    .find((item) => item.userId === id);
+    .find((item) => item.userId === id) || null;
   const reData = {
     userId: id,
   };

@@ -584,7 +584,7 @@ const showCard = async (event, id) => {
   if (userInfo.id === id) {
     return false;
   }
-  const friendListObj = await getState("fiendList");
+  const friendListObj = await getState("fiendList") || [];
   const friend = friendListObj
     .flatMap((friend) => friend.data)
     .find((item) => item.userId === id);
