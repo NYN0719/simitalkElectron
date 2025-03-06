@@ -6,230 +6,251 @@
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/ipcMainChat.js
  */
-import { ipcMain } from 'electron'
-import { getChat } from '../getSqlData'
-import { insertFileChat,updateFileToChatOrGroup } from "../sendMessage/sendFileMsg";
+import { ipcMain } from "electron";
+import { getChat } from "../getSqlData";
+import {
+  insertFileChat,
+  updateFileToChatOrGroup,
+} from "../sendMessage/sendFileMsg";
 import { insertVideoToChatOrGroup } from "../sendMessage/sendVideoMsg";
 import { insertImageChat } from "../sendMessage/sendImageMsg";
-import { getGroupChat } from '../getSqlData'
-import { notifyRenderer } from './ipcMainEvents'
-import { clearChatGroupToTable, deleteGroupChatFromTable } from '../SQLite/groupChatSQLiteManager'
-import { clearChat, deleteChatFromTable } from '../SQLite/chatSQLiteManager'
-import { getGroupUserByGroupIdAndUserIdFromTable } from "../SQLite/groupUserManager"
-import { getDataFromTable } from "../utils/index"
-import { getState, store } from '../ele-store'
-import { notifyRendererSession } from '../handleMessage/session'
-import { getHistoryMessageList } from "../socket/index"
-import { myWindow } from '../index'
-import { useAsyncData } from '../http/index'
-import { insertOrReplaceGroupUserToTable } from '../SQLite/groupUserManager'
+import { getGroupChat } from "../getSqlData";
+import { notifyRenderer } from "./ipcMainEvents";
+import {
+  clearChatGroupToTable,
+  deleteGroupChatFromTable,
+} from "../SQLite/groupChatSQLiteManager";
+import { clearChat, deleteChatFromTable } from "../SQLite/chatSQLiteManager";
+import { getGroupUserByGroupIdAndUserIdFromTable } from "../SQLite/groupUserManager";
+import { getDataFromTable } from "../utils/index";
+import { getState, store } from "../ele-store";
+import { notifyRendererSession } from "../handleMessage/session";
+import { getHistoryMessageList } from "../socket/index";
+import { myWindow } from "../index";
+import { useAsyncData } from "../http/index";
+import { insertOrReplaceGroupUserToTable } from "../SQLite/groupUserManager";
+import { createWebHistory } from "vue-router";
 
-
-ipcMain.handle('getHistoryChat', async (event, arg) => {
-    getHistoryMessageList(arg)
-})
+ipcMain.handle("getHistoryChat", async (event, arg) => {
+  getHistoryMessageList(arg);
+});
 
 /*
  * 获取单聊信息
-*/
+ */
 
-ipcMain.handle('getChat', getChat)
-
+ipcMain.handle("getChat", getChat);
 
 /**
  * 获取群聊信息
  * @param {Number} groupId 群ID
- * 
+ *
  *
  */
-ipcMain.handle('getGroupChat', getGroupChat)
+ipcMain.handle("getGroupChat", getGroupChat);
 
-
-/** 
+/**
  * 异步更会聊天内容
-*/
+ */
 
 ipcMain.on("updateFileToChatOrGroup", (event, arg) => {
-    updateFileToChatOrGroup(arg);
+  updateFileToChatOrGroup(arg);
 });
 
 /*
-* 同步更新聊天内容
-*/
+ * 同步更新聊天内容
+ */
 ipcMain.handle("insertChatSync", (event, arg) => {
-    const { messageType } = arg;
-    if (messageType === 5) {
-        return insertFileChat(arg);
-    } else if (messageType === 13) {
-        return insertVideoToChatOrGroup(arg);
-    } else if (messageType === 1) {
-        return insertImageChat(arg)
-    }
-})
+  const { messageType } = arg;
+  if (messageType === 5) {
+    return insertFileChat(arg);
+  } else if (messageType === 13) {
+    return insertVideoToChatOrGroup(arg);
+  } else if (messageType === 1) {
+    return insertImageChat(arg);
+  }
+});
 
 /*
-* 清空聊天记录
-*/
-ipcMain.on('delete-chat-all-from-table', async (event, args) => {
-    if (args.thirdType === 1) {
-        await clearChatGroupToTable(args.thirdID)
-    } else if (args.thirdType === 0) {
-        await clearChat(args.thirdID)
+ * 清空聊天记录
+ */
+ipcMain.on("delete-chat-all-from-table", async (event, args) => {
+  if (args.thirdType === 1) {
+    await clearChatGroupToTable(args.thirdID);
+  } else if (args.thirdType === 0) {
+    await clearChat(args.thirdID);
+  }
+  notifyRenderer("clearDataChat", { targetID: args.thirdID });
+});
+
+ipcMain.on("delete-chat-from-table", async (event, args) => {
+  const { thirdID, thirdType, msgID } = args;
+  if (thirdType === 1) {
+    try {
+      await deleteGroupChatFromTable(thirdID, msgID);
+      notifyRendererSession();
+      notifyRenderer("deleteDataChat", { thirdID, clientMsgID: msgID });
+    } catch (error) {
+      console.error(
+        "delete-chat-from-table deleteGroupChatFromTable  error",
+        error
+      );
     }
-    notifyRenderer('clearDataChat', { targetID: args.thirdID })
-})
-
-
-ipcMain.on('delete-chat-from-table', async (event, args) => {
-    const { thirdID, thirdType, msgID } = args
-    if (thirdType === 1) {
-        try {
-            await deleteGroupChatFromTable(thirdID, msgID)
-            notifyRendererSession()
-            notifyRenderer("deleteDataChat", { thirdID, clientMsgID: msgID });
-        } catch (error) {
-            console.error('delete-chat-from-table deleteGroupChatFromTable  error', error)
-        }
-
-    } else if (thirdType === 0) {
-        try {
-            await deleteChatFromTable(thirdID, msgID)
-            notifyRendererSession()
-            notifyRenderer("deleteDataChat", { thirdID, clientMsgID: msgID });
-        } catch (error) {
-            console.error('delete-chat-from-table deleteChatFromTable error', error)
-        }
+  } else if (thirdType === 0) {
+    try {
+      await deleteChatFromTable(thirdID, msgID);
+      notifyRendererSession();
+      notifyRenderer("deleteDataChat", { thirdID, clientMsgID: msgID });
+    } catch (error) {
+      console.error("delete-chat-from-table deleteChatFromTable error", error);
     }
-})
+  }
+});
 
 export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
-    const { msgType } = msgData
+  const { msgType } = msgData;
+  try {
+    const msgContentDataParse = JSON.parse(msgData.msgContent);
+    msgData = { ...msgData, ...msgContentDataParse };
+  } catch (error) {
+    if (msgType !== 0) {
+      console.log("pushDataChat 解析失败", error);
+    }
+  }
+  if (msgType === 0) {
+    msgData.msgContent = msgData.msgContent.replace(/\*\\n/g, "\n");
+  } else if (msgType === 25) {
     try {
-        const msgContentDataParse = JSON.parse(msgData.msgContent)
-        msgData = { ...msgData, ...msgContentDataParse }
+      const quoteDataClientMsgId = msgData.quoteData._id;
+      //从数据库获取数据
+      const quoteData = await getDataFromTable({
+        thirdID,
+        thirdType,
+        id: quoteDataClientMsgId,
+      });
+      if (quoteData && quoteData.length > 0) {
+        const { msgType, msgContent } = quoteData[0];
+        if (msgType === 9) {
+          msgData.qutamsg = "该消息可能被删除或撤回"; // 如果引用的消息是 msgType 9
+        } else {
+          msgData.qutamsg = msgContent; // 否则赋值找到的消息内容
+          let data = quoteData[0];
+          try {
+            let msgContentParse = JSON.parse(data.msgContent);
+            data = { ...data, ...msgContentParse };
+          } catch (error) {}
+          msgData.quotedMsgInfo = data;
+        }
+      } else {
+        msgData.qutamsg = "该消息可能被删除或撤回"; // 否则赋予提示信息
+      }
     } catch (error) {
-        if (msgType !== 0) {
-            console.log('pushDataChat 解析失败', error)
-        }
-
+      console.log("error", error);
+      msgData.qutamsg = "该消息内容无法解析";
     }
-    if (msgType === 0) {
-        msgData.msgContent = msgData.msgContent.replace(/\*\\n/g, "\n");
-    } else if (msgType === 25) {
-        try {
-            const quoteDataClientMsgId = msgData.quoteData._id;
-            //从数据库获取数据
-            const quoteData = await getDataFromTable({ thirdID, thirdType, id: quoteDataClientMsgId })
-            if (quoteData && quoteData.length > 0) {
-                const { msgType, msgContent } = quoteData[0]
-                if (msgType === 9) {
-                    msgData.qutamsg = "该消息可能被删除或撤回"; // 如果引用的消息是 msgType 9
-                } else {
-                    msgData.qutamsg = msgContent; // 否则赋值找到的消息内容
-                    let data = quoteData[0]
-                    try {
-                        let msgContentParse = JSON.parse(data.msgContent)
-                        data = { ...data, ...msgContentParse }
-                    } catch (error) {
-
-                    }
-                    msgData.quotedMsgInfo = data;
-                }
-            } else {
-                msgData.qutamsg = "该消息可能被删除或撤回"; // 否则赋予提示信息
-            }
-        } catch (error) {
-            console.log('error', error)
-            msgData.qutamsg = "该消息内容无法解析";
-        }
-    } else if (msgType === 9) {
-        msgData.qutamsg = "该消息可能被删除或撤回"; // 直接赋值
-    }
-    await mergeAvatarAndName({ thirdID, thirdType, msgData })
-    notifyRenderer("pushDataChat", { thirdID, msgData, isSelf });
+  } else if (msgType === 9) {
+    msgData.qutamsg = "该消息可能被删除或撤回"; // 直接赋值
+  }
+  await mergeAvatarAndName({ thirdID, thirdType, msgData });
+  notifyRenderer("pushDataChat", { thirdID, msgData, isSelf });
 }
 
-
 async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
-    const { userInfo } = getState()
+  const { userInfo } = getState();
 
-    if (msgData.senderID == userInfo.id) {
-        msgData.avatar = userInfo.userHeadUrl
-        msgData.userName = userInfo.userName
-    } else {
-        if (thirdType === 0) {
-            const friendList = store.get(`fiendList`);
-            const friend = friendList
-                .flatMap((group) => group.data)
-                .find((friend) => friend.userId === thirdID) || null;
-            if (friend) {
-                msgData.avatar = friend.userHeadUrl
-                msgData.userName = friend.userName
-                msgData.markName = friend.markName
-                msgData.nickName = friend.markName || friend.userNick || friend.userName
-            } else {
-                msgData.avatar = "";
-                msgData.userName = "";
-            }
-        } else if (thirdType === 1) {
-            const data = await getGroupUserByGroupIdAndUserIdFromTable(msgData.senderID, thirdID)
-            if (data && data.length > 0) {
-                const { userHeadUrl, userNick, userGroupNick, userMarkName, userName } = data[0]
-                msgData.avatar = userHeadUrl
-                msgData.userName = userName
-                msgData.markName = userGroupNick
-                msgData.nickName = userMarkName || userGroupNick || userNick
-            } else {
-                //如果没有找到用户信息
-                const result = await useAsyncData('userUserInfo', { userId: msgData.senderID })
-                if (result.resultCode == 200) {
-                    const info = result.content.data
-                    //首先插入到数据库
-                    msgData.avatar = info.userHeadUrl
-                    msgData.userName = info.userName
-                    insertOrReplaceGroupUserToTable({
-                        groupId: thirdID,
-                        userId: msgData.senderID,
-                        userHeadUrl: info.userHeadUrl,
-                        userNick: info.userNick,
-                        // userName: info.userName,
-                    })
-                    msgData.avatar = info.userHeadUrl
-                    // msgData.userName = info.userName
-                    msgData.userNick = info.userNick
-                } else {
-                    msgData.avatar = "";
-                    msgData.userName = "";
-                    msgData.userNick = "";
-                }
-
-            }
+  if (msgData.senderID == userInfo.id) {
+    msgData.avatar = userInfo.userHeadUrl;
+    msgData.userName = userInfo.userName;
+  } else {
+    if (thirdType === 0) {
+      const friendList = store.get(`fiendList`);
+      const friend =
+        friendList
+          .flatMap((group) => group.data)
+          .find((friend) => friend.userId === thirdID) || null;
+      if (friend) {
+        msgData.avatar = friend.userHeadUrl;
+        msgData.userName = friend.userName;
+        msgData.markName = friend.markName;
+        msgData.nickName =
+          friend.markName || friend.userNick || friend.userName;
+      } else {
+        msgData.avatar = "";
+        msgData.userName = "";
+      }
+    } else if (thirdType === 1) {
+      const data = await getGroupUserByGroupIdAndUserIdFromTable(
+        msgData.senderID,
+        thirdID
+      );
+      if (data && data.length > 0) {
+        const { userHeadUrl, userNick, userGroupNick, userMarkName, userName } =
+          data[0];
+        msgData.avatar = userHeadUrl;
+        msgData.userName = userName;
+        msgData.markName = userGroupNick;
+        msgData.nickName = userMarkName || userGroupNick || userNick;
+      } else {
+        const friendList = store.get(`fiendList`);
+        const friend =
+          friendList
+            .flatMap((group) => group.data)
+            .find((friend) => friend.userId === msgData.senderID) || null;
+        if (friend) {
+          msgData.avatar = friend.userHeadUrl;
+          msgData.markName = friend.markName;
+          msgData.userNick = friend.userNick;
+          msgData.nickName = friend.markName;
+          return;
         }
+        //如果没有找到用户信息
+        const result = await useAsyncData("userUserInfo", {
+          userId: msgData.senderID,
+        });
+        if (result.resultCode == 200) {
+          const info = result.content.data;
+          //首先插入到数据库
+          msgData.avatar = info.userHeadUrl;
+          msgData.userName = info.userName;
+          
+          insertOrReplaceGroupUserToTable({
+            groupId: thirdID,
+            userId: msgData.senderID,
+            userHeadUrl: info.userHeadUrl,
+            userNick: info.userNick,
+            // userName: info.userName,
+          });
+          msgData.avatar = info.userHeadUrl;
+          // msgData.userName = info.userName
+          msgData.userNick = info.userNick;
+          msgData.nickName = info.userNick;
+        } else {
+          msgData.avatar = "";
+          msgData.userName = "";
+          msgData.userNick = "";
+        }
+      }
     }
-
+  }
 }
 
 export async function updateDataChat({ thirdID, ...msgData }) {
-    let msgContent = msgData.msgContent
-    if (msgContent) {
-        try {
-            const msgContentData = JSON.parse(msgContent)
-            msgData = { ...msgData, ...msgContentData }
-        } catch (error) {
-
-        }
-    }
-    notifyRenderer("updateDataChat", { thirdID, ...msgData });
+  let msgContent = msgData.msgContent;
+  if (msgContent) {
+    try {
+      const msgContentData = JSON.parse(msgContent);
+      msgData = { ...msgData, ...msgContentData };
+    } catch (error) {}
+  }
+  notifyRenderer("updateDataChat", { thirdID, ...msgData });
 }
-
 
 export function getHistoryChatResult() {
-    myWindow.webContents.send(`getHistoryChatResult`)
+  myWindow.webContents.send(`getHistoryChatResult`);
 }
 
-
 export function getAllHistoryChatResult() {
-    myWindow.webContents.send(`getAllHistoryChatResult`)
-    //重新加载当前聊天室数据
-    myWindow.webContents.send(`reloadCurrentChatRoomData`)
+  myWindow.webContents.send(`getAllHistoryChatResult`);
+  //重新加载当前聊天室数据
+  myWindow.webContents.send(`reloadCurrentChatRoomData`);
 }

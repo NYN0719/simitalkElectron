@@ -204,7 +204,7 @@ const sessionGG = async (nowSession) => {
         .then((friendList) => {
           const fiendInfo = friendList
             .flatMap((fiend) => fiend.data)
-            .find((item) => item.userId === thirdID);
+            .find((item) => item.userId === thirdID) || null;
           if (!fiendInfo) return;
           if (
             fiendInfo.userNick !== userUserInfo.content.data?.userNick ||

@@ -21,8 +21,8 @@ const sessionList = computed(() => {
 });
 watch(
   () => sessionList.value.length,
-  (newLength, oldLength) => {
-    getFriendListAndGroupList();
+  async (newLength, oldLength) => {
+    await getFriendListAndGroupList();
     // 在这里可以执行其他操作，比如更新 UI 或者发送请求
   }
 );
@@ -53,7 +53,7 @@ const selectSession = async (items) => {
       emit("getList");
       chatStore.getChaList({ thirdID: items.thirdID, isFirst: true });
       chatStore.clearsessionCallIds(items.thirdID); // 移动到这里，确保在会话更新后清除未读消息数
-      
+
       // 添加滚动到选中会话的逻辑
       nextTick(() => {
         scrollToSelectedSession(items.thirdID);
@@ -64,9 +64,11 @@ const selectSession = async (items) => {
 
 // 添加滚动到选中会话的方法
 const scrollToSelectedSession = (thirdID) => {
-  const sessionElement = document.querySelector(`[data-session-id="${thirdID}"]`);
+  const sessionElement = document.querySelector(
+    `[data-session-id="${thirdID}"]`
+  );
   if (sessionElement) {
-    sessionElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    sessionElement.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 };
 // 右键左侧会话列表弹出menu

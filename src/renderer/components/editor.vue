@@ -186,7 +186,6 @@ watch(
       // 更新内容
       const newContent = content.slice(0, insertPosition) + insertContent + content.slice(insertPosition);
       editor.innerHTML = newContent;
-      console.log(editor.innerHTML,'111')
     
       // 确保DOM更新后设置光标
       setTimeout(() => {
