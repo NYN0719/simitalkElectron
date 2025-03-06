@@ -120,16 +120,21 @@ const loadImage = async () => {
 
 // 修改处理图片加载错误的方法
 const handleImageError = (event) => {
-  event.target.src = defaultAvatar; // 使用导入的默认头像
+  if (event && event.target) {
+    event.target.src = defaultAvatar;
+  } else {
+    currentSrc.value = defaultAvatar;
+    imageLoaded.value = true;
+  }
   if (retryCount.value < maxRetries) {
     setTimeout(() => {
       retryCount.value++;
       loadImage();
     }, retryDelay);
   } else {
-    currentSrc.value = defaultAvatar; // 使用导入的默认头像
-    imageLoaded.value = true; // 设置为 true 以显示默认头像
-    retryCount.value = 0; // 重置重试计数
+    currentSrc.value = defaultAvatar;
+    imageLoaded.value = true;
+    retryCount.value = 0;
   }
 };
 
