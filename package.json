@@ -80,6 +80,7 @@
   "build": {
     "productName": "私米",
     "mac": {
+      "identifier": null,
       "icon": "resources/icon.icns",
       "target": [
         {
