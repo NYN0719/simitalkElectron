@@ -167,7 +167,8 @@ function copyOrderNumber(val) {
               class="img-info-header"
             />
             <div class="userinfo-box">
-              <p class="userinfo-markName">
+              <p class="userinfo-markName" @dblclick="copyOrderNumber( userInfoCardObj.userInfo.markName ||
+                  userInfoCardObj.userInfo.userNick)">
                 {{
                   userInfoCardObj.userInfo.markName ||
                   userInfoCardObj.userInfo.userNick
@@ -180,7 +181,7 @@ function copyOrderNumber(val) {
                   userInfoCardObj.userInfo.addCardType !== 0
                 "
               >
-                昵称：{{ userInfoCardObj.userInfo.userNick }}
+                昵称：<span style="cursor: pointer;" @dblclick="copyOrderNumber(userInfoCardObj.userInfo.userNick)">{{ userInfoCardObj.userInfo.userNick }}</span>
               </p>
               <p class="userinfo-text" v-if="userInfoCardObj.userInfo.userName">
                 {{ `CID:${userInfoCardObj.userInfo.userName}` }}
@@ -346,6 +347,7 @@ function copyOrderNumber(val) {
           justify-content: flex-start;
           margin-left: 14px;
           .userinfo-markName {
+            cursor: pointer;
             padding: 1px 0;
             width: 160px;
             font-weight: 600;

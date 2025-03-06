@@ -200,7 +200,7 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
           msgData.avatar = friend.userHeadUrl;
           msgData.markName = friend.markName;
           msgData.userNick = friend.userNick;
-          msgData.nickName = friend.markName;
+          msgData.nickName = friend.userNick;
           return;
         }
         //如果没有找到用户信息
