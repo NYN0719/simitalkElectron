@@ -638,7 +638,7 @@ onBeforeUnmount(() => {
     flex: 0 0 auto;
   }
 }
-::v-deep .el-drawer__body {
+:deep(.el-drawer__body) {
   padding: 0 !important;
 }
 .notifiBase {

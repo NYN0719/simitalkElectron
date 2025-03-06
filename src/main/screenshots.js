@@ -3,7 +3,7 @@ import Screenshots from 'electron-screenshots'
 import { notifyRenderer } from './ipcMain/ipcMainEvents'
 import * as fs from 'fs';
 import * as path from 'path';
-import { now } from 'moment';
+import moment from 'moment'
 let screenshots = null;
 function doScreenShot() {
   screenshots = new Screenshots();

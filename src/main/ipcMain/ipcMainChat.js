@@ -29,7 +29,6 @@ import { getHistoryMessageList } from "../socket/index";
 import { myWindow } from "../index";
 import { useAsyncData } from "../http/index";
 import { insertOrReplaceGroupUserToTable } from "../SQLite/groupUserManager";
-import { createWebHistory } from "vue-router";
 
 ipcMain.handle("getHistoryChat", async (event, arg) => {
   getHistoryMessageList(arg);

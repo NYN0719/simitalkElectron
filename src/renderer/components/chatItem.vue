@@ -2295,7 +2295,7 @@ pre {
   white-space: pre-wrap;
   white-space: break-spaces;
 }
-::v-deep .el-message-box {
+:deep(.el-message-box) {
   max-height: 600px !important;
   overflow-y: scroll !important;
 }
@@ -2365,7 +2365,7 @@ pre {
   margin-right: 5px; /* 调整图标与文本之间的间距 */
   // color: red; /* 可以根据需要调整颜色 */
 }
-::v-deep .el-dialog__body {
+:deep(.el-dialog__body) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2376,7 +2376,7 @@ pre {
 .qutavideoItem {
   position: relative;
 }
-::v-deep .el-progress__text {
+:deep(.el-progress__text) {
   min-width: 0 !important;
   width: 100% !important;
 }

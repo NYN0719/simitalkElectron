@@ -18,7 +18,7 @@ import { insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
 import { insertOrReplaceGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 import { aesEncrypt } from '../utils'
-import { pushDataChat, updateDataChatSelf } from '../ipcMain/ipcMainChat'
+import { pushDataChat } from '../ipcMain/ipcMainChat'
 
 
 

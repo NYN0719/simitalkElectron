@@ -515,19 +515,19 @@ const submit = async () => {
 }
 
 .friendBox {
-  ::v-deep .el-dialog {
+  :deep(.el-dialog) {
     background: #c8c8c8 !important;
   }
 
-  ::v-deep .el-input__wrapper {
+  :deep(.el-input__wrapper) {
     border-radius: 15px !important;
   }
 
-  ::v-deep .el-dialog__header {
+  :deep(.el-dialog__header) {
     padding-bottom: 0 !important;
   }
 
-  ::v-deep .el-checkbox__inner {
+  :deep(.el-checkbox__inner) {
     width: 15px !important;
     height: 15px !important;
     margin-right: 10px;
