@@ -523,7 +523,7 @@ onBeforeUnmount(() => {
           v-if="
             (chatItemObj.msgType == 5 && chatItemObj.fileState == 1) ||
             chatItemObj.msgType == 1 ||
-            chatItemObj.msgType == 13
+            (chatItemObj.msgType == 13 && chatItemObj.fileState == 1)
           "
         >
           在文件夹中显示
