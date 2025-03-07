@@ -159,10 +159,11 @@ const longPressTimeout = ref(null);
 
 const showCard = async (event, id, objInfo) => {
   const userInfo = await getUserInfo();
-  const friendListObj = await getState("fiendList") || [];
-  const friend = friendListObj
-    .flatMap((friend) => friend.data)
-    .find((item) => item.userId === id) || null;
+  const friendListObj = (await getState("fiendList")) || [];
+  const friend =
+    friendListObj
+      .flatMap((friend) => friend.data)
+      .find((item) => item.userId === id) || null;
   const reData = {
     userId: id,
   };
@@ -170,7 +171,8 @@ const showCard = async (event, id, objInfo) => {
   if (userUserInfoObj.resultCode === "200") {
     if (friend) {
       userUserInfoObj.content.data.markName = objInfo.markName;
-      userUserInfoObj.content.data.userNick = userUserInfoObj.content.data.userNick || objInfo.nickName;
+      userUserInfoObj.content.data.userNick =
+        userUserInfoObj.content.data.userNick || objInfo.nickName;
       const userInfoCardObj = {
         show: true,
         x: event.pageX,
@@ -645,7 +647,7 @@ const openHebingMsg = (num, itemObj) => {
         show: true,
         messages: messages.value,
         title: getMessageSenders.value,
-        data:props.chatItem,
+        data: props.chatItem,
       });
     }
   } else {
@@ -659,30 +661,76 @@ const openHebingMsg = (num, itemObj) => {
     }
   }
 };
+const isLoading = ref(true);
 const videoExists = ref(false);
-// 视频
-const handleQuoteVideoImageError = async (event) => {
-  if (props.chatItem.videoImageLocalUrl) {
-    try {
-      const result = await window.api.checkFileExists(
-        props.chatItem.videoImageLocalUrl
-      );
-      console.log("检查文件结果:", result); // 添加这行来查看检查结果
-      if (!result.exists) {
+
+// 监听 chatItem.videoImageLocalUrl 的变化
+watch(
+  () => props.chatItem.videoImageLocalUrl,
+  async (newVal) => {
+    if (newVal && props.chatItem.msgType === 13 && !props.chatItem.isUpload) {
+      isLoading.value = true;
+      try {
+        const result = await window.api.checkFileExists(newVal);
+        videoExists.value = !result.exists;
+      } catch (error) {
+        console.error("检查文件是否存在时出错:", error);
         videoExists.value = true;
-        console.log("文件不存在");
-        // 如果文件不存在，更新消息内容
-      } else {
-        videoExists.value = false;
+      } finally {
+        isLoading.value = false;
       }
-    } catch (error) {
-      videoExists.value = true;
-      console.error("检查文件是否存在时出错:", error);
     }
-  } else {
+  },
+  { immediate: true }
+);
+
+// 视频
+const handleQuoteVideoImageError = async (videoImageLocalUrl) => {
+  console.log("videoImageLocalUrl", videoImageLocalUrl);
+  isLoading.value = true;
+  try {
+    const urlToCheck = videoImageLocalUrl;
+    const result = await window.api.checkFileExists(urlToCheck);
+
+    if (!result.exists) {
+      videoExists.value = true;
+      console.log("文件不存在");
+    } else {
+      videoExists.value = false;
+    }
+  } catch (error) {
     videoExists.value = true;
+    console.error("检查文件是否存在时出错:", error);
+  } finally {
+    isLoading.value = false;
   }
 };
+
+// 添加图片加载成功的处理函数
+const handleVideoImageLoad = () => {
+  videoExists.value = false;
+  isLoading.value = false;
+};
+
+// 在 onMounted 中初始化检查
+onMounted(async () => {
+  if (props.chatItem.msgType === 13 && !props.chatItem.isUpload) {
+    const urlToCheck =
+      props.chatItem.videoImageLocalUrl || props.chatItem.videoImageUrl;
+    if (urlToCheck) {
+      isLoading.value = true;
+      try {
+        const result = await window.api.checkFileExists(urlToCheck);
+        videoExists.value = !result.exists;
+      } catch (error) {
+        console.error("检查文件是否存在时出错:", error);
+        videoExists.value = true;
+      } finally {
+        isLoading.value = false;
+      }
+    }
+  }
+});
 const videoExistsQute = ref(false);
 const handleVideoErrorQute = async (event, msgItem) => {
   if (msgItem.videoImageLocalUrl) {
@@ -856,7 +904,7 @@ const processUserArray = (userArray) => {
                       ? '#EF872B'
                       : '',
                 }">{{chatItem.userName}}</span> -->
-            {{ chatItem.markName || chatItem.nickName || chatItem.userNick}}
+            {{ chatItem.markName || chatItem.nickName || chatItem.userNick }}
           </div>
           <div
             class="content-box"
@@ -975,23 +1023,31 @@ const processUserArray = (userArray) => {
                 v-if="
                   !chatItem.isUpload &&
                   (chatItem.videoImageLocalUrl || chatItem.videoImageUrl) &&
-                  !videoExists
+                  !videoExists &&
+                  !isLoading
                 "
-                @error="handleQuoteVideoImageError"
+                @error="
+                  () =>
+                    handleQuoteVideoImageError(
+                      chatItem.videoImageLocalUrl || chatItem.videoImageUrl
+                    )
+                "
+                @load="handleVideoImageLoad"
                 :src="`file://${chatItem.videoImageLocalUrl || chatItem.videoImageUrl}`"
                 style="width: 100%; height: 100%"
               />
-
-              <!-- <img
-                src="@/assets/def.png"
-                alt=""
-                v-if="videoExists"
-                
-              /> -->
               <div
-                v-if="videoExists"
-                style="width: 200px; height: 300px; background: #ebebeb"
-              ></div>
+                v-else-if="videoExists"
+                style="
+                  width: 200px;
+                  height: 300px;
+                  background: #ebebeb;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+              >
+              </div>
               <div
                 class="imgEmpty"
                 v-if="
@@ -1765,16 +1821,13 @@ const processUserArray = (userArray) => {
               {{ `${parsedData.quoteData?.user.name || chatItem.nickName} ` }}：
             </div>
             <div>
-              <p
-                v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
-              >
-              <!-- @click="openHebingMsg('2', chatItem)" -->
+              <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+                <!-- @click="openHebingMsg('2', chatItem)" -->
                 <!-- [聊天记录]{{ getMessageSenders }}的聊天记录 -->
                 [聊天记录]
               </p>
               <p v-else>{{ chatItem.qutamsg }}</p>
             </div>
-            
           </div>
         </div>
       </div>
