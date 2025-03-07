@@ -80,8 +80,10 @@
   "build": {
     "productName": "私米",
     "mac": {
-      "identifier": null,
+      "appId": "com.simitalk.app",
       "icon": "resources/icon.icns",
+      "identity": null,
+      "hardenedRuntime": false,
       "target": [
         {
           "target": "dmg"

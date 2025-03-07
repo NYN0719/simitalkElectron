@@ -342,7 +342,6 @@ async function checkSocket(url) {
     } catch (error) {
       if (navigator.onLine) {
         console.log("error", "域名异常");
-        $message.error("域名异常");
         if (socketIplist[socketIpIndex]) {
           socketIpIndex = socketIpIndex + 1;
           await checkSocket();
