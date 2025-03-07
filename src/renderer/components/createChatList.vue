@@ -197,7 +197,12 @@ const submit = async () => {
       }
     } else {
       selectListCopy.value = JSON.parse(JSON.stringify(selectList.value)); // 深拷贝 push当前私聊人时禁止选中的数组里赠一加一条当前私聊人
-      selectListCopy.value.unshift(props.nowSession); //当前私聊的人
+      // selectListCopy.value.unshift(props.nowSession); //当前私聊的人
+       await useAsyncData("userUserInfo", {
+          userId: props.nowSession.thirdID,
+        }).then(res=>{
+          selectListCopy.value.unshift(res.content.data)
+        })
       const obj = {
         groupUserId: userInfo.id, // 群主id
         groupManage: 1, //1:公开群，0：私密群，2：匿名群，默认1
@@ -205,7 +210,7 @@ const submit = async () => {
           userInfo.userNick +
           "、" +
           selectListCopy.value
-            .map((item) => item.sessionName || item.markName)
+            .map((item) =>item.userNick || props.nowSession.sessionName)
             .join("、"),
         userIdList: selectListCopy.value.map(
           (item) => item.thirdID || item.userId

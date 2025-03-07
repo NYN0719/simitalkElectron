@@ -170,7 +170,7 @@ const showCard = async (event, id, objInfo) => {
   if (userUserInfoObj.resultCode === "200") {
     if (friend) {
       userUserInfoObj.content.data.markName = objInfo.markName;
-      userUserInfoObj.content.data.userNick = objInfo.nickName;
+      userUserInfoObj.content.data.userNick = userUserInfoObj.content.data.userNick || objInfo.nickName;
       const userInfoCardObj = {
         show: true,
         x: event.pageX,
@@ -939,6 +939,7 @@ const processUserArray = (userArray) => {
                   "
                   :src="`file://${chatItem.localUrl}`"
                   :preview-src-list="[`file://${chatItem.localUrl}`]"
+                  :preview-options="{ enableDrag: false }"
                   class="content-img"
                   fit="cover"
                   :lazy="true"
@@ -2499,5 +2500,8 @@ pre {
   word-break: break-word;
   padding: 10px;
   line-height: 1.4;
+}
+.el-image-viewer__wrapper .el-image-viewer__img {
+  pointer-events: none !important;
 }
 </style>

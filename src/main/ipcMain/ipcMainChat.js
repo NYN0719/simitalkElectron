@@ -187,8 +187,9 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
           data[0];
         msgData.avatar = userHeadUrl;
         msgData.userName = userName;
-        msgData.markName = userGroupNick;
+        msgData.markName = userMarkName;
         msgData.nickName = userMarkName || userGroupNick || userNick;
+        msgData.userNick = userNick;
       } else {
         const friendList = store.get(`fiendList`);
         const friend =
@@ -199,34 +200,34 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
           msgData.avatar = friend.userHeadUrl;
           msgData.markName = friend.markName;
           msgData.userNick = friend.userNick;
-          msgData.nickName = friend.userNick;
-          return;
-        }
-        //如果没有找到用户信息
-        const result = await useAsyncData("userUserInfo", {
-          userId: msgData.senderID,
-        });
-        if (result.resultCode == 200) {
-          const info = result.content.data;
-          //首先插入到数据库
-          msgData.avatar = info.userHeadUrl;
-          msgData.userName = info.userName;
-          
-          insertOrReplaceGroupUserToTable({
-            groupId: thirdID,
-            userId: msgData.senderID,
-            userHeadUrl: info.userHeadUrl,
-            userNick: info.userNick,
-            // userName: info.userName,
-          });
-          msgData.avatar = info.userHeadUrl;
-          // msgData.userName = info.userName
-          msgData.userNick = info.userNick;
-          msgData.nickName = info.userNick;
+          msgData.nickName = friend.markName;
         } else {
-          msgData.avatar = "";
-          msgData.userName = "";
-          msgData.userNick = "";
+          //如果没有找到用户信息
+          const result = await useAsyncData("userUserInfo", {
+            userId: msgData.senderID,
+          });
+          if (result.resultCode == 200) {
+            const info = result.content.data;
+            //首先插入到数据库
+            msgData.avatar = info.userHeadUrl;
+            msgData.userName = info.userName;
+
+            insertOrReplaceGroupUserToTable({
+              groupId: thirdID,
+              userId: msgData.senderID,
+              userHeadUrl: info.userHeadUrl,
+              userNick: info.userNick,
+              // userName: info.userName,
+            });
+            msgData.avatar = info.userHeadUrl;
+            // msgData.userName = info.userName
+            msgData.userNick = info.userNick;
+            msgData.nickName = info.userNick;
+          } else {
+            msgData.avatar = "";
+            msgData.userName = "";
+            msgData.userNick = "";
+          }
         }
       }
     }
