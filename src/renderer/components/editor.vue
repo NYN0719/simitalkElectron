@@ -606,21 +606,21 @@ watch(
 );
 watch(
   () => nowSession.value,
-  async (newText) => {
+  async (newText,oldValue) => {
     if(newText.thirdType == 1 && !chatStore.nowGroup?.id){
       props.groupDetail.groupType = false;
     }
     if (!editor.value) {
       return; // 退出函数，避免后续代码执行
     }
-    if (newText.thirdType || props.groupDetail.groupType) {
+    if (newText.thirdID != oldValue.thirdID) {
       editor.value.innerHTML = "";
       editor.value.focus();
       quoteObj.value = {};
       chatStore.clearCallListArr();
-      if (newText.thirdType == 1) {
-        fetchUserInfo(nowSession.value);
-      }
+      // if (newText.thirdType == 1) {
+      //   fetchUserInfo(nowSession.value);
+      // }
     }
   }
 );
