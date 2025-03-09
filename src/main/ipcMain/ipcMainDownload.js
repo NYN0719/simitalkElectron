@@ -70,7 +70,6 @@ ipcMain.handle("download-image", async (event, msgItem) => {
           );
         });
     } else if (msgItem.thirdType == 1) {
-      console.log("msgItem.msgContent", msgItem);
       updateDataChat({
         thirdID: msgItem.thirdID,
         clientMsgID: msgItem.clientMsgID,
