@@ -56,10 +56,6 @@ const fileLoading = ref(false);
 const continueFile = async (msg, num) => {
   if (fileLoading.value) return;
   fileLoading.value = true;
-  
-  // Create a clean object with only the properties we need
-  // let obj = props.msg;
-
   const data = {
     clientMsgID: msg._id,
     thirdID: nowSession.value.thirdID,

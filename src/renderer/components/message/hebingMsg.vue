@@ -53,7 +53,10 @@
     </div>
 
     <!-- 统一的上下文菜单 -->
-    <contextMenuHebing ref="contextMenuRef" :currentContextContent="currentContextContent" />
+    <contextMenuHebing
+      ref="contextMenuRef"
+      :currentContextContent="currentContextContent"
+    />
   </el-dialog>
 </template>
 
@@ -64,8 +67,8 @@ const dialogVisible = ref(true);
 const chatStore = useChatStore();
 import { formatTimestamp } from "@/common/utils";
 import textHebingMsg from "./textHebingMsg.vue";
-import imgHebingMsg from "./imgHebingMsg.vue";
 import videoHebingMsg from "./videoHebingMsg.vue";
+import imgHebingMsg from "./imgHebingMsg.vue";
 import voiceHebingMsg from "./voiceHebingMsg.vue";
 import fileHebingMsg from "./fileHebingMsg.vue";
 import voiceCallHebingMsg from "./voiceCallHebingMsg.vue";
@@ -90,7 +93,7 @@ const handleContextMenu = (event, msg) => {
     contextMenuRef.value.show(event.clientX, event.clientY);
   } else {
     // 其他类型消息，可以根据需要扩展
-    currentContextContent.value = "";
+    currentContextContent.value = {};
   }
   // 显示上下文菜单
 };
@@ -125,33 +128,33 @@ const handleClose = () => {
   chatStore.setHebingMsgData({ show: false, messages: [] });
 };
 
-const getMessageTypeText = (msgType) => {
-  switch (msgType) {
-    case 1:
-      return "[图片]";
-    case 2:
-      return "[语音]";
-    case 5:
-      return "[文件]";
-    case 6:
-      return "[名片]";
-    case 13:
-      return "[视频]";
-    case 69:
-      return "[文章]";
-    case 131:
-      return "[语音通话]";
-    default:
-      return "暂不支持的消息类型";
-  }
-};
+// const getMessageTypeText = (msgType) => {
+//   switch (msgType) {
+//     case 1:
+//       return "[图片]";
+//     case 2:
+//       return "[语音]";
+//     case 5:
+//       return "[文件]";
+//     case 6:
+//       return "[名片]";
+//     case 13:
+//       return "[视频]";
+//     case 69:
+//       return "[文章]";
+//     case 131:
+//       return "[语音通话]";
+//     default:
+//       return "暂不支持的消息类型";
+//   }
+// };
 const showMenu = ref(false);
-const handleMouseUp = () => {
-  const selection = window.getSelection();
-  if (selection.toString().trim()) {
-    selectedContent.value = selection.toString();
-  }
-};
+// const handleMouseUp = () => {
+//   const selection = window.getSelection();
+//   if (selection.toString().trim()) {
+//     selectedContent.value = selection.toString();
+//   }
+// };
 // 点击其他地方关闭菜单
 const handleClickOutside = (event) => {
   // 检查点击是否在菜单外部
