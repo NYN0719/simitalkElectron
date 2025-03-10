@@ -762,9 +762,9 @@ const getMessageSenders = computed(() => {
     props.chatItem.quotedMsgInfo?.ID &&
     props.chatItem.quotedMsgInfo?.msgType == 30
   ) {
-    const qutaMageList = JSON.parse(props.chatItem.quotedMsgInfo.msgContent);
-    if (!qutaMageList || qutaMageList.length === 0) return "";
-    const hasGroupNick = qutaMageList.some((msg) => msg.user.userGroupNick);
+    const qutaMageList = JSON.parse(props.chatItem.quotedMsgInfo?.msgContent || '[]');
+    if (!Array.isArray(qutaMageList) || qutaMageList.length === 0) return "";
+    const hasGroupNick = qutaMageList.some((msg) => msg.user?.userGroupNick);
     if (hasGroupNick) {
       return "群聊";
     }
@@ -1459,11 +1459,11 @@ const processUserArray = (userArray) => {
             >
               <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
             </div>
-            <div v-if="chatItem.msgType == 30">
+            <!-- <div v-if="chatItem.msgType == 30">
               暂不支持消息类型，请前往移动端查看
-            </div>
+            </div> -->
             <!-- 合并转发消息 -->
-            <!-- <div
+            <div
               class="content-quote forward-message"
               v-if="chatItem.msgType == 30 && messages.length > 0"
               @click="openHebingMsg('1')"
@@ -1496,11 +1496,11 @@ const processUserArray = (userArray) => {
                 </div>
               </div>
               <p class="forward-footer">聊天记录</p>
-            </div> -->
+            </div>
             <!-- 兼容之前的老数据 -->
-            <!-- <div v-if="chatItem.msgType == 30 && messages.length == 0">
+            <div v-if="chatItem.msgType == 30 && messages.length == 0">
               暂不支持该消息，请前往移动端查看
-            </div> -->
+            </div>
             <!-- 引用消息 -->
             <div class="content-quote" v-if="chatItem.msgType === 25">
               <div class="content-text">
@@ -1821,10 +1821,9 @@ const processUserArray = (userArray) => {
               {{ `${parsedData.quoteData?.user.name || chatItem.nickName} ` }}：
             </div>
             <div>
-              <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
-                <!-- @click="openHebingMsg('2', chatItem)" -->
-                <!-- [聊天记录]{{ getMessageSenders }}的聊天记录 -->
-                [聊天记录]
+              <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"  @click="openHebingMsg('2', chatItem)" style="white-space: wrap;">
+               
+                {{ getMessageSenders }}的聊天记录
               </p>
               <p v-else>{{ chatItem.qutamsg }}</p>
             </div>

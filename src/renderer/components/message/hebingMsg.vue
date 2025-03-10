@@ -23,13 +23,20 @@
             </div>
             <div class="user-time">{{ formatTimestamp(msg.createdAt) }}</div>
           </div>
-          <div class="message-header-right_bot">
+          <div
+            class="message-header-right_bot"
+            @contextmenu.prevent="(e) => handleContextMenu(e, msg)"
+          >
             <!-- 文本 -->
             <textHebingMsg :msg="msg" v-if="msg.messageType == 0" />
             <!-- 图片 -->
             <imgHebingMsg :msg="msg" v-if="msg.messageType == 1" />
             <!-- 视频 -->
-            <videoHebingMsg :msg="msg" v-if="msg.messageType == 13" :chatItemData="chatItemData" />
+            <videoHebingMsg
+              :msg="msg"
+              v-if="msg.messageType == 13"
+              :chatItemData="chatItemData"
+            />
             <!-- 语音 -->
             <voiceHebingMsg :msg="msg" v-if="msg.messageType == 2" />
             <!-- 文件 -->
@@ -44,11 +51,14 @@
         </div>
       </div>
     </div>
+
+    <!-- 统一的上下文菜单 -->
+    <contextMenuHebing ref="contextMenuRef" :currentContextContent="currentContextContent" />
   </el-dialog>
 </template>
 
 <script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { useChatStore } from "@/store/pinia";
 const dialogVisible = ref(true);
 const chatStore = useChatStore();
@@ -61,6 +71,29 @@ import fileHebingMsg from "./fileHebingMsg.vue";
 import voiceCallHebingMsg from "./voiceCallHebingMsg.vue";
 import articleHebingMsg from "./articleHebingMsg.vue";
 import cardHebingMsg from "./cardHebingMsg.vue";
+import contextMenuHebing from "./contextMenuHebing.vue"; // 确保导入上下文菜单组件
+
+// 添加上下文菜单相关变量
+const contextMenuRef = ref(null);
+const currentContextContent = ref({});
+
+// 处理上下文菜单
+const handleContextMenu = (event, msg) => {
+  // 根据消息类型设置不同的内容
+  if (msg.messageType === 0) {
+    // 文本消息
+    currentContextContent.value = msg;
+    contextMenuRef.value.show(event.clientX, event.clientY);
+  } else if (msg.messageType === 1) {
+    // 图片消息
+    currentContextContent.value = msg;
+    contextMenuRef.value.show(event.clientX, event.clientY);
+  } else {
+    // 其他类型消息，可以根据需要扩展
+    currentContextContent.value = "";
+  }
+  // 显示上下文菜单
+};
 
 // 判断是否是同一用户的连续消息
 const isSameUserAsPrevious = (currentIndex) => {
@@ -112,7 +145,29 @@ const getMessageTypeText = (msgType) => {
       return "暂不支持的消息类型";
   }
 };
-console.log(messages.value);
+const showMenu = ref(false);
+const handleMouseUp = () => {
+  const selection = window.getSelection();
+  if (selection.toString().trim()) {
+    selectedContent.value = selection.toString();
+  }
+};
+// 点击其他地方关闭菜单
+const handleClickOutside = (event) => {
+  // 检查点击是否在菜单外部
+  if (contextMenuRef.value && typeof contextMenuRef.value.hide === "function") {
+    // 调用菜单组件的hide方法
+    contextMenuRef.value.hide();
+  }
+  showMenu.value = false;
+};
+onMounted(() => {
+  document.addEventListener("click", handleClickOutside);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener("click", handleClickOutside);
+});
 </script>
 
 <style scoped lang="less">
@@ -133,7 +188,7 @@ console.log(messages.value);
 }
 
 .hebing-messages {
-  max-height:450px;
+  max-height: 450px;
   overflow-y: auto;
   padding: 0 20px;
 
@@ -190,6 +245,6 @@ console.log(messages.value);
   color: #aaaaaa;
 }
 .el-message-box__message p {
-    white-space: break-spaces !important;
+  white-space: break-spaces !important;
 }
 </style>

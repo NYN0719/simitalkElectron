@@ -1,4 +1,5 @@
 <template>
+  <!-- 合并转发视频消息 -->
   <div class="textMsg">
     <!-- <video :src="msg.video"></video> -->
     <img :src="`file://${msg.videoImageLocalUrl}`" alt="" class="textMsgImg" />
@@ -45,10 +46,10 @@ import useNowSession from "@/hook/useNowSeesion";
 const { nowSession } = useNowSession();
 const props = defineProps({
   msg: {
-    type: Object,// 单条消息体
+    type: Object,// 合并转发里的单条视频消息体
   },
   chatItemData: {
-    type: Object,// 整个消息体
+    type: Object,// 合并转发消息的整个消息体
   },
 });
 const fileLoading = ref(false);
@@ -120,7 +121,6 @@ const pauseFile = () => {
     fileLoading.value = false;
   }, 1000);
 };
-console.log(props.msg, "videoMsg");
 </script>
 <style scoped lang="less">
 .textMsg {

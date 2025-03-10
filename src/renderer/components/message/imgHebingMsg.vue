@@ -1,6 +1,7 @@
 <template>
-  <div class="ImgMsg">
-    <!-- <img :src="imgSrc" alt="" /> -->
+  <div
+    class="ImgMsg"
+  >
     <el-image
       style="
         max-width: 250px;
@@ -26,7 +27,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed,onMounted,onBeforeUnmount } from "vue";
 import defaultAvatar from "@/assets/images/mrPoto.png";
 const props = defineProps({
   msg: {

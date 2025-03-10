@@ -1,24 +1,24 @@
 <template>
-  <div v-if="showMenu" class="context-menu" :style="menuPosition">
-    <div class="menu-item" @click="handleCopy">复制</div>
+  <div v-if="showMenu" class="context-menu" :style="menuPosition" @click="handleMenuClick">
+    <div class="menu-item" @click="handleCopy" v-if="currentContextContent?.messageType === 0">复制</div>
+    <div class="menu-item" @click="handleSave" v-if="currentContextContent?.messageType === 1">保存</div>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue';
 import { ElMessage } from 'element-plus';
-
+const { ipcRenderer } = window.electron;
 const props = defineProps({
-  content: {
-    type: String,
-    required: true
+  currentContextContent: {
+    type: Object,
+    default: () => ({})
   },
   selectedText: {
     type: String,
     default: ''
-  }
+  },
 });
-
 const showMenu = ref(false);
 const menuPosition = ref({
   top: '0px',
@@ -38,8 +38,7 @@ const hide = () => {
 };
 
 const handleCopy = () => {
-  const textToCopy = props.selectedText || props.content;
-  
+const textToCopy = props.selectedText || props.currentContextContent?.text || '';
   navigator.clipboard.writeText(textToCopy)
     .then(() => {
       ElMessage.success('复制成功');
@@ -48,6 +47,35 @@ const handleCopy = () => {
     .catch(() => {
       ElMessage.error('复制失败');
     });
+};
+
+const handleSave = async () => {
+  const {
+    messageType,
+    localUrl,
+    picSuffix
+  } = props.currentContextContent
+  let fileName = "";
+  if (messageType == 1 || messageType == 13) {
+    fileName = localUrl.substring(localUrl.lastIndexOf("/") + 1);
+  }
+  ipcRenderer.send(
+    "save-file",
+    localUrl,
+    fileName || `image.${picSuffix}`);
+  
+  // 添加保存结果监听
+  ipcRenderer.once('save-file-response', (event, response) => {
+    if (response.success) {
+      ElMessage.success('保存成功');
+    } else {
+      ElMessage.error(response.error || '保存失败');
+    }
+    hide();
+  });
+};
+const handleMenuClick = (event) => {
+  event.stopPropagation(); // 阻止事件冒泡
 };
 
 defineExpose({

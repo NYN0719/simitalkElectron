@@ -1,13 +1,8 @@
 <template>
   <div class="textMsg">
-    <div @contextmenu.prevent="showContextMenu" @mouseup="handleMouseUp">
+    <div>
       {{ msg.text }}
     </div>
-    <contextMenuHebing
-      ref="copyButtonRef"
-      :content="msg.text"
-      :selected-text="selectedContent"
-    />
     <!-- 引用的文本 -->
     <div
       v-if="parseQuoteData && parseQuoteData.messageType == 0"
@@ -49,45 +44,28 @@
       <div>{{ formatQuoteText }}:</div>
       [文件]
     </div>
+    <div
+      v-if="parseQuoteData && parseQuoteData.messageType == 131"
+      class="qutoData qutaVieo"
+    >
+      <div>{{ formatQuoteText }}:</div>
+      [语音通话]
+    </div>
+    <div
+      v-if="parseQuoteData && parseQuoteData.messageType == 69"
+      class="qutoData qutaVieo"
+    >
+      <!-- <div>{{ formatQuoteText }}:</div> -->
+      [暂不支持的消息类型]
+    </div>
   </div>
 </template>
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from "vue";
-import contextMenuHebing from "./contextMenuHebing.vue";
+import { computed } from "vue";
 const props = defineProps({
   msg: {
     type: Object,
   },
-});
-const showMenu = ref(false);
-const menuPosition = ref({
-  top: "0px",
-  left: "0px",
-});
-const copyButtonRef = ref(null);
-const selectedContent = ref("");
-
-const showContextMenu = (event) => {
-  event.preventDefault();
-  copyButtonRef.value?.show(event.clientX, event.clientY);
-};
-
-const handleMouseUp = () => {
-  const selection = window.getSelection();
-  if (selection.toString().trim()) {
-    selectedContent.value = selection.toString();
-  }
-};
-// 点击其他地方关闭菜单
-const handleClickOutside = () => {
-  showMenu.value = false;
-};
-onMounted(() => {
-  document.addEventListener("click", handleClickOutside);
-});
-
-onBeforeUnmount(() => {
-  document.removeEventListener("click", handleClickOutside);
 });
 const parseQuoteData = computed(() => {
   try {
