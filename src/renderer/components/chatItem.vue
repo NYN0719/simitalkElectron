@@ -2623,7 +2623,8 @@ pre {
 .forward-content {
   padding: 0px 0 8px;
   max-height: 300px;
-  overflow-y: auto;
+  overflow: hidden;
+
 }
 
 .forward-item {
