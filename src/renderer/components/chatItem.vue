@@ -64,7 +64,46 @@ const showMore = () => {
     foldedLength.value = 28;
   }
 };
+const formattedMessage = computed(() => {
+  if (props.chatItem.msgType !== 0 || !props.chatItem.msgContent) {
+    return props.chatItem.msgContent;
+  }
 
+  // 链接正则表达式，匹配http/https开头的链接
+  const urlRegex =
+    /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]+)*)?/;
+
+  // 替换文本中的链接为可点击的HTML
+  const formattedText = props.chatItem.msgContent.replace(urlRegex, (url) => {
+    // 验证URL格式
+    try {
+      new URL(url);
+      // 使用data-url属性存储URL，而不是直接在onclick中使用
+      return `<a href="javascript:void(0)" data-url="${url}" class="message-link">${url}</a>`;
+    } catch (e) {
+      // 如果URL格式无效，返回原始文本
+      return url;
+    }
+  });
+
+  return formattedText;
+});
+
+// 打开链接的方法
+const openLink = (url) => {
+  // 防止事件冒泡
+  event.stopPropagation();
+
+  // 验证URL
+  try {
+    new URL(url);
+    // 使用electron的shell模块打开链接
+    window.electron.ipcRenderer.send("open-external-link", url);
+  } catch (e) {
+    console.error("无效的URL:", url);
+    ElMessage.error("无效的链接");
+  }
+};
 //右键增强菜单
 const showMenu = (event, item) => {
   chatStore.setChatItem(item);
@@ -141,15 +180,6 @@ const downloadFileFun = async () => {
     // }
   }
 };
-
-// 在组件的生命周期中处理下载状态
-onMounted(() => {
-  // 检查当前文件的下载状态
-  // if (Number(props.chatItem.fileState) === 1) {
-  //   // 如果文件已下载，更新 UI 状态
-  //   percentage.value = 100; // 或者其他表示已完成的状态
-  // }
-});
 
 const reEdit = (withdrawText) => {
   chatStore.setWithdrawText(withdrawText);
@@ -350,13 +380,80 @@ const handleImageLoad = async () => {
   // isloading.value = false;
 };
 // 监听 chatItem.localUrl 的变化
+// 打开引用的文字 判断链接
 const openQuat = (item) => {
-  ElMessageBox.alert(item, {
-    confirmButtonText: "OK",
-    closeOnClickModal: true,
-    showClose: false,
-    customClass: "custom-message-box", // 添加自定义类
-  });
+  // 检查是否包含链接
+  const urlRegex =
+    /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]+)*)?/g;
+
+  // 如果包含链接，处理链接
+  if (urlRegex.test(item)) {
+    const formattedText = item.replace(urlRegex, (url) => {
+      try {
+        new URL(url);
+        // 使用内联样式确保颜色和下划线生效
+        return `<span style="color: #3D8AF5; text-decoration: underline; cursor: pointer;" data-url="${url}" class="message-link">${url}</span>`;
+      } catch (e) {
+        return url;
+      }
+    });
+
+    // 使用自定义类名，以便在全局样式中定义
+    ElMessageBox.alert(formattedText, {
+      confirmButtonText: "确定",
+      closeOnClickModal: true,
+      showClose: false,
+      customClass: "custom-message-box link-message-box", // 添加特定类名
+      dangerouslyUseHTMLString: true, // 允许使用HTML
+    });
+
+    // 在下一个事件循环中添加事件监听器
+    nextTick(() => {
+      const messageBox = document.querySelector(".link-message-box");
+      if (messageBox) {
+        const links = messageBox.querySelectorAll(".message-link");
+        links.forEach((link) => {
+          // 移除可能存在的旧事件监听器
+          link.removeEventListener("click", handleMessageBoxLinkClick);
+          // 添加新的事件监听器
+          link.addEventListener("click", handleMessageBoxLinkClick);
+        });
+      }
+    });
+  } else {
+    // 如果不包含链接，正常显示
+    ElMessageBox.alert(item, {
+      confirmButtonText: "确定",
+      closeOnClickModal: true,
+      showClose: false,
+      customClass: "custom-message-box",
+    });
+  }
+};
+const handleMessageBoxLinkClick = (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+
+  const url = event.target.getAttribute("data-url");
+  if (url) {
+    try {
+      new URL(url);
+      // 使用一个标志变量防止重复打开
+      if (!window._isOpeningLink) {
+        window._isOpeningLink = true;
+        // 使用electron的shell模块打开链接
+        window.api.openExternal(url).finally(() => {
+          // 操作完成后重置标志
+          setTimeout(() => {
+            window._isOpeningLink = false;
+          }, 1000); // 设置一个延迟，防止快速点击
+        });
+      }
+    } catch (e) {
+      console.error("无效的URL:", url);
+      ElMessage.error("无效的链接");
+    }
+  }
 };
 // 视屏播放
 const videoPlayer = ref(null);
@@ -714,6 +811,8 @@ const handleVideoImageLoad = () => {
 
 // 在 onMounted 中初始化检查
 onMounted(async () => {
+  document.removeEventListener("click", handleLinkClick);
+  document.addEventListener("click", handleLinkClick);
   if (props.chatItem.msgType === 13 && !props.chatItem.isUpload) {
     const urlToCheck =
       props.chatItem.videoImageLocalUrl || props.chatItem.videoImageUrl;
@@ -731,6 +830,40 @@ onMounted(async () => {
     }
   }
 });
+onBeforeUnmount(() => {
+  document.removeEventListener("click", handleLinkClick);
+});
+// 处理链接点击的函数
+const handleLinkClick = async (event) => {
+  // 检查点击的元素是否是我们的链接
+  if (event.target.classList.contains("message-link")) {
+    // 阻止默认行为
+    event.preventDefault();
+    event.stopPropagation();
+
+    // 获取存储在data-url属性中的URL
+    const url = event.target.getAttribute("data-url");
+
+    try {
+      // 验证URL
+      new URL(url);
+      // 使用一个标志变量防止重复打开
+      if (!window._isOpeningLink) {
+        window._isOpeningLink = true;
+        // 使用electron的shell模块打开链接
+        window.api.openExternal(url).finally(() => {
+          // 操作完成后重置标志
+          setTimeout(() => {
+            window._isOpeningLink = false;
+          }, 1000); // 设置一个延迟，防止快速点击
+        });
+      }
+    } catch (e) {
+      console.error("无效的URL:", url);
+      ElMessage.error("无效的链接");
+    }
+  }
+};
 const videoExistsQute = ref(false);
 const handleVideoErrorQute = async (event, msgItem) => {
   if (msgItem.videoImageLocalUrl) {
@@ -762,7 +895,9 @@ const getMessageSenders = computed(() => {
     props.chatItem.quotedMsgInfo?.ID &&
     props.chatItem.quotedMsgInfo?.msgType == 30
   ) {
-    const qutaMageList = JSON.parse(props.chatItem.quotedMsgInfo?.msgContent || '[]');
+    const qutaMageList = JSON.parse(
+      props.chatItem.quotedMsgInfo?.msgContent || "[]"
+    );
     if (!Array.isArray(qutaMageList) || qutaMageList.length === 0) return "";
     const hasGroupNick = qutaMageList.some((msg) => msg.user?.userGroupNick);
     if (hasGroupNick) {
@@ -934,7 +1069,7 @@ const processUserArray = (userArray) => {
                 chatItem.msgBelong === 0
               "
             >
-              <pre>{{ chatItem.msgContent }}</pre>
+              <pre v-html="formattedMessage"></pre>
             </div>
             <div
               class="content-text"
@@ -944,7 +1079,7 @@ const processUserArray = (userArray) => {
                 chatItem.msgContent.length <= 300
               "
             >
-              <pre>{{ chatItem.msgContent }}</pre>
+              <pre v-html="formattedMessage"></pre>
             </div>
             <div
               class="content-text"
@@ -954,7 +1089,8 @@ const processUserArray = (userArray) => {
                 chatItem.msgContent.length > 300
               "
             >
-              <pre>{{ `${chatItem.msgContent.substring(0, foldedLength)}` }} <span class="more" @click="showMore">{{ `${moreText}` }}</span></pre>
+              <pre v-html="formattedMessage.substring(0, foldedLength)"></pre>
+              <span class="more" @click="showMore">{{ moreText }}</span>
             </div>
             <!--  -->
             <!-- 图片消息 -->
@@ -1046,8 +1182,7 @@ const processUserArray = (userArray) => {
                   align-items: center;
                   justify-content: center;
                 "
-              >
-              </div>
+              ></div>
               <div
                 class="imgEmpty"
                 v-if="
@@ -1821,8 +1956,11 @@ const processUserArray = (userArray) => {
               {{ `${parsedData.quoteData?.user.name || chatItem.nickName} ` }}：
             </div>
             <div>
-              <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"  @click="openHebingMsg('2', chatItem)" style="white-space: wrap;">
-               
+              <p
+                v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
+                @click="openHebingMsg('2', chatItem)"
+                style="white-space: wrap"
+              >
                 {{ getMessageSenders }}的聊天记录
               </p>
               <p v-else>{{ chatItem.qutamsg }}</p>
@@ -2525,6 +2663,17 @@ pre {
 
 .forward-name {
   flex-shrink: 0;
+}
+.lineText {
+  text-decoration: underline;
+}
+:deep(.message-link) {
+  color: blue;
+  text-decoration: underline;
+  cursor: pointer;
+}
+:deep(.message-link:hover) {
+  opacity: 0.8;
 }
 </style>
 <style>
