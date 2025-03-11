@@ -49,13 +49,14 @@ export default function useFile() {
     sendFileVisible.value = false;
     fileMessage.value = "";
     file.value = [];
-    
+
     // 限制一次最多处理的文件数量
-    const maxFilesToProcess = filesToProcess.length > 9 ? 9 : filesToProcess.length;
+    const maxFilesToProcess =
+      filesToProcess.length > 9 ? 9 : filesToProcess.length;
     for (let i = 0; i < maxFilesToProcess; i++) {
       const currentFile = filesToProcess[i];
       const clientMessageId = messageIdGenerator();
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
       let fileData = {
         chartType: nowSession.value.thirdType,
         targetID: nowSession.value.thirdID,
@@ -223,28 +224,34 @@ export default function useFile() {
     fileMessage.value = "";
   };
   const triggerFileInput = async () => {
+    // 清空已有文件数据
+    file.value = [];
+    sendFileVisible.value = false;
+    fileMessage.value = "";
+    
     const data = await window.api.openFileDialog();
     if (!data) return;
     // 创建一个新的文件对象来存储文件信息
-    const fileInfo = [
-      {
-        name: data.fileName,
-        size: data.fileSizeInBytes,
-        id: data.id,
-        path: data.filePath,
-        sizeInM: data.fileSizeInM,
-        data: data,
-      },
-    ];
-    // 检查文件大小
-    if (fileInfo.size > 2000 * 1024 * 1024) {
-      ElMessage.error("文件大小超过2GB，请重新选择！");
-      console.log("文件大小超过2GB，请重新选择！");
-    } else {
-      // 展开发送文件框
+    // 全量文件大小校验
+    const hasOversizeFile = data.some(item => item.fileSizeInBytes > 2000 * 1024 * 1024);
+    if (hasOversizeFile) {
+      ElMessage.error("所选文件中包含超过2GB的文件，请重新选择！");
+      sendFileVisible.value = false;
+      file.value = [];
+      return;
+    }
+
+    for (let i = 0; i < data.length; i++) {
+      const fileInfo = {
+        name: data[i].fileName,
+        size: data[i].fileSizeInBytes,
+        id: data[i].id,
+        path: data[i].filePath,
+        sizeInM: data[i].fileSizeInM,
+        data: data[i]
+      };
       sendFileVisible.value = true;
-      // 如果需要，可以将 fileInfo 赋值给 file.value
-      file.value = fileInfo; // 这里假设 file 是一个响应式对象
+      file.value.push(fileInfo);
     }
   };
 

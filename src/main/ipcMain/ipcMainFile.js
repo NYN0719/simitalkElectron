@@ -44,13 +44,18 @@ ipcMain.handle('copy-file-to-downloads', async (event, sourcePath) => {
 
 ipcMain.handle('open-file-dialog', async (event, options) => {
   try {
-    const result = await dialog.showOpenDialog(myWindow, options);
+    const result = await dialog.showOpenDialog(myWindow, {
+    ...options,
+    properties: ['openFile', 'multiSelections']
+  });
     if (!result.canceled) {
-      const sourcePath = result.filePaths[0];
-      const fileInfo = await FileHandler.copyFileToDownloads(sourcePath);
-      const data = await getFileInfo(fileInfo.filePath);
-      data.fileName= fileInfo.fileName
-      return data;
+      const files = result.filePaths.map(async (sourcePath) => {
+        const fileInfo = await FileHandler.copyFileToDownloads(sourcePath);
+        const data = await getFileInfo(fileInfo.filePath);
+        data.fileName = fileInfo.fileName;
+        return data;
+      });
+      return Promise.all(files);
     }
     return null;
   } catch (error) {
