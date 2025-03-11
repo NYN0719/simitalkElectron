@@ -46,10 +46,8 @@ const props = defineProps({
 watch(
   () => props.changFileValue,
   (newValue, oldValue) => {
-    if (newValue.lastModified) {
-      file.value = newValue;
-      sendFileVisible.value = true;
-    }
+    file.value = newValue;
+    sendFileVisible.value = true;
     // 在这里处理 changFileValue 变化的逻辑
   },
   { deep: true } // 如果需要深度监听对象的变化
@@ -1099,55 +1097,21 @@ const stopDrag = () => {
           <p class="user-nick">{{ nowSession.sessionName }}</p>
         </div>
         <ul class="file-list">
-          <li>
+          <li v-for="(fileItem, index) in file" :key="index">
             <img
-              v-if="file && file.name && getFileType(file.name) === 0"
-              src="../assets/images/filetype/filetype_0.png"
+              :src="`../assets/images/filetype/filetype_${getFileType(fileItem?.name || '')}.png`"
               alt=""
               class="file-icon"
-            />
-            <img
-              v-if="file && file.name && getFileType(file.name) === 1"
-              src="../assets/images/filetype/filetype_1.png"
-              alt=""
-              class="file-icon"
-            />
-            <img
-              v-if="file && file.name && getFileType(file.name) === 2"
-              src="../assets/images/filetype/filetype_2.png"
-              alt=""
-              class="file-icon"
-            />
-            <img
-              v-if="file && file.name && getFileType(file.name) === 3"
-              src="../assets/images/filetype/filetype_3.png"
-              alt=""
-              class="file-icon"
-            />
-            <img
-              v-if="file && file.name && getFileType(file.name) === 4"
-              src="../assets/images/filetype/filetype_4.png"
-              alt=""
-              class="file-icon"
-            />
-            <img
-              v-if="file && file.name && getFileType(file.name) === 5"
-              src="../assets/images/filetype/filetype_5.png"
-              alt=""
-              class="file-icon"
-            />
-            <img
-              v-if="file && file.name && getFileType(file.name) === 6"
-              src="../assets/images/filetype/filetype_6.png"
-              alt=""
-              class="file-icon"
+              v-if="fileItem && fileItem.name"
             />
             <p>
               <span class="file-name">{{
-                file && file.name ? formatString(file.name, 28) : "文件1"
+                fileItem && fileItem.name
+                  ? formatString(fileItem.name, 28)
+                  : "文件1"
               }}</span>
               <span class="file-size">{{
-                file && file.size ? formatBytes(file.size) : "1mb"
+                fileItem && fileItem.size ? formatBytes(fileItem.size) : "1mb"
               }}</span>
             </p>
           </li>
@@ -1335,6 +1299,7 @@ const stopDrag = () => {
     .file-list {
       width: 100%;
       height: 280px;
+      overflow-y: scroll;
       box-sizing: border-box;
       padding: 10px 10px 0;
       li {

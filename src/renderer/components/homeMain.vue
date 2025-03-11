@@ -9,7 +9,7 @@ import reportItem from "@/components/reportItem.vue"; // 举报
 import announcement from "@/components/announcement.vue"; // 群公告
 import groupFileList from "@/components/groupFileList.vue"; // 群文件
 import forwardSession from "@/components/forwardSession.vue"; // 转发
-import hebingMsg from '@/components/message/hebingMsg.vue'
+import hebingMsg from "@/components/message/hebingMsg.vue";
 import editor from "@/components/editor.vue";
 import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
@@ -98,7 +98,7 @@ function debounce(func, delay) {
   };
 }
 watch(nowSession, async (newValue, oldValue) => {
-  if(newValue.thirdID == oldValue.thirdID){
+  if (newValue.thirdID == oldValue.thirdID) {
     return;
   }
   moredrawer.value = false;
@@ -202,9 +202,10 @@ const sessionGG = async (nowSession) => {
       //更新本地 store
       getState("fiendList")
         .then((friendList) => {
-          const fiendInfo = friendList
-            .flatMap((fiend) => fiend.data)
-            .find((item) => item.userId === thirdID) || null;
+          const fiendInfo =
+            friendList
+              .flatMap((fiend) => fiend.data)
+              .find((item) => item.userId === thirdID) || null;
           if (!fiendInfo) return;
           if (
             fiendInfo.userNick !== userUserInfo.content.data?.userNick ||
@@ -249,9 +250,9 @@ const showMore = async () => {
   };
 
   searchGroupName.value = ""; // 清空筛选条件的值
-  nowSession.value.disturbSetting = Number(nowSession.value.disturbSetting)
-  nowSession.value.isTop = Number(nowSession.value.isTop)
-  const userInfo = await getUserInfo()
+  nowSession.value.disturbSetting = Number(nowSession.value.disturbSetting);
+  nowSession.value.isTop = Number(nowSession.value.isTop);
+  const userInfo = await getUserInfo();
   userInfoMsg.value = userInfo;
   // 先判断群聊还是单聊，然后根据thirdID从store中获取fiendList或者groupList信息
   if (nowSession.value.thirdType === 1) {
@@ -323,24 +324,23 @@ const showMore = async () => {
 
 const changeGroupUserSetting = (num) => {
   // if (nowSession.value.thirdType == 0) {
-    // 私聊
-    if(num == 1){
-      // 置顶聊天
-      nowSession.value.isTop = nowSession.value.isTop == 0 ? 1 : 0;
-      updateSessionobj(nowSession.value);
-    }else{
-      // 消息免打扰
-      nowSession.value.disturbSetting = nowSession.value.disturbSetting == 1
-      ? 0
-      : 1;
-      updateSessionobj(nowSession.value);
-    }
-   
-    nowSession.value.unreadNum = 0;
-    changeSessionTableDist(nowSession.value);
-    // chatStore.setNowSession(nowSession.value);
-   
-    return;
+  // 私聊
+  if (num == 1) {
+    // 置顶聊天
+    nowSession.value.isTop = nowSession.value.isTop == 0 ? 1 : 0;
+    updateSessionobj(nowSession.value);
+  } else {
+    // 消息免打扰
+    nowSession.value.disturbSetting =
+      nowSession.value.disturbSetting == 1 ? 0 : 1;
+    updateSessionobj(nowSession.value);
+  }
+
+  nowSession.value.unreadNum = 0;
+  changeSessionTableDist(nowSession.value);
+  // chatStore.setNowSession(nowSession.value);
+
+  return;
   // }
   // const userInfo = await getUserInfo();
   // const reData = {
@@ -584,7 +584,7 @@ const showCard = async (event, id) => {
   if (userInfo.id === id) {
     return false;
   }
-  const friendListObj = await getState("fiendList") || [];
+  const friendListObj = (await getState("fiendList")) || [];
   const friend = friendListObj
     .flatMap((friend) => friend.data)
     .find((item) => item.userId === id);
@@ -689,32 +689,62 @@ const changFileValue = ref({});
 const editorRef = ref(null);
 const handleDrop = async (event) => {
   const files = event.dataTransfer.files;
+  if (files.length > 9) {
+    return ElMessage({
+      type: "error",
+      message: `一次最多发松9个文件`,
+    });
+  }
+
   if (files.length > 0) {
-    if (files[0].size > 2000 * 1024 * 1024) {
-      ElMessage({
-        type: "error",
-        message: "文件不能大于2GB",
-      });
-      return;
+    // 创建一个数组来存储所有文件信息
+    changFileValue.value = [];
+
+    // 循环处理每个文件
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+
+      if (file.size > 2000 * 1024 * 1024) {
+        ElMessage({
+          type: "error",
+          message: `文件 ${file.name} 大于2GB，已跳过`,
+        });
+        continue; // 跳过这个文件，继续处理下一个
+      }
+
+      // 检查文件路径是否存在
+      if (!file.path) {
+        ElMessage({
+          type: "error",
+          message: `无法获取文件 ${file.name} 的路径，已跳过`,
+        });
+        continue; // 跳过这个文件，继续处理下一个
+      }
+
+      try {
+        // copyFileToDownloads 调用
+        const data = await window.api.copyFileToDownloads(file.path);
+        // 添加文件信息到数组
+        changFileValue.value.push({
+          name: file.name,
+          path: data.filePath,
+          size: file.size,
+          type: file.type,
+          lastModified: file.lastModified,
+        });
+      } catch (error) {
+        console.error(`处理文件 ${file.name} 时出错:`, error);
+        ElMessage({
+          type: "error",
+          message: `处理文件 ${file.name} 时出错`,
+        });
+      }
     }
-    // 检查文件路径是否存在
-    if (!files[0].path) {
-      ElMessage({
-        type: "error",
-        message: "无法获取文件路径",
-      });
-      return;
-    }
-    // copyFileToDownloads 调用
-    const data = await window.api.copyFileToDownloads(files[0].path);
-    // // 设置文件并显示弹出层
-    changFileValue.value = {
-      name: files[0].name,
-      path: data.filePath,
-      size: files[0].size,
-      type: files[0].type,
-      lastModified: files[0].lastModified,
-    };
+
+    // 设置文件并显示弹出层
+    // if (changFileValue.length > 0) {
+    //   changFileValue.value = fileInfoArray;
+    // }
   }
 };
 </script>
@@ -971,7 +1001,7 @@ const handleDrop = async (event) => {
                 <p class="top-box-title">置顶聊天</p>
               </div>
               <el-switch
-               :model-value="nowSession.isTop == 1"
+                :model-value="nowSession.isTop == 1"
                 style="--el-switch-on-color: #13ce66"
                 @change="changeGroupUserSetting(1)"
               />
