@@ -690,10 +690,10 @@ const editorRef = ref(null);
 const handleDrop = async (event) => {
   const files = event.dataTransfer.files;
   if (files.length > 0) {
-    if (files[0].size > 1000 * 1024 * 1024) {
+    if (files[0].size > 2000 * 1024 * 1024) {
       ElMessage({
         type: "error",
-        message: "文件不能大于1GB",
+        message: "文件不能大于2GB",
       });
       return;
     }
