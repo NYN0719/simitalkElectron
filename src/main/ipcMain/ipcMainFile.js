@@ -6,13 +6,13 @@
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainFile.js
  */
-import * as fs from 'node:fs';
-import { ipcMain, dialog, app } from 'electron'
-import { myWindow } from '../index'
-import { getFileInfo } from '../file/index'
-import FileSliceUploader from '../file/fileSliceUploader'
-import FileSliceDownloader from '../file/fileSliceDown';
-import path from 'path'; // 确保引入 path 模块
+import * as fs from "node:fs";
+import { ipcMain, dialog, app } from "electron";
+import { myWindow } from "../index";
+import { getFileInfo } from "../file/index";
+import FileSliceUploader from "../file/fileSliceUploader";
+import FileSliceDownloader from "../file/fileSliceDown";
+import path from "path"; // 确保引入 path 模块
 
 // 防抖函数
 function debounce(func, delay) {
@@ -25,29 +25,27 @@ function debounce(func, delay) {
 }
 /**
  * 文件切片上传工具数组
- * 
+ *
  */
 export const fileSliceUploaderMap = new Map();
 export const fileSliceDownloaderMap = new Map();
 
-
-import FileHandler from '../file/fileHandler';
+import FileHandler from "../file/fileHandler";
 
 //复制文件
-ipcMain.handle('copy-file-to-downloads', async (event, sourcePath) => {
-
+ipcMain.handle("copy-file-to-downloads", async (event, sourcePath) => {
   const fileInfo = await FileHandler.copyFileToDownloads(sourcePath);
   const data = await getFileInfo(fileInfo.filePath);
-  data.fileName= fileInfo.fileName
+  data.fileName = fileInfo.fileName;
   return data;
 });
 
-ipcMain.handle('open-file-dialog', async (event, options) => {
+ipcMain.handle("open-file-dialog", async (event, options) => {
   try {
     const result = await dialog.showOpenDialog(myWindow, {
-    ...options,
-    properties: ['openFile', 'multiSelections']
-  });
+      ...options,
+      properties: ["openFile", "multiSelections"],
+    });
     if (!result.canceled) {
       const files = result.filePaths.map(async (sourcePath) => {
         const fileInfo = await FileHandler.copyFileToDownloads(sourcePath);
@@ -59,93 +57,95 @@ ipcMain.handle('open-file-dialog', async (event, options) => {
     }
     return null;
   } catch (error) {
-    console.error('文件选择或复制过程出错:', error);
+    console.error("文件选择或复制过程出错:", error);
     throw error; // 向上层抛出错误，以便UI层处理
   }
 });
 
 /**
- * 
+ *
  *  开始上传文件
  */
 ipcMain.on(`start-upload-file`, async (event, arg) => {
   let { clientMsgID, fileData, filePath, fileName } = arg;
-  fileData = JSON.parse(fileData)
-  const fileSliceUploader = new FileSliceUploader(filePath)
-  fileSliceUploaderMap.set(clientMsgID, fileSliceUploader)
-  fileSliceUploader.start({ fileData, fileName }).then(() => {
-    // 上传成功后删除实例
-    if (fileSliceUploaderMap.has(clientMsgID)) {
-      fileSliceUploaderMap.delete(clientMsgID);
-    }
-  }).catch(error => {
-    console.error('文件上传失败:', error);
-    // 上传失败也需要清理实例
-    if (fileSliceUploaderMap.has(clientMsgID)) {
-      fileSliceUploaderMap.delete(clientMsgID);
-    }
-  })
-})
+  fileData = JSON.parse(fileData);
+  const fileSliceUploader = new FileSliceUploader(filePath);
+  fileSliceUploaderMap.set(clientMsgID, fileSliceUploader);
+  fileSliceUploader
+    .start({ fileData, fileName })
+    .then(() => {
+      // 上传成功后删除实例
+      if (fileSliceUploaderMap.has(clientMsgID)) {
+        fileSliceUploaderMap.delete(clientMsgID);
+      }
+    })
+    .catch((error) => {
+      console.error("文件上传失败:", error);
+      // 上传失败也需要清理实例
+      if (fileSliceUploaderMap.has(clientMsgID)) {
+        fileSliceUploaderMap.delete(clientMsgID);
+      }
+    });
+});
 
 /**
  * 取消上传
  *
  */
-ipcMain.on(`cancle-upload-file`, async (event, data) => {
-
-})
+ipcMain.on(`cancle-upload-file`, async (event, data) => {});
 
 /**
  * 暂停上传
- * @param {*} data 
+ * @param {*} data
  */
 
 ipcMain.on(`pause-upload-file`, async (event, data) => {
- 
   const { clientMsgID, thirdType, thirdID } = data;
   if (fileSliceUploaderMap.has(clientMsgID)) {
-    console.log('暂停上传')
-    fileSliceUploaderMap.get(clientMsgID).cancelOrPause()
+    console.log("暂停上传");
+    fileSliceUploaderMap.get(clientMsgID).cancelOrPause();
   } else {
-    console.error('暂停上传上传失败')
+    console.error("暂停上传上传失败");
+    myWindow.webContents.send("update-message-state", {
+      clientMsgID: clientMsgID,
+      fileState: 0, // 0表示未上传状态
+      percentage: 0,
+      thirdID: thirdID,
+      thirdType: thirdType,
+    });
   }
-})
+});
 /**
  * 继续上传
- * 
+ *
  */
 ipcMain.on(`continue-upload-file`, async (event, data) => {
   const { clientMsgID } = data;
-  const fileSliceUploader = new FileSliceUploader(data.fileURL)
-  fileSliceUploaderMap.set(clientMsgID, fileSliceUploader)
-  fileSliceUploader.resume(data)
-})
+  const fileSliceUploader = new FileSliceUploader(data.fileURL);
+  fileSliceUploaderMap.set(clientMsgID, fileSliceUploader);
+  fileSliceUploader.resume(data);
+});
 /**
- * 
+ *
  * 重新上传
  *
  */
 
 ipcMain.on(`again-upload-file`, async (event, data) => {
-  console.log('重新上传')
-})
-
-
-
-
-
+  console.log("重新上传");
+});
 
 //读取文件信息
-ipcMain.handle('read-file', async (event, fileUrl) => {
+ipcMain.handle("read-file", async (event, fileUrl) => {
   try {
     const data = await fs.promises.readFile(fileUrl);
     return { code: 200, data };
   } catch (error) {
-    console.error('读取文件错误:', error);
-    return { 
-      code: 500, 
+    console.error("读取文件错误:", error);
+    return {
+      code: 500,
       error: error.message,
-      data: null
+      data: null,
     };
   }
 });
@@ -158,40 +158,40 @@ ipcMain.handle('read-file', async (event, fileUrl) => {
 
 //下载相关
 
-
 //重新下载
 const handleAgainDownFile = debounce((event, arg) => {
   //重新下载逻辑
 }, 300);
-ipcMain.on('again-down-flie', handleAgainDownFile)
+ipcMain.on("again-down-flie", handleAgainDownFile);
 
-ipcMain.on('start-down-flie', (event, arg) => {
-  console.log('开始下载')
+ipcMain.on("start-down-flie", (event, arg) => {
+  console.log("开始下载");
   let { clientMsgID } = arg;
-  arg.downType = 'start'
+  arg.downType = "start";
   if (fileSliceDownloaderMap.has(clientMsgID)) {
-    fileSliceDownloaderMap.delete(clientMsgID)
+    fileSliceDownloaderMap.delete(clientMsgID);
   } else {
     const fileSliceDownloader = new FileSliceDownloader(arg);
     fileSliceDownloaderMap.set(clientMsgID, fileSliceDownloader);
-    fileSliceDownloader.downloadFile(arg).then(() => {
-      // 下载成功后删除实例
-      if (fileSliceDownloaderMap.has(clientMsgID)) {
-        fileSliceDownloaderMap.delete(clientMsgID);
-      }
-    }).catch(error => {
-      console.error('文件下载失败:', error);
-      // 下载失败也需要清理实例
-      if (fileSliceDownloaderMap.has(clientMsgID)) {
-        fileSliceDownloaderMap.delete(clientMsgID);
-      }
-    });
+    fileSliceDownloader
+      .downloadFile(arg)
+      .then(() => {
+        // 下载成功后删除实例
+        if (fileSliceDownloaderMap.has(clientMsgID)) {
+          fileSliceDownloaderMap.delete(clientMsgID);
+        }
+      })
+      .catch((error) => {
+        console.error("文件下载失败:", error);
+        // 下载失败也需要清理实例
+        if (fileSliceDownloaderMap.has(clientMsgID)) {
+          fileSliceDownloaderMap.delete(clientMsgID);
+        }
+      });
   }
-})
+});
 
-
-
-ipcMain.on('pause-down-flie', async (event, arg) => {
+ipcMain.on("pause-down-flie", async (event, arg) => {
   let { clientMsgID } = arg;
   try {
     if (fileSliceDownloaderMap.has(clientMsgID)) {
@@ -200,46 +200,46 @@ ipcMain.on('pause-down-flie', async (event, arg) => {
     } else {
       myWindow.webContents.send("update-message-state", {
         clientMsgID: arg.clientMsgID,
-        fileState:0,
-        percentage:0,
+        fileState: 0,
+        percentage: 0,
         thirdID: arg.thirdID,
         thirdType: arg.thirdType,
       });
-      throw new Error('下载实例不存在，暂停失败');
+      throw new Error("下载实例不存在，暂停失败");
     }
   } catch (error) {
-    console.error('暂停下载失败，原因:', error);
+    console.error("暂停下载失败，原因:", error);
     // 可以在这里添加其他错误处理逻辑
   }
 });
 
-ipcMain.on('continue-down-flie', (event, arg) => {
-  console.log('继续下载')
+ipcMain.on("continue-down-flie", (event, arg) => {
+  console.log("继续下载");
   const { clientMsgID } = arg;
-  arg.downType = 'continue'
+  arg.downType = "continue";
   if (fileSliceDownloaderMap.has(clientMsgID)) {
-    fileSliceDownloaderMap.delete(clientMsgID)
+    fileSliceDownloaderMap.delete(clientMsgID);
   } else {
     const fileSliceDownloader = new FileSliceDownloader(arg);
     fileSliceDownloaderMap.set(clientMsgID, fileSliceDownloader);
     fileSliceDownloader.downloadFile(arg);
   }
-})
+});
 
 /**
  * 检查文件路径是否存在
  * @param {string} filePath 需要检查的文件路径
  * @returns {Promise<{exists: boolean, error?: string}>}
  */
-ipcMain.handle('check-file-exists', async (event, filePath) => {
+ipcMain.handle("check-file-exists", async (event, filePath) => {
   try {
     await fs.promises.access(filePath, fs.constants.F_OK);
     return { exists: true };
   } catch (error) {
-    console.error('文件路径检查错误:', error);
-    return { 
-      exists: false, 
-      error: error.code === 'ENOENT' ? '文件不存在' : '无法访问文件'
+    console.error("文件路径检查错误:", error);
+    return {
+      exists: false,
+      error: error.code === "ENOENT" ? "文件不存在" : "无法访问文件",
     };
   }
 });

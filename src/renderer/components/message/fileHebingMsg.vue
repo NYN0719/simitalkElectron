@@ -1,6 +1,7 @@
 <template>
   <div class="fileMsg">
-    <div class="fileMsg_left">
+    暂不支持的消息类型
+    <!-- <div class="fileMsg_left">
       <div class="fileMsg_left_top">
         {{ formatString(msg.File.fileName, 20) }}
       </div>
@@ -13,7 +14,7 @@
         :src="`../assets/images/filetype/filetype_${Number(msg.File.type)}.png`"
         alt=""
       />
-    </div>
+    </div> -->
   </div>
 </template>
 
@@ -32,10 +33,10 @@ const props = defineProps({
 .fileMsg {
   margin: 10px 0;
   display: flex;
-  background: #fff;
+  // background: #fff;
   max-width: 200px;
   justify-content: space-between;
-  padding: 12px;
+  // padding: 12px;
   border-radius: 10px;
   .fileMsg_left {
     display: flex;

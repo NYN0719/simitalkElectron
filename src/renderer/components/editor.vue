@@ -762,12 +762,16 @@ const handleInput = (event) => {
   }
 
   // 只在输入“@”时显示建议框
-  if (event.data === "@") {
-    showSuggestions.value = true; // 直接显示建议框
-    fetchUserInfo(nowSession.value);
-    focusShow.value = false;
+  if (event.data === "@" && !isPinYin) {
+    // 检查是否已经有连续的@@，如果有则不再触发
+    const lastTwoChars = content.slice(-2);
+    if (lastTwoChars !== "@@") {
+      showSuggestions.value = true; // 显示建议框
+      fetchUserInfo(nowSession.value);
+      focusShow.value = false;
+    }
   } else {
-    showSuggestions.value = false; // 如果不是“@”，则隐藏建议
+    showSuggestions.value = false; // 如果不是"@"，则隐藏建议
   }
 };
 const selectPerson = (item) => {
@@ -960,6 +964,22 @@ const stopDrag = () => {
   document.removeEventListener("mouseup", stopDrag);
   document.removeEventListener("touchend", stopDrag);
 };
+const getFileTypeIcon = (fileName) => {
+  const fileType = getFileType(fileName);
+  try {
+    // Use dynamic import with URL instead of require
+    return new URL(
+      `../assets/images/filetype/filetype_${fileType}.png`,
+      import.meta.url
+    ).href;
+  } catch (e) {
+    // If the specific icon is not found, return a default icon
+    return new URL(
+      "../assets/images/filetype/filetype_default.png",
+      import.meta.url
+    ).href;
+  }
+};
 </script>
 <template>
   <div class="editor" :style="{ height: `${sidebarHeight}px` }">
@@ -1099,7 +1119,7 @@ const stopDrag = () => {
         <ul class="file-list">
           <li v-for="(fileItem, index) in file" :key="index">
             <img
-              :src="`../assets/images/filetype/filetype_${getFileType(fileItem?.name || '')}.png`"
+              :src="getFileTypeIcon(fileItem?.name || '')"
               alt=""
               class="file-icon"
               v-if="fileItem && fileItem.name"
