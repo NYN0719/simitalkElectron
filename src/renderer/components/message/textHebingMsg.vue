@@ -1,7 +1,8 @@
 <template>
   <div class="textMsg">
     <div>
-      {{ msg.text }}
+      <!-- 替换为带有超链接检测的格式化文本 -->
+      <pre v-html="formattedText" style="white-space: pre-wrap;"></pre>
     </div>
     <!-- 引用的文本 -->
     <div
@@ -61,12 +62,70 @@
   </div>
 </template>
 <script setup>
-import { computed } from "vue";
+import { computed, nextTick,onMounted } from "vue";
+import { ElMessage } from "element-plus";
+
 const props = defineProps({
   msg: {
     type: Object,
   },
 });
+
+// 添加超链接检测的计算属性
+const formattedText = computed(() => {
+  if (!props.msg || !props.msg.text) {
+    return '';
+  }
+
+  // 链接正则表达式，匹配http/https开头的链接
+  const urlRegex =
+    /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]+)*)?/;
+
+  // 替换文本中的链接为可点击的HTML
+  const formattedText = props.msg.text.replace(urlRegex, (url) => {
+    // 验证URL格式
+    try {
+      new URL(url);
+      // 使用data-url属性存储URL，而不是直接在onclick中使用
+      return `<a href="javascript:void(0)" data-url="${url}" class="message-link">${url}</a>`;
+    } catch (e) {
+      // 如果URL格式无效，返回原始文本
+      return url;
+    }
+  });
+
+  return formattedText;
+});
+
+// 添加打开链接的方法
+const openLink = (url) => {
+  // 防止事件冒泡
+  event.stopPropagation();
+
+  // 验证URL
+  try {
+    new URL(url);
+    // 使用electron的shell模块打开链接
+    window.electron.ipcRenderer.send("open-external-link", url);
+  } catch (e) {
+    console.error("无效的URL:", url);
+    ElMessage.error("无效的链接");
+  }
+};
+
+// 在组件挂载后添加事件监听器
+onMounted(() => {
+  // 添加事件委托，监听所有链接点击
+  document.addEventListener('click', (event) => {
+    if (event.target.classList.contains('message-link')) {
+      const url = event.target.getAttribute('data-url');
+      if (url) {
+        openLink(url);
+      }
+    }
+  });
+});
+
 const parseQuoteData = computed(() => {
   try {
     if (props.msg.quoteData) {
@@ -78,6 +137,7 @@ const parseQuoteData = computed(() => {
     return null;
   }
 });
+
 // 引用的名字提取
 const formatQuoteText = computed(() => {
   if (!parseQuoteData.value) return "";
@@ -97,6 +157,14 @@ const formatQuoteText = computed(() => {
   user-select: text; // 允许文本选择
   cursor: text; // 显示文本选择光标
 }
+
+/* 添加链接样式 */
+:deep(.message-link) {
+  color: #3D8AF5;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .qutoData {
   position: relative;
   margin-top: 8px;

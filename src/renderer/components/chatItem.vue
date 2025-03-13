@@ -8,7 +8,7 @@ import {
   onBeforeUnmount,
 } from "vue";
 import useNowSession from "@/hook/useNowSeesion";
-import AvatarImage from "./AvatarImage.vue";
+import AvatarImage from "@/components/AvatarImage.vue";
 import { useChatStore } from "@/store/pinia";
 import { chatFormatTimestamp, formatBytes, formatString } from "@/common/utils";
 import { useAsyncData, uploadFile } from "@/api";
@@ -55,15 +55,15 @@ if (
             cursor: pointer;">...更多</span>`;
 }
 const moreText = ref("...更多");
-const showMore = () => {
-  if (moreText.value == "...更多") {
-    moreText.value = "收起";
-    foldedLength.value = props.chatItem.msgContent.length;
-  } else if (moreText.value == "收起") {
-    moreText.value = "...更多";
-    foldedLength.value = 28;
-  }
-};
+// const showMore = () => {
+//   if (moreText.value == "...更多") {
+//     moreText.value = "收起";
+//     foldedLength.value = props.chatItem.msgContent.length;
+//   } else if (moreText.value == "收起") {
+//     moreText.value = "...更多";
+//     foldedLength.value = 28;
+//   }
+// };
 const formattedMessage = computed(() => {
   if (props.chatItem.msgType !== 0 || !props.chatItem.msgContent) {
     return props.chatItem.msgContent;
@@ -88,6 +88,92 @@ const formattedMessage = computed(() => {
 
   return formattedText;
 });
+const truncatedMessage = computed(() => {
+  if (!props.chatItem.msgContent || props.chatItem.msgContent.length <= 300) {
+    return formattedMessage.value;
+  }
+  
+  // 如果已展开，返回完整内容
+  if (foldedLength.value >= props.chatItem.msgContent.length) {
+    return formattedMessage.value;
+  }
+  
+  // 创建临时DOM元素解析HTML
+  const tempDiv = document.createElement('div');
+  tempDiv.innerHTML = formattedMessage.value;
+  
+  // 获取纯文本内容
+  const textContent = tempDiv.textContent || tempDiv.innerText;
+  
+  // 如果纯文本内容小于等于截断长度，直接返回原始HTML
+  if (textContent.length <= foldedLength.value) {
+    return formattedMessage.value;
+  }
+  
+  // 智能截断HTML内容
+  let result = '';
+  let currentLength = 0;
+  let insideTag = false;
+  let currentTag = '';
+  
+  for (let i = 0; i < formattedMessage.value.length; i++) {
+    const char = formattedMessage.value[i];
+    
+    if (char === '<') {
+      insideTag = true;
+      currentTag += char;
+    } else if (char === '>') {
+      insideTag = false;
+      currentTag += char;
+      result += currentTag;
+      currentTag = '';
+    } else if (insideTag) {
+      currentTag += char;
+    } else {
+      result += char;
+      currentLength++;
+      
+      if (currentLength >= foldedLength.value) {
+        break;
+      }
+    }
+  }
+  
+  // 确保所有打开的标签都被关闭
+  const openTags = [];
+  const regex = /<(\w+)[^>]*>/g;
+  const closingRegex = /<\/(\w+)>/g;
+  
+  let match;
+  while ((match = regex.exec(result)) !== null) {
+    openTags.push(match[1]);
+  }
+  
+  while ((match = closingRegex.exec(result)) !== null) {
+    const index = openTags.lastIndexOf(match[1]);
+    if (index !== -1) {
+      openTags.splice(index, 1);
+    }
+  }
+  
+  // 添加缺失的关闭标签
+  for (let i = openTags.length - 1; i >= 0; i--) {
+    result += `</${openTags[i]}>`;
+  }
+  
+  return result;
+});
+
+// 修改showMore函数
+const showMore = () => {
+  if (moreText.value == "...更多") {
+    moreText.value = "收起";
+    foldedLength.value = props.chatItem.msgContent.length;
+  } else if (moreText.value == "收起") {
+    moreText.value = "...更多";
+    foldedLength.value = 28; // 改为300，与条件判断保持一致
+  }
+};
 
 // 打开链接的方法
 const openLink = (url) => {
@@ -783,7 +869,7 @@ watch(
 
 // 视频
 const handleQuoteVideoImageError = async (videoImageLocalUrl) => {
-  console.log("videoImageLocalUrl", videoImageLocalUrl);
+  console.log('我加载失败了')
   isLoading.value = true;
   try {
     const urlToCheck = videoImageLocalUrl;
@@ -815,7 +901,7 @@ onMounted(async () => {
   document.addEventListener("click", handleLinkClick);
   if (props.chatItem.msgType === 13 && !props.chatItem.isUpload) {
     const urlToCheck =
-      props.chatItem.videoImageLocalUrl || props.chatItem.videoImageUrl;
+      props.chatItem.videoImageLocalUrl ;
     if (urlToCheck) {
       isLoading.value = true;
       try {
@@ -827,6 +913,8 @@ onMounted(async () => {
       } finally {
         isLoading.value = false;
       }
+    }else{
+      console.log('我没有缩略图')
     }
   }
 });
@@ -1076,21 +1164,16 @@ const processUserArray = (userArray) => {
               v-if="
                 chatItem.msgType === 0 &&
                 chatItem.msgBelong === 1 &&
-                chatItem.msgContent.length <= 300
+                chatItem.msgContent
               "
             >
-              <pre v-html="formattedMessage"></pre>
-            </div>
-            <div
-              class="content-text"
-              v-if="
-                chatItem.msgType === 0 &&
-                chatItem.msgBelong === 1 &&
-                chatItem.msgContent.length > 300
-              "
-            >
-              <pre v-html="formattedMessage.substring(0, foldedLength)"></pre>
-              <span class="more" @click="showMore">{{ moreText }}</span>
+              <pre v-html="truncatedMessage"></pre>
+              <span
+                class="more"
+                @click="showMore"
+                v-if="chatItem.msgContent.length > 300"
+                >{{ moreText }}</span
+              >
             </div>
             <!--  -->
             <!-- 图片消息 -->
@@ -2624,7 +2707,6 @@ pre {
   padding: 0px 0 8px;
   max-height: 300px;
   overflow: hidden;
-
 }
 
 .forward-item {

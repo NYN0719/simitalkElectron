@@ -50,14 +50,25 @@ const selectSession = async (items) => {
           chatStore.setNowGroup(nowGroup);
         }
       }
+      
+      // 先获取消息列表，然后再清除未读消息
       emit("getList");
-      chatStore.getChaList({ thirdID: items.thirdID, isFirst: true });
-      chatStore.clearsessionCallIds(items.thirdID); // 移动到这里，确保在会话更新后清除未读消息数
+      try {
+        await chatStore.getChaList({ thirdID: items.thirdID, isFirst: true });
+      } catch (err) {
+        console.error("获取消息列表失败:", err);
+      } finally {
+        // 无论成功还是失败，都清除未读消息
+        chatStore.clearsessionCallIds(items.thirdID);
+      }
 
       // 添加滚动到选中会话的逻辑
       nextTick(() => {
         scrollToSelectedSession(items.thirdID);
       });
+    } else {
+      // 即使是同一个会话，也尝试清除未读消息
+      chatStore.clearsessionCallIds(items.thirdID);
     }
   }
 };

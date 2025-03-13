@@ -5,6 +5,7 @@ import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 import path from 'path'
+import fs from 'fs'
 
 
 
@@ -61,18 +62,9 @@ function downloadImage(msgItem, msgData) {
 			const attemptDownload = async () => {
 				try {
 					const res = await fileSliceDownloader.downloadFile();
-					
 					// 验证下载的图片是否有效
 					if (!res || res === '') {
 						console.log(`下载的缩略图路径为空，重试下载: ${msgItem.messageBody.clientMessageId}`);
-						return await retryDownload();
-					}
-					
-					// 验证文件是否存在且可访问
-					try {
-						await fs.promises.access(res, fs.constants.F_OK);
-					} catch (error) {
-						console.log(`下载的缩略图文件不存在，重试下载: ${msgItem.messageBody.clientMessageId}`);
 						return await retryDownload();
 					}
 					
@@ -97,6 +89,13 @@ function downloadImage(msgItem, msgData) {
 						});
 						await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData);
 						console.log(`群聊视频缩略图下载成功，已更新数据库: ${msgItem.messageBody.clientMessageId}`);
+					}
+					// 验证文件是否存在且可访问
+					try {
+						await fs.promises.access(res, fs.constants.F_OK);
+					} catch (error) {
+						console.log(`下载的缩略图文件不存在，重试下载: ${msgItem.messageBody.clientMessageId}`);
+						return await retryDownload();
 					}
 					
 					return res;
