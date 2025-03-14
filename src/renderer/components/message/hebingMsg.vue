@@ -66,15 +66,16 @@ import { useChatStore } from "@/store/pinia";
 const dialogVisible = ref(true);
 const chatStore = useChatStore();
 import { formatTimestamp } from "@/common/utils";
-import textHebingMsg from "./textHebingMsg.vue";
-import videoHebingMsg from "./videoHebingMsg.vue";
-import imgHebingMsg from "./imgHebingMsg.vue";
-import voiceHebingMsg from "./voiceHebingMsg.vue";
-import fileHebingMsg from "./fileHebingMsg.vue";
-import voiceCallHebingMsg from "./voiceCallHebingMsg.vue";
-import articleHebingMsg from "./articleHebingMsg.vue";
-import cardHebingMsg from "./cardHebingMsg.vue";
-import contextMenuHebing from "./contextMenuHebing.vue"; // 确保导入上下文菜单组件
+import textHebingMsg from "@/components/message/textHebingMsg.vue";
+import videoHebingMsg from "@/components/message/videoHebingMsg.vue";
+import imgHebingMsg from "@/components/message/imgHebingMsg.vue";
+import voiceHebingMsg from "@/components/message/voiceHebingMsg.vue";
+import fileHebingMsg from "@/components/message/fileHebingMsg.vue";
+import voiceCallHebingMsg from "@/components/message/voiceCallHebingMsg.vue";
+import articleHebingMsg from "@/components/message/articleHebingMsg.vue";
+import contextMenuHebing from "@/components/message/contextMenuHebing.vue"; // 确保导入上下文菜单组件
+
+// import cardHebingMsg from "./cardHebingMsg.vue";
 
 // 添加上下文菜单相关变量
 const contextMenuRef = ref(null);

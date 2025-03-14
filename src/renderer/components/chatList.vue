@@ -7,15 +7,16 @@
       :minSize="20"
       ref="scroller"
       @scroll="handleScroll"
-      :buffer="200"
-      :estimateSize="60"
-      :keeps="30"
+      :buffer="300"
+      :estimateSize="80"
+      :keeps="40"
     >
       <template #default="{ itemData, index }">
         <chatItem
           :key="itemData.clientMsgID"
           :chatItem="itemData"
           :lastItemTime="getLastItemTime(index)"
+          @media-loaded="handleMediaLoaded"
         />
       </template>
     </VirtList>
@@ -29,6 +30,7 @@ import {
   nextTick,
   onMounted,
   onBeforeUnmount,
+  watch
 } from "vue";
 import { useChatStore } from "@/store/pinia";
 import chatItem from "./chatItem.vue";
@@ -48,8 +50,21 @@ const getLastItemTime = (index) => {
   return chatListObj.value[index - 1];
 };
 
+// 处理媒体加载完成事件
+const handleMediaLoaded = () => {
+  // 如果是最新消息，滚动到底部
+  if (isScrolledToBottom.value) {
+    nextTick(() => {
+      scrollToBottom();
+    });
+  }
+};
+
+// 判断是否滚动到底部
+const isScrolledToBottom = ref(true);
+
 // 优化的滚动到底部方法
-const scrollToBottom = async () => {
+const scrollToBottom = async (force = false) => {
   if (!scroller.value) {
     console.error("scroller is null");
     return;
@@ -58,7 +73,12 @@ const scrollToBottom = async () => {
   lastScrollTop = 0;
   loading.value = false;
   await nextTick();
-  scroller.value.scrollToBottom();
+  
+  // 添加延迟，确保媒体内容已加载
+  setTimeout(() => {
+    scroller.value.scrollToBottom();
+    isScrolledToBottom.value = true;
+  }, 50);
 };
 
 // 优化的防抖函数
@@ -107,8 +127,11 @@ const debouncedLoadMore = debounce(loadMore, 200);
 // 优化的滚动处理函数
 let lastScrollTop = 0;
 const handleScroll = (event) => {
-  const { scrollTop } = event.target;
+  const { scrollTop, scrollHeight, clientHeight } = event.target;
   const scrollDiff = lastScrollTop - scrollTop;
+  
+  // 检测是否滚动到底部
+  isScrolledToBottom.value = Math.abs(scrollHeight - clientHeight - scrollTop) < 10;
   
   if (scrollDiff > 0 && scrollDiff < 200 && scrollTop <= 50) {
     debouncedLoadMore();
@@ -117,8 +140,22 @@ const handleScroll = (event) => {
   lastScrollTop = scrollTop;
 };
 
+// 监听聊天列表变化，自动滚动到底部
+watch(() => chatListObj.value.length, (newVal, oldVal) => {
+  if (newVal > oldVal && isScrolledToBottom.value) {
+    nextTick(() => {
+      scrollToBottom();
+    });
+  }
+}, { flush: 'post' });
+
 onMounted(() => {
   eventBus.on("scrollToBottom", scrollToBottom);
+  
+  // 初始化时滚动到底部
+  nextTick(() => {
+    scrollToBottom(true);
+  });
 });
 
 onBeforeUnmount(() => {

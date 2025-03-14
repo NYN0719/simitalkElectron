@@ -387,7 +387,7 @@ const resgisInput = () => {
 onMounted(() => {});
 // 查看日志
 const viewClick = () => {
-  ipcRenderer.send('open-log-folder');
+  ipcRenderer.send("open-log-folder");
 };
 const version = ref("1.0.0");
 const getVersion = async () => {
@@ -579,7 +579,13 @@ getVersion();
         </div>
       </template>
     </el-dialog>
+
     <div class="footer">
+      <div class="dataLoading" v-if="!showLogin">
+        加载中<span class="loading-dots"
+          ><span>·</span><span>·</span><span>·</span></span
+        >
+      </div>
       <p class="version">私米 {{ version }}</p>
       <p class="viewLog" @click="viewClick()">查看日志</p>
     </div>
@@ -816,20 +822,58 @@ input[type="number"]::-webkit-outer-spin-button {
 input[type="number"] {
   -moz-appearance: textfield;
 }
-.footer{
+.footer {
   position: absolute;
   bottom: 30px;
   left: 50%;
-  transform:translate(-50%,0);
+  padding: 0 30px;
+  transform: translate(-50%, 0);
   text-align: center;
   color: #fff;
   font-size: 14px;
-  .version{
+  .version {
     margin-bottom: 10px;
   }
-  .viewLog{
+  .viewLog {
     cursor: pointer;
     font-size: 12px;
+  }
+  .dataLoading {
+    margin-bottom: 80px;
+    font-size: 18px;
+    text-align: center;
+    .loading-dots {
+      display: inline-block;
+
+      span {
+        display: inline-block;
+        animation: dotFade 1.4s infinite ease-in-out both;
+        font-size: 22px;
+        &:nth-child(1) {
+          animation-delay: 0s;
+        }
+
+        &:nth-child(2) {
+          animation-delay: 0.2s;
+        }
+
+        &:nth-child(3) {
+          animation-delay: 0.4s;
+        }
+      }
+    }
+  }
+}
+@keyframes dotFade {
+  0%,
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 </style>
