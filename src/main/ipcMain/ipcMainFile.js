@@ -11,6 +11,7 @@ import { ipcMain, dialog, app } from "electron";
 import { myWindow } from "../index";
 import { getFileInfo } from "../file/index";
 import FileSliceUploader from "../file/fileSliceUploader";
+import { updateDataChat } from "./ipcMainChat";
 import FileSliceDownloader from "../file/fileSliceDown";
 import path from "path"; // 确保引入 path 模块
 
@@ -106,13 +107,13 @@ ipcMain.on(`pause-upload-file`, async (event, data) => {
     fileSliceUploaderMap.get(clientMsgID).cancelOrPause();
   } else {
     console.error("暂停上传上传失败");
-    myWindow.webContents.send("update-message-state", {
-      clientMsgID: clientMsgID,
-      fileState: 0, // 0表示未上传状态
-      percentage: 0,
-      thirdID: thirdID,
-      thirdType: thirdType,
-    });
+    // myWindow.webContents.send("update-message-state", {
+    //   clientMsgID: clientMsgID,
+    //   fileState: 0, // 0表示未上传状态
+    //   percentage: 0,
+    //   thirdID: thirdID,
+    //   thirdType: thirdType,
+    // });
   }
 });
 /**
@@ -192,22 +193,37 @@ ipcMain.on("start-down-flie", (event, arg) => {
 });
 
 ipcMain.on("pause-down-flie", async (event, arg) => {
+  console.log(arg,'1122333')
   let { clientMsgID } = arg;
   try {
     if (fileSliceDownloaderMap.has(clientMsgID)) {
       await fileSliceDownloaderMap.get(clientMsgID).cancelOrPause({}, arg);
       fileSliceDownloaderMap.delete(clientMsgID);
     } else {
-      myWindow.webContents.send("update-message-state", {
-        clientMsgID: arg.clientMsgID,
-        fileState: 0,
-        percentage: 0,
+      const msgContentString = arg.msgContent;
+      const msgContent = JSON.parse(msgContentString);
+      arg.fileState = 0;
+      arg.percentage = 0;
+      msgContent.fileState = 0;
+      msgContent.percentage = 0;
+      arg.msgContent = JSON.stringify(msgContent);
+      updateDataChat({
         thirdID: arg.thirdID,
-        thirdType: arg.thirdType,
+        clientMsgID: arg.clientMsgID,
+        msgContent: arg.msgContent,
+        ...arg
       });
       throw new Error("下载实例不存在，暂停失败");
     }
   } catch (error) {
+    // myWindow.webContents.send("update-download-state", {
+    //   clientMsgID: clientMsgID,
+    //   fileState: 0, // 0表示未下载状态
+    //   percentage: 0,
+    //   thirdID: arg.thirdID || '',
+    //   thirdType: arg.thirdType || 0,
+    //   error: error.message
+    // });
     console.error("暂停下载失败，原因:", error);
     // 可以在这里添加其他错误处理逻辑
   }
