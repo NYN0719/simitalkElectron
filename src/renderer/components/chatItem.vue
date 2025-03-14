@@ -166,12 +166,24 @@ const truncatedMessage = computed(() => {
 
 // 修改showMore函数
 const showMore = () => {
-  if (moreText.value == "...更多") {
+  if (moreText.value === "...更多" || moreText.value === "更多") {
     moreText.value = "收起";
+    // 使用完整消息内容
     foldedLength.value = props.chatItem.msgContent.length;
-  } else if (moreText.value == "收起") {
+    
+    // 添加延时，等待DOM更新后再滚动
+    nextTick(() => {
+      // 获取当前消息元素
+      const messageElement = document.querySelector(`[data-msg-id="${props.chatItem.clientMsgID}"]`);
+      if (messageElement) {
+        // 滚动到元素位置，保持在可视区域内
+        messageElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  } else {
     moreText.value = "...更多";
-    foldedLength.value = 28; // 改为300，与条件判断保持一致
+    // 恢复截断长度
+    foldedLength.value = 28;
   }
 };
 
@@ -869,7 +881,6 @@ watch(
 
 // 视频
 const handleQuoteVideoImageError = async (videoImageLocalUrl) => {
-  console.log('我加载失败了')
   isLoading.value = true;
   try {
     const urlToCheck = videoImageLocalUrl;
@@ -901,7 +912,7 @@ onMounted(async () => {
   document.addEventListener("click", handleLinkClick);
   if (props.chatItem.msgType === 13 && !props.chatItem.isUpload) {
     const urlToCheck =
-      props.chatItem.videoImageLocalUrl ;
+      props.chatItem.videoImageLocalUrl || props.chatItem.videoImageUrl;
     if (urlToCheck) {
       isLoading.value = true;
       try {
@@ -913,8 +924,6 @@ onMounted(async () => {
       } finally {
         isLoading.value = false;
       }
-    }else{
-      console.log('我没有缩略图')
     }
   }
 });
@@ -1166,6 +1175,7 @@ const processUserArray = (userArray) => {
                 chatItem.msgBelong === 1 &&
                 chatItem.msgContent
               "
+              :data-msg-id="chatItem.clientMsgID"
             >
               <pre v-html="truncatedMessage"></pre>
               <span
