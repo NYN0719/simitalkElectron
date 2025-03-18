@@ -22,6 +22,7 @@ import { doScreenShot } from "./screenshots";
 import "./sendMessage/index.js";
 import "./log.js";
 import { getState } from "./ele-store";
+import { checkForUpdates } from "./update";
 const log = require('electron-log');
 const path = require("path");
 
@@ -123,7 +124,7 @@ function createWindow() {
     updateUnreadCount(0);
   });
   //
-  mainWindow.webContents.openDevTools();
+  mainWindow.webContents.openDevTools({ mode: 'bottom' });
 
   mainWindow.on("close", (event) => {
     if (!app.isQuiting) {
@@ -153,7 +154,7 @@ function createWindow() {
   }
 
   globalShortcut.register("CommandOrControl+Shift+i", function () {
-    mainWindow.webContents.openDevTools();
+    mainWindow.webContents.openDevTools({ mode: 'bottom' });
   });
   // 初始化缩放级别
   let zoomLevel = 0; // 0 表示 100%

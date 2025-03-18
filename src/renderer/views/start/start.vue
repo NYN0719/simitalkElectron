@@ -21,6 +21,9 @@ import { md5 } from "js-md5";
 import { useChatStore } from "@/store/pinia";
 import { useOnline } from "@vueuse/core";
 const online = useOnline();
+const chatStore = useChatStore();
+import { ElMessage } from "element-plus";
+import UpdateNotification from "../../components/UpdateNotification.vue";
 // 国旗问题
 let documentClickEvt = function (event) {
   setTimeout(() => {
@@ -354,6 +357,75 @@ async function checkSocket(url) {
     }
   }
 }
+const updateNotificationRef = ref(null);
+// 修改 checkUpdates 方法，添加回调函数参数
+// 在 checkUpdates 方法中添加一个变量来跟踪是否需要等待更新
+const needUpdate = ref(false);
+
+// 修改 checkUpdates 方法
+const checkUpdates = (callback) => {
+  useAsyncData("upgradeVersion", {
+    type: "pc",
+    appVersion: version.value,
+  })
+    .then((res) => {
+      if (res.resultCode == 200) {
+        if (!res.content.upgrade) {
+          // ElMessage.success("当前已是最新版本");
+          // 版本一致，继续执行回调
+          if (callback) callback(true);
+          return;
+        }
+        // 版本不一致，设置更新信息并显示更新提示
+        chatStore.setVersionInfo({
+          show: true,
+          ...res.content,
+        });
+        
+        // 标记需要更新
+        needUpdate.value = true;
+        
+        // 确保 UpdateNotification 组件显示
+        if (updateNotificationRef.value) {
+          updateNotificationRef.value.checkForUpdate();
+        } else {
+          console.warn('UpdateNotification 组件引用不存在');
+          // 如果组件引用不存在，也允许继续
+          if (callback) callback(true);
+        }
+        
+        // 版本不一致，不立即执行回调，等待用户操作
+        // 回调会在用户点击"稍后更新"或关闭对话框时通过事件触发
+      } else {
+        ElMessage.error(res.resultMsg || "检查更新失败");
+        // 检查失败，继续执行回调
+        if (callback) callback(true);
+      }
+    })
+    .catch((err) => {
+      console.error("检查更新出错:", err);
+      // 发生错误，继续执行回调
+      if (callback) callback(true);
+    });
+};
+
+// 添加处理"稍后更新"事件的方法
+// 修改 handleUpdateLater 方法
+const handleUpdateLater = async () => {
+  // 如果有等待的回调，执行它
+  if (needUpdate.value) {
+    needUpdate.value = false;
+    const global = await getState(); // 获取全局状态
+    if (global && global.userInfo) {
+      console.log('稍后更新，继续进入应用');
+      init(global.userInfo.id);
+    } else {
+      console.warn('无法获取用户信息，无法初始化应用');
+    }
+  }
+};
+
+// 修改 checkToken 方法
 const checkToken = async () => {
   const global = await getState();
   const apiIp = await getState("apiIp");
@@ -365,10 +437,21 @@ const checkToken = async () => {
     const refreshTokenObj = await refreshToken();
     console.log("refreshToken success type", refreshTokenObj.type);
     if (refreshTokenObj.type === 1) {
-      await init(global.userInfo.id);
+      // 免密登录成功，检查版本并决定是否进入应用
+      checkUpdates((canProceed) => {
+        if (canProceed) {
+          // 版本一致或检查失败，继续进入应用
+          init(global.userInfo.id);
+        }
+        // 版本不一致，不进入应用，等待用户更新
+      });
     } else if (refreshTokenObj.type === 0) {
       setTimeout(() => {
         showLogin.value = true;
+        // 显示登录界面，也检查更新但不阻止登录界面显示
+        setTimeout(() => {
+          checkUpdates();
+        }, 1000);
       }, 800);
     }
   } else {
@@ -589,6 +672,10 @@ getVersion();
       <p class="version">私米 {{ version }}</p>
       <p class="viewLog" @click="viewClick()">查看日志</p>
     </div>
+    <UpdateNotification 
+      ref="updateNotificationRef" 
+      @update-later="handleUpdateLater" 
+    />
   </div>
 </template>
 <style lang="less">

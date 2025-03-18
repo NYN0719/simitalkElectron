@@ -224,5 +224,10 @@ export default {
   abortChatFileMultipartUpload: {
     method: 'post',
     url: 'abortChatFileMultipartUpload'
+  },
+  // 应用更新
+  upgradeVersion: {
+    method: 'post',
+    url: '/v1/version/upgrade'
   }
 };

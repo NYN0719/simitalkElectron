@@ -46,7 +46,10 @@ export const useChatStore = defineStore('SimiTalk', () => {
     show:false,
     messages: []
   })
-
+  // 版本信息
+  const versionInfo = ref({
+    show:false,
+  })
   // Getters
   const unreadNumber = computed(() => {
     return sessionList.value.reduce((acc, cur) => {
@@ -314,6 +317,10 @@ export const useChatStore = defineStore('SimiTalk', () => {
   function setHebingMsgData(data) {
     hebingMsgData.value = data;
   }
+  function setVersionInfo(data) {
+    // console.log(data)
+    versionInfo.value = data;
+  }
 
   return {
     // State
@@ -340,6 +347,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     // Getters
     unreadNumber,
     hebingMsgData,
+    versionInfo,
     // Actions
     setSessionState,
     setSessionList,
@@ -368,6 +376,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     clearCallListArr,
     setPrivewChat,
     setLastSelectedThirdID,
-    setHebingMsgData
+    setHebingMsgData,
+    setVersionInfo
   };
 });

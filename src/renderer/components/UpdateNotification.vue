@@ -1,0 +1,352 @@
+<template>
+  <div class="update-notification">
+    <el-dialog
+      :model-value="visible"
+      :title="`私米${chatStore.versionInfo?.version}更新说明`"
+      width="400px"
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
+      :show-close="!chatStore.versionInfo?.forciblyUpdate"
+      :before-close="handleClose"
+      style="border-radius: 10px; width: 470px"
+    >
+      <div>亲爱的用户：</div>
+      <div class="content">
+        <pre>{{ chatStore.versionInfo?.updateInfo }}</pre>
+      </div>
+      <div class="content_footer">
+        <span>私米团队</span>
+        <span>{{ currentDate }}</span>
+      </div>
+      <!-- 添加下载进度显示 -->
+      <div v-if="status == 'downloading'" class="download-progress">
+        <el-progress
+          :percentage="downloadProgress"
+          :format="format"
+        ></el-progress>
+        <div class="progress-text">正在下载更新，请稍候...</div>
+      </div>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button
+            type="default"
+            @click="cancle"
+            :disabled="status === 'downloading'"
+            v-if="!chatStore.versionInfo?.forciblyUpdate"
+            >稍后更新</el-button
+          >
+          <el-button
+            type="primary"
+            @click="nowUpdate"
+            :disabled="status === 'downloading'"
+          >
+            {{ status === "downloaded" ? "立即安装" : "立即更新" }}
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, watch, onMounted, onUnmounted } from "vue";
+import { ElMessage, ElMessageBox } from "element-plus";
+import { useChatStore } from "@/store/pinia";
+
+// 添加防抖函数
+const debounce = (fn, delay) => {
+  let timer = null;
+  return function (...args) {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      fn.apply(this, args);
+    }, delay);
+  };
+};
+
+// 防抖处理的消息提示
+const showMessage = debounce((type, message) => {
+  ElMessage[type](message);
+}, 300);
+const emit = defineEmits(["update-later"]);
+const chatStore = useChatStore();
+const visible = ref(false);
+const { ipcRenderer } = window.electron;
+import moment from "moment";
+// 添加状态和下载进度变量
+const status = ref("");
+const downloadProgress = ref(0);
+const errorMessage = ref("");
+
+// 添加当前日期的计算属性
+const currentDate = computed(() => {
+  return moment().format("YYYY年MM月DD日");
+});
+
+// 格式化进度条显示
+const format = (percentage) => {
+  return `${percentage}%`;
+};
+
+watch(
+  () => chatStore.versionInfo?.show,
+  (newValue) => {
+    if (newValue) {
+      visible.value = true;
+      status.value = "available";
+    }
+  },
+  { immediate: true }
+);
+
+const cancle = () => {
+  visible.value = false;
+  chatStore.setVersionInfo({
+    show: false,
+  });
+  // 清除下载的文件
+  ipcRenderer.send("clear-downloaded-file");
+  // 重置下载状态
+  status.value = "";
+  downloadProgress.value = 0;
+  updateDownloadedNotified = false;
+
+  // 发送事件通知父组件可以继续进入应用
+  emit("update-later");
+};
+const systemInfo = ref({});
+const getObjInfo = async () => {
+  try {
+    systemInfo.value = await ipcRenderer.invoke("get-system-info");
+  } catch (error) {
+    console.error("获取系统信息失败:", error);
+  }
+};
+getObjInfo();
+
+// 实现立即更新功能
+const nowUpdate = () => {
+  if (status.value === "available" || status.value === "error") {
+    // 完全重置下载状态
+    status.value = "downloading";
+    downloadProgress.value = 0;
+    errorMessage.value = "";
+    updateDownloadedNotified = false;
+
+    // 获取最新下载URL
+    let downloadUrl = "";
+    // 检查系统架构
+    if (systemInfo.value && systemInfo.value.osName) {
+      if (systemInfo.value.osName === "macOS") {
+        if (systemInfo.value.architecture === "arm64") {
+          // M芯片 Mac
+          downloadUrl = chatStore.versionInfo?.macArmUpgradeUrl;
+        } else {
+          // Intel芯片 Mac (包括 x64, x86_64 等)
+          downloadUrl = chatStore.versionInfo?.macIntelUpgradeUrl;
+        }
+      } else if (systemInfo.value.osName === "Windows") {
+        downloadUrl = chatStore.versionInfo?.pcUpgradeUrl;
+      } else if (systemInfo.value.osName === "Linux") {
+        downloadUrl = chatStore.versionInfo?.linuxUpgradeUrl;
+      }
+    }
+    // 强制清理残留文件并启动新下载
+    ipcRenderer.send("clear-downloaded-file");
+    setTimeout(() => {
+      ipcRenderer.send("download-update", downloadUrl);
+    }, 300); // 添加延迟确保清理完成
+  } else if (status.value === "downloaded") {
+    // 安装更新并重启应用
+    ipcRenderer.send("open-downloaded-file");
+  }
+};
+
+// 检查更新
+const checkForUpdate = () => {
+  status.value = "checking";
+  visible.value = true;
+  ipcRenderer.send("check-for-update");
+};
+
+// 关闭弹窗
+const closeDialog = () => {
+  visible.value = false;
+};
+
+// 处理操作按钮点击
+const handleAction = () => {
+  if (status.value === "available") {
+    status.value = "downloading";
+  } else if (status.value === "downloaded") {
+    ipcRenderer.send("quit-and-install");
+  }
+};
+
+// 监听主进程消息
+ipcRenderer.on("update-error", (event, error) => {
+  status.value = "error";
+  errorMessage.value = error.message || "未知错误";
+  showMessage("error", `更新失败: ${errorMessage.value}`);
+});
+
+ipcRenderer.on("update-not-available", () => {
+  status.value = "not-available";
+  showMessage("info", "当前已是最新版本");
+  setTimeout(() => {
+    closeDialog();
+  }, 1500);
+});
+
+ipcRenderer.on("download-progress", (event, progressObj) => {
+  if (progressObj && typeof progressObj.percent === "number") {
+    const newProgress = Math.floor(progressObj.percent);
+    if (newProgress !== downloadProgress.value) {
+      downloadProgress.value = newProgress;
+      if (progressObj.error) {
+        showMessage("error", `下载出错: ${progressObj.error}`);
+        status.value = "error";
+      }
+    }
+  } else {
+    console.error("无效的进度对象:", progressObj);
+    showMessage("warning", "接收到无效的进度信息");
+  }
+});
+
+ipcRenderer.on("download-started", () => {
+  status.value = "downloading";
+  downloadProgress.value = 0;
+  showMessage("info", "开始下载更新");
+});
+
+// 添加标志位，防止重复提示
+let updateDownloadedNotified = false;
+
+ipcRenderer.on("update-downloaded", () => {
+  if (!updateDownloadedNotified) {
+    status.value = "downloaded";
+    showMessage("success", "更新已下载完成，可以安装更新");
+    updateDownloadedNotified = true;
+  }
+});
+
+// 在组件卸载时重置标志位
+onUnmounted(() => {
+  updateDownloadedNotified = false;
+});
+
+ipcRenderer.on("update-available", (event, info) => {
+  status.value = "available";
+});
+
+// 处理对话框点击事件
+const handleDialogClick = () => {
+  if (status.value !== "downloading") {
+    cancle();
+  }
+};
+
+// 添加对话框关闭前的处理函数
+const handleClose = (done) => {
+  if (status.value === "downloading") {
+    ElMessageBox.confirm("继续操作将中断更新，是否继续？", "提示", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      type: "warning",
+    })
+      .then(() => {
+        // 用户确认关闭，先停止下载
+        status.value = "cancelling"; // 添加取消中状态，防止用户再次点击
+        downloadProgress.value = 0;
+
+        // 发送取消下载的信号
+        console.log("发送取消下载信号");
+        ipcRenderer.send("cancel-download");
+
+        // 设置超时，防止主进程没有响应
+        setTimeout(() => {
+          if (status.value === "cancelling") {
+            status.value = "available";
+            cancle();
+            done();
+            // 发送事件通知父组件可以继续进入应用
+            emit("update-later");
+            console.log("取消下载超时，强制关闭对话框");
+          }
+        }, 3000);
+      })
+      .catch(() => {
+        // 用户取消关闭，不执行任何操作
+      });
+  } else {
+    // 正常关闭
+    cancle();
+    done();
+    // 发送事件通知父组件可以继续进入应用
+    emit("update-later");
+  }
+};
+
+defineExpose({
+  checkForUpdate,
+});
+// 监听打开文件错误
+ipcRenderer.on("open-file-error", (event, error) => {
+  ElMessage.error(`打开文件失败: ${error.message}`);
+});
+// 在其他事件监听器附近添加
+ipcRenderer.on("download-canceled", () => {
+  if (status.value === "downloading" || status.value === "cancelling") {
+    status.value = "available";
+    downloadProgress.value = 0;
+    updateDownloadedNotified = false;
+    showMessage("info", "下载已取消");
+  }
+});
+</script>
+
+<style scoped lang="less">
+.content {
+  line-height: 1.5;
+  margin-top: 10px;
+}
+.content_footer {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin-top: 10px;
+  align-items: flex-end;
+  span {
+    margin-bottom: 5px;
+  }
+}
+.update-notification {
+  .update-content {
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .error-message {
+    color: #f56c6c;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+
+  .dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+.download-progress {
+  margin-top: 20px;
+
+  .progress-text {
+    margin-top: 8px;
+    text-align: center;
+    color: #606266;
+    font-size: 14px;
+  }
+}
+</style>

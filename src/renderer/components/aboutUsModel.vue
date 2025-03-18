@@ -4,6 +4,11 @@ import { onMounted, ref } from "vue";
 import { getState } from "@/store";
 const { ipcRenderer } = window.electron;
 import { ElMessage } from "element-plus";
+import { useAsyncData } from "@/api";
+import { useChatStore } from "@/store/pinia";
+const chatStore = useChatStore();
+
+import UpdateNotification from "./UpdateNotification.vue";
 const props = defineProps({
   aboutUsModelShow: {
     type: Boolean,
@@ -73,8 +78,27 @@ onMounted(() => {
     nodeEnvTitle.value = "dev";
   }
 });
-const openLog = () =>{
-  ipcRenderer.send('open-log-folder');
+const openLog = () => {
+  ipcRenderer.send("open-log-folder");
+};
+const checkUpdates = ()=>{
+  useAsyncData('upgradeVersion',{
+    type:'pc',
+    appVersion:version.value 
+  }).then(res=>{
+    if(res.resultCode ==200){
+      if(!res.content.upgrade){
+        ElMessage.success('当前已是最新版本')
+        return
+      }
+      chatStore.setVersionInfo({
+        show:true,
+        ...res.content
+      })
+    }else{
+      ElMessage.error(res.resultMsg)
+    }
+  })
 }
 </script>
 <template>
@@ -99,8 +123,9 @@ const openLog = () =>{
             <span v-if="nodeEnvTitle"> {{ nodeEnvTitle }}</span>
           </p>
         </div>
-        <div class="systemVersion" @click="systemVersionClcik">
-          系统版本信息
+        <div class="systemVersion">
+          <span @click="checkUpdates">检查更新</span>
+          <span @click="systemVersionClcik">系统版本信息</span>
         </div>
         <div class="userAgreement">
           <p class="userAgreement-agreement" @click="openUserService">
@@ -111,9 +136,7 @@ const openLog = () =>{
             隐私政策
           </p>
           <p class="userAgreementLine">|</p>
-          <p class="userAgreement-agreement" @click="openLog">
-            查看日志
-          </p>
+          <p class="userAgreement-agreement" @click="openLog">查看日志</p>
         </div>
         <div class="reserved">
           <p class="reservedCompany">北京隋唐史信息科技有限公司版权所有</p>
@@ -173,6 +196,7 @@ const openLog = () =>{
         <div>复制版本信息</div>
       </div>
     </el-dialog>
+    <UpdateNotification></UpdateNotification>
   </div>
 </template>
 <style scoped lang="less">
@@ -218,10 +242,16 @@ const openLog = () =>{
 }
 .systemVersion {
   margin: 10px 0 20px;
-  background: #f3f3f3;
-  padding: 8px;
-  border-radius: 4px;
   cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  span {
+    background: #f3f3f3;
+    padding: 8px;
+    border-radius: 4px;
+    margin-right: 10px;
+  }
 }
 .userAgreement {
   display: flex;
