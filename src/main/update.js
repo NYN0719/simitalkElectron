@@ -152,6 +152,21 @@ ipcMain.on('download-update', (event, url) => {
       // 下载完成后通知渲染进程
       log.info('下载完成，文件保存在:', filePath);
       event.sender.send('update-downloaded', { filePath });
+      // 自动打开下载的文件
+      shell.openPath(filePath)
+        .then((error) => {
+          if (error) {
+            log.error('打开文件失败:', error);
+            event.sender.send('file-open-error', { message: error });
+          } else {
+            log.info('文件打开成功');
+            event.sender.send('file-opened-success');
+          }
+        })
+        .catch((error) => {
+          log.error('打开文件出错:', error);
+          event.sender.send('file-open-error', { message: error.message || '打开文件失败' });
+        });
     },
     onError: (error) => {
       // 下载出错时通知渲染进程
@@ -331,3 +346,35 @@ ipcMain.on('quit-and-install', async () => {
 export function checkForUpdates() {
   autoUpdater.checkForUpdates()
 }
+
+const { shell } = require('electron');
+
+// 添加打开下载文件的事件处理
+ipcMain.on('open-downloaded-file', (event, filePath) => {
+  try {
+    if (!filePath) {
+      log.error('文件路径为空');
+      event.sender.send('file-open-error', { message: '文件路径为空' });
+      return;
+    }
+
+    log.info('尝试打开文件:', filePath);
+    shell.openPath(filePath)
+      .then((error) => {
+        if (error) {
+          log.error('打开文件失败:', error);
+          event.sender.send('file-open-error', { message: error });
+        } else {
+          log.info('文件打开成功');
+          event.sender.send('file-opened-success');
+        }
+      })
+      .catch((error) => {
+        log.error('打开文件出错:', error);
+        event.sender.send('file-open-error', { message: error.message || '打开文件失败' });
+      });
+  } catch (error) {
+    log.error('处理文件打开请求时出错:', error);
+    event.sender.send('file-open-error', { message: error.message || '处理打开请求失败' });
+  }
+});
