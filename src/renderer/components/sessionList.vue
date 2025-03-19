@@ -58,7 +58,7 @@ const selectSession = async (items) => {
       } catch (err) {
         console.error("获取消息列表失败:", err);
       } finally {
-        // 无论成功还是失败，都清除未读消息
+        // 无论成功还是失败，都清除未读消息 清除@ren
         chatStore.clearsessionCallIds(items.thirdID);
       }
 
@@ -69,6 +69,7 @@ const selectSession = async (items) => {
     } else {
       // 即使是同一个会话，也尝试清除未读消息
       chatStore.clearsessionCallIds(items.thirdID);
+      
     }
   }
 };
@@ -105,6 +106,18 @@ const filterSession = computed(() => {
     return 0;
   });
 });
+const handleSearch = (e) => {
+  // 获取选择的文本范围
+  const start = e.target.selectionStart;
+  const end = e.target.selectionEnd;
+  
+  // 如果有选中的文本，保留非选中部分
+  if (start !== end) {
+    const currentValue = searchText.value;
+    const newValue = currentValue.substring(0, start) + e.data + currentValue.substring(end);
+    searchText.value = newValue;
+  }
+};
 const setDefaultAvatar = (event) => {
   event.target.src = "../assets/images/mrPoto.png";
 };
@@ -126,6 +139,7 @@ onUnmounted(() => {
       v-model="searchText"
       class="sidebar-top-search"
       placeholder="搜索"
+       @input="handleSearch"
     >
       <template #prefix>
         <el-icon class="el-input__icon"><search /></el-icon>

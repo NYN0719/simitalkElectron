@@ -14,10 +14,10 @@
       <div class="content">
         <pre>{{ chatStore.versionInfo?.updateInfo }}</pre>
       </div>
-      <div class="content_footer">
+      <!-- <div class="content_footer">
         <span>私米团队</span>
         <span>{{ currentDate }}</span>
-      </div>
+      </div> -->
       <!-- 添加下载进度显示 -->
       <div v-if="status == 'downloading'" class="download-progress">
         <el-progress
@@ -72,16 +72,16 @@ const emit = defineEmits(["update-later"]);
 const chatStore = useChatStore();
 const visible = ref(false);
 const { ipcRenderer } = window.electron;
-import moment from "moment";
+// import moment from "moment";
 // 添加状态和下载进度变量
 const status = ref("");
 const downloadProgress = ref(0);
 const errorMessage = ref("");
 
 // 添加当前日期的计算属性
-const currentDate = computed(() => {
-  return moment().format("YYYY年MM月DD日");
-});
+// const currentDate = computed(() => {
+//   return moment().format("YYYY年MM月DD日");
+// });
 
 // 格式化进度条显示
 const format = (percentage) => {

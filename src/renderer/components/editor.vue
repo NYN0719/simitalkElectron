@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, getCurrentInstance, watch, nextTick } from "vue";
-import { sendMessage } from "@/common/utils/ipcRendererEvents";
+import { sendMessage,updateSessionobj } from "@/common/utils/ipcRendererEvents";
 import { getGroupUserByGroupId } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";
@@ -20,7 +20,6 @@ const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
 const chatStore = useChatStore();
 const { sendQuoteMessage, quoteObj } = useQuote();
-import { setOrUpdateGroupUser } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 // 文件hook
 const {
   sendFileVisible,
@@ -980,9 +979,15 @@ const getFileTypeIcon = (fileName) => {
     ).href;
   }
 };
+// 点击任意地方清除消息未读数
+const clearUnreadNum = ()=>{
+  nowSession.value.unreadNum = 0;
+  updateSessionobj(nowSession.value)
+  chatStore.clearsessionCallIds(nowSession.value.thirdID);
+}
 </script>
 <template>
-  <div class="editor" :style="{ height: `${sidebarHeight}px` }">
+  <div class="editor" :style="{ height: `${sidebarHeight}px` }" @click="clearUnreadNum">
     <div class="startLine" @mousedown="startDrag" @touchstart="startDrag"></div>
     <!-- 判断是否有群详情id -->
     <div v-if="groupDetail?.groupType">

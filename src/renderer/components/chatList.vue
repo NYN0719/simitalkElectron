@@ -1,5 +1,5 @@
 <template>
-  <div class="chat-list" id="chat-list">
+  <div class="chat-list" id="chat-list" @click="clearUnderNum()">
     <LoadingComponent v-if="loading" />
     <VirtList
       itemKey="clientMsgID"
@@ -37,6 +37,7 @@ import chatItem from "./chatItem.vue";
 import LoadingComponent from "./LoadingComponent.vue";
 import eventBus from "../common/utils/eventBus.js";
 import { VirtList } from "vue-virt-list";
+import { changeSessionTable } from "@/common/utils/ipcRendererEvents";
 
 const scroller = ref(null);
 const chatStore = useChatStore();
@@ -59,7 +60,13 @@ const handleMediaLoaded = () => {
     });
   }
 };
-
+// 点击聊天框清除未读数及@人标识
+const clearUnderNum = async() => {
+  // 清除未读数
+  await changeSessionTable(nowSession.value);
+  // 清除@人标识
+  chatStore.clearsessionCallIds(nowSession.value.thirdID);
+};
 // 判断是否滚动到底部
 const isScrolledToBottom = ref(true);
 
