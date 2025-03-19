@@ -105,11 +105,20 @@ const downloadManager = {
       // 发送请求
       request.end();
       
+      // 添加取消下载事件监听
+      const cancelHandler = (cancelEvent) => {
+        request.abort();
+        log.error('下载已取消');
+        cancelEvent.sender.send('download-canceled');
+        ipcMain.removeListener('cancel-download', cancelHandler);
+      };
+      ipcMain.once('cancel-download', cancelHandler);
+      
       return {
         cancel: () => {
           // 取消下载的逻辑
           request.abort();
-          log.info('下载已取消');
+          log.error('下载已取消');
         }
       };
     } catch (error) {
@@ -118,6 +127,8 @@ const downloadManager = {
     }
   }
 };
+
+let currentDownload = null;
 
 // 开始下载更新
 ipcMain.on('download-update', (event, url) => {
@@ -130,7 +141,7 @@ ipcMain.on('download-update', (event, url) => {
   }
   
   // 开始下载
-  const downloadItem = downloadManager.download({
+  currentDownload = downloadManager.download({
     url: url,
     onProgress: (percent) => {
       // 发送进度更新到渲染进程

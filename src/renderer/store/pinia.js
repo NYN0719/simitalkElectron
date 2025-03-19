@@ -158,6 +158,10 @@ export const useChatStore = defineStore('SimiTalk', () => {
       }
       if (isSelf) {
         eventBus.emit("scrollToBottom");
+        // 当用户在群聊中发送消息时，清除该群的@提醒状态
+        if (sessionCallIds.value.has(thirdID)) {
+          sessionCallIds.value.delete(thirdID);
+        }
       }
     }
   }
