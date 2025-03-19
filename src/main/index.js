@@ -156,24 +156,39 @@ function createWindow() {
   globalShortcut.register("CommandOrControl+Shift+i", function () {
     mainWindow.webContents.openDevTools({ mode: 'bottom' });
   });
-  // 初始化缩放级别
-  let zoomLevel = 0; // 0 表示 100%
-  const minZoomLevel = -0.5; // 设置最小缩放级别（-2 表示 50%）
-
-  // 注册全局快捷键放大
-  globalShortcut.register("CommandOrControl+=", () => {
-    zoomLevel += 0.5; // 每次放大 50%
-    mainWindow.webContents.setZoomLevel(zoomLevel);
-  });
-
-  // 注册全局快捷键缩小
-  globalShortcut.register("CommandOrControl+-", () => {
-    if (zoomLevel > minZoomLevel) {
-      // 检查是否超过最小缩放级别
-      zoomLevel -= 0.5; // 每次缩小 50%
-      mainWindow.webContents.setZoomLevel(zoomLevel);
-    }
-  });
+  // 删除这些全局快捷键注册代码
+    // globalShortcut.register("CommandOrControl+=", () => {
+    //   zoomLevel += 0.5;
+    //   mainWindow.webContents.setZoomLevel(zoomLevel);
+    // });
+  
+    // globalShortcut.register("CommandOrControl+-", () => {
+    //   if (zoomLevel > minZoomLevel) {
+    //     zoomLevel -= 0.5;
+    //     mainWindow.webContents.setZoomLevel(zoomLevel);
+    //   }
+    // });
+  
+  // 替换为本地窗口快捷键
+    // 初始化缩放级别
+    let zoomLevel = 0;
+    const minZoomLevel = -0.5;
+  
+    // 注册本地窗口快捷键
+    mainWindow.webContents.on('before-input-event', (event, input) => {
+      // 只在按下 Command 键时处理
+      if (input.control || input.meta) {
+        if (input.key === '=') {
+          zoomLevel += 0.5;
+          mainWindow.webContents.setZoomLevel(zoomLevel);
+        } else if (input.key === '-') {
+          if (zoomLevel > minZoomLevel) {
+            zoomLevel -= 0.5;
+            mainWindow.webContents.setZoomLevel(zoomLevel);
+          }
+        }
+      }
+    });
   return mainWindow;
 }
 

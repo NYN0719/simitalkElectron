@@ -253,19 +253,23 @@ const onSignup = async () => {
     $message.error("注册失败，请稍后重试！"); // 提示用户
   }
 };
-
+// 去登录
 const gotoLogin = () => {
+  showPassword.value = false;
   goRotate();
   setTimeout(() => {
     tabBar.value = 1;
   }, 200);
 };
+// 注册新账号
 const gotoSignup = () => {
+  showPassword.value = false;
   goRotate();
   setTimeout(() => {
     tabBar.value = 2;
   }, 200);
 };
+// 忘记密码
 const gotoForgot = () => {
   goRotate();
   setTimeout(() => {
@@ -381,19 +385,19 @@ const checkUpdates = (callback) => {
           show: true,
           ...res.content,
         });
-        
+
         // 标记需要更新
         needUpdate.value = true;
-        
+
         // 确保 UpdateNotification 组件显示
         if (updateNotificationRef.value) {
           updateNotificationRef.value.checkForUpdate();
         } else {
-          console.warn('UpdateNotification 组件引用不存在');
+          console.warn("UpdateNotification 组件引用不存在");
           // 如果组件引用不存在，也允许继续
           if (callback) callback(true);
         }
-        
+
         // 版本不一致，不立即执行回调，等待用户操作
         // 回调会在用户点击"稍后更新"或关闭对话框时通过事件触发
       } else {
@@ -417,10 +421,10 @@ const handleUpdateLater = async () => {
     needUpdate.value = false;
     const global = await getState(); // 获取全局状态
     if (global && global.userInfo) {
-      console.log('稍后更新，继续进入应用');
+      console.log("稍后更新，继续进入应用");
       init(global.userInfo.id);
     } else {
-      console.warn('无法获取用户信息，无法初始化应用');
+      console.warn("无法获取用户信息，无法初始化应用");
     }
   }
 };
@@ -476,6 +480,13 @@ const version = ref("1.0.0");
 const getVersion = async () => {
   version.value = await getState("appVersion");
 };
+const showPassword = ref(false);
+
+// 添加一个切换密码显示状态的方法
+const togglePasswordVisibility = () => {
+  showPassword.value = !showPassword.value;
+};
+
 getVersion();
 </script>
 <template>
@@ -520,12 +531,19 @@ getVersion();
           @input="validateInput"
           @keyup.enter="onLogin"
         />
-        <input
-          type="password"
-          placeholder="请输入密码"
-          v-model="loginPassword"
-          @keyup.enter="onLogin"
-        />
+        <div class="password-container">
+          <input
+            :type="showPassword ? 'text' : 'password'"
+            placeholder="请输入密码"
+            v-model="loginPassword"
+            @keyup.enter="onLogin"
+            style="padding-right: 35px"
+          />
+          <div class="password-toggle" @click="togglePasswordVisibility">
+            <el-icon v-if="showPassword"><View /></el-icon>
+            <el-icon v-else><Hide /></el-icon>
+          </div>
+        </div>
         <el-button @click="onLogin" :loading="loading">登录</el-button>
         <div class="options">
           <span @click="gotoForgot">
@@ -608,11 +626,23 @@ getVersion();
             :countryCode="'86'"
           ></send-code>
         </div>
-        <input
+        <div class="password-container">
+          <input
+            :type="showPassword ? 'text' : 'password'"
+            placeholder="请输入密码"
+            v-model="signupPassword"
+            style="padding-right: 35px"
+          />
+          <div class="password-toggle" @click="togglePasswordVisibility">
+            <el-icon v-if="showPassword"><View /></el-icon>
+            <el-icon v-else><Hide /></el-icon>
+          </div>
+        </div>
+        <!-- <input
           type="password"
           placeholder="请输入密码"
-          v-model="signupPassword"
-        />
+         
+        /> -->
         <el-button @click="onSignup" :loading="loading">注册</el-button>
         <p class="tologin" @click="gotoLogin">已注册，去登录</p>
         <p class="privacy-check">
@@ -672,9 +702,9 @@ getVersion();
       <p class="version">私米 {{ version }}</p>
       <p class="viewLog" @click="viewClick()">查看日志</p>
     </div>
-    <UpdateNotification 
-      ref="updateNotificationRef" 
-      @update-later="handleUpdateLater" 
+    <UpdateNotification
+      ref="updateNotificationRef"
+      @update-later="handleUpdateLater"
     />
   </div>
 </template>
@@ -961,6 +991,30 @@ input[type="number"] {
   40% {
     opacity: 1;
     transform: scale(1);
+  }
+}
+.password-container {
+  position: relative;
+  width: 288px;
+  margin-bottom: 25px;
+
+  input {
+    width: 100%;
+    padding-right: 40px; // 为眼睛图标留出空间
+  }
+
+  .password-toggle {
+    position: absolute;
+    right: 15px;
+    top: 35%;
+    transform: translateY(-50%);
+    padding-left: 10px;
+    cursor: pointer;
+    color: #657787;
+
+    &:hover {
+      color: #3d8af5;
+    }
   }
 }
 </style>
