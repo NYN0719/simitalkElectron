@@ -296,13 +296,14 @@ const handleClose = (done) => {
         setTimeout(() => {
           if (status.value === "cancelling") {
             status.value = "available";
+            visible.value = false
             cancle();
             done();
             // 发送事件通知父组件可以继续进入应用
             emit("update-later");
             console.log("取消下载超时，强制关闭对话框");
           }
-        }, 3000);
+        },800);
       })
       .catch(() => {
         // 用户取消关闭，不执行任何操作
@@ -310,6 +311,7 @@ const handleClose = (done) => {
   } else {
     // 正常关闭
     cancle();
+    visible.value = false
     done();
     // 发送事件通知父组件可以继续进入应用
     emit("update-later");
@@ -329,7 +331,11 @@ ipcRenderer.on("download-canceled", () => {
     status.value = "available";
     downloadProgress.value = 0;
     updateDownloadedNotified = false;
-    showMessage("info", "下载已取消");
+    // showMessage("info", "取消更新成功");
+    showMessage("success", "取消更新");
+    // visible.value = false
+    // 发送事件通知父组件可以继续进入应用
+    emit("update-later");
   }
 });
 </script>

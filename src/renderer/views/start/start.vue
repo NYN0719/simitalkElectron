@@ -417,16 +417,14 @@ const checkUpdates = (callback) => {
 // 修改 handleUpdateLater 方法
 const handleUpdateLater = async () => {
   // 如果有等待的回调，执行它
-  if (needUpdate.value) {
     needUpdate.value = false;
     const global = await getState(); // 获取全局状态
     if (global && global.userInfo) {
       console.log("稍后更新，继续进入应用");
-      init(global.userInfo.id);
+      await init(global.userInfo.id);
     } else {
       console.warn("无法获取用户信息，无法初始化应用");
     }
-  }
 };
 
 // 修改 checkToken 方法
@@ -442,10 +440,10 @@ const checkToken = async () => {
     console.log("refreshToken success type", refreshTokenObj.type);
     if (refreshTokenObj.type === 1) {
       // 免密登录成功，检查版本并决定是否进入应用
-      checkUpdates((canProceed) => {
+      checkUpdates(async(canProceed) => {
         if (canProceed) {
           // 版本一致或检查失败，继续进入应用
-          init(global.userInfo.id);
+        await init(global.userInfo.id);
         }
         // 版本不一致，不进入应用，等待用户更新
       });
