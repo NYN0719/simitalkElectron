@@ -1078,7 +1078,7 @@ const getFileTypeIcon = (fileName) => {
               >{{ quoteObj.nickName }}:【文章消息】</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 30"
-              >{{ quoteObj.nickName }}:【聊天记录】</span
+              >{{ quoteObj.nickName || quoteObj.userNick }}:【聊天记录】</span
             >
           </div>
           <span class="quoteClassMsg-icon" @click="delQute">

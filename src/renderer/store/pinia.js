@@ -274,7 +274,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
   function setVoiceClientMsgID(id) {
     voiceClientMsgID.value = id;
   }
-
+  // 引用消息
   function setQuoteContent(msg) {
     console.log(msg);
     quoteContent.value = {};
@@ -284,6 +284,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     }
   }
 
+  // 转发消息
   function setForwardText(msg) {
     if (msg.msgContent) {
       msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
