@@ -166,20 +166,20 @@ ipcMain.on('download-update', (event, url) => {
       return;
     }
     
-    shell.openPath(decodedPath)
-        .then((error) => {
-          if (error) {
-            log.error('打开文件失败:', error);
-            event.sender.send('file-open-error', { message: error });
-          } else {
-            log.info('文件打开成功',decodedPath);
-            event.sender.send('file-opened-success');
-          }
-        })
-        .catch((error) => {
-          log.error('打开文件出错:', error);
-          event.sender.send('file-open-error', { message: error.message || '打开文件失败' });
-        });
+    // shell.openPath(decodedPath)
+    //     .then((error) => {
+    //       if (error) {
+    //         log.error('打开文件失败:', error);
+    //         event.sender.send('file-open-error', { message: error });
+    //       } else {
+    //         log.info('文件打开成功',decodedPath);
+    //         event.sender.send('file-opened-success');
+    //       }
+    //     })
+    //     .catch((error) => {
+    //       log.error('打开文件出错:', error);
+    //       event.sender.send('file-open-error', { message: error.message || '打开文件失败' });
+    //     });
     },
     onError: (error) => {
       // 下载出错时通知渲染进程
