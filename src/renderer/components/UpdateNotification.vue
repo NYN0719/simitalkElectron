@@ -126,6 +126,7 @@ getObjInfo();
 
 // 实现立即更新功能
 const nowUpdate = () => {
+  
   if (status.value === "available" || status.value === "error") {
     // 完全重置下载状态
     status.value = "downloading";
@@ -159,6 +160,10 @@ const nowUpdate = () => {
   } else if (status.value === "downloaded") {
     // 安装更新并重启应用
     ipcRenderer.send("open-downloaded-file");
+    // ipcRenderer.send(
+    //     "open-file",
+    //     props.chatItem.localUrl || props.chatItem.fileURL
+    //   );
   }
 };
 

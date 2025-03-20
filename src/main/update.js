@@ -5,6 +5,8 @@ import { join } from 'path'
 import { createWriteStream } from 'fs'
 import { pipeline } from 'stream'
 import { promisify } from 'util'
+import iconv from 'iconv-lite'
+import fs from 'fs'
 
 // 设置日志记录器
 log.transports.file.level = 'info'
@@ -153,13 +155,24 @@ ipcMain.on('download-update', (event, url) => {
       log.info('下载完成，文件保存在:', filePath);
       event.sender.send('update-downloaded', { filePath });
       // 自动打开下载的文件
-      shell.openPath(filePath)
+      // 使用Buffer处理文件路径编码
+    const filePathBuffer = Buffer.from(filePath);
+    const decodedPath = iconv.decode(filePathBuffer, 'utf8');
+    
+    // 检查文件是否存在
+    if (!fs.existsSync(decodedPath)) {
+      log.error('文件不存在:', decodedPath);
+      event.sender.send('file-open-error', { message: '文件不存在' });
+      return;
+    }
+    
+    shell.openPath(decodedPath)
         .then((error) => {
           if (error) {
             log.error('打开文件失败:', error);
             event.sender.send('file-open-error', { message: error });
           } else {
-            log.info('文件打开成功');
+            log.info('文件打开成功',decodedPath);
             event.sender.send('file-opened-success');
           }
         })
@@ -359,20 +372,31 @@ ipcMain.on('open-downloaded-file', (event, filePath) => {
     }
 
     log.info('尝试打开文件:', filePath);
-    shell.openPath(filePath)
-      .then((error) => {
-        if (error) {
-          log.error('打开文件失败:', error);
-          event.sender.send('file-open-error', { message: error });
-        } else {
+    
+    // 对于 macOS，使用 shell.openExternal 来打开 DMG 文件
+    if (process.platform === 'darwin' && filePath.toLowerCase().endsWith('.dmg')) {
+      shell.openExternal(`file://${filePath}`)
+        .then(() => {
           log.info('文件打开成功');
           event.sender.send('file-opened-success');
-        }
-      })
-      .catch((error) => {
-        log.error('打开文件出错:', error);
-        event.sender.send('file-open-error', { message: error.message || '打开文件失败' });
-      });
+        })
+        .catch((error) => {
+          log.error('打开文件出错:', error);
+          event.sender.send('file-open-error', { message: error.message || '打开文件失败' });
+        });
+    } else {
+      // 其他情况使用 shell.openPath
+      shell.openPath(filePath)
+        .then((error) => {
+          if (error) {
+            log.error('打开文件失败:', error);
+            event.sender.send('file-open-error', { message: error });
+          } else {
+            log.info('文件打开成功');
+            event.sender.send('file-opened-success');
+          }
+        });
+    }
   } catch (error) {
     log.error('处理文件打开请求时出错:', error);
     event.sender.send('file-open-error', { message: error.message || '处理打开请求失败' });
