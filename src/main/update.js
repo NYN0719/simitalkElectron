@@ -33,22 +33,34 @@ ipcMain.on('set-download-url', (event, url) => {
 })
 
 // 实现下载管理器
+// 在 downloadManager.download 方法中修改文件名处理
 const downloadManager = {
   download: async ({ url, onProgress, onCompleted, onError }) => {
     try {
       log.info('开始下载文件:', url);
       
+      // 获取下载目录
+      const downloadPath = app.getPath('downloads');
+      // 修改这里，使用 let 声明可修改的变量
+      let fileName = url.split('/').pop().replace(/\.dmg$/i, '').trim();
+      let filePath;
+      
+      // 确保 macOS 下载文件使用正确的扩展名
+      if (process.platform === 'darwin') {
+        if (!fileName.toLowerCase().endsWith('.dmg')) {
+          fileName = `${fileName}.dmg`;
+        }
+        filePath = join(downloadPath, fileName);
+      } else {
+        filePath = join(downloadPath, fileName);
+      }
+      
+      log.info('下载文件将保存到:', filePath);
+      
       // 通知渲染进程下载开始
       if (global.mainWindow && global.mainWindow.webContents) {
         global.mainWindow.webContents.send('download-started');
       }
-      
-      // 获取下载目录
-      const downloadPath = app.getPath('downloads');
-      const fileName = url.split('/').pop();
-      const filePath = join(downloadPath, fileName);
-      
-      log.info('下载文件将保存到:', filePath);
       
       // 创建请求
       const request = net.request(url);
