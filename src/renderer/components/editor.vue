@@ -980,14 +980,14 @@ const getFileTypeIcon = (fileName) => {
   }
 };
 // 点击任意地方清除消息未读数
-const clearUnreadNum = ()=>{
-  nowSession.value.unreadNum = 0;
-  updateSessionobj(nowSession.value)
-  chatStore.clearsessionCallIds(nowSession.value.thirdID);
-}
+// const clearUnreadNum = ()=>{
+//   nowSession.value.unreadNum = 0;
+//   updateSessionobj(nowSession.value)
+//   chatStore.clearsessionCallIds(nowSession.value.thirdID);
+// }
 </script>
 <template>
-  <div class="editor" :style="{ height: `${sidebarHeight}px` }" @click="clearUnreadNum">
+  <div class="editor" :style="{ height: `${sidebarHeight}px` }">
     <div class="startLine" @mousedown="startDrag" @touchstart="startDrag"></div>
     <!-- 判断是否有群详情id -->
     <div v-if="groupDetail?.groupType">

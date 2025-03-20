@@ -24,6 +24,7 @@ import {
   deleteSessionGroud,
   changeSessionTableDist,
   sendMessage,
+  changeSessionTable
 } from "@/common/utils/ipcRendererEvents.js";
 import useBlack from "@/hook/useBlack";
 import { useOnline } from "@vueuse/core";
@@ -747,9 +748,15 @@ const handleDrop = async (event) => {
     // }
   }
 };
+const clearUnderNum = async() => {
+  // 清除未读数
+  await changeSessionTable(nowSession.value);
+  // 清除@人标识
+  chatStore.clearsessionCallIds(nowSession.value.thirdID);
+};
 </script>
 <template>
-  <div class="homemain">
+  <div class="homemain" @click="clearUnderNum">
     <div class="sidebar" :style="{ width: `${sidebarWidth}px` }">
       <sessionList @getList="sessionGG(nowSession)" />
     </div>

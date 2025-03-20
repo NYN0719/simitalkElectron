@@ -1,5 +1,5 @@
 <template>
-  <div class="chat-list" id="chat-list" @click="clearUnderNum()">
+  <div class="chat-list" id="chat-list">
     <LoadingComponent v-if="loading" />
     <VirtList
       itemKey="clientMsgID"
@@ -61,12 +61,12 @@ const handleMediaLoaded = () => {
   }
 };
 // 点击聊天框清除未读数及@人标识
-const clearUnderNum = async() => {
-  // 清除未读数
-  await changeSessionTable(nowSession.value);
-  // 清除@人标识
-  chatStore.clearsessionCallIds(nowSession.value.thirdID);
-};
+// const clearUnderNum = async() => {
+//   // 清除未读数
+//   await changeSessionTable(nowSession.value);
+//   // 清除@人标识
+//   chatStore.clearsessionCallIds(nowSession.value.thirdID);
+// };
 // 判断是否滚动到底部
 const isScrolledToBottom = ref(true);
 

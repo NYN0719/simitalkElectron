@@ -373,19 +373,40 @@ ipcMain.on('open-downloaded-file', (event, filePath) => {
 
     log.info('尝试打开文件:', filePath);
     
-    // 对于 macOS，使用 shell.openExternal 来打开 DMG 文件
-    if (process.platform === 'darwin' && filePath.toLowerCase().endsWith('.dmg')) {
-      shell.openExternal(`file://${filePath}`)
-        .then(() => {
-          log.info('文件打开成功');
-          event.sender.send('file-opened-success');
-        })
-        .catch((error) => {
-          log.error('打开文件出错:', error);
-          event.sender.send('file-open-error', { message: error.message || '打开文件失败' });
-        });
+    // 根据不同操作系统处理文件打开
+    if (process.platform === 'darwin') {
+      // macOS 处理
+      if (filePath.toLowerCase().endsWith('.dmg')) {
+        shell.openExternal(`file://${filePath}`)
+          .then(() => {
+            log.info('文件打开成功');
+            event.sender.send('file-opened-success');
+          })
+          .catch((error) => {
+            log.error('打开文件出错:', error);
+            event.sender.send('file-open-error', { message: error.message || '打开文件失败' });
+          });
+      }
+    } else if (process.platform === 'win32') {
+      // Windows 处理
+      if (filePath.toLowerCase().endsWith('.exe')) {
+        shell.openPath(filePath.replace(/\//g, '\\'))
+          .then((error) => {
+            if (error) {
+              log.error('打开文件失败:', error);
+              event.sender.send('file-open-error', { message: error });
+            } else {
+              log.info('文件打开成功');
+              event.sender.send('file-opened-success');
+            }
+          });
+      } else {
+        // 如果不是可执行文件，打开所在文件夹
+        shell.showItemInFolder(filePath.replace(/\//g, '\\'));
+        event.sender.send('file-opened-success');
+      }
     } else {
-      // 其他情况使用 shell.openPath
+      // 其他系统使用默认处理
       shell.openPath(filePath)
         .then((error) => {
           if (error) {

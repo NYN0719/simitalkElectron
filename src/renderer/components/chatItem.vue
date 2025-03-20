@@ -1014,7 +1014,7 @@ const getMessageSenders = computed(() => {
     return "群聊";
   }
   const uniqueUsers = new Set(
-    messages.value.map((msg) => msg.user.userNick || msg.user.name)
+    messages.value.map((msg) => msg.user?.userNick || msg.user?.userName || msg.user?.name)
   );
   const userArray = Array.from(uniqueUsers);
   return processUserArray(userArray);
@@ -1025,16 +1025,9 @@ const processUserArray = (userArray) => {
     return "群聊";
   }
 
-  const currentUserName =
-    nowSession.value.thirdType === 1
-      ? props.chatItem.userNick
-      : props.chatItem.nickName;
-
+  // 直接返回第一个用户名
   if (userArray.length === 1) {
-    const senderName = userArray[0];
-    return senderName === currentUserName
-      ? senderName
-      : `${currentUserName}与${senderName}`;
+    return userArray[0];
   }
 
   if (userArray.length === 2) {
@@ -1043,6 +1036,7 @@ const processUserArray = (userArray) => {
 
   return "群聊";
 };
+
 </script>
 <template>
   <div class="chat-item-box" v-if="chatItem">
