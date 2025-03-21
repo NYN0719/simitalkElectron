@@ -92,75 +92,75 @@ const truncatedMessage = computed(() => {
   if (!props.chatItem.msgContent || props.chatItem.msgContent.length <= 300) {
     return formattedMessage.value;
   }
-  
+
   // 如果已展开，返回完整内容
   if (foldedLength.value >= props.chatItem.msgContent.length) {
     return formattedMessage.value;
   }
-  
+
   // 创建临时DOM元素解析HTML
-  const tempDiv = document.createElement('div');
+  const tempDiv = document.createElement("div");
   tempDiv.innerHTML = formattedMessage.value;
-  
+
   // 获取纯文本内容
   const textContent = tempDiv.textContent || tempDiv.innerText;
-  
+
   // 如果纯文本内容小于等于截断长度，直接返回原始HTML
   if (textContent.length <= foldedLength.value) {
     return formattedMessage.value;
   }
-  
+
   // 智能截断HTML内容
-  let result = '';
+  let result = "";
   let currentLength = 0;
   let insideTag = false;
-  let currentTag = '';
-  
+  let currentTag = "";
+
   for (let i = 0; i < formattedMessage.value.length; i++) {
     const char = formattedMessage.value[i];
-    
-    if (char === '<') {
+
+    if (char === "<") {
       insideTag = true;
       currentTag += char;
-    } else if (char === '>') {
+    } else if (char === ">") {
       insideTag = false;
       currentTag += char;
       result += currentTag;
-      currentTag = '';
+      currentTag = "";
     } else if (insideTag) {
       currentTag += char;
     } else {
       result += char;
       currentLength++;
-      
+
       if (currentLength >= foldedLength.value) {
         break;
       }
     }
   }
-  
+
   // 确保所有打开的标签都被关闭
   const openTags = [];
   const regex = /<(\w+)[^>]*>/g;
   const closingRegex = /<\/(\w+)>/g;
-  
+
   let match;
   while ((match = regex.exec(result)) !== null) {
     openTags.push(match[1]);
   }
-  
+
   while ((match = closingRegex.exec(result)) !== null) {
     const index = openTags.lastIndexOf(match[1]);
     if (index !== -1) {
       openTags.splice(index, 1);
     }
   }
-  
+
   // 添加缺失的关闭标签
   for (let i = openTags.length - 1; i >= 0; i--) {
     result += `</${openTags[i]}>`;
   }
-  
+
   return result;
 });
 
@@ -170,14 +170,16 @@ const showMore = () => {
     moreText.value = "收起";
     // 使用完整消息内容
     foldedLength.value = props.chatItem.msgContent.length;
-    
+
     // 添加延时，等待DOM更新后再滚动
     nextTick(() => {
       // 获取当前消息元素
-      const messageElement = document.querySelector(`[data-msg-id="${props.chatItem.clientMsgID}"]`);
+      const messageElement = document.querySelector(
+        `[data-msg-id="${props.chatItem.clientMsgID}"]`
+      );
       if (messageElement) {
         // 滚动到元素位置，保持在可视区域内
-        messageElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        messageElement.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     });
   } else {
@@ -1014,7 +1016,9 @@ const getMessageSenders = computed(() => {
     return "群聊";
   }
   const uniqueUsers = new Set(
-    messages.value.map((msg) => msg.user?.userNick || msg.user?.userName || msg.user?.name)
+    messages.value.map(
+      (msg) => msg.user?.userNick || msg.user?.userName || msg.user?.name
+    )
   );
   const userArray = Array.from(uniqueUsers);
   return processUserArray(userArray);
@@ -1036,7 +1040,6 @@ const processUserArray = (userArray) => {
 
   return "群聊";
 };
-
 </script>
 <template>
   <div class="chat-item-box" v-if="chatItem">
@@ -1681,9 +1684,10 @@ const processUserArray = (userArray) => {
             >
               <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
             </div>
-            <!-- <div v-if="chatItem.msgType == 30">
-              暂不支持消息类型，请前往移动端查看
-            </div> -->
+            <!-- 视频通话消息 -->
+            <div v-if="chatItem.msgType == 130 || chatItem.msgType == 131">
+              [语音通话]
+            </div>
             <!-- 合并转发消息 -->
             <div
               class="content-quote forward-message"
@@ -1702,17 +1706,11 @@ const processUserArray = (userArray) => {
                   :key="index"
                 >
                   <div class="forward-info">
-                    <div class="forward-name">
-                      {{ msg.user.userNick || msg.user.name }}：
-                    </div>
-                    <div
-                      class="forward-text"
-                      v-if="msg.messageType == 0 || msg.messageType == 25"
-                    >
-                      {{ msg.text }}
+                    <div class="forward-name"  v-if="msg.messageType == 0 || msg.messageType == 25">
+                      {{ msg.user.userNick || msg.user.name }}：<span>{{ msg.text }}</span>
                     </div>
                     <div class="forward-text" v-else>
-                      {{ getMessageTypeText(msg.messageType) }}
+                      {{ msg.user.userNick || msg.user.name }}：{{ getMessageTypeText(msg.messageType) }}
                     </div>
                   </div>
                 </div>
@@ -1745,17 +1743,24 @@ const processUserArray = (userArray) => {
           </div>
           <!-- 语音消息 -->
           <div
-            v-if="parsedData?.quoteData?.messageType == 130"
+            v-if="
+              parsedData?.quoteData?.messageType == 130 ||
+              parsedData?.quoteData?.messageType == 131
+            "
             class="qutedata"
           >
             <p>
-              <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">
-                {{ parsedData?.quoteData?.user.name }}:</span
+              <span>
+                {{
+                  parsedData?.quoteData?.user.userNick ||
+                  parsedData.quoteData?.user.name
+                }}:</span
               >
-              <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
+              <!-- <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
                 chatItem.qutamsg
               }}</span>
-              <span v-else> 【语音通话】</span>
+              <span v-else> 【语音通话】</span> -->
+              <span>【语音通话】</span>
             </p>
           </div>
           <!-- 文件 -->
@@ -1970,6 +1975,7 @@ const processUserArray = (userArray) => {
               {{ chatItem.qutamsg }}
             </div>
           </div>
+
           <!-- 引用消息的消息文本 -->
           <div
             class="qutedata"
@@ -2680,14 +2686,14 @@ pre {
 
 .forward-message {
   cursor: pointer;
-  width: 230px;
+  width: 260px;
   background: #ffffff;
   // border: 1px solid #e5e5e5;
   border-radius: 4px;
 }
 
 .forward-header {
-  padding: 8px 0;
+  padding: 6px 0 4px;
   // border-bottom: 1px solid #e5e5e5;
   display: flex;
   align-items: center;
@@ -2745,11 +2751,17 @@ pre {
   color: #b2b2b2;
   margin: 4px 0;
   font-size: 14px;
+  white-space: wrap;
   // color: #999;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; /* 限制文本显示为2行 */
+  overflow: hidden;
 }
 
 .forward-name {
-  flex-shrink: 0;
+  // flex-shrink: 0;
+  line-height: 1.1;
 }
 .lineText {
   text-decoration: underline;
