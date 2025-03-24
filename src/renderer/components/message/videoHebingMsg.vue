@@ -1,9 +1,8 @@
 <template>
   <!-- 合并转发视频消息 -->
   <div class="textMsg">
-    暂不支持的消息类型
-    <!-- <video :src="msg.video"></video> -->
-    <!-- <img :src="`file://${msg.videoImageLocalUrl}`" alt="" class="textMsgImg" />
+    <!-- 暂不支持的消息类型 -->
+    <img :src="`file://${msg.videoImageLocalUrl}`" alt="" class="textMsgImg" />
     <div class="playClass" v-if="msg.fileState == 1"></div>
     <el-progress
       type="circle"
@@ -31,19 +30,20 @@
             v-if="msg.fileState == 0 && percentage > 0 && !fileLoading"
             alt=""
             style="width: 15px; height: 15px"
-            @click="pauseFile(msg,percentage)"
+            @click="pauseFile(msg)"
           />
           <el-icon v-if="fileLoading && percentage > 0" style="margin-left: -13px;" size="20" color="#fff"
             ><Loading
           /></el-icon>
         </div>
       </template>
-    </el-progress> -->
+    </el-progress>
   </div>
 </template>
 <script setup>
-import { ref, computed } from "vue";
+import { ref } from "vue";
 import useNowSession from "@/hook/useNowSeesion";
+import { Loading } from '@element-plus/icons-vue';
 const { nowSession } = useNowSession();
 const props = defineProps({
   msg: {
@@ -53,8 +53,11 @@ const props = defineProps({
     type: Object,// 合并转发消息的整个消息体
   },
 });
+console.log(props.chatItemData  , "合并转发消息的整个消息体");
 const fileLoading = ref(false);
+
 const continueFile = async (msg, num) => {
+  console.log(msg);
   if (fileLoading.value) return;
   fileLoading.value = true;
   const data = {
@@ -63,26 +66,26 @@ const continueFile = async (msg, num) => {
     thirdType: nowSession.value.thirdType,
     video: msg.video,
     videoName: msg.videoName,
-    fileSuffix:msg.fileSuffix,
-    fileState:msg.fileState,
-    fileSize:msg.fileSize,
+    fileSuffix: msg.fileSuffix,
+    fileState: msg.fileState,
+    fileSize: msg.fileSize,
     videoImageUrl: msg.videoImageUrl,
-    videoImageLocalUrl:msg.videoImageLocalUrl,
+    videoImageLocalUrl: msg.videoImageLocalUrl,
     percentage: num,
     fileUrl: msg.video,
     msgType: msg.messageType,
     msgState: msg.msgState,
-    senderID:msg.user._id,
+    senderID: msg.user._id,
     fileName: `${msg.videoName}.${msg.fileSuffix}`,
-    msgContent:JSON.stringify({
-      fileURL:msg.video,
-      videoImageUrl:msg.videoImageUrl,
+    msgContent: JSON.stringify({
+      fileURL: msg.video,
+      videoImageUrl: msg.videoImageUrl,
       fileName: msg.videoName,
-      fileSize:msg.fileSize,
-      fileState:msg.fileState,
-      fileSuffix:msg.fileSuffix,
-      fileType:5,
-      percentage:num,
+      fileSize: msg.fileSize,
+      fileState: msg.fileState,
+      fileSuffix: msg.fileSuffix,
+      fileType: 5,
+      percentage: num,
     })
   }
   if (num == 0) {
@@ -96,20 +99,19 @@ const continueFile = async (msg, num) => {
   }, 1000);
 };
 
-const pauseFile = () => {
+const pauseFile = (msg) => {
   if (fileLoading.value) return;
   fileLoading.value = true;
   
-  // Create a clean object with only the properties we need
   const data = {
-    clientMsgID: props.chatItemData.clientMsgID || props.msg._id,
+    clientMsgID: msg._id,
     thirdID: nowSession.value.thirdID,
     thirdType: nowSession.value.thirdType,
-    video: props.msg.video,
-    videoName: props.msg.videoName,
-    fileSuffix: props.msg.fileSuffix,
-    fileName: `${props.msg.videoName}.${props.msg.fileSuffix}`,
-    fileUrl: props.msg.video
+    video: msg.video,
+    videoName: msg.videoName,
+    fileSuffix: msg.fileSuffix,
+    fileName: `${msg.videoName}.${msg.fileSuffix}`,
+    fileUrl: msg.video
   }
   
   window.api.pauseDownFile(data);
@@ -127,7 +129,7 @@ const pauseFile = () => {
   // width: 110px;
   // height: 180px;
   // background: #dbdbdb;
-  display: flex;
+  // display: flex;
   // align-items: center;
   // justify-content: center;
   margin-bottom: 10px;

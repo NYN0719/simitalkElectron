@@ -179,29 +179,23 @@ const showMore = () => {
       );
       if (messageElement) {
         // 滚动到元素位置，保持在可视区域内
-        messageElement.scrollIntoView({ behavior: "smooth", block: "center" });
+        messageElement.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
   } else {
     moreText.value = "...更多";
     // 恢复截断长度
     foldedLength.value = 28;
-  }
-};
-
-// 打开链接的方法
-const openLink = (url) => {
-  // 防止事件冒泡
-  event.stopPropagation();
-
-  // 验证URL
-  try {
-    new URL(url);
-    // 使用electron的shell模块打开链接
-    window.electron.ipcRenderer.send("open-external-link", url);
-  } catch (e) {
-    console.error("无效的URL:", url);
-    ElMessage.error("无效的链接");
+    nextTick(() => {
+      // 获取当前消息元素
+      const messageElement = document.querySelector(
+        `[data-msg-id="${props.chatItem.clientMsgID}"]`
+      );
+      if (messageElement) {
+        // 滚动到元素位置，保持在可视区域内
+        messageElement.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
   }
 };
 //右键增强菜单
@@ -1173,6 +1167,7 @@ const processUserArray = (userArray) => {
                 chatItem.msgContent
               "
               :data-msg-id="chatItem.clientMsgID"
+              ref="messageContent"
             >
               <pre v-html="truncatedMessage"></pre>
               <span
@@ -1706,11 +1701,18 @@ const processUserArray = (userArray) => {
                   :key="index"
                 >
                   <div class="forward-info">
-                    <div class="forward-name"  v-if="msg.messageType == 0 || msg.messageType == 25">
-                      {{ msg.user.userNick || msg.user.name }}：<span>{{ msg.text }}</span>
+                    <div
+                      class="forward-name"
+                      v-if="msg.messageType == 0 || msg.messageType == 25"
+                    >
+                      {{ msg.user.userNick || msg.user.name }}：<span>{{
+                        msg.text
+                      }}</span>
                     </div>
                     <div class="forward-text" v-else>
-                      {{ msg.user.userNick || msg.user.name }}：{{ getMessageTypeText(msg.messageType) }}
+                      {{ msg.user.userNick || msg.user.name }}：{{
+                        getMessageTypeText(msg.messageType)
+                      }}
                     </div>
                   </div>
                 </div>
@@ -2801,7 +2803,5 @@ pre {
   padding: 10px;
   line-height: 1.4;
 }
-.el-image-viewer__wrapper .el-image-viewer__img {
-  pointer-events: none !important;
-}
+
 </style>

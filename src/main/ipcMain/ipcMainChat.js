@@ -30,6 +30,28 @@ import { myWindow } from "../index";
 import { useAsyncData } from "../http/index";
 import { insertOrReplaceGroupUserToTable } from "../SQLite/groupUserManager";
 
+// 处理获取最近消息的请求
+ipcMain.handle('getRecentHistoryChat', async (event, { limit = 50 }) => {
+  const data = {
+    ...arg,
+    listCount: limit,
+    sortType: 'desc',
+    msgTime: new Date().getTime()
+  };
+  getHistoryMessageList(data);
+});
+
+// 处理获取剩余历史消息的请求
+ipcMain.handle('getRemainingHistoryChat', async (event, arg) => {
+  const data = {
+    ...arg,
+    listCount: 200, // 每批加载更多消息
+    sortType: 'desc',
+    msgTime: new Date().getTime()
+  };
+  getHistoryMessageList(data);
+});
+
 ipcMain.handle("getHistoryChat", async (event, arg) => {
   getHistoryMessageList(arg);
 });

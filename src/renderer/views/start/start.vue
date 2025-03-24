@@ -23,7 +23,7 @@ import { useOnline } from "@vueuse/core";
 const online = useOnline();
 const chatStore = useChatStore();
 import { ElMessage } from "element-plus";
-import UpdateNotification from "../../components/UpdateNotification.vue";
+import UpdateNotification from "@/components/UpdateNotification.vue";
 // 国旗问题
 let documentClickEvt = function (event) {
   setTimeout(() => {

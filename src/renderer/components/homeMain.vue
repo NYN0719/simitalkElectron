@@ -300,6 +300,27 @@ const showMore = async () => {
             groupInfo: groupInfoObj.content.groupInfo,
             thirdID: nowSession.value.thirdID,
           });
+          // 监听群成员信息更新完成事件
+          ipcRenderer.once('groupUserUpdateComplete', (event, { groupId }) => {
+            if (groupId === nowSession.value.thirdID) {
+              // 重新获取群组信息以更新UI
+              useAsyncData("groupGroupInfo", reData)
+                .then((updatedGroupInfo) => {
+                  if (updatedGroupInfo.resultCode == 200) {
+                    moredrawerObj.value = updatedGroupInfo.content.groupInfo;
+                  }
+                })
+                .catch((err) => {
+                  console.error('Failed to update group info:', err);
+                });
+            }
+          });
+          // 监听群成员信息更新错误事件
+          ipcRenderer.once('groupUserUpdateError', (event, { groupId, error }) => {
+            if (groupId === nowSession.value.thirdID) {
+              console.error('Failed to update group members:', error);
+            }
+          });
           if (moredrawerObj.value.groupUserId === userInfo.id) {
             moredrawerObj.value.isGroupMaster = true;
           } else {

@@ -101,8 +101,19 @@ export function getAllHistoryChat(data) {
         // 添加事件监听器
         ipcRenderer.on("getAllHistoryChatResult", listener);
 
-        // 你可以在这里添加错误处理逻辑，例如超时或其他条件
-        // 例如，如果在一定时间内没有收到响应，可以调用 reject
+        // 设置超时处理
+        const timeoutId = setTimeout(() => {
+            ipcRenderer.removeListener("getAllHistoryChatResult", listener);
+            reject(new Error('加载历史消息超时'));
+        }, 5000);
+
+        // 发送获取最近消息的请求
+        ipcRenderer.send('getRecentHistoryChat', { limit: 50 });
+
+        // 在后台继续加载剩余消息
+        setTimeout(() => {
+            ipcRenderer.send('getRemainingHistoryChat');
+        }, 1000);
     });
 }
 
