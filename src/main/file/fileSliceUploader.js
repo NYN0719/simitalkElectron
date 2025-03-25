@@ -27,7 +27,7 @@ export default class FileSliceUploader {
         this.uploadQueue = [];
         this.isCancelled = false;
         // 最大并发上传数
-        this.maxConcurrentUploads = 5;
+        this.maxConcurrentUploads = 1;
         this.uploadId = ''
         this.fileName = ''
         this.partInfoList = [];

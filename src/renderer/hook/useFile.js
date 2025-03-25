@@ -390,6 +390,7 @@ export default function useFile() {
     fileMessage.value = "";
   };
   const triggerFileInput = async () => {
+    
     // 清空已有文件数据
     file.value = [];
     sendFileVisible.value = false;
@@ -397,6 +398,10 @@ export default function useFile() {
     
     const data = await window.api.openFileDialog();
     if (!data) return;
+    if (data.length > 9) {
+      ElMessage.error("一次最多只能发送9个文件");
+      return;
+    }
     // 创建一个新的文件对象来存储文件信息
     // 全量文件大小校验
     const hasOversizeFile = data.some(item => item.fileSizeInBytes > 2000 * 1024 * 1024);
@@ -416,6 +421,7 @@ export default function useFile() {
         sizeInM: data[i].fileSizeInM,
         data: data[i]
       };
+
       sendFileVisible.value = true;
       file.value.push(fileInfo);
     }

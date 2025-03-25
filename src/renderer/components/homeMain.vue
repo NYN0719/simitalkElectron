@@ -714,7 +714,7 @@ const handleDrop = async (event) => {
   if (files.length > 9) {
     return ElMessage({
       type: "error",
-      message: `一次最多发松9个文件`,
+      message: `一次最多发送9个文件`,
     });
   }
 
