@@ -35,7 +35,22 @@ console.log('app start')
 app.isQuiting = false; // 初始化退出标志
 
 // 更新未读消息计数
+// Remove this line since 'join' is already imported above
+// const { join } = require('path');
+
+// 添加播放声音的函数
+function playNotificationSound() {
+  if (!myWindow) return;
+  
+  const soundPath = path.join(__dirname, '../../resources/sounds/fl800509.mp3');
+  myWindow.webContents.send('play-notification-sound', soundPath);
+}
+
+// 修改 updateUnreadCount 函数
 function updateUnreadCount(count) {
+  if (count > unreadCount) {
+    playNotificationSound();
+  }
   unreadCount = count;
   if (process.platform === 'darwin') {
     // macOS: 设置Dock图标和托盘图标的未读计数

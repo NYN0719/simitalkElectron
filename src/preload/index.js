@@ -69,3 +69,35 @@ if (process.contextIsolated) {
   window.electron = electronAPI
   window.api = api
 }
+
+// 添加到现有的 contextBridge.exposeInMainWorld 中
+{
+  // 添加音频播放处理
+  ipcRenderer.on('play-notification-sound', (event, soundPath) => {
+    try {
+      const audio = new Audio();
+      audio.volume = 1.0; // 设置音量为最大
+
+      // 使用file://协议加载本地音频文件
+      const audioUrl = `file://${soundPath}`;
+      audio.src = audioUrl;
+
+      audio.addEventListener('loadeddata', () => {
+        console.log('音频文件加载成功');
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(error => {
+            console.error('播放提示音失败:', error);
+          });
+        }
+      });
+
+      audio.addEventListener('error', (error) => {
+        console.error('音频加载失败:', error.target.error);
+      });
+
+    } catch (error) {
+      console.error('创建音频对象失败:', error);
+    }
+  });
+}

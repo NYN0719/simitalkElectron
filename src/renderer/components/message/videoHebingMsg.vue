@@ -53,7 +53,6 @@ const props = defineProps({
     type: Object,// 合并转发消息的整个消息体
   },
 });
-console.log(props.chatItemData  , "合并转发消息的整个消息体");
 const fileLoading = ref(false);
 
 const continueFile = async (msg, num) => {
