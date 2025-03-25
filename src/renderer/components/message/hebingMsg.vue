@@ -176,6 +176,7 @@ onBeforeUnmount(() => {
 
 <style scoped lang="less">
 .hebing-dialog {
+  background: #F3F3F3 !important;
   :deep(.el-dialog__header) {
     margin: 0;
     padding: 15px 20px;

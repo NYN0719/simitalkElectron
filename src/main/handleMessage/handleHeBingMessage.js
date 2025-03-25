@@ -65,6 +65,23 @@ async function handleHeBingMessage(msgItem, isHistory) {
             console.error("视频封面下载错误:", error);
           }
         }
+        if(item.messageType == 5){
+          item.File.fileState=0
+          item.File.percentage = 0
+          item.File.localUrl = ''
+          item.File.isUpload = false
+          item.msgContent = JSON.stringify({
+            fileURL:item.File.fileURL,
+            fileName: item.File.fileName,
+            fileSuffix: item.File.fileSuffix,
+            fileType: 5,
+            fileState:0,
+            percentage:0,
+            localUrl:'',
+            isUpload:false,
+            fileSize:item.File.fileSize,
+          })
+        }
       })
     );
   }
