@@ -22,7 +22,6 @@ import { doScreenShot } from "./screenshots";
 import "./sendMessage/index.js";
 import "./log.js";
 import { getState } from "./ele-store";
-import { checkForUpdates } from "./update";
 const log = require('electron-log');
 const path = require("path");
 
@@ -39,17 +38,29 @@ app.isQuiting = false; // 初始化退出标志
 // const { join } = require('path');
 
 // 添加播放声音的函数
-function playNotificationSound() {
-  if (!myWindow) return;
+function playNotificationSound(msgBelong) {
+  // 如果窗口不存在或者消息是自己发送的，不播放提示音
+  if (!myWindow || msgBelong === 0) return;
   
-  const soundPath = path.join(__dirname, '../../resources/sounds/ringTone.mp3');
+  const soundPath = path.join(app.getPath('userData'), 'resources/sounds/ringTone.mp3');
+  // 确保资源目录存在
+  const resourceDir = path.join(app.getPath('userData'), 'resources/sounds');
+  if (!fs.existsSync(resourceDir)) {
+    fs.mkdirSync(resourceDir, { recursive: true });
+    // 复制音频文件到用户数据目录
+    const srcPath = path.join(__dirname, '../../resources/sounds/ringTone.mp3');
+    if (fs.existsSync(srcPath)) {
+      fs.copyFileSync(srcPath, soundPath);
+    }
+  }
   myWindow.webContents.send('play-notification-sound', soundPath);
 }
 
+
 // 修改 updateUnreadCount 函数
-function updateUnreadCount(count) {
+function updateUnreadCount(count, msgBelong = 1) {
   if (count > unreadCount) {
-    playNotificationSound();
+    playNotificationSound(msgBelong);
   }
   unreadCount = count;
   if (process.platform === 'darwin') {
