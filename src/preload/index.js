@@ -78,9 +78,15 @@ if (process.contextIsolated) {
       const audio = new Audio();
       audio.volume = 1.0; // 设置音量为最大
 
-      // 使用file://协议加载本地音频文件
-      const audioUrl = `file://${soundPath}`;
+      // 使用file://协议加载本地音频文件，确保路径格式正确
+      const audioUrl = new URL(`file://${soundPath}`).href;
       audio.src = audioUrl;
+      
+      // 添加音频加载状态检查
+      audio.preload = 'auto';
+      audio.onerror = (error) => {
+        console.error('音频加载错误:', error.target.error.code, error.target.error.message);
+      };
 
       audio.addEventListener('loadeddata', () => {
         console.log('音频文件加载成功');

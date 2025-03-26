@@ -23,6 +23,7 @@ import "./sendMessage/index.js";
 import "./log.js";
 import { getState } from "./ele-store";
 const log = require('electron-log');
+import { checkForUpdates } from "./update";
 const path = require("path");
 
 let myWindow = null;
@@ -39,21 +40,39 @@ app.isQuiting = false; // 初始化退出标志
 
 // 添加播放声音的函数
 function playNotificationSound(msgBelong) {
-  // 如果窗口不存在或者消息是自己发送的，不播放提示音
   if (!myWindow || msgBelong === 0) return;
   
-  const soundPath = path.join(app.getPath('userData'), 'resources/sounds/ringTone.mp3');
-  // 确保资源目录存在
   const resourceDir = path.join(app.getPath('userData'), 'resources/sounds');
+  const soundPath = path.join(resourceDir, 'ringTone.mp3');
+  
+  // 确保资源目录存在
   if (!fs.existsSync(resourceDir)) {
     fs.mkdirSync(resourceDir, { recursive: true });
-    // 复制音频文件到用户数据目录
-    const srcPath = path.join(__dirname, '../../resources/sounds/ringTone.mp3');
-    if (fs.existsSync(srcPath)) {
-      fs.copyFileSync(srcPath, soundPath);
+  }
+  
+  // 如果音频文件不存在，则从应用资源目录复制
+  if (!fs.existsSync(soundPath)) {
+    try {
+      const srcPath = path.join(__dirname, '../../resources/sounds/ringTone.mp3');
+      if (fs.existsSync(srcPath)) {
+        fs.copyFileSync(srcPath, soundPath);
+      } else {
+        console.error('源音频文件不存在:', srcPath);
+        return;
+      }
+    } catch (error) {
+      console.error('复制音频文件失败:', error);
+      return;
     }
   }
-  myWindow.webContents.send('play-notification-sound', soundPath);
+
+  // 确保文件存在后再发送播放命令
+  if (fs.existsSync(soundPath)) {
+    console.log('发送播放音频命令，文件路径:', soundPath);
+    myWindow.webContents.send('play-notification-sound', soundPath);
+  } else {
+    console.error('音频文件不存在:', soundPath);
+  }
 }
 
 
