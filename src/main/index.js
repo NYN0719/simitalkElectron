@@ -42,7 +42,7 @@ app.isQuiting = false; // 初始化退出标志
 function playNotificationSound() {
   if (!myWindow) return;
   
-  const soundPath = path.join(__dirname, '../../resources/sounds/fl800509.mp3');
+  const soundPath = path.join(__dirname, '../../resources/sounds/ringTone.mp3');
   myWindow.webContents.send('play-notification-sound', soundPath);
 }
 

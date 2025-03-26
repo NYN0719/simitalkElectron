@@ -193,7 +193,6 @@ ipcMain.on("start-down-flie", (event, arg) => {
 });
 
 ipcMain.on("pause-down-flie", async (event, arg) => {
-  console.log(arg,'1122333')
   let { clientMsgID } = arg;
   try {
     if (fileSliceDownloaderMap.has(clientMsgID)) {

@@ -52,25 +52,44 @@
       <div>{{ formatQuoteText }}:</div>
       [语音通话]
     </div>
+    <!-- 引用内部的引用 -->
     <div
-      v-if="parseQuoteData && parseQuoteData.messageType == 69"
+      v-if="parseQuoteData && quoteData?.messageType == 25"
       class="qutoData qutaVieo"
     >
-      <!-- <div>{{ formatQuoteText }}:</div> -->
-      [暂不支持的消息类型]
+      <div>{{ quoteData.user.userNick }}:</div>
+      <div>{{ quoteData.text }}</div>
+    </div>
+    <div
+      v-if="parseQuoteData && quoteData?.messageType == 2"
+      class="qutoData qutaVieo"
+    >
+      <div>{{ quoteData.user.userNick }}:</div>
+      <div>{{ quoteData.VoiceTime }}"[语音]</div>
     </div>
   </div>
 </template>
 <script setup>
 import { computed, nextTick,onMounted } from "vue";
 import { ElMessage } from "element-plus";
-
 const props = defineProps({
   msg: {
     type: Object,
   },
 });
+console.log(props.msg);
 
+const quoteData = computed(() => {
+  if (!props.msg || !props.msg.quoteData) {
+    return null;
+  }
+  try {
+    return JSON.parse(props.msg.quoteData);
+  } catch (error) {
+    console.error("解析引用消息数据失败:", error);
+    return null;
+  }
+});
 // 添加超链接检测的计算属性
 const formattedText = computed(() => {
   if (!props.msg || !props.msg.text) {

@@ -78,6 +78,46 @@ const status = ref("");
 const downloadProgress = ref(0);
 const errorMessage = ref("");
 
+onMounted(() => {
+  // 移除可能存在的旧监听器
+  ipcRenderer.removeAllListeners("update-downloaded");
+  ipcRenderer.removeAllListeners("download-progress");
+  ipcRenderer.removeAllListeners("update-error");
+
+  // 重新添加事件监听器
+  ipcRenderer.on("update-downloaded", (event, data) => {
+    status.value = "downloaded";
+    downloadedFilePath.value = data?.filePath;
+    console.log("已保存下载文件路径:", downloadedFilePath.value);
+    showMessage("success", "更新已下载完成，可以安装更新");
+    downloadProgress.value = 100;
+  });
+  ipcRenderer.on("update-error", (event, error) => {
+    if (status.value !== 'error') {
+      status.value = "error";
+      errorMessage.value = error.message || "未知错误";
+      showMessage("error", `更新失败: ${errorMessage.value}`);
+    }
+  });
+
+  // 修改下载进度事件监听器
+  ipcRenderer.on("download-progress", (event, progressObj) => {
+    if (progressObj && typeof progressObj.percent === "number") {
+      const newProgress = Math.floor(progressObj.percent);
+      if (newProgress !== downloadProgress.value) {
+        downloadProgress.value = newProgress;
+        if (progressObj.error) {
+          showMessage("error", `下载出错: ${progressObj.error}`);
+          status.value = "error";
+        }
+      }
+    } else {
+      console.error("无效的进度对象:", progressObj);
+      showMessage("warning", "接收到无效的进度信息");
+    }
+  });
+});
+
 // 添加当前日期的计算属性
 // const currentDate = computed(() => {
 //   return moment().format("YYYY年MM月DD日");
@@ -106,6 +146,7 @@ const cancle = () => {
   });
   // 清除下载的文件
   ipcRenderer.send("clear-downloaded-file");
+  
   // 重置下载状态
   status.value = "";
   downloadProgress.value = 0;
@@ -191,12 +232,12 @@ const handleAction = () => {
   }
 };
 
-// 监听主进程消息
-ipcRenderer.on("update-error", (event, error) => {
-  status.value = "error";
-  errorMessage.value = error.message || "未知错误";
-  showMessage("error", `更新失败: ${errorMessage.value}`);
-});
+// // 监听主进程消息
+// ipcRenderer.on("update-error", (event, error) => {
+//   status.value = "error";
+//   errorMessage.value = error.message || "未知错误";
+//   showMessage("error", `更新失败: ${errorMessage.value}`);
+// });
 
 ipcRenderer.on("update-not-available", () => {
   status.value = "not-available";
@@ -228,14 +269,15 @@ ipcRenderer.on("download-progress", (event, progressObj) => {
 });
 
 // 修改 update-downloaded 事件监听器
-ipcRenderer.on("update-downloaded", (event, data) => {
-  status.value = "downloaded";
-  downloadedFilePath.value = data?.filePath;
-  console.log("已保存下载文件路径:", downloadedFilePath.value);
-  showMessage("success", "更新已下载完成，可以安装更新");
-  downloadProgress.value = 100;
-  updateDownloadedNotified = true;
-});
+// ipcRenderer.on("update-downloaded", (event, data) => {
+//   if (status.value !== 'downloaded') {  // 只在状态不是 downloaded 时更新
+//     status.value = "downloaded";
+//     downloadedFilePath.value = data?.filePath;
+//     console.log("已保存下载文件路径:", downloadedFilePath.value);
+//     showMessage("success", "更新已下载完成，可以安装更新");
+//   }
+//   downloadProgress.value = 100;
+// });
 
 ipcRenderer.on("download-started", () => {
   status.value = "downloading";
@@ -247,21 +289,24 @@ ipcRenderer.on("download-started", () => {
 let updateDownloadedNotified = false;
 const downloadedFilePath = ref("");
 // 修复 update-downloaded 事件监听器
-ipcRenderer.on("update-downloaded", (event, data) => {
-  // if (!updateDownloadedNotified) {
-    status.value = "downloaded";
-    // 确保从事件数据中获取文件路径
-    downloadedFilePath.value = data?.filePath;
-    showMessage("success", "更新已下载完成，可以安装更新");
-    updateDownloadedNotified = true;
-  // }
-});
+// ipcRenderer.on("update-downloaded", (event, data) => {
+//   // if (!updateDownloadedNotified) {
+//     status.value = "downloaded";
+//     // 确保从事件数据中获取文件路径
+//     downloadedFilePath.value = data?.filePath;
+//     showMessage("success", "更新已下载完成，可以安装更新");
+//     updateDownloadedNotified = true;
+//   // }
+// });
 
 // 修改 nowUpdate 方法中的相关部分
 
 // 在组件卸载时重置标志位
 onUnmounted(() => {
-  updateDownloadedNotified = false;
+  ipcRenderer.removeAllListeners("update-downloaded");
+  ipcRenderer.removeAllListeners("download-progress");
+  ipcRenderer.removeAllListeners("update-error");
+
 });
 
 ipcRenderer.on("update-available", (event, info) => {
@@ -277,7 +322,7 @@ const handleDialogClick = () => {
 
 // 添加对话框关闭前的处理函数
 const handleClose = (done) => {
-  if (status.value === "downloading" || status.value=='downloaded') {
+  if (status.value === "downloading" || status.value == "downloaded") {
     ElMessageBox.confirm("继续操作将中断更新，是否继续？", "提示", {
       confirmButtonText: "确定",
       cancelButtonText: "取消",
@@ -291,27 +336,18 @@ const handleClose = (done) => {
         // 发送取消下载的信号
         console.log("发送取消下载信号");
         ipcRenderer.send("cancel-download");
-
-        // 设置超时，防止主进程没有响应
-        setTimeout(() => {
-          if (status.value === "cancelling") {
-            status.value = "available";
-            visible.value = false
-            cancle();
-            done();
-            // 发送事件通知父组件可以继续进入应用
-            emit("update-later");
-            console.log("取消下载超时，强制关闭对话框");
-          }
-        },800);
+        visible.value = false;
+        cancle();
+        done();
+        emit("update-later");
       })
       .catch(() => {
         // 用户取消关闭，不执行任何操作
       });
   } else {
     // 正常关闭
+    visible.value = false;
     cancle();
-    visible.value = false
     done();
     // 发送事件通知父组件可以继续进入应用
     emit("update-later");
