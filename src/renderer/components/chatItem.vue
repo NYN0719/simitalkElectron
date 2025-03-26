@@ -2705,6 +2705,8 @@ pre {
   padding-top: 10px;
   color: #b2b2b2;
   font-size: 14px;
+  margin-top: 5px;
+  
 }
 
 .forward-title {
@@ -2716,9 +2718,10 @@ pre {
 }
 
 .forward-content {
-  padding: 0px 0 8px;
-  max-height: 300px;
+  padding: 0px 0 12px;
+  // max-height: 300px;
   overflow: hidden;
+  max-height: 78px;
 }
 
 .forward-item {
