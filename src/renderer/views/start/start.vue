@@ -290,6 +290,12 @@ const apiIpList = [
   "https://imapi3.simitalk.com",
   "https://imapi4.simitalk.com",
   "https://imapi.simitalk.com",
+  "https://imapiga.clchatzts.top",
+  "https://imapiga1.clchatzts.top",
+  "https://imapiga2.clchatzts.top",
+  "https://imapiga3.clchatzts.top",
+  "https://imapiga4.clchatzts.top",
+  "https://imapiga5.clchatzts.top",
 ];
 let apiApIndex = 0;
 const socketIplist = [
@@ -298,6 +304,12 @@ const socketIplist = [
   "https://imsk2.simitalk.com",
   "https://imsk3.simitalk.com",
   "https://imsk4.simitalk.com",
+  "https://imskga.clchatzts.top",
+  "https://imskga1.clchatzts.top",
+  "https://imskga2.clchatzts.top",
+  "https://imskga3.clchatzts.top",
+  "https://imskga4.clchatzts.top",
+  "https://imskga5.clchatzts.top",
 ];
 let socketIpIndex = 0;
 async function checkApi(url) {
