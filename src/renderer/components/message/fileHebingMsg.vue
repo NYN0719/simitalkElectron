@@ -1,7 +1,7 @@
 <template>
   <div class="fileMsg">
-    <!-- 暂不支持的消息类型 -->
-    <div class="fileMsg_left">
+    暂不支持的消息类型
+    <!-- <div class="fileMsg_left">
       <div class="fileMsg_left_top">
         {{ formatString(msg.File.fileName, 20) }}
       </div>
@@ -56,7 +56,7 @@
           </template>
         </el-progress>
       </div>
-    </div>
+    </div> -->
   </div>
 </template>
 
@@ -79,11 +79,10 @@ console.log(props.msg);
 .fileMsg {
   margin: 10px 0;
   display: flex;
-  // background: #fff;
   max-width: 200px;
   justify-content: space-between;
-  background: #fff;
-  padding: 12px;
+  // background: #fff;
+  // padding: 12px;
   border-radius: 10px;
   .fileMsg_left {
     display: flex;

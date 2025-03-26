@@ -1,8 +1,8 @@
 <template>
   <!-- 合并转发视频消息 -->
   <div class="textMsg">
-    <!-- 暂不支持的消息类型 -->
-    <img :src="`file://${msg.videoImageLocalUrl}`" alt="" class="textMsgImg" />
+    暂不支持的消息类型
+    <!-- <img :src="`file://${msg.videoImageLocalUrl}`" alt="" class="textMsgImg" />
     <div class="playClass" v-if="msg.fileState == 1"></div>
     <el-progress
       type="circle"
@@ -37,7 +37,7 @@
           /></el-icon>
         </div>
       </template>
-    </el-progress>
+    </el-progress> -->
   </div>
 </template>
 <script setup>
