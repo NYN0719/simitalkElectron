@@ -6,9 +6,9 @@ const { ipcRenderer } = window.electron;
 import { ElMessage } from "element-plus";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
+import UpdateNotification from "./UpdateNotification.vue";
 const chatStore = useChatStore();
 
-import UpdateNotification from "./UpdateNotification.vue";
 const props = defineProps({
   aboutUsModelShow: {
     type: Boolean,

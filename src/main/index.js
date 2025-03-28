@@ -22,7 +22,7 @@ import { doScreenShot } from "./screenshots";
 import "./sendMessage/index.js";
 import "./log.js";
 import { getState } from "./ele-store";
-const log = require('electron-log');
+const log = require("electron-log");
 import { checkForUpdates } from "./update";
 const path = require("path");
 
@@ -31,7 +31,7 @@ let tray = null;
 let flashInterval = null; // 用于Windows托盘图标闪烁
 let unreadCount = 0; // 未读消息计数
 
-console.log('app start')
+console.log("app start");
 app.isQuiting = false; // 初始化退出标志
 
 // 更新未读消息计数
@@ -39,42 +39,76 @@ app.isQuiting = false; // 初始化退出标志
 // const { join } = require('path');
 
 // 添加播放声音的函数
-function playNotificationSound(msgBelong) {
+// 在文件顶部添加计时器变量
+let lastPlayTime = 0;
+let messageCount = 0;
+let messageStartTime = 0;
+
+// 修改播放声音的函数
+async function playNotificationSound(msgBelong) {
+  const state = await getState("state");
+  if (state?.notificationSound === 1) return;
   if (!myWindow || msgBelong === 0) return;
-  
-  const resourceDir = path.join(app.getPath('userData'), 'resources/sounds');
-  const soundPath = path.join(resourceDir, 'ringTone.mp3');
-  
-  // 确保资源目录存在
-  if (!fs.existsSync(resourceDir)) {
-    fs.mkdirSync(resourceDir, { recursive: true });
+  const now = Date.now();
+
+  // 更新消息计数和时间窗口
+  if (now - messageStartTime > 3000) {
+    // 重置3秒计时器
+    messageCount = 1;
+    messageStartTime = now;
+  } else {
+    messageCount++;
   }
-  
-  // 如果音频文件不存在，则从应用资源目录复制
-  if (!fs.existsSync(soundPath)) {
-    try {
-      const srcPath = path.join(__dirname, '../../resources/sounds/ringTone.mp3');
-      if (fs.existsSync(srcPath)) {
-        fs.copyFileSync(srcPath, soundPath);
-      } else {
-        console.error('源音频文件不存在:', srcPath);
+
+  // 检查是否应该播放声音
+  const shouldPlay =
+    // 距离上次播放超过2秒
+    now - lastPlayTime >= 2000 &&
+    // 且满足以下条件之一：
+    // 1. 3秒内消息数小于等于10
+    (messageCount <= 10 ||
+      // 2. 3秒内消息数大于10时，每5条消息播放一次
+      (messageCount > 10 && messageCount % 5 === 0));
+
+  if (shouldPlay) {
+    const resourceDir = path.join(app.getPath("userData"), "resources/sounds");
+    const soundPath = path.join(resourceDir, "ringTone.mp3");
+
+    // 确保资源目录存在
+    if (!fs.existsSync(resourceDir)) {
+      fs.mkdirSync(resourceDir, { recursive: true });
+    }
+
+    // 如果音频文件不存在，则从应用资源目录复制
+    if (!fs.existsSync(soundPath)) {
+      try {
+        const srcPath = path.join(
+          __dirname,
+          "../../resources/sounds/ringTone.mp3"
+        );
+        if (fs.existsSync(srcPath)) {
+          fs.copyFileSync(srcPath, soundPath);
+        } else {
+          console.error("源音频文件不存在:", srcPath);
+          return;
+        }
+      } catch (error) {
+        console.error("复制音频文件失败:", error);
         return;
       }
-    } catch (error) {
-      console.error('复制音频文件失败:', error);
-      return;
+    }
+
+    // 确保文件存在后再发送播放命令
+    if (fs.existsSync(soundPath)) {
+      console.log("发送播放音频命令，文件路径:", soundPath);
+      myWindow.webContents.send("play-notification-sound", soundPath);
+    } else {
+      console.error("音频文件不存在:", soundPath);
     }
   }
-
-  // 确保文件存在后再发送播放命令
-  if (fs.existsSync(soundPath)) {
-    console.log('发送播放音频命令，文件路径:', soundPath);
-    myWindow.webContents.send('play-notification-sound', soundPath);
-  } else {
-    console.error('音频文件不存在:', soundPath);
-  }
+  // 更新最后播放时间
+  lastPlayTime = now;
 }
-
 
 // 修改 updateUnreadCount 函数
 function updateUnreadCount(count, msgBelong = 1) {
@@ -82,13 +116,13 @@ function updateUnreadCount(count, msgBelong = 1) {
     playNotificationSound(msgBelong);
   }
   unreadCount = count;
-  if (process.platform === 'darwin') {
+  if (process.platform === "darwin") {
     // macOS: 设置Dock图标和托盘图标的未读计数
     if (count > 99) {
       app.setBadgeCount(0);
-      app.dock.setBadge('...');
+      app.dock.setBadge("...");
       if (tray) {
-        tray.setTitle('99+');
+        tray.setTitle("99+");
       }
     } else if (count > 0) {
       app.setBadgeCount(unreadCount);
@@ -98,10 +132,10 @@ function updateUnreadCount(count, msgBelong = 1) {
     } else {
       app.setBadgeCount(0);
       if (tray) {
-        tray.setTitle('');
+        tray.setTitle("");
       }
     }
-  } else if (process.platform === 'win32') {
+  } else if (process.platform === "win32") {
     // Windows: 当有未读消息时闪烁托盘图标和主窗口图标
     if (unreadCount > 0) {
       // 播放Windows系统提示音
@@ -114,7 +148,11 @@ function updateUnreadCount(count, msgBelong = 1) {
           if (isVisible) {
             tray.setImage(nativeImage.createEmpty());
           } else {
-            tray.setImage(nativeImage.createFromPath(path.join(__dirname, "../../resources/icon.png")));
+            tray.setImage(
+              nativeImage.createFromPath(
+                path.join(__dirname, "../../resources/icon.png")
+              )
+            );
           }
           isVisible = !isVisible;
         }, 500);
@@ -129,7 +167,11 @@ function updateUnreadCount(count, msgBelong = 1) {
         clearInterval(flashInterval);
         flashInterval = null;
         if (tray) {
-          tray.setImage(nativeImage.createFromPath(path.join(__dirname, "../../resources/icon.png")));
+          tray.setImage(
+            nativeImage.createFromPath(
+              path.join(__dirname, "../../resources/icon.png")
+            )
+          );
         }
       }
       if (myWindow) {
@@ -164,12 +206,12 @@ function createWindow() {
   });
 
   // 监听窗口获得焦点事件
-  mainWindow.on('focus', () => {
+  mainWindow.on("focus", () => {
     // 清除未读消息计数
     updateUnreadCount(0);
   });
   //
-  mainWindow.webContents.openDevTools({ mode: 'bottom' });
+  mainWindow.webContents.openDevTools({ mode: "bottom" });
 
   mainWindow.on("close", (event) => {
     if (!app.isQuiting) {
@@ -191,67 +233,69 @@ function createWindow() {
   });
 
   if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
-    console.log('app loadFile index.html')
+    console.log("app loadFile index.html");
     mainWindow.loadURL(process.env["ELECTRON_RENDERER_URL"]);
   } else {
     mainWindow.loadFile(join(__dirname, "../renderer/index.html"));
-    console.log('app loadFile index.html')
+    console.log("app loadFile index.html");
   }
 
   globalShortcut.register("CommandOrControl+Shift+i", function () {
-    mainWindow.webContents.openDevTools({ mode: 'bottom' });
+    mainWindow.webContents.openDevTools({ mode: "bottom" });
   });
   // 删除这些全局快捷键注册代码
-    // globalShortcut.register("CommandOrControl+=", () => {
-    //   zoomLevel += 0.5;
-    //   mainWindow.webContents.setZoomLevel(zoomLevel);
-    // });
-  
-    // globalShortcut.register("CommandOrControl+-", () => {
-    //   if (zoomLevel > minZoomLevel) {
-    //     zoomLevel -= 0.5;
-    //     mainWindow.webContents.setZoomLevel(zoomLevel);
-    //   }
-    // });
-  
+  // globalShortcut.register("CommandOrControl+=", () => {
+  //   zoomLevel += 0.5;
+  //   mainWindow.webContents.setZoomLevel(zoomLevel);
+  // });
+
+  // globalShortcut.register("CommandOrControl+-", () => {
+  //   if (zoomLevel > minZoomLevel) {
+  //     zoomLevel -= 0.5;
+  //     mainWindow.webContents.setZoomLevel(zoomLevel);
+  //   }
+  // });
+
   // 替换为本地窗口快捷键
-    // 初始化缩放级别
-    let zoomLevel = 0;
-    const minZoomLevel = -0.5;
-  
-    // 注册本地窗口快捷键
-    mainWindow.webContents.on('before-input-event', (event, input) => {
-      // 只在按下 Command 键时处理
-      if (input.control || input.meta) {
-        if (input.key === '=') {
-          zoomLevel += 0.5;
+  // 初始化缩放级别
+  let zoomLevel = 0;
+  const minZoomLevel = -0.5;
+
+  // 注册本地窗口快捷键
+  mainWindow.webContents.on("before-input-event", (event, input) => {
+    // 只在按下 Command 键时处理
+    if (input.control || input.meta) {
+      if (input.key === "=") {
+        zoomLevel += 0.5;
+        mainWindow.webContents.setZoomLevel(zoomLevel);
+      } else if (input.key === "-") {
+        if (zoomLevel > minZoomLevel) {
+          zoomLevel -= 0.5;
           mainWindow.webContents.setZoomLevel(zoomLevel);
-        } else if (input.key === '-') {
-          if (zoomLevel > minZoomLevel) {
-            zoomLevel -= 0.5;
-            mainWindow.webContents.setZoomLevel(zoomLevel);
-          }
         }
       }
-    });
+    }
+  });
   return mainWindow;
 }
 
 async function createTray() {
   let trayIconPath;
-  if (process.platform === 'darwin') {
+  if (process.platform === "darwin") {
     // macOS: 下载托盘图标
     try {
       trayIconPath = await downloadTrayIcon();
     } catch (error) {
-      console.error('下载托盘图标失败，使用默认图标', error);
+      console.error("下载托盘图标失败，使用默认图标", error);
       trayIconPath = path.join(__dirname, "../../resources/icon.png");
     }
   } else {
     // Windows: 使用本地图标
     trayIconPath = path.join(__dirname, "../../resources/icon.png");
   }
-  const icon = nativeImage.createFromPath(trayIconPath).resize({ width: 20, height: 20 });
+  const icon = nativeImage
+    .createFromPath(trayIconPath)
+    .resize({ width: 20, height: 20 });
   tray = new Tray(icon);
   const contextMenu = Menu.buildFromTemplate([
     {
@@ -307,7 +351,7 @@ function downloadTrayIcon() {
       );
 
       request.on("error", (err) => {
-        fs.unlink(savePath, () => { }); // Delete the file async
+        fs.unlink(savePath, () => {}); // Delete the file async
         console.log(
           "Download Error",
           `Failed to download file: ${err.message}`
@@ -338,10 +382,10 @@ if (!gotTheLock) {
   );
 
   app.whenReady().then(async () => {
-    console.log('app when ready')
+    console.log("app when ready");
     app.setAboutPanelOptions({
       applicationName: "私米",
-      applicationVersion: getState('', 'appVersion'), // 从getState获取版本号，如果不存在则使用默认值
+      applicationVersion: getState("", "appVersion"), // 从getState获取版本号，如果不存在则使用默认值
       copyright:
         "版权所有© 2025 私米.com，保留所有权利。北京隋唐史信息科技有限公司 All rights reserved.", // 这里设置你的版权信息
       // version: `3.2.3`, // 这里也可以设置版本号
@@ -390,15 +434,15 @@ if (!gotTheLock) {
           success: false,
           error: "源文件路径不存在，请重新下载",
           fileState: 0, // 重置为未下载状态
-          needRedownload: true // 标记需要重新下载
+          needRedownload: true, // 标记需要重新下载
         });
         return;
       }
 
       // 移除文件名中的额外时间戳
       let cleanFileName = fileName;
-      if (fileName && fileName.includes('.mp4-')) {
-        cleanFileName = fileName.split('.mp4-')[0] + '.mp4';
+      if (fileName && fileName.includes(".mp4-")) {
+        cleanFileName = fileName.split(".mp4-")[0] + ".mp4";
       }
 
       const result = await dialog.showSaveDialog({
@@ -416,7 +460,7 @@ if (!gotTheLock) {
               success: false,
               error: "源文件路径不存在，请重新下载",
               fileState: 0, // 重置为未下载状态
-              needRedownload: true // 标记需要重新下载
+              needRedownload: true, // 标记需要重新下载
             });
           } else {
             event.reply("save-file-response", { success: true });
@@ -433,7 +477,7 @@ if (!gotTheLock) {
           success: false,
           message: "文件已移除，需重新下载",
           fileState: 0, // 重置为未下载状态
-          needRedownload: true // 标记需要重新下载
+          needRedownload: true, // 标记需要重新下载
         });
       }
     });

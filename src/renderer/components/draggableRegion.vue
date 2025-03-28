@@ -19,6 +19,7 @@ import { getFriendListAndGroupList } from "@/common/utils/init";
 import notificationList from "@/components/notificationList.vue";
 import EditProfile from "./editProfile.vue";
 import aboutUsModel from "./aboutUsModel.vue";
+import setingUp from "./setUp.vue";
 import eventBus from "../hook/eventBus.js";
 watch(
   () => eventBus.callB,
@@ -71,8 +72,8 @@ getUserInfo();
 const drawer = ref(true);
 const innerDrawer = ref(false); // 通知提醒
 const aboutUsModelShow = ref(false); // 关于我们
+const setUpModelShow = ref(false); // 设置
 const handleSelect = async (key, keyPath) => {
- 
   switch (key) {
     case "1":
       //编辑个人资料
@@ -105,6 +106,10 @@ const handleSelect = async (key, keyPath) => {
     case "5":
       //退出登录
       logout();
+      break;
+    case "6":
+      //设置
+      setUpModelShow.value = true;
       break;
     default:
       break;
@@ -284,7 +289,7 @@ onBeforeUnmount(() => {
           <el-icon><DocumentCopy /></el-icon>编辑个人资料
         </div>
         <div @click="handleSelect('3')" class="notifiBase">
-          <el-icon><Bell /> </el-icon>通知提醒
+          <el-icon><Bell /> </el-icon>新的朋友
           <!-- {{friendReqNum > 99 ? "99+" : friendReqNum}} -->
           <span class="notifiBaseNum" v-if="friendReqNum > 0"></span>
         </div>
@@ -293,8 +298,11 @@ onBeforeUnmount(() => {
           <!-- <img src="../assets/images/logo2.png" alt="" style="width: 28px;height: 28px;"> -->
           关于私米
         </div>
-        <div @click="handleSelect('5')">
+        <!-- <div @click="handleSelect('5')">
           <el-icon><SwitchButton /></el-icon>退出登录
+        </div> -->
+        <div @click="handleSelect('6')">
+          <el-icon><Tools /></el-icon>设置
         </div>
       </div>
       <!-- 修改个人资料 -->
@@ -314,6 +322,9 @@ onBeforeUnmount(() => {
         v-if="aboutUsModelShow"
         v-model:aboutUsModelShow="aboutUsModelShow"
       />
+      <!-- 设置 -->
+      <setingUp  v-if="setUpModelShow"
+      v-model:setUpModelShow="setUpModelShow"></setingUp>
     </div>
 
     <!-- 菜单组件 -->

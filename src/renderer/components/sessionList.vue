@@ -8,6 +8,9 @@ import playvoice from "@/components/playvoice.vue";
 import SessionAvatar from "@/components/SessionAvatar.vue";
 import { getFriendListAndGroupList } from "@/common/utils/init";
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from "vue";
+import {
+  updateSessionobj,
+} from "@/common/utils/ipcRendererEvents.js";
 const chatStore = useChatStore();
 
 const nowSession = computed(() => {
@@ -33,7 +36,9 @@ const selectedThirdID = ref(null); // 新增状态标志
 const selectSession = async (items) => {
   const now = Date.now();
   // 获取最后一条消息的时间戳
-  await changeSessionTable(items);
+  // await changeSessionTable(items);
+    items.unreadNum = 0;
+    updateSessionobj(items);
   if (now - lastSelectedTime.value > 300) {
     // 300ms 允许的点击间隔
     if (chatStore.lastSelectedThirdID !== items.thirdID) {

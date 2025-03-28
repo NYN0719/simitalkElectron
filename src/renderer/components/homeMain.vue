@@ -771,9 +771,10 @@ const handleDrop = async (event) => {
     // }
   }
 };
-const clearUnderNum = async() => {
+const clearUnderNum = () => {
   // 清除未读数
-  await changeSessionTable(nowSession.value);
+   nowSession.value.unreadNum = 0;
+   updateSessionobj(nowSession.value);
   // 清除@人标识
   chatStore.clearsessionCallIds(nowSession.value.thirdID);
 };

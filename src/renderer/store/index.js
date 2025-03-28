@@ -1,7 +1,16 @@
 // 将消息及文件等等存至本地json里 
 const { ipcRenderer } = window.electron
 function setState(newGlobal, attribute) {
-  ipcRenderer.send('update-state', newGlobal, attribute)
+  try {
+    // 如果是声音设置，确保是布尔值
+    if (attribute === 'notificationSound' && typeof newGlobal !== 'boolean') {
+      throw new Error('声音设置必须是布尔值')
+    }
+    ipcRenderer.send('update-state', newGlobal, attribute)
+  } catch (error) {
+    console.error('存储状态失败:', error)
+    throw error
+  }
 }
 
 async function setStateSync(newGlobal, attribute) {

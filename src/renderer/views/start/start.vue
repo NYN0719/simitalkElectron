@@ -156,6 +156,7 @@ const onLogin = async () => {
       const global = await getState();
       let newGlobal = Object.assign({}, global);
       newGlobal.token = loginObj.content.token;
+      newGlobal.notificationSound = newGlobal.notificationSound ?? 1;
       newGlobal.refreshToken = loginObj.content.refreshToken;
       newGlobal.userInfo = loginObj.content.data;
       setState(newGlobal, "state");
@@ -440,6 +441,7 @@ const handleUpdateLater = async () => {
 };
 
 // 修改 checkToken 方法
+// 修改 checkToken 方法
 const checkToken = async () => {
   const global = await getState();
   const apiIp = await getState("apiIp");
@@ -448,25 +450,37 @@ const checkToken = async () => {
   await checkSocket(socketIp);
   if (global) {
     console.log("start refreshToken");
-    const refreshTokenObj = await refreshToken();
-    console.log("refreshToken success type", refreshTokenObj.type);
-    if (refreshTokenObj.type === 1) {
-      // 免密登录成功，检查版本并决定是否进入应用
-      checkUpdates(async(canProceed) => {
-        if (canProceed) {
-          // 版本一致或检查失败，继续进入应用
-        await init(global.userInfo.id);
-        }
-        // 版本不一致，不进入应用，等待用户更新
-      });
-    } else if (refreshTokenObj.type === 0) {
-      setTimeout(() => {
+    try {
+      const refreshTokenObj = await refreshToken();
+      console.log("refreshToken success type", refreshTokenObj.type);
+      
+      // 添加对登录状态异常的处理
+      if (refreshTokenObj.forceLogout) {
+        // 清除本地存储的登录信息
+        setState({}, "state");
+        setState({}, "selectedfriend");
         showLogin.value = true;
-        // 显示登录界面，也检查更新但不阻止登录界面显示
+        // ElMessage.error("您的账号已在其他设备登录，如果不是您本人操作请及时修改密码！");
+        return;
+      }
+
+      if (refreshTokenObj.type === 1) {
+        checkUpdates(async(canProceed) => {
+          if (canProceed) {
+            await init(global.userInfo.id);
+          }
+        });
+      } else if (refreshTokenObj.type === 0) {
         setTimeout(() => {
-          checkUpdates();
-        }, 1000);
-      }, 800);
+          showLogin.value = true;
+          setTimeout(() => {
+            checkUpdates();
+          }, 1000);
+        }, 800);
+      }
+    } catch (error) {
+      console.error("Token 验证失败:", error);
+      showLogin.value = true;
     }
   } else {
     setTimeout(() => {

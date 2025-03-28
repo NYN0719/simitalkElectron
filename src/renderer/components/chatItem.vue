@@ -2715,13 +2715,14 @@ pre {
   white-space: nowrap; /* 不换行 */
   overflow: hidden; /* 隐藏超出部分 */
   text-overflow: ellipsis;
+  padding-bottom: 2px
 }
 
 .forward-content {
-  padding: 0px 0 12px;
+  // padding: 0px 0 12px;
   // max-height: 300px;
   overflow: hidden;
-  max-height: 78px;
+  // max-height: 80px;
 }
 
 .forward-item {
@@ -2746,6 +2747,7 @@ pre {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  padding-bottom: 2px;
   // color: #999;
 }
 
@@ -2765,7 +2767,7 @@ pre {
 }
 
 .forward-name {
-  // flex-shrink: 0;
+  flex: 1;
   line-height: 1.1;
 }
 .lineText {

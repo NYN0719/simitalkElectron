@@ -85,59 +85,50 @@ const cancle = async () => {
 // 点击复选框
 function checkChange(val, i) {
   if (val.checkBox) {
-    selectList.value.push(val);
+    // 检查是否已经存在于selectList中
+    const isExist = selectList.value.some(item => item.userId === val.userId);
+    if (!isExist) {
+      selectList.value.push(val);
+    }
   } else {
-    selectList.value.forEach((ele, index) => {
-      if (val.userId && val.userId == ele.userId) {
-        selectList.value.splice(index, 1);
-      }
-    });
+    const index = selectList.value.findIndex(item => item.userId === val.userId);
+    if (index !== -1) {
+      selectList.value.splice(index, 1);
+    }
   }
 }
-// 点击删除左侧取消选中并且右边删除
-function deleSelectFriend(data, i) {
-  // 提取 friendList 的数据
-  const friends = friendList.value;
-  // 遍历每个 friendList 项
-  friends.forEach((ele) => {
-    // 查找匹配的用户
-    const matchedFriend = ele.data.find(
-      (res) => data.checkBox && data.userId === res.userId
-    );
-    // 如果找到了匹配的用户
-    if (matchedFriend) {
-      matchedFriend.checkBox = false; // 取消选中
-    }
-  });
-  // 更新 selectList，移除对应的项
-  selectList.value = selectList.value.filter((_, index) => index !== i);
-}
+
 // 过滤好友列表
 const filteredList = computed(() => {
-  // 确保 searkey 已定义并且是字符串
-  const searchKeyLower = (searkey.value || "").toLowerCase(); // 将搜索关键字转换为小写
+  const searchKeyLower = (searkey.value || "").toLowerCase();
   const filterData = (data) => {
-    return data.filter((ele) => {
-      // 确保 markName 和 userNick 是字符串
-      const markName = ele.markName || ""; // 如果未定义则使用空字符串
-      const userMarkName = ele.userMarkName || ""; // 如果未定义则使用空字符串
-      const userNick = ele.userNick || ""; // 如果未定义则使用空字符串
-      return (
-        markName.toLowerCase().includes(searchKeyLower) ||
-        userMarkName.toLowerCase().includes(searchKeyLower) ||
-        userNick.toLowerCase().includes(searchKeyLower)
-      );
-    });
+    return data.map((ele) => {
+      // 创建一个新对象，避免直接修改原对象
+      const newEle = { ...ele };
+      // 设置选中状态
+      newEle.checkBox = selectList.value.some(selected => selected.userId === ele.userId);
+      
+      const markName = (ele.markName || "").toLowerCase();
+      const userMarkName = (ele.userMarkName || "").toLowerCase();
+      const userNick = (ele.userNick || "").toLowerCase();
+      
+      // 如果搜索关键字为空，或者匹配到搜索条件，则显示该项
+      if (searchKeyLower === "" ||
+          markName.includes(searchKeyLower) ||
+          userMarkName.includes(searchKeyLower) ||
+          userNick.includes(searchKeyLower)) {
+        return newEle;
+      }
+      return null;
+    }).filter(Boolean); // 过滤掉null值
   };
+  
   return friendList.value
-    .map((item) => {
-      const filteredData = filterData(item.data); // 过滤每个 item.data 中的元素
-      return {
-        ...item,
-        data: filteredData, // 更新 data 为过滤后的结果
-      };
-    })
-    .filter((item) => item.data.length > 0); // 只保留有匹配数据的项
+    .map((item) => ({
+      ...item,
+      data: filterData(item.data)
+    }))
+    .filter((item) => item.data.length > 0);
 });
 const selectListCopy = ref([]); // 拷贝一份选中列表
 // 添加群成员
@@ -238,7 +229,7 @@ const submit = async () => {
       }
     }
   }
-//  await getFriendListAndGroupList();
+ await getFriendListAndGroupList();
   const groupList = await getState("groupList") ||[];
   const nowGroup = groupList
     .flatMap((group) => group.data)
