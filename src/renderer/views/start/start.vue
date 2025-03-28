@@ -528,6 +528,7 @@ getVersion();
           v-model:visible="schemaPopoverData.defaultVisible2"
           :use-chinese="true"
           :sort="sort"
+          searchInputPlaceholder="输入国家/地区名称"
         >
           <div>
             <button
@@ -612,6 +613,7 @@ getVersion();
           v-model:visible="schemaPopoverData.defaultVisible2"
           :use-chinese="true"
           :sort="sort"
+          searchInputPlaceholder="输入国家/地区名称"
         >
           <button
             type="button"
@@ -733,6 +735,9 @@ getVersion();
   </div>
 </template>
 <style lang="less">
+.iti-flag{
+  display: none!important;
+}
 .accountNumber {
   padding-left: 64px !important;
 }

@@ -1705,9 +1705,10 @@ const processUserArray = (userArray) => {
                       class="forward-name"
                       v-if="msg.messageType == 0 || msg.messageType == 25"
                     >
-                      {{ msg.user.userNick || msg.user.name }}：<span>{{
-                        msg.text
-                      }}</span>
+                      <span class="user-name">{{
+                        msg.user.userNick || msg.user.name
+                      }}</span
+                      >：<span class="message-text">{{ msg.text }}</span>
                     </div>
                     <div class="forward-text" v-else>
                       {{ msg.user.userNick || msg.user.name }}：{{
@@ -2706,7 +2707,6 @@ pre {
   color: #b2b2b2;
   font-size: 14px;
   margin-top: 5px;
-  
 }
 
 .forward-title {
@@ -2715,20 +2715,22 @@ pre {
   white-space: nowrap; /* 不换行 */
   overflow: hidden; /* 隐藏超出部分 */
   text-overflow: ellipsis;
-  padding-bottom: 2px
+  padding-bottom: 2px;
 }
 
 .forward-content {
   // padding: 0px 0 12px;
   // max-height: 300px;
-  overflow: hidden;
+  // max-height: 80px;
+  // overflow: hidden;
   // max-height: 80px;
 }
 
 .forward-item {
   display: flex;
   align-items: flex-start;
-  // margin-bottom: 12px;
+  justify-content: center;
+  // margin-bottom: 10px;
 }
 
 .forward-item:last-child {
@@ -2767,8 +2769,24 @@ pre {
 }
 
 .forward-name {
-  flex: 1;
-  line-height: 1.1;
+  // display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  word-break: break-all;
+  padding-bottom: 2px;
+  line-height: 1;
+
+  
+  .user-name {
+    white-space: nowrap;
+    margin-right: 2px;
+  }
+  
+  .message-text {
+    flex: 1;
+    min-width: 0;
+    word-break: break-all;
+  }
 }
 .lineText {
   text-decoration: underline;
@@ -2808,5 +2826,4 @@ pre {
   padding: 10px;
   line-height: 1.4;
 }
-
 </style>

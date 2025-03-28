@@ -16,25 +16,33 @@ import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 const initFriendList = async () => {
   const fiendListObj = await getState("fiendList");
   if (fiendListObj && fiendListObj.length > 0) {
-    // 如果是群聊的状态下 通讯录好友有在群里的禁用
     if (props.thirdType == 1 && props.addFrientType == 0) {
       const mutualFriendIds = new Set(
         props.mutualFriend.map((mutualFriendItem) => mutualFriendItem.userId)
       );
       fiendListObj.forEach((ele) => {
-        ele.data = ele.data.map((item) => ({
-          ...item,
-          checkBox: mutualFriendIds.has(item.userId),
-          disAble: mutualFriendIds.has(item.userId),
-        }));
+        ele.data = ele.data.map((item) => {
+          const isInGroup = mutualFriendIds.has(item.userId);
+          // 如果是禁用状态，同时添加到选中列表
+          if (isInGroup) {
+            item.disAble = true;
+            selectList.value.push(item);
+          }
+          return {
+            ...item,
+            checkBox: isInGroup,
+            disAble: isInGroup,
+          };
+        });
       });
     } else {
-      // 私聊创建群聊
       fiendListObj.forEach((ele) => {
         ele.data.forEach((res) => {
           if (res.userId == props.nowSession.thirdID) {
             res.checkBox = true;
             res.disAble = true;
+            // 添加到选中列表
+            selectList.value.push(res);
           }
         });
       });
@@ -84,8 +92,21 @@ const cancle = async () => {
 };
 // 点击复选框
 function checkChange(val, i) {
-  if (val.checkBox) {
-    // 检查是否已经存在于selectList中
+  // 更新选中状态
+  val.checkBox = !val.checkBox;
+  const isSelected = val.checkBox;
+
+  // 在好友列表中同步更新状态
+  friendList.value.forEach(group => {
+    group.data.forEach(friend => {
+      if (friend.userId === val.userId) {
+        friend.checkBox = isSelected;
+      }
+    });
+  });
+
+  // 更新选中列表
+  if (isSelected) {
     const isExist = selectList.value.some(item => item.userId === val.userId);
     if (!isExist) {
       selectList.value.push(val);
@@ -97,30 +118,38 @@ function checkChange(val, i) {
     }
   }
 }
-
+const deleSelectFriend = (data, index) => {
+  // 从选中列表中移除
+  selectList.value.splice(index, 1);
+  // 更新好友列表中对应项的选中状态
+  friendList.value.forEach(group => {
+    group.data.forEach(friend => {
+      if (friend.userId === data.userId) {
+        friend.checkBox = false;
+      }
+    });
+  });
+};
 // 过滤好友列表
 const filteredList = computed(() => {
   const searchKeyLower = (searkey.value || "").toLowerCase();
   const filterData = (data) => {
     return data.map((ele) => {
-      // 创建一个新对象，避免直接修改原对象
-      const newEle = { ...ele };
-      // 设置选中状态
-      newEle.checkBox = selectList.value.some(selected => selected.userId === ele.userId);
-      
-      const markName = (ele.markName || "").toLowerCase();
-      const userMarkName = (ele.userMarkName || "").toLowerCase();
-      const userNick = (ele.userNick || "").toLowerCase();
-      
-      // 如果搜索关键字为空，或者匹配到搜索条件，则显示该项
-      if (searchKeyLower === "" ||
-          markName.includes(searchKeyLower) ||
-          userMarkName.includes(searchKeyLower) ||
-          userNick.includes(searchKeyLower)) {
-        return newEle;
+      // 保持原有对象的引用，只在需要时创建新对象
+      const isSelected = selectList.value.some(selected => selected.userId === ele.userId);
+      if (ele.checkBox !== isSelected) {
+        return { ...ele, checkBox: isSelected };
       }
-      return null;
-    }).filter(Boolean); // 过滤掉null值
+      return ele;
+    }).filter(item => {
+      if (searchKeyLower === "") return true;
+      const markName = (item.markName || "").toLowerCase();
+      const userMarkName = (item.userMarkName || "").toLowerCase();
+      const userNick = (item.userNick || "").toLowerCase();
+      return markName.includes(searchKeyLower) ||
+             userMarkName.includes(searchKeyLower) ||
+             userNick.includes(searchKeyLower);
+    });
   };
   
   return friendList.value
@@ -330,7 +359,7 @@ const sendMsg = async (obj) => {
               <span style="padding: 1px 0">{{
                 data.markName || data.userNick
               }}</span>
-              <div class="deleicon" @click="deleSelectFriend(data, i)">
+              <div class="deleicon" @click="deleSelectFriend(data, i)" v-if="!data.disAble">
                 <el-icon>
                   <CircleClose />
                 </el-icon>
