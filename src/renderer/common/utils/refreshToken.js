@@ -1,15 +1,19 @@
 import router from '@/router'
 import { setState, getState } from '@/store'
 import { useAsyncData } from '@/api'
+import judgeRefreshToken from './judgeToken'
 
 
 const refreshToken = async () => {
   try {
-    // await checkApi()
-    // await checkSocket()
-    //刷新访问token
     const global = await getState()
     let newGlobal = Object.assign({}, global)
+    
+    // 验证refreshToken的有效性
+    if (!newGlobal.refreshToken || judgeRefreshToken(newGlobal.refreshToken)) {
+      return { type: 0, msg: 'refresh token已失效或不存在' }
+    }
+
     const reData = {
       token: newGlobal.refreshToken,
     }

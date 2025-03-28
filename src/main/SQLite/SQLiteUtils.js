@@ -36,11 +36,16 @@ function initDB(event, userId) {
  * 没有返回值。
  */
 function closeDB() {
+  if (!db) {
+    console.log("No active database connection to close.");
+    return;
+  }
   db.close((err) => {
     if (err) {
       console.error("Failed to close database:", err.message);
     } else {
       console.log("Closed the SQLite database connection.");
+      db = undefined;
     }
   });
 }

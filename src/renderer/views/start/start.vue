@@ -448,7 +448,7 @@ const checkToken = async () => {
   const socketIp = await getState("socketIp");
   await checkApi(apiIp);
   await checkSocket(socketIp);
-  if (global) {
+  if (global && global.token && global.userInfo) {
     console.log("start refreshToken");
     try {
       const refreshTokenObj = await refreshToken();
