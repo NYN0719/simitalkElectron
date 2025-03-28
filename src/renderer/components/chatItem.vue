@@ -2727,7 +2727,7 @@ pre {
 }
 
 .forward-item {
-  display: flex;
+  // display: flex;
   align-items: flex-start;
   justify-content: center;
   // margin-bottom: 10px;
@@ -2775,17 +2775,22 @@ pre {
   word-break: break-all;
   padding-bottom: 2px;
   line-height: 1;
-
+  color: #B2B2B2;
+  font-size: 13px;
+  font-family: PingFang SC;
+  fonrt-weight: normal;
   
   .user-name {
     white-space: nowrap;
     margin-right: 2px;
+    display: inline;
   }
   
   .message-text {
     flex: 1;
     min-width: 0;
     word-break: break-all;
+    display: inline;
   }
 }
 .lineText {

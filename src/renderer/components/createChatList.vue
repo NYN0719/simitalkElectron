@@ -16,33 +16,25 @@ import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 const initFriendList = async () => {
   const fiendListObj = await getState("fiendList");
   if (fiendListObj && fiendListObj.length > 0) {
+    // 如果是群聊的状态下 通讯录好友有在群里的禁用
     if (props.thirdType == 1 && props.addFrientType == 0) {
       const mutualFriendIds = new Set(
         props.mutualFriend.map((mutualFriendItem) => mutualFriendItem.userId)
       );
       fiendListObj.forEach((ele) => {
-        ele.data = ele.data.map((item) => {
-          const isInGroup = mutualFriendIds.has(item.userId);
-          // 如果是禁用状态，同时添加到选中列表
-          if (isInGroup) {
-            item.disAble = true;
-            selectList.value.push(item);
-          }
-          return {
-            ...item,
-            checkBox: isInGroup,
-            disAble: isInGroup,
-          };
-        });
+        ele.data = ele.data.map((item) => ({
+          ...item,
+          checkBox: mutualFriendIds.has(item.userId),
+          disAble: mutualFriendIds.has(item.userId),
+        }));
       });
     } else {
+      // 私聊创建群聊
       fiendListObj.forEach((ele) => {
         ele.data.forEach((res) => {
           if (res.userId == props.nowSession.thirdID) {
             res.checkBox = true;
             res.disAble = true;
-            // 添加到选中列表
-            selectList.value.push(res);
           }
         });
       });
@@ -92,72 +84,72 @@ const cancle = async () => {
 };
 // 点击复选框
 function checkChange(val, i) {
-  // 更新选中状态
-  val.checkBox = !val.checkBox;
-  const isSelected = val.checkBox;
-
-  // 在好友列表中同步更新状态
-  friendList.value.forEach(group => {
-    group.data.forEach(friend => {
-      if (friend.userId === val.userId) {
-        friend.checkBox = isSelected;
+  if (val.checkBox) {
+    selectList.value.push(val);
+  } else {
+    selectList.value.forEach((ele, index) => {
+      if (val.userId && val.userId == ele.userId) {
+        selectList.value.splice(index, 1);
       }
     });
-  });
-
-  // 更新选中列表
-  if (isSelected) {
-    const isExist = selectList.value.some(item => item.userId === val.userId);
-    if (!isExist) {
-      selectList.value.push(val);
-    }
-  } else {
-    const index = selectList.value.findIndex(item => item.userId === val.userId);
-    if (index !== -1) {
-      selectList.value.splice(index, 1);
-    }
   }
 }
-const deleSelectFriend = (data, index) => {
-  // 从选中列表中移除
-  selectList.value.splice(index, 1);
-  // 更新好友列表中对应项的选中状态
-  friendList.value.forEach(group => {
-    group.data.forEach(friend => {
-      if (friend.userId === data.userId) {
-        friend.checkBox = false;
-      }
-    });
+// 点击删除左侧取消选中并且右边删除
+function deleSelectFriend(data, i) {
+  // 提取 friendList 的数据
+  const friends = friendList.value;
+  // 遍历每个 friendList 项
+  friends.forEach((ele) => {
+    // 查找匹配的用户
+    const matchedFriend = ele.data.find(
+      (res) => data.checkBox && data.userId === res.userId
+    );
+    // 如果找到了匹配的用户
+    if (matchedFriend) {
+      matchedFriend.checkBox = false; // 取消选中
+    }
   });
-};
+  // 更新 selectList，移除对应的项
+  selectList.value = selectList.value.filter((_, index) => index !== i);
+}
 // 过滤好友列表
 const filteredList = computed(() => {
-  const searchKeyLower = (searkey.value || "").toLowerCase();
+  // 确保 searkey 已定义并且是字符串
+  const searchKeyLower = (searkey.value || "").toLowerCase(); // 将搜索关键字转换为小写
   const filterData = (data) => {
-    return data.map((ele) => {
-      // 保持原有对象的引用，只在需要时创建新对象
-      const isSelected = selectList.value.some(selected => selected.userId === ele.userId);
-      if (ele.checkBox !== isSelected) {
-        return { ...ele, checkBox: isSelected };
-      }
-      return ele;
-    }).filter(item => {
-      if (searchKeyLower === "") return true;
-      const markName = (item.markName || "").toLowerCase();
-      const userMarkName = (item.userMarkName || "").toLowerCase();
-      const userNick = (item.userNick || "").toLowerCase();
-      return markName.includes(searchKeyLower) ||
-             userMarkName.includes(searchKeyLower) ||
-             userNick.includes(searchKeyLower);
-    });
+    return data
+      .map((ele) => {
+        // 从 selectList 中获取当前选中状态
+        const isSelected = selectList.value.some(
+          (selected) => selected.userId === ele.userId
+        );
+        // 返回新对象确保不修改原始数据
+        return {
+          ...ele,
+          checkBox: isSelected
+        };
+      })
+      .filter((item) => {
+        if (searchKeyLower === "") return true;
+        const markName = (item.markName || "").toLowerCase();
+        const userMarkName = (item.userMarkName || "").toLowerCase();
+        const userNick = (item.userNick || "").toLowerCase();
+        return (
+          markName.includes(searchKeyLower) ||
+          userMarkName.includes(searchKeyLower) ||
+          userNick.includes(searchKeyLower)
+        );
+      });
   };
-  
   return friendList.value
-    .map((item) => ({
-      ...item,
-      data: filterData(item.data)
-    }))
-    .filter((item) => item.data.length > 0);
+    .map((item) => {
+      const filteredData = filterData(item.data); // 过滤每个 item.data 中的元素
+      return {
+        ...item,
+        data: filteredData, // 更新 data 为过滤后的结果
+      };
+    })
+    .filter((item) => item.data.length > 0); // 只保留有匹配数据的项
 });
 const selectListCopy = ref([]); // 拷贝一份选中列表
 // 添加群成员
@@ -359,7 +351,7 @@ const sendMsg = async (obj) => {
               <span style="padding: 1px 0">{{
                 data.markName || data.userNick
               }}</span>
-              <div class="deleicon" @click="deleSelectFriend(data, i)" v-if="!data.disAble">
+              <div class="deleicon" @click="deleSelectFriend(data, i)">
                 <el-icon>
                   <CircleClose />
                 </el-icon>
