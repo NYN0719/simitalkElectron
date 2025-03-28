@@ -34,6 +34,7 @@ const lastSelectedTime = ref(0);
 const selectedThirdID = ref(null); // 新增状态标志
 
 const selectSession = async (items) => {
+  chatStore.setQuoteContent({});
   const now = Date.now();
   // 获取最后一条消息的时间戳
   // await changeSessionTable(items);

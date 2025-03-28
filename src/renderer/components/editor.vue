@@ -624,7 +624,7 @@ watch(
 watch(
   () => nowSession.value,
   async (newText, oldValue) => {
-    chatStore.setQuoteContent({});
+    // chatStore.setQuoteContent({});
     if (newText.thirdType == 1 && !chatStore.nowGroup?.id) {
       props.groupDetail.groupType = false;
     }
