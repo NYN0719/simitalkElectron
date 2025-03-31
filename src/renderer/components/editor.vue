@@ -385,7 +385,6 @@ const sendContent = async (nowSession) => {
         // 对于图片，使用 innerHTML
         const imageContent = editor.value.innerHTML; // 获取图片的HTML内容
         const saveData = await saveImageByBase64(imageContent);
-        console.log(JSON.stringify(saveData), "saveDataImg111111");
         if (saveData.success) {
           const sendData = {
             messageType: 1,
@@ -426,7 +425,6 @@ const sendContent = async (nowSession) => {
                 imageSuffix: userUploadIOSFileObj.content.fileSuffix,
               },
             };
-            console.log(JSON.stringify(sendData), "sendData1111111111");
             sendMessage(sendData);
           } else {
             console.log("图片上传失败");
