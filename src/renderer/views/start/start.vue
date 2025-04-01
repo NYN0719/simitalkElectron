@@ -320,13 +320,15 @@ async function checkApi(url) {
       setState(import.meta.env.VITE_API_URL, "apiIp");
       return;
     }
+    const currentUrl =  apiIpList[apiApIndex] || url;
     await axios({
       method: "get",
       url: "/v1/base/check",
-      baseURL: url || apiIpList[apiApIndex],
+      baseURL: currentUrl,
     });
-    //将 url 存入本地存储 state
-    setState(apiIpList[apiApIndex], "apiIp");
+    // 记录成功的域名
+    // setState(currentUrl, "apiIp");
+    localStorage.setItem('lastSuccessApiUrl', currentUrl);
   } catch (error) {
     console.log("error", error);
     if (navigator.onLine) {
@@ -349,30 +351,41 @@ async function checkSocket(url) {
     setState(import.meta.env.VITE_SOCKET_URL, "socketIp");
     return;
   }
-  if (socketIplist[socketIpIndex]) {
+
+  let maxRetries = socketIplist.length;
+  let currentRetry = 0;
+
+  while (currentRetry < maxRetries) {
     try {
-      console.log("socketIplist[socketIpIndex]", socketIplist[socketIpIndex]);
+      const currentUrl = url || socketIplist[socketIpIndex];
+      console.log("尝试连接Socket域名:", currentUrl);
       await axios({
         method: "get",
         url: "/base/check",
-        baseURL: url || socketIplist[socketIpIndex],
+        baseURL: currentUrl,
       });
-      setState(socketIplist[socketIpIndex], "socketIp");
-      //将 url 存入本地存储
+      // 连接成功，保存当前域名
+      setState(currentUrl, "socketIp");
+      localStorage.setItem('lastSuccessSocketUrl', currentUrl);
+      console.log("Socket域名连接成功:", socketIplist[socketIpIndex]);
+      return true;
     } catch (error) {
-      if (navigator.onLine) {
-        console.log("error", "域名异常");
-        if (socketIplist[socketIpIndex]) {
-          socketIpIndex = socketIpIndex + 1;
-          await checkSocket();
-        } else {
-          throw new Error("没有可用ip");
-        }
-      } else {
-        console.log("error", "网络异常");
+      if (!navigator.onLine) {
+        console.error("网络连接异常");
+        throw new Error("网络连接异常，请检查网络设置");
+      }
+
+      console.warn(`Socket域名 ${socketIplist[socketIpIndex]} 连接失败，尝试下一个域名`);
+      socketIpIndex = (socketIpIndex + 1) % socketIplist.length;
+      currentRetry++;
+
+      if (currentRetry === maxRetries) {
+        console.error("所有Socket域名均不可用");
+        throw new Error("无法连接到服务器，请稍后重试");
       }
     }
   }
+  return false;
 }
 const updateNotificationRef = ref(null);
 // 修改 checkUpdates 方法，添加回调函数参数
@@ -444,10 +457,52 @@ const handleUpdateLater = async () => {
 // 修改 checkToken 方法
 const checkToken = async () => {
   const global = await getState();
-  const apiIp = await getState("apiIp");
-  const socketIp = await getState("socketIp");
-  await checkApi(apiIp);
-  await checkSocket(socketIp);
+  const apiIp = await getState("apiIp") || localStorage.getItem('lastSuccessApiUrl');
+  const socketIp = await getState("socketIp") || localStorage.getItem('lastSuccessSocketUrl');
+  
+  // 添加重试逻辑
+  let retryCount = 0;
+  const maxRetries = 3;
+  
+  async function tryCheckApi() {
+    try {
+      await checkApi(apiIp);
+      return true;
+    } catch (error) {
+      console.error('API检查失败:', error);
+      if (retryCount < maxRetries) {
+        retryCount++;
+        console.log(`尝试切换到下一个API域名，第${retryCount}次重试`);
+        return tryCheckApi();
+      }
+      return false;
+    }
+  }
+
+  async function tryCheckSocket() {
+    try {
+      await checkSocket(socketIp);
+      return true;
+    } catch (error) {
+      console.error('Socket检查失败:', error);
+      if (retryCount < maxRetries) {
+        retryCount++;
+        console.log(`尝试切换到下一个Socket域名，第${retryCount}次重试`);
+        return tryCheckSocket();
+      }
+      return false;
+    }
+  }
+
+  const apiCheckResult = await tryCheckApi();
+  retryCount = 0; // 重置重试计数
+  const socketCheckResult = await tryCheckSocket();
+
+  if (!apiCheckResult || !socketCheckResult) {
+    ElMessage.error('所有可用域名检查失败，请检查网络连接');
+    showLogin.value = true;
+    return;
+  }
   if (global && global.token && global.userInfo) {
     console.log("start refreshToken");
     try {

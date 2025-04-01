@@ -2719,17 +2719,16 @@ pre {
 }
 
 .forward-content {
-  // padding: 0px 0 12px;
-  // max-height: 300px;
-  // max-height: 80px;
-  // overflow: hidden;
-  // max-height: 80px;
+  max-height: 105px;
+  overflow: hidden;
+  padding-bottom: 5px;
 }
 
 .forward-item {
   // display: flex;
   align-items: flex-start;
   justify-content: center;
+  // overflow: hidden;
   // margin-bottom: 10px;
 }
 
@@ -2737,20 +2736,15 @@ pre {
   margin-bottom: 0;
 }
 
-// .forward-avatar {
-//   width: 32px;
-//   height: 32px;
-//   border-radius: 50%;
-//   margin-right: 8px;
-// }
-
 .forward-text {
   flex: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   padding-bottom: 2px;
-  // color: #999;
+  color: #B2B2B2;
+  font-size: 13px;
+  line-height: 1.2;
 }
 
 .forward-info {
@@ -2758,10 +2752,7 @@ pre {
   align-items: center;
   width: 100%;
   color: #b2b2b2;
-  margin: 4px 0;
-  font-size: 14px;
   white-space: wrap;
-  // color: #999;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2; /* 限制文本显示为2行 */
@@ -2769,17 +2760,15 @@ pre {
 }
 
 .forward-name {
-  // display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   word-break: break-all;
-  padding-bottom: 2px;
-  line-height: 1;
+  padding: 1px 0;
+  line-height: 1.3;
   color: #B2B2B2;
   font-size: 13px;
   font-family: PingFang SC;
-  fonrt-weight: normal;
-  
+  font-weight: normal;
   .user-name {
     white-space: nowrap;
     margin-right: 2px;
@@ -2791,6 +2780,7 @@ pre {
     min-width: 0;
     word-break: break-all;
     display: inline;
+    overflow: hidden;
   }
 }
 .lineText {

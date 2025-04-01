@@ -8,9 +8,7 @@ import playvoice from "@/components/playvoice.vue";
 import SessionAvatar from "@/components/SessionAvatar.vue";
 import { getFriendListAndGroupList } from "@/common/utils/init";
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from "vue";
-import {
-  updateSessionobj,
-} from "@/common/utils/ipcRendererEvents.js";
+import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 const chatStore = useChatStore();
 
 const nowSession = computed(() => {
@@ -38,8 +36,6 @@ const selectSession = async (items) => {
   const now = Date.now();
   // 获取最后一条消息的时间戳
   // await changeSessionTable(items);
-    items.unreadNum = 0;
-    updateSessionobj(items);
   if (now - lastSelectedTime.value > 300) {
     // 300ms 允许的点击间隔
     if (chatStore.lastSelectedThirdID !== items.thirdID) {
@@ -56,16 +52,17 @@ const selectSession = async (items) => {
           chatStore.setNowGroup(nowGroup);
         }
       }
-      
+
       // 先获取消息列表，然后再清除未读消息
-      emit("getList");
       try {
         await chatStore.getChaList({ thirdID: items.thirdID, isFirst: true });
+        // 消息列表加载完成后，清除未读消息数
+        items.unreadNum = 0;
+        updateSessionobj(items);
+        emit("getList");
+        chatStore.clearsessionCallIds(items.thirdID);
       } catch (err) {
         console.error("获取消息列表失败:", err);
-      } finally {
-        // 无论成功还是失败，都清除未读消息 清除@ren
-        chatStore.clearsessionCallIds(items.thirdID);
       }
 
       // 添加滚动到选中会话的逻辑
@@ -73,9 +70,10 @@ const selectSession = async (items) => {
         scrollToSelectedSession(items.thirdID);
       });
     } else {
-      // 即使是同一个会话，也尝试清除未读消息
+      // 即使是同一个会话，也尝试@人清除未读消息
       chatStore.clearsessionCallIds(items.thirdID);
-      
+      items.unreadNum = 0;
+      updateSessionobj(items);
     }
   }
 };
@@ -116,11 +114,12 @@ const handleSearch = (e) => {
   // 获取选择的文本范围
   const start = e.target.selectionStart;
   const end = e.target.selectionEnd;
-  
+
   // 如果有选中的文本，保留非选中部分
   if (start !== end) {
     const currentValue = searchText.value;
-    const newValue = currentValue.substring(0, start) + e.data + currentValue.substring(end);
+    const newValue =
+      currentValue.substring(0, start) + e.data + currentValue.substring(end);
     searchText.value = newValue;
   }
 };
@@ -145,7 +144,7 @@ onUnmounted(() => {
       v-model="searchText"
       class="sidebar-top-search"
       placeholder="搜索"
-       @input="handleSearch"
+      @input="handleSearch"
     >
       <template #prefix>
         <el-icon class="el-input__icon"><search /></el-icon>

@@ -1,8 +1,7 @@
 <template>
   <!-- 合并转发视频消息 -->
   <div class="textMsg">
-    暂不支持的消息类型
-    <!-- <img :src="`file://${msg.videoImageLocalUrl}`" alt="" class="textMsgImg" />
+    <img :src="`file://${msg.videoImageLocalUrl}`" alt="" class="textMsgImg" />
     <div class="playClass" v-if="msg.fileState == 1"></div>
     <el-progress
       type="circle"
@@ -37,7 +36,7 @@
           /></el-icon>
         </div>
       </template>
-    </el-progress> -->
+    </el-progress>
   </div>
 </template>
 <script setup>
@@ -123,14 +122,12 @@ const pauseFile = (msg) => {
 <style scoped lang="less">
 .textMsg {
   position: relative;
-  display: inline-block;
   margin-top: 10px;
-  // width: 110px;
-  // height: 180px;
-  // background: #dbdbdb;
-  // display: flex;
-  // align-items: center;
-  // justify-content: center;
+  width: 110px;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-bottom: 10px;
 }
 
