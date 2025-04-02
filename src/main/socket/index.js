@@ -28,23 +28,25 @@ function isWebSocketConnected() {
 	return ws && ws.readyState === ws.OPEN
 }
 
-function refreshToken(time) {
-	setTimeout(() => {
-		// console.log('ws', ws)
-		console.log('ws.readyState', ws.readyState);
+async function refreshToken(time) {
+	try {
+		await new Promise(resolve => setTimeout(resolve, time));
 		if (!ws || (ws?.readyState !== 1 && ws?.readyState !== 0)) {
-			sendRefreshToken({}).then((res) => {
-				if (res.type == 2) {
-					refreshToken(1000)
-				} else {
-					const headers = getHeader({})
-					createWebSocket('', { headers })
-				}
-
-			})
+			const res = await sendRefreshToken({});
+			if (res.type === 2) {
+				await refreshToken(1000);
+			} else {
+				const headers = getHeader({});
+				createWebSocket('', { headers });
+				// 重置重连计数
+				reconnectAttempts = 0;
+			}
 		}
-
-	}, time)
+	} catch (error) {
+		console.error('Token refresh failed:', error);
+		// 如果刷新token失败，增加重试间隔
+		await refreshToken(Math.min(time * 2, 30000));
+	}
 }
 
 let reconnectAttempts = 0;
@@ -97,7 +99,8 @@ function createWebSocket(event, config) {
 		console.error(`WebSocket error (time: ${new Date().toLocaleString()}) :`, error);
 		if (error.message.includes('401')) {
 			console.error('Unauthorized access: 401 error');
-			refreshToken(1000);
+			// 立即尝试刷新token
+			refreshToken(0);
 		} else {
 			attemptReconnect();
 		}
