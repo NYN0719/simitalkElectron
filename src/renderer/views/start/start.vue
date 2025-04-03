@@ -936,7 +936,7 @@ getVersion();
           ><span>·</span><span>·</span><span>·</span></span
         >
       </div>
-      <p class="version">私米 {{ version }}</p>
+      <p class="version">私米 {{ version }}beta1</p>
       <p class="viewLog" @click="viewClick()">查看日志</p>
     </div>
     <UpdateNotification

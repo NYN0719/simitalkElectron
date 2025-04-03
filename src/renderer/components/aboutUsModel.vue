@@ -119,7 +119,7 @@ const checkUpdates = ()=>{
         <div class="versionMsg">
           <p class="versionMsg-title">私米</p>
           <p class="versionMsg-version">
-            V{{ version }}
+            V{{ version }}beta1
             <span v-if="nodeEnvTitle"> {{ nodeEnvTitle }}</span>
           </p>
         </div>
@@ -171,7 +171,7 @@ const checkUpdates = ()=>{
       </div>
       <div class="userSystemClass">
         <div class="userSystemClass-title">当前App版本:</div>
-        <div class="userSystemClass-msg">V{{ version }}</div>
+        <div class="userSystemClass-msg">V{{ version }}beta1</div>
       </div>
       <div class="userSystemClass">
         <div class="userSystemClass-title">网络信息:</div>
