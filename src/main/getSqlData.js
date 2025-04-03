@@ -10,7 +10,7 @@ import { getSessionByThirIdFromTable } from "./SQLite/sessionSQLiteManager";
 import { insertOrReplaceGroupUserToTable } from "./SQLite/groupUserManager";
 import { getState, store } from "./ele-store";
 import { getGroupUserAll } from "./ipcMain/ipcMainGroupUser";
-import { notifyRenderer } from './ipcMain/ipcMainEvents';
+import { notifyRenderer } from "./ipcMain/ipcMainEvents";
 import {
   fileSliceUploaderMap,
   fileSliceDownloaderMap,
@@ -100,7 +100,6 @@ export async function modifyChatItem(item, nowSession) {
     item.avatar = fiendInfo.userHeadUrl;
     item.nickName = fiendInfo.userNick ? fiendInfo.userNick : "";
     item.markName = fiendInfo.markName ? fiendInfo.markName : "";
-
     if (calculateEffectiveLength(item.nickName) > 20) {
       item.nickName = truncateToValidLength(item.nickName, 20) + "...";
     }
@@ -128,7 +127,9 @@ export async function modifyChatItem(item, nowSession) {
       console.error("JSON parse error for item:", item, error);
     }
   }
-
+  if (item.msgType == 1 && !item.localUrl) {
+    item.msgState = 3;
+  }
   // 处理 msgType 为 25 的消息 如果是引用本人消息的话 处理引用的名字
   if (item.msgType === 25) {
     let msgContent;
@@ -243,7 +244,7 @@ async function modifyGroupItem(item, nowSession) {
   } else {
     // 设置初始值保证界面渲染
     item.avatar = item.userHeadUrl;
-    item.nickName =item.userNick;
+    item.nickName = item.userNick;
 
     // 异步获取用户信息
     queueMicrotask(async () => {
@@ -257,13 +258,15 @@ async function modifyGroupItem(item, nowSession) {
           avatar: friend.userHeadUrl,
           markName: friend.markName,
           userNick: friend.userNick,
-          nickName: friend.markName
+          nickName: friend.markName,
         });
       } else if (!userInfoCache.has(item.senderID)) {
-        const info = await useAsyncData("userUserInfo", { userId: item.senderID })
-          .then(res => res.resultCode === 200 ? res.content.data : null)
+        const info = await useAsyncData("userUserInfo", {
+          userId: item.senderID,
+        })
+          .then((res) => (res.resultCode === 200 ? res.content.data : null))
           .catch(() => null);
-        
+
         if (info) userInfoCache.set(item.senderID, info);
       }
 
@@ -273,18 +276,18 @@ async function modifyGroupItem(item, nowSession) {
           avatar: cachedInfo.userHeadUrl,
           userName: cachedInfo.userName,
           userNick: cachedInfo.userNick,
-          nickName: cachedInfo.userNick
+          nickName: cachedInfo.userNick,
         });
       }
 
       // 触发界面更新
-      notifyRenderer('updateChatItem', {
+      notifyRenderer("updateChatItem", {
         thirdID: nowSession.thirdID,
         clientMsgID: item.clientMsgID,
         updates: {
           avatar: item.avatar,
-          nickName: item.nickName
-        }
+          nickName: item.nickName,
+        },
       });
     });
   }
@@ -317,8 +320,6 @@ async function modifyGroupItem(item, nowSession) {
   }
   await commonModifyItem(item, nowSession);
 }
-
-
 
 export const getGroupChat = async (
   event,

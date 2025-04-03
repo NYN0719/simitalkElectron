@@ -10,7 +10,12 @@ function downloadImage(msgItem, isHistory, msgData) {
   fileSliceDownloader.downloadFile().then((res) => {
     const msgContentString = msgData.msgContent
     const msgContent = JSON.parse(msgContentString)
-    msgContent.localUrl = res
+    if(!res){
+      msgItem.msgState = 3
+      msgContent.msgState = 3
+    }else{
+      msgContent.localUrl = res
+    }
     msgData.msgContent = JSON.stringify(msgContent)
     if (msgItem.chartType === 0) {
       updateDataChat({ thirdID: msgItem.clientTableId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
@@ -35,11 +40,8 @@ function downloadImage(msgItem, isHistory, msgData) {
 async function handleImageMessage(msgItem, isHistory) {
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
-
-
   // 下载图片
   let localUrl = ''
-
   if (msgItem.chartType === 0) {
     const msgData = {
       clientMsgID: msgItem.messageBody.clientMessageId,
