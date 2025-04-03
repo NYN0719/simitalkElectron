@@ -20,7 +20,7 @@ function initDB(event, userId) {
     if (err) {
       console.error("Failed to create/open database:", err.message);
     } else {
-      console.log("Connected to the SQLite database:", dbPath);
+      // console.log("Connected to the SQLite database:", dbPath);
       //创建数据库成功后 创建必要表
       //会话表
       createSessionTable();

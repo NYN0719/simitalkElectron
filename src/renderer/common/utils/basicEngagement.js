@@ -1,18 +1,26 @@
 import AgoraRTC from "agora-rtc-sdk-ng";
 
 //定义 App ID 和 Token
-let rtc = {
-  // For the local audio and video tracks.
-  localAudioTrack: null,
-  localVideoTrack: null,
-  client: null,
-};
-// 初始化引擎
-rtc.client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
-// 设置日志级别
-AgoraRTC.setLogLevel(4);
+let rtc = null;
+
+// 延迟初始化引擎
+function initRtcEngine() {
+  if (!rtc) {
+    rtc = {
+      localAudioTrack: null,
+      localVideoTrack: null,
+      client: null,
+    };
+    rtc.client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+    // 设置日志级别为ERROR，减少不必要的日志输出
+    AgoraRTC.setLogLevel(3);
+  }
+  return rtc;
+}
+
 //加入频道并发布音视频轨道
 async function initAgora(data) {
+  rtc = initRtcEngine();
   let options = {
     appId: "b0305ae82c354906a13ba3f4c71873e8",
     ...data
@@ -34,64 +42,54 @@ async function initAgora(data) {
   localPlayerContainer.style.height = "480px";
   document.body.append(localPlayerContainer);
   // Play the local video track.
-  // Pass the DIV container and the SDK dynamically creates a player in the container for playing the local video track.
   rtc.localVideoTrack.play(localPlayerContainer);
   console.log("publish success!");
+
+  // 订阅远端用户事件
+  subscribeToRemoteUsers();
 };
 
 //订阅并播放远端音视频轨道
-// Listen for the "user-published" event, from which you can get an AgoraRTCRemoteUser object.
-rtc.client.on("user-published", async (user, mediaType) => {
-  // Subscribe to the remote user when the SDK triggers the "user-published" event
-  await rtc.client.subscribe(user, mediaType);
-  console.log("subscribe success");
+function subscribeToRemoteUsers() {
+  rtc.client.on("user-published", async (user, mediaType) => {
+    await rtc.client.subscribe(user, mediaType);
+    console.log("subscribe success");
 
-  // If the remote user publishes a video track.
-  if (mediaType === "video") {
-      // Get the RemoteVideoTrack object in the AgoraRTCRemoteUser object.
+    if (mediaType === "video") {
       const remoteVideoTrack = user.videoTrack;
-      // Dynamically create a container in the form of a DIV element for playing the remote video track.
       const remotePlayerContainer = document.createElement("div");
-      // Specify the ID of the DIV container. You can use the uid of the remote user.
       remotePlayerContainer.id = user.uid.toString();
       remotePlayerContainer.textContent = "Remote user " + user.uid.toString();
       remotePlayerContainer.style.width = "640px";
       remotePlayerContainer.style.height = "480px";
       document.body.append(remotePlayerContainer);
-
-      // Play the remote video track.
-      // Pass the DIV container and the SDK dynamically creates a player in the container for playing the remote video track.
       remoteVideoTrack.play(remotePlayerContainer);
-  }
+    }
 
-  // If the remote user publishes an audio track.
-  if (mediaType === "audio") {
-      // Get the RemoteAudioTrack object in the AgoraRTCRemoteUser object.
+    if (mediaType === "audio") {
       const remoteAudioTrack = user.audioTrack;
-      // Play the remote audio track. No need to pass any DOM element.
       remoteAudioTrack.play();
-  }
-
-  // Listen for the "user-unpublished" event
-  rtc.client.on("user-unpublished", user => {
-      // Get the dynamically created DIV container.
-      const remotePlayerContainer = document.getElementById(user.uid);
-      // Destroy the container.
-      remotePlayerContainer.remove();
+    }
   });
-});
+
+  rtc.client.on("user-unpublished", user => {
+    const remotePlayerContainer = document.getElementById(user.uid);
+    remotePlayerContainer?.remove();
+  });
+}
 
 //离开频道
 async function leaveChannel() {
+  if (!rtc) return;
   // Destroy the local audio and video tracks.
-  rtc.localAudioTrack.close();
-  rtc.localVideoTrack.close();
+  rtc.localAudioTrack?.close();
+  rtc.localVideoTrack?.close();
   rtc.client.remoteUsers.forEach(user => {
-      // Destroy the dynamically created DIV containers.
-      const playerContainer = document.getElementById(user.uid);
-      playerContainer && playerContainer.remove();
+    const playerContainer = document.getElementById(user.uid);
+    playerContainer?.remove();
   });
   await rtc.client.leave();
+  rtc = null;
 };
 
-export { initAgora,leaveChannel }
+export { initAgora, leaveChannel }

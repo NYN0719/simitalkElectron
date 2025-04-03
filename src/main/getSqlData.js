@@ -11,12 +11,14 @@ import { insertOrReplaceGroupUserToTable } from "./SQLite/groupUserManager";
 import { getState, store } from "./ele-store";
 import { getGroupUserAll } from "./ipcMain/ipcMainGroupUser";
 import { notifyRenderer } from "./ipcMain/ipcMainEvents";
+
 import {
   fileSliceUploaderMap,
   fileSliceDownloaderMap,
 } from "./ipcMain/ipcMainFile";
 import { getDataFromTable } from "./utils/index";
 import { useAsyncData } from "./http/index";
+import FileDownloader from '../main/file/fileDown'
 // 计算一个文字等于两个字符
 const calculateEffectiveLength = (str) => {
   str = str ? str : "";
@@ -129,6 +131,13 @@ export async function modifyChatItem(item, nowSession) {
   }
   if (item.msgType == 1 && !item.localUrl) {
     item.msgState = 3;
+  }
+  if (item.msgType == 13 && !item.videoImageLocalUrl) {
+    const fileSliceDownloader = new FileDownloader({ fileName:item.fileName, fileUrl: item.fileURL })
+		fileSliceDownloader.downloadFile().then((res) => {
+
+      item.videoImageLocalUrl = res;
+		})
   }
   // 处理 msgType 为 25 的消息 如果是引用本人消息的话 处理引用的名字
   if (item.msgType === 25) {

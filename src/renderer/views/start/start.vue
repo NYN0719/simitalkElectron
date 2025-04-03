@@ -396,6 +396,7 @@ async function checkApi(url) {
       localStorage.setItem('apiDomainCheckResults', JSON.stringify(
         domainCheckResults.sort((a, b) => a.responseTime - b.responseTime)
       ));
+      console.log(`选择使用最优域名: ${bestUrl}, 响应时间: ${bestResponseTime}ms`);
       setState(bestUrl, "apiIp");
     } else {
       throw new Error("没有可用的API域名");
@@ -417,7 +418,7 @@ async function checkSocket(url) {
   }
   if (socketIplist[socketIpIndex]) {
     try {
-      console.log("socketIplist[socketIpIndex]", socketIplist[socketIpIndex]);
+      // console.log("socketIplist[socketIpIndex]", socketIplist[socketIpIndex]);
       await axios({
         method: "get",
         url: "/base/check",
