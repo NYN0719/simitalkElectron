@@ -345,7 +345,8 @@ async function checkApi(url) {
         setState(urlToCheck, "apiIp");
         return;
       } catch (error) {
-        console.warn(`上次成功的域名 ${urlToCheck} 检测失败，开始检测其他域名`);
+        // console.warn(`域名 检测失败，尝试切换到其他域名`);
+        // console.warn(`上次成功的域名 ${urlToCheck} 检测失败，开始检测其他域名`);
       }
     }
 
@@ -409,104 +410,136 @@ async function checkApi(url) {
 }
 
 async function checkSocket(url) {
-  try {
-    if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
-      // 开发环境直接使用配置的Socket地址
-      setState(import.meta.env.VITE_SOCKET_URL, "socketIp");
-      return true;
-    }
-
-    // 如果提供了URL，优先使用本地存储的最优URL
-    const lastResponseTime = parseInt(localStorage.getItem('lastSocketResponseTime') || '0');
-    const urlToCheck = getState("socketIp") || url;
-    
-    if (urlToCheck!='ws://111.193.48.174:8198') {
-      try {
-        const startTime = Date.now();
-        await axios({
-          method: "get",
-          url: "/base/check",
-          baseURL: urlToCheck,
-          timeout: 5000
-        });
-        const responseTime = Date.now() - startTime;
-
-        // 如果响应时间比上次记录的时间慢50%以上，尝试检测其他域名
-        if (lastResponseTime > 0 && responseTime > lastResponseTime * 1.5) {
-          console.warn(`当前Socket域名 ${urlToCheck} 响应时间显著增加，尝试切换到其他域名`);
-          throw new Error('响应时间显著增加');
-        }
-
-        localStorage.setItem('lastSocketResponseTime', responseTime.toString());
-        setState(urlToCheck, "socketIp");
-        return true;
-      } catch (error) {
-        console.warn(`上次成功的Socket域名 ${urlToCheck} 检测失败，开始检测其他域名`);
-      }
-    }
-
-    // 测试所有域名的响应时间
-    let bestUrl = null;
-    let bestResponseTime = Infinity;
-    const domainCheckResults = [];
-
-    const checkPromises = socketIplist.map(async (domain) => {
-      try {
-        const startTime = Date.now();
-        await axios({
-          method: "get",
-          url: "/base/check",
-          baseURL: domain,
-          timeout: 5000
-        });
-        const responseTime = Date.now() - startTime;
-        return { domain, responseTime, success: true };
-      } catch (error) {
-        return { domain, success: false };
-      }
-    });
-
-    // 并行检测所有域名
-    const results = await Promise.all(checkPromises);
-    console.log('域名检测结果:');
-    results.forEach(result => {
-      if (result.success) {
-        console.log(`域名: ${result.domain}, 响应时间: ${result.responseTime}ms`);
-        domainCheckResults.push({
-          url: result.domain,
-          responseTime: result.responseTime
-        });
-
-        if (result.responseTime < bestResponseTime) {
-          bestResponseTime = result.responseTime;
-          bestUrl = result.domain;
+  if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
+    // 开发环境直接使用配置的Socket地址
+    setState(import.meta.env.VITE_SOCKET_URL, "socketIp");
+    return;
+  }
+  if (socketIplist[socketIpIndex]) {
+    try {
+      console.log("socketIplist[socketIpIndex]", socketIplist[socketIpIndex]);
+      await axios({
+        method: "get",
+        url: "/base/check",
+        baseURL: url || socketIplist[socketIpIndex],
+      });
+      setState(socketIplist[socketIpIndex], "socketIp");
+      //将 url 存入本地存储
+    } catch (error) {
+      if (navigator.onLine) {
+        console.log("error", "域名异常");
+        if (socketIplist[socketIpIndex]) {
+          socketIpIndex = socketIpIndex + 1;
+          await checkSocket();
+        } else {
+          throw new Error("没有可用ip");
         }
       } else {
-        console.warn(`Socket域名 ${result.domain} 不可用`);
+        console.log("error", "网络异常");
       }
-    });
-
-    if (bestUrl) {
-      // 存储最优域名和响应时间
-      localStorage.setItem('lastSocketResponseTime', bestResponseTime.toString());
-      // 存储所有可用域名的检测结果，按响应时间排序
-      localStorage.setItem('socketDomainCheckResults', JSON.stringify(
-        domainCheckResults.sort((a, b) => a.responseTime - b.responseTime)
-      ));
-      setState(bestUrl, "socketIp");
-      return true;
-    } else {
-      throw new Error("没有可用的Socket域名");
     }
-  } catch (error) {
-    console.error("Socket域名检测失败:", error);
-    if (!navigator.onLine) {
-      throw new Error("网络连接异常，请检查网络设置");
-    }
-    throw new Error("无法连接到服务器，请稍后重试");
   }
-  return false;
 }
+
+// async function checkSocket(url) {
+//   try {
+//     if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
+//       // 开发环境直接使用配置的Socket地址
+//       setState(import.meta.env.VITE_SOCKET_URL, "socketIp");
+//       return true;
+//     }
+
+//     // 如果提供了URL，优先使用本地存储的最优URL
+//     const lastResponseTime = parseInt(localStorage.getItem('lastSocketResponseTime') || '0');
+//     const urlToCheck = getState("socketIp") || url;
+    
+//     if (urlToCheck!='ws://111.193.48.174:8198') {
+//       try {
+//         const startTime = Date.now();
+//         await axios({
+//           method: "get",
+//           url: "/base/check",
+//           baseURL: urlToCheck,
+//           timeout: 5000
+//         });
+//         const responseTime = Date.now() - startTime;
+
+//         // 如果响应时间比上次记录的时间慢50%以上，尝试检测其他域名
+//         if (lastResponseTime > 0 && responseTime > lastResponseTime * 1.5) {
+//           console.warn(`当前Socket域名 ${urlToCheck} 响应时间显著增加，尝试切换到其他域名`);
+//           throw new Error('响应时间显著增加');
+//         }
+
+//         localStorage.setItem('lastSocketResponseTime', responseTime.toString());
+//         setState(urlToCheck, "socketIp");
+//         return true;
+//       } catch (error) {
+//         // console.warn(`上次成功的Socket域名 ${urlToCheck} 检测失败，开始检测其他域名`);
+//       }
+//     }
+
+//     // 测试所有域名的响应时间
+//     let bestUrl = null;
+//     let bestResponseTime = Infinity;
+//     const domainCheckResults = [];
+
+//     const checkPromises = socketIplist.map(async (domain) => {
+//       try {
+//         const startTime = Date.now();
+//         await axios({
+//           method: "get",
+//           url: "/base/check",
+//           baseURL: domain,
+//           timeout: 5000
+//         });
+//         const responseTime = Date.now() - startTime;
+//         return { domain, responseTime, success: true };
+//       } catch (error) {
+//         return { domain, success: false };
+//       }
+//     });
+
+//     // 并行检测所有域名
+//     const results = await Promise.all(checkPromises);
+//     console.log('域名检测结果:');
+//     results.forEach(result => {
+//       if (result.success) {
+//         console.log(`域名: ${result.domain}, 响应时间: ${result.responseTime}ms`);
+//         domainCheckResults.push({
+//           url: result.domain,
+//           responseTime: result.responseTime
+//         });
+
+//         if (result.responseTime < bestResponseTime) {
+//           bestResponseTime = result.responseTime;
+//           bestUrl = result.domain;
+//         }
+//       } else {
+//         console.warn(`Socket域名 ${result.domain} 不可用`);
+//       }
+//     });
+
+//     if (bestUrl) {
+//       // 存储最优域名和响应时间
+//       localStorage.setItem('lastSocketResponseTime', bestResponseTime.toString());
+//       // 存储所有可用域名的检测结果，按响应时间排序
+//       localStorage.setItem('socketDomainCheckResults', JSON.stringify(
+//         domainCheckResults.sort((a, b) => a.responseTime - b.responseTime)
+//       ));
+//       setState(bestUrl, "socketIp");
+//       return true;
+//     } else {
+//       throw new Error("没有可用的Socket域名");
+//     }
+//   } catch (error) {
+//     console.error("Socket域名检测失败:", error);
+//     if (!navigator.onLine) {
+//       throw new Error("网络连接异常，请检查网络设置");
+//     }
+//     throw new Error("无法连接到服务器，请稍后重试");
+//   }
+//   return false;
+// }
 const updateNotificationRef = ref(null);
 // 修改 checkUpdates 方法，添加回调函数参数
 // 在 checkUpdates 方法中添加一个变量来跟踪是否需要等待更新
