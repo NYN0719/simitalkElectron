@@ -129,16 +129,19 @@ export async function modifyChatItem(item, nowSession) {
       console.error("JSON parse error for item:", item, error);
     }
   }
-  if (item.msgType == 1 && !item.localUrl) {
+  if (item.msgType == 1 && !item.localUrl && item.msgBelong ==1) {
     item.msgState = 3;
   }
-  if (item.msgType == 13 && !item.videoImageLocalUrl) {
-    const fileSliceDownloader = new FileDownloader({ fileName:item.fileName, fileUrl: item.fileURL })
-		fileSliceDownloader.downloadFile().then((res) => {
+  // if (item.msgType == 13 && !item.videoImageUrl) {
+  //   const fileSliceDownloader = new FileDownloader({ fileName:item.fileName, fileUrl: item.fileURL })
+	// 	fileSliceDownloader.downloadFile().then((res) => {
+  //     item.videoImageUrl = res;
+  //     const content = JSON.parse(item.msgContent);
+  //     content.videoImageUrl = res;
+  //     item.msgContent = JSON.stringify(content);
+	// 	})
 
-      item.videoImageLocalUrl = res;
-		})
-  }
+  // }
   // 处理 msgType 为 25 的消息 如果是引用本人消息的话 处理引用的名字
   if (item.msgType === 25) {
     let msgContent;
@@ -326,6 +329,9 @@ async function modifyGroupItem(item, nowSession) {
     } catch (error) {
       console.log("JSON parse error for item:", item, error);
     }
+  }
+  if (item.msgType == 1 && !item.localUrl && item.msgBelong ==1) {
+    item.msgState = 3;
   }
   await commonModifyItem(item, nowSession);
 }

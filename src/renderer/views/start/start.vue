@@ -236,6 +236,7 @@ const onSignup = async () => {
       const global = await getState();
       let newGlobal = Object.assign({}, global);
       newGlobal.token = registerObj.content.token;
+      newGlobal.notificationSound = newGlobal.notificationSound ? 1 : 0;
       newGlobal.refreshToken = registerObj.content.refreshToken;
       newGlobal.userInfo = registerObj.content.data;
       setState(newGlobal, "state");
@@ -320,93 +321,26 @@ async function checkApi(url) {
       setState(import.meta.env.VITE_API_URL, "apiIp");
       return;
     }
-
-    // 如果提供了URL，优先使用本地存储的最优URL
-    const lastResponseTime = parseInt(localStorage.getItem('lastApiResponseTime') || '0');
-    const urlToCheck = getState("apiIp") || url ;
-
-    if (urlToCheck!='http://111.193.48.174:8199') {
-      try {
-        const startTime = Date.now();
-        await axios({
-          method: "get",
-          url: "/v1/base/check",
-          baseURL: urlToCheck,
-          timeout: 5000 // 设置超时时间为5秒
-        });
-        const responseTime = Date.now() - startTime;
-        
-        // 如果响应时间比上次记录的时间慢50%以上，尝试检测其他域名
-        if (lastResponseTime > 0 && responseTime > lastResponseTime * 1.5) {
-          console.warn(`当前域名 ${urlToCheck} 响应时间显著增加，尝试切换到其他域名`);
-          throw new Error('响应时间显著增加');
-        }
-        localStorage.setItem('lastApiResponseTime', responseTime.toString());
-        setState(urlToCheck, "apiIp");
-        return;
-      } catch (error) {
-        // console.warn(`域名 检测失败，尝试切换到其他域名`);
-        // console.warn(`上次成功的域名 ${urlToCheck} 检测失败，开始检测其他域名`);
-      }
-    }
-
-    // 测试所有域名的响应时间
-    let bestUrl = null;
-    let bestResponseTime = Infinity;
-    const domainCheckResults = [];
-    const checkPromises = apiIpList.map(async (domain) => {
-      try {
-        const startTime = Date.now();
-        await axios({
-          method: "get",
-          url: "/v1/base/check",
-          baseURL: domain,
-          timeout: 5000
-        });
-        const responseTime = Date.now() - startTime;
-        return { domain, responseTime, success: true };
-      } catch (error) {
-        return { domain, success: false };
-      }
+    await axios({
+      method: "get",
+      url: "/v1/base/check",
+      baseURL: url || apiIpList[apiApIndex],
     });
-
-    // 并行检测所有域名
-    const results = await Promise.all(checkPromises);
-    console.log('域名检测结果:');
-    results.forEach(result => {
-      if (result.success) {
-        console.log(`域名: ${result.domain}, 响应时间: ${result.responseTime}ms`);
-        domainCheckResults.push({
-          url: result.domain,
-          responseTime: result.responseTime
-        });
-        if (result.responseTime < bestResponseTime) {
-          bestResponseTime = result.responseTime;
-          bestUrl = result.domain;
-        }
-      } else {
-        console.warn(`域名 ${result.domain} 不可用`);
-      }
-    });
-
-    if (bestUrl) {
-      // 存储最优域名和响应时间
-      localStorage.setItem('lastApiResponseTime', bestResponseTime.toString());
-      // 存储所有可用域名的检测结果，按响应时间排序
-      localStorage.setItem('apiDomainCheckResults', JSON.stringify(
-        domainCheckResults.sort((a, b) => a.responseTime - b.responseTime)
-      ));
-      console.log(`选择使用最优域名: ${bestUrl}, 响应时间: ${bestResponseTime}ms`);
-      setState(bestUrl, "apiIp");
-    } else {
-      throw new Error("没有可用的API域名");
-    }
+    //将 url 存入本地存储 state
+    setState(apiIpList[apiApIndex], "apiIp");
   } catch (error) {
-    console.error("API域名检测失败:", error);
-    if (!navigator.onLine) {
-      throw new Error("网络连接异常，请检查网络设置");
+    console.log("error", error);
+    if (navigator.onLine) {
+      console.log(apiIpList[apiApIndex]);
+      if (apiIpList[apiApIndex]) {
+        apiApIndex = apiApIndex + 1;
+        await checkApi();
+      } else {
+        throw new Error("没有可用ip");
+      }
+    } else {
+      throw new Error("网络不可以用");
     }
-    throw new Error("无法连接到服务器，请稍后重试");
   }
 }
 
@@ -416,131 +350,52 @@ async function checkSocket(url) {
     setState(import.meta.env.VITE_SOCKET_URL, "socketIp");
     return;
   }
-  if (socketIplist[socketIpIndex]) {
+
+  let bestDomain = null;
+  let bestResponseTime = Infinity;
+  console.log("开始检测所有Socket域名的网络延迟...");
+
+  for (let i = 0; i < socketIplist.length; i++) {
+    const domain = socketIplist[i];
     try {
-      // console.log("socketIplist[socketIpIndex]", socketIplist[socketIpIndex]);
+      console.log(
+        `正在检测Socket域名[${i + 1}/${socketIplist.length}]:`,
+        domain
+      );
+      const startTime = Date.now();
       await axios({
         method: "get",
         url: "/base/check",
-        baseURL: url || socketIplist[socketIpIndex],
+        baseURL: domain,
+        timeout: 5000, // 设置超时时间为5秒
       });
-      setState(socketIplist[socketIpIndex], "socketIp");
-      //将 url 存入本地存储
-    } catch (error) {
-      if (navigator.onLine) {
-        console.log("error", "域名异常");
-        if (socketIplist[socketIpIndex]) {
-          socketIpIndex = socketIpIndex + 1;
-          await checkSocket();
-        } else {
-          throw new Error("没有可用ip");
-        }
-      } else {
-        console.log("error", "网络异常");
+      const responseTime = Date.now() - startTime;
+      console.log(`域名 ${domain} 响应时间: ${responseTime}ms`);
+
+      if (responseTime < bestResponseTime) {
+        bestResponseTime = responseTime;
+        bestDomain = domain;
       }
+    } catch (error) {
+      console.log(`域名 ${domain} 检测失败:`, error.message);
+    }
+  }
+
+  if (bestDomain) {
+    console.log(
+      `找到最优Socket域名: ${bestDomain}, 响应时间: ${bestResponseTime}ms`
+    );
+    setState(bestDomain, "socketIp");
+    return true;
+  } else {
+    if (!navigator.onLine) {
+      console.log("error", "网络异常");
+      throw new Error("网络不可用");
+    } else {
+      throw new Error("没有可用的Socket域名");
     }
   }
 }
-
-// async function checkSocket(url) {
-//   try {
-//     if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
-//       // 开发环境直接使用配置的Socket地址
-//       setState(import.meta.env.VITE_SOCKET_URL, "socketIp");
-//       return true;
-//     }
-
-//     // 如果提供了URL，优先使用本地存储的最优URL
-//     const lastResponseTime = parseInt(localStorage.getItem('lastSocketResponseTime') || '0');
-//     const urlToCheck = getState("socketIp") || url;
-    
-//     if (urlToCheck!='ws://111.193.48.174:8198') {
-//       try {
-//         const startTime = Date.now();
-//         await axios({
-//           method: "get",
-//           url: "/base/check",
-//           baseURL: urlToCheck,
-//           timeout: 5000
-//         });
-//         const responseTime = Date.now() - startTime;
-
-//         // 如果响应时间比上次记录的时间慢50%以上，尝试检测其他域名
-//         if (lastResponseTime > 0 && responseTime > lastResponseTime * 1.5) {
-//           console.warn(`当前Socket域名 ${urlToCheck} 响应时间显著增加，尝试切换到其他域名`);
-//           throw new Error('响应时间显著增加');
-//         }
-
-//         localStorage.setItem('lastSocketResponseTime', responseTime.toString());
-//         setState(urlToCheck, "socketIp");
-//         return true;
-//       } catch (error) {
-//         // console.warn(`上次成功的Socket域名 ${urlToCheck} 检测失败，开始检测其他域名`);
-//       }
-//     }
-
-//     // 测试所有域名的响应时间
-//     let bestUrl = null;
-//     let bestResponseTime = Infinity;
-//     const domainCheckResults = [];
-
-//     const checkPromises = socketIplist.map(async (domain) => {
-//       try {
-//         const startTime = Date.now();
-//         await axios({
-//           method: "get",
-//           url: "/base/check",
-//           baseURL: domain,
-//           timeout: 5000
-//         });
-//         const responseTime = Date.now() - startTime;
-//         return { domain, responseTime, success: true };
-//       } catch (error) {
-//         return { domain, success: false };
-//       }
-//     });
-
-//     // 并行检测所有域名
-//     const results = await Promise.all(checkPromises);
-//     console.log('域名检测结果:');
-//     results.forEach(result => {
-//       if (result.success) {
-//         console.log(`域名: ${result.domain}, 响应时间: ${result.responseTime}ms`);
-//         domainCheckResults.push({
-//           url: result.domain,
-//           responseTime: result.responseTime
-//         });
-
-//         if (result.responseTime < bestResponseTime) {
-//           bestResponseTime = result.responseTime;
-//           bestUrl = result.domain;
-//         }
-//       } else {
-//         console.warn(`Socket域名 ${result.domain} 不可用`);
-//       }
-//     });
-
-//     if (bestUrl) {
-//       // 存储最优域名和响应时间
-//       localStorage.setItem('lastSocketResponseTime', bestResponseTime.toString());
-//       // 存储所有可用域名的检测结果，按响应时间排序
-//       localStorage.setItem('socketDomainCheckResults', JSON.stringify(
-//         domainCheckResults.sort((a, b) => a.responseTime - b.responseTime)
-//       ));
-//       setState(bestUrl, "socketIp");
-//       return true;
-//     } else {
-//       throw new Error("没有可用的Socket域名");
-//     }
-//   } catch (error) {
-//     console.error("Socket域名检测失败:", error);
-//     if (!navigator.onLine) {
-//       throw new Error("网络连接异常，请检查网络设置");
-//     }
-//     throw new Error("无法连接到服务器，请稍后重试");
-//   }
-//   return false;
-// }
 const updateNotificationRef = ref(null);
 // 修改 checkUpdates 方法，添加回调函数参数
 // 在 checkUpdates 方法中添加一个变量来跟踪是否需要等待更新
@@ -597,74 +452,37 @@ const checkUpdates = (callback) => {
 // 修改 handleUpdateLater 方法
 const handleUpdateLater = async () => {
   // 如果有等待的回调，执行它
-    needUpdate.value = false;
-    const global = await getState(); // 获取全局状态
-    if (global && global.userInfo) {
-      console.log("稍后更新，继续进入应用");
-      await init(global.userInfo.id);
-      // 保存当前登录环境
-    } else {
-      console.warn("无法获取用户信息，无法初始化应用");
-    }
+  needUpdate.value = false;
+  const global = await getState(); // 获取全局状态
+  if (global && global.userInfo) {
+    console.log("稍后更新，继续进入应用");
+    await init(global.userInfo.id);
+  } else {
+    console.warn("无法获取用户信息，无法初始化应用");
+  }
 };
 
 // 修改 checkToken 方法
 const checkToken = async () => {
   const global = await getState();
   const apiIp = await getState("apiIp");
+  if (import.meta.env.VITE_API_URL == "http://111.193.48.174:8199") {
+    console.log("我是测试环境");
+    setState("ws://111.193.48.174:8198", "socketIp");
+  } else {
+    console.log("我是生产");
+    setState("wss://imsk.simitalk.com", "socketIp");
+  }
   const socketIp = await getState("socketIp");
-
-  // 检查环境是否改变
-  const currentEnv = import.meta.env.VITE_API_URL;
-  
-  // 添加重试逻辑
-  let retryCount = 0;
-  const maxRetries = 3;
-  
-  async function tryCheckApi() {
-    try {
-      await checkApi(apiIp);
-      return true;
-    } catch (error) {
-      console.error('API检查失败:', error);
-      if (retryCount < maxRetries) {
-        retryCount++;
-        console.log(`尝试切换到下一个API域名，第${retryCount}次重试`);
-        return tryCheckApi();
-      }
-      return false;
-    }
-  }
-
-  async function tryCheckSocket() {
-    try {
-      await checkSocket(socketIp);
-      return true;
-    } catch (error) {
-      console.error('Socket检查失败:', error);
-      if (retryCount < maxRetries) {
-        retryCount++;
-        console.log(`尝试切换到下一个Socket域名，第${retryCount}次重试`);
-        return tryCheckSocket();
-      }
-      return false;
-    }
-  }
-
-  const apiCheckResult = await tryCheckApi();
-  retryCount = 0; // 重置重试计数
-  const socketCheckResult = await tryCheckSocket();
-
-  if (!apiCheckResult || !socketCheckResult) {
-    ElMessage.error('所有可用域名检查失败，请检查网络连接');
-    showLogin.value = true;
-    return;
-  }
+  console.log("当前的socket", socketIp);
+  await checkApi(apiIp);
+  // await checkSocket();
   if (global && global.token && global.userInfo) {
     console.log("start refreshToken");
     try {
       const refreshTokenObj = await refreshToken();
       console.log("refreshToken success type", refreshTokenObj.type);
+
       // 添加对登录状态异常的处理
       if (refreshTokenObj.forceLogout) {
         // 清除本地存储的登录信息
@@ -676,7 +494,7 @@ const checkToken = async () => {
       }
 
       if (refreshTokenObj.type === 1) {
-        checkUpdates(async(canProceed) => {
+        checkUpdates(async (canProceed) => {
           if (canProceed) {
             await init(global.userInfo.id);
           }
@@ -684,9 +502,9 @@ const checkToken = async () => {
       } else if (refreshTokenObj.type === 0) {
         setTimeout(() => {
           showLogin.value = true;
-          // setTimeout(() => {
-          //   checkUpdates();
-          // }, 1000);
+          setTimeout(() => {
+            checkUpdates();
+          }, 1000);
         }, 800);
       }
     } catch (error) {
@@ -936,7 +754,7 @@ getVersion();
           ><span>·</span><span>·</span><span>·</span></span
         >
       </div>
-      <p class="version">私米 {{ version }}beta1</p>
+      <p class="version">私米 {{ version }}Beta2</p>
       <p class="viewLog" @click="viewClick()">查看日志</p>
     </div>
     <UpdateNotification
@@ -946,8 +764,8 @@ getVersion();
   </div>
 </template>
 <style lang="less">
-.iti-flag{
-  display: none!important;
+.iti-flag {
+  display: none !important;
 }
 .accountNumber {
   padding-left: 64px !important;
