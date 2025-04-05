@@ -157,6 +157,7 @@ const onLogin = async () => {
       let newGlobal = Object.assign({}, global);
       newGlobal.token = loginObj.content.token;
       newGlobal.notificationSound = newGlobal.notificationSound ?? 1;
+      console.log("newGlobal", newGlobal);
       newGlobal.refreshToken = loginObj.content.refreshToken;
       newGlobal.userInfo = loginObj.content.data;
       setState(newGlobal, "state");
@@ -327,6 +328,7 @@ async function checkApi(url) {
     });
     //将 url 存入本地存储 state
     setState(apiIpList[apiApIndex], "apiIp");
+    console.log("当前api地址", apiIpList[apiApIndex]);
   } catch (error) {
     console.log("error", error);
     if (navigator.onLine) {
@@ -342,12 +344,10 @@ async function checkApi(url) {
     }
   }
 }
-
 async function checkSocket(url) {
   if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
     // 开发环境直接使用配置的Socket地址
     setState(import.meta.env.VITE_SOCKET_URL, "socketIp");
-    return;
   }
   if (socketIplist[socketIpIndex]) {
     try {
@@ -357,7 +357,10 @@ async function checkSocket(url) {
         url: "/base/check",
         baseURL: url || socketIplist[socketIpIndex],
       });
-      setState(socketIplist[socketIpIndex], "socketIp");
+      const wsUrl = socketIplist[socketIpIndex].replace("https://", "wss://");
+      await setState(wsUrl, "socketIp");
+      const savedSocketIp = await getState("socketIp");
+      console.log("保存的socketIp地址:", savedSocketIp);
       //将 url 存入本地存储
     } catch (error) {
       if (navigator.onLine) {
@@ -430,30 +433,62 @@ const checkUpdates = (callback) => {
 // 修改 handleUpdateLater 方法
 const handleUpdateLater = async () => {
   // 如果有等待的回调，执行它
-    needUpdate.value = false;
-    const global = await getState(); // 获取全局状态
-    if (global && global.userInfo) {
-      console.log("稍后更新，继续进入应用");
-      await init(global.userInfo.id);
-    } else {
-      console.warn("无法获取用户信息，无法初始化应用");
-    }
+  needUpdate.value = false;
+  const global = await getState(); // 获取全局状态
+  if (global && global.userInfo) {
+    console.log("稍后更新，继续进入应用");
+    await init(global.userInfo.id);
+  } else {
+    console.warn("无法获取用户信息，无法初始化应用");
+  }
 };
-
-// 修改 checkToken 方法
 // 修改 checkToken 方法
 const checkToken = async () => {
+  setState("https://111222.com", "apiIp");
+  setState("www.aaa.com:8080", "socketIp");
   const global = await getState();
   const apiIp = await getState("apiIp");
-  const socketIp = await getState("socketIp");
+  const socketIpValue = await getState("socketIp");
+  console.log("当前ip日志", apiIp);
+  console.log("当前sockIp", socketIpValue);
+  if (!socketIpValue) {
+    socketIpValue = "wss://imsk1.simitalk.com";
+    setState(socketIpValue, "socketIp");
+  }
+  if (!apiIp) {
+    apiIp = "https://imapi1.simitalk.com";
+    setState(apiIp, "apiIp");
+  }
+  const socketIp = socketIpValue
+    ? (() => {
+        // 如果已经包含协议头，直接替换
+        if (socketIpValue.startsWith("https://")) {
+          return socketIpValue.replace("https://", "wss://");
+        }
+        // 如果已经包含协议头，直接替换
+        if (socketIpValue.startsWith("http://")) {
+          return socketIpValue.replace("http://", "ws://");
+        }
+        // 如果没有协议头，判断是否包含端口号
+        const hasPort = socketIpValue.includes(":");
+        // 判断是否为IP地址
+        // 缺少www.aaa.com:8080 场景
+        const isIpAddress =
+          hasPort &&
+          !isNaN(parseInt(socketIpValue.split(":")[0].split(".").join("")));
+        // 对于IP地址或没有协议头的域名，默认使用ws://
+        return isIpAddress ? `ws://${socketIpValue}` : `wss://${socketIpValue}`;
+      })()
+    : "";
+
   await checkApi(apiIp);
   await checkSocket(socketIp);
   if (global && global.token && global.userInfo) {
     console.log("start refreshToken");
     try {
       const refreshTokenObj = await refreshToken();
-      console.log("refreshToken success type", refreshTokenObj.type);
-      
+      console.log("refreshToken success type进入页面", refreshTokenObj.type);
+
       // 添加对登录状态异常的处理
       if (refreshTokenObj.forceLogout) {
         // 清除本地存储的登录信息
@@ -465,7 +500,7 @@ const checkToken = async () => {
       }
 
       if (refreshTokenObj.type === 1) {
-        checkUpdates(async(canProceed) => {
+        checkUpdates(async (canProceed) => {
           if (canProceed) {
             await init(global.userInfo.id);
           }
@@ -718,14 +753,13 @@ getVersion();
         </div>
       </template>
     </el-dialog>
-
     <div class="footer">
       <div class="dataLoading" v-if="!showLogin">
         加载中<span class="loading-dots"
           ><span>·</span><span>·</span><span>·</span></span
         >
       </div>
-      <p class="version">私米 {{ version }}</p>
+      <p class="version">私米 {{ version }}Beta2</p>
       <p class="viewLog" @click="viewClick()">查看日志</p>
     </div>
     <UpdateNotification
@@ -735,8 +769,8 @@ getVersion();
   </div>
 </template>
 <style lang="less">
-.iti-flag{
-  display: none!important;
+.iti-flag {
+  display: none !important;
 }
 .accountNumber {
   padding-left: 64px !important;
