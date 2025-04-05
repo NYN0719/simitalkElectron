@@ -157,7 +157,6 @@ const onLogin = async () => {
       let newGlobal = Object.assign({}, global);
       newGlobal.token = loginObj.content.token;
       newGlobal.notificationSound = newGlobal.notificationSound ?? 1;
-      console.log("newGlobal", newGlobal);
       newGlobal.refreshToken = loginObj.content.refreshToken;
       newGlobal.userInfo = loginObj.content.data;
       setState(newGlobal, "state");
@@ -351,7 +350,6 @@ async function checkSocket(url) {
   }
   if (socketIplist[socketIpIndex]) {
     try {
-      console.log("socketIplist[socketIpIndex]", socketIplist[socketIpIndex]);
       await axios({
         method: "get",
         url: "/base/check",
@@ -444,13 +442,9 @@ const handleUpdateLater = async () => {
 };
 // 修改 checkToken 方法
 const checkToken = async () => {
-  setState("https://111222.com", "apiIp");
-  setState("www.aaa.com:8080", "socketIp");
   const global = await getState();
   const apiIp = await getState("apiIp");
   const socketIpValue = await getState("socketIp");
-  console.log("当前ip日志", apiIp);
-  console.log("当前sockIp", socketIpValue);
   if (!socketIpValue) {
     socketIpValue = "wss://imsk1.simitalk.com";
     setState(socketIpValue, "socketIp");
