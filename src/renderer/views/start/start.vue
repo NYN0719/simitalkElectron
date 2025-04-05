@@ -351,41 +351,41 @@ async function checkSocket(url) {
     return;
   }
 
-  let bestDomain = null;
-  let bestResponseTime = Infinity;
-  console.log("开始检测所有Socket域名的网络延迟...");
-
-  for (let i = 0; i < socketIplist.length; i++) {
-    const domain = socketIplist[i];
-    try {
-      console.log(
-        `正在检测Socket域名[${i + 1}/${socketIplist.length}]:`,
-        domain
-      );
-      const startTime = Date.now();
-      await axios({
-        method: "get",
-        url: "/base/check",
-        baseURL: domain,
-        timeout: 5000, // 设置超时时间为5秒
-      });
-      const responseTime = Date.now() - startTime;
-      console.log(`域名 ${domain} 响应时间: ${responseTime}ms`);
-
-      if (responseTime < bestResponseTime) {
-        bestResponseTime = responseTime;
-        bestDomain = domain;
+  // 并行检测所有Socket域名
+  const domainChecks = socketIplist.map(domain => {
+    return new Promise(async (resolve) => {
+      try {
+        const startTime = Date.now();
+        await axios({
+          method: "get",
+          url: "/base/check",
+          baseURL: domain,
+          timeout: 5000, // 设置超时时间为5秒
+        });
+        const responseTime = Date.now() - startTime;
+        console.log(`域名 ${domain} 响应时间: ${responseTime}ms`);
+        resolve({ domain, responseTime, success: true });
+      } catch (error) {
+        console.log(`域名 ${domain} 检测失败:`, error.message);
+        resolve({ domain, responseTime: Infinity, success: false });
       }
-    } catch (error) {
-      console.log(`域名 ${domain} 检测失败:`, error.message);
-    }
-  }
+    });
+  });
 
-  if (bestDomain) {
+  const results = await Promise.all(domainChecks);
+  const successfulDomains = results.filter(result => result.success);
+
+  if (successfulDomains.length > 0) {
+    const bestDomain = successfulDomains.reduce((best, current) => {
+      return current.responseTime < best.responseTime ? current : best;
+    }, successfulDomains[0]);
+
     console.log(
-      `找到最优Socket域名: ${bestDomain}, 响应时间: ${bestResponseTime}ms`
+      `找到最优Socket域名: ${bestDomain.domain}, 响应时间: ${bestDomain.responseTime}ms`
     );
-    setState(bestDomain, "socketIp");
+    // 将https协议替换为wss协议
+    const wssDomain = bestDomain.domain.replace('https://', 'wss://');
+    setState(wssDomain, "socketIp");
     return true;
   } else {
     if (!navigator.onLine) {
@@ -423,7 +423,6 @@ const checkUpdates = (callback) => {
 
         // 标记需要更新
         needUpdate.value = true;
-
         // 确保 UpdateNotification 组件显示
         if (updateNotificationRef.value) {
           updateNotificationRef.value.checkForUpdate();
@@ -461,60 +460,58 @@ const handleUpdateLater = async () => {
     console.warn("无法获取用户信息，无法初始化应用");
   }
 };
-
 // 修改 checkToken 方法
 const checkToken = async () => {
-  const global = await getState();
-  const apiIp = await getState("apiIp");
-  if (import.meta.env.VITE_API_URL == "http://111.193.48.174:8199") {
-    console.log("我是测试环境");
-    setState("ws://111.193.48.174:8198", "socketIp");
-  } else {
-    console.log("我是生产");
-    setState("wss://imsk.simitalk.com", "socketIp");
+  if(import.meta.env.VITE_API_URL === 'http://111.193.48.174:8199') {
+    // 开发环境直接使用配置的API地址    
+    setState(import.meta.env.VITE_SOCKET_URL, "socketIp");
   }
-  const socketIp = await getState("socketIp");
-  console.log("当前的socket", socketIp);
-  await checkApi(apiIp);
-  // await checkSocket();
-  if (global && global.token && global.userInfo) {
-    console.log("start refreshToken");
-    try {
-      const refreshTokenObj = await refreshToken();
-      console.log("refreshToken success type", refreshTokenObj.type);
+  try {
+    // 并行执行所有初始化任务
+    const [global, apiIp,socketIp] = await Promise.all([
+      getState(),
+      getState("apiIp"),
+      getState("socketIp")
+    ]);
 
-      // 添加对登录状态异常的处理
-      if (refreshTokenObj.forceLogout) {
-        // 清除本地存储的登录信息
-        setState({}, "state");
-        setState({}, "selectedfriend");
-        showLogin.value = true;
-        // ElMessage.error("您的账号已在其他设备登录，如果不是您本人操作请及时修改密码！");
-        return;
-      }
+    // 创建所有并行任务
+    const tasks = [
+      checkApi(apiIp),
+      checkSocket(socketIp),
+      global && global.token && global.userInfo ? refreshToken() : Promise.resolve({ type: 0 })
+    ];
 
-      if (refreshTokenObj.type === 1) {
-        checkUpdates(async (canProceed) => {
-          if (canProceed) {
-            await init(global.userInfo.id);
-          }
-        });
-      } else if (refreshTokenObj.type === 0) {
-        setTimeout(() => {
-          showLogin.value = true;
-          setTimeout(() => {
-            checkUpdates();
-          }, 1000);
-        }, 800);
-      }
-    } catch (error) {
-      console.error("Token 验证失败:", error);
+    console.log("开始并行执行API检查、Socket检查和Token刷新");
+    const [, , refreshTokenObj] = await Promise.all(tasks);
+
+    console.log("refreshToken success type", refreshTokenObj.type);
+
+    // 处理强制登出情况
+    if (refreshTokenObj.forceLogout) {
+      setState({}, "state");
+      setState({}, "selectedfriend");
       showLogin.value = true;
+      return;
     }
-  } else {
-    setTimeout(() => {
-      showLogin.value = true;
-    }, 800);
+
+    // 处理token刷新结果
+    if (refreshTokenObj.type === 1) {
+      checkUpdates(async (canProceed) => {
+        if (canProceed && global?.userInfo?.id) {
+          await init(global.userInfo.id);
+        }
+      });
+    } else {
+      setTimeout(() => {
+        showLogin.value = true;
+        setTimeout(() => {
+          checkUpdates();
+        }, 1000);
+      }, 800);
+    }
+  } catch (error) {
+    console.error("检查环境或Token验证失败:", error);
+    showLogin.value = true;
   }
 };
 checkToken();
@@ -754,6 +751,7 @@ getVersion();
           ><span>·</span><span>·</span><span>·</span></span
         >
       </div>
+      <p class="version" style="margin-top: 10px;" @click="switch">切换</p>
       <p class="version">私米 {{ version }}Beta2</p>
       <p class="viewLog" @click="viewClick()">查看日志</p>
     </div>
