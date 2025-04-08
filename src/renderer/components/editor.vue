@@ -987,6 +987,8 @@ const getFileTypeIcon = (fileName) => {
 //   updateSessionobj(nowSession.value)
 //   chatStore.clearsessionCallIds(nowSession.value.thirdID);
 // }
+// 判断是否是Mac
+const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
 </script>
 <template>
   <div class="editor" :style="{ height: `${sidebarHeight}px` }">
@@ -1005,6 +1007,7 @@ const getFileTypeIcon = (fileName) => {
             src="../assets/images/svg/jq.svg"
             alt="截图(ctrl+shift+a)"
             @click="screenshots"
+            :title="isMac ? '截图(Command+Shift+A)' : '截图(Ctrl+Shift+A)'"
           />
         </div>
         <!-- <div class="tool-right">

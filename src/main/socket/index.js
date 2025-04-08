@@ -31,10 +31,13 @@ function isWebSocketConnected() {
 async function refreshToken(time) {
 	try {
 		await new Promise(resolve => setTimeout(resolve, time));
-		if (!ws || (ws?.readyState !== 1 && ws?.readyState !== 0)) {
+		// 检查WebSocket状态，包括未连接和正在连接中的状态
+		if (!ws || ![WebSocket.OPEN, WebSocket.CONNECTING].includes(ws?.readyState)) {
+			console.log(`Attempting to refresh token... (time: ${new Date().toLocaleString()})`);
 			const res = await sendRefreshToken({});
 			if (res.type === 2) {
-				await refreshToken(1000);
+				console.log('Token refresh returned type 2, retrying...');
+				await refreshToken(Math.min(time + 1000, 5000));
 			} else {
 				const headers = getHeader({});
 				createWebSocket('', { headers });
@@ -44,8 +47,10 @@ async function refreshToken(time) {
 		}
 	} catch (error) {
 		console.error('Token refresh failed:', error);
-		// 如果刷新token失败，增加重试间隔
-		await refreshToken(Math.min(time * 2, 30000));
+		// 如果刷新token失败，使用指数退避策略
+		const nextRetryTime = Math.min(time * 1.5, 30000);
+		console.log(`Will retry token refresh in ${nextRetryTime}ms`);
+		await refreshToken(nextRetryTime);
 	}
 }
 
@@ -73,18 +78,32 @@ powerMonitor.on('suspend', () => {
 
 function createWebSocket(event, config) {
 	accident = true;
-	reconnectAttempts = 0;
 	// 创建一个WebSocket实例
-	let socketIp = getState('', 'socketIp');
+	let socketIp = getState('','socketIp');
 	if (socketIp) {
 		socketIp = socketIp.replace('https', 'wss');
 	}
 	const url = socketIp ? socketIp : wsUrl;
-	ws = new WebSocket(url, config);
-	console.log('createWebSocket');
+	
+	// 如果已存在连接，先关闭它
+	if (ws) {
+		console.log(`Closing existing WebSocket connection. Current state: ${ws.readyState}`);
+		ws.close();
+	}
+	
+	try {
+		console.log(`Attempting to create WebSocket connection to: ${url}`);
+		console.log('Connection config:', JSON.stringify(config));
+		ws = new WebSocket(url, config);
+	} catch (error) {
+		console.error('Failed to create WebSocket:', error);
+		return;
+	}
 
 	ws.on('open', function open() {
-		console.log(`WebSocket open. (time: ${new Date().toLocaleString()}) `);
+		console.log(`WebSocket连接成功! 连接时间: ${new Date().toLocaleString()}`);
+		console.log(`WebSocket URL: ${url}`);
+		console.log('WebSocket状态: ' + ws.readyState);
 		reconnectAttempts = 0;
 		getOnlineHistroyMessageList({ sortType: 'all', listCount: histroyListCount });
 		heartbeat();
@@ -97,11 +116,19 @@ function createWebSocket(event, config) {
 
 	ws.on('error', function error(error) {
 		console.error(`WebSocket error (time: ${new Date().toLocaleString()}) :`, error);
+		console.error('WebSocket state:', ws.readyState);
+		console.error('Connection URL:', url);
+		console.error('Connection config:', config);
+		
 		if (error.message.includes('401')) {
-			console.error('Unauthorized access: 401 error');
+			console.error('Unauthorized access: 401 error - Attempting token refresh');
 			// 立即尝试刷新token
 			refreshToken(0);
+		} else if (error.code === 'ECONNREFUSED') {
+			console.error('Connection refused - Server may not be ready');
+			attemptReconnect();
 		} else {
+			console.error('Unexpected WebSocket error:', error.message);
 			attemptReconnect();
 		}
 	});
@@ -120,18 +147,40 @@ function createWebSocket(event, config) {
 }
 
 function attemptReconnect() {
+	// 避免重复重连
+	if (isConnnecting) {
+		console.log('Already attempting to reconnect...');
+		return;
+	}
+
 	if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+		isConnnecting = true;
 		reconnectAttempts++;
-		console.log(`Attempting to reconnect... (Attempt ${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})`);
-		setTimeout(() => {
-			if (!isWebSocketConnected()) {
-				const headers = getHeader({});
-				createWebSocket('', { headers });
+		const currentTime = new Date().toLocaleString();
+		const backoffTime = RECONNECT_INTERVAL * Math.pow(1.5, reconnectAttempts - 1);
+		console.log(`Attempting to reconnect... (Attempt ${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS}) at ${currentTime}`);
+		console.log(`Using backoff time: ${backoffTime}ms`);
+
+		setTimeout(async () => {
+			try {
+				if (!isWebSocketConnected()) {
+					console.log('Getting new headers for reconnection...');
+					const headers = getHeader({});
+					console.log('Attempting to create new WebSocket connection...');
+					createWebSocket('', { headers });
+				}
+			} catch (error) {
+				console.error('Error during reconnection attempt:', error);
+				// 如果重连过程中出错，递归尝试下一次重连
+				attemptReconnect();
+			} finally {
+				isConnnecting = false;
 			}
-		}, RECONNECT_INTERVAL);
+		}, backoffTime);
 	} else {
-		console.log('Max reconnection attempts reached. Please check your connection.');
-		refreshToken(10000);
+		console.log('Max reconnection attempts reached. Attempting to refresh token...');
+		isConnnecting = false;
+		refreshToken(1000);
 	}
 }
 
@@ -143,6 +192,7 @@ function heartbeat() {
 	}
 	timer && clearInterval(timer)
 	timer = setInterval(() => {
+		console.log('发送心跳包 -', new Date().toLocaleString());
 		sendMsg(data)
 	}, 10000)
 }

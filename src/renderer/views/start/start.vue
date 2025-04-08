@@ -315,31 +315,51 @@ const socketIplist = [
 ];
 let socketIpIndex = 0;
 async function checkApi(url) {
-  try {
-    if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
-      // 开发环境直接使用配置的API地址
-      setState(import.meta.env.VITE_API_URL, "apiIp");
-      return;
-    }
-    await axios({
-      method: "get",
-      url: "/v1/base/check",
-      baseURL: url || apiIpList[apiApIndex],
-    });
-    //将 url 存入本地存储 state
-    setState(apiIpList[apiApIndex], "apiIp");
-  } catch (error) {
-    console.log("error", error);
-    if (navigator.onLine) {
-      console.log(apiIpList[apiApIndex]);
-      if (apiIpList[apiApIndex]) {
-        apiApIndex = apiApIndex + 1;
-        await checkApi();
-      } else {
-        throw new Error("没有可用ip");
+  if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
+    // 开发环境直接使用配置的API地址
+    setState(import.meta.env.VITE_API_URL, "apiIp");
+    return;
+  }
+
+  // 并行检测所有API域名
+  const domainChecks = apiIpList.map((domain) => {
+    return new Promise(async (resolve) => {
+      try {
+        const startTime = Date.now();
+        await axios({
+          method: "get",
+          url: "/v1/base/check",
+          baseURL: domain,
+          timeout: 3000, // 设置超时时间为5秒
+        });
+        const responseTime = Date.now() - startTime;
+        console.log(`API域名 ${domain} 响应时间: ${responseTime}ms`);
+        resolve({ domain, responseTime, success: true });
+      } catch (error) {
+        console.log(`域名 ${domain} 检测失败:`, error.message);
+        resolve({ domain, responseTime: Infinity, success: false });
       }
+    });
+  });
+
+  const results = await Promise.all(domainChecks);
+  const successfulDomains = results.filter((result) => result.success);
+
+  if (successfulDomains.length > 0) {
+    const bestDomain = successfulDomains.reduce((best, current) => {
+      return current.responseTime < best.responseTime ? current : best;
+    }, successfulDomains[0]);
+
+    console.log(
+      `找到最优API域名: ${bestDomain.domain}, 响应时间: ${bestDomain.responseTime}ms`
+    );
+    setState(bestDomain.domain, "apiIp");
+    return true;
+  } else {
+    if (!navigator.onLine) {
+      throw new Error("网络不可用");
     } else {
-      throw new Error("网络不可以用");
+      throw new Error("没有可用的API域名");
     }
   }
 }
@@ -352,18 +372,18 @@ async function checkSocket(url) {
   }
 
   // 并行检测所有Socket域名
-  const domainChecks = socketIplist.map(domain => {
+  const domainChecks = socketIplist.map((domain) => {
     return new Promise(async (resolve) => {
       try {
         const startTime = Date.now();
         await axios({
           method: "get",
           url: "/base/check",
-          baseURL: domain,
-          timeout: 5000, // 设置超时时间为5秒
+          baseURL:domain,
+          timeout: 3000, // 设置超时时间为5秒
         });
         const responseTime = Date.now() - startTime;
-        console.log(`域名 ${domain} 响应时间: ${responseTime}ms`);
+        console.log(`socket域名 ${domain} 响应时间: ${responseTime}ms`);
         resolve({ domain, responseTime, success: true });
       } catch (error) {
         console.log(`域名 ${domain} 检测失败:`, error.message);
@@ -373,7 +393,7 @@ async function checkSocket(url) {
   });
 
   const results = await Promise.all(domainChecks);
-  const successfulDomains = results.filter(result => result.success);
+  const successfulDomains = results.filter((result) => result.success);
 
   if (successfulDomains.length > 0) {
     const bestDomain = successfulDomains.reduce((best, current) => {
@@ -384,7 +404,7 @@ async function checkSocket(url) {
       `找到最优Socket域名: ${bestDomain.domain}, 响应时间: ${bestDomain.responseTime}ms`
     );
     // 将https协议替换为wss协议
-    const wssDomain = bestDomain.domain.replace('https://', 'wss://');
+    const wssDomain = bestDomain.domain.replace("https://", "wss://");
     setState(wssDomain, "socketIp");
     return true;
   } else {
@@ -462,28 +482,58 @@ const handleUpdateLater = async () => {
 };
 // 修改 checkToken 方法
 const checkToken = async () => {
-  if(import.meta.env.VITE_API_URL === 'http://111.193.48.174:8199') {
-    // 开发环境直接使用配置的API地址    
+  if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
+    // 开发环境直接使用配置的API地址
     setState(import.meta.env.VITE_SOCKET_URL, "socketIp");
   }
+  const socketIpValue = await getState("socketIp");
+  if (!socketIpValue) {
+    socketIpValue = "wss://imsk1.simitalk.com";
+    setState(socketIpValue, "socketIp");
+  }
+  if (!getState("apiIp")) {
+    apiIp = "https://imapi1.simitalk.com";
+    setState(apiIp, "apiIp");
+  }
+  const socketIp = socketIpValue
+    ? (() => {
+        // 如果已经包含协议头，直接替换
+        if (socketIpValue.startsWith("https://")) {
+          return socketIpValue.replace("https://", "wss://");
+        }
+        // 如果已经包含协议头，直接替换
+        if (socketIpValue.startsWith("http://")) {
+          return socketIpValue.replace("http://", "ws://");
+        }
+        // 如果没有协议头，判断是否包含端口号
+        const hasPort = socketIpValue.includes(":");
+        // 判断是否为IP地址
+        // 缺少www.aaa.com:8080 场景
+        const isIpAddress =
+          hasPort &&
+          !isNaN(parseInt(socketIpValue.split(":")[0].split(".").join("")));
+        // 对于IP地址或没有协议头的域名，默认使用ws://
+        return isIpAddress ? `ws://${socketIpValue}` : `wss://${socketIpValue}`;
+      })()
+    : "";
+    setState(socketIp, "socketIp");
   try {
     // 并行执行所有初始化任务
-    const [global, apiIp,socketIp] = await Promise.all([
+    const [global, apiIp, socketIp] = await Promise.all([
       getState(),
       getState("apiIp"),
-      getState("socketIp")
+      getState("socketIp"),
     ]);
-
     // 创建所有并行任务
     const tasks = [
       checkApi(apiIp),
       checkSocket(socketIp),
-      global && global.token && global.userInfo ? refreshToken() : Promise.resolve({ type: 0 })
+      global && global.token && global.userInfo
+        ? refreshToken()
+        : Promise.resolve({ type: 0 }),
     ];
-
     console.log("开始并行执行API检查、Socket检查和Token刷新");
     const [, , refreshTokenObj] = await Promise.all(tasks);
-
     console.log("refreshToken success type", refreshTokenObj.type);
 
     // 处理强制登出情况
@@ -751,7 +801,6 @@ getVersion();
           ><span>·</span><span>·</span><span>·</span></span
         >
       </div>
-      <p class="version" style="margin-top: 10px;" @click="switch">切换</p>
       <p class="version">私米 {{ version }}Beta2</p>
       <p class="viewLog" @click="viewClick()">查看日志</p>
     </div>
