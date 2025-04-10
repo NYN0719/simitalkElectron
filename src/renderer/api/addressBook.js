@@ -18,15 +18,20 @@ import { setState, setStateSync } from '@/store'
  * @return {*}
  */
 export async function getFriendReq() {
+    console.log('getFriendReq:获取好友请求')
     const chatStore = useChatStore();
     const userInfo = await getUserInfo()
     const reData = {
         userId: userInfo.id,
     }
-    const userFriendReqListObj = await useAsyncData('userFriendReqList', reData)
-    if (userFriendReqListObj.resultCode == '200') {
-        const reqStateOneElements = userFriendReqListObj.content.data.filter(element => element.reqState === 0);
-        chatStore.setFriendRequestNum(reqStateOneElements.length)
+    try {
+        const userFriendReqListObj = await useAsyncData('userFriendReqList', reData)
+        if (userFriendReqListObj.resultCode == '200') {
+            const reqStateOneElements = userFriendReqListObj.content.data.filter(element => element.reqState === 0);
+            chatStore.setFriendRequestNum(reqStateOneElements.length)
+        }
+    } catch (error) {
+        console.error('getFriendReq:获取好友请求失败', error)
     }
 }
 /**

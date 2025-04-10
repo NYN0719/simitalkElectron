@@ -243,6 +243,7 @@ function deleteSessionGroud(args) {
 }
 
 function getSessionList() {
+  console.log('getSessionList:获取会话列表')
   ipcRenderer.send("get-session-list");
 }
 export {

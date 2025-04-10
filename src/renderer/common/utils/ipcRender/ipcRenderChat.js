@@ -90,29 +90,16 @@ export function getHistoryChat(data, timeout = 300) { // 默认超时时间为50
     });
 }
 
-export function getAllHistoryChat(data) {
+export function getInitHistoryChat(data) {
     return new Promise((resolve, reject) => {
-        const listener = (event, result) => {
-            // 移除事件监听器
-            ipcRenderer.removeListener("getAllHistoryChatResult", listener);
-            resolve();
-        };
-
-        // 添加事件监听器
-        ipcRenderer.on("getAllHistoryChatResult", listener);
-
-        // 设置超时处理
-        const timeoutId = setTimeout(() => {
-            ipcRenderer.removeListener("getAllHistoryChatResult", listener);
-            reject(new Error('加载历史消息超时'));
-        }, 5000);
-
+        resolve()
         // 发送获取最近消息的请求
         ipcRenderer.send('getRecentHistoryChat', { limit: 50 });
-
+        console.log('加载最近的历史消息50条')
         // 在后台继续加载剩余消息
         setTimeout(() => {
             ipcRenderer.send('getRemainingHistoryChat');
+            console.log('加载剩余的历史消息')
         }, 1000);
     });
 }

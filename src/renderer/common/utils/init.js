@@ -4,7 +4,7 @@ import { useAsyncData } from '@/api'
 import router from '@/router'
 import { getSessionList } from '@/common/utils/ipcRendererEvents'
 import { getFriendReq } from '@/api/addressBook'
-import { getAllHistoryChat } from "@/common/utils/ipcRender/ipcRenderChat"
+import { getInitHistoryChat } from "@/common/utils/ipcRender/ipcRenderChat"
 const { ipcRenderer } = window.electron
 
 // 在获取用户信息之后做的初始化操作
@@ -22,7 +22,7 @@ async function init(id) {
 
     // 2.并行获取历史聊天记录和好友/群组列表
     const [_, friendAndGroupData] = await Promise.all([
-      getAllHistoryChat(),
+      getInitHistoryChat(),
       getFriendListAndGroupList()
     ])
 
@@ -34,6 +34,7 @@ async function init(id) {
 
     // 4.跳转到主页
     router.push({ name: 'home', replace: true })
+    console.log('初始化完成,进入主页')
   } catch (error) {
     console.error('初始化过程出错:', error)
     throw error
@@ -51,7 +52,7 @@ const getFriendListAndGroupList = async () => {
     const reData = {
       userId: global.userInfo.id,
     }
-
+    console.log('getFriendListAndGroupList:获取好友列表和群组列表')
     // 并行获取好友列表和群组列表
     const [userFiendListObj, groupGroupListObj] = await Promise.all([
       useAsyncData('userFiendList', reData),
