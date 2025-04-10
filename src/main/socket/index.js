@@ -34,6 +34,12 @@ async function refreshToken(time) {
 		// 检查WebSocket状态，包括未连接和正在连接中的状态
 		if (!ws || ![WebSocket.OPEN, WebSocket.CONNECTING].includes(ws?.readyState)) {
 			console.log(`Attempting to refresh token... (time: ${new Date().toLocaleString()})`);
+			// 在刷新token前先检查store中的状态
+			const state = await getState();
+			if (!state || !state.userInfo || !state.userInfo.id) {
+				console.log('No valid user state found, skipping token refresh');
+				return;
+			}
 			const res = await sendRefreshToken({});
 			if (res.type === 2) {
 				console.log('Token refresh returned type 2, retrying...');
@@ -50,6 +56,11 @@ async function refreshToken(time) {
 		// 如果刷新token失败，使用指数退避策略
 		const nextRetryTime = Math.min(time * 1.5, 30000);
 		console.log(`Will retry token refresh in ${nextRetryTime}ms`);
+		// 检查错误类型，如果是认证错误则不再重试
+		if (error.message && error.message.includes('401')) {
+			console.log('Authentication failed, stopping retry attempts');
+			return;
+		}
 		await refreshToken(nextRetryTime);
 	}
 }
@@ -59,12 +70,19 @@ const MAX_RECONNECT_ATTEMPTS = 5;
 const RECONNECT_INTERVAL = 5000;
 
 // 监听系统睡眠和唤醒事件
-powerMonitor.on('resume', () => {
+powerMonitor.on('resume', async () => {
   console.log('System resumed from sleep');
+  // 系统唤醒后等待网络恢复
+  await new Promise(resolve => setTimeout(resolve, 2000));
   if (!isWebSocketConnected()) {
     console.log('Reconnecting after system resume...');
-    const headers = getHeader({});
-    createWebSocket('', { headers });
+    try {
+      const headers = getHeader({});
+      createWebSocket('', { headers });
+    } catch (error) {
+      console.error('Failed to reconnect after resume:', error);
+      attemptReconnect();
+    }
   }
 });
 
@@ -76,15 +94,41 @@ powerMonitor.on('suspend', () => {
   }
 });
 
-function createWebSocket(event, config) {
+async function createWebSocket(event, config) {
 	accident = true;
 	// 创建一个WebSocket实例
 	let socketIp = getState('','socketIp');
+	// 环境切换时，确保清理旧连接和状态
+	if (ws) {
+		console.log(`Cleaning up existing WebSocket connection...`);
+		ws.close();
+		ws = null;
+		clearInterval(timer);
+		// 等待一段时间确保连接完全关闭
+		await new Promise(resolve => setTimeout(resolve, 1000));
+		// 等待一段时间确保连接完全关闭
+		await new Promise(resolve => setTimeout(resolve, 1000));
+	}
+
+	// 确保在创建新连接前已经获取有效token
+	try {
+		const state = await getState();
+		if (!state || !state.userInfo || !state.userInfo.id) {
+			console.log('No valid user state found, cannot create WebSocket');
+			return;
+		}
+		// 刷新token以确保有效性
+		await sendRefreshToken({});
+	} catch (error) {
+		console.error('Failed to refresh token before creating WebSocket:', error);
+		return;
+	}
+
 	if (socketIp) {
 		socketIp = socketIp.replace('https', 'wss');
 	}
 	const url = socketIp ? socketIp : wsUrl;
-	
+	console.log('创建socketUrl:', url);
 	// 如果已存在连接，先关闭它
 	if (ws) {
 		console.log(`Closing existing WebSocket connection. Current state: ${ws.readyState}`);
@@ -150,6 +194,13 @@ function attemptReconnect() {
 	// 避免重复重连
 	if (isConnnecting) {
 		console.log('Already attempting to reconnect...');
+		return;
+	}
+
+	// 检查用户状态
+	const state = store.get('state');
+	if (!state || !state.userInfo || !state.userInfo.id) {
+		console.log('No valid user state found, skipping reconnection');
 		return;
 	}
 

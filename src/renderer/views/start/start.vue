@@ -518,22 +518,20 @@ const checkToken = async () => {
     : "";
     setState(socketIp, "socketIp");
   try {
-    // 并行执行所有初始化任务
-    const [global, apiIp, socketIp] = await Promise.all([
-      getState(),
-      getState("apiIp"),
-      getState("socketIp"),
-    ]);
-    // 创建所有并行任务
-    const tasks = [
-      checkApi(apiIp),
-      checkSocket(socketIp),
-      global && global.token && global.userInfo
-        ? refreshToken()
-        : Promise.resolve({ type: 0 }),
-    ];
-    console.log("开始并行执行API检查、Socket检查和Token刷新");
-    const [, , refreshTokenObj] = await Promise.all(tasks);
+    // 先获取全局状态
+    const global = await getState();
+    const apiIp = await getState("apiIp");
+    const socketIp = await getState("socketIp");
+
+    // 先执行API和Socket检查
+    console.log("开始执行API和Socket检查");
+    await Promise.all([checkApi(apiIp), checkSocket(socketIp)]);
+
+    // 在域名设置完成后，再执行refreshToken
+    console.log("域名检查完成，开始刷新Token");
+    const refreshTokenObj = global && global.token && global.userInfo
+      ? await refreshToken()
+      : { type: 0 };
     console.log("refreshToken success type", refreshTokenObj.type);
 
     // 处理强制登出情况

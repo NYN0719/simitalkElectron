@@ -14,7 +14,31 @@ const api = {
     writeFiles: (filePaths) => {
       clipboard.writeBuffer('application/x-moz-file', Buffer.from(filePaths));
     },
-    readFiles: () => clipboard.readBuffer('application/x-moz-file').toString().split('\n')
+    readFiles: () => {
+      try {
+        // 尝试读取多种可能的剪贴板格式
+        const formats = [
+          'application/x-moz-file',
+          'public.file-url',
+          'NSFilenamesPboardType'
+        ];
+        
+        for (const format of formats) {
+          try {
+            const buffer = clipboard.readBuffer(format);
+            if (buffer && buffer.length > 0) {
+              return buffer.toString().split('\n');
+            }
+          } catch (e) {
+            continue;
+          }
+        }
+        return [];
+      } catch (error) {
+        console.error('读取剪贴板文件失败:', error);
+        return [];
+      }
+    }
   },
 
   // 读取文件内容

@@ -1,6 +1,17 @@
 <script setup>
-import { ref, computed, getCurrentInstance, watch, nextTick } from "vue";
-import { sendMessage,updateSessionobj } from "@/common/utils/ipcRendererEvents";
+import {
+  ref,
+  computed,
+  getCurrentInstance,
+  watch,
+  nextTick,
+  onMounted,
+  onBeforeUnmount,
+} from "vue";
+import {
+  sendMessage,
+  updateSessionobj,
+} from "@/common/utils/ipcRendererEvents";
 import { getGroupUserByGroupId } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";
@@ -315,6 +326,87 @@ function getLineNumber(node) {
 }
 
 const editor = ref(null);
+const setContextMenu = ref({
+  show: false,
+  x: 0,
+  y: 0,
+});
+const hasClipboardContent = ref(false); // 用于跟踪剪贴板是否有内容
+// 检查剪贴板内容
+const checkClipboard = async () => {
+  try {
+    const clipboardItems = await navigator.clipboard.read();
+    hasClipboardContent.value = clipboardItems.length > 0;
+  } catch (error) {
+    hasClipboardContent.value = false;
+  }
+};
+// 处理右键菜单
+const showMenu = async (event) => {
+  event.preventDefault();
+  const editorRect = editor.value.getBoundingClientRect();
+  try {
+    await checkClipboard(); // 等待剪贴板检查完成
+  } catch (error) {
+    console.error("检查剪贴板失败:", error);
+    hasClipboardContent.value = false;
+  }
+  setContextMenu.value = {
+    show: true,
+    x: event.clientX - editorRect.left,
+    y: event.clientY - editorRect.top - 25,
+    hasContent: hasClipboardContent.value,
+  };
+};
+
+// 处理粘贴操作
+const handleContextPaste = async () => {
+  try {
+    const clipboardItems = await navigator.clipboard.read();
+    console.log(clipboardItems, "qeqweqweqweqw");
+    for (const item of clipboardItems) {
+      const types = item.types;
+      for (const type of types) {
+        if (type.startsWith("image/")) {
+          const blob = await item.getType(type);
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = document.createElement("img");
+            img.src = e.target.result;
+            img.style.maxWidth = "70%";
+            img.style.maxHeight = "70%";
+            img.style.height = "auto";
+            insertNodeAtCaret(img);
+          };
+          reader.readAsDataURL(blob);
+        } else if (type === "text/plain") {
+          const blob = await item.getType(type);
+          const text = await blob.text();
+          insertTextAtCaret(text);
+          scrollToBottom();
+        }
+      }
+    }
+  } catch (err) {
+    console.error("粘贴失败:", err);
+  }
+  setContextMenu.value.show = false;
+};
+
+// 关闭右键菜单
+const closeContextMenu = () => {
+  setContextMenu.value.show = false;
+};
+
+// 添加和移除全局点击事件监听
+onMounted(() => {
+  document.addEventListener("click", closeContextMenu);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener("click", closeContextMenu);
+});
+
 const handlePaste = (event) => {
   event.preventDefault();
   const items = (event.clipboardData || window.clipboardData).items;
@@ -988,13 +1080,17 @@ const getFileTypeIcon = (fileName) => {
 //   chatStore.clearsessionCallIds(nowSession.value.thirdID);
 // }
 // 判断是否是Mac
-const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
 </script>
 <template>
   <div class="editor" :style="{ height: `${sidebarHeight}px` }">
     <div class="startLine" @mousedown="startDrag" @touchstart="startDrag"></div>
     <!-- 判断是否有群详情id -->
-    <div v-if="groupDetail?.groupType">
+    <div
+      v-if="groupDetail?.groupType"
+      style="position: relative"
+      @contextmenu.prevent="showMenu($event)"
+    >
       <div class="tool">
         <div class="tool-left">
           <img src="../assets/images/svg/emoji.svg" alt="" @click="openEmoji" />
@@ -1022,6 +1118,24 @@ const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
             @click="voiceCall('video')"
           />
         </div> -->
+      </div>
+      <div
+        class="constMenu"
+        v-if="setContextMenu.show"
+        :style="{
+          position: 'absolute',
+          top: `${setContextMenu.y + 40}px`,
+          left: `${setContextMenu.x}px`,
+          zIndex: 1000,
+        }"
+      >
+        <div
+          @click="handleContextPaste"
+          :class="{ disabled: !setContextMenu.hasContent }"
+          style="padding: 8px 12px"
+        >
+          粘贴
+        </div>
       </div>
       <div
         ref="editor"
@@ -1226,6 +1340,21 @@ const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
   </div>
 </template>
 <style scoped lang="less">
+.constMenu {
+  position: absolute;
+  background: #fff;
+  // padding: 10px;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  font-size: 14px;
+  cursor: pointer;
+  .disabled {
+    color: #999;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+}
 .editor {
   width: 100%;
   // height: 174px;
