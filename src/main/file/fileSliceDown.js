@@ -18,7 +18,7 @@ import path from 'path'; // 确保引入 path 模块
 import { app } from 'electron';
 import { updateFileToChatOrGroup } from "../sendMessage/sendFileMsg"
 import { fileSliceDownloaderMap } from '../ipcMain/ipcMainFile'
-
+import { getDataFromTable } from '../utils/index'
 const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 5; // 默认切片大小为 1MB
 const MAX_RETRIES = 3; // 最大重试次数
 //文件切片下载
@@ -57,10 +57,10 @@ export default class FileSliceDownloader extends EventEmitter {
         this.signatureUrl = '';
         this.completedChunks = 0; // Track completed chunks
         this.fileData = fileData
-    }
+       }
     //开始下载和继续下载一个逻辑
     async downloadFile(fileInfo) {
-        console.log('file down or down resume 开始下载')
+        console.log('file down or down resume 开始下载',this.fileData)
         const { msgType, downType } = this.fileData;
         if ((msgType === 5 || msgType === 13) && downType === 'continue') {
             // 继续下载
@@ -207,19 +207,24 @@ export default class FileSliceDownloader extends EventEmitter {
             console.log(`文件下载完成: ${finalFilePath}`);
             const { msgType, clientMsgID } = this.fileData
             if (msgType == 5 || msgType == 13) {
-                let { thirdID, thirdType, msgContent } = this.fileData;
+                let { thirdID, thirdType, msgContent ,isForward} = this.fileData;
+                console.log('下载完成',this.fileData)
                 msgContent = JSON.parse(msgContent)
                 // 继续下载
                 msgContent.localUrl = finalFilePath;
                 msgContent.fileState = 1
                 msgContent = JSON.stringify(msgContent)
-                updateFileToChatOrGroup({
-                    thirdID,
-                    thirdType,
-                    clientMsgID,
-                    msgContent
-                })
-
+                
+                if(isForward){
+                    updateForwardFileState(this.fileData,1,finalFilePath)
+                }else{
+                    updateFileToChatOrGroup({
+                        thirdID,
+                        thirdType,
+                        clientMsgID,
+                        msgContent
+                    }) 
+                }
             }
             this.cleanUp(); // 清理临时文件
             // 从Map中删除下载器实例
@@ -292,40 +297,95 @@ export default class FileSliceDownloader extends EventEmitter {
 
     }
 }
-//更新文件进度
 
 //更新文件 FileState
 export async function updateFileStateDB(fileData, fileState) {
-    let { thirdID, thirdType, msgContent, clientMsgID } = fileData;
+    let { thirdID, thirdType, msgContent, clientMsgID ,isForward} = fileData;
     msgContent = JSON.parse(msgContent)
     msgContent.fileState = fileState
     msgContent = JSON.stringify(msgContent)
-    updateFileToChatOrGroup({
-        thirdID,
-        thirdType,
-        clientMsgID,
-        msgContent
-    })
-}
-
-export function updateMsgStateDB() {
-
+    if(isForward){
+        updateForwardFileState(fileData,fileState)
+    }else{
+        updateFileToChatOrGroup({
+            thirdID,
+            thirdType,
+            clientMsgID,
+            msgContent
+        })
+    }
 }
 
 
 export async function updateFilePercentageDB(fileData, percentage) {
-    let { thirdID, thirdType, msgContent, clientMsgID } = fileData;
-    msgContent = JSON.parse(msgContent)
-    // 更新文件下载进度
-    msgContent.percentage = percentage
-    msgContent.fileState = 0;
-    msgContent = JSON.stringify(msgContent)
-    updateFileToChatOrGroup({
-        thirdID,
-        thirdType,
-        clientMsgID,
-        msgContent
-    })
+    let { thirdID, thirdType, msgContent, clientMsgID, isForward } = fileData;
+    // 转发内部的消息，需要更新，外层的数据
+    if(isForward){
+        updateForwardFilePercent(fileData,percentage)
+    }else{
+        msgContent = JSON.parse(msgContent)
+        // 更新文件下载进度
+        msgContent.percentage = percentage
+        msgContent.fileState = 0;
+        msgContent = JSON.stringify(msgContent)
+        updateFileToChatOrGroup({
+            thirdID,
+            thirdType,
+            clientMsgID,
+            msgContent,
+        })
+    }
+}
 
+// 更新转发文件百分比
+async function updateForwardFilePercent(fileData,percentage){    
+    let { thirdID, thirdType, clientMsgID, originClientMsgID } = fileData;
+     // 根据originClientMsgID，找到外层的数据，然后更新
+     const originMsgs = await getDataFromTable({...fileData,id:originClientMsgID})
+     if(originMsgs.length > 0){
+        const originMsg = originMsgs[0]
+        const originMsgContent = JSON.parse(originMsg.msgContent)
+        originMsgContent.forEach(e=>{
+            e.originClientMsgID = originClientMsgID
+            if(e._id === clientMsgID){
+                let msgContent = JSON.parse(e.msgContent)
+                msgContent.percentage = percentage
+                e.msgContent = JSON.stringify(msgContent)
+            }
+        })
+        // 更新外层的数据
+        updateFileToChatOrGroup({
+            thirdID: thirdID,
+            thirdType: thirdType,
+            clientMsgID: originClientMsgID,
+            msgContent: JSON.stringify(originMsgContent)
+        })
+    }
+}
 
+// 更新转发文件状态
+async function updateForwardFileState(fileData,fileState,finalFilePath = ''){
+    let { thirdID, thirdType, clientMsgID, originClientMsgID } = fileData;
+     // 根据originClientMsgID，找到外层的数据，然后更新
+    const originMsgs = await getDataFromTable({...fileData,id:originClientMsgID})
+    if(originMsgs.length > 0){
+       const originMsg = originMsgs[0]
+       const originMsgContent = JSON.parse(originMsg.msgContent)
+        originMsgContent.forEach(e=>{
+            e.originClientMsgID = originClientMsgID
+            if(e._id === clientMsgID){
+                let msgContent = JSON.parse(e.msgContent)
+                msgContent.fileState = fileState
+                finalFilePath&& (msgContent.localUrl = finalFilePath)
+                e.msgContent = JSON.stringify(msgContent)
+            }
+        })
+        // 更新外层的数据
+        updateFileToChatOrGroup({
+            thirdID: thirdID,
+            thirdType: thirdType,
+            clientMsgID: originClientMsgID,
+            msgContent: JSON.stringify(originMsgContent)
+        })
+    }
 }

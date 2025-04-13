@@ -2,6 +2,7 @@
   <div v-if="showMenu" class="context-menu" :style="menuPosition" @click="handleMenuClick">
     <div class="menu-item" @click="handleCopy" v-if="currentContextContent?.messageType === 0">复制</div>
     <div class="menu-item" @click="handleSave" v-if="currentContextContent?.messageType === 1">保存</div>
+    <div class="menu-item" @click="handleShowInFolder" v-if="[5,13].includes(currentContextContent?.messageType)">在文件夹中显示</div>
   </div>
 </template>
 
@@ -74,6 +75,15 @@ const handleSave = async () => {
     hide();
   });
 };
+const handleShowInFolder = () => {
+  const { msgContentJson } = props.currentContextContent;
+  if(msgContentJson.localUrl){
+    ipcRenderer.send("open-file-location", msgContentJson.localUrl);
+  }else{
+    ElMessage.error('请下载后在打开');
+  }
+}
+  
 const handleMenuClick = (event) => {
   event.stopPropagation(); // 阻止事件冒泡
 };

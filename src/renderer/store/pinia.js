@@ -185,7 +185,23 @@ export const useChatStore = defineStore('SimiTalk', () => {
             Object.assign(item, otherData);
             updated = true;
           }
-        } else if (item.clientMsgID === clientMsgID) {
+        } else if(item.msgType === 30){
+          // 转发
+          if(data.clientMsgID === item.clientMsgID){
+            item.msgContent = data.msgContent
+            const copyHebingData = JSON.parse(JSON.stringify(hebingMsgData.value))
+            // 修改转发消息的msgContentJson
+            copyHebingData.messages.forEach(e=>{
+              Object.keys(data).forEach(k=>{
+                if(data[k]._id === e._id && e.msgContentJson && data[k].msgContent ){
+                  e.msgContentJson = JSON.parse(data[k].msgContent)
+                }
+              })
+            })
+            setHebingMsgData(copyHebingData)
+        }
+        }
+         else if (item.clientMsgID === clientMsgID) {
           Object.assign(item, otherData);
           if (data.msgType === 9 && sessionCallIds.value.has(thirdID)) {
             sessionCallIds.value.delete(thirdID);
@@ -197,6 +213,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
         chatList.value = [...chatList.value];
       }
     }
+    console.log('更新完成',chatList.value)
   }
 
   function deleteDataChat(data) {
@@ -320,7 +337,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
     lastSelectedThirdID.value = val;
   }
   function setHebingMsgData(data) {
-    hebingMsgData.value = data;
+    console.log('setHebingMsgData',data)
+    hebingMsgData.value = data
   }
   function setVersionInfo(data) {
     // console.log(data)

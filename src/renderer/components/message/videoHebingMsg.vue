@@ -1,14 +1,13 @@
 <template>
   <!-- 合并转发视频消息 -->
-  <div class="textMsg">
-    暂不支持的消息类型
-    <!-- <img :src="`file://${msg.videoImageLocalUrl}`" alt="" class="textMsgImg" />
-    <div class="playClass" v-if="msg.fileState == 1"></div>
+  <div class="textMsg" @click="handlDownloadFile(chatItemData)">
+    <img  :src="`file://${msg.videoImageLocalUrl}`" alt="" class="textMsgImg" />
+    <div class="playClass" v-if="msg.msgContentJson.fileState == 1"></div>
     <el-progress
       type="circle"
       :width="33"
       :stroke-width="4"
-      :percentage="msg.percentage"
+      :percentage="msg.msgContentJson.percentage"
       class="videoProGress"
       v-else
     >
@@ -17,34 +16,33 @@
           <img
             src="../../assets/images/upload.png"
             v-if="
-              (msg.fileState == 0 && percentage == 0) ||
-              (msg.fileState == 2 && !fileLoading)
+              (msg.msgContentJson.fileState == 0 && percentage == 0) ||
+              (msg.msgContentJson.fileState == 2 && !isDownloading)
             "
             alt=""
             class="uploadIcon"
             style="width: 15px; height: 15px"
-            @click="continueFile(msg,percentage)"
+             @click.stop="startOrContinueDownFile(msg)"
           />
           <img
             src="../../assets/images/pause.png"
-            v-if="msg.fileState == 0 && percentage > 0 && !fileLoading"
+            v-if="msg.msgContentJson.fileState == 0 && percentage > 0 && isDownloading"
             alt=""
             style="width: 15px; height: 15px"
-            @click="pauseFile(msg)"
+             @click.stop="pauseFileSync(msg)"
           />
-          <el-icon v-if="fileLoading && percentage > 0" style="margin-left: -13px;" size="20" color="#fff"
-            ><Loading
-          /></el-icon>
+         
         </div>
       </template>
-    </el-progress> -->
+    </el-progress>
   </div>
 </template>
 <script setup>
 import { ref } from "vue";
-import useNowSession from "@/hook/useNowSeesion";
 import { Loading } from '@element-plus/icons-vue';
-const { nowSession } = useNowSession();
+import { ElMessage } from "element-plus";
+import { useChatStore } from "@/store/pinia";
+
 const props = defineProps({
   msg: {
     type: Object,// 合并转发里的单条视频消息体
@@ -52,81 +50,90 @@ const props = defineProps({
   chatItemData: {
     type: Object,// 合并转发消息的整个消息体
   },
+  nowSession:{
+    type: Object
+  }
 });
-const fileLoading = ref(false);
-
-const continueFile = async (msg, num) => {
-  console.log(msg);
-  if (fileLoading.value) return;
-  fileLoading.value = true;
-  const data = {
-    clientMsgID: msg._id,
-    thirdID: nowSession.value.thirdID,
-    thirdType: nowSession.value.thirdType,
-    video: msg.video,
-    videoName: msg.videoName,
-    fileSuffix: msg.fileSuffix,
-    fileState: msg.fileState,
-    fileSize: msg.fileSize,
-    videoImageUrl: msg.videoImageUrl,
-    videoImageLocalUrl: msg.videoImageLocalUrl,
-    percentage: num,
-    fileUrl: msg.video,
-    msgType: msg.messageType,
-    msgState: msg.msgState,
-    senderID: msg.user._id,
-    fileName: `${msg.videoName}.${msg.fileSuffix}`,
-    msgContent: JSON.stringify({
-      fileURL: msg.video,
-      videoImageUrl: msg.videoImageUrl,
-      fileName: msg.videoName,
-      fileSize: msg.fileSize,
-      fileState: msg.fileState,
-      fileSuffix: msg.fileSuffix,
-      fileType: 5,
-      percentage: num,
-    })
+const chatStore = useChatStore();
+const isDownloading = ref(false)
+const handlDownloadFile = async (chatItem) => {
+  console.log('chatItem',chatItem)
+  console.log('props.msg',props.msg)
+  chatStore.chatPrviewObj = {};
+  if (props.msg.messageType === 13) {
+    // 检查视频文件是否存在
+    const data = await window.api.checkFileExists(props.msg.msgContentJson.localUrl);
+    if (!data.exists) {
+      ElMessage({
+        type: "error",
+        message: "视频文件不存在,请重新下载",
+      });
+      // 重置视频状态
+      props.msg.msgContentJson.fileState = 0;
+      props.msg.msgContentJson.isUpload = false;
+      props.msg.msgContentJson.percentage = 0;
+      // const msgContentObj = JSON.parse(chatItem.msgContent);
+      // msgContentObj.fileState = 0;
+      // msgContentObj.isUpload = false;
+      // msgContentObj.percentage = 0;
+      // updateFileToChatOrGroup({
+      //   thirdID: nowSession.value.thirdID,
+      //   thirdType: nowSession.value.thirdType,
+      //   clientMsgID: chatItem.clientMsgID,
+      //   msgContent: JSON.stringify(msgContentObj),
+      // });
+      return;
+    } else{
+      const obj = {
+        clientMsgID: props.msg._id,
+        msgType: 13,
+        localUrl: props.msg.msgContentJson.localUrl,
+      };
+      chatStore.setPrivewChat(obj);
+    }
   }
-  if (num == 0) {
-    window.api.startDownFile(data);
-  } else {
-    window.api.continueDownFile(data);
+}; 
+// 消息同步开始下载
+const startOrContinueDownFile = (item) => {
+  const cloneData = JSON.parse(JSON.stringify(item))
+  console.log('cloneData',cloneData)
+  const downloadParams = {
+    clientMsgID:item._id,// 将转发内部的单条消息id 设为消息id
+    ...cloneData,
+    fileUrl: cloneData.msgContentJson.fileURL,
+    fileName: cloneData.videoName,
+    msgType: cloneData.messageType,
+    ...props.nowSession
   }
-  
-  setTimeout(() => {
-    fileLoading.value = false;
-  }, 1000);
+  if (item.msgContentJson.fileState == 0) {
+    window.api.startDownFile(downloadParams);
+  }else{
+    window.api.continueDownFile(downloadParams);
+  }
+  isDownloading.value = true
 };
-
-const pauseFile = (msg) => {
-  if (fileLoading.value) return;
-  fileLoading.value = true;
-  
-  const data = {
-    clientMsgID: msg._id,
-    thirdID: nowSession.value.thirdID,
-    thirdType: nowSession.value.thirdType,
-    video: msg.video,
-    videoName: msg.videoName,
-    fileSuffix: msg.fileSuffix,
-    fileName: `${msg.videoName}.${msg.fileSuffix}`,
-    fileUrl: msg.video
+// 消息同步暂停
+const pauseFileSync = (item) => {
+  const cloneData = JSON.parse(JSON.stringify({...item}))
+  const downloadParams = {
+    clientMsgID:item._id,// 将转发内部的单条消息id 设为消息id
+    ...cloneData,
+    fileUrl: cloneData.msgContentJson.fileURL,
+    fileName: cloneData.videoName,
+    msgType: cloneData.messageType,
+    ...props.nowSession
   }
-  
-  window.api.pauseDownFile(data);
-  
-  setTimeout(() => {
-    fileLoading.value = false;
-  }, 1000);
+  window.api.pauseDownFile(downloadParams);
+  isDownloading.value = false
 };
 </script>
 <style scoped lang="less">
 .textMsg {
   position: relative;
   margin-top: 10px;
-  // width: 110px;
-  // height: 180px;
-  // display: flex;
+  width: 110px;
+  height: 180px;
+  display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 10px;

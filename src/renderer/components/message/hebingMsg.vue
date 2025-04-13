@@ -36,11 +36,12 @@
               :msg="msg"
               v-if="msg.messageType == 13"
               :chatItemData="chatItemData"
+              :nowSession="nowSession"
             />
             <!-- 语音 -->
             <voiceHebingMsg :msg="msg" v-if="msg.messageType == 2" />
             <!-- 文件 -->
-            <fileHebingMsg :msg="msg" v-if="msg.messageType == 5" />
+            <fileHebingMsg :nowSession="nowSession" :msg="msg" v-if="msg.messageType == 5" />
             <!-- 文章 -->
             <articleHebingMsg :msg="msg" v-if="msg.messageType == 69" />
             <!-- 语音通话 -->
@@ -92,6 +93,10 @@ const handleContextMenu = (event, msg) => {
     // 图片消息
     currentContextContent.value = msg;
     contextMenuRef.value.show(event.clientX, event.clientY);
+  } else if([5,13].includes(msg.messageType)){
+    // 文件消息
+    currentContextContent.value = msg;
+    contextMenuRef.value.show(event.clientX, event.clientY);
   } else {
     // 其他类型消息，可以根据需要扩展
     currentContextContent.value = {};
@@ -104,6 +109,7 @@ const isSameUserAsPrevious = (currentIndex) => {
   if (currentIndex === 0) return false;
   const currentMsg = messages.value[currentIndex];
   const previousMsg = messages.value[currentIndex - 1];
+  // console.log(2222,previousMsg,messages.value,currentIndex)
   return currentMsg.user.name === previousMsg.user.name;
 };
 
@@ -122,8 +128,10 @@ watch(dialogVisible, (newVal) => {
   }
 });
 
+
 const messages = computed(() => chatStore.hebingMsgData.messages || []);
 const chatItemData = computed(() => chatStore.hebingMsgData.data || []);
+const nowSession = computed(()=> chatStore.hebingMsgData.nowSession || {})
 const handleClose = () => {
   dialogVisible.value = false;
   chatStore.setHebingMsgData({ show: false, messages: [] });

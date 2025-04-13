@@ -796,9 +796,18 @@ const messages = computed(() => {
         return [];
       }
       const parsed = JSON.parse(props.chatItem.msgContent) || [];
+      const transParsed = parsed.map(e=>{
+        return {
+          ...e,
+          // 记录外层的消息id
+          originClientMsgID: props.chatItem.clientMsgID,
+          isForward: true,
+          msgContentJson: e.msgContent?JSON.parse(e.msgContent):{}
+        }
+      })
       // 检查解析结果是否为数组
-      if (Array.isArray(parsed)) {
-        return parsed;
+      if (Array.isArray(transParsed)) {
+        return transParsed;
       } else {
         console.warn("解析后的msgContent不是数组类型:", parsed);
         return []; // 返回空数组
@@ -839,6 +848,7 @@ const openHebingMsg = (num, itemObj) => {
         messages: messages.value,
         title: getMessageSenders.value,
         data: props.chatItem,
+        nowSession: nowSession.value
       });
     }
   } else {
