@@ -184,8 +184,8 @@ function createWindow() {
   const mainWindow = new BrowserWindow({
     width: 900,
     height: 700,
-    minWidth: 900,
-    minHeight: 700,
+    minWidth: 900, // Set the minimum width
+    minHeight: 700, // Set the minimum height
     show: false,
     autoHideMenuBar: true,
     icon,
@@ -200,30 +200,18 @@ function createWindow() {
       nodeIntegrationInWorker: true,
     },
   });
-
-  // 延迟加载非关键功能
+  mainWindow.setIcon(path.join(__dirname, "../../resources/icon.png"));
   mainWindow.on("ready-to-show", () => {
     mainWindow.show();
-    
-    // 延迟初始化非关键功能
-    setTimeout(() => {
-      // 初始化托盘
-      createTray();
-      // 检查更新
-      checkForUpdates();
-      // 其他非关键初始化操作
-    }, 1000);
   });
 
-  // 优化窗口事件处理
+  // 监听窗口获得焦点事件
   mainWindow.on("focus", () => {
+    // 清除未读消息计数
     updateUnreadCount(0);
   });
-
-  // 开发环境下才打开 DevTools
-  if (is.dev) {
-    mainWindow.webContents.openDevTools({ mode: "bottom" });
-  }
+  //
+  mainWindow.webContents.openDevTools({ mode: "bottom" });
 
   mainWindow.on("close", (event) => {
     if (!app.isQuiting) {
@@ -411,6 +399,7 @@ if (!gotTheLock) {
     });
 
     myWindow = createWindow();
+    createTray();
 
     // 监听计算机的睡眠事件
     powerMonitor.on("suspend", () => {
