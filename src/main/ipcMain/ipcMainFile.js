@@ -14,7 +14,8 @@ import FileSliceUploader from "../file/fileSliceUploader";
 import { updateDataChat } from "./ipcMainChat";
 import FileSliceDownloader from "../file/fileSliceDown";
 import path from "path"; // 确保引入 path 模块
-
+import { updateFileToChatOrGroup } from "../sendMessage/sendFileMsg";
+import { getDataFromTable } from "../utils/index";
 // 防抖函数
 function debounce(func, delay) {
   let timeout;
@@ -193,25 +194,64 @@ ipcMain.on("start-down-flie", (event, arg) => {
 });
 
 ipcMain.on("pause-down-flie", async (event, arg) => {
-  let { clientMsgID } = arg;
+  let { clientMsgID, isForward, thirdType,thirdID, originClientMsgID } = arg;
   try {
     if (fileSliceDownloaderMap.has(clientMsgID)) {
       await fileSliceDownloaderMap.get(clientMsgID).cancelOrPause({}, arg);
       fileSliceDownloaderMap.delete(clientMsgID);
     } else {
-      const msgContentString = arg.msgContent;
-      const msgContent = JSON.parse(msgContentString);
-      arg.fileState = 0;
-      arg.percentage = 0;
-      msgContent.fileState = 0;
-      msgContent.percentage = 0;
-      arg.msgContent = JSON.stringify(msgContent);
-      updateDataChat({
-        thirdID: arg.thirdID,
-        clientMsgID: arg.clientMsgID,
-        msgContent: arg.msgContent,
-        ...arg
-      });
+      if(isForward){
+        // 转发数据
+        // 根据originClientMsgID，找到外层的数据，然后更新
+        const originMsgs = await getDataFromTable({...arg,id:originClientMsgID})
+        if(originMsgs.length > 0){
+          const originMsg = originMsgs[0]
+          const originMsgContent = JSON.parse(originMsg.msgContent)
+            originMsgContent.forEach(e=>{
+                e.originClientMsgID = originClientMsgID
+                if(e._id === clientMsgID){
+                    let msgContent = JSON.parse(e.msgContent)
+                    msgContent.fileState = 0
+                    msgContent.percentage = 0
+                    e.msgContent = JSON.stringify(msgContent),
+                    e.msgContentJson = msgContent
+                }
+            })
+            updateDataChat({
+              thirdID: arg.thirdID,
+              clientMsgID: arg.clientMsgID,
+              msgContent: JSON.stringify(originMsgContent),
+              ...arg
+            });
+            // 更新外层的数据
+            updateFileToChatOrGroup({
+                thirdID: thirdID,
+                thirdType: thirdType,
+                clientMsgID: originClientMsgID,
+                msgContent: JSON.stringify(originMsgContent)
+            })
+         }
+      }else{
+        const msgContentString = arg.msgContent;
+        const msgContent = JSON.parse(msgContentString);
+        arg.fileState = 0;
+        arg.percentage = 0;
+        msgContent.fileState = 0;
+        msgContent.percentage = 0;
+        arg.msgContent = JSON.stringify(msgContent);
+        updateDataChat({
+          thirdID: arg.thirdID,
+          clientMsgID: arg.clientMsgID,
+          msgContent: arg.msgContent,
+          ...arg
+        });
+        updateFileToChatOrGroup({
+          thirdID,
+          thirdType,
+          clientMsgID,
+          msgContent
+        });
+      }
       throw new Error("下载实例不存在，暂停失败");
     }
   } catch (error) {

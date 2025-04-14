@@ -1,11 +1,18 @@
 import { contextBridge, ipcRenderer, clipboard, nativeImage } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
-// Custom APIs for renderer
-// 自定义的主进程方法API
-const api = {
+
+// 核心API，应用启动时立即加载
+const coreApi = {
   clipboard: {
     writeText: (text) => clipboard.writeText(text),
     readText: () => clipboard.readText(),
+  },
+  // 其他核心功能...
+}
+
+// 延迟加载的API
+const lazyApi = {
+  clipboard: {
     writeImage: (imagePath) => {
       const image = nativeImage.createFromPath(imagePath);
       clipboard.writeImage(image);
@@ -16,7 +23,6 @@ const api = {
     },
     readFiles: () => {
       try {
-        // 尝试读取多种可能的剪贴板格式
         const formats = [
           'application/x-moz-file',
           'public.file-url',
@@ -40,94 +46,79 @@ const api = {
       }
     }
   },
-
-  // 读取文件内容
+  // 文件操作相关API
   readFile: (url) => ipcRenderer.invoke('read-file', url),
   downloadFile: (url) => ipcRenderer.invoke('download-file', url),
   saveImageByBase64: (base64) => ipcRenderer.invoke('save-image-by-base64', base64),
   downloadChatFile: (item) => ipcRenderer.invoke('download-chat-file', item),
   screenshots: () => ipcRenderer.invoke('screenshots'),
   getImageBase64: (imagePath) => ipcRenderer.invoke('request-image-base64', imagePath),
-  openExternal: (url) => {
-    return ipcRenderer.invoke('open-external', url);
-  },
-  //选择文件
+  openExternal: (url) => ipcRenderer.invoke('open-external', url),
+  // 文件上传下载相关API
   openFileDialog: (data) => ipcRenderer.invoke('open-file-dialog', data),
-  //开始上传
-  startUploadFile: (data) => { ipcRenderer.send('start-upload-file', data) },
-  //取消上传
+  startUploadFile: (data) => ipcRenderer.send('start-upload-file', data),
   cancleUploadFile: (data) => ipcRenderer.send('cancle-upload-file', data),
-  //暂停上传
   pauseUploadFile: (data) => ipcRenderer.send('pause-upload-file', data),
-  //继续上传
   continueUploadFile: (data) => ipcRenderer.send('continue-upload-file', data),
-  //重新上传
   againUploadFile: (data) => ipcRenderer.send('again-upload-file', data),
-  //开始下载
   startDownFile: (data) => ipcRenderer.send('start-down-flie', data),
-  //重新下载
   againDownFile: (data) => ipcRenderer.send('again-down-flie', data),
-  //暂停下载
   pauseDownFile: (data) => ipcRenderer.send('pause-down-flie', data),
-  //继续下载
   continueDownFile: (data) => ipcRenderer.send('continue-down-flie', data),
-  //复制文件到 downloads 文件夹
   downloadImage: (msgItem) => ipcRenderer.invoke('download-image', msgItem),
   copyFileToDownloads: (filePath) => ipcRenderer.invoke('copy-file-to-downloads', filePath),
-  // 获取文件信息
-  checkFileExists:(filePath) => ipcRenderer.invoke('check-file-exists', filePath),
+  checkFileExists: (filePath) => ipcRenderer.invoke('check-file-exists', filePath),
 }
 
-// Use `contextBridge` APIs to expose Electron APIs to
-// renderer only if context isolation is enabled, otherwise
-// just add to the DOM global.
-// 使用contextBridge将Electron API和自定义的主进程方法API暴露给渲染进程页面。
+// 暴露API到渲染进程
 if (process.contextIsolated) {
   try {
     contextBridge.exposeInMainWorld('electron', electronAPI)
-    contextBridge.exposeInMainWorld('api', api)
+    contextBridge.exposeInMainWorld('api', coreApi)
+    
+    // 延迟加载非核心API
+    setTimeout(() => {
+      contextBridge.exposeInMainWorld('lazyApi', lazyApi)
+    }, 1000)
   } catch (error) {
     console.error(error)
   }
 } else {
   window.electron = electronAPI
-  window.api = api
+  window.api = coreApi
+  setTimeout(() => {
+    window.lazyApi = lazyApi
+  }, 1000)
 }
 
-// 添加到现有的 contextBridge.exposeInMainWorld 中
-{
-  // 添加音频播放处理
-  ipcRenderer.on('play-notification-sound', (event, soundPath) => {
-    try {
-      const audio = new Audio();
-      audio.volume = 1.0; // 设置音量为最大
+// 音频处理
+ipcRenderer.on('play-notification-sound', (event, soundPath) => {
+  try {
+    const audio = new Audio();
+    audio.volume = 1.0;
+    const audioUrl = new URL(`file://${soundPath}`).href;
+    audio.src = audioUrl;
+    
+    audio.preload = 'auto';
+    audio.onerror = (error) => {
+      console.error('音频加载错误:', error.target.error.code, error.target.error.message);
+    };
 
-      // 使用file://协议加载本地音频文件，确保路径格式正确
-      const audioUrl = new URL(`file://${soundPath}`).href;
-      audio.src = audioUrl;
-      
-      // 添加音频加载状态检查
-      audio.preload = 'auto';
-      audio.onerror = (error) => {
-        console.error('音频加载错误:', error.target.error.code, error.target.error.message);
-      };
+    audio.addEventListener('loadeddata', () => {
+      console.log('音频文件加载成功');
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(error => {
+          console.error('播放提示音失败:', error);
+        });
+      }
+    });
 
-      audio.addEventListener('loadeddata', () => {
-        console.log('音频文件加载成功');
-        const playPromise = audio.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(error => {
-            console.error('播放提示音失败:', error);
-          });
-        }
-      });
+    audio.addEventListener('error', (error) => {
+      console.error('音频加载失败:', error.target.error);
+    });
 
-      audio.addEventListener('error', (error) => {
-        console.error('音频加载失败:', error.target.error);
-      });
-
-    } catch (error) {
-      console.error('创建音频对象失败:', error);
-    }
-  });
-}
+  } catch (error) {
+    console.error('创建音频对象失败:', error);
+  }
+});

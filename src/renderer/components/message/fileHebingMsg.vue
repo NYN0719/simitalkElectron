@@ -119,6 +119,7 @@ const startOrContinueDownFile = (item) => {
     msgType: cloneData.messageType,
     ...props.nowSession
   }
+  console.log('downloadParams', downloadParams)
   if (item.msgContentJson.fileState == 0) {
     window.api.startDownFile(downloadParams);
   }else{
