@@ -17,7 +17,7 @@
             src="../../assets/images/upload.png"
             v-if="
               (msg.msgContentJson.fileState == 0 && percentage == 0) ||
-              (msg.msgContentJson.fileState == 2 && !isDownloading)
+              (msg.msgContentJson.fileState == 2)
             "
             alt=""
             class="uploadIcon"
@@ -26,7 +26,7 @@
           />
           <img
             src="../../assets/images/pause.png"
-            v-if="msg.msgContentJson.fileState == 0 && percentage > 0 && isDownloading"
+            v-if="msg.msgContentJson.fileState == 0 && percentage > 0"
             alt=""
             style="width: 15px; height: 15px"
              @click.stop="pauseFileSync(msg)"
@@ -38,8 +38,6 @@
   </div>
 </template>
 <script setup>
-import { ref } from "vue";
-import { Loading } from '@element-plus/icons-vue';
 import { ElMessage } from "element-plus";
 import { useChatStore } from "@/store/pinia";
 
@@ -55,7 +53,6 @@ const props = defineProps({
   }
 });
 const chatStore = useChatStore();
-const isDownloading = ref(false)
 const handlDownloadFile = async (chatItem) => {
   chatStore.chatPrviewObj = {};
   if(props.msg.msgContentJson.fileState == 1){
@@ -101,7 +98,6 @@ const startOrContinueDownFile = (item) => {
   }else{
     window.api.continueDownFile(downloadParams);
   }
-  isDownloading.value = true
 };
 // 消息同步暂停
 const pauseFileSync = (item) => {
@@ -115,7 +111,6 @@ const pauseFileSync = (item) => {
     ...props.nowSession
   }
   window.api.pauseDownFile(downloadParams);
-  isDownloading.value = false
 };
 </script>
 <style scoped lang="less">

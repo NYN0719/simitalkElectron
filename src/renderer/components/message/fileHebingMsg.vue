@@ -37,7 +37,7 @@
                 src="../../assets/images/upload.png"
                 v-if="
                   (msg.msgContentJson?.fileState == 0 && percentage == 0) ||
-                  (msg.msgContentJson?.fileState == 2 && !isDownloading)
+                  (msg.msgContentJson?.fileState == 2)
                 "
                 alt=""
                 style="width: 15px; height: 15px; transform: rotate(180deg)"
@@ -46,7 +46,7 @@
               <img
                 src="../../assets/images/pause.png"
                 v-if="
-                  msg.msgContentJson?.fileState == 0 && percentage > 0 && isDownloading
+                  msg.msgContentJson?.fileState == 0 && percentage > 0 
                 "
                 alt=""
                 style="width: 15px; height: 15px"
@@ -85,7 +85,6 @@ const isValidFileType = computed(() => {
   const type = Number(props.msg.msgContentJson.type);
   return type >= 0 && type <= 6 ? type : 5;
 });
-const isDownloading = ref(false)
 const handlDownloadFile = async () => {
   if(props.msg.msgContentJson.fileState == 1){
   const data = await window.api.checkFileExists(
@@ -125,7 +124,6 @@ const startOrContinueDownFile = (item) => {
   }else{
     window.api.continueDownFile(downloadParams);
   }
-  isDownloading.value = true
 };
 // 消息同步暂停
 const pauseFileSync = (item) => {
@@ -140,7 +138,6 @@ const pauseFileSync = (item) => {
     ...props.nowSession
   }
   window.api.pauseDownFile(downloadParams);
-  isDownloading.value = false
 };
 
 </script>
