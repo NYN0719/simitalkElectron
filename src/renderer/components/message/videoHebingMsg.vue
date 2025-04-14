@@ -57,39 +57,30 @@ const props = defineProps({
 const chatStore = useChatStore();
 const isDownloading = ref(false)
 const handlDownloadFile = async (chatItem) => {
-  console.log('chatItem',chatItem)
-  console.log('props.msg',props.msg)
   chatStore.chatPrviewObj = {};
-  if (props.msg.messageType === 13) {
-    // 检查视频文件是否存在
-    const data = await window.api.checkFileExists(props.msg.msgContentJson.localUrl);
-    if (!data.exists) {
-      ElMessage({
-        type: "error",
-        message: "视频文件不存在,请重新下载",
-      });
-      // 重置视频状态
-      props.msg.msgContentJson.fileState = 0;
-      props.msg.msgContentJson.isUpload = false;
-      props.msg.msgContentJson.percentage = 0;
-      // const msgContentObj = JSON.parse(chatItem.msgContent);
-      // msgContentObj.fileState = 0;
-      // msgContentObj.isUpload = false;
-      // msgContentObj.percentage = 0;
-      // updateFileToChatOrGroup({
-      //   thirdID: nowSession.value.thirdID,
-      //   thirdType: nowSession.value.thirdType,
-      //   clientMsgID: chatItem.clientMsgID,
-      //   msgContent: JSON.stringify(msgContentObj),
-      // });
-      return;
-    } else{
-      const obj = {
-        clientMsgID: props.msg._id,
-        msgType: 13,
-        localUrl: props.msg.msgContentJson.localUrl,
-      };
-      chatStore.setPrivewChat(obj);
+  if(props.msg.msgContentJson.fileState == 1){
+    if (props.msg.messageType === 13) {
+      // 检查视频文件是否存在
+      const data = await window.api.checkFileExists(props.msg.msgContentJson.localUrl);
+      if (!data.exists) {
+        ElMessage({
+          type: "error",
+          message: "视频文件不存在,请重新下载",
+        });
+        // 重置视频状态
+        props.msg.msgContentJson.fileState = 0;
+        props.msg.msgContentJson.isUpload = false;
+        props.msg.msgContentJson.percentage = 0;
+      
+        return;
+      } else{
+        const obj = {
+          clientMsgID: props.msg._id,
+          msgType: 13,
+          localUrl: props.msg.msgContentJson.localUrl,
+        };
+        chatStore.setPrivewChat(obj);
+      }
     }
   }
 }; 

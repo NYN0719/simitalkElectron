@@ -213,7 +213,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
         chatList.value = [...chatList.value];
       }
     }
-    console.log('更新完成',chatList.value)
   }
 
   function deleteDataChat(data) {

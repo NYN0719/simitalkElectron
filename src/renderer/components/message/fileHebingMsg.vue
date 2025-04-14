@@ -87,7 +87,7 @@ const isValidFileType = computed(() => {
 });
 const isDownloading = ref(false)
 const handlDownloadFile = async () => {
-  console.log('props.msg',props.msg)
+  if(props.msg.msgContentJson.fileState == 1){
   const data = await window.api.checkFileExists(
       props.msg.msgContentJson.localUrl || props.msg.msgContentJson.fileURL
     );
@@ -105,6 +105,7 @@ const handlDownloadFile = async () => {
       props.msg.msgContentJson.isUpload = false;
       props.msg.msgContentJson.percentage = 0;
     }
+  }
 }
 
 // 消息同步开始下载
