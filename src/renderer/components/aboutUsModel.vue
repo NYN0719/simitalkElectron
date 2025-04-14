@@ -7,6 +7,7 @@ import { ElMessage } from "element-plus";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 import UpdateNotification from "./UpdateNotification.vue";
+import { CHILD_VERSION } from "@/constants/config";
 const chatStore = useChatStore();
 
 const props = defineProps({
@@ -55,7 +56,7 @@ const copyInfo = () => {
         CPU: ${systemInfo.value.architecture}
         系统版本: ${systemInfo.value.release}
         系统语言: ${systemInfo.value.language}
-        当前App版本: v${version}Beta3
+        当前App版本: v${version}${CHILD_VERSION}
         网络信息：${systemInfo.value.network && systemInfo.value.network.length > 0 ? systemInfo.value.network[0].type : "无网络信息"}
         分辨率: ${systemInfo.value.displays.map((item) => `(${item.size.width}x${item.size.height}/${item.label || "内置显示屏"})`).join(", ")}
       `;
@@ -119,7 +120,7 @@ const checkUpdates = ()=>{
         <div class="versionMsg">
           <p class="versionMsg-title">私米</p>
           <p class="versionMsg-version">
-            V{{ version }}beta3
+            V{{ version }}{{ CHILD_VERSION }}
             <span v-if="nodeEnvTitle"> {{ nodeEnvTitle }}</span>
           </p>
         </div>
@@ -171,7 +172,7 @@ const checkUpdates = ()=>{
       </div>
       <div class="userSystemClass">
         <div class="userSystemClass-title">当前App版本:</div>
-        <div class="userSystemClass-msg">V{{ version }}beta3</div>
+        <div class="userSystemClass-msg">V{{ version }}{{ CHILD_VERSION }}</div>
       </div>
       <div class="userSystemClass">
         <div class="userSystemClass-title">网络信息:</div>

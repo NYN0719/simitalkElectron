@@ -24,6 +24,7 @@ const online = useOnline();
 const chatStore = useChatStore();
 import { ElMessage } from "element-plus";
 import UpdateNotification from "@/components/UpdateNotification.vue";
+import { CHILD_VERSION } from "@/constants/config";
 // 国旗问题
 let documentClickEvt = function (event) {
   setTimeout(() => {
@@ -799,7 +800,7 @@ getVersion();
           ><span>·</span><span>·</span><span>·</span></span
         >
       </div>
-      <p class="version">私米 {{ version }}Beta3</p>
+      <p class="version">私米 {{ version }}{{ CHILD_VERSION }}</p>
       <p class="viewLog" @click="viewClick()">查看日志</p>
     </div>
     <UpdateNotification
