@@ -1,19 +1,42 @@
-
 import { API_IP_LIST, SOCKET_IP_LIST } from "./constant";
 import axios from "axios";
 import { updateState } from "./ele-store";
+
 function setState(newGlobal, attribute) {
-    try {
-      // 如果是声音设置，确保是布尔值
-      if (attribute === 'notificationSound' && typeof newGlobal !== 'boolean') {
-        throw new Error('声音设置必须是布尔值')
-      }
-      updateState('update-state',newGlobal, attribute)
-    } catch (error) {
-      console.error('存储状态失败:', error)
-      throw error
+  try {
+    // 如果是声音设置，确保是布尔值
+    if (attribute === "notificationSound" && typeof newGlobal !== "boolean") {
+      throw new Error("声音设置必须是布尔值");
     }
+    updateState("update-state", newGlobal, attribute);
+  } catch (error) {
+    console.error("存储状态失败:", error);
+    throw error;
   }
+}
+
+
+const requests = function (list,type="api") {
+  const path = type === "api" ? "/v1/base/check" : "/base/check";
+  return list.map((url) => {
+    return new Promise((resolve) => {
+      axios({
+        method: "get",
+        url: path,
+        baseURL: url,
+        timeout: 3000, // 设置超时时间为3秒
+      })
+        .then((response) => {
+          // 请求成功，将包含 url 和 response 的对象传递给 resolve
+          resolve({ url, response });
+        })
+        .catch(() => {
+          // 请求失败，不进行任何处理，让这个 Promise 一直处于 pending 状态
+        });
+    });
+  });
+};
+
 export async function checkApi() {
   // 设置默认API地址
   const apiIp = "https://imapi1.simitalk.com";
@@ -25,48 +48,24 @@ export async function checkApi() {
     setState(true, "isApiCheck");
     return;
   }
-  // 并行检测所有API域名
-  const domainChecks = API_IP_LIST.map((domain) => {
-    return new Promise(async (resolve) => {
-      try {
-        const startTime = Date.now();
-        await axios({
-          method: "get",
-          url: "/v1/base/check",
-          baseURL: domain,
-          timeout: 3000, // 设置超时时间为5秒
-        });
-        const responseTime = Date.now() - startTime;
-        console.log(`API域名 ${domain} 响应时间: ${responseTime}ms`);
-        resolve({ domain, responseTime, success: true });
-      } catch (error) {
-        console.log(`域名 ${domain} 检测失败:`, error.message);
-        resolve({ domain, responseTime: Infinity, success: false });
-      }
+  console.log("开始检查API地址");
+  const startTime = Date.now();
+  Promise.race(requests(API_IP_LIST, "api"))
+    .then((result) => {
+      console.log(
+        `最先成功响应的地址是 ${result.url}，响应状态码：`,
+        result.response.status
+      );
+      const endTime = Date.now();
+      const responseTime = endTime - startTime;
+      console.log(`API地址检查完成，用时 ${responseTime}ms`);
+      setState(result.url, "apiIp");
+      setState(true, "isApiCheck");
+    })
+    .catch(() => {
+      console.log("所有请求均失败");
+      setState(false, "isApiCheck");
     });
-  });
-
-  const results = await Promise.all(domainChecks);
-  const successfulDomains = results.filter((result) => result.success);
-
-  if (successfulDomains.length > 0) {
-    const bestDomain = successfulDomains.reduce((best, current) => {
-      return current.responseTime < best.responseTime ? current : best;
-    }, successfulDomains[0]);
-
-    console.log(
-      `找到最优API域名: ${bestDomain.domain}, 响应时间: ${bestDomain.responseTime}ms`
-    );
-    setState(bestDomain.domain, "apiIp");
-    setState(true, "isApiCheck");
-    return true;
-  } else {
-    if (!navigator.onLine) {
-      throw new Error("网络不可用");
-    } else {
-      throw new Error("没有可用的API域名");
-    }
-  }
 }
 
 export async function checkSocket() {
@@ -80,50 +79,25 @@ export async function checkSocket() {
     setState(true, "isSocketCheck");
     return;
   }
-
-  // 并行检测所有Socket域名
-  const domainChecks = SOCKET_IP_LIST.map((domain) => {
-    return new Promise(async (resolve) => {
-      try {
-        const startTime = Date.now();
-        await axios({
-          method: "get",
-          url: "/base/check",
-          baseURL: domain,
-          timeout: 3000, // 设置超时时间为5秒
-        });
-        const responseTime = Date.now() - startTime;
-        console.log(`socket域名 ${domain} 响应时间: ${responseTime}ms`);
-        resolve({ domain, responseTime, success: true });
-      } catch (error) {
-        console.log(`域名 ${domain} 检测失败:`, error.message);
-        resolve({ domain, responseTime: Infinity, success: false });
-      }
+  console.log("开始检查Socket地址");
+  const startTime = Date.now();
+  // 使用 Promise.race 找出最先成功完成的请求
+  Promise.race(requests(SOCKET_IP_LIST, "socket"))
+    .then((result) => {
+      console.log(
+        `最先成功响应的地址是 ${result.url}，响应状态码：`,
+        result.response.status
+      );
+      const endTime = Date.now();
+      const responseTime = endTime - startTime;
+      console.log(`Socket地址检查完成，用时 ${responseTime}ms`);
+      // 将https协议替换为wss协议
+      const wssDomain = result.url.replace("https://", "wss://");
+      setState(wssDomain, "socketIp");
+      setState(true, "isSocketCheck");
+    })
+    .catch(() => {
+      console.log("所有请求均失败");
+      setState(false, "isSocketCheck");
     });
-  });
-
-  const results = await Promise.all(domainChecks);
-  const successfulDomains = results.filter((result) => result.success);
-
-  if (successfulDomains.length > 0) {
-    const bestDomain = successfulDomains.reduce((best, current) => {
-      return current.responseTime < best.responseTime ? current : best;
-    }, successfulDomains[0]);
-
-    console.log(
-      `找到最优Socket域名: ${bestDomain.domain}, 响应时间: ${bestDomain.responseTime}ms`
-    );
-    // 将https协议替换为wss协议
-    const wssDomain = bestDomain.domain.replace("https://", "wss://");
-    setState(wssDomain, "socketIp");
-    setState(true, "isSocketCheck");
-    return true;
-  } else {
-    if (!navigator.onLine) {
-      console.log("error", "网络异常");
-      throw new Error("网络不可用");
-    } else {
-      throw new Error("没有可用的Socket域名");
-    }
-  }
 }
