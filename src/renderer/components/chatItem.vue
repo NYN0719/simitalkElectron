@@ -25,6 +25,7 @@ const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
 // const percentage = ref(0);
 import { useOnline } from "@vueuse/core";
+import { createMessage } from '@/common/plugins/globalMessage'
 
 const online = useOnline();
 const colors = [
@@ -401,16 +402,18 @@ const parsedData = computed(() => {
 // 打开引用文件
 const downloadQutaData = (item) => {
   // ipcRenderer.send("open-file", item.File.uri);
-  ElMessage({
-    type: "warning",
-    message: "暂不支持打开",
-  });
+  // ElMessage({
+  //   type: "warning",
+  //   message: "暂不支持打开",
+  // });
+  createMessage('暂不支持打开')
 };
 const tostClick = () => {
-  ElMessage({
-    type: "warning",
-    message: "请前往手机端查看",
-  });
+  createMessage('请前往手机端查看')
+  // ElMessage({
+  //   type: "warning",
+  //   message: "请前往手机端查看",
+  // });
 };
 const fileUrl = ref("");
 const isloading = ref(true);

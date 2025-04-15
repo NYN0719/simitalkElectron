@@ -15,6 +15,7 @@ import 'vue3-country-intl/lib/vue3-country-intl.css'
 import App from '@/App.vue'
 import router from '@/router'
 import { createPinia } from 'pinia';
+import message from '@/common/plugins/globalMessage'
 import '@/common/utils/ipcRendererEvents'
 import '@/common/utils/log'
 const app = createApp(App)
@@ -28,6 +29,7 @@ app.use(ElementPlus, {
 	locale: zhCn,
 })
 // +
+app.use(message)  
 app.use(VirtualScroller)
 app.use(router)
 app.use(createPinia())
