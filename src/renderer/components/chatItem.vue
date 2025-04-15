@@ -857,9 +857,19 @@ const openHebingMsg = (num, itemObj) => {
   } else {
     // 点击引用的合并转发消息
     if (itemObj.quotedMsgInfo.ID) {
+      const parsed = JSON.parse(itemObj.quotedMsgInfo.msgContent)|| [];
+      const transParsed = parsed.map(e=>{
+        return {
+          ...e,
+          // 记录外层的消息id
+          originClientMsgID: props.chatItem.clientMsgID,
+          isForward: true,
+          msgContentJson: e.msgContent?JSON.parse(e.msgContent):{}
+        }
+      })
       chatStore.setHebingMsgData({
         show: true,
-        messages: JSON.parse(itemObj.quotedMsgInfo.msgContent),
+        messages: transParsed,
         title: getMessageSenders.value,
       });
     }
