@@ -23,9 +23,8 @@ import "./sendMessage/index.js";
 import "./log.js";
 import { getState } from "./ele-store";
 const log = require("electron-log");
-import { checkForUpdates } from "./update";
 const path = require("path");
-
+import { checkApi, checkSocket } from "./network-check";
 let myWindow = null;
 let tray = null;
 let flashInterval = null; // 用于Windows托盘图标闪烁
@@ -204,7 +203,7 @@ function createWindow() {
   mainWindow.on("ready-to-show", () => {
     mainWindow.show();
   });
-
+ 
   // 监听窗口获得焦点事件
   mainWindow.on("focus", () => {
     // 清除未读消息计数
@@ -400,7 +399,9 @@ if (!gotTheLock) {
 
     myWindow = createWindow();
     createTray();
-
+    console.log("开始执行API和Socket检查");
+    checkApi();
+    checkSocket();
     // 监听计算机的睡眠事件
     powerMonitor.on("suspend", () => {
       console.log("The system is going to sleep");

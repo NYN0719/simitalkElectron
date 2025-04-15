@@ -19,9 +19,12 @@ async function init(id) {
       connectSocket()
     ]
     await Promise.all(initPromises)
+    // 跳转到主页 
+    console.log('提前进入主页')
+    router.push({ name: 'home', replace: true })
 
     // 2.并行获取历史聊天记录和好友/群组列表
-    const [_, friendAndGroupData] = await Promise.all([
+    Promise.all([
       getInitHistoryChat(),
       getFriendListAndGroupList()
     ])
@@ -31,10 +34,8 @@ async function init(id) {
       getFriendReq(),
       getSessionList()
     ])
-
     // 4.跳转到主页
-    router.push({ name: 'home', replace: true })
-    console.log('初始化完成,进入主页')
+    console.log('初始化完成')
   } catch (error) {
     console.error('初始化过程出错:', error)
     throw error

@@ -498,6 +498,9 @@ const checkToken = async () => {
   }
   const socketIp = socketIpValue
     ? (() => {
+        if(socketIpValue.includes("wss://")||socketIpValue.includes("ws://")){
+          return socketIpValue;
+        }
         // 如果已经包含协议头，直接替换
         if (socketIpValue.startsWith("https://")) {
           return socketIpValue.replace("https://", "wss://");
@@ -523,11 +526,14 @@ const checkToken = async () => {
     const global = await getState();
     const apiIp = await getState("apiIp");
     const socketIp = await getState("socketIp");
-
-    // 先执行API和Socket检查
-    console.log("开始执行API和Socket检查");
-    await Promise.all([checkApi(apiIp), checkSocket(socketIp)]);
-
+    const isApiCheck = await getState("isApiCheck");
+    const isSocketCheck = await getState("isSocketCheck");
+    console.log("api检查状态", isApiCheck);
+    console.log("socket检查状态", isSocketCheck);
+    if(!isApiCheck && !isSocketCheck){
+    // 二次执行API和Socket检查
+       await Promise.all([checkApi(apiIp), checkSocket(socketIp)]);
+    }
     // 在域名设置完成后，再执行refreshToken
     console.log("域名检查完成，开始刷新Token");
     const refreshTokenObj = global && global.token && global.userInfo
