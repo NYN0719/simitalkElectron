@@ -15,6 +15,9 @@ function setState(newGlobal, attribute) {
     }
   }
 export async function checkApi() {
+  // 设置默认API地址
+  const apiIp = "https://imapi1.simitalk.com";
+  setState(apiIp, "apiIp");
   setState(false, "isApiCheck");
   if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
     // 开发环境直接使用配置的API地址
@@ -67,6 +70,9 @@ export async function checkApi() {
 }
 
 export async function checkSocket() {
+  // 设置默认Socket地址
+  const socketIpValue = "wss://imsk1.simitalk.com";
+  setState(socketIpValue, "socketIp");
   setState(false, "isSocketCheck");
   if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
     // 开发环境直接使用配置的Socket地址

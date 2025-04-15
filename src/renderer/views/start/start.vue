@@ -6,9 +6,7 @@ import {
   reactive,
   onMounted,
   onUnmounted,
-  computed,
 } from "vue";
-import axios from "axios";
 const { ipcRenderer } = window.electron;
 import { useRouter } from "vue-router";
 import { setState, getState } from "@/store";
@@ -25,6 +23,8 @@ const chatStore = useChatStore();
 import { ElMessage } from "element-plus";
 import UpdateNotification from "@/components/UpdateNotification.vue";
 import { CHILD_VERSION } from "@/constants/config";
+
+console.log("进入start页面");
 // 国旗问题
 let documentClickEvt = function (event) {
   setTimeout(() => {
@@ -352,47 +352,6 @@ const handleUpdateLater = async () => {
 };
 // 修改 checkToken 方法
 const checkToken = async () => {
-  if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
-    // 开发环境直接使用配置的API地址
-    setState(import.meta.env.VITE_SOCKET_URL, "socketIp");
-  }
-  const socketIpValue = await getState("socketIp");
-  if (!socketIpValue) {
-    socketIpValue = "wss://imsk1.simitalk.com";
-    setState(socketIpValue, "socketIp");
-  }
-  if (!getState("apiIp")) {
-    apiIp = "https://imapi1.simitalk.com";
-    setState(apiIp, "apiIp");
-  }
-  const socketIp = socketIpValue
-    ? (() => {
-        if (
-          socketIpValue.includes("wss://") ||
-          socketIpValue.includes("ws://")
-        ) {
-          return socketIpValue;
-        }
-        // 如果已经包含协议头，直接替换
-        if (socketIpValue.startsWith("https://")) {
-          return socketIpValue.replace("https://", "wss://");
-        }
-        // 如果已经包含协议头，直接替换
-        if (socketIpValue.startsWith("http://")) {
-          return socketIpValue.replace("http://", "ws://");
-        }
-        // 如果没有协议头，判断是否包含端口号
-        const hasPort = socketIpValue.includes(":");
-        // 判断是否为IP地址
-        // 缺少www.aaa.com:8080 场景
-        const isIpAddress =
-          hasPort &&
-          !isNaN(parseInt(socketIpValue.split(":")[0].split(".").join("")));
-        // 对于IP地址或没有协议头的域名，默认使用ws://
-        return isIpAddress ? `ws://${socketIpValue}` : `wss://${socketIpValue}`;
-      })()
-    : "";
-  setState(socketIp, "socketIp");
   try {
     // 先获取全局状态
     const global = await getState();
