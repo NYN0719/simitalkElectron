@@ -16,7 +16,6 @@ function setState(newGlobal, attribute) {
   }
 export async function checkApi() {
   setState(false, "isApiCheck");
-
   if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
     // 开发环境直接使用配置的API地址
     setState(import.meta.env.VITE_API_URL, "apiIp");

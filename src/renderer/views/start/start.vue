@@ -69,7 +69,6 @@ const loginPassword = ref("");
 const loading = ref(false);
 // 手机未注册弹窗是否展示
 const dialogVisible = ref(false);
-const dialogVisible1 = ref(false);
 let schemaPopoverData = reactive({
   default: "86",
   defaultVisible: false,
@@ -287,136 +286,6 @@ const goRotate = () => {
   }, 300);
 };
 
-const apiIpList = [
-  "https://imapi2.simitalk.com",
-  "https://imapi1.simitalk.com",
-  "https://imapi3.simitalk.com",
-  "https://imapi4.simitalk.com",
-  "https://imapi.simitalk.com",
-  "https://imapiga.clchatzts.top",
-  "https://imapiga1.clchatzts.top",
-  "https://imapiga2.clchatzts.top",
-  "https://imapiga3.clchatzts.top",
-  "https://imapiga4.clchatzts.top",
-  "https://imapiga5.clchatzts.top",
-];
-let apiApIndex = 0;
-const socketIplist = [
-  "https://imsk.simitalk.com",
-  "https://imsk1.simitalk.com",
-  "https://imsk2.simitalk.com",
-  "https://imsk3.simitalk.com",
-  "https://imsk4.simitalk.com",
-  "https://imskga.clchatzts.top",
-  "https://imskga1.clchatzts.top",
-  "https://imskga2.clchatzts.top",
-  "https://imskga3.clchatzts.top",
-  "https://imskga4.clchatzts.top",
-  "https://imskga5.clchatzts.top",
-];
-let socketIpIndex = 0;
-async function checkApi(url) {
-  if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
-    // 开发环境直接使用配置的API地址
-    setState(import.meta.env.VITE_API_URL, "apiIp");
-    return;
-  }
-
-  // 并行检测所有API域名
-  const domainChecks = apiIpList.map((domain) => {
-    return new Promise(async (resolve) => {
-      try {
-        const startTime = Date.now();
-        await axios({
-          method: "get",
-          url: "/v1/base/check",
-          baseURL: domain,
-          timeout: 3000, // 设置超时时间为5秒
-        });
-        const responseTime = Date.now() - startTime;
-        console.log(`API域名 ${domain} 响应时间: ${responseTime}ms`);
-        resolve({ domain, responseTime, success: true });
-      } catch (error) {
-        console.log(`域名 ${domain} 检测失败:`, error.message);
-        resolve({ domain, responseTime: Infinity, success: false });
-      }
-    });
-  });
-
-  const results = await Promise.all(domainChecks);
-  const successfulDomains = results.filter((result) => result.success);
-
-  if (successfulDomains.length > 0) {
-    const bestDomain = successfulDomains.reduce((best, current) => {
-      return current.responseTime < best.responseTime ? current : best;
-    }, successfulDomains[0]);
-
-    console.log(
-      `找到最优API域名: ${bestDomain.domain}, 响应时间: ${bestDomain.responseTime}ms`
-    );
-    setState(bestDomain.domain, "apiIp");
-    return true;
-  } else {
-    if (!navigator.onLine) {
-      throw new Error("网络不可用");
-    } else {
-      throw new Error("没有可用的API域名");
-    }
-  }
-}
-
-async function checkSocket(url) {
-  if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
-    // 开发环境直接使用配置的Socket地址
-    setState(import.meta.env.VITE_SOCKET_URL, "socketIp");
-    return;
-  }
-
-  // 并行检测所有Socket域名
-  const domainChecks = socketIplist.map((domain) => {
-    return new Promise(async (resolve) => {
-      try {
-        const startTime = Date.now();
-        await axios({
-          method: "get",
-          url: "/base/check",
-          baseURL:domain,
-          timeout: 3000, // 设置超时时间为5秒
-        });
-        const responseTime = Date.now() - startTime;
-        console.log(`socket域名 ${domain} 响应时间: ${responseTime}ms`);
-        resolve({ domain, responseTime, success: true });
-      } catch (error) {
-        console.log(`域名 ${domain} 检测失败:`, error.message);
-        resolve({ domain, responseTime: Infinity, success: false });
-      }
-    });
-  });
-
-  const results = await Promise.all(domainChecks);
-  const successfulDomains = results.filter((result) => result.success);
-
-  if (successfulDomains.length > 0) {
-    const bestDomain = successfulDomains.reduce((best, current) => {
-      return current.responseTime < best.responseTime ? current : best;
-    }, successfulDomains[0]);
-
-    console.log(
-      `找到最优Socket域名: ${bestDomain.domain}, 响应时间: ${bestDomain.responseTime}ms`
-    );
-    // 将https协议替换为wss协议
-    const wssDomain = bestDomain.domain.replace("https://", "wss://");
-    setState(wssDomain, "socketIp");
-    return true;
-  } else {
-    if (!navigator.onLine) {
-      console.log("error", "网络异常");
-      throw new Error("网络不可用");
-    } else {
-      throw new Error("没有可用的Socket域名");
-    }
-  }
-}
 const updateNotificationRef = ref(null);
 // 修改 checkUpdates 方法，添加回调函数参数
 // 在 checkUpdates 方法中添加一个变量来跟踪是否需要等待更新
@@ -498,7 +367,10 @@ const checkToken = async () => {
   }
   const socketIp = socketIpValue
     ? (() => {
-        if(socketIpValue.includes("wss://")||socketIpValue.includes("ws://")){
+        if (
+          socketIpValue.includes("wss://") ||
+          socketIpValue.includes("ws://")
+        ) {
           return socketIpValue;
         }
         // 如果已经包含协议头，直接替换
@@ -520,25 +392,25 @@ const checkToken = async () => {
         return isIpAddress ? `ws://${socketIpValue}` : `wss://${socketIpValue}`;
       })()
     : "";
-    setState(socketIp, "socketIp");
+  setState(socketIp, "socketIp");
   try {
     // 先获取全局状态
     const global = await getState();
-    const apiIp = await getState("apiIp");
-    const socketIp = await getState("socketIp");
     const isApiCheck = await getState("isApiCheck");
     const isSocketCheck = await getState("isSocketCheck");
     console.log("api检查状态", isApiCheck);
     console.log("socket检查状态", isSocketCheck);
-    if(!isApiCheck && !isSocketCheck){
-    // 二次执行API和Socket检查
-       await Promise.all([checkApi(apiIp), checkSocket(socketIp)]);
+    if (!isApiCheck && !isSocketCheck) {
+      // 二次执行API和Socket检查
+      console.log("二次执行API和Socket检查");
+      await ipcRenderer.invoke("check-network");
     }
     // 在域名设置完成后，再执行refreshToken
     console.log("域名检查完成，开始刷新Token");
-    const refreshTokenObj = global && global.token && global.userInfo
-      ? await refreshToken()
-      : { type: 0 };
+    const refreshTokenObj =
+      global && global.token && global.userInfo
+        ? await refreshToken()
+        : { type: 0 };
     console.log("refreshToken success type", refreshTokenObj.type);
 
     // 处理强制登出情况

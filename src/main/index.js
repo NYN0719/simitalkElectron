@@ -488,7 +488,10 @@ if (!gotTheLock) {
     const logDir = path.dirname(logPath);
     shell.openPath(logDir); // 打开日志文件夹
   });
-
+  // 检查网络
+  ipcMain.handle("check-network", async () => {
+    await Promise.all([checkApi(), checkSocket()]);
+  });
   // 当所有窗口关闭时退出，除了在 macOS 上
   app.on("window-all-closed", () => {
     if (process.platform !== "darwin") {
