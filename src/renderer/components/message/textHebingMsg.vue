@@ -52,6 +52,13 @@
       <div>{{ formatQuoteText }}:</div>
       [语音通话]
     </div>
+    <div
+      v-if="parseQuoteData && parseQuoteData.messageType == 69"
+      class="qutoData qutaVieo"
+    >
+      <div>{{ formatQuoteText }}:</div>
+      [文章消息]
+    </div>
     <!-- 引用内部的引用 -->
     <div
       v-if="parseQuoteData && quoteData?.messageType == 25"

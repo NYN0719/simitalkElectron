@@ -465,156 +465,121 @@ const insertTextAtCaret = (text) => {
   }
 };
 const sendContent = async (nowSession) => {
-  // 根据消息类型解码HTML内容
-  const messageContent = decodeHtml(
-    editor.value.innerText || editor.value.innerHTML
-  ); // 默认使用 innerText
-  const messages = parseMessages(messageContent);
-  if (!editor.value.innerText && editor.value.innerHTML) {
-    for (let i = 0; i < messages.length; i++) {
-      const clientMessageId = messageIdGenerator();
-      if (messages[i].type === "image") {
-        // 对于图片，使用 innerHTML
-        const imageContent = editor.value.innerHTML; // 获取图片的HTML内容
-        const saveData = await saveImageByBase64(imageContent);
-        if (saveData.success) {
-          const sendData = {
-            messageType: 1,
-            chartType: nowSession.thirdType,
-            targetID: nowSession.thirdID,
-            disturbSetting: nowSession.disturbSetting,
-            isTop: nowSession.isTop, // 是否置顶
-            messageBody: {
-              clientMessageId,
-              localUrl: saveData.filePath,
-            },
-          };
-          insertImageChat(sendData);
-        }
+  // 获取所有图片元素和文本内容
+  const images = editor.value.getElementsByTagName('img');
+  const hasImages = images.length > 0;
+  const textContent = editor.value.innerText.trim();
+  
+  // 保存内容的副本
+  const imageElements = Array.from(images);
+  const savedTextContent = textContent;
+  
+  // 立即清空编辑器并重新获得焦点
+  editor.value.innerHTML = "";
+  editor.value.focus();
+  
+  // 清理状态
+  chatStore.clearCallListArr();
+  chatStore.setQuoteContent({});
 
-        editor.value.innerHTML = "";
-        editor.value.focus();
+  // 先处理文本消息
+  if (savedTextContent) {
+    const clientMessageId = messageIdGenerator();
+    if (savedTextContent.length > 10922) {
+      $message.error("消息过长，请重新输入！");
+      return false;
+    }
 
-        // 发送socket消息
+    if (quoteObj.value.clientMsgID) {
+      // 发送引用消息
+      await sendQuoteMessage(nowSession, { type: "text", content: savedTextContent }, {
+        callIdList: chatStore.callListArr.map((item) => item.userId),
+        callNameList: chatStore.callListArr.map((item) => item.userNick),
+      });
+      quoteObj.value = {}; // 清空引用
+    } else {
+      const sendData = {
+        messageType: 0,
+        chartType: nowSession.thirdType,
+        msgContent: savedTextContent,
+        groupId: nowSession.thirdID,
+        targetID: nowSession.thirdID,
+        disturbSetting: nowSession.disturbSetting,
+        isTop: nowSession.isTop,
+        messageBody: {
+          clientMessageId,
+          callIdList: chatStore.callListArr.map((item) => item.userId),
+          callNameList: chatStore.callListArr.map((item) => item.userNick),
+        },
+      };
+      await sendMessage(sendData);
+    }
+  }
+  
+  // 并行处理所有图片消息
+  if (hasImages) {
+    try {
+      const imagePromises = imageElements.map(async (imageElement) => {
+        const clientMessageId = messageIdGenerator();
+        const imageContent = imageElement.outerHTML;
+        
         try {
-          const imgfile = base64ToFile(messages[i].content, "chatImage.png");
-          let userUploadIOSFileObj = await uploadImge(imgfile);
-          if (userUploadIOSFileObj.resultCode === "200") {
-            const sendData = {
+          const saveData = await saveImageByBase64(imageContent);
+          
+          if (saveData.success) {
+            // 先插入本地图片
+            const localSendData = {
               messageType: 1,
               chartType: nowSession.thirdType,
               targetID: nowSession.thirdID,
-              localUrl: saveData.filePath,
+              disturbSetting: nowSession.disturbSetting,
+              isTop: nowSession.isTop,
               messageBody: {
                 clientMessageId,
-                smallImageUrl: userUploadIOSFileObj.content.fileThumbnailUrl,
-                smallImageWide: userUploadIOSFileObj.content.thumbnailFileWidth,
-                smallImageHeight:
-                  userUploadIOSFileObj.content.thumbnailFileHeight,
-                imageUrl: userUploadIOSFileObj.content.fileUrl,
-                imageWide: userUploadIOSFileObj.content.fileWidth,
-                imageHeight: userUploadIOSFileObj.content.fileHeight,
-                imageSuffix: userUploadIOSFileObj.content.fileSuffix,
+                localUrl: saveData.filePath,
               },
             };
-            sendMessage(sendData);
-          } else {
-            console.log("图片上传失败");
+            await insertImageChat(localSendData);
+
+            // 上传图片到服务器
+            const imgfile = base64ToFile(imageElement.src, "chatImage.png");
+            const userUploadIOSFileObj = await uploadImge(imgfile);
+            
+            if (userUploadIOSFileObj.resultCode === "200") {
+              const serverSendData = {
+                messageType: 1,
+                chartType: nowSession.thirdType,
+                targetID: nowSession.thirdID,
+                localUrl: saveData.filePath,
+                messageBody: {
+                  clientMessageId,
+                  smallImageUrl: userUploadIOSFileObj.content.fileThumbnailUrl,
+                  smallImageWide: userUploadIOSFileObj.content.thumbnailFileWidth,
+                  smallImageHeight: userUploadIOSFileObj.content.thumbnailFileHeight,
+                  imageUrl: userUploadIOSFileObj.content.fileUrl,
+                  imageWide: userUploadIOSFileObj.content.fileWidth,
+                  imageHeight: userUploadIOSFileObj.content.fileHeight,
+                  imageSuffix: userUploadIOSFileObj.content.fileSuffix,
+                },
+              };
+              await sendMessage(serverSendData);
+            } else {
+              $message.error("图片上传失败");
+            }
           }
         } catch (error) {
-          console.error("上传过程中发生错误:", error);
+          console.error("处理图片时发生错误:", error);
+          $message.error("图片处理失败");
         }
-      } else if (messages[i].type === "text") {
-        // 对于文本，使用 innerText
-        const textContent = editor.value.innerText; // 获取文本内容
-
-        if (textContent.length > 10922) {
-          $message.error("消息过长，请重新输入！");
-          editor.value.focus();
-          return false;
-        }
-
-        editor.value.innerHTML = "";
-        editor.value.focus();
-
-        if (quoteObj.value.clientMsgID) {
-          // 发送引用消息
-          sendQuoteMessage(nowSession, messages[i], {
-            callIdList: chatStore.callListArr.map((item) => item.userId),
-            callNameList: chatStore.callListArr.map((item) => item.userNick),
-          });
-          quoteObj.value = {}; // 清空引用
-        } else {
-          const sendData = {
-            messageType: 0,
-            chartType: nowSession.thirdType,
-            msgContent: textContent, // 这里使用 textContent
-            groupId: nowSession.thirdID,
-            targetID: nowSession.thirdID,
-            disturbSetting: nowSession.disturbSetting,
-            isTop: nowSession.isTop, // 是否置顶
-            messageBody: {
-              clientMessageId,
-              callIdList: chatStore.callListArr.map((item) => item.userId),
-              callNameList: chatStore.callListArr.map((item) => item.userNick),
-            },
-          };
-          sendMessage(sendData);
-        }
-      }
-    }
-  } else if (editor.value.innerText) {
-    for (let i = 0; i < messages.length; i++) {
-      const clientMessageId = messageIdGenerator();
-
-      if (messages[i].type === "image") {
-      } else if (messages[i].type === "text") {
-        // 对于文本，使用 innerText
-        const textContent = editor.value.innerText; // 获取文本内容
-
-        if (textContent.length > 10922) {
-          $message.error("消息过长，请重新输入！");
-          editor.value.focus();
-          return false;
-        }
-
-        editor.value.innerHTML = "";
-        editor.value.focus();
-
-        if (quoteObj.value.clientMsgID) {
-          // 发送引用消息
-          sendQuoteMessage(nowSession, messages[i], {
-            callIdList: chatStore.callListArr.map((item) => item.userId),
-            callNameList: chatStore.callListArr.map((item) => item.userNick),
-          });
-          // quoteObj.value = {}; // 清空引用
-          // chatStore.setQuoteContent({})
-        } else {
-          const sendData = {
-            messageType: 0,
-            chartType: nowSession.thirdType,
-            msgContent: textContent, // 这里使用 textContent
-            groupId: nowSession.thirdID,
-            targetID: nowSession.thirdID,
-            disturbSetting: nowSession.disturbSetting,
-            isTop: nowSession.isTop, // 是否置顶
-            messageBody: {
-              clientMessageId,
-              callIdList: chatStore.callListArr.map((item) => item.userId),
-              callNameList: chatStore.callListArr.map((item) => item.userNick),
-            },
-          };
-          if (textContent) {
-            sendMessage(sendData);
-          }
-        }
-      }
+      });
+      
+      // 等待所有图片处理完成
+      await Promise.all(imagePromises);
+    } catch (error) {
+      console.error("批量处理图片时发生错误:", error);
+      $message.error("批量处理图片失败");
     }
   }
-  chatStore.clearCallListArr();
-  chatStore.setQuoteContent({});
-  // callListArr.value = [];
-  // chatStore.setCallListArr(callListArr);
 };
 
 const parseMessages = (messageContent) => {
