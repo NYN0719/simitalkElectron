@@ -32,53 +32,58 @@ const lastSelectedTime = ref(0);
 const selectedThirdID = ref(null); // 新增状态标志
 
 const selectSession = async (items) => {
+  const now = Date.now();
+  if (now - lastSelectedTime.value <= 300) return; // 防抖
+
   items.unreadNum = 0;
   updateSessionobj(items);
   chatStore.setQuoteContent({});
-  const now = Date.now();
-  // 获取最后一条消息的时间戳
-  // await changeSessionTable(items);
-  if (now - lastSelectedTime.value > 300) {
-    // 300ms 允许的点击间隔
-    if (chatStore.lastSelectedThirdID !== items.thirdID) {
-      // 检查是否为同一项
-      chatStore.setNowSession(items);
-      lastSelectedTime.value = now; // 更新上次选择时间
-      chatStore.setLastSelectedThirdID(items.thirdID); // 更新已选择的项
-      if (items.thirdType === 1) {
-        const groupList = (await getState("groupList")) || [];
-        if (groupList.length > 0) {
-          const nowGroup = groupList
-            .flatMap((group) => group.data)
-            .find((item) => item.id === items.thirdID);
-          chatStore.setNowGroup(nowGroup);
-        }
-      }
 
-      // 先获取消息列表，然后再清除未读消息
-      try {
-        await chatStore.getChaList({ thirdID: items.thirdID, isFirst: true });
-        // 消息列表加载完成后，清除未读消息数
-        items.unreadNum = 0;
-        updateSessionobj(items);
-        emit("getList");
-        chatStore.clearsessionCallIds(items.thirdID);
-      } catch (err) {
-        console.error("获取消息列表失败:", err);
-      }
+  if (chatStore.lastSelectedThirdID === items.thirdID) {
+    // 同一会话只清除未读消息
+    chatStore.clearsessionCallIds(items.thirdID);
+    return;
+  }
 
-      // 添加滚动到选中会话的逻辑
-      nextTick(() => {
-        scrollToSelectedSession(items.thirdID);
-      });
-    } else {
-      // 即使是同一个会话，也尝试@人清除未读消息
-      chatStore.clearsessionCallIds(items.thirdID);
-      items.unreadNum = 0;
-      updateSessionobj(items);
+  // 更新会话状态
+  chatStore.setNowSession(items);
+  lastSelectedTime.value = now;
+  chatStore.setLastSelectedThirdID(items.thirdID);
+
+  // 处理群组信息
+  if (items.thirdType === 1) {
+    const groupList = (await getState("groupList")) || [];
+    if (groupList.length > 0) {
+      const nowGroup = groupList
+        .flatMap((group) => group.data)
+        .find((item) => item.id === items.thirdID);
+      chatStore.setNowGroup(nowGroup);
     }
   }
-};
+
+  // 加载消息列表
+  try {
+    await chatStore.getChaList({ 
+      thirdID: items.thirdID, 
+      isFirst: true,
+      keepPosition: true // 添加标记以保持滚动位置
+    });
+    
+    // 更新未读状态
+    items.unreadNum = 0;
+    updateSessionobj(items);
+    emit("getList");
+    chatStore.clearsessionCallIds(items.thirdID);
+
+    // 滚动到选中的会话
+    nextTick(() => {
+      scrollToSelectedSession(items.thirdID);
+    });
+  } catch (err) {
+    console.error("获取消息列表失败:", err);
+  }
+}
+
 
 // 添加滚动到选中会话的方法
 const scrollToSelectedSession = (thirdID) => {

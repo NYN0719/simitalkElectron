@@ -82,7 +82,7 @@ const colors = [
   { color: "#f56c6c", percentage: 100 },
 ];
 const isValidFileType = computed(() => {
-  const type = Number(props.msg.msgContentJson.type);
+  const type = Number(props.msg.msgContentJson.fileType);
   return type >= 0 && type <= 6 ? type : 5;
 });
 const handlDownloadFile = async () => {
