@@ -12,7 +12,7 @@
     </div>
     <div class="fileMsg_right">
       <img
-        :src="`../../assets/images/filetype/filetype_${isValidFileType}.png`"
+        :src="getFileTypeImage"
         alt=""
       />
 
@@ -34,7 +34,7 @@
           <template #default="{ percentage }">
             <div class="icon-container">
               <img
-                src="../../assets/images/upload.png"
+                :src="uploadIcon"
                 v-if="
                   (msg.msgContentJson?.fileState == 0 && percentage == 0) ||
                   (msg.msgContentJson?.fileState == 2)
@@ -44,7 +44,7 @@
                 @click.stop="startOrContinueDownFile(msg)"
               />
               <img
-                src="../../assets/images/pause.png"
+                :src="pauseIcon"
                 v-if="
                   msg.msgContentJson?.fileState == 0 && percentage > 0 
                 "
@@ -67,6 +67,24 @@ import { formatString } from "@/common/utils";
 import { ElMessage } from "element-plus";
 const { ipcRenderer } = window.electron;
 
+// Add dynamic imports for file type images
+const fileTypeImages = {
+  0: new URL('../../assets/images/filetype/filetype_0.png', import.meta.url).href,
+  1: new URL('../../assets/images/filetype/filetype_1.png', import.meta.url).href,
+  2: new URL('../../assets/images/filetype/filetype_2.png', import.meta.url).href,
+  3: new URL('../../assets/images/filetype/filetype_3.png', import.meta.url).href,
+  4: new URL('../../assets/images/filetype/filetype_4.png', import.meta.url).href,
+  5: new URL('../../assets/images/filetype/filetype_5.png', import.meta.url).href,
+  6: new URL('../../assets/images/filetype/filetype_6.png', import.meta.url).href,
+};
+
+// Default file type image for fallback
+const defaultFileTypeImage = new URL('../../assets/images/filetype/filetype_5.png', import.meta.url).href;
+
+// Import other static images
+const uploadIcon = new URL('../../assets/images/upload.png', import.meta.url).href;
+const pauseIcon = new URL('../../assets/images/pause.png', import.meta.url).href;
+
 const props = defineProps({
   msg: {
     type: Object,
@@ -81,9 +99,9 @@ const colors = [
   { color: "#f56c6c", percentage: 75 },
   { color: "#f56c6c", percentage: 100 },
 ];
-const isValidFileType = computed(() => {
+const getFileTypeImage = computed(() => {
   const type = Number(props.msg.msgContentJson.type);
-  return type >= 0 && type <= 6 ? type : 5;
+  return fileTypeImages[type] || defaultFileTypeImage;
 });
 const handlDownloadFile = async () => {
   if(props.msg.msgContentJson.fileState == 1){
