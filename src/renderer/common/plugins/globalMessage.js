@@ -38,7 +38,7 @@ const createMessage = (options) => {
 
 const globalMessage = {
   install: (app) => {
-    app.config.globalProperties.$message = createMessage;
+    app.config.globalProperties.$globalMsg = createMessage;
   }
 };
 
