@@ -77,8 +77,6 @@ const props = defineProps({
     type: Object,
   },
 });
-console.log(props.msg);
-
 const quoteData = computed(() => {
   if (!props.msg || !props.msg.quoteData) {
     return null;

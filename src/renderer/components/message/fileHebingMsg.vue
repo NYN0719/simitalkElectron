@@ -62,7 +62,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { computed } from "vue";
 import { formatString } from "@/common/utils";
 import { ElMessage } from "element-plus";
 const { ipcRenderer } = window.electron;
@@ -100,7 +100,7 @@ const colors = [
   { color: "#f56c6c", percentage: 100 },
 ];
 const getFileTypeImage = computed(() => {
-  const type = Number(props.msg.msgContentJson.type);
+  const type = Number(props.msg.msgContentJson.fileType);
   return fileTypeImages[type] || defaultFileTypeImage;
 });
 const handlDownloadFile = async () => {
