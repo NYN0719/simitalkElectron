@@ -242,6 +242,20 @@ export default {
   getPrivateFileHeadSignature: {
     method: 'post',
     url: '/v1/upload/getPrivateFileHeadSignature'
-  }
-
+  },
+  // 获取敏感词
+  getSensitiveWords: {
+    method: 'post',
+    url: '/v1/earlywarningKeyword/getAllEarlywrningWordToClient'
+  },
+  // 获取预警词配置
+  getEarlywarningKeywordConfig: {
+    method: 'post',
+    url: '/v1/earlywarningKeyword/config'
+  },
+  // 获取白名单
+  getWhiteList: {
+    method: 'post',
+    url: '/v1/earlywarningKeyword/getEarlywrningWordWhitelist'
+  },
 };

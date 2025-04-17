@@ -14,11 +14,13 @@ async function init(id) {
     const initPromises = [
       new Promise((resolve) => {
         ipcRenderer.send('initDB', id)
+        ipcRenderer.send('initSensitiveWords')
         resolve()
       }),
       connectSocket()
     ]
     await Promise.all(initPromises)
+   
     // 跳转到主页 
     console.log('提前进入主页')
     router.push({ name: 'home', replace: true })

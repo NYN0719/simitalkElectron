@@ -24,6 +24,7 @@ import './ipcMainFile'
 import './ipcMainChat'
 import './ipcMainNet'
 import './ipcMainDownload'
+import sensitiveWordsManager from '../sensitiveWordsManager'
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
 }
@@ -276,7 +277,16 @@ ipcMain.on('Offline', Offline)
 ipcMain.on('get-session-list', () => {
   notifyRendererSession()
 })
-
+ipcMain.on('initSensitiveWords', async () => {
+    // 初始化敏感词数据库
+    try {
+      console.log('正在初始化敏感词数据库...');
+      await sensitiveWordsManager.initialize();
+      console.log('敏感词数据库初始化成功');
+    } catch (error) {
+      console.error('敏感词数据库初始化失败:', error);
+    }
+})
 
 export {
   notifyRenderer,

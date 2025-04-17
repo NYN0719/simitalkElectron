@@ -191,6 +191,7 @@ function sendMessage(data) {
       sendData = data;
       break;
   }
+  console.log('发送信息',sendData)
   ipcRenderer.send("sendMessage", sendData);
 }
 
