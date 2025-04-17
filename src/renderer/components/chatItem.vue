@@ -2072,14 +2072,14 @@ pre {
 }
 .self-left {
   position: absolute;
-  top: 60%;
-  transform: translateY(-60%);
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
 
   &.self-left-right {
-    top: 60%;
-    transform: translateY(-69%);
+    top: 50%;
+    transform: translateY(-50%);
     left: auto;
     right: -35px;
   }
