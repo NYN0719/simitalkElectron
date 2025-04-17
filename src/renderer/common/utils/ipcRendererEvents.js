@@ -175,7 +175,6 @@ function sendMessage(data) {
       break;
     // 引用消息
     case 25:
-      console.log('ipcRenderEvents',data)
       const {callIdList,callNameList,...otherMessageBody} = data.messageBody 
       sendData = {
         messageType: data.messageType,
@@ -196,7 +195,6 @@ function sendMessage(data) {
       sendData = data;
       break;
   }
-  console.log('ipcrender sendMessage',sendData);
   ipcRenderer.send("sendMessage", sendData);
 }
 

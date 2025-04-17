@@ -331,13 +331,14 @@ const startLongPress = async (event, item, objInfo) => {
 };
 // 右键点击事件
 const stopRightLongPress = async (event, friendId, objInfo) => {
-  if (nowSession.value.thirdType == 0) return;
+  const userInfo = await getUserInfo();
+  // 如果群组点击自己直接return
+  if (nowSession.value.thirdType == 0 || userInfo.id == friendId) return;
   const friendListObj = (await getState("fiendList")) || [];
   const friend =
     friendListObj
       .flatMap((friend) => friend.data)
       .find((item) => item.userId === friendId) || null;
-      console.log("friend", friend);
   if (friend?.userId) {
     objInfo.isFriend = true;
   } else {

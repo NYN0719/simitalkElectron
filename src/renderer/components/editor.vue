@@ -569,7 +569,16 @@ const sendContent = async (nowSession) => {
           }
         } catch (error) {
           console.error("处理图片时发生错误:", error);
-          $message.error("图片处理失败");
+          // 更新消息状态为发送失败
+          const updateData = {
+            messageType: 1,
+            chartType: nowSession.thirdType,
+            targetID: nowSession.thirdID,
+            clientMsgID: clientMessageId,
+            msgState: 3
+          };
+          await updateFileToChatOrGroup(updateData);
+          // $message.error("图片处理失败");
         }
       });
       

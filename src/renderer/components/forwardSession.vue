@@ -127,7 +127,7 @@
                 class="contentClass"
               >
                 <video
-                  :src="forwardSessionContent.fileURL"
+                  :src="`file://${forwardSessionContent.localUrl}`"
                   controls
                   class="content-video"
                   style="width: 100px; height: 100px"

@@ -217,7 +217,7 @@ const parseExifOrientation = (exifData) => {
 };
 
 const forward = () => {
-  if (chatItemObj.value.msgType == 5 && chatItemObj.value.fileState !== 1) {
+  if ((chatItemObj.value.msgType == 5 || chatItemObj.value.msgType == 13) && chatItemObj.value.fileState !== 1) {
     $message.error("请下载后在转发");
   } else {
     chatStore.setForwardText(chatItemObj.value);

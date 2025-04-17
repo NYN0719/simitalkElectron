@@ -95,7 +95,6 @@ class VideoMsg extends BaseMsg {
         this.fileState = 1;
         this.localUrl = data.msgContent.localUrl;
         // msgContent 是字符串需要格式化一下
-        debugger;
         this.messageBody = {
             ...this.messageBody,
             ...data.msgContent,
