@@ -160,11 +160,16 @@ async function createWebSocket(event, config) {
 
 	ws.on('error', function error(error) {
 		console.error(`WebSocket error (time: ${new Date().toLocaleString()}) :`, error);
-		console.error('WebSocket state:', ws.readyState);
+		// 安全地记录WebSocket状态
+		if (ws) {
+			console.error('WebSocket state:', ws.readyState);
+		} else {
+			console.error('WebSocket instance is null');
+		}
 		console.error('Connection URL:', url);
 		console.error('Connection config:', config);
 		
-		if (error.message.includes('401')) {
+		if (error.message?.includes('401')) {
 			console.error('Unauthorized access: 401 error - Attempting token refresh');
 			// 立即尝试刷新token
 			refreshToken(0);
@@ -172,7 +177,7 @@ async function createWebSocket(event, config) {
 			console.error('Connection refused - Server may not be ready');
 			attemptReconnect();
 		} else {
-			console.error('Unexpected WebSocket error:', error.message);
+			console.error('Unexpected WebSocket error:', error.message || 'Unknown error');
 			attemptReconnect();
 		}
 	});

@@ -31,6 +31,19 @@ const $axios = axios.create({
   timeout: 30000,
 })
 
+// 为刷新token和登录接口设置特殊的超时时间
+$axios.interceptors.request.use(config => {
+  const specialTimeoutUrls = [
+    '/v1/user/refreshToken',
+    '/v1/user/loginByChainless'
+  ]
+  
+  if (specialTimeoutUrls.some(url => config.url.includes(url))) {
+    config.timeout = 5000 // 5秒超时
+  }
+  return config
+})
+
 $axios.interceptors.response.use(
   async response => {
     if (isUrlExcluded(response.config.url)) {
