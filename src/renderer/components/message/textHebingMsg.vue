@@ -57,7 +57,7 @@
       class="qutoData qutaVieo"
     >
       <div>{{ formatQuoteText }}:</div>
-      [文章消息]
+      [文章]
     </div>
     <!-- 引用内部的引用 -->
     <div

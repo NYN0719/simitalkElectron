@@ -69,8 +69,8 @@ const handleCompositionStart = () => {
 };
 const handleCompositionEnd = (event) => {
   isPinYin = false;
-  if(event.data == '@'){
-    fetchUserInfo(nowSession.value)
+  if (event.data == "@") {
+    fetchUserInfo(nowSession.value);
     showSuggestions.value = true;
   }
 };
@@ -367,21 +367,35 @@ const showMenu = async (event) => {
 // 处理粘贴操作
 const handleContextPaste = async () => {
   try {
-    // const clipboardItems = await navigator.clipboard.read();
-    const clipboardIText = window.api.clipboard.readText();
+    const clipboardItems = await navigator.clipboard.read();
     const clipboardImg = window.api.clipboard.readImage();
-    if (clipboardIText) {
-      insertTextAtCaret(clipboardIText);
-    } else if (clipboardImg) {
-      const img = document.createElement("img");
-      img.src = clipboardImg;
-      img.setAttribute(
-        "style",
-        "max-width: 10%; height: auto; display: block; margin: 4px 0;"
-      );
-      insertNodeAtCaret(img);
+    for (const item of clipboardItems) {
+      const types = item.types;
+      for (const type of types) {
+        if (type.startsWith("image/") || clipboardImg) {
+          const blob = await item.getType(type);
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = document.createElement("img");
+            img.src = e.target.result;
+            img.setAttribute(
+              "style",
+              "max-width: 10%; height: auto; display: block; margin: 4px 0;"
+            );
+            insertNodeAtCaret(img);
+          };
+          reader.readAsDataURL(blob);
+        } else if (type === "text/plain") {
+          const blob = await item.getType(type);
+          const text = await blob.text();
+          insertTextAtCaret(text);
+          scrollToBottom();
+        } else {
+          insertTextAtCaret("");
+          scrollToBottom();
+        }
+      }
     }
-    scrollToBottom();
   } catch (err) {
     console.error("粘贴失败:", err);
   }
