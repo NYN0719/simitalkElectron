@@ -162,6 +162,11 @@ function sendMessage(data) {
         },
       };
       break;
+    case 13:
+      sendData = {
+        ...data,
+      };
+      break;
     case 21:
       sendData = {
         ...data,
@@ -191,6 +196,7 @@ function sendMessage(data) {
       sendData = data;
       break;
   }
+  console.log('ipcrender sendMessage',sendData);
   ipcRenderer.send("sendMessage", sendData);
 }
 

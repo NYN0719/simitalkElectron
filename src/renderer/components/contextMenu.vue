@@ -504,7 +504,7 @@ const addFriendSend = async () => {
         </li>
         <li
           @click="forward"
-          v-if="isMenuShow && online && chatItemObj.msgType !== 13"
+          v-if="isMenuShow && online && chatItemObj.msgType"
         >
           转发
         </li>

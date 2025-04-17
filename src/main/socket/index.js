@@ -384,7 +384,6 @@ async function handleMessage(messageString) {
 function sendMsg(data) {
 	if (isWebSocketConnected()) {
 		const requestString = getRequestString(data)
-		console.log('心跳' +'-'+ new Date().toLocaleString())
 		ws.send(requestString)
 	} else {
 		console.log('WebSocket is not connected.')
