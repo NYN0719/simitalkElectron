@@ -19,14 +19,15 @@
 			"name": "Main",
 			"type": "node",
 			"request": "launch",
-			"cwd": "${workspaceFolder}",
-			"runtimeExecutable": "${workspaceFolder}/node_modules/.bin/electron",
+			"cwd": "${workspaceRoot}",
+			"runtimeExecutable": "${workspaceRoot}/node_modules/.bin/electron-vite",
 			"windows": {
-				"runtimeExecutable": "${workspaceFolder}/node_modules/.bin/electron.cmd"
+			  "runtimeExecutable": "${workspaceRoot}/node_modules/.bin/electron-vite.cmd"
 			},
-			"args": [".", "--remote-debugging-port=9222"],
-			"outputCapture": "std",
-			"console": "integratedTerminal"
-		}
+			"runtimeArgs": ["--sourcemap"],
+			"env": {
+			  "REMOTE_DEBUGGING_PORT": "9222"
+			}
+		},
 	]
 }
