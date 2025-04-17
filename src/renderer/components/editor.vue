@@ -488,7 +488,7 @@ const sendContent = async (nowSession) => {
   editor.value.focus();
 
   // 清理状态
-  chatStore.clearCallListArr();
+ 
   chatStore.setQuoteContent({});
 
   // 先处理文本消息
@@ -604,6 +604,7 @@ const sendContent = async (nowSession) => {
       $message.error("批量处理图片失败");
     }
   }
+  chatStore.clearCallListArr();
 };
 
 const parseMessages = (messageContent) => {
@@ -844,14 +845,15 @@ const handleInput = (event) => {
   }
 
   // 只在输入“@”时显示建议框
-  if (event.data === "@" && !isPinYin) {
+  if (event.data === "@") {
+    showSuggestions.value = true; // 显示建议框
+    fetchUserInfo(nowSession.value);
     // 检查是否已经有连续的@@，如果有则不再触发
-    const lastTwoChars = content.slice(-2);
-    if (lastTwoChars !== "@@") {
-      showSuggestions.value = true; // 显示建议框
-      fetchUserInfo(nowSession.value);
-      focusShow.value = false;
-    }
+    // const lastTwoChars = content.slice(-2);
+    // if (lastTwoChars !== "@@") {
+     
+    //   focusShow.value = false;
+    // }
   } else {
     showSuggestions.value = false; // 如果不是"@"，则隐藏建议
   }
