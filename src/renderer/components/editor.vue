@@ -67,8 +67,12 @@ let isPinYin = false;
 const handleCompositionStart = () => {
   isPinYin = true;
 };
-const handleCompositionEnd = () => {
+const handleCompositionEnd = (event) => {
   isPinYin = false;
+  if(event.data == '@'){
+    fetchUserInfo(nowSession.value)
+    showSuggestions.value = true;
+  }
 };
 
 const nowSession = computed(() => {
@@ -338,7 +342,7 @@ const checkClipboard = async () => {
   const clipboardImg = window.api.clipboard.readImage();
   if (clipboardIText || clipboardImg) {
     hasClipboardContent.value = true;
-  }else {
+  } else {
     hasClipboardContent.value = false;
   }
 };
@@ -363,33 +367,21 @@ const showMenu = async (event) => {
 // 处理粘贴操作
 const handleContextPaste = async () => {
   try {
-    const clipboardItems = await navigator.clipboard.read();
-    for (const item of clipboardItems) {
-      const types = item.types;
-      for (const type of types) {
-        if (type.startsWith("image/")) {
-          const blob = await item.getType(type);
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            const img = document.createElement("img");
-            img.src = e.target.result;
-            img.style.maxWidth = "70%";
-            img.style.maxHeight = "70%";
-            img.style.height = "auto";
-            insertNodeAtCaret(img);
-          };
-          reader.readAsDataURL(blob);
-        } else if (type === "text/plain") {
-          const blob = await item.getType(type);
-          const text = await blob.text();
-          insertTextAtCaret(text);
-          scrollToBottom();
-        } else {
-          insertTextAtCaret("");
-          scrollToBottom();
-        }
-      }
+    // const clipboardItems = await navigator.clipboard.read();
+    const clipboardIText = window.api.clipboard.readText();
+    const clipboardImg = window.api.clipboard.readImage();
+    if (clipboardIText) {
+      insertTextAtCaret(clipboardIText);
+    } else if (clipboardImg) {
+      const img = document.createElement("img");
+      img.src = clipboardImg;
+      img.setAttribute(
+        "style",
+        "max-width: 10%; height: auto; display: block; margin: 4px 0;"
+      );
+      insertNodeAtCaret(img);
     }
+    scrollToBottom();
   } catch (err) {
     console.error("粘贴失败:", err);
   }
@@ -428,7 +420,7 @@ const handlePaste = (event) => {
         img.src = event.target.result;
         img.setAttribute(
           "style",
-          "max-width: 70%; max-height: 100%; height: auto;"
+          "max-width: 10%; height: auto; display: block; margin: 4px 0;"
         );
         insertNodeAtCaret(img);
         scrollToBottom();
@@ -488,7 +480,7 @@ const sendContent = async (nowSession) => {
   editor.value.focus();
 
   // 清理状态
- 
+
   chatStore.setQuoteContent({});
 
   // 先处理文本消息
@@ -845,13 +837,13 @@ const handleInput = (event) => {
   }
 
   // 只在输入“@”时显示建议框
-  if (event.data === "@") {
+  if (event.data === "@" && !isPinYin) {
     showSuggestions.value = true; // 显示建议框
     fetchUserInfo(nowSession.value);
     // 检查是否已经有连续的@@，如果有则不再触发
     // const lastTwoChars = content.slice(-2);
     // if (lastTwoChars !== "@@") {
-     
+
     //   focusShow.value = false;
     // }
   } else {
@@ -1718,7 +1710,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
   }
   .userName {
     white-space: nowrap; /* 不换行 */
-    overflow: hidden; /* 隐藏超出部分 */
+    overflow: hidden; /* 隐藏溢出部分 */
     text-overflow: ellipsis; /* 显示省略号 */
     padding: 1px 0;
   }
