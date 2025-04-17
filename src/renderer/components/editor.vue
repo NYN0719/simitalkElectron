@@ -334,10 +334,11 @@ const setContextMenu = ref({
 const hasClipboardContent = ref(false); // 用于跟踪剪贴板是否有内容
 // 检查剪贴板内容
 const checkClipboard = async () => {
-  try {
-    const clipboardItems = await navigator.clipboard.read();
-    hasClipboardContent.value = clipboardItems.length > 0;
-  } catch (error) {
+  const clipboardIText = window.api.clipboard.readText();
+  const clipboardImg = window.api.clipboard.readImage();
+  if (clipboardIText || clipboardImg) {
+    hasClipboardContent.value = true;
+  }else {
     hasClipboardContent.value = false;
   }
 };
@@ -363,7 +364,6 @@ const showMenu = async (event) => {
 const handleContextPaste = async () => {
   try {
     const clipboardItems = await navigator.clipboard.read();
-    console.log(clipboardItems, "qeqweqweqweqw");
     for (const item of clipboardItems) {
       const types = item.types;
       for (const type of types) {
@@ -383,6 +383,9 @@ const handleContextPaste = async () => {
           const blob = await item.getType(type);
           const text = await blob.text();
           insertTextAtCaret(text);
+          scrollToBottom();
+        } else {
+          insertTextAtCaret("");
           scrollToBottom();
         }
       }
@@ -411,7 +414,13 @@ const handlePaste = (event) => {
   event.preventDefault();
   const items = (event.clipboardData || window.clipboardData).items;
   for (let item of items) {
-    if (item.type.indexOf("image") !== -1) {
+    // 检查是否为文件类型
+    if (item.type.indexOf("application") !== -1) {
+      insertTextAtCaret("");
+      scrollToBottom();
+      hasClipboardContent.value = false;
+      return;
+    } else if (item.type.indexOf("image") !== -1) {
       const file = item.getAsFile();
       const reader = new FileReader();
       reader.onload = (event) => {
@@ -466,18 +475,18 @@ const insertTextAtCaret = (text) => {
 };
 const sendContent = async (nowSession) => {
   // 获取所有图片元素和文本内容
-  const images = editor.value.getElementsByTagName('img');
+  const images = editor.value.getElementsByTagName("img");
   const hasImages = images.length > 0;
   const textContent = editor.value.innerText.trim();
-  
+
   // 保存内容的副本
   const imageElements = Array.from(images);
   const savedTextContent = textContent;
-  
+
   // 立即清空编辑器并重新获得焦点
   editor.value.innerHTML = "";
   editor.value.focus();
-  
+
   // 清理状态
   chatStore.clearCallListArr();
   chatStore.setQuoteContent({});
@@ -492,10 +501,14 @@ const sendContent = async (nowSession) => {
 
     if (quoteObj.value.clientMsgID) {
       // 发送引用消息
-      await sendQuoteMessage(nowSession, { type: "text", content: savedTextContent }, {
-        callIdList: chatStore.callListArr.map((item) => item.userId),
-        callNameList: chatStore.callListArr.map((item) => item.userNick),
-      });
+      await sendQuoteMessage(
+        nowSession,
+        { type: "text", content: savedTextContent },
+        {
+          callIdList: chatStore.callListArr.map((item) => item.userId),
+          callNameList: chatStore.callListArr.map((item) => item.userNick),
+        }
+      );
       quoteObj.value = {}; // 清空引用
     } else {
       const sendData = {
@@ -515,17 +528,17 @@ const sendContent = async (nowSession) => {
       await sendMessage(sendData);
     }
   }
-  
+
   // 并行处理所有图片消息
   if (hasImages) {
     try {
       const imagePromises = imageElements.map(async (imageElement) => {
         const clientMessageId = messageIdGenerator();
         const imageContent = imageElement.outerHTML;
-        
+
         try {
           const saveData = await saveImageByBase64(imageContent);
-          
+
           if (saveData.success) {
             // 先插入本地图片
             const localSendData = {
@@ -544,7 +557,7 @@ const sendContent = async (nowSession) => {
             // 上传图片到服务器
             const imgfile = base64ToFile(imageElement.src, "chatImage.png");
             const userUploadIOSFileObj = await uploadImge(imgfile);
-            
+
             if (userUploadIOSFileObj.resultCode === "200") {
               const serverSendData = {
                 messageType: 1,
@@ -554,8 +567,10 @@ const sendContent = async (nowSession) => {
                 messageBody: {
                   clientMessageId,
                   smallImageUrl: userUploadIOSFileObj.content.fileThumbnailUrl,
-                  smallImageWide: userUploadIOSFileObj.content.thumbnailFileWidth,
-                  smallImageHeight: userUploadIOSFileObj.content.thumbnailFileHeight,
+                  smallImageWide:
+                    userUploadIOSFileObj.content.thumbnailFileWidth,
+                  smallImageHeight:
+                    userUploadIOSFileObj.content.thumbnailFileHeight,
                   imageUrl: userUploadIOSFileObj.content.fileUrl,
                   imageWide: userUploadIOSFileObj.content.fileWidth,
                   imageHeight: userUploadIOSFileObj.content.fileHeight,
@@ -575,13 +590,13 @@ const sendContent = async (nowSession) => {
             chartType: nowSession.thirdType,
             targetID: nowSession.thirdID,
             clientMsgID: clientMessageId,
-            msgState: 3
+            msgState: 3,
           };
           await updateFileToChatOrGroup(updateData);
           // $message.error("图片处理失败");
         }
       });
-      
+
       // 等待所有图片处理完成
       await Promise.all(imagePromises);
     } catch (error) {
