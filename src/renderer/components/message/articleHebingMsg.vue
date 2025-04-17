@@ -1,6 +1,6 @@
 <template>
     <div class="textMsg">
-        [暂不支持消息类型]
+        [文章]
     </div>
   </template>
   <script setup>
