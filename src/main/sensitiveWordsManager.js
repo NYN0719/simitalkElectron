@@ -1,7 +1,6 @@
 import {
   initSensitiveWordsDb,
   clearSensitiveWordsTable,
-  getSensitiveWordsAllFromTable,
   insertSensitiveWordsToTable
 } from "./SQLite/sensitiveWordsSQLiteManager";
 import { useAsyncData } from "./http/index";
@@ -10,8 +9,10 @@ import { app } from "electron";
 import path from "path";
 import { store } from "./ele-store";
 import { fileURLToPath } from "url";
+import { ipcMain } from "electron";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
 /**
  * 敏感词管理类
  * 负责初始化敏感词数据库和检查文本中的敏感词
@@ -20,6 +21,7 @@ class SensitiveWordsManager {
   constructor() {
     this.updateInterval = null;
     this.initialized = false;
+    this.sensitiveWords = [];
   }
 
   /**
@@ -34,7 +36,7 @@ class SensitiveWordsManager {
       await initSensitiveWordsDb();
       // 从接口获取敏感词
       const sensitiveWords = await this.pullSensitiveWords();
-
+      this.sensitiveWords = sensitiveWords;
       if (sensitiveWords && sensitiveWords.length > 0) {
         console.log(`获取到${sensitiveWords.length}条敏感词数据`);
         // 清空现有数据
@@ -152,16 +154,21 @@ class SensitiveWordsManager {
    * @param {string} text 需要检查的文本
    * @returns {Array|null} 匹配到的敏感词信息数组，如果没有匹配则返回null
    */
-  // 预期：转账，转@账，转1张，转 账，下方都会出现提示，转sss账不会出现提示 ，中间出现特殊字符或者数字也要匹配，出现字母不匹配
-  async checkText(text) {
+  // 风险词：转账，转@账，转1张，转 账，下方都会出现提示，转sss账不会出现提示 ，中间出现特殊字符或者数字也要匹配，出现字母不匹配
+  async checkText(msg) {
     if (!this.initialized) {
       await this.initialize();
     }
 
+    const isInWhiteList = await store.get('state.userInfo.isInWhiteList')
+    // 白名单用户只进行政治敏感词检查
+    console.log('isInWhiteList111',isInWhiteList)
+    const { msgContent, msgType } = msg;
+    const text = msgContent;
+    console.log('text',text)
     try {
       // 从数据库获取所有敏感词
-      const sensitiveWords = await getSensitiveWordsAllFromTable();
-      console.log("sensitiveWords", sensitiveWords);
+      const sensitiveWords = this.sensitiveWords;
       if (!sensitiveWords || sensitiveWords.length === 0) {
         return null;
       }
@@ -170,141 +177,87 @@ class SensitiveWordsManager {
       const matches = [];
 
       // 检查文本是否包含敏感词
-      for (const word of sensitiveWords) {
-        // 创建正则表达式，i表示忽略大小写，g表示全局匹配
-        const regex = new RegExp(word.word, "ig");
-
-        // 查找所有匹配
-        let match;
-        while ((match = regex.exec(text)) !== null) {
-          matches.push({
-            matched: true,
-            word: word.word,
-            matchedText: match[0],
-            position: match.index,
-            typeId: word.typeId,
-            typeName: word.typeName,
-            warnLevel: word.warnLevel,
-          });
+      for (const wordItem of sensitiveWords) {
+        const { equalsType, word } = wordItem;
+        
+        if (equalsType === 1) {
+          // 完全匹配模式 - 使用简单的字符串比较
+          if (text.toLowerCase() === word.toLowerCase()) {
+            matches.push({
+              matched: true,
+              word: word,
+              matchedText: text,
+              position: 0,
+              typeId: wordItem.typeId,
+              typeName: wordItem.typeName,
+              warnLevel: wordItem.warnLevel,
+            });
+          }
+        } else {
+          // 模糊匹配模式 - 使用更高效的方式
+          const lowerText = text.toLowerCase();
+          const lowerWord = word.toLowerCase();
+          const wordLength = lowerWord.length;
+          
+          // 遍历文本中的每个可能的位置
+          for (let i = 0; i <= lowerText.length - wordLength; i++) {
+            let match = true;
+            let currentPos = i;
+            let matchedText = '';
+            
+            // 检查每个字符
+            for (let j = 0; j < wordLength; j++) {
+              const wordChar = lowerWord[j];
+              const textChar = lowerText[currentPos];
+              
+              // 如果字符匹配，继续检查下一个字符
+              if (textChar === wordChar) {
+                matchedText += text[currentPos];
+                currentPos++;
+                continue;
+              }
+              
+              // 如果当前字符不匹配，检查是否是允许的非字母字符
+              while (currentPos < lowerText.length && 
+                     /[^a-zA-Z]/.test(text[currentPos]) && 
+                     text[currentPos] !== wordChar) {
+                matchedText += text[currentPos];
+                currentPos++;
+              }
+              
+              // 如果找到了匹配的字符
+              if (currentPos < lowerText.length && text[currentPos] === wordChar) {
+                matchedText += text[currentPos];
+                currentPos++;
+              } else {
+                match = false;
+                break;
+              }
+            }
+            
+            // 如果匹配成功且不包含字母
+            if (match && !/[a-zA-Z]/.test(matchedText)) {
+              matches.push({
+                matched: true,
+                word: word,
+                matchedText: matchedText,
+                position: i,
+                typeId: wordItem.typeId,
+                typeName: wordItem.typeName,
+                warnLevel: wordItem.warnLevel,
+              });
+            }
+          }
         }
       }
 
+      console.log('matches',matches)
       // 如果有匹配结果，则返回匹配数组，否则返回null
       return matches.length > 0 ? matches : null;
     } catch (error) {
       console.error("检查敏感词失败:", error);
       return null;
     }
-  }
-
-  /**
-   * 使用模糊匹配检查文本是否包含敏感词
-   * @param {string} text 需要检查的文本
-   * @param {number} similarity 相似度阈值(0-1之间)，默认0.8
-   * @returns {Array|null} 匹配到的敏感词信息数组，如果没有匹配则返回null
-   */
-  async fuzzyCheckText(text, similarity = 0.8) {
-    if (!this.initialized) {
-      await this.initialize();
-    }
-
-    try {
-      // 从数据库获取所有敏感词
-      const sensitiveWords = await getSensitiveWordsAllFromTable();
-
-      if (!sensitiveWords || sensitiveWords.length === 0) {
-        return null;
-      }
-
-      // 存储所有匹配结果
-      const matches = [];
-
-      // 遍历文本中的每个可能的子串
-      for (const word of sensitiveWords) {
-        const sensitiveWord = word.word;
-        const wordLength = sensitiveWord.length;
-
-        // 对于较短的词不进行模糊匹配
-        if (wordLength < 2) {
-          continue;
-        }
-
-        // 滑动窗口检查
-        for (let i = 0; i <= text.length - wordLength; i++) {
-          const subText = text.substring(i, i + wordLength);
-
-          // 计算相似度
-          const similarityScore = this.calculateSimilarity(
-            subText,
-            sensitiveWord
-          );
-
-          if (similarityScore >= similarity) {
-            matches.push({
-              matched: true,
-              word: sensitiveWord,
-              matchedText: subText,
-              position: i,
-              similarity: similarityScore,
-              typeId: word.typeId,
-              typeName: word.typeName,
-              warnLevel: word.warnLevel,
-            });
-          }
-        }
-      }
-
-      // 如果有匹配结果，则返回匹配数组，否则返回null
-      return matches.length > 0 ? matches : null;
-    } catch (error) {
-      console.error("模糊检查敏感词失败:", error);
-      return null;
-    }
-  }
-
-  /**
-   * 计算两个字符串的相似度（使用Levenshtein距离）
-   * @param {string} str1 第一个字符串
-   * @param {string} str2 第二个字符串
-   * @returns {number} 相似度(0-1)
-   */
-  calculateSimilarity(str1, str2) {
-    const len1 = str1.length;
-    const len2 = str2.length;
-
-    // 创建矩阵
-    const matrix = Array(len1 + 1)
-      .fill()
-      .map(() => Array(len2 + 1).fill(0));
-
-    // 初始化第一行和第一列
-    for (let i = 0; i <= len1; i++) {
-      matrix[i][0] = i;
-    }
-    for (let j = 0; j <= len2; j++) {
-      matrix[0][j] = j;
-    }
-
-    // 填充矩阵
-    for (let i = 1; i <= len1; i++) {
-      for (let j = 1; j <= len2; j++) {
-        const cost = str1[i - 1] === str2[j - 1] ? 0 : 1;
-        matrix[i][j] = Math.min(
-          matrix[i - 1][j] + 1, // 删除
-          matrix[i][j - 1] + 1, // 插入
-          matrix[i - 1][j - 1] + cost // 替换
-        );
-      }
-    }
-
-    // 计算最大可能的距离
-    const maxDistance = Math.max(len1, len2);
-
-    // Levenshtein距离
-    const distance = matrix[len1][len2];
-
-    // 计算相似度 (1 - 归一化的距离)
-    return maxDistance === 0 ? 1 : 1 - distance / maxDistance;
   }
 }
 

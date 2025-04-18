@@ -248,14 +248,4 @@ export default {
     method: 'post',
     url: '/v1/earlywarningKeyword/getAllEarlywrningWordToClient'
   },
-  // 获取预警词配置
-  getEarlywarningKeywordConfig: {
-    method: 'post',
-    url: '/v1/earlywarningKeyword/config'
-  },
-  // 获取白名单
-  getWhiteList: {
-    method: 'post',
-    url: '/v1/earlywarningKeyword/getEarlywrningWordWhitelist'
-  },
 };

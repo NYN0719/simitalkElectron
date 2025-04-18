@@ -8,7 +8,8 @@ import {
   clearTable,
   insertOrReplaceToTable,
   getLastItemFromTable,
-  getChatInfoTable
+  getChatInfoTable,
+  addColumnsIfNotExist
 } from './SQLiteUtils'
 
 function createTableName(friendID) {
@@ -26,6 +27,7 @@ function createTableName(friendID) {
   *   msgType 0          0  文本消息  1 图片   2 语音  4 红包   5 文件   6 个人名片  13 视频
   *   msgState           消息状态  0原生  1  发送中  2 成功  3 失败
   *   msgTime            消息时间
+  *   msgRiskInfo        消息风险信息 存储该消息是否有风险和风险等级，提示语等数据，格式json字符串
 
   *   msgContent         消息内容（文本）
   *   withdrawText       撤回的消息文本内容（文本）
@@ -81,6 +83,7 @@ export async function createChatTable(friendID) {
     msgType INTEGER,
     msgState INTEGER,
     msgTime INTEGER,
+    msgRiskInfo VARCHAR,
     msgContent VARCHAR)`
   await createTable(sql)
 }
@@ -151,6 +154,7 @@ export async function getChatAllFromTable(friendID) {
 */
 
 export async function getChatFromTable(data) {
+  await addColumnsIfNotExist(createTableName(data.friendID), [{field: 'msgRiskInfo', type: 'VARCHAR'}])
   return getChatInfoTable(data)
 }
 /**

@@ -28,6 +28,7 @@ import sensitiveWordsManager from '../sensitiveWordsManager'
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
 }
+
 /**
  * 获取群信息
  * @param {Number} groupId 群ID
@@ -294,5 +295,5 @@ export {
   createGroupTables,
   sendRefreshToken,
   getGroupInfo,
-  updateFriendList
+  updateFriendList,
 }

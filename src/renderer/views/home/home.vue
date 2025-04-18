@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, onMounted } from "vue";
 import draggableRegion from "@/components/draggableRegion.vue";
 import homeMain from "@/components/homeMain.vue";
 import friendList from "@/components/friendList.vue";
@@ -7,13 +7,15 @@ import contextMenu from "@/components/contextMenu.vue";
 import userInfoCard from "@/components/userInfoCard.vue";
 import prviewDialong from "@/components/prviewDialong.vue";
 import { useChatStore } from "@/store/pinia";
+import { useWhiteListStore } from "@/store/whiteList";
+const whiteListStore = useWhiteListStore();
 const chatStore = useChatStore();
 //切换nav
 const navIndex = computed(() => {
   return ref(chatStore.navInd).value;
 });
 
-
+whiteListStore.init();
 </script>
 <!-- 修改 -->
 

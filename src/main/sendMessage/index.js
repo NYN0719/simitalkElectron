@@ -9,8 +9,11 @@ import { sendQuoteMessage } from "./sendQuoteMessage";
 import sendAddFriendMsg from "./sendAddFriendMsg";
 import sendGroupAnnouncement from "./sendGroupAnnouncement";
 import sendChangeGroupNameMsg from "./sendChangeGroupNameMsg ";
-
+import SensitiveWordsManager from "../sensitiveWordsManager";
 ipcMain.on("sendMessage", (event, arg) => {
+  console.log('发送信息',arg)
+
+  SensitiveWordsManager.checkText(arg)
   switch (arg.messageType) {
     case MESSAGETYPE.TEXT:
       sendTextMsg(arg);

@@ -469,7 +469,66 @@ function getChatInfoTable({
     })
   })
 }
+/**
+ * 检查表中是否存在列，如果不存在，则添加列
+ * @param {string} tableName 表名
+ * @param {Array} columns 列名和类型[{field: 'msgRiskInfo', type: 'VARCHAR'}]
+ * @returns {Promise} 返回一个Promise对象，成功时resolve一个包含操作类型和消息的对象，失败时reject一个错误对象。
+ */
+function addColumnsIfNotExist(tableName, columns) {
+  return new Promise((resolve, reject) => {
+      // 检查列是否存在的 SQL 语句
+      const checkColumnSql = `
+          SELECT sql 
+          FROM sqlite_master 
+          WHERE type='table' AND name='${tableName}'
+      `;
 
+      // 执行检查列是否存在的查询
+      db.get(checkColumnSql, (err, row) => {
+          if (err) {
+              reject(err);
+              return;
+          }
+          if (!row) {
+              reject(new Error(`Table ${tableName} does not exist.`));
+              return;
+          }
+          const tableSql = row.sql;
+
+          // 循环处理每个要添加的列
+          let promises = columns.map((column) => {
+              return new Promise((innerResolve, innerReject) => {
+                  const { field, type } = column;
+                  if (!tableSql.includes(field)) {
+                      // 列不存在，添加列
+                      const addColumnSql = `ALTER TABLE ${tableName} ADD COLUMN ${field} ${type}`;
+                      db.run(addColumnSql, (err) => {
+                          if (err) {
+                              innerReject(err);
+                          } else {
+                              console.log(`Column ${field} added successfully.`);
+                              innerResolve();
+                          }
+                      });
+                  } else {
+                      console.log(`Column ${field} already exists.`);
+                      innerResolve();
+                  }
+              });
+          });
+
+          // 等待所有列添加操作完成
+          Promise.all(promises)
+            .then(() => {
+                  resolve();
+              })
+            .catch((error) => {
+                  reject(error);
+              });
+      });
+  });
+}
 export {
   initDB,
   closeDB,
@@ -490,4 +549,5 @@ export {
   getGroupInfoTable,
   getChatInfoTable,
   getGroupInfoByClientMsgID,
+  addColumnsIfNotExist
 };

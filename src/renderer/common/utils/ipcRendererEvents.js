@@ -12,7 +12,6 @@ import './ipcRender/ipcRenderGroupUser'
 import './ipcRender/ipcRenderImg'
 import './ipcRender/ipcRenderChat'
 
-
 ipcRenderer.on("getGroupInfo", async (event, data) => {
   const userInfo = await getUserInfo();
   const reData = {
@@ -191,7 +190,6 @@ function sendMessage(data) {
       sendData = data;
       break;
   }
-  console.log('发送信息',sendData)
   ipcRenderer.send("sendMessage", sendData);
 }
 

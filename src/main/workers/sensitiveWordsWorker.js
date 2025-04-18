@@ -39,17 +39,60 @@ async function insertSensitiveWordsToTable(data) {
     });
   });
 }
+// 批量插入敏感词
+async function insertSensitiveWordsToTableBatch(data) {
+  const tableName = createTableName();
+  return new Promise((resolve, reject) => {
+    if(data.length > 0){
+      // 开始事务
+      db.run('BEGIN TRANSACTION', (err) => {
+        if (err) {
+          reject(err);
+          return;
+        }
+
+        const keys = Object.keys(data[0])
+        const stmt = db.prepare(`INSERT INTO ${tableName} (${keys.join(",")}) VALUES (${keys.map((v) => "?").join(",")})`);
+        
+        try {
+          data.forEach((value) => {
+            stmt.run(Object.values(value))
+          })
+          stmt.finalize()
+          
+          // 提交事务
+          db.run('COMMIT', (err) => {
+            if(err){
+              reject(err)
+            }else{
+              resolve()
+            }
+          })
+        } catch (error) {
+          // 如果发生错误，回滚事务
+          db.run('ROLLBACK', () => {
+            reject(error)
+          })
+        }
+      })
+    }else{
+      resolve()
+    }
+  });
+}
 
 parentPort.on("message", async (data) => {
   if (data.type === "initDB") {
     db = initDB(data.userDataPath);
+    console.log('initDB初始化敏感词数据库',db)
   }
   if (data.type === "insertSensitiveWords") {
     try {
       const { words } = data;
-      for (let i = 0; i < words.length; i++) {
-        await insertSensitiveWordsToTable(words[i]);
-      }
+      // for (let i = 0; i < words.length; i++) {
+      //   await insertSensitiveWordsToTable(words[i]);
+      // }
+      await insertSensitiveWordsToTableBatch(words)
       parentPort.postMessage({ success: true, text: "敏感词更新成功" });
     } catch (error) {
       console.error("Worker error:", error);

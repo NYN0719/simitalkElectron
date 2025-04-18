@@ -229,5 +229,15 @@ export default {
   upgradeVersion: {
     method: 'post',
     url: '/v1/version/upgrade'
-  }
+  },
+   // 获取预警词配置
+  getEarlywarningKeywordConfig: {
+    method: 'post',
+    url: '/v1/earlywarningKeyword/config'
+  },
+  // 获取白名单
+  getWhiteList: {
+    method: 'post',
+    url: '/v1/earlywarningKeyword/getEarlywrningWordWhitelist'
+  },
 };

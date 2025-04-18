@@ -29,6 +29,7 @@ async function sendTextMsg(data) {
       msgTime: timestamp,
       //文本消息内容
       msgContent: data.msgContent,
+      msgRiskInfo: data.msgRiskInfo
     };
     //插入好友消息
     try {
