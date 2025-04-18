@@ -48,21 +48,17 @@ class SensitiveWordsManager {
         // }
         // console.log('finish: 敏感词插入完成')
 
-        // worker版本 耗时10s左右
+        // worker版本 耗时500ms左右
         const worker = new Worker(
           `${__dirname}/workers/sensitiveWordsWorker.js`
         );
         const userDataPath = app.getPath("userData");
         // 初始化数据库,worker 和主进程隔离，所以需要传入数据，initDB
-        worker.postMessage({
-          type: "initDB",
-          userDataPath: userDataPath,
-          userId: store.get(`state.userInfo.id`),
-        });
+        
         console.log("敏感词开始插入");
         // 插入敏感词
         worker.postMessage({
-          type: "insertSensitiveWords",
+          userDataPath: userDataPath,
           words: sensitiveWords,
         });
         // 监听 Worker 的错误事件
