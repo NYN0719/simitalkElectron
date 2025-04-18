@@ -11,13 +11,18 @@ import {
   deleteChatFromTable,
   sendMessage,
 } from "@/common/utils/ipcRendererEvents";
+import { setState, getState, getUserInfo } from "@/store";
+import { useAsyncData } from "@/api";
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 const { clipboard, downloadFile } = window.api;
 const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
+import { ElMessage } from "element-plus";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 import { useOnline } from "@vueuse/core";
+import useNowSession from "@/hook/useNowSeesion";
+const { getNowSessionItem } = useNowSession();
 const online = useOnline();
 const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
@@ -51,7 +56,7 @@ const copy = async () => {
   ) {
     // 获取选中的文本
     const selectedText = window.getSelection().toString();
-    
+
     // 根据是否有选中文本决定复制内容
     if (selectedText) {
       clipboard.writeText(selectedText);
@@ -211,51 +216,8 @@ const parseExifOrientation = (exifData) => {
   return 1; // 默认方向
 };
 
-// const copyImageFromPath = (imagePath) => {
-//   // 确保路径是有效的
-//   if (!imagePath) {
-//     $message.error("无效的图片路径");
-//     return;
-//   }
-//   // 使用 clipboard API 复制图片
-//   try {
-//     const image = new Image();
-//     image.src =  `file://${imagePath}`;
-
-//     // 创建一个 canvas 元素
-//     const canvas = document.createElement("canvas");
-//     const context = canvas.getContext("2d");
-//     // 当图片加载完成后，将其绘制到 canvas 上
-//     image.onload = () => {
-//       canvas.width = image.width;
-//       canvas.height = image.height;
-//       context.drawImage(image, 0, 0);
-//       // 将 canvas 转换为 Blob
-//       canvas.toBlob((blob) => {
-//         if (blob) {
-//           const item = new ClipboardItem({ "image/png": blob });
-//           navigator.clipboard
-//             .write([item])
-//             .then(() => {
-//               $message.success("图片复制成功");
-//             })
-//             .catch((err) => {
-//               $message.error("图片复制失败: " + err.message);
-//             });
-//         }
-//       }, "image/png");
-//     };
-//     // 处理图片加载错误
-//     image.onerror = () => {
-//       $message.error("加载图片失败");
-//     };
-//   } catch (error) {
-//     $message.error("复制图片时发生错误: " + error.message);
-//   }
-// };
-
 const forward = () => {
-  if (chatItemObj.value.msgType == 5 && chatItemObj.value.fileState !== 1) {
+  if ((chatItemObj.value.msgType == 5 || chatItemObj.value.msgType == 13) && chatItemObj.value.fileState !== 1) {
     $message.error("请下载后在转发");
   } else {
     chatStore.setForwardText(chatItemObj.value);
@@ -340,12 +302,6 @@ const saveFile = async () => {
 
   // 确定文件 URL
   const getFileURL = () => {
-    // if (msgType === 1) {
-    //   return localUrl; // 如果 msgType 为 1，直接返回 localUrl
-    // }
-    // if (msgBelong === 0) {
-    //   return clientMsgID.includes("forword") ? localUrl : originalFileURL;
-    // }
     return localUrl; // 其他情况
   };
 
@@ -438,42 +394,98 @@ ipcRenderer.on("file-location-response", (event, response) => {
     });
   }
 });
-onMounted(() => {
-  // 只在组件挂载时注册一次事件监听器
-  // ipcRenderer.on("save-file-response", handleSaveFileResponse);
-});
-
-onBeforeUnmount(() => {
-  // 在组件销毁时移除事件监听器
-  // ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
-});
-// const continueFile = (isUpload) => {
-//   if (isUpload) {
-//     window.api.continueUploadFile({
-//       ...chatItemObj.value,
-//       ...nowSession.value,
-//     });
-//   } else {
-//     window.api.continueDownFile({
-//       ...chatItemObj.value,
-//       ...nowSession.value,
-//       fileName: chatItemObj.value.fileName,
-//       fileUrl: chatItemObj.value.fileURL,
-//     });
-//   }
-//   hideMenu();
-// };
+const setCallListClick = (item) => {
+  const newCallItem = {
+    userNick: "@" + item.userNick,
+    userId: item.userId, // 假设 senderID 是 userId
+  };
+  chatStore.setAddCallItem(newCallItem);
+  hideMenu();
+};
+const sendMsg = async (chartType, item) => {
+  hideMenu();
+  const thirdID = item.userId;
+  const data = await getNowSessionItem(thirdID);
+  let sessionItem = {};
+  if (data && data.length > 0) {
+    // 如果checkThirdIDExists 为true 则不更新sessionName
+    const exists = data[0].thirdID == thirdID;
+    sessionItem = {
+      ...data[0],
+      isTop: 0,
+      sessionName: item.userMarkName || data[0].sessionName || item.userNick,
+      sessionTime: exists ? data[0].sessionTime : new Date().getTime(),
+      unreadNum: 0,
+    };
+  } else {
+    //从本地好友列表获取用户昵称
+    const fiendListObj = await getState("fiendList");
+    let userNickname = item.markName || item.userNick;
+    if (fiendListObj) {
+      for (const group of fiendListObj) {
+        const foundUser = group.data.find((user) => user.userId === thirdID);
+        if (foundUser) {
+          userNickname = foundUser.markName || foundUser.userNick;
+          break;
+        }
+      }
+    }
+    sessionItem = {
+      thirdID: thirdID,
+      thirdType: chartType,
+      sessionPic: item.userHeadUrl,
+      sessionName: userNickname,
+      isTop: 0,
+      sessionContent: "",
+      sessionTime: new Date().getTime(),
+      unreadNum: 0,
+      show: 0,
+    };
+  }
+  chatStore.setNavInd(1);
+  ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
+  chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
+  chatStore.setLastSelectedThirdID(sessionItem.thirdID);
+  if (chartType === 0) {
+    chatStore.chatList = [];
+    chatStore.getChaList({ thirdID: sessionItem.thirdID, isFirst: true });
+  }
+};
+// 添加好友
+const sendMoudleType =ref(false);
+const greetWord = ref("");
+const notesWord = ref("");
+const addFriendSend = async () => {
+  hideMenu();
+  const userInfo = await getUserInfo();
+  const reData = {
+    userId: userInfo.id,
+    friendUserId: chatItemObj.value.userId,
+    reqContent: greetWord.value,
+    friendMarkName: notesWord.value,
+  };
+  const userAddFriendObj = await useAsyncData("userAddFriend", reData);
+  if (userAddFriendObj.resultCode === "200") {
+    ElMessage({
+      type: "success",
+      message: "已发送",
+    });
+    sendMessage({
+      messageType: 21,
+      targetID: chatItemObj.value.userId,
+      chartType: 0,
+    });
+    sendMoudleType.value = false;
+  } else {
+    ElMessage({
+      type: "error",
+      message: userAddFriendObj.resultDesc,
+    });
+  }
+};
 </script>
 <template>
-  <div
-    class="context-menu-box"
-    v-if="
-      contextMenuObj.show &&
-      chatItemObj.msgType !== 16 &&
-      chatItemObj.msgType !== 18 &&
-      chatItemObj.msgType !== 14
-    "
-  >
+  <div class="context-menu-box" v-if="contextMenuObj.show">
     <div class="context-menu-shadow" @click="hideMenu"></div>
     <div
       :style="{ top: `${contextMenuObj.y}px`, left: `${contextMenuObj.x}px` }"
@@ -492,11 +504,13 @@ onBeforeUnmount(() => {
         </li>
         <li
           @click="forward"
-          v-if="isMenuShow && online && chatItemObj.msgType !== 13"
+          v-if="isMenuShow && online && chatItemObj.msgType"
         >
           转发
         </li>
-        <li @click="quote" v-if="isMenuShow || chatItemObj.msgType == 30">引用</li>
+        <li @click="quote" v-if="isMenuShow || chatItemObj.msgType == 30">
+          引用
+        </li>
         <li
           @click="saveFile"
           v-if="
@@ -529,22 +543,6 @@ onBeforeUnmount(() => {
           在文件夹中显示
         </li>
         <li @click="deleteChatDialogVisible = true">删除</li>
-        <!-- <li
-          @click="pauseFile(chatItemObj.isUpload)"
-          v-if="
-            chatItemObj.msgType == 5 &&
-            chatItemObj.fileState == 0 &&
-            chatItemObj.percentage > 0
-          "
-        >
-          暂停
-        </li>
-        <li
-          @click="continueFile(chatItemObj.isUpload)"
-          v-if="chatItemObj.msgType == 5 && chatItemObj.fileState == 2"
-        >
-          继续
-        </li> -->
       </ul>
 
       <canvas ref="canvas" style="display: none"></canvas>
@@ -563,6 +561,51 @@ onBeforeUnmount(() => {
         </template>
       </el-dialog>
     </div>
+  </div>
+  <div v-if="contextMenuObj.avatarRightShow" class="context-menu-box">
+    <div class="context-menu-shadow" @click="hideMenu"></div>
+    <div
+      :style="{ top: `${contextMenuObj.y}px`, left: `${contextMenuObj.x}px` }"
+      class="context-menu"
+    >
+      <ul>
+        <li v-if="chatItemObj.isFriend" @click="sendMsg(0, chatItemObj)">
+          发消息
+        </li>
+        <li v-else @click="sendMoudleType = true">添加好友</li>
+        <li @click="setCallListClick(chatItemObj)">
+          @{{
+            chatItemObj.markName || chatItemObj.nickName || chatItemObj.userNick
+          }}
+        </li>
+      </ul>
+    </div>
+    <el-dialog
+      v-model="sendMoudleType"
+      title="发送好友申请信息"
+      align-top
+      style="width: 30%; border-radius: 10px"
+      @close="cancle"
+    >
+      <el-space direction="vertical" alignment="start">
+        <el-input
+          v-model="greetWord"
+          placeholder="跟新朋友打个招呼吧！"
+          maxlength="32"
+        >
+          <template #prepend>问候</template>
+        </el-input>
+        <el-input v-model="notesWord" placeholder="设置好友备注" maxlength="15">
+          <template #prepend>备注</template>
+        </el-input>
+      </el-space>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="sendMoudleType = false">取消</el-button>
+          <el-button type="primary" @click="addFriendSend"> 发送 </el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 <style scoped lang="less">
@@ -608,4 +651,3 @@ onBeforeUnmount(() => {
   z-index: 999;
 }
 </style>
-

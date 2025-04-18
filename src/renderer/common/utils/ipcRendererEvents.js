@@ -161,6 +161,11 @@ function sendMessage(data) {
         },
       };
       break;
+    case 13:
+      sendData = {
+        ...data,
+      };
+      break;
     case 21:
       sendData = {
         ...data,
@@ -169,7 +174,6 @@ function sendMessage(data) {
       break;
     // 引用消息
     case 25:
-      console.log('ipcRenderEvents',data)
       const {callIdList,callNameList,...otherMessageBody} = data.messageBody 
       sendData = {
         messageType: data.messageType,

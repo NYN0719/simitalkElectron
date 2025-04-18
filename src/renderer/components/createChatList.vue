@@ -26,6 +26,7 @@ const initFriendList = async () => {
           ...item,
           checkBox: mutualFriendIds.has(item.userId),
           disAble: mutualFriendIds.has(item.userId),
+          
         }));
       });
     } else {
@@ -77,7 +78,7 @@ const props = defineProps({
     type: Array,
   },
 });
-
+console.log(props.mutualFriend,'1111');
 const emit = defineEmits(["update:modelValue", "getList"]);
 const cancle = async () => {
   emit("update:addFriendShow", false);
@@ -126,7 +127,7 @@ const filteredList = computed(() => {
         // 返回新对象确保不修改原始数据
         return {
           ...ele,
-          checkBox: isSelected
+          checkBox: ele.checkBox || isSelected // 优先使用初始化状态
         };
       })
       .filter((item) => {

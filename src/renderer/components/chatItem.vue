@@ -25,7 +25,7 @@ const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
 // const percentage = ref(0);
 import { useOnline } from "@vueuse/core";
-import { createMessage } from '@/common/plugins/globalMessage'
+import { createMessage } from "@/common/plugins/globalMessage";
 
 const online = useOnline();
 const colors = [
@@ -325,38 +325,34 @@ const showCard = async (event, id, objInfo) => {
     }
   }
 };
-const startLongPress = async (chatItem) => {
-  // const userInfo = await getUserInfo();
-  // isLongPress.value = false; // 重置长按状态
-  // longPressTimeout.value = setTimeout(() => {
-  //   isLongPress.value = true;
-  //   if (chatItem.senderID !== userInfo.id && nowSession.value.thirdType == 1) {
-  //     const newCallItem = {
-  //       userNick: chatItem.userNick,
-  //       userId: chatItem.senderID, // 假设 senderID 是 userID
-  //     };
-  //     // 将新对象推送到 callListArr
-  //     chatStore.setAddCallItem(newCallItem);
-  //   }
-  // }, 1000); // 1000ms 作为长按的阈值
+// 左键点击事件
+const startLongPress = async (event, item, objInfo) => {
+  showCard(event, item, objInfo);
 };
-
-const stopLongPress = (event, item, objInfo) => {
-  clearTimeout(longPressTimeout.value); // 清除定时器
-  if (!isLongPress.value) {
-    showCard(event, item, objInfo); // 如果不是长按，执行 showCard
+// 右键点击事件
+const stopRightLongPress = async (event, friendId, objInfo) => {
+  const userInfo = await getUserInfo();
+  // 如果群组点击自己直接return
+  if (nowSession.value.thirdType == 0 || userInfo.id == friendId) return;
+  const friendListObj = (await getState("fiendList")) || [];
+  const friend =
+    friendListObj
+      .flatMap((friend) => friend.data)
+      .find((item) => item.userId === friendId) || null;
+  if (friend?.userId) {
+    objInfo.isFriend = true;
+  } else {
+    objInfo.isFriend = false;
   }
-  isLongPress.value = false; // 重置状态
-};
-
-const showImg = (url) => {
-  //打开文件
-  ipcRenderer.send("open-file", url);
+  chatStore.setChatItem(objInfo);
+  chatStore.setContextMenu({
+    avatarRightShow: true,
+    x: event.pageX,
+    y: event.pageY,
+  });
+  // showCard(event, item, objInfo);
 };
 const voiceIsPlay = ref(false);
-const voiceClientMsgID = computed(() => {
-  return ref(chatStore.voiceClientMsgID).value;
-});
 const playvoice = () => {
   chatStore.setVoiceClientMsgID(props.chatItem.clientMsgID);
   if (voiceIsPlay.value) {
@@ -401,30 +397,13 @@ const parsedData = computed(() => {
 });
 // 打开引用文件
 const downloadQutaData = (item) => {
-  // ipcRenderer.send("open-file", item.File.uri);
-  // ElMessage({
-  //   type: "warning",
-  //   message: "暂不支持打开",
-  // });
-  createMessage('暂不支持打开')
+  createMessage("暂不支持打开");
 };
 const tostClick = () => {
-  createMessage('请前往手机端查看')
-  // ElMessage({
-  //   type: "warning",
-  //   message: "请前往手机端查看",
-  // });
+  createMessage("请前往手机端查看");
 };
 const fileUrl = ref("");
 const isloading = ref(true);
-const getUrl = async (localUrl) => {
-  const message = await getImageBase64(localUrl);
-  if (message.code == 200) {
-    return message.data;
-  } else {
-    return "";
-  }
-};
 const fileExists = ref(false);
 const handleImageError = async () => {
   if (props.chatItem.localUrl) {
@@ -468,14 +447,7 @@ async function handleImageErrorQute(msgItem) {
   }
 }
 
-const handleImageLoad = async () => {
-  // if (props.chatItem.localUrl) {
-  //   const result = await window.api.checkFileExists(props.chatItem.localUrl);
-  //   console.log("result", result);
-  //   fileExists.value = result.exists;
-  // }
-  // isloading.value = false;
-};
+const handleImageLoad = async () => {};
 // 监听 chatItem.localUrl 的变化
 // 打开引用的文字 判断链接
 const openQuat = (item) => {
@@ -799,15 +771,15 @@ const messages = computed(() => {
         return [];
       }
       const parsed = JSON.parse(props.chatItem.msgContent) || [];
-      const transParsed = parsed.map(e=>{
+      const transParsed = parsed.map((e) => {
         return {
           ...e,
           // 记录外层的消息id
           originClientMsgID: props.chatItem.clientMsgID,
           isForward: true,
-          msgContentJson: e.msgContent?JSON.parse(e.msgContent):{}
-        }
-      })
+          msgContentJson: e.msgContent ? JSON.parse(e.msgContent) : {},
+        };
+      });
       // 检查解析结果是否为数组
       if (Array.isArray(transParsed)) {
         return transParsed;
@@ -851,22 +823,22 @@ const openHebingMsg = (num, itemObj) => {
         messages: messages.value,
         title: getMessageSenders.value,
         data: props.chatItem,
-        nowSession: nowSession.value
+        nowSession: nowSession.value,
       });
     }
   } else {
     // 点击引用的合并转发消息
     if (itemObj.quotedMsgInfo.ID) {
-      const parsed = JSON.parse(itemObj.quotedMsgInfo.msgContent)|| [];
-      const transParsed = parsed.map(e=>{
+      const parsed = JSON.parse(itemObj.quotedMsgInfo.msgContent) || [];
+      const transParsed = parsed.map((e) => {
         return {
           ...e,
           // 记录外层的消息id
           originClientMsgID: props.chatItem.clientMsgID,
           isForward: true,
-          msgContentJson: e.msgContent?JSON.parse(e.msgContent):{}
-        }
-      })
+          msgContentJson: e.msgContent ? JSON.parse(e.msgContent) : {},
+        };
+      });
       chatStore.setHebingMsgData({
         show: true,
         messages: transParsed,
@@ -1098,8 +1070,10 @@ const processUserArray = (userArray) => {
       <div class="avatar">
         <AvatarImage
           :src="chatItem.avatar"
-          @mousedown="startLongPress(chatItem)"
-          @mouseup="stopLongPress($event, chatItem.senderID, chatItem)"
+          @click="(e) => startLongPress(e, chatItem.senderID, chatItem)"
+          @contextmenu.prevent="
+            stopRightLongPress($event, chatItem.senderID, chatItem)
+          "
         />
       </div>
       <div class="content">
@@ -1683,7 +1657,7 @@ const processUserArray = (userArray) => {
                   alt=""
                   class="article-userheader"
                 />
-                <p class="article-username">{{ chatItem.userNick }}</p>
+                <p class="article-username">{{ JSON.parse(parsedData).userNick }}</p>
               </div>
             </div>
 
@@ -2058,7 +2032,9 @@ const processUserArray = (userArray) => {
               {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
             </div>
             <div v-else>
-              {{ `${chatItem.quotedMsgInfo?.userNick}： ` }}
+              <p v-if="chatItem.msgBelong == 0">{{ `${chatItem.userName || chatItem.userNick}： ` }}</p>
+              <p v-if="chatItem.msgBelong == 1">{{ `${chatItem.quotedMsgInfo.userMarkName || chatItem.nickName}： ` }}</p>
+              
             </div>
             <div>
               <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
@@ -2098,14 +2074,14 @@ pre {
 }
 .self-left {
   position: absolute;
-  top: 60%;
-  transform: translateY(-60%);
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
 
   &.self-left-right {
-    top: 60%;
-    transform: translateY(-69%);
+    top: 50%;
+    transform: translateY(-50%);
     left: auto;
     right: -35px;
   }
@@ -2765,7 +2741,7 @@ pre {
   overflow: hidden;
   text-overflow: ellipsis;
   padding-bottom: 2px;
-  color: #B2B2B2;
+  color: #b2b2b2;
   font-size: 13px;
   line-height: 1.2;
 }
@@ -2788,7 +2764,7 @@ pre {
   word-break: break-all;
   padding: 1px 0;
   line-height: 1.3;
-  color: #B2B2B2;
+  color: #b2b2b2;
   font-size: 13px;
   font-family: PingFang SC;
   font-weight: normal;
@@ -2797,7 +2773,7 @@ pre {
     margin-right: 2px;
     display: inline;
   }
-  
+
   .message-text {
     flex: 1;
     min-width: 0;

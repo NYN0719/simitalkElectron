@@ -133,3 +133,4 @@ pnpm-lock.yaml
 README.md
 .DS_Store
 .vscode
+/.idea/

@@ -84,6 +84,25 @@ class FileMsg extends BaseMsg {
     }
 }
 
+class VideoMsg extends BaseMsg {
+    messageType = 13;
+    constructor(data) {
+        super(data)
+        data.msgContent = JSON.parse(data.msgContent);
+        this.fileSuffix = data.msgContent.fileSuffix;
+        this.fileUrl = data.msgContent.fileURL;
+        this.fileUrlCdn = data.msgContent.fileURL;
+        this.fileState = 1;
+        this.localUrl = data.msgContent.localUrl;
+        // msgContent 是字符串需要格式化一下
+        this.messageBody = {
+            ...this.messageBody,
+            ...data.msgContent,
+            fileUrl: data.msgContent.fileURL,
+        };
+    }
+}
+
 // 引用类型的消息
 class QuoteMsg extends BaseMsg {
     messageType = 25;
@@ -187,12 +206,7 @@ class MessageManager {
     message = null;
     //发送消息
     sendMessage(message) {
-        console.log('--message--',message)
-        if (message) {
-            sendMessage(message)
-        } else {
-            sendMessage(this.message)
-        }
+        sendMessage(message || this.message);
     }
     getMessage(data) {
         let message = null;
@@ -208,6 +222,10 @@ class MessageManager {
             //文件   
             case 5:
                 message = new FileMsg(data);
+                break;
+            // 视频
+            case 13:
+                message = new VideoMsg(data);
                 break;
             //引用    
             case 25:
