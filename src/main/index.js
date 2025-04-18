@@ -21,7 +21,7 @@ import { notifyRendererSession } from "./handleMessage/session";
 import { doScreenShot } from "./screenshots";
 import "./sendMessage/index.js";
 import "./log.js";
-import { getState } from "./ele-store";
+import { getState,store } from "./ele-store";
 const log = require("electron-log");
 const path = require("path");
 import { checkApi, checkSocket } from "./network-check";
@@ -180,11 +180,19 @@ function updateUnreadCount(count, msgBelong = 1) {
   }
 }
 function createWindow() {
-  const mainWindow = new BrowserWindow({
+  const windowState = store.get('windowState', {
     width: 900,
     height: 700,
+    x: undefined,
+    y: undefined
+  });
+  const mainWindow = new BrowserWindow({
+    width: windowState.width,
+    height: windowState.height,
     minWidth: 900, // Set the minimum width
     minHeight: 700, // Set the minimum height
+    x: windowState.x,
+    y: windowState.y,
     show: false,
     autoHideMenuBar: true,
     icon,
@@ -199,6 +207,10 @@ function createWindow() {
       nodeIntegrationInWorker: true,
     },
   });
+  // 监听窗口移动和调整大小，保存状态
+  mainWindow.on('resize', saveWindowState);
+  mainWindow.on('move', saveWindowState);
+
   mainWindow.setIcon(path.join(__dirname, "../../resources/icon.png"));
   mainWindow.on("ready-to-show", () => {
     mainWindow.show();
@@ -275,6 +287,18 @@ function createWindow() {
       }
     }
   });
+
+  // 保存窗口状态
+  function saveWindowState() {
+    if (!mainWindow) return;
+    const bounds = mainWindow.getBounds();
+    store.set('windowState', {
+      x: bounds.x,
+      y: bounds.y,
+      width: bounds.width,
+      height: bounds.height
+    });
+  }
   return mainWindow;
 }
 
