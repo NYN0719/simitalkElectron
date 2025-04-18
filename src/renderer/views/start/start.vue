@@ -173,6 +173,7 @@ const onLogin = async () => {
     loading.value = false;
     console.error("登录过程中发生错误:", error);
     $message.error("登录失败，请稍后重试！");
+    ipcRenderer.invoke("check-network");
   }
 };
 
@@ -397,6 +398,7 @@ const checkToken = async () => {
     }
   } catch (error) {
     console.error("检查环境或Token验证失败:", error);
+    ipcRenderer.invoke("check-network");
     showLogin.value = true;
   }
 };
