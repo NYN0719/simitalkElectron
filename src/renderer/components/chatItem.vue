@@ -2032,9 +2032,7 @@ const processUserArray = (userArray) => {
               {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
             </div>
             <div v-else>
-              <p v-if="chatItem.msgBelong == 0">{{ `${chatItem.userName || chatItem.userNick}： ` }}</p>
-              <p v-if="chatItem.msgBelong == 1">{{ `${chatItem.quotedMsgInfo.userMarkName || chatItem.nickName}： ` }}</p>
-              
+              {{ `${chatItem.quotedMsgInfo?.userMarkName ||  chatItem.nickName || chatItem.userNick || chatItem.userName}：` }}
             </div>
             <div>
               <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
