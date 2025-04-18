@@ -9,18 +9,21 @@ export const useWhiteListStore = defineStore("whiteList", () => {
   const initWhiteList = async () => {
     const { content } = await useAsyncData("getWhiteList", {});
     whiteList.value = content.data;
-    console.log("获取whiteList", content.data);
+    // console.log("获取whiteList", JSON.stringify(whiteList.value));
+    setStateSync(content.data,'state.whiteList')
   };
 
 
-  const groupUserPromptConfig = ref({});
-  const warningWordConfig = ref({});
+  const groupUserPromptConfigData = ref({});
+  const warningWordConfigData = ref({});
   const initEarlywarningKeywordConfig = async () => {
     const { content } = await useAsyncData("getEarlywarningKeywordConfig", {});
     const { groupUserPromptConfig, warningWordConfig } = content.config;
-    groupUserPromptConfig.value = groupUserPromptConfig;
-    warningWordConfig.value = warningWordConfig;
-    console.log("获取earlywarningKeywordConfig", content);
+    groupUserPromptConfigData.value = groupUserPromptConfig;
+    warningWordConfigData.value = warningWordConfig;
+    // console.log("获取earlywarningKeywordConfig", JSON.stringify(content.config));
+    setStateSync(warningWordConfig,'state.warningWordConfig')
+    setStateSync(groupUserPromptConfig,'state.groupUserPromptConfig')
   };
 
   // 检查用户是否在白名单中
@@ -44,8 +47,8 @@ export const useWhiteListStore = defineStore("whiteList", () => {
   return {
     whiteList,
     initWhiteList,
-    groupUserPromptConfig,
-    warningWordConfig,
+    groupUserPromptConfigData,
+    warningWordConfigData,
     initEarlywarningKeywordConfig,
     isInWhiteList,
     init,

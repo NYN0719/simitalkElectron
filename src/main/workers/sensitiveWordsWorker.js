@@ -1,29 +1,42 @@
 const { parentPort } = require("worker_threads");
-import { sensitiveWordsDbName } from "../SQLite/sensitiveWordsSQLiteManager";
 import sqlite from "sqlite3";
 import { resolve as pathResolve } from "path";
-import { createTableName } from "../SQLite/sensitiveWordsSQLiteManager";
 const sqlite3 = sqlite.verbose();
 let db = undefined;
 
+const dbName = 'sensitiveWords'
+const tableName = 'sensitiveWords'
 async function initDB(userDataPath) {
   return new Promise((resolve, reject) => {
-    const dbPath = pathResolve(userDataPath, `${sensitiveWordsDbName}.sqlite`);
+    const dbPath = pathResolve(userDataPath, `${dbName}.sqlite`);
     db = new sqlite3.Database(dbPath, (err) => {
       if (err) {
         console.error("Failed to create/open database:", err.message);
         reject(err);
       } else {
+        createSensitiveWordsTable();
         resolve(db);
       }
     });
   });
 }
+// 创建敏感词表
+export async function createSensitiveWordsTable() {
+  let sql = `CREATE TABLE IF NOT EXISTS ${tableName}(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    word VARCHAR,
+    typeId INTEGER,
+    typeName VARCHAR,
+    equalsType INTEGER,
+    warnLevel INTEGER,
+    threshold INTEGER,
+    state INTEGER,
+    CONSTRAINT isunone UNIQUE (id))`;
 
-
+  db.run(sql);
+}
 // 插入敏感词
 async function insertSensitiveWordsToTable(data) {
-  const tableName = createTableName();
   return new Promise((resolve, reject) => {
     if (data.length > 0) {
       db.serialize(() => {
@@ -84,10 +97,24 @@ async function insertSensitiveWordsToTable(data) {
     }
   });
 }
-
+// 清空敏感词表
+export function clearSensitiveWordsTable() {
+  return new Promise((resolve, reject) => {
+    db.run(`DELETE FROM ${tableName}`, function (err) {
+      if (err) {
+        console.error(err.message);
+        reject(err);
+      } else {
+        console.log(`Table ${tableName} cleared`);
+        resolve();
+      }
+    });
+  });
+}
 parentPort.on("message", async (data) => {
   try {
     await initDB(data.userDataPath);
+    await clearSensitiveWordsTable();
     const { words } = data;
     await insertSensitiveWordsToTable(words);
     parentPort.postMessage({ success: true, text: "敏感词更新成功" });

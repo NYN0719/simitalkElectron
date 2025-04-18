@@ -99,6 +99,7 @@ async function sendTextMsg(data) {
       msgTime: timestamp,
       //文本消息内容
       msgContent: data.msgContent,
+      msgRiskInfo: data.msgRiskInfo,
       // callIdList:data.messageBody.callIdList? JSON.stringify(data.messageBody?.callIdList) :[],
     };
     if (data.messageBody) {

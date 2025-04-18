@@ -1,17 +1,12 @@
-import {
-  initSensitiveWordsDb,
-  clearSensitiveWordsTable,
-  insertSensitiveWordsToTable
-} from "./SQLite/sensitiveWordsSQLiteManager";
 import { useAsyncData } from "./http/index";
 import { Worker } from "worker_threads";
 import { app } from "electron";
 import path from "path";
 import { store } from "./ele-store";
 import { fileURLToPath } from "url";
-import { ipcMain } from "electron";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+import { MESSAGETYPE } from "./constant";
 
 /**
  * 敏感词管理类
@@ -32,47 +27,28 @@ class SensitiveWordsManager {
    */
   async initialize() {
     try {
-      // 创建敏感词表
-      await initSensitiveWordsDb();
       // 从接口获取敏感词
       const sensitiveWords = await this.pullSensitiveWords();
       this.sensitiveWords = sensitiveWords;
       if (sensitiveWords && sensitiveWords.length > 0) {
         console.log(`获取到${sensitiveWords.length}条敏感词数据`);
-        // 清空现有数据
-        await this.clearSensitiveWordsTable();
         console.log('start: 敏感词开始插入')
-        // // 阻塞后续代码执行，暂时废弃
-        // for (const word of sensitiveWords) {
-        //   await insertSensitiveWordsToTable(word);
-        // }
-        // console.log('finish: 敏感词插入完成')
-
         // worker版本 耗时500ms左右
         const worker = new Worker(
           `${__dirname}/workers/sensitiveWordsWorker.js`
         );
         const userDataPath = app.getPath("userData");
-        // 初始化数据库,worker 和主进程隔离，所以需要传入数据，initDB
-        
-        console.log("敏感词开始插入");
+        // worker 和主进程隔离，所以需要传入userDataPath，initDB
         // 插入敏感词
         worker.postMessage({
           userDataPath: userDataPath,
           words: sensitiveWords,
         });
-        // 监听 Worker 的错误事件
+        // 监听 Worker 
         worker.on("message", (message) => {
           console.log("Received message from worker:",message);
         });
-
-        worker.on("error", (error) => {
-          console.error("Worker error:", error);
-        });
-
-        worker.on("exit", (code) => {
-          console.log(`Worker exited with code ${code}`);
-        });
+       
       } else {
         console.warn("未获取到敏感词数据");
       }
@@ -101,20 +77,6 @@ class SensitiveWordsManager {
     } catch (error) {
       console.error("获取敏感词失败:", error);
       return [];
-    }
-  }
-
-  /**
-   * 清空敏感词表
-   */
-  async clearSensitiveWordsTable() {
-    try {
-      await clearSensitiveWordsTable();
-      console.log("敏感词表已清空");
-      return true;
-    } catch (error) {
-      console.error("清空敏感词表失败:", error);
-      return false;
     }
   }
 
@@ -155,13 +117,17 @@ class SensitiveWordsManager {
     if (!this.initialized) {
       await this.initialize();
     }
+    console.log('msg2222',msg)
 
     const isInWhiteList = await store.get('state.userInfo.isInWhiteList')
     // 白名单用户只进行政治敏感词检查
-    console.log('isInWhiteList111',isInWhiteList)
-    const { msgContent, msgType } = msg;
+    console.log('isInWhiteList',isInWhiteList)
+    const { msgContent, messageType } = msg;
+    // 只检查文本
+    if(messageType !== MESSAGETYPE.TEXT){
+      return msg
+    }
     const text = msgContent;
-    console.log('text',text)
     try {
       // 从数据库获取所有敏感词
       const sensitiveWords = this.sensitiveWords;
@@ -248,8 +214,33 @@ class SensitiveWordsManager {
       }
 
       console.log('matches',matches)
+      // 根据敏感词类型id，获取敏感词配置
+      const warningWordConfig = await store.get('state.warningWordConfig')
+      const groupUserPromptConfig = await store.get('state.groupUserPromptConfig')
+      let warningText = ''
+      // 政治敏感 typeId = 6
+      if(matches.length > 0){
+        // 判断是否有政治敏感词
+        const isPolitical = matches.some(item => item.typeId === 6)
+        if(isPolitical){
+          // 有政治敏感词，则根据敏感词类型id，获取敏感词配置
+          warningText = warningWordConfig?.[6]?.zh_CN
+        }else{
+          let firstMatch = matches[0]
+          // 没有政治敏感词，则根据敏感词类型id，获取敏感词配置
+          warningText = warningWordConfig[firstMatch.typeId]?.zh_CN
+        }
+      }
+      const msgRiskInfo = {
+        isRisk: matches.length > 0 ? true : false,
+        warningText,
+        matches
+      }
       // 如果有匹配结果，则返回匹配数组，否则返回null
-      return matches.length > 0 ? matches : null;
+      return {
+        ...msg,
+        msgRiskInfo: JSON.stringify(msgRiskInfo)
+      }
     } catch (error) {
       console.error("检查敏感词失败:", error);
       return null;
