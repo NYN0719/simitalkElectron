@@ -288,6 +288,10 @@ ipcMain.on('initSensitiveWords', async () => {
       console.error('敏感词数据库初始化失败:', error);
     }
 })
+ipcMain.on('trigger-paste',()=>{
+  myWindow.webContents.paste();
+})
+
 
 export {
   notifyRenderer,

@@ -366,40 +366,9 @@ const showMenu = async (event) => {
 
 // 处理粘贴操作
 const handleContextPaste = async () => {
-  try {
-    const clipboardItems = await navigator.clipboard.read();
-    const clipboardImg = window.api.clipboard.readImage();
-    for (const item of clipboardItems) {
-      const types = item.types;
-      for (const type of types) {
-        if (type.startsWith("image/") || clipboardImg) {
-          const blob = await item.getType(type);
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            const img = document.createElement("img");
-            img.src = e.target.result;
-            img.setAttribute(
-              "style",
-              "max-width: 10%; height: auto; display: block; margin: 4px 0;"
-            );
-            insertNodeAtCaret(img);
-          };
-          reader.readAsDataURL(blob);
-        } else if (type === "text/plain") {
-          const blob = await item.getType(type);
-          const text = await blob.text();
-          insertTextAtCaret(text);
-          scrollToBottom();
-        } else {
-          insertTextAtCaret("");
-          scrollToBottom();
-        }
-      }
-    }
-  } catch (err) {
-    console.error("粘贴失败:", err);
-  }
-  setContextMenu.value.show = false;
+  const editor = document.querySelector('[contenteditable="true"]');
+  editor.focus();
+  window.electron.ipcRenderer.send("trigger-paste");
 };
 
 // 关闭右键菜单
