@@ -7,6 +7,7 @@
 
 <script setup>
 import { ref, watch, computed, onMounted, onUnmounted } from 'vue';
+import {updateSessionStatus} from '@/api/session';
 const { ipcRenderer } = window.electron;
 
 const props = defineProps({
@@ -18,11 +19,13 @@ const emit = defineEmits(['hide']);
 
 function changeTopUp(){
   ipcRenderer.send('changeSessionStatus',{...props.contextItem},{isTop:props.contextItem.isTop===1?0:1})
+  updateSessionStatus({...props.contextItem},{isTop:props.contextItem.isTop===1?0:1})
   emit('hide');
 }
 
 function changeDisturb(){
   ipcRenderer.send('changeSessionStatus',{...props.contextItem},{disturbSetting:props.contextItem.disturbSetting===1?0:1})
+  updateSessionStatus({...props.contextItem},{disturbSetting:props.contextItem.disturbSetting===1?0:1})
   emit('hide');
 }
 

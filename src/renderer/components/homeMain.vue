@@ -15,6 +15,7 @@ import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
 import { ElMessageBox, ElMessage } from "element-plus";
 import { getFriendListAndGroupList } from "@/common/utils/init";
+import {updateSessionStatus} from '@/api/session';
 
 const { ipcRenderer } = window.electron;
 
@@ -353,11 +354,12 @@ const changeGroupUserSetting = (num) => {
     // 置顶聊天
     nowSession.value.isTop = nowSession.value.isTop == 0 ? 1 : 0;
     updateSessionobj(nowSession.value);
+    updateSessionStatus({...nowSession.value},{isTop:nowSession.value.isTop})
   } else {
     // 消息免打扰
-    nowSession.value.disturbSetting =
-      nowSession.value.disturbSetting == 1 ? 0 : 1;
+    nowSession.value.disturbSetting = nowSession.value.disturbSetting == 1 ? 0 : 1;
     updateSessionobj(nowSession.value);
+    updateSessionStatus({...nowSession.value},{disturbSetting:nowSession.value.disturbSetting})
   }
 
   nowSession.value.unreadNum = 0;

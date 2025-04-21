@@ -229,5 +229,13 @@ export default {
   upgradeVersion: {
     method: 'post',
     url: '/v1/version/upgrade'
+  },
+  setFriendTopChat: {
+    method: 'post',
+    url: '/v2/userfriend/setFriendTopChat'
+  },
+  setFriendDisturb:{
+    method: 'post',
+    url: '/v2/userfriend/setFriendDisturb'
   }
 };

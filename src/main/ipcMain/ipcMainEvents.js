@@ -24,6 +24,9 @@ import './ipcMainFile'
 import './ipcMainChat'
 import './ipcMainNet'
 import './ipcMainDownload'
+import {changeSessionStatus} from '../utils/session'
+
+
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
 }
@@ -259,6 +262,13 @@ ipcMain.on('delete-session-group', async (event, data) => {
   } catch (error) {
     console.error('delete-session-group error', error)
   }
+})
+
+/**
+ * 改变会话的状态,
+ */
+ipcMain.on('changeSessionStatus',async (event,sessionItem,changedProperty)=>{
+  changeSessionStatus(sessionItem,changedProperty);
 })
 
 

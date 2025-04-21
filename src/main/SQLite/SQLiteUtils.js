@@ -30,6 +30,10 @@ function initDB(event, userId) {
   });
 }
 
+export function getDatabaseConnection(){
+  return db;
+}
+
 /**
  * 关闭数据库连接。
  * 无参数。
