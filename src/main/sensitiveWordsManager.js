@@ -8,6 +8,24 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 import { MESSAGETYPE } from "./constant";
 
+const transEarlywarningKeywordToMsgRiskInfo = (earlywarningKeyword) => {
+  const data = earlywarningKeyword ? JSON.parse(earlywarningKeyword) : {};
+  let result = {};
+  if (data.word) {
+    result = {
+      isRisk: true,
+      warningText: data.word,
+      matches: [data],
+    };
+  } else {
+    result = {
+      isRisk: false,
+      warningText: "",
+      matches: [],
+    };
+  }
+  return JSON.stringify(result);
+};
 /**
  * 敏感词管理类
  * 负责初始化敏感词数据库和检查文本中的敏感词
@@ -32,7 +50,7 @@ class SensitiveWordsManager {
       this.sensitiveWords = sensitiveWords;
       if (sensitiveWords && sensitiveWords.length > 0) {
         console.log(`获取到${sensitiveWords.length}条敏感词数据`);
-        console.log('start: 敏感词开始插入')
+        console.log("start: 敏感词开始插入");
         // worker版本 耗时500ms左右
         const worker = new Worker(
           `${__dirname}/workers/sensitiveWordsWorker.js`
@@ -44,11 +62,10 @@ class SensitiveWordsManager {
           userDataPath: userDataPath,
           words: sensitiveWords,
         });
-        // 监听 Worker 
+        // 监听 Worker
         worker.on("message", (message) => {
-          console.log("Received message from worker:",message);
+          console.log("Received message from worker:", message);
         });
-       
       } else {
         console.warn("未获取到敏感词数据");
       }
@@ -106,28 +123,41 @@ class SensitiveWordsManager {
       console.log("敏感词自动更新任务已停止");
     }
   }
+  /**
+   * 检查消息是否包含敏感词
+   * @param {Object} msg 消息对象
+   * @returns {Promise<Object>} 检查结果
+   */
+  async checkMsg(msg, type = "user") {
+    if (!this.initialized) {
+      await this.initialize();
+    }
+    console.log("msg2222", msg);
 
+    const isInWhiteList = store.get("state.userInfo.isInWhiteList");
+    // 白名单用户只进行政治敏感词检查
+    // console.log('isInWhiteList',isInWhiteList)
+    const { msgContent, msgType } = msg;
+    console.log("msgType", msgType);
+    // 只检查文本
+    if (msgType == MESSAGETYPE.TEXT) {
+      const msgRiskInfo = this.checkText(msgContent, type);
+      return msgRiskInfo;
+    } else if (msgType == MESSAGETYPE.QUOTE) {
+      return this.checkQuote(msg, type);
+    } else if (msgType == MESSAGETYPE.FORWARD) {
+      return this.checkForward(msg, type);
+    } else {
+      return msg;
+    }
+  }
   /**
    * 检查文本是否包含敏感词
    * @param {string} text 需要检查的文本
    * @returns {Array|null} 匹配到的敏感词信息数组，如果没有匹配则返回null
    */
   // 风险词：转账，转@账，转1张，转 账，下方都会出现提示，转sss账不会出现提示 ，中间出现特殊字符或者数字也要匹配，出现字母不匹配
-  async checkText(msg) {
-    if (!this.initialized) {
-      await this.initialize();
-    }
-    console.log('msg2222',msg)
-
-    const isInWhiteList = await store.get('state.userInfo.isInWhiteList')
-    // 白名单用户只进行政治敏感词检查
-    console.log('isInWhiteList',isInWhiteList)
-    const { msgContent, messageType } = msg;
-    // 只检查文本
-    if(messageType !== MESSAGETYPE.TEXT){
-      return msg
-    }
-    const text = msgContent;
+  checkText(text, type = "user") {
     try {
       // 从数据库获取所有敏感词
       const sensitiveWords = this.sensitiveWords;
@@ -136,12 +166,12 @@ class SensitiveWordsManager {
       }
 
       // 存储所有匹配结果
-      const matches = [];
+      let matches = [];
 
       // 检查文本是否包含敏感词
       for (const wordItem of sensitiveWords) {
         const { equalsType, word } = wordItem;
-        
+
         if (equalsType === 1) {
           // 完全匹配模式 - 使用简单的字符串比较
           if (text.toLowerCase() === word.toLowerCase()) {
@@ -160,35 +190,40 @@ class SensitiveWordsManager {
           const lowerText = text.toLowerCase();
           const lowerWord = word.toLowerCase();
           const wordLength = lowerWord.length;
-          
+
           // 遍历文本中的每个可能的位置
           for (let i = 0; i <= lowerText.length - wordLength; i++) {
             let match = true;
             let currentPos = i;
-            let matchedText = '';
-            
+            let matchedText = "";
+
             // 检查每个字符
             for (let j = 0; j < wordLength; j++) {
               const wordChar = lowerWord[j];
               const textChar = lowerText[currentPos];
-              
+
               // 如果字符匹配，继续检查下一个字符
               if (textChar === wordChar) {
                 matchedText += text[currentPos];
                 currentPos++;
                 continue;
               }
-              
+
               // 如果当前字符不匹配，检查是否是允许的非字母字符
-              while (currentPos < lowerText.length && 
-                     /[^a-zA-Z]/.test(text[currentPos]) && 
-                     text[currentPos] !== wordChar) {
+              while (
+                currentPos < lowerText.length &&
+                /[^a-zA-Z]/.test(text[currentPos]) &&
+                text[currentPos] !== wordChar
+              ) {
                 matchedText += text[currentPos];
                 currentPos++;
               }
-              
+
               // 如果找到了匹配的字符
-              if (currentPos < lowerText.length && text[currentPos] === wordChar) {
+              if (
+                currentPos < lowerText.length &&
+                text[currentPos] === wordChar
+              ) {
                 matchedText += text[currentPos];
                 currentPos++;
               } else {
@@ -196,7 +231,7 @@ class SensitiveWordsManager {
                 break;
               }
             }
-            
+
             // 如果匹配成功且不包含字母
             if (match && !/[a-zA-Z]/.test(matchedText)) {
               matches.push({
@@ -213,38 +248,68 @@ class SensitiveWordsManager {
         }
       }
 
-      console.log('matches',matches)
+      console.log("matches", matches);
       // 根据敏感词类型id，获取敏感词配置
-      const warningWordConfig = await store.get('state.warningWordConfig')
-      const groupUserPromptConfig = await store.get('state.groupUserPromptConfig')
-      let warningText = ''
+      const warningWordConfig = store.get("state.warningWordConfig");
+      // const groupUserPromptConfig = store.get('state.groupUserPromptConfig')
+      let warningText = "";
       // 政治敏感 typeId = 6
-      if(matches.length > 0){
+      if (matches.length > 0) {
         // 判断是否有政治敏感词
-        const isPolitical = matches.some(item => item.typeId === 6)
-        if(isPolitical){
+        const isPolitical = matches.some((item) => item.typeId === 6);
+        if (isPolitical) {
           // 有政治敏感词，则根据敏感词类型id，获取敏感词配置
-          warningText = warningWordConfig?.[6]?.zh_CN
-        }else{
-          let firstMatch = matches[0]
+          warningText = warningWordConfig?.[6]?.zh_CN;
+        } else {
+          let firstMatch = matches[0];
           // 没有政治敏感词，则根据敏感词类型id，获取敏感词配置
-          warningText = warningWordConfig[firstMatch.typeId]?.zh_CN
+          warningText = warningWordConfig[firstMatch.typeId]?.zh_CN;
+        }
+        const isInWhiteList = store.get("state.userInfo.isInWhiteList");
+        // 白名单用户只进行政治敏感词检查
+        if (type == "user" && isInWhiteList && !isPolitical) {
+          return {
+            isRisk: false,
+            warningText: "",
+            matches: [],
+          };
         }
       }
       const msgRiskInfo = {
-        isRisk: matches.length > 0 ? true : false,
+        isRisk: matches.length > 0,
         warningText,
-        matches
-      }
+        matches,
+      };
       // 如果有匹配结果，则返回匹配数组，否则返回null
-      return {
-        ...msg,
-        msgRiskInfo: JSON.stringify(msgRiskInfo)
-      }
+      return JSON.stringify(msgRiskInfo);
     } catch (error) {
       console.error("检查敏感词失败:", error);
-      return null;
+      return "{}";
     }
+  }
+  // 检查引用消息
+  async checkQuote(msg) {
+    const msgContent = JSON.parse(msg.msgContent);
+    const text = msgContent.text ?? "";
+    let msgRiskInfo = "{}";
+    let msgRiskInfoJson = JSON.parse(this.checkText(text));
+    if (msgRiskInfoJson?.isRisk) {
+      return JSON.stringify(msgRiskInfoJson);
+    }
+
+    if (msgContent.quoteData?.msgRiskInfo) {
+      msgRiskInfo = msgContent.quoteData.msgRiskInfo;
+    } else {
+      // 引用文本
+      msgRiskInfo = this.checkText(msgContent.quoteData?.text ?? "");
+    }
+
+    return msgRiskInfo;
+  }
+
+  // 检查转发消息
+  async checkForward(msg) {
+    return msg;
   }
 }
 

@@ -500,11 +500,11 @@ const addFriendSend = async () => {
             chatItemObj.msgType !== 13
           "
         >
-          复制
+          复制 
         </li>
         <li
           @click="forward"
-          v-if="isMenuShow && online && chatItemObj.msgType"
+          v-if="isMenuShow && online"
         >
           转发
         </li>

@@ -110,6 +110,7 @@ class QuoteMsg extends BaseMsg {
     constructor(data) {
         super(data);
         this.msgContent = data.msgContent;
+        console.log('data2222',data)
         const messageBody = this.getMessageBody(data)
         this.messageBody = {
             ...this.messageBody,
@@ -123,7 +124,7 @@ class QuoteMsg extends BaseMsg {
         //thirdType: 会话类型
         //thirdID: 会话ID
         const { thirdID, thirdType } = nowSession
-        const { avatar, clientMsgID, msgBelong, msgContent: chartMsgContent, msgState, msgTime, msgType, nickName, senderID } = quoteObj
+        const { avatar, clientMsgID, msgBelong, msgContent: chartMsgContent, msgState, msgTime, msgType, nickName, senderID, msgRiskInfo } = quoteObj
         //id 这一块比较乱
         this.chartType = thirdType
         this.targetID = thirdID;
@@ -138,7 +139,8 @@ class QuoteMsg extends BaseMsg {
                 name: nickName,
                 avatar: avatar,
                 userGroupNick: "", //用户群昵称
-            }
+            },
+            msgRiskInfo
         }
 
         if (msgType === 0) {

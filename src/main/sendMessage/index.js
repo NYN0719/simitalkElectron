@@ -9,17 +9,7 @@ import { sendQuoteMessage } from "./sendQuoteMessage";
 import sendAddFriendMsg from "./sendAddFriendMsg";
 import sendGroupAnnouncement from "./sendGroupAnnouncement";
 import sendChangeGroupNameMsg from "./sendChangeGroupNameMsg ";
-import SensitiveWordsManager from "../sensitiveWordsManager";
-ipcMain.on("sendMessage",async (event, argData) => {
-  console.log('发送信息2222')
-  let arg = null
-  try {
-     arg = await SensitiveWordsManager.checkText(argData)
-    console.log('敏感词检查结果',arg)
-  } catch (error) {
-    arg = argData
-    console.error('敏感词检查失败',error)
-  }
+ipcMain.on("sendMessage",async (event, arg) => {
   switch (arg.messageType) {
     case MESSAGETYPE.TEXT:
       sendTextMsg(arg);
