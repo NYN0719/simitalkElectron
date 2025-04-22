@@ -28,8 +28,10 @@ export const useWhiteListStore = defineStore("whiteList", () => {
   const checkUserIsInWhiteList = async () => {
     const allState = await getState();
     const userInfo = allState.userInfo;
-    // whiteList.value.push(userInfo.id)
+    whiteList.value.push(userInfo.id)
+    // console.log("白名单", whiteList.value);
     const res = whiteList.value.some((item) => item === userInfo.id);
+    console.log("检查用户是否在白名单中", res);
     setStateSync(res, "state.userInfo.isInWhiteList");
     return res;
   };
@@ -41,7 +43,7 @@ export const useWhiteListStore = defineStore("whiteList", () => {
     const deputyMasterIdList = groupInfo.deputyMasterIdList;
     // 群主id
     const groupUserId = groupInfo.groupUserId;
-    // whiteList.value.push(deputyMasterIdList);
+    // whiteList.value.push("2651");
     // if (groupUserId == 2651) {
     //   whiteList.value.push(groupUserId);
     // }

@@ -8,24 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 import { MESSAGETYPE } from "./constant";
 
-const transEarlywarningKeywordToMsgRiskInfo = (earlywarningKeyword) => {
-  const data = earlywarningKeyword ? JSON.parse(earlywarningKeyword) : {};
-  let result = {};
-  if (data.word) {
-    result = {
-      isRisk: true,
-      warningText: data.word,
-      matches: [data],
-    };
-  } else {
-    result = {
-      isRisk: false,
-      warningText: "",
-      matches: [],
-    };
-  }
-  return JSON.stringify(result);
-};
+
 /**
  * 敏感词管理类
  * 负责初始化敏感词数据库和检查文本中的敏感词
@@ -35,7 +18,6 @@ class SensitiveWordsManager {
     this.updateInterval = null;
     this.initialized = false;
     this.sensitiveWords = [];
-    this.riskMatches = new Map();
   }
 
   /**
@@ -133,18 +115,10 @@ class SensitiveWordsManager {
     if (!this.initialized) {
       await this.initialize();
     }
-    console.log("msg2222", msg);
-    console.log("chartType", chartType);
-
-    const isInWhiteList = store.get("state.userInfo.isInWhiteList");
-    // 白名单用户只进行政治敏感词检查
-    // console.log('isInWhiteList',isInWhiteList)
     const { msgContent, text, msgType, messageType } = msg;
     let msgTypeValue = msgType !== undefined ? msgType : messageType;
     let msgContentValue = msgContent !== undefined ? msgContent : text;
 
-    console.log("msgTypeValue", msgTypeValue);
-    // 只检查文本
     switch (msgTypeValue) {
       case MESSAGETYPE.TEXT:
         return this.checkText(msgContentValue, chartType);
@@ -253,10 +227,9 @@ class SensitiveWordsManager {
         }
       }
 
-      console.log("matches", matches);
+      // console.log("matches", matches);
       // 根据敏感词类型id，获取敏感词配置
       const warningWordConfig = store.get("state.warningWordConfig");
-      // const groupUserPromptConfig = store.get('state.groupUserPromptConfig')
       let warningText = "";
       // 政治敏感 typeId = 6
       if (matches.length > 0) {

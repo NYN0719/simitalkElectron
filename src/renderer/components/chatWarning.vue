@@ -1,7 +1,9 @@
 <template>
   <div class="chat-warning-container" v-if="warningText">
     <div class="chat-warning-text">
-      <el-icon :size="20" color="#f26c69" ><WarningFilled /></el-icon>    <span style="margin-left: 5px;">{{ warningText }}</span></div>
+      <el-icon :size="20" color="#f26c69"><WarningFilled /></el-icon>
+      <span style="margin-left: 5px">{{ warningText }}</span>
+    </div>
   </div>
 </template>
 
@@ -11,6 +13,7 @@ import { useAsyncData } from "@/api";
 import { getState } from "@/store";
 import { useWhiteListStore } from "@/store/whiteList";
 const whiteListStore = useWhiteListStore();
+const { ipcRenderer } = window.electron;
 const props = defineProps({
   thirdID: {
     type: Number,
@@ -51,27 +54,34 @@ const isGroup = computed(() => props.thirdType === 1);
 const warningText = computed(() => {
   // 群组风险等级大于0，显示风险提示
   if (riskLevel.value > 0) {
-    return groupUserPromptConfig.value['zh_CN']??'';
+    return groupUserPromptConfig.value["zh_CN"] ?? "";
   }
   return "";
 });
 
+const getUserOrGroupInfo = async () => {
+  if (isGroup.value) {
+    getGroupInfo();
+  } else {
+    getFriendInfo();
+  }
+};
 watch(
   () => props.thirdID,
   async () => {
     // 每次切换好友或群组时，初始化白名单
     await whiteListStore.init();
     getGroupUserPromptConfig();
-    if (isGroup.value) {
-      getGroupInfo();
-    } else {
-      getFriendInfo();
-    }
+    getUserOrGroupInfo();
   },
   {
     immediate: true,
   }
 );
+// 刷新风险信息,在聊天页面，当收到风险人员时，刷新风险信息
+ipcRenderer.on("refresh-risk-info", (event, response) => {
+  getUserOrGroupInfo();
+});
 </script>
 
 <style scoped>
@@ -84,7 +94,6 @@ watch(
   border-radius: 5px;
   width: 100%;
   box-sizing: border-box;
-
 }
 .chat-warning-text {
   color: #8a8380;

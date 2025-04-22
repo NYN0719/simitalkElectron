@@ -155,7 +155,6 @@ async function createWebSocket(event, config) {
 
 	ws.on('message', function incoming(message) {
 		const messageString = JSON.parse(message.toString());
-		console.log('收到消息', messageString);
 		handleMessage(messageString);
 	});
 
@@ -378,9 +377,10 @@ async function handleMessage(messageString) {
 			console.log('get TELSERVICE :', messageString)
 			telMessage(messageString)
 			break
-		case OBJECTTYPE.UPDATARISKLEVEL:
-			//更新风险等级
-			console.log('11111111111get UPDATARISKLEVEL :', messageString)
+		case OBJECTTYPE.UPDATARISKUSERORGROUP:
+			//更新风险用户或群  安全推到后端，后端再推到前端
+			// handleUpdateRiskUserOrGroup(messageString)
+			notifyRenderer('refresh-risk-info', messageString)
 			break
 		default:
 			// console.log('get message :', messageString)
@@ -394,7 +394,6 @@ async function handleMessage(messageString) {
 function sendMsg(data) {
 	if (isWebSocketConnected()) {
 		const requestString = getRequestString(data)
-		console.log('发送消息', requestString)
 		ws.send(requestString)
 	} else {
 		console.log('WebSocket is not connected.')

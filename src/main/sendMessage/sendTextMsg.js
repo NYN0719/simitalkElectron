@@ -66,15 +66,6 @@ async function sendTextMsg(data) {
         cryptoVersion: 1,
         clientMessageId: data.msgID,
         clientMessageContent: aesEncrypt(data.msgID, data.msgContent), // 加密后的文本
-        earlywarningKeyword: {
-          equalsType: 0,
-          warnLevel: 1,
-          typeName: '诈骗类',
-          threshold: 1,
-          typeId: 1,
-          id: 453,
-          word: '色情'
-        }
       },
     };
     sendMsg(socketMsg);
