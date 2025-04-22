@@ -221,7 +221,7 @@ onUnmounted(() => {
       type="canFoldList"
     />
   </ul>
-  <div v-if="topSessionCanFoldList && topSessionCanFoldList.length>6" class="foldButton" @click="()=> isTopListFold = !isTopListFold">
+  <div v-if="topSessionCanFoldList && topSessionCanFoldList.length>5" @click="()=> isTopListFold = !isTopListFold">
     <div>
       <el-icon><Expand /></el-icon> 
       {{!isTopListFold?'折叠置顶聊天':`${topSessionCanFoldList.length}个置顶聊天` }}
