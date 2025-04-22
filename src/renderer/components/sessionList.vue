@@ -249,7 +249,7 @@ onUnmounted(() => {
     v-if="!!contextItem" 
     :contextItem="contextItem" 
     :contextPosition="contextPosition"
-    @hide="()=>{contextItem = null; nowSessionClickType = '';}"
+    @hide="()=>{contextItem = null;}"
     >
   </SessionMenu>
 </template>
