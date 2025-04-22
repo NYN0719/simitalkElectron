@@ -107,6 +107,7 @@ const scrollToSelectedSession = (thirdID) => {
 };
 // 右键左侧会话列表弹出menu
 const showSessionMenu = (event, item) => {
+  return false;
   contextItem.value = item;
   contextPosition.value = {x:event.pageX,y:event.pageY};
 };
