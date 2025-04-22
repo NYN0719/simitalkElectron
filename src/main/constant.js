@@ -154,6 +154,10 @@ const OBJECTTYPE = {
    * 心跳
    */
   HEART:100,
+  /**
+   * 更新风险等级
+   */
+  UPDATARISKLEVEL:12,
 }
 const API_IP_LIST = [
   "https://imapi2.simitalk.com",

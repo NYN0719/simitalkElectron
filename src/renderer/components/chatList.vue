@@ -46,6 +46,7 @@ const scroller = ref(null);
 const chatStore = useChatStore();
 const chatListObj = computed(() => chatStore.chatList);
 const nowSession = computed(() => chatStore.nowSession);
+
 const loading = ref(false);
 
 // 优化获取上一条消息时间的逻辑
@@ -180,5 +181,6 @@ onBeforeUnmount(() => {
   padding: 12px;
   overflow: hidden;
   box-sizing: border-box;
+  position: relative;
 }
 </style>

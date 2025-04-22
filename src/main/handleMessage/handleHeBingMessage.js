@@ -6,7 +6,7 @@ import { getState } from "../ele-store";
 import { pushDataChat } from "../ipcMain/ipcMainChat";
 import FileDownloader from "../file/fileDown";
 import path from 'path'
-
+import SensitiveWordsManager from "../sensitiveWordsManager";
 async function handleHeBingMessage(msgItem, isHistory) {
   if (isHistory) {
     msgItem.messageBody.messageContent = JSON.stringify(
@@ -96,7 +96,8 @@ async function handleHeBingMessage(msgItem, isHistory) {
     //文本消息内容
     msgContent: JSON.stringify(messageList),
   };
-
+  const msgContent = await SensitiveWordsManager.checkMsg(msgData,msgItem.chartType===0?'user':'group')
+  msgData.msgContent = msgContent
   if (msgItem.chartType === 0) {
     //chartType=0 私聊
 

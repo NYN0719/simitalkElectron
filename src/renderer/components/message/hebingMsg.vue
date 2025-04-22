@@ -48,6 +48,8 @@
             <voiceCallHebingMsg :msg="msg" v-if="msg.messageType == 131" />
             <!-- 名片 -->
             <!-- <cardHebingMsg :msg="msg" v-if="msg.messageType == 6" /> -->
+
+            <SensitiveWordsCheck :msg="msg" />
           </div>
         </div>
       </div>
@@ -75,7 +77,7 @@ import fileHebingMsg from "@/components/message/fileHebingMsg.vue";
 import voiceCallHebingMsg from "@/components/message/voiceCallHebingMsg.vue";
 import articleHebingMsg from "@/components/message/articleHebingMsg.vue";
 import contextMenuHebing from "@/components/message/contextMenuHebing.vue"; // 确保导入上下文菜单组件
-
+import SensitiveWordsCheck from "@/components/sensitiveWordsCheck.vue";
 // import cardHebingMsg from "./cardHebingMsg.vue";
 
 // 添加上下文菜单相关变量

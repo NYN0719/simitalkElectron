@@ -240,4 +240,14 @@ export default {
     method: 'post',
     url: '/v1/earlywarningKeyword/getEarlywrningWordWhitelist'
   },
+  // 获取用户信息
+  getFriendInfo: {
+    method: 'post',
+    url: '/v2/userfriend/friendInfo'
+  },
+  // 获取分组
+  getGroupInfo: {
+    method: 'get',
+    url: '/v2/group/groupInfo'
+  },
 };

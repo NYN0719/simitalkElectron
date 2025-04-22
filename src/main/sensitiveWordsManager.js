@@ -35,6 +35,7 @@ class SensitiveWordsManager {
     this.updateInterval = null;
     this.initialized = false;
     this.sensitiveWords = [];
+    this.riskMatches = new Map();
   }
 
   /**
@@ -128,27 +129,31 @@ class SensitiveWordsManager {
    * @param {Object} msg 消息对象
    * @returns {Promise<Object>} 检查结果
    */
-  async checkMsg(msg, type = "user") {
+  async checkMsg(msg, chartType = "user") {
     if (!this.initialized) {
       await this.initialize();
     }
     console.log("msg2222", msg);
+    console.log("chartType", chartType);
 
     const isInWhiteList = store.get("state.userInfo.isInWhiteList");
     // 白名单用户只进行政治敏感词检查
     // console.log('isInWhiteList',isInWhiteList)
-    const { msgContent, msgType } = msg;
-    console.log("msgType", msgType);
+    const { msgContent, text, msgType, messageType } = msg;
+    let msgTypeValue = msgType !== undefined ? msgType : messageType;
+    let msgContentValue = msgContent !== undefined ? msgContent : text;
+
+    console.log("msgTypeValue", msgTypeValue);
     // 只检查文本
-    if (msgType == MESSAGETYPE.TEXT) {
-      const msgRiskInfo = this.checkText(msgContent, type);
-      return msgRiskInfo;
-    } else if (msgType == MESSAGETYPE.QUOTE) {
-      return this.checkQuote(msg, type);
-    } else if (msgType == MESSAGETYPE.FORWARD) {
-      return this.checkForward(msg, type);
-    } else {
-      return msg;
+    switch (msgTypeValue) {
+      case MESSAGETYPE.TEXT:
+        return this.checkText(msgContentValue, chartType);
+      case MESSAGETYPE.QUOTE:
+        return this.checkQuote(msg, chartType);
+      case MESSAGETYPE.FORWARD:
+        return this.checkForward(msg, chartType);
+      default:
+        return JSON.stringify({ isRisk: false, warningText: "", matches: [] });
     }
   }
   /**
@@ -157,7 +162,7 @@ class SensitiveWordsManager {
    * @returns {Array|null} 匹配到的敏感词信息数组，如果没有匹配则返回null
    */
   // 风险词：转账，转@账，转1张，转 账，下方都会出现提示，转sss账不会出现提示 ，中间出现特殊字符或者数字也要匹配，出现字母不匹配
-  checkText(text, type = "user") {
+  checkText(text, chartType = "user") {
     try {
       // 从数据库获取所有敏感词
       const sensitiveWords = this.sensitiveWords;
@@ -266,13 +271,25 @@ class SensitiveWordsManager {
           warningText = warningWordConfig[firstMatch.typeId]?.zh_CN;
         }
         const isInWhiteList = store.get("state.userInfo.isInWhiteList");
-        // 白名单用户只进行政治敏感词检查
-        if (type == "user" && isInWhiteList && !isPolitical) {
+        // 用户私聊或者群聊，白名单用户只进行政治敏感词检查
+        if (isInWhiteList && !isPolitical) {
           return {
             isRisk: false,
             warningText: "",
             matches: [],
           };
+        }
+        const currentGroupManagerIsInWhiteList = store.get("state.currentGroupManagerIsInWhiteList");
+        // 群聊，白名单用户只进行政治敏感词检查
+        if(chartType == "group" ){
+          // 发送人不是白名单用户，且群管理员是白名单用户，则只进行政治敏感词检查
+          if(!isInWhiteList&&currentGroupManagerIsInWhiteList && !isPolitical){
+            return {
+              isRisk: false,
+              warningText: "",
+              matches: [],
+            };
+          }
         }
       }
       const msgRiskInfo = {
@@ -288,11 +305,11 @@ class SensitiveWordsManager {
     }
   }
   // 检查引用消息
-  async checkQuote(msg) {
+  async checkQuote(msg, chartType = "user") {
     const msgContent = JSON.parse(msg.msgContent);
     const text = msgContent.text ?? "";
     let msgRiskInfo = "{}";
-    let msgRiskInfoJson = JSON.parse(this.checkText(text));
+    let msgRiskInfoJson = JSON.parse(this.checkText(text,chartType));
     if (msgRiskInfoJson?.isRisk) {
       return JSON.stringify(msgRiskInfoJson);
     }
@@ -301,15 +318,21 @@ class SensitiveWordsManager {
       msgRiskInfo = msgContent.quoteData.msgRiskInfo;
     } else {
       // 引用文本
-      msgRiskInfo = this.checkText(msgContent.quoteData?.text ?? "");
+      msgRiskInfo = this.checkText(msgContent.quoteData?.text ?? "",chartType);
     }
 
     return msgRiskInfo;
   }
 
-  // 检查转发消息
-  async checkForward(msg) {
-    return msg;
+  // 检查合并转发消息
+  async checkForward(msg, chartType) {
+    const msgContent = JSON.parse(msg.msgContent);
+    if (Array.isArray(msgContent)) {
+      msgContent.forEach((item) => {
+        item.msgRiskInfo = this.checkText(item.text, chartType);
+      });
+    }
+    return JSON.stringify(msgContent);
   }
 }
 

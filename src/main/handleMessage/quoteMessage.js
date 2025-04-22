@@ -25,7 +25,7 @@ async function handleQuoteMessage(msgItem,isHistory) {
       quoteData: msgItem.messageBody.quoteData ? JSON.parse(msgItem.messageBody.quoteData) : '',
     }),
   }
-  const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData)
+  const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData,msgItem.chartType===0?'user':'group')
   msgData.msgRiskInfo = msgRiskInfo
 
   if (msgItem.chartType === 0) {

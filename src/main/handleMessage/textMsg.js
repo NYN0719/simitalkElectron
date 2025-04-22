@@ -23,7 +23,7 @@ async function handleTextMessage(msgItem, isHistory) {
     msgContent: msgContent,
     // callIDList:[]
   }
-  const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData)
+  const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData,msgItem.chartType===0?'user':'group')
   msgData.msgRiskInfo = msgRiskInfo
   if (msgItem.chartType === 0) {
     //chartType=0 私聊
