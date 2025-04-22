@@ -16,7 +16,7 @@ type UserSessionSettings = {
     },
     "topChatSetting": {
         "topChatGroups"?: number[],
-        "topChatFriends"?: []
+        "topChatFriends"?: number[]
     }
 }
 
@@ -38,6 +38,13 @@ type ChangeTopOrDisturbType = {
  * @returns null
  */
 export async function changeSessionStatus(sessionItem:SessionItemType,changedProperty:SessionItemType) {
+    updateLocalConfig([{
+        attributeName: changedProperty.hasOwnProperty('isTop') ? 'topChat' : 'disturb',
+        attributeValue: (changedProperty.isTop || changedProperty.disturbSetting) === 1 ? "1" : "0",
+        targetId: sessionItem.thirdID,
+        targetType: sessionItem.thirdType === 1 ? "group" : "friend"
+    }])
+
     const sessionInfo = await getSessionByThirIdFromTable(sessionItem.thirdID);
     if (sessionInfo.length == 0) return;
     if(changedProperty.hasOwnProperty('isTop')){
@@ -55,7 +62,9 @@ export async function changeSessionStatus(sessionItem:SessionItemType,changedPro
  * @param userSessionSettiongs 
  */
 export async function batchUpdateSessionStatus(userSessionSettiongs:UserSessionSettings){
-    const allSessions = await getAllSessionData();
+    // 存储到本地
+    store.set("userSessionSettiongs",userSessionSettiongs)
+    const allSessions:SessionItemType[] = await getAllSessionData();
     const topIds = new Set([...(userSessionSettiongs.topChatSetting.topChatGroups || []), ...(userSessionSettiongs.topChatSetting.topChatFriends || [])]);
     const disturbIds = new Set([...(userSessionSettiongs.disturbSetting.openDisturbGroups || []), ...(userSessionSettiongs.disturbSetting.openDisturbFriends || [])]);
 
@@ -72,6 +81,8 @@ export async function batchUpdateSessionStatus(userSessionSettiongs:UserSessionS
 }
 
 export async function batchUpdateTopOrDisturb(changes:ChangeTopOrDisturbType[]){
+    updateLocalConfig(changes);
+
     const ids = changes.map(item=> item.targetId);
     const sessions = await getSessionsByThirIds(ids);
     sessions.forEach(session => {
@@ -84,5 +95,43 @@ export async function batchUpdateTopOrDisturb(changes:ChangeTopOrDisturbType[]){
     });
     await updateSessionsToTable(sessions);
     notifyRendererSession();
+    
     console.log('update user session changes successfully');
+}
+
+
+function updateLocalConfig(changes:ChangeTopOrDisturbType[]){
+    const local:UserSessionSettings = store.get('userSessionSettiongs');
+    changes.forEach(change=>{
+        if(change.attributeName === "disturb"){
+            if(change.targetType === "friend"){
+                if(change.attributeValue == "0"){
+                    local.disturbSetting.openDisturbFriends = local.disturbSetting.openDisturbFriends?.filter(item=> item!=change.targetId)
+                }else{
+                    local.disturbSetting.openDisturbFriends?.push(change.targetId)
+                }
+            }else if(change.targetType === "group"){
+                if(change.attributeValue == "0"){
+                    local.disturbSetting.openDisturbGroups = local.disturbSetting.openDisturbGroups?.filter(item=> item!=change.targetId)
+                }else{
+                    local.disturbSetting.openDisturbGroups?.push(change.targetId)
+                }
+            }
+        }else if(change.attributeName === "topChat"){
+            if(change.targetType === "friend"){
+                if(change.attributeValue == "0"){
+                    local.topChatSetting.topChatFriends = local.topChatSetting.topChatFriends?.filter(item=> item!=change.targetId)
+                }else{
+                    local.topChatSetting.topChatFriends?.push(change.targetId)
+                }
+            }else if(change.targetType === "group"){
+                if(change.attributeValue == "0"){
+                    local.topChatSetting.topChatGroups = local.topChatSetting.topChatGroups?.filter(item=> item!=change.targetId)
+                }else{
+                    local.topChatSetting.topChatGroups?.push(change.targetId)
+                }
+            }
+        }
+    })
+    store.set('userSessionSettiongs',local);
 }

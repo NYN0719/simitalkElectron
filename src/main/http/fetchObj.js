@@ -242,6 +242,11 @@ export default {
   getPrivateFileHeadSignature: {
     method: 'post',
     url: '/v1/upload/getPrivateFileHeadSignature'
+  },
+  //初始化用户配置
+  uploadUserSettings: {
+    method: 'post',
+    url: '/v1/init/uploadUserSettings'
   }
 
 };

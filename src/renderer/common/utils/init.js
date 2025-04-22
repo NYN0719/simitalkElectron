@@ -14,6 +14,8 @@ async function init(id) {
     const initPromises = [
       new Promise((resolve) => {
         ipcRenderer.send('initDB', id)
+        //上报用户配置
+        ipcRenderer.send("reportSessionSetting");
         resolve()
       }),
       connectSocket()

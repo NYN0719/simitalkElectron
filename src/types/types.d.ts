@@ -1,5 +1,5 @@
 interface SessionItemType {
-  thirdID: string;
+  thirdID: number;
   sessionName: string;
   sessionPic: string;
   isTop: 0 | 1;

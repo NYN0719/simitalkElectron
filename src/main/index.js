@@ -25,6 +25,7 @@ import { getState,store } from "./ele-store";
 const log = require("electron-log");
 const path = require("path");
 import { checkApi, checkSocket } from "./network-check";
+import reportSessionSetting from "./reportSessionSetting";
 let myWindow = null;
 let tray = null;
 let flashInterval = null; // 用于Windows托盘图标闪烁
@@ -538,6 +539,9 @@ if (!gotTheLock) {
     };
     return systemInfo;
   });
+  ipcMain.on('reportSessionSetting',()=>{
+    reportSessionSetting();
+  })
 }
 // 获取网络信息的函数
 function getNetworkInfo() {

@@ -10,11 +10,13 @@ import { getFriendListAndGroupList } from "@/common/utils/init";
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from "vue";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import SessionMenu from "./sessionMenu.vue";
+import SessionListItem from "@/components/SessionListItem.vue";
 const chatStore = useChatStore();
 // 右键菜单的对象
 const contextItem = ref(null);
 const contextPosition = ref({x:0,y:0});
 const isTopListFold = ref(false);
+const nowSessionClickType = ref('');
 
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
@@ -38,7 +40,8 @@ const lastSelectedTime = ref(0);
 const selectedThirdID = ref(null); // 新增状态标志
 
 
-const selectSession = async (items) => {
+const selectSession = async (items,type) => {
+  nowSessionClickType.value = type;
   const now = Date.now();
   if (now - lastSelectedTime.value <= 300) return; // 防抖
 
@@ -53,6 +56,7 @@ const selectSession = async (items) => {
   }
 
   // 更新会话状态
+  
   chatStore.setNowSession(items);
   lastSelectedTime.value = now;
   chatStore.setLastSelectedThirdID(items.thirdID);
@@ -127,9 +131,20 @@ const topSessionList = computed(()=>{
       
   });
 })
-const topUnReadNum = computed(()=>{
-  return topSessionList.value.reduce((total,current)=>total+current.unreadNum,0)
+
+const topSessionCanFoldList = computed(()=>{
+  return topSessionList.value.filter(item=> {
+    if(['normalList','unReadList','nowSession'].includes(nowSessionClickType.value)){
+      return item.ID != nowSession.value.ID && (item.disturbSetting || item.unreadNum == 0);
+    }
+    return item.disturbSetting || item.unreadNum == 0
+  })
 })
+
+const topSessionUnReadList = computed(()=>{
+  return topSessionList.value.filter(item=> !item.disturbSetting && item.unreadNum > 0)
+})
+
 const handleSearch = (e) => {
   // 获取选择的文本范围
   const start = e.target.selectionStart;
@@ -172,54 +187,44 @@ onUnmounted(() => {
       </template>
     </el-input>
   </div>
-  <ul class="session-list topList" v-if="!isTopListFold">
-    <li
-      :class="{
-        act: nowSession.thirdID === item.thirdID,
-        act1: item.isTop === 1,
-      }"
-      v-for="item in topSessionList"
-      :key="item.ID"
-      v-show="item.sessionPic"
-      @click="selectSession(item)"
-      @contextmenu="showSessionMenu($event, item)"
-      :data-session-id="item.thirdID"
-    >
-      <div class="img-head">
-        <SessionAvatar :src="item.sessionPic" />
-        <i
-          class="session-list-info-unread"
-          v-if="item.unreadNum !== 0 && item.disturbSetting != 1"
-          >{{ item.unreadNum > 99 ? "..." : item.unreadNum }}</i
-        >
-      </div>
-      <div class="session-list-box">
-        <p class="session-list-info">
-          <span class="session-list-info-name">{{ item.sessionName }}</span>
-          <span class="session-list-info-time">{{
-            formatTimestamp(item.sessionTime)
-          }}</span>
-        </p>
-        <div class="sessionMsg">
-          <p class="session-list-msg">
-            <span
-              style="color: red"
-              v-if="sessionCallIds.has(item.thirdID) && item.sessionContent"
-              >[有人@我]</span
-            >
-            {{ item.sessionContent }}
-          </p>
-          <div class="miandarao" v-if="item.disturbSetting == 1">
-            <img src="../assets/images/miandarao.png" alt="" />
-          </div>
-        </div>
-      </div>
-    </li>
+  <ul class="session-list topList" v-if="nowSession && nowSession.ID && nowSession.isTop && nowSessionClickType != 'canFoldList'">
+    <SessionListItem
+      :item="nowSession"
+      :nowSession="nowSession"
+      :sessionCallIds="sessionCallIds"
+      :showSessionMenu="showSessionMenu"
+      type="nowSession"
+      :selectSession="selectSession"
+    />
   </ul>
-  <div v-if="topSessionList && topSessionList.length>2" class="foldButton" @click="()=> isTopListFold = !isTopListFold">
+  <ul class="session-list topList">
+    <SessionListItem
+      v-for="item in topSessionUnReadList"
+      :key="item.ID"
+      :item="item"
+      :nowSession="nowSession"
+      :sessionCallIds="sessionCallIds"
+      :showSessionMenu="showSessionMenu"
+      :selectSession="selectSession"
+      type="unReadList"
+    />
+  </ul>
+  <ul class="session-list topList" v-if="!isTopListFold">
+    <SessionListItem
+      v-for="item in topSessionCanFoldList"
+      :key="item.ID"
+      :item="item"
+      :nowSession="nowSession"
+      :sessionCallIds="sessionCallIds"
+      :showSessionMenu="showSessionMenu"
+      :selectSession="selectSession"
+      type="canFoldList"
+    />
+  </ul>
+  <div v-if="topSessionCanFoldList && topSessionCanFoldList.length>6" class="foldButton" @click="()=> isTopListFold = !isTopListFold">
     <div>
       <el-icon><Expand /></el-icon> 
-      {{!isTopListFold?'折叠置顶聊天':`${topSessionList.length} - ${topUnReadNum}个置顶聊天` }}
+      {{!isTopListFold?'折叠置顶聊天':`${topSessionCanFoldList.length}个置顶聊天` }}
     </div>
     
     <el-icon>
@@ -228,55 +233,23 @@ onUnmounted(() => {
     </el-icon>
   </div>
   <ul class="session-list">
-    <li
-      :class="{
-        act: nowSession.thirdID === item.thirdID,
-        act1: item.isTop === 1,
-      }"
+    <SessionListItem
       v-for="item in filterSession"
       :key="item.ID"
-      v-show="item.sessionPic"
-      @click="selectSession(item)"
-      @contextmenu="showSessionMenu($event, item)"
-      :data-session-id="item.thirdID"
-    >
-      <div class="img-head">
-        <SessionAvatar :src="item.sessionPic" />
-        <i
-          class="session-list-info-unread"
-          v-if="item.unreadNum !== 0 && item.disturbSetting != 1"
-          >{{ item.unreadNum > 99 ? "..." : item.unreadNum }}</i
-        >
-      </div>
-      <div class="session-list-box">
-        <p class="session-list-info">
-          <span class="session-list-info-name">{{ item.sessionName }}</span>
-          <span class="session-list-info-time">{{
-            formatTimestamp(item.sessionTime)
-          }}</span>
-        </p>
-        <div class="sessionMsg">
-          <p class="session-list-msg">
-            <span
-              style="color: red"
-              v-if="sessionCallIds.has(item.thirdID) && item.sessionContent"
-              >[有人@我]</span
-            >
-            {{ item.sessionContent }}
-          </p>
-          <div class="miandarao" v-if="item.disturbSetting == 1">
-            <img src="../assets/images/miandarao.png" alt="" />
-          </div>
-        </div>
-      </div>
-    </li>
+      :item="item"
+      :nowSession="nowSession"
+      :sessionCallIds="sessionCallIds"
+      :showSessionMenu="showSessionMenu"
+      :selectSession="selectSession"
+      type="normalList"
+    />
   </ul>
   <playvoice></playvoice>
   <SessionMenu 
     v-if="!!contextItem" 
     :contextItem="contextItem" 
     :contextPosition="contextPosition"
-    @hide="()=>{contextItem = null}"
+    @hide="()=>{contextItem = null; nowSessionClickType = '';}"
     >
   </SessionMenu>
 </template>
@@ -395,7 +368,7 @@ onUnmounted(() => {
   }
 }
 .foldButton{
-  height: 50px; width: 100%; padding: 10px 15px; box-sizing: border-box; display: flex; align-items: center; background-color: #eaeaea; justify-content: space-between; cursor: pointer;
+  height: 50px; width: 100%; padding: 10px 15px; position: sticky; bottom: 0; box-sizing: border-box; display: flex; align-items: center; background-color: #eaeaea; justify-content: space-between; cursor: pointer;
   &>div{display: flex; align-items: center; }
 }
 .sidebar-top {
