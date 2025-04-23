@@ -38,6 +38,7 @@ const getFriendInfo = async () => {
     friendId: props.thirdID,
   });
   riskLevel.value = content.friendInfo.riskLevel;
+  whiteListStore.checkFriendIsInWhiteList(props.thirdID);
 };
 
 const getGroupInfo = async () => {

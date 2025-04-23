@@ -117,6 +117,7 @@ class SensitiveWordsManager {
     if (!this.initialized) {
       await this.initialize();
     }
+    console.log("msg", msg);
     const { msgContent, text, msgType, messageType } = msg;
     let msgTypeValue = msgType !== undefined ? msgType : messageType;
     let msgContentValue = msgContent !== undefined ? msgContent : text;
@@ -159,10 +160,8 @@ class SensitiveWordsManager {
           // 完全匹配模式 - 使用简单的字符串比较
           if (text.toLowerCase() === word.toLowerCase()) {
             matches.push({
-              matched: true,
               word: word,
               matchedText: text,
-              position: 0,
               typeId: wordItem.typeId,
               typeName: wordItem.typeName,
               warnLevel: wordItem.warnLevel,
@@ -218,10 +217,8 @@ class SensitiveWordsManager {
             // 如果匹配成功且不包含字母
             if (match && !/[a-zA-Z]/.test(matchedText)) {
               matches.push({
-                matched: true,
                 word: word,
                 matchedText: matchedText,
-                position: i,
                 typeId: wordItem.typeId,
                 typeName: wordItem.typeName,
                 warnLevel: wordItem.warnLevel,
@@ -247,20 +244,27 @@ class SensitiveWordsManager {
           // 没有政治敏感词，则根据敏感词类型id，获取敏感词配置
           warningText = warningWordConfig[firstMatch.typeId]?.zh_CN;
         }
-        const isInWhiteList = store.get("state.userInfo.isInWhiteList");
-        // 用户私聊或者群聊，白名单用户只进行政治敏感词检查
-        if (isInWhiteList && !isPolitical) {
-          return defaultMsgRiskInfo;
+        const isUserInWhiteList = store.get("state.userInfo.isUserInWhiteList");
+        const isCurrentFriendInWhiteList = store.get(
+          "state.isCurrentFriendInWhiteList"
+        );
+        if (chartType == "user") {
+          // 用户私聊，发送人或者好友是白名单用户，只进行政治敏感词检查
+          if (
+            (isUserInWhiteList || isCurrentFriendInWhiteList) &&
+            !isPolitical
+          ) {
+            return defaultMsgRiskInfo;
+          }
         }
         const currentGroupManagerIsInWhiteList = store.get(
           "state.currentGroupManagerIsInWhiteList"
         );
         // 群聊，白名单用户只进行政治敏感词检查
         if (chartType == "group") {
-          // 发送人不是白名单用户，且群管理员是白名单用户，则只进行政治敏感词检查
+          // 发送人是白名单用户，或者群管理员是白名单用户，则只进行政治敏感词检查
           if (
-            !isInWhiteList &&
-            currentGroupManagerIsInWhiteList &&
+            (isUserInWhiteList || currentGroupManagerIsInWhiteList) &&
             !isPolitical
           ) {
             return defaultMsgRiskInfo;

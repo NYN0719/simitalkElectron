@@ -32,7 +32,12 @@ export const useWhiteListStore = defineStore("whiteList", () => {
     // console.log("白名单", whiteList.value);
     const res = whiteList.value.some((item) => item === userInfo.id);
     console.log("检查用户是否在白名单中", res);
-    setStateSync(res, "state.userInfo.isInWhiteList");
+    setStateSync(res, "state.userInfo.isUserInWhiteList");
+    return res;
+  };
+  const checkFriendIsInWhiteList = async (friendId) => {
+    const res = whiteList.value.some((item) => item === friendId);
+    setStateSync(res, "state.isCurrentFriendInWhiteList");
     return res;
   };
   // 当前群管理或群主是否在白名单中
@@ -91,5 +96,6 @@ export const useWhiteListStore = defineStore("whiteList", () => {
     checkUserIsInWhiteList,
     init,
     checkGroupManagerOrOwnerIsInWhiteList,
+    checkFriendIsInWhiteList,
   };
 });
