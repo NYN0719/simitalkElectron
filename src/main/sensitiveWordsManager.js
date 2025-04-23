@@ -91,8 +91,6 @@ class SensitiveWordsManager {
     if (this.updateInterval) {
       return;
     }
-    console.log("启动敏感词自动更新任务");
-
     // 设置3小时定时器 (3 * 60 * 60 * 1000 = 10800000毫秒)
     const threeHoursInMs = 3 * 60 * 60 * 1000;
     this.updateInterval = setInterval(() => this.initialize(), threeHoursInMs);
@@ -122,7 +120,6 @@ class SensitiveWordsManager {
     const { msgContent, text, msgType, messageType } = msg;
     let msgTypeValue = msgType !== undefined ? msgType : messageType;
     let msgContentValue = msgContent !== undefined ? msgContent : text;
-
     switch (msgTypeValue) {
       case MESSAGETYPE.TEXT:
         return this.checkText(msgContentValue, chartType);
@@ -131,7 +128,7 @@ class SensitiveWordsManager {
       case MESSAGETYPE.FORWARD:
         return this.checkForward(msg, chartType);
       default:
-        return JSON.stringify({ isRisk: false, warningText: "", matches: [] });
+        return defaultMsgRiskInfo;
     }
   }
   /**
@@ -141,14 +138,14 @@ class SensitiveWordsManager {
    */
   // 风险词：转账，转@账，转1张，转 账，下方都会出现提示，转sss账不会出现提示 ，中间出现特殊字符或者数字也要匹配，出现字母不匹配
   checkText(text, chartType = "user") {
-    if(!text||typeof text !== "string"){
-      return defaultMsgRiskInfo
+    if (!text || typeof text !== "string") {
+      return defaultMsgRiskInfo;
     }
     try {
       // 从数据库获取所有敏感词
       const sensitiveWords = this.sensitiveWords;
       if (!sensitiveWords || sensitiveWords.length === 0) {
-        return null;
+        return defaultMsgRiskInfo;
       }
 
       // 存储所有匹配结果
@@ -253,14 +250,20 @@ class SensitiveWordsManager {
         const isInWhiteList = store.get("state.userInfo.isInWhiteList");
         // 用户私聊或者群聊，白名单用户只进行政治敏感词检查
         if (isInWhiteList && !isPolitical) {
-          return defaultMsgRiskInfo
+          return defaultMsgRiskInfo;
         }
-        const currentGroupManagerIsInWhiteList = store.get("state.currentGroupManagerIsInWhiteList");
+        const currentGroupManagerIsInWhiteList = store.get(
+          "state.currentGroupManagerIsInWhiteList"
+        );
         // 群聊，白名单用户只进行政治敏感词检查
-        if(chartType == "group" ){
+        if (chartType == "group") {
           // 发送人不是白名单用户，且群管理员是白名单用户，则只进行政治敏感词检查
-          if(!isInWhiteList&&currentGroupManagerIsInWhiteList && !isPolitical){
-            return defaultMsgRiskInfo
+          if (
+            !isInWhiteList &&
+            currentGroupManagerIsInWhiteList &&
+            !isPolitical
+          ) {
+            return defaultMsgRiskInfo;
           }
         }
       }
@@ -273,7 +276,7 @@ class SensitiveWordsManager {
       return JSON.stringify(msgRiskInfo);
     } catch (error) {
       console.error("检查敏感词失败:", error);
-      return "{}";
+      return defaultMsgRiskInfo;
     }
   }
   // 检查引用消息
@@ -281,23 +284,26 @@ class SensitiveWordsManager {
     try {
       const msgContent = JSON.parse(msg.msgContent);
       const text = msgContent.text ?? "";
-      let msgRiskInfo = "{}";
-      let msgRiskInfoJson = JSON.parse(this.checkText(text,chartType));
+      let msgRiskInfo = defaultMsgRiskInfo;
+      let msgRiskInfoJson = JSON.parse(this.checkText(text, chartType));
       if (msgRiskInfoJson?.isRisk) {
-      return JSON.stringify(msgRiskInfoJson);
-    }
+        return JSON.stringify(msgRiskInfoJson);
+      }
 
-    if (msgContent.quoteData?.msgRiskInfo) {
-      msgRiskInfo = msgContent.quoteData.msgRiskInfo;
-    } else {
-      // 引用文本
-      msgRiskInfo = this.checkText(msgContent.quoteData?.text ?? "",chartType);
-    }
+      if (msgContent.quoteData?.msgRiskInfo) {
+        msgRiskInfo = msgContent.quoteData.msgRiskInfo;
+      } else {
+        // 引用文本
+        msgRiskInfo = this.checkText(
+          msgContent.quoteData?.text ?? "",
+          chartType
+        );
+      }
 
       return msgRiskInfo;
     } catch (error) {
       console.error("检查引用消息失败:", error);
-      return "{}";
+      return defaultMsgRiskInfo;
     }
   }
 
@@ -306,14 +312,27 @@ class SensitiveWordsManager {
     try {
       const msgContent = JSON.parse(msg.msgContent);
       if (Array.isArray(msgContent)) {
-        msgContent.forEach((item) => {
-        item.msgRiskInfo = this.checkText(item.text, chartType);
-      });
-    }
-    return JSON.stringify(msgContent);
+        for (const item of msgContent) {
+          const msgRiskInfo = this.checkText(item.text, chartType);
+          const msgRiskInfoJson = JSON.parse(msgRiskInfo);
+          item.msgRiskInfo = msgRiskInfo;
+          // 如果文本没有风险，则检查引用消息
+          if (!msgRiskInfoJson.isRisk) {
+            if (item.quoteData) {
+              const quoteData = JSON.parse(item.quoteData);
+              const quoteDataMsgRiskInfo = await this.checkMsg(
+                quoteData,
+                chartType
+              );
+              item.msgRiskInfo = quoteDataMsgRiskInfo;
+            }
+          }
+        }
+      }
+      return JSON.stringify(msgContent);
     } catch (error) {
-      console.error("检查合并转发消息失败:", error);
-      return "{}";
+      console.log("检查合并转发消息失败:", error);
+      return defaultMsgRiskInfo;
     }
   }
 }
