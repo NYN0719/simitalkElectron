@@ -136,7 +136,7 @@ const topSessionCanFoldList = computed(()=>{
 })
 
 const topSessionUnReadList = computed(()=>{
-  return topSessionList.value.filter(item=> !item.disturbSetting && item.unreadNum > 0)
+  return topSessionList.value.filter(item=> !item.disturbSetting && item.unreadNum > 0 && item.ID != nowSession.value.ID)
 })
 
 const handleSearch = (e) => {

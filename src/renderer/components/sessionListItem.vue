@@ -147,7 +147,7 @@ li{
   }
   &:hover{background-color: #eeeeee;}
   &.act {
-    background-color: #dedede;
+    background-color: #dedede!important;
     &:hover{
       background-color: #dedede;
     }
