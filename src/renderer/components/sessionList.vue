@@ -126,6 +126,7 @@ const topSessionList = computed(()=>{
 })
 
 const topSessionCanFoldList = computed(()=>{
+    console.trace(topSessionList.value,nowSessionClickType.value)
   return topSessionList.value.filter(item=> {
     if(['normalList','unReadList','nowSession'].includes(nowSessionClickType.value)){
       return item.ID != nowSession.value.ID && (item.disturbSetting || item.unreadNum == 0);
@@ -214,7 +215,7 @@ onUnmounted(() => {
       type="canFoldList"
     />
   </ul>
-  <div v-if="topSessionCanFoldList && topSessionCanFoldList.length>5" @click="()=> isTopListFold = !isTopListFold">
+  <div class="foldButton" v-if="topSessionList.length>5" @click="()=> isTopListFold = !isTopListFold">
     <div>
       <el-icon><Expand /></el-icon> 
       {{!isTopListFold?'折叠置顶聊天':`${topSessionCanFoldList.length}个置顶聊天` }}
