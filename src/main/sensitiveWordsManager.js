@@ -23,7 +23,7 @@ class SensitiveWordsManager {
     this.initialized = false;
     this.sensitiveWords = [];
     // 当前发送人是否在白名单
-    this.currentSenderIsInWhiteList = false;
+    this.isCurrentSenderInWhiteList = false;
   }
 
   /**
@@ -120,11 +120,16 @@ class SensitiveWordsManager {
       await this.initialize();
     }
     console.log("msg", msg);
-    const { msgContent, text, msgType, messageType,senderID } = msg;
+    const { msgContent, text, msgType, messageType, senderID } = msg;
     // 获取白名单
     const whiteList = store.get("state.whiteList");
+
     // 当前发送人是否在白名单
-    this.currentSenderIsInWhiteList = whiteList.includes(senderID);
+    this.isCurrentSenderInWhiteList = whiteList.includes(senderID);
+    console.log(
+      "this.isCurrentSenderInWhiteList",
+      this.isCurrentSenderInWhiteList
+    );
     let msgTypeValue = msgType !== undefined ? msgType : messageType;
     let msgContentValue = msgContent !== undefined ? msgContent : text;
     switch (msgTypeValue) {
@@ -257,20 +262,21 @@ class SensitiveWordsManager {
         if (chartType == "user") {
           // 用户私聊，发送人或者好友是白名单用户，只进行政治敏感词检查
           if (
-            (this.currentSenderIsInWhiteList || isCurrentFriendInWhiteList) &&
+            (this.isCurrentSenderInWhiteList || isCurrentFriendInWhiteList) &&
             !isPolitical
           ) {
             return defaultMsgRiskInfo;
           }
         }
-        const currentGroupManagerIsInWhiteList = store.get(
-          "state.currentGroupManagerIsInWhiteList"
+        const isCurrentGroupManagerInWhiteList = store.get(
+          "state.isCurrentGroupManagerInWhiteList"
         );
         // 群聊，白名单用户只进行政治敏感词检查
         if (chartType == "group") {
           // 发送人是白名单用户，或者群管理员是白名单用户，则只进行政治敏感词检查
           if (
-            ( currentGroupManagerIsInWhiteList || this.currentSenderIsInWhiteList) &&
+            (isCurrentGroupManagerInWhiteList ||
+              this.isCurrentSenderInWhiteList) &&
             !isPolitical
           ) {
             return defaultMsgRiskInfo;
@@ -299,10 +305,7 @@ class SensitiveWordsManager {
       if (msgRiskInfoJson?.isRisk) {
         return JSON.stringify(msgRiskInfoJson);
       }
-        msgRiskInfo = this.checkText(
-          msgContent.quoteData?.text ?? "",
-          chartType
-        );
+      msgRiskInfo = this.checkText(msgContent.quoteData?.text ?? "", chartType);
       return msgRiskInfo;
     } catch (error) {
       console.error("检查引用消息失败:", error);

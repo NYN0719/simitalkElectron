@@ -41,7 +41,7 @@ export const useWhiteListStore = defineStore("whiteList", () => {
     return res;
   };
   // 当前群管理或群主是否在白名单中
-  const currentGroupManagerIsInWhiteList = ref(false);
+  const isCurrentGroupManagerInWhiteList = ref(false);
   // 检查群管理或群主是否在白名单中
   const checkGroupManagerOrOwnerIsInWhiteList = async (groupInfo) => {
     // 群管理id
@@ -57,11 +57,11 @@ export const useWhiteListStore = defineStore("whiteList", () => {
         deputyMasterIdList.some((masterId) => masterId === item) ||
         groupUserId === item
     );
-    currentGroupManagerIsInWhiteList.value = res;
+    isCurrentGroupManagerInWhiteList.value = res;
     console.log("白名单", whiteList.value);
     console.log("群管理或群主id", deputyMasterIdList, groupUserId);
     console.log("当前群管理或群主是否在白名单中", res);
-    setStateSync(res, "state.currentGroupManagerIsInWhiteList");
+    setStateSync(res, "state.isCurrentGroupManagerInWhiteList");
   };
 
 
