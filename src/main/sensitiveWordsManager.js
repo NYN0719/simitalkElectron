@@ -279,11 +279,12 @@ class SensitiveWordsManager {
   }
   // 检查引用消息
   async checkQuote(msg, chartType = "user") {
-    const msgContent = JSON.parse(msg.msgContent);
-    const text = msgContent.text ?? "";
-    let msgRiskInfo = "{}";
-    let msgRiskInfoJson = JSON.parse(this.checkText(text,chartType));
-    if (msgRiskInfoJson?.isRisk) {
+    try {
+      const msgContent = JSON.parse(msg.msgContent);
+      const text = msgContent.text ?? "";
+      let msgRiskInfo = "{}";
+      let msgRiskInfoJson = JSON.parse(this.checkText(text,chartType));
+      if (msgRiskInfoJson?.isRisk) {
       return JSON.stringify(msgRiskInfoJson);
     }
 
@@ -294,18 +295,27 @@ class SensitiveWordsManager {
       msgRiskInfo = this.checkText(msgContent.quoteData?.text ?? "",chartType);
     }
 
-    return msgRiskInfo;
+      return msgRiskInfo;
+    } catch (error) {
+      console.error("检查引用消息失败:", error);
+      return "{}";
+    }
   }
 
   // 检查合并转发消息
   async checkForward(msg, chartType) {
-    const msgContent = JSON.parse(msg.msgContent);
-    if (Array.isArray(msgContent)) {
-      msgContent.forEach((item) => {
+    try {
+      const msgContent = JSON.parse(msg.msgContent);
+      if (Array.isArray(msgContent)) {
+        msgContent.forEach((item) => {
         item.msgRiskInfo = this.checkText(item.text, chartType);
       });
     }
     return JSON.stringify(msgContent);
+    } catch (error) {
+      console.error("检查合并转发消息失败:", error);
+      return "{}";
+    }
   }
 }
 
