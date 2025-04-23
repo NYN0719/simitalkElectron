@@ -28,7 +28,7 @@ export const useWhiteListStore = defineStore("whiteList", () => {
   const checkUserIsInWhiteList = async () => {
     const allState = await getState();
     const userInfo = allState.userInfo;
-    whiteList.value.push(userInfo.id)
+    // whiteList.value.push(userInfo.id)
     // console.log("白名单", whiteList.value);
     const res = whiteList.value.some((item) => item === userInfo.id);
     console.log("检查用户是否在白名单中", res);
