@@ -293,17 +293,10 @@ class SensitiveWordsManager {
       if (msgRiskInfoJson?.isRisk) {
         return JSON.stringify(msgRiskInfoJson);
       }
-
-      if (msgContent.quoteData?.msgRiskInfo) {
-        msgRiskInfo = msgContent.quoteData.msgRiskInfo;
-      } else {
-        // 引用文本
         msgRiskInfo = this.checkText(
           msgContent.quoteData?.text ?? "",
           chartType
         );
-      }
-
       return msgRiskInfo;
     } catch (error) {
       console.error("检查引用消息失败:", error);
