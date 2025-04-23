@@ -47,8 +47,11 @@ const getGroupInfo = async () => {
     userId: userInfo.id,
   });
   const { groupInfo } = content;
-  riskLevel.value = groupInfo.riskLevel;
-  whiteListStore.checkGroupManagerOrOwnerIsInWhiteList(groupInfo);
+  // 防止退群后，群组信息为空
+  if(groupInfo){
+    riskLevel.value = groupInfo.riskLevel;
+    whiteListStore.checkGroupManagerOrOwnerIsInWhiteList(groupInfo);
+  }
 };
 const isGroup = computed(() => props.thirdType === 1);
 const warningText = computed(() => {
@@ -83,7 +86,7 @@ ipcRenderer.on("refresh-risk-info", (event, response) => {
   getUserOrGroupInfo();
 });
 defineExpose({
-  getUserOrGroupInfo,
+  getGroupInfo,
 });
 </script>
 

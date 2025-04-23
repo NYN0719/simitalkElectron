@@ -234,10 +234,11 @@ const sessionGG = async (nowSession) => {
     });
   }
 };
+const chatWarningRef = ref(null);
 const submitCreateChartSuccess = (nowSession) => {
   sessionGG(nowSession);
   // 操作群成员,再次检查群内白名单
-  chatWarningRef.value.getUserOrGroupInfo();
+  chatWarningRef.value.getGroupInfo();
 };
 sessionGG(nowSession.value);
 const moredrawer = ref(false);
@@ -444,7 +445,6 @@ function clearMsg() {
     });
   });
 }
-const chatWarningRef = ref(null);
 // 退出群聊
 const exitChat = async () => {
   moredrawer.value = false;
@@ -466,8 +466,6 @@ const exitChat = async () => {
       const editRespones = await useAsyncData("dissGroup", data);
     } else {
       const editRespones = await useAsyncData("signOutGroup", data);
-      // 退出群聊,再次检查群内白名单
-      chatWarningRef.value.getUserOrGroupInfo();
     }
     ElMessage({
       type: "success",

@@ -13,6 +13,16 @@ const defaultMsgRiskInfo = JSON.stringify({
   matches: [],
 });
 
+const earlywarningKeywordToMsgRiskInfo = (earlywarningKeyword) => {
+  const warningWordConfig = store.get("state.warningWordConfig");
+  const json = JSON.parse(earlywarningKeyword);
+  const res = {
+    isRisk: true,
+    warningText: warningWordConfig[json.typeId]?.zh_CN,
+    matches: [json],
+  };
+  return JSON.stringify(res);
+};
 /**
  * 敏感词管理类
  * 负责初始化敏感词数据库和检查文本中的敏感词
@@ -126,10 +136,7 @@ class SensitiveWordsManager {
 
     // 当前发送人是否在白名单
     this.isCurrentSenderInWhiteList = whiteList.includes(senderID);
-    console.log(
-      "this.isCurrentSenderInWhiteList",
-      this.isCurrentSenderInWhiteList
-    );
+   
     let msgTypeValue = msgType !== undefined ? msgType : messageType;
     let msgContentValue = msgContent !== undefined ? msgContent : text;
     switch (msgTypeValue) {
@@ -296,13 +303,14 @@ class SensitiveWordsManager {
   async checkQuote(msg, chartType = "user") {
     try {
       const msgContent = JSON.parse(msg.msgContent);
-      console.log('引用',msgContent)
       const text = msgContent.text ?? "";
       let msgRiskInfo = defaultMsgRiskInfo;
       let msgRiskInfoJson = JSON.parse(this.checkText(text, chartType));
+      // 如果有风险，则返回消息的风险信息
       if (msgRiskInfoJson.isRisk) {
         return JSON.stringify(msgRiskInfoJson);
       }
+      // 如果引用消息有风险，则返回引用消息的风险信息
       if(msgContent.quoteData?.msgRiskInfo){
         return msgContent.quoteData.msgRiskInfo
       }else{
@@ -324,22 +332,26 @@ class SensitiveWordsManager {
   async checkForward(msg, chartType) {
     try {
       const msgContent = JSON.parse(msg.msgContent);
+      console.log("msgContent", msgContent);
       if (Array.isArray(msgContent)) {
         for (const item of msgContent) {
-          const msgRiskInfo = this.checkText(item.text, chartType);
-          const msgRiskInfoJson = JSON.parse(msgRiskInfo);
-          item.msgRiskInfo = msgRiskInfo;
-          // 如果文本没有风险，则检查引用消息
-          if (!msgRiskInfoJson.isRisk) {
-            if (item.quoteData) {
-              const quoteData = JSON.parse(item.quoteData);
-              const quoteDataMsgRiskInfo = await this.checkMsg(
-                quoteData,
-                chartType
-              );
-              item.msgRiskInfo = quoteDataMsgRiskInfo;
-            }
+          if(item.earlywarningKeyword){
+            item.msgRiskInfo = earlywarningKeywordToMsgRiskInfo(item.earlywarningKeyword)
           }
+          // const msgRiskInfo = this.checkText(item.text, chartType);
+          // const msgRiskInfoJson = JSON.parse(msgRiskInfo);
+          // item.msgRiskInfo = msgRiskInfo;
+          // // 如果文本没有风险，则检查引用消息
+          // if (!msgRiskInfoJson.isRisk) {
+          //   if (item.quoteData) {
+          //     const quoteData = JSON.parse(item.quoteData);
+          //     const quoteDataMsgRiskInfo = await this.checkMsg(
+          //       quoteData,
+          //       chartType
+          //     );
+          //     item.msgRiskInfo = quoteDataMsgRiskInfo;
+          //   }
+          // }
         }
       }
       return JSON.stringify(msgContent);
