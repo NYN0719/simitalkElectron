@@ -7,7 +7,11 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 import { MESSAGETYPE } from "./constant";
-
+const defaultMsgRiskInfo = JSON.stringify({
+  isRisk: false,
+  warningText: "",
+  matches: [],
+});
 
 /**
  * 敏感词管理类
@@ -137,6 +141,9 @@ class SensitiveWordsManager {
    */
   // 风险词：转账，转@账，转1张，转 账，下方都会出现提示，转sss账不会出现提示 ，中间出现特殊字符或者数字也要匹配，出现字母不匹配
   checkText(text, chartType = "user") {
+    if(!text||typeof text !== "string"){
+      return defaultMsgRiskInfo
+    }
     try {
       // 从数据库获取所有敏感词
       const sensitiveWords = this.sensitiveWords;
@@ -246,22 +253,14 @@ class SensitiveWordsManager {
         const isInWhiteList = store.get("state.userInfo.isInWhiteList");
         // 用户私聊或者群聊，白名单用户只进行政治敏感词检查
         if (isInWhiteList && !isPolitical) {
-          return {
-            isRisk: false,
-            warningText: "",
-            matches: [],
-          };
+          return defaultMsgRiskInfo
         }
         const currentGroupManagerIsInWhiteList = store.get("state.currentGroupManagerIsInWhiteList");
         // 群聊，白名单用户只进行政治敏感词检查
         if(chartType == "group" ){
           // 发送人不是白名单用户，且群管理员是白名单用户，则只进行政治敏感词检查
           if(!isInWhiteList&&currentGroupManagerIsInWhiteList && !isPolitical){
-            return {
-              isRisk: false,
-              warningText: "",
-              matches: [],
-            };
+            return defaultMsgRiskInfo
           }
         }
       }
