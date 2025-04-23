@@ -16,7 +16,8 @@ import { useChatStore } from "@/store/pinia";
 import { ElMessageBox, ElMessage } from "element-plus";
 import { getFriendListAndGroupList } from "@/common/utils/init";
 import ChatWarning from "./chatWarning.vue";
-
+import { useWhiteListStore } from "@/store/whiteList";
+const whiteListStore = useWhiteListStore();
 const { ipcRenderer } = window.electron;
 
 import { setOrUpdateGroupUserAll } from "@/common/utils/ipcRender/ipcRenderGroupUser";
@@ -233,6 +234,11 @@ const sessionGG = async (nowSession) => {
     });
   }
 };
+const submitCreateChartSuccess = (nowSession) => {
+  sessionGG(nowSession);
+  // 操作群成员,再次检查群内白名单
+  chatWarningRef.value.getUserOrGroupInfo();
+};
 sessionGG(nowSession.value);
 const moredrawer = ref(false);
 const searchGroupName = ref("");
@@ -438,6 +444,7 @@ function clearMsg() {
     });
   });
 }
+const chatWarningRef = ref(null);
 // 退出群聊
 const exitChat = async () => {
   moredrawer.value = false;
@@ -459,6 +466,8 @@ const exitChat = async () => {
       const editRespones = await useAsyncData("dissGroup", data);
     } else {
       const editRespones = await useAsyncData("signOutGroup", data);
+      // 退出群聊,再次检查群内白名单
+      chatWarningRef.value.getUserOrGroupInfo();
     }
     ElMessage({
       type: "success",
@@ -862,7 +871,7 @@ const clearUnderNum = () => {
           </el-tooltip>
         </div>
        
-        <ChatWarning :thirdID="nowSession.thirdID" :thirdType="nowSession.thirdType" v-if="nowSession.thirdID" />
+        <ChatWarning ref="chatWarningRef" :thirdID="nowSession.thirdID" :thirdType="nowSession.thirdType" v-if="nowSession.thirdID" />
         <div class="netWorkCLass" v-if="!online">
           <img src="../assets/images/svg/no-wifi.svg" style="width: 16px;height: 16px;margin-right: 5px;" alt="" />
           当前网络不可用，需检查你的网络设置。
@@ -1095,7 +1104,7 @@ const clearUnderNum = () => {
       :nowSession="nowSession"
       :addFrientType="addFrientType"
       :filteredList="moredrawerObj.userList"
-      @getList="sessionGG(nowSession)"
+      @getList="submitCreateChartSuccess(nowSession)"
     ></createChatList>
     <!-- 举报投诉 -->
     <reportItem

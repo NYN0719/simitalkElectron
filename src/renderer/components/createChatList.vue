@@ -251,7 +251,7 @@ const submit = async () => {
       }
     }
   }
- await getFriendListAndGroupList();
+  await getFriendListAndGroupList();
   const groupList = await getState("groupList") ||[];
   const nowGroup = groupList
     .flatMap((group) => group.data)

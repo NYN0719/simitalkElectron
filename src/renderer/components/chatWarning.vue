@@ -8,7 +8,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from "vue";
+import { computed, ref, watch ,defineExpose} from "vue";
 import { useAsyncData } from "@/api";
 import { getState } from "@/store";
 import { useWhiteListStore } from "@/store/whiteList";
@@ -38,7 +38,6 @@ const getFriendInfo = async () => {
     friendId: props.thirdID,
   });
   riskLevel.value = content.friendInfo.riskLevel;
-  whiteListStore.checkFriendIsInWhiteList(props.thirdID);
 };
 
 const getGroupInfo = async () => {
@@ -82,6 +81,9 @@ watch(
 // 刷新风险信息,在聊天页面，当收到风险人员时，刷新风险信息
 ipcRenderer.on("refresh-risk-info", (event, response) => {
   getUserOrGroupInfo();
+});
+defineExpose({
+  getUserOrGroupInfo,
 });
 </script>
 

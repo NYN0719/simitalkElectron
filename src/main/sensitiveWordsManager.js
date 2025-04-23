@@ -255,14 +255,11 @@ class SensitiveWordsManager {
           // 没有政治敏感词，则根据敏感词类型id，获取敏感词配置
           warningText = warningWordConfig[firstMatch.typeId]?.zh_CN;
         }
-        const isUserInWhiteList = store.get("state.userInfo.isUserInWhiteList");
-        const isCurrentFriendInWhiteList = store.get(
-          "state.isCurrentFriendInWhiteList"
-        );
+     
         if (chartType == "user") {
           // 用户私聊，发送人或者好友是白名单用户，只进行政治敏感词检查
           if (
-            (this.isCurrentSenderInWhiteList || isCurrentFriendInWhiteList) &&
+            (this.isCurrentSenderInWhiteList) &&
             !isPolitical
           ) {
             return defaultMsgRiskInfo;
@@ -299,14 +296,24 @@ class SensitiveWordsManager {
   async checkQuote(msg, chartType = "user") {
     try {
       const msgContent = JSON.parse(msg.msgContent);
+      console.log('引用',msgContent)
       const text = msgContent.text ?? "";
       let msgRiskInfo = defaultMsgRiskInfo;
       let msgRiskInfoJson = JSON.parse(this.checkText(text, chartType));
-      if (msgRiskInfoJson?.isRisk) {
-        return JSON.stringify(msgRiskInfoJson);
+      if (msgRiskInfoJson.isRisk) {
+        return msgRiskInfo;
       }
-      msgRiskInfo = this.checkText(msgContent.quoteData?.text ?? "", chartType);
-      return msgRiskInfo;
+      if(msgContent.quoteData?.msgRiskInfo){
+        return msgContent.quoteData.msgRiskInfo
+      }else{
+        // 引用消息类型为文本,目前只支持文本
+        if(msgContent.quoteData?.messageType == MESSAGETYPE.TEXT){
+          msgRiskInfo = this.checkText(msgContent.quoteData?.text ?? "", chartType);
+          return msgRiskInfo;
+        }else{
+          return defaultMsgRiskInfo;
+        }
+      }
     } catch (error) {
       console.error("检查引用消息失败:", error);
       return defaultMsgRiskInfo;
