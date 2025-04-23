@@ -4,6 +4,7 @@ import { store } from '../ele-store'
 import { getSessionContent } from "../utils"
 import { updateUnreadCount } from '../index'
 const userId = store.get(`state.userInfo.id`)
+import { createGroupChatTable } from '../SQLite/groupChatSQLiteManager'
 
 // @/common/utils/init
 
