@@ -24,17 +24,7 @@ export const useWhiteListStore = defineStore("whiteList", () => {
     setStateSync(groupUserPromptConfig, "state.groupUserPromptConfig");
   };
 
-  // 检查用户是否在白名单中
-  const checkUserIsInWhiteList = async () => {
-    const allState = await getState();
-    const userInfo = allState.userInfo;
-    // whiteList.value.push(userInfo.id)
-    // console.log("白名单", whiteList.value);
-    const res = whiteList.value.some((item) => item === userInfo.id);
-    console.log("检查用户是否在白名单中", res);
-    setStateSync(res, "state.userInfo.isUserInWhiteList");
-    return res;
-  };
+
 
   // 当前群管理或群主是否在白名单中
   const isCurrentGroupManagerInWhiteList = ref(false);
@@ -66,7 +56,6 @@ export const useWhiteListStore = defineStore("whiteList", () => {
   const init = async () => {
     await initWhiteList();
     initEarlywarningKeywordConfig();
-    checkUserIsInWhiteList();
     intervalUpdateWhiteList();
   };
 
@@ -77,7 +66,6 @@ export const useWhiteListStore = defineStore("whiteList", () => {
       async () => {
         await initWhiteList();
         initEarlywarningKeywordConfig();
-        checkUserIsInWhiteList();
       },
       1000 * 60 * 60 * 3
     );
@@ -89,7 +77,6 @@ export const useWhiteListStore = defineStore("whiteList", () => {
     groupUserPromptConfigData,
     warningWordConfigData,
     initEarlywarningKeywordConfig,
-    checkUserIsInWhiteList,
     init,
     checkGroupManagerOrOwnerIsInWhiteList,
   };

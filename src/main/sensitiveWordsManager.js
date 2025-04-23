@@ -301,7 +301,7 @@ class SensitiveWordsManager {
       let msgRiskInfo = defaultMsgRiskInfo;
       let msgRiskInfoJson = JSON.parse(this.checkText(text, chartType));
       if (msgRiskInfoJson.isRisk) {
-        return msgRiskInfo;
+        return JSON.stringify(msgRiskInfoJson);
       }
       if(msgContent.quoteData?.msgRiskInfo){
         return msgContent.quoteData.msgRiskInfo
