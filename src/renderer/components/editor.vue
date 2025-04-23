@@ -69,8 +69,8 @@ const handleCompositionStart = () => {
 };
 const handleCompositionEnd = (event) => {
   isPinYin = false;
-  if(event.data == '@'){
-    fetchUserInfo(nowSession.value)
+  if (event.data == "@") {
+    fetchUserInfo(nowSession.value);
     showSuggestions.value = true;
   }
 };
@@ -366,26 +366,9 @@ const showMenu = async (event) => {
 
 // 处理粘贴操作
 const handleContextPaste = async () => {
-  try {
-    // const clipboardItems = await navigator.clipboard.read();
-    const clipboardIText = window.api.clipboard.readText();
-    const clipboardImg = window.api.clipboard.readImage();
-    if (clipboardIText) {
-      insertTextAtCaret(clipboardIText);
-    } else if (clipboardImg) {
-      const img = document.createElement("img");
-      img.src = clipboardImg;
-      img.setAttribute(
-        "style",
-        "max-width: 10%; height: auto; display: block; margin: 4px 0;"
-      );
-      insertNodeAtCaret(img);
-    }
-    scrollToBottom();
-  } catch (err) {
-    console.error("粘贴失败:", err);
-  }
-  setContextMenu.value.show = false;
+  const editor = document.querySelector('[contenteditable="true"]');
+  editor.focus();
+  window.electron.ipcRenderer.send("trigger-paste");
 };
 
 // 关闭右键菜单

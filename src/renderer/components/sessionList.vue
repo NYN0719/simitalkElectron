@@ -79,17 +79,9 @@ const selectSession = async (items,type) => {
       isFirst: true,
       keepPosition: true // 添加标记以保持滚动位置
     });
-    
     // 更新未读状态
-    items.unreadNum = 0;
-    updateSessionobj(items);
     emit("getList");
     chatStore.clearsessionCallIds(items.thirdID);
-
-    // 滚动到选中的会话
-    nextTick(() => {
-      scrollToSelectedSession(items.thirdID);
-    });
   } catch (err) {
     console.error("获取消息列表失败:", err);
   }

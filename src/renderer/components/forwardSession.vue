@@ -288,22 +288,28 @@ function deleSelectFriend(data, i) {
 }
 // 过滤好友列表
 const filteredList = computed(() => {
-  const searchKeyLower = searkey.value.toLowerCase(); // 将搜索关键字转换为小写
+  const searchKeyLower = searkey.value.toLowerCase();
   return friendList.value
     .map((item) => {
-      // 过滤每个 item.data 中的元素
-      const filteredData = item.data.filter((ele) =>
-        ele.markName?.toLowerCase().includes(searchKeyLower) || ele.groupName?.toLowerCase().includes(searchKeyLower) || ele.userNick?.toLowerCase().includes(searchKeyLower)
-        // ele.markName.toLowerCase().includes(searchKeyLower) || ele.groupName.toLowerCase().includes(searchKeyLower)
+      // 保留原始选中状态
+      const filteredData = item.data.map(ele => ({
+        ...ele,
+        checkBox: selectList.value.some(selected => 
+          (ele.userId && ele.userId === selected.userId) ||
+          (ele.id && ele.id === selected.id)
+        )
+      })).filter(ele =>
+        ele.markName?.toLowerCase().includes(searchKeyLower) || 
+        ele.groupName?.toLowerCase().includes(searchKeyLower) || 
+        ele.userNick?.toLowerCase().includes(searchKeyLower)
       );
       
-      // 只返回有匹配数据的项
       return {
         ...item,
-        data: filteredData, // 更新 data 为过滤后的结果
+        data: filteredData,
       };
     })
-    .filter((item) => item.data.length > 0); // 只保留有匹配数据的项
+    .filter((item) => item.data.length > 0);
 });
 const selectListCopy = ref([]); // 拷贝一份选中列表
 // 添加群成员

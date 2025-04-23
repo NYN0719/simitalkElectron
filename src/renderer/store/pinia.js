@@ -53,7 +53,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
   // Getters
   const unreadNumber = computed(() => {
     return sessionList.value.reduce((acc, cur) => {
-      if (cur.disturbSetting != 1 && cur.sessionPic) {
+      if (cur.disturbSetting != 1 && cur.sessionPic  && cur.thirdID !== nowSession.value.thirdID) {
         return acc + cur.unreadNum;
       }
       return acc;
@@ -134,6 +134,11 @@ export const useChatStore = defineStore('SimiTalk', () => {
           eventBus.emit("scrollToBottom");
         }
       }
+      sessionList.value.forEach((item) => {
+        if(item.thirdID == thirdID){
+          item.unreadNum = 0
+        }
+      });
       return list;
     }
   }

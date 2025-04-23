@@ -286,6 +286,9 @@ ipcMain.on('Offline', Offline)
 ipcMain.on('get-session-list', () => {
   notifyRendererSession()
 })
+ipcMain.on('trigger-paste',()=>{
+  myWindow.webContents.paste();
+})
 
 
 export {
