@@ -22,6 +22,8 @@ class SensitiveWordsManager {
     this.updateInterval = null;
     this.initialized = false;
     this.sensitiveWords = [];
+    // 当前发送人是否在白名单
+    this.currentSenderIsInWhiteList = false;
   }
 
   /**
@@ -118,7 +120,11 @@ class SensitiveWordsManager {
       await this.initialize();
     }
     console.log("msg", msg);
-    const { msgContent, text, msgType, messageType } = msg;
+    const { msgContent, text, msgType, messageType,senderID } = msg;
+    // 获取白名单
+    const whiteList = store.get("state.whiteList");
+    // 当前发送人是否在白名单
+    this.currentSenderIsInWhiteList = whiteList.includes(senderID);
     let msgTypeValue = msgType !== undefined ? msgType : messageType;
     let msgContentValue = msgContent !== undefined ? msgContent : text;
     switch (msgTypeValue) {
@@ -251,7 +257,7 @@ class SensitiveWordsManager {
         if (chartType == "user") {
           // 用户私聊，发送人或者好友是白名单用户，只进行政治敏感词检查
           if (
-            (isUserInWhiteList || isCurrentFriendInWhiteList) &&
+            (this.currentSenderIsInWhiteList || isCurrentFriendInWhiteList) &&
             !isPolitical
           ) {
             return defaultMsgRiskInfo;
@@ -264,7 +270,7 @@ class SensitiveWordsManager {
         if (chartType == "group") {
           // 发送人是白名单用户，或者群管理员是白名单用户，则只进行政治敏感词检查
           if (
-            (isUserInWhiteList || currentGroupManagerIsInWhiteList) &&
+            ( currentGroupManagerIsInWhiteList || this.currentSenderIsInWhiteList) &&
             !isPolitical
           ) {
             return defaultMsgRiskInfo;
