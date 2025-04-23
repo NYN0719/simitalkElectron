@@ -379,7 +379,6 @@ async function handleMessage(messageString) {
 			break
 		case OBJECTTYPE.UPDATARISKUSERORGROUP:
 			//更新风险用户或群  安全推到后端，后端再推到前端
-			// handleUpdateRiskUserOrGroup(messageString)
 			notifyRenderer('refresh-risk-info', messageString)
 			break
 		default:

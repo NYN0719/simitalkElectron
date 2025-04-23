@@ -110,7 +110,6 @@ class QuoteMsg extends BaseMsg {
     constructor(data) {
         super(data);
         this.msgContent = data.msgContent;
-        console.log('data2222',data)
         const messageBody = this.getMessageBody(data)
         this.messageBody = {
             ...this.messageBody,

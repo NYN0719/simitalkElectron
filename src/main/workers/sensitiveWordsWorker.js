@@ -6,14 +6,35 @@ let db = undefined;
 
 const dbName = 'sensitiveWords'
 const tableName = 'sensitiveWords'
+
+// 添加重试机制
+async function withRetry(operation, maxRetries = 3, delay = 1000) {
+  let lastError;
+  for (let i = 0; i < maxRetries; i++) {
+    try {
+      return await operation();
+    } catch (error) {
+      lastError = error;
+      if (error.message.includes('database is locked')) {
+        await new Promise(resolve => setTimeout(resolve, delay));
+        continue;
+      }
+      throw error;
+    }
+  }
+  throw lastError;
+}
+
 async function initDB(userDataPath) {
   return new Promise((resolve, reject) => {
     const dbPath = pathResolve(userDataPath, `${dbName}.sqlite`);
-    db = new sqlite3.Database(dbPath, (err) => {
+    db = new sqlite3.Database(dbPath, sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE, (err) => {
       if (err) {
         console.error("Failed to create/open database:", err.message);
         reject(err);
       } else {
+        // 设置繁忙超时
+        db.configure("busyTimeout", 5000);
         createSensitiveWordsTable();
         resolve(db);
       }
@@ -37,64 +58,64 @@ export async function createSensitiveWordsTable() {
 }
 // 插入敏感词
 async function insertSensitiveWordsToTable(data) {
-  return new Promise((resolve, reject) => {
-    if (data.length > 0) {
-      db.serialize(() => {
-        // 开始事务
-        db.run("BEGIN TRANSACTION", (err) => {
-          if (err) {
-            console.error("Failed to begin transaction:", err);
-            reject(err);
-            return;
-          }
+  return withRetry(async () => {
+    return new Promise((resolve, reject) => {
+      if (data.length > 0) {
+        db.serialize(() => {
+          db.run("BEGIN IMMEDIATE TRANSACTION", (err) => {
+            if (err) {
+              console.error("Failed to begin transaction:", err);
+              reject(err);
+              return;
+            }
 
-          const keys = Object.keys(data[0]);
-          const stmt = db.prepare(
-            `INSERT INTO ${tableName} (${keys.join(",")}) VALUES (${keys.map((v) => "?").join(",")})`
-          );
+            const keys = Object.keys(data[0]);
+            const stmt = db.prepare(
+              `INSERT INTO ${tableName} (${keys.join(",")}) VALUES (${keys.map((v) => "?").join(",")})`
+            );
 
-          let hasError = false;
-          data.forEach((value) => {
+            let hasError = false;
+            data.forEach((value) => {
+              if (!hasError) {
+                stmt.run(Object.values(value), (err) => {
+                  if (err) {
+                    console.error("Failed to insert data:", err);
+                    hasError = true;
+                    db.run("ROLLBACK", () => {
+                      stmt.finalize();
+                      reject(err);
+                    });
+                  }
+                });
+              }
+            });
+
             if (!hasError) {
-              stmt.run(Object.values(value), (err) => {
+              stmt.finalize((err) => {
                 if (err) {
-                  console.error("Failed to insert data:", err);
-                  hasError = true;
+                  console.error("Failed to finalize statement:", err);
                   db.run("ROLLBACK", () => {
-                    stmt.finalize();
                     reject(err);
+                  });
+                } else {
+                  db.run("COMMIT", (err) => {
+                    if (err) {
+                      console.error("Failed to commit transaction:", err);
+                      reject(err);
+                    } else {
+                      console.log("Transaction committed successfully");
+                      resolve();
+                    }
                   });
                 }
               });
             }
           });
-
-          if (!hasError) {
-            stmt.finalize((err) => {
-              if (err) {
-                console.error("Failed to finalize statement:", err);
-                db.run("ROLLBACK", () => {
-                  reject(err);
-                });
-              } else {
-                // 提交事务
-                db.run("COMMIT", (err) => {
-                  if (err) {
-                    console.error("Failed to commit transaction:", err);
-                    reject(err);
-                  } else {
-                    console.log("Transaction committed successfully");
-                    resolve();
-                  }
-                });
-              }
-            });
-          }
         });
-      });
-    } else {
-      resolve();
-    }
+      } else {
+        resolve();
+      }
+    });
   });
 }
 // 清空敏感词表
