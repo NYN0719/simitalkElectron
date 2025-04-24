@@ -5,6 +5,7 @@ import { insertGroupChatToTable, updateGroupChatToTable } from '../SQLite/groupC
 import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 import { imgMsgBodyToMsgContent } from './uitls/msgBodyToMsgContent.js'
+import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 
 async function sendImageMsg(data) {
   const userInfo = store.get(`state.userInfo`)
@@ -88,12 +89,13 @@ async function insertImageChat(data) {
     }
     const friendList = store.get(`fiendList`)
     const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.targetID) || null;
+    const localSession = await getSessionByThirIdFromTable(data.targetID) || {};
     const sessionItem = {
+      ...localSession,
       thirdID: data.targetID,
       thirdType: data.chartType,
       sessionPic: friend.userHeadUrl,
       sessionName: friend.markName || friend.userNick,
-      isTop: 0,
       sessionContent: '[图片]',
       sessionTime: timestamp,
       unreadNum: 0,
@@ -121,12 +123,13 @@ async function insertImageChat(data) {
     }
     const groupList = store.get(`groupList`)
     const group = groupList.flatMap(group => group.data).find(group => group.id === data.targetID) || null;
+    const localSession = await getSessionByThirIdFromTable(data.targetID) || {};
     const sessionItem = {
+      ...localSession,
       thirdID: data.targetID,
       thirdType: data.chartType,
       sessionPic: group.groupHeadUrl,
       sessionName: group.groupName,
-      isTop: 0,
       sessionContent: '[图片]',
       sessionTime: timestamp,
       unreadNum: 0,
@@ -172,16 +175,16 @@ async function updateImageChat(data) {
     updateDataChat({ thirdID, ...other, msgTime: timestamp })
     const friendList = store.get(`fiendList`)
     const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.thirdID) || null;
+    const localSession = await getSessionByThirIdFromTable(data.thirdID) || {};
     const sessionItem = {
+      ...localSession,
       thirdID: data.thirdID,
       thirdType: data.thirdType,
       sessionPic: friend.userHeadUrl,
       sessionName: friend.markName || friend.userNick,
-      isTop: 0,
       sessionContent: '[图片]',
       sessionTime: timestamp,
       unreadNum: 0,
-      show: 0
     }
    await updateSessionToTableAndNotifyRenderer(sessionItem)
   } else if (thirdType === 1) {
@@ -189,12 +192,13 @@ async function updateImageChat(data) {
     updateDataChat({ thirdID, ...other, msgTime: timestamp })
     const groupList = store.get(`groupList`)
     const group = groupList.flatMap(group => group.data).find(group => group.id === data.thirdID) || null;
+    const localSession = await getSessionByThirIdFromTable(data.thirdID) || {};
     const sessionItem = {
+      ...localSession,
       thirdID: data.thirdID,
       thirdType: data.thirdType,
       sessionPic: group.groupHeadUrl,
       sessionName: group.groupName,
-      isTop: 0,
       sessionContent: '[图片]',
       sessionTime: timestamp,
       unreadNum: 0,
