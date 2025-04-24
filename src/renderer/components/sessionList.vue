@@ -11,6 +11,7 @@ import { ref, computed, watch, nextTick, onMounted, onUnmounted } from "vue";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import SessionMenu from "./sessionMenu.vue";
 import SessionListItem from "@/components/SessionListItem.vue";
+import icon_btn_fold from '@/assets/images/icon_btn_fold.png';
 const chatStore = useChatStore();
 // 右键菜单的对象
 const contextItem = ref(null);
@@ -217,13 +218,13 @@ onUnmounted(() => {
   </ul>
   <div class="foldButton" v-if="topSessionList.length>5" @click="()=> {isTopListFold = !isTopListFold; setState(isTopListFold,'sessionListFoldStatus')}">
     <div>
-      <el-icon><Expand /></el-icon> 
+      <img height="25" width="25" src="../assets/images/icon_btn_fold.png">
       {{!isTopListFold?'折叠置顶聊天':`${topSessionCanFoldList.length}个置顶聊天` }}
     </div>
     
     <el-icon>
-      <ArrowDown v-if="isTopListFold" />
-      <ArrowUp v-else />
+      <ArrowDown style="color:#7b7b7b;" v-if="isTopListFold" />
+      <ArrowUp style="color:#7b7b7b;" v-else />
     </el-icon>
   </div>
   <ul class="session-list">
@@ -363,7 +364,8 @@ onUnmounted(() => {
 }
 .foldButton{
   height: 50px; width: 100%; padding: 10px 15px; position: sticky; bottom: 0; box-sizing: border-box; display: flex; align-items: center; background-color: #eaeaea; justify-content: space-between; cursor: pointer;
-  &>div{display: flex; align-items: center; }
+    border-top: 1px solid #E0E0E0;
+  &>div{display: flex; gap: 15px; align-items: center; color: #737373; }
 }
 .sidebar-top {
   display: flex;
