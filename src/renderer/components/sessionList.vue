@@ -16,7 +16,7 @@ const chatStore = useChatStore();
 const contextItem = ref(null);
 const contextPosition = ref({x:0,y:0});
 const isTopListFold = ref(false);
-const nowSessionClickType = ref(chatStore.nowSessionClickType|| '');
+const currSessionPos = ref('topUnreadList');
 
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
@@ -35,20 +35,20 @@ watch(
   }
 );
 
-watch(nowSessionClickType,()=>{
-    chatStore.setNowSessionClickType(nowSessionClickType.value);
-})
-
 const emit = defineEmits(["getList"]);
 const lastSelectedTime = ref(0);
 const selectedThirdID = ref(null); // 新增状态标志
 
 
 const selectSession = async (items,type) => {
-  nowSessionClickType.value = type;
   const now = Date.now();
   if (now - lastSelectedTime.value <= 300) return; // 防抖
-
+  if(items.isTop){
+      if(items.unreadNum>0) currSessionPos.value = "topUnreadList";
+      if(items.unreadNum==0) currSessionPos.value = "topCanFoldList";
+  }else{
+      currSessionPos.value = "topUnreadList";
+  }
   items.unreadNum = 0;
   updateSessionobj(items);
   chatStore.setQuoteContent({});
@@ -60,10 +60,10 @@ const selectSession = async (items,type) => {
   }
 
   // 更新会话状态
-  
   chatStore.setNowSession(items);
   lastSelectedTime.value = now;
   chatStore.setLastSelectedThirdID(items.thirdID);
+
 
   // 处理群组信息
   if (items.thirdType === 1) {
@@ -130,17 +130,21 @@ const topSessionList = computed(()=>{
 })
 
 const topSessionCanFoldList = computed(()=>{
-    console.trace(topSessionList.value,nowSessionClickType.value)
   return topSessionList.value.filter(item=> {
-    if(['normalList','unReadList','nowSession'].includes(nowSessionClickType.value)){
-      return item.ID != nowSession.value.ID && (item.disturbSetting || item.unreadNum == 0);
+    if(item.ID === nowSession.value.ID){
+        return currSessionPos.value =="topCanFoldList"
     }
     return item.disturbSetting || item.unreadNum == 0
   })
 })
 
 const topSessionUnReadList = computed(()=>{
-  return topSessionList.value.filter(item=> !item.disturbSetting && item.unreadNum > 0 && item.ID != nowSession.value.ID)
+  return topSessionList.value.filter(item=> {
+      if(item.ID === nowSession.value.ID && currSessionPos.value =="topUnreadList"){
+          return true;
+      }
+      return !item.disturbSetting && item.unreadNum > 0
+  })
 })
 
 const handleSearch = (e) => {
@@ -186,16 +190,7 @@ onUnmounted(() => {
       </template>
     </el-input>
   </div>
-  <ul class="session-list topList" v-if="nowSession && nowSession.ID && nowSession.isTop && nowSessionClickType != 'canFoldList'">
-    <SessionListItem
-      :item="nowSession"
-      :nowSession="nowSession"
-      :sessionCallIds="sessionCallIds"
-      :showSessionMenu="showSessionMenu"
-      type="nowSession"
-      :selectSession="selectSession"
-    />
-  </ul>
+
   <ul class="session-list topList">
     <SessionListItem
       v-for="item in topSessionUnReadList"
