@@ -288,6 +288,7 @@ onUnmounted(() => {
     align-items: center;
     width: 100%;
     height: 74px;
+    min-height: 74px;
     box-sizing: border-box;
     padding: 10px 15px;
     .img-head {
