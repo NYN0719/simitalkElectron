@@ -1,7 +1,7 @@
 <script setup>
 import { formatTimestamp } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
-import { getState, getUserInfo } from "@/store";
+import { getState, setState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { changeSessionTable } from "@/common/utils/ipcRendererEvents";
 import playvoice from "@/components/playvoice.vue";
@@ -16,7 +16,7 @@ const chatStore = useChatStore();
 const contextItem = ref(null);
 const contextPosition = ref({x:0,y:0});
 const isTopListFold = ref(false);
-const nowSessionClickType = ref('');
+const nowSessionClickType = ref(chatStore.nowSessionClickType|| '');
 
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
@@ -34,6 +34,10 @@ watch(
     // 在这里可以执行其他操作，比如更新 UI 或者发送请求
   }
 );
+
+watch(nowSessionClickType,()=>{
+    chatStore.setNowSessionClickType(nowSessionClickType.value);
+})
 
 const emit = defineEmits(["getList"]);
 const lastSelectedTime = ref(0);
@@ -156,7 +160,8 @@ const setDefaultAvatar = (event) => {
   event.target.src = "../assets/images/mrPoto.png";
 };
 // 在组件的 mounted 钩子中添加事件监听
-onMounted(() => {
+onMounted(async () => {
+  isTopListFold.value = await getState('sessionListFoldStatus');
   window.electron.ipcRenderer.on("scrollToSession", (event, thirdID) => {
     scrollToSelectedSession(thirdID);
   });
@@ -215,7 +220,7 @@ onUnmounted(() => {
       type="canFoldList"
     />
   </ul>
-  <div class="foldButton" v-if="topSessionList.length>5" @click="()=> isTopListFold = !isTopListFold">
+  <div class="foldButton" v-if="topSessionList.length>5" @click="()=> {isTopListFold = !isTopListFold; setState(isTopListFold,'sessionListFoldStatus')}">
     <div>
       <el-icon><Expand /></el-icon> 
       {{!isTopListFold?'折叠置顶聊天':`${topSessionCanFoldList.length}个置顶聊天` }}

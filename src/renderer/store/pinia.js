@@ -49,7 +49,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
   // 版本信息
   const versionInfo = ref({
     show:false,
-  })
+  });
+  const nowSessionClickType = ref('');
   // Getters
   const unreadNumber = computed(() => {
     return sessionList.value.reduce((acc, cur) => {
@@ -349,6 +350,10 @@ export const useChatStore = defineStore('SimiTalk', () => {
     versionInfo.value = data;
   }
 
+  function setNowSessionClickType(data){
+    nowSessionClickType.value = data;
+  }
+
   return {
     // State
     sessionStateSet,
@@ -404,6 +409,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
     setPrivewChat,
     setLastSelectedThirdID,
     setHebingMsgData,
-    setVersionInfo
+    setVersionInfo,
+    nowSessionClickType,
+    setNowSessionClickType
   };
 });
