@@ -19,6 +19,7 @@ import { insertOrReplaceGroupChatToTable } from '../SQLite/groupChatSQLiteManage
 import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 import { aesEncrypt } from '../utils'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
+import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 
 
 
@@ -69,7 +70,9 @@ async function sendQuoteMessage(data) {
         objectType: 1,
     }
 
+    const localSession = await getSessionByThirIdFromTable(data.targetID) || {};
     let sessionItemData = {
+        ...localSession,
         thirdID: data.targetID,
         thirdType: data.chartType,
         isTop: data.isTop,
@@ -148,7 +151,6 @@ async function insertChart(data) {
         msgTime: timestamp,
         msgType: data.messageType,
         msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
-        msgTime: timestamp,
         msgContent: JSON.stringify({
             text: data.msgContent,
             quoteData: JSON.parse(data.messageBody.quoteData || '[]'),

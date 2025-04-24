@@ -12,6 +12,7 @@ import {
 } from "../SQLite/groupChatSQLiteManager";
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
 import { pushDataChat,updateDataChat } from '../ipcMain/ipcMainChat'
+import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 
 async function sendTextMsg(data) {
   const userInfo = store.get(`state.userInfo`);
@@ -161,7 +162,9 @@ async function sendTextMsg(data) {
 
 async function updateChartSession(data) {
   const timestamp = new Date().getTime();
+  const localSession = await getSessionByThirIdFromTable(data.targetID) || {};
   const sessionItem = {
+    ...localSession,
     thirdID: data.targetID,
     thirdType: data.chartType,
     isTop: data.isTop,

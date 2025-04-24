@@ -67,7 +67,7 @@ const goSendMsg = async (item) => {
     thirdType: 0,
     sessionPic: item.userHeadUrl,
     sessionName: item.userNick,
-    isTop: 0,
+    isTop: data.isTop || 0,
     sessionContent: "",
     sessionTime: data.length > 0 ? data[0].sessionTime : new Date().getTime(),
     unreadNum: 0,
