@@ -272,7 +272,6 @@ export function getHistoryChatResult() {
 }
 
 export function getAllHistoryChatResult() {
-  myWindow.webContents.send(`getAllHistoryChatResult`);
   //重新加载当前聊天室数据
   myWindow.webContents.send(`reloadCurrentChatRoomData`);
 }
