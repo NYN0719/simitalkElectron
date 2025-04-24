@@ -25,6 +25,8 @@ import { getUserInfo } from "@/store";
 import { initAgora } from "@/common/utils/basicEngagement";
 import useQuote from "@/hook/useQuote.js";
 import useFile from "@/hook/useFile";
+import eventBus from "@/common/utils/eventBus";
+
 const { saveImageByBase64, screenshots } = window.api;
 const { ipcRenderer } = window.electron;
 const { proxy } = getCurrentInstance();
@@ -501,6 +503,7 @@ const sendContent = async (nowSession) => {
         },
       };
       await sendMessage(sendData);
+      eventBus.emit("scrollToBottom");
     }
   }
 
