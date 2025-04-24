@@ -8,9 +8,9 @@
 </template>
 
 <script setup>
-import { computed, ref, watch ,defineExpose} from "vue";
+import { computed, ref, watch, defineExpose } from "vue";
 import { useAsyncData } from "@/api";
-import { getState } from "@/store";
+import { getState, setState } from "@/store";
 import { useWhiteListStore } from "@/store/whiteList";
 const whiteListStore = useWhiteListStore();
 const { ipcRenderer } = window.electron;
@@ -34,23 +34,72 @@ const getGroupUserPromptConfig = async () => {
 };
 
 const getFriendInfo = async () => {
-  const { content } = await useAsyncData("getFriendInfo", {
-    friendId: props.thirdID,
-  });
-  riskLevel.value = content.friendInfo.riskLevel;
+  try {
+    const { content } = await useAsyncData("getFriendInfo", {
+      friendId: props.thirdID,
+    });
+    riskLevel.value = content.friendInfo.riskLevel;
+    const fiendList = await getState("fiendList");
+
+    fiendList.forEach((item) => {
+      if (item.data) {
+        item.data.forEach((friend) => {
+          if (friend.userId === props.thirdID) {
+            friend.riskLevel = riskLevel.value;
+          }
+        });
+      }
+    });
+    setState(fiendList, "fiendList");
+  } catch (error) {
+    // 报错或者使用本地
+    const fiendList = await getState("fiendList");
+    const fiendInfo =
+      fiendList
+        .flatMap((fiend) => fiend.data)
+        .find((item) => item.userId === props.thirdID) || null;
+    if (fiendInfo) {
+      riskLevel.value = fiendInfo.riskLevel;
+    }
+    console.error("Error fetching friend info:", error);
+  }
 };
 
 const getGroupInfo = async () => {
-  const userInfo = await getState("state.userInfo");
-  const { content } = await useAsyncData("getGroupInfo", {
-    groupId: props.thirdID,
-    userId: userInfo.id,
-  });
-  const { groupInfo } = content;
-  // 防止退群后，群组信息为空
-  if(groupInfo){
-    riskLevel.value = groupInfo.riskLevel;
-    whiteListStore.checkGroupManagerOrOwnerIsInWhiteList(groupInfo);
+  try {
+    const userInfo = await getState("state.userInfo");
+    const { content } = await useAsyncData("getGroupInfo", {
+      groupId: props.thirdID,
+      userId: userInfo.id,
+    });
+    const { groupInfo } = content;
+    // 防止退群后，群组信息为空
+    if (groupInfo) {
+      riskLevel.value = groupInfo.riskLevel;
+      whiteListStore.checkGroupManagerOrOwnerIsInWhiteList(groupInfo);
+      const groupList = await getState("groupList");
+      groupList.forEach((item) => {
+        if (item.data) {
+          item.data.forEach((group) => {
+            if (group.id === props.thirdID) {
+              group.riskLevel = riskLevel.value;
+            }
+          });
+        }
+      });
+      setState(groupList, "groupList");
+    }
+  } catch (error) {
+    // 报错或者没有网络，使用本地
+    const groupList = await getState("groupList");
+    const groupInfo =
+      groupList
+        .flatMap((group) => group.data)
+        .find((item) => item.id === props.thirdID) || null;
+    if (groupInfo) {
+      riskLevel.value = groupInfo.riskLevel;
+    }
+    console.error("Error fetching group info:", error);
   }
 };
 const isGroup = computed(() => props.thirdType === 1);
@@ -73,9 +122,14 @@ watch(
   () => props.thirdID,
   async () => {
     // 每次切换好友或群组时，初始化白名单
-    await whiteListStore.init();
-    getGroupUserPromptConfig();
-    getUserOrGroupInfo();
+    try {
+      await whiteListStore.init();
+    } catch (error) {
+      console.error(error);
+    }finally{
+      getGroupUserPromptConfig();
+      getUserOrGroupInfo();
+    }
   },
   {
     immediate: true,

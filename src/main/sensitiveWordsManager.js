@@ -335,9 +335,11 @@ class SensitiveWordsManager {
       console.log("msgContent", msgContent);
       if (Array.isArray(msgContent)) {
         for (const item of msgContent) {
+          // 使用移动端的检查
           if(item.earlywarningKeyword){
             item.msgRiskInfo = earlywarningKeywordToMsgRiskInfo(item.earlywarningKeyword)
           }
+          // 自己检查
           // const msgRiskInfo = this.checkText(item.text, chartType);
           // const msgRiskInfoJson = JSON.parse(msgRiskInfo);
           // item.msgRiskInfo = msgRiskInfo;
