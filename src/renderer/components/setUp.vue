@@ -29,6 +29,7 @@ const logout = (done) => {
       logoutFunction();
       chatStore.setLastSelectedThirdID(0)
       setState({}, "selectedfriend");
+      setState(false,"sessionListFoldStatus");
       emit("update:setUpModelShow", false);
       done();
     })
