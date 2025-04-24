@@ -133,7 +133,7 @@ const topSessionList = computed(()=>{
 const topSessionCanFoldList = computed(()=>{
   return topSessionList.value.filter(item=> {
     if(item.ID === nowSession.value.ID){
-        return currSessionPos.value =="topCanFoldList"
+        return currSessionPos.value =="topCanFoldList" && (item.disturbSetting || item.unreadNum == 0)
     }
     return item.disturbSetting || item.unreadNum == 0
   })
@@ -288,6 +288,7 @@ onUnmounted(() => {
     align-items: center;
     width: 100%;
     height: 74px;
+    min-height: 74px;
     box-sizing: border-box;
     padding: 10px 15px;
     .img-head {

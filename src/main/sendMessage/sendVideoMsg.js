@@ -20,6 +20,7 @@ import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session.
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat.js'
 import { videoMsgBodyToMsgContent } from './uitls/msgBodyToMsgContent.js'
 import { videoMsgToSocketMsg } from "./uitls/msgToSocketMsg.js";
+import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 
 
 export async function insertVideoToChatOrGroup(data) {
@@ -53,12 +54,13 @@ export async function insertVideoToChatOrGroup(data) {
             friendList
                 .flatMap((group) => group.data)
                 .find((friend) => friend.userId === data.targetID) || null;
+        const localSession = await getSessionByThirIdFromTable(data.targetID) || {};
         const sessionItem = {
+            ...localSession,
             thirdID: data.targetID,
             thirdType: data.chartType,
             sessionPic: friend.userHeadUrl,
             sessionName: friend.markName || friend.userNick,
-            isTop: 0,
             sessionContent: "[视频文件]",
             sessionTime: msgTime,
             unreadNum: 0,
@@ -80,12 +82,13 @@ export async function insertVideoToChatOrGroup(data) {
             groupList
                 .flatMap((group) => group.data)
                 .find((group) => group.id === data.targetID) || null;
+        const localSession = await getSessionByThirIdFromTable(data.targetID) || {};
         const sessionItem = {
+            ...localSession,
             thirdID: data.targetID,
             thirdType: data.chartType,
             sessionPic: group.groupHeadUrl,
             sessionName: group.groupName,
-            isTop: 0,
             sessionContent: "[视频文件]",
             sessionTime: msgTime,
             unreadNum: 0,
