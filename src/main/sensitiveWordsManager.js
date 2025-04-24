@@ -129,7 +129,6 @@ class SensitiveWordsManager {
     if (!this.initialized) {
       await this.initialize();
     }
-    console.log("msg", msg);
     const { msgContent, text, msgType, messageType, senderID } = msg;
     // 获取白名单
     const whiteList = store.get("state.whiteList");
