@@ -45,7 +45,7 @@ const msgRiskInfo = computed(() => {
 }
 .sensitive-words-check-text {
   color: #aeaeae;
-  font-size: 14px;
+  font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
