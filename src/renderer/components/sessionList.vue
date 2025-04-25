@@ -50,16 +50,14 @@ const selectSession = async (items,type) => {
   }else{
       currSessionPos.value = "topUnreadList";
   }
-  items.unreadNum = 0;
-  updateSessionobj(items);
   chatStore.setQuoteContent({});
-
   if (chatStore.lastSelectedThirdID === items.thirdID) {
+    items.unreadNum = 0;
+    updateSessionobj(items);
     // 同一会话只清除未读消息
     chatStore.clearsessionCallIds(items.thirdID);
     return;
   }
-
   // 更新会话状态
   chatStore.setNowSession(items);
   lastSelectedTime.value = now;
@@ -79,7 +77,7 @@ const selectSession = async (items,type) => {
 
   // 加载消息列表
   try {
-    await chatStore.getChaList({ 
+     chatStore.getChaList({ 
       thirdID: items.thirdID, 
       isFirst: true,
       keepPosition: true // 添加标记以保持滚动位置
@@ -87,8 +85,12 @@ const selectSession = async (items,type) => {
     // 更新未读状态
     emit("getList");
     chatStore.clearsessionCallIds(items.thirdID);
+    items.unreadNum = 0;
+    updateSessionobj(items);
   } catch (err) {
     console.error("获取消息列表失败:", err);
+    items.unreadNum = 0;
+    updateSessionobj(items);
   }
 }
 
