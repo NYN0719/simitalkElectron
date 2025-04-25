@@ -27,7 +27,6 @@ import {
   deleteSessionGroud,
   changeSessionTableDist,
   sendMessage,
-  changeSessionTable
 } from "@/common/utils/ipcRendererEvents.js";
 import useBlack from "@/hook/useBlack";
 import { useOnline } from "@vueuse/core";
@@ -55,52 +54,8 @@ watch(
     }
   }
 );
-const time = ref(null); // 假设这是你的时间
-const debouncedGetChaList = debounce(() => {
-  chatStore.getChaList({
-    thirdID: nowSession.value.thirdID,
-    isFirst: true,
-    watchOnline: true,
-  });
-}, 300); // 300ms 防抖
 
-let hasExecutedOnline = false; // 标志：网络恢复时是否已执行
-let hasExecutedOffline = false; // 标志：网络断开时是否已执行
 
-watch(online, (newValue) => {
-  if (newValue) {
-    // 网络恢复
-    if (!hasExecutedOnline) {
-      // 只在未执行过的情况下执行
-      console.log("网络恢复");
-      chatStore.setSessionState();
-      debouncedGetChaList(); // 直接获取聊天列表
-      hasExecutedOnline = true; // 设置状态标志
-    }
-    hasExecutedOffline = false; // 重置离线状态标志
-  } else {
-    // 网络断开
-    if (!hasExecutedOffline) {
-      // 只在未执行过的情况下执行
-      console.log("网络断开");
-      chatStore.setSessionState();
-      debouncedGetChaList(); // 直接获取聊天列表
-      hasExecutedOffline = true; // 设置状态标志
-    }
-    hasExecutedOnline = false; // 重置在线状态标志
-  }
-});
-// 防抖函数
-function debounce(func, delay) {
-  let timeout;
-  return function (...args) {
-    const context = this;
-    clearTimeout(timeout);
-    timeout = setTimeout(() => {
-      func.apply(context, args);
-    }, delay);
-  };
-}
 watch(nowSession, async (newValue, oldValue) => {
   if (newValue.thirdID == oldValue.thirdID) {
     return;
