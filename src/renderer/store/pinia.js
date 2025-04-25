@@ -53,7 +53,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
   // Getters
   const unreadNumber = computed(() => {
     return sessionList.value.reduce((acc, cur) => {
-      if (cur.disturbSetting != 1 && cur.sessionPic  && cur.thirdID !== nowSession.value.thirdID) {
+      if (cur.disturbSetting != 1 && cur.sessionPic) {
         return acc + cur.unreadNum;
       }
       return acc;
@@ -154,6 +154,11 @@ export const useChatStore = defineStore('SimiTalk', () => {
     const { thirdID, msgData, isSelf } = data;
     if (nowSession.value.thirdID === thirdID) {
       chatList.value.push(msgData);
+      //检查滚动高度
+      const chatListNode = document.getElementById("chat-list-vir")
+      if(chatListNode && (chatListNode.children[0].clientHeight - chatListNode.clientHeight - chatListNode.scrollTop < 50)){
+        eventBus.emit("scrollToBottom");
+      }
       if (data.msgBelong !== 0) {
         chatList.value = Array.from(
           new Map(

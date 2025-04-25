@@ -13,7 +13,7 @@ import MessageQueue from './messageQueue'
 const WebSocket = require('ws')
 const { powerMonitor } = require('electron');
 import { fileSliceUploaderMap, fileSliceDownloaderMap } from '../ipcMain/ipcMainFile'
-import {batchUpdateSessionStatus} from '../utils/session';
+import {batchUpdateSessionStatus,batchUpdateTopOrDisturb} from '../utils/session';
 
 const url = import.meta.env.VITE_SOCKET_URL
 const wsUrl = url;
