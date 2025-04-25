@@ -3,9 +3,9 @@ interface SessionItemType {
   sessionName: string;
   sessionPic: string;
   isTop: 0 | 1;
-  unreadNum: number;
+  unreadNum?: number;
   sessionContent: string;
-  sessionTime: number;
+  sessionTime?: number;
   disturbSetting: number;
   /** 0好友 1群组 */
   thirdType: 0 | 1;

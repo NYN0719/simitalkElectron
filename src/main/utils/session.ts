@@ -71,6 +71,8 @@ export async function batchUpdateSessionStatus(userSessionSettiongs:UserSessionS
     allSessions.forEach(session => {
         session.isTop = topIds.has(session.thirdID) ? 1 : 0;
         session.disturbSetting = disturbIds.has(session.thirdID) ? 1 : 0;
+        delete session.sessionTime;
+        delete session.unreadNum;
     });
 
     if (allSessions.length > 0) {
