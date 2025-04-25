@@ -40,9 +40,10 @@ export function getDatabaseConnection(){
  * 没有返回值。
  */
 function closeDB() {
-  if (!db) {
-    console.log("No active database connection to close.");
-    return;
+  try {
+    if (!db) {
+      console.log("No active database connection to close.");
+      return;
   }
   db.close((err) => {
     if (err) {
@@ -51,7 +52,11 @@ function closeDB() {
       console.log("Closed the SQLite database connection.");
       db = undefined;
     }
-  });
+  })
+  } catch (error) {
+    console.error("Error in closeDB:", error.message);
+    db = undefined;
+  }
 }
 
 /**
