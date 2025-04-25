@@ -29,7 +29,13 @@ export default async function reportSessionSetting(){
             if(session.disturbSetting == 1) data.openDisturbGroupIdList.push(session.thirdID);
         }
     })
-    console.log("start report user setting",data);
-    const res = await useAsyncData('uploadUserSettings',data);
+    const newData = {
+        openDisturbUserIdList: data.openDisturbUserIdList.toString(),
+        openDisturbGroupIdList: data.openDisturbGroupIdList.toString(),
+        topChatUserIdList: data.topChatUserIdList.toString(),
+        topChatGroupIdList: data.topChatGroupIdList.toString(),
+    }
+    console.log("start report user setting",newData);
+    const res = await useAsyncData('uploadUserSettings', {newData});
     console.log("report user setting success",res.resultDesc);
 }
