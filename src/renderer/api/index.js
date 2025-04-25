@@ -86,9 +86,6 @@ $axios.interceptors.response.use(
     }
   },
   error => {
-    if (error.response && error.response.status === 502) {
-      // alert('后台网络错误，请退出重试！')
-    }
     return error
   }
 )
