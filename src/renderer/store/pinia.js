@@ -53,7 +53,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
   // Getters
   const unreadNumber = computed(() => {
     return sessionList.value.reduce((acc, cur) => {
-      if (cur.disturbSetting != 1 && cur.sessionPic  && cur.thirdID !== nowSession.value.thirdID) {
+      if (cur.disturbSetting != 1 && cur.sessionPic) {
         return acc + cur.unreadNum;
       }
       return acc;
