@@ -70,17 +70,15 @@ async function sendQuoteMessage(data) {
         objectType: 1,
     }
 
-    const localSession = await getSessionByThirIdFromTable(data.targetID) || {};
+    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
     let sessionItemData = {
-        ...localSession,
+        ...localSession[0],
         thirdID: data.targetID,
         thirdType: data.chartType,
-        isTop: data.isTop,
         sessionContent: '[引用消息]',
         sessionTime: new Date().getTime(),
         unreadNum: 0,
         show: 0,
-        disturbSetting: 0
     }
     // 单聊
     if (data.chartType === 0) {

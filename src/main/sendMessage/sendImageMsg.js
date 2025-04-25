@@ -89,9 +89,9 @@ async function insertImageChat(data) {
     }
     const friendList = store.get(`fiendList`)
     const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.targetID) || null;
-    const localSession = await getSessionByThirIdFromTable(data.targetID) || {};
+    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
     const sessionItem = {
-      ...localSession,
+      ...localSession[0],
       thirdID: data.targetID,
       thirdType: data.chartType,
       sessionPic: friend.userHeadUrl,
@@ -123,9 +123,9 @@ async function insertImageChat(data) {
     }
     const groupList = store.get(`groupList`)
     const group = groupList.flatMap(group => group.data).find(group => group.id === data.targetID) || null;
-    const localSession = await getSessionByThirIdFromTable(data.targetID) || {};
+    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
     const sessionItem = {
-      ...localSession,
+      ...localSession[0],
       thirdID: data.targetID,
       thirdType: data.chartType,
       sessionPic: group.groupHeadUrl,
@@ -175,9 +175,9 @@ async function updateImageChat(data) {
     updateDataChat({ thirdID, ...other, msgTime: timestamp })
     const friendList = store.get(`fiendList`)
     const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.thirdID) || null;
-    const localSession = await getSessionByThirIdFromTable(data.thirdID) || {};
+    const localSession = await getSessionByThirIdFromTable(data.thirdID) || [];
     const sessionItem = {
-      ...localSession,
+      ...localSession[0],
       thirdID: data.thirdID,
       thirdType: data.thirdType,
       sessionPic: friend.userHeadUrl,
@@ -192,9 +192,9 @@ async function updateImageChat(data) {
     updateDataChat({ thirdID, ...other, msgTime: timestamp })
     const groupList = store.get(`groupList`)
     const group = groupList.flatMap(group => group.data).find(group => group.id === data.thirdID) || null;
-    const localSession = await getSessionByThirIdFromTable(data.thirdID) || {};
+    const localSession = await getSessionByThirIdFromTable(data.thirdID) || [];
     const sessionItem = {
-      ...localSession,
+      ...localSession[0],
       thirdID: data.thirdID,
       thirdType: data.thirdType,
       sessionPic: group.groupHeadUrl,
