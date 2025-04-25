@@ -10,6 +10,7 @@
       :buffer="300"
       :estimateSize="80"
       :keeps="40"
+      id="chat-list-vir"
     >
       <template #default="{ itemData, index }">
         <chatItem
