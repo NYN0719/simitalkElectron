@@ -162,9 +162,9 @@ async function sendTextMsg(data) {
 
 async function updateChartSession(data) {
   const timestamp = new Date().getTime();
-  const localSession = await getSessionByThirIdFromTable(data.targetID) || {};
+  const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
   const sessionItem = {
-    ...localSession,
+    ...localSession[0],
     thirdID: data.targetID,
     thirdType: data.chartType,
     isTop: data.isTop,

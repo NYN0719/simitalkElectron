@@ -54,9 +54,9 @@ export async function insertVideoToChatOrGroup(data) {
             friendList
                 .flatMap((group) => group.data)
                 .find((friend) => friend.userId === data.targetID) || null;
-        const localSession = await getSessionByThirIdFromTable(data.targetID) || {};
+        const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
         const sessionItem = {
-            ...localSession,
+            ...localSession[0],
             thirdID: data.targetID,
             thirdType: data.chartType,
             sessionPic: friend.userHeadUrl,
@@ -82,9 +82,9 @@ export async function insertVideoToChatOrGroup(data) {
             groupList
                 .flatMap((group) => group.data)
                 .find((group) => group.id === data.targetID) || null;
-        const localSession = await getSessionByThirIdFromTable(data.targetID) || {};
+        const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
         const sessionItem = {
-            ...localSession,
+            ...localSession[0],
             thirdID: data.targetID,
             thirdType: data.chartType,
             sessionPic: group.groupHeadUrl,
