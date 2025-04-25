@@ -115,9 +115,11 @@ export async function getSessionByThirIdFromTable(thirdID) {
  * @param {Array} thirdIDs 会话id
  */
 export async function getSessionsByThirIds(thirdIDs) {
+  const db = await getDatabaseConnection();
   // 使用 getDataFromTable 函数查询多个 thirdID 对应的会话
+  const placeholders = thirdIDs.map(() => '?').join(',');
   return new Promise((resolve, reject) => {
-    db.all(`SELECT * FROM ${createTableName()} WHERE thirdID IN (?)`, [thirdIDList], (err, rows) => {
+    db.all(`SELECT * FROM ${createTableName()} WHERE thirdID IN (${placeholders})`, thirdIDs, (err, rows) => {
       if (err) {
         reject(err);
         return;
