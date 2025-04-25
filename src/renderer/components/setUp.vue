@@ -19,22 +19,21 @@ const cancleSetUp = async () => {
   emit("update:setUpModelShow", false);
 };
 // 退出登录
-const logout = (done) => {
+const logout = () => {
   ElMessageBox.confirm("确认退出登录？", "提示", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     type: "warning",
   })
-    .then((e) => {
+    .then(() => {
       logoutFunction();
       chatStore.setLastSelectedThirdID(0)
       setState({}, "selectedfriend");
       setState(false,"sessionListFoldStatus");
       emit("update:setUpModelShow", false);
-      done();
     })
     .catch((e) => {
-      console.log(error);
+      console.log(e);
     });
 };
 // 处理声音开关
