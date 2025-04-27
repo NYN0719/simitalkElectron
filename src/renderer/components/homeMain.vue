@@ -307,12 +307,16 @@ const changeGroupUserSetting = (num) => {
   // 私聊
   if (num == 1) {
     // 置顶聊天
-    ipcRenderer.send('changeSessionStatus',{...nowSession.value},{isTop:nowSession.value.isTop===1?0:1})
-    updateSessionStatus({...nowSession.value},{isTop:nowSession.value.isTop===1?0:1})
+    const changedIsTop = nowSession.value.isTop===1?0:1;
+    ipcRenderer.send('changeSessionStatus',{...nowSession.value},{isTop:changedIsTop})
+    updateSessionStatus({...nowSession.value},{isTop:changedIsTop})
+    chatStore.setNowSession({...nowSession.value,isTop:changedIsTop})
   } else {
     // 消息免打扰
-    ipcRenderer.send('changeSessionStatus',{...nowSession.value},{disturbSetting:nowSession.value.disturbSetting===1?0:1})
-    updateSessionStatus({...nowSession.value},{disturbSetting:nowSession.value.disturbSetting===1?0:1})
+    const changed = nowSession.value.disturbSetting===1?0:1;
+    ipcRenderer.send('changeSessionStatus',{...nowSession.value},{disturbSetting:changed})
+    updateSessionStatus({...nowSession.value},{disturbSetting:changed})
+    chatStore.setNowSession({...nowSession.value,disturbSetting:changed})
   }
 
   nowSession.value.unreadNum = 0;
