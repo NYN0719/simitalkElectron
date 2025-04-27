@@ -126,12 +126,13 @@
                 v-if="forwardSessionContent.msgType == 13"
                 class="contentClass"
               >
-                <video
+                <!-- <video
                   :src="`file://${forwardSessionContent.localUrl}`"
                   controls
                   class="content-video"
                   style="width: 100px; height: 100px"
-                ></video>
+                ></video> -->
+                【视频消息】
               </div>
               <div
                 v-if="forwardSessionContent.msgType == 5"
