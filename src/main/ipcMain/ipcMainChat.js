@@ -220,7 +220,7 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
               .flatMap((group) => group.data)
               .find((friend) => friend.userId === msgData.senderID) || null;
           if (friend) {
-          
+            msgData.markName = friend.markName;
           }
         }
       } else {
