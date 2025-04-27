@@ -39,12 +39,26 @@ import LoadingComponent from "./LoadingComponent.vue";
 import eventBus from "../common/utils/eventBus.js";
 import { VirtList } from "vue-virt-list";
 import { changeSessionTable } from "@/common/utils/ipcRendererEvents";
+import { useAsyncData } from "@/api";
+import { setOrUpdateGroupUserAll } from "@/common/utils/ipcRender/ipcRenderGroupUser";
+import { getUserInfo, getState, setState } from "@/store";
+const { ipcRenderer } = window.electron;
+const userInfoList = ref([]);
 
 const scroller = ref(null);
 const chatStore = useChatStore();
-const chatListObj = computed(() => chatStore.chatList);
+const chatListObj = computed(() => {
+    const list = chatStore.chatList;
+    // 查询用户信息
+    list .forEach(item=>{
+        const user = userInfoList.value.find(u=> u.userId === item.senderId);
+        if(user) item.userName = user.item;
+    })
+    return list;
+});
 const nowSession = computed(() => chatStore.nowSession);
 const loading = ref(false);
+
 
 // 优化获取上一条消息时间的逻辑
 const getLastItemTime = (index) => {
@@ -169,6 +183,34 @@ onMounted(() => {
 onBeforeUnmount(() => {
   eventBus.off("scrollToBottom", scrollToBottom);
 });
+
+watch(()=> nowSession.value.ID,async ()=>{
+  //查找群主用户列表
+  // 1为群组
+  if(nowSession.value.thirdType != 1) return;
+  let userList = await ipcRenderer.invoke("getGroupUserByGroupId",nowSession.value.thirdID);
+  if(false && userList.length > 0){
+      userInfoList.value = userList;
+  }else{
+    console.log("未找到本地数据,从远端查询");
+    const userInfo = await getUserInfo();
+    useAsyncData("groupGroupInfo", {
+      userId: userInfo.id,
+      groupId: nowSession.value.thirdID,
+    }).then((res) => {
+      if (res.resultCode == 200) {
+        setOrUpdateGroupUserAll({
+          groupInfo: res.content.groupInfo,
+          thirdID: nowSession.value.thirdID,
+        });
+        userList = res.content.groupInfo.userList;
+        userInfoList.value = userList;
+      }
+    })
+  }
+
+},{immediate:true})
+
 </script>
 
 <style scoped lang="less">

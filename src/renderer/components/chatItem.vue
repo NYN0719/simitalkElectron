@@ -1124,7 +1124,7 @@ const processUserArray = (userArray) => {
                       ? '#EF872B'
                       : '',
                 }">{{chatItem.userName}}</span> -->
-            {{ chatItem.markName || chatItem.nickName || chatItem.userNick }}
+            {{chatItem.userName}} {{ chatItem.markName || chatItem.nickName || chatItem.userNick }}
           </div>
           <div
             class="content-box"

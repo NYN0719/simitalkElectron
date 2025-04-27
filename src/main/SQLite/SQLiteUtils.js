@@ -479,6 +479,26 @@ function getChatInfoTable({
   })
 }
 
+export function getTableColumns(tableName){
+  return new Promise((resolve,reject)=>{
+    const sql = `PRAGMA table_info(${tableName});`;
+    db.all(sql, (err, rows) => {
+      if (err) reject(err);
+      resolve(rows.map(row => row.name));
+    });
+  })
+}
+
+export function addTableColumn(tableName,columnNme,columnType = "TEXT"){
+  return new Promise((resolve, reject) => {
+    db.run(`ALTER TABLE ${tableName} ADD COLUMN ${columnNme} ${columnType}`, (err) => {
+      if (err) reject(err);
+      console.log(`${tableName} 成功添加字段 ${columnNme}`);
+      resolve();
+    });
+  });
+}
+
 export {
   initDB,
   closeDB,
