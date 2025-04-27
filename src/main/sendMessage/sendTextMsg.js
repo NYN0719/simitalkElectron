@@ -167,7 +167,6 @@ async function updateChartSession(data) {
     ...localSession[0],
     thirdID: data.targetID,
     thirdType: data.chartType,
-    isTop: data.isTop,
     sessionContent: data.msgContent,
     sessionTime: timestamp,
     unreadNum: 0,
