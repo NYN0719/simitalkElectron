@@ -1996,7 +1996,8 @@ const fileTypeIcon = computed(() => {
               {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
             </div>
             <div v-else>
-              {{ `${chatItem.quotedMsgInfo?.userMarkName ||  chatItem.nickName || chatItem.userNick || chatItem.userName}：` }}
+              <!-- 群组 -->
+              {{ `${chatItem.quoteData?.user.name ||  chatItem.nickName || chatItem.userNick || chatItem.userName}：` }}
             </div>
             <div>
               <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
