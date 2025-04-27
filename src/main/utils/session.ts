@@ -103,7 +103,19 @@ export async function batchUpdateTopOrDisturb(changes:ChangeTopOrDisturbType[]){
 
 
 function updateLocalConfig(changes:ChangeTopOrDisturbType[]){
-    const local:UserSessionSettings = store.get('userSessionSettiongs');
+    let local:UserSessionSettings = store.get('userSessionSettiongs');
+    if(!local){
+        local = {
+            "disturbSetting": {
+                "openDisturbFriends": [],
+                "openDisturbGroups": []
+            },
+            "topChatSetting": {
+                "topChatGroups": [],
+                "topChatFriends": []
+            }
+        }
+    }
     changes.forEach(change=>{
         if(change.attributeName === "disturb"){
             if(change.targetType === "friend"){
