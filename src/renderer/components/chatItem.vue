@@ -1700,8 +1700,11 @@ const fileTypeIcon = computed(() => {
           <!-- 文本 -->
           <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
             <div @click="openQuat(chatItem.qutamsg)">
-              <pre style="white-space: normal">{{
-                `${parsedData.quoteData?.user.name || chatItem.quotedMsgInfo?.userNick } : ${chatItem.qutamsg}`
+              <pre style="white-space: normal" v-if="chatItem.msgBelong == 1">{{
+                `${ chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name } : ${chatItem.qutamsg}`
+              }}</pre>
+              <pre style="white-space: normal" v-else>{{
+                `${parsedData.quoteData?.user.name ||  chatItem.quotedMsgInfo?.userNick } : ${chatItem.qutamsg}`
               }}</pre>
             </div>
           </div>
