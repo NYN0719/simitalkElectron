@@ -303,7 +303,7 @@ function createWindow() {
 
   // 加载扩展
   if(is.dev) {
-    const extensionPath = path.join(__dirname, "../../resources/vue-js-devtools");
+    const extensionPath = path.join(__dirname, "../../devtools/vue-js-devtools");
     session.defaultSession.loadExtension(extensionPath, {allowFileAccess: true})
         .then(() => console.log('Extension loaded successfully'))
         .catch(err => console.error('Failed to load extension:', err));
