@@ -1029,6 +1029,30 @@ const processUserArray = (userArray) => {
 
   return "群聊";
 };
+const fileTypeImages = {
+  0: new URL('../assets/images/filetype/filetype_0.png', import.meta.url).href,
+  1: new URL('../assets/images/filetype/filetype_1.png', import.meta.url).href,
+  2: new URL('../assets/images/filetype/filetype_2.png', import.meta.url).href,
+  3: new URL('../assets/images/filetype/filetype_3.png', import.meta.url).href,
+  4: new URL('../assets/images/filetype/filetype_4.png', import.meta.url).href,
+  5: new URL('../assets/images/filetype/filetype_5.png', import.meta.url).href,
+  6: new URL('../assets/images/filetype/filetype_6.png', import.meta.url).href,
+};
+// 添加文件类型图标计算属性
+const fileTypeIcon = computed(() => {
+  try {
+    const fileType = Number(props.chatItem.fileType);
+    if (fileType >= 0 && fileType <= 6) {
+      return fileTypeImages[fileType];
+  }
+  // 默认返回5
+    return fileTypeImages[5];
+  } catch (error) {
+    console.error("获取文件类型图标时出错:", error);
+    return fileTypeImages[5];
+  }
+});
+
 </script>
 <template>
   <div class="chat-item-box" v-if="chatItem">
@@ -1352,38 +1376,8 @@ const processUserArray = (userArray) => {
             >
               <div class="img-filetype">
                 <img
-                  v-if="Number(chatItem.fileType) === 0"
-                  src="../assets/images/filetype/filetype_0.png"
-                  alt=""
-                />
-                <img
-                  v-if="Number(chatItem.fileType) === 1"
-                  src="../assets/images/filetype/filetype_1.png"
-                  alt=""
-                />
-                <img
-                  v-if="Number(chatItem.fileType) === 2"
-                  src="../assets/images/filetype/filetype_2.png"
-                  alt=""
-                />
-                <img
-                  v-if="Number(chatItem.fileType) === 3"
-                  src="../assets/images/filetype/filetype_3.png"
-                  alt=""
-                />
-                <img
-                  v-if="Number(chatItem.fileType) === 4"
-                  src="../assets/images/filetype/filetype_4.png"
-                  alt=""
-                />
-                <img
-                  v-if="Number(chatItem.fileType) === 5"
-                  src="../assets/images/filetype/filetype_5.png"
-                  alt=""
-                />
-                <img
-                  v-if="Number(chatItem.fileType) === 6"
-                  src="../assets/images/filetype/filetype_6.png"
+                  v-if="fileTypeIcon"
+                  :src="fileTypeIcon"
                   alt=""
                 />
 
@@ -1456,38 +1450,8 @@ const processUserArray = (userArray) => {
             >
               <div class="img-filetype">
                 <img
-                  v-if="Number(chatItem.fileType) === 0"
-                  src="../assets/images/filetype/filetype_0.png"
-                  alt=""
-                />
-                <img
-                  v-if="Number(chatItem.fileType) === 1"
-                  src="../assets/images/filetype/filetype_1.png"
-                  alt=""
-                />
-                <img
-                  v-if="Number(chatItem.fileType) === 2"
-                  src="../assets/images/filetype/filetype_2.png"
-                  alt=""
-                />
-                <img
-                  v-if="Number(chatItem.fileType) === 3"
-                  src="../assets/images/filetype/filetype_3.png"
-                  alt=""
-                />
-                <img
-                  v-if="Number(chatItem.fileType) === 4"
-                  src="../assets/images/filetype/filetype_4.png"
-                  alt=""
-                />
-                <img
-                  v-if="Number(chatItem.fileType) === 5"
-                  src="../assets/images/filetype/filetype_5.png"
-                  alt=""
-                />
-                <img
-                  v-if="Number(chatItem.fileType) === 6"
-                  src="../assets/images/filetype/filetype_6.png"
+                  v-if="fileTypeIcon"
+                  :src="fileTypeIcon"
                   alt=""
                 />
 

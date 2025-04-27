@@ -249,7 +249,7 @@ ipcMain.on("pause-down-flie", async (event, arg) => {
           thirdID,
           thirdType,
           clientMsgID,
-          msgContent
+          msgContent: JSON.stringify(msgContent)
         });
       }
       throw new Error("下载实例不存在，暂停失败");
