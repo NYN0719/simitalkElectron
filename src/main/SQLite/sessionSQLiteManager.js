@@ -221,15 +221,7 @@ export async function getAllSessionData(){
 
 
 export async function updateSessionsToTable(sessions) {
-    const db = await getDatabaseConnection();
-    try {
-        await db.run('BEGIN TRANSACTION');
-        for (const session of sessions) {
-            await updateDataToTable(createTableName(), session, 'thirdID', session.thirdID);
-        }
-        await db.run('COMMIT');
-    } catch (error) {
-        await db.run('ROLLBACK');
-        throw error;
+    for (const session of sessions) {
+      await updateDataToTable(createTableName(), session, 'thirdID', session.thirdID);
     }
 }
