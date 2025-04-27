@@ -22,6 +22,7 @@ function downloadImage(msgItem, msgData) {
 		fileSliceDownloader.downloadFile().then((res) => {
 			const msgContentString = msgData.msgContent
 			const msgContent = JSON.parse(msgContentString)
+
 			msgContent.videoImageLocalUrl = res
 			msgData.msgContent = JSON.stringify(msgContent)
 			if (msgItem.chartType === 0) {
@@ -111,7 +112,7 @@ async function handleVideoMessage(msgItem, isHistory) {
 
 			msgContent: JSON.stringify({
 				fileURL: msgItem.messageBody.videoUrl,
-				videoImageUrl: '',
+				videoImageUrl: msgItem.messageBody.videoImageUrl,
 				fileName: 'video',
 				fileSize: msgItem.messageBody.videoSize,
 				fileType: 5,
