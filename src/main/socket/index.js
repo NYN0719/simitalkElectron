@@ -319,7 +319,9 @@ function Offline() {
 
 //处理返回message
 async function handleMessage(message) {
-	console.log("ws message objectType:",message.objectType)
+	if(Number(message.objectType) !== 100){
+		console.log("ws message objectType:",message.objectType)
+	}
 	switch (Number(message.objectType)) {
 		case OBJECTTYPE.HEART:
 			// 100代表心跳
