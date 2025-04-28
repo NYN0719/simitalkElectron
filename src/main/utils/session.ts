@@ -71,12 +71,17 @@ export async function batchUpdateSessionStatus(userSessionSettiongs:UserSessionS
     allSessions.forEach(session => {
         session.isTop = topIds.has(session.thirdID) ? 1 : 0;
         session.disturbSetting = disturbIds.has(session.thirdID) ? 1 : 0;
-        delete session.sessionTime;
-        delete session.unreadNum;
+
     });
 
     if (allSessions.length > 0) {
-        await updateSessionsToTable(allSessions);
+        await updateSessionsToTable(allSessions.map(item=> {
+            return {
+                thirdID: item.thirdID,
+                isTop:item.isTop,
+                disturbSetting: item.disturbSetting
+            }
+        }));
     }
     notifyRendererSession();
     console.log('update user session settings successfully');
@@ -104,18 +109,7 @@ export async function batchUpdateTopOrDisturb(changes:ChangeTopOrDisturbType[]){
 
 function updateLocalConfig(changes:ChangeTopOrDisturbType[]){
     let local:UserSessionSettings = store.get('userSessionSettiongs');
-    if(!local){
-        local = {
-            "disturbSetting": {
-                "openDisturbFriends": [],
-                "openDisturbGroups": []
-            },
-            "topChatSetting": {
-                "topChatGroups": [],
-                "topChatFriends": []
-            }
-        }
-    }
+    if(!local) local = initConfig();
     changes.forEach(change=>{
         if(change.attributeName === "disturb"){
             if(change.targetType === "friend"){
@@ -148,4 +142,19 @@ function updateLocalConfig(changes:ChangeTopOrDisturbType[]){
         }
     })
     store.set('userSessionSettiongs',local);
+}
+
+function initConfig(){
+    const initData = {
+        "disturbSetting": {
+            "openDisturbFriends": [],
+            "openDisturbGroups": []
+        },
+        "topChatSetting": {
+            "topChatGroups": [],
+            "topChatFriends": []
+        }
+    };
+    store.set('userSessionSettiongs',initData );
+    return initData;
 }

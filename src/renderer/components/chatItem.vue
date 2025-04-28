@@ -1229,7 +1229,6 @@ const fileTypeIcon = computed(() => {
                   "
                   :src="`file://${chatItem.localUrl}`"
                   :preview-src-list="[`file://${chatItem.localUrl}`]"
-                  :preview-options="{ enableDrag: false }"
                   class="content-img"
                   fit="cover"
                   :lazy="true"
@@ -1237,6 +1236,7 @@ const fileTypeIcon = computed(() => {
                   @error="handleImageError"
                   @load="handleImageLoad"
                   @contextmenu.prevent
+                  :preview-teleported="true"
                 >
                   <template #error>
                     <div class="error-icon">

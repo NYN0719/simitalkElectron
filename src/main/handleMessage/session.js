@@ -95,7 +95,21 @@ async function setSession(item, length) {
       }
     }
     // 从本地读取会话配置
-    const localConfig = store.get("userSessionSettiongs");
+    let localConfig = store.get("userSessionSettiongs");
+    if(!localConfig){
+      const initData = {
+          "disturbSetting": {
+              "openDisturbFriends": [],
+              "openDisturbGroups": []
+          },
+          "topChatSetting": {
+              "topChatGroups": [],
+              "topChatFriends": []
+          }
+      };
+      store.set('userSessionSettiongs',initData );
+      localConfig = initData;
+    }
     let isTop=0,disturbSetting = 0;
     if(newItem.chartType == 1){
       isTop = localConfig.topChatSetting.topChatGroups.includes(thirdID)?1:0
