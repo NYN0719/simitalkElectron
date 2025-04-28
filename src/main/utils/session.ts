@@ -109,18 +109,7 @@ export async function batchUpdateTopOrDisturb(changes:ChangeTopOrDisturbType[]){
 
 function updateLocalConfig(changes:ChangeTopOrDisturbType[]){
     let local:UserSessionSettings = store.get('userSessionSettiongs');
-    if(!local){
-        local = {
-            "disturbSetting": {
-                "openDisturbFriends": [],
-                "openDisturbGroups": []
-            },
-            "topChatSetting": {
-                "topChatGroups": [],
-                "topChatFriends": []
-            }
-        }
-    }
+    if(!local) local = initConfig();
     changes.forEach(change=>{
         if(change.attributeName === "disturb"){
             if(change.targetType === "friend"){
@@ -153,4 +142,19 @@ function updateLocalConfig(changes:ChangeTopOrDisturbType[]){
         }
     })
     store.set('userSessionSettiongs',local);
+}
+
+function initConfig(){
+    const initData = {
+        "disturbSetting": {
+            "openDisturbFriends": [],
+            "openDisturbGroups": []
+        },
+        "topChatSetting": {
+            "topChatGroups": [],
+            "topChatFriends": []
+        }
+    };
+    store.set('userSessionSettiongs',initData );
+    return initData;
 }
