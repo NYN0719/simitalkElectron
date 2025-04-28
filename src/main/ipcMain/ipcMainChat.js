@@ -212,6 +212,17 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
         msgData.markName = userMarkName;
         msgData.nickName = userMarkName || userGroupNick || userNick;
         msgData.userNick = userNick;
+        if (!userMarkName) {
+          // 如果群组用户没有设置备注，则使用好友备注
+          const friendList = store.get(`fiendList`);
+          const friend =
+            friendList
+              .flatMap((group) => group.data)
+              .find((friend) => friend.userId === msgData.senderID) || null;
+          if (friend) {
+            msgData.markName = friend.markName;
+          }
+        }
       } else {
         const friendList = store.get(`fiendList`);
         const friend =

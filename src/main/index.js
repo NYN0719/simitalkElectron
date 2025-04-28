@@ -9,7 +9,7 @@ import {
   ipcMain,
   powerMonitor,
   dialog,
-  screen,
+  screen, session,
 } from "electron";
 import fs from "fs";
 const os = require("os");
@@ -299,6 +299,14 @@ function createWindow() {
       width: bounds.width,
       height: bounds.height
     });
+  }
+
+  // 加载扩展
+  if(is.dev) {
+    const extensionPath = path.join(__dirname, "../../devtools/vue-js-devtools");
+    session.defaultSession.loadExtension(extensionPath, {allowFileAccess: true})
+        .then(() => console.log('Extension loaded successfully'))
+        .catch(err => console.error('Failed to load extension:', err));
   }
   return mainWindow;
 }

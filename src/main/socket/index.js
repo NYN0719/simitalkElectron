@@ -249,7 +249,6 @@ function heartbeat() {
 	}
 	timer && clearInterval(timer)
 	timer = setInterval(() => {
-		console.log('发送心跳包 -', new Date().toLocaleString());
 		sendMsg(data)
 	}, 10000)
 }
@@ -320,6 +319,7 @@ function Offline() {
 
 //处理返回message
 async function handleMessage(message) {
+	console.log("ws message objectType:",message.objectType)
 	switch (Number(message.objectType)) {
 		case OBJECTTYPE.HEART:
 			// 100代表心跳
@@ -332,10 +332,12 @@ async function handleMessage(message) {
 			// console.log(`get messageString (time: ${new Date().toLocaleString()}) :xia xian le`)
 			break
 		case OBJECTTYPE.CHAT:
+			console.log("ws message.chat:",`sendUserId:${message.sendUserId},groupId:${message.groupId},time:${message.msgTime}`)
 			// 1代表聊天
 			handleChatMessage(message)
 			break
 		case OBJECTTYPE.REVOKE:
+			console.log("ws message.revoke",`sendUserId:${message.sendUserId},groupId:${message.groupId}`)
 			// 2代表撤回
 			handleChatRevokeMessage(message)
 			break
@@ -375,16 +377,16 @@ async function handleMessage(message) {
 			break
 		case OBJECTTYPE.TELSERVICE:
 			//处理电话业务
-			console.log('get TELSERVICE :', message)
+			console.log('ws message.TELSERVICE :', message)
 			telMessage(message)
 			break
 		case OBJECTTYPE.SESSION_SETTING_ALL:
-			console.log('get user session settings success')
+			console.log('ws message.SESSION_SETTING_ALL')
 			if(!message.userSettings) return;
 			batchUpdateSessionStatus(message.userSettings)
 			break;
 		case OBJECTTYPE.SESSION_SETTING_SINGLE:
-			console.log('get user session change success')
+			console.log('ws message.SESSION_SETTING_SINGLE')
 			if(!message.changes || message.changes.length === 0) return;
 			batchUpdateTopOrDisturb(message.changes);
 			break;

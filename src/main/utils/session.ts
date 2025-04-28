@@ -53,7 +53,7 @@ export async function changeSessionStatus(sessionItem:SessionItemType,changedPro
     if(changedProperty.hasOwnProperty('disturbSetting')){
         sessionInfo[0].disturbSetting = changedProperty.disturbSetting;
     }
-    updateSessionToTable(sessionInfo[0]);
+    await updateSessionToTable(sessionInfo[0]);
     notifyRendererSession();
 }
 
