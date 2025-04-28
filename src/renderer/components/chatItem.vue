@@ -1004,9 +1004,10 @@ const getMessageSenders = computed(() => {
   if (hasGroupNick) {
     return "群聊";
   }
+  // 只用userNick
   const uniqueUsers = new Set(
     messages.value.map(
-      (msg) => msg.user?.userNick || msg.user?.userName || msg.user?.name
+      (msg) => msg.user?.userNick ?? ''
     )
   );
   const userArray = Array.from(uniqueUsers);
@@ -1024,7 +1025,11 @@ const processUserArray = (userArray) => {
   }
 
   if (userArray.length === 2) {
-    return `${userArray[0]}与${userArray[1]}`;
+    if(userArray[1]){
+      return `${userArray[0]}与${userArray[1]}`;
+    }else{
+      return userArray[0];
+    }
   }
 
   return "群聊";
