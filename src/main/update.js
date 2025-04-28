@@ -153,14 +153,20 @@ ipcMain.on('download-update', (event, url) => {
     event.sender.send('update-error', { message: '下载URL为空' });
     return;
   }
-  
+  let newPercent = 0;
+  let oldPercent = 0;
   // 开始下载
   currentDownload = downloadManager.download({
     url: url,
     onProgress: (percent) => {
       // 发送进度更新到渲染进程
       event.sender.send('download-progress', { percent });
-      log.info(`下载进度: ${percent.toFixed(2)}%`);
+      // 只记录整数的进度
+      newPercent = Math.floor(percent);
+      if (newPercent - oldPercent >= 1) {
+        oldPercent = newPercent;
+        log.info(`下载进度: ${newPercent}%`);
+      }
     },
     onCompleted: (filePath) => {
       // 下载完成后通知渲染进程
