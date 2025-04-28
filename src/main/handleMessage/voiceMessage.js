@@ -11,7 +11,7 @@ async function handleVoiceMessage(msgItem, isHistory) {
 	const global = await getState()
 	const senderID = msgItem.sendUserId || msgItem.friendUserId
 	const fileSliceDownloader = new FileDownloader({ fileName: `${msgItem.messageBody.clientMessageId}.${msgItem.messageBody.voiceSuffix}`, fileUrl: msgItem.messageBody.voiceUrl })
-	fileSliceDownloader.downloadFile().then(async(res) => {
+	const res = await fileSliceDownloader.downloadFile()
 		if (msgItem.chartType === 0) {
 			//chartType=0 私聊
 			const msgData = {
@@ -84,7 +84,6 @@ async function handleVoiceMessage(msgItem, isHistory) {
 			}
 			callback()
 		}
-	})
 	
 
 	function callback() {
