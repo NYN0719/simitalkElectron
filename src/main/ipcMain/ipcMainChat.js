@@ -31,23 +31,23 @@ import { useAsyncData } from "../http/index";
 import { insertOrReplaceGroupUserToTable } from "../SQLite/groupUserManager";
 
 // 处理获取最近消息的请求
-ipcMain.handle('getRecentHistoryChat', async (event, { limit = 50 }) => {
+ipcMain.handle("getRecentHistoryChat", async (event, { limit = 50 }) => {
   const data = {
     ...arg,
     listCount: limit,
-    sortType: 'desc',
-    msgTime: new Date().getTime()
+    sortType: "desc",
+    msgTime: new Date().getTime(),
   };
   getHistoryMessageList(data);
 });
 
 // 处理获取剩余历史消息的请求
-ipcMain.handle('getRemainingHistoryChat', async (event, arg) => {
+ipcMain.handle("getRemainingHistoryChat", async (event, arg) => {
   const data = {
     ...arg,
     listCount: 200, // 每批加载更多消息
-    sortType: 'desc',
-    msgTime: new Date().getTime()
+    sortType: "desc",
+    msgTime: new Date().getTime(),
   };
   getHistoryMessageList(data);
 });
@@ -219,7 +219,7 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
             friendList
               .flatMap((group) => group.data)
               .find((friend) => friend.userId === msgData.senderID) || null;
-          if (friend) {
+          if (friend && friend?.markName) {
             msgData.markName = friend.markName;
           }
         }
