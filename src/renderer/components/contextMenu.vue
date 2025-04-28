@@ -412,7 +412,6 @@ const sendMsg = async (chartType, item) => {
     const exists = data[0].thirdID == thirdID;
     sessionItem = {
       ...data[0],
-      isTop: 0,
       sessionName: item.userMarkName || data[0].sessionName || item.userNick,
       sessionTime: exists ? data[0].sessionTime : new Date().getTime(),
       unreadNum: 0,
