@@ -144,7 +144,14 @@ ipcMain.handle('addSessionColumn', async (event, args) => {
 
 ipcMain.on('insertOrReplaceSessionToTable', async (event, args) => {
   try {
-    await insertOrReplaceSessionToTable(args)
+    let session;
+    if(args.thirdID){
+      const sessions = await getSessionByThirIdFromTable(args.thirdID);
+      if(sessions.length>0){
+        session = sessions[0]
+      }
+    }
+    await insertOrReplaceSessionToTable({...session,...args})
     notifyRendererSession()
   } catch (error) {
     console.error('insertOrReplaceSessionToTable error', error)
