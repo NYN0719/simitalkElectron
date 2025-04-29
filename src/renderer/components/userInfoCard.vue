@@ -73,7 +73,6 @@ const sendMsg = async (chartType, item) => {
       thirdType: chartType,
       sessionPic: item.userHeadUrl,
       sessionName: userNickname,
-      isTop: 0,
       sessionContent: "",
       sessionTime: new Date().getTime(),
       unreadNum: 0,
