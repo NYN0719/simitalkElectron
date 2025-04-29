@@ -8,11 +8,18 @@ import userInfoCard from "@/components/userInfoCard.vue";
 import prviewDialong from "@/components/prviewDialong.vue";
 import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
+const { ipcRenderer } = window.electron;
+import refreshToken from "@/common/utils/refreshToken";
+
 //切换nav
 const navIndex = computed(() => {
   return ref(chatStore.navInd).value;
 });
 
+ipcRenderer.on('refreshToken', () => {
+  console.log('401:refreshToken')
+  refreshToken()
+})
 
 </script>
 <!-- 修改 -->
