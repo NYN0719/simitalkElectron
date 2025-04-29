@@ -1709,7 +1709,7 @@ const fileTypeIcon = computed(() => {
                 `${ chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name } : ${chatItem.qutamsg}`
               }}</pre>
               <pre style="white-space: normal" v-else>{{
-                `${parsedData.quoteData?.user.name ||  chatItem.quotedMsgInfo?.userNick } : ${chatItem.qutamsg}`
+                `${ chatItem.quotedMsgInfo?.userNick  || parsedData.quoteData?.user.name  } : ${chatItem.qutamsg}`
               }}</pre>
             </div>
           </div>
