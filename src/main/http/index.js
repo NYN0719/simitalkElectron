@@ -12,7 +12,7 @@ import { getHeader } from '../utils.js'
 import { getState } from '../ele-store.js'
 import { ipcMain } from 'electron'
 
-const url = import.meta.env.VITE_API_URL
+const url = getState('', 'apiIp') || import.meta.env.VITE_API_URL
 const baseUrl = url
 
 const $axios = axios.create({
