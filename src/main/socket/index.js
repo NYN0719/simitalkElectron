@@ -13,6 +13,7 @@ import MessageQueue from './messageQueue'
 const WebSocket = require('ws')
 const { powerMonitor } = require('electron');
 import { fileSliceUploaderMap, fileSliceDownloaderMap } from '../ipcMain/ipcMainFile'
+import {batchUpdateSessionStatus,batchUpdateTopOrDisturb} from '../utils/session';
 
 const url = import.meta.env.VITE_SOCKET_URL
 const wsUrl = url;
@@ -248,7 +249,6 @@ function heartbeat() {
 	}
 	timer && clearInterval(timer)
 	timer = setInterval(() => {
-		console.log('发送心跳包 -', new Date().toLocaleString());
 		sendMsg(data)
 	}, 10000)
 }
@@ -318,8 +318,11 @@ function Offline() {
 }
 
 //处理返回message
-async function handleMessage(messageString) {
-	switch (Number(messageString.objectType)) {
+async function handleMessage(message) {
+	if(Number(message.objectType) !== 100){
+		console.log("ws message objectType:",message.objectType)
+	}
+	switch (Number(message.objectType)) {
 		case OBJECTTYPE.HEART:
 			// 100代表心跳
 			break
@@ -331,33 +334,35 @@ async function handleMessage(messageString) {
 			// console.log(`get messageString (time: ${new Date().toLocaleString()}) :xia xian le`)
 			break
 		case OBJECTTYPE.CHAT:
+			console.log("ws message.chat:",`sendUserId:${message.sendUserId},groupId:${message.groupId},time:${message.msgTime}`)
 			// 1代表聊天
-			handleChatMessage(messageString)
+			handleChatMessage(message)
 			break
 		case OBJECTTYPE.REVOKE:
+			console.log("ws message.revoke",`sendUserId:${message.sendUserId},groupId:${message.groupId}`)
 			// 2代表撤回
-			handleChatRevokeMessage(messageString)
+			handleChatRevokeMessage(message)
 			break
 		case OBJECTTYPE.SENDMSGCALLBACK:
 			// 3代表发送消息回执
 			//根据好友ID确认修改的表名，消息Id修改消息发送状态 msgState  //消息状态  0原生  1  发送中  2 成功  3 失败
-			changeMsgState(messageString)
+			changeMsgState(message)
 			break
 		case OBJECTTYPE.UNREADMSG:
 			// 0代表未读消息
 			//处理群聊未读消息
-			if (messageString.unreadGroupList && messageString.unreadGroupList.length > 0) {
-				await handleGroupMessage(messageString.unreadGroupList, true)
+			if (message.unreadGroupList && message.unreadGroupList.length > 0) {
+				await handleGroupMessage(message.unreadGroupList, true)
 			}
 			// 处理私聊未读消息
-			if (messageString.unreadFriendList && messageString.unreadFriendList.length > 0) {
-				await handleFirendMessage(messageString.unreadFriendList, true)
+			if (message.unreadFriendList && message.unreadFriendList.length > 0) {
+				await handleFirendMessage(message.unreadFriendList, true)
 			}
-			if (messageString.sortType === 'all') {
+			if (message.sortType === 'all') {
 				console.log('getAllHistoryChatResult')
 				getAllHistoryChatResult()
 
-			} else if (messageString.sortType === 'desc') {
+			} else if (message.sortType === 'desc') {
 				console.log('getHistoryChatResult')
 				getHistoryChatResult()
 			}
@@ -368,19 +373,29 @@ async function handleMessage(messageString) {
 			break
 		case OBJECTTYPE.REFRESHTOKEN:
 			//调用刷新token后再次发送消息
-			sendRefreshToken(messageString.msg).then((res) => {
+			sendRefreshToken(message.msg).then((res) => {
 				sendMsg(JSON.parse(res))
 			})
 			break
 		case OBJECTTYPE.TELSERVICE:
 			//处理电话业务
-			console.log('get TELSERVICE :', messageString)
-			telMessage(messageString)
+			console.log('ws message.TELSERVICE :', message)
+			telMessage(message)
 			break
 		case OBJECTTYPE.UPDATARISKUSERORGROUP:
 			//更新风险用户或群  安全推到后端，后端再推到前端
 			notifyRenderer('refresh-risk-info', messageString)
 			break
+		case OBJECTTYPE.SESSION_SETTING_ALL:
+			console.log('ws message.SESSION_SETTING_ALL')
+			if(!message.userSettings) return;
+			batchUpdateSessionStatus(message.userSettings)
+			break;
+		case OBJECTTYPE.SESSION_SETTING_SINGLE:
+			console.log('ws message.SESSION_SETTING_SINGLE')
+			if(!message.changes || message.changes.length === 0) return;
+			batchUpdateTopOrDisturb(message.changes);
+			break;
 		default:
 			// console.log('get message :', messageString)
 			break

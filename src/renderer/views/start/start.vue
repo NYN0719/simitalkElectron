@@ -371,7 +371,7 @@ const checkToken = async () => {
       global && global.token && global.userInfo
         ? await refreshToken()
         : { type: 0 };
-    console.log("refreshToken success type", refreshTokenObj.type);
+    console.log("refreshToken type", refreshTokenObj.type);
 
     // 处理强制登出情况
     if (refreshTokenObj.forceLogout) {

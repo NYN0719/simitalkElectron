@@ -20,6 +20,8 @@ import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 import { aesEncrypt } from '../utils'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
+import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
+
 
 
 const Adaptation = (messageText, callIdList) => {
@@ -69,15 +71,15 @@ async function sendQuoteMessage(data) {
         objectType: 1,
     }
 
+    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
     let sessionItemData = {
+        ...localSession[0],
         thirdID: data.targetID,
         thirdType: data.chartType,
-        isTop: data.isTop,
         sessionContent: '[引用消息]',
         sessionTime: new Date().getTime(),
         unreadNum: 0,
         show: 0,
-        disturbSetting: 0
     }
     // 单聊
     if (data.chartType === 0) {
@@ -148,7 +150,6 @@ async function insertChart(data) {
         msgTime: timestamp,
         msgType: data.messageType,
         msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
-        msgTime: timestamp,
         msgContent: JSON.stringify({
             text: data.msgContent,
             quoteData: JSON.parse(data.messageBody.quoteData || '[]'),

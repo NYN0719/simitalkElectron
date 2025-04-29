@@ -248,4 +248,10 @@ export default {
     method: 'post',
     url: '/v1/earlywarningKeyword/getAllEarlywrningWordToClient'
   },
+  //初始化用户配置
+  uploadUserSettings: {
+    method: 'post',
+    url: '/v1/init/uploadUserSettings'
+  }
+
 };

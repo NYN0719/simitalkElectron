@@ -9,7 +9,7 @@ import {
   ipcMain,
   powerMonitor,
   dialog,
-  screen,
+  screen, session,
 } from "electron";
 import fs from "fs";
 const os = require("os");
@@ -21,10 +21,11 @@ import { notifyRendererSession } from "./handleMessage/session";
 import { doScreenShot } from "./screenshots";
 import "./sendMessage/index.js";
 import "./log.js";
-import { getState } from "./ele-store";
+import { getState,store } from "./ele-store";
 const log = require("electron-log");
 const path = require("path");
 import { checkApi, checkSocket } from "./network-check";
+import reportSessionSetting from "./reportSessionSetting";
 let myWindow = null;
 let tray = null;
 let flashInterval = null; // 用于Windows托盘图标闪烁
@@ -180,11 +181,19 @@ function updateUnreadCount(count, msgBelong = 1) {
   }
 }
 function createWindow() {
-  const mainWindow = new BrowserWindow({
+  const windowState = store.get('windowState', {
     width: 900,
     height: 700,
+    x: undefined,
+    y: undefined
+  });
+  const mainWindow = new BrowserWindow({
+    width: windowState.width,
+    height: windowState.height,
     minWidth: 900, // Set the minimum width
     minHeight: 700, // Set the minimum height
+    x: windowState.x,
+    y: windowState.y,
     show: false,
     autoHideMenuBar: true,
     icon,
@@ -199,6 +208,10 @@ function createWindow() {
       nodeIntegrationInWorker: true,
     },
   });
+  // 监听窗口移动和调整大小，保存状态
+  mainWindow.on('resize', saveWindowState);
+  mainWindow.on('move', saveWindowState);
+
   mainWindow.setIcon(path.join(__dirname, "../../resources/icon.png"));
   mainWindow.on("ready-to-show", () => {
     mainWindow.show();
@@ -275,6 +288,26 @@ function createWindow() {
       }
     }
   });
+
+  // 保存窗口状态
+  function saveWindowState() {
+    if (!mainWindow) return;
+    const bounds = mainWindow.getBounds();
+    store.set('windowState', {
+      x: bounds.x,
+      y: bounds.y,
+      width: bounds.width,
+      height: bounds.height
+    });
+  }
+
+  // 加载扩展
+  if(is.dev) {
+    const extensionPath = path.join(__dirname, "../../devtools/vue-js-devtools");
+    session.defaultSession.loadExtension(extensionPath, {allowFileAccess: true})
+        .then(() => console.log('Extension loaded successfully'))
+        .catch(err => console.error('Failed to load extension:', err));
+  }
   return mainWindow;
 }
 
@@ -514,6 +547,9 @@ if (!gotTheLock) {
     };
     return systemInfo;
   });
+  ipcMain.on('reportSessionSetting',()=>{
+    reportSessionSetting();
+  })
 }
 // 获取网络信息的函数
 function getNetworkInfo() {

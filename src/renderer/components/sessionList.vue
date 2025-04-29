@@ -1,7 +1,7 @@
 <script setup>
 import { formatTimestamp } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
-import { getState, getUserInfo } from "@/store";
+import { getState, setState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { changeSessionTable } from "@/common/utils/ipcRendererEvents";
 import playvoice from "@/components/playvoice.vue";
@@ -9,7 +9,15 @@ import SessionAvatar from "@/components/SessionAvatar.vue";
 import { getFriendListAndGroupList } from "@/common/utils/init";
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from "vue";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
+import SessionMenu from "./sessionMenu.vue";
+import SessionListItem from "@/components/SessionListItem.vue";
+import icon_btn_fold from '@/assets/images/icon_btn_fold.png';
 const chatStore = useChatStore();
+// 右键菜单的对象
+const contextItem = ref(null);
+const contextPosition = ref({x:0,y:0});
+const isTopListFold = ref(false);
+const currSessionPos = ref('topUnreadList');
 
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
@@ -27,28 +35,34 @@ watch(
     // 在这里可以执行其他操作，比如更新 UI 或者发送请求
   }
 );
+
 const emit = defineEmits(["getList"]);
 const lastSelectedTime = ref(0);
 const selectedThirdID = ref(null); // 新增状态标志
 
-const selectSession = async (items) => {
+
+const selectSession = async (items,type) => {
   const now = Date.now();
   if (now - lastSelectedTime.value <= 300) return; // 防抖
-
-  items.unreadNum = 0;
-  updateSessionobj(items);
+  if(items.isTop){
+      if(items.unreadNum>0) currSessionPos.value = "topUnreadList";
+      if(items.unreadNum==0) currSessionPos.value = "topCanFoldList";
+  }else{
+      currSessionPos.value = "topUnreadList";
+  }
   chatStore.setQuoteContent({});
-
   if (chatStore.lastSelectedThirdID === items.thirdID) {
+    items.unreadNum = 0;
+    updateSessionobj(items);
     // 同一会话只清除未读消息
     chatStore.clearsessionCallIds(items.thirdID);
     return;
   }
-
   // 更新会话状态
   chatStore.setNowSession(items);
   lastSelectedTime.value = now;
   chatStore.setLastSelectedThirdID(items.thirdID);
+
 
   // 处理群组信息
   if (items.thirdType === 1) {
@@ -63,7 +77,7 @@ const selectSession = async (items) => {
 
   // 加载消息列表
   try {
-    await chatStore.getChaList({ 
+     chatStore.getChaList({ 
       thirdID: items.thirdID, 
       isFirst: true,
       keepPosition: true // 添加标记以保持滚动位置
@@ -71,8 +85,12 @@ const selectSession = async (items) => {
     // 更新未读状态
     emit("getList");
     chatStore.clearsessionCallIds(items.thirdID);
+    items.unreadNum = 0;
+    updateSessionobj(items);
   } catch (err) {
     console.error("获取消息列表失败:", err);
+    items.unreadNum = 0;
+    updateSessionobj(items);
   }
 }
 
@@ -87,28 +105,51 @@ const scrollToSelectedSession = (thirdID) => {
   }
 };
 // 右键左侧会话列表弹出menu
-const showSessionMenu = (event, item) => {};
+const showSessionMenu = (event, item) => {
+  return false;
+  contextItem.value = item;
+  contextPosition.value = {x:event.pageX,y:event.pageY};
+};
+
 const searchText = ref(""); // 搜索
 // 过滤左侧消息列表
 const filterSession = computed(() => {
   // 过滤会话
-  const filtered = sessionList.value.filter((item) => {
-    return item.sessionName
+  return sessionList.value.filter((item) => {
+    return !item.isTop && item.sessionName
       ?.toLowerCase()
-      .includes(searchText.value.toLowerCase());
+      .includes(searchText.value.toLowerCase())
+      
   });
-  // 排序会话
-  return filtered.sort((a, b) => {
-    // 如果 a.isTop 和 b.isTop 都为 1，返回 0，保持原顺序
-    if (a.isTop === b.isTop) return 0;
-    // 如果 a.isTop 为 1，排在前面
-    if (a.isTop === 1) return -1;
-    // 如果 b.isTop 为 1，排在前面
-    if (b.isTop === 1) return 1;
-    // 其他情况保持原顺序
-    return 0;
-  });
+  
 });
+const topSessionList = computed(()=>{
+  return sessionList.value.filter((item) => {
+    return !!item.isTop && item.sessionName
+      ?.toLowerCase()
+      .includes(searchText.value.toLowerCase())
+      
+  });
+})
+
+const topSessionCanFoldList = computed(()=>{
+  return topSessionList.value.filter(item=> {
+    if(item.ID === nowSession.value.ID){
+        return currSessionPos.value =="topCanFoldList" && (item.disturbSetting || item.unreadNum == 0)
+    }
+    return item.disturbSetting || item.unreadNum == 0
+  })
+})
+
+const topSessionUnReadList = computed(()=>{
+  return topSessionList.value.filter(item=> {
+      if(item.ID === nowSession.value.ID && currSessionPos.value =="topUnreadList"){
+          return true;
+      }
+      return !item.disturbSetting && item.unreadNum > 0
+  })
+})
+
 const handleSearch = (e) => {
   // 获取选择的文本范围
   const start = e.target.selectionStart;
@@ -126,7 +167,8 @@ const setDefaultAvatar = (event) => {
   event.target.src = "../assets/images/mrPoto.png";
 };
 // 在组件的 mounted 钩子中添加事件监听
-onMounted(() => {
+onMounted(async () => {
+  isTopListFold.value = await getState('sessionListFoldStatus');
   window.electron.ipcRenderer.on("scrollToSession", (event, thirdID) => {
     scrollToSelectedSession(thirdID);
   });
@@ -136,6 +178,7 @@ onMounted(() => {
 onUnmounted(() => {
   window.electron.ipcRenderer.removeAllListeners("scrollToSession");
 });
+
 </script>
 <template>
   <div class="sidebar-top">
@@ -150,51 +193,62 @@ onUnmounted(() => {
       </template>
     </el-input>
   </div>
+
+  <ul class="session-list topList">
+    <SessionListItem
+      v-for="item in topSessionUnReadList"
+      :key="item.ID"
+      :item="item"
+      :nowSession="nowSession"
+      :sessionCallIds="sessionCallIds"
+      :showSessionMenu="showSessionMenu"
+      :selectSession="selectSession"
+      type="unReadList"
+    />
+  </ul>
+  <ul class="session-list topList" v-if="!isTopListFold">
+    <SessionListItem
+      v-for="item in topSessionCanFoldList"
+      :key="item.ID"
+      :item="item"
+      :nowSession="nowSession"
+      :sessionCallIds="sessionCallIds"
+      :showSessionMenu="showSessionMenu"
+      :selectSession="selectSession"
+      type="canFoldList"
+    />
+  </ul>
+  <div class="foldButton" v-if="topSessionList.length>5" @click="()=> {isTopListFold = !isTopListFold; setState(isTopListFold,'sessionListFoldStatus')}">
+    <div>
+      <img height="25" width="25" src="../assets/images/icon_btn_fold.png">
+      {{!isTopListFold?'折叠置顶聊天':`${topSessionCanFoldList.length}个置顶聊天` }}
+    </div>
+    
+    <el-icon>
+      <ArrowDown style="color:#7b7b7b;" v-if="isTopListFold" />
+      <ArrowUp style="color:#7b7b7b;" v-else />
+    </el-icon>
+  </div>
   <ul class="session-list">
-    <li
-      :class="{
-        act: nowSession.thirdID === item.thirdID,
-        act1: item.isTop === 1,
-      }"
+    <SessionListItem
       v-for="item in filterSession"
       :key="item.ID"
-      v-show="item.sessionPic"
-      @click="selectSession(item)"
-      @contextmenu="showSessionMenu($event, item)"
-      :data-session-id="item.thirdID"
-    >
-      <div class="img-head">
-        <SessionAvatar :src="item.sessionPic" />
-        <i
-          class="session-list-info-unread"
-          v-if="item.unreadNum !== 0 && item.disturbSetting != 1"
-          >{{ item.unreadNum > 99 ? "..." : item.unreadNum }}</i
-        >
-      </div>
-      <div class="session-list-box">
-        <p class="session-list-info">
-          <span class="session-list-info-name">{{ item.sessionName }}</span>
-          <span class="session-list-info-time">{{
-            formatTimestamp(item.sessionTime)
-          }}</span>
-        </p>
-        <div class="sessionMsg">
-          <p class="session-list-msg">
-            <span
-              style="color: red"
-              v-if="sessionCallIds.has(item.thirdID) && item.sessionContent"
-              >[有人@我]</span
-            >
-            {{ item.sessionContent }}
-          </p>
-          <div class="miandarao" v-if="item.disturbSetting == 1">
-            <img src="../assets/images/miandarao.png" alt="" />
-          </div>
-        </div>
-      </div>
-    </li>
+      :item="item"
+      :nowSession="nowSession"
+      :sessionCallIds="sessionCallIds"
+      :showSessionMenu="showSessionMenu"
+      :selectSession="selectSession"
+      type="normalList"
+    />
   </ul>
   <playvoice></playvoice>
+  <SessionMenu 
+    v-if="!!contextItem" 
+    :contextItem="contextItem" 
+    :contextPosition="contextPosition"
+    @hide="()=>{contextItem = null;}"
+    >
+  </SessionMenu>
 </template>
 <style scoped lang="less">
 .sessionMsg {
@@ -220,6 +274,10 @@ onUnmounted(() => {
   justify-content: flex-start;
   height: calc(100% - 56px);
   width: 100%;
+  &.topList{
+    height: auto;
+    transition: height 0.3s ease;
+  }
   li.act {
     background-color: #dedede;
   }
@@ -232,6 +290,7 @@ onUnmounted(() => {
     align-items: center;
     width: 100%;
     height: 74px;
+    min-height: 74px;
     box-sizing: border-box;
     padding: 10px 15px;
     .img-head {
@@ -305,6 +364,11 @@ onUnmounted(() => {
   li:hover {
     background-color: #eeeeee;
   }
+}
+.foldButton{
+  height: 50px; width: 100%; padding: 10px 15px; position: sticky; bottom: 0; box-sizing: border-box; display: flex; align-items: center; background-color: #eaeaea; justify-content: space-between; cursor: pointer;
+    border-top: 1px solid #E0E0E0;
+  &>div{display: flex; gap: 15px; align-items: center; color: #737373; }
 }
 .sidebar-top {
   display: flex;

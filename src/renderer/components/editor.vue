@@ -25,6 +25,8 @@ import { getUserInfo } from "@/store";
 import { initAgora } from "@/common/utils/basicEngagement";
 import useQuote from "@/hook/useQuote.js";
 import useFile from "@/hook/useFile";
+import eventBus from "@/common/utils/eventBus";
+
 const { saveImageByBase64, screenshots } = window.api;
 const { ipcRenderer } = window.electron;
 const { proxy } = getCurrentInstance();
@@ -450,6 +452,7 @@ const insertTextAtCaret = (text) => {
 };
 const sendContent = async (nowSession) => {
   // 获取所有图片元素和文本内容
+  eventBus.emit("scrollToBottom");
   const images = editor.value.getElementsByTagName("img");
   const hasImages = images.length > 0;
   const textContent = editor.value.innerText.trim();
@@ -501,6 +504,7 @@ const sendContent = async (nowSession) => {
         },
       };
       await sendMessage(sendData);
+      eventBus.emit("scrollToBottom");
     }
   }
 
@@ -629,10 +633,13 @@ const handleKeyDown = (event) => {
     return;
   }
 
-  if (event.key === "Enter" && !isPinYin) {
-    // 阻止默认行为
-    event.preventDefault();
-    sendContent(nowSession.value);
+  if (event.key === "Enter") {
+    eventBus.emit("scrollToBottom");
+    if(!isPinYin){
+      // 阻止默认行为
+      event.preventDefault();
+      sendContent(nowSession.value);
+    }
     return;
   }
 };

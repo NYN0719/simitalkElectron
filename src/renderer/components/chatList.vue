@@ -10,6 +10,7 @@
       :buffer="300"
       :estimateSize="80"
       :keeps="40"
+      id="chat-list-vir"
     >
       <template #default="{ itemData, index }">
         <chatItem
@@ -152,13 +153,13 @@ const handleScroll = (event) => {
 };
 
 // 监听聊天列表变化，自动滚动到底部
-watch(() => chatListObj.value.length, (newVal, oldVal) => {
-  if (newVal > oldVal && isScrolledToBottom.value) {
-    nextTick(() => {
-      scrollToBottom();
-    });
-  }
-}, { flush: 'post' });
+// watch(() => chatListObj.value.length, (newVal, oldVal) => {
+//   if (newVal > oldVal && isScrolledToBottom.value) {
+//     nextTick(() => {
+//       scrollToBottom();
+//     });
+//   }
+// }, { flush: 'post' });
 
 onMounted(() => {
   eventBus.on("scrollToBottom", scrollToBottom);

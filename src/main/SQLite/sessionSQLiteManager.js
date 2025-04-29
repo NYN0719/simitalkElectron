@@ -12,6 +12,7 @@ import { getLastItemChatFromTable } from "./chatSQLiteManager";
 import { getLastItemGroupChatFromTable } from "./groupChatSQLiteManager";
 import { getSessionContent } from "../utils";
 import { store } from "../ele-store";
+import {getDatabaseConnection} from './SQLiteUtils';
 
 export function createTableName() {
   return `sessionList`;
@@ -108,6 +109,26 @@ export async function insertOrReplaceSessionToTable(sessionInfo) {
 export async function getSessionByThirIdFromTable(thirdID) {
   return getDataFromTableRow(createTableName(), "thirdID", thirdID)
 }
+
+/**
+ * 根据thirdIDs批量查询会话
+ * @param {Array} thirdIDs 会话id
+ */
+export async function getSessionsByThirIds(thirdIDs) {
+  const db = await getDatabaseConnection();
+  // 使用 getDataFromTable 函数查询多个 thirdID 对应的会话
+  const placeholders = thirdIDs.map(() => '?').join(',');
+  return new Promise((resolve, reject) => {
+    db.all(`SELECT * FROM ${createTableName()} WHERE thirdID IN (${placeholders})`, thirdIDs, (err, rows) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+      resolve(rows);
+    });
+  });
+}
+
 /**
  * 获取会话表
  * @returns {Promise} - 返回一个Promise对象，成功时返回会话数据，失败时返回错误信息
@@ -180,4 +201,27 @@ export async function getSessionAllFromTable() {
     }
   }
   return content;
+}
+
+/** 查询所有的数据 */
+export async function getAllSessionData(){
+  const db = await getDatabaseConnection();
+  return new Promise((resolve, reject) => {
+    db.all(`SELECT * FROM ${createTableName()}`, [], (err, rows) => {
+      if (err) {
+        console.error('getAllSessionData error:', err);
+        reject(err);
+      } else {
+        resolve(rows || []);
+      }
+    });
+  });
+
+}
+
+
+export async function updateSessionsToTable(sessions) {
+    for (const session of sessions) {
+      await updateDataToTable(createTableName(), session, 'thirdID', session.thirdID);
+    }
 }

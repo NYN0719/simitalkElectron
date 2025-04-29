@@ -113,7 +113,7 @@ const sendMsg = async (chartType) => {
   if (data && data.length > 0) {
     sessionItem = {
       ...data[0],
-      isTop: 0,
+      isTop: data.isTop,
       sessionTime: existingSession ? data[0].sessionTime : new Date().getTime(),
       unreadNum: 0,
     };
@@ -129,7 +129,7 @@ const sendMsg = async (chartType) => {
         chartType === 0
           ? selectedfriend.value.markName || selectedfriend.value.userNick
           : selectedfriend.value.groupName,
-      isTop: 0,
+      isTop: data.isTop,
       sessionContent: "",
       sessionTime: existingSession ? data[0].sessionTime : new Date().getTime(),
       unreadNum: 0,

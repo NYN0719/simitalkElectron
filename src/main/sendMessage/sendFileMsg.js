@@ -12,6 +12,7 @@ import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session"
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 import { fileMsgBodyToMsgContent } from "./uitls/msgBodyToMsgContent.js"
 import {fileMsgToSocketMsg} from "./uitls/msgToSocketMsg.js"
+import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 
 
 
@@ -82,12 +83,13 @@ async function insertFileChat(data) {
       friendList
         .flatMap((group) => group.data)
         .find((friend) => friend.userId === data.targetID) || null;
+    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
     const sessionItem = {
+      ...localSession[0],
       thirdID: data.targetID,
       thirdType: data.chartType,
       sessionPic: friend.userHeadUrl,
       sessionName: friend.markName || friend.userNick,
-      isTop: 0,
       sessionContent: "[文件]",
       sessionTime: timestamp,
       unreadNum: 0,
@@ -109,12 +111,13 @@ async function insertFileChat(data) {
       groupList
         .flatMap((group) => group.data)
         .find((group) => group.id === data.targetID) || null;
+    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
     const sessionItem = {
+      ...localSession[0],
       thirdID: data.targetID,
       thirdType: data.chartType,
       sessionPic: group.groupHeadUrl,
       sessionName: group.groupName,
-      isTop: 0,
       sessionContent: "[文件]",
       sessionTime: timestamp,
       unreadNum: 0,

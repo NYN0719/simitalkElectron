@@ -1,0 +1,157 @@
+<template>
+  <li
+    :class="{
+      act: nowSession.thirdID === item.thirdID,
+      act1: item.isTop === 1,
+    }"
+    :key="item.ID"
+    v-show="item.sessionPic"
+    @click="selectSession(item,type)"
+    @contextmenu="showSessionMenu($event, item)"
+    :data-session-id="item.thirdID"
+  >
+    <div class="img-head">
+      <SessionAvatar :src="item.sessionPic" />
+      <i
+        class="session-list-info-unread"
+        v-if="item.unreadNum !== 0 && item.disturbSetting != 1"
+        >{{ item.unreadNum > 99 ? "..." : item.unreadNum }}</i
+      >
+    </div>
+    <div class="session-list-box">
+      <p class="session-list-info">
+        <span class="session-list-info-name">{{ item.sessionName }}</span>
+        <span class="session-list-info-time">{{
+          formatTimestamp(item.sessionTime)
+        }}</span>
+      </p>
+      <div class="sessionMsg">
+        <p class="session-list-msg">
+          <span
+            style="color: red"
+            v-if="sessionCallIds.has(item.thirdID) && item.sessionContent"
+            >[有人@我]</span
+          >
+          {{ item.sessionContent }}
+        </p>
+        <div class="miandarao" v-if="item.disturbSetting == 1">
+          <img src="../assets/images/miandarao.png" alt="" />
+        </div>
+      </div>
+    </div>
+  </li>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue';
+import SessionAvatar from '@/components/SessionAvatar.vue';
+import { formatTimestamp } from '@/common/utils';
+
+const props = defineProps({
+  item: Object,
+  nowSession: Object,
+  sessionCallIds: Object,
+  selectSession: Function,
+  showSessionMenu: Function,
+  type:String
+});
+</script>
+
+<style scoped lang="less">
+.sessionMsg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  .miandarao {
+    width: 24px;
+    height: 20px;
+    flex-shrink: 0;
+    img {
+      width: 100%;
+      height: 100%;
+    }
+  }
+}
+li{
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+  height: 74px;
+  box-sizing: border-box;
+  padding: 10px 15px;
+  .img-head {
+    width: 39px;
+    height: 39px;
+    margin-right: 10px;
+    position: relative;
+    img {
+      width: 100%;
+      height: 100%;
+      border-radius: 13px;
+    }
+    .session-list-info-unread {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: #ff0000;
+      color: #fff;
+      font-size: 10px;
+      text-align: center;
+      line-height: 16px;
+      transform: translate(50%, -50%);
+    }
+  }
+  .session-list-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    width: calc(100% - 49px);
+    height: 39px;
+    .session-list-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      .session-list-info-name {
+        width: calc(100% - 70px);
+        line-height: 20px;
+        font-size: 16px;
+        color: #1a1a1a;
+        font-weight: 500;
+        text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
+        white-space: nowrap; /*让文字不换行*/
+        overflow: hidden; /*超出要隐藏*/
+      }
+      .session-list-info-time {
+        width: 70px;
+        font-size: 11px;
+        color: #737373;
+        text-align: right;
+      }
+    }
+    .session-list-msg {
+      width: 90%;
+      line-height: 16px;
+      font-size: 13px;
+      color: #737373;
+      text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
+      white-space: nowrap; /*让文字不换行*/
+      overflow: hidden; /*超出要隐藏*/
+    }
+  }
+  &:hover{background-color: #eeeeee;}
+  &.act {
+    background-color: #dedede!important;
+    &:hover{
+      background-color: #dedede;
+    }
+  }
+  &.act1 {background-color: #eaeaea;}
+}
+</style>

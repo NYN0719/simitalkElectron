@@ -15,6 +15,8 @@ async function init(id) {
       new Promise((resolve) => {
         ipcRenderer.send('initDB', id)
         ipcRenderer.send('initSensitiveWords')
+        //上报用户配置
+        ipcRenderer.send("reportSessionSetting");
         resolve()
       }),
       connectSocket()
@@ -52,6 +54,9 @@ const connectSocket = async () => {
 const getFriendListAndGroupList = async () => {
   try {
     const global = await getState()
+    if (!global) {
+      return
+    }
     const reData = {
       userId: global.userInfo.id,
     }

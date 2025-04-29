@@ -4,6 +4,7 @@ import { store } from '../ele-store'
 import { getSessionContent } from "../utils"
 import { updateUnreadCount } from '../index'
 const userId = store.get(`state.userInfo.id`)
+import { createGroupChatTable } from '../SQLite/groupChatSQLiteManager'
 
 // @/common/utils/init
 
@@ -93,12 +94,37 @@ async function setSession(item, length) {
         isAddUnreadNum = false
       }
     }
+    // 从本地读取会话配置
+    let localConfig = store.get("userSessionSettiongs");
+    if(!localConfig){
+      const initData = {
+          "disturbSetting": {
+              "openDisturbFriends": [],
+              "openDisturbGroups": []
+          },
+          "topChatSetting": {
+              "topChatGroups": [],
+              "topChatFriends": []
+          }
+      };
+      store.set('userSessionSettiongs',initData );
+      localConfig = initData;
+    }
+    let isTop=0,disturbSetting = 0;
+    if(newItem.chartType == 1){
+      isTop = localConfig.topChatSetting.topChatGroups.includes(thirdID)?1:0
+      disturbSetting = localConfig.disturbSetting.openDisturbGroups.includes(thirdID)?1:0
+    }else{
+      isTop = localConfig.topChatSetting.topChatFriends.includes(thirdID)?1:0
+      disturbSetting = localConfig.disturbSetting.openDisturbFriends.includes(thirdID)?1:0
+    }
     const sqlData = {
       thirdID,
       thirdType: newItem.chartType,
       sessionPic,
       sessionName,
-      isTop: 0,
+      isTop,
+      disturbSetting,
       sessionContent: '',
       sessionTime: newItem.msgTime || arguments[1] || new Date().getTime(),
       unreadNum: isAddUnreadNum ? addLength : 0,

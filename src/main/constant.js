@@ -158,6 +158,14 @@ const OBJECTTYPE = {
    * 更新风险用户或群
    */
   UPDATARISKUSERORGROUP:12,
+  /** 
+   * 用户设置的置顶、消息免打扰全部设置
+   */
+  SESSION_SETTING_ALL:601,
+  /**
+   * 用户修改的单条或多条 置顶、消息免打扰设置
+   */
+  SESSION_SETTING_SINGLE:602,
 }
 const API_IP_LIST = [
   "https://imapi2.simitalk.com",

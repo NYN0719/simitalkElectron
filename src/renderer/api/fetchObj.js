@@ -250,4 +250,12 @@ export default {
     method: 'get',
     url: '/v2/group/groupInfo'
   },
+  setFriendTopChat: {
+    method: 'post',
+    url: '/v2/userfriend/setFriendTopChat'
+  },
+  setFriendDisturb:{
+    method: 'post',
+    url: '/v2/userfriend/setFriendDisturb'
+  }
 };

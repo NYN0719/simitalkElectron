@@ -4,6 +4,7 @@ import { createGroupChatTable, insertGroupChatToTable } from '../SQLite/groupCha
 import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
+import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 
 
 export default async function sendChangeGroupNameMsg(data) {
@@ -50,17 +51,17 @@ export default async function sendChangeGroupNameMsg(data) {
   sendMsg(socketMsg)
   const groupList = store.get(`groupList`)
   const group = groupList.flatMap(group => group.data).find(group => group.id === data.targetID) || null;
+  const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
   const sessionItem = {
+    ...localSession[0],
     thirdID: data.targetID,
     thirdType: data.chartType,
     sessionPic: group.groupHeadUrl,
     sessionName: data.messageBody.groupName,
-    isTop: data.isTop,
     sessionContent: data.messageBody.message,
     sessionTime: timestamp,
     unreadNum: 0,
     show: 0,
-    disturbSetting: data.disturbSetting
   }
  await updateSessionToTableAndNotifyRenderer(sessionItem)
 }

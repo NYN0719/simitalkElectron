@@ -27,6 +27,7 @@ const refreshToken = async () => {
       return { type: 0, msg: '刷新token失败' }
     }
   } catch (error) {
+    console.log("刷新token失败",error);
     return { type: 2, msg: '没有网络' }
   }
 }

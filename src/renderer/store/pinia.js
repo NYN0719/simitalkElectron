@@ -49,11 +49,11 @@ export const useChatStore = defineStore('SimiTalk', () => {
   // 版本信息
   const versionInfo = ref({
     show:false,
-  })
+  });
   // Getters
   const unreadNumber = computed(() => {
     return sessionList.value.reduce((acc, cur) => {
-      if (cur.disturbSetting != 1 && cur.sessionPic  && cur.thirdID !== nowSession.value.thirdID) {
+      if (cur.disturbSetting != 1 && cur.sessionPic) {
         return acc + cur.unreadNum;
       }
       return acc;
@@ -154,6 +154,11 @@ export const useChatStore = defineStore('SimiTalk', () => {
     const { thirdID, msgData, isSelf } = data;
     if (nowSession.value.thirdID === thirdID) {
       chatList.value.push(msgData);
+      //检查滚动高度
+      const chatListNode = document.getElementById("chat-list-vir")
+      if(chatListNode && (chatListNode.children[0].clientHeight - chatListNode.clientHeight - chatListNode.scrollTop < 50)){
+        eventBus.emit("scrollToBottom");
+      }
       if (data.msgBelong !== 0) {
         chatList.value = Array.from(
           new Map(
@@ -162,7 +167,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
         ).sort((a, b) => a.msgTime - b.msgTime);
       }
       if (isSelf) {
-        eventBus.emit("scrollToBottom");
+        // eventBus.emit("scrollToBottom");
         // 当用户在群聊中发送消息时，清除该群的@提醒状态
         // if (sessionCallIds.value.has(thirdID)) {
         //   sessionCallIds.value.delete(thirdID);
@@ -404,6 +409,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
     setPrivewChat,
     setLastSelectedThirdID,
     setHebingMsgData,
-    setVersionInfo
+    setVersionInfo,
   };
 });
