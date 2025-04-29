@@ -1138,7 +1138,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           <div class="quoteClassName"></div>
           <div class="quoteClassMsg">
             <div class="quoteClassMsg-text" v-if="quoteObj.msgType == 0">
-              <span style="white-space: nowrap">{{ nowSession.thirdID == 0 ? quoteObj.nickName :quoteObj.userNick }}</span
+              <span style="white-space: nowrap">{{  quoteObj.userNick || quoteObj.nickName }}</span
               >:<span class="qutaMsgContent">{{ quoteObj.msgContent }}</span>
             </div>
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 11"

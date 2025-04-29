@@ -193,6 +193,7 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
         msgData.avatar = friend.userHeadUrl;
         msgData.userName = friend.userName;
         msgData.markName = friend.markName;
+        msgData.userNick = friend.userNick;
         msgData.nickName =
           friend.markName || friend.userNick || friend.userName;
       } else {

@@ -102,6 +102,7 @@ export async function modifyChatItem(item, nowSession) {
     item.avatar = fiendInfo.userHeadUrl;
     item.nickName = fiendInfo.userNick ? fiendInfo.userNick : "";
     item.markName = fiendInfo.markName ? fiendInfo.markName : "";
+    item.userNick = fiendInfo.userNick? fiendInfo.userNick : "";
     if (calculateEffectiveLength(item.nickName) > 20) {
       item.nickName = truncateToValidLength(item.nickName, 20) + "...";
     }
