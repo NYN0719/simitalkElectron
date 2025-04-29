@@ -1672,12 +1672,12 @@ const fileTypeIcon = computed(() => {
                       v-if="msg.messageType == 0 || msg.messageType == 25"
                     >
                       <span class="user-name">{{
-                        msg.user.userNick || msg.user.name
+                        msg.user.userNick || ''
                       }}</span
                       >：<span class="message-text">{{ msg.text }}</span>
                     </div>
                     <div class="forward-text" v-else>
-                      {{ msg.user.userNick || msg.user.name }}：{{
+                      {{ msg.user.userNick || '' }}：{{
                         getMessageTypeText(msg.messageType)
                       }}
                     </div>
