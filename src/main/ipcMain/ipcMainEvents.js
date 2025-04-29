@@ -256,7 +256,7 @@ ipcMain.on('update-sessionobj', async (event, data) => {
     notifyRendererSession()
   } catch (error) {
     console.error('ipcMain: update-sessionobj error', error);
-    console.error('ipcMain: update-sessionobj error data', data)
+    // console.error('ipcMain: update-sessionobj error data', data)
   }
 })
 
