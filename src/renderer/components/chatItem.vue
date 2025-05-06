@@ -1004,9 +1004,10 @@ const getMessageSenders = computed(() => {
   if (hasGroupNick) {
     return "群聊";
   }
+  // 只用userNick
   const uniqueUsers = new Set(
     messages.value.map(
-      (msg) => msg.user?.userNick || msg.user?.userName || msg.user?.name
+      (msg) => msg.user?.userNick ?? ''
     )
   );
   const userArray = Array.from(uniqueUsers);
@@ -1024,7 +1025,11 @@ const processUserArray = (userArray) => {
   }
 
   if (userArray.length === 2) {
-    return `${userArray[0]}与${userArray[1]}`;
+    if(userArray[1]){
+      return `${userArray[0]}与${userArray[1]}`;
+    }else{
+      return userArray[0];
+    }
   }
 
   return "群聊";
@@ -1667,12 +1672,12 @@ const fileTypeIcon = computed(() => {
                       v-if="msg.messageType == 0 || msg.messageType == 25"
                     >
                       <span class="user-name">{{
-                        msg.user.userNick || msg.user.name
+                        msg.user.userNick || ''
                       }}</span
                       >：<span class="message-text">{{ msg.text }}</span>
                     </div>
                     <div class="forward-text" v-else>
-                      {{ msg.user.userNick || msg.user.name }}：{{
+                      {{ msg.user.userNick || '' }}：{{
                         getMessageTypeText(msg.messageType)
                       }}
                     </div>
@@ -1704,7 +1709,7 @@ const fileTypeIcon = computed(() => {
                 `${ chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name } : ${chatItem.qutamsg}`
               }}</pre>
               <pre style="white-space: normal" v-else>{{
-                `${parsedData.quoteData?.user.name ||  chatItem.quotedMsgInfo?.userNick } : ${chatItem.qutamsg}`
+                `${ chatItem.quotedMsgInfo?.userNick  || parsedData.quoteData?.user.name  } : ${chatItem.qutamsg}`
               }}</pre>
             </div>
           </div>
@@ -2014,7 +2019,7 @@ const fileTypeIcon = computed(() => {
             v-else-if="parsedData.quoteData?.messageType == 30"
           >
             <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
-              {{ `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || chatItem.nickName} ` }}：
+              {{ `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || '' } ` }}：
             </div>
             <div>
               <p

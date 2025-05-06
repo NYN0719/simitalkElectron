@@ -203,7 +203,10 @@ async function getUserInfo() {
   imgList.value.push({ url: userInfo.value.userHeadUrl });
 }
 getUserInfo();
-const uploadUrl = `${import.meta.env.VITE_API_URL}/v1/user/uploadUserHead`;
+
+const baseUrl = getState('', 'apiIp') || import.meta.env.VITE_API_URL
+
+const uploadUrl = `${baseUrl}/v1/user/uploadUserHead`;
 const emit = defineEmits(["update:modelValue", "getInfo"]);
 const cancelAddFriend = async () => {
   emit("update:editProfileShow", false);

@@ -19,7 +19,7 @@
         <div class="message-header-right">
           <div class="message-header-right_top">
             <div class="user-name">
-              {{ msg.user.userNick || msg.user.name }}
+              {{ msg.user.userNick || ''  }} 
             </div>
             <div class="user-time">{{ formatTimestamp(msg.createdAt) }}</div>
           </div>

@@ -134,9 +134,14 @@ function useAsyncData(type, args) {
     const url = await getState('apiIp')
     $axios({ ...resFetch, baseURL: url })
       .then(res => {
+        if(type === "userRefreshToken"){
+          console.log("userRefreshToken response:",res);
+        }
         resolve(res.data)
       })
       .catch(e => {
+        console.error("useAsyncData error API:",fetchObj[type]);
+        console.error(e);
         reject(e.message)
       })
   })
