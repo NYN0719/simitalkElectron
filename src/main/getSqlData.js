@@ -350,7 +350,6 @@ export const getGroupChat = async (
   // 查询用户信息开始
   const { userInfo } = getState();
   let groupUserList = await getGroupUserByGroupIdFromTable(groupID);
-  console.log(111,groupUserList[0])
   if (groupUserList.length == 0 || groupUserList.some(item=> !item.userName)) {
     const res = await useAsyncData("groupGroupInfo", {
       userId: userInfo.id,
