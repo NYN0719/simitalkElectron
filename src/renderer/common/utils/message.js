@@ -123,7 +123,7 @@ class QuoteMsg extends BaseMsg {
         //thirdType: 会话类型
         //thirdID: 会话ID
         const { thirdID, thirdType } = nowSession
-        const { avatar, clientMsgID, msgBelong, msgContent: chartMsgContent, msgState, msgTime, msgType, nickName, senderID, msgRiskInfo } = quoteObj
+        const { avatar, clientMsgID, msgBelong, msgContent: chartMsgContent, msgState, msgTime, msgType, nickName, senderID,userNick, msgRiskInfo } = quoteObj
         //id 这一块比较乱
         this.chartType = thirdType
         this.targetID = thirdID;
@@ -135,7 +135,7 @@ class QuoteMsg extends BaseMsg {
             user: {
                 // 消息所属人的id
                 _id: senderID,
-                name: nickName,
+                name: userNick || nickName,
                 avatar: avatar,
                 userGroupNick: "", //用户群昵称
             },

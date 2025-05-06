@@ -48,7 +48,6 @@ const sendMsg = async (item) => {
     thirdType: 0,
     sessionPic: item.userHeadUrl,
     sessionName: item.userNick,
-    isTop: 0,
     sessionContent: "",
     sessionTime: new Date().getTime(),
     unreadNum: 0,

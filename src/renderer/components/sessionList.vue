@@ -10,7 +10,7 @@ import { getFriendListAndGroupList } from "@/common/utils/init";
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from "vue";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import SessionMenu from "./sessionMenu.vue";
-import SessionListItem from "@/components/SessionListItem.vue";
+import SessionListItem from "@/components/sessionListItem.vue";
 import icon_btn_fold from '@/assets/images/icon_btn_fold.png';
 const chatStore = useChatStore();
 // 右键菜单的对象
@@ -150,19 +150,7 @@ const topSessionUnReadList = computed(()=>{
   })
 })
 
-const handleSearch = (e) => {
-  // 获取选择的文本范围
-  const start = e.target.selectionStart;
-  const end = e.target.selectionEnd;
 
-  // 如果有选中的文本，保留非选中部分
-  if (start !== end) {
-    const currentValue = searchText.value;
-    const newValue =
-      currentValue.substring(0, start) + e.data + currentValue.substring(end);
-    searchText.value = newValue;
-  }
-};
 const setDefaultAvatar = (event) => {
   event.target.src = "../assets/images/mrPoto.png";
 };
@@ -178,7 +166,11 @@ onMounted(async () => {
 onUnmounted(() => {
   window.electron.ipcRenderer.removeAllListeners("scrollToSession");
 });
-
+const filterSessionList = computed(()=>{
+  return sessionList.value.filter(item=>{
+    return item.sessionName?.toLowerCase().includes(searchText.value.toLowerCase())
+  })
+})
 </script>
 <template>
   <div class="sidebar-top">
@@ -186,7 +178,6 @@ onUnmounted(() => {
       v-model="searchText"
       class="sidebar-top-search"
       placeholder="搜索"
-      @input="handleSearch"
     >
       <template #prefix>
         <el-icon class="el-input__icon"><search /></el-icon>
@@ -194,6 +185,21 @@ onUnmounted(() => {
     </el-input>
   </div>
 
+  <template v-if="searchText">
+    <ul class="session-list ">
+      <SessionListItem
+        v-for="item in filterSessionList"
+        :key="item.ID"
+        :item="item"
+        :nowSession="nowSession"
+        :sessionCallIds="sessionCallIds"
+      :showSessionMenu="showSessionMenu"
+      :selectSession="selectSession"
+      type="unReadList"
+    />
+    </ul>
+  </template>
+  <template v-else>
   <ul class="session-list topList">
     <SessionListItem
       v-for="item in topSessionUnReadList"
@@ -241,6 +247,7 @@ onUnmounted(() => {
       type="normalList"
     />
   </ul>
+  </template>
   <playvoice></playvoice>
   <SessionMenu 
     v-if="!!contextItem" 

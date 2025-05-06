@@ -1138,39 +1138,39 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           <div class="quoteClassName"></div>
           <div class="quoteClassMsg">
             <div class="quoteClassMsg-text" v-if="quoteObj.msgType == 0">
-              <span style="white-space: nowrap">{{ quoteObj.nickName }}</span
+              <span style="white-space: nowrap">{{  quoteObj.userNick || quoteObj.nickName }}</span
               >:<span class="qutaMsgContent">{{ quoteObj.msgContent }}</span>
             </div>
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 11"
-              >{{ quoteObj.nickName }}:[群公告] <br />{{
+              >{{ quoteObj.userNick || quoteObj.nickName }}:[群公告] <br />{{
                 quoteObj.groupNotice
               }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 6"
-              >{{ quoteObj.nickName }}:[个人名片]</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:[个人名片]</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 25"
-              >{{ quoteObj.nickName }}:{{
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
                 parsedData.text || quoteObj.msgContent
               }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 5"
-              >{{ quoteObj.nickName }}：【文件】
+              >{{ quoteObj.userNick || quoteObj.nickName }}：【文件】
             </span>
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 1">
-              {{ quoteObj.nickName }}：【图片】
+              {{  quoteObj.userNick || quoteObj.nickName }}：【图片】
             </span>
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 2"
-              >{{ quoteObj.nickName }}:【语音】</span
+              >{{  quoteObj.userNick || quoteObj.nickName }}:【语音】</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 13"
-              >{{ quoteObj.nickName }}:【视频】</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:【视频】</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 69"
-              >{{ quoteObj.nickName }}:【文章消息】</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:【文章消息】</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 30"
-              >{{ quoteObj.nickName || quoteObj.userNick }}:【聊天记录】</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:【聊天记录】</span
             >
           </div>
           <span class="quoteClassMsg-icon" @click="delQute">

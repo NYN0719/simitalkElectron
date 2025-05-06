@@ -268,7 +268,6 @@ const sendMsg = async (obj) => {
     thirdType: 1,
     sessionPic: obj.groupHeadUrl,
     sessionName: obj.groupName,
-    isTop: 0,
     sessionContent: "",
     sessionTime: new Date().getTime(),
     unreadNum: 0,

@@ -10,12 +10,20 @@ import { useChatStore } from "@/store/pinia";
 import { useWhiteListStore } from "@/store/whiteList";
 const whiteListStore = useWhiteListStore();
 const chatStore = useChatStore();
+const { ipcRenderer } = window.electron;
+import refreshToken from "@/common/utils/refreshToken";
+
 //切换nav
 const navIndex = computed(() => {
   return ref(chatStore.navInd).value;
 });
 
 whiteListStore.init();
+ipcRenderer.on('refreshToken', () => {
+  console.log('401:refreshToken')
+  refreshToken()
+})
+
 </script>
 <!-- 修改 -->
 

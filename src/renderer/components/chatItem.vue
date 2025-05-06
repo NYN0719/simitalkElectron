@@ -1711,7 +1711,7 @@ const fileTypeIcon = computed(() => {
                 `${ chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name } : ${chatItem.qutamsg}`
               }}</pre>
               <pre style="white-space: normal" v-else>{{
-                `${parsedData.quoteData?.user.name ||  chatItem.quotedMsgInfo?.userNick } : ${chatItem.qutamsg}`
+                `${ chatItem.quotedMsgInfo?.userNick  || parsedData.quoteData?.user.name  } : ${chatItem.qutamsg}`
               }}</pre>
             </div>
           </div>
@@ -2021,7 +2021,7 @@ const fileTypeIcon = computed(() => {
             v-else-if="parsedData.quoteData?.messageType == 30"
           >
             <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
-              {{ `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || chatItem.nickName} ` }}：
+              {{ `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || '' } ` }}：
             </div>
             <div>
               <p
