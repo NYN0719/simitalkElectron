@@ -47,7 +47,7 @@ async function refreshToken(time) {
 				await refreshToken(Math.min(time + 1000, 5000));
 			} else {
 				const headers = getHeader({});
-				createWebSocket('', { headers });
+				createWebSocket({ headers });
 				// 重置重连计数
 				reconnectAttempts = 0;
 			}
@@ -79,7 +79,7 @@ powerMonitor.on('resume', async () => {
     console.log('Reconnecting after system resume...');
     try {
       const headers = getHeader({});
-      createWebSocket('', { headers });
+      createWebSocket({ headers });
     } catch (error) {
       console.error('Failed to reconnect after resume:', error);
       attemptReconnect();
@@ -95,7 +95,8 @@ powerMonitor.on('suspend', () => {
   }
 });
 
-async function createWebSocket(event, config) {
+let connectionTimeout = null;
+async function createWebSocket(config) {
 	accident = true;
 	// 创建一个WebSocket实例
 	let socketIp = getState('','socketIp');
@@ -105,8 +106,6 @@ async function createWebSocket(event, config) {
 		ws.close();
 		ws = null;
 		clearInterval(timer);
-		// 等待一段时间确保连接完全关闭
-		await new Promise(resolve => setTimeout(resolve, 1000));
 		// 等待一段时间确保连接完全关闭
 		await new Promise(resolve => setTimeout(resolve, 1000));
 	}
@@ -140,6 +139,16 @@ async function createWebSocket(event, config) {
 		console.log(`Attempting to create WebSocket connection to: ${url}`);
 		console.log('Connection config:', JSON.stringify(config));
 		ws = new WebSocket(url, config);
+
+		// 添加连接超时处理
+		 connectionTimeout = setTimeout(() => {
+			if (ws.readyState !== WebSocket.OPEN) {
+				console.log('WebSocket connection timeout : ws连接超时');
+				ws.close();
+				attemptReconnect()
+			}
+		}, RECONNECT_INTERVAL);
+
 	} catch (error) {
 		console.error('Failed to create WebSocket:', error);
 		return;
@@ -152,6 +161,7 @@ async function createWebSocket(event, config) {
 		reconnectAttempts = 0;
 		getOnlineHistroyMessageList({ sortType: 'all', listCount: histroyListCount });
 		heartbeat();
+		clearTimeout(connectionTimeout);
 	});
 
 	ws.on('message', function incoming(message) {
@@ -224,7 +234,7 @@ function attemptReconnect() {
 					console.log('Getting new headers for reconnection...');
 					const headers = getHeader({});
 					console.log('Attempting to create new WebSocket connection...');
-					createWebSocket('', { headers });
+					createWebSocket({ headers });
 				}
 			} catch (error) {
 				console.error('Error during reconnection attempt:', error);
