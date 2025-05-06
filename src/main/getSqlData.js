@@ -7,9 +7,9 @@ import {
   updateGroupChatToTable,
 } from "./SQLite/groupChatSQLiteManager";
 import { getSessionByThirIdFromTable } from "./SQLite/sessionSQLiteManager";
-import { insertOrReplaceGroupUserToTable } from "./SQLite/groupUserManager";
+import {getGroupUserByGroupIdFromTable, insertOrReplaceGroupUserToTable} from "./SQLite/groupUserManager";
 import { getState, store } from "./ele-store";
-import { getGroupUserAll } from "./ipcMain/ipcMainGroupUser";
+import {getGroupUserAll, setOrUpdateGroupUserAll} from "./ipcMain/ipcMainGroupUser";
 import { notifyRenderer } from "./ipcMain/ipcMainEvents";
 
 import {
@@ -272,6 +272,7 @@ async function modifyGroupItem(item, nowSession) {
           markName: friend.markName,
           userNick: friend.userNick,
           nickName: friend.markName,
+          userName: friend.userName,
         });
       } else if (!userInfoCache.has(item.senderID)) {
         const info = await useAsyncData("userUserInfo", {
@@ -279,7 +280,6 @@ async function modifyGroupItem(item, nowSession) {
         })
           .then((res) => (res.resultCode === 200 ? res.content.data : null))
           .catch(() => null);
-
         if (info) userInfoCache.set(item.senderID, info);
       }
 
@@ -347,6 +347,28 @@ export const getGroupChat = async (
     args.pageSize = pageSize;
   }
   let groupInfo = await getGroupChatFromTable(args);
+  // 查询用户信息开始
+  const { userInfo } = getState();
+  let groupUserList = await getGroupUserByGroupIdFromTable(groupID);
+  if (groupUserList.length == 0) {
+    const res = await useAsyncData("groupGroupInfo", {
+      userId: userInfo.id,
+      groupId: groupID,
+    })
+    if (res.resultCode == 200) {
+      setOrUpdateGroupUserAll({
+        groupInfo: res.content.groupInfo,
+        thirdID: groupID,
+      });
+      groupUserList = res.content.groupInfo.userList;
+    }
+  }
+
+  groupInfo.forEach(item => {
+    const user = groupUserList.find(u => u.userId === item.senderID);
+    if (user) item.userName = user.userName;
+  })
+  // 查询用户信息结束
   if (netChange) {
     // 将 groupInfo 的forEach 修改为for
     for (let i = 0; i < groupInfo.length; i++) {
@@ -391,24 +413,6 @@ export const getGroupChat = async (
     const hasNoHeaderUrl = groupInfo.some((item) => !item.userHeadUrl);
     // 判断是否有没有头像的
     if (hasNoHeaderUrl) {
-      const { userInfo } = getState();
-      // 异步去要头像
-      getGroupUserAll({ groupId: groupID, userId: userInfo.id })
-        .then(async (groupUserArray) => {
-          if (groupUserArray && groupUserArray.length > 0) {
-            for (let i = 0; i < groupUserArray.length; i++) {
-              const user = groupUserArray[i];
-              try {
-                await insertOrReplaceGroupUserToTable(user);
-              } catch (error) {
-                console.error("getGroupChat error", error);
-              }
-            }
-          }
-        })
-        .catch((err) => {
-          console.log("getGroupChat err", err);
-        });
 
       groupInfo = await getGroupChatFromTable(args);
     }

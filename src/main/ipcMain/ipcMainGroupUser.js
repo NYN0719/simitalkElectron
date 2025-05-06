@@ -37,6 +37,10 @@ ipcMain.on('setOrUpdateGroupUser', async (event, args) => {
 */
 
 ipcMain.on('setOrUpdateGroupUserAll', async (event, { groupInfo, thirdID }) => {
+    await setOrUpdateGroupUserAll({ groupInfo, thirdID });
+})
+
+export async function setOrUpdateGroupUserAll({ groupInfo, thirdID }){
     await checkAndAddColumns(['userName']);
     groupInfo.userList.forEach((ele) => {
         const data = {
@@ -49,8 +53,7 @@ ipcMain.on('setOrUpdateGroupUserAll', async (event, { groupInfo, thirdID }) => {
         }
         insertOrReplaceGroupUserToTable(data)
     });
-
-})
+}
 
 
 /**

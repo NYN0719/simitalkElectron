@@ -42,21 +42,10 @@ import { changeSessionTable } from "@/common/utils/ipcRendererEvents";
 import { useAsyncData } from "@/api";
 import { setOrUpdateGroupUserAll } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { getUserInfo, getState, setState } from "@/store";
-const { ipcRenderer } = window.electron;
-const userInfoList = ref([]);
 
 const scroller = ref(null);
 const chatStore = useChatStore();
-const chatListObj = computed(() => {
-    const list = chatStore.chatList;
-    const userList = userInfoList.value;
-    // 查询用户信息
-    list .forEach(item=>{
-        const user = userList.find(u=> u.userId === item.senderId);
-        if(user) item.userName = user.userName;
-    })
-    return list;
-});
+const chatListObj = computed(() => chatStore.chatList);
 const nowSession = computed(() => chatStore.nowSession);
 const loading = ref(false);
 
@@ -184,33 +173,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   eventBus.off("scrollToBottom", scrollToBottom);
 });
-
-watch(()=> nowSession.value.ID,async ()=>{
-  //查找群主用户列表
-  // 1为群组
-  if(nowSession.value.thirdType != 1) return;
-  let userList = await ipcRenderer.invoke("getGroupUserByGroupId",nowSession.value.thirdID);
-  if(userList.length > 0){
-      userInfoList.value = userList;
-  }else{
-    console.log("群用户信息未找到本地数据,从远端查询");
-    const userInfo = await getUserInfo();
-    useAsyncData("groupGroupInfo", {
-      userId: userInfo.id,
-      groupId: nowSession.value.thirdID,
-    }).then((res) => {
-      if (res.resultCode == 200) {
-        setOrUpdateGroupUserAll({
-          groupInfo: res.content.groupInfo,
-          thirdID: nowSession.value.thirdID,
-        });
-        userList = res.content.groupInfo.userList;
-        userInfoList.value = userList;
-      }
-    })
-  }
-
-},{immediate:true})
 
 </script>
 
