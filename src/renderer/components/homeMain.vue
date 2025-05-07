@@ -87,7 +87,7 @@ const startDrag = (event) => {
 const doDrag = (event) => {
   if (isDragging.value) {
     document.body.style.cursor =
-      'url("../../assets/images/svg/cursor-left-right.svg") 16 16,move';
+      'url("../assets/images/svg/cursor-left-right.svg") 16 16,move';
     const pageX = event.pageX || event.touches[0].pageX;
     const offset = startX.value - pageX;
     startWidth.value - offset > 400
@@ -1130,7 +1130,7 @@ const clearUnderNum = () => {
     height: 100%;
     background-color: #e0e0e0;
     cursor:
-      url("../../assets/images/svg/cursor-left-right.svg") 16 16,
+      url("../assets/images/svg/cursor-left-right.svg") 16 16,
       move;
   }
 

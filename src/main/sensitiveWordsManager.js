@@ -7,6 +7,12 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 import { MESSAGETYPE } from "./constant";
+
+import sqlite from "sqlite3";
+import { resolve as pathResolve } from "path";
+const sqlite3 = sqlite.verbose();
+let db = undefined;
+
 const defaultMsgRiskInfo = JSON.stringify({
   isRisk: false,
   warningText: "",
@@ -34,6 +40,36 @@ class SensitiveWordsManager {
     this.sensitiveWords = [];
     // 当前发送人是否在白名单
     this.isCurrentSenderInWhiteList = false;
+    // 添加正则表达式缓存
+    this.regexCache = new Map();
+  }
+
+  // 获取或创建正则表达式
+  getRegex(word) {
+    if (this.regexCache.has(word)) {
+      return this.regexCache.get(word);
+    }
+    
+    try {
+      // 安全地构建正则表达式
+      // 不再拆分字符，而是使用一个简单的非字母字符匹配模式
+      const escapedChars = [];
+      for (let i = 0; i < word.length; i++) {
+        // 转义每个字符
+        const char = word[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        escapedChars.push(char);
+      }
+      
+      // 构建允许非字母字符之间的模式
+      const pattern = escapedChars.join('[^a-zA-Z]*');
+      const regex = new RegExp(pattern, 'i');
+      this.regexCache.set(word, regex);
+      return regex;
+    } catch (error) {
+      console.error("正则表达式创建失败:", error, "敏感词:", word);
+      // 返回一个永远不会匹配的安全正则表达式
+      return /^\b$/;
+    }
   }
 
   /**
@@ -44,6 +80,10 @@ class SensitiveWordsManager {
    */
   async initialize() {
     try {
+      this.initialized = false;
+      // 先从数据库获取敏感词
+      const dbSensitiveWords = await this.getSensitiveWordsFromDB();
+      this.sensitiveWords = dbSensitiveWords;
       // 从接口获取敏感词
       const sensitiveWords = await this.pullSensitiveWords();
       this.sensitiveWords = sensitiveWords;
@@ -63,6 +103,7 @@ class SensitiveWordsManager {
         });
         // 监听 Worker
         worker.on("message", (message) => {
+          this.initialized = true;
           console.log("Received message from worker:", message);
         });
       } else {
@@ -70,11 +111,42 @@ class SensitiveWordsManager {
       }
 
       this.startAutoUpdateTask();
-      this.initialized = true;
     } catch (error) {
       console.error("初始化敏感词数据库失败:", error);
       this.initialized = false;
     }
+  }
+
+  async getSensitiveWordsFromDB() {
+    let sensitiveWords = [];
+    return new Promise((resolve, reject) => {
+      const userDataPath = app.getPath("userData");
+      const dbPath = pathResolve(userDataPath, `sensitiveWords.sqlite`);
+      db = new sqlite3.Database(
+        dbPath,
+        sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE,
+        (err) => {
+          if (err) {
+            console.error("Failed to create/open database:", err.message);
+            reject(err);
+            resolve(sensitiveWords);
+          } else {
+            // 设置繁忙超时
+            db.configure("busyTimeout", 5000);
+            resolve(db);
+          }
+        }
+      );
+      db.all("SELECT * FROM sensitiveWords", (err, rows) => {
+        if (err) {
+          console.error("Failed to query sensitive words:", err.message);
+          resolve(sensitiveWords);
+        } else {
+          sensitiveWords = rows;
+          resolve(sensitiveWords);
+        }
+      });
+    });
   }
 
   /**
@@ -126,16 +198,13 @@ class SensitiveWordsManager {
    * @returns {Promise<Object>} 检查结果
    */
   async checkMsg(msg, chartType = "user") {
-    if (!this.initialized) {
-      await this.initialize();
-    }
     const { msgContent, text, msgType, messageType, senderID } = msg;
     // 获取白名单
     const whiteList = store.get("state.whiteList");
 
     // 当前发送人是否在白名单
     this.isCurrentSenderInWhiteList = whiteList.includes(senderID);
-   
+
     let msgTypeValue = msgType !== undefined ? msgType : messageType;
     let msgContentValue = msgContent !== undefined ? msgContent : text;
     switch (msgTypeValue) {
@@ -160,88 +229,47 @@ class SensitiveWordsManager {
       return defaultMsgRiskInfo;
     }
     try {
-      // 从数据库获取所有敏感词
       const sensitiveWords = this.sensitiveWords;
       if (!sensitiveWords || sensitiveWords.length === 0) {
         return defaultMsgRiskInfo;
       }
 
-      // 存储所有匹配结果
       let matches = [];
+      const lowerText = text.toLowerCase();
 
-      // 检查文本是否包含敏感词
       for (const wordItem of sensitiveWords) {
         const { equalsType, word } = wordItem;
-
-        if (equalsType === 1) {
-          // 完全匹配模式 - 使用简单的字符串比较
-          if (text.toLowerCase() === word.toLowerCase()) {
-            matches.push({
-              word: word,
-              matchedText: text,
-              typeId: wordItem.typeId,
-              typeName: wordItem.typeName,
-              warnLevel: wordItem.warnLevel,
-            });
-          }
-        } else {
-          // 模糊匹配模式 - 使用更高效的方式
-          const lowerText = text.toLowerCase();
-          const lowerWord = word.toLowerCase();
-          const wordLength = lowerWord.length;
-
-          // 遍历文本中的每个可能的位置
-          for (let i = 0; i <= lowerText.length - wordLength; i++) {
-            let match = true;
-            let currentPos = i;
-            let matchedText = "";
-
-            // 检查每个字符
-            for (let j = 0; j < wordLength; j++) {
-              const wordChar = lowerWord[j];
-              const textChar = lowerText[currentPos];
-
-              // 如果字符匹配，继续检查下一个字符
-              if (textChar === wordChar) {
-                matchedText += text[currentPos];
-                currentPos++;
-                continue;
-              }
-
-              // 如果当前字符不匹配，检查是否是允许的非字母字符
-              while (
-                currentPos < lowerText.length &&
-                /[^a-zA-Z]/.test(text[currentPos]) &&
-                text[currentPos] !== wordChar
-              ) {
-                matchedText += text[currentPos];
-                currentPos++;
-              }
-
-              // 如果找到了匹配的字符
-              if (
-                currentPos < lowerText.length &&
-                text[currentPos] === wordChar
-              ) {
-                matchedText += text[currentPos];
-                currentPos++;
-              } else {
-                match = false;
-                break;
-              }
-            }
-
-            // 如果匹配成功且不包含字母
-            if (match && !/[a-zA-Z]/.test(matchedText)) {
+        try {
+          if (equalsType === 1) {
+            if (lowerText === word.toLowerCase()) {
               matches.push({
                 word: word,
-                matchedText: matchedText,
+                matchedText: text,
                 typeId: wordItem.typeId,
                 typeName: wordItem.typeName,
                 warnLevel: wordItem.warnLevel,
               });
             }
+          } else {
+            const regex = this.getRegex(word);
+            const match = regex.exec(lowerText);
+            if (match) {
+              const matchedText = match[0];
+              if (!/[a-zA-Z]/.test(matchedText)) {
+                matches.push({
+                  word: word,
+                  matchedText: matchedText,
+                  typeId: wordItem.typeId,
+                  typeName: wordItem.typeName,
+                  warnLevel: wordItem.warnLevel,
+                });
+              }
+            }
           }
+        } catch (itemError) {
+          console.error("处理单个敏感词出错:", itemError, "敏感词:", word);
+          // 继续处理下一个敏感词
+          continue;
         }
       }
 
@@ -261,13 +289,10 @@ class SensitiveWordsManager {
           // 没有政治敏感词，则根据敏感词类型id，获取敏感词配置
           warningText = warningWordConfig[firstMatch.typeId]?.zh_CN;
         }
-     
+
         if (chartType == "user") {
           // 用户私聊，发送人或者好友是白名单用户，只进行政治敏感词检查
-          if (
-            (this.isCurrentSenderInWhiteList) &&
-            !isPolitical
-          ) {
+          if (this.isCurrentSenderInWhiteList && !isPolitical) {
             return defaultMsgRiskInfo;
           }
         }
@@ -310,14 +335,17 @@ class SensitiveWordsManager {
         return JSON.stringify(msgRiskInfoJson);
       }
       // 如果引用消息有风险，则返回引用消息的风险信息
-      if(msgContent.quoteData?.msgRiskInfo){
-        return msgContent.quoteData.msgRiskInfo
-      }else{
+      if (msgContent.quoteData?.msgRiskInfo) {
+        return msgContent.quoteData.msgRiskInfo;
+      } else {
         // 引用消息类型为文本,目前只支持文本
-        if(msgContent.quoteData?.messageType == MESSAGETYPE.TEXT){
-          msgRiskInfo = this.checkText(msgContent.quoteData?.text ?? "", chartType);
+        if (msgContent.quoteData?.messageType == MESSAGETYPE.TEXT) {
+          msgRiskInfo = this.checkText(
+            msgContent.quoteData?.text ?? "",
+            chartType
+          );
           return msgRiskInfo;
-        }else{
+        } else {
           return defaultMsgRiskInfo;
         }
       }
@@ -335,8 +363,10 @@ class SensitiveWordsManager {
       if (Array.isArray(msgContent)) {
         for (const item of msgContent) {
           // 使用移动端的检查
-          if(item.earlywarningKeyword){
-            item.msgRiskInfo = earlywarningKeywordToMsgRiskInfo(item.earlywarningKeyword)
+          if (item.earlywarningKeyword) {
+            item.msgRiskInfo = earlywarningKeywordToMsgRiskInfo(
+              item.earlywarningKeyword
+            );
           }
           // 自己检查
           // const msgRiskInfo = this.checkText(item.text, chartType);

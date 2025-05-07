@@ -47,7 +47,7 @@ async function refreshToken(time) {
 				await refreshToken(Math.min(time + 1000, 5000));
 			} else {
 				const headers = getHeader({});
-				createWebSocket({ headers });
+				createWebSocket('',{ headers });
 				// 重置重连计数
 				reconnectAttempts = 0;
 			}
@@ -79,7 +79,7 @@ powerMonitor.on('resume', async () => {
     console.log('Reconnecting after system resume...');
     try {
       const headers = getHeader({});
-      createWebSocket({ headers });
+      createWebSocket('',{ headers });
     } catch (error) {
       console.error('Failed to reconnect after resume:', error);
       attemptReconnect();
@@ -96,7 +96,7 @@ powerMonitor.on('suspend', () => {
 });
 
 let connectionTimeout = null;
-async function createWebSocket(config) {
+async function createWebSocket(event, config) {
 	accident = true;
 	// 创建一个WebSocket实例
 	let socketIp = getState('','socketIp');
@@ -234,7 +234,7 @@ function attemptReconnect() {
 					console.log('Getting new headers for reconnection...');
 					const headers = getHeader({});
 					console.log('Attempting to create new WebSocket connection...');
-					createWebSocket({ headers });
+					createWebSocket('',{ headers });
 				}
 			} catch (error) {
 				console.error('Error during reconnection attempt:', error);
