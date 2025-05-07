@@ -19,6 +19,7 @@ import { insertOrReplaceGroupChatToTable } from '../SQLite/groupChatSQLiteManage
 import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 import { aesEncrypt } from '../utils'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
+import SensitiveWordsManager from '../sensitiveWordsManager'
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 
 
@@ -155,7 +156,8 @@ async function insertChart(data) {
             callIdList: JSON.parse(data.messageBody.callIdList || '[]'),
         }),
     }
-
+    const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData,data.chartType===0?'user':'group')
+    msgData.msgRiskInfo = msgRiskInfo
     const quoteDataObj = JSON.parse(data.messageBody.quoteData);
     if (quoteDataObj.messageType === 0) {
         //文件消息

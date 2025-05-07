@@ -15,6 +15,7 @@ import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
 import { ElMessageBox, ElMessage } from "element-plus";
 import { getFriendListAndGroupList } from "@/common/utils/init";
+import ChatWarning from "./chatWarning.vue";
 import {updateSessionStatus} from '@/api/session';
 
 const { ipcRenderer } = window.electron;
@@ -187,6 +188,12 @@ const sessionGG = async (nowSession) => {
         });
     });
   }
+};
+const chatWarningRef = ref(null);
+const submitCreateChartSuccess = (nowSession) => {
+  sessionGG(nowSession);
+  // 操作群成员,再次检查群内白名单
+  chatWarningRef.value.getGroupInfo();
 };
 sessionGG(nowSession.value);
 const moredrawer = ref(false);
@@ -817,7 +824,10 @@ const clearUnderNum = () => {
             </template>
           </el-tooltip>
         </div>
+       
+        <ChatWarning ref="chatWarningRef" :thirdID="nowSession.thirdID" :thirdType="nowSession.thirdType" v-if="nowSession.thirdID" />
         <div class="netWorkCLass" v-if="!online">
+          <img src="../assets/images/svg/no-wifi.svg" style="width: 16px;height: 16px;margin-right: 5px;" alt="" />
           当前网络不可用，需检查你的网络设置。
         </div>
         <div
@@ -1048,7 +1058,7 @@ const clearUnderNum = () => {
       :nowSession="nowSession"
       :addFrientType="addFrientType"
       :filteredList="moredrawerObj.userList"
-      @getList="sessionGG(nowSession)"
+      @getList="submitCreateChartSuccess(nowSession)"
     ></createChatList>
     <!-- 举报投诉 -->
     <reportItem
@@ -1208,6 +1218,8 @@ const clearUnderNum = () => {
 
   .moredrawer {
     width: 100%;
+    line-height: 1.1;//部分文字显示不全，yg等字母会被遮住底部一点，增加行高；或者更换字体也可
+
     /* overflow-x: hidden; */
     .moredrawer-input {
       padding: 20px 18px 0;
@@ -1436,12 +1448,14 @@ const clearUnderNum = () => {
 }
 .netWorkCLass {
   color: #747474;
-  background: #f4e8e8;
   line-height: 1.5;
   padding: 10px 0;
   width: 100%;
   text-align: center;
   font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>
 <style>

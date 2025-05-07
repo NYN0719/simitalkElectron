@@ -4,14 +4,13 @@ import { aesDecrypt } from '../utils'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
-
+import SensitiveWordsManager from '../sensitiveWordsManager'
 async function handleTextMessage(msgItem, isHistory) {
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
   let msgContent = '';
   let data = aesDecrypt(msgItem.messageBody.clientMessageId, msgItem.messageBody.clientMessageContent[0]);
   msgContent = data;
-
   let msgData = {
     clientMsgID: msgItem.messageBody.clientMessageId,
     serverMsgID: msgItem.messageBody.messageId,
@@ -24,6 +23,8 @@ async function handleTextMessage(msgItem, isHistory) {
     msgContent: msgContent,
     // callIDList:[]
   }
+  const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData,msgItem.chartType===0?'user':'group')
+  msgData.msgRiskInfo = msgRiskInfo
   if (msgItem.chartType === 0) {
     //chartType=0 私聊
     //插入好友消息

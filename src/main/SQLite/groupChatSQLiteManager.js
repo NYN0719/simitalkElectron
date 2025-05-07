@@ -8,7 +8,8 @@ import {
   getLastItemFromTable,
   insertOrReplaceToTable,
   getGroupInfoTable,
-  getGroupInfoByClientMsgID
+  getGroupInfoByClientMsgID,
+  addColumnsIfNotExist
 } from './SQLiteUtils'
 
 export function groupChatTableName(groupID) {
@@ -90,6 +91,7 @@ export async function createGroupChatTable(groupID) {
     msgState INTEGER,
     msgTime INTEGER,
     msgContent VARCHAR,
+    msgRiskInfo VARCHAR,
     callIDList VARCHAR)`
   await createTable(sql)
 }
@@ -178,7 +180,8 @@ export function getGroupChatAllFromTable(groupID) {
 /*
 * 分页获取 groupchat
 */
-export function getGroupChatFromTable(data) {
+export async function getGroupChatFromTable(data) {
+  await addColumnsIfNotExist(groupChatTableName(data.groupId), [{field: 'msgRiskInfo', type: 'VARCHAR'}])
   return getGroupInfoTable(data)
 }
 

@@ -9,8 +9,7 @@ import { sendQuoteMessage } from "./sendQuoteMessage";
 import sendAddFriendMsg from "./sendAddFriendMsg";
 import sendGroupAnnouncement from "./sendGroupAnnouncement";
 import sendChangeGroupNameMsg from "./sendChangeGroupNameMsg ";
-
-ipcMain.on("sendMessage", (event, arg) => {
+ipcMain.on("sendMessage",async (event, arg) => {
   switch (arg.messageType) {
     case MESSAGETYPE.TEXT:
       sendTextMsg(arg);

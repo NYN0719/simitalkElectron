@@ -19,6 +19,8 @@
           :lastItemTime="getLastItemTime(index)"
           @media-loaded="handleMediaLoaded"
         />
+
+        <SensitiveWordsCheck :msg="itemData" />
       </template>
     </VirtList>
   </div>
@@ -36,6 +38,7 @@ import {
 import { useChatStore } from "@/store/pinia";
 import chatItem from "./chatItem.vue";
 import LoadingComponent from "./LoadingComponent.vue";
+import SensitiveWordsCheck from "./sensitiveWordsCheck.vue";
 import eventBus from "../common/utils/eventBus.js";
 import { VirtList } from "vue-virt-list";
 import { changeSessionTable } from "@/common/utils/ipcRendererEvents";
@@ -47,6 +50,7 @@ const scroller = ref(null);
 const chatStore = useChatStore();
 const chatListObj = computed(() => chatStore.chatList);
 const nowSession = computed(() => chatStore.nowSession);
+
 const loading = ref(false);
 
 
@@ -183,5 +187,6 @@ onBeforeUnmount(() => {
   padding: 12px;
   overflow: hidden;
   box-sizing: border-box;
+  position: relative;
 }
 </style>

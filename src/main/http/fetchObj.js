@@ -243,6 +243,11 @@ export default {
     method: 'post',
     url: '/v1/upload/getPrivateFileHeadSignature'
   },
+  // 获取敏感词
+  getSensitiveWords: {
+    method: 'post',
+    url: '/v1/earlywarningKeyword/getAllEarlywrningWordToClient'
+  },
   //初始化用户配置
   uploadUserSettings: {
     method: 'post',

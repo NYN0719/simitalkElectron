@@ -12,6 +12,7 @@ import {
 } from "../SQLite/groupChatSQLiteManager";
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
 import { pushDataChat,updateDataChat } from '../ipcMain/ipcMainChat'
+import SensitiveWordsManager from '../sensitiveWordsManager'
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 
 async function sendTextMsg(data) {
@@ -31,6 +32,9 @@ async function sendTextMsg(data) {
       //文本消息内容
       msgContent: data.msgContent,
     };
+    const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData)
+    msgData.msgRiskInfo = msgRiskInfo
+
     //插入好友消息
     try {
       await insertOrReplaceChatToTable(
@@ -101,6 +105,8 @@ async function sendTextMsg(data) {
       msgContent: data.msgContent,
       // callIdList:data.messageBody.callIdList? JSON.stringify(data.messageBody?.callIdList) :[],
     };
+    const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData,'group')
+    msgData.msgRiskInfo = msgRiskInfo
     if (data.messageBody) {
       msgData.callIdList = JSON.stringify(data.messageBody?.callIdList)
     }
@@ -208,6 +214,8 @@ async function insertPersonChart(data) {
     //文本消息内容
     msgContent: data.msgContent,
   };
+  const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData)
+  msgData.msgRiskInfo = msgRiskInfo
   // 插入好友消息
   try {
     await insertChatToTable(
@@ -239,6 +247,8 @@ async function insertGroupChat(data) {
     msgContent: data.msgContent,
     callIdList: JSON.stringify([]),
   };
+  const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData,'group')
+  msgData.msgRiskInfo = msgRiskInfo
   try {
     await insertGroupChatToTable(
       data.targetID,
