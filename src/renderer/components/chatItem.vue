@@ -23,17 +23,13 @@ const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
 import { useOnline } from "@vueuse/core";
 import { createMessage } from "@/common/plugins/globalMessage";
-import { MESSAGETYPE } from "@/constants";
-import chatItemText from "./chatItems/chatItemText.vue";
+import { MESSAGE_TYPE ,PROGRESS_COLORS} from "@/constants";
+import ChatItemText from "./chatItems/chatItemText.vue";
 import ChatItemImage from "./chatItems/chatItemImage.vue";
+import ChatItemVideo from "./chatItems/chatItemVideo.vue";
 
 const online = useOnline();
-const colors = [
-  { color: "#f56c6c", percentage: 25 },
-  { color: "#f56c6c", percentage: 50 },
-  { color: "#f56c6c", percentage: 75 },
-  { color: "#f56c6c", percentage: 100 },
-];
+const colors = ref(PROGRESS_COLORS);
 const isShowTime = ref(false);
 const timeout = 2 * 60 * 1000;
 if (props.lastItemTime === false) {
@@ -641,76 +637,12 @@ const openHebingMsg = (num, itemObj) => {
     }
   }
 };
-const isLoading = ref(true);
-const videoExists = ref(false);
 
-// 监听 chatItem.videoImageLocalUrl 的变化
-watch(
-  () => props.chatItem.videoImageLocalUrl,
-  async (newVal) => {
-    if (newVal && props.chatItem.msgType === 13 && !props.chatItem.isUpload) {
-      isLoading.value = true;
-      try {
-        const result = await window.api.checkFileExists(newVal);
-        videoExists.value = !result.exists;
-      } catch (error) {
-        console.error("检查文件是否存在时出错:", error);
-        videoExists.value = true;
-      } finally {
-        isLoading.value = false;
-      }
-    }
-  },
-  { immediate: true }
-);
-
-// 视频
-const handleQuoteVideoImageError = async (videoImageLocalUrl) => {
-  isLoading.value = true;
-  try {
-    const urlToCheck = videoImageLocalUrl;
-    const result = await window.api.checkFileExists(urlToCheck);
-
-    if (!result.exists) {
-      videoExists.value = true;
-      console.log("文件不存在");
-    } else {
-      videoExists.value = false;
-    }
-  } catch (error) {
-    videoExists.value = true;
-    console.error("检查文件是否存在时出错:", error);
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-// 添加图片加载成功的处理函数
-const handleVideoImageLoad = () => {
-  videoExists.value = false;
-  isLoading.value = false;
-};
 
 // 在 onMounted 中初始化检查
 onMounted(async () => {
   document.removeEventListener("click", handleLinkClick);
   document.addEventListener("click", handleLinkClick);
-  if (props.chatItem.msgType === 13 && !props.chatItem.isUpload) {
-    const urlToCheck =
-      props.chatItem.videoImageLocalUrl || props.chatItem.videoImageUrl;
-    if (urlToCheck) {
-      isLoading.value = true;
-      try {
-        const result = await window.api.checkFileExists(urlToCheck);
-        videoExists.value = !result.exists;
-      } catch (error) {
-        console.error("检查文件是否存在时出错:", error);
-        videoExists.value = true;
-      } finally {
-        isLoading.value = false;
-      }
-    }
-  }
 });
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleLinkClick);
@@ -962,11 +894,12 @@ const fileTypeIcon = computed(() => {
             @contextmenu.prevent="showMenu($event, chatItem)"
           >
             <!-- 文字消息 -->
-            <chatItemText v-if="chatItem.msgType === MESSAGETYPE.TEXT" :chatItem="chatItem" />
+            <ChatItemText v-if="chatItem.msgType === MESSAGE_TYPE.TEXT" :chatItem="chatItem" />
             <!-- 图片消息 -->
-            <chatItemImage v-if="chatItem.msgType === MESSAGETYPE.IMAGE" :chatItem="chatItem" :nowSession="nowSession" />
+            <ChatItemImage v-if="chatItem.msgType === MESSAGE_TYPE.IMAGE" :chatItem="chatItem" :nowSession="nowSession" />
             <!-- 视频消息 autoplay-->
-            <div
+            <ChatItemVideo v-if="chatItem.msgType === MESSAGE_TYPE.VIDEO" :chatItem="chatItem" :nowSession="nowSession" />
+            <!-- <div
               class="videoItem"
               v-if="chatItem.msgType === 13"
               @click="
@@ -1030,7 +963,6 @@ const fileTypeIcon = computed(() => {
                 style="display: none"
                 v-if="chatItem.isUpload"
               ></canvas>
-              <!-- 移除原有的点击事件，保留样式 -->
               <div class="playClass" v-if="chatItem.fileState == 1"></div>
               <el-progress
                 type="circle"
@@ -1069,7 +1001,7 @@ const fileTypeIcon = computed(() => {
                   </div>
                 </template>
               </el-progress>
-            </div>
+            </div> -->
             <!-- 文件消息 -->
             <div
               class="content-file"

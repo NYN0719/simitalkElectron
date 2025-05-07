@@ -32,7 +32,6 @@
         :lazy="true"
         :hide-on-click-modal="true"
         @error="handleImageError"
-        @load="handleImageLoad"
         @contextmenu.prevent
         :preview-teleported="true"
       >

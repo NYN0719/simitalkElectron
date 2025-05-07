@@ -1,5 +1,5 @@
 // 和主线程的常量保持一致
-const MESSAGETYPE = {
+const MESSAGE_TYPE = {
   /**
    * 文本消息
    */
@@ -105,5 +105,10 @@ const MESSAGETYPE = {
    */
   GROUPANNOUNCEMENTONTHECHAT: 102,
 };
-
-export { MESSAGETYPE };
+const PROGRESS_COLORS = [
+  { color: "#f56c6c", percentage: 25 },
+  { color: "#f56c6c", percentage: 50 },
+  { color: "#f56c6c", percentage: 75 },
+  { color: "#f56c6c", percentage: 100 },
+];
+export { MESSAGE_TYPE, PROGRESS_COLORS };
