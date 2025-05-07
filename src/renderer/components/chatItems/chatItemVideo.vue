@@ -148,19 +148,17 @@ const handleVideoImageLoad = () => {
 // 暂停下载
 const fileLoading = ref(false);
 const pauseFile = (isUpload) => {
-  console.log(22222, isUpload);
   if (fileLoading.value) return; // 如果正在加载，直接返回
-  // console.log("我进来啦");
   fileLoading.value = true; // 设置加载状态为 true
   if (isUpload) {
     window.api.pauseUploadFile({
       ...props.chatItem,
-      ...props.nowSession.value,
+      ...props.nowSession,
     });
   } else {
     window.api.pauseDownFile({
       ...props.chatItem,
-      ...props.nowSession.value,
+      ...props.nowSession,
       fileName: props.chatItem.fileName,
       fileUrl: props.chatItem.fileURL,
     });
@@ -170,26 +168,25 @@ const pauseFile = (isUpload) => {
   }, 1000);
 };
 const continueFile = (isUpload, num) => {
-  console.log(11111, fileLoading.value);
   if (fileLoading.value) return;
   fileLoading.value = true;
   if (isUpload) {
     window.api.continueUploadFile({
       ...props.chatItem,
-      ...props.nowSession.value,
+      ...props.nowSession,
     });
   } else {
     if (num == 0) {
       window.api.startDownFile({
         ...props.chatItem,
-        ...props.nowSession.value,
+        ...props.nowSession,
         fileName: `${props.chatItem.fileName}.${props.chatItem.fileSuffix}`,
         fileUrl: props.chatItem.fileURL,
       });
     } else {
       window.api.continueDownFile({
         ...props.chatItem,
-        ...props.nowSession.value,
+        ...props.nowSession,
         fileName: `${props.chatItem.fileName}.${props.chatItem.fileSuffix}`,
         fileUrl: props.chatItem.fileURL,
       });
@@ -220,8 +217,8 @@ const prviewChat = async (chatItem) => {
     msgContentObj.isUpload = false;
     msgContentObj.percentage = 0;
     updateFileToChatOrGroup({
-      thirdID: props.nowSession.value.thirdID,
-      thirdType: props.nowSession.value.thirdType,
+      thirdID: props.nowSession.thirdID,
+      thirdType: props.nowSession.thirdType,
       clientMsgID: chatItem.clientMsgID,
       msgContent: JSON.stringify(msgContentObj),
     });
