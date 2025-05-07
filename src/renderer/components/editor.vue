@@ -1011,9 +1011,6 @@ const doDrag = (event) => {
       (event.touches && event.touches[0] ? event.touches[0].pageY : 0);
     const offset = startY.value - pageY; // 计算偏移量
 
-    // document.body.style.cursor =
-    // 'url("../../assets/images/svg/cursor-top.svg") 8 8, ns-resize';
-
     // 计算新的高度，反转 offset 的影响
     const newHeight = startHeight.value + offset;
 
@@ -1342,7 +1339,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
     border-top: 2px solid #e0e0e0;
     padding: 4px 0;
     cursor:
-      url("../../assets/images/svg/cursor-top.svg") 8 8,
+      url("../assets/images/svg/cursor-top.svg") 16 16,
       move;
   }
   .tool {
