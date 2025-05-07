@@ -22,7 +22,8 @@ let subscribers = []
 // const port = 8199
 const url = import.meta.env.VITE_API_URL
 // const port = import.meta.env.VITE_API_PORT
-const baseUrl = url
+const baseUrl = getState('', 'apiIp') || url
+
 // const baseUrl = `http://${host}:${port}`;
 // const baseUrl = `https://imapi2.dw20.net`;
 
