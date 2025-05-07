@@ -41,7 +41,7 @@ ipcMain.on('setOrUpdateGroupUserAll', async (event, { groupInfo, thirdID }) => {
 })
 
 export async function setOrUpdateGroupUserAll({ groupInfo, thirdID }){
-    await checkAndAddColumns(['userName']);
+    await checkAndAddColumns(['userName','isDeputyGroupMaster','isGroupMaster']);
     groupInfo.userList.forEach((ele) => {
         const data = {
             groupId: thirdID,
@@ -50,6 +50,8 @@ export async function setOrUpdateGroupUserAll({ groupInfo, thirdID }){
             userMarkName: ele.userMarkName,
             userNick: ele.userNick,
             userName: ele.userName,
+            isDeputyGroupMaster: ele.isDeputyGroupMaster,
+            isGroupMaster: ele.isGroupMaster,
         }
         insertOrReplaceGroupUserToTable(data)
     });

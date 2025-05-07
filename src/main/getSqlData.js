@@ -278,7 +278,9 @@ async function modifyGroupItem(item, nowSession) {
         const info = await useAsyncData("userUserInfo", {
           userId: item.senderID,
         })
-          .then((res) => (res.resultCode === 200 ? res.content.data : null))
+          .then((res) => {
+            return res.resultCode === 200 ? res.content.data : null
+          })
           .catch(() => null);
         if (info) userInfoCache.set(item.senderID, info);
       }
@@ -300,6 +302,7 @@ async function modifyGroupItem(item, nowSession) {
         updates: {
           avatar: item.avatar,
           nickName: item.nickName,
+          userName: item.userName,
         },
       });
     });
@@ -349,25 +352,25 @@ export const getGroupChat = async (
   let groupInfo = await getGroupChatFromTable(args);
   // 查询用户信息开始
   const { userInfo } = getState();
-  let groupUserList = await getGroupUserByGroupIdFromTable(groupID);
-  if (groupUserList.length == 0 || groupUserList.some(item=> !item.userName)) {
-    const res = await useAsyncData("groupGroupInfo", {
-      userId: userInfo.id,
-      groupId: groupID,
-    })
-    if (res.resultCode == 200) {
-      setOrUpdateGroupUserAll({
-        groupInfo: res.content.groupInfo,
-        thirdID: groupID,
-      });
-      groupUserList = res.content.groupInfo.userList;
+  getGroupUserByGroupIdFromTable(groupID).then(async (groupUserList)=>{
+    if (groupUserList.length == 0 || groupUserList.some(item=> !item.userName)) {
+      const res = await useAsyncData("groupGroupInfo", {
+        userId: userInfo.id,
+        groupId: groupID,
+      })
+      if (res.resultCode == 200) {
+        setOrUpdateGroupUserAll({
+          groupInfo: res.content.groupInfo,
+          thirdID: groupID,
+        });
+        notifyRenderer("updateGroupUserInfo", {
+          thirdID: groupID,
+          groupUserList: res.content.groupInfo.userList
+        })
+      }
     }
-  }
+  });
 
-  groupInfo.forEach(item => {
-    const user = groupUserList.find(u => u.userId === item.senderID);
-    if (user) item.userName = user.userName;
-  })
   // 查询用户信息结束
   if (netChange) {
     // 将 groupInfo 的forEach 修改为for

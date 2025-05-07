@@ -14,7 +14,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import {ref, onMounted, watch} from "vue";
 import { Avatar } from "@element-plus/icons-vue";
 import defaultAvatar from '@/assets/images/mrPoto.png' 
 
@@ -109,6 +109,7 @@ const loadImage = async () => {
       reader.readAsDataURL(blob);
     });
 
+    console.log(base64data)
     currentSrc.value = base64data;
     imageLoaded.value = true;
     saveToCache(props.src, base64data);
@@ -144,9 +145,10 @@ const handleImageLoad = () => {
   imageLoaded.value = true;
 };
 
-onMounted(() => {
+watch(()=> props.src,(value,oldValue) => {
+  if(!value) return;
   loadImage();
-});
+},{immediate: true});
 </script>
 
 <style scoped>

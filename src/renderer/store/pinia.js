@@ -150,6 +150,11 @@ export const useChatStore = defineStore('SimiTalk', () => {
     }
   }
 
+  function updateChatList(data){
+    if(!data) return;
+    chatList.value = data;
+  }
+
   function pushDataChat(data) {
     const { thirdID, msgData, isSelf } = data;
     if (nowSession.value.thirdID === thirdID) {
@@ -385,6 +390,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     setSessionList,
     getChaList,
     clearChatList,
+    updateChatList,
     pushDataChat,
     updateDataChat,
     deleteDataChat,
