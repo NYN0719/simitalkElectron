@@ -1379,7 +1379,8 @@ const fileTypeIcon = computed(() => {
             <div
               class="content-file"
               v-if="chatItem.msgType === 5 && chatItem.msgBelong === 1"
-              @click="downloadFileFun()"
+              @click="chatItem.percentage < 100?continueFile(chatItem.isUpload, chatItem.percentage):null"
+              :style="{cursor:'pointer'}"
             >
               <div class="img-filetype">
                 <img
