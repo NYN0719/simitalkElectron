@@ -40,6 +40,36 @@ class SensitiveWordsManager {
     this.sensitiveWords = [];
     // 当前发送人是否在白名单
     this.isCurrentSenderInWhiteList = false;
+    // 添加正则表达式缓存
+    this.regexCache = new Map();
+  }
+
+  // 获取或创建正则表达式
+  getRegex(word) {
+    if (this.regexCache.has(word)) {
+      return this.regexCache.get(word);
+    }
+    
+    try {
+      // 安全地构建正则表达式
+      // 不再拆分字符，而是使用一个简单的非字母字符匹配模式
+      const escapedChars = [];
+      for (let i = 0; i < word.length; i++) {
+        // 转义每个字符
+        const char = word[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        escapedChars.push(char);
+      }
+      
+      // 构建允许非字母字符之间的模式
+      const pattern = escapedChars.join('[^a-zA-Z]*');
+      const regex = new RegExp(pattern, 'i');
+      this.regexCache.set(word, regex);
+      return regex;
+    } catch (error) {
+      console.error("正则表达式创建失败:", error, "敏感词:", word);
+      // 返回一个永远不会匹配的安全正则表达式
+      return /^\b$/;
+    }
   }
 
   /**
@@ -168,9 +198,6 @@ class SensitiveWordsManager {
    * @returns {Promise<Object>} 检查结果
    */
   async checkMsg(msg, chartType = "user") {
-    console.log(this.initialized);
-    console.log(3333);
-
     const { msgContent, text, msgType, messageType, senderID } = msg;
     // 获取白名单
     const whiteList = store.get("state.whiteList");
@@ -202,88 +229,47 @@ class SensitiveWordsManager {
       return defaultMsgRiskInfo;
     }
     try {
-      // 从数据库获取所有敏感词
       const sensitiveWords = this.sensitiveWords;
       if (!sensitiveWords || sensitiveWords.length === 0) {
         return defaultMsgRiskInfo;
       }
 
-      // 存储所有匹配结果
       let matches = [];
+      const lowerText = text.toLowerCase();
 
-      // 检查文本是否包含敏感词
       for (const wordItem of sensitiveWords) {
         const { equalsType, word } = wordItem;
-
-        if (equalsType === 1) {
-          // 完全匹配模式 - 使用简单的字符串比较
-          if (text.toLowerCase() === word.toLowerCase()) {
-            matches.push({
-              word: word,
-              matchedText: text,
-              typeId: wordItem.typeId,
-              typeName: wordItem.typeName,
-              warnLevel: wordItem.warnLevel,
-            });
-          }
-        } else {
-          // 模糊匹配模式 - 使用更高效的方式
-          const lowerText = text.toLowerCase();
-          const lowerWord = word.toLowerCase();
-          const wordLength = lowerWord.length;
-
-          // 遍历文本中的每个可能的位置
-          for (let i = 0; i <= lowerText.length - wordLength; i++) {
-            let match = true;
-            let currentPos = i;
-            let matchedText = "";
-
-            // 检查每个字符
-            for (let j = 0; j < wordLength; j++) {
-              const wordChar = lowerWord[j];
-              const textChar = lowerText[currentPos];
-
-              // 如果字符匹配，继续检查下一个字符
-              if (textChar === wordChar) {
-                matchedText += text[currentPos];
-                currentPos++;
-                continue;
-              }
-
-              // 如果当前字符不匹配，检查是否是允许的非字母字符
-              while (
-                currentPos < lowerText.length &&
-                /[^a-zA-Z]/.test(text[currentPos]) &&
-                text[currentPos] !== wordChar
-              ) {
-                matchedText += text[currentPos];
-                currentPos++;
-              }
-
-              // 如果找到了匹配的字符
-              if (
-                currentPos < lowerText.length &&
-                text[currentPos] === wordChar
-              ) {
-                matchedText += text[currentPos];
-                currentPos++;
-              } else {
-                match = false;
-                break;
-              }
-            }
-
-            // 如果匹配成功且不包含字母
-            if (match && !/[a-zA-Z]/.test(matchedText)) {
+        try {
+          if (equalsType === 1) {
+            if (lowerText === word.toLowerCase()) {
               matches.push({
                 word: word,
-                matchedText: matchedText,
+                matchedText: text,
                 typeId: wordItem.typeId,
                 typeName: wordItem.typeName,
                 warnLevel: wordItem.warnLevel,
               });
             }
+          } else {
+            const regex = this.getRegex(word);
+            const match = regex.exec(lowerText);
+            if (match) {
+              const matchedText = match[0];
+              if (!/[a-zA-Z]/.test(matchedText)) {
+                matches.push({
+                  word: word,
+                  matchedText: matchedText,
+                  typeId: wordItem.typeId,
+                  typeName: wordItem.typeName,
+                  warnLevel: wordItem.warnLevel,
+                });
+              }
+            }
           }
+        } catch (itemError) {
+          console.error("处理单个敏感词出错:", itemError, "敏感词:", word);
+          // 继续处理下一个敏感词
+          continue;
         }
       }
 
