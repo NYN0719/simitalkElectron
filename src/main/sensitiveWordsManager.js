@@ -7,6 +7,12 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 import { MESSAGETYPE } from "./constant";
+
+import sqlite from "sqlite3";
+import { resolve as pathResolve } from "path";
+const sqlite3 = sqlite.verbose();
+let db = undefined;
+
 const defaultMsgRiskInfo = JSON.stringify({
   isRisk: false,
   warningText: "",
@@ -44,6 +50,10 @@ class SensitiveWordsManager {
    */
   async initialize() {
     try {
+      this.initialized = false;
+      // 先从数据库获取敏感词
+      const dbSensitiveWords = await this.getSensitiveWordsFromDB();
+      this.sensitiveWords = dbSensitiveWords;
       // 从接口获取敏感词
       const sensitiveWords = await this.pullSensitiveWords();
       this.sensitiveWords = sensitiveWords;
@@ -63,6 +73,7 @@ class SensitiveWordsManager {
         });
         // 监听 Worker
         worker.on("message", (message) => {
+          this.initialized = true;
           console.log("Received message from worker:", message);
         });
       } else {
@@ -70,11 +81,42 @@ class SensitiveWordsManager {
       }
 
       this.startAutoUpdateTask();
-      this.initialized = true;
     } catch (error) {
       console.error("初始化敏感词数据库失败:", error);
       this.initialized = false;
     }
+  }
+
+  async getSensitiveWordsFromDB() {
+    let sensitiveWords = [];
+    return new Promise((resolve, reject) => {
+      const userDataPath = app.getPath("userData");
+      const dbPath = pathResolve(userDataPath, `sensitiveWords.sqlite`);
+      db = new sqlite3.Database(
+        dbPath,
+        sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE,
+        (err) => {
+          if (err) {
+            console.error("Failed to create/open database:", err.message);
+            reject(err);
+            resolve(sensitiveWords);
+          } else {
+            // 设置繁忙超时
+            db.configure("busyTimeout", 5000);
+            resolve(db);
+          }
+        }
+      );
+      db.all("SELECT * FROM sensitiveWords", (err, rows) => {
+        if (err) {
+          console.error("Failed to query sensitive words:", err.message);
+          resolve(sensitiveWords);
+        } else {
+          sensitiveWords = rows;
+          resolve(sensitiveWords);
+        }
+      });
+    });
   }
 
   /**
@@ -126,16 +168,16 @@ class SensitiveWordsManager {
    * @returns {Promise<Object>} 检查结果
    */
   async checkMsg(msg, chartType = "user") {
-    if (!this.initialized) {
-      await this.initialize();
-    }
+    console.log(this.initialized);
+    console.log(3333);
+
     const { msgContent, text, msgType, messageType, senderID } = msg;
     // 获取白名单
     const whiteList = store.get("state.whiteList");
 
     // 当前发送人是否在白名单
     this.isCurrentSenderInWhiteList = whiteList.includes(senderID);
-   
+
     let msgTypeValue = msgType !== undefined ? msgType : messageType;
     let msgContentValue = msgContent !== undefined ? msgContent : text;
     switch (msgTypeValue) {
@@ -261,13 +303,10 @@ class SensitiveWordsManager {
           // 没有政治敏感词，则根据敏感词类型id，获取敏感词配置
           warningText = warningWordConfig[firstMatch.typeId]?.zh_CN;
         }
-     
+
         if (chartType == "user") {
           // 用户私聊，发送人或者好友是白名单用户，只进行政治敏感词检查
-          if (
-            (this.isCurrentSenderInWhiteList) &&
-            !isPolitical
-          ) {
+          if (this.isCurrentSenderInWhiteList && !isPolitical) {
             return defaultMsgRiskInfo;
           }
         }
@@ -310,14 +349,17 @@ class SensitiveWordsManager {
         return JSON.stringify(msgRiskInfoJson);
       }
       // 如果引用消息有风险，则返回引用消息的风险信息
-      if(msgContent.quoteData?.msgRiskInfo){
-        return msgContent.quoteData.msgRiskInfo
-      }else{
+      if (msgContent.quoteData?.msgRiskInfo) {
+        return msgContent.quoteData.msgRiskInfo;
+      } else {
         // 引用消息类型为文本,目前只支持文本
-        if(msgContent.quoteData?.messageType == MESSAGETYPE.TEXT){
-          msgRiskInfo = this.checkText(msgContent.quoteData?.text ?? "", chartType);
+        if (msgContent.quoteData?.messageType == MESSAGETYPE.TEXT) {
+          msgRiskInfo = this.checkText(
+            msgContent.quoteData?.text ?? "",
+            chartType
+          );
           return msgRiskInfo;
-        }else{
+        } else {
           return defaultMsgRiskInfo;
         }
       }
@@ -335,8 +377,10 @@ class SensitiveWordsManager {
       if (Array.isArray(msgContent)) {
         for (const item of msgContent) {
           // 使用移动端的检查
-          if(item.earlywarningKeyword){
-            item.msgRiskInfo = earlywarningKeywordToMsgRiskInfo(item.earlywarningKeyword)
+          if (item.earlywarningKeyword) {
+            item.msgRiskInfo = earlywarningKeywordToMsgRiskInfo(
+              item.earlywarningKeyword
+            );
           }
           // 自己检查
           // const msgRiskInfo = this.checkText(item.text, chartType);
