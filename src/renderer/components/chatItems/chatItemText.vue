@@ -1,0 +1,190 @@
+<template>
+  <div v-if="chatItem.msgContent">
+    <!-- 文字消息 -->
+    <div class="content-text" v-if="chatItem.msgBelong === 0">
+      <pre v-html="formattedMessage"></pre>
+    </div>
+    <div
+      class="content-text"
+      v-if="chatItem.msgBelong === 1"
+      :data-msg-id="chatItem.clientMsgID"
+      ref="messageContent"
+    >
+      <pre v-html="truncatedMessage"></pre>
+      <span
+        class="more"
+        @click="showMore"
+        v-if="chatItem.msgContent.length > 300"
+        >{{ moreText }}</span
+      >
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { nextTick, computed, ref } from "vue";
+const props = defineProps({
+  chatItem: {
+    type: Object,
+    required: true,
+  },
+});
+const foldedLength = ref(28);
+
+const formattedMessage = computed(() => {
+  if (props.chatItem.msgType !== 0 || !props.chatItem.msgContent) {
+    return props.chatItem.msgContent;
+  }
+
+  // 链接正则表达式，匹配http/https开头的链接
+  const urlRegex =
+    /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]+)*)?/g;
+
+  // 替换文本中的链接为可点击的HTML
+  const formattedText = props.chatItem.msgContent.replace(urlRegex, (url) => {
+    // 验证URL格式
+    try {
+      new URL(url);
+      // 使用data-url属性存储URL，而不是直接在onclick中使用
+      return `<a href="javascript:void(0)" data-url="${url}" class="message-link">${url}</a>`;
+    } catch (e) {
+      // 如果URL格式无效，返回原始文本
+      return url;
+    }
+  });
+
+  return formattedText;
+});
+const truncatedMessage = computed(() => {
+  if (!props.chatItem.msgContent || props.chatItem.msgContent.length <= 300) {
+    return formattedMessage.value;
+  }
+
+  // 如果已展开，返回完整内容
+  if (foldedLength.value >= props.chatItem.msgContent.length) {
+    return formattedMessage.value;
+  }
+
+  // 创建临时DOM元素解析HTML
+  const tempDiv = document.createElement("div");
+  tempDiv.innerHTML = formattedMessage.value;
+
+  // 获取纯文本内容
+  const textContent = tempDiv.textContent || tempDiv.innerText;
+
+  // 如果纯文本内容小于等于截断长度，直接返回原始HTML
+  if (textContent.length <= foldedLength.value) {
+    return formattedMessage.value;
+  }
+
+  // 智能截断HTML内容
+  let result = "";
+  let currentLength = 0;
+  let insideTag = false;
+  let currentTag = "";
+
+  for (let i = 0; i < formattedMessage.value.length; i++) {
+    const char = formattedMessage.value[i];
+
+    if (char === "<") {
+      insideTag = true;
+      currentTag += char;
+    } else if (char === ">") {
+      insideTag = false;
+      currentTag += char;
+      result += currentTag;
+      currentTag = "";
+    } else if (insideTag) {
+      currentTag += char;
+    } else {
+      result += char;
+      currentLength++;
+
+      if (currentLength >= foldedLength.value) {
+        break;
+      }
+    }
+  }
+
+  // 确保所有打开的标签都被关闭
+  const openTags = [];
+  const regex = /<(\w+)[^>]*>/g;
+  const closingRegex = /<\/(\w+)>/g;
+
+  let match;
+  while ((match = regex.exec(result)) !== null) {
+    openTags.push(match[1]);
+  }
+
+  while ((match = closingRegex.exec(result)) !== null) {
+    const index = openTags.lastIndexOf(match[1]);
+    if (index !== -1) {
+      openTags.splice(index, 1);
+    }
+  }
+
+  // 添加缺失的关闭标签
+  for (let i = openTags.length - 1; i >= 0; i--) {
+    result += `</${openTags[i]}>`;
+  }
+
+  return result;
+});
+
+const moreText = ref("...更多");
+
+// 修改showMore函数
+const showMore = () => {
+  if (moreText.value === "...更多" || moreText.value === "更多") {
+    moreText.value = "收起";
+    // 使用完整消息内容
+    foldedLength.value = props.chatItem.msgContent.length;
+
+    // 添加延时，等待DOM更新后再滚动
+    nextTick(() => {
+      // 获取当前消息元素
+      const messageElement = document.querySelector(
+        `[data-msg-id="${props.chatItem.clientMsgID}"]`
+      );
+      if (messageElement) {
+        // 滚动到元素位置，保持在可视区域内
+        messageElement.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  } else {
+    moreText.value = "...更多";
+    // 恢复截断长度
+    foldedLength.value = 28;
+    nextTick(() => {
+      // 获取当前消息元素
+      const messageElement = document.querySelector(
+        `[data-msg-id="${props.chatItem.clientMsgID}"]`
+      );
+      if (messageElement) {
+        // 滚动到元素位置，保持在可视区域内
+        messageElement.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+  }
+};
+</script>
+<style scoped lang="less">
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: break-word; /* 允许长单词换行 */
+}
+.content-text {
+  width: 100%;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  color: #1a1a1a;
+  font-size: 14px;
+  line-height: 20px;
+  user-select: text;
+
+  .more {
+    color: #3d8af5;
+    cursor: pointer;
+  }
+}
+</style>

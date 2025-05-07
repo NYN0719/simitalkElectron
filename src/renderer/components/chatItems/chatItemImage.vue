@@ -1,0 +1,110 @@
+<template>
+  <div
+    style="
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    "
+  >
+    <div v-if="!chatItem.localUrl">
+      <img
+        style="width: 100px; height: 100px"
+        src="@/assets/def.png"
+        class="content-img"
+        fit="cover"
+        :lazy="true"
+      />
+    </div>
+    <div v-else>
+      <el-image
+        style="
+          max-width: 250px;
+          max-height: 300px;
+          width: auto;
+          height: auto;
+          cursor: pointer;
+        "
+        :src="`file://${chatItem.localUrl}`"
+        :preview-src-list="[`file://${chatItem.localUrl}`]"
+        class="content-img"
+        fit="cover"
+        :lazy="true"
+        :hide-on-click-modal="true"
+        @error="handleImageError"
+        @load="handleImageLoad"
+        @contextmenu.prevent
+        :preview-teleported="true"
+      >
+        <template #error>
+          <div class="error-icon">
+            <el-icon style="color: #000"><Loading /></el-icon>
+          </div>
+        </template>
+      </el-image>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
+
+const props = defineProps({
+  chatItem: {
+    type: Object,
+    required: true,
+  },
+  nowSession: {
+    type: Object,
+    required: true,
+  },
+});
+const handleImageError = async () => {
+  if (props.chatItem.localUrl) {
+    try {
+      const result = await window.api.checkFileExists(props.chatItem.localUrl);
+      if (!result.exists) {
+        // 如果文件不存在，更新消息内容
+        const msgContentObj = JSON.parse(props.chatItem.msgContent);
+        msgContentObj.localUrl = "";
+        msgContentObj.msgState = 3;
+        updateFileToChatOrGroup({
+          thirdID: props.nowSession.thirdID,
+          thirdType: props.nowSession.thirdType,
+          clientMsgID: props.chatItem.clientMsgID,
+          msgContent: JSON.stringify(msgContentObj),
+          msgState: 3,
+        });
+      }
+    } catch (error) {
+      console.error("检查文件是否存在时出错:", error);
+    }
+  }
+};
+</script>
+<style scoped lang="less">
+.content-img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 400px;
+  cursor: pointer;
+  display: block;
+  object-fit: contain;
+  :deep(.el-image-viewer__wrapper) {
+    top: 5% !important;
+    left: 5% !important;
+    position: fixed;
+    right: 0;
+    /* top: 0; */
+    width: 90% !important;
+    height: 90% !important;
+    background: #fff;
+    border-radius: 10px;
+  }
+  :deep(.el-image-viewer__mask) {
+    background: transparent;
+    opacity: 0;
+  }
+}
+</style>

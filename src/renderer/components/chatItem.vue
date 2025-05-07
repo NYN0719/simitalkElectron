@@ -15,17 +15,17 @@ import { useAsyncData, uploadFile } from "@/api";
 import { getUserInfo, getState, setState } from "@/store";
 import LoadingComponent from "./LoadingComponent.vue";
 import WarnComponent from "./WarnComponent.vue";
-import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 const { ipcRenderer } = window.electron;
-const { downloadChatFile, getImageBase64 } = window.api;
 import { ElMessage, ElMessageBox } from "element-plus";
 const { nowSession } = useNowSession();
 const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
-// const percentage = ref(0);
 import { useOnline } from "@vueuse/core";
 import { createMessage } from "@/common/plugins/globalMessage";
+import { MESSAGETYPE } from "@/constants";
+import chatItemText from "./chatItems/chatItemText.vue";
+import ChatItemImage from "./chatItems/chatItemImage.vue";
 
 const online = useOnline();
 const colors = [
@@ -36,7 +36,6 @@ const colors = [
 ];
 const isShowTime = ref(false);
 const timeout = 2 * 60 * 1000;
-const foldedLength = ref(28);
 if (props.lastItemTime === false) {
   isShowTime.value = true;
 } else {
@@ -44,161 +43,8 @@ if (props.lastItemTime === false) {
     isShowTime.value = true;
   }
 }
-const str = ref("");
-if (
-  props.chatItem.msgType === 0 &&
-  props.chatItem.msgBelong === 1 &&
-  props.chatItem.msgContent.length > 300
-) {
-  str.value =
-    props.chatItem.msgContent.substring(0, foldedLength.value) +
-    `<span style=" color: #3D8AF5;
-            cursor: pointer;">...更多</span>`;
-}
-const moreText = ref("...更多");
-// const showMore = () => {
-//   if (moreText.value == "...更多") {
-//     moreText.value = "收起";
-//     foldedLength.value = props.chatItem.msgContent.length;
-//   } else if (moreText.value == "收起") {
-//     moreText.value = "...更多";
-//     foldedLength.value = 28;
-//   }
-// };
-const formattedMessage = computed(() => {
-  if (props.chatItem.msgType !== 0 || !props.chatItem.msgContent) {
-    return props.chatItem.msgContent;
-  }
 
-  // 链接正则表达式，匹配http/https开头的链接
-  const urlRegex =
-    /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]+)*)?/g;
 
-  // 替换文本中的链接为可点击的HTML
-  const formattedText = props.chatItem.msgContent.replace(urlRegex, (url) => {
-    // 验证URL格式
-    try {
-      new URL(url);
-      // 使用data-url属性存储URL，而不是直接在onclick中使用
-      return `<a href="javascript:void(0)" data-url="${url}" class="message-link">${url}</a>`;
-    } catch (e) {
-      // 如果URL格式无效，返回原始文本
-      return url;
-    }
-  });
-
-  return formattedText;
-});
-const truncatedMessage = computed(() => {
-  if (!props.chatItem.msgContent || props.chatItem.msgContent.length <= 300) {
-    return formattedMessage.value;
-  }
-
-  // 如果已展开，返回完整内容
-  if (foldedLength.value >= props.chatItem.msgContent.length) {
-    return formattedMessage.value;
-  }
-
-  // 创建临时DOM元素解析HTML
-  const tempDiv = document.createElement("div");
-  tempDiv.innerHTML = formattedMessage.value;
-
-  // 获取纯文本内容
-  const textContent = tempDiv.textContent || tempDiv.innerText;
-
-  // 如果纯文本内容小于等于截断长度，直接返回原始HTML
-  if (textContent.length <= foldedLength.value) {
-    return formattedMessage.value;
-  }
-
-  // 智能截断HTML内容
-  let result = "";
-  let currentLength = 0;
-  let insideTag = false;
-  let currentTag = "";
-
-  for (let i = 0; i < formattedMessage.value.length; i++) {
-    const char = formattedMessage.value[i];
-
-    if (char === "<") {
-      insideTag = true;
-      currentTag += char;
-    } else if (char === ">") {
-      insideTag = false;
-      currentTag += char;
-      result += currentTag;
-      currentTag = "";
-    } else if (insideTag) {
-      currentTag += char;
-    } else {
-      result += char;
-      currentLength++;
-
-      if (currentLength >= foldedLength.value) {
-        break;
-      }
-    }
-  }
-
-  // 确保所有打开的标签都被关闭
-  const openTags = [];
-  const regex = /<(\w+)[^>]*>/g;
-  const closingRegex = /<\/(\w+)>/g;
-
-  let match;
-  while ((match = regex.exec(result)) !== null) {
-    openTags.push(match[1]);
-  }
-
-  while ((match = closingRegex.exec(result)) !== null) {
-    const index = openTags.lastIndexOf(match[1]);
-    if (index !== -1) {
-      openTags.splice(index, 1);
-    }
-  }
-
-  // 添加缺失的关闭标签
-  for (let i = openTags.length - 1; i >= 0; i--) {
-    result += `</${openTags[i]}>`;
-  }
-
-  return result;
-});
-
-// 修改showMore函数
-const showMore = () => {
-  if (moreText.value === "...更多" || moreText.value === "更多") {
-    moreText.value = "收起";
-    // 使用完整消息内容
-    foldedLength.value = props.chatItem.msgContent.length;
-
-    // 添加延时，等待DOM更新后再滚动
-    nextTick(() => {
-      // 获取当前消息元素
-      const messageElement = document.querySelector(
-        `[data-msg-id="${props.chatItem.clientMsgID}"]`
-      );
-      if (messageElement) {
-        // 滚动到元素位置，保持在可视区域内
-        messageElement.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
-  } else {
-    moreText.value = "...更多";
-    // 恢复截断长度
-    foldedLength.value = 28;
-    nextTick(() => {
-      // 获取当前消息元素
-      const messageElement = document.querySelector(
-        `[data-msg-id="${props.chatItem.clientMsgID}"]`
-      );
-      if (messageElement) {
-        // 滚动到元素位置，保持在可视区域内
-        messageElement.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    });
-  }
-};
 //右键增强菜单
 const showMenu = (event, item) => {
   chatStore.setChatItem(item);
@@ -279,8 +125,7 @@ const downloadFileFun = async () => {
 const reEdit = (withdrawText) => {
   chatStore.setWithdrawText(withdrawText);
 };
-const isLongPress = ref(false);
-const longPressTimeout = ref(null);
+
 
 const showCard = async (event, id, objInfo) => {
   const userInfo = await getUserInfo();
@@ -402,34 +247,7 @@ const downloadQutaData = (item) => {
 const tostClick = () => {
   createMessage("请前往手机端查看");
 };
-const fileUrl = ref("");
-const isloading = ref(true);
-const fileExists = ref(false);
-const handleImageError = async () => {
-  if (props.chatItem.localUrl) {
-    try {
-      const result = await window.api.checkFileExists(props.chatItem.localUrl);
-      fileExists.value = result.exists;
-      if (!result.exists) {
-        // 如果文件不存在，更新消息内容
-        const msgContentObj = JSON.parse(props.chatItem.msgContent);
-        msgContentObj.localUrl = "";
-        msgContentObj.msgState = 3;
-        updateFileToChatOrGroup({
-          thirdID: nowSession.value.thirdID,
-          thirdType: nowSession.value.thirdType,
-          clientMsgID: props.chatItem.clientMsgID,
-          msgContent: JSON.stringify(msgContentObj),
-          msgState: 3,
-        });
-      }
-    } catch (error) {
-      console.error("检查文件是否存在时出错:", error);
-      fileExists.value = true;
-    }
-  }
-  isloading.value = false;
-};
+
 async function handleImageErrorQute(msgItem) {
   if (msgItem.localUrl) {
     try {
@@ -447,7 +265,6 @@ async function handleImageErrorQute(msgItem) {
   }
 }
 
-const handleImageLoad = async () => {};
 // 监听 chatItem.localUrl 的变化
 // 打开引用的文字 判断链接
 const openQuat = (item) => {
@@ -524,24 +341,7 @@ const handleMessageBoxLinkClick = (event) => {
     }
   }
 };
-// 视屏播放
-const videoPlayer = ref(null);
-const currentTime = ref(0);
-const duration = ref(0);
-const isPlaying = ref(false);
-const hasPlayedToEnd = ref(false); // 新增状态，标记视频是否播放完
 
-const updateProgress = () => {
-  if (videoPlayer.value) {
-    currentTime.value = videoPlayer.value.currentTime;
-  }
-};
-
-const setDuration = () => {
-  if (videoPlayer.value) {
-    duration.value = videoPlayer.value.duration;
-  }
-};
 // 暂停下载
 const fileLoading = ref(false);
 const pauseFile = (isUpload) => {
@@ -710,15 +510,7 @@ const prviewChat = async (chatItem) => {
   }
   chatStore.setPrivewChat(chatItem);
 };
-// 点击图片阻止事件冒泡
-const handleImageContextMenu = (event) => {
-  event.preventDefault();
-  event.stopPropagation(); // 阻止事件冒泡
-};
-// 默认头像
-const setDefaultAvatar = (event) => {
-  event.target.src = "../assets/images/mrPoto.png";
-};
+
 // 点击名片
 const cardInfoFun = async (event, cardInfo) => {
   let msgContent = JSON.parse(cardInfo.msgContent);
@@ -1148,13 +940,6 @@ const fileTypeIcon = computed(() => {
             class="content-nick"
             v-if="chatItem.msgBelong !== 0 && nowSession.thirdType == 1"
           >
-            <!-- <span v-if="nowSession.thirdType == 1 && chatItem.userName" class="userCid" :style="{
-                  color:chatItem.isDeputyGroupMaster == 0 
-                    ? '#07C160'
-                    : chatItem.isGroupMaster == 0
-                      ? '#EF872B'
-                      : '',
-                }">{{chatItem.userName}}</span> -->
             {{ chatItem.markName || chatItem.nickName || chatItem.userNick }}
           </div>
           <div
@@ -1177,82 +962,9 @@ const fileTypeIcon = computed(() => {
             @contextmenu.prevent="showMenu($event, chatItem)"
           >
             <!-- 文字消息 -->
-            <div
-              class="content-text"
-              v-if="
-                chatItem.msgContent &&
-                chatItem.msgType === 0 &&
-                chatItem.msgBelong === 0
-              "
-            >
-              <pre v-html="formattedMessage"></pre>
-            </div>
-            <div
-              class="content-text"
-              v-if="
-                chatItem.msgType === 0 &&
-                chatItem.msgBelong === 1 &&
-                chatItem.msgContent
-              "
-              :data-msg-id="chatItem.clientMsgID"
-              ref="messageContent"
-            >
-              <pre v-html="truncatedMessage"></pre>
-              <span
-                class="more"
-                @click="showMore"
-                v-if="chatItem.msgContent.length > 300"
-                >{{ moreText }}</span
-              >
-            </div>
-            <!--  -->
+            <chatItemText v-if="chatItem.msgType === MESSAGETYPE.TEXT" :chatItem="chatItem" />
             <!-- 图片消息 -->
-            <div
-              v-if="chatItem.msgType === 1"
-              style="
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                position: relative;
-              "
-            >
-              <div v-if="!chatItem.localUrl">
-                <img
-                  style="width: 100px; height: 100px"
-                  src="@/assets/def.png"
-                  class="content-img"
-                  fit="cover"
-                  :lazy="true"
-                />
-              </div>
-              <div v-else>
-                <el-image
-                  style="
-                    max-width: 250px;
-                    max-height: 300px;
-                    width: auto;
-                    height: auto;
-                    cursor: pointer;
-                  "
-                  :src="`file://${chatItem.localUrl}`"
-                  :preview-src-list="[`file://${chatItem.localUrl}`]"
-                  class="content-img"
-                  fit="cover"
-                  :lazy="true"
-                  :hide-on-click-modal="true"
-                  @error="handleImageError"
-                  @load="handleImageLoad"
-                  @contextmenu.prevent
-                  :preview-teleported="true"
-                >
-                  <template #error>
-                    <div class="error-icon">
-                      <el-icon style="color: #000"><Loading /></el-icon>
-                    </div>
-                  </template>
-                </el-image>
-              </div>
-            </div>
+            <chatItemImage v-if="chatItem.msgType === MESSAGETYPE.IMAGE" :chatItem="chatItem" :nowSession="nowSession" />
             <!-- 视频消息 autoplay-->
             <div
               class="videoItem"
@@ -1358,23 +1070,6 @@ const fileTypeIcon = computed(() => {
                 </template>
               </el-progress>
             </div>
-            <!-- <el-dialog
-              v-model="videoModel"
-              width="500"
-              center
-              style="border-radius: 8px;"
-              @open="playVideo"
-            >
-              <video
-                v-if="videoModel && prviewVideo"
-                controls
-                ref="videoPlayer"
-                class="content-video1"
-                :src="`file://${prviewVideo}`"
-                @loadedmetadata="setDuration"
-                @timeupdate="updateProgress"
-              ></video>
-            </el-dialog> -->
             <!-- 文件消息 -->
             <div
               class="content-file"
