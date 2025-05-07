@@ -230,6 +230,26 @@ export default {
     method: 'post',
     url: '/v1/version/upgrade'
   },
+   // 获取预警词配置
+  getEarlywarningKeywordConfig: {
+    method: 'post',
+    url: '/v1/earlywarningKeyword/config'
+  },
+  // 获取白名单
+  getWhiteList: {
+    method: 'post',
+    url: '/v1/earlywarningKeyword/getEarlywrningWordWhitelist'
+  },
+  // 获取用户信息
+  getFriendInfo: {
+    method: 'post',
+    url: '/v2/userfriend/friendInfo'
+  },
+  // 获取分组
+  getGroupInfo: {
+    method: 'get',
+    url: '/v2/group/groupInfo'
+  },
   setFriendTopChat: {
     method: 'post',
     url: '/v2/userfriend/setFriendTopChat'

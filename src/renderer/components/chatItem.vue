@@ -815,6 +815,7 @@ const getMessageTypeText = (msgType) => {
 };
 // 打开合并转发
 const openHebingMsg = (num, itemObj) => {
+
   if (num == 1) {
     //正常点击的合并转发消息
     if (messages.value && messages.value.length > 0) {
@@ -824,6 +825,7 @@ const openHebingMsg = (num, itemObj) => {
         title: getMessageSenders.value,
         data: props.chatItem,
         nowSession: nowSession.value,
+        msgRiskInfo: props.chatItem.msgRiskInfo,
       });
     }
   } else {

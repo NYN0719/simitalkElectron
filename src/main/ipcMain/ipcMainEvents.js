@@ -24,12 +24,14 @@ import './ipcMainFile'
 import './ipcMainChat'
 import './ipcMainNet'
 import './ipcMainDownload'
+import sensitiveWordsManager from '../sensitiveWordsManager'
 import {changeSessionStatus} from '../utils/session'
 
 
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
 }
+
 /**
  * 获取群信息
  * @param {Number} groupId 群ID
@@ -293,6 +295,16 @@ ipcMain.on('Offline', Offline)
 ipcMain.on('get-session-list', () => {
   notifyRendererSession()
 })
+ipcMain.on('initSensitiveWords', async () => {
+    // 初始化敏感词数据库
+    try {
+      console.log('正在初始化敏感词数据库...');
+      await sensitiveWordsManager.initialize();
+      console.log('敏感词数据库初始化成功');
+    } catch (error) {
+      console.error('敏感词数据库初始化失败:', error);
+    }
+})
 ipcMain.on('trigger-paste',()=>{
   myWindow.webContents.paste();
 })
@@ -304,5 +316,5 @@ export {
   createGroupTables,
   sendRefreshToken,
   getGroupInfo,
-  updateFriendList
+  updateFriendList,
 }

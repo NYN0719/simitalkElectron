@@ -1,6 +1,7 @@
 import { resolve } from "path";
 import { defineConfig, externalizeDepsPlugin } from "electron-vite";
 import vue from "@vitejs/plugin-vue";
+import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   main: {
@@ -11,10 +12,15 @@ export default defineConfig({
         ignored: ["**/src/renderer/**"],
       },
       buildOnHMR: false,
+      rollupOptions: {
+        external: ['electron'],
+        input: {
+          index: resolve(__dirname, 'src/main/index.js'),
+          // 假设你的 worker 文件在 src/main/workers 目录下
+          'workers/sensitiveWordsWorker': resolve(__dirname, 'src/main/workers/sensitiveWordsWorker.js')
+        },
+      }
     },
-    rollupOptions: {
-      external: ['electron']
-    }
   },
   preload: {
     plugins: [externalizeDepsPlugin()],

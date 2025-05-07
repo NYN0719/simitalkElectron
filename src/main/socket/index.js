@@ -392,6 +392,10 @@ async function handleMessage(message) {
 			console.log('ws message.TELSERVICE :', message)
 			telMessage(message)
 			break
+		case OBJECTTYPE.UPDATARISKUSERORGROUP:
+			//更新风险用户或群  安全推到后端，后端再推到前端
+			notifyRenderer('refresh-risk-info', messageString)
+			break
 		case OBJECTTYPE.SESSION_SETTING_ALL:
 			console.log('ws message.SESSION_SETTING_ALL')
 			if(!message.userSettings) return;

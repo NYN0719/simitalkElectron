@@ -5,10 +5,11 @@ import { handleReadCallback } from '../socket/readCallback'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 import {pushDataChat} from '../ipcMain/ipcMainChat'
-
+import SensitiveWordsManager from '../sensitiveWordsManager'
 
 async function handleQuoteMessage(msgItem,isHistory) {
   // console.log('quoteMessage msgItem', JSON.stringify(msgItem))
+
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
   let msgData = {
@@ -24,6 +25,9 @@ async function handleQuoteMessage(msgItem,isHistory) {
       quoteData: msgItem.messageBody.quoteData ? JSON.parse(msgItem.messageBody.quoteData) : '',
     }),
   }
+  const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData,msgItem.chartType===0?'user':'group')
+  msgData.msgRiskInfo = msgRiskInfo
+
   if (msgItem.chartType === 0) {
     //chartType=0 私聊
     //插入好友消息

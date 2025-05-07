@@ -12,7 +12,6 @@ import './ipcRender/ipcRenderGroupUser'
 import './ipcRender/ipcRenderImg'
 import './ipcRender/ipcRenderChat'
 
-
 ipcRenderer.on("getGroupInfo", async (event, data) => {
   const userInfo = await getUserInfo();
   const reData = {

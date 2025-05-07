@@ -14,6 +14,7 @@ async function init(id) {
     const initPromises = [
       new Promise((resolve) => {
         ipcRenderer.send('initDB', id)
+        ipcRenderer.send('initSensitiveWords')
         //上报用户配置
         ipcRenderer.send("reportSessionSetting");
         resolve()
@@ -21,14 +22,15 @@ async function init(id) {
       connectSocket()
     ]
     await Promise.all(initPromises)
+   
     // 跳转到主页 
     console.log('提前进入主页')
     router.push({ name: 'home', replace: true })
-
     // 2.并行获取历史聊天记录和好友/群组列表
     Promise.all([
       getInitHistoryChat(),
-      getFriendListAndGroupList()
+      getFriendListAndGroupList(),
+     
     ])
 
     // 3.并行处理好友请求和会话列表
