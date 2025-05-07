@@ -127,7 +127,6 @@ export async function downLoadChunkOracle(data) {
             params.responseType = responseType
         }
         const response = await axios(params)
-        console.log('response.status', response.status)
         if (response.status === 206 || response.status === 200) {
             return response.data;
         } else {

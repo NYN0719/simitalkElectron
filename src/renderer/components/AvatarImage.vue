@@ -109,7 +109,6 @@ const loadImage = async () => {
       reader.readAsDataURL(blob);
     });
 
-    console.log(base64data)
     currentSrc.value = base64data;
     imageLoaded.value = true;
     saveToCache(props.src, base64data);
