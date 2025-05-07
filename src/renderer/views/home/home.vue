@@ -19,7 +19,13 @@ const navIndex = computed(() => {
 });
 
 whiteListStore.init();
+let lastTime = Date.now();
 ipcRenderer.on('refreshToken', () => {
+  // 多次触发，只执行一次
+  if (Date.now() - lastTime < 500) {
+    return;
+  }
+  lastTime = Date.now();
   console.log('401:refreshToken')
   refreshToken()
 })
