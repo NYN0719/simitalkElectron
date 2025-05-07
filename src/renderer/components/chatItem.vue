@@ -1993,15 +1993,8 @@ pre {
 
     .content {
       align-items: flex-end;
-      // flex-direction: row;
-      // justify-content: right;
-      // align-items: center;
       .content-box {
         background-color: #3d8af5;
-
-        .content-text {
-          color: #fff;
-        }
 
         .content-file {
           width: calc(100% + 28px);

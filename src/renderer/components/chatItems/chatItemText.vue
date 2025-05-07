@@ -1,7 +1,7 @@
 <template>
   <div v-if="chatItem.msgContent">
     <!-- 文字消息 -->
-    <div class="content-text" v-if="chatItem.msgBelong === 0">
+    <div class="content-text my-text" v-if="chatItem.msgBelong === 0">
       <pre v-html="formattedMessage"></pre>
     </div>
     <div
@@ -186,5 +186,8 @@ pre {
     color: #3d8af5;
     cursor: pointer;
   }
+}
+.my-text {
+  color: #fff;
 }
 </style>
