@@ -82,6 +82,7 @@ function createTable(sql) {
  * @param {function} callback 回调方法。
  */
 async function insertDataToTable(tableName, data) {
+  await addColumnsIfNotExist(tableName, [{field: 'msgRiskInfo', type: 'VARCHAR'}])
   return new Promise((resolve, reject) => {
     // 获取数据对象中的所有键
     const keys = Object.keys(data);
