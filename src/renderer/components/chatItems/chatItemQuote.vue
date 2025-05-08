@@ -1,28 +1,30 @@
 <template>
-  <div>
+  <div class="quote-box" :class="{ 'quote-box-reverse': chatItem.msgBelong == 0 }">
+    <div class="content-text-box" :style="{ background: chatItem.msgBelong == 0 ? '#3d8af5' : '#fff',color: chatItem.msgBelong == 0 ? '#fff' : '#1a1a1a' }">
+      <pre>{{ parsedData.text }}</pre>
+    </div>
     <!-- 引用消息 -->
     <div class="content-quote">
-      <div class="content-text">
-        <pre>{{ parsedData.text }}</pre>
-      </div>
-      
       <!-- 引用消息展示  -->
       <div class="qutedataObj">
         <!-- 文本 -->
         <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
           <div @click="openQuat(chatItem.qutamsg)">
             <pre style="white-space: normal" v-if="chatItem.msgBelong == 1">{{
-              `${ chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name } : ${chatItem.qutamsg}`
+              `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
             }}</pre>
             <pre style="white-space: normal" v-else>{{
-              `${ chatItem.quotedMsgInfo?.userNick  || parsedData.quoteData?.user.name  } : ${chatItem.qutamsg}`
+              `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
             }}</pre>
           </div>
         </div>
 
         <!-- 语音通话消息 -->
         <div
-          v-if="parsedData?.quoteData?.messageType == 130 || parsedData?.quoteData?.messageType == 131"
+          v-if="
+            parsedData?.quoteData?.messageType == 130 ||
+            parsedData?.quoteData?.messageType == 131
+          "
           class="qutedata"
         >
           <p>
@@ -30,7 +32,8 @@
               {{
                 parsedData?.quoteData?.user.userNick ||
                 parsedData.quoteData?.user.name
-              }}:</span>
+              }}:</span
+            >
             <span>【语音通话】</span>
           </p>
         </div>
@@ -46,45 +49,68 @@
               {{
                 chatItem.quotedMsgInfo?.userNick ||
                 parsedData.quoteData?.user.name
-              }}:</span>
+              }}:</span
+            >
             <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
               chatItem.qutamsg
             }}</span>
             <span v-else>
-              {{ formatString(parsedData.quoteData?.File.fileName) }}</span>
+              {{ formatString(parsedData.quoteData?.File.fileName) }}</span
+            >
           </p>
           <img
-            v-if="parsedData.quoteData?.File.type == 0 && chatItem.qutamsg != '该消息可能被删除或撤回'"
+            v-if="
+              parsedData.quoteData?.File.type == 0 &&
+              chatItem.qutamsg != '该消息可能被删除或撤回'
+            "
             src="../../assets/images/filetype/filetype_0.png"
             alt=""
           />
           <img
-            v-if="parsedData.quoteData?.File.type == 1 && chatItem.qutamsg != '该消息可能被删除或撤回'"
+            v-if="
+              parsedData.quoteData?.File.type == 1 &&
+              chatItem.qutamsg != '该消息可能被删除或撤回'
+            "
             src="../../assets/images/filetype/filetype_1.png"
             alt=""
           />
           <img
-            v-if="parsedData.quoteData?.File.type == 2 && chatItem.qutamsg != '该消息可能被删除或撤回'"
+            v-if="
+              parsedData.quoteData?.File.type == 2 &&
+              chatItem.qutamsg != '该消息可能被删除或撤回'
+            "
             src="../../assets/images/filetype/filetype_2.png"
             alt=""
           />
           <img
-            v-if="parsedData.quoteData?.File.type == 3 && chatItem.qutamsg != '该消息可能被删除或撤回'"
+            v-if="
+              parsedData.quoteData?.File.type == 3 &&
+              chatItem.qutamsg != '该消息可能被删除或撤回'
+            "
             src="../../assets/images/filetype/filetype_3.png"
             alt=""
           />
           <img
-            v-if="parsedData.quoteData?.File.type == 4 && chatItem.qutamsg != '该消息可能被删除或撤回'"
+            v-if="
+              parsedData.quoteData?.File.type == 4 &&
+              chatItem.qutamsg != '该消息可能被删除或撤回'
+            "
             src="../../assets/images/filetype/filetype_4.png"
             alt=""
           />
           <img
-            v-if="parsedData.quoteData?.File.type == 5 && chatItem.qutamsg != '该消息可能被删除或撤回'"
+            v-if="
+              parsedData.quoteData?.File.type == 5 &&
+              chatItem.qutamsg != '该消息可能被删除或撤回'
+            "
             src="../../assets/images/filetype/filetype_5.png"
             alt=""
           />
           <img
-            v-if="parsedData.quoteData?.File.type == 6 && chatItem.qutamsg != '该消息可能被删除或撤回'"
+            v-if="
+              parsedData.quoteData?.File.type == 6 &&
+              chatItem.qutamsg != '该消息可能被删除或撤回'
+            "
             src="../../assets/images/filetype/filetype_6.png"
             alt=""
           />
@@ -120,7 +146,7 @@
             {{ chatItem.qutamsg }}
           </div>
         </div>
-        
+
         <!-- 视频 -->
         <div
           class="qutedata"
@@ -136,7 +162,11 @@
             class="qutavideoItem"
           >
             <img
-              v-if="(chatItem.quotedMsgInfo?.videoImageLocalUrl || chatItem.quotedMsgInfo?.videoImageUrl) && !videoExistsQute"
+              v-if="
+                (chatItem.quotedMsgInfo?.videoImageLocalUrl ||
+                  chatItem.quotedMsgInfo?.videoImageUrl) &&
+                !videoExistsQute
+              "
               :src="`file://${chatItem.quotedMsgInfo?.videoImageLocalUrl || chatItem.quotedMsgInfo?.videoImageUrl}`"
               alt=""
               @error="handleVideoErrorQute($event, chatItem.quotedMsgInfo)"
@@ -163,14 +193,23 @@
               <template #default>
                 <div
                   class="videoDownClass"
-                  v-if="(chatItem.quotedMsgInfo?.fileState == 0 && chatItem.quotedMsgInfo?.percentage == 0) || chatItem.quotedMsgInfo?.fileState == 2"
-                  @click.stop="startOrcontinueDownFileVideo(chatItem.quotedMsgInfo)"
+                  v-if="
+                    (chatItem.quotedMsgInfo?.fileState == 0 &&
+                      chatItem.quotedMsgInfo?.percentage == 0) ||
+                    chatItem.quotedMsgInfo?.fileState == 2
+                  "
+                  @click.stop="
+                    startOrcontinueDownFileVideo(chatItem.quotedMsgInfo)
+                  "
                 >
                   <img src="../../assets/images/upload.png" alt="" />
                 </div>
                 <div
                   class="videoDownClass"
-                  v-if="chatItem.quotedMsgInfo?.fileState == 0 && chatItem.quotedMsgInfo?.percentage"
+                  v-if="
+                    chatItem.quotedMsgInfo?.fileState == 0 &&
+                    chatItem.quotedMsgInfo?.percentage
+                  "
                   @click.stop="pauseFileVideo(chatItem.quotedMsgInfo)"
                 >
                   <img src="../../assets/images/pause.png" alt="" />
@@ -226,11 +265,12 @@
               @click="openQuat(parsedData.quoteData.text)"
             >
               {{
-                  nowSession.thirdType == 0
-                    ? parsedData.quoteData?.user.name || chatItem.nickName
-                    : chatItem.quotedMsgInfo?.userNick
-                }}: {{ parsedData.quoteData.text }}
-              </pre>
+                nowSession.thirdType == 0
+                  ? parsedData.quoteData?.user.name || chatItem.nickName
+                  : chatItem.quotedMsgInfo?.userNick
+              }}: {{ parsedData.quoteData.text }}
+              </pre
+            >
             <p v-else>{{ chatItem.qutamsg }}</p>
           </div>
         </div>
@@ -264,7 +304,9 @@
           </div>
           <div v-else>
             <!-- 群组 -->
-            {{ `${chatItem.quoteData?.user.name ||  chatItem.nickName || chatItem.userNick || chatItem.userName}：` }}
+            {{
+              `${chatItem.quoteData?.user.name || chatItem.nickName || chatItem.userNick || chatItem.userName}：`
+            }}
           </div>
           <div>
             <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
@@ -280,7 +322,9 @@
           v-else-if="parsedData.quoteData?.messageType == 30"
         >
           <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
-            {{ `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || '' } ` }}：
+            {{
+              `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || ""} `
+            }}：
           </div>
           <div>
             <p
@@ -309,12 +353,12 @@ import { createMessage } from "@/common/plugins/globalMessage";
 const props = defineProps({
   chatItem: {
     type: Object,
-    required: true
+    required: true,
   },
   nowSession: {
     type: Object,
-    required: true
-  }
+    required: true,
+  },
 });
 
 const chatStore = useChatStore();
@@ -561,9 +605,9 @@ const processUserArray = (userArray) => {
   }
 
   if (userArray.length === 2) {
-    if(userArray[1]){
+    if (userArray[1]) {
       return `${userArray[0]}与${userArray[1]}`;
-    }else{
+    } else {
       return userArray[0];
     }
   }
@@ -573,23 +617,27 @@ const processUserArray = (userArray) => {
 </script>
 
 <style scoped lang="less">
+.quote-box {
+  text-align: left;
+}
+.quote-box-reverse {
+  text-align: right;
+}
 pre {
   white-space: pre-wrap;
   overflow-wrap: break-word; /* 允许长单词换行 */
 }
-
+.content-text-box {
+  border-radius: 10px;
+  box-sizing: border-box;
+  padding: 12px;
+  background-color: #fff;
+  overflow: hidden;
+  display: inline-block;
+  max-width: 100%;
+}
 .content-quote {
   width: 100%;
-  
-  .content-text {
-    width: 100%;
-    white-space: pre-wrap;
-    word-wrap: break-word;
-    color: #1a1a1a;
-    font-size: 14px;
-    line-height: 20px;
-    user-select: text;
-  }
 }
 
 .qutedataObj {
@@ -610,11 +658,11 @@ pre {
   align-items: center;
   line-height: 1.5;
   cursor: pointer;
-  
+
   div {
     max-width: 100%;
     flex-grow: 1;
-    
+
     pre {
       cursor: pointer;
       line-height: 1.5;
@@ -689,7 +737,7 @@ pre {
   margin-left: -10px;
   margin-top: -10px;
   cursor: pointer;
-  
+
   img {
     width: 100%;
     height: 100%;
@@ -701,7 +749,7 @@ pre {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  
+
   p {
     width: 100%;
     display: -webkit-box; /* 使用 -webkit-box 显示模式 */
@@ -709,13 +757,13 @@ pre {
     overflow: hidden; /* 隐藏溢出的内容 */
     text-overflow: ellipsis; /* 使用省略号表示溢出内容 */
     -webkit-line-clamp: 2; /* 限制显示的行数为2行 */
-    
+
     span {
       word-wrap: break-word; /* 确保单词在达到指定宽度时换行 */
       white-space: normal; /* 确保文本在达到指定宽度时换行 */
     }
   }
-  
+
   img {
     width: 35px;
     height: 46px;
@@ -728,4 +776,4 @@ pre {
   font-size: 14px;
   line-height: 20px;
 }
-</style> 
+</style>

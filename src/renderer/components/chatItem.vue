@@ -23,7 +23,7 @@ const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
 import { useOnline } from "@vueuse/core";
 import { createMessage } from "@/common/plugins/globalMessage";
-import { MESSAGE_TYPE ,PROGRESS_COLORS} from "@/constants";
+import { MESSAGE_TYPE, PROGRESS_COLORS } from "@/constants";
 import ChatItemText from "./chatItems/chatItemText.vue";
 import ChatItemImage from "./chatItems/chatItemImage.vue";
 import ChatItemVideo from "./chatItems/chatItemVideo.vue";
@@ -46,7 +46,6 @@ if (props.lastItemTime === false) {
     isShowTime.value = true;
   }
 }
-
 
 //右键增强菜单
 const showMenu = (event, item) => {
@@ -128,7 +127,6 @@ const downloadFileFun = async () => {
 const reEdit = (withdrawText) => {
   chatStore.setWithdrawText(withdrawText);
 };
-
 
 const showCard = async (event, id, objInfo) => {
   const userInfo = await getUserInfo();
@@ -609,7 +607,6 @@ const getMessageTypeText = (msgType) => {
 };
 // 打开合并转发
 const openHebingMsg = (num, itemObj) => {
-
   if (num == 1) {
     //正常点击的合并转发消息
     if (messages.value && messages.value.length > 0) {
@@ -643,7 +640,6 @@ const openHebingMsg = (num, itemObj) => {
     }
   }
 };
-
 
 // 在 onMounted 中初始化检查
 onMounted(async () => {
@@ -738,9 +734,7 @@ const getMessageSenders = computed(() => {
   }
   // 只用userNick
   const uniqueUsers = new Set(
-    messages.value.map(
-      (msg) => msg.user?.userNick ?? ''
-    )
+    messages.value.map((msg) => msg.user?.userNick ?? "")
   );
   const userArray = Array.from(uniqueUsers);
   return processUserArray(userArray);
@@ -757,39 +751,40 @@ const processUserArray = (userArray) => {
   }
 
   if (userArray.length === 2) {
-    if(userArray[1]){
+    if (userArray[1]) {
       return `${userArray[0]}与${userArray[1]}`;
-    }else{
+    } else {
       return userArray[0];
     }
   }
 
   return "群聊";
 };
-const fileTypeImages = {
-  0: new URL('../assets/images/filetype/filetype_0.png', import.meta.url).href,
-  1: new URL('../assets/images/filetype/filetype_1.png', import.meta.url).href,
-  2: new URL('../assets/images/filetype/filetype_2.png', import.meta.url).href,
-  3: new URL('../assets/images/filetype/filetype_3.png', import.meta.url).href,
-  4: new URL('../assets/images/filetype/filetype_4.png', import.meta.url).href,
-  5: new URL('../assets/images/filetype/filetype_5.png', import.meta.url).href,
-  6: new URL('../assets/images/filetype/filetype_6.png', import.meta.url).href,
-};
-// 添加文件类型图标计算属性
-const fileTypeIcon = computed(() => {
-  try {
-    const fileType = Number(props.chatItem.fileType);
-    if (fileType >= 0 && fileType <= 6) {
-      return fileTypeImages[fileType];
-  }
-  // 默认返回5
-    return fileTypeImages[5];
-  } catch (error) {
-    console.error("获取文件类型图标时出错:", error);
-    return fileTypeImages[5];
-  }
-});
 
+const contentTextStyle = computed(() => {
+    let background = "";
+    let marginTop = "";
+    const chatItem = props.chatItem
+    if (
+      chatItem.msgBelong === 0 &&
+      (chatItem.msgType === MESSAGE_TYPE.CARD ||
+        chatItem.msgType === MESSAGE_TYPE.ARTICLE ||
+        chatItem.msgType === MESSAGE_TYPE.IMAGE ||
+        chatItem.msgType == MESSAGE_TYPE.VIDEO ||
+        chatItem.msgType == MESSAGE_TYPE.FORWARD)
+    ) {
+      background = "#fff";
+    }else if(chatItem.msgType == MESSAGE_TYPE.QUOTE){
+      background = 'transparent'
+    }
+    if (nowSession.thirdType === 0 && chatItem.msgBelong == 1) {
+      marginTop = "6px";
+    }
+    return {
+      background: background,
+      marginTop: marginTop,
+    };
+});
 </script>
 <template>
   <div class="chat-item-box" v-if="chatItem">
@@ -838,13 +833,13 @@ const fileTypeIcon = computed(() => {
         />
       </div>
       <div class="content">
-        <!-- 如果是自己发送的名片背景色为白色 -->
         <div
           :class="{
             chatItemClass: true,
             chatItemClassRight: chatItem.msgBelong === 0,
           }"
         >
+        <!-- 发送中loading -->
           <div
             :class="{
               'self-left': true,
@@ -879,35 +874,60 @@ const fileTypeIcon = computed(() => {
           </div>
           <div
             class="content-box"
-            :style="{
-              background:
-                chatItem.msgBelong === 0 &&
-                (chatItem.msgType === 6 ||
-                  chatItem.msgType === 69 ||
-                  chatItem.msgType === 1 ||
-                  chatItem.msgType == 13 ||
-                  chatItem.msgType == 30)
-                  ? '#fff'
-                  : '',
-              marginTop:
-                nowSession.thirdType === 0 && chatItem.msgBelong == 1
-                  ? '6px'
-                  : '',
-            }"
+            :style="contentTextStyle"
             @contextmenu.prevent="showMenu($event, chatItem)"
           >
             <!-- 消息类型组件 -->
-            <ChatItemText v-if="chatItem.msgType === MESSAGE_TYPE.TEXT" :chatItem="chatItem" />
-            <ChatItemImage v-else-if="chatItem.msgType === MESSAGE_TYPE.IMAGE" :chatItem="chatItem" :nowSession="nowSession" />
-            <ChatItemVideo v-else-if="chatItem.msgType === MESSAGE_TYPE.VIDEO" :chatItem="chatItem" :nowSession="nowSession" />
-            <ChatItemFile v-else-if="chatItem.msgType === MESSAGE_TYPE.FILE" :chatItem="chatItem" :nowSession="nowSession" />
-            <ChatItemVoice v-else-if="chatItem.msgType === MESSAGE_TYPE.VOICE" :chatItem="chatItem" />
-            <ChatItemCard v-else-if="chatItem.msgType === MESSAGE_TYPE.CARD" :chatItem="chatItem" />
-            <ChatItemArticle v-else-if="chatItem.msgType === MESSAGE_TYPE.ARTICLE" :chatItem="chatItem" />
-            <ChatItemForward v-else-if="chatItem.msgType === MESSAGE_TYPE.FORWARD" :chatItem="chatItem" :nowSession="nowSession" />
-            <ChatItemQuote v-else-if="chatItem.msgType === MESSAGE_TYPE.QUOTE" :chatItem="chatItem" :nowSession="nowSession" />
-            <ChatItemCall v-else-if="chatItem.msgType === MESSAGE_TYPE.VOICECALL || chatItem.msgType === 130 || chatItem.msgType === 131" :chatItem="chatItem" />
-            
+            <ChatItemText
+              v-if="chatItem.msgType === MESSAGE_TYPE.TEXT"
+              :chatItem="chatItem"
+            />
+            <ChatItemImage
+              v-else-if="chatItem.msgType === MESSAGE_TYPE.IMAGE"
+              :chatItem="chatItem"
+              :nowSession="nowSession"
+            />
+            <ChatItemVideo
+              v-else-if="chatItem.msgType === MESSAGE_TYPE.VIDEO"
+              :chatItem="chatItem"
+              :nowSession="nowSession"
+            />
+            <ChatItemFile
+              v-else-if="chatItem.msgType === MESSAGE_TYPE.FILE"
+              :chatItem="chatItem"
+              :nowSession="nowSession"
+            />
+            <ChatItemVoice
+              v-else-if="chatItem.msgType === MESSAGE_TYPE.VOICE"
+              :chatItem="chatItem"
+            />
+            <ChatItemCard
+              v-else-if="chatItem.msgType === MESSAGE_TYPE.CARD"
+              :chatItem="chatItem"
+            />
+            <ChatItemArticle
+              v-else-if="chatItem.msgType === MESSAGE_TYPE.ARTICLE"
+              :chatItem="chatItem"
+            />
+            <ChatItemForward
+              v-else-if="chatItem.msgType === MESSAGE_TYPE.FORWARD"
+              :chatItem="chatItem"
+              :nowSession="nowSession"
+            />
+            <ChatItemQuote
+              v-else-if="chatItem.msgType === MESSAGE_TYPE.QUOTE"
+              :chatItem="chatItem"
+              :nowSession="nowSession"
+            />
+            <ChatItemCall
+              v-else-if="
+                chatItem.msgType === MESSAGE_TYPE.VOICECALL ||
+                chatItem.msgType === 130 ||
+                chatItem.msgType === 131
+              "
+              :chatItem="chatItem"
+            />
+
             <!-- 特殊处理 -->
             <div v-else-if="chatItem.msgType == 30 && !messages?.length">
               暂不支持该消息，请前往移动端查看
