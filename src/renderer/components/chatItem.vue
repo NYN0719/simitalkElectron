@@ -415,7 +415,7 @@ const contentTextStyle = computed(() => {
   left: -25px;
 }
 
-:deep(.el-loading-spinner) {
+.el-loading-spinner {
   font-size: 10px; /* 将 30px 替换为你想要的大小 */
 }
 .chat-item-box {
@@ -546,50 +546,55 @@ const contentTextStyle = computed(() => {
     background: #ededed;
     border-radius: 3px;
   }
-}
-.error-icon {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(255, 255, 255, 0.8); /* 可选：添加背景色以提高可读性 */
-}
-.custom-message-box {
-  white-space: pre-wrap;
-  white-space: break-spaces;
-}
-:deep(.el-message-box) {
-  max-height: 600px !important;
-  overflow-y: scroll !important;
-}
+  .el-message-box {
+    max-height: 600px !important;
+    overflow-y: scroll !important;
+  }
 
-:deep(.el-dialog__body) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+  .el-dialog__body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
-:deep(.el-progress__text) {
-  min-width: 0 !important;
-  width: 100% !important;
-}
+  .el-progress__text {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
 
-.rotated {
-  transform: rotate(180deg);
-}
+  .rotated {
+    transform: rotate(180deg);
+  }
 
-:deep(.message-link) {
-  color: blue;
-  text-decoration: underline;
-  cursor: pointer;
-}
-:deep(.message-link:hover) {
-  opacity: 0.8;
+  .message-link {
+    color: blue;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .message-link:hover {
+    opacity: 0.8;
+  }
+  .error-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(
+      255,
+      255,
+      255,
+      0.8
+    ); /* 可选：添加背景色以提高可读性 */
+  }
+  .custom-message-box {
+    white-space: pre-wrap;
+    white-space: break-spaces;
+  }
 }
 </style>
 <style>
