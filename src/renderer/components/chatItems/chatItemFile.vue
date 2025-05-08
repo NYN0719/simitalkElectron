@@ -1,109 +1,431 @@
 <template>
-  <div
-    style="
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    "
-  >
-    <div v-if="!chatItem.localUrl">
-      <img
-        style="width: 100px; height: 100px"
-        src="@/assets/def.png"
-        class="content-img"
-        fit="cover"
-        :lazy="true"
-      />
+  <div>
+    <!-- 自己发送的文件消息 -->
+    <div
+      class="content-file"
+      v-if="chatItem.msgBelong === 1"
+      @click="chatItem.percentage < 100 ? continueFile(chatItem.isUpload, chatItem.percentage) : null"
+      :style="{cursor:'pointer'}"
+    >
+      <div class="img-filetype">
+        <img
+          v-if="fileTypeIcon"
+          :src="fileTypeIcon"
+          alt=""
+        />
+
+        <div
+          class="percentage-box"
+          v-if="Number(chatItem.fileState) === 0 || Number(chatItem.fileState) === 2"
+        >
+          <el-progress
+            type="circle"
+            :width="33"
+            :stroke-width="4"
+            :percentage="chatItem.percentage"
+            :color="colors"
+            v-if="chatItem.fileState !== 1"
+          >
+            <template #default="{ percentage }">
+              <div class="icon-container">
+                <img
+                  src="@/assets/images/upload.png"
+                  v-if="(chatItem.fileState == 0 && percentage == 0) || (chatItem.fileState == 2 && !fileLoading)"
+                  alt=""
+                  style="width: 15px; height: 15px"
+                  :class="{ rotated: !chatItem.isUpload }"
+                  @click.stop="continueFile(chatItem.isUpload, percentage)"
+                />
+                <img
+                  src="@/assets/images/pause.png"
+                  v-if="chatItem.fileState == 0 && percentage > 0 && !fileLoading"
+                  alt=""
+                  style="width: 15px; height: 15px"
+                  @click.stop="pauseFile(chatItem.isUpload)"
+                />
+                <el-icon v-if="fileLoading && percentage > 0" size="20"><Loading /></el-icon>
+              </div>
+            </template>
+          </el-progress>
+        </div>
+      </div>
+      <div class="content-file-info">
+        <p class="filename" v-if="chatItem.fileName">
+          {{ formatString(chatItem.fileName, 20) }}
+        </p>
+        <p class="filesize" v-if="Number(chatItem.fileSize) > 0">
+          {{ formatBytes(Number(chatItem.fileSize)) }}
+        </p>
+        <p class="filesize" v-else>
+          {{ chatItem.fileSize }}
+        </p>
+      </div>
     </div>
-    <div v-else>
-      <el-image
-        style="
-          max-width: 250px;
-          max-height: 300px;
-          width: auto;
-          height: auto;
-          cursor: pointer;
-        "
-        :src="`file://${chatItem.localUrl}`"
-        :preview-src-list="[`file://${chatItem.localUrl}`]"
-        class="content-img"
-        fit="cover"
-        :lazy="true"
-        :hide-on-click-modal="true"
-        @error="handleImageError"
-        @contextmenu.prevent
-        :preview-teleported="true"
-      >
-        <template #error>
-          <div class="error-icon">
-            <el-icon style="color: #000"><Loading /></el-icon>
-          </div>
-        </template>
-      </el-image>
+    
+    <!-- 别人发送的文件消息 -->
+    <div
+      class="content-file"
+      style="position: relative"
+      v-else
+      @click="downloadFileFun()"
+    >
+      <div class="img-filetype">
+        <img
+          v-if="fileTypeIcon"
+          :src="fileTypeIcon"
+          alt=""
+        />
+
+        <div
+          class="percentage-box"
+          v-if="Number(chatItem.fileState) === 0 || Number(chatItem.fileState) === 2"
+        >
+          <el-progress
+            type="circle"
+            :width="33"
+            :stroke-width="4"
+            :percentage="chatItem.percentage"
+            :color="colors"
+            v-if="chatItem.fileState != 1"
+          >
+            <template #default="{ percentage }">
+              <div
+                class="icon-container"
+                v-if="chatItem.isUpload && percentage > 0"
+              >
+                <img
+                  src="@/assets/images/upload.png"
+                  v-if="(chatItem.fileState == 0 && percentage == 0) || (chatItem.fileState == 2 && !fileLoading)"
+                  alt=""
+                  style="width: 15px; height: 15px"
+                  :class="{ rotated: !chatItem.isUpload }"
+                  @click.stop="continueFile(chatItem.isUpload)"
+                />
+                <img
+                  src="@/assets/images/pause.png"
+                  alt=""
+                  v-if="chatItem.fileState == 0 && percentage > 0 && !fileLoading"
+                  style="width: 15px; height: 15px"
+                  @click.stop="pauseFile(chatItem.isUpload)"
+                />
+                <el-icon v-if="fileLoading && percentage > 0" size="20"><Loading /></el-icon>
+              </div>
+              <div class="icon-container" v-else>
+                <img
+                  src="@/assets/images/upload.png"
+                  v-if="(chatItem.fileState == 0 && percentage == 0) || chatItem.fileState == 2"
+                  alt=""
+                  style="width: 15px; height: 15px"
+                  class="rotated"
+                  @click.stop="startFileSync(chatItem)"
+                />
+                <img
+                  src="@/assets/images/pause.png"
+                  v-if="chatItem.fileState == 0 && percentage > 0"
+                  alt=""
+                  style="width: 15px; height: 15px"
+                  @click.stop="pauseFileSync(chatItem)"
+                />
+                <el-icon v-if="fileLoading && percentage > 0" size="20"><Loading /></el-icon>
+              </div>
+            </template>
+          </el-progress>
+        </div>
+      </div>
+      <div class="content-file-info">
+        <p class="filename" v-if="chatItem.fileName">
+          {{ formatString(chatItem.fileName, 20) }}
+        </p>
+        <p class="filesize" v-if="Number(chatItem.fileSize) > 0">
+          {{ formatBytes(Number(chatItem.fileSize)) }}
+        </p>
+        <p class="filesize" v-else>
+          {{ chatItem.fileSize }}
+        </p>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
+import { ref, computed } from "vue";
+import { formatBytes, formatString } from "@/common/utils/index";
+import { useOnline } from "@vueuse/core";
+import { ElMessage } from "element-plus";
+import useNowSession from "@/hook/useNowSeesion";
+import { PROGRESS_COLORS } from "@/constants";
 
 const props = defineProps({
   chatItem: {
     type: Object,
-    required: true,
+    required: true
   },
   nowSession: {
     type: Object,
-    required: true,
-  },
+    required: true
+  }
 });
-const handleImageError = async () => {
-  if (props.chatItem.localUrl) {
+
+const { nowSession } = useNowSession();
+const online = useOnline();
+const fileLoading = ref(false);
+const colors = ref(PROGRESS_COLORS);
+const isDownloading = ref(false);
+
+// 文件类型图标列表
+const fileTypeImages = {
+  0: new URL('@/assets/images/filetype/filetype_0.png', import.meta.url).href,
+  1: new URL('@/assets/images/filetype/filetype_1.png', import.meta.url).href,
+  2: new URL('@/assets/images/filetype/filetype_2.png', import.meta.url).href,
+  3: new URL('@/assets/images/filetype/filetype_3.png', import.meta.url).href,
+  4: new URL('@/assets/images/filetype/filetype_4.png', import.meta.url).href,
+  5: new URL('@/assets/images/filetype/filetype_5.png', import.meta.url).href,
+  6: new URL('@/assets/images/filetype/filetype_6.png', import.meta.url).href,
+};
+
+// 添加文件类型图标计算属性
+const fileTypeIcon = computed(() => {
+  try {
+    const fileType = Number(props.chatItem.fileType);
+    if (fileType >= 0 && fileType <= 6) {
+      return fileTypeImages[fileType];
+    }
+    // 默认返回5
+    return fileTypeImages[5];
+  } catch (error) {
+    console.error("获取文件类型图标时出错:", error);
+    return fileTypeImages[5];
+  }
+});
+
+const downloadFileFun = async () => {
+  if (!online.value) {
+    return ElMessage({
+      type: "error",
+      message: "请连接网络后重试",
+    });
+  }
+  if (!props.chatItem.fileURL) {
+    return ElMessage({
+      type: "error",
+      message: "下载失败",
+    });
+  }
+  if (isDownloading.value) {
+    return; // 如果正在下载，直接返回
+  }
+
+  if (Number(props.chatItem.fileState) === 0) {
+    isDownloading.value = true; // 开始下载，设置状态
+
+    const item = {
+      fileName: props.chatItem.fileName,
+      fileURL: props.chatItem.fileURL,
+    };
+
     try {
-      const result = await window.api.checkFileExists(props.chatItem.localUrl);
-      if (!result.exists) {
-        // 如果文件不存在，更新消息内容
-        const msgContentObj = JSON.parse(props.chatItem.msgContent);
-        msgContentObj.localUrl = "";
-        msgContentObj.msgState = 3;
-        updateFileToChatOrGroup({
-          thirdID: props.nowSession.thirdID,
-          thirdType: props.nowSession.thirdType,
-          clientMsgID: props.chatItem.clientMsgID,
-          msgContent: JSON.stringify(msgContentObj),
-          msgState: 3,
-        });
-      }
+      // window.api.startDownFile({
+      //   ...props.chatItem,
+      //   ...nowSession.value,
+      //   fileName: item.fileName,
+      //   fileUrl: item.fileURL,
+      // });
     } catch (error) {
-      console.error("检查文件是否存在时出错:", error);
+      console.log("error", error);
+      ElMessage({
+        type: "error",
+        message: "下载过程中发生错误",
+      });
+    } finally {
+      isDownloading.value = false; // 下载完成，重置状态
+    }
+  } else if (Number(props.chatItem.fileState) === 1) {
+    // 打开文件
+    const data = await window.api.checkFileExists(
+      props.chatItem.localUrl || props.chatItem.fileURL
+    );
+    if (data.exists) {
+      window.electron.ipcRenderer.send(
+        "open-file",
+        props.chatItem.localUrl || props.chatItem.fileURL
+      );
+    } else {
+      ElMessage({
+        type: "error",
+        message: "文件不存在,请重新下载",
+      });
+      props.chatItem.fileState = 0;
+      props.chatItem.isUpload = false;
+      props.chatItem.percentage = 0;
     }
   }
 };
+
+// 暂停下载
+const pauseFile = (isUpload) => {
+  if (fileLoading.value) return; // 如果正在加载，直接返回
+  fileLoading.value = true; // 设置加载状态为 true
+  if (isUpload) {
+    window.api.pauseUploadFile({ ...props.chatItem, ...nowSession.value });
+  } else {
+    window.api.pauseDownFile({
+      ...props.chatItem,
+      ...nowSession.value,
+      fileName: props.chatItem.fileName,
+      fileUrl: props.chatItem.fileURL,
+    });
+  }
+  setTimeout(() => {
+    fileLoading.value = false;
+  }, 1000);
+};
+
+// 继续下载/上传
+const continueFile = (isUpload, num) => {
+  if (fileLoading.value) return;
+  fileLoading.value = true;
+  if (isUpload) {
+    window.api.continueUploadFile({
+      ...props.chatItem,
+      ...nowSession.value,
+    });
+  } else {
+    if (num == 0) {
+      window.api.startDownFile({
+        ...props.chatItem,
+        ...nowSession.value,
+        fileName: `${props.chatItem.fileName}.${props.chatItem.fileSuffix}`,
+        fileUrl: props.chatItem.fileURL,
+      });
+    } else {
+      window.api.continueDownFile({
+        ...props.chatItem,
+        ...nowSession.value,
+        fileName: `${props.chatItem.fileName}.${props.chatItem.fileSuffix}`,
+        fileUrl: props.chatItem.fileURL,
+      });
+    }
+  }
+
+  setTimeout(() => {
+    fileLoading.value = false;
+  }, 1000);
+};
+
+// 消息同步开始下载
+const startFileSync = (item) => {
+  window.api.startDownFile({
+    ...item,
+    ...nowSession.value,
+    fileName: `${item.fileName}.${item.fileSuffix}`,
+    fileUrl: item.fileURL,
+  });
+};
+
+// 消息同步暂停
+const pauseFileSync = (item) => {
+  window.api.pauseDownFile({
+    ...item,
+    ...nowSession.value,
+    fileName: `${item.fileName}.${item.fileSuffix}`,
+    fileUrl: item.fileURL,
+  });
+};
+
+// 消息同步继续下载
+const continueFileSync = (item) => {
+  window.api.continueDownFile({
+    ...item,
+    ...nowSession.value,
+    fileName: `${item.fileName}.${item.fileSuffix}`,
+    fileUrl: item.fileURL,
+  });
+};
 </script>
+
 <style scoped lang="less">
-.content-img {
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 400px;
-  cursor: pointer;
-  display: block;
-  object-fit: contain;
-  :deep(.el-image-viewer__wrapper) {
-    top: 5% !important;
-    left: 5% !important;
-    position: fixed;
-    right: 0;
-    /* top: 0; */
-    width: 90% !important;
-    height: 90% !important;
-    background: #fff;
-    border-radius: 10px;
+.content-file {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  justify-content: space-between;
+  z-index: 1;
+
+  .content-file-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-right: 20px;
+    .filename {
+      font-size: 15px;
+      color: #191919;
+      line-height: 20px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: break-spaces;
+    }
+
+    .filesize {
+      font-size: 14px;
+      color: #b2b2b2;
+    }
   }
-  :deep(.el-image-viewer__mask) {
-    background: transparent;
-    opacity: 0;
+
+  .img-filetype {
+    width: 35px;
+    height: 46px;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    img {
+      width: 100%;
+      height: 100%;
+    }
+
+    .percentage-box {
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      padding-top: 9px;
+      padding-left: 1px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      background-color: rgba(0, 0, 0, 0.3);
+
+      .percentage-value {
+        display: inline-block;
+        width: 23px;
+        font-size: 12px;
+        color: #fff;
+        text-align: center;
+        line-height: 23px;
+        margin-left: -30%;
+      }
+
+      .download {
+        width: 23px;
+        height: 23px;
+        color: #b2b2b2;
+        position: absolute;
+        top: 17px;
+        left: 6px;
+        cursor: pointer;
+      }
+    }
   }
+}
+
+.icon-container {
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rotated {
+  transform: rotate(180deg);
 }
 </style>

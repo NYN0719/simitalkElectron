@@ -1,0 +1,731 @@
+<template>
+  <div>
+    <!-- 引用消息 -->
+    <div class="content-quote">
+      <div class="content-text">
+        <pre>{{ parsedData.text }}</pre>
+      </div>
+      
+      <!-- 引用消息展示  -->
+      <div class="qutedataObj">
+        <!-- 文本 -->
+        <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
+          <div @click="openQuat(chatItem.qutamsg)">
+            <pre style="white-space: normal" v-if="chatItem.msgBelong == 1">{{
+              `${ chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name } : ${chatItem.qutamsg}`
+            }}</pre>
+            <pre style="white-space: normal" v-else>{{
+              `${ chatItem.quotedMsgInfo?.userNick  || parsedData.quoteData?.user.name  } : ${chatItem.qutamsg}`
+            }}</pre>
+          </div>
+        </div>
+
+        <!-- 语音通话消息 -->
+        <div
+          v-if="parsedData?.quoteData?.messageType == 130 || parsedData?.quoteData?.messageType == 131"
+          class="qutedata"
+        >
+          <p>
+            <span>
+              {{
+                parsedData?.quoteData?.user.userNick ||
+                parsedData.quoteData?.user.name
+              }}:</span>
+            <span>【语音通话】</span>
+          </p>
+        </div>
+
+        <!-- 文件 -->
+        <div
+          class="qutedata disAc"
+          v-else-if="parsedData.quoteData?.messageType == 5"
+          @click="downloadQutaData(parsedData.quoteData)"
+        >
+          <p>
+            <span v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+              {{
+                chatItem.quotedMsgInfo?.userNick ||
+                parsedData.quoteData?.user.name
+              }}:</span>
+            <span v-if="chatItem.qutamsg == '该消息可能被删除或撤回'">{{
+              chatItem.qutamsg
+            }}</span>
+            <span v-else>
+              {{ formatString(parsedData.quoteData?.File.fileName) }}</span>
+          </p>
+          <img
+            v-if="parsedData.quoteData?.File.type == 0 && chatItem.qutamsg != '该消息可能被删除或撤回'"
+            src="../../assets/images/filetype/filetype_0.png"
+            alt=""
+          />
+          <img
+            v-if="parsedData.quoteData?.File.type == 1 && chatItem.qutamsg != '该消息可能被删除或撤回'"
+            src="../../assets/images/filetype/filetype_1.png"
+            alt=""
+          />
+          <img
+            v-if="parsedData.quoteData?.File.type == 2 && chatItem.qutamsg != '该消息可能被删除或撤回'"
+            src="../../assets/images/filetype/filetype_2.png"
+            alt=""
+          />
+          <img
+            v-if="parsedData.quoteData?.File.type == 3 && chatItem.qutamsg != '该消息可能被删除或撤回'"
+            src="../../assets/images/filetype/filetype_3.png"
+            alt=""
+          />
+          <img
+            v-if="parsedData.quoteData?.File.type == 4 && chatItem.qutamsg != '该消息可能被删除或撤回'"
+            src="../../assets/images/filetype/filetype_4.png"
+            alt=""
+          />
+          <img
+            v-if="parsedData.quoteData?.File.type == 5 && chatItem.qutamsg != '该消息可能被删除或撤回'"
+            src="../../assets/images/filetype/filetype_5.png"
+            alt=""
+          />
+          <img
+            v-if="parsedData.quoteData?.File.type == 6 && chatItem.qutamsg != '该消息可能被删除或撤回'"
+            src="../../assets/images/filetype/filetype_6.png"
+            alt=""
+          />
+        </div>
+
+        <!-- 图片 -->
+        <div
+          class="qutedata"
+          v-else-if="parsedData.quoteData?.messageType == 1"
+        >
+          <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+            {{
+              `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name}： `
+            }}
+          </div>
+          <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
+            <el-image
+              v-if="JSON.parse(chatItem.qutamsg).localUrl"
+              @contextmenu.prevent
+              :src="`file://${JSON.parse(chatItem.qutamsg).localUrl}`"
+              :preview-src-list="[
+                `file://${JSON.parse(chatItem.qutamsg).localUrl}`,
+              ]"
+              :hide-on-click-modal="true"
+              fit="cover"
+              class="content-img"
+              style="width: 50px; height: 50px"
+              @error="handleImageErrorQute(JSON.parse(chatItem.qutamsg))"
+              lazy
+            />
+          </div>
+          <div v-else>
+            {{ chatItem.qutamsg }}
+          </div>
+        </div>
+        
+        <!-- 视频 -->
+        <div
+          class="qutedata"
+          v-else-if="parsedData.quoteData?.messageType == 13"
+        >
+          <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+            {{
+              `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.name}： `
+            }}
+          </div>
+          <div
+            v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
+            class="qutavideoItem"
+          >
+            <img
+              v-if="(chatItem.quotedMsgInfo?.videoImageLocalUrl || chatItem.quotedMsgInfo?.videoImageUrl) && !videoExistsQute"
+              :src="`file://${chatItem.quotedMsgInfo?.videoImageLocalUrl || chatItem.quotedMsgInfo?.videoImageUrl}`"
+              alt=""
+              @error="handleVideoErrorQute($event, chatItem.quotedMsgInfo)"
+              lazy
+              style="width: 60px; height: 80px; flex-shrink: 0"
+            />
+            <div
+              style="width: 60px; height: 80px; background: #ebebeb"
+              v-if="videoExistsQute"
+            ></div>
+            <div
+              class="playClass"
+              v-if="chatItem.quotedMsgInfo?.fileState == 1"
+              @click="prviewChat(chatItem)"
+            ></div>
+            <el-progress
+              type="circle"
+              :width="33"
+              :stroke-width="4"
+              :percentage="chatItem.quotedMsgInfo?.percentage"
+              class="videoProGress"
+              v-else
+            >
+              <template #default>
+                <div
+                  class="videoDownClass"
+                  v-if="(chatItem.quotedMsgInfo?.fileState == 0 && chatItem.quotedMsgInfo?.percentage == 0) || chatItem.quotedMsgInfo?.fileState == 2"
+                  @click.stop="startOrcontinueDownFileVideo(chatItem.quotedMsgInfo)"
+                >
+                  <img src="../../assets/images/upload.png" alt="" />
+                </div>
+                <div
+                  class="videoDownClass"
+                  v-if="chatItem.quotedMsgInfo?.fileState == 0 && chatItem.quotedMsgInfo?.percentage"
+                  @click.stop="pauseFileVideo(chatItem.quotedMsgInfo)"
+                >
+                  <img src="../../assets/images/pause.png" alt="" />
+                </div>
+              </template>
+            </el-progress>
+          </div>
+          <div v-else>
+            {{ chatItem.qutamsg }}
+          </div>
+        </div>
+
+        <!-- 语音 -->
+        <div
+          class="qutedata"
+          v-else-if="parsedData.quoteData?.messageType == 2"
+        >
+          <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+            {{
+              `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}： `
+            }}
+          </div>
+          <div
+            :style="{
+              width: `${(parsedData.quoteData.voiceTime / 45) * 100 + 40}px`,
+            }"
+            v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
+          >
+            <img
+              class="qutaVoice"
+              src="../../assets/images/icon_voice.png"
+              alt=""
+            />
+            <p class="voice-time" style="float: right">
+              {{ JSON.parse(chatItem.qutamsg).voiceTime + "″" }}
+            </p>
+          </div>
+          <div v-else>
+            {{ chatItem.qutamsg }}
+          </div>
+        </div>
+
+        <!-- 引用消息的消息文本 -->
+        <div
+          class="qutedata"
+          style="align-items: normal"
+          v-else-if="parsedData.quoteData?.messageType == 25"
+        >
+          <div class="qutaQuatText">
+            <pre
+              v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
+              style="white-space: normal"
+              @click="openQuat(parsedData.quoteData.text)"
+            >
+              {{
+                  nowSession.thirdType == 0
+                    ? parsedData.quoteData?.user.name || chatItem.nickName
+                    : chatItem.quotedMsgInfo?.userNick
+                }}: {{ parsedData.quoteData.text }}
+              </pre>
+            <p v-else>{{ chatItem.qutamsg }}</p>
+          </div>
+        </div>
+
+        <!-- 名片 -->
+        <div
+          class="qutedata"
+          v-else-if="parsedData.quoteData?.messageType == 6"
+        >
+          <div v-if="nowSession.thirdType == 0">
+            {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
+          </div>
+          <div v-else>
+            {{ `${chatItem.quotedMsgInfo?.userNick}： ` }}
+          </div>
+          <div>
+            <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+              【个人名片】
+            </p>
+            <p v-else>{{ chatItem.qutamsg }}</p>
+          </div>
+        </div>
+
+        <!-- 文章 -->
+        <div
+          class="qutedata"
+          v-else-if="parsedData.quoteData?.messageType == 69"
+        >
+          <div v-if="nowSession.thirdType == 0">
+            {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
+          </div>
+          <div v-else>
+            <!-- 群组 -->
+            {{ `${chatItem.quoteData?.user.name ||  chatItem.nickName || chatItem.userNick || chatItem.userName}：` }}
+          </div>
+          <div>
+            <p v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+              【文章消息】
+            </p>
+            <p v-else>{{ chatItem.qutamsg }}</p>
+          </div>
+        </div>
+
+        <!-- 合并转发 -->
+        <div
+          class="qutedata"
+          v-else-if="parsedData.quoteData?.messageType == 30"
+        >
+          <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+            {{ `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || '' } ` }}：
+          </div>
+          <div>
+            <p
+              v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
+              @click="openHebingMsg('2', chatItem)"
+              style="white-space: wrap"
+            >
+              {{ getMessageSenders }}的聊天记录
+            </p>
+            <p v-else>{{ chatItem.qutamsg }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed } from "vue";
+import { formatString } from "@/common/utils/index";
+import { ElMessageBox } from "element-plus";
+import { useChatStore } from "@/store/pinia";
+import { nextTick } from "vue";
+import { createMessage } from "@/common/plugins/globalMessage";
+
+const props = defineProps({
+  chatItem: {
+    type: Object,
+    required: true
+  },
+  nowSession: {
+    type: Object,
+    required: true
+  }
+});
+
+const chatStore = useChatStore();
+const videoExistsQute = ref(false);
+
+const parsedData = computed(() => {
+  try {
+    const data = JSON.parse(props.chatItem.msgContent);
+    // 判断 messageType 是否为 25，并进行替换
+    if (data.quoteData?.messageType === 25) {
+      data.text = data.text.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
+    } else {
+      data.text = data.text.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
+    }
+    return data;
+  } catch (e) {
+    return props.chatItem.msgContent;
+  }
+});
+
+// 打开引用文件
+const downloadQutaData = (item) => {
+  createMessage("暂不支持打开");
+};
+
+// 图片加载错误处理
+async function handleImageErrorQute(msgItem) {
+  if (msgItem.localUrl) {
+    try {
+      const result = await window.api.checkFileExists(msgItem.localUrl);
+      if (!result.exists) {
+        // 如果文件不存在，更新消息内容
+        props.chatItem.qutamsg = "该消息可能被删除或撤回";
+      }
+    } catch (error) {
+      console.error("检查文件是否存在时出错:", error);
+      props.chatItem.qutamsg = "文件已删除";
+    }
+  } else {
+    props.chatItem.qutamsg = "该消息可能被删除或撤回";
+  }
+}
+
+// 视频错误处理
+const handleVideoErrorQute = async (event, msgItem) => {
+  if (msgItem.videoImageLocalUrl) {
+    try {
+      const result = await window.api.checkFileExists(
+        msgItem.videoImageLocalUrl || msgItem.videoImageUrl
+      );
+      console.log("检查文件结果:", result);
+      if (!result.exists) {
+        videoExistsQute.value = true;
+        console.log("文件不存在");
+        // 如果文件不存在，更新消息内容
+        props.chatItem.qutamsg = "该消息可能被删除或撤回";
+      } else {
+        videoExistsQute.value = false;
+      }
+    } catch (error) {
+      console.error("检查文件是否存在时出错:", error);
+      props.chatItem.qutamsg = "该消息可能被删除或撤回";
+    }
+  } else {
+    props.chatItem.qutamsg = "该消息可能被删除或撤回";
+  }
+};
+
+// 视频下载控制
+const startOrcontinueDownFileVideo = (item) => {
+  window.api.startDownFile({
+    ...item,
+    ...props.nowSession,
+    fileName: `${item.fileName}.${item.fileSuffix}`,
+    fileUrl: item.fileURL,
+  });
+};
+
+const pauseFileVideo = (item) => {
+  window.api.pauseDownFile({
+    ...item,
+    ...props.nowSession,
+    fileName: `${item.fileName}.${item.fileSuffix}`,
+    fileUrl: item.fileURL,
+  });
+};
+
+// 预览视频/图片
+const prviewChat = (chatItem) => {
+  chatStore.chatPrviewObj = {};
+  if (chatItem.msgType == 25 && chatItem.quotedMsgInfo.msgType == 1) {
+    const obj = {
+      clientMsgID: chatItem.clientMsgID,
+      msgType: 1,
+      localUrl: JSON.parse(chatItem.qutamsg).localUrl,
+      thumbWidth: JSON.parse(chatItem.qutamsg).thumbWidth,
+    };
+    return chatStore.setPrivewChat(obj);
+  } else if (chatItem.msgType == 25 && chatItem.quotedMsgInfo.msgType == 13) {
+    const obj = {
+      clientMsgID: chatItem.clientMsgID,
+      msgType: 13,
+      localUrl: chatItem.quotedMsgInfo.localUrl,
+    };
+    return chatStore.setPrivewChat(obj);
+  }
+  chatStore.setPrivewChat(chatItem);
+};
+
+// 打开引用的合并转发
+const openHebingMsg = (num, itemObj) => {
+  if (num == 2) {
+    // 点击引用的合并转发消息
+    if (itemObj.quotedMsgInfo.ID) {
+      const parsed = JSON.parse(itemObj.quotedMsgInfo.msgContent) || [];
+      const transParsed = parsed.map((e) => {
+        return {
+          ...e,
+          // 记录外层的消息id
+          originClientMsgID: props.chatItem.clientMsgID,
+          isForward: true,
+          msgContentJson: e.msgContent ? JSON.parse(e.msgContent) : {},
+        };
+      });
+      chatStore.setHebingMsgData({
+        show: true,
+        messages: transParsed,
+        title: getMessageSenders.value,
+      });
+    }
+  }
+};
+
+// 打开引用的文字 判断链接
+const openQuat = (item) => {
+  // 检查是否包含链接
+  const urlRegex =
+    /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]+)*)?/g;
+
+  // 如果包含链接，处理链接
+  if (urlRegex.test(item)) {
+    const formattedText = item.replace(urlRegex, (url) => {
+      try {
+        new URL(url);
+        // 使用内联样式确保颜色和下划线生效
+        return `<span style="color: #3D8AF5; text-decoration: underline; cursor: pointer;" data-url="${url}" class="message-link">${url}</span>`;
+      } catch (e) {
+        return url;
+      }
+    });
+
+    // 使用自定义类名，以便在全局样式中定义
+    ElMessageBox.alert(formattedText, {
+      confirmButtonText: "确定",
+      closeOnClickModal: true,
+      showClose: false,
+      customClass: "custom-message-box link-message-box", // 添加特定类名
+      dangerouslyUseHTMLString: true, // 允许使用HTML
+    });
+
+    // 在下一个事件循环中添加事件监听器
+    nextTick(() => {
+      const messageBox = document.querySelector(".link-message-box");
+      if (messageBox) {
+        const links = messageBox.querySelectorAll(".message-link");
+        links.forEach((link) => {
+          // 移除可能存在的旧事件监听器
+          link.removeEventListener("click", handleMessageBoxLinkClick);
+          // 添加新的事件监听器
+          link.addEventListener("click", handleMessageBoxLinkClick);
+        });
+      }
+    });
+  } else {
+    // 如果不包含链接，正常显示
+    ElMessageBox.alert(item, {
+      confirmButtonText: "确定",
+      closeOnClickModal: true,
+      showClose: false,
+      customClass: "custom-message-box",
+    });
+  }
+};
+
+const handleMessageBoxLinkClick = (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+
+  const url = event.target.getAttribute("data-url");
+  if (url) {
+    try {
+      new URL(url);
+      // 使用一个标志变量防止重复打开
+      if (!window._isOpeningLink) {
+        window._isOpeningLink = true;
+        // 使用electron的shell模块打开链接
+        window.api.openExternal(url).finally(() => {
+          // 操作完成后重置标志
+          setTimeout(() => {
+            window._isOpeningLink = false;
+          }, 1000); // 设置一个延迟，防止快速点击
+        });
+      }
+    } catch (e) {
+      console.error("无效的URL:", url);
+      ElMessage.error("无效的链接");
+    }
+  }
+};
+
+// 合并转发上的名字展示
+const getMessageSenders = computed(() => {
+  // 处理引用的合并转发消息
+  if (
+    props.chatItem.quotedMsgInfo?.ID &&
+    props.chatItem.quotedMsgInfo?.msgType == 30
+  ) {
+    const qutaMageList = JSON.parse(
+      props.chatItem.quotedMsgInfo?.msgContent || "[]"
+    );
+    if (!Array.isArray(qutaMageList) || qutaMageList.length === 0) return "";
+    const hasGroupNick = qutaMageList.some((msg) => msg.user?.userGroupNick);
+    if (hasGroupNick) {
+      return "群聊";
+    }
+    const uniqueUsers = new Set(
+      qutaMageList.map((msg) => msg.user.userNick || msg.user.name)
+    );
+    const userArray = Array.from(uniqueUsers);
+    return processUserArray(userArray);
+  }
+  return "";
+});
+
+// 处理用户数组逻辑
+const processUserArray = (userArray) => {
+  if (!userArray || userArray.length === 0) {
+    return "群聊";
+  }
+
+  // 直接返回第一个用户名
+  if (userArray.length === 1) {
+    return userArray[0];
+  }
+
+  if (userArray.length === 2) {
+    if(userArray[1]){
+      return `${userArray[0]}与${userArray[1]}`;
+    }else{
+      return userArray[0];
+    }
+  }
+
+  return "群聊";
+};
+</script>
+
+<style scoped lang="less">
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: break-word; /* 允许长单词换行 */
+}
+
+.content-quote {
+  width: 100%;
+  
+  .content-text {
+    width: 100%;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    color: #1a1a1a;
+    font-size: 14px;
+    line-height: 20px;
+    user-select: text;
+  }
+}
+
+.qutedataObj {
+  margin-top: 6px;
+  padding: 8px 12px;
+  background: #f0f0f0;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #737373;
+  width: 100%;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.qutedata {
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  line-height: 1.5;
+  cursor: pointer;
+  
+  div {
+    max-width: 100%;
+    flex-grow: 1;
+    
+    pre {
+      cursor: pointer;
+      line-height: 1.5;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis; /* 在多行情况下可能不起作用 */
+      white-space: pre-wrap; /* 或者根据需要改为 nowrap */
+      display: -webkit-box; /* 必须设置以使 -webkit-line-clamp 生效 */
+      width: 100%;
+    }
+  }
+}
+
+.qutaVoice {
+  width: 16px;
+  height: 16px;
+}
+
+.content-img {
+  width: auto;
+  height: auto;
+  max-width: 50px;
+  max-height: 50px;
+  cursor: pointer;
+  display: block;
+  object-fit: contain;
+}
+
+.qutaQuatText {
+  p {
+    line-height: 1.5;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis; /* 在多行情况下可能不起作用 */
+    white-space: pre-wrap; /* 或者根据需要改为 nowrap */
+    display: -webkit-box; /* 必须设置以使 -webkit-line-clamp 生效 */
+  }
+}
+
+.qutavideoItem {
+  position: relative;
+}
+
+.videoProGress {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.playClass {
+  width: 0;
+  height: 0;
+  border-top: 10px solid transparent; /* 上边框透明 */
+  border-bottom: 10px solid transparent; /* 下边框透明 */
+  border-left: 15px solid white; /* 左边框为白色，形成三角形 */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.videoDownClass {
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-left: -10px;
+  margin-top: -10px;
+  cursor: pointer;
+  
+  img {
+    width: 100%;
+    height: 100%;
+    transform: rotate(180deg);
+  }
+}
+
+.disAc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  
+  p {
+    width: 100%;
+    display: -webkit-box; /* 使用 -webkit-box 显示模式 */
+    -webkit-box-orient: vertical; /* 设置为垂直方向 */
+    overflow: hidden; /* 隐藏溢出的内容 */
+    text-overflow: ellipsis; /* 使用省略号表示溢出内容 */
+    -webkit-line-clamp: 2; /* 限制显示的行数为2行 */
+    
+    span {
+      word-wrap: break-word; /* 确保单词在达到指定宽度时换行 */
+      white-space: normal; /* 确保文本在达到指定宽度时换行 */
+    }
+  }
+  
+  img {
+    width: 35px;
+    height: 46px;
+    margin-left: 10px;
+    flex-shrink: 0;
+  }
+}
+
+.voice-time {
+  font-size: 14px;
+  line-height: 20px;
+}
+</style> 

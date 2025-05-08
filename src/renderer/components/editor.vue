@@ -26,6 +26,7 @@ import { initAgora } from "@/common/utils/basicEngagement";
 import useQuote from "@/hook/useQuote.js";
 import useFile from "@/hook/useFile";
 import eventBus from "@/common/utils/eventBus";
+import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 
 const { saveImageByBase64, screenshots } = window.api;
 const { ipcRenderer } = window.electron;
