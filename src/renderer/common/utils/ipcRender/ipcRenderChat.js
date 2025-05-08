@@ -143,6 +143,24 @@ ipcRenderer.on('deleteDataChat', async (event, data) => {
     chatStore.deleteDataChat(data)
 })
 
+// 更新群用户信息
+ipcRenderer.on("updateGroupUserInfo",(event, {thirdId,groupUserList})=>{
+    const chatStore = useChatStore();
+    if(!groupUserList || groupUserList.length ===0) return;
+    const list = chatStore.chatList.map(item=>{
+        const user = groupUserList.find(u=> u.userId === item.senderID);
+        if(user){
+            item.userName = user.userName;
+            item.isDeputyGroupMaster = user.isDeputyGroupMaster;
+            item.isGroupMaster = user.isGroupMaster;
+            item.avatar = user.userHeadUrl;
+            item.userNick = user.userNick;
+        }
+        return item;
+    })
+    chatStore.updateChatList(list);
+})
+
 
 
 
