@@ -188,6 +188,6 @@ pre {
   }
 }
 .my-text {
-  color: #fff;
+  color: #fff !important;
 }
 </style>

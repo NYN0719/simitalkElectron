@@ -1,29 +1,18 @@
 <script setup>
-import {
-  ref,
-  computed,
-  watch,
-  nextTick,
-  onMounted,
-  onBeforeUnmount,
-} from "vue";
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import useNowSession from "@/hook/useNowSeesion";
 import AvatarImage from "@/components/AvatarImage.vue";
 import { useChatStore } from "@/store/pinia";
-import { chatFormatTimestamp, formatBytes, formatString } from "@/common/utils";
-import { useAsyncData, uploadFile } from "@/api";
-import { getUserInfo, getState, setState } from "@/store";
+import { chatFormatTimestamp } from "@/common/utils";
+import { useAsyncData } from "@/api";
+import { getUserInfo, getState } from "@/store";
 import LoadingComponent from "./LoadingComponent.vue";
 import WarnComponent from "./WarnComponent.vue";
-import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
-const { ipcRenderer } = window.electron;
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ElMessage } from "element-plus";
 const { nowSession } = useNowSession();
 const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
-import { useOnline } from "@vueuse/core";
-import { createMessage } from "@/common/plugins/globalMessage";
-import { MESSAGE_TYPE, PROGRESS_COLORS } from "@/constants";
+import { MESSAGE_TYPE } from "@/constants";
 import ChatItemText from "./chatItems/chatItemText.vue";
 import ChatItemImage from "./chatItems/chatItemImage.vue";
 import ChatItemVideo from "./chatItems/chatItemVideo.vue";
@@ -35,8 +24,6 @@ import ChatItemCall from "./chatItems/chatItemCall.vue";
 import ChatItemForward from "./chatItems/chatItemForward.vue";
 import ChatItemQuote from "./chatItems/chatItemQuote.vue";
 
-const online = useOnline();
-const colors = ref(PROGRESS_COLORS);
 const isShowTime = ref(false);
 const timeout = 2 * 60 * 1000;
 if (props.lastItemTime === false) {
@@ -55,73 +42,6 @@ const showMenu = (event, item) => {
     x: event.pageX - 50,
     y: event.pageY,
   });
-};
-const isDownloading = ref(false); // 判断文件下载状态
-const downloadFileFun = async () => {
-  if (!online.value) {
-    return ElMessage({
-      type: "error",
-      message: "请连接网络后重试",
-    });
-  }
-  if (!props.chatItem.fileURL) {
-    return ElMessage({
-      type: "error",
-      message: "下载失败",
-    });
-  }
-  if (isDownloading.value) {
-    return; // 如果正在下载，直接返回
-  }
-
-  if (Number(props.chatItem.fileState) === 0) {
-    isDownloading.value = true; // 开始下载，设置状态
-
-    const item = {
-      fileName: props.chatItem.fileName,
-      fileURL: props.chatItem.fileURL,
-    };
-
-    try {
-      // window.api.startDownFile({
-      //   ...props.chatItem,
-      //   ...nowSession.value,
-      //   fileName: item.fileName,
-      //   fileUrl: item.fileURL,
-      // });
-    } catch (error) {
-      console.log("error", error);
-      ElMessage({
-        type: "error",
-        message: "下载过程中发生错误",
-      });
-    } finally {
-      isDownloading.value = false; // 下载完成，重置状态
-    }
-  } else if (Number(props.chatItem.fileState) === 1) {
-    // 打开文件
-    // if (props.chatItem.msgBelong === 0 && props.chatItem.msgState == 2) {
-    const data = await window.api.checkFileExists(
-      props.chatItem.localUrl || props.chatItem.fileURL
-    );
-    if (data.exists) {
-      ipcRenderer.send(
-        "open-file",
-        props.chatItem.localUrl || props.chatItem.fileURL
-      );
-    } else {
-      ElMessage({
-        type: "error",
-        message: "文件不存在,请重新下载",
-      });
-      props.chatItem.fileState = 0;
-      props.chatItem.isUpload = false;
-      props.chatItem.percentage = 0;
-    }
-    // } else if (props.chatItem.msgBelong === 1) {
-    //   ipcRenderer.send("open-file", props.chatItem.localUrl);
-    // }
-  }
 };
 
 const reEdit = (withdrawText) => {
@@ -197,364 +117,7 @@ const stopRightLongPress = async (event, friendId, objInfo) => {
     y: event.pageY,
   });
 };
-const voiceIsPlay = ref(false);
-const playvoice = () => {
-  chatStore.setVoiceClientMsgID(props.chatItem.clientMsgID);
-  if (voiceIsPlay.value) {
-    const voiceObj = {
-      isPlay: false,
-      voiceUrl: "",
-      voiceTime: 0,
-      localUrl: "",
-    };
-    chatStore.setVoiceObj(voiceObj);
-    voiceIsPlay.value = false;
-  } else {
-    const voiceObj = {
-      isPlay: true,
-      voiceUrl: props.chatItem.voiceURL,
-      voiceTime: props.chatItem.voiceTime,
-      localUrl: props.chatItem.localUrl,
-    };
-    chatStore.setVoiceObj(voiceObj);
-    voiceIsPlay.value = true;
-    setTimeout(
-      () => {
-        voiceIsPlay.value = false;
-      },
-      Number(props.chatItem.voiceTime) * 1000
-    );
-  }
-};
-const parsedData = computed(() => {
-  try {
-    const data = JSON.parse(props.chatItem.msgContent);
-    // 判断 messageType 是否为 25，并进行替换
-    if (data.quoteData?.messageType === 25) {
-      data.text = data.text.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
-    } else {
-      data.text = data.text.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
-    }
-    return data;
-  } catch (e) {
-    return props.chatItem.msgContent;
-  }
-});
-// 打开引用文件
-const downloadQutaData = (item) => {
-  createMessage("暂不支持打开");
-};
-const tostClick = () => {
-  createMessage("请前往手机端查看");
-};
 
-async function handleImageErrorQute(msgItem) {
-  if (msgItem.localUrl) {
-    try {
-      const result = await window.api.checkFileExists(msgItem.localUrl);
-      if (!result.exists) {
-        // 如果文件不存在，更新消息内容
-        props.chatItem.qutamsg = "该消息可能被删除或撤回";
-      }
-    } catch (error) {
-      console.error("检查文件是否存在时出错:", error);
-      chatItem.qutamsg = "文件已删除";
-    }
-  } else {
-    props.chatItem.qutamsg = "该消息可能被删除或撤回";
-  }
-}
-
-// 监听 chatItem.localUrl 的变化
-// 打开引用的文字 判断链接
-const openQuat = (item) => {
-  // 检查是否包含链接
-  const urlRegex =
-    /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]+)*)?/g;
-
-  // 如果包含链接，处理链接
-  if (urlRegex.test(item)) {
-    const formattedText = item.replace(urlRegex, (url) => {
-      try {
-        new URL(url);
-        // 使用内联样式确保颜色和下划线生效
-        return `<span style="color: #3D8AF5; text-decoration: underline; cursor: pointer;" data-url="${url}" class="message-link">${url}</span>`;
-      } catch (e) {
-        return url;
-      }
-    });
-
-    // 使用自定义类名，以便在全局样式中定义
-    ElMessageBox.alert(formattedText, {
-      confirmButtonText: "确定",
-      closeOnClickModal: true,
-      showClose: false,
-      customClass: "custom-message-box link-message-box", // 添加特定类名
-      dangerouslyUseHTMLString: true, // 允许使用HTML
-    });
-
-    // 在下一个事件循环中添加事件监听器
-    nextTick(() => {
-      const messageBox = document.querySelector(".link-message-box");
-      if (messageBox) {
-        const links = messageBox.querySelectorAll(".message-link");
-        links.forEach((link) => {
-          // 移除可能存在的旧事件监听器
-          link.removeEventListener("click", handleMessageBoxLinkClick);
-          // 添加新的事件监听器
-          link.addEventListener("click", handleMessageBoxLinkClick);
-        });
-      }
-    });
-  } else {
-    // 如果不包含链接，正常显示
-    ElMessageBox.alert(item, {
-      confirmButtonText: "确定",
-      closeOnClickModal: true,
-      showClose: false,
-      customClass: "custom-message-box",
-    });
-  }
-};
-const handleMessageBoxLinkClick = (event) => {
-  event.preventDefault();
-  event.stopPropagation();
-
-  const url = event.target.getAttribute("data-url");
-  if (url) {
-    try {
-      new URL(url);
-      // 使用一个标志变量防止重复打开
-      if (!window._isOpeningLink) {
-        window._isOpeningLink = true;
-        // 使用electron的shell模块打开链接
-        window.api.openExternal(url).finally(() => {
-          // 操作完成后重置标志
-          setTimeout(() => {
-            window._isOpeningLink = false;
-          }, 1000); // 设置一个延迟，防止快速点击
-        });
-      }
-    } catch (e) {
-      console.error("无效的URL:", url);
-      ElMessage.error("无效的链接");
-    }
-  }
-};
-
-// 暂停下载
-const fileLoading = ref(false);
-const pauseFile = (isUpload) => {
-  if (fileLoading.value) return; // 如果正在加载，直接返回
-  // console.log("我进来啦");
-  fileLoading.value = true; // 设置加载状态为 true
-  if (isUpload) {
-    window.api.pauseUploadFile({ ...props.chatItem, ...nowSession.value });
-  } else {
-    window.api.pauseDownFile({
-      ...props.chatItem,
-      ...nowSession.value,
-      fileName: props.chatItem.fileName,
-      fileUrl: props.chatItem.fileURL,
-    });
-  }
-  setTimeout(() => {
-    fileLoading.value = false;
-  }, 1000);
-};
-const continueFile = (isUpload, num) => {
-  if (fileLoading.value) return;
-  fileLoading.value = true;
-  if (isUpload) {
-    window.api.continueUploadFile({
-      ...props.chatItem,
-      ...nowSession.value,
-    });
-  } else {
-    if (num == 0) {
-      window.api.startDownFile({
-        ...props.chatItem,
-        ...nowSession.value,
-        fileName: `${props.chatItem.fileName}.${props.chatItem.fileSuffix}`,
-        fileUrl: props.chatItem.fileURL,
-      });
-    } else {
-      window.api.continueDownFile({
-        ...props.chatItem,
-        ...nowSession.value,
-        fileName: `${props.chatItem.fileName}.${props.chatItem.fileSuffix}`,
-        fileUrl: props.chatItem.fileURL,
-      });
-    }
-  }
-
-  setTimeout(() => {
-    fileLoading.value = false;
-  }, 1000);
-};
-
-const startOrcontinueDownFileVideo = (item) => {
-  if (fileLoading.value) return; // 如果正在加载，直接返回
-  // console.log("我进来啦");
-  fileLoading.value = true; // 设置加载状态为 true
-  if (item.fileState == 0) {
-    window.api.startDownFile({
-      ...item,
-      ...nowSession.value,
-      fileName: `${item.fileName}.${item.fileSuffix}`,
-      fileUrl: item.fileURL,
-    });
-  } else {
-    window.api.continueDownFile({
-      ...item,
-      ...nowSession.value,
-      fileName: `${item.fileName}.${item.fileSuffix}`,
-      fileUrl: item.fileURL,
-    });
-  }
-  setTimeout(() => {
-    fileLoading.value = false;
-  }, 10000);
-};
-const pauseFileVideo = (item) => {
-  window.api.pauseDownFile({
-    ...item,
-    ...nowSession.value,
-    fileName: `${item.fileName}.${item.fileSuffix}`,
-    fileUrl: item.fileURL,
-  });
-};
-// 消息同步开始下载
-const startFileSync = (item) => {
-  window.api.startDownFile({
-    ...item,
-    ...nowSession.value,
-    fileName: `${item.fileName}.${item.fileSuffix}`,
-    fileUrl: item.fileURL,
-  });
-};
-// 消息同步暂停
-const pauseFileSync = (item) => {
-  window.api.pauseDownFile({
-    ...item,
-    ...nowSession.value,
-    fileName: `${item.fileName}.${item.fileSuffix}`,
-    fileUrl: item.fileURL,
-  });
-};
-// 消息同步继续下载
-const continueFileSync = (item) => {
-  window.api.continueDownFile({
-    ...item,
-    ...nowSession.value,
-    fileName: `${item.fileName}.${item.fileSuffix}`,
-    fileUrl: item.fileURL,
-  });
-};
-const videoQutoItem = computed(() => {
-  // 检查 quoteData 是否存在
-  if (!props.chatItem.qutamsg) {
-    console.warn("quoteData is undefined or null");
-    return ""; // 返回一个默认值或空字符串
-  }
-  try {
-    const videoQuto = JSON.parse(props.chatItem.qutamsg);
-    return videoQuto;
-  } catch (e) {
-    return ""; // 或者返回一个默认的视频 URL
-  }
-});
-// 预览图片、视频
-const prviewChat = async (chatItem) => {
-  chatStore.chatPrviewObj = {};
-  if (chatItem.msgType === 13) {
-    // 检查视频文件是否存在
-    const data = await window.api.checkFileExists(chatItem.localUrl);
-    if (!data.exists) {
-      ElMessage({
-        type: "error",
-        message: "视频文件不存在,请重新下载",
-      });
-      // 重置视频状态
-      chatItem.fileState = 0;
-      chatItem.isUpload = false;
-      chatItem.percentage = 0;
-      const msgContentObj = JSON.parse(chatItem.msgContent);
-      msgContentObj.fileState = 0;
-      msgContentObj.isUpload = false;
-      msgContentObj.percentage = 0;
-      updateFileToChatOrGroup({
-        thirdID: nowSession.value.thirdID,
-        thirdType: nowSession.value.thirdType,
-        clientMsgID: chatItem.clientMsgID,
-        msgContent: JSON.stringify(msgContentObj),
-      });
-      return;
-    }
-  }
-  if (chatItem.msgType == 25 && chatItem.quotedMsgInfo.msgType == 1) {
-    const obj = {
-      clientMsgID: chatItem.clientMsgID,
-      msgType: 1,
-      localUrl: JSON.parse(chatItem.qutamsg).localUrl,
-      thumbWidth: JSON.parse(chatItem.qutamsg).thumbWidth,
-    };
-    return chatStore.setPrivewChat(obj);
-  } else if (chatItem.msgType == 25 && chatItem.quotedMsgInfo.msgType == 13) {
-    const obj = {
-      clientMsgID: chatItem.clientMsgID,
-      msgType: 13,
-      localUrl: chatItem.quotedMsgInfo.localUrl,
-    };
-    return chatStore.setPrivewChat(obj);
-  }
-  chatStore.setPrivewChat(chatItem);
-};
-
-// 点击名片
-const cardInfoFun = async (event, cardInfo) => {
-  let msgContent = JSON.parse(cardInfo.msgContent);
-  const userInfo = await getUserInfo();
-  const friendListObj = await getState("fiendList");
-  const friend = friendListObj
-    .flatMap((friend) => friend.data)
-    .find((item) => item.userId === msgContent.cardID);
-  const userInfoObj = {
-    markName: friend?.markName || "",
-    userNick: friend?.userNick || msgContent.cardNick,
-    userHeadUrl: msgContent.cardAvatarURL,
-    userId: msgContent.cardID,
-    addCardType: 0,
-  };
-  if (friend) {
-    const userInfoCardObj = {
-      show: true,
-      x: event.pageX - 100,
-      y: event.pageY,
-      userInfo: {
-        isFriend: true,
-        isMe: userInfo.id == msgContent.cardID ? true : false,
-        ...userInfoObj,
-      },
-    };
-    chatStore.setUserInfoCard(userInfoCardObj);
-  } else {
-    const userInfoCardObj = {
-      show: true,
-      x:
-        userInfo.id != msgContent.cardID
-          ? event.pageX - 200
-          : event.pageX - 200,
-      y: event.pageY,
-      userInfo: {
-        isFriend: false,
-        isMe: userInfo.id == msgContent.cardID ? true : false,
-        ...userInfoObj,
-      },
-    };
-    chatStore.setUserInfoCard(userInfoCardObj);
-  }
-};
 const messages = computed(() => {
   if (props.chatItem.msgType == 30 && props.chatItem.msgContent) {
     try {
@@ -585,61 +148,6 @@ const messages = computed(() => {
     }
   }
 });
-const getMessageTypeText = (msgType) => {
-  switch (msgType) {
-    case 1:
-      return "[图片]";
-    case 2:
-      return "[语音]";
-    case 5:
-      return "[文件]";
-    case 6:
-      return "[名片]";
-    case 13:
-      return "[视频]";
-    case 69:
-      return "[文章]";
-    case 131:
-      return "[语音通话]";
-    default:
-      return "暂不支持的消息类型";
-  }
-};
-// 打开合并转发
-const openHebingMsg = (num, itemObj) => {
-  if (num == 1) {
-    //正常点击的合并转发消息
-    if (messages.value && messages.value.length > 0) {
-      chatStore.setHebingMsgData({
-        show: true,
-        messages: messages.value,
-        title: getMessageSenders.value,
-        data: props.chatItem,
-        nowSession: nowSession.value,
-        msgRiskInfo: props.chatItem.msgRiskInfo,
-      });
-    }
-  } else {
-    // 点击引用的合并转发消息
-    if (itemObj.quotedMsgInfo.ID) {
-      const parsed = JSON.parse(itemObj.quotedMsgInfo.msgContent) || [];
-      const transParsed = parsed.map((e) => {
-        return {
-          ...e,
-          // 记录外层的消息id
-          originClientMsgID: props.chatItem.clientMsgID,
-          isForward: true,
-          msgContentJson: e.msgContent ? JSON.parse(e.msgContent) : {},
-        };
-      });
-      chatStore.setHebingMsgData({
-        show: true,
-        messages: transParsed,
-        title: getMessageSenders.value,
-      });
-    }
-  }
-};
 
 // 在 onMounted 中初始化检查
 onMounted(async () => {
@@ -680,121 +188,48 @@ const handleLinkClick = async (event) => {
     }
   }
 };
-const videoExistsQute = ref(false);
-const handleVideoErrorQute = async (event, msgItem) => {
-  if (msgItem.videoImageLocalUrl) {
-    try {
-      const result = await window.api.checkFileExists(
-        msgItem.videoImageLocalUrl || msgItem.videoImageUrl
-      );
-      console.log("检查文件结果:", result); // 添加这行来查看检查结果
-      if (!result.exists) {
-        videoExistsQute.value = true;
-        console.log("文件不存在");
-        // 如果文件不存在，更新消息内容
-        props.chatItem.qutamsg = "该消息可能被删除或撤回";
-      } else {
-        videoExistsQute.value = false;
-      }
-    } catch (error) {
-      console.error("检查文件是否存在时出错:", error);
-      props.chatItem.qutamsg = "该消息可能被删除或撤回";
-    }
-  } else {
-    props.chatItem.qutamsg = "该消息可能被删除或撤回";
-  }
-};
-// 合并转发上的名字tilte展示
-const getMessageSenders = computed(() => {
-  // 处理引用的合并转发消息
-  if (
-    props.chatItem.quotedMsgInfo?.ID &&
-    props.chatItem.quotedMsgInfo?.msgType == 30
-  ) {
-    const qutaMageList = JSON.parse(
-      props.chatItem.quotedMsgInfo?.msgContent || "[]"
-    );
-    if (!Array.isArray(qutaMageList) || qutaMageList.length === 0) return "";
-    const hasGroupNick = qutaMageList.some((msg) => msg.user?.userGroupNick);
-    if (hasGroupNick) {
-      return "群聊";
-    }
-    const uniqueUsers = new Set(
-      qutaMageList.map((msg) => msg.user.userNick || msg.user.name)
-    );
-    const userArray = Array.from(uniqueUsers);
-    return processUserArray(userArray);
-  }
-
-  // 处理普通合并转发消息
-  if (!messages.value || messages.value.length === 0) return "";
-  const hasGroupNick = messages.value.some((msg) => msg.user.userGroupNick);
-  if (hasGroupNick) {
-    return "群聊";
-  }
-  // 只用userNick
-  const uniqueUsers = new Set(
-    messages.value.map((msg) => msg.user?.userNick ?? "")
-  );
-  const userArray = Array.from(uniqueUsers);
-  return processUserArray(userArray);
-});
-// 抽取公共的用户数组处理逻辑
-const processUserArray = (userArray) => {
-  if (!userArray || userArray.length === 0) {
-    return "群聊";
-  }
-
-  // 直接返回第一个用户名
-  if (userArray.length === 1) {
-    return userArray[0];
-  }
-
-  if (userArray.length === 2) {
-    if (userArray[1]) {
-      return `${userArray[0]}与${userArray[1]}`;
-    } else {
-      return userArray[0];
-    }
-  }
-
-  return "群聊";
-};
 
 const contentTextStyle = computed(() => {
-    let background = "";
-    let marginTop = "";
-    const chatItem = props.chatItem
-    if (
-      chatItem.msgBelong === 0 &&
-      (chatItem.msgType === MESSAGE_TYPE.CARD ||
-        chatItem.msgType === MESSAGE_TYPE.ARTICLE ||
-        chatItem.msgType === MESSAGE_TYPE.IMAGE ||
-        chatItem.msgType == MESSAGE_TYPE.VIDEO ||
-        chatItem.msgType == MESSAGE_TYPE.FORWARD)
-    ) {
-      background = "#fff";
-    }else if(chatItem.msgType == MESSAGE_TYPE.QUOTE){
-      background = 'transparent'
-    }
-    if (nowSession.thirdType === 0 && chatItem.msgBelong == 1) {
-      marginTop = "6px";
-    }
-    return {
-      background: background,
-      marginTop: marginTop,
-    };
+  let background = "";
+  let marginTop = "";
+  const chatItem = props.chatItem;
+  if (
+    chatItem.msgBelong === 0 &&
+    (chatItem.msgType === MESSAGE_TYPE.CARD ||
+      chatItem.msgType === MESSAGE_TYPE.ARTICLE ||
+      chatItem.msgType === MESSAGE_TYPE.IMAGE ||
+      chatItem.msgType == MESSAGE_TYPE.VIDEO ||
+      chatItem.msgType == MESSAGE_TYPE.FORWARD)
+  ) {
+    background = "#fff";
+  } else if (chatItem.msgType == MESSAGE_TYPE.QUOTE) {
+    background = "transparent";
+  }
+  if (nowSession.thirdType === 0 && chatItem.msgBelong == 1) {
+    marginTop = "6px";
+  }
+  return {
+    background: background,
+    marginTop: marginTop,
+  };
 });
 </script>
 <template>
   <div class="chat-item-box" v-if="chatItem">
     <p
       class="chat-item-time"
-      v-if="isShowTime && chatItem.msgContent && chatItem.msgType !== 11"
+      v-if="
+        isShowTime &&
+        chatItem.msgContent &&
+        chatItem.msgType !== MESSAGE_TYPE.GROUPANNOUNCEMENT
+      "
     >
       {{ chatFormatTimestamp(chatItem.msgTime) }}
     </p>
-    <div v-if="chatItem.msgType === 9" class="chat-item-revoke">
+    <div
+      v-if="chatItem.msgType === MESSAGE_TYPE.REVOKE"
+      class="chat-item-revoke"
+    >
       <!-- 撤回消息 -->
       <p>
         {{
@@ -806,7 +241,10 @@ const contentTextStyle = computed(() => {
         >
       </p>
     </div>
-    <div v-if="chatItem.msgType === 15" class="chat-item-revoke">
+    <div
+      v-if="chatItem.msgType === MESSAGE_TYPE.GROUPANNOUNCEMENT"
+      class="chat-item-revoke"
+    >
       <!-- 修改群名称消息 -->
       <p>{{ chatItem.msgContent }}</p>
     </div>
@@ -817,10 +255,10 @@ const contentTextStyle = computed(() => {
         'chat-item-right': chatItem.msgBelong === 0,
       }"
       v-else-if="
-        chatItem.msgType !== 9 &&
+        chatItem.msgType !== MESSAGE_TYPE.REVOKE &&
         chatItem.msgContent &&
-        chatItem.msgType !== 11 &&
-        chatItem.msgType !== 15
+        chatItem.msgType !== MESSAGE_TYPE.GROUPANNOUNCEMENT &&
+        chatItem.msgType !== MESSAGE_TYPE.CHANGEDGROUPNAME
       "
     >
       <div class="avatar">
@@ -839,7 +277,7 @@ const contentTextStyle = computed(() => {
             chatItemClassRight: chatItem.msgBelong === 0,
           }"
         >
-        <!-- 发送中loading -->
+          <!-- 发送中loading -->
           <div
             :class="{
               'self-left': true,
@@ -851,9 +289,9 @@ const contentTextStyle = computed(() => {
               class="self-loading"
               v-if="
                 chatItem.msgState === 1 &&
-                chatItem.msgType != 5 &&
+                chatItem.msgType != MESSAGE_TYPE.FILE &&
                 chatItem.msgBelong == 0 &&
-                chatItem.msgType != 13 &&
+                chatItem.msgType != MESSAGE_TYPE.VIDEO &&
                 chatItem.msgBelong == 0
               "
             >
@@ -870,18 +308,24 @@ const contentTextStyle = computed(() => {
             class="content-nick"
             v-if="chatItem.msgBelong !== 0 && nowSession.thirdType == 1"
           >
-            <span v-if="nowSession.thirdType == 1 && chatItem.userName" class="userCid" :style="{
-                width:90,
+            <span
+              v-if="nowSession.thirdType == 1 && chatItem.userName"
+              class="userCid"
+              :style="{
+                width: 90,
                 padding: 0,
-                display:'inline-block',
-                  color:chatItem.isDeputyGroupMaster == 1
+                display: 'inline-block',
+                color:
+                  chatItem.isDeputyGroupMaster == 1
                     ? '#07C160'
                     : chatItem.isGroupMaster == 1
                       ? '#EF872B'
                       : '',
-                }">{{chatItem.userName}}</span>
+              }"
+              >{{ chatItem.userName }}</span
+            >
 
-              {{ chatItem.markName || chatItem.nickName || chatItem.userNick }}
+            {{ chatItem.markName || chatItem.nickName || chatItem.userNick }}
           </div>
           <div
             class="content-box"
@@ -952,12 +396,7 @@ const contentTextStyle = computed(() => {
     </div>
   </div>
 </template>
-<style scoped lang="less">
-pre {
-  white-space: pre-wrap;
-  overflow-wrap: break-word; /* 允许长单词换行 */
-  // white-space: pre;
-}
+<style lang="less">
 .self-left {
   position: absolute;
   top: 50%;
@@ -975,32 +414,15 @@ pre {
 .self-left-left {
   left: -25px;
 }
-.disAc {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  p {
-    width: 100%;
-    display: -webkit-box; /* 使用 -webkit-box 显示模式 */
-    -webkit-box-orient: vertical; /* 设置为垂直方向 */
-    overflow: hidden; /* 隐藏溢出的内容 */
-    text-overflow: ellipsis; /* 使用省略号表示溢出内容 */
-    -webkit-line-clamp: 2; /* 限制显示的行数为2行 */
-    span {
-      word-wrap: break-word; /* 确保单词在达到指定宽度时换行 */
-      white-space: normal; /* 确保文本在达到指定宽度时换行 */
-    }
-  }
-  img {
-    width: 35px;
-    height: 46px;
-    margin-left: 10px;
-  }
-}
+
 :deep(.el-loading-spinner) {
   font-size: 10px; /* 将 30px 替换为你想要的大小 */
 }
 .chat-item-box {
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: break-word; /* 允许长单词换行 */
+  }
   width: 100%;
   // margin-top: 12px;
   padding-top: 15px;
@@ -1378,9 +800,6 @@ pre {
 
   .chat-item-right {
     flex-direction: row-reverse;
-    // margin-top: 24px;
-    // padding-top:24px;
-
     .avatar {
       margin-top: 0;
     }
@@ -1400,6 +819,11 @@ pre {
         }
       }
     }
+  }
+  .userCid {
+    padding: 5px 8px;
+    background: #ededed;
+    border-radius: 3px;
   }
 }
 .error-icon {
@@ -1422,203 +846,22 @@ pre {
   max-height: 600px !important;
   overflow-y: scroll !important;
 }
-.videoItem {
-  width: 110px;
-  // height: 200px;
-  position: relative;
-  max-height: 180px;
-  overflow: hidden;
-  cursor: pointer;
-  background: #ebebeb;
-}
-.videoProGress {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-.playClass {
-  width: 0;
-  height: 0;
-  border-top: 10px solid transparent; /* 上边框透明 */
-  border-bottom: 10px solid transparent; /* 下边框透明 */
-  border-left: 15px solid white; /* 左边框为白色，形成三角形 */
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  cursor: pointer;
-}
-.videoDownClass {
-  width: 20px;
-  height: 20px;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  margin-left: -10px;
-  margin-top: -10px;
-  cursor: pointer;
-  img {
-    width: 100%;
-    height: 100%;
-    transform: rotate(180deg);
-  }
-}
-.upload-retry-indicator {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 10;
-  background: rgba(255, 255, 255, 0.8);
-  padding: 5px;
-  border-radius: 5px;
-  margin-bottom: 5px; /* 调整与文件信息的间距 */
-  color: #737373;
-}
 
-.retry-dot {
-  margin-right: 5px; /* 调整图标与文本之间的间距 */
-  // color: red; /* 可以根据需要调整颜色 */
-}
 :deep(.el-dialog__body) {
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.no-background {
-  background: none;
-}
+
 :deep(.el-progress__text) {
   min-width: 0 !important;
   width: 100% !important;
 }
-.icon-container {
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+
 .rotated {
   transform: rotate(180deg);
 }
-.imgEmpty {
-  width: 200px;
-  height: 200px;
-  background: #cccccc;
-}
-.userCid {
-  padding: 5px 8px;
-  background: #ededed;
-  border-radius: 3px;
-}
 
-.forward-message {
-  cursor: pointer;
-  width: 260px;
-  background: #ffffff;
-  // border: 1px solid #e5e5e5;
-  border-radius: 4px;
-}
-
-.forward-header {
-  padding: 6px 0 4px;
-  // border-bottom: 1px solid #e5e5e5;
-  display: flex;
-  align-items: center;
-}
-.forward-footer {
-  border-top: 0.5px solid #f2f2f2;
-  padding-top: 10px;
-  color: #b2b2b2;
-  font-size: 14px;
-  margin-top: 5px;
-}
-
-.forward-title {
-  font-size: 14px;
-  color: #191919;
-  white-space: nowrap; /* 不换行 */
-  overflow: hidden; /* 隐藏超出部分 */
-  text-overflow: ellipsis;
-  padding-bottom: 2px;
-}
-
-.forward-content {
-  max-height: 105px;
-  overflow: hidden;
-  padding-bottom: 5px;
-}
-
-.forward-item {
-  // display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  // overflow: hidden;
-  // margin-bottom: 10px;
-}
-
-.forward-item:last-child {
-  margin-bottom: 0;
-}
-
-.forward-text {
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding-bottom: 2px;
-  color: #b2b2b2;
-  font-size: 13px;
-  line-height: 1.2;
-}
-
-.forward-info {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  color: #b2b2b2;
-  white-space: wrap;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2; /* 限制文本显示为2行 */
-  overflow: hidden;
-}
-
-.forward-name {
-  flex-wrap: wrap;
-  align-items: flex-start;
-  word-break: break-all;
-  padding: 1px 0;
-  line-height: 1.3;
-  color: #b2b2b2;
-  font-size: 13px;
-  font-family: PingFang SC;
-  font-weight: normal;
-  .user-name {
-    white-space: nowrap;
-    margin-right: 2px;
-    display: inline;
-  }
-
-  .message-text {
-    flex: 1;
-    min-width: 0;
-    word-break: break-all;
-    display: inline;
-    overflow: hidden;
-  }
-}
-.lineText {
-  text-decoration: underline;
-}
 :deep(.message-link) {
   color: blue;
   text-decoration: underline;

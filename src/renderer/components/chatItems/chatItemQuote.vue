@@ -643,7 +643,7 @@ pre {
 .qutedataObj {
   margin-top: 6px;
   padding: 8px 12px;
-  background: #f0f0f0;
+  background: #e7e7e7;
   border-radius: 8px;
   font-size: 12px;
   color: #737373;
