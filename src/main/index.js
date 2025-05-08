@@ -315,12 +315,7 @@ async function createTray() {
   let trayIconPath;
   if (process.platform === "darwin") {
     // macOS: 下载托盘图标
-    try {
-      trayIconPath = await downloadTrayIcon();
-    } catch (error) {
-      console.error("下载托盘图标失败，使用默认图标", error);
-      trayIconPath = path.join(__dirname, "../../resources/icon.png");
-    }
+    trayIconPath = path.join(__dirname, "../../resources/tray.png");
   } else {
     // Windows: 使用本地图标
     trayIconPath = path.join(__dirname, "../../resources/icon.png");
@@ -328,6 +323,9 @@ async function createTray() {
   const icon = nativeImage
     .createFromPath(trayIconPath)
     .resize({ width: 20, height: 20 });
+  if (process.platform === "darwin") {
+    icon.setTemplateImage(true);
+  }
   tray = new Tray(icon);
   const contextMenu = Menu.buildFromTemplate([
     {
