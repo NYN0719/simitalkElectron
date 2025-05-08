@@ -395,7 +395,7 @@ function downloadTrayIcon() {
 // 程序单例模式
 const gotTheLock = app.requestSingleInstanceLock();
 
-if (!gotTheLock && !is.dev) {
+if (!gotTheLock) {
   // 如果已经有同样的该程序正在运行，则不启动
   app.quit();
 } else {
