@@ -193,7 +193,7 @@ const chatWarningRef = ref(null);
 const submitCreateChartSuccess = (nowSession) => {
   sessionGG(nowSession);
   // 操作群成员,再次检查群内白名单
-  chatWarningRef.value.getGroupInfo();
+  chatWarningRef.value?.getGroupInfo();
 };
 sessionGG(nowSession.value);
 const moredrawer = ref(false);
