@@ -868,9 +868,10 @@ const fetchUserInfo = async (session) => {
     //   userListloading.value = false;
     //   return (groupUserList.value = localData);
     // } else {
-    useAsyncData("groupGroupInfo", {
+    useAsyncData("getGroupInfo", {
       userId: userInfo.value.id,
       groupId: session.thirdID,
+      isSort: 1,
     })
       .then((data) => {
         userListloading.value = false;
@@ -914,53 +915,11 @@ const filteredUserList = computed(() => {
     );
   });
 
-  // 创建一个新的数组并进行排序
-  const sortedList = [...filteredList].sort((a, b) => {
-    const nameA = (a.userMarkName || a.userNick).toLowerCase();
-    const nameB = (b.userMarkName || b.userNick).toLowerCase();
-
-    // 自定义排序逻辑
-    const orderA = getOrder(nameA);
-    const orderB = getOrder(nameB);
-
-    // 如果两个字符串的顺序相同，则按字母顺序排序
-    if (orderA === orderB) {
-      return nameA.localeCompare(nameB);
-    }
-
-    return orderA - orderB;
-  });
-
-  // 检查 userInfo.value.id 是否在 deputyMasterIdList 中
-  // const isDeputyMaster = props.groupDetail.deputyMasterIdList.includes(userInfo.value.id);
-
-  // if (isDeputyMaster) {
-  //   // 如果是副组长，将当前用户数据放到最上面
-  //   const currentUser = {
-  //     userHeadUrl:
-  //       "https://dcdn.simitalk.com/n/cnv0rhttwcqq/b/bucket-im-test/o/im-images/2024-12-06/283f9-1733471937273-1733471937266syr_thumbnail.png",
-  //     userMarkName: userInfo.value.userMarkName || "当前用户",
-  //     userNick: userInfo.value.userNick || "当前用户",
-  //     userId: userInfo.value.id,
-  //   };
-  //   sortedList.unshift(currentUser);
-  // }
-
-  // 检查 deputyMasterIdList 是否有值
-  // if (props.groupDetail.deputyMasterIdList.length > 0) {
-  //   // 将副组长用户放到最上面
-  //   props.groupDetail.deputyMasterIdList.forEach((deputyId) => {
-  //     const deputyUser = props.groupDetail.userList.find(user => user.userId === deputyId);
-  //     if (deputyUser) {
-  //       sortedList.unshift(deputyUser);
-  //     }
-  //   });
-  // }
 
   // 检查 userInfo.value.id 是否在 groupUserId 中
   if (props.groupDetail.groupUserId === userInfo.value.id) {
     // 如果是组长，推入所有用户数据到数组的第一项
-    sortedList.unshift({
+    filteredList.unshift({
       userHeadUrl:
         "https://dcdn.simitalk.com/n/cnv0rhttwcqq/b/bucket-im-test/o/im-images/2024-12-06/283f9-1733471937273-1733471937266syr_thumbnail.png",
       userMarkName: "所有人",
@@ -970,7 +929,7 @@ const filteredUserList = computed(() => {
   }
 
   // 返回排序后的列表
-  return sortedList;
+  return filteredList;
 });
 
 // 获取字符的排序顺序
