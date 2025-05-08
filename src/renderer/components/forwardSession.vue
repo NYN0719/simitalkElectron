@@ -12,13 +12,8 @@
         <div class="contentFrientList">
           <el-input v-model="searkey" placeholder="搜索"> </el-input>
           <div class="frientListArr">
-            <div
-              class="contentList"
-              v-for="(item, index) in filteredList"
-              :key="index"
-            >
               <div
-                v-for="(data, i) in item.data"
+                v-for="(data, i) in filteredList"
                 :key="i"
                 class="contentListItem"
               >
@@ -39,7 +34,7 @@
                   </el-checkbox>
                 </div>
               </div>
-            </div>
+
           </div>
         </div>
         <div class="selectFriient">
@@ -290,6 +285,7 @@ function deleSelectFriend(data, i) {
 // 过滤好友列表
 const filteredList = computed(() => {
   const searchKeyLower = searkey.value.toLowerCase();
+
   return friendList.value
     .map((item) => {
       // 保留原始选中状态
@@ -305,12 +301,23 @@ const filteredList = computed(() => {
         ele.userNick?.toLowerCase().includes(searchKeyLower)
       );
       
-      return {
-        ...item,
-        data: filteredData,
-      };
+      return filteredData
+    }).reduce((p,c,index)=>{
+        return p.concat(c);
+    },[])
+    .sort((a,b)=>{
+      const bIndex = sessionList.value.findIndex(s=> s.thirdID == b.userId || s.thirdID == b.id);
+      const aIndex = sessionList.value.findIndex(s=> s.thirdID == a.userId || s.thirdID == a.id);
+      if(bIndex === -1 || aIndex === -1) return 0;
+      return aIndex - bIndex;
     })
-    .filter((item) => item.data.length > 0);
+    .sort((a,b)=>{
+      const sa = sessionList.value.find(s=> s.thirdID == a.userId || s.thirdID == a.id)
+      const sb = sessionList.value.find(s=> s.thirdID == b.userId || s.thirdID == b.id)
+      if(sa && sb && sa.isTop && sb.isTop) return sb.sessionTime - sa.sessionTime;
+      if(sa && sa.isTop) return -1;
+      return 0;
+    });
 });
 const selectListCopy = ref([]); // 拷贝一份选中列表
 // 添加群成员

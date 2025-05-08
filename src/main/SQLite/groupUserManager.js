@@ -1,4 +1,10 @@
-import { createTable, insertOrReplaceToTable, getMultipleDataFromTable, getDataFromTable } from './SQLiteUtils'
+import {
+  createTable,
+  insertOrReplaceToTable,
+  getMultipleDataFromTable,
+  getDataFromTable,
+  getTableColumns
+} from './SQLiteUtils'
 import { insertColumnToTable } from './SQLiteUtils'
 export function groupUserTableName() {
   return `groupUserTable`
@@ -81,4 +87,13 @@ export function getGroupUserByGroupIdFromTable(groupId) {
  */
 export function insertColumnGroupUserToTable(key, type) {
   return insertColumnToTable(groupUserTableName(), key, type);
+}
+
+export async function checkAndAddColumns(checkCols=[]){
+  const columns = await getTableColumns(groupUserTableName());
+    for(let col of checkCols){
+      if(!columns.includes(col)){
+        await insertColumnGroupUserToTable(col,"TEXT");
+      }
+    }
 }

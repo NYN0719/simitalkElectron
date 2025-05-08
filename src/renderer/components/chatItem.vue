@@ -870,7 +870,18 @@ const contentTextStyle = computed(() => {
             class="content-nick"
             v-if="chatItem.msgBelong !== 0 && nowSession.thirdType == 1"
           >
-            {{ chatItem.markName || chatItem.nickName || chatItem.userNick }}
+            <span v-if="nowSession.thirdType == 1 && chatItem.userName" class="userCid" :style="{
+                width:90,
+                padding: 0,
+                display:'inline-block',
+                  color:chatItem.isDeputyGroupMaster == 1
+                    ? '#07C160'
+                    : chatItem.isGroupMaster == 1
+                      ? '#EF872B'
+                      : '',
+                }">{{chatItem.userName}}</span>
+
+              {{ chatItem.markName || chatItem.nickName || chatItem.userNick }}
           </div>
           <div
             class="content-box"
@@ -1065,6 +1076,7 @@ pre {
         font-size: 14px;
         color: #aaa;
         padding: 6px 0 5px 4px;
+        height: 14px;
         // margin-bottom: 10px;
       }
       .chatItemClass {

@@ -42,6 +42,9 @@ import SensitiveWordsCheck from "./sensitiveWordsCheck.vue";
 import eventBus from "../common/utils/eventBus.js";
 import { VirtList } from "vue-virt-list";
 import { changeSessionTable } from "@/common/utils/ipcRendererEvents";
+import { useAsyncData } from "@/api";
+import { setOrUpdateGroupUserAll } from "@/common/utils/ipcRender/ipcRenderGroupUser";
+import { getUserInfo, getState, setState } from "@/store";
 
 const scroller = ref(null);
 const chatStore = useChatStore();
@@ -49,6 +52,7 @@ const chatListObj = computed(() => chatStore.chatList);
 const nowSession = computed(() => chatStore.nowSession);
 
 const loading = ref(false);
+
 
 // 优化获取上一条消息时间的逻辑
 const getLastItemTime = (index) => {
@@ -173,6 +177,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   eventBus.off("scrollToBottom", scrollToBottom);
 });
+
 </script>
 
 <style scoped lang="less">

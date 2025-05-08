@@ -7,7 +7,12 @@
  * @FilePath: /SimiTalk-electron/src/main/ipcMain/ipcMainGroup.js
  */
 import { ipcMain } from 'electron'
-import { insertOrReplaceGroupUserToTable, getGroupUserByGroupIdAndUserIdFromTable, getGroupUserByGroupIdFromTable } from '../SQLite/groupUserManager'
+import {
+    insertOrReplaceGroupUserToTable,
+    getGroupUserByGroupIdAndUserIdFromTable,
+    getGroupUserByGroupIdFromTable,
+    checkAndAddColumns
+} from '../SQLite/groupUserManager'
 import { myWindow } from '../index'
 
 /** 
@@ -32,6 +37,11 @@ ipcMain.on('setOrUpdateGroupUser', async (event, args) => {
 */
 
 ipcMain.on('setOrUpdateGroupUserAll', async (event, { groupInfo, thirdID }) => {
+    await setOrUpdateGroupUserAll({ groupInfo, thirdID });
+})
+
+export async function setOrUpdateGroupUserAll({ groupInfo, thirdID }){
+    await checkAndAddColumns(['userName','isDeputyGroupMaster','isGroupMaster']);
     groupInfo.userList.forEach((ele) => {
         const data = {
             groupId: thirdID,
@@ -39,12 +49,13 @@ ipcMain.on('setOrUpdateGroupUserAll', async (event, { groupInfo, thirdID }) => {
             userHeadUrl: ele.userHeadUrl,
             userMarkName: ele.userMarkName,
             userNick: ele.userNick,
-            // userName: ele.username,
+            userName: ele.userName,
+            isDeputyGroupMaster: ele.isDeputyGroupMaster,
+            isGroupMaster: ele.isGroupMaster,
         }
         insertOrReplaceGroupUserToTable(data)
     });
-
-})
+}
 
 
 /**
@@ -81,6 +92,5 @@ export function getGroupUserAll(data) {
         })
     })
 }
-
 
 
