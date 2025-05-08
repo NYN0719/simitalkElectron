@@ -206,13 +206,15 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
         thirdID
       );
       if (data && data.length > 0) {
-        const { userHeadUrl, userNick, userGroupNick, userMarkName, userName } =
+        const { userHeadUrl, userNick, userGroupNick, userMarkName, userName, isDeputyGroupMaster, isGroupMaster } =
           data[0];
         msgData.avatar = userHeadUrl;
         msgData.userName = userName;
         msgData.markName = userMarkName;
         msgData.nickName = userMarkName || userGroupNick || userNick;
         msgData.userNick = userNick;
+        msgData.isDeputyGroupMaster = isDeputyGroupMaster;
+        msgData.isGroupMaster = isGroupMaster;
         if (!userMarkName) {
           // 如果群组用户没有设置备注，则使用好友备注
           const friendList = store.get(`fiendList`);
