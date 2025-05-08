@@ -4,19 +4,21 @@
     <div
       class="content-file"
       v-if="chatItem.msgBelong === 1"
-      @click="chatItem.percentage < 100 ? continueFile(chatItem.isUpload, chatItem.percentage) : null"
-      :style="{cursor:'pointer'}"
+      @click="
+        chatItem.percentage < 100
+          ? continueFile(chatItem.isUpload, chatItem.percentage)
+          : null
+      "
+      :style="{ cursor: 'pointer' }"
     >
       <div class="img-filetype">
-        <img
-          v-if="fileTypeIcon"
-          :src="fileTypeIcon"
-          alt=""
-        />
+        <img v-if="fileTypeIcon" :src="fileTypeIcon" alt="" />
 
         <div
           class="percentage-box"
-          v-if="Number(chatItem.fileState) === 0 || Number(chatItem.fileState) === 2"
+          v-if="
+            Number(chatItem.fileState) === 0 || Number(chatItem.fileState) === 2
+          "
         >
           <el-progress
             type="circle"
@@ -30,7 +32,10 @@
               <div class="icon-container">
                 <img
                   src="@/assets/images/upload.png"
-                  v-if="(chatItem.fileState == 0 && percentage == 0) || (chatItem.fileState == 2 && !fileLoading)"
+                  v-if="
+                    (chatItem.fileState == 0 && percentage == 0) ||
+                    (chatItem.fileState == 2 && !fileLoading)
+                  "
                   alt=""
                   style="width: 15px; height: 15px"
                   :class="{ rotated: !chatItem.isUpload }"
@@ -38,12 +43,16 @@
                 />
                 <img
                   src="@/assets/images/pause.png"
-                  v-if="chatItem.fileState == 0 && percentage > 0 && !fileLoading"
+                  v-if="
+                    chatItem.fileState == 0 && percentage > 0 && !fileLoading
+                  "
                   alt=""
                   style="width: 15px; height: 15px"
                   @click.stop="pauseFile(chatItem.isUpload)"
                 />
-                <el-icon v-if="fileLoading && percentage > 0" size="20"><Loading /></el-icon>
+                <el-icon v-if="fileLoading && percentage > 0" size="20"
+                  ><Loading
+                /></el-icon>
               </div>
             </template>
           </el-progress>
@@ -61,7 +70,7 @@
         </p>
       </div>
     </div>
-    
+
     <!-- 别人发送的文件消息 -->
     <div
       class="content-file"
@@ -70,15 +79,13 @@
       @click="downloadFileFun()"
     >
       <div class="img-filetype">
-        <img
-          v-if="fileTypeIcon"
-          :src="fileTypeIcon"
-          alt=""
-        />
+        <img v-if="fileTypeIcon" :src="fileTypeIcon" alt="" />
 
         <div
           class="percentage-box"
-          v-if="Number(chatItem.fileState) === 0 || Number(chatItem.fileState) === 2"
+          v-if="
+            Number(chatItem.fileState) === 0 || Number(chatItem.fileState) === 2
+          "
         >
           <el-progress
             type="circle"
@@ -95,7 +102,10 @@
               >
                 <img
                   src="@/assets/images/upload.png"
-                  v-if="(chatItem.fileState == 0 && percentage == 0) || (chatItem.fileState == 2 && !fileLoading)"
+                  v-if="
+                    (chatItem.fileState == 0 && percentage == 0) ||
+                    (chatItem.fileState == 2 && !fileLoading)
+                  "
                   alt=""
                   style="width: 15px; height: 15px"
                   :class="{ rotated: !chatItem.isUpload }"
@@ -104,16 +114,23 @@
                 <img
                   src="@/assets/images/pause.png"
                   alt=""
-                  v-if="chatItem.fileState == 0 && percentage > 0 && !fileLoading"
+                  v-if="
+                    chatItem.fileState == 0 && percentage > 0 && !fileLoading
+                  "
                   style="width: 15px; height: 15px"
                   @click.stop="pauseFile(chatItem.isUpload)"
                 />
-                <el-icon v-if="fileLoading && percentage > 0" size="20"><Loading /></el-icon>
+                <el-icon v-if="fileLoading && percentage > 0" size="20"
+                  ><Loading
+                /></el-icon>
               </div>
               <div class="icon-container" v-else>
                 <img
                   src="@/assets/images/upload.png"
-                  v-if="(chatItem.fileState == 0 && percentage == 0) || chatItem.fileState == 2"
+                  v-if="
+                    (chatItem.fileState == 0 && percentage == 0) ||
+                    chatItem.fileState == 2
+                  "
                   alt=""
                   style="width: 15px; height: 15px"
                   class="rotated"
@@ -126,7 +143,9 @@
                   style="width: 15px; height: 15px"
                   @click.stop="pauseFileSync(chatItem)"
                 />
-                <el-icon v-if="fileLoading && percentage > 0" size="20"><Loading /></el-icon>
+                <el-icon v-if="fileLoading && percentage > 0" size="20"
+                  ><Loading
+                /></el-icon>
               </div>
             </template>
           </el-progress>
@@ -158,12 +177,12 @@ import { PROGRESS_COLORS } from "@/constants";
 const props = defineProps({
   chatItem: {
     type: Object,
-    required: true
+    required: true,
   },
   nowSession: {
     type: Object,
-    required: true
-  }
+    required: true,
+  },
 });
 
 const { nowSession } = useNowSession();
@@ -174,13 +193,13 @@ const isDownloading = ref(false);
 
 // 文件类型图标列表
 const fileTypeImages = {
-  0: new URL('@/assets/images/filetype/filetype_0.png', import.meta.url).href,
-  1: new URL('@/assets/images/filetype/filetype_1.png', import.meta.url).href,
-  2: new URL('@/assets/images/filetype/filetype_2.png', import.meta.url).href,
-  3: new URL('@/assets/images/filetype/filetype_3.png', import.meta.url).href,
-  4: new URL('@/assets/images/filetype/filetype_4.png', import.meta.url).href,
-  5: new URL('@/assets/images/filetype/filetype_5.png', import.meta.url).href,
-  6: new URL('@/assets/images/filetype/filetype_6.png', import.meta.url).href,
+  0: new URL("@/assets/images/filetype/filetype_0.png", import.meta.url).href,
+  1: new URL("@/assets/images/filetype/filetype_1.png", import.meta.url).href,
+  2: new URL("@/assets/images/filetype/filetype_2.png", import.meta.url).href,
+  3: new URL("@/assets/images/filetype/filetype_3.png", import.meta.url).href,
+  4: new URL("@/assets/images/filetype/filetype_4.png", import.meta.url).href,
+  5: new URL("@/assets/images/filetype/filetype_5.png", import.meta.url).href,
+  6: new URL("@/assets/images/filetype/filetype_6.png", import.meta.url).href,
 };
 
 // 添加文件类型图标计算属性
@@ -350,6 +369,12 @@ const continueFileSync = (item) => {
   align-items: flex-start;
   justify-content: space-between;
   z-index: 1;
+  width: calc(100% + 28px);
+  min-width: 200px;
+  padding: 12px;
+  box-sizing: border-box;
+  background-color: #fff;
+  margin: -14px;
 
   .content-file-info {
     display: flex;
