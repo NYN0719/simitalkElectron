@@ -295,7 +295,7 @@ ipcMain.on('Offline', Offline)
 ipcMain.on('get-session-list', () => {
   notifyRendererSession()
 })
-ipcMain.once('initSensitiveWords', async () => {
+ipcMain.on('initSensitiveWords', async () => {
     // 初始化敏感词数据库
     try {
       console.log('正在初始化敏感词数据库...');
