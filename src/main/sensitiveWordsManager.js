@@ -49,20 +49,20 @@ class SensitiveWordsManager {
     if (this.regexCache.has(word)) {
       return this.regexCache.get(word);
     }
-    
+
     try {
       // 安全地构建正则表达式
       // 不再拆分字符，而是使用一个简单的非字母字符匹配模式
       const escapedChars = [];
       for (let i = 0; i < word.length; i++) {
         // 转义每个字符
-        const char = word[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const char = word[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         escapedChars.push(char);
       }
-      
+
       // 构建允许非字母字符之间的模式
-      const pattern = escapedChars.join('[^a-zA-Z]*');
-      const regex = new RegExp(pattern, 'i');
+      const pattern = escapedChars.join("[^a-zA-Z]*");
+      const regex = new RegExp(pattern, "i");
       this.regexCache.set(word, regex);
       return regex;
     } catch (error) {
@@ -328,27 +328,45 @@ class SensitiveWordsManager {
     try {
       const msgContent = JSON.parse(msg.msgContent);
       const text = msgContent.text ?? "";
-      let msgRiskInfo = defaultMsgRiskInfo;
+      let finalMsgRiskInfo = defaultMsgRiskInfo;
       let msgRiskInfoJson = JSON.parse(this.checkText(text, chartType));
+      let quoteDataMsgRiskInfoJson = {};
+   
       // 如果有风险，则返回消息的风险信息
       if (msgRiskInfoJson.isRisk) {
-        return JSON.stringify(msgRiskInfoJson);
+        let match = msgRiskInfoJson.matches[0];
+        // 政治类的风险，优先级最高，直接返回
+        if (match.typeId === 6) {
+          return JSON.stringify(msgRiskInfoJson);
+        }
+        finalMsgRiskInfo = msgContent.quoteData?.msgRiskInfo;
       }
       // 如果引用消息有风险，则返回引用消息的风险信息
       if (msgContent.quoteData?.msgRiskInfo) {
-        return msgContent.quoteData.msgRiskInfo;
+        quoteDataMsgRiskInfoJson = JSON.parse(msgContent.quoteData.msgRiskInfo);
+        let match = quoteDataMsgRiskInfoJson.matches[0];
+        // 引用的是政治类的风险,优先返回
+        if (match.typeId === 6) {
+          return msgContent.quoteData.msgRiskInfo;
+        }
+        // 当前消息和引用都有，优先当前消息
+        finalMsgRiskInfo = msgRiskInfoJson.isRisk
+          ? JSON.stringify(msgRiskInfoJson)
+          : msgContent.quoteData?.msgRiskInfo;
+        return finalMsgRiskInfo;
       } else {
         // 引用消息类型为文本,目前只支持文本
         if (msgContent.quoteData?.messageType == MESSAGETYPE.TEXT) {
-          msgRiskInfo = this.checkText(
+          let checkRiskInfo = this.checkText(
             msgContent.quoteData?.text ?? "",
             chartType
           );
-          return msgRiskInfo;
-        } else {
-          return defaultMsgRiskInfo;
+          if (JSON.parse(checkRiskInfo).isRisk) {
+            finalMsgRiskInfo = checkRiskInfo;
+          }
         }
       }
+      return finalMsgRiskInfo;
     } catch (error) {
       console.error("检查引用消息失败:", error);
       return defaultMsgRiskInfo;
