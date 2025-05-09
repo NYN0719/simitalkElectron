@@ -35,7 +35,7 @@ async function setSession(item, length) {
     }
 
     // 如果会话中的时间晚于新消息时间，则不更新会话
-    if (sessionObj.sessionTime > (newItem.msgTime || arguments[1] || new Date().getTime())) {
+    if (sessionObj.sessionTime >= (newItem.msgTime || arguments[1] || new Date().getTime())) {
       return false
     }
     // 更新会话图片、名称、内容、时间和未读数

@@ -12,8 +12,6 @@
 const { ipcRenderer } = window.electron;
 import { useChatStore } from "@/store/pinia";
 
-
-
 /**
  * 
  * @returns 获取单聊聊天记录 promise 
@@ -53,38 +51,42 @@ export function insertChatSync(data) {
 
 
 
-export function getHistoryChat(data, timeout = 300) { // 默认超时时间为500毫秒
+export function getHistoryChat(data, timeout = 300) { // 默认超时时间为300毫秒
     return new Promise((resolve, reject) => {
-        // 先调用 invoke
+        let listener = null;
+        let timeoutId = null;
+        
+        // 创建一个清理函数，确保在所有情况下都会移除监听器和清除超时
+        const cleanup = () => {
+            if (listener) {
+                ipcRenderer.removeListener('getHistoryChatResult', listener);
+                listener = null;
+            }
+            if (timeoutId) {
+                clearTimeout(timeoutId);
+                timeoutId = null;
+            }
+        };
+        
+        // 创建监听器
+        listener = (event, result) => {
+            cleanup();
+            resolve(result);
+        };
+        
+        // 添加事件监听器
+        ipcRenderer.on('getHistoryChatResult', listener);
+        
+        // 设置超时处理
+        timeoutId = setTimeout(() => {
+            cleanup();
+            reject(new Error('Request timed out'));
+        }, timeout);
+        
+        // 调用invoke
         ipcRenderer.invoke("getHistoryChat", data)
-            .then(() => {
-                // 监听结果
-                const listener = (event, result) => {
-                    // 处理结果并解析 Promise
-                    resolve(result);
-                    // 移除事件监听器
-                    ipcRenderer.removeListener('getHistoryChatResult', listener);
-                };
-                // 添加事件监听器
-                ipcRenderer.on('getHistoryChatResult', listener);
-
-                // 设置超时处理
-                const timeoutId = setTimeout(() => {
-                    // 移除事件监听器
-                    ipcRenderer.removeListener('getHistoryChatResult', listener);
-                    // 触发超时
-                    reject(new Error('Request timed out'));
-                }, timeout);
-
-                // 在成功接收到结果后清除超时
-                const originalResolve = resolve;
-                resolve = (result) => {
-                    clearTimeout(timeoutId); // 清除超时
-                    originalResolve(result); // 调用原始的 resolve
-                };
-            })
             .catch((error) => {
-                // 处理 invoke 的错误
+                cleanup();
                 reject(error);
             });
     });
