@@ -111,24 +111,17 @@ const showSessionMenu = (event, item) => {
   contextPosition.value = {x:event.pageX,y:event.pageY};
 };
 
-const searchText = ref(""); // 搜索
 // 过滤左侧消息列表
 const filterSession = computed(() => {
   // 过滤会话
   return sessionList.value.filter((item) => {
     return !item.isTop && item.sessionName
-      ?.toLowerCase()
-      .includes(searchText.value.toLowerCase())
-      
   });
-  
+
 });
 const topSessionList = computed(()=>{
   return sessionList.value.filter((item) => {
     return !!item.isTop && item.sessionName
-      ?.toLowerCase()
-      .includes(searchText.value.toLowerCase())
-      
   });
 })
 
@@ -166,40 +159,10 @@ onMounted(async () => {
 onUnmounted(() => {
   window.electron.ipcRenderer.removeAllListeners("scrollToSession");
 });
-const filterSessionList = computed(()=>{
-  return sessionList.value.filter(item=>{
-    return item.sessionName?.toLowerCase().includes(searchText.value.toLowerCase())
-  })
-})
+
 </script>
 <template>
-  <div class="sidebar-top">
-    <el-input
-      v-model="searchText"
-      class="sidebar-top-search"
-      placeholder="搜索"
-    >
-      <template #prefix>
-        <el-icon class="el-input__icon"><search /></el-icon>
-      </template>
-    </el-input>
-  </div>
 
-  <template v-if="searchText">
-    <ul class="session-list ">
-      <SessionListItem
-        v-for="item in filterSessionList"
-        :key="item.ID"
-        :item="item"
-        :nowSession="nowSession"
-        :sessionCallIds="sessionCallIds"
-      :showSessionMenu="showSessionMenu"
-      :selectSession="selectSession"
-      type="unReadList"
-    />
-    </ul>
-  </template>
-  <template v-else>
   <ul class="session-list topList">
     <SessionListItem
       v-for="item in topSessionUnReadList"
@@ -247,7 +210,6 @@ const filterSessionList = computed(()=>{
       type="normalList"
     />
   </ul>
-  </template>
   <playvoice></playvoice>
   <SessionMenu 
     v-if="!!contextItem" 
@@ -377,26 +339,5 @@ const filterSessionList = computed(()=>{
     border-top: 1px solid #E0E0E0;
   &>div{display: flex; gap: 15px; align-items: center; color: #737373; }
 }
-.sidebar-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 15px;
-  box-sizing: border-box;
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: #fff;
-  .el-icon-menu {
-    width: 1.5em;
-    height: 1.5em;
-    cursor: pointer;
-  }
-}
-:deep(.el-input__wrapper) {
-  background: #eaeaea !important;
-  border-radius: 6px !important;
-  outline: none !important;
-}
+
 </style>

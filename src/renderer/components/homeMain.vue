@@ -3,6 +3,7 @@ import { ref, computed, watch } from "vue";
 import { useAsyncData } from "@/api";
 import { getUserInfo, getState, setState } from "@/store";
 import { Search } from "@element-plus/icons-vue";
+import search from "@/components/search.vue";
 import sessionList from "@/components/sessionList.vue";
 import createChatList from "@/components/createChatList.vue"; // 私聊点击加号创建群聊
 import reportItem from "@/components/reportItem.vue"; // 举报
@@ -746,6 +747,7 @@ const clearUnderNum = () => {
 <template>
   <div class="homemain" @click="clearUnderNum">
     <div class="sidebar" :style="{ width: `${sidebarWidth}px` }">
+      <search />
       <sessionList @getList="sessionGG(nowSession)" />
     </div>
     <div
