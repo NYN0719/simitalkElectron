@@ -29,6 +29,7 @@ import { getHistoryMessageList } from "../socket/index";
 import { myWindow } from "../index";
 import { useAsyncData } from "../http/index";
 import { insertOrReplaceGroupUserToTable } from "../SQLite/groupUserManager";
+import SensitiveWordsManager from '../sensitiveWordsManager'
 
 // 处理获取最近消息的请求
 ipcMain.handle("getRecentHistoryChat", async (event, { limit = 50 }) => {
@@ -127,6 +128,11 @@ ipcMain.on("delete-chat-from-table", async (event, args) => {
     }
   }
 });
+
+ipcMain.handle('sensitiveWordsCheck',(event,args)=>{
+  const msgRiskInfo = SensitiveWordsManager.checkMsg(args)
+  return msgRiskInfo
+})
 
 export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
   const { msgType } = msgData;

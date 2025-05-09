@@ -133,11 +133,9 @@ class SensitiveWordsManager {
           if (err) {
             console.error("Failed to create/open database:", err.message);
             reject(err);
-            resolve(sensitiveWords);
           } else {
             // 设置繁忙超时
             db.configure("busyTimeout", 5000);
-            resolve(db);
           }
         }
       );
@@ -201,7 +199,7 @@ class SensitiveWordsManager {
    * @param {Object} msg 消息对象
    * @returns {Promise<Object>} 检查结果
    */
-  async checkMsg(msg, chartType = "user") {
+   checkMsg(msg, chartType = "user") {
     const { msgContent, text, msgType, messageType, senderID } = msg;
     // 获取白名单
     const whiteList = store.get("state.whiteList");
@@ -328,7 +326,7 @@ class SensitiveWordsManager {
     }
   }
   // 检查引用消息
-  async checkQuote(msg, chartType = "user") {
+   checkQuote(msg, chartType = "user") {
     try {
       const msgContent = JSON.parse(msg.msgContent);
       const text = msgContent.text ?? "";
@@ -376,7 +374,7 @@ class SensitiveWordsManager {
   }
 
   // 检查合并转发消息
-  async checkForward(msg, chartType) {
+   checkForward(msg, chartType) {
     try {
       const msgContent = JSON.parse(msg.msgContent);
       console.log("msgContent", msgContent);
@@ -403,7 +401,7 @@ class SensitiveWordsManager {
           // if (!msgRiskInfoJson.isRisk) {
           //   if (item.quoteData) {
           //     const quoteData = JSON.parse(item.quoteData);
-          //     const quoteDataMsgRiskInfo = await this.checkMsg(
+          //     const quoteDataMsgRiskInfo = this.checkMsg(
           //       quoteData,
           //       chartType
           //     );

@@ -3,7 +3,7 @@ import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { getChat, getGroupChat, getHistoryChat } from "@/common/utils/ipcRender/ipcRenderChat";
 import eventBus from "@/common/utils/eventBus";
-
+const { ipcRenderer } = window.electron
 
 export const useChatStore = defineStore('SimiTalk', () => {
   const sessionStateSet = ref(new Set());
@@ -181,7 +181,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     }
   }
 
-  function updateDataChat(data) {
+  async function updateDataChat(data) {
     const { thirdID, clientMsgID, ...otherData } = data;
     if (nowSession.value.thirdID === thirdID) {
       let updated = false;
@@ -191,6 +191,19 @@ export const useChatStore = defineStore('SimiTalk', () => {
           if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
             if (data.msgType === 9) {
               Object.assign(item, { qutamsg: "该消息可能被删除或撤回" });
+              // 撤回时重新检查风险词
+              try {
+                const itemToCheck = {
+                  msgType: item.msgType, 
+                  msgContent: item.msgContent || '',
+                  text: item.text || '',
+                  messageType: item.messageType,
+                  senderID: item.senderID || ''
+                };
+                item.msgRiskInfo = ipcRenderer.invoke("sensitiveWordsCheck", itemToCheck);
+              } catch (error) {
+                console.error('敏感词检查失败:', error);
+              }
             } else {
               Object.assign(item.quotedMsgInfo, otherData);
             }
