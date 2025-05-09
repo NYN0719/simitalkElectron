@@ -20,14 +20,18 @@ const defaultMsgRiskInfo = JSON.stringify({
 });
 
 const earlywarningKeywordToMsgRiskInfo = (earlywarningKeyword) => {
-  const warningWordConfig = store.get("state.warningWordConfig");
-  const json = JSON.parse(earlywarningKeyword);
-  const res = {
-    isRisk: true,
-    warningText: warningWordConfig[json.typeId]?.zh_CN,
-    matches: [json],
-  };
-  return JSON.stringify(res);
+  try {
+    const warningWordConfig = store.get("state.warningWordConfig");
+    const json = JSON.parse(earlywarningKeyword);
+    const res = {
+      isRisk: true,
+      warningText: warningWordConfig[json.typeId]?.zh_CN,
+      matches: [json],
+    };
+    return JSON.stringify(res);
+  } catch (error) {
+    return defaultMsgRiskInfo;
+  }
 };
 /**
  * 敏感词管理类
@@ -331,7 +335,7 @@ class SensitiveWordsManager {
       let finalMsgRiskInfo = defaultMsgRiskInfo;
       let msgRiskInfoJson = JSON.parse(this.checkText(text, chartType));
       let quoteDataMsgRiskInfoJson = {};
-   
+
       // 如果有风险，则返回消息的风险信息
       if (msgRiskInfoJson.isRisk) {
         let match = msgRiskInfoJson.matches[0];
@@ -339,33 +343,31 @@ class SensitiveWordsManager {
         if (match.typeId === 6) {
           return JSON.stringify(msgRiskInfoJson);
         }
-        finalMsgRiskInfo = msgContent.quoteData?.msgRiskInfo;
+        finalMsgRiskInfo = JSON.stringify(msgRiskInfoJson);
       }
       // 如果引用消息有风险，则返回引用消息的风险信息
-      if (msgContent.quoteData?.msgRiskInfo) {
-        quoteDataMsgRiskInfoJson = JSON.parse(msgContent.quoteData.msgRiskInfo);
-        let match = quoteDataMsgRiskInfoJson.matches[0];
+      // 引用消息类型为文本,目前只支持文本
+      if (msgContent?.quoteData?.messageType == MESSAGETYPE.TEXT) {
+        let quoteRiskInfo = this.checkText(
+          msgContent.quoteData?.text ?? "",
+          chartType
+        );
+
+        quoteDataMsgRiskInfoJson = JSON.parse(quoteRiskInfo);
+        let match = quoteDataMsgRiskInfoJson.isRisk
+          ? quoteDataMsgRiskInfoJson.matches[0]
+          : {};
         // 引用的是政治类的风险,优先返回
         if (match.typeId === 6) {
-          return msgContent.quoteData.msgRiskInfo;
+          return quoteRiskInfo;
         }
         // 当前消息和引用都有，优先当前消息
         finalMsgRiskInfo = msgRiskInfoJson.isRisk
           ? JSON.stringify(msgRiskInfoJson)
-          : msgContent.quoteData?.msgRiskInfo;
+          : quoteRiskInfo;
         return finalMsgRiskInfo;
-      } else {
-        // 引用消息类型为文本,目前只支持文本
-        if (msgContent.quoteData?.messageType == MESSAGETYPE.TEXT) {
-          let checkRiskInfo = this.checkText(
-            msgContent.quoteData?.text ?? "",
-            chartType
-          );
-          if (JSON.parse(checkRiskInfo).isRisk) {
-            finalMsgRiskInfo = checkRiskInfo;
-          }
-        }
       }
+
       return finalMsgRiskInfo;
     } catch (error) {
       console.error("检查引用消息失败:", error);
@@ -385,6 +387,13 @@ class SensitiveWordsManager {
             item.msgRiskInfo = earlywarningKeywordToMsgRiskInfo(
               item.earlywarningKeyword
             );
+          } else if (item.quoteData) {
+            const quoteDataJson = JSON.parse(item.quoteData);
+            let earlywarningKeyword = quoteDataJson?.earlywarningKeyword
+              ? quoteDataJson.earlywarningKeyword
+              : "";
+            item.msgRiskInfo =
+              earlywarningKeywordToMsgRiskInfo(earlywarningKeyword);
           }
           // 自己检查
           // const msgRiskInfo = this.checkText(item.text, chartType);
