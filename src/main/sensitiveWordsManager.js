@@ -257,15 +257,13 @@ class SensitiveWordsManager {
             const match = regex.exec(lowerText);
             if (match) {
               const matchedText = match[0];
-              if (!/[a-zA-Z]/.test(matchedText)) {
-                matches.push({
-                  word: word,
-                  matchedText: matchedText,
-                  typeId: wordItem.typeId,
-                  typeName: wordItem.typeName,
-                  warnLevel: wordItem.warnLevel,
-                });
-              }
+              matches.push({
+                word: word,
+                matchedText: matchedText,
+                typeId: wordItem.typeId,
+                typeName: wordItem.typeName,
+                warnLevel: wordItem.warnLevel,
+              });
             }
           }
         } catch (itemError) {
