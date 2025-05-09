@@ -282,7 +282,7 @@ export async function updateDataChat({ thirdID, ...msgData }) {
 }
 
 export function getHistoryChatResult() {
-  myWindow.webContents.send(`getHistoryChatResult`);
+  myWindow.webContents.send(`getHistoryChatResult`, {});
 }
 
 export function getAllHistoryChatResult() {
