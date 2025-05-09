@@ -50,6 +50,9 @@ export const useChatStore = defineStore('SimiTalk', () => {
   const versionInfo = ref({
     show:false,
   });
+
+  const multiSelect = ref(false); // 多选
+  const multiSelectMessages = ref([]); // 多选列表
   // Getters
   const unreadNumber = computed(() => {
     return sessionList.value.reduce((acc, cur) => {
@@ -359,6 +362,12 @@ export const useChatStore = defineStore('SimiTalk', () => {
     versionInfo.value = data;
   }
 
+  function setMultiSelect(val) {
+    multiSelect.value = val;
+  }
+  function setMultiSelectMessages(val) {
+    multiSelectMessages.value = val;
+  }
   return {
     // State
     sessionStateSet,
@@ -385,6 +394,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
     unreadNumber,
     hebingMsgData,
     versionInfo,
+    multiSelect,
+    multiSelectMessages,
     // Actions
     setSessionState,
     setSessionList,
@@ -416,5 +427,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     setLastSelectedThirdID,
     setHebingMsgData,
     setVersionInfo,
+    setMultiSelect,
+    setMultiSelectMessages,
   };
 });

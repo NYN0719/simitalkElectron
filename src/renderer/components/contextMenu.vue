@@ -481,6 +481,10 @@ const addFriendSend = async () => {
     });
   }
 };
+const multiSelect = () => {
+  chatStore.setMultiSelect(true);
+  chatStore.setMultiSelectMessages([chatItemObj.value]);
+}
 </script>
 <template>
   <div class="context-menu-box" v-if="contextMenuObj.show">
@@ -506,6 +510,8 @@ const addFriendSend = async () => {
         >
           转发
         </li>
+        <!-- 多选 -->
+        <li @click="multiSelect">多选</li>
         <li @click="quote" v-if="isMenuShow || chatItemObj.msgType == 30">
           引用
         </li>

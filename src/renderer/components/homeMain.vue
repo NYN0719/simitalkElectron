@@ -17,7 +17,7 @@ import { ElMessageBox, ElMessage } from "element-plus";
 import { getFriendListAndGroupList } from "@/common/utils/init";
 import ChatWarning from "./chatWarning.vue";
 import {updateSessionStatus} from '@/api/session';
-
+import MultiSelectBar from "@/components/MultiSelectBar.vue";
 const { ipcRenderer } = window.electron;
 
 import { setOrUpdateGroupUserAll } from "@/common/utils/ipcRender/ipcRenderGroupUser";
@@ -840,10 +840,12 @@ const clearUnderNum = () => {
           <chat-list></chat-list>
         </div>
         <editor
+          v-if="!chatStore.multiSelect"
           @drop.prevent="handleDrop"
           :groupDetail="groupDetail"
           :changFileValue="changFileValue"
         ></editor>
+        <MultiSelectBar v-if="chatStore.multiSelect" />
       </div>
     </div>
     <el-drawer
