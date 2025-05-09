@@ -30,10 +30,7 @@ $axios.interceptors.response.use(
         return response
     },
     error => {
-        console.error('axios error', error)
-        if (error && error.response && error.response.status === 502) {
-            // alert('后台网络错误，请退出重试！')
-        }
+        console.error('axios error', error.message)
         return error
     }
 )

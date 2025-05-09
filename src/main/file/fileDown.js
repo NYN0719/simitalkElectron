@@ -28,7 +28,6 @@ export default class FileDownloader {
         return new Promise(async (resolve, reject) => {
             try {
                 const result = await this.getPrivateFileSignature()
-                console.log('downloadFile',result)
                 const headers = {};
                 result.headers.forEach(header => {
                     const [key, value] = Object.entries(header)[0];
