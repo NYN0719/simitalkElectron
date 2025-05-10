@@ -55,20 +55,55 @@ class SensitiveWordsManager {
     }
 
     try {
-      // 安全地构建正则表达式
-      // 不再拆分字符，而是使用一个简单的非字母字符匹配模式
-      const escapedChars = [];
-      for (let i = 0; i < word.length; i++) {
-        // 转义每个字符
-        const char = word[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        escapedChars.push(char);
+      // 检查是否为纯中文字符
+      const isChineseOnly = /^[\u4e00-\u9fa5]+$/.test(word);
+      // 检查是否为纯英文字符
+      const isEnglishOnly = /^[a-zA-Z]+$/.test(word);
+      
+      if (isChineseOnly) {
+        // 对于纯中文敏感词，直接进行精确匹配
+        // 转义特殊字符
+        const escapedWord = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regex = new RegExp(escapedWord, "i");
+        this.regexCache.set(word, regex);
+        return regex;
+      } else if (isEnglishOnly) {
+        // 对于纯英文敏感词，创建一个更灵活的正则表达式
+        // 1. 分解敏感词为单个字符
+        const chars = Array.from(word);
+        
+        // 2. 转义每个字符中的特殊字符
+        const escapedChars = chars.map(char => 
+          char.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        );
+        
+        // 3. 构建模式：允许字符之间插入非字母字符（数字、符号、空格等）
+        // 使用非贪婪匹配，避免过度匹配
+        const pattern = escapedChars.join("[^a-zA-Z]*?");
+        
+        // 4. 创建不区分大小写的正则表达式
+        const regex = new RegExp(pattern, "i");
+        this.regexCache.set(word, regex);
+        return regex;
+      } else {
+        // 对于混合敏感词，保留原有的灵活匹配逻辑
+        // 1. 分解敏感词为单个字符
+        const chars = Array.from(word);
+        
+        // 2. 转义每个字符中的特殊字符
+        const escapedChars = chars.map(char => 
+          char.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        );
+        
+        // 3. 构建模式：允许字符之间插入非字母字符（数字、符号、空格等）
+        // 使用非贪婪匹配，避免过度匹配
+        const pattern = escapedChars.join("[^a-zA-Z\\u4e00-\\u9fa5]*?");
+        
+        // 4. 创建不区分大小写的正则表达式
+        const regex = new RegExp(pattern, "i");
+        this.regexCache.set(word, regex);
+        return regex;
       }
-
-      // 构建允许非字母字符之间的模式
-      const pattern = escapedChars.join("[^a-zA-Z]*");
-      const regex = new RegExp(pattern, "i");
-      this.regexCache.set(word, regex);
-      return regex;
     } catch (error) {
       console.error("正则表达式创建失败:", error, "敏感词:", word);
       // 返回一个永远不会匹配的安全正则表达式
@@ -237,13 +272,24 @@ class SensitiveWordsManager {
       }
 
       let matches = [];
-      const lowerText = text.toLowerCase();
-
+      
+      // 预处理文本，移除一些可能用于规避检测的特殊字符
+      // 但保留原始文本用于显示
+      const normalizedText = text
+        .replace(/\s+/g, "") // 移除空白字符
+        .replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, ""); // 移除非中文、英文、数字的字符
+      
       for (const wordItem of sensitiveWords) {
         const { equalsType, word } = wordItem;
         try {
+          // 检查是否为纯中文敏感词
+          const isChineseOnly = /^[\u4e00-\u9fa5]+$/.test(word);
+          // 检查是否为纯英文敏感词
+          const isEnglishOnly = /^[a-zA-Z]+$/.test(word);
+          
           if (equalsType === 1) {
-            if (lowerText === word.toLowerCase()) {
+            // 完全匹配模式
+            if (text.toLowerCase() === word.toLowerCase()) {
               matches.push({
                 word: word,
                 matchedText: text,
@@ -251,15 +297,136 @@ class SensitiveWordsManager {
                 typeName: wordItem.typeName,
                 warnLevel: wordItem.warnLevel,
               });
+              continue;
             }
-          } else {
-            const regex = this.getRegex(word);
-            const match = regex.exec(lowerText);
-            if (match) {
-              const matchedText = match[0];
+          }
+          
+          // 中文敏感词直接检查是否包含在文本中
+          if (isChineseOnly) {
+            if (text.includes(word)) {
               matches.push({
                 word: word,
-                matchedText: matchedText,
+                matchedText: word,
+                typeId: wordItem.typeId,
+                typeName: wordItem.typeName,
+                warnLevel: wordItem.warnLevel,
+              });
+              continue;
+            }
+            
+            // 如果直接匹配失败，尝试在规范化后的文本中查找
+            if (normalizedText.includes(word)) {
+              matches.push({
+                word: word,
+                matchedText: word,
+                typeId: wordItem.typeId,
+                typeName: wordItem.typeName,
+                warnLevel: wordItem.warnLevel,
+              });
+              continue;
+            }
+          } else if (isEnglishOnly) {
+            // 对于英文敏感词，使用更灵活的匹配规则
+            // 1. 首先尝试直接匹配（区分大小写）
+            if (text.toLowerCase() === word.toLowerCase()) {
+              matches.push({
+                word: word,
+                matchedText: word,
+                typeId: wordItem.typeId,
+                typeName: wordItem.typeName,
+                warnLevel: wordItem.warnLevel,
+              });
+              continue;
+            }
+            
+            // 2. 检查文本中是否包含敏感词（不区分大小写）
+            const lowerText = text.toLowerCase();
+            const lowerWord = word.toLowerCase();
+            if (lowerText.includes(lowerWord)) {
+              matches.push({
+                word: word,
+                matchedText: word,
+                typeId: wordItem.typeId,
+                typeName: wordItem.typeName,
+                warnLevel: wordItem.warnLevel,
+              });
+              continue;
+            }
+            
+            // 3. 检查是否有特殊变体形式（如"yys"、"syy"对于"yy"）
+            // 创建一个正则表达式，允许在开头或结尾添加字母，但不允许在中间插入字母
+            const wordChars = Array.from(lowerWord);
+            
+            // 检查前缀变体（如"syy"对于"yy"）
+            for (let i = 1; i <= 2; i++) { // 最多允许2个前缀字母
+              const prefixRegex = new RegExp(`[a-zA-Z]{1,${i}}${lowerWord}`, 'i');
+              if (prefixRegex.test(lowerText)) {
+                matches.push({
+                  word: word,
+                  matchedText: word,
+                  typeId: wordItem.typeId,
+                  typeName: wordItem.typeName,
+                  warnLevel: wordItem.warnLevel,
+                });
+                continue;
+              }
+            }
+            
+            // 检查后缀变体（如"yys"对于"yy"）
+            for (let i = 1; i <= 2; i++) { // 最多允许2个后缀字母
+              const suffixRegex = new RegExp(`${lowerWord}[a-zA-Z]{1,${i}}`, 'i');
+              if (suffixRegex.test(lowerText)) {
+                matches.push({
+                  word: word,
+                  matchedText: word,
+                  typeId: wordItem.typeId,
+                  typeName: wordItem.typeName,
+                  warnLevel: wordItem.warnLevel,
+                });
+                continue;
+              }
+            }
+            
+            // 4. 然后尝试使用正则表达式进行匹配（允许字符之间有特殊字符）
+            const regex = this.getRegex(word);
+            const match = text.match(regex);
+            if (match) {
+              // 验证匹配结果，确保没有额外的字母插入在敏感词字符之间
+              const matchedText = match[0].trim();
+              // 移除所有非字母字符后，确保剩下的字母与敏感词相同
+              const lettersOnly = matchedText.replace(/[^a-zA-Z]/gi, "").toLowerCase();
+              
+              // 检查提取出的字母是否包含原始敏感词（作为一个连续序列）
+              if (lettersOnly.includes(lowerWord)) {
+                matches.push({
+                  word: word,
+                  matchedText: matchedText,
+                  typeId: wordItem.typeId,
+                  typeName: wordItem.typeName,
+                  warnLevel: wordItem.warnLevel,
+                });
+              }
+            }
+          } else {
+            // 对于混合敏感词，使用正则表达式进行更灵活的匹配
+            // 直接使用String.includes进行初步筛选
+            if (text.toLowerCase().includes(word.toLowerCase())) {
+              matches.push({
+                word: word,
+                matchedText: word,
+                typeId: wordItem.typeId,
+                typeName: wordItem.typeName,
+                warnLevel: wordItem.warnLevel,
+              });
+              continue;
+            }
+            
+            // 如果简单匹配失败，尝试使用正则表达式进行更复杂的匹配
+            const regex = this.getRegex(word);
+            if (regex.test(text)) {
+              matches.push({
+                word: word,
+                matchedText: word,
                 typeId: wordItem.typeId,
                 typeName: wordItem.typeName,
                 warnLevel: wordItem.warnLevel,
@@ -273,7 +440,7 @@ class SensitiveWordsManager {
         }
       }
 
-      // console.log("matches", matches);
+      console.log("matches", matches);
       // 根据敏感词类型id，获取敏感词配置
       const warningWordConfig = store.get("state.warningWordConfig");
       let warningText = "";
