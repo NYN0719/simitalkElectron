@@ -268,9 +268,10 @@ class SensitiveWordsManager {
     try {
       const sensitiveWords = this.sensitiveWords;
       if (!sensitiveWords || sensitiveWords.length === 0) {
+        this.initialize();
         return defaultMsgRiskInfo;
       }
-
+      console.log("sensitiveWords", sensitiveWords.length);
       let matches = [];
 
       // 预处理文本，移除一些可能用于规避检测的特殊字符
@@ -433,10 +434,17 @@ class SensitiveWordsManager {
       if (isRevoke) {
         return finalMsgRiskInfo;
       }
-
       // 如果引用消息有风险，则返回引用消息的风险信息
       // 引用消息类型为文本,目前只支持文本
       if (msgContent?.quoteData?.messageType == MESSAGETYPE.TEXT) {
+        // 从移动端来的，引用消息有风险词，优先返回
+        if (msgContent.quoteData.earlywarningKeyword) {
+          let quoteRiskInfo = earlywarningKeywordToMsgRiskInfo(
+            msgContent.quoteData.earlywarningKeyword
+          );
+          return quoteRiskInfo;
+        }
+        // 从pc端来的，引用消息没有风险词，则检查引用消息
         let quoteRiskInfo = this.checkText(
           msgContent.quoteData?.text ?? "",
           chartType
