@@ -7,7 +7,7 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 import { MESSAGETYPE } from "./constant";
-
+import { aesDecrypt } from "./utils";
 import sqlite from "sqlite3";
 import { resolve as pathResolve } from "path";
 const sqlite3 = sqlite.verbose();
@@ -248,7 +248,11 @@ class SensitiveWordsManager {
     let msgContentValue = msgContent !== undefined ? msgContent : text;
     switch (msgTypeValue) {
       case MESSAGETYPE.TEXT:
-        return this.checkText(msgContentValue, chartType, this.isCurrentSenderInWhiteList);
+        return this.checkText(
+          msgContentValue,
+          chartType,
+          this.isCurrentSenderInWhiteList
+        );
       case MESSAGETYPE.QUOTE:
         return this.checkQuote(msg, chartType);
       case MESSAGETYPE.FORWARD:
@@ -393,8 +397,7 @@ class SensitiveWordsManager {
         if (chartType == "group") {
           // 发送人是白名单用户，或者群管理员是白名单用户，则只进行政治敏感词检查
           if (
-            (isCurrentGroupManagerInWhiteList ||
-              this.isCurrentSenderInWhiteList) &&
+            (isCurrentGroupManagerInWhiteList || isMsgSenderInWhiteList) &&
             !isPolitical
           ) {
             return defaultMsgRiskInfo;
@@ -438,7 +441,6 @@ class SensitiveWordsManager {
       if (isRevoke) {
         return finalMsgRiskInfo;
       }
-      console.log("2222", msgContent);
       const quoteUser = msgContent.quoteData.user;
       const whiteList = store.get("state.whiteList");
 
@@ -446,7 +448,6 @@ class SensitiveWordsManager {
       // 如果引用消息有风险，则返回引用消息的风险信息
       // 引用消息类型为文本,目前只支持文本
       if (msgContent?.quoteData?.messageType == MESSAGETYPE.TEXT) {
-        
         // 从移动端来的，引用消息有风险词，优先返回
         if (msgContent.quoteData.earlywarningKeyword) {
           let quoteRiskInfo = earlywarningKeywordToMsgRiskInfo(
@@ -455,8 +456,19 @@ class SensitiveWordsManager {
           return quoteRiskInfo;
         }
         // 从pc端来的，引用消息没有风险词，则检查引用消息
+        let quoteContent = "";
+        // 解密，别人发的，接受的消息，搞不懂为啥会加密
+        if (Array.isArray(msgContent.quoteData?.text)) {
+          quoteContent = aesDecrypt(
+            msg.clientMsgID,
+            msgContent.quoteData?.text[0]
+          );
+        } else {
+          //自己发送的
+          quoteContent = msgContent.quoteData?.text;
+        }
         let quoteRiskInfo = this.checkText(
-          msgContent.quoteData?.text ?? "",
+          quoteContent,
           chartType,
           isQuoteUserInWhiteList
         );
