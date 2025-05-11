@@ -46,6 +46,7 @@ class SensitiveWordsManager {
     this.isCurrentSenderInWhiteList = false;
     // 添加正则表达式缓存
     this.regexCache = new Map();
+    this.currentMsg = {};
   }
 
   // 获取或创建正则表达式
@@ -235,6 +236,7 @@ class SensitiveWordsManager {
    * @returns {Promise<Object>} 检查结果
    */
   checkMsg(msg, chartType = "user") {
+    this.currentMsg = msg;
     const { msgContent, text, msgType, messageType, senderID } = msg;
     // 获取白名单
     const whiteList = store.get("state.whiteList");
@@ -246,7 +248,7 @@ class SensitiveWordsManager {
     let msgContentValue = msgContent !== undefined ? msgContent : text;
     switch (msgTypeValue) {
       case MESSAGETYPE.TEXT:
-        return this.checkText(msgContentValue, chartType);
+        return this.checkText(msgContentValue, chartType, this.isCurrentSenderInWhiteList);
       case MESSAGETYPE.QUOTE:
         return this.checkQuote(msg, chartType);
       case MESSAGETYPE.FORWARD:
@@ -261,7 +263,7 @@ class SensitiveWordsManager {
    * @returns {Array|null} 匹配到的敏感词信息数组，如果没有匹配则返回null
    */
   // 风险词：转账，转@账，转1张，转 账，下方都会出现提示，转sss账不会出现提示 ，中间出现特殊字符或者数字也要匹配，出现字母不匹配
-  checkText(text, chartType = "user") {
+  checkText(text, chartType = "user", isMsgSenderInWhiteList = false) {
     if (!text || typeof text !== "string") {
       return defaultMsgRiskInfo;
     }
@@ -379,8 +381,8 @@ class SensitiveWordsManager {
         }
 
         if (chartType == "user") {
-          // 用户私聊，发送人或者好友是白名单用户，只进行政治敏感词检查
-          if (this.isCurrentSenderInWhiteList && !isPolitical) {
+          // 用户私聊，发送人是白名单用户，只进行政治敏感词检查
+          if (isMsgSenderInWhiteList && !isPolitical) {
             return defaultMsgRiskInfo;
           }
         }
@@ -418,7 +420,9 @@ class SensitiveWordsManager {
       const msgContent = JSON.parse(msg.msgContent);
       const text = msgContent.text ?? "";
       let finalMsgRiskInfo = defaultMsgRiskInfo;
-      let msgRiskInfoJson = JSON.parse(this.checkText(text, chartType));
+      let msgRiskInfoJson = JSON.parse(
+        this.checkText(text, chartType, this.isCurrentSenderInWhiteList)
+      );
       let quoteDataMsgRiskInfoJson = {};
 
       // 如果有风险，则返回消息的风险信息
@@ -434,9 +438,15 @@ class SensitiveWordsManager {
       if (isRevoke) {
         return finalMsgRiskInfo;
       }
+      console.log("2222", msgContent);
+      const quoteUser = msgContent.quoteData.user;
+      const whiteList = store.get("state.whiteList");
+
+      let isQuoteUserInWhiteList = whiteList.includes(quoteUser._id);
       // 如果引用消息有风险，则返回引用消息的风险信息
       // 引用消息类型为文本,目前只支持文本
       if (msgContent?.quoteData?.messageType == MESSAGETYPE.TEXT) {
+        
         // 从移动端来的，引用消息有风险词，优先返回
         if (msgContent.quoteData.earlywarningKeyword) {
           let quoteRiskInfo = earlywarningKeywordToMsgRiskInfo(
@@ -447,7 +457,8 @@ class SensitiveWordsManager {
         // 从pc端来的，引用消息没有风险词，则检查引用消息
         let quoteRiskInfo = this.checkText(
           msgContent.quoteData?.text ?? "",
-          chartType
+          chartType,
+          isQuoteUserInWhiteList
         );
 
         quoteDataMsgRiskInfoJson = JSON.parse(quoteRiskInfo);
@@ -493,7 +504,7 @@ class SensitiveWordsManager {
               earlywarningKeywordToMsgRiskInfo(earlywarningKeyword);
           }
           // 自己检查
-          // const msgRiskInfo = this.checkText(item.text, chartType);
+          // const msgRiskInfo = this.checkText(item.text, chartType,this.isCurrentSenderInWhiteList);
           // const msgRiskInfoJson = JSON.parse(msgRiskInfo);
           // item.msgRiskInfo = msgRiskInfo;
           // // 如果文本没有风险，则检查引用消息
