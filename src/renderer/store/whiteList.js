@@ -7,9 +7,18 @@ import { getState, setStateSync } from "@/store";
 export const useWhiteListStore = defineStore("whiteList", () => {
   const whiteList = ref([]);
   const initWhiteList = async () => {
-    const { content } = await useAsyncData("getWhiteList", {});
-    whiteList.value = content.data;
-    setStateSync(content.data, "state.whiteList");
+    let whiteListData = [];
+    try {
+      const { content } = await useAsyncData("getWhiteList", {});
+      console.log("content", content);
+      whiteListData = content?.data||[];
+      whiteList.value = whiteListData;
+    } catch (error) {
+      console.error("initWhiteList", error);
+    } finally {
+      whiteList.value = whiteListData;
+      setStateSync(whiteListData, "state.whiteList");
+    }
   };
 
   const groupUserPromptConfigData = ref({});
