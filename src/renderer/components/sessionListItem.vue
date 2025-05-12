@@ -11,7 +11,7 @@
     :data-session-id="item.thirdID"
   >
     <div class="img-head">
-      <SessionAvatar :src="item.sessionPic" />
+      <SessionAvatar :sessionItem="item" />
       <i
         class="session-list-info-unread"
         v-if="item.unreadNum !== 0 && item.disturbSetting != 1"

@@ -1,5 +1,7 @@
-import { contextBridge, ipcRenderer, clipboard, nativeImage } from 'electron'
+import { contextBridge, ipcRenderer, clipboard, nativeImage,app } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
+import path from "path";
+import fs from 'fs';
 // Custom APIs for renderer
 // 自定义的主进程方法API
 const api = {
@@ -76,6 +78,15 @@ const api = {
   copyFileToDownloads: (filePath) => ipcRenderer.invoke('copy-file-to-downloads', filePath),
   // 获取文件信息
   checkFileExists:(filePath) => ipcRenderer.invoke('check-file-exists', filePath),
+  getAvatarPath(name,url) {
+    const userDataPath = ipcRenderer.sendSync('getUserDataPath');
+    const avatarPath = path.join(userDataPath, 'avatars',`${name}.jpg`);
+    if(!fs.existsSync(avatarPath)){
+      ipcRenderer.send('downloadUserAvatar',{url,name});
+      return null;
+    }
+    return path.join(userDataPath, 'avatars',`${name}.jpg`);
+  }
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

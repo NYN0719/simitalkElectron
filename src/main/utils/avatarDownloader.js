@@ -1,0 +1,44 @@
+import fs from "fs";
+import {app} from "electron";
+import path from "path";
+import axios from "axios";
+import {notifyRenderer} from "../ipcMain/ipcMainEvents";
+
+export default class AvatarDownloader {
+    downloadList = new Map();
+    isDownloading = false;
+    path = path.join(app.getPath('userData'), 'avatars')
+
+    constructor() {
+        if (!fs.existsSync(this.path)) {
+            fs.mkdirSync(this.path, {recursive: true});
+        }
+    }
+
+    push(url, name) {
+        this.downloadList.set(name, url);
+        console.log(name)
+        this.download();
+    }
+
+    complete(name){
+        notifyRenderer('avatar-downloaded', name)
+    }
+
+    async download() {
+        if (this.isDownloading) return;
+        this.isDownloading = true;
+        for (let [key, value] of this.downloadList.entries()) {
+            console.log('download', value)
+            const response = await axios.get(value, {
+                responseType: 'arraybuffer' // 获取二进制数据
+            });
+
+            const savePath = path.join(this.path, key);
+            fs.writeFileSync(`${savePath}.jpg`, Buffer.from(response.data));
+            this.downloadList.delete(key);
+            this.complete(key);
+        }
+        this.isDownloading = false;
+    }
+}
