@@ -441,7 +441,6 @@ class SensitiveWordsManager {
       }
       const quoteUser = msgContent.quoteData.user;
       const whiteList = store.get("state.whiteList");
-      console.log("3333", msgContent);
       let isQuoteUserInWhiteList = whiteList.includes(quoteUser._id);
       // 如果引用消息有风险，则返回引用消息的风险信息
       // 引用消息类型为文本,目前只支持文本；引用的消息可能还是引用类型

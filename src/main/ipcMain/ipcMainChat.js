@@ -138,6 +138,10 @@ ipcMain.handle('sensitiveWordsCheck',async(event,args)=>{
 
 ipcMain.on("renderUpdateGroupChatToTable", (event, arg) => {
   const {groupId,...rest} = arg
+  if (!groupId) {
+    console.error('renderUpdateGroupChatToTable: groupId is null or undefined', arg);
+    return;
+  }
   updateGroupChatToTable(groupId,rest);
 });
 

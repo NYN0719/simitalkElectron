@@ -45,7 +45,6 @@ const selectedThirdID = ref(null); // 新增状态标志
 const currentUnreadNum = ref(0)
 const selectSession = async (items,type) => {
   currentUnreadNum.value = items.unreadNum??0
-  console.log("items", JSON.parse(JSON.stringify(items)));
  
   const now = Date.now();
   if (now - lastSelectedTime.value <= 300) return; // 防抖

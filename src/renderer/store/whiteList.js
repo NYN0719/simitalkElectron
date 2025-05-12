@@ -10,7 +10,6 @@ export const useWhiteListStore = defineStore("whiteList", () => {
     let whiteListData = [];
     try {
       const { content } = await useAsyncData("getWhiteList", {});
-      console.log("content", content);
       whiteListData = content?.data||[];
       whiteList.value = whiteListData;
     } catch (error) {
