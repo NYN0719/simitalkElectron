@@ -23,10 +23,6 @@ export default class MessageQueue {
         this.run();
     }
 
-    shift() {
-        return this.queue.shift();
-    }
-
     async run() {
         if (this.isRunning) return;
         this.isRunning = true;
