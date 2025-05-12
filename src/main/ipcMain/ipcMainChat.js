@@ -19,6 +19,7 @@ import { notifyRenderer } from "./ipcMainEvents";
 import {
   clearChatGroupToTable,
   deleteGroupChatFromTable,
+  updateGroupChatToTable
 } from "../SQLite/groupChatSQLiteManager";
 import { clearChat, deleteChatFromTable } from "../SQLite/chatSQLiteManager";
 import { getGroupUserByGroupIdAndUserIdFromTable } from "../SQLite/groupUserManager";
@@ -129,10 +130,16 @@ ipcMain.on("delete-chat-from-table", async (event, args) => {
   }
 });
 
-ipcMain.handle('sensitiveWordsCheck',(event,args)=>{
-  const msgRiskInfo = SensitiveWordsManager.checkMsg(args)
+ipcMain.handle('sensitiveWordsCheck',async(event,args)=>{
+  const { isGroup } = args
+  const msgRiskInfo = SensitiveWordsManager.checkMsg(args,isGroup?'group':'user')
   return msgRiskInfo
 })
+
+ipcMain.on("renderUpdateGroupChatToTable", (event, arg) => {
+  const {groupId,...rest} = arg
+  updateGroupChatToTable(groupId,rest);
+});
 
 export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
   const { msgType } = msgData;

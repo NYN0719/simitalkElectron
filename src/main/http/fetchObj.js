@@ -252,6 +252,10 @@ export default {
   uploadUserSettings: {
     method: 'post',
     url: '/v1/init/uploadUserSettings'
-  }
-
+  },
+  // 获取分组
+  getGroupInfo: {
+    method: 'get',
+    url: '/v2/group/groupInfo'
+  },
 };

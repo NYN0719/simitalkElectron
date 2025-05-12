@@ -12,6 +12,8 @@ import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import SessionMenu from "./sessionMenu.vue";
 import SessionListItem from "@/components/sessionListItem.vue";
 import icon_btn_fold from '@/assets/images/icon_btn_fold.png';
+
+const { ipcRenderer } = window.electron;
 const chatStore = useChatStore();
 // 右键菜单的对象
 const contextItem = ref(null);
@@ -36,12 +38,15 @@ watch(
   }
 );
 
-const emit = defineEmits(["getList"]);
+const emit = defineEmits(["getList","getUserOrGroupInfo"]);
 const lastSelectedTime = ref(0);
 const selectedThirdID = ref(null); // 新增状态标志
 
-
+const currentUnreadNum = ref(0)
 const selectSession = async (items,type) => {
+  currentUnreadNum.value = items.unreadNum??0
+  console.log("items", JSON.parse(JSON.stringify(items)));
+ 
   const now = Date.now();
   if (now - lastSelectedTime.value <= 300) return; // 防抖
   if(items.isTop){
@@ -77,7 +82,7 @@ const selectSession = async (items,type) => {
 
   // 加载消息列表
   try {
-     chatStore.getChaList({ 
+    await chatStore.getChaList({ 
       thirdID: items.thirdID, 
       isFirst: true,
       keepPosition: true // 添加标记以保持滚动位置
@@ -92,6 +97,7 @@ const selectSession = async (items,type) => {
     items.unreadNum = 0;
     updateSessionobj(items);
   }
+  emit('getUserOrGroupInfo')
 }
 
 
@@ -171,6 +177,8 @@ const filterSessionList = computed(()=>{
     return item.sessionName?.toLowerCase().includes(searchText.value.toLowerCase())
   })
 })
+
+defineExpose({currentUnreadNum})
 </script>
 <template>
   <div class="sidebar-top">

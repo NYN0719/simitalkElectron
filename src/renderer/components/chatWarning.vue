@@ -13,6 +13,8 @@ import { useAsyncData } from "@/api";
 import { getState, setState } from "@/store";
 import { useWhiteListStore } from "@/store/whiteList";
 const whiteListStore = useWhiteListStore();
+import { useChatStore } from '@/store/pinia'
+const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 const props = defineProps({
   thirdID: {
@@ -113,9 +115,9 @@ const warningText = computed(() => {
 
 const getUserOrGroupInfo = async () => {
   if (isGroup.value) {
-    getGroupInfo();
+    await getGroupInfo();
   } else {
-    getFriendInfo();
+    await getFriendInfo();
   }
 };
 watch(
@@ -128,7 +130,7 @@ watch(
       console.error(error);
     }finally{
       getGroupUserPromptConfig();
-      getUserOrGroupInfo();
+      // getUserOrGroupInfo();
     }
   },
   {
@@ -141,6 +143,7 @@ ipcRenderer.on("refresh-risk-info", (event, response) => {
 });
 defineExpose({
   getGroupInfo,
+  getUserOrGroupInfo
 });
 </script>
 

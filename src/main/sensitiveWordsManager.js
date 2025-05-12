@@ -237,10 +237,9 @@ class SensitiveWordsManager {
    */
   checkMsg(msg, chartType = "user") {
     this.currentMsg = msg;
-    const { msgContent, text, msgType, messageType, senderID } = msg;
+    const { msgContent, text, msgType, messageType, senderID, groupId } = msg;
     // 获取白名单
-    const whiteList = store.get("state.whiteList");
-
+    const whiteList = store.get("state.whiteList") || [];
     // 当前发送人是否在白名单
     this.isCurrentSenderInWhiteList = whiteList.includes(senderID);
 
@@ -277,7 +276,6 @@ class SensitiveWordsManager {
         this.initialize();
         return defaultMsgRiskInfo;
       }
-      console.log("sensitiveWords", sensitiveWords.length);
       let matches = [];
 
       // 预处理文本，移除一些可能用于规避检测的特殊字符
@@ -473,7 +471,11 @@ class SensitiveWordsManager {
           quoteContent = msgContent.quoteData?.text;
         }
         // 群里引用，要根据引用的消息判断，和管理员是白名单有关 false 表示没有风险，则不检查
-        if(quoteMsgRiskInfo&&quoteMsgRiskInfoJson.isRisk===false&&chartType!=='user'){
+        if (
+          quoteMsgRiskInfo &&
+          quoteMsgRiskInfoJson.isRisk === false &&
+          chartType !== "user"
+        ) {
           return finalMsgRiskInfo;
         }
         let quoteRiskInfo = this.checkText(
@@ -481,7 +483,6 @@ class SensitiveWordsManager {
           chartType,
           isQuoteUserInWhiteList
         );
-        
 
         quoteDataMsgRiskInfoJson = JSON.parse(quoteRiskInfo);
         let match = quoteDataMsgRiskInfoJson.isRisk

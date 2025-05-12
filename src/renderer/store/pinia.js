@@ -201,9 +201,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
                   senderID: item.senderID || '',
                   isRevoke: true //撤回
                 };
-                console.log(11111,JSON.stringify(itemToCheck))
                 item.msgRiskInfo = await ipcRenderer.invoke("sensitiveWordsCheck", itemToCheck);
-                console.log(88888,item.msgRiskInfo)
               } catch (error) {
                 console.error('敏感词检查失败:', error);
               }
