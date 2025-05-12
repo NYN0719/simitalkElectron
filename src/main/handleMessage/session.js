@@ -33,9 +33,9 @@ async function setSession(item, length) {
     if (userId !== newItem.sendUserId && newItem.messageType !== 9) {
       sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
     }
-
     // 如果会话中的时间晚于新消息时间，则不更新会话
-    if (sessionObj.sessionTime >= (newItem.msgTime || arguments[1] || new Date().getTime())) {
+    // 批量逐条转发后台过来的消息不一定按时间推送
+    if (!newItem.messageBody.clientMessageId.includes('forword') && sessionObj.sessionTime >= (newItem.msgTime || arguments[1] || new Date().getTime())) {
       return false
     }
     // 更新会话图片、名称、内容、时间和未读数
