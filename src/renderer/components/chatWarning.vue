@@ -120,30 +120,20 @@ const getUserOrGroupInfo = async () => {
     await getFriendInfo();
   }
 };
-watch(
-  () => props.thirdID,
-  async () => {
-    // 每次切换好友或群组时，初始化白名单
-    try {
-      await whiteListStore.init();
-    } catch (error) {
-      console.error(error);
-    }finally{
-      getGroupUserPromptConfig();
-      // getUserOrGroupInfo();
-    }
-  },
-  {
-    immediate: true,
-  }
-);
+const init = async () => {
+  await whiteListStore.init();
+  await getUserOrGroupInfo();
+  getGroupUserPromptConfig();
+}
+
 // 刷新风险信息,在聊天页面，当收到风险人员时，刷新风险信息
 ipcRenderer.on("refresh-risk-info", (event, response) => {
   getUserOrGroupInfo();
 });
 defineExpose({
   getGroupInfo,
-  getUserOrGroupInfo
+  getUserOrGroupInfo,
+  init
 });
 </script>
 
