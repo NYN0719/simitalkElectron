@@ -760,10 +760,11 @@ const reCheckGroupMsgRisk = ()=>{
     //  从后面截取未读
     const unReadList = chatList.slice(-currentUnreadNum)
     unReadList.forEach(async(item)=>{
+      const groupId = item.groupId??nowSession.value.thirdID
       try {
         const serializableItem = {
           clientMsgID: item.clientMsgID,
-          groupId: item.groupId,
+          groupId: groupId,
           msgType: item.msgType,
           msgContent: item.msgContent
         }
