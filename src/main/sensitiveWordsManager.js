@@ -358,12 +358,25 @@ class SensitiveWordsManager {
               });
             }
           }
+          // 兜底 如果包含敏感词，则添加到匹配数组
+          if (text.includes(word)) {
+            matches.push({
+              word: word,
+              matchedText: word,
+              typeId: wordItem.typeId,
+              typeName: wordItem.typeName,
+              warnLevel: wordItem.warnLevel,
+            });
+          }
         } catch (itemError) {
           console.error("处理单个敏感词出错:", itemError, "敏感词:", word);
           // 继续处理下一个敏感词
           continue;
         }
+       
+
       }
+    
 
       console.log("matches", matches);
       // 根据敏感词类型id，获取敏感词配置
