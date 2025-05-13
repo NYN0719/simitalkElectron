@@ -17,7 +17,6 @@ export default class AvatarDownloader {
 
     push(url, name) {
         this.downloadList.set(name, url);
-        console.log(name)
         this.download();
     }
 
@@ -29,11 +28,9 @@ export default class AvatarDownloader {
         if (this.isDownloading) return;
         this.isDownloading = true;
         for (let [key, value] of this.downloadList.entries()) {
-            console.log('download', value)
             const response = await axios.get(value, {
                 responseType: 'arraybuffer' // 获取二进制数据
             });
-
             const savePath = path.join(this.path, key);
             fs.writeFileSync(`${savePath}.jpg`, Buffer.from(response.data));
             this.downloadList.delete(key);

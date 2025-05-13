@@ -3,6 +3,7 @@ import { ref, computed } from "vue";
 import { useAsyncData, shengWangGetToken } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
+import CommonAvatarImage from "./commonAvatarImage.vue"
 const chatStore = useChatStore();
 import { ElMessage } from "element-plus";
 import { initAgora } from "@/common/utils/basicEngagement";
@@ -340,10 +341,11 @@ function addFriendClick() {
             @click="selectFriend(data)"
           >
             <div class="header-box">
-              <el-image
+              <CommonAvatarImage
                 class="header"
-                :src="data.groupHeadUrl"
                 style="border-radius: 12px"
+                :url="data.groupHeadUrl"
+                :name="`group-${data.id}`"
               />
             </div>
             <p class="nick-name">{{ data.groupName }}</p>
@@ -361,11 +363,12 @@ function addFriendClick() {
             @click="selectFriend(data)"
           >
             <div class="header-box">
-              <el-image
+              <CommonAvatarImage
                 class="header"
-                :src="data.userHeadUrl"
                 style="border-radius: 12px"
                 fit="cover"
+                :url="data.userHeadUrl"
+                :name="`friend-${data.userId}`"
               />
             </div>
             <p class="nick-name">{{ data.markName || data.userNick }}</p>

@@ -8,7 +8,7 @@
 </template>
 
 <script setup>
-import {ref, onMounted} from 'vue';
+import {ref, onMounted, watch} from 'vue';
 
 const props = defineProps({
     // 格式: friend-thirdID 或 group-thirdId
@@ -40,8 +40,9 @@ const handleImageError = () => {
     imageSrc.value = `../assets/images/mrPoto.png`
 };
 
-onMounted(() => {
-    getAvatarUrl()
-})
+watch(()=>[props.url,props.name],()=>{
+    if(!props.url || !props.name) return;
+    getAvatarUrl();
+},{immediate:true})
 
 </script>

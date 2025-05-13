@@ -1,17 +1,12 @@
 <template>
   <div class="session-avatar">
-    <img
-      :src="imageSrc"
-      @error="handleImageError"
-      class="avatar-image"
-      alt=""
-    />
+    <CommonAvatarImage :url="url" :name="name" />
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import defaultAvatar from '@/assets/images/mrPoto.png'
+import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 
 const props = defineProps({
   sessionItem: {
@@ -20,28 +15,19 @@ const props = defineProps({
   }
 });
 
-const imageSrc = ref('../assets/images/mrPoto.png');
+const url = ref('')
+const name = ref('');
 
 function getAvatarUrl(){
-    window.removeEventListener('avatar-downloaded',getAvatarUrl)
     let fileName = '';
     if(props.sessionItem.thirdType == 1){
         fileName = `group-${props.sessionItem.thirdID}`
     }else{
         fileName = `friend-${props.sessionItem.thirdID}`
     }
-    const path = api.getAvatarPath(fileName,props.sessionItem.sessionPic);
-    if(path){
-        imageSrc.value = `file://${path}`
-    }else{
-        window.addEventListener('avatar-downloaded',getAvatarUrl);
-    }
+    name.value = fileName
+    url.value = props.sessionItem.sessionPic;
 }
-
-// 处理图片加载错误
-const handleImageError = () => {
-    imageSrc.value = `../assets/images/mrPoto.png`
-};
 
 onMounted(()=>{
     getAvatarUrl()
@@ -64,17 +50,4 @@ onMounted(()=>{
   object-fit: cover;
 }
 
-.avatar-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.default-avatar {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 </style>
