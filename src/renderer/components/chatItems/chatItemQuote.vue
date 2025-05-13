@@ -4,7 +4,7 @@
       <pre>{{ parsedData.text }}</pre>
     </div>
     <!-- 引用消息 -->
-    <div class="content-quote">
+    <div class="content-quote" >
       <!-- 引用消息展示  -->
       <div class="qutedataObj">
         <!-- 文本 -->
@@ -635,9 +635,12 @@ pre {
   overflow: hidden;
   display: inline-block;
   max-width: 100%;
+  line-height: 1.2;
+  font-size: 14px;
 }
 .content-quote {
-  width: 100%;
+  // width: 100%;
+  display: table-cell;
 }
 
 .qutedataObj {

@@ -192,6 +192,7 @@ const handleLinkClick = async (event) => {
 const contentTextStyle = computed(() => {
   let background = "";
   let marginTop = "";
+  let padding = "";
   const chatItem = props.chatItem;
   if (
     chatItem.msgBelong === 0 &&
@@ -205,12 +206,16 @@ const contentTextStyle = computed(() => {
   } else if (chatItem.msgType == MESSAGE_TYPE.QUOTE) {
     background = "transparent";
   }
-  if (nowSession.thirdType === 0 && chatItem.msgBelong == 1) {
+  if (chatItem.msgBelong == 1 && nowSession.value.thirdType === 0) {
     marginTop = "6px";
+  }
+  if (chatItem.msgType == MESSAGE_TYPE.QUOTE) {
+    padding = "0";
   }
   return {
     background: background,
     marginTop: marginTop,
+    padding: padding,
   };
 });
 </script>

@@ -237,10 +237,9 @@ class SensitiveWordsManager {
    */
   checkMsg(msg, chartType = "user") {
     this.currentMsg = msg;
-    const { msgContent, text, msgType, messageType, senderID } = msg;
+    const { msgContent, text, msgType, messageType, senderID, groupId } = msg;
     // 获取白名单
-    const whiteList = store.get("state.whiteList");
-
+    const whiteList = store.get("state.whiteList") || [];
     // 当前发送人是否在白名单
     this.isCurrentSenderInWhiteList = whiteList.includes(senderID);
 
@@ -277,7 +276,6 @@ class SensitiveWordsManager {
         this.initialize();
         return defaultMsgRiskInfo;
       }
-      console.log("sensitiveWords", sensitiveWords.length);
       let matches = [];
 
       // 预处理文本，移除一些可能用于规避检测的特殊字符
@@ -443,11 +441,13 @@ class SensitiveWordsManager {
       }
       const quoteUser = msgContent.quoteData.user;
       const whiteList = store.get("state.whiteList");
-
       let isQuoteUserInWhiteList = whiteList.includes(quoteUser._id);
       // 如果引用消息有风险，则返回引用消息的风险信息
-      // 引用消息类型为文本,目前只支持文本
-      if (msgContent?.quoteData?.messageType == MESSAGETYPE.TEXT) {
+      // 引用消息类型为文本,目前只支持文本；引用的消息可能还是引用类型
+      if (
+        msgContent?.quoteData?.messageType == MESSAGETYPE.TEXT ||
+        msgContent?.quoteData?.messageType == MESSAGETYPE.QUOTE
+      ) {
         // 从移动端来的，引用消息有风险词，优先返回
         if (msgContent.quoteData.earlywarningKeyword) {
           let quoteRiskInfo = earlywarningKeywordToMsgRiskInfo(
@@ -457,6 +457,8 @@ class SensitiveWordsManager {
         }
         // 从pc端来的，引用消息没有风险词，则检查引用消息
         let quoteContent = "";
+        let quoteMsgRiskInfo = msgContent.quoteData.msgRiskInfo;
+        let quoteMsgRiskInfoJson = JSON.parse(quoteMsgRiskInfo);
         // 解密，别人发的，接受的消息，搞不懂为啥会加密
         if (Array.isArray(msgContent.quoteData?.text)) {
           quoteContent = aesDecrypt(
@@ -466,6 +468,14 @@ class SensitiveWordsManager {
         } else {
           //自己发送的
           quoteContent = msgContent.quoteData?.text;
+        }
+        // 群里引用，要根据引用的消息判断，和管理员是白名单有关 false 表示没有风险，则不检查
+        if (
+          quoteMsgRiskInfo &&
+          quoteMsgRiskInfoJson.isRisk === false &&
+          chartType !== "user"
+        ) {
+          return finalMsgRiskInfo;
         }
         let quoteRiskInfo = this.checkText(
           quoteContent,
