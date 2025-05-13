@@ -619,6 +619,7 @@ const processUserArray = (userArray) => {
 <style scoped lang="less">
 .quote-box {
   text-align: left;
+  user-select: text;
 }
 .quote-box-reverse {
   text-align: right;
