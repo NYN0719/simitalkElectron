@@ -2,21 +2,21 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useAsyncData } from "@/api";
-import { getState, setStateSync } from "@/store";
+import { setStateSyncNoFilter } from "@/store";
 
 export const useWhiteListStore = defineStore("whiteList", () => {
   const whiteList = ref([]);
   const initWhiteList = async () => {
     let whiteListData = [];
     try {
+    
       const { content } = await useAsyncData("getWhiteList", {});
       whiteListData = content?.data||[];
-      whiteList.value = whiteListData;
     } catch (error) {
       console.error("initWhiteList", error);
     } finally {
       whiteList.value = whiteListData;
-      setStateSync(whiteListData, "state.whiteList");
+      setStateSyncNoFilter(whiteListData, "state.whiteList");
     }
   };
 
@@ -28,8 +28,8 @@ export const useWhiteListStore = defineStore("whiteList", () => {
     groupUserPromptConfigData.value = groupUserPromptConfig;
     warningWordConfigData.value = warningWordConfig;
     // console.log("获取earlywarningKeywordConfig", JSON.stringify(content.config));
-    setStateSync(warningWordConfig, "state.warningWordConfig");
-    setStateSync(groupUserPromptConfig, "state.groupUserPromptConfig");
+    setStateSyncNoFilter(warningWordConfig, "state.warningWordConfig");
+    setStateSyncNoFilter(groupUserPromptConfig, "state.groupUserPromptConfig");
   };
 
 
@@ -55,7 +55,7 @@ export const useWhiteListStore = defineStore("whiteList", () => {
     // console.log("白名单", whiteList.value);
     // console.log("群管理或群主id", deputyMasterIdList, groupUserId);
     // console.log("当前群管理或群主是否在白名单中", res);
-    setStateSync(res, "state.isCurrentGroupManagerInWhiteList");
+    setStateSyncNoFilter(res, "state.isCurrentGroupManagerInWhiteList");
   };
 
 

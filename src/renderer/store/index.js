@@ -16,6 +16,10 @@ function setState(newGlobal, attribute) {
 async function setStateSync(newGlobal, attribute) {
   await ipcRenderer.invoke('update-state-sync', newGlobal, attribute)
 }
+// 不过滤为空的数据
+async function setStateSyncNoFilter(newGlobal, attribute) {
+  await ipcRenderer.invoke('update-state-sync-no-filter', newGlobal, attribute)
+}
 
 async function getState(attribute) {
   return new Promise((resolve, reject) => {
@@ -30,4 +34,4 @@ async function getUserInfo() {
   return global.userInfo
 }
 
-export { setState, getState, getUserInfo, setStateSync }
+export { setState, getState, getUserInfo, setStateSync, setStateSyncNoFilter }
