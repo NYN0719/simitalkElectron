@@ -82,10 +82,13 @@ const api = {
     const userDataPath = ipcRenderer.sendSync('getUserDataPath');
     const avatarPath = path.join(userDataPath, 'avatars',`${name}.jpg`);
     if(!fs.existsSync(avatarPath)){
-      ipcRenderer.send('downloadUserAvatar',{url,name});
+      this.downloadAvatar(name,url)
       return null;
     }
     return path.join(userDataPath, 'avatars',`${name}.jpg`);
+  },
+  downloadAvatar(name,url){
+    ipcRenderer.send('downloadUserAvatar',{url,name});
   }
 }
 
