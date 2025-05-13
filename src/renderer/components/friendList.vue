@@ -389,9 +389,10 @@ function addFriendClick() {
       <div class="friend-box" v-if="selectedfriend.userId">
         <ul class="friend-info-list">
           <li>
-            <el-image
-              :src="selectedfriend.userHeadUrl"
+            <CommonAvatarImage
               class="img-info-header"
+              :url="selectedfriend.userHeadUrl"
+              :name="`friend-${selectedfriend.userId}`"
             />
             <div class="friend-info-box">
               <p class="friend-info-markName">
@@ -461,7 +462,11 @@ function addFriendClick() {
         </ul>
       </div>
       <div class="group-box" v-if="selectedfriend.id">
-        <el-image :src="selectedfriend.groupHeadUrl" class="img-header" />
+        <CommonAvatarImage
+          class="img-header"
+          :url="selectedfriend.groupHeadUrl"
+          :name="`group-${selectedfriend.id}`"
+        />
         <p class="group-name">
           {{ `${selectedfriend.groupName}` }}
         </p>

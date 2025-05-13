@@ -10,6 +10,7 @@ import announcement from "@/components/announcement.vue"; // 群公告
 import groupFileList from "@/components/groupFileList.vue"; // 群文件
 import forwardSession from "@/components/forwardSession.vue"; // 转发
 import hebingMsg from "@/components/message/hebingMsg.vue";
+import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import editor from "@/components/editor.vue";
 import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
@@ -916,9 +917,8 @@ const reCheckGroupMsgRisk = ()=>{
               :key="index"
               @click.stop="showCard($event, item.userId)"
             >
-              <img
-                :src="item.userHeadUrl"
-                alt=""
+              <CommonAvatarImage
+                class="header"
                 :style="{
                   border: item.isDeputyGroupMaster
                     ? '3px solid #07C160'
@@ -926,6 +926,8 @@ const reCheckGroupMsgRisk = ()=>{
                       ? '3px solid #EF872B'
                       : 'none',
                 }"
+                :url="item.userHeadUrl"
+                :name="`friend-${item.userId}`"
               />
               <span> {{ item.userMarkName || item.userNick }}</span>
             </li>

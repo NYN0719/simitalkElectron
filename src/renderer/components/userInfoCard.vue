@@ -6,6 +6,7 @@ import { useChatStore } from "@/store/pinia";
 import { ElMessage } from "element-plus";
 import { displacementDecrypt } from "@/common/utils/encrypt";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
+import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import useNowSession from "@/hook/useNowSeesion";
 const { getNowSessionItem } = useNowSession();
 const chatStore = useChatStore();
@@ -160,9 +161,10 @@ function copyOrderNumber(val) {
       <ul class="userinfo-list">
         <div class="userinfo-list-top">
           <li>
-            <el-image
-              :src="userInfoCardObj.userInfo.userHeadUrl"
+            <CommonAvatarImage
               class="img-info-header"
+              :url="userInfoCardObj.userInfo.userHeadUrl"
+              :name="`friend-${userInfoCardObj.userInfo.userId}`"
             />
             <div class="userinfo-box">
               <p class="userinfo-markName" @dblclick="copyOrderNumber( userInfoCardObj.userInfo.markName ||
