@@ -44,72 +44,82 @@ class SensitiveWordsManager {
     this.sensitiveWords = [];
     // 当前发送人是否在白名单
     this.isCurrentSenderInWhiteList = false;
-    // 添加正则表达式缓存
-    this.regexCache = new Map();
     this.currentMsg = {};
+    
+    // 创建 Trie 树用于敏感词匹配
+    this.blurTrie = this.createTrie(); // 模糊匹配树
+    this.preciseTrie = this.createTrie(); // 精确匹配树
   }
 
-  // 获取或创建正则表达式
-  getRegex(word) {
-    if (this.regexCache.has(word)) {
-      return this.regexCache.get(word);
+  // 创建 Trie 树
+  createTrie() {
+    return { root: {}, words: {} };
+  }
+  
+  // 将敏感词插入 Trie 树
+  insertWord(trie, word, data) {
+    let node = trie.root;
+    for (const char of word) {
+      if (!node.children) node.children = {};
+      if (!node.children[char]) node.children[char] = {};
+      node = node.children[char];
     }
+    node.isEnd = true;
+    trie.words[word] = data; // 记录完整敏感词数据
+  }
+  
+  // 在 Trie 树中搜索
+  searchInTrie(text, trie) {
+    let firstMatch = null;
+    for (let i = 0; i < text.length; i++) {
+      let node = trie.root;
+      let word = '';
+      let j = i;
 
-    try {
-      // 检查是否为纯中文字符
-      const isChineseOnly = /^[\u4e00-\u9fa5]+$/.test(word);
-      // 检查是否为纯英文字符
-      const isEnglishOnly = /^[a-zA-Z]+$/.test(word);
+      while (j < text.length) {
+        if (!node.children || !node.children[text[j]]) {
+          break; // 无法继续匹配
+        }
 
-      if (isChineseOnly) {
-        // 对于纯中文敏感词，直接进行精确匹配
-        // 转义特殊字符
-        const escapedWord = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const regex = new RegExp(escapedWord, "i");
-        this.regexCache.set(word, regex);
-        return regex;
-      } else if (isEnglishOnly) {
-        // 对于纯英文敏感词，创建一个更灵活的正则表达式
-        // 1. 分解敏感词为单个字符
-        const chars = Array.from(word);
+        node = node.children[text[j]];
+        word += text[j];
 
-        // 2. 转义每个字符中的特殊字符
-        const escapedChars = chars.map((char) =>
-          char.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-        );
+        if (node.isEnd) {
+          const match = trie.words[word];
 
-        // 3. 构建模式：允许字符之间插入非字母字符（数字、符号、空格等）
-        // 使用非贪婪匹配，避免过度匹配
-        const pattern = escapedChars.join("[^a-zA-Z]*?");
+          if (match.typeId === 6) {
+            return match; // 政治敏感词最高优先级，直接返回
+          }
 
-        // 4. 创建不区分大小写的正则表达式
-        const regex = new RegExp(pattern, "i");
-        this.regexCache.set(word, regex);
-        return regex;
-      } else {
-        // 对于混合敏感词，保留原有的灵活匹配逻辑
-        // 1. 分解敏感词为单个字符
-        const chars = Array.from(word);
+          if (!firstMatch) {
+            firstMatch = match; // 保存第一个匹配到的
+          }
+        }
 
-        // 2. 转义每个字符中的特殊字符
-        const escapedChars = chars.map((char) =>
-          char.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-        );
-
-        // 3. 构建模式：允许字符之间插入非字母字符（数字、符号、空格等）
-        // 使用非贪婪匹配，避免过度匹配
-        const pattern = escapedChars.join("[^a-zA-Z\\u4e00-\\u9fa5]*?");
-
-        // 4. 创建不区分大小写的正则表达式
-        const regex = new RegExp(pattern, "i");
-        this.regexCache.set(word, regex);
-        return regex;
+        j++;
       }
-    } catch (error) {
-      console.error("正则表达式创建失败:", error, "敏感词:", word);
-      // 返回一个永远不会匹配的安全正则表达式
-      return /^\b$/;
     }
+
+    return firstMatch;
+  }
+  
+  // 精确匹配
+  preciseSearch(text) {
+    return this.searchInTrie(text, this.preciseTrie);
+  }
+  
+  // 模糊匹配（四种格式都检测）
+  blurSearch(text) {
+    const lowerText = text.toLowerCase();
+    const filteredText = text.replace(/[^a-zA-Z\u4e00-\u9fa5]/g, ''); // 只保留中英文
+    const filteredLowerText = filteredText.toLowerCase();
+
+    return (
+      this.searchInTrie(text, this.blurTrie) ||
+      this.searchInTrie(lowerText, this.blurTrie) ||
+      this.searchInTrie(filteredText, this.blurTrie) ||
+      this.searchInTrie(filteredLowerText, this.blurTrie)
+    );
   }
 
   /**
@@ -121,12 +131,21 @@ class SensitiveWordsManager {
   async initialize() {
     try {
       this.initialized = false;
+      // 重置 Trie 树
+      this.blurTrie = this.createTrie();
+      this.preciseTrie = this.createTrie();
+      
       // 先从数据库获取敏感词
       const dbSensitiveWords = await this.getSensitiveWordsFromDB();
       this.sensitiveWords = dbSensitiveWords;
+      
+      // 加载敏感词到 Trie 树
+      this.loadWordsToTrie(dbSensitiveWords);
+      
       // 从接口获取敏感词
       const sensitiveWords = await this.pullSensitiveWords();
       this.sensitiveWords = sensitiveWords;
+      
       if (sensitiveWords && sensitiveWords.length > 0) {
         console.log(`获取到${sensitiveWords.length}条敏感词数据`);
         console.log("start: 敏感词开始插入");
@@ -143,6 +162,7 @@ class SensitiveWordsManager {
         });
         // 监听 Worker
         worker.on("message", (message) => {
+          this.loadWordsToTrie(sensitiveWords);
           this.initialized = true;
           console.log("Received message from worker:", message);
         });
@@ -155,6 +175,22 @@ class SensitiveWordsManager {
       console.error("初始化敏感词数据库失败:", error);
       this.initialized = false;
     }
+  }
+  
+  // 加载敏感词到 Trie 树
+  loadWordsToTrie(words) {
+    if (!words || words.length === 0) return;
+    
+    words.forEach(wordItem => {
+      const { equalsType, word } = wordItem;
+      if (equalsType === 1) {
+        // 精确匹配
+        this.insertWord(this.preciseTrie, word, wordItem);
+      } else {
+        // 模糊匹配
+        this.insertWord(this.blurTrie, word, wordItem);
+      }
+    });
   }
 
   async getSensitiveWordsFromDB() {
@@ -263,170 +299,89 @@ class SensitiveWordsManager {
   /**
    * 检查文本是否包含敏感词
    * @param {string} text 需要检查的文本
-   * @returns {Array|null} 匹配到的敏感词信息数组，如果没有匹配则返回null
+   * @returns {string} 风险信息的 JSON 字符串
    */
-  // 风险词：转账，转@账，转1张，转 账，下方都会出现提示，转sss账不会出现提示 ，中间出现特殊字符或者数字也要匹配，出现字母不匹配
   checkText(text, chartType = "user", isMsgSenderInWhiteList = false) {
     if (!text || typeof text !== "string") {
       return defaultMsgRiskInfo;
     }
     try {
-      const sensitiveWords = this.sensitiveWords;
-      if (!sensitiveWords || sensitiveWords.length === 0) {
+      if (!this.initialized || this.sensitiveWords.length === 0) {
         this.initialize();
         return defaultMsgRiskInfo;
       }
-      let matches = [];
-
-      // 预处理文本，移除一些可能用于规避检测的特殊字符
-      // 但保留原始文本用于显示
-      const normalizedText = text
-        .replace(/\s+/g, "") // 移除空白字符
-        .replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, ""); // 移除非中文、英文、数字的字符
-
-      for (const wordItem of sensitiveWords) {
-        const { equalsType, word } = wordItem;
-        try {
-          // 检查是否为纯中文敏感词
-          const isChineseOnly = /^[\u4e00-\u9fa5]+$/.test(word);
-          // 检查是否为纯英文敏感词
-          const isEnglishOnly = /^[a-zA-Z]+$/.test(word);
-
-          if (equalsType === 1) {
-            // 完全匹配模式
-            if (text.toLowerCase() === word.toLowerCase()) {
-              matches.push({
-                word: word,
-                matchedText: text,
-                typeId: wordItem.typeId,
-                typeName: wordItem.typeName,
-                warnLevel: wordItem.warnLevel,
-              });
-              continue;
-            }
-          }
-
-          // 中文敏感词直接检查是否包含在文本中
-          if (isChineseOnly) {
-            if (text.includes(word)) {
-              matches.push({
-                word: word,
-                matchedText: word,
-                typeId: wordItem.typeId,
-                typeName: wordItem.typeName,
-                warnLevel: wordItem.warnLevel,
-              });
-              continue;
-            }
-
-            // 如果直接匹配失败，尝试在规范化后的文本中查找
-            if (normalizedText.includes(word)) {
-              matches.push({
-                word: word,
-                matchedText: word,
-                typeId: wordItem.typeId,
-                typeName: wordItem.typeName,
-                warnLevel: wordItem.warnLevel,
-              });
-              continue;
-            }
-          } else if (isEnglishOnly) {
-            // 对于英文敏感词，使用更灵活的匹配规则
-
-            const lowerText = text.toLowerCase();
-            const lowerWord = word.toLowerCase();
-            if (lowerText.includes(lowerWord)) {
-              matches.push({
-                word: word,
-                matchedText: word,
-                typeId: wordItem.typeId,
-                typeName: wordItem.typeName,
-                warnLevel: wordItem.warnLevel,
-              });
-              continue;
-            }
-
-            // 如果简单匹配失败，尝试使用正则表达式进行更复杂的匹配
-            const regex = this.getRegex(word);
-            if (regex.test(text)) {
-              matches.push({
-                word: word,
-                matchedText: word,
-                typeId: wordItem.typeId,
-                typeName: wordItem.typeName,
-                warnLevel: wordItem.warnLevel,
-              });
-            }
-          }
-          // 兜底 如果包含敏感词，则添加到匹配数组
-          if (text.includes(word)) {
-            matches.push({
-              word: word,
-              matchedText: word,
-              typeId: wordItem.typeId,
-              typeName: wordItem.typeName,
-              warnLevel: wordItem.warnLevel,
-            });
-          }
-        } catch (itemError) {
-          console.error("处理单个敏感词出错:", itemError, "敏感词:", word);
-          // 继续处理下一个敏感词
-          continue;
-        }
-       
-
+      
+      // 首先进行精确匹配
+      let match = this.preciseSearch(text);
+      
+      // 如果没有精确匹配，则进行模糊匹配
+      if (!match) {
+        match = this.blurSearch(text);
       }
-    
-
+      
+      // 如果没有匹配到任何敏感词，返回默认值
+      if (!match) {
+        return defaultMsgRiskInfo;
+      }
+      
+      // 构建匹配结果
+      const matches = [{
+        word: match.word,
+        matchedText: match.word,
+        typeId: match.typeId,
+        typeName: match.typeName,
+        warnLevel: match.warnLevel,
+      }];
+      
       console.log("matches", matches);
       // 根据敏感词类型id，获取敏感词配置
       const warningWordConfig = store.get("state.warningWordConfig");
       let warningText = "";
+      
       // 政治敏感 typeId = 6
-      if (matches.length > 0) {
-        // 判断是否有政治敏感词
-        const isPolitical = matches.some((item) => item.typeId === 6);
-        if (isPolitical) {
-          // 有政治敏感词，则根据敏感词类型id，获取敏感词配置
-          warningText = warningWordConfig?.[6]?.zh_CN;
-        } else {
-          let firstMatch = matches[0];
-          // 没有政治敏感词，则根据敏感词类型id，获取敏感词配置
-          warningText = warningWordConfig[firstMatch.typeId]?.zh_CN;
-        }
+      const isPolitical = match.typeId === 6;
+      if (isPolitical) {
+        // 有政治敏感词，则根据敏感词类型id，获取敏感词配置
+        warningText = warningWordConfig?.[6]?.zh_CN;
+      } else {
+        // 没有政治敏感词，则根据敏感词类型id，获取敏感词配置
+        warningText = warningWordConfig[match.typeId]?.zh_CN;
+      }
 
-        if (chartType == "user") {
-          // 用户私聊，发送人是白名单用户，只进行政治敏感词检查
-          if (isMsgSenderInWhiteList && !isPolitical) {
-            return defaultMsgRiskInfo;
-          }
-        }
-        const isCurrentGroupManagerInWhiteList = store.get(
-          "state.isCurrentGroupManagerInWhiteList"
-        );
-        // 群聊，白名单用户只进行政治敏感词检查
-        if (chartType == "group") {
-          // 发送人是白名单用户，或者群管理员是白名单用户，则只进行政治敏感词检查
-          if (
-            (isCurrentGroupManagerInWhiteList || isMsgSenderInWhiteList) &&
-            !isPolitical
-          ) {
-            return defaultMsgRiskInfo;
-          }
+      if (chartType == "user") {
+        // 用户私聊，发送人是白名单用户，只进行政治敏感词检查
+        if (isMsgSenderInWhiteList && !isPolitical) {
+          return defaultMsgRiskInfo;
         }
       }
+      
+      const isCurrentGroupManagerInWhiteList = store.get(
+        "state.isCurrentGroupManagerInWhiteList"
+      );
+      // 群聊，白名单用户只进行政治敏感词检查
+      if (chartType == "group") {
+        // 发送人是白名单用户，或者群管理员是白名单用户，则只进行政治敏感词检查
+        if (
+          (isCurrentGroupManagerInWhiteList || isMsgSenderInWhiteList) &&
+          !isPolitical
+        ) {
+          return defaultMsgRiskInfo;
+        }
+      }
+      
       const msgRiskInfo = {
-        isRisk: matches.length > 0,
+        isRisk: true,
         warningText,
         matches,
       };
-      // 如果有匹配结果，则返回匹配数组，否则返回null
+      
       return JSON.stringify(msgRiskInfo);
     } catch (error) {
       console.error("检查敏感词失败:", error);
       return defaultMsgRiskInfo;
     }
   }
+
   // 检查引用消息
   checkQuote(msg, chartType = "user") {
     try {
