@@ -25,7 +25,7 @@ $axios.interceptors.response.use(
     async response => {
         if (response.data.resultCode === '401') {
         //   刷新token
-        ipcMain.send('refreshToken')
+           ipcMain.send('refreshToken')
         }
         return response
     },
