@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted } from "vue";
+import { ref, computed } from "vue";
 import draggableRegion from "@/components/draggableRegion.vue";
 import homeMain from "@/components/homeMain.vue";
 import friendList from "@/components/friendList.vue";
@@ -10,8 +10,7 @@ import { useChatStore } from "@/store/pinia";
 import { useWhiteListStore } from "@/store/whiteList";
 const whiteListStore = useWhiteListStore();
 const chatStore = useChatStore();
-const { ipcRenderer } = window.electron;
-import refreshToken from "@/common/utils/refreshToken";
+
 
 //切换nav
 const navIndex = computed(() => {
@@ -19,16 +18,7 @@ const navIndex = computed(() => {
 });
 
 whiteListStore.init();
-let lastTime = Date.now();
-ipcRenderer.on('refreshToken', () => {
-  // 多次触发，只执行一次
-  if (Date.now() - lastTime < 500) {
-    return;
-  }
-  lastTime = Date.now();
-  console.log('401:refreshToken')
-  refreshToken()
-})
+
 
 </script>
 <!-- 修改 -->
