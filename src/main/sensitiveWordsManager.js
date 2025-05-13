@@ -237,7 +237,7 @@ class SensitiveWordsManager {
    */
   checkMsg(msg, chartType = "user") {
     this.currentMsg = msg;
-    const { msgContent, text, msgType, messageType, senderID, groupId } = msg;
+    const { msgContent, text, msgType, messageType, senderID } = msg;
     // 获取白名单
     const whiteList = store.get("state.whiteList") || [];
     // 当前发送人是否在白名单
@@ -421,6 +421,7 @@ class SensitiveWordsManager {
       const msgContent = JSON.parse(msg.msgContent);
       const text = msgContent.text ?? "";
       let finalMsgRiskInfo = defaultMsgRiskInfo;
+      // 检查当前文本，是否包含敏感词，目前引用消息后，只能发送文本类型，后面需要注意如果发送其他类型，需要检查其他类型
       let msgRiskInfoJson = JSON.parse(
         this.checkText(text, chartType, this.isCurrentSenderInWhiteList)
       );
@@ -439,66 +440,80 @@ class SensitiveWordsManager {
       if (isRevoke) {
         return finalMsgRiskInfo;
       }
-      const quoteUser = msgContent.quoteData.user;
-      const whiteList = store.get("state.whiteList");
-      let isQuoteUserInWhiteList = whiteList.includes(quoteUser._id);
-      // 如果引用消息有风险，则返回引用消息的风险信息
-      // 引用消息类型为文本,目前只支持文本；引用的消息可能还是引用类型
-      if (
-        msgContent?.quoteData?.messageType == MESSAGETYPE.TEXT ||
-        msgContent?.quoteData?.messageType == MESSAGETYPE.QUOTE
-      ) {
-        // 从移动端来的，引用消息有风险词，优先返回
-        if (msgContent.quoteData.earlywarningKeyword) {
-          let quoteRiskInfo = earlywarningKeywordToMsgRiskInfo(
-            msgContent.quoteData.earlywarningKeyword
-          );
-          return quoteRiskInfo;
-        }
-        // 从pc端来的，引用消息没有风险词，则检查引用消息
-        let quoteContent = "";
-        let quoteMsgRiskInfo = msgContent.quoteData.msgRiskInfo;
-        let quoteMsgRiskInfoJson = JSON.parse(quoteMsgRiskInfo);
-        // 解密，别人发的，接受的消息，搞不懂为啥会加密
-        if (Array.isArray(msgContent.quoteData?.text)) {
-          quoteContent = aesDecrypt(
-            msg.clientMsgID,
-            msgContent.quoteData?.text[0]
-          );
-        } else {
-          //自己发送的
-          quoteContent = msgContent.quoteData?.text;
-        }
-        // 群里引用，要根据引用的消息判断，和管理员是白名单有关 false 表示没有风险，则不检查
-        if (
-          quoteMsgRiskInfo &&
-          quoteMsgRiskInfoJson.isRisk === false &&
-          chartType !== "user"
-        ) {
-          return finalMsgRiskInfo;
-        }
-        let quoteRiskInfo = this.checkText(
-          quoteContent,
-          chartType,
-          isQuoteUserInWhiteList
+      // 移动端的引用
+      if (Object.keys(msgContent.quoteData).includes("earlywarningKeyword")) {
+        let quoteRiskInfo = earlywarningKeywordToMsgRiskInfo(
+          msgContent.quoteData.earlywarningKeyword
         );
-
-        quoteDataMsgRiskInfoJson = JSON.parse(quoteRiskInfo);
-        let match = quoteDataMsgRiskInfoJson.isRisk
-          ? quoteDataMsgRiskInfoJson.matches[0]
-          : {};
-        // 引用的是政治类的风险,优先返回
-        if (match.typeId === 6) {
-          return quoteRiskInfo;
+        if (JSON.parse(quoteRiskInfo).isRisk) {
+          let match = JSON.parse(quoteRiskInfo).matches[0];
+          // 引用的是政治类的风险,优先返回
+          if (match.typeId === 6) {
+            return quoteRiskInfo;
+          }
         }
-        // 当前消息和引用都有，优先当前消息
         finalMsgRiskInfo = msgRiskInfoJson.isRisk
           ? JSON.stringify(msgRiskInfoJson)
           : quoteRiskInfo;
         return finalMsgRiskInfo;
-      }
+      } else {
+        const quoteUser = msgContent.quoteData.user;
+        const whiteList = store.get("state.whiteList");
+        let isQuoteUserInWhiteList = whiteList.includes(quoteUser._id);
+        // 如果引用消息有风险，则返回引用消息的风险信息
+        // 引用消息类型为文本,目前只支持文本；引用的消息可能还是引用类型
+        // console.log(111111, msgContent);
+        if (msgContent?.quoteData?.messageType == MESSAGETYPE.TEXT) {
+          // 从pc端来的，引用消息没有风险词，则检查引用消息
+          let quoteMsgRiskInfo = msgContent.quoteData.msgRiskInfo;
+          let quoteMsgRiskInfoJson = quoteMsgRiskInfo
+            ? JSON.parse(quoteMsgRiskInfo)
+            : {};
 
-      return finalMsgRiskInfo;
+          // 群里引用，要根据引用的消息判断，和管理员是白名单有关 false 表示没有风险，则不检查
+          if (
+            quoteMsgRiskInfo &&
+            Object.keys(quoteMsgRiskInfoJson).length > 0
+          ) {
+            let match = quoteMsgRiskInfoJson.isRisk
+              ? quoteMsgRiskInfoJson.matches[0]
+              : {};
+            // 引用的是政治类的风险,优先返回
+            if (match.typeId === 6) {
+              return quoteMsgRiskInfo;
+            }
+            return msgRiskInfoJson.isRisk
+              ? JSON.stringify(msgRiskInfoJson)
+              : quoteMsgRiskInfo;
+          }
+
+          return finalMsgRiskInfo;
+        } else if (msgContent?.quoteData?.messageType == MESSAGETYPE.QUOTE) {
+          let quoteContent = "";
+          //自己发送的
+          quoteContent = msgContent.quoteData?.text;
+          // 重新检查引用消息
+          let quoteRiskInfo = this.checkText(
+            quoteContent,
+            chartType,
+            isQuoteUserInWhiteList
+          );
+
+          quoteDataMsgRiskInfoJson = JSON.parse(quoteRiskInfo);
+          let match = quoteDataMsgRiskInfoJson.isRisk
+            ? quoteDataMsgRiskInfoJson.matches[0]
+            : {};
+          // 引用的是政治类的风险,优先返回
+          if (match.typeId === 6) {
+            return quoteRiskInfo;
+          }
+          // 当前消息和引用都有，优先当前消息
+          finalMsgRiskInfo = msgRiskInfoJson.isRisk
+            ? JSON.stringify(msgRiskInfoJson)
+            : quoteRiskInfo;
+        }
+        return finalMsgRiskInfo;
+      }
     } catch (error) {
       console.error("检查引用消息失败:", error);
       return defaultMsgRiskInfo;

@@ -759,14 +759,16 @@ const reCheckGroupMsgRisk = ()=>{
   if(currentUnreadNum && chatList.length >= currentUnreadNum){
     //  从后面截取未读
     const unReadList = chatList.slice(-currentUnreadNum)
-    unReadList.forEach(async(item)=>{
+    unReadList.forEach(async(item)=>{item
       const groupId = item.groupId??nowSession.value.thirdID
       try {
         const serializableItem = {
           clientMsgID: item.clientMsgID,
           groupId: groupId,
           msgType: item.msgType,
-          msgContent: item.msgContent
+          msgContent: item.msgContent,
+          senderID:item.senderID,
+          msgRiskInfo:item.msgRiskInfo,
         }
         
         const msgRiskInfo = await ipcRenderer.invoke("sensitiveWordsCheck", {

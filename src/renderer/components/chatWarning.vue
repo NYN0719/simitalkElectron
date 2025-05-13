@@ -80,6 +80,7 @@ const getGroupInfo = async () => {
       riskLevel.value = groupInfo.riskLevel;
       whiteListStore.checkGroupManagerOrOwnerIsInWhiteList(groupInfo);
       const groupList = await getState("groupList");
+      if(groupList?.length){
       groupList.forEach((item) => {
         if (item.data) {
           item.data.forEach((group) => {
@@ -89,11 +90,12 @@ const getGroupInfo = async () => {
           });
         }
       });
-      setState(groupList, "groupList");
+        setState(groupList, "groupList");
+      }
     }
   } catch (error) {
     // 报错或者没有网络，使用本地
-    const groupList = await getState("groupList");
+    const groupList = await getState("groupList")||[]
     const groupInfo =
       groupList
         .flatMap((group) => group.data)
