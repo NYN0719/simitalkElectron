@@ -496,8 +496,6 @@ const showMultiSelect = computed(() => {
     msgType === MESSAGE_TYPE.IMAGE || 
     msgType === MESSAGE_TYPE.VOICE || 
     msgType === MESSAGE_TYPE.QUOTE ||
-    msgType === MESSAGE_TYPE.VOICECALL ||
-    msgType === MESSAGE_TYPE.ARTICLE ||
    (msgType === MESSAGE_TYPE.FILE && fileState === 1)||
    (msgType === MESSAGE_TYPE.VIDEO && fileState === 1)
 ){

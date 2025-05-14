@@ -27,7 +27,7 @@ const selectedCount = computed(() => selectedMessages.value.length);
 const isDragging = ref(false);
 const startY = ref(0);
 const startHeight = ref(200); // 初始高度
-const sidebarHeight = ref(200); // 当前高度
+const sidebarHeight = localStorage.getItem('sidebarHeight') ? ref(parseInt(localStorage.getItem('sidebarHeight'))) : ref(200); // 当前高度
 const minHeight = 200; // 最小高度
 const maxHeight = 600; // 最大高度
 const startDrag = (event) => {
@@ -52,6 +52,7 @@ const doDrag = (event) => {
 
     // 限制高度在最小和最大范围内
     sidebarHeight.value = Math.min(maxHeight, Math.max(minHeight, newHeight));
+    localStorage.setItem('sidebarHeight', sidebarHeight.value);
   }
 };
 
@@ -89,15 +90,6 @@ const forwardMerged = () => {
   emit("forward-merged", props.selectedMessages);
 };
 
-// 收藏
-const collect = () => {
-  if (selectedCount.value === 0) {
-    ElMessage.warning("请至少选择一条消息");
-    return;
-  }
-  emit("collect", props.selectedMessages);
-  ElMessage.success("已添加到收藏");
-};
 
 // 保存至电脑
 const saveToComputer = () => {
@@ -130,125 +122,113 @@ const deleteMessages = () => {
 };
 </script>
 <template>
-  <div
-    class="multi-select-bar-container"
-    :style="{ height: `${sidebarHeight}px` }"
-  >
+  <div class="multi-select-bar-container">
     <div class="startLine" @mousedown="startDrag" @touchstart="startDrag"></div>
-    <div class="multi-select-bar">
-      <div class="multi-select-top">
-        <span class="selected-count">已选择 {{ selectedCount }} 条</span>
-        
-      </div>
+    <!-- -14 是startLine的高度 -->
+    <div
+      class="multi-select-bar"
+      :style="{
+        height: sidebarHeight - 14+ 'px',
+      }"
+    >
       <div class="multi-select-actions-container">
-      <div class="multi-select-actions">
-        <div class="action-item" @click="forwardOneByOne">
-          <div class="action-icon">
-            <svg
-              viewBox="0 0 48 48"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path d="M24 4L35 15H13L24 4Z" fill="currentColor" />
-              <path
-                d="M24 36V12"
-                stroke="currentColor"
-                stroke-width="3"
-                stroke-linecap="round"
-              />
-              <path
-                d="M12 40H36"
-                stroke="currentColor"
-                stroke-width="3"
-                stroke-linecap="round"
-              />
-            </svg>
+        <div class="multi-select-actions">
+          <div class="action-item" @click="forwardOneByOne">
+            <div class="action-icon">
+              <svg
+                viewBox="0 0 48 48"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M24 4L35 15H13L24 4Z" fill="currentColor" />
+                <path
+                  d="M24 36V12"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M12 40H36"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <span>逐条转发</span>
           </div>
-          <span>逐条转发</span>
-        </div>
-        <div class="action-item" @click="forwardMerged">
-          <div class="action-icon">
-            <svg
-              viewBox="0 0 48 48"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M42 20L32 10V16H15V24H32V30L42 20Z"
-                fill="currentColor"
-              />
-              <path d="M8 28L18 38V32H35V24H18V18L8 28Z" fill="currentColor" />
-            </svg>
+          <div class="action-item" @click="forwardMerged">
+            <div class="action-icon">
+              <svg
+                viewBox="0 0 48 48"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M42 20L32 10V16H15V24H32V30L42 20Z"
+                  fill="currentColor"
+                />
+                <path
+                  d="M8 28L18 38V32H35V24H18V18L8 28Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </div>
+            <span>合并转发</span>
           </div>
-          <span>合并转发</span>
-        </div>
-        <div class="action-item" @click="collect">
-          <div class="action-icon">
-            <svg
-              viewBox="0 0 48 48"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M24 4L30 16H42L32 24L36 36L24 30L12 36L16 24L6 16H18L24 4Z"
-                fill="currentColor"
-              />
-            </svg>
+    
+          <div class="action-item" @click="saveToComputer">
+            <div class="action-icon">
+              <svg
+                viewBox="0 0 48 48"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M24 30V6"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M14 20L24 30L34 20"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M8 32V40H40V32"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <span>保存至电脑</span>
           </div>
-          <span>收藏</span>
-        </div>
-        <div class="action-item" @click="saveToComputer">
-          <div class="action-icon">
-            <svg
-              viewBox="0 0 48 48"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M24 30V6"
-                stroke="currentColor"
-                stroke-width="3"
-                stroke-linecap="round"
-              />
-              <path
-                d="M14 20L24 30L34 20"
-                stroke="currentColor"
-                stroke-width="3"
-                stroke-linecap="round"
-              />
-              <path
-                d="M8 32V40H40V32"
-                stroke="currentColor"
-                stroke-width="3"
-                stroke-linecap="round"
-              />
-            </svg>
+          <div class="action-item" @click="deleteMessages">
+            <div class="action-icon">
+              <svg
+                viewBox="0 0 48 48"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M12 12L36 36"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M36 12L12 36"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <span>删除</span>
           </div>
-          <span>保存至电脑</span>
-        </div>
-        <div class="action-item" @click="deleteMessages">
-          <div class="action-icon">
-            <svg
-              viewBox="0 0 48 48"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M12 12L36 36"
-                stroke="currentColor"
-                stroke-width="3"
-                stroke-linecap="round"
-              />
-              <path
-                d="M36 12L12 36"
-                stroke="currentColor"
-                stroke-width="3"
-                stroke-linecap="round"
-              />
-            </svg>
-          </div>
-          <span>删除</span>
-        </div>
         </div>
         <div class="close-box" @click="cancel">
           <el-icon><Close /></el-icon>
@@ -263,8 +243,7 @@ const deleteMessages = () => {
   background: #f3f3f3;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  position: relative;
+
   .startLine {
     border-top: 2px solid #e0e0e0;
     padding: 4px 0;
@@ -278,7 +257,7 @@ const deleteMessages = () => {
     background: #f3f3f3;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
+    justify-content: center;
     position: relative;
     z-index: 1000;
     padding: 10px 15px;
@@ -287,29 +266,17 @@ const deleteMessages = () => {
     position: relative;
   }
 
-  .multi-select-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-
-  .selected-count {
-    font-size: 14px;
-    color: #666;
-  }
-
   .multi-select-actions-container {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding-right: 100px;
     .multi-select-actions {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    flex: 1;
-  }
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex: 1;
+    }
     .close-box {
       cursor: pointer;
       font-size: 20px;
@@ -324,7 +291,6 @@ const deleteMessages = () => {
       align-items: center;
     }
   }
-
 
   .action-item {
     display: flex;
