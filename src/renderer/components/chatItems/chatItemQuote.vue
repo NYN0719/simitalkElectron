@@ -620,14 +620,21 @@ const processUserArray = (userArray) => {
 .quote-box {
   text-align: left;
   user-select: text;
+  display: flex;
+  flex-direction: column;
 }
 .quote-box-reverse {
-  text-align: right;
+  .content-text-box {
+    margin-left: auto!important;
+    margin-right: 0;
+  }
 }
 pre {
   white-space: pre-wrap;
   overflow-wrap: break-word; /* 允许长单词换行 */
+  word-break: break-all;
 }
+
 .content-text-box {
   border-radius: 10px;
   box-sizing: border-box;
@@ -638,6 +645,7 @@ pre {
   max-width: 100%;
   line-height: 1.2;
   font-size: 14px;
+  margin-right: auto;
 }
 .content-quote {
   // width: 100%;
