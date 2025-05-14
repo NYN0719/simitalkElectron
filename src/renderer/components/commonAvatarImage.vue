@@ -9,6 +9,7 @@
 
 <script setup>
 import {ref, onMounted, watch} from 'vue';
+import { useChatStore } from "@/store/pinia";
 
 const props = defineProps({
     // 格式: user-thirdID 或 group-thirdId
@@ -24,14 +25,12 @@ const props = defineProps({
 });
 
 const imageSrc = ref('../assets/images/mrPoto.png');
+const store = useChatStore();
 
 function getAvatarUrl() {
-    window.removeEventListener('avatar-downloaded', getAvatarUrl)
     const path = api.getAvatarPath(props.name, props.url);
     if (path) {
-        imageSrc.value = `file://${path}`
-    } else {
-        window.addEventListener('avatar-downloaded', getAvatarUrl);
+        imageSrc.value = `file://${path}?t=${Date.now()}`
     }
 }
 
@@ -44,5 +43,12 @@ watch(()=>[props.url,props.name],()=>{
     if(!props.url || !props.name) return;
     getAvatarUrl();
 },{immediate:true})
+
+watch(store.updateAvatarList,(newVal, oldVal) => {
+    if(newVal.has(props.name)){
+        imageSrc.value = './assets/images/mrPoto.png';
+        getAvatarUrl();
+    }
+})
 
 </script>

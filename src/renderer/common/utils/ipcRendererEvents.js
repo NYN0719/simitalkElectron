@@ -13,9 +13,11 @@ import './ipcRender/ipcRenderImg'
 import './ipcRender/ipcRenderChat'
 
 ipcRenderer.on('avatar-downloaded', (evet, name) => {
-    window.dispatchEvent(new CustomEvent('avatar-downloaded', {
-        detail: name
-    }))
+    const store = useChatStore();
+    store.updateAvatarList.add(name);
+    setTimeout(()=>{
+        store.updateAvatarList.delete(name);
+    },1000)
 })
 
 ipcRenderer.on("getGroupInfo", async (event, data) => {

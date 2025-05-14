@@ -94,6 +94,7 @@ const showCard = async (event, id, objInfo) => {
 // 左键点击事件
 const startLongPress = async (event, item, objInfo) => {
   showCard(event, item, objInfo);
+  api.downloadAvatar(`user-${objInfo.senderID}`,objInfo.avatar)
 };
 // 右键点击事件
 const stopRightLongPress = async (event, friendId, objInfo) => {

@@ -41,6 +41,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
   const callListArr = ref([]); // 存储艾特人的信息
   const chatPrviewObj = ref({}); // 预览消息的视频或者图片
   const lastSelectedThirdID = ref(null); //最后一次选中的会话id
+  const updateAvatarList = ref(new Set()); //头像更新列表
+
   // 合并消息查看
   const hebingMsgData = ref({
     show:false,
@@ -395,6 +397,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     callListArr,
     chatPrviewObj,
     lastSelectedThirdID,
+    updateAvatarList,
     // Getters
     unreadNumber,
     hebingMsgData,
