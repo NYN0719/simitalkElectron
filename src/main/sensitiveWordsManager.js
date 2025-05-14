@@ -7,7 +7,6 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 import { MESSAGETYPE } from "./constant";
-import { aesDecrypt } from "./utils";
 import sqlite from "sqlite3";
 import { resolve as pathResolve } from "path";
 const sqlite3 = sqlite.verbose();
@@ -145,7 +144,7 @@ class SensitiveWordsManager {
       // 从接口获取敏感词
       const sensitiveWords = await this.pullSensitiveWords();
       this.sensitiveWords = sensitiveWords;
-      
+      this.loadWordsToTrie(this.sensitiveWords);
       if (sensitiveWords && sensitiveWords.length > 0) {
         console.log(`获取到${sensitiveWords.length}条敏感词数据`);
         console.log("start: 敏感词开始插入");
@@ -162,7 +161,6 @@ class SensitiveWordsManager {
         });
         // 监听 Worker
         worker.on("message", (message) => {
-          this.loadWordsToTrie(sensitiveWords);
           this.initialized = true;
           console.log("Received message from worker:", message);
         });
@@ -180,7 +178,11 @@ class SensitiveWordsManager {
   // 加载敏感词到 Trie 树
   loadWordsToTrie(words) {
     if (!words || words.length === 0) return;
-    
+    // 清空 Trie 树
+    this.preciseTrie.root = {};
+    this.blurTrie.root = {};
+    this.preciseTrie.words = {};
+    this.blurTrie.words = {};
     words.forEach(wordItem => {
       const { equalsType, word } = wordItem;
       if (equalsType === 1) {
