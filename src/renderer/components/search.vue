@@ -24,11 +24,16 @@
                 <dl>
                     <dt>联系人</dt>
                     <dd v-for="friend in friendList">
-                        {{friend.userNick}}
+                        <img :src="friend.userHeadUrl" />
+                        <span>{{friend.userNick}}</span>
                     </dd>
                 </dl>
                 <dl>
                     <dt>群聊</dt>
+                    <dd v-for="group in groupList">
+                        <img :src="group.groupHeadUrl" />
+                        <span>{{group.groupName}}</span>
+                    </dd>
                 </dl>
                 <dl>
                     <dt>聊天记录</dt>
@@ -65,14 +70,16 @@ const search = debounce(()=>{
 
 async function initFriendList(){
     const stateList = await getState('fiendList');
-    console.log(stateList)
     friendList.value = stateList.reduce((p,c,index)=>{
         return p.concat(c.data);
     },[])
 }
 
-function initGroupList(){
-
+async function initGroupList(){
+    const stateList = await getState('groupList');
+    groupList.value = stateList.reduce((p,c,index)=>{
+        return p.concat(c.data);
+    },[])
 }
 
 function searchInputFocus(){
@@ -119,9 +126,16 @@ function clearInput(e){
         box-sizing: border-box;
         border-radius: 5px;
         box-shadow: 0 0 2px 2px rgb(0 0 0 / 10%);
+        max-height: 80vh;
+        overflow: auto;
 
         dt{
             color: #737373; font-size: 14px; padding: 5px; border-bottom: 1px solid #ccc;
+        }
+        dd{
+            display: flex; align-items: center; gap: 10px; margin: 10px 0;
+            img{width: 40px; height: 40px; border-radius: 5px;}
+            span{white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
         }
     }
 }
