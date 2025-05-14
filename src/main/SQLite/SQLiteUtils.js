@@ -30,7 +30,7 @@ function initDB(event, userId) {
     }
   });
 
-  const currentVersion = getState("", "appVersion");
+  const currentVersion = store.get("appVersion");
   if(store.get("oneTimeJob") != currentVersion){
     store.set("oneTimeJob",currentVersion);
     oneTimeJobs[currentVersion] && oneTimeJobs[currentVersion](db);
