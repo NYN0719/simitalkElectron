@@ -438,12 +438,6 @@ const contentTextStyle = computed(() => {
       transform: rotate(360deg);
     }
   }
-  .el-image {
-    .el-icon {
-      color: #fff;
-      animation: rotate 2s linear infinite; /* 持续旋转动画 */
-    }
-  }
 
   .chat-item-time {
     width: 100%;
