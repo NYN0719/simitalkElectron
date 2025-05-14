@@ -620,19 +620,20 @@ const processUserArray = (userArray) => {
 .quote-box {
   text-align: left;
   user-select: text;
-  display: flex;
-  flex-direction: column;
 }
 .quote-box-reverse {
-  .content-text-box {
-    margin-left: auto!important;
-    margin-right: 0;
+  text-align: right;
+  .content-quote {
+    display: block;
+    width: fit-content;
+    margin-left: auto;
   }
 }
 pre {
   white-space: pre-wrap;
   overflow-wrap: break-word; /* 允许长单词换行 */
   word-break: break-all;
+  text-align: left;
 }
 
 .content-text-box {
