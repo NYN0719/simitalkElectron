@@ -146,7 +146,7 @@ const topSessionUnReadList = computed(()=>{
       if(item.ID === nowSession.value.ID && currSessionPos.value =="topUnreadList"){
           return true;
       }
-      return !item.disturbSetting && item.unreadNum > 0
+      return item.unreadNum > 0
   })
 })
 
