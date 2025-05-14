@@ -11,7 +11,9 @@
     :data-session-id="item.thirdID"
   >
     <div class="img-head">
-      <SessionAvatar :src="item.sessionPic" />
+      <el-badge is-dot :hidden="!item.disturbSetting || item.unreadNum==0">
+        <SessionAvatar :src="item.sessionPic" />
+      </el-badge>
       <i
         class="session-list-info-unread"
         v-if="item.unreadNum !== 0 && item.disturbSetting != 1"
@@ -32,7 +34,7 @@
             v-if="sessionCallIds.has(item.thirdID) && item.sessionContent"
             >[有人@我]</span
           >
-          {{ item.sessionContent }}
+          <span v-if="item.disturbSetting && item.unreadNum>0">[{{item.unreadNum}}条]</span> {{ item.sessionContent }}
         </p>
         <div class="miandarao" v-if="item.disturbSetting == 1">
           <img src="../assets/images/miandarao.png" alt="" />
