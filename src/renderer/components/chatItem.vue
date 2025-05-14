@@ -213,6 +213,38 @@ const contentTextStyle = computed(() => {
     marginTop: marginTop,
   };
 });
+
+const isShowMultiSelectCheckbox = computed(() => {
+  const { msgType,fileState } = props.chatItem;
+  if(chatStore.multiSelect &&
+   (msgType === MESSAGE_TYPE.TEXT ||
+    msgType === MESSAGE_TYPE.IMAGE || 
+    msgType === MESSAGE_TYPE.VOICE || 
+    msgType === MESSAGE_TYPE.QUOTE ||
+    msgType === MESSAGE_TYPE.VOICECALL ||
+    msgType === MESSAGE_TYPE.ARTICLE ||
+   (msgType === MESSAGE_TYPE.FILE && fileState === 1)||
+   (msgType === MESSAGE_TYPE.VIDEO && fileState === 1))
+){
+  return true;
+}
+return false;
+});
+
+const handleMultiSelectCheckboxChange = (status) => {
+  const { isSelected,clientMsgID } = props.chatItem;
+  let multiSelectMessages = chatStore.multiSelectMessages;
+  if(isSelected){
+    multiSelectMessages.push(props.chatItem);
+  }else{
+    multiSelectMessages = multiSelectMessages.filter((item) => item.clientMsgID !== clientMsgID);
+  }
+  chatStore.setMultiSelectMessages(multiSelectMessages);
+}
+
+const multiSelectMessagesClientMsgID = computed(() => {
+  return chatStore.multiSelectMessages.includes(props.chatItem.clientMsgID);
+})
 </script>
 <template>
   <div class="chat-item-box" v-if="chatItem">
@@ -257,11 +289,14 @@ const contentTextStyle = computed(() => {
         chatItem.msgType !== MESSAGE_TYPE.CHANGEDGROUPNAME
       "
     >
-      <el-checkbox
-        v-model="chatItem.isSelected"
-        class="chat-item-checkbox"
-        v-if="chatStore.multiSelect"
-      />
+      <div class="checkbox-container" v-if="chatStore.multiSelect" >
+        <el-checkbox
+          v-model="chatItem.isSelected"
+          class="chat-item-checkbox"
+          v-if="isShowMultiSelectCheckbox"
+          @change="handleMultiSelectCheckboxChange"
+        />
+      </div>
 
       <div
         :class="{
@@ -432,6 +467,8 @@ const contentTextStyle = computed(() => {
   .multiple-box {
     display: flex;
     justify-content: center;
+    .checkbox-container{
+      width: 32px;
     .chat-item-checkbox {
       margin: 0 5px;
       .el-checkbox__inner {
@@ -444,6 +481,7 @@ const contentTextStyle = computed(() => {
         }
       }
     }
+  }
   }
 
   pre {

@@ -23,6 +23,7 @@ const { ipcRenderer } = window.electron;
 import { useOnline } from "@vueuse/core";
 import useNowSession from "@/hook/useNowSeesion";
 const { getNowSessionItem } = useNowSession();
+import { MESSAGE_TYPE } from "@/constants";   
 const online = useOnline();
 const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
@@ -482,9 +483,28 @@ const addFriendSend = async () => {
   }
 };
 const multiSelect = () => {
+  chatStore.setContextMenu({
+    show: false,
+  });
   chatStore.setMultiSelect(true);
   chatStore.setMultiSelectMessages([chatItemObj.value]);
 }
+// 显示多选功能
+const showMultiSelect = computed(() => {
+  const { msgType,fileState } = chatItemObj.value;
+  if(msgType === MESSAGE_TYPE.TEXT ||
+    msgType === MESSAGE_TYPE.IMAGE || 
+    msgType === MESSAGE_TYPE.VOICE || 
+    msgType === MESSAGE_TYPE.QUOTE ||
+    msgType === MESSAGE_TYPE.VOICECALL ||
+    msgType === MESSAGE_TYPE.ARTICLE ||
+   (msgType === MESSAGE_TYPE.FILE && fileState === 1)||
+   (msgType === MESSAGE_TYPE.VIDEO && fileState === 1)
+){
+    return true;
+  }
+  return false;
+});
 </script>
 <template>
   <div class="context-menu-box" v-if="contextMenuObj.show">
@@ -511,7 +531,7 @@ const multiSelect = () => {
           转发
         </li>
         <!-- 多选 -->
-        <li @click="multiSelect">多选</li>
+        <li @click="multiSelect" v-if="showMultiSelect">多选</li>
         <li @click="quote" v-if="isMenuShow || chatItemObj.msgType == 30">
           引用
         </li>
