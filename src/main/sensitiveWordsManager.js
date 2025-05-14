@@ -494,7 +494,6 @@ class SensitiveWordsManager {
   checkForward(msg, chartType) {
     try {
       const msgContent = JSON.parse(msg.msgContent);
-      console.log("msgContent", msgContent);
       if (Array.isArray(msgContent)) {
         for (const item of msgContent) {
           // 使用移动端的检查
