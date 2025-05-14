@@ -164,7 +164,7 @@ function copyOrderNumber(val) {
             <CommonAvatarImage
               class="img-info-header"
               :url="userInfoCardObj.userInfo.userHeadUrl"
-              :name="`friend-${userInfoCardObj.userInfo.userId}`"
+              :name="`user-${userInfoCardObj.userInfo.userId}`"
             />
             <div class="userinfo-box">
               <p class="userinfo-markName" @dblclick="copyOrderNumber( userInfoCardObj.userInfo.markName ||

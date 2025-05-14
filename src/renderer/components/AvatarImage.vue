@@ -10,15 +10,15 @@ import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 
 const props = defineProps({
   src: String,
-  url: String,
+  name: String,
 });
 
 const url = ref('')
 const name = ref('');
 
 function getAvatarUrl(){
-    name.value = `friend-${props.chatItem.userId}`
-    url.value = props.chatItem.userHeadUrl;
+    name.value = props.name;
+    url.value = props.src;
 }
 
 onMounted(()=>{

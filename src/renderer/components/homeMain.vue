@@ -927,7 +927,7 @@ const reCheckGroupMsgRisk = ()=>{
                       : 'none',
                 }"
                 :url="item.userHeadUrl"
-                :name="`friend-${item.userId}`"
+                :name="`user-${item.userId}`"
               />
               <span> {{ item.userMarkName || item.userNick }}</span>
             </li>

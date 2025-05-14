@@ -368,7 +368,7 @@ function addFriendClick() {
                 style="border-radius: 12px"
                 fit="cover"
                 :url="data.userHeadUrl"
-                :name="`friend-${data.userId}`"
+                :name="`user-${data.userId}`"
               />
             </div>
             <p class="nick-name">{{ data.markName || data.userNick }}</p>
@@ -392,7 +392,7 @@ function addFriendClick() {
             <CommonAvatarImage
               class="img-info-header"
               :url="selectedfriend.userHeadUrl"
-              :name="`friend-${selectedfriend.userId}`"
+              :name="`user-${selectedfriend.userId}`"
             />
             <div class="friend-info-box">
               <p class="friend-info-markName">

@@ -11,8 +11,8 @@
 import {ref, onMounted, watch} from 'vue';
 
 const props = defineProps({
-    // 格式: friend-thirdID 或 group-thirdId
-    // 例如 friend-1、group-1
+    // 格式: user-thirdID 或 group-thirdId
+    // 例如 user-1、group-1
     name: {
         type: String,
         required: true

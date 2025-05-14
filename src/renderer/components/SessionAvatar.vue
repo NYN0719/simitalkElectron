@@ -23,7 +23,7 @@ function getAvatarUrl(){
     if(props.sessionItem.thirdType == 1){
         fileName = `group-${props.sessionItem.thirdID}`
     }else{
-        fileName = `friend-${props.sessionItem.thirdID}`
+        fileName = `user-${props.sessionItem.thirdID}`
     }
     name.value = fileName
     url.value = props.sessionItem.sessionPic;

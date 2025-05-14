@@ -269,7 +269,7 @@ const contentTextStyle = computed(() => {
       <div class="avatar">
         <AvatarImage
           :src="chatItem.avatar"
-          :name="`friend-${chatItem.userId}`"
+          :name="`user-${chatItem.senderID}`"
           @click="(e) => startLongPress(e, chatItem.senderID, chatItem)"
           @contextmenu.prevent="
             stopRightLongPress($event, chatItem.senderID, chatItem)
