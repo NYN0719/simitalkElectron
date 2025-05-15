@@ -49,14 +49,13 @@ const reEdit = (withdrawText) => {
 };
 
 const showCard = async (event, id, objInfo) => {
-
   const userInfo = await getUserInfo();
   if(userInfo.id == id) return;
   chatStore.setUserInfoCard({
       show: true,
       x: event.pageX,
       y: event.pageY,
-      userInfo: null
+      userInfo: objInfo
   });
   const friendListObj = (await getState("fiendList")) || [];
   const friend =
