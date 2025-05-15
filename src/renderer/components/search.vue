@@ -23,9 +23,9 @@
             <div class="searchResults" v-if="resultVisible">
                 <dl>
                     <dt>联系人</dt>
-                    <dd v-for="friend in friendList">
+                    <dd v-for="friend in filteredFriendList">
                         <img :src="friend.userHeadUrl" />
-                        <span>{{friend.userNick}}</span>
+                        <span v-html="getColorText(friend.userNick)" />
                     </dd>
                 </dl>
                 <dl>
@@ -46,12 +46,13 @@
 </template>
 
 <script setup>
-import {onMounted, ref} from "vue";
+import {computed, onMounted, ref} from "vue";
 import {debounce} from "@/common/utils";
 import {getState} from "@/store";
+import { pinyin } from 'pinyin-pro';
 
 const inputRef = ref(null);
-const searchText = ref('');
+const searchText = ref('n');
 const resultVisible = ref(true);
 const friendList = ref([]);
 const groupList = ref([]);
@@ -61,16 +62,26 @@ onMounted(()=>{
     initGroupList();
 })
 
+const filteredFriendList = computed(()=>{
+    return friendList.value.filter(item=> {
+        if(item.userNick.includes(searchText.value)) return true;
+        if(item.userNickPinYin && item.userNickPinYin.some(p=> p.startsWith(searchText.value))) return true;
+        return false;
+    })
+})
+
 const search = debounce(()=>{
     if(!searchText.value) return;
     if(friendList.value.length === 0 ) initFriendList();
     if(groupList.value.length === 0) initGroupList();
-    console.log(searchText.value)
 },1000)
 
 async function initFriendList(){
     const stateList = await getState('fiendList');
     friendList.value = stateList.reduce((p,c,index)=>{
+        c.data.forEach(item=>{
+            item.userNickPinYin = pinyin(item.userNick,{ toneType: 'none', type: 'array' });
+        })
         return p.concat(c.data);
     },[])
 }
@@ -92,6 +103,17 @@ function clearInput(e){
     inputRef.value?.blur();
     friendList.value = [];
     groupList.value = [];
+}
+
+function getColorText(text){
+    if(!searchText.value) return text;
+    const array = text.split("");
+    array.forEach(((item,index)=>{
+        if(item === searchText.value || pinyin(item).startsWith(searchText.value)){
+            array[index] = `<span class='green'>${item}</span>`
+        }
+    }))
+    return array.join('');
 }
 
 </script>
@@ -135,7 +157,10 @@ function clearInput(e){
         dd{
             display: flex; align-items: center; gap: 10px; margin: 10px 0;
             img{width: 40px; height: 40px; border-radius: 5px;}
-            span{white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+            &>span{white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+            :deep{
+                .green{color: #00dc82;}
+            }
         }
     }
 }
