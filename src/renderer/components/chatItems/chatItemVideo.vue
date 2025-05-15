@@ -105,6 +105,7 @@ import { ref, watch, onMounted } from "vue";
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import { useChatStore } from "@/store/pinia";
 import { PROGRESS_COLORS } from "@/constants";
+import { ElMessage } from "element-plus";
 const chatStore = useChatStore();
 const props = defineProps({
   chatItem: {

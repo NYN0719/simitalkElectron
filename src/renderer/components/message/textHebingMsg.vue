@@ -166,7 +166,7 @@ const parseQuoteData = computed(() => {
 const formatQuoteText = computed(() => {
   if (!parseQuoteData.value) return "";
   const userName =
-    parseQuoteData.value.user.name || parseQuoteData.value.user.userNick;
+    parseQuoteData.value.user.userNick || ''
   return userName;
 });
 </script>

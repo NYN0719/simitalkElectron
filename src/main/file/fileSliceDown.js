@@ -60,7 +60,7 @@ export default class FileSliceDownloader extends EventEmitter {
        }
     //开始下载和继续下载一个逻辑
     async downloadFile(fileInfo) {
-        console.log('file down or down resume 开始下载',this.fileData)
+        console.log('file down or down resume 开始下载 msgContent:',this.fileData.msgContent)
         const { msgType, downType } = this.fileData;
         if ((msgType === 5 || msgType === 13) && downType === 'continue') {
             // 继续下载
@@ -208,7 +208,7 @@ export default class FileSliceDownloader extends EventEmitter {
             const { msgType, clientMsgID } = this.fileData
             if (msgType == 5 || msgType == 13) {
                 let { thirdID, thirdType, msgContent ,isForward} = this.fileData;
-                console.log('下载完成',this.fileData)
+                console.log('下载完成msgContent',this.fileData.msgContent)
                 msgContent = JSON.parse(msgContent)
                 // 继续下载
                 msgContent.localUrl = finalFilePath;

@@ -529,7 +529,7 @@ function addColumnsIfNotExist(tableName, columns) {
                           }
                       });
                   } else {
-                      console.log(`Column ${field} already exists.`);
+                      // console.log(`Column ${field} already exists.`);
                       innerResolve();
                   }
               });

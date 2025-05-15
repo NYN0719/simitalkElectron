@@ -266,7 +266,10 @@ function copyOrderNumber(val) {
         </ul>
         <p class="add-friend-btn" v-else @click="sendFriendFun">添加好友</p>
       </div>
+
+
     </div>
+
   </div>
   <el-dialog
     v-model="sendMoudleType"
