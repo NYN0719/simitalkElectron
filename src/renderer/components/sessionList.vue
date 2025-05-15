@@ -78,7 +78,7 @@ const selectSession = async (items,type) => {
       chatStore.setNowGroup(nowGroup);
     }
   }
-
+  
   // 加载消息列表
   try {
     await chatStore.getChaList({ 
@@ -89,14 +89,14 @@ const selectSession = async (items,type) => {
     // 更新未读状态
     emit("getList");
     chatStore.clearsessionCallIds(items.thirdID);
-    items.unreadNum = 0;
-    updateSessionobj(items);
+    
   } catch (err) {
     console.error("获取消息列表失败:", err);
+  } finally {
     items.unreadNum = 0;
     updateSessionobj(items);
+    emit('getUserOrGroupInfo')
   }
-  emit('getUserOrGroupInfo')
 }
 
 
