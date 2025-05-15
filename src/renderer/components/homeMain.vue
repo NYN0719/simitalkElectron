@@ -790,7 +790,7 @@ const reCheckGroupMsgRisk = ()=>{
 }
 </script>
 <template>
-  <div class="homemain" @click="clearUnderNum">
+  <div class="homemain" >
     <div class="sidebar" :style="{ width: `${sidebarWidth}px` }">
       <sessionList @getList="sessionGG(nowSession)" @getUserOrGroupInfo = "getUserOrGroupInfo" ref="sessionListRef"/>
     </div>
@@ -803,6 +803,7 @@ const reCheckGroupMsgRisk = ()=>{
     <div
       class="main"
       :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }"
+      @click="clearUnderNum"
     >
       <div class="nochat" v-if="!nowSession.ID"></div>
       <div class="main-box" v-else>

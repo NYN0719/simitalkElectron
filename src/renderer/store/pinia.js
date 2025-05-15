@@ -134,11 +134,11 @@ export const useChatStore = defineStore('SimiTalk', () => {
           eventBus.emit("scrollToBottom");
         }
       }
-      sessionList.value.forEach((item) => {
-        if(item.thirdID == thirdID){
-          item.unreadNum = 0
-        }
-      });
+      // sessionList.value.forEach((item) => {
+      //   if(item.thirdID == thirdID){
+      //     item.unreadNum = 0
+      //   }
+      // });
       return list;
     }
   }
