@@ -625,4 +625,5 @@ const contentTextStyle = computed(() => {
   padding: 10px;
   line-height: 1.4;
 }
+
 </style>
