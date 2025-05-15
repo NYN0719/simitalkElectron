@@ -157,6 +157,7 @@ function copyOrderNumber(val) {
       :style="{ top: `${userInfoCardObj.y}px`, left: `${userInfoCardObj.x}px` }"
       class="userinfo-card-main"
     >
+      <template v-if="userInfoCardObj.userInfo">
       <ul class="userinfo-list">
         <div class="userinfo-list-top">
           <li>
@@ -266,7 +267,13 @@ function copyOrderNumber(val) {
         </ul>
         <p class="add-friend-btn" v-else @click="sendFriendFun">添加好友</p>
       </div>
+      </template>
+      <div v-else style="padding:20px">
+        <el-skeleton />
+      </div>
+
     </div>
+
   </div>
   <el-dialog
     v-model="sendMoudleType"
