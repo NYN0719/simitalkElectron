@@ -4,6 +4,7 @@ import { store } from "../ele-store.js";
 import { resolve } from "path";
 import { createSessionTable } from "./sessionSQLiteManager.js";
 import { createGroupUserTable } from "./groupUserManager.js";
+import oneTimeJobs from "../utils/oneTimeJobs.js";
 const sqlite3 = sqlite.verbose();
 let db = undefined;
 /**
@@ -28,6 +29,12 @@ function initDB(event, userId) {
       createGroupUserTable();
     }
   });
+
+  const currentVersion = store.get("appVersion");
+  if(store.get("oneTimeJob") != currentVersion){
+    store.set("oneTimeJob",currentVersion);
+    oneTimeJobs[currentVersion] && oneTimeJobs[currentVersion](db);
+  }
 }
 
 export function getDatabaseConnection(){
@@ -522,7 +529,7 @@ function addColumnsIfNotExist(tableName, columns) {
                           }
                       });
                   } else {
-                      console.log(`Column ${field} already exists.`);
+                      // console.log(`Column ${field} already exists.`);
                       innerResolve();
                   }
               });

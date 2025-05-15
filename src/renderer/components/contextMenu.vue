@@ -22,6 +22,8 @@ const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 import { useOnline } from "@vueuse/core";
 import useNowSession from "@/hook/useNowSeesion";
+import { createMessage } from "@/common/plugins/globalMessage";
+
 const { getNowSessionItem } = useNowSession();
 import { MESSAGE_TYPE } from "@/constants";   
 const online = useOnline();
@@ -77,18 +79,21 @@ const copy = async () => {
         clipboard.writeText(chatItemObj.value.msgContent);
       }
     }
-    $message.success("文字复制成功");
+    createMessage('复制成功')
+    // $message.success("文字复制成功");
   } else if (chatItemObj.value.msgType === 1) {
     copyImageFromPath(chatItemObj.value.localUrl);
   } else if (chatItemObj.value.msgType === 5) {
-    $message.error("暂不支持复制文件");
+    createMessage('暂不支持复制文件')
+    // $message.error("暂不支持复制文件");
   }
   hideMenu();
 };
 const copyImageFromPath = async (localUrl) => {
   // 确保路径是有效的
   if (!localUrl) {
-    $message.error("无效的图片路径");
+    createMessage('无效的图片路径')
+    // $message.error("无效的图片路径");
     return;
   }
 
@@ -157,14 +162,17 @@ const copyImageFromPath = async (localUrl) => {
 
         try {
           await navigator.clipboard.write([item]);
-          $message.success("图片复制成功");
+          createMessage('图片复制成功')
+          // $message.success("图片复制成功");
         } catch (err) {
-          $message.error("图片复制失败: " + err.message);
+          createMessage('复制失败')
+          // $message.error("图片复制失败: " + err.message);
         }
       }, "image/png");
     };
   } catch (error) {
-    $message.error("读取文件失败: " + error.message);
+    console.log(error)
+    // $message.error("读取文件失败: " + error.message);
   }
 };
 
@@ -219,7 +227,8 @@ const parseExifOrientation = (exifData) => {
 
 const forward = () => {
   if ((chatItemObj.value.msgType == 5 || chatItemObj.value.msgType == 13) && chatItemObj.value.fileState !== 1) {
-    $message.error("请下载后在转发");
+    createMessage('请下载后在转发')
+    // $message.error("请下载后在转发");
   } else {
     chatStore.setForwardText(chatItemObj.value);
   }
@@ -234,7 +243,8 @@ const quote = () => {
 
 const revoke = () => {
   if (new Date().getTime() - chatItemObj.value.msgTime < 3 * 60 * 1000) {
-    $message.success("撤回成功");
+    createMessage('撤回成功')
+    // $message.success("撤回成功");
     const msgItem = {
       messageType: 9,
       targetID: nowSession.value.thirdID,
@@ -245,7 +255,8 @@ const revoke = () => {
     };
     sendMessage(msgItem);
   } else {
-    $message.error("超过撤回时间");
+    createMessage('超过撤回时间')
+    // $message.error("超过撤回时间");
   }
   hideMenu();
 };
@@ -254,7 +265,8 @@ const deleteChatDialogVisible = ref(false);
 const deleteChat = () => {
   deleteChatDialogVisible.value = false;
   deleteChatFromTable(chatItemObj.value);
-  $message.success("删除");
+  createMessage('删除成功')
+  // $message.success("删除");
   hideMenu();
 };
 const deleteChatCancel = () => {
@@ -295,7 +307,8 @@ const saveFile = async () => {
 
   // 检查文件状态
   if ((msgType === 5 || msgType === 13) && fileState !== 1) {
-    $message.error("请下载后在另存");
+    createMessage('请下载后在另存')
+    // $message.error("请下载后在另存");
     hideMenu();
     ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
     return; // 早期返回
@@ -327,9 +340,11 @@ const handleSaveFileResponse = (event, response) => {
   isResponseHandled = true; // 设置标志位为已处理
   if (response.success) {
     // 使用适合 Vue 3 的消息提示方式
-    $message.success("保存成功");
+    createMessage('保存成功')
+    // $message.success("保存成功");
   } else {
-    $message.error(response.error);
+    createMessage(response.error)
+    // $message.error(response.error);
     // 如果是源文件不存在的错误，重置文件状态并触发重新下载
     if (response.error.includes("源文件路径不存在")) {
       chatItemObj.value.fileState = 0; // 重置为未下载状态
@@ -356,7 +371,8 @@ const openFileLocation = async () => {
     chatItemObj.value;
   // 检查文件状态
   if (msgType === 5 && fileState !== 1) {
-    $message.error("请下载后在打开");
+    createMessage('请下载后在打开')
+    // $message.error("请下载后在打开");
     hideMenu();
     ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
     return; // 早期返回
@@ -377,7 +393,8 @@ const openFileLocation = async () => {
 
 ipcRenderer.on("file-location-response", (event, response) => {
   if (response.success === false) {
-    $message.error(response.message); // 提示用户文件已移除
+    createMessage(response.message)
+    // $message.error(response.message); // 提示用户文件已移除
     // 重置文件状态为未下载
     chatItemObj.value.fileState = 0;
     chatItemObj.value.isUpload = false;
@@ -465,10 +482,11 @@ const addFriendSend = async () => {
   };
   const userAddFriendObj = await useAsyncData("userAddFriend", reData);
   if (userAddFriendObj.resultCode === "200") {
-    ElMessage({
-      type: "success",
-      message: "已发送",
-    });
+    createMessage('已发送')
+    // ElMessage({
+    //   type: "success",
+    //   message: "已发送",
+    // });
     sendMessage({
       messageType: 21,
       targetID: chatItemObj.value.userId,
@@ -476,10 +494,11 @@ const addFriendSend = async () => {
     });
     sendMoudleType.value = false;
   } else {
-    ElMessage({
-      type: "error",
-      message: userAddFriendObj.resultDesc,
-    });
+    createMessage(userAddFriendObj.resultDesc)
+    // ElMessage({
+    //   type: "error",
+    //   message: userAddFriendObj.resultDesc,
+    // });
   }
 };
 const multiSelect = () => {

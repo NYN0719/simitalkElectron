@@ -156,7 +156,7 @@ async function insertChart(data) {
             callIdList: JSON.parse(data.messageBody.callIdList || '[]'),
         }),
     }
-    const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData,data.chartType===0?'user':'group')
+    const msgRiskInfo =  SensitiveWordsManager.checkMsg(msgData,data.chartType===0?'user':'group')
     msgData.msgRiskInfo = msgRiskInfo
     const quoteDataObj = JSON.parse(data.messageBody.quoteData);
     if (quoteDataObj.messageType === 0) {

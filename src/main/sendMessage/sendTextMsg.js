@@ -32,7 +32,7 @@ async function sendTextMsg(data) {
       //文本消息内容
       msgContent: data.msgContent,
     };
-    const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData)
+    const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData)
     msgData.msgRiskInfo = msgRiskInfo
 
     //插入好友消息
@@ -105,7 +105,7 @@ async function sendTextMsg(data) {
       msgContent: data.msgContent,
       // callIdList:data.messageBody.callIdList? JSON.stringify(data.messageBody?.callIdList) :[],
     };
-    const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData,'group')
+    const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData,'group')
     msgData.msgRiskInfo = msgRiskInfo
     if (data.messageBody) {
       msgData.callIdList = JSON.stringify(data.messageBody?.callIdList)
@@ -214,7 +214,7 @@ async function insertPersonChart(data) {
     //文本消息内容
     msgContent: data.msgContent,
   };
-  const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData)
+  const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData)
   msgData.msgRiskInfo = msgRiskInfo
   // 插入好友消息
   try {
@@ -247,7 +247,7 @@ async function insertGroupChat(data) {
     msgContent: data.msgContent,
     callIdList: JSON.stringify([]),
   };
-  const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData,'group')
+  const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData,'group')
   msgData.msgRiskInfo = msgRiskInfo
   try {
     await insertGroupChatToTable(
