@@ -4,7 +4,7 @@
       <pre>{{ parsedData.text }}</pre>
     </div>
     <!-- 引用消息 -->
-    <div class="content-quote">
+    <div class="content-quote" >
       <!-- 引用消息展示  -->
       <div class="qutedataObj">
         <!-- 文本 -->
@@ -619,14 +619,23 @@ const processUserArray = (userArray) => {
 <style scoped lang="less">
 .quote-box {
   text-align: left;
+  user-select: text;
 }
 .quote-box-reverse {
   text-align: right;
+  .content-quote {
+    display: block;
+    width: fit-content;
+    margin-left: auto;
+  }
 }
 pre {
   white-space: pre-wrap;
   overflow-wrap: break-word; /* 允许长单词换行 */
+  word-break: break-all;
+  text-align: left;
 }
+
 .content-text-box {
   border-radius: 10px;
   box-sizing: border-box;
@@ -635,9 +644,13 @@ pre {
   overflow: hidden;
   display: inline-block;
   max-width: 100%;
+  line-height: 1.2;
+  font-size: 14px;
+  margin-right: auto;
 }
 .content-quote {
-  width: 100%;
+  // width: 100%;
+  display: table-cell;
 }
 
 .qutedataObj {

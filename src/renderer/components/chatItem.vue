@@ -49,33 +49,38 @@ const reEdit = (withdrawText) => {
 };
 
 const showCard = async (event, id, objInfo) => {
+
   const userInfo = await getUserInfo();
+  if(userInfo.id == id) return;
+  chatStore.setUserInfoCard({
+      show: true,
+      x: event.pageX,
+      y: event.pageY,
+      userInfo: null
+  });
   const friendListObj = (await getState("fiendList")) || [];
   const friend =
     friendListObj
       .flatMap((friend) => friend.data)
       .find((item) => item.userId === id) || null;
-  const reData = {
-    userId: id,
-  };
-  let userUserInfoObj = await useAsyncData("userUserInfo", reData);
-  if (userUserInfoObj.resultCode === "200") {
-    if (friend) {
-      userUserInfoObj.content.data.markName = objInfo.markName;
-      userUserInfoObj.content.data.userNick =
-        userUserInfoObj.content.data.userNick || objInfo.nickName;
+  if(friend){
       const userInfoCardObj = {
         show: true,
         x: event.pageX,
         y: event.pageY,
         userInfo: {
           isFriend: true,
-          isMe: userInfo.id == id ? true : false,
-          ...userUserInfoObj.content.data,
+          isMe: false,
+          ...friend
         },
       };
+
       chatStore.setUserInfoCard(userInfoCardObj);
-    } else {
+      return;
+  }
+
+  let userUserInfoObj = await useAsyncData("userUserInfo", {userId: id});
+  if (userUserInfoObj.resultCode === "200") {
       const userInfoCardObj = {
         show: userInfo.id == id ? false : true,
         x: userInfo.id != id ? event.pageX : event.pageX - 300,
@@ -88,7 +93,6 @@ const showCard = async (event, id, objInfo) => {
         },
       };
       chatStore.setUserInfoCard(userInfoCardObj);
-    }
   }
 };
 // 左键点击事件
@@ -192,6 +196,7 @@ const handleLinkClick = async (event) => {
 const contentTextStyle = computed(() => {
   let background = "";
   let marginTop = "";
+  let padding = "";
   const chatItem = props.chatItem;
   if (
     chatItem.msgBelong === 0 &&
@@ -205,12 +210,16 @@ const contentTextStyle = computed(() => {
   } else if (chatItem.msgType == MESSAGE_TYPE.QUOTE) {
     background = "transparent";
   }
-  if (nowSession.thirdType === 0 && chatItem.msgBelong == 1) {
+  if (chatItem.msgBelong == 1 && nowSession.value.thirdType === 0) {
     marginTop = "6px";
+  }
+  if (chatItem.msgType == MESSAGE_TYPE.QUOTE) {
+    padding = "0";
   }
   return {
     background: background,
     marginTop: marginTop,
+    padding: padding,
   };
 });
 </script>
@@ -431,12 +440,6 @@ const contentTextStyle = computed(() => {
     }
     to {
       transform: rotate(360deg);
-    }
-  }
-  .el-image {
-    .el-icon {
-      color: #fff;
-      animation: rotate 2s linear infinite; /* 持续旋转动画 */
     }
   }
 

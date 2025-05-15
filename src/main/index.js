@@ -30,6 +30,7 @@ let myWindow = null;
 let tray = null;
 let flashInterval = null; // 用于Windows托盘图标闪烁
 let unreadCount = 0; // 未读消息计数
+import "./update";
 
 console.log("app start");
 app.isQuiting = false; // 初始化退出标志
