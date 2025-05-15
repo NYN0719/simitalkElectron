@@ -50,32 +50,36 @@ const reEdit = (withdrawText) => {
 
 const showCard = async (event, id, objInfo) => {
   const userInfo = await getUserInfo();
+  if(userInfo.id == id) return;
+  chatStore.setUserInfoCard({
+      show: true,
+      x: event.pageX,
+      y: event.pageY,
+      userInfo: objInfo
+  });
   const friendListObj = (await getState("fiendList")) || [];
   const friend =
     friendListObj
       .flatMap((friend) => friend.data)
       .find((item) => item.userId === id) || null;
-  const reData = {
-    userId: id,
-  };
-  let userUserInfoObj = await useAsyncData("userUserInfo", reData);
-  if (userUserInfoObj.resultCode === "200") {
-    if (friend) {
-      userUserInfoObj.content.data.markName = objInfo.markName;
-      userUserInfoObj.content.data.userNick =
-        userUserInfoObj.content.data.userNick || objInfo.nickName;
+  if(friend){
       const userInfoCardObj = {
         show: true,
         x: event.pageX,
         y: event.pageY,
         userInfo: {
           isFriend: true,
-          isMe: userInfo.id == id ? true : false,
-          ...userUserInfoObj.content.data,
+          isMe: false,
+          ...friend
         },
       };
+
       chatStore.setUserInfoCard(userInfoCardObj);
-    } else {
+      return;
+  }
+
+  let userUserInfoObj = await useAsyncData("userUserInfo", {userId: id});
+  if (userUserInfoObj.resultCode === "200") {
       const userInfoCardObj = {
         show: userInfo.id == id ? false : true,
         x: userInfo.id != id ? event.pageX : event.pageX - 300,
@@ -88,7 +92,6 @@ const showCard = async (event, id, objInfo) => {
         },
       };
       chatStore.setUserInfoCard(userInfoCardObj);
-    }
   }
 };
 // 左键点击事件
@@ -192,6 +195,7 @@ const handleLinkClick = async (event) => {
 const contentTextStyle = computed(() => {
   let background = "";
   let marginTop = "";
+  let padding = "";
   const chatItem = props.chatItem;
   if (
     chatItem.msgBelong === 0 &&
@@ -205,12 +209,16 @@ const contentTextStyle = computed(() => {
   } else if (chatItem.msgType == MESSAGE_TYPE.QUOTE) {
     background = "transparent";
   }
-  if (nowSession.thirdType === 0 && chatItem.msgBelong == 1) {
+  if (chatItem.msgBelong == 1 && nowSession.value.thirdType === 0) {
     marginTop = "6px";
+  }
+  if (chatItem.msgType == MESSAGE_TYPE.QUOTE) {
+    padding = "0";
   }
   return {
     background: background,
     marginTop: marginTop,
+    padding: padding,
   };
 });
 
@@ -278,8 +286,13 @@ const multiSelectMessagesClientMsgID = computed(() => {
       <!-- 修改群名称消息 -->
       <p>{{ chatItem.msgContent }}</p>
     </div>
+
     <div
       class="multiple-box"
+      :class="{
+        'chat-item': true,
+        'chat-item-right': chatItem.msgBelong === 0,
+      }"
       v-else-if="
         chatItem.msgType !== MESSAGE_TYPE.REVOKE &&
         chatItem.msgContent &&
@@ -295,142 +308,134 @@ const multiSelectMessagesClientMsgID = computed(() => {
           @change="handleMultiSelectCheckboxChange"
         />
       </div>
-
-      <div
-        :class="{
-          'chat-item': true,
-          'chat-item-right': chatItem.msgBelong === 0,
-        }"
-      >
-        <div class="avatar">
-          <AvatarImage
-            :src="chatItem.avatar"
-            @click="(e) => startLongPress(e, chatItem.senderID, chatItem)"
-            @contextmenu.prevent="
-              stopRightLongPress($event, chatItem.senderID, chatItem)
-            "
-          />
-        </div>
-        <div class="content">
+      <div class="avatar">
+        <AvatarImage
+          :src="chatItem.avatar"
+          @click="(e) => startLongPress(e, chatItem.senderID, chatItem)"
+          @contextmenu.prevent="
+            stopRightLongPress($event, chatItem.senderID, chatItem)
+          "
+        />
+      </div>
+      <div class="content">
+        <div
+          :class="{
+            chatItemClass: true,
+            chatItemClassRight: chatItem.msgBelong === 0,
+          }"
+        >
+          <!-- 发送中loading -->
           <div
             :class="{
-              chatItemClass: true,
-              chatItemClassRight: chatItem.msgBelong === 0,
+              'self-left': true,
+              'self-left-right': chatItem.msgBelong === 1,
+              'self-left-left': chatItem.msgBelong === 0,
             }"
           >
-            <!-- 发送中loading -->
             <div
-              :class="{
-                'self-left': true,
-                'self-left-right': chatItem.msgBelong === 1,
-                'self-left-left': chatItem.msgBelong === 0,
+              class="self-loading"
+              v-if="
+                chatItem.msgState === 1 &&
+                chatItem.msgType != MESSAGE_TYPE.FILE &&
+                chatItem.msgBelong == 0 &&
+                chatItem.msgType != MESSAGE_TYPE.VIDEO &&
+                chatItem.msgBelong == 0
+              "
+            >
+              <LoadingComponent />
+            </div>
+            <div class="self-loading">
+              <WarnComponent
+                :chatItem="chatItem"
+                v-if="chatItem.msgState === 3"
+              />
+            </div>
+          </div>
+          <div
+            class="content-nick"
+            v-if="chatItem.msgBelong !== 0 && nowSession.thirdType == 1"
+          >
+            <span
+              v-if="false && nowSession.thirdType == 1 && chatItem.userName"
+              class="userCid"
+              :style="{
+                width: 90,
+                padding: 0,
+                display: 'inline-block',
+                color:
+                  chatItem.isDeputyGroupMaster == 1
+                    ? '#07C160'
+                    : chatItem.isGroupMaster == 1
+                      ? '#EF872B'
+                      : '',
               }"
+              >{{ chatItem.userName }}</span
             >
-              <div
-                class="self-loading"
-                v-if="
-                  chatItem.msgState === 1 &&
-                  chatItem.msgType != MESSAGE_TYPE.FILE &&
-                  chatItem.msgBelong == 0 &&
-                  chatItem.msgType != MESSAGE_TYPE.VIDEO &&
-                  chatItem.msgBelong == 0
-                "
-              >
-                <LoadingComponent />
-              </div>
-              <div class="self-loading">
-                <WarnComponent
-                  :chatItem="chatItem"
-                  v-if="chatItem.msgState === 3"
-                />
-              </div>
-            </div>
-            <div
-              class="content-nick"
-              v-if="chatItem.msgBelong !== 0 && nowSession.thirdType == 1"
-            >
-              <span
-                v-if="nowSession.thirdType == 1 && chatItem.userName"
-                class="userCid"
-                :style="{
-                  width: 90,
-                  padding: 0,
-                  display: 'inline-block',
-                  color:
-                    chatItem.isDeputyGroupMaster == 1
-                      ? '#07C160'
-                      : chatItem.isGroupMaster == 1
-                        ? '#EF872B'
-                        : '',
-                }"
-                >{{ chatItem.userName }}</span
-              >
 
-              {{ chatItem.markName || chatItem.nickName || chatItem.userNick }}
-            </div>
-            <div
-              class="content-box"
-              :style="contentTextStyle"
-              @contextmenu.prevent="showMenu($event, chatItem)"
-            >
-              <!-- 消息类型组件 -->
-              <ChatItemText
-                v-if="chatItem.msgType === MESSAGE_TYPE.TEXT"
-                :chatItem="chatItem"
-              />
-              <ChatItemImage
-                v-else-if="chatItem.msgType === MESSAGE_TYPE.IMAGE"
-                :chatItem="chatItem"
-                :nowSession="nowSession"
-              />
-              <ChatItemVideo
-                v-else-if="chatItem.msgType === MESSAGE_TYPE.VIDEO"
-                :chatItem="chatItem"
-                :nowSession="nowSession"
-              />
-              <ChatItemFile
-                v-else-if="chatItem.msgType === MESSAGE_TYPE.FILE"
-                :chatItem="chatItem"
-                :nowSession="nowSession"
-              />
-              <ChatItemVoice
-                v-else-if="chatItem.msgType === MESSAGE_TYPE.VOICE"
-                :chatItem="chatItem"
-              />
-              <ChatItemCard
-                v-else-if="chatItem.msgType === MESSAGE_TYPE.CARD"
-                :chatItem="chatItem"
-              />
-              <ChatItemArticle
-                v-else-if="chatItem.msgType === MESSAGE_TYPE.ARTICLE"
-                :chatItem="chatItem"
-              />
-              <ChatItemForward
-                v-else-if="chatItem.msgType === MESSAGE_TYPE.FORWARD"
-                :chatItem="chatItem"
-                :nowSession="nowSession"
-              />
-              <ChatItemQuote
-                v-else-if="chatItem.msgType === MESSAGE_TYPE.QUOTE"
-                :chatItem="chatItem"
-                :nowSession="nowSession"
-              />
-              <ChatItemCall
-                v-else-if="
-                  chatItem.msgType === MESSAGE_TYPE.VOICECALL ||
-                  chatItem.msgType === 130 ||
-                  chatItem.msgType === 131
-                "
-                :chatItem="chatItem"
-              />
+            {{ chatItem.markName || chatItem.nickName || chatItem.userNick }}
+          </div>
+          <div
+            class="content-box"
+            :style="contentTextStyle"
+            @contextmenu.prevent="showMenu($event, chatItem)"
+          >
+            <!-- 消息类型组件 -->
+            <ChatItemText
+              v-if="chatItem.msgType === MESSAGE_TYPE.TEXT"
+              :chatItem="chatItem"
+            />
+            <ChatItemImage
+              v-else-if="chatItem.msgType === MESSAGE_TYPE.IMAGE"
+              :chatItem="chatItem"
+              :nowSession="nowSession"
+            />
+            <ChatItemVideo
+              v-else-if="chatItem.msgType === MESSAGE_TYPE.VIDEO"
+              :chatItem="chatItem"
+              :nowSession="nowSession"
+            />
+            <ChatItemFile
+              v-else-if="chatItem.msgType === MESSAGE_TYPE.FILE"
+              :chatItem="chatItem"
+              :nowSession="nowSession"
+            />
+            <ChatItemVoice
+              v-else-if="chatItem.msgType === MESSAGE_TYPE.VOICE"
+              :chatItem="chatItem"
+            />
+            <ChatItemCard
+              v-else-if="chatItem.msgType === MESSAGE_TYPE.CARD"
+              :chatItem="chatItem"
+            />
+            <ChatItemArticle
+              v-else-if="chatItem.msgType === MESSAGE_TYPE.ARTICLE"
+              :chatItem="chatItem"
+            />
+            <ChatItemForward
+              v-else-if="chatItem.msgType === MESSAGE_TYPE.FORWARD"
+              :chatItem="chatItem"
+              :nowSession="nowSession"
+            />
+            <ChatItemQuote
+              v-else-if="chatItem.msgType === MESSAGE_TYPE.QUOTE"
+              :chatItem="chatItem"
+              :nowSession="nowSession"
+            />
+            <ChatItemCall
+              v-else-if="
+                chatItem.msgType === MESSAGE_TYPE.VOICECALL ||
+                chatItem.msgType === 130 ||
+                chatItem.msgType === 131
+              "
+              :chatItem="chatItem"
+            />
 
-              <!-- 特殊处理 -->
-              <div v-else-if="chatItem.msgType == 30 && !messages?.length">
-                暂不支持该消息，请前往移动端查看
-              </div>
-              <div class="content-quote" v-else>
-                <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
-              </div>
+            <!-- 特殊处理 -->
+            <div v-else-if="chatItem.msgType == 30 && !messages?.length">
+              暂不支持该消息，请前往移动端查看
+            </div>
+            <div class="content-quote" v-else>
+              <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
             </div>
           </div>
         </div>
@@ -461,8 +466,8 @@ const multiSelectMessagesClientMsgID = computed(() => {
   font-size: 10px; /* 将 30px 替换为你想要的大小 */
 }
 .chat-item-box {
-  // 多选item
-  .multiple-box {
+   // 多选item
+   .multiple-box {
     display: flex;
     justify-content: center;
     .checkbox-container{
@@ -481,7 +486,6 @@ const multiSelectMessagesClientMsgID = computed(() => {
     }
   }
   }
-
   pre {
     white-space: pre-wrap;
     overflow-wrap: break-word; /* 允许长单词换行 */
@@ -494,12 +498,6 @@ const multiSelectMessagesClientMsgID = computed(() => {
     }
     to {
       transform: rotate(360deg);
-    }
-  }
-  .el-image {
-    .el-icon {
-      color: #fff;
-      animation: rotate 2s linear infinite; /* 持续旋转动画 */
     }
   }
 
@@ -686,4 +684,5 @@ const multiSelectMessagesClientMsgID = computed(() => {
   padding: 10px;
   line-height: 1.4;
 }
+
 </style>
