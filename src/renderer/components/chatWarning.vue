@@ -8,13 +8,11 @@
 </template>
 
 <script setup>
-import { computed, ref, watch, defineExpose } from "vue";
+import { computed, ref, defineExpose } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, setState } from "@/store";
 import { useWhiteListStore } from "@/store/whiteList";
 const whiteListStore = useWhiteListStore();
-import { useChatStore } from '@/store/pinia'
-const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 const props = defineProps({
   thirdID: {
@@ -123,7 +121,6 @@ const getUserOrGroupInfo = async () => {
   }
 };
 const init = async () => {
-  await whiteListStore.init();
   await getUserOrGroupInfo();
   getGroupUserPromptConfig();
 }
@@ -132,6 +129,7 @@ const init = async () => {
 ipcRenderer.on("refresh-risk-info", (event, response) => {
   getUserOrGroupInfo();
 });
+
 defineExpose({
   getGroupInfo,
   getUserOrGroupInfo,
