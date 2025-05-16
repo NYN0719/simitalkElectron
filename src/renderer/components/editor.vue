@@ -827,7 +827,7 @@ const handleInput = (event) => {
     return;
   }
 
-  // 只在输入“@”时显示建议框
+  // 只在输入"@"时显示建议框
   if (event.data === "@" && !isPinYin) {
     showSuggestions.value = true; // 显示建议框
     fetchUserInfo(nowSession.value);
@@ -915,11 +915,10 @@ const filteredUserList = computed(() => {
         item.userNick.toLowerCase().includes(userSearchKey.value.toLowerCase()))
     );
   });
-
-
-  // 检查 userInfo.value.id 是否在 groupUserId 中
-  if (props.groupDetail.groupUserId === userInfo.value.id) {
-    // 如果是组长，推入所有用户数据到数组的第一项
+  // 检查 userInfo.value.id 是否在 groupUserId 中或者是否是群管理员
+  if (props.groupDetail.groupUserId === userInfo.value.id || 
+      groupUserList.value.find(user => user.userId === userInfo.value.id)?.isDeputyGroupMaster) {
+    // 如果是群主或群管理员，推入"所有人"选项到数组的第一项
     filteredList.unshift({
       userHeadUrl:
         "https://dcdn.simitalk.com/n/cnv0rhttwcqq/b/bucket-im-test/o/im-images/2024-12-06/283f9-1733471937273-1733471937266syr_thumbnail.png",

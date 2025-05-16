@@ -9,17 +9,56 @@ import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import useNowSession from "@/hook/useNowSeesion";
 const { getNowSessionItem } = useNowSession();
+import { createMessage } from "@/common/plugins/globalMessage";
+
+import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 const userInfoCardObj = computed(() => {
   return ref(chatStore.userInfoCard).value;
 });
 const inputMarkName = ref(false);
+
+// 计算字符长度，中文算2个字符，其他算1个
+const calculateCharLength = (str) => {
+  if (!str) return 0;
+  let length = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charAt(i);
+    // 判断是否为中文字符
+    if (/[\u4e00-\u9fa5]/.test(char)) {
+      length += 2;
+    } else {
+      length += 1;
+    }
+  }
+  return length;
+};
+
 //修改备注
+
 const toggleMarkNameInput = async (event) => {
   inputMarkName.value = true;
 };
 const updateFriendMarkName = async () => {
+  const markName = userInfoCardObj.value.userInfo.markName;
+  const charLength = calculateCharLength(markName);
+  
+  if (charLength > 20) {
+    createMessage('备注名不能超过20个字符（中文占2个字符）')
+    return;
+  }
+  chatStore.chatList.forEach(item => {
+    if (item.userId === userInfoCardObj.value.userInfo.userId) {
+      item.markName = markName;
+      item.nickName = markName;
+    }
+  });
+  const sessionItem = chatStore.sessionList.find(item=>item.thirdID === userInfoCardObj.value.userInfo.userId)
+  if(sessionItem){
+    sessionItem.sessionName = markName;
+    updateSessionobj(sessionItem)
+  }
   const userInfo = await getUserInfo();
   const reData = {
     userId: userInfo.id,
@@ -30,7 +69,6 @@ const updateFriendMarkName = async () => {
     "userUpdateFriendMarkName",
     reData
   );
-  console.log(userUpdateFriendMarkNameObj);
   inputMarkName.value = false;
   const fiendListReData = {
     userId: userInfo.id,
@@ -97,6 +135,7 @@ const hideCard = () => {
     y: 0,
     userInfo: {},
   });
+  inputMarkName.value = false;
 };
 const sendMoudleType = ref(false); // 添加好友弹框
 const greetWord = ref(""); // 添加好友问候
@@ -124,10 +163,11 @@ const addFriendSend = async () => {
   };
   const userAddFriendObj = await useAsyncData("userAddFriend", reData);
   if (userAddFriendObj.resultCode === "200") {
-    ElMessage({
-      type: "success",
-      message: "已发送",
-    });
+    createMessage('已发送')
+    // ElMessage({
+    //   type: "success",
+    //   message: "已发送",
+    // });
     sendMessage({
       messageType: 21,
       targetID: addfriendObj.value.userId,
@@ -144,10 +184,7 @@ const addFriendSend = async () => {
 };
 function copyOrderNumber(val) {
   navigator.clipboard.writeText(val).then(() => {
-    ElMessage({
-      type: "success",
-      message: "复制成功",
-    });
+    createMessage('复制成功')
   });
 }
 </script>
@@ -167,13 +204,17 @@ function copyOrderNumber(val) {
               :name="`user-${userInfoCardObj.userInfo.userId}`"
             />
             <div class="userinfo-box">
-              <p class="userinfo-markName" @dblclick="copyOrderNumber( userInfoCardObj.userInfo.markName ||
-                  userInfoCardObj.userInfo.userNick)">
-                {{
+              <p class="userinfo-markName" v-if="!inputMarkName">
+                <span class="text">{{
                   userInfoCardObj.userInfo.markName ||
                   userInfoCardObj.userInfo.userNick
-                }}
+                }}</span>
+                <el-icon v-if="userInfoCardObj.userInfo.isFriend" style="cursor: pointer;" @click="inputMarkName = true"><EditPen /></el-icon>
               </p>
+              <div v-else style="display: flex; align-items: center; gap: 8px;">
+                <input type="text" v-model="userInfoCardObj.userInfo.markName" style="width: 80%;">
+                <el-button type="text" size="small" @click="updateFriendMarkName">保存</el-button>
+              </div>
               <p
                 class="userinfo-text"
                 v-if="
@@ -349,15 +390,19 @@ function copyOrderNumber(val) {
           .userinfo-markName {
             cursor: pointer;
             padding: 1px 0;
-            width: 160px;
+            max-width: 160px;
             font-weight: 600;
             font-size: 14px;
             color: #1a1a1a;
-            /* margin: 2px 0; */
-            /* margin-top: 4px; */
-            overflow: hidden; /* 确保超出部分隐藏 */
-            white-space: nowrap; /* 确保文本在一行内显示 */
-            text-overflow: ellipsis; /* 使用省略号表示超出的文本 */
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            .text {
+              overflow: hidden;
+              white-space: nowrap;
+              text-overflow: ellipsis;
+              flex: 1;
+            }
           }
           .userinfo-text {
             font-size: 10px;
