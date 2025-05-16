@@ -14,6 +14,7 @@ import {fileMsgToSocketMsg} from './uitls/msgToSocketMsg.js'
 import { MESSAGETYPE } from '../constant.js'
 import { sendVideoMsg } from './sendVideoMsg.js'
 
+// 逐条转发 单条转发
 async function sendForward(data) {
     const { messageList } = data
     console.log('messageList',messageList)
@@ -45,9 +46,27 @@ async function sendForward(data) {
 }
 
 // 合并转发
-async function sendMergedForward(messageList) {
-    const socketMsg = getSendForwardMessage(messageList)
-    sendMsg(socketMsg)
+async function sendMergedForward(data) {
+    const userInfo = store.get(`state.userInfo`);
+
+    const socketMsg = {
+        objectType: 1,
+        messageType: 30,
+        userBody: {
+          userId: userInfo.id,
+          userCode: userInfo.countryCode,
+          userHeadUrl: userInfo.userHeadUrl,
+          userSex: userInfo.userSex,
+          userNick: userInfo.userNick,
+          userSign: userInfo.userSign,
+          userPk: userInfo.userPk,
+        },
+        friendUserId: data.targetID,
+        messageBody: {
+            messageContent: data.messageContent
+        },
+      };
+      sendMsg(socketMsg);
 }
 
 function getSendForwardMessage(messageList) {
@@ -58,6 +77,7 @@ function getSendForwardMessage(messageList) {
 }
 
 export {
-    sendForward
+    sendForward,
+    sendMergedForward
 }
 

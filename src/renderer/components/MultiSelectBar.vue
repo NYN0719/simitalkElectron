@@ -70,7 +70,7 @@ const cancel = () => {
 // 逐条转发
 const forwardOneByOne = () => {
   if (selectedCount.value === 0) {
-    ElMessage.warning("请至少选择一条消息");
+    createMessage("请至少选择一条消息");
     return;
   }
   const list = chatStore.multiSelectMessages
@@ -81,16 +81,19 @@ const forwardOneByOne = () => {
 // 合并转发
 const forwardMerged = () => {
   if (selectedCount.value === 0) {
-    ElMessage.warning("请至少选择一条消息");
+    createMessage("请至少选择一条消息");
     return;
   }
+  const list = chatStore.multiSelectMessages
+  chatStore.setForwardMsgList(list)
+  chatStore.setForwardMsgType(FORWARD_MSG_TYPE.MERGED)
 };
 
 
 // 保存至电脑
 const saveToComputer = () => {
   if (selectedCount.value === 0) {
-    ElMessage.warning("请至少选择一条消息");
+    createMessage("请至少选择一条消息");
     return;
   }
   // emit("save-to-computer", props.selectedMessages);
@@ -99,7 +102,7 @@ const saveToComputer = () => {
 // 删除消息
 const deleteMessages = () => {
   if (selectedCount.value === 0) {
-    ElMessage.warning("请至少选择一条消息");
+    createMessage("请至少选择一条消息");
     return;
   }
 

@@ -150,7 +150,7 @@
             <div v-if="forwardMsgType == FORWARD_MSG_TYPE.MERGED">
               <div class="forward-msg-item">
                 <div class="contentClass">
-                  {{ parsedData(item).text }}
+                  合并转发
                 </div>
               </div>
             </div>
