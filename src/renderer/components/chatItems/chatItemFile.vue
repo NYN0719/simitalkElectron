@@ -4,11 +4,7 @@
     <div
       class="content-file"
       v-if="chatItem.msgBelong === 1"
-      @click="
-        chatItem.percentage < 100
-          ? continueFile(chatItem.isUpload, chatItem.percentage)
-          : null
-      "
+      @click="downloadFileFun()"
       :style="{ cursor: 'pointer' }"
     >
       <div class="img-filetype">
@@ -74,7 +70,7 @@
     <!-- 别人发送的文件消息 -->
     <div
       class="content-file"
-      style="position: relative"
+      style="position: relative;cursor: pointer" 
       v-else
       @click="downloadFileFun()"
     >
@@ -234,31 +230,7 @@ const downloadFileFun = async () => {
     return; // 如果正在下载，直接返回
   }
 
-  if (Number(props.chatItem.fileState) === 0) {
-    isDownloading.value = true; // 开始下载，设置状态
-
-    const item = {
-      fileName: props.chatItem.fileName,
-      fileURL: props.chatItem.fileURL,
-    };
-
-    try {
-      // window.api.startDownFile({
-      //   ...props.chatItem,
-      //   ...nowSession.value,
-      //   fileName: item.fileName,
-      //   fileUrl: item.fileURL,
-      // });
-    } catch (error) {
-      console.log("error", error);
-      ElMessage({
-        type: "error",
-        message: "下载过程中发生错误",
-      });
-    } finally {
-      isDownloading.value = false; // 下载完成，重置状态
-    }
-  } else if (Number(props.chatItem.fileState) === 1) {
+ if (Number(props.chatItem.fileState) === 1) {
     // 打开文件
     const data = await window.api.checkFileExists(
       props.chatItem.localUrl || props.chatItem.fileURL
@@ -277,6 +249,8 @@ const downloadFileFun = async () => {
       props.chatItem.isUpload = false;
       props.chatItem.percentage = 0;
     }
+  }else{
+    continueFile(props.chatItem.isUpload, props.chatItem.percentage)
   }
 };
 
@@ -351,15 +325,6 @@ const pauseFileSync = (item) => {
   });
 };
 
-// 消息同步继续下载
-const continueFileSync = (item) => {
-  window.api.continueDownFile({
-    ...item,
-    ...nowSession.value,
-    fileName: `${item.fileName}.${item.fileSuffix}`,
-    fileUrl: item.fileURL,
-  });
-};
 </script>
 
 <style scoped lang="less">

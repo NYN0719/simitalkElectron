@@ -742,11 +742,57 @@ const clearUnderNum = () => {
   // 清除@人标识
   chatStore.clearsessionCallIds(nowSession.value.thirdID);
 };
+// 获取群消息后，重新检查群组未读消息的风险检查
+const getUserOrGroupInfo = async()=>{
+  await chatWarningRef.value?.init();
+  // 群组
+  if(nowSession.value.thirdType === 1){
+    reCheckGroupMsgRisk()
+  }
+}
+const sessionListRef = ref(null)
+// 重新检查群组未读消息的风险检查，因为点击会话后，才能取完群内是否有白名单用户，之前插入表中的消息没有机会检查，所以未读消息风险检查需要重新检查
+const reCheckGroupMsgRisk = ()=>{
+  const currentUnreadNum = sessionListRef.value.currentUnreadNum
+  // 重新计算群组未读消息的风险检查
+  const chatList = chatStore.chatList
+  if(currentUnreadNum && chatList.length >= currentUnreadNum){
+    //  从后面截取未读
+    const unReadList = chatList.slice(-currentUnreadNum)
+    unReadList.forEach(async(item)=>{item
+      const groupId = item.groupId??nowSession.value.thirdID
+      try {
+        const serializableItem = {
+          clientMsgID: item.clientMsgID,
+          groupId: groupId,
+          msgType: item.msgType,
+          msgContent: item.msgContent,
+          senderID:item.senderID,
+          msgRiskInfo:item.msgRiskInfo,
+        }
+        
+        const msgRiskInfo = await ipcRenderer.invoke("sensitiveWordsCheck", {
+          ...serializableItem,
+          isGroup: true
+        });
+        
+        serializableItem.msgRiskInfo = msgRiskInfo
+        // 更新视图
+        chatStore.updateDataChat({...serializableItem,thirdID:nowSession.value.thirdID})
+      
+        // 发送到主进程，更新表
+        ipcRenderer.send('renderUpdateGroupChatToTable', serializableItem)
+      } catch (error) {
+        console.error('Error processing message:', error)
+      }
+    })
+  }
+}
 </script>
 <template>
-  <div class="homemain" @click="clearUnderNum">
+  <div class="homemain" >
     <div class="sidebar" :style="{ width: `${sidebarWidth}px` }">
-      <sessionList @getList="sessionGG(nowSession)" />
+      <sessionList @getList="sessionGG(nowSession)" @getUserOrGroupInfo = "getUserOrGroupInfo" ref="sessionListRef"/>
     </div>
     <div
       class="drag-bar"
@@ -757,6 +803,7 @@ const clearUnderNum = () => {
     <div
       class="main"
       :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }"
+      @click="clearUnderNum"
     >
       <div class="nochat" v-if="!nowSession.ID"></div>
       <div class="main-box" v-else>

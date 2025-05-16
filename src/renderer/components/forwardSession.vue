@@ -286,7 +286,7 @@ function deleSelectFriend(data, i) {
 const filteredList = computed(() => {
   const searchKeyLower = searkey.value.toLowerCase();
 
-  return friendList.value
+  const fList = friendList.value
     .map((item) => {
       // 保留原始选中状态
       const filteredData = item.data.map(ele => ({
@@ -305,10 +305,18 @@ const filteredList = computed(() => {
     }).reduce((p,c,index)=>{
         return p.concat(c);
     },[])
-    .sort((a,b)=>{
-      const bIndex = sessionList.value.findIndex(s=> s.thirdID == b.userId || s.thirdID == b.id);
-      const aIndex = sessionList.value.findIndex(s=> s.thirdID == a.userId || s.thirdID == a.id);
-      if(bIndex === -1 || aIndex === -1) return 0;
+
+    return fList.sort((a,b)=>{
+      let bIndex = sessionList.value.findIndex(s=> s.thirdID == b.userId || s.thirdID == b.id);
+      let aIndex = sessionList.value.findIndex(s=> s.thirdID == a.userId || s.thirdID == a.id);
+
+      if(aIndex === -1){
+          aIndex = sessionList.value.length + fList.indexOf(a);
+      }
+      if(bIndex === -1){
+          bIndex = sessionList.value.length + fList.indexOf(b);
+      }
+
       return aIndex - bIndex;
     })
     .sort((a,b)=>{
