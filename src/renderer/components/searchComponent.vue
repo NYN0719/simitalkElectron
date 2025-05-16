@@ -23,19 +23,28 @@
             <div class="searchResults" v-if="resultVisible">
                 <dl>
                     <dt>联系人</dt>
-                    <dd v-for="friend in filteredFriendList">
+                    <dd v-for="friend in friendList">
                         <img :src="friend.userHeadUrl"/>
-                        <span v-html="getColorText(friend.userNick,friend.highLigh)"/>
+                        <span v-html="getColorText(friend.userNick,friend.highLight)"/>
                     </dd>
-                    <div v-if="filteredFriendList.length>3">查看全部({{filteredFriendList.length}})</div>
+                    <div v-if="friendList.length>3">查看全部({{friendList.length}})</div>
                 </dl>
                 <dl>
                     <dt>群聊</dt>
-                    <dd v-for="group in filteredGroupList.slice(0,3)">
-                        <img :src="group.groupHeadUrl"/>
-                        <span v-html="getColorText(group.groupName,group.highLigh)"/>
+                    <dd v-for="group in groupList">
+                        <template v-if="!group.groupUserMatch">
+                            <img :src="group.groupHeadUrl"/>
+                            <span v-html="getColorText(group.groupName,group.highLight)"/>
+                        </template>
+                        <template v-else>
+                            <img :src="group.groupHeadUrl"/>
+                            <div>
+                                <div>{{group.groupName}}</div>
+                                <div class="includeInfo">包含: <span v-html="getColorText(group.userInfo.userNick,group.userInfo.highLight)" /></div>
+                            </div>
+                        </template>
                     </dd>
-                    <div class="showMore" v-if="filteredGroupList.length>3">查看全部({{filteredGroupList.length}})</div>
+                    <div class="showMore" v-if="groupList.length>3">查看全部({{groupList.length}})</div>
                 </dl>
                 <dl>
                     <dt>聊天记录</dt>
@@ -50,127 +59,38 @@
 <script setup>
 import {computed, onMounted, ref} from "vue";
 import {debounce} from "@/common/utils";
-import {getState} from "@/store";
-import {pinyin} from 'pinyin-pro';
 
 const inputRef = ref(null);
-const searchText = ref('z');
+const searchText = ref('zf');
 const resultVisible = ref(true);
 const friendList = ref([]);
 const groupList = ref([]);
 const { ipcRenderer } = window.electron
 
 onMounted(() => {
-    initFriendList();
-    initGroupList();
 
-    ipcRenderer.on("searchGroupUserResult",(event,data)=>{
-        console.log("searchGroupUserResult",data)
+    ipcRenderer.on("search-result-friends",(event,data)=>{
+        friendList.value = data || [];
     })
-})
 
-const filteredFriendList = computed(() => {
-    return friendList.value.filter(item => {
-        let searchIndex = item.userNick.indexOf(searchText.value);
-        if (searchIndex > -1) {
-            item.highLigh = {start: searchIndex, length: searchText.value.length};
-            return true;
-        }
-        if (item.pinYin) {
-            let string = searchText.value;
-            let searchLength = 0;
-            let prevMatch = -1;
-            for (let i = 0; i < item.pinYin.length; i++) {
-                if(prevMatch>-1 && i>prevMatch+1) break;
-                if (string.startsWith(item.pinYin[i])) {
-                    if (searchIndex === -1) searchIndex = i;
-                    searchLength += 1;
-                    string = string.replace(item.pinYin[i], "");
-                    prevMatch = i;
-                    if(string === "") break;
-                }else if(item.pinYin[i].startsWith(string)){
-                    if (searchIndex === -1) searchIndex = i;
-                    searchLength += 1;
-                    break;
-                }
-            }
-            if(searchIndex>-1){
-                item.highLigh = {start: searchIndex, length: searchLength};
-                return true;
-            }
-        }
-        return false;
+    ipcRenderer.on("search-result-groups",(event,data)=>{
+        groupList.value = data || [];
     })
-})
 
-const filteredGroupList = computed(() => {
-    const notmatchIds = [];
-    const filterList = groupList.value.filter(item => {
-        let searchIndex = item.groupName.indexOf(searchText.value);
-        if (searchIndex > -1) {
-            item.highLigh = {start: searchIndex, length: searchText.value.length};
-            return true;
-        }
-        if (item.pinYin) {
-            let string = searchText.value;
-            let searchLength = 0;
-            let prevMatch = -1;
-            for (let i = 0; i < item.pinYin.length; i++) {
-                if(prevMatch>-1 && i>prevMatch+1) break;
-                if (string.startsWith(item.pinYin[i])) {
-                    if (searchIndex === -1) searchIndex = i;
-                    searchLength += 1;
-                    string = string.replace(item.pinYin[i], "");
-                    prevMatch = i;
-                    if(string === "") break;
-                }else if(item.pinYin[i].startsWith(string)){
-                    if (searchIndex === -1) searchIndex = i;
-                    searchLength += 1;
-                    break;
-                }
-            }
-            if(searchIndex>-1){
-                item.highLigh = {start: searchIndex, length: searchLength};
-                return true;
-            }
-        }
-        notmatchIds.push(item.id)
-        return false;
-    })
-    if(notmatchIds.length) ipcRenderer.send("searchGroupUsers", {
-        text:searchText.value,
-        groupIds: notmatchIds
-    });
-    return filterList;
+    //测试
+    ipcRenderer.send("mainSearch", searchText.value);
 })
 
 const search = debounce(() => {
     if (!searchText.value) return;
-    if (friendList.value.length === 0) initFriendList();
-    if (groupList.value.length === 0) initGroupList();
+    friendList.value = [];
+    groupList.value=[];
 
-
+    ipcRenderer.send("mainSearch", searchText.value);
 }, 1000)
 
-async function initFriendList() {
-    const stateList = await getState('fiendList');
-    friendList.value = stateList.reduce((p, c, index) => {
-        c.data.forEach(item => {
-            if(item.userNick) item.pinYin = pinyin(item.userNick, {toneType: 'none', type: 'array'});
-        })
-        return p.concat(c.data);
-    }, [])
-}
 
-async function initGroupList() {
-    const stateList = await getState('groupList');
-    groupList.value = stateList.reduce((p, c, index) => {
-        c.data.forEach(item => {
-            item.pinYin = pinyin(item.groupName, {toneType: 'none', type: 'array'});
-        })
-        return p.concat(c.data);
-    }, [])
-}
+
 
 function searchInputFocus() {
     resultVisible.value = true;
@@ -184,11 +104,11 @@ function clearInput(e) {
     groupList.value = [];
 }
 
-function getColorText(text,highLigh) {
+function getColorText(text,highLight) {
     if (!searchText.value) return text;
-    const prev = text.substring(0,highLigh.start);
-    const match = text.substring(highLigh.start,highLigh.start+highLigh.length);
-    const after = text.substring(highLigh.start+highLigh.length)
+    const prev = text.substring(0,highLight.start);
+    const match = text.substring(highLight.start,highLight.start+highLight.length);
+    const after = text.substring(highLight.start+highLight.length)
     return `${prev}<span class='green'>${match}</span>${after}`
 }
 
@@ -250,6 +170,9 @@ function getColorText(text,highLigh) {
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
+            }
+            .includeInfo{
+                color: #999; font-size: 14px; margin-top: 5px;
             }
 
             :deep {
