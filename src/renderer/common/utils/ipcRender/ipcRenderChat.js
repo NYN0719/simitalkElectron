@@ -146,8 +146,9 @@ ipcRenderer.on('deleteDataChat', async (event, data) => {
 })
 
 // 更新群用户信息
-ipcRenderer.on("updateGroupUserInfo",(event, {thirdId,groupUserList})=>{
+ipcRenderer.on("updateGroupUserInfo",(event, {thirdID,groupUserList})=>{
     const chatStore = useChatStore();
+    if(chatStore.nowSession.thirdID != thirdID) return;
     if(!groupUserList || groupUserList.length ===0) return;
     const list = chatStore.chatList.map(item=>{
         const user = groupUserList.find(u=> u.userId === item.senderID);
