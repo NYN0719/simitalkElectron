@@ -12,29 +12,28 @@
         <div class="contentFrientList">
           <el-input v-model="searkey" placeholder="搜索"> </el-input>
           <div class="frientListArr">
-              <div
-                v-for="(data, i) in filteredList"
-                :key="i"
-                class="contentListItem"
-              >
-                <div class="checkBox">
-                  <el-checkbox
-                    v-model="data.checkBox"
-                    @change="checkChange(data, i)"
-                    :disabled="data.disAble"
-                  >
-                    <div class="header-box">
-                      <el-image
-                        class="header"
-                        :src="data.userHeadUrl || data.groupHeadUrl"
-                        style="width: 100%;height: 100%;"
-                      />
-                    </div>
-                    <span>{{ data.markName || data.groupName }}</span>
-                  </el-checkbox>
-                </div>
+            <div
+              v-for="(data, i) in filteredList"
+              :key="i"
+              class="contentListItem"
+            >
+              <div class="checkBox">
+                <el-checkbox
+                  v-model="data.checkBox"
+                  @change="checkChange(data, i)"
+                  :disabled="data.disAble"
+                >
+                  <div class="header-box">
+                    <el-image
+                      class="header"
+                      :src="data.userHeadUrl || data.groupHeadUrl"
+                      style="width: 100%; height: 100%"
+                    />
+                  </div>
+                  <span>{{ data.markName || data.groupName }}</span>
+                </el-checkbox>
               </div>
-
+            </div>
           </div>
         </div>
         <div class="selectFriient">
@@ -53,7 +52,7 @@
                 <el-image
                   class="header"
                   :src="data.userHeadUrl || data.groupHeadUrl"
-                  style="width: 100%;height: 100%;"
+                  style="width: 100%; height: 100%"
                 />
               </div>
               <span>{{ data.markName || data.groupName }}</span>
@@ -65,78 +64,97 @@
             </div>
           </div>
           <div v-if="selectList.length > 0">
-            <!-- 如果是转发的类型是25 取quteData数据 -->
-            <div v-if="forwardSessionContent.msgType == 25">
-              <div class="contentClass">
-                {{ parsedData.text }}
-              </div>
-            </div>
-            <div v-else>
-              <div v-if="forwardSessionContent.msgType == 0">
-                <el-tooltip
-                  class="item"
-                  v-model="tooltipvisible"
-                  effect="tooltip_customized1"
-                  trigger="click"
-                  placement="right-start"
-                  v-if="forwardSessionContent.msgContent.length > 20"
-                >
-                  <div class="sessionMsg" @click="tooltipvisible = true">
-                    <div class="sessionMsgContent">
-                      {{ forwardSessionContent.msgContent }}
-                    </div>
-                    <div>
-                      <el-icon><ArrowRight /></el-icon>
+            <!-- 转发消息列表 -->
+            <!-- 单条转发 -->
+            <div
+              class="forward-msg-list"
+              v-if="forwardMsgType == FORWARD_MSG_TYPE.SINGLE"
+            >
+              <div
+                class="forward-msg-item"
+                v-for="(item, index) in forwardMsgList"
+                :key="index"
+              >
+                <!-- 如果是转发的类型是25 取quteData数据 -->
+                <div v-if="item.msgType == 25">
+                  <div class="contentClass">
+                    {{ parsedData(item).text }}
+                  </div>
+                </div>
+                <div v-else>
+                  <div v-if="item.msgType == 0">
+                    <el-tooltip
+                      class="item"
+                      v-model="tooltipvisible"
+                      effect="tooltip_customized1"
+                      trigger="click"
+                      placement="right-start"
+                      v-if="item.msgContent.length > 20"
+                    >
+                      <div class="sessionMsg" @click="tooltipvisible = true">
+                        <div class="sessionMsgContent">
+                          {{ item.msgContent }}
+                        </div>
+                        <div>
+                          <el-icon>
+                            <ArrowRight />
+                          </el-icon>
+                        </div>
+                      </div>
+                      <template #content>
+                        <div class="notice">
+                          {{ item.msgContent }}
+                        </div>
+                      </template>
+                    </el-tooltip>
+                    <div class="sessionMsg" v-else>
+                      {{ item.msgContent }}
                     </div>
                   </div>
-                  <template #content>
-                    <div class="notice">
-                      {{ forwardSessionContent.msgContent }}
-                    </div>
-                  </template>
-                </el-tooltip>
-                <div class="sessionMsg" v-else>
-                  {{ forwardSessionContent.msgContent }}
-                </div>
-              </div>
-              <div
-                v-if="forwardSessionContent.msgType == 1"
-                class="contentClass"
-              >
-                <el-image
-                  :src="`file://${forwardSessionContent.localUrl}`"
-                  :preview-src-list="[`file://${forwardSessionContent.localUrl}`]"
-                   :hide-on-click-modal="true"
-                  fit="cover"
-                  style="width: 100px; height: 100px"
-                ></el-image>
-              </div>
-              <div
-                v-if="forwardSessionContent.msgType == 2"
-                class="contentClass"
-              >
-                【语音消息】
-              </div>
-              <div
-                v-if="forwardSessionContent.msgType == 13"
-                class="contentClass"
-              >
-                <!-- <video
-                  :src="`file://${forwardSessionContent.localUrl}`"
+                  <div v-if="item.msgType == 1" class="contentClass">
+                    <el-image
+                      :src="`file://${item.localUrl}`"
+                      :preview-src-list="[`file://${item.localUrl}`]"
+                      :hide-on-click-modal="true"
+                      fit="cover"
+                      style="width: 100px; height: 100px"
+                    ></el-image>
+                  </div>
+                  <div v-if="item.msgType == 2" class="contentClass">
+                    【语音消息】
+                  </div>
+                  <div v-if="item.msgType == 13" class="contentClass">
+                    <!-- <video
+                  :src="`file://${item.localUrl}`"
                   controls
                   class="content-video"
                   style="width: 100px; height: 100px"
                 ></video> -->
-                【视频消息】
-              </div>
-              <div
-                v-if="forwardSessionContent.msgType == 5"
-                class="contentClass"
-              >
-                {{ forwardSessionContent.fileName }}文件
+                    【视频消息】
+                  </div>
+                  <div v-if="item.msgType == 5" class="contentClass">
+                    {{ item.fileName }}文件
+                  </div>
+                </div>
               </div>
             </div>
-
+            <!-- 逐条转发 -->
+            <div v-if="forwardMsgType == FORWARD_MSG_TYPE.ONE_BY_ONE">
+              <div class="forward-msg-item">
+                <div class="contentClass">
+                  [逐条转发] 共{{ forwardMsgList.length }}条消息
+                </div>
+              </div>
+            </div>
+            <!-- 合并转发 -->
+            <div v-if="forwardMsgType == FORWARD_MSG_TYPE.MERGED">
+              <div class="forward-msg-item">
+                <div class="contentClass">
+                  {{ parsedData(item).text }}
+                </div>
+              </div>
+            </div>
+            <!-- 留言 -->
             <div class="messageInput">
               <el-input
                 v-model="leaveMessage"
@@ -168,6 +186,7 @@ import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 import { ElMessage } from "element-plus";
 import { MessageManager } from "@/common/utils/message";
+import { FORWARD_MSG_TYPE, MESSAGE_TYPE } from "@/constants";
 const { getImageBase64 } = window.api;
 
 const searkey = ref(""); // 搜索
@@ -205,19 +224,20 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  forwardSessionContent: {
-    type: Object,
+  forwardMsgList: {
+    type: Array,
+    default: [],
   },
 });
-const parsedData = computed(() => {
+const parsedData = (item) => {
   try {
-    if (props.forwardSessionContent?.msgType == 25) {
-      return JSON.parse(props.forwardSessionContent?.msgContent);
+    if (item?.msgType == 25) {
+      return JSON.parse(item?.msgContent);
     }
   } catch (e) {
-    return props.forwardSessionContent?.msgContent;
+    return item?.msgContent;
   }
-});
+};
 const getUrl = async (localUrl) => {
   const message = await getImageBase64(localUrl);
   if (message.code == 200) {
@@ -231,14 +251,13 @@ const getUrl = async (localUrl) => {
 //   if (props.picOriginalURL) {
 //     imgUrl.value = props.picOriginalURL;
 //   } else {
-//     imgUrl.value = await getUrl(props.forwardSessionContent.localUrl);
+//     imgUrl.value = await getUrl(props.item.localUrl);
 //   }
 // });
 
 const emit = defineEmits(["update:modelValue"]);
 const cancle = async () => {
   emit("update:forwardSessionShow", false);
-  chatStore.setForwardText({});
 };
 // 点击复选框
 function checkChange(val, i) {
@@ -289,99 +308,116 @@ const filteredList = computed(() => {
   const fList = friendList.value
     .map((item) => {
       // 保留原始选中状态
-      const filteredData = item.data.map(ele => ({
-        ...ele,
-        checkBox: selectList.value.some(selected => 
-          (ele.userId && ele.userId === selected.userId) ||
-          (ele.id && ele.id === selected.id)
-        )
-      })).filter(ele =>
-        ele.markName?.toLowerCase().includes(searchKeyLower) || 
-        ele.groupName?.toLowerCase().includes(searchKeyLower) || 
-        ele.userNick?.toLowerCase().includes(searchKeyLower)
+      const filteredData = item.data
+        .map((ele) => ({
+          ...ele,
+          checkBox: selectList.value.some(
+            (selected) =>
+              (ele.userId && ele.userId === selected.userId) ||
+              (ele.id && ele.id === selected.id)
+          ),
+        }))
+        .filter(
+          (ele) =>
+            ele.markName?.toLowerCase().includes(searchKeyLower) ||
+            ele.groupName?.toLowerCase().includes(searchKeyLower) ||
+            ele.userNick?.toLowerCase().includes(searchKeyLower)
+        );
+
+      return filteredData;
+    })
+    .reduce((p, c, index) => {
+      return p.concat(c);
+    }, []);
+
+  return fList
+    .sort((a, b) => {
+      let bIndex = sessionList.value.findIndex(
+        (s) => s.thirdID == b.userId || s.thirdID == b.id
       );
-      
-      return filteredData
-    }).reduce((p,c,index)=>{
-        return p.concat(c);
-    },[])
+      let aIndex = sessionList.value.findIndex(
+        (s) => s.thirdID == a.userId || s.thirdID == a.id
+      );
 
-    return fList.sort((a,b)=>{
-      let bIndex = sessionList.value.findIndex(s=> s.thirdID == b.userId || s.thirdID == b.id);
-      let aIndex = sessionList.value.findIndex(s=> s.thirdID == a.userId || s.thirdID == a.id);
-
-      if(aIndex === -1){
-          aIndex = sessionList.value.length + fList.indexOf(a);
+      if (aIndex === -1) {
+        aIndex = sessionList.value.length + fList.indexOf(a);
       }
-      if(bIndex === -1){
-          bIndex = sessionList.value.length + fList.indexOf(b);
+      if (bIndex === -1) {
+        bIndex = sessionList.value.length + fList.indexOf(b);
       }
 
       return aIndex - bIndex;
     })
-    .sort((a,b)=>{
-      const sa = sessionList.value.find(s=> s.thirdID == a.userId || s.thirdID == a.id)
-      const sb = sessionList.value.find(s=> s.thirdID == b.userId || s.thirdID == b.id)
-      if(sa && sb && sa.isTop && sb.isTop) return sb.sessionTime - sa.sessionTime;
-      if(sa && sa.isTop) return -1;
+    .sort((a, b) => {
+      const sa = sessionList.value.find(
+        (s) => s.thirdID == a.userId || s.thirdID == a.id
+      );
+      const sb = sessionList.value.find(
+        (s) => s.thirdID == b.userId || s.thirdID == b.id
+      );
+      if (sa && sb && sa.isTop && sb.isTop)
+        return sb.sessionTime - sa.sessionTime;
+      if (sa && sa.isTop) return -1;
       return 0;
     });
 });
 const selectListCopy = ref([]); // 拷贝一份选中列表
 // 添加群成员
 const submit = async () => {
-  // 获取转发消息的类型和内容
+  console.log("props.forwardMsgList", props.forwardMsgList);
   const messageManager = new MessageManager();
   //获取转发消息
   const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
-  const { msgContent, msgType, localUrl } = props.forwardSessionContent;
-  sendForwardMessage.messageList[0] = [];
+  const messageList = props.forwardMsgList;
   if (leaveMessage && leaveMessage.value) {
-    sendForwardMessage.messageList[1] = [];
+    messageList.push({
+      msgType: MESSAGE_TYPE.TEXT,
+      msgContent: leaveMessage.value,
+    });
   }
-  selectList.value.forEach((ele, index) => {
-    // 判断是群还是好友聊天
-    const data = {
-      msgType,
-      msgContent,
-      localUrl,
-    };
-    if (ele.markName) {
-      // 好友聊天
-      data.chartType = 0;
-      data.targetID = ele.userId;
-    } else if (ele.groupName) {
-      // 群聊
-      data.chartType = 1;
-      data.targetID = ele.id;
-    }
-    // const message = getMessage(data);
-    if (msgType === 25) {
-      data.msgType = 0;
-      data.msgContent = JSON.parse(data.msgContent).text;
-    }
-    const message = messageManager.getMessage(data);
-    sendForwardMessage.messageList[0].push(message);
-    // 留言相关
-    if (leaveMessage && leaveMessage.value) {
-      const messageLeave = messageManager.getMessage({
-        ...data,
-        msgContent: leaveMessage.value,
-        msgType: 0,
-      });
-      sendForwardMessage.messageList[1].push(messageLeave);
-    }
-  });
-  // console.log("---sendForwardMessage---", sendForwardMessage);
+  for (let i = 0; i < messageList.length; i++) {
+    const { msgContent, msgType, localUrl } = messageList[i];
+    // 获取转发消息的类型和内容
+    sendForwardMessage.messageList.push([]);
+    selectList.value.forEach((ele, index) => {
+      // 判断是群还是好友聊天
+      const data = {
+        msgType,
+        msgContent,
+        localUrl,
+      };
+      if (ele.markName) {
+        // 好友聊天
+        data.chartType = 0;
+        data.targetID = ele.userId;
+      } else if (ele.groupName) {
+        // 群聊
+        data.chartType = 1;
+        data.targetID = ele.id;
+      }
+      // const message = getMessage(data);
+      if (msgType === 25) {
+        data.msgType = 0;
+        data.msgContent = JSON.parse(data.msgContent).text;
+      }
+      const message = messageManager.getMessage(data);
+      sendForwardMessage.messageList[i].push(message);
+    });
+  }
   //发送消息
+  console.log("发送消息");
   messageManager.sendMessage(sendForwardMessage);
-  // sendMessage(sendForwardMessage);
   cancle();
+  chatStore.setMultiSelect(false);
   ElMessage({
     type: "success",
     message: "转发成功",
   });
 };
+// 转发消息类型
+const forwardMsgType = computed(() => {
+  return chatStore.forwardMsgType;
+});
 </script>
 
 <style scoped lang="less">
@@ -438,14 +474,22 @@ const submit = async () => {
   display: flex;
   margin-top: 35px;
   align-items: center;
-  max-width: 100%; /* 确保不超出父容器 */
-  overflow: hidden; /* 隐藏超出部分 */
+  max-width: 100%;
+  /* 确保不超出父容器 */
+  overflow: hidden;
+
+  /* 隐藏超出部分 */
   span {
-    white-space: nowrap; /* 不换行 */
-    overflow: hidden; /* 隐藏超出部分 */
-    text-overflow: ellipsis; /* 超出部分显示为省略号 */
-    display: inline-block; /* 使得 text-overflow 生效 */
-    max-width: 165px; /* 设置最大宽度，根据需要调整 */
+    white-space: nowrap;
+    /* 不换行 */
+    overflow: hidden;
+    /* 隐藏超出部分 */
+    text-overflow: ellipsis;
+    /* 超出部分显示为省略号 */
+    display: inline-block;
+    /* 使得 text-overflow 生效 */
+    max-width: 165px;
+    /* 设置最大宽度，根据需要调整 */
     flex: 1;
     margin-left: 10px;
   }
@@ -480,35 +524,43 @@ const submit = async () => {
     margin-left: auto;
   }
 }
+
 :deep(.el-checkbox__label) {
   display: flex !important;
   align-items: center !important;
   width: 100% !important;
 }
+
 .sessionMsg {
   border-top: 1px #d6d6d6 solid;
   padding: 20px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
+
   .sessionMsgContent {
-    white-space: nowrap; /* 确保文本在一行内显示 */
-    overflow: hidden; /* 隐藏超出div范围的文本 */
-    text-overflow: ellipsis; /* 超出的文本部分显示为点点点 */
+    white-space: nowrap;
+    /* 确保文本在一行内显示 */
+    overflow: hidden;
+    /* 隐藏超出div范围的文本 */
+    text-overflow: ellipsis;
+    /* 超出的文本部分显示为点点点 */
   }
 }
+
 .notice {
   margin-bottom: 10px;
   max-height: 300px;
   overflow-y: scroll;
 }
+
 .contentClass {
   margin-top: 10px;
   padding: 10px 0;
   min-height: 30px;
   border-top: solid 1px #d6d6d6;
-
 }
+
 .friendBox .el-dialog {
   background-color: #f7f7f7;
 }
@@ -521,6 +573,11 @@ const submit = async () => {
   border-radius: 20px;
   width: 36px;
   height: 36px;
+}
+
+.forward-msg-list {
+  max-height: 150px;
+  overflow-y: scroll;
 }
 </style>
 <style>
@@ -555,6 +612,7 @@ const submit = async () => {
     margin-right: 10px;
   }
 }
+
 .el-popper.is-tooltip_customized1 {
   max-width: 20%;
   background: #f3f3f3;

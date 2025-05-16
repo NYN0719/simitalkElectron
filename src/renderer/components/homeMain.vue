@@ -40,18 +40,17 @@ const nowSession = computed(() => {
 const nowGroup = computed(() => {
   return ref(chatStore.nowGroup).value;
 });
-const forwardTxt = computed(() => {
-  return ref(chatStore.forwardTxt).value;
-});
+
 const forwardSessionShow = ref(false);
-const forwardSessionContent = ref({});
 const chatHistoryloading = ref(false);
+const forwardMsgList = computed(() => {
+  return chatStore.forwardMsgList;
+});
 watch(
-  () => forwardTxt.value,
+  () => forwardMsgList.value,
   (newText) => {
-    if (newText.msgContent) {
+    if (newText.length > 0) {
       forwardSessionShow.value = true;
-      forwardSessionContent.value = newText;
     }
   }
 );
@@ -62,7 +61,7 @@ watch(nowSession, async (newValue, oldValue) => {
     return;
   }
   moredrawer.value = false;
-  forwardSessionContent.value = {};
+  chatStore.setForwardMsgList([]);
   if (JSON.stringify(newValue) === "{}") {
     return false;
   }
@@ -788,6 +787,7 @@ const reCheckGroupMsgRisk = ()=>{
     })
   }
 }
+
 </script>
 <template>
   <div class="homemain" >
@@ -1135,7 +1135,7 @@ const reCheckGroupMsgRisk = ()=>{
     <forwardSession
       v-if="forwardSessionShow"
       v-model:forwardSessionShow="forwardSessionShow"
-      :forwardSessionContent="forwardSessionContent"
+      :forwardMsgList="forwardMsgList"
     ></forwardSession>
     <hebingMsg v-if="chatStore.hebingMsgData.show" />
   </div>

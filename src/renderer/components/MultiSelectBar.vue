@@ -2,14 +2,9 @@
 import { ref, computed } from "vue";
 import { useChatStore } from "@/store/pinia";
 import { ElMessage, ElMessageBox } from "element-plus";
-
-const props = defineProps({
-  selectedMessages: {
-    type: Array,
-    default: () => [],
-  },
-});
-
+import { FORWARD_MSG_TYPE } from "@/constants";
+import { deleteChatFromTable } from "@/common/utils/ipcRendererEvents";
+import { createMessage } from "@/common/plugins/globalMessage";
 const emit = defineEmits([
   "close",
   "forward-one-by-one",
@@ -78,7 +73,9 @@ const forwardOneByOne = () => {
     ElMessage.warning("请至少选择一条消息");
     return;
   }
-  emit("forward-one-by-one", props.selectedMessages);
+  const list = chatStore.multiSelectMessages
+  chatStore.setForwardMsgList(list)
+  chatStore.setForwardMsgType(FORWARD_MSG_TYPE.ONE_BY_ONE)
 };
 
 // 合并转发
@@ -87,7 +84,6 @@ const forwardMerged = () => {
     ElMessage.warning("请至少选择一条消息");
     return;
   }
-  emit("forward-merged", props.selectedMessages);
 };
 
 
@@ -97,7 +93,7 @@ const saveToComputer = () => {
     ElMessage.warning("请至少选择一条消息");
     return;
   }
-  emit("save-to-computer", props.selectedMessages);
+  // emit("save-to-computer", props.selectedMessages);
 };
 
 // 删除消息
@@ -113,8 +109,11 @@ const deleteMessages = () => {
     type: "warning",
   })
     .then(() => {
-      emit("delete", props.selectedMessages);
-      ElMessage.success("删除成功");
+      for (let i = 0; i < selectedMessages.value.length; i++) {
+        deleteChatFromTable(selectedMessages.value[i]);
+      }
+      createMessage('删除成功')
+      chatStore.setMultiSelect(false)
     })
     .catch(() => {
       // 取消删除操作

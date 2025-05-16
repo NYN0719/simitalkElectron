@@ -111,4 +111,11 @@ const PROGRESS_COLORS = [
   { color: "#f56c6c", percentage: 75 },
   { color: "#f56c6c", percentage: 100 },
 ];
-export { MESSAGE_TYPE, PROGRESS_COLORS };
+// 转发类型
+const FORWARD_MSG_TYPE = {
+  SINGLE: 'single', // 单条
+  ONE_BY_ONE: 'oneByone', // 逐条转发
+  MERGED: 'merged', // 合并转发
+}
+
+export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE };

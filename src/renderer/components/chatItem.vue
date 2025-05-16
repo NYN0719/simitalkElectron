@@ -36,6 +36,9 @@ if (props.lastItemTime === false) {
 
 //右键增强菜单
 const showMenu = (event, item) => {
+  if(chatStore.multiSelect){
+    return;
+  }
   chatStore.setChatItem(item);
   chatStore.setContextMenu({
     show: true,
@@ -571,7 +574,7 @@ const handleClickChatItem = (event, chatItem) => {
     justify-content: flex-start;
     width: 100%;
     position: relative;
-
+    overflow-x: hidden;
     .avatar {
       width: 32px;
       height: 32px;

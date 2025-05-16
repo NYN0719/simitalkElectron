@@ -25,7 +25,7 @@ import useNowSession from "@/hook/useNowSeesion";
 import { createMessage } from "@/common/plugins/globalMessage";
 
 const { getNowSessionItem } = useNowSession();
-import { MESSAGE_TYPE } from "@/constants";   
+import { MESSAGE_TYPE, FORWARD_MSG_TYPE } from "@/constants";   
 const online = useOnline();
 const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
@@ -230,7 +230,8 @@ const forward = () => {
     createMessage('请下载后在转发')
     // $message.error("请下载后在转发");
   } else {
-    chatStore.setForwardText(chatItemObj.value);
+    chatStore.setForwardMsgList([chatItemObj.value]);
+    chatStore.setForwardMsgType(FORWARD_MSG_TYPE.SINGLE)
   }
   hideMenu();
 };

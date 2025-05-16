@@ -16,6 +16,7 @@ import { sendVideoMsg } from './sendVideoMsg.js'
 
 async function sendForward(data) {
     const { messageList } = data
+    console.log('messageList',messageList)
     for (let y = 0; y < messageList.length; y++) {
         const value = messageList[y]
         for (let i = 0; i < value.length; i++) {
@@ -38,6 +39,13 @@ async function sendForward(data) {
             }
         }
     }
+    const socketMsg = getSendForwardMessage(messageList)
+    console.log('发送转发的消息',socketMsg)
+    sendMsg(socketMsg)
+}
+
+// 合并转发
+async function sendMergedForward(messageList) {
     const socketMsg = getSendForwardMessage(messageList)
     sendMsg(socketMsg)
 }

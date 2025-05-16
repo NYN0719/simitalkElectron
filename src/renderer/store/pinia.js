@@ -3,8 +3,8 @@ import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { getChat, getGroupChat, getHistoryChat } from "@/common/utils/ipcRender/ipcRenderChat";
 import eventBus from "@/common/utils/eventBus";
+import { FORWARD_MSG_TYPE } from "@/constants";
 const { ipcRenderer } = window.electron
-
 export const useChatStore = defineStore('SimiTalk', () => {
   const sessionStateSet = ref(new Set());
   const sessionCallIds = ref(new Set());
@@ -37,7 +37,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
   });
   const voiceClientMsgID = ref(""); //语音消息clientMsgID
   const quoteContent = ref({}); // 引用消息
-  const forwardTxt = ref({}); // 转发消息
+  const forwardMsgList = ref([]); // 转发消息
   const callListArr = ref([]); // 存储艾特人的信息
   const chatPrviewObj = ref({}); // 预览消息的视频或者图片
   const lastSelectedThirdID = ref(null); //最后一次选中的会话id
@@ -333,14 +333,23 @@ export const useChatStore = defineStore('SimiTalk', () => {
   }
 
   // 转发消息
-  function setForwardText(msg) {
-    if (msg.msgContent) {
-      msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
-      forwardTxt.value = msg;
-    } else {
-      forwardTxt.value = {};
+  function setForwardMsgList(list) {
+    const copyList = JSON.parse(JSON.stringify(list))
+    if(copyList.length > 0){
+      copyList.forEach(item=>{
+        item.msgContent = item.msgContent.replace(/<br\s*\/?>/gi, "");
+      })
+      forwardMsgList.value = copyList;
+    }else{
+      forwardMsgList.value = [];
     }
   }
+  const forwardMsgType = ref(FORWARD_MSG_TYPE.SINGLE); // 转发消息类型 single 单条, 逐条转发，oneByone  合并转发 merged
+  // 设置转发消息类型
+  function setForwardMsgType(type){
+    forwardMsgType.value = type;
+  }
+
 
   function clearsessionCallIds(id) {
     sessionCallIds.value.delete(id);
@@ -412,7 +421,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     voiceObj,
     voiceClientMsgID,
     quoteContent,
-    forwardTxt,
+    forwardMsgList,
     callListArr,
     chatPrviewObj,
     lastSelectedThirdID,
@@ -422,6 +431,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     versionInfo,
     multiSelect,
     multiSelectMessages,
+    forwardMsgType,
     // Actions
     setSessionState,
     setSessionList,
@@ -444,7 +454,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     setVoiceObj,
     setVoiceClientMsgID,
     setQuoteContent,
-    setForwardText,
+    setForwardMsgList,
     clearsessionCallIds,
     setAddCallItem,
     removeCallItem,
@@ -455,5 +465,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
     setVersionInfo,
     setMultiSelect,
     setMultiSelectMessages,
+    setForwardMsgType
   };
 });
