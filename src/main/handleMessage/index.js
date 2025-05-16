@@ -17,6 +17,7 @@ import { notifyRenderer } from '../ipcMain/ipcMainEvents'
 import handleTelMessage from './telMessage'
 import handleHeBingMessage from './handleHeBingMessage'
 import handleChangeChatGroupName from './handleChangeChatGroupName.js'
+import handleGroupManagerChange from "./handleGroupManagerChange";
 
 /**
  * 并行处理好友消息的函数。
@@ -261,6 +262,10 @@ async function identifyMessageType(item, isHistory) {
       //群聊名称修改
       await handleChangeChatGroupName(item, isHistory)
       break
+    case MESSAGETYPE.BANADMIN:
+      // 修改管理员
+      await handleGroupManagerChange(item)
+      break;
     default:
       callback(item, isHistory)
       console.log(`identifyMessageType switch default:${item.messageType}`)

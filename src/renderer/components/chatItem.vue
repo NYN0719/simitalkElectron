@@ -309,7 +309,7 @@ const contentTextStyle = computed(() => {
             v-if="chatItem.msgBelong !== 0 && nowSession.thirdType == 1"
           >
             <span
-              v-if="false && nowSession.thirdType == 1 && chatItem.userName"
+              v-if="nowSession.thirdType == 1 && chatItem.userName"
               class="userCid"
               :style="{
                 width: 90,

@@ -153,8 +153,8 @@ ipcRenderer.on("updateGroupUserInfo",(event, {thirdId,groupUserList})=>{
         const user = groupUserList.find(u=> u.userId === item.senderID);
         if(user){
             item.userName = user.userName;
-            item.isDeputyGroupMaster = user.isDeputyGroupMaster;
-            item.isGroupMaster = user.isGroupMaster;
+            item.isDeputyGroupMaster = user.isDeputyGroupMaster?1:0;
+            item.isGroupMaster = user.isGroupMaster?1:0;
             item.avatar = user.userHeadUrl;
             item.userNick = user.userNick;
         }
