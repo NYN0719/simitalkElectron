@@ -5,6 +5,7 @@ import { getSessionContent } from "../utils"
 import { updateUnreadCount } from '../index'
 const userId = store.get(`state.userInfo.id`)
 import { createGroupChatTable } from '../SQLite/groupChatSQLiteManager'
+import {MESSAGETYPE} from "../constant";
 
 // @/common/utils/init
 
@@ -30,7 +31,8 @@ async function setSession(item, length) {
   // 如果存在会话对象，更新会话信息
   if (sessionObj) {
     // 如果是自己发送的消息，不增加未读数
-    if (userId !== newItem.sendUserId && newItem.messageType !== 9) {
+    // 管理员变化，不累积消息数
+    if (userId !== newItem.sendUserId && newItem.messageType !== 9 && newItem.messageType!=MESSAGETYPE.BANADMIN) {
       sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
     }
 
