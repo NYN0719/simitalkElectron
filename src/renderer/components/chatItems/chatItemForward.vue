@@ -4,7 +4,7 @@
     <div
       class="content-quote forward-message"
       v-if="messages.length > 0"
-      @click="openHebingMsg('1')"
+      @click="handleForwardClick('1')"
     >
       <div class="forward-header">
         <span class="forward-title">{{ getMessageSenders }}的聊天记录</span>
@@ -50,8 +50,20 @@ const props = defineProps({
   nowSession: {
     type: Object,
     required: true
+  },
+  multiSelect: {
+    type: Boolean,
+    default: false
   }
 });
+
+// 处理合并转发消息的点击
+const handleForwardClick = (num) => {
+  if (props.multiSelect) {
+    return null;
+  }
+  return openHebingMsg(num);
+};
 
 const chatStore = useChatStore();
 

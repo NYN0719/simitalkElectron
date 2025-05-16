@@ -5,7 +5,7 @@
       class="content-voice"
       v-if="!chatItem.clientMsgID.includes('forword')"
       :style="{ width: `${(chatItem.voiceTime / 45) * 100 + 40}px` }"
-      @click="playvoice"
+      @click="handleVoiceClick"
     >
       <p class="voice-time">{{ `${chatItem.voiceTime + "″"}` }}</p>
       <img
@@ -40,8 +40,19 @@ const props = defineProps({
   chatItem: {
     type: Object,
     required: true
+  },
+  multiSelect: {
+    type: Boolean,
+    default: false
   }
 });
+
+const handleVoiceClick = () => {
+  if (props.multiSelect) {
+    return null;
+  }
+  return playvoice();
+};
 
 const voiceIsPlay = ref(false);
 const chatStore = useChatStore();

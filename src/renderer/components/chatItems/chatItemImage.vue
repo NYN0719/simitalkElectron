@@ -26,7 +26,7 @@
           cursor: pointer;
         "
         :src="`file://${chatItem.localUrl}`"
-        :preview-src-list="[`file://${chatItem.localUrl}`]"
+        :preview-src-list="multiSelect ? [] : [`file://${chatItem.localUrl}`]"
         class="content-img"
         fit="cover"
         :lazy="true"
@@ -57,6 +57,10 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+  multiSelect: {
+    type: Boolean,
+    default: false
+  }
 });
 const handleImageError = async () => {
   if (props.chatItem.localUrl) {

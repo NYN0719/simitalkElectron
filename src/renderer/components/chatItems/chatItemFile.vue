@@ -4,7 +4,7 @@
     <div
       class="content-file"
       v-if="chatItem.msgBelong === 1"
-      @click="downloadFileFun()"
+      @click="handleFileClick"
       :style="{ cursor: 'pointer' }"
     >
       <div class="img-filetype">
@@ -35,7 +35,7 @@
                   alt=""
                   style="width: 15px; height: 15px"
                   :class="{ rotated: !chatItem.isUpload }"
-                  @click.stop="continueFile(chatItem.isUpload, percentage)"
+                  @click.stop="multiSelect ? null : continueFile(chatItem.isUpload, percentage)"
                 />
                 <img
                   src="@/assets/images/pause.png"
@@ -44,7 +44,7 @@
                   "
                   alt=""
                   style="width: 15px; height: 15px"
-                  @click.stop="pauseFile(chatItem.isUpload)"
+                  @click.stop="multiSelect ? null : pauseFile(chatItem.isUpload)"
                 />
                 <el-icon v-if="fileLoading && percentage > 0" size="20"
                   ><Loading
@@ -72,7 +72,7 @@
       class="content-file"
       style="position: relative;cursor: pointer" 
       v-else
-      @click="downloadFileFun()"
+      @click="handleFileClick"
     >
       <div class="img-filetype">
         <img v-if="fileTypeIcon" :src="fileTypeIcon" alt="" />
@@ -105,7 +105,7 @@
                   alt=""
                   style="width: 15px; height: 15px"
                   :class="{ rotated: !chatItem.isUpload }"
-                  @click.stop="continueFile(chatItem.isUpload)"
+                  @click.stop="multiSelect ? null : continueFile(chatItem.isUpload)"
                 />
                 <img
                   src="@/assets/images/pause.png"
@@ -114,7 +114,7 @@
                     chatItem.fileState == 0 && percentage > 0 && !fileLoading
                   "
                   style="width: 15px; height: 15px"
-                  @click.stop="pauseFile(chatItem.isUpload)"
+                  @click.stop="multiSelect ? null : pauseFile(chatItem.isUpload)"
                 />
                 <el-icon v-if="fileLoading && percentage > 0" size="20"
                   ><Loading
@@ -130,14 +130,14 @@
                   alt=""
                   style="width: 15px; height: 15px"
                   class="rotated"
-                  @click.stop="startFileSync(chatItem)"
+                  @click.stop="multiSelect ? null : startFileSync(chatItem)"
                 />
                 <img
                   src="@/assets/images/pause.png"
                   v-if="chatItem.fileState == 0 && percentage > 0"
                   alt=""
                   style="width: 15px; height: 15px"
-                  @click.stop="pauseFileSync(chatItem)"
+                  @click.stop="multiSelect ? null : pauseFileSync(chatItem)"
                 />
                 <el-icon v-if="fileLoading && percentage > 0" size="20"
                   ><Loading
@@ -179,7 +179,19 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+  multiSelect: {
+    type: Boolean,
+    default: false
+  }
 });
+
+// 处理文件点击事件
+const handleFileClick = () => {
+  if (props.multiSelect) {
+    return null;
+  }
+  return downloadFileFun();
+};
 
 const { nowSession } = useNowSession();
 const online = useOnline();

@@ -3,7 +3,7 @@
     <!-- 文章消息 -->
     <div
       class="content-article"
-      @click="tostClick"
+      @click="handleArticleClick"
     >
       <div class="article-info">
         <p class="article-preview">
@@ -35,8 +35,20 @@ const props = defineProps({
   chatItem: {
     type: Object,
     required: true
+  },
+  multiSelect: {
+    type: Boolean,
+    default: false
   }
 });
+
+// 处理文章点击
+const handleArticleClick = () => {
+  if (props.multiSelect) {
+    return null;
+  }
+  return tostClick();
+};
 
 const parsedData = computed(() => {
   try {

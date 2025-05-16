@@ -1,16 +1,7 @@
 <template>
   <div
     class="videoItem"
-    @click="
-      chatItem.fileState == 1
-        ? prviewChat(chatItem)
-        : (chatItem.fileState == 0 && chatItem.percentage == 0) ||
-            chatItem.fileState == 2
-          ? continueFile(chatItem.isUpload, chatItem.percentage)
-          : chatItem.fileState == 0 && chatItem.percentage > 0
-            ? pauseFile(chatItem.isUpload)
-            : null
-    "
+    @click="handleVideoClick"
   >
     <img
       v-if="
@@ -116,7 +107,28 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+  multiSelect: {
+    type: Boolean,
+    default: false
+  }
 });
+
+const handleVideoClick = () => {
+  if (props.multiSelect) {
+    return null;
+  }
+  
+  if (props.chatItem.fileState == 1) {
+    return prviewChat(props.chatItem);
+  } else if ((props.chatItem.fileState == 0 && props.chatItem.percentage == 0) || props.chatItem.fileState == 2) {
+    return continueFile(props.chatItem.isUpload, props.chatItem.percentage);
+  } else if (props.chatItem.fileState == 0 && props.chatItem.percentage > 0) {
+    return pauseFile(props.chatItem.isUpload);
+  }
+  
+  return null;
+};
+
 const colors = ref(PROGRESS_COLORS);
 // 视频
 const handleQuoteVideoImageError = async (videoImageLocalUrl) => {
