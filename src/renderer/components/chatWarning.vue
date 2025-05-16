@@ -53,7 +53,7 @@ const getFriendInfo = async () => {
     setState(fiendList, "fiendList");
   } catch (error) {
     // 报错或者使用本地
-    const fiendList = await getState("fiendList");
+    const fiendList = await getState("fiendList")||[]
     const fiendInfo =
       fiendList
         .flatMap((fiend) => fiend.data)

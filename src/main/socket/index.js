@@ -142,7 +142,7 @@ async function createWebSocket(event, config) {
 
 		// 添加连接超时处理
 		 connectionTimeout = setTimeout(() => {
-			if (ws.readyState !== WebSocket.OPEN) {
+			if (ws&&ws.readyState !== WebSocket.OPEN) {
 				console.log('WebSocket connection timeout : ws连接超时');
 				ws.close();
 				attemptReconnect()
