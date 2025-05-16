@@ -2,19 +2,20 @@ import {store} from "../ele-store";
 import {pinyin} from 'pinyin-pro';
 
 const cache = {
-    friendList: null,
-    groupList: null,
+    friendList: [],
+    groupList: [],
 }
 
 export async function initFriendList() {
     if (cache.friendList) return cache.friendList;
-    const stateList = await store.get('fiendList');
+    const stateList = await store.get('friendList');
     cache.friendList = stateList.reduce((p, c, index) => {
         c.data.forEach(item => {
             if (item.userNick) item.pinYin = pinyin(item.userNick, {toneType: 'none', type: 'array'});
         })
         return p.concat(c.data);
     }, [])
+    return cache.friendList;
 }
 
 export async function initGroupList() {
@@ -26,6 +27,7 @@ export async function initGroupList() {
         })
         return p.concat(c.data);
     }, [])
+    return cache.groupList
 }
 
 export function matchPinYin(searchText, pinYin) {
