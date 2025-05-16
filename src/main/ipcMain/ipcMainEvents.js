@@ -26,6 +26,8 @@ import './ipcMainNet'
 import './ipcMainDownload'
 import sensitiveWordsManager from '../sensitiveWordsManager'
 import {changeSessionStatus} from '../utils/session'
+import mainSearch from "../utils/mainSearch";
+import searchGroupUsers from "../utils/mainSearch";
 
 
 function notifyRenderer(methodName, data) {
@@ -308,6 +310,7 @@ ipcMain.on('initSensitiveWords', async () => {
 ipcMain.on('trigger-paste',()=>{
   myWindow.webContents.paste();
 })
+ipcMain.on("searchGroupUsers",searchGroupUsers)
 
 
 export {
