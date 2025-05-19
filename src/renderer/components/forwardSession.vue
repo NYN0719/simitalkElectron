@@ -21,7 +21,6 @@
                   <el-checkbox
                     v-model="data.checkBox"
                     @change="checkChange(data, i)"
-                    :disabled="data.disAble"
                   >
                     <div class="header-box">
                       <el-image
@@ -248,7 +247,7 @@ function checkChange(val, i) {
     selectList.value.forEach((ele, index) => {
       if (
         (val.userId && val.userId == ele.userId) ||
-        (val.groupUserId && val.groupUserId == ele.groupUserId)
+        (val.id && val.id == ele.id)
       ) {
         selectList.value.splice(index, 1);
       }
