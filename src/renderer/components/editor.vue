@@ -1089,6 +1089,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           'justify-between': quoteObj.clientMsgID,
           'justify-end': !quoteObj.clientMsgID,
         }"
+        :style="{marginTop: quoteObj.clientMsgID ? '15px' : '0px'}"
       >
         <div class="quoteClass" v-if="quoteObj.clientMsgID">
           <div class="quoteClassName"></div>
@@ -1605,7 +1606,9 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
   border-radius: 10px;
   display: flex;
   align-items: center;
+  // margin-top: 15px;
   padding-right: 20px;
+  margin-bottom: 10px;
   justify-content: space-between;
   // margin-bottom: 20px;
   // margin: 10px 0;
