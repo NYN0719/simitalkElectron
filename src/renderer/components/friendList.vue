@@ -103,63 +103,14 @@ const selectFriend = async (item) => {
 
 const sendMsg = async (chartType) => {
  
-  const thirdID =
-    chartType === 0 ? selectedfriend.value.userId : selectedfriend.value.id;
-  const existingSession = sessionList.value.some(
-    (session) => session.thirdID === thirdID
-  );
-  const data = await getNowSessionItem(thirdID);
-  let sessionItem = {};
-  if (data && data.length > 0) {
-    sessionItem = {
-      ...data[0],
-      // isTop: data.isTop,
-      sessionTime: existingSession ? data[0].sessionTime : new Date().getTime(),
-      unreadNum: 0,
-    };
-  } else {
-    sessionItem = {
-      thirdID: thirdID,
-      thirdType: chartType,
-      sessionPic:
-        chartType === 0
-          ? selectedfriend.value.userHeadUrl
-          : selectedfriend.value.groupHeadUrl,
-      sessionName:
-        chartType === 0
-          ? selectedfriend.value.markName || selectedfriend.value.userNick
-          : selectedfriend.value.groupName,
-      // isTop: data.isTop,
-      sessionContent: "",
-      sessionTime: existingSession ? data[0].sessionTime : new Date().getTime(),
-      unreadNum: 0,
-      show: 0,
-      disturbSetting: nowSession.value.disturbSetting,
-    };
-  }
-  ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
-  chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
-  chatStore.setNavInd(1);
-  //当前会话
-  if (chartType === 1) {
-    const groupList = await getState("groupList");
-    const nowGroup = groupList
-      .flatMap((group) => group.data)
-      .find((item) => item.id === thirdID);
-    chatStore.setNowGroup(nowGroup);
-    sessionItem.sessionName = nowGroup.groupName;
-  }
+  const thirdID = chartType === 0 ? selectedfriend.value.userId : selectedfriend.value.id;
+  chatStore.changeNowSession({
+      thirdID,
+      chartType,
+      sessionPic: chartType === 0 ? selectedfriend.value.userHeadUrl : selectedfriend.value.groupHeadUrl,
+      sessionName: chartType === 0 ? selectedfriend.value.markName || selectedfriend.value.userNick : selectedfriend.value.groupName,
+  })
 
-  // chatStore.getChaList({ thirdID });
-  // chatStore.chatList = [];
-  sessionList.value.forEach((ele) => {
-    if (selectedfriend.value.userId == ele.thirdID) {
-      ele.sessionName = selectedfriend.value.groupName;
-    }
-  });
-  updateSessionobj(sessionItem);
-  chatStore.getChaList({ thirdID, isFirst: true });
-  chatStore.setLastSelectedThirdID(thirdID);
 };
 const currentLength = ref(null); //输入的群名称长度
 const handleInput = (val) => {

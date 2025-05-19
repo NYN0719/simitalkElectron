@@ -59,7 +59,7 @@ watch(
 
 
 watch(nowSession, async (newValue, oldValue) => {
-  if (newValue.thirdID == oldValue.thirdID) {
+  if (oldValue && newValue.thirdID == oldValue.thirdID) {
     return;
   }
   moredrawer.value = false;

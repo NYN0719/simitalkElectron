@@ -3,6 +3,8 @@ import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { getChat, getGroupChat, getHistoryChat } from "@/common/utils/ipcRender/ipcRenderChat";
 import eventBus from "@/common/utils/eventBus";
+import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
+import { getState } from "@/store";
 
 
 export const useChatStore = defineStore('SimiTalk', () => {
@@ -359,6 +361,61 @@ export const useChatStore = defineStore('SimiTalk', () => {
     versionInfo.value = data;
   }
 
+  /**
+   *
+   * @param thirdID
+   * @param chartType
+   */
+  async function changeNowSession({thirdID,chartType,sessionPic,sessionName}){
+
+    const existingSession = sessionList.value.some(session => session.thirdID === thirdID);
+    const localData = await window.electron.ipcRenderer.invoke('getSessionByThirIdFromTable', { thirdID })
+    let sessionItem = {};
+    if (localData && localData.length > 0) {
+      sessionItem = {
+        ...localData[0],
+        sessionTime: existingSession ? localData[0].sessionTime : Date.now(),
+        unreadNum: 0,
+      };
+    } else {
+      sessionItem = {
+        thirdID: thirdID,
+        thirdType: chartType,
+        sessionPic,
+        sessionName,
+        // isTop: data.isTop,
+        sessionContent: "",
+        sessionTime: existingSession ? localData[0].sessionTime : Date.now(),
+        unreadNum: 0,
+        show: 0,
+        disturbSetting: nowSession.value.disturbSetting,
+      };
+    }
+    window.electron.ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
+    setNowSession(Object.assign({ ID: 9999 }, sessionItem));
+    setNavInd(1);
+    //当前会话
+    if (chartType === 1) {
+      const groupList = await getState("groupList");
+      const nowGroup = groupList
+        .flatMap((group) => group.data)
+        .find((item) => item.id === thirdID);
+      setNowGroup(nowGroup);
+      sessionItem.sessionName = nowGroup.groupName;
+    }
+
+    // chatStore.getChaList({ thirdID });
+    // chatStore.chatList = [];
+    sessionList.value.forEach((ele) => {
+      if (thirdID == ele.thirdID) {
+        ele.sessionName = sessionName;
+      }
+    });
+    updateSessionobj(sessionItem);
+    getChaList({ thirdID, isFirst: true });
+    setLastSelectedThirdID(thirdID);
+  }
+
   return {
     // State
     sessionStateSet,
@@ -416,5 +473,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
     setLastSelectedThirdID,
     setHebingMsgData,
     setVersionInfo,
+    changeNowSession,
   };
 });

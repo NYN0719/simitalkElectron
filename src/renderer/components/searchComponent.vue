@@ -23,7 +23,7 @@
             <div class="searchResults" v-if="resultVisible">
                 <dl>
                     <dt>联系人</dt>
-                    <dd v-for="friend in friendList">
+                    <dd v-for="friend in friendList.slice(0,3)" @click="changeCurrentSession(friend)">
                         <img :src="friend.userHeadUrl"/>
                         <span v-html="getColorText(friend.userNick,friend.highLight)"/>
                     </dd>
@@ -31,7 +31,7 @@
                 </dl>
                 <dl>
                     <dt>群聊</dt>
-                    <dd v-for="group in groupList">
+                    <dd v-for="group in groupList.slice(0,3)" @click="changeCurrentSession(group)">
                         <template v-if="!group.groupUserMatch">
                             <img :src="group.groupHeadUrl"/>
                             <span v-html="getColorText(group.groupName,group.highLight)"/>
@@ -125,6 +125,15 @@ function getColorText(text,highLight) {
     const match = text.substring(highLight.start,highLight.start+highLight.length);
     const after = text.substring(highLight.start+highLight.length)
     return `${prev}<span class='green'>${match}</span>${after}`
+}
+
+function changeCurrentSession(obj){
+    chatStore.changeNowSession({
+        thirdID: obj.userId || obj.id,
+        chartType: obj.userId ? 0 :1,
+        sessionPic: obj.userHeadUrl || obj.groupHeadUrl,
+        sessionName: obj.markName || obj.userNick || obj.groupName,
+    });
 }
 
 </script>
