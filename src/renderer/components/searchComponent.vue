@@ -23,15 +23,15 @@
             <div class="searchResults" v-if="resultVisible">
                 <dl>
                     <dt>联系人</dt>
-                    <dd v-for="friend in friendList.slice(0,3)" @click="changeCurrentSession(friend)">
+                    <dd v-for="friend in (showMore.friend?friendList:friendList.slice(0,3))" @click="changeCurrentSession(friend)">
                         <img :src="friend.userHeadUrl"/>
                         <span v-html="getColorText(friend.userNick,friend.highLight)"/>
                     </dd>
-                    <div v-if="friendList.length>3">查看全部({{friendList.length}})</div>
+                    <div class="showMore" v-if="!showMore.group && friendList.length>3">查看全部({{friendList.length}})</div>
                 </dl>
                 <dl>
                     <dt>群聊</dt>
-                    <dd v-for="group in groupList.slice(0,3)" @click="changeCurrentSession(group)">
+                    <dd v-for="group in (showMore.group?groupList:groupList.slice(0,3))" @click="changeCurrentSession(group)">
                         <template v-if="!group.groupUserMatch">
                             <img :src="group.groupHeadUrl"/>
                             <span v-html="getColorText(group.groupName,group.highLight)"/>
@@ -44,7 +44,7 @@
                             </div>
                         </template>
                     </dd>
-                    <div class="showMore" v-if="groupList.length>3">查看全部({{groupList.length}})</div>
+                    <div class="showMore" v-if="!showMore.group && groupList.length>3" @click="changeShowMore('group')">查看全部({{groupList.length}})</div>
                 </dl>
                 <dl>
                     <dt>聊天记录</dt>
@@ -75,6 +75,8 @@ const resultVisible = ref(true);
 const friendList = ref([]);
 const groupList = ref([]);
 const chatHistoryList = ref([]);
+const showMore = ref({friend:false,group:false});
+
 const { ipcRenderer } = window.electron
 const chatStore = useChatStore();
 
@@ -124,7 +126,7 @@ function getColorText(text,highLight) {
     const prev = text.substring(0,highLight.start);
     const match = text.substring(highLight.start,highLight.start+highLight.length);
     const after = text.substring(highLight.start+highLight.length)
-    return `${prev}<span class='green'>${match}</span>${after}`
+    return `${prev}<span class='blue'>${match}</span>${after}`
 }
 
 function changeCurrentSession(obj){
@@ -134,6 +136,10 @@ function changeCurrentSession(obj){
         sessionPic: obj.userHeadUrl || obj.groupHeadUrl,
         sessionName: obj.markName || obj.userNick || obj.groupName,
     });
+}
+
+function changeShowMore(type){
+    showMore.value[type] = true;
 }
 
 </script>
@@ -170,12 +176,16 @@ function changeCurrentSession(obj){
         box-shadow: 0 0 2px 2px rgb(0 0 0 / 10%);
         max-height: 80vh;
         overflow: auto;
+        dl{
+            padding-bottom: 15px;
+            &:nth-last-child(1){padding-bottom: 0}
+        }
 
         dt {
-            color: #737373;
-            font-size: 14px;
-            padding: 5px;
-            border-bottom: 1px solid #ccc;
+            color: #7f7f7f;
+            font-size: 13px;
+            padding: 5px 5px 5px 0;
+            border-bottom: 1px solid #f2f2f2;
         }
 
         dd {
@@ -197,17 +207,18 @@ function changeCurrentSession(obj){
                 text-overflow: ellipsis;
             }
             .includeInfo{
-                color: #999; font-size: 14px; margin-top: 5px;
+                color: #737373; font-size: 12px; margin-top: 10px;
             }
 
             :deep {
-                .green {
-                    color: #00dc82;
+                .blue {
+                    color: #3988FF;
                 }
             }
         }
         .showMore{
-            color: blue;
+            color: #5B6B92;
+            font-size: 13px;
         }
     }
 }
