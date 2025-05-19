@@ -29,7 +29,6 @@ async function searchFriends(searchText) {
         return false;
     })
 
-    console.log(result);
     if (result.length > 0) {
         notifyRenderer("search-result-friends", result)
     }

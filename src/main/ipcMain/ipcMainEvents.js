@@ -1,7 +1,7 @@
 import { app, dialog, ipcMain, shell } from 'electron'
 import path from 'path'
 import https from 'https'
-import { myWindow } from '../index'
+import {getSearchWindow, myWindow} from '../index'
 import {
   updateSessionToTable,
   updateSessionToTable2,
@@ -310,6 +310,10 @@ ipcMain.on('trigger-paste',()=>{
   myWindow.webContents.paste();
 })
 ipcMain.on("mainSearch",(e,text)=>mainSearch(text))
+ipcMain.on("showHistorySearchDetail", (state)=>{
+  const searchWindow = getSearchWindow();
+  console.log(searchWindow);
+})
 
 
 export {

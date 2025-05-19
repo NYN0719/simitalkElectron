@@ -27,6 +27,7 @@ const path = require("path");
 import { checkApi, checkSocket } from "./network-check";
 import reportSessionSetting from "./reportSessionSetting";
 let myWindow = null;
+let searchWindow = null;
 let tray = null;
 let flashInterval = null; // 用于Windows托盘图标闪烁
 let unreadCount = 0; // 未读消息计数
@@ -653,4 +654,39 @@ function getChipType() {
   }
 }
 // 导出 myWindow 以供其他模块使用
+
+
+export function getSearchWindow(){
+  if(searchWindow) return searchWindow;
+  const window =  new BrowserWindow({
+    width: 1000,
+    height: 500,
+    x: myWindow.x +100,
+    y: myWindow.y +100,
+    show: false,
+    autoHideMenuBar: true,
+    frame: true,
+    title: "搜索聊天记录",
+    webPreferences: {
+      preload: join(__dirname, "../preload/index.js"),
+      sandbox: false,
+      webSecurity: false,
+      devTools: is.dev ? true : false,
+      nodeIntegration: true,
+      nodeIntegrationInWorker: true,
+    }
+  })
+
+  window.on("ready-to-show", () => {
+    window.show();
+  });
+
+  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
+    window.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/search.html`)
+  } else {
+    window.loadFile(path.join(__dirname, '../renderer/search.html'));
+  }
+  return window;
+}
+
 export { myWindow, updateUnreadCount };

@@ -48,7 +48,7 @@
                 </dl>
                 <dl>
                     <dt>聊天记录</dt>
-                    <dd v-for="history in chatHistoryList.slice(0,3)">
+                    <dd v-for="history in chatHistoryList.slice(0,3)" @click="showHistorySearchDetail(history)">
                         <img :src="history.avatar"/>
                         <div>
                             <div>{{history.name}}</div>
@@ -140,6 +140,10 @@ function changeCurrentSession(obj){
 
 function changeShowMore(type){
     showMore.value[type] = true;
+}
+
+function showHistorySearchDetail(history){
+    ipcRenderer.send("showHistorySearchDetail", {});
 }
 
 </script>
