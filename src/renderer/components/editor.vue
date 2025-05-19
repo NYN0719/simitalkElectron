@@ -1089,7 +1089,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           'justify-between': quoteObj.clientMsgID,
           'justify-end': !quoteObj.clientMsgID,
         }"
-        :style="{marginTop: quoteObj.clientMsgID ? '15px' : '0px'}"
+        :style="{marginTop: quoteObj.clientMsgID && quoteObj.msgBelong == 1 ? '15px' : '0px'}"
       >
         <div class="quoteClass" v-if="quoteObj.clientMsgID">
           <div class="quoteClassName"></div>
