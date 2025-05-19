@@ -48,6 +48,14 @@
                 </dl>
                 <dl>
                     <dt>聊天记录</dt>
+                    <dd v-for="history in chatHistoryList.slice(0,3)">
+                        <img :src="history.avatar"/>
+                        <div>
+                            <div>{{history.name}}</div>
+                            <div class="includeInfo">{{history.count}}条相关聊天记录</div>
+                        </div>
+                    </dd>
+                    <div class="showMore" v-if="chatHistoryList.length>3">查看全部({{chatHistoryList.length}})</div>
                 </dl>
             </div>
         </div>
@@ -59,13 +67,16 @@
 <script setup>
 import {computed, onMounted, ref} from "vue";
 import {debounce} from "@/common/utils";
+import {useChatStore} from "@/store/pinia";
 
 const inputRef = ref(null);
 const searchText = ref('zf');
 const resultVisible = ref(true);
 const friendList = ref([]);
 const groupList = ref([]);
+const chatHistoryList = ref([]);
 const { ipcRenderer } = window.electron
+const chatStore = useChatStore();
 
 onMounted(() => {
 
@@ -75,6 +86,10 @@ onMounted(() => {
 
     ipcRenderer.on("search-result-groups",(event,data)=>{
         groupList.value = data || [];
+    })
+
+    ipcRenderer.on("search-result-group-counts",(event,data)=>{
+        chatHistoryList.value = data || [];
     })
 
     //测试
@@ -159,6 +174,7 @@ function getColorText(text,highLight) {
             align-items: center;
             gap: 10px;
             margin: 10px 0;
+            cursor: pointer;
 
             img {
                 width: 40px;

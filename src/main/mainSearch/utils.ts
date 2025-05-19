@@ -7,8 +7,8 @@ const cache = {
 }
 
 export async function initFriendList() {
-    if (cache.friendList) return cache.friendList;
-    const stateList = await store.get('friendList');
+    if (cache.friendList && cache.friendList.length>0) return cache.friendList;
+    const stateList = await store.get('fiendList');
     cache.friendList = stateList.reduce((p, c, index) => {
         c.data.forEach(item => {
             if (item.userNick) item.pinYin = pinyin(item.userNick, {toneType: 'none', type: 'array'});
@@ -19,7 +19,7 @@ export async function initFriendList() {
 }
 
 export async function initGroupList() {
-    if (cache.groupList) return cache.groupList;
+    if (cache.groupList && cache.groupList.length>0) return cache.groupList;
     const stateList = await store.get('groupList');
     cache.groupList = stateList.reduce((p, c, index) => {
         c.data.forEach(item => {

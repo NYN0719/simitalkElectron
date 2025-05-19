@@ -7,3 +7,11 @@ export type GroupResultUserInfo = {
     userNick: string,
     highLight: { start: number, length: number }
 }
+
+export type HistoryResult = {
+    type: "group" | "friend"
+    avatar: string
+    id: number,
+    name: string,
+    count: number
+}

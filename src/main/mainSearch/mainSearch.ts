@@ -2,7 +2,8 @@ import {getGroupUserByGroupIdFromTable} from "../SQLite/groupUserManager"
 import {notifyRenderer} from '../ipcMain/ipcMainEvents'
 import {pinyin} from 'pinyin-pro';
 import {initFriendList, initGroupList, matchPinYin} from "./utils";
-import {GroupResultUserInfo, GroupSearchResult} from "./types";
+import {GroupResultUserInfo, GroupSearchResult, HistoryResult} from "./types";
+import {getDatabaseConnection} from "../SQLite/SQLiteUtils";
 
 export default function mainSearch(searchText) {
     searchFriends(searchText);
@@ -28,6 +29,7 @@ async function searchFriends(searchText) {
         return false;
     })
 
+    console.log(result);
     if (result.length > 0) {
         notifyRenderer("search-result-friends", result)
     }
@@ -108,6 +110,54 @@ async function searchGroupUsers(searchText: string, groupIds: number[]) {
     return results;
 }
 
-function searchChatHistory(){
+async function searchChatHistory(searchText: string) {
+    const groupList: any[] = await initGroupList();
+    const friendList: any[] = await initFriendList();
 
+    const db = getDatabaseConnection();
+    const result:HistoryResult[] = [];
+
+    for(const friend of friendList) {
+        const sql = `SELECT COUNT(*) AS count FROM friend_msg_${friend.userId} WHERE msgContent LIKE '%${searchText}%';`
+        const sqlResult = await asyncSql(db, sql);
+        if(sqlResult.count && sqlResult.count > 0) {
+            result.push({
+                type: "friend",
+                avatar: friend.userHeadUrl,
+                id: friend.userId,
+                name: friend.markName,
+                count: sqlResult.count,
+            });
+        }
+    }
+
+    for(const group of groupList) {
+        const sql = `SELECT COUNT(*) AS count FROM groupChatTable_${group.id} WHERE msgContent LIKE '%${searchText}%';`
+        const sqlResult = await asyncSql(db, sql);
+        if(sqlResult.count && sqlResult.count > 0) {
+            result.push({
+                type: "group",
+                avatar: group.groupHeadUrl,
+                id: group.id,
+                name: group.groupName,
+                count: sqlResult.count,
+            });
+        }
+    }
+
+
+    notifyRenderer("search-result-group-counts", result)
+
+}
+
+function asyncSql(db,sql):any {
+    return new Promise((resolve, reject) => {
+        db.get(sql,[],function(err, results) {
+            if (err) {
+                reject(err);
+            }else{
+                resolve(results);
+            }
+        })
+    })
 }
