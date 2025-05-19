@@ -45,9 +45,17 @@ app.isQuiting = false; // 初始化退出标志
 let lastPlayTime = 0;
 let messageCount = 0;
 let messageStartTime = 0;
+let isAppInitialized = false; // 添加启动标志
+let isWindowReady = false; // 添加窗口就绪标志
 
 // 修改播放声音的函数
 async function playNotificationSound(msgBelong) {
+  // 如果应用还未初始化完成或窗口未就绪，不播放声音
+  if (!isAppInitialized || !isWindowReady) {
+    console.log('应用未完全初始化或窗口未就绪，不播放声音');
+    return;
+  }
+  
   const state = await getState("state");
   if (state?.notificationSound === 1) return;
   if (!myWindow || msgBelong === 0) return;
