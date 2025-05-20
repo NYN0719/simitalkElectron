@@ -280,6 +280,7 @@ function copyOrderNumber(val) {
             placeholder="添加备注名"
             class="remark-input"
             v-if="inputMarkName"
+            @blur="inputMarkName = false"
           />
           <p
             class="userinfo-value"
