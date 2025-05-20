@@ -1,9 +1,11 @@
 import {getGroupUserByGroupIdFromTable} from "../SQLite/groupUserManager"
-import {notifyRenderer} from '../ipcMain/ipcMainEvents'
+import {notifyRenderer,notifySearchWindow} from '../ipcMain/ipcMainEvents'
 import {pinyin} from 'pinyin-pro';
 import {initFriendList, initGroupList, matchPinYin} from "./utils";
-import {GroupResultUserInfo, GroupSearchResult, HistoryResult} from "./types";
+import {GroupResultUserInfo, GroupSearchResult, HistoryResult, SearchDetailsParams} from "./types";
 import {getDatabaseConnection} from "../SQLite/SQLiteUtils";
+import {store} from "../ele-store";
+import { useAsyncData } from "../http/index";
 
 export default function mainSearch(searchText) {
     searchFriends(searchText);
@@ -109,7 +111,12 @@ async function searchGroupUsers(searchText: string, groupIds: number[]) {
     return results;
 }
 
-async function searchChatHistory(searchText: string) {
+/**
+ *
+ * @param searchText 搜索文本
+ * @param source 窗口来源 0 主窗口，1搜索窗口
+ */
+export async function searchChatHistory(searchText: string,windowSource='') {
     const groupList: any[] = await initGroupList();
     const friendList: any[] = await initFriendList();
 
@@ -118,7 +125,7 @@ async function searchChatHistory(searchText: string) {
 
     for(const friend of friendList) {
         const sql = `SELECT COUNT(*) AS count FROM friend_msg_${friend.userId} WHERE msgContent LIKE '%${searchText}%';`
-        const sqlResult = await asyncSql(db, sql);
+        const sqlResult = await asyncSql(db, sql,'get');
         if(sqlResult.count && sqlResult.count > 0) {
             result.push({
                 type: "friend",
@@ -132,7 +139,7 @@ async function searchChatHistory(searchText: string) {
 
     for(const group of groupList) {
         const sql = `SELECT COUNT(*) AS count FROM groupChatTable_${group.id} WHERE msgContent LIKE '%${searchText}%';`
-        const sqlResult = await asyncSql(db, sql);
+        const sqlResult = await asyncSql(db, sql,'get');
         if(sqlResult.count && sqlResult.count > 0) {
             result.push({
                 type: "group",
@@ -144,14 +151,72 @@ async function searchChatHistory(searchText: string) {
         }
     }
 
-
-    notifyRenderer("search-result-group-counts", result)
-
+    switch (windowSource) {
+        case "searchWindow":
+            notifySearchWindow("search-result-history-counts", result)
+            break;
+        default:
+            notifyRenderer("search-result-history-counts", result)
+    }
 }
 
-function asyncSql(db,sql):any {
+export async function searchChatDetails(data:SearchDetailsParams) {
+    const db = getDatabaseConnection();
+    let sql:string,
+        friendList:any[] = await initFriendList(),
+        groupList:any[] = await initGroupList(),
+        currentUser = store.get("state").userInfo;
+    if(data.type === "group") {
+        sql = `SELECT * FROM groupChatTable_${data.id} WHERE LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%';`
+    }else{
+        const friendList: any[] = await initFriendList();
+        sql = `SELECT * FROM friend_msg_${data.id} WHERE LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%';`
+    }
+    const localData = await asyncSql(db, sql,'all');
+
+    let result = [],groupUserList:any[]=[];
+    if(data.type === "group"){
+        groupUserList = await getGroupUserList(data.id,currentUser.id);
+    }
+
+    result = localData.map(item=>{
+        
+        if(item.senderID === currentUser.id){
+            item.userInfo = {
+                avatar: currentUser.userHeadUrl,
+                name: currentUser.userNick,
+            }
+        }else{
+            if(data.type === "friend") {
+                const userInfo = friendList.find(f=> f.userId === item.senderID)
+                item.userInfo = {
+                    avatar: userInfo.userHeadUrl,
+                    name: userInfo.markName,
+                }
+            }else if(data.type === "group"){
+                const userInfo = groupUserList.find(f=> f.userId === item.senderID)
+                item.userInfo = {
+                    avatar: userInfo.userHeadUrl,
+                    name: userInfo.markName,
+                }
+            }
+        }
+
+        return item;
+    })
+
+    switch (data.windowSource) {
+        case "searchWindow":
+            notifySearchWindow("search-result-history-details", result)
+            break;
+        default:
+            notifyRenderer("search-result-history-details", result)
+    }
+}
+
+function asyncSql(db,sql,method='run'):any {
     return new Promise((resolve, reject) => {
-        db.get(sql,[],function(err, results) {
+        db[method](sql,[],function(err, results) {
             if (err) {
                 reject(err);
             }else{
@@ -159,4 +224,20 @@ function asyncSql(db,sql):any {
             }
         })
     })
+}
+
+async function getGroupUserList(groupId,userId){
+    let groupUserList = await getGroupUserByGroupIdFromTable(groupId);
+    if(!groupUserList || groupUserList.length == 0){
+        const res = await useAsyncData("groupGroupInfo", {
+            userId: userId,
+            groupId: groupId,
+        })
+        if (res.resultCode == 200) {
+            groupUserList = res.content.groupInfo.userList || [];
+        }else{
+            groupUserList = [];
+        }
+    }
+    return groupUserList;
 }

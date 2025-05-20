@@ -15,3 +15,10 @@ export type HistoryResult = {
     name: string,
     count: number
 }
+
+export type SearchDetailsParams = {
+    searchText: string,
+    type: "group" | "friend",
+    id: number,
+    windowSource: string,
+}

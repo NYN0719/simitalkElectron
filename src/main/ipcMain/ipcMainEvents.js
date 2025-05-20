@@ -1,7 +1,7 @@
 import { app, dialog, ipcMain, shell } from 'electron'
 import path from 'path'
 import https from 'https'
-import {getSearchWindow, myWindow} from '../index'
+import {getSearchWindow, myWindow, searchWindow} from '../index'
 import {
   updateSessionToTable,
   updateSessionToTable2,
@@ -26,11 +26,15 @@ import './ipcMainNet'
 import './ipcMainDownload'
 import sensitiveWordsManager from '../sensitiveWordsManager'
 import {changeSessionStatus} from '../utils/session'
-import mainSearch from "../mainSearch/mainSearch";
+import mainSearch, {searchChatDetails, searchChatHistory} from "../mainSearch/mainSearch";
 
 
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
+}
+
+export function notifySearchWindow(methodName, data) {
+  searchWindow.webContents.send(methodName, data);
 }
 
 /**
@@ -309,11 +313,19 @@ ipcMain.on('initSensitiveWords', async () => {
 ipcMain.on('trigger-paste',()=>{
   myWindow.webContents.paste();
 })
+
+ipcMain.on("notifyMainWindow",(e,data)=>{
+  if(!data.method) return;
+  notifyRenderer(data.method,data.data||{});
+})
+
 ipcMain.on("mainSearch",(e,text)=>mainSearch(text))
 ipcMain.on("showHistorySearchDetail", (state)=>{
   const searchWindow = getSearchWindow();
   console.log(searchWindow);
 })
+ipcMain.on("searchChatHistory",(e,text,source)=>searchChatHistory(text,source));
+ipcMain.on("searchChatDetails",(e,text,source)=>searchChatDetails(text,source));
 
 
 export {

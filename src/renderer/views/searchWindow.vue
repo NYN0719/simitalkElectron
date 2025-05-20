@@ -1,0 +1,175 @@
+<template>
+    <div class="searchContainer">
+        <div class="top">
+            <el-input
+                v-model="searchText"
+                class="topSearch"
+                placeholder="搜索"
+                ref="inputRef"
+                @keyup="search"
+            >
+                <template #prefix>
+                    <el-icon class="el-input__icon">
+                        <Search/>
+                    </el-icon>
+                </template>
+                <template #suffix>
+                    <el-icon v-if="searchText.value" class="search-close" @click.stop="clearInput">
+                        <close/>
+                    </el-icon>
+                </template>
+            </el-input>
+        </div>
+        <div class="bottom">
+            <ul class="personList">
+                <li v-for="item in countList" :key="item.id" @click="searchDetailList(item)" :class="{ current: selected && item.id === selected.id }">
+                    <img :src="item.avatar" :alt="item.name">
+                    <div>
+                        <div>{{ item.name }}</div>
+                        <div>{{ item.count }}条相关聊天记录</div>
+                    </div>
+                </li>
+            </ul>
+            <div class="historyList">
+                <div class="topInfo">
+                    <div>{{ historyList.length }}条与{{searchText}}相关的聊天记录</div>
+                    <div @click="changeSession">进入聊天 <el-icon><ArrowRight /></el-icon></div>
+                </div>
+                <ul>
+                    <li v-for="item in historyList" :key="item.ID">
+                        <img :src="item.userInfo.avatar" />
+                        <div>
+                            <div class="titArea">
+                                <div>{{ item.userInfo.name }}</div>
+                                <div>{{ formatTime(item.msgTime) }}</div>
+                            </div>
+                            <div class="chatDetail">
+                                
+                            </div>
+                        </div>
+
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+</template>
+
+<script setup>
+import {onMounted, ref} from "vue";
+import {debounce} from "@/common/utils";
+import {dayjs} from "element-plus";
+import {useChatStore} from "@/store/pinia";
+import { MESSAGE_TYPE } from "@/constants";
+
+const {ipcRenderer} = window.electron
+const chatStore = useChatStore();
+const searchText = ref('123');
+const countList = ref('');
+const historyList = ref('');
+const selected = ref(null);
+
+onMounted(() => {
+    ipcRenderer.on('search-result-history-counts', (e, data) => {
+        countList.value = data || [];
+    });
+    ipcRenderer.on('search-result-history-details', (e, data) => {
+        historyList.value = data || [];
+    });
+
+    ipcRenderer.send("searchChatHistory", searchText.value, 'searchWindow');
+})
+
+const search = debounce(() => {
+    if (!searchText.value) return;
+    ipcRenderer.send("searchChatHistory", searchText.value, "searchWindow");
+}, 1000)
+
+function searchDetailList(item){
+    selected.value = item;
+    ipcRenderer.send("searchChatDetails", {
+        searchText: searchText.value,
+        id: item.id,
+        type: item.type,
+        windowSource: "searchWindow",
+    });
+}
+
+function formatTime(item){
+    return dayjs(item).format("YYYY-MM-DD")
+}
+
+function changeSession(){
+    if(!selected) return;
+    ipcRenderer.send("notifyMainWindow",{
+        method: "changeNowSession",
+        data: {
+            thirdID: selected.value.id,
+            chartType: selected.value.type === "friend" ? 0 :1,
+            sessionPic: selected.value.avatar,
+            sessionName: selected.value.name,
+        }
+    })
+}
+
+function getChatItem(item){
+    try{
+        const content = JSON.parse(item.msgContent)
+        return {...item,...content}
+    }catch(e){
+        return item
+    }
+}
+</script>
+
+<style scoped lang="less">
+.searchContainer {
+    .top { 
+        display: flex; align-items: center; justify-content: center; height: 80px;
+
+        .topSearch {width: 300px;}
+    }
+
+    .bottom {
+        display: flex; margin-top: 10px; height: calc(100vh - 90px); overflow: hidden; border-top: 1px solid #f2f2f2;
+    }
+
+    .personList {
+        width: 200px; height: 100%; overflow-y: auto; display: flex; align-items: center; flex-direction: column; padding: 10px; border-right: 1px solid #f2f2f2;
+
+        li {
+            width: 100%; display: flex; gap: 10px; padding: 5px; cursor: pointer;
+            &.current {
+                background-color: #e0e0e0;
+                border-radius: 4px;
+            }
+            &>div>div:nth-child(2){color: #737373; font-size: 12px; margin-top: 10px;}
+        }
+
+        img {width: 40px; height: 40px; border-radius: 5px;}
+
+        & > span {white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+
+        :deep {
+            .blue {color: #3988FF;}
+        }
+    }
+
+    .historyList{
+        background: #f3f3f3;  width: calc(100% - 200px); padding: 0 0 10px; overflow-x: hidden; overflow-y: auto;
+        .topInfo{
+            display: flex; justify-content: space-between; align-items: center; color: #737373; font-size: 14px; padding: 20px; position: sticky; top: 0; background: #f3f3f3;
+            div{display: flex; align-items: center;}
+            div:nth-child(2){cursor: pointer;}
+        }
+        li{
+            display: flex; gap: 10px; margin-bottom: 15px;
+            &>img:nth-child(1){width: 40px; height: 40px; border-radius: 5px;}
+            &>div:nth-child(2){width: calc(100% - 60px); border-bottom: 1px solid #ccc; padding-bottom: 10px;}
+            .titArea{display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; color: #7f7f7f;}
+            .chatDetail{white-space: break-spaces; font-size: 15px;}
+        }
+    }
+}
+</style>

@@ -657,12 +657,15 @@ function getChipType() {
 
 
 export function getSearchWindow(){
-  if(searchWindow) return searchWindow;
-  const window =  new BrowserWindow({
-    width: 1000,
+  if(searchWindow){
+    searchWindow.focus();
+    return searchWindow;
+  }
+  searchWindow =  new BrowserWindow({
+    width: 800,
     height: 500,
-    x: myWindow.x +100,
-    y: myWindow.y +100,
+    x: myWindow.getBounds().x +350,
+    y: myWindow.getBounds().y +50,
     show: false,
     autoHideMenuBar: true,
     frame: true,
@@ -677,16 +680,19 @@ export function getSearchWindow(){
     }
   })
 
-  window.on("ready-to-show", () => {
-    window.show();
+  searchWindow.on("ready-to-show", () => {
+    searchWindow.show();
   });
+  searchWindow.on("closed", () => {
+    searchWindow = null;
+  })
 
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
-    window.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/search.html`)
+    searchWindow.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/#/searchWindow`)
   } else {
-    window.loadFile(path.join(__dirname, '../renderer/search.html'));
+    searchWindow.loadURL(`file://${path.join(__dirname, '../renderer/index.html')}#/searchWindow`);
   }
-  return window;
+  return searchWindow;
 }
 
-export { myWindow, updateUnreadCount };
+export { myWindow, searchWindow, updateUnreadCount };

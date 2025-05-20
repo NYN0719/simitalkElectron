@@ -90,7 +90,7 @@ onMounted(() => {
         groupList.value = data || [];
     })
 
-    ipcRenderer.on("search-result-group-counts",(event,data)=>{
+    ipcRenderer.on("search-result-history-counts",(event,data)=>{
         chatHistoryList.value = data || [];
     })
 

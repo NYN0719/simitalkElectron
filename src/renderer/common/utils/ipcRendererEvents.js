@@ -35,6 +35,10 @@ ipcRenderer.on("notifyRendererSession", (event, data) => {
   chatStore.setSessionList(data);
 });
 
+ipcRenderer.on("changeNowSession",(e,data)=>{
+  const chatStore = useChatStore();
+  chatStore.changeNowSession(data);
+})
 
 
 ipcRenderer.on("refreshToken", async () => {
