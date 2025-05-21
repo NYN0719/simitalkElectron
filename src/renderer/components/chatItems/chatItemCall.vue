@@ -12,6 +12,10 @@ const props = defineProps({
   chatItem: {
     type: Object,
     required: true
+  },
+  multiSelect: {
+    type: Boolean,
+    default: false
   }
 });
 </script>

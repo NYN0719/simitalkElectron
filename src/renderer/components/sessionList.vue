@@ -67,7 +67,7 @@ const selectSession = async (items,type) => {
   lastSelectedTime.value = now;
   chatStore.setLastSelectedThirdID(items.thirdID);
 
-
+  chatStore.setMultiSelect(false);
   // 处理群组信息
   if (items.thirdType === 1) {
     const groupList = (await getState("groupList")) || [];

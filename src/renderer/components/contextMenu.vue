@@ -25,6 +25,8 @@ import useNowSession from "@/hook/useNowSeesion";
 import { createMessage } from "@/common/plugins/globalMessage";
 
 const { getNowSessionItem } = useNowSession();
+import { FORWARD_MSG_TYPE } from "@/constants";   
+import { isMsgCanSelect } from "@/common/utils";
 const online = useOnline();
 const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
@@ -229,7 +231,8 @@ const forward = () => {
     createMessage('请下载后在转发')
     // $message.error("请下载后在转发");
   } else {
-    chatStore.setForwardText(chatItemObj.value);
+    chatStore.setForwardMsgList([chatItemObj.value]);
+    chatStore.setForwardMsgType(FORWARD_MSG_TYPE.SINGLE)
   }
   hideMenu();
 };
@@ -500,6 +503,17 @@ const addFriendSend = async () => {
     // });
   }
 };
+const multiSelect = () => {
+  chatStore.setContextMenu({
+    show: false,
+  });
+  chatStore.setMultiSelect(true);
+  chatStore.setMultiSelectMessages([chatItemObj.value]);
+}
+// 显示多选功能
+const showMultiSelect = computed(() => {
+  return isMsgCanSelect(chatItemObj.value)
+});
 </script>
 <template>
   <div class="context-menu-box" v-if="contextMenuObj.show">
@@ -525,6 +539,8 @@ const addFriendSend = async () => {
         >
           转发
         </li>
+        <!-- 多选 -->
+        <li @click="multiSelect" v-if="showMultiSelect">多选</li>
         <li @click="quote" v-if="isMenuShow || chatItemObj.msgType == 30">
           引用
         </li>

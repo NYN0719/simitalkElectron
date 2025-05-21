@@ -17,9 +17,9 @@ import { ElMessageBox, ElMessage } from "element-plus";
 import { getFriendListAndGroupList } from "@/common/utils/init";
 import ChatWarning from "./chatWarning.vue";
 import {updateSessionStatus} from '@/api/session';
-
+import MultiSelectBar from "@/components/MultiSelectBar.vue";
+import SaveFileDialog from "@/components/SaveFileDialog.vue";
 const { ipcRenderer } = window.electron;
-
 import { setOrUpdateGroupUserAll } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import eventBus from "../hook/eventBus.js";
 import {
@@ -40,18 +40,17 @@ const nowSession = computed(() => {
 const nowGroup = computed(() => {
   return ref(chatStore.nowGroup).value;
 });
-const forwardTxt = computed(() => {
-  return ref(chatStore.forwardTxt).value;
-});
+
 const forwardSessionShow = ref(false);
-const forwardSessionContent = ref({});
 const chatHistoryloading = ref(false);
+const forwardMsgList = computed(() => {
+  return chatStore.forwardMsgList;
+});
 watch(
-  () => forwardTxt.value,
+  () => forwardMsgList.value,
   (newText) => {
-    if (newText.msgContent) {
+    if (newText.length > 0) {
       forwardSessionShow.value = true;
-      forwardSessionContent.value = newText;
     }
   }
 );
@@ -62,7 +61,7 @@ watch(nowSession, async (newValue, oldValue) => {
     return;
   }
   moredrawer.value = false;
-  forwardSessionContent.value = {};
+  chatStore.setForwardMsgList([]);
   if (JSON.stringify(newValue) === "{}") {
     return false;
   }
@@ -788,6 +787,11 @@ const reCheckGroupMsgRisk = ()=>{
     })
   }
 }
+const saveDialogVisible = ref(false)
+const selectedMessages = computed(()=>{
+  return chatStore.multiSelectMessages
+})
+
 </script>
 <template>
   <div class="homemain" >
@@ -887,10 +891,12 @@ const reCheckGroupMsgRisk = ()=>{
           <chat-list></chat-list>
         </div>
         <editor
+          v-if="!chatStore.multiSelect"
           @drop.prevent="handleDrop"
           :groupDetail="groupDetail"
           :changFileValue="changFileValue"
         ></editor>
+        <MultiSelectBar v-if="chatStore.multiSelect" @saveDialogVisible="saveDialogVisible = true" />
       </div>
     </div>
     <el-drawer
@@ -1133,9 +1139,14 @@ const reCheckGroupMsgRisk = ()=>{
     <forwardSession
       v-if="forwardSessionShow"
       v-model:forwardSessionShow="forwardSessionShow"
-      :forwardSessionContent="forwardSessionContent"
+      :forwardMsgList="forwardMsgList"
     ></forwardSession>
     <hebingMsg v-if="chatStore.hebingMsgData.show" />
+    <save-file-dialog
+      v-if="saveDialogVisible"
+      v-model:visible="saveDialogVisible"
+      :files="selectedMessages"
+    />
   </div>
 </template>
 <style scoped lang="less">

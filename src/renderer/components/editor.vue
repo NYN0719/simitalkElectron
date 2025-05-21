@@ -949,7 +949,7 @@ function getOrder(name) {
 const isDragging = ref(false);
 const startY = ref(0);
 const startHeight = ref(200); // 初始高度
-const sidebarHeight = ref(200); // 当前高度
+const sidebarHeight = localStorage.getItem('sidebarHeight') ? ref(parseInt(localStorage.getItem('sidebarHeight'))) : ref(200); // 当前高度
 const minHeight = 200; // 最小高度
 const maxHeight = 600; // 最大高度
 
@@ -976,6 +976,7 @@ const doDrag = (event) => {
 
     // 限制高度在最小和最大范围内
     sidebarHeight.value = Math.min(maxHeight, Math.max(minHeight, newHeight));
+    localStorage.setItem('sidebarHeight', sidebarHeight.value);
   }
 };
 

@@ -76,6 +76,10 @@ const api = {
   copyFileToDownloads: (filePath) => ipcRenderer.invoke('copy-file-to-downloads', filePath),
   // 获取文件信息
   checkFileExists:(filePath) => ipcRenderer.invoke('check-file-exists', filePath),
+  // 获取文件大小
+  getFileSize: (filePath) => ipcRenderer.invoke('get-file-size', filePath),
+  // 批量保存文件
+  saveBatchFileToComputer: (fileList) => ipcRenderer.invoke('save-batch-file-to-computer', fileList),
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

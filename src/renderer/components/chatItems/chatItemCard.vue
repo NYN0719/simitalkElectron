@@ -3,7 +3,7 @@
     <!-- 名片消息  -->
     <div
       class="content-card"
-      @click="cardInfoFun($event, chatItem)"
+      @click="handleCardClick($event)"
     >
       <div class="card-info">
         <img :src="chatItem.cardAvatarURL" alt="" class="card-avatar" />
@@ -25,8 +25,19 @@ const props = defineProps({
   chatItem: {
     type: Object,
     required: true
+  },
+  multiSelect: {
+    type: Boolean,
+    default: false
   }
 });
+
+const handleCardClick = (event) => {
+  if (props.multiSelect) {
+    return null;
+  }
+  return cardInfoFun(event, props.chatItem);
+};
 
 const chatStore = useChatStore();
 

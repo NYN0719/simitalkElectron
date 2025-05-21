@@ -13,7 +13,7 @@
       <pre v-html="truncatedMessage"></pre>
       <span
         class="more"
-        @click="showMore"
+        @click="multiSelect ? null : showMore()"
         v-if="chatItem.msgContent.length > 300"
         >{{ moreText }}</span
       >
@@ -28,6 +28,10 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+  multiSelect: {
+    type: Boolean,
+    default: false
+  }
 });
 const foldedLength = ref(28);
 

@@ -6,50 +6,180 @@
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/sendMessage/sendForward.js
  */
-import { sendMsg } from '../socket/index.js'
-import { getTextMsg, insertChart, updateChartSession } from './sendTextMsg.js'
-import { getImageMsg, insertImageChat } from './sendImageMsg.js'
-import { insertFileChat } from './sendFileMsg.js'
-import {fileMsgToSocketMsg} from './uitls/msgToSocketMsg.js'
-import { MESSAGETYPE } from '../constant.js'
-import { sendVideoMsg } from './sendVideoMsg.js'
-
+import { sendMsg } from "../socket/index.js";
+import { getTextMsg, insertChart, updateChartSession } from "./sendTextMsg.js";
+import { getImageMsg, insertImageChat } from "./sendImageMsg.js";
+import { insertFileChat } from "./sendFileMsg.js";
+import { fileMsgToSocketMsg } from "./uitls/msgToSocketMsg.js";
+import { MESSAGETYPE } from "../constant.js";
+import { sendVideoMsg } from "./sendVideoMsg.js";
+import { store } from "../ele-store";
+import { handleChatMessage } from "../handleMessage/index";
+import { msgRiskInfoToEarlywarningKeyword } from "../sensitiveWordsManager";
+import { notifyRenderer } from "../ipcMain/ipcMainEvents";
+// 逐条转发 单条转发
 async function sendForward(data) {
-    const { messageList } = data
-    for (let y = 0; y < messageList.length; y++) {
-        const value = messageList[y]
-        for (let i = 0; i < value.length; i++) {
-            if (value[i].messageType === MESSAGETYPE.TEXT) {
-                await insertChart(value[i]);
-                await updateChartSession(value[i])
-                value[i] = getTextMsg(value[i])
-            } else if (value[i].messageType === MESSAGETYPE.IMAGE) {
-                const data = JSON.parse(JSON.stringify(value[i]))
-                // data.messageBody.imageUrl = data.localUrl
-                await insertImageChat(data);
-                value[i] = getImageMsg(value[i])
-            } else if (value[i].messageType === MESSAGETYPE.FILE) {
-                //插入的是远端的了
-                await insertFileChat(value[i])
-                value[i] = fileMsgToSocketMsg(value[i],true)
-            }else if(value[i].messageType === MESSAGETYPE.VIDEO){
-                await insertFileChat(value[i])
-                sendVideoMsg(value[i]);
-            }
-        }
+  const { forwardMsgType } = data;
+  if (forwardMsgType && forwardMsgType == "merged") {
+    sendMergedForward(data);
+  } else {
+    sendForwardOneByOne(data);
+  }
+}
+
+async function sendForwardOneByOne(data) {
+  const { messageList } = data;
+  console.log("messageList", messageList);
+  for (let y = 0; y < messageList.length; y++) {
+    const value = messageList[y];
+    for (let i = 0; i < value.length; i++) {
+      if (value[i].messageType === MESSAGETYPE.TEXT) {
+        await insertChart(value[i]);
+        await updateChartSession(value[i]);
+        value[i] = getTextMsg(value[i]);
+      } else if (value[i].messageType === MESSAGETYPE.IMAGE) {
+        const data = JSON.parse(JSON.stringify(value[i]));
+        // data.messageBody.imageUrl = data.localUrl
+        await insertImageChat(data);
+        value[i] = getImageMsg(value[i]);
+      } else if (value[i].messageType === MESSAGETYPE.FILE) {
+        //插入的是远端的了
+        await insertFileChat(value[i]);
+        value[i] = fileMsgToSocketMsg(value[i], true);
+      } else if (value[i].messageType === MESSAGETYPE.VIDEO) {
+        await insertFileChat(value[i]);
+        sendVideoMsg(value[i]);
+      }
     }
-    const socketMsg = getSendForwardMessage(messageList)
-    sendMsg(socketMsg)
+  }
+  const socketMsg = getSendForwardMessage(messageList);
+  sendMsg(socketMsg);
+}
+
+// 合并转发
+async function sendMergedForward(data) {
+  const userInfo = store.get(`state.userInfo`);
+  const { userList, messageList } = data;
+  console.log("44444", messageList);
+  const msgList = messageList.map((item) => {
+    let user = {};
+    // 自己发的
+    if (item.msgBelong === 0) {
+      user = {
+        _id: userInfo.id,
+        name: userInfo.userName,
+        avatar: userInfo.userHeadUrl,
+        userGroupNick: "",
+        userNick: userInfo.userNick,
+      };
+    } else {
+      // 别人发的
+      user = {
+        _id: item.userId ? item.userId : item.senderID,
+        name: item.userName ?? item.nickName,
+        avatar: item.userHeadUrl ?? item.avatar,
+        userGroupNick: item.userGroupNick ?? "",
+        userNick: item.userNick ?? "",
+      };
+    }
+    const target = {
+      _id: item.clientMsgID,
+      messageType: item.msgType,
+      text: item.msgType === 0 ? item.msgContent : "",
+      createdAt: item.msgTime,
+      user,
+      earlywarningKeyword: msgRiskInfoToEarlywarningKeyword(item.msgRiskInfo),
+      quoteData: item.quoteData ? JSON.stringify(item.quoteData) : null,
+    };
+    // 图片
+    if (item.msgContent) {
+      if (item.msgType === MESSAGETYPE.IMAGE) {
+        const parseMsgContent = JSON.parse(item.msgContent);
+        const imageMsg = {
+          image: parseMsgContent.thumbURL,
+          imageHeight: parseMsgContent.picHeight,
+          imageWidth: parseMsgContent.picWidth,
+          originalURL: parseMsgContent.picOriginalURL,
+          thumbWidth: parseMsgContent.thumbWidth,
+          thumbHeight: parseMsgContent.thumbHeight,
+          picSuffix: parseMsgContent.picSuffix,
+          // pc没有这两个字段, 不加的话，移动端点击大图不显示，暂时使用picOriginalURL
+          fileReduceUrl: parseMsgContent.picOriginalURL,
+          // picName:parseMsgContent.picName,
+        };
+        Object.assign(target, imageMsg);
+      } else if (item.msgType === MESSAGETYPE.VIDEO) {
+        const videoMsg = {
+          video: item.fileURL,
+          videoImage: item.videoImageUrl,
+          fileSize: item.fileSize,
+          videoImageHeight: 1920,
+          videoImageWidth: 1080,
+          videoName: item.fileName,
+          isState: item.msgState,
+        };
+        Object.assign(target, videoMsg);
+      } else if (item.msgType === MESSAGETYPE.FILE) {
+        const fileMsg = {
+          File:{
+            fileName: item.fileName,
+            fileSize: item.fileSize,
+            fileSuffix: item.fileSuffix,
+            type: item.fileType,
+            uri: item.fileURL,
+          },
+        };
+        Object.assign(target, fileMsg);
+      }
+    }
+    return target;
+  });
+  userList.forEach((item) => {
+    const socketMsg = {
+      objectType: "1",
+      messageType: 30,
+      chartType: item.chartType,
+      sendUserId: userInfo.id,
+      clientTableId: item.targetID,
+      msgTime: Date.now(),
+      userBody: {
+        userId: userInfo.id,
+        userCode: userInfo.countryCode,
+        userHeadUrl: userInfo.userHeadUrl,
+        userSex: userInfo.userSex,
+        userNick: userInfo.userNick,
+        userSign: userInfo.userSign,
+        userPk: userInfo.userPk,
+      },
+      messageBody: {
+        clientMessageId: item.clientMessageId,
+        messageContent: JSON.stringify(msgList),
+        messageId: item.messageId,
+      },
+    };
+    // 用户
+    if (item.chartType === 0) {
+      socketMsg.friendUserId = item.targetID;
+    } else {
+      // 群聊
+      socketMsg.groupId = item.targetID;
+    }
+    console.log("socketMsg", socketMsg);
+    sendMsg(socketMsg);
+    // 接受消息，和发送一样处理
+    handleChatMessage(socketMsg);
+    // 转发后更新当前聊天窗口,如果转发给当前用户，则更新当前聊天窗口
+    notifyRenderer("reloadForwardCurrentChatRoomData", {
+      targetID: item.targetID,
+    });
+  });
 }
 
 function getSendForwardMessage(messageList) {
-    return {
-        "objectType": "7",
-        messageList
-    }
+  return {
+    objectType: "7",
+    messageList,
+  };
 }
 
-export {
-    sendForward
-}
-
+export { sendForward, sendMergedForward };
