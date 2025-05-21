@@ -420,6 +420,60 @@ function getGroupInfoTable({
   })
 };
 
+export function getChatGroupInfoByMsgID({groupId,clientMsgID,locateMsgId}){
+  return new Promise((resolve, reject) => {
+    // 首先获取指定ID消息的时间戳
+    db.get(`SELECT * FROM groupChatTable_${groupId} WHERE clientMsgID = ?`, [locateMsgId], (err, targetMsg) => {
+      if (err || !targetMsg) {
+        resolve([]);
+        return;
+      }
+      
+      // 获取目标消息前后各5条消息
+      const sql = `
+        SELECT * FROM (
+          SELECT * FROM groupChatTable_${groupId} 
+          WHERE msgTime <= ? 
+          ORDER BY msgTime DESC 
+          LIMIT 10
+        )
+        UNION ALL
+        SELECT * FROM (
+          SELECT * FROM groupChatTable_${groupId} 
+          WHERE msgTime > ? 
+          ORDER BY msgTime ASC 
+          LIMIT 10
+        )
+        ORDER BY msgTime ASC
+      `;
+      
+      db.all(sql, [targetMsg.msgTime, targetMsg.msgTime], (err, rows) => {
+        if (err) {
+          console.error('获取上下文消息失败:', err);
+          resolve([]);
+        } else {
+          resolve(rows);
+        }
+      });
+    });
+  });
+}
+
+export function getChatGroupInfoTableAfter({groupId,msgTime,pageSize=20}){
+  return new Promise((resolve) => {
+    //获取当前时间戳
+    const sql = `SELECT ci.* FROM groupChatTable_${groupId} ci WHERE ci.msgTime > ${msgTime} ORDER BY ci.msgTime ASC LIMIT ${pageSize} `;
+    db.all(sql, (err, rows) => {
+      if (err) {
+        console.log('SQLiteUtils getChatInfoTable error', err);
+        resolve([]);
+      } else {
+        resolve(rows)
+      }
+    })
+  })
+}
+
 function getGroupInfoByClientMsgID({
   groupId,
   clientMsgID
@@ -451,22 +505,10 @@ function getGroupInfoByClientMsgID({
   });
 }
 
-function getChatInfoTable({
-  pageSize = 20, // 设置默认值为 10
-  //最老的时间戳
-  msgTime = new Date().getTime(),
-  friendID
-}) {
+function getChatInfoTable({pageSize = 20,msgTime = new Date().getTime(),friendID}) {
   return new Promise((resolve) => {
     //获取当前时间戳
-    const sql = `SELECT 
-  ci.*
-  FROM 
-  friend_msg_${friendID} ci 
-  WHERE ci.msgTime < ${msgTime}
-  ORDER BY ci.msgTime DESC
-  LIMIT ${pageSize} 
-  `;
+    const sql = `SELECT ci.* FROM friend_msg_${friendID} ci WHERE ci.msgTime < ${msgTime} ORDER BY ci.msgTime DESC LIMIT ${pageSize} `;
     db.all(sql, (err, rows) => {
       if (err) {
         console.log('SQLiteUtils getChatInfoTable error', err);
@@ -479,6 +521,62 @@ function getChatInfoTable({
     })
   })
 }
+
+export function getChatInfoTableAfter({pageSize = 20,msgTime = new Date().getTime(),friendID}){
+  return new Promise((resolve) => {
+    //获取当前时间戳
+    const sql = `SELECT ci.* FROM friend_msg_${friendID} ci WHERE ci.msgTime > ${msgTime} ORDER BY ci.msgTime ASC LIMIT ${pageSize} `;
+    db.all(sql, (err, rows) => {
+      if (err) {
+        console.log('SQLiteUtils getChatInfoTable error', err);
+        resolve([]);
+      } else {
+        resolve(rows)
+      }
+    })
+  })
+}
+
+
+export function getChatInfoByMsgID({locateMsgId,friendID}){
+  return new Promise((resolve, reject) => {
+    // 首先获取指定ID消息的时间戳
+    db.get(`SELECT * FROM friend_msg_${friendID} WHERE clientMsgID = ?`, [locateMsgId], (err, targetMsg) => {
+      if (err || !targetMsg) {
+        resolve([]);
+        return;
+      }
+      
+      // 获取目标消息前后各5条消息
+      const sql = `
+        SELECT * FROM (
+          SELECT * FROM friend_msg_${friendID} 
+          WHERE msgTime <= ? 
+          ORDER BY msgTime DESC 
+          LIMIT 10
+        )
+        UNION ALL
+        SELECT * FROM (
+          SELECT * FROM friend_msg_${friendID} 
+          WHERE msgTime > ? 
+          ORDER BY msgTime ASC 
+          LIMIT 10
+        )
+        ORDER BY msgTime ASC
+      `;
+      
+      db.all(sql, [targetMsg.msgTime, targetMsg.msgTime], (err, rows) => {
+        if (err) {
+          console.error('获取上下文消息失败:', err);
+          resolve([]);
+        } else {
+          resolve(rows);
+        }
+      });
+    });
+  });
+}
+
 /**
  * 检查表中是否存在列，如果不存在，则添加列
  * @param {string} tableName 表名

@@ -215,7 +215,11 @@ const contentTextStyle = computed(() => {
 });
 </script>
 <template>
-  <div class="chat-item-box" v-if="chatItem">
+  <div class="chat-item-box" 
+    v-if="chatItem" 
+    :id="chatItem.clientMsgID"
+    :class="{ 'flash-highlight': chatItem.clientMsgID === chatStore.locateClientMsgId }"
+  >
     <p
       class="chat-item-time"
       v-if="
@@ -622,5 +626,17 @@ const contentTextStyle = computed(() => {
   word-break: break-word;
   padding: 10px;
   line-height: 1.4;
+}
+</style>
+<style lang="less" scoped>
+@keyframes flash {
+  0% { background-color: transparent; }
+  25% { background-color: rgba(64, 158, 255, 0.2); }
+  75% { background-color: rgba(64, 158, 255, 0.2); }
+  100% { background-color: transparent; }
+}
+
+.flash-highlight {
+  animation: flash 1.5s ease-in-out;
 }
 </style>

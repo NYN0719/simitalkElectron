@@ -9,7 +9,9 @@ import {
   insertOrReplaceToTable,
   getGroupInfoTable,
   getGroupInfoByClientMsgID,
-  addColumnsIfNotExist
+  addColumnsIfNotExist,
+  getChatGroupInfoByMsgID,
+  getChatGroupInfoTableAfter
 } from './SQLiteUtils'
 
 export function groupChatTableName(groupID) {
@@ -182,6 +184,12 @@ export function getGroupChatAllFromTable(groupID) {
 */
 export async function getGroupChatFromTable(data) {
   await addColumnsIfNotExist(groupChatTableName(data.groupId), [{field: 'msgRiskInfo', type: 'VARCHAR'}])
+  if(data.locateMsgId){
+    return getChatGroupInfoByMsgID(data)
+  }
+  if(data.beforeOrAfter === "after"){
+    return getChatGroupInfoTableAfter(data)
+  }
   return getGroupInfoTable(data)
 }
 

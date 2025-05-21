@@ -12,6 +12,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
   const sessionCallIds = ref(new Set());
   const sessionList = ref([]);
   const chatList = ref([]);
+  const locateClientMsgId = ref(null); //需要定位的消息ID
   const nowSession = ref({}); //当前选择的会话
   const nowGroup = ref({}); //当前选择的群组，用于获取群组成员头像和名称
   const navInd = ref(1); //当前的导航栏索引
@@ -100,7 +101,14 @@ export const useChatStore = defineStore('SimiTalk', () => {
       }
       const msgTime = data.msgTime ? data.msgTime : new Date().getTime();
 
-      const params = { thirdID, netChange, msgTime, pageSize: length };
+      const params = { 
+        thirdID, 
+        netChange, 
+        msgTime, 
+        pageSize: length,
+        locateMsgId: data.locateMsgId,
+        beforeOrAfter:data.beforeOrAfter 
+      };
       if (data.watchOnline) {
         params.pageSize = chatList.value.length;
       }
@@ -128,7 +136,12 @@ export const useChatStore = defineStore('SimiTalk', () => {
           }
         } else {
           if (data.thirdID === nowSession.value.thirdID) {
-            chatList.value = [...list, ...chatList.value];
+            if(data.beforeOrAfter === "after"){
+              chatList.value = [...chatList.value,...list ];
+            }else{
+              chatList.value = [...list, ...chatList.value];
+            }
+            
           }
         }
 
@@ -365,8 +378,9 @@ export const useChatStore = defineStore('SimiTalk', () => {
    *
    * @param thirdID
    * @param chartType
+   * @param locateMsgId 需要定位的信息ID
    */
-  async function changeNowSession({thirdID,chartType,sessionPic,sessionName}){
+  async function changeNowSession({thirdID,chartType,sessionPic,sessionName,locateMsgId}){
 
     const existingSession = sessionList.value.some(session => session.thirdID === thirdID);
     const localData = await window.electron.ipcRenderer.invoke('getSessionByThirIdFromTable', { thirdID })
@@ -404,16 +418,15 @@ export const useChatStore = defineStore('SimiTalk', () => {
       sessionItem.sessionName = nowGroup.groupName;
     }
 
-    // chatStore.getChaList({ thirdID });
-    // chatStore.chatList = [];
     sessionList.value.forEach((ele) => {
       if (thirdID == ele.thirdID) {
         ele.sessionName = sessionName;
       }
     });
     updateSessionobj(sessionItem);
-    getChaList({ thirdID, isFirst: true });
+    await getChaList({ thirdID, isFirst: true, locateMsgId });
     setLastSelectedThirdID(thirdID);
+    locateClientMsgId.value = locateMsgId;
   }
 
   return {
@@ -422,6 +435,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     sessionCallIds,
     sessionList,
     chatList,
+    locateClientMsgId,
     nowSession,
     nowGroup,
     navInd,

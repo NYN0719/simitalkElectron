@@ -9,7 +9,9 @@ import {
   insertOrReplaceToTable,
   getLastItemFromTable,
   getChatInfoTable,
-  addColumnsIfNotExist
+  addColumnsIfNotExist,
+  getChatInfoByMsgID,
+  getChatInfoTableAfter
 } from './SQLiteUtils'
 
 function createTableName(friendID) {
@@ -155,6 +157,12 @@ export async function getChatAllFromTable(friendID) {
 
 export async function getChatFromTable(data) {
   await addColumnsIfNotExist(createTableName(data.friendID), [{field: 'msgRiskInfo', type: 'VARCHAR'}])
+  if(data.locateMsgId){
+    return getChatInfoByMsgID(data)
+  }
+  if(data.beforeOrAfter === "after"){
+    return getChatInfoTableAfter(data)
+  }
   return getChatInfoTable(data)
 }
 /**

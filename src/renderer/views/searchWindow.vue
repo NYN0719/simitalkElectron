@@ -44,6 +44,8 @@
                                 <div>{{ formatTime(item.msgTime) }}</div>
                             </div>
                             <div class="chatDetail">
+                                <div>{{ item.msgContent }}</div>
+                                <div class="locate" @click="locate(item)">定位到聊天位置</div>
                                 
                             </div>
                         </div>
@@ -65,7 +67,7 @@ import { MESSAGE_TYPE } from "@/constants";
 
 const {ipcRenderer} = window.electron
 const chatStore = useChatStore();
-const searchText = ref('123');
+const searchText = ref('xoxo');
 const countList = ref('');
 const historyList = ref('');
 const selected = ref(null);
@@ -113,13 +115,18 @@ function changeSession(){
     })
 }
 
-function getChatItem(item){
-    try{
-        const content = JSON.parse(item.msgContent)
-        return {...item,...content}
-    }catch(e){
-        return item
-    }
+function locate(item){
+    if(!selected) return;
+    ipcRenderer.send("notifyMainWindow",{
+        method: "changeNowSession",
+        data: {
+            thirdID: selected.value.id,
+            chartType: selected.value.type === "friend" ? 0 :1,
+            sessionPic: selected.value.avatar,
+            sessionName: selected.value.name,
+            locateMsgId: item.clientMsgID,
+        }
+    })
 }
 </script>
 
@@ -163,12 +170,20 @@ function getChatItem(item){
             div{display: flex; align-items: center;}
             div:nth-child(2){cursor: pointer;}
         }
+        ul{padding: 10px;}
         li{
             display: flex; gap: 10px; margin-bottom: 15px;
             &>img:nth-child(1){width: 40px; height: 40px; border-radius: 5px;}
-            &>div:nth-child(2){width: calc(100% - 60px); border-bottom: 1px solid #ccc; padding-bottom: 10px;}
+            &>div:nth-child(2){flex-grow: 1; border-bottom: 1px solid #ccc; padding-bottom: 10px;}
             .titArea{display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; color: #7f7f7f;}
-            .chatDetail{white-space: break-spaces; font-size: 15px;}
+            .chatDetail{
+                display: flex;
+                &>div:nth-child(1){word-break: break-all; font-size: 15px; flex-grow: 1; }
+                .locate{color: #3988FF; cursor: pointer; font-size: 13px; width: 100px; flex-shrink: 0; text-align: right; visibility: hidden;}
+            }
+            &:hover{
+                .locate{visibility: visible;}
+            }
         }
     }
 }

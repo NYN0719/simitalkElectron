@@ -112,21 +112,25 @@ const debounce = (func, wait, immediate = false) => {
   };
 };
 
-// 优化的加载更多函数
-const loadMore = async () => {
+/**
+ * 
+ * @param type after | before 默认before
+ */
+const loadMore = async (type) => {
   if (loading.value) return;
-  
+  console.log('loadMore',type)
   try {
     loading.value = true;
     if (!chatListObj?.value[0]?.msgTime) return;
 
-    const msgTime = chatListObj.value[0].msgTime;
+    const msgTime = type==="after"?chatListObj.value[chatListObj.value.length-1].msgTime:chatListObj.value[0].msgTime;
     const list = await chatStore.getChaList({
       msgTime,
       thirdID: nowSession.value.thirdID,
+      beforeOrAfter: type
     });
 
-    if (list?.length && scroller.value) {
+    if (type != "after" && list?.length && scroller.value) {
       await nextTick();
       scroller.value.scrollToIndex(list.length);
     }
@@ -150,7 +154,9 @@ const handleScroll = (event) => {
   isScrolledToBottom.value = Math.abs(scrollHeight - clientHeight - scrollTop) < 10;
   
   if (scrollDiff > 0 && scrollDiff < 200 && scrollTop <= 50) {
-    debouncedLoadMore();
+    debouncedLoadMore("before");
+  }else if(scrollDiff<0 && scrollDiff > -100 && isScrolledToBottom.value){
+    debouncedLoadMore("after");
   }
   
   lastScrollTop = scrollTop;
@@ -176,6 +182,18 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   eventBus.off("scrollToBottom", scrollToBottom);
+});
+
+watch(() => chatStore.locateClientMsgId, (newVal, oldVal) => {
+  if(newVal){
+    nextTick(() => {
+      setTimeout(() => {
+        document.getElementById(newVal).scrollIntoView({ block: 'center',inline: 'nearest' });  
+      }, 100);
+      // scroller.value.scrollToIndex(chatListObj.value.findIndex(item => item.clientMsgID === newVal));
+      
+    });
+  }
 });
 
 </script>

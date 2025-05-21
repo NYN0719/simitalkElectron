@@ -168,11 +168,11 @@ export async function modifyChatItem(item, nowSession) {
 //所有单聊的数据都在这里处理
 export const getChat = async (
   event,
-  { thirdID: friendID, netChange, msgTime, pageSize }
+  { thirdID: friendID, netChange, msgTime, pageSize,locateMsgId,beforeOrAfter }
 ) => {
   try {
     // 获取好友的所有聊天记录
-    const args = { friendID, msgTime };
+    const args = { friendID, msgTime,locateMsgId,beforeOrAfter };
     if (pageSize) {
       args.pageSize = pageSize;
     }
@@ -342,10 +342,10 @@ async function modifyGroupItem(item, nowSession) {
 
 export const getGroupChat = async (
   event,
-  { thirdID: groupID, netChange, pageSize, msgTime }
+  { thirdID: groupID, netChange, pageSize, msgTime,locateMsgId,beforeOrAfter }
 ) => {
   // 获取信息
-  const args = { groupId: groupID, msgTime };
+  const args = { groupId: groupID, msgTime,locateMsgId,beforeOrAfter };
   if (pageSize && netChange) {
     args.pageSize = pageSize;
   }
