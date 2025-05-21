@@ -504,7 +504,7 @@ const updateChatItemSelected = (item)=>{
     .checkbox-container {
       width: 32px;
       .chat-item-checkbox {
-        margin: 0 5px;
+        margin: 6px 5px 0 5px;
         .el-checkbox__inner {
           width: 20px;
           height: 20px;

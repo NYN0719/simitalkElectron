@@ -194,7 +194,6 @@ function sendMessage(data) {
       sendData = data;
       break;
   }
-  console.log('sendData',sendData)
   ipcRenderer.send("sendMessage", sendData);
 }
 
