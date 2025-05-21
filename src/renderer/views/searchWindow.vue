@@ -30,7 +30,7 @@
                     </div>
                 </li>
             </ul>
-            <div class="historyList">
+            <div class="historyList" id="historyList">
                 <div class="topInfo">
                     <div>{{ historyList.length }}条与{{searchText}}相关的聊天记录</div>
                     <div @click="changeSession">进入聊天 <el-icon><ArrowRight /></el-icon></div>
@@ -41,7 +41,7 @@
                         <div>
                             <div class="titArea">
                                 <div>{{ item.userInfo.name }}</div>
-                                <div>{{ formatTime(item.msgTime) }}</div>
+                                <div class="msgTime">{{ formatTime(item.msgTime) }}</div>
                             </div>
                             <div class="chatDetail">
                                 <div>{{ item.msgContent }}</div>
@@ -59,11 +59,12 @@
 </template>
 
 <script setup>
-import {onMounted, ref} from "vue";
+import {onMounted, ref, watch, nextTick} from "vue";
 import {debounce} from "@/common/utils";
 import {dayjs} from "element-plus";
 import {useChatStore} from "@/store/pinia";
 import { MESSAGE_TYPE } from "@/constants";
+import { searchAndHighlight } from "@/common/utils";
 
 const {ipcRenderer} = window.electron
 const chatStore = useChatStore();
@@ -81,6 +82,16 @@ onMounted(() => {
     });
 
     ipcRenderer.send("searchChatHistory", searchText.value, 'searchWindow');
+})
+
+watch(historyList, (newVal, oldVal) => {
+    if(newVal.length){
+        nextTick(() => {
+            searchAndHighlight(searchText.value,document.getElementById("historyList"),(node)=>{
+                return node.parentNode && node.parentNode.classList.contains("msgTime")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
+            });
+        })
+    }
 })
 
 const search = debounce(() => {
@@ -180,6 +191,7 @@ function locate(item){
                 display: flex;
                 &>div:nth-child(1){word-break: break-all; font-size: 15px; flex-grow: 1; }
                 .locate{color: #3988FF; cursor: pointer; font-size: 13px; width: 100px; flex-shrink: 0; text-align: right; visibility: hidden;}
+                :deep{mark{color: #3988FF; background-color: transparent;}}
             }
             &:hover{
                 .locate{visibility: visible;}

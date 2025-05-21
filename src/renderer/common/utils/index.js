@@ -256,6 +256,49 @@ function isImgFile(ext) {
   // 检查后缀名是否在数组中
   return imgExtensions.includes(lowerCaseExt);
 }
+
+
+export function searchAndHighlight(searchText,container,filters) {
+  // 清除之前的高亮
+  document.querySelectorAll('mark').forEach(mark => {
+    const parent = mark.parentNode;
+    parent.replaceChild(document.createTextNode(mark.textContent), mark);
+    parent.normalize();
+  });
+
+  // 搜索并高亮
+  const regex = new RegExp(searchText, 'gi');
+  const walker = document.createTreeWalker(container || document.body, NodeFilter.SHOW_TEXT,filters);
+  const nodes = [];
+
+  let node;
+  while ((node = walker.nextNode())) {
+    if (regex.test(node.nodeValue)) {
+      nodes.push(node);
+    }
+  }
+
+  nodes.forEach(node => {
+    const matches = node.nodeValue.match(regex);
+    if (matches) {
+      const fragment = document.createDocumentFragment();
+      let lastIndex = 0;
+
+      matches.forEach(match => {
+        const index = node.nodeValue.indexOf(match, lastIndex);
+        fragment.appendChild(document.createTextNode(node.nodeValue.slice(lastIndex, index)));
+        const mark = document.createElement('mark');
+        mark.textContent = match;
+        fragment.appendChild(mark);
+        lastIndex = index + match.length;
+      });
+
+      fragment.appendChild(document.createTextNode(node.nodeValue.slice(lastIndex)));
+      node.parentNode.replaceChild(fragment, node);
+    }
+  });
+}
+
 export {
   generateSignature,
   debounce,
