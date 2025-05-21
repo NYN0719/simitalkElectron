@@ -25,7 +25,8 @@ import useNowSession from "@/hook/useNowSeesion";
 import { createMessage } from "@/common/plugins/globalMessage";
 
 const { getNowSessionItem } = useNowSession();
-import { MESSAGE_TYPE, FORWARD_MSG_TYPE } from "@/constants";   
+import { FORWARD_MSG_TYPE } from "@/constants";   
+import { isMsgCanSelect } from "@/common/utils";
 const online = useOnline();
 const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
@@ -511,16 +512,7 @@ const multiSelect = () => {
 }
 // 显示多选功能
 const showMultiSelect = computed(() => {
-  const { msgType,fileState } = chatItemObj.value;
-  if(msgType === MESSAGE_TYPE.TEXT ||
-    msgType === MESSAGE_TYPE.IMAGE || 
-    msgType === MESSAGE_TYPE.QUOTE ||
-   (msgType === MESSAGE_TYPE.FILE && fileState === 1)||
-   (msgType === MESSAGE_TYPE.VIDEO && fileState === 1)
-){
-    return true;
-  }
-  return false;
+  return isMsgCanSelect(chatItemObj.value)
 });
 </script>
 <template>

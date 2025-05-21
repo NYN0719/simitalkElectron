@@ -395,7 +395,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
   function setMultiSelectMessages(val) {
     multiSelectMessages.value = val;
     const multiSelectMessagesClientMsgIDs = val.map(item=>item.clientMsgID);
-    console.log(multiSelectMessagesClientMsgIDs)
     chatList.value = chatList.value.map(item=>{
       item.isSelected = multiSelectMessagesClientMsgIDs.includes(item.clientMsgID);
       return item;

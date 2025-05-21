@@ -3,6 +3,7 @@ import router from '@/router'
 import { useChatStore } from '@/store/pinia';
 const { ipcRenderer } = window.electron
 const key = 'PRooC73BjLKokdQF'
+import { MESSAGE_TYPE } from '@/constants';
 /**
  * 生成签名
  * @param {object} params
@@ -256,6 +257,20 @@ function isImgFile(ext) {
   // 检查后缀名是否在数组中
   return imgExtensions.includes(lowerCaseExt);
 }
+// 判断消息是否可以选中
+function isMsgCanSelect(chatItem) {
+  const { msgType, fileState, msgState } = chatItem;
+  if (
+    msgType === MESSAGE_TYPE.TEXT ||
+    (msgType === MESSAGE_TYPE.IMAGE && msgState !== 3) ||
+    msgType === MESSAGE_TYPE.QUOTE ||
+    (msgType === MESSAGE_TYPE.FILE && fileState === 1) ||
+    (msgType === MESSAGE_TYPE.VIDEO && fileState === 1)
+  ) {
+    return true;
+  }
+  return false;
+}
 export {
   generateSignature,
   debounce,
@@ -270,5 +285,6 @@ export {
   dBDataToViewData,
   viewDataMergeNowSession,
   isVideoFile,
-  isImgFile
+  isImgFile,
+  isMsgCanSelect
 }

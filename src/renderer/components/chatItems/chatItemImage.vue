@@ -47,7 +47,8 @@
 
 <script setup>
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
-
+import { watch } from "vue";
+const emit = defineEmits(['updateChatItemSelected'])
 const props = defineProps({
   chatItem: {
     type: Object,
@@ -62,7 +63,7 @@ const props = defineProps({
     default: false
   }
 });
-const handleImageError = async () => {
+const handleImageError = async (params) => {
   if (props.chatItem.localUrl) {
     try {
       const result = await window.api.checkFileExists(props.chatItem.localUrl);
@@ -78,12 +79,22 @@ const handleImageError = async () => {
           msgContent: JSON.stringify(msgContentObj),
           msgState: 3,
         });
+        if(params&&params === 'selected') {
+          props.chatItem.isSelected = false;
+          emit('updateChatItemSelected', props.chatItem)
+        }
       }
     } catch (error) {
       console.error("检查文件是否存在时出错:", error);
     }
   }
 };
+
+watch(()=>props.chatItem.isSelected, (val) => {
+  if (val) {
+    handleImageError('selected');
+  }
+});
 </script>
 <style scoped lang="less">
 .content-img {

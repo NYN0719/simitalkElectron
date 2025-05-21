@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="videoItem"
-    @click="handleVideoClick"
-  >
+  <div class="videoItem" @click="handleVideoClick">
     <img
       v-if="
         !chatItem.isUpload &&
@@ -109,23 +106,27 @@ const props = defineProps({
   },
   multiSelect: {
     type: Boolean,
-    default: false
-  }
+    default: false,
+  },
 });
 
+const emit = defineEmits(['updateChatItemSelected'])
 const handleVideoClick = () => {
   if (props.multiSelect) {
     return null;
   }
-  
+
   if (props.chatItem.fileState == 1) {
     return prviewChat(props.chatItem);
-  } else if ((props.chatItem.fileState == 0 && props.chatItem.percentage == 0) || props.chatItem.fileState == 2) {
+  } else if (
+    (props.chatItem.fileState == 0 && props.chatItem.percentage == 0) ||
+    props.chatItem.fileState == 2
+  ) {
     return continueFile(props.chatItem.isUpload, props.chatItem.percentage);
   } else if (props.chatItem.fileState == 0 && props.chatItem.percentage > 0) {
     return pauseFile(props.chatItem.isUpload);
   }
-  
+
   return null;
 };
 
@@ -278,6 +279,33 @@ onMounted(async () => {
     }
   }
 });
+
+watch(
+  () => props.chatItem.isSelected,
+  async (val) => {
+    if (val) {
+      const data = await window.api.checkFileExists(props.chatItem.localUrl);
+      if (!data.exists) {
+        // 重置视频状态
+        props.chatItem.fileState = 0;
+        props.chatItem.isUpload = false;
+        props.chatItem.percentage = 0;
+        const msgContentObj = JSON.parse(props.chatItem.msgContent);
+        msgContentObj.fileState = 0;
+        msgContentObj.isUpload = false;
+        msgContentObj.percentage = 0;
+        updateFileToChatOrGroup({
+          thirdID: props.nowSession.thirdID,
+          thirdType: props.nowSession.thirdType,
+          clientMsgID: props.chatItem.clientMsgID,
+          msgContent: JSON.stringify(msgContentObj),
+        });
+        props.chatItem.isSelected = false;
+        emit('updateChatItemSelected', props.chatItem)
+      }
+    }
+  }
+);
 </script>
 <style scoped lang="less">
 .videoItem {

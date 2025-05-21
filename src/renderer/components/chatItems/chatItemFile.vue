@@ -163,13 +163,14 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 import { formatBytes, formatString } from "@/common/utils/index";
 import { useOnline } from "@vueuse/core";
 import { ElMessage } from "element-plus";
 import useNowSession from "@/hook/useNowSeesion";
 import { PROGRESS_COLORS } from "@/constants";
 
+const emit = defineEmits(['updateChatItemSelected'])
 const props = defineProps({
   chatItem: {
     type: Object,
@@ -336,6 +337,28 @@ const pauseFileSync = (item) => {
     fileUrl: item.fileURL,
   });
 };
+
+// 多选时检查文件是否存在
+const multiSelectCheckFileExists = async () => {
+  if (Number(props.chatItem.fileState) === 1) {
+    const data = await window.api.checkFileExists(
+      props.chatItem.localUrl || props.chatItem.fileURL
+    );
+    if (!data.exists) {
+      props.chatItem.fileState = 0;
+      props.chatItem.isUpload = false;
+      props.chatItem.percentage = 0;
+      props.chatItem.isSelected = false;
+      emit('updateChatItemSelected', props.chatItem)
+    }
+  }
+};
+watch(()=>props.chatItem.isSelected, (val) => {
+  if (val) {
+    multiSelectCheckFileExists();
+  }
+});
+
 
 </script>
 

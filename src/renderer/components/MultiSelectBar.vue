@@ -189,9 +189,6 @@ const deleteMessages = () => {
 
   .multi-select-actions-container {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 400px;
     margin: 0 auto;
     .multi-select-actions {
       display: flex;
@@ -210,7 +207,7 @@ const deleteMessages = () => {
       display: flex;
       justify-content: center;
       align-items: center;
-      transform: translateY(-10px) translateX(30px);
+      margin: 8px 20px;
       &:hover {
         background-color: #e7e7e7;
       }
@@ -223,7 +220,7 @@ const deleteMessages = () => {
     align-items: center;
     cursor: pointer;
     padding: 8px 0;
-
+    width: 100px;
     &:hover {
       .action-icon {
         background-color: #e7e7e7;

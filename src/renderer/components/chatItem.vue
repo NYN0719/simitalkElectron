@@ -3,7 +3,7 @@ import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import useNowSession from "@/hook/useNowSeesion";
 import AvatarImage from "@/components/AvatarImage.vue";
 import { useChatStore } from "@/store/pinia";
-import { chatFormatTimestamp } from "@/common/utils";
+import { chatFormatTimestamp, isMsgCanSelect } from "@/common/utils";
 import { useAsyncData } from "@/api";
 import { getUserInfo, getState } from "@/store";
 import LoadingComponent from "./LoadingComponent.vue";
@@ -226,21 +226,10 @@ const contentTextStyle = computed(() => {
 });
 
 const isShowMultiSelectCheckbox = computed(() => {
-  const { msgType, fileState } = props.chatItem;
-  if (
-    chatStore.multiSelect &&
-    (msgType === MESSAGE_TYPE.TEXT ||
-      msgType === MESSAGE_TYPE.IMAGE ||
-      msgType === MESSAGE_TYPE.QUOTE ||
-      (msgType === MESSAGE_TYPE.FILE && fileState === 1) ||
-      (msgType === MESSAGE_TYPE.VIDEO && fileState === 1))
-  ) {
-    return true;
-  }
-  return false;
+  return isMsgCanSelect(props.chatItem)
 });
 
-const handleMultiSelectCheckboxChange = (status) => {
+const handleMultiSelectCheckboxChange = () => {
   const { isSelected, clientMsgID } = props.chatItem;
   let multiSelectMessages = chatStore.multiSelectMessages;
   if (isSelected) {
@@ -253,17 +242,22 @@ const handleMultiSelectCheckboxChange = (status) => {
   chatStore.setMultiSelectMessages(multiSelectMessages);
 };
 
-const multiSelectMessagesClientMsgID = computed(() => {
-  return chatStore.multiSelectMessages.includes(props.chatItem.clientMsgID);
-});
-
 const handleClickChatItem = (event, chatItem) => {
   if (chatStore.multiSelect&&isShowMultiSelectCheckbox.value) {
     event.stopPropagation();
     chatItem.isSelected = !chatItem.isSelected;
-    handleMultiSelectCheckboxChange(chatItem.isSelected);
+    handleMultiSelectCheckboxChange();
   }
 };
+
+const updateChatItemSelected = (item)=>{
+  const {clientMsgID,isSelected} = item
+  let multiSelectMessages = chatStore.multiSelectMessages;
+  if(isSelected===false){
+    multiSelectMessages = multiSelectMessages.filter(item=>item.clientMsgID!==clientMsgID)
+  }
+  chatStore.setMultiSelectMessages(multiSelectMessages)
+}
 </script>
 <template>
   <div
@@ -412,18 +406,21 @@ const handleClickChatItem = (event, chatItem) => {
                 :chatItem="chatItem"
                 :nowSession="nowSession"
                 :multiSelect="chatStore.multiSelect"
+                @updateChatItemSelected="updateChatItemSelected"
               />
               <ChatItemVideo
                 v-else-if="chatItem.msgType === MESSAGE_TYPE.VIDEO"
                 :chatItem="chatItem"
                 :nowSession="nowSession"
                 :multiSelect="chatStore.multiSelect"
+                @updateChatItemSelected="updateChatItemSelected"
               />
               <ChatItemFile
                 v-else-if="chatItem.msgType === MESSAGE_TYPE.FILE"
                 :chatItem="chatItem"
                 :nowSession="nowSession"
                 :multiSelect="chatStore.multiSelect"
+                @updateChatItemSelected="updateChatItemSelected"
               />
               <ChatItemVoice
                 v-else-if="chatItem.msgType === MESSAGE_TYPE.VOICE"
