@@ -18,8 +18,8 @@ import { getFriendListAndGroupList } from "@/common/utils/init";
 import ChatWarning from "./chatWarning.vue";
 import {updateSessionStatus} from '@/api/session';
 import MultiSelectBar from "@/components/MultiSelectBar.vue";
+import SaveFileDialog from "@/components/SaveFileDialog.vue";
 const { ipcRenderer } = window.electron;
-
 import { setOrUpdateGroupUserAll } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import eventBus from "../hook/eventBus.js";
 import {
@@ -787,6 +787,10 @@ const reCheckGroupMsgRisk = ()=>{
     })
   }
 }
+const saveDialogVisible = ref(false)
+const selectedMessages = computed(()=>{
+  return chatStore.multiSelectMessages
+})
 
 </script>
 <template>
@@ -892,7 +896,7 @@ const reCheckGroupMsgRisk = ()=>{
           :groupDetail="groupDetail"
           :changFileValue="changFileValue"
         ></editor>
-        <MultiSelectBar v-if="chatStore.multiSelect" />
+        <MultiSelectBar v-if="chatStore.multiSelect" @saveDialogVisible="saveDialogVisible = true" />
       </div>
     </div>
     <el-drawer
@@ -1138,6 +1142,11 @@ const reCheckGroupMsgRisk = ()=>{
       :forwardMsgList="forwardMsgList"
     ></forwardSession>
     <hebingMsg v-if="chatStore.hebingMsgData.show" />
+    <save-file-dialog
+      v-if="saveDialogVisible"
+      v-model:visible="saveDialogVisible"
+      :files="selectedMessages"
+    />
   </div>
 </template>
 <style scoped lang="less">

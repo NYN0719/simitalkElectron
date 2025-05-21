@@ -144,6 +144,16 @@ ipcRenderer.on('deleteDataChat', async (event, data) => {
     const chatStore = useChatStore();
     chatStore.deleteDataChat(data)
 })
+// 转发后更新当前聊天窗口,如果转发给当前用户，则更新当前聊天窗口
+ipcRenderer.on('reloadForwardCurrentChatRoomData', async (event, data) => {
+    const {targetID} = data
+    const chatStore = useChatStore();
+    //获取当前会话
+    const nowSession = chatStore.nowSession
+    if(nowSession && nowSession.thirdID&&targetID===nowSession.thirdID){
+        chatStore.getChaList({ thirdID: nowSession.thirdID ,isFirst:true});
+    }
+})
 
 // 更新群用户信息
 ipcRenderer.on("updateGroupUserInfo",(event, {thirdId,groupUserList})=>{

@@ -387,12 +387,10 @@ export const useChatStore = defineStore('SimiTalk', () => {
 
   function setMultiSelect(val) {
     multiSelect.value = val;
-    if(val){
-      chatList.value = chatList.value.map(item=>{
-        item.isSelected = false;
-        return item;
-      })
-    }
+    chatList.value = chatList.value.map(item=>{
+      item.isSelected = false;
+      return item;
+    })
   }
   function setMultiSelectMessages(val) {
     multiSelectMessages.value = val;

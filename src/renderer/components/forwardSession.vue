@@ -150,7 +150,11 @@
             <div v-if="forwardMsgType == FORWARD_MSG_TYPE.MERGED">
               <div class="forward-msg-item">
                 <div class="contentClass">
-                  合并转发
+                  <ChatItemForward
+                    :chatItem="mergedForwardMsg"
+                    :nowSession="nowSession"
+                    :multiSelect="chatStore.multiSelect"
+                  />
                 </div>
               </div>
             </div>
@@ -180,14 +184,18 @@
   </div>
 </template>
 <script setup>
-import { ref, computed, watchEffect } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 import { ElMessage } from "element-plus";
 import { MessageManager } from "@/common/utils/message";
 import { FORWARD_MSG_TYPE, MESSAGE_TYPE } from "@/constants";
+import { messageIdGenerator } from "@/common/utils/encrypt";
 const { getImageBase64 } = window.api;
+import useNowSession from "@/hook/useNowSeesion";
+const { nowSession } = useNowSession();
+import ChatItemForward from "@/components/chatItems/chatItemForward.vue";
 
 const searkey = ref(""); // 搜索
 const selectList = ref([]); // 选中的好友列表
@@ -361,9 +369,14 @@ const filteredList = computed(() => {
       return 0;
     });
 });
-const selectListCopy = ref([]); // 拷贝一份选中列表
-// 添加群成员
 const submit = async () => {
+  if (forwardMsgType.value == FORWARD_MSG_TYPE.MERGED) {
+    submitForwardMerged();
+  } else {
+    submitForwardOneByOne();
+  }
+};
+const submitForwardOneByOne = async () => {
   console.log("props.forwardMsgList", props.forwardMsgList);
   const messageManager = new MessageManager();
   //获取转发消息
@@ -372,6 +385,7 @@ const submit = async () => {
   if (leaveMessage && leaveMessage.value) {
     messageList.push({
       msgType: MESSAGE_TYPE.TEXT,
+      messageType: MESSAGE_TYPE.TEXT,
       msgContent: leaveMessage.value,
     });
   }
@@ -414,9 +428,129 @@ const submit = async () => {
     message: "转发成功",
   });
 };
+
+const submitForwardMerged = async () => {
+  console.log("props.forwardMsgList", props.forwardMsgList);
+  const messageManager = new MessageManager();
+  const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
+  const messageList = props.forwardMsgList.sort(
+    (a, b) => a.msgTime - b.msgTime
+  );
+  messageList.forEach((item) => {
+    const { msgType } = item;
+    const data = {
+      ...item,
+    };
+
+    if (msgType === 25) {
+      data.msgType = 0;
+      data.msgContent = JSON.parse(data.msgContent).text;
+    }
+    sendForwardMessage.messageList.push(data);
+  });
+  const userList = selectList.value.map((item) => {
+    return {
+      ...item,
+      targetID: item.userId || item.id,
+      chartType: item.userId ? 0 : 1,
+      msgType: item.msgType,
+      clientMessageId: messageIdGenerator(),
+      messageId: messageIdGenerator(),
+    };
+  });
+
+  sendForwardMessage.userList = userList;
+  sendForwardMessage.forwardMsgType = FORWARD_MSG_TYPE.MERGED;
+  messageManager.sendMessage(JSON.parse(JSON.stringify(sendForwardMessage)));
+  // 单独发送留言
+  if (leaveMessage && leaveMessage.value) {
+    //  单独发送
+    const messageManager = new MessageManager();
+    //获取转发消息
+    const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
+    // 获取转发消息的类型和内容
+    sendForwardMessage.messageList.push([]);
+    selectList.value.forEach((ele, index) => {
+      // 判断是群还是好友聊天
+      const data = {
+        msgType: 0,
+        msgContent: leaveMessage.value,
+      };
+      if (ele.markName) {
+        // 好友聊天
+        data.chartType = 0;
+        data.targetID = ele.userId;
+      } else if (ele.groupName) {
+        // 群聊
+        data.chartType = 1;
+        data.targetID = ele.id;
+      }
+      const message = messageManager.getMessage(data);
+      sendForwardMessage.messageList[0].push(message);
+    });
+    messageManager.sendMessage(sendForwardMessage);
+  }
+  cancle();
+  chatStore.setMultiSelect(false);
+  ElMessage({
+    type: "success",
+    message: "转发成功",
+  });
+};
 // 转发消息类型
 const forwardMsgType = computed(() => {
   return chatStore.forwardMsgType;
+});
+// 合并转发消息 给组件展示使用
+const mergedForwardMsg = ref(null);
+const getMergedForwardMsg = async () => {
+  const messageList = props.forwardMsgList.sort(
+    (a, b) => a.msgTime - b.msgTime
+  );
+  const userInfo = await getState(`state.userInfo`);
+  const msgList = messageList.map((item) => {
+    let user = {};
+    // 自己发的
+    if (item.msgBelong === 0) {
+      user = {
+        _id: userInfo.id,
+        name: userInfo.userName,
+        avatar: userInfo.userHeadUrl,
+        userGroupNick: "",
+        userNick: userInfo.userNick,
+      };
+    } else {
+      // 别人发的
+      user = {
+        _id: item.userId ? item.userId : item.senderID,
+        name: item.userName ?? item.nickName,
+        avatar: item.userHeadUrl ?? item.avatar,
+        userGroupNick: item.userGroupNick ?? "",
+        userNick: item.userNick ?? "",
+      };
+    }
+    if (item.msgType === 25) {
+      item.msgType = 0;
+      item.msgContent = JSON.parse(item.msgContent).text;
+    }
+    const target = {
+      messageType: item.msgType,
+      text: item.msgType === 0 ? item.msgContent : "",
+      user,
+      quoteData: item.quoteData ? JSON.stringify(item.quoteData) : null,
+    };
+    return target;
+  });
+  const forwardMsg = {
+    objectType: "1",
+    msgType: 30,
+    msgContent: JSON.stringify(msgList),
+  };
+  return forwardMsg;
+};
+
+onMounted(async () => {
+  mergedForwardMsg.value = await getMergedForwardMsg();
 });
 </script>
 
@@ -578,6 +712,11 @@ const forwardMsgType = computed(() => {
 .forward-msg-list {
   max-height: 150px;
   overflow-y: scroll;
+}
+// 修改合并转发消息的宽度
+:deep(.forward-message) {
+  padding: 10px;
+  width: 220px;
 }
 </style>
 <style>

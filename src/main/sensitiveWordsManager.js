@@ -17,6 +17,8 @@ const defaultMsgRiskInfo = JSON.stringify({
   warningText: "",
   matches: [],
 });
+// earlywarningKeyword 转换为 msgRiskInfo
+
 
 const earlywarningKeywordToMsgRiskInfo = (earlywarningKeyword) => {
   try {
@@ -32,6 +34,34 @@ const earlywarningKeywordToMsgRiskInfo = (earlywarningKeyword) => {
     return defaultMsgRiskInfo;
   }
 };
+// "earlywarningKeyword": {
+//             "equalsType": 0,
+//             "id": 16360,
+//             "threshold": 1,
+//             "typeId": 6,
+//             "typeName": "政治敏感",
+//             "warnLevel": 1,
+//             "word": "清朝"
+//         }
+// msgRiskInfo 转换为 earlywarningKeyword 
+ export const msgRiskInfoToEarlywarningKeyword = (msgRiskInfo) => {
+  if(!msgRiskInfo) return "";
+  const json = JSON.parse(msgRiskInfo);
+  if(json.isRisk && json.matches.length > 0){
+    let firstMatch = json.matches[0];
+    const res = {
+      equalsType: firstMatch.equalsType,
+      id: firstMatch.id,
+      threshold: firstMatch.threshold,
+      typeId: firstMatch.typeId,
+      typeName: firstMatch.typeName,
+      warnLevel: firstMatch.warnLevel,
+      word: firstMatch.word,
+    };
+    return JSON.stringify(res);
+  }
+  return "";
+}
 /**
  * 敏感词管理类
  * 负责初始化敏感词数据库和检查文本中的敏感词
@@ -325,7 +355,6 @@ class SensitiveWordsManager {
       if (!match) {
         return defaultMsgRiskInfo;
       }
-      
       // 构建匹配结果
       const matches = [{
         word: match.word,
@@ -333,6 +362,9 @@ class SensitiveWordsManager {
         typeId: match.typeId,
         typeName: match.typeName,
         warnLevel: match.warnLevel,
+        id: match.id,
+        equalsType: match.equalsType,
+        threshold: match.threshold,
       }];
       
       console.log("matches", matches);

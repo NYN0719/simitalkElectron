@@ -1,17 +1,12 @@
 <script setup>
 import { ref, computed } from "vue";
 import { useChatStore } from "@/store/pinia";
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ElMessageBox } from "element-plus";
 import { FORWARD_MSG_TYPE } from "@/constants";
 import { deleteChatFromTable } from "@/common/utils/ipcRendererEvents";
 import { createMessage } from "@/common/plugins/globalMessage";
 const emit = defineEmits([
-  "close",
-  "forward-one-by-one",
-  "forward-merged",
-  "collect",
-  "save-to-computer",
-  "delete",
+  "saveDialogVisible",
 ]);
 
 const chatStore = useChatStore();
@@ -62,7 +57,6 @@ const stopDrag = () => {
 
 // 取消多选模式
 const cancel = () => {
-  emit("close");
   chatStore.setMultiSelect(false);
   chatStore.setMultiSelectMessages([]);
 };
@@ -92,11 +86,7 @@ const forwardMerged = () => {
 
 // 保存至电脑
 const saveToComputer = () => {
-  if (selectedCount.value === 0) {
-    createMessage("请至少选择一条消息");
-    return;
-  }
-  // emit("save-to-computer", props.selectedMessages);
+  emit("saveDialogVisible", true);
 };
 
 // 删除消息
@@ -137,103 +127,32 @@ const deleteMessages = () => {
         <div class="multi-select-actions">
           <div class="action-item" @click="forwardOneByOne">
             <div class="action-icon">
-              <svg
-                viewBox="0 0 48 48"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path d="M24 4L35 15H13L24 4Z" fill="currentColor" />
-                <path
-                  d="M24 36V12"
-                  stroke="currentColor"
-                  stroke-width="3"
-                  stroke-linecap="round"
-                />
-                <path
-                  d="M12 40H36"
-                  stroke="currentColor"
-                  stroke-width="3"
-                  stroke-linecap="round"
-                />
-              </svg>
+              <img src="@/assets/images/forward/ztzf.png" alt="逐条转发" />
             </div>
             <span>逐条转发</span>
           </div>
           <div class="action-item" @click="forwardMerged">
             <div class="action-icon">
-              <svg
-                viewBox="0 0 48 48"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M42 20L32 10V16H15V24H32V30L42 20Z"
-                  fill="currentColor"
-                />
-                <path
-                  d="M8 28L18 38V32H35V24H18V18L8 28Z"
-                  fill="currentColor"
-                />
-              </svg>
+              <img src="@/assets/images/forward/hbzf.png" alt="合并转发" />
             </div>
             <span>合并转发</span>
           </div>
     
           <div class="action-item" @click="saveToComputer">
             <div class="action-icon">
-              <svg
-                viewBox="0 0 48 48"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M24 30V6"
-                  stroke="currentColor"
-                  stroke-width="3"
-                  stroke-linecap="round"
-                />
-                <path
-                  d="M14 20L24 30L34 20"
-                  stroke="currentColor"
-                  stroke-width="3"
-                  stroke-linecap="round"
-                />
-                <path
-                  d="M8 32V40H40V32"
-                  stroke="currentColor"
-                  stroke-width="3"
-                  stroke-linecap="round"
-                />
-              </svg>
+              <img src="@/assets/images/forward/save.png" alt="保存至电脑" />
             </div>
-            <span>保存至电脑</span>
+            <span>保存</span>
           </div>
           <div class="action-item" @click="deleteMessages">
             <div class="action-icon">
-              <svg
-                viewBox="0 0 48 48"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M12 12L36 36"
-                  stroke="currentColor"
-                  stroke-width="3"
-                  stroke-linecap="round"
-                />
-                <path
-                  d="M36 12L12 36"
-                  stroke="currentColor"
-                  stroke-width="3"
-                  stroke-linecap="round"
-                />
-              </svg>
+              <img src="@/assets/images/forward/delete.png" alt="删除" />
             </div>
             <span>删除</span>
           </div>
         </div>
         <div class="close-box" @click="cancel">
-          <el-icon><Close /></el-icon>
+          <el-icon style="font-size: 26px;"><Close /></el-icon>
         </div>
       </div>
     </div>
@@ -272,7 +191,8 @@ const deleteMessages = () => {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-right: 100px;
+    width: 400px;
+    margin: 0 auto;
     .multi-select-actions {
       display: flex;
       justify-content: space-around;
@@ -286,11 +206,14 @@ const deleteMessages = () => {
       line-height: 1;
       width: 50px;
       height: 50px;
-      background-color: #fff;
       border-radius: 50%;
       display: flex;
       justify-content: center;
       align-items: center;
+      transform: translateY(-10px) translateX(30px);
+      &:hover {
+        background-color: #e7e7e7;
+      }
     }
   }
 
@@ -305,33 +228,29 @@ const deleteMessages = () => {
       .action-icon {
         background-color: #e7e7e7;
       }
-
-      span {
-        color: #000;
-      }
     }
 
     .action-icon {
-      width: 44px;
-      height: 44px;
-      background-color: #f0f0f0;
+      width: 50px;
+      height: 50px;
+      background-color: #fff;
       border-radius: 50%;
       display: flex;
       justify-content: center;
       align-items: center;
-      margin-bottom: 5px;
+      margin-bottom: 10px;
       transition: background-color 0.2s;
 
-      svg {
-        width: 24px;
-        height: 24px;
+      img {
+        width: 30px;
+        height: 30px;
         color: #555;
       }
     }
 
     span {
       font-size: 12px;
-      color: #666;
+      color: #333;
     }
   }
 }
