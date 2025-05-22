@@ -322,9 +322,9 @@ ipcMain.handle("save-batch-file-to-computer", async (event, fileList) => {
     });
 
     if (result.canceled) {
+      // 用户取消了保存操作
       myWindow.webContents.send("save-file-result", {
         success: false,
-        message: "用户取消了保存操作"
       });
       return;
     }
