@@ -9,28 +9,68 @@ import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import useNowSession from "@/hook/useNowSeesion";
 const { getNowSessionItem } = useNowSession();
+import { createMessage } from "@/common/plugins/globalMessage";
+
+import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 const userInfoCardObj = computed(() => {
   return ref(chatStore.userInfoCard).value;
 });
 const inputMarkName = ref(false);
+const showEditIcon = ref(false);
+
+// 计算字符长度，中文算2个字符，其他算1个
+const calculateCharLength = (str) => {
+  if (!str) return 0;
+  let length = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charAt(i);
+    // 判断是否为中文字符
+    if (/[\u4e00-\u9fa5]/.test(char)) {
+      length += 2;
+    } else {
+      length += 1;
+    }
+  }
+  return length;
+};
+
 //修改备注
+
 const toggleMarkNameInput = async (event) => {
   inputMarkName.value = true;
 };
 const updateFriendMarkName = async () => {
+  const markName = userInfoCardObj.value.userInfo.markName;
+  const charLength = calculateCharLength(markName);
+  if (charLength > 20) {
+    createMessage("备注名不能超过20个字符（中文占2个字符）");
+    return;
+  }
+  chatStore.chatList.forEach((item) => {
+    if (item.senderID === userInfoCardObj.value.userInfo.userId) {
+      item.markName = markName ? markName:userInfoCardObj.value.userInfo.userNick;
+      item.nickName = markName ? markName:userInfoCardObj.value.userInfo.userNick;
+    }
+  });
+  const sessionItem = chatStore.sessionList.find(
+    (item) => item.thirdID === userInfoCardObj.value.userInfo.userId
+  );
+  if (sessionItem) {
+    sessionItem.sessionName = markName ? markName:userInfoCardObj.value.userInfo.userNick;
+    updateSessionobj(sessionItem);
+  }
   const userInfo = await getUserInfo();
   const reData = {
     userId: userInfo.id,
     friendUserId: userInfoCardObj.value.userInfo.userId,
-    friendMarkName: userInfoCardObj.value.userInfo.markName,
+    friendMarkName: userInfoCardObj.value.userInfo.markName ||  userInfoCardObj.value.userInfo.userNick,
   };
   const userUpdateFriendMarkNameObj = await useAsyncData(
     "userUpdateFriendMarkName",
     reData
   );
-  console.log(userUpdateFriendMarkNameObj);
   inputMarkName.value = false;
   const fiendListReData = {
     userId: userInfo.id,
@@ -44,16 +84,14 @@ const sendMsg = async (chartType, item) => {
   let sessionItem = {};
   if (data && data.length > 0) {
     // 如果checkThirdIDExists 为true 则不更新sessionName
-    const exists = data[0].thirdID  == thirdID;
+    const exists = data[0].thirdID == thirdID;
     sessionItem = {
       ...data[0],
       sessionName:
         userInfoCardObj.value.userInfo.markName ||
         data[0].sessionName ||
         userInfoCardObj.value.userInfo.userNick,
-      sessionTime: exists
-        ? data[0].sessionTime
-        : new Date().getTime(),
+      sessionTime: exists ? data[0].sessionTime : new Date().getTime(),
       unreadNum: 0,
     };
   } else {
@@ -97,6 +135,7 @@ const hideCard = () => {
     y: 0,
     userInfo: {},
   });
+  inputMarkName.value = false;
 };
 const sendMoudleType = ref(false); // 添加好友弹框
 const greetWord = ref(""); // 添加好友问候
@@ -124,10 +163,11 @@ const addFriendSend = async () => {
   };
   const userAddFriendObj = await useAsyncData("userAddFriend", reData);
   if (userAddFriendObj.resultCode === "200") {
-    ElMessage({
-      type: "success",
-      message: "已发送",
-    });
+    createMessage("已发送");
+    // ElMessage({
+    //   type: "success",
+    //   message: "已发送",
+    // });
     sendMessage({
       messageType: 21,
       targetID: addfriendObj.value.userId,
@@ -144,10 +184,7 @@ const addFriendSend = async () => {
 };
 function copyOrderNumber(val) {
   navigator.clipboard.writeText(val).then(() => {
-    ElMessage({
-      type: "success",
-      message: "复制成功",
-    });
+    createMessage("复制成功");
   });
 }
 </script>
@@ -167,13 +204,31 @@ function copyOrderNumber(val) {
               :name="`user-${userInfoCardObj.userInfo.userId}`"
             />
             <div class="userinfo-box">
-              <p class="userinfo-markName" @dblclick="copyOrderNumber( userInfoCardObj.userInfo.markName ||
-                  userInfoCardObj.userInfo.userNick)">
-                {{
+              <p class="userinfo-markName">
+                <span class="text">{{
                   userInfoCardObj.userInfo.markName ||
                   userInfoCardObj.userInfo.userNick
-                }}
+                }}</span>
+                <!-- <el-icon
+                  v-if="userInfoCardObj.userInfo.isFriend"
+                  style="cursor: pointer"
+                  @click="inputMarkName = true"
+                  ><EditPen
+                /></el-icon> -->
               </p>
+              <!-- <div v-else style="display: flex; align-items: center; gap: 8px">
+                <input
+                  type="text"
+                  v-model="userInfoCardObj.userInfo.markName"
+                  style="width: 80%"
+                />
+                <el-button
+                  type="text"
+                  size="small"
+                  @click="updateFriendMarkName"
+                  >保存</el-button
+                >
+              </div> -->
               <p
                 class="userinfo-text"
                 v-if="
@@ -181,7 +236,11 @@ function copyOrderNumber(val) {
                   userInfoCardObj.userInfo.addCardType !== 0
                 "
               >
-                昵称：<span style="cursor: pointer;" @dblclick="copyOrderNumber(userInfoCardObj.userInfo.userNick)">{{ userInfoCardObj.userInfo.userNick }}</span>
+                昵称：<span
+                  style="cursor: pointer"
+                  @dblclick="copyOrderNumber(userInfoCardObj.userInfo.userNick)"
+                  >{{ userInfoCardObj.userInfo.userNick }}</span
+                >
               </p>
               <p class="userinfo-text" v-if="userInfoCardObj.userInfo.userName">
                 {{ `CID:${userInfoCardObj.userInfo.userName}` }}
@@ -208,32 +267,51 @@ function copyOrderNumber(val) {
             </div>
           </li>
         </div>
-
-        <!-- <li
+        <li
           class="userinfo-list-bot"
-          v-if="
-            userInfoCardObj.userInfo.isFriend && !userInfoCardObj.userInfo.isMe
-          "
-        > -->
-        <!-- <p class="userinfo-title">备注：</p> -->
-        <!-- <el-input
+          style="margin-top: 10px;border-bottom: none;"
+          @mouseenter="showEditIcon = true"
+          @mouseleave="showEditIcon = false"
+          v-if="userInfoCardObj.userInfo.isFriend"
+        >
+          <p class="userinfo-title">备注</p>
+          <el-input
             v-model="userInfoCardObj.userInfo.markName"
-            placeholder="请输入备注"
+            placeholder="添加备注名"
             class="remark-input"
             v-if="inputMarkName"
-            @blur="updateFriendMarkName"
-          /> -->
-        <!-- v-else -->
-        <!-- <p class="userinfo-value">
+            @blur="inputMarkName = false"
+          />
+          <p
+            class="userinfo-value"
+            @click="inputMarkName = true"
+            v-if="!inputMarkName"
+          >
             <span v-if="userInfoCardObj.userInfo.markName">{{
               userInfoCardObj.userInfo.markName
             }}</span>
             <span class="mark" v-else>暂无</span>
-          </p> -->
-        <!-- </li> -->
+          </p>
+          <el-icon
+            size="16"
+            v-show="showEditIcon && !inputMarkName"
+            style="margin-left: auto; cursor: pointer"
+             @click="inputMarkName = true"
+            ><Edit
+          /></el-icon>
+          <el-button
+            type="text"
+            size="small"
+            v-show="inputMarkName"
+            @click="updateFriendMarkName"
+            >保存</el-button
+          >
+        </li>
         <li
           class="userinfo-list-bot"
           v-if="userInfoCardObj.userInfo.addCardType !== 0"
+          style="border-bottom:solid 1px #ebebeb;"
+
         >
           <p class="userinfo-text">
             个性签名: {{ userInfoCardObj.userInfo.userSign || "暂未设置" }}
@@ -352,15 +430,19 @@ function copyOrderNumber(val) {
           .userinfo-markName {
             cursor: pointer;
             padding: 1px 0;
-            width: 160px;
+            max-width: 160px;
             font-weight: 600;
             font-size: 14px;
             color: #1a1a1a;
-            /* margin: 2px 0; */
-            /* margin-top: 4px; */
-            overflow: hidden; /* 确保超出部分隐藏 */
-            white-space: nowrap; /* 确保文本在一行内显示 */
-            text-overflow: ellipsis; /* 使用省略号表示超出的文本 */
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            .text {
+              overflow: hidden;
+              white-space: nowrap;
+              text-overflow: ellipsis;
+              flex: 1;
+            }
           }
           .userinfo-text {
             font-size: 10px;
@@ -373,11 +455,14 @@ function copyOrderNumber(val) {
           min-width: 30px;
           font-size: 12px;
           color: #7f7f7f;
+          width: 20%;
         }
         .remark-input {
           height: 18px;
           font-size: 12px;
           color: #1a1a1a;
+          width: 70%;
+          height: 60%;
         }
         .userinfo-value {
           font-size: 12px;
@@ -385,6 +470,10 @@ function copyOrderNumber(val) {
           overflow: hidden; /* 确保超出部分隐藏 */
           white-space: nowrap; /* 确保文本在一行内显示 */
           text-overflow: ellipsis; /* 使用省略号表示超出的文本 */
+          span {
+            color: #7f7f7f;
+            display: inline-block;
+          }
           .mark {
             font-size: 12px;
             color: #bababa;
@@ -439,15 +528,20 @@ function copyOrderNumber(val) {
   .userinfo-list-bot {
     font-size: 10px;
     color: #7f7f7f;
-    margin: 10px 0;
     line-height: 1.5;
     display: flex;
+    height: 40px;
+    border-top: solid 1px #ebebeb;
+    border-bottom: solid 1px #ebebeb;
     .userinfo-text {
       margin-top: 4px;
       /* padding: 10px 0; */
-      border: none;
+      /* border: none; */
       /* padding-bottom: 10px; */
     }
   }
+}
+:deep(.el-input__inner){
+  height: 100% !important;
 }
 </style>

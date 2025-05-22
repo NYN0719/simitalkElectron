@@ -12,28 +12,28 @@
         <div class="contentFrientList">
           <el-input v-model="searkey" placeholder="搜索"> </el-input>
           <div class="frientListArr">
-            <div
-              v-for="(data, i) in filteredList"
-              :key="i"
-              class="contentListItem"
-            >
-              <div class="checkBox">
-                <el-checkbox
-                  v-model="data.checkBox"
-                  @change="checkChange(data, i)"
-                  :disabled="data.disAble"
-                >
-                  <div class="header-box">
-                    <el-image
-                      class="header"
-                      :src="data.userHeadUrl || data.groupHeadUrl"
-                      style="width: 100%; height: 100%"
-                    />
-                  </div>
-                  <span>{{ data.markName || data.groupName }}</span>
-                </el-checkbox>
+              <div
+                v-for="(data, i) in filteredList"
+                :key="i"
+                class="contentListItem"
+              >
+                <div class="checkBox">
+                  <el-checkbox
+                    v-model="data.checkBox"
+                    @change="checkChange(data, i)"
+                  >
+                    <div class="header-box">
+                      <el-image
+                        class="header"
+                        :src="data.userHeadUrl || data.groupHeadUrl"
+                        style="width: 100%;height: 100%;"
+                      />
+                    </div>
+                    <span>{{ data.markName || data.groupName }}</span>
+                  </el-checkbox>
+                </div>
               </div>
-            </div>
+
           </div>
         </div>
         <div class="selectFriient">
@@ -275,7 +275,7 @@ function checkChange(val, i) {
     selectList.value.forEach((ele, index) => {
       if (
         (val.userId && val.userId == ele.userId) ||
-        (val.groupUserId && val.groupUserId == ele.groupUserId)
+        (val.id && val.id == ele.id)
       ) {
         selectList.value.splice(index, 1);
       }
