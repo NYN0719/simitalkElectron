@@ -111,7 +111,7 @@
                       {{ item.msgContent }}
                     </div>
                   </div>
-                  <div v-if="item.msgType == 1" class="contentClass">
+                  <div v-if="item.msgType == 1" class="contentClass image-content">
                     <el-image
                       :src="`file://${item.localUrl}`"
                       :preview-src-list="[`file://${item.localUrl}`]"
@@ -693,6 +693,14 @@ onMounted(async () => {
   padding: 10px 0;
   min-height: 30px;
   border-top: solid 1px #d6d6d6;
+}
+.image-content{
+  text-align: center;
+  .el-image{
+    border: 1px solid #e4e4e4;
+    padding: 10px;
+    border-radius: 5px;
+  }
 }
 
 .friendBox .el-dialog {

@@ -83,6 +83,9 @@ const getFilteredFiles = async () => {
       const url = localUrl.split("/").pop();
       name = url;
       size = item.fileSize;
+      if(isNaN(item.fileSize)){
+        computeFileSize = item.fileSize;
+      }
       type = item.fileType;
     } else if (item.msgType === MESSAGE_TYPE.IMAGE) {
       const localUrl = item.localUrl;
@@ -150,7 +153,9 @@ onMounted(async () => {
       handleClose();
       chatStore.setMultiSelect(false);
     } else {
-      createMessage(result.message);
+      if(result.message){
+        createMessage(result.message);
+      }
     }
   });
 });
