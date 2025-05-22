@@ -138,6 +138,7 @@ class QuoteMsg extends BaseMsg {
                 name: userNick || nickName,
                 avatar: avatar,
                 userGroupNick: "", //用户群昵称
+                userNick: userNick || nickName,
             },
             msgRiskInfo
         }
@@ -158,13 +159,16 @@ class QuoteMsg extends BaseMsg {
             const { thumbURL, thumbWidth, thumbHeight, picWidth, picHeight, picSuffix, picOriginalURL } = msgContent;
             console.log('---msgContent---',msgContent)
             const newQuoteData = {
-                image: picOriginalURL,
+                image: thumbURL,
                 originalURL: picOriginalURL,
                 imageHeight: picHeight,
                 imageWidth: picWidth,
                 isState: msgState,
                 picSuffix,
                 picName: '',
+                fileReduceUrl: picOriginalURL,
+                thumbWidth: thumbWidth,
+                thumbHeight: thumbHeight,
             }
             quoteData = { ...quoteData, ...newQuoteData }
 
