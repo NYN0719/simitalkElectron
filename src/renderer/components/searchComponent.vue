@@ -23,7 +23,7 @@
             <div class="searchResults" v-if="resultVisible">
                 <dl>
                     <dt>联系人</dt>
-                    <dd v-for="friend in (showMore.friend?friendList:friendList.slice(0,3))" @click="changeCurrentSession(friend)">
+                    <dd v-for="friend in (showMore.friend?friendList:friendList.slice(0,3))" :key="friend.userId" @click="changeCurrentSession(friend)">
                         <img :src="friend.userHeadUrl"/>
                         <span v-html="getColorText(friend.userNick,friend.highLight)"/>
                     </dd>
@@ -31,7 +31,7 @@
                 </dl>
                 <dl>
                     <dt>群聊</dt>
-                    <dd v-for="group in (showMore.group?groupList:groupList.slice(0,3))" @click="changeCurrentSession(group)">
+                    <dd v-for="group in (showMore.group?groupList:groupList.slice(0,3))" :key="group.id" @click="changeCurrentSession(group)">
                         <template v-if="!group.groupUserMatch">
                             <img :src="group.groupHeadUrl"/>
                             <span v-html="getColorText(group.groupName,group.highLight)"/>
@@ -48,7 +48,7 @@
                 </dl>
                 <dl>
                     <dt>聊天记录</dt>
-                    <dd v-for="history in chatHistoryList.slice(0,3)" @click="showHistorySearchDetail(history)">
+                    <dd v-for="history in chatHistoryList.slice(0,3)" :key="history.id" @click="showHistorySearchDetail(history)">
                         <img :src="history.avatar"/>
                         <div>
                             <div>{{history.name}}</div>
@@ -143,7 +143,13 @@ function changeShowMore(type){
 }
 
 function showHistorySearchDetail(history){
-    ipcRenderer.send("showHistorySearchDetail", {});
+    ipcRenderer.send("showHistorySearchDetail", {
+        searchText: searchText.value,
+        type: history.type,
+        id: history.id,
+        avatar: history.avatar,
+        name: history.name,
+    });
 }
 
 </script>

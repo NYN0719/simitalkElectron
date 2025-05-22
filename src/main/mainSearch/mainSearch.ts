@@ -197,7 +197,7 @@ export async function searchChatDetails(data:SearchDetailsParams) {
                 const userInfo = groupUserList.find(f=> f.userId === item.senderID)
                 item.userInfo = {
                     avatar: userInfo.userHeadUrl,
-                    name: userInfo.markName,
+                    name: userInfo.markName || userInfo.userNick,
                 }
             }
         }

@@ -30,31 +30,42 @@
                     </div>
                 </li>
             </ul>
-            <div class="historyList" id="historyList">
+            <div class="historyList" >
                 <div class="topInfo">
                     <div>{{ historyList.length }}条与{{searchText}}相关的聊天记录</div>
                     <div @click="changeSession">进入聊天 <el-icon><ArrowRight /></el-icon></div>
                 </div>
-                <ul>
+                <ul id="historyList">
                     <li v-for="item in historyList" :key="item.ID">
                         <img :src="item.userInfo.avatar" />
                         <div>
                             <div class="titArea">
-                                <div>{{ item.userInfo.name }}</div>
+                                <div>{{ item.userInfo.name }} {{ item.clientMsgID }}</div>
                                 <div class="msgTime">{{ formatTime(item.msgTime) }}</div>
                             </div>
                             <div class="chatDetail">
-                                <div>{{ item.msgContent }}</div>
+                                <div class="msgContent">
+                                    <TextNode v-if="item.msgType === MESSAGE_TYPE.TEXT" :chatItem="item" />
+                                    <ImageNode v-else-if="item.msgType === MESSAGE_TYPE.IMAGE" :chatItem="item" />
+                                    <VideoNode v-else-if="item.msgType === MESSAGE_TYPE.VIDEO" :chatItem="item" />
+                                    <FileNode v-else-if="item.msgType === MESSAGE_TYPE.FILE" :chatItem="item" />
+                                    <VoiceNode v-else-if="item.msgType === MESSAGE_TYPE.VOICE" :chatItem="item" />
+                                    <CardNode v-else-if="item.msgType === MESSAGE_TYPE.CARD" :chatItem="item" />
+                                    <ArticleNode v-else-if="item.msgType === MESSAGE_TYPE.ARTICLE" :chatItem="item" />
+                                    <ForwardNode v-else-if="item.msgType === MESSAGE_TYPE.FORWARD" :chatItem="item" />
+                                    <QuoteNode v-else-if="item.msgType === MESSAGE_TYPE.QUOTE" :chatItem="item" />
+                                    <CallNode v-else-if="item.msgType === MESSAGE_TYPE.VOICECALL" :chatItem="item" />
+                                    <div v-else class="unsupported-message-type">
+                                        消息类型暂不支持预览 ({{ item.msgType }})
+                                    </div>
+                                </div>
                                 <div class="locate" @click="locate(item)">定位到聊天位置</div>
-                                
                             </div>
                         </div>
-
                     </li>
                 </ul>
             </div>
         </div>
-
     </div>
 </template>
 
@@ -65,13 +76,24 @@ import {dayjs} from "element-plus";
 import {useChatStore} from "@/store/pinia";
 import { MESSAGE_TYPE } from "@/constants";
 import { searchAndHighlight } from "@/common/utils";
+import TextNode from "@/components/chatItemDisplay/textNode.vue";
+import ImageNode from "@/components/chatItemDisplay/imageNode.vue";
+import VideoNode from "@/components/chatItemDisplay/videoNode.vue";
+import FileNode from "@/components/chatItemDisplay/fileNode.vue";
+import VoiceNode from "@/components/chatItemDisplay/voiceNode.vue";
+import CardNode from "@/components/chatItemDisplay/cardNode.vue";
+import ArticleNode from "@/components/chatItemDisplay/articleNode.vue";
+import ForwardNode from "@/components/chatItemDisplay/forwardNode.vue";
+import QuoteNode from "@/components/chatItemDisplay/quoteNode.vue";
+import CallNode from "@/components/chatItemDisplay/callNode.vue";
 
 const {ipcRenderer} = window.electron
 const chatStore = useChatStore();
-const searchText = ref('xoxo');
+const searchText = ref('');
 const countList = ref('');
 const historyList = ref('');
 const selected = ref(null);
+
 
 onMounted(() => {
     ipcRenderer.on('search-result-history-counts', (e, data) => {
@@ -81,7 +103,23 @@ onMounted(() => {
         historyList.value = data || [];
     });
 
-    ipcRenderer.send("searchChatHistory", searchText.value, 'searchWindow');
+    ipcRenderer.on("initData",(e,data)=>{
+        if(data.searchText){
+            searchText.value = data.searchText;
+            ipcRenderer.send("searchChatHistory", searchText.value, 'searchWindow');
+        }
+        if(data.id){
+            selected.value = {
+                id: data.id,
+                type: data.type,
+                avatar: data.avatar,
+                name: data.name,
+            };
+            searchDetailList(selected.value);
+        }
+    })
+
+    
 })
 
 watch(historyList, (newVal, oldVal) => {

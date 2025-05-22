@@ -1,0 +1,116 @@
+<template>
+  <div>
+    <!-- 文章消息 -->
+    <div
+      class="content-article"
+      @click="tostClick"
+    >
+      <div class="article-info">
+        <p class="article-preview">
+          {{ chatItem.contentPreview || chatItem.content }}
+        </p>
+        <img
+          src="@/assets/images/img_article.png"
+          alt=""
+          class="article-img"
+        />
+      </div>
+      <div class="article-userinfo">
+        <img
+          :src="chatItem.userHeadUrl"
+          alt=""
+          class="article-userheader"
+        />
+        <p class="article-username">{{ parsedData.userNick }}</p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed } from "vue";
+import { createMessage } from "@/common/plugins/globalMessage";
+
+const props = defineProps({
+  chatItem: {
+    type: Object,
+    required: true
+  }
+});
+
+const parsedData = computed(() => {
+  try {
+    const data = JSON.parse(props.chatItem.msgContent);
+    // 判断 messageType 是否为 25，并进行替换
+    if (data.quoteData?.messageType === 25) {
+      data.text = data.text.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
+    } else {
+      data.text = data.text.replace(/\*\n/g, "\n").replace(/\*\\n/g, "\n");
+    }
+    return data;
+  } catch (e) {
+    return props.chatItem.msgContent;
+  }
+});
+
+const tostClick = () => {
+  createMessage("请前往手机端查看");
+};
+</script>
+
+<style scoped lang="less">
+.content-article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  cursor: pointer;
+
+  .article-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .article-preview {
+      width: 200px;
+      height: 48px;
+      font-size: 14px;
+      line-height: 24px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      word-wrap: break-word;
+      white-space: normal;
+    }
+
+    .article-img {
+      width: 48px;
+      height: 48px;
+    }
+  }
+
+  .article-userinfo {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    border-top: 1px solid #a0a0a82f;
+    padding-top: 10px;
+    margin-top: 10px;
+
+    .article-userheader {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+    }
+
+    .article-username {
+      font-size: 14px;
+      color: #191919;
+      margin-left: 5px;
+    }
+  }
+}
+</style> 

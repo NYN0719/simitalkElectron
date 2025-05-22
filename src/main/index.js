@@ -656,7 +656,7 @@ function getChipType() {
 // 导出 myWindow 以供其他模块使用
 
 
-export function getSearchWindow(){
+export function getSearchWindow(initData){
   if(searchWindow){
     searchWindow.focus();
     return searchWindow;
@@ -665,7 +665,7 @@ export function getSearchWindow(){
     width: 800,
     height: 500,
     x: myWindow.getBounds().x +350,
-    y: myWindow.getBounds().y +50,
+    y: myWindow.getBounds().y +150,
     show: false,
     autoHideMenuBar: true,
     frame: true,
@@ -682,6 +682,7 @@ export function getSearchWindow(){
 
   searchWindow.on("ready-to-show", () => {
     searchWindow.show();
+    searchWindow.webContents.send("initData",initData);
   });
   searchWindow.on("closed", () => {
     searchWindow = null;

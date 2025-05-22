@@ -320,9 +320,8 @@ ipcMain.on("notifyMainWindow",(e,data)=>{
 })
 
 ipcMain.on("mainSearch",(e,text)=>mainSearch(text))
-ipcMain.on("showHistorySearchDetail", (state)=>{
-  const searchWindow = getSearchWindow();
-  console.log(searchWindow);
+ipcMain.on("showHistorySearchDetail", (e,data)=>{
+  const searchWindow = getSearchWindow(data);
 })
 ipcMain.on("searchChatHistory",(e,text,source)=>searchChatHistory(text,source));
 ipcMain.on("searchChatDetails",(e,text,source)=>searchChatDetails(text,source));

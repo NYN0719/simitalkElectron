@@ -118,7 +118,6 @@ const debounce = (func, wait, immediate = false) => {
  */
 const loadMore = async (type) => {
   if (loading.value) return;
-  console.log('loadMore',type)
   try {
     loading.value = true;
     if (!chatListObj?.value[0]?.msgTime) return;
