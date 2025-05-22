@@ -12,7 +12,7 @@
   >
     <div class="img-head">
       <el-badge is-dot :hidden="!item.disturbSetting || item.unreadNum==0">
-        <SessionAvatar :src="item.sessionPic" />
+        <SessionAvatar :sessionItem="item" />
       </el-badge>
       <i
         class="session-list-info-unread"

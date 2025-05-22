@@ -1,7 +1,7 @@
 
 import { store, getState } from '../ele-store'
 import { getRequestString, getHeader } from '../utils'
-import { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, telMessage } from '../handleMessage'
+
 import { OBJECTTYPE } from '../constant'
 import {
 	getHistoryChatResult,
@@ -169,8 +169,7 @@ async function createWebSocket(event, config) {
 	});
 
 	ws.on('message', function incoming(message) {
-		const messageString = JSON.parse(message.toString());
-		handleMessage(messageString);
+		messageQueue.push(JSON.parse(message.toString()));
 	});
 
 	ws.on('error', function error(error) {
@@ -332,89 +331,7 @@ function Offline() {
 }
 
 //处理返回message
-async function handleMessage(message) {
-	if(Number(message.objectType) !== 100){
-		console.log("ws message objectType:",message.objectType)
-	}
-	switch (Number(message.objectType)) {
-		case OBJECTTYPE.HEART:
-			// 100代表心跳
-			break
-		case OBJECTTYPE.ONLINE:
-			// 5代表上线
-			//可以在这里运行初始化代码
-			break
-		case OBJECTTYPE.OFFLINE:
-			// console.log(`get messageString (time: ${new Date().toLocaleString()}) :xia xian le`)
-			break
-		case OBJECTTYPE.CHAT:
-			console.log("ws message.chat:",`sendUserId:${message.sendUserId},groupId:${message.groupId},time:${message.msgTime}`)
-			// 1代表聊天
-			handleChatMessage(message)
-			break
-		case OBJECTTYPE.REVOKE:
-			console.log("ws message.revoke",`sendUserId:${message.sendUserId},groupId:${message.groupId}`)
-			// 2代表撤回
-			handleChatRevokeMessage(message)
-			break
-		case OBJECTTYPE.SENDMSGCALLBACK:
-			// 3代表发送消息回执
-			//根据好友ID确认修改的表名，消息Id修改消息发送状态 msgState  //消息状态  0原生  1  发送中  2 成功  3 失败
-			changeMsgState(message)
-			break
-		case OBJECTTYPE.UNREADMSG:
-			// 0代表未读消息
-			//处理群聊未读消息
-			if (message.unreadGroupList && message.unreadGroupList.length > 0) {
-				await handleGroupMessage(message.unreadGroupList, true)
-			}
-			// 处理私聊未读消息
-			if (message.unreadFriendList && message.unreadFriendList.length > 0) {
-				await handleFirendMessage(message.unreadFriendList, true)
-			}
-			if (message.sortType === 'all') {
-				console.log('getAllHistoryChatResult')
-				getAllHistoryChatResult()
 
-			} else if (message.sortType === 'desc') {
-				console.log('getHistoryChatResult')
-				getHistoryChatResult()
-			}
-			break
-		case OBJECTTYPE.OTHERDEVICELOGIN:
-			//通知渲染进程登录状态
-			notifyRenderer('other-device-login', {})
-			break
-		case OBJECTTYPE.REFRESHTOKEN:
-			//调用刷新token后再次发送消息
-			sendRefreshToken(message.msg).then((res) => {
-				sendMsg(JSON.parse(res))
-			})
-			break
-		case OBJECTTYPE.TELSERVICE:
-			//处理电话业务
-			console.log('ws message.TELSERVICE :', message)
-			telMessage(message)
-			break
-		case OBJECTTYPE.UPDATARISKUSERORGROUP:
-			//更新风险用户或群  安全推到后端，后端再推到前端
-			notifyRenderer('refresh-risk-info', messageString)
-			break
-		case OBJECTTYPE.SESSION_SETTING_ALL:
-			console.log('ws message.SESSION_SETTING_ALL')
-			if(!message.userSettings) return;
-			batchUpdateSessionStatus(message.userSettings)
-			break;
-		case OBJECTTYPE.SESSION_SETTING_SINGLE:
-			console.log('ws message.SESSION_SETTING_SINGLE')
-			if(!message.changes || message.changes.length === 0) return;
-			batchUpdateTopOrDisturb(message.changes);
-			break;
-		default:
-			// console.log('get message :', messageString)
-			break
-	}
-}
 /**
  * 发送消息到WebSocket服务器。
  * @param {Object} data - 要发送的数据对象，将被转换成请求字符串。

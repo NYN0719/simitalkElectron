@@ -10,6 +10,7 @@ import announcement from "@/components/announcement.vue"; // 群公告
 import groupFileList from "@/components/groupFileList.vue"; // 群文件
 import forwardSession from "@/components/forwardSession.vue"; // 转发
 import hebingMsg from "@/components/message/hebingMsg.vue";
+import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import editor from "@/components/editor.vue";
 import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
@@ -792,6 +793,11 @@ const selectedMessages = computed(()=>{
   return chatStore.multiSelectMessages
 })
 
+
+const handleUserHeadClick = (event,user)=>{
+    showCard(event, user.userId);
+    api.downloadAvatar(`user-${user.userId}`,user.userHeadUrl);
+}
 </script>
 <template>
   <div class="homemain" >
@@ -923,11 +929,10 @@ const selectedMessages = computed(()=>{
               v-for="(item, index) in filteredList"
               v-show="typeShow ? true : index < isShow"
               :key="index"
-              @click.stop="showCard($event, item.userId)"
+              @click.stop="handleUserHeadClick($event,item)"
             >
-              <img
-                :src="item.userHeadUrl"
-                alt=""
+              <CommonAvatarImage
+                class="header"
                 :style="{
                   border: item.isDeputyGroupMaster
                     ? '3px solid #07C160'
@@ -935,6 +940,8 @@ const selectedMessages = computed(()=>{
                       ? '3px solid #EF872B'
                       : 'none',
                 }"
+                :url="item.userHeadUrl"
+                :name="`user-${item.userId}`"
               />
               <span> {{ item.userMarkName || item.userNick }}</span>
             </li>

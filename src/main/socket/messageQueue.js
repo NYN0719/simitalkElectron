@@ -7,23 +7,115 @@
  * @FilePath: /SimiTalk-electron/src/main/socket/messageQueue.js
  */
 
-/**
- * 消息队列, 暂时和移动端对其保持一致
- */
+import {OBJECTTYPE} from "../constant";
+import { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, telMessage } from '../handleMessage'
+import {notifyRenderer, sendRefreshToken} from "../ipcMain/ipcMainEvents";
+import {batchUpdateSessionStatus, batchUpdateTopOrDisturb} from "../utils/session";
+import {getAllHistoryChatResult, getHistoryChatResult} from "../ipcMain/ipcMainChat";
+import changeMsgState from "../handleMessage/changeMsgState";
+
 export default class MessageQueue {
-    constructor() {
-        this.queue = [];
+    queue = new Set()
+    isRunning=false
+
+    push(message) {
+        this.queue.add(message);
+        this.run();
     }
 
-    enqueue(message) {
-        this.queue.push({ message: message, timestamp: Date.now(), isSend: false });
+    async run() {
+        if (this.isRunning) return;
+        this.isRunning = true;
+        let iterator = this.queue.values();
+        for(let message of iterator){
+            await this.handleMessage(message);
+            this.queue.delete(message);
+        }
+        this.isRunning = false;
+
     }
 
-    dequeue() {
-        return this.queue.shift();
-    }
+    async handleMessage(message) {
+        if (Number(message.objectType) !== 100) {
+            console.log("ws message objectType:", message.objectType)
+        }
+        switch (Number(message.objectType)) {
+            case OBJECTTYPE.HEART:
+                // 100代表心跳
+                break
+            case OBJECTTYPE.ONLINE:
+                // 5代表上线
+                //可以在这里运行初始化代码
+                break
+            case OBJECTTYPE.OFFLINE:
+                // console.log(`get messageString (time: ${new Date().toLocaleString()}) :xia xian le`)
+                break
+            case OBJECTTYPE.CHAT:
+                console.log("ws message.chat:", `sendUserId:${message.sendUserId},groupId:${message.groupId},time:${message.msgTime}`)
+                // 1代表聊天
+                await handleChatMessage(message)
+                break
+            case OBJECTTYPE.REVOKE:
+                console.log("ws message.revoke", `sendUserId:${message.sendUserId},groupId:${message.groupId}`)
+                // 2代表撤回
+                await handleChatRevokeMessage(message)
+                break
+            case OBJECTTYPE.SENDMSGCALLBACK:
+                // 3代表发送消息回执
+                //根据好友ID确认修改的表名，消息Id修改消息发送状态 msgState  //消息状态  0原生  1  发送中  2 成功  3 失败
+                await changeMsgState(message)
+                break
+            case OBJECTTYPE.UNREADMSG:
+                // 0代表未读消息
+                //处理群聊未读消息
+                if (message.unreadGroupList && message.unreadGroupList.length > 0) {
+                    await handleGroupMessage(message.unreadGroupList, true)
+                }
+                // 处理私聊未读消息
+                if (message.unreadFriendList && message.unreadFriendList.length > 0) {
+                    await handleFirendMessage(message.unreadFriendList, true)
+                }
+                if (message.sortType === 'all') {
+                    console.log('getAllHistoryChatResult')
+                    await getAllHistoryChatResult()
 
-    isEmpty() {
-        return this.queue.length === 0;
+                } else if (message.sortType === 'desc') {
+                    console.log('getHistoryChatResult')
+                    await getHistoryChatResult()
+                }
+                break
+            case OBJECTTYPE.OTHERDEVICELOGIN:
+                //通知渲染进程登录状态
+                await notifyRenderer('other-device-login', {})
+                break
+            case OBJECTTYPE.REFRESHTOKEN:
+                //调用刷新token后再次发送消息
+                await sendRefreshToken(message.msg).then((res) => {
+                    sendMsg(JSON.parse(res))
+                })
+                break
+            case OBJECTTYPE.TELSERVICE:
+                //处理电话业务
+                console.log('ws message.TELSERVICE :', message)
+                await telMessage(message)
+                break
+            case OBJECTTYPE.UPDATARISKUSERORGROUP:
+                //更新风险用户或群  安全推到后端，后端再推到前端
+                await notifyRenderer('refresh-risk-info', messageString)
+                break
+            case OBJECTTYPE.SESSION_SETTING_ALL:
+                console.log('ws message.SESSION_SETTING_ALL')
+                if (!message.userSettings) return;
+                await batchUpdateSessionStatus(message.userSettings)
+                break;
+            case OBJECTTYPE.SESSION_SETTING_SINGLE:
+                console.log('ws message.SESSION_SETTING_SINGLE')
+                if (!message.changes || message.changes.length === 0) return;
+                await batchUpdateTopOrDisturb(message.changes);
+                break;
+            default:
+                console.log('unHandle message', message.objectType)
+                break
+        }
     }
 }

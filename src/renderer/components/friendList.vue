@@ -3,6 +3,7 @@ import { ref, computed } from "vue";
 import { useAsyncData, shengWangGetToken } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
+import CommonAvatarImage from "./commonAvatarImage.vue"
 const chatStore = useChatStore();
 import { ElMessage } from "element-plus";
 import { initAgora } from "@/common/utils/basicEngagement";
@@ -340,10 +341,11 @@ function addFriendClick() {
             @click="selectFriend(data)"
           >
             <div class="header-box">
-              <el-image
+              <CommonAvatarImage
                 class="header"
-                :src="data.groupHeadUrl"
                 style="border-radius: 12px"
+                :url="data.groupHeadUrl"
+                :name="`group-${data.id}`"
               />
             </div>
             <p class="nick-name">{{ data.groupName }}</p>
@@ -361,11 +363,12 @@ function addFriendClick() {
             @click="selectFriend(data)"
           >
             <div class="header-box">
-              <el-image
+              <CommonAvatarImage
                 class="header"
-                :src="data.userHeadUrl"
                 style="border-radius: 12px"
                 fit="cover"
+                :url="data.userHeadUrl"
+                :name="`user-${data.userId}`"
               />
             </div>
             <p class="nick-name">{{ data.markName || data.userNick }}</p>
@@ -386,9 +389,10 @@ function addFriendClick() {
       <div class="friend-box" v-if="selectedfriend.userId">
         <ul class="friend-info-list">
           <li>
-            <el-image
-              :src="selectedfriend.userHeadUrl"
+            <CommonAvatarImage
               class="img-info-header"
+              :url="selectedfriend.userHeadUrl"
+              :name="`user-${selectedfriend.userId}`"
             />
             <div class="friend-info-box">
               <p class="friend-info-markName">
@@ -458,7 +462,11 @@ function addFriendClick() {
         </ul>
       </div>
       <div class="group-box" v-if="selectedfriend.id">
-        <el-image :src="selectedfriend.groupHeadUrl" class="img-header" />
+        <CommonAvatarImage
+          class="img-header"
+          :url="selectedfriend.groupHeadUrl"
+          :name="`group-${selectedfriend.id}`"
+        />
         <p class="group-name">
           {{ `${selectedfriend.groupName}` }}
         </p>

@@ -26,11 +26,13 @@ const log = require("electron-log");
 const path = require("path");
 import { checkApi, checkSocket } from "./network-check";
 import reportSessionSetting from "./reportSessionSetting";
+import AvatarDownloader from "./utils/avatarDownloader";
 let myWindow = null;
 let tray = null;
 let flashInterval = null; // 用于Windows托盘图标闪烁
 let unreadCount = 0; // 未读消息计数
 import "./update";
+const avatarDownloader = new AvatarDownloader()
 
 console.log("app start");
 app.isQuiting = false; // 初始化退出标志
@@ -549,6 +551,12 @@ if (!gotTheLock) {
   });
   ipcMain.on('reportSessionSetting',()=>{
     reportSessionSetting();
+  })
+  ipcMain.on('getUserDataPath', (event) => {
+    event.returnValue = app.getPath('userData');
+  });
+  ipcMain.on('downloadUserAvatar', async (event,data) => {
+    avatarDownloader.push(data.url,data.name)
   })
 }
 // 获取网络信息的函数
