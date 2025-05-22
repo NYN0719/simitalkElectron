@@ -5,6 +5,8 @@ import {
   computed,
   onMounted,
   onBeforeUnmount,
+  nextTick,
+  watch
 } from "vue";
 import { useChatStore } from "@/store/pinia";
 import {
@@ -30,6 +32,74 @@ import { isMsgCanSelect } from "@/common/utils";
 const online = useOnline();
 const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
+});
+
+const menuRef = ref(null);
+
+// 用于计算菜单的位置，确保不超出屏幕边界
+const calculateMenuPosition = (x, y) => {
+  const windowWidth = window.innerWidth;
+  const windowHeight = window.innerHeight;
+  
+  // 菜单默认宽度，可根据实际情况调整
+  const estimatedMenuWidth = 150;
+  const estimatedMenuHeight = 200;
+  
+  // 调整 x 坐标，确保不超出右边界
+  if (x + estimatedMenuWidth > windowWidth) {
+    x = windowWidth - estimatedMenuWidth - 10;
+  }
+  
+  // 调整 y 坐标，确保不超出底部边界
+  if (y + estimatedMenuHeight > windowHeight) {
+    y = windowHeight - estimatedMenuHeight - 10;
+  }
+  
+  return { top: `${y}px`, left: `${x}px` };
+};
+
+const adjustedMenuPosition = computed(() => {
+  return calculateMenuPosition(contextMenuObj.value.x, contextMenuObj.value.y);
+});
+
+// 打开菜单后，进一步调整位置
+const showMenu = async () => {
+  if (contextMenuObj.value.show) {
+    await nextTick();
+    if (menuRef.value) {
+      const menuElement = menuRef.value;
+      const menuWidth = menuElement.offsetWidth;
+      const menuHeight = menuElement.offsetHeight;
+      const windowWidth = window.innerWidth;
+      const windowHeight = window.innerHeight;
+      
+      let x = contextMenuObj.value.x;
+      let y = contextMenuObj.value.y;
+      
+      // 调整 x 坐标，确保不超出右边界
+      if (x + menuWidth > windowWidth) {
+        x = windowWidth - menuWidth - 10;
+      }
+      
+      // 调整 y 坐标，确保不超出底部边界
+      if (y + menuHeight > windowHeight) {
+        y = windowHeight - menuHeight - 10;
+      }
+      
+      // 直接设置样式
+      menuElement.style.left = `${x}px`;
+      menuElement.style.top = `${y}px`;
+    }
+  }
+};
+
+// 监听菜单显示状态
+onMounted(() => {
+  watch(() => contextMenuObj.value.show, (newVal) => {
+    if (newVal) {
+      showMenu();
+    }
+  });
 });
 
 const chatItemObj = computed(() => {
@@ -519,7 +589,8 @@ const showMultiSelect = computed(() => {
   <div class="context-menu-box" v-if="contextMenuObj.show">
     <div class="context-menu-shadow" @click="hideMenu"></div>
     <div
-      :style="{ top: `${contextMenuObj.y}px`, left: `${contextMenuObj.x}px` }"
+      ref="menuRef"
+      :style="adjustedMenuPosition"
       class="context-menu"
     >
       <ul>
@@ -652,7 +723,7 @@ const showMultiSelect = computed(() => {
 }
 .context-menu {
   position: absolute;
-  background-color: #f0f0f0;
+  background-color: #f7f7f7;
   border: 0.6px solid #cccbcb;
   z-index: 1000;
   border-radius: 4px;

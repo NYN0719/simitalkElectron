@@ -328,9 +328,7 @@ const updateChatItemSelected = (item)=>{
           <AvatarImage
             :src="chatItem.avatar"
             @click="chatStore.multiSelect ? null : startLongPress($event, chatItem.senderID, chatItem)"
-            @contextmenu.prevent="
-              stopRightLongPress($event, chatItem.senderID, chatItem)
-            "
+            @contextmenu.prevent="chatStore.multiSelect ? null : stopRightLongPress($event, chatItem.senderID, chatItem)"
           />
         </div>
         <div class="content">
