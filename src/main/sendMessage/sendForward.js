@@ -29,7 +29,6 @@ async function sendForward(data) {
 
 async function sendForwardOneByOne(data) {
   const { messageList } = data;
-  console.log("messageList", messageList);
   for (let y = 0; y < messageList.length; y++) {
     const value = messageList[y];
     for (let i = 0; i < value.length; i++) {
@@ -60,7 +59,6 @@ async function sendForwardOneByOne(data) {
 async function sendMergedForward(data) {
   const userInfo = store.get(`state.userInfo`);
   const { userList, messageList } = data;
-  console.log("44444", messageList);
   const msgList = messageList.map((item) => {
     let user = {};
     // 自己发的
