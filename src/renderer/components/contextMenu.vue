@@ -652,11 +652,13 @@ const showMultiSelect = computed(() => {
 }
 .context-menu {
   position: absolute;
-  background-color: #e4e4e3;
-  border: 1px solid #c3c3c3;
+  background-color: #f0f0f0;
+  border: 0.6px solid #cccbcb;
   z-index: 1000;
-  border-radius: 10px;
+  border-radius: 4px;
   overflow: hidden;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+  padding: 6px 0;
 }
 
 .context-menu ul {
@@ -666,14 +668,17 @@ const showMultiSelect = computed(() => {
 }
 
 .context-menu li {
-  padding: 10px 20px;
+  padding: 8px 14px;
   cursor: pointer;
   color: #1a1a1a;
   font-size: 14px;
+  margin: 0 6px;
+  border-radius: 4px;
 }
 
 .context-menu li:hover {
-  background-color: #eee;
+  background-color: #054ea8d0;
+  color: #fff;
 }
 .context-menu-shadow {
   width: 100%;
