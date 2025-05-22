@@ -42,6 +42,7 @@ const toggleMarkNameInput = async (event) => {
   inputMarkName.value = true;
 };
 const updateFriendMarkName = async () => {
+  console.log('我进来了')
   const markName = userInfoCardObj.value.userInfo.markName;
   const charLength = calculateCharLength(markName);
   if (charLength > 20) {
@@ -187,6 +188,14 @@ function copyOrderNumber(val) {
     createMessage("复制成功");
   });
 }
+
+const handleInputBlur = (event) => {
+  // 检查点击的目标是否是保存按钮
+  if (event.relatedTarget && event.relatedTarget.tagName === 'BUTTON') {
+    return;
+  }
+  inputMarkName.value = false;
+};
 </script>
 <template>
   <div class="userinfo-card" v-if="userInfoCardObj.show">
@@ -280,7 +289,7 @@ function copyOrderNumber(val) {
             placeholder="添加备注名"
             class="remark-input"
             v-if="inputMarkName"
-            @blur="inputMarkName = false"
+            @blur="handleInputBlur"
           />
           <p
             class="userinfo-value"
@@ -303,7 +312,7 @@ function copyOrderNumber(val) {
             type="text"
             size="small"
             v-show="inputMarkName"
-            @click="updateFriendMarkName"
+            @mousedown.prevent="updateFriendMarkName"
             >保存</el-button
           >
         </li>
