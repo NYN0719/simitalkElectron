@@ -262,6 +262,7 @@ async function identifyMessageType(item, isHistory) {
       //群聊名称修改
       await handleChangeChatGroupName(item, isHistory)
       break
+    case MESSAGETYPE.INTOGROUP:
     case MESSAGETYPE.BANADMIN:
       // 修改管理员
       await handleGroupManagerChange(item)
