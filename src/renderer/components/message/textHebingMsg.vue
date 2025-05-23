@@ -79,6 +79,8 @@
 <script setup>
 import { computed, nextTick,onMounted } from "vue";
 import { ElMessage } from "element-plus";
+import DOMPurify from 'dompurify';
+
 const props = defineProps({
   msg: {
     type: Object,
@@ -118,7 +120,8 @@ const formattedText = computed(() => {
     }
   });
 
-  return formattedText;
+  // 使用DOMPurify消毒HTML内容
+  return DOMPurify.sanitize(formattedText);
 });
 
 // 添加打开链接的方法

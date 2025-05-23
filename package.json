@@ -28,8 +28,6 @@
     "build:linux": "npm run build && electron-builder --linux"
   },
   "dependencies": {
-    "vue": "^3.4.15",
-    "vue-router": "^4.3.0",
     "@electron-toolkit/preload": "^3.0.0",
     "@electron-toolkit/utils": "^3.0.0",
     "@element-plus/icons-vue": "^2.3.1",
@@ -37,6 +35,7 @@
     "agora-rtc-sdk-ng": "^4.21.0",
     "axios": "^1.6.8",
     "crypto-js": "^4.2.0",
+    "dompurify": "^3.2.6",
     "electron-log": "^5.2.2",
     "electron-screenshots": "^0.5.26",
     "electron-store": "^8.2.0",
@@ -55,7 +54,9 @@
     "sqlite3": "^5.1.7",
     "stream-combiner2": "^1.1.1",
     "uuid": "^11.0.4",
+    "vue": "^3.4.15",
     "vue-country-intl": "^1.1.8",
+    "vue-router": "^4.3.0",
     "vue-virt-list": "^1.5.6",
     "vue-virtual-scroller": "^2.0.0-beta.8",
     "vue3-country-intl": "^2.0.8",

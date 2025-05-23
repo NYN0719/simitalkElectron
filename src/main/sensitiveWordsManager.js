@@ -339,7 +339,6 @@ class SensitiveWordsManager {
     }
     try {
       if (!this.initialized || this.sensitiveWords.length === 0) {
-        this.initialize();
         return defaultMsgRiskInfo;
       }
       

@@ -23,6 +23,8 @@
 
 <script setup>
 import { nextTick, computed, ref } from "vue";
+import DOMPurify from 'dompurify';
+
 const props = defineProps({
   chatItem: {
     type: Object,
@@ -57,7 +59,8 @@ const formattedMessage = computed(() => {
     }
   });
 
-  return formattedText;
+  // 使用DOMPurify消毒HTML内容
+  return DOMPurify.sanitize(formattedText);
 });
 const truncatedMessage = computed(() => {
   if (!props.chatItem.msgContent || props.chatItem.msgContent.length <= 300) {
@@ -132,7 +135,8 @@ const truncatedMessage = computed(() => {
     result += `</${openTags[i]}>`;
   }
 
-  return result;
+  // 使用DOMPurify消毒截断后的HTML内容
+  return DOMPurify.sanitize(result);
 });
 
 const moreText = ref("...更多");
