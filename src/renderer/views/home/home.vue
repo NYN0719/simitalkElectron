@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 import draggableRegion from "@/components/draggableRegion.vue";
 import homeMain from "@/components/homeMain.vue";
 import friendList from "@/components/friendList.vue";
@@ -16,6 +16,11 @@ const chatStore = useChatStore();
 const navIndex = computed(() => {
   return ref(chatStore.navInd).value;
 });
+watch(()=>navIndex.value, (newVal,oldVal) => {
+  if (newVal !== oldVal) {
+    chatStore.setMultiSelect(false);
+  }
+})
 
 whiteListStore.init();
 
