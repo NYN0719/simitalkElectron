@@ -998,7 +998,7 @@ const getFileTypeIcon = (fileName) => {
   } catch (e) {
     // If the specific icon is not found, return a default icon
     return new URL(
-      "../assets/images/filetype/filetype_default.png",
+      "../assets/images/filetype/filetype_5.png",
       import.meta.url
     ).href;
   }

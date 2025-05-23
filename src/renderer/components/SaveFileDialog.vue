@@ -129,7 +129,7 @@ const getFileTypeIcon = (fileName) => {
     ).href;
   } catch (e) {
     return new URL(
-      "../assets/images/filetype/filetype_default.png",
+      "../assets/images/filetype/filetype_5.png",
       import.meta.url
     ).href;
   }
