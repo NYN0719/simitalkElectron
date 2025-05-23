@@ -947,8 +947,8 @@ function getOrder(name) {
 //窗口可拖动
 const isDragging = ref(false);
 const startY = ref(0);
-const startHeight = ref(200); // 初始高度
-const sidebarHeight = localStorage.getItem('sidebarHeight') ? ref(parseInt(localStorage.getItem('sidebarHeight'))) : ref(200); // 当前高度
+const startHeight = ref(220); // 初始高度
+const sidebarHeight = localStorage.getItem('sidebarHeight') ? ref(parseInt(localStorage.getItem('sidebarHeight'))) : ref(220); // 当前高度
 const minHeight = 200; // 最小高度
 const maxHeight = 600; // 最大高度
 
@@ -1611,8 +1611,6 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
   padding-right: 20px;
   margin-bottom: 10px;
   justify-content: space-between;
-  position: absolute;
-  bottom: 0px;;
   // margin-bottom: 20px;
   // margin: 10px 0;
   .submit {
