@@ -45,6 +45,8 @@ onMounted(() => {
     loginUsername.value = localStorage.getItem("phoneNumber");
     schemaPopoverData.default = localStorage.getItem("countryCode");
   }
+  // 调用初始化函数
+  initialize();
 });
 
 onUnmounted(function () {
@@ -301,7 +303,6 @@ const checkUpdates = (callback) => {
     .then((res) => {
       if (res.resultCode == 200) {
         if (!res.content.upgrade) {
-          // ElMessage.success("当前已是最新版本");
           // 版本一致，继续执行回调
           if (callback) callback(true);
           return;
@@ -322,9 +323,6 @@ const checkUpdates = (callback) => {
           // 如果组件引用不存在，也允许继续
           if (callback) callback(true);
         }
-
-        // 版本不一致，不立即执行回调，等待用户操作
-        // 回调会在用户点击"稍后更新"或关闭对话框时通过事件触发
       } else {
         ElMessage.error(res.resultMsg || "检查更新失败");
         // 检查失败，继续执行回调
@@ -343,12 +341,14 @@ const checkUpdates = (callback) => {
 const handleUpdateLater = async () => {
   // 如果有等待的回调，执行它
   needUpdate.value = false;
+  chatStore.setVersionInfo({ show: false }); // 确保更新提示框被关闭
   const global = await getState(); // 获取全局状态
   if (global && global.userInfo) {
     console.log("稍后更新，继续进入应用");
     await init(global.userInfo.id);
   } else {
-    console.warn("无法获取用户信息，无法初始化应用");
+    console.log("未登录状态，显示登录界面");
+    showLogin.value = true;
   }
 };
 // 修改 checkToken 方法
@@ -383,18 +383,11 @@ const checkToken = async () => {
 
     // 处理token刷新结果
     if (refreshTokenObj.type === 1) {
-      checkUpdates(async (canProceed) => {
-        if (canProceed && global?.userInfo?.id) {
-          await init(global.userInfo.id);
-        }
-      });
+      if (global?.userInfo?.id) {
+        await init(global.userInfo.id);
+      }
     } else {
-      setTimeout(() => {
-        showLogin.value = true;
-        setTimeout(() => {
-          checkUpdates();
-        }, 1000);
-      }, 800);
+      showLogin.value = true;
     }
   } catch (error) {
     console.error("检查环境或Token验证失败:", error);
@@ -402,7 +395,18 @@ const checkToken = async () => {
     showLogin.value = true;
   }
 };
-checkToken();
+
+// 添加初始化函数
+const initialize = async () => {
+  await getVersion();
+  // 先检查更新，然后再进行其他操作
+  checkUpdates(async (canProceed) => {
+    if (canProceed) {
+      await checkToken();
+    }
+  });
+};
+
 const validateInput = () => {
   loginUsername.value = loginUsername.value.replace(/[^0-9]/g, "");
 };

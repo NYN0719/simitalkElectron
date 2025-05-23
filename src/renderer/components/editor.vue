@@ -1018,7 +1018,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
     <!-- 判断是否有群详情id -->
     <div
       v-if="groupDetail?.groupType"
-      style="position: relative"
+      style="position: relative;"
       @contextmenu.prevent="showMenu($event)"
     >
       <div class="tool">
@@ -1090,7 +1090,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           'justify-between': quoteObj.clientMsgID,
           'justify-end': !quoteObj.clientMsgID,
         }"
-        :style="{marginTop: quoteObj.clientMsgID && quoteObj.msgBelong == 1 ? '15px' : '0px'}"
+        :style="{marginTop: quoteObj.clientMsgID ? '15px' : '0'}"
       >
         <div class="quoteClass" v-if="quoteObj.clientMsgID">
           <div class="quoteClassName"></div>
@@ -1607,10 +1607,12 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
   border-radius: 10px;
   display: flex;
   align-items: center;
-  // margin-top: 15px;
+  margin-top: 15px;
   padding-right: 20px;
   margin-bottom: 10px;
   justify-content: space-between;
+  position: absolute;
+  bottom: 0px;;
   // margin-bottom: 20px;
   // margin: 10px 0;
   .submit {

@@ -161,6 +161,7 @@ const addFriendSend = async () => {
     friendUserId: addfriendObj.value.userId,
     reqContent: greetWord.value,
     friendMarkName: notesWord.value,
+    requestSource:1,
   };
   const userAddFriendObj = await useAsyncData("userAddFriend", reData);
   if (userAddFriendObj.resultCode === "200") {
@@ -308,13 +309,14 @@ const handleInputBlur = (event) => {
              @click="inputMarkName = true"
             ><Edit
           /></el-icon>
-          <el-button
+          <!-- <el-button
             type="text"
             size="small"
             v-show="inputMarkName"
             @mousedown.prevent="updateFriendMarkName"
             >保存</el-button
-          >
+          > -->
+          <div class="updateBtn" @mousedown.prevent="updateFriendMarkName" v-show="inputMarkName">保存</div>
         </li>
         <li
           class="userinfo-list-bot"
@@ -470,10 +472,11 @@ const handleInputBlur = (event) => {
           height: 18px;
           font-size: 12px;
           color: #1a1a1a;
-          width: 70%;
+          width: 60%;
           height: 60%;
         }
         .userinfo-value {
+          width: 65%;
           font-size: 12px;
           color: #1a1a1a;
           overflow: hidden; /* 确保超出部分隐藏 */
@@ -533,6 +536,7 @@ const handleInputBlur = (event) => {
   }
   .userinfo-list-top {
     /* padding-bottom: 16px; */
+    margin-bottom: 10px;
   }
   .userinfo-list-bot {
     font-size: 10px;
@@ -552,5 +556,12 @@ const handleInputBlur = (event) => {
 }
 :deep(.el-input__inner){
   height: 100% !important;
+}
+.updateBtn{
+  color: #3d8af5;
+  cursor: pointer;
+  margin-left: 15px;
+  /* margin: 0 10px; */
+
 }
 </style>

@@ -186,6 +186,17 @@ const props = defineProps({
   }
 });
 
+// 添加处理文件名的函数
+const processFileName = (fileName, fileSuffix) => {
+  if (!fileName) return '';
+  // 如果文件名已经包含后缀，则直接返回文件名
+  if (fileName.toLowerCase().endsWith(`.${fileSuffix.toLowerCase()}`)) {
+    return fileName;
+  }
+  // 否则添加后缀
+  return `${fileName}.${fileSuffix}`;
+};
+
 // 处理文件点击事件
 const handleFileClick = () => {
   if (props.multiSelect) {
@@ -277,7 +288,7 @@ const pauseFile = (isUpload) => {
     window.api.pauseDownFile({
       ...props.chatItem,
       ...nowSession.value,
-      fileName: props.chatItem.fileName,
+      fileName: processFileName(props.chatItem.fileName, props.chatItem.fileSuffix),
       fileUrl: props.chatItem.fileURL,
     });
   }
@@ -300,14 +311,14 @@ const continueFile = (isUpload, num) => {
       window.api.startDownFile({
         ...props.chatItem,
         ...nowSession.value,
-        fileName: `${props.chatItem.fileName}.${props.chatItem.fileSuffix}`,
+        fileName: processFileName(props.chatItem.fileName, props.chatItem.fileSuffix),
         fileUrl: props.chatItem.fileURL,
       });
     } else {
       window.api.continueDownFile({
         ...props.chatItem,
         ...nowSession.value,
-        fileName: `${props.chatItem.fileName}.${props.chatItem.fileSuffix}`,
+        fileName: processFileName(props.chatItem.fileName, props.chatItem.fileSuffix),
         fileUrl: props.chatItem.fileURL,
       });
     }
@@ -323,7 +334,7 @@ const startFileSync = (item) => {
   window.api.startDownFile({
     ...item,
     ...nowSession.value,
-    fileName: `${item.fileName}.${item.fileSuffix}`,
+    fileName: processFileName(item.fileName, item.fileSuffix),
     fileUrl: item.fileURL,
   });
 };
@@ -333,7 +344,7 @@ const pauseFileSync = (item) => {
   window.api.pauseDownFile({
     ...item,
     ...nowSession.value,
-    fileName: `${item.fileName}.${item.fileSuffix}`,
+    fileName: processFileName(item.fileName, item.fileSuffix),
     fileUrl: item.fileURL,
   });
 };

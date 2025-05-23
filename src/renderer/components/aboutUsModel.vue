@@ -3,11 +3,12 @@
 import { onMounted, ref } from "vue";
 import { getState } from "@/store";
 const { ipcRenderer } = window.electron;
-import { ElMessage } from "element-plus";
+// import { ElMessage } from "element-plus";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 import UpdateNotification from "./UpdateNotification.vue";
 import { CHILD_VERSION } from "@/constants/config";
+import { createMessage } from "@/common/plugins/globalMessage";
 const chatStore = useChatStore();
 
 const props = defineProps({
@@ -65,7 +66,8 @@ const copyInfo = () => {
   navigator.clipboard
     .writeText(info)
     .then(() => {
-      ElMessage.success("复制成功");
+      createMessage("复制成功");
+      // ElMessage.success("复制成功");
       // 可以在这里添加用户反馈，比如弹出提示
     })
     .catch((err) => {
@@ -89,7 +91,8 @@ const checkUpdates = ()=>{
   }).then(res=>{
     if(res.resultCode ==200){
       if(!res.content.upgrade){
-        ElMessage.success('当前已是最新版本')
+        createMessage('当前已是最新版本')
+        // ElMessage.success('当前已是最新版本')
         return
       }
       chatStore.setVersionInfo({
@@ -97,7 +100,8 @@ const checkUpdates = ()=>{
         ...res.content
       })
     }else{
-      ElMessage.error(res.resultMsg)
+      createMessage(res.resultMsg)
+      // ElMessage.error(res.resultMsg)
     }
   })
 }
