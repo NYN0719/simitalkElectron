@@ -6,6 +6,7 @@ import {GroupResultUserInfo, GroupSearchResult, HistoryResult, SearchDetailsPara
 import {getDatabaseConnection} from "../SQLite/SQLiteUtils";
 import {store} from "../ele-store";
 import { useAsyncData } from "../http/index";
+import { MESSAGETYPE } from "../constant";
 
 export default function mainSearch(searchText) {
     searchFriends(searchText);
@@ -124,29 +125,37 @@ export async function searchChatHistory(searchText: string,windowSource='') {
     const result:HistoryResult[] = [];
 
     for(const friend of friendList) {
-        const sql = `SELECT COUNT(*) AS count FROM friend_msg_${friend.userId} WHERE msgContent LIKE '%${searchText}%';`
-        const sqlResult = await asyncSql(db, sql,'get');
-        if(sqlResult.count && sqlResult.count > 0) {
+        let sql = '';
+        if(friend.markName.indexOf(searchText) > -1) {
+            sql = `SELECT * FROM friend_msg_${friend.userId} WHERE senderID = ${friend.userId} OR LOWER(msgContent) LIKE '%${searchText.toLowerCase()}%';`
+        }else{
+            sql = `SELECT * FROM friend_msg_${friend.userId} WHERE LOWER(msgContent) LIKE '%${searchText.toLowerCase()}%';`
+        }
+        let sqlResult = await asyncSql(db, sql,'all');
+        sqlResult = sqlResult.filter(item=>filterMsgType(item,searchText));
+        if(sqlResult.length && sqlResult.length > 0) {
             result.push({
                 type: "friend",
                 avatar: friend.userHeadUrl,
                 id: friend.userId,
                 name: friend.markName,
-                count: sqlResult.count,
+                count: sqlResult.length,
             });
         }
+        
     }
 
     for(const group of groupList) {
-        const sql = `SELECT COUNT(*) AS count FROM groupChatTable_${group.id} WHERE msgContent LIKE '%${searchText}%';`
-        const sqlResult = await asyncSql(db, sql,'get');
-        if(sqlResult.count && sqlResult.count > 0) {
+        const sql = getGroupSearchSql(group.id,searchText);
+        let sqlResult = await asyncSql(db, sql,'all');
+        sqlResult = sqlResult.filter(item=>filterMsgType(item,searchText));
+        if(sqlResult.length > 0) {
             result.push({
                 type: "group",
                 avatar: group.groupHeadUrl,
                 id: group.id,
                 name: group.groupName,
-                count: sqlResult.count,
+                count: sqlResult.length,
             });
         }
     }
@@ -167,12 +176,20 @@ export async function searchChatDetails(data:SearchDetailsParams) {
         groupList:any[] = await initGroupList(),
         currentUser = store.get("state").userInfo;
     if(data.type === "group") {
-        sql = `SELECT * FROM groupChatTable_${data.id} WHERE LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%';`
+        sql = getGroupSearchSql(data.id,data.searchText);
     }else{
+        
         const friendList: any[] = await initFriendList();
-        sql = `SELECT * FROM friend_msg_${data.id} WHERE LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%';`
+        const friend = friendList.find(f=> f.userId === data.id);
+        if(friend.markName.indexOf(data.searchText) > -1) {
+            sql = `SELECT * FROM friend_msg_${data.id} WHERE senderID = ${data.id} OR LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%';`
+        }else{
+            sql = `SELECT * FROM friend_msg_${data.id} WHERE LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%';`
+        }
+        
     }
-    const localData = await asyncSql(db, sql,'all');
+    let localData = await asyncSql(db, sql,'all');
+    localData = localData.filter(item=>filterMsgType(item,data.searchText));
 
     let result = [],groupUserList:any[]=[];
     if(data.type === "group"){
@@ -218,6 +235,7 @@ function asyncSql(db,sql,method='run'):any {
     return new Promise((resolve, reject) => {
         db[method](sql,[],function(err, results) {
             if (err) {
+                console.log('sql error',sql);
                 reject(err);
             }else{
                 resolve(results);
@@ -240,4 +258,42 @@ async function getGroupUserList(groupId,userId){
         }
     }
     return groupUserList;
+}
+
+function getGroupSearchSql(groupId,searchText){
+    return `
+        SELECT DISTINCT gu.*, gc.*
+        FROM groupChatTable_${groupId} gc
+        INNER JOIN groupUserTable gu 
+        ON gc.senderId = gu.userId
+        WHERE gu.groupId = ${groupId} AND (LOWER(gc.msgContent) LIKE '%${searchText.toLowerCase()}%' OR LOWER(gu.userNick) like '%${searchText.toLowerCase()}%')
+        ORDER BY msgTime ASC
+    `;
+}
+
+/**
+ * 过滤消息类型
+ * @param chatItem 
+ * @param searchText 
+ * @returns 
+ */
+function filterMsgType(chatItem,searchText){
+    if(chatItem.userNick && chatItem.userNick.toLowerCase().indexOf(searchText.toLowerCase()) > -1){
+        return true;
+    }
+    if(chatItem.msgType === MESSAGETYPE.TEXT){
+        return true;
+    }
+    const obj = JSON.parse(chatItem.msgContent);
+    if(chatItem.msgType === MESSAGETYPE.FILE){
+        if(obj.fileName.toLowerCase().indexOf(searchText.toLowerCase()) > -1){
+            return true;
+        }
+    }
+    if(chatItem.msgType === MESSAGETYPE.QUOTE){
+        if(obj.text.toLowerCase().indexOf(searchText.toLowerCase()) > -1){
+            return true;
+        }
+    }
+    return false;
 }

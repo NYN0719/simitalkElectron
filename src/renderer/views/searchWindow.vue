@@ -126,7 +126,8 @@ watch(historyList, (newVal, oldVal) => {
     if(newVal.length){
         nextTick(() => {
             searchAndHighlight(searchText.value,document.getElementById("historyList"),(node)=>{
-                return node.parentNode && node.parentNode.classList.contains("msgTime")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
+                return node.classList.contains("msgTime")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
+                // return NodeFilter.FILTER_ACCEPT;
             });
         })
     }
@@ -207,9 +208,6 @@ function locate(item){
 
         & > span {white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 
-        :deep {
-            .blue {color: #3988FF;}
-        }
     }
 
     .historyList{
@@ -229,12 +227,13 @@ function locate(item){
                 display: flex;
                 &>div:nth-child(1){word-break: break-all; font-size: 15px; flex-grow: 1; }
                 .locate{color: #3988FF; cursor: pointer; font-size: 13px; width: 100px; flex-shrink: 0; text-align: right; visibility: hidden;}
-                :deep{mark{color: #3988FF; background-color: transparent;}}
+                
             }
             &:hover{
                 .locate{visibility: visible;}
             }
         }
+        :deep{mark{color: #3988FF; background-color: transparent;}}
     }
 }
 </style>

@@ -21,6 +21,7 @@
                 </template>
             </el-input>
             <div class="searchResults" v-if="resultVisible">
+                <template v-if="friendList.length > 0 || groupList.length > 0 || chatHistoryList.length > 0">
                 <dl>
                     <dt>联系人</dt>
                     <dd v-for="friend in (showMore.friend?friendList:friendList.slice(0,3))" :key="friend.userId" @click="changeCurrentSession(friend)">
@@ -55,8 +56,13 @@
                             <div class="includeInfo">{{history.count}}条相关聊天记录</div>
                         </div>
                     </dd>
-                    <div class="showMore" v-if="chatHistoryList.length>3">查看全部({{chatHistoryList.length}})</div>
+                    <div class="showMore" v-if="chatHistoryList.length>3" @click="showHistorySearchDetail()">查看全部({{chatHistoryList.length}})</div>
                 </dl>
+                </template>
+                <template v-else>
+                    <div class="noResult" v-if="searchText">暂无结果</div>
+                    <div class="noResult" v-else>请输入搜索内容</div>
+                </template>
             </div>
         </div>
 
@@ -70,7 +76,7 @@ import {debounce} from "@/common/utils";
 import {useChatStore} from "@/store/pinia";
 
 const inputRef = ref(null);
-const searchText = ref('zf');
+const searchText = ref('牛');
 const resultVisible = ref(true);
 const friendList = ref([]);
 const groupList = ref([]);
@@ -104,7 +110,7 @@ const search = debounce(() => {
     groupList.value=[];
 
     ipcRenderer.send("mainSearch", searchText.value);
-}, 1000)
+}, 500)
 
 
 
@@ -119,6 +125,7 @@ function clearInput(e) {
     inputRef.value?.blur();
     friendList.value = [];
     groupList.value = [];
+    chatHistoryList.value = [];
 }
 
 function getColorText(text,highLight) {
@@ -136,6 +143,7 @@ function changeCurrentSession(obj){
         sessionPic: obj.userHeadUrl || obj.groupHeadUrl,
         sessionName: obj.markName || obj.userNick || obj.groupName,
     });
+    clearInput();
 }
 
 function changeShowMore(type){
@@ -143,6 +151,12 @@ function changeShowMore(type){
 }
 
 function showHistorySearchDetail(history){
+    if(!history){
+        ipcRenderer.send("showHistorySearchDetail", {
+            searchText: searchText.value,
+        });
+        return;
+    }
     ipcRenderer.send("showHistorySearchDetail", {
         searchText: searchText.value,
         type: history.type,
@@ -230,6 +244,8 @@ function showHistorySearchDetail(history){
             color: #5B6B92;
             font-size: 13px;
         }
+
+        .noResult{color: #737373; font-size: 15px; text-align: center; }
     }
 }
 

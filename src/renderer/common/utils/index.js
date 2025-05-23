@@ -268,14 +268,19 @@ export function searchAndHighlight(searchText,container,filters) {
 
   // 搜索并高亮
   const regex = new RegExp(searchText, 'gi');
-  const walker = document.createTreeWalker(container || document.body, NodeFilter.SHOW_TEXT,filters);
+  const walker = document.createTreeWalker(
+    container || document.body, 
+    NodeFilter.SHOW_ELEMENT,
+    filters
+  );
   const nodes = [];
 
   let node;
   while ((node = walker.nextNode())) {
-    if (regex.test(node.nodeValue)) {
-      nodes.push(node);
-    }
+    const textNodes = Array.from(node.childNodes).filter(child => 
+      child.nodeType === Node.TEXT_NODE && regex.test(child.nodeValue)
+    );
+    nodes.push(...textNodes);
   }
 
   nodes.forEach(node => {
