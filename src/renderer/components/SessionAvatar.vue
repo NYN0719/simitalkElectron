@@ -37,9 +37,9 @@ onMounted(()=>{
 
 <style scoped>
 .session-avatar {
-  width: 100%;
-  height: 100%;
-  border-radius: 13px;
+  width: 39px;
+  height: 39px;
+  border-radius: 12px;
   overflow: hidden;
   background-color: #f0f2f5;
 }
