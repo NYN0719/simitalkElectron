@@ -181,7 +181,7 @@
 </template>
 <!-- 编辑个人资料 -->
 <script setup>
-import { ref, nextTick } from "vue";
+import { ref, nextTick, onMounted } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, setState } from "@/store";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -204,9 +204,8 @@ async function getUserInfo() {
 }
 getUserInfo();
 
-const baseUrl = getState('', 'apiIp') || import.meta.env.VITE_API_URL
+const baseUrl = ref('');
 
-const uploadUrl = `${baseUrl}/v1/user/uploadUserHead`;
 const emit = defineEmits(["update:modelValue", "getInfo"]);
 const cancelAddFriend = async () => {
   emit("update:editProfileShow", false);
@@ -426,6 +425,13 @@ const submit = async () => {
     cancelAddFriend();
   }
 };
+const uploadUrl = ref();
+
+onMounted(async() => {
+  const ip = await getState('apiIp') || import.meta.env.VITE_API_URL
+  baseUrl.value = ip
+  uploadUrl.value = `${baseUrl.value}/v1/user/uploadUserHead`;
+})
 </script>
 
 <style scoped lang="less">

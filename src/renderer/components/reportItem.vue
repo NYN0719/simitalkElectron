@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed ,onMounted} from "vue";
 import { useAsyncData, uploadFile } from "@/api";
 import { ElMessage } from "element-plus";
 import { getState } from "@/store";
@@ -79,8 +79,13 @@ const handlepreview = async (response) => {
     response.response.content.thumbnailList[0].fileThumbnailUrl;
   dialogVisible.value = true;
 };
-const baseUrl = getState('', 'apiIp') || import.meta.env.VITE_API_URL
-const uploadUrl = `${baseUrl}/v1/user/uploadImageFileBatch`;
+const baseUrl = ref('');
+const uploadUrl = ref('');
+onMounted(async() => {
+  const ip = await getState('apiIp') || import.meta.env.VITE_API_URL
+  baseUrl.value = ip
+  uploadUrl.value = `${baseUrl.value}/v1/user/uploadImageFileBatch`;
+})
 </script>
 <template>
   <div class="reportItem">
