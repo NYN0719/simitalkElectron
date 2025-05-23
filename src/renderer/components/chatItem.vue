@@ -594,6 +594,7 @@ const updateChatItemSelected = (item)=>{
         color: #333;
         padding: 6px 0 5px 0px;
         line-height: 16px;
+        user-select: text;
       }
       .chatItemClass {
         max-width: 60%;
