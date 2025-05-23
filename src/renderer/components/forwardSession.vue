@@ -40,7 +40,6 @@
           <div class="selectTitle">发送给</div>
           <div
             class="frientListArr"
-            style="min-height: 300px; max-height: 300px"
           >
             <div
               v-for="(data, i) in selectList"
@@ -561,7 +560,7 @@ onMounted(async () => {
 
 .content {
   display: flex;
-  // min-height: 350px;
+  height: 500px;
 }
 
 .contentFrientList {
@@ -569,6 +568,8 @@ onMounted(async () => {
   flex-grow: 0;
   flex-shrink: 0;
   padding-right: 24px;
+  display: flex;
+  flex-direction: column;
 }
 
 .contentFrientMsg {
@@ -636,10 +637,9 @@ onMounted(async () => {
 }
 
 .frientListArr {
-  height: 400px;
-  // max-height: 350px;
+  flex: 1;
   overflow-x: hidden;
-  overflow-y: scroll;
+  overflow-y: auto;
 }
 
 .selectFriient {
@@ -648,14 +648,17 @@ onMounted(async () => {
   overflow: hidden;
   padding: 0 24px;
   border-left: solid 1px #d6d6d6;
+  display: flex;
+  flex-direction: column;
 
   .selectTitle {
-    /* margin-bottom: 46px; */
     padding-bottom: 20px;
   }
 
-  .deleicon {
-    margin-left: auto;
+  .frientListArr {
+    height: 150px;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 }
 
@@ -718,13 +721,21 @@ onMounted(async () => {
 }
 
 .forward-msg-list {
-  max-height: 150px;
-  overflow-y: scroll;
+  max-height: 100px;
+  overflow-y: auto;
+  margin-bottom: 10px;
 }
-// 修改合并转发消息的宽度
+
+.messageInput {
+  // margin-top: 10px;
+  padding: 10px 0;
+  border-top: 1px solid #e7e7e7;
+}
+
 :deep(.forward-message) {
   padding: 10px;
   width: 220px;
+  // margin-bottom: 10px;
 }
 </style>
 <style>

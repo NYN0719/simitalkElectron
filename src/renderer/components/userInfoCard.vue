@@ -282,7 +282,7 @@ const handleInputBlur = (event) => {
           style="margin-top: 10px;border-bottom: none;"
           @mouseenter="showEditIcon = true"
           @mouseleave="showEditIcon = false"
-          v-if="userInfoCardObj.userInfo.isFriend"
+          v-if="userInfoCardObj.userInfo.isFriend && !userInfoCardObj.userInfo.isMe"
         >
           <p class="userinfo-title">备注</p>
           <el-input
