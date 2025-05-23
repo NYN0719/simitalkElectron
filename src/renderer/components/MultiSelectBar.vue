@@ -180,7 +180,6 @@ const deleteMessages = () => {
     flex-direction: column;
     justify-content: center;
     position: relative;
-    z-index: 1000;
     padding: 10px 15px;
     box-sizing: border-box;
     height: 100%;
