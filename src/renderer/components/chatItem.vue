@@ -372,12 +372,10 @@ const updateChatItemSelected = (item)=>{
               v-if="chatItem.msgBelong !== 0 && nowSession.thirdType == 1"
             >
               <span
-                v-if="false && nowSession.thirdType == 1 && chatItem.userName"
+                v-if="nowSession.thirdType == 1 && chatItem.userName"
                 class="userCid"
                 :style="{
-                  width: 90,
-                  padding: 0,
-                  display: 'inline-block',
+                 
                   color:
                     chatItem.isDeputyGroupMaster == 1
                       ? '#07C160'
@@ -592,10 +590,10 @@ const updateChatItemSelected = (item)=>{
       justify-content: flex-start;
 
       .content-nick {
-        font-size: 14px;
-        color: #aaa;
-        padding: 6px 0 5px 4px;
-        height: 14px;
+        font-size: 13px;
+        color: #333;
+        padding: 6px 0 5px 0px;
+        line-height: 16px;
       }
       .chatItemClass {
         max-width: 60%;
@@ -640,9 +638,11 @@ const updateChatItemSelected = (item)=>{
     }
   }
   .userCid {
-    padding: 5px 8px;
-    background: #ededed;
+    padding: 2px 6px;
+    background: #dddddd;
     border-radius: 3px;
+    font-size: 12px;
+    display: inline-block;
   }
   .el-message-box {
     max-height: 600px !important;
