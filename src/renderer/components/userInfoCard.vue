@@ -10,6 +10,7 @@ import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import useNowSession from "@/hook/useNowSeesion";
 const { getNowSessionItem } = useNowSession();
 import { createMessage } from "@/common/plugins/globalMessage";
+import { getFriendListAndGroupList } from "@/common/utils/init";
 
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 const chatStore = useChatStore();
@@ -77,6 +78,36 @@ const updateFriendMarkName = async () => {
   };
   const userFiendListObj = await useAsyncData("userFiendList", fiendListReData);
   setState(userFiendListObj.content.data, "fiendList");
+  getFriendListAndGroupList();
+
+  // 如果是群聊中修改备注，需要更新群组用户信息
+  if (chatStore.nowSession.thirdType === 1) {
+    // 更新群组用户表中的信息
+    ipcRenderer.send('setOrUpdateGroupUser', {
+      groupId: chatStore.nowSession.thirdID,
+      userId: userInfoCardObj.value.userInfo.userId,
+      userHeadUrl: userInfoCardObj.value.userInfo.userHeadUrl,
+      userMarkName: markName,
+      userNick: userInfoCardObj.value.userInfo.userNick,
+      userName: userInfoCardObj.value.userInfo.userName,
+      isDeputyGroupMaster: userInfoCardObj.value.userInfo.isDeputyGroupMaster,
+      isGroupMaster: userInfoCardObj.value.userInfo.isGroupMaster
+    });
+    // 更新当前聊天列表中的用户信息
+    const groupUserList = [{
+      userId: userInfoCardObj.value.userInfo.userId,
+      userHeadUrl: userInfoCardObj.value.userInfo.userHeadUrl,
+      userNick: userInfoCardObj.value.userInfo.userNick,
+      userMarkName: markName,
+      userName: userInfoCardObj.value.userInfo.userName,
+      isDeputyGroupMaster: userInfoCardObj.value.userInfo.isDeputyGroupMaster,
+      isGroupMaster: userInfoCardObj.value.userInfo.isGroupMaster
+    }];
+    ipcRenderer.send("updateGroupUserInfo", {
+      thirdID: chatStore.nowSession.thirdID,
+      groupUserList
+    });
+  }
 };
 const sendMsg = async (chartType, item) => {
   const thirdID = item.userId;

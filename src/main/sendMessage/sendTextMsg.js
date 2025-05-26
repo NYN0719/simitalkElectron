@@ -297,7 +297,7 @@ function getTextMsg(data) {
     // 群聊
     socketMsg.groupId = data.targetID;
   }
-  console.log("----getTextMsg----", socketMsg);
+  // console.log("----getTextMsg----", socketMsg);
   return socketMsg;
 }
 

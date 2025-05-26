@@ -52,6 +52,7 @@ const reEdit = (withdrawText) => {
 };
 
 const showCard = async (event, id, objInfo) => {
+  console.log(objInfo,'12312');
   const userInfo = await getUserInfo();
   if(userInfo.id == id) return;
   chatStore.setUserInfoCard({
@@ -74,10 +75,11 @@ const showCard = async (event, id, objInfo) => {
         userInfo: {
           isFriend: true,
           isMe: false,
+          isDeputyGroupMaster:objInfo.isDeputyGroupMaster,
+          isGroupMaster:objInfo.isGroupMaster,
           ...friend
         },
       };
-
       chatStore.setUserInfoCard(userInfoCardObj);
   }
 
@@ -292,11 +294,11 @@ const updateChatItemSelected = (item)=>{
       </p>
     </div>
     <div
-      v-if="chatItem.msgType === MESSAGE_TYPE.GROUPANNOUNCEMENT"
+      v-if="chatItem.msgType === MESSAGE_TYPE.CHANGEDGROUPNAME"
       class="chat-item-revoke"
     >
       <!-- 修改群名称消息 -->
-      <p>{{ chatItem.msgContent }}</p>
+      <p>{{ (chatItem.msgContent) }}</p>
     </div>
     <div
       v-else-if="
