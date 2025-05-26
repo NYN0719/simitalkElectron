@@ -675,65 +675,32 @@ const handleClose = () => {
 };
 const changFileValue = ref({});
 const editorRef = ref(null);
-const handleDrop = async (event) => {
-  const files = event.dataTransfer.files;
-  if (files.length > 9) {
-    return ElMessage({
-      type: "error",
-      message: `一次最多发送9个文件`,
-    });
-  }
-
-  if (files.length > 0) {
-    // 创建一个数组来存储所有文件信息
-    changFileValue.value = [];
-
-    // 循环处理每个文件
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-
-      if (file.size > 2000 * 1024 * 1024) {
-        ElMessage({
-          type: "error",
-          message: `文件 ${file.name} 大于2GB，已跳过`,
-        });
-        continue; // 跳过这个文件，继续处理下一个
-      }
-
-      // 检查文件路径是否存在
-      if (!file.path) {
-        ElMessage({
-          type: "error",
-          message: `无法获取文件 ${file.name} 的路径，已跳过`,
-        });
-        continue; // 跳过这个文件，继续处理下一个
-      }
-
-      try {
-        // copyFileToDownloads 调用
-        const data = await window.api.copyFileToDownloads(file.path);
-        // 添加文件信息到数组
-        changFileValue.value.push({
-          name: file.name,
-          path: data.filePath,
-          size: file.size,
-          type: file.type,
-          lastModified: file.lastModified,
-        });
-      } catch (error) {
-        console.error(`处理文件 ${file.name} 时出错:`, error);
-        ElMessage({
-          type: "error",
-          message: `处理文件 ${file.name} 时出错`,
-        });
-      }
+const handleDrop = (e) => {
+  // 检查是否有文件被拖拽
+  if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+    // 处理文件拖拽
+    const files = Array.from(e.dataTransfer.files);
+    if (files.length > 9) {
+      ElMessage.error("一次最多只能发送9个文件");
+      return;
     }
-
-    // 设置文件并显示弹出层
-    // if (changFileValue.length > 0) {
-    //   changFileValue.value = fileInfoArray;
-    // }
+    // 全量文件大小校验
+    const hasOversizeFile = files.some(file => file.size > 2000 * 1024 * 1024);
+    if (hasOversizeFile) {
+      ElMessage.error("所选文件中包含超过2GB的文件，请重新选择！");
+      return;
+    }
+    // 处理文件上传
+    const fileInfos = files.map(file => ({
+      name: file.name,
+      size: file.size,
+      path: file.path,
+      sizeInM: file.size / (1024 * 1024),
+      data: file
+    }));
+    changFileValue.value = fileInfos;
   }
+  // 忽略其他类型的拖拽（如头像拖拽）
 };
 const clearUnderNum = () => {
   // 清除未读数
@@ -898,6 +865,7 @@ const handleUserHeadClick = (event,user)=>{
         </div>
         <editor
           v-if="!chatStore.multiSelect"
+          @dragover.prevent
           @drop.prevent="handleDrop"
           :groupDetail="groupDetail"
           :changFileValue="changFileValue"
