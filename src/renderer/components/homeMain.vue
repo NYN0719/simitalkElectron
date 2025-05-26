@@ -765,6 +765,19 @@ const handleUserHeadClick = (event,user)=>{
     showCard(event, user.userId);
     api.downloadAvatar(`user-${user.userId}`,user.userHeadUrl);
 }
+
+// 添加对用户信息卡修改备注的监听
+watch(() => chatStore.userInfoCard, (newVal) => {
+  if (newVal && newVal.userInfo && moredrawerObj.value.userList) {
+    // 更新 moredrawerObj 中的用户信息
+    const updatedUser = moredrawerObj.value.userList.find(
+      user => user.userId === newVal.userInfo.userId
+    );
+    if (updatedUser) {
+      updatedUser.userMarkName = newVal.userInfo.markName;
+    }
+  }
+}, { deep: true });
 </script>
 <template>
   <div class="homemain" >
