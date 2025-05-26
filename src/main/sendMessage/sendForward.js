@@ -132,6 +132,7 @@ async function sendMergedForward(data) {
     }
     return target;
   });
+  let msgTime = Date.now();
   userList.forEach((item) => {
     const socketMsg = {
       objectType: "1",
@@ -139,7 +140,7 @@ async function sendMergedForward(data) {
       chartType: item.chartType,
       sendUserId: userInfo.id,
       clientTableId: item.targetID,
-      msgTime: Date.now(),
+      msgTime: msgTime,
       userBody: {
         userId: userInfo.id,
         userCode: userInfo.countryCode,
@@ -162,7 +163,7 @@ async function sendMergedForward(data) {
       // 群聊
       socketMsg.groupId = item.targetID;
     }
-    console.log("socketMsg", socketMsg);
+    // console.log("socketMsg", socketMsg);
     sendMsg(socketMsg);
     // 接受消息，和发送一样处理
     handleChatMessage(socketMsg);
