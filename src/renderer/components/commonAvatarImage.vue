@@ -55,7 +55,6 @@ watch(()=>[props.url,props.name],()=>{
 
 watch(store.updateAvatarList,(newVal, oldVal) => {
     if(newVal.has(props.name)){
-        imageSrc.value = './assets/images/mrPoto.png';
         getAvatarUrl(true);
     }
 })
