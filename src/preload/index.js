@@ -92,6 +92,7 @@ const api = {
     return path.join(userDataPath, 'avatars',`${name}.jpg`);
   },
   downloadAvatar(name,url){
+    if(!name || !url) return;
     ipcRenderer.send('downloadUserAvatar',{url,name});
   }
 }
