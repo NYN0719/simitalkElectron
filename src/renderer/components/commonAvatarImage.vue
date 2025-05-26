@@ -31,11 +31,7 @@ const store = useChatStore();
 function getAvatarUrl(isRefresh) {
     const path = api.getAvatarPath(props.name, props.url);
     if (path) {
-        let src = `file://${path}`;
-        if(isRefresh || props.noCache){
-            src = `${src}?t=${Date.now()}`;
-        }
-        imageSrc.value = src;
+        imageSrc.value = `file://${path}?t=${Date.now()}`;
     }
 }
 
