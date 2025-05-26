@@ -950,7 +950,7 @@ const handleUserHeadClick = (event,user)=>{
             <!-- thirdType 好友类型  0单聊   1群聊 -->
             <!-- v-if="moredrawerObj.isGroupMaster || !moredrawerObj.groupUserReport || nowSession.thirdType === 0" -->
             <li class="add" v-if="nowSession.thirdType == 0">
-              <img :src="nowSession.sessionPic" alt="" />
+              <CommonAvatarImage :url="nowSession.sessionPic" :name="`user-${nowSession.thirdID}`" alt="" />
               <span>{{ nowSession.sessionName }}</span>
             </li>
             <li class="add" @click="addFriendClcik(nowSession.thirdType, 0)">

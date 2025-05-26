@@ -222,6 +222,7 @@ async function identifyMessageType(item, isHistory) {
       break
     case MESSAGETYPE.ADDGROUP:
       callback(item, isHistory)
+      await handleGroupManagerChange(item);
       break
     case MESSAGETYPE.CARD:
       //名片

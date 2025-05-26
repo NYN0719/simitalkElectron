@@ -23,9 +23,10 @@
                     @change="checkChange(data, i)"
                   >
                     <div class="header-box">
-                      <el-image
+                      <CommonAvatarImage
                         class="header"
-                        :src="data.userHeadUrl || data.groupHeadUrl"
+                        :url="data.userHeadUrl || data.groupHeadUrl"
+                        :name="data.userHeadUrl?`user-${data.userId}`:`group-${data.id}`"
                         style="width: 100%;height: 100%;"
                       />
                     </div>
@@ -195,6 +196,7 @@ const { getImageBase64 } = window.api;
 import useNowSession from "@/hook/useNowSeesion";
 const { nowSession } = useNowSession();
 import ChatItemForward from "@/components/chatItems/chatItemForward.vue";
+import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 
 const searkey = ref(""); // 搜索
 const selectList = ref([]); // 选中的好友列表
