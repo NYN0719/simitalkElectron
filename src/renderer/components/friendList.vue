@@ -582,7 +582,7 @@ function addFriendClick() {
     height: 100%;
     background-color: #e0e0e0;
     cursor:
-      url("../assets/images/svg/cursor-top-right.svg") 16 16,
+      url("../assets/images/svg/cursor-left-right.svg") 16 16,
       move;
   }
   .friend-detail {
