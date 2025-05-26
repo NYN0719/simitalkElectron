@@ -160,7 +160,7 @@ let oldSessionArr = []
 async function notifyRendererSession() {
   let sessionArr = []
   try {
-    if(new Date().getTime() - lastNotifyTime < 10){
+    if(new Date().getTime() - lastNotifyTime < 3000){
       sessionArr = await getSessionAllFromTable()
       // 以sessionArr构建Map，方便查找
       const sessionMap = new Map(sessionArr.map(item => [item.thirdID, item]))
