@@ -52,6 +52,7 @@ const reEdit = (withdrawText) => {
 };
 
 const showCard = async (event, id, objInfo) => {
+  console.log(objInfo,'12312');
   const userInfo = await getUserInfo();
   if(userInfo.id == id) return;
   chatStore.setUserInfoCard({
@@ -73,10 +74,11 @@ const showCard = async (event, id, objInfo) => {
         userInfo: {
           isFriend: true,
           isMe: false,
+          isDeputyGroupMaster:objInfo.isDeputyGroupMaster,
+          isGroupMaster:objInfo.isGroupMaster,
           ...friend
         },
       };
-
       chatStore.setUserInfoCard(userInfoCardObj);
       return;
   }
