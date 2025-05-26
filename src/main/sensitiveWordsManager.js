@@ -366,7 +366,7 @@ class SensitiveWordsManager {
         threshold: match.threshold,
       }];
       
-      console.log("matches", matches);
+      // console.log("matches", matches);
       // 根据敏感词类型id，获取敏感词配置
       const warningWordConfig = store.get("state.warningWordConfig");
       let warningText = "";

@@ -4,6 +4,7 @@
         @error="handleImageError"
         class="avatar-image"
         alt=""
+        draggable="false"
     />
 </template>
 
