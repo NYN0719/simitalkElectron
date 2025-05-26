@@ -255,6 +255,8 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
           msgData.userNick = friend.userNick;
           msgData.nickName = friend.markName;
           msgData.userName = friend.userName;
+          msgData.isDeputyGroupMaster = false;
+          msgData.isGroupMaster = false;
         } else {
           //如果没有找到用户信息
           const result = await useAsyncData("userUserInfo", {
