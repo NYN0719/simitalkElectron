@@ -4,7 +4,6 @@
       act: nowSession.thirdID === item.thirdID,
       act1: item.isTop === 1,
     }"
-    :key="item.ID"
     v-show="item.sessionPic"
     @click="selectSession(item,type)"
     @contextmenu="showSessionMenu($event, item)"
