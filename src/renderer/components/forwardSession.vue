@@ -434,7 +434,6 @@ const submitForwardOneByOne = async () => {
     });
   }
   //发送消息
-  console.log("发送消息");
   messageManager.sendMessage(sendForwardMessage);
   cancle();
   chatStore.setMultiSelect(false);
@@ -445,16 +444,17 @@ const submitForwardOneByOne = async () => {
 };
 
 const submitForwardMerged = async () => {
-  console.log("props.forwardMsgList", props.forwardMsgList);
   const messageManager = new MessageManager();
   const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
   const messageList = props.forwardMsgList.sort(
     (a, b) => a.msgTime - b.msgTime
   );
+  const newTime = Date.now();
   messageList.forEach((item) => {
     const { msgType } = item;
     const data = {
       ...item,
+      msgTime: newTime,
     };
 
     if (msgType === 25) {

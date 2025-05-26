@@ -135,9 +135,9 @@ export async function getSessionsByThirIds(thirdIDs) {
  * @returns {Object} - 返回一个对象，code为状态码
  * @returns {Object} - 返回一个对象，content为会话数据
  */
-export async function getSessionAllFromTable() {
+export async function getSessionAllFromTable(filed = 'show') {
   //获取到所有会话
-  let content = await selectTable(createTableName(), "sessionTime", "DESC");
+  let content = await selectTable(createTableName(), filed, "DESC");
   content = content.filter(item => (item.thirdID !== null && item.sessionPic != ''));
 
   // 只能用循环遍历不然会提前返回

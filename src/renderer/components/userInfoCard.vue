@@ -239,9 +239,11 @@ const handleInputBlur = (event) => {
         <div class="userinfo-list-top">
           <li>
             <CommonAvatarImage
+              v-if="userInfoCardObj.userInfo.userHeadUrl"
               class="img-info-header"
               :url="userInfoCardObj.userInfo.userHeadUrl"
               :name="`user-${userInfoCardObj.userInfo.userId}`"
+              :noCache="true"
             />
             <div class="userinfo-box">
               <p class="userinfo-markName">

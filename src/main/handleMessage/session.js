@@ -6,7 +6,7 @@ import { updateUnreadCount } from '../index'
 const userId = store.get(`state.userInfo.id`)
 import { createGroupChatTable } from '../SQLite/groupChatSQLiteManager'
 import {MESSAGETYPE} from "../constant";
-
+import { debounce } from '../utils/index'
 // @/common/utils/init
 
 /**
@@ -50,7 +50,7 @@ async function setSession(item, length) {
       sessionObj.unreadNum--
     }
 
-    sessionObj.sessionTime = newItem.msgTime || arguments[1] || new Date().getTime()
+    // sessionObj.sessionTime = newItem.msgTime || arguments[1] || new Date().getTime()
     // 将更新后的会话对象写回会话表
     await updateSessionToTable(sessionObj)
     await notifyRendererSession()
@@ -132,7 +132,7 @@ async function setSession(item, length) {
       isTop,
       disturbSetting,
       sessionContent: '',
-      sessionTime: newItem.msgTime || arguments[1] || new Date().getTime(),
+      // sessionTime: newItem.msgTime || arguments[1] || new Date().getTime(),
       unreadNum: isAddUnreadNum ? addLength : 0,
       show: 0
     }
@@ -155,19 +155,37 @@ async function setSession(item, length) {
 /*
 * 重新所有渲染会话
 */
+let lastNotifyTime = 0
 async function notifyRendererSession() {
+  let sessionArr = []
   try {
-    const sessionArr = await getSessionAllFromTable()
-    notifyRenderer('notifyRendererSession', sessionArr)
+    if(new Date().getTime() - lastNotifyTime < 10){
+      // console.log('不排序')
+      sessionArr = await getSessionAllFromTable()
+      notifyRenderer('notifyRendererSession', sessionArr)
+      // 加个防抖
+      debounceNotifyRendererSession()
+    }else{
+      // console.log('排序')
+      sessionArr = await getSessionAllFromTable('sessionTime')
+      notifyRenderer('notifyRendererSession', sessionArr)
+    }
+    lastNotifyTime = new Date().getTime()
     // 更新未读消息总数
-     // 过滤掉disturbSetting为'1'的会话项
-     const filteredSessionArr = sessionArr.filter(session => session.disturbSetting !== '1')
+    // 过滤掉disturbSetting为'1'的会话项
+    const filteredSessionArr = sessionArr.filter(session => session.disturbSetting !== '1')
     const totalUnread = filteredSessionArr.reduce((sum, session) => sum + (session.unreadNum || 0), 0)
     updateUnreadCount(totalUnread)
   } catch (error) {
     console.error('notifyRendererSession getSessionAllFromTable error', error)
   }
 }
+
+const debounceNotifyRendererSession = debounce(async()=>{
+  // console.log('防抖')
+  const sessionArr = await getSessionAllFromTable('sessionTime')
+  notifyRenderer('notifyRendererSession', sessionArr)
+}, 300)
 
 async function updateSessionToTableAndNotifyRenderer(data) {
   try {
@@ -178,4 +196,5 @@ async function updateSessionToTableAndNotifyRenderer(data) {
   }
 }
 
+// 
 export { setSession, notifyRendererSession, updateSessionToTableAndNotifyRenderer }
