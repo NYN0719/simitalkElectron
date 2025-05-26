@@ -45,6 +45,9 @@ async function setSession(item, length) {
     sessionObj.sessionContent = await getSessionContent(newItem, sessionObj)
     if (newItem.messageType === 15) {
       sessionObj.sessionName = newItem.messageBody.groupName
+    }else if(newItem.messageType === 9&&sessionObj.unreadNum > 0){
+      // 撤回消息，未读数减一
+      sessionObj.unreadNum--
     }
 
     sessionObj.sessionTime = newItem.msgTime || arguments[1] || new Date().getTime()
