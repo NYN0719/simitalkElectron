@@ -31,7 +31,7 @@
                 </li>
             </ul>
             <div class="historyList" >
-                <div class="topInfo">
+                <div v-if="selected && selected.id" class="topInfo">
                     <div>{{ historyList.length }}条与{{searchText}}相关的聊天记录</div>
                     <div @click="changeSession">进入聊天 <el-icon><ArrowRight /></el-icon></div>
                 </div>

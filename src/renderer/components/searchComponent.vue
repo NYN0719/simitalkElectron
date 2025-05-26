@@ -151,10 +151,12 @@ function changeShowMore(type){
 }
 
 function showHistorySearchDetail(history){
+    
     if(!history){
         ipcRenderer.send("showHistorySearchDetail", {
             searchText: searchText.value,
         });
+        clearInput();
         return;
     }
     ipcRenderer.send("showHistorySearchDetail", {
@@ -164,6 +166,7 @@ function showHistorySearchDetail(history){
         avatar: history.avatar,
         name: history.name,
     });
+    clearInput();
 }
 
 </script>
@@ -243,6 +246,7 @@ function showHistorySearchDetail(history){
         .showMore{
             color: #5B6B92;
             font-size: 13px;
+            cursor: pointer;
         }
 
         .noResult{color: #737373; font-size: 15px; text-align: center; }
