@@ -14,6 +14,7 @@ const friendList = ref([]); // 好友列表
 const loading = ref(false);
 import { getFriendListAndGroupList } from "@/common/utils/init";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
+import {getGroupInfoAll} from "@/common/utils/groupUserManage";
 // 获取好友列表
 const initFriendList = async () => {
   const fiendListObj = await getState("fiendList");
@@ -206,8 +207,11 @@ const submit = async () => {
             type: "success",
           });
         }
+        const groupData = await getGroupInfoAll({userId: userInfo.id,groupId: props.nowSession.thirdID});
+        window.electron.ipcRenderer.send('getGroupUserAllResult', groupData)
         loading.value = false;
-      } catch {
+      } catch(e) {
+        console.log(e);
         loading.value = false;
       }
     } else {
