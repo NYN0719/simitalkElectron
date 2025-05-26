@@ -107,39 +107,11 @@ function formDataToJson(formData) {
 }
 
 function formatTimestamp(timestamp) {
-  const now = new Date();
-  const targetDate = new Date(timestamp);
-  const diff = now - targetDate;
-  const oneMinute = 60 * 1000;
-  const oneHour = oneMinute * 60;
-  const oneDay = oneHour * 24;
-
-  if (diff < oneMinute) {
-    return '刚刚';
-  } else if (diff < oneHour) {
-    const minutes = Math.floor(diff / oneMinute);
-    return `${minutes} 分钟前`;
-  } else if (diff < oneDay && targetDate.getDate() === now.getDate()) {
-    const hours = Math.floor(diff / oneHour);
-    return `${hours} 小时前`;
-  } else if (diff < oneDay * 2 && targetDate.getDate() === now.getDate() - 1) {
-    return '昨天';
-  } else {
-    const year = targetDate.getFullYear();
-    const month = targetDate.getMonth() + 1;
-    const day = targetDate.getDate();
-    return `${year}-${month}-${day}`;
-  }
-}
-
-function chatFormatTimestamp(timestamp) {
   const date = new Date(timestamp);
   const now = new Date();
 
   // Helper functions
   const padZero = (num) => (num < 10 ? '0' : '') + num;
-
-  // 时:分
   const getTime = (date) => `${padZero(date.getHours())}:${padZero(date.getMinutes())}`;
 
   // 判断是否为昨天
@@ -158,15 +130,91 @@ function chatFormatTimestamp(timestamp) {
       date.getFullYear() === now.getFullYear();
   };
 
+  // 判断是否在本周内
+  const isThisWeek = (date, now) => {
+    const weekStart = new Date(now);
+    weekStart.setDate(now.getDate() - now.getDay());
+    weekStart.setHours(0, 0, 0, 0);
+    return date >= weekStart;
+  };
+
+  // 判断是否在今年
+  const isThisYear = (date, now) => {
+    return date.getFullYear() === now.getFullYear();
+  };
+
+  // 获取星期几
+  const getWeekDay = (date) => {
+    const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+    return `星期${weekDays[date.getDay()]}`;
+  };
+
+  if (isToday(date, now)) {
+    return getTime(date);
+  } else if (isYesterday(date, now)) {
+    return '昨天';
+  } else if (isThisWeek(date, now)) {
+    return getWeekDay(date);
+  } else if (isThisYear(date, now)) {
+    return `${date.getMonth() + 1}-${date.getDate()}`;
+  } else {
+    return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+  }
+}
+
+function chatFormatTimestamp(timestamp) {
+  const date = new Date(timestamp);
+  const now = new Date();
+
+  // Helper functions
+  const padZero = (num) => (num < 10 ? '0' : '') + num;
+  const getTime = (date) => `${padZero(date.getHours())}:${padZero(date.getMinutes())}`;
+
+  // 判断是否为昨天
+  const isYesterday = (date, now) => {
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    return date.getDate() === yesterday.getDate() &&
+      date.getMonth() === yesterday.getMonth() &&
+      date.getFullYear() === yesterday.getFullYear();
+  };
+
+  // 判断是否为今天
+  const isToday = (date, now) => {
+    return date.getDate() === now.getDate() &&
+      date.getMonth() === now.getMonth() &&
+      date.getFullYear() === now.getFullYear();
+  };
+
+  // 判断是否在本周内
+  const isThisWeek = (date, now) => {
+    const weekStart = new Date(now);
+    weekStart.setDate(now.getDate() - now.getDay());
+    weekStart.setHours(0, 0, 0, 0);
+    return date >= weekStart;
+  };
+
+  // 判断是否在今年
+  const isThisYear = (date, now) => {
+    return date.getFullYear() === now.getFullYear();
+  };
+
+  // 获取星期几
+  const getWeekDay = (date) => {
+    const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+    return `星期${weekDays[date.getDay()]}`;
+  };
+
   if (isToday(date, now)) {
     return getTime(date);
   } else if (isYesterday(date, now)) {
     return `昨天 ${getTime(date)}`;
+  } else if (isThisWeek(date, now)) {
+    return `${getWeekDay(date)} ${getTime(date)}`;
+  } else if (isThisYear(date, now)) {
+    return `${date.getMonth() + 1}-${date.getDate()} ${getTime(date)}`;
   } else {
-    const year = date.getFullYear();
-    const month = padZero(date.getMonth() + 1); // 月份从0开始，需要+1
-    const day = padZero(date.getDate());
-    return `${year}年${month}月${day}日 ${getTime(date)}`;
+    return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()} ${getTime(date)}`;
   }
 }
 

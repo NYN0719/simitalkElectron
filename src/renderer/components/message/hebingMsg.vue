@@ -21,7 +21,7 @@
             <div class="user-name">
               {{ msg.user.userNick || ''  }} 
             </div>
-            <div class="user-time">{{ formatTimestamp(msg.createdAt) }}</div>
+            <div class="user-time">{{ chatFormatTimestamp(msg.createdAt) }}</div>
           </div>
           <div
             class="message-header-right_bot"
@@ -68,7 +68,7 @@ import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { useChatStore } from "@/store/pinia";
 const dialogVisible = ref(true);
 const chatStore = useChatStore();
-import { formatTimestamp } from "@/common/utils";
+import { chatFormatTimestamp } from "@/common/utils";
 import textHebingMsg from "@/components/message/textHebingMsg.vue";
 import videoHebingMsg from "@/components/message/videoHebingMsg.vue";
 import imgHebingMsg from "@/components/message/imgHebingMsg.vue";
