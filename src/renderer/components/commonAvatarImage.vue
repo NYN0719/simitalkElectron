@@ -21,7 +21,8 @@ const props = defineProps({
     url:{
         type: String,
         required: true
-    }
+    },
+    noCache: boolean
 });
 
 const imageSrc = ref('../assets/images/mrPoto.png');
@@ -31,7 +32,7 @@ function getAvatarUrl(isRefresh) {
     const path = api.getAvatarPath(props.name, props.url);
     if (path) {
         let src = `file://${path}`;
-        if(isRefresh){
+        if(isRefresh || props.noCache){
             src = `${src}?t=${Date.now()}`;
         }
         imageSrc.value = src;
