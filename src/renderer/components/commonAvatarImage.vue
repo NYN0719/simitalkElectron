@@ -27,10 +27,14 @@ const props = defineProps({
 const imageSrc = ref('../assets/images/mrPoto.png');
 const store = useChatStore();
 
-function getAvatarUrl() {
+function getAvatarUrl(isRefresh) {
     const path = api.getAvatarPath(props.name, props.url);
     if (path) {
-        imageSrc.value = `file://${path}?t=${Date.now()}`
+        let src = `file://${path}`;
+        if(isRefresh){
+            src = `${src}?t=${Date.now()}`;
+        }
+        imageSrc.value = src;
     }
 }
 
@@ -39,15 +43,19 @@ const handleImageError = () => {
     imageSrc.value = `../assets/images/mrPoto.png`
 };
 
+onMounted(() => {
+    getAvatarUrl(false);
+});
+
 watch(()=>[props.url,props.name],()=>{
     if(!props.url || !props.name) return;
-    getAvatarUrl();
-},{immediate:true})
+    getAvatarUrl(true);
+})
 
 watch(store.updateAvatarList,(newVal, oldVal) => {
     if(newVal.has(props.name)){
         imageSrc.value = './assets/images/mrPoto.png';
-        getAvatarUrl();
+        getAvatarUrl(true);
     }
 })
 

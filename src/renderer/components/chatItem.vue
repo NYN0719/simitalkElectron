@@ -65,6 +65,7 @@ const showCard = async (event, id, objInfo) => {
     friendListObj
       .flatMap((friend) => friend.data)
       .find((item) => item.userId === id) || null;
+
   if(friend){
       const userInfoCardObj = {
         show: true,
@@ -78,8 +79,8 @@ const showCard = async (event, id, objInfo) => {
       };
 
       chatStore.setUserInfoCard(userInfoCardObj);
-      return;
   }
+
 
   let userUserInfoObj = await useAsyncData("userUserInfo", {userId: id});
   if (userUserInfoObj.resultCode === "200") {
@@ -96,11 +97,11 @@ const showCard = async (event, id, objInfo) => {
       };
       chatStore.setUserInfoCard(userInfoCardObj);
   }
+  api.downloadAvatar(`user-${id}`,userUserInfoObj.content.data.userHeadUrl)
 };
 // 左键点击事件
 const startLongPress = async (event, item, objInfo) => {
   showCard(event, item, objInfo);
-  api.downloadAvatar(`user-${objInfo.senderID}`,objInfo.avatar)
 };
 // 右键点击事件
 const stopRightLongPress = async (event, friendId, objInfo) => {
