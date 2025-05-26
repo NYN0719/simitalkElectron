@@ -42,7 +42,6 @@ const toggleMarkNameInput = async (event) => {
   inputMarkName.value = true;
 };
 const updateFriendMarkName = async () => {
-  console.log('我进来了')
   const markName = userInfoCardObj.value.userInfo.markName;
   const charLength = calculateCharLength(markName);
   if (charLength > 20) {
@@ -300,7 +299,7 @@ const handleInputBlur = (event) => {
             <span v-if="userInfoCardObj.userInfo.markName">{{
               userInfoCardObj.userInfo.markName
             }}</span>
-            <span class="mark" v-else>暂无</span>
+            <span class="mark" v-else>{{ userInfoCardObj.userInfo.userNick }}</span>
           </p>
           <el-icon
             size="16"
