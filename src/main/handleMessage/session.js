@@ -156,18 +156,39 @@ async function setSession(item, length) {
 * 重新所有渲染会话
 */
 let lastNotifyTime = 0
+let oldSessionArr = []
 async function notifyRendererSession() {
   let sessionArr = []
   try {
     if(new Date().getTime() - lastNotifyTime < 10){
-      // console.log('不排序')
       sessionArr = await getSessionAllFromTable()
-      notifyRenderer('notifyRendererSession', sessionArr)
-      // 加个防抖
+      // 以sessionArr构建Map，方便查找
+      const sessionMap = new Map(sessionArr.map(item => [item.thirdID, item]))
+      const newSessionList = []
+
+      // 以oldSessionArr为主循环，保持原顺序
+      for (const oldSession of oldSessionArr) {
+        const newSession = sessionMap.get(oldSession.thirdID)
+        if (newSession && newSession.sessionTime !== oldSession.sessionTime) {
+          newSessionList.push(newSession)
+          sessionMap.delete(oldSession.thirdID)
+        } else {
+          newSessionList.push(oldSession)
+          sessionMap.delete(oldSession.thirdID)
+        }
+      }
+
+      // 剩下sessionMap里的是新增的项，按show字段排序后拼接
+      const addedList = Array.from(sessionMap.values())
+      addedList.sort((a, b) => b.show - a.show)
+      newSessionList.push(...addedList)
+
+      notifyRenderer('notifyRendererSession', newSessionList)
       debounceNotifyRendererSession()
     }else{
       // console.log('排序')
-      sessionArr = await getSessionAllFromTable('sessionTime')
+      sessionArr = await getSessionAllFromTable()
+      oldSessionArr = sessionArr
       notifyRenderer('notifyRendererSession', sessionArr)
     }
     lastNotifyTime = new Date().getTime()
@@ -183,7 +204,8 @@ async function notifyRendererSession() {
 
 const debounceNotifyRendererSession = debounce(async()=>{
   // console.log('防抖')
-  const sessionArr = await getSessionAllFromTable('sessionTime')
+  const sessionArr = await getSessionAllFromTable()
+  oldSessionArr = sessionArr
   notifyRenderer('notifyRendererSession', sessionArr)
 }, 300)
 
