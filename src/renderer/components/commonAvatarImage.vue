@@ -22,7 +22,7 @@ const props = defineProps({
         type: String,
         required: true
     },
-    noCache: boolean
+    noCache: Boolean
 });
 
 const imageSrc = ref('../assets/images/mrPoto.png');
