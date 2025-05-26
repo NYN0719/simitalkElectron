@@ -12,36 +12,37 @@
         <div class="contentFrientList">
           <el-input v-model="searkey" placeholder="搜索"> </el-input>
           <div class="frientListArr">
-              <div
-                v-for="(data, i) in filteredList"
-                :key="i"
-                class="contentListItem"
-              >
-                <div class="checkBox">
-                  <el-checkbox
-                    v-model="data.checkBox"
-                    @change="checkChange(data, i)"
-                  >
-                    <div class="header-box">
-                      <CommonAvatarImage
-                        class="header"
-                        :url="data.userHeadUrl || data.groupHeadUrl"
-                        :name="data.userHeadUrl?`user-${data.userId}`:`group-${data.id}`"
-                        style="width: 100%;height: 100%;"
-                      />
-                    </div>
-                    <span>{{ data.markName || data.groupName }}</span>
-                  </el-checkbox>
-                </div>
+            <div
+              v-for="(data, i) in filteredList"
+              :key="i"
+              class="contentListItem"
+            >
+              <div class="checkBox">
+                <el-checkbox
+                  v-model="data.checkBox"
+                  @change="checkChange(data, i)"
+                >
+                  <div class="header-box">
+                    <CommonAvatarImage
+                      class="header"
+                      :url="data.userHeadUrl || data.groupHeadUrl"
+                      :name="
+                        data.userHeadUrl
+                          ? `user-${data.userId}`
+                          : `group-${data.id}`
+                      "
+                      style="width: 100%; height: 100%"
+                    />
+                  </div>
+                  <span>{{ data.markName || data.groupName }}</span>
+                </el-checkbox>
               </div>
-
+            </div>
           </div>
         </div>
         <div class="selectFriient">
           <div class="selectTitle">发送给</div>
-          <div
-            class="frientListArr"
-          >
+          <div class="frientListArr">
             <div
               v-for="(data, i) in selectList"
               :key="i"
@@ -49,9 +50,19 @@
               style="margin-top: 20px"
             >
               <div class="header-box">
-                <el-image
+                <!-- <el-image
                   class="header"
                   :src="data.userHeadUrl || data.groupHeadUrl"
+                  style="width: 100%; height: 100%"
+                /> -->
+                <CommonAvatarImage
+                  class="header"
+                  :url="data.userHeadUrl || data.groupHeadUrl"
+                  :name="
+                    data.userHeadUrl
+                      ? `user-${data.userId}`
+                      : `group-${data.id}`
+                  "
                   style="width: 100%; height: 100%"
                 />
               </div>
@@ -111,7 +122,10 @@
                       {{ item.msgContent }}
                     </div>
                   </div>
-                  <div v-if="item.msgType == 1" class="contentClass image-content">
+                  <div
+                    v-if="item.msgType == 1"
+                    class="contentClass image-content"
+                  >
                     <el-image
                       :src="`file://${item.localUrl}`"
                       :preview-src-list="[`file://${item.localUrl}`]"
@@ -606,7 +620,9 @@ onMounted(async () => {
   width: 36px;
   height: 36px;
 }
-
+.header{
+  border-radius: 20px;
+}
 .contentListItem {
   display: flex;
   margin-top: 35px;
@@ -699,9 +715,9 @@ onMounted(async () => {
   min-height: 30px;
   border-top: solid 1px #d6d6d6;
 }
-.image-content{
+.image-content {
   text-align: center;
-  .el-image{
+  .el-image {
     border: 1px solid #e4e4e4;
     padding: 10px;
     border-radius: 5px;
