@@ -291,11 +291,11 @@ const updateChatItemSelected = (item)=>{
       </p>
     </div>
     <div
-      v-if="chatItem.msgType === MESSAGE_TYPE.GROUPANNOUNCEMENT"
+      v-if="chatItem.msgType === MESSAGE_TYPE.CHANGEDGROUPNAME"
       class="chat-item-revoke"
     >
       <!-- 修改群名称消息 -->
-      <p>{{ chatItem.msgContent }}</p>
+      <p>{{ (chatItem.msgContent) }}</p>
     </div>
     <div
       v-else-if="
