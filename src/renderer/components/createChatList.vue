@@ -5,6 +5,8 @@ import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
 import { ElMessageBox, ElMessage } from "element-plus";
+import CommonAvatarImage from "./commonAvatarImage.vue"
+
 const { ipcRenderer } = window.electron;
 const searkey = ref(""); // 搜索
 const selectList = ref([]); // 选中的好友列表
@@ -317,9 +319,10 @@ const sendMsg = async (obj) => {
                     :disabled="data.disAble"
                   >
                     <div class="header-box">
-                      <el-image
+                      <CommonAvatarImage
                         class="header"
-                        :src="data.userHeadUrl"
+                        :url="data.userHeadUrl"
+                        :name="`user-${data.userId}`"
                         style="width: 100%; height: 100%"
                       />
                     </div>
@@ -342,9 +345,10 @@ const sendMsg = async (obj) => {
               style="margin-top: 20px"
             >
               <div class="header-box">
-                <el-image
+                <CommonAvatarImage
                   class="header"
-                  :src="data.userHeadUrl"
+                  :url="data.userHeadUrl"
+                  :name="`user-${data.userId}`"
                   style="width: 100%; height: 100%"
                 />
               </div>
