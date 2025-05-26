@@ -140,9 +140,9 @@ const topSessionList = computed(()=>{
 const topSessionCanFoldList = computed(()=>{
   return topSessionList.value.filter(item=> {
     if(item.ID === nowSession.value.ID){
-        return currSessionPos.value =="topCanFoldList" && (item.disturbSetting || item.unreadNum == 0)
+        return currSessionPos.value =="topCanFoldList" && item.unreadNum == 0
     }
-    return item.disturbSetting || item.unreadNum == 0
+    return item.unreadNum == 0
   })
 })
 
