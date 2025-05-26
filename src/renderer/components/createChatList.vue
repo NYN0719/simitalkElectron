@@ -201,16 +201,17 @@ const submit = async () => {
       delete data.kickedUserIdList;
       try {
         const respones = await useAsyncData("addUser", data);
-        const data = await getGroupInfoAll({userId: userInfo.id,groupId: props.nowSession.thirdID});
-        window.electron.ipcRenderer.send('getGroupUserAllResult', data)
         if (respones.resultCode == 200) {
           ElMessage({
             message: "添加成功",
             type: "success",
           });
         }
+        const groupData = await getGroupInfoAll({userId: userInfo.id,groupId: props.nowSession.thirdID});
+        window.electron.ipcRenderer.send('getGroupUserAllResult', groupData)
         loading.value = false;
-      } catch {
+      } catch(e) {
+        console.log(e);
         loading.value = false;
       }
     } else {
