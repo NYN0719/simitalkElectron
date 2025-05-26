@@ -196,7 +196,7 @@ defineExpose({currentUnreadNum})
     <ul class="session-list ">
       <SessionListItem
         v-for="item in filterSessionList"
-        :key="item.ID"
+        :key="item.thirdType+'_'+item.thirdID"
         :item="item"
         :nowSession="nowSession"
         :sessionCallIds="sessionCallIds"
@@ -210,7 +210,7 @@ defineExpose({currentUnreadNum})
   <ul class="session-list topList">
     <SessionListItem
       v-for="item in topSessionUnReadList"
-      :key="item.ID"
+      :key="item.thirdType+'_'+item.thirdID"
       :item="item"
       :nowSession="nowSession"
       :sessionCallIds="sessionCallIds"
@@ -222,7 +222,7 @@ defineExpose({currentUnreadNum})
   <ul class="session-list topList" v-if="!isTopListFold">
     <SessionListItem
       v-for="item in topSessionCanFoldList"
-      :key="item.ID"
+      :key="item.thirdType+'_'+item.thirdID"
       :item="item"
       :nowSession="nowSession"
       :sessionCallIds="sessionCallIds"
@@ -245,7 +245,7 @@ defineExpose({currentUnreadNum})
   <ul class="session-list">
     <SessionListItem
       v-for="item in filterSession"
-      :key="item.ID"
+      :key="item.thirdType+'_'+item.thirdID"
       :item="item"
       :nowSession="nowSession"
       :sessionCallIds="sessionCallIds"
