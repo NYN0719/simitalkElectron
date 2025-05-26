@@ -123,7 +123,6 @@ async function playNotificationSound(msgBelong) {
 
 // 修改 updateUnreadCount 函数
 function updateUnreadCount(count, msgBelong = 1) {
-  console.log('2222updateUnreadCount',count,unreadCount)
   if (count > unreadCount) {
     playNotificationSound(msgBelong);
   }

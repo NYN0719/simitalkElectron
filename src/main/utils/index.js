@@ -24,3 +24,15 @@ export async function getDataFromTable({ thirdID, thirdType, id }) {
     }
     return data
 }
+
+export function debounce(func, delay) {
+    let timerId
+    return function (...args) {
+      // 每次调用防抖函数时，先清除之前的定时器
+      clearTimeout(timerId)
+      // 创建一个新的定时器，在指定的延迟时间后执行传入的函数
+      timerId = setTimeout(() => {
+        func.apply(this, args)
+      }, delay)
+    }
+  }
