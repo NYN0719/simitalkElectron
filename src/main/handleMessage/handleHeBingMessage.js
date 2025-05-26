@@ -38,13 +38,13 @@ async function handleHeBingMessage(msgItem, isHistory) {
         }
         // 下载视频
         if (item.messageType == 13) {
-          const parsedUrl = new URL(item.videoImage);
-          const fileNameWithExt = path.basename(parsedUrl.pathname);
-          const fileSliceDownloader = new FileDownloader({
-            fileName: `${fileNameWithExt}`,
-            fileUrl: item.videoImage,
-          });
           try {
+            const parsedUrl = new URL(item.videoImage);
+            const fileNameWithExt = path.basename(parsedUrl.pathname);
+            const fileSliceDownloader = new FileDownloader({
+              fileName: `${fileNameWithExt}`,
+              fileUrl: item.videoImage,
+            });
             const res = await fileSliceDownloader.downloadFile();
             item.videoImageLocalUrl = res;
             item.percentage = 0
