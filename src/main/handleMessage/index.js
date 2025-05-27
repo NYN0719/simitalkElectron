@@ -288,7 +288,8 @@ async function unreadSetSession(chartList) {
       return max;
     }
   }, chartList[0]);
-  await setSession(maxMsg, chartList.length)
+ 
+  return setSession(maxMsg, chartList.length)
   // if (maxMsg.messageType !== 9) {
   //   //会话表插入数据p
   // } else if (maxMsg.messageType === 9) {
