@@ -66,10 +66,8 @@ const selectSession = async (items,type) => {
   }
   chatStore.setQuoteContent({});
   if (chatStore.lastSelectedThirdID === items.thirdID) {
-    // items.unreadNum = 0;
-    const newItems = JSON.parse(JSON.stringify(items))
-    newItems.unreadNum = 0;
-    updateSessionobj(newItems);
+    items.unreadNum = 0;
+    updateSessionobj(items);
     // 同一会话只清除未读消息
     chatStore.clearsessionCallIds(items.thirdID);
     return;
@@ -106,10 +104,8 @@ const selectSession = async (items,type) => {
     console.error("获取消息列表失败:", err);
   } finally {
     setSssionListUserReadTime(items)
-    const newItems = JSON.parse(JSON.stringify(items))
-    // items.unreadNum = 0
-    newItems.unreadNum = 0;
-    updateSessionobj(newItems);
+    items.unreadNum = 0
+    updateSessionobj(items);
     // console.log('------------更新未读状态:', new Date().getTime(), new Date().toLocaleString())
     emit('getUserOrGroupInfo')
   }

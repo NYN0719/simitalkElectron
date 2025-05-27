@@ -141,7 +141,6 @@ async function sendMergedForward(data) {
     return target;
   });
   let msgTime = Date.now();
-  console.log(2222,userList)
   for(let i = 0; i < userList.length; i++){
     const item = userList[i]
     const socketMsg = {
