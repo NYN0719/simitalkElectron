@@ -141,7 +141,7 @@ async function sendMergedForward(data) {
     return target;
   });
   let msgTime = Date.now();
-
+  console.log(2222,userList)
   for(let i = 0; i < userList.length; i++){
     const item = userList[i]
     const socketMsg = {
@@ -174,9 +174,9 @@ async function sendMergedForward(data) {
       socketMsg.groupId = item.targetID;
     }
     // console.log("socketMsg", socketMsg);
-    // 接受消息，和发送一样处理
-    await handleChatMessage(socketMsg);
     sendMsg(socketMsg);
+    // 接受消息，和发送一样处理
+    handleChatMessage(socketMsg);
     // 转发后更新当前聊天窗口,如果转发给当前用户，则更新当前聊天窗口
     notifyRenderer("reloadForwardCurrentChatRoomData", {
       targetID: item.targetID,
