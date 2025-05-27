@@ -36,7 +36,7 @@ if (props.lastItemTime === false) {
 
 //右键增强菜单
 const showMenu = (event, item) => {
-  if(chatStore.multiSelect){
+  if (chatStore.multiSelect) {
     return;
   }
   chatStore.setChatItem(item);
@@ -52,40 +52,36 @@ const reEdit = (withdrawText) => {
 };
 
 const showCard = async (event, id, objInfo) => {
-  console.log(objInfo,'12312');
   const userInfo = await getUserInfo();
-  if(userInfo.id == id) return;
+  if (userInfo.id == id) return;
   chatStore.setUserInfoCard({
-      show: true,
-      x: event.pageX,
-      y: event.pageY,
-      userInfo: objInfo
+    show: true,
+    x: event.pageX,
+    y: event.pageY,
+    userInfo: objInfo,
   });
   const friendListObj = (await getState("fiendList")) || [];
   const friend =
     friendListObj
       .flatMap((friend) => friend.data)
       .find((item) => item.userId === id) || null;
-
-  if(friend){
-      const userInfoCardObj = {
-        show: true,
-        x: event.pageX,
-        y: event.pageY,
-        userInfo: {
-          isFriend: true,
-          isMe: false,
-          isDeputyGroupMaster:objInfo.isDeputyGroupMaster,
-          isGroupMaster:objInfo.isGroupMaster,
-          ...friend
-        },
-      };
-      chatStore.setUserInfoCard(userInfoCardObj);
-  }
-
-
-  let userUserInfoObj = await useAsyncData("userUserInfo", {userId: id});
-  if (userUserInfoObj.resultCode === "200") {
+  let userUserInfoObj = await useAsyncData("userUserInfo", { userId: id });
+  if (friend) {
+    const userInfoCardObj = {
+      show: true,
+      x: event.pageX,
+      y: event.pageY,
+      userInfo: {
+        isFriend: true,
+        isMe: false,
+        isDeputyGroupMaster: objInfo.isDeputyGroupMaster,
+        isGroupMaster: objInfo.isGroupMaster,
+        ...friend,
+      },
+    };
+    chatStore.setUserInfoCard(userInfoCardObj);
+  } else {
+    if (userUserInfoObj.resultCode === "200") {
       const userInfoCardObj = {
         show: userInfo.id == id ? false : true,
         x: userInfo.id != id ? event.pageX : event.pageX - 300,
@@ -98,8 +94,9 @@ const showCard = async (event, id, objInfo) => {
         },
       };
       chatStore.setUserInfoCard(userInfoCardObj);
+    }
   }
-  api.downloadAvatar(`user-${id}`,userUserInfoObj.content.data.userHeadUrl)
+  api.downloadAvatar(`user-${id}`, userUserInfoObj.content.data.userHeadUrl);
 };
 // 左键点击事件
 const startLongPress = async (event, item, objInfo) => {
@@ -230,7 +227,7 @@ const contentTextStyle = computed(() => {
 });
 
 const isShowMultiSelectCheckbox = computed(() => {
-  return isMsgCanSelect(props.chatItem)
+  return isMsgCanSelect(props.chatItem);
 });
 
 const handleMultiSelectCheckboxChange = () => {
@@ -247,27 +244,26 @@ const handleMultiSelectCheckboxChange = () => {
 };
 
 const handleClickChatItem = (event, chatItem) => {
-  if (chatStore.multiSelect&&isShowMultiSelectCheckbox.value) {
+  if (chatStore.multiSelect && isShowMultiSelectCheckbox.value) {
     event.stopPropagation();
     chatItem.isSelected = !chatItem.isSelected;
     handleMultiSelectCheckboxChange();
   }
 };
 
-const updateChatItemSelected = (item)=>{
-  const {clientMsgID,isSelected} = item
+const updateChatItemSelected = (item) => {
+  const { clientMsgID, isSelected } = item;
   let multiSelectMessages = chatStore.multiSelectMessages;
-  if(isSelected===false){
-    multiSelectMessages = multiSelectMessages.filter(item=>item.clientMsgID!==clientMsgID)
+  if (isSelected === false) {
+    multiSelectMessages = multiSelectMessages.filter(
+      (item) => item.clientMsgID !== clientMsgID
+    );
   }
-  chatStore.setMultiSelectMessages(multiSelectMessages)
-}
+  chatStore.setMultiSelectMessages(multiSelectMessages);
+};
 </script>
 <template>
-  <div
-    class="chat-item-box"
-    v-if="chatItem"
-  >
+  <div class="chat-item-box" v-if="chatItem">
     <p
       class="chat-item-time"
       v-if="
@@ -298,7 +294,7 @@ const updateChatItemSelected = (item)=>{
       class="chat-item-revoke"
     >
       <!-- 修改群名称消息 -->
-      <p>{{ (chatItem.msgContent) }}</p>
+      <p>{{ chatItem.msgContent }}</p>
     </div>
     <div
       v-else-if="
@@ -311,7 +307,7 @@ const updateChatItemSelected = (item)=>{
       :class="{
         'choosed-box': chatItem.isSelected,
       }"
-       @click="handleClickChatItem($event, chatItem)"
+      @click="handleClickChatItem($event, chatItem)"
     >
       <div class="checkbox-container" v-if="chatStore.multiSelect">
         <el-checkbox
@@ -332,8 +328,16 @@ const updateChatItemSelected = (item)=>{
           <AvatarImage
             :src="chatItem.avatar"
             :name="`user-${chatItem.senderID}`"
-            @click="chatStore.multiSelect ? null : startLongPress($event, chatItem.senderID, chatItem)"
-            @contextmenu.prevent="chatStore.multiSelect ? null : stopRightLongPress($event, chatItem.senderID, chatItem)"
+            @click="
+              chatStore.multiSelect
+                ? null
+                : startLongPress($event, chatItem.senderID, chatItem)
+            "
+            @contextmenu.prevent="
+              chatStore.multiSelect
+                ? null
+                : stopRightLongPress($event, chatItem.senderID, chatItem)
+            "
           />
         </div>
         <div class="content">
@@ -378,7 +382,6 @@ const updateChatItemSelected = (item)=>{
                 v-if="nowSession.thirdType == 1 && chatItem.userName"
                 class="userCid"
                 :style="{
-                 
                   color:
                     chatItem.isDeputyGroupMaster == 1
                       ? '#07C160'
@@ -725,5 +728,4 @@ const updateChatItemSelected = (item)=>{
   padding: 10px;
   line-height: 1.4;
 }
-
 </style>
