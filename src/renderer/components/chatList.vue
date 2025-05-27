@@ -41,10 +41,6 @@ import LoadingComponent from "./LoadingComponent.vue";
 import SensitiveWordsCheck from "./sensitiveWordsCheck.vue";
 import eventBus from "../common/utils/eventBus.js";
 import { VirtList } from "vue-virt-list";
-import { changeSessionTable } from "@/common/utils/ipcRendererEvents";
-import { useAsyncData } from "@/api";
-import { setOrUpdateGroupUserAll } from "@/common/utils/ipcRender/ipcRenderGroupUser";
-import { getUserInfo, getState, setState } from "@/store";
 
 const scroller = ref(null);
 const chatStore = useChatStore();

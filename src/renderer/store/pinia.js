@@ -424,7 +424,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
       }
     });
     updateSessionobj(sessionItem);
-    await getChaList({ thirdID, isFirst: true, locateMsgId });
+    await getChaList({ thirdID, isFirst: !locateMsgId, locateMsgId });
     setLastSelectedThirdID(thirdID);
     locateClientMsgId.value = locateMsgId;
   }
