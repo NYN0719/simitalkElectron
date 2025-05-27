@@ -28,11 +28,12 @@ const props = defineProps({
 
 const imageSrc = ref('../assets/images/mrPoto.png');
 const store = useChatStore();
+const v = ref(Date.now());
 
 function getAvatarUrl(isRefresh) {
     const path = api.getAvatarPath(props.name, props.url);
     if (path) {
-        imageSrc.value = `file://${path}?t=${Date.now()}`;
+        imageSrc.value = `file://${path}?t=${!isRefresh&&cache?v:Date.now()}`;
     }
 }
 
@@ -47,7 +48,7 @@ onMounted(() => {
 
 watch(()=>[props.url,props.name],()=>{
     if(!props.url || !props.name) return;
-    getAvatarUrl(true);
+    getAvatarUrl(false);
 })
 
 watch(store.updateAvatarList,(newVal, oldVal) => {
