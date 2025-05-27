@@ -50,7 +50,7 @@ async function setSession(item, length) {
       sessionObj.unreadNum--
     }
 
-    // sessionObj.sessionTime = newItem.msgTime || arguments[1] || new Date().getTime()
+    sessionObj.sessionTime = newItem.msgTime || arguments[1] || new Date().getTime()
     // 将更新后的会话对象写回会话表
     await updateSessionToTable(sessionObj)
     await notifyRendererSession()
@@ -132,7 +132,7 @@ async function setSession(item, length) {
       isTop,
       disturbSetting,
       sessionContent: '',
-      // sessionTime: newItem.msgTime || arguments[1] || new Date().getTime(),
+      sessionTime: newItem.msgTime || arguments[1] || new Date().getTime(),
       unreadNum: isAddUnreadNum ? addLength : 0,
       show: 0
     }
