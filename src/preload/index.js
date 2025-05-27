@@ -5,6 +5,7 @@ import fs from 'fs';
 // Custom APIs for renderer
 // 自定义的主进程方法API
 const api = {
+  userDataPath:"",
   clipboard: {
     writeText: (text) => clipboard.writeText(text),
     readText: () => clipboard.readText(),
@@ -83,7 +84,11 @@ const api = {
   // 批量保存文件
   saveBatchFileToComputer: (fileList) => ipcRenderer.invoke('save-batch-file-to-computer', fileList),
   getAvatarPath(name,url) {
-    const userDataPath = ipcRenderer.sendSync('getUserDataPath');
+    let userDataPath = this.userDataPath;
+    if(!userDataPath) {
+      userDataPath = ipcRenderer.sendSync('getUserDataPath');
+      this.userDataPath = userDataPath;
+    }
     const avatarPath = path.join(userDataPath, 'avatars',`${name}.jpg`);
     if(!fs.existsSync(avatarPath)){
       this.downloadAvatar(name,url)
