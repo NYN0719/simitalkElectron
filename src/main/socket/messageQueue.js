@@ -66,6 +66,7 @@ export default class MessageQueue {
                 await changeMsgState(message)
                 break
             case OBJECTTYPE.UNREADMSG:
+                // console.log('------------未读:', message)
                 // 0代表未读消息
                 //处理群聊未读消息
                 if (message.unreadGroupList && message.unreadGroupList.length > 0) {

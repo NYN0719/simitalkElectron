@@ -86,7 +86,7 @@ const selectSession = async (items,type) => {
   
   // 加载消息列表
   try {
-    await chatStore.getChaList({ 
+     chatStore.getChaList({ 
       thirdID: items.thirdID, 
       isFirst: true,
       keepPosition: true // 添加标记以保持滚动位置
@@ -98,8 +98,10 @@ const selectSession = async (items,type) => {
   } catch (err) {
     console.error("获取消息列表失败:", err);
   } finally {
-    items.unreadNum = 0;
-    updateSessionobj(items);
+    const newItems = JSON.parse(JSON.stringify(items))
+    newItems.unreadNum = 0;
+    updateSessionobj(newItems);
+    // console.log('------------更新未读状态:', new Date().getTime(), new Date().toLocaleString())
     emit('getUserOrGroupInfo')
   }
 }

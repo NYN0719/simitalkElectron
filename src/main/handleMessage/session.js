@@ -51,9 +51,13 @@ async function setSession(item, length) {
     }
 
     sessionObj.sessionTime = newItem.msgTime || arguments[1] || new Date().getTime()
+
+    // console.log('------------now.msgTime:', new Date().getTime(), new Date().toLocaleString())
+    // console.log('------------会话时间:',sessionObj.sessionTime, new Date(sessionObj.sessionTime).toLocaleString())
     // 如果会话时间小于用户最后读取时间，则未读数为0
     const sessionListMap = store.get('sessionListMap') ??{}
     const configSession= sessionListMap[sessionObj.thirdID] 
+    // console.log('------------用户最后读取时间:', configSession.userLastReadTime, new Date(configSession.userLastReadTime).toLocaleString())
     if(configSession&&configSession.userLastReadTime>=sessionObj.sessionTime){
       sessionObj.unreadNum = 0
     }
