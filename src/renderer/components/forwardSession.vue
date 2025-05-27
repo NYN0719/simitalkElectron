@@ -221,9 +221,7 @@ const leaveMessage = ref(""); // 给朋友留言
 const chatStore = useChatStore();
 const tooltipvisible = ref(false);
 // 获取当前会话列表
-const sessionList = computed(() => {
-  return ref(chatStore.sessionList).value;
-});
+const sessionList = ref(chatStore.sessionList);
 const allFriendList = ref([]);
 // 获取好友列表
 const initFriendList = async () => {
