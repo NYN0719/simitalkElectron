@@ -38,8 +38,9 @@ async function setSession(item, length) {
     // 如果会话中的时间晚于新消息时间，则不更新会话
     // 批量逐条转发后台过来的消息不一定按时间推送
     const clientMessageId = newItem.messageBody.withdrawMessageId ||newItem.messageBody.clientMessageId
-    if (!clientMessageId.includes('forword') && sessionObj.sessionTime >= (newItem.msgTime || new Date().getTime())) {
-      // console.log(33333,sessionObj,sessionObj.sessionTime,newItem.msgTime,new Date().getTime())
+    // 20ms 因为聊天表和会话表插入时间有差异
+    if (!clientMessageId.includes('forword') && sessionObj.sessionTime-20 >= (newItem.msgTime || new Date().getTime())) {
+      // console.log(33333,sessionObj.sessionTime,newItem.msgTime)
       return false
     }
     // 更新会话图片、名称、内容、时间和未读数
