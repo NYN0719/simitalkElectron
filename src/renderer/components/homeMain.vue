@@ -703,9 +703,11 @@ const handleDrop = (e) => {
   // 忽略其他类型的拖拽（如头像拖拽）
 };
 const clearUnderNum = () => {
+  const newSession = JSON.parse(JSON.stringify(nowSession.value))
+  newSession.unreadNum = 0
   // 清除未读数
-   nowSession.value.unreadNum = 0;
-   updateSessionobj(nowSession.value);
+  //  nowSession.value.unreadNum = 0;
+   updateSessionobj(newSession);
   // 清除@人标识
   chatStore.clearsessionCallIds(nowSession.value.thirdID);
 };

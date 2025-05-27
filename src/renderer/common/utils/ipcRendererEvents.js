@@ -39,6 +39,7 @@ ipcRenderer.on("updateFriendList", async (event, data) => {
  * 渲染进程中监听session列表, 更新pinaia中的sessionList
  */
 ipcRenderer.on("notifyRendererSession", (event, data) => {
+    // console.log('------------notifyRendererSession', data)
     const chatStore = useChatStore();
     chatStore.setSessionList(data);
 });

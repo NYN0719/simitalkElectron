@@ -41,17 +41,22 @@ watch(
 const emit = defineEmits(["getList","getUserOrGroupInfo"]);
 const lastSelectedTime = ref(0);
 const selectedThirdID = ref(null); // 新增状态标志
-
+// 设置会话列表用户最后读取时间
+const setSssionListUserReadTime = async (items) => {
+  const now = Date.now();
+  const sessionListMap = await getState('sessionListMap') ??{}
+  sessionListMap[items.thirdID]=JSON.parse(JSON.stringify(items))
+  sessionListMap[items.thirdID].userLastReadTime = now
+  // console.log('------------设置会话列表用户最后读取时间:', now, new Date(now).toLocaleString())
+  setState(sessionListMap,"sessionListMap")
+}
 const currentUnreadNum = ref(0)
 const selectSession = async (items,type) => {
   currentUnreadNum.value = items.unreadNum??0
  
   const now = Date.now();
   // 更新用户最后读取时间
-  const sessionListMap = await getState('sessionListMap') ??{}
-  sessionListMap[items.thirdID]=JSON.parse(JSON.stringify(items))
-  sessionListMap[items.thirdID].userLastReadTime = now
-  setState(sessionListMap,"sessionListMap")
+  setSssionListUserReadTime(items)
   if (now - lastSelectedTime.value <= 300) return; // 防抖
   if(items.isTop){
       if(items.unreadNum>0) currSessionPos.value = "topUnreadList";
@@ -61,8 +66,10 @@ const selectSession = async (items,type) => {
   }
   chatStore.setQuoteContent({});
   if (chatStore.lastSelectedThirdID === items.thirdID) {
-    items.unreadNum = 0;
-    updateSessionobj(items);
+    // items.unreadNum = 0;
+    const newItems = JSON.parse(JSON.stringify(items))
+    newItems.unreadNum = 0;
+    updateSessionobj(newItems);
     // 同一会话只清除未读消息
     chatStore.clearsessionCallIds(items.thirdID);
     return;
@@ -86,7 +93,7 @@ const selectSession = async (items,type) => {
   
   // 加载消息列表
   try {
-     chatStore.getChaList({ 
+     await chatStore.getChaList({ 
       thirdID: items.thirdID, 
       isFirst: true,
       keepPosition: true // 添加标记以保持滚动位置
@@ -98,7 +105,9 @@ const selectSession = async (items,type) => {
   } catch (err) {
     console.error("获取消息列表失败:", err);
   } finally {
+    setSssionListUserReadTime(items)
     const newItems = JSON.parse(JSON.stringify(items))
+    // items.unreadNum = 0
     newItems.unreadNum = 0;
     updateSessionobj(newItems);
     // console.log('------------更新未读状态:', new Date().getTime(), new Date().toLocaleString())
@@ -207,9 +216,9 @@ defineExpose({currentUnreadNum})
         :item="item"
         :nowSession="nowSession"
         :sessionCallIds="sessionCallIds"
-      :showSessionMenu="showSessionMenu"
-      :selectSession="selectSession"
-      type="unReadList"
+        :showSessionMenu="showSessionMenu"
+        :selectSession="selectSession"
+        type="unReadList"
     />
     </ul>
   </template>
