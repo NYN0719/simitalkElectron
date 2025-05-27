@@ -4,6 +4,7 @@ import { ref, computed } from "vue";
 import { getChat, getGroupChat, getHistoryChat } from "@/common/utils/ipcRender/ipcRenderChat";
 import eventBus from "@/common/utils/eventBus";
 import { FORWARD_MSG_TYPE } from "@/constants";
+import { getState } from "./index";
 const { ipcRenderer } = window.electron
 export const useChatStore = defineStore('SimiTalk', () => {
   const sessionStateSet = ref(new Set());
@@ -72,7 +73,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
     });
   }
 
-  function setSessionList(list) {
+  async function setSessionList(list) {
+    const sessionListMap = await getState('sessionListMap') || {}
     list.forEach((ele) => {
       ele.disturbSetting = Number(ele.disturbSetting || 0)
       ele.isTop = Number(ele.isTop || 0)
@@ -88,6 +90,10 @@ export const useChatStore = defineStore('SimiTalk', () => {
       }
       if(ele.thirdID == nowSession.value.thirdID) {
         setNowSession(ele)
+      }
+      // 最后点击时间大于sessionTime
+      if(sessionListMap[ele.thirdID]&&sessionListMap[ele.thirdID].userLastReadTime>=ele.sessionTime){
+        ele.unreadNum = 0
       }
     });
     sessionList.value = list;

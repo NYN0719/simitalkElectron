@@ -29,30 +29,38 @@ async function sendForward(data) {
 
 async function sendForwardOneByOne(data) {
   const { messageList } = data;
-  for (let y = 0; y < messageList.length; y++) {
-    const value = messageList[y];
-    for (let i = 0; i < value.length; i++) {
-      if (value[i].messageType === MESSAGETYPE.TEXT) {
-        await insertChart(value[i]);
-        await updateChartSession(value[i]);
-        value[i] = getTextMsg(value[i]);
-      } else if (value[i].messageType === MESSAGETYPE.IMAGE) {
-        const data = JSON.parse(JSON.stringify(value[i]));
-        // data.messageBody.imageUrl = data.localUrl
-        await insertImageChat(data);
-        value[i] = getImageMsg(value[i]);
-      } else if (value[i].messageType === MESSAGETYPE.FILE) {
-        //插入的是远端的了
-        await insertFileChat(value[i]);
-        value[i] = fileMsgToSocketMsg(value[i], true);
-      } else if (value[i].messageType === MESSAGETYPE.VIDEO) {
-        await insertFileChat(value[i]);
-        sendVideoMsg(value[i]);
+  store.set('oneForwarding', true)
+  try {
+    for (let y = 0; y < messageList.length; y++) {
+      const value = messageList[y];
+      for (let i = 0; i < value.length; i++) {
+        if (value[i].messageType === MESSAGETYPE.TEXT) {
+          await insertChart(value[i]);
+          await updateChartSession(value[i]);
+          value[i] = getTextMsg(value[i]);
+        } else if (value[i].messageType === MESSAGETYPE.IMAGE) {
+          const data = JSON.parse(JSON.stringify(value[i]));
+          // data.messageBody.imageUrl = data.localUrl
+          await insertImageChat(data);
+          value[i] = getImageMsg(value[i]);
+        } else if (value[i].messageType === MESSAGETYPE.FILE) {
+          //插入的是远端的了
+          await insertFileChat(value[i]);
+          value[i] = fileMsgToSocketMsg(value[i], true);
+        } else if (value[i].messageType === MESSAGETYPE.VIDEO) {
+          await insertFileChat(value[i]);
+          sendVideoMsg(value[i]);
+        }
       }
     }
+    const socketMsg = getSendForwardMessage(messageList);
+    sendMsg(socketMsg);
+  } catch (error) {
+    console.error('sendForwardOneByOne error', error)
+    store.set('oneForwarding', false)
+  } finally {
+    store.set('oneForwarding', false)
   }
-  const socketMsg = getSendForwardMessage(messageList);
-  sendMsg(socketMsg);
 }
 
 // 合并转发
@@ -166,9 +174,9 @@ async function sendMergedForward(data) {
       socketMsg.groupId = item.targetID;
     }
     // console.log("socketMsg", socketMsg);
-    sendMsg(socketMsg);
     // 接受消息，和发送一样处理
     await handleChatMessage(socketMsg);
+    sendMsg(socketMsg);
     // 转发后更新当前聊天窗口,如果转发给当前用户，则更新当前聊天窗口
     notifyRenderer("reloadForwardCurrentChatRoomData", {
       targetID: item.targetID,
