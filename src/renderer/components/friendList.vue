@@ -9,6 +9,7 @@ import { initAgora } from "@/common/utils/basicEngagement";
 import addFriend from "./addFriend.vue";
 import useNowSession from "@/hook/useNowSeesion";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
+import SearchComponent from "@/components/searchComponent.vue";
 
 const { ipcRenderer } = window.electron;
 const { getNowSessionItem } = useNowSession();
@@ -260,15 +261,7 @@ function addFriendClick() {
     <div class="list-box" :style="{ width: `${sidebarWidth}px` }">
       <ul class="friend-list">
         <div class="sidebar-top">
-          <el-input
-            v-model="searchText"
-            class="sidebar-top-search"
-            placeholder="搜索"
-          >
-            <template #prefix>
-              <el-icon class="el-input__icon"><search /></el-icon>
-            </template>
-          </el-input>
+          <SearchComponent />
           <div class="addFriend" @click="addFriendClick">
             <img src="../assets/images/addfriend.png" alt="" />
           </div>

@@ -317,6 +317,7 @@ ipcMain.on('trigger-paste',()=>{
 ipcMain.on("notifyMainWindow",(e,data)=>{
   if(!data.method) return;
   notifyRenderer(data.method,data.data||{});
+  if(data.focus) myWindow.focus();
 })
 
 ipcMain.on("mainSearch",(e,text)=>mainSearch(text))

@@ -76,7 +76,7 @@ import {debounce} from "@/common/utils";
 import {useChatStore} from "@/store/pinia";
 
 const inputRef = ref(null);
-const searchText = ref('牛');
+const searchText = ref('nmm');
 const resultVisible = ref(true);
 const friendList = ref([]);
 const groupList = ref([]);
@@ -176,7 +176,6 @@ function showHistorySearchDetail(history){
     display: flex;
     align-items: center;
     width: 100%;
-    padding: 15px;
     box-sizing: border-box;
     position: sticky;
     top: 0;

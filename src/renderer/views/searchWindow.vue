@@ -156,6 +156,7 @@ function changeSession(){
     if(!selected) return;
     ipcRenderer.send("notifyMainWindow",{
         method: "changeNowSession",
+        focus: true,
         data: {
             thirdID: selected.value.id,
             chartType: selected.value.type === "friend" ? 0 :1,
@@ -169,6 +170,7 @@ function locate(item){
     if(!selected) return;
     ipcRenderer.send("notifyMainWindow",{
         method: "changeNowSession",
+        focus: true,
         data: {
             thirdID: selected.value.id,
             chartType: selected.value.type === "friend" ? 0 :1,
@@ -201,7 +203,9 @@ function locate(item){
                 background-color: #e0e0e0;
                 border-radius: 4px;
             }
-            &>div>div:nth-child(2){color: #737373; font-size: 12px; margin-top: 10px;}
+            &>div{overflow: hidden;}
+            &>div>div:nth-child(1){white-space: nowrap; overflow-x: hidden; text-overflow: ellipsis; line-height: normal;}
+            &>div>div:nth-child(2){color: #737373; font-size: 12px; margin-top: 5px;}
         }
 
         img {width: 40px; height: 40px; border-radius: 5px;}

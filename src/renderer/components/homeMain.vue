@@ -747,7 +747,10 @@ const clearUnderNum = () => {
 <template>
   <div class="homemain" @click="clearUnderNum">
     <div class="sidebar" :style="{ width: `${sidebarWidth}px` }">
-      <searchComponent />
+      <div :style="{padding: `${15}px`,width:'100%',boxSizing:'border-box'}">
+        <searchComponent />
+      </div>
+      
       <sessionList @getList="sessionGG(nowSession)" />
     </div>
     <div

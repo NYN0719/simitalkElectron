@@ -49,7 +49,23 @@ export function matchPinYin(searchText, pinYin) {
             break;
         }
     }
+    
     if (searchIndex > -1) {
+        return {start: searchIndex, length: searchLength};
+    }
+    
+    const firstLetters = pinYin.map(py => py && py.length > 0 ? py[0] : '');
+    let match = false;
+    for (let i = 0; i <= firstLetters.length - searchText.length; i++) {
+        let sub = firstLetters.slice(i, i + searchText.length).join('');
+        if (sub.toLowerCase() === searchText.toLowerCase()) {
+            match = true;
+            searchIndex = i;
+            searchLength = searchText.length;
+            break;
+        }
+    }
+    if (match) {
         return {start: searchIndex, length: searchLength};
     }
     return null
