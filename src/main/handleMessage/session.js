@@ -52,15 +52,7 @@ async function setSession(item, length) {
 
     sessionObj.sessionTime = newItem.msgTime || arguments[1] || new Date().getTime()
 
-    // console.log('------------now.msgTime:', new Date().getTime(), new Date().toLocaleString())
-    // console.log('------------会话时间:',sessionObj.sessionTime, new Date(sessionObj.sessionTime).toLocaleString())
-    // 如果会话时间小于用户最后读取时间，则未读数为0
-    const sessionListMap = store.get('sessionListMap') ??{}
-    const configSession= sessionListMap[sessionObj.thirdID] 
-    // console.log('------------用户最后读取时间:', configSession.userLastReadTime, new Date(configSession.userLastReadTime).toLocaleString())
-    if(configSession&&configSession.userLastReadTime>=sessionObj.sessionTime){
-      sessionObj.unreadNum = 0
-    }
+  
     // 将更新后的会话对象写回会话表
     await updateSessionToTable(sessionObj)
     await notifyRendererSession()
@@ -170,8 +162,12 @@ let oldSessionArr = []
 async function notifyRendererSession() {
   let sessionArr = []
   try {
+    //逐条转发消息时
+    const oneForwarding = store.get('oneForwarding')
+    // console.log('oneForwarding',oneForwarding)
     // 消息在0.1秒内不重复通知
-    if(new Date().getTime() - lastNotifyTime < 100){
+    if(new Date().getTime() - lastNotifyTime < 100||oneForwarding){
+      // console.log('0.1秒内不重复通知')
       sessionArr = await getSessionAllFromTable()
       // 以sessionArr构建Map，方便查找
       const sessionMap = new Map(sessionArr.map(item => [item.thirdID, item]))
@@ -205,7 +201,8 @@ async function notifyRendererSession() {
     lastNotifyTime = new Date().getTime()
     // 更新未读消息总数
     // 过滤掉disturbSetting为'1'的会话项
-    const filteredSessionArr = sessionArr.filter(session => session.disturbSetting !== '1')
+    const tableSessionArr = await getSessionAllFromTable()
+    const filteredSessionArr = tableSessionArr.filter(session => session.disturbSetting !== '1')
     const totalUnread = filteredSessionArr.reduce((sum, session) => sum + (session.unreadNum || 0), 0)
     updateUnreadCount(totalUnread)
   } catch (error) {
@@ -218,7 +215,8 @@ const debounceNotifyRendererSession = debounce(async()=>{
   const sessionArr = await getSessionAllFromTable()
   oldSessionArr = sessionArr
   notifyRenderer('notifyRendererSession', sessionArr)
-}, 50)
+  lastNotifyTime = new Date().getTime()
+}, 300)
 
 async function updateSessionToTableAndNotifyRenderer(data) {
   try {
