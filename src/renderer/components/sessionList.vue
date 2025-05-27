@@ -214,7 +214,7 @@ defineExpose({currentUnreadNum})
     </ul>
   </template>
   <template v-else>
-  <ul class="session-list topList">
+  <ul class="session-list topList" v-if="false">
     <SessionListItem
       v-for="item in topSessionUnReadList"
       :key="item.thirdType+'_'+item.thirdID"
@@ -228,7 +228,7 @@ defineExpose({currentUnreadNum})
   </ul>
   <ul class="session-list topList" v-if="!isTopListFold">
     <SessionListItem
-      v-for="item in topSessionCanFoldList"
+      v-for="item in topSessionUnReadList.concat(topSessionCanFoldList)"
       :key="item.thirdType+'_'+item.thirdID"
       :item="item"
       :nowSession="nowSession"
