@@ -47,6 +47,11 @@ const selectSession = async (items,type) => {
   currentUnreadNum.value = items.unreadNum??0
  
   const now = Date.now();
+  // 更新用户最后读取时间
+  const sessionListMap = await getState('sessionListMap') ??{}
+  sessionListMap[items.thirdID]=JSON.parse(JSON.stringify(items))
+  sessionListMap[items.thirdID].userLastReadTime = now
+  setState(sessionListMap,"sessionListMap")
   if (now - lastSelectedTime.value <= 300) return; // 防抖
   if(items.isTop){
       if(items.unreadNum>0) currSessionPos.value = "topUnreadList";
