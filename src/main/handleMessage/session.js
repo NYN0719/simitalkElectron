@@ -170,7 +170,8 @@ let oldSessionArr = []
 async function notifyRendererSession() {
   let sessionArr = []
   try {
-    if(new Date().getTime() - lastNotifyTime < 3000){
+    // 消息在0.1秒内不重复通知
+    if(new Date().getTime() - lastNotifyTime < 100){
       sessionArr = await getSessionAllFromTable()
       // 以sessionArr构建Map，方便查找
       const sessionMap = new Map(sessionArr.map(item => [item.thirdID, item]))
@@ -217,7 +218,7 @@ const debounceNotifyRendererSession = debounce(async()=>{
   const sessionArr = await getSessionAllFromTable()
   oldSessionArr = sessionArr
   notifyRenderer('notifyRendererSession', sessionArr)
-}, 300)
+}, 50)
 
 async function updateSessionToTableAndNotifyRenderer(data) {
   try {
