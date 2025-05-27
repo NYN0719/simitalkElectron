@@ -79,12 +79,6 @@ const lastestCommit = ref('');
 onMounted(async () => {
   if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
     nodeEnvTitle.value = `dev`;
-    // 开发环境
-    try {
-      lastestCommit.value = await ipcRenderer.invoke('get-latest-commit');
-    } catch (e) {
-      lastestCommit.value = '';
-    }
   }
 });
 const openLog = () => {
@@ -132,8 +126,6 @@ const checkUpdates = ()=>{
           <p class="versionMsg-version">
             V{{ version }}{{ CHILD_VERSION }}
             <span v-if="nodeEnvTitle"> {{ nodeEnvTitle }}</span>
-            <!-- 最新commit 在dev 环境显示 -->
-            <p v-if="nodeEnvTitle"> {{ lastestCommit }}</p>
           </p>
         </div>
         <div class="systemVersion">

@@ -311,15 +311,7 @@ ipcMain.on('initSensitiveWords', async () => {
 ipcMain.on('trigger-paste',()=>{
   myWindow.webContents.paste();
 })
-// 获取最新commit
-ipcMain.handle('get-latest-commit', async () => {
-  try {
-    const commit = execSync("git log -1 --pretty=format:'%h %s %cd' --date=format:'%Y-%m-%d %H:%M:%S'", { encoding: 'utf-8' });
-    return commit.trim();
-  } catch (e) {
-    return '';
-  }
-});
+
 
 export {
   notifyRenderer,
