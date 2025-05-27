@@ -33,7 +33,7 @@ const v = ref(Date.now());
 function getAvatarUrl(isRefresh) {
     const path = api.getAvatarPath(props.name, props.url);
     if (path) {
-        imageSrc.value = `file://${path}?t=${!isRefresh&&cache?v:Date.now()}`;
+        imageSrc.value = `file://${path}?t=${!isRefresh&&cache?v.value:Date.now()}`;
     }
 }
 
