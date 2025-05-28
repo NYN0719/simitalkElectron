@@ -377,7 +377,7 @@ export const getGroupChat = async (
     for (let i = 0; i < groupInfo.length; i++) {
       const item = groupInfo[i];
       if (item.msgState === 1) {
-        item.msgState = 3;
+        // item.msgState = 3;
         // 文件或者视频
         if (item.msgType === 5 || item.msgType === 13) {
           const { clientMsgID, msgContent } = item;

@@ -13,6 +13,7 @@ import {notifyRenderer, sendRefreshToken} from "../ipcMain/ipcMainEvents";
 import {batchUpdateSessionStatus, batchUpdateTopOrDisturb} from "../utils/session";
 import {getAllHistoryChatResult, getHistoryChatResult} from "../ipcMain/ipcMainChat";
 import changeMsgState from "../handleMessage/changeMsgState";
+import {messageStatusManager} from "../index";
 
 export default class MessageQueue {
     queue = new Set()
@@ -62,8 +63,13 @@ export default class MessageQueue {
                 break
             case OBJECTTYPE.SENDMSGCALLBACK:
                 // 3代表发送消息回执
-                //根据好友ID确认修改的表名，消息Id修改消息发送状态 msgState  //消息状态  0原生  1  发送中  2 成功  3 失败
-                await changeMsgState(message)
+                if(messageStatusManager.hasMessage(message.clientMessageId)){
+                    messageStatusManager.deleteMessage(message.clientMessageId);
+                    //根据好友ID确认修改的表名，消息Id修改消息发送状态 msgState  //消息状态  0原生  1  发送中  2 成功  3 失败
+                    await changeMsgState(message)
+                }else{
+                    console.log("回执超时,消息已更改为超时状态");
+                }
                 break
             case OBJECTTYPE.UNREADMSG:
                 // console.log('------------未读:', message)
