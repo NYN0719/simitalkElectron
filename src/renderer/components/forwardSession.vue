@@ -390,7 +390,6 @@ const submit = async () => {
   }
 };
 const submitForwardOneByOne = async () => {
-  console.log("props.forwardMsgList", props.forwardMsgList);
   const messageManager = new MessageManager();
   //获取转发消息
   const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
