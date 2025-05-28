@@ -14,6 +14,7 @@ const WebSocket = require('ws')
 const { powerMonitor } = require('electron');
 import { fileSliceUploaderMap, fileSliceDownloaderMap } from '../ipcMain/ipcMainFile'
 import {batchUpdateSessionStatus,batchUpdateTopOrDisturb} from '../utils/session';
+import {messageStatusManager} from "../index";
 
 const url = import.meta.env.VITE_SOCKET_URL
 const wsUrl = url;
@@ -338,6 +339,13 @@ function Offline() {
  */
 function sendMsg(data) {
 	if (isWebSocketConnected()) {
+		if(data.objectType == OBJECTTYPE.CHAT) {
+			messageStatusManager.addMessage(data);
+		}
+		if(data.objectType == OBJECTTYPE.SENDMSGONEBYONE){
+			messageStatusManager.addForwardSingleMessage(data);
+		}
+
 		const requestString = getRequestString(data)
 		ws.send(requestString)
 	} else {

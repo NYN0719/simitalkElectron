@@ -38,9 +38,8 @@ async function setSession(item, length) {
     // 如果会话中的时间晚于新消息时间，则不更新会话
     // 批量逐条转发后台过来的消息不一定按时间推送
     const clientMessageId = newItem.messageBody.withdrawMessageId ||newItem.messageBody.clientMessageId
-    // 20ms 因为聊天表和会话表插入时间有差异
+    // 20ms 是逐条转发顺序不一致导致, 会有误差，所以减去20ms（可能会有问题）
     if (!clientMessageId.includes('forword') && sessionObj.sessionTime-20 >= (newItem.msgTime || new Date().getTime())) {
-      // console.log(33333,sessionObj.sessionTime,newItem.msgTime)
       return false
     }
     // 更新会话图片、名称、内容、时间和未读数
@@ -51,7 +50,6 @@ async function setSession(item, length) {
       // 撤回消息，未读数减一
       sessionObj.unreadNum--
     }
-
     sessionObj.sessionTime = newItem.msgTime || new Date().getTime()
 
   
@@ -168,7 +166,7 @@ async function notifyRendererSession() {
     const oneForwarding = store.get('oneForwarding')
     // console.log('oneForwarding',oneForwarding)
     // 消息在0.1秒内不重复通知
-    if(new Date().getTime() - lastNotifyTime < 100||oneForwarding||false){
+    if(new Date().getTime() - lastNotifyTime < 100||oneForwarding){
       // console.log('0.1秒内不重复通知')
       sessionArr = await getSessionAllFromTable()
       // 以sessionArr构建Map，方便查找
