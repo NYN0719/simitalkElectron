@@ -311,6 +311,10 @@ ipcMain.handle("get-file-size", async (event, filePath) => {
   }
 });
 
+// 获取文件名
+ipcMain.handle("get-file-base-name", async (event, filePath) => {
+  return path.basename(filePath);
+});
 // 批量保存文件到电脑
 ipcMain.handle("save-batch-file-to-computer", async (event, fileList) => {
   try {
