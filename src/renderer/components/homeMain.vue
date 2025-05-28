@@ -634,6 +634,7 @@ const delSession = async () => {
     nowSession.value.sessionContent = "";
     chatStore.setNowSession({});
     deleteSessionHistory(nowSession.value);
+    chatStore.setLastSelectedThirdID(null)
     updateSessionobj(nowSession.value);
     setState({}, "selectedfriend");
   });
@@ -646,6 +647,7 @@ const deleteGrounp = () => {
     deleteSessionGroud(nowSession.value);
     moredrawer.value = false;
     chatStore.setNowSession({});
+    chatStore.setLastSelectedThirdID(null)
     nowSession.value.ID = "";
     ElMessage({
       type: "success",

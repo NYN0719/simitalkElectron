@@ -157,6 +157,6 @@ li{
 }
 :deep(.el-badge__content--danger){
   background-color: #ff0000 !important;
-  z-index: 1;
+  z-index: 0;
 }
 </style>
