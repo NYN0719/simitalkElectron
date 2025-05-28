@@ -150,6 +150,8 @@ export async function getSessionAllFromTable() {
             data,
             content[i]
           );
+          // 更新会话时间
+          content[i].sessionTime = data.msgTime
           try {
             await insertOrReplaceSessionToTable(content[i]);
           } catch (error) {
@@ -169,6 +171,8 @@ export async function getSessionAllFromTable() {
             data,
             content[i]
           );
+          // 更新会话时间
+          content[i].sessionTime = data.msgTime
           try {
             await insertOrReplaceSessionToTable(content[i]);
           } catch (error) {

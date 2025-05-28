@@ -166,7 +166,7 @@ async function notifyRendererSession() {
     const oneForwarding = store.get('oneForwarding')
     // console.log('oneForwarding',oneForwarding)
     // 消息在0.1秒内不重复通知
-    if(new Date().getTime() - lastNotifyTime < 100||oneForwarding||false){
+    if(new Date().getTime() - lastNotifyTime < 100||oneForwarding){
       // console.log('0.1秒内不重复通知')
       sessionArr = await getSessionAllFromTable()
       // 以sessionArr构建Map，方便查找
