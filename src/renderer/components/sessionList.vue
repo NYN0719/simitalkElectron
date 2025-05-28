@@ -405,7 +405,7 @@ defineExpose({currentUnreadNum})
   box-sizing: border-box;
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
   background: #fff;
   .el-icon-menu {
     width: 1.5em;

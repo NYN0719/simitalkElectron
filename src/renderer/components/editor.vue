@@ -1078,7 +1078,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
         class="editormain"
         :style="{
           height: quoteObj.ID
-            ? sidebarHeight - 120 + 'px'
+            ? sidebarHeight - 130 + 'px'
             : sidebarHeight - 100 + 'px',
         }"
         @input="handleInput"
@@ -1090,7 +1090,6 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           'justify-between': quoteObj.clientMsgID,
           'justify-end': !quoteObj.clientMsgID,
         }"
-        :style="{marginTop: quoteObj.clientMsgID ? '15px' : '0'}"
       >
         <div class="quoteClass" v-if="quoteObj.clientMsgID">
           <div class="quoteClassName"></div>
@@ -1346,6 +1345,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
     padding: 0 15px;
     font-size: 16px;
     color: #1a1a1a;
+    margin-bottom: 20px;
     line-height: 24px;
     // overflow-y: scroll;
     white-space: pre-wrap; /* 保留换行符并自动换行 */
@@ -1607,12 +1607,10 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
   border-radius: 10px;
   display: flex;
   align-items: center;
-  margin-top: 15px;
+  justify-content: flex-start;
   padding-right: 20px;
-  margin-bottom: 10px;
-  justify-content: space-between;
-  // margin-bottom: 20px;
-  // margin: 10px 0;
+  margin-bottom: 20px;
+  margin-top: 10px;
   .submit {
     margin-right: 20px;
   }
