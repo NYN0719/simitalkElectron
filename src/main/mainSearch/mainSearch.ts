@@ -17,18 +17,35 @@ export default function mainSearch(searchText) {
 async function searchFriends(searchText) {
     const friendList: any[] = await initFriendList();
     const result = friendList?.filter(item => {
-        let searchIndex = item.userNick.indexOf(searchText);
+        let searchIndex = item.markName.indexOf(searchText);
         if (searchIndex > -1) {
             item.highLight = {start: searchIndex, length: searchText.length};
+            item.matchType = "markName";
             return true;
         }
-        if (item.pinYin) {
-            const highLight = matchPinYin(searchText, item.pinYin);
+        searchIndex = item.userNick.indexOf(searchText);
+        if (searchIndex > -1) {
+            item.highLight = {start: searchIndex, length: searchText.length};
+            item.matchType = "userNick";
+            return true;
+        }
+        if (item.markNamePinYin) {
+            const highLight = matchPinYin(searchText, item.markNamePinYin);
             if (highLight) {
                 item.highLight = highLight;
+                item.matchType = "markName";
                 return true;
             }
         }
+        if (item.userNickPinYin) {
+            const highLight = matchPinYin(searchText, item.userNickPinYin);
+            if (highLight) {
+                item.highLight = highLight;
+                item.matchType = "userNick";
+                return true;
+            }
+        }
+        
         return false;
     })
 
@@ -86,21 +103,47 @@ async function searchGroupUsers(searchText: string, groupIds: number[]) {
         const users = await getGroupUserByGroupIdFromTable(id);
         if (users.length == 0) continue;
         for (let user of users) {
-            let searchIndex = user.userNick.indexOf(searchText);
-            const userInfo: GroupResultUserInfo = {highLight: {length: 0, start: 0}, userNick: ""};
+
+            const userInfo: GroupResultUserInfo = {
+                highLight: { length: 0, start: 0 },
+                userMarkName: user.userMarkName,
+                userNick: user.userNick,
+                matchType: "userMarkName"
+            };
+            let searchIndex,pinYin;
+            if(userInfo.userMarkName){
+                searchIndex = user.userMarkName.indexOf(searchText);
+                //字符匹配
+                if (searchIndex > -1) {
+                    userInfo.highLight = {start: searchIndex, length: searchText.length};
+                    results.push({groupId: id, userInfo})
+                    break;
+                }
+                //拼音匹配
+                pinYin = pinyin(user.userMarkName, {toneType: 'none', type: 'array'});
+                if (pinYin) {
+                    const highLight = matchPinYin(searchText, pinYin);
+                    if (highLight) {
+                        userInfo.highLight = highLight;
+                        results.push({groupId: id, userInfo})
+                        break;
+                    }
+                }
+            }
+
+            searchIndex = user.userNick.indexOf(searchText);
+            userInfo.matchType = "userNick";
             //字符匹配
             if (searchIndex > -1) {
-                userInfo.userNick = user.userNick;
                 userInfo.highLight = {start: searchIndex, length: searchText.length};
                 results.push({groupId: id, userInfo})
                 break;
             }
             //拼音匹配
-            const pinYin = pinyin(user.userNick, {toneType: 'none', type: 'array'});
+            pinYin = pinyin(user.userNick, {toneType: 'none', type: 'array'});
             if (pinYin) {
                 const highLight = matchPinYin(searchText, pinYin);
                 if (highLight) {
-                    userInfo.userNick = user.userNick;
                     userInfo.highLight = highLight;
                     results.push({groupId: id, userInfo})
                     break;
@@ -126,7 +169,7 @@ export async function searchChatHistory(searchText: string,windowSource='') {
 
     for(const friend of friendList) {
         let sql = '';
-        if(friend.markName.indexOf(searchText) > -1) {
+        if(friend.markName.indexOf(searchText) > -1 || friend.userNick.indexOf(searchText) > -1) {
             sql = `SELECT * FROM friend_msg_${friend.userId} WHERE senderID = ${friend.userId} OR LOWER(msgContent) LIKE '%${searchText.toLowerCase()}%';`
         }else{
             sql = `SELECT * FROM friend_msg_${friend.userId} WHERE LOWER(msgContent) LIKE '%${searchText.toLowerCase()}%';`
@@ -138,7 +181,8 @@ export async function searchChatHistory(searchText: string,windowSource='') {
                 type: "friend",
                 avatar: friend.userHeadUrl,
                 id: friend.userId,
-                name: friend.markName,
+                nickName: friend.userNick,
+                markName: friend.markName,
                 count: sqlResult.length,
             });
         }
@@ -154,7 +198,8 @@ export async function searchChatHistory(searchText: string,windowSource='') {
                 type: "group",
                 avatar: group.groupHeadUrl,
                 id: group.id,
-                name: group.groupName,
+                nickName: group.groupName,
+                markName: group.groupName,
                 count: sqlResult.length,
             });
         }
@@ -181,10 +226,10 @@ export async function searchChatDetails(data:SearchDetailsParams) {
         
         const friendList: any[] = await initFriendList();
         const friend = friendList.find(f=> f.userId === data.id);
-        if(friend.markName.indexOf(data.searchText) > -1) {
-            sql = `SELECT * FROM friend_msg_${data.id} WHERE senderID = ${data.id} OR LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%';`
+        if(friend.markName.indexOf(data.searchText) > -1 || friend.userNick.indexOf(data.searchText) > -1) {
+            sql = `SELECT * FROM friend_msg_${data.id} WHERE senderID = ${data.id} OR LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%' ORDER BY msgTime DESC;`
         }else{
-            sql = `SELECT * FROM friend_msg_${data.id} WHERE LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%';`
+            sql = `SELECT * FROM friend_msg_${data.id} WHERE LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%' ORDER BY msgTime DESC;`
         }
         
     }
@@ -201,20 +246,23 @@ export async function searchChatDetails(data:SearchDetailsParams) {
         if(item.senderID === currentUser.id){
             item.userInfo = {
                 avatar: currentUser.userHeadUrl,
-                name: currentUser.userNick,
+                userNick: currentUser.userNick,
+                markName: currentUser.markName,
             }
         }else{
             if(data.type === "friend") {
                 const userInfo = friendList.find(f=> f.userId === item.senderID)
                 item.userInfo = {
                     avatar: userInfo.userHeadUrl,
-                    name: userInfo.markName,
+                    userNick: userInfo.userNick,
+                    markName: userInfo.markName,
                 }
             }else if(data.type === "group"){
                 const userInfo = groupUserList.find(f=> f.userId === item.senderID)
                 item.userInfo = {
                     avatar: userInfo.userHeadUrl,
-                    name: userInfo.markName || userInfo.userNick,
+                    userNick: userInfo.userNick,
+                    markName: userInfo.userMarkName,
                 }
             }
         }
@@ -266,8 +314,8 @@ function getGroupSearchSql(groupId,searchText){
         FROM groupChatTable_${groupId} gc
         INNER JOIN groupUserTable gu 
         ON gc.senderId = gu.userId
-        WHERE gu.groupId = ${groupId} AND (LOWER(gc.msgContent) LIKE '%${searchText.toLowerCase()}%' OR LOWER(gu.userNick) like '%${searchText.toLowerCase()}%')
-        ORDER BY msgTime ASC
+        WHERE gu.groupId = ${groupId} AND (LOWER(gc.msgContent) LIKE '%${searchText.toLowerCase()}%' OR LOWER(gu.userNick) like '%${searchText.toLowerCase()}%' OR LOWER(gu.userMarkName) like '%${searchText.toLowerCase()}%')
+        ORDER BY msgTime DESC
     `;
 }
 
@@ -278,22 +326,30 @@ function getGroupSearchSql(groupId,searchText){
  * @returns 
  */
 function filterMsgType(chatItem,searchText){
-    if(chatItem.userNick && chatItem.userNick.toLowerCase().indexOf(searchText.toLowerCase()) > -1){
+    if(chatItem.markName && chatItem.markName.toLowerCase().indexOf(searchText.toLowerCase()) > -1){
         return true;
     }
     if(chatItem.msgType === MESSAGETYPE.TEXT){
         return true;
     }
-    const obj = JSON.parse(chatItem.msgContent);
-    if(chatItem.msgType === MESSAGETYPE.FILE){
-        if(obj.fileName.toLowerCase().indexOf(searchText.toLowerCase()) > -1){
-            return true;
-        }
+    if(chatItem.msgType === MESSAGETYPE.REVOKE){
+        return false;
     }
-    if(chatItem.msgType === MESSAGETYPE.QUOTE){
-        if(obj.text.toLowerCase().indexOf(searchText.toLowerCase()) > -1){
-            return true;
+    try{
+        const obj = JSON.parse(chatItem.msgContent);
+        if(chatItem.msgType === MESSAGETYPE.FILE){
+            if(obj.fileName.toLowerCase().indexOf(searchText.toLowerCase()) > -1){
+                return true;
+            }
         }
+        if(chatItem.msgType === MESSAGETYPE.QUOTE){
+            if(obj.text.toLowerCase().indexOf(searchText.toLowerCase()) > -1){
+                return true;
+            }
+        }
+    }catch (e) {
+        console.error("filterMsgType Error:", e, chatItem);
+        return false
     }
     return false;
 }

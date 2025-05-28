@@ -26,7 +26,12 @@
                     <dt>联系人</dt>
                     <dd v-for="friend in (showMore.friend?friendList:friendList.slice(0,3))" :key="friend.userId" @click="changeCurrentSession(friend)">
                         <img :src="friend.userHeadUrl"/>
-                        <span v-html="getColorText(friend.userNick,friend.highLight)"/>
+                        <div>
+                            <div v-if="friend.matchType === 'markName'" v-html="getColorText(friend.markName,friend.highLight)"/>
+                            <div v-else>{{ friend.markName }}</div>
+
+                            <div v-if="friend.matchType === 'userNick'" class="includeInfo">昵称: <span v-html="getColorText(friend.userNick,friend.highLight)" /></div>
+                        </div>
                     </dd>
                     <div class="showMore" v-if="!showMore.group && friendList.length>3">查看全部({{friendList.length}})</div>
                 </dl>
@@ -41,7 +46,12 @@
                             <img :src="group.groupHeadUrl"/>
                             <div>
                                 <div>{{group.groupName}}</div>
-                                <div class="includeInfo">包含: <span v-html="getColorText(group.userInfo.userNick,group.userInfo.highLight)" /></div>
+                                <div class="includeInfo">
+                                    包含: 
+                                    <span v-if="group.userInfo.userMarkName && group.userInfo.matchType === 'userMarkName'" v-html="getColorText(group.userInfo.userMarkName,group.userInfo.highLight)" />
+                                    <span v-else-if="group.userInfo.userMarkName && group.userInfo.matchType === 'userNick'">{{group.userInfo.userMarkName}} (<span v-html="getColorText(group.userInfo.userNick,group.userInfo.highLight)" />)</span>
+                                    <span v-else-if="group.userInfo.matchType === 'userNick'" v-html="getColorText(group.userInfo.userNick,group.userInfo.highLight)"></span>
+                                </div>
                             </div>
                         </template>
                     </dd>
@@ -52,7 +62,7 @@
                     <dd v-for="history in chatHistoryList.slice(0,3)" :key="history.id" @click="showHistorySearchDetail(history)">
                         <img :src="history.avatar"/>
                         <div>
-                            <div>{{history.name}}</div>
+                            <div>{{history.markName}}</div>
                             <div class="includeInfo">{{history.count}}条相关聊天记录</div>
                         </div>
                     </dd>
@@ -76,7 +86,7 @@ import {debounce} from "@/common/utils";
 import {useChatStore} from "@/store/pinia";
 
 const inputRef = ref(null);
-const searchText = ref('nmm');
+const searchText = ref('zfz');
 const resultVisible = ref(true);
 const friendList = ref([]);
 const groupList = ref([]);
@@ -141,7 +151,7 @@ function changeCurrentSession(obj){
         thirdID: obj.userId || obj.id,
         chartType: obj.userId ? 0 :1,
         sessionPic: obj.userHeadUrl || obj.groupHeadUrl,
-        sessionName: obj.markName || obj.userNick || obj.groupName,
+        sessionName: obj.markName || obj.markName || obj.groupName,
     });
     clearInput();
 }

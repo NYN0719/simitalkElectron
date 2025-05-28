@@ -11,7 +11,8 @@ export async function initFriendList() {
     const stateList = await store.get('fiendList');
     cache.friendList = stateList.reduce((p, c, index) => {
         c.data.forEach(item => {
-            if (item.userNick) item.pinYin = pinyin(item.userNick, {toneType: 'none', type: 'array'});
+            if (item.userNick) item.userNickPinYin = pinyin(item.userNick, {toneType: 'none', type: 'array'});
+            if (item.markName) item.markNamePinYin = pinyin(item.markName, {toneType: 'none', type: 'array'});
         })
         return p.concat(c.data);
     }, [])

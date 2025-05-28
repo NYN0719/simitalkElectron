@@ -4,15 +4,18 @@ export type GroupSearchResult = {
 }
 
 export type GroupResultUserInfo = {
+    userMarkName: string,
     userNick: string,
-    highLight: { start: number, length: number }
+    highLight: { start: number, length: number },
+    matchType: "userMarkName" | "userNick"
 }
 
 export type HistoryResult = {
     type: "group" | "friend"
     avatar: string
     id: number,
-    name: string,
+    nickName: string,
+    markName: string,
     count: number
 }
 

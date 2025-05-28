@@ -23,9 +23,9 @@
         <div class="bottom">
             <ul class="personList">
                 <li v-for="item in countList" :key="item.id" @click="searchDetailList(item)" :class="{ current: selected && item.id === selected.id }">
-                    <img :src="item.avatar" :alt="item.name">
+                    <img :src="item.avatar" :alt="item.markName">
                     <div>
-                        <div>{{ item.name }}</div>
+                        <div>{{ item.markName }}</div>
                         <div>{{ item.count }}条相关聊天记录</div>
                     </div>
                 </li>
@@ -40,7 +40,11 @@
                         <img :src="item.userInfo.avatar" />
                         <div>
                             <div class="titArea">
-                                <div>{{ item.userInfo.name }} {{ item.clientMsgID }}</div>
+                                <div>
+                                    <span v-if="item.userInfo.markName">{{ item.userInfo.markName }} ({{ item.userInfo.userNick }}) </span>
+                                    <span v-else>{{ item.userInfo.userNick }}</span>
+                                    
+                                </div>
                                 <div class="msgTime">{{ formatTime(item.msgTime) }}</div>
                             </div>
                             <div class="chatDetail">
