@@ -422,6 +422,7 @@ export const getGroupChat = async (
     // 将 groupInfo 的forEach 改为 for
     for (let i = 0; i < groupInfo.length; i++) {
       const item = groupInfo[i];
+      /*
       if (item.msgState === 1) {
         const msgTime = item.msgTime;
         const nowTime = new Date().getTime();
@@ -455,6 +456,7 @@ export const getGroupChat = async (
           }
         }
       }
+       */
       await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 });
     }
   }
