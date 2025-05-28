@@ -1077,7 +1077,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
         @dragover.prevent="handleDragOver"
         class="editormain"
         :style="{
-          height: quoteObj.ID
+          height: quoteObj.clientMsgID
             ? sidebarHeight - 130 + 'px'
             : sidebarHeight - 100 + 'px',
         }"
