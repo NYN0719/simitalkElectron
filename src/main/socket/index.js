@@ -339,8 +339,11 @@ function Offline() {
  */
 function sendMsg(data) {
 	if (isWebSocketConnected()) {
-		if(data.objectType === OBJECTTYPE.CHAT) {
+		if(data.objectType == OBJECTTYPE.CHAT) {
 			messageStatusManager.addMessage(data);
+		}
+		if(data.objectType == OBJECTTYPE.SENDMSGONEBYONE){
+			messageStatusManager.addForwardSingleMessage(data);
 		}
 
 		const requestString = getRequestString(data)

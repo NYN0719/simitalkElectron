@@ -12,8 +12,8 @@ export default class MessageStatusManager {
     }
 
     addMessage(data): void {
-        if (data.objectType !== OBJECTTYPE.CHAT) return;
-        this.messages.set(data.messageBody.clientMessageId, data.objectId);
+        if (!data.messageBody || !data.messageBody.clientMessageId) return;
+        this.messages.set(data.messageBody.clientMessageId, data);
         setTimeout(() => {
             if (this.hasMessage(data.messageBody.clientMessageId)) {
                 console.log('message time out:', data);
@@ -22,6 +22,18 @@ export default class MessageStatusManager {
             }
 
         }, this.timeout * 1000)
+    }
+
+    /**
+     * 添加逐条转发
+     * @param data
+     */
+    addForwardSingleMessage(data): void {
+        data.messageList.forEach((messageArray) => {
+            messageArray.forEach((message) => {
+                this.addMessage(message);
+            })
+        })
     }
 
     hasMessage(clientMessageId: string): boolean {
