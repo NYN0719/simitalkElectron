@@ -1090,6 +1090,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           'justify-between': quoteObj.clientMsgID,
           'justify-end': !quoteObj.clientMsgID,
         }"
+        :style="{ marginTop: quoteObj.clientMsgID ? '0px' : '-30px' }"
       >
         <div class="quoteClass" v-if="quoteObj.clientMsgID">
           <div class="quoteClassName"></div>
@@ -1602,7 +1603,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
   color: #737373;
 }
 .footerBtn {
-  height: 45px;
+  height: 50px;
   width: 100%;
   border-radius: 10px;
   display: flex;
@@ -1610,7 +1611,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
   justify-content: flex-start;
   padding-right: 20px;
   margin-bottom: 20px;
-  margin-top: 10px;
+  // margin-top: 10px;
   .submit {
     margin-right: 20px;
   }
