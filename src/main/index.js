@@ -27,12 +27,14 @@ const path = require("path");
 import { checkApi, checkSocket } from "./network-check";
 import reportSessionSetting from "./reportSessionSetting";
 import AvatarDownloader from "./utils/avatarDownloader";
+import MessageStatusManager from "./utils/messageStatusManager";
 let myWindow = null;
 let tray = null;
 let flashInterval = null; // 用于Windows托盘图标闪烁
 let unreadCount = 0; // 未读消息计数
 import "./update";
 const avatarDownloader = new AvatarDownloader()
+export const messageStatusManager = new MessageStatusManager();
 
 console.log("app start");
 app.isQuiting = false; // 初始化退出标志
