@@ -131,6 +131,10 @@ const OBJECTTYPE = {
    */
   OFFLINE:6,
   /**
+   * 逐条转发
+   */
+  SENDMSGONEBYONE:7,
+  /**
    * 添加好友
    */
   AddFRIEND:8,
