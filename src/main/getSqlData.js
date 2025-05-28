@@ -182,7 +182,7 @@ export const getChat = async (
       for (let i = 0; i < data.length; i++) {
         const item = data[i];
         if (item.msgState === 1) {
-          item.msgState = 3;
+          // item.msgState = 3;
           if (item.msgType === 5 || item.msgType === 13) {
             const { msgContent, clientMsgID } = item;
             const parsedContent = JSON.parse(msgContent);
@@ -213,6 +213,7 @@ export const getChat = async (
       return data;
     }
     //获取会当前会话数据
+    /* 统一由messageStateManager处理
     for (let i = 0; i < data.length; i++) {
       const item = data[i];
       if (item.msgState === 1) {
@@ -241,6 +242,7 @@ export const getChat = async (
       }
       await modifyChatItem(item, nowSession);
     }
+    */
     return data;
   } catch (error) {
     console.error("getChat error", error);
