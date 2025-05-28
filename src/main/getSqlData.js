@@ -141,7 +141,6 @@ export async function modifyChatItem(item, nowSession) {
   //     content.videoImageUrl = res;
   //     item.msgContent = JSON.stringify(content);
 	// 	})
-
   // }
   // 处理 msgType 为 25 的消息 如果是引用本人消息的话 处理引用的名字
   if (item.msgType === 25) {
@@ -213,36 +212,35 @@ export const getChat = async (
       return data;
     }
     //获取会当前会话数据
-    /* 统一由messageStateManager处理
+    //  统一由messageStateManager处理
     for (let i = 0; i < data.length; i++) {
       const item = data[i];
-      if (item.msgState === 1) {
-        const msgTime = item.msgTime;
-        const nowTime = new Date().getTime();
-        const time = (nowTime - msgTime) / 1000;
-        if (item.msgType === 0 || item.msgType === 25) {
-          if (time > 5) {
-            item.msgState = 3;
-            // 异步更新数据库
-            updateChatToTable(friendID, item);
-          }
-        } else if (item.msgType === 1) {
-          if (time > 60 * 1) {
-            item.msgState = 3;
-            // 异步更新数据库
-            updateChatToTable(friendID, item);
-          }
-        } else if (item.msgType === 5) {
-          if (time > 60 * 3) {
-            item.msgState = 3;
-            // 异步更新数据库
-            updateChatToTable(friendID, item);
-          }
-        }
-      }
+      // if (item.msgState === 1) {
+      //   const msgTime = item.msgTime;
+      //   const nowTime = new Date().getTime();
+      //   const time = (nowTime - msgTime) / 1000;
+      //   if (item.msgType === 0 || item.msgType === 25) {
+      //     if (time > 5) {
+      //       item.msgState = 3;
+      //       // 异步更新数据库
+      //       updateChatToTable(friendID, item);
+      //     }
+      //   } else if (item.msgType === 1) {
+      //     if (time > 60 * 1) {
+      //       item.msgState = 3;
+      //       // 异步更新数据库
+      //       updateChatToTable(friendID, item);
+      //     }
+      //   } else if (item.msgType === 5) {
+      //     if (time > 60 * 3) {
+      //       item.msgState = 3;
+      //       // 异步更新数据库
+      //       updateChatToTable(friendID, item);
+      //     }
+      //   }
+      // }
       await modifyChatItem(item, nowSession);
     }
-    */
     return data;
   } catch (error) {
     console.error("getChat error", error);
