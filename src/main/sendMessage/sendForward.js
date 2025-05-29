@@ -184,7 +184,7 @@ async function sendMergedForward(data) {
     // console.log("socketMsg", socketMsg);
     sendMsg(socketMsg);
     // 接受消息，和发送一样处理
-    handleChatMessage(socketMsg);
+    await handleChatMessage(socketMsg);
     // 转发后更新当前聊天窗口,如果转发给当前用户，则更新当前聊天窗口
     notifyRenderer("reloadForwardCurrentChatRoomData", {
       targetID: item.targetID,
