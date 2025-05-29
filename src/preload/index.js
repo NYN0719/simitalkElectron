@@ -81,6 +81,8 @@ const api = {
   checkFileExists:(filePath) => ipcRenderer.invoke('check-file-exists', filePath),
   // 获取文件大小
   getFileSize: (filePath) => ipcRenderer.invoke('get-file-size', filePath),
+  // 获取文件名
+  getFileBaseName: (filePath) => ipcRenderer.invoke('get-file-base-name', filePath),
   // 批量保存文件
   saveBatchFileToComputer: (fileList) => ipcRenderer.invoke('save-batch-file-to-computer', fileList),
   getAvatarPath(name,url) {

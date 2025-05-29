@@ -632,7 +632,9 @@ const delSession = async () => {
       message: "删除成功",
     });
     nowSession.value.sessionContent = "";
+    chatStore.setNowSession({});
     deleteSessionHistory(nowSession.value);
+    chatStore.setLastSelectedThirdID(null)
     updateSessionobj(nowSession.value);
     setState({}, "selectedfriend");
   });
@@ -644,13 +646,15 @@ const deleteGrounp = () => {
   }).then(() => {
     deleteSessionGroud(nowSession.value);
     moredrawer.value = false;
+    chatStore.setNowSession({});
+    chatStore.setLastSelectedThirdID(null)
     nowSession.value.ID = "";
     ElMessage({
       type: "success",
       message: "删除成功",
     });
     setState({}, "selectedfriend");
-    getFriendListAndGroupList();
+    // getFriendListAndGroupList();
   });
 };
 // const moredrawerClocse = ref(false)

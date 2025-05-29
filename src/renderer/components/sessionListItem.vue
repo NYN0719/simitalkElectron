@@ -65,8 +65,8 @@ const props = defineProps({
   justify-content: space-between;
   width: 100%;
   .miandarao {
-    width: 24px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     flex-shrink: 0;
     img {
       width: 100%;
@@ -157,6 +157,6 @@ li{
 }
 :deep(.el-badge__content--danger){
   background-color: #ff0000 !important;
-  z-index: 1;
+  z-index: 0;
 }
 </style>

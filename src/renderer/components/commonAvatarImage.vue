@@ -26,7 +26,8 @@ const props = defineProps({
     noCache: Boolean
 });
 
-const imageSrc = ref('../assets/images/mrPoto.png');
+const defaultAvatar = new URL("@/assets/images/mrPoto.png", import.meta.url).href;
+const imageSrc = ref('')
 const store = useChatStore();
 const v = ref(Date.now());
 
@@ -34,12 +35,14 @@ function getAvatarUrl(isRefresh) {
     const path = api.getAvatarPath(props.name, props.url);
     if (path) {
         imageSrc.value = `file://${path}?t=${!isRefresh&&cache?v.value:Date.now()}`;
+    }else{
+        imageSrc.value = defaultAvatar;
     }
 }
 
 // 处理图片加载错误
 const handleImageError = () => {
-    imageSrc.value = `../assets/images/mrPoto.png`
+    imageSrc.value = defaultAvatar;
 };
 
 onMounted(() => {

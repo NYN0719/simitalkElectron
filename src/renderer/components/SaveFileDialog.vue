@@ -50,6 +50,7 @@ const { ipcRenderer } = window.electron;
 import { createMessage } from "@/common/plugins/globalMessage";
 import useFile from "@/hook/useFile";
 import { formatBytes, formatString } from "@/common/utils";
+
 const { getFileType } = useFile();
 const chatStore = useChatStore();
 const props = defineProps({
@@ -80,8 +81,8 @@ const getFilteredFiles = async () => {
       computeFileSize = item.fileSize;
     } else if (item.msgType === MESSAGE_TYPE.VIDEO) {
       const localUrl = item.localUrl;
-      const url = localUrl.split("/").pop();
-      name = url;
+      const baseName = await window.api.getFileBaseName(localUrl);
+      name = baseName;
       size = item.fileSize;
       if(isNaN(item.fileSize)){
         computeFileSize = item.fileSize;
@@ -89,10 +90,10 @@ const getFilteredFiles = async () => {
       type = item.fileType;
     } else if (item.msgType === MESSAGE_TYPE.IMAGE) {
       const localUrl = item.localUrl;
-      const url = localUrl.split("/").pop();
       // 图片没有大小 根据localUrl获取大小,同步获取
       let imageSize = await window.api.getFileSize(localUrl);
-      name = url;
+      const baseName = await window.api.getFileBaseName(localUrl);
+      name = baseName;
       size = imageSize;
       type = 0;
     }
