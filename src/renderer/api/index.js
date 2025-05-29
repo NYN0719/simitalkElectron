@@ -230,7 +230,6 @@ function uploadImge(file, onProgress) {
     const type = file.name.split('.').pop();
     const newFile = renameFile(file, `${new Date().getTime()}.${type}`);
     formData.append('file', newFile);
-    console.log("111111",fetchObj['uploadPrivateChatFile']);
     $axios({
       ...fetchObj['uploadPrivateChatFile'],
       data: formData,

@@ -65,8 +65,8 @@ const props = defineProps({
   justify-content: space-between;
   width: 100%;
   .miandarao {
-    width: 24px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     flex-shrink: 0;
     img {
       width: 100%;
