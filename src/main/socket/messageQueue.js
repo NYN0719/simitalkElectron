@@ -14,6 +14,7 @@ import {batchUpdateSessionStatus, batchUpdateTopOrDisturb} from "../utils/sessio
 import {getAllHistoryChatResult, getHistoryChatResult} from "../ipcMain/ipcMainChat";
 import changeMsgState from "../handleMessage/changeMsgState";
 import {messageStatusManager} from "../index";
+import { sendMsg } from './index'
 
 export default class MessageQueue {
     queue = new Set()
