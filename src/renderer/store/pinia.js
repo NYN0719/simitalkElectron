@@ -8,7 +8,6 @@ import { getState } from "@/store";
 
 
 import { FORWARD_MSG_TYPE } from "@/constants";
-import { getState } from "./index";
 const { ipcRenderer } = window.electron
 export const useChatStore = defineStore('SimiTalk', () => {
   const sessionStateSet = ref(new Set());
