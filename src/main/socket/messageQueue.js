@@ -30,11 +30,12 @@ export default class MessageQueue {
         this.isRunning = true;
         let iterator = this.queue.values();
         for(let message of iterator){
-            await this.handleMessage(message);
+            await this.handleMessage(message).catch((err)=>{
+                console.error('消息队列 handleMessage error',err)
+            });
             this.queue.delete(message);
         }
         this.isRunning = false;
-
     }
 
     async handleMessage(message) {

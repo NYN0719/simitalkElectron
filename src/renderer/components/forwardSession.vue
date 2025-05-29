@@ -250,6 +250,9 @@ const props = defineProps({
     default: [],
   },
 });
+
+const emit = defineEmits(["update:forwardSessionShow"]);
+
 const parsedData = (item) => {
   try {
     if (item?.msgType == 25) {
@@ -276,7 +279,6 @@ const getUrl = async (localUrl) => {
 //   }
 // });
 
-const emit = defineEmits(["update:modelValue"]);
 const cancle = async () => {
   emit("update:forwardSessionShow", false);
 };
