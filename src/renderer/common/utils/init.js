@@ -15,8 +15,10 @@ async function init(id) {
       new Promise((resolve) => {
         ipcRenderer.send('initDB', id)
         ipcRenderer.send('initSensitiveWords')
-        //上报用户配置
-        ipcRenderer.send("reportSessionSetting");
+        //上报用户配置,延迟200ms上报,等待数据库初始化完成
+        setTimeout(() => {
+          ipcRenderer.send("reportSessionSetting");
+        }, 200)
         resolve()
       }),
       connectSocket()

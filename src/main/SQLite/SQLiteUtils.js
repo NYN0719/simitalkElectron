@@ -17,7 +17,7 @@ function initDB(event, userId) {
   const userDataPath = app.getPath("userData");
   const dbPath = resolve(userDataPath, `im_${userid}.sqlite`);
   // 连接到数据库，如果不存在将会自动创建
-  db = new sqlite3.Database(dbPath, (err) => {
+  db = new sqlite3.Database(dbPath, async (err) => {
     if (err) {
       console.error("Failed to create/open database:", err.message);
     } else {
@@ -26,15 +26,14 @@ function initDB(event, userId) {
       //会话表
       createSessionTable();
       //群成员表
-      createGroupUserTable();
+      await createGroupUserTable();
+      const currentVersion = store.get("appVersion");
+      if(store.get("oneTimeJob") != currentVersion){
+        store.set("oneTimeJob",currentVersion);
+        oneTimeJobs[currentVersion] && oneTimeJobs[currentVersion](db);
+      }
     }
   });
-
-  const currentVersion = store.get("appVersion");
-  if(store.get("oneTimeJob") != currentVersion){
-    store.set("oneTimeJob",currentVersion);
-    oneTimeJobs[currentVersion] && oneTimeJobs[currentVersion](db);
-  }
 }
 
 export function getDatabaseConnection(){

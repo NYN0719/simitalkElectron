@@ -28,6 +28,7 @@ async function setSession(item, length) {
   // 初始化会话图片和名称变量
   let sessionPic = '';
   let sessionName = '';
+  // console.log('1111',newItem.sendUserId,userId,newItem)
   // 如果存在会话对象，更新会话信息
   if (sessionObj) {
     // 如果是自己发送的消息，不增加未读数
