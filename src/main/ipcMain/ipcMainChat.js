@@ -19,6 +19,7 @@ import { notifyRenderer } from "./ipcMainEvents";
 import {
   clearChatGroupToTable,
   deleteGroupChatFromTable,
+  updateGroupChatToTable
 } from "../SQLite/groupChatSQLiteManager";
 import { clearChat, deleteChatFromTable } from "../SQLite/chatSQLiteManager";
 import { getGroupUserByGroupIdAndUserIdFromTable } from "../SQLite/groupUserManager";
@@ -29,6 +30,7 @@ import { getHistoryMessageList } from "../socket/index";
 import { myWindow } from "../index";
 import { useAsyncData } from "../http/index";
 import { insertOrReplaceGroupUserToTable } from "../SQLite/groupUserManager";
+import SensitiveWordsManager from '../sensitiveWordsManager'
 
 // 处理获取最近消息的请求
 ipcMain.handle("getRecentHistoryChat", async (event, { limit = 50 }) => {
@@ -126,6 +128,21 @@ ipcMain.on("delete-chat-from-table", async (event, args) => {
       console.error("delete-chat-from-table deleteChatFromTable error", error);
     }
   }
+});
+
+ipcMain.handle('sensitiveWordsCheck',async(event,args)=>{
+  const { isGroup } = args
+  const msgRiskInfo = SensitiveWordsManager.checkMsg(args,isGroup?'group':'user')
+  return msgRiskInfo
+})
+
+ipcMain.on("renderUpdateGroupChatToTable", (event, arg) => {
+  const {groupId,...rest} = arg
+  if (!groupId) {
+    console.error('renderUpdateGroupChatToTable: groupId is null or undefined', arg);
+    return;
+  }
+  updateGroupChatToTable(groupId,rest);
 });
 
 export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
@@ -237,6 +254,9 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
           msgData.markName = friend.markName;
           msgData.userNick = friend.userNick;
           msgData.nickName = friend.markName;
+          msgData.userName = friend.userName;
+          msgData.isDeputyGroupMaster = false;
+          msgData.isGroupMaster = false;
         } else {
           //如果没有找到用户信息
           const result = await useAsyncData("userUserInfo", {
@@ -282,7 +302,7 @@ export async function updateDataChat({ thirdID, ...msgData }) {
 }
 
 export function getHistoryChatResult() {
-  myWindow.webContents.send(`getHistoryChatResult`);
+  myWindow.webContents.send(`getHistoryChatResult`, {});
 }
 
 export function getAllHistoryChatResult() {

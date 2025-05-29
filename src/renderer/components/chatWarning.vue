@@ -8,7 +8,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch, defineExpose } from "vue";
+import { computed, ref, defineExpose } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, setState } from "@/store";
 import { useWhiteListStore } from "@/store/whiteList";
@@ -53,7 +53,7 @@ const getFriendInfo = async () => {
     setState(fiendList, "fiendList");
   } catch (error) {
     // 报错或者使用本地
-    const fiendList = await getState("fiendList");
+    const fiendList = await getState("fiendList")||[]
     const fiendInfo =
       fiendList
         .flatMap((fiend) => fiend.data)
@@ -78,6 +78,7 @@ const getGroupInfo = async () => {
       riskLevel.value = groupInfo.riskLevel;
       whiteListStore.checkGroupManagerOrOwnerIsInWhiteList(groupInfo);
       const groupList = await getState("groupList");
+      if(groupList?.length){
       groupList.forEach((item) => {
         if (item.data) {
           item.data.forEach((group) => {
@@ -87,11 +88,12 @@ const getGroupInfo = async () => {
           });
         }
       });
-      setState(groupList, "groupList");
+        setState(groupList, "groupList");
+      }
     }
   } catch (error) {
     // 报错或者没有网络，使用本地
-    const groupList = await getState("groupList");
+    const groupList = await getState("groupList")||[]
     const groupInfo =
       groupList
         .flatMap((group) => group.data)
@@ -113,34 +115,25 @@ const warningText = computed(() => {
 
 const getUserOrGroupInfo = async () => {
   if (isGroup.value) {
-    getGroupInfo();
+    await getGroupInfo();
   } else {
-    getFriendInfo();
+    await getFriendInfo();
   }
 };
-watch(
-  () => props.thirdID,
-  async () => {
-    // 每次切换好友或群组时，初始化白名单
-    try {
-      await whiteListStore.init();
-    } catch (error) {
-      console.error(error);
-    }finally{
-      getGroupUserPromptConfig();
-      getUserOrGroupInfo();
-    }
-  },
-  {
-    immediate: true,
-  }
-);
+const init = async () => {
+  await getUserOrGroupInfo();
+  getGroupUserPromptConfig();
+}
+
 // 刷新风险信息,在聊天页面，当收到风险人员时，刷新风险信息
 ipcRenderer.on("refresh-risk-info", (event, response) => {
   getUserOrGroupInfo();
 });
+
 defineExpose({
   getGroupInfo,
+  getUserOrGroupInfo,
+  init
 });
 </script>
 

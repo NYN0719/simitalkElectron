@@ -5,6 +5,8 @@ import {
   computed,
   onMounted,
   onBeforeUnmount,
+  nextTick,
+  watch
 } from "vue";
 import { useChatStore } from "@/store/pinia";
 import {
@@ -22,10 +24,82 @@ const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 import { useOnline } from "@vueuse/core";
 import useNowSession from "@/hook/useNowSeesion";
+import { createMessage } from "@/common/plugins/globalMessage";
+
 const { getNowSessionItem } = useNowSession();
+import { FORWARD_MSG_TYPE } from "@/constants";   
+import { isMsgCanSelect } from "@/common/utils";
 const online = useOnline();
 const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
+});
+
+const menuRef = ref(null);
+
+// 用于计算菜单的位置，确保不超出屏幕边界
+const calculateMenuPosition = (x, y) => {
+  const windowWidth = window.innerWidth;
+  const windowHeight = window.innerHeight;
+  
+  // 菜单默认宽度，可根据实际情况调整
+  const estimatedMenuWidth = 150;
+  const estimatedMenuHeight = 200;
+  
+  // 调整 x 坐标，确保不超出右边界
+  if (x + estimatedMenuWidth > windowWidth) {
+    x = windowWidth - estimatedMenuWidth - 10;
+  }
+  
+  // 调整 y 坐标，确保不超出底部边界
+  if (y + estimatedMenuHeight > windowHeight) {
+    y = windowHeight - estimatedMenuHeight - 10;
+  }
+  
+  return { top: `${y}px`, left: `${x}px` };
+};
+
+const adjustedMenuPosition = computed(() => {
+  return calculateMenuPosition(contextMenuObj.value.x, contextMenuObj.value.y);
+});
+
+// 打开菜单后，进一步调整位置
+const showMenu = async () => {
+  if (contextMenuObj.value.show) {
+    await nextTick();
+    if (menuRef.value) {
+      const menuElement = menuRef.value;
+      const menuWidth = menuElement.offsetWidth;
+      const menuHeight = menuElement.offsetHeight;
+      const windowWidth = window.innerWidth;
+      const windowHeight = window.innerHeight;
+      
+      let x = contextMenuObj.value.x;
+      let y = contextMenuObj.value.y;
+      
+      // 调整 x 坐标，确保不超出右边界
+      if (x + menuWidth > windowWidth) {
+        x = windowWidth - menuWidth - 10;
+      }
+      
+      // 调整 y 坐标，确保不超出底部边界
+      if (y + menuHeight > windowHeight) {
+        y = windowHeight - menuHeight - 10;
+      }
+      
+      // 直接设置样式
+      menuElement.style.left = `${x}px`;
+      menuElement.style.top = `${y}px`;
+    }
+  }
+};
+
+// 监听菜单显示状态
+onMounted(() => {
+  watch(() => contextMenuObj.value.show, (newVal) => {
+    if (newVal) {
+      showMenu();
+    }
+  });
 });
 
 const chatItemObj = computed(() => {
@@ -76,18 +150,21 @@ const copy = async () => {
         clipboard.writeText(chatItemObj.value.msgContent);
       }
     }
-    $message.success("文字复制成功");
+    createMessage('复制成功')
+    // $message.success("文字复制成功");
   } else if (chatItemObj.value.msgType === 1) {
     copyImageFromPath(chatItemObj.value.localUrl);
   } else if (chatItemObj.value.msgType === 5) {
-    $message.error("暂不支持复制文件");
+    createMessage('暂不支持复制文件')
+    // $message.error("暂不支持复制文件");
   }
   hideMenu();
 };
 const copyImageFromPath = async (localUrl) => {
   // 确保路径是有效的
   if (!localUrl) {
-    $message.error("无效的图片路径");
+    createMessage('无效的图片路径')
+    // $message.error("无效的图片路径");
     return;
   }
 
@@ -156,14 +233,17 @@ const copyImageFromPath = async (localUrl) => {
 
         try {
           await navigator.clipboard.write([item]);
-          $message.success("图片复制成功");
+          createMessage('图片复制成功')
+          // $message.success("图片复制成功");
         } catch (err) {
-          $message.error("图片复制失败: " + err.message);
+          createMessage('复制失败')
+          // $message.error("图片复制失败: " + err.message);
         }
       }, "image/png");
     };
   } catch (error) {
-    $message.error("读取文件失败: " + error.message);
+    console.log(error)
+    // $message.error("读取文件失败: " + error.message);
   }
 };
 
@@ -218,9 +298,11 @@ const parseExifOrientation = (exifData) => {
 
 const forward = () => {
   if ((chatItemObj.value.msgType == 5 || chatItemObj.value.msgType == 13) && chatItemObj.value.fileState !== 1) {
-    $message.error("请下载后在转发");
+    createMessage('请下载后在转发')
+    // $message.error("请下载后在转发");
   } else {
-    chatStore.setForwardText(chatItemObj.value);
+    chatStore.setForwardMsgList([chatItemObj.value]);
+    chatStore.setForwardMsgType(FORWARD_MSG_TYPE.SINGLE)
   }
   hideMenu();
 };
@@ -233,7 +315,8 @@ const quote = () => {
 
 const revoke = () => {
   if (new Date().getTime() - chatItemObj.value.msgTime < 3 * 60 * 1000) {
-    $message.success("撤回成功");
+    createMessage('撤回成功')
+    // $message.success("撤回成功");
     const msgItem = {
       messageType: 9,
       targetID: nowSession.value.thirdID,
@@ -244,7 +327,8 @@ const revoke = () => {
     };
     sendMessage(msgItem);
   } else {
-    $message.error("超过撤回时间");
+    createMessage('超过撤回时间')
+    // $message.error("超过撤回时间");
   }
   hideMenu();
 };
@@ -253,7 +337,8 @@ const deleteChatDialogVisible = ref(false);
 const deleteChat = () => {
   deleteChatDialogVisible.value = false;
   deleteChatFromTable(chatItemObj.value);
-  $message.success("删除");
+  createMessage('删除成功')
+  // $message.success("删除");
   hideMenu();
 };
 const deleteChatCancel = () => {
@@ -294,7 +379,8 @@ const saveFile = async () => {
 
   // 检查文件状态
   if ((msgType === 5 || msgType === 13) && fileState !== 1) {
-    $message.error("请下载后在另存");
+    createMessage('请下载后在另存')
+    // $message.error("请下载后在另存");
     hideMenu();
     ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
     return; // 早期返回
@@ -326,9 +412,11 @@ const handleSaveFileResponse = (event, response) => {
   isResponseHandled = true; // 设置标志位为已处理
   if (response.success) {
     // 使用适合 Vue 3 的消息提示方式
-    $message.success("保存成功");
+    createMessage('保存成功')
+    // $message.success("保存成功");
   } else {
-    $message.error(response.error);
+    createMessage(response.error)
+    // $message.error(response.error);
     // 如果是源文件不存在的错误，重置文件状态并触发重新下载
     if (response.error.includes("源文件路径不存在")) {
       chatItemObj.value.fileState = 0; // 重置为未下载状态
@@ -355,7 +443,8 @@ const openFileLocation = async () => {
     chatItemObj.value;
   // 检查文件状态
   if (msgType === 5 && fileState !== 1) {
-    $message.error("请下载后在打开");
+    createMessage('请下载后在打开')
+    // $message.error("请下载后在打开");
     hideMenu();
     ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
     return; // 早期返回
@@ -376,7 +465,8 @@ const openFileLocation = async () => {
 
 ipcRenderer.on("file-location-response", (event, response) => {
   if (response.success === false) {
-    $message.error(response.message); // 提示用户文件已移除
+    createMessage(response.message)
+    // $message.error(response.message); // 提示用户文件已移除
     // 重置文件状态为未下载
     chatItemObj.value.fileState = 0;
     chatItemObj.value.isUpload = false;
@@ -464,10 +554,11 @@ const addFriendSend = async () => {
   };
   const userAddFriendObj = await useAsyncData("userAddFriend", reData);
   if (userAddFriendObj.resultCode === "200") {
-    ElMessage({
-      type: "success",
-      message: "已发送",
-    });
+    createMessage('已发送')
+    // ElMessage({
+    //   type: "success",
+    //   message: "已发送",
+    // });
     sendMessage({
       messageType: 21,
       targetID: chatItemObj.value.userId,
@@ -475,18 +566,31 @@ const addFriendSend = async () => {
     });
     sendMoudleType.value = false;
   } else {
-    ElMessage({
-      type: "error",
-      message: userAddFriendObj.resultDesc,
-    });
+    createMessage(userAddFriendObj.resultDesc)
+    // ElMessage({
+    //   type: "error",
+    //   message: userAddFriendObj.resultDesc,
+    // });
   }
 };
+const multiSelect = () => {
+  chatStore.setContextMenu({
+    show: false,
+  });
+  chatStore.setMultiSelect(true);
+  chatStore.setMultiSelectMessages([chatItemObj.value]);
+}
+// 显示多选功能
+const showMultiSelect = computed(() => {
+  return isMsgCanSelect(chatItemObj.value)
+});
 </script>
 <template>
   <div class="context-menu-box" v-if="contextMenuObj.show">
     <div class="context-menu-shadow" @click="hideMenu"></div>
     <div
-      :style="{ top: `${contextMenuObj.y}px`, left: `${contextMenuObj.x}px` }"
+      ref="menuRef"
+      :style="adjustedMenuPosition"
       class="context-menu"
     >
       <ul>
@@ -506,6 +610,8 @@ const addFriendSend = async () => {
         >
           转发
         </li>
+        <!-- 多选 -->
+        <li @click="multiSelect" v-if="showMultiSelect">多选</li>
         <li @click="quote" v-if="isMenuShow || chatItemObj.msgType == 30">
           引用
         </li>
@@ -617,11 +723,13 @@ const addFriendSend = async () => {
 }
 .context-menu {
   position: absolute;
-  background-color: #e4e4e3;
-  border: 1px solid #c3c3c3;
+  background-color: #f7f7f7;
+  border: 0.6px solid #cccbcb;
   z-index: 1000;
-  border-radius: 10px;
+  border-radius: 4px;
   overflow: hidden;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+  padding: 6px 0;
 }
 
 .context-menu ul {
@@ -631,14 +739,17 @@ const addFriendSend = async () => {
 }
 
 .context-menu li {
-  padding: 10px 20px;
+  padding: 8px 14px;
   cursor: pointer;
   color: #1a1a1a;
   font-size: 14px;
+  margin: 0 6px;
+  border-radius: 4px;
 }
 
 .context-menu li:hover {
-  background-color: #eee;
+  background-color: #054ea8d0;
+  color: #fff;
 }
 .context-menu-shadow {
   width: 100%;

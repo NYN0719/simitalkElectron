@@ -12,6 +12,8 @@ import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import SessionMenu from "./sessionMenu.vue";
 import SessionListItem from "@/components/sessionListItem.vue";
 import icon_btn_fold from '@/assets/images/icon_btn_fold.png';
+
+const { ipcRenderer } = window.electron;
 const chatStore = useChatStore();
 // 右键菜单的对象
 const contextItem = ref(null);
@@ -36,13 +38,25 @@ watch(
   }
 );
 
-const emit = defineEmits(["getList"]);
+const emit = defineEmits(["getList","getUserOrGroupInfo"]);
 const lastSelectedTime = ref(0);
 const selectedThirdID = ref(null); // 新增状态标志
-
-
-const selectSession = async (items,type) => {
+// 设置会话列表用户最后读取时间
+const setSssionListUserReadTime = async (items) => {
   const now = Date.now();
+  const sessionListMap = await getState('sessionListMap') ??{}
+  sessionListMap[items.thirdID]=JSON.parse(JSON.stringify(items))
+  sessionListMap[items.thirdID].userLastReadTime = now
+  // console.log('------------设置会话列表用户最后读取时间:', now, new Date(now).toLocaleString())
+  setState(sessionListMap,"sessionListMap")
+}
+const currentUnreadNum = ref(0)
+const selectSession = async (items,type) => {
+  currentUnreadNum.value = items.unreadNum??0
+
+  const now = Date.now();
+  // 更新用户最后读取时间
+  setSssionListUserReadTime(items)
   if (now - lastSelectedTime.value <= 300) return; // 防抖
   if(items.isTop){
       if(items.unreadNum>0) currSessionPos.value = "topUnreadList";
@@ -63,7 +77,7 @@ const selectSession = async (items,type) => {
   lastSelectedTime.value = now;
   chatStore.setLastSelectedThirdID(items.thirdID);
 
-
+  chatStore.setMultiSelect(false);
   // 处理群组信息
   if (items.thirdType === 1) {
     const groupList = (await getState("groupList")) || [];
@@ -77,7 +91,7 @@ const selectSession = async (items,type) => {
 
   // 加载消息列表
   try {
-     chatStore.getChaList({ 
+     await chatStore.getChaList({
       thirdID: items.thirdID, 
       isFirst: true,
       keepPosition: true // 添加标记以保持滚动位置
@@ -85,12 +99,15 @@ const selectSession = async (items,type) => {
     // 更新未读状态
     emit("getList");
     chatStore.clearsessionCallIds(items.thirdID);
-    items.unreadNum = 0;
-    updateSessionobj(items);
+
   } catch (err) {
     console.error("获取消息列表失败:", err);
-    items.unreadNum = 0;
+  } finally {
+    setSssionListUserReadTime(items)
+    items.unreadNum = 0
     updateSessionobj(items);
+    // console.log('------------更新未读状态:', new Date().getTime(), new Date().toLocaleString())
+    emit('getUserOrGroupInfo')
   }
 }
 
@@ -128,9 +145,9 @@ const topSessionList = computed(()=>{
 const topSessionCanFoldList = computed(()=>{
   return topSessionList.value.filter(item=> {
     if(item.ID === nowSession.value.ID){
-        return currSessionPos.value =="topCanFoldList" && (item.disturbSetting || item.unreadNum == 0)
+        return currSessionPos.value =="topCanFoldList" && item.unreadNum == 0
     }
-    return item.disturbSetting || item.unreadNum == 0
+    return item.unreadNum == 0
   })
 })
 
@@ -139,7 +156,7 @@ const topSessionUnReadList = computed(()=>{
       if(item.ID === nowSession.value.ID && currSessionPos.value =="topUnreadList"){
           return true;
       }
-      return !item.disturbSetting && item.unreadNum > 0
+      return item.unreadNum > 0
   })
 })
 
@@ -160,13 +177,14 @@ onUnmounted(() => {
   window.electron.ipcRenderer.removeAllListeners("scrollToSession");
 });
 
+defineExpose({currentUnreadNum})
 </script>
 <template>
 
-  <ul class="session-list topList">
+  <ul class="session-list topList" v-if="isTopListFold">
     <SessionListItem
       v-for="item in topSessionUnReadList"
-      :key="item.ID"
+      :key="item.thirdType+'_'+item.thirdID"
       :item="item"
       :nowSession="nowSession"
       :sessionCallIds="sessionCallIds"
@@ -177,8 +195,8 @@ onUnmounted(() => {
   </ul>
   <ul class="session-list topList" v-if="!isTopListFold">
     <SessionListItem
-      v-for="item in topSessionCanFoldList"
-      :key="item.ID"
+      v-for="item in topSessionUnReadList.concat(topSessionCanFoldList)"
+      :key="item.thirdType+'_'+item.thirdID"
       :item="item"
       :nowSession="nowSession"
       :sessionCallIds="sessionCallIds"
@@ -201,7 +219,7 @@ onUnmounted(() => {
   <ul class="session-list">
     <SessionListItem
       v-for="item in filterSession"
-      :key="item.ID"
+      :key="item.thirdType+'_'+item.thirdID"
       :item="item"
       :nowSession="nowSession"
       :sessionCallIds="sessionCallIds"

@@ -141,7 +141,6 @@ export async function modifyChatItem(item, nowSession) {
   //     content.videoImageUrl = res;
   //     item.msgContent = JSON.stringify(content);
 	// 	})
-
   // }
   // 处理 msgType 为 25 的消息 如果是引用本人消息的话 处理引用的名字
   if (item.msgType === 25) {
@@ -182,7 +181,7 @@ export const getChat = async (
       for (let i = 0; i < data.length; i++) {
         const item = data[i];
         if (item.msgState === 1) {
-          item.msgState = 3;
+          // item.msgState = 3;
           if (item.msgType === 5 || item.msgType === 13) {
             const { msgContent, clientMsgID } = item;
             const parsedContent = JSON.parse(msgContent);
@@ -213,32 +212,33 @@ export const getChat = async (
       return data;
     }
     //获取会当前会话数据
+    //  统一由messageStateManager处理
     for (let i = 0; i < data.length; i++) {
       const item = data[i];
-      if (item.msgState === 1) {
-        const msgTime = item.msgTime;
-        const nowTime = new Date().getTime();
-        const time = (nowTime - msgTime) / 1000;
-        if (item.msgType === 0 || item.msgType === 25) {
-          if (time > 5) {
-            item.msgState = 3;
-            // 异步更新数据库
-            updateChatToTable(friendID, item);
-          }
-        } else if (item.msgType === 1) {
-          if (time > 60 * 1) {
-            item.msgState = 3;
-            // 异步更新数据库
-            updateChatToTable(friendID, item);
-          }
-        } else if (item.msgType === 5) {
-          if (time > 60 * 3) {
-            item.msgState = 3;
-            // 异步更新数据库
-            updateChatToTable(friendID, item);
-          }
-        }
-      }
+      // if (item.msgState === 1) {
+      //   const msgTime = item.msgTime;
+      //   const nowTime = new Date().getTime();
+      //   const time = (nowTime - msgTime) / 1000;
+      //   if (item.msgType === 0 || item.msgType === 25) {
+      //     if (time > 5) {
+      //       item.msgState = 3;
+      //       // 异步更新数据库
+      //       updateChatToTable(friendID, item);
+      //     }
+      //   } else if (item.msgType === 1) {
+      //     if (time > 60 * 1) {
+      //       item.msgState = 3;
+      //       // 异步更新数据库
+      //       updateChatToTable(friendID, item);
+      //     }
+      //   } else if (item.msgType === 5) {
+      //     if (time > 60 * 3) {
+      //       item.msgState = 3;
+      //       // 异步更新数据库
+      //       updateChatToTable(friendID, item);
+      //     }
+      //   }
+      // }
       await modifyChatItem(item, nowSession);
     }
     return data;
@@ -353,7 +353,7 @@ export const getGroupChat = async (
   // 查询用户信息开始
   const { userInfo } = getState();
   getGroupUserByGroupIdFromTable(groupID).then(async (groupUserList)=>{
-    if (groupUserList.length == 0 || groupUserList.some(item=> !item.userName)) {
+    if (groupUserList.length == 0) {
       const res = await useAsyncData("groupGroupInfo", {
         userId: userInfo.id,
         groupId: groupID,
@@ -377,7 +377,7 @@ export const getGroupChat = async (
     for (let i = 0; i < groupInfo.length; i++) {
       const item = groupInfo[i];
       if (item.msgState === 1) {
-        item.msgState = 3;
+        // item.msgState = 3;
         // 文件或者视频
         if (item.msgType === 5 || item.msgType === 13) {
           const { clientMsgID, msgContent } = item;
@@ -422,6 +422,7 @@ export const getGroupChat = async (
     // 将 groupInfo 的forEach 改为 for
     for (let i = 0; i < groupInfo.length; i++) {
       const item = groupInfo[i];
+      /*
       if (item.msgState === 1) {
         const msgTime = item.msgTime;
         const nowTime = new Date().getTime();
@@ -455,6 +456,7 @@ export const getGroupChat = async (
           }
         }
       }
+       */
       await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 });
     }
   }

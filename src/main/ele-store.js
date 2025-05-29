@@ -33,6 +33,13 @@ function updateState(event, data, attribute) {
     }
 	}
 }
+function updateStateNoFilter(event, data, attribute) {
+  if (attribute) {
+    store.set(`${attribute}`, data)
+  } else {
+    store.set(`state`, data)
+  }
+}
 
 function isEmpty(value) {
   if (value === undefined || value === null) {
@@ -54,4 +61,4 @@ function isEmpty(value) {
   }
 }
 
-export { store, updateState, getState }
+export { store, updateState, getState,updateStateNoFilter }

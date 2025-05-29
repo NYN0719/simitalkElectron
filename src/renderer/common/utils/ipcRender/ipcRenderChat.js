@@ -12,8 +12,6 @@
 const { ipcRenderer } = window.electron;
 import { useChatStore } from "@/store/pinia";
 
-
-
 /**
  * 
  * @returns 获取单聊聊天记录 promise 
@@ -53,38 +51,42 @@ export function insertChatSync(data) {
 
 
 
-export function getHistoryChat(data, timeout = 300) { // 默认超时时间为500毫秒
+export function getHistoryChat(data, timeout = 300) { // 默认超时时间为300毫秒
     return new Promise((resolve, reject) => {
-        // 先调用 invoke
+        let listener = null;
+        let timeoutId = null;
+        
+        // 创建一个清理函数，确保在所有情况下都会移除监听器和清除超时
+        const cleanup = () => {
+            if (listener) {
+                ipcRenderer.removeListener('getHistoryChatResult', listener);
+                listener = null;
+            }
+            if (timeoutId) {
+                clearTimeout(timeoutId);
+                timeoutId = null;
+            }
+        };
+        
+        // 创建监听器
+        listener = (event, result) => {
+            cleanup();
+            resolve(result);
+        };
+        
+        // 添加事件监听器
+        ipcRenderer.on('getHistoryChatResult', listener);
+        
+        // 设置超时处理
+        timeoutId = setTimeout(() => {
+            cleanup();
+            reject(new Error('Request timed out'));
+        }, timeout);
+        
+        // 调用invoke
         ipcRenderer.invoke("getHistoryChat", data)
-            .then(() => {
-                // 监听结果
-                const listener = (event, result) => {
-                    // 处理结果并解析 Promise
-                    resolve(result);
-                    // 移除事件监听器
-                    ipcRenderer.removeListener('getHistoryChatResult', listener);
-                };
-                // 添加事件监听器
-                ipcRenderer.on('getHistoryChatResult', listener);
-
-                // 设置超时处理
-                const timeoutId = setTimeout(() => {
-                    // 移除事件监听器
-                    ipcRenderer.removeListener('getHistoryChatResult', listener);
-                    // 触发超时
-                    reject(new Error('Request timed out'));
-                }, timeout);
-
-                // 在成功接收到结果后清除超时
-                const originalResolve = resolve;
-                resolve = (result) => {
-                    clearTimeout(timeoutId); // 清除超时
-                    originalResolve(result); // 调用原始的 resolve
-                };
-            })
             .catch((error) => {
-                // 处理 invoke 的错误
+                cleanup();
                 reject(error);
             });
     });
@@ -142,17 +144,28 @@ ipcRenderer.on('deleteDataChat', async (event, data) => {
     const chatStore = useChatStore();
     chatStore.deleteDataChat(data)
 })
+// 转发后更新当前聊天窗口,如果转发给当前用户，则更新当前聊天窗口
+ipcRenderer.on('reloadForwardCurrentChatRoomData', async (event, data) => {
+    const {targetID} = data
+    const chatStore = useChatStore();
+    //获取当前会话
+    const nowSession = chatStore.nowSession
+    if(nowSession && nowSession.thirdID&&targetID===nowSession.thirdID){
+        chatStore.getChaList({ thirdID: nowSession.thirdID ,isFirst:true});
+    }
+})
 
 // 更新群用户信息
-ipcRenderer.on("updateGroupUserInfo",(event, {thirdId,groupUserList})=>{
+ipcRenderer.on("updateGroupUserInfo",(event, {thirdID,groupUserList})=>{
     const chatStore = useChatStore();
+    if(chatStore.nowSession.thirdID != thirdID) return;
     if(!groupUserList || groupUserList.length ===0) return;
     const list = chatStore.chatList.map(item=>{
         const user = groupUserList.find(u=> u.userId === item.senderID);
         if(user){
             item.userName = user.userName;
-            item.isDeputyGroupMaster = user.isDeputyGroupMaster;
-            item.isGroupMaster = user.isGroupMaster;
+            item.isDeputyGroupMaster = user.isDeputyGroupMaster?1:0;
+            item.isGroupMaster = user.isGroupMaster?1:0;
             item.avatar = user.userHeadUrl;
             item.userNick = user.userNick;
         }

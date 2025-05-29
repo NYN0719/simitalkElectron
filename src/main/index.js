@@ -26,11 +26,16 @@ const log = require("electron-log");
 const path = require("path");
 import { checkApi, checkSocket } from "./network-check";
 import reportSessionSetting from "./reportSessionSetting";
+import AvatarDownloader from "./utils/avatarDownloader";
+import MessageStatusManager from "./utils/messageStatusManager";
 let myWindow = null;
 let searchWindow = null;
 let tray = null;
 let flashInterval = null; // 用于Windows托盘图标闪烁
 let unreadCount = 0; // 未读消息计数
+import "./update";
+const avatarDownloader = new AvatarDownloader()
+export const messageStatusManager = new MessageStatusManager();
 
 console.log("app start");
 app.isQuiting = false; // 初始化退出标志
@@ -44,9 +49,17 @@ app.isQuiting = false; // 初始化退出标志
 let lastPlayTime = 0;
 let messageCount = 0;
 let messageStartTime = 0;
+let isAppInitialized = false; // 添加启动标志
+let isWindowReady = false; // 添加窗口就绪标志
 
 // 修改播放声音的函数
 async function playNotificationSound(msgBelong) {
+  // 如果应用还未初始化完成或窗口未就绪，不播放声音
+  // if (!isAppInitialized || !isWindowReady) {
+  //   console.log('应用未完全初始化或窗口未就绪，不播放声音');
+  //   return;
+  // }
+  
   const state = await getState("state");
   if (state?.notificationSound === 1) return;
   if (!myWindow || msgBelong === 0) return;
@@ -549,6 +562,12 @@ if (!gotTheLock) {
   });
   ipcMain.on('reportSessionSetting',()=>{
     reportSessionSetting();
+  })
+  ipcMain.on('getUserDataPath', (event) => {
+    event.returnValue = app.getPath('userData');
+  });
+  ipcMain.on('downloadUserAvatar', async (event,data) => {
+    avatarDownloader.push(data.url,data.name)
   })
 }
 // 获取网络信息的函数

@@ -419,4 +419,8 @@ ipcRenderer.on("download-canceled", () => {
     font-size: 14px;
   }
 }
+pre {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
 </style>

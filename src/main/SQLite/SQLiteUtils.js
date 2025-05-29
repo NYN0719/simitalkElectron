@@ -4,6 +4,7 @@ import { store } from "../ele-store.js";
 import { resolve } from "path";
 import { createSessionTable } from "./sessionSQLiteManager.js";
 import { createGroupUserTable } from "./groupUserManager.js";
+import oneTimeJobs from "../utils/oneTimeJobs.js";
 const sqlite3 = sqlite.verbose();
 let db = undefined;
 /**
@@ -28,6 +29,12 @@ function initDB(event, userId) {
       createGroupUserTable();
     }
   });
+
+  const currentVersion = store.get("appVersion");
+  if(store.get("oneTimeJob") != currentVersion){
+    store.set("oneTimeJob",currentVersion);
+    oneTimeJobs[currentVersion] && oneTimeJobs[currentVersion](db);
+  }
 }
 
 export function getDatabaseConnection(){
@@ -428,7 +435,7 @@ export function getChatGroupInfoByMsgID({groupId,clientMsgID,locateMsgId}){
         resolve([]);
         return;
       }
-      
+
       // 获取目标消息前后各5条消息
       const sql = `
         SELECT * FROM (
@@ -446,7 +453,7 @@ export function getChatGroupInfoByMsgID({groupId,clientMsgID,locateMsgId}){
         )
         ORDER BY msgTime ASC
       `;
-      
+
       db.all(sql, [targetMsg.msgTime, targetMsg.msgTime], (err, rows) => {
         if (err) {
           console.error('获取上下文消息失败:', err);
@@ -546,7 +553,7 @@ export function getChatInfoByMsgID({locateMsgId,friendID}){
         resolve([]);
         return;
       }
-      
+
       // 获取目标消息前后各5条消息
       const sql = `
         SELECT * FROM (
@@ -564,7 +571,7 @@ export function getChatInfoByMsgID({locateMsgId,friendID}){
         )
         ORDER BY msgTime ASC
       `;
-      
+
       db.all(sql, [targetMsg.msgTime, targetMsg.msgTime], (err, rows) => {
         if (err) {
           console.error('获取上下文消息失败:', err);
@@ -620,7 +627,7 @@ function addColumnsIfNotExist(tableName, columns) {
                           }
                       });
                   } else {
-                      console.log(`Column ${field} already exists.`);
+                      // console.log(`Column ${field} already exists.`);
                       innerResolve();
                   }
               });

@@ -31,7 +31,6 @@ const msgRiskInfo = computed(() => {
     return {};
   }
 });
-// console.log(1111, props.msg);
 </script>
 
 <style scoped>

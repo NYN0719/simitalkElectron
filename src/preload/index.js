@@ -1,8 +1,11 @@
-import { contextBridge, ipcRenderer, clipboard, nativeImage } from 'electron'
+import { contextBridge, ipcRenderer, clipboard, nativeImage,app } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
+import path from "path";
+import fs from 'fs';
 // Custom APIs for renderer
 // 自定义的主进程方法API
 const api = {
+  userDataPath:"",
   clipboard: {
     writeText: (text) => clipboard.writeText(text),
     readText: () => clipboard.readText(),
@@ -76,6 +79,29 @@ const api = {
   copyFileToDownloads: (filePath) => ipcRenderer.invoke('copy-file-to-downloads', filePath),
   // 获取文件信息
   checkFileExists:(filePath) => ipcRenderer.invoke('check-file-exists', filePath),
+  // 获取文件大小
+  getFileSize: (filePath) => ipcRenderer.invoke('get-file-size', filePath),
+  // 获取文件名
+  getFileBaseName: (filePath) => ipcRenderer.invoke('get-file-base-name', filePath),
+  // 批量保存文件
+  saveBatchFileToComputer: (fileList) => ipcRenderer.invoke('save-batch-file-to-computer', fileList),
+  getAvatarPath(name,url) {
+    let userDataPath = this.userDataPath;
+    if(!userDataPath) {
+      userDataPath = ipcRenderer.sendSync('getUserDataPath');
+      this.userDataPath = userDataPath;
+    }
+    const avatarPath = path.join(userDataPath, 'avatars',`${name}.jpg`);
+    if(!fs.existsSync(avatarPath)){
+      this.downloadAvatar(name,url)
+      return null;
+    }
+    return path.join(userDataPath, 'avatars',`${name}.jpg`);
+  },
+  downloadAvatar(name,url){
+    if(!name || !url) return;
+    ipcRenderer.send('downloadUserAvatar',{url,name});
+  }
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

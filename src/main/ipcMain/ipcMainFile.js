@@ -298,3 +298,90 @@ ipcMain.handle("check-file-exists", async (event, filePath) => {
     };
   }
 });
+
+ipcMain.handle("get-file-size", async (event, filePath) => {
+  if (filePath.startsWith('file://')) {
+    filePath = filePath.replace('file://', '');
+  }
+  try {
+    const stat = fs.statSync(filePath);
+    return stat.size; // 单位：字节
+  } catch (e) {
+    return 0;
+  }
+});
+
+// 获取文件名
+ipcMain.handle("get-file-base-name", async (event, filePath) => {
+  return path.basename(filePath);
+});
+// 批量保存文件到电脑
+ipcMain.handle("save-batch-file-to-computer", async (event, fileList) => {
+  try {
+    // 打开文件保存对话框，让用户选择保存位置
+    const result = await dialog.showOpenDialog(myWindow, {
+      properties: ['openDirectory'],
+      title: '选择保存文件夹',
+      buttonLabel: '保存到这里'
+    });
+
+    if (result.canceled) {
+      // 用户取消了保存操作
+      myWindow.webContents.send("save-file-result", {
+        success: false,
+      });
+      return;
+    }
+
+    const saveDir = result.filePaths[0];
+    const savedFiles = [];
+    const failedFiles = [];
+
+    for(let i = 0; i < fileList.length; i++){
+      const file = fileList[i];
+      const filePath = file.localUrl;
+      const fileName = file.name;
+      
+      try {
+        // 移除可能的 file:// 前缀
+        let sourcePath = filePath;
+        if (sourcePath.startsWith('file://')) {
+          sourcePath = sourcePath.replace('file://', '');
+        }
+        
+        // 确保源文件存在
+        await fs.promises.access(sourcePath, fs.constants.F_OK);
+        
+        // 创建目标文件路径
+        const targetPath = path.join(saveDir, fileName);
+        
+        // 复制文件
+        await fs.promises.copyFile(sourcePath, targetPath);
+        savedFiles.push({
+          name: fileName,
+          path: targetPath
+        });
+      } catch (error) {
+        console.error(`保存文件 ${fileName} 失败:`, error);
+        failedFiles.push({
+          name: fileName,
+          error: error.message
+        });
+      }
+    }
+
+    // 发送保存结果到渲染进程
+    myWindow.webContents.send("save-file-result", {
+      success: true,
+      savedFiles,
+      failedFiles,
+      saveDir
+    });
+  } catch (error) {
+    console.error("批量保存文件失败:", error);
+    myWindow.webContents.send("save-file-result", {
+      success: false,
+      message: error.message
+    });
+  }
+});

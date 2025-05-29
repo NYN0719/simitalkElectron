@@ -7,6 +7,9 @@ import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
 import { getState } from "@/store";
 
 
+import { FORWARD_MSG_TYPE } from "@/constants";
+import { getState } from "./index";
+const { ipcRenderer } = window.electron
 export const useChatStore = defineStore('SimiTalk', () => {
   const sessionStateSet = ref(new Set());
   const sessionCallIds = ref(new Set());
@@ -40,10 +43,12 @@ export const useChatStore = defineStore('SimiTalk', () => {
   });
   const voiceClientMsgID = ref(""); //语音消息clientMsgID
   const quoteContent = ref({}); // 引用消息
-  const forwardTxt = ref({}); // 转发消息
+  const forwardMsgList = ref([]); // 转发消息
   const callListArr = ref([]); // 存储艾特人的信息
   const chatPrviewObj = ref({}); // 预览消息的视频或者图片
   const lastSelectedThirdID = ref(null); //最后一次选中的会话id
+  const updateAvatarList = ref(new Set()); //头像更新列表
+
   // 合并消息查看
   const hebingMsgData = ref({
     show:false,
@@ -53,6 +58,9 @@ export const useChatStore = defineStore('SimiTalk', () => {
   const versionInfo = ref({
     show:false,
   });
+
+  const multiSelect = ref(false); // 多选
+  const multiSelectMessages = ref([]); // 多选列表
   // Getters
   const unreadNumber = computed(() => {
     return sessionList.value.reduce((acc, cur) => {
@@ -70,7 +78,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
     });
   }
 
-  function setSessionList(list) {
+  async function setSessionList(list) {
+    const sessionListMap = await getState('sessionListMap') || {}
     list.forEach((ele) => {
       ele.disturbSetting = Number(ele.disturbSetting || 0)
       ele.isTop = Number(ele.isTop || 0)
@@ -87,6 +96,10 @@ export const useChatStore = defineStore('SimiTalk', () => {
       if(ele.thirdID == nowSession.value.thirdID) {
         setNowSession(ele)
       }
+      // 最后点击时间大于sessionTime
+      if(sessionListMap[ele.thirdID]&&sessionListMap[ele.thirdID].userLastReadTime>=ele.sessionTime){
+        ele.unreadNum = 0
+      }
     });
     sessionList.value = list;
   }
@@ -101,13 +114,13 @@ export const useChatStore = defineStore('SimiTalk', () => {
       }
       const msgTime = data.msgTime ? data.msgTime : new Date().getTime();
 
-      const params = { 
-        thirdID, 
-        netChange, 
-        msgTime, 
+      const params = {
+        thirdID,
+        netChange,
+        msgTime,
         pageSize: length,
         locateMsgId: data.locateMsgId,
-        beforeOrAfter:data.beforeOrAfter 
+        beforeOrAfter:data.beforeOrAfter
       };
       if (data.watchOnline) {
         params.pageSize = chatList.value.length;
@@ -141,7 +154,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
             }else{
               chatList.value = [...list, ...chatList.value];
             }
-            
+
           }
         }
 
@@ -149,11 +162,11 @@ export const useChatStore = defineStore('SimiTalk', () => {
           eventBus.emit("scrollToBottom");
         }
       }
-      sessionList.value.forEach((item) => {
-        if(item.thirdID == thirdID){
-          item.unreadNum = 0
-        }
-      });
+      // sessionList.value.forEach((item) => {
+      //   if(item.thirdID == thirdID){
+      //     item.unreadNum = 0
+      //   }
+      // });
       return list;
     }
   }
@@ -196,7 +209,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     }
   }
 
-  function updateDataChat(data) {
+  async function updateDataChat(data) {
     const { thirdID, clientMsgID, ...otherData } = data;
     if (nowSession.value.thirdID === thirdID) {
       let updated = false;
@@ -206,6 +219,20 @@ export const useChatStore = defineStore('SimiTalk', () => {
           if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
             if (data.msgType === 9) {
               Object.assign(item, { qutamsg: "该消息可能被删除或撤回" });
+              // 撤回时重新检查风险词
+              try {
+                const itemToCheck = {
+                  msgType: item.msgType,
+                  msgContent: item.msgContent || '',
+                  text: item.text || '',
+                  messageType: item.messageType,
+                  senderID: item.senderID || '',
+                  isRevoke: true //撤回
+                };
+                item.msgRiskInfo = await ipcRenderer.invoke("sensitiveWordsCheck", itemToCheck);
+              } catch (error) {
+                console.error('敏感词检查失败:', error);
+              }
             } else {
               Object.assign(item.quotedMsgInfo, otherData);
             }
@@ -331,14 +358,23 @@ export const useChatStore = defineStore('SimiTalk', () => {
   }
 
   // 转发消息
-  function setForwardText(msg) {
-    if (msg.msgContent) {
-      msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
-      forwardTxt.value = msg;
-    } else {
-      forwardTxt.value = {};
+  function setForwardMsgList(list) {
+    const copyList = JSON.parse(JSON.stringify(list))
+    if(copyList.length > 0){
+      copyList.forEach(item=>{
+        item.msgContent = item.msgContent.replace(/<br\s*\/?>/gi, "");
+      })
+      forwardMsgList.value = copyList;
+    }else{
+      forwardMsgList.value = [];
     }
   }
+  const forwardMsgType = ref(FORWARD_MSG_TYPE.SINGLE); // 转发消息类型 single 单条, 逐条转发，oneByone  合并转发 merged
+  // 设置转发消息类型
+  function setForwardMsgType(type){
+    forwardMsgType.value = type;
+  }
+
 
   function clearsessionCallIds(id) {
     sessionCallIds.value.delete(id);
@@ -429,6 +465,21 @@ export const useChatStore = defineStore('SimiTalk', () => {
     locateClientMsgId.value = locateMsgId;
   }
 
+  function setMultiSelect(val) {
+    multiSelect.value = val;
+    chatList.value = chatList.value.map(item=>{
+      item.isSelected = false;
+      return item;
+    })
+  }
+  function setMultiSelectMessages(val) {
+    multiSelectMessages.value = val;
+    const multiSelectMessagesClientMsgIDs = val.map(item=>item.clientMsgID);
+    chatList.value = chatList.value.map(item=>{
+      item.isSelected = multiSelectMessagesClientMsgIDs.includes(item.clientMsgID);
+      return item;
+    })
+  }
   return {
     // State
     sessionStateSet,
@@ -448,14 +499,18 @@ export const useChatStore = defineStore('SimiTalk', () => {
     voiceObj,
     voiceClientMsgID,
     quoteContent,
-    forwardTxt,
+    forwardMsgList,
     callListArr,
     chatPrviewObj,
     lastSelectedThirdID,
+    updateAvatarList,
     // Getters
     unreadNumber,
     hebingMsgData,
     versionInfo,
+    multiSelect,
+    multiSelectMessages,
+    forwardMsgType,
     // Actions
     setSessionState,
     setSessionList,
@@ -478,7 +533,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     setVoiceObj,
     setVoiceClientMsgID,
     setQuoteContent,
-    setForwardText,
+    setForwardMsgList,
     clearsessionCallIds,
     setAddCallItem,
     removeCallItem,
@@ -487,6 +542,9 @@ export const useChatStore = defineStore('SimiTalk', () => {
     setLastSelectedThirdID,
     setHebingMsgData,
     setVersionInfo,
+    setMultiSelect,
+    setMultiSelectMessages,
+    setForwardMsgType,
     changeNowSession,
   };
 });

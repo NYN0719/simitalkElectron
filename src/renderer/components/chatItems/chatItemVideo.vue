@@ -1,17 +1,5 @@
 <template>
-  <div
-    class="videoItem"
-    @click="
-      chatItem.fileState == 1
-        ? prviewChat(chatItem)
-        : (chatItem.fileState == 0 && chatItem.percentage == 0) ||
-            chatItem.fileState == 2
-          ? continueFile(chatItem.isUpload, chatItem.percentage)
-          : chatItem.fileState == 0 && chatItem.percentage > 0
-            ? pauseFile(chatItem.isUpload)
-            : null
-    "
-  >
+  <div class="videoItem" @click="handleVideoClick">
     <img
       v-if="
         !chatItem.isUpload &&
@@ -105,6 +93,7 @@ import { ref, watch, onMounted } from "vue";
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import { useChatStore } from "@/store/pinia";
 import { PROGRESS_COLORS } from "@/constants";
+import { ElMessage } from "element-plus";
 const chatStore = useChatStore();
 const props = defineProps({
   chatItem: {
@@ -115,7 +104,32 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+  multiSelect: {
+    type: Boolean,
+    default: false,
+  },
 });
+
+const emit = defineEmits(['updateChatItemSelected'])
+const handleVideoClick = () => {
+  if (props.multiSelect) {
+    return null;
+  }
+
+  if (props.chatItem.fileState == 1) {
+    return prviewChat(props.chatItem);
+  } else if (
+    (props.chatItem.fileState == 0 && props.chatItem.percentage == 0) ||
+    props.chatItem.fileState == 2
+  ) {
+    return continueFile(props.chatItem.isUpload, props.chatItem.percentage);
+  } else if (props.chatItem.fileState == 0 && props.chatItem.percentage > 0) {
+    return pauseFile(props.chatItem.isUpload);
+  }
+
+  return null;
+};
+
 const colors = ref(PROGRESS_COLORS);
 // 视频
 const handleQuoteVideoImageError = async (videoImageLocalUrl) => {
@@ -265,6 +279,33 @@ onMounted(async () => {
     }
   }
 });
+
+watch(
+  () => props.chatItem.isSelected,
+  async (val) => {
+    if (val) {
+      const data = await window.api.checkFileExists(props.chatItem.localUrl);
+      if (!data.exists) {
+        // 重置视频状态
+        props.chatItem.fileState = 0;
+        props.chatItem.isUpload = false;
+        props.chatItem.percentage = 0;
+        const msgContentObj = JSON.parse(props.chatItem.msgContent);
+        msgContentObj.fileState = 0;
+        msgContentObj.isUpload = false;
+        msgContentObj.percentage = 0;
+        updateFileToChatOrGroup({
+          thirdID: props.nowSession.thirdID,
+          thirdType: props.nowSession.thirdType,
+          clientMsgID: props.chatItem.clientMsgID,
+          msgContent: JSON.stringify(msgContentObj),
+        });
+        props.chatItem.isSelected = false;
+        emit('updateChatItemSelected', props.chatItem)
+      }
+    }
+  }
+);
 </script>
 <style scoped lang="less">
 .videoItem {

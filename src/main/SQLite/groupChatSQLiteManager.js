@@ -15,6 +15,9 @@ import {
 } from './SQLiteUtils'
 
 export function groupChatTableName(groupID) {
+  if (!groupID) {
+    throw new Error('groupID cannot be null or undefined when creating group chat table name');
+  }
   return `groupChatTable_${groupID}`
 }
 /**

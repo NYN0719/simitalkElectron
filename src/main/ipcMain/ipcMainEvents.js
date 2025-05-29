@@ -16,7 +16,7 @@ import { createChatTable } from '../SQLite/chatSQLiteManager'
 import { createGroupChatTable } from '../SQLite/groupChatSQLiteManager'
 import { downloadFile, saveImageByBase64, openFile } from '../utils'
 import { createWebSocket, Offline } from '../socket'
-import { updateState, getState } from '../ele-store'
+import { updateState, getState, updateStateNoFilter } from '../ele-store'
 import { initDB, closeDB } from '../SQLite/SQLiteUtils'
 import './ipcMainGroupUser'
 import './ipcMainImg'
@@ -27,6 +27,7 @@ import './ipcMainDownload'
 import sensitiveWordsManager from '../sensitiveWordsManager'
 import {changeSessionStatus} from '../utils/session'
 import mainSearch, {searchChatDetails, searchChatHistory} from "../mainSearch/mainSearch";
+import { execSync } from 'child_process'
 
 
 function notifyRenderer(methodName, data) {
@@ -290,6 +291,8 @@ ipcMain.on('changeSessionStatus',async (event,sessionItem,changedProperty)=>{
 //全局数据存储与读取
 ipcMain.on('update-state', updateState)
 ipcMain.handle('update-state-sync', updateState)
+ipcMain.handle('update-state-sync-no-filter', updateStateNoFilter)
+
 ipcMain.handle('get-state', getState)
 //初始化数据库
 ipcMain.on('initDB', initDB)

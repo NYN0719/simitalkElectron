@@ -1,5 +1,5 @@
-import { insertChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
+import { insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
+import { insertOrReplaceGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { aesDecrypt } from '../utils'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
@@ -23,32 +23,32 @@ async function handleTextMessage(msgItem, isHistory) {
     msgContent: msgContent,
     // callIDList:[]
   }
-  const msgRiskInfo = await SensitiveWordsManager.checkMsg(msgData,msgItem.chartType===0?'user':'group')
+  const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData,msgItem.chartType===0?'user':'group')
   msgData.msgRiskInfo = msgRiskInfo
   if (msgItem.chartType === 0) {
     //chartType=0 私聊
     //插入好友消息
     try {
-      await insertChatToTable(msgItem.clientTableId, msgData)
+      await insertOrReplaceChatToTable(msgItem.clientTableId, msgData)
       if (!isHistory) {
         pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
       }
 
     } catch (error) {
-      console.error(`handleTextMessage insertChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
+      console.error(`handleTextMessage insertOrReplaceChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
     }
     callback()
   } else if (msgItem.chartType === 1) {
     //chartType=1 群聊
     msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     try {
-      await insertGroupChatToTable(msgItem.groupId, msgData)
+      await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData)
       if (!isHistory) {
         pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
       }
 
     } catch (error) {
-      console.error(`handleTextMessage  insertGroupChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
+      console.error(`handleTextMessage  insertOrReplaceGroupChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
     }
     callback()
   }

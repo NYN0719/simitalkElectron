@@ -17,19 +17,19 @@ const notTokenUrl = {
 }
 let isRefreshing = false
 let subscribers = []
-
-// const host = '111.193.48.174'
-// const port = 8199
-const url = import.meta.env.VITE_API_URL
-// const port = import.meta.env.VITE_API_PORT
-const baseUrl = url
-// const baseUrl = `http://${host}:${port}`;
-// const baseUrl = `https://imapi2.dw20.net`;
-
-const $axios = axios.create({
-  baseURL: baseUrl,
+const defaultUrl = import.meta.env.VITE_API_URL
+let $axios = axios.create({
+  baseURL: defaultUrl,
   timeout: 30000,
 })
+const initAxios = async() => {
+  const url = await getState('apiIp') || defaultUrl
+  $axios = axios.create({
+    baseURL: url,
+    timeout: 30000,
+  })
+}
+initAxios()
 
 // 为刷新token和登录接口设置特殊的超时时间
 $axios.interceptors.request.use(config => {

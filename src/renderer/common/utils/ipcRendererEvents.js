@@ -1,38 +1,47 @@
 // 在渲染进程中
-const { ipcRenderer } = window.electron;
-import { useAsyncData } from "@/api";
-import { messageIdGenerator } from "@/common/utils/encrypt";
-import { getUserInfo } from "@/store";
-import { useChatStore } from "@/store/pinia";
-import { logoutFunction } from "@/common/utils";
+const {ipcRenderer} = window.electron;
+import {useAsyncData} from "@/api";
+import {messageIdGenerator} from "@/common/utils/encrypt";
+import {getUserInfo} from "@/store";
+import {useChatStore} from "@/store/pinia";
+import {logoutFunction} from "@/common/utils";
 import refreshToken from "@/common/utils/refreshToken";
-import { ElMessageBox } from "element-plus";
-import { getFriendReq, getFriendList } from "@/api/addressBook"
+import {ElMessageBox} from "element-plus";
+import {getFriendReq, getFriendList} from "@/api/addressBook"
 import './ipcRender/ipcRenderGroupUser'
 import './ipcRender/ipcRenderImg'
 import './ipcRender/ipcRenderChat'
 
+ipcRenderer.on('avatar-downloaded', (evet, name) => {
+    const store = useChatStore();
+    store.updateAvatarList.add(name);
+    setTimeout(()=>{
+        store.updateAvatarList.delete(name);
+    },1000)
+})
+
 ipcRenderer.on("getGroupInfo", async (event, data) => {
-  const userInfo = await getUserInfo();
-  const reData = {
-    userId: userInfo.id,
-    groupId: data,
-  };
-  const groupInfoObj = await useAsyncData("groupGroupInfo", reData);
-  ipcRenderer.send("groupInfoResult", groupInfoObj.content.groupInfo);
+    const userInfo = await getUserInfo();
+    const reData = {
+        userId: userInfo.id,
+        groupId: data,
+    };
+    const groupInfoObj = await useAsyncData("groupGroupInfo", reData);
+    ipcRenderer.send("groupInfoResult", groupInfoObj.content.groupInfo);
 });
 ipcRenderer.on("updateFriendList", async (event, data) => {
-  // await getFriendList()
-  await getFriendList({ isSync: true })
-  ipcRenderer.send("updateFriendListResult", "success");
+    // await getFriendList()
+    await getFriendList({isSync: true})
+    ipcRenderer.send("updateFriendListResult", "success");
 })
 
 /**
  * 渲染进程中监听session列表, 更新pinaia中的sessionList
  */
 ipcRenderer.on("notifyRendererSession", (event, data) => {
-  const chatStore = useChatStore();
-  chatStore.setSessionList(data);
+    // console.log('------------notifyRendererSession', data)
+    const chatStore = useChatStore();
+    chatStore.setSessionList(data);
 });
 
 ipcRenderer.on("changeNowSession",(e,data)=>{
@@ -40,228 +49,230 @@ ipcRenderer.on("changeNowSession",(e,data)=>{
   chatStore.changeNowSession(data);
 })
 
-
 ipcRenderer.on("refreshToken", async () => {
-  // 发送请求刷新访问令牌
-  const refreshTokenObj = await refreshToken();
-  if (refreshTokenObj.type === 1) {
-    ipcRenderer.send("refreshTokenResult", refreshTokenObj);
-  } else if (refreshTokenObj.type === 0) {
-    logoutFunction();
-  } else if (refreshTokenObj.type === 2) {
-    ipcRenderer.send("refreshTokenResult", refreshTokenObj);
-  }
+    // 发送请求刷新访问令牌
+    const refreshTokenObj = await refreshToken();
+    if (refreshTokenObj.type === 1) {
+        ipcRenderer.send("refreshTokenResult", refreshTokenObj);
+    } else if (refreshTokenObj.type === 0) {
+        logoutFunction();
+    } else if (refreshTokenObj.type === 2) {
+        ipcRenderer.send("refreshTokenResult", refreshTokenObj);
+    }
 });
 
 ipcRenderer.on("send-friend-request", async () => {
-  await getFriendReq()
+    await getFriendReq()
 });
 
 let hasAlerted = false; // 标志变量，初始为 false
 ipcRenderer.on("other-device-login", () => {
-  if (!hasAlerted) { // 检查是否已经弹出过警告框
-    hasAlerted = true; // 设置为 true，表示已经弹出过
-    ElMessageBox.alert(
-      "您的账号已在其他设备登录，如果不是您本人操作请修改密码！",
-      "警告",
-      {
-        confirmButtonText: "确定",
-        type: "warning",
-        callback: () => {
-          logoutFunction();
-          hasAlerted = false; // 在用户确认后重置标志，以便下次可以再次弹出
-        },
-      }
-    );
-  }
+    if (!hasAlerted) { // 检查是否已经弹出过警告框
+        hasAlerted = true; // 设置为 true，表示已经弹出过
+        ElMessageBox.alert(
+            "您的账号已在其他设备登录，如果不是您本人操作请修改密码！",
+            "警告",
+            {
+                confirmButtonText: "确定",
+                type: "warning",
+                callback: () => {
+                    logoutFunction();
+                    hasAlerted = false; // 在用户确认后重置标志，以便下次可以再次弹出
+                },
+            }
+        );
+    }
 });
 
 function sendMessage(data) {
-  let sendData;
-  switch (data.messageType) {
-    case 15:
-      sendData = {
-        ...data,
-        msgID: data.msgID || messageIdGenerator(),
-      }
-      break;
-    case 0:
-      sendData = {
-        messageType: data.messageType,
-        chartType: data.chartType,
-        msgID: data.msgID || messageIdGenerator(),
-        msgContent: data.msgContent,
-        targetID: data.targetID,
-        disturbSetting: data.disturbSetting,
-        isTop: data.isTop, //是否置顶
-        isReStart:data.isReStart, //是否重发
-        // messageBody: {
-        //   callNameList:JSON.stringify(data.messageBody.callNameList),
-        //   callIdList:JSON.stringify(data.messageBody.callIdList),
-        // },
-      };
-      if (data.messageBody) {
-        sendData.messageBody = {
-          callNameList: JSON.stringify(data.messageBody.callNameList) || [], // 确保 callNameList 存在
-          callIdList: JSON.stringify(data.messageBody.callIdList ) || [], // 确保 callIdList 存在
-        };
-      }
-      break;
-    case 1:
-      sendData = {
-        messageType: data.messageType,
-        chartType: data.chartType,
-        targetID: data.targetID,
-        localUrl: data.localUrl,
-        disturbSetting: data.disturbSetting,
-        isTop: data.isTop, //是否置顶
-        messageBody: {
-          ...data.messageBody,
-        },
-      };
-      break;
-    case 2:
-      // sendVoiceMsg(data)
-      break;
-    case 3:
-      // sendVideoMsg(data)
-      break;
-    case 4:
-      // sendRedPacketMsg(data)
-      break;
-    case 5:
-      sendData = {
-        messageType: data.messageType,
-        chartType: data.chartType,
-        targetID: data.targetID,
-        disturbSetting: data.disturbSetting,
-        isTop: data.isTop, //是否置顶
-        messageBody: {
-          ...data.messageBody,
-        },
-      };
-      // sendFileMsg(data)
-      break;
-    case 9:
-      sendData = {
-        messageType: data.messageType,
-        disturbSetting: data.disturbSetting,
-        isTop: data.isTop, //是否置顶
-        msgID: messageIdGenerator(),
-        targetID: data.targetID,
-        chartType: data.chartType,
-        chatData: JSON.parse(JSON.stringify(data.chatData)),
-      };
-      break;
-    case 11:
-      sendData = {
-        messageType: 0,
-        chartType: data.chartType,
-        msgID: messageIdGenerator(),
-        msgContent: data.msgContent,
-        targetID: data.targetID,
-        messageBody: {
-          ...data.messageBody,
-        },
-      };
-      break;
-    case 13:
-      sendData = {
-        ...data,
-      };
-      break;
-    case 21:
-      sendData = {
-        ...data,
-        msgID: messageIdGenerator(),
-      };
-      break;
-    // 引用消息
-    case 25:
-      const {callIdList,callNameList,...otherMessageBody} = data.messageBody 
-      sendData = {
-        messageType: data.messageType,
-        disturbSetting: data.disturbSetting,
-        isTop: data.isTop, //是否置顶
-        chartType: data.chartType,
-        msgID: data.clientMsgID || messageIdGenerator(),
-        msgContent: data.msgContent,
-        targetID: data.targetID,
-        messageBody: {
-          callIdList :JSON.stringify(callIdList),
-          callNameList:JSON.stringify(callNameList),
-          ...otherMessageBody,
-        },
-      };
-      break;
-    case 30:
-      sendData = data;
-      break;
-  }
-  ipcRenderer.send("sendMessage", sendData);
+    let sendData;
+    switch (data.messageType) {
+        case 15:
+            sendData = {
+                ...data,
+                msgID: data.msgID || messageIdGenerator(),
+            }
+            break;
+        case 0:
+            sendData = {
+                messageType: data.messageType,
+                chartType: data.chartType,
+                msgID: data.msgID || messageIdGenerator(),
+                msgContent: data.msgContent,
+                targetID: data.targetID,
+                disturbSetting: data.disturbSetting,
+                isTop: data.isTop, //是否置顶
+                isReStart: data.isReStart, //是否重发
+                // messageBody: {
+                //   callNameList:JSON.stringify(data.messageBody.callNameList),
+                //   callIdList:JSON.stringify(data.messageBody.callIdList),
+                // },
+            };
+            if (data.messageBody) {
+                sendData.messageBody = {
+                    callNameList: JSON.stringify(data.messageBody.callNameList) || [], // 确保 callNameList 存在
+                    callIdList: JSON.stringify(data.messageBody.callIdList) || [], // 确保 callIdList 存在
+                };
+            }
+            break;
+        case 1:
+            sendData = {
+                messageType: data.messageType,
+                chartType: data.chartType,
+                targetID: data.targetID,
+                localUrl: data.localUrl,
+                disturbSetting: data.disturbSetting,
+                isTop: data.isTop, //是否置顶
+                messageBody: {
+                    ...data.messageBody,
+                },
+            };
+            break;
+        case 2:
+            // sendVoiceMsg(data)
+            break;
+        case 3:
+            // sendVideoMsg(data)
+            break;
+        case 4:
+            // sendRedPacketMsg(data)
+            break;
+        case 5:
+            sendData = {
+                messageType: data.messageType,
+                chartType: data.chartType,
+                targetID: data.targetID,
+                disturbSetting: data.disturbSetting,
+                isTop: data.isTop, //是否置顶
+                messageBody: {
+                    ...data.messageBody,
+                },
+            };
+            // sendFileMsg(data)
+            break;
+        case 9:
+            sendData = {
+                messageType: data.messageType,
+                disturbSetting: data.disturbSetting,
+                isTop: data.isTop, //是否置顶
+                msgID: messageIdGenerator(),
+                targetID: data.targetID,
+                chartType: data.chartType,
+                chatData: JSON.parse(JSON.stringify(data.chatData)),
+            };
+            break;
+        case 11:
+            sendData = {
+                messageType: 0,
+                chartType: data.chartType,
+                msgID: messageIdGenerator(),
+                msgContent: data.msgContent,
+                targetID: data.targetID,
+                messageBody: {
+                    ...data.messageBody,
+                },
+            };
+            break;
+        case 13:
+            sendData = {
+                ...data,
+            };
+            break;
+        case 21:
+            sendData = {
+                ...data,
+                msgID: messageIdGenerator(),
+            };
+            break;
+        // 引用消息
+        case 25:
+            const {callIdList, callNameList, ...otherMessageBody} = data.messageBody
+            sendData = {
+                messageType: data.messageType,
+                disturbSetting: data.disturbSetting,
+                isTop: data.isTop, //是否置顶
+                chartType: data.chartType,
+                msgID: data.clientMsgID || messageIdGenerator(),
+                msgContent: data.msgContent,
+                targetID: data.targetID,
+                messageBody: {
+                    callIdList: JSON.stringify(callIdList),
+                    callNameList: JSON.stringify(callNameList),
+                    ...otherMessageBody,
+                },
+            };
+            break;
+        case 30:
+            sendData = data;
+            break;
+    }
+    ipcRenderer.send("sendMessage", sendData);
 }
-
 
 
 function changeSessionTable(data) {
-  const ipcData = {
-    thirdID: data.thirdID,
-    unreadNum: 0,
-  };
-  ipcRenderer.send("changeSessionTable", ipcData);
+    const ipcData = {
+        thirdID: data.thirdID,
+        unreadNum: 0,
+    };
+    ipcRenderer.send("changeSessionTable", ipcData);
 }
 
 function updateSessionTable(data) {
-  ipcRenderer.send("changeSessionTable", data);
+    ipcRenderer.send("changeSessionTable", data);
 }
 
 function changeSessionTableDist(data) {
-  const ipcData = {
-    thirdID: data.thirdID,
-    disturbSetting: data.disturbSetting,
-  };
-  ipcRenderer.send("changeSessionTable2", ipcData);
+    const ipcData = {
+        thirdID: data.thirdID,
+        disturbSetting: data.disturbSetting,
+    };
+    ipcRenderer.send("changeSessionTable2", ipcData);
 }
 
 async function addSessionColumn(data) {
-  await ipcRenderer.invoke("addSessionColumn", data);
+    await ipcRenderer.invoke("addSessionColumn", data);
 }
 
 function deleteChatFromTable(data) {
-  const chatStore = useChatStore();
-  let ipcData = {
-    thirdType: chatStore.nowSession.thirdType,
-    thirdID: chatStore.nowSession.thirdID,
-    msgID: data.clientMsgID,
-  };
-  ipcRenderer.send("delete-chat-from-table", ipcData);
+    const chatStore = useChatStore();
+    let ipcData = {
+        thirdType: chatStore.nowSession.thirdType,
+        thirdID: chatStore.nowSession.thirdID,
+        msgID: data.clientMsgID,
+    };
+    ipcRenderer.send("delete-chat-from-table", ipcData);
 }
+
 // 更新左侧名称信息
 function updateSessionobj(data) {
-  ipcRenderer.send("update-sessionobj", { ...data });
+    ipcRenderer.send("update-sessionobj", {...data});
 }
+
 // 删除群聊天记录
 function deleteSessionHistory(args) {
-  ipcRenderer.send("delete-chat-all-from-table", { ...args });
+    ipcRenderer.send("delete-chat-all-from-table", {...args});
 }
+
 // 删除左侧会话
 function deleteSessionGroud(args) {
-  ipcRenderer.send("delete-session-group", { ...args });
+    ipcRenderer.send("delete-session-group", {...args});
 }
 
 function getSessionList() {
-  console.log('getSessionList:获取会话列表')
-  ipcRenderer.send("get-session-list");
+    console.log('getSessionList:获取会话列表')
+    ipcRenderer.send("get-session-list");
 }
+
 export {
-  sendMessage,
-  changeSessionTable,
-  deleteChatFromTable,
-  updateSessionobj,
-  deleteSessionHistory,
-  deleteSessionGroud,
-  changeSessionTableDist,
-  addSessionColumn,
-  updateSessionTable,
-  getSessionList,
+    sendMessage,
+    changeSessionTable,
+    deleteChatFromTable,
+    updateSessionobj,
+    deleteSessionHistory,
+    deleteSessionGroud,
+    changeSessionTableDist,
+    addSessionColumn,
+    updateSessionTable,
+    getSessionList,
 };

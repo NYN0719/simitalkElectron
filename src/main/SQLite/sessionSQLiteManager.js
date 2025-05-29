@@ -137,7 +137,7 @@ export async function getSessionsByThirIds(thirdIDs) {
  */
 export async function getSessionAllFromTable() {
   //获取到所有会话
-  let content = await selectTable(createTableName(), "sessionTime", "DESC");
+  let content = await selectTable(createTableName(), 'sessionTime', "DESC");
   content = content.filter(item => (item.thirdID !== null && item.sessionPic != ''));
 
   // 只能用循环遍历不然会提前返回
@@ -150,6 +150,8 @@ export async function getSessionAllFromTable() {
             data,
             content[i]
           );
+          // 更新会话时间
+          content[i].sessionTime = data.msgTime
           try {
             await insertOrReplaceSessionToTable(content[i]);
           } catch (error) {
@@ -169,6 +171,8 @@ export async function getSessionAllFromTable() {
             data,
             content[i]
           );
+          // 更新会话时间
+          content[i].sessionTime = data.msgTime
           try {
             await insertOrReplaceSessionToTable(content[i]);
           } catch (error) {

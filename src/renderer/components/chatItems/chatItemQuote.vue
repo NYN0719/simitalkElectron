@@ -4,12 +4,12 @@
       <pre>{{ parsedData.text }}</pre>
     </div>
     <!-- 引用消息 -->
-    <div class="content-quote">
+    <div class="content-quote" >
       <!-- 引用消息展示  -->
       <div class="qutedataObj">
         <!-- 文本 -->
         <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
-          <div @click="openQuat(chatItem.qutamsg)">
+          <div @click="handleQuoteTextClick(chatItem.qutamsg)">
             <pre style="white-space: normal" v-if="chatItem.msgBelong == 1">{{
               `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
             }}</pre>
@@ -42,7 +42,7 @@
         <div
           class="qutedata disAc"
           v-else-if="parsedData.quoteData?.messageType == 5"
-          @click="downloadQutaData(parsedData.quoteData)"
+          @click="handleQuoteFileClick(parsedData.quoteData)"
         >
           <p>
             <span v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
@@ -180,7 +180,7 @@
             <div
               class="playClass"
               v-if="chatItem.quotedMsgInfo?.fileState == 1"
-              @click="prviewChat(chatItem)"
+              @click="handlePreviewClick(chatItem)"
             ></div>
             <el-progress
               type="circle"
@@ -262,7 +262,7 @@
             <pre
               v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
               style="white-space: normal"
-              @click="openQuat(parsedData.quoteData.text)"
+              @click="handleQuoteTextClick(parsedData.quoteData.text)"
             >
               {{
                 nowSession.thirdType == 0
@@ -329,7 +329,7 @@
           <div>
             <p
               v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
-              @click="openHebingMsg('2', chatItem)"
+              @click="handleHebingMsgClick('2', chatItem)"
               style="white-space: wrap"
             >
               {{ getMessageSenders }}的聊天记录
@@ -359,6 +359,10 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+  multiSelect: {
+    type: Boolean,
+    default: false
+  }
 });
 
 const chatStore = useChatStore();
@@ -614,19 +618,56 @@ const processUserArray = (userArray) => {
 
   return "群聊";
 };
+
+const handleQuoteTextClick = (text) => {
+  if (props.multiSelect) {
+    return null;
+  }
+  return openQuat(text);
+};
+
+const handleHebingMsgClick = (num, item) => {
+  if (props.multiSelect) {
+    return null;
+  }
+  return openHebingMsg(num, item);
+};
+
+const handleQuoteFileClick = (item) => {
+  if (props.multiSelect) {
+    return null;
+  }
+  return downloadQutaData(item);
+};
+
+const handlePreviewClick = (item) => {
+  if (props.multiSelect) {
+    return null;
+  }
+  return prviewChat(item);
+};
 </script>
 
 <style scoped lang="less">
 .quote-box {
   text-align: left;
+  user-select: text;
 }
 .quote-box-reverse {
   text-align: right;
+  .content-quote {
+    display: block;
+    width: fit-content;
+    margin-left: auto;
+  }
 }
 pre {
   white-space: pre-wrap;
   overflow-wrap: break-word; /* 允许长单词换行 */
+  word-break: break-all;
+  text-align: left;
 }
+
 .content-text-box {
   border-radius: 10px;
   box-sizing: border-box;
@@ -635,9 +676,13 @@ pre {
   overflow: hidden;
   display: inline-block;
   max-width: 100%;
+  line-height: 1.2;
+  font-size: 14px;
+  margin-right: auto;
 }
 .content-quote {
-  width: 100%;
+  // width: 100%;
+  display: table-cell;
 }
 
 .qutedataObj {

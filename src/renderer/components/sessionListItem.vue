@@ -4,14 +4,15 @@
       act: nowSession.thirdID === item.thirdID,
       act1: item.isTop === 1,
     }"
-    :key="item.ID"
     v-show="item.sessionPic"
     @click="selectSession(item,type)"
     @contextmenu="showSessionMenu($event, item)"
     :data-session-id="item.thirdID"
   >
     <div class="img-head">
-      <SessionAvatar :src="item.sessionPic" />
+      <el-badge is-dot :hidden="!item.disturbSetting || item.unreadNum==0">
+        <SessionAvatar :sessionItem="item" />
+      </el-badge>
       <i
         class="session-list-info-unread"
         v-if="item.unreadNum !== 0 && item.disturbSetting != 1"
@@ -32,7 +33,7 @@
             v-if="sessionCallIds.has(item.thirdID) && item.sessionContent"
             >[有人@我]</span
           >
-          {{ item.sessionContent }}
+          <span v-if="item.disturbSetting && item.unreadNum>0">[{{item.unreadNum}}条]</span> {{ item.sessionContent }}
         </p>
         <div class="miandarao" v-if="item.disturbSetting == 1">
           <img src="../assets/images/miandarao.png" alt="" />
@@ -64,8 +65,8 @@ const props = defineProps({
   justify-content: space-between;
   width: 100%;
   .miandarao {
-    width: 24px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     flex-shrink: 0;
     img {
       width: 100%;
@@ -153,5 +154,9 @@ li{
     }
   }
   &.act1 {background-color: #eaeaea;}
+}
+:deep(.el-badge__content--danger){
+  background-color: #ff0000 !important;
+  z-index: 0;
 }
 </style>

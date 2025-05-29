@@ -5,7 +5,8 @@ import { getSessionContent } from "../utils"
 import { updateUnreadCount } from '../index'
 const userId = store.get(`state.userInfo.id`)
 import { createGroupChatTable } from '../SQLite/groupChatSQLiteManager'
-
+import {MESSAGETYPE} from "../constant";
+import { debounce } from '../utils/index'
 // @/common/utils/init
 
 /**
@@ -30,21 +31,28 @@ async function setSession(item, length) {
   // 如果存在会话对象，更新会话信息
   if (sessionObj) {
     // 如果是自己发送的消息，不增加未读数
-    if (userId !== newItem.sendUserId && newItem.messageType !== 9) {
+    // 管理员变化，不累积消息数
+    if (userId !== newItem.sendUserId && newItem.messageType !== 9 && newItem.messageType!=MESSAGETYPE.BANADMIN) {
       sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
     }
-
     // 如果会话中的时间晚于新消息时间，则不更新会话
-    if (sessionObj.sessionTime > (newItem.msgTime || arguments[1] || new Date().getTime())) {
+    // 批量逐条转发后台过来的消息不一定按时间推送
+    const clientMessageId = newItem.messageBody.withdrawMessageId ||newItem.messageBody.clientMessageId
+    // 20ms 是逐条转发顺序不一致导致, 会有误差，所以减去20ms（可能会有问题）
+    if (!clientMessageId.includes('forword') && sessionObj.sessionTime-20 >= (newItem.msgTime || new Date().getTime())) {
       return false
     }
     // 更新会话图片、名称、内容、时间和未读数
     sessionObj.sessionContent = await getSessionContent(newItem, sessionObj)
     if (newItem.messageType === 15) {
       sessionObj.sessionName = newItem.messageBody.groupName
+    }else if(newItem.messageType === 9&&sessionObj.unreadNum > 0){
+      // 撤回消息，未读数减一
+      sessionObj.unreadNum--
     }
+    sessionObj.sessionTime = newItem.msgTime || new Date().getTime()
 
-    sessionObj.sessionTime = newItem.msgTime || arguments[1] || new Date().getTime()
+  
     // 将更新后的会话对象写回会话表
     await updateSessionToTable(sessionObj)
     await notifyRendererSession()
@@ -126,7 +134,7 @@ async function setSession(item, length) {
       isTop,
       disturbSetting,
       sessionContent: '',
-      sessionTime: newItem.msgTime || arguments[1] || new Date().getTime(),
+      sessionTime: newItem.msgTime || new Date().getTime(),
       unreadNum: isAddUnreadNum ? addLength : 0,
       show: 0
     }
@@ -149,19 +157,66 @@ async function setSession(item, length) {
 /*
 * 重新所有渲染会话
 */
+let lastNotifyTime = 0
+let oldSessionArr = []
 async function notifyRendererSession() {
+  let sessionArr = []
   try {
-    const sessionArr = await getSessionAllFromTable()
-    notifyRenderer('notifyRendererSession', sessionArr)
+    //逐条转发消息时
+    const oneForwarding = store.get('oneForwarding')
+    // console.log('oneForwarding',oneForwarding)
+    // 消息在0.1秒内不重复通知
+    if(new Date().getTime() - lastNotifyTime < 100||oneForwarding){
+      // console.log('0.1秒内不重复通知')
+      sessionArr = await getSessionAllFromTable()
+      // 以sessionArr构建Map，方便查找
+      const sessionMap = new Map(sessionArr.map(item => [item.thirdID, item]))
+      const newSessionList = []
+
+      // 以oldSessionArr为主循环，保持原顺序
+      for (const oldSession of oldSessionArr) {
+        const newSession = sessionMap.get(oldSession.thirdID)
+        if (newSession && newSession.sessionTime !== oldSession.sessionTime) {
+          newSessionList.push(newSession)
+          sessionMap.delete(oldSession.thirdID)
+        } else {
+          newSessionList.push(oldSession)
+          sessionMap.delete(oldSession.thirdID)
+        }
+      }
+
+      // 剩下sessionMap里的是新增的项，按show字段排序后拼接
+      const addedList = Array.from(sessionMap.values())
+      addedList.sort((a, b) => b.show - a.show)
+      newSessionList.push(...addedList)
+
+      notifyRenderer('notifyRendererSession', newSessionList)
+      debounceNotifyRendererSession()
+    }else{
+      // console.log('排序')
+      sessionArr = await getSessionAllFromTable()
+      oldSessionArr = sessionArr
+      notifyRenderer('notifyRendererSession', sessionArr)
+    }
+    lastNotifyTime = new Date().getTime()
     // 更新未读消息总数
-     // 过滤掉disturbSetting为'1'的会话项
-     const filteredSessionArr = sessionArr.filter(session => session.disturbSetting !== '1')
+    // 过滤掉disturbSetting为'1'的会话项
+    const tableSessionArr = await getSessionAllFromTable()
+    const filteredSessionArr = tableSessionArr.filter(session => session.disturbSetting !== '1')
     const totalUnread = filteredSessionArr.reduce((sum, session) => sum + (session.unreadNum || 0), 0)
     updateUnreadCount(totalUnread)
   } catch (error) {
     console.error('notifyRendererSession getSessionAllFromTable error', error)
   }
 }
+
+const debounceNotifyRendererSession = debounce(async()=>{
+  // console.log('防抖')
+  const sessionArr = await getSessionAllFromTable()
+  oldSessionArr = sessionArr
+  notifyRenderer('notifyRendererSession', sessionArr)
+  lastNotifyTime = new Date().getTime()
+}, 300)
 
 async function updateSessionToTableAndNotifyRenderer(data) {
   try {
@@ -172,4 +227,5 @@ async function updateSessionToTableAndNotifyRenderer(data) {
   }
 }
 
+// 
 export { setSession, notifyRendererSession, updateSessionToTableAndNotifyRenderer }

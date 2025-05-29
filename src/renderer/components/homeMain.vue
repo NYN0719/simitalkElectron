@@ -11,6 +11,7 @@ import announcement from "@/components/announcement.vue"; // 群公告
 import groupFileList from "@/components/groupFileList.vue"; // 群文件
 import forwardSession from "@/components/forwardSession.vue"; // 转发
 import hebingMsg from "@/components/message/hebingMsg.vue";
+import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import editor from "@/components/editor.vue";
 import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
@@ -18,9 +19,9 @@ import { ElMessageBox, ElMessage } from "element-plus";
 import { getFriendListAndGroupList } from "@/common/utils/init";
 import ChatWarning from "./chatWarning.vue";
 import {updateSessionStatus} from '@/api/session';
-
+import MultiSelectBar from "@/components/MultiSelectBar.vue";
+import SaveFileDialog from "@/components/SaveFileDialog.vue";
 const { ipcRenderer } = window.electron;
-
 import { setOrUpdateGroupUserAll } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import eventBus from "../hook/eventBus.js";
 import {
@@ -41,18 +42,17 @@ const nowSession = computed(() => {
 const nowGroup = computed(() => {
   return ref(chatStore.nowGroup).value;
 });
-const forwardTxt = computed(() => {
-  return ref(chatStore.forwardTxt).value;
-});
+
 const forwardSessionShow = ref(false);
-const forwardSessionContent = ref({});
 const chatHistoryloading = ref(false);
+const forwardMsgList = computed(() => {
+  return chatStore.forwardMsgList;
+});
 watch(
-  () => forwardTxt.value,
+  () => forwardMsgList.value,
   (newText) => {
-    if (newText.msgContent) {
+    if (newText.length > 0) {
       forwardSessionShow.value = true;
-      forwardSessionContent.value = newText;
     }
   }
 );
@@ -63,7 +63,7 @@ watch(nowSession, async (newValue, oldValue) => {
     return;
   }
   moredrawer.value = false;
-  forwardSessionContent.value = {};
+  chatStore.setForwardMsgList([]);
   if (JSON.stringify(newValue) === "{}") {
     return false;
   }
@@ -633,7 +633,9 @@ const delSession = async () => {
       message: "删除成功",
     });
     nowSession.value.sessionContent = "";
+    chatStore.setNowSession({});
     deleteSessionHistory(nowSession.value);
+    chatStore.setLastSelectedThirdID(null)
     updateSessionobj(nowSession.value);
     setState({}, "selectedfriend");
   });
@@ -645,13 +647,15 @@ const deleteGrounp = () => {
   }).then(() => {
     deleteSessionGroud(nowSession.value);
     moredrawer.value = false;
+    chatStore.setNowSession({});
+    chatStore.setLastSelectedThirdID(null)
     nowSession.value.ID = "";
     ElMessage({
       type: "success",
       message: "删除成功",
     });
     setState({}, "selectedfriend");
-    getFriendListAndGroupList();
+    // getFriendListAndGroupList();
   });
 };
 // const moredrawerClocse = ref(false)
@@ -676,82 +680,119 @@ const handleClose = () => {
 };
 const changFileValue = ref({});
 const editorRef = ref(null);
-const handleDrop = async (event) => {
-  const files = event.dataTransfer.files;
-  if (files.length > 9) {
-    return ElMessage({
-      type: "error",
-      message: `一次最多发送9个文件`,
-    });
-  }
-
-  if (files.length > 0) {
-    // 创建一个数组来存储所有文件信息
-    changFileValue.value = [];
-
-    // 循环处理每个文件
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-
-      if (file.size > 2000 * 1024 * 1024) {
-        ElMessage({
-          type: "error",
-          message: `文件 ${file.name} 大于2GB，已跳过`,
-        });
-        continue; // 跳过这个文件，继续处理下一个
-      }
-
-      // 检查文件路径是否存在
-      if (!file.path) {
-        ElMessage({
-          type: "error",
-          message: `无法获取文件 ${file.name} 的路径，已跳过`,
-        });
-        continue; // 跳过这个文件，继续处理下一个
-      }
-
-      try {
-        // copyFileToDownloads 调用
-        const data = await window.api.copyFileToDownloads(file.path);
-        // 添加文件信息到数组
-        changFileValue.value.push({
-          name: file.name,
-          path: data.filePath,
-          size: file.size,
-          type: file.type,
-          lastModified: file.lastModified,
-        });
-      } catch (error) {
-        console.error(`处理文件 ${file.name} 时出错:`, error);
-        ElMessage({
-          type: "error",
-          message: `处理文件 ${file.name} 时出错`,
-        });
-      }
+const handleDrop = (e) => {
+  // 检查是否有文件被拖拽
+  if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+    // 处理文件拖拽
+    const files = Array.from(e.dataTransfer.files);
+    if (files.length > 9) {
+      ElMessage.error("一次最多只能发送9个文件");
+      return;
     }
-
-    // 设置文件并显示弹出层
-    // if (changFileValue.length > 0) {
-    //   changFileValue.value = fileInfoArray;
-    // }
+    // 全量文件大小校验
+    const hasOversizeFile = files.some(file => file.size > 2000 * 1024 * 1024);
+    if (hasOversizeFile) {
+      ElMessage.error("所选文件中包含超过2GB的文件，请重新选择！");
+      return;
+    }
+    // 处理文件上传
+    const fileInfos = files.map(file => ({
+      name: file.name,
+      size: file.size,
+      path: file.path,
+      sizeInM: file.size / (1024 * 1024),
+      data: file
+    }));
+    changFileValue.value = fileInfos;
   }
+  // 忽略其他类型的拖拽（如头像拖拽）
 };
 const clearUnderNum = () => {
+  const newSession = JSON.parse(JSON.stringify(nowSession.value))
+  newSession.unreadNum = 0
   // 清除未读数
-   nowSession.value.unreadNum = 0;
-   updateSessionobj(nowSession.value);
+  //  nowSession.value.unreadNum = 0;
+   updateSessionobj(newSession);
   // 清除@人标识
   chatStore.clearsessionCallIds(nowSession.value.thirdID);
 };
+// 获取群消息后，重新检查群组未读消息的风险检查
+const getUserOrGroupInfo = async()=>{
+  await chatWarningRef.value?.init();
+  // 群组
+  if(nowSession.value.thirdType === 1){
+    reCheckGroupMsgRisk()
+  }
+}
+const sessionListRef = ref(null)
+// 重新检查群组未读消息的风险检查，因为点击会话后，才能取完群内是否有白名单用户，之前插入表中的消息没有机会检查，所以未读消息风险检查需要重新检查
+const reCheckGroupMsgRisk = ()=>{
+  const currentUnreadNum = sessionListRef.value.currentUnreadNum
+  // 重新计算群组未读消息的风险检查
+  const chatList = chatStore.chatList
+  if(currentUnreadNum && chatList.length >= currentUnreadNum){
+    //  从后面截取未读
+    const unReadList = chatList.slice(-currentUnreadNum)
+    unReadList.forEach(async(item)=>{item
+      const groupId = item.groupId??nowSession.value.thirdID
+      try {
+        const serializableItem = {
+          clientMsgID: item.clientMsgID,
+          groupId: groupId,
+          msgType: item.msgType,
+          msgContent: item.msgContent,
+          senderID:item.senderID,
+          msgRiskInfo:item.msgRiskInfo,
+        }
+
+        const msgRiskInfo = await ipcRenderer.invoke("sensitiveWordsCheck", {
+          ...serializableItem,
+          isGroup: true
+        });
+
+        serializableItem.msgRiskInfo = msgRiskInfo
+        // 更新视图
+        chatStore.updateDataChat({...serializableItem,thirdID:nowSession.value.thirdID})
+
+        // 发送到主进程，更新表
+        ipcRenderer.send('renderUpdateGroupChatToTable', serializableItem)
+      } catch (error) {
+        console.error('Error processing message:', error)
+      }
+    })
+  }
+}
+const saveDialogVisible = ref(false)
+const selectedMessages = computed(()=>{
+  return chatStore.multiSelectMessages
+})
+
+
+const handleUserHeadClick = (event,user)=>{
+    showCard(event, user.userId);
+    api.downloadAvatar(`user-${user.userId}`,user.userHeadUrl);
+}
+
+// 添加对用户信息卡修改备注的监听
+watch(() => chatStore.userInfoCard, (newVal) => {
+  if (newVal && newVal.userInfo && moredrawerObj.value.userList) {
+    // 更新 moredrawerObj 中的用户信息
+    const updatedUser = moredrawerObj.value.userList.find(
+      user => user.userId === newVal.userInfo.userId
+    );
+    if (updatedUser) {
+      updatedUser.userMarkName = newVal.userInfo.markName;
+    }
+  }
+}, { deep: true });
 </script>
 <template>
-  <div class="homemain" @click="clearUnderNum">
+  <div class="homemain" >
     <div class="sidebar" :style="{ width: `${sidebarWidth}px` }">
       <div :style="{padding: `${15}px`,width:'100%',boxSizing:'border-box'}">
         <searchComponent />
       </div>
-      
-      <sessionList @getList="sessionGG(nowSession)" />
+      <sessionList @getList="sessionGG(nowSession)" @getUserOrGroupInfo = "getUserOrGroupInfo" ref="sessionListRef"/>
     </div>
     <div
       class="drag-bar"
@@ -762,6 +803,7 @@ const clearUnderNum = () => {
     <div
       class="main"
       :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }"
+      @click="clearUnderNum"
     >
       <div class="nochat" v-if="!nowSession.ID"></div>
       <div class="main-box" v-else>
@@ -845,10 +887,13 @@ const clearUnderNum = () => {
           <chat-list></chat-list>
         </div>
         <editor
+          v-if="!chatStore.multiSelect"
+          @dragover.prevent
           @drop.prevent="handleDrop"
           :groupDetail="groupDetail"
           :changFileValue="changFileValue"
         ></editor>
+        <MultiSelectBar v-if="chatStore.multiSelect" @saveDialogVisible="saveDialogVisible = true" />
       </div>
     </div>
     <el-drawer
@@ -875,11 +920,10 @@ const clearUnderNum = () => {
               v-for="(item, index) in filteredList"
               v-show="typeShow ? true : index < isShow"
               :key="index"
-              @click.stop="showCard($event, item.userId)"
+              @click.stop="handleUserHeadClick($event,item)"
             >
-              <img
-                :src="item.userHeadUrl"
-                alt=""
+              <CommonAvatarImage
+                class="header"
                 :style="{
                   border: item.isDeputyGroupMaster
                     ? '3px solid #07C160'
@@ -887,6 +931,8 @@ const clearUnderNum = () => {
                       ? '3px solid #EF872B'
                       : 'none',
                 }"
+                :url="item.userHeadUrl"
+                :name="`user-${item.userId}`"
               />
               <span> {{ item.userMarkName || item.userNick }}</span>
             </li>
@@ -895,7 +941,7 @@ const clearUnderNum = () => {
             <!-- thirdType 好友类型  0单聊   1群聊 -->
             <!-- v-if="moredrawerObj.isGroupMaster || !moredrawerObj.groupUserReport || nowSession.thirdType === 0" -->
             <li class="add" v-if="nowSession.thirdType == 0">
-              <img :src="nowSession.sessionPic" alt="" />
+              <CommonAvatarImage :url="nowSession.sessionPic" :name="`user-${nowSession.thirdID}`" alt="" />
               <span>{{ nowSession.sessionName }}</span>
             </li>
             <li class="add" @click="addFriendClcik(nowSession.thirdType, 0)">
@@ -1091,9 +1137,14 @@ const clearUnderNum = () => {
     <forwardSession
       v-if="forwardSessionShow"
       v-model:forwardSessionShow="forwardSessionShow"
-      :forwardSessionContent="forwardSessionContent"
+      :forwardMsgList="forwardMsgList"
     ></forwardSession>
     <hebingMsg v-if="chatStore.hebingMsgData.show" />
+    <save-file-dialog
+      v-if="saveDialogVisible"
+      v-model:visible="saveDialogVisible"
+      :files="selectedMessages"
+    />
   </div>
 </template>
 <style scoped lang="less">

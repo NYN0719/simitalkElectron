@@ -21,6 +21,7 @@ import EditProfile from "./editProfile.vue";
 import aboutUsModel from "./aboutUsModel.vue";
 import setingUp from "./setUp.vue";
 import eventBus from "../hook/eventBus.js";
+import CommonAvatarImage from "./commonAvatarImage.vue";
 watch(
   () => eventBus.callB,
   (newValue) => {
@@ -201,6 +202,7 @@ const unreadNum = computed(() => {
 // 个人资料
 const editProfileShow = ref(false);
 const showCard = async (event, id,val) => {
+  api.downloadAvatar(`user-${id}`,userInfo.value.userHeadUrl)
   const userUserInfo = await useAsyncData("userUserInfo", { userId: id });
   const userInfoCardObj = {
     show: val,
@@ -241,7 +243,7 @@ onBeforeUnmount(() => {
     <div class="draggable-region"></div>
     <ul class="menu-list">
       <li @click="showCard($event, userInfo.id,true)">
-        <el-image class="img-head" :src="userInfo.userHeadUrl" fit="cover" />
+        <CommonAvatarImage  class="img-head" :url="userInfo.userHeadUrl" :name='`user-${userInfo.id}`' />
       </li>
       <li>
         <img

@@ -17,6 +17,7 @@ import { notifyRenderer } from '../ipcMain/ipcMainEvents'
 import handleTelMessage from './telMessage'
 import handleHeBingMessage from './handleHeBingMessage'
 import handleChangeChatGroupName from './handleChangeChatGroupName.js'
+import handleGroupManagerChange from "./handleGroupManagerChange";
 
 /**
  * 并行处理好友消息的函数。
@@ -221,6 +222,7 @@ async function identifyMessageType(item, isHistory) {
       break
     case MESSAGETYPE.ADDGROUP:
       callback(item, isHistory)
+      await handleGroupManagerChange(item,true);
       break
     case MESSAGETYPE.CARD:
       //名片
@@ -261,6 +263,11 @@ async function identifyMessageType(item, isHistory) {
       //群聊名称修改
       await handleChangeChatGroupName(item, isHistory)
       break
+    case MESSAGETYPE.INTOGROUP:
+    case MESSAGETYPE.BANADMIN:
+      // 修改管理员
+      await handleGroupManagerChange(item)
+      break;
     default:
       callback(item, isHistory)
       console.log(`identifyMessageType switch default:${item.messageType}`)
@@ -281,7 +288,10 @@ async function unreadSetSession(chartList) {
       return max;
     }
   }, chartList[0]);
-  await setSession(maxMsg, chartList.length)
+
+  if(maxMsg){
+    return setSession(maxMsg, chartList.length)
+  }
   // if (maxMsg.messageType !== 9) {
   //   //会话表插入数据p
   // } else if (maxMsg.messageType === 9) {

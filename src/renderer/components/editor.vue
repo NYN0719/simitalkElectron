@@ -827,7 +827,7 @@ const handleInput = (event) => {
     return;
   }
 
-  // 只在输入“@”时显示建议框
+  // 只在输入"@"时显示建议框
   if (event.data === "@" && !isPinYin) {
     showSuggestions.value = true; // 显示建议框
     fetchUserInfo(nowSession.value);
@@ -915,11 +915,10 @@ const filteredUserList = computed(() => {
         item.userNick.toLowerCase().includes(userSearchKey.value.toLowerCase()))
     );
   });
-
-
-  // 检查 userInfo.value.id 是否在 groupUserId 中
-  if (props.groupDetail.groupUserId === userInfo.value.id) {
-    // 如果是组长，推入所有用户数据到数组的第一项
+  // 检查 userInfo.value.id 是否在 groupUserId 中或者是否是群管理员
+  if (props.groupDetail.groupUserId === userInfo.value.id || 
+      groupUserList.value.find(user => user.userId === userInfo.value.id)?.isDeputyGroupMaster) {
+    // 如果是群主或群管理员，推入"所有人"选项到数组的第一项
     filteredList.unshift({
       userHeadUrl:
         "https://dcdn.simitalk.com/n/cnv0rhttwcqq/b/bucket-im-test/o/im-images/2024-12-06/283f9-1733471937273-1733471937266syr_thumbnail.png",
@@ -948,8 +947,8 @@ function getOrder(name) {
 //窗口可拖动
 const isDragging = ref(false);
 const startY = ref(0);
-const startHeight = ref(200); // 初始高度
-const sidebarHeight = ref(200); // 当前高度
+const startHeight = ref(220); // 初始高度
+const sidebarHeight = localStorage.getItem('sidebarHeight') ? ref(parseInt(localStorage.getItem('sidebarHeight'))) : ref(220); // 当前高度
 const minHeight = 200; // 最小高度
 const maxHeight = 600; // 最大高度
 
@@ -976,6 +975,7 @@ const doDrag = (event) => {
 
     // 限制高度在最小和最大范围内
     sidebarHeight.value = Math.min(maxHeight, Math.max(minHeight, newHeight));
+    localStorage.setItem('sidebarHeight', sidebarHeight.value);
   }
 };
 
@@ -998,7 +998,7 @@ const getFileTypeIcon = (fileName) => {
   } catch (e) {
     // If the specific icon is not found, return a default icon
     return new URL(
-      "../assets/images/filetype/filetype_default.png",
+      "../assets/images/filetype/filetype_5.png",
       import.meta.url
     ).href;
   }
@@ -1018,7 +1018,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
     <!-- 判断是否有群详情id -->
     <div
       v-if="groupDetail?.groupType"
-      style="position: relative"
+      style="position: relative;"
       @contextmenu.prevent="showMenu($event)"
     >
       <div class="tool">
@@ -1077,8 +1077,8 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
         @dragover.prevent="handleDragOver"
         class="editormain"
         :style="{
-          height: quoteObj.ID
-            ? sidebarHeight - 120 + 'px'
+          height: quoteObj.clientMsgID
+            ? sidebarHeight - 130 + 'px'
             : sidebarHeight - 100 + 'px',
         }"
         @input="handleInput"
@@ -1090,6 +1090,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           'justify-between': quoteObj.clientMsgID,
           'justify-end': !quoteObj.clientMsgID,
         }"
+        :style="{ marginTop: quoteObj.clientMsgID ? '0px' : '-30px' }"
       >
         <div class="quoteClass" v-if="quoteObj.clientMsgID">
           <div class="quoteClassName"></div>
@@ -1345,6 +1346,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
     padding: 0 15px;
     font-size: 16px;
     color: #1a1a1a;
+    margin-bottom: 20px;
     line-height: 24px;
     // overflow-y: scroll;
     white-space: pre-wrap; /* 保留换行符并自动换行 */
@@ -1601,15 +1603,15 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
   color: #737373;
 }
 .footerBtn {
-  height: 45px;
+  height: 50px;
   width: 100%;
   border-radius: 10px;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   padding-right: 20px;
-  justify-content: space-between;
-  // margin-bottom: 20px;
-  // margin: 10px 0;
+  margin-bottom: 20px;
+  // margin-top: 10px;
   .submit {
     margin-right: 20px;
   }
