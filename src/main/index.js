@@ -11,6 +11,20 @@ import {
   dialog,
   screen, session,
 } from "electron";
+const path = require("path");
+
+// ====== 开发/生产环境隔离设置 ======
+const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development"
+const appId = isDev ? 'com.electron.simitalk.dev' : 'com.electron.simitalk';
+// 设置 userData 路径隔离
+if (isDev) {
+  app.setPath('userData', path.join(app.getPath('appData'), 'SimiTalkDev'));
+  app.setName('SimiTalk Dev'); // 仅 macOS 有效
+} else {
+  app.setPath('userData', path.join(app.getPath('appData'), 'SimiTalk'));
+  app.setName('SimiTalk');
+}
+// ====== END ======
 import fs from "fs";
 const os = require("os");
 import https from "https";
@@ -23,7 +37,6 @@ import "./sendMessage/index.js";
 import "./log.js";
 import { getState,store } from "./ele-store";
 const log = require("electron-log");
-const path = require("path");
 import { checkApi, checkSocket } from "./network-check";
 import reportSessionSetting from "./reportSessionSetting";
 import AvatarDownloader from "./utils/avatarDownloader";
@@ -33,10 +46,13 @@ let tray = null;
 let flashInterval = null; // 用于Windows托盘图标闪烁
 let unreadCount = 0; // 未读消息计数
 import "./update";
+
 const avatarDownloader = new AvatarDownloader()
 export const messageStatusManager = new MessageStatusManager();
 
 console.log("app start");
+
+
 app.isQuiting = false; // 初始化退出标志
 
 // 更新未读消息计数
@@ -406,7 +422,7 @@ function downloadTrayIcon() {
 }
 
 // 程序单例模式
-const gotTheLock = app.requestSingleInstanceLock();
+const gotTheLock = app.requestSingleInstanceLock({ key: appId });
 
 if (!gotTheLock) {
   // 如果已经有同样的该程序正在运行，则不启动
@@ -435,7 +451,7 @@ if (!gotTheLock) {
       // version: `3.2.3`, // 这里也可以设置版本号
     });
     // Set app user model id for windows
-    electronApp.setAppUserModelId("com.electron");
+    electronApp.setAppUserModelId(appId);
 
     // Default open or close DevTools by F12 in development
     app.on("browser-window-created", (_, window) => {
