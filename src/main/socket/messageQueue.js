@@ -7,7 +7,7 @@
  * @FilePath: /SimiTalk-electron/src/main/socket/messageQueue.js
  */
 
-import {OBJECTTYPE} from "../constant";
+import {OBJECTTYPE as MESSAGE, OBJECTTYPE} from "../constant";
 import { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, telMessage } from '../handleMessage'
 import {notifyRenderer, sendRefreshToken} from "../ipcMain/ipcMainEvents";
 import {batchUpdateSessionStatus, batchUpdateTopOrDisturb} from "../utils/session";
@@ -64,14 +64,15 @@ export default class MessageQueue {
                 break
             case OBJECTTYPE.SENDMSGCALLBACK:
                 // 3代表发送消息回执
+                if(!message.clientMessageId){
+                    return;
+                }
                 if(messageStatusManager.hasMessage(message.clientMessageId)){
-
                     messageStatusManager.deleteMessage(message.clientMessageId);
                     //根据好友ID确认修改的表名，消息Id修改消息发送状态 msgState  //消息状态  0原生  1  发送中  2 成功  3 失败
                     await changeMsgState(message)
                 }else{
                     console.log("回执超时,消息已更改为超时状态",message);
-                    console.log(messageStatusManager.messages.keys())
                 }
                 break
             case OBJECTTYPE.UNREADMSG:
