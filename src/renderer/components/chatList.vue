@@ -59,7 +59,7 @@ const getLastItemTime = (index) => {
 // 处理媒体加载完成事件
 const handleMediaLoaded = () => {
   // 如果是最新消息，滚动到底部
-  if (isScrolledToBottom.value) {
+  if (chatStore.chatListIsScrolledToBottom) {
     nextTick(() => {
       scrollToBottom();
     });
@@ -73,10 +73,10 @@ const handleMediaLoaded = () => {
 //   chatStore.clearsessionCallIds(nowSession.value.thirdID);
 // };
 // 判断是否滚动到底部
-const isScrolledToBottom = ref(true);
 
 // 优化的滚动到底部方法
 const scrollToBottom = async (force = false) => {
+  console.trace("scrollToBottom called", force);
   if (!scroller.value) {
     console.error("scroller is null");
     return;
@@ -89,7 +89,7 @@ const scrollToBottom = async (force = false) => {
   // 添加延迟，确保媒体内容已加载
   setTimeout(() => {
     scroller.value.scrollToBottom();
-    isScrolledToBottom.value = true;
+    chatStore.chatListIsScrolledToBottom = true;
   }, 50);
 };
 
@@ -146,25 +146,16 @@ const handleScroll = (event) => {
   const scrollDiff = lastScrollTop - scrollTop;
   
   // 检测是否滚动到底部
-  isScrolledToBottom.value = Math.abs(scrollHeight - clientHeight - scrollTop) < 10;
+  chatStore.chatListIsScrolledToBottom = Math.abs(scrollHeight - clientHeight - scrollTop) < 10;
   
   if (scrollDiff > 0 && scrollDiff < 200 && scrollTop <= 50) {
     debouncedLoadMore("before");
-  }else if(scrollDiff<0 && scrollDiff > -100 && isScrolledToBottom.value){
+  }else if(scrollDiff<0 && scrollDiff > -100 && chatStore.chatListIsScrolledToBottom){
     debouncedLoadMore("after");
   }
   
   lastScrollTop = scrollTop;
 };
-
-// 监听聊天列表变化，自动滚动到底部
-// watch(() => chatListObj.value.length, (newVal, oldVal) => {
-//   if (newVal > oldVal && isScrolledToBottom.value) {
-//     nextTick(() => {
-//       scrollToBottom();
-//     });
-//   }
-// }, { flush: 'post' });
 
 onMounted(() => {
   eventBus.on("scrollToBottom", scrollToBottom);

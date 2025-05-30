@@ -131,6 +131,7 @@ ipcRenderer.on('clearDataChat', async (event, data) => {
 //添加聊天室消息
 ipcRenderer.on('pushDataChat', (event, data) => {
     const chatStore = useChatStore();
+    if(!chatStore.chatListIsScrolledToBottom) return;
     chatStore.pushDataChat({ ...data, isSelf: true })
 })
 // 更新聊天室消息

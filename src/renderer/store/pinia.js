@@ -47,6 +47,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
   const chatPrviewObj = ref({}); // 预览消息的视频或者图片
   const lastSelectedThirdID = ref(null); //最后一次选中的会话id
   const updateAvatarList = ref(new Set()); //头像更新列表
+  const chatListIsScrolledToBottom = ref(true); // 聊天列表虚拟列表组件引用
 
   // 合并消息查看
   const hebingMsgData = ref({
@@ -510,6 +511,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     multiSelect,
     multiSelectMessages,
     forwardMsgType,
+    chatListIsScrolledToBottom,
     // Actions
     setSessionState,
     setSessionList,
