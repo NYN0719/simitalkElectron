@@ -1,11 +1,13 @@
-import {OBJECTTYPE} from "../constant.js";
 import { updateDataChat } from '../ipcMain/ipcMainChat'
 import { updateChatToTable } from '../SQLite/chatSQLiteManager';
 import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager';
-
+import {MESSAGETYPE} from "../constant.js";
 export default class MessageStatusManager {
     messages = new Map()
-    timeout = 35
+    // 默认超时时间35秒
+    defaultTimeout = 35
+    // 视频消息超时时间120秒
+    videoTimeout = 120
 
     constructor() {
 
@@ -14,14 +16,17 @@ export default class MessageStatusManager {
     addMessage(data): void {
         if (!data.messageBody || !data.messageBody.clientMessageId) return;
         this.messages.set(data.messageBody.clientMessageId, data);
+        
+        // 根据消息类型设置不同的超时时间
+        const timeout = data.messageType === MESSAGETYPE.VIDEO ? this.videoTimeout : this.defaultTimeout;
+        
         setTimeout(() => {
             if (this.hasMessage(data.messageBody.clientMessageId)) {
                 console.log('message time out:', data);
                 this.deleteMessage(data.messageBody.clientMessageId);
                 this.changeMsgStatus(data)
             }
-
-        }, this.timeout * 1000)
+        }, timeout * 1000)
     }
 
     /**
