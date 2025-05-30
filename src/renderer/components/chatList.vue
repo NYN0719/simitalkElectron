@@ -1,6 +1,6 @@
 <template>
   <div class="chat-list" id="chat-list">
-    <LoadingComponent v-if="loading" />
+    <LoadingComponent v-if="loading" style="position:absolute;width:100%" />
     <VirtList
       itemKey="clientMsgID"
       :list="chatListObj"
