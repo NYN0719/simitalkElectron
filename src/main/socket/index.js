@@ -339,7 +339,8 @@ function Offline() {
  */
 function sendMsg(data) {
 	if (isWebSocketConnected()) {
-		if(data.objectType == OBJECTTYPE.CHAT) {
+		// 合并转发不使用状态，因为消息回执没有msgContent
+		if(data.objectType == OBJECTTYPE.CHAT && !data.mergedForward) {
 			messageStatusManager.addMessage(data);
 		}
 		if(data.objectType == OBJECTTYPE.SENDMSGONEBYONE){

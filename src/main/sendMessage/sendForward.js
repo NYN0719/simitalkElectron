@@ -159,6 +159,7 @@ async function sendMergedForward(data) {
       sendUserId: userInfo.id,
       clientTableId: item.targetID,
       msgTime: msgTime,
+      mergedForward:true,//前端使用
       userBody: {
         userId: userInfo.id,
         userCode: userInfo.countryCode,
@@ -181,14 +182,9 @@ async function sendMergedForward(data) {
       // 群聊
       socketMsg.groupId = item.targetID;
     }
-    // console.log("socketMsg", socketMsg);
-    sendMsg(socketMsg);
     // 接受消息，和发送一样处理
-    await handleChatMessage(socketMsg);
-    // 转发后更新当前聊天窗口,如果转发给当前用户，则更新当前聊天窗口
-    notifyRenderer("reloadForwardCurrentChatRoomData", {
-      targetID: item.targetID,
-    });
+     handleChatMessage(socketMsg);
+     sendMsg(socketMsg);
   };
 }
 
