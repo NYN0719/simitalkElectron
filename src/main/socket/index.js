@@ -15,7 +15,7 @@ const { powerMonitor } = require('electron');
 import { fileSliceUploaderMap, fileSliceDownloaderMap } from '../ipcMain/ipcMainFile'
 import {batchUpdateSessionStatus,batchUpdateTopOrDisturb} from '../utils/session';
 import {messageStatusManager} from "../index";
-
+import {MESSAGETYPE} from "../constant";
 const url = import.meta.env.VITE_SOCKET_URL
 const wsUrl = url;
 let ws = null
@@ -341,6 +341,10 @@ function sendMsg(data) {
 	if (isWebSocketConnected()) {
 		// 合并转发不使用状态，因为消息回执没有msgContent
 		if(data.objectType == OBJECTTYPE.CHAT && !data.mergedForward) {
+			// 视频消息不设置超时，目前有可能收不到消息回执
+			if(data.messageType == MESSAGETYPE.VIDEO){
+				return;
+			 }
 			messageStatusManager.addMessage(data);
 		}
 		if(data.objectType == OBJECTTYPE.SENDMSGONEBYONE){
