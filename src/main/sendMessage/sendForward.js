@@ -182,9 +182,9 @@ async function sendMergedForward(data) {
       // 群聊
       socketMsg.groupId = item.targetID;
     }
+     sendMsg(socketMsg);
     // 接受消息，和发送一样处理
      handleChatMessage(socketMsg);
-     sendMsg(socketMsg);
   };
 }
 
