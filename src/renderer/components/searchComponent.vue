@@ -25,7 +25,7 @@
                 <dl>
                     <dt>联系人</dt>
                     <dd v-for="friend in (showMore.friend?friendList:friendList.slice(0,3))" :key="friend.userId" @click="changeCurrentSession(friend)">
-                        <img :src="friend.userHeadUrl"/>
+                        <CommonAvatar :url="friend.userHeadUrl" :name="`friend-${friend.userId}`" />
                         <div>
                             <div v-if="friend.matchType === 'markName'" v-html="getColorText(friend.markName,friend.highLight)"/>
                             <div v-else>{{ friend.markName }}</div>
@@ -39,7 +39,7 @@
                     <dt>群聊</dt>
                     <dd v-for="group in (showMore.group?groupList:groupList.slice(0,3))" :key="group.id" @click="changeCurrentSession(group)">
                         <template v-if="!group.groupUserMatch">
-                            <img :src="group.groupHeadUrl"/>
+                            <CommonAvatar :url="group.groupHeadUrl" :name="`group-${group.id}`" />
                             <span v-html="getColorText(group.groupName,group.highLight)"/>
                         </template>
                         <template v-else>
@@ -60,7 +60,8 @@
                 <dl>
                     <dt>聊天记录</dt>
                     <dd v-for="history in chatHistoryList.slice(0,3)" :key="history.id" @click="showHistorySearchDetail(history)">
-                        <img :src="history.avatar"/>
+                
+                        <CommonAvatar :url="history.avatar" :name="`${history.type}-${history.id}`" />
                         <div>
                             <div>{{history.markName}}</div>
                             <div class="includeInfo">{{history.count}}条相关聊天记录</div>
@@ -84,6 +85,7 @@
 import {computed, onMounted, ref} from "vue";
 import {debounce} from "@/common/utils";
 import {useChatStore} from "@/store/pinia";
+import CommonAvatar from "@/components/CommonAvatarImage.vue";
 
 const inputRef = ref(null);
 const searchText = ref('zfz');

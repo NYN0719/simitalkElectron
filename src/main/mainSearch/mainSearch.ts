@@ -245,6 +245,7 @@ export async function searchChatDetails(data:SearchDetailsParams) {
         
         if(item.senderID === currentUser.id){
             item.userInfo = {
+                userId: currentUser.id,
                 avatar: currentUser.userHeadUrl,
                 userNick: currentUser.userNick,
                 markName: currentUser.markName,
@@ -253,6 +254,7 @@ export async function searchChatDetails(data:SearchDetailsParams) {
             if(data.type === "friend") {
                 const userInfo = friendList.find(f=> f.userId === item.senderID)
                 item.userInfo = {
+                    userId: userInfo.userId,
                     avatar: userInfo.userHeadUrl,
                     userNick: userInfo.userNick,
                     markName: userInfo.markName,
@@ -260,6 +262,7 @@ export async function searchChatDetails(data:SearchDetailsParams) {
             }else if(data.type === "group"){
                 const userInfo = groupUserList.find(f=> f.userId === item.senderID)
                 item.userInfo = {
+                    userId: userInfo.userId,
                     avatar: userInfo.userHeadUrl,
                     userNick: userInfo.userNick,
                     markName: userInfo.userMarkName,

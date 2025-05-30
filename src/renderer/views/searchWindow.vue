@@ -23,7 +23,7 @@
         <div class="bottom">
             <ul class="personList">
                 <li v-for="item in countList" :key="item.id" @click="searchDetailList(item)" :class="{ current: selected && item.id === selected.id }">
-                    <img :src="item.avatar" :alt="item.markName">
+                    <CommonAvatar :url="item.avatar" :name="`${item.type}-${item.id}`" />
                     <div>
                         <div>{{ item.markName }}</div>
                         <div>{{ item.count }}条相关聊天记录</div>
@@ -37,7 +37,7 @@
                 </div>
                 <ul id="historyList">
                     <li v-for="item in historyList" :key="item.ID">
-                        <img :src="item.userInfo.avatar" />
+                        <CommonAvatar :url="item.userInfo.avatar" :name="`user-${item.userInfo.userId}`" />
                         <div>
                             <div class="titArea">
                                 <div>
@@ -80,6 +80,7 @@ import {dayjs} from "element-plus";
 import {useChatStore} from "@/store/pinia";
 import { MESSAGE_TYPE } from "@/constants";
 import { searchAndHighlight } from "@/common/utils";
+import CommonAvatar from "@/components/commonAvatarImage.vue";
 import TextNode from "@/components/chatItemDisplay/textNode.vue";
 import ImageNode from "@/components/chatItemDisplay/imageNode.vue";
 import VideoNode from "@/components/chatItemDisplay/videoNode.vue";
