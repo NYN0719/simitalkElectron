@@ -96,8 +96,8 @@ async function playNotificationSound(msgBelong) {
     if (!fs.existsSync(soundPath)) {
       try {
         const srcPath = path.join(
-          app.getAppPath(),
-          "resources/sounds/ringTone.mp3"
+          process.resourcesPath,
+          "sounds/ringTone.mp3"
         );
         if (fs.existsSync(srcPath)) {
           fs.copyFileSync(srcPath, soundPath);
