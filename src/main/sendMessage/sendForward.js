@@ -101,6 +101,7 @@ async function sendMergedForward(data) {
       messageType: item.msgType,
       text: item.msgType === 0 ? item.msgContent : "",
       createdAt: item.msgTime,
+      msgTime:item.msgTime,
       user,
       earlywarningKeyword: msgRiskInfoToEarlywarningKeyword(item.msgRiskInfo),
       quoteData:JSON.stringify(item.quoteData)

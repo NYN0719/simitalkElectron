@@ -448,12 +448,10 @@ const submitForwardMerged = async () => {
   const messageList = props.forwardMsgList.sort(
     (a, b) => a.msgTime - b.msgTime
   );
-  const newTime = Date.now();
   messageList.forEach((item) => {
     const { msgType } = item;
     const data = {
       ...item,
-      msgTime: newTime,
     };
 
     if (msgType === 25) {
