@@ -14,9 +14,8 @@ import { fileMsgToSocketMsg } from "./uitls/msgToSocketMsg.js";
 import { MESSAGETYPE } from "../constant.js";
 import { sendVideoMsg } from "./sendVideoMsg.js";
 import { store } from "../ele-store";
-import { handleChatMessage } from "../handleMessage/index";
+import sendHeBingMessage from "./sendHeBingMessage.js";
 import { msgRiskInfoToEarlywarningKeyword } from "../sensitiveWordsManager";
-import { notifyRenderer } from "../ipcMain/ipcMainEvents";
 // 逐条转发 单条转发
 async function sendForward(data) {
   const { forwardMsgType } = data;
@@ -184,7 +183,7 @@ async function sendMergedForward(data) {
     }
      sendMsg(socketMsg);
     // 接受消息，和发送一样处理
-     handleChatMessage(socketMsg);
+     await sendHeBingMessage(socketMsg);
   };
 }
 
