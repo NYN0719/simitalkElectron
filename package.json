@@ -82,7 +82,8 @@
     "productName": "私米",
     "files": [
       "!**/devtools/**",
-      "!**/vue-js-devtools/**"
+      "!**/vue-js-devtools/**",
+      "resources/**"
     ],
     "mac": {
       "appId": "com.simitalk.app",
