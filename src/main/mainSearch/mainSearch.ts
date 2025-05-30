@@ -189,8 +189,15 @@ export async function searchChatHistory(searchText: string,windowSource='') {
         
     }
 
+    const friendIds:number[] = [];
+    for(const friend of friendList) {
+        if(friend.markName.indexOf(searchText) > -1 || friend.userNick.indexOf(searchText) > -1) {
+            friendIds.push(friend.userId);
+        }
+    }
+
     for(const group of groupList) {
-        const sql = getGroupSearchSql(group.id,searchText);
+        const sql = getGroupSearchSql(group.id,friendIds,searchText);
         let sqlResult = await asyncSql(db, sql,'all');
         sqlResult = sqlResult.filter(item=>filterMsgType(item,searchText));
         if(sqlResult.length > 0) {
@@ -220,8 +227,15 @@ export async function searchChatDetails(data:SearchDetailsParams) {
         friendList:any[] = await initFriendList(),
         groupList:any[] = await initGroupList(),
         currentUser = store.get("state").userInfo;
+        
     if(data.type === "group") {
-        sql = getGroupSearchSql(data.id,data.searchText);
+        const friendIds:number[] = [];
+        for(const friend of friendList) {
+            if(friend.markName.indexOf(data.searchText) > -1 || friend.userNick.indexOf(data.searchText) > -1) {
+                friendIds.push(friend.userId);
+            }
+        }
+        sql = getGroupSearchSql(data.id,friendIds,data.searchText);
     }else{
         
         const friendList: any[] = await initFriendList();
@@ -260,12 +274,14 @@ export async function searchChatDetails(data:SearchDetailsParams) {
                     markName: userInfo.markName,
                 }
             }else if(data.type === "group"){
-                const userInfo = groupUserList.find(f=> f.userId === item.senderID)
+                const groupUserInfo = groupUserList.find(f=> f.userId === item.senderID);
+                const userInfo = friendList.find(f=> f.userId === item.senderID)
+
                 item.userInfo = {
-                    userId: userInfo.userId,
-                    avatar: userInfo.userHeadUrl,
-                    userNick: userInfo.userNick,
-                    markName: userInfo.userMarkName,
+                    userId: groupUserInfo.userId,
+                    avatar: groupUserInfo.userHeadUrl,
+                    userNick: groupUserInfo.userNick,
+                    markName: userInfo?userInfo.markName:null,
                 }
             }
         }
@@ -311,13 +327,13 @@ async function getGroupUserList(groupId,userId){
     return groupUserList;
 }
 
-function getGroupSearchSql(groupId,searchText){
+function getGroupSearchSql(groupId,friendIds,searchText){
     return `
         SELECT DISTINCT gu.*, gc.*
         FROM groupChatTable_${groupId} gc
         INNER JOIN groupUserTable gu 
         ON gc.senderId = gu.userId
-        WHERE gu.groupId = ${groupId} AND (LOWER(gc.msgContent) LIKE '%${searchText.toLowerCase()}%' OR LOWER(gu.userNick) like '%${searchText.toLowerCase()}%' OR LOWER(gu.userMarkName) like '%${searchText.toLowerCase()}%')
+        WHERE gu.groupId = ${groupId} AND (LOWER(gc.msgContent) LIKE '%${searchText.toLowerCase()}%' OR LOWER(gu.userNick) like '%${searchText.toLowerCase()}%' OR gu.userId IN (${friendIds.join(',')}))
         ORDER BY msgTime DESC
     `;
 }

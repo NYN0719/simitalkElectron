@@ -88,8 +88,8 @@ import {useChatStore} from "@/store/pinia";
 import CommonAvatar from "@/components/CommonAvatarImage.vue";
 
 const inputRef = ref(null);
-const searchText = ref('zfz');
-const resultVisible = ref(true);
+const searchText = ref('');
+const resultVisible = ref(false);
 const friendList = ref([]);
 const groupList = ref([]);
 const chatHistoryList = ref([]);

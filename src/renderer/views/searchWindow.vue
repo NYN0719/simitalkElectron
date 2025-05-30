@@ -32,7 +32,7 @@
             </ul>
             <div class="historyList" >
                 <div v-if="selected && selected.id" class="topInfo">
-                    <div>{{ historyList.length }}条与{{searchText}}相关的聊天记录</div>
+                    <div>{{ historyList.length }}条与 <span style="color:#3988FF">{{searchText}}</span> 相关的聊天记录</div>
                     <div @click="changeSession">进入聊天 <el-icon><ArrowRight /></el-icon></div>
                 </div>
                 <ul id="historyList">
@@ -41,9 +41,8 @@
                         <div>
                             <div class="titArea">
                                 <div>
-                                    <span v-if="item.userInfo.markName">{{ item.userInfo.markName }} ({{ item.userInfo.userNick }}) </span>
+                                    <span v-if="item.userInfo.markName && item.userInfo.markName != item.userInfo.userNick">{{ item.userInfo.markName }} ({{ item.userInfo.userNick }}) </span>
                                     <span v-else>{{ item.userInfo.userNick }}</span>
-                                    
                                 </div>
                                 <div class="msgTime">{{ formatTime(item.msgTime) }}</div>
                             </div>
@@ -141,6 +140,8 @@ watch(historyList, (newVal, oldVal) => {
 const search = debounce(() => {
     if (!searchText.value) return;
     ipcRenderer.send("searchChatHistory", searchText.value, "searchWindow");
+    historyList.value = [];
+    selected.value = null;
 }, 1000)
 
 function searchDetailList(item){
