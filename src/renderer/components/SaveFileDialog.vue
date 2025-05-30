@@ -7,6 +7,7 @@
       @close="handleClose"
     >
       <div class="center">只能保存图片/视频/文件到电脑</div>
+      <div class="center">不能保存文本/语音/卡片类消息</div>
       <div v-if="filteredFiles.length">
         <ul class="file-list">
           <li v-for="(fileItem, index) in filteredFiles" :key="index">
