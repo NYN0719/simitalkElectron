@@ -142,7 +142,7 @@ const search = debounce(() => {
     ipcRenderer.send("searchChatHistory", searchText.value, "searchWindow");
     historyList.value = [];
     selected.value = null;
-}, 1000)
+}, 100)
 
 function searchDetailList(item){
     selected.value = item;
