@@ -312,8 +312,6 @@ const handleInputBlur = (event) => {
         <li
           class="userinfo-list-bot"
           style="margin-top: 10px;border-bottom: none;"
-          @mouseenter="showEditIcon = true"
-          @mouseleave="showEditIcon = false"
           v-if="userInfoCardObj.userInfo.isFriend && !userInfoCardObj.userInfo.isMe"
         >
           <p class="userinfo-title">备注</p>
@@ -336,7 +334,7 @@ const handleInputBlur = (event) => {
           </p>
           <el-icon
             size="16"
-            v-show="showEditIcon && !inputMarkName"
+            v-show="!inputMarkName"
             style="margin-left: auto; cursor: pointer"
              @click="inputMarkName = true"
             ><Edit
