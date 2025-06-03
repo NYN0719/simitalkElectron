@@ -1,9 +1,9 @@
 {
   "name": "SimiTalk",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "私米",
   "main": "./out/main/index.js",
-  "author": "example.com",
+  "author": "simitalk.com",
   "homepage": "https://electron-vite.org",
   "scripts": {
     "format": "prettier --write .",
