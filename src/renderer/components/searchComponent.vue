@@ -22,7 +22,7 @@
             </el-input>
             <div class="searchResults" v-if="resultVisible">
                 <template v-if="friendList.length > 0 || groupList.length > 0 || chatHistoryList.length > 0">
-                <dl>
+                <dl v-if="friendList.length > 0">
                     <dt>联系人</dt>
                     <dd v-for="friend in (showMore.friend?friendList:friendList.slice(0,3))" :key="friend.userId" @click="changeCurrentSession(friend)">
                         <CommonAvatar :url="friend.userHeadUrl" :name="`friend-${friend.userId}`" />
@@ -35,7 +35,7 @@
                     </dd>
                     <div class="showMore" v-if="!showMore.group && friendList.length>3">查看全部({{friendList.length}})</div>
                 </dl>
-                <dl>
+                <dl v-if="groupList.length > 0">
                     <dt>群聊</dt>
                     <dd v-for="group in (showMore.group?groupList:groupList.slice(0,3))" :key="group.id" @click="changeCurrentSession(group)">
                         <template v-if="!group.groupUserMatch">
@@ -57,7 +57,7 @@
                     </dd>
                     <div class="showMore" v-if="!showMore.group && groupList.length>3" @click="changeShowMore('group')">查看全部({{groupList.length}})</div>
                 </dl>
-                <dl>
+                <dl v-if="chatHistoryList.length > 0">
                     <dt>聊天记录</dt>
                     <dd v-for="history in chatHistoryList.slice(0,3)" :key="history.id" @click="showHistorySearchDetail(history)">
                 
@@ -113,7 +113,7 @@ onMounted(() => {
     })
 
     //测试
-    ipcRenderer.send("mainSearch", searchText.value);
+    // ipcRenderer.send("mainSearch", searchText.value);
 })
 
 const search = debounce(() => {
@@ -122,7 +122,7 @@ const search = debounce(() => {
     groupList.value=[];
 
     ipcRenderer.send("mainSearch", searchText.value);
-}, 500)
+}, 100)
 
 
 
