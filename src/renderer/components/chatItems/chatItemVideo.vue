@@ -42,14 +42,7 @@
       :id="`video_${chatItem.clientMsgID}`"
       style="width: 100%; height: 100%"
     ></video>
-    <canvas
-      :id="`canvas_${chatItem.clientMsgID}`"
-      ref="canvas"
-      width="320"
-      height="240"
-      style="display: none"
-      v-if="chatItem.isUpload"
-    ></canvas>
+   
     <!-- 移除原有的点击事件，保留样式 -->
     <div class="playClass" v-if="chatItem.fileState == 1"></div>
     <el-progress

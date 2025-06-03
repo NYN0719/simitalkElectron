@@ -12,7 +12,7 @@ import {
   screen, session,
 } from "electron";
 const path = require("path");
-
+import './ffmpegUtils'
 // ====== 开发/生产环境隔离设置 ======
 const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development"
 const appId = isDev ? 'com.electron.simitalk.dev' : 'com.electron.simitalk';
