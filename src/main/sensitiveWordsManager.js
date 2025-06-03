@@ -163,20 +163,19 @@ class SensitiveWordsManager {
       // 重置 Trie 树
       this.blurTrie = this.createTrie();
       this.preciseTrie = this.createTrie();
-      
-      // 先从数据库获取敏感词
-      const dbSensitiveWords = await this.getSensitiveWordsFromDB();
-      this.sensitiveWords = dbSensitiveWords;
-      
+      try {
+         // 从接口获取敏感词
+        const sensitiveWords = await this.pullSensitiveWords();
+        this.sensitiveWords = sensitiveWords
+      } catch (error) {
+        // 请求失败从数据库获取敏感词
+        const dbSensitiveWords = await this.getSensitiveWordsFromDB();
+        this.sensitiveWords = dbSensitiveWords;
+      } 
       // 加载敏感词到 Trie 树
-      this.loadWordsToTrie(dbSensitiveWords);
-      
-      // 从接口获取敏感词
-      const sensitiveWords = await this.pullSensitiveWords();
-      this.sensitiveWords = sensitiveWords;
       this.loadWordsToTrie(this.sensitiveWords);
-      if (sensitiveWords && sensitiveWords.length > 0) {
-        console.log(`获取到${sensitiveWords.length}条敏感词数据`);
+      if (this.sensitiveWords && this.sensitiveWords.length > 0) {
+        console.log(`获取到${this.sensitiveWords.length}条敏感词数据`);
         console.log("start: 敏感词开始插入");
         // worker版本 耗时500ms左右
         const worker = new Worker(
@@ -187,7 +186,7 @@ class SensitiveWordsManager {
         // 插入敏感词
         worker.postMessage({
           userDataPath: userDataPath,
-          words: sensitiveWords,
+          words: this.sensitiveWords,
         });
         // 监听 Worker
         worker.on("message", (message) => {
@@ -270,7 +269,7 @@ class SensitiveWordsManager {
       }
     } catch (error) {
       console.error("获取敏感词失败:", error);
-      return [];
+      return error
     }
   }
 

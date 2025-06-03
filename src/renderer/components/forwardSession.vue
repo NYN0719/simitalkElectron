@@ -250,6 +250,9 @@ const props = defineProps({
     default: [],
   },
 });
+
+const emit = defineEmits(["update:forwardSessionShow"]);
+
 const parsedData = (item) => {
   try {
     if (item?.msgType == 25) {
@@ -276,7 +279,6 @@ const getUrl = async (localUrl) => {
 //   }
 // });
 
-const emit = defineEmits(["update:modelValue"]);
 const cancle = async () => {
   emit("update:forwardSessionShow", false);
 };
@@ -446,12 +448,10 @@ const submitForwardMerged = async () => {
   const messageList = props.forwardMsgList.sort(
     (a, b) => a.msgTime - b.msgTime
   );
-  const newTime = Date.now();
   messageList.forEach((item) => {
     const { msgType } = item;
     const data = {
       ...item,
-      msgTime: newTime,
     };
 
     if (msgType === 25) {

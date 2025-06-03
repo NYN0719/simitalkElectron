@@ -14,9 +14,8 @@ import { fileMsgToSocketMsg } from "./uitls/msgToSocketMsg.js";
 import { MESSAGETYPE } from "../constant.js";
 import { sendVideoMsg } from "./sendVideoMsg.js";
 import { store } from "../ele-store";
-import { handleChatMessage } from "../handleMessage/index";
+import sendHeBingMessage from "./sendHeBingMessage.js";
 import { msgRiskInfoToEarlywarningKeyword } from "../sensitiveWordsManager";
-import { notifyRenderer } from "../ipcMain/ipcMainEvents";
 // 逐条转发 单条转发
 async function sendForward(data) {
   const { forwardMsgType } = data;
@@ -102,6 +101,7 @@ async function sendMergedForward(data) {
       messageType: item.msgType,
       text: item.msgType === 0 ? item.msgContent : "",
       createdAt: item.msgTime,
+      msgTime:item.msgTime,
       user,
       earlywarningKeyword: msgRiskInfoToEarlywarningKeyword(item.msgRiskInfo),
       quoteData:JSON.stringify(item.quoteData)
@@ -111,6 +111,7 @@ async function sendMergedForward(data) {
       if (item.msgType === MESSAGETYPE.IMAGE) {
         const parseMsgContent = JSON.parse(item.msgContent);
         const imageMsg = {
+          ...item,
           image: parseMsgContent.thumbURL,
           imageHeight: parseMsgContent.picHeight,
           imageWidth: parseMsgContent.picWidth,
@@ -121,10 +122,12 @@ async function sendMergedForward(data) {
           // pc没有这两个字段, 不加的话，移动端点击大图不显示，暂时使用picOriginalURL
           fileReduceUrl: parseMsgContent.picOriginalURL,
           // picName:parseMsgContent.picName,
+          localUrl:parseMsgContent.localUrl
         };
         Object.assign(target, imageMsg);
       } else if (item.msgType === MESSAGETYPE.VIDEO) {
         const videoMsg = {
+          ...item,
           video: item.fileURL,
           videoImage: item.videoImageUrl,
           fileSize: item.fileSize,
@@ -136,7 +139,9 @@ async function sendMergedForward(data) {
         Object.assign(target, videoMsg);
       } else if (item.msgType === MESSAGETYPE.FILE) {
         const fileMsg = {
+          ...item,
           File:{
+            ...item.File,
             fileName: item.fileName,
             fileSize: item.fileSize,
             fileSuffix: item.fileSuffix,
@@ -159,6 +164,7 @@ async function sendMergedForward(data) {
       sendUserId: userInfo.id,
       clientTableId: item.targetID,
       msgTime: msgTime,
+      mergedForward:true,//前端使用
       userBody: {
         userId: userInfo.id,
         userCode: userInfo.countryCode,
@@ -181,14 +187,9 @@ async function sendMergedForward(data) {
       // 群聊
       socketMsg.groupId = item.targetID;
     }
-    // console.log("socketMsg", socketMsg);
-    sendMsg(socketMsg);
+     sendMsg(socketMsg);
     // 接受消息，和发送一样处理
-    handleChatMessage(socketMsg);
-    // 转发后更新当前聊天窗口,如果转发给当前用户，则更新当前聊天窗口
-    notifyRenderer("reloadForwardCurrentChatRoomData", {
-      targetID: item.targetID,
-    });
+     await sendHeBingMessage(socketMsg);
   };
 }
 

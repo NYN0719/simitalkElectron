@@ -28,14 +28,14 @@ async function withRetry(operation, maxRetries = 3, delay = 1000) {
 async function initDB(userDataPath) {
   return new Promise((resolve, reject) => {
     const dbPath = pathResolve(userDataPath, `${dbName}.sqlite`);
-    db = new sqlite3.Database(dbPath, sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE, (err) => {
+    db = new sqlite3.Database(dbPath, sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE,async (err) => {
       if (err) {
         console.error("Failed to create/open database:", err.message);
         reject(err);
       } else {
         // 设置繁忙超时
         db.configure("busyTimeout", 5000);
-        createSensitiveWordsTable();
+        await createSensitiveWordsTable();
         resolve(db);
       }
     });
@@ -43,7 +43,8 @@ async function initDB(userDataPath) {
 }
 // 创建敏感词表
 export async function createSensitiveWordsTable() {
-  let sql = `CREATE TABLE IF NOT EXISTS ${tableName}(
+  return new Promise((resolve, reject) => {
+    let sql = `CREATE TABLE IF NOT EXISTS ${tableName}(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     word VARCHAR,
     typeId INTEGER,
@@ -54,7 +55,15 @@ export async function createSensitiveWordsTable() {
     state INTEGER,
     CONSTRAINT isunone UNIQUE (id))`;
 
-  db.run(sql);
+  db.run(sql,(err)=>{
+    if(err){
+      console.error("Failed to create/open database:", err.message);
+      reject(err);
+    }else{
+      resolve();
+    }
+  });
+})   
 }
 // 插入敏感词
 async function insertSensitiveWordsToTable(data) {

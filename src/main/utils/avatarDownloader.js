@@ -30,6 +30,8 @@ export default class AvatarDownloader {
         for (let [key, value] of this.downloadList.entries()) {
             const response = await axios.get(value, {
                 responseType: 'arraybuffer' // 获取二进制数据
+            }).catch(e=>{
+                console.error(e);
             });
             const savePath = path.join(this.path, key);
             fs.writeFileSync(`${savePath}.jpg`, Buffer.from(response.data));
