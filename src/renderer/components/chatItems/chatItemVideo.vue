@@ -1,17 +1,19 @@
 <template>
   <div
     class="videoItem"
-    :style="{ width: videoItemWidth + 'px', height: videoItemHeight + 'px', maxWidth: maxW + 'px', maxHeight: maxH + 'px' }"
-    :class="{ 'videoItemHasImg': videoCoverImage&&videoImageExists }" @click="handleVideoClick">
+    :style="{
+      width: videoItemWidth + 'px',
+      height: videoItemHeight + 'px',
+      maxWidth: maxW + 'px',
+      maxHeight: maxH + 'px',
+    }"
+    :class="{ videoItemHasImg: videoCoverImage && videoImageExists }"
+    @click="handleVideoClick"
+  >
     <img
-      v-if="videoCoverImage"
+      v-if="videoCoverImage && videoImageExists"
       ref="imgRef"
-      @error="
-        () =>
-          handleQuoteVideoImageError(
-            chatItem.videoImageLocalUrl 
-          )
-      "
+      @error="() => handleQuoteVideoImageError(chatItem.videoImageLocalUrl)"
       @load="onImgLoad"
       :src="videoCoverImage"
       class="videoCoverImage"
@@ -66,7 +68,7 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted, computed} from "vue";
+import { ref, watch, onMounted, computed } from "vue";
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import { useChatStore } from "@/store/pinia";
 import { PROGRESS_COLORS } from "@/constants";
@@ -87,7 +89,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['updateChatItemSelected'])
+const emit = defineEmits(["updateChatItemSelected"]);
 const handleVideoClick = () => {
   if (props.multiSelect) {
     return null;
@@ -123,27 +125,27 @@ const handleQuoteVideoImageError = async (videoImageLocalUrl) => {
   } catch (error) {
     videoImageExists.value = false;
     console.error("检查文件是否存在时出错:", error);
-  } 
+  }
 };
 const videoImageExists = ref(false);
-const imgRef = ref(null)
-const maxW = 250 // 最大宽度
-const maxH = 250 // 最大高度
-const videoItemWidth = ref(maxW)
-const videoItemHeight = ref(maxH)
+const imgRef = ref(null);
+const maxW = 250; // 最大宽度
+const maxH = 250; // 最大高度
+const videoItemWidth = ref(maxW);
+const videoItemHeight = ref(maxH);
 
 function onImgLoad() {
-  const img = imgRef.value
+  const img = imgRef.value;
   if (img && img.naturalWidth && img.naturalHeight) {
-    const ratio = img.naturalWidth / img.naturalHeight
-    let width = maxH * ratio
-    let height = maxH
+    const ratio = img.naturalWidth / img.naturalHeight;
+    let width = maxH * ratio;
+    let height = maxH;
     if (width > maxW) {
-      width = maxW
-      height = maxW / ratio
+      width = maxW;
+      height = maxW / ratio;
     }
-    videoItemWidth.value = width
-    videoItemHeight.value = height
+    videoItemWidth.value = width;
+    videoItemHeight.value = height;
   }
 }
 
@@ -239,7 +241,7 @@ watch(
       } catch (error) {
         console.error("检查文件是否存在时出错:", error);
         videoImageExists.value = false;
-      } 
+      }
     }
   },
   { immediate: true }
@@ -266,15 +268,26 @@ watch(
           msgContent: JSON.stringify(msgContentObj),
         });
         props.chatItem.isSelected = false;
-        emit('updateChatItemSelected', props.chatItem)
+        emit("updateChatItemSelected", props.chatItem);
       }
     }
   }
 );
 const videoCoverImage = computed(() => {
-  return props.chatItem.videoImageLocalUrl? `file://${props.chatItem.videoImageLocalUrl}` : props.chatItem.videoImageUrl
-})
-
+  return props.chatItem.videoImageLocalUrl
+    ? `file://${props.chatItem.videoImageLocalUrl}`
+    : props.chatItem.videoImageUrl;
+});
+onMounted(async () => {
+  const videoImageLocalUrl = props.chatItem.videoImageLocalUrl;
+  try {
+    const result = await window.api.checkFileExists(videoImageLocalUrl);
+    videoImageExists.value = result.exists;
+  } catch (error) {
+    console.error("检查文件是否存在时出错:", error);
+    videoImageExists.value = false;
+  }
+});
 </script>
 <style scoped lang="less">
 .videoItem {
@@ -298,16 +311,16 @@ const videoCoverImage = computed(() => {
     display: block;
   }
 }
-.videoItemHasImg{
+.videoItemHasImg {
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
     height: 26px;
     pointer-events: none;
-    background: linear-gradient(to top, rgba(0,0,0,0.3), rgba(0,0,0,0));
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0));
     z-index: 2;
   }
 }
@@ -330,7 +343,7 @@ const videoCoverImage = computed(() => {
   cursor: pointer;
   z-index: 3;
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     top: 50%;
     left: 50%;
