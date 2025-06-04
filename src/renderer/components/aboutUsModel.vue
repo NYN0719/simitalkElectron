@@ -105,6 +105,15 @@ const checkUpdates = ()=>{
     }
   })
 }
+const dialogQuestionVisible = ref(false);
+const question = ref('');
+const openQuestionDialog = () => {
+  dialogQuestionVisible.value = true;
+  question.value = '';
+}
+const submitQuestion = () => {
+  console.log(question.value);
+}
 </script>
 <template>
   <div>
@@ -141,7 +150,8 @@ const checkUpdates = ()=>{
             隐私政策
           </p>
           <p class="userAgreementLine">|</p>
-          <p class="userAgreement-agreement" @click="openLog">查看日志</p>
+          <!-- <p class="userAgreement-agreement" @click="openLog">查看日志</p> -->
+          <p class="userAgreement-agreement" @click="openQuestionDialog">问题反馈</p>
         </div>
         <div class="reserved">
           <p class="reservedCompany">北京隋唐史信息科技有限公司版权所有</p>
@@ -199,6 +209,18 @@ const checkUpdates = ()=>{
       </div>
       <div @click="copyInfo" class="copySystemMsg">
         <div>复制版本信息</div>
+      </div>
+    </el-dialog>
+    <!-- 问题反馈 -->
+    <el-dialog v-model="dialogQuestionVisible" title="问题反馈" width="470" center>
+      <div>
+        <div class="question-title">问题描述:</div>
+        <el-input v-model="question" type="textarea"  :autosize="{ minRows: 4, maxRows: 6 }" placeholder="请输入问题描述" />
+      </div>
+      <el-text class="tips" type="danger"> *进行问题反馈将上传您的应用日志，用以问题排查，日志内不会涉及您的聊天记录等隐私信息，请悉知。</el-text>
+      <div class="question-btn">
+        <el-button  @click="dialogQuestionVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitQuestion">提交</el-button>
       </div>
     </el-dialog>
     <UpdateNotification></UpdateNotification>
@@ -300,4 +322,19 @@ const checkUpdates = ()=>{
   flex-wrap: wrap; /* 超出时换行 */
   gap: 10px; /* 可选：设置元素之间的间距 */
 }
+.question-btn{
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.question-title{
+  margin-bottom: 10px;
+}
+.tips{
+  display: block;
+  margin: 10px 0;
+  line-height: 16px;
+}
+
 </style>
