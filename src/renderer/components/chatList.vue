@@ -76,7 +76,6 @@ const handleMediaLoaded = () => {
 
 // 优化的滚动到底部方法
 const scrollToBottom = async (force = false) => {
-  console.trace("scrollToBottom called", force);
   if (!scroller.value) {
     console.error("scroller is null");
     return;
