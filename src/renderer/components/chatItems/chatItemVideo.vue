@@ -209,7 +209,6 @@ const prviewChat = async (chatItem) => {
   chatStore.chatPrviewObj = {};
   // 检查视频文件是否存在
   const data = await window.api.checkFileExists(chatItem.localUrl);
-  console.log(data);
   if (!data.exists) {
     ElMessage({
       type: "error",

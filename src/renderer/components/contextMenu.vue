@@ -346,24 +346,28 @@ const deleteChatCancel = () => {
   hideMenu();
 };
 const isMenuShow = computed(() => {
+  const msg = chatItemObj.value;
+  // 纯文本或自定义文本类型
+  if (msg.msgType === 0 || msg.msgType === 25) return true;
+
+  // 过滤掉不支持的类型
+  const unsupportedTypes = [6, 2, 69, 11];
+  if (unsupportedTypes.includes(msg.msgType)) return false;
+
+  // 图片消息有本地路径
+  if (msg.msgType === 1 && msg.localUrl) return true;
+
+  // 文件消息未下载且为发送中状态
   if (
-    chatItemObj.value.msgType === 0 ||
-    chatItemObj.value.msgType === 25 ||
-    (chatItemObj.value.msgType !== 6 &&
-      chatItemObj.value.msgType !== 2 &&
-      chatItemObj.value.msgType !== 69 &&
-      chatItemObj.value.msgType !== 11 &&
-      !(chatItemObj.value.msgType === 1 && !chatItemObj.value.localUrl) &&
-      !(
-        chatItemObj.value.msgType === 5 &&
-        chatItemObj.value.fileState != 1 &&
-        chatItemObj.value.msgState == 1
-      ) &&
-      (chatItemObj.value.fileURL || chatItemObj.value.localUrl) &&
-      chatItemObj.value.msgState == 2)
-  ) {
-    return true;
-  }
+    msg.msgType === 5 &&
+    msg.fileState != 1 &&
+    msg.msgState == 1
+  ) return false;
+
+  // 需要有文件URL或本地路径，且消息状态为已发送
+  if ((msg.fileURL || msg.localUrl) && msg.msgState == 2) return true;
+
+  return false;
 });
 const fileURL = ref("");
 const saveFile = async () => {

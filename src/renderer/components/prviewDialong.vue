@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-dialog
-      v-model="chatPrviewObj.clientMsgID"
+      :model-value="isShow"
       destroy-on-close
       center
       @close="cancle"
@@ -38,6 +38,9 @@ import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
 const chatPrviewObj = computed(() => {
   return ref(chatStore.chatPrviewObj).value;
+});
+const isShow = computed(() => {
+  return chatPrviewObj.value.clientMsgID != undefined;
 });
 const cancle = () => {
   chatStore.chatPrviewObj = {};

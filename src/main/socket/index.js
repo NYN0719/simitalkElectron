@@ -342,9 +342,10 @@ function sendMsg(data) {
 		// 合并转发不使用状态，因为消息回执没有msgContent
 		if(data.objectType == OBJECTTYPE.CHAT && !data.mergedForward) {
 			// 视频消息不设置超时，目前有可能收不到消息回执
-			if(data.messageType != MESSAGETYPE.VIDEO){
-				messageStatusManager.addMessage(data);;
-			 }
+			// if(data.messageType != MESSAGETYPE.VIDEO){
+			// 	messageStatusManager.addMessage(data);;
+			//  }
+			messageStatusManager.addMessage(data);;
 		}
 		if(data.objectType == OBJECTTYPE.SENDMSGONEBYONE){
 			messageStatusManager.addForwardSingleMessage(data);
