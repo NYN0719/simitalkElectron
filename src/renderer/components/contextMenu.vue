@@ -584,6 +584,21 @@ const multiSelect = () => {
 const showMultiSelect = computed(() => {
   return isMsgCanSelect(chatItemObj.value)
 });
+
+const locateMsg = ()=>{
+  console.log(chatItemObj.value)
+  const chatList = chatStore.chatList;
+  const loadedMsg = chatList.find((item) => item.clientMsgID === chatItemObj.value._id);
+  if(loadedMsg){
+    chatStore.locateClientMsgId = loadedMsg.clientMsgID;
+  }else{
+    chatStore.getChaList({ thirdID:chatStore.nowSession.thirdID, isFirst: false, locateMsgId: chatItemObj.value._id});
+    chatStore.locateClientMsgId = chatItemObj.value._id;
+  }
+  chatStore.setContextMenu({
+    show:false
+  })
+}
 </script>
 <template>
   <div class="context-menu-box" v-if="contextMenuObj.show">
@@ -646,7 +661,8 @@ const showMultiSelect = computed(() => {
         >
           在文件夹中显示
         </li>
-        <li @click="deleteChatDialogVisible = true">删除</li>
+        <li v-if="!chatItemObj.isQuoteMessage" @click="deleteChatDialogVisible = true">删除</li>
+        <li v-if="chatItemObj.isQuoteMessage" @click="locateMsg">定位消息</li>
       </ul>
 
       <canvas ref="canvas" style="display: none"></canvas>

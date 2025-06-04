@@ -6,7 +6,7 @@
     <!-- 引用消息 -->
     <div class="content-quote" >
       <!-- 引用消息展示  -->
-      <div class="qutedataObj">
+      <div class="qutedataObj" @contextmenu.prevent.stop="showMenu($event, parsedData.quoteData)">
         <!-- 文本 -->
         <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
           <div @click="handleQuoteTextClick(chatItem.qutamsg)">
@@ -645,6 +645,16 @@ const handlePreviewClick = (item) => {
     return null;
   }
   return prviewChat(item);
+};
+
+//右键增强菜单
+const showMenu = (event, item) => {
+  chatStore.setChatItem({...item, isQuoteMessage: true});
+  chatStore.setContextMenu({
+    show: true,
+    x: event.pageX - 50,
+    y: event.pageY,
+  });
 };
 </script>
 
