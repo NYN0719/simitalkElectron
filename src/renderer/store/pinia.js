@@ -105,7 +105,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
   }
 
   async function getChaList(data) {
-    console.trace('getChaList', data);
     const { thirdID, thirdType } = nowSession.value;
     if (data.thirdID === thirdID) {
       let netChange = false;
