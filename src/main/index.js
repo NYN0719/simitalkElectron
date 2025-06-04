@@ -697,6 +697,9 @@ function getChipType() {
 export function getSearchWindow(initData){
   if(searchWindow){
     searchWindow.focus();
+    if(initData){
+      searchWindow.webContents.send("initData",initData);
+    }
     return searchWindow;
   }
   searchWindow =  new BrowserWindow({
@@ -708,6 +711,7 @@ export function getSearchWindow(initData){
     autoHideMenuBar: true,
     frame: true,
     title: "搜索聊天记录",
+    icon,
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
       sandbox: false,

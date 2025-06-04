@@ -100,6 +100,8 @@ const selected = ref(null);
 
 
 onMounted(() => {
+    document.title = "搜索聊天记录";
+    
     ipcRenderer.on('search-result-history-counts', (e, data) => {
         countList.value = data || [];
     });
