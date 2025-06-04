@@ -18,6 +18,7 @@ const { saveImageByBase64 } = window.api;
 import base64ToFile from "@/common/utils/base64ToFile";
 import { uploadImge } from "@/api";
 import { updateImageChat } from "@/common/utils/ipcRender/ipcRenderImg";
+const { ipcRenderer } = window.electron
 
 export default function useFile() {
   const { proxy } = getCurrentInstance();
@@ -169,219 +170,55 @@ export default function useFile() {
   };
   // 处理视频文件的函数
   const processVideoFile = (fileData, currentFile, clientMessageId) => {
-    nextTick(() => {
-      function videoToCanvas(localUrl, fileName, nowSession) {
-        setTimeout(async () => {
-          const video = document.getElementById(`video_${clientMessageId}`);
-          const canvas = document.getElementById(`canvas_${clientMessageId}`);
-  
-          if (!video || !canvas) {
-            console.error("视频或画布元素未找到");
-            return;
-          }
-  
-          // 确保视频已加载足够的数据
-          if (video.readyState < 2) {
-            console.log("视频尚未准备好，等待加载...");
-            // 增加等待时间，给视频更多加载时间
-            setTimeout(() => videoToCanvas(localUrl, fileName, nowSession), 1000);
-            return;
-          }
-  
-          // 确保视频尺寸有效
-          if (video.videoWidth <= 0 || video.videoHeight <= 0) {
-            console.error("视频尺寸无效", video.videoWidth, video.videoHeight);
-            // 尝试再次加载或使用默认尺寸
-            canvas.width = 640;
-            canvas.height = 360;
-          } else {
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-          }
-  
-          const context = canvas.getContext("2d");
-          
-          // 先用灰色背景填充canvas，确保有内容
-          context.fillStyle = "#f0f0f0";
-          context.fillRect(0, 0, canvas.width, canvas.height);
-          
+    nextTick(async() => {
+      const fileName = fileData.messageBody.fileName
+      const base64Data = await ipcRenderer.invoke('capture-first-frame', fileData.messageBody.localUrl);
+      const videoImageLocalUrl = await saveImageByBase64(base64Data);
+      fileData.messageBody.videoImageLocalUrl = videoImageLocalUrl.filePath;
+        // 添加封面上传重试机制
+      const uploadThumbnail = async (maxRetries = 3) => {
+        let retryCount = 0;
+        
+        while (retryCount < maxRetries) {
           try {
-            // 将视频的当前帧绘制到 canvas 上
-            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imgfile = base64ToFile(base64Data, "chatImage.png");
+            const result = await uploadImge(imgfile);
             
-            // 检查canvas是否有内容（简单检查非空像素）
-            const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
-            const hasContent = imageData.data.some(pixel => pixel !== 0);
-            
-            if (!hasContent) {
-              console.warn("Canvas内容为空，可能是视频第一帧为空");
-              // 可以在这里绘制一个默认图像或文字
-              context.fillStyle = "#3e3e3e";
-              context.fillRect(0, 0, canvas.width, canvas.height);
-              context.fillStyle = "#ffffff";
-              context.font = "20px Arial";
-              context.fillText("视频预览", canvas.width/2 - 50, canvas.height/2);
+            // 确保 result 存在且有 resultCode 属性
+            if (result && result.resultCode === "200") {
+              console.log("视频封面上传成功:", result.content.fileUrl);
+              fileData.messageBody.videoImageUrl = result.content.fileUrl;
+              fileData.messageBody.videoImageWidth = result.content.fileWidth;
+              fileData.messageBody.videoImageHeight = result.content.fileHeight;
+              return true;
+            } else {
+              throw new Error("上传结果无效或上传失败");
             }
-            
-            // 将 canvas 转换为图像数据 URL
-            const base64Data = canvas.toDataURL("image/png");
-            
-            // 检查base64数据是否有效
-            if (!base64Data || base64Data === "data:,") {
-              throw new Error("生成的base64数据无效");
-            }
-            
-            let videoImageLocalUrl;
-            try {
-                const maxRetries = 3;
-                let retryCount = 0;
-                
-                while(retryCount < maxRetries) {
-                    try {
-                        videoImageLocalUrl = await saveImageByBase64(base64Data);
-                        break;
-                    } catch (error) {
-                        retryCount++;
-                        if(retryCount >= maxRetries) {
-                            console.error('视频封面生成失败，使用默认封面', error);
-                            videoImageLocalUrl = { filePath: 'default_thumbnail.jpg' };
-                            break;
-                        }
-                        await new Promise(resolve => setTimeout(resolve, 1000 * retryCount));
-                    }
-                }
-            } catch (error) {
-                console.error('视频封面生成失败，使用默认封面', error);
-                videoImageLocalUrl = { filePath: 'default_thumbnail.jpg' };
-            }
-            fileData.messageBody.videoImageLocalUrl = videoImageLocalUrl.filePath;
-            
-            // 添加封面上传重试机制
-            const uploadThumbnail = async (maxRetries = 3) => {
-              let retryCount = 0;
-              
-              while (retryCount < maxRetries) {
-                try {
-                  const imgfile = base64ToFile(base64Data, "chatImage.png");
-                  const result = await uploadImge(imgfile);
-                  
-                  // 确保 result 存在且有 resultCode 属性
-                  if (result && result.resultCode === "200") {
-                    console.log("视频封面上传成功:", result.content.fileUrl);
-                    fileData.messageBody.videoImageUrl = result.content.fileUrl;
-                    fileData.messageBody.videoImageWidth = result.content.fileWidth;
-                    fileData.messageBody.videoImageHeight = result.content.fileHeight;
-                    return true;
-                  } else {
-                    throw new Error("上传结果无效或上传失败");
-                  }
-                } catch (error) {
-                  retryCount++;
-                  console.error(`视频封面上传失败(第${retryCount}次尝试):`, error);
-                  
-                  if (retryCount >= maxRetries) {
-                    console.error("视频封面上传失败，达到最大重试次数");
-                    return false;
-                  }
-                  
-                  // 指数退避策略
-                  await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, retryCount - 1)));
-                }
-              }
-            };
-            
-            // 尝试上传封面
-            await uploadThumbnail();
-            
           } catch (error) {
-            console.error("视频截图过程出错:", error);
-            // 出错时使用默认封面
-            fileData.messageBody.videoImageLocalUrl = 'default_thumbnail.jpg';
+            retryCount++;
+            console.error(`视频封面上传失败(第${retryCount}次尝试):`, error);
             
-            // 添加截图失败后的重试机制
-            const retryScreenshot = async (maxRetries = 2) => {
-              let retryCount = 0;
-              
-              while (retryCount < maxRetries) {
-                try {
-                  console.log(`尝试重新截取视频封面(第${retryCount + 1}次)...`);
-                  await new Promise(resolve => setTimeout(resolve, 1000));
-                  
-                  // 重新设置canvas尺寸
-                  if (video.videoWidth > 0 && video.videoHeight > 0) {
-                    canvas.width = video.videoWidth;
-                    canvas.height = video.videoHeight;
-                  } else {
-                    canvas.width = 640;
-                    canvas.height = 360;
-                  }
-                  
-                  // 重新绘制视频帧
-                  context.fillStyle = "#f0f0f0";
-                  context.fillRect(0, 0, canvas.width, canvas.height);
-                  context.drawImage(video, 0, 0, canvas.width, canvas.height);
-                  
-                  // 重新生成base64数据
-                  const newBase64Data = canvas.toDataURL("image/png");
-                  if (!newBase64Data || newBase64Data === "data:,") {
-                    throw new Error("重试生成的base64数据无效");
-                  }
-                  
-                  // 保存新的封面图片
-                  const newImageLocalUrl = await saveImageByBase64(newBase64Data);
-                  fileData.messageBody.videoImageLocalUrl = newImageLocalUrl.filePath;
-                  
-                  // 上传新的封面图片
-                  const imgfile = base64ToFile(newBase64Data, "chatImage.png");
-                  const result = await uploadImge(imgfile);
-                  
-                  if (result && result.resultCode === "200") {
-                    console.log("重试视频封面上传成功:", result.content.fileUrl);
-                    fileData.messageBody.videoImageUrl = result.content.fileUrl;
-                    fileData.messageBody.videoImageWidth = result.content.fileWidth;
-                    fileData.messageBody.videoImageHeight = result.content.fileHeight;
-                    return true;
-                  }
-                  
-                  return false;
-                } catch (retryError) {
-                  retryCount++;
-                  console.error(`重试截取视频封面失败(第${retryCount}次):`, retryError);
-                  
-                  if (retryCount >= maxRetries) {
-                    console.error("重试截取视频封面失败，达到最大重试次数");
-                    return false;
-                  }
-                  
-                  await new Promise(resolve => setTimeout(resolve, 1500));
-                }
-              }
-              
+            if (retryCount >= maxRetries) {
+              console.error("视频封面上传失败，达到最大重试次数");
               return false;
-            };
+            }
             
-            // 执行重试
-            await retryScreenshot();
+            // 指数退避策略
+            await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, retryCount - 1)));
           }
-          
-          // 无论截图成功与否，都继续上传视频文件
-          window.api.startUploadFile({
-            clientMsgID: clientMessageId,
-            thirdID: nowSession.thirdID,
-            thirdType: nowSession.thirdType,
-            fileData: JSON.stringify(fileData),
-            filePath: currentFile.path,
-            fileName: fileName,
-          });
-        }, 800); // 增加初始等待时间
-      }
-      
-      // 确保视频元素有足够时间加载
-      videoToCanvas(
-        fileData.messageBody.localUrl,
-        fileData.messageBody.fileName,
-        nowSession.value
-      );
+        }
+      };
+      // 尝试上传封面
+      await uploadThumbnail();
+      // 无论截图成功与否，都继续上传视频文件
+      window.api.startUploadFile({
+        clientMsgID: clientMessageId,
+        thirdID: nowSession.thirdID,
+        thirdType: nowSession.thirdType,
+        fileData: JSON.stringify(fileData),
+        filePath: currentFile.path,
+        fileName: fileName,
+      });
     });
   };
   // 取消发送文件

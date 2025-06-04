@@ -248,7 +248,8 @@ export default class FileSliceUploader {
             const result = await listChatFileMultipartUploadParts({ fileName: taskFileName, uploadId })
             console.log('reslut', result)
             if (result.resultCode == 200) {
-                const { multipartUploadPartSummaryList } = result.content
+                const multipartUploadPartSummaryList  = result?.content?.multipartUploadPartSummaryList??[]
+
                 this.computedTotalChunks()
                 for (let i = 0; i < this.totalChunks; i++) {
                     if (multipartUploadPartSummaryList.filter((item) => item.partNumber === i + 1).length === 0) {
