@@ -13,16 +13,19 @@ import {
 } from "electron";
 const path = require("path");
 import './utils/ffmpegUtils'
+import packageJSON from '../../package.json'
+
 // ====== 开发/生产环境隔离设置 ======
 const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development"
-const appId = isDev ? 'com.electron.simitalk.dev' : 'com.electron.simitalk';
+const appName = packageJSON.name
+const appId = isDev ? `com.electron.${appName}.dev` : `com.electron.${appName}`;
 // 设置 userData 路径隔离
 if (isDev) {
-  app.setPath('userData', path.join(app.getPath('appData'), 'SimiTalkDev'));
-  app.setName('SimiTalk Dev'); // 仅 macOS 有效
+  app.setPath('userData', path.join(app.getPath('appData'), `${appName}Dev`));
+  app.setName(`${appName} Dev`); // 仅 macOS 有效
 } else {
-  app.setPath('userData', path.join(app.getPath('appData'), 'SimiTalk'));
-  app.setName('SimiTalk');
+  app.setPath('userData', path.join(app.getPath('appData'), appName));
+  app.setName(appName);
 }
 // ====== END ======
 import fs from "fs";

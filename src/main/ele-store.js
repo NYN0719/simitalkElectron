@@ -1,12 +1,21 @@
 const Store = require('electron-store')
-
-// 创建一个新的 Store 实例，传入一个唯一的名字
-const store = new Store()
+import { app } from "electron";
+const path = require("path");
 import packageJSON from '../../package.json'
+const appName = packageJSON.name
+// 创建一个新的 Store 实例，传入一个唯一的名字
+const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development"
+const userDataPath = isDev
+	? path.join(app.getPath('appData'), `${appName}Dev`)
+	: path.join(app.getPath('appData'), appName);
+
+const store = new Store({
+	cwd: userDataPath
+});
 
 // 设置版本号
 // const packageVersion = process.env.npm_package_version || '5.5.0';
-const  packageVersion = packageJSON.version || '5.5.0';
+const packageVersion = packageJSON.version || '5.5.0';
 store.set('appVersion', packageVersion)
 
 function getState(event, attribute) {
