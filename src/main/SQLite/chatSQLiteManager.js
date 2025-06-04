@@ -136,7 +136,7 @@ export async function updateChatToTable(friendID, chatInfo) {
  * 该函数没有返回值
  */
 export async function insertOrReplaceChatToTable(friendID, data) {
-  return insertOrReplaceToTable(createTableName(friendID), data)
+  await insertOrReplaceToTable(createTableName(friendID), data)
 
 }
 

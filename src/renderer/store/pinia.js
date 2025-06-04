@@ -105,6 +105,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
   }
 
   async function getChaList(data) {
+    console.trace('getChaList', data);
     const { thirdID, thirdType } = nowSession.value;
     if (data.thirdID === thirdID) {
       let netChange = false;
@@ -149,24 +150,22 @@ export const useChatStore = defineStore('SimiTalk', () => {
           }
         } else {
           if (data.thirdID === nowSession.value.thirdID) {
+            let merged = [];
             if(data.beforeOrAfter === "after"){
-              chatList.value = [...chatList.value,...list ];
+              merged = [...chatList.value,...list ];
             }else{
-              chatList.value = [...list, ...chatList.value];
+              merged = [...list,...chatList.value, ];
             }
+            const unique = Array.from(new Map(merged.map(item => [item.clientMsgID, item])).values());
+            chatList.value = unique;
 
           }
         }
 
-        if (data.isFirst) {
+        if (data.isFirst || data.isScrollToBottom) {
           eventBus.emit("scrollToBottom");
         }
       }
-      // sessionList.value.forEach((item) => {
-      //   if(item.thirdID == thirdID){
-      //     item.unreadNum = 0
-      //   }
-      // });
       return list;
     }
   }
