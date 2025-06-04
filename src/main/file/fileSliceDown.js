@@ -72,7 +72,8 @@ export default class FileSliceDownloader extends EventEmitter {
         this.isCancelled = false;
         this.downQueue = [];
         const { fileName, fileUrl } = fileInfo;
-        this.fileName = fileName;
+        // 文件名 添加时间戳,防止文件名重复，同时下载，下载合并失败的情况
+        this.fileName = Date.now()+fileName;
         this.fileUrl = fileUrl;
         try {
             const signature = await this.getPrivateFileHeadSignature();

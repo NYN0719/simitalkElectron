@@ -79,6 +79,10 @@ export default function useFile() {
       };
       if (isVideoFile(fileData.messageBody.fileSuffix)) {
         fileData.messageType = 13;
+        // 获取视频第一帧,创建视频封面
+        const base64Data = await ipcRenderer.invoke('capture-first-frame', currentFile.path);
+        const videoImageLocalUrl = await saveImageByBase64(base64Data);
+        fileData.messageBody.videoImageLocalUrl = videoImageLocalUrl.filePath;
       } else if (isImgFile(fileData.messageBody.fileSuffix)) {
         fileData = {
           chartType: nowSession.value.thirdType,
