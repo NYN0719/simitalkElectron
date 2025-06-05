@@ -1,6 +1,7 @@
 <template>
   <div class="chat-list" id="chat-list">
     <LoadingComponent v-if="loading" style="position:absolute;width:100%" />
+    <UnreadNotice />
     <VirtList
       itemKey="clientMsgID"
       :list="chatListObj"
@@ -39,6 +40,7 @@ import { useChatStore } from "@/store/pinia";
 import chatItem from "./chatItem.vue";
 import LoadingComponent from "./LoadingComponent.vue";
 import SensitiveWordsCheck from "./sensitiveWordsCheck.vue";
+import UnreadNotice from "./UnreadNotice.vue";
 import eventBus from "../common/utils/eventBus.js";
 import { VirtList } from "vue-virt-list";
 
