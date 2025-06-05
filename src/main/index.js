@@ -711,7 +711,7 @@ export function getSearchWindow(initData){
     autoHideMenuBar: true,
     frame: true,
     title: "搜索聊天记录",
-    icon,
+    icon:path.join(__dirname, "../../resources/icon.png"),
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
       sandbox: false,
