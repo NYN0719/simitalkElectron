@@ -145,6 +145,7 @@ function clearInput(e) {
     friendList.value = [];
     groupList.value = [];
     chatHistoryList.value = [];
+    showMore.value = {friend:false,group:false};
 }
 
 function getColorText(text,highLight) {
