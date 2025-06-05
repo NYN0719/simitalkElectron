@@ -7,7 +7,7 @@
                 placeholder="搜索"
                 @focus="searchInputFocus"
                 ref="inputRef"
-                @keyup="search"
+                @input="search"
             >
                 <template #prefix>
                     <el-icon class="el-input__icon">
@@ -33,7 +33,7 @@
                             <div v-if="friend.matchType === 'userNick'" class="includeInfo">昵称: <span v-html="getColorText(friend.userNick,friend.highLight)" /></div>
                         </div>
                     </dd>
-                    <div class="showMore" v-if="!showMore.group && friendList.length>3">查看全部({{friendList.length}})</div>
+                    <div class="showMore" v-if="!showMore.group && friendList.length>3" @click="changeShowMore('friend')">查看全部({{friendList.length}})</div>
                 </dl>
                 <dl v-if="groupList.length > 0">
                     <dt>群聊</dt>
@@ -82,7 +82,7 @@
 </template>
 
 <script setup>
-import {computed, onMounted, ref} from "vue";
+import {computed, onMounted, ref,watch} from "vue";
 import {debounce} from "@/common/utils";
 import {useChatStore} from "@/store/pinia";
 import CommonAvatar from "@/components/commonAvatarImage.vue";
@@ -116,9 +116,14 @@ onMounted(() => {
     // ipcRenderer.send("mainSearch", searchText.value);
 })
 
+watch(()=> chatStore.nowSession,(newVal,oldVal)=>{
+    clearInput();
+})
+
 const search = debounce(() => {
     if (!searchText.value){
         clearInput();
+        resultVisible.value = true;
         return;
     }
     friendList.value = [];
@@ -141,6 +146,7 @@ function clearInput(e) {
     friendList.value = [];
     groupList.value = [];
     chatHistoryList.value = [];
+    showMore.value = {friend:false,group:false};
 }
 
 function getColorText(text,highLight) {

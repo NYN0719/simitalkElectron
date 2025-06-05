@@ -15,6 +15,7 @@ export default class MessageStatusManager {
 
     addMessage(data): void {
         if (!data.messageBody || !data.messageBody.clientMessageId) return;
+        console.log('MessageStatusManager addMessage:', data.messageBody.clientMessageId);
         this.messages.set(data.messageBody.clientMessageId, data);
         
         // 根据消息类型设置不同的超时时间
