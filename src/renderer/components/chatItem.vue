@@ -200,6 +200,8 @@ const contentTextStyle = computed(() => {
   let background = "";
   let marginTop = "";
   let padding = "";
+  let borderRadius = "";
+  let border = "";
   const chatItem = props.chatItem;
   if ([MESSAGE_TYPE.CARD,MESSAGE_TYPE.ARTICLE,MESSAGE_TYPE.IMAGE,MESSAGE_TYPE.VIDEO,MESSAGE_TYPE.FORWARD].includes(chatItem.msgType)&&chatItem.msgBelong === 0) {
     background = "#fff";
@@ -213,11 +215,15 @@ const contentTextStyle = computed(() => {
   }
   if ([MESSAGE_TYPE.QUOTE,MESSAGE_TYPE.VIDEO,MESSAGE_TYPE.IMAGE].includes(chatItem.msgType)) {
     padding = "0";
+    borderRadius = "5px";
+    border = "1px solid #f3f3f3";
   }
   return {
     background: background,
     marginTop: marginTop,
     padding: padding,
+    borderRadius,
+    border,
   };
 });
 
