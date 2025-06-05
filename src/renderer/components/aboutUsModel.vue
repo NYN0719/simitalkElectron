@@ -77,7 +77,7 @@ const copyInfo = () => {
 const nodeEnvTitle = ref("");
 const lastestCommit = ref('');
 onMounted(async () => {
-  if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
+  if (import.meta.env.VITE_ENVIRMENT_NAME === "development") {
     nodeEnvTitle.value = `dev`;
   }
 });

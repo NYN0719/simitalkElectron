@@ -42,7 +42,7 @@ export async function checkApi() {
   const apiIp = "https://imapi1.simitalk.com";
   setState(apiIp, "apiIp");
   setState(false, "isApiCheck");
-  if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
+  if (import.meta.env.VITE_ENVIRMENT_NAME === "development") {
     // 开发环境直接使用配置的API地址
     setState(import.meta.env.VITE_API_URL, "apiIp");
     setState(true, "isApiCheck");
@@ -73,7 +73,7 @@ export async function checkSocket() {
   const socketIpValue = "wss://imsk1.simitalk.com";
   setState(socketIpValue, "socketIp");
   setState(false, "isSocketCheck");
-  if (import.meta.env.VITE_API_URL === "http://111.193.48.174:8199") {
+  if (import.meta.env.VITE_ENVIRMENT_NAME === "development") {
     // 开发环境直接使用配置的Socket地址
     setState(import.meta.env.VITE_SOCKET_URL, "socketIp");
     setState(true, "isSocketCheck");
