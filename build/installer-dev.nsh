@@ -1,6 +1,5 @@
 #installer.nsh
 
-!macro customInit
-    # 修改默认安装路径
-    StrCpy $INSTDIR "$LocalAppData\Programs\SimiTalkDev"
+!macro preInit
+    StrCpy $INSTDIR "$LOCALAPPDATA\\Programs\\SimiTalkDev"
 !macroend
