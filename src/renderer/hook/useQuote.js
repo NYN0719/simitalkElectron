@@ -39,7 +39,7 @@ export default function useQuote() {
         //获取消息
         const  sendmessage  =  messageManager.getMessage(data)
         //发送消息
-        console.log('sendmessage',sendmessage)
+        // console.log('sendmessage',sendmessage)
         messageManager.sendMessage(sendmessage)
     }
     watch(
