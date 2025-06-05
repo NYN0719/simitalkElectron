@@ -33,7 +33,7 @@
                             <div v-if="friend.matchType === 'userNick'" class="includeInfo">昵称: <span v-html="getColorText(friend.userNick,friend.highLight)" /></div>
                         </div>
                     </dd>
-                    <div class="showMore" v-if="!showMore.group && friendList.length>3">查看全部({{friendList.length}})</div>
+                    <div class="showMore" v-if="!showMore.group && friendList.length>3" @click="changeShowMore('friend')">查看全部({{friendList.length}})</div>
                 </dl>
                 <dl v-if="groupList.length > 0">
                     <dt>群聊</dt>
