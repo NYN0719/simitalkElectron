@@ -303,6 +303,7 @@ onMounted(async () => {
   cursor: pointer;
   background: #ebebeb;
   border-radius: 4px 4px;
+  vertical-align: bottom;
 
   .videoCoverImage {
     width: 100%;

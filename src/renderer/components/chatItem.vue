@@ -216,7 +216,9 @@ const contentTextStyle = computed(() => {
   if ([MESSAGE_TYPE.QUOTE,MESSAGE_TYPE.VIDEO,MESSAGE_TYPE.IMAGE].includes(chatItem.msgType)) {
     padding = "0";
     borderRadius = "5px";
-    border = "1px solid #f3f3f3";
+    if([MESSAGE_TYPE.VIDEO,MESSAGE_TYPE.IMAGE].includes(chatItem.msgType)){
+      border = "0.5px solid #e7e7e7e";
+    }
   }
   return {
     background: background,
