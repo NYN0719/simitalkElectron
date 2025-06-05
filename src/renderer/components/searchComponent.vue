@@ -85,7 +85,7 @@
 import {computed, onMounted, ref} from "vue";
 import {debounce} from "@/common/utils";
 import {useChatStore} from "@/store/pinia";
-import CommonAvatar from "@/components/CommonAvatarImage.vue";
+import CommonAvatar from "@/components/commonAvatarImage.vue";
 
 const inputRef = ref(null);
 const searchText = ref('');
