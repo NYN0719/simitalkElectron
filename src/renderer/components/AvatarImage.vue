@@ -1,6 +1,6 @@
 <template>
   <div class="avatar-wrapper">
-    <CommonAvatarImage class="avatar-image" :url="url" :name="name" />
+    <CommonAvatarImage class="avatar-image" :url="src" :name="name" />
   </div>
 </template>
 
@@ -13,17 +13,6 @@ const props = defineProps({
   name: String,
 });
 
-const url = ref('')
-const name = ref('');
-
-function getAvatarUrl(){
-    name.value = props.name;
-    url.value = props.src;
-}
-
-onMounted(()=>{
-    getAvatarUrl()
-})
 </script>
 
 <style scoped>
