@@ -142,23 +142,27 @@ const truncatedMessage = computed(() => {
 const moreText = ref("...更多");
 
 // 修改showMore函数
-const showMore = () => {
+const showMore = async () => {
   if (moreText.value === "...更多" || moreText.value === "更多") {
     moreText.value = "收起";
     // 使用完整消息内容
     foldedLength.value = props.chatItem.msgContent.length;
 
+    await nextTick();
     // 添加延时，等待DOM更新后再滚动
-    nextTick(() => {
-      // 获取当前消息元素
-      const messageElement = document.querySelector(
-        `[data-msg-id="${props.chatItem.clientMsgID}"]`
-      );
-      if (messageElement) {
-        // 滚动到元素位置，保持在可视区域内
-        messageElement.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
+    // 获取当前消息元素
+    const messageElement = document.querySelector(
+      `[data-msg-id="${props.chatItem.clientMsgID}"]`
+    );
+    console.log(messageElement);
+    if (messageElement) {
+      // 滚动到元素位置，保持在可视区域内
+      setTimeout(() => {
+        messageElement.scrollIntoView({ behavior: "smooth", block: "start" });  
+      }, 0);
+      
+    }
+    
   } else {
     moreText.value = "...更多";
     // 恢复截断长度
@@ -170,7 +174,10 @@ const showMore = () => {
       );
       if (messageElement) {
         // 滚动到元素位置，保持在可视区域内
-        messageElement.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => {
+          messageElement.scrollIntoView({ behavior: "smooth", block: "center" });  
+        }, 0);
+        
       }
     });
   }
