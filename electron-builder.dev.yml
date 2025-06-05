@@ -23,6 +23,7 @@ nsis:
   createDesktopShortcut: always
   oneClick: false
   allowToChangeInstallationDirectory: true
+  installDirectory: "$LOCALAPPDATA\\Programs\\SimiTalkDev"
 mac:
   target:
     - target: dmg
