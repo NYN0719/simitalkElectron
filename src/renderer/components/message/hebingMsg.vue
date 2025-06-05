@@ -262,4 +262,5 @@ onBeforeUnmount(() => {
 .el-message-box__message p {
   white-space: break-spaces !important;
 }
+
 </style>

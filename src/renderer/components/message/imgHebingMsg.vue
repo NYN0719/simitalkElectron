@@ -46,7 +46,7 @@ const imgSrc = computed(() => {
   color: #333;
   line-height: 1.5;
   word-break: break-all;
-  img {
+   img {
     max-width: 250px;
     max-height: 300px;
     width: auto;
@@ -54,6 +54,11 @@ const imgSrc = computed(() => {
     cursor: pointer;
     object-fit: cover;
     border-radius: 4px;
+  }
+ :deep(.content-img){
+    .el-image__inner{
+      border-radius: 5px;
+    }
   }
 }
 </style>

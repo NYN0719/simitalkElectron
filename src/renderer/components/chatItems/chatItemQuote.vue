@@ -10,10 +10,10 @@
         <!-- 文本 -->
         <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
           <div @click="handleQuoteTextClick(chatItem.qutamsg)">
-            <pre style="white-space: normal" v-if="chatItem.msgBelong == 1">{{
+            <pre style="white-space: normal" class="quoteUserName" v-if="chatItem.msgBelong == 1">{{
               `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
             }}</pre>
-            <pre style="white-space: normal" v-else>{{
+            <pre style="white-space: normal" class="quoteUserName" v-else>{{
               `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
             }}</pre>
           </div>
@@ -28,7 +28,7 @@
           class="qutedata"
         >
           <p>
-            <span>
+            <span class="quoteUserName">
               {{
                 parsedData?.quoteData?.user.userNick ||
                 parsedData.quoteData?.user.name
@@ -45,7 +45,7 @@
           @click="handleQuoteFileClick(parsedData.quoteData)"
         >
           <p>
-            <span v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+            <span v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" class="quoteUserName">
               {{
                 chatItem.quotedMsgInfo?.userNick ||
                 parsedData.quoteData?.user.name
@@ -121,7 +121,7 @@
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 1"
         >
-          <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+          <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" class="quoteUserName">
             {{
               `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name}： `
             }}
@@ -152,7 +152,7 @@
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 13"
         >
-          <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+          <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" class="quoteUserName">
             {{
               `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.name}： `
             }}
@@ -171,7 +171,7 @@
               alt=""
               @error="handleVideoErrorQute($event, chatItem.quotedMsgInfo)"
               lazy
-              style="width: 60px; height: 80px; flex-shrink: 0"
+              style="width: 60px;max-height: 200px; flex-shrink: 0"
             />
             <div
               style="width: 60px; height: 80px; background: #ebebeb"
@@ -227,7 +227,7 @@
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 2"
         >
-          <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+          <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" class="quoteUserName">
             {{
               `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}： `
             }}
@@ -263,6 +263,7 @@
               v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
               style="white-space: normal"
               @click="handleQuoteTextClick(parsedData.quoteData.text)"
+              class="quoteUserName"
             >
               {{
                 nowSession.thirdType == 0
@@ -280,10 +281,10 @@
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 6"
         >
-          <div v-if="nowSession.thirdType == 0">
+          <div v-if="nowSession.thirdType == 0" class="quoteUserName">
             {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
           </div>
-          <div v-else>
+          <div v-else class="quoteUserName">
             {{ `${chatItem.quotedMsgInfo?.userNick}： ` }}
           </div>
           <div>
@@ -299,10 +300,10 @@
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 69"
         >
-          <div v-if="nowSession.thirdType == 0">
+          <div v-if="nowSession.thirdType == 0" class="quoteUserName">
             {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
           </div>
-          <div v-else>
+          <div v-else class="quoteUserName">
             <!-- 群组 -->
             {{
               `${chatItem.quoteData?.user.name || chatItem.nickName || chatItem.userNick || chatItem.userName}：`
@@ -321,7 +322,7 @@
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 30"
         >
-          <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
+          <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" class="quoteUserName">
             {{
               `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || ""} `
             }}：
@@ -699,7 +700,7 @@ pre {
   margin-top: 6px;
   padding: 8px 12px;
   background: #e7e7e7;
-  border-radius: 8px;
+  border-radius: 6px;
   font-size: 12px;
   color: #737373;
   width: 100%;
@@ -830,5 +831,9 @@ pre {
 .voice-time {
   font-size: 14px;
   line-height: 20px;
+}
+// 引用消息的用户昵称
+.quoteUserName {
+  align-self: flex-start;
 }
 </style>

@@ -178,10 +178,9 @@ onMounted(async () => {
   position: relative;
   height: auto;
   max-height: 220px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   margin-bottom: 10px;
+  border-radius: 5px;
+  overflow: hidden;
   .videoCoverImage {
     width: 100%;
     height: 100%;
@@ -222,6 +221,18 @@ onMounted(async () => {
   transform: translate(-50%, -50%);
   cursor: pointer;
   z-index: 2;
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(calc(-50% - 10px), -50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid #fff;
+    background: transparent;
+  }
 }
 .uploadIcon {
   transform: rotate(180deg);
