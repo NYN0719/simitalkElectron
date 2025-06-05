@@ -117,7 +117,10 @@ onMounted(() => {
 })
 
 const search = debounce(() => {
-    if (!searchText.value) return;
+    if (!searchText.value){
+        clearInput();
+        return;
+    }
     friendList.value = [];
     groupList.value=[];
 
