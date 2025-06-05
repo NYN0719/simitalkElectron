@@ -34,3 +34,8 @@ app.use(VirtualScroller)
 app.use(router)
 app.use(createPinia())
 app.mount('#app')
+
+const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development"
+if (isDev) {
+	document.title = '私米Dev'
+} 
