@@ -7,7 +7,7 @@
                 placeholder="搜索"
                 @focus="searchInputFocus"
                 ref="inputRef"
-                @keyup="search"
+                @input="search"
             >
                 <template #prefix>
                     <el-icon class="el-input__icon">
@@ -82,7 +82,7 @@
 </template>
 
 <script setup>
-import {computed, onMounted, ref} from "vue";
+import {computed, onMounted, ref,watch} from "vue";
 import {debounce} from "@/common/utils";
 import {useChatStore} from "@/store/pinia";
 import CommonAvatar from "@/components/CommonAvatarImage.vue";
@@ -114,6 +114,10 @@ onMounted(() => {
 
     //测试
     // ipcRenderer.send("mainSearch", searchText.value);
+})
+
+watch(()=> chatStore.nowSession,(newVal,oldVal)=>{
+    clearInput();
 })
 
 const search = debounce(() => {

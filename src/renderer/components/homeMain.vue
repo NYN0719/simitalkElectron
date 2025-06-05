@@ -789,7 +789,7 @@ watch(() => chatStore.userInfoCard, (newVal) => {
 <template>
   <div class="homemain" >
     <div class="sidebar" :style="{ width: `${sidebarWidth}px` }">
-      <div :style="{padding: `${15}px`,width:'100%',boxSizing:'border-box',position:'sticky',top:'0',background:'#fff',zIndex:'100'}">
+      <div :style="{padding: `${15}px`,width:'100%',boxSizing:'border-box',position:'sticky',top:'0',background:'#fff',zIndex:'1'}">
         <searchComponent />
       </div>
       <sessionList @getList="sessionGG(nowSession)" @getUserOrGroupInfo = "getUserOrGroupInfo" ref="sessionListRef"/>
