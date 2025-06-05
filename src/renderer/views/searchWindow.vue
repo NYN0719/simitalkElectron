@@ -185,6 +185,7 @@ function locate(item){
             sessionPic: selected.value.avatar,
             sessionName: selected.value.name,
             locateMsgId: item.clientMsgID,
+            isFirst: true
         }
     })
 }
