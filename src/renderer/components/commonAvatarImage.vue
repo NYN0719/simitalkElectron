@@ -21,7 +21,6 @@ const props = defineProps({
     },
     url:{
         type: String,
-        required: true
     },
     noCache: Boolean
 });

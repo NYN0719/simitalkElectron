@@ -102,6 +102,8 @@ watch(()=>props.chatItem.isSelected, (val) => {
   height: auto;
   max-width: 100%;
   max-height: 400px;
+  min-width: 100px;
+  min-height: 100px;
   cursor: pointer;
   display: block;
   object-fit: contain;

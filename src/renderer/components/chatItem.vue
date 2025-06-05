@@ -201,22 +201,17 @@ const contentTextStyle = computed(() => {
   let marginTop = "";
   let padding = "";
   const chatItem = props.chatItem;
-  if (
-    chatItem.msgBelong === 0 &&
-    (chatItem.msgType === MESSAGE_TYPE.CARD ||
-      chatItem.msgType === MESSAGE_TYPE.ARTICLE ||
-      chatItem.msgType === MESSAGE_TYPE.IMAGE ||
-      chatItem.msgType == MESSAGE_TYPE.VIDEO ||
-      chatItem.msgType == MESSAGE_TYPE.FORWARD)
-  ) {
+  if ([MESSAGE_TYPE.CARD,MESSAGE_TYPE.ARTICLE,MESSAGE_TYPE.IMAGE,MESSAGE_TYPE.VIDEO,MESSAGE_TYPE.FORWARD].includes(chatItem.msgType)&&chatItem.msgBelong === 0) {
     background = "#fff";
-  } else if (chatItem.msgType == MESSAGE_TYPE.QUOTE) {
+  } 
+   
+  if (chatItem.msgType == MESSAGE_TYPE.QUOTE) {
     background = "transparent";
   }
   if (chatItem.msgBelong == 1 && nowSession.value.thirdType === 0) {
     marginTop = "6px";
   }
-  if (chatItem.msgType == MESSAGE_TYPE.QUOTE) {
+  if ([MESSAGE_TYPE.QUOTE,MESSAGE_TYPE.VIDEO,MESSAGE_TYPE.IMAGE].includes(chatItem.msgType)) {
     padding = "0";
   }
   return {
@@ -622,6 +617,7 @@ const updateChatItemSelected = (item) => {
         overflow: hidden;
         display: inline-block;
         max-width: 100%;
+        min-height: 20px;
       }
     }
   }

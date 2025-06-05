@@ -39,6 +39,7 @@ async function handleHeBingMessage(msgItem, isHistory) {
         // 下载视频
         if (item.messageType == 13) {
           try {
+            if(!item.videoImage){return}
             const parsedUrl = new URL(item.videoImage);
             const fileNameWithExt = path.basename(parsedUrl.pathname);
             const fileSliceDownloader = new FileDownloader({

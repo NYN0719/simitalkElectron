@@ -1,7 +1,23 @@
 <template>
   <!-- 合并转发视频消息 -->
-  <div class="textMsg" @click="handlDownloadFile(chatItemData)">
-    <img  :src="`file://${msg.videoImageLocalUrl}`" alt="" class="textMsgImg" />
+  <div
+    class="videoMsg"
+    @click="handlDownloadFile(chatItemData)"
+    :class="{ videoItemHasImg: videoCoverImage && videoImageExists }"
+    :style="{
+      width: videoItemWidth + 'px',
+      height: videoItemHeight + 'px',
+      maxWidth: maxW + 'px',
+      maxHeight: maxH + 'px',
+    }"
+  >
+    <img
+      :src="`file://${msg.videoImageLocalUrl}`"
+      ref="imgRef"
+      alt=""
+      class="videoMsgImg videoCoverImage"
+      @load="onImgLoad"
+    />
     <div class="playClass" v-if="msg.msgContentJson.fileState == 1"></div>
     <el-progress
       type="circle"
@@ -17,21 +33,20 @@
             src="../../assets/images/upload.png"
             v-if="
               (msg.msgContentJson.fileState == 0 && percentage == 0) ||
-              (msg.msgContentJson.fileState == 2)
+              msg.msgContentJson.fileState == 2
             "
             alt=""
             class="uploadIcon"
             style="width: 15px; height: 15px"
-             @click.stop="startOrContinueDownFile(msg)"
+            @click.stop="startOrContinueDownFile(msg)"
           />
           <img
             src="../../assets/images/pause.png"
             v-if="msg.msgContentJson.fileState == 0 && percentage > 0"
             alt=""
             style="width: 15px; height: 15px"
-             @click.stop="pauseFileSync(msg)"
+            @click.stop="pauseFileSync(msg)"
           />
-         
         </div>
       </template>
     </el-progress>
@@ -40,25 +55,27 @@
 <script setup>
 import { ElMessage } from "element-plus";
 import { useChatStore } from "@/store/pinia";
-
+import { ref, onMounted, computed } from "vue";
 const props = defineProps({
   msg: {
-    type: Object,// 合并转发里的单条视频消息体
+    type: Object, // 合并转发里的单条视频消息体
   },
   chatItemData: {
-    type: Object,// 合并转发消息的整个消息体
+    type: Object, // 合并转发消息的整个消息体
   },
-  nowSession:{
-    type: Object
-  }
+  nowSession: {
+    type: Object,
+  },
 });
 const chatStore = useChatStore();
 const handlDownloadFile = async (chatItem) => {
   chatStore.chatPrviewObj = {};
-  if(props.msg.msgContentJson.fileState == 1){
+  if (props.msg.msgContentJson.fileState == 1) {
     if (props.msg.messageType === 13) {
       // 检查视频文件是否存在
-      const data = await window.api.checkFileExists(props.msg.msgContentJson.localUrl);
+      const data = await window.api.checkFileExists(
+        props.msg.msgContentJson.localUrl
+      );
       if (!data.exists) {
         ElMessage({
           type: "error",
@@ -68,9 +85,9 @@ const handlDownloadFile = async (chatItem) => {
         props.msg.msgContentJson.fileState = 0;
         props.msg.msgContentJson.isUpload = false;
         props.msg.msgContentJson.percentage = 0;
-      
+
         return;
-      } else{
+      } else {
         const obj = {
           clientMsgID: props.msg._id,
           msgType: 13,
@@ -80,52 +97,112 @@ const handlDownloadFile = async (chatItem) => {
       }
     }
   }
-}; 
+};
 // 消息同步开始下载
 const startOrContinueDownFile = (item) => {
-  const cloneData = JSON.parse(JSON.stringify(item))
-  console.log('cloneData',cloneData)
+  const cloneData = JSON.parse(JSON.stringify(item));
+  console.log("cloneData", cloneData);
   const downloadParams = {
-    clientMsgID:item._id,// 将转发内部的单条消息id 设为消息id
+    clientMsgID: item._id, // 将转发内部的单条消息id 设为消息id
     ...cloneData,
     fileUrl: cloneData.msgContentJson.fileURL,
     fileName: cloneData.videoName,
     msgType: cloneData.messageType,
-    ...props.nowSession
-  }
+    ...props.nowSession,
+  };
   if (item.msgContentJson.fileState == 0) {
     window.api.startDownFile(downloadParams);
-  }else{
+  } else {
     window.api.continueDownFile(downloadParams);
   }
 };
 // 消息同步暂停
 const pauseFileSync = (item) => {
-  const cloneData = JSON.parse(JSON.stringify({...item}))
+  const cloneData = JSON.parse(JSON.stringify({ ...item }));
   const downloadParams = {
-    clientMsgID:item._id,// 将转发内部的单条消息id 设为消息id
+    clientMsgID: item._id, // 将转发内部的单条消息id 设为消息id
     ...cloneData,
     fileUrl: cloneData.msgContentJson.fileURL,
     fileName: cloneData.videoName,
     msgType: cloneData.messageType,
-    ...props.nowSession
-  }
+    ...props.nowSession,
+  };
   window.api.pauseDownFile(downloadParams);
 };
+
+const imgRef = ref(null);
+const maxW = 250; // 最大宽度
+const maxH = 250; // 最大高度
+const videoItemWidth = ref(maxW);
+const videoItemHeight = ref(maxH);
+
+function onImgLoad() {
+  const img = imgRef.value;
+  if (img && img.naturalWidth && img.naturalHeight) {
+    const ratio = img.naturalWidth / img.naturalHeight;
+    let width = maxH * ratio;
+    let height = maxH;
+    if (width > maxW) {
+      width = maxW;
+      height = maxW / ratio;
+    }
+    videoItemWidth.value = width;
+    videoItemHeight.value = height;
+  }
+}
+
+const videoCoverImage = computed(() => {
+  return props.msg.videoImageLocalUrl
+    ? `file://${props.msg.videoImageLocalUrl}`
+    : props.msg.videoImageUrl;
+});
+const videoImageExists = ref(false);
+onMounted(async () => {
+  const videoImageLocalUrl = props.msg.videoImageLocalUrl;
+  try {
+    const result = await window.api.checkFileExists(videoImageLocalUrl);
+    videoImageExists.value = result.exists;
+  } catch (error) {
+    console.error("检查文件是否存在时出错:", error);
+    videoImageExists.value = false;
+  }
+});
 </script>
 <style scoped lang="less">
-.textMsg {
+.videoMsg {
   position: relative;
   margin-top: 10px;
-  width: 110px;
-  height: 180px;
+  min-width: 110px;
+  min-height: 60px;
+  max-width: 220px; // 你想要的最大宽度
+  position: relative;
+  height: auto;
+  max-height: 220px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 10px;
+  .videoCoverImage {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; // 保证图片完整显示
+    display: block;
+  }
 }
-
-.textMsgImg {
+.videoItemHasImg {
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 26px;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0));
+    z-index: 2;
+  }
+}
+.videoMsgImg {
   width: 110px;
   max-height: 180px;
   height: auto;

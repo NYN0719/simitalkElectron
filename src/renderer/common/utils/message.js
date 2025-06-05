@@ -157,7 +157,7 @@ class QuoteMsg extends BaseMsg {
             //图片
             const msgContent = JSON.parse(chartMsgContent);
             const { thumbURL, thumbWidth, thumbHeight, picWidth, picHeight, picSuffix, picOriginalURL } = msgContent;
-            console.log('---msgContent---',msgContent)
+            // console.log('---msgContent---',msgContent)
             const newQuoteData = {
                 image: thumbURL,
                 originalURL: picOriginalURL,

@@ -194,7 +194,7 @@ watch(() => chatStore.locateClientMsgId, (newVal, oldVal) => {
 .chat-list {
   width: 100%;
   height: 100%;
-  padding: 12px;
+  padding: 0 12px;
   overflow: hidden;
   box-sizing: border-box;
   position: relative;

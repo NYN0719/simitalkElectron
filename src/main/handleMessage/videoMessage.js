@@ -66,7 +66,7 @@ async function handleVideoMessage(msgItem, isHistory) {
 			msgTime: msgItem.msgTime,
 			msgContent: JSON.stringify({
 				fileURL: msgItem.messageBody.videoUrl,
-				fileName: 'video',
+				fileName: Date.now() + '_video',
 				fileSize: msgItem.messageBody.videoSize,
 				fileType: 5,
 				fileSuffix: msgItem.messageBody.videoSuffix,
@@ -113,7 +113,7 @@ async function handleVideoMessage(msgItem, isHistory) {
 			msgContent: JSON.stringify({
 				fileURL: msgItem.messageBody.videoUrl,
 				videoImageUrl: msgItem.messageBody.videoImageUrl,
-				fileName: 'video',
+				fileName: Date.now() + '_video',
 				fileSize: msgItem.messageBody.videoSize,
 				fileType: 5,
 				fileSuffix: msgItem.messageBody.videoSuffix,

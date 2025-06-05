@@ -1,24 +1,25 @@
 <template>
-  <div class="videoItem" @click="handleVideoClick">
+  <div
+    class="videoItem"
+    :style="{
+      width: videoItemWidth + 'px',
+      height: videoItemHeight + 'px',
+      maxWidth: maxW + 'px',
+      maxHeight: maxH + 'px',
+    }"
+    :class="{ videoItemHasImg: videoCoverImage && videoImageExists }"
+    @click="handleVideoClick"
+  >
     <img
-      v-if="
-        !chatItem.isUpload &&
-        (chatItem.videoImageLocalUrl || chatItem.videoImageUrl) &&
-        !videoExists &&
-        !isLoading
-      "
-      @error="
-        () =>
-          handleQuoteVideoImageError(
-            chatItem.videoImageLocalUrl || chatItem.videoImageUrl
-          )
-      "
-      @load="handleVideoImageLoad"
-      :src="`file://${chatItem.videoImageLocalUrl || chatItem.videoImageUrl}`"
-      style="width: 100%; height: 100%"
+      v-if="videoCoverImage && videoImageExists"
+      ref="imgRef"
+      @error="() => handleQuoteVideoImageError(chatItem.videoImageLocalUrl)"
+      @load="onImgLoad"
+      :src="videoCoverImage"
+      class="videoCoverImage"
     />
     <div
-      v-else-if="videoExists"
+      v-else-if="!videoImageExists"
       style="
         width: 200px;
         height: 300px;
@@ -28,21 +29,6 @@
         justify-content: center;
       "
     ></div>
-    <div
-      class="imgEmpty"
-      v-if="
-        !chatItem.isUpload &&
-        !chatItem.videoImageLocalUrl &&
-        !chatItem.videoImageUrl
-      "
-    ></div>
-    <video
-      v-if="chatItem.isUpload && chatItem.localUrl"
-      :src="`file://${chatItem.localUrl}`"
-      :id="`video_${chatItem.clientMsgID}`"
-      style="width: 100%; height: 100%"
-    ></video>
-   
     <!-- 移除原有的点击事件，保留样式 -->
     <div class="playClass" v-if="chatItem.fileState == 1"></div>
     <el-progress
@@ -82,7 +68,7 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted } from "vue";
+import { ref, watch, onMounted, computed } from "vue";
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import { useChatStore } from "@/store/pinia";
 import { PROGRESS_COLORS } from "@/constants";
@@ -103,7 +89,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['updateChatItemSelected'])
+const emit = defineEmits(["updateChatItemSelected"]);
 const handleVideoClick = () => {
   if (props.multiSelect) {
     return null;
@@ -126,31 +112,42 @@ const handleVideoClick = () => {
 const colors = ref(PROGRESS_COLORS);
 // 视频
 const handleQuoteVideoImageError = async (videoImageLocalUrl) => {
-  isLoading.value = true;
   try {
     const urlToCheck = videoImageLocalUrl;
     const result = await window.api.checkFileExists(urlToCheck);
 
-    if (!result.exists) {
-      videoExists.value = true;
+    if (result.exists) {
+      videoImageExists.value = true;
       console.log("文件不存在");
     } else {
-      videoExists.value = false;
+      videoImageExists.value = false;
     }
   } catch (error) {
-    videoExists.value = true;
+    videoImageExists.value = false;
     console.error("检查文件是否存在时出错:", error);
-  } finally {
-    isLoading.value = false;
   }
 };
-const isLoading = ref(true);
-const videoExists = ref(false);
-// 添加图片加载成功的处理函数
-const handleVideoImageLoad = () => {
-  videoExists.value = false;
-  isLoading.value = false;
-};
+const videoImageExists = ref(false);
+const imgRef = ref(null);
+const maxW = 250; // 最大宽度
+const maxH = 250; // 最大高度
+const videoItemWidth = ref(maxW);
+const videoItemHeight = ref(maxH);
+
+function onImgLoad() {
+  const img = imgRef.value;
+  if (img && img.naturalWidth && img.naturalHeight) {
+    const ratio = img.naturalWidth / img.naturalHeight;
+    let width = maxH * ratio;
+    let height = maxH;
+    if (width > maxW) {
+      width = maxW;
+      height = maxW / ratio;
+    }
+    videoItemWidth.value = width;
+    videoItemHeight.value = height;
+  }
+}
 
 // 暂停下载
 const fileLoading = ref(false);
@@ -237,40 +234,18 @@ const prviewChat = async (chatItem) => {
 watch(
   () => props.chatItem.videoImageLocalUrl,
   async (newVal) => {
-    if (newVal && props.chatItem.msgType === 13 && !props.chatItem.isUpload) {
-      isLoading.value = true;
+    if (newVal) {
       try {
         const result = await window.api.checkFileExists(newVal);
-        videoExists.value = !result.exists;
+        videoImageExists.value = result.exists;
       } catch (error) {
         console.error("检查文件是否存在时出错:", error);
-        videoExists.value = true;
-      } finally {
-        isLoading.value = false;
+        videoImageExists.value = false;
       }
     }
   },
   { immediate: true }
 );
-
-onMounted(async () => {
-  if (!props.chatItem.isUpload) {
-    const urlToCheck =
-      props.chatItem.videoImageLocalUrl || props.chatItem.videoImageUrl;
-    if (urlToCheck) {
-      isLoading.value = true;
-      try {
-        const result = await window.api.checkFileExists(urlToCheck);
-        videoExists.value = !result.exists;
-      } catch (error) {
-        console.error("检查文件是否存在时出错:", error);
-        videoExists.value = true;
-      } finally {
-        isLoading.value = false;
-      }
-    }
-  }
-});
 
 watch(
   () => props.chatItem.isSelected,
@@ -293,21 +268,61 @@ watch(
           msgContent: JSON.stringify(msgContentObj),
         });
         props.chatItem.isSelected = false;
-        emit('updateChatItemSelected', props.chatItem)
+        emit("updateChatItemSelected", props.chatItem);
       }
     }
   }
 );
+const videoCoverImage = computed(() => {
+  return props.chatItem.videoImageLocalUrl
+    ? `file://${props.chatItem.videoImageLocalUrl}`
+    : props.chatItem.videoImageUrl;
+});
+onMounted(async () => {
+  const videoImageLocalUrl = props.chatItem.videoImageLocalUrl;
+  try {
+    const result = await window.api.checkFileExists(videoImageLocalUrl);
+    videoImageExists.value = result.exists;
+  } catch (error) {
+    console.error("检查文件是否存在时出错:", error);
+    videoImageExists.value = false;
+  }
+});
 </script>
 <style scoped lang="less">
 .videoItem {
-  width: 110px;
-  // height: 200px;
+  width: auto;
+  display: inline-block;
+  min-width: 110px;
+  min-height: 60px;
+  max-width: 220px; // 你想要的最大宽度
   position: relative;
-  max-height: 180px;
+  height: auto;
+  max-height: 220px;
   overflow: hidden;
   cursor: pointer;
   background: #ebebeb;
+  border-radius: 4px 4px;
+
+  .videoCoverImage {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; // 保证图片完整显示
+    display: block;
+  }
+}
+.videoItemHasImg {
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 26px;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0));
+    z-index: 2;
+  }
 }
 .videoProGress {
   position: absolute;
@@ -326,6 +341,19 @@ watch(
   left: 50%;
   transform: translate(-50%, -50%);
   cursor: pointer;
+  z-index: 3;
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(calc(-50% - 10px), -50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid #fff;
+    background: transparent;
+  }
 }
 
 .icon-container {
@@ -334,11 +362,7 @@ watch(
   align-items: center;
   justify-content: center;
 }
-.imgEmpty {
-  width: 200px;
-  height: 200px;
-  background: #cccccc;
-}
+
 .rotated {
   transform: rotate(180deg);
 }
