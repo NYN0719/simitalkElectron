@@ -123,6 +123,7 @@ watch(()=> chatStore.nowSession,(newVal,oldVal)=>{
 const search = debounce(() => {
     if (!searchText.value){
         clearInput();
+        resultVisible.value = true;
         return;
     }
     friendList.value = [];
