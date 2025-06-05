@@ -7,7 +7,7 @@ const cache = {
 }
 
 export async function initFriendList() {
-    if (cache.friendList && cache.friendList.length>0) return cache.friendList;
+    // if (cache.friendList && cache.friendList.length>0) return cache.friendList;
     const stateList = await store.get('fiendList');
     cache.friendList = stateList.reduce((p, c, index) => {
         c.data.forEach(item => {
@@ -20,7 +20,7 @@ export async function initFriendList() {
 }
 
 export async function initGroupList() {
-    if (cache.groupList && cache.groupList.length>0) return cache.groupList;
+    // if (cache.groupList && cache.groupList.length>0) return cache.groupList;
     const stateList = await store.get('groupList');
     cache.groupList = stateList.reduce((p, c, index) => {
         c.data.forEach(item => {
