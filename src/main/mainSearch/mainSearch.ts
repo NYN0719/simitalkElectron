@@ -49,9 +49,7 @@ async function searchFriends(searchText) {
         return false;
     })
 
-    if (result.length > 0) {
-        notifyRenderer("search-result-friends", result)
-    }
+    notifyRenderer("search-result-friends", result)
 }
 
 async function searchGroup(searchText) {
@@ -89,9 +87,8 @@ async function searchGroup(searchText) {
             }))
         }
     }
-    if (result.length > 0) {
-        notifyRenderer("search-result-groups", result)
-    }
+
+    notifyRenderer("search-result-groups", result)
 }
 
 /**

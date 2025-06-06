@@ -4,9 +4,10 @@ import { store } from '../ele-store'
 import { getSessionContent } from "../utils"
 import { updateUnreadCount } from '../index'
 const userId = store.get(`state.userInfo.id`)
-import { createGroupChatTable } from '../SQLite/groupChatSQLiteManager'
+import {createGroupChatTable, getLastItemGroupChatFromTable} from '../SQLite/groupChatSQLiteManager'
 import {MESSAGETYPE} from "../constant";
 import { debounce } from '../utils/index'
+import {getLastItemChatFromTable} from "../SQLite/chatSQLiteManager";
 // @/common/utils/init
 
 /**
@@ -41,8 +42,16 @@ async function setSession(item, length) {
     // 如果会话中的时间晚于新消息时间，则不更新会话
     // 批量逐条转发后台过来的消息不一定按时间推送
     const clientMessageId = newItem.messageBody.withdrawMessageId ||newItem.messageBody.clientMessageId
-    // 20ms 是逐条转发顺序不一致导致, 会有误差，所以减去20ms（可能会有问题）
-    if (!clientMessageId.includes('forword') && (length && length>1 && sessionObj.sessionTime >= (newItem.msgTime || new Date().getTime()))) {
+    //消息时间判断
+    let latestMsg = null;
+
+    if(sessionObj.thirdType === 0){
+      latestMsg = await getLastItemChatFromTable(sessionObj.thirdID);
+    }else{
+      latestMsg = await getLastItemGroupChatFromTable(sessionObj.thirdID);
+    }
+    // console.log('setSession',latestMsg.msgTime,newItem.msgTime)
+    if (length && length>1 && latestMsg && latestMsg.msgTime > (newItem.msgTime || new Date().getTime())) {
       return false
     }
     // 更新会话图片、名称、内容、时间和未读数
