@@ -289,7 +289,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
   }
 
   async function setNowSession(item) {
-    await getHistoryChat({ msgTime:Date.now(), thirdID: item.thirdID, thirdType: item.msgType });
+    // await getHistoryChat({ msgTime:Date.now(), thirdID: item.thirdID, thirdType: item.msgType });
     nowSession.value = item;
   }
 
