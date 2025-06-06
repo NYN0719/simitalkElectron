@@ -138,7 +138,8 @@ ipcRenderer.on('pushDataChat', (event, data) => {
         isFirst: false, 
         isScrollToBottom: true,
         beforeOrAfter:"after",
-        msgTime: chatStore.chatList[chatStore.chatList.length-1].msgTime
+        //-1000兼容无数据的情况
+        msgTime: chatStore.chatList[chatStore.chatList.length-1]?chatStore.chatList[chatStore.chatList.length-1].msgTime:Date.now()-10000,
     })
 })
 // 更新聊天室消息
