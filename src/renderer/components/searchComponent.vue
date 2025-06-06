@@ -117,7 +117,7 @@ onMounted(() => {
 })
 
 watch(()=> chatStore.nowSession,(newVal,oldVal)=>{
-    if(newVal && oldVal && newVal.thirdID === newVal.thirdID){
+    if(newVal && oldVal && newVal.thirdID === oldVal.thirdID){
         return;
     }
     clearInput();
