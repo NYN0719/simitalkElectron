@@ -44,7 +44,7 @@
                                     <span v-if="item.userInfo.markName && item.userInfo.markName != item.userInfo.userNick">{{ item.userInfo.markName }} ({{ item.userInfo.userNick }}) </span>
                                     <span v-else>{{ item.userInfo.userNick }}</span>
                                 </div>
-                                <div class="msgTime">{{ formatTime(item.msgTime) }}</div>
+                                <div class="msgTime">{{ chatFormatTimestamp(item.msgTime) }}</div>
                             </div>
                             <div class="chatDetail">
                                 <div class="msgContent">
@@ -90,6 +90,7 @@ import ArticleNode from "@/components/chatItemDisplay/articleNode.vue";
 import ForwardNode from "@/components/chatItemDisplay/forwardNode.vue";
 import QuoteNode from "@/components/chatItemDisplay/quoteNode.vue";
 import CallNode from "@/components/chatItemDisplay/callNode.vue";
+import {chatFormatTimestamp} from "@/common/utils";
 
 const {ipcRenderer} = window.electron
 const chatStore = useChatStore();

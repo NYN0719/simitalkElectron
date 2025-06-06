@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div class="display-container">
         {{ chatItem.msgContent }}
     </div>
 </template>
@@ -13,3 +13,7 @@ const props = defineProps({
 })
 
 </script>
+
+<style scoped>
+.display-container {line-height: 20px;}
+</style>
