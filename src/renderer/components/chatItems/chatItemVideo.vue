@@ -361,7 +361,6 @@ onMounted(async () => {
     height: 26px;
     pointer-events: none;
     background: linear-gradient(to top, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0));
-    z-index: 2;
   }
 }
 .videoProGress {
@@ -383,7 +382,6 @@ onMounted(async () => {
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 3;
     .playClass {
       width: 0;
       height: 0;
