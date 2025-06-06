@@ -1,5 +1,5 @@
 <template>
-  <div class="fileMsg"  @click="handlDownloadFile">
+  <div class="fileMsg"  @click="handleFileClick">
     <!-- {{ msg }} -->
     <!-- 暂不支持的消息类型 -->
     <div class="fileMsg_left">
@@ -103,7 +103,8 @@ const getFileTypeImage = computed(() => {
   const type = Number(props.msg.msgContentJson.fileType);
   return fileTypeImages[type] || defaultFileTypeImage;
 });
-const handlDownloadFile = async () => {
+const handleFileClick = async () => {
+  const percentage = props.msg.msgContentJson.percentage??0
   if(props.msg.msgContentJson.fileState == 1){
   const data = await window.api.checkFileExists(
       props.msg.msgContentJson.localUrl || props.msg.msgContentJson.fileURL
@@ -122,6 +123,10 @@ const handlDownloadFile = async () => {
       props.msg.msgContentJson.isUpload = false;
       props.msg.msgContentJson.percentage = 0;
     }
+  }else if(Number(props.msg.msgContentJson.fileState) === 0 && percentage == 0 || Number(props.msg.msgContentJson.fileState) === 2){
+    startOrContinueDownFile(props.msg)
+  } else if (Number(props.msg.msgContentJson.fileState) === 0 && Number(percentage) > 0) {
+    pauseFileSync(props.msg)
   }
 }
 
@@ -137,7 +142,6 @@ const startOrContinueDownFile = (item) => {
     msgType: cloneData.messageType,
     ...props.nowSession
   }
-  console.log('downloadParams', downloadParams)
   if (item.msgContentJson.fileState == 0) {
     window.api.startDownFile(downloadParams);
   }else{
@@ -170,6 +174,7 @@ const pauseFileSync = (item) => {
   background: #fff;
   padding: 12px;
   border-radius: 10px;
+  cursor: pointer;
   .fileMsg_left {
     display: flex;
     flex-direction: column;

@@ -7,7 +7,10 @@
       maxWidth: maxW + 'px',
       maxHeight: maxH + 'px',
     }"
-    :class="{ videoItemHasImg: videoCoverImage && videoImageExists }"
+    :class="{
+      videoItemHasImg: videoCoverImage && videoImageExists,
+      videoNotDownload: !isVideoDownload,
+    }"
     @click="handleVideoClick"
   >
     <img
@@ -30,7 +33,9 @@
       "
     ></div>
     <!-- 移除原有的点击事件，保留样式 -->
-    <div class="playClass" v-if="chatItem.fileState == 1"></div>
+    <div class="playClass-container" v-if="chatItem.fileState == 1">
+      <div class="playClass"></div>
+    </div>
     <el-progress
       type="circle"
       :width="33"
@@ -273,6 +278,17 @@ watch(
     }
   }
 );
+const isVideoDownload = ref(false);
+// 监听 chatItem.localUrl 的变化
+watch(
+  () => props.chatItem.localUrl,
+  async (newVal) => {
+    if (newVal) {
+      const videoResult = await window.api.checkFileExists(newVal);
+      isVideoDownload.value = videoResult.exists;
+    }
+  }
+);
 const videoCoverImage = computed(() => {
   return props.chatItem.videoImageLocalUrl
     ? `file://${props.chatItem.videoImageLocalUrl}`
@@ -283,6 +299,12 @@ onMounted(async () => {
   try {
     const result = await window.api.checkFileExists(videoImageLocalUrl);
     videoImageExists.value = result.exists;
+    if (props.chatItem.localUrl) {
+      const videoResult = await window.api.checkFileExists(
+        props.chatItem.localUrl
+      );
+      isVideoDownload.value = videoResult.exists;
+    }
   } catch (error) {
     console.error("检查文件是否存在时出错:", error);
     videoImageExists.value = false;
@@ -312,6 +334,23 @@ onMounted(async () => {
     display: block;
   }
 }
+.videoNotDownload {
+  // 视频未下载 增加一个黑色透明遮罩层
+  height: 100%;
+  width: 100%;
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.2);
+  }
+}
 .videoItemHasImg {
   &::after {
     content: "";
@@ -331,30 +370,29 @@ onMounted(async () => {
   left: 50%;
   transform: translate(-50%, -50%);
 }
-.playClass {
-  width: 0;
-  height: 0;
-  border-top: 10px solid transparent; /* 上边框透明 */
-  border-bottom: 10px solid transparent; /* 下边框透明 */
-  border-left: 15px solid white; /* 左边框为白色，形成三角形 */
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  cursor: pointer;
-  z-index: 3;
-  &::after {
-    content: "";
+.playClass-container {
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(calc(-50% - 10px), -50%);
+    transform: translate(-50%, -50%);  
     width: 36px;
     height: 36px;
     border-radius: 50%;
     border: 1px solid #fff;
-    background: transparent;
-  }
+    background: rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+    .playClass {
+      width: 0;
+      height: 0;
+      border-top: 8px solid transparent; /* 上边框透明 */
+      border-bottom: 8px solid transparent; /* 下边框透明 */
+      border-left: 12px solid white; /* 左边框为白色，形成三角形 */
+      cursor: pointer;
+      transform: translate(1px);
+    }
 }
 
 .icon-container {

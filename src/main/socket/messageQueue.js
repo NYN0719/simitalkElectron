@@ -103,7 +103,7 @@ export default class MessageQueue {
             case OBJECTTYPE.REFRESHTOKEN:
                 //调用刷新token后再次发送消息
                 await sendRefreshToken(message.msg).then((res) => {
-                    sendMsg(JSON.parse(res))
+                    sendMsg(res)
                 })
                 break
             case OBJECTTYPE.TELSERVICE:

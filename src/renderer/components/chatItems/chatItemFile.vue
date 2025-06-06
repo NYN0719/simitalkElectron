@@ -1,6 +1,6 @@
 <template>
   <div>
-    <!-- 自己发送的文件消息 -->
+    <!-- 别人发送的文件消息 -->
     <div
       class="content-file"
       v-if="chatItem.msgBelong === 1"
@@ -35,7 +35,11 @@
                   alt=""
                   style="width: 15px; height: 15px"
                   :class="{ rotated: !chatItem.isUpload }"
-                  @click.stop="multiSelect ? null : continueFile(chatItem.isUpload, percentage)"
+                  @click.stop="
+                    multiSelect
+                      ? null
+                      : continueFile(chatItem.isUpload, percentage)
+                  "
                 />
                 <img
                   src="@/assets/images/pause.png"
@@ -44,7 +48,9 @@
                   "
                   alt=""
                   style="width: 15px; height: 15px"
-                  @click.stop="multiSelect ? null : pauseFile(chatItem.isUpload)"
+                  @click.stop="
+                    multiSelect ? null : pauseFile(chatItem.isUpload)
+                  "
                 />
                 <el-icon v-if="fileLoading && percentage > 0" size="20"
                   ><Loading
@@ -67,10 +73,10 @@
       </div>
     </div>
 
-    <!-- 别人发送的文件消息 -->
+    <!-- 自己发送的文件消息 -->
     <div
       class="content-file"
-      style="position: relative;cursor: pointer" 
+      style="position: relative; cursor: pointer"
       v-else
       @click="handleFileClick"
     >
@@ -105,7 +111,9 @@
                   alt=""
                   style="width: 15px; height: 15px"
                   :class="{ rotated: !chatItem.isUpload }"
-                  @click.stop="multiSelect ? null : continueFile(chatItem.isUpload)"
+                  @click.stop="
+                    multiSelect ? null : continueFile(chatItem.isUpload)
+                  "
                 />
                 <img
                   src="@/assets/images/pause.png"
@@ -114,7 +122,9 @@
                     chatItem.fileState == 0 && percentage > 0 && !fileLoading
                   "
                   style="width: 15px; height: 15px"
-                  @click.stop="multiSelect ? null : pauseFile(chatItem.isUpload)"
+                  @click.stop="
+                    multiSelect ? null : pauseFile(chatItem.isUpload)
+                  "
                 />
                 <el-icon v-if="fileLoading && percentage > 0" size="20"
                   ><Loading
@@ -170,7 +180,7 @@ import { ElMessage } from "element-plus";
 import useNowSession from "@/hook/useNowSeesion";
 import { PROGRESS_COLORS } from "@/constants";
 
-const emit = defineEmits(['updateChatItemSelected'])
+const emit = defineEmits(["updateChatItemSelected"]);
 const props = defineProps({
   chatItem: {
     type: Object,
@@ -182,13 +192,13 @@ const props = defineProps({
   },
   multiSelect: {
     type: Boolean,
-    default: false
-  }
+    default: false,
+  },
 });
 
 // 添加处理文件名的函数
 const processFileName = (fileName, fileSuffix) => {
-  if (!fileName) return '';
+  if (!fileName) return "";
   // 如果文件名已经包含后缀，则直接返回文件名
   if (fileName.toLowerCase().endsWith(`.${fileSuffix.toLowerCase()}`)) {
     return fileName;
@@ -198,11 +208,51 @@ const processFileName = (fileName, fileSuffix) => {
 };
 
 // 处理文件点击事件
-const handleFileClick = () => {
+const handleFileClick = async () => {
+  const percentage = props.chatItem.percentage??0
   if (props.multiSelect) {
     return null;
   }
-  return downloadFileFun();
+  // 文件已下载 检查并打开
+  if (Number(props.chatItem.fileState) === 1) {
+    if (!online.value) {
+      return ElMessage({
+        type: "error",
+        message: "请连接网络后重试",
+      });
+    }
+    if (!props.chatItem.fileURL) {
+      return ElMessage({
+        type: "error",
+        message: "下载失败",
+      });
+    }
+    // 打开文件
+    const data = await window.api.checkFileExists(
+      props.chatItem.localUrl || props.chatItem.fileURL
+    );
+    if (data.exists) {
+      window.electron.ipcRenderer.send(
+        "open-file",
+        props.chatItem.localUrl || props.chatItem.fileURL
+      );
+    } else {
+      ElMessage({
+        type: "error",
+        message: "文件不存在,请重新下载",
+      });
+      props.chatItem.fileState = 0;
+      props.chatItem.isUpload = false;
+      props.chatItem.percentage = 0;
+    }
+  } else if (
+      (props.chatItem.fileState == 0 && percentage == 0) ||
+      (props.chatItem.fileState == 2 && !fileLoading.value)
+    ) {
+      continueFile(props.chatItem.isUpload, percentage);
+  } else if (props.chatItem.fileState == 0 && percentage > 0 && !fileLoading.value) {
+    pauseFile(props.chatItem.isUpload);
+  }
 };
 
 const { nowSession } = useNowSession();
@@ -238,43 +288,8 @@ const fileTypeIcon = computed(() => {
 });
 
 const downloadFileFun = async () => {
-  if (!online.value) {
-    return ElMessage({
-      type: "error",
-      message: "请连接网络后重试",
-    });
-  }
-  if (!props.chatItem.fileURL) {
-    return ElMessage({
-      type: "error",
-      message: "下载失败",
-    });
-  }
-  if (isDownloading.value) {
-    return; // 如果正在下载，直接返回
-  }
-
- if (Number(props.chatItem.fileState) === 1) {
-    // 打开文件
-    const data = await window.api.checkFileExists(
-      props.chatItem.localUrl || props.chatItem.fileURL
-    );
-    if (data.exists) {
-      window.electron.ipcRenderer.send(
-        "open-file",
-        props.chatItem.localUrl || props.chatItem.fileURL
-      );
-    } else {
-      ElMessage({
-        type: "error",
-        message: "文件不存在,请重新下载",
-      });
-      props.chatItem.fileState = 0;
-      props.chatItem.isUpload = false;
-      props.chatItem.percentage = 0;
-    }
-  }else{
-    continueFile(props.chatItem.isUpload, props.chatItem.percentage)
+  {
+    continueFile(props.chatItem.isUpload, props.chatItem.percentage);
   }
 };
 
@@ -288,7 +303,10 @@ const pauseFile = (isUpload) => {
     window.api.pauseDownFile({
       ...props.chatItem,
       ...nowSession.value,
-      fileName: processFileName(props.chatItem.fileName, props.chatItem.fileSuffix),
+      fileName: processFileName(
+        props.chatItem.fileName,
+        props.chatItem.fileSuffix
+      ),
       fileUrl: props.chatItem.fileURL,
     });
   }
@@ -311,14 +329,20 @@ const continueFile = (isUpload, num) => {
       window.api.startDownFile({
         ...props.chatItem,
         ...nowSession.value,
-        fileName: processFileName(props.chatItem.fileName, props.chatItem.fileSuffix),
+        fileName: processFileName(
+          props.chatItem.fileName,
+          props.chatItem.fileSuffix
+        ),
         fileUrl: props.chatItem.fileURL,
       });
     } else {
       window.api.continueDownFile({
         ...props.chatItem,
         ...nowSession.value,
-        fileName: processFileName(props.chatItem.fileName, props.chatItem.fileSuffix),
+        fileName: processFileName(
+          props.chatItem.fileName,
+          props.chatItem.fileSuffix
+        ),
         fileUrl: props.chatItem.fileURL,
       });
     }
@@ -360,17 +384,18 @@ const multiSelectCheckFileExists = async () => {
       props.chatItem.isUpload = false;
       props.chatItem.percentage = 0;
       props.chatItem.isSelected = false;
-      emit('updateChatItemSelected', props.chatItem)
+      emit("updateChatItemSelected", props.chatItem);
     }
   }
 };
-watch(()=>props.chatItem.isSelected, (val) => {
-  if (val) {
-    multiSelectCheckFileExists();
+watch(
+  () => props.chatItem.isSelected,
+  (val) => {
+    if (val) {
+      multiSelectCheckFileExists();
+    }
   }
-});
-
-
+);
 </script>
 
 <style scoped lang="less">

@@ -2,8 +2,11 @@
   <!-- 合并转发视频消息 -->
   <div
     class="videoMsg"
-    @click="handlDownloadFile(chatItemData)"
-    :class="{ videoItemHasImg: videoCoverImage && videoImageExists }"
+    @click="handleVideoClick"
+    :class="{
+      videoItemHasImg: videoCoverImage && videoImageExists,
+      videoNotDownload: !isVideoDownload,
+    }"
     :style="{
       width: videoItemWidth + 'px',
       height: videoItemHeight + 'px',
@@ -15,16 +18,19 @@
       :src="`file://${msg.videoImageLocalUrl}`"
       ref="imgRef"
       alt=""
-      class="videoMsgImg videoCoverImage"
+      class="videoCoverImage"
       @load="onImgLoad"
     />
-    <div class="playClass" v-if="msg.msgContentJson.fileState == 1"></div>
+    <div class="playClass-container" v-if="msg.msgContentJson.fileState == 1">
+      <div class="playClass"></div>
+    </div>
     <el-progress
       type="circle"
       :width="33"
       :stroke-width="4"
       :percentage="msg.msgContentJson.percentage"
       class="videoProGress"
+       :color="colors"
       v-else
     >
       <template #default="{ percentage }">
@@ -38,14 +44,12 @@
             alt=""
             class="uploadIcon"
             style="width: 15px; height: 15px"
-            @click.stop="startOrContinueDownFile(msg)"
           />
           <img
             src="../../assets/images/pause.png"
             v-if="msg.msgContentJson.fileState == 0 && percentage > 0"
             alt=""
             style="width: 15px; height: 15px"
-            @click.stop="pauseFileSync(msg)"
           />
         </div>
       </template>
@@ -55,7 +59,8 @@
 <script setup>
 import { ElMessage } from "element-plus";
 import { useChatStore } from "@/store/pinia";
-import { ref, onMounted, computed } from "vue";
+import { ref, onMounted, computed, watch } from "vue";
+import { PROGRESS_COLORS } from "@/constants";
 const props = defineProps({
   msg: {
     type: Object, // 合并转发里的单条视频消息体
@@ -67,8 +72,9 @@ const props = defineProps({
     type: Object,
   },
 });
+const colors = ref(PROGRESS_COLORS);
 const chatStore = useChatStore();
-const handlDownloadFile = async (chatItem) => {
+const handleVideoClick = async () => {
   chatStore.chatPrviewObj = {};
   if (props.msg.msgContentJson.fileState == 1) {
     if (props.msg.messageType === 13) {
@@ -96,12 +102,23 @@ const handlDownloadFile = async (chatItem) => {
         chatStore.setPrivewChat(obj);
       }
     }
+  } else if (
+    (props.msg.msgContentJson.fileState == 0 &&
+      props.msg.msgContentJson.percentage == 0) ||
+    props.msg.msgContentJson.fileState == 2
+  ) {
+    startOrContinueDownFile(props.msg);
+  } else if (
+    props.msg.msgContentJson.fileState == 0 &&
+    props.msg.msgContentJson.percentage > 0
+  ) {
+    pauseFileSync(props.msg);
   }
 };
+
 // 消息同步开始下载
 const startOrContinueDownFile = (item) => {
   const cloneData = JSON.parse(JSON.stringify(item));
-  console.log("cloneData", cloneData);
   const downloadParams = {
     clientMsgID: item._id, // 将转发内部的单条消息id 设为消息id
     ...cloneData,
@@ -157,16 +174,33 @@ const videoCoverImage = computed(() => {
     : props.msg.videoImageUrl;
 });
 const videoImageExists = ref(false);
+const isVideoDownload = ref(false);
 onMounted(async () => {
   const videoImageLocalUrl = props.msg.videoImageLocalUrl;
   try {
     const result = await window.api.checkFileExists(videoImageLocalUrl);
     videoImageExists.value = result.exists;
+    if (props.msg.msgContentJson.localUrl) {
+      const videoResult = await window.api.checkFileExists(
+        props.msg.msgContentJson.localUrl
+      );
+      isVideoDownload.value = videoResult.exists;
+    }
   } catch (error) {
     console.error("检查文件是否存在时出错:", error);
     videoImageExists.value = false;
   }
 });
+
+watch(
+  () => props.msg.msgContentJson.localUrl,
+  async (newVal) => {
+    if (newVal) {
+      const videoResult = await window.api.checkFileExists(newVal);
+      isVideoDownload.value = videoResult.exists;
+    }
+  }
+);
 </script>
 <style scoped lang="less">
 .videoMsg {
@@ -181,11 +215,13 @@ onMounted(async () => {
   margin-bottom: 10px;
   border-radius: 5px;
   overflow: hidden;
+  cursor: pointer;
   .videoCoverImage {
     width: 100%;
     height: 100%;
     object-fit: contain; // 保证图片完整显示
     display: block;
+    margin-bottom: 10px;
   }
 }
 .videoItemHasImg {
@@ -201,37 +237,46 @@ onMounted(async () => {
     z-index: 2;
   }
 }
-.videoMsgImg {
-  width: 110px;
-  max-height: 180px;
-  height: auto;
-  display: block;
-  margin-bottom: 10px;
+.videoNotDownload {
+  // 视频未下载 增加一个黑色透明遮罩层
+  height: 100%;
+  width: 100%;
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.2);
+  }
 }
 
-.playClass {
-  width: 0;
-  height: 0;
-  border-top: 10px solid transparent;
-  border-bottom: 10px solid transparent;
-  border-left: 15px solid white;
+.playClass-container {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  cursor: pointer;
-  z-index: 2;
-  &::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(calc(-50% - 10px), -50%);
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: 1px solid #fff;
-    background: transparent;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #fff;
+  background: rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  .playClass {
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent; /* 上边框透明 */
+    border-bottom: 8px solid transparent; /* 下边框透明 */
+    border-left: 12px solid white; /* 左边框为白色，形成三角形 */
+    cursor: pointer;
+    transform: translate(1px);
   }
 }
 .uploadIcon {
