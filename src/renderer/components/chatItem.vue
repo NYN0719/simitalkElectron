@@ -736,6 +736,9 @@ const updateChatItemSelected = (item) => {
   padding: 10px;
   line-height: 1.4;
 }
+:deep{
+    img,video{-webkit-user-drag: none;}
+}
 </style>
 <style lang="less" scoped>
 @keyframes flash {
