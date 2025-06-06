@@ -128,11 +128,10 @@ const search = debounce(() => {
         clearInput();
         resultVisible.value = true;
         inputRef.value?.focus();
+        friendList.value = [];
+        groupList.value=[];
         return;
     }
-    friendList.value = [];
-    groupList.value=[];
-
     ipcRenderer.send("mainSearch", searchText.value);
 }, 100)
 
