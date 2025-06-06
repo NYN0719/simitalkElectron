@@ -51,7 +51,7 @@ async function setSession(item, length) {
       latestMsg = await getLastItemGroupChatFromTable(sessionObj.thirdID);
     }
     // console.log('setSession',latestMsg.msgTime,newItem.msgTime)
-    if (!clientMessageId.includes('forword') && (length && length>1 && latestMsg && latestMsg.msgTime > (newItem.msgTime || new Date().getTime()))) {
+    if (length && length>1 && latestMsg && latestMsg.msgTime > (newItem.msgTime || new Date().getTime())) {
       return false
     }
     // 更新会话图片、名称、内容、时间和未读数
