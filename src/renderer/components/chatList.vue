@@ -185,7 +185,6 @@ watch(() => chatStore.locateClientMsgId, (newVal, oldVal) => {
 });
 
 function scrollerItemResize(){
-    console.log("scrollerItemResize");
     if(chatStore.locateClientMsgId){
         document.getElementById(chatStore.locateClientMsgId).scrollIntoView({ block: 'center',inline: 'nearest' });
     }
