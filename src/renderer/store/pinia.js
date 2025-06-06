@@ -130,7 +130,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
       }
 
       try {
-        await getHistoryChat({ msgTime, thirdID, thirdType });
+        // 改为点击sessionList 时候查询一次
+        // await getHistoryChat({ msgTime, thirdID, thirdType });
       } catch (error) {
         console.log('getChaList', error);
       }
@@ -287,7 +288,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
     }
   }
 
-  function setNowSession(item) {
+  async function setNowSession(item) {
+    await getHistoryChat({ msgTime:Date.now(), thirdID: item.thirdID, thirdType: item.msgType });
     nowSession.value = item;
   }
 
