@@ -90,7 +90,7 @@ const showCard = async (event, id, objInfo) => {
           isFriend: !!friend,
           isMe: userInfo.id == id ? true : false,
           ...userUserInfoObj.content.data,
-          userNick: objInfo.nickName,
+          userNick: objInfo.nickName || userUserInfoObj.content.data.userNick,
         },
       };
       chatStore.setUserInfoCard(userInfoCardObj);
