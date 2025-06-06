@@ -8,9 +8,9 @@ import { handArticleMessage } from './articleMessage'
 import { handleVideoMessage } from './videoMessage'
 import { handleQuoteMessage } from './quoteMessage'
 import { handleGroupAnnouncementMessage } from './groupAnnouncementMessage'
-import { setSession } from './session'
-import { createChatTable } from '../SQLite/chatSQLiteManager'
-import { createGroupChatTable } from '../SQLite/groupChatSQLiteManager'
+import {notifyRendererSession, setSession} from './session'
+import {createChatTable, getLastItemChatFromTable} from '../SQLite/chatSQLiteManager'
+import {createGroupChatTable, getLastItemGroupChatFromTable} from '../SQLite/groupChatSQLiteManager'
 import { MESSAGETYPE } from '../constant'
 import { callback } from './temporary'
 import { notifyRenderer } from '../ipcMain/ipcMainEvents'
@@ -18,6 +18,7 @@ import handleTelMessage from './telMessage'
 import handleHeBingMessage from './handleHeBingMessage'
 import handleChangeChatGroupName from './handleChangeChatGroupName.js'
 import handleGroupManagerChange from "./handleGroupManagerChange";
+import {getSessionByThirIdFromTable, updateSessionToTable} from "../SQLite/sessionSQLiteManager";
 
 /**
  * 并行处理好友消息的函数。
@@ -290,7 +291,22 @@ async function unreadSetSession(chartList) {
   }, chartList[0]);
 
   if(maxMsg){
-    return setSession(maxMsg, chartList.length)
+    // return setSession(maxMsg, chartList.length)
+    const sessionArr = await getSessionByThirIdFromTable(maxMsg.groupId || maxMsg.clientTableId);
+    const sessionObj = sessionArr && sessionArr[0] ? sessionArr[0] : null;
+    if (sessionObj) {
+      let latestMsg = null;
+      if(sessionObj.thirdType === 0){
+        latestMsg = await getLastItemChatFromTable(sessionObj.thirdID);
+      }else{
+        latestMsg = await getLastItemGroupChatFromTable(sessionObj.thirdID);
+      }
+      if(latestMsg){
+        sessionObj.unreadNum =  chartList.length;
+      }
+      await updateSessionToTable(sessionObj)
+      await notifyRendererSession()
+    }
   }
   // if (maxMsg.messageType !== 9) {
   //   //会话表插入数据p
