@@ -329,7 +329,6 @@ async function getSessionContent(item, session) {
     case MESSAGETYPE.FORWARD:
       return '[合并转发消息]'
     default:
-      console.log(`setSession switch default:${item.msgType}|| ${item.messageType}`)
       return '[新消息]'
   }
 }

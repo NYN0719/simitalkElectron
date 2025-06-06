@@ -15,6 +15,7 @@ import { debounce } from '../utils/index'
  * @returns {Boolean} 如果更新了会话信息返回false，否则无返回值（async 函数总是返回 Promise）
  */
 async function setSession(item, length) {
+
   const addLength = length || 1
   let isAddUnreadNum = true;
   // 复制item对象，避免直接修改传入的对象
@@ -30,6 +31,7 @@ async function setSession(item, length) {
   let sessionName = '';
   // console.log('1111',newItem.sendUserId,userId,newItem)
   // 如果存在会话对象，更新会话信息
+  // console.trace('setSession', sessionObj.thirdID, sessionObj.unreadNum, addLength)
   if (sessionObj) {
     // 如果是自己发送的消息，不增加未读数
     // 管理员变化，不累积消息数
@@ -40,7 +42,7 @@ async function setSession(item, length) {
     // 批量逐条转发后台过来的消息不一定按时间推送
     const clientMessageId = newItem.messageBody.withdrawMessageId ||newItem.messageBody.clientMessageId
     // 20ms 是逐条转发顺序不一致导致, 会有误差，所以减去20ms（可能会有问题）
-    if (!clientMessageId.includes('forword') && sessionObj.sessionTime-20 >= (newItem.msgTime || new Date().getTime())) {
+    if (!clientMessageId.includes('forword') && (length && length>1 && sessionObj.sessionTime >= (newItem.msgTime || new Date().getTime()))) {
       return false
     }
     // 更新会话图片、名称、内容、时间和未读数
