@@ -127,6 +127,7 @@ const search = debounce(() => {
     if (!searchText.value){
         clearInput();
         resultVisible.value = true;
+        inputRef.value?.focus();
         return;
     }
     friendList.value = [];
