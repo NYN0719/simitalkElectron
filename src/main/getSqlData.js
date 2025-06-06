@@ -334,9 +334,9 @@ async function modifyGroupItem(item, nowSession) {
       console.log("JSON parse error for item:", item, error);
     }
   }
-  if (item.msgType == 1 && !item.localUrl && item.msgBelong ==1) {
-    item.msgState = 3;
-  }
+  // if (item.msgType == 1 && !item.localUrl && item.msgBelong ==1) {
+  //   item.msgState = 3;
+  // }
   await commonModifyItem(item, nowSession);
 }
 
