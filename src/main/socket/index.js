@@ -93,6 +93,7 @@ powerMonitor.on('suspend', () => {
   if (ws) {
     accident = false; // 标记这是预期的断开，不需要立即重连
     ws.close();
+	ws = null
   }
 });
 
