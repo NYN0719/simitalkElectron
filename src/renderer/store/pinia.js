@@ -454,11 +454,11 @@ export const useChatStore = defineStore('SimiTalk', () => {
       sessionItem.sessionName = nowGroup.groupName;
     }
 
-    sessionList.value.forEach((ele) => {
-      if (thirdID == ele.thirdID) {
-        ele.sessionName = sessionName;
-      }
-    });
+    // sessionList.value.forEach((ele) => {
+    //   if (thirdID == ele.thirdID) {
+    //     ele.sessionName = sessionName;
+    //   }
+    // });
     updateSessionobj(sessionItem);
     await getChaList({ thirdID, isFirst: !locateMsgId, locateMsgId });
     setLastSelectedThirdID(thirdID);
