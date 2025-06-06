@@ -33,7 +33,8 @@
                             <div v-if="friend.matchType === 'userNick'" class="includeInfo">昵称: <span v-html="getColorText(friend.userNick,friend.highLight)" /></div>
                         </div>
                     </dd>
-                    <div class="showMore" v-if="!showMore.group && friendList.length>3" @click="changeShowMore('friend')">查看全部({{friendList.length}})</div>
+                    <div class="showMore" v-if="!showMore.group && friendList.length>3" @click="changeShowMore('friend',true)">查看全部({{friendList.length}})</div>
+                    <div class="showMore" v-if="showMore.group && friendList.length>3" @click="changeShowMore('friend',false)">收起</div>
                 </dl>
                 <dl v-if="groupList.length > 0">
                     <dt>群聊</dt>
@@ -55,7 +56,8 @@
                             </div>
                         </template>
                     </dd>
-                    <div class="showMore" v-if="!showMore.group && groupList.length>3" @click="changeShowMore('group')">查看全部({{groupList.length}})</div>
+                    <div class="showMore" v-if="!showMore.group && groupList.length>3" @click="changeShowMore('group',true)">查看全部({{groupList.length}})</div>
+                    <div class="showMore" v-if="showMore.group && groupList.length>3" @click="changeShowMore('group',false)">收起</div>
                 </dl>
                 <dl v-if="chatHistoryList.length > 0">
                     <dt>聊天记录</dt>
@@ -170,8 +172,8 @@ function changeCurrentSession(obj){
     clearInput();
 }
 
-function changeShowMore(type){
-    showMore.value[type] = true;
+function changeShowMore(type,value){
+    showMore.value[type] = value;
 }
 
 function showHistorySearchDetail(history){
