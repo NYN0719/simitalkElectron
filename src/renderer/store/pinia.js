@@ -130,8 +130,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
       }
 
       try {
-        // 改为点击sessionList 时候查询一次
-        // await getHistoryChat({ msgTime, thirdID, thirdType });
+        await getHistoryChat({ msgTime, thirdID, thirdType });
       } catch (error) {
         console.log('getChaList', error);
       }
