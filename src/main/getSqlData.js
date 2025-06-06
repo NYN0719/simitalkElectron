@@ -130,9 +130,9 @@ export async function modifyChatItem(item, nowSession) {
       console.error("JSON parse error for item:", item, error);
     }
   }
-  if (item.msgType == 1 && !item.localUrl && item.msgBelong ==1) {
-    item.msgState = 3;
-  }
+  // if (item.msgType == 1 && !item.localUrl && item.msgBelong ==1) {
+  //   item.msgState = 3;
+  // }
   // if (item.msgType == 13 && !item.videoImageUrl) {
   //   const fileSliceDownloader = new FileDownloader({ fileName:item.fileName, fileUrl: item.fileURL })
 	// 	fileSliceDownloader.downloadFile().then((res) => {
