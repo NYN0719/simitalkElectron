@@ -442,6 +442,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
       };
     }
     window.electron.ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
+    chatList.value = [];
     setNowSession(Object.assign({ ID: 9999 }, sessionItem));
     setNavInd(1);
     //当前会话
