@@ -11,6 +11,7 @@
       :estimateSize="80"
       :keeps="40"
       id="chat-list-vir"
+      @itemResize="scrollerItemResize"
     >
       <template #default="{ itemData, index }">
         <chatItem
@@ -173,18 +174,21 @@ watch(() => chatStore.locateClientMsgId, (newVal, oldVal) => {
   if(newVal && newVal !== oldVal) {
     console.log("定位到消息ID:", newVal);
     nextTick(() => {
-      setTimeout(() => {
         document.getElementById(newVal).scrollIntoView({ block: 'center',inline: 'nearest' });  
         setTimeout(()=>{
           chatStore.locateClientMsgId = null; // 清除定位ID
         },1000)
-        
-      }, 100);
       // scroller.value.scrollToIndex(chatListObj.value.findIndex(item => item.clientMsgID === newVal));
       
     });
   }
 });
+
+function scrollerItemResize(){
+    if(chatStore.locateClientMsgId){
+        document.getElementById(chatStore.locateClientMsgId).scrollIntoView({ block: 'center',inline: 'nearest' });
+    }
+}
 
 </script>
 
