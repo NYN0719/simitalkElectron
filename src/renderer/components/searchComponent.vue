@@ -227,6 +227,7 @@ function showHistorySearchDetail(history){
         box-shadow: 0 0 2px 2px rgb(0 0 0 / 10%);
         max-height: 80vh;
         overflow: auto;
+        overscroll-behavior:contain;
         dl{
             padding-bottom: 15px;
             &:nth-last-child(1){padding-bottom: 0}
