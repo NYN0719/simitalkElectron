@@ -1,15 +1,31 @@
-const { ipcMain } = require('electron');
+const { app, ipcMain } = require('electron');
+import { is } from "@electron-toolkit/utils";
 const ffmpeg = require('fluent-ffmpeg');
-const ffmpegPath = require('ffmpeg-static');
+const devFFmpegPath = require('ffmpeg-static');
 const fs = require('fs');
 const path = require('path');
-
+let ffmpegPath = '';
+if(is.dev) {
+  ffmpegPath = devFFmpegPath;
+}else{
+  // production 环境 当前应用下的app.asar.unpacked/node_modules/ffmpeg-static/ffmpeg)
+  const appPath = app.getAppPath();
+  const parentDir = path.dirname(appPath);
+  // 拼接跨平台路径
+  const prodFFmpegPath = path.join(
+    parentDir,
+    'app.asar.unpacked',
+    'node_modules',
+    'ffmpeg-static',
+    process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg'
+  );
+  ffmpegPath = prodFFmpegPath;
+}
 ffmpeg.setFfmpegPath(ffmpegPath);
-
 ipcMain.handle('capture-first-frame', async (event, videoPath) => {
   // 生成临时图片路径
-  const outputDir = path.join(__dirname, 'tmp');
-  if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir);
+  const outputDir = path.join(app.getPath('temp'), 'simitalk-thumbs');
+  if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
   const outputPath = path.join(outputDir, `thumb_${Date.now()}.png`);
 
   // 截取第一帧

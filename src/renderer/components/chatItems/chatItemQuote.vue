@@ -171,17 +171,18 @@
               alt=""
               @error="handleVideoErrorQute($event, chatItem.quotedMsgInfo)"
               lazy
-              style="width: 60px;max-height: 200px; flex-shrink: 0"
+              style="width: 60px;max-height: 200px; flex-shrink: 0;vertical-align: bottom;"
             />
             <div
               style="width: 60px; height: 80px; background: #ebebeb"
               v-if="videoExistsQute"
             ></div>
-            <div
-              class="playClass"
-              v-if="chatItem.quotedMsgInfo?.fileState == 1"
-              @click="handlePreviewClick(chatItem)"
-            ></div>
+            <div class="playClass-container"  v-if="chatItem.quotedMsgInfo?.fileState == 1">
+              <div
+                class="playClass"
+                @click="handlePreviewClick(chatItem)"
+              ></div>
+            </div>
             <el-progress
               type="circle"
               :width="33"
@@ -762,6 +763,7 @@ pre {
 
 .qutavideoItem {
   position: relative;
+  vertical-align: bottom;
 }
 
 .videoProGress {
@@ -771,17 +773,29 @@ pre {
   transform: translate(-50%, -50%);
 }
 
-.playClass {
-  width: 0;
-  height: 0;
-  border-top: 10px solid transparent; /* 上边框透明 */
-  border-bottom: 10px solid transparent; /* 下边框透明 */
-  border-left: 15px solid white; /* 左边框为白色，形成三角形 */
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  cursor: pointer;
+.playClass-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);  
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1px solid #fff;
+    background: rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+    .playClass {
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent; /* 上边框透明 */
+      border-bottom: 5px solid transparent; /* 下边框透明 */
+      border-left: 8px solid white; /* 左边框为白色，形成三角形 */
+      cursor: pointer;
+      transform: translate(7px);
+    }
 }
 
 .videoDownClass {

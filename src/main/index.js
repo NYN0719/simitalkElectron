@@ -12,7 +12,6 @@ import {
   screen, session,
 } from "electron";
 const path = require("path");
-import './utils/ffmpegUtils'
 import packageJSON from '../../package.json'
 
 // ====== 开发/生产环境隔离设置 ======
@@ -28,6 +27,7 @@ if (isDev) {
   app.setName(appName);
 }
 // ====== END ======
+import './utils/ffmpegUtils'
 import fs from "fs";
 const os = require("os");
 import https from "https";
