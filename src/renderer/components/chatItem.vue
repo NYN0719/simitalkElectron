@@ -90,7 +90,7 @@ const showCard = async (event, id, objInfo) => {
           isFriend: !!friend,
           isMe: userInfo.id == id ? true : false,
           ...userUserInfoObj.content.data,
-          userNick: objInfo.nickName,
+          userNick: objInfo.nickName || userUserInfoObj.content.data.userNick,
         },
       };
       chatStore.setUserInfoCard(userInfoCardObj);
@@ -735,6 +735,9 @@ const updateChatItemSelected = (item) => {
   word-break: break-word;
   padding: 10px;
   line-height: 1.4;
+}
+:deep{
+    img,video{-webkit-user-drag: none;}
 }
 </style>
 <style lang="less" scoped>

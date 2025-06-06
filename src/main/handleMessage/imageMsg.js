@@ -15,7 +15,9 @@ function downloadImage(msgItem, isHistory, msgData) {
       msgContent.msgState = 3
     }else{
       msgContent.localUrl = res
+      msgContent.msgState = 2
     }
+
     msgData.msgContent = JSON.stringify(msgContent)
     if (msgItem.chartType === 0) {
       updateDataChat({ thirdID: msgItem.clientTableId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })

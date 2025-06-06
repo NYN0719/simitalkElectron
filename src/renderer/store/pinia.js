@@ -130,8 +130,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
       }
 
       try {
-        // 改为点击sessionList 时候查询一次
-        // await getHistoryChat({ msgTime, thirdID, thirdType });
+        await getHistoryChat({ msgTime, thirdID, thirdType });
       } catch (error) {
         console.log('getChaList', error);
       }
@@ -455,11 +454,11 @@ export const useChatStore = defineStore('SimiTalk', () => {
       sessionItem.sessionName = nowGroup.groupName;
     }
 
-    sessionList.value.forEach((ele) => {
-      if (thirdID == ele.thirdID) {
-        ele.sessionName = sessionName;
-      }
-    });
+    // sessionList.value.forEach((ele) => {
+    //   if (thirdID == ele.thirdID) {
+    //     ele.sessionName = sessionName;
+    //   }
+    // });
     updateSessionobj(sessionItem);
     await getChaList({ thirdID, isFirst: !locateMsgId, locateMsgId });
     setLastSelectedThirdID(thirdID);

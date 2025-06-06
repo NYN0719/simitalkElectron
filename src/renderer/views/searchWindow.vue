@@ -234,7 +234,7 @@ function locate(item){
         ul{padding: 10px;}
         li{
             display: flex; gap: 10px; margin-bottom: 15px;
-            &>img:nth-child(1){width: 40px; height: 40px; border-radius: 5px;}
+            &>img:nth-child(1){width: 40px; height: 40px; border-radius: 5px; flex-shrink: 0;}
             &>div:nth-child(2){flex-grow: 1; border-bottom: 1px solid #ccc; padding-bottom: 10px;}
             .titArea{display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; color: #7f7f7f;}
             .chatDetail{

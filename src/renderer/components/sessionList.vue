@@ -92,7 +92,7 @@ const selectSession = async (items,type) => {
 
   // 加载消息列表
   try {
-     await getHistoryChat({ msgTime:Date.now(), thirdID:items.thirdID, thirdType: items.thirdType });
+     // await getHistoryChat({ msgTime:Date.now(), thirdID:items.thirdID, thirdType: items.thirdType });
      await chatStore.getChaList({
       thirdID: items.thirdID, 
       isFirst: true,

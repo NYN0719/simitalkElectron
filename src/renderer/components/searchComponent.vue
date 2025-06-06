@@ -117,6 +117,9 @@ onMounted(() => {
 })
 
 watch(()=> chatStore.nowSession,(newVal,oldVal)=>{
+    if(newVal && oldVal && newVal.thirdID === oldVal.thirdID){
+        return;
+    }
     clearInput();
 })
 
@@ -124,6 +127,7 @@ const search = debounce(() => {
     if (!searchText.value){
         clearInput();
         resultVisible.value = true;
+        inputRef.value?.focus();
         return;
     }
     friendList.value = [];
