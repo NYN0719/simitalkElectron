@@ -12,7 +12,6 @@ import {
   screen, session,
 } from "electron";
 const path = require("path");
-import './utils/ffmpegUtils'
 import packageJSON from '../../package.json'
 
 // ====== 开发/生产环境隔离设置 ======

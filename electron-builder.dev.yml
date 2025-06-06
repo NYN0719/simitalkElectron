@@ -11,6 +11,7 @@ files:
   - '!devtools/**'
 asarUnpack:
   - resources/**
+  - node_modules/ffmpeg-static/**
 win:
   executableName: 私米Dev
   target: nsis
