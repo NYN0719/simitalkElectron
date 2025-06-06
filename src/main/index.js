@@ -115,10 +115,27 @@ async function playNotificationSound(msgBelong) {
     // 如果音频文件不存在，则从应用资源目录复制
     if (!fs.existsSync(soundPath)) {
       try {
-        const srcPath = path.join(
-          process.resourcesPath,
-          "sounds/ringTone.mp3"
+        let srcPath = ''
+        const devSoundPath = path.join(
+         app.getAppPath(),
+         "resources/sounds/ringTone.mp3"
         );
+       
+        if(is.dev) {
+          srcPath = devSoundPath;
+        }else{
+          const appPath = app.getAppPath();
+          const parentDir = path.dirname(appPath);
+          // 拼接跨平台路径
+          const prodSoundPath = path.join(
+            parentDir,
+            'app.asar.unpacked',
+            'resources',
+            'sounds',
+            'ringTone.mp3'
+          );
+          srcPath = prodSoundPath;
+        }
         if (fs.existsSync(srcPath)) {
           fs.copyFileSync(srcPath, soundPath);
         } else {

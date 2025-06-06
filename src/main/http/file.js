@@ -75,7 +75,7 @@ export async function uploadOracleAddProgress(data, retries = 3) {
                 console.log(`请求被取消: ${url}`);
                 return; // 如果请求被取消，直接返回
             } else if (i < retries - 1) {
-                console.log(`请求失败，正在重试... (${i + 1}/${retries})`,error);
+                console.log(`请求失败，正在重试... (${i + 1}/${retries})`,error.message);
             } else {
                 console.error(`请求失败: ${url}`, error.name);
             }
