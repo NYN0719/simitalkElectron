@@ -27,6 +27,7 @@ if (isDev) {
   app.setName(appName);
 }
 // ====== END ======
+import './utils/ffmpegUtils'
 import fs from "fs";
 const os = require("os");
 import https from "https";
