@@ -696,6 +696,9 @@ function getChipType() {
 
 export function getSearchWindow(initData){
   if(searchWindow){
+    if(searchWindow.isMinimized()){
+      searchWindow.restore();
+    }
     searchWindow.focus();
     if(initData){
       searchWindow.webContents.send("initData",initData);
