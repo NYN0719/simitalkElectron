@@ -270,7 +270,7 @@ function createWindow() {
   // 监听窗口获得焦点事件
   mainWindow.on("focus", () => {
     // 清除未读消息计数
-    updateUnreadCount(0);
+    // updateUnreadCount(0);
   });
   //
   mainWindow.webContents.openDevTools({ mode: "bottom" });
