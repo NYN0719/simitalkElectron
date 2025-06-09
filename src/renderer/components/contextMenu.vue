@@ -666,7 +666,7 @@ const locateMsg = ()=>{
           在文件夹中显示
         </li>
         <li v-if="!chatItemObj.isQuoteMessage" @click="deleteChatDialogVisible = true">删除</li>
-        <li v-if="chatItemObj.isQuoteMessage" @click="locateMsg">定位消息</li>
+        <li v-if="chatItemObj.isQuoteMessage" @click="locateMsg">定位到原文位置</li>
       </ul>
 
       <canvas ref="canvas" style="display: none"></canvas>
