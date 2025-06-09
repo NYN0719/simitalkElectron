@@ -84,7 +84,7 @@
 </template>
 
 <script setup>
-import {computed, onMounted, ref,watch} from "vue";
+import {computed, onMounted, onUnmounted,ref,watch} from "vue";
 import {debounce} from "@/common/utils";
 import {useChatStore} from "@/store/pinia";
 import CommonAvatar from "@/components/commonAvatarImage.vue";
@@ -114,9 +114,14 @@ onMounted(() => {
         chatHistoryList.value = data || [];
     })
 
+    document.addEventListener('click', handleClickOutside);
     //测试
     // ipcRenderer.send("mainSearch", searchText.value);
 })
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside);
+});
 
 watch(()=> chatStore.nowSession,(newVal,oldVal)=>{
     if(newVal && oldVal && newVal.thirdID === oldVal.thirdID){
@@ -193,6 +198,13 @@ function showHistorySearchDetail(history){
         name: history.name,
     });
     clearInput();
+}
+
+function handleClickOutside(event) {
+    const searchContain = document.querySelector('.searchContain');
+    if (searchContain && !searchContain.contains(event.target)) {
+        clearInput();
+    }
 }
 
 </script>

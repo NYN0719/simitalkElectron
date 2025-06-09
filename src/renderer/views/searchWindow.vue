@@ -227,7 +227,7 @@ function locate(item){
     .historyList{
         background: #f3f3f3;  width: calc(100% - 200px); padding: 0 0 10px; overflow-x: hidden; overflow-y: auto; user-select: text;
         .topInfo{
-            display: flex; justify-content: space-between; align-items: center; color: #737373; font-size: 14px; padding: 20px; position: sticky; top: 0; background: #f3f3f3;
+            display: flex; justify-content: space-between; align-items: center; color: #737373; font-size: 14px; padding: 20px; position: sticky; top: 0; background: #f3f3f3; z-index: 1;
             div{display: flex; align-items: center;}
             div:nth-child(2){cursor: pointer;}
         }
