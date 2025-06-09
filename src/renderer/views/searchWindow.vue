@@ -20,8 +20,9 @@
                 </template>
             </el-input>
         </div>
-        <div class="bottom">
-            <ul class="personList">
+        <div class="bottom" >
+            <template v-if="countList.length&&searchText">
+              <ul class="personList">
                 <li v-for="item in countList" :key="item.id" @click="searchDetailList(item)" :class="{ current: selected && item.id === selected.id }">
                     <CommonAvatar :url="item.avatar" :name="`${item.type}-${item.id}`" />
                     <div>
@@ -29,44 +30,49 @@
                         <div>{{ item.count }}条相关聊天记录</div>
                     </div>
                 </li>
-            </ul>
-            <div class="historyList" >
-                <div v-if="selected && selected.id" class="topInfo">
-                    <div>{{ historyList.length }}条与 <span style="color:#3988FF">{{searchText}}</span> 相关的聊天记录</div>
-                    <div @click="changeSession">进入聊天 <el-icon><ArrowRight /></el-icon></div>
-                </div>
-                <ul id="historyList">
-                    <li v-for="item in historyList" :key="item.ID">
-                        <CommonAvatar :url="item.userInfo.avatar" :name="`user-${item.userInfo.userId}`" />
-                        <div>
-                            <div class="titArea">
-                                <div>
-                                    <span v-if="item.userInfo.markName && item.userInfo.markName != item.userInfo.userNick">{{ item.userInfo.markName }} ({{ item.userInfo.userNick }}) </span>
-                                    <span v-else>{{ item.userInfo.userNick }}</span>
-                                </div>
-                                <div class="msgTime">{{ chatFormatTimestamp(item.msgTime) }}</div>
-                            </div>
-                            <div class="chatDetail">
-                                <div class="msgContent">
-                                    <TextNode v-if="item.msgType === MESSAGE_TYPE.TEXT" :chatItem="item" />
-                                    <ImageNode v-else-if="item.msgType === MESSAGE_TYPE.IMAGE" :chatItem="item" />
-                                    <VideoNode v-else-if="item.msgType === MESSAGE_TYPE.VIDEO" :chatItem="item" />
-                                    <FileNode v-else-if="item.msgType === MESSAGE_TYPE.FILE" :chatItem="item" />
-                                    <VoiceNode v-else-if="item.msgType === MESSAGE_TYPE.VOICE" :chatItem="item" />
-                                    <CardNode v-else-if="item.msgType === MESSAGE_TYPE.CARD" :chatItem="item" />
-                                    <ArticleNode v-else-if="item.msgType === MESSAGE_TYPE.ARTICLE" :chatItem="item" />
-                                    <ForwardNode v-else-if="item.msgType === MESSAGE_TYPE.FORWARD" :chatItem="item" />
-                                    <QuoteNode v-else-if="item.msgType === MESSAGE_TYPE.QUOTE" :chatItem="item" />
-                                    <CallNode v-else-if="item.msgType === MESSAGE_TYPE.VOICECALL" :chatItem="item" />
-                                    <div v-else class="unsupported-message-type">
-                                        消息类型暂不支持预览 ({{ item.msgType }})
+              </ul>
+                <div class="historyList" >
+                    <div v-if="selected && selected.id" class="topInfo">
+                        <div>{{ historyList.length }}条与 <span style="color:#3988FF">{{searchText}}</span> 相关的聊天记录</div>
+                        <div @click="changeSession">进入聊天 <el-icon><ArrowRight /></el-icon></div>
+                    </div>
+                    <ul id="historyList">
+                        <li v-for="item in historyList" :key="item.ID">
+                            <CommonAvatar :url="item.userInfo.avatar" :name="`user-${item.userInfo.userId}`" />
+                            <div>
+                                <div class="titArea">
+                                    <div>
+                                        <span v-if="item.userInfo.markName && item.userInfo.markName != item.userInfo.userNick">{{ item.userInfo.markName }} ({{ item.userInfo.userNick }}) </span>
+                                        <span v-else>{{ item.userInfo.userNick }}</span>
                                     </div>
+                                    <div class="msgTime">{{ chatFormatTimestamp(item.msgTime) }}</div>
                                 </div>
-                                <div class="locate" @click="locate(item)">定位到聊天位置</div>
+                                <div class="chatDetail">
+                                    <div class="msgContent">
+                                        <TextNode v-if="item.msgType === MESSAGE_TYPE.TEXT" :chatItem="item" />
+                                        <ImageNode v-else-if="item.msgType === MESSAGE_TYPE.IMAGE" :chatItem="item" />
+                                        <VideoNode v-else-if="item.msgType === MESSAGE_TYPE.VIDEO" :chatItem="item" />
+                                        <FileNode v-else-if="item.msgType === MESSAGE_TYPE.FILE" :chatItem="item" />
+                                        <VoiceNode v-else-if="item.msgType === MESSAGE_TYPE.VOICE" :chatItem="item" />
+                                        <CardNode v-else-if="item.msgType === MESSAGE_TYPE.CARD" :chatItem="item" />
+                                        <ArticleNode v-else-if="item.msgType === MESSAGE_TYPE.ARTICLE" :chatItem="item" />
+                                        <ForwardNode v-else-if="item.msgType === MESSAGE_TYPE.FORWARD" :chatItem="item" />
+                                        <QuoteNode v-else-if="item.msgType === MESSAGE_TYPE.QUOTE" :chatItem="item" />
+                                        <CallNode v-else-if="item.msgType === MESSAGE_TYPE.VOICECALL" :chatItem="item" />
+                                        <div v-else class="unsupported-message-type">
+                                            消息类型暂不支持预览 ({{ item.msgType }})
+                                        </div>
+                                    </div>
+                                    <div class="locate" @click="locate(item)">定位到聊天位置</div>
+                                </div>
                             </div>
-                        </div>
-                    </li>
-                </ul>
+                        </li>
+                    </ul>
+                </div>
+            </template>
+             <!-- 无搜索结果 -->
+            <div class="noResult" v-show="!countList.length&&searchText" >
+                <div class="noResultText">暂无与 <span style="color:#3988FF">"{{searchText}}"</span> 相关的聊天记录</div>
             </div>
         </div>
     </div>
@@ -248,6 +254,19 @@ function locate(item){
             }
         }
         :deep{mark{color: #3988FF; background-color: transparent;}}
+    }
+}
+.noResult{
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    height: 100%;
+    flex: 1;
+    color: #7e7e7e;
+    font-size: 14px;
+    background-color: #f8f8f8;
+    .noResultText{
+        margin-top: 20px;
     }
 }
 </style>
