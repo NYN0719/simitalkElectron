@@ -725,6 +725,8 @@ export function getSearchWindow(initData){
   searchWindow =  new BrowserWindow({
     width: 800,
     height: 500,
+    minWidth: 800,
+    minHeight: 500,
     x: myWindow.getBounds().x +350,
     y: myWindow.getBounds().y +150,
     show: false,

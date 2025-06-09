@@ -7,6 +7,7 @@
                 placeholder="搜索"
                 ref="inputRef"
                 @keyup="search"
+                clearable
             >
                 <template #prefix>
                     <el-icon class="el-input__icon">
@@ -26,7 +27,7 @@
                 <li v-for="item in countList" :key="item.id" @click="searchDetailList(item)" :class="{ current: selected && item.id === selected.id }">
                     <CommonAvatar :url="item.avatar" :name="`${item.type}-${item.id}`" />
                     <div>
-                        <div style="font-size: 14px;">{{ item.markName || item.nickName }}</div>
+                        <div style="font-size: 15px;">{{ item.markName || item.nickName }}</div>
                         <div>{{ item.count }}条相关聊天记录</div>
                     </div>
                 </li>
@@ -206,19 +207,21 @@ function locate(item){
 .searchContainer {
     .top { 
         display: flex; align-items: center; justify-content: center; height: 80px;
-
-        .topSearch {width: 300px;}
+        background-color: #f7f7f7;
+        .topSearch {width: 500px;height: 38px;}
     }
 
     .bottom {
-        display: flex; margin-top: 10px; height: calc(100vh - 90px); overflow: hidden; border-top: 1px solid #f2f2f2;
+        display: flex; height: calc(100vh - 80px); overflow: hidden; border-top: 1px solid #e7e7e7;
+        box-sizing: border-box;
+        background-color: #f3f3f3;
     }
 
     .personList {
-        width: 200px; height: 100%; overflow-y: auto; display: flex; align-items: center; flex-direction: column; padding: 10px; border-right: 1px solid #f2f2f2;
-
+        width: 250px; height: 100%; overflow-y: auto; overflow-x: hidden; display: flex; align-items: center; flex-direction: column;  border-right: 1px solid #f2f2f2;
+        background-color: #fff;
         li {
-            width: 100%; display: flex; gap: 10px; padding: 5px; cursor: pointer;
+            width: 100%; display: flex; gap: 10px; padding: 10px; cursor: pointer;
             &.current {
                 background-color: #e0e0e0;
                 border-radius: 4px;
@@ -228,7 +231,7 @@ function locate(item){
             &>div>div:nth-child(2){color: #737373; font-size: 12px; margin-top: 5px;}
         }
 
-        img {width: 40px; height: 40px; border-radius: 5px;}
+        img {width: 36px; height: 36px; border-radius: 5px;margin-left: 10px;}
 
         & > span {white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 
@@ -244,13 +247,13 @@ function locate(item){
         ul{padding: 10px 20px;}
         li{
             display: flex; gap: 10px; margin-bottom: 15px;
-            &>img:nth-child(1){width: 40px; height: 40px; border-radius: 5px; flex-shrink: 0;}
+            &>img:nth-child(1){width: 36px; height: 36px; border-radius: 5px; flex-shrink: 0;}
             &>div:nth-child(2){flex-grow: 1; border-bottom: 1px solid #ccc; padding-bottom: 10px;}
             .titArea{display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; color: #7f7f7f;}
             .chatDetail{
                 display: flex;
                 &>div:nth-child(1){word-break: break-all; font-size: 15px; flex-grow: 1; }
-                .locate{color: #3988FF; cursor: pointer; font-size: 13px; width: 100px; flex-shrink: 0; text-align: right; visibility: hidden;}
+                .locate{color: #033d95; cursor: pointer; font-size: 12px; width: 100px; flex-shrink: 0; text-align: right; visibility: hidden;}
                 
             }
             &:hover{
@@ -267,7 +270,6 @@ function locate(item){
         flex: 1;
         color: #7e7e7e;
         font-size: 14px;
-        background-color: #f8f8f8;
         .noResultText{
             margin-top: 20px;
         }
@@ -277,7 +279,6 @@ function locate(item){
         justify-content: center; 
         align-items: center; 
         flex: 1;
-        background-color: #f8f8f8;
         .noSearchTextImg{
             width: 80px;
             height: 80px;
