@@ -44,8 +44,8 @@
           v-else-if="parsedData.quoteData?.messageType == 5"
           @click="handleQuoteFileClick(parsedData.quoteData)"
         >
-          <p>
-            <span v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" class="quoteUserName">
+          <p class="quoteUserName">
+            <span v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
               {{
                 chatItem.quotedMsgInfo?.userNick ||
                 parsedData.quoteData?.user.name

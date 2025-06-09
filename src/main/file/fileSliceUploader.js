@@ -245,6 +245,9 @@ export default class FileSliceUploader {
         updateFileToChatOrGroup({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: msgContentString, msgState: 1 })
         // notifyRenderer("renderChatPage", { targetID: thirdID });
         try {
+            if(!taskFileName||!uploadId){
+                return
+            }
             const result = await listChatFileMultipartUploadParts({ fileName: taskFileName, uploadId })
             console.log('reslut', result)
             if (result.resultCode == 200) {
