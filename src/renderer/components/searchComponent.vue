@@ -44,7 +44,7 @@
                             <span v-html="getColorText(group.groupName,group.highLight)"/>
                         </template>
                         <template v-else>
-                            <img :src="group.groupHeadUrl"/>
+                            <CommonAvatar :url="group.groupHeadUrl" :name="`group-${group.id}`" />
                             <div>
                                 <div>{{group.groupName}}</div>
                                 <div class="includeInfo">
@@ -265,8 +265,9 @@ function handleClickOutside(event) {
                 height: 40px;
                 border-radius: 5px;
             }
+            &>div{overflow: hidden;}
 
-            & > span {
+            & > span,&>div>div{
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
