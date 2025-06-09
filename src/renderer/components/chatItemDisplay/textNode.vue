@@ -1,6 +1,6 @@
 <template>
     <div class="display-container">
-        {{ chatItem.msgContent }}
+        <pre>{{ chatItem.msgContent }}</pre>
     </div>
 </template>
 
@@ -16,4 +16,7 @@ const props = defineProps({
 
 <style scoped>
 .display-container {line-height: 20px;}
+pre{
+    white-space: pre-wrap;
+}
 </style>

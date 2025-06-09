@@ -133,6 +133,11 @@ ipcRenderer.on('pushDataChat', (event, data) => {
     const chatStore = useChatStore();
     // if(!chatStore.chatListIsScrolledToBottom) return;
     // chatStore.pushDataChat({ ...data, isSelf: true })
+    console.log('pushDataChat', data)
+    if(data.isSelf) {
+        chatStore.getNowSessionLatestChatList();
+        return;
+    }
     chatStore.getChaList({ 
         thirdID: chatStore.nowSession.thirdID, 
         isFirst: false, 

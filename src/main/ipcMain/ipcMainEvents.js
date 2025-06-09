@@ -331,7 +331,6 @@ ipcMain.on("searchChatHistory",(e,text,source)=>searchChatHistory(text,source));
 ipcMain.on("searchChatDetails",(e,text,source)=>searchChatDetails(text,source));
 
 ipcMain.on('setUnreadNum', (e,total) => {
-  console.log('setUnreadNum')
   updateUnreadCount(total)
 })
 
