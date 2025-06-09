@@ -54,17 +54,18 @@ const reEdit = (withdrawText) => {
 const showCard = async (event, id, objInfo) => {
   const userInfo = await getUserInfo();
   if (userInfo.id == id) return;
+  const friendListObj = (await getState("fiendList")) || [];
+  const friend =
+    friendListObj
+      .flatMap((friend) => friend.data)
+      .find((item) => item.userId === id) || null;
+  objInfo.isFriend = friend?true:false;
   chatStore.setUserInfoCard({
     show: true,
     x: event.pageX,
     y: event.pageY,
     userInfo: objInfo,
   });
-  const friendListObj = (await getState("fiendList")) || [];
-  const friend =
-    friendListObj
-      .flatMap((friend) => friend.data)
-      .find((item) => item.userId === id) || null;
   let userUserInfoObj = await useAsyncData("userUserInfo", { userId: id });
   if (friend) {
     const userInfoCardObj = {
@@ -85,7 +86,8 @@ const showCard = async (event, id, objInfo) => {
       (item) => item.thirdID === userUserInfoObj.content.data.userId
     );
     if (sessionItem) {
-      sessionItem.sessionName =userInfoCardObj.userInfo.markName || userInfoCardObj.userInfo.userNick;
+      sessionItem.sessionName =
+        userInfoCardObj.userInfo.markName || userInfoCardObj.userInfo.userNick;
       updateSessionobj(sessionItem);
     }
     chatStore.setUserInfoCard(userInfoCardObj);
@@ -761,9 +763,10 @@ const updateChatItemSelected = (item) => {
   padding: 10px;
   line-height: 1.4;
 }
-img,video {
-    -webkit-user-drag: none;
-  }
+img,
+video {
+  -webkit-user-drag: none;
+}
 </style>
 <style lang="less" scoped>
 @keyframes flash {
