@@ -1,7 +1,7 @@
 import { app, dialog, ipcMain, shell } from 'electron'
 import path from 'path'
 import https from 'https'
-import {getSearchWindow, myWindow, searchWindow} from '../index'
+import {getSearchWindow, myWindow, searchWindow,updateUnreadCount} from '../index'
 import {
   updateSessionToTable,
   updateSessionToTable2,
@@ -329,6 +329,11 @@ ipcMain.on("showHistorySearchDetail", (e,data)=>{
 })
 ipcMain.on("searchChatHistory",(e,text,source)=>searchChatHistory(text,source));
 ipcMain.on("searchChatDetails",(e,text,source)=>searchChatDetails(text,source));
+
+ipcMain.on('setUnreadNum', (e,total) => {
+  console.log('setUnreadNum')
+  updateUnreadCount(total)
+})
 
 
 export {
