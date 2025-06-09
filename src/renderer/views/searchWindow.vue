@@ -25,7 +25,7 @@
                 <li v-for="item in countList" :key="item.id" @click="searchDetailList(item)" :class="{ current: selected && item.id === selected.id }">
                     <CommonAvatar :url="item.avatar" :name="`${item.type}-${item.id}`" />
                     <div>
-                        <div>{{ item.markName }}</div>
+                        <div>{{ item.markName || item.userNick }}</div>
                         <div>{{ item.count }}条相关聊天记录</div>
                     </div>
                 </li>

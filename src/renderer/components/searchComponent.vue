@@ -65,7 +65,7 @@
                 
                         <CommonAvatar :url="history.avatar" :name="`${history.type}-${history.id}`" />
                         <div>
-                            <div>{{history.markName}}</div>
+                            <div>{{history.markName || history.userNick}}</div>
                             <div class="includeInfo">{{history.count}}条相关聊天记录</div>
                         </div>
                     </dd>
