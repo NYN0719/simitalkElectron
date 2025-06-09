@@ -454,8 +454,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
    * @param chartType
    * @param locateMsgId 需要定位的信息ID
    */
-  async function changeNowSession({thirdID,chartType,sessionPic,sessionName,locateMsgId}){
-
+  async function changeNowSession({thirdID,chartType,sessionPic,sessionName,locateMsgId,isDeputyGroupMaster,isGroupMaster}){
     const existingSession = sessionList.value.some(session => session.thirdID === thirdID);
     const localData = await window.electron.ipcRenderer.invoke('getSessionByThirIdFromTable', { thirdID })
     let sessionItem = {};
@@ -464,6 +463,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
         ...localData[0],
         sessionTime: existingSession ? localData[0].sessionTime : Date.now(),
         unreadNum: 0,
+        isDeputyGroupMaster: isDeputyGroupMaster ?? localData[0].isDeputyGroupMaster,
+        isGroupMaster: isGroupMaster ?? localData[0].isGroupMaster
       };
     } else {
       sessionItem = {
@@ -471,12 +472,13 @@ export const useChatStore = defineStore('SimiTalk', () => {
         thirdType: chartType,
         sessionPic,
         sessionName,
-        // isTop: data.isTop,
         sessionContent: "",
         sessionTime: existingSession ? localData[0].sessionTime : Date.now(),
         unreadNum: 0,
         show: 0,
         disturbSetting: nowSession.value.disturbSetting,
+        isDeputyGroupMaster: isDeputyGroupMaster ?? false,
+        isGroupMaster: isGroupMaster ?? false
       };
     }
     window.electron.ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
@@ -493,11 +495,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
       sessionItem.sessionName = nowGroup.groupName;
     }
 
-    // sessionList.value.forEach((ele) => {
-    //   if (thirdID == ele.thirdID) {
-    //     ele.sessionName = sessionName;
-    //   }
-    // });
     updateSessionobj(sessionItem);
     await getChaList({ thirdID, isFirst: !locateMsgId, locateMsgId });
     setLastSelectedThirdID(thirdID);

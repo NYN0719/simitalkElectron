@@ -199,7 +199,9 @@ function locate(item){
             sessionPic: selected.value.avatar,
             sessionName: selected.value.name,
             locateMsgId: item.clientMsgID,
-            isFirst: true
+            isFirst: true,
+            isDeputyGroupMaster: item.userInfo?.isDeputyGroupMaster,
+            isGroupMaster: item.userInfo?.isGroupMaster
         }
     })
 }

@@ -319,6 +319,18 @@ ipcMain.on('trigger-paste',()=>{
 
 ipcMain.on("notifyMainWindow",(e,data)=>{
   if(!data.method) return;
+  if(data.method === "changeNowSession" && data.data) {
+    // 确保群成员身份信息被正确传递
+    const { isDeputyGroupMaster, isGroupMaster } = data.data;
+    if(isDeputyGroupMaster !== undefined || isGroupMaster !== undefined) {
+      // 更新会话表中的群成员身份信息
+      insertOrReplaceSessionToTable({
+        thirdID: data.data.thirdID,
+        isDeputyGroupMaster,
+        isGroupMaster
+      });
+    }
+  }
   notifyRenderer(data.method,data.data||{});
   if(data.focus){
     if(myWindow.isMinimized()) {
