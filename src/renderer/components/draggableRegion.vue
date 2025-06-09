@@ -484,9 +484,9 @@ onBeforeUnmount(() => {
       cursor: pointer;
       position: relative;
       .img-head {
-        width: 39px;
-        height: 39px;
-        border-radius: 13px;
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
       }
       .icon-nav {
         width: 32px;

@@ -231,13 +231,13 @@ function handleClickOutside(event) {
 
     .searchResults {
         position: absolute;
-        border: 1px solid #ccc;
+        border: 1px solid #e4e4e4;
         width: 100%;
         background: #FFF;
-        padding: 10px;
+        padding: 10px 0;
         box-sizing: border-box;
         border-radius: 5px;
-        box-shadow: 0 0 2px 2px rgb(0 0 0 / 10%);
+        box-shadow: 0 0 10px 2px rgb(0 0 0 / 10%);
         max-height: 80vh;
         overflow: auto;
         overscroll-behavior:contain;
@@ -249,7 +249,7 @@ function handleClickOutside(event) {
         dt {
             color: #7f7f7f;
             font-size: 13px;
-            padding: 5px 5px 5px 0;
+            padding: 5px 5px 5px 10px;
             border-bottom: 1px solid #f2f2f2;
         }
 
@@ -257,13 +257,15 @@ function handleClickOutside(event) {
             display: flex;
             align-items: center;
             gap: 10px;
-            margin: 10px 0;
             cursor: pointer;
-
+            padding: 10px;
+            &:hover{
+                background-color: #f2f2f2;
+            }
             img {
-                width: 40px;
-                height: 40px;
-                border-radius: 5px;
+                width: 36px;
+                height: 36px;
+                border-radius: 12px;
             }
             &>div{overflow: hidden;}
 
@@ -286,6 +288,8 @@ function handleClickOutside(event) {
             color: #5B6B92;
             font-size: 13px;
             cursor: pointer;
+            padding-left: 10px;
+            padding-top: 10px;
         }
 
         .noResult{color: #737373; font-size: 15px; text-align: center; }

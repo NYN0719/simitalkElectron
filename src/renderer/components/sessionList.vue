@@ -283,14 +283,14 @@ defineExpose({currentUnreadNum})
     box-sizing: border-box;
     padding: 10px 15px;
     .img-head {
-      width: 39px;
-      height: 39px;
+      width: 36px;
+      height: 36px;
       margin-right: 10px;
       position: relative;
       img {
         width: 100%;
         height: 100%;
-        border-radius: 13px;
+        border-radius: 12px;
       }
       .session-list-info-unread {
         position: absolute;
@@ -313,7 +313,7 @@ defineExpose({currentUnreadNum})
       align-items: flex-start;
       justify-content: space-between;
       width: calc(100% - 49px);
-      height: 39px;
+      height: 36px;
       .session-list-info {
         display: flex;
         align-items: center;
