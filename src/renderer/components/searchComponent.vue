@@ -202,7 +202,7 @@ function showHistorySearchDetail(history){
 
 function handleClickOutside(event) {
     const searchContain = document.querySelector('.searchContain');
-    if (searchContain && !searchContain.contains(event.target)) {
+    if (searchContain && !searchContain.contains(event.target) && !event.target.classList.contains('showMore')) {
         clearInput();
     }
 }
