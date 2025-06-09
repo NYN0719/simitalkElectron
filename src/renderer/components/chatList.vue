@@ -174,12 +174,12 @@ watch(() => chatStore.locateClientMsgId, (newVal, oldVal) => {
   if(newVal && newVal !== oldVal) {
     console.log("定位到消息ID:", newVal);
     nextTick(() => {
+      setTimeout(() => {
         document.getElementById(newVal).scrollIntoView({ block: 'center',inline: 'nearest' });  
         setTimeout(()=>{
           chatStore.locateClientMsgId = null; // 清除定位ID
         },1000)
-      // scroller.value.scrollToIndex(chatListObj.value.findIndex(item => item.clientMsgID === newVal));
-      
+      }, 100);
     });
   }
 });
