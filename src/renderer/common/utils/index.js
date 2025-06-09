@@ -327,11 +327,11 @@ export function searchAndHighlight(searchText,container,filters) {
   let node;
   while ((node = walker.nextNode())) {
     const textNodes = Array.from(node.childNodes).filter(child =>
-      child.nodeType === Node.TEXT_NODE && regex.test(child.nodeValue)
+      child.nodeType === Node.TEXT_NODE 
     );
     nodes.push(...textNodes);
   }
-
+  
   nodes.forEach(node => {
     const matches = node.nodeValue.match(regex);
     if (matches) {
