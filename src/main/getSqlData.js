@@ -279,7 +279,7 @@ async function modifyGroupItem(item, nowSession) {
           userId: item.senderID,
         })
           .then((res) => {
-            return res.resultCode === 200 ? res.content.data : null
+            return Number(res.resultCode) === 200 ? res.content.data : null
           })
           .catch(() => null);
         if (info) userInfoCache.set(item.senderID, info);

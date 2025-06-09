@@ -391,6 +391,20 @@ onBeforeUnmount(() => {
 const handlePaste = (event) => {
   event.preventDefault();
   const items = (event.clipboardData || window.clipboardData).items;
+  
+  // 检查是否有富文本内容
+  const hasHtml = event.clipboardData.getData('text/html');
+  const hasText = event.clipboardData.getData('text/plain');
+  
+  if (hasHtml) {
+    // 如果是 Word 内容，优先使用纯文本
+    if (hasText) {
+      insertTextAtCaret(hasText);
+      scrollToBottom();
+      return;
+    }
+  }
+
   for (let item of items) {
     // 检查是否为文件类型
     if (item.type.indexOf("application") !== -1) {

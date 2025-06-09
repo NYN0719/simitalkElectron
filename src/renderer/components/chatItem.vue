@@ -23,7 +23,7 @@ import ChatItemArticle from "./chatItems/chatItemArticle.vue";
 import ChatItemCall from "./chatItems/chatItemCall.vue";
 import ChatItemForward from "./chatItems/chatItemForward.vue";
 import ChatItemQuote from "./chatItems/chatItemQuote.vue";
-
+import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 const isShowTime = ref(false);
 const timeout = 2 * 60 * 1000;
 if (props.lastItemTime === false) {
@@ -79,6 +79,15 @@ const showCard = async (event, id, objInfo) => {
         ...friend,
       },
     };
+    //如果是好友，则更新会话列表备注名和头像等信息 并更新会话列表备注名和头像等信息
+    // 后续需支持socket可以实施更新
+    const sessionItem = chatStore.sessionList.find(
+      (item) => item.thirdID === userUserInfoObj.content.data.userId
+    );
+    if (sessionItem) {
+      sessionItem.sessionName =userInfoCardObj.userInfo.markName || sessionItem.sessionItem;
+      updateSessionobj(sessionItem);
+    }
     chatStore.setUserInfoCard(userInfoCardObj);
   } else {
     if (userUserInfoObj.resultCode === "200") {
@@ -203,20 +212,33 @@ const contentTextStyle = computed(() => {
   let borderRadius = "";
   let border = "";
   const chatItem = props.chatItem;
-  if ([MESSAGE_TYPE.CARD,MESSAGE_TYPE.ARTICLE,MESSAGE_TYPE.IMAGE,MESSAGE_TYPE.VIDEO,MESSAGE_TYPE.FORWARD].includes(chatItem.msgType)&&chatItem.msgBelong === 0) {
+  if (
+    [
+      MESSAGE_TYPE.CARD,
+      MESSAGE_TYPE.ARTICLE,
+      MESSAGE_TYPE.IMAGE,
+      MESSAGE_TYPE.VIDEO,
+      MESSAGE_TYPE.FORWARD,
+    ].includes(chatItem.msgType) &&
+    chatItem.msgBelong === 0
+  ) {
     background = "#fff";
-  } 
-   
+  }
+
   if (chatItem.msgType == MESSAGE_TYPE.QUOTE) {
     background = "transparent";
   }
   if (chatItem.msgBelong == 1 && nowSession.value.thirdType === 0) {
     marginTop = "6px";
   }
-  if ([MESSAGE_TYPE.QUOTE,MESSAGE_TYPE.VIDEO,MESSAGE_TYPE.IMAGE].includes(chatItem.msgType)) {
+  if (
+    [MESSAGE_TYPE.QUOTE, MESSAGE_TYPE.VIDEO, MESSAGE_TYPE.IMAGE].includes(
+      chatItem.msgType
+    )
+  ) {
     padding = "0";
     borderRadius = "5px";
-    if([MESSAGE_TYPE.VIDEO,MESSAGE_TYPE.IMAGE].includes(chatItem.msgType)){
+    if ([MESSAGE_TYPE.VIDEO, MESSAGE_TYPE.IMAGE].includes(chatItem.msgType)) {
       border = "0.5px solid #e7e7e7e";
     }
   }
@@ -266,10 +288,13 @@ const updateChatItemSelected = (item) => {
 };
 </script>
 <template>
-  <div class="chat-item-box" 
-    v-if="chatItem" 
+  <div
+    class="chat-item-box"
+    v-if="chatItem"
     :id="chatItem.clientMsgID"
-    :class="{ 'flash-highlight': chatItem.clientMsgID === chatStore.locateClientMsgId }"
+    :class="{
+      'flash-highlight': chatItem.clientMsgID === chatStore.locateClientMsgId,
+    }"
   >
     <p
       class="chat-item-time"
@@ -736,16 +761,27 @@ const updateChatItemSelected = (item) => {
   padding: 10px;
   line-height: 1.4;
 }
-:deep{
-    img,video{-webkit-user-drag: none;}
+:deep {
+  img,
+  video {
+    -webkit-user-drag: none;
+  }
 }
 </style>
 <style lang="less" scoped>
 @keyframes flash {
-  0% { background-color: transparent; }
-  25% { background-color: rgba(64, 158, 255, 0.2); }
-  75% { background-color: rgba(64, 158, 255, 0.2); }
-  100% { background-color: transparent; }
+  0% {
+    background-color: transparent;
+  }
+  25% {
+    background-color: rgba(64, 158, 255, 0.2);
+  }
+  75% {
+    background-color: rgba(64, 158, 255, 0.2);
+  }
+  100% {
+    background-color: transparent;
+  }
 }
 
 .flash-highlight {
