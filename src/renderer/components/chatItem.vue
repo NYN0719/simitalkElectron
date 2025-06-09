@@ -85,7 +85,7 @@ const showCard = async (event, id, objInfo) => {
       (item) => item.thirdID === userUserInfoObj.content.data.userId
     );
     if (sessionItem) {
-      sessionItem.sessionName =userInfoCardObj.userInfo.markName || sessionItem.sessionItem;
+      sessionItem.sessionName =userInfoCardObj.userInfo.markName || userInfoCardObj.userInfo.userNick;
       updateSessionobj(sessionItem);
     }
     chatStore.setUserInfoCard(userInfoCardObj);
