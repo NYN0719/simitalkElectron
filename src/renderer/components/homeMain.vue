@@ -786,7 +786,7 @@ watch(() => chatStore.userInfoCard, (newVal) => {
   }
 }, { deep: true });
 
-watch(()=> nowSession,(newVal,oldVal)=>{
+watch(nowSession,(newVal,oldVal)=>{
   if(newVal && newVal.thirdType === 1 && newVal.thirdID !== oldVal.thirdID){
     // 切换群聊时，重新获取群组信息
     sessionGG(newVal);
@@ -799,7 +799,7 @@ watch(()=> nowSession,(newVal,oldVal)=>{
       <div :style="{padding: `${15}px`,width:'100%',boxSizing:'border-box',position:'sticky',top:'0',background:'#fff',zIndex:'1'}">
         <searchComponent />
       </div>
-      <sessionList @getList="sessionGG(nowSession)" @getUserOrGroupInfo = "getUserOrGroupInfo" ref="sessionListRef"/>
+      <sessionList @getUserOrGroupInfo = "getUserOrGroupInfo" ref="sessionListRef"/>
     </div>
     <div
       class="drag-bar"
