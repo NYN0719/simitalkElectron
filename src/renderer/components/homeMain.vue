@@ -805,7 +805,7 @@ const handleSidebarMouseEnter = () => {
   <div class="homemain" >
     <div class="sidebar" :style="{ width: `${sidebarWidth}px` }">
       <div :style="{padding: `${15}px`,width:'100%',boxSizing:'border-box',position:'sticky',top:'0',background:'#fff',zIndex:'1'}">
-        <searchComponent />
+        <searchComponent @closeSearch="handleSidebarMouseEnter" />
       </div>
       <sessionList @getUserOrGroupInfo = "getUserOrGroupInfo" ref="sessionListRef"/>
     </div>
@@ -820,6 +820,7 @@ const handleSidebarMouseEnter = () => {
       :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }"
       @click="clearUnderNum"
       @mouseenter="handleSidebarMouseEnter"
+      @focus="handleSidebarMouseEnter"
     >
       <div class="nochat" v-if="!nowSession.ID"></div>
       <div class="main-box" v-else>
