@@ -214,7 +214,7 @@ async function notifyRendererSession() {
     // 更新未读消息总数
     // 过滤掉disturbSetting为'1'的会话项
     const tableSessionArr = await getSessionAllFromTable()
-    const filteredSessionArr = tableSessionArr.filter(session => session.disturbSetting !== '1')
+    const filteredSessionArr = tableSessionArr.filter(session => session.disturbSetting != '1')
     const totalUnread = filteredSessionArr.reduce((sum, session) => sum + (session.unreadNum || 0), 0)
     updateUnreadCount(totalUnread)
   } catch (error) {
