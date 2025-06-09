@@ -520,7 +520,7 @@ const sendContent = async (nowSession) => {
         },
       };
       await sendMessage(sendData);
-      eventBus.emit("scrollToBottom");
+      // eventBus.emit("scrollToBottom");
     }
   }
 
@@ -650,7 +650,7 @@ const handleKeyDown = (event) => {
   }
 
   if (event.key === "Enter") {
-    eventBus.emit("scrollToBottom");
+    // eventBus.emit("scrollToBottom");
     if(!isPinYin){
       // 阻止默认行为
       event.preventDefault();

@@ -124,6 +124,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
         locateMsgId: data.locateMsgId,
         beforeOrAfter:data.beforeOrAfter
       };
+      
       if (data.watchOnline) {
         params.pageSize = chatList.value.length;
       }
@@ -169,6 +170,42 @@ export const useChatStore = defineStore('SimiTalk', () => {
       }
       return list;
     }
+  }
+
+  async function getNowSessionLatestChatList(data) {
+    const { thirdID, thirdType } = nowSession.value;
+    const msgTime = Date.now();
+
+    const params = {
+      thirdID,
+      netChange: false,
+      msgTime,
+      pageSize: 20,
+      beforeOrAfter: "before"
+    };
+
+    try {
+      await getHistoryChat({ msgTime, thirdID, thirdType });
+    } catch (error) {
+      console.log('getChaList', error);
+    }
+    // chatList.value = [];
+
+    let list = [];
+    if (thirdType === 0) {
+      list = await getChat(params);
+    } else if (thirdType === 1) {
+      list = await getGroupChat(params);
+    }
+
+    if (list && list.length) {
+      let merged = [];
+      merged = [...chatList.value, ...list];
+      const unique = Array.from(new Map(merged.map(item => [item.clientMsgID, item])).values());
+      chatList.value = unique;
+      eventBus.emit("scrollToBottom");
+    }
+
   }
 
   function clearChatList(data) {
@@ -549,5 +586,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
     setMultiSelectMessages,
     setForwardMsgType,
     changeNowSession,
+    getNowSessionLatestChatList
   };
 });
