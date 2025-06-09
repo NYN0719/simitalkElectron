@@ -1389,8 +1389,8 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
       align-items: center;
       justify-content: flex-start;
       .user-avatar {
-        width: 39px;
-        height: 39px;
+        width: 36px;
+        height: 36px;
         border-radius: 12px;
       }
       .user-nick {

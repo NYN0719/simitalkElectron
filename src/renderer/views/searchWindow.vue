@@ -231,9 +231,12 @@ function locate(item){
             &>div{overflow: hidden;}
             &>div>div:nth-child(1){white-space: nowrap; overflow-x: hidden; text-overflow: ellipsis; line-height: normal;}
             &>div>div:nth-child(2){color: #737373; font-size: 12px; margin-top: 5px;}
+            &:hover{
+                background-color: #f2f2f2;
+            }
         }
 
-        img {width: 36px; height: 36px; border-radius: 5px;margin-left: 10px;}
+        img {width: 36px; height: 36px; border-radius: 12px;margin-left: 10px;}
 
         & > span {white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 
