@@ -63,12 +63,14 @@ export const useChatStore = defineStore('SimiTalk', () => {
   const multiSelectMessages = ref([]); // 多选列表
   // Getters
   const unreadNumber = computed(() => {
-    return sessionList.value.reduce((acc, cur) => {
+    const total = sessionList.value.reduce((acc, cur) => {
       if (cur.disturbSetting != 1 && cur.sessionPic) {
         return acc + cur.unreadNum;
       }
       return acc;
     }, 0);
+    ipcRenderer.send("setUnreadNum", total);
+    return total;
   });
 
   // Actions
