@@ -99,7 +99,7 @@ const showMore = ref({friend:false,group:false});
 
 const { ipcRenderer } = window.electron
 const chatStore = useChatStore();
-
+const emit = defineEmits(['closeSearch']);
 onMounted(() => {
 
     ipcRenderer.on("search-result-friends",(event,data)=>{
@@ -157,6 +157,7 @@ function clearInput(e) {
     groupList.value = [];
     chatHistoryList.value = [];
     showMore.value = {friend:false,group:false};
+    emit('closeSearch');
 }
 
 function getColorText(text,highLight) {
