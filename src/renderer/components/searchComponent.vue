@@ -20,7 +20,7 @@
                     </el-icon>
                 </template>
             </el-input>
-            <div class="searchResults" v-if="resultVisible">
+            <div class="searchResults" v-if="resultVisible" @mouseenter="handleSearchResultsMouseEnter" @mouseleave="handleSearchResultsMouseLeave">
                 <template v-if="friendList.length > 0 || groupList.length > 0 || chatHistoryList.length > 0">
                 <dl v-if="friendList.length > 0">
                     <dt>联系人</dt>
@@ -206,7 +206,20 @@ function handleClickOutside(event) {
         clearInput();
     }
 }
-
+// 搜索结果鼠标移入 sidebar
+function handleSearchResultsMouseEnter(){
+    const sidebar = document.querySelector('.sidebar');
+    if(sidebar){
+        sidebar.style.overflow = 'hidden';
+    }
+}
+// 搜索结果鼠标移出 恢复sessionList滚动
+function handleSearchResultsMouseLeave(){
+    const sidebar = document.querySelector('.sidebar');
+    if(sidebar){
+        sidebar.style.overflow = 'auto';
+    }
+}
 </script>
 
 <style scoped lang="less">

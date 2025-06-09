@@ -27,7 +27,7 @@
                 <li v-for="item in countList" :key="item.id" @click="searchDetailList(item)" :class="{ current: selected && item.id === selected.id }">
                     <CommonAvatar :url="item.avatar" :name="`${item.type}-${item.id}`" />
                     <div>
-                        <div style="font-size: 15px;">{{ item.markName || item.nickName }}</div>
+                        <div>{{ item.markName || item.nickName }}</div>
                         <div>{{ item.count }}条相关聊天记录</div>
                     </div>
                 </li>
@@ -252,14 +252,23 @@ function locate(item){
         ul{padding: 10px 20px;}
         li{
             display: flex; gap: 10px; margin-bottom: 15px;
-            &>img:nth-child(1){width: 36px; height: 36px; border-radius: 5px; flex-shrink: 0;}
+            &>img:nth-child(1){width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0;}
             &>div:nth-child(2){flex-grow: 1; border-bottom: 1px solid #ccc; padding-bottom: 10px;}
             .titArea{display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; color: #7f7f7f;}
             .chatDetail{
                 display: flex;
                 &>div:nth-child(1){word-break: break-all; font-size: 15px; flex-grow: 1; }
-                .locate{color: #033d95; cursor: pointer; font-size: 12px; width: 100px; flex-shrink: 0; text-align: right; visibility: hidden;}
-                
+                .locate{color: #033d95; cursor: pointer; font-size: 12px; flex-shrink: 0; text-align: right; 
+                    margin-top: 2px;
+                    line-height: 20px;
+                    height: 20px;
+                    width: auto;
+                    padding: 0 5px;
+                    border-radius: 2px;
+                &:hover{
+                    background-color: #dfdfdf;
+                 }
+                }
             }
             &:hover{
                 .locate{visibility: visible;}
