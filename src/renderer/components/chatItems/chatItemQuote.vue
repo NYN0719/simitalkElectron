@@ -413,7 +413,7 @@ const handleVideoErrorQute = async (event, msgItem) => {
   if (msgItem.videoImageLocalUrl) {
     try {
       const result = await window.api.checkFileExists(
-        msgItem.videoImageLocalUrl || msgItem.videoImageUrl
+        msgItem.videoImageLocalUrl 
       );
       console.log("检查文件结果:", result);
       if (!result.exists) {

@@ -229,12 +229,12 @@ const handleFileClick = async () => {
     }
     // 打开文件
     const data = await window.api.checkFileExists(
-      props.chatItem.localUrl || props.chatItem.fileURL
+      props.chatItem.localUrl 
     );
     if (data.exists) {
       window.electron.ipcRenderer.send(
         "open-file",
-        props.chatItem.localUrl || props.chatItem.fileURL
+        props.chatItem.localUrl 
       );
     } else {
       ElMessage({
@@ -377,7 +377,7 @@ const pauseFileSync = (item) => {
 const multiSelectCheckFileExists = async () => {
   if (Number(props.chatItem.fileState) === 1) {
     const data = await window.api.checkFileExists(
-      props.chatItem.localUrl || props.chatItem.fileURL
+      props.chatItem.localUrl
     );
     if (!data.exists) {
       props.chatItem.fileState = 0;
