@@ -34,7 +34,7 @@
               </ul>
                 <div class="historyList" >
                     <div v-if="selected && selected.id" class="topInfo">
-                        <div>{{ historyList.length }}条与 <span style="color:#3988FF">{{searchText}}</span> 相关的聊天记录</div>
+                        <div>{{ historyList.length }}条与 <span :title="searchText" style="color:#3988FF;white-space: nowrap;text-overflow: ellipsis; max-width: 250px; overflow: hidden;">{{searchText}}</span> 相关的聊天记录</div>
                         <div class="changeSession" @click="changeSession">进入聊天 <el-icon><ArrowRight /></el-icon></div>
                     </div>
                     <ul id="historyList">
@@ -73,7 +73,7 @@
             </template>
              <!-- 无搜索结果 -->
             <div class="noResult" v-if="!countList.length&&searchText" >
-                <div class="noResultText">暂无与 <span style="color:#3988FF">"{{searchText}}"</span> 相关的聊天记录</div>
+                <div class="noResultText">暂无与 <span style="color:#3988FF;">"{{searchText}}"</span> 相关的聊天记录</div>
             </div>
             <!-- 无搜索内容 -->
             <div v-if="!searchText" class="noSearchText">
@@ -294,8 +294,15 @@ function locate(item){
         flex: 1;
         color: #7e7e7e;
         font-size: 14px;
+        
         .noResultText{
             margin-top: 20px;
+            span{
+                display: inline-block;            
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 300px;
+            }
         }
     }
     .noSearchText{
