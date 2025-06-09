@@ -370,8 +370,8 @@ export const getGroupChat = async (
       }
     }
   });
-
   // 查询用户信息结束
+
   if (netChange) {
     // 将 groupInfo 的forEach 修改为for
     for (let i = 0; i < groupInfo.length; i++) {
@@ -408,7 +408,19 @@ export const getGroupChat = async (
         });
       }
       await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 });
+
+      const groupUserTableInfo = await getGroupUserByGroupIdAndUserIdFromTable(
+        item.senderID,
+        groupID
+      );
+      if (groupUserTableInfo && groupUserTableInfo.length > 0) {
+        item.userHeadUrl = groupUserTableInfo[0].userHeadUrl;
+        item.userNick = groupUserTableInfo[0].userNick;
+        item.userMarkName = groupUserTableInfo[0].userMarkName;
+      }
     }
+
+    
 
     return groupInfo;
   }
