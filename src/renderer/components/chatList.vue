@@ -185,8 +185,11 @@ watch(() => chatStore.locateClientMsgId, (newVal, oldVal) => {
 });
 
 function scrollerItemResize(){
+  console.log("scrollerItemResize",chatStore.locateClientMsgId);
     if(chatStore.locateClientMsgId){
+      setTimeout(() => {
         document.getElementById(chatStore.locateClientMsgId).scrollIntoView({ block: 'center',inline: 'nearest' });
+      },10)
     }
 }
 
