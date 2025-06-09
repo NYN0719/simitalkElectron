@@ -790,6 +790,8 @@ watch(nowSession,(newVal,oldVal)=>{
   if(newVal && newVal.thirdType === 1 && newVal.thirdID !== oldVal.thirdID){
     // 切换群聊时，重新获取群组信息
     sessionGG(newVal);
+  }else{
+    groupDetail.value.groupType = true;
   }
 })
 
