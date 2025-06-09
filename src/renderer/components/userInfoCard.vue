@@ -440,7 +440,8 @@ const handleInputBlur = (event) => {
     width: 280px;
     background-color: #fff;
     border-radius: 10px;
-    border: 1px solid #c8c8c8;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
     /* padding-bottom: 28px; */
 
     position: absolute;
