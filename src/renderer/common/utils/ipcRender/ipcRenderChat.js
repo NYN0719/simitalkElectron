@@ -131,13 +131,14 @@ ipcRenderer.on('clearDataChat', async (event, data) => {
 //添加聊天室消息
 ipcRenderer.on('pushDataChat', (event, data) => {
     const chatStore = useChatStore();
-    // if(!chatStore.chatListIsScrolledToBottom) return;
+    
     // chatStore.pushDataChat({ ...data, isSelf: true })
-    console.log('pushDataChat', data)
+    // console.log('pushDataChat', data)
     if(data.isSelf) {
         chatStore.getNowSessionLatestChatList();
         return;
     }
+    if(!chatStore.chatListIsScrolledToBottom) return;
     chatStore.getChaList({ 
         thirdID: chatStore.nowSession.thirdID, 
         isFirst: false, 

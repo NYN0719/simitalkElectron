@@ -143,10 +143,12 @@ onMounted(() => {
 watch(historyList, (newVal, oldVal) => {
     if(newVal.length){
         nextTick(() => {
-            searchAndHighlight(searchText.value,document.getElementById("historyList"),(node)=>{
-                return node.classList.contains("msgTime")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
-                // return NodeFilter.FILTER_ACCEPT;
-            });
+            setTimeout(() => {
+                searchAndHighlight(searchText.value,document.getElementById("historyList"),(node)=>{
+                    return node.classList.contains("msgTime")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
+                });
+            }, 100);
+            
         })
     }
 })
