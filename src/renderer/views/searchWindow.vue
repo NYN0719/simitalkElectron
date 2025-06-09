@@ -265,6 +265,7 @@ function locate(item){
                     width: auto;
                     padding: 0 5px;
                     border-radius: 2px;
+                    visibility: hidden;
                 &:hover{
                     background-color: #dfdfdf;
                  }
