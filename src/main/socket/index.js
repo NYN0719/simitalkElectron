@@ -330,6 +330,11 @@ function Offline() {
 		value.cancelOrPause()
 	});
 	fileSliceDownloaderMap.clear();
+	// 下线时关闭socket
+	if(ws){
+		ws.close();
+		ws = null;
+	}
 }
 
 //处理返回message
