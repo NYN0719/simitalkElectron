@@ -792,6 +792,14 @@ watch(nowSession,(newVal,oldVal)=>{
     sessionGG(newVal);
   }
 })
+
+const handleSidebarMouseEnter = () => {
+  const sidebar = document.querySelector('.sidebar');
+  if(sidebar){
+    sidebar.style.overflow = 'auto';
+  }
+}
+
 </script>
 <template>
   <div class="homemain" >
@@ -811,6 +819,7 @@ watch(nowSession,(newVal,oldVal)=>{
       class="main"
       :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }"
       @click="clearUnderNum"
+      @mouseenter="handleSidebarMouseEnter"
     >
       <div class="nochat" v-if="!nowSession.ID"></div>
       <div class="main-box" v-else>
