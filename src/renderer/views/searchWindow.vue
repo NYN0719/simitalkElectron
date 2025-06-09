@@ -35,7 +35,7 @@
                 <div class="historyList" >
                     <div v-if="selected && selected.id" class="topInfo">
                         <div>{{ historyList.length }}条与 <span style="color:#3988FF">{{searchText}}</span> 相关的聊天记录</div>
-                        <div @click="changeSession">进入聊天 <el-icon><ArrowRight /></el-icon></div>
+                        <div class="changeSession" @click="changeSession">进入聊天 <el-icon><ArrowRight /></el-icon></div>
                     </div>
                     <ul id="historyList">
                         <li v-for="item in historyList" :key="item.ID">
@@ -217,6 +217,15 @@ function locate(item){
         display: flex; height: calc(100vh - 80px); overflow: hidden; border-top: 1px solid #e7e7e7;
         box-sizing: border-box;
         background-color: #f3f3f3;
+        .changeSession{
+            height: 30px;
+            line-height: 30px;
+            padding: 0 4px;
+            border-radius: 2px;
+            &:hover{
+                background-color: #dfdfdf;
+            }
+        }
     }
 
     .personList {
