@@ -19,6 +19,7 @@ import {
 import { getDataFromTable } from "./utils/index";
 import { useAsyncData } from "./http/index";
 import FileDownloader from '../main/file/fileDown'
+import {getGroupUserByGroupIdAndUserIdFromTable} from "./SQLite/groupUserManager";
 // 计算一个文字等于两个字符
 const calculateEffectiveLength = (str) => {
   str = str ? str : "";
@@ -414,9 +415,8 @@ export const getGroupChat = async (
         groupID
       );
       if (groupUserTableInfo && groupUserTableInfo.length > 0) {
-        item.userHeadUrl = groupUserTableInfo[0].userHeadUrl;
-        item.userNick = groupUserTableInfo[0].userNick;
-        item.userMarkName = groupUserTableInfo[0].userMarkName;
+        item.isDeputyGroupMaster = groupUserTableInfo[0].isDeputyGroupMaster;
+        item.isGroupMaster = groupUserTableInfo[0].isGroupMaster;
       }
     }
 
@@ -470,6 +470,15 @@ export const getGroupChat = async (
       }
        */
       await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 });
+
+      const groupUserTableInfo = await getGroupUserByGroupIdAndUserIdFromTable(
+        item.senderID,
+        groupID
+      );
+      if (groupUserTableInfo && groupUserTableInfo.length > 0) {
+        item.isDeputyGroupMaster = groupUserTableInfo[0].isDeputyGroupMaster;
+        item.isGroupMaster = groupUserTableInfo[0].isGroupMaster;
+      }
     }
   }
   return groupInfo;
