@@ -27,6 +27,7 @@ import useQuote from "@/hook/useQuote.js";
 import useFile from "@/hook/useFile";
 import eventBus from "@/common/utils/eventBus";
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
+import CommonAvatarImage from "./commonAvatarImage.vue";
 
 const { saveImageByBase64, screenshots } = window.api;
 const { ipcRenderer } = window.electron;
@@ -1182,7 +1183,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
     >
       <div>
         <div class="user-info">
-          <img :src="nowSession.sessionPic" alt="" class="user-avatar" />
+          <CommonAvatarImage :url="nowSession.sessionPic" :name="nowSession.thirdType==1?`group-${nowSession.thirdID}`:`user-${nowSession.thirdID}`" alt="" class="user-avatar" />
           <p class="user-nick">{{ nowSession.sessionName }}</p>
         </div>
         <ul class="file-list">
