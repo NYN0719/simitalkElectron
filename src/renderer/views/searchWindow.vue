@@ -26,7 +26,7 @@
                 <li v-for="item in countList" :key="item.id" @click="searchDetailList(item)" :class="{ current: selected && item.id === selected.id }">
                     <CommonAvatar :url="item.avatar" :name="`${item.type}-${item.id}`" />
                     <div>
-                        <div>{{ item.markName || item.nickName }}</div>
+                        <div style="font-size: 14px;">{{ item.markName || item.nickName }}</div>
                         <div>{{ item.count }}条相关聊天记录</div>
                     </div>
                 </li>
@@ -71,8 +71,12 @@
                 </div>
             </template>
              <!-- 无搜索结果 -->
-            <div class="noResult" v-show="!countList.length&&searchText" >
+            <div class="noResult" v-if="!countList.length&&searchText" >
                 <div class="noResultText">暂无与 <span style="color:#3988FF">"{{searchText}}"</span> 相关的聊天记录</div>
+            </div>
+            <!-- 无搜索内容 -->
+            <div v-if="!searchText" class="noSearchText">
+                <div class="noSearchTextImg"></div>
             </div>
         </div>
     </div>
@@ -233,11 +237,11 @@ function locate(item){
     .historyList{
         background: #f3f3f3;  width: calc(100% - 200px); padding: 0 0 10px; overflow-x: hidden; overflow-y: auto; user-select: text;
         .topInfo{
-            display: flex; justify-content: space-between; align-items: center; color: #737373; font-size: 14px; padding: 20px; position: sticky; top: 0; background: #f3f3f3; z-index: 1;
+            display: flex; justify-content: space-between; align-items: center; color: #737373; font-size: 14px; padding: 20px 16px 20px 20px; position: sticky; top: 0; background: #f3f3f3; z-index: 1;
             div{display: flex; align-items: center;}
             div:nth-child(2){cursor: pointer;}
         }
-        ul{padding: 10px;}
+        ul{padding: 10px 20px;}
         li{
             display: flex; gap: 10px; margin-bottom: 15px;
             &>img:nth-child(1){width: 40px; height: 40px; border-radius: 5px; flex-shrink: 0;}
@@ -255,18 +259,31 @@ function locate(item){
         }
         :deep{mark{color: #3988FF; background-color: transparent;}}
     }
-}
-.noResult{
-    display: flex; 
-    justify-content: center; 
-    align-items: center; 
-    height: 100%;
-    flex: 1;
-    color: #7e7e7e;
-    font-size: 14px;
-    background-color: #f8f8f8;
-    .noResultText{
-        margin-top: 20px;
+    .noResult{
+        display: flex; 
+        justify-content: center; 
+        align-items: center; 
+        height: 100%;
+        flex: 1;
+        color: #7e7e7e;
+        font-size: 14px;
+        background-color: #f8f8f8;
+        .noResultText{
+            margin-top: 20px;
+        }
+    }
+    .noSearchText{
+        display: flex; 
+        justify-content: center; 
+        align-items: center; 
+        flex: 1;
+        background-color: #f8f8f8;
+        .noSearchTextImg{
+            width: 80px;
+            height: 80px;
+            background: url(../assets/images/logo2.png) no-repeat;
+            background-size: 100%;
+        }
     }
 }
 </style>
