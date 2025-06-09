@@ -385,7 +385,7 @@ const handleInputBlur = (event) => {
           <p>博客</p>
         </li> -->
         </ul>
-        <p class="add-friend-btn" v-else @click="sendFriendFun">添加好友</p>
+        <p class="add-friend-btn" v-if="!userInfoCardObj.userInfo.isFriend" @click="sendFriendFun">添加好友</p>
       </div>
 
 
