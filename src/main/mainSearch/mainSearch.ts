@@ -117,7 +117,7 @@ async function searchGroupUsers(searchText: string, groupIds: number[]) {
                     break;
                 }
                 //拼音匹配
-                pinYin = pinyin(user.userMarkName, {toneType: 'none', type: 'array',nonZh: 'removed'});
+                pinYin = pinyin(user.userMarkName, {toneType: 'none', type: 'array'});
                 if (pinYin) {
                     const highLight = matchPinYin(searchText, pinYin);
                     if (highLight) {
@@ -137,7 +137,7 @@ async function searchGroupUsers(searchText: string, groupIds: number[]) {
                 break;
             }
             //拼音匹配
-            pinYin = pinyin(user.userNick, {toneType: 'none', type: 'array',nonZh: 'removed'});
+            pinYin = pinyin(user.userNick, {toneType: 'none', type: 'array'});
             if (pinYin) {
                 const highLight = matchPinYin(searchText, pinYin);
                 if (highLight) {

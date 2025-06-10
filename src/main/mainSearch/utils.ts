@@ -11,8 +11,8 @@ export async function initFriendList() {
     const stateList = await store.get('fiendList');
     cache.friendList = stateList.reduce((p, c, index) => {
         c.data.forEach(item => {
-            if (item.userNick) item.userNickPinYin = pinyin(item.userNick, {toneType: 'none', type: 'array', nonZh: 'removed'});
-            if (item.markName) item.markNamePinYin = pinyin(item.markName, {toneType: 'none', type: 'array', nonZh: 'removed'});
+            if (item.userNick) item.userNickPinYin = pinyin(item.userNick, {toneType: 'none', type: 'array'});
+            if (item.markName) item.markNamePinYin = pinyin(item.markName, {toneType: 'none', type: 'array'});
         })
         return p.concat(c.data);
     }, [])
@@ -24,7 +24,7 @@ export async function initGroupList() {
     const stateList = await store.get('groupList');
     cache.groupList = stateList.reduce((p, c, index) => {
         c.data.forEach(item => {
-            item.pinYin = pinyin(item.groupName, {toneType: 'none', type: 'array', nonZh: 'removed'});
+            item.pinYin = pinyin(item.groupName, {toneType: 'none', type: 'array'});
         })
         return p.concat(c.data);
     }, [])
