@@ -14,7 +14,7 @@
     @click="handleVideoClick"
   >
     <img
-      v-if="videoCoverImage"
+      v-if="videoCoverImage&&videoImageExists"
       ref="imgRef"
       @error="() => handleQuoteVideoImageError(chatItem.videoImageLocalUrl)"
       @load="onImgLoad"
@@ -313,7 +313,7 @@ watch(
 const videoCoverImage = computed(() => {
   return props.chatItem.videoImageLocalUrl
     ? `file://${props.chatItem.videoImageLocalUrl}`
-    : props.chatItem.videoImageUrl;
+    : '';
 });
 onMounted(async () => {
   setVideoImageItemWidthAndHeight();

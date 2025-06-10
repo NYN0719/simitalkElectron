@@ -15,7 +15,7 @@
     }"
   >
     <img
-      v-if="videoCoverImage"
+      v-if="videoCoverImage&&videoImageExists"
       :src="videoCoverImage"
       ref="imgRef"
       alt=""
@@ -172,7 +172,7 @@ function onImgLoad() {
 const videoCoverImage = computed(() => {
   return props.msg.videoImageLocalUrl
     ? `file://${props.msg.videoImageLocalUrl}`
-    : props.msg.videoImageUrl;
+    : '';
 });
 const videoImageExists = ref(false);
 const isVideoDownload = ref(false);
