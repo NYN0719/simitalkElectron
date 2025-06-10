@@ -140,6 +140,10 @@ const videoItemWidth = ref(110);
 const videoItemHeight = ref(100);
 
 function onImgLoad() {
+  if (hasVideoImageWidthAndHeight.value) {
+    return;
+  }
+  
   const img = imgRef.value;
   if (img && img.naturalWidth && img.naturalHeight) {
     const ratio = img.naturalWidth / img.naturalHeight;
@@ -151,6 +155,23 @@ function onImgLoad() {
     }
     videoItemWidth.value = width;
     videoItemHeight.value = height;
+  }
+}
+const hasVideoImageWidthAndHeight = ref(false);
+const setVideoImageItemWidthAndHeight = () => {
+  hasVideoImageWidthAndHeight.value = false
+  const { videoImageHeight, videoImageWidth } = props.chatItem;
+  if (videoImageHeight && videoImageWidth) {
+    const ratio = videoImageWidth / videoImageHeight;
+    let width = maxH * ratio;
+    let height = maxH;
+    if (width > maxW) {
+      width = maxW;
+      height = maxW / ratio;
+    }
+    videoItemWidth.value = width;
+    videoItemHeight.value = height;
+    hasVideoImageWidthAndHeight.value = true;
   }
 }
 
@@ -295,12 +316,8 @@ const videoCoverImage = computed(() => {
     : props.chatItem.videoImageUrl;
 });
 onMounted(async () => {
-  const videoImageLocalUrl = props.chatItem.videoImageLocalUrl;
+  setVideoImageItemWidthAndHeight();
   try {
-    if(videoImageLocalUrl){
-      const result = await window.api.checkFileExists(videoImageLocalUrl);
-      videoImageExists.value = result.exists;
-    }
     if (props.chatItem.localUrl) {
       const videoResult = await window.api.checkFileExists(
         props.chatItem.localUrl
@@ -308,8 +325,7 @@ onMounted(async () => {
       isVideoDownload.value = videoResult.exists;
     }
   } catch (error) {
-    console.error("检查文件是否存在时出错:", error);
-    videoImageExists.value = false;
+    isVideoDownload.value = false;
   }
 });
 </script>

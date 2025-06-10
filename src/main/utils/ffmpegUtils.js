@@ -4,6 +4,7 @@ const ffmpeg = require('fluent-ffmpeg');
 const devFFmpegPath = require('ffmpeg-static');
 const fs = require('fs');
 const path = require('path');
+const sizeOf = require('image-size');
 let ffmpegPath = '';
 if(is.dev) {
   ffmpegPath = devFFmpegPath;
@@ -49,3 +50,17 @@ ipcMain.handle('capture-first-frame', async (event, videoPath) => {
 
   return base64;
 });
+
+// 获取图片宽和高度
+ipcMain.handle('getImageWidthAndHeight', (event, imagePath) => {
+  return getImageWidthAndHeight(imagePath);
+});
+
+export const getImageWidthAndHeight = (imagePath) => {
+  try {
+    const dimensions = sizeOf(imagePath);
+    return { width: dimensions.width, height: dimensions.height };
+  } catch (error) {
+    return { error: error.message };
+  }
+}

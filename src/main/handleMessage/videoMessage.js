@@ -5,7 +5,7 @@ import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 import path from 'path'
-
+import { getImageWidthAndHeight } from '../utils/ffmpegUtils'
 
 
 function downloadImage(msgItem, msgData) {
@@ -24,6 +24,9 @@ function downloadImage(msgItem, msgData) {
 			const msgContent = JSON.parse(msgContentString)
 
 			msgContent.videoImageLocalUrl = res
+			const { width, height } = getImageWidthAndHeight(res)
+			msgContent.videoImageWidth = width
+			msgContent.videoImageHeight = height
 			msgData.msgContent = JSON.stringify(msgContent)
 			if (msgItem.chartType === 0) {
 				updateDataChat({ thirdID: msgItem.clientTableId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
