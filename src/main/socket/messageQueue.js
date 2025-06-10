@@ -36,28 +36,39 @@ export default class MessageQueue {
 
     async run() {
         if (this.isRunning) return;
+        
+        const message = this.queue.values().next().value;
+        if (!message) {
+            this.isRunning = false;
+            return;
+        }
+
         this.isRunning = true;
-        let iterator = this.queue.values();
-        let message = iterator.next().value;
+        
+        // 设置超时处理
         this.timeoutId = setTimeout(() => {
             if (this.queue.has(message)) {
-                this.queue.delete(message)
+                this.queue.delete(message);
+                console.warn(`消息处理超时，已删除消息: `, message);
                 this.isRunning = false;
-                console.warn(`消息处理超时，已删除消息: `,message);
-                if(iterator.next().value) {
-                    this.run();
-                }
+                // 继续处理下一条消息
+                this.run();
             }
         }, this.timeout * 1000);
-        await this.handleMessage(message).catch((err) => {
-            console.error('消息队列 handleMessage error', err)
-        });
 
-        this.queue.delete(message);
-        clearTimeout(this.timeoutId);
-        this.isRunning = false;
-        if(iterator.next().value) {
-            this.run();
+        try {
+            await this.handleMessage(message);
+        } catch (err) {
+            console.error('消息队列 handleMessage error', err);
+        } finally {
+            this.queue.delete(message);
+            clearTimeout(this.timeoutId);
+            this.isRunning = false;
+            
+            // 如果队列中还有消息，继续处理
+            if (this.queue.size > 0) {
+                this.run();
+            }
         }
     }
 
