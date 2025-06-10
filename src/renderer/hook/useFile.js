@@ -83,6 +83,41 @@ export default function useFile() {
         const base64Data = await ipcRenderer.invoke('capture-first-frame', currentFile.path);
         const videoImageLocalUrl = await saveImageByBase64(base64Data);
         fileData.messageBody.videoImageLocalUrl = videoImageLocalUrl.filePath;
+          // 添加封面上传重试机制
+        const uploadThumbnail = async (maxRetries = 3) => {
+          let retryCount = 0;
+          
+          while (retryCount < maxRetries) {
+            try {
+              const imgfile = base64ToFile(base64Data, "chatImage.png");
+              const result = await uploadImge(imgfile);
+              
+              // 确保 result 存在且有 resultCode 属性
+              if (result && result.resultCode === "200") {
+                console.log("视频封面上传成功:", result.content.fileUrl);
+                fileData.messageBody.videoImageUrl = result.content.fileUrl;
+                fileData.messageBody.videoImageWidth = result.content.fileWidth;
+                fileData.messageBody.videoImageHeight = result.content.fileHeight;
+                return true;
+              } else {
+                throw new Error("上传结果无效或上传失败");
+              }
+            } catch (error) {
+              retryCount++;
+              console.error(`视频封面上传失败(第${retryCount}次尝试):`, error);
+              
+              if (retryCount >= maxRetries) {
+                console.error("视频封面上传失败，达到最大重试次数");
+                return false;
+              }
+              
+              // 指数退避策略
+              await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, retryCount - 1)));
+            }
+          }
+        };
+        // 尝试上传封面
+        uploadThumbnail();
       } else if (isImgFile(fileData.messageBody.fileSuffix)) {
         fileData = {
           chartType: nowSession.value.thirdType,
@@ -176,44 +211,6 @@ export default function useFile() {
   const processVideoFile = (fileData, currentFile, clientMessageId) => {
     nextTick(async() => {
       const fileName = fileData.messageBody.fileName
-      const base64Data = await ipcRenderer.invoke('capture-first-frame', fileData.messageBody.localUrl);
-      const videoImageLocalUrl = await saveImageByBase64(base64Data);
-      fileData.messageBody.videoImageLocalUrl = videoImageLocalUrl.filePath;
-        // 添加封面上传重试机制
-      const uploadThumbnail = async (maxRetries = 3) => {
-        let retryCount = 0;
-        
-        while (retryCount < maxRetries) {
-          try {
-            const imgfile = base64ToFile(base64Data, "chatImage.png");
-            const result = await uploadImge(imgfile);
-            
-            // 确保 result 存在且有 resultCode 属性
-            if (result && result.resultCode === "200") {
-              console.log("视频封面上传成功:", result.content.fileUrl);
-              fileData.messageBody.videoImageUrl = result.content.fileUrl;
-              fileData.messageBody.videoImageWidth = result.content.fileWidth;
-              fileData.messageBody.videoImageHeight = result.content.fileHeight;
-              return true;
-            } else {
-              throw new Error("上传结果无效或上传失败");
-            }
-          } catch (error) {
-            retryCount++;
-            console.error(`视频封面上传失败(第${retryCount}次尝试):`, error);
-            
-            if (retryCount >= maxRetries) {
-              console.error("视频封面上传失败，达到最大重试次数");
-              return false;
-            }
-            
-            // 指数退避策略
-            await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, retryCount - 1)));
-          }
-        }
-      };
-      // 尝试上传封面
-      await uploadThumbnail();
       // 无论截图成功与否，都继续上传视频文件
       window.api.startUploadFile({
         clientMsgID: clientMessageId,
