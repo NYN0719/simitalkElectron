@@ -37,7 +37,10 @@ export default class MessageStatusManager {
     addForwardSingleMessage(data): void {
         data.messageList.forEach((messageArray) => {
             messageArray.forEach((message) => {
-                this.addMessage(message);
+                // 逐条转发视频,不设置超时, 视频已经单独处理发送socket消息
+                if(message.messageType !== MESSAGETYPE.VIDEO){
+                    this.addMessage(message);
+                }
             })
         })
     }
