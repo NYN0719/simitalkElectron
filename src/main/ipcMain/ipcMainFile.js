@@ -287,6 +287,7 @@ ipcMain.on("continue-down-flie", (event, arg) => {
  * @returns {Promise<{exists: boolean, error?: string}>}
  */
 ipcMain.handle("check-file-exists", async (event, filePath) => {
+  if(!filePath) return { exists: false, error: "文件路径为空" };
   try {
     await fs.promises.access(filePath, fs.constants.F_OK);
     return { exists: true };

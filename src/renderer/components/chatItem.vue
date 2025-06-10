@@ -344,11 +344,11 @@ const updateChatItemSelected = (item) => {
       }"
       @click="handleClickChatItem($event, chatItem)"
     >
-      <div class="checkbox-container" v-if="chatStore.multiSelect">
+      <div class="checkbox-container" v-show="chatStore.multiSelect">
         <el-checkbox
           v-model="chatItem.isSelected"
           class="chat-item-checkbox"
-          v-if="isShowMultiSelectCheckbox"
+          v-show="isShowMultiSelectCheckbox"
           @change="handleMultiSelectCheckboxChange"
           @click.stop
         />
