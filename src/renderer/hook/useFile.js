@@ -9,7 +9,7 @@
 // 文件上传钩子
 import { ref, computed, getCurrentInstance, nextTick } from "vue";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
-import { insertChatSync } from "@/common/utils/ipcRender/ipcRenderChat";
+import { insertChatSync, updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import { useChatStore } from "@/store/pinia";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import { formatBytes, isVideoFile, isImgFile } from "@/common/utils";
@@ -83,6 +83,33 @@ export default function useFile() {
         const base64Data = await ipcRenderer.invoke('capture-first-frame', currentFile.path);
         const videoImageLocalUrl = await saveImageByBase64(base64Data);
         fileData.messageBody.videoImageLocalUrl = videoImageLocalUrl.filePath;
+      } else if (isImgFile(fileData.messageBody.fileSuffix)) {
+        fileData = {
+          chartType: nowSession.value.thirdType,
+          targetID: nowSession.value.thirdID,
+          messageType: 1,
+          msgState: 1,
+          messageBody: {
+            clientMessageId,
+            smallImageUrl: "",
+            smallImageWide: "",
+            smallImageHeight: "",
+            imageUrl: "",
+            imageWide: "",
+            imageHeight: "",
+            imageSuffix: getFileSuffix(currentFile.name),
+            localUrl: currentFile.path,
+          },
+        };
+      }
+      await insertChatSync(fileData);
+      if (fileData.messageType === 13) {
+        // 重置上传视频状态fileState =0 作用：上传视频时，先显示上传图标--------start
+        fileData.messageBody.fileState = 0;
+        let { chartType: thirdType, targetID: thirdID, messageBody } = fileData
+        updateFileToChatOrGroup({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: JSON.stringify(messageBody) })
+        // 重置上传文件状态fileState =0 --------end
+        const base64Data = await ipcRenderer.invoke('capture-first-frame', currentFile.path);
           // 添加封面上传重试机制
         const uploadThumbnail = async (maxRetries = 3) => {
           let retryCount = 0;
@@ -117,28 +144,7 @@ export default function useFile() {
           }
         };
         // 尝试上传封面
-        uploadThumbnail();
-      } else if (isImgFile(fileData.messageBody.fileSuffix)) {
-        fileData = {
-          chartType: nowSession.value.thirdType,
-          targetID: nowSession.value.thirdID,
-          messageType: 1,
-          msgState: 1,
-          messageBody: {
-            clientMessageId,
-            smallImageUrl: "",
-            smallImageWide: "",
-            smallImageHeight: "",
-            imageUrl: "",
-            imageWide: "",
-            imageHeight: "",
-            imageSuffix: getFileSuffix(currentFile.name),
-            localUrl: currentFile.path,
-          },
-        };
-      }
-      await insertChatSync(fileData);
-      if (fileData.messageType === 13) {
+        await uploadThumbnail();
         processVideoFile(fileData, currentFile, clientMessageId);
       } else if (fileData.messageType === 1) {
         processImageFile(currentFile, nowSession.value, clientMessageId);
