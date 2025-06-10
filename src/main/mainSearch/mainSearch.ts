@@ -364,7 +364,7 @@ function filterMsgType(chatItem,searchText){
             }
         }
     }catch (e) {
-        console.error("filterMsgType Error:", e, chatItem);
+        // console.error("filterMsgType Error:", e, chatItem);
         return false
     }
     return false;

@@ -107,12 +107,12 @@ const handleFileClick = async () => {
   const percentage = props.msg.msgContentJson.percentage??0
   if(props.msg.msgContentJson.fileState == 1){
   const data = await window.api.checkFileExists(
-      props.msg.msgContentJson.localUrl || props.msg.msgContentJson.fileURL
+      props.msg.msgContentJson.localUrl 
     );
     if (data.exists) {
       ipcRenderer.send(
         "open-file",
-        props.msg.msgContentJson.localUrl || props.msg.msgContentJson.fileURL
+        props.msg.msgContentJson.localUrl 
       );
     } else {
       ElMessage({
