@@ -57,6 +57,7 @@ export default class FileSliceDownloader extends EventEmitter {
         this.signatureUrl = '';
         this.completedChunks = 0; // Track completed chunks
         this.fileData = fileData
+        this.getPrivateFileSignatureResult = null;
        }
     //开始下载和继续下载一个逻辑
     async downloadFile(fileInfo) {
@@ -143,7 +144,11 @@ export default class FileSliceDownloader extends EventEmitter {
         console.log('start down chunk')
         const start = this.chunkSize * chunkIndex;
         const end = Math.min((chunkIndex + 1) * this.chunkSize - 1, this.fileSize - 1);
-        const result = await this.getPrivateFileSignature()
+        // 获取文件签名,每次下载第一个切片的时候获取文件签名
+        if(chunkIndex == 0||!this.getPrivateFileSignatureResult){
+            this.getPrivateFileSignatureResult = await this.getPrivateFileSignature()
+        }
+        const result = this.getPrivateFileSignatureResult
         const headers = {};
         result.headers.forEach(header => {
             const [key, value] = Object.entries(header)[0];
