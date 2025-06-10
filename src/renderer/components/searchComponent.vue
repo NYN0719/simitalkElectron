@@ -103,14 +103,26 @@ const emit = defineEmits(['closeSearch']);
 onMounted(() => {
 
     ipcRenderer.on("search-result-friends",(event,data)=>{
+        if(!searchText.value){
+            friendList.value = [];
+            return;
+        };
         friendList.value = data || [];
     })
 
     ipcRenderer.on("search-result-groups",(event,data)=>{
+        if(!searchText.value){
+            groupList.value = [];
+            return;
+        };
         groupList.value = data || [];
     })
 
     ipcRenderer.on("search-result-history-counts",(event,data)=>{
+        if(!searchText.value){
+            chatHistoryList.value = [];
+            return;
+        };
         chatHistoryList.value = data || [];
     })
 
