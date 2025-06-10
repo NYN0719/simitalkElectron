@@ -36,7 +36,7 @@
           <span v-if="item.disturbSetting && item.unreadNum>0">[{{item.unreadNum}}条]</span> {{ item.sessionContent }}
         </p>
         <div class="miandarao" v-if="item.disturbSetting == 1">
-          <img src="../assets/images/miandarao.png" alt="" />
+          <img src="@/assets/images/svg/mdr.svg" alt="免打扰" />
         </div>
       </div>
     </div>
@@ -65,8 +65,8 @@ const props = defineProps({
   justify-content: space-between;
   width: 100%;
   .miandarao {
-    width: 18px;
-    height: 18px;
+    width: 12px;
+    height: 12px;
     flex-shrink: 0;
     img {
       width: 100%;
