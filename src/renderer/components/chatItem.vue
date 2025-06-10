@@ -340,6 +340,7 @@ const updateChatItemSelected = (item) => {
       class="multiple-box"
       :class="{
         'choosed-box': chatItem.isSelected,
+        'multiple-box-right': chatItem.msgBelong === 0,
       }"
       @click="handleClickChatItem($event, chatItem)"
     >
@@ -539,6 +540,7 @@ const updateChatItemSelected = (item) => {
     display: flex;
     justify-content: center;
     padding: 10px 0;
+    justify-content: flex-start;
     .checkbox-container {
       width: 32px;
       .chat-item-checkbox {
@@ -558,6 +560,9 @@ const updateChatItemSelected = (item) => {
         }
       }
     }
+  }
+  .multiple-box-right {
+    justify-content: flex-end;
   }
   .choosed-box {
     background-color: #dddddd;
@@ -606,7 +611,7 @@ const updateChatItemSelected = (item) => {
     display: flex;
     align-items: flex-start;
     justify-content: flex-start;
-    width: 100%;
+    width: calc(100% - 32px);
     position: relative;
     overflow-x: hidden;
     .avatar {
