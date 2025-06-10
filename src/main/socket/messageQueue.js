@@ -20,6 +20,11 @@ export default class MessageQueue {
     queue = new Set()
     isRunning=false
 
+    reset(){
+        this.queue.clear();
+        this.isRunning=false;
+    }
+
     push(message) {
         this.queue.add(message);
         this.run();
