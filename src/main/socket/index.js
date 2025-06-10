@@ -165,6 +165,7 @@ async function createWebSocket(event, config) {
 		console.log(`WebSocket URL: ${url}`);
 		console.log('WebSocket状态: ' + ws.readyState);
 		reconnectAttempts = 0;
+		messageQueue.reset(); // 重置消息队列
 		getOnlineHistroyMessageList({ sortType: 'all', listCount: histroyListCount });
 		heartbeat();
 		clearTimeout(connectionTimeout);
@@ -200,6 +201,7 @@ async function createWebSocket(event, config) {
 
 	ws.on('close', function close(error) {
 		console.log(`WebSocket close.(time: ${new Date().toLocaleString()})`, error);
+		messageQueue.reset(); // 重置消息队列
 		if (accident) {
 			attemptReconnect();
 		}
