@@ -158,5 +158,10 @@ li{
 :deep(.el-badge__content--danger){
   background-color: #ff0000 !important;
   z-index: 0;
+  border: none !important;
+  padding: 0 !important;
+  height: 8px !important;
+  width: 8px !important;
+  border-radius: 50% !important;
 }
 </style>
