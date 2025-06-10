@@ -141,6 +141,8 @@ const filterSession = computed(() => {
 const topSessionList = computed(()=>{
   return sessionList.value.filter((item) => {
     return !!item.isTop && item.sessionName
+  }).sort((a,b)=>{
+    return b.sessionTime - a.sessionTime
   });
 })
 
