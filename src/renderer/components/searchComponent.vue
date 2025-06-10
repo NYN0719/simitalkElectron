@@ -2,7 +2,7 @@
     <div class="searchContain">
         <div>
             <el-input
-                v-model="searchText"
+                v-model.trim="searchText"
                 class="sidebar-top-search"
                 placeholder="搜索"
                 @focus="searchInputFocus"

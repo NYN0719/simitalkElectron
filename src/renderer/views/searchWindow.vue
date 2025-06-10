@@ -2,7 +2,7 @@
     <div class="searchContainer">
         <div class="top">
             <el-input
-                v-model="searchText"
+                v-model.trim="searchText"
                 class="topSearch"
                 placeholder="搜索"
                 ref="inputRef"
