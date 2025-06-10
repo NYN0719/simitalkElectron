@@ -357,6 +357,9 @@ export const useChatStore = defineStore('SimiTalk', () => {
     nowSession.value = {};
     nowGroup.value = {};
     navInd.value = 1;
+    lastSelectedThirdID.value = null;
+    multiSelect.value = false;
+    multiSelectMessages.value = [];
   }
 
   function setHistoryEmoji(emoji) {
