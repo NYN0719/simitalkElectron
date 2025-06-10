@@ -7,7 +7,7 @@
       :minSize="20"
       ref="scroller"
       @scroll="handleScroll"
-      :buffer="300"
+      :buffer="0"
       :estimateSize="80"
       :keeps="40"
       id="chat-list-vir"
