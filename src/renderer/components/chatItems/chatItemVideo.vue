@@ -136,8 +136,8 @@ const videoImageExists = ref(false);
 const imgRef = ref(null);
 const maxW = 250; // 最大宽度
 const maxH = 250; // 最大高度
-const videoItemWidth = ref(maxW);
-const videoItemHeight = ref(maxH);
+const videoItemWidth = ref(110);
+const videoItemHeight = ref(100);
 
 function onImgLoad() {
   const img = imgRef.value;
@@ -297,8 +297,10 @@ const videoCoverImage = computed(() => {
 onMounted(async () => {
   const videoImageLocalUrl = props.chatItem.videoImageLocalUrl;
   try {
-    const result = await window.api.checkFileExists(videoImageLocalUrl);
-    videoImageExists.value = result.exists;
+    if(videoImageLocalUrl){
+      const result = await window.api.checkFileExists(videoImageLocalUrl);
+      videoImageExists.value = result.exists;
+    }
     if (props.chatItem.localUrl) {
       const videoResult = await window.api.checkFileExists(
         props.chatItem.localUrl

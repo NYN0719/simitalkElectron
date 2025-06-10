@@ -30,6 +30,7 @@ export default function useFile() {
   const nowSession = computed(() => {
     return ref(chatStore.nowSession).value;
   });
+  const captureBase64Data = ref('')
   // 选择文件并且发送
   const selectAndSendFile = async () => {
     const clientMessageId = messageIdGenerator();
@@ -81,6 +82,7 @@ export default function useFile() {
         fileData.messageType = 13;
         // 获取视频第一帧,创建视频封面
         const base64Data = await ipcRenderer.invoke('capture-first-frame', currentFile.path);
+        captureBase64Data.value = base64Data
         const videoImageLocalUrl = await saveImageByBase64(base64Data);
         fileData.messageBody.videoImageLocalUrl = videoImageLocalUrl.filePath;
       } else if (isImgFile(fileData.messageBody.fileSuffix)) {
@@ -109,7 +111,10 @@ export default function useFile() {
         let { chartType: thirdType, targetID: thirdID, messageBody } = fileData
         updateFileToChatOrGroup({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: JSON.stringify(messageBody) })
         // 重置上传文件状态fileState =0 --------end
-        const base64Data = await ipcRenderer.invoke('capture-first-frame', currentFile.path);
+        if(!captureBase64Data.value){
+          captureBase64Data.value = await ipcRenderer.invoke('capture-first-frame', currentFile.path);
+        }
+        const base64Data = captureBase64Data.value
           // 添加封面上传重试机制
         const uploadThumbnail = async (maxRetries = 3) => {
           let retryCount = 0;
@@ -143,7 +148,7 @@ export default function useFile() {
             }
           }
         };
-        // 尝试上传封面
+        // 尝试上传封面,必须先上传封面
         await uploadThumbnail();
         processVideoFile(fileData, currentFile, clientMessageId);
       } else if (fileData.messageType === 1) {
