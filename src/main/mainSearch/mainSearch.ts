@@ -1,6 +1,6 @@
 import {getGroupUserByGroupIdFromTable} from "../SQLite/groupUserManager"
 import {notifyRenderer,notifySearchWindow} from '../ipcMain/ipcMainEvents'
-import {pinyin} from 'pinyin-pro';
+import {pinyin,match} from 'pinyin-pro';
 import {initFriendList, initGroupList, matchPinYin} from "./utils";
 import {GroupResultUserInfo, GroupSearchResult, HistoryResult, SearchDetailsParams} from "./types";
 import {getDatabaseConnection} from "../SQLite/SQLiteUtils";
@@ -29,18 +29,18 @@ async function searchFriends(searchText) {
             item.matchType = "userNick";
             return true;
         }
-        if (item.markNamePinYin) {
-            const highLight = matchPinYin(searchText, item.markNamePinYin);
-            if (highLight) {
-                item.highLight = highLight;
+        if (item.markName) {
+            const matchResult = match(item.markName,searchText,{ continuous: true });
+            if (matchResult) {
+                item.highLight = {start: matchResult[0], length: matchResult.length};
                 item.matchType = "markName";
                 return true;
             }
         }
-        if (item.userNickPinYin) {
-            const highLight = matchPinYin(searchText, item.userNickPinYin);
-            if (highLight) {
-                item.highLight = highLight;
+        if (item.userNick) {
+            const matchResult = match(item.userNick,searchText,{ continuous: true });
+            if (matchResult) {
+                item.highLight = {start: matchResult[0], length: matchResult.length};
                 item.matchType = "userNick";
                 return true;
             }
@@ -62,10 +62,10 @@ async function searchGroup(searchText) {
             item.highLight = {start: searchIndex, length: searchText.length};
             return true;
         }
-        if (item.pinYin) {
-            const highLight = matchPinYin(searchText, item.pinYin);
-            if (highLight) {
-                item.highLight = highLight;
+        if (item.groupName) {
+            const matchResult = match(item.groupName,searchText,{ continuous: true });
+            if (matchResult) {
+                item.highLight = {start: matchResult[0], length: matchResult.length};
                 return true;
             }
         }
@@ -117,14 +117,11 @@ async function searchGroupUsers(searchText: string, groupIds: number[]) {
                     break;
                 }
                 //拼音匹配
-                pinYin = pinyin(user.userMarkName, {toneType: 'none', type: 'array',nonZh: 'removed'});
-                if (pinYin) {
-                    const highLight = matchPinYin(searchText, pinYin);
-                    if (highLight) {
-                        userInfo.highLight = highLight;
-                        results.push({groupId: id, userInfo})
-                        break;
-                    }
+                const matchResult = match(userInfo.userMarkName,searchText,{ continuous: true });
+                if (matchResult) {
+                    userInfo.highLight = {start: matchResult[0], length: matchResult.length};;
+                    results.push({groupId: id, userInfo})
+                    break;
                 }
             }
 
@@ -137,14 +134,11 @@ async function searchGroupUsers(searchText: string, groupIds: number[]) {
                 break;
             }
             //拼音匹配
-            pinYin = pinyin(user.userNick, {toneType: 'none', type: 'array',nonZh: 'removed'});
-            if (pinYin) {
-                const highLight = matchPinYin(searchText, pinYin);
-                if (highLight) {
-                    userInfo.highLight = highLight;
-                    results.push({groupId: id, userInfo})
-                    break;
-                }
+            const matchResult = match(userInfo.userNick,searchText,{ continuous: true });
+            if (matchResult) {
+                userInfo.highLight = {start: matchResult[0], length: matchResult.length};;
+                results.push({groupId: id, userInfo})
+                break;
             }
         }
     }
