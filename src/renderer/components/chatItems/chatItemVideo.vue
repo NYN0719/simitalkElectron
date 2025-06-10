@@ -14,7 +14,7 @@
     @click="handleVideoClick"
   >
     <img
-      v-if="videoCoverImage && videoImageExists"
+      v-if="videoCoverImage"
       ref="imgRef"
       @error="() => handleQuoteVideoImageError(chatItem.videoImageLocalUrl)"
       @load="onImgLoad"

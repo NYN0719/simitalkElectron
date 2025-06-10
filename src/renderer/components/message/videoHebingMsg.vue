@@ -15,7 +15,8 @@
     }"
   >
     <img
-      :src="`file://${msg.videoImageLocalUrl}`"
+      v-if="videoCoverImage"
+      :src="videoCoverImage"
       ref="imgRef"
       alt=""
       class="videoCoverImage"
