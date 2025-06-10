@@ -34,7 +34,7 @@
               </ul>
                 <div class="historyList" >
                     <div v-if="selected && selected.id" class="topInfo">
-                        <div>{{ historyList.length }}条与 <span :title="searchText" style="color:#3988FF;white-space: nowrap;text-overflow: ellipsis; max-width: 250px; overflow: hidden;">{{searchText}}</span> 相关的聊天记录</div>
+                        <div>{{ historyList.length }}条与“<span :title="searchText" style="color:#3988FF;white-space: nowrap;text-overflow: ellipsis; max-width: 250px; overflow: hidden;">{{searchText}}</span>”相关的聊天记录</div>
                         <div class="changeSession" @click="changeSession">进入聊天 <el-icon><ArrowRight /></el-icon></div>
                     </div>
                     <ul id="historyList">
@@ -210,11 +210,11 @@ function locate(item){
     .top { 
         display: flex; align-items: center; justify-content: center; height: 80px;
         background-color: #f7f7f7;
-        .topSearch {width: 500px;height: 38px;}
+        .topSearch {width: 500px;height: 25px;}
     }
 
     .bottom {
-        display: flex; height: calc(100vh - 80px); overflow: hidden; border-top: 1px solid #e7e7e7;
+        display: flex; height: calc(100vh - 80px); overflow: hidden; border-top: 1px solid #dfdfdf;
         box-sizing: border-box;
         background-color: #f3f3f3;
         .changeSession{
@@ -229,7 +229,7 @@ function locate(item){
     }
 
     .personList {
-        width: 250px; height: 100%; overflow-y: auto; overflow-x: hidden; display: flex; align-items: center; flex-direction: column;  border-right: 1px solid #f2f2f2;
+        width: 250px; height: 100%; overflow-y: auto; overflow-x: hidden; display: flex; align-items: center; flex-direction: column;  border-right: 1px solid #dfdfdf;
         background-color: #fff;
         li {
             width: 100%; display: flex; gap: 10px; padding: 10px; cursor: pointer;
