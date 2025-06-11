@@ -147,7 +147,7 @@ watch(historyList, (newVal, oldVal) => {
                 searchAndHighlight(searchText.value,document.getElementById("historyList"),(node)=>{
                     return node.classList.contains("msgTime")? NodeFilter.FILTER_REJECT: NodeFilter.FILTER_ACCEPT
                 });
-            }, 100);
+            }, 200);
             
         })
     }

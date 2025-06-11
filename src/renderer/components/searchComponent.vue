@@ -4,7 +4,7 @@
             <el-input
                 v-model.trim="searchText"
                 class="sidebar-top-search"
-                placeholder="搜索"
+                placeholder="请输入关键词，支持拼音及模糊搜索"
                 @focus="searchInputFocus"
                 ref="inputRef"
                 @input="search"
@@ -74,7 +74,7 @@
                 </template>
                 <template v-else>
                     <div class="noResult" v-if="searchText">暂无结果</div>
-                    <div class="noResult" v-else>请输入搜索内容</div>
+                    <div class="noResult" v-else>联系人/群名/聊天记录/文件名</div>
                 </template>
             </div>
         </div>
