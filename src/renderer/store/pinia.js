@@ -183,12 +183,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
       pageSize: 20,
       beforeOrAfter: "before"
     };
-
-    try {
-      await getHistoryChat({ msgTime, thirdID, thirdType });
-    } catch (error) {
-      console.log('getChaList', error);
-    }
     // chatList.value = [];
 
     let list = [];
@@ -305,6 +299,10 @@ export const useChatStore = defineStore('SimiTalk', () => {
       }
       if (updated) {
         chatList.value = [...chatList.value];
+      }else{
+        setTimeout(() => {
+          updateDataChat(data);
+        }, 100);
       }
     }
   }
