@@ -127,7 +127,6 @@ const loadMore = async (type) => {
       // 不用组件scrollToIndex，因为组件会计算位置，导致多选消息跳转位置上移
       // scroller.value.scrollToIndex(list.length);
       if(list.length > 0){
-        console.log(111,list.length)
         const last = chatListObj.value[list.length-1]
         document.getElementById(last.clientMsgID).scrollIntoView({ block: 'start',inline: 'nearest' })
       }
