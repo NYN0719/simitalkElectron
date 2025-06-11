@@ -656,7 +656,7 @@ const updateChatItemSelected = (item) => {
         background-color: #fff;
         overflow: hidden;
         display: inline-block;
-        // max-width: 100%;
+        max-width: 100%;
         min-height: 20px;
       }
     }
