@@ -257,5 +257,10 @@ export default {
   setFriendDisturb:{
     method: 'post',
     url: '/v2/userfriend/setFriendDisturb'
+  },
+  // 问题反馈
+  questionFeedback: {
+    method: 'post',
+    url: '/v1/feedback/save'
   }
 };

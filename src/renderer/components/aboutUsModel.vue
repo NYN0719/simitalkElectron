@@ -110,9 +110,33 @@ const question = ref('');
 const openQuestionDialog = () => {
   dialogQuestionVisible.value = true;
   question.value = '';
+  getLogFileUrl();
 }
-const submitQuestion = () => {
-  console.log(question.value);
+const fileUrl = ref('');
+const getLogFileUrl = async () => {
+  const res = await ipcRenderer.invoke('upload-log-file');
+  fileUrl.value = res;
+}
+const questionFeedbackLoading = ref(false);
+const submitQuestion = async() => {
+  questionFeedbackLoading.value = true;
+  if(!fileUrl.value){
+   await getLogFileUrl();
+  }
+
+  useAsyncData('questionFeedback',{
+    feedbackContent:question.value,
+    fileUrl:fileUrl.value
+  }).then(res=>{
+    if(res.resultCode ==200){
+      createMessage('问题反馈成功')
+      dialogQuestionVisible.value = false;
+    }else{
+      createMessage('问题反馈失败:'+res?.resultDesc)
+    }
+  }).finally(()=>{
+    questionFeedbackLoading.value = false;  
+  })
 }
 </script>
 <template>
@@ -215,12 +239,12 @@ const submitQuestion = () => {
     <el-dialog v-model="dialogQuestionVisible" title="问题反馈" width="470" center>
       <div>
         <div class="question-title">问题描述:</div>
-        <el-input v-model="question" type="textarea"  :autosize="{ minRows: 4, maxRows: 6 }" placeholder="请输入问题描述" />
+        <el-input v-model="question" type="textarea" :maxlength="500" show-word-limit  :autosize="{ minRows: 4, maxRows: 6 }" placeholder="请输入问题描述" />
       </div>
       <el-text class="tips" type="danger"> *进行问题反馈将上传您的应用日志，用以问题排查，日志内不会涉及您的聊天记录等隐私信息，请悉知。</el-text>
       <div class="question-btn">
         <el-button  @click="dialogQuestionVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitQuestion">提交</el-button>
+        <el-button type="primary" @click="submitQuestion" :loading="questionFeedbackLoading">提交</el-button>
       </div>
     </el-dialog>
     <UpdateNotification></UpdateNotification>
