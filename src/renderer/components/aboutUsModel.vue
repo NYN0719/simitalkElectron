@@ -174,8 +174,8 @@ const submitQuestion = async() => {
             隐私政策
           </p>
           <p class="userAgreementLine">|</p>
-          <p class="userAgreement-agreement" @click="openLog">查看日志</p>
-          <!-- <p class="userAgreement-agreement" @click="openQuestionDialog">问题反馈</p> -->
+          <!-- <p class="userAgreement-agreement" @click="openLog">查看日志</p> -->
+          <p class="userAgreement-agreement" @click="openQuestionDialog">问题反馈</p>
         </div>
         <div class="reserved">
           <p class="reservedCompany">北京隋唐史信息科技有限公司版权所有</p>
