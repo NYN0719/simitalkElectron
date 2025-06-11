@@ -4,7 +4,7 @@
             <el-input
                 v-model.trim="searchText"
                 class="sidebar-top-search"
-                placeholder="请输入关键词，支持拼音及模糊搜索"
+                placeholder="支持关键词、拼音及模糊搜索"
                 @focus="searchInputFocus"
                 ref="inputRef"
                 @input="search"
@@ -273,7 +273,7 @@ function handleSearchResultsMouseLeave(){
         }
 
         dt {
-            color: #7f7f7f;
+            color: #1a1a1a;
             font-size: 13px;
             padding: 5px 5px 5px 10px;
             border-bottom: 1px solid #f2f2f2;
