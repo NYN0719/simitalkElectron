@@ -42,7 +42,7 @@
         <div
           class="qutedata disAc"
           v-else-if="parsedData.quoteData?.messageType == 5"
-          @click="handleQuoteFileClick(parsedData.quoteData)"
+          @click="handleQuoteFileClick(chatItem.quotedMsgInfo)"
         >
           <p class="quoteUserName">
             <span v-if="chatItem.qutamsg != '该消息可能被删除或撤回'">
@@ -151,6 +151,7 @@
         <div
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 13"
+          @click.stop="locateMsgVideo(chatItem.quotedMsgInfo)"
         >
           <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" class="quoteUserName">
             {{
@@ -180,7 +181,6 @@
             <div class="playClass-container"  v-if="chatItem.quotedMsgInfo?.fileState == 1">
               <div
                 class="playClass"
-                @click="handlePreviewClick(chatItem)"
               ></div>
             </div>
             <el-progress
@@ -199,9 +199,7 @@
                       chatItem.quotedMsgInfo?.percentage == 0) ||
                     chatItem.quotedMsgInfo?.fileState == 2
                   "
-                  @click.stop="
-                    startOrcontinueDownFileVideo(chatItem.quotedMsgInfo)
-                  "
+                  
                 >
                   <img src="../../assets/images/upload.png" alt="" />
                 </div>
@@ -211,7 +209,6 @@
                     chatItem.quotedMsgInfo?.fileState == 0 &&
                     chatItem.quotedMsgInfo?.percentage
                   "
-                  @click.stop="pauseFileVideo(chatItem.quotedMsgInfo)"
                 >
                   <img src="../../assets/images/pause.png" alt="" />
                 </div>
@@ -227,6 +224,7 @@
         <div
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 2"
+          @click="locateMsg(chatItem.quotedMsgInfo)"
         >
           <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" class="quoteUserName">
             {{
@@ -281,6 +279,7 @@
         <div
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 6"
+          @click="locateMsg(chatItem.quotedMsgInfo)"
         >
           <div v-if="nowSession.thirdType == 0" class="quoteUserName">
             {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
@@ -300,6 +299,7 @@
         <div
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 69"
+          @click="locateMsg(chatItem.quotedMsgInfo)"
         >
           <div v-if="nowSession.thirdType == 0" class="quoteUserName">
             {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
@@ -322,6 +322,7 @@
         <div
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 30"
+          @click="locateMsg(chatItem.quotedMsgInfo)"
         >
           <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" class="quoteUserName">
             {{
@@ -352,6 +353,7 @@ import { useChatStore } from "@/store/pinia";
 import { nextTick } from "vue";
 import { createMessage } from "@/common/plugins/globalMessage";
 
+
 const props = defineProps({
   chatItem: {
     type: Object,
@@ -370,6 +372,38 @@ const props = defineProps({
 const chatStore = useChatStore();
 const videoExistsQute = ref(false);
 
+
+// 点击消息定位
+function locateMsg(locateMsg){
+  // props.chatItem.qutamsg = "该消息可能被删除或撤回"
+  if(props.chatItem.qutamsg == "该消息可能被删除或撤回") return
+  if(props.chatItem.msgType == 20){
+    videoExistsQute.value = true;
+    nextTick(()=>{
+      locateMsgVideo(props.chatItem)
+    })
+    return
+  }
+  const chatList = chatStore.chatList;
+  const loadedMsg = chatList.find((item) => item.clientMsgID === locateMsg.clientMsgID);
+  if(loadedMsg){
+    chatStore.locateClientMsgId = loadedMsg.clientMsgID;
+  }else{
+    chatStore.getChaList({ thirdID:chatStore.nowSession.thirdID, isFirst: false, locateMsgId: locateMsg.clientMsgID});
+    chatStore.locateClientMsgId = locateMsg.clientMsgID;
+  }
+  chatStore.setContextMenu({
+    show:false
+  })
+}
+function locateMsgVideo(videoItem) {
+  if(props.chatItem.qutamsg == "该消息可能被删除或撤回") return
+  if(videoItem.fileState !=1){
+    locateMsg(videoItem)
+  }else{
+    handlePreviewClick(videoItem)
+  }
+}
 const parsedData = computed(() => {
   try {
     const data = JSON.parse(props.chatItem.msgContent);
@@ -635,11 +669,24 @@ const handleHebingMsgClick = (num, item) => {
   return openHebingMsg(num, item);
 };
 
-const handleQuoteFileClick = (item) => {
+const handleQuoteFileClick = async(item) => {
   if (props.multiSelect) {
     return null;
   }
-  return downloadQutaData(item);
+  if(props.chatItem.qutamsg == "该消息可能被删除或撤回") return
+  if(item.fileState !=1){
+     locateMsg(item);
+  }else{
+    const data = await window.api.checkFileExists(
+      item.localUrl 
+    );
+    if (data.exists) {
+      window.electron.ipcRenderer.send(
+        "open-file",
+        item.localUrl 
+      );
+    }
+  }
 };
 
 const handlePreviewClick = (item) => {
@@ -651,6 +698,7 @@ const handlePreviewClick = (item) => {
 
 //右键增强菜单
 const showMenu = (event, item) => {
+  if(props.chatItem.qutamsg == '该消息可能被删除或撤回')return
   chatStore.setChatItem({...item, isQuoteMessage: true});
   chatStore.setContextMenu({
     show: true,
@@ -848,6 +896,7 @@ pre {
 }
 // 引用消息的用户昵称
 .quoteUserName {
-  align-self: flex-start;
+  align-self: center;
+  margin-right: 4px;
 }
 </style>

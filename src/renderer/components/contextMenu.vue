@@ -29,6 +29,7 @@ import { createMessage } from "@/common/plugins/globalMessage";
 const { getNowSessionItem } = useNowSession();
 import { FORWARD_MSG_TYPE } from "@/constants";   
 import { isMsgCanSelect } from "@/common/utils";
+import ChatItem from "./chatItem.vue";
 const online = useOnline();
 const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
@@ -351,7 +352,7 @@ const isMenuShow = computed(() => {
   if (msg.msgType === 0 || msg.msgType === 25) return true;
 
   // 过滤掉不支持的类型
-  const unsupportedTypes = [6, 2, 69, 11];
+  const unsupportedTypes = [6, 2, 11];
   if (unsupportedTypes.includes(msg.msgType)) return false;
 
   // 图片消息有本地路径
@@ -590,7 +591,6 @@ const showMultiSelect = computed(() => {
 });
 
 const locateMsg = ()=>{
-  console.log(chatItemObj.value)
   const chatList = chatStore.chatList;
   const loadedMsg = chatList.find((item) => item.clientMsgID === chatItemObj.value._id);
   if(loadedMsg){
@@ -603,6 +603,13 @@ const locateMsg = ()=>{
     show:false
   })
 }
+// 支持文章、合并转发、语音、名片消息类型引用
+const canQuoteMessage = computed(() => {
+  return chatItemObj.value.msgType === 30 || 
+         chatItemObj.value.msgType === 69 || 
+         chatItemObj.value.msgType === 2 || 
+         chatItemObj.value.msgType === 6;
+});
 </script>
 <template>
   <div class="context-menu-box" v-if="contextMenuObj.show">
@@ -631,7 +638,7 @@ const locateMsg = ()=>{
         </li>
         <!-- 多选 -->
         <li @click="multiSelect" v-if="showMultiSelect">多选</li>
-        <li @click="quote" v-if="isMenuShow || chatItemObj.msgType == 30">
+        <li @click="quote" v-if="isMenuShow || canQuoteMessage">
           引用
         </li>
         <li
