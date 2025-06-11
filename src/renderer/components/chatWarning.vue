@@ -8,7 +8,7 @@
 </template>
 
 <script setup>
-import { computed, ref, defineExpose } from "vue";
+import { computed, ref } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, setState } from "@/store";
 import { useWhiteListStore } from "@/store/whiteList";

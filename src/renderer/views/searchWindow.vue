@@ -34,7 +34,7 @@
               </ul>
                 <div class="historyList" >
                     <div v-if="selected && selected.id" class="topInfo">
-                        <div>{{ historyList.length }}条与“<span :title="searchText" style="color:#3988FF;white-space: nowrap;text-overflow: ellipsis; max-width: 250px; overflow: hidden;">{{searchText}}</span>”相关的聊天记录</div>
+                        <div>{{ historyList.length }}条与"<span :title="searchText" style="color:#3988FF;white-space: nowrap;text-overflow: ellipsis; max-width: 250px; overflow: hidden;">{{searchText}}</span>"相关的聊天记录</div>
                         <div class="changeSession" @click="changeSession">进入聊天 <el-icon><ArrowRight /></el-icon></div>
                     </div>
                     <ul id="historyList">
@@ -284,7 +284,10 @@ function locate(item){
                 .locate{visibility: visible;}
             }
         }
-        :deep{mark{color: #3988FF; background-color: transparent;}}
+        :deep(mark) {
+            color: #3988FF;
+            background-color: transparent;
+        }
     }
     .noResult{
         display: flex; 

@@ -55,7 +55,7 @@ const imgSrc = computed(() => {
     object-fit: cover;
     border-radius: 4px;
   }
- :deep(.content-img){
+ :deep(.content-img) {
     .el-image__inner{
       border-radius: 5px;
     }
