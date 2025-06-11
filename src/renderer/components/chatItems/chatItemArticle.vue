@@ -84,6 +84,7 @@ const tostClick = () => {
     justify-content: space-between;
 
     .article-preview {
+      min-width: 150px;
       max-width: 200px;
       height: 48px;
       /* 高度设置为2行的高度，具体数值根据行高调整 */
