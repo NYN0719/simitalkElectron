@@ -132,10 +132,12 @@ export const useChatStore = defineStore('SimiTalk', () => {
         chatList.value = [];
       }
 
-      try {
-        await getHistoryChat({ msgTime, thirdID, thirdType });
-      } catch (error) {
-        console.log('getChaList', error);
+      if(data.beforeOrAfter === "before"){
+        try {
+          await getHistoryChat({ msgTime, thirdID, thirdType });
+        } catch (error) {
+          console.log('getChaList', error);
+        }
       }
 
       let list = [];
@@ -180,10 +182,10 @@ export const useChatStore = defineStore('SimiTalk', () => {
       thirdID,
       netChange: false,
       msgTime,
-      pageSize: 20,
-      beforeOrAfter: "before"
+      pageSize: chatList.value.length+1>30?20:chatList.value.length+1,
+      beforeOrAfter: "before",
+      netChange: true,
     };
-    // chatList.value = [];
 
     let list = [];
     if (thirdType === 0) {
@@ -193,10 +195,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     }
 
     if (list && list.length) {
-      let merged = [];
-      merged = [...chatList.value, ...list];
-      const unique = Array.from(new Map(merged.map(item => [item.clientMsgID, item])).values());
-      chatList.value = unique;
+      chatList.value = [...list];
       eventBus.emit("scrollToBottom");
     }
 
