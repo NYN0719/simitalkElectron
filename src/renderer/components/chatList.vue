@@ -7,7 +7,7 @@
       :minSize="20"
       ref="scroller"
       @scroll="handleScroll"
-      :buffer="10"
+      :buffer="300"
       id="chat-list-vir"
       @itemResize="scrollerItemResize"
     >
@@ -40,7 +40,6 @@ import LoadingComponent from "./LoadingComponent.vue";
 import SensitiveWordsCheck from "./sensitiveWordsCheck.vue";
 import eventBus from "../common/utils/eventBus.js";
 import { VirtList } from "vue-virt-list";
-
 const scroller = ref(null);
 const chatStore = useChatStore();
 const chatListObj = computed(() => chatStore.chatList);
@@ -125,7 +124,12 @@ const loadMore = async (type) => {
 
     if (type != "after" && list?.length && scroller.value) {
       await nextTick();
-      scroller.value.scrollToIndex(list.length);
+      // 不用组件scrollToIndex，因为组件会计算位置，导致多选消息跳转位置上移
+      // scroller.value.scrollToIndex(list.length);
+      if(list.length > 0){
+        const last = chatListObj.value[list.length-1]
+        document.getElementById(last.clientMsgID).scrollIntoView({ block: 'start',inline: 'nearest' })
+      }
     }
   } catch (error) {
     console.error('加载消息失败:', error);
