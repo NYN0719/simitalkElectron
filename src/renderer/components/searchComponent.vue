@@ -304,10 +304,8 @@ function handleSearchResultsMouseLeave(){
                 color: #737373; font-size: 12px; margin-top: 10px;
             }
 
-            :deep {
-                .blue {
-                    color: #3988FF;
-                }
+            :deep(.blue) {
+                color: #3988FF;
             }
         }
         .showMore{
