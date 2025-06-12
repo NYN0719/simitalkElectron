@@ -298,10 +298,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
       }
       if (updated) {
         chatList.value = [...chatList.value];
-      }else{
-        setTimeout(() => {
-          updateDataChat(data);
-        }, 100);
       }
     }
   }
@@ -440,7 +436,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     lastSelectedThirdID.value = val;
   }
   function setHebingMsgData(data) {
-    console.log('setHebingMsgData',data)
+    console.log('setHebingMsgData')
     hebingMsgData.value = data
   }
   function setVersionInfo(data) {
