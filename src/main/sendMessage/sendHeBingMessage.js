@@ -38,6 +38,7 @@ async function sendHeBingMessage(msgItem, isHistory) {
         thirdID: msgItem.clientTableId,
         thirdType: msgItem.chartType,
         msgData,
+        isSelf: true
       });
     } catch (error) {
       console.error("sendHeBingMessage insertChatToTable", error);
@@ -53,6 +54,7 @@ async function sendHeBingMessage(msgItem, isHistory) {
         thirdID: msgItem.groupId,
         thirdType: msgItem.chartType,
         msgData,
+        isSelf: true
       });
     } catch (error) {
       console.error("sendHeBingMessage insertGroupChatToTable error", error);
