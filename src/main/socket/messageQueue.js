@@ -107,7 +107,7 @@ export default class MessageQueue {
                     //根据好友ID确认修改的表名，消息Id修改消息发送状态 msgState  //消息状态  0原生  1  发送中  2 成功  3 失败
                     await changeMsgState(message)
                 } else {
-                    console.log("回执超时,消息已更改为超时状态", message);
+                    console.log("消息回执错误:", message);
                 }
                 break
             case OBJECTTYPE.UNREADMSG:
