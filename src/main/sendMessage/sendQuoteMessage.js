@@ -149,7 +149,7 @@ async function insertChart(data) {
         msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
         msgTime: timestamp,
         msgType: data.messageType,
-        msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
+        msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
         msgContent: JSON.stringify({
             text: data.msgContent,
             quoteData: JSON.parse(data.messageBody.quoteData || '[]'),
