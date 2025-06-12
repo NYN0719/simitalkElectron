@@ -343,11 +343,11 @@ async function modifyGroupItem(item, nowSession) {
 
 export const getGroupChat = async (
   event,
-  { thirdID: groupID, netChange, pageSize, msgTime,locateMsgId,beforeOrAfter }
+  { thirdID: groupID, netChange, pageSize, msgTime,locateMsgId,beforeOrAfter,forcePage }
 ) => {
   // 获取信息
   const args = { groupId: groupID, msgTime,locateMsgId,beforeOrAfter };
-  if (pageSize && netChange) {
+  if (pageSize && (netChange || forcePage)) {
     args.pageSize = pageSize;
   }
   let groupInfo = await getGroupChatFromTable(args);
