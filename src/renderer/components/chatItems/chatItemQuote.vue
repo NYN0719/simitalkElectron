@@ -9,7 +9,18 @@
       <div class="qutedataObj" @contextmenu.prevent.stop="showMenu($event, parsedData.quoteData)">
         <!-- 文本 -->
         <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
-          <div @click="handleQuoteTextClick(chatItem.qutamsg)">
+          <el-tooltip :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"  effect="light" trigger="click">
+          <template #content>
+            <div class="quote-content-popover-box">
+              <pre style="white-space: normal" class="quoteUserName" v-if="chatItem.msgBelong == 1">{{
+                `${chatItem.qutamsg}`
+              }}</pre>
+              <pre style="white-space: normal" class="quoteUserName" v-else>{{
+                `${chatItem.qutamsg}`
+              }}</pre>
+          </div> 
+        </template>
+          <div>
             <pre style="white-space: normal" class="quoteUserName" v-if="chatItem.msgBelong == 1">{{
               `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
             }}</pre>
@@ -17,6 +28,8 @@
               `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
             }}</pre>
           </div>
+        </el-tooltip>
+         
         </div>
 
         <!-- 语音通话消息 -->
@@ -257,11 +270,24 @@
           style="align-items: normal"
           v-else-if="parsedData.quoteData?.messageType == 25"
         >
+          <el-tooltip :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"  effect="light" trigger="click">
+            <template #content>
+              <div class="qutaQuatText quote-content-popover-box">
+              <pre
+                v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
+                style="white-space: normal"
+                class="quoteUserName"
+              >
+               {{ parsedData.quoteData.text }}
+                </pre
+              >
+              <p v-else>{{ chatItem.qutamsg }}</p>
+              </div>
+            </template>
           <div class="qutaQuatText">
             <pre
               v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
               style="white-space: normal"
-              @click="handleQuoteTextClick(parsedData.quoteData.text)"
               class="quoteUserName"
             >
               {{
@@ -273,6 +299,7 @@
             >
             <p v-else>{{ chatItem.qutamsg }}</p>
           </div>
+          </el-tooltip>
         </div>
 
         <!-- 名片 -->
@@ -898,5 +925,10 @@ pre {
 .quoteUserName {
   align-self: center;
   margin-right: 4px;
+}
+.quote-content-popover-box{
+  max-width: 300px;
+  max-height: 150px;
+  overflow: auto;
 }
 </style>
