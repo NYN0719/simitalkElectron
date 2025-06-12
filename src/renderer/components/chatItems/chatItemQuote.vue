@@ -1,7 +1,7 @@
 <template>
   <div class="quote-box" :class="{ 'quote-box-reverse': chatItem.msgBelong == 0 }">
     <div class="content-text-box" :style="{ background: chatItem.msgBelong == 0 ? '#3d8af5' : '#fff',color: chatItem.msgBelong == 0 ? '#fff' : '#1a1a1a' }">
-      <pre>{{ parsedData.text }}</pre>
+      <pre v-html="formattedQuoteText"></pre>
     </div>
     <!-- 引用消息 -->
     <div class="content-quote" >
@@ -379,6 +379,7 @@ import { ElMessageBox } from "element-plus";
 import { useChatStore } from "@/store/pinia";
 import { nextTick } from "vue";
 import { createMessage } from "@/common/plugins/globalMessage";
+import DOMPurify from 'dompurify';
 
 
 const props = defineProps({
@@ -444,6 +445,32 @@ const parsedData = computed(() => {
   } catch (e) {
     return props.chatItem.msgContent;
   }
+});
+
+const formattedQuoteText = computed(() => {
+  if (!parsedData.value?.text) {
+    return '';
+  }
+
+  // 链接正则表达式，匹配http/https开头的链接
+  const urlRegex =
+    /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]+)*)?/g;
+
+  // 替换文本中的链接为可点击的HTML
+  const formattedText = parsedData.value.text.replace(urlRegex, (url) => {
+    // 验证URL格式
+    try {
+      new URL(url);
+      // 使用data-url属性存储URL，而不是直接在onclick中使用
+      return `<a href="javascript:void(0)" data-url="${url}" class="message-link">${url}</a>`;
+    } catch (e) {
+      // 如果URL格式无效，返回原始文本
+      return url;
+    }
+  });
+
+  // 使用DOMPurify消毒HTML内容
+  return DOMPurify.sanitize(formattedText);
 });
 
 // 打开引用文件
@@ -825,6 +852,7 @@ pre {
 }
 
 .qutaQuatText {
+  max-width: 400px!important;
   p {
     line-height: 1.5;
     -webkit-line-clamp: 2;

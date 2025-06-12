@@ -180,8 +180,9 @@ const processUserArray = (userArray) => {
 
 <style scoped lang="less">
 .forward-message {
+  min-width: 220px;
   cursor: pointer;
-  width: 260px;
+  max-width: 260px;
   background: #ffffff;
   border-radius: 4px;
 }

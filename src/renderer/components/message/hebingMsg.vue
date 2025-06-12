@@ -13,7 +13,7 @@
     <div class="hebing-messages">
       <div v-for="(msg, index) in messages" :key="index" class="message-item">
         <div class="message-header-left" v-if="!isSameUserAsPrevious(index)">
-          <img :src="msg.user.avatar" alt="" class="message-header-left_img" />
+          <CommonAvatarImage class="message-header-left_img" :url="msg.user.avatar" :name="`user-${msg.user._id}`" />
         </div>
         <div class="message-header-left-placeholder" v-else></div>
         <div class="message-header-right">
@@ -78,6 +78,7 @@ import voiceCallHebingMsg from "@/components/message/voiceCallHebingMsg.vue";
 import articleHebingMsg from "@/components/message/articleHebingMsg.vue";
 import contextMenuHebing from "@/components/message/contextMenuHebing.vue"; // 确保导入上下文菜单组件
 import SensitiveWordsCheck from "@/components/sensitiveWordsCheck.vue";
+import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 // import cardHebingMsg from "./cardHebingMsg.vue";
 
 // 添加上下文菜单相关变量

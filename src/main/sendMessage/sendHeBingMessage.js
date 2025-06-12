@@ -3,6 +3,10 @@ import { insertOrReplaceGroupChatToTable } from "../SQLite/groupChatSQLiteManage
 import { getState } from "../ele-store";
 import { pushDataChat } from "../ipcMain/ipcMainChat";
 import SensitiveWordsManager from "../sensitiveWordsManager";
+import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
+import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
+import { getSessionContent } from "../utils";
+
 async function sendHeBingMessage(msgItem, isHistory) {
   if (isHistory) {
     msgItem.messageBody.messageContent = JSON.stringify(
@@ -27,7 +31,7 @@ async function sendHeBingMessage(msgItem, isHistory) {
     msgContent: JSON.stringify(messageList),
   };
   // 敏感词检测这里逻辑是对的
-  const msgContent = SensitiveWordsManager.checkMsg(msgData,msgItem.chartType===0?'user':'group')
+  const msgContent = SensitiveWordsManager.checkMsg(msgData, msgItem.chartType === 0 ? 'user' : 'group')
   msgData.msgContent = msgContent
   if (msgItem.chartType === 0) {
     //chartType=0 私聊
@@ -38,6 +42,7 @@ async function sendHeBingMessage(msgItem, isHistory) {
         thirdID: msgItem.clientTableId,
         thirdType: msgItem.chartType,
         msgData,
+        isSelf: true
       });
     } catch (error) {
       console.error("sendHeBingMessage insertChatToTable", error);
@@ -53,11 +58,21 @@ async function sendHeBingMessage(msgItem, isHistory) {
         thirdID: msgItem.groupId,
         thirdType: msgItem.chartType,
         msgData,
+        isSelf: true
       });
     } catch (error) {
       console.error("sendHeBingMessage insertGroupChatToTable error", error);
     }
   }
+  const localSession = await getSessionByThirIdFromTable(msgData.friendUserId || msgData.groupId) || [];
+  let sessionItemData = {
+    ...localSession[0],
+    sessionContent: getSessionContent(msgData, localSession[0]),
+    sessionTime: Date.now(),
+    unreadNum: 0,
+    show: 0,
+  }
+  await updateSessionToTableAndNotifyRenderer(sessionItemData)
 }
 
 export default sendHeBingMessage;
