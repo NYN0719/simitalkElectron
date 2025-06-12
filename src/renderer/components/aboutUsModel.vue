@@ -138,6 +138,11 @@ const submitQuestion = async() => {
     questionFeedbackLoading.value = false;  
   })
 }
+const handleCloseQuestionDialog = () => {
+  question.value = '';
+  fileUrl.value = '';
+  questionFeedbackLoading.value = false;
+}
 </script>
 <template>
   <div>
@@ -236,7 +241,7 @@ const submitQuestion = async() => {
       </div>
     </el-dialog>
     <!-- 问题反馈 -->
-    <el-dialog v-model="dialogQuestionVisible" title="问题反馈" width="470" center>
+    <el-dialog v-model="dialogQuestionVisible" title="问题反馈" width="470" center @close="handleCloseQuestionDialog">
       <div>
         <div class="question-title">问题描述:</div>
         <el-input v-model="question" type="textarea" :maxlength="500" show-word-limit  :autosize="{ minRows: 4, maxRows: 6 }" placeholder="请输入问题描述" />
