@@ -349,7 +349,6 @@
         <div
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 30"
-          @click="locateMsg(chatItem.quotedMsgInfo)"
         >
           <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" class="quoteUserName">
             {{
@@ -958,5 +957,46 @@ pre {
   max-width: 300px;
   max-height: 150px;
   overflow: auto;
+}
+
+</style>
+
+<style>
+/* 添加全局样式 */
+.el-popper.is-light {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+  background:#f5f5f5 !important;
+  margin-right: 5px;
+  margin-left: 5px;
+
+}
+
+.el-popper.is-light .el-popper__content {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+}
+
+.el-popper.is-light .quote-content-popover-box {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+  cursor: text;
+}
+
+.el-popper.is-light pre {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+  cursor: text;
+}
+.el-popper__arrow::before{
+  background:#F3F3F3 !important;
 }
 </style>
