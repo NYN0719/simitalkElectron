@@ -185,7 +185,7 @@
               alt=""
               @error="handleVideoErrorQute($event, chatItem.quotedMsgInfo)"
               lazy
-              style="width: 60px;max-height: 200px; flex-shrink: 0;vertical-align: bottom;"
+              style="width: 60px;max-height: 200px;min-height:35px; flex-shrink: 0;vertical-align: bottom;"
             />
             <div
               style="width: 60px; height: 80px; background: #ebebeb"
@@ -198,8 +198,8 @@
             </div>
             <el-progress
               type="circle"
-              :width="33"
-              :stroke-width="4"
+              :width="26"
+              :stroke-width="2"
               :percentage="chatItem.quotedMsgInfo?.percentage"
               class="videoProGress"
               v-else
@@ -214,7 +214,7 @@
                   "
                   
                 >
-                  <img src="../../assets/images/upload.png" alt="" />
+                  <img src="../../assets/images/upload.png"  alt="" />
                 </div>
                 <div
                   class="videoDownClass"
@@ -901,13 +901,13 @@ pre {
 }
 
 .videoDownClass {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   position: absolute;
   top: 50%;
   left: 50%;
-  margin-left: -10px;
-  margin-top: -10px;
+  margin-left: -8px;
+  margin-top: -8px;
   cursor: pointer;
 
   img {
