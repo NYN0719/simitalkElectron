@@ -17,9 +17,9 @@
       class="cardMsg"
     >
       <div>
-        {{ formatQuoteText }}：{{ parseQuoteData.BusinessCard.userNick }}
+        {{ formatQuoteText }}：{{ parseQuoteData?.BusinessCard?.userNick }}
       </div>
-      <img :src="parseQuoteData.BusinessCard.userHeadUrl" alt="" />
+      <img :src="parseQuoteData?.BusinessCard?.userHeadUrl" alt="" />
     </div>
     <!-- 引用的视频 -->
     <div
