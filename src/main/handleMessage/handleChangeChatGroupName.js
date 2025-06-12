@@ -45,7 +45,8 @@ export default async function handleChangeChatGroupName(msgItem) {
             console.error(`handleChangeChatGroupName insertGroupChatToTable clientMsgID:${msgData.clientMsgID}`, error)
         }
     }
-
+    // 刷新好友列表和群列表
+    notifyRenderer('refreshFriendListAndGroupList', {})
     function callback() {
         const reData = {
             objectType: 3,

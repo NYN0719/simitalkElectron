@@ -22,6 +22,8 @@ import aboutUsModel from "./aboutUsModel.vue";
 import setingUp from "./setUp.vue";
 import eventBus from "../hook/eventBus.js";
 import CommonAvatarImage from "./commonAvatarImage.vue";
+const { ipcRenderer } = window.electron;
+
 watch(
   () => eventBus.callB,
   (newValue) => {
@@ -57,6 +59,9 @@ const toggleNav = (ind) => {
     setState({}, "selectedfriend");
   }
 };
+ipcRenderer.on('refreshFriendListAndGroupList', (event, msgItem) => {
+  getFriendListAndGroupList()
+})
 
 const friendReqNum = computed(() => {
   return ref(chatStore.friendRequestNum).value;
