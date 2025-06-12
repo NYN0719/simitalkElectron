@@ -184,7 +184,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
       msgTime,
       pageSize: chatList.value.length+1>30?20:chatList.value.length+1,
       beforeOrAfter: "before",
-      netChange: true,
+      forcePage: true,
     };
 
     let list = [];
