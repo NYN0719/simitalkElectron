@@ -642,7 +642,7 @@ const updateChatItemSelected = (item) => {
         user-select: text;
       }
       .chatItemClass {
-        max-width: 60%;
+        max-width:calc(100% - 100px);
         position: relative;
       }
       .chatItemClassRight {
