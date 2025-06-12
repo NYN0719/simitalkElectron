@@ -21,19 +21,25 @@
         style="
           max-width: 250px;
           max-height: 300px;
+          min-width: 100px;
+          min-height: 100px;
           width: auto;
           height: auto;
           cursor: pointer;
+          display: flex;
+          align-items: center;
         "
+        ref="imageRef"
         :src="`file://${chatItem.localUrl}`"
         :preview-src-list="multiSelect ? [] : [`file://${chatItem.localUrl}`]"
         class="content-img"
-        fit="cover"
+        fit="contain"
         :lazy="true"
         :hide-on-click-modal="true"
         @error="handleImageError"
         @contextmenu.prevent
         :preview-teleported="true"
+        @click="handleImageClick"
       >
         <template #error>
           <div class="error-icon">
@@ -47,7 +53,7 @@
 
 <script setup>
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
-import { watch } from "vue";
+import { ref, watch } from "vue";
 const emit = defineEmits(['updateChatItemSelected'])
 const props = defineProps({
   chatItem: {
@@ -55,7 +61,7 @@ const props = defineProps({
     required: true,
   },
   nowSession: {
-    type: Object,
+    type: Object, 
     required: true,
   },
   multiSelect: {
@@ -89,7 +95,13 @@ const handleImageError = async (params) => {
     }
   }
 };
-
+const imageRef = ref(null)
+const handleImageClick = () => {
+  console.log('handleImageClick')
+  if(props.chatItem.localUrl){
+    imageRef.value?.showPreview()
+  } 
+} 
 watch(()=>props.chatItem.isSelected, (val) => {
   if (val) {
     handleImageError('selected');

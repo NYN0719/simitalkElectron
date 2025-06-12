@@ -8,7 +8,7 @@
       <!-- 引用消息展示  -->
       <div class="qutedataObj" @contextmenu.prevent.stop="showMenu($event, parsedData.quoteData)">
         <!-- 文本 -->
-        <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
+        <div class="qutedata qutaQuatText" v-if="parsedData.quoteData?.messageType == 0">
           <div @click="handleQuoteTextClick(chatItem.qutamsg)">
             <pre style="white-space: normal" class="quoteUserName" v-if="chatItem.msgBelong == 1">{{
               `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
@@ -777,6 +777,7 @@ pre {
 }
 
 .qutaQuatText {
+  max-width: 400px!important;
   p {
     line-height: 1.5;
     -webkit-line-clamp: 2;
