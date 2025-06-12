@@ -8,7 +8,7 @@
       <!-- 引用消息展示  -->
       <div class="qutedataObj" @contextmenu.prevent.stop="showMenu($event, parsedData.quoteData)">
         <!-- 文本 -->
-        <div class="qutedata" v-if="parsedData.quoteData?.messageType == 0">
+        <div class="qutedata qutaQuatText" v-if="parsedData.quoteData?.messageType == 0">
           <el-tooltip :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"  effect="light" trigger="click">
           <template #content>
             <div class="quote-content-popover-box">
