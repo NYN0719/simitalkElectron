@@ -32,8 +32,9 @@ import {
   sendMessage,
 } from "@/common/utils/ipcRendererEvents.js";
 import useBlack from "@/hook/useBlack";
-import { useOnline } from "@vueuse/core";
-const online = useOnline();
+import { useOnline } from "@/store/store";
+const useOnlineStore = useOnline();
+const online =useOnlineStore.getterIsOnline
 const chatStore = useChatStore();
 const { addblack } = useBlack();
 const nowSession = computed(() => {

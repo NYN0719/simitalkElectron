@@ -17,8 +17,9 @@ import { useAsyncData } from "@/api";
 import { displacementEncrypt } from "@/common/utils/encrypt";
 import { md5 } from "js-md5";
 import { useChatStore } from "@/store/pinia";
-import { useOnline } from "@vueuse/core";
-const online = useOnline();
+import { useOnline } from "@/store/store";
+const useOnlineStore = useOnline();
+const online = useOnlineStore.getterIsOnline
 const chatStore = useChatStore();
 import { ElMessage } from "element-plus";
 import UpdateNotification from "@/components/UpdateNotification.vue";

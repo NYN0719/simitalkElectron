@@ -8,9 +8,19 @@ import userInfoCard from "@/components/userInfoCard.vue";
 import prviewDialong from "@/components/prviewDialong.vue";
 import { useChatStore } from "@/store/pinia";
 import { useWhiteListStore } from "@/store/whiteList";
+import { setState } from "@/store";
+import { useOnline } from "@/store/store";
+const useOnlineStore = useOnline();
 const whiteListStore = useWhiteListStore();
 const chatStore = useChatStore();
+const { ipcRenderer } = window.electron;
 
+// 监听网络状态变化 存储到本地
+ipcRenderer.on('network-status-changed', (event, isOnline) => {
+  console.log('2222', isOnline)
+  useOnlineStore.setIsOnline(isOnline)
+  setState(isOnline, 'isOnline')
+})
 
 //切换nav
 const navIndex = computed(() => {
