@@ -10,6 +10,7 @@ import { getState } from "@/store";
 import { FORWARD_MSG_TYPE } from "@/constants";
 const { ipcRenderer } = window.electron
 export const useChatStore = defineStore('SimiTalk', () => {
+  const userInfo = ref({});
   const sessionStateSet = ref(new Set());
   const sessionCallIds = ref(new Set());
   const sessionList = ref([]);
@@ -517,6 +518,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
   }
   return {
     // State
+    userInfo,
     sessionStateSet,
     sessionCallIds,
     sessionList,
