@@ -179,19 +179,26 @@ const submit = async () => {
           message: "踢出成功",
           type: "success",
         });
-
-        const groupListObj = await getState("groupList");
-        // groupListObj.forEach((ele) => {
-        //   const targetId = props.nowSession.thirdID;
-        //   const sessionName = props.nowSession.sessionName;
-        //   ele.data = ele.data.map((item) => {
-        //     if (item.id === targetId) {
-        //       return { ...item, groupName: sessionName };
-        //     }
-        //     return item;
-        //   });
-        // });
         updateSessionobj(props.nowSession);
+        const time = Date.now();
+        ipcRenderer.send("kickOutGroupUser",{
+          "sendUserId": userInfo.id,
+          "messageType": MESSAGE_TYPE.INFORMEXITGROUP,
+          "messageBody": {
+            "outGroupMessage": {
+              "userIDs": selectList.value.map((item) => item.userId),
+              "type": 0,
+              "userNicks": selectList.value.map((item) => item.userNick)
+            },
+            "msgTime": time,
+            "clientMessageId": messageIdGenerator()
+          },
+          "groupId": props.nowSession.thirdID,
+          "chartType": 1,
+          "msgTime": time,
+          "objectType": 1,
+          "timestamp": time
+        })
       }
       loading.value = false;
     } catch {

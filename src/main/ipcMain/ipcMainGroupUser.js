@@ -15,7 +15,7 @@ import {
 } from '../SQLite/groupUserManager'
 import { myWindow } from '../index'
 import {sendMsg} from "../socket/index"
-import {handleAddGroup} from "../handleMessage/index.js";
+import {handleAddGroup,handleExitGroup} from "../handleMessage/index.js";
 
 /** 
  * 同步添加或更新群用户表中的某个人信息
@@ -89,6 +89,15 @@ ipcMain.on('upateGroupUser', async (event, args) => {
 ipcMain.on("inviteUserIntoGroup",(e,data)=>{
   sendMsg(data);
   handleAddGroup(data);
+})
+
+
+/**
+ * 踢出群聊
+ */
+ipcMain.on("kickOutGroupUser",(e,data)=>{
+  sendMsg(data);
+  handleExitGroup(data);
 })
 
 

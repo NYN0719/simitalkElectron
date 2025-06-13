@@ -296,6 +296,11 @@ function getAddGroupMsg(){
   }
   return `"${data.joinGroupMessage.inviteUser.userGroupNick}"邀请"${data.joinGroupMessage.beInviteUser.map(item=>item.userGroupNick)}"加入了群聊`
 }
+
+function getExitGroupMsg(){
+  const data = JSON.parse(props.chatItem.msgContent);
+  return `"${data.outGroupMessage.userNicks}" 被踢出群组`
+}
 </script>
 <template>
   <div
@@ -331,12 +336,11 @@ function getAddGroupMsg(){
         >
       </p>
     </div>
-    <div
-      v-if="chatItem.msgType === MESSAGE_TYPE.ADDGROUP"
-      class="chat-item-revoke"
-    >
-      <!-- 修改群名称消息 -->
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.ADDGROUP" class="chat-item-revoke">
       <p>{{ getAddGroupMsg() }}</p>
+    </div>
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.INFORMEXITGROUP" class="chat-item-revoke">
+      <p>{{ getExitGroupMsg() }}</p>
     </div>
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.Add">
 

@@ -212,6 +212,23 @@ export async function handleAddGroup(msg){
   await handleGroupManagerChange(msg,true);
 }
 
+export async function handleExitGroup(msg){
+  const chatManager = new ChatManager(msg.chartType,msg.groupId);
+  const data = {
+    clientMsgID: msg.messageBody.clientMessageId,
+    serverMsgID: msg.messageBody.messageId,
+    senderID: msg.sendUserId,
+    msgBelong: 2, 
+    msgType: msg.messageType,
+    msgState: 2, 
+    msgTime: msg.msgTime,
+    msgContent: JSON.stringify(msg.messageBody),
+  }
+  await chatManager.insertChatData(data);
+  await pushDataChat({ thirdID: msg.groupId, thirdType: msg.chartType, msgData:data })
+  GroupUserManager.deleteUserByGroupIdAndUserIds(item.groupId, item.messageBody.outGroupMessage.userIDs.split(","))
+}
+
 /**
  * 根据消息类型识别并处理消息。
  * @param {Object} item - 消息对象，包含消息类型和消息内容。
@@ -273,7 +290,7 @@ async function identifyMessageType(item, isHistory) {
     // 退群消息
     case MESSAGETYPE.INFORMEXITGROUP:
       // handleTelMessage(item, isHistory)
-      GroupUserManager.deleteUserByGroupIdAndUserIds(item.groupId, item.messageBody.outGroupMessage.userIDs.split(","))
+      await handleExitGroup(item);
       break
     // 合并消息
     case 30:
