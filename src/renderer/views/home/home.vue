@@ -15,10 +15,11 @@ const whiteListStore = useWhiteListStore();
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 
-// 监听网络状态变化 存储到本地
+// 监听网络状态变化 
 ipcRenderer.on('network-status-changed', (event, isOnline) => {
-  console.log('2222', isOnline)
+  // 存储到pinia
   useOnlineStore.setIsOnline(isOnline)
+  // 存储到本地文件
   setState(isOnline, 'isOnline')
 })
 
