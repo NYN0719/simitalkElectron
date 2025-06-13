@@ -18,6 +18,7 @@ import handleTelMessage from './telMessage'
 import handleHeBingMessage from './handleHeBingMessage'
 import handleChangeChatGroupName from './handleChangeChatGroupName.js'
 import handleGroupManagerChange from "./handleGroupManagerChange";
+import GroupUserManager from "../SQLite/groupUserManager.js";
 
 /**
  * 并行处理好友消息的函数。
@@ -250,9 +251,10 @@ async function identifyMessageType(item, isHistory) {
     case 18:
       await handleTelMessage(item, isHistory)
       break
-    // 电话消息
-    case 14:
-      handleTelMessage(item, isHistory)
+    // 退群消息
+    case MESSAGETYPE.INFORMEXITGROUP:
+      // handleTelMessage(item, isHistory)
+      GroupUserManager.deleteUserByGroupIdAndUserId(item.groupId, item.messageBody.outGroupMessage.userIDs.split(","))
       break
     // 合并消息
     case 30:
@@ -267,7 +269,7 @@ async function identifyMessageType(item, isHistory) {
     case MESSAGETYPE.BANADMIN:
       // 修改管理员
       await handleGroupManagerChange(item)
-      break;
+      break; 
     default:
       callback(item, isHistory)
       console.log(`identifyMessageType switch default:${item.messageType}`)
