@@ -34,7 +34,7 @@ import {
 import useBlack from "@/hook/useBlack";
 import { useOnline } from "@/store/store";
 const useOnlineStore = useOnline();
-const online =useOnlineStore.getterIsOnline
+const online = useOnlineStore.getterIsOnline
 const chatStore = useChatStore();
 const { addblack } = useBlack();
 const nowSession = computed(() => {
