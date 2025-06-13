@@ -5,7 +5,55 @@ import {
   getDataFromTable,
   getTableColumns
 } from './SQLiteUtils'
-import { insertColumnToTable } from './SQLiteUtils'
+import { insertColumnToTable,getDatabaseConnection } from './SQLiteUtils'
+
+class GroupUserManager {
+  constructor() {
+    this.tableName = groupUserTableName()
+  }
+
+  static getInstance() {
+    if (!GroupUserManager.instance) {
+      GroupUserManager.instance = new GroupUserManager();
+    }
+    return GroupUserManager.instance;
+  }
+
+  async createTable() {
+    await createGroupUserTable()
+  }
+
+  async insertOrReplaceGroupUser(data) {
+    return insertOrReplaceGroupUserToTable(data)
+  }
+
+  async getGroupUserByGroupIdAndUserId(userId, groupId) {
+    return getGroupUserByGroupIdAndUserIdFromTable(userId, groupId)
+  }
+
+  async getGroupUserByGroupId(groupId) {
+    return getGroupUserByGroupIdFromTable(groupId)
+  }
+  async deleteUserByGroupIdAndUserId(groupId, userIds) {
+    return new Promise((resolve, reject) => {
+      const placeholders = userIds.map(() => '?').join(',');
+      const sql = `DELETE FROM ${this.tableName} WHERE groupId = ? AND userId IN (${placeholders})`;
+      const params = [groupId, ...userIds];
+      const db = getDatabaseConnection();
+      db.run(sql, params, function (err) {
+        if (err) {
+          console.error('deleteUserByGroupIdAndUserId error:', err);
+          reject(err);
+        } else {
+          resolve(this.changes);
+        }
+      });
+    });
+  }
+}
+
+export default GroupUserManager.getInstance();
+
 export function groupUserTableName() {
   return `groupUserTable`
 }
