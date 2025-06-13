@@ -518,6 +518,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
   }
   return {
     // State
+    userInfo,
     sessionStateSet,
     sessionCallIds,
     sessionList,
