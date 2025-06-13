@@ -288,6 +288,11 @@ const updateChatItemSelected = (item) => {
   }
   chatStore.setMultiSelectMessages(multiSelectMessages);
 };
+
+function getAddGroupMsg(){
+  const data = JSON.parse(props.chatItem.msgContent);
+  return `"${data.joinGroupMessage.inviteUser.userGroupNick}"邀请"${data.joinGroupMessage.beInviteUser.map(item=>item.userGroupNick)}"加入了群聊`
+}
 </script>
 <template>
   <div
@@ -324,11 +329,14 @@ const updateChatItemSelected = (item) => {
       </p>
     </div>
     <div
-      v-if="chatItem.msgType === MESSAGE_TYPE.CHANGEDGROUPNAME"
+      v-if="chatItem.msgType === MESSAGE_TYPE.ADDGROUP"
       class="chat-item-revoke"
     >
       <!-- 修改群名称消息 -->
-      <p>{{ chatItem.msgContent }}</p>
+      <p>{{ getAddGroupMsg() }}</p>
+    </div>
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.Add">
+
     </div>
     <div
       v-else-if="

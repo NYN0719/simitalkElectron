@@ -18,7 +18,9 @@ import handleTelMessage from './telMessage'
 import handleHeBingMessage from './handleHeBingMessage'
 import handleChangeChatGroupName from './handleChangeChatGroupName.js'
 import handleGroupManagerChange from "./handleGroupManagerChange";
-import GroupUserManager from "../SQLite/groupUserManager.js";
+import GroupUserManager from "../SQLite/groupUserManager.ts";
+import ChatManager from "../SQLite/chatManager.ts";
+import {pushDataChat} from "../ipcMain/ipcMainChat.js"
 
 /**
  * 并行处理好友消息的函数。
@@ -193,6 +195,23 @@ async function handleChatRevokeMessage(chatObj) {
   await setSession(chatObj)
 }
 
+async function handleAddGroup(msg){
+  const chatManager = new ChatManager(msg.chartType,msg.groupId);
+  const data = {
+    clientMsgID: msg.messageBody.clientMessageId,
+    serverMsgID: msg.messageBody.messageId,
+    senderID: msg.sendUserId,
+    msgBelong: 2, 
+    msgType: msg.messageType,
+    msgState: 2, 
+    msgTime: msg.msgTime,
+    msgContent: JSON.stringify(msg.messageBody),
+  }
+  await chatManager.insertChatData(data);
+  await pushDataChat({ thirdID: msg.groupId, thirdType: msg.chartType, msgData:data })
+  await handleGroupManagerChange(msg,true);
+}
+
 /**
  * 根据消息类型识别并处理消息。
  * @param {Object} item - 消息对象，包含消息类型和消息内容。
@@ -222,8 +241,8 @@ async function identifyMessageType(item, isHistory) {
       await handleGroupAnnouncementMessage(item, isHistory)
       break
     case MESSAGETYPE.ADDGROUP:
-      callback(item, isHistory)
-      await handleGroupManagerChange(item,true);
+      // callback(item, isHistory)
+      await handleAddGroup(item);
       break
     case MESSAGETYPE.CARD:
       //名片
@@ -254,7 +273,7 @@ async function identifyMessageType(item, isHistory) {
     // 退群消息
     case MESSAGETYPE.INFORMEXITGROUP:
       // handleTelMessage(item, isHistory)
-      GroupUserManager.deleteUserByGroupIdAndUserId(item.groupId, item.messageBody.outGroupMessage.userIDs.split(","))
+      GroupUserManager.deleteUserByGroupIdAndUserIds(item.groupId, item.messageBody.outGroupMessage.userIDs.split(","))
       break
     // 合并消息
     case 30:
