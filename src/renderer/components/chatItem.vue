@@ -405,6 +405,7 @@ const updateChatItemSelected = (item) => {
               <div class="self-loading">
                 <WarnComponent
                   :chatItem="chatItem"
+                  :nowSession="nowSession"
                   v-if="chatItem.msgState === 3"
                 />
               </div>

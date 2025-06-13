@@ -63,7 +63,7 @@ export default class FileSliceUploader {
                 for (let i = 0; i < this.totalChunks; i++) {
                     this.uploadQueue.push(i);
                 }
-              await  this.processQueue();
+                await this.processQueue();
 
             } else {
                 throw new Error(`createChatFileMultipartUpload coee ${result.resultCode}`)

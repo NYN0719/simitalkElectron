@@ -21,12 +21,16 @@ import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import { updateImageChat } from "@/common/utils/ipcRender/ipcRenderImg";
 import { uploadFile } from "@/api";
 import { ElMessage } from "element-plus";
+import { MESSAGE_TYPE } from "@/constants/index";
+import useFile from "@/hook/useFile";
+const { retryUploadFile } = useFile();
+const props = defineProps(["chatItem","nowSession"]);
 
-const props = defineProps(["chatItem"]);
 const chatStore = useChatStore();
 import { useOnline } from "@/store/store";
 const useOnlineStore = useOnline();
 const online = useOnlineStore.getterIsOnline
+const isClick = ref(false)
 const reStart = async () => {
   if (!online.value) {
     return ElMessage({
@@ -34,58 +38,71 @@ const reStart = async () => {
       message: "请连接网络后重试",
     });
   }
+  if(isClick.value){
+    return
+  }
   const nowSession = chatStore.nowSession;
-  //普通消息文字消息
-  if (props.chatItem.msgType === 0) {
-    const viewData = dBDataToViewData(props.chatItem);
-    const data = viewDataMergeNowSession(viewData, nowSession);
-    data.isReStart = true;
-    sendMessage(data);
-  } else if (props.chatItem.msgType === 1) {
-    await updateImageChat({
-      thirdID: chatStore.nowSession.thirdID,
-      thirdType: chatStore.nowSession.thirdType,
-      clientMsgID: props.chatItem.clientMsgID,
-      msgState: 1,
-    });
-    if (!props.chatItem.localUrl && !props.chatItem.isUpload) {
-      window.api.downloadImage({
-        ...props.chatItem,
-        thirdType: chatStore.nowSession.thirdType,
-        thirdID: chatStore.nowSession.thirdID,
-        groupId:chatStore.nowSession.thirdID
-      });
-      return
+  
+  switch (props.chatItem.msgType) {
+    case MESSAGE_TYPE.TEXT: {
+      const viewData = dBDataToViewData(props.chatItem);
+      const data = viewDataMergeNowSession(viewData, nowSession);
+      data.isReStart = true;
+      sendMessage(data);
+      break;
     }
-
-    async function uploadImg(nowSession, clientMsgID) {
-      const msgContent = JSON.parse(props.chatItem.msgContent);
-      const result = await window.api.readFile(msgContent.localUrl);
-      const { code, data } = result;
-      if (code == 200) {
-        const blob = new Blob([data], { type: "image/png" }); // 创建 Blob 对象
-        const file = new File([blob], "chatImage.png", { type: "image/png" });
-        try {
-          let userUploadFileObj = await uploadFile(file);
-          if (userUploadFileObj.resultCode === "200") {
-            const sendData = {
-              messageType: 1,
-              chartType: nowSession.thirdType,
-              targetID: nowSession.thirdID,
-              localUrl: msgContent.localUrl,
-              messageBody: {
-                clientMessageId: clientMsgID,
-                smallImageUrl: userUploadFileObj.content.fileThumbnailUrl,
-                smallImageWide: userUploadFileObj.content.thumbnailFileWidth,
-                smallImageHeight: userUploadFileObj.content.thumbnailFileHeight,
-                imageUrl: userUploadFileObj.content.fileUrl,
-                imageWide: userUploadFileObj.content.fileWidth,
-                imageHeight: userUploadFileObj.content.fileHeight,
-                imageSuffix: userUploadFileObj.content.fileSuffix,
-              },
-            };
-            sendMessage(sendData);
-          } else {
+    case MESSAGE_TYPE.IMAGE: {
+      await updateImageChat({
+        thirdID: chatStore.nowSession.thirdID,
+        thirdType: chatStore.nowSession.thirdType,
+        clientMsgID: props.chatItem.clientMsgID,
+        msgState: 1,
+      });
+      if (!props.chatItem.localUrl && !props.chatItem.isUpload) {
+        window.api.downloadImage({
+          ...props.chatItem,
+          thirdType: chatStore.nowSession.thirdType,
+          thirdID: chatStore.nowSession.thirdID,
+          groupId: chatStore.nowSession.thirdID
+        });
+        return;
+      }
+      async function uploadImg(nowSession, clientMsgID) {
+        const msgContent = JSON.parse(props.chatItem.msgContent);
+        const result = await window.api.readFile(msgContent.localUrl);
+        const { code, data } = result;
+        if (code == 200) {
+          const blob = new Blob([data], { type: "image/png" }); // 创建 Blob 对象
+          const file = new File([blob], "chatImage.png", { type: "image/png" });
+          try {
+            let userUploadFileObj = await uploadFile(file);
+            if (userUploadFileObj.resultCode === "200") {
+              const sendData = {
+                messageType: 1,
+                chartType: nowSession.thirdType,
+                targetID: nowSession.thirdID,
+                localUrl: msgContent.localUrl,
+                messageBody: {
+                  clientMessageId: clientMsgID,
+                  smallImageUrl: userUploadFileObj.content.fileThumbnailUrl,
+                  smallImageWide: userUploadFileObj.content.thumbnailFileWidth,
+                  smallImageHeight: userUploadFileObj.content.thumbnailFileHeight,
+                  imageUrl: userUploadFileObj.content.fileUrl,
+                  imageWide: userUploadFileObj.content.fileWidth,
+                  imageHeight: userUploadFileObj.content.fileHeight,
+                  imageSuffix: userUploadFileObj.content.fileSuffix,
+                },
+              };
+              sendMessage(sendData);
+            } else {
+              updateImageChat({
+                thirdID: nowSession.thirdID,
+                thirdType: nowSession.thirdType,
+                clientMsgID: clientMsgID,
+                msgState: 3,
+              });
+            }
+          } catch (error) {
             updateImageChat({
               thirdID: nowSession.thirdID,
               thirdType: nowSession.thirdType,
@@ -93,49 +110,91 @@ const reStart = async () => {
               msgState: 3,
             });
           }
-        } catch (error) {
-          updateImageChat({
-            thirdID: nowSession.thirdID,
-            thirdType: nowSession.thirdType,
-            clientMsgID: clientMsgID,
-            msgState: 3,
-          });
         }
       }
+      uploadImg(nowSession, props.chatItem.clientMsgID);
+      break;
     }
-    uploadImg(nowSession, props.chatItem.clientMsgID);
-  } else if (props.chatItem.msgType === 5) {
-    if (props.chatItem.isUpload) {
-      window.api.continueUploadFile({
-        ...props.chatItem,
-        ...chatStore.nowSession,
-      });
-    } else {
-      window.api.continueDownFile({
-        ...props.chatItem,
-        ...chatStore.nowSession,
-        fileName: props.chatItem.fileName,
-        fileUrl: props.chatItem.fileURL,
-      });
+    case MESSAGE_TYPE.FILE: {
+      if (props.chatItem.isUpload) {
+        window.api.continueUploadFile({
+          ...props.chatItem,
+          ...chatStore.nowSession,
+        });
+      } else {
+        window.api.continueDownFile({
+          ...props.chatItem,
+          ...chatStore.nowSession,
+          fileName: props.chatItem.fileName,
+          fileUrl: props.chatItem.fileURL,
+        });
+      }
+      break;
     }
-  } else if (props.chatItem.msgType === 25) {
-    const msgContent = JSON.parse(props.chatItem.msgContent);
-    //引用消息重发
-    const data = {
-      messageType: props.chatItem.msgType,
-      targetID: chatStore.nowSession.thirdID,
-      chartType: chatStore.nowSession.thirdType,
-      clientMsgID: props.chatItem.clientMsgID,
-      msgContent: msgContent.text,
-      messageBody: {
-        clientMessageContent: msgContent.text,
-        quoteData: JSON.stringify(msgContent.quoteData),
-        cryptoVersion: 1,
-        clientMessageId: "",
-      },
-    };
-
-    sendMessage(data);
+    case MESSAGE_TYPE.QUOTE: {
+      const msgContent = JSON.parse(props.chatItem.msgContent);
+      //引用消息重发
+      const data = {
+        messageType: props.chatItem.msgType,
+        targetID: chatStore.nowSession.thirdID,
+        chartType: chatStore.nowSession.thirdType,
+        clientMsgID: props.chatItem.clientMsgID,
+        msgContent: msgContent.text,
+        messageBody: {
+          clientMessageContent: msgContent.text,
+          quoteData: JSON.stringify(msgContent.quoteData),
+          cryptoVersion: 1,
+          clientMessageId: "",
+        },
+      };
+      sendMessage(data);
+      break;
+    }
+    case MESSAGE_TYPE.VIDEO: {
+      // 没有上传封面，消息没有发送出去，重新上传
+      if(props.chatItem.fileState==0&&!props.chatItem.videoImageUrl){
+        isClick.value = true
+        const data = {
+          ...props.chatItem,
+          ...props.nowSession,
+        }
+        let fileData = {
+        chartType: data.thirdType,
+        targetID: data.thirdID,
+        messageType: data.msgType,
+        msgState: 1,
+        clientMessageId:data.clientMsgID,
+        path:data.fileUrl,
+        messageBody: {
+          ...props.chatItem,
+          clientMessageId:data.clientMsgID,
+          localUrl: data.localUrl,
+          fileName: data.fileName,
+          fileUrl: data.fileURL,
+          fileUrlCdn: "", //暂时不使用cdn
+          fileType: data.fileType,
+          fileSuffix: data.fileSuffix,
+          fileSize: data.fileSize,
+          // 0 未上传 上传中, 1, 上传成功, 2, 上传暂停
+          fileState: 0,
+          percentage: 1,
+          isUpload:true,
+          videoImageLocalUrl:data.videoImageLocalUrl
+        }
+      }
+        let params = {
+          ...data,
+          messageType:data.msgType,
+          filePath:data.fileUrl,
+          fileName:data.fileName,
+          clientMsgID:data.clientMessageId,
+          fileData
+        }
+      
+        retryUploadFile(params);
+      }
+      break;
+    }
   }
 };
 </script>
