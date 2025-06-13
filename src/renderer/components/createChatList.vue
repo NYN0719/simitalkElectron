@@ -6,6 +6,8 @@ import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
 import { ElMessageBox, ElMessage } from "element-plus";
 import CommonAvatarImage from "./commonAvatarImage.vue"
+import {MESSAGE_TYPE} from "../constants/index";
+import { messageIdGenerator } from "@/common/utils/encrypt";
 
 const { ipcRenderer } = window.electron;
 const searkey = ref(""); // 搜索
@@ -216,6 +218,31 @@ const submit = async () => {
             thirdID: props.nowSession.thirdID,
         })
         loading.value = false;
+        const time = Date.now();
+        ipcRenderer.send("inviteUserIntoGroup",{
+          "sendUserId": userInfo.id,
+          "messageType": MESSAGE_TYPE.ADDGROUP,
+          "messageBody": {
+            "msgTime": time,
+            "joinGroupMessage": {
+              "beInviteUser": selectList.value.map((item) => {
+                return {
+                  userId: item.userId,
+                  userGroupNick: item.userNick,
+                }
+              }),
+              "inviteUser": {
+                "userId": userInfo.id,
+                "userGroupNick": userInfo.userNick
+              }
+            },
+            "clientMessageId": messageIdGenerator()
+          },
+          "groupId": props.nowSession.thirdID,
+          "chartType": 1,
+          "msgTime": time,
+          "objectType": 1
+        })
       } catch(e) {
         console.log(e);
         loading.value = false;

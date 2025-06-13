@@ -195,7 +195,7 @@ async function handleChatRevokeMessage(chatObj) {
   await setSession(chatObj)
 }
 
-async function handleAddGroup(msg){
+export async function handleAddGroup(msg){
   const chatManager = new ChatManager(msg.chartType,msg.groupId);
   const data = {
     clientMsgID: msg.messageBody.clientMessageId,

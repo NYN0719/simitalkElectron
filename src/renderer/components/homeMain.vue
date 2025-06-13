@@ -33,6 +33,7 @@ import {
 } from "@/common/utils/ipcRendererEvents.js";
 import useBlack from "@/hook/useBlack";
 import { useOnline } from "@/store/store";
+import { onMounted } from "vue";
 const useOnlineStore = useOnline();
 const online = useOnlineStore.getterIsOnline
 const chatStore = useChatStore();
@@ -802,6 +803,10 @@ const handleSidebarMouseEnter = () => {
     sidebar.style.overflow = 'auto';
   }
 }
+
+onMounted(async ()=>{
+  chatStore.userInfo = await getUserInfo();
+})
 
 </script>
 <template>

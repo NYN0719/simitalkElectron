@@ -291,6 +291,9 @@ const updateChatItemSelected = (item) => {
 
 function getAddGroupMsg(){
   const data = JSON.parse(props.chatItem.msgContent);
+  if(chatStore.userInfo.id === data.joinGroupMessage.inviteUser.userId){
+    return `你邀请"${data.joinGroupMessage.beInviteUser.map(item=>item.userGroupNick)}"加入了群聊`
+  }
   return `"${data.joinGroupMessage.inviteUser.userGroupNick}"邀请"${data.joinGroupMessage.beInviteUser.map(item=>item.userGroupNick)}"加入了群聊`
 }
 </script>

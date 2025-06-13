@@ -14,6 +14,8 @@ import {
     checkAndAddColumns
 } from '../SQLite/groupUserManager'
 import { myWindow } from '../index'
+import {sendMsg} from "../socket/index"
+import {handleAddGroup} from "../handleMessage/index.js";
 
 /** 
  * 同步添加或更新群用户表中的某个人信息
@@ -79,6 +81,14 @@ ipcMain.on('upateGroupUser', async (event, args) => {
         console.log('upateGroupUser errror')
     }
 
+})
+
+/**
+ * 邀请人进群
+ */
+ipcMain.on("inviteUserIntoGroup",(e,data)=>{
+  sendMsg(data);
+  handleAddGroup(data);
 })
 
 
