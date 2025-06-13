@@ -175,7 +175,8 @@
 <script setup>
 import { ref, computed, watch } from "vue";
 import { formatBytes, formatString } from "@/common/utils/index";
-import { useOnline } from "@vueuse/core";
+import { useOnline } from "@/store/store";
+const useOnlineStore = useOnline();
 import { ElMessage } from "element-plus";
 import useNowSession from "@/hook/useNowSeesion";
 import { PROGRESS_COLORS } from "@/constants";
@@ -256,7 +257,7 @@ const handleFileClick = async () => {
 };
 
 const { nowSession } = useNowSession();
-const online = useOnline();
+const online = useOnlineStore.getterIsOnline
 const fileLoading = ref(false);
 const colors = ref(PROGRESS_COLORS);
 const isDownloading = ref(false);

@@ -22,7 +22,8 @@ const $message = proxy?.$message;
 import { ElMessage } from "element-plus";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
-import { useOnline } from "@vueuse/core";
+import { useOnline } from "@/store/store";
+const useOnlineStore = useOnline();
 import useNowSession from "@/hook/useNowSeesion";
 import { createMessage } from "@/common/plugins/globalMessage";
 
@@ -30,7 +31,7 @@ const { getNowSessionItem } = useNowSession();
 import { FORWARD_MSG_TYPE } from "@/constants";   
 import { isMsgCanSelect } from "@/common/utils";
 import ChatItem from "./chatItem.vue";
-const online = useOnline();
+const online = useOnlineStore.getterIsOnline
 const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
 });

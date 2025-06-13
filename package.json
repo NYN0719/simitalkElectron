@@ -1,6 +1,6 @@
 {
   "name": "SimiTalk",
-  "version": "1.0.8",
+  "version": "1.0.7",
   "description": "私米",
   "main": "./out/main/index.js",
   "author": "simitalk.com",
@@ -69,6 +69,7 @@
   "devDependencies": {
     "@electron-toolkit/eslint-config": "^1.0.1",
     "@rushstack/eslint-patch": "^1.6.1",
+    "@types/node": "^24.0.1",
     "@vitejs/plugin-vue": "^5.0.3",
     "@vue/eslint-config-prettier": "^9.0.0",
     "electron": "^28.3.3",

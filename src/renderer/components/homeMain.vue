@@ -32,8 +32,9 @@ import {
   sendMessage,
 } from "@/common/utils/ipcRendererEvents.js";
 import useBlack from "@/hook/useBlack";
-import { useOnline } from "@vueuse/core";
-const online = useOnline();
+import { useOnline } from "@/store/store";
+const useOnlineStore = useOnline();
+const online = useOnlineStore.getterIsOnline
 const chatStore = useChatStore();
 const { addblack } = useBlack();
 const nowSession = computed(() => {
@@ -959,7 +960,7 @@ const handleSidebarMouseEnter = () => {
             <!-- groupUserReport 是否需要审核 -->
             <!-- thirdType 好友类型  0单聊   1群聊 -->
             <!-- v-if="moredrawerObj.isGroupMaster || !moredrawerObj.groupUserReport || nowSession.thirdType === 0" -->
-            <li class="add" v-if="nowSession.thirdType == 0">
+            <li class="add" v-if="nowSession.thirdType == 0" @click="showCard($event,nowSession.thirdID)">
               <CommonAvatarImage :url="nowSession.sessionPic" :name="`user-${nowSession.thirdID}`" alt="" />
               <span>{{ nowSession.sessionName }}</span>
             </li>

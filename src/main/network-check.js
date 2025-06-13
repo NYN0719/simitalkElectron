@@ -1,21 +1,23 @@
 import { API_IP_LIST, SOCKET_IP_LIST } from "./constant";
 import axios from "axios";
 import { updateState } from "./ele-store";
-
+import NetworkService from "./utils/networkService";
+import { notifyRenderer } from "./ipcMain/ipcMainEvents";
 function setState(newGlobal, attribute) {
   try {
-    // 如果是声音设置，确保是布尔值
-    if (attribute === "notificationSound" && typeof newGlobal !== "boolean") {
-      throw new Error("声音设置必须是布尔值");
-    }
     updateState("update-state", newGlobal, attribute);
   } catch (error) {
     console.error("存储状态失败:", error);
     throw error;
   }
 }
-
-
+// 启动网络监听
+const startNetworkService = function (url) {
+  const networkService = new NetworkService(url);
+  networkService.on('networkChanged', (isOnline) => {
+      notifyRenderer('network-status-changed', isOnline);
+  });
+}
 const requests = function (list,type="api") {
   const path = type === "api" ? "/v1/base/check" : "/base/check";
   return list.map((url) => {
@@ -42,10 +44,12 @@ export async function checkApi() {
   const apiIp = "https://imapi1.simitalk.com";
   setState(apiIp, "apiIp");
   setState(false, "isApiCheck");
+  setState(true, "isOnline");
   if (import.meta.env.VITE_ENVIRMENT_NAME === "development") {
     // 开发环境直接使用配置的API地址
     setState(import.meta.env.VITE_API_URL, "apiIp");
     setState(true, "isApiCheck");
+    startNetworkService(import.meta.env.VITE_API_URL);
     return;
   }
   console.log("开始检查API地址");
@@ -61,7 +65,8 @@ export async function checkApi() {
       console.log(`API地址检查完成，用时 ${responseTime}ms`);
       setState(result.url, "apiIp");
       setState(true, "isApiCheck");
-    })
+      startNetworkService(result.url);
+     })
     .catch(() => {
       console.log("所有请求均失败");
       setState(false, "isApiCheck");

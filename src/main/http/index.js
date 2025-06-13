@@ -10,8 +10,7 @@ import axios from 'axios'
 import fetchObj from './fetchObj.js'
 import { getHeader } from '../utils.js'
 import { getState } from '../ele-store.js'
-import { ipcMain } from 'electron'
-
+import { notifyRenderer } from '../ipcMain/ipcMainEvents.js'
 const url = getState('', 'apiIp') || import.meta.env.VITE_API_URL
 const baseUrl = url
 
@@ -25,7 +24,7 @@ $axios.interceptors.response.use(
     async response => {
         if (response.data.resultCode === '401') {
         //   刷新token
-           ipcMain.send('refreshToken')
+           notifyRenderer('refreshToken')
         }
         return response
     },

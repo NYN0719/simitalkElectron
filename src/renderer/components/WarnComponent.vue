@@ -24,8 +24,9 @@ import { ElMessage } from "element-plus";
 
 const props = defineProps(["chatItem"]);
 const chatStore = useChatStore();
-import { useOnline } from "@vueuse/core";
-const online = useOnline();
+import { useOnline } from "@/store/store";
+const useOnlineStore = useOnline();
+const online = useOnlineStore.getterIsOnline
 const reStart = async () => {
   if (!online.value) {
     return ElMessage({
