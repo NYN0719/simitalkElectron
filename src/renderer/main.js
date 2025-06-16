@@ -18,8 +18,9 @@ import { createPinia } from 'pinia';
 import message from '@/common/plugins/globalMessage'
 import '@/common/utils/ipcRendererEvents'
 import '@/common/utils/log'
-import i18n from './i18n'
-
+import { createI18n } from 'vue-i18n'
+import zhCN from './i18n/locales/zh-CN'
+import i18n from './i18n/index'
 const app = createApp(App)
 
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {

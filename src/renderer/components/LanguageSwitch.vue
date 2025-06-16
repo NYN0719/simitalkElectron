@@ -24,7 +24,7 @@ import { ArrowDown } from '@element-plus/icons-vue'
 const { locale } = useI18n()
 
 const currentLanguage = computed(() => {
-  return locale.value === 'zh-CN' ? '中文' : 'English'
+  return locale.value === 'zh-CN' ? '中文' : locale.value === 'en-US' ? 'English' : '繁體中文'
 })
 
 const handleCommand = (command: string) => {

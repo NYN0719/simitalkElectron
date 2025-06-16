@@ -1,5 +1,3 @@
-import { compile } from "vue";
-
 export default {
   message: {
     main: {
