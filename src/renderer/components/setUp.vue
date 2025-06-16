@@ -23,9 +23,9 @@ const cancleSetUp = async () => {
 };
 // 退出登录
 const logout = () => {
-  ElMessageBox.confirm("确认退出登录？", "提示", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
+  ElMessageBox.confirm(getI18nPath('logoutTips'), getI18nPath('tips'), {
+    confirmButtonText: getI18nPath('confirm'),
+    cancelButtonText: getI18nPath('cancel'),
     type: "warning",
   })
     .then(() => {
@@ -63,7 +63,7 @@ function copyOrderNumber(val) {
   navigator.clipboard.writeText(val).then(() => {
     ElMessage({
       type: "success",
-      message: "复制成功",
+      message: getI18nPath('copySuccess'),
     });
   });
 }
@@ -96,9 +96,9 @@ function copyOrderNumber(val) {
           >
         </div>
         <div class="settings">
-          <span class="label">{{ $t('message.renderer.components.setUp.tipsVoice') }}</span>
+          <span class="label">{{ getI18nPath('tipsVoice') }}</span>
           <div class="setting-item">
-            <span class="desc">{{ $t('message.renderer.components.setUp.newMsgVoice') }}</span>
+            <span class="desc">{{ getI18nPath('newMsgVoice') }}</span>
             <el-switch
               v-model="notificationSound"
               @change="handleSoundChange"
@@ -106,7 +106,7 @@ function copyOrderNumber(val) {
             />
           </div>
           <div class="setting-item">
-            <span class="desc">{{ getI18nPath('switchLanguage') }}</span>
+            <span class="desc">{{ getI18nPath('selectLang') }}</span>
             <LanguageSwitch />
           </div>
         </div>

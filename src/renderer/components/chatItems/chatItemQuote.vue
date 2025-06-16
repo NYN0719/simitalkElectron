@@ -361,7 +361,7 @@
               @click="handleHebingMsgClick('2', chatItem)"
               style="white-space: wrap"
             >
-              {{ getMessageSenders + getI18nPath('userMsgHistory') }}
+              {{ `${getMessageSenders}${getI18nPath('userMsgHistory')}` }}
             </p>
             <p v-else>{{ chatItem.qutamsg }}</p>
           </div>

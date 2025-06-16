@@ -24,6 +24,8 @@ const chatStore = useChatStore();
 import { ElMessage } from "element-plus";
 import UpdateNotification from "@/components/UpdateNotification.vue";
 import { CHILD_VERSION } from "@/constants/config";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 // 国旗问题
 let documentClickEvt = function (event) {
   setTimeout(() => {
@@ -104,9 +106,9 @@ const sort = (a, b) => {
 };
 // 手机未注册弹窗展示内容
 const popupData = ref({
-  popupTitle: "手机号未注册",
-  popupMessage: "我们没有查询到您的手机号请您根据 提示进行注册",
-  confirmText: "去注册",
+  popupTitle: getI18nPath('noPhoneTips'),
+  popupMessage: getI18nPath('registPhoneTips'),
+  confirmText: getI18nPath('goRegister'),
   callback: () => {
     dialogVisible.value = false;
     gotoSignup();
@@ -116,22 +118,22 @@ const popupData = ref({
 const onLogin = async () => {
   try {
     if (!online.value) {
-      $message.error("请检查您的网络");
+      $message.error(getI18nPath('checkNetwork'));
       return;
     }
 
     if (!privacyCheck.value) {
-      $message.error("请勾选隐私协议和用户协议");
+      $message.error(getI18nPath('checkAgreement'));
       return;
     }
 
     if (!loginUsername.value) {
-      $message.error("请输入手机号！");
+      $message.error(getI18nPath('inputPhone'));
       return;
     }
 
     if (!loginPassword.value) {
-      $message.error("请输入密码");
+      $message.error(getI18nPath('inputPwd'));
       return;
     }
     // 防止重复点击
@@ -173,7 +175,8 @@ const onLogin = async () => {
   } catch (error) {
     loading.value = false;
     console.error("登录过程中发生错误:", error);
-    $message.error("登录失败，请稍后重试！");
+    $message.error(getI18nPath('loginFail'));
+
     ipcRenderer.invoke("check-network");
   }
 };
@@ -186,32 +189,32 @@ const signupCode = ref("");
 const onSignup = async () => {
   try {
     if (!online.value) {
-      $message.error("请检查您的网络");
+      $message.error(getI18nPath('checkNetwork'));
       return;
     }
 
     // 注册
     if (!privacyCheck.value) {
       // 是否勾选了隐私协议
-      $message.error("请勾选隐私协议和用户协议");
+      $message.error(getI18nPath('checkAgreement'));
       return;
     }
 
     if (!signupUsername.value) {
       // 判断手机号是否合法
-      $message.error("请输入手机号！");
+      $message.error(getI18nPath('inputPhone'));
       return;
     }
 
     if (signupCode.value.length !== 6) {
       // 判断验证码是否是6位
-      $message.error("验证码不正确，请重新输入！");
+      $message.error(getI18nPath('reInputCode'));
       return;
     }
 
     if (signupPassword.value.length < 6) {
       // 判断密码是否合法
-      $message.error("至少6位密码，请重新输入！");
+      $message.error(getI18nPath('pwdLong'));
       return;
     }
 
@@ -254,7 +257,7 @@ const onSignup = async () => {
   } catch (error) {
     loading.value = false; // 确保在发生错误时停止加载状态
     console.error("注册过程中发生错误:", error); // 打印错误信息
-    $message.error("注册失败，请稍后重试！"); // 提示用户
+    $message.error(getI18nPath('registFail')); // 提示用户
   }
 };
 // 去登录
@@ -323,7 +326,7 @@ const checkUpdates = (callback) => {
           if (callback) callback(true);
         }
       } else {
-        ElMessage.error(res.resultMsg || "检查更新失败");
+        ElMessage.error(res.resultMsg || getI18nPath('checkUpdateFail'));
         // 检查失败，继续执行回调
         if (callback) callback(true);
       }
@@ -434,7 +437,7 @@ getVersion();
   <div class="start" :class="{ 'show-login': showLogin }">
     <div class="start-content">
       <img src="@/assets/images/logo.png" alt="" class="logo" />
-      <p class="app-slogan">私聊不存储用户数据</p>
+      <p class="app-slogan">{{getI18nPath('slogan')}}</p>
     </div>
     <div class="login-area" :class="{ rotate: isRotate }">
       <div class="box" v-if="tabBar === 1">
@@ -445,7 +448,7 @@ getVersion();
           v-model:visible="schemaPopoverData.defaultVisible2"
           :use-chinese="true"
           :sort="sort"
-          searchInputPlaceholder="输入国家/地区名称"
+          :searchInputPlaceholder="getI18nPath('inputCountry')"
         >
           <div>
             <button
@@ -464,10 +467,10 @@ getVersion();
             </button>
           </div>
         </vue3-country-intl>
-        <p class="box-title">账号登录</p>
+        <p class="box-title">{{getI18nPath('loginNumber')}}</p>
         <input
           type="text"
-          placeholder="账号"
+          :placeholder="getI18nPath('account')"
           v-model="loginUsername"
           class="accountNumber"
           @input="validateInput"
@@ -476,7 +479,7 @@ getVersion();
         <div class="password-container">
           <input
             :type="showPassword ? 'text' : 'password'"
-            placeholder="请输入密码"
+            :placeholder="getI18nPath('inputPwd')"
             v-model="loginPassword"
             @keyup.enter="onLogin"
             style="padding-right: 35px"
@@ -486,13 +489,13 @@ getVersion();
             <el-icon v-else><Hide /></el-icon>
           </div>
         </div>
-        <el-button @click="onLogin" :loading="loading">登录</el-button>
+        <el-button @click="onLogin" :loading="loading">{{getI18nPath('login')}}</el-button>
         <div class="options">
           <span @click="gotoForgot">
             <!-- 忘记密码 -->
           </span>
           <!-- |  -->
-          <span @click="gotoSignup">注册新账号</span>
+          <span @click="gotoSignup">{{getI18nPath('registNewAccount')}}</span>
         </div>
         <p class="privacy-check">
           <!-- 选中 -->
@@ -511,14 +514,14 @@ getVersion();
             ><CircleCheck
           /></el-icon>
           <span
-            >我已阅读并同意私米<span
+            >{{getI18nPath('iRead')}}<span
               class="user-service"
               @click="openUserService"
-              >《用户服务协议》</span
+              >{{getI18nPath('userService')}}</span
             >
             <span class="privacy-policy" @click="openPrivacyPolicy"
-              >《隐私政策》</span
-            >并清楚的了解私米的使用条例</span
+              >{{getI18nPath('privacy')}}</span
+            >{{getI18nPath('iKnow')}}</span
           >
         </p>
       </div>
@@ -530,7 +533,7 @@ getVersion();
           v-model:visible="schemaPopoverData.defaultVisible2"
           :use-chinese="true"
           :sort="sort"
-          searchInputPlaceholder="输入国家/地区名称"
+          :searchInputPlaceholder="getI18nPath('inputCountry')"
         >
           <button
             type="button"
@@ -547,11 +550,11 @@ getVersion();
             <el-icon v-else><ArrowDown /></el-icon>
           </button>
         </vue3-country-intl>
-        <p class="box-title">注册账号</p>
+        <p class="box-title">{{ getI18nPath('registAccount') }}</p>
         <input
           type="text"
           @input="resgisInput"
-          placeholder="请输入手机号"
+          :placeholder="getI18nPath('inputPhone')"
           v-model="signupUsername"
           class="accountNumber"
         />
@@ -559,7 +562,7 @@ getVersion();
           <input
             type="text"
             max="6"
-            placeholder="请输入验证码"
+            :placeholder="getI18nPath('inputCode')"
             v-model="signupCode"
           />
           <send-code
@@ -572,7 +575,7 @@ getVersion();
         <div class="password-container">
           <input
             :type="showPassword ? 'text' : 'password'"
-            placeholder="请输入密码"
+            :placeholder="getI18nPath('inputPwd')"
             v-model="signupPassword"
             style="padding-right: 35px"
           />
@@ -586,8 +589,8 @@ getVersion();
           placeholder="请输入密码"
          
         /> -->
-        <el-button @click="onSignup" :loading="loading">注册</el-button>
-        <p class="tologin" @click="gotoLogin">已注册，去登录</p>
+        <el-button @click="onSignup" :loading="loading">{{getI18nPath('regist')}}</el-button>
+        <p class="tologin" @click="gotoLogin">{{getI18nPath('registed')}}</p>
         <p class="privacy-check">
           <el-icon
             color="#3D8AF5"
@@ -604,19 +607,19 @@ getVersion();
             ><CircleCheckFilled
           /></el-icon>
           <span
-            >我已阅读并同意私米<span
+            >{{getI18nPath('iRead')}}<span
               class="user-service"
               @click="openUserService"
-              >《用户服务协议》</span
+              >{{getI18nPath('userService')}}</span
             >
             <span class="privacy-policy" @click="openPrivacyPolicy"
-              >《隐私政策》</span
-            >并清楚的了解私米的使用条例</span
+              >{{getI18nPath('privacy')}}</span
+            >{{getI18nPath('iKnow')}}</span
           >
         </p>
       </div>
       <div class="box" v-else-if="tabBar === 3">
-        <p class="box-title">忘记密码</p>
+        <p class="box-title">{{getI18nPath('forgetPwd')}}</p>
       </div>
     </div>
     <el-dialog
@@ -628,7 +631,7 @@ getVersion();
       <span>{{ popupData.popupMessage }}</span>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">取消</el-button>
+          <el-button @click="dialogVisible = false">{{getI18nPath('cancel')}}</el-button>
           <el-button type="primary" @click="popupData.callback">
             {{ popupData.confirmText }}
           </el-button>
@@ -638,12 +641,12 @@ getVersion();
 
     <div class="footer">
       <div class="dataLoading" v-if="!showLogin">
-        加载中<span class="loading-dots"
+        {{getI18nPath('loading')}}<span class="loading-dots"
           ><span>·</span><span>·</span><span>·</span></span
         >
       </div>
-      <p class="version">私米 {{ version }}{{ CHILD_VERSION }}</p>
-      <p class="viewLog" @click="viewClick()">查看日志</p>
+      <p class="version">{{getI18nPath('simi')}} {{ version }}{{ CHILD_VERSION }}</p>
+      <p class="viewLog" @click="viewClick()">{{getI18nPath('seeLog')}}</p>
     </div>
     <UpdateNotification
       ref="updateNotificationRef"

@@ -28,14 +28,14 @@
                     <CommonAvatar :url="item.avatar" :name="`${item.type}-${item.id}`" />
                     <div>
                         <div>{{ item.markName || item.nickName }}</div>
-                        <div>{{ item.count }}条相关聊天记录</div>
+                        <div>{{ item.count }}{{ getI18nPath('aboutMsgHistroy') }}</div>
                     </div>
                 </li>
               </ul>
                 <div class="historyList" >
                     <div v-if="selected && selected.id" class="topInfo">
-                        <div>{{ historyList.length }}条与"<span :title="searchText" style="color:#3988FF;white-space: nowrap;text-overflow: ellipsis; max-width: 250px; overflow: hidden;">{{searchText}}</span>"相关的聊天记录</div>
-                        <div class="changeSession" @click="changeSession">进入聊天 <el-icon><ArrowRight /></el-icon></div>
+                        <div>{{ historyList.length }}{{ getI18nPath('number') }}"<span :title="searchText" style="color:#3988FF;white-space: nowrap;text-overflow: ellipsis; max-width: 250px; overflow: hidden;">{{searchText}}</span>"{{ getI18nPath('abooutMsg') }}</div>
+                        <div class="changeSession" @click="changeSession">{{ getI18nPath('insert') }} <el-icon><ArrowRight /></el-icon></div>
                     </div>
                     <ul id="historyList">
                         <li v-for="item in historyList" :key="item.ID">
@@ -61,10 +61,10 @@
                                         <QuoteNode v-else-if="item.msgType === MESSAGE_TYPE.QUOTE" :chatItem="item" />
                                         <CallNode v-else-if="item.msgType === MESSAGE_TYPE.VOICECALL" :chatItem="item" />
                                         <div v-else class="unsupported-message-type">
-                                            消息类型暂不支持预览 ({{ item.msgType }})
+                                            {{ getI18nPath('noSupportMsgView') }} ({{ item.msgType }})
                                         </div>
                                     </div>
-                                    <div class="locate" @click="locate(item)">定位到聊天位置</div>
+                                    <div class="locate" @click="locate(item)">{{ getI18nPath('positionChat') }}</div>
                                 </div>
                             </div>
                         </li>
@@ -73,7 +73,7 @@
             </template>
              <!-- 无搜索结果 -->
             <div class="noResult" v-if="!countList.length&&searchText" >
-                <div class="noResultText">暂无与 <span style="color:#3988FF;">"{{searchText}}"</span> 相关的聊天记录</div>
+                <div class="noResultText">{{ getI18nPath('no') }} <span style="color:#3988FF;">"{{searchText}}"</span> {{getI18nPath('abooutMsg')}}</div>
             </div>
             <!-- 无搜索内容 -->
             <div v-if="!searchText" class="noSearchText">
@@ -102,6 +102,8 @@ import ForwardNode from "@/components/chatItemDisplay/forwardNode.vue";
 import QuoteNode from "@/components/chatItemDisplay/quoteNode.vue";
 import CallNode from "@/components/chatItemDisplay/callNode.vue";
 import {chatFormatTimestamp} from "@/common/utils";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
 const {ipcRenderer} = window.electron
 const chatStore = useChatStore();
@@ -112,7 +114,7 @@ const selected = ref(null);
 
 
 onMounted(() => {
-    document.title = "搜索聊天记录";
+    document.title = getI18nPath('searchMsgHistory');
     
     ipcRenderer.on('search-result-history-counts', (e, data) => {
         countList.value = data || [];
