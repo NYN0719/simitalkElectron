@@ -41,7 +41,7 @@ const requests = function (list,type="api") {
 
 export async function checkApi() {
   // 设置默认API地址
-  const apiIp = "https://imapi1.simitalk.com";
+  const apiIp = import.meta.env.VITE_API_URL;
   setState(apiIp, "apiIp");
   setState(false, "isApiCheck");
   setState(true, "isOnline");
