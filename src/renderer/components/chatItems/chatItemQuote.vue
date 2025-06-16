@@ -379,6 +379,7 @@ import { useChatStore } from "@/store/pinia";
 import { nextTick } from "vue";
 import { createMessage } from "@/common/plugins/globalMessage";
 import DOMPurify from 'dompurify';
+import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 
 
 const props = defineProps({
@@ -424,11 +425,41 @@ function locateMsg(locateMsg){
   })
 }
 function locateMsgVideo(videoItem) {
-  if(props.chatItem.qutamsg == "该消息可能被删除或撤回") return
-  if(videoItem.fileState !=1){
-    locateMsg(videoItem)
-  }else{
-    handlePreviewClick(videoItem)
+  if(props.chatItem.qutamsg == "该消息可能被删除或撤回") return;
+  
+  if(videoItem.fileState != 1) {
+    locateMsg(videoItem);
+  } else {
+    // 检查视频文件是否存在
+    window.api.checkFileExists(videoItem.localUrl).then(data => {
+      if (!data.exists) {
+        // 重置引用视频状态
+        videoItem.fileState = 0;
+        videoItem.isUpload = false;
+        videoItem.percentage = 0;
+        
+        // 重置原视频状态
+        const chatList = chatStore.chatList;
+        const originalMsg = chatList.find((item) => item.clientMsgID === videoItem.clientMsgID);
+        if (originalMsg) {
+          originalMsg.fileState = 0;
+          originalMsg.isUpload = false;
+          originalMsg.percentage = 0;
+          const msgContentObj = JSON.parse(originalMsg.msgContent);
+          msgContentObj.fileState = 0;
+          msgContentObj.isUpload = false;
+          msgContentObj.percentage = 0;
+          updateFileToChatOrGroup({
+            thirdID: props.nowSession.thirdID,
+            thirdType: props.nowSession.thirdType,
+            clientMsgID: originalMsg.clientMsgID,
+            msgContent: JSON.stringify(msgContentObj),
+          });
+        }
+        return;
+      }
+      handlePreviewClick(videoItem);
+    });
   }
 }
 const parsedData = computed(() => {
@@ -726,18 +757,48 @@ const handleQuoteFileClick = async(item) => {
   if (props.multiSelect) {
     return null;
   }
-  if(props.chatItem.qutamsg == "该消息可能被删除或撤回") return
-  if(item.fileState !=1){
-     locateMsg(item);
-  }else{
-    const data = await window.api.checkFileExists(
-      item.localUrl 
-    );
-    if (data.exists) {
-      window.electron.ipcRenderer.send(
-        "open-file",
-        item.localUrl 
-      );
+  if(props.chatItem.qutamsg == "该消息可能被删除或撤回") return;
+  
+  if(item.fileState != 1) {
+    locateMsg(item);
+  } else {
+    try {
+      // 先检查文件是否存在
+      const data = await window.api.checkFileExists(item.localUrl);
+      if (!data.exists) {
+        locateMsg(item);
+        // 重置引用文件状态
+        item.fileState = 0;
+        item.isUpload = false;
+        item.percentage = 0;
+        // 重置原文件状态
+        const chatList = chatStore.chatList;
+        const originalMsg = chatList.find((msg) => msg.clientMsgID === item.clientMsgID);
+        if (originalMsg) {
+          originalMsg.fileState = 0;
+          originalMsg.isUpload = false;
+          originalMsg.percentage = 0;
+          const msgContentObj = JSON.parse(originalMsg.msgContent);
+          msgContentObj.fileState = 0;
+          msgContentObj.isUpload = false;
+          msgContentObj.percentage = 0;
+          updateFileToChatOrGroup({
+            thirdID: props.nowSession.thirdID,
+            thirdType: props.nowSession.thirdType,
+            clientMsgID: originalMsg.clientMsgID,
+            msgContent: JSON.stringify(msgContentObj),
+          });
+        }
+        ElMessage.error('文件不存在，请重新下载');
+        // 定位到原消息
+        return;
+      }
+      
+      // 文件存在，尝试打开
+      window.electron.ipcRenderer.send("open-file", item.localUrl);
+    } catch (error) {
+      console.error("打开文件失败:", error);
+      ElMessage.error(error.message || "打开文件失败");
     }
   }
 };
