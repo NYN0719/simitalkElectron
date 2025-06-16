@@ -1029,7 +1029,7 @@ pre {
   -webkit-user-select: text !important;
   -moz-user-select: text !important;
   -ms-user-select: text !important;
-  background: #f5f5f5 !important;
+  background: #e7e7e7 !important;
   margin-right: 5px;
   margin-left: 5px;
 }
@@ -1069,6 +1069,6 @@ pre {
 }
 
 .el-popper__arrow::before {
-  background: #f3f3f3 !important;
+  background: #e7e7e7 !important;
 }
 </style>
