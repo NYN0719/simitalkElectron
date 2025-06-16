@@ -195,8 +195,11 @@ const sessionGG = async (nowSession) => {
 const chatWarningRef = ref(null);
 const submitCreateChartSuccess = (nowSession) => {
   sessionGG(nowSession);
-  // 操作群成员,再次检查群内白名单
-  chatWarningRef.value?.getGroupInfo();
+  if(import.meta.env.VITE_APP_TYPE !== 'global'){
+    // 操作群成员,再次检查群内白名单
+    chatWarningRef.value?.getGroupInfo();
+  }
+  
 };
 sessionGG(nowSession.value);
 const moredrawer = ref(false);
@@ -720,6 +723,9 @@ const clearUnderNum = () => {
 };
 // 获取群消息后，重新检查群组未读消息的风险检查
 const getUserOrGroupInfo = async()=>{
+  if(import.meta.env.VITE_APP_TYPE === 'global'){
+    return;
+  }
   await chatWarningRef.value?.init();
   // 群组
   if(nowSession.value.thirdType === 1){

@@ -37,5 +37,5 @@ app.mount('#app')
 
 const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development"
 if (isDev) {
-	document.title = '私米Dev'
+	document.title = `私米 ${import.meta.env.VITE_APP_NAME} Dev`
 } 

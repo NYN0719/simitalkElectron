@@ -1,5 +1,5 @@
 {
-  "name": "SimiTalk-GLB",
+  "name": "SimiTalk-GLOBAL",
   "version": "1.0.7",
   "description": "私米",
   "main": "./out/main/index.js",
@@ -9,6 +9,7 @@
     "format": "prettier --write .",
     "lint": "eslint . --ext .js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix",
     "dev": "electron-vite dev",
+    
     "start": "electron-vite dev --mode development",
     "start:prod": "electron-vite dev --mode production",
     "build:dev": "electron-vite build --mode development",
@@ -25,7 +26,15 @@
     "build:mac": "npm run build && electron-builder --mac -c electron-builder.yml",
     "build:mac:arm64": "npm run build && electron-builder --mac --arm64 -c electron-builder.yml",
     "build:mac:x64": "npm run build && electron-builder --mac --x64 -c electron-builder.yml",
-    "build:linux": "npm run build && electron-builder --linux -c electron-builder.yml"
+    "build:linux": "npm run build && electron-builder --linux -c electron-builder.yml",
+
+    "dev:global": "electron-vite dev --mode globalDev",
+    "build:win:dev:global": "npm run build:dev --mode globalProduction && electron-builder --win -c electron-builder.dev.yml",
+    "build:mac:dev:global": "npm run build:dev --mode globalProduction && electron-builder --mac -c electron-builder.dev.yml",
+    "build:linux:dev:global": "npm run build:dev --mode globalProduction && electron-builder --linux -c electron-builder.dev.yml",
+    "build:mac:global": "npm run build --mode globalProduction && electron-builder --mac -c electron-builder.yml",
+    "build:win:global": "npm run build --mode globalProduction && electron-builder --win -c electron-builder.yml",
+    "build:linux:global": "npm run build --mode globalProduction && electron-builder --linux -c electron-builder.yml"
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.0",

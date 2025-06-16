@@ -12,11 +12,10 @@ import {
   screen, session,
 } from "electron";
 const path = require("path");
-import packageJSON from '../../package.json'
 
 // ====== 开发/生产环境隔离设置 ======
 const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development"
-const appName = packageJSON.name
+const appName = import.meta.env.VITE_APP_NAME
 const appId = isDev ? `com.electron.${appName}.dev` : `com.electron.${appName}`;
 // 设置 userData 路径隔离
 if (isDev) {

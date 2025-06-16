@@ -33,7 +33,7 @@ watch(()=>navIndex.value, (newVal,oldVal) => {
   }
 })
 
-if(import.meta.env.VITE_VERSION !== 'global'){
+if(import.meta.env.VITE_APP_TYPE !== 'global'){
   whiteListStore.init();
 }
 
