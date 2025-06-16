@@ -262,7 +262,7 @@ const prviewChat = async (chatItem) => {
   if (!data.exists) {
     ElMessage({
       type: "error",
-      message: "视频文件不存在,请重新下载",
+      message: $t('message.render.components.chatItems.chatItemVideo.noVideo'),
     });
     // 重置视频状态
     chatItem.fileState = 0;

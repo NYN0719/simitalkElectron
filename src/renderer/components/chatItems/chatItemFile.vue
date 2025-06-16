@@ -219,13 +219,13 @@ const handleFileClick = async () => {
     if (!online.value) {
       return ElMessage({
         type: "error",
-        message: "请连接网络后重试",
+        message: $t('message.render.components.chatItems.chatItemFile.noNetwork'),
       });
     }
     if (!props.chatItem.fileURL) {
       return ElMessage({
         type: "error",
-        message: "下载失败",
+        message: $t('message.render.components.chatItems.chatItemFile.downloadFailed'),
       });
     }
     // 打开文件
@@ -240,7 +240,7 @@ const handleFileClick = async () => {
     } else {
       ElMessage({
         type: "error",
-        message: "文件不存在,请重新下载",
+        message: $t('message.render.components.chatItems.chatItemFile.fileNotExist'),
       });
       props.chatItem.fileState = 0;
       props.chatItem.isUpload = false;

@@ -30,6 +30,7 @@
 <script setup>
 import { computed } from "vue";
 import { createMessage } from "@/common/plugins/globalMessage";
+import { useI18n } from "vue-i18n";
 
 const props = defineProps({
   chatItem: {
@@ -41,6 +42,8 @@ const props = defineProps({
     default: false
   }
 });
+
+const i18n = useI18n();
 
 // 处理文章点击
 const handleArticleClick = () => {
@@ -66,7 +69,7 @@ const parsedData = computed(() => {
 });
 
 const tostClick = () => {
-  createMessage("请前往手机端查看");
+  createMessage(i18n.t('message.render.components.chatItems.chatItemArticle.SeeArticleTips'));
 };
 </script>
 

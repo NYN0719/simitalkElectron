@@ -9,10 +9,10 @@
         <img :src="chatItem.cardAvatarURL" alt="" class="card-avatar" />
         <div class="card-info-box">
           <p class="card-nick">{{ chatItem.cardNick }}</p>
-          <p class="card-id">CID:{{ chatItem.cardName }}</p>
+          <p class="card-id">{{ $t('message.render.components.chatItems.chatItemCard.cid') }}:{{ chatItem.cardName }}</p>
         </div>
       </div>
-      <p class="card-text">个人名片</p>
+      <p class="card-text">{{ $t('message.render.components.chatItems.chatItemCard.userCard') }}</p>
     </div>
   </div>
 </template>

@@ -29,11 +29,11 @@
           </div>
         </div>
       </div>
-      <p class="forward-footer">聊天记录</p>
+      <p class="forward-footer">{{ $t('message.render.components.chatItems.chatItemForward.chatHistory') }}</p>
     </div>
     <!-- 兼容之前的老数据 -->
     <div v-else>
-      暂不支持该消息，请前往移动端查看
+      {{ $t('message.render.components.chatItems.chatItemForward.unsupportedMobile') }}
     </div>
   </div>
 </template>
@@ -102,21 +102,21 @@ const messages = computed(() => {
 const getMessageTypeText = (msgType) => {
   switch (msgType) {
     case 1:
-      return "[图片]";
+      return $t('message.render.components.chatItems.chatItemForward.image');
     case 2:
-      return "[语音]";
+      return $t('message.render.components.chatItems.chatItemForward.voice');
     case 5:
-      return "[文件]";
+      return $t('message.render.components.chatItems.chatItemForward.file');
     case 6:
-      return "[名片]";
+      return $t('message.render.components.chatItems.chatItemForward.card');
     case 13:
-      return "[视频]";
+      return $t('message.render.components.chatItems.chatItemForward.video');
     case 69:
-      return "[文章]";
+      return $t('message.render.components.chatItems.chatItemForward.article');
     case 131:
-      return "[语音通话]";
+      return $t('message.render.components.chatItems.chatItemForward.voiceCall');
     default:
-      return "暂不支持的消息类型";
+      return $t('message.render.components.chatItems.chatItemForward.unsupportedMessageType');
   }
 };
 
@@ -143,7 +143,7 @@ const getMessageSenders = computed(() => {
   if (!messages.value || messages.value.length === 0) return "";
   const hasGroupNick = messages.value.some((msg) => msg.user.userGroupNick);
   if (hasGroupNick) {
-    return "群聊";
+    return $t('message.render.components.chatItems.chatItemForward.groupChat');
   }
   // 只用userNick
   const uniqueUsers = new Set(
@@ -158,7 +158,7 @@ const getMessageSenders = computed(() => {
 // 抽取公共的用户数组处理逻辑
 const processUserArray = (userArray) => {
   if (!userArray || userArray.length === 0) {
-    return "群聊";
+    return $t('message.render.components.chatItems.chatItemForward.groupChat');
   }
 
   // 直接返回第一个用户名
@@ -174,7 +174,7 @@ const processUserArray = (userArray) => {
     }
   }
 
-  return "群聊";
+  return $t('message.render.components.chatItems.chatItemForward.groupChat');
 };
 </script>
 

@@ -2,7 +2,7 @@
   <div>
     <!-- 语音通话/视频通话消息 -->
     <div class="content-call">
-      [语音通话]
+      {{ $t('message.render.components.chatItems.chatItemCall.cllMsgType') }}
     </div>
   </div>
 </template>

@@ -27,7 +27,7 @@
       class="voice-time"
       v-else
     >
-      [语音]
+      {{ $t('message.render.components.chatItems.chatItemVoice.voice') }}
     </div>
   </div>
 </template>
