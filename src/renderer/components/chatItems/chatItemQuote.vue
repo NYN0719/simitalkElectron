@@ -9,7 +9,7 @@
       <div class="qutedataObj" @contextmenu.prevent.stop="showMenu($event, parsedData.quoteData)">
         <!-- 文本 -->
         <div class="qutedata qutaQuatText" v-if="parsedData.quoteData?.messageType == 0">
-          <el-tooltip :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"  effect="light" trigger="click">
+          <el-tooltip :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"  effect="light" trigger="hover">
           <template #content>
             <div class="quote-content-popover-box">
               <pre style="white-space: normal" class="quoteUserName" v-if="chatItem.msgBelong == 1">{{
@@ -1016,7 +1016,7 @@ pre {
 }
 .quote-content-popover-box{
   max-width: 300px;
-  max-height: 150px;
+  max-height: 600px;
   overflow: auto;
 }
 
@@ -1029,10 +1029,9 @@ pre {
   -webkit-user-select: text !important;
   -moz-user-select: text !important;
   -ms-user-select: text !important;
-  background:#f5f5f5 !important;
+  background: #f5f5f5 !important;
   margin-right: 5px;
   margin-left: 5px;
-
 }
 
 .el-popper.is-light .el-popper__content {
@@ -1040,6 +1039,8 @@ pre {
   -webkit-user-select: text !important;
   -moz-user-select: text !important;
   -ms-user-select: text !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
 }
 
 .el-popper.is-light .quote-content-popover-box {
@@ -1048,6 +1049,11 @@ pre {
   -moz-user-select: text !important;
   -ms-user-select: text !important;
   cursor: text;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  max-width: 280px;
+  max-height: 300px;
+  overflow: auto;
 }
 
 .el-popper.is-light pre {
@@ -1056,8 +1062,13 @@ pre {
   -moz-user-select: text !important;
   -ms-user-select: text !important;
   cursor: text;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  margin: 0;
+  padding: 0;
 }
-.el-popper__arrow::before{
-  background:#F3F3F3 !important;
+
+.el-popper__arrow::before {
+  background: #f3f3f3 !important;
 }
 </style>
