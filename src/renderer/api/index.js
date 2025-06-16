@@ -173,6 +173,9 @@ async function resFetchParam(params, args) {
     params.url = params.url + queryString
     params.headers = header
   }
+  if(import.meta.env.VITE_VERSION == 'global'){
+    params.url = (params.glbUrl || params.url)
+  }
   if (params.method === 'post') {
     handleParams()
   } else if (params.method === 'get') {

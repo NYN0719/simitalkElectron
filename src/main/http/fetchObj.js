@@ -6,6 +6,9 @@
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/http/fetchObj.js
  */
+
+import packageJSON from '../../../package.json';
+
 export default {
   userLoginByChainless: {
     // 通过账号密码登录密聊
@@ -278,7 +281,12 @@ export default {
     url: '/v1/upload/abortChatFileMultipartUpload',
     glbUrl: '/v1/upload/cannelSegment',
   },
-
+  // 应用更新
+  upgradeVersion: {
+    method: 'post',
+    url: '/v1/version/upgrade',
+    glbUrl: '/v1/version/check',
+  },
   listChatFileMultipartUploadParts: {
     method: 'post',
     url: 'v1/upload/listChatFileMultipartUploadParts',
@@ -294,7 +302,6 @@ export default {
   getSensitiveWords: {
     method: 'post',
     url: '/v1/earlywarningKeyword/getAllEarlywrningWordToClient',
-    glbUrl: '/v1/earlywarningKeyword/getAllEarlywrningWordToClient',
   },
   //初始化用户配置
   uploadUserSettings: {

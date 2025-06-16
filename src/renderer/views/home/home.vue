@@ -33,7 +33,10 @@ watch(()=>navIndex.value, (newVal,oldVal) => {
   }
 })
 
-whiteListStore.init();
+if(import.meta.env.VITE_VERSION !== 'global'){
+  whiteListStore.init();
+}
+
 
 
 </script>
