@@ -19,9 +19,9 @@ import base64ToFile from "@/common/utils/base64ToFile";
 import { uploadImge } from "@/api";
 import { updateImageChat } from "@/common/utils/ipcRender/ipcRenderImg";
 const { ipcRenderer } = window.electron
-
+import { MESSAGE_TYPE } from "@/constants/index";
 export default function useFile() {
-  const { proxy } = getCurrentInstance();
+  // const { proxy } = getCurrentInstance();
   const chatStore = useChatStore();
   const sendFileVisible = ref(false);
   const file = ref([]);
@@ -62,7 +62,7 @@ export default function useFile() {
       let fileData = {
         chartType: nowSession.value.thirdType,
         targetID: nowSession.value.thirdID,
-        messageType: 5,
+        messageType: MESSAGE_TYPE.FILE,
         msgState: 1,
         messageBody: {
           clientMessageId,
@@ -110,7 +110,7 @@ export default function useFile() {
         };
       }
       await insertChatSync(fileData);
-      if (fileData.messageType === 13) {
+      if (fileData.messageType === MESSAGE_TYPE.VIDEO) {
         // 重置上传视频状态fileState =0 作用：上传视频时，先显示上传图标--------start
         fileData.messageBody.fileState = 0;
         let { chartType: thirdType, targetID: thirdID, messageBody } = fileData
@@ -156,7 +156,7 @@ export default function useFile() {
         // 尝试上传封面,必须先上传封面
         await uploadThumbnail();
         processVideoFile(fileData, currentFile, clientMessageId);
-      } else if (fileData.messageType === 1) {
+      } else if (fileData.messageType === MESSAGE_TYPE.IMAGE) {
         processImageFile(currentFile, nowSession.value, clientMessageId);
       } else {
         window.api.startUploadFile({
@@ -188,7 +188,7 @@ export default function useFile() {
         let userUploadFileObj = await uploadImge(imgFile);
         if (userUploadFileObj.resultCode === "200") {
           const sendData = {
-            messageType: 1,
+            messageType: MESSAGE_TYPE.IMAGE,
             chartType: nowSession.thirdType,
             targetID: nowSession.thirdID,
             messageBody: {
@@ -355,6 +355,60 @@ export default function useFile() {
     }
   };
 
+  // 重试上传视频
+  const retryUploadFile = async(msgData) => {
+    const { fileData, clientMessageId } = msgData;
+    if (msgData.messageType === MESSAGE_TYPE.VIDEO) {
+      const captureBase64Data = await ipcRenderer.invoke('capture-first-frame', fileData.path);
+      const base64Data = captureBase64Data
+        // 添加封面上传重试机制
+      const uploadThumbnail = async (maxRetries = 3) => {
+        let retryCount = 0;
+        
+        while (retryCount < maxRetries) {
+          try {
+            const imgfile = base64ToFile(base64Data, "chatImage.png");
+            const result = await uploadImge(imgfile);
+            
+            // 确保 result 存在且有 resultCode 属性
+            if (result && result.resultCode === "200") {
+              console.log("视频封面上传成功:", result.content.fileUrl);
+              fileData.messageBody.videoImageUrl = result.content.fileUrl;
+              fileData.messageBody.videoImageWidth = result.content.fileWidth;
+              fileData.messageBody.videoImageHeight = result.content.fileHeight;
+              return true;
+            } else {
+              throw new Error("上传结果无效或上传失败");
+            }
+          } catch (error) {
+            retryCount++;
+            console.error(`视频封面上传失败(第${retryCount}次尝试):`, error);
+            
+            if (retryCount >= maxRetries) {
+              console.error("视频封面上传失败，达到最大重试次数");
+              return false;
+            }
+            
+            // 指数退避策略
+            await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, retryCount - 1)));
+          }
+        }
+      };
+      // 尝试上传封面,必须先上传封面
+      await uploadThumbnail();
+      const fileName = fileData.messageBody.fileName
+      // 无论截图成功与否，都继续上传视频文件
+      window.api.startUploadFile({
+        clientMsgID: clientMessageId,
+        thirdID: fileData.thirdID,
+        thirdType: fileData.thirdType,
+        fileData: JSON.stringify(fileData),
+        filePath: fileData.path,
+        fileName: fileName,
+      });
+    }
+  };
+
   return {
     sendFileVisible,
     file,
@@ -366,5 +420,6 @@ export default function useFile() {
     // handleFileChange,
     triggerFileInput,
     getFileType,
+    retryUploadFile
   };
 }

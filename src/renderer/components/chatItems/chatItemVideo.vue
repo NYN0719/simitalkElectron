@@ -78,6 +78,7 @@ import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat"
 import { useChatStore } from "@/store/pinia";
 import { PROGRESS_COLORS } from "@/constants";
 import { ElMessage } from "element-plus";
+import { retrySendVideoMsg } from "@/common/utils/retrySendMsg";
 const chatStore = useChatStore();
 const props = defineProps({
   chatItem: {
@@ -96,6 +97,8 @@ const props = defineProps({
 
 const emit = defineEmits(["updateChatItemSelected"]);
 const handleVideoClick = () => {
+  //  自己发的是上传，别人发的是下载，因为props.chatItem.msgBelong 存在undefined 的情况
+  const isUpload = props.chatItem.msgBelong == 0? true:false
   if (props.multiSelect) {
     return null;
   }
@@ -106,9 +109,9 @@ const handleVideoClick = () => {
     (props.chatItem.fileState == 0 && props.chatItem.percentage == 0) ||
     props.chatItem.fileState == 2
   ) {
-    return continueFile(props.chatItem.isUpload, props.chatItem.percentage);
+    return continueFile(isUpload, props.chatItem.percentage);
   } else if (props.chatItem.fileState == 0 && props.chatItem.percentage > 0) {
-    return pauseFile(props.chatItem.isUpload);
+    return pauseFile(isUpload);
   }
 
   return null;
@@ -174,6 +177,10 @@ const setVideoImageItemWidthAndHeight = () => {
     hasVideoImageWidthAndHeight.value = true;
   }
 }
+// 没有发送出去  // 没有上传封面，消息没有发送出去
+const isNotSend = computed(()=>{
+  return props.chatItem.msgState === 3&&props.chatItem.fileState==0&&!props.chatItem.videoImageUrl
+})
 
 // 暂停下载
 const fileLoading = ref(false);
@@ -181,6 +188,12 @@ const pauseFile = (isUpload) => {
   if (fileLoading.value) return; // 如果正在加载，直接返回
   fileLoading.value = true; // 设置加载状态为 true
   if (isUpload) {
+    if(isNotSend.value){
+      fileLoading.value = false
+      props.chatItem.percentage = 0
+      props.chatItem.isUpload = true
+      return
+    }
     window.api.pauseUploadFile({
       ...props.chatItem,
       ...props.nowSession,
@@ -197,10 +210,24 @@ const pauseFile = (isUpload) => {
     fileLoading.value = false;
   }, 1000);
 };
-const continueFile = (isUpload, num) => {
+const reUploadLoading = ref(false)
+const continueFile = async (isUpload, num) => {
   if (fileLoading.value) return;
   fileLoading.value = true;
   if (isUpload) {
+    if(isNotSend.value&&!reUploadLoading.value){
+      reUploadLoading.value = true
+      props.chatItem.percentage = 1
+      props.chatItem.fileState = 0
+     // 重新上传视频
+      await retrySendVideoMsg({
+        ...props.chatItem,
+        ...props.nowSession,
+      })
+      fileLoading.value = false
+      reUploadLoading.value = false
+      return
+    }
     window.api.continueUploadFile({
       ...props.chatItem,
       ...props.nowSession,
