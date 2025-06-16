@@ -5,6 +5,8 @@ import { ElMessage,ElMessageBox } from "element-plus";
 import { logoutFunction } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
 import LanguageSwitch from "./LanguageSwitch.vue";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const chatStore = useChatStore();
 const props = defineProps({
   setUpModelShow: {
@@ -21,9 +23,9 @@ const cancleSetUp = async () => {
 };
 // 退出登录
 const logout = () => {
-  ElMessageBox.confirm("确认退出登录？", "提示", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
+  ElMessageBox.confirm(getI18nPath('logoutTips'), getI18nPath('tips'), {
+    confirmButtonText: getI18nPath('confirm'),
+    cancelButtonText: getI18nPath('cancel'),
     type: "warning",
   })
     .then(() => {
@@ -61,7 +63,7 @@ function copyOrderNumber(val) {
   navigator.clipboard.writeText(val).then(() => {
     ElMessage({
       type: "success",
-      message: "复制成功",
+      message: getI18nPath('copySuccess'),
     });
   });
 }
@@ -72,7 +74,7 @@ function copyOrderNumber(val) {
     <el-dialog
       style="border-radius: 8px; width: 470px"
       :model-value="setUpModelShow"
-      title="设置"
+      :title="getI18nPath('set')"
       @close="cancleSetUp"
     >
       <div class="content">
@@ -90,13 +92,13 @@ function copyOrderNumber(val) {
             </div>
           </div>
           <el-button type="primary" class="logout-btn" @click="logout"
-            >退出登录</el-button
+            >{{ getI18nPath('logout') }}</el-button
           >
         </div>
         <div class="settings">
-          <span class="label">{{ $t('message.renderer.components.setUp.tipsVoice') }}</span>
+          <span class="label">{{ getI18nPath('tipsVoice') }}</span>
           <div class="setting-item">
-            <span class="desc">{{ $t('message.renderer.components.setUp.newMsgVoice') }}</span>
+            <span class="desc">{{ getI18nPath('newMsgVoice') }}</span>
             <el-switch
               v-model="notificationSound"
               @change="handleSoundChange"
@@ -104,7 +106,7 @@ function copyOrderNumber(val) {
             />
           </div>
           <div class="setting-item">
-            <span class="desc">切换语言</span>
+            <span class="desc">{{ getI18nPath('selectLang') }}</span>
             <LanguageSwitch />
           </div>
         </div>

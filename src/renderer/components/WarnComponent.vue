@@ -29,13 +29,15 @@ const props = defineProps(["chatItem","nowSession"]);
 const chatStore = useChatStore();
 import { useOnline } from "@/store/store";
 const useOnlineStore = useOnline();
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const online = useOnlineStore.getterIsOnline
 const isClick = ref(false)
 const reStart = async () => {
   if (!online.value) {
     return ElMessage({
       type: "error",
-      message: "请连接网络后重试",
+      message: getI18nPath("noNetworkTips"),
     });
   }
   if(isClick.value){

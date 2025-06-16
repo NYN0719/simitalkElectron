@@ -11,7 +11,8 @@ import useNowSession from "@/hook/useNowSeesion";
 const { getNowSessionItem } = useNowSession();
 import { createMessage } from "@/common/plugins/globalMessage";
 import { getFriendListAndGroupList } from "@/common/utils/init";
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
@@ -46,7 +47,7 @@ const updateFriendMarkName = async () => {
   const markName = userInfoCardObj.value.userInfo.markName;
   const charLength = calculateCharLength(markName);
   if (charLength > 20) {
-    createMessage("备注名不能超过20个字符（中文占2个字符）");
+    createMessage(getI18nPath('remarkLongTips'));
     return;
   }
   chatStore.chatList.forEach((item) => {
@@ -195,7 +196,7 @@ const addFriendSend = async () => {
   };
   const userAddFriendObj = await useAsyncData("userAddFriend", reData);
   if (userAddFriendObj.resultCode === "200") {
-    createMessage("已发送");
+    createMessage(getI18nPath('sended'));
     // ElMessage({
     //   type: "success",
     //   message: "已发送",
@@ -216,7 +217,7 @@ const addFriendSend = async () => {
 };
 function copyOrderNumber(val) {
   navigator.clipboard.writeText(val).then(() => {
-    createMessage("复制成功");
+    createMessage(getI18nPath('copySuccess'));
   });
 }
 
@@ -278,7 +279,7 @@ const handleInputBlur = (event) => {
                   userInfoCardObj.userInfo.addCardType !== 0
                 "
               >
-                昵称：<span
+                {{ getI18nPath('name') }}:<span
                   style="cursor: pointer"
                   @dblclick="copyOrderNumber(userInfoCardObj.userInfo.userNick)"
                   >{{ userInfoCardObj.userInfo.userNick }}</span
@@ -293,8 +294,8 @@ const handleInputBlur = (event) => {
                 /></el-icon>
               </p>
               <p class="userinfo-text" v-if="userInfoCardObj.userInfo.tpUserId">
-                {{
-                  `无链ID：${displacementDecrypt(userInfoCardObj.userInfo.tpUserId)}`
+                {{ getI18nPath('chainlessId') }}:{{
+                  displacementDecrypt(userInfoCardObj.userInfo.tpUserId)
                 }}
                 <el-icon
                   @click="
@@ -314,10 +315,10 @@ const handleInputBlur = (event) => {
           style="margin-top: 10px;border-bottom: none;"
           v-if="userInfoCardObj.userInfo.isFriend && !userInfoCardObj.userInfo.isMe"
         >
-          <p class="userinfo-title">备注</p>
+          <p class="userinfo-title">{{ getI18nPath('remark') }}</p>
           <el-input
             v-model="userInfoCardObj.userInfo.markName"
-            placeholder="添加备注名"
+            :placeholder="getI18nPath('iuputRemark')"
             class="remark-input"
             v-if="inputMarkName"
             @blur="handleInputBlur"
@@ -346,7 +347,7 @@ const handleInputBlur = (event) => {
             @mousedown.prevent="updateFriendMarkName"
             >保存</el-button
           > -->
-          <div class="updateBtn" @mousedown.prevent="updateFriendMarkName" v-show="inputMarkName">保存</div>
+          <div class="updateBtn" @mousedown.prevent="updateFriendMarkName" v-show="inputMarkName">{{getI18nPath('save')}}</div>
         </li>
         <li
           class="userinfo-list-bot"
@@ -355,7 +356,7 @@ const handleInputBlur = (event) => {
 
         >
           <p class="userinfo-text">
-            个性签名: {{ userInfoCardObj.userInfo.userSign || "暂未设置" }}
+            {{getI18nPath('sign')}}: {{ userInfoCardObj.userInfo.userSign || getI18nPath('notSetSign') }}
           </p>
         </li>
         <!-- <li v-if="userInfoCardObj.userInfo.isFriend">
@@ -374,7 +375,7 @@ const handleInputBlur = (event) => {
               alt=""
               class="icon-operating"
             />
-            <p>发消息</p>
+            <p>{{getI18nPath('sendMsg')}}</p>
           </li>
           <!-- <li>
           <img src="../assets/images/dianhua.png" alt="" class="icon-operating">
@@ -385,7 +386,7 @@ const handleInputBlur = (event) => {
           <p>博客</p>
         </li> -->
         </ul>
-        <p class="add-friend-btn" v-if="!userInfoCardObj.userInfo.isFriend" @click="sendFriendFun">添加好友</p>
+        <p class="add-friend-btn" v-if="!userInfoCardObj.userInfo.isFriend" @click="sendFriendFun">{{getI18nPath('addFriend')}}</p>
       </div>
 
 
@@ -394,7 +395,7 @@ const handleInputBlur = (event) => {
   </div>
   <el-dialog
     v-model="sendMoudleType"
-    title="发送好友申请信息"
+    :title="getI18nPath('addFriendTittle')"
     align-top
     style="width: 30%; border-radius: 10px"
     @close="cancle"
@@ -402,19 +403,19 @@ const handleInputBlur = (event) => {
     <el-space direction="vertical" alignment="start">
       <el-input
         v-model="greetWord"
-        placeholder="跟新朋友打个招呼吧！"
+        :placeholder="getI18nPath('sendGreet')"
         maxlength="32"
       >
-        <template #prepend>问候</template>
+        <template #prepend>{{ getI18nPath('greet') }}</template>
       </el-input>
-      <el-input v-model="notesWord" placeholder="设置好友备注" maxlength="15">
-        <template #prepend>备注</template>
+      <el-input v-model="notesWord" :placeholder="getI18nPath('setFriendRemark')" maxlength="15">
+        <template #prepend>{{ getI18nPath('remark') }}</template>
       </el-input>
     </el-space>
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="sendMoudleType = false">取消</el-button>
-        <el-button type="primary" @click="addFriendSend"> 发送 </el-button>
+        <el-button @click="sendMoudleType = false">{{ getI18nPath('cancel') }}</el-button>
+        <el-button type="primary" @click="addFriendSend"> {{ getI18nPath('send') }} </el-button>
       </div>
     </template>
   </el-dialog>

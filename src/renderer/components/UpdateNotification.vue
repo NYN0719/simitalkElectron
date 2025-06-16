@@ -2,7 +2,7 @@
   <div class="update-notification">
     <el-dialog
       :model-value="visible"
-      :title="`私米${chatStore.versionInfo?.version}更新说明`"
+      :title="`${getI18nPath('tittle')}${chatStore.versionInfo?.version}${getI18nPath('updateNotes')}`"
       width="400px"
       :close-on-click-modal="false"
       :close-on-press-escape="false"
@@ -10,7 +10,7 @@
       :before-close="handleClose"
       style="border-radius: 10px; width: 470px"
     >
-      <div>亲爱的用户：</div>
+      <div>{{ getI18nPath('updateNotes') }}</div>
       <div class="content">
         <pre>{{ chatStore.versionInfo?.updateInfo }}</pre>
       </div>
@@ -24,7 +24,7 @@
           :percentage="downloadProgress"
           :format="format"
         ></el-progress>
-        <div class="progress-text">正在下载更新，请稍候...</div>
+        <div class="progress-text">{{ getI18nPath('loadingTips') }}</div>
       </div>
       <template #footer>
         <div class="dialog-footer">
@@ -33,14 +33,14 @@
             @click="cancle"
             :disabled="status === 'downloading'"
             v-if="!chatStore.versionInfo?.forciblyUpdate"
-            >稍后更新</el-button
+            >{{ getI18nPath('loadingWait') }}</el-button
           >
           <el-button
             type="primary"
             @click="nowUpdate"
             :disabled="status === 'downloading'"
           >
-            {{ status === "downloaded" ? "立即安装" : "立即更新" }}
+            {{ status === "downloaded" ? getI18nPath('nowInstall') : getI18nPath('nowUpdate') }}
           </el-button>
         </div>
       </template>
@@ -52,7 +52,8 @@
 import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { useChatStore } from "@/store/pinia";
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 // 添加防抖函数
 const debounce = (fn, delay) => {
   let timer = null;
@@ -89,13 +90,13 @@ onMounted(() => {
     status.value = "downloaded";
     downloadedFilePath.value = data?.filePath;
     console.log("已保存下载文件路径:", downloadedFilePath.value);
-    showMessage("success", "更新已下载完成，可以安装更新");
+    showMessage("success", getI18nPath('loadingSuccessTips'));
     downloadProgress.value = 100;
   });
   ipcRenderer.on("update-error", (event, error) => {
     if (status.value !== 'error') {
       status.value = "error";
-      errorMessage.value = error.message || "未知错误";
+      errorMessage.value = error.message || getI18nPath('error');
       showMessage("error", `更新失败: ${errorMessage.value}`);
     }
   });
@@ -113,7 +114,7 @@ onMounted(() => {
       }
     } else {
       console.error("无效的进度对象:", progressObj);
-      showMessage("warning", "接收到无效的进度信息");
+      showMessage("warning", getI18nPath('nullSchedule'));
     }
   });
 });
@@ -241,7 +242,7 @@ const handleAction = () => {
 
 ipcRenderer.on("update-not-available", () => {
   status.value = "not-available";
-  showMessage("info", "当前已是最新版本");
+  showMessage("info", getI18nPath('versionTips'));
   setTimeout(() => {
     closeDialog();
   }, 1500);
@@ -264,7 +265,7 @@ ipcRenderer.on("download-progress", (event, progressObj) => {
     }
   } else {
     console.error("无效的进度对象:", progressObj);
-    showMessage("warning", "接收到无效的进度信息");
+    showMessage("warning", getI18nPath('nullSchedule'));
   }
 });
 
@@ -282,7 +283,7 @@ ipcRenderer.on("download-progress", (event, progressObj) => {
 ipcRenderer.on("download-started", () => {
   status.value = "downloading";
   downloadProgress.value = 0;
-  showMessage("info", "开始下载更新");
+  showMessage("info", getI18nPath('startLoading'));
 });
 
 // 添加标志位，防止重复提示
@@ -323,9 +324,9 @@ const handleDialogClick = () => {
 // 添加对话框关闭前的处理函数
 const handleClose = (done) => {
   if (status.value === "downloading" || status.value == "downloaded") {
-    ElMessageBox.confirm("继续操作将中断更新，是否继续？", "提示", {
-      confirmButtonText: "确定",
-      cancelButtonText: "取消",
+    ElMessageBox.confirm(getI18nPath('interruptTips'),getI18nPath('tips'), {
+      confirmButtonText: getI18nPath('confirm'),
+      cancelButtonText: getI18nPath('cancel'),
       type: "warning",
     })
       .then(() => {
@@ -359,7 +360,7 @@ defineExpose({
 });
 // 监听打开文件错误
 ipcRenderer.on("open-file-error", (event, error) => {
-  ElMessage.error(`打开文件失败: ${error.message}`);
+  ElMessage.error(error.message);
 });
 // 在其他事件监听器附近添加
 ipcRenderer.on("download-canceled", () => {
@@ -368,7 +369,7 @@ ipcRenderer.on("download-canceled", () => {
     downloadProgress.value = 0;
     updateDownloadedNotified = false;
     // showMessage("info", "取消更新成功");
-    showMessage("success", "取消更新");
+    showMessage("success",getI18nPath('cancelUpdate'));
     // visible.value = false
     // 发送事件通知父组件可以继续进入应用
     emit("update-later");
