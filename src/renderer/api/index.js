@@ -233,8 +233,12 @@ function uploadImge(file, onProgress) {
     const type = file.name.split('.').pop();
     const newFile = renameFile(file, `${new Date().getTime()}.${type}`);
     formData.append('file', newFile);
+    const resUrlInfo = fetchObj['uploadPrivateChatFile'];
+    if(import.meta.env.VITE_APP_TYPE === 'global'){
+      resUrlInfo.url = resUrlInfo.glbUrl;
+    }
     $axios({
-      ...fetchObj['uploadPrivateChatFile'],
+      ...resUrlInfo,
       data: formData,
       headers: header,
       timeout: 2 * 60 * 1000,

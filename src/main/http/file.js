@@ -59,7 +59,7 @@ export async function uploadOracleAddProgress(data, retries = 3) {
                 method: 'put',
                 url,
                 data: arrayBuffer,
-                headers: { authorization: headers[0].authorization, date: headers[1].date },
+                headers: headers.reduce((p,c)=>{return Object.assign(p,c)},{}),
                 timeout: 60 * 60000,
                 signal, // 取消请求
                 onUploadProgress: (progressEvent) => {
