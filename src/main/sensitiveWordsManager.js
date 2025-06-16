@@ -17,6 +17,17 @@ const defaultMsgRiskInfo = JSON.stringify({
   warningText: "",
   matches: [],
 });
+const languageMap = {
+  "zh-CN": "zh_CN",
+  "en-US": "en_US",
+  "zh-TW": "zh_TW",
+}
+
+const getLanguage = (data) => {
+  const language = store.get("state.language");
+  const target = languageMap[language] ?? "zh_CN";
+  return data?.[target] ?? "";
+}
 // earlywarningKeyword 转换为 msgRiskInfo
 
 
@@ -26,7 +37,7 @@ const earlywarningKeywordToMsgRiskInfo = (earlywarningKeyword) => {
     const json = JSON.parse(earlywarningKeyword);
     const res = {
       isRisk: true,
-      warningText: warningWordConfig[json.typeId]?.zh_CN,
+      warningText: getLanguage(warningWordConfig[json.typeId]),
       matches: [json],
     };
     return JSON.stringify(res);
@@ -374,10 +385,10 @@ class SensitiveWordsManager {
       const isPolitical = match.typeId === 6;
       if (isPolitical) {
         // 有政治敏感词，则根据敏感词类型id，获取敏感词配置
-        warningText = warningWordConfig?.[6]?.zh_CN;
+        warningText = getLanguage(warningWordConfig?.[6]);
       } else {
         // 没有政治敏感词，则根据敏感词类型id，获取敏感词配置
-        warningText = warningWordConfig[match.typeId]?.zh_CN;
+        warningText = getLanguage(warningWordConfig[match.typeId]);
       }
 
       if (chartType == "user") {

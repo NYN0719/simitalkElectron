@@ -3,7 +3,7 @@
     <p class="sensitive-words-check-text">
       <span class="icon-container">
         <el-icon :size="18" color="#d68a79" ><Warning /></el-icon>
-        <span style="color: #d68a79;margin-left: 5px;">{{ getI18nPath('attention') }}</span>
+        <span style="color: #d68a79;margin-left: 5px;">{{ getI18nPath('tips') }}</span>
         </span>
           {{ msgRiskInfo.warningText }}
     </p>
