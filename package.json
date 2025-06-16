@@ -28,13 +28,16 @@
     "build:mac:x64": "npm run build && electron-builder --mac --x64 -c electron-builder.yml",
     "build:linux": "npm run build && electron-builder --linux -c electron-builder.yml",
 
+    
     "dev:global": "electron-vite dev --mode globalDev",
-    "build:win:dev:global": "npm run build:dev --mode globalProduction && electron-builder --win -c electron-builder.dev.yml",
-    "build:mac:dev:global": "npm run build:dev --mode globalProduction && electron-builder --mac -c electron-builder.dev.yml",
-    "build:linux:dev:global": "npm run build:dev --mode globalProduction && electron-builder --linux -c electron-builder.dev.yml",
-    "build:mac:global": "npm run build --mode globalProduction && electron-builder --mac -c electron-builder.yml",
-    "build:win:global": "npm run build --mode globalProduction && electron-builder --win -c electron-builder.yml",
-    "build:linux:global": "npm run build --mode globalProduction && electron-builder --linux -c electron-builder.yml"
+    "build:dev:global": "electron-vite build --mode globalDev",
+    "build:global": "electron-vite build --mode globalProduction",
+    "build:win:dev:global": "npm run build:dev:global && electron-builder --win -c electron-builder.dev.yml",
+    "build:mac:dev:global": "npm run build:dev:global && electron-builder --mac -c electron-builder.dev.yml",
+    "build:linux:dev:global": "npm run build:dev:global && electron-builder --linux -c electron-builder.dev.yml",
+    "build:mac:global": "npm run build:global && electron-builder --mac -c electron-builder.yml",
+    "build:win:global": "npm run build:global && electron-builder --win -c electron-builder.yml",
+    "build:linux:global": "npm run build:global && electron-builder --linux -c electron-builder.yml"
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.0",
