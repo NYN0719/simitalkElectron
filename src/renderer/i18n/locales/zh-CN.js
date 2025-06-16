@@ -347,6 +347,8 @@ export default {
           friendNotes: "备注",
           cancel: "取消",
           send: "发送",
+          multiSelect: "多选",
+          locateMsg: "定位消息",
         },
         createChatList: {
           //创建会话&群聊添加删除

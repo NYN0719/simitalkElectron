@@ -352,6 +352,8 @@ export default {
           friendNotes: "Note",
           cancel: "Cancel",
           send: "Send",
+          multiSelect: "Multi select",
+          locateMsg: "Locate message",
         },
         createChatList: {
           //Create conversation & group chat add/remove

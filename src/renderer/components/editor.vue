@@ -1165,7 +1165,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
       class="editGround"
       v-else-if="!groupDetail?.groupType || !isUserInGroup"
     >
-      <el-icon><Warning /></el-icon>{{ getI18nPath('sendFailed') }}
+      <el-icon><Warning /></el-icon>{{ getI18nPath('quitGroupTips') }}
     </div>
 
     <!-- <input

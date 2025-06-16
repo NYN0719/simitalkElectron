@@ -29,7 +29,7 @@
           </div>
         </div>
       </div>
-      <p class="forward-footer">{{ getI18nPath('chatHistory') }}</p>
+      <p class="forward-footer">{{ getI18nPath('msgHistory') }}</p>
     </div>
     <!-- 兼容之前的老数据 -->
     <div v-else>
