@@ -7,8 +7,6 @@
  * @FilePath: /SimiTalk-electron/src/main/http/fetchObj.js
  */
 
-import packageJSON from '../../../package.json';
-
 export default {
   userLoginByChainless: {
     // 通过账号密码登录密聊

@@ -2,7 +2,7 @@ const Store = require('electron-store')
 import { app } from "electron";
 const path = require("path");
 import packageJSON from '../../package.json'
-const appName = packageJSON.name
+const appName = import.meta.env.VITE_APP_NAME
 // 创建一个新的 Store 实例，传入一个唯一的名字
 const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development"
 const userDataPath = isDev
