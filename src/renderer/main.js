@@ -18,6 +18,8 @@ import { createPinia } from 'pinia';
 import message from '@/common/plugins/globalMessage'
 import '@/common/utils/ipcRendererEvents'
 import '@/common/utils/log'
+import i18n from './i18n'
+
 const app = createApp(App)
 
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
@@ -28,7 +30,7 @@ app.component(Vue3CountryIntl.name, Vue3CountryIntl);
 app.use(ElementPlus, {
 	locale: zhCn,
 })
-// +
+app.use(i18n)
 app.use(message)  
 app.use(VirtualScroller)
 app.use(router)

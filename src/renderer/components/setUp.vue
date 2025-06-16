@@ -4,6 +4,7 @@ import { getState, setState, getUserInfo } from "@/store";
 import { ElMessage,ElMessageBox } from "element-plus";
 import { logoutFunction } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
+import LanguageSwitch from "./LanguageSwitch.vue";
 const chatStore = useChatStore();
 const props = defineProps({
   setUpModelShow: {
@@ -101,6 +102,10 @@ function copyOrderNumber(val) {
               @change="handleSoundChange"
               class="sound-switch"
             />
+          </div>
+          <div class="setting-item">
+            <span class="desc">切换语言</span>
+            <LanguageSwitch />
           </div>
         </div>
       </div>
