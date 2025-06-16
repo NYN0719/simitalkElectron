@@ -1,7 +1,7 @@
 <template>
     <ul :style="ulStyle" class="sessionMenu">
-        <li @click="changeTopUp">{{contextItem.isTop===1?'取消置顶':'置顶'}}</li>
-        <li @click="changeDisturb">{{contextItem.disturbSetting===1?'取消消息免打扰':'消息免打扰'}}</li>
+        <li @click="changeTopUp">{{contextItem.isTop===1?getI18nPath('cancelPinChat'):getI18nPath('pinChat')}}</li> 
+        <li @click="changeDisturb">{{contextItem.disturbSetting===1?getI18nPath('cancelMsgRemind'):getI18nPath('msgRemind')}}</li>
     </ul>
 </template>
 
@@ -9,6 +9,8 @@
 import { ref, watch, computed, onMounted, onUnmounted } from 'vue';
 import {updateSessionStatus} from '@/api/session';
 const { ipcRenderer } = window.electron;
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
 const props = defineProps({
   contextItem: Object,

@@ -10,7 +10,8 @@ import UpdateNotification from "./UpdateNotification.vue";
 import { CHILD_VERSION } from "@/constants/config";
 import { createMessage } from "@/common/plugins/globalMessage";
 const chatStore = useChatStore();
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   aboutUsModelShow: {
     type: Boolean,
@@ -52,21 +53,21 @@ const systemVersionClcik = () => {
 };
 const copyInfo = () => {
   const info = `
-        设备类型: ${systemInfo.value.osName}
-        芯片: ${systemInfo.value.chip}
-        CPU: ${systemInfo.value.architecture}
-        系统版本: ${systemInfo.value.release}
-        系统语言: ${systemInfo.value.language}
-        当前App版本: v${version}${CHILD_VERSION}
-        网络信息：${systemInfo.value.network && systemInfo.value.network.length > 0 ? systemInfo.value.network[0].type : "无网络信息"}
-        分辨率: ${systemInfo.value.displays.map((item) => `(${item.size.width}x${item.size.height}/${item.label || "内置显示屏"})`).join(", ")}
+${getI18nPath('deviceType')}: ${systemInfo.value.osName}
+${getI18nPath('chip')}: ${systemInfo.value.chip}
+${getI18nPath('cpu')}: ${systemInfo.value.architecture}
+${getI18nPath('systeamVersion')}: ${systemInfo.value.release}
+${getI18nPath('systeamLanguage')}: ${systemInfo.value.language}
+${getI18nPath('appVersion')}: v${version}${CHILD_VERSION}
+${getI18nPath('networkInfo')}: ${systemInfo.value.network && systemInfo.value.network.length > 0 ? systemInfo.value.network[0].type : "无网络信息"}
+${getI18nPath('resolution')}: ${systemInfo.value.displays.map((item) => `(${item.size.width}x${item.size.height}/${item.label || "内置显示屏"})`).join(", ")}
       `;
 
   // 使用 Clipboard API 复制信息
   navigator.clipboard
     .writeText(info)
     .then(() => {
-      createMessage("复制成功");
+      createMessage(getI18nPath('copySuccess'));
       // ElMessage.success("复制成功");
       // 可以在这里添加用户反馈，比如弹出提示
     })
@@ -91,7 +92,7 @@ const checkUpdates = ()=>{
   }).then(res=>{
     if(res.resultCode ==200){
       if(!res.content.upgrade){
-        createMessage('当前已是最新版本')
+        createMessage(getI18nPath('versionTips'))
         // ElMessage.success('当前已是最新版本')
         return
       }
@@ -151,7 +152,7 @@ const handleCloseQuestionDialog = () => {
       class="add-friend-dialog"
       style="border-radius: 10px; width: 470px"
       :model-value="aboutUsModelShow"
-      title="关于私米"
+      :title="getI18nPath('aboutSimi')"
       @close="cancelAddFriend"
       center
     >
@@ -160,69 +161,69 @@ const handleCloseQuestionDialog = () => {
           <img src="../assets/images/icon.png" alt="" />
         </div>
         <div class="versionMsg">
-          <p class="versionMsg-title">私米</p>
+          <p class="versionMsg-title">{{ getI18nPath('versionTittle') }}</p>
           <p class="versionMsg-version">
             V{{ version }}{{ CHILD_VERSION }}
             <span v-if="nodeEnvTitle"> {{ nodeEnvTitle }}</span>
           </p>
         </div>
         <div class="systemVersion">
-          <span @click="checkUpdates">检查更新</span>
-          <span @click="systemVersionClcik">系统版本信息</span>
+          <span @click="checkUpdates">{{ getI18nPath('checkUpdate') }}</span>
+          <span @click="systemVersionClcik">{{ getI18nPath('systeamVersionInfo') }}</span>
         </div>
         <div class="userAgreement">
           <p class="userAgreement-agreement" @click="openUserService">
-            服务协议
+            {{ getI18nPath('serviceAgreement') }}
           </p>
           <p class="userAgreementLine">|</p>
           <p class="userAgreement-agreement" @click="openPrivacyPolicy">
-            隐私政策
+            {{ getI18nPath('privacyPolicy') }}
           </p>
           <p class="userAgreementLine">|</p>
           <!-- <p class="userAgreement-agreement" @click="openLog">查看日志</p> -->
-          <p class="userAgreement-agreement" @click="openQuestionDialog">问题反馈</p>
+          <p class="userAgreement-agreement" @click="openQuestionDialog">{{ getI18nPath('questionFeedback') }}</p>
         </div>
         <div class="reserved">
-          <p class="reservedCompany">北京隋唐史信息科技有限公司版权所有</p>
+          <p class="reservedCompany">{{ getI18nPath('commpany') }}</p>
           <p class="reservedMsg">
-            Copytight ©️ 2025私米 com，All Rights Reserved
+            {{ getI18nPath('copyRight1') }} ©️ {{ getI18nPath('copyRight2') }}
           </p>
         </div>
       </div>
     </el-dialog>
-    <el-dialog v-model="dialogTableVisible" title="版本信息" width="470">
+    <el-dialog v-model="dialogTableVisible" :title="getI18nPath('versionInfo')" width="470">
       <div class="userSystemClass">
-        <div class="userSystemClass-title">设备类型:</div>
+        <div class="userSystemClass-title">{{ getI18nPath('deviceType') }}:</div>
         <div class="userSystemClass-msg">{{ systemInfo.osName }}</div>
       </div>
       <div class="userSystemClass">
-        <div class="userSystemClass-title">芯片:</div>
+        <div class="userSystemClass-title">{{ getI18nPath('chip') }}:</div>
         <div class="userSystemClass-msg">{{ systemInfo.chip }}</div>
       </div>
       <div class="userSystemClass">
-        <div class="userSystemClass-title">CPU:</div>
+        <div class="userSystemClass-title">{{ getI18nPath('cpu') }}:</div>
         <div class="userSystemClass-msg">{{ systemInfo.architecture }}</div>
       </div>
       <div class="userSystemClass">
-        <div class="userSystemClass-title">系统版本:</div>
+        <div class="userSystemClass-title">{{ getI18nPath('systeamVersion') }}:</div>
         <div class="userSystemClass-msg">{{ systemInfo.release }}</div>
       </div>
       <div class="userSystemClass">
-        <div class="userSystemClass-title">系统语言:</div>
+        <div class="userSystemClass-title">{{ getI18nPath('systeamLanguage') }}:</div>
         <div class="userSystemClass-msg">
           {{ systemInfo.language }}
         </div>
       </div>
       <div class="userSystemClass">
-        <div class="userSystemClass-title">当前App版本:</div>
+        <div class="userSystemClass-title">{{ getI18nPath('appVersion') }}:</div>
         <div class="userSystemClass-msg">V{{ version }}{{ CHILD_VERSION }}</div>
       </div>
       <div class="userSystemClass">
-        <div class="userSystemClass-title">网络信息:</div>
+        <div class="userSystemClass-title">{{ getI18nPath('networkInfo') }}:</div>
         <div class="userSystemClass-msg">{{ systemInfo.network[0].type }}</div>
       </div>
       <div class="userSystemClass">
-        <div class="userSystemClass-title">分辨率:</div>
+        <div class="userSystemClass-title">{{ getI18nPath('resolution') }}:</div>
         <div class="display-container">
           <div
             class="userSystemClass-msg"
@@ -231,25 +232,25 @@ const handleCloseQuestionDialog = () => {
             style="margin-bottom: 10px"
           >
             ({{ item.size.width }}x{{ item.size.height }}/{{
-              item.label || "内置显示屏"
+              item.label || getI18nPath('builtInDisplay')
             }})
           </div>
         </div>
       </div>
       <div @click="copyInfo" class="copySystemMsg">
-        <div>复制版本信息</div>
+        <div>{{ getI18nPath('copyVersion') }}</div>
       </div>
     </el-dialog>
     <!-- 问题反馈 -->
-    <el-dialog v-model="dialogQuestionVisible" title="问题反馈" width="470" center @close="handleCloseQuestionDialog">
+    <el-dialog v-model="dialogQuestionVisible" :title="getI18nPath('questionFeedback')" width="470" center @close="handleCloseQuestionDialog">
       <div>
-        <div class="question-title">问题描述:</div>
-        <el-input v-model="question" type="textarea" :maxlength="500" show-word-limit  :autosize="{ minRows: 4, maxRows: 6 }" placeholder="请输入问题描述" />
+        <div class="question-title">{{ getI18nPath('questionDescription') }}:</div>
+        <el-input v-model="question" type="textarea" :maxlength="500" show-word-limit  :autosize="{ minRows: 4, maxRows: 6 }" :placeholder="getI18nPath('pleaseInputQuestionDescription')" />
       </div>
-      <el-text class="tips" type="danger"> *进行问题反馈将上传您的应用日志，用以问题排查，日志内不会涉及您的聊天记录等隐私信息，请悉知。</el-text>
+      <el-text class="tips" type="danger"> *{{ getI18nPath('questionFeedbackTips') }}</el-text>
       <div class="question-btn">
-        <el-button  @click="dialogQuestionVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitQuestion" :loading="questionFeedbackLoading">提交</el-button>
+        <el-button  @click="dialogQuestionVisible = false">{{ getI18nPath('cancel') }}</el-button>
+        <el-button type="primary" @click="submitQuestion" :loading="questionFeedbackLoading">{{ getI18nPath('submit') }}</el-button>
       </div>
     </el-dialog>
     <UpdateNotification></UpdateNotification>

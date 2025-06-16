@@ -1,10 +1,12 @@
 <template>
     <div class="textMsg">
-        [语音通话]
+        {{ getI18nPath('voiceCall') }}
     </div>
   </template>
   <script setup>
   import { ref, computed } from "vue";
+  import useI18nPath from "@/hook/useI18n";
+  const { getI18nPath } = useI18nPath(__I18N_PATH__);
   const props = defineProps({
     msg: {
       type: Object,

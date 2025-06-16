@@ -3,7 +3,8 @@ import { getCurrentInstance } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, getUserInfo } from "@/store";
 import { getFriendListAndGroupList } from "@/common/utils/init";
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
 
@@ -35,7 +36,7 @@ const handleFriendReq = async (id, ind, item) => {
   const userVerifyFriendObj = await useAsyncData("userVerifyFriend", reData);
   if (userVerifyFriendObj.resultCode === "200") {
     props.notificationListObj[ind].reqState = 1;
-    $message.success("已添加");
+    $message.success(getI18nPath('added'));
     cancelAddFriend();
     getFriendListAndGroupList();
     sendMsg(item);
@@ -64,7 +65,7 @@ const sendMsg = async (item) => {
     class="add-friend-dialog"
     style="border-radius: 10px; width: 600px"
     :model-value="innerDrawer"
-    title="好友添加通知提醒"
+    :title="getI18nPath('addFriendTips')"
     @close="cancelAddFriend"
   >
     <ul class="notification-list">
@@ -80,15 +81,15 @@ const sendMsg = async (item) => {
           class="notification-btn"
           v-if="item.reqState === 0"
           @click="handleFriendReq(item.requestUserId, index, item)"
-          >接受</el-button
+          >{{ getI18nPath('accept') }}</el-button
         >
         <el-button type="info" link disabled class="notification-btn" v-else
-          >已添加</el-button
+          >{{ getI18nPath('added') }}</el-button
         >
         <!-- <span v-else>已添加</span> -->
       </li>
       <li v-if="notificationListObj.length === 0" class="disCenter">
-        <el-empty description="暂无消息" />
+        <el-empty :description="getI18nPath('noMsg')" />
       </li>
     </ul>
   </el-dialog>

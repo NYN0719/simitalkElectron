@@ -31,12 +31,12 @@
           <span
             style="color: red"
             v-if="sessionCallIds.has(item.thirdID) && item.sessionContent"
-            >[有人@我]</span
+            >[{{ getI18nPath('atMe') }}]</span
           >
-          <span v-if="item.disturbSetting && item.unreadNum>0">[{{item.unreadNum}}条]</span> {{ item.sessionContent }}
+          <span v-if="item.disturbSetting && item.unreadNum>0">[{{item.unreadNum}}{{ getI18nPath('unreadNum') }}]</span> {{ item.sessionContent }}
         </p>
         <div class="miandarao" v-if="item.disturbSetting == 1">
-          <img src="@/assets/images/svg/mdr.svg" alt="免打扰" />
+          <img src="@/assets/images/svg/mdr.svg" :alt="getI18nPath('msgRemind')" />
         </div>
       </div>
     </div>
@@ -47,7 +47,8 @@
 import { ref, computed } from 'vue';
 import SessionAvatar from '@/components/SessionAvatar.vue';
 import { formatTimestamp } from '@/common/utils';
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   item: Object,
   nowSession: Object,

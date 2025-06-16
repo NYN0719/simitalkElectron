@@ -35,7 +35,8 @@ const online = useOnlineStore.getterIsOnline
 const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
 });
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const menuRef = ref(null);
 
 // 用于计算菜单的位置，确保不超出屏幕边界
@@ -152,12 +153,12 @@ const copy = async () => {
         clipboard.writeText(chatItemObj.value.msgContent);
       }
     }
-    createMessage('复制成功')
+    createMessage(getI18nPath('copySuccess'))
     // $message.success("文字复制成功");
   } else if (chatItemObj.value.msgType === 1) {
     copyImageFromPath(chatItemObj.value.localUrl);
   } else if (chatItemObj.value.msgType === 5) {
-    createMessage('暂不支持复制文件')
+    createMessage(getI18nPath('copyFile'))
     // $message.error("暂不支持复制文件");
   }
   hideMenu();
@@ -165,7 +166,7 @@ const copy = async () => {
 const copyImageFromPath = async (localUrl) => {
   // 确保路径是有效的
   if (!localUrl) {
-    createMessage('无效的图片路径')
+    createMessage(getI18nPath('imageUrl'))
     // $message.error("无效的图片路径");
     return;
   }
@@ -235,10 +236,10 @@ const copyImageFromPath = async (localUrl) => {
 
         try {
           await navigator.clipboard.write([item]);
-          createMessage('图片复制成功')
+          createMessage(getI18nPath('copyImage'))
           // $message.success("图片复制成功");
         } catch (err) {
-          createMessage('复制失败')
+          createMessage(getI18nPath('copyFailed'))
           // $message.error("图片复制失败: " + err.message);
         }
       }, "image/png");
@@ -300,7 +301,7 @@ const parseExifOrientation = (exifData) => {
 
 const forward = () => {
   if ((chatItemObj.value.msgType == 5 || chatItemObj.value.msgType == 13) && chatItemObj.value.fileState !== 1) {
-    createMessage('请下载后在转发')
+    createMessage(getI18nPath('forwardTips'))
     // $message.error("请下载后在转发");
   } else {
     chatStore.setForwardMsgList([chatItemObj.value]);
@@ -317,7 +318,7 @@ const quote = () => {
 
 const revoke = () => {
   if (new Date().getTime() - chatItemObj.value.msgTime < 3 * 60 * 1000) {
-    createMessage('撤回成功')
+    createMessage(getI18nPath('recallSuccess'))
     // $message.success("撤回成功");
     const msgItem = {
       messageType: 9,
@@ -329,7 +330,7 @@ const revoke = () => {
     };
     sendMessage(msgItem);
   } else {
-    createMessage('超过撤回时间')
+    createMessage(getI18nPath('recallTime'))
     // $message.error("超过撤回时间");
   }
   hideMenu();
@@ -339,7 +340,7 @@ const deleteChatDialogVisible = ref(false);
 const deleteChat = () => {
   deleteChatDialogVisible.value = false;
   deleteChatFromTable(chatItemObj.value);
-  createMessage('删除成功')
+  createMessage(getI18nPath('deleteSuccess'))
   // $message.success("删除");
   hideMenu();
 };
@@ -385,7 +386,7 @@ const saveFile = async () => {
 
   // 检查文件状态
   if ((msgType === 5 || msgType === 13) && fileState !== 1) {
-    createMessage('请下载后在另存')
+    createMessage(getI18nPath('saveFile'))
     // $message.error("请下载后在另存");
     hideMenu();
     ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
@@ -418,7 +419,7 @@ const handleSaveFileResponse = (event, response) => {
   isResponseHandled = true; // 设置标志位为已处理
   if (response.success) {
     // 使用适合 Vue 3 的消息提示方式
-    createMessage('保存成功')
+    createMessage(getI18nPath('saveSuccess'))
     // $message.success("保存成功");
   } else {
     createMessage(response.error)
@@ -449,7 +450,7 @@ const openFileLocation = async () => {
     chatItemObj.value;
   // 检查文件状态
   if (msgType === 5 && fileState !== 1) {
-    createMessage('请下载后在打开')
+    createMessage(getI18nPath('openFile'))
     // $message.error("请下载后在打开");
     hideMenu();
     ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
@@ -560,7 +561,7 @@ const addFriendSend = async () => {
   };
   const userAddFriendObj = await useAsyncData("userAddFriend", reData);
   if (userAddFriendObj.resultCode === "200") {
-    createMessage('已发送')
+    createMessage(getI18nPath('sendSuccess'))
     // ElMessage({
     //   type: "success",
     //   message: "已发送",
@@ -629,18 +630,18 @@ const canQuoteMessage = computed(() => {
             chatItemObj.msgType !== 13
           "
         >
-          复制 
+          {{ getI18nPath('copy') }}
         </li>
         <li
           @click="forward"
           v-if="isMenuShow && online"
         >
-          转发
+          {{ getI18nPath('forward') }}
         </li>
         <!-- 多选 -->
-        <li @click="multiSelect" v-if="showMultiSelect">多选</li>
+        <li @click="multiSelect" v-if="showMultiSelect">{{ getI18nPath('multiSelect') }}</li>
         <li @click="quote" v-if="isMenuShow || canQuoteMessage">
-          引用
+          {{ getI18nPath('quote') }}
         </li>
         <li
           @click="saveFile"
@@ -651,7 +652,7 @@ const canQuoteMessage = computed(() => {
               chatItemObj.msgType == 13)
           "
         >
-          另存为
+          {{ getI18nPath('saveAs') }}
         </li>
         <li
           @click="revoke"
@@ -661,7 +662,7 @@ const canQuoteMessage = computed(() => {
             chatItemObj.msgState == 2
           "
         >
-          撤回
+          {{ getI18nPath('revoke') }}
         </li>
         <li
           @click="openFileLocation"
@@ -671,24 +672,24 @@ const canQuoteMessage = computed(() => {
             (chatItemObj.msgType == 13 && chatItemObj.fileState == 1)
           "
         >
-          在文件夹中显示
+          {{ getI18nPath('showInFolder') }}
         </li>
-        <li v-if="!chatItemObj.isQuoteMessage" @click="deleteChatDialogVisible = true">删除</li>
-        <li v-if="chatItemObj.isQuoteMessage" @click="locateMsg">定位到原文位置</li>
+        <li v-if="!chatItemObj.isQuoteMessage" @click="deleteChatDialogVisible = true">{{ getI18nPath('delete') }}</li>
+        <li v-if="chatItemObj.isQuoteMessage" @click="locateMsg">{{ getI18nPath('locateMsg') }}</li>
       </ul>
 
       <canvas ref="canvas" style="display: none"></canvas>
       <el-dialog
         v-model="deleteChatDialogVisible"
-        title="警告"
+        :title="getI18nPath('warning')"
         width="300"
         center
       >
-        <span> 是否删除消息？ </span>
+        <span> {{ getI18nPath('deleteMsg') }} </span>
         <template #footer>
           <div class="dialog-footer">
-            <el-button @click="deleteChatCancel">取消</el-button>
-            <el-button type="primary" @click="deleteChat">确定</el-button>
+            <el-button @click="deleteChatCancel">{{ getI18nPath('cancel') }}</el-button>
+            <el-button type="primary" @click="deleteChat">{{ getI18nPath('confirm') }}</el-button>
           </div>
         </template>
       </el-dialog>
@@ -702,9 +703,9 @@ const canQuoteMessage = computed(() => {
     >
       <ul>
         <li v-if="chatItemObj.isFriend" @click="sendMsg(0, chatItemObj)">
-          发消息
+          {{ getI18nPath('sendMsg') }}
         </li>
-        <li v-else @click="sendMoudleType = true">添加好友</li>
+        <li v-else @click="sendMoudleType = true">{{ getI18nPath('addFriend') }}</li>
         <li @click="setCallListClick(chatItemObj)">
           @{{
             chatItemObj.markName || chatItemObj.nickName || chatItemObj.userNick
@@ -714,7 +715,7 @@ const canQuoteMessage = computed(() => {
     </div>
     <el-dialog
       v-model="sendMoudleType"
-      title="发送好友申请信息"
+      :title="getI18nPath('sendFriendInfo')"
       align-top
       style="width: 30%; border-radius: 10px"
       @close="cancle"
@@ -722,19 +723,19 @@ const canQuoteMessage = computed(() => {
       <el-space direction="vertical" alignment="start">
         <el-input
           v-model="greetWord"
-          placeholder="跟新朋友打个招呼吧！"
+          :placeholder="getI18nPath('sendGreet')"
           maxlength="32"
         >
-          <template #prepend>问候</template>
+          <template #prepend>{{ getI18nPath('greeting') }}</template>
         </el-input>
-        <el-input v-model="notesWord" placeholder="设置好友备注" maxlength="15">
-          <template #prepend>备注</template>
+        <el-input v-model="notesWord" :placeholder="getI18nPath('setFriendNotes')" maxlength="15">
+          <template #prepend>{{ getI18nPath('friendNotes') }}</template>
         </el-input>
       </el-space>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="sendMoudleType = false">取消</el-button>
-          <el-button type="primary" @click="addFriendSend"> 发送 </el-button>
+          <el-button @click="sendMoudleType = false">{{ getI18nPath('cancel') }}</el-button>
+          <el-button type="primary" @click="addFriendSend">{{ getI18nPath('send') }}</el-button>
         </div>
       </template>
     </el-dialog>

@@ -13,6 +13,8 @@ import SessionMenu from "./sessionMenu.vue";
 import SessionListItem from "@/components/sessionListItem.vue";
 import icon_btn_fold from '@/assets/images/icon_btn_fold.png';
 import {getHistoryChat} from "@/common/utils/ipcRender/ipcRenderChat";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 const chatStore = useChatStore();
 // 右键菜单的对象
@@ -211,7 +213,7 @@ defineExpose({currentUnreadNum})
   <div class="foldButton" v-if="topSessionList.length>5" @click="()=> {isTopListFold = !isTopListFold; setState(isTopListFold,'sessionListFoldStatus')}">
     <div>
       <img height="25" width="25" src="../assets/images/icon_btn_fold.png">
-      {{!isTopListFold?'折叠置顶聊天':`${topSessionCanFoldList.length}个置顶聊天` }}
+      {{!isTopListFold?getI18nPath('foldPinChat'):`${topSessionCanFoldList.length}${getI18nPath('pinChatNumber')}` }}
     </div>
     
     <el-icon>

@@ -4,7 +4,7 @@
             <el-input
                 v-model.trim="searchText"
                 class="sidebar-top-search"
-                placeholder="支持关键词、拼音及模糊搜索"
+                :placeholder="getI18nPath('searchTips')"
                 @focus="searchInputFocus"
                 ref="inputRef"
                 @input="search"
@@ -23,21 +23,21 @@
             <div class="searchResults" v-if="resultVisible" @mouseenter="handleSearchResultsMouseEnter" @mouseleave="handleSearchResultsMouseLeave">
                 <template v-if="friendList.length > 0 || groupList.length > 0 || chatHistoryList.length > 0">
                 <dl v-if="friendList.length > 0">
-                    <dt>联系人</dt>
+                    <dt>{{ getI18nPath('contact') }}</dt>
                     <dd v-for="friend in (showMore.friend?friendList:friendList.slice(0,3))" :key="friend.userId" @click="changeCurrentSession(friend)">
                         <CommonAvatar :url="friend.userHeadUrl" :name="`friend-${friend.userId}`" />
                         <div>
                             <div v-if="friend.matchType === 'markName'" v-html="getColorText(friend.markName,friend.highLight)"/>
                             <div v-else>{{ friend.markName }}</div>
 
-                            <div v-if="friend.matchType === 'userNick'" class="includeInfo">昵称: <span v-html="getColorText(friend.userNick,friend.highLight)" /></div>
+                            <div v-if="friend.matchType === 'userNick'" class="includeInfo">{{ getI18nPath('nickName') }}: <span v-html="getColorText(friend.userNick,friend.highLight)" /></div>
                         </div>
                     </dd>
-                    <div class="showMore" v-if="!showMore.friend && friendList.length>3" @click="changeShowMore('friend',true)">查看全部({{friendList.length}})</div>
-                    <div class="showMore" v-if="showMore.friend && friendList.length>3" @click="changeShowMore('friend',false)">收起</div>
+                    <div class="showMore" v-if="!showMore.friend && friendList.length>3" @click="changeShowMore('friend',true)">{{ getI18nPath('seeMore') }}({{friendList.length}})</div>
+                    <div class="showMore" v-if="showMore.friend && friendList.length>3" @click="changeShowMore('friend',false)">{{ getI18nPath('fold') }}</div>
                 </dl>
                 <dl v-if="groupList.length > 0">
-                    <dt>群聊</dt>
+                    <dt>{{ getI18nPath('group') }}</dt>
                     <dd v-for="group in (showMore.group?groupList:groupList.slice(0,3))" :key="group.id" @click="changeCurrentSession(group)">
                         <template v-if="!group.groupUserMatch">
                             <CommonAvatar :url="group.groupHeadUrl" :name="`group-${group.id}`" />
@@ -48,7 +48,7 @@
                             <div>
                                 <div>{{group.groupName}}</div>
                                 <div class="includeInfo">
-                                    包含: 
+                                    {{ getI18nPath('include') }}: 
                                     <span v-if="group.userInfo.userMarkName && group.userInfo.matchType === 'userMarkName'" v-html="getColorText(group.userInfo.userMarkName,group.userInfo.highLight)" />
                                     <span v-else-if="group.userInfo.userMarkName && group.userInfo.matchType === 'userNick'">{{group.userInfo.userMarkName}} (<span v-html="getColorText(group.userInfo.userNick,group.userInfo.highLight)" />)</span>
                                     <span v-else-if="group.userInfo.matchType === 'userNick'" v-html="getColorText(group.userInfo.userNick,group.userInfo.highLight)"></span>
@@ -56,25 +56,25 @@
                             </div>
                         </template>
                     </dd>
-                    <div class="showMore" v-if="!showMore.group && groupList.length>3" @click="changeShowMore('group',true)">查看全部({{groupList.length}})</div>
-                    <div class="showMore" v-if="showMore.group && groupList.length>3" @click="changeShowMore('group',false)">收起</div>
+                    <div class="showMore" v-if="!showMore.group && groupList.length>3" @click="changeShowMore('group',true)">{{ getI18nPath('seeMore') }}({{groupList.length}})</div>
+                    <div class="showMore" v-if="showMore.group && groupList.length>3" @click="changeShowMore('group',false)">{{ getI18nPath('fold') }}</div>
                 </dl>
                 <dl v-if="chatHistoryList.length > 0">
-                    <dt>聊天记录</dt>
+                    <dt>{{ getI18nPath('chatHistory') }}</dt>
                     <dd v-for="history in chatHistoryList.slice(0,3)" :key="history.id" @click="showHistorySearchDetail(history)">
                 
                         <CommonAvatar :url="history.avatar" :name="`${history.type}-${history.id}`" />
                         <div>
                             <div>{{history.markName || history.nickName}}</div>
-                            <div class="includeInfo">{{history.count}}条相关聊天记录</div>
+                            <div class="includeInfo">{{history.count}}{{ getI18nPath('chatHistoryTips') }}</div>
                         </div>
                     </dd>
-                    <div class="showMore" v-if="chatHistoryList.length>3" @click="showHistorySearchDetail()">查看全部({{chatHistoryList.length}})</div>
+                    <div class="showMore" v-if="chatHistoryList.length>3" @click="showHistorySearchDetail()">{{ getI18nPath('seeAll') }}({{chatHistoryList.length}})</div>
                 </dl>
                 </template>
                 <template v-else>
-                    <div class="noResult" v-if="searchText">暂无结果</div>
-                    <div class="noResult" v-else>联系人/群名/聊天记录/文件名</div>
+                    <div class="noResult" v-if="searchText">{{ getI18nPath('noResult') }}</div>
+                    <div class="noResult" v-else>{{ getI18nPath('noResultTips') }}</div>
                 </template>
             </div>
         </div>
@@ -88,7 +88,8 @@ import {computed, onMounted, onUnmounted,ref,watch} from "vue";
 import {debounce} from "@/common/utils";
 import {useChatStore} from "@/store/pinia";
 import CommonAvatar from "@/components/commonAvatarImage.vue";
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const inputRef = ref(null);
 const searchText = ref('');
 const resultVisible = ref(false);

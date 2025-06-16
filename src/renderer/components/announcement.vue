@@ -6,6 +6,8 @@ import moment from "moment";
 import { ElMessageBox, ElMessage } from "element-plus";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   announcementShow: {
     type: Boolean,
@@ -170,7 +172,7 @@ const flagShow = () => {
       style="width: 600px; background: #fff; border-radius: 12px"
       center
       @close="cancle"
-      title="群组的公告"
+      :title="getI18nPath('groupAnnouncement')"
     >
       <div class="content">
         <div class="contentFrientList" v-if="addAnnouncement">
@@ -184,7 +186,7 @@ const flagShow = () => {
               :minlength="2"
               :maxlength="4000"
               type="textarea"
-              placeholder="请输入公告内容（1-4000）字符"
+              :placeholder="getI18nPath('inputAnnouncement')"
               @keydown="handleKeydown"
             />
           </div>
@@ -200,13 +202,13 @@ const flagShow = () => {
             :key="index"
           >
             <div class="contentListItem-date" v-if="item.noticeCreateTime < 60">
-              {{ item.noticeCreateTime }}分钟前
+              {{ item.noticeCreateTime }} {{ getI18nPath('minute') }}
             </div>
             <div
               class="contentListItem-date"
               v-else-if="item.noticeCreateTime <= 1440"
             >
-              {{ parseInt(item.noticeCreateTime / 60) }}小时前
+              {{ parseInt(item.noticeCreateTime / 60) }} {{ getI18nPath('hours') }}
             </div>
             <div class="contentListItem-date" v-else>
               {{ item.noticeCreateTime }}
@@ -222,8 +224,8 @@ const flagShow = () => {
                   <More />
                 </el-icon>
                 <div class="contentMenu" v-if="item.flag">
-                  <span @click="menuItem(item, '1')">编辑</span>
-                  <span @click="menuItem(item, '2')">删除</span>
+                  <span @click="menuItem(item, '1')">{{ getI18nPath('editAnnouncement') }}</span>
+                  <span @click="menuItem(item, '2')">{{ getI18nPath('deleteAnnouncement') }}</span>
                 </div>
               </div>
             </div>
@@ -233,7 +235,7 @@ const flagShow = () => {
           class="content display"
           v-else-if="!addAnnouncement && announcementArr.length == 0"
         >
-          暂无内容
+          {{ getI18nPath('noAnnouncement') }}
         </div>
       </div>
       <span
@@ -241,20 +243,20 @@ const flagShow = () => {
         class="dialog-footer"
         v-if="isGroupMaster && !addAnnouncement"
       >
-        <el-button type="primary" @click="addItem">新 增</el-button>
+        <el-button type="primary" @click="addItem">{{ getI18nPath('addAnnouncement') }}</el-button>
       </span>
       <span
         slot="footer"
         class="dialog-footer"
         v-else-if="isGroupMaster && addAnnouncement && noticeMsg.type == 1"
       >
-        <el-button @click="addAnnouncement = false">取消</el-button>
+        <el-button @click="addAnnouncement = false">{{ getI18nPath('cancel') }}</el-button>
         <el-button type="primary" :disabled="!textarea" @click="submit"
-          >提 交</el-button
+          >{{ getI18nPath('submit') }}</el-button
         >
       </span>
       <span slot="footer" class="dialog-footer" v-if="noticeMsg.type == 2">
-        <el-button type="primary" @click="cancle">我知道啦</el-button>
+        <el-button type="primary" @click="cancle">{{ getI18nPath('know') }}</el-button>
       </span>
     </el-dialog>
   </div>

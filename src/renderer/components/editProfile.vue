@@ -5,7 +5,7 @@
       class="add-friend-dialog"
       style="border-radius: 10px; width: 500px"
       :model-value="editProfileShow"
-      title="个人资料"
+      :title="getI18nPath('editProfileTittle')"
       center
       @close="cancelAddFriend"
       :close-on-click-modal="false"
@@ -13,13 +13,13 @@
     >
       <template #title>
         <div class="add-friend-dialog-header">
-          <span>个人资料</span>
-          <div @click="editClcik">{{ !editClcikShow ? "编辑" : "取消" }}</div>
+          <span>{{ getI18nPath('editProfileTittle') }}</span>
+          <div @click="editClcik">{{ !editClcikShow ? getI18nPath('edit') : getI18nPath('cancel') }}</div>
         </div>
       </template>
       <div class="editContent">
         <div class="editContent_item">
-          <div class="editContent_item_left">头像</div>
+          <div class="editContent_item_left">{{ getI18nPath('avatar') }}</div>
           <div class="editContent_item_right">
             <el-upload
               :file-list="imgList"
@@ -38,10 +38,10 @@
           </div>
         </div>
         <div class="editContent_item">
-          <div class="editContent_item_left">名称</div>
+          <div class="editContent_item_left">{{ getI18nPath('name') }}</div>
           <div class="editContent_item_right" v-if="!userNickFocus">
             {{ userInfo.userNick }}
-            <span class="noAdd" v-if="!userInfo.userNick">暂未添加</span>
+            <span class="noAdd" v-if="!userInfo.userNick">{{ getI18nPath('notAdd') }}</span>
           </div>
           <div class="editContent_item_right" v-else>
             <el-input
@@ -63,12 +63,12 @@
           </div>
         </div>
         <div class="editContent_item">
-          <div class="editContent_item_left">性别</div>
+          <div class="editContent_item_left">{{ getI18nPath('sex') }}</div>
           <div class="editContent_item_right" v-if="!userSexFocus">
             {{
-              userInfo.userSex == 0 ? "女" : userInfo.userSex == 1 ? "男" : ""
+              userInfo.userSex == 0 ? getI18nPath('woman') : userInfo.userSex == 1 ? getI18nPath('man') : ""
             }}
-            <span class="noAdd" v-if="userInfo.userSex == -1">保密</span>
+            <span class="noAdd" v-if="userInfo.userSex == -1">{{ getI18nPath('secret') }}</span>
           </div>
           <div class="editContent_item_right" v-else>
             <!-- <el-input v-model="userInfo.userSex" style="width: 240px" placeholder="请输入" @blur="lostBulr('2')" /> -->
@@ -79,55 +79,55 @@
               style="width: 240px"
               ref="userSexInput"
             >
-              <el-option label="男" :value="Number(1)" />
-              <el-option label="女" :value="Number(0)" />
-              <el-option label="保密" :value="Number(-1)" />
+              <el-option :label="getI18nPath('man')" :value="Number(1)" />
+              <el-option :label="getI18nPath('woman')" :value="Number(0)" />
+              <el-option :label="getI18nPath('secret')" :value="Number(-1)" />
             </el-select>
           </div>
         </div>
         <div class="editContent_item">
-          <div class="editContent_item_left">邮箱</div>
+          <div class="editContent_item_left">{{ getI18nPath('email') }}</div>
           <div class="editContent_item_right" v-if="!emailFocus">
             <span> {{ userInfo.email }}</span>
-            <span class="noAdd" v-if="!userInfo.email">暂未添加</span>
+            <span class="noAdd" v-if="!userInfo.email">{{ getI18nPath('notAddYet') }}</span>
           </div>
           <div class="editContent_item_right" v-else>
             <el-input
               v-model="userInfo.email"
               style="width: 240px"
-              placeholder="请输入"
+              :placeholder="getI18nPath('inputEmail')"
               ref="emailInput"
             />
           </div>
         </div>
         <div class="editContent_item">
-          <div class="editContent_item_left">签名</div>
+          <div class="editContent_item_left">{{ getI18nPath('sign') }}</div>
           <div class="editContent_item_right" v-if="!userSignFocus">
             <span> {{ userInfo.userSign }}</span>
-            <span class="noAdd" v-if="!userInfo.userSign">暂未添加</span>
+            <span class="noAdd" v-if="!userInfo.userSign">{{ getI18nPath('notAddYetEmail') }}</span>
           </div>
           <div class="editContent_item_right" v-else>
             <el-input
               v-model="userInfo.userSign"
               style="width: 240px"
-              placeholder="请输入"
+              :placeholder="getI18nPath('input')"
               ref="userSignInput"
               maxlength="32"
             />
           </div>
         </div>
-        <div class="relatedAccounts">关联账号</div>
+        <div class="relatedAccounts">{{ getI18nPath('linkedAccount') }}</div>
         <div class="editContent_item">
           <div class="editContent_item_left">Facebook</div>
           <div class="editContent_item_right" v-if="!facebookFocus">
             <span> {{ userInfo.facebook }}</span>
-            <span class="noAdd" v-if="!userInfo.facebook">暂未添加</span>
+            <span class="noAdd" v-if="!userInfo.facebook">{{ getI18nPath('notAddYetEmail') }}</span>
           </div>
           <div class="editContent_item_right" v-else>
             <el-input
               v-model="userInfo.facebook"
               style="width: 240px"
-              placeholder="请输入"
+              :placeholder="getI18nPath('inputEmail')"
               ref="facebookInput"
             />
           </div>
@@ -136,19 +136,19 @@
           <div class="editContent_item_left">Twitter</div>
           <div class="editContent_item_right" v-if="!twitterFocus">
             <span> {{ userInfo.twitter }}</span>
-            <span class="noAdd" v-if="!userInfo.twitter">暂未添加</span>
+            <span class="noAdd" v-if="!userInfo.twitter">{{ getI18nPath('notAddYetEmail') }}</span>
           </div>
           <div class="editContent_item_right" v-else>
             <el-input
               v-model="userInfo.twitter"
               style="width: 240px"
-              placeholder="请输入"
+              :placeholder="getI18nPath('inputEmail')"
               ref="twitterInput"
             />
           </div>
         </div>
         <div class="editContent_item">
-          <div class="editContent_item_left">无链ID</div>
+          <div class="editContent_item_left">{{ getI18nPath('chainlessId') }}</div>
           <div class="editContent_item_right">
             <span
               v-if="userInfo.tpUserId"
@@ -165,15 +165,15 @@
               >未绑定无链ID 去绑定</a
             > -->
             <span @click="goBlank" class="aClass" v-if="!userInfo.tpUserId"
-              >未绑定无链ID 去绑定</span
+              >{{ getI18nPath('notBindingCidTips') }}</span
             >
           </div>
         </div>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="cancelAddFriend" :loading="loading">取 消</el-button>
+        <el-button @click="cancelAddFriend" :loading="loading">{{ getI18nPath('cancel') }}</el-button>
         <el-button type="primary" @click="submit" :loading="loading"
-          >确 定</el-button
+          >{{ getI18nPath('confirm') }}</el-button
         >
       </span>
     </el-dialog>
@@ -187,6 +187,9 @@ import { getState, setState } from "@/store";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { displacementDecrypt } from "@/common/utils/encrypt";
 import { disableLogUpload } from "agora-rtc-sdk-ng/esm";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+
 const props = defineProps({
   editProfileShow: {
     type: Boolean,

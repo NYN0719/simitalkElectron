@@ -6,8 +6,8 @@
       width="400px"
       @close="handleClose"
     >
-      <div class="center">只能保存图片/视频/文件到电脑</div>
-      <div class="center">不能保存文本/语音/卡片类消息</div>
+      <div class="center">{{ getI18nPath('saveTips') }}</div>
+      <div class="center">{{ getI18nPath('noSaveTips') }}</div>
       <div v-if="filteredFiles.length">
         <ul class="file-list">
           <li v-for="(fileItem, index) in filteredFiles" :key="index">
@@ -21,7 +21,7 @@
               <span class="file-name">{{
                 fileItem && fileItem.name
                   ? formatString(fileItem.name, 28)
-                  : "文件1"
+                  : getI18nPath('fileOne')
               }}</span>
               <span class="file-size">{{ getFileSize(fileItem) }}</span>
             </p>
@@ -33,10 +33,10 @@
           type="primary"
           @click="handleSave"
           v-if="filteredFiles.length > 0"
-          >确定</el-button
+          >{{ getI18nPath('confirm') }}</el-button
         >
         <el-button type="primary" @click="handleClose" v-else
-          >我知道了</el-button
+          >{{ getI18nPath('know') }}</el-button
         >
       </template>
     </el-dialog>
@@ -51,7 +51,8 @@ const { ipcRenderer } = window.electron;
 import { createMessage } from "@/common/plugins/globalMessage";
 import useFile from "@/hook/useFile";
 import { formatBytes, formatString } from "@/common/utils";
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { getFileType } = useFile();
 const chatStore = useChatStore();
 const props = defineProps({
@@ -151,7 +152,7 @@ onMounted(async () => {
   ipcRenderer.on("save-file-result", (event, result) => {
     console.log(result);
     if (result.success) {
-      createMessage("保存成功");
+      createMessage(getI18nPath('saveSuccess'));
       handleClose();
       chatStore.setMultiSelect(false);
     } else {

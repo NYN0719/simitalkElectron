@@ -875,7 +875,7 @@ onMounted(async ()=>{
                 <span class="noticeMsg">
                   {{ item.groupNotice.replace(/\\n/g, "\n") }}</span
                 >
-                <span class="sumNotice">共{{ groupLog.length }}条</span>
+                <span class="sumNotice">{{ getI18nPath('all') }} {{ groupLog.length }} {{ getI18nPath('number') }}</span>
               </div>
             </div>
             <template #content>
@@ -897,7 +897,7 @@ onMounted(async ()=>{
         <ChatWarning ref="chatWarningRef" :thirdID="nowSession.thirdID" :thirdType="nowSession.thirdType" v-if="nowSession.thirdID" />
         <div class="netWorkCLass" v-if="!online">
           <img src="../assets/images/svg/no-wifi.svg" style="width: 16px;height: 16px;margin-right: 5px;" alt="" />
-          当前网络不可用，需检查你的网络设置。
+          {{ getI18nPath('networkTips') }}
         </div>
         <div
           class="main-box-content"
@@ -930,7 +930,7 @@ onMounted(async ()=>{
           <el-input
             class="moredrawer-top-search"
             v-model="searchGroupName"
-            placeholder="搜索群成员"
+            :placeholder="getI18nPath('searchGroupUser')"
             :prefix-icon="Search"
             v-if="nowSession.thirdType === 1"
           />
@@ -997,13 +997,13 @@ onMounted(async ()=>{
               "
               @click="typeShow = true"
             >
-              查看更多>
+              {{ getI18nPath('seeMore') }}>
             </div>
           </ul>
           <div class="moredrawer-top-box">
             <div v-if="nowSession.thirdType === 1">
               <div>
-                <p class="top-box-title">群聊名称</p>
+                <p class="top-box-title">{{ getI18nPath('groupName') }}</p>
               </div>
               <div style="justify-content: flex-end">
                 <p
@@ -1016,7 +1016,7 @@ onMounted(async ()=>{
                 <el-input
                   v-else
                   v-model="newGroupName"
-                  placeholder="请输入备注"
+                  :placeholder="getI18nPath('inputRemark')"
                   class="remark-input"
                   style="width: 100%"
                   @blur="updateFriendMarkName"
@@ -1029,12 +1029,12 @@ onMounted(async ()=>{
               @click="announcementClick(1, {})"
             >
               <div style="overflow: hidden">
-                <p class="top-box-title">群公告</p>
+                <p class="top-box-title">{{ getI18nPath('groupAnnouncement') }}</p>
                 <p
                   class="top-box-content"
                   v-if="!moredrawerObj.groupNoticeLog.noticeContent"
                 >
-                  群主未设置
+                  {{ getI18nPath('ownerNotSet') }}
                 </p>
                 <p class="top-box-content" v-else>
                   {{
@@ -1055,7 +1055,7 @@ onMounted(async ()=>{
             </div> -->
             <div @click="reportclcik">
               <div>
-                <p class="top-box-title">举报</p>
+                <p class="top-box-title">{{ getI18nPath('report') }}</p>
               </div>
               <img src="../assets/images/icon_arrow.png" alt="" />
             </div>
@@ -1069,7 +1069,7 @@ onMounted(async ()=>{
           <div class="moredrawer-top-box">
             <div>
               <div>
-                <p class="top-box-title">置顶聊天</p>
+                <p class="top-box-title">{{ getI18nPath('pinChat') }}</p>
               </div>
               <el-switch
                 :model-value="nowSession.isTop == 1"
@@ -1079,7 +1079,7 @@ onMounted(async ()=>{
             </div>
             <div>
               <div>
-                <p class="top-box-title">消息免打扰</p>
+                <p class="top-box-title">{{ getI18nPath('msgNoRemind') }}</p>
               </div>
               <el-switch
                 :model-value="nowSession.disturbSetting == 1"
@@ -1101,24 +1101,24 @@ onMounted(async ()=>{
             </div> -->
           </div>
         </div>
-        <p class="moredrawer-btn" @click="delSession">删除会话</p>
+        <p class="moredrawer-btn" @click="delSession">{{ getI18nPath('deleteSession') }}</p>
         <!-- <p class="moredrawer-btn" @click="deleFriend">删除好友</p> -->
         <p
           class="moredrawer-btn"
           v-if="nowSession.thirdType === 1"
           @click="exitChat()"
         >
-          {{ moredrawerObj.isGroupMaster ? "解散群聊" : "退出群聊" }}
+          {{ moredrawerObj.isGroupMaster ? getI18nPath('dismissGroup') : getI18nPath('exitGroup') }}
         </p>
-        <p class="moredrawer-btn" @click="clearMsg()">清空聊天记录</p>
+        <p class="moredrawer-btn" @click="clearMsg()">{{ getI18nPath('cleanMsgHistory') }}</p>
       </div>
       <div class="moredrawer" v-else>
         <div class="groupNameClass">
-          <div class="groupTitle">群聊名称</div>
+          <div class="groupTitle">{{ getI18nPath('groupName') }}</div>
           <div class="groupNameMsg">{{ nowSession.sessionName }}</div>
         </div>
         <div class="deleteGroup">
-          <p class="moredrawer-btn" @click="deleteGrounp">删除群聊</p>
+          <p class="moredrawer-btn" @click="deleteGrounp">{{ getI18nPath('deleteGroup') }}</p>
         </div>
       </div>
     </el-drawer>

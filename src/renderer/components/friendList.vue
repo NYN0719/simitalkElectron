@@ -11,13 +11,16 @@ import addFriend from "./addFriend.vue";
 import useNowSession from "@/hook/useNowSeesion";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
 import SearchComponent from "@/components/searchComponent.vue";
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 const { getNowSessionItem } = useNowSession();
+
+
 const GROUPTITLEMAP = {
-  isMaster: "我拥有的群",
-  isDeputyMaster: "我管理的群",
-  isUser: "我加入的群",
+  isMaster: getI18nPath('haveGroupList'),
+  isDeputyMaster: getI18nPath('mangeGroupList'),
+  isUser: getI18nPath('joinGroupList'),
 };
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
@@ -119,7 +122,7 @@ const handleInput = (val) => {
   currentLength.value = calculateEffectiveLength(val);
   // 检查输入的有效性
   if (currentLength.value > 20) {
-    ElMessage.error("总计不能超过20个字符");
+    ElMessage.error(getI18nPath('totalLengthTips'));
     selectedfriend.value.markName = truncateToValidLength(val, 20);
   }
 };
@@ -192,7 +195,7 @@ function copyOrderNumber(val) {
   navigator.clipboard.writeText(val).then(() => {
     ElMessage({
       type: "success",
-      message: "复制成功",
+      message: getI18nPath('copySuccess'),
     });
   });
 }
@@ -214,7 +217,7 @@ const voiceCall = async (type) => {
     };
     initAgora(data);
   } else {
-    $message.error("获取音视频通话token失败！");
+    $message.error(getI18nPath('getTokenFailed'));
   }
 };
 const filteredData = computed(() => {
@@ -389,7 +392,7 @@ function addFriendClick() {
               alt=""
               class="icon-operating"
             />
-            <p>发消息</p>
+            <p>{{ getI18nPath('sendMsg') }}</p>
           </li>
           <!-- <li @click="voiceCall">
             <img
@@ -414,7 +417,7 @@ function addFriendClick() {
         <p class="group-name">
           {{ `${selectedfriend.groupName}` }}
         </p>
-        <p class="group-send-btn" @click="sendMsg(1)">进入群聊</p>
+        <p class="group-send-btn" @click="sendMsg(1)">{{ getI18nPath('joinGroup') }}</p>
         <!-- <p class="group-del">删除并退出群聊</p> -->
       </div>
     </div>

@@ -10,6 +10,8 @@ const { ipcRenderer } = window.electron;
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import useNowSession from "@/hook/useNowSeesion";
 const { getNowSessionItem } = useNowSession();
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   addFriendShow: {
     type: Boolean,
@@ -50,7 +52,7 @@ const friendUserId = ref(-99);
 const source = ref(""); // 好友来源
 const openAddFriendDialog = async (item) => {
   if (userInfo.value.id == item.userId) {
-    return ElMessage.error("不能添加自己为好友");
+    return ElMessage.error(getI18nPath('addMyselfFriend'));
   }
   sendAddFriendDialogTableVisible.value = true;
   friendUserId.value = item.userId;
@@ -100,7 +102,7 @@ const addFriendSend = async () => {
       targetID: friendUserId.value,
       chartType: 0,
     });
-    ElMessage.success("已发送");
+    ElMessage.success(getI18nPath('sendSuccess'));
     cancelAddFriend();
   } else {
     ElMessage.error(userAddFriendObj.resultDesc);
@@ -114,19 +116,19 @@ const addFriendSend = async () => {
       class="add-friend-dialog"
       style="border-radius: 10px; width: 500px"
       :model-value="addFriendShow"
-      title="搜索并添加好友"
+      :title="getI18nPath('friendBoxtittle')"
       @close="cancelAddFriend"
     >
       <div class="searInput">
         <el-input
           v-model="keyWord"
           class="addFriend-search"
-          placeholder="请输入关键字"
+          :placeholder="getI18nPath('searchTips')"
           prefix-icon="Search"
           clearable
           @clear="fnkeyWordChange"
         ></el-input>
-        <el-button type="primary" @click="fnkeyWordChange">搜索</el-button>
+        <el-button type="primary" @click="fnkeyWordChange">{{ getI18nPath('search') }}</el-button>
       </div>
 
       <ul class="add-friend-list" v-if="addFriendSearchResultList?.length > 0">
@@ -149,24 +151,24 @@ const addFriendSend = async () => {
             round
             class="notification-btn"
             @click="openAddFriendDialog(item)"
-            >+ 添加好友</el-button
+            >+ {{ getI18nPath('addFriend') }}</el-button
           >
           <el-button
             v-else
             round
             class="notification-btn"
             @click="goSendMsg(item)"
-            >去聊天</el-button
+            >{{ getI18nPath('goChat') }}</el-button
           >
         </li>
       </ul>
       <div v-else>
-        <el-empty description="暂无" />
+        <el-empty :description="getI18nPath('noUser')" />
       </div>
       <el-dialog
         v-if="sendAddFriendDialogTableVisible"
         v-model="sendAddFriendDialogTableVisible"
-        title="发送好友申请信息"
+        :title="getI18nPath('sendAddFriedn')"
         append-to-body
         align-center
         style="width: 30%; border-radius: 10px"
@@ -174,25 +176,25 @@ const addFriendSend = async () => {
         <el-space direction="vertical" alignment="start">
           <el-input
             v-model="greetWord"
-            placeholder="跟新朋友打个招呼吧！"
+            :placeholder="getI18nPath('sendGreet')"
             maxlength="32"
           >
-            <template #prepend>问候</template>
+            <template #prepend>{{ getI18nPath('greeting') }}</template>
           </el-input>
           <el-input
             v-model="notesWord"
-            placeholder="设置好友备注"
+            :placeholder="getI18nPath('setFriendNotes')"
             maxlength="15"
           >
-            <template #prepend>备注</template>
+            <template #prepend>{{ getI18nPath('friendNotes') }}</template>
           </el-input>
         </el-space>
         <template #footer>
           <div class="dialog-footer">
             <el-button @click="sendAddFriendDialogTableVisible = false"
-              >取消</el-button
+              >{{ getI18nPath('cancel') }}</el-button
             >
-            <el-button type="primary" @click="addFriendSend"> 发送 </el-button>
+            <el-button type="primary" @click="addFriendSend">{{ getI18nPath('send') }}</el-button>
           </div>
         </template>
       </el-dialog>

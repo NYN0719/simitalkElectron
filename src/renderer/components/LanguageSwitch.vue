@@ -20,7 +20,6 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowDown } from '@element-plus/icons-vue'
-
 const { locale } = useI18n()
 
 const currentLanguage = computed(() => {

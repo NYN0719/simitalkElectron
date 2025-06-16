@@ -24,6 +24,9 @@ import ChatItemCall from "./chatItems/chatItemCall.vue";
 import ChatItemForward from "./chatItems/chatItemForward.vue";
 import ChatItemQuote from "./chatItems/chatItemQuote.vue";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+
 const isShowTime = ref(false);
 const timeout = 2 * 60 * 1000;
 if (props.lastItemTime === false) {
@@ -202,7 +205,7 @@ const handleLinkClick = async (event) => {
       }
     } catch (e) {
       console.error("无效的URL:", url);
-      ElMessage.error("无效的链接");
+      ElMessage.error(getI18nPath('invalidLink'));
     }
   }
 };
@@ -292,14 +295,14 @@ const updateChatItemSelected = (item) => {
 function getAddGroupMsg(){
   const data = JSON.parse(props.chatItem.msgContent);
   if(chatStore.userInfo.id === data.joinGroupMessage.inviteUser.userId){
-    return `你邀请"${data.joinGroupMessage.beInviteUser.map(item=>item.userGroupNick)}"加入了群聊`
+    return `${getI18nPath('youInvite')}"${data.joinGroupMessage.beInviteUser.map(item=>item.userGroupNick)}"${getI18nPath('joinGroup')}`
   }
-  return `"${data.joinGroupMessage.inviteUser.userGroupNick}"邀请"${data.joinGroupMessage.beInviteUser.map(item=>item.userGroupNick)}"加入了群聊`
+  return `"${data.joinGroupMessage.inviteUser.userGroupNick}"${getI18nPath('invite')}"${data.joinGroupMessage.beInviteUser.map(item=>item.userGroupNick)}"${getI18nPath('joinGroup')}`
 }
 
 function getExitGroupMsg(){
   const data = JSON.parse(props.chatItem.msgContent);
-  return `"${data.outGroupMessage.userNicks}" 被踢出群组`
+  return `"${data.outGroupMessage.userNicks}" ${getI18nPath('youOut')}`
 }
 </script>
 <template>
@@ -515,10 +518,10 @@ function getExitGroupMsg(){
 
               <!-- 特殊处理 -->
               <div v-else-if="chatItem.msgType == 30 && !messages?.length">
-                暂不支持该消息，请前往移动端查看
+                {{ getI18nPath('notSupportMsg') }}
               </div>
               <div class="content-quote" v-else>
-                <p class="content-text">暂不支持消息类型，请前往移动端查看</p>
+                <p class="content-text">{{ getI18nPath('notSupportMsg') }}</p>
               </div>
             </div>
           </div>

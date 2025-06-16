@@ -8,6 +8,8 @@ import { useChatStore } from '@/store/pinia';
 const { ipcRenderer } = window.electron
 const chatStore = useChatStore();
 import moment from "moment";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   groupFileShow: {
     type: Boolean,
@@ -41,11 +43,11 @@ const fileState = ref(null);
 const openFile = async (num) => {
     if(fileListArr.value.downLoadFiles.length==0 && num ==0){
        return ElMessage({
-          message: "暂无下载文件",
+          message: getI18nPath('noDownFileList'),
         });
     }else if(fileListArr.value.freeFiles.length==0 && num ==1){
       return ElMessage({
-          message: "暂无免费文件",
+          message: getI18nPath('noFreeFileList'),
         });
     }
   fileShow.value = true;
@@ -122,20 +124,20 @@ const downFile = async (data) => {
       width="500px"
       center
       @close="cancle"
-      title="群文件"
+      :title="getI18nPath('groupFile')"
       style="border-radius: 10px; background: #f3f3f3"
 
     >
       <div class="content" v-if="!fileShow" style="min-height: 400px">
         <div class="fileList" @click="openFile('1')">
-          <div class="fileList-title">免费文件</div>
+          <div class="fileList-title">{{ getI18nPath('freeFile') }}</div>
           <div class="fileList-num">
             <span>{{ fileListArr.freeFiles.length || 0 }}</span
             ><el-icon size="14"><ArrowRight /></el-icon>
           </div>
         </div>
         <div class="fileList" @click="openFile('0')">
-          <div class="fileList-title">下载文件</div>
+          <div class="fileList-title">{{ getI18nPath('downFile') }}</div>
           <div class="fileList-num">
             <span>{{ fileListArr.downLoadFiles.length || 0 }}</span
             ><el-icon size="14"><ArrowRight /></el-icon>
@@ -170,7 +172,7 @@ const downFile = async (data) => {
         </div>
       </div>
       <span slot="footer" class="dialog-footer" v-if="fileShow">
-        <el-button @click="fileShow = false">返回</el-button>
+        <el-button @click="fileShow = false">{{ getI18nPath('back') }}</el-button>
     </span>
     </el-dialog>
   </div>

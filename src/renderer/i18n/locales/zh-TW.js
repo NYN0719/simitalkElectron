@@ -212,8 +212,14 @@ export default{
                     videoHebingMsg:{
                         noVideoTips:'視頻文件不存在,請重新下載',
                     }, 
+                    voiceCallHebingMsg:{
+                        voiceCall:'[語音通話]',
+                    },
+                    voiceHebingMsg:{
+                        voice:'[語音]',
+                    },
                 },
-                aboutUSModel:{              //關於SimiTalk彈窗
+                aboutUsModel:{              //關於SimiTalk彈窗
                     deviceType:'設備類型',
                     chip:'晶片',
                     cpu:'CPU',
@@ -237,7 +243,16 @@ export default{
                     copyRight1:'Copyright',
                     copyRight2:'2025SimiTalk com，All Rights Reserved',
                     versionInfo:'版本信息',
-                    copyVersion:'複製版本信息'
+                    copyVersion:'複製版本信息',
+                    cancel: "取消",
+                    submit: "提交",
+                    questionFeedback: "問題反饋",
+                    questionDescription: "問題描述",
+                    pleaseInputQuestionDescription: "請輸入問題描述",
+                    questionFeedbackTips: "進行問題反饋將上傳您的應用日誌，用以問題排查，日誌內不會涉及您的聊天記錄等隱私信息，請悉知。",
+                    questionFeedbackSuccess: "問題反饋成功",
+                    questionFeedbackFailed: "問題反饋失敗:",
+                    builtInDisplay: "內置顯示屏",
                 },
                 addFriend:{             //通訊錄 搜索添加好友
                     addMyselfFriend:'不能添加自己為好友',
@@ -281,6 +296,10 @@ export default{
                     recallMsg:'撤回了一條消息',
                     reEdi:'重新編輯',
                     notSupportMsg:'暫不支持該消息，請前往移動端查看',
+                    youInvite: "你邀請",
+                    invite: "邀請",
+                    joinGroup: "加入了群聊",
+                    youOut: "被踢出了群組",
                 },
                 contextMenu:{                   //消息交互&添加群組好友
                     announcement:'群組公告',
@@ -472,6 +491,8 @@ export default{
                     deleteSession:'刪除會話',
                     cleanMsgHistory:'清空聊天記錄',
                     deleteGroup:'刪除群組',
+                    dismissGroup:'解散群組',
+                    exitGroup:'退出群組',
                 },
                 MultiSelectBar:{ 
                     choseMsgTips:'請至少選擇一條消息',
@@ -500,6 +521,7 @@ export default{
                     reportImage:'請選擇投訴的照片',
                     cancel:'取消',
                     confirm:'確定',
+                    reportReasonTips:'請填寫詳細投訴原因：必填（2-1000字）',
                 },
                 saveFileDialog:{                  //保存視窗
                     saveTips:'只能保存圖片/視頻/文件到電腦',
@@ -508,6 +530,20 @@ export default{
                     confirm:'確定',
                     know:'我知道了',
                     saveSuccess:'保存成功', 
+                },
+                searchComponent: {
+                    searchTips: "支持關鍵詞、拼音及模糊搜索",
+                    contact: "聯絡人",
+                    group: "群聊",
+                    seeMore: "查看更多",
+                    fold: "收起",
+                    nickName: "暱稱",
+                    include: "包含",
+                    chatHistory: "聊天記錄",
+                    chatHistoryTips: "條相關聊天記錄",
+                    noResult: "暫無結果",
+                    noResultTips: "聯絡人/群名/聊天記錄/文件名",
+                    seeAll: "查看全部",
                 },
                 sendCode:{                       //發送驗證碼
                     sendCode:'發送驗證碼',
@@ -521,6 +557,11 @@ export default{
                     search:'搜索',
                     foldPinChat:'折疊置頂聊天',
                     pinChatNumber:'個置頂聊天',
+                },
+                sessionListItem: {
+                    msgRemind: "消息免打擾",
+                    unreadNum: "條",
+                    atMe: "有人@我",
                 },
                 sessionMenu:{ 
                     cancelPinChat:'取消置頂',
@@ -538,6 +579,7 @@ export default{
                     logout:'退出登錄',
                     tipsVoice:'通知聲音',
                     newMsgVoice:'新消息通知聲音',
+                    switchLanguage:'切換語言',
                 },
                 updateNotification:{            //更新提示
                 tittle:'SimiTalk',

@@ -15,7 +15,8 @@ import { debounce, logoutFunction } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
 import { getFriendListAndGroupList } from "@/common/utils/init";
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import notificationList from "@/components/notificationList.vue";
 import EditProfile from "./editProfile.vue";
 import aboutUsModel from "./aboutUsModel.vue";
@@ -158,7 +159,7 @@ const addFriend = async () => {
   };
   const userAddFriendObj = await useAsyncData("userAddFriend", reData);
   if (userAddFriendObj.resultCode === "200") {
-    $message.success("已发送");
+    $message.success(getI18nPath('sendSuccess'));
     cancelAddFriend();
   } else {
     $message.error(userAddFriendObj.resultDesc);
@@ -187,9 +188,9 @@ const getFriendReqList = async () => {
 };
 //退出登录
 const logout = () => {
-  ElMessageBox.confirm("确认退出登录？", "提示", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
+  ElMessageBox.confirm(getI18nPath('confirmLogout'), getI18nPath('tip'), {
+    confirmButtonText: getI18nPath('confirm'),
+    cancelButtonText: getI18nPath('cancel'),
     type: "warning",
   })
     .then((e) => {
@@ -293,23 +294,23 @@ onBeforeUnmount(() => {
       <span class="badge" v-if="friendReqNum > 0"></span>
       <div class="menu-list-edit" v-if="setMsgShow">
         <div @click="handleSelect('1')">
-          <el-icon><DocumentCopy /></el-icon>编辑个人资料
+          <el-icon><DocumentCopy /></el-icon>{{ getI18nPath('editProfile') }}
         </div>
         <div @click="handleSelect('3')" class="notifiBase">
-          <el-icon><Bell /> </el-icon>新的朋友
+          <el-icon><Bell /> </el-icon>{{ getI18nPath('newFriend') }}
           <!-- {{friendReqNum > 99 ? "99+" : friendReqNum}} -->
           <span class="notifiBaseNum" v-if="friendReqNum > 0"></span>
         </div>
         <div @click="handleSelect('4')">
           <el-icon><HomeFilled /></el-icon>
           <!-- <img src="../assets/images/logo2.png" alt="" style="width: 28px;height: 28px;"> -->
-          关于私米
+          {{ getI18nPath('aboutSimi') }}
         </div>
         <!-- <div @click="handleSelect('5')">
           <el-icon><SwitchButton /></el-icon>退出登录
         </div> -->
         <div @click="handleSelect('6')">
-          <el-icon><Tools /></el-icon>设置
+          <el-icon><Tools /></el-icon>{{ getI18nPath('set') }}
         </div>
       </div>
       <!-- 修改个人资料 -->

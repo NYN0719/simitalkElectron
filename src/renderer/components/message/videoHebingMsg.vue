@@ -62,6 +62,8 @@ import { ElMessage } from "element-plus";
 import { useChatStore } from "@/store/pinia";
 import { ref, onMounted, computed, watch } from "vue";
 import { PROGRESS_COLORS } from "@/constants";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   msg: {
     type: Object, // 合并转发里的单条视频消息体
@@ -86,7 +88,7 @@ const handleVideoClick = async () => {
       if (!data.exists) {
         ElMessage({
           type: "error",
-          message: "视频文件不存在,请重新下载",
+          message: getI18nPath('noVideoTips'),
         });
         // 重置视频状态
         props.msg.msgContentJson.fileState = 0;

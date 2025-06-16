@@ -1,8 +1,10 @@
 <template>
-  <div class="textMsg">{{ msg.VoiceTime }}"[语音]</div>
+  <div class="textMsg">{{ msg.VoiceTime }}{{ getI18nPath('voice') }}</div>
 </template>
 <script setup>
 import { ref, computed } from "vue";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   msg: {
     type: Object,

@@ -5,6 +5,8 @@ import { ElMessage,ElMessageBox } from "element-plus";
 import { logoutFunction } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
 import LanguageSwitch from "./LanguageSwitch.vue";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const chatStore = useChatStore();
 const props = defineProps({
   setUpModelShow: {
@@ -72,7 +74,7 @@ function copyOrderNumber(val) {
     <el-dialog
       style="border-radius: 8px; width: 470px"
       :model-value="setUpModelShow"
-      title="设置"
+      :title="getI18nPath('set')"
       @close="cancleSetUp"
     >
       <div class="content">
@@ -90,7 +92,7 @@ function copyOrderNumber(val) {
             </div>
           </div>
           <el-button type="primary" class="logout-btn" @click="logout"
-            >退出登录</el-button
+            >{{ getI18nPath('logout') }}</el-button
           >
         </div>
         <div class="settings">
@@ -104,7 +106,7 @@ function copyOrderNumber(val) {
             />
           </div>
           <div class="setting-item">
-            <span class="desc">切换语言</span>
+            <span class="desc">{{ getI18nPath('switchLanguage') }}</span>
             <LanguageSwitch />
           </div>
         </div>

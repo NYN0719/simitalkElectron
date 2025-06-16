@@ -8,7 +8,8 @@ import { ElMessageBox, ElMessage } from "element-plus";
 import CommonAvatarImage from "./commonAvatarImage.vue"
 import {MESSAGE_TYPE} from "../constants/index";
 import { messageIdGenerator } from "@/common/utils/encrypt";
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 const searkey = ref(""); // 搜索
 const selectList = ref([]); // 选中的好友列表
@@ -17,6 +18,8 @@ const loading = ref(false);
 import { getFriendListAndGroupList } from "@/common/utils/init";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import {setOrUpdateGroupUserAll} from "@/common/utils/ipcRender/ipcRenderGroupUser";
+
+
 // 获取好友列表
 const initFriendList = async () => {
   const fiendListObj = await getState("fiendList");
@@ -83,7 +86,6 @@ const props = defineProps({
     type: Array,
   },
 });
-console.log(props.mutualFriend,'1111');
 const emit = defineEmits(["update:modelValue", "getList"]);
 const cancle = async () => {
   emit("update:addFriendShow", false);
@@ -176,7 +178,7 @@ const submit = async () => {
       const respones = await useAsyncData("kickOutGroupUser", data);
       if (respones.resultCode == 200) {
         ElMessage({
-          message: "踢出成功",
+          message: getI18nPath('kickOutSuccess'),
           type: "success",
         });
         updateSessionobj(props.nowSession);
@@ -212,7 +214,7 @@ const submit = async () => {
         const respones = await useAsyncData("addUser", data);
         if (respones.resultCode == 200) {
           ElMessage({
-            message: "添加成功",
+            message: getI18nPath('addSuccess'),
             type: "success",
           });
         }
@@ -279,7 +281,7 @@ const submit = async () => {
         const respones = await useAsyncData("create", obj);
         if (respones.resultCode == 200) {
           ElMessage({
-            message: "创建成功",
+            message: getI18nPath('createSuccess'),
             type: "success",
           });
           loading.value = false;
@@ -291,7 +293,7 @@ const submit = async () => {
         }
       } catch (error) {
         ElMessage({
-          message: "创建失败",
+          message: getI18nPath('createFailed'),
           type: "error",
         });
       }
@@ -342,7 +344,7 @@ const sendMsg = async (obj) => {
     >
       <div class="content" v-loading="loading">
         <div class="contentFrientList">
-          <el-input v-model="searkey" placeholder="搜索">
+          <el-input v-model="searkey" :placeholder="getI18nPath('search')">
           </el-input>
           <div class="frientListArr">
             <div
@@ -380,7 +382,7 @@ const sendMsg = async (obj) => {
           </div>
         </div>
         <div class="selectFriient" style="min-height: 300px; max-height: 300px">
-          <div class="selectTitle">选择的联系人</div>
+          <div class="selectTitle">{{ getI18nPath('selectedContacts') }}</div>
           <div class="frientListArr">
             <div
               v-for="(data, i) in selectList"
@@ -409,13 +411,13 @@ const sendMsg = async (obj) => {
         </div>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="cancle" :loading="loading">取 消</el-button>
+        <el-button @click="cancle" :loading="loading">{{ getI18nPath('cancel') }}</el-button>
         <el-button
           type="primary"
           @click="submit"
           :loading="loading"
           :disabled="selectList.length == 0"
-          >确 定</el-button
+          >{{ getI18nPath('confirm') }}</el-button
         >
       </span>
     </el-dialog>

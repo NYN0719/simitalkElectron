@@ -10,7 +10,7 @@
     >
       <div class="content" v-loading="pageLoading">
         <div class="contentFrientList">
-          <el-input v-model="searkey" placeholder="搜索"> </el-input>
+          <el-input v-model="searkey" :placeholder="getI18nPath('search')"> </el-input>
           <div class="frientListArr">
             <div
               v-for="(data, i) in filteredList"
@@ -41,7 +41,7 @@
           </div>
         </div>
         <div class="selectFriient">
-          <div class="selectTitle">发送给</div>
+          <div class="selectTitle">{{ getI18nPath('sendUser') }}</div>
           <div class="frientListArr">
             <div
               v-for="(data, i) in selectList"
@@ -135,7 +135,7 @@
                     ></el-image>
                   </div>
                   <div v-if="item.msgType == 2" class="contentClass">
-                    【语音消息】
+                    {{ getI18nPath('voiceMsg') }}
                   </div>
                   <div v-if="item.msgType == 13" class="contentClass">
                     <!-- <video
@@ -144,7 +144,7 @@
                   class="content-video"
                   style="width: 100px; height: 100px"
                 ></video> -->
-                    【视频消息】
+                    {{ getI18nPath('audioMsg') }}
                   </div>
                   <div v-if="item.msgType == 5" class="contentClass">
                     {{ item.fileName }}文件
@@ -156,7 +156,7 @@
             <div v-if="forwardMsgType == FORWARD_MSG_TYPE.ONE_BY_ONE">
               <div class="forward-msg-item">
                 <div class="contentClass">
-                  [逐条转发] 共{{ forwardMsgList.length }}条消息
+                  {{ getI18nPath('forwardMsg1') }} {{ forwardMsgList.length }} {{ getI18nPath('forwardMsg2') }}
                 </div>
               </div>
             </div>
@@ -176,7 +176,7 @@
             <div class="messageInput">
               <el-input
                 v-model="leaveMessage"
-                placeholder="给朋友留言"
+                :placeholder="getI18nPath('friendMsg')" 
                 style="border-radius: 32px"
               >
               </el-input>
@@ -185,13 +185,13 @@
         </div>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="cancle" :loading="loading">取 消</el-button>
+        <el-button @click="cancle" :loading="loading">{{ getI18nPath('cancel') }}</el-button>
         <el-button
           type="primary"
           @click="submit"
           :loading="loading"
           :disabled="selectList.length == 0"
-          >确 定</el-button
+          >{{ getI18nPath('confirm') }}</el-button
         >
       </span>
     </el-dialog>
@@ -211,7 +211,8 @@ import useNowSession from "@/hook/useNowSeesion";
 const { nowSession } = useNowSession();
 import ChatItemForward from "@/components/chatItems/chatItemForward.vue";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const searkey = ref(""); // 搜索
 const selectList = ref([]); // 选中的好友列表
 const friendList = ref([]); // 好友列表
@@ -438,7 +439,7 @@ const submitForwardOneByOne = async () => {
   chatStore.setMultiSelect(false);
   ElMessage({
     type: "success",
-    message: "转发成功",
+    message: getI18nPath('forwardSuccess'),
   });
 };
 
@@ -506,7 +507,7 @@ const submitForwardMerged = async () => {
   chatStore.setMultiSelect(false);
   ElMessage({
     type: "success",
-    message: "转发成功",
+    message: getI18nPath('forwardSuccess'),
   });
 };
 // 转发消息类型

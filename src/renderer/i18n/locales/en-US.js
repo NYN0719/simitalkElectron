@@ -219,8 +219,14 @@ export default {
           videoHebingMsg: {
             noVideoTips: "Video file does not exist, please re-download",
           },
+          voiceCallHebingMsg: {
+            voiceCall: "[Voice call]",
+          },
+          voiceHebingMsg: {
+            voice: "[Voice]",
+          },
         },
-        aboutUSModel: {
+        aboutUsModel: {
           //About SimiTalk popup
           deviceType: "Device type",
           chip: "Chip",
@@ -247,6 +253,15 @@ export default {
           copyRight2: "2025 SimiTalk.com, All Rights Reserved",
           versionInfo: "Version information",
           copyVersion: "Copy version information",
+          cancel: "Cancel",
+          submit: "Submit",
+          questionFeedback: "Question feedback",
+          questionDescription: "Question description",
+          pleaseInputQuestionDescription: "Please enter question description",
+          questionFeedbackTips: "Uploading your application log will be used for problem troubleshooting, and the log will not involve your chat records and other privacy information, please be aware.",
+          questionFeedbackSuccess: "Question feedback successful",
+          questionFeedbackFailed: "Question feedback failed:",
+          builtInDisplay: "Built-in display",
         },
         addFriend: {
           //Contacts search and add friends
@@ -295,6 +310,10 @@ export default {
           recallMsg: "recalled a message",
           reEdi: "Re-edit",
           notSupportMsg: "This message is not supported, please view on mobile",
+          youInvite: "You invited",
+          invite: "invited",
+          joinGroup: "joined the group chat",
+          youOut: "was kicked out of the group chat",
         },
         contextMenu: {
           //Message interaction & add group friends
@@ -501,6 +520,8 @@ export default {
           deleteSession: "Delete session",
           cleanMsgHistory: "Clear chat history",
           deleteGroup: "Delete group chat",
+          dismissGroup: "Dismiss group chat",
+          exitGroup: "Exit group chat",
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",
@@ -533,6 +554,7 @@ export default {
           reportImage: "Please select the photo for the complaint",
           cancel: "Cancel",
           confirm: "Confirm",
+          reportReasonTips: "Please fill in the detailed complaint reason: (required)",
         },
         saveFileDialog: {
           //Save window
@@ -542,6 +564,20 @@ export default {
           confirm: "Confirm",
           know: "Got it",
           saveSuccess: "Save successful",
+        },
+        searchComponent: {
+          searchTips: "Support keyword, pinyin and fuzzy search",
+          contact: "Contact",
+          group: "Group chat",
+          seeMore: "See more",
+          fold: "Fold",
+          nickName: "Nickname",
+          include: "Include",
+          chatHistory: "Chat history",
+          chatHistoryTips: "related chat records",
+          noResult: "No results",
+          noResultTips: "Contact/group name/chat history/file name",
+          seeAll: "See all",
         },
         sendCode: {
           //Send verification code
@@ -557,6 +593,11 @@ export default {
           search: "Search",
           foldPinChat: "Fold pinned chat",
           pinChatNumber: "pinned chats",
+        },
+        sessionListItem: {
+          msgRemind: "Message do not disturb",
+          unreadNum: "条",
+          atMe: "Someone @ me",
         },
         sessionMenu: {
           cancelPinChat: "Cancel pin",
@@ -574,6 +615,7 @@ export default {
           logout: "Log out",
           tipsVoice: "Notification sound",
           newMsgVoice: "New message notification sound",
+          switchLanguage: "Switch language",
         },
         updateNotification: {
           //Update tips

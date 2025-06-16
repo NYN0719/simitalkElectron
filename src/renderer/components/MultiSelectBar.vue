@@ -5,6 +5,8 @@ import { ElMessageBox } from "element-plus";
 import { FORWARD_MSG_TYPE } from "@/constants";
 import { deleteChatFromTable } from "@/common/utils/ipcRendererEvents";
 import { createMessage } from "@/common/plugins/globalMessage";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const emit = defineEmits([
   "saveDialogVisible",
 ]);
@@ -64,7 +66,7 @@ const cancel = () => {
 // 逐条转发
 const forwardOneByOne = () => {
   if (selectedCount.value === 0) {
-    createMessage("请至少选择一条消息");
+    createMessage(getI18nPath('choseMsgTips'));
     return;
   }
   const list = chatStore.multiSelectMessages
@@ -75,7 +77,7 @@ const forwardOneByOne = () => {
 // 合并转发
 const forwardMerged = () => {
   if (selectedCount.value === 0) {
-    createMessage("请至少选择一条消息");
+    createMessage(getI18nPath('choseMsgTips'));
     return;
   }
   const list = chatStore.multiSelectMessages
@@ -92,20 +94,20 @@ const saveToComputer = () => {
 // 删除消息
 const deleteMessages = () => {
   if (selectedCount.value === 0) {
-    createMessage("请至少选择一条消息");
+    createMessage(getI18nPath('choseMsgTips'));
     return;
   }
 
-  ElMessageBox.confirm("确定要删除选中的消息吗？", "提示", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
+  ElMessageBox.confirm(getI18nPath('deleteMsgTips'), getI18nPath('tips'), {
+    confirmButtonText: getI18nPath('confirm'),
+    cancelButtonText: getI18nPath('cancel'),
     type: "warning",
   })
     .then(() => {
       for (let i = 0; i < selectedMessages.value.length; i++) {
         deleteChatFromTable(selectedMessages.value[i]);
       }
-      createMessage('删除成功')
+      createMessage(getI18nPath('deleteSuccess'))
       chatStore.setMultiSelect(false)
     })
     .catch(() => {
@@ -127,28 +129,28 @@ const deleteMessages = () => {
         <div class="multi-select-actions">
           <div class="action-item" @click="forwardOneByOne">
             <div class="action-icon">
-              <img src="@/assets/images/forward/ztzf.png" alt="逐条转发" />
+              <img src="@/assets/images/forward/ztzf.png" :alt="getI18nPath('forwardMsgOne')" />
             </div>
-            <span>逐条转发</span>
+            <span>{{ getI18nPath('forwardMsgOne') }}</span>
           </div>
           <div class="action-item" @click="forwardMerged">
             <div class="action-icon">
-              <img src="@/assets/images/forward/hbzf.png" alt="合并转发" />
+              <img src="@/assets/images/forward/hbzf.png" :alt="getI18nPath('forwardMsgAll')" />
             </div>
-            <span>合并转发</span>
+            <span>{{ getI18nPath('forwardMsgAll') }}</span>
           </div>
     
           <div class="action-item" @click="saveToComputer">
             <div class="action-icon">
-              <img src="@/assets/images/forward/save.png" alt="保存至电脑" />
+              <img src="@/assets/images/forward/save.png" :alt="getI18nPath('save')" />
             </div>
-            <span>保存</span>
+            <span>{{ getI18nPath('save') }}</span>
           </div>
           <div class="action-item" @click="deleteMessages">
             <div class="action-icon">
-              <img src="@/assets/images/forward/delete.png" alt="删除" />
+              <img src="@/assets/images/forward/delete.png" :alt="getI18nPath('delete')" />
             </div>
-            <span>删除</span>
+            <span>{{ getI18nPath('delete') }}</span>
           </div>
         </div>
         <div class="close-box" @click="cancel">

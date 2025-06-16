@@ -3,7 +3,7 @@
     <p class="sensitive-words-check-text">
       <span class="icon-container">
         <el-icon :size="18" color="#d68a79" ><Warning /></el-icon>
-        <span style="color: #d68a79;margin-left: 5px;">[注意!]</span>
+        <span style="color: #d68a79;margin-left: 5px;">{{ getI18nPath('attention') }}</span>
         </span>
           {{ msgRiskInfo.warningText }}
     </p>
@@ -12,6 +12,8 @@
 
 <script setup>
 import { computed } from "vue";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   msg: {
     type: Object,

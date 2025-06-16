@@ -217,8 +217,14 @@ export default {
           videoHebingMsg: {
             noVideoTips: "视频文件不存在,请重新下载",
           },
+          voiceCallHebingMsg: {
+            voiceCall: "[语音通话]",
+          },
+          voiceHebingMsg: {
+            voice: "[语音]",
+          },
         },
-        aboutUSModel: {
+        aboutUsModel: {
           //关于私米弹窗
           deviceType: "设备类型",
           chip: "芯片",
@@ -244,6 +250,15 @@ export default {
           copyRight2: "2025私米 com，All Rights Reserved",
           versionInfo: "版本信息",
           copyVersion: "复制版本信息",
+          cancel: "取消",
+          submit: "提交",
+          questionFeedback: "问题反馈",
+          questionDescription: "问题描述",
+          pleaseInputQuestionDescription: "请输入问题描述",
+          questionFeedbackTips: "进行问题反馈将上传您的应用日志，用以问题排查，日志内不会涉及您的聊天记录等隐私信息，请悉知。",
+          questionFeedbackSuccess: "问题反馈成功",
+          questionFeedbackFailed: "问题反馈失败:",
+          builtInDisplay: "内置显示屏",
         },
         addFriend: {
           //通讯录 搜索添加好友
@@ -290,6 +305,10 @@ export default {
           recallMsg: "撤回了一条消息",
           reEdi: "重新编辑",
           notSupportMsg: "暂不支持该消息，请前往移动端查看",
+          youInvite: "你邀请",
+          invite: "邀请",
+          joinGroup: "加入了群聊",
+          youOut: "被踢出了群聊",
         },
         contextMenu: {
           //消息交互&添加群好友
@@ -491,6 +510,8 @@ export default {
           deleteSession: "删除会话",
           cleanMsgHistory: "清空聊天记录",
           deleteGroup: "删除群聊",
+          dismissGroup: "解散群聊",
+          exitGroup: "退出群聊",
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",
@@ -521,6 +542,7 @@ export default {
           reportImage: "请选择投诉的照片",
           cancel: "取消",
           confirm: "确定",
+          reportReasonTips: "请填写详细投诉原因：必填（2-1000字）",
         },
         saveFileDialog: {
           //保存窗口
@@ -530,6 +552,20 @@ export default {
           confirm: "确定",
           know: "我知道了",
           saveSuccess: "保存成功",
+        },
+        searchComponent: {
+          searchTips: "支持关键词、拼音及模糊搜索",
+          contact: "联系人",
+          group: "群聊",
+          seeMore: "查看更多",
+          fold: "收起",
+          nickName: "昵称",
+          include: "包含",
+          chatHistory: "聊天记录",
+          chatHistoryTips: "条相关聊天记录",
+          noResult: "暂无结果",
+          noResultTips: "联系人/群名/聊天记录/文件名",
+          seeAll: "查看全部",
         },
         sendCode: {
           //发送验证码
@@ -545,6 +581,11 @@ export default {
           search: "搜索",
           foldPinChat: "折叠置顶聊天",
           pinChatNumber: "个置顶聊天",
+        },
+        sessionListItem: {
+          msgRemind: "消息免打扰",
+          unreadNum: "条",
+          atMe: "有人@我",
         },
         sessionMenu: {
           cancelPinChat: "取消置顶",
@@ -562,6 +603,7 @@ export default {
           logout: "退出登录",
           tipsVoice: "通知声音",
           newMsgVoice: "新消息通知声音",
+          switchLanguage: "切换语言",
         },
         updateNotification: {
           //更新提示

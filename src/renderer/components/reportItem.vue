@@ -3,6 +3,9 @@ import { ref, computed ,onMounted} from "vue";
 import { useAsyncData, uploadFile } from "@/api";
 import { ElMessage } from "element-plus";
 import { getState } from "@/store";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+
 const props = defineProps({
   reportShow: {
     type: Boolean,
@@ -48,7 +51,7 @@ const submit = async () => {
   }
   const reportRes = await useAsyncData("addReport", data);
   if (reportRes.resultCode == 200) {
-    ElMessage.success("举报成功");
+    ElMessage.success(getI18nPath('reportSuccess'));
     setTimeout(() => {
       cancle();
     });
@@ -98,7 +101,7 @@ onMounted(async() => {
     >
       <div class="content">
         <div class="contentFrientList">
-          <div class="reportMsgtitle">请选择您投诉的原因：（必选）</div>
+          <div class="reportMsgtitle">{{ getI18nPath('reportReson') }}</div>
           <div class="reportItemClass">
             <div
               v-for="(item, index) in reportList"
@@ -118,11 +121,11 @@ onMounted(async() => {
               :maxlength="2000"
               :minlength="2"
               type="textarea"
-              placeholder="请填写详细投诉原因：必填（2-1000字）"
+              :placeholder="getI18nPath('reportReasonTips')"
             />
           </div>
           <div>
-            <div class="reportImgTitle">请选择投诉的照片</div>
+            <div class="reportImgTitle">{{ getI18nPath('reportImage') }}</div>
             <el-upload
               :file-list="imgList"
               accept="image/*"
@@ -140,9 +143,9 @@ onMounted(async() => {
         </div>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="cancle">取 消</el-button>
+        <el-button @click="cancle">{{ getI18nPath('cancel') }}</el-button>
         <el-button type="primary" @click="submit" :disabled="!isDisabled"
-          >确 定</el-button
+          >{{ getI18nPath('confirm') }}</el-button
         >
       </span>
     </el-dialog>

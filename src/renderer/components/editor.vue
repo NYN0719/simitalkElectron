@@ -28,7 +28,8 @@ import useFile from "@/hook/useFile";
 import eventBus from "@/common/utils/eventBus";
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import CommonAvatarImage from "./commonAvatarImage.vue";
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { saveImageByBase64, screenshots } = window.api;
 const { ipcRenderer } = window.electron;
 const { proxy } = getCurrentInstance();
@@ -489,7 +490,7 @@ const sendContent = async (nowSession) => {
   if (savedTextContent) {
     const clientMessageId = messageIdGenerator();
     if (savedTextContent.length > 10922) {
-      $message.error("消息过长，请重新输入！");
+      $message.error(getI18nPath('messageTooLong'));
       return false;
     }
 
@@ -574,7 +575,7 @@ const sendContent = async (nowSession) => {
               };
               await sendMessage(serverSendData);
             } else {
-              $message.error("图片上传失败");
+              $message.error(getI18nPath('imageUploadFailed'));
             }
           }
         } catch (error) {
@@ -596,7 +597,7 @@ const sendContent = async (nowSession) => {
       await Promise.all(imagePromises);
     } catch (error) {
       console.error("批量处理图片时发生错误:", error);
-      $message.error("批量处理图片失败");
+      $message.error(getI18nPath('batchImageProcessingFailed'));
     }
   }
   chatStore.clearCallListArr();
@@ -775,7 +776,7 @@ const voiceCall = async (type) => {
     };
     initAgora(data);
   } else {
-    $message.error("获取音视频通话token失败！");
+    $message.error(getI18nPath('getTokenFailed'));
   }
 };
 // 删除引用
@@ -937,8 +938,8 @@ const filteredUserList = computed(() => {
     filteredList.unshift({
       userHeadUrl:
         "https://dcdn.simitalk.com/n/cnv0rhttwcqq/b/bucket-im-test/o/im-images/2024-12-06/283f9-1733471937273-1733471937266syr_thumbnail.png",
-      userMarkName: "所有人",
-      userNick: "所有人",
+      userMarkName: getI18nPath('allUser'),
+      userNick: getI18nPath('allUser'),
       userId: `isCallAll${nowSession.value.thirdID}`,
     });
   }
@@ -1046,9 +1047,9 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           />
           <img
             src="../assets/images/svg/jq.svg"
-            alt="截图(ctrl+shift+a)"
+            :alt="isMac ? getI18nPath('screenShotMac') : getI18nPath('screenShotWin')"
             @click="screenshots"
-            :title="isMac ? '截图(Command+Shift+A)' : '截图(Ctrl+Shift+A)'"
+            :title="isMac ? getI18nPath('screenShotMac') : getI18nPath('screenShotWin')"
           />
         </div>
         <!-- <div class="tool-right">
@@ -1079,7 +1080,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           :class="{ disabled: !setContextMenu.hasContent }"
           style="padding: 8px 12px"
         >
-          粘贴
+          {{ getI18nPath('paste') }}
         </div>
       </div>
       <div
@@ -1115,12 +1116,12 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
               >:<span class="qutaMsgContent">{{ quoteObj.msgContent }}</span>
             </div>
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 11"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:[群公告] <br />{{
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('quoteAnnouncement') }} <br />{{
                 quoteObj.groupNotice
               }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 6"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:[个人名片]</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('personalCard') }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 25"
               >{{ quoteObj.userNick || quoteObj.nickName }}:{{
@@ -1128,22 +1129,22 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
               }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 5"
-              >{{ quoteObj.userNick || quoteObj.nickName }}：【文件】
+              >{{ quoteObj.userNick || quoteObj.nickName }}：{{ getI18nPath('file') }}
             </span>
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 1">
-              {{  quoteObj.userNick || quoteObj.nickName }}：【图片】
+              {{  quoteObj.userNick || quoteObj.nickName }}：{{ getI18nPath('image') }}
             </span>
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 2"
-              >{{  quoteObj.userNick || quoteObj.nickName }}:【语音】</span
+              >{{  quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('voice') }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 13"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:【视频】</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('audio') }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 69"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:【文章消息】</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('articles') }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 30"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:【聊天记录】</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('chatHistory') }}</span
             >
           </div>
           <span class="quoteClassMsg-icon" @click="delQute">
@@ -1155,7 +1156,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
             type="primary"
             class="submit-button"
             @click="sendContent(nowSession)"
-            >发送</el-button
+            >{{ getI18nPath('send') }}</el-button
           >
         </div>
       </div>
@@ -1164,7 +1165,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
       class="editGround"
       v-else-if="!groupDetail?.groupType || !isUserInGroup"
     >
-      <el-icon><Warning /></el-icon>无法在已解散/退出的群聊中发送消息
+      <el-icon><Warning /></el-icon>{{ getI18nPath('sendFailed') }}
     </div>
 
     <!-- <input
@@ -1175,7 +1176,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
     /> -->
     <el-dialog
       v-model="sendFileVisible"
-      title="发送给:"
+      :title="getI18nPath('sendUser')"
       :show-close="false"
       style="width: 400px; border-radius: 10px"
       :close-on-click-modal="false"
@@ -1198,7 +1199,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
               <span class="file-name">{{
                 fileItem && fileItem.name
                   ? formatString(fileItem.name, 28)
-                  : "文件1"
+                  : getI18nPath('file1')
               }}</span>
               <span class="file-size">{{
                 fileItem && fileItem.size ? formatBytes(fileItem.size) : "1mb"
@@ -1208,20 +1209,20 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
         </ul>
         <input
           type="text"
-          placeholder="给朋友留言"
+          :placeholder="getI18nPath('sendMessage')"
           class="file-send-message"
           v-model="fileMessage"
         />
         <div class="btn-group">
           <el-button type="primary" class="btn-send" @click="selectAndSendFile"
-            >发送</el-button
+            >{{ getI18nPath('send') }}</el-button
           >
-          <el-button class="btn-cancel" @click="cancelSendFile">取消</el-button>
+          <el-button class="btn-cancel" @click="cancelSendFile">{{ getI18nPath('cancel') }}</el-button>
         </div>
       </div>
     </el-dialog>
     <div class="emoji-box" v-if="emojiDisabled">
-      <p class="emoji-box-title">最近使用</p>
+      <p class="emoji-box-title">{{ getI18nPath('recentlyUsed') }}</p>
       <ul class="emoji-list history-list">
         <li v-if="historyEmoji.length === 0"></li>
         <li
@@ -1233,7 +1234,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           {{ item }}
         </li>
       </ul>
-      <p class="emoji-box-title">全部表情</p>
+      <p class="emoji-box-title">{{ getI18nPath('allEmoji') }}</p>
       <ul class="emoji-list">
         <li
           class="emoji-list-main"
@@ -1258,7 +1259,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           v-model="userSearchKey"
           class="sidebar-top-search"
           @focus="focusShow = true"
-          placeholder="搜索"
+          :placeholder="getI18nPath('search')"
         >
           <template #prefix>
             <el-icon class="el-input__icon"><search /></el-icon>
@@ -1272,7 +1273,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           class="userListClass"
           @click="selectPerson(item)"
           :class="{
-            'border-bottom': item.userNick.includes('所有人') && index === 0,
+            'border-bottom': item.userNick.includes(getI18nPath('allUser')) && index === 0,
           }"
         >
           <div class="headerImg"><img :src="item.userHeadUrl" alt="" /></div>

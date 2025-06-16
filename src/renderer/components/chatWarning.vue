@@ -108,7 +108,14 @@ const isGroup = computed(() => props.thirdType === 1);
 const warningText = computed(() => {
   // 群组风险等级大于0，显示风险提示
   if (riskLevel.value > 0) {
-    return groupUserPromptConfig.value["zh_CN"] ?? "";
+    const language = localStorage.getItem("language");
+    const map = {
+      "zh-CN": "zh_CN",
+      "en-US": "en_US",
+      "zh-TW": "zh_TW",
+    }
+    const target = map[language] ?? "zh_CN";
+    return groupUserPromptConfig.value[target] ?? "";
   }
   return "";
 });
