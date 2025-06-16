@@ -7,7 +7,7 @@
       @click="openHebingMsg('1')"
     >
       <div class="forward-header">
-        <span class="forward-title">{{ msgContent[0].user.userNick }}的聊天记录</span>
+        <span class="forward-title">{{ msgContent[0].user.userNick }}{{ getI18nPath('userMsgHistory') }}</span>
       </div>
       <div class="forward-content">
         <div
@@ -29,11 +29,11 @@
           </div>
         </div>
       </div>
-      <p class="forward-footer">聊天记录</p>
+      <p class="forward-footer">{{ getI18nPath('msgHistory') }}</p>
     </div>
     <!-- 兼容之前的老数据 -->
     <div v-else>
-      暂不支持该消息，请前往移动端查看
+      {{ getI18nPath('noSupportMsgTips') }}
     </div>
   </div>
 </template>
@@ -41,7 +41,8 @@
 <script setup>
 import { Share } from '@element-plus/icons-vue';
 import { computed, ref } from 'vue';
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
     type: Object,
@@ -54,21 +55,21 @@ const msgContent = ref(JSON.parse(props.chatItem.msgContent));
 const getMessageTypeText = (msgType) => {
   switch (msgType) {
     case 1:
-      return "[图片]";
+      return getI18nPath('imgge');
     case 2:
-      return "[语音]";
+      return getI18nPath('voice');
     case 5:
-      return "[文件]";
+      return getI18nPath('file');
     case 6:
-      return "[名片]";
+      return getI18nPath('card');
     case 13:
-      return "[视频]";
+      return getI18nPath('audio');
     case 69:
-      return "[文章]";
+      return getI18nPath('article');
     case 131:
-      return "[语音通话]";
+      return getI18nPath('voiceCall');
     default:
-      return "暂不支持的消息类型";
+      return getI18nPath('noSupportMsgType');
   }
 };
 </script>

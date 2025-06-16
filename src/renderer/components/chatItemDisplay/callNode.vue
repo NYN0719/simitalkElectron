@@ -15,7 +15,8 @@
 <script setup>
 import { Phone, VideoCamera } from '@element-plus/icons-vue';
 import { computed } from 'vue';
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
     type: Object,
@@ -28,18 +29,18 @@ const getCallIcon = computed(() => {
 });
 
 const getCallTypeText = (type) => {
-  return type === 1 ? '语音通话' : '视频通话';
+  return type === 1 ? getI18nPath('voiceCall') : getI18nPath('audioCall');
 };
 
 const getCallStatusText = (status) => {
   const statusMap = {
-    0: '未接通',
-    1: '已接通',
-    2: '已拒绝',
-    3: '已取消',
-    4: '已超时'
+    0: getI18nPath('noUserAnswered'),
+    1: userAnswered('userAnswered'),
+    2: getI18nPath('rejected'),
+    3: getI18nPath('cancelCall'),
+    4: getI18nPath('callTimeout')
   };
-  return statusMap[status] || '未知状态';
+  return statusMap[status] || getI18nPath('noType');
 };
 </script>
 

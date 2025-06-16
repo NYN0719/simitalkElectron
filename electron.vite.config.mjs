@@ -2,7 +2,7 @@ import { resolve } from "path";
 import { defineConfig, externalizeDepsPlugin } from "electron-vite";
 import vue from "@vitejs/plugin-vue";
 import { fileURLToPath } from 'node:url';
-
+import filePathPlugin from './src/plugins/filePathPlugin.js'
 export default defineConfig({
   main: {
     plugins: [externalizeDepsPlugin()],
@@ -34,6 +34,6 @@ export default defineConfig({
         "@": resolve("src/renderer"),
       },
     },
-    plugins: [vue()],
+    plugins: [vue(),filePathPlugin()],
   },
 });

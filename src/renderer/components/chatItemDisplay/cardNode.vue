@@ -3,7 +3,7 @@
     <div class="card-content">
       <div class="card-header">
         <el-icon class="card-icon"><User /></el-icon>
-        <span class="card-title">个人名片</span>
+        <span class="card-title">{{ getI18nPath('userCard') }}</span>
       </div>
       <div class="card-info">
         <img
@@ -22,7 +22,8 @@
 
 <script setup>
 import { User } from '@element-plus/icons-vue';
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
     type: Object,

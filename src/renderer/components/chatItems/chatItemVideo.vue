@@ -262,7 +262,7 @@ const prviewChat = async (chatItem) => {
   if (!data.exists) {
     ElMessage({
       type: "error",
-      message: $t('message.render.components.chatItems.chatItemVideo.noVideo'),
+      message: $t('message.renderer.components.chatItems.chatItemVideo.noVideo'),
     });
     // 重置视频状态
     chatItem.fileState = 0;

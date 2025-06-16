@@ -47,7 +47,7 @@
                 parsedData.quoteData?.user.name
               }}:</span
             >
-            <span>{{ $t('message.render.components.chatItems.chatItemQuote.voiceCall') }}</span>
+            <span>{{ getI18nPath('voiceCall') }}</span>
           </p>
         </div>
 
@@ -58,13 +58,13 @@
           @click="handleQuoteFileClick(chatItem.quotedMsgInfo)"
         >
           <p class="quoteUserName">
-            <span v-if="chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')">
+            <span v-if="chatItem.qutamsg != getI18nPath('disappearMsg')">
               {{
                 chatItem.quotedMsgInfo?.userNick ||
                 parsedData.quoteData?.user.name
               }}:</span
             >
-            <span v-if="chatItem.qutamsg == $t('message.render.components.chatItems.chatItemQuote.disappearMsg')">{{
+            <span v-if="chatItem.qutamsg == getI18nPath('disappearMsg')">{{
               chatItem.qutamsg
             }}</span>
             <span v-else>
@@ -74,7 +74,7 @@
           <img
             v-if="
               parsedData.quoteData?.File.type == 0 &&
-              chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')
+              chatItem.qutamsg != getI18nPath('disappearMsg')
             "
             src="../../assets/images/filetype/filetype_0.png"
             alt=""
@@ -82,7 +82,7 @@
           <img
             v-if="
               parsedData.quoteData?.File.type == 1 &&
-              chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')
+              chatItem.qutamsg != getI18nPath('disappearMsg')
             "
             src="../../assets/images/filetype/filetype_1.png"
             alt=""
@@ -90,7 +90,7 @@
           <img
             v-if="
               parsedData.quoteData?.File.type == 2 &&
-              chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')
+              chatItem.qutamsg != getI18nPath('disappearMsg')
             "
             src="../../assets/images/filetype/filetype_2.png"
             alt=""
@@ -98,7 +98,7 @@
           <img
             v-if="
               parsedData.quoteData?.File.type == 3 &&
-              chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')
+              chatItem.qutamsg != getI18nPath('disappearMsg')
             "
             src="../../assets/images/filetype/filetype_3.png"
             alt=""
@@ -106,7 +106,7 @@
           <img
             v-if="
               parsedData.quoteData?.File.type == 4 &&
-              chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')
+              chatItem.qutamsg != getI18nPath('disappearMsg')
             "
             src="../../assets/images/filetype/filetype_4.png"
             alt=""
@@ -114,7 +114,7 @@
           <img
             v-if="
               parsedData.quoteData?.File.type == 5 &&
-              chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')
+              chatItem.qutamsg != getI18nPath('disappearMsg')
             "
             src="../../assets/images/filetype/filetype_5.png"
             alt=""
@@ -122,7 +122,7 @@
           <img
             v-if="
               parsedData.quoteData?.File.type == 6 &&
-              chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')
+              chatItem.qutamsg != getI18nPath('disappearMsg')
             "
             src="../../assets/images/filetype/filetype_6.png"
             alt=""
@@ -134,12 +134,12 @@
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 1"
         >
-          <div v-if="chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')" class="quoteUserName">
+          <div v-if="chatItem.qutamsg != getI18nPath('disappearMsg')" class="quoteUserName">
             {{
               `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name}： `
             }}
           </div>
-          <div v-if="chatItem.qutamsg !== $t('message.render.components.chatItems.chatItemQuote.disappearMsg')">
+          <div v-if="chatItem.qutamsg !== getI18nPath('disappearMsg')">
             <el-image
               v-if="JSON.parse(chatItem.qutamsg).localUrl"
               @contextmenu.prevent
@@ -166,13 +166,13 @@
           v-else-if="parsedData.quoteData?.messageType == 13"
           @click.stop="locateMsgVideo(chatItem.quotedMsgInfo)"
         >
-          <div v-if="chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')" class="quoteUserName">
+          <div v-if="chatItem.qutamsg != getI18nPath('disappearMsg')" class="quoteUserName">
             {{
               `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.name}： `
             }}
           </div>
           <div
-            v-if="chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')"
+            v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
             class="qutavideoItem"
           >
             <img
@@ -239,7 +239,7 @@
           v-else-if="parsedData.quoteData?.messageType == 2"
           @click="locateMsg(chatItem.quotedMsgInfo)"
         >
-          <div v-if="chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')" class="quoteUserName">
+          <div v-if="chatItem.qutamsg != getI18nPath('disappearMsg')" class="quoteUserName">
             {{
               `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}： `
             }}
@@ -248,7 +248,7 @@
             :style="{
               width: `${(parsedData.quoteData.voiceTime / 45) * 100 + 40}px`,
             }"
-            v-if="chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')"
+            v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
           >
             <img
               class="qutaVoice"
@@ -274,7 +274,7 @@
             <template #content>
               <div class="qutaQuatText quote-content-popover-box">
               <pre
-                v-if="chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')"
+                v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
                 style="white-space: normal"
                 class="quoteUserName"
               >
@@ -286,7 +286,7 @@
             </template>
           <div class="qutaQuatText">
             <pre
-              v-if="chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')"
+              v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
               style="white-space: normal"
               class="quoteUserName"
             >
@@ -315,8 +315,8 @@
             {{ `${chatItem.quotedMsgInfo?.userNick}： ` }}
           </div>
           <div>
-            <p v-if="chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')">
-              {{ $t('message.render.components.chatItems.chatItemQuote.userCard') }}
+            <p v-if="chatItem.qutamsg != getI18nPath('disappearMsg')">
+              {{ getI18nPath('userCard') }}
             </p>
             <p v-else>{{ chatItem.qutamsg }}</p>
           </div>
@@ -338,8 +338,8 @@
             }}
           </div>
           <div>
-            <p v-if="chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')">
-              {{ $t('message.render.components.chatItems.chatItemQuote.articleMsg') }}
+            <p v-if="chatItem.qutamsg != getI18nPath('disappearMsg')">
+              {{ getI18nPath('articleMsg') }}
             </p>
             <p v-else>{{ chatItem.qutamsg }}</p>
           </div>
@@ -350,18 +350,18 @@
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 30"
         >
-          <div v-if="chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')" class="quoteUserName">
+          <div v-if="chatItem.qutamsg != getI18nPath('disappearMsg')" class="quoteUserName">
             {{
               `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || ""} `
             }}：
           </div>
           <div>
             <p
-              v-if="chatItem.qutamsg != $t('message.render.components.chatItems.chatItemQuote.disappearMsg')"
+              v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
               @click="handleHebingMsgClick('2', chatItem)"
               style="white-space: wrap"
             >
-              {{ getMessageSenders + $t('message.render.components.chatItems.chatItemQuote.userMsgHistory') }}
+              {{ getMessageSenders + getI18nPath('userMsgHistory') }}
             </p>
             <p v-else>{{ chatItem.qutamsg }}</p>
           </div>
@@ -374,13 +374,13 @@
 <script setup>
 import { ref, computed } from "vue";
 import { formatString } from "@/common/utils/index";
-import { ElMessageBox } from "element-plus";
+import { ElMessageBox, ElMessage } from "element-plus";
 import { useChatStore } from "@/store/pinia";
 import { nextTick } from "vue";
 import { createMessage } from "@/common/plugins/globalMessage";
 import DOMPurify from 'dompurify';
-
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
     type: Object,
@@ -403,7 +403,7 @@ const videoExistsQute = ref(false);
 // 点击消息定位
 function locateMsg(locateMsg){
   // props.chatItem.qutamsg = "该消息可能被删除或撤回"
-  if(props.chatItem.qutamsg == $t('message.render.components.chatItems.chatItemQuote.disappearMsg')) return
+  if(props.chatItem.qutamsg == getI18nPath('disappearMsg')) return
   if(props.chatItem.msgType == 20){
     videoExistsQute.value = true;
     nextTick(()=>{
@@ -424,7 +424,7 @@ function locateMsg(locateMsg){
   })
 }
 function locateMsgVideo(videoItem) {
-  if(props.chatItem.qutamsg == $t('message.render.components.chatItems.chatItemQuote.disappearMsg')) return
+  if(props.chatItem.qutamsg == getI18nPath('disappearMsg')) return
   if(videoItem.fileState !=1){
     locateMsg(videoItem)
   }else{
@@ -474,7 +474,7 @@ const formattedQuoteText = computed(() => {
 
 // 打开引用文件
 const downloadQutaData = (item) => {
-  createMessage($t('message.render.components.chatItems.chatItemQuote.noSupportOpen'));
+  createMessage(getI18nPath('noSupportOpen'));
 };
 
 // 图片加载错误处理
@@ -484,14 +484,14 @@ async function handleImageErrorQute(msgItem) {
       const result = await window.api.checkFileExists(msgItem.localUrl);
       if (!result.exists) {
         // 如果文件不存在，更新消息内容
-        props.chatItem.qutamsg = $t('message.render.components.chatItems.chatItemQuote.disappearMsg');
+        props.chatItem.qutamsg = getI18nPath('disappearMsg');
       }
     } catch (error) {
       console.error("检查文件是否存在时出错:", error);
-      props.chatItem.qutamsg = $t('message.render.components.chatItems.chatItemQuote.fileDeleted');
+      props.chatItem.qutamsg = getI18nPath('fileDeleted');
     }
   } else {
-    props.chatItem.qutamsg = $t('message.render.components.chatItems.chatItemQuote.disappearMsg');
+    props.chatItem.qutamsg = getI18nPath('disappearMsg');
   }
 }
 
@@ -507,16 +507,16 @@ const handleVideoErrorQute = async (event, msgItem) => {
         videoExistsQute.value = true;
         console.log("文件不存在");
         // 如果文件不存在，更新消息内容
-        props.chatItem.qutamsg = $t('message.render.components.chatItems.chatItemQuote.disappearMsg');
+        props.chatItem.qutamsg = getI18nPath('disappearMsg');
       } else {
         videoExistsQute.value = false;
       }
     } catch (error) {
       console.error("检查文件是否存在时出错:", error);
-      props.chatItem.qutamsg = $t('message.render.components.chatItems.chatItemQuote.disappearMsg');
+      props.chatItem.qutamsg = getI18nPath('disappearMsg');
     }
   } else {
-    props.chatItem.qutamsg = $t('message.render.components.chatItems.chatItemQuote.disappearMsg');
+    props.chatItem.qutamsg = getI18nPath('disappearMsg');
   }
 };
 
@@ -657,7 +657,7 @@ const handleMessageBoxLinkClick = (event) => {
       }
     } catch (e) {
       console.error("无效的URL:", url);
-      ElMessage.error($t('message.render.components.chatItems.chatItemQuote.invalidLink'));
+      ElMessage.error(getI18nPath('invalidLink'));
     }
   }
 };
@@ -675,7 +675,7 @@ const getMessageSenders = computed(() => {
     if (!Array.isArray(qutaMageList) || qutaMageList.length === 0) return "";
     const hasGroupNick = qutaMageList.some((msg) => msg.user?.userGroupNick);
     if (hasGroupNick) {
-      return "群聊";
+      return getI18nPath('groupChat');
     }
     const uniqueUsers = new Set(
       qutaMageList.map((msg) => msg.user.userNick || msg.user.name)
@@ -689,7 +689,7 @@ const getMessageSenders = computed(() => {
 // 处理用户数组逻辑
 const processUserArray = (userArray) => {
   if (!userArray || userArray.length === 0) {
-    return $t('message.render.components.chatItems.chatItemQuote.groupChat');
+    return getI18nPath('groupChat');
   }
 
   // 直接返回第一个用户名
@@ -699,13 +699,13 @@ const processUserArray = (userArray) => {
 
   if (userArray.length === 2) {
     if (userArray[1]) {
-      return `${userArray[0]}与${userArray[1]}`;
+      return `${userArray[0]}${getI18nPath('and')}${userArray[1]}`;
     } else {
       return userArray[0];
     }
   }
 
-  return $t('message.render.components.chatItems.chatItemQuote.groupChat');
+  return getI18nPath('groupChat');
 };
 
 const handleQuoteTextClick = (text) => {
@@ -726,7 +726,7 @@ const handleQuoteFileClick = async(item) => {
   if (props.multiSelect) {
     return null;
   }
-  if(props.chatItem.qutamsg == $t('message.render.components.chatItems.chatItemQuote.disappearMsg')) return
+  if(props.chatItem.qutamsg == getI18nPath('disappearMsg')) return
   if(item.fileState !=1){
      locateMsg(item);
   }else{
@@ -751,7 +751,7 @@ const handlePreviewClick = (item) => {
 
 //右键增强菜单
 const showMenu = (event, item) => {
-  if(props.chatItem.qutamsg == $t('message.render.components.chatItems.chatItemQuote.disappearMsg'))return
+  if(props.chatItem.qutamsg == getI18nPath('disappearMsg'))return
   chatStore.setChatItem({...item, isQuoteMessage: true});
   chatStore.setContextMenu({
     show: true,

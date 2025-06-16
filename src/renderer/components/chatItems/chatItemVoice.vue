@@ -27,7 +27,7 @@
       class="voice-time"
       v-else
     >
-      {{ $t('message.render.components.chatItems.chatItemVoice.voice') }}
+      {{ getI18nPath('voice') }}
     </div>
   </div>
 </template>
@@ -35,7 +35,8 @@
 <script setup>
 import { ref } from "vue";
 import { useChatStore } from "@/store/pinia";
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
     type: Object,

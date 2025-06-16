@@ -81,7 +81,7 @@ export default{
                 newMsg:'[新消息]',
             },
         },
-        render:{ 
+        renderer:{ 
             components:{ 
                 chatItemDisplay:{
                     articleNode:{
@@ -95,6 +95,7 @@ export default{
                         cancelCall:'已取消',
                         callTimeout:'已超時',
                         noType:'未知狀態',
+                        rejected: "已拒絕"
                     },
                     cardNode:{
                         userCard:'個人名片',
@@ -161,6 +162,7 @@ export default{
                         confirm:'確定',
                         invalidLink:'無效的連結',
                         groupChat:'群組聊天',
+                        and:'與',
 
                     },
                     chatItemText:{                       //文本消息
@@ -205,6 +207,7 @@ export default{
                         voiceCall:'[語音通話]',
                         article:'[文章]',
                         invalidLink:'無效的連結',
+                        voice:'[語音]',
                     },
                     videoHebingMsg:{
                         noVideoTips:'視頻文件不存在,請重新下載',

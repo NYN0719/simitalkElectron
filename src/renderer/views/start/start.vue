@@ -24,8 +24,6 @@ const chatStore = useChatStore();
 import { ElMessage } from "element-plus";
 import UpdateNotification from "@/components/UpdateNotification.vue";
 import { CHILD_VERSION } from "@/constants/config";
-
-console.log("进入start页面");
 // 国旗问题
 let documentClickEvt = function (event) {
   setTimeout(() => {

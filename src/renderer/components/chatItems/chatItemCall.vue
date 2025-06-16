@@ -2,12 +2,14 @@
   <div>
     <!-- 语音通话/视频通话消息 -->
     <div class="content-call">
-      {{ $t('message.render.components.chatItems.chatItemCall.cllMsgType') }}
+      {{ getI18nPath('cllMsgType') }}
     </div>
   </div>
 </template>
 
 <script setup>
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
     type: Object,

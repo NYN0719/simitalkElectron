@@ -10,14 +10,14 @@
       @click="handleCopy"
       v-if="currentContextContent?.messageType === 0"
     >
-      复制
+      {{ getI18nPath('copy') }}
     </div>
     <div
       class="menu-item"
       @click="handleSave"
       v-if="[1, 5, 13].includes(currentContextContent?.messageType)"
     >
-      另存为
+      {{ getI18nPath('save') }}
     </div>
     <!-- <div class="menu-item" @click="handleShowInFolder" v-if="[5,13].includes(currentContextContent?.messageType)">在文件夹中显示</div> -->
   </div>
@@ -26,6 +26,8 @@
 <script setup>
 import { ref } from "vue";
 import { ElMessage } from "element-plus";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 const props = defineProps({
   currentContextContent: {
@@ -61,11 +63,11 @@ const handleCopy = () => {
   navigator.clipboard
     .writeText(textToCopy)
     .then(() => {
-      ElMessage.success("复制成功");
+      ElMessage.success(getI18nPath('copySuccess'));
       hide();
     })
     .catch(() => {
-      ElMessage.error("复制失败");
+      ElMessage.error(getI18nPath('copyFailed'));
     });
 };
 
@@ -74,7 +76,7 @@ const handleSave = async () => {
   console.log('msgContentJson', msgContentJson);
   hide();
   if ((messageType == 5 || messageType == 13 )&& msgContentJson.fileState !== 1) {
-    ElMessage.error("请下载后在另存");
+    ElMessage.error(getI18nPath('downSave'));
     hide();
     return;
   }
@@ -94,9 +96,9 @@ const handleSave = async () => {
   // 添加保存结果监听
   ipcRenderer.once("save-file-response", (event, response) => {
     if (response.success) {
-      ElMessage.success("保存成功");
+      ElMessage.success(getI18nPath('saveSuccess'));
     } else {
-      ElMessage.error(response.error || "保存失败");
+      ElMessage.error(response.error || getI18nPath('saveFailed'));
     }
     hide();
   });
@@ -106,7 +108,7 @@ const handleShowInFolder = () => {
   if (msgContentJson.localUrl) {
     ipcRenderer.send("open-file-location", msgContentJson.localUrl);
   } else {
-    ElMessage.error("请下载后在打开");
+    ElMessage.error(getI18nPath('downOpen'));
   }
 };
 

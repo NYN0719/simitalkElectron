@@ -13,7 +13,6 @@ import SessionMenu from "./sessionMenu.vue";
 import SessionListItem from "@/components/sessionListItem.vue";
 import icon_btn_fold from '@/assets/images/icon_btn_fold.png';
 import {getHistoryChat} from "@/common/utils/ipcRender/ipcRenderChat";
-
 const { ipcRenderer } = window.electron;
 const chatStore = useChatStore();
 // 右键菜单的对象

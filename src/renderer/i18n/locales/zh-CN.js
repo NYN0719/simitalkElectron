@@ -81,7 +81,7 @@ export default {
         newMsg: "[新消息]",
       },
     },
-    render: {
+    renderer: {
       components: {
         chatItemDisplay: {
           articleNode: {
@@ -95,6 +95,7 @@ export default {
             cancelCall: "已取消",
             callTimeout: "已超时",
             noType: "未知状态",
+            rejected: "已拒绝"
           },
           cardNode: {
             userCard: "个人名片",
@@ -167,6 +168,7 @@ export default {
             confirm: "确定",
             invalidLink: "无效的链接",
             groupChat: "群聊",
+            and: "与",
           },
           chatItemText: {
             //文本消息
@@ -210,6 +212,7 @@ export default {
             voiceCall: "[语音通话]",
             article: "[文章]",
             invalidLink: "无效的链接",
+            voice: "[语音]",
           },
           videoHebingMsg: {
             noVideoTips: "视频文件不存在,请重新下载",

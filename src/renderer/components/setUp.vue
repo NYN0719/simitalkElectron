@@ -94,9 +94,9 @@ function copyOrderNumber(val) {
           >
         </div>
         <div class="settings">
-          <span class="label">{{ $t('message.render.components.setUp.tipsVoice') }}</span>
+          <span class="label">{{ $t('message.renderer.components.setUp.tipsVoice') }}</span>
           <div class="setting-item">
-            <span class="desc">{{ $t('message.render.components.setUp.newMsgVoice') }}</span>
+            <span class="desc">{{ $t('message.renderer.components.setUp.newMsgVoice') }}</span>
             <el-switch
               v-model="notificationSound"
               @change="handleSoundChange"

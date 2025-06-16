@@ -30,7 +30,8 @@
 <script setup>
 import { computed } from "vue";
 import { createMessage } from "@/common/plugins/globalMessage";
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
     type: Object,
@@ -54,7 +55,7 @@ const parsedData = computed(() => {
 });
 
 const tostClick = () => {
-  createMessage("请前往手机端查看");
+  createMessage(getI18nPath('tips'));
 };
 </script>
 

@@ -30,8 +30,8 @@
 <script setup>
 import { computed } from "vue";
 import { createMessage } from "@/common/plugins/globalMessage";
-import { useI18n } from "vue-i18n";
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
     type: Object,
@@ -43,7 +43,6 @@ const props = defineProps({
   }
 });
 
-const i18n = useI18n();
 
 // 处理文章点击
 const handleArticleClick = () => {
@@ -69,7 +68,7 @@ const parsedData = computed(() => {
 });
 
 const tostClick = () => {
-  createMessage(i18n.t('message.render.components.chatItems.chatItemArticle.SeeArticleTips'));
+  createMessage(getI18nPath('SeeArticleTips'));
 };
 </script>
 

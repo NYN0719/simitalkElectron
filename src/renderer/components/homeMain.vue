@@ -50,6 +50,9 @@ const chatHistoryloading = ref(false);
 const forwardMsgList = computed(() => {
   return chatStore.forwardMsgList;
 });
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+
 watch(
   () => forwardMsgList.value,
   (newText) => {
@@ -391,16 +394,16 @@ const reportclcik = async () => {
 // 清空聊天记录
 function clearMsg() {
   moredrawer.value = false;
-  ElMessageBox.confirm("您确定要清空聊天记录吗", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
+  ElMessageBox.confirm(getI18nPath('cleanMsgHistoryTips'), {
+    confirmButtonText: getI18nPath('confirm'),
+    cancelButtonText: getI18nPath('cancel'),
   }).then(() => {
     deleteSessionHistory(nowSession.value);
     nowSession.value.sessionContent = "";
     updateSessionobj(nowSession.value);
     ElMessage({
       type: "success",
-      message: "清空消息成功",
+      message: getI18nPath('clearMsgSuccess'),
     });
   });
 }
@@ -408,13 +411,13 @@ function clearMsg() {
 const exitChat = async () => {
   moredrawer.value = false;
   const userInfo = await getUserInfo();
-  const msg = ref("您确定要退出群聊组吗？");
+  const msg = ref(getI18nPath('exitGroupTips'));
   if (moredrawerObj.value.isGroupMaster) {
-    msg.value = "解散群聊后，群成员和群主将被移除群聊";
+    msg.value = getI18nPath('disbandGroupTips');
   }
   ElMessageBox.confirm(msg.value, {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
+    confirmButtonText: getI18nPath('confirm'),
+    cancelButtonText: getI18nPath('cancel'),
   }).then(async () => {
     // 群主
     const data = {
@@ -428,7 +431,7 @@ const exitChat = async () => {
     }
     ElMessage({
       type: "success",
-      message: "操作成功",
+      message: getI18nPath('operateSuccess'),
     });
     getFriendListAndGroupList();
     sessionGG(nowSession.value);
@@ -474,10 +477,9 @@ const handleInput = () => {
   currentLength.value = calculateEffectiveLength(newGroupName.value);
   // 检查输入的有效性
   if (newGroupName.value.trim() === "") {
-    // errorMessage.value = "输入不能为空";
-    ElMessage.error("群聊名称不能为空");
+    ElMessage.error(getI18nPath('groupNameNull'));
   } else if (currentLength.value > 36) {
-    ElMessage.error("总计不能超过36个字符");
+    ElMessage.error(getI18nPath('groupNameLengthLimit'));
     newGroupName.value = truncateToValidLength(newGroupName.value, 36);
   }
 };
@@ -513,11 +515,9 @@ const truncateToValidLength = (str, maxLength) => {
 };
 const updateFriendMarkName = async () => {
   if (newGroupName.value.trim() === "") {
-    ElMessage.error("群聊名称不能为空");
-    // newGroupName.value = nowSession.value.seesionName
-    // inputMarkName.value = false;
+    ElMessage.error(getI18nPath('groupNameNull'));
   } else if (currentLength.value > 36) {
-    ElMessage.error("总计不能超过36个字符");
+    ElMessage.error(getI18nPath('groupNameLengthLimit'));
   } else {
     // 更新备注名称的逻辑
     inputMarkName.value = false;
@@ -531,7 +531,6 @@ const updateFriendMarkName = async () => {
     const groupListObj = await getState("groupList");
     groupListObj.forEach((ele) => {
       const targetId = nowSession.value.thirdID;
-      // const sessionName = newGroupName.value;
       ele.data = ele.data.map((item) => {
         if (item.id === targetId) {
           return { ...item, groupName: newGroupName.value };
@@ -548,23 +547,22 @@ const updateFriendMarkName = async () => {
       msgState: 1,
       messageBody: {
         groupName: newGroupName.value,
-        message: "群主修改了群组名称",
+        message: getI18nPath('editGroupName'),
       },
     };
 
     sendMessage(data);
-    // updateSessionobj(nowSession.value);
   }
 };
 
 //修改群名称
 const toggleMarkNameInput = async (event) => {
   if (moredrawerObj.value.isGroupMaster) {
-    newGroupName.value = nowSession.value.sessionName; // 给新的群名称赋值
+    newGroupName.value = nowSession.value.sessionName;
     inputMarkName.value = true;
   } else {
-    ElMessageBox.confirm("当前群聊仅群主/群管理可修改群聊名称", {
-      confirmButtonText: "我知道了",
+    ElMessageBox.confirm(getI18nPath('editGroupTips'), {
+      confirmButtonText: getI18nPath('confirm'),
       showCancelButton: false,
     }).then(async () => {});
   }
@@ -623,16 +621,16 @@ const isShow = computed(() => {
   }
 });
 const delSession = async () => {
-  ElMessageBox.confirm("您确定要删除当前会话嘛", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
+  ElMessageBox.confirm(getI18nPath('deleteSessionTips'), {
+    confirmButtonText: getI18nPath('confirm'),
+    cancelButtonText: getI18nPath('cancel'),
   }).then(() => {
     deleteSessionGroud(nowSession.value);
     moredrawer.value = false;
     nowSession.value.ID = "";
     ElMessage({
       type: "success",
-      message: "删除成功",
+      message: getI18nPath('deleteSuccess'),
     });
     nowSession.value.sessionContent = "";
     chatStore.setNowSession({});
@@ -643,9 +641,9 @@ const delSession = async () => {
   });
 };
 const deleteGrounp = () => {
-  ElMessageBox.confirm("您确定要删除群聊嘛", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
+  ElMessageBox.confirm(getI18nPath('deleteGroupTips'), {
+    confirmButtonText: getI18nPath('confirm'),
+    cancelButtonText: getI18nPath('cancel'),
   }).then(() => {
     deleteSessionGroud(nowSession.value);
     moredrawer.value = false;
@@ -654,10 +652,9 @@ const deleteGrounp = () => {
     nowSession.value.ID = "";
     ElMessage({
       type: "success",
-      message: "删除成功",
+      message: getI18nPath('deleteSuccess'),
     });
     setState({}, "selectedfriend");
-    // getFriendListAndGroupList();
   });
 };
 // const moredrawerClocse = ref(false)
@@ -673,7 +670,7 @@ const handleClose = () => {
   if (inputMarkName.value && !newGroupName.value) {
     ElMessage({
       type: "error",
-      message: "群聊名称不能为空",
+      message: getI18nPath('groupNameNull'),
     });
   } else {
     moredrawer.value = false;
@@ -688,13 +685,13 @@ const handleDrop = (e) => {
     // 处理文件拖拽
     const files = Array.from(e.dataTransfer.files);
     if (files.length > 9) {
-      ElMessage.error("一次最多只能发送9个文件");
+      ElMessage.error(getI18nPath('maxFileLimit'));
       return;
     }
     // 全量文件大小校验
     const hasOversizeFile = files.some(file => file.size > 2000 * 1024 * 1024);
     if (hasOversizeFile) {
-      ElMessage.error("所选文件中包含超过2GB的文件，请重新选择！");
+      ElMessage.error(getI18nPath('fileSizeLimit'));
       return;
     }
     // 处理文件上传

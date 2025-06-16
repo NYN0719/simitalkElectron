@@ -29,11 +29,11 @@
           </div>
         </div>
       </div>
-      <p class="forward-footer">{{ $t('message.render.components.chatItems.chatItemForward.chatHistory') }}</p>
+      <p class="forward-footer">{{ getI18nPath('chatHistory') }}</p>
     </div>
     <!-- 兼容之前的老数据 -->
     <div v-else>
-      {{ $t('message.render.components.chatItems.chatItemForward.unsupportedMobile') }}
+      {{ getI18nPath('unsupportedMobile') }}
     </div>
   </div>
 </template>
@@ -41,7 +41,8 @@
 <script setup>
 import { computed } from "vue";
 import { useChatStore } from "@/store/pinia";
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
     type: Object,
@@ -102,21 +103,21 @@ const messages = computed(() => {
 const getMessageTypeText = (msgType) => {
   switch (msgType) {
     case 1:
-      return $t('message.render.components.chatItems.chatItemForward.image');
+      return getI18nPath('image');
     case 2:
-      return $t('message.render.components.chatItems.chatItemForward.voice');
+      return getI18nPath('voice');
     case 5:
-      return $t('message.render.components.chatItems.chatItemForward.file');
+      return getI18nPath('file');
     case 6:
-      return $t('message.render.components.chatItems.chatItemForward.card');
+      return getI18nPath('card');
     case 13:
-      return $t('message.render.components.chatItems.chatItemForward.video');
+      return getI18nPath('video');
     case 69:
-      return $t('message.render.components.chatItems.chatItemForward.article');
+      return getI18nPath('article');
     case 131:
-      return $t('message.render.components.chatItems.chatItemForward.voiceCall');
+      return getI18nPath('voiceCall');
     default:
-      return $t('message.render.components.chatItems.chatItemForward.unsupportedMessageType');
+      return getI18nPath('unsupportedMessageType');
   }
 };
 
@@ -143,7 +144,7 @@ const getMessageSenders = computed(() => {
   if (!messages.value || messages.value.length === 0) return "";
   const hasGroupNick = messages.value.some((msg) => msg.user.userGroupNick);
   if (hasGroupNick) {
-    return $t('message.render.components.chatItems.chatItemForward.groupChat');
+    return getI18nPath('groupChat');
   }
   // 只用userNick
   const uniqueUsers = new Set(
@@ -158,7 +159,7 @@ const getMessageSenders = computed(() => {
 // 抽取公共的用户数组处理逻辑
 const processUserArray = (userArray) => {
   if (!userArray || userArray.length === 0) {
-    return $t('message.render.components.chatItems.chatItemForward.groupChat');
+    return getI18nPath('groupChat');
   }
 
   // 直接返回第一个用户名
@@ -174,7 +175,7 @@ const processUserArray = (userArray) => {
     }
   }
 
-  return $t('message.render.components.chatItems.chatItemForward.groupChat');
+  return getI18nPath('groupChat');
 };
 </script>
 

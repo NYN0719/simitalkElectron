@@ -9,10 +9,10 @@
         <img :src="chatItem.cardAvatarURL" alt="" class="card-avatar" />
         <div class="card-info-box">
           <p class="card-nick">{{ chatItem.cardNick }}</p>
-          <p class="card-id">{{ $t('message.render.components.chatItems.chatItemCard.cid') }}:{{ chatItem.cardName }}</p>
+          <p class="card-id">{{ getI18nPath('cid') }}:{{ chatItem.cardName }}</p>
         </div>
       </div>
-      <p class="card-text">{{ $t('message.render.components.chatItems.chatItemCard.userCard') }}</p>
+      <p class="card-text">{{ getI18nPath('userCard') }}</p>
     </div>
   </div>
 </template>
@@ -20,7 +20,8 @@
 <script setup>
 import { useChatStore } from "@/store/pinia";
 import { getUserInfo, getState } from "@/store";
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
     type: Object,

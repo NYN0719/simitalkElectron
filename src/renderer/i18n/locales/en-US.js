@@ -81,7 +81,7 @@ export default {
         newMsg: "[New message]",
       },
     },
-    render: {
+    renderer: {
       components: {
         chatItemDisplay: {
           articleNode: {
@@ -95,6 +95,7 @@ export default {
             cancelCall: "Cancelled",
             callTimeout: "Timeout",
             noType: "Unknown status",
+            rejected: "Rejected"
           },
           cardNode: {
             userCard: "Personal card",
@@ -169,6 +170,7 @@ export default {
             confirm: "Confirm",
             invalidLink: "Invalid link",
             groupChat: "Group chat",
+            and: "and",
           },
           chatItemText: {
             //Text message
@@ -212,6 +214,7 @@ export default {
             voiceCall: "[Voice call]",
             article: "[Article]",
             invalidLink: "Invalid link",
+            voice: "[Voice]",
           },
           videoHebingMsg: {
             noVideoTips: "Video file does not exist, please re-download",

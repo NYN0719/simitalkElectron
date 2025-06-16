@@ -27,7 +27,7 @@
       class="qutoData qutaVieo"
     >
       <div>{{ formatQuoteText }}:</div>
-      [视频]
+      {{ getI18nPath('audio') }}
     </div>
     <!-- 引用的图片 -->
     <div
@@ -35,7 +35,7 @@
       class="qutoData qutaVieo"
     >
       <div>{{ formatQuoteText }}:</div>
-      [图片]
+      {{ getI18nPath('image') }}
     </div>
     <!-- 引用的图片 -->
     <div
@@ -43,21 +43,21 @@
       class="qutoData qutaVieo"
     >
       <div>{{ formatQuoteText }}:</div>
-      [文件]
+      {{ getI18nPath('file') }}
     </div>
     <div
       v-if="parseQuoteData && parseQuoteData.messageType == 131"
       class="qutoData qutaVieo"
     >
       <div>{{ formatQuoteText }}:</div>
-      [语音通话]
+      {{ getI18nPath('voiceCall') }}
     </div>
     <div
       v-if="parseQuoteData && parseQuoteData.messageType == 69"
       class="qutoData qutaVieo"
     >
       <div>{{ formatQuoteText }}:</div>
-      [文章]
+      {{ getI18nPath('article') }}
     </div>
     <!-- 引用内部的引用 -->
     <div
@@ -72,7 +72,7 @@
       class="qutoData qutaVieo"
     >
       <div>{{ quoteData.user.userNick }}:</div>
-      <div>{{ quoteData.VoiceTime }}"[语音]</div>
+      <div>{{ quoteData.VoiceTime }}{{ getI18nPath('voice') }}</div>
     </div>
   </div>
 </template>
@@ -80,7 +80,8 @@
 import { computed, nextTick,onMounted } from "vue";
 import { ElMessage } from "element-plus";
 import DOMPurify from 'dompurify';
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   msg: {
     type: Object,
@@ -136,7 +137,7 @@ const openLink = (url) => {
     window.electron.ipcRenderer.send("open-external-link", url);
   } catch (e) {
     console.error("无效的URL:", url);
-    ElMessage.error("无效的链接");
+    ElMessage.error(getI18nPath('invalidLink'));
   }
 };
 
