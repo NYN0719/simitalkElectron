@@ -411,8 +411,7 @@ function getExitGroupMsg(){
                   chatItem.msgState === 1 &&
                   chatItem.msgType != MESSAGE_TYPE.FILE &&
                   chatItem.msgBelong == 0 &&
-                  chatItem.msgType != MESSAGE_TYPE.VIDEO &&
-                  chatItem.msgBelong == 0
+                  chatItem.msgType != MESSAGE_TYPE.VIDEO
                 "
               >
                 <LoadingComponent />

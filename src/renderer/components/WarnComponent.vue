@@ -12,6 +12,7 @@
   </div>
 </template>
 <script setup>
+import { ref } from "vue";
 import {
   viewDataMergeNowSession,
   dBDataToViewData,
@@ -22,8 +23,7 @@ import { updateImageChat } from "@/common/utils/ipcRender/ipcRenderImg";
 import { uploadFile } from "@/api";
 import { ElMessage } from "element-plus";
 import { MESSAGE_TYPE } from "@/constants/index";
-import useFile from "@/hook/useFile";
-const { retryUploadFile } = useFile();
+import { retrySendVideoMsg } from "@/common/utils/retrySendMsg";
 const props = defineProps(["chatItem","nowSession"]);
 
 const chatStore = useChatStore();
@@ -158,40 +158,7 @@ const reStart = async () => {
           ...props.chatItem,
           ...props.nowSession,
         }
-        let fileData = {
-        chartType: data.thirdType,
-        targetID: data.thirdID,
-        messageType: data.msgType,
-        msgState: 1,
-        clientMessageId:data.clientMsgID,
-        path:data.fileUrl,
-        messageBody: {
-          ...props.chatItem,
-          clientMessageId:data.clientMsgID,
-          localUrl: data.localUrl,
-          fileName: data.fileName,
-          fileUrl: data.fileURL,
-          fileUrlCdn: "", //暂时不使用cdn
-          fileType: data.fileType,
-          fileSuffix: data.fileSuffix,
-          fileSize: data.fileSize,
-          // 0 未上传 上传中, 1, 上传成功, 2, 上传暂停
-          fileState: 0,
-          percentage: 1,
-          isUpload:true,
-          videoImageLocalUrl:data.videoImageLocalUrl
-        }
-      }
-        let params = {
-          ...data,
-          messageType:data.msgType,
-          filePath:data.fileUrl,
-          fileName:data.fileName,
-          clientMsgID:data.clientMessageId,
-          fileData
-        }
-      
-        retryUploadFile(params);
+        retrySendVideoMsg(data);
       }
       break;
     }

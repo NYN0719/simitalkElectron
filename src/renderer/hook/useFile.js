@@ -21,7 +21,7 @@ import { updateImageChat } from "@/common/utils/ipcRender/ipcRenderImg";
 const { ipcRenderer } = window.electron
 import { MESSAGE_TYPE } from "@/constants/index";
 export default function useFile() {
-  const { proxy } = getCurrentInstance();
+  // const { proxy } = getCurrentInstance();
   const chatStore = useChatStore();
   const sendFileVisible = ref(false);
   const file = ref([]);
