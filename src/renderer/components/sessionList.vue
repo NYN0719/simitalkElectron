@@ -15,6 +15,8 @@ import icon_btn_fold from '@/assets/images/icon_btn_fold.png';
 import {getHistoryChat} from "@/common/utils/ipcRender/ipcRenderChat";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+import { getAllUtilsTransData } from "@/common/utils/translate";
+const allUtilsTransData = ref(getAllUtilsTransData())
 const { ipcRenderer } = window.electron;
 const chatStore = useChatStore();
 // 右键菜单的对象
@@ -195,6 +197,7 @@ defineExpose({currentUnreadNum})
       :sessionCallIds="sessionCallIds"
       :showSessionMenu="showSessionMenu"
       :selectSession="selectSession"
+      :allUtilsTransData="allUtilsTransData"
       type="unReadList"
     />
   </ul>
@@ -207,6 +210,7 @@ defineExpose({currentUnreadNum})
       :sessionCallIds="sessionCallIds"
       :showSessionMenu="showSessionMenu"
       :selectSession="selectSession"
+      :allUtilsTransData="allUtilsTransData"
       type="canFoldList"
     />
   </ul>
@@ -230,6 +234,7 @@ defineExpose({currentUnreadNum})
       :sessionCallIds="sessionCallIds"
       :showSessionMenu="showSessionMenu"
       :selectSession="selectSession"
+      :allUtilsTransData="allUtilsTransData"
       type="normalList"
     />
   </ul>

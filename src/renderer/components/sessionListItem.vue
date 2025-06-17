@@ -33,7 +33,7 @@
             v-if="sessionCallIds.has(item.thirdID) && item.sessionContent"
             >[{{ getI18nPath('atMe') }}]</span
           >
-          <span v-if="item.disturbSetting && item.unreadNum>0">[{{item.unreadNum}}{{ getI18nPath('unreadNum') }}]</span> {{ item.sessionContent }}
+          <span v-if="item.disturbSetting && item.unreadNum>0">[{{item.unreadNum}}{{ getI18nPath('unreadNum') }}]</span> {{ translateSessionContent(props.allUtilsTransData,item) }}
         </p>
         <div class="miandarao" v-if="item.disturbSetting == 1">
           <img src="@/assets/images/svg/mdr.svg" :alt="getI18nPath('msgRemind')" />
@@ -48,15 +48,19 @@ import { ref, computed } from 'vue';
 import SessionAvatar from '@/components/SessionAvatar.vue';
 import { formatTimestamp } from '@/common/utils';
 import useI18nPath from "@/hook/useI18n";
-const { getI18nPath } = useI18nPath('message.renderer.components.sessionListItem');
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+import { translateSessionContent } from '@/common/utils/translate';
 const props = defineProps({
   item: Object,
   nowSession: Object,
   sessionCallIds: Object,
   selectSession: Function,
   showSessionMenu: Function,
-  type:String
+  type:String,
+  allUtilsTransData:Object
 });
+
+
 </script>
 
 <style scoped lang="less">

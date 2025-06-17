@@ -155,7 +155,6 @@ onMounted(async() => {
           w-full
           :src="dialogImageUrl"
           alt="Preview Image"
-          v-lazy="dialogImageUrl"
         />
       </div>
     </el-dialog>
