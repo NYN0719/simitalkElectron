@@ -46,6 +46,7 @@ function countdown(second) {
 <style scoped lang="less">
 .send-btn{
   border:none;
+  white-space: pre-wrap;
 }
 .send-btn:hover{
   background-color: transparent;
