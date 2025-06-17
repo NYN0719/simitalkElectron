@@ -2,7 +2,7 @@
   <div>
     <el-dialog
       :model-value="visible"
-      title="提示"
+      :title="getI18nPath('title')"
       width="400px"
       @close="handleClose"
     >

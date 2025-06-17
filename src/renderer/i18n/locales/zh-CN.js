@@ -552,7 +552,8 @@ export default {
           confirm: "确定",
           reportReasonTips: "请填写详细投诉原因：必填（2-1000字）",
         },
-        saveFileDialog: {
+        SaveFileDialog: {
+          title: "提示",
           //保存窗口
           saveTips: "只能保存图片/视频/文件到电脑",
           noSaveTips: "不能保存文本/语音/卡片类消息",

@@ -567,7 +567,8 @@ export default {
           confirm: "Confirm",
           reportReasonTips: "Please fill in the detailed complaint reason: (required)",
         },
-        saveFileDialog: {
+        SaveFileDialog: {
+          title: "Tips",
           //Save window
           saveTips: "Can only save images/videos/files to the computer",
           noSaveTips: "Cannot save text/voice/card type messages",
