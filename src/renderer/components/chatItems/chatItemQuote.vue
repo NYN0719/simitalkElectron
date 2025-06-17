@@ -12,10 +12,10 @@
           <el-tooltip :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"  effect="light" trigger="hover">
           <template #content>
             <div class="quote-content-popover-box">
-              <pre style="white-space: normal" class="quoteUserName" v-if="chatItem.msgBelong == 1">{{
+              <pre style="white-space: pre-wrap" class="quoteUserName" v-if="chatItem.msgBelong == 1">{{
                 `${chatItem.qutamsg}`
               }}</pre>
-              <pre style="white-space: normal" class="quoteUserName" v-else>{{
+              <pre style="white-space: pre-wrap" class="quoteUserName" v-else>{{
                 `${chatItem.qutamsg}`
               }}</pre>
           </div> 
@@ -132,6 +132,7 @@
         <!-- 图片 -->
         <div
           class="qutedata"
+          
           v-else-if="parsedData.quoteData?.messageType == 1"
         >
           <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" class="quoteUserName">
@@ -141,8 +142,8 @@
           </div>
           <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
             <el-image
+              ref="imageRef"
               v-if="JSON.parse(chatItem.qutamsg).localUrl"
-              @contextmenu.prevent
               :src="`file://${JSON.parse(chatItem.qutamsg).localUrl}`"
               :preview-src-list="[
                 `file://${JSON.parse(chatItem.qutamsg).localUrl}`,
@@ -153,6 +154,8 @@
               style="width: 50px; height: 50px"
               @error="handleImageErrorQute(JSON.parse(chatItem.qutamsg))"
               lazy
+              :preview-teleported="true"
+              @contextmenu.prevent
             />
           </div>
           <div v-else>
@@ -176,6 +179,7 @@
             class="qutavideoItem"
           >
             <img
+
               v-if="
                 (chatItem.quotedMsgInfo?.videoImageLocalUrl ||
                   chatItem.quotedMsgInfo?.videoImageUrl) &&
@@ -270,7 +274,7 @@
           style="align-items: normal"
           v-else-if="parsedData.quoteData?.messageType == 25"
         >
-          <el-tooltip :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"  effect="light" trigger="click">
+          <el-tooltip :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"  effect="light" trigger="hover">
             <template #content>
               <div class="qutaQuatText quote-content-popover-box">
               <pre
@@ -284,7 +288,7 @@
               <p v-else>{{ chatItem.qutamsg }}</p>
               </div>
             </template>
-          <div class="qutaQuatText">
+            <div class="qutaQuatText">
             <pre
               v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
               style="white-space: normal"
@@ -372,7 +376,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 import { formatString } from "@/common/utils/index";
 import { ElMessageBox } from "element-plus";
 import { useChatStore } from "@/store/pinia";
@@ -399,7 +403,13 @@ const props = defineProps({
 
 const chatStore = useChatStore();
 const videoExistsQute = ref(false);
-
+const imageRef = ref(null)
+const handleImageClick = () => {
+  console.log('handleImageClick')
+  if(props.chatItem.localUrl){
+    imageRef.value?.showPreview()
+  } 
+} 
 
 // 点击消息定位
 function locateMsg(locateMsg){
@@ -820,6 +830,28 @@ const showMenu = (event, item) => {
     y: event.pageY,
   });
 };
+
+// 添加阻止预览图片右键事件的方法
+const handlePreviewContextMenu = (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+};
+
+onMounted(() => {
+  // 监听预览图片的右键事件
+  const previewContainer = document.querySelector('.el-image-viewer__wrapper');
+  if (previewContainer) {
+    previewContainer.addEventListener('contextmenu', handlePreviewContextMenu);
+  }
+});
+
+onUnmounted(() => {
+  // 移除事件监听
+  const previewContainer = document.querySelector('.el-image-viewer__wrapper');
+  if (previewContainer) {
+    previewContainer.removeEventListener('contextmenu', handlePreviewContextMenu);
+  }
+});
 </script>
 
 <style scoped lang="less">
@@ -1013,6 +1045,7 @@ pre {
 .quoteUserName {
   align-self: center;
   margin-right: 4px;
+  white-space: pre-wrap;
 }
 .quote-content-popover-box{
   max-width: 300px;
@@ -1062,7 +1095,7 @@ pre {
   -moz-user-select: text !important;
   -ms-user-select: text !important;
   cursor: text;
-  white-space: pre-wrap !important;
+  /* white-space: normal !important; */
   word-break: break-word !important;
   margin: 0;
   padding: 0;
@@ -1070,5 +1103,14 @@ pre {
 
 .el-popper__arrow::before {
   background: #e7e7e7 !important;
+}
+
+/* 添加样式来阻止预览图片的右键菜单 */
+:deep(.el-image-viewer__wrapper) {
+  pointer-events: auto !important;
+}
+
+:deep(.el-image-viewer__wrapper *) {
+  pointer-events: auto !important;
 }
 </style>
