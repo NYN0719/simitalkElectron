@@ -1102,13 +1102,17 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
       ></div>
       <div
         class="footerBtn"
-        :class="{
-          'justify-between': quoteObj.clientMsgID,
-          'justify-end': !quoteObj.clientMsgID,
-        }"
         :style="{ marginTop: quoteObj.clientMsgID ? '0px' : '-30px' }"
       >
-        <div class="quoteClass" v-if="quoteObj.clientMsgID">
+        <div class="submit">
+          <el-button
+            type="primary"
+            class="submit-button"
+            @click="sendContent(nowSession)"
+            >{{ getI18nPath('send') }}</el-button
+          >
+        </div>
+        <div class="quoteClass" v-if="quoteObj.clientMsgID && quoteObj.msgState!=4">
           <div class="quoteClassName"></div>
           <div class="quoteClassMsg">
             <div class="quoteClassMsg-text" v-if="quoteObj.msgType == 0">
@@ -1151,14 +1155,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
             <el-icon size="18"><CircleClose /></el-icon>
           </span>
         </div>
-        <div class="submit">
-          <el-button
-            type="primary"
-            class="submit-button"
-            @click="sendContent(nowSession)"
-            >{{ getI18nPath('send') }}</el-button
-          >
-        </div>
+        
       </div>
     </div>
     <div
@@ -1624,9 +1621,10 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
   border-radius: 10px;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
   padding-right: 20px;
   margin-bottom: 20px;
+  flex-direction: row-reverse;
   // margin-top: 10px;
   .submit {
     margin-right: 20px;
