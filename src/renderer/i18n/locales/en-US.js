@@ -626,7 +626,7 @@ export default {
           logout: "Log out",
           tipsVoice: "Notification sound",
           newMsgVoice: "New message notification sound",
-          selectLang:'Select language',
+          selectLang:'language',
         },
         UpdateNotification: {
           //Update tips

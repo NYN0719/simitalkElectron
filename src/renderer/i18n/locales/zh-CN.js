@@ -611,7 +611,7 @@ export default {
           logout: "退出登录",
           tipsVoice: "通知声音",
           newMsgVoice: "新消息通知声音",
-          selectLang:'切换语言'
+          selectLang:'语言'
         },
         UpdateNotification: {
           //更新提示
