@@ -150,6 +150,7 @@ export default{
                         voiceCall:'[語音通話]',
                         noSupportMsgType:'暫不支持該消息類型',
                         groupChat:'群組聊天',
+                        and:'與',
                     },
                     chatItemImage:{                       //圖片消息
 
@@ -198,7 +199,7 @@ export default{
                         noFile:'文件不存在,請重新下載',
                     },
                     hebingMsg:{
-
+                        chatHistory:'的聊天記錄',
                     },
                     imgHebingMsg:{
 
@@ -351,6 +352,7 @@ export default{
                     choseFriend:'選擇的聯絡人',
                     cancel:'取消',
                     confirm:'確定',
+                    search:'搜索聯絡人',
                 },
                 draggableRegion:{               //側邊欄
                     sendSuces:'已發送',
@@ -461,6 +463,7 @@ export default{
                     freeFile:'免費文件',
                     downFile:'下載文件',
                     back:'返回',
+                    dateInfo:'YYYY年MM月DD日',
                 },
                 homeMain:{                      //群組設置相關
                     cleanMsgHistoryTips:'您確定要清空聊天記錄嗎',
@@ -567,7 +570,7 @@ export default{
                 sessionListItem: {
                     msgRemind: "消息免打擾",
                     unreadNum: "條",
-                    atMe: "有人@我"
+                    atMe: "有人{'@'}我",
                 },
                 sessionMenu:{ 
                     cancelPinChat:'取消置頂',

@@ -346,10 +346,10 @@ function addFriendClick() {
                 {{ selectedfriend.markName || selectedfriend.userNick }}
               </p>
               <p class="friend-info-text">
-                {{ `昵称：${selectedfriend.userNick}` }}
+                {{ `${getI18nPath('name')} ${selectedfriend.userNick}` }}
               </p>
               <p class="friend-info-text">
-                {{ `CID：${selectedfriend.userName}` }}
+                {{ `${getI18nPath('cid')} ${selectedfriend.userName}` }}
                 <el-icon
                   @click="copyOrderNumber(selectedfriend.userName)"
                   style="cursor: pointer"
@@ -357,15 +357,15 @@ function addFriendClick() {
                 /></el-icon>
               </p>
               <p class="friend-info-text" v-if="selectedfriend.userSign">
-                {{ `个性签名：${selectedfriend.userSign}` }}
+                {{ `${getI18nPath('sign')} ${selectedfriend.userSign}` }}
               </p>
             </div>
           </li>
           <li style="align-items: center">
-            <p class="friend-info-title">备注</p>
+            <p class="friend-info-title">{{ getI18nPath('remark') }}</p>
             <el-input
               v-model="selectedfriend.markName"
-              placeholder="请输入备注"
+              :placeholder="getI18nPath('inputRemark')"
               class="remark-input"
               v-if="inputMarkName"
               @blur="updateFriendMarkName"

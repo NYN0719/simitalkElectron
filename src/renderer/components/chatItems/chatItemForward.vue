@@ -7,7 +7,7 @@
       @click="handleForwardClick('1')"
     >
       <div class="forward-header">
-        <span class="forward-title">{{ getMessageSenders }}的聊天记录</span>
+        <span class="forward-title">{{ getMessageSenders }} {{ getI18nPath('userForward') }}</span>
       </div>
       <div class="forward-content">
         <div
@@ -169,7 +169,7 @@ const processUserArray = (userArray) => {
 
   if (userArray.length === 2) {
     if(userArray[1]){
-      return `${userArray[0]}与${userArray[1]}`;
+      return `${userArray[0]} ${getI18nPath('and')} ${userArray[1]}`;
     }else{
       return userArray[0];
     }

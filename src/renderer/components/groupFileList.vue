@@ -62,7 +62,7 @@ const fileIcons = computed(() => {
     arrList = fileListArr.value.freeFiles;
   }
   return arrList.map((element) => {
-    element.sendTime = moment(element.sendTime).format("YYYY年MM月DD日");
+    element.sendTime = moment(element.sendTime).format(getI18nPath('dateInfo'));
     let iconPath = "../assets/images/apk.png"; // 默认图标路径
     switch (element.fileSuffix) {
       case "pdf":

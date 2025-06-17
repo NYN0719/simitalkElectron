@@ -155,6 +155,7 @@ export default {
             voiceCall: "[语音通话]",
             noSupportMsgType: "暂不支持该消息类型",
             groupChat: "群聊",
+            and: "与",
           },
           chatItemImage: {
             //图片消息
@@ -206,7 +207,9 @@ export default {
           fileHebingMsg: {
             noFile: "文件不存在,请重新下载",
           },
-          hebingMsg: {},
+          hebingMsg: {
+            chatHistory: "的聊天记录",
+          },
           imgHebingMsg: {},
           textHebingMsg: {
             audio: "[视频]",
@@ -362,6 +365,7 @@ export default {
           choseFriend: "选择的联系人",
           cancel: "取消",
           confirm: "确定",
+          search: "搜索联系人",
         },
         draggableRegion: {
           //侧边栏
@@ -479,6 +483,7 @@ export default {
           freeFile: "免费文件",
           downFile: "下载文件",
           back: "返回",
+          dateInfo: "YYYY年MM月DD日",
         },
         homeMain: {
           //群设置相关
@@ -588,7 +593,7 @@ export default {
         sessionListItem: {
           msgRemind: "消息免打扰",
           unreadNum: "条",
-          atMe: "有人@我"
+          atMe: "有人{'@'}我",
         },
         sessionMenu: {
           cancelPinChat: "取消置顶",
