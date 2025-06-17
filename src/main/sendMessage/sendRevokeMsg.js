@@ -5,7 +5,7 @@ import { sendMsg } from '../socket/index.js'
 import { notifyRendererSession } from '../handleMessage/session.js'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 import { updateDataChat } from '../ipcMain/ipcMainChat'
-
+import { getI18nMainPath } from "../utils/i18n";
 
 async function sendRevokeMsg(data) {
   let sessionItem;
@@ -46,7 +46,7 @@ async function sendRevokeMsg(data) {
       updateData.msgState = 4
     }
     await updateGroupChatToTable(targetId, updateData)
-    updateDataChat({ thirdID: targetId, ...updateData, qutamsg: "该消息可能被删除或撤回" })
+    updateDataChat({ thirdID: targetId, ...updateData, qutamsg: getI18nMainPath('sendRevokeMsg.recoverMsg') })
     sessionItem = {
       messageType: data.messageType,
       chartType: 1,

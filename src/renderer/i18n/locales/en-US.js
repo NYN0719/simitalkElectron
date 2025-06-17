@@ -4,6 +4,7 @@ export default {
       ipcMain: {
         ipcMainChat: {
           disappearMsg: "This message may have been deleted or recalled",
+          noParseMsg: "This message content cannot be parsed",
         },
         ipcMainDownload: {
           downOut: "Download timeout",
@@ -40,6 +41,7 @@ export default {
       },
       getSqlData: {
         disappearMsg: "This message may have been deleted or recalled",
+        noParseMsg: "This message content cannot be parsed",
       },
       index: {
         mainPage: "Show main interface",
@@ -535,7 +537,7 @@ export default {
           cancel: "Cancel",
           deleteSuccess: "Deleted successfully",
           forwardMsgOne: "Forward one by one",
-          forwardMsgAll: "Merged forward",
+          forwardMsgAll: "Combined and forward",
           save: "Save",
           delete: "Delete",
         },
