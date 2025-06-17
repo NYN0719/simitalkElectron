@@ -229,13 +229,14 @@ const initFriendList = async () => {
   try {
     const global = await getState();
     // 获取所有好友
-    const userFiendListArr = await useAsyncData("userFiendList", {
-      userId: global.userInfo.id,
-    });
+    // const userFiendListArr = await useAsyncData("userFiendList", {
+    //   userId: global.userInfo.id,
+    // });
     pageLoading.value = false;
     // 获取所有的群
     const groupListObj = await getState("groupList");
-    friendList.value = [...userFiendListArr.content.data, ...groupListObj];
+    const friendListObj = await getState("fiendList");
+    friendList.value = [...friendListObj, ...groupListObj];
   } catch {
     pageLoading.value = false;
   }
