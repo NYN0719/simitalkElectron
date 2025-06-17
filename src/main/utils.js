@@ -6,7 +6,7 @@ import https from 'https'
 import { md5 } from 'js-md5'
 import CryptoJS from 'crypto-js'
 import { store } from './ele-store'
-import { MESSAGETYPE } from './constant'
+import { MESSAGETYPE, OBJECTTYPE } from './constant'
 import { getGroupUserByGroupIdAndUserIdFromTable } from './SQLite/groupUserManager'
 
 
@@ -317,7 +317,16 @@ async function getSessionContent(item, session) {
     case 18:
       return '[语音挂断]'
     case 14:
-      return '[语音通话]'
+      console.log(111,item);
+      try{
+        const msgContent = JSON.parse(item.msgContent)
+        if(msgContent.outGroupMessage){
+          return '[踢出成员]'
+        }
+        return '[语音通话]'
+      }catch(e){
+        return '[语音通话]'
+      }
     case MESSAGETYPE.CHANGEDBAN:
       return '[群消息权限变更]'
     case MESSAGETYPE.GROUPAVATAR:
