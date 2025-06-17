@@ -570,7 +570,7 @@ export default{
                 sessionListItem: {
                     msgRemind: "消息免打擾",
                     unreadNum: "條",
-                    atMe: "有人@我",
+                    atMe: "有人{'@'}我",
                 },
                 sessionMenu:{ 
                     cancelPinChat:'取消置頂',
