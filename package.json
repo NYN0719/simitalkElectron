@@ -27,7 +27,7 @@
     "build:mac:arm64": "npm run build && electron-builder --mac --arm64 -c electron-builder.yml",
     "build:mac:x64": "npm run build && electron-builder --mac --x64 -c electron-builder.yml",
     "build:linux": "npm run build && electron-builder --linux -c electron-builder.yml",
-
+    "dev:prod:global": "electron-vite dev --mode globalProduction",
     "dev:global": "electron-vite dev --mode globalDev",
     "build:dev:global": "electron-vite build --mode globalDev",
     "build:global": "electron-vite build --mode globalProduction",
