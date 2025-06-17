@@ -1,9 +1,7 @@
-import { useI18n } from "vue-i18n";
-
+import i18n from "@/i18n/index";
 const useI18nPath = (currentPath) => {
   const path = currentPath
-  // console.log(111111111,path)
-  const $t = useI18n().t;
+  const $t = i18n.global.t;
   const getI18nPath = (key) => {
     return $t(path + "." + key);
   };

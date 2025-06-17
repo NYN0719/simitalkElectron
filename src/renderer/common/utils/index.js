@@ -4,6 +4,9 @@ import { useChatStore } from '@/store/pinia';
 const { ipcRenderer } = window.electron
 const key = 'PRooC73BjLKokdQF'
 import { MESSAGE_TYPE } from '@/constants';
+import i18n from '@/i18n/index';
+const $t = i18n.global.t;
+
 /**
  * 生成签名
  * @param {object} params
@@ -146,13 +149,13 @@ function formatTimestamp(timestamp) {
   // 获取星期几
   const getWeekDay = (date) => {
     const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
-    return `星期${weekDays[date.getDay()]}`;
+    return `${$t('message.other.week')}${weekDays[date.getDay()]}`;
   };
 
   if (isToday(date, now)) {
     return getTime(date);
   } else if (isYesterday(date, now)) {
-    return '昨天';
+    return $t('message.other.yesterday');
   } else if (isThisWeek(date, now)) {
     return getWeekDay(date);
   } else if (isThisYear(date, now)) {
@@ -202,13 +205,13 @@ function chatFormatTimestamp(timestamp) {
   // 获取星期几
   const getWeekDay = (date) => {
     const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
-    return `星期${weekDays[date.getDay()]}`;
+    return `${$t('message.other.week')}${weekDays[date.getDay()]}`;
   };
 
   if (isToday(date, now)) {
     return getTime(date);
   } else if (isYesterday(date, now)) {
-    return `昨天 ${getTime(date)}`;
+    return `${$t('message.other.yesterday')} ${getTime(date)}`;
   } else if (isThisWeek(date, now)) {
     return `${getWeekDay(date)} ${getTime(date)}`;
   } else if (isThisYear(date, now)) {

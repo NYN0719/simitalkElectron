@@ -704,5 +704,9 @@ export default{
         index:{
             tittle:'SimiTalk',
         },
+        other: {
+            yesterday: "昨天",
+            week: "星期",
+        }
     }
 }

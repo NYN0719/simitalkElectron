@@ -727,5 +727,9 @@ export default {
     index: {
       tittle: "私米",
     },
+    other: {
+      yesterday: "昨天",
+      week: "星期",
+    }
   },
 };

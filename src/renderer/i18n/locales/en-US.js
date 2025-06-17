@@ -746,5 +746,9 @@ export default {
     index: {
       tittle: "SimiTalk",
     },
+    other: {
+      yesterday: "Yesterday",
+      week: "Week",
+    }
   },
 };
