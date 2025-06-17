@@ -48,7 +48,7 @@ import { ref, computed } from 'vue';
 import SessionAvatar from '@/components/SessionAvatar.vue';
 import { formatTimestamp } from '@/common/utils';
 import useI18nPath from "@/hook/useI18n";
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { getI18nPath } = useI18nPath('message.renderer.components.sessionListItem');
 const props = defineProps({
   item: Object,
   nowSession: Object,

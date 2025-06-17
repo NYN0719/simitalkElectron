@@ -607,7 +607,7 @@ export default {
         },
         sessionListItem: {
           msgRemind: "Message do not disturb",
-          unreadNum: "条",
+          unreadNum: "Strip",
           atMe: "Someone{'@'}me",
         },
         sessionMenu: {
