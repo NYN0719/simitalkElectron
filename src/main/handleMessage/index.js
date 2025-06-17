@@ -195,7 +195,7 @@ async function handleChatRevokeMessage(chatObj) {
   await setSession(chatObj)
 }
 
-export async function handleAddGroup(msg){
+export async function handleAddGroup(msg,isHistory){
   const chatManager = new ChatManager(msg.chartType,msg.groupId);
   const data = {
     clientMsgID: msg.messageBody.clientMessageId,
@@ -209,7 +209,10 @@ export async function handleAddGroup(msg){
   }
   await chatManager.insertChatData(data);
   await pushDataChat({ thirdID: msg.groupId, thirdType: msg.chartType, msgData:data })
-  await handleGroupManagerChange(msg,true);
+  if(!isHistory){
+    await handleGroupManagerChange(msg,true);
+  }
+  
 }
 
 export async function handleExitGroup(msg){
@@ -259,7 +262,7 @@ async function identifyMessageType(item, isHistory) {
       break
     case MESSAGETYPE.ADDGROUP:
       // callback(item, isHistory)
-      await handleAddGroup(item);
+      await handleAddGroup(item,isHistory);
       break
     case MESSAGETYPE.CARD:
       //名片
