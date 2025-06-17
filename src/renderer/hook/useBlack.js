@@ -3,11 +3,13 @@ import { ElMessageBox, ElMessage } from "element-plus";
 import { getUserInfo, getState, setState } from "@/store";
 import useNowSession from "@/hook/useNowSeesion";
 import { useAsyncData } from "@/api";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath('message.renderer.hook.useBlack');
 export default function useBlack() {
     async function addblack() {
-        ElMessageBox.confirm("加入黑名单，你将不再收到对方消息", "加入黑名单", {
-            confirmButtonText: "确定",
-            cancelButtonText: "取消",
+        ElMessageBox.confirm(getI18nPath('addBlackTips'), getI18nPath('addBlack'), {
+            confirmButtonText: getI18nPath('confirm'),
+            cancelButtonText: getI18nPath('cancel'),
         }).then(async () => {
             const userInfo = await getUserInfo();
             const { nowSession, updateNowSession, addNowSessionColumn } = useNowSession();

@@ -61,6 +61,7 @@ export default{
                 downDone:'下載完成',
             },
             utils:{
+                removeChat:'撤回了一條消息',
                 usRemoveMsg:'[你撤回了一條消息]',
                 otherRemoveMsg:'[對方撤回了一條消息]',
                 removeMsg:'[消息撤回]',
@@ -647,6 +648,7 @@ export default{
                     cancel:'取消',
                 },
                 useFile:{
+                    greaterThan:'一次最多只能發送9個文件',
                     updateFail:'上傳結果無效或上傳失敗',
                     upSizeTips:'所選文件中包含超過2GB的文件，請重新選擇！',
                 }
@@ -713,6 +715,6 @@ export default{
         other: {
             yesterday: "昨天",
             week: "星期",
-        }
+        },
     }
 }

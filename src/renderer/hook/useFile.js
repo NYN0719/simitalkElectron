@@ -20,6 +20,8 @@ import { uploadImge } from "@/api";
 import { updateImageChat } from "@/common/utils/ipcRender/ipcRenderImg";
 const { ipcRenderer } = window.electron
 import { MESSAGE_TYPE } from "@/constants/index";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath('message.renderer.hook.useFile');
 export default function useFile() {
   // const { proxy } = getCurrentInstance();
   const chatStore = useChatStore();
@@ -253,14 +255,14 @@ export default function useFile() {
     const data = await window.api.openFileDialog();
     if (!data) return;
     if (data.length > 9) {
-      ElMessage.error("一次最多只能发送9个文件");
+      ElMessage.error(getI18nPath('greaterThan'));
       return;
     }
     // 创建一个新的文件对象来存储文件信息
     // 全量文件大小校验
     const hasOversizeFile = data.some(item => item.fileSizeInBytes > 2000 * 1024 * 1024);
     if (hasOversizeFile) {
-      ElMessage.error("所选文件中包含超过2GB的文件，请重新选择！");
+      ElMessage.error(getI18nPath('upSizeTips'));
       sendFileVisible.value = false;
       file.value = [];
       return;
