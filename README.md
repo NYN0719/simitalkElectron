@@ -1,2 +1,24 @@
-# simitalk_-community_h5
-simitalk 国际版社区 H5页面，用于私米游客访问、私米分享落地页、无链游客模式下社区栏目登录等场景
+# community-h5
+
+## Project setup
+```
+yarn install
+```
+
+### Compiles and hot-reloads for development
+```
+yarn serve
+```
+
+### Compiles and minifies for production
+```
+yarn build
+```
+
+### Lints and fixes files
+```
+yarn lint
+```
+
+### Customize configuration
+See [Configuration Reference](https://cli.vuejs.org/config/).
