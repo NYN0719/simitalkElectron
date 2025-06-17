@@ -685,7 +685,7 @@ const canQuoteMessage = computed(() => {
         width="300"
         center
       >
-        <span> {{ getI18nPath('deleteMsg') }} </span>
+        <span> {{ getI18nPath('deleteTips') }} </span>
         <template #footer>
           <div class="dialog-footer">
             <el-button @click="deleteChatCancel">{{ getI18nPath('cancel') }}</el-button>
