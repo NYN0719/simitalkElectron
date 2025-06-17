@@ -15,7 +15,7 @@ asarUnpack:
 win:
   executableName: SimiTalk
   target: nsis
-  icon: resources/icon.ico
+  icon: resources/simitalk.ico
   sign: false
 nsis:
   artifactName: ${name}-GLOBAL-${version}-setup.${ext}
@@ -27,7 +27,7 @@ nsis:
 mac:
   target:
     - target: dmg
-  icon: resources/icon.icns
+  icon: resources/simitalk.icns
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
     - NSCameraUsageDescription: Application requests access to the device's camera.
@@ -44,7 +44,7 @@ linux:
     - AppImage
     - snap
     - deb
-  icon: resources/icon.png
+  icon: resources/simitalk.png
   maintainer: electronjs.org
   category: Utility
 appImage:

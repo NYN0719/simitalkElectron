@@ -18,6 +18,7 @@ const props = defineProps({
   },
 });
 const systemInfo = ref({});
+const iconPath = ref(import.meta.env.VITE_APP_TYPE == 'global'?'../assets/images/simitalk.png':'../assets/images/icon.png')
 const getObjInfo = async () => {
   try {
     systemInfo.value = await ipcRenderer.invoke("get-system-info");
@@ -157,7 +158,7 @@ const handleCloseQuestionDialog = () => {
     >
       <div class="aboutUsclass">
         <div class="iconPhoto">
-          <img src="../assets/images/icon.png" alt="" />
+          <img :src="iconPath" alt="" />
         </div>
         <div class="versionMsg">
           <p class="versionMsg-title">私米</p>
