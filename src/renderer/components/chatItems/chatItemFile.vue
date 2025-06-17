@@ -241,7 +241,7 @@ const handleFileClick = async () => {
     } else {
       ElMessage({
         type: "error",
-        message: getI18nPath('fileNotExist'),
+        message: getI18nPath('noFileTips'),
       });
       props.chatItem.fileState = 0;
       props.chatItem.isUpload = false;

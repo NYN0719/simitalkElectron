@@ -34,7 +34,7 @@
               </ul>
                 <div class="historyList" >
                     <div v-if="selected && selected.id" class="topInfo">
-                        <div>{{ historyList.length }}{{ getI18nPath('number') }}"<span :title="searchText" style="color:#3988FF;white-space: nowrap;text-overflow: ellipsis; max-width: 250px; overflow: hidden;">{{searchText}}</span>"{{ getI18nPath('abooutMsg') }}</div>
+                        <div>{{ historyList.length }}{{ getI18nPath('number') }}"<span :title="searchText" style="color:#3988FF;white-space: nowrap;text-overflow: ellipsis; max-width: 250px; overflow: hidden;">{{searchText}}</span>"{{ getI18nPath('aboutMsg') }}</div>
                         <div class="changeSession" @click="changeSession">{{ getI18nPath('insert') }} <el-icon><ArrowRight /></el-icon></div>
                     </div>
                     <ul id="historyList">
@@ -73,7 +73,7 @@
             </template>
              <!-- 无搜索结果 -->
             <div class="noResult" v-if="!countList.length&&searchText" >
-                <div class="noResultText">{{ getI18nPath('no') }} <span style="color:#3988FF;">"{{searchText}}"</span> {{getI18nPath('abooutMsg')}}</div>
+                <div class="noResultText">{{ getI18nPath('no') }} <span style="color:#3988FF;">"{{searchText}}"</span> {{getI18nPath('aboutMsg')}}</div>
             </div>
             <!-- 无搜索内容 -->
             <div v-if="!searchText" class="noSearchText">

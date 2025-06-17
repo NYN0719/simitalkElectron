@@ -14,6 +14,9 @@ import { getState, setState } from "@/store";
 import { useWhiteListStore } from "@/store/whiteList";
 const whiteListStore = useWhiteListStore();
 const { ipcRenderer } = window.electron;
+import eventBus from "@/common/utils/eventBus";
+import { getCurrentInstance } from "vue";
+const { proxy } = getCurrentInstance();
 const props = defineProps({
   thirdID: {
     type: Number,
@@ -105,10 +108,11 @@ const getGroupInfo = async () => {
   }
 };
 const isGroup = computed(() => props.thirdType === 1);
+const currentLanguage = ref(localStorage.getItem("language"));
 const warningText = computed(() => {
   // 群组风险等级大于0，显示风险提示
   if (riskLevel.value > 0) {
-    const language = localStorage.getItem("language");
+    const language = currentLanguage.value
     const map = {
       "zh-CN": "zh_CN",
       "en-US": "en_US",
@@ -131,11 +135,16 @@ const init = async () => {
   await getUserOrGroupInfo();
   getGroupUserPromptConfig();
 }
+// 监听语言变化 更新 风险提示
+eventBus.on("language-change", (command) => {
+  currentLanguage.value = command;
+});
 
 // 刷新风险信息,在聊天页面，当收到风险人员时，刷新风险信息
 ipcRenderer.on("refresh-risk-info", (event, response) => {
   getUserOrGroupInfo();
 });
+
 
 defineExpose({
   getGroupInfo,

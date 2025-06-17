@@ -723,7 +723,7 @@ export default {
         searchWindow: {
           aboutMsgHistroy: "条相关聊天记录",
           number: "条与",
-          abooutMsg: "相关的聊天记录",
+          aboutMsg: "相关的聊天记录",
           noSupportMsgView: "消息类型暂不支持预览",
           positionChat: "定位到聊天位置",
           no: "暂无",

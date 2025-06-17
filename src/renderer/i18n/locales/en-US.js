@@ -744,7 +744,7 @@ export default {
         searchWindow: {
           aboutMsgHistroy: "related chat records",
           number: "records related to",
-          abooutMsg: "related chat records",
+          aboutMsg: "related chat records",
           noSupportMsgView: "Message type not supported for preview",
           positionChat: "Locate to chat position",
           no: "None",

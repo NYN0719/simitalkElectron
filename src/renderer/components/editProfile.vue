@@ -230,11 +230,11 @@ const emailInput = ref(null);
 
 const goBlank = () => {
   ElMessageBox.confirm(
-    "需使用注册私米账号所使用的相同手机号注册无链，否则无法绑定",
-    "提示",
+    getI18nPath('notBindingCidTips'),
+    getI18nPath('tips'),
     {
-      confirmButtonText: "确定",
-      cancelButtonText: "取消",
+      confirmButtonText: getI18nPath('confirm'),
+      cancelButtonText: getI18nPath('cancel'),
     }
   )
     .then(async () => {

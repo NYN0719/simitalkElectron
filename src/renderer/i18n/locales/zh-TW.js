@@ -700,7 +700,7 @@ export default{
                 searchWindow:{
                     aboutMsgHistroy:'條相關聊天記錄',
                     number:'條與',
-                    abooutMsg:'相關的聊天記錄',
+                    aboutMsg:'相關的聊天記錄',
                     noSupportMsgView:'消息類型暫不支持預覽',
                     positionChat:'定位到聊天位置',
                     no:'暫無',

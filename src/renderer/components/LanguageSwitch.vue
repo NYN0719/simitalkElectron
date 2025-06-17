@@ -22,16 +22,17 @@ import { useI18n } from 'vue-i18n'
 import { ArrowDown } from '@element-plus/icons-vue'
 const { locale } = useI18n()
 import { setState } from '@/store'
- 
+import eventBus from "@/common/utils/eventBus";
+
 const currentLanguage = computed(() => {
   return locale.value === 'zh-CN' ? '中文' : locale.value === 'en-US' ? 'English' : '繁體中文'
 })
 
 const handleCommand = (command: string) => {
   locale.value = command
-  console.log("command", command);
   localStorage.setItem('language', command)
   setState(command, "state.language")
+  eventBus.emit("language-change", command);
 }
 </script>
 
