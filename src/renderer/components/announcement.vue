@@ -52,7 +52,7 @@ const getList = async () => {
       ele.flag = false;
       if (ele.noticeCreateTime.length > 10) {
         ele.noticeCreateTime = moment(ele.noticeCreateTime).format(
-          "YYYY年MM月DD日"
+         getI18nPath('dateInfo')
         );
       }
     });

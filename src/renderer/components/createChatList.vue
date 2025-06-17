@@ -382,7 +382,7 @@ const sendMsg = async (obj) => {
           </div>
         </div>
         <div class="selectFriient" style="min-height: 300px; max-height: 300px">
-          <div class="selectTitle">{{ getI18nPath('selectedContacts') }}</div>
+          <div class="selectTitle">{{ getI18nPath('choseFriend') }}</div>
           <div class="frientListArr">
             <div
               v-for="(data, i) in selectList"

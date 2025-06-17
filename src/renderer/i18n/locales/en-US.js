@@ -156,6 +156,7 @@ export default {
             voiceCall: "[Voice call]",
             noSupportMsgType: "This message type is not supported",
             groupChat: "Group chat",
+            and: "and",
           },
           chatItemImage: {
             //Image message
@@ -207,7 +208,9 @@ export default {
           fileHebingMsg: {
             noFile: "File does not exist, please re-download",
           },
-          hebingMsg: {},
+          hebingMsg: {
+            chatHistory: "'s chat history",
+          },
           imgHebingMsg: {},
           textHebingMsg: {
             audio: "[Video]",
@@ -366,6 +369,7 @@ export default {
           choseFriend: "Selected contacts",
           cancel: "Cancel",
           confirm: "Confirm",
+          search: "Search contacts",
         },
         draggableRegion: {
           //Sidebar
@@ -483,6 +487,7 @@ export default {
           freeFile: "Free files",
           downFile: "Download files",
           back: "Back",
+          dateInfo: "YYYY/MM/DD",
         },
         homeMain: {
           //Group settings related

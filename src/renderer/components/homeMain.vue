@@ -972,7 +972,7 @@ onMounted(async ()=>{
                 alt=""
                 style="border: 1px dashed #b3b3b3"
               />
-              <span>添加</span>
+              <span>{{ getI18nPath('add') }}</span>
             </li>
             <li
               class="add"

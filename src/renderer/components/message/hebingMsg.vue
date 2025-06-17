@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     v-model="dialogVisible"
-    :title="`${chatStore.hebingMsgData.title}的聊天记录`"
+    :title="`${chatStore.hebingMsgData.title} ${getI18nPath('chatHistory')}`"
     width="600px"
     :close-on-click-modal="false"
     :show-close="true"
@@ -65,6 +65,8 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { useChatStore } from "@/store/pinia";
 const dialogVisible = ref(true);
 const chatStore = useChatStore();
