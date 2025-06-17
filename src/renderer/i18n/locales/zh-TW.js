@@ -588,7 +588,7 @@ export default{
                     logout:'退出登錄',
                     tipsVoice:'通知聲音',
                     newMsgVoice:'新消息通知聲音',
-                    selectLang:'選擇語言',
+                    selectLang:'語言',
                 },
                 UpdateNotification:{            //更新提示
                 tittle:'SimiTalk',
