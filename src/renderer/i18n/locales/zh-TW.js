@@ -532,7 +532,8 @@ export default{
                     confirm:'確定',
                     reportReasonTips:'請填寫詳細投訴原因：必填（2-1000字）',
                 },
-                saveFileDialog:{                  //保存視窗
+                SaveFileDialog:{                  //保存視窗
+                    title:'提示',
                     saveTips:'只能保存圖片/視頻/文件到電腦',
                     noSaveTips:'不能保存文本/語音/卡片類消息',
                     fileOne:'文件1',

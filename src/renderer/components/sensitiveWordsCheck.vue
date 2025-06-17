@@ -1,10 +1,10 @@
 <template>
   <div class="sensitive-words-check-container" v-if="isShowRisk">
-    <p class="sensitive-words-check-text">
+    <p class="sensitive-words-check-text" :title="msgRiskInfo.warningText">
       <span class="icon-container">
         <el-icon :size="18" color="#d68a79" ><Warning /></el-icon>
         <span style="color: #d68a79;margin-left: 5px;">{{ getI18nPath('tips') }}</span>
-        </span>
+      </span>
           {{ msgRiskInfo.warningText }}
     </p>
   </div>
@@ -48,12 +48,12 @@ const msgRiskInfo = computed(() => {
   color: #aeaeae;
   font-size: 13px;
   display: flex;
-  align-items: center;
   justify-content: center;
+  white-space: pre-wrap;
+  line-height: 1.5;
 }
 .icon-container {
   display: flex;
-  align-items: center;
   justify-content: center;
   margin-right: 5px;
 }
