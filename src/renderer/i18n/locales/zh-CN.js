@@ -4,6 +4,7 @@ export default {
       ipcMain: {
         ipcMainChat: {
           disappearMsg: "该消息可能被删除或撤回",
+          noParseMsg: "该消息内容无法解析",
         },
         ipcMainDownload: {
           downOut: "下载超时",
@@ -40,6 +41,7 @@ export default {
       },
       getSqlData: {
         disappearMsg: "该消息可能被删除或撤回",
+        noParseMsg: "该消息内容无法解析",
       },
       index: {
         mainPage: "显示主界面",

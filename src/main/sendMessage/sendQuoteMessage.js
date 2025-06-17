@@ -21,7 +21,7 @@ import { aesEncrypt } from '../utils'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
-
+import { getI18nMainPath } from "../utils/i18n";
 
 
 const Adaptation = (messageText, callIdList) => {
@@ -76,7 +76,7 @@ async function sendQuoteMessage(data) {
         ...localSession[0],
         thirdID: data.targetID,
         thirdType: data.chartType,
-        sessionContent: '[引用消息]',
+        sessionContent: getI18nMainPath('sendQuoteMessage.quoteMsg'),
         sessionTime: new Date().getTime(),
         unreadNum: 0,
         show: 0,

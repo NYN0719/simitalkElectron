@@ -6,7 +6,7 @@ import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 import { imgMsgBodyToMsgContent } from './uitls/msgBodyToMsgContent.js'
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
-
+import { getI18nMainPath } from "../utils/i18n";
 async function sendImageMsg(data) {
   const userInfo = store.get(`state.userInfo`)
   const { msgContentString,msgContent } = imgMsgBodyToMsgContent(data)
@@ -96,7 +96,7 @@ async function insertImageChat(data) {
       thirdType: data.chartType,
       sessionPic: friend.userHeadUrl,
       sessionName: friend.markName || friend.userNick,
-      sessionContent: '[图片]',
+      sessionContent: getI18nMainPath('sendMessage.sendImageMsg.image'),
       sessionTime: timestamp,
       unreadNum: 0,
       show: 0
@@ -130,7 +130,7 @@ async function insertImageChat(data) {
       thirdType: data.chartType,
       sessionPic: group.groupHeadUrl,
       sessionName: group.groupName,
-      sessionContent: '[图片]',
+      sessionContent: getI18nMainPath('sendMessage.sendImageMsg.image'),
       sessionTime: timestamp,
       unreadNum: 0,
       show: 0
@@ -182,7 +182,7 @@ async function updateImageChat(data) {
       thirdType: data.thirdType,
       sessionPic: friend.userHeadUrl,
       sessionName: friend.markName || friend.userNick,
-      sessionContent: '[图片]',
+      sessionContent: getI18nMainPath('sendMessage.sendImageMsg.image'),
       sessionTime: timestamp,
       unreadNum: 0,
     }
@@ -199,7 +199,7 @@ async function updateImageChat(data) {
       thirdType: data.thirdType,
       sessionPic: group.groupHeadUrl,
       sessionName: group.groupName,
-      sessionContent: '[图片]',
+      sessionContent: getI18nMainPath('sendMessage.sendImageMsg.image'),
       sessionTime: timestamp,
       unreadNum: 0,
       show: 0

@@ -21,7 +21,7 @@ import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat.js'
 import { videoMsgBodyToMsgContent } from './uitls/msgBodyToMsgContent.js'
 import { videoMsgToSocketMsg } from "./uitls/msgToSocketMsg.js";
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
-
+import { getI18nMainPath } from "../utils/i18n";
 
 export async function insertVideoToChatOrGroup(data) {
     const { messageType, chartType, messageBody } = data;
@@ -61,7 +61,7 @@ export async function insertVideoToChatOrGroup(data) {
             thirdType: data.chartType,
             sessionPic: friend.userHeadUrl,
             sessionName: friend.markName || friend.userNick,
-            sessionContent: "[视频文件]",
+            sessionContent: getI18nMainPath('sendMessage.sendVideoMsg.video'),
             sessionTime: msgTime,
             unreadNum: 0,
             show: 0,
@@ -89,7 +89,7 @@ export async function insertVideoToChatOrGroup(data) {
             thirdType: data.chartType,
             sessionPic: group.groupHeadUrl,
             sessionName: group.groupName,
-            sessionContent: "[视频文件]",
+            sessionContent: getI18nMainPath('sendMessage.sendVideoMsg.video'),
             sessionTime: msgTime,
             unreadNum: 0,
             show: 0,

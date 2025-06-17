@@ -12,6 +12,7 @@ import { ipcMain } from 'electron'
 import { fileSliceUploaderMap, fileSliceDownloaderMap } from './ipcMainFile'
 
 ipcMain.on('network-status', (event, status) => { 
+    console.log('network-status', status)
     // 网络断开和继续
     for (const [key, uploader] of fileSliceUploaderMap.entries()) {
         uploader.cancelOrPause()

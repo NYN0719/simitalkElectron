@@ -249,6 +249,10 @@ const deleteMessages = () => {
     span {
       font-size: 12px;
       color: #333;
+      display: inline-block;
+      width: 90%;
+      text-align: center;
+      white-space: pre-wrap;
     }
   }
 }

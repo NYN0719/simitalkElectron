@@ -13,6 +13,7 @@ import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 import { fileMsgBodyToMsgContent } from "./uitls/msgBodyToMsgContent.js"
 import {fileMsgToSocketMsg} from "./uitls/msgToSocketMsg.js"
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
+import { getI18nMainPath } from "../utils/i18n";
 
 
 
@@ -90,7 +91,7 @@ async function insertFileChat(data) {
       thirdType: data.chartType,
       sessionPic: friend.userHeadUrl,
       sessionName: friend.markName || friend.userNick,
-      sessionContent: "[文件]",
+      sessionContent: getI18nMainPath('sendMessage.sendFileMsg.file'),
       sessionTime: timestamp,
       unreadNum: 0,
       show: 0,
@@ -118,7 +119,7 @@ async function insertFileChat(data) {
       thirdType: data.chartType,
       sessionPic: group.groupHeadUrl,
       sessionName: group.groupName,
-      sessionContent: "[文件]",
+      sessionContent: getI18nMainPath('sendMessage.sendFileMsg.file'),
       sessionTime: timestamp,
       unreadNum: 0,
       show: 0,

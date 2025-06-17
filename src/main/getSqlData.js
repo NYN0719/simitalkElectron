@@ -20,6 +20,8 @@ import { getDataFromTable } from "./utils/index";
 import { useAsyncData } from "./http/index";
 import FileDownloader from '../main/file/fileDown'
 import {getGroupUserByGroupIdAndUserIdFromTable} from "./SQLite/groupUserManager";
+import { getI18nMainPath } from "./utils/i18n";
+
 // 计算一个文字等于两个字符
 const calculateEffectiveLength = (str) => {
   str = str ? str : "";
@@ -70,7 +72,7 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
       if (quoteData && quoteData.length > 0) {
         const { msgType, msgContent } = quoteData[0];
         if (msgType === 9) {
-          item.qutamsg = "该消息可能被删除或撤回"; // 如果引用的消息是 msgType 9
+          item.qutamsg = getI18nMainPath('getSqlData.disappearMsg'); // 如果引用的消息是 msgType 9
         } else {
           item.qutamsg = msgContent; // 否则赋值找到的消息内容
           item.qutamsg = item.qutamsg.replace(/\*\\n/g, "\n");
@@ -82,14 +84,14 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
           item.quotedMsgInfo = data;
         }
       } else {
-        item.qutamsg = "该消息可能被删除或撤回"; // 否则赋予提示信息
+        item.qutamsg = getI18nMainPath('getSqlData.disappearMsg'); // 否则赋予提示信息
       }
     } catch (error) {
       console.log("error", error);
-      item.qutamsg = "该消息内容无法解析";
+      item.qutamsg = getI18nMainPath('getSqlData.noParseMsg');
     }
   } else if (msgType === 9) {
-    item.qutamsg = "该消息可能被删除或撤回"; // 直接赋值
+    item.qutamsg = getI18nMainPath('getSqlData.disappearMsg'); // 直接赋值
   }
 }
 

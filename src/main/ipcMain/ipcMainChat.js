@@ -31,6 +31,7 @@ import { myWindow } from "../index";
 import { useAsyncData } from "../http/index";
 import { insertOrReplaceGroupUserToTable } from "../SQLite/groupUserManager";
 import SensitiveWordsManager from '../sensitiveWordsManager'
+import { getI18nMainPath } from "../utils/i18n";
 
 // 处理获取最近消息的请求
 ipcMain.handle("getRecentHistoryChat", async (event, { limit = 50 }) => {
@@ -169,7 +170,7 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
       if (quoteData && quoteData.length > 0) {
         const { msgType, msgContent } = quoteData[0];
         if (msgType === 9) {
-          msgData.qutamsg = "该消息可能被删除或撤回"; // 如果引用的消息是 msgType 9
+          msgData.qutamsg = getI18nMainPath('ipcMainChat.disappearMsg'); // 如果引用的消息是 msgType 9
         } else {
           msgData.qutamsg = msgContent; // 否则赋值找到的消息内容
           let data = quoteData[0];
@@ -180,14 +181,14 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
           msgData.quotedMsgInfo = data;
         }
       } else {
-        msgData.qutamsg = "该消息可能被删除或撤回"; // 否则赋予提示信息
+        msgData.qutamsg = getI18nMainPath('ipcMainChat.disappearMsg'); // 否则赋予提示信息
       }
     } catch (error) {
       console.log("error", error);
-      msgData.qutamsg = "该消息内容无法解析";
+      msgData.qutamsg = getI18nMainPath('ipcMainChat.noParseMsg');
     }
   } else if (msgType === 9) {
-    msgData.qutamsg = "该消息可能被删除或撤回"; // 直接赋值
+    msgData.qutamsg = getI18nMainPath('ipcMainChat.disappearMsg'); // 直接赋值
   }
   await mergeAvatarAndName({ thirdID, thirdType, msgData });
   notifyRenderer("pushDataChat", { thirdID, msgData, isSelf });
