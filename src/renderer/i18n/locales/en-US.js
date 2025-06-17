@@ -602,8 +602,8 @@ export default {
         },
         sessionListItem: {
           msgRemind: "Message do not disturb",
-          unreadNum: "条",
-          atMe: "Someone @ me",
+          unreadNum: "items",
+          atMe: "Someone @ me"
         },
         sessionMenu: {
           cancelPinChat: "Cancel pin",
