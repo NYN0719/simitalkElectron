@@ -375,6 +375,7 @@ export default{
                     quoteFile:'[文件]',
                     quoteVoice:'[語音]',
                     quoteAudio:'[視頻]',
+                    quoteImage:'[圖片]',
                     quoteArticles:'[文章消息]',
                     quoteChatHistory:'[聊天記錄]',
                     send:'發送',

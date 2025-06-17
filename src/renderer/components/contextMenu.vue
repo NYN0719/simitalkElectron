@@ -662,7 +662,7 @@ const canQuoteMessage = computed(() => {
             chatItemObj.msgState == 2
           "
         >
-          {{ getI18nPath('revoke') }}
+          {{ getI18nPath('reCall') }}
         </li>
         <li
           @click="openFileLocation"

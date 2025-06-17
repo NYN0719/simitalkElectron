@@ -388,6 +388,7 @@ export default {
           quoteFile: "【文件】",
           quoteVoice: "【语音】",
           quoteAudio: "【视频】",
+          quoteImage: "【图片】",
           quoteArticles: "【文章消息】",
           quoteChatHistory: "【聊天记录】",
           send: "发送",

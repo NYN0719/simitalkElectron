@@ -1121,7 +1121,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
               }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 6"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('personalCard') }}</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('quotePersonalCard') }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 25"
               >{{ quoteObj.userNick || quoteObj.nickName }}:{{
@@ -1129,22 +1129,22 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
               }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 5"
-              >{{ quoteObj.userNick || quoteObj.nickName }}：{{ getI18nPath('file') }}
+              >{{ quoteObj.userNick || quoteObj.nickName }}：{{ getI18nPath('quoteFile') }}
             </span>
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 1">
-              {{  quoteObj.userNick || quoteObj.nickName }}：{{ getI18nPath('image') }}
+              {{  quoteObj.userNick || quoteObj.nickName }}：{{ getI18nPath('quoteImage') }}
             </span>
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 2"
-              >{{  quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('voice') }}</span
+              >{{  quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('quoteVoice') }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 13"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('audio') }}</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('quoteAudio') }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 69"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('articles') }}</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('quoteArticles') }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 30"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('chatHistory') }}</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('quoteChatHistory') }}</span
             >
           </div>
           <span class="quoteClassMsg-icon" @click="delQute">
@@ -1209,7 +1209,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
         </ul>
         <input
           type="text"
-          :placeholder="getI18nPath('sendMessage')"
+          :placeholder="getI18nPath('giveFriendMsg')"
           class="file-send-message"
           v-model="fileMessage"
         />
@@ -1222,7 +1222,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
       </div>
     </el-dialog>
     <div class="emoji-box" v-if="emojiDisabled">
-      <p class="emoji-box-title">{{ getI18nPath('recentlyUsed') }}</p>
+      <p class="emoji-box-title">{{ getI18nPath('recentUse') }}</p>
       <ul class="emoji-list history-list">
         <li v-if="historyEmoji.length === 0"></li>
         <li

@@ -8,7 +8,7 @@ import CryptoJS from 'crypto-js'
 import { store } from './ele-store'
 import { MESSAGETYPE } from './constant'
 import { getGroupUserByGroupIdAndUserIdFromTable } from './SQLite/groupUserManager'
-
+import { getI18nMainPath } from './utils/i18n'
 
 const key = 'PRooC73BjLKokdQF'
 /**
@@ -294,42 +294,42 @@ async function getSessionContent(item, session) {
     case MESSAGETYPE.CHANGEDGROUPNAME:
       return item.msgContent
     case MESSAGETYPE.IMAGE:
-      return '[图片]'
+      return getI18nMainPath('utils.image')
     case MESSAGETYPE.VOICE:
-      return '[语音]'
+      return getI18nMainPath('utils.voice')
     case MESSAGETYPE.RED_PACKET:
-      return '[红包]'
+      return getI18nMainPath('utils.redbox')
     case MESSAGETYPE.FILE:
-      return '[文件]'
+      return getI18nMainPath('utils.file')
     case MESSAGETYPE.ADDGROUP:
-      return '[新成员]'
+      return getI18nMainPath('utils.newUser')
     case MESSAGETYPE.CARD:
-      return '[名片]'
+      return getI18nMainPath('utils.card')
     case MESSAGETYPE.EXITGROUP:
-      return '[成员退出群]'
+      return getI18nMainPath('utils.userOutGroup')
     case MESSAGETYPE.REVOKE:
       const content = await resolveName(item, session)
       return content
     case MESSAGETYPE.GROUPANNOUNCEMENT:
-      return '[群公告]'
+      return getI18nMainPath('utils.announcement')
     case MESSAGETYPE.VIDEO:
-      return '[视频]'
+      return getI18nMainPath('utils.audio')
     case 18:
-      return '[语音挂断]'
+      return getI18nMainPath('utils.breakCall')
     case 14:
-      return '[语音通话]'
+      return getI18nMainPath('utils.voiceCall')
     case MESSAGETYPE.CHANGEDBAN:
-      return '[群消息权限变更]'
+      return getI18nMainPath('utils.changePermissions')
     case MESSAGETYPE.GROUPAVATAR:
-      return '[群头像变更]'
+      return getI18nMainPath('utils.changeGroupAvatar')
     case MESSAGETYPE.QUOTE:
-      return '[引用消息]'
+      return getI18nMainPath('utils.quoteMsg')
     case MESSAGETYPE.ARTICLE:
-      return '[文章消息]'
+      return getI18nMainPath('utils.article')
     case MESSAGETYPE.FORWARD:
-      return '[合并转发消息]'
+      return getI18nMainPath('utils.forward')
     default:
-      return '[新消息]'
+      return getI18nMainPath('utils.newMsg')
   }
 }
 export { getRequestString, aesEncrypt, aesDecrypt, isInGroup, downloadFile, saveImageByBase64, openFile, getHeader, getSessionContent }

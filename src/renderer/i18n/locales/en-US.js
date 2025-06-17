@@ -393,6 +393,7 @@ export default {
           quoteFile: "【File】",
           quoteVoice: "【Voice】",
           quoteAudio: "【Video】",
+          quoteImage: "【Image】",
           quoteArticles: "【Article message】",
           quoteChatHistory: "【Chat history】",
           send: "Send",
