@@ -172,10 +172,10 @@ const OBJECTTYPE = {
   SESSION_SETTING_SINGLE:602,
 }
 const API_IP_LIST = [
-  "https://api.simitalk.top",
+  "https://ga-api.simitalk.top",
 ];
 const SOCKET_IP_LIST = [
-  "https://sk.simitalk.top",
+  "https://ga-sk.simitalk.top",
 ];
 
 
