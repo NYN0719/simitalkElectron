@@ -24,7 +24,8 @@
 <script setup>
 import { nextTick, computed, ref } from "vue";
 import DOMPurify from 'dompurify';
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
     type: Object,
@@ -139,12 +140,12 @@ const truncatedMessage = computed(() => {
   return DOMPurify.sanitize(result);
 });
 
-const moreText = ref("...更多");
+const moreText = ref(getI18nPath('more'));
 
 // 修改showMore函数
 const showMore = async () => {
-  if (moreText.value === "...更多" || moreText.value === "更多") {
-    moreText.value = "收起";
+  if (moreText.value === getI18nPath('more') || moreText.value === getI18nPath('many')) {
+    moreText.value = getI18nPath('close');
     // 使用完整消息内容
     foldedLength.value = props.chatItem.msgContent.length;
 
@@ -164,7 +165,7 @@ const showMore = async () => {
     }
     
   } else {
-    moreText.value = "...更多";
+    moreText.value = getI18nPath('more');
     // 恢复截断长度
     foldedLength.value = 28;
     nextTick(() => {
