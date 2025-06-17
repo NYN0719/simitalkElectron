@@ -9,13 +9,13 @@
       <div class="qutedataObj" @contextmenu.prevent.stop="showMenu($event, parsedData.quoteData)">
         <!-- 文本 -->
         <div class="qutedata qutaQuatText" v-if="parsedData.quoteData?.messageType == 0">
-          <el-tooltip :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"  effect="light" trigger="click">
+          <el-tooltip :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"  effect="light" trigger="hover">
           <template #content>
             <div class="quote-content-popover-box">
-              <pre style="white-space: normal" class="quoteUserName" v-if="chatItem.msgBelong == 1">{{
+              <pre style="white-space: pre-wrap" class="quoteUserName" v-if="chatItem.msgBelong == 1">{{
                 `${chatItem.qutamsg}`
               }}</pre>
-              <pre style="white-space: normal" class="quoteUserName" v-else>{{
+              <pre style="white-space: pre-wrap" class="quoteUserName" v-else>{{
                 `${chatItem.qutamsg}`
               }}</pre>
           </div> 
@@ -132,6 +132,7 @@
         <!-- 图片 -->
         <div
           class="qutedata"
+          
           v-else-if="parsedData.quoteData?.messageType == 1"
         >
           <div v-if="chatItem.qutamsg != '该消息可能被删除或撤回'" class="quoteUserName">
@@ -141,8 +142,8 @@
           </div>
           <div v-if="chatItem.qutamsg !== '该消息可能被删除或撤回'">
             <el-image
+              ref="imageRef"
               v-if="JSON.parse(chatItem.qutamsg).localUrl"
-              @contextmenu.prevent
               :src="`file://${JSON.parse(chatItem.qutamsg).localUrl}`"
               :preview-src-list="[
                 `file://${JSON.parse(chatItem.qutamsg).localUrl}`,
@@ -153,6 +154,8 @@
               style="width: 50px; height: 50px"
               @error="handleImageErrorQute(JSON.parse(chatItem.qutamsg))"
               lazy
+              :preview-teleported="true"
+              @contextmenu.prevent
             />
           </div>
           <div v-else>
@@ -176,6 +179,7 @@
             class="qutavideoItem"
           >
             <img
+
               v-if="
                 (chatItem.quotedMsgInfo?.videoImageLocalUrl ||
                   chatItem.quotedMsgInfo?.videoImageUrl) &&
@@ -270,7 +274,7 @@
           style="align-items: normal"
           v-else-if="parsedData.quoteData?.messageType == 25"
         >
-          <el-tooltip :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"  effect="light" trigger="click">
+          <el-tooltip :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"  effect="light" trigger="hover">
             <template #content>
               <div class="qutaQuatText quote-content-popover-box">
               <pre
@@ -284,7 +288,7 @@
               <p v-else>{{ chatItem.qutamsg }}</p>
               </div>
             </template>
-          <div class="qutaQuatText">
+            <div class="qutaQuatText">
             <pre
               v-if="chatItem.qutamsg != '该消息可能被删除或撤回'"
               style="white-space: normal"
@@ -372,13 +376,14 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 import { formatString } from "@/common/utils/index";
 import { ElMessageBox } from "element-plus";
 import { useChatStore } from "@/store/pinia";
 import { nextTick } from "vue";
 import { createMessage } from "@/common/plugins/globalMessage";
 import DOMPurify from 'dompurify';
+import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 
 
 const props = defineProps({
@@ -398,7 +403,13 @@ const props = defineProps({
 
 const chatStore = useChatStore();
 const videoExistsQute = ref(false);
-
+const imageRef = ref(null)
+const handleImageClick = () => {
+  console.log('handleImageClick')
+  if(props.chatItem.localUrl){
+    imageRef.value?.showPreview()
+  } 
+} 
 
 // 点击消息定位
 function locateMsg(locateMsg){
@@ -424,11 +435,41 @@ function locateMsg(locateMsg){
   })
 }
 function locateMsgVideo(videoItem) {
-  if(props.chatItem.qutamsg == "该消息可能被删除或撤回") return
-  if(videoItem.fileState !=1){
-    locateMsg(videoItem)
-  }else{
-    handlePreviewClick(videoItem)
+  if(props.chatItem.qutamsg == "该消息可能被删除或撤回") return;
+  
+  if(videoItem.fileState != 1) {
+    locateMsg(videoItem);
+  } else {
+    // 检查视频文件是否存在
+    window.api.checkFileExists(videoItem.localUrl).then(data => {
+      if (!data.exists) {
+        // 重置引用视频状态
+        videoItem.fileState = 0;
+        videoItem.isUpload = false;
+        videoItem.percentage = 0;
+        
+        // 重置原视频状态
+        const chatList = chatStore.chatList;
+        const originalMsg = chatList.find((item) => item.clientMsgID === videoItem.clientMsgID);
+        if (originalMsg) {
+          originalMsg.fileState = 0;
+          originalMsg.isUpload = false;
+          originalMsg.percentage = 0;
+          const msgContentObj = JSON.parse(originalMsg.msgContent);
+          msgContentObj.fileState = 0;
+          msgContentObj.isUpload = false;
+          msgContentObj.percentage = 0;
+          updateFileToChatOrGroup({
+            thirdID: props.nowSession.thirdID,
+            thirdType: props.nowSession.thirdType,
+            clientMsgID: originalMsg.clientMsgID,
+            msgContent: JSON.stringify(msgContentObj),
+          });
+        }
+        return;
+      }
+      handlePreviewClick(videoItem);
+    });
   }
 }
 const parsedData = computed(() => {
@@ -726,18 +767,48 @@ const handleQuoteFileClick = async(item) => {
   if (props.multiSelect) {
     return null;
   }
-  if(props.chatItem.qutamsg == "该消息可能被删除或撤回") return
-  if(item.fileState !=1){
-     locateMsg(item);
-  }else{
-    const data = await window.api.checkFileExists(
-      item.localUrl 
-    );
-    if (data.exists) {
-      window.electron.ipcRenderer.send(
-        "open-file",
-        item.localUrl 
-      );
+  if(props.chatItem.qutamsg == "该消息可能被删除或撤回") return;
+  
+  if(item.fileState != 1) {
+    locateMsg(item);
+  } else {
+    try {
+      // 先检查文件是否存在
+      const data = await window.api.checkFileExists(item.localUrl);
+      if (!data.exists) {
+        locateMsg(item);
+        // 重置引用文件状态
+        item.fileState = 0;
+        item.isUpload = false;
+        item.percentage = 0;
+        // 重置原文件状态
+        const chatList = chatStore.chatList;
+        const originalMsg = chatList.find((msg) => msg.clientMsgID === item.clientMsgID);
+        if (originalMsg) {
+          originalMsg.fileState = 0;
+          originalMsg.isUpload = false;
+          originalMsg.percentage = 0;
+          const msgContentObj = JSON.parse(originalMsg.msgContent);
+          msgContentObj.fileState = 0;
+          msgContentObj.isUpload = false;
+          msgContentObj.percentage = 0;
+          updateFileToChatOrGroup({
+            thirdID: props.nowSession.thirdID,
+            thirdType: props.nowSession.thirdType,
+            clientMsgID: originalMsg.clientMsgID,
+            msgContent: JSON.stringify(msgContentObj),
+          });
+        }
+        ElMessage.error('文件不存在，请重新下载');
+        // 定位到原消息
+        return;
+      }
+      
+      // 文件存在，尝试打开
+      window.electron.ipcRenderer.send("open-file", item.localUrl);
+    } catch (error) {
+      console.error("打开文件失败:", error);
+      ElMessage.error(error.message || "打开文件失败");
     }
   }
 };
@@ -759,6 +830,28 @@ const showMenu = (event, item) => {
     y: event.pageY,
   });
 };
+
+// 添加阻止预览图片右键事件的方法
+const handlePreviewContextMenu = (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+};
+
+onMounted(() => {
+  // 监听预览图片的右键事件
+  const previewContainer = document.querySelector('.el-image-viewer__wrapper');
+  if (previewContainer) {
+    previewContainer.addEventListener('contextmenu', handlePreviewContextMenu);
+  }
+});
+
+onUnmounted(() => {
+  // 移除事件监听
+  const previewContainer = document.querySelector('.el-image-viewer__wrapper');
+  if (previewContainer) {
+    previewContainer.removeEventListener('contextmenu', handlePreviewContextMenu);
+  }
+});
 </script>
 
 <style scoped lang="less">
@@ -952,10 +1045,11 @@ pre {
 .quoteUserName {
   align-self: center;
   margin-right: 4px;
+  white-space: pre-wrap;
 }
 .quote-content-popover-box{
   max-width: 300px;
-  max-height: 150px;
+  max-height: 600px;
   overflow: auto;
 }
 
@@ -968,10 +1062,9 @@ pre {
   -webkit-user-select: text !important;
   -moz-user-select: text !important;
   -ms-user-select: text !important;
-  background:#f5f5f5 !important;
+  background: #e7e7e7 !important;
   margin-right: 5px;
   margin-left: 5px;
-
 }
 
 .el-popper.is-light .el-popper__content {
@@ -979,6 +1072,8 @@ pre {
   -webkit-user-select: text !important;
   -moz-user-select: text !important;
   -ms-user-select: text !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
 }
 
 .el-popper.is-light .quote-content-popover-box {
@@ -987,6 +1082,11 @@ pre {
   -moz-user-select: text !important;
   -ms-user-select: text !important;
   cursor: text;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  max-width: 280px;
+  max-height: 300px;
+  overflow: auto;
 }
 
 .el-popper.is-light pre {
@@ -995,8 +1095,22 @@ pre {
   -moz-user-select: text !important;
   -ms-user-select: text !important;
   cursor: text;
+  /* white-space: normal !important; */
+  word-break: break-word !important;
+  margin: 0;
+  padding: 0;
 }
-.el-popper__arrow::before{
-  background:#F3F3F3 !important;
+
+.el-popper__arrow::before {
+  background: #e7e7e7 !important;
+}
+
+/* 添加样式来阻止预览图片的右键菜单 */
+:deep(.el-image-viewer__wrapper) {
+  pointer-events: auto !important;
+}
+
+:deep(.el-image-viewer__wrapper *) {
+  pointer-events: auto !important;
 }
 </style>

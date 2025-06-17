@@ -291,10 +291,16 @@ const updateChatItemSelected = (item) => {
 
 function getAddGroupMsg(){
   const data = JSON.parse(props.chatItem.msgContent);
-  if(chatStore.userInfo.id === data.joinGroupMessage.inviteUser.userId){
+  const inviteUser = data.inviteUser || data.joinGroupMessage.inviteUser;
+  const beInviteUser = data.beInviteUser || data.joinGroupMessage.beInviteUser;
+
+  if(chatStore.userInfo.id === inviteUser?.userId){
     return `你邀请"${data.joinGroupMessage.beInviteUser.map(item=>item.userGroupNick)}"加入了群聊`
   }
-  return `"${data.joinGroupMessage.inviteUser.userGroupNick}"邀请"${data.joinGroupMessage.beInviteUser.map(item=>item.userGroupNick)}"加入了群聊`
+  if(!inviteUser||!inviteUser.userGroupNick){
+    return `"${beInviteUser.map(item=>item.userGroupNick)}" 加入了群聊`
+  }
+  return `"${inviteUser.userGroupNick}"邀请"${beInviteUser.map(item=>item.userGroupNick)}"加入了群聊`
 }
 
 function getExitGroupMsg(){

@@ -124,9 +124,12 @@ const submitQuestion = async() => {
    await getLogFileUrl();
   }
 
+  // 在提交时过滤内容
+  const filteredContent = question.value.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+
   useAsyncData('questionFeedback',{
-    feedbackContent:question.value,
-    fileUrl:fileUrl.value
+    feedbackContent: filteredContent,
+    fileUrl: fileUrl.value
   }).then(res=>{
     if(res.resultCode ==200){
       createMessage('问题反馈成功')
@@ -244,7 +247,14 @@ const handleCloseQuestionDialog = () => {
     <el-dialog v-model="dialogQuestionVisible" title="问题反馈" width="470" center @close="handleCloseQuestionDialog">
       <div>
         <div class="question-title">问题描述:</div>
-        <el-input v-model="question" type="textarea" :maxlength="500" show-word-limit  :autosize="{ minRows: 4, maxRows: 6 }" placeholder="请输入问题描述" />
+        <el-input 
+          v-model="question" 
+          type="textarea" 
+          :maxlength="500" 
+          show-word-limit  
+          :autosize="{ minRows: 4, maxRows: 6 }" 
+          placeholder="请输入问题描述"
+        />
       </div>
       <el-text class="tips" type="danger"> *进行问题反馈将上传您的应用日志，用以问题排查，日志内不会涉及您的聊天记录等隐私信息，请悉知。</el-text>
       <div class="question-btn">
