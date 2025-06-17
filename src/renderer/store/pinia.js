@@ -5,6 +5,8 @@ import { getChat, getGroupChat, getHistoryChat } from "@/common/utils/ipcRender/
 import eventBus from "@/common/utils/eventBus";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
 import { getState } from "@/store";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath('message.renderer.store.pinia');
 
 
 import { FORWARD_MSG_TYPE } from "@/constants";
@@ -249,7 +251,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
         if (item.msgType === 25) {
           if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
             if (data.msgType === 9) {
-              Object.assign(item, { qutamsg: "该消息可能被删除或撤回" });
+              Object.assign(item, { qutamsg: getI18nPath('disappearMsg') });
               // 撤回时重新检查风险词
               try {
                 const itemToCheck = {
@@ -313,7 +315,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
         const item = chatList.value[i];
         if (item.msgType == 25) {
           if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
-            Object.assign(item, { qutamsg: "该消息可能被删除或撤回" });
+            Object.assign(item, { qutamsg: getI18nPath('disappearMsg') });
           }
         }
       }

@@ -267,18 +267,17 @@ function openFile(event, filePath) {
 
 async function resolveName(item, session) {
   const userInfo = store.get(`state.userInfo`);
-  // console.log('resolvesession', session)
+  
   if (item.senderID == userInfo.id) {
-    return '[你撤回了一条消息]'
+    return getI18nMainPath('utils.usRemoveMsg');
   } else if (session.thirdType === 0) {
-    return '[对方撤回了一条消息]'
+    return getI18nMainPath('utils.otherRemoveMsg');
   } else if (session.thirdType === 1) {
-    const groupUser = await getGroupUserByGroupIdAndUserIdFromTable(item.senderID, session.thirdID)
-    // console.log('groupUser', groupUser)
+    const groupUser = await getGroupUserByGroupIdAndUserIdFromTable(item.senderID, session.thirdID);
     if (groupUser && groupUser.length > 0) {
-      return `[${groupUser[0].userMarkName || groupUser[0].userGroupNick || groupUser[0].userNick}撤回了一条消息]`
+     return `[${groupUser[0].userMarkName || groupUser[0].userGroupNick || groupUser[0].userNick}${getI18nMainPath('utils.removeChat')}]`
     } else {
-      return '[消息撤回]'
+      return getI18nMainPath('utils.removeMsg');
     }
   }
 }

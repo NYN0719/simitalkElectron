@@ -59,6 +59,7 @@ export default {
         downDone: "下载完成",
       },
       utils: {
+        removeChat:"撤回了一条消息",
         usRemoveMsg: "[你撤回了一条消息]",
         otherRemoveMsg: "[对方撤回了一条消息]",
         removeMsg: "[消息撤回]",
@@ -512,9 +513,6 @@ export default {
           msgNoRemind: "消息免打扰",
           deleteSession: "删除会话",
           cleanMsgHistory: "清空聊天记录",
-          deleteGroup: "删除群聊",
-          dismissGroup: "解散群聊",
-          exitGroup: "退出群聊",
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",
@@ -666,6 +664,7 @@ export default {
           cancel: "取消",
         },
         useFile: {
+          greaterThan:'一次最多只能发送9个文件',
           updateFail: "上传结果无效或上传失败",
           upSizeTips: "所选文件中包含超过2GB的文件，请重新选择！",
         },

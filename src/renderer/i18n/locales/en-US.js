@@ -59,6 +59,7 @@ export default {
         downDone: "Download completed",
       },
       utils: {
+        removeChat:'Withdrew a message',
         usRemoveMsg: "[You recalled a message]",
         otherRemoveMsg: "[The other party recalled a message]",
         removeMsg: "[Message recalled]",
@@ -308,7 +309,7 @@ export default {
           invalidLink: "Invalid link",
           you: "You",
           recallMsg: "recalled a message",
-          reEdi: "Re-edit",
+          reEdi: "Re Edit",
           notSupportMsg: "This message is not supported, please view on mobile",
           youInvite: "You invited",
           invite: "invited",
@@ -681,6 +682,7 @@ export default {
           cancel: "Cancel",
         },
         useFile: {
+          greaterThan:'You can only send up to 9 files at a time',
           updateFail: "Upload result invalid or upload failed",
           upSizeTips:
             "Selected files contain files larger than 2GB, please select again!",
@@ -750,6 +752,6 @@ export default {
     other: {
       yesterday: "Yesterday",
       week: "Week",
-    }
+    },
   },
 };

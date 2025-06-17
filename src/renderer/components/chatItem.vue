@@ -331,11 +331,12 @@ function getExitGroupMsg(){
       <!-- 撤回消息 -->
       <p>
         {{
-          `${chatItem.msgBelong === 1 ? chatItem.nickName : "你"}撤回了一条消息`
+          `${chatItem.msgBelong === 1 ? chatItem.nickName : getI18nPath('you')} ${getI18nPath('recallMsg')}`
         }}<span
+          class="re-edit"
           @click="reEdit(chatItem.msgContent)"
           v-if="chatItem.msgState === 4"
-          >重新编辑</span
+          >{{getI18nPath('reEdi') }}</span
         >
       </p>
     </div>
@@ -789,6 +790,10 @@ function getExitGroupMsg(){
 img,
 video {
   -webkit-user-drag: none;
+}
+.re-edit{
+  display: inline-block;
+  margin-left: 10px;
 }
 </style>
 <style lang="less" scoped>
