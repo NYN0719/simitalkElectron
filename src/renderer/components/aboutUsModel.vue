@@ -126,9 +126,12 @@ const submitQuestion = async() => {
    await getLogFileUrl();
   }
 
+  // 在提交时过滤内容
+  const filteredContent = question.value.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+
   useAsyncData('questionFeedback',{
-    feedbackContent:question.value,
-    fileUrl:fileUrl.value
+    feedbackContent: filteredContent,
+    fileUrl: fileUrl.value
   }).then(res=>{
     if(res.resultCode ==200){
       createMessage('问题反馈成功')
@@ -246,7 +249,14 @@ const handleCloseQuestionDialog = () => {
     <el-dialog v-model="dialogQuestionVisible" :title="getI18nPath('questionFeedback')" width="470" center @close="handleCloseQuestionDialog">
       <div>
         <div class="question-title">{{ getI18nPath('questionDescription') }}:</div>
-        <el-input v-model="question" type="textarea" :maxlength="500" show-word-limit  :autosize="{ minRows: 4, maxRows: 6 }" :placeholder="getI18nPath('pleaseInputQuestionDescription')" />
+        <el-input
+          v-model="question"
+          type="textarea"
+          :maxlength="500"
+          show-word-limit
+          :autosize="{ minRows: 4, maxRows: 6 }"
+          :placeholder="getI18nPath('pleaseInputQuestionDescription')"
+        />
       </div>
       <el-text class="tips" type="danger"> *{{ getI18nPath('questionFeedbackTips') }}</el-text>
       <div class="question-btn">

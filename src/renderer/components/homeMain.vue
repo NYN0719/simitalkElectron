@@ -682,7 +682,7 @@ const handleClose = () => {
 };
 const changFileValue = ref({});
 const editorRef = ref(null);
-const handleDrop = (e) => {
+const handleDrop = async (e) => {
   // 检查是否有文件被拖拽
   if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
     // 处理文件拖拽
@@ -698,12 +698,16 @@ const handleDrop = (e) => {
       return;
     }
     // 处理文件上传
-    const fileInfos = files.map(file => ({
-      name: file.name,
-      size: file.size,
-      path: file.path,
-      sizeInM: file.size / (1024 * 1024),
-      data: file
+    const fileInfos = await Promise.all(files.map(async file => {
+      // 复制文件到下载目录
+      const fileInfo = await window.api.copyFileToDownloads(file.path);
+      return {
+        name: file.name,
+        size: file.size,
+        path: fileInfo.filePath, // 使用复制后的文件路径
+        sizeInM: file.size / (1024 * 1024),
+        data: file
+      };
     }));
     changFileValue.value = fileInfos;
   }
