@@ -1,5 +1,6 @@
 appId: com.simitalk-global.app
 productName: SimiTalk
+buildVersion: 1.0.0
 directories:
   buildResources: build
 files:
@@ -39,7 +40,7 @@ mac:
   identity: null
   hardenedRuntime: false
 dmg:
-  artifactName: ${name}-GLOBAL-${version}.${ext}
+  artifactName: ${name}-GLOBAL-${buildVersion}.${ext}
 linux:
   target:
     - AppImage
@@ -49,7 +50,7 @@ linux:
   maintainer: electronjs.org
   category: Utility
 appImage:
-  artifactName: ${name}-GLOBAL-${version}.${ext}
+  artifactName: ${name}-GLOBAL-${buildVersion}.${ext}
 npmRebuild: true
 publish:
   provider: generic

@@ -1,5 +1,6 @@
 appId: com.simitalk-global.dev.app
 productName: SimiTalkDev
+buildVersion: 1.0.0
 directories:
   buildResources: build
 files:
@@ -18,7 +19,7 @@ win:
   icon: resources/simitalk.ico
   sign: false
 nsis:
-  artifactName: ${name}-GLOBAL-${version}-dev-setup.${ext}
+  artifactName: ${name}-GLOBAL-${buildVersion}-dev-setup.${ext}
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
   createDesktopShortcut: always
@@ -39,7 +40,7 @@ mac:
   identity: null
   hardenedRuntime: false
 dmg:
-  artifactName: ${name}-GLOBAL-${version}-dev.${ext}
+  artifactName: ${name}-GLOBAL-${buildVersion}-dev.${ext}
 linux:
   target:
     - AppImage
@@ -49,7 +50,7 @@ linux:
   maintainer: electronjs.org
   category: Utility
 appImage:
-  artifactName: ${name}-GLOBAL-${version}-dev.${ext}
+  artifactName: ${name}-GLOBAL-${buildVersion}-dev.${ext}
 npmRebuild: true
 publish:
   provider: generic
