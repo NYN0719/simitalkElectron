@@ -111,7 +111,7 @@ const getMessageTypeText = (msgType) => {
     case 6:
       return getI18nPath('card');
     case 13:
-      return getI18nPath('video');
+      return getI18nPath('audio');
     case 69:
       return getI18nPath('article');
     case 131:

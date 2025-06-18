@@ -452,7 +452,7 @@ class SensitiveWordsManager {
         return finalMsgRiskInfo;
       }
       // 移动端的引用
-      if (Object.keys(msgContent.quoteData).includes("earlywarningKeyword")) {
+      if (msgContent.quoteData && Object.keys(msgContent.quoteData).includes("earlywarningKeyword")) {
         let quoteRiskInfo = earlywarningKeywordToMsgRiskInfo(
           msgContent.quoteData.earlywarningKeyword
         );
@@ -469,8 +469,8 @@ class SensitiveWordsManager {
         return finalMsgRiskInfo;
       } else {
         const quoteUser = msgContent.quoteData.user;
-        const whiteList = store.get("state.whiteList");
-        let isQuoteUserInWhiteList = whiteList.includes(quoteUser._id);
+        const whiteList = store.get("state.whiteList") || [];
+        let isQuoteUserInWhiteList = quoteUser && quoteUser._id ? whiteList.includes(quoteUser._id) : false;
         // 如果引用消息有风险，则返回引用消息的风险信息
         // 引用消息类型为文本,目前只支持文本；引用的消息可能还是引用类型
         // console.log(111111, msgContent);
