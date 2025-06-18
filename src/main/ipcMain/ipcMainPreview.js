@@ -17,7 +17,7 @@ ipcMain.on('open-media-preview', (event, { url, type }) => {
   windowManager.createWindow(
     'media-preview', // 窗口唯一标识名
     options,
-    '/preview', // 路由路径
+    'preview', // 路由路径
     { url, type } // URL查询参数
   );
 }); 

@@ -1,6 +1,7 @@
 const { BrowserWindow } = require('electron');
 const path = require('path');
-const isDev = process.env.NODE_ENV === 'development';
+const { join } = require('path');
+import { is } from "@electron-toolkit/utils";
 
 class WindowManager {
   constructor() {
@@ -16,11 +17,23 @@ class WindowManager {
    * @returns {BrowserWindow} 返回创建的窗口实例
    */
   createWindow(name, options = {}, routePath = '', query = {}) {
+    const queryString = Object.keys(query)
+    .map(key => `${key}=${encodeURIComponent(query[key])}`)
+    .join('&');
+  
+    let url =`${process.env['ELECTRON_RENDERER_URL']}/#/${routePath}?${queryString}`
+    // 构建完整URL
+    if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
+      url = `${process.env['ELECTRON_RENDERER_URL']}/#/${routePath}?${queryString}`
+    } else {
+      url = `file://${path.join(__dirname, '../renderer/index.html')}#/${routePath}?${queryString}`;
+    }
     // 如果窗口已存在，激活并返回
     if (this.windows.has(name)) {
       const existingWindow = this.windows.get(name);
       if (!existingWindow.isDestroyed()) {
         existingWindow.focus();
+        existingWindow.loadURL(url);
         return existingWindow;
       }
     }
@@ -32,9 +45,12 @@ class WindowManager {
       minWidth: 400,
       minHeight: 300,
       webPreferences: {
-        nodeIntegration: true,
-        contextIsolation: false,
+        preload: join(__dirname, "../preload/index.js"),
+        sandbox: false,
         webSecurity: false,
+        devTools: is.dev ? true : false,
+        nodeIntegration: true,
+        nodeIntegrationInWorker: true,
       },
       show: false,
       backgroundColor: '#ffffff',
@@ -48,17 +64,8 @@ class WindowManager {
 
     // 创建窗口
     const window = new BrowserWindow(windowOptions);
-
     // 构建查询字符串
-    const queryString = Object.keys(query)
-      .map(key => `${key}=${encodeURIComponent(query[key])}`)
-      .join('&');
-
-    // 构建完整URL
-    const url = isDev
-      ? `http://localhost:3000/#${routePath}${queryString ? '?' + queryString : ''}`
-      : `file://${path.join(__dirname, '../renderer/index.html')}#${routePath}${queryString ? '?' + queryString : ''}`;
-
+ 
     // 加载页面
     window.loadURL(url);
 
@@ -73,7 +80,7 @@ class WindowManager {
     });
 
     // 开发环境下打开开发者工具
-    if (isDev) {
+    if (is.dev) {
       window.webContents.openDevTools();
     }
 

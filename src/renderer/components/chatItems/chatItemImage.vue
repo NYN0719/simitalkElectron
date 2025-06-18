@@ -31,7 +31,6 @@
         "
         ref="imageRef"
         :src="`file://${chatItem.localUrl}`"
-        :preview-src-list="multiSelect ? [] : [`file://${chatItem.localUrl}`]"
         class="content-img"
         fit="contain"
         :lazy="true"

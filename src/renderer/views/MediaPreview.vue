@@ -25,16 +25,25 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
 const mediaUrl = ref('');
 const mediaType = ref('');
+const route = useRoute();
 
+const initUrl = () => {
+  const url = route.query.url || '';
+  mediaUrl.value = `file://${decodeURIComponent(url)}`;
+  mediaType.value = route.query.type || 'image';
+}
+watch(()=>route.query, (newVal) => {
+  // console.log(111,newVal);
+  console.log(111,route.query);
+  initUrl();
+});
 onMounted(() => {
-  // 从 URL 参数中获取媒体信息
-  const urlParams = new URLSearchParams(window.location.search);
-  mediaUrl.value = decodeURIComponent(urlParams.get('url') || '');
-  mediaType.value = urlParams.get('type') || 'image';
+  initUrl();
 });
 </script>
 

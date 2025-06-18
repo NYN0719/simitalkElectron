@@ -2,7 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import Start from '@/views/start/start.vue'
 import Home from '@/views/home/home.vue'
 import Search from '@/views/searchWindow.vue';
-
+import MediaPreview from '@/views/MediaPreview.vue';
 const routes = [
 	{ path: '/', name: 'start', component: Start, exact: true },
 	{ path: '/home', name: 'home', component: Home, exact: true },
@@ -15,7 +15,8 @@ const routes = [
 	{
 		path: '/preview',
 		name: 'Preview',
-		component: () => import('../pages/MediaPreview.vue')
+		component: MediaPreview,
+		exact: true
 	}
 ]
 
