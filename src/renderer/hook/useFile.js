@@ -21,7 +21,6 @@ import { updateImageChat } from "@/common/utils/ipcRender/ipcRenderImg";
 const { ipcRenderer } = window.electron
 import { MESSAGE_TYPE } from "@/constants/index";
 import useI18nPath from "@/hook/useI18n";
-import eventBus from "@/common/utils/eventBus";
 const { getI18nPath } = useI18nPath('message.renderer.hook.useFile');
 export default function useFile() {
   // const { proxy } = getCurrentInstance();
@@ -58,10 +57,6 @@ export default function useFile() {
     // 限制一次最多处理的文件数量
     const maxFilesToProcess =
       filesToProcess.length > 9 ? 9 : filesToProcess.length;
-    
-    // 等待所有文件处理完成
-    const filePromises = [];
-    
     for (let i = 0; i < maxFilesToProcess; i++) {
       const currentFile = filesToProcess[i];
       const clientMessageId = messageIdGenerator();
@@ -116,10 +111,7 @@ export default function useFile() {
           },
         };
       }
-      
-      // 等待文件消息插入完成
       await insertChatSync(fileData);
-      
       if (fileData.messageType === MESSAGE_TYPE.VIDEO) {
         // 重置上传视频状态fileState =0 作用：上传视频时，先显示上传图标--------start
         fileData.messageBody.fileState = 0;
@@ -178,21 +170,11 @@ export default function useFile() {
           fileName: currentFile.name,
         });
       }
+      // 处理完所有文件后，重置状态
+      sendFileVisible.value = false;
+      fileMessage.value = "";
+      file.value = [];
     }
-    
-    // 等待一小段时间确保所有消息都已渲染到界面
-    await new Promise(resolve => setTimeout(resolve, 200));
-    
-    // 处理完所有文件后，重置状态并滚动到底部
-    sendFileVisible.value = false;
-    fileMessage.value = "";
-    file.value = [];
-    
-    // 强制滚动到底部，确保文件消息可见
-    await nextTick();
-    setTimeout(() => {
-      eventBus.emit('scrollToBottom');
-    }, 100);
   };
   // 处理图片文件的函数
   const processImageFile = async (currentFile, nowSession, clientMessageId) => {
