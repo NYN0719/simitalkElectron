@@ -171,6 +171,7 @@ function copyOrderNumber(val) {
 
       .sound-switch {
         margin-left: auto;
+        outline: none;
       }
     }
   }
