@@ -79,35 +79,35 @@ const tostClick = () => {
   align-items: flex-start;
   justify-content: center;
   cursor: pointer;
+  max-width: 220px;
+  min-width: 180px;
 
   .article-info {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    width: 100%;
 
     .article-preview {
-      min-width: 150px;
-      max-width: 200px;
+      min-width: 120px;
+      max-width: 160px;
       height: 48px;
-      /* 高度设置为2行的高度，具体数值根据行高调整 */
       font-size: 14px;
       line-height: 24px;
-      /* 行高 */
       overflow: hidden;
       text-overflow: ellipsis;
       display: -webkit-box;
       -webkit-line-clamp: 2;
-      /* 限制显示的行数为2行 */
       -webkit-box-orient: vertical;
       word-wrap: break-word;
-      /* 确保单词在达到指定宽度时换行 */
       white-space: normal;
-      /* 确保文本在达到指定宽度时换行 */
+      margin-right: 10px;
     }
 
     .article-img {
       width: 48px;
       height: 48px;
+      flex-shrink: 0;
     }
   }
 
