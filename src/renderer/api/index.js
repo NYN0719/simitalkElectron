@@ -9,11 +9,11 @@ import { getState } from "@/store";
 
 
 const notTokenUrl = {
-  userLoginByChainless: '/v1/user/loginByChainless',
-  userResetPassword: '/v1/user/resetPassword',
-  userRegisterByChainless: '/v1/user/registerByChainless',
-  userSendSmsCodeByChainless: '/v1/user/sendSmsCodeByChainless',
-  userRefreshToken: '/v1/user/refreshToken',
+  userLoginByChainless: '/v1/user/signIn',
+  userResetPassword: '/v1/user/retrievePassword',
+  userRegisterByChainless: '/v1/user/signUp',
+  userSendSmsCodeByChainless: '/v1/user/sendVerificationCode',
+  userRefreshToken: '/v1/user/getToken',
 }
 let isRefreshing = false
 let subscribers = []
@@ -34,8 +34,8 @@ initAxios()
 // 为刷新token和登录接口设置特殊的超时时间
 $axios.interceptors.request.use(config => {
   const specialTimeoutUrls = [
-    '/v1/user/refreshToken',
-    '/v1/user/loginByChainless'
+    '/v1/user/getToken',
+    '/v1/user/signIn'
   ]
   
   if (specialTimeoutUrls.some(url => config.url.includes(url))) {
@@ -173,6 +173,9 @@ async function resFetchParam(params, args) {
     params.url = params.url + queryString
     params.headers = header
   }
+  if(import.meta.env.VITE_APP_TYPE == 'global'){
+    params.url = (params.glbUrl || params.url)
+  }
   if (params.method === 'post') {
     handleParams()
   } else if (params.method === 'get') {
@@ -230,8 +233,12 @@ function uploadImge(file, onProgress) {
     const type = file.name.split('.').pop();
     const newFile = renameFile(file, `${new Date().getTime()}.${type}`);
     formData.append('file', newFile);
+    const resUrlInfo = fetchObj['uploadPrivateChatFile'];
+    if(import.meta.env.VITE_APP_TYPE === 'global'){
+      resUrlInfo.url = resUrlInfo.glbUrl;
+    }
     $axios({
-      ...fetchObj['uploadPrivateChatFile'],
+      ...resUrlInfo,
       data: formData,
       headers: header,
       timeout: 2 * 60 * 1000,

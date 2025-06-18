@@ -12,11 +12,10 @@ import {
   screen, session,
 } from "electron";
 const path = require("path");
-import packageJSON from '../../package.json'
 
 // ====== 开发/生产环境隔离设置 ======
 const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development"
-const appName = packageJSON.name
+const appName = import.meta.env.VITE_APP_NAME
 const appId = isDev ? `com.electron.${appName}.dev` : `com.electron.${appName}`;
 // 设置 userData 路径隔离
 if (isDev) {
@@ -53,6 +52,7 @@ import "./update";
 
 const avatarDownloader = new AvatarDownloader()
 export const messageStatusManager = new MessageStatusManager();
+const IconPath = import.meta.env.VITE_APP_TYPE == 'global'?path.join(__dirname, "../../resources/simitalk.png"):path.join(__dirname, "../../resources/icon.png")
 
 console.log("app start");
 
@@ -199,9 +199,7 @@ function updateUnreadCount(count, msgBelong = 1) {
             tray.setImage(nativeImage.createEmpty());
           } else {
             tray.setImage(
-              nativeImage.createFromPath(
-                path.join(__dirname, "../../resources/icon.png")
-              )
+              nativeImage.createFromPath(IconPath)
             );
           }
           isVisible = !isVisible;
@@ -218,9 +216,7 @@ function updateUnreadCount(count, msgBelong = 1) {
         flashInterval = null;
         if (tray) {
           tray.setImage(
-            nativeImage.createFromPath(
-              path.join(__dirname, "../../resources/icon.png")
-            )
+            nativeImage.createFromPath(IconPath)
           );
         }
       }
@@ -262,7 +258,7 @@ function createWindow() {
   mainWindow.on('resize', saveWindowState);
   mainWindow.on('move', saveWindowState);
 
-  mainWindow.setIcon(path.join(__dirname, "../../resources/icon.png"));
+  mainWindow.setIcon(IconPath);
   mainWindow.on("ready-to-show", () => {
     mainWindow.show();
   });
@@ -365,10 +361,18 @@ async function createTray() {
   let trayIconPath;
   if (process.platform === "darwin") {
     // macOS: 下载托盘图标
-    trayIconPath = path.join(__dirname, "../../resources/tray.png");
+    if(import.meta.env.VITE_APP_TYPE == 'global'){
+      trayIconPath = path.join(__dirname, "../../resources/simitalk_tray.png");
+    }else{
+      trayIconPath = path.join(__dirname, "../../resources/tray.png");
+    }
   } else {
     // Windows: 使用本地图标
-    trayIconPath = path.join(__dirname, "../../resources/icon.png");
+    if(import.meta.env.VITE_APP_TYPE == 'global'){
+      trayIconPath = path.join(__dirname, "../../resources/simitalk.png");
+    }else{
+      trayIconPath = path.join(__dirname, "../../resources/icon.png");
+    }
   }
   const icon = nativeImage
     .createFromPath(trayIconPath)
@@ -733,7 +737,7 @@ export function getSearchWindow(initData){
     autoHideMenuBar: true,
     frame: true,
     title: "搜索聊天记录",
-    icon:path.join(__dirname, "../../resources/icon.png"),
+    icon:IconPath,
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
       sandbox: false,

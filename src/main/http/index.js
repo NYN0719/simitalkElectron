@@ -60,8 +60,10 @@ async function resFetchParam(params, args) {
         params.url = params.url + queryString
         params.headers = header
     }
+    if(import.meta.env.VITE_APP_TYPE == 'global'){
+        params.url = (params.glbUrl || params.url)
+    }
     if (params.method === 'post') {
-        // console.log('post', params)
         handleParams()
     } else if (params.method === 'get') {
         appendParamsToUrl()

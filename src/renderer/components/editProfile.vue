@@ -434,6 +434,9 @@ onMounted(async() => {
   const ip = await getState('apiIp') || import.meta.env.VITE_API_URL
   baseUrl.value = ip
   uploadUrl.value = `${baseUrl.value}/v1/user/uploadUserHead`;
+  if(import.meta.env.VITE_APP_TYPE === 'global'){
+    uploadUrl.value = `${baseUrl.value}/v1/user/transmitUserHead`;
+  }
 })
 </script>
 

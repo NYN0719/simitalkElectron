@@ -6,7 +6,7 @@ import https from 'https'
 import { md5 } from 'js-md5'
 import CryptoJS from 'crypto-js'
 import { store } from './ele-store'
-import { MESSAGETYPE } from './constant'
+import { MESSAGETYPE, OBJECTTYPE } from './constant'
 import { getGroupUserByGroupIdAndUserIdFromTable } from './SQLite/groupUserManager'
 import { getI18nMainPath } from './utils/i18n'
 
@@ -267,7 +267,7 @@ function openFile(event, filePath) {
 
 async function resolveName(item, session) {
   const userInfo = store.get(`state.userInfo`);
-  
+
   if (item.senderID == userInfo.id) {
     return getI18nMainPath('utils.usRemoveMsg');
   } else if (session.thirdType === 0) {
@@ -316,7 +316,15 @@ async function getSessionContent(item, session) {
     case 18:
       return getI18nMainPath('utils.breakCall')
     case 14:
-      return getI18nMainPath('utils.voiceCall')
+      try{
+        const msgContent = JSON.parse(item.msgContent)
+        if(msgContent.outGroupMessage){
+          return getI18nMainPath('utils.kickout')
+        }
+        return getI18nMainPath('utils.voiceCall')
+      }catch(e){
+        return getI18nMainPath('utils.voiceCall')
+      }
     case MESSAGETYPE.CHANGEDBAN:
       return getI18nMainPath('utils.changePermissions')
     case MESSAGETYPE.GROUPAVATAR:

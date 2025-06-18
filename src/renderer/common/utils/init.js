@@ -14,7 +14,10 @@ async function init(id) {
     const initPromises = [
       new Promise((resolve) => {
         ipcRenderer.send('initDB', id)
-        ipcRenderer.send('initSensitiveWords')
+        if(import.meta.env.VITE_APP_TYPE !== "global"){
+          ipcRenderer.send('initSensitiveWords')
+        }
+        
         //上报用户配置,延迟200ms上报,等待数据库初始化完成
         setTimeout(() => {
           ipcRenderer.send("reportSessionSetting");
