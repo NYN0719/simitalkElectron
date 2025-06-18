@@ -12,7 +12,7 @@ import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import { insertChatSync, updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import { useChatStore } from "@/store/pinia";
 import { messageIdGenerator } from "@/common/utils/encrypt";
-import { formatBytes, isVideoFile, isImgFile } from "@/common/utils";
+import { formatBytes, isVideoFile, isImgFile,delay } from "@/common/utils";
 import { ElMessage } from "element-plus";
 const { saveImageByBase64 } = window.api;
 import base64ToFile from "@/common/utils/base64ToFile";
@@ -58,10 +58,10 @@ export default function useFile() {
     // 限制一次最多处理的文件数量
     const maxFilesToProcess =
       filesToProcess.length > 9 ? 9 : filesToProcess.length;
-    
+
     // 等待所有文件处理完成
     const filePromises = [];
-    
+
     for (let i = 0; i < maxFilesToProcess; i++) {
       const currentFile = filesToProcess[i];
       const clientMessageId = messageIdGenerator();
@@ -116,10 +116,11 @@ export default function useFile() {
           },
         };
       }
-      
+      await delay(100);
+
       // 等待文件消息插入完成
       await insertChatSync(fileData);
-      
+
       if (fileData.messageType === MESSAGE_TYPE.VIDEO) {
         // 重置上传视频状态fileState =0 作用：上传视频时，先显示上传图标--------start
         fileData.messageBody.fileState = 0;
@@ -169,6 +170,7 @@ export default function useFile() {
       } else if (fileData.messageType === MESSAGE_TYPE.IMAGE) {
         processImageFile(currentFile, nowSession.value, clientMessageId);
       } else {
+        await delay(100);
         window.api.startUploadFile({
           clientMsgID: clientMessageId,
           thirdID: nowSession.value.thirdID,
@@ -179,15 +181,15 @@ export default function useFile() {
         });
       }
     }
-    
+
     // 等待一小段时间确保所有消息都已渲染到界面
     await new Promise(resolve => setTimeout(resolve, 200));
-    
+
     // 处理完所有文件后，重置状态并滚动到底部
     sendFileVisible.value = false;
     fileMessage.value = "";
     file.value = [];
-    
+
     // 强制滚动到底部，确保文件消息可见
     await nextTick();
     setTimeout(() => {

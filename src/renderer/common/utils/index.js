@@ -370,6 +370,14 @@ function isMsgCanSelect(chatItem) {
   }
   return false;
 }
+
+export function delay(time){
+  return new Promise((resolve,reject)=>{
+    setTimeout(() => {
+      resolve();
+    }, time);
+  })
+}
 export {
   generateSignature,
   debounce,
