@@ -75,7 +75,7 @@ export async function checkApi() {
 
 export async function checkSocket() {
   // 设置默认Socket地址
-  const socketIpValue = "wss://imsk1.simitalk.com";
+  const socketIpValue = import.meta.env.VITE_SOCKET_URL;
   setState(socketIpValue, "socketIp");
   setState(false, "isSocketCheck");
   if (import.meta.env.VITE_ENVIRMENT_NAME === "development") {

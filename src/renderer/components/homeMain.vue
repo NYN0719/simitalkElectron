@@ -115,85 +115,97 @@ const groupLog = ref([]); // 群名称下的公告展示
 const groupDetail = ref({
   groupType: true,
 }); //群详情判断当前的群是否存在
+
+// 添加防抖标志
+let sessionGGTimeout = null;
+
 const sessionGG = async (nowSession) => {
-  if (!online.value) {
-    groupDetail.value.groupType = true;
-    chatHistoryloading.value = false;
-    return;
+  // 清除之前的定时器
+  if (sessionGGTimeout) {
+    clearTimeout(sessionGGTimeout);
   }
-  // chatHistoryloading.value = true; // 判断当前的loading加载
-  if (nowSession.thirdType == 1) {
-    groupDetail.value.groupType = true;
-    const userInfo = await getUserInfo();
-    const reData = {
-      userId: userInfo.id,
-      groupId: nowSession.thirdID,
-    };
-    try {
-      // 获取群详情
-      const groupInfo = await useAsyncData("simpleGroupInfo", reData);
-      // const groupInfo = await useAsyncData("groupGroupInfo", reData);
-      // 非200 不在群
-      if (groupInfo.resultCode == 200) {
-        // const getGroupNotice = await useAsyncData("getGroupNotice", reData);
-        // groupLog.value = getGroupNotice.content?.data;
-        // // 获取群公告列表
-        // groupDetail.value = groupInfo.content.groupInfo;
-        // groupDetail.value.groupType = true;
-        // 获取群公告列表
-        groupDetail.value = groupInfo.content.groupInfo;
+  
+  // 设置防抖延迟
+  sessionGGTimeout = setTimeout(async () => {
+    if (!online.value) {
+      groupDetail.value.groupType = true;
+      chatHistoryloading.value = false;
+      return;
+    }
+    // chatHistoryloading.value = true; // 判断当前的loading加载
+    if (nowSession.thirdType == 1) {
+      groupDetail.value.groupType = true;
+      const userInfo = await getUserInfo();
+      const reData = {
+        userId: userInfo.id,
+        groupId: nowSession.thirdID,
+      };
+      try {
+        // 获取群详情
+        const groupInfo = await useAsyncData("simpleGroupInfo", reData);
+        // const groupInfo = await useAsyncData("groupGroupInfo", reData);
+        // 非200 不在群
+        if (groupInfo.resultCode == 200) {
+          // const getGroupNotice = await useAsyncData("getGroupNotice", reData);
+          // groupLog.value = getGroupNotice.content?.data;
+          // // 获取群公告列表
+          // groupDetail.value = groupInfo.content.groupInfo;
+          // groupDetail.value.groupType = true;
+          // 获取群公告列表
+          groupDetail.value = groupInfo.content.groupInfo;
+          groupDetail.value.groupType = true;
+          useAsyncData("getGroupNotice", reData)
+            .then((getGroupNotice) => {
+              groupLog.value = getGroupNotice.content?.data;
+            })
+            .catch((error) => {
+              console.error("sessionGG getGroupNotice error", error);
+            });
+        } else {
+          groupDetail.value.groupType = false;
+          groupLog.value = [];
+        }
+      } catch {
         groupDetail.value.groupType = true;
-        useAsyncData("getGroupNotice", reData)
-          .then((getGroupNotice) => {
-            groupLog.value = getGroupNotice.content?.data;
+      }
+    } else {
+      const thirdID = nowSession.thirdID;
+      groupDetail.value.groupType = true;
+      if (!thirdID) return;
+      // 实时更新好友信息
+      useAsyncData("userUserInfo", {
+        userId: thirdID,
+      }).then((userUserInfo) => {
+        //更新本地 store
+        getState("fiendList")
+          .then((friendList) => {
+            const fiendInfo =
+              friendList
+                .flatMap((fiend) => fiend.data)
+                .find((item) => item.userId === thirdID) || null;
+            if (!fiendInfo) return;
+            if (
+              fiendInfo.userNick !== userUserInfo.content.data?.userNick ||
+              fiendInfo.userHeadUrl !== userUserInfo.content.data?.userHeadUrl ||
+              fiendInfo.userNick == fiendInfo.markName
+            ) {
+              if (fiendInfo.markName === fiendInfo.userNick) {
+                fiendInfo.markName = "";
+              }
+              fiendInfo.userNick = userUserInfo.content.data?.userNick;
+              fiendInfo.userHeadUrl = userUserInfo.content.data?.userHeadUrl;
+              nowSession.sessionPic = userUserInfo.content.data?.userHeadUrl;
+              nowSession.sessionName = fiendInfo.markName || fiendInfo.userNick;
+              updateSessionobj(nowSession);
+              setState(friendList, "fiendList");
+            }
           })
           .catch((error) => {
-            console.error("sessionGG getGroupNotice error", error);
+            console.error("Error fetching user info:", error);
           });
-      } else {
-        groupDetail.value.groupType = false;
-        groupLog.value = [];
-      }
-    } catch {
-      groupDetail.value.groupType = true;
+      });
     }
-  } else {
-    const thirdID = nowSession.thirdID;
-    groupDetail.value.groupType = true;
-    if (!thirdID) return;
-    // 实时更新好友信息
-    useAsyncData("userUserInfo", {
-      userId: thirdID,
-    }).then((userUserInfo) => {
-      //更新本地 store
-      getState("fiendList")
-        .then((friendList) => {
-          const fiendInfo =
-            friendList
-              .flatMap((fiend) => fiend.data)
-              .find((item) => item.userId === thirdID) || null;
-          if (!fiendInfo) return;
-          if (
-            fiendInfo.userNick !== userUserInfo.content.data?.userNick ||
-            fiendInfo.userHeadUrl !== userUserInfo.content.data?.userHeadUrl ||
-            fiendInfo.userNick == fiendInfo.markName
-          ) {
-            if (fiendInfo.markName === fiendInfo.userNick) {
-              fiendInfo.markName = "";
-            }
-            fiendInfo.userNick = userUserInfo.content.data?.userNick;
-            fiendInfo.userHeadUrl = userUserInfo.content.data?.userHeadUrl;
-            nowSession.sessionPic = userUserInfo.content.data?.userHeadUrl;
-            nowSession.sessionName = fiendInfo.markName || fiendInfo.userNick;
-            updateSessionobj(nowSession);
-            setState(friendList, "fiendList");
-          }
-        })
-        .catch((error) => {
-          console.error("Error fetching user info:", error);
-        });
-    });
-  }
+  }, 500);
 };
 const chatWarningRef = ref(null);
 const submitCreateChartSuccess = (nowSession) => {
