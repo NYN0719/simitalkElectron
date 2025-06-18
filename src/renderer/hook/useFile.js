@@ -12,7 +12,7 @@ import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import { insertChatSync, updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import { useChatStore } from "@/store/pinia";
 import { messageIdGenerator } from "@/common/utils/encrypt";
-import { formatBytes, isVideoFile, isImgFile } from "@/common/utils";
+import { formatBytes, isVideoFile, isImgFile,delay } from "@/common/utils";
 import { ElMessage } from "element-plus";
 const { saveImageByBase64 } = window.api;
 import base64ToFile from "@/common/utils/base64ToFile";
@@ -109,6 +109,7 @@ export default function useFile() {
           },
         };
       }
+      await delay(100);
       await insertChatSync(fileData);
       if (fileData.messageType === MESSAGE_TYPE.VIDEO) {
         // 重置上传视频状态fileState =0 作用：上传视频时，先显示上传图标--------start
@@ -159,6 +160,7 @@ export default function useFile() {
       } else if (fileData.messageType === MESSAGE_TYPE.IMAGE) {
         processImageFile(currentFile, nowSession.value, clientMessageId);
       } else {
+        await delay(100);
         window.api.startUploadFile({
           clientMsgID: clientMessageId,
           thirdID: nowSession.value.thirdID,

@@ -317,7 +317,6 @@ async function getSessionContent(item, session) {
     case 18:
       return '[语音挂断]'
     case 14:
-      console.log(111,item);
       try{
         const msgContent = JSON.parse(item.msgContent)
         if(msgContent.outGroupMessage){
