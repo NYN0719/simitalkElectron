@@ -76,7 +76,7 @@ async function sendQuoteMessage(data) {
         ...localSession[0],
         thirdID: data.targetID,
         thirdType: data.chartType,
-        sessionContent: getI18nMainPath('sendQuoteMessage.quoteMsg'),
+        sessionContent: getI18nMainPath('sendMessage.sendQuoteMessage.quoteMsg'),
         sessionTime: new Date().getTime(),
         unreadNum: 0,
         show: 0,
