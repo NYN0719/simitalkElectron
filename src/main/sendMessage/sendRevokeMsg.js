@@ -21,7 +21,7 @@ async function sendRevokeMsg(data) {
     }
     await updateChatToTable(targetId, updateData)
     //入库成功 渲染页面
-    updateDataChat({ thirdID: targetId, ...updateData, qutamsg: '该消息已被撤回', })
+    updateDataChat({ thirdID: targetId, ...updateData, qutamsg: getI18nMainPath('sendMessage.sendRevokeMsg.recallMsg'), })
 
     sessionItem = {
       messageType: data.messageType,
@@ -46,7 +46,7 @@ async function sendRevokeMsg(data) {
       updateData.msgState = 4
     }
     await updateGroupChatToTable(targetId, updateData)
-    updateDataChat({ thirdID: targetId, ...updateData, qutamsg: getI18nMainPath('sendRevokeMsg.recoverMsg') })
+    updateDataChat({ thirdID: targetId, ...updateData, qutamsg: getI18nMainPath('sendMessage.sendRevokeMsg.recoverMsg') })
     sessionItem = {
       messageType: data.messageType,
       chartType: 1,
