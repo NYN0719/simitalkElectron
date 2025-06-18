@@ -172,30 +172,10 @@ const OBJECTTYPE = {
   SESSION_SETTING_SINGLE:602,
 }
 const API_IP_LIST = [
-  "https://imapi2.simitalk.com",
-  "https://imapi1.simitalk.com",
-  "https://imapi3.simitalk.com",
-  "https://imapi4.simitalk.com",
-  "https://imapi.simitalk.com",
-  "https://imapiga.clchatzts.top",
-  "https://imapiga1.clchatzts.top",
-  "https://imapiga2.clchatzts.top",
-  "https://imapiga3.clchatzts.top",
-  "https://imapiga4.clchatzts.top",
-  "https://imapiga5.clchatzts.top",
+  "https://ga-api.simitalk.top",
 ];
 const SOCKET_IP_LIST = [
-  "https://imsk.simitalk.com",
-  "https://imsk1.simitalk.com",
-  "https://imsk2.simitalk.com",
-  "https://imsk3.simitalk.com",
-  "https://imsk4.simitalk.com",
-  "https://imskga.clchatzts.top",
-  "https://imskga1.clchatzts.top",
-  "https://imskga2.clchatzts.top",
-  "https://imskga3.clchatzts.top",
-  "https://imskga4.clchatzts.top",
-  "https://imskga5.clchatzts.top",
+  "https://ga-sk.simitalk.top",
 ];
 
 

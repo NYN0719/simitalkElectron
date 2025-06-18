@@ -294,10 +294,16 @@ const updateChatItemSelected = (item) => {
 
 function getAddGroupMsg(){
   const data = JSON.parse(props.chatItem.msgContent);
-  if(chatStore.userInfo.id === data.joinGroupMessage.inviteUser.userId){
+  const inviteUser = data.inviteUser || data.joinGroupMessage.inviteUser;
+  const beInviteUser = data.beInviteUser || data.joinGroupMessage.beInviteUser;
+
+  if(chatStore.userInfo.id === inviteUser?.userId){
     return `${getI18nPath('youInvite')}"${data.joinGroupMessage.beInviteUser.map(item=>item.userGroupNick)}"${getI18nPath('joinGroup')}`
   }
-  return `"${data.joinGroupMessage.inviteUser.userGroupNick}"${getI18nPath('invite')}"${data.joinGroupMessage.beInviteUser.map(item=>item.userGroupNick)}"${getI18nPath('joinGroup')}`
+  if(!inviteUser||!inviteUser.userGroupNick){
+    return `"${beInviteUser.map(item=>item.userGroupNick)}" ${getI18nPath('joinGroup')}`
+  }
+  return `"${inviteUser.userGroupNick}"${getI18nPath('invite')}"${beInviteUser.map(item=>item.userGroupNick)}"${getI18nPath('joinGroup')}`
 }
 
 function getExitGroupMsg(){
