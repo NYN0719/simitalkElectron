@@ -801,7 +801,7 @@ const handleQuoteFileClick = async(item) => {
             msgContent: JSON.stringify(msgContentObj),
           });
         }
-        ElMessage.error('文件不存在，请重新下载');
+        ElMessage.error(getI18nPath('noFileTips'));
         // 定位到原消息
         return;
       }
@@ -810,7 +810,7 @@ const handleQuoteFileClick = async(item) => {
       window.electron.ipcRenderer.send("open-file", item.localUrl);
     } catch (error) {
       console.error("打开文件失败:", error);
-      ElMessage.error(error.message || "打开文件失败");
+      ElMessage.error(error.message || getI18nPath('openFileFail'));
     }
   }
 };
