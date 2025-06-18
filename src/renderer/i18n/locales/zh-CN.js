@@ -521,6 +521,8 @@ export default {
           msgNoRemind: "消息免打扰",
           deleteSession: "删除会话",
           cleanMsgHistory: "清空聊天记录",
+          exitGroup:'退出群组',
+          dismissGroup:'解散群组',
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",
