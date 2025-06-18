@@ -494,7 +494,7 @@ const sendContent = async (nowSession) => {
       return false;
     }
 
-    if (quoteObj.value.clientMsgID) {
+    if (quoteObj.value.clientMsgID && quoteObj.value.msgState!=4 && quoteObj.value.msgType!=9) {
       // 发送引用消息
       await sendQuoteMessage(
         nowSession,
@@ -1112,7 +1112,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
             >{{ getI18nPath('send') }}</el-button
           >
         </div>
-        <div class="quoteClass" v-if="quoteObj.clientMsgID && quoteObj.msgState!=4">
+        <div class="quoteClass" v-if="quoteObj.clientMsgID && quoteObj.msgState!=4 && quoteObj.msgType!=9">
           <div class="quoteClassName"></div>
           <div class="quoteClassMsg">
             <div class="quoteClassMsg-text" v-if="quoteObj.msgType == 0">
