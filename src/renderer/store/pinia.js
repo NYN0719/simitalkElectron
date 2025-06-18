@@ -233,10 +233,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
         ).sort((a, b) => a.msgTime - b.msgTime);
       }
       if (isSelf) {
-        // 自己发送的消息总是滚动到底部
-        setTimeout(() => {
-          eventBus.emit("scrollToBottom");
-        }, 50);
+        // eventBus.emit("scrollToBottom");
         // 当用户在群聊中发送消息时，清除该群的@提醒状态
         // if (sessionCallIds.value.has(thirdID)) {
         //   sessionCallIds.value.delete(thirdID);
