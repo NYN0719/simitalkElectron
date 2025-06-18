@@ -8,12 +8,18 @@ import router from '@/router'
 import { getState } from "@/store";
 
 
-const notTokenUrl = {
+const notTokenUrl = import.meta.env.VITE_APP_TYPE === 'global' ? {
   userLoginByChainless: '/v1/user/signIn',
   userResetPassword: '/v1/user/retrievePassword',
   userRegisterByChainless: '/v1/user/signUp',
   userSendSmsCodeByChainless: '/v1/user/sendVerificationCode',
   userRefreshToken: '/v1/user/getToken',
+} : {
+  userLoginByChainless: '/v1/user/loginByChainless',
+  userResetPassword: '/v1/user/resetPassword',
+  userRegisterByChainless: '/v1/user/registerByChainless',
+  userSendSmsCodeByChainless: '/v1/user/sendSmsCodeByChainless',
+  userRefreshToken: '/v1/user/refreshToken',
 }
 let isRefreshing = false
 let subscribers = []
@@ -33,9 +39,13 @@ initAxios()
 
 // 为刷新token和登录接口设置特殊的超时时间
 $axios.interceptors.request.use(config => {
-  const specialTimeoutUrls = [
+ 
+  const specialTimeoutUrls =  import.meta.env.VITE_APP_TYPE === 'global' ? [
     '/v1/user/getToken',
     '/v1/user/signIn'
+  ]:[
+    '/v1/user/refreshToken',
+    '/v1/user/loginByChainless'
   ]
   
   if (specialTimeoutUrls.some(url => config.url.includes(url))) {
