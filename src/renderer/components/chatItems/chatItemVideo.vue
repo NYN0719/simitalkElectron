@@ -256,7 +256,6 @@ const continueFile = async (isUpload, num) => {
 };
 // 预览图片、视频
 const prviewChat = async (chatItem) => {
-  chatStore.chatPrviewObj = {};
   // 检查视频文件是否存在
   const data = await window.api.checkFileExists(chatItem.localUrl);
   if (!data.exists) {
@@ -280,8 +279,12 @@ const prviewChat = async (chatItem) => {
     });
     return;
   }
-
-  chatStore.setPrivewChat(chatItem);
+  
+  // 使用新窗口预览视频
+  window.electron.ipcRenderer.send('open-media-preview', {
+    url: chatItem.localUrl,
+    type: 'video'
+  });
 };
 // 监听 chatItem.videoImageLocalUrl 的变化
 watch(

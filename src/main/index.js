@@ -50,6 +50,9 @@ let flashInterval = null; // 用于Windows托盘图标闪烁
 let unreadCount = 0; // 未读消息计数
 import "./update";
 
+// 引入预览窗口处理模块
+import './ipcMain/ipcMainPreview';
+
 const avatarDownloader = new AvatarDownloader()
 export const messageStatusManager = new MessageStatusManager();
 const IconPath = import.meta.env.VITE_APP_TYPE == 'global'?path.join(__dirname, "../../resources/simitalk.png"):path.join(__dirname, "../../resources/icon.png")

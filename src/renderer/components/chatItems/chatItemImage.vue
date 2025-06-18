@@ -97,11 +97,13 @@ const handleImageError = async (params) => {
 };
 const imageRef = ref(null)
 const handleImageClick = () => {
-  console.log('handleImageClick')
-  if(props.chatItem.localUrl){
-    imageRef.value?.showPreview()
-  } 
-} 
+  if (props.chatItem.localUrl && !props.multiSelect) {
+    window.electron.ipcRenderer.send('open-media-preview', {
+      url: props.chatItem.localUrl,
+      type: 'image'
+    });
+  }
+};
 watch(()=>props.chatItem.isSelected, (val) => {
   if (val) {
     handleImageError('selected');

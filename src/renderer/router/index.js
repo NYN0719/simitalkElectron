@@ -11,6 +11,12 @@ const routes = [
 	// { path: '', redirect: 'login' },
 	// 未匹配，则跳转至404页面
 	{ path: '/:pathMatch(.*)', redirect: 'start' },
+	// 添加预览页面路由
+	{
+		path: '/preview',
+		name: 'Preview',
+		component: () => import('../pages/MediaPreview.vue')
+	}
 ]
 
 const router = createRouter({
