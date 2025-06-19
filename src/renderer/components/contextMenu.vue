@@ -386,7 +386,7 @@ const saveFile = async () => {
 
   // 检查文件状态
   if ((msgType === 5 || msgType === 13) && fileState !== 1) {
-    createMessage(getI18nPath('saveFile'))
+    createMessage(getI18nPath('downloadSaveTips'))
     // $message.error("请下载后在另存");
     hideMenu();
     ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
