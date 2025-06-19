@@ -98,8 +98,10 @@ const imageRef = ref(null)
 const handleImageClick = () => {
   if (props.chatItem.localUrl && !props.multiSelect) {
     window.electron.ipcRenderer.send('open-media-preview', {
+      msgClientID: props.chatItem.clientMsgID,
       url: props.chatItem.localUrl,
-      type: 'image'
+      type: 'image',
+      nowSession: JSON.parse(JSON.stringify(props.nowSession))
     });
   }
 };

@@ -43,15 +43,14 @@ import { checkApi, checkSocket } from "./network-check";
 import reportSessionSetting from "./reportSessionSetting";
 import AvatarDownloader from "./utils/avatarDownloader";
 import MessageStatusManager from "./utils/messageStatusManager";
+import './ipcMain/ipcMainPreview';
+import { registerMediaHandlers } from './mediaManager';
 let myWindow = null;
 let searchWindow = null;
 let tray = null;
 let flashInterval = null; // 用于Windows托盘图标闪烁
 let unreadCount = 0; // 未读消息计数
 import "./update";
-
-// 引入预览窗口处理模块
-import './ipcMain/ipcMainPreview';
 
 const avatarDownloader = new AvatarDownloader()
 export const messageStatusManager = new MessageStatusManager();
@@ -488,6 +487,7 @@ if (!gotTheLock) {
 
     myWindow = createWindow();
     createTray();
+    registerMediaHandlers(); // 注册媒体处理函数
     console.log("开始执行API和Socket检查");
     checkApi();
     checkSocket();

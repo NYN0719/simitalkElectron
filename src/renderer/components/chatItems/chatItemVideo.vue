@@ -285,8 +285,10 @@ const prviewChat = async (chatItem) => {
   
   // 使用新窗口预览视频
   window.electron.ipcRenderer.send('open-media-preview', {
+    msgClientID: chatItem.clientMsgID,
     url: chatItem.localUrl,
-    type: 'video'
+    type: 'video',
+    nowSession: JSON.parse(JSON.stringify(props.nowSession))
   });
 };
 // 监听 chatItem.videoImageLocalUrl 的变化

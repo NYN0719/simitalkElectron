@@ -3,19 +3,19 @@ import windowManager from '../utils/windowManager';
 const previewWindowOptions = {
   width: 1000,
   height: 800,
-  minWidth: 400,
-  minHeight: 300,
-  backgroundColor: '#000000',
+  minWidth: 800,
+  minHeight: 600,
+  backgroundColor: '#ffffff',
   frame: true,
 };
 // 监听预览请求
-ipcMain.on('open-media-preview', (event, { url, type }) => {
-  console.log('open-media-preview', url, type);
+ipcMain.on('open-media-preview', (event, { url, type, msgClientID ,nowSession}) => {
+  const tableName = nowSession.thirdType === 0 ? `friend_msg_${nowSession.thirdID}` : `groupChatTable_${nowSession.thirdID}`;
   // 使用窗口管理器创建预览窗口
   windowManager.createWindow(
     'media-preview', // 窗口唯一标识名
     previewWindowOptions,
     'preview', // 路由路径
-    { url, type } // URL查询参数
+    { url, type, tableName, msgClientID } // URL查询参数
   );
 }); 

@@ -34,7 +34,8 @@ class WindowManager {
       if (!existingWindow.isDestroyed()) {
         // 重置窗口大小
         existingWindow.setSize(options.width, options.height);
-        existingWindow.loadURL(url);
+        // 设置新的url
+        existingWindow.webContents.send('update-window-url', queryString);
         existingWindow.center();
         existingWindow.focus();
 
@@ -81,12 +82,13 @@ class WindowManager {
     // 窗口关闭时从Map中移除
     window.on('closed', () => {
       this.windows.delete(name);
+      this.closeWindow(name);
     });
 
     // 开发环境下打开开发者工具
-    // if (is.dev) {
-    //   window.webContents.openDevTools();
-    // }
+    if (is.dev) {
+      window.webContents.openDevTools();
+    }
 
     // 存储窗口实例
     this.windows.set(name, window);

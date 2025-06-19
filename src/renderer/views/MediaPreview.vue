@@ -1,92 +1,712 @@
 <template>
-  <div class="media-preview">
-    <!-- 图片预览 -->
-    <div v-if="mediaType === 'image'" class="image-preview">
-      <el-image
-        :src="mediaUrl"
-        :preview-src-list="[mediaUrl]"
-        fit="contain"
-        :initial-index="0"
-        class="preview-image"
-      />
+  <div class="media-preview" @mousemove="showNavigation = true" @mouseleave="showNavigation = false">
+    <!-- 顶部工具栏 -->
+    <div class="toolbar">
+      <template v-if="mediaType === 'image'">
+        <el-icon @click="zoomOut"><ZoomOut /></el-icon>
+        <el-icon @click="zoomIn"><ZoomIn /></el-icon>
+        <el-icon @click="rotateLeft"><RefreshLeft /></el-icon>
+        <el-icon @click="rotateRight"><RefreshRight /></el-icon>
+      </template>
+      <el-icon @click="saveMedia"><Download /></el-icon>
     </div>
-    <!-- 视频预览 -->
-    <div v-else-if="mediaType === 'video'" class="video-preview">
-      <video
+
+    <div class="media-container" v-if="readyShow">
+      <!-- 图片预览 -->
+      <img
+        v-if="mediaType === 'image'"
         :src="mediaUrl"
-        controls
-        autoplay
-        class="preview-video"
-      >
-        <source :src="mediaUrl" type="video/mp4" />
-      </video>
+        class="preview-media preview-image"
+        @error="onImageError"
+        :style="imageStyle"
+      />
+      <!-- 视频预览 -->
+      <div v-else-if="mediaType === 'video'" class="video-container">
+        <video
+          ref="videoRef"
+          class="video-js vjs-big-play-centered preview-media vjs-wechat-skin"
+        ></video>
+      </div>
+
+      <!-- 导航按钮 -->
+      <div class="navigation-buttons" v-show="showNavigation && currentMediaList.length > 1">
+        <div 
+          class="nav-btn prev" 
+          @click="prevMedia"
+          :class="{ 'disabled': currentIndex === 0 }"
+        >
+          <el-icon><ArrowLeftBold /></el-icon>
+        </div>
+        <div 
+          class="nav-btn next" 
+          @click="nextMedia"
+          :class="{ 'disabled': currentIndex === currentMediaList.length - 1 }"
+        >
+          <el-icon><ArrowRightBold /></el-icon>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted, watch, onBeforeUnmount,nextTick,computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { useEventListener } from '@vueuse/core';
+import { ElMessage } from 'element-plus';
+import { ArrowLeftBold, ArrowRightBold, ZoomIn, ZoomOut, RefreshLeft, RefreshRight, Download, Close } from '@element-plus/icons-vue';
+import { createMessage } from "@/common/plugins/globalMessage";
+import videojs from 'video.js';
+import 'video.js/dist/video-js.css';
 
+const ipcRenderer = window.electron.ipcRenderer;
 const mediaUrl = ref('');
 const mediaType = ref('');
 const route = useRoute();
+const videoRef = ref(null);
+const readyShow = ref(true);
 
-const initUrl = () => {
-  const url = route.query.url || '';
+// 媒体列表相关
+const currentMediaList = ref([]);
+const currentIndex = ref(0);
+// 图片样式控制
+const imageStyle = ref({
+  transform: 'scale(1) rotate(0deg)',
+});
+const scale = ref(1);
+const rotation = ref(0);
+
+// 控制导航按钮显示
+const showNavigation = ref(false);
+
+let player = null;
+let resizeListener = null;
+
+// 初始化URL和获取媒体列表
+const initUrl = async (url,type,tableName) => {
   mediaUrl.value = `file://${decodeURIComponent(url)}`;
-  mediaType.value = route.query.type || 'image';
+  mediaType.value = type || 'image';
+  
+  // 重置图片样式
+  scale.value = 1;
+  rotation.value = 0;
+  updateImageStyle();
+  
+  // 从主进程获取媒体列表
+  const result = await ipcRenderer.invoke('get-media-list', { tableName });
+  console.log('获取媒体列表',result.length);
+  if (result && result.length > 0) {
+    currentMediaList.value = result.map(item => ({
+      ...item,
+      src: `file://${decodeURIComponent(item.localUrl)}`,
+      type: item.type
+    }));
+    
+    // 找到当前媒体在列表中的索引
+    currentIndex.value = currentMediaList.value.findIndex(
+      item => item.src === mediaUrl.value
+    );
+  }
+};
+const currentMedia = computed(() => {
+  return currentMediaList.value[currentIndex.value];
+});
+
+
+// 更新图片样式
+const updateImageStyle = () => {
+  imageStyle.value = {
+    transform: `scale(${scale.value}) rotate(${rotation.value}deg)`,
+  };
+};
+
+// 图片操作
+const zoomIn = () => {
+  scale.value = Math.min(scale.value + 0.2, 3);
+  updateImageStyle();
+};
+
+const zoomOut = () => {
+  scale.value = Math.max(scale.value - 0.2, 0.2);
+  updateImageStyle();
+};
+
+const rotateLeft = () => {
+  rotation.value = (rotation.value - 90) % 360;
+  updateImageStyle();
+};
+
+const rotateRight = () => {
+  rotation.value = (rotation.value + 90) % 360;
+  updateImageStyle();
+};
+
+// 媒体导航
+const prevMedia = () => {
+  if (currentIndex.value === 0) {
+      createMessage('已经是第一个了');
+      return;
+    }
+  if (currentIndex.value > 0) {  
+    currentIndex.value--;
+    console.log('prevMedia',currentIndex.value);
+    updateCurrentMedia();
+  }
+};
+
+const nextMedia = () => {
+  if (currentIndex.value === currentMediaList.value.length - 1) {
+      createMessage('已经是最后一个了');
+      return;
+    }
+  if (currentIndex.value < currentMediaList.value.length - 1) {
+    currentIndex.value++;
+    console.log('nextMedia',currentIndex.value);
+    updateCurrentMedia();
+  }
+};
+
+const updateCurrentMedia = async () => {
+  // 这部分作用是防止视频播放器初始化失败 所以需要等待dom更新
+  readyShow.value = false;
+  await nextTick();
+  readyShow.value = true;
+
+  const current = currentMediaList.value[currentIndex.value];
+  mediaUrl.value = current.src;
+  mediaType.value = current.type;
+  
+  // 重置图片样式
+  if (mediaType.value === 'image') {
+    scale.value = 1;
+    rotation.value = 0;
+    updateImageStyle();
+  } else if (mediaType.value === 'video') {
+    nextTick(() => {
+      initVideoPlayer();
+    });
+  }
+};
+
+// 错误处理
+const onImageError = (e) => {
+  console.error('Image load error:', e);
+  ElMessage.error('图片加载失败');
+};
+
+const onVideoError = (e) => {
+  console.error('Video load error:', e);
+  ElMessage.error('视频加载失败');
+};
+
+// 保存媒体
+const saveMedia = async () => {
+const handleSaveFileResponse = async (event, response) => {
+  if (response.success) {
+      createMessage('保存成功');
+    } else {
+      createMessage(response.error);
+    }
+  ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
 }
-watch(()=>route.query, (newVal) => {
-  initUrl();
+  ipcRenderer.on("save-file-response",handleSaveFileResponse);
+
+  let fileName = await window.api.getFileBaseName(mediaUrl.value);
+  const localUrl = currentMedia.value.localUrl;
+  ipcRenderer.send(
+    "save-file",
+    localUrl,
+    fileName
+  );
+};
+
+const onClose = () => {
+  window.close();
+};
+
+// 键盘快捷键
+useEventListener('keydown', (e) => {
+  if (mediaType.value === 'image') {
+    switch(e.key) {
+      case '=':
+      case '+':
+        zoomIn();
+        break;
+      case '-':
+        zoomOut();
+        break;
+      case '[':
+        rotateLeft();
+        break;
+      case ']':
+        rotateRight();
+        break;
+    }
+  }
+  
+  switch(e.key) {
+    case 'ArrowLeft':
+      prevMedia();
+      break;
+    case 'ArrowRight':
+      nextMedia();
+      break;
+    case 'Escape':
+      onClose();
+      break;
+  }
 });
+
+// 初始化视频播放器
+const initVideoPlayer = () => {
+  if (videoRef.value && mediaType.value === 'video') {
+    console.log('initVideoPlayer',videoRef.value);
+    player = videojs(videoRef.value, {
+      controls: true,
+      autoplay: false,
+      preload: 'auto',
+      fluid: false,
+      responsive: true,
+      sources: [{
+        src: mediaUrl.value,
+        type: 'video/mp4'
+      }],
+      controlBar: {
+        children: [
+          'playToggle',
+          'currentTimeDisplay',
+          'timeDivider',
+          'durationDisplay',
+          'progressControl',
+          'volumePanel',
+        ],
+      },
+    });
+
+    // 设置播放器容器大小
+    const updatePlayerSize = () => {
+      if (!player) return;
+
+      const container = videoRef.value.parentElement;
+      const containerWidth = container.clientWidth;
+      const containerHeight = container.clientHeight;
+      
+      const maxWidth = containerWidth * 0.9;
+      const maxHeight = containerHeight * 0.9;
+
+      let width, height;
+
+      const videoElement = player.tech().el();
+      const videoWidth = videoElement.videoWidth || 16;
+      const videoHeight = videoElement.videoHeight || 9;
+      const videoRatio = videoWidth / videoHeight;
+
+      if (maxWidth / videoRatio <= maxHeight) {
+        width = maxWidth;
+        height = width / videoRatio;
+      } else {
+        height = maxHeight;
+        width = height * videoRatio;
+      }
+
+      player.dimensions(width, height);
+    };
+
+    // 监听视频元数据加载完成事件
+    player.on('loadedmetadata', () => {
+      updatePlayerSize();
+    });
+
+    // 移除旧的监听器
+    if (resizeListener) {
+      window.removeEventListener('resize', resizeListener);
+    }
+
+    // 添加新的监听器
+    resizeListener = debounce(updatePlayerSize, 200);
+    window.addEventListener('resize', resizeListener);
+  }
+};
+
+// 防抖函数
+function debounce(fn, delay) {
+  let timer = null;
+  return function (...args) {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      fn.apply(this, args);
+    }, delay);
+  };
+}
+
+// 组件卸载时清理
+onBeforeUnmount(() => {
+  if (player) {
+    player.dispose();
+    player = null;
+  }
+  if (resizeListener) {
+    window.removeEventListener('resize', resizeListener);
+    resizeListener = null;
+  }
+  ipcRenderer.removeAllListeners('save-file-response');
+});
+
+// 监听路由变化
+watch(() => route.query, () => {
+  initUrl(route.query.url, route.query.type, route.query.tableName);
+});
+
 onMounted(() => {
-  initUrl();
-  document.title = '预览';
+  initUrl(route.query.url, route.query.type, route.query.tableName);
+  if (mediaType.value === 'video') {
+    initVideoPlayer();
+  }
+  
+  ipcRenderer.on('update-window-url', (event, query) => {
+    const queryObj = Object.fromEntries(new URLSearchParams(query));
+    initUrl(queryObj.url, queryObj.type, queryObj.tableName);
+  });
 });
+
+document.title = '预览';
 </script>
 
 <style scoped lang="less">
 .media-preview {
   width: 100vw;
   height: 100vh;
-  background: #f3f3f3;
+  background: #fff;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  flex-direction: column;
+  position: relative;
 
-  .image-preview {
-    width: 100%;
-    height: 100%;
+  .toolbar {
+    height: 50px;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 16px;
+    padding: 0 20px;
+    -webkit-app-region: drag;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
 
-    :deep(.el-image) {
-      max-width: 100%;
-      max-height: 100%;
-      
-      .el-image__inner {
-        max-width: 100%;
-        max-height: 100%;
-        object-fit: contain;
+    :deep(.el-icon) {
+      font-size: 18px;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      -webkit-app-region: no-drag;
+      background: rgba(84, 84, 84, 0.69);
+      backdrop-filter: blur(8px);
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.6);
+        transform: translateY(-1px);
+      }
+
+      &:active {
+        transform: translateY(0);
       }
     }
   }
 
-  .video-preview {
-    width: 100%;
-    height: 100%;
+  .media-container {
+    flex: 1;
+    margin-top: 50px;
     display: flex;
     align-items: center;
     justify-content: center;
+    position: relative;
+    overflow: hidden;
 
-    .preview-video {
-      max-width: 100%;
-      max-height: 100%;
-      width: auto;
-      height: auto;
+    .preview-media {
+      max-width: 90vw;
+      max-height: calc(90vh - 50px);
+      object-fit: contain;
+    }
+
+    .preview-image {
+      transition: transform 0.3s ease;
+    }
+
+    .video-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      box-sizing: border-box;
+
+      :deep(.video-js) {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        max-width: 90%;
+        max-height: 90%;
+        margin: auto;
+        background: #fff;
+
+        video {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          max-width: 100%;
+          max-height: 100%;
+        }
+
+        &.vjs-wechat-skin {
+          .vjs-loading-spinner {
+            display: none;
+          }
+
+          // 大播放按钮样式
+          .vjs-big-play-button {
+            border: none;
+            background: rgba(0, 0, 0, 0.5);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            line-height: 60px;
+            margin-left: -30px;
+            margin-top: -30px;
+
+            .vjs-icon-placeholder:before {
+              font-size: 40px;
+              line-height: 60px;
+            }
+          }
+
+          // 控制栏样式
+          .vjs-control-bar {
+            display: flex;
+            align-items: center;
+            background: rgba(35, 35, 35, 0.6);
+            height: 40px;
+            padding: 0 15px;
+            font-size: 12px;
+            bottom: 20px;
+            left: 5%;
+            right: 5%;
+            width: auto;
+            min-width: 320px;
+            border-radius: 12px;
+
+            .vjs-control-bar-left {
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              flex: 1;
+              justify-content: center;
+            }
+
+            // 所有控制元素的基础样式
+            .vjs-control {
+              height: 40px;
+              line-height: 40px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              color: #fff;
+            }
+            
+            // 播放按钮
+            .vjs-play-control {
+              width: 30px;
+              cursor: pointer;
+
+              .vjs-icon-placeholder:before {
+                font-size: 16px;
+                color: #fff;
+                display: flex;
+                align-items: center;
+              }
+            }
+
+            // 时间显示容器
+            .vjs-time-control {
+              padding: 0 3px;
+              min-width: auto;
+              display: flex !important;
+              align-items: center;
+              justify-content: center;
+              font-size: 12px;
+              color: #fff;
+              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            }
+
+            // 时间分隔符
+            .vjs-time-divider {
+              padding: 0;
+              min-width: auto;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              color: #fff;
+            }
+
+            // 进度条容器
+            .vjs-progress-control {
+              position: relative;
+              flex: 1;
+              height: 40px;
+              display: flex;
+              align-items: center;
+              min-width: 100px;
+              padding: 0;
+              margin: 0 10px;
+
+              .vjs-progress-holder {
+                position: relative;
+                height: 2px;
+                width: 100%;
+                margin: 0;
+                background-color: rgba(255, 255, 255, 0.3);
+                
+                .vjs-play-progress {
+                  position: absolute;
+                  left: 0;
+                  top: 0;
+                  background-color: #fff;
+                  height: 2px;
+                }
+
+                .vjs-time-tooltip {
+                  display: none;
+                }
+              }
+            }
+
+            // 音量控制
+            .vjs-volume-panel {
+              display: flex;
+              align-items: center;
+              width: 70px;
+              height: 40px;
+              margin-left: 10px;
+
+              .vjs-mute-control {
+                width: 30px;
+                height: 40px;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                
+                .vjs-icon-placeholder:before {
+                  font-size: 16px;
+                  display: flex;
+                  align-items: center;
+                }
+              }
+
+              .vjs-volume-control {
+                width: 60px;
+                height: 40px;
+                display: flex;
+                align-items: center;
+                padding: 0 5px;
+                
+                .vjs-volume-bar {
+                  margin: 0;
+                  width: 100%;
+                  height: 2px;
+                  background-color: rgba(255, 255, 255, 0.3);
+                  position: relative;
+                  cursor: pointer;
+                  
+                  .vjs-volume-level {
+                    position: absolute;
+                    left: 0;
+                    top: 0;
+                    background-color: #fff;
+                    height: 100%;
+                    width: 100%;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 导航按钮
+    .navigation-buttons {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      transform: translateY(-50%);
+      display: flex;
+      justify-content: space-between;
+      padding: 0 20px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+
+      &:deep {
+        opacity: 1;
+      }
+
+      .nav-btn {
+        width: 40px;
+        height: 40px;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        pointer-events: auto;
+        transition: all 0.3s;
+
+        &:hover {
+          background: rgba(0, 0, 0, 0.3);
+        }
+
+        &.disabled {
+          background: rgba(0, 0, 0, 0.1);
+          cursor: not-allowed;
+
+          &:hover {
+            background: rgba(0, 0, 0, 0.1);
+          }
+
+          :deep(.el-icon) {
+            color: rgba(255, 255, 255, 0.5);
+          }
+        }
+
+        :deep(.el-icon) {
+          font-size: 24px;
+          color: #fff;
+        }
+      }
+    }
+  }
+
+  :deep(video) {
+    &::-webkit-media-controls-overlay-play-button,
+    &::-webkit-media-controls-loading-panel,
+    &::-webkit-media-controls-loading-placeholder,
+    &::-webkit-media-controls-current-time-display,
+    &::-webkit-media-controls-time-remaining-display,
+    &::-webkit-media-controls-timeline,
+    &::-webkit-media-controls-timeline-container {
+      display: none !important;
     }
   }
 }
