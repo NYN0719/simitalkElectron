@@ -54,14 +54,25 @@ const getLastItemTime = (index) => {
   return chatListObj.value[index - 1];
 };
 
+// 监听聊天室切换，切换后递归多次滚动到底
+watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
+  if (newVal && newVal !== oldVal) {
+    setTimeout(() => forceScrollToBottom(15, 120), 50);
+  }
+});
+
+// 强制滚动到底部，只滚动一次
+const forceScrollToBottom = () => {
+  if (scroller.value) scroller.value.scrollToBottom();
+  chatStore.chatListIsScrolledToBottom = true;
+};
+
 // 处理媒体加载完成事件
 const handleMediaLoaded = () => {
-  // 如果是最新消息，滚动到底部
-  if (chatStore.chatListIsScrolledToBottom) {
-    nextTick(() => {
-      scrollToBottom();
-    });
+  if (scroller.value && typeof scroller.value.forceUpdate === 'function') {
+    scroller.value.forceUpdate();
   }
+  setTimeout(() => forceScrollToBottom(10, 100), 50);
 };
 // 点击聊天框清除未读数及@人标识
 // const clearUnderNum = async() => {
@@ -115,21 +126,19 @@ const loadMore = async (type) => {
     loading.value = true;
     if (!chatListObj?.value[0]?.msgTime) return;
 
-    const msgTime = type==="after"?chatListObj.value[chatListObj.value.length-1].msgTime:chatListObj.value[0].msgTime;
+    const msgTime = type === "after"
+      ? chatListObj.value[chatListObj.value.length - 1].msgTime
+      : chatListObj.value[0].msgTime;
     const list = await chatStore.getChaList({
       msgTime,
       thirdID: nowSession.value.thirdID,
       beforeOrAfter: type
     });
 
-    if (type != "after" && list?.length && scroller.value) {
+    if (type !== "after" && list?.length && scroller.value) {
       await nextTick();
-      // 不用组件scrollToIndex，因为组件会计算位置，导致多选消息跳转位置上移
-      // scroller.value.scrollToIndex(list.length);
-      if(list.length > 0){
-        const last = chatListObj.value[list.length-1]
-        document.getElementById(last.clientMsgID).scrollIntoView({ block: 'start',inline: 'nearest' })
-      }
+      // 用虚拟列表API滚动到新加载的第一条
+      scroller.value.scrollToIndex(list.length);
     }
   } catch (error) {
     console.error('加载消息失败:', error);
@@ -173,25 +182,31 @@ onBeforeUnmount(() => {
 });
 
 watch(() => chatStore.locateClientMsgId, (newVal, oldVal) => {
-  if(newVal && newVal !== oldVal) {
-    console.log("定位到消息ID:", newVal);
+  if (newVal && newVal !== oldVal) {
     nextTick(() => {
       setTimeout(() => {
-        document.getElementById(newVal).scrollIntoView({ block: 'center',inline: 'nearest' });  
-        setTimeout(()=>{
+        // 找到目标消息的 index
+        const idx = chatListObj.value.findIndex(item => item.clientMsgID === newVal);
+        if (idx !== -1 && scroller.value) {
+          scroller.value.scrollToIndex(idx);
+        }
+        setTimeout(() => {
           chatStore.locateClientMsgId = null; // 清除定位ID
-        },1000)
+        }, 1000);
       }, 100);
     });
   }
 });
 
-function scrollerItemResize(){
-    if(chatStore.locateClientMsgId){
-      setTimeout(() => {
-        document.getElementById(chatStore.locateClientMsgId).scrollIntoView({ block: 'center',inline: 'nearest' });
-      },10)
-    }
+function scrollerItemResize() {
+  if (chatStore.locateClientMsgId) {
+    setTimeout(() => {
+      const idx = chatListObj.value.findIndex(item => item.clientMsgID === chatStore.locateClientMsgId);
+      if (idx !== -1 && scroller.value) {
+        scroller.value.scrollToIndex(idx);
+      }
+    }, 10);
+  }
 }
 
 </script>
