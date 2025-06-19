@@ -1,35 +1,57 @@
 <template>
-  <div class="quote-box" :class="{ 'quote-box-reverse': chatItem.msgBelong == 0 }">
-    <div class="content-text-box" :style="{ background: chatItem.msgBelong == 0 ? '#3d8af5' : '#fff',color: chatItem.msgBelong == 0 ? '#fff' : '#1a1a1a' }">
+  <div
+    class="quote-box"
+    :class="{ 'quote-box-reverse': chatItem.msgBelong == 0 }"
+  >
+    <div
+      class="content-text-box"
+      :style="{
+        background: chatItem.msgBelong == 0 ? '#3d8af5' : '#fff',
+        color: chatItem.msgBelong == 0 ? '#fff' : '#1a1a1a',
+      }"
+    >
       <pre v-html="formattedQuoteText"></pre>
     </div>
     <!-- 引用消息 -->
-    <div class="content-quote" >
+    <div class="content-quote">
       <!-- 引用消息展示  -->
-      <div class="qutedataObj" @contextmenu.prevent.stop="showMenu($event, parsedData.quoteData)">
+      <div
+        class="qutedataObj"
+        @contextmenu.prevent.stop="showMenu($event, parsedData.quoteData)"
+      >
         <!-- 文本 -->
-        <div class="qutedata qutaQuatText" v-if="parsedData.quoteData?.messageType == 0">
-          <el-tooltip :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"  effect="light" trigger="hover">
-          <template #content>
-            <div class="quote-content-popover-box">
-              <pre style="white-space: pre-wrap" class="quoteUserName" v-if="chatItem.msgBelong == 1">{{
-                `${chatItem.qutamsg}`
+        <div
+          class="qutedata qutaQuatText"
+          v-if="parsedData.quoteData?.messageType == 0"
+        >
+          <el-tooltip
+            :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"
+            effect="light"
+            trigger="hover"
+          >
+            <template #content>
+              <div class="quote-content-popover-box">
+                <pre
+                  style="white-space: pre-wrap"
+                  class="quoteUserName"
+                  >{{ `${chatItem.qutamsg}` }}</pre
+                >
+              </div>
+            </template>
+            <div>
+              <pre
+                style="white-space: normal"
+                class="quoteUserName"
+                v-if="chatItem.msgBelong == 1"
+                >{{
+                  `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
+                }}</pre
+              >
+              <pre style="white-space: normal" class="quoteUserName" v-else>{{
+                `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
               }}</pre>
-              <pre style="white-space: pre-wrap" class="quoteUserName" v-else>{{
-                `${chatItem.qutamsg}`
-              }}</pre>
-          </div> 
-        </template>
-          <div>
-            <pre style="white-space: normal" class="quoteUserName" v-if="chatItem.msgBelong == 1">{{
-              `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
-            }}</pre>
-            <pre style="white-space: normal" class="quoteUserName" v-else>{{
-              `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
-            }}</pre>
-          </div>
-        </el-tooltip>
-         
+            </div>
+          </el-tooltip>
         </div>
 
         <!-- 语音通话消息 -->
@@ -47,7 +69,7 @@
                 parsedData.quoteData?.user.name
               }}:</span
             >
-            <span>{{ getI18nPath('voiceCall') }}</span>
+            <span>{{ getI18nPath("voiceCall") }}</span>
           </p>
         </div>
 
@@ -132,10 +154,12 @@
         <!-- 图片 -->
         <div
           class="qutedata"
-
           v-else-if="parsedData.quoteData?.messageType == 1"
         >
-          <div v-if="chatItem.qutamsg != getI18nPath('disappearMsg')" class="quoteUserName">
+          <div
+            v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
+            class="quoteUserName"
+          >
             {{
               `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name}： `
             }}
@@ -169,7 +193,10 @@
           v-else-if="parsedData.quoteData?.messageType == 13"
           @click.stop="locateMsgVideo(chatItem.quotedMsgInfo)"
         >
-          <div v-if="chatItem.qutamsg != getI18nPath('disappearMsg')" class="quoteUserName">
+          <div
+            v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
+            class="quoteUserName"
+          >
             {{
               `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.name}： `
             }}
@@ -179,7 +206,6 @@
             class="qutavideoItem"
           >
             <img
-
               v-if="
                 (chatItem.quotedMsgInfo?.videoImageLocalUrl ||
                   chatItem.quotedMsgInfo?.videoImageUrl) &&
@@ -189,16 +215,23 @@
               alt=""
               @error="handleVideoErrorQute($event, chatItem.quotedMsgInfo)"
               lazy
-              style="width: 60px;max-height: 200px;min-height:35px; flex-shrink: 0;vertical-align: bottom;"
+              style="
+                width: 60px;
+                max-height: 200px;
+                min-height: 35px;
+                flex-shrink: 0;
+                vertical-align: bottom;
+              "
             />
             <div
               style="width: 60px; height: 80px; background: #ebebeb"
               v-if="videoExistsQute"
             ></div>
-            <div class="playClass-container"  v-if="chatItem.quotedMsgInfo?.fileState == 1">
-              <div
-                class="playClass"
-              ></div>
+            <div
+              class="playClass-container"
+              v-if="chatItem.quotedMsgInfo?.fileState == 1"
+            >
+              <div class="playClass"></div>
             </div>
             <el-progress
               type="circle"
@@ -216,9 +249,8 @@
                       chatItem.quotedMsgInfo?.percentage == 0) ||
                     chatItem.quotedMsgInfo?.fileState == 2
                   "
-                  
                 >
-                  <img src="../../assets/images/upload.png"  alt="" />
+                  <img src="../../assets/images/upload.png" alt="" />
                 </div>
                 <div
                   class="videoDownClass"
@@ -243,7 +275,10 @@
           v-else-if="parsedData.quoteData?.messageType == 2"
           @click="locateMsg(chatItem.quotedMsgInfo)"
         >
-          <div v-if="chatItem.qutamsg != getI18nPath('disappearMsg')" class="quoteUserName">
+          <div
+            v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
+            class="quoteUserName"
+          >
             {{
               `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}： `
             }}
@@ -274,8 +309,12 @@
           style="align-items: normal"
           v-else-if="parsedData.quoteData?.messageType == 25"
         >
-          <el-tooltip :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"  effect="light" trigger="hover">
-            <template #content>
+          <el-tooltip
+            :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"
+            effect="light"
+            trigger="hover"
+          >
+            <!-- <template #content>
               <div class="qutaQuatText quote-content-popover-box">
               <pre
                 v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
@@ -287,22 +326,32 @@
               >
               <p v-else>{{ chatItem.qutamsg }}</p>
               </div>
+            </template> -->
+            <template #content>
+              <div class="quote-content-popover-box">
+                <pre
+                  style="white-space: pre-wrap"
+                  class="quoteUserName"
+                  v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
+                  >{{ `${parsedData.quoteData.text}` }}</pre
+                >
+                <p v-else>{{ chatItem.qutamsg }}</p>
+              </div>
             </template>
             <div class="qutaQuatText">
-            <pre
-              v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
-              style="white-space: normal"
-              class="quoteUserName"
-            >
+              <pre
+                v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
+                style="white-space: normal"
+                class="quoteUserName"
+              >
               {{
-                nowSession.thirdType == 0
-                  ? parsedData.quoteData?.user.name || chatItem.nickName
-                  : chatItem.quotedMsgInfo?.userNick
-              }}: {{ parsedData.quoteData.text }}
-              </pre
-            >
-            <p v-else>{{ chatItem.qutamsg }}</p>
-          </div>
+                  nowSession.thirdType == 0
+                    ? parsedData.quoteData?.user.name || chatItem.nickName
+                    : chatItem.quotedMsgInfo?.userNick
+                }}: {{ parsedData.quoteData.text }}
+              </pre>
+              <p v-else>{{ chatItem.qutamsg }}</p>
+            </div>
           </el-tooltip>
         </div>
 
@@ -320,7 +369,7 @@
           </div>
           <div>
             <p v-if="chatItem.qutamsg != getI18nPath('disappearMsg')">
-              {{ getI18nPath('userCard') }}
+              {{ getI18nPath("userCard") }}
             </p>
             <p v-else>{{ chatItem.qutamsg }}</p>
           </div>
@@ -343,7 +392,7 @@
           </div>
           <div>
             <p v-if="chatItem.qutamsg != getI18nPath('disappearMsg')">
-              {{ getI18nPath('articleMsg') }}
+              {{ getI18nPath("articleMsg") }}
             </p>
             <p v-else>{{ chatItem.qutamsg }}</p>
           </div>
@@ -354,7 +403,10 @@
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 30"
         >
-          <div v-if="chatItem.qutamsg != getI18nPath('disappearMsg')" class="quoteUserName">
+          <div
+            v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
+            class="quoteUserName"
+          >
             {{
               `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || ""} `
             }}：
@@ -365,7 +417,7 @@
               @click="handleHebingMsgClick('2', chatItem)"
               style="white-space: wrap"
             >
-              {{ `${getMessageSenders}${getI18nPath('userMsgHistory')}` }}
+              {{ `${getMessageSenders}${getI18nPath("userMsgHistory")}` }}
             </p>
             <p v-else>{{ chatItem.qutamsg }}</p>
           </div>
@@ -382,11 +434,10 @@ import { ElMessageBox, ElMessage } from "element-plus";
 import { useChatStore } from "@/store/pinia";
 import { nextTick } from "vue";
 import { createMessage } from "@/common/plugins/globalMessage";
-import DOMPurify from 'dompurify';
+import DOMPurify from "dompurify";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
-
 
 const props = defineProps({
   chatItem: {
@@ -399,51 +450,57 @@ const props = defineProps({
   },
   multiSelect: {
     type: Boolean,
-    default: false
-  }
+    default: false,
+  },
 });
 
 const chatStore = useChatStore();
 const videoExistsQute = ref(false);
-const imageRef = ref(null)
+const imageRef = ref(null);
 const handleImageClick = () => {
-  console.log('handleImageClick')
-  if(props.chatItem.localUrl){
-    imageRef.value?.showPreview()
+  console.log("handleImageClick");
+  if (props.chatItem.localUrl) {
+    imageRef.value?.showPreview();
   }
-}
+};
 
 // 点击消息定位
-function locateMsg(locateMsg){
+function locateMsg(locateMsg) {
   // props.chatItem.qutamsg = "该消息可能被删除或撤回"
-  if(props.chatItem.qutamsg == getI18nPath('disappearMsg')) return
-  if(props.chatItem.msgType == 20){
+  if (props.chatItem.qutamsg == getI18nPath("disappearMsg")) return;
+  if (props.chatItem.msgType == 20) {
     videoExistsQute.value = true;
-    nextTick(()=>{
-      locateMsgVideo(props.chatItem)
-    })
-    return
+    nextTick(() => {
+      locateMsgVideo(props.chatItem);
+    });
+    return;
   }
   const chatList = chatStore.chatList;
-  const loadedMsg = chatList.find((item) => item.clientMsgID === locateMsg.clientMsgID);
-  if(loadedMsg){
+  const loadedMsg = chatList.find(
+    (item) => item.clientMsgID === locateMsg.clientMsgID
+  );
+  if (loadedMsg) {
     chatStore.locateClientMsgId = loadedMsg.clientMsgID;
-  }else{
-    chatStore.getChaList({ thirdID:chatStore.nowSession.thirdID, isFirst: false, locateMsgId: locateMsg.clientMsgID});
+  } else {
+    chatStore.getChaList({
+      thirdID: chatStore.nowSession.thirdID,
+      isFirst: false,
+      locateMsgId: locateMsg.clientMsgID,
+    });
     chatStore.locateClientMsgId = locateMsg.clientMsgID;
   }
   chatStore.setContextMenu({
-    show:false
-  })
+    show: false,
+  });
 }
 function locateMsgVideo(videoItem) {
-  if(props.chatItem.qutamsg == getI18nPath('disappearMsg')) return;
+  if (props.chatItem.qutamsg == getI18nPath("disappearMsg")) return;
 
-  if(videoItem.fileState != 1) {
+  if (videoItem.fileState != 1) {
     locateMsg(videoItem);
   } else {
     // 检查视频文件是否存在
-    window.api.checkFileExists(videoItem.localUrl).then(data => {
+    window.api.checkFileExists(videoItem.localUrl).then((data) => {
       if (!data.exists) {
         // 重置引用视频状态
         videoItem.fileState = 0;
@@ -452,7 +509,9 @@ function locateMsgVideo(videoItem) {
 
         // 重置原视频状态
         const chatList = chatStore.chatList;
-        const originalMsg = chatList.find((item) => item.clientMsgID === videoItem.clientMsgID);
+        const originalMsg = chatList.find(
+          (item) => item.clientMsgID === videoItem.clientMsgID
+        );
         if (originalMsg) {
           originalMsg.fileState = 0;
           originalMsg.isUpload = false;
@@ -491,7 +550,7 @@ const parsedData = computed(() => {
 
 const formattedQuoteText = computed(() => {
   if (!parsedData.value?.text) {
-    return '';
+    return "";
   }
 
   // 链接正则表达式，匹配http/https开头的链接
@@ -517,7 +576,7 @@ const formattedQuoteText = computed(() => {
 
 // 打开引用文件
 const downloadQutaData = (item) => {
-  createMessage(getI18nPath('noSupportOpen'));
+  createMessage(getI18nPath("noSupportOpen"));
 };
 
 // 图片加载错误处理
@@ -527,14 +586,14 @@ async function handleImageErrorQute(msgItem) {
       const result = await window.api.checkFileExists(msgItem.localUrl);
       if (!result.exists) {
         // 如果文件不存在，更新消息内容
-        props.chatItem.qutamsg = getI18nPath('disappearMsg');
+        props.chatItem.qutamsg = getI18nPath("disappearMsg");
       }
     } catch (error) {
       console.error("检查文件是否存在时出错:", error);
-      props.chatItem.qutamsg = getI18nPath('fileDeleted');
+      props.chatItem.qutamsg = getI18nPath("fileDeleted");
     }
   } else {
-    props.chatItem.qutamsg = getI18nPath('disappearMsg');
+    props.chatItem.qutamsg = getI18nPath("disappearMsg");
   }
 }
 
@@ -543,23 +602,23 @@ const handleVideoErrorQute = async (event, msgItem) => {
   if (msgItem.videoImageLocalUrl) {
     try {
       const result = await window.api.checkFileExists(
-        msgItem.videoImageLocalUrl 
+        msgItem.videoImageLocalUrl
       );
       console.log("检查文件结果:", result);
       if (!result.exists) {
         videoExistsQute.value = true;
         console.log("文件不存在");
         // 如果文件不存在，更新消息内容
-        props.chatItem.qutamsg = getI18nPath('disappearMsg');
+        props.chatItem.qutamsg = getI18nPath("disappearMsg");
       } else {
         videoExistsQute.value = false;
       }
     } catch (error) {
       console.error("检查文件是否存在时出错:", error);
-      props.chatItem.qutamsg = getI18nPath('disappearMsg');
+      props.chatItem.qutamsg = getI18nPath("disappearMsg");
     }
   } else {
-    props.chatItem.qutamsg = getI18nPath('disappearMsg');
+    props.chatItem.qutamsg = getI18nPath("disappearMsg");
   }
 };
 
@@ -700,7 +759,7 @@ const handleMessageBoxLinkClick = (event) => {
       }
     } catch (e) {
       console.error("无效的URL:", url);
-      ElMessage.error(getI18nPath('invalidLink'));
+      ElMessage.error(getI18nPath("invalidLink"));
     }
   }
 };
@@ -718,7 +777,7 @@ const getMessageSenders = computed(() => {
     if (!Array.isArray(qutaMageList) || qutaMageList.length === 0) return "";
     const hasGroupNick = qutaMageList.some((msg) => msg.user?.userGroupNick);
     if (hasGroupNick) {
-      return getI18nPath('groupChat');
+      return getI18nPath("groupChat");
     }
     const uniqueUsers = new Set(
       qutaMageList.map((msg) => msg.user.userNick || msg.user.name)
@@ -732,7 +791,7 @@ const getMessageSenders = computed(() => {
 // 处理用户数组逻辑
 const processUserArray = (userArray) => {
   if (!userArray || userArray.length === 0) {
-    return getI18nPath('groupChat');
+    return getI18nPath("groupChat");
   }
 
   // 直接返回第一个用户名
@@ -742,13 +801,13 @@ const processUserArray = (userArray) => {
 
   if (userArray.length === 2) {
     if (userArray[1]) {
-      return `${userArray[0]}${getI18nPath('and')}${userArray[1]}`;
+      return `${userArray[0]}${getI18nPath("and")}${userArray[1]}`;
     } else {
       return userArray[0];
     }
   }
 
-  return getI18nPath('groupChat');
+  return getI18nPath("groupChat");
 };
 
 const handleQuoteTextClick = (text) => {
@@ -765,13 +824,13 @@ const handleHebingMsgClick = (num, item) => {
   return openHebingMsg(num, item);
 };
 
-const handleQuoteFileClick = async(item) => {
+const handleQuoteFileClick = async (item) => {
   if (props.multiSelect) {
     return null;
   }
-  if(props.chatItem.qutamsg == getI18nPath('disappearMsg')) return;
+  if (props.chatItem.qutamsg == getI18nPath("disappearMsg")) return;
 
-  if(item.fileState != 1) {
+  if (item.fileState != 1) {
     locateMsg(item);
   } else {
     try {
@@ -785,7 +844,9 @@ const handleQuoteFileClick = async(item) => {
         item.percentage = 0;
         // 重置原文件状态
         const chatList = chatStore.chatList;
-        const originalMsg = chatList.find((msg) => msg.clientMsgID === item.clientMsgID);
+        const originalMsg = chatList.find(
+          (msg) => msg.clientMsgID === item.clientMsgID
+        );
         if (originalMsg) {
           originalMsg.fileState = 0;
           originalMsg.isUpload = false;
@@ -801,7 +862,7 @@ const handleQuoteFileClick = async(item) => {
             msgContent: JSON.stringify(msgContentObj),
           });
         }
-        ElMessage.error(getI18nPath('noFileTips'));
+        ElMessage.error(getI18nPath("noFileTips"));
         // 定位到原消息
         return;
       }
@@ -810,7 +871,7 @@ const handleQuoteFileClick = async(item) => {
       window.electron.ipcRenderer.send("open-file", item.localUrl);
     } catch (error) {
       console.error("打开文件失败:", error);
-      ElMessage.error(error.message || getI18nPath('openFileFail'));
+      ElMessage.error(error.message || getI18nPath("openFileFail"));
     }
   }
 };
@@ -824,8 +885,8 @@ const handlePreviewClick = (item) => {
 
 //右键增强菜单
 const showMenu = (event, item) => {
-  if(props.chatItem.qutamsg == getI18nPath('disappearMsg'))return
-  chatStore.setChatItem({...item, isQuoteMessage: true});
+  if (props.chatItem.qutamsg == getI18nPath("disappearMsg")) return;
+  chatStore.setChatItem({ ...item, isQuoteMessage: true });
   chatStore.setContextMenu({
     show: true,
     x: event.pageX - 50,
@@ -841,17 +902,20 @@ const handlePreviewContextMenu = (e) => {
 
 onMounted(() => {
   // 监听预览图片的右键事件
-  const previewContainer = document.querySelector('.el-image-viewer__wrapper');
+  const previewContainer = document.querySelector(".el-image-viewer__wrapper");
   if (previewContainer) {
-    previewContainer.addEventListener('contextmenu', handlePreviewContextMenu);
+    previewContainer.addEventListener("contextmenu", handlePreviewContextMenu);
   }
 });
 
 onUnmounted(() => {
   // 移除事件监听
-  const previewContainer = document.querySelector('.el-image-viewer__wrapper');
+  const previewContainer = document.querySelector(".el-image-viewer__wrapper");
   if (previewContainer) {
-    previewContainer.removeEventListener('contextmenu', handlePreviewContextMenu);
+    previewContainer.removeEventListener(
+      "contextmenu",
+      handlePreviewContextMenu
+    );
   }
 });
 </script>
@@ -946,7 +1010,7 @@ pre {
 }
 
 .qutaQuatText {
-  max-width: 400px!important;
+  max-width: 400px !important;
   p {
     line-height: 1.5;
     -webkit-line-clamp: 2;
@@ -971,28 +1035,28 @@ pre {
 }
 
 .playClass-container {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);  
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: 1px solid #fff;
-    background: rgba(0, 0, 0, 0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 3;
-    .playClass {
-      width: 0;
-      height: 0;
-      border-top: 5px solid transparent; /* 上边框透明 */
-      border-bottom: 5px solid transparent; /* 下边框透明 */
-      border-left: 8px solid white; /* 左边框为白色，形成三角形 */
-      cursor: pointer;
-      transform: translate(7px);
-    }
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid #fff;
+  background: rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  .playClass {
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent; /* 上边框透明 */
+    border-bottom: 5px solid transparent; /* 下边框透明 */
+    border-left: 8px solid white; /* 左边框为白色，形成三角形 */
+    cursor: pointer;
+    transform: translate(7px);
+  }
 }
 
 .videoDownClass {
@@ -1047,14 +1111,13 @@ pre {
 .quoteUserName {
   align-self: center;
   margin-right: 4px;
-  white-space: pre-wrap;
+  // white-space: pre-wrap;
 }
-.quote-content-popover-box{
-  max-width: 300px;
+.quote-content-popover-box {
+  max-width: 200px;
   max-height: 600px;
   overflow: auto;
 }
-
 </style>
 
 <style>
