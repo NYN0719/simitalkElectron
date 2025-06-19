@@ -97,7 +97,6 @@ const handleImageError = async (params) => {
 };
 const imageRef = ref(null)
 const handleImageClick = () => {
-  console.log('handleImageClick')
   if(props.chatItem.localUrl){
     imageRef.value?.showPreview()
   } 
