@@ -43,4 +43,15 @@ const handleCommand = (command: string) => {
   align-items: center;
   color: var(--el-text-color-primary);
 }
+.el-dropdown-link {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.el-dropdown-link:hover,
+.el-dropdown-link:focus {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
 </style> 
