@@ -135,5 +135,9 @@ watch(()=>props.chatItem.isSelected, (val) => {
     background: transparent;
     opacity: 0;
   }
+  :deep(.el-image__preview) {
+    max-width: 250px;
+    max-height: 300px;
+  }
 }
 </style>

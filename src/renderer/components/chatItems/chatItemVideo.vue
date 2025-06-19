@@ -79,6 +79,9 @@ import { useChatStore } from "@/store/pinia";
 import { PROGRESS_COLORS } from "@/constants";
 import { ElMessage } from "element-plus";
 import { retrySendVideoMsg } from "@/common/utils/retrySendMsg";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+
 const chatStore = useChatStore();
 const props = defineProps({
   chatItem: {
@@ -261,7 +264,7 @@ const prviewChat = async (chatItem) => {
   if (!data.exists) {
     ElMessage({
       type: "error",
-      message: $t('message.renderer.components.chatItems.chatItemVideo.noVideo'),
+      message: getI18nPath('noVideo'),
     });
     // 重置视频状态
     chatItem.fileState = 0;
