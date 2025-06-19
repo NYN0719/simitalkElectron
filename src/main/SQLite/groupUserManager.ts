@@ -22,6 +22,9 @@ class GroupUserManager {
             userGroupNick TEXT,
             userGroupHead TEXT,
             isFriend INTEGER,
+            userName TEXT,
+            isDeputyGroupMaster TEXT,
+            isGroupMaster TEXT,
             UNIQUE(groupId,userId)
         )`;
         const db = getDatabaseConnection();
@@ -67,6 +70,57 @@ class GroupUserManager {
                     reject(err);
                 } else {
                     resolve();
+                }
+            });
+        });
+    }
+
+    async batchInsertOrUpdateUsers(users): Promise<void> {
+        if (!users.length) return;
+
+        const db = getDatabaseConnection();
+        return new Promise<void>((resolve, reject) => {
+            db.serialize(() => {
+                db.run("BEGIN TRANSACTION");
+
+                try {
+                    const stmt = db.prepare(
+                        `INSERT OR REPLACE INTO ${this.tableName} 
+                        (groupId, userId, userHeadUrl, userMarkName, userNick, userGroupNick, userGroupHead, isFriend,userName,isGroupMaster,isDeputyGroupMaster) 
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?,?,?,?)`
+                    );
+
+                    for (const user of users) {
+                        stmt.run([
+                            user.groupId,
+                            user.userId,
+                            user.userHeadUrl || null,
+                            user.userMarkName || null,
+                            user.userNick || null,
+                            user.userGroupNick || null,
+                            user.userGroupHead || null,
+                            user.isFriend || 0,
+                            user.userName || null,
+                            user.isGroupMaster || null,
+                            user.isDeputyGroupMaster || null,
+                        ]);
+                    }
+
+                    stmt.finalize();
+
+                    db.run("COMMIT", (err) => {
+                        if (err) {
+                            console.error("Transaction commit failed:", err);
+                            reject(err);
+                        } else {
+                            resolve();
+                        }
+                    });
+                } catch (err) {
+                    db.run("ROLLBACK", () => {
+                        console.error("Transaction rolled back due to error:", err);
+                        reject(err);
+                    });
                 }
             });
         });
