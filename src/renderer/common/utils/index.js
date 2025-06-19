@@ -6,7 +6,15 @@ const key = 'PRooC73BjLKokdQF'
 import { MESSAGE_TYPE } from '@/constants';
 import i18n from '@/i18n/index';
 const $t = i18n.global.t;
-
+const weekMap = {
+  'monday': '星期一',
+  'tuesday': '星期二',
+  'wednesday': '星期三',
+  'thursday': '星期四',
+  'friday': '星期五',
+  'saturday': '星期六',
+  'sunday': '星期日',
+}
 /**
  * 生成签名
  * @param {object} params
@@ -149,7 +157,9 @@ function formatTimestamp(timestamp) {
   // 获取星期几
   const getWeekDay = (date) => {
     const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
-    return `${$t('message.other.week')}${weekDays[date.getDay()]}`;
+    const week = `星期${weekDays[date.getDay()]}`;
+    const key = Object.keys(weekMap).find(key => weekMap[key] === week);
+    return $t(`message.other.${key}`);
   };
 
   if (isToday(date, now)) {
@@ -202,10 +212,13 @@ function chatFormatTimestamp(timestamp) {
     return date.getFullYear() === now.getFullYear();
   };
 
+
   // 获取星期几
   const getWeekDay = (date) => {
     const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
-    return `${$t('message.other.week')}${weekDays[date.getDay()]}`;
+    const week = `星期${weekDays[date.getDay()]}`;
+    const key = Object.keys(weekMap).find(key => weekMap[key] === week);
+    return $t(`message.other.${key}`);
   };
 
   if (isToday(date, now)) {
