@@ -32,8 +32,12 @@ class WindowManager {
     if (this.windows.has(name)) {
       const existingWindow = this.windows.get(name);
       if (!existingWindow.isDestroyed()) {
-        existingWindow.focus();
+        // 重置窗口大小
+        existingWindow.setSize(options.width, options.height);
         existingWindow.loadURL(url);
+        existingWindow.center();
+        existingWindow.focus();
+
         return existingWindow;
       }
     }
@@ -80,9 +84,9 @@ class WindowManager {
     });
 
     // 开发环境下打开开发者工具
-    if (is.dev) {
-      window.webContents.openDevTools();
-    }
+    // if (is.dev) {
+    //   window.webContents.openDevTools();
+    // }
 
     // 存储窗口实例
     this.windows.set(name, window);
@@ -121,6 +125,7 @@ class WindowManager {
     }
     this.windows.clear();
   }
+
 }
 
 // 创建单例

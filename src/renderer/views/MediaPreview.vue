@@ -38,12 +38,11 @@ const initUrl = () => {
   mediaType.value = route.query.type || 'image';
 }
 watch(()=>route.query, (newVal) => {
-  // console.log(111,newVal);
-  console.log(111,route.query);
   initUrl();
 });
 onMounted(() => {
   initUrl();
+  document.title = '预览';
 });
 </script>
 
@@ -51,7 +50,7 @@ onMounted(() => {
 .media-preview {
   width: 100vw;
   height: 100vh;
-  background: #000;
+  background: #f3f3f3;
   display: flex;
   align-items: center;
   justify-content: center;
