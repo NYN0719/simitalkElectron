@@ -53,6 +53,7 @@
 <script setup>
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import { ref, watch } from "vue";
+import { PREVIEW_SOURCE } from "@/constants/index";
 const emit = defineEmits(['updateChatItemSelected'])
 const props = defineProps({
   chatItem: {
@@ -98,10 +99,11 @@ const imageRef = ref(null)
 const handleImageClick = () => {
   if (props.chatItem.localUrl && !props.multiSelect) {
     window.electron.ipcRenderer.send('open-media-preview', {
-      msgClientID: props.chatItem.clientMsgID,
+      clientMsgID: props.chatItem.clientMsgID,
       url: props.chatItem.localUrl,
       type: 'image',
-      nowSession: JSON.parse(JSON.stringify(props.nowSession))
+      nowSession: JSON.parse(JSON.stringify(props.nowSession)),
+      source: PREVIEW_SOURCE.CHAT,
     });
   }
 };

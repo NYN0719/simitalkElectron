@@ -76,7 +76,7 @@
 import { ref, watch, onMounted, computed } from "vue";
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import { useChatStore } from "@/store/pinia";
-import { PROGRESS_COLORS } from "@/constants";
+import { PROGRESS_COLORS,PREVIEW_SOURCE } from "@/constants";
 import { ElMessage } from "element-plus";
 import { retrySendVideoMsg } from "@/common/utils/retrySendMsg";
 import useI18nPath from "@/hook/useI18n";
@@ -285,10 +285,11 @@ const prviewChat = async (chatItem) => {
   
   // 使用新窗口预览视频
   window.electron.ipcRenderer.send('open-media-preview', {
-    msgClientID: chatItem.clientMsgID,
+    clientMsgID: chatItem.clientMsgID,
     url: chatItem.localUrl,
     type: 'video',
-    nowSession: JSON.parse(JSON.stringify(props.nowSession))
+    nowSession: JSON.parse(JSON.stringify(props.nowSession)),
+    source: PREVIEW_SOURCE.CHAT,
   });
 };
 // 监听 chatItem.videoImageLocalUrl 的变化

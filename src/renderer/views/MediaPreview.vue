@@ -83,7 +83,8 @@ let player = null;
 let resizeListener = null;
 
 // 初始化URL和获取媒体列表
-const initUrl = async (url,type,tableName) => {
+const initUrl = async (query) => {
+  const { url, type, tableName, source,clientMsgID } = query;
   mediaUrl.value = `file://${decodeURIComponent(url)}`;
   mediaType.value = type || 'image';
   
@@ -93,7 +94,7 @@ const initUrl = async (url,type,tableName) => {
   updateImageStyle();
   
   // 从主进程获取媒体列表
-  const result = await ipcRenderer.invoke('get-media-list', { tableName });
+  const result = await ipcRenderer.invoke('get-media-list', { tableName, source,clientMsgID });
   console.log('获取媒体列表',result.length);
   if (result && result.length > 0) {
     currentMediaList.value = result.map(item => ({
@@ -132,12 +133,12 @@ const zoomOut = () => {
 };
 
 const rotateLeft = () => {
-  rotation.value = (rotation.value - 90) % 360;
+  rotation.value = (rotation.value - 90) 
   updateImageStyle();
 };
 
 const rotateRight = () => {
-  rotation.value = (rotation.value + 90) % 360;
+  rotation.value = (rotation.value + 90) 
   updateImageStyle();
 };
 
@@ -149,7 +150,6 @@ const prevMedia = () => {
     }
   if (currentIndex.value > 0) {  
     currentIndex.value--;
-    console.log('prevMedia',currentIndex.value);
     updateCurrentMedia();
   }
 };
@@ -260,7 +260,6 @@ useEventListener('keydown', (e) => {
 // 初始化视频播放器
 const initVideoPlayer = () => {
   if (videoRef.value && mediaType.value === 'video') {
-    console.log('initVideoPlayer',videoRef.value);
     player = videojs(videoRef.value, {
       controls: true,
       autoplay: false,
@@ -354,18 +353,18 @@ onBeforeUnmount(() => {
 
 // 监听路由变化
 watch(() => route.query, () => {
-  initUrl(route.query.url, route.query.type, route.query.tableName);
+  initUrl(route.query);
 });
 
-onMounted(() => {
-  initUrl(route.query.url, route.query.type, route.query.tableName);
+onMounted(async () => {
+  await initUrl(route.query);
   if (mediaType.value === 'video') {
     initVideoPlayer();
   }
   
   ipcRenderer.on('update-window-url', (event, query) => {
     const queryObj = Object.fromEntries(new URLSearchParams(query));
-    initUrl(queryObj.url, queryObj.type, queryObj.tableName);
+    initUrl(queryObj);
   });
 });
 
@@ -382,7 +381,7 @@ document.title = '预览';
   position: relative;
 
   .toolbar {
-    height: 50px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -390,10 +389,15 @@ document.title = '预览';
     padding: 0 20px;
     -webkit-app-region: drag;
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 100;
+    background: rgba(84, 84, 84, 0.69);
+    backdrop-filter: blur(8px);
+    border-radius: 33px;
+    width: auto;
+    margin: 0 auto;
 
     :deep(.el-icon) {
       font-size: 18px;
@@ -407,9 +411,6 @@ document.title = '预览';
       justify-content: center;
       border-radius: 8px;
       -webkit-app-region: no-drag;
-      background: rgba(84, 84, 84, 0.69);
-      backdrop-filter: blur(8px);
-
       &:hover {
         background: rgba(0, 0, 0, 0.6);
         transform: translateY(-1px);
@@ -423,7 +424,7 @@ document.title = '预览';
 
   .media-container {
     flex: 1;
-    margin-top: 50px;
+    margin-top: 70px;
     display: flex;
     align-items: center;
     justify-content: center;

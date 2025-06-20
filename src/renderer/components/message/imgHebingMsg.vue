@@ -1,6 +1,7 @@
 <template>
   <div
     class="ImgMsg"
+    @click="handleClick"
   >
     <el-image
       style="
@@ -11,7 +12,6 @@
         cursor: pointer;
       "
       :src="imgSrc"
-      :preview-src-list="[imgSrc]"
       class="content-img"
       fit="cover"
       :lazy="true"
@@ -28,7 +28,13 @@
 
 <script setup>
 import { ref, computed,onMounted,onBeforeUnmount } from "vue";
+import { PREVIEW_SOURCE } from "@/constants/index";
 import defaultAvatar from "@/assets/images/mrPoto.png";
+import { useChatStore } from "@/store/pinia";
+const chatStore = useChatStore();
+const nowSession = computed(() => {
+  return ref(chatStore.nowSession).value;
+});
 const props = defineProps({
   msg: {
     type: Object,
@@ -37,6 +43,17 @@ const props = defineProps({
 const imgSrc = computed(() => {
   return props.msg.localUrl ? `file://${props.msg.localUrl}` : defaultAvatar;
 });
+const handleClick = () => {
+  if(props.msg.localUrl){
+    window.electron.ipcRenderer.send('open-media-preview', {
+      clientMsgID: props.msg.originClientMsgID,//合并转发消息的原始消息id
+      url: props.msg.localUrl,
+      type: 'image',
+      source: PREVIEW_SOURCE.HEBING_MSG,
+      nowSession: JSON.parse(JSON.stringify(nowSession.value))
+    });
+  } 
+}
 </script>
 <style scoped lang="less">
 .ImgMsg {

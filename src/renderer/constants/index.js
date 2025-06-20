@@ -117,5 +117,13 @@ const FORWARD_MSG_TYPE = {
   ONE_BY_ONE: 'oneByone', // 逐条转发
   MERGED: 'merged', // 合并转发
 }
-
-export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE };
+/**
+ * 预览来源
+ * hebingMsg: 合并转发消息
+ * chat: 聊天页面
+ */
+const PREVIEW_SOURCE = {
+  HEBING_MSG: 'hebingMsg',
+  CHAT: 'chat',
+}
+export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE, PREVIEW_SOURCE };
