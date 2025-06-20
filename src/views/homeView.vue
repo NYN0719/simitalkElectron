@@ -147,6 +147,9 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
                 browseCount: item.browseCount,
                 articleId: item.articleId,
                 content:item.content,
+                groupName:item.groupName,
+                groupHeadUrl:item.groupHeadUrl,
+                groupCurrenPersonNum:item.groupCurrenPersonNum
             }))
             if (isAppend) {
                 userInfo.value = userInfo.value.concat(newList)
@@ -458,14 +461,21 @@ const selectAllTopic = () => {
                         </div>
                     </div>
                 </div>
-                <!-- <div class="card-group">
-                    <div class="group-head">
+                <div class="card-group" v-if="item.groupHeadUrl && item.groupName && item.groupCurrenPersonNum" @click="handleShowToast('请下载App后查看')">
+                    <div class="group-info">
+                        <div class="group-head">
+                            <img :src="item.groupHeadUrl" class="group-avatar" />
+                            <div class="group-name">
+                                <span>{{ item.groupName && item.groupName.length > 10 ? item.groupName.slice(0, 10) + '...' : item.groupName }}</span>
+                                <img src="../assets/images/group-icon.png" class="group1" />
+                            </div>
+                        </div>
+                        <div class="group-num">
+                            <span>成员({{item.groupCurrenPersonNum}})</span>
+                            <img src="../assets/images/group-icon2.png" class="group2" />
+                        </div>
                     </div>
-                    <div class="group-name">
-                    </div>
-                    <div class="group-num">
-                    </div>
-                </div> -->
+                </div>
                 <div class="card-menu">
                     <div class="like menu-div" @click="goToDetails(item)">
                         <img src="../assets/images/nolike-icon.png" class="menu-icon" />
@@ -1034,6 +1044,54 @@ const selectAllTopic = () => {
 .image-indicators span.active {
     background: white;
     transform: scale(1.2);
+}
+.card-group{
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    background-color: #F1F1F1;
+    width: 105%;
+}
+.group-info{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #F1F1F1;
+    margin-left: 10px;
+    width: 95%;
+    padding: 5px 0px;
+}
+.group-head{
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+.group-name{
+    display: flex;
+    align-items: center;
+}
+.group-avatar{
+    width: 37px;
+    height: 37px;
+    border-radius: 10px;
+}
+.group-name{
+    margin-left: 10px;
+}
+.group-num{
+    display: flex;
+    align-items: center;
+    margin-right: 10px;
+    gap: 10px;
+}
+.group1{
+    width: 20px;
+    height: 20px;
+    margin-left: 10px;
+}
+.group2{
+    width: 7px;
+    height: 14px;
 }
 .menu-div {
     display: flex;
