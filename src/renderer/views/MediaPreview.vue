@@ -53,8 +53,7 @@
 import { ref, onMounted, watch, onBeforeUnmount,nextTick,computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useEventListener } from '@vueuse/core';
-import { ElMessage } from 'element-plus';
-import { ArrowLeftBold, ArrowRightBold, ZoomIn, ZoomOut, RefreshLeft, RefreshRight, Download, Close } from '@element-plus/icons-vue';
+import { ArrowLeftBold, ArrowRightBold, ZoomIn, ZoomOut, RefreshLeft, RefreshRight, Download } from '@element-plus/icons-vue';
 import { createMessage } from "@/common/plugins/globalMessage";
 import videojs from 'video.js';
 import 'video.js/dist/video-js.css';
@@ -191,13 +190,8 @@ const updateCurrentMedia = async () => {
 // 错误处理
 const onImageError = (e) => {
   console.error('Image load error:', e);
-  ElMessage.error('图片加载失败');
 };
 
-const onVideoError = (e) => {
-  console.error('Video load error:', e);
-  ElMessage.error('视频加载失败');
-};
 
 // 保存媒体
 const saveMedia = async () => {

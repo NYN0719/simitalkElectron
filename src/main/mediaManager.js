@@ -110,7 +110,6 @@ export function registerMediaHandlers() {
   ipcMain.handle(
     "get-media-list",
     async (event, { tableName, source, clientMsgID }) => {
-      console.log("444444", tableName, source, clientMsgID);
       return await getMediaList({ tableName, source, clientMsgID });
     }
   );
