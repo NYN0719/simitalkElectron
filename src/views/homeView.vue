@@ -1,0 +1,1120 @@
+<script setup>
+import { ref,onMounted,onUnmounted} from 'vue'
+import { useRouter } from 'vue-router'
+import axios from 'axios'
+import BaseToast from '@/components/BaseToast.vue'
+
+
+const activeTab = ref('discover') // 默认为广场
+const activeContentTab = ref('featured') // 默认为广场精选
+const topicNames = ref([]) // 添加topicNames响应式变量
+const communityList = ref([]) // 添加communityList响应式变量
+const topicData = ref(null)
+const loading = ref(false)
+const loading1 = ref(false)
+const userInfo = ref([])
+const currentImageIndex = ref({})   // 当前图片索引
+const touchStartX = ref({}) // 存储触摸/鼠标开始位置
+const isDragging = ref({}) // 是否正在拖动
+const page = ref(1)
+const pagesize = ref(10)
+const hasMore = ref(true)
+const router = useRouter()
+const selectTab = (tab) => {
+  activeTab.value = tab
+}
+
+const showToast = ref(false)
+const toastMsg = ref('')
+
+const showFilter = ref(false)
+
+const sortField = ref(1) // 1:最新,2:点赞,3:评论,4:收藏,5:观看时长,6:浏览量
+const sortOptions = [
+  { label: '最新', value: 1 },
+  { label: '点赞', value: 2 },
+  { label: '评论', value: 3 },
+  { label: '收藏', value: 4 },
+  { label: '观看时长', value: 5 },
+  { label: '浏览量', value: 6 },
+]
+
+const recommendList = ref([]) // 推荐用户列表
+const topicsParam = ref([]) // 选中的话题参数，初始为空数组
+
+function handleShowToast(msg) {
+  toastMsg.value = msg
+  showToast.value = true
+}
+
+function showMoreContent(item) {
+  return item.content && item.content.length > 300
+}
+
+function handleForward(item) {
+  // 构造帖子详情页链接
+  const url = window.location.origin + '/details/' + item.articleId
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => {
+      handleShowToast('已复制到剪贴板，分享给你的朋友吧')
+    })
+  } else {
+    // 兼容旧浏览器
+    const input = document.createElement('input')
+    input.value = url
+    document.body.appendChild(input)
+    input.select()
+    document.execCommand('copy')
+    document.body.removeChild(input)
+    handleShowToast('已复制到剪贴板，分享给你的朋友吧')
+  }
+}
+
+onMounted(() => {
+    fetchData()
+    fetchData1(false)
+    fetchRecommend()
+    window.addEventListener('scroll', handleScroll)
+})
+
+onUnmounted(() => {
+    window.removeEventListener('scroll', handleScroll)
+})
+
+// 获取话题
+const fetchData = async () => {
+  try {
+    loading.value = true
+    const response = await axios.post('/webApi/topicList', null, {
+      params: {
+        page: 1,
+        size: 10
+      }
+    })
+    console.log('完整响应数据：', response)
+    
+    if (response.data && response.data.content) {
+      topicData.value = response.data.content
+      // 提取topicName并只取前5个
+      topicNames.value = response.data.content.data.map(item => item.topicName)
+      console.log('话题名称列表：', topicNames.value)
+    }
+  } catch (error) {
+    console.error('请求失败：', error)
+    if (error.response) {
+      console.error('错误状态码：', error.response.status)
+      console.error('错误信息：', error.response.data)
+    }
+  } finally {
+    loading.value = false
+  }
+}
+
+//获取帖子列表
+const fetchData1 = async (isOfficial = false, isAppend = false) => { 
+    try {
+        loading1.value = true
+        const params = {
+            page: page.value,
+            size: pagesize.value,
+            sortField: sortField.value,
+        }
+        // 只有选中具体话题时才带topics参数
+        if (topicsParam.value && Array.isArray(topicsParam.value) && topicsParam.value[0]) {
+          params.topics = topicsParam.value
+        }
+        if (isOfficial) {
+            params.official = "1"
+        }
+        const response = await axios.post('/webApi/communityList', params)
+        console.log('原始响应数据：', response.data)
+        
+        if (response.data && response.data.content) {
+            const data = response.data.content.data
+            communityList.value = Object.values(data)
+            console.log('转换后的帖子列表：', communityList.value)
+            
+            const newList = communityList.value[3].map(item => ({
+                userHeadUrl: item.userHeadUrl,
+                userNick: item.userNick,
+                relativeTime: item.relativeTime,
+                contentPreview: item.contentPreview,
+                topics: item.topics,
+                imagesPreview: Array.isArray(item.imagesPreview) ? item.imagesPreview : [item.imagesPreview].filter(Boolean),
+                likeCount: item.likeCount,
+                commentCount: item.commentCount,
+                forwardCount: item.forwardCount,
+                browseCount: item.browseCount,
+                articleId: item.articleId,
+                content:item.content,
+            }))
+            if (isAppend) {
+                userInfo.value = userInfo.value.concat(newList)
+            } else {
+                userInfo.value = newList
+            }
+            hasMore.value = newList.length === pagesize.value
+            console.log('用户信息列表：', userInfo)
+            console.log('用户信息列表：', userInfo.value)
+        } else {
+            console.warn('返回的数据格式不正确')
+            communityList.value = []
+            if (!isAppend) userInfo.value = []
+            hasMore.value = false
+        }
+    } catch (error) {
+        console.error('获取帖子列表失败：', error)
+        if (error.response) {
+            console.error('错误状态码：', error.response.status)
+            console.error('错误信息：', error.response.data)
+        }
+        communityList.value = []
+        if (!isAppend) userInfo.value = []
+        hasMore.value = false
+    } finally {
+        loading1.value = false
+    }
+}
+
+const handleSort = (option) => {
+  sortField.value = option.value
+  showFilter.value = false
+  page.value = 1
+  fetchData1(activeContentTab.value === 'announcement', false)
+}
+
+// 处理触摸/鼠标开始事件
+const handleStart = (event, postIndex) => {
+    isDragging.value[postIndex] = true
+    touchStartX.value[postIndex] = event.type === 'touchstart' ? event.touches[0].clientX : event.clientX
+}
+
+// 处理触摸/鼠标结束事件
+const handleEnd = (event, postIndex) => {
+    if (!isDragging.value[postIndex]) return
+    
+    isDragging.value[postIndex] = false
+    const endX = event.type === 'touchend' ? event.changedTouches[0].clientX : event.clientX
+    const diff = touchStartX.value[postIndex] - endX
+    
+    if (Math.abs(diff) > 50) { // 滑动距离超过50px才触发
+        if (diff > 0) {
+            // 向左滑动，显示下一张
+            changeImage(postIndex, 'next')
+        } else {
+            // 向右滑动，显示上一张
+            changeImage(postIndex, 'prev')
+        }
+    }
+}
+
+// 处理鼠标移动事件
+const handleMove = (event, postIndex) => {
+    if (!isDragging.value[postIndex]) return
+    
+    const currentX = event.clientX
+    const diff = touchStartX.value[postIndex] - currentX
+    
+    if (Math.abs(diff) > 50) {
+        if (diff > 0) {
+            changeImage(postIndex, 'next')
+        } else {
+            changeImage(postIndex, 'prev')
+        }
+        touchStartX.value[postIndex] = currentX
+    }
+}
+
+// 处理鼠标离开事件
+const handleLeave = (postIndex) => {
+    isDragging.value[postIndex] = false
+}
+
+// 切换图片的方法
+const changeImage = (postIndex, direction) => {
+    if (!currentImageIndex.value[postIndex]) {
+        currentImageIndex.value[postIndex] = 0
+    }
+    const post = userInfo.value[postIndex]
+    const totalImages = post.imagesPreview.length
+    
+    if (direction === 'next') {
+        currentImageIndex.value[postIndex] = (currentImageIndex.value[postIndex] + 1) % totalImages
+    } else {
+        currentImageIndex.value[postIndex] = (currentImageIndex.value[postIndex] - 1 + totalImages) % totalImages
+    }
+}
+
+
+
+const handleScroll = () => {
+    if (loading1.value || !hasMore.value) return
+    const scrollTop = window.scrollY || document.documentElement.scrollTop
+    const windowHeight = window.innerHeight
+    const docHeight = document.documentElement.scrollHeight
+    if (scrollTop + windowHeight >= docHeight - 100) { // 距底100px时加载
+        page.value++
+        fetchData1(activeContentTab.value === 'announcement', true)
+    }
+}
+
+const selectContentTab = (tab) => {
+  activeContentTab.value = tab
+  page.value = 1
+  hasMore.value = true
+  if (tab === 'announcement') {
+    fetchData1(true, false)
+  } else {
+    fetchData1(false, false)
+  }
+}
+
+const goToDetails = (item) => {
+  // 传递帖子id
+  router.push({ name: 'details',params: { id: item.articleId } })
+}
+
+const goDownload = () => {
+  router.push('/download')
+}
+
+// 获取推荐用户
+const fetchRecommend = async () => {
+  try {
+    const response = await axios.post('/webApi/recommend', null, {
+      params: {
+        page: 1,
+        size: 10
+      }
+    })
+    // 取 list 数组
+    const list = response.data?.content?.data?.list
+    if (Array.isArray(list)) {
+      recommendList.value = list.map(item => ({
+        userNick: item.userNick,
+        userHeadUrl: item.userHeadUrl
+      }))
+    } else {
+      recommendList.value = []
+    }
+  } catch (error) {
+    console.error('获取推荐用户失败：', error)
+    recommendList.value = []
+  }
+}
+
+const selectTopic = (topic) => {
+  topicsParam.value = [topic]
+  page.value = 1
+  fetchData1(false, false)
+  console.log('topicsParam:', topicsParam.value)
+}
+
+// 点击全部时重置topicsParam并刷新
+const selectAllTopic = () => {
+  topicsParam.value = []
+  page.value = 1
+  fetchData1(false, false)
+  console.log('topicsParam:', topicsParam.value)
+}
+</script>
+
+<template>
+    <div class="box">
+        <div class="header">
+            <div class="left">
+                <div class="discover" @click="selectTab('discover')">
+                    <span :class="{ 'active-tab': activeTab === 'discover' }">广场</span>
+                </div>
+            </div>
+            <div class="right">
+                <!-- <div class="search">
+                    <img src="../assets/images/search.png" alt="搜索" class="search-icon"/>
+                </div>
+                <div class="msg">
+                    <img src="../assets/images/msg.png" alt="消息" class="msg-icon" />
+                </div> -->
+                <div class="post" @click="handleShowToast('请下载App后查看')">
+                    <span class="post-text">发布</span>
+                </div>
+            </div>
+        </div>
+        <div class="banner">
+           <div class="bannerList">
+             <div class="banner-info" @click="handleShowToast('请下载App后查看')" v-for="user in recommendList" :key="user.userNick + user.userHeadUrl">
+                <div class="avatar">
+                    <img :src="user.userHeadUrl" class="recommend-avatar">
+                </div>
+                <div class="recommend-name">
+                    <span class="name-text">{{ user.userNick.length > 4 ? user.userNick.slice(0, 4) + '...' : user.userNick }}</span>
+                </div>
+            </div>
+           </div>
+            <div class="more" @click="handleShowToast('请下载App后查看')">         
+                <span class="all">全部</span>
+            </div>
+        </div>
+
+        <div class="topic">
+            <span class="topic-text">话题</span>
+            <img src="../assets/images/sort.png" class="sort-icon"  @click="handleShowToast('请下载App后查看')" />
+        </div>
+        <div class="topic-list">
+            <div class="all-topic" @click="selectAllTopic">
+                <span 
+                  class="all-topic-text"
+                  :class="{ 'active-topic': topicsParam.length === 0 }"
+                >全部</span>
+            </div>
+            <div class="topic-item" v-for="(item, index) in topicNames" :key="index">
+                <span 
+                  class="topic-item-text" 
+                  :class="{ 'active-topic': topicsParam[0] === item }"
+                  @click="selectTopic(item)"
+                >{{ item }}</span>
+            </div>
+            <div class="topic-more" @click="handleShowToast('请下载App后查看')">
+                <span class="topic-more-text">更多</span>
+            </div>
+        </div>
+        <div class="content">
+            <div class="tab">
+                <div class="tab-content">
+                    <div class="tab-left">
+                        <div class="Featured" @click="selectContentTab('featured')">
+                            <span class="Featured-text" :class="{ 'active-content-tab': activeContentTab === 'featured' }">广场精选</span>
+                        </div>
+                        <div class="announcement" @click="selectContentTab('announcement')">
+                            <span class="announcement-text" :class="{ 'active-content-tab': activeContentTab === 'announcement' }">官方公告</span>
+                        </div>
+                    </div>
+                    <div class="time">
+                        <span class="time-text" @click="showFilter = !showFilter">最新</span>
+                        <img src="../assets/images/down-arrow.png" class="down-arrow" />
+                    </div>
+                </div>
+                <transition name="fade">
+                    <div v-if="showFilter" class="filter-mask" @click="showFilter = false">
+                        <div class="filter" v-if="showFilter">
+                            <div class="fileter-menu fileter-line"></div>
+                            <div 
+                              v-for="option in sortOptions" 
+                              :key="option.value" 
+                              class="filter-menu"
+                              :class="{active: sortField === option.value}"
+                              @click="handleSort(option)"
+                            >{{ option.label }}</div>
+                            <div class="cancel" @click="showFilter = false">取消</div>
+                        </div>
+                    </div>
+                </transition>
+            </div>
+            <div class="card" v-for="(item,index) in userInfo" :key="index" >
+                <div class="card-header">
+                    <div class="personal-info" @click="handleShowToast('请下载App后查看')" >
+                        <img :src="item.userHeadUrl" class="avatar-img" />
+                        <div class="name-time">
+                            <span class="name">{{ item.userNick }}</span>
+                            <span class="card-time">{{item.relativeTime}}</span>
+                        </div>
+                    </div>
+                    <div class="follow-info">
+                        <div class="follow-btn" @click="handleShowToast('请下载App后查看')">
+                            <span class="follow-text" @click="handleShowToast('请下载App后查看')">关注</span>
+                        </div>
+                        <div class="card-menu-icon" @click="handleShowToast('请下载App后查看')">
+                            <img src="@/assets/images/card-menu.png" class="card-menu-img" />
+                        </div>
+                    </div>
+                </div>
+                <div class="card-text" @click="goToDetails(item)">
+                    <div class="card-text-content">
+                      {{ item.contentPreview }}
+                      <span
+                        v-if="showMoreContent(item)"
+                        class="more-text"
+                        @click.stop="goToDetails(item)"
+                      > ...More</span>
+                    </div>
+                    <!-- <br> -->
+                    <div class="card-text-topic" v-for="(topic, idx) in item.topics" :key="idx">#{{ topic }}</div>
+                </div>
+                <div class="card-img" v-if="item.imagesPreview && item.imagesPreview.length" @click="goToDetails(item)">
+                    <div class="image-container"
+                        @touchstart="(e) => handleStart(e, index)"
+                        @touchend="(e) => handleEnd(e, index)"
+                        @mousedown="(e) => handleStart(e, index)"
+                        @mouseup="(e) => handleEnd(e, index)"
+                        @mousemove="(e) => handleMove(e, index)"
+                        @mouseleave="() => handleLeave(index)">
+                        <img :src="item.imagesPreview[currentImageIndex[index] || 0]" class="card-img-icon" />
+                        <!-- 图片指示器 -->
+                        <div class="image-indicators" v-if="item.imagesPreview.length > 1">
+                            <span 
+                                v-for="(_, imgIndex) in item.imagesPreview" 
+                                :key="imgIndex"
+                                :class="{ active: (currentImageIndex[index] || 0) === imgIndex }"
+                            ></span>
+                        </div>
+                    </div>
+                </div>
+                <!-- <div class="card-group">
+                    <div class="group-head">
+                    </div>
+                    <div class="group-name">
+                    </div>
+                    <div class="group-num">
+                    </div>
+                </div> -->
+                <div class="card-menu">
+                    <div class="like menu-div" @click="goToDetails(item)">
+                        <img src="../assets/images/nolike-icon.png" class="menu-icon" />
+                        <span class="menu-text">{{item.likeCount}}</span>
+                    </div>
+                    <div class="comment menu-div" @click="goToDetails(item)">
+                        <img src="../assets/images/comment-icon.png" class="menu-icon" />
+                        <span class="menu-text">{{item.commentCount}}</span>
+                    </div>
+                    <div class="forward menu-div" @click.stop="handleForward(item)">
+                        <img src="../assets/images/forward-icon.png" class="menu-icon" /> 
+                        <span class="menu-text">{{item.forwardCount}}</span>
+                    </div>
+                    <div class="hot menu-div" @click="goToDetails(item)">
+                        <img src="../assets/images/hot-icon.png" class="menu-icon" />
+                        <span class="menu-text">{{item.browseCount}}</span>
+                    </div>
+
+                </div>
+                <div class="line">
+                </div>
+            </div>
+        </div>
+        <div class="down-tips" @click="goDownload">
+            <span class="downTips-text">下载SimiTalk</span>
+        </div>
+    </div>
+    <BaseToast v-model="showToast" :message="toastMsg" />
+</template>
+
+<style scoped>
+.box{
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+}
+.header { 
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 90%;
+    margin: 0 auto;
+    margin-top:15px;
+    margin-bottom: 20px;
+}
+.left {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 20px;
+}
+
+.discover span, .follow span {
+    color: grey; /* 未选中时为灰色 */
+    text-decoration: none; /* 未选中时无下划线 */
+    transition: all 0.3s ease; /* 添加过渡效果使切换更平滑 */
+}
+
+.active-tab {
+    color: #121212 !important; /* 选中时为黑色，!important 确保优先级 */
+    text-decoration-line: underline!important;
+    text-decoration-style: solid!important;
+    text-decoration-color: #3D8AF5!important;
+    text-decoration-thickness: 5px!important;
+    text-underline-offset: 2px!important;
+    font-weight: 500;
+    color: var(--Elements-Black, #121212);
+    text-align: center;
+    font-family: "Helvetica Neue";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+}
+
+.right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+.search-icon { 
+    width: 18px;
+    height: 19px;
+}
+.msg-icon {
+    width: 17px;
+    height: 18px;
+}
+.post {
+    padding: 4px 10px;
+    position: relative;
+    z-index: 1;
+    border-radius: 19px;
+    background: #fff; /* 内部背景色 */
+    cursor: pointer;
+    /* 取消原有border/border-image */
+    border: none;
+}
+
+.post::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 19px;
+    padding: 2px; /* 边框宽度 */
+    background: linear-gradient(90deg, #3D8AF5, #3DF574);
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box, 
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+}
+.post-text{
+    color: #000;
+    text-align: center;
+    font-family: Helvetica;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+}
+.banner{ 
+    margin-top: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 15px;
+}
+.bannerList{
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    overflow-x: scroll;
+    width: 90%;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE和Edge */
+}
+.bannerList::-webkit-scrollbar {
+    display: none; /* Chrome、Safari、Opera */
+}
+.banner-info{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin-right: 15px;
+   
+}
+.recommend-avatar{
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+}
+.recommend-name{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.name-text{
+    color: #000;
+    text-align: center;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: "Helvetica Neue";
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 22px; /* 162.722% */
+}
+.more{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    width: 10%;
+    z-index: 2;
+    box-shadow:
+                -24px 0 48px -24px rgba(0,0,0,0.08),
+                -8px 0 16px -8px rgba(0,0,0,0.04);
+    background-color: #FFF;
+    /* height: 100%; */
+}
+.all{
+    color: #3D8AF5;
+    text-align: center;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: Inter;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    display: block;
+    height: 100%;
+}
+.topic{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 95%;
+    margin: 0 auto;
+    margin-top: 15px;
+}
+.topic-text{ 
+    color: #000;
+    text-align: center;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: "Helvetica Neue";
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 21.154px; /* 151.099% */
+}
+.sort-icon{
+    width: 16px;
+    height: 16px;
+}
+.topic-list {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    width: 95%;
+    margin: 0 auto;
+    margin-top: 10px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+    gap: 10px;
+    padding: 5px 0;
+}
+
+.topic-list::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+}
+
+.topic-item {
+    flex-shrink: 0;
+    border-radius: 18px;
+    background: #EDEDED;
+    display: flex;
+    white-space: nowrap;
+}
+
+.topic-item-text{ 
+    color: #1A1A1A;
+    text-align: center;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: Inter;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    padding: 8px 10px;
+}
+ .all-topic {
+    flex-shrink: 0;
+    display: flex;
+    z-index: 3;
+} 
+.all-topic-text {
+    color: #1A1A1A;
+    background: #EDEDED; /* 默认灰色背景 */
+    border-radius: 18px; /* 和高亮时一致 */
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: Inter;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    padding: 8px 10px;
+    transition: background 0.2s, color 0.2s;
+}
+.all-topic-text.active-topic {
+    background: #3D8AF5;
+    color: #fff;
+}
+.topic-more {
+    flex-shrink: 0;
+    color: #3D8AF5;
+    text-align: center;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: Inter;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 21px;
+    z-index: 3;
+}
+.content{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin-top: 16px;
+}
+.tab{
+    width: 100%;
+    background: #F1F1F1;
+}
+.tab-content{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+}
+.tab-left{ 
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+.time{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+}
+.time-text{
+    color: #838993;
+    text-align: center;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: "Helvetica Neue";
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 21.154px; /* 151.099% */
+}
+.filter-mask {
+  position: fixed;
+  left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(0,0,0,0.05);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.filter {
+  width: 100vw;
+  background: #fff;
+  border-radius: 30px 30px 0 0;
+  box-shadow: 0 -2px 16px rgba(0,0,0,0.08);
+  padding: 10px 0 24px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: none;
+}
+.down-arrow{ 
+    width: 11px;
+    height: 6px;
+}
+
+.Featured-text, .announcement-text {
+    color: #000;
+    text-align: center;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: "Helvetica Neue";
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 21.154px; /* 151.099% */
+}
+
+.active-content-tab {
+    color: #3D8AF5 !important;
+}
+
+.down-tips { 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 29px;
+    background: #3D8AF5;
+    padding: 12px 20px;
+    z-index: 11;
+    width: fit-content;
+    margin: 0 auto;
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+}  
+
+.downTips-text { 
+    color: #FFF;
+    text-align: center;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: "PingFang SC";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 21px;
+    white-space: nowrap;
+}
+.card{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 95%;
+    margin: 0 auto;
+}
+.card-header { 
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 10px;
+}
+.personal-info { 
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.name-time { 
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 2px;
+}
+.avatar-img { 
+    width: 37px;
+    height: 37px;
+    border-radius: 10px;
+}
+.name{
+    color: #000;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: "Helvetica Neue";
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+}
+.card-time{
+    color: #6E6E6E;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: "Helvetica Neue";
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+}
+.follow-info{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+}
+.follow-btn{ 
+    display: flex;
+    border-radius: 19px;
+    border: 1px solid #3D8AF5;
+    background: #3D8AF5;
+    padding: 5px 10px;
+    justify-content: center;
+    align-items: center;
+}
+.follow-text{ 
+    color: #FFF;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: Inter;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 500;
+}
+.card-menu-img{
+    width: 24px;
+    height: 24px;
+}
+.card-text{
+    /* display: flex; */
+    justify-content: flex-start;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    width: 100%;
+    margin-top: 10px;
+}
+.card-text-content{
+    color: #1A1A1A;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: Helvetica;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px; /* 137.5% */
+}
+.card-text-topic{
+    color: #3D8AF5;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: Helvetica;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 400;
+    margin-top: 5px;
+}
+.card-img{
+    display: flex;
+    margin-top: 20px;
+    width: 105%;
+}
+.card-img-icon{
+    width: 452px;
+    height: 551px;
+}
+.card-menu{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 10px 0px;
+}
+.menu-icon{ 
+    width: 24px;
+    height: 24px;
+}
+.line{
+    width: 105%;
+    height: 10px;
+    background-color:#F1F1F1;;
+}
+.image-container {
+    position: relative;
+    width: 100%;
+    height: 551px;
+    overflow: hidden;
+    touch-action: pan-y pinch-zoom;
+    cursor: grab;
+}
+
+.image-container:active {
+    cursor: grabbing;
+}
+
+.card-img-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.image-indicators {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 4px 8px;
+    border-radius: 12px;
+}
+
+.image-indicators span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    transition: all 0.3s ease;
+}
+
+.image-indicators span.active {
+    background: white;
+    transform: scale(1.2);
+}
+.menu-div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+.menu-text{
+    color: #000;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: Inter;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+}
+.more-text {
+    color: #3D8AF5;
+    cursor: pointer;
+    margin-left: 2px;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: Helvetica;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.2; /* 137.5% */
+}
+
+.filter {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  background-color: #FFF;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -2px 16px rgba(0,0,0,0.08);
+  padding: 10px 0 30px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: none;
+  gap: 25px;
+}
+
+/* 进入和离开动画 */
+.slide-up-enter-active, .slide-up-leave-active {
+  transition: transform 0.3s cubic-bezier(.25,.8,.25,1), opacity 0.3s;
+}
+.slide-up-enter-from, .slide-up-leave-to {
+  transform: translateY(100%);
+  opacity: 0;
+}
+.slide-up-enter-to, .slide-up-leave-from {
+  transform: translateY(0);
+  opacity: 1;
+}
+.fileter-line{
+    background-color: #6E6E6E;
+    width: 9%;
+    height: 4px;
+    border-radius:  10px;
+
+}
+.cancel{
+    display: flex;
+    background-color: #EDEDED;
+    border-radius: 20px;
+    width: 85%;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0px;
+}
+.filter-menu.active {
+  color: #3D8AF5;
+  font-weight: bold;
+}
+.topic-item-text.active-topic {
+    background: #3D8AF5;
+    color: #fff;
+    border-radius: 18px;
+}
+</style>
+
