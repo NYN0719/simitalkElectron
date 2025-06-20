@@ -646,6 +646,10 @@ const handleKeyDown = (event) => {
     // 更新选区
     selection.removeAllRanges();
     selection.addRange(range);
+    nextTick(() => {
+      br.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      scrollToBottom();
+    });
     // fouceBlurNum()
     return;
   }
