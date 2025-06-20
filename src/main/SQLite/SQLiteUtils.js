@@ -361,7 +361,8 @@ async function clearTable(tableName) {
  * @param {Object} data - 要插入或替换的数据对象，其键值对代表表的列和对应的值。
  * @returns {Promise} 返回一个Promise对象，成功时resolve一个包含操作类型和消息的对象，失败时reject一个错误对象。
  */
-function insertOrReplaceToTable(tableName, data) {
+async function insertOrReplaceToTable(tableName, data) {
+  await addColumnsIfNotExist(tableName, [{field: 'msgRiskInfo', type: 'VARCHAR'}])
   return new Promise((resolve, reject) => {
     // 获取数据对象中的所有键
     const keys = Object.keys(data);
