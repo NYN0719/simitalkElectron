@@ -34,7 +34,7 @@
                       style="width: 100%; height: 100%"
                     />
                   </div>
-                  <span>{{ data.markName || data.groupName }}</span>
+                  <span>{{ data.markName || data.groupName || data.userNick}}</span>
                 </el-checkbox>
               </div>
             </div>
@@ -66,7 +66,7 @@
                   style="width: 100%; height: 100%"
                 />
               </div>
-              <span>{{ data.markName || data.groupName }}</span>
+              <span>{{ data.markName || data.groupName || data.userNick }}</span>
               <div class="deleicon" @click="deleSelectFriend(data, i)">
                 <el-icon>
                   <CircleClose />
@@ -416,7 +416,7 @@ const submitForwardOneByOne = async () => {
         msgContent,
         localUrl,
       };
-      if (ele.markName) {
+      if (ele.markName || ele.userNick) {
         // 好友聊天
         data.chartType = 0;
         data.targetID = ele.userId;
@@ -490,7 +490,7 @@ const submitForwardMerged = async () => {
         msgType: 0,
         msgContent: leaveMessage.value,
       };
-      if (ele.markName) {
+      if (ele.markName || ele.userNick) {
         // 好友聊天
         data.chartType = 0;
         data.targetID = ele.userId;

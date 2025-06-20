@@ -16,6 +16,7 @@ import {
 import { myWindow } from '../index'
 import {sendMsg} from "../socket/index"
 import {handleAddGroup,handleExitGroup} from "../handleMessage/index.js";
+import groupUserManager from '../SQLite/groupUserManager.ts';
 
 /** 
  * 同步添加或更新群用户表中的某个人信息
@@ -44,7 +45,7 @@ ipcMain.on('setOrUpdateGroupUserAll', async (event, { groupInfo, thirdID }) => {
 
 export async function setOrUpdateGroupUserAll({ groupInfo, thirdID }){
     await checkAndAddColumns(['userName','isDeputyGroupMaster','isGroupMaster']);
-    groupInfo.userList.forEach((ele) => {
+    const saveData = groupInfo.userList.map((ele) => {
         const data = {
             groupId: thirdID,
             userId: ele.userId,
@@ -55,8 +56,11 @@ export async function setOrUpdateGroupUserAll({ groupInfo, thirdID }){
             isDeputyGroupMaster: ele.isDeputyGroupMaster,
             isGroupMaster: ele.isGroupMaster,
         }
-        insertOrReplaceGroupUserToTable(data)
+        // insertOrReplaceGroupUserToTable(data)
+        return data;
     });
+
+    groupUserManager.batchInsertOrUpdateUsers(saveData);
 }
 
 
