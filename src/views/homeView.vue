@@ -1,10 +1,11 @@
 <script setup>
-import { ref,onMounted,onUnmounted} from 'vue'
+import { ref,onMounted,onUnmounted,computed} from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import axios from 'axios'
 import BaseToast from '@/components/BaseToast.vue'
 
-
+const { t } = useI18n()
 const activeTab = ref('discover') // 默认为广场
 const activeContentTab = ref('featured') // 默认为广场精选
 const topicNames = ref([]) // 添加topicNames响应式变量
@@ -24,6 +25,11 @@ const selectTab = (tab) => {
   activeTab.value = tab
 }
 
+const currentSortLabel = computed(() => {
+  const found = sortOptions.find(opt => opt.value === sortField.value)
+  return found ? found.label : ''
+})
+
 const showToast = ref(false)
 const toastMsg = ref('')
 
@@ -31,13 +37,14 @@ const showFilter = ref(false)
 
 const sortField = ref(1) // 1:最新,2:点赞,3:评论,4:收藏,5:观看时长,6:浏览量
 const sortOptions = [
-  { label: '最新', value: 1 },
-  { label: '点赞', value: 2 },
-  { label: '评论', value: 3 },
-  { label: '收藏', value: 4 },
-  { label: '观看时长', value: 5 },
-  { label: '浏览量', value: 6 },
+  { label: t('homeView.message.new'), value: 1 },
+  { label: t('homeView.message.like'), value: 2 },
+  { label: t('homeView.message.comment'), value: 3 },
+  { label: t('homeView.message.collect'), value: 4 },
+  { label: t('homeView.message.watch'), value: 5 },
+  { label: t('homeView.message.views'), value: 6 },
 ]
+
 
 const recommendList = ref([]) // 推荐用户列表
 const topicsParam = ref([]) // 选中的话题参数，初始为空数组
@@ -56,7 +63,7 @@ function handleForward(item) {
   const url = window.location.origin + '/details/' + item.articleId
   if (navigator.clipboard) {
     navigator.clipboard.writeText(url).then(() => {
-      handleShowToast('已复制到剪贴板，分享给你的朋友吧')
+      handleShowToast( t('homeView.message.shareTips'))
     })
   } else {
     // 兼容旧浏览器
@@ -66,7 +73,7 @@ function handleForward(item) {
     input.select()
     document.execCommand('copy')
     document.body.removeChild(input)
-    handleShowToast('已复制到剪贴板，分享给你的朋友吧')
+    handleShowToast( t('homeView.message.shareTips'))
   }
 }
 
@@ -327,18 +334,12 @@ const selectAllTopic = () => {
         <div class="header">
             <div class="left">
                 <div class="discover" @click="selectTab('discover')">
-                    <span :class="{ 'active-tab': activeTab === 'discover' }">广场</span>
+                    <span :class="{ 'active-tab': activeTab === 'discover' }">{{t('homeView.message.discover')}}</span>
                 </div>
             </div>
             <div class="right">
-                <!-- <div class="search">
-                    <img src="../assets/images/search.png" alt="搜索" class="search-icon"/>
-                </div>
-                <div class="msg">
-                    <img src="../assets/images/msg.png" alt="消息" class="msg-icon" />
-                </div> -->
                 <div class="post" @click="handleShowToast('请下载App后查看')">
-                    <span class="post-text">发布</span>
+                    <span class="post-text">{{t('homeView.message.post')}}</span>
                 </div>
             </div>
         </div>
@@ -354,7 +355,7 @@ const selectAllTopic = () => {
             </div>
            </div>
             <div class="more" @click="handleShowToast('请下载App后查看')">         
-                <span class="all">全部</span>
+                <span class="all">{{t('homeView.message.allPeople')}}</span>
             </div>
         </div>
 
@@ -392,7 +393,7 @@ const selectAllTopic = () => {
                         </div>
                     </div>
                     <div class="time">
-                        <span class="time-text" @click="showFilter = !showFilter">最新</span>
+                        <span class="time-text" @click="showFilter = !showFilter">{{ currentSortLabel }}</span>
                         <img src="../assets/images/down-arrow.png" class="down-arrow" />
                     </div>
                 </div>
