@@ -356,6 +356,8 @@ export default {
           send: "发送",
           multiSelect: "多选",
           locateMsg: "定位消息",
+          translate: "翻译",
+          cancelTranslate: "取消翻译",
         },
         createChatList: {
           //创建会话&群聊添加删除

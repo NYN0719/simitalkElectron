@@ -612,6 +612,16 @@ const canQuoteMessage = computed(() => {
          chatItemObj.value.msgType === 2 || 
          chatItemObj.value.msgType === 6;
 });
+// 是否手动翻译
+const isTranslate = computed(()=>{
+  return false
+})
+const showTranslate = computed(()=>{
+  return  chatItemObj.value.msgType === 0
+})
+const handleTranslate = () => {
+  console.log('handleTranslate')
+}
 </script>
 <template>
   <div class="context-menu-box" v-if="contextMenuObj.show">
@@ -632,6 +642,8 @@ const canQuoteMessage = computed(() => {
         >
           {{ getI18nPath('copy') }}
         </li>
+        <li @click="handleTranslate" v-if="!isTranslate&&showTranslate">{{ getI18nPath('translate') }}</li>
+        <li @click="handleTranslate" v-if="isTranslate&&showTranslate">{{ getI18nPath('cancelTranslate') }}</li>
         <li
           @click="forward"
           v-if="isMenuShow && online"

@@ -310,5 +310,11 @@ export default {
   questionFeedback: {
     method: 'post',
     url: '/v1/feedback/save'
+  },
+  // 翻译
+  translate: {
+    method: 'post',
+    url: '/v1/translate/toTargetLanguage',
+    glbUrl: '/v1/translate/translate'
   }
 };

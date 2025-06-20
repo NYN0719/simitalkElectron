@@ -361,6 +361,8 @@ export default {
           send: "Send",
           multiSelect: "Multi select",
           locateMsg: "Locate message",
+          translate: "Translate",
+          cancelTranslate: "Cancel translate",
         },
         createChatList: {
           //Create conversation & group chat add/remove
