@@ -1604,7 +1604,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
     right: -24px;
     top: 50%;
     transform: translateY(-50%);
-    z-index: 99999;
+    z-index: 999;
   }
   .quteImg {
     width: 40px;
