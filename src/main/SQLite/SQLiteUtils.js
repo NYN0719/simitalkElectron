@@ -16,26 +16,74 @@ function initDB(event, userId) {
   // 获取应用缓存目录
   const userDataPath = app.getPath("userData");
   const dbPath = resolve(userDataPath, `im_${userid}.sqlite`);
+  
   // 连接到数据库，如果不存在将会自动创建
   db = new sqlite3.Database(dbPath, async (err) => {
     if (err) {
       console.error("Failed to create/open database:", err.message);
     } else {
-      // console.log("Connected to the SQLite database:", dbPath);
-      //创建数据库成功后 创建必要表
-      //会话表
-      createSessionTable();
-      //群成员表
-      await createGroupUserTable();
-      const currentVersion = store.get("appVersion");
-      if(store.get("oneTimeJob") != currentVersion){
-        store.set("oneTimeJob",currentVersion);
-        oneTimeJobs[currentVersion] && oneTimeJobs[currentVersion](db);
+      try {
+        console.time('Database initialization'); // 添加性能监控
+        
+        // 创建必要表
+        await createSessionTable();
+        await createGroupUserTable();
+
+        // 添加msgRiskInfo列
+        await addColumnToAllTable();
+        // 版本检查和一次性任务
+        const currentVersion = store.get("appVersion");
+        if(store.get("oneTimeJob") != currentVersion){
+          store.set("oneTimeJob",currentVersion);
+          oneTimeJobs[currentVersion] && oneTimeJobs[currentVersion](db);
+        }
+
+        console.timeEnd('Database initialization'); // 输出初始化耗时
+      } catch (error) {
+        console.error('Database initialization error:', error);
       }
     }
   });
 }
 
+
+async function addColumnToAllTable() {
+   // 获取所有聊天相关的表
+   const tables = await new Promise((resolve, reject) => {
+    db.all(
+      `SELECT name FROM sqlite_master 
+       WHERE type='table' AND 
+       (name LIKE 'friend_msg_%' OR name LIKE 'groupChatTable_%')`,
+      (err, rows) => {
+        if (err) reject(err);
+        else resolve(rows.map(row => row.name));
+      }
+    );
+  });
+
+  // 需要添加的列
+  const requiredColumns = [{field: 'msgRiskInfo', type: 'VARCHAR'}];
+
+  // 使用事务批量处理所有表的列添加
+  await new Promise((resolve, reject) => {
+    db.run('BEGIN TRANSACTION', async err => {
+      if (err) {
+        reject(err);
+        return;
+      }
+
+      try {
+        for (const table of tables) {
+          await addColumnsIfNotExist(table, requiredColumns);
+        }
+        
+        db.run('COMMIT', resolve);
+      } catch (error) {
+        db.run('ROLLBACK', () => reject(error));
+      }
+    });
+  });
+}
 export function getDatabaseConnection(){
   return db;
 }
@@ -88,15 +136,10 @@ function createTable(sql) {
  * @param {function} callback 回调方法。
  */
 async function insertDataToTable(tableName, data) {
-  await addColumnsIfNotExist(tableName, [{field: 'msgRiskInfo', type: 'VARCHAR'}])
   return new Promise((resolve, reject) => {
-    // 获取数据对象中的所有键
     const keys = Object.keys(data);
-    // 获取数据对象中的所有值
     const values = Object.values(data);
-    // 构造SQL语句
     const sql = `INSERT INTO ${tableName} (${keys.join(",")}) VALUES (${values.map((v) => "?").join(",")})`;
-    // 执行SQL语句
     db.run(sql, values, function (err) {
       if (err) {
         reject(err)
@@ -362,19 +405,14 @@ async function clearTable(tableName) {
  * @returns {Promise} 返回一个Promise对象，成功时resolve一个包含操作类型和消息的对象，失败时reject一个错误对象。
  */
 async function insertOrReplaceToTable(tableName, data) {
-  await addColumnsIfNotExist(tableName, [{field: 'msgRiskInfo', type: 'VARCHAR'}])
   return new Promise((resolve, reject) => {
-    // 获取数据对象中的所有键
     const keys = Object.keys(data);
-    // 获取数据对象中的所有值
     const values = Object.values(data);
     const sql = `INSERT OR REPLACE INTO ${tableName} (${keys.join(",")}) VALUES (${values.map((v) => "?").join(",")})`;
     db.run(sql, values, function (err) {
       if (err) {
-        // 如果有错误，打印错误信息
         reject(err);
       } else {
-        // console.log('insertOrReplaceToTable success')
         resolve();
       }
     });
@@ -592,56 +630,49 @@ export function getChatInfoByMsgID({locateMsgId,friendID}){
  */
 function addColumnsIfNotExist(tableName, columns) {
   return new Promise((resolve, reject) => {
-      // 检查列是否存在的 SQL 语句
-      const checkColumnSql = `
-          SELECT sql 
-          FROM sqlite_master 
-          WHERE type='table' AND name='${tableName}'
-      `;
+    // 使用 PRAGMA 命令获取表结构，比查询 sqlite_master 更快
+    const sql = `PRAGMA table_info(${tableName});`;
+    
+    db.all(sql, [], (err, rows) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+      
+      if (!rows || rows.length === 0) {
+        reject(new Error(`Table ${tableName} does not exist.`));
+        return;
+      }
 
-      // 执行检查列是否存在的查询
-      db.get(checkColumnSql, (err, row) => {
-          if (err) {
-              reject(err);
-              return;
+      // 获取现有列名集合
+      const existingColumns = new Set(rows.map(row => row.name));
+      
+      // 过滤出需要添加的列
+      const columnsToAdd = columns.filter(col => !existingColumns.has(col.field));
+      
+      if (columnsToAdd.length === 0) {
+        resolve();
+        return;
+      }
+
+      // 构建单个 ALTER TABLE 语句，减少数据库操作次数
+      const alterStatements = columnsToAdd
+        .map(col => `ADD COLUMN ${col.field} ${col.type}`)
+        .join(', ');
+      
+      const alterSql = `ALTER TABLE ${tableName} ${alterStatements}`;
+      
+      db.run(alterSql, function(err) {
+        if (err) {
+          reject(err);
+        } else {
+          if (columnsToAdd.length > 0) {
+            console.log(`Added ${columnsToAdd.length} columns to ${tableName}`);
           }
-          if (!row) {
-              reject(new Error(`Table ${tableName} does not exist.`));
-              return;
-          }
-          const tableSql = row.sql;
-
-          // 循环处理每个要添加的列
-          let promises = columns.map((column) => {
-              return new Promise((innerResolve, innerReject) => {
-                  const { field, type } = column;
-                  if (!tableSql.includes(field)) {
-                      // 列不存在，添加列
-                      const addColumnSql = `ALTER TABLE ${tableName} ADD COLUMN ${field} ${type}`;
-                      db.run(addColumnSql, (err) => {
-                          if (err) {
-                              innerReject(err);
-                          } else {
-                              console.log(`Column ${field} added successfully.`);
-                              innerResolve();
-                          }
-                      });
-                  } else {
-                      // console.log(`Column ${field} already exists.`);
-                      innerResolve();
-                  }
-              });
-          });
-
-          // 等待所有列添加操作完成
-          Promise.all(promises)
-            .then(() => {
-                  resolve();
-              })
-            .catch((error) => {
-                  reject(error);
-              });
+          resolve();
+        }
       });
+    });
   });
 }
 
