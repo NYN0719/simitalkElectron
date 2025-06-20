@@ -345,20 +345,21 @@ onBeforeUnmount(() => {
   ipcRenderer.removeAllListeners('save-file-response');
 });
 
-// 监听路由变化
-watch(() => route.query, () => {
-  initUrl(route.query);
-});
-
-onMounted(async () => {
-  await initUrl(route.query);
+const initMedia = async (query) => {
+  await initUrl(query);
   if (mediaType.value === 'video') {
     initVideoPlayer();
   }
-  
-  ipcRenderer.on('update-window-url', (event, query) => {
+}
+// 监听路由变化
+watch(() => route.query, async (val) => {
+   initMedia(val);
+}, {immediate: true });
+
+onMounted(async () => {
+  ipcRenderer.on('update-window-url', async (event, query) => {
     const queryObj = Object.fromEntries(new URLSearchParams(query));
-    initUrl(queryObj);
+     initMedia(queryObj);
   });
 });
 
