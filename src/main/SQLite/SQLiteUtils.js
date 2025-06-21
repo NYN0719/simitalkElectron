@@ -65,24 +65,24 @@ async function addColumnToAllTable() {
   const requiredColumns = [{field: 'msgRiskInfo', type: 'VARCHAR'}];
 
   // 使用事务批量处理所有表的列添加
-  await new Promise((resolve, reject) => {
-    db.run('BEGIN TRANSACTION', async err => {
-      if (err) {
-        reject(err);
-        return;
-      }
+  await new Promise(async (resolve, reject) => {
+    // db.run('BEGIN TRANSACTION', async err => {
+    //   if (err) {
+    //     reject(err);
+    //     return;
+    //   }
 
       try {
         for (const table of tables) {
           await addColumnsIfNotExist(table, requiredColumns);
         }
         
-        db.run('COMMIT', resolve);
+        // db.run('COMMIT', resolve);
       } catch (error) {
-        db.run('ROLLBACK', () => reject(error));
+        // db.run('ROLLBACK', () => reject(error));
       }
     });
-  });
+  // });
 }
 export function getDatabaseConnection(){
   return db;
