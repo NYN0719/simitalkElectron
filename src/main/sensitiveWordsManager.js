@@ -168,20 +168,26 @@ class SensitiveWordsManager {
    * 2. 从接口获取敏感词列表
    * 3. 将敏感词插入数据库
    */
+  async initLocalWordsToTrie(){
+    const dbSensitiveWords = await this.getSensitiveWordsFromDB();
+    this.sensitiveWords = dbSensitiveWords;
+    this.loadWordsToTrie(this.sensitiveWords);
+  }
   async initialize() {
     try {
       this.initialized = false;
       // 重置 Trie 树
       this.blurTrie = this.createTrie();
       this.preciseTrie = this.createTrie();
+
+      await this.initLocalWordsToTrie();
       try {
          // 从接口获取敏感词
         const sensitiveWords = await this.pullSensitiveWords();
         this.sensitiveWords = sensitiveWords
       } catch (error) {
         // 请求失败从数据库获取敏感词
-        const dbSensitiveWords = await this.getSensitiveWordsFromDB();
-        this.sensitiveWords = dbSensitiveWords;
+        console.error("获取敏感词失败:", error);
       } 
       // 加载敏感词到 Trie 树
       this.loadWordsToTrie(this.sensitiveWords);

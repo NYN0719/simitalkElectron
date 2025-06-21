@@ -1,2 +1,2 @@
 // 子版本号
-export const CHILD_VERSION = "";
+export const CHILD_VERSION = "beta1";

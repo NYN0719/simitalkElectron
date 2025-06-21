@@ -178,7 +178,7 @@ const submit = async () => {
       const respones = await useAsyncData("kickOutGroupUser", data);
       if (respones.resultCode == 200) {
         ElMessage({
-          message: getI18nPath('kickOutSuccess'),
+          message: getI18nPath('deleteUserSuces'),
           type: "success",
         });
         updateSessionobj(props.nowSession);
@@ -214,7 +214,7 @@ const submit = async () => {
         const respones = await useAsyncData("addUser", data);
         if (respones.resultCode == 200) {
           ElMessage({
-            message: getI18nPath('addSuccess'),
+            message: getI18nPath('addUserSuces'),
             type: "success",
           });
         }
@@ -281,7 +281,7 @@ const submit = async () => {
         const respones = await useAsyncData("create", obj);
         if (respones.resultCode == 200) {
           ElMessage({
-            message: getI18nPath('createSuccess'),
+            message: getI18nPath('creatChatSuces'),
             type: "success",
           });
           loading.value = false;
@@ -293,7 +293,7 @@ const submit = async () => {
         }
       } catch (error) {
         ElMessage({
-          message: getI18nPath('createFailed'),
+          message: getI18nPath('creatChatFail'),
           type: "error",
         });
       }
