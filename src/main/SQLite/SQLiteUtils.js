@@ -362,7 +362,7 @@ async function clearTable(tableName) {
  * @returns {Promise} 返回一个Promise对象，成功时resolve一个包含操作类型和消息的对象，失败时reject一个错误对象。
  */
 function insertOrReplaceToTable(tableName, data) {
-  console.log(`insertOrReplaceToTable ${tableName}`);
+  // console.log(`insertOrReplaceToTable ${tableName}`);
   return new Promise((resolve, reject) => {
     // 获取数据对象中的所有键
     const keys = Object.keys(data);
