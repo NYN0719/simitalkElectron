@@ -593,7 +593,8 @@ export default{
                     logout:'退出登錄',
                     tipsVoice:'通知聲音',
                     newMsgVoice:'新消息通知聲音',
-                    selectLang:'語言',
+                    selectLang:'應用語言',
+                    setAppViewLanguage:'設置應用界面文字語言為',
                 },
                 UpdateNotification:{            //更新提示
                 tittle:'SimiTalk',
