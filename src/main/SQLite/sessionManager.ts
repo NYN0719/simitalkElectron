@@ -25,7 +25,6 @@ class SessionManager {
             unreadNum INTEGER, 
             show INTEGER, 
             disturbSetting TEXT, 
-            msgRiskInfo TEXT,
             UNIQUE ( thirdID)
         )`;
         const db = getDatabaseConnection();
@@ -72,9 +71,9 @@ class SessionManager {
                 try {
                     const stmt = db.prepare(
                         `INSERT OR REPLACE INTO ${this.tableName} 
-                        ( thirdID, thirdType, sessionPic, sessionName, isTop, sessionContent, sessionTime, unreadNum, show, disturbSetting, msgRiskInfo)
+                        ( thirdID, thirdType, sessionPic, sessionName, isTop, sessionContent, sessionTime, unreadNum, show, disturbSetting)
                         VALUES
-                        ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                        ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
                     );
 
                     for (const session of sessions) {
@@ -88,8 +87,7 @@ class SessionManager {
                             session.sessionTime || null,
                             session.unreadNum || 0,
                             session.show || null,
-                            session.disturbSetting || null,
-                            session.msgRiskInfo || null,
+                            session.disturbSetting || null
                         ]);
                     }
 
