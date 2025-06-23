@@ -631,7 +631,8 @@ export default {
           logout: "Log out",
           tipsVoice: "Notification sound",
           newMsgVoice: "New message notification sound",
-          selectLang:'language',
+          selectLang:'Application language',
+          setAppViewLanguage:'Set the application interface text language',
         },
         UpdateNotification: {
           //Update tips

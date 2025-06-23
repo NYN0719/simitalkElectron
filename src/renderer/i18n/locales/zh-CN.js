@@ -618,7 +618,8 @@ export default {
           logout: "退出登录",
           tipsVoice: "通知声音",
           newMsgVoice: "新消息通知声音",
-          selectLang:'语言'
+          selectLang:'应用语言',
+          setAppViewLanguage:'设置应用界面文字语言为',
         },
         UpdateNotification: {
           //更新提示

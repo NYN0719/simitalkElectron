@@ -105,8 +105,12 @@ function copyOrderNumber(val) {
               class="sound-switch"
             />
           </div>
+         
+        </div>
+        <div class="settings">
+          <span class="label">{{ getI18nPath('selectLang') }}</span>
           <div class="setting-item">
-            <span class="desc">{{ getI18nPath('selectLang') }}</span>
+            <span class="desc">{{ getI18nPath('setAppViewLanguage') }}</span>
             <LanguageSwitch />
           </div>
         </div>
@@ -157,7 +161,7 @@ function copyOrderNumber(val) {
       display: flex;
       align-items: center;
       padding: 5px 0 15px;
-
+      line-height: 26px;
       .label {
         font-size: 15px;
         margin-right: 15px;
