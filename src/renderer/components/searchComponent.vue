@@ -127,6 +127,10 @@ onMounted(() => {
         chatHistoryList.value = data || [];
     })
 
+    ipcRenderer.on("windowBlur",()=>{
+        clearInput();
+    })
+
     document.addEventListener('click', handleClickOutside);
     //测试
     // ipcRenderer.send("mainSearch", searchText.value);
@@ -186,7 +190,7 @@ function changeCurrentSession(obj){
         thirdID: obj.userId || obj.id,
         chartType: obj.userId ? 0 :1,
         sessionPic: obj.userHeadUrl || obj.groupHeadUrl,
-        sessionName: obj.markName || obj.markName || obj.groupName,
+        sessionName: obj.markName || obj.nickName || obj.groupName,
     });
     clearInput();
 }

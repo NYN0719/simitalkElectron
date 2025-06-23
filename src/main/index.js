@@ -34,6 +34,7 @@ import { join } from "path";
 import { electronApp, optimizer, is } from "@electron-toolkit/utils";
 import icon from "../../resources/icon.png";
 import { notifyRendererSession } from "./handleMessage/session";
+import { notifyRenderer } from "./ipcMain/ipcMainEvents";
 import { doScreenShot } from "./screenshots";
 import "./sendMessage/index.js";
 import "./log.js";
@@ -268,6 +269,9 @@ function createWindow() {
     // 清除未读消息计数
     // updateUnreadCount(0);
   });
+  mainWindow.on("blur",()=>{
+    notifyRenderer("windowBlur",{})
+  })
   //
   mainWindow.webContents.openDevTools({ mode: "bottom" });
 
