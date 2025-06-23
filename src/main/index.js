@@ -767,5 +767,12 @@ export function getSearchWindow(initData){
   }
   return searchWindow;
 }
+// 重启系统
+ipcMain.on('language-change-restart-system', () => {
+  // 重启应用 
+  app.relaunch();
+  // 退出当前实例
+  app.exit(0);
+})
 
 export { myWindow, searchWindow, updateUnreadCount };

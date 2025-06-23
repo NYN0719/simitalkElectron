@@ -666,6 +666,12 @@ export default {
         WarnComponent: {
           noNetworkTips: "请连接网络后重试",
         },
+        LanguageSwitch: {
+          switchLanguageTips: "切换语言，系统将重启，是否确认?",
+          confirm: "确认",
+          cancel: "取消",
+          tips: "提示",
+        },
       },
       hook: {
         useBlack: {

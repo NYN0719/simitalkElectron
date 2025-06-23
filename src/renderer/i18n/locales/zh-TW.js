@@ -641,6 +641,12 @@ export default{
                 WarnComponent:{
                     noNetworkTips:'請連接網路後重試',
                 },
+                LanguageSwitch: {
+                    switchLanguageTips: "切換語言，系統將重啟，是否確認?",
+                    confirm: "確定",
+                    cancel: "取消",
+                    tips: "提示",
+                },
             },
             hook:{
                 useBlack:{

@@ -681,6 +681,12 @@ export default {
         WarnComponent: {
           noNetworkTips: "Please connect to network and try again",
         },
+        LanguageSwitch: {
+          switchLanguageTips: "Switch language, system will restart, are you sure?",
+          confirm: "Confirm",
+          cancel: "Cancel",
+          tips: "Tips",
+        },
       },
       hook: {
         useBlack: {
