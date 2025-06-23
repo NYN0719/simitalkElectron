@@ -38,7 +38,7 @@ const contextMenuObj = computed(() => {
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const menuRef = ref(null);
-
+import useTranslate from "@/hook/useTranslate";
 // 用于计算菜单的位置，确保不超出屏幕边界
 const calculateMenuPosition = (x, y) => {
   const windowWidth = window.innerWidth;
@@ -621,6 +621,12 @@ const showTranslate = computed(()=>{
 })
 const handleTranslate = () => {
   console.log('handleTranslate')
+  const { translate } = useTranslate();
+  translate({
+    messageId: chatItemObj.value.clientMsgID,
+    content: chatItemObj.value.msgContent,
+  })
+
 }
 </script>
 <template>
