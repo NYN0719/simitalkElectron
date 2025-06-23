@@ -465,6 +465,21 @@ export const useChatStore = defineStore('SimiTalk', () => {
         unreadNum: 0,
       };
     } else {
+      const userSessionSettiongs = await getState('userSessionSettiongs');
+      let disturbSetting = false,isTop = false;
+      try{
+        if(chartType == 0){
+          disturbSetting = userSessionSettiongs.disturbSetting.openDisturbFriends.includes(thirdID);
+          isTop = userSessionSettiongs.topChatSetting.topChatFriends.includes(thirdID);
+        }else{
+          disturbSetting = userSessionSettiongs.disturbSetting.openDisturbGroups.includes(thirdID);
+          isTop = userSessionSettiongs.topChatSetting.topChatGroups.includes(thirdID);
+        }
+      }catch(e){
+        console.log(e);
+      }
+      console.log("isTop",isTop)
+
       sessionItem = {
         thirdID: thirdID,
         thirdType: chartType,
@@ -475,7 +490,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
         sessionTime: existingSession ? localData[0].sessionTime : Date.now(),
         unreadNum: 0,
         show: 0,
-        disturbSetting: nowSession.value.disturbSetting,
+        disturbSetting,
+        isTop
       };
     }
     window.electron.ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
