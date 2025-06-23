@@ -533,6 +533,17 @@ export const useChatStore = defineStore('SimiTalk', () => {
       return item;
     })
   }
+  // 翻译消息
+  function translateMsg(messageId,status,content){
+   const copyChatList =  chatList.value.map(item=>{
+      if(item.clientMsgID === messageId){
+        item.translateContent = content
+        item.translateStatus = status
+      }
+      return item
+    })
+    chatList.value = copyChatList
+  }
   return {
     // State
     userInfo,
@@ -601,6 +612,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     setMultiSelectMessages,
     setForwardMsgType,
     changeNowSession,
-    getNowSessionLatestChatList
+    getNowSessionLatestChatList,
+    translateMsg
   };
 });

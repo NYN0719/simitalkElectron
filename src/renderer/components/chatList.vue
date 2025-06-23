@@ -18,7 +18,7 @@
           :lastItemTime="getLastItemTime(index)"
           @media-loaded="handleMediaLoaded"
         />
-
+        <!-- 翻译组件 只有文字消息有翻译组件 -->
         <SensitiveWordsCheck :msg="itemData" />
       </template>
     </VirtList>

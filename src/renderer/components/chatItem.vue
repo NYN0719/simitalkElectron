@@ -23,6 +23,7 @@ import ChatItemArticle from "./chatItems/chatItemArticle.vue";
 import ChatItemCall from "./chatItems/chatItemCall.vue";
 import ChatItemForward from "./chatItems/chatItemForward.vue";
 import ChatItemQuote from "./chatItems/chatItemQuote.vue";
+import TranslateContent from "./translateContent.vue";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
@@ -533,8 +534,10 @@ function getExitGroupMsg(){
             </div>
           </div>
         </div>
+
       </div>
     </div>
+    <TranslateContent :chatItem="chatItem" v-if="chatItem.msgType === MESSAGE_TYPE.TEXT"/>
   </div>
 </template>
 <style lang="less">

@@ -617,7 +617,12 @@ const isTranslate = computed(()=>{
   return false
 })
 const showTranslate = computed(()=>{
-  return  chatItemObj.value.msgType === 0
+  const translateStatus = chatItemObj.value?.translateStatus
+  return chatItemObj.value.msgType === 0 && translateStatus!=1&&translateStatus!=2
+})
+const showCancelTranslate = computed(()=>{
+  const translateStatus = chatItemObj.value?.translateStatus
+  return chatItemObj.value.msgType === 0 && (translateStatus === 1 || translateStatus === 2)
 })
 const handleTranslate = () => {
   console.log('handleTranslate')
@@ -626,7 +631,15 @@ const handleTranslate = () => {
     messageId: chatItemObj.value.clientMsgID,
     content: chatItemObj.value.msgContent,
   })
-
+  hideMenu()
+}
+const handleCancelTranslate = () => {
+  console.log('handleCancelTranslate')
+  const { cancelTranslate } = useTranslate();
+  cancelTranslate({
+    messageId: chatItemObj.value.clientMsgID,
+  })
+  hideMenu()
 }
 </script>
 <template>
@@ -649,7 +662,7 @@ const handleTranslate = () => {
           {{ getI18nPath('copy') }}
         </li>
         <li @click="handleTranslate" v-if="!isTranslate&&showTranslate">{{ getI18nPath('translate') }}</li>
-        <li @click="handleTranslate" v-if="isTranslate&&showTranslate">{{ getI18nPath('cancelTranslate') }}</li>
+        <li @click="handleCancelTranslate" v-if="showCancelTranslate">{{ getI18nPath('cancelTranslate') }}</li>
         <li
           @click="forward"
           v-if="isMenuShow && online"
