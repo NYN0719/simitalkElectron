@@ -1,22 +1,34 @@
 export default {
-    homeView:{
-      message:{
-        discover:"发现",
-        post:"发布",
-        allPeople:"全部",
-        topic:"话题",
-        allTopic:"全部",
-        moreTopic:"更多",
-        moment:"广场精选",
-        announcement:"官方公告",
-        new:"最新",
-        cancel:"取消",
-        follow:"关注",
-        member:'成员',
-        downTips:'下载SimiTalk',
-        shareTips:'已复制到剪贴板，分享给你的朋友吧',
-        downAppTips:"请下载App后查看"
-      },
-
+  homeView:{
+    message:{
+      discover:"發現",
+      post:"發佈",
+      allPeople:"全部",
+      topic:"話題",
+      allTopic:"全部",
+      moreTopic:"更多",
+      moment:"廣場精選",
+      announcement:"官方公告",
+      new:"最新",
+      like:'按讚',
+      comment:"留言",
+      collect:"收藏",
+      watch:"觀看時長",
+      views:"瀏覽量",
+      cancel:"取消",
+      follow:"追蹤",
+      member:'成員',
+      downTips:'下載SimiTalk',
+      shareTips:'已複製到剪貼簿，分享給你的朋友吧',
+      downAppTips:"請下載App後查看"
+    },
+  },
+    detailsView:{
+      comment:"留言",
+      like:'按讚'
+    },
+    downView:{
+      downTips:'下載SimiTalkApp',
+      openApp:'打開SimiTalkApp'
     }
 }

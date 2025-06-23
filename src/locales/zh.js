@@ -1,3 +1,4 @@
+
 export default {
     homeView:{
       message:{
@@ -22,6 +23,14 @@ export default {
         shareTips:'已复制到剪贴板，分享给你的朋友吧',
         downAppTips:"请下载App后查看"
       },
-
-    }
+    },
+    detailsView:{
+        comment:"评论",
+        like:'点赞'
+      },
+    downView:{
+        downTips:'下载SimiTalkApp',
+        openApp:'打开SimiTalkApp'
+      }
+    
 }

@@ -92,7 +92,7 @@ onUnmounted(() => {
 const fetchData = async () => {
   try {
     loading.value = true
-    const response = await axios.post('/webApi/topicList', null, {
+    const response = await axios.post('/api/webApi/topicList', null, {
       params: {
         page: 1,
         size: 10
@@ -133,7 +133,7 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
         if (isOfficial) {
             params.official = "1"
         }
-        const response = await axios.post('/webApi/communityList', params)
+        const response = await axios.post('/api/webApi/communityList', params)
         console.log('原始响应数据：', response.data)
         
         if (response.data && response.data.content) {
@@ -291,7 +291,7 @@ const goDownload = () => {
 // 获取推荐用户
 const fetchRecommend = async () => {
   try {
-    const response = await axios.post('/webApi/recommend', null, {
+    const response = await axios.post('/api/webApi/recommend', null, {
       params: {
         page: 1,
         size: 10
@@ -338,14 +338,14 @@ const selectAllTopic = () => {
                 </div>
             </div>
             <div class="right">
-                <div class="post" @click="handleShowToast('请下载App后查看')">
+                <div class="post" @click="handleShowToast(t('homeView.message.downAppTips'))">
                     <span class="post-text">{{t('homeView.message.post')}}</span>
                 </div>
             </div>
         </div>
         <div class="banner">
            <div class="bannerList">
-             <div class="banner-info" @click="handleShowToast('请下载App后查看')" v-for="user in recommendList" :key="user.userNick + user.userHeadUrl">
+             <div class="banner-info" @click="handleShowToast(t('homeView.message.downAppTips'))" v-for="user in recommendList" :key="user.userNick + user.userHeadUrl">
                 <div class="avatar">
                     <img :src="user.userHeadUrl" class="recommend-avatar">
                 </div>
@@ -354,14 +354,14 @@ const selectAllTopic = () => {
                 </div>
             </div>
            </div>
-            <div class="more" @click="handleShowToast('请下载App后查看')">         
+            <div class="more" @click="handleShowToast(t('homeView.message.downAppTips'))">         
                 <span class="all">{{t('homeView.message.allPeople')}}</span>
             </div>
         </div>
 
         <div class="topic">
-            <span class="topic-text">话题</span>
-            <img src="../assets/images/sort.png" class="sort-icon"  @click="handleShowToast('请下载App后查看')" />
+            <span class="topic-text">{{t('homeView.message.topic')}}</span>
+            <img src="../assets/images/sort.png" class="sort-icon"  @click="handleShowToast(t('homeView.message.downAppTips'))" />
         </div>
         <div class="topic-list">
             <div class="all-topic" @click="selectAllTopic">
@@ -377,8 +377,8 @@ const selectAllTopic = () => {
                   @click="selectTopic(item)"
                 >{{ item }}</span>
             </div>
-            <div class="topic-more" @click="handleShowToast('请下载App后查看')">
-                <span class="topic-more-text">更多</span>
+            <div class="topic-more" @click="handleShowToast(t('homeView.message.downAppTips'))">
+                <span class="topic-more-text">{{t('homeView.message.moreTopic')}}</span>
             </div>
         </div>
         <div class="content">
@@ -386,10 +386,10 @@ const selectAllTopic = () => {
                 <div class="tab-content">
                     <div class="tab-left">
                         <div class="Featured" @click="selectContentTab('featured')">
-                            <span class="Featured-text" :class="{ 'active-content-tab': activeContentTab === 'featured' }">广场精选</span>
+                            <span class="Featured-text" :class="{ 'active-content-tab': activeContentTab === 'featured' }">{{t('homeView.message.moment')}}</span>
                         </div>
                         <div class="announcement" @click="selectContentTab('announcement')">
-                            <span class="announcement-text" :class="{ 'active-content-tab': activeContentTab === 'announcement' }">官方公告</span>
+                            <span class="announcement-text" :class="{ 'active-content-tab': activeContentTab === 'announcement' }">{{t('homeView.message.announcement')}}</span>
                         </div>
                     </div>
                     <div class="time">
@@ -408,14 +408,14 @@ const selectAllTopic = () => {
                               :class="{active: sortField === option.value}"
                               @click="handleSort(option)"
                             >{{ option.label }}</div>
-                            <div class="cancel" @click="showFilter = false">取消</div>
+                            <div class="cancel" @click="showFilter = false">{{t('homeView.message.cancel')}}</div>
                         </div>
                     </div>
                 </transition>
             </div>
             <div class="card" v-for="(item,index) in userInfo" :key="index" >
                 <div class="card-header">
-                    <div class="personal-info" @click="handleShowToast('请下载App后查看')" >
+                    <div class="personal-info" @click="handleShowToast(t('homeView.message.downAppTips'))" >
                         <img :src="item.userHeadUrl" class="avatar-img" />
                         <div class="name-time">
                             <span class="name">{{ item.userNick }}</span>
@@ -423,10 +423,10 @@ const selectAllTopic = () => {
                         </div>
                     </div>
                     <div class="follow-info">
-                        <div class="follow-btn" @click="handleShowToast('请下载App后查看')">
-                            <span class="follow-text" @click="handleShowToast('请下载App后查看')">关注</span>
+                        <div class="follow-btn" @click="handleShowToast(t('homeView.message.downAppTips'))">
+                            <span class="follow-text" >{{t('homeView.message.follow')}}</span>
                         </div>
-                        <div class="card-menu-icon" @click="handleShowToast('请下载App后查看')">
+                        <div class="card-menu-icon" @click="handleShowToast(t('homeView.message.downAppTips'))">
                             <img src="@/assets/images/card-menu.png" class="card-menu-img" />
                         </div>
                     </div>
@@ -462,7 +462,7 @@ const selectAllTopic = () => {
                         </div>
                     </div>
                 </div>
-                <div class="card-group" v-if="item.groupHeadUrl && item.groupName && item.groupCurrenPersonNum" @click="handleShowToast('请下载App后查看')">
+                <div class="card-group" v-if="item.groupHeadUrl && item.groupName && item.groupCurrenPersonNum" @click="handleShowToast(t('homeView.message.downAppTips'))">
                     <div class="group-info">
                         <div class="group-head">
                             <img :src="item.groupHeadUrl" class="group-avatar" />
@@ -472,7 +472,7 @@ const selectAllTopic = () => {
                             </div>
                         </div>
                         <div class="group-num">
-                            <span>成员({{item.groupCurrenPersonNum}})</span>
+                            <span>{{t('homeView.message.member')}}({{item.groupCurrenPersonNum}})</span>
                             <img src="../assets/images/group-icon2.png" class="group2" />
                         </div>
                     </div>
@@ -501,7 +501,7 @@ const selectAllTopic = () => {
             </div>
         </div>
         <div class="down-tips" @click="goDownload">
-            <span class="downTips-text">下载SimiTalk</span>
+            <span class="downTips-text">{{t('homeView.message.downTips')}}</span>
         </div>
     </div>
     <BaseToast v-model="showToast" :message="toastMsg" />

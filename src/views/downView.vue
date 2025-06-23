@@ -1,5 +1,7 @@
 <script setup>
+import { useI18n } from 'vue-i18n'
 
+const { t } = useI18n()
 </script>
 
 <template>
@@ -8,10 +10,10 @@
             <img src="../assets/images/icon.png" class="icon-img" />
         </div>
         <div class="down">
-            <span class="down-text">下载SimiTalkApp</span>
+            <span class="down-text">{{t('downView.downTips')}}</span>
         </div>
         <div class="open">
-            <span class="open-text">打开SimiTalkApp</span>
+            <span class="open-text">{{t('downView.openApp')}}</span>
         </div>
     </div>
 </template>

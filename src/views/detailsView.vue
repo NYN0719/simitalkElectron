@@ -3,6 +3,8 @@ import { ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'
 import BaseToast from '@/components/BaseToast.vue'
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 const route = useRoute()
 const router = useRouter()
@@ -30,7 +32,7 @@ const fetchData = async () => {
     error.value = null
     try {
         const articleId = route.params.id
-        const response = await axios.post('/webApi/communityInfo', { articleId })
+        const response = await axios.post('/api/webApi/communityInfo', { articleId })
         // 假设接口返回的数据结构为 response.data.content.data
         const item = response.data?.content?.data
         if (item) {
@@ -62,7 +64,7 @@ const fetchData = async () => {
 const getComments = async () => {
     if (!detail.value?.articleId) return
     try {
-        const response = await axios.post('/webApi/commentList', {
+        const response = await axios.post('/api/webApi/commentList', {
             articleId: detail.value.articleId
         })
         const list = response.data?.content?.data?.list || []
@@ -82,7 +84,7 @@ const getComments = async () => {
 const getLikeUsers = async () => {
     if (!detail.value?.articleId) return
     try {
-        const response = await axios.post('/webApi/getLikeUserList', null, {
+        const response = await axios.post('/api/webApi/getLikeUserList', null, {
             params: { articleId: detail.value.articleId }
         })
         const list = response.data?.content?.data?.list || []
@@ -185,7 +187,7 @@ function handleForward() {
     const url = window.location.origin + '/details/' + detail.value.articleId
     if (navigator.clipboard) {
         navigator.clipboard.writeText(url).then(() => {
-            handleShowToast('已复制到剪贴板，分享给你的朋友吧')
+            handleShowToast(t('homeView.message.shareTips'))
         })
     } else {
         // 兼容旧浏览器
@@ -195,7 +197,7 @@ function handleForward() {
         input.select()
         document.execCommand('copy')
         document.body.removeChild(input)
-        handleShowToast('已复制到剪贴板，分享给你的朋友吧')
+        handleShowToast(t('homeView.message.shareTips'))
     }
 }
 
@@ -208,16 +210,16 @@ function handleForward() {
         </div>
         <div class="content" v-if="detail">
             <div class="card-header">
-                <div class="personal-info" @click="handleShowToast('请下载App后查看')">
+                <div class="personal-info" @click="handleShowToast(t('homeView.message.downAppTips'))">
                     <img :src="detail.userHeadUrl" class="avatar-img" />
                     <div class="name-time">
                         <span class="name">{{ detail.userNick }}</span>
                         <span class="card-time">ID:{{ detail.userName }}</span>
                     </div>
                 </div>
-                <div class="follow-info" @click="handleShowToast('请下载App后查看')">
+                <div class="follow-info" @click="handleShowToast(t('homeView.message.downAppTips'))">
                     <div class="follow-btn">
-                        <span class="follow-text">关注</span>
+                        <span class="follow-text">{{t('homeView.message.follow')}}</span>
                     </div>
                     <div class="card-menu-icon">
                         <img src="@/assets/images/card-menu.png" class="card-menu-img" />
@@ -264,10 +266,10 @@ function handleForward() {
             <!-- 评论/点赞Tab切换 -->
             <div class="comments-likes">
                 <div class="comment-Details" @click="activeTab = 'comment'">
-                    <span class="comment-text" :class="{ underline: activeTab === 'comment' }">评论</span>
+                    <span class="comment-text" :class="{ underline: activeTab === 'comment' }">{{t('detailsView.comment')}}</span>
                 </div>
                 <div class="like-Details" @click="activeTab = 'like'">
-                    <span class="like-text" :class="{ underline: activeTab === 'like' }">点赞</span>
+                    <span class="like-text" :class="{ underline: activeTab === 'like' }">{{t('detailsView.like')}}</span>
                 </div>
             </div>
             <!-- 评论内容 -->

@@ -6,7 +6,7 @@ import axios from 'axios'
 import i18n from './i18n'
 
 // 配置axios默认值
-axios.defaults.baseURL = 'http://192.168.1.251:8953'  // 直接使用目标服务器地址
+// axios.defaults.baseURL = 'http://192.168.1.251:8953'  // 直接使用目标服务器地址
 axios.defaults.headers.post['Content-Type'] = 'application/json'
 axios.defaults.timeout = 10000
 
