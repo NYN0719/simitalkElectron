@@ -158,18 +158,26 @@ const handleScroll = (event) => {
   
   lastScrollTop = scrollTop;
 };
-
+const translateRiskMsgInfo = async() => {
+   chatStore.translateRiskMsgInfo();
+}
 onMounted(() => {
   eventBus.on("scrollToBottom", scrollToBottom);
-  
+  eventBus.on("language-change", (command) => {
+    translateRiskMsgInfo();
+  });
   // 初始化时滚动到底部
   nextTick(() => {
     scrollToBottom(true);
   });
+  
 });
 
 onBeforeUnmount(() => {
   eventBus.off("scrollToBottom", scrollToBottom);
+  eventBus.off("language-change", (command) => {
+    translateRiskMsgInfo();
+  });
 });
 
 watch(() => chatStore.locateClientMsgId, (newVal, oldVal) => {
