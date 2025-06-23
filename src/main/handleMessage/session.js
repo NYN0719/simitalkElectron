@@ -88,7 +88,7 @@ async function setSession(item, length) {
       }
 
 
-      if (userId === newItem.sendUserId) {
+      if (userId === newItem.sendUserId || userId === newItem.userId) {
         isAddUnreadNum = false
       }
     } else if (newItem.chartType === 0) {
@@ -109,7 +109,7 @@ async function setSession(item, length) {
         }
       }
 
-      if (userId === newItem.sendUserId) {
+      if (userId === newItem.sendUserId || userId === newItem.userId) {
         isAddUnreadNum = false
       }
     }
