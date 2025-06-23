@@ -1397,7 +1397,7 @@ onMounted(async ()=>{
             align-items: flex-start;
             padding: 0;
             flex-grow: 0;
-            flex-shrink: 0;
+            // flex-shrink: 0;
             .top-box-title {
               font-weight: 600;
               font-size: 14px;
@@ -1556,6 +1556,9 @@ onMounted(async ()=>{
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.remark-input{
+  // flex-shrink: 0;
 }
 </style>
 <style>
