@@ -258,6 +258,7 @@ export default{
                     questionFeedbackSuccess: "問題反饋成功",
                     questionFeedbackFailed: "問題反饋失敗:",
                     builtInDisplay: "內置顯示屏",
+                    operationTooFrequent: "操作太頻繁，請稍後重試！",
                 },
                 addFriend:{             //通訊錄 搜索添加好友
                     addMyselfFriend:'不能添加自己為好友',
