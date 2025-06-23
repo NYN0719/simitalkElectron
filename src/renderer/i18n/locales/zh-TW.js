@@ -346,6 +346,7 @@ export default{
                     locateMsg:'定位消息',
                     translate:'翻譯',
                     cancelTranslate:'取消翻譯',
+                    saveSuccess: "保存成功",
                 },
                 createChatList:{            //創建會話&群組聊天添加刪除
                     deleteUserSuces:'踢出成功',
@@ -642,6 +643,12 @@ export default{
                 },
                 WarnComponent:{
                     noNetworkTips:'請連接網路後重試',
+                },
+                LanguageSwitch: {
+                    switchLanguageTips: "切換語言，系統將重啟，是否確認?",
+                    confirm: "確定",
+                    cancel: "取消",
+                    tips: "提示",
                 },
             },
             hook:{

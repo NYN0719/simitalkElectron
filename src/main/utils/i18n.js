@@ -6,7 +6,7 @@ import { createI18n } from "vue-i18n";
 
 const i18n = createI18n({
   legacy: false, // 使用 Composition API 模式
-  locale: getState("state.language") || "en-US", // 默认语言
+  locale: getState(null, "state.language") || "en-US", // 默认语言
   fallbackLocale: "en-US", // 备用语言
   messages: {
     "zh-CN": zhCN,

@@ -358,6 +358,7 @@ export default {
           locateMsg: "定位消息",
           translate: "翻译",
           cancelTranslate: "取消翻译",
+          saveSuccess: "保存成功",
         },
         createChatList: {
           //创建会话&群聊添加删除
@@ -667,6 +668,12 @@ export default {
         virtuaScroller: {},
         WarnComponent: {
           noNetworkTips: "请连接网络后重试",
+        },
+        LanguageSwitch: {
+          switchLanguageTips: "切换语言，系统将重启，是否确认?",
+          confirm: "确认",
+          cancel: "取消",
+          tips: "提示",
         },
       },
       hook: {

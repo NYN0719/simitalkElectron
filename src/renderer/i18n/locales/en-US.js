@@ -363,6 +363,7 @@ export default {
           locateMsg: "Locate message",
           translate: "Translate",
           cancelTranslate: "Cancel translate",
+          saveSuccess: "Save successful",
         },
         createChatList: {
           //Create conversation & group chat add/remove
@@ -682,6 +683,12 @@ export default {
         virtuaScroller: {},
         WarnComponent: {
           noNetworkTips: "Please connect to network and try again",
+        },
+        LanguageSwitch: {
+          switchLanguageTips: "Switch language, system will restart, are you sure?",
+          confirm: "Confirm",
+          cancel: "Cancel",
+          tips: "Tips",
         },
       },
       hook: {

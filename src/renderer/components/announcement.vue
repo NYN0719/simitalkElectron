@@ -60,7 +60,7 @@ const getList = async () => {
     addAnnouncement.value = true;
     textarea.value = props.noticeMsg.obj.groupNotice.replace(/\\n/g, "\n");
   }
-  announcementTitle.value = +"的群公告";
+  announcementTitle.value = +getI18nPath('userAnnouncement');
 };
 getList();
 
@@ -81,9 +81,9 @@ const clickFlg = async (item) => {
 };
 // 提交
 const submit = async () => {
-  ElMessageBox.confirm("该公告会通知全部群组成员，是否要发布？", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
+  ElMessageBox.confirm(getI18nPath('announcementTips'), {
+    confirmButtonText:getI18nPath('confirm'),
+    cancelButtonText: getI18nPath('cancel'),
   })
     .then(async () => {
       const formattedContent = textarea.value.replace(/\n/g, "\\n");
@@ -102,7 +102,7 @@ const submit = async () => {
           messageType: 0,
           targetID: props.nowSession.thirdID,
           chartType: 1,
-          msgContent: "群公告\n" + newFormattedContent,
+          msgContent: getI18nPath('announcementLineBreak') + newFormattedContent,
           messageBody: {
             clientMessageId,
           },
@@ -128,9 +128,9 @@ const menuItem = async (item, val) => {
     textarea.value = item.groupNotice; // 群公告文字
     groupNoticeId.value = item.groupNoticeId; //群公告id
   } else {
-    ElMessageBox.confirm("确定要删除此条群组公告？", {
-      confirmButtonText: "确定",
-      cancelButtonText: "取消",
+    ElMessageBox.confirm(getI18nPath('deleteAnnounTips'), {
+      confirmButtonText: getI18nPath('confirm'),
+      cancelButtonText: getI18nPath('cancel'),
     })
       .then(async () => {
         const delResopone = await useAsyncData("delGroupNotice", {
@@ -252,7 +252,7 @@ const flagShow = () => {
       >
         <el-button @click="addAnnouncement = false">{{ getI18nPath('cancel') }}</el-button>
         <el-button type="primary" :disabled="!textarea" @click="submit"
-          >{{ getI18nPath('submit') }}</el-button
+          >{{ getI18nPath('Submit') }}</el-button
         >
       </span>
       <span slot="footer" class="dialog-footer" v-if="noticeMsg.type == 2">

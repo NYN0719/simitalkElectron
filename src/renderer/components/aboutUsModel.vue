@@ -12,6 +12,7 @@ import { createMessage } from "@/common/plugins/globalMessage";
 const chatStore = useChatStore();
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+
 const props = defineProps({
   aboutUsModelShow: {
     type: Boolean,
@@ -19,7 +20,15 @@ const props = defineProps({
   },
 });
 const systemInfo = ref({});
-const iconPath = ref(import.meta.env.VITE_APP_TYPE == 'global'?'../assets/images/simitalk.png':'../assets/images/icon.png')
+const fileTypeImages = {
+  0: new URL("@/assets/images/simitalk.png", import.meta.url).href,
+  1: new URL("@/assets/images/icon.png", import.meta.url).href,
+};
+const iconPath = ref(
+  import.meta.env.VITE_APP_TYPE == 'global'
+    ? fileTypeImages[0]
+    : fileTypeImages[1]
+)
 const getObjInfo = async () => {
   try {
     systemInfo.value = await ipcRenderer.invoke("get-system-info");
