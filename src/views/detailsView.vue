@@ -1,9 +1,9 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import axios from 'axios'
 import BaseToast from '@/components/BaseToast.vue'
 import { useI18n } from 'vue-i18n'
+import { getCommunityInfo, getCommentList, getLikeUserList } from '@/api/home'
 const { t } = useI18n()
 
 const route = useRoute()
@@ -32,7 +32,7 @@ const fetchData = async () => {
     error.value = null
     try {
         const articleId = route.params.id
-        const response = await axios.post('/api/webApi/communityInfo', { articleId })
+        const response = await getCommunityInfo(articleId)
         // 假设接口返回的数据结构为 response.data.content.data
         const item = response.data?.content?.data
         if (item) {
@@ -64,9 +64,7 @@ const fetchData = async () => {
 const getComments = async () => {
     if (!detail.value?.articleId) return
     try {
-        const response = await axios.post('/api/webApi/commentList', {
-            articleId: detail.value.articleId
-        })
+        const response = await getCommentList(detail.value.articleId)
         const list = response.data?.content?.data?.list || []
         comments.value = list.map(item => ({
             userNick: item.userNick,
@@ -84,9 +82,7 @@ const getComments = async () => {
 const getLikeUsers = async () => {
     if (!detail.value?.articleId) return
     try {
-        const response = await axios.post('/api/webApi/getLikeUserList', null, {
-            params: { articleId: detail.value.articleId }
-        })
+        const response = await getLikeUserList(detail.value.articleId)
         const list = response.data?.content?.data?.list || []
         likeUsers.value = list.map(item => ({
             userHeaderUrl: item.userHeaderUrl,

@@ -2,8 +2,8 @@
 import { ref,onMounted,onUnmounted,computed} from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import axios from 'axios'
 import BaseToast from '@/components/BaseToast.vue'
+import { getTopicList, getCommunityList, getRecommendList } from '@/api/home'
 
 const { t } = useI18n()
 const activeTab = ref('discover') // 默认为广场
@@ -92,12 +92,7 @@ onUnmounted(() => {
 const fetchData = async () => {
   try {
     loading.value = true
-    const response = await axios.post('/api/webApi/topicList', null, {
-      params: {
-        page: 1,
-        size: 10
-      }
-    })
+    const response = await getTopicList({ page: 1, size: 10 })
     console.log('完整响应数据：', response)
     
     if (response.data && response.data.content) {
@@ -133,7 +128,7 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
         if (isOfficial) {
             params.official = "1"
         }
-        const response = await axios.post('/api/webApi/communityList', params)
+        const response = await getCommunityList(params)
         console.log('原始响应数据：', response.data)
         
         if (response.data && response.data.content) {
@@ -291,12 +286,7 @@ const goDownload = () => {
 // 获取推荐用户
 const fetchRecommend = async () => {
   try {
-    const response = await axios.post('/api/webApi/recommend', null, {
-      params: {
-        page: 1,
-        size: 10
-      }
-    })
+    const response = await getRecommendList({ page: 1, size: 10 })
     // 取 list 数组
     const list = response.data?.content?.data?.list
     if (Array.isArray(list)) {
