@@ -167,16 +167,16 @@
           <div v-if="chatItem.qutamsg !== getI18nPath('disappearMsg')">
             <el-image
               ref="imageRef"
-              v-if="JSON.parse(chatItem.qutamsg).localUrl"
-              :src="`file://${JSON.parse(chatItem.qutamsg).localUrl}`"
+              v-if="parsedQutamsg?.localUrl"
+              :src="`file://${parsedQutamsg?.localUrl}`"
               :preview-src-list="[
-                `file://${JSON.parse(chatItem.qutamsg).localUrl}`,
+                `file://${parsedQutamsg?.localUrl}`,
               ]"
               :hide-on-click-modal="true"
               fit="cover"
               class="content-img"
               style="width: 50px; height: 50px"
-              @error="handleImageErrorQute(JSON.parse(chatItem.qutamsg))"
+              @error="handleImageErrorQute(parsedQutamsg)"
               lazy
               :preview-teleported="true"
               @contextmenu.prevent
@@ -295,7 +295,7 @@
               alt=""
             />
             <p class="voice-time" style="float: right">
-              {{ JSON.parse(chatItem.qutamsg).voiceTime + "″" }}
+              {{ parsedQutamsg?.voiceTime ? parsedQutamsg.voiceTime + "″" : "" }}
             </p>
           </div>
           <div v-else>
@@ -548,6 +548,18 @@ const parsedData = computed(() => {
   }
 });
 
+// 安全地解析qutamsg，避免撤回消息的JSON解析错误
+const parsedQutamsg = computed(() => {
+  if (props.chatItem.qutamsg === getI18nPath('disappearMsg')) {
+    return null;
+  }
+  try {
+    return JSON.parse(props.chatItem.qutamsg);
+  } catch (e) {
+    return null;
+  }
+});
+
 const formattedQuoteText = computed(() => {
   if (!parsedData.value?.text) {
     return "";
@@ -648,8 +660,8 @@ const prviewChat = (chatItem) => {
     const obj = {
       clientMsgID: chatItem.clientMsgID,
       msgType: 1,
-      localUrl: JSON.parse(chatItem.qutamsg).localUrl,
-      thumbWidth: JSON.parse(chatItem.qutamsg).thumbWidth,
+      localUrl: parsedQutamsg.value?.localUrl,
+      thumbWidth: parsedQutamsg.value?.thumbWidth,
     };
     return chatStore.setPrivewChat(obj);
   } else if (chatItem.msgType == 25 && chatItem.quotedMsgInfo.msgType == 13) {
