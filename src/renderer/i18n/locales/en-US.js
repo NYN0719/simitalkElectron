@@ -269,6 +269,7 @@ export default {
           questionFeedbackSuccess: "Question feedback successful",
           questionFeedbackFailed: "Question feedback failed:",
           builtInDisplay: "Built-in display",
+          operationTooFrequent: "Operation too frequent, please try again later!",
         },
         addFriend: {
           //Contacts search and add friends

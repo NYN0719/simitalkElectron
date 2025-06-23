@@ -266,6 +266,7 @@ export default {
           questionFeedbackSuccess: "问题反馈成功",
           questionFeedbackFailed: "问题反馈失败:",
           builtInDisplay: "内置显示屏",
+          operationTooFrequent: "操作太频繁，请稍后重试！",
         },
         addFriend: {
           //通讯录 搜索添加好友

@@ -143,11 +143,15 @@ const submitQuestion = async() => {
     fileUrl: fileUrl.value
   }).then(res=>{
     if(res.resultCode ==200){
-      createMessage('问题反馈成功')
+      createMessage(getI18nPath('questionFeedbackSuccess'))
       dialogQuestionVisible.value = false;
     }else{
-      createMessage('问题反馈失败:'+res?.resultDesc)
+      if(res?.resultCode == 'E001'){
+      createMessage(getI18nPath('questionFeedbackFailed')+getI18nPath('operationTooFrequent'))
+    }else{
+      createMessage(getI18nPath('questionFeedbackFailed'))
     }
+  }
   }).finally(()=>{
     questionFeedbackLoading.value = false;  
   })
