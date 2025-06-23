@@ -478,7 +478,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
       }catch(e){
         console.log(e);
       }
-      console.log("isTop",isTop)
 
       sessionItem = {
         thirdID: thirdID,
