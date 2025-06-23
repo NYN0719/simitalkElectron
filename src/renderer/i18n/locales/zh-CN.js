@@ -524,6 +524,7 @@ export default {
           cleanMsgHistory: "清空聊天记录",
           exitGroup:'退出群组',
           dismissGroup:'解散群组',
+          groupNameLengthLimit:'群聊名称不能超过36个字符',
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",

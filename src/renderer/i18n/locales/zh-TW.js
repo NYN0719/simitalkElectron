@@ -504,6 +504,7 @@ export default{
                     deleteGroup:'刪除群組',
                     dismissGroup:'解散群組',
                     exitGroup:'退出群組',
+                    groupNameLengthLimit:'群聊名稱不能超過36個字符',
                 },
                 MultiSelectBar:{ 
                     choseMsgTips:'請至少選擇一條消息',
