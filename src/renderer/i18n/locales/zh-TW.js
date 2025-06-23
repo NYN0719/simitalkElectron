@@ -344,6 +344,7 @@ export default{
                     send:'發送',
                     multiSelect:'多選',
                     locateMsg:'定位消息',
+                    saveSuccess: "保存成功",
                 },
                 createChatList:{            //創建會話&群組聊天添加刪除
                     deleteUserSuces:'踢出成功',

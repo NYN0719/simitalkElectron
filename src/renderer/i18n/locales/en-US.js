@@ -361,6 +361,7 @@ export default {
           send: "Send",
           multiSelect: "Multi select",
           locateMsg: "Locate message",
+          saveSuccess: "Save successful",
         },
         createChatList: {
           //Create conversation & group chat add/remove

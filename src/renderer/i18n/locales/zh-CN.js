@@ -356,6 +356,7 @@ export default {
           send: "发送",
           multiSelect: "多选",
           locateMsg: "定位消息",
+          saveSuccess: "保存成功",
         },
         createChatList: {
           //创建会话&群聊添加删除
