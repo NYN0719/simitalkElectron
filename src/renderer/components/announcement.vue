@@ -81,9 +81,9 @@ const clickFlg = async (item) => {
 };
 // 提交
 const submit = async () => {
-  ElMessageBox.confirm("该公告会通知全部群组成员，是否要发布？", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
+  ElMessageBox.confirm(getI18nPath('announcementTips'), {
+    confirmButtonText:getI18nPath('confirm'),
+    cancelButtonText: getI18nPath('cancel'),
   })
     .then(async () => {
       const formattedContent = textarea.value.replace(/\n/g, "\\n");
@@ -252,7 +252,7 @@ const flagShow = () => {
       >
         <el-button @click="addAnnouncement = false">{{ getI18nPath('cancel') }}</el-button>
         <el-button type="primary" :disabled="!textarea" @click="submit"
-          >{{ getI18nPath('submit') }}</el-button
+          >{{ getI18nPath('Submit') }}</el-button
         >
       </span>
       <span slot="footer" class="dialog-footer" v-if="noticeMsg.type == 2">
