@@ -21,6 +21,7 @@ import handleGroupManagerChange from "./handleGroupManagerChange";
 import GroupUserManager from "../SQLite/groupUserManager.ts";
 import ChatManager from "../SQLite/chatManager.ts";
 import {pushDataChat} from "../ipcMain/ipcMainChat.js"
+import {sendMsg} from "../socket";
 
 /**
  * 并行处理好友消息的函数。
@@ -42,16 +43,17 @@ async function handleFirendMessage(unreadList,isHistory) {
     // 排序
     element.chartList.sort((a, b) => a.msgTime - b.msgTime)
     // 过滤撤回消息
-    let revokeMsg = [];
+    let revokeMsg = [],revokeMsgIds=[];
     element.chartList.forEach(item => {
       if (item.messageType == MESSAGETYPE.REVOKE) {
         revokeMsg.push(item);
       }
     });
     // 过滤掉被撤回的消息
-    element.chartList = element.chartList.filter(item =>
-      !revokeMsg.some(item2 => item2.messageBody.withdrawMessageId === item.messageBody.clientMessageId)
-    );
+    element.chartList = element.chartList.filter(item => {
+      revokeMsgIds.push(item.messageBody.messageId);
+      return !revokeMsg.some(item2 => item2.messageBody.withdrawMessageId === item.messageBody.clientMessageId)
+    });
     const promises = element.chartList.map(item => {
       const { clientTableId } = item
       if (!clientTableId) {
@@ -64,7 +66,18 @@ async function handleFirendMessage(unreadList,isHistory) {
       }
       return identifyMessageType(item,isHistory)
     })
-    await Promise.all(promises)
+
+    const promises2 = revokeMsgIds.map(item => {
+      return new Promise(resolve => {
+        sendMsg({
+          objectType: 3,
+          chartType: 0,
+          messageId: item,
+        })
+        resolve();
+      })
+    })
+    await Promise.all([...promises,...promises2])
     await unreadSetSession(element.chartList)
   }
 }
@@ -86,14 +99,17 @@ async function handleGroupMessage(unreadList, isHistory) {
       await createGroupChatTable(element.groupId)
       element.chartList.sort((a, b) => a.msgTime - b.msgTime);
       // 过滤撤回消息
-      let revokeMsg = []
+      let revokeMsg = [],revokeMsgIds=[];
       element.chartList.forEach(item => {
         if (item.messageType == MESSAGETYPE.REVOKE) {
           revokeMsg.push(item)
         }
       })
       if (revokeMsg.length > 0) {
-        element.chartList = element.chartList.filter(item => revokeMsg.some(item2 => item2.messageBody.withdrawMessageId != item.messageBody.clientMessageId))
+        element.chartList = element.chartList.filter(item => {
+          revokeMsgIds.push(item.messageBody.messageId);
+          return revokeMsg.some(item2 => item2.messageBody.withdrawMessageId != item.messageBody.clientMessageId)
+        })
       }
 
       // 将 chartList 处理转换为 Promise 数组
@@ -102,7 +118,17 @@ async function handleGroupMessage(unreadList, isHistory) {
         item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
         return identifyMessageType(item, isHistory)
       })
-      await Promise.all(promises)
+      const promises2 = revokeMsgIds.map(item => {
+        return new Promise(resolve => {
+          sendMsg({
+            objectType: 3,
+            chartType: 0,
+            messageId: item,
+          })
+          resolve();
+        })
+      })
+      await Promise.all([...promises, ...promises2])
       await unreadSetSession(element.chartList)
     }
   } catch (error) {
