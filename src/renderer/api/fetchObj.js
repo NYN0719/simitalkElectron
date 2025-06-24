@@ -310,5 +310,11 @@ export default {
   questionFeedback: {
     method: 'post',
     url: '/v1/feedback/save'
-  }
+  },
+  // 获取配置
+  getConfig: {
+    method: 'post',
+    url: '/v1/config/data/first',
+    glbUrl: '/v1/config/one',
+  },
 };

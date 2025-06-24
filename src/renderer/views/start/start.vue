@@ -25,6 +25,8 @@ import { ElMessage } from "element-plus";
 import UpdateNotification from "@/components/UpdateNotification.vue";
 import { CHILD_VERSION } from "@/constants/config";
 import useI18nPath from "@/hook/useI18n";
+import { useI18n } from 'vue-i18n';
+const { locale } = useI18n();
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 // 国旗问题
 let documentClickEvt = function (event) {
@@ -79,15 +81,17 @@ let schemaPopoverData = reactive({
 });
 
 const openUserService = async () => {
-  await window.api.openExternal(
-    "https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_service_agreement.html"
-  );
+  const config = await useAsyncData("getConfig",{
+    group:locale.value == 'en-US' ? 'simitalk_user_service_agreement_english' : 'simitalk_user_service_agreement'
+  });
+  await window.api.openExternal(config.content.data);
 };
 
 const openPrivacyPolicy = async () => {
-  await window.api.openExternal(
-    "https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_privacy_policy.html"
-  );
+  const config = await useAsyncData("getConfig",{
+    group:locale.value == 'en-US' ? 'simitalk_user_privacy_policy_english' : 'simitalk_user_privacy_policy'
+  });
+  await window.api.openExternal(config.content.data);
 };
 const sort = (a, b) => {
   const topCountries = ["cn", "hk", "tw"];
