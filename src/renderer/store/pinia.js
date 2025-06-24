@@ -7,6 +7,12 @@ import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
 import { getState } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath('message.renderer.store.pinia');
+const languageMap = {
+  "zh-CN": "zh_CN",
+  "en-US": "en_US",
+  "zh-TW": "zh_TW",
+}
+
 
 
 import { FORWARD_MSG_TYPE } from "@/constants";
@@ -51,6 +57,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
   const lastSelectedThirdID = ref(null); //最后一次选中的会话id
   const updateAvatarList = ref(new Set()); //头像更新列表
   const chatListIsScrolledToBottom = ref(true); // 聊天列表虚拟列表组件引用
+  
 
   // 合并消息查看
   const hebingMsgData = ref({
@@ -108,7 +115,29 @@ export const useChatStore = defineStore('SimiTalk', () => {
     });
     sessionList.value = list;
   }
-
+  // 翻译历史风险词
+  async function translateRiskMsgInfo(){
+   const list = chatList.value
+    const warningWordConfig = await getState("state.warningWordConfig");
+    const language = await getState("state.language");
+    const target = languageMap[language] ?? "zh_CN";
+    const getLanguage = (data) => {
+      return data?.[target] ?? "";
+    }
+    const newList = list.map(item=>{
+      if(item.msgRiskInfo){
+        const parseMsgRiskInfo = JSON.parse(item.msgRiskInfo)
+        if(parseMsgRiskInfo.isRisk){
+          const typeId = parseMsgRiskInfo.matches[0].typeId
+          const warningText = getLanguage(warningWordConfig[typeId])
+          parseMsgRiskInfo.warningText = warningText
+          item.msgRiskInfo = JSON.stringify(parseMsgRiskInfo)
+        }
+      }
+      return item
+    })
+    chatList.value = newList
+  }
   async function getChaList(data) {
     const { thirdID, thirdType } = nowSession.value;
     if (data.thirdID === thirdID) {
@@ -154,6 +183,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
         if (data.isFirst) {
           if (data.thirdID === nowSession.value.thirdID) {
             chatList.value = list;
+            translateRiskMsgInfo()
           }
         } else {
           if (data.thirdID === nowSession.value.thirdID) {
@@ -164,8 +194,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
               merged = [...list,...chatList.value, ];
             }
             const unique = Array.from(new Map(merged.map(item => [item.clientMsgID, item])).values());
-            chatList.value = unique;
-
+            chatList.value = unique
+            translateRiskMsgInfo()
           }
         }
 
@@ -601,6 +631,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     setMultiSelectMessages,
     setForwardMsgType,
     changeNowSession,
-    getNowSessionLatestChatList
+    getNowSessionLatestChatList,
+    translateRiskMsgInfo
   };
 });
