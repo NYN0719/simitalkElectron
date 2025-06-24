@@ -25,7 +25,7 @@ import { ElMessage } from "element-plus";
 import UpdateNotification from "@/components/UpdateNotification.vue";
 import { CHILD_VERSION } from "@/constants/config";
 import useI18nPath from "@/hook/useI18n";
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
 // 国旗问题
 let documentClickEvt = function (event) {
   setTimeout(() => {
@@ -169,7 +169,8 @@ const onLogin = async () => {
       localStorage.setItem("countryCode", schemaPopoverData.default);
       loading.value = false;
     } else {
-      $message.error(loginObj.resultDesc);
+      const { resultCode, resultDesc } = loginObj
+      $message.error(code2Translate(resultCode,resultDesc));
       loading.value = false;
     }
   } catch (error) {
@@ -233,7 +234,7 @@ const onSignup = async () => {
     if (registerObj.resultCode === 200) {
       loading.value = false;
       $message({
-        message: registerObj.resultDesc,
+        message: code2Translate(registerObj.resultCode,registerObj.resultDesc),
         type: "success",
       });
 
@@ -249,8 +250,9 @@ const onSignup = async () => {
       router.push({ name: "home", replace: true });
     } else {
       loading.value = false;
+      const { resultCode, resultDesc } = registerObj
       $message({
-        message: registerObj.resultDesc,
+        message: code2Translate(resultCode,resultDesc),
         type: "warning",
       });
     }
