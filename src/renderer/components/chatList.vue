@@ -1,5 +1,5 @@
 <template>
-  <div class="chat-list" id="chat-list" @click.stop>
+  <div class="chat-list" id="chat-list">
     <LoadingComponent v-if="loading" style="position:absolute;width:100%" />
     <VirtList
       itemKey="clientMsgID"
