@@ -101,7 +101,7 @@ const props = defineProps({
 const emit = defineEmits(["updateChatItemSelected"]);
 const handleVideoClick = () => {
   //  自己发的是上传，别人发的是下载，因为props.chatItem.msgBelong 存在undefined 的情况
-  const isUpload = props.chatItem.msgBelong == 0? true:false
+  const isUpload = props.chatItem.isUpload!==undefined?props.chatItem.isUpload:props.chatItem.msgBelong == 0? true:false
   if (props.multiSelect) {
     return null;
   }
