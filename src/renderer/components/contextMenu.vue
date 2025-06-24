@@ -144,7 +144,7 @@ const copy = async () => {
       );
       if (chatItemObj.value.msgType === 11) {
         clipboard.writeText(
-          "群公告" + JSON.parse(chatItemObj.value.msgContent).groupNotice
+          getI18nPath('announcement') + JSON.parse(chatItemObj.value.msgContent).groupNotice
         );
       } else if (chatItemObj.value.msgType === 25) {
         const content = JSON.parse(chatItemObj.value.msgContent);
@@ -423,9 +423,10 @@ const handleSaveFileResponse = (event, response) => {
     // $message.success("保存成功");
   } else {
     createMessage(response.error)
+    console.log(response)
     // $message.error(response.error);
     // 如果是源文件不存在的错误，重置文件状态并触发重新下载
-    if (response.error.includes("源文件路径不存在")) {
+    if (response.noFileUrl) {
       chatItemObj.value.fileState = 0; // 重置为未下载状态
       const msgContentObj = JSON.parse(chatItemObj.value.msgContent);
       msgContentObj.fileState = 0;
