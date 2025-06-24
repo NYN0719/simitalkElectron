@@ -9,6 +9,7 @@ const useTranslate = () => {
   // 设置翻译消息的map
   const setTranslateMsgMap = (messageId, status, content) => {
     translateMsgMap.value[messageId] = { translateStatus: status, translateContent: content };
+    chatStore.setTranslateMsgMap(translateMsgMap.value);
   };
   // 翻译
   const translate = async ({ messageId, content, targetLanguage }) => {
@@ -36,6 +37,7 @@ const useTranslate = () => {
   return {
     translate,
     cancelTranslate,
+    translateMsgMap
   };
 };
 

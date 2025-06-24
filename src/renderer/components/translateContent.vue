@@ -20,14 +20,16 @@
           {{ chatItem.translateContent }}
         </div>
       </div>
-    </div>
-    <p>
-      
+      <p class="translate-content-tech-support">
+        <el-icon><SuccessFilled /></el-icon>  {{ getI18nPath('translateSupport') }}
     </p>
+    </div>
   </div>
 </template>
 
 <script setup>
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   chatItem: {
     type: Object,
@@ -42,11 +44,12 @@ const props = defineProps({
 }
 .translate-content {
   display: flex;
+  flex-direction: column;
   background-color: #fff;
-  border-radius: 8px;
+  border-radius: 10px;
   width: auto;
   max-width: 300px;
-  padding: 10px 20px;
+  padding: 12px;
   margin-left: 44px;
 }
 .isRight {
@@ -56,6 +59,15 @@ const props = defineProps({
     margin-right: 44px;
   }
 }
+.translate-content-tech-support{
+  font-size: 12px;
+  color: #999;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .translate-status {
   display: flex;
   align-items: center;

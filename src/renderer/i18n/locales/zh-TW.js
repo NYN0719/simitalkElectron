@@ -653,6 +653,9 @@ export default{
                     cancel: "取消",
                     tips: "提示",
                 },
+                translateContent:{
+                    translateSupport:'由SimiTalk提供翻譯支持',
+                }
             },
             hook:{
                 useBlack:{

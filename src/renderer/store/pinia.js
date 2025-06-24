@@ -18,6 +18,7 @@ const languageMap = {
 import { FORWARD_MSG_TYPE } from "@/constants";
 const { ipcRenderer } = window.electron
 export const useChatStore = defineStore('SimiTalk', () => {
+  const translateMsgMap = ref({});
   const userInfo = ref({});
   const sessionStateSet = ref(new Set());
   const sessionCallIds = ref(new Set());
@@ -138,6 +139,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     })
     chatList.value = newList
   }
+
   async function getChaList(data) {
     const { thirdID, thirdType } = nowSession.value;
     if (data.thirdID === thirdID) {
@@ -184,6 +186,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
           if (data.thirdID === nowSession.value.thirdID) {
             chatList.value = list;
             translateRiskMsgInfo()
+            keepTranslateMsg()
           }
         } else {
           if (data.thirdID === nowSession.value.thirdID) {
@@ -196,6 +199,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
             const unique = Array.from(new Map(merged.map(item => [item.clientMsgID, item])).values());
             chatList.value = unique
             translateRiskMsgInfo()
+            keepTranslateMsg()
           }
         }
 
@@ -565,7 +569,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
   }
   // 翻译消息
   function translateMsg(messageId,status,content){
-   const copyChatList =  chatList.value.map(item=>{
+   const copyChatList = chatList.value.map(item=>{
       if(item.clientMsgID === messageId){
         item.translateContent = content
         item.translateStatus = status
@@ -573,6 +577,20 @@ export const useChatStore = defineStore('SimiTalk', () => {
       return item
     })
     chatList.value = copyChatList
+  }
+  // 设置翻译消息map
+  function setTranslateMsgMap(map){
+    translateMsgMap.value = map
+  }
+  // 保持翻译消息状态
+  const keepTranslateMsg = ()=>{
+    chatList.value = chatList.value.map(item=>{
+      if(translateMsgMap.value[item.clientMsgID]){
+        item.translateContent = translateMsgMap.value[item.clientMsgID].translateContent
+        item.translateStatus = translateMsgMap.value[item.clientMsgID].translateStatus
+      }
+      return item
+    })
   }
   return {
     // State
@@ -644,6 +662,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
     changeNowSession,
     getNowSessionLatestChatList,
     translateMsg,
-    translateRiskMsgInfo
+    translateRiskMsgInfo,
+    keepTranslateMsg,
+    setTranslateMsgMap
   };
 });

@@ -693,6 +693,9 @@ export default {
           cancel: "Cancel",
           tips: "Tips",
         },
+        translateContent: {
+          translateSupport: "Translated by SimiTalk",
+        }
       },
       hook: {
         useBlack: {
