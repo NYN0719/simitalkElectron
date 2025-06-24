@@ -15,7 +15,7 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 const { getNowSessionItem } = useNowSession();
-
+import { createMessage } from "@/common/plugins/globalMessage";
 
 const GROUPTITLEMAP = {
   isMaster: getI18nPath('haveGroupList'),
@@ -54,7 +54,7 @@ const doDrag = (event) => {
     const offset = startX.value - pageX;
     startWidth.value - offset > 400
       ? (sidebarWidth.value = 400)
-      : (sidebarWidth.value = Math.max(220, startWidth.value - offset));
+      : (sidebarWidth.value = Math.max(280, startWidth.value - offset));
   }
 };
 const stopDrag = () => {
@@ -88,6 +88,10 @@ const initFriendList = async () => {
 };
 initFriendList();
 const selectFriend = async (item) => {
+  if(item.notActive ==1){
+    createMessage(getI18nPath('noRegistered'))
+    return
+  }
   const obj = JSON.parse(JSON.stringify(item));
   // if (obj.id) {
   //   const global = await getState();
@@ -319,6 +323,9 @@ function addFriendClick() {
               />
             </div>
             <p class="nick-name">{{ data.markName || data.userNick }}</p>
+            <div class="notActive" v-if="data.notActive ==1">
+              {{ getI18nPath('notActive') }}
+            </div>
           </div>
         </li>
       </ul>
@@ -468,7 +475,7 @@ function addFriendClick() {
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    max-width: 320px;
+    // max-width: 320px;
     height: 100%;
     background-color: #f7f7f7;
     overflow-y: scroll;
@@ -502,7 +509,7 @@ function addFriendClick() {
             }
           }
           .nick-name {
-            width: calc(100% - 41px);
+            width: 65%;
             font-size: 16px;
             color: #1a1a1a;
             margin-left: 5px;
@@ -666,6 +673,11 @@ function addFriendClick() {
         color: hsl(223, 23%, 46%);
       }
     }
+  }
+  .notActive {
+    font-size: 14px;
+    margin-left: auto;
+    text-align: center;
   }
 }
 </style>

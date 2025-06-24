@@ -727,6 +727,7 @@ const handleDrop = async (e) => {
 };
 const clearUnderNum = () => {
   const newSession = JSON.parse(JSON.stringify(nowSession.value))
+  if(newSession.unreadNum == 0) return
   newSession.unreadNum = 0
   // 清除未读数
   //  nowSession.value.unreadNum = 0;
@@ -826,7 +827,11 @@ const handleSidebarMouseEnter = () => {
 onMounted(async ()=>{
   chatStore.userInfo = await getUserInfo();
 })
-
+const noChatBg = computed(() =>
+  import.meta.env.VITE_APP_TYPE === 'global'
+    ? new URL('../assets/images/simiTalkEmpty.png', import.meta.url).href
+    : new URL('../assets/images/logo2.png', import.meta.url).href
+);
 </script>
 <template>
   <div class="homemain" >
@@ -849,7 +854,7 @@ onMounted(async ()=>{
       @mouseenter="handleSidebarMouseEnter"
       @focus="handleSidebarMouseEnter"
     >
-      <div class="nochat" v-if="!nowSession.ID"></div>
+      <div class="nochat" v-if="!nowSession.ID" :style="{ background: `url(${noChatBg}) no-repeat`, backgroundSize: '100%' }"></div>
       <div class="main-box" v-else>
         <div class="main-box-top">
           <div
@@ -1249,7 +1254,6 @@ onMounted(async ()=>{
     .nochat {
       width: 128px;
       height: 128px;
-      background: url(../assets/images/logo2.png) no-repeat;
       background-size: 100%;
     }
 

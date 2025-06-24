@@ -479,6 +479,8 @@ export default {
           addRemark: "添加备注名",
           sendMsg: "发消息",
           joinGroup: "进入群聊",
+          notActive: "未注册",
+          noRegistered: "该用户未注册",
         },
         groupFileList: {
           //群文件

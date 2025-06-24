@@ -709,7 +709,7 @@ watch(
   async (newText, oldValue) => {
     // chatStore.setQuoteContent({});
     if (newText.thirdType == 1 && !chatStore.nowGroup?.id) {
-      props.groupDetail.groupType = false;
+      // props.groupDetail.groupType = false;
     }
     if (!editor.value) {
       return; // 退出函数，避免后续代码执行
@@ -1164,7 +1164,8 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
     </div>
     <div
       class="editGround"
-      v-else-if="!groupDetail?.groupType || !isUserInGroup"
+      v-else-if="!groupDetail?.groupType"
+      @click.stop
     >
       <el-icon><Warning /></el-icon>{{ getI18nPath('quitGroupTips') }}
     </div>
