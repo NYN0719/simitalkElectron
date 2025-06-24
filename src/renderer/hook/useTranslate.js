@@ -2,10 +2,10 @@
 import { ref } from "vue";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
+const translateMsgMap = ref({});
 const useTranslate = () => {
   const chatStore = useChatStore();
   //  保存翻译消息的map，状态和内容，状态为0表示未翻译，1表示翻译中，2表示翻译完成
-  const translateMsgMap = ref({});
   // 设置翻译消息的map
   const setTranslateMsgMap = (messageId, status, content) => {
     translateMsgMap.value[messageId] = { translateStatus: status, translateContent: content };

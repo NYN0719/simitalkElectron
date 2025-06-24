@@ -51,6 +51,7 @@ const props = defineProps({
   max-width: 300px;
   padding: 12px;
   margin-left: 44px;
+  margin-bottom: 10px;
 }
 .isRight {
   justify-content: flex-end;

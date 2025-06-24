@@ -577,6 +577,10 @@ export const useChatStore = defineStore('SimiTalk', () => {
       return item
     })
     chatList.value = copyChatList
+    // 最后一条消息翻译完成，滚动到底部
+    if(messageId === chatList.value[chatList.value.length-1].clientMsgID){
+      eventBus.emit("scrollToBottom");
+    }
   }
   // 设置翻译消息map
   function setTranslateMsgMap(map){
