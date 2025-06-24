@@ -22,7 +22,7 @@ const useTranslate = () => {
     const res = await useAsyncData("translate", params);
     //    const translateRes = res.content.data
     console.log("translate", res);
-    const mock = "hello";
+    const mock = "hello world";
     const translateRes = mock || "";
     //   更新pinia
     setTranslateMsgMap(messageId, 2, translateRes);

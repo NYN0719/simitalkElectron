@@ -52,6 +52,11 @@ const props = defineProps({
   padding: 12px;
   margin-left: 44px;
   margin-bottom: 10px;
+  .translate-content-text{
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: text;
+  }
 }
 .isRight {
   justify-content: flex-end;
