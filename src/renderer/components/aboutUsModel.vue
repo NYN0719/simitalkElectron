@@ -12,7 +12,8 @@ import { createMessage } from "@/common/plugins/globalMessage";
 const chatStore = useChatStore();
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
-
+import { useI18n } from 'vue-i18n';
+const { locale } = useI18n();
 const props = defineProps({
   aboutUsModelShow: {
     type: Boolean,
@@ -47,15 +48,17 @@ const cancelAddFriend = async () => {
   emit("update:aboutUsModelShow", false);
 };
 const openUserService = async () => {
-  await window.api.openExternal(
-    "https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_service_agreement.html"
-  );
+  const config = await useAsyncData("getConfig",{
+    group:locale.value == 'en-US' ? 'simitalk_user_service_agreement_english' : 'simitalk_user_service_agreement'
+  });
+  await window.api.openExternal(config.content.data);
 };
 
 const openPrivacyPolicy = async () => {
-  await window.api.openExternal(
-    "https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_privacy_policy.html"
-  );
+  const config = await useAsyncData("getConfig",{
+    group:locale.value == 'en-US' ? 'simitalk_user_privacy_policy_english' : 'simitalk_user_privacy_policy'
+  });
+  await window.api.openExternal(config.content.data);
 };
 const dialogTableVisible = ref(false);
 const systemVersionClcik = () => {

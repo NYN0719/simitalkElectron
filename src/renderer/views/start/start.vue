@@ -6,6 +6,7 @@ import {
   reactive,
   onMounted,
   onUnmounted,
+  computed,
 } from "vue";
 const { ipcRenderer } = window.electron;
 import { useRouter } from "vue-router";
@@ -26,6 +27,15 @@ import UpdateNotification from "@/components/UpdateNotification.vue";
 import { CHILD_VERSION } from "@/constants/config";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
+import { useI18n } from 'vue-i18n';
+import countryIntlConfig from "@/common/utils/countryIntlConfig";
+const { locale } = useI18n();
+
+// 计算属性：根据当前语言获取 vue3-country-intl 配置
+const countryIntlConfigData = computed(() => {
+  return countryIntlConfig.getConfig();
+});
+
 // 国旗问题
 let documentClickEvt = function (event) {
   setTimeout(() => {
@@ -89,21 +99,12 @@ const openPrivacyPolicy = async () => {
     "https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_privacy_policy.html"
   );
 };
-const sort = (a, b) => {
-  const topCountries = ["cn", "hk", "tw"];
-  const aIndex = topCountries.indexOf(a.iso2);
-  const bIndex = topCountries.indexOf(b.iso2);
-  // 优先处理前三名
-  if (aIndex !== -1 && bIndex !== -1) {
-    return aIndex - bIndex; // 前三名按顺序排列
-  } else if (aIndex !== -1) {
-    return -1; // a 在前三名，b 不在
-  } else if (bIndex !== -1) {
-    return 1; // b 在前三名，a 不在
-  } else {
-    // return a.name.localeCompare(b.name); // 其余国家按名称排序
-  }
-};
+
+// 使用国家排序函数
+const sort = computed(() => {
+  return countryIntlConfig.getSortFunction(countryIntlConfig.getCurrentLanguage());
+});
+
 // 手机未注册弹窗展示内容
 const popupData = ref({
   popupTitle: getI18nPath('noPhoneTips'),
@@ -114,6 +115,7 @@ const popupData = ref({
     gotoSignup();
   },
 });
+
 // 登录
 const onLogin = async () => {
   try {
@@ -136,6 +138,7 @@ const onLogin = async () => {
       $message.error(getI18nPath('inputPwd'));
       return;
     }
+
     // 防止重复点击
     if (loading.value) {
       return;
@@ -448,9 +451,9 @@ getVersion();
           popover-class="popover-class1111"
           v-model="schemaPopoverData.default"
           v-model:visible="schemaPopoverData.defaultVisible2"
-          :use-chinese="true"
+          :use-chinese="countryIntlConfigData.useChinese"
           :sort="sort"
-          :searchInputPlaceholder="getI18nPath('inputCountry')"
+          :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
         >
           <div>
             <button
@@ -533,9 +536,9 @@ getVersion();
           popover-class="popover-class1111"
           v-model="schemaPopoverData.default"
           v-model:visible="schemaPopoverData.defaultVisible2"
-          :use-chinese="true"
+          :use-chinese="countryIntlConfigData.useChinese"
           :sort="sort"
-          :searchInputPlaceholder="getI18nPath('inputCountry')"
+          :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
         >
           <button
             type="button"

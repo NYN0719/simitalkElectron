@@ -30,7 +30,7 @@ app.use(ElementPlus, {
 	locale: zhCn,
 })
 app.use(i18n)
-app.use(message)  
+app.use(message)
 app.use(VirtualScroller)
 app.use(router)
 app.use(createPinia())
