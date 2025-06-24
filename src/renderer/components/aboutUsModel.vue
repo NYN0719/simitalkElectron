@@ -393,5 +393,7 @@ const handleCloseQuestionDialog = () => {
   margin: 10px 0;
   line-height: 16px;
 }
-
+:deep(.el-dialog__header){
+  padding-right: 0 !important;
+}
 </style>
