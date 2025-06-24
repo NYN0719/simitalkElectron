@@ -5,7 +5,8 @@ import { ElMessage } from "element-plus";
 import { getState } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
-
+import { useI18n } from 'vue-i18n';
+const { locale } = useI18n();
 const props = defineProps({
   reportShow: {
     type: Boolean,
@@ -25,13 +26,13 @@ const reportName = ref(null);
 const textarea = ref("");
 const reportClick = async (item, index) => {
   reportIndex.value = index;
-  reportName.value = item;
+  reportName.value = item.name;
 };
 const isDisabled = computed(() => {
   return reportName.value && textarea.value;
 });
 const getReportList = async () => {
-  const reportReasonRes = await useAsyncData("reportReasonList");
+  const reportReasonRes = await useAsyncData("reportReasonList",{systemLanguage:locale.value == 'zh-CN' ? 'zh-CN': locale.value == 'zh-TW' ? 'zh-Hant-tw':'en-us'});
   reportList.value = reportReasonRes.content.data;
 };
 getReportList();
@@ -109,7 +110,7 @@ onMounted(async() => {
               :class="[reportIndex == index ? 'active' : 'reportItemClassItem']"
               @click="reportClick(item, index)"
             >
-              <span>{{ item }}</span>
+              <span>{{ item.name }}</span>
             </div>
           </div>
           <div class="mb-10">
