@@ -16,7 +16,7 @@
   </el-dropdown>
 </template>
 
-<script setup lang="ts">
+<script setup >
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowDown } from '@element-plus/icons-vue'
@@ -32,7 +32,7 @@ const currentLanguage = computed(() => {
   return locale.value === 'zh-CN' ? '中文' : locale.value === 'en-US' ? 'English' : '繁體中文'
 })
 
-const handleCommand = (command: string) => {
+const handleCommand = (command) => {
   // 提示用户，切换语言，系统将重启，是否确认
   ElMessageBox.confirm(getI18nPath('switchLanguageTips'), getI18nPath('tips'), {
     confirmButtonText: getI18nPath('confirm'),

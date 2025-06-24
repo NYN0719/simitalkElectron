@@ -269,6 +269,7 @@ export default {
           questionFeedbackSuccess: "Question feedback successful",
           questionFeedbackFailed: "Question feedback failed:",
           builtInDisplay: "Built-in display",
+          operationTooFrequent: "Operation too frequent, please try again later!",
         },
         addFriend: {
           //Contacts search and add friends
@@ -537,6 +538,7 @@ export default {
           deleteGroup: "Delete group chat",
           dismissGroup: "Dismiss group chat",
           exitGroup: "Exit group chat",
+          groupNameLengthLimit: "Group chat name cannot exceed 36 characters",
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",
@@ -631,7 +633,8 @@ export default {
           logout: "Log out",
           tipsVoice: "Notification sound",
           newMsgVoice: "New message notification sound",
-          selectLang:'language',
+          selectLang:'Application language',
+          setAppViewLanguage:'Set the application interface text language',
         },
         UpdateNotification: {
           //Update tips

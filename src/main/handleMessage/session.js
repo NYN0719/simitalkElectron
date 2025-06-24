@@ -35,7 +35,7 @@ async function setSession(item, length) {
   if (sessionObj) {
     // 如果是自己发送的消息，不增加未读数
     // 管理员变化，不累积消息数
-    if (userId !== newItem.sendUserId && newItem.messageType !== 9 && newItem.messageType!=MESSAGETYPE.BANADMIN) {
+    if (userId !== (newItem.sendUserId || newItem.userId) && newItem.messageType !== 9 && newItem.messageType!=MESSAGETYPE.BANADMIN) {
       sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
     }
     // 如果会话中的时间晚于新消息时间，则不更新会话
@@ -88,7 +88,7 @@ async function setSession(item, length) {
       }
 
 
-      if (userId === newItem.sendUserId) {
+      if (userId === newItem.sendUserId || userId === newItem.userId) {
         isAddUnreadNum = false
       }
     } else if (newItem.chartType === 0) {
@@ -109,7 +109,7 @@ async function setSession(item, length) {
         }
       }
 
-      if (userId === newItem.sendUserId) {
+      if (userId === newItem.sendUserId || userId === newItem.userId) {
         isAddUnreadNum = false
       }
     }

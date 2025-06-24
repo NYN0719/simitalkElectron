@@ -258,6 +258,7 @@ export default{
                     questionFeedbackSuccess: "問題反饋成功",
                     questionFeedbackFailed: "問題反饋失敗:",
                     builtInDisplay: "內置顯示屏",
+                    operationTooFrequent: "操作太頻繁，請稍後重試！",
                 },
                 addFriend:{             //通訊錄 搜索添加好友
                     addMyselfFriend:'不能添加自己為好友',
@@ -506,6 +507,7 @@ export default{
                     deleteGroup:'刪除群組',
                     dismissGroup:'解散群組',
                     exitGroup:'退出群組',
+                    groupNameLengthLimit:'群聊名稱不能超過36個字符',
                 },
                 MultiSelectBar:{ 
                     choseMsgTips:'請至少選擇一條消息',
@@ -593,7 +595,8 @@ export default{
                     logout:'退出登錄',
                     tipsVoice:'通知聲音',
                     newMsgVoice:'新消息通知聲音',
-                    selectLang:'語言',
+                    selectLang:'應用語言',
+                    setAppViewLanguage:'設置應用界面文字語言為',
                 },
                 UpdateNotification:{            //更新提示
                 tittle:'SimiTalk',

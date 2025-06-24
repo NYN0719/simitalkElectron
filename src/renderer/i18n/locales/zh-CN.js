@@ -266,6 +266,7 @@ export default {
           questionFeedbackSuccess: "问题反馈成功",
           questionFeedbackFailed: "问题反馈失败:",
           builtInDisplay: "内置显示屏",
+          operationTooFrequent: "操作太频繁，请稍后重试！",
         },
         addFriend: {
           //通讯录 搜索添加好友
@@ -526,6 +527,7 @@ export default {
           cleanMsgHistory: "清空聊天记录",
           exitGroup:'退出群组',
           dismissGroup:'解散群组',
+          groupNameLengthLimit:'群聊名称不能超过36个字符',
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",
@@ -618,7 +620,8 @@ export default {
           logout: "退出登录",
           tipsVoice: "通知声音",
           newMsgVoice: "新消息通知声音",
-          selectLang:'语言'
+          selectLang:'应用语言',
+          setAppViewLanguage:'设置应用界面文字语言为',
         },
         UpdateNotification: {
           //更新提示

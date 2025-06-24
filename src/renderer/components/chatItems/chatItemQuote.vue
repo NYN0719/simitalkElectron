@@ -1139,9 +1139,11 @@ pre {
   -webkit-user-select: text !important;
   -moz-user-select: text !important;
   -ms-user-select: text !important;
-  background: #e7e7e7 !important;
-  margin-right: 5px;
-  margin-left: 5px;
+  background: #fff !important;
+  margin-right: 10px;
+  margin-left: 10px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
 }
 
 .el-popper.is-light .el-popper__content {
@@ -1179,7 +1181,7 @@ pre {
 }
 
 .el-popper__arrow::before {
-  background: #e7e7e7 !important;
+  background: #fff !important;
 }
 
 /* 添加样式来阻止预览图片的右键菜单 */

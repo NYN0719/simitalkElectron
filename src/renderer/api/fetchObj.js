@@ -156,8 +156,8 @@ export default {
   //   举报原因列表
   reportReasonList: {
     method: "post",
-    url: "/v1/user/reportReasonList",
-    glbUrl: "/v1/user/reportCauseSet",
+    url: "/v2/user/reportReasonList",
+    glbUrl: "/v2/user/reportCauseSet",
   },
   // 群公告列表
   getGroupNotice: {
@@ -316,5 +316,10 @@ export default {
     method: 'post',
     url: '/v1/translate/toTargetLanguage',
     glbUrl: '/v1/translate/translate'
-  }
+  },
+  getConfig: {
+    method: 'post',
+    url: '/v1/config/data/first',
+    glbUrl: '/v1/config/one',
+  },
 };

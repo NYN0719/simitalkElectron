@@ -268,7 +268,7 @@ function openFile(event, filePath) {
 async function resolveName(item, session) {
   const userInfo = store.get(`state.userInfo`);
 
-  if (item.senderID == userInfo.id) {
+  if (item.senderID == userInfo.id || item.userId == userInfo.senderID) {
     return getI18nMainPath('utils.usRemoveMsg');
   } else if (session.thirdType === 0) {
     return getI18nMainPath('utils.otherRemoveMsg');

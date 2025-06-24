@@ -418,7 +418,7 @@ function clearMsg() {
     updateSessionobj(nowSession.value);
     ElMessage({
       type: "success",
-      message: getI18nPath('clearMsgSuccess'),
+      message: getI18nPath('cleanSuccess'),
     });
   });
 }
@@ -426,9 +426,9 @@ function clearMsg() {
 const exitChat = async () => {
   moredrawer.value = false;
   const userInfo = await getUserInfo();
-  const msg = ref(getI18nPath('exitGroupTips'));
+  const msg = ref(getI18nPath('exitGroup'));
   if (moredrawerObj.value.isGroupMaster) {
-    msg.value = getI18nPath('disbandGroupTips');
+    msg.value = getI18nPath('dismissGroup');
   }
   ElMessageBox.confirm(msg.value, {
     confirmButtonText: getI18nPath('confirm'),
@@ -446,7 +446,7 @@ const exitChat = async () => {
     }
     ElMessage({
       type: "success",
-      message: getI18nPath('operateSuccess'),
+      message: getI18nPath('success'),
     });
     getFriendListAndGroupList();
     sessionGG(nowSession.value);
@@ -700,13 +700,13 @@ const handleDrop = async (e) => {
     // 处理文件拖拽
     const files = Array.from(e.dataTransfer.files);
     if (files.length > 9) {
-      ElMessage.error(getI18nPath('maxFileLimit'));
+      ElMessage.error(getI18nPath('sendFileNumberTips'));
       return;
     }
     // 全量文件大小校验
     const hasOversizeFile = files.some(file => file.size > 2000 * 1024 * 1024);
     if (hasOversizeFile) {
-      ElMessage.error(getI18nPath('fileSizeLimit'));
+      ElMessage.error(getI18nPath('sendFileSizeTips'));
       return;
     }
     // 处理文件上传
@@ -1397,7 +1397,7 @@ onMounted(async ()=>{
             align-items: flex-start;
             padding: 0;
             flex-grow: 0;
-            flex-shrink: 0;
+            // flex-shrink: 0;
             .top-box-title {
               font-weight: 600;
               font-size: 14px;
@@ -1556,6 +1556,9 @@ onMounted(async ()=>{
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.remark-input{
+  // flex-shrink: 0;
 }
 </style>
 <style>
