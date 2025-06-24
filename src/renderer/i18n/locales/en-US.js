@@ -482,6 +482,8 @@ export default {
           addRemark: "Add note name",
           sendMsg: "Send message",
           joinGroup: "Enter group chat",
+          notActive: "NoRegistered",
+          noRegistered: "The user is not registered",
         },
         groupFileList: {
           //Group files

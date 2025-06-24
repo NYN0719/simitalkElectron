@@ -458,6 +458,8 @@ export default{
                     addRemark:'添加備註名',
                     sendMsg:'發消息',
                     joinGroup:'進入群組聊天',
+                    notActive:'未註冊',
+                    noRegistered:'該用戶未註冊',
                 },
                 groupFileList:{                 //群組文件
                     noDownFileList:'暫無下載文件',
