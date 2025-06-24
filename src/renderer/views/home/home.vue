@@ -36,7 +36,9 @@ watch(()=>navIndex.value, (newVal,oldVal) => {
 if(import.meta.env.VITE_APP_TYPE !== 'global'){
   whiteListStore.init();
 }
-
+// 设置语言
+const language = localStorage.getItem('language') || 'zh-CN'
+setState(language, 'state.language')
 
 
 </script>

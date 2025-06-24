@@ -26,10 +26,10 @@ import { ElMessage } from "element-plus";
 import UpdateNotification from "@/components/UpdateNotification.vue";
 import { CHILD_VERSION } from "@/constants/config";
 import useI18nPath from "@/hook/useI18n";
+const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
 import { useI18n } from 'vue-i18n';
 import countryIntlConfig from "@/common/utils/countryIntlConfig";
 const { locale } = useI18n();
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
 // 计算属性：根据当前语言获取 vue3-country-intl 配置
 const countryIntlConfigData = computed(() => {
@@ -89,15 +89,17 @@ let schemaPopoverData = reactive({
 });
 
 const openUserService = async () => {
-  await window.api.openExternal(
-    "https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_service_agreement.html"
-  );
+  const config = await useAsyncData("getConfig",{
+    group:locale.value == 'en-US' ? 'simitalk_user_service_agreement_english' : 'simitalk_user_service_agreement'
+  });
+  await window.api.openExternal(config.content.data);
 };
 
 const openPrivacyPolicy = async () => {
-  await window.api.openExternal(
-    "https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_privacy_policy.html"
-  );
+  const config = await useAsyncData("getConfig",{
+    group:locale.value == 'en-US' ? 'simitalk_user_privacy_policy_english' : 'simitalk_user_privacy_policy'
+  });
+  await window.api.openExternal(config.content.data);
 };
 
 // 使用国家排序函数
@@ -172,7 +174,8 @@ const onLogin = async () => {
       localStorage.setItem("countryCode", schemaPopoverData.default);
       loading.value = false;
     } else {
-      $message.error(loginObj.resultDesc);
+      const { resultCode, resultDesc } = loginObj
+      $message.error(code2Translate(resultCode,resultDesc));
       loading.value = false;
     }
   } catch (error) {
@@ -236,7 +239,7 @@ const onSignup = async () => {
     if (registerObj.resultCode === 200) {
       loading.value = false;
       $message({
-        message: registerObj.resultDesc,
+        message: code2Translate(registerObj.resultCode,registerObj.resultDesc),
         type: "success",
       });
 
@@ -252,8 +255,9 @@ const onSignup = async () => {
       router.push({ name: "home", replace: true });
     } else {
       loading.value = false;
+      const { resultCode, resultDesc } = registerObj
       $message({
-        message: registerObj.resultDesc,
+        message: code2Translate(resultCode,resultDesc),
         type: "warning",
       });
     }
