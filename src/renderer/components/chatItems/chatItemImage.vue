@@ -7,7 +7,7 @@
       position: relative;
     "
   >
-    <div v-if="!chatItem.localUrl">
+    <div v-if="!chatItem.localUrl" @click="againLocalUrl" class="empty-image">
       <img
         style="width: 100px; height: 100px"
         src="@/assets/def.png"
@@ -15,6 +15,10 @@
         fit="cover"
         :lazy="true"
       />
+      <div class="again-local-url">
+        <el-icon v-if="!loading"><Refresh /></el-icon>
+        <el-icon v-else><Loading /></el-icon>
+      </div>
     </div>
     <div v-else>
       <el-image
@@ -55,13 +59,14 @@
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import { ref, watch } from "vue";
 const emit = defineEmits(['updateChatItemSelected'])
+
 const props = defineProps({
   chatItem: {
     type: Object,
     required: true,
   },
   nowSession: {
-    type: Object, 
+    type: Object,
     required: true,
   },
   multiSelect: {
@@ -69,6 +74,22 @@ const props = defineProps({
     default: false
   }
 });
+const loading = ref(false)
+const againLocalUrl = async () => {
+  if (loading.value) return;
+  loading.value = true;
+  try {
+    await window.api.downloadImage({
+      ...props.chatItem,
+      thirdType: props.nowSession.thirdType,
+      thirdID: props.nowSession.thirdID,
+      groupId: props.nowSession.thirdID
+    });
+    // 这里可以根据实际情况刷新localUrl，或emit事件让父组件刷新
+  } finally {
+    loading.value = false;
+  }
+}
 const handleImageError = async (params) => {
   if (props.chatItem.localUrl) {
     try {
@@ -99,8 +120,8 @@ const imageRef = ref(null)
 const handleImageClick = () => {
   if(props.chatItem.localUrl){
     imageRef.value?.showPreview()
-  } 
-} 
+  }
+}
 watch(()=>props.chatItem.isSelected, (val) => {
   if (val) {
     handleImageError('selected');
@@ -137,5 +158,16 @@ watch(()=>props.chatItem.isSelected, (val) => {
     max-width: 250px;
     max-height: 300px;
   }
+}
+.empty-image {
+  position: relative;
+}
+.again-local-url {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 20px;
+  cursor: pointer;
 }
 </style>

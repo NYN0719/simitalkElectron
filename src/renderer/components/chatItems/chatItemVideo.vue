@@ -112,6 +112,7 @@ const handleVideoClick = () => {
     (props.chatItem.fileState == 0 && props.chatItem.percentage == 0) ||
     props.chatItem.fileState == 2
   ) {
+    console.log('continueFile', props.chatItem)
     return continueFile(isUpload, props.chatItem.percentage);
   } else if (props.chatItem.fileState == 0 && props.chatItem.percentage > 0) {
     return pauseFile(isUpload);
@@ -217,6 +218,44 @@ const reUploadLoading = ref(false)
 const continueFile = async (isUpload, num) => {
   if (fileLoading.value) return;
   fileLoading.value = true;
+  
+  // 检查是否需要下载视频缩略图
+  if (!isUpload && !props.chatItem.videoImageLocalUrl) {
+    try {
+      // 从 msgContent 中解析 videoImageUrl
+      const msgContentObj = JSON.parse(props.chatItem.msgContent);
+      const videoImageUrl = msgContentObj.videoImageUrl;
+      
+      if (videoImageUrl) {
+        console.log('开始下载视频缩略图...', videoImageUrl);
+        const downloadParams = {
+          messageBody: {
+            videoImageUrl: videoImageUrl,
+            clientMessageId: props.chatItem.clientMsgID,
+          },
+          chartType: props.nowSession.thirdType,
+          clientTableId: props.nowSession.thirdID,
+          groupId: props.nowSession.thirdType === 1 ? props.nowSession.thirdID : null,
+          msgContent: props.chatItem.msgContent,
+        };
+        
+        const result = await window.api.downloadVideoImage(downloadParams);
+        if (result.success) {
+          console.log('视频缩略图下载成功:', result.localUrl);
+          // 更新本地状态
+          props.chatItem.videoImageLocalUrl = result.localUrl;
+          videoImageExists.value = true;
+        } else {
+          console.error('视频缩略图下载失败:', result.error);
+        }
+      } else {
+        console.log('视频缩略图URL不存在，跳过下载');
+      }
+    } catch (error) {
+      console.error('下载视频缩略图时出错:', error);
+    }
+  }
+  
   if (isUpload) {
     if(isNotSend.value&&!reUploadLoading.value){
       reUploadLoading.value = true
@@ -380,6 +419,7 @@ onMounted(async () => {
     height: 100%;
     object-fit: contain; // 保证图片完整显示
     display: block;
+    cursor: pointer;
   }
 }
 .videoNotDownload {
@@ -387,6 +427,7 @@ onMounted(async () => {
   height: 100%;
   width: 100%;
   position: relative;
+  cursor: pointer !important;
   &::before {
     content: "";
     position: absolute;
@@ -400,6 +441,7 @@ onMounted(async () => {
   }
 }
 .videoItemHasImg {
+  cursor: pointer;
   &::after {
     content: "";
     position: absolute;
@@ -412,12 +454,14 @@ onMounted(async () => {
   }
 }
 .videoProGress {
+  cursor: pointer;
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
 }
 .playClass-container {
+    cursor: pointer;
     position: absolute;
     top: 50%;
     left: 50%;
