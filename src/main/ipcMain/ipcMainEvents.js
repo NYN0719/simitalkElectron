@@ -28,6 +28,7 @@ import sensitiveWordsManager from '../sensitiveWordsManager'
 import {changeSessionStatus} from '../utils/session'
 import mainSearch, {searchChatDetails, searchChatHistory} from "../mainSearch/mainSearch";
 import { execSync } from 'child_process'
+import { downloadVideoImage } from '../handleMessage/videoMessage'
 
 
 function notifyRenderer(methodName, data) {
@@ -180,6 +181,17 @@ ipcMain.handle('save-image-by-base64', async (event, base64) => {
   const reData = await saveImageByBase64(base64)
   console.log(reData)
   return reData
+});
+
+// 下载视频缩略图
+ipcMain.handle('download-video-image', async (event, msgItem) => {
+  try {
+    const result = await downloadVideoImage(msgItem, msgItem);
+    return result;
+  } catch (error) {
+    console.error('下载视频缩略图失败:', error);
+    return { success: false, error: error.message };
+  }
 });
 
 // 监听来自渲染进程的 'open-external' 事件

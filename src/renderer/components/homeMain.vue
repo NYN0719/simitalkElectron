@@ -24,6 +24,7 @@ import SaveFileDialog from "@/components/SaveFileDialog.vue";
 const { ipcRenderer } = window.electron;
 import { setOrUpdateGroupUserAll } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import eventBus from "../hook/eventBus.js";
+import { createMessage } from "@/common/plugins/globalMessage";
 import {
   updateSessionobj,
   deleteSessionHistory,
@@ -793,6 +794,10 @@ const selectedMessages = computed(()=>{
 
 
 const handleUserHeadClick = (event,user)=>{
+  if(user.notActive == 1){
+    createMessage(getI18nPath('notReg'))
+    return;
+  }
     showCard(event, user.userId);
     api.downloadAvatar(`user-${user.userId}`,user.userHeadUrl);
 }
@@ -974,6 +979,7 @@ const noChatBg = computed(() =>
               :key="index"
               @click.stop="handleUserHeadClick($event,item)"
             >
+             <div class="userHead">
               <CommonAvatarImage
                 class="header"
                 :style="{
@@ -986,7 +992,12 @@ const noChatBg = computed(() =>
                 :url="item.userHeadUrl"
                 :name="`user-${item.userId}`"
               />
+              <div class="notActive" v-if="item.notActive == 1">
+                {{ getI18nPath('notReg') }}
+              </div>
+             </div>
               <span> {{ item.userMarkName || item.userNick }}</span>
+              
             </li>
             <!-- isGroupMaster是否群主 -->
             <!-- groupUserReport 是否需要审核 -->
@@ -1334,6 +1345,7 @@ const noChatBg = computed(() =>
       background: #fff;
       position: sticky;
       top: 0;
+      z-index: 9999;
     }
     .moredrawer-top {
       padding: 0px 18px 20px;
@@ -1347,6 +1359,7 @@ const noChatBg = computed(() =>
         /* justify-content: space-between; */
         align-items: center;
         flex-wrap: wrap;
+       
 
         li {
           display: flex;
@@ -1355,6 +1368,7 @@ const noChatBg = computed(() =>
           justify-content: center;
           width: 25%;
           margin-bottom: 17px;
+          position: relative;
 
           img {
             width: 33px;
@@ -1567,6 +1581,24 @@ const noChatBg = computed(() =>
 .remark-input{
   // flex-shrink: 0;
 }
+.userHead{
+  position: relative;
+}
+.notActive{
+  width: 100%;
+  // width: 38px;
+  color: #fff;
+  font-size: 9px;
+  position: absolute;
+  bottom: 0;
+  text-align: center;
+  left: 0;
+  background: #000;
+  padding: 2px 0;
+  opacity: 0.7;
+  border-radius: 0px 0px 10px 10px;
+}
+
 </style>
 <style>
 .el-popper.is-tooltip_customized {

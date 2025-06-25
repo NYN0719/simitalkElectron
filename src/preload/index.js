@@ -76,6 +76,8 @@ const api = {
   continueDownFile: (data) => ipcRenderer.send('continue-down-flie', data),
   //复制文件到 downloads 文件夹
   downloadImage: (msgItem) => ipcRenderer.invoke('download-image', msgItem),
+  // 下载视频缩略图
+  downloadVideoImage: (msgItem) => ipcRenderer.invoke('download-video-image', msgItem),
   copyFileToDownloads: (filePath) => ipcRenderer.invoke('copy-file-to-downloads', filePath),
   // 获取文件信息
   checkFileExists:(filePath) => ipcRenderer.invoke('check-file-exists', filePath),
