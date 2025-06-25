@@ -346,7 +346,7 @@ export default{
                     multiSelect:'多選',
                     locateMsg:'定位消息',
                     translate:'翻譯',
-                    cancelTranslate:'取消翻譯',
+                    originalText:'原文',
                     saveSuccess: "保存成功",
                 },
                 createChatList:{            //創建會話&群組聊天添加刪除
@@ -599,6 +599,8 @@ export default{
                     newMsgVoice:'新消息通知聲音',
                     selectLang:'應用語言',
                     setAppViewLanguage:'設置應用界面文字語言為',
+                    setTranslateTargetLanguage:'使用翻譯功能時將文字翻譯為',
+                    translateTargetLanguage:'翻譯目標語言',
                 },
                 UpdateNotification:{            //更新提示
                 tittle:'SimiTalk',
@@ -657,6 +659,10 @@ export default{
                 },
                 translateContent:{
                     translateSupport:'由SimiTalk提供翻譯支持',
+                },
+                chatTranslateSwitch: {
+                    turnOnAutoTranslate: "開啟自動翻譯",
+                    turnOffAutoTranslate: "關閉自動翻譯",
                 }
             },
             hook:{

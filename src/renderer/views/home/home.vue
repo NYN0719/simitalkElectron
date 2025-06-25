@@ -14,6 +14,8 @@ const useOnlineStore = useOnline();
 const whiteListStore = useWhiteListStore();
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
+import { useAsyncData } from "@/api";
+import useTranslate from "@/hook/useTranslate";
 
 // 监听网络状态变化 
 ipcRenderer.on('network-status-changed', (event, isOnline) => {
@@ -36,9 +38,15 @@ watch(()=>navIndex.value, (newVal,oldVal) => {
 if(import.meta.env.VITE_APP_TYPE !== 'global'){
   whiteListStore.init();
 }
-// 设置语言
-const language = localStorage.getItem('language') || 'zh-CN'
-setState(language, 'state.language')
+// 初始化翻译语言
+const initTranslateLanguage = () => {
+  const { getUserTranslateLanguage } = useTranslate()
+  // 设置国际化语言
+  const language = localStorage.getItem('language') || 'zh-CN'
+  setState(language, 'state.language')
+  getUserTranslateLanguage()
+}
+initTranslateLanguage()
 
 
 </script>

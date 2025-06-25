@@ -6,6 +6,7 @@ import eventBus from "@/common/utils/eventBus";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
 import { getState } from "@/store";
 import useI18nPath from "@/hook/useI18n";
+import { MESSAGE_TYPE } from "@/constants";
 const { getI18nPath } = useI18nPath('message.renderer.store.pinia');
 const languageMap = {
   "zh-CN": "zh_CN",
@@ -187,6 +188,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
             chatList.value = list;
             translateRiskMsgInfo()
             keepTranslateMsg()
+            handleChatAutoTranslate()
           }
         } else {
           if (data.thirdID === nowSession.value.thirdID) {
@@ -200,6 +202,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
             chatList.value = unique
             translateRiskMsgInfo()
             keepTranslateMsg()
+            handleChatAutoTranslate()
           }
         }
 
@@ -266,6 +269,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
           ).values()
         ).sort((a, b) => a.msgTime - b.msgTime);
       }
+      handleChatAutoTranslate()
+
       if (isSelf) {
         // eventBus.emit("scrollToBottom");
         // 当用户在群聊中发送消息时，清除该群的@提醒状态
@@ -596,6 +601,30 @@ export const useChatStore = defineStore('SimiTalk', () => {
       return item
     })
   }
+  // 群组自动翻译开关
+  const chatAutoTranslate = ref(false)
+
+  function setchatAutoTranslate(val){
+    chatAutoTranslate.value = val
+  }
+
+  function handleChatAutoTranslate(val){
+    if(!chatAutoTranslate.value){
+      return
+    }
+   chatList.value = chatList.value.map(item=>{
+    if(item.msgType === MESSAGE_TYPE.TEXT){ 
+      const translateContent = item.messageTranslateContent
+      // 翻译状态为2表示翻译完成，3表示翻译失败
+      if(translateContent){
+        item.translateStatus = 2
+      }else{
+        item.translateStatus = 3
+      }
+    }
+    return item
+   })
+  }
   return {
     // State
     userInfo,
@@ -668,6 +697,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
     translateMsg,
     translateRiskMsgInfo,
     keepTranslateMsg,
-    setTranslateMsgMap
+    setTranslateMsgMap,
+    chatAutoTranslate,
+    setchatAutoTranslate
   };
 });

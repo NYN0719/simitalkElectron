@@ -21,6 +21,7 @@ async function handleTextMessage(msgItem, isHistory) {
     msgTime: msgItem.msgTime,
     //文本消息内容
     msgContent: msgContent,
+    messageTranslateContent: msgItem.messageBody.messageTranslateContent,
     // callIDList:[]
   }
   const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData,msgItem.chartType===0?'user':'group')

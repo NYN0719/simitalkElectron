@@ -5,6 +5,7 @@ import { ElMessage,ElMessageBox } from "element-plus";
 import { logoutFunction } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
 import LanguageSwitch from "./LanguageSwitch.vue";
+import TranslateLanguageSwitch from "./TranslateLanguageSwitch.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const chatStore = useChatStore();
@@ -112,6 +113,14 @@ function copyOrderNumber(val) {
           <div class="setting-item">
             <span class="desc">{{ getI18nPath('setAppViewLanguage') }}</span>
             <LanguageSwitch />
+          </div>
+        </div>
+       <!-- 翻译目标语言 -->
+        <div class="settings">
+          <span class="label">{{ getI18nPath('translateTargetLanguage') }}</span>
+          <div class="setting-item">
+            <span class="desc">{{ getI18nPath('setTranslateTargetLanguage') }}</span>
+            <TranslateLanguageSwitch />
           </div>
         </div>
       </div>

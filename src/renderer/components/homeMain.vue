@@ -153,6 +153,8 @@ const sessionGG = async (nowSession) => {
           // groupDetail.value.groupType = true;
           // 获取群公告列表
           groupDetail.value = groupInfo.content.groupInfo;
+          // 设置群组自动翻译开关
+          chatStore.setchatAutoTranslate(groupInfo.content.groupInfo.autoTranslate)
           groupDetail.value.groupType = true;
           useAsyncData("getGroupNotice", reData)
             .then((getGroupNotice) => {
@@ -832,6 +834,7 @@ const noChatBg = computed(() =>
     ? new URL('../assets/images/simiTalkEmpty.png', import.meta.url).href
     : new URL('../assets/images/logo2.png', import.meta.url).href
 );
+
 </script>
 <template>
   <div class="homemain" >

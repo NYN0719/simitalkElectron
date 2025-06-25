@@ -363,7 +363,7 @@ export default {
           multiSelect: "Multi select",
           locateMsg: "Locate message",
           translate: "Translate",
-          cancelTranslate: "Cancel translate",
+          originalText: "Original text",
           saveSuccess: "Save successful",
         },
         createChatList: {
@@ -637,6 +637,8 @@ export default {
           newMsgVoice: "New message notification sound",
           selectLang:'Application language',
           setAppViewLanguage:'Set the application interface text language',
+          setTranslateTargetLanguage:'Set the translation target language',
+          translateTargetLanguage:'Translation target language',
         },
         UpdateNotification: {
           //Update tips
@@ -697,6 +699,10 @@ export default {
         },
         translateContent: {
           translateSupport: "Translated by SimiTalk",
+        },
+        chatTranslateSwitch: {
+          turnOnAutoTranslate: "Turn on auto translate",
+          turnOffAutoTranslate: "Turn off auto translate",
         }
       },
       hook: {

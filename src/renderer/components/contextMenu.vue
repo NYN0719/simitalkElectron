@@ -631,6 +631,8 @@ const handleTranslate = () => {
   translate({
     messageId: chatItemObj.value.clientMsgID,
     content: chatItemObj.value.msgContent,
+    nowSession: chatStore.nowSession,
+    chatItem: chatItemObj.value
   })
   hideMenu()
 }
@@ -639,6 +641,8 @@ const handleCancelTranslate = () => {
   const { cancelTranslate } = useTranslate();
   cancelTranslate({
     messageId: chatItemObj.value.clientMsgID,
+    nowSession: chatStore.nowSession,
+    chatItem: chatItemObj.value
   })
   hideMenu()
 }
@@ -663,7 +667,7 @@ const handleCancelTranslate = () => {
           {{ getI18nPath('copy') }}
         </li>
         <li @click="handleTranslate" v-if="!isTranslate&&showTranslate">{{ getI18nPath('translate') }}</li>
-        <li @click="handleCancelTranslate" v-if="showCancelTranslate">{{ getI18nPath('cancelTranslate') }}</li>
+        <li @click="handleCancelTranslate" v-if="showCancelTranslate">{{ getI18nPath('originalText') }}</li>
         <li
           @click="forward"
           v-if="isMenuShow && online"

@@ -1,11 +1,11 @@
 <template>
   <div
-    v-if="chatItem.translateStatus==1||chatItem.translateStatus==2"
+    v-if="chatItem.translateStatus==1||chatItem.translateStatus==2||chatItem.translateStatus==3"
     class="translate-content-wrapper"
     :class="{ isRight: chatItem.msgBelong === 0 }"
   >
     <div class="translate-content">
-      <div class="content-text">
+      <div class="content-text" v-if="chatItem.translateStatus === 2">
         <div class="translate-status">
           <span
             class="translate-status-icon"
@@ -19,6 +19,10 @@
         >
           {{ chatItem.translateContent }}
         </div>
+      </div>
+      <!-- 翻译失败 -->
+      <div class="content-text" v-if="chatItem.translateStatus === 3">
+        翻译失败
       </div>
       <p class="translate-content-tech-support">
         <el-icon><SuccessFilled /></el-icon>  {{ getI18nPath('translateSupport') }}
@@ -50,8 +54,7 @@ const props = defineProps({
   width: auto;
   max-width: 300px;
   padding: 12px;
-  margin-left: 44px;
-  margin-bottom: 10px;
+  margin: 0 0 8px 0;
   .translate-content-text{
     white-space: pre-wrap;
     word-break: break-word;
@@ -60,10 +63,7 @@ const props = defineProps({
 }
 .isRight {
   justify-content: flex-end;
-  .translate-content {
-    margin-left: 0;
-    margin-right: 44px;
-  }
+
 }
 .translate-content-tech-support{
   font-size: 12px;

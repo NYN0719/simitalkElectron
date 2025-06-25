@@ -9,7 +9,6 @@ import {
   insertOrReplaceToTable,
   getGroupInfoTable,
   getGroupInfoByClientMsgID,
-  addColumnsIfNotExist,
   getChatGroupInfoByMsgID,
   getChatGroupInfoTableAfter
 } from './SQLiteUtils'
@@ -186,7 +185,6 @@ export function getGroupChatAllFromTable(groupID) {
 * 分页获取 groupchat
 */
 export async function getGroupChatFromTable(data) {
-  await addColumnsIfNotExist(groupChatTableName(data.groupId), [{field: 'msgRiskInfo', type: 'VARCHAR'}])
   if(data.locateMsgId){
     return getChatGroupInfoByMsgID(data)
   }

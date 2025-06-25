@@ -322,4 +322,22 @@ export default {
     url: '/v1/config/data/first',
     glbUrl: '/v1/config/one',
   },
+  // 获取翻译语言列表
+  translateLanguageList: {
+    method: 'post',
+    url: '/v1/config/translateLanguageList',
+    glbUrl: '/v1/config/languageConverterCollection',
+  },
+  // 更新用户翻译语言
+  updateTranslateLanguage: {
+    method: 'post',
+    url: '/v1/user/changeTranslateTargetLanguage',
+    glbUrl: '/v1/user/changeTranslateTargetLanguage',
+  },
+  // 获取用户翻译语言 /v1/user/getUserTranslateLanguage
+  getUserTranslateLanguage: {
+    method: 'post',
+    url: '/v1/user/getUserTranslateLanguage',
+    glbUrl: '/v1/user/getTranslateTargetLanguage',
+  },
 };
