@@ -30,6 +30,8 @@ const handleTranslateSwitch = async () => {
   };
   await useAsyncData("groupUpdateUserSetting", data);
   getGroupInfo();
+  // 清理翻译缓存
+  chatStore.clearTranslateMsgMap();
 }else{
   // 个人 维护本地问题
   const autoTranslate = chatStore.chatAutoTranslate ? 0 : 1;

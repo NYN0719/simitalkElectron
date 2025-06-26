@@ -38,6 +38,11 @@ const code2TranslateConfig  = {
     "en-US": "User SMS verification code input error",
     "zh-TW": "用戶短信驗證碼輸入錯誤",
   },
+  E001: {
+    "zh-CN": "翻译失败",
+    "en-US": "Translation failed",
+    "zh-TW": "翻譯失敗",
+  },
 }
 const useI18nPath = (currentPath) => {
   const path = currentPath;

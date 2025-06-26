@@ -17,20 +17,24 @@ function initDB(event, userId) {
   const userDataPath = app.getPath("userData");
   const dbPath = resolve(userDataPath, `im_${userid}.sqlite`);
   
+  
   // 连接到数据库，如果不存在将会自动创建
   db = new sqlite3.Database(dbPath, async (err) => {
     if (err) {
       console.error("Failed to create/open database:", err.message);
+      event.sender.send('initDB-complete', { success: false, error: err.message });
     } else {
       try {
-        console.time('Database initialization'); // 添加性能监控
-        
+        console.time('Database initialization'); 
         // 创建必要表
         await createSessionTable();
         await createGroupUserTable();
-
-        // 添加msgRiskInfo列
-        await addColumnToAllTable();
+        const initDBTimes = store.get("state.initDBAddColumn") || 0;
+        if(initDBTimes == 0){
+          // 添加msgRiskInfo  messageTranslateContent  messageTranslateStatus 列
+          await addColumnToAllTable();
+        }
+        store.set("state.initDBAddColumn",1);
         // 版本检查和一次性任务
         const currentVersion = store.get("appVersion");
         if(store.get("oneTimeJob") != currentVersion){
@@ -38,9 +42,12 @@ function initDB(event, userId) {
           oneTimeJobs[currentVersion] && oneTimeJobs[currentVersion](db);
         }
 
-        console.timeEnd('Database initialization'); // 输出初始化耗时
+        console.timeEnd('Database initialization'); 
+        // 发送初始化完成事件
+        event.sender.send('initDB-complete', { success: true });
       } catch (error) {
         console.error('Database initialization error:', error);
+        event.sender.send('initDB-complete', { success: false, error: error.message });
       }
     }
   });
@@ -76,9 +83,10 @@ async function addColumnToAllTable() {
         for (const table of tables) {
           await addColumnsIfNotExist(table, requiredColumns);
         }
-        
+        resolve()
         // db.run('COMMIT', resolve);
       } catch (error) {
+        reject(error)
         // db.run('ROLLBACK', () => reject(error));
       }
     });

@@ -8,14 +8,7 @@ import { getState } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 import { MESSAGE_TYPE } from "@/constants";
 const { getI18nPath } = useI18nPath('message.renderer.store.pinia');
-const languageMap = {
-  "zh-CN": "zh_CN",
-  "en-US": "en_US",
-  "zh-TW": "zh_TW",
-}
-
-
-
+import { updateChatMsgToTable } from "@/common/utils/ipcRender/ipcRenderChat";
 import { FORWARD_MSG_TYPE } from "@/constants";
 const { ipcRenderer } = window.electron
 export const useChatStore = defineStore('SimiTalk', () => {
@@ -117,29 +110,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     });
     sessionList.value = list;
   }
-  // 翻译历史风险词
-  async function translateRiskMsgInfo(){
-   const list = chatList.value
-    const warningWordConfig = await getState("state.warningWordConfig");
-    const language = await getState("state.language");
-    const target = languageMap[language] ?? "zh_CN";
-    const getLanguage = (data) => {
-      return data?.[target] ?? "";
-    }
-    const newList = list.map(item=>{
-      if(item.msgRiskInfo){
-        const parseMsgRiskInfo = JSON.parse(item.msgRiskInfo)
-        if(parseMsgRiskInfo.isRisk){
-          const typeId = parseMsgRiskInfo.matches[0].typeId
-          const warningText = getLanguage(warningWordConfig[typeId])
-          parseMsgRiskInfo.warningText = warningText
-          item.msgRiskInfo = JSON.stringify(parseMsgRiskInfo)
-        }
-      }
-      return item
-    })
-    chatList.value = newList
-  }
+ 
 
   async function getChaList(data) {
     const { thirdID, thirdType } = nowSession.value;
@@ -186,9 +157,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
         if (data.isFirst) {
           if (data.thirdID === nowSession.value.thirdID) {
             chatList.value = list;
-            translateRiskMsgInfo()
-            keepTranslateMsg()
-            handleChatAutoTranslate()
+            // keepTranslateMsg()
+            // handleChatAutoTranslate()
           }
         } else {
           if (data.thirdID === nowSession.value.thirdID) {
@@ -200,9 +170,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
             }
             const unique = Array.from(new Map(merged.map(item => [item.clientMsgID, item])).values());
             chatList.value = unique
-            translateRiskMsgInfo()
-            keepTranslateMsg()
-            handleChatAutoTranslate()
+            // keepTranslateMsg()
+            // handleChatAutoTranslate()
           }
         }
 
@@ -576,12 +545,21 @@ export const useChatStore = defineStore('SimiTalk', () => {
   function translateMsg(messageId,status,content){
    const copyChatList = chatList.value.map(item=>{
       if(item.clientMsgID === messageId){
-        item.translateContent = content
-        item.translateStatus = status
+        item.messageTranslateContent = content
+        item.messageTranslateStatus = status
       }
       return item
     })
     chatList.value = copyChatList
+    // 更新数据表
+    const params = {
+      thirdType: nowSession.value.thirdType,
+      thirdID: nowSession.value.thirdID,
+      clientMsgID: messageId,
+      messageTranslateContent: content,
+      messageTranslateStatus: status
+    }
+    updateChatMsgToTable(params)
     // 最后一条消息翻译完成，滚动到底部
     if(messageId === chatList.value[chatList.value.length-1].clientMsgID){
       eventBus.emit("scrollToBottom");
@@ -595,9 +573,17 @@ export const useChatStore = defineStore('SimiTalk', () => {
   const keepTranslateMsg = ()=>{
     chatList.value = chatList.value.map(item=>{
       if(translateMsgMap.value[item.clientMsgID]){
-        item.translateContent = translateMsgMap.value[item.clientMsgID].translateContent
-        item.translateStatus = translateMsgMap.value[item.clientMsgID].translateStatus
+        item.messageTranslateContent = translateMsgMap.value[item.clientMsgID].messageTranslateContent
+        item.messageTranslateStatus = translateMsgMap.value[item.clientMsgID].messageTranslateStatus
       }
+      return item
+    })
+  }   
+  const clearTranslateMsgMap = ()=>{
+    translateMsgMap.value = {}
+    chatList.value = chatList.value.map(item=>{
+      item.messageTranslateStatus = 0
+      item.messageTranslateContent = ''
       return item
     })
   }
@@ -613,14 +599,15 @@ export const useChatStore = defineStore('SimiTalk', () => {
       return
     }
    chatList.value = chatList.value.map(item=>{
-    if(item.msgType === MESSAGE_TYPE.TEXT){ 
-      const translateContent = item.messageTranslateContent
+    if([MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(item.msgType)){ 
+      const messageTranslateContent = item.messageTranslateContent
       // 翻译状态为2表示翻译完成，3表示翻译失败
-      if(translateContent){
-        item.translateStatus = 2
+      if(messageTranslateContent){
+        item.messageTranslateStatus = 2
       }else{
-        item.translateStatus = 3
+        item.messageTranslateStatus = 3
       }
+      item.messageTranslateContent = messageTranslateContent
     }
     return item
    })
@@ -695,10 +682,10 @@ export const useChatStore = defineStore('SimiTalk', () => {
     changeNowSession,
     getNowSessionLatestChatList,
     translateMsg,
-    translateRiskMsgInfo,
     keepTranslateMsg,
     setTranslateMsgMap,
     chatAutoTranslate,
-    setchatAutoTranslate
+    setchatAutoTranslate,
+    clearTranslateMsgMap
   };
 });

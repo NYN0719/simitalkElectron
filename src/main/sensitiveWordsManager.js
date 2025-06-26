@@ -396,7 +396,6 @@ class SensitiveWordsManager {
         // 没有政治敏感词，则根据敏感词类型id，获取敏感词配置
         warningText = getLanguage(warningWordConfig[match.typeId]);
       }
-
       if (chartType == "user") {
         // 用户私聊，发送人是白名单用户，只进行政治敏感词检查
         if (isMsgSenderInWhiteList && !isPolitical) {

@@ -39,7 +39,13 @@ if(import.meta.env.VITE_APP_TYPE !== 'global'){
   whiteListStore.init();
 }
 // 初始化翻译语言
-const initTranslateLanguage = () => {
+const initTranslateLanguage = async () => {
+  // 获取翻译语言列表
+  const res = await useAsyncData("translateLanguageList");
+  if (res.resultCode == 200 && res.content.data.length) {
+    setState(res.content.data, 'state.translateLanguageList')
+  }
+
   const { getUserTranslateLanguage } = useTranslate()
   // 设置国际化语言
   const language = localStorage.getItem('language') || 'zh-CN'

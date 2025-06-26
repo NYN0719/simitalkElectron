@@ -22,12 +22,10 @@
 <script setup>
 import { computed, ref } from "vue";
 import { ArrowDown } from "@element-plus/icons-vue";
-import { setState } from "@/store";
-import useI18nPath from "@/hook/useI18n";
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
+import { setState ,getState} from "@/store";
 import { useAsyncData } from "@/api";
 import useTranslate from "@/hook/useTranslate";
-
+const { getUserTranslateLanguage } = useTranslate()
 const currentLanguage = computed(() => {
   const languageName = languageList.value.find(
     (item) => item.languageCode === language.value
@@ -36,32 +34,32 @@ const currentLanguage = computed(() => {
 });
 // 默认中文
 const language = ref("zh_CN");
-
-const handleCommand = (command) => {
+const handleCommand = async (command) => {
   language.value = command;
   // 翻译目标语言
   localStorage.setItem("translateTargetLanguage", command);
   setState(command, "state.translateTargetLanguage");
+  const params = {
+    translateLanguage: command,
+  }
+  await useAsyncData("updateTranslateLanguage",params);
+  getUserTranslateLanguage()
+  emit("change", command);
 };
 const languageList = ref([]);
 // 获取翻译语言列表
 const getTranslateLanguageList = async () => {
-  const res = await useAsyncData("translateLanguageList");
-  if (res.resultCode == 200 && res.content.data.length) {
-    languageList.value = res.content.data.map((item) => {
-      return {
-        languageCode: item.code,
-        languageName: item.info,
-      };
-    });
-  } else {
-    languageList.value = [];
-  }
+  const translateLanguageList = await getState("state.translateLanguageList")||[]
+  languageList.value = translateLanguageList.map((item) => {
+    return {
+      languageCode: item.code,
+      languageName: item.info,
+    };
+  });
 };
 // 获取用户翻译语言
 const getUserTranslateLanguageData = async () => {
-  const { getUserTranslateLanguage } = useTranslate()
-  const translateTargetLanguage = await getUserTranslateLanguage()
+  const translateTargetLanguage = await getState("state.translateTargetLanguage")
   language.value = translateTargetLanguage
 }
 

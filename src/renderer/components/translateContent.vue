@@ -1,50 +1,68 @@
 <template>
   <div
     v-if="
-      chatItem.translateStatus == 1 ||
-      chatItem.translateStatus == 2 ||
-      chatItem.translateStatus == 3
+      chatItem.messageTranslateStatus == 1 ||
+      chatItem.messageTranslateStatus == 2 ||
+      chatItem.messageTranslateStatus == 3
     "
     class="translate-content-wrapper"
     :class="{ isRight: chatItem.msgBelong === 0 }"
   >
     <div class="translate-content">
-      <div class="translate-status"  v-if="chatItem.translateStatus === 1">
+      <div class="translate-status" v-if="chatItem.messageTranslateStatus === 1">
         <span
           class="translate-status-icon"
         >
         </span>
       </div>
-      <div class="content-text" v-if="chatItem.translateStatus === 2">
+      <div class="content-text" v-if="chatItem.messageTranslateStatus === 2">
         <div
           class="translate-content-text"
-          v-if="chatItem.translateStatus === 2"
+          v-if="chatItem.messageTranslateStatus === 2"
         >
-          {{ chatItem.translateContent }}
+          {{ chatItem.messageTranslateContent }}
         </div>
       </div>
       <!-- 翻译失败 -->
       <div
         class="translate-content-text translate-content-text-failed"
         @click="handleTranslateRetry"
-        v-if="chatItem.translateStatus === 3"
+        v-if="chatItem.messageTranslateStatus === 3"
       >
         {{ getI18nPath("translateFailed") }}
         <el-icon><Refresh /></el-icon>
       </div>
-      <p class="translate-content-tech-support">
-        <el-icon><SuccessFilled /></el-icon>
-        {{ getI18nPath("translateSupport") }}
-      </p>
+
+      <div class="translate-content-tools">
+        <div class="translate-content-tools-left" >
+          <template v-if="!isMySelf">
+            <span>{{ getI18nPath("auto") }}</span>
+            <el-switch
+              v-model="autoTranslate"
+              size="small"
+            />
+          </template>
+        </div>
+       <div class="translate-content-tools-right">
+        <span @click="handleTranslatOriginal" class="original-text"
+        >
+          <el-icon><Refresh /></el-icon>
+          {{ getI18nPath("original") }}
+        </span>
+        <TranslateLanguageSwitch @change="handleTranslateLanguageChange"/>
+       </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { ref,computed } from "vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import useTranslate from "@/hook/useTranslate";
 import { useChatStore } from "@/store/pinia";
+import TranslateLanguageSwitch from "@/components/TranslateLanguageSwitch.vue";
 const chatStore = useChatStore();
 const props = defineProps({
   chatItem: {
@@ -52,6 +70,10 @@ const props = defineProps({
     required: true,
   },
 });
+const isMySelf = computed(() => {
+  return props.chatItem.msgBelong === 0;
+});
+const autoTranslate = ref(false);
 const handleTranslateRetry = () => {
   console.log("handleTranslateRetry");
   const { translate } = useTranslate();
@@ -62,6 +84,12 @@ const handleTranslateRetry = () => {
     chatItem: props.chatItem,
   });
 };
+const handleTranslateLanguageChange = (language) => {
+  console.log("handleTranslateLanguageChange", language);
+};
+const handleTranslatOriginal = () => {
+  console.log("handleTranslatOriginal");
+};
 </script>
 
 <style scoped lang="less">
@@ -69,6 +97,7 @@ const handleTranslateRetry = () => {
   display: flex;
 }
 .translate-content {
+  min-width: 260px;
   display: flex;
   flex-direction: column;
   background-color: #fff;
@@ -95,15 +124,43 @@ const handleTranslateRetry = () => {
 .isRight {
   justify-content: flex-end;
 }
-.translate-content-tech-support {
-  font-size: 12px;
-  color: #999;
-  margin-top: 10px;
+.translate-content-tools{
   display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 4px;
+  font-size: 12px;
+  color: #737373;
+  margin-top: 15px;
+  height: 14px;
+  span{
+    margin-right: 4px;
+  }
+  &-left{
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  &-right{    
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    .original-text{
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-right: 10px;
+      .el-icon{
+        font-size: 14px;
+      }
+    }
+    ::v-deep(.el-dropdown .el-dropdown-link) {
+      font-size: 12px;
+      color: #737373!important;
+    }
+  }
 }
-
 .translate-status {
   display: flex;
   align-items: center;

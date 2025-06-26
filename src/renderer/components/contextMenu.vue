@@ -26,7 +26,7 @@ import { useOnline } from "@/store/store";
 const useOnlineStore = useOnline();
 import useNowSession from "@/hook/useNowSeesion";
 import { createMessage } from "@/common/plugins/globalMessage";
-
+import { MESSAGE_TYPE } from "@/constants";
 const { getNowSessionItem } = useNowSession();
 import { FORWARD_MSG_TYPE } from "@/constants";   
 import { isMsgCanSelect } from "@/common/utils";
@@ -618,19 +618,24 @@ const isTranslate = computed(()=>{
   return false
 })
 const showTranslate = computed(()=>{
-  const translateStatus = chatItemObj.value?.translateStatus
-  return chatItemObj.value.msgType === 0 && translateStatus!=1&&translateStatus!=2
+  const messageTranslateStatus = chatItemObj.value?.messageTranslateStatus
+  return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(chatItemObj.value.msgType) && messageTranslateStatus!=1&&messageTranslateStatus!=2
 })
 const showCancelTranslate = computed(()=>{
-  const translateStatus = chatItemObj.value?.translateStatus
-  return chatItemObj.value.msgType === 0 && (translateStatus === 1 || translateStatus === 2)
+  const messageTranslateStatus = chatItemObj.value?.messageTranslateStatus
+  return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(chatItemObj.value.msgType) && (messageTranslateStatus === 1 || messageTranslateStatus === 2)
 })
 const handleTranslate = () => {
-  console.log('handleTranslate')
   const { translate } = useTranslate();
+  let msgContent = ''
+  if(chatItemObj.value.msgType === MESSAGE_TYPE.QUOTE){
+     msgContent = chatItemObj.value.text;
+  }else{
+    msgContent = chatItemObj.value.msgContent;
+  }
   translate({
     messageId: chatItemObj.value.clientMsgID,
-    content: chatItemObj.value.msgContent,
+    content: msgContent,
     nowSession: chatStore.nowSession,
     chatItem: chatItemObj.value
   })

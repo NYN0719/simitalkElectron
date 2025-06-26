@@ -47,9 +47,10 @@ export function insertChatSync(data) {
     ipcRenderer.invoke("insertChatSync", data);
 }
 
-
-
-
+// 更新聊天室消息到数据表
+export function updateChatMsgToTable(data) {
+    ipcRenderer.send("updateChatMsgToTable", data);
+}
 
 export function getHistoryChat(data, timeout = 300) { // 默认超时时间为300毫秒
     return new Promise((resolve, reject) => {

@@ -21,7 +21,7 @@ import {
   deleteGroupChatFromTable,
   updateGroupChatToTable
 } from "../SQLite/groupChatSQLiteManager";
-import { clearChat, deleteChatFromTable } from "../SQLite/chatSQLiteManager";
+import { clearChat, deleteChatFromTable,updateChatToTable } from "../SQLite/chatSQLiteManager";
 import { getGroupUserByGroupIdAndUserIdFromTable } from "../SQLite/groupUserManager";
 import { getDataFromTable } from "../utils/index";
 import { getState, store } from "../ele-store";
@@ -79,6 +79,18 @@ ipcMain.handle("getGroupChat", getGroupChat);
 
 ipcMain.on("updateFileToChatOrGroup", (event, arg) => {
   updateFileToChatOrGroup(arg);
+});
+
+/*
+ * 更新聊天室消息到数据表
+ */
+ipcMain.on("updateChatMsgToTable", (event, arg) => {
+  const { thirdType, thirdID, ...other } = arg
+  if (thirdType === 1) {
+    updateGroupChatToTable(thirdID, other);
+  } else if (arg.thirdType === 0) {
+    updateChatToTable(thirdID, other);
+  }
 });
 
 /*

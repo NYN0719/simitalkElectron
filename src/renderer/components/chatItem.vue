@@ -312,11 +312,14 @@ function getExitGroupMsg(){
   const data = JSON.parse(props.chatItem.msgContent);
   return `"${data.outGroupMessage.userNicks}" ${getI18nPath('youOut')}`
 }
-// 最后一条文本消息 且是别人发送的
+// 最后一条文本或者引用消息 且是别人发送的
 const isOtherLastTextMsg = computed(()=>{
   const lastOtherMsg = chatStore.chatList.findLast(item=>item.msgBelong === 1)
-  return props.chatItem.msgType === MESSAGE_TYPE.TEXT && 
+  return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(props.chatItem.msgType) && 
    lastOtherMsg&&lastOtherMsg.clientMsgID === props.chatItem.clientMsgID
+})
+const isHasTranslateContent = computed(()=>{
+  return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(props.chatItem.msgType)
 })
 </script>
 <template>
@@ -542,7 +545,7 @@ const isOtherLastTextMsg = computed(()=>{
               </div>
             </div>
           </div>
-          <TranslateContent :chatItem="chatItem" v-if="chatItem.msgType === MESSAGE_TYPE.TEXT"/>
+          <TranslateContent :chatItem="chatItem" v-if="isHasTranslateContent"/>
           <!-- 群组翻译开关 -->
           <ChatTranslateSwitch v-if="isOtherLastTextMsg" />
         </div>

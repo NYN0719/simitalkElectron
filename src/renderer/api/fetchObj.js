@@ -331,7 +331,7 @@ export default {
   // 更新用户翻译语言
   updateTranslateLanguage: {
     method: 'post',
-    url: '/v1/user/changeTranslateTargetLanguage',
+    url: '/v1/user/updateTranslateLanguage',
     glbUrl: '/v1/user/changeTranslateTargetLanguage',
   },
   // 获取用户翻译语言 /v1/user/getUserTranslateLanguage

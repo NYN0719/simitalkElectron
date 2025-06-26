@@ -10,40 +10,44 @@ const { ipcRenderer } = window.electron
 // 在获取用户信息之后做的初始化操作
 async function init(id) {
   try {
-    // 1.连接数据库和socket可以并行处理
-    const initPromises = [
-      new Promise((resolve) => {
-        ipcRenderer.send('initDB', id)
-        if(import.meta.env.VITE_APP_TYPE !== "global"){
-          ipcRenderer.send('initSensitiveWords')
-        }
-        
-        //上报用户配置,延迟200ms上报,等待数据库初始化完成
-        setTimeout(() => {
+    // 1.先初始化数据库
+    await new Promise((resolve, reject) => {
+      ipcRenderer.send('initDB', id)
+      if(import.meta.env.VITE_APP_TYPE !== "global"){
+        ipcRenderer.send('initSensitiveWords')
+      }
+      
+      // 监听数据库初始化完成事件
+      ipcRenderer.once('initDB-complete', (event, result) => {
+        if (result.success) {
+          //上报用户配置
           ipcRenderer.send("reportSessionSetting");
-        }, 200)
-        resolve()
-      }),
-      connectSocket()
-    ]
-    await Promise.all(initPromises)
+          resolve();
+        } else {
+          reject(new Error(result.error || '数据库初始化失败'));
+        }
+      })
+    })
+
+    // 2.数据库初始化完成后，再连接socket
+    await connectSocket()
    
     // 跳转到主页 
     console.log('提前进入主页')
     router.push({ name: 'home', replace: true })
-    // 2.并行获取历史聊天记录和好友/群组列表
+    // 3.并行获取历史聊天记录和好友/群组列表
     Promise.all([
       getInitHistoryChat(),
       getFriendListAndGroupList(),
      
     ])
 
-    // 3.并行处理好友请求和会话列表
+    // 4.并行处理好友请求和会话列表
     Promise.all([
       getFriendReq(),
       getSessionList()
     ])
-    // 4.跳转到主页
+    // 5.跳转到主页
     console.log('初始化完成')
   } catch (error) {
     console.error('初始化过程出错:', error)
