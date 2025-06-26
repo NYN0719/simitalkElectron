@@ -76,6 +76,7 @@ const selectSession = async (items,type) => {
     chatStore.clearsessionCallIds(items.thirdID);
     return;
   }
+  _stat.push("changeSession",`${items.thirdType==1?'group':'friend'}_${items.thirdID}`);
   // 更新会话状态
   chatStore.setNowSession(items);
   lastSelectedTime.value = now;

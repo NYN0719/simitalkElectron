@@ -9,7 +9,6 @@
     "format": "prettier --write .",
     "lint": "eslint . --ext .js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix",
     "dev": "electron-vite dev",
-    
     "start": "electron-vite dev --mode development",
     "start:prod": "electron-vite dev --mode production",
     "build:dev": "electron-vite build --mode development",
@@ -68,6 +67,7 @@
     "pinyin-pro": "^3.26.0",
     "sqlite3": "^5.1.7",
     "stream-combiner2": "^1.1.1",
+    "systeminformation": "^5.27.6",
     "uuid": "^11.0.4",
     "vue": "^3.4.15",
     "vue-country-intl": "^1.1.8",

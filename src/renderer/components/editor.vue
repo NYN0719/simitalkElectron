@@ -521,6 +521,7 @@ const sendContent = async (nowSession) => {
         },
       };
       await sendMessage(sendData);
+      _stat.push("sendMessage",`${nowSession.thirdType==1?'group':'friend'}_${nowSession.thirdID}`);
       // eventBus.emit("scrollToBottom");
     }
   }

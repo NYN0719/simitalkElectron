@@ -1,0 +1,199 @@
+/**
+ * 文档说明
+ * http://168.138.170.245:8090/pages/viewpage.action?pageId=14976529
+ * http://168.138.170.245:8090/pages/viewpage.action?pageId=14976612
+ */
+const si = require("systeminformation");
+const path = require("path");
+const fs = require("fs");
+const crypto = require("crypto");
+import { app } from "electron";
+import axios from "axios";
+import { store } from "./ele-store";
+import moment from "moment";
+
+
+const formatter = new Intl.DateTimeFormat(Intl.DateTimeFormat().resolvedOptions().locale, {
+    timeZoneName: "long",
+});
+
+const timeZoneName = formatter.formatToParts(new Date()).find((part) => part.type === "timeZoneName")?.value;
+
+export default {
+    filePath: path.join(app.getPath("userData"), "_stat.json"),
+    basicInfo: {},
+    appKey: "",
+    appType: 3,
+    inited: false,
+    userInfo: store.get('state')?.userInfo || null,
+    async init() {
+        if (this.inited) return;
+
+        this.inited = true;
+        this.basicInfo = await this.getBasicInfo();
+        this.appKey = await this.initAppKey();
+        this.report(this.basicInfo, 1);
+        setInterval(() => {
+            if (!fs.existsSync(this.filePath)) {
+                return;
+            }
+            const fileData = fs.readFileSync(this.filePath, "utf-8");
+            const list = JSON.parse(fileData);
+            if (list.length === 0) return;
+            
+            this.report({
+                序列号: this.basicInfo['i7'],
+                uuid: this.basicInfo['i8'],
+                cid: this.userInfo?.userName,
+                phone: this.userInfo?.userAccount,
+                nick: this.userInfo?.userNick,
+                properties: list.map(item=>{
+                    return {
+                        r9: item.time,
+                        r4: item.eventName,
+                        value: item.value,
+                    }
+                })
+            }, 2);
+            fs.writeFileSync(this.filePath, JSON.stringify([], null, 2));
+        }, 1000 * 15);
+    },
+    push({ eventName, value, ...extra }) {
+        console.log('save',eventName,value);
+        this.save({ eventName, value, time: Date.now(), ...extra });
+    },
+    save(data) {
+        let list = [data];
+        if (!fs.existsSync(this.filePath)) {
+            fs.writeFileSync(this.filePath, JSON.stringify(list, null, 2));
+        } else {
+            const fileData = fs.readFileSync(this.filePath, "utf-8");
+            list = JSON.parse(fileData);
+            list.push(data);
+            fs.writeFileSync(this.filePath, JSON.stringify(list, null, 2));
+        }
+    },
+
+    report(data, type = 2) {
+        console.log("report data",data);
+        const now = Date.now();
+        const hk0 = this.genKeyHash(JSON.stringify(data));
+        const encryptKey = hk0.substring(0,48);
+        const sg = this.genSg(JSON.stringify(data), encryptKey);
+        
+        axios.post(`${import.meta.env.VITE_URL_Statistics}/api/v1/pcEvent`, {
+            bd: this.desEncrypt(JSON.stringify(data),encryptKey)
+        }, {
+            headers: {
+                ak0: this.appKey,
+                dt0: now,
+                av0: store.get("appVersion"),
+                at0: this.appType,
+                ac0: 1,
+                zc0: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                zn0: this.toBase64(timeZoneName),
+                zt0: `UTC${new Date().getTimezoneOffset() <= 0 ? "+" : "-"}${Math.abs(new Date().getTimezoneOffset()) / 60}`,
+                st0: moment().format("YYYY-MM-DD HH:mm:ss.SSS"),
+                st1: type,
+                hk0,
+                hk1: this.genKeyHash(`${this.appKey},${now}`),
+                sg,
+            },
+        });
+    },
+
+    async getBasicInfo() {
+        const systemData = await si.system();
+        const cpuData = await si.cpu();
+        const memoryData = await si.mem();
+        const memoryData2 = await si.memLayout();
+        const graphicsData = await si.graphics();
+        const osInfo = await si.osInfo();
+        const users = await si.users();
+        const battery = await si.battery();
+        const wifi = await si.wifiConnections();
+
+        const display = graphicsData.displays[0] || {};
+        const graphicController = graphicsData.controllers[0] || {};
+        const user = users[0] || {};
+        const wifiData = wifi[0] || {};
+
+        return {
+            b2: systemData.manufacturer,
+            b3: systemData.version,
+            i7: systemData.serial,
+            i8: systemData.uuid,
+            k1: `${cpuData.manufacturer} ${cpuData.brand}`,
+            k3: cpuData.speed,
+            k4: cpuData.cores,
+            k6: memoryData.total,
+            k8: memoryData2.clockSpeed,
+            c5: `${display.vendor} ${display.model}`,
+            c6: `${display.resolutionX}x${display.resolutionY}`,
+            k10: `${graphicController.vendor} ${graphicController.model}`,
+            b4: `${osInfo.distro} ${osInfo.release}`,
+            ap2: `${osInfo.serial}`,
+            b1: `${user.user}`,
+            d1: battery.manufacturer,
+            d2: battery.maxCapacity,
+            d13: battery.designedCapacity,
+            d14: battery.serial,
+            p10: wifiData.ssid,
+        };
+    },
+    async initAppKey() {
+        const osInfo = await si.osInfo();
+        let system = "win";
+        this.appType = 3;
+        if (osInfo.platform === "linux") {
+            system = "linux";
+            this.appType = 4;
+        } else if (osInfo.platform === "darwin") {
+            if (osInfo.arch.includes("arm")) {
+                system = "macArm";
+                this.appType = 6;
+            } else {
+                system = "macIntel";
+                this.appType = 5;
+            }
+        }
+        return { win: "pc1KPjmh951", linux: "pcrIjvC5805", macIntel: "pcUXtmMh356", macArm: "pcrPGB1z531" }[system] as string;
+    },
+    toBase64(text) {
+        const bytes = new TextEncoder().encode(text);
+        const binString = Array.from(bytes, (byte) => String.fromCodePoint(byte)).join("");
+        return btoa(binString);
+    },
+    genKeyHash(input) {
+        return crypto.createHash("sha256").update(input).digest("hex");
+    },
+    genSg(data, key) {
+        try {
+            let sb = key;
+
+            for (const key in data) {
+                if (data[key] !== null && data[key] !== undefined) {
+                    sb += data[key].toString();
+                }
+            }
+
+            // 生成 MD5 签名
+            const md5 = crypto.createHash("md5");
+            md5.update(sb, "utf8");
+            const signData = md5.digest("hex");
+
+            return signData;
+        } catch (e) {
+            console.error(e);
+            return null;
+        }
+    },
+    desEncrypt(plainText, key) {
+        const keyBuffer = Buffer.from(key, "hex");
+        
+        const cipher = crypto.createCipheriv("des-ede3", keyBuffer, Buffer.alloc(0));
+        let encrypted = cipher.update(plainText.toString(), "utf8", "hex");
+        encrypted += cipher.final("hex");
+        return encrypted;
+    },
+};

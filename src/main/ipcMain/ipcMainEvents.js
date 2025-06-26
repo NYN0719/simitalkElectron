@@ -28,6 +28,7 @@ import sensitiveWordsManager from '../sensitiveWordsManager'
 import {changeSessionStatus} from '../utils/session'
 import mainSearch, {searchChatDetails, searchChatHistory} from "../mainSearch/mainSearch";
 import { execSync } from 'child_process'
+import statistics from "../statistics";
 
 
 function notifyRenderer(methodName, data) {
@@ -337,6 +338,14 @@ ipcMain.on("searchChatDetails",(e,text,source)=>searchChatDetails(text,source));
 
 ipcMain.on('setUnreadNum', (e,total) => {
   updateUnreadCount(total)
+})
+
+ipcMain.on("_stat",(e,data)=>{
+  if(!statistics[data.method]){
+    console.log("_stat method not exist",method);
+    return;
+  }
+  statistics[data.method](data.data)
 })
 
 

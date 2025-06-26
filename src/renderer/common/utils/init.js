@@ -27,6 +27,7 @@ async function init(id) {
       connectSocket()
     ]
     await Promise.all(initPromises)
+    _stat.init();
    
     // 跳转到主页 
     console.log('提前进入主页')

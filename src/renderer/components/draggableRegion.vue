@@ -59,6 +59,7 @@ const toggleNav = (ind) => {
     getFriendListAndGroupList();
     setState({}, "selectedfriend");
   }
+  _stat.push("toggleNav",ind);
 };
 ipcRenderer.on('refreshFriendListAndGroupList', (event, msgItem) => {
   getFriendListAndGroupList()
