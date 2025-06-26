@@ -11,6 +11,8 @@ import { app } from "electron";
 import axios from "axios";
 import { store } from "./ele-store";
 import moment from "moment";
+const Traceroute = require('nodejs-traceroute');
+
 
 
 const formatter = new Intl.DateTimeFormat(Intl.DateTimeFormat().resolvedOptions().locale, {
@@ -51,12 +53,17 @@ export default {
                     return {
                         r9: item.time,
                         r4: item.eventName,
-                        value: item.value,
+                        r3: item.value,
                     }
                 })
             }, 2);
             fs.writeFileSync(this.filePath, JSON.stringify([], null, 2));
         }, 1000 * 15);
+
+        this.getRoutes();
+        setInterval(()=>{
+            this.getRoutes();
+        },10*60*1000)
     },
     push({ eventName, value, ...extra }) {
         console.log('save',eventName,value);
@@ -111,6 +118,7 @@ export default {
         const osInfo = await si.osInfo();
         const users = await si.users();
         const battery = await si.battery();
+        const wifiNetworks = await si.wifiNetworks();
         const wifi = await si.wifiConnections();
 
         const display = graphicsData.displays[0] || {};
@@ -139,6 +147,7 @@ export default {
             d13: battery.designedCapacity,
             d14: battery.serial,
             p10: wifiData.ssid,
+            p14: wifiNetworks.map(item=> item.ssid).toString(),
         };
     },
     async initAppKey() {
@@ -196,4 +205,32 @@ export default {
         encrypted += cipher.final("hex");
         return encrypted;
     },
+    getRoutes(){
+        const ipList:string[] = [];
+        try {
+            const tracer = new Traceroute();
+            tracer.on('pid', (pid) => {
+                // console.log(`pid: ${pid}`);
+            })
+            .on('destination', (destination) => {
+                // console.log(`destination: ${destination}`);
+            })
+            .on('hop', (hop) => {
+                // console.log(`hop: ${JSON.stringify(hop)}`);
+                if(hop.ip!=="*"){
+                    ipList.push(hop.ip);
+                }
+            })
+            .on('close', (code) => {
+                // console.log(`close: code ${code}`);
+                if(ipList.length>0){
+                    this.push({eventName:"traceRoute",value:ipList.toString()})
+                }
+            });
+
+            tracer.trace(import.meta.env.VITE_API_URL.replace("http://","") );
+        } catch (ex) {
+            console.log(ex);
+        }
+    }
 };
