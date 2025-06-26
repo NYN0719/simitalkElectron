@@ -103,7 +103,9 @@ const api = {
   downloadAvatar(name,url){
     if(!name || !url) return;
     ipcRenderer.send('downloadUserAvatar',{url,name});
-  }
+  },
+  aesEncrypt: (msgId, pass) => ipcRenderer.invoke('aes-encrypt', {msgId, pass}),
+  aesDecrypt: (msgId, pass) => ipcRenderer.invoke('aes-decrypt', {msgId, pass}),
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

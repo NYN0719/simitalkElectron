@@ -685,6 +685,7 @@ export default {
         },
         translateContent: {
           translateSupport: "由SimiTalk提供翻译支持",
+          translateFailed: "出现错误，请刷新重试",
         },
         chatTranslateSwitch: {
           turnOnAutoTranslate: "开启自动翻译",

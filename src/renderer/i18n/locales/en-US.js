@@ -700,6 +700,7 @@ export default {
         },
         translateContent: {
           translateSupport: "Translated by SimiTalk",
+          translateFailed: "An error occurred, please refresh and try again",
         },
         chatTranslateSwitch: {
           turnOnAutoTranslate: "Turn on auto translate",

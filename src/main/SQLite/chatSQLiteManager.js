@@ -73,6 +73,8 @@ function createTableName(friendID) {
   *   quoteData          引用
 
   *   articleContent     文章内容
+  *   messageTranslateContent 翻译内容
+  *   messageTranslateStatus 翻译状态
  */
 export async function createChatTable(friendID) {
   let sql = `CREATE TABLE IF NOT EXISTS ${createTableName(friendID)}(
@@ -85,7 +87,11 @@ export async function createChatTable(friendID) {
     msgState INTEGER,
     msgTime INTEGER,
     msgRiskInfo VARCHAR,
-    msgContent VARCHAR)`
+    msgContent VARCHAR,
+    messageTranslateContent VARCHAR,
+    messageTranslateStatus INTEGER
+  )
+    `
   await createTable(sql)
 }
 

@@ -29,7 +29,7 @@ import {changeSessionStatus} from '../utils/session'
 import mainSearch, {searchChatDetails, searchChatHistory} from "../mainSearch/mainSearch";
 import { execSync } from 'child_process'
 import { downloadVideoImage } from '../handleMessage/videoMessage'
-
+import { aesEncrypt, aesDecrypt } from '../utils'
 
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
@@ -350,7 +350,14 @@ ipcMain.on("searchChatDetails",(e,text,source)=>searchChatDetails(text,source));
 ipcMain.on('setUnreadNum', (e,total) => {
   updateUnreadCount(total)
 })
-
+ipcMain.handle('aes-encrypt', (event,data) => {
+  const {msgId, pass} = data
+  return aesEncrypt(msgId, pass)
+})
+ipcMain.handle('aes-decrypt', (event,data) => {
+  const {msgId, pass} = data
+  return aesDecrypt(msgId, pass)
+})
 
 export {
   notifyRenderer,

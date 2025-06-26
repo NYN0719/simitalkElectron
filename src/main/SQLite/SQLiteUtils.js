@@ -61,8 +61,8 @@ async function addColumnToAllTable() {
     );
   });
 
-  // 需要添加的列  msgRiskInfo 风险信息 messageTranslateContent 翻译内容
-  const requiredColumns = [{field: 'msgRiskInfo', type: 'VARCHAR'},{field: 'messageTranslateContent', type: 'VARCHAR'}];
+  // 需要添加的列  msgRiskInfo 风险信息 messageTranslateContent 翻译内容 messageTranslateStatus 翻译状态
+  const requiredColumns = [{field: 'msgRiskInfo', type: 'VARCHAR'},{field: 'messageTranslateContent', type: 'VARCHAR'},{field: 'messageTranslateStatus', type: 'INTEGER'}];
 
   // 使用事务批量处理所有表的列添加
   await new Promise(async (resolve, reject) => {

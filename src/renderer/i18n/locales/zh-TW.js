@@ -660,6 +660,7 @@ export default{
                 },
                 translateContent:{
                     translateSupport:'由SimiTalk提供翻譯支持',
+                    translateFailed: "出現錯誤，請刷新重試",
                 },
                 chatTranslateSwitch: {
                     turnOnAutoTranslate: "開啟自動翻譯",

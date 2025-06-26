@@ -83,6 +83,8 @@ export function groupChatTableName(groupID) {
   *   groupName          群名称
   *   groupDes           群简介
   *   callIDList         群中被@的人的id列表
+  *   messageTranslateContent 翻译内容
+  *   messageTranslateStatus 翻译状态
  */
 export async function createGroupChatTable(groupID) {
   let sql = `CREATE TABLE IF NOT EXISTS ${groupChatTableName(groupID)}(
@@ -96,7 +98,10 @@ export async function createGroupChatTable(groupID) {
     msgTime INTEGER,
     msgContent VARCHAR,
     msgRiskInfo VARCHAR,
-    callIDList VARCHAR)`
+    callIDList VARCHAR,
+    messageTranslateContent VARCHAR,
+    messageTranslateStatus INTEGER
+  )`
   await createTable(sql)
 }
 

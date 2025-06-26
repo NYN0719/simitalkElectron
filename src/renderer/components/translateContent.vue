@@ -21,8 +21,9 @@
         </div>
       </div>
       <!-- 翻译失败 -->
-      <div class="content-text" v-if="chatItem.translateStatus === 3">
-        翻译失败
+      <div class="translate-content-text translate-content-text-failed" @click="handleTranslateRetry" v-if="chatItem.translateStatus === 3">
+        {{ getI18nPath('translateFailed') }} 
+        <el-icon><Refresh /></el-icon>
       </div>
       <p class="translate-content-tech-support">
         <el-icon><SuccessFilled /></el-icon>  {{ getI18nPath('translateSupport') }}
@@ -34,12 +35,25 @@
 <script setup>
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+import useTranslate from "@/hook/useTranslate";
+import { useChatStore } from "@/store/pinia";
+const chatStore = useChatStore();
 const props = defineProps({
   chatItem: {
     type: Object,
     required: true,
   },
 });
+const handleTranslateRetry = () => {
+  console.log('handleTranslateRetry')
+  const { translate } = useTranslate();
+  translate({
+    messageId: props.chatItem.clientMsgID,
+    content: props.chatItem.msgContent,
+    nowSession: chatStore.nowSession,
+    chatItem: props.chatItem
+  })
+}
 </script>
 
 <style scoped lang="less">
@@ -59,6 +73,15 @@ const props = defineProps({
     white-space: pre-wrap;
     word-break: break-word;
     user-select: text;
+    font-size: 14px;
+  }
+  .translate-content-text-failed{
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    .el-icon{
+      cursor: pointer;
+    }
   }
 }
 .isRight {
