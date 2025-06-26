@@ -1,18 +1,21 @@
 <template>
   <div
-    v-if="chatItem.translateStatus==1||chatItem.translateStatus==2||chatItem.translateStatus==3"
+    v-if="
+      chatItem.translateStatus == 1 ||
+      chatItem.translateStatus == 2 ||
+      chatItem.translateStatus == 3
+    "
     class="translate-content-wrapper"
     :class="{ isRight: chatItem.msgBelong === 0 }"
   >
     <div class="translate-content">
+      <div class="translate-status"  v-if="chatItem.translateStatus === 1">
+        <span
+          class="translate-status-icon"
+        >
+        </span>
+      </div>
       <div class="content-text" v-if="chatItem.translateStatus === 2">
-        <div class="translate-status">
-          <span
-            class="translate-status-icon"
-            v-if="chatItem.translateStatus === 1"
-          >
-          </span>
-        </div>
         <div
           class="translate-content-text"
           v-if="chatItem.translateStatus === 2"
@@ -21,13 +24,18 @@
         </div>
       </div>
       <!-- 翻译失败 -->
-      <div class="translate-content-text translate-content-text-failed" @click="handleTranslateRetry" v-if="chatItem.translateStatus === 3">
-        {{ getI18nPath('translateFailed') }} 
+      <div
+        class="translate-content-text translate-content-text-failed"
+        @click="handleTranslateRetry"
+        v-if="chatItem.translateStatus === 3"
+      >
+        {{ getI18nPath("translateFailed") }}
         <el-icon><Refresh /></el-icon>
       </div>
       <p class="translate-content-tech-support">
-        <el-icon><SuccessFilled /></el-icon>  {{ getI18nPath('translateSupport') }}
-    </p>
+        <el-icon><SuccessFilled /></el-icon>
+        {{ getI18nPath("translateSupport") }}
+      </p>
     </div>
   </div>
 </template>
@@ -45,15 +53,15 @@ const props = defineProps({
   },
 });
 const handleTranslateRetry = () => {
-  console.log('handleTranslateRetry')
+  console.log("handleTranslateRetry");
   const { translate } = useTranslate();
   translate({
     messageId: props.chatItem.clientMsgID,
     content: props.chatItem.msgContent,
     nowSession: chatStore.nowSession,
-    chatItem: props.chatItem
-  })
-}
+    chatItem: props.chatItem,
+  });
+};
 </script>
 
 <style scoped lang="less">
@@ -69,26 +77,25 @@ const handleTranslateRetry = () => {
   max-width: 300px;
   padding: 12px;
   margin: 0 0 8px 0;
-  .translate-content-text{
+  .translate-content-text {
     white-space: pre-wrap;
     word-break: break-word;
     user-select: text;
     font-size: 14px;
   }
-  .translate-content-text-failed{
+  .translate-content-text-failed {
     display: flex;
     align-items: center;
     gap: 4px;
-    .el-icon{
+    .el-icon {
       cursor: pointer;
     }
   }
 }
 .isRight {
   justify-content: flex-end;
-
 }
-.translate-content-tech-support{
+.translate-content-tech-support {
   font-size: 12px;
   color: #999;
   margin-top: 10px;
