@@ -42,8 +42,8 @@ export default {
             if (list.length === 0) return;
             
             this.report({
-                序列号: this.basicInfo['i7'],
-                uuid: this.basicInfo['i8'],
+                i7: this.basicInfo['i7'],
+                i8: this.basicInfo['i8'],
                 cid: this.userInfo?.userName,
                 phone: this.userInfo?.userAccount,
                 nick: this.userInfo?.userNick,
