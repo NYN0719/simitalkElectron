@@ -26,6 +26,13 @@ import { setState ,getState} from "@/store";
 import { useAsyncData } from "@/api";
 import useTranslate from "@/hook/useTranslate";
 const { getUserTranslateLanguage } = useTranslate()
+const emit = defineEmits(['change'])
+const props = defineProps({
+  type: {
+    type: String,
+    default: 'setting',//setting  | chatItem   区分设置和消息翻译中
+  },
+});
 const currentLanguage = computed(() => {
   const languageName = languageList.value.find(
     (item) => item.languageCode === language.value
@@ -42,8 +49,10 @@ const handleCommand = async (command) => {
   const params = {
     translateLanguage: command,
   }
-  await useAsyncData("updateTranslateLanguage",params);
-  getUserTranslateLanguage()
+  if(props.type==='setting'){
+    await useAsyncData("updateTranslateLanguage",params);
+    getUserTranslateLanguage()
+  }  
   emit("change", command);
 };
 const languageList = ref([]);

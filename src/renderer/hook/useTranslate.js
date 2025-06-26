@@ -4,7 +4,7 @@ import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 import { setState, getState } from "@/store";
 import useI18nPath from "@/hook/useI18n";
-
+import { MESSAGE_TYPE } from "@/constants";
 const translateMsgMap = ref({});
 const useTranslate = () => {
   const chatStore = useChatStore();
@@ -15,15 +15,22 @@ const useTranslate = () => {
     chatStore.setTranslateMsgMap(translateMsgMap.value);
   };
   // 翻译
-  const translate = async ({ messageId, content, targetLanguage, nowSession, chatItem }) => {
-    setTranslateMsgMap(messageId, 1, content);
-    const aesContent = await window.api.aesEncrypt(messageId, content)
+  const translate = async ({ messageId, targetLanguage, nowSession, chatItem }) => {
+    const isQuote = chatItem.msgType === MESSAGE_TYPE.QUOTE
+    let msgContent = ''
+    if(isQuote){
+      msgContent = chatItem.text
+    }else if(chatItem.msgType === MESSAGE_TYPE.TEXT){
+      msgContent = chatItem.msgContent
+    }
+    setTranslateMsgMap(messageId, 1, msgContent);
+    const aesContent = await window.api.aesEncrypt(messageId, msgContent)
     const params = {
       messageId,
       content: aesContent,//需要加密
       targetLanguage: targetLanguage ? targetLanguage : localStorage.getItem('translateTargetLanguage')
     };
-    chatStore.translateMsg(messageId, 1, content);
+    chatStore.translateMsg(messageId, 1, msgContent);
     const res = await useAsyncData("translate", params);
     if (res.resultCode == 200) {
       const translateRes = res.content.translation || "";

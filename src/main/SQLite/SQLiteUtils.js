@@ -29,8 +29,10 @@ function initDB(event, userId) {
         // 创建必要表
         await createSessionTable();
         await createGroupUserTable();
-        const initDBTimes = store.get("state.initDBAddColumn") || 0;
-        if(initDBTimes == 0){
+        const initDBAddColumn = store.get("state.initDBAddColumn") || 0;
+        // 如果initDBAddColumn为0，则添加msgRiskInfo  messageTranslateContent  messageTranslateStatus 列
+        if(initDBAddColumn == 0){
+          // 仅仅添加一次
           // 添加msgRiskInfo  messageTranslateContent  messageTranslateStatus 列
           await addColumnToAllTable();
         }

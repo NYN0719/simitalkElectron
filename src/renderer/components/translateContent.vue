@@ -49,7 +49,7 @@
           <el-icon><Refresh /></el-icon>
           {{ getI18nPath("original") }}
         </span>
-        <TranslateLanguageSwitch @change="handleTranslateLanguageChange"/>
+        <TranslateLanguageSwitch @change="handleTranslateLanguageChange" type="chatItem" />
        </div>
       </div>
     </div>
@@ -79,13 +79,19 @@ const handleTranslateRetry = () => {
   const { translate } = useTranslate();
   translate({
     messageId: props.chatItem.clientMsgID,
-    content: props.chatItem.msgContent,
     nowSession: chatStore.nowSession,
     chatItem: props.chatItem,
   });
 };
 const handleTranslateLanguageChange = (language) => {
   console.log("handleTranslateLanguageChange", language);
+  const { translate } = useTranslate();
+  translate({
+    messageId: props.chatItem.clientMsgID,
+    nowSession: chatStore.nowSession,
+    chatItem: props.chatItem,
+    targetLanguage: language,
+  });
 };
 const handleTranslatOriginal = () => {
   console.log("handleTranslatOriginal");

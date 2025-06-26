@@ -627,15 +627,8 @@ const showCancelTranslate = computed(()=>{
 })
 const handleTranslate = () => {
   const { translate } = useTranslate();
-  let msgContent = ''
-  if(chatItemObj.value.msgType === MESSAGE_TYPE.QUOTE){
-     msgContent = chatItemObj.value.text;
-  }else{
-    msgContent = chatItemObj.value.msgContent;
-  }
   translate({
     messageId: chatItemObj.value.clientMsgID,
-    content: msgContent,
     nowSession: chatStore.nowSession,
     chatItem: chatItemObj.value
   })
