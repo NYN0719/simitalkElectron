@@ -36,6 +36,13 @@ app.use(router)
 app.use(createPinia())
 app.mount('#app')
 
+// 设置标题
+if (import.meta.env.VITE_APP_TYPE === 'global') {
+	document.title = 'SimiTalk';
+} else {
+	document.title = '私米';
+}
+
 const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development"
 if (isDev) {
 	document.title = `私米 ${import.meta.env.VITE_APP_NAME} Dev`
