@@ -400,6 +400,7 @@ export default{
                     allEmoji:'全部表情',
                     search:'搜索',
                     allUser:'所有人',
+                    messageTooLong:'消息過長，請重新輸入！',
                 },
                 editProfile:{               //  個人資料
                     editProfileTittle:'個人資料',

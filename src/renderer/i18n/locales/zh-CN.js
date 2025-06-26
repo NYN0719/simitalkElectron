@@ -415,6 +415,7 @@ export default {
           allEmoji: "全部表情",
           search: "搜索",
           allUser: "所有人",
+          messageTooLong:'消息过长，请重新输入！',
         },
         editProfile: {
           //  个人资料

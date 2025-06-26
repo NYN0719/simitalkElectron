@@ -420,6 +420,7 @@ export default {
           allEmoji: "All emojis",
           search: "Search",
           allUser: "Everyone",
+          messageTooLong:'Message too long, please re-enter!',
         },
         editProfile: {
           //  Personal profile
