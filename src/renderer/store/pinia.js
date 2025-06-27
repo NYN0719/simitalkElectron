@@ -52,7 +52,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
   const lastSelectedThirdID = ref(null); //最后一次选中的会话id
   const updateAvatarList = ref(new Set()); //头像更新列表
   const chatListIsScrolledToBottom = ref(true); // 聊天列表虚拟列表组件引用
-  
 
   // 合并消息查看
   const hebingMsgData = ref({
@@ -238,7 +237,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
           ).values()
         ).sort((a, b) => a.msgTime - b.msgTime);
       }
-      handleChatAutoTranslate()
+      // handleChatAutoTranslate()
 
       if (isSelf) {
         // eventBus.emit("scrollToBottom");
@@ -541,7 +540,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
       return item;
     })
   }
-  // 翻译消息
+  // 翻译消息 0 未翻译 1 翻译中 2 翻译完成 3 翻译失败
   function setTranslateMsg(messageId,status,content){
    const copyChatList = chatList.value.map(item=>{
       if(item.clientMsgID === messageId){
@@ -587,15 +586,15 @@ export const useChatStore = defineStore('SimiTalk', () => {
       return item
     })
   }
-  // 群组自动翻译开关
-  const chatAutoTranslate = ref(false)
+  // 会话自动翻译开关
+  const autoTranslate = ref(false)
 
-  function setchatAutoTranslate(val){
-    chatAutoTranslate.value = val
+  function setChatAutoTranslate(val){
+    autoTranslate.value = val
   }
 
   function handleChatAutoTranslate(val){
-    if(!chatAutoTranslate.value){
+    if(!autoTranslate.value){
       return
     }
    chatList.value = chatList.value.map(item=>{
@@ -699,8 +698,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
     setTranslateMsg,
     keepTranslateMsg,
     setTranslateMsgMap,
-    chatAutoTranslate,
-    setchatAutoTranslate,
+    autoTranslate,
+    setChatAutoTranslate,
     clearTranslateMsgMap,
     clearTableMsgTranslateStatus
   };

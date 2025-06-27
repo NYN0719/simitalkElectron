@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch,onMounted } from "vue";
 import { useAsyncData } from "@/api";
 import { getUserInfo, getState, setState } from "@/store";
 import { Search } from "@element-plus/icons-vue";
@@ -34,7 +34,7 @@ import {
 } from "@/common/utils/ipcRendererEvents.js";
 import useBlack from "@/hook/useBlack";
 import { useOnline } from "@/store/store";
-import { onMounted } from "vue";
+import useTranslate from "@/hook/useTranslate";
 const useOnlineStore = useOnline();
 const online = useOnlineStore.getterIsOnline
 const chatStore = useChatStore();
@@ -155,7 +155,8 @@ const sessionGG = async (nowSession) => {
           // 获取群公告列表
           groupDetail.value = groupInfo.content.groupInfo;
           // 设置群组自动翻译开关
-          chatStore.setchatAutoTranslate(groupInfo.content.groupInfo.autoTranslate)
+          const { setSessionAutoTranslate } = useTranslate();
+          setSessionAutoTranslate(nowSession.thirdID,groupInfo.content.groupInfo.autoTranslate)
           groupDetail.value.groupType = true;
           useAsyncData("getGroupNotice", reData)
             .then((getGroupNotice) => {

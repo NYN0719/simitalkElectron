@@ -6,6 +6,7 @@ import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
 import {pushDataChat} from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
+import { MESSAGE_TRANSLATE_STATUS } from '../constant'
 
 async function handleQuoteMessage(msgItem,isHistory) {
   // console.log('quoteMessage msgItem', JSON.stringify(msgItem))
@@ -45,6 +46,11 @@ async function handleQuoteMessage(msgItem,isHistory) {
   } else if (msgItem.chartType === 1) {
     //chartType=1 群聊
     msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
+    const listMap = await getState('','sessionListMap') ?? {}
+    const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? false
+    msgData.messageTranslateContent = msgItem.messageBody.messageTranslateContent
+    msgData.messageTranslateStatus = autoTranslate ? msgData.messageTranslateContent ? MESSAGE_TRANSLATE_STATUS.TRANSLATED : MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED : MESSAGE_TRANSLATE_STATUS.NOT_TRANSLATE
+    
     try {
       await insertGroupChatToTable(msgItem.groupId, msgData)
       // notifyRenderer('renderChatPage', { targetID: msgItem.groupId })

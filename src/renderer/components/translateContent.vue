@@ -38,8 +38,9 @@
           <template v-if="!isMySelf">
             <span>{{ getI18nPath("auto") }}</span>
             <el-switch
-              v-model="autoTranslate"
+              :model-value="chatStore.autoTranslate"
               size="small"
+              @change="handleAutoTranslateChange"
             />
           </template>
         </div>
@@ -57,12 +58,14 @@
 </template>
 
 <script setup>
-import { ref,computed } from "vue";
+import { computed,onMounted } from "vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import useTranslate from "@/hook/useTranslate";
 import { useChatStore } from "@/store/pinia";
 import TranslateLanguageSelect from "@/components/TranslateLanguageSelect.vue";
+import { getUserInfo } from "@/store";
+import { useAsyncData } from "@/api/index";
 const chatStore = useChatStore();
 const props = defineProps({
   chatItem: {
@@ -73,9 +76,7 @@ const props = defineProps({
 const isMySelf = computed(() => {
   return props.chatItem.msgBelong === 0;
 });
-const autoTranslate = ref(false);
 const handleTranslateRetry = () => {
-  console.log("handleTranslateRetry");
   const { translate } = useTranslate();
   translate({
     messageId: props.chatItem.clientMsgID,
@@ -95,9 +96,35 @@ const handleTranslateLanguageChange = async (language) => {
   });
   // todo 清除之前的翻译状态，页面高度会变小，当前翻译消息的位置会变化，需优化
 };
+// 原文
 const handleTranslatOriginal = () => {
   chatStore.setTranslateMsg(props.chatItem.clientMsgID,0,'')
 };
+// 会话自动翻译开关
+const handleAutoTranslateChange = async (value) => {
+  const { setSessionAutoTranslate } = useTranslate();
+  await setSessionAutoTranslate(chatStore.nowSession.thirdID,value)
+  chatStore.setChatAutoTranslate(value)
+  // 群组
+  if(chatStore.nowSession.thirdType===1){
+    const userInfo = await getUserInfo();
+    const data = {
+      userId: userInfo.id,
+      groupId: chatStore.nowSession.thirdID,
+      autoTranslate:value?1:0,
+    };
+    await useAsyncData("groupUpdateUserSetting", data);
+  }
+};
+// 获取会话自动翻译开关
+const getSessionAutoTranslate = async () => {
+  const { getSessionAutoTranslate } = useTranslate();
+  await getSessionAutoTranslate(chatStore.nowSession.thirdID);
+};
+
+onMounted(() => {
+   getSessionAutoTranslate()
+});
 </script>
 
 <style scoped lang="less">

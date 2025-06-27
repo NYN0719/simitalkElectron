@@ -5,12 +5,14 @@ import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
+import { MESSAGE_TRANSLATE_STATUS } from '../constant'
 async function handleTextMessage(msgItem, isHistory) {
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
   let msgContent = '';
   let data = aesDecrypt(msgItem.messageBody.clientMessageId, msgItem.messageBody.clientMessageContent[0]);
   msgContent = data;
+ 
   let msgData = {
     clientMsgID: msgItem.messageBody.clientMessageId,
     serverMsgID: msgItem.messageBody.messageId,
@@ -21,7 +23,6 @@ async function handleTextMessage(msgItem, isHistory) {
     msgTime: msgItem.msgTime,
     //文本消息内容
     msgContent: msgContent,
-    messageTranslateContent: msgItem.messageBody.messageTranslateContent,
     // callIDList:[]
   }
   const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData,msgItem.chartType===0?'user':'group')
@@ -29,6 +30,7 @@ async function handleTextMessage(msgItem, isHistory) {
   if (msgItem.chartType === 0) {
     //chartType=0 私聊
     //插入好友消息
+    
     try {
       await insertOrReplaceChatToTable(msgItem.clientTableId, msgData)
       if (!isHistory) {
@@ -40,6 +42,10 @@ async function handleTextMessage(msgItem, isHistory) {
     }
     callback()
   } else if (msgItem.chartType === 1) {
+    const listMap = await getState('','sessionListMap') ?? {}
+    const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? false
+    msgData.messageTranslateContent = msgItem.messageBody.messageTranslateContent
+    msgData.messageTranslateStatus = autoTranslate ? msgData.messageTranslateContent ? MESSAGE_TRANSLATE_STATUS.TRANSLATED : MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED : MESSAGE_TRANSLATE_STATUS.NOT_TRANSLATE
     //chartType=1 群聊
     msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     try {

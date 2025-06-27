@@ -117,5 +117,23 @@ const FORWARD_MSG_TYPE = {
   ONE_BY_ONE: 'oneByone', // 逐条转发
   MERGED: 'merged', // 合并转发
 }
-
-export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE };
+// 消息翻译状态
+const MESSAGE_TRANSLATE_STATUS = {
+  /**
+   * 未翻译
+   */
+  NOT_TRANSLATE: 0,
+  /**
+   * 翻译中
+   */
+  TRANSLATING: 1,
+  /**
+   * 翻译完成
+   */
+  TRANSLATED: 2,
+  /**
+   * 翻译失败
+   */
+  TRANSLATE_FAILED: 3,
+}
+export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE ,MESSAGE_TRANSLATE_STATUS};

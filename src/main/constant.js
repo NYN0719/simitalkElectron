@@ -201,6 +201,26 @@ const SOCKET_IP_LIST = import.meta.env.VITE_APP_TYPE === 'global' ? [
   "https://imskga4.clchatzts.top",
   "https://imskga5.clchatzts.top",
 ];
+/**
+ * 消息翻译状态
+ */
+const MESSAGE_TRANSLATE_STATUS = {
+  /**
+   * 未翻译
+   */
+  NOT_TRANSLATE: 0,
+  /**
+   * 翻译中
+   */
+  TRANSLATING: 1,
+  /**
+   * 翻译完成
+   */
+  TRANSLATED: 2,
+  /**
+   * 翻译失败
+   */
+  TRANSLATE_FAILED: 3,
+}
 
-
-export { MESSAGETYPE,OBJECTTYPE,API_IP_LIST,SOCKET_IP_LIST }
+export { MESSAGETYPE,OBJECTTYPE,API_IP_LIST,SOCKET_IP_LIST,MESSAGE_TRANSLATE_STATUS }

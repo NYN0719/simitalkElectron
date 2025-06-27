@@ -553,7 +553,7 @@ const isHasTranslateContent = computed(()=>{
           </div>
           <TranslateContent :chatItem="chatItem" v-if="isHasTranslateContent"/>
           <!-- 群组翻译开关 -->
-          <ChatTranslateBtn v-if="isNotViewLanguage" :chatItem="chatItem" />
+          <ChatTranslateBtn :chatItem="chatItem" v-if="isNotViewLanguage"/>
         </div>
       </div>
     </div>
