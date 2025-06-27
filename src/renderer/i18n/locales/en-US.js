@@ -617,6 +617,8 @@ export default {
           msgRemind: "Message do not disturb",
           unreadNum: "Strip",
           atMe: "Someone{'@'}me",
+          draft:"draft",
+          image: "Image"
         },
         sessionMenu: {
           cancelPinChat: "Cancel pin",

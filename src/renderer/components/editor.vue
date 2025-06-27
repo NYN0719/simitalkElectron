@@ -16,7 +16,7 @@ import { getGroupUserByGroupId } from "@/common/utils/ipcRender/ipcRenderGroupUs
 import { insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";
 import { uploadFile, uploadImge, shengWangGetToken } from "@/api";
-import { formatBytes, formatString } from "@/common/utils";
+import { formatBytes, isEmptyObj } from "@/common/utils";
 import base64ToFile from "@/common/utils/base64ToFile";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import emojiList from "@/common/utils/emoji";
@@ -166,6 +166,7 @@ function setCursorPosition(editor, targetPosition) {
 watch(
   () => chatStore.callListArr.length,
   (newLength, oldLength) => {
+    
     if (newLength < oldLength) {
       isDeleting = true;
     } else {
@@ -177,7 +178,7 @@ watch(
       const lastUserNick = chatStore.callListArr[newLength - 1]?.userNick;
       const editor = document.querySelector('[contenteditable="true"]');
 
-      if (!editor || !lastUserNick) {
+      if (!editor || !lastUserNick || !editor.innerText) {
         isInserting = false;
         return;
       }
@@ -232,6 +233,7 @@ watch(
 const lastCursorPosition1 = ref(0);
 const lastLineCursor = ref(0);
 const fouceBlurNum = () => {
+  updateDraft();
   const selection = window.getSelection();
   if (selection.rangeCount > 0) {
     const range = selection.getRangeAt(0);
@@ -485,6 +487,7 @@ const sendContent = async (nowSession) => {
   // 清理状态
 
   chatStore.setQuoteContent({});
+  chatStore.delSessionDraft({thirdID:nowSession.thirdID,thirdType:nowSession.thirdType});
 
   // 先处理文本消息
   if (savedTextContent) {
@@ -1031,6 +1034,57 @@ const getFileTypeIcon = (fileName) => {
 // }
 // 判断是否是Mac
 const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
+
+watch(()=>quoteObj.value,(newVal,oldVal)=>{
+  
+  if(isEmptyObj(newVal)){
+    let value = editor.value.innerHTML;
+    if(!value && !isEmptyObj(oldVal)){
+      chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
+    }
+
+    return;
+  }
+  updateDraft();
+})
+const updateDraft = function(){
+  if(!editor.value){
+    chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
+    return;
+  }
+
+  let value = editor.value.innerHTML;
+  if(!value && isEmptyObj(quoteObj.value)){
+    chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
+    return;
+  };
+  
+  chatStore.updateSessionDraft({
+    thirdID: nowSession.value.thirdID,
+    thirdType: nowSession.value.thirdType,
+    content: value,
+    quoteObj: quoteObj.value,
+    callListArr: chatStore.callListArr,
+    time:Date.now(),
+  })
+}
+
+watch(()=>nowSession.value.thirdID,()=>{
+  getDraft();
+})
+
+const getDraft = function(){
+  const draftList = chatStore.draftList;
+  const draft = draftList.find(item=> item.thirdType === nowSession.value.thirdType && item.thirdID === nowSession.value.thirdID);
+  if(draft){
+    chatStore.setQuoteContent(draft.quoteObj);
+    chatStore.callListArr = draft.callListArr;
+    nextTick(()=>{
+      editor.value.innerHTML = draft.content;
+      setCursorPosition(editor.value, draft.content.length);
+    })
+  }
+}
 </script>
 <template>
   <div class="editor" :style="{ height: `${sidebarHeight}px` }">
@@ -1103,6 +1157,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
         }"
         @input="handleInput"
         @blur="fouceBlurNum"
+        id="editorContain"
       ></div>
       <div
         class="footerBtn"

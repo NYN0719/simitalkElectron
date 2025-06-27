@@ -941,7 +941,7 @@ const noChatBg = computed(() =>
           <chat-list></chat-list>
         </div>
         <editor
-          v-if="!chatStore.multiSelect"
+          v-show="!chatStore.multiSelect"
           @dragover.prevent
           @drop.prevent="handleDrop"
           :groupDetail="groupDetail"

@@ -57,6 +57,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
   const lastSelectedThirdID = ref(null); //最后一次选中的会话id
   const updateAvatarList = ref(new Set()); //头像更新列表
   const chatListIsScrolledToBottom = ref(true); // 聊天列表虚拟列表组件引用
+  const draftList = ref([]) // 草稿列表
   
 
   // 合并消息查看
@@ -420,7 +421,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
     if (msg.msgContent && msg.msgContent) {
       msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
       quoteContent.value = msg;
-      console.log(msg);
     }
   }
 
@@ -563,6 +563,16 @@ export const useChatStore = defineStore('SimiTalk', () => {
       return item;
     })
   }
+
+  function updateSessionDraft(data){
+    const list = draftList.value.filter(item=> !(item.thirdID === data.thirdID && item.thirdType === data.thirdType));
+    list.push(data);
+    draftList.value = list;
+  }
+
+  function delSessionDraft(data){
+    draftList.value = draftList.value.filter(item=> !(item.thirdID === data.thirdID && item.thirdType === data.thirdType));
+  }
   return {
     // State
     userInfo,
@@ -596,6 +606,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     multiSelectMessages,
     forwardMsgType,
     chatListIsScrolledToBottom,
+    draftList,
     // Actions
     setSessionState,
     setSessionList,
@@ -632,6 +643,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
     setForwardMsgType,
     changeNowSession,
     getNowSessionLatestChatList,
-    translateRiskMsgInfo
+    translateRiskMsgInfo,
+    updateSessionDraft,
+    delSessionDraft,
   };
 });

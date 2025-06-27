@@ -32,7 +32,20 @@ const sessionCallIds = computed(() => {
   return ref(chatStore.sessionCallIds).value;
 });
 const sessionList = computed(() => {
-  return ref(chatStore.sessionList).value;
+  // return ref(chatStore.sessionList).value
+  const list = JSON.parse(JSON.stringify(chatStore.sessionList));
+  const draftList = chatStore.draftList;
+  draftList.forEach(item=>{
+    const a = list.find(l=> l.thirdID === item.thirdID && l.thirdType === item.thirdType);
+    a.draft = item;
+  })
+
+  list.sort((a,b)=>{
+    const a1 = draftList.find(d=> d.thirdID === a.thirdID && d.thirdType === a.thirdType)
+    const b1 = draftList.find(d=> d.thirdID === b.thirdID && d.thirdType === b.thirdType)
+    return (b1?b1.time : b.sessionTime) - (a1?a1.time:a.sessionTime)
+  })
+  return ref(list).value;
 });
 watch(
   () => sessionList.value.length,
@@ -71,7 +84,9 @@ const selectSession = async (items,type) => {
   chatStore.setQuoteContent({});
   if (chatStore.lastSelectedThirdID === items.thirdID) {
     items.unreadNum = 0;
-    updateSessionobj(items);
+    const copyItems = {...items};
+    delete copyItems.draft;
+    updateSessionobj(copyItems);
     // 同一会话只清除未读消息
     chatStore.clearsessionCallIds(items.thirdID);
     return;
@@ -110,7 +125,9 @@ const selectSession = async (items,type) => {
   } finally {
     setSssionListUserReadTime(items)
     items.unreadNum = 0
-    updateSessionobj(items);
+    const copyItems = {...items};
+    delete copyItems.draft;
+    updateSessionobj(copyItems);
     // console.log('------------更新未读状态:', new Date().getTime(), new Date().toLocaleString())
     emit('getUserOrGroupInfo')
   }
