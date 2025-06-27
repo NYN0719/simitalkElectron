@@ -653,7 +653,7 @@ export default{
                 WarnComponent:{
                     noNetworkTips:'請連接網路後重試',
                 },
-                LanguageSwitch: {
+                LanguageSelect: {
                     switchLanguageTips: "切換語言，系統將重啟，是否確認?",
                     confirm: "確定",
                     cancel: "取消",
@@ -665,9 +665,8 @@ export default{
                     auto: "自動",
                     original: "原文",
                 },
-                chatTranslateSwitch: {
-                    turnOnAutoTranslate: "開啟自動翻譯",
-                    turnOffAutoTranslate: "關閉自動翻譯",
+                chatTranslateBtn: {
+                    translate: "翻譯",
                 }
             },
             hook:{

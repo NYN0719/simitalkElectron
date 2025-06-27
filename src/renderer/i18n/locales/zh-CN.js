@@ -679,7 +679,7 @@ export default {
         WarnComponent: {
           noNetworkTips: "请连接网络后重试",
         },
-        LanguageSwitch: {
+        LanguageSelect: {
           switchLanguageTips: "切换语言，系统将重启，是否确认?",
           confirm: "确认",
           cancel: "取消",
@@ -691,9 +691,8 @@ export default {
           auto: "自动",
           original: "原文",
         },
-        chatTranslateSwitch: {
-          turnOnAutoTranslate: "开启自动翻译",
-          turnOffAutoTranslate: "关闭自动翻译",
+        chatTranslateBtn: {
+          translate: "翻译",
         }
       },
       hook: {

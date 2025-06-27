@@ -49,7 +49,7 @@
           <el-icon><Refresh /></el-icon>
           {{ getI18nPath("original") }}
         </span>
-        <TranslateLanguageSwitch @change="handleTranslateLanguageChange" type="chatItem" />
+        <TranslateLanguageSelect @change="handleTranslateLanguageChange" type="chatItem" />
        </div>
       </div>
     </div>
@@ -62,7 +62,7 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import useTranslate from "@/hook/useTranslate";
 import { useChatStore } from "@/store/pinia";
-import TranslateLanguageSwitch from "@/components/TranslateLanguageSwitch.vue";
+import TranslateLanguageSelect from "@/components/TranslateLanguageSelect.vue";
 const chatStore = useChatStore();
 const props = defineProps({
   chatItem: {
@@ -83,8 +83,9 @@ const handleTranslateRetry = () => {
     chatItem: props.chatItem,
   });
 };
-const handleTranslateLanguageChange = (language) => {
-  console.log("handleTranslateLanguageChange", language);
+const handleTranslateLanguageChange = async (language) => {
+  // 翻译语言变化，清除所有的翻译状态，并重新翻译
+  await chatStore.clearTableMsgTranslateStatus();
   const { translate } = useTranslate();
   translate({
     messageId: props.chatItem.clientMsgID,
@@ -92,9 +93,10 @@ const handleTranslateLanguageChange = (language) => {
     chatItem: props.chatItem,
     targetLanguage: language,
   });
+  // todo 清除之前的翻译状态，页面高度会变小，当前翻译消息的位置会变化，需优化
 };
 const handleTranslatOriginal = () => {
-  console.log("handleTranslatOriginal");
+  chatStore.setTranslateMsg(props.chatItem.clientMsgID,0,'')
 };
 </script>
 

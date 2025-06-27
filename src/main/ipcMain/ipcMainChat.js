@@ -19,9 +19,10 @@ import { notifyRenderer } from "./ipcMainEvents";
 import {
   clearChatGroupToTable,
   deleteGroupChatFromTable,
-  updateGroupChatToTable
+  updateGroupChatToTable,
+  updateGroupTableAllColumnValue
 } from "../SQLite/groupChatSQLiteManager";
-import { clearChat, deleteChatFromTable,updateChatToTable } from "../SQLite/chatSQLiteManager";
+import { clearChat, deleteChatFromTable,updateChatToTable,updateChatTableAllColumnValue } from "../SQLite/chatSQLiteManager";
 import { getGroupUserByGroupIdAndUserIdFromTable } from "../SQLite/groupUserManager";
 import { getDataFromTable } from "../utils/index";
 import { getState, store } from "../ele-store";
@@ -88,11 +89,22 @@ ipcMain.on("updateChatMsgToTable", (event, arg) => {
   const { thirdType, thirdID, ...other } = arg
   if (thirdType === 1) {
     updateGroupChatToTable(thirdID, other);
-  } else if (arg.thirdType === 0) {
+  } else if (thirdType === 0) {
     updateChatToTable(thirdID, other);
   }
 });
 
+/**
+ * 清除table 翻译状态，即设置为0
+ */
+ipcMain.handle("clearTableMsgTranslateStatus", (event, arg) => {
+  const { thirdType, thirdID, messageTranslateStatus } = arg
+  if (thirdType === 1) {
+    return updateGroupTableAllColumnValue(thirdID,'messageTranslateStatus',messageTranslateStatus);
+  } else if (thirdType === 0) {
+    return updateChatTableAllColumnValue(thirdID,'messageTranslateStatus',messageTranslateStatus);
+  }
+});
 /*
  * 同步更新聊天内容
  */

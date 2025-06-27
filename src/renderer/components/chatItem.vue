@@ -24,11 +24,11 @@ import ChatItemCall from "./chatItems/chatItemCall.vue";
 import ChatItemForward from "./chatItems/chatItemForward.vue";
 import ChatItemQuote from "./chatItems/chatItemQuote.vue";
 import TranslateContent from "./translateContent.vue";
-import ChatTranslateSwitch from "@/components/chatTranslateSwitch.vue";
+import ChatTranslateBtn from "@/components/chatTranslateBtn.vue";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
-
+import { checkStrIsCurrentLanguage } from "@/common/utils/checkStrIsCurrentLanguage";
 const isShowTime = ref(false);
 const timeout = 2 * 60 * 1000;
 if (props.lastItemTime === false) {
@@ -312,11 +312,17 @@ function getExitGroupMsg(){
   const data = JSON.parse(props.chatItem.msgContent);
   return `"${data.outGroupMessage.userNicks}" ${getI18nPath('youOut')}`
 }
-// 最后一条文本或者引用消息 且是别人发送的
-const isOtherLastTextMsg = computed(()=>{
-  const lastOtherMsg = chatStore.chatList.findLast(item=>item.msgBelong === 1)
-  return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(props.chatItem.msgType) && 
-   lastOtherMsg&&lastOtherMsg.clientMsgID === props.chatItem.clientMsgID
+// 非国际化语言，别人发的，显示翻译按钮
+const isNotViewLanguage = computed(()=>{
+  let msgContent = props.chatItem.msgContent
+  const isCheckType = [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(props.chatItem.msgType)
+  const isOther = props.chatItem.msgBelong === 1
+
+  if(props.chatItem.msgType === MESSAGE_TYPE.QUOTE){
+    msgContent = props.chatItem.text
+  }
+  const isNoTranslate = ![1,2,3].includes(props.chatItem.messageTranslateStatus)
+  return !checkStrIsCurrentLanguage(msgContent)&&isCheckType&&isOther&&isNoTranslate
 })
 const isHasTranslateContent = computed(()=>{
   return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(props.chatItem.msgType)
@@ -547,7 +553,7 @@ const isHasTranslateContent = computed(()=>{
           </div>
           <TranslateContent :chatItem="chatItem" v-if="isHasTranslateContent"/>
           <!-- 群组翻译开关 -->
-          <ChatTranslateSwitch v-if="isOtherLastTextMsg" />
+          <ChatTranslateBtn v-if="isNotViewLanguage" :chatItem="chatItem" />
         </div>
       </div>
     </div>

@@ -30,19 +30,19 @@ const useTranslate = () => {
       content: aesContent,//需要加密
       targetLanguage: targetLanguage ? targetLanguage : localStorage.getItem('translateTargetLanguage')
     };
-    chatStore.translateMsg(messageId, 1, msgContent);
+    chatStore.setTranslateMsg(messageId, 1, msgContent);
     const res = await useAsyncData("translate", params);
     if (res.resultCode == 200) {
       const translateRes = res.content.translation || "";
       const aesTranslateRes = await window.api.aesDecrypt(messageId, translateRes)
       //   更新pinia
       setTranslateMsgMap(messageId, 2, aesTranslateRes);
-      chatStore.translateMsg(messageId, 2, aesTranslateRes);
+      chatStore.setTranslateMsg(messageId, 2, aesTranslateRes);
     } else {
       const { code2Translate } = useI18nPath();
       const translateFailed = code2Translate(res.resultCode, res.resultDesc)
       setTranslateMsgMap(messageId, 3, translateFailed);
-      chatStore.translateMsg(messageId, 3, translateFailed);
+      chatStore.setTranslateMsg(messageId, 3, translateFailed);
     }
     // 个人 todo 重新调整
     if (nowSession.thirdType === 0) {
@@ -69,7 +69,7 @@ const useTranslate = () => {
   // 取消翻译
   const cancelTranslate = ({ messageId, nowSession }) => {
     setTranslateMsgMap(messageId, 0, "");
-    chatStore.translateMsg(messageId, 0, "");
+    chatStore.setTranslateMsg(messageId, 0, "");
     delete translateMsgMap.value[messageId];
   };
 

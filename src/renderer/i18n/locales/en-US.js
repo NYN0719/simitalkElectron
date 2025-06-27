@@ -694,7 +694,7 @@ export default {
         WarnComponent: {
           noNetworkTips: "Please connect to network and try again",
         },
-        LanguageSwitch: {
+        LanguageSelect: {
           switchLanguageTips: "Switch language, system will restart, are you sure?",
           confirm: "Confirm",
           cancel: "Cancel",
@@ -706,9 +706,8 @@ export default {
           auto: "Auto",
           original: "Original",
         },
-        chatTranslateSwitch: {
-          turnOnAutoTranslate: "Turn on auto translate",
-          turnOffAutoTranslate: "Turn off auto translate",
+        chatTranslateBtn: {
+          translate: "Translate",
         }
       },
       hook: {

@@ -10,7 +10,8 @@ import {
   getLastItemFromTable,
   getChatInfoTable,
   getChatInfoByMsgID,
-  getChatInfoTableAfter
+  getChatInfoTableAfter,
+  updateTableAllColumnValue
 } from './SQLiteUtils'
 
 function createTableName(friendID) {
@@ -190,4 +191,14 @@ export function getLastItemChatFromTable(friendID) {
  */
 export function getChatByclientMsgIDFromTable(clientTableId, msgID) {
   return getDataFromTableRow(createTableName(clientTableId), 'clientMsgID', msgID)
+}
+/**
+ * 更新数据表中所有数据指定字段值
+ * @param {string} friendID 好友的ID，用于生成表格名称
+ * @param {string} columnName 字段名
+ * @param {string} columnValue 字段值
+ * @returns {Promise} 返回一个Promise对象，成功时resolve一个包含操作类型和消息的对象，失败时reject一个错误对象。
+ */
+export function updateChatTableAllColumnValue(friendID,columnName,columnValue){
+  return updateTableAllColumnValue(createTableName(friendID),columnName,columnValue)
 }

@@ -705,7 +705,21 @@ export function addTableColumn(tableName,columnNme,columnType = "TEXT"){
     });
   });
 }
-
+/**
+ * 更新数据表中所有数据指定字段值
+ * @param {string} tableName 表名
+ * @param {string} columnName 字段名
+ * @param {string} columnValue 字段值
+ * @returns {Promise} 返回一个Promise对象，成功时resolve一个包含操作类型和消息的对象，失败时reject一个错误对象。
+ */
+function updateTableAllColumnValue(tableName,columnName,columnValue){
+  return new Promise((resolve, reject) => {
+    db.run(`UPDATE ${tableName} SET ${columnName} = ?`, [columnValue], (err) => {
+      if (err) reject(err);
+      resolve();
+    });
+  });
+}
 export {
   initDB,
   closeDB,
@@ -726,5 +740,6 @@ export {
   getGroupInfoTable,
   getChatInfoTable,
   getGroupInfoByClientMsgID,
-  addColumnsIfNotExist
+  addColumnsIfNotExist,
+  updateTableAllColumnValue
 };

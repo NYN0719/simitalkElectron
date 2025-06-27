@@ -42,6 +42,9 @@ const currentLanguage = computed(() => {
 // 默认中文
 const language = ref("zh_CN");
 const handleCommand = async (command) => {
+  if(command===language.value){
+    return
+  }
   language.value = command;
   // 翻译目标语言
   localStorage.setItem("translateTargetLanguage", command);
@@ -49,10 +52,9 @@ const handleCommand = async (command) => {
   const params = {
     translateLanguage: command,
   }
-  if(props.type==='setting'){
-    await useAsyncData("updateTranslateLanguage",params);
-    getUserTranslateLanguage()
-  }  
+  await useAsyncData("updateTranslateLanguage",params);
+  getUserTranslateLanguage()
+  
   emit("change", command);
 };
 const languageList = ref([]);

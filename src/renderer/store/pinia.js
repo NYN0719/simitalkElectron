@@ -542,7 +542,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     })
   }
   // 翻译消息
-  function translateMsg(messageId,status,content){
+  function setTranslateMsg(messageId,status,content){
    const copyChatList = chatList.value.map(item=>{
       if(item.clientMsgID === messageId){
         item.messageTranslateContent = content
@@ -612,6 +612,21 @@ export const useChatStore = defineStore('SimiTalk', () => {
     return item
    })
   }
+  async function clearTableMsgTranslateStatus(){
+    //  重置数据表翻译状态为0
+    const params = {
+      thirdType: nowSession.value.thirdType,
+      thirdID: nowSession.value.thirdID,
+      messageTranslateStatus: 0
+    }
+    // 更新pinia
+    chatList.value = chatList.value.map(item=>{
+      item.messageTranslateStatus = 0
+      return item
+    })
+    return ipcRenderer.invoke("clearTableMsgTranslateStatus", params);
+  }
+  
   return {
     // State
     userInfo,
@@ -681,11 +696,12 @@ export const useChatStore = defineStore('SimiTalk', () => {
     setForwardMsgType,
     changeNowSession,
     getNowSessionLatestChatList,
-    translateMsg,
+    setTranslateMsg,
     keepTranslateMsg,
     setTranslateMsgMap,
     chatAutoTranslate,
     setchatAutoTranslate,
-    clearTranslateMsgMap
+    clearTranslateMsgMap,
+    clearTableMsgTranslateStatus
   };
 });

@@ -10,7 +10,8 @@ import {
   getGroupInfoTable,
   getGroupInfoByClientMsgID,
   getChatGroupInfoByMsgID,
-  getChatGroupInfoTableAfter
+  getChatGroupInfoTableAfter,
+  updateTableAllColumnValue
 } from './SQLiteUtils'
 
 export function groupChatTableName(groupID) {
@@ -197,6 +198,16 @@ export async function getGroupChatFromTable(data) {
     return getChatGroupInfoTableAfter(data)
   }
   return getGroupInfoTable(data)
+}
+/**
+ * 更新数据表中所有数据指定字段值
+ * @param {string} groupID 群ID
+ * @param {string} columnName 字段名
+ * @param {string} columnValue 字段值
+ * @returns {Promise} 返回一个Promise对象，成功时resolve一个包含操作类型和消息的对象，失败时reject一个错误对象。
+ */
+export function updateGroupTableAllColumnValue(groupID,columnName,columnValue){
+  return updateTableAllColumnValue(groupChatTableName(groupID),columnName,columnValue)
 }
 
 
