@@ -29,6 +29,7 @@ export default {
       },
     downView:{
         downTips:'Download SimiTalkApp',
-        openApp:'Open SimiTalkApp'
+        openApp:'Open SimiTalkApp',
+        downAppTips:'Private chat does not store data'
       }
 }

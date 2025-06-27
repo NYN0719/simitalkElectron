@@ -30,7 +30,8 @@ export default {
       },
     downView:{
         downTips:'下载SimiTalkApp',
-        openApp:'打开SimiTalkApp'
+        openApp:'打开SimiTalkApp',
+        downAppTips:"私聊不存储数据"
       }
     
 }

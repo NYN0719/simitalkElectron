@@ -44,16 +44,25 @@ const sortOptions = [
   { label: t('homeView.message.watch'), value: 5 },
   { label: t('homeView.message.views'), value: 6 },
 ]
-
-
 const recommendList = ref([]) // 推荐用户列表
 const topicsParam = ref([]) // 选中的话题参数，初始为空数组
 
 function handleShowToast(msg) {
-  toastMsg.value = msg
-  showToast.value = true
+  if (msg === t('homeView.message.downAppTips')) {
+    if (isMobile()) {
+      router.push('/download');
+    } else {
+      window.open('http://simitalk.top', '_blank');
+    }
+    return;
+  }
+//   toastMsg.value = msg;
+//   showToast.value = true;
 }
 
+function isMobile() {
+  return /Android|webOS|iPhone|iPod|BlackBerry|iPad|Mini|Windows\\sce|Palm/i.test(navigator.userAgent);
+}
 function showMoreContent(item) {
   return item.content && item.content.length > 300
 }
