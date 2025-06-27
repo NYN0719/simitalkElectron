@@ -93,16 +93,12 @@ const fetchData = async () => {
   try {
     loading.value = true
     const response = await getTopicList({ page: 1, size: 10 })
-    console.log('完整响应数据：', response)
-    
     if (response.data && response.data.content) {
       topicData.value = response.data.content
       // 提取topicName并只取前5个
       topicNames.value = response.data.content.data.map(item => item.topicName)
-      console.log('话题名称列表：', topicNames.value)
     }
   } catch (error) {
-    console.error('请求失败：', error)
     if (error.response) {
       console.error('错误状态码：', error.response.status)
       console.error('错误信息：', error.response.data)
@@ -129,12 +125,10 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
             params.official = "1"
         }
         const response = await getCommunityList(params)
-        console.log('原始响应数据：', response.data)
         
         if (response.data && response.data.content) {
             const data = response.data.content.data
             communityList.value = Object.values(data)
-            console.log('转换后的帖子列表：', communityList.value)
             
             const newList = communityList.value[3].map(item => ({
                 userHeadUrl: item.userHeadUrl,
@@ -159,20 +153,12 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
                 userInfo.value = newList
             }
             hasMore.value = newList.length === pagesize.value
-            console.log('用户信息列表：', userInfo)
-            console.log('用户信息列表：', userInfo.value)
         } else {
-            console.warn('返回的数据格式不正确')
             communityList.value = []
             if (!isAppend) userInfo.value = []
             hasMore.value = false
         }
     } catch (error) {
-        console.error('获取帖子列表失败：', error)
-        if (error.response) {
-            console.error('错误状态码：', error.response.status)
-            console.error('错误信息：', error.response.data)
-        }
         communityList.value = []
         if (!isAppend) userInfo.value = []
         hasMore.value = false
@@ -298,7 +284,6 @@ const fetchRecommend = async () => {
       recommendList.value = []
     }
   } catch (error) {
-    console.error('获取推荐用户失败：', error)
     recommendList.value = []
   }
 }
@@ -307,7 +292,6 @@ const selectTopic = (topic) => {
   topicsParam.value = [topic]
   page.value = 1
   fetchData1(false, false)
-  console.log('topicsParam:', topicsParam.value)
 }
 
 // 点击全部时重置topicsParam并刷新
@@ -315,7 +299,6 @@ const selectAllTopic = () => {
   topicsParam.value = []
   page.value = 1
   fetchData1(false, false)
-  console.log('topicsParam:', topicsParam.value)
 }
 </script>
 

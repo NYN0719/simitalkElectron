@@ -1,5 +1,6 @@
 // src/api/request.js
 import axios from 'axios'
+import CryptoJS from 'crypto-js'
 
 // 创建 axios 实例
 const service = axios.create({
@@ -7,12 +8,55 @@ const service = axios.create({
   // baseURL 可选，通常用代理
 })
 
+// 从请求参数中提取 userCode 的通用方法
+
 // 请求拦截器
 service.interceptors.request.use(
   config => {
-    // 例如：统一加 token
-    // const token = localStorage.getItem('token')
-    // if (token) config.headers.Authorization = `Bearer ${token}`
+    // 生成时间戳和签名
+    const timestamp = Date.now()
+    const tsString = timestamp.toString()
+    // 固定值+时间戳后面6位
+    const signatureBase = "zQLKydNXx6bcBF8b" + tsString.slice(-6)
+    const Authorization = CryptoJS.MD5(signatureBase).toString()
+    
+    // 设置请求头
+    config.headers["timestamp"] = timestamp
+    config.headers["Authorization"] = Authorization
+      // 将 params 中的所有参数拼接到签名中
+      let paramsString = ''
+
+      if (config.params && Object.keys(config.params).length > 0) {
+        const sortedKeys = Object.keys(config.params).sort()
+        paramsString = sortedKeys.map(key => `${key}=${config.params[key]}`).join('&')
+      } else if (config.data) {
+        let dataObj = {}
+        if (typeof config.data === 'string') {
+          try {
+            // 先尝试解析 JSON 字符串格式
+            dataObj = JSON.parse(config.data)
+          } catch (e) {
+            // 如果不是 JSON 格式，尝试解析为 URL 编码格式
+            try {
+              const urlParams = new URLSearchParams(config.data)
+              for (const [key, value] of urlParams) {
+                dataObj[key] = value
+              }
+            } catch (e2) {
+              console.error('解析 config.data 失败:', e2)
+            }
+          }
+        } else if (typeof config.data === 'object') {
+          dataObj = config.data
+        }
+        if (Object.keys(dataObj).length > 0) {
+          const sortedKeys = Object.keys(dataObj).sort()
+          paramsString = sortedKeys.map(key => `${key}=${dataObj[key]}`).join('&')
+        }
+      }
+      config.headers["signature"] = CryptoJS.MD5(
+        `${paramsString}&${Authorization}&${tsString}&rFLvZ42CjpvjZ2sV`
+      ).toString()
     return config
   },
   error => {
