@@ -6,6 +6,7 @@ import { getState } from '../ele-store'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import { MESSAGE_TRANSLATE_STATUS } from '../constant'
+import MessageTranslateManager from '../utils/msgTranslateManager'
 async function handleTextMessage(msgItem, isHistory) {
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
@@ -30,13 +31,22 @@ async function handleTextMessage(msgItem, isHistory) {
   if (msgItem.chartType === 0) {
     //chartType=0 私聊
     //插入好友消息
-    
     try {
       await insertOrReplaceChatToTable(msgItem.clientTableId, msgData)
       if (!isHistory) {
-        pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
+        pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData,fromServer:true })
       }
-
+      const listMap = await getState('','sessionListMap') ?? {}
+      const autoTranslate = listMap[msgItem.clientTableId]?.autoTranslate ?? false
+     
+      if(autoTranslate){
+        MessageTranslateManager.addTranslateTask({
+          clientMsgID: msgItem.messageBody.clientMessageId,
+          content: msgContent,
+          thirdID: msgItem.clientTableId,
+          thirdType: msgItem.chartType,
+        })
+      }
     } catch (error) {
       console.error(`handleTextMessage insertOrReplaceChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
     }
@@ -51,7 +61,7 @@ async function handleTextMessage(msgItem, isHistory) {
     try {
       await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData)
       if (!isHistory) {
-        pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
+        pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData,fromServer:true })
       }
 
     } catch (error) {

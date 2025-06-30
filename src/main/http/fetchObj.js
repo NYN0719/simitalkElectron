@@ -313,4 +313,10 @@ export default {
     url: '/v2/group/groupInfo',
     glbUrl: '/v2/group/information',
   },
+   // 翻译
+   translate: {
+    method: 'post',
+    url: '/v1/translate/toTargetLanguage',
+    glbUrl: '/v1/translate/translate'
+  },
 };

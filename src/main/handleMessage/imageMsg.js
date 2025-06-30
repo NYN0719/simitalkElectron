@@ -72,7 +72,8 @@ async function handleImageMessage(msgItem, isHistory) {
         pushDataChat({
           thirdID: msgItem.clientTableId,
           thirdType: msgItem.chartType,
-          msgData
+          msgData,
+          fromServer:true
         })
       }
     } catch (error) {
@@ -108,7 +109,8 @@ async function handleImageMessage(msgItem, isHistory) {
         pushDataChat({
           thirdID: msgItem.groupId,
           thirdType: msgItem.chartType,
-          msgData
+          msgData,
+          fromServer:true
         })
       }
     } catch (error) {

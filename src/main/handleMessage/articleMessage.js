@@ -24,7 +24,7 @@ async function handArticleMessage(msgItem, isHistory) {
 		try {
 			await insertChatToTable(msgItem.clientTableId, msgData)
 			if (!isHistory) {
-				pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
+				pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData,fromServer:true })
 			}
 		} catch (error) {
 			console.error('handArticleMessage insertChatToTable error', error)
@@ -47,7 +47,7 @@ async function handArticleMessage(msgItem, isHistory) {
 			await insertGroupChatToTable(msgItem.groupId, msgData)
 			//入库成功 渲染页面
 			if (!isHistory) {
-				pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
+				pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData,fromServer:true })
 			}
 		} catch (error) {
 			console.error('handArticleMessage insertGroupChatToTable error', error)

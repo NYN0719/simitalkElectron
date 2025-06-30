@@ -156,8 +156,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
         if (data.isFirst) {
           if (data.thirdID === nowSession.value.thirdID) {
             chatList.value = list;
-            // keepTranslateMsg()
-            // handleChatAutoTranslate()
           }
         } else {
           if (data.thirdID === nowSession.value.thirdID) {
@@ -169,8 +167,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
             }
             const unique = Array.from(new Map(merged.map(item => [item.clientMsgID, item])).values());
             chatList.value = unique
-            // keepTranslateMsg()
-            // handleChatAutoTranslate()
           }
         }
 
@@ -182,7 +178,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     }
   }
 
-  async function getNowSessionLatestChatList(data) {
+  async function getNowSessionLatestChatList({scrollToBottom=true}) {
     const { thirdID, thirdType } = nowSession.value;
     const msgTime = Date.now();
 
@@ -204,7 +200,9 @@ export const useChatStore = defineStore('SimiTalk', () => {
 
     if (list && list.length) {
       chatList.value = [...list];
-      eventBus.emit("scrollToBottom");
+      if(scrollToBottom){
+        eventBus.emit("scrollToBottom");
+      }
     }
 
   }
@@ -237,7 +235,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
           ).values()
         ).sort((a, b) => a.msgTime - b.msgTime);
       }
-      // handleChatAutoTranslate()
 
       if (isSelf) {
         // eventBus.emit("scrollToBottom");
@@ -593,24 +590,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
     autoTranslate.value = val
   }
 
-  function handleChatAutoTranslate(val){
-    if(!autoTranslate.value){
-      return
-    }
-   chatList.value = chatList.value.map(item=>{
-    if([MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(item.msgType)){ 
-      const messageTranslateContent = item.messageTranslateContent
-      // 翻译状态为2表示翻译完成，3表示翻译失败
-      if(messageTranslateContent){
-        item.messageTranslateStatus = 2
-      }else{
-        item.messageTranslateStatus = 3
-      }
-      item.messageTranslateContent = messageTranslateContent
-    }
-    return item
-   })
-  }
   async function clearTableMsgTranslateStatus(){
     //  重置数据表翻译状态为0
     const params = {

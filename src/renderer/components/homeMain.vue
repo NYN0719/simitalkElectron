@@ -157,6 +157,7 @@ const sessionGG = async (nowSession) => {
           // 设置群组自动翻译开关
           const { setSessionAutoTranslate } = useTranslate();
           setSessionAutoTranslate(nowSession.thirdID,groupInfo.content.groupInfo.autoTranslate)
+          chatStore.setChatAutoTranslate(groupInfo.content.groupInfo.autoTranslate)
           groupDetail.value.groupType = true;
           useAsyncData("getGroupNotice", reData)
             .then((getGroupNotice) => {

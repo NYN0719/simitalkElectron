@@ -44,7 +44,8 @@ async function handleTelMessage(msgItem) {
       pushDataChat({
         thirdID: msgItem.clientTableId,
         thirdType: msgItem.chartType,
-        msgData
+        msgData,
+        fromServer:true
       })
       // notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
       callback()
