@@ -1027,7 +1027,7 @@ const noChatBg = computed(() =>
                 alt=""
                 style="border: none; width: 37px; height: 37px"
               />
-              <span>删除</span>
+              <span>{{ getI18nPath('deletePeople') }}</span>
             </li>
             <!-- 如果是展开并且是群聊并且长度小于19并且没有在搜索的时候 -->
             <div

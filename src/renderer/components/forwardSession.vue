@@ -224,6 +224,7 @@ const tooltipvisible = ref(false);
 // 获取当前会话列表
 const sessionList = ref(chatStore.sessionList);
 const allFriendList = ref([]);
+
 // 获取好友列表
 const initFriendList = async () => {
   try {
@@ -575,7 +576,7 @@ onMounted(async () => {
 
 .content {
   display: flex;
-  height: 500px;
+  height: 400px;
 }
 
 .contentFrientList {

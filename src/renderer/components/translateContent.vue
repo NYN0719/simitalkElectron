@@ -146,6 +146,7 @@ onMounted(() => {
     word-break: break-word;
     user-select: text;
     font-size: 14px;
+    line-height: 20px;
   }
   .translate-content-text-failed {
     display: flex;
