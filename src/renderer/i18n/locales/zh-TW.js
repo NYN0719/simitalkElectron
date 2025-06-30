@@ -349,6 +349,8 @@ export default{
                     originalText:'原文',
                     saveSuccess: "保存成功",
                     forwardMessageTooLong:'轉發消息過長，請重新選擇！',
+                    translateFeeback:'翻譯反饋',
+                    translateFeebackSuccess:'我們已收到您的反饋',
                 },
                 createChatList:{            //創建會話&群組聊天添加刪除
                     deleteUserSuces:'踢出成功',

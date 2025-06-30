@@ -88,13 +88,24 @@ const useTranslate = () => {
     const autoTranslate = sessionListMap[thirdID]?.autoTranslate ?? false
     return autoTranslate
   }
-
+  // 翻译反馈
+  const translateFeeback = async (params) => {
+    try {
+      const res = await useAsyncData("translateFeeback", params);
+      if (res.resultCode == 200) {
+        return res
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }
   return {
     translate,
     cancelTranslate,
     getUserTranslateLanguage,
     setSessionAutoTranslate,
-    getSessionAutoTranslate
+    getSessionAutoTranslate,
+    translateFeeback
   };
 };
 

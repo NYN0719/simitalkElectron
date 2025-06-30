@@ -366,6 +366,8 @@ export default {
           originalText: "Original text",
           saveSuccess: "Save successful",
           forwardMessageTooLong:'Forward message too long, please re-select!',
+          translateFeeback:'Translation feedback',
+          translateFeebackSuccess:'We have received your feedback',
         },
         createChatList: {
           //Create conversation & group chat add/remove

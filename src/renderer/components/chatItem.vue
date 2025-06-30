@@ -548,12 +548,13 @@ const isHasTranslateContent = computed(()=>{
                 <div class="content-quote" v-else>
                   <p class="content-text">{{ getI18nPath('notSupportMsg') }}</p>
                 </div>
+                <ChatTranslateBtn :chatItem="chatItem" v-if="isNotViewLanguage"/>
               </div>
             </div>
           </div>
           <TranslateContent :chatItem="chatItem" v-if="isHasTranslateContent" @contextmenu.prevent="showMenu($event, chatItem)"/>
           <!-- 群组翻译开关 -->
-          <ChatTranslateBtn :chatItem="chatItem" v-if="isNotViewLanguage"/>
+          <!-- <ChatTranslateBtn :chatItem="chatItem" v-if="isNotViewLanguage"/> -->
         </div>
       </div>
     </div>

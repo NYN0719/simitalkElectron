@@ -340,4 +340,10 @@ export default {
     url: '/v1/user/getUserTranslateLanguage',
     glbUrl: '/v1/user/getTranslateTargetLanguage',
   },
+  // 翻译反馈
+  translateFeeback: {
+    method: 'post',
+    url: '/v1/translate/feedbackTranslate',
+    glbUrl: '/v1/translate/opinion',
+  },
 };

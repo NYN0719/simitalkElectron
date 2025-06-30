@@ -166,7 +166,7 @@ onMounted(() => {
   background-color: #fff;
   border-radius: 10px;
   width: auto;
-  max-width: 300px;
+  max-width: 60%;
   padding: 12px;
   margin: 0 0 8px 0;
   .translate-content-text {

@@ -28,7 +28,8 @@ import useNowSession from "@/hook/useNowSeesion";
 import { createMessage } from "@/common/plugins/globalMessage";
 import { MESSAGE_TYPE,MESSAGE_TRANSLATE_STATUS,MESSAGE_MAX_LENGTH } from "@/constants";
 const { getNowSessionItem } = useNowSession();
-import { FORWARD_MSG_TYPE } from "@/constants";   
+import { FORWARD_MSG_TYPE } from "@/constants";  
+import {dayjs} from "element-plus";
 import { isMsgCanSelect } from "@/common/utils";
 const online = useOnlineStore.getterIsOnline
 const contextMenuObj = computed(() => {
@@ -641,17 +642,16 @@ const canQuoteMessage = computed(() => {
          chatItemObj.value.msgType === 2 || 
          chatItemObj.value.msgType === 6;
 });
-// 是否手动翻译
-const isTranslate = computed(()=>{
-  return false
-})
+
 const showTranslate = computed(()=>{
   const messageTranslateStatus = chatItemObj.value?.messageTranslateStatus
-  return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(chatItemObj.value.msgType) && messageTranslateStatus!=1&&messageTranslateStatus!=2
+  return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(chatItemObj.value.msgType) &&
+   ![MESSAGE_TRANSLATE_STATUS.TRANSLATING,MESSAGE_TRANSLATE_STATUS.TRANSLATED,MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED].includes(messageTranslateStatus)
 })
 const showCancelTranslate = computed(()=>{
   const messageTranslateStatus = chatItemObj.value?.messageTranslateStatus
-  return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(chatItemObj.value.msgType) && (messageTranslateStatus === 1 || messageTranslateStatus === 2)
+  return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(chatItemObj.value.msgType) && 
+  [MESSAGE_TRANSLATE_STATUS.TRANSLATING,MESSAGE_TRANSLATE_STATUS.TRANSLATED,MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED].includes(messageTranslateStatus)
 })
 const handleTranslate = () => {
   const { translate } = useTranslate();
@@ -663,13 +663,25 @@ const handleTranslate = () => {
   hideMenu()
 }
 const handleCancelTranslate = () => {
-  console.log('handleCancelTranslate')
   const { cancelTranslate } = useTranslate();
   cancelTranslate({
     messageId: chatItemObj.value.clientMsgID,
     nowSession: chatStore.nowSession,
     chatItem: chatItemObj.value
   })
+  hideMenu()
+}
+const handleTranslateFeeback = async () => {
+  const { translateFeeback } = useTranslate();
+  await translateFeeback({
+    chartType:nowSession.value.thirdType,
+    sendUserId:chatItemObj.value.senderID,
+    messageId: chatItemObj.value.clientMsgID,
+    messageBody: chatItemObj.value.msgContent,
+    sendTime: dayjs(chatItemObj.value.msgTime).format('YYYY-MM-DD HH:mm:ss'),
+    translationLanguage:localStorage.getItem('language')
+  })
+  createMessage(getI18nPath('translateFeebackSuccess'))
   hideMenu()
 }
 </script>
@@ -692,8 +704,9 @@ const handleCancelTranslate = () => {
         >
           {{ getI18nPath('copy') }}
         </li>
-        <li @click="handleTranslate" v-if="!isTranslate&&showTranslate">{{ getI18nPath('translate') }}</li>
+        <li @click="handleTranslate" v-if="showTranslate">{{ getI18nPath('translate') }}</li>
         <li @click="handleCancelTranslate" v-if="showCancelTranslate">{{ getI18nPath('originalText') }}</li>
+        <li @click="handleTranslateFeeback" v-if="showCancelTranslate">{{ getI18nPath('translateFeeback') }}</li>
         <li
           @click="forward"
           v-if="isMenuShow && online"

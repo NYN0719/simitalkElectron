@@ -361,6 +361,8 @@ export default {
           originalText: "原文",
           saveSuccess: "保存成功",
           forwardMessageTooLong:'转发消息过长，请重新选择！',
+          translateFeeback:'翻译反馈',
+          translateFeebackSuccess:'我们已收到您的反馈',
         },
         createChatList: {
           //创建会话&群聊添加删除

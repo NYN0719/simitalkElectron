@@ -391,6 +391,7 @@ export function delay(time){
     }, time);
   })
 }
+
 export {
   generateSignature,
   debounce,
