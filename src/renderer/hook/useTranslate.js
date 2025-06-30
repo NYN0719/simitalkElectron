@@ -4,6 +4,10 @@ import { useChatStore } from "@/store/pinia";
 import { setState, getState,setStateSync } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 import { MESSAGE_TYPE,MESSAGE_TRANSLATE_STATUS } from "@/constants";
+// 加密，解密转发消息，去掉_forword
+const replaceForwardMessageId = (messageId) => {
+  return messageId.replace('_forword','')
+}
 const useTranslate = () => {
   const chatStore = useChatStore();
   // 翻译
@@ -21,9 +25,10 @@ const useTranslate = () => {
       } else if (chatItem.msgType === MESSAGE_TYPE.TEXT) {
         msgContent = chatItem.msgContent;
       }
-      const aesContent = await window.api.aesEncrypt(messageId, msgContent);
+      const noForwardMessageId = replaceForwardMessageId(messageId)
+      const aesContent = await window.api.aesEncrypt(noForwardMessageId, msgContent);
       const params = {
-        messageId,
+        messageId:noForwardMessageId,
         content: aesContent, //需要加密
         targetLanguage: targetLanguage
           ? targetLanguage
@@ -35,7 +40,7 @@ const useTranslate = () => {
         const translateRes = res.content.translation || "";
         // 解密
         const aesTranslateRes = await window.api.aesDecrypt(
-          messageId,
+          noForwardMessageId,
           translateRes
         );
         chatStore.setTranslateMsg(messageId, MESSAGE_TRANSLATE_STATUS.TRANSLATED, aesTranslateRes);

@@ -551,7 +551,7 @@ const isHasTranslateContent = computed(()=>{
               </div>
             </div>
           </div>
-          <TranslateContent :chatItem="chatItem" v-if="isHasTranslateContent"/>
+          <TranslateContent :chatItem="chatItem" v-if="isHasTranslateContent" @contextmenu.prevent="showMenu($event, chatItem)"/>
           <!-- 群组翻译开关 -->
           <ChatTranslateBtn :chatItem="chatItem" v-if="isNotViewLanguage"/>
         </div>

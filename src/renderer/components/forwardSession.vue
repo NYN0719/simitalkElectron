@@ -457,7 +457,7 @@ const submitForwardMerged = async () => {
       ...item,
     };
 
-    if (msgType === 25) {
+    if (msgType === MESSAGE_TYPE.QUOTE) {
       data.msgType = 0;
       data.msgContent = JSON.parse(data.msgContent).text;
     }
@@ -544,7 +544,7 @@ const getMergedForwardMsg = async () => {
         userNick: item.userNick ?? "",
       };
     }
-    if (item.msgType === 25) {
+    if (item.msgType === MESSAGE_TYPE.QUOTE) {
       item.msgType = 0;
       item.msgContent = JSON.parse(item.msgContent).text;
     }

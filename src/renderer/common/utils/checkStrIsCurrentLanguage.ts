@@ -15,7 +15,6 @@ export function checkStrIsCurrentLanguage(str: string): boolean {
     if (!filteredStr) {
         return true
     }
-
     // 根据当前语言设置判断字符类型
     switch (language) {
         case 'zh-CN':

@@ -26,7 +26,7 @@ import { useOnline } from "@/store/store";
 const useOnlineStore = useOnline();
 import useNowSession from "@/hook/useNowSeesion";
 import { createMessage } from "@/common/plugins/globalMessage";
-import { MESSAGE_TYPE } from "@/constants";
+import { MESSAGE_TYPE,MESSAGE_TRANSLATE_STATUS } from "@/constants";
 const { getNowSessionItem } = useNowSession();
 import { FORWARD_MSG_TYPE } from "@/constants";   
 import { isMsgCanSelect } from "@/common/utils";
@@ -104,7 +104,15 @@ onMounted(() => {
     }
   });
 });
-
+const translateContent = computed(() => {
+  if(chatItemObj.value.messageTranslateStatus === MESSAGE_TRANSLATE_STATUS.TRANSLATED){
+    return chatItemObj.value.messageTranslateContent
+  }
+  return ''
+})
+const getCopyContent = (orgContent,translateContent) => {
+  return orgContent + '\n' + translateContent
+}
 const chatItemObj = computed(() => {
   return ref(chatStore.chatItem).value;
 });
@@ -131,6 +139,7 @@ const copy = async () => {
     chatItemObj.value.msgType === 11 ||
     chatItemObj.value.msgType === 25
   ) {
+    
     // 获取选中的文本
     const selectedText = window.getSelection().toString();
 
@@ -142,15 +151,15 @@ const copy = async () => {
         /<br\s*\/?>/gi,
         "\n"
       );
-      if (chatItemObj.value.msgType === 11) {
+      if (chatItemObj.value.msgType === MESSAGE_TYPE.GROUP_ANNOUNCEMENT) {
         clipboard.writeText(
           getI18nPath('announcement') + JSON.parse(chatItemObj.value.msgContent).groupNotice
         );
-      } else if (chatItemObj.value.msgType === 25) {
+      } else if (chatItemObj.value.msgType === MESSAGE_TYPE.QUOTE) {
         const content = JSON.parse(chatItemObj.value.msgContent);
-        clipboard.writeText(content.text);
+        clipboard.writeText(getCopyContent(content.text,translateContent.value));
       } else {
-        clipboard.writeText(chatItemObj.value.msgContent);
+        clipboard.writeText(getCopyContent(chatItemObj.value.msgContent,translateContent.value));
       }
     }
     createMessage(getI18nPath('copySuccess'))

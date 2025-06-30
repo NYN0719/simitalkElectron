@@ -76,7 +76,6 @@ class MessageTranslateManager {
         } else {
           await this.updateMessageStatus(task, MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED);
         }
-        console.log('22222',result)
         tasks.shift(); // 移除已处理的任务
       }
     } catch (error) {
@@ -143,19 +142,18 @@ class MessageTranslateManager {
   // 调用翻译API的方法
   private async callTranslateAPI(clientMsgID: string,content: string): Promise<{success:boolean,translatedContent:string}> {
     // 转发的，翻译要去掉_forword
-    const newClientMsgID = clientMsgID.replace('_forword','')
+    const noForwardClientMsgID = clientMsgID.replace('_forword','')
     const targetLanguage = getState('','state.translateTargetLanguage')
-    const aesContent = aesEncrypt(newClientMsgID, content);
+    const aesContent = aesEncrypt(noForwardClientMsgID, content);
     const res = await useAsyncData('translate', {
-      messageId:newClientMsgID,
+      messageId:noForwardClientMsgID,
       content:aesContent,
       targetLanguage
     });
-    console.log('33333',res)
     if (res.resultCode == 200) {
       const translateRes = res.content.translation || "";
       // 解密
-      const aesTranslateRes = aesDecrypt(newClientMsgID, translateRes);
+      const aesTranslateRes = aesDecrypt(noForwardClientMsgID, translateRes);
       return {
         translatedContent:aesTranslateRes,
         success:true
