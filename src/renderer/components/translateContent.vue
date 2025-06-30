@@ -19,8 +19,8 @@
         <div
           class="translate-content-text"
           v-if="chatItem.messageTranslateStatus === 2"
+          v-html="formattedMessage"
         >
-          {{ chatItem.messageTranslateContent }}
         </div>
       </div>
       <!-- 翻译失败 -->
@@ -62,6 +62,7 @@ import { computed,onMounted } from "vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import useTranslate from "@/hook/useTranslate";
+import DOMPurify from 'dompurify';
 import { useChatStore } from "@/store/pinia";
 import TranslateLanguageSelect from "@/components/TranslateLanguageSelect.vue";
 import { getUserInfo } from "@/store";
@@ -72,6 +73,33 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+});
+
+
+const formattedMessage = computed(() => {
+  if (props.chatItem.msgType !== 0 || !props.chatItem.messageTranslateContent) {
+    return props.chatItem.messageTranslateContent;
+  }
+
+  // 链接正则表达式，匹配http/https开头的链接
+  const urlRegex =
+    /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]+)*)?/g;
+
+  // 替换文本中的链接为可点击的HTML
+  const formattedText = props.chatItem.messageTranslateContent.replace(urlRegex, (url) => {
+    // 验证URL格式
+    try {
+      new URL(url);
+      // 使用data-url属性存储URL，而不是直接在onclick中使用
+      return `<a href="javascript:void(0)" data-url="${url}" class="message-link">${url}</a>`;
+    } catch (e) {
+      // 如果URL格式无效，返回原始文本
+      return url;
+    }
+  });
+
+  // 使用DOMPurify消毒HTML内容
+  return DOMPurify.sanitize(formattedText);
 });
 const isMySelf = computed(() => {
   return props.chatItem.msgBelong === 0;
