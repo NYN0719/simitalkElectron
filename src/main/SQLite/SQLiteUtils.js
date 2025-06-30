@@ -665,23 +665,29 @@ function addColumnsIfNotExist(tableName, columns) {
         return;
       }
 
-      // 构建单个 ALTER TABLE 语句，减少数据库操作次数
-      const alterStatements = columnsToAdd
-        .map(col => `ADD COLUMN ${col.field} ${col.type}`)
-        .join(', ');
-      
-      const alterSql = `ALTER TABLE ${tableName} ${alterStatements}`;
-      
-      db.run(alterSql, function(err) {
-        if (err) {
-          reject(err);
-        } else {
-          if (columnsToAdd.length > 0) {
-            console.log(`Added ${columnsToAdd.length} columns to ${tableName}`);
-          }
-          resolve();
-        }
+      // 为每个需要添加的列执行单独的 ALTER TABLE 语句
+      const addColumnPromises = columnsToAdd.map(col => {
+        return new Promise((resolveCol, rejectCol) => {
+          const alterSql = `ALTER TABLE ${tableName} ADD COLUMN ${col.field} ${col.type}`;
+          
+          db.run(alterSql, function(err) {
+            if (err) {
+              rejectCol(err);
+            } else {
+              console.log(`Added column ${col.field} to ${tableName}`);
+              resolveCol();
+            }
+          });
+        });
       });
+
+      // 等待所有列添加完成
+      Promise.all(addColumnPromises)
+        .then(() => {
+          console.log(`Successfully added ${columnsToAdd.length} columns to ${tableName}`);
+          resolve();
+        })
+        .catch(reject);
     });
   });
 }
