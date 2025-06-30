@@ -533,6 +533,7 @@ export default {
           groupNameLengthLimit:'群聊名称不能超过36个字符',
           notReg:'未注册',
           deleteGroup:'删除群聊',
+          deletePeople:'删除',
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",

@@ -544,6 +544,7 @@ export default {
           groupNameLengthLimit: "Group chat name cannot exceed 36 characters",
           notReg:'NotReg',
           deleteGroup:'Delete group chat',
+          deletePeople:'Delete',
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",
