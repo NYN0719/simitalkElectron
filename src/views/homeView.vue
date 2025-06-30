@@ -52,7 +52,7 @@ function handleShowToast(msg) {
     if (isMobile()) {
       router.push('/download');
     } else {
-      window.open('http://simitalk.top', '_blank');
+      window.open('http://simitalk.top/downLoad', '_blank');
     }
     return;
   }
@@ -275,7 +275,11 @@ const goToDetails = (item) => {
 }
 
 const goDownload = () => {
-  router.push('/download')
+    if (isMobile()) {
+        router.push('/download')
+    } else {
+        window.open('http://simitalk.top/downLoad', '_blank');
+    }
 }
 
 // 获取推荐用户
@@ -842,6 +846,7 @@ const selectAllTopic = () => {
     bottom: 20px;
     left: 50%;
     transform: translateX(-50%);
+    cursor: pointer;
 }  
 
 .downTips-text { 

@@ -4,13 +4,14 @@ import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
 const isAppInstalled = ref(false)
+const isLoading = ref(false)
 
 // 定义应用 URL Scheme（需替换为实际值）
 const APP_SCHEME_ANDROID = "simi://open"
 const APP_SCHEME_IOS = "k9j36d://"
 
 // 定义下载链接
-const DOWNLOAD_IOS = 'https://simitalk.top'
+const DOWNLOAD_IOS = 'https://simitalk.top/downLoad'
 const DOWNLOAD_ANDROID = 'https://idpdeuxb29fz.objectstorage.ap-tokyo-1.oci.customer-oci.com/n/idpdeuxb29fz/b/bucket-im/o/package/simitalk_release.apk'
 
 // 设备类型检测
@@ -20,15 +21,26 @@ const detectDevice = () => {
   if (/android/.test(ua)) return 'android'
   return 'other'
 }
+function isMobile() {
+  return /Android|webOS|iPhone|iPod|BlackBerry|iPad|Mini|Windows\\sce|Palm/i.test(navigator.userAgent);
+}
 
 // 应用打开判断逻辑
 const handleDownload = () => {
+  if (isLoading.value) return;
+  isLoading.value = true;
   const device = detectDevice()
   const scheme = device == 'ios' ? APP_SCHEME_IOS : APP_SCHEME_ANDROID
   // 尝试打开应用
+  if (!isMobile()) {
+    window.location.href = DOWNLOAD_IOS
+    isLoading.value = false;
+    return
+  }
   window.location.href = scheme
   // 设置检测超时（建议2秒内未跳转则认为未安装）
   setTimeout(() => {
+    isLoading.value = false;
     if (!isAppInstalled.value) {
       // 根据设备类型跳转下载
       if (device === 'ios') {
@@ -50,7 +62,8 @@ const handleDownload = () => {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       isAppInstalled.value = true
-      // window.location.reload() // 重新加载页面
+      isLoading.value = false;
+      window.location.reload() // 重新加载页面
     }
   })
 }
@@ -71,12 +84,36 @@ const handleDownload = () => {
       <img src="../assets/images/downloadConten.png" alt="" />
     </div>
     <div class="footer_down">
-      <div class="down" @click="handleDownload">
-        <span class="down-text">{{ t("downView.downTips") }}</span>
-      </div>
-      <div class="open" @click="handleDownload">
-        <span class="open-text">{{ t("downView.openApp") }}</span>
-      </div>
+      <button type="button" class="down" @click="handleDownload" :disabled="isLoading">
+        <span class="down-text">
+          <template v-if="isLoading">
+            <svg class="loading-icon" viewBox="0 0 50 50" width="18" height="18">
+              <circle cx="25" cy="25" r="20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="31.4 31.4" transform="rotate(-90 25 25)">
+                <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite"/>
+              </circle>
+            </svg>
+            正在加载...
+          </template>
+          <template v-else>
+            {{ t('downView.downTips') }}
+          </template>
+        </span>
+      </button>
+      <button type="button" class="open" @click="handleDownload" :disabled="isLoading">
+        <span class="open-text">
+          <template v-if="isLoading">
+            <svg class="loading-icon" viewBox="0 0 50 50" width="18" height="18">
+              <circle cx="25" cy="25" r="20" fill="none" stroke="#3D8AF5" stroke-width="4" stroke-linecap="round" stroke-dasharray="31.4 31.4" transform="rotate(-90 25 25)">
+                <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite"/>
+              </circle>
+            </svg>
+            正在加载...
+          </template>
+          <template v-else>
+            {{ t('downView.openApp') }}
+          </template>
+        </span>
+      </button>
     </div>
   </div>
 </template>
@@ -173,6 +210,10 @@ const handleDownload = () => {
   margin-bottom: 24px;
   box-shadow: 0 2px 8px rgba(61,138,245,0.08);
   cursor: pointer;
+  border: none;
+}
+.open{
+  border: none;
 }
 
 .down-text {
@@ -206,6 +247,18 @@ const handleDownload = () => {
     font-size: 16px;
     font-style: normal;
     font-weight: 500;
+}
+
+.loading-icon {
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.down[disabled]{
+  border: transparent;
+}
+.down[disabled], .open[disabled] {
+  opacity: 0.6;
+  pointer-events: none;
 }
 @media (max-width: 500px) {
   .box {
