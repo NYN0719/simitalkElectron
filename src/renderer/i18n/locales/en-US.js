@@ -365,6 +365,7 @@ export default {
           translate: "Translate",
           originalText: "Original text",
           saveSuccess: "Save successful",
+          forwardMessageTooLong:'Forward message too long, please re-select!',
         },
         createChatList: {
           //Create conversation & group chat add/remove
@@ -391,7 +392,6 @@ export default {
         },
         editor: {
           //Send box
-          msgLongTips: "Message too long, please re-enter!",
           uploadImageFailTips: "Image upload failed",
           batchImageFailTips: "Batch image processing failed",
           getAudioTokenFailTips: "Failed to get audio/video call token!",

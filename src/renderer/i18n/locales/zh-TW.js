@@ -348,6 +348,7 @@ export default{
                     translate:'翻譯',
                     originalText:'原文',
                     saveSuccess: "保存成功",
+                    forwardMessageTooLong:'轉發消息過長，請重新選擇！',
                 },
                 createChatList:{            //創建會話&群組聊天添加刪除
                     deleteUserSuces:'踢出成功',
@@ -371,7 +372,6 @@ export default{
                     set:'設置',
                 },
                 editor:{            //發送框
-                    msgLongTips:'消息過長，請重新輸入！',
                     uploadImageFailTips:'圖片上傳失敗',
                     batchImageFailTips:'批量處理圖片失敗',
                     getAudioTokenFailTips:'獲取音視頻通話token失敗！',

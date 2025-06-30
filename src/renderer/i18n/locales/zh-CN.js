@@ -360,6 +360,7 @@ export default {
           translate: "翻译",
           originalText: "原文",
           saveSuccess: "保存成功",
+          forwardMessageTooLong:'转发消息过长，请重新选择！',
         },
         createChatList: {
           //创建会话&群聊添加删除
@@ -386,7 +387,6 @@ export default {
         },
         editor: {
           //发送框
-          msgLongTips: "消息过长，请重新输入！",
           uploadImageFailTips: "图片上传失败",
           batchImageFailTips: "批量处理图片失败",
           getAudioTokenFailTips: "获取音视频通话token失败！",

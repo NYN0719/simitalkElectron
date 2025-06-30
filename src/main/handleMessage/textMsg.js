@@ -54,9 +54,12 @@ async function handleTextMessage(msgItem, isHistory) {
   } else if (msgItem.chartType === 1) {
     const listMap = await getState('','sessionListMap') ?? {}
     const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? false
-    msgData.messageTranslateContent = msgItem.messageBody.messageTranslateContent
-    msgData.messageTranslateStatus = autoTranslate ? msgData.messageTranslateContent ? MESSAGE_TRANSLATE_STATUS.TRANSLATED : MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED : MESSAGE_TRANSLATE_STATUS.NOT_TRANSLATE
-    //chartType=1 群聊
+    if(autoTranslate){
+      const messageTranslateContent = msgItem.messageBody.messageTranslateContent
+      msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, msgItem.messageBody.messageTranslateContent):''
+      msgData.messageTranslateStatus = msgData.messageTranslateContent ? MESSAGE_TRANSLATE_STATUS.TRANSLATED : MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED
+    }
+      //chartType=1 群聊
     msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     try {
       await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData)

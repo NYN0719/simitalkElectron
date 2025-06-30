@@ -26,11 +26,10 @@ import { useOnline } from "@/store/store";
 const useOnlineStore = useOnline();
 import useNowSession from "@/hook/useNowSeesion";
 import { createMessage } from "@/common/plugins/globalMessage";
-import { MESSAGE_TYPE,MESSAGE_TRANSLATE_STATUS } from "@/constants";
+import { MESSAGE_TYPE,MESSAGE_TRANSLATE_STATUS,MESSAGE_MAX_LENGTH } from "@/constants";
 const { getNowSessionItem } = useNowSession();
 import { FORWARD_MSG_TYPE } from "@/constants";   
 import { isMsgCanSelect } from "@/common/utils";
-import ChatItem from "./chatItem.vue";
 const online = useOnlineStore.getterIsOnline
 const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
@@ -307,9 +306,29 @@ const parseExifOrientation = (exifData) => {
 
   return 1; // 默认方向
 };
-
+// 检查转发消息长度
+const checkMessageLength = () => {
+  if(chatItemObj.value.msgType===MESSAGE_TYPE.TEXT){
+    const content = chatItemObj.value.msgContent
+    if(content.length+translateContent.value.length>MESSAGE_MAX_LENGTH){
+      return false
+    }
+  }
+  if(chatItemObj.value.msgType===MESSAGE_TYPE.QUOTE){
+    const content = JSON.parse(chatItemObj.value.msgContent);
+    if(content.text.length+translateContent.value.length>MESSAGE_MAX_LENGTH){
+      return false
+    }
+  }
+  return true
+}
 const forward = () => {
-  if ((chatItemObj.value.msgType == 5 || chatItemObj.value.msgType == 13) && chatItemObj.value.fileState !== 1) {
+  if(!checkMessageLength()){
+    createMessage(getI18nPath('forwardMessageTooLong'))
+    hideMenu()
+    return
+  }
+  if ((chatItemObj.value.msgType == MESSAGE_TYPE.FILE || chatItemObj.value.msgType == MESSAGE_TYPE.VIDEO) && chatItemObj.value.fileState !== 1) {
     createMessage(getI18nPath('forwardTips'))
     // $message.error("请下载后在转发");
   } else {

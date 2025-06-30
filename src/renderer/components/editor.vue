@@ -28,6 +28,7 @@ import useFile from "@/hook/useFile";
 import eventBus from "@/common/utils/eventBus";
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import CommonAvatarImage from "./commonAvatarImage.vue";
+import { MESSAGE_MAX_LENGTH } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { saveImageByBase64, screenshots } = window.api;
@@ -489,7 +490,7 @@ const sendContent = async (nowSession) => {
   // 先处理文本消息
   if (savedTextContent) {
     const clientMessageId = messageIdGenerator();
-    if (savedTextContent.length > 10922) {
+    if (savedTextContent.length > MESSAGE_MAX_LENGTH) {
       $message.error(getI18nPath('messageTooLong'));
       return false;
     }

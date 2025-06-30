@@ -57,8 +57,11 @@ async function handleQuoteMessage(msgItem,isHistory) {
     msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     const listMap = await getState('','sessionListMap') ?? {}
     const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? false
-    msgData.messageTranslateContent = msgItem.messageBody.messageTranslateContent
-    msgData.messageTranslateStatus = autoTranslate ? msgData.messageTranslateContent ? MESSAGE_TRANSLATE_STATUS.TRANSLATED : MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED : MESSAGE_TRANSLATE_STATUS.NOT_TRANSLATE
+    if(autoTranslate){
+      const messageTranslateContent = msgItem.messageBody.messageTranslateContent
+      msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, msgItem.messageBody.messageTranslateContent):''
+      msgData.messageTranslateStatus = msgData.messageTranslateContent ? MESSAGE_TRANSLATE_STATUS.TRANSLATED : MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED
+    }
     
     try {
       await insertGroupChatToTable(msgItem.groupId, msgData)
