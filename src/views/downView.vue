@@ -29,44 +29,36 @@ function isMobile() {
 const handleDownload = () => {
   if (isLoading.value) return;
   isLoading.value = true;
-  const device = detectDevice()
-  const scheme = device == 'ios' ? APP_SCHEME_IOS : APP_SCHEME_ANDROID
-  // 尝试打开应用
-  if (!isMobile()) {
-    window.location.href = DOWNLOAD_IOS
-    isLoading.value = false;
-    return
-  }
-  window.location.href = scheme
-  // 设置检测超时（建议2秒内未跳转则认为未安装）
-  setTimeout(() => {
-    isLoading.value = false;
-    if (!isAppInstalled.value) {
-      // 根据设备类型跳转下载
-      if (device === 'ios') {
-        window.location.href = DOWNLOAD_IOS
-      } else if (device === 'android') {
-        // 安卓处理（支持直接下载或应用商店跳转）
-        const ua = navigator.userAgent.toLowerCase()
-        if (ua.includes('micromessenger')) {
-          // 微信环境特殊处理
-          window.location.href = 'weixin://dl/businessWebview/link?url=' + encodeURIComponent(DOWNLOAD_ANDROID)
-        } else {
-          window.location.href = DOWNLOAD_ANDROID
-        }
-      }
-    }
-  }, 2000)
 
-  // 监听页面可见性变化（用于iOS检测）
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      isAppInstalled.value = true
+  const device = detectDevice();
+  const isMobile = device === 'ios' || device === 'android';
+
+  if (!isMobile) {
+    window.location.href = DOWNLOAD_IOS;
+    isLoading.value = false;
+    return;
+  }
+
+  const scheme = device === 'ios' ? APP_SCHEME_IOS : APP_SCHEME_ANDROID;
+  let timer;
+
+  function onVisibilityChange() {
+    if (document.visibilityState === 'hidden') {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       isLoading.value = false;
-      window.location.reload() // 重新加载页面
     }
-  })
-}
+  }
+
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.location.href = scheme;
+
+  timer = setTimeout(() => {
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    isLoading.value = false;
+    window.location.href = DOWNLOAD_IOS;
+  }, 2000);
+};
 </script>
 
 <template>
