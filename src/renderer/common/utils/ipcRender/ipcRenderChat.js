@@ -135,8 +135,9 @@ ipcRenderer.on('pushDataChat', (event, data) => {
     
     // chatStore.pushDataChat({ ...data, isSelf: true })
     // console.log('pushDataChat', data)
-    if(data.isSelf) {
-        chatStore.getNowSessionLatestChatList();
+    // 自己发的消息，或者新消息从服务端获取的，都刷新会话列表,获取最新的消息,新消息从服务端获取的不滚动到底部,自己发的滚动到底部
+    if(data.isSelf||data.fromServer) {
+        chatStore.getNowSessionLatestChatList({scrollToBottom:!data.fromServer});
         return;
     }
     if(!chatStore.chatListIsScrolledToBottom) return;

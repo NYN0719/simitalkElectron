@@ -24,7 +24,7 @@ async function handleGroupAnnouncementMessage(msgItem, isHistory) {
     try {
       await insertGroupChatToTable(msgItem.groupId, msgData)
       if (!isHistory) {
-        pushDataChat({ thirdID: msgItem.groupId, msgData, thirdType: msgItem.chartType })
+        pushDataChat({ thirdID: msgItem.groupId, msgData, thirdType: msgItem.chartType,fromServer:true })
       }
 
     } catch (error) {

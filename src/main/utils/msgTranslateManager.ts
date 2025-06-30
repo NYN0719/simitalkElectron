@@ -1,15 +1,16 @@
 import { MESSAGE_TRANSLATE_STATUS } from '../constant';
-import { pushDataChat } from '../ipcMain/ipcMainChat';
-import { insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager';
-import { insertOrReplaceGroupChatToTable } from '../SQLite/groupChatSQLiteManager';
-
+import { updateDataChat } from '../ipcMain/ipcMainChat';
+import { updateChatToTable } from '../SQLite/chatSQLiteManager';
+import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager';
+import { useAsyncData } from "../http/index";
+import { getState } from '../ele-store';
+import { aesEncrypt,aesDecrypt } from '../utils';
 interface TranslateTask {
-  messageId: string;
+  clientMsgID: string;
   content: string;
   targetLanguage: string;
   thirdID: string | number;
   thirdType: number;
-  clientMsgID: string;
 }
 
 interface TranslateResult {
@@ -42,14 +43,12 @@ class MessageTranslateManager {
   // 添加翻译任务到队列
   public async addTranslateTask(task: TranslateTask): Promise<void> {
     const sessionKey = `${task.thirdType}_${task.thirdID}`;
-    
     if (!this.queue.has(sessionKey)) {
       this.queue.set(sessionKey, []);
     }
     
     // 更新消息状态为翻译中
     await this.updateMessageStatus(task, MESSAGE_TRANSLATE_STATUS.TRANSLATING);
-    
     this.queue.get(sessionKey)!.push(task);
     this.processQueue(sessionKey);
   }
@@ -72,13 +71,12 @@ class MessageTranslateManager {
       while (tasks.length > 0) {
         const task = tasks[0];
         const result = await this.translateMessage(task);
-        
         if (result.success) {
           await this.updateMessageStatus(task, MESSAGE_TRANSLATE_STATUS.TRANSLATED, result.translatedContent);
         } else {
           await this.updateMessageStatus(task, MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED);
         }
-
+        console.log('22222',result)
         tasks.shift(); // 移除已处理的任务
       }
     } catch (error) {
@@ -99,11 +97,9 @@ class MessageTranslateManager {
   // 实际的翻译处理函数
   private async translateMessage(task: TranslateTask): Promise<TranslateResult> {
     try {
-      // TODO: 实现实际的翻译API调用
-      // 这里需要集成你的翻译API
-      const translatedContent = await this.callTranslateAPI(task.content, task.targetLanguage);
+      const {translatedContent,success} = await this.callTranslateAPI(task.clientMsgID,task.content);
       return {
-        success: true,
+        success,
         translatedContent
       };
     } catch (error) {
@@ -129,16 +125,15 @@ class MessageTranslateManager {
 
     try {
       if (task.thirdType === 0) {
-        await insertOrReplaceChatToTable(task.thirdID, msgData);
+        await updateChatToTable(task.thirdID, msgData);
       } else if (task.thirdType === 1) {
-        await insertOrReplaceGroupChatToTable(task.thirdID, msgData);
+        await updateGroupChatToTable(task.thirdID, msgData);
       }
-
       // 通知渲染进程更新UI
-      pushDataChat({
+      updateDataChat({
         thirdID: task.thirdID,
         thirdType: task.thirdType,
-        msgData
+        ...msgData
       });
     } catch (error) {
       console.error('Update message status error:', error);
@@ -146,10 +141,30 @@ class MessageTranslateManager {
   }
 
   // 调用翻译API的方法
-  private async callTranslateAPI(content: string, targetLanguage: string): Promise<string> {
-    // TODO: 实现实际的翻译API调用
-    // 这里需要替换为实际的翻译API实现
-    return `Translated: ${content}`;
+  private async callTranslateAPI(clientMsgID: string,content: string): Promise<{success:boolean,translatedContent:string}> {
+    // 转发的，翻译要去掉_forword
+    const newClientMsgID = clientMsgID.replace('_forword','')
+    const targetLanguage = getState('','state.translateTargetLanguage')
+    const aesContent = aesEncrypt(newClientMsgID, content);
+    const res = await useAsyncData('translate', {
+      messageId:newClientMsgID,
+      content:aesContent,
+      targetLanguage
+    });
+    console.log('33333',res)
+    if (res.resultCode == 200) {
+      const translateRes = res.content.translation || "";
+      // 解密
+      const aesTranslateRes = aesDecrypt(newClientMsgID, translateRes);
+      return {
+        translatedContent:aesTranslateRes,
+        success:true
+      };
+    }
+    return {
+        success:false,
+        translatedContent:''
+    };
   }
 
   // 清除指定会话的翻译队列

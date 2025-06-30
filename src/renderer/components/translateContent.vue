@@ -113,7 +113,7 @@ const handleTranslateRetry = () => {
   });
 };
 const handleTranslateLanguageChange = async (language) => {
-  // 翻译语言变化，清除所有的翻译状态，并重新翻译
+  // 翻译语言变化，清除所有的翻译状态(所有会话的)，并重新翻译,
   await chatStore.clearTableMsgTranslateStatus();
   const { translate } = useTranslate();
   translate({
