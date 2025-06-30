@@ -673,12 +673,15 @@ const handleCancelTranslate = () => {
 }
 const handleTranslateFeeback = async () => {
   const { translateFeeback } = useTranslate();
+  const userInfo = await getUserInfo();
   await translateFeeback({
     chartType:nowSession.value.thirdType,
-    sendUserId:chatItemObj.value.senderID,
+    sendUserId:userInfo.id,
     messageId: chatItemObj.value.clientMsgID,
     messageBody: chatItemObj.value.msgContent,
     sendTime: dayjs(chatItemObj.value.msgTime).format('YYYY-MM-DD HH:mm:ss'),
+    translateMessageBody:chatItemObj.value.messageTranslateContent,
+    groupId:nowSession.value.thirdType==1?chatStore.nowSession.thirdID:'',
     translationLanguage:localStorage.getItem('language')
   })
   createMessage(getI18nPath('translateFeebackSuccess'))
