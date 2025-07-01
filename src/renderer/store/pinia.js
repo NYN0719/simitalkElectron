@@ -758,7 +758,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
     setForwardMsgType,
     changeNowSession,
     getNowSessionLatestChatList,
-    translateRiskMsgInfo,
     updateSessionDraft,
     delSessionDraft,
     setTranslateMsg,
