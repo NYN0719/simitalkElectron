@@ -674,15 +674,15 @@ export const useChatStore = defineStore("SimiTalk", () => {
   }
 
   async function clearTableMsgTranslateStatus() {
-    //  重置数据表翻译状态为0
+    //  重置数据表翻译状态为 未翻译
     const params = {
       thirdType: nowSession.value.thirdType,
       thirdID: nowSession.value.thirdID,
-      messageTranslateStatus: 0,
+      messageTranslateStatus: MESSAGE_TRANSLATE_STATUS.NOT_TRANSLATE,
     };
     // 更新pinia
     chatList.value = chatList.value.map((item) => {
-      item.messageTranslateStatus = 0;
+      item.messageTranslateStatus = MESSAGE_TRANSLATE_STATUS.NOT_TRANSLATE;
       return item;
     });
     return ipcRenderer.invoke("clearTableMsgTranslateStatus", params);
