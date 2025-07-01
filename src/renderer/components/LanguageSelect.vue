@@ -52,7 +52,7 @@ const handleCommand = (command) => {
       eventBus.emit("language-change", command);
       
       // 请求主进程重启应用
-      // ipcRenderer.send('language-change-restart-system')
+      ipcRenderer.send('language-change-restart-system')
     })
 }
 </script>
