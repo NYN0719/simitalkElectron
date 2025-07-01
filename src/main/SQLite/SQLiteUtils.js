@@ -539,7 +539,6 @@ export function getChatGroupInfoTableAfter({groupId,msgTime,pageSize=20}){
       } else {
         // 数据进行翻转
         const newRows = rows.reverse()
-        console.log("newRows",rows[0])
         resolve(newRows);
       }
     })
