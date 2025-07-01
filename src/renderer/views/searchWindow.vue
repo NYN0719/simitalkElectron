@@ -242,7 +242,7 @@ function locate(item){
             }
             &>div{overflow: hidden;}
             &>div>div:nth-child(1){white-space: nowrap; overflow-x: hidden; text-overflow: ellipsis; line-height: normal;}
-            &>div>div:nth-child(2){color: #737373; font-size: 12px; margin-top: 5px;}
+            &>div>div:nth-child(2){color: #737373; font-size: calc(var(--global-font-size) * 0.75); margin-top: 5px;}
             &:hover{
                 background-color: #f2f2f2;
             }
@@ -257,7 +257,7 @@ function locate(item){
     .historyList{
         background: #f3f3f3;  width: calc(100% - 200px); padding: 0 0 10px; overflow-x: hidden; overflow-y: auto; user-select: text;
         .topInfo{
-            display: flex; justify-content: space-between; align-items: center; color: #737373; font-size: 14px; padding: 20px 16px 20px 20px; position: sticky; top: 0; background: #f3f3f3; z-index: 1;
+            display: flex; justify-content: space-between; align-items: center; color: #737373; font-size: calc(var(--global-font-size) * 0.875); padding: 20px 16px 20px 20px; position: sticky; top: 0; background: #f3f3f3; z-index: 1;
             div{display: flex; align-items: center;}
             div:nth-child(2){cursor: pointer;}
         }
@@ -266,11 +266,11 @@ function locate(item){
             display: flex; gap: 10px; margin-bottom: 15px;
             &>img:nth-child(1){width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;}
             &>div:nth-child(2){flex-grow: 1; border-bottom: 1px solid #ccc; padding-bottom: 10px;}
-            .titArea{display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; color: #7f7f7f;}
+            .titArea{display: flex; justify-content: space-between; margin-bottom: 5px; font-size: calc(var(--global-font-size) * 0.8125); color: #7f7f7f;}
             .chatDetail{
                 display: flex;
-                &>div:nth-child(1){word-break: break-all; font-size: 15px; flex-grow: 1; }
-                .locate{color: #033d95; cursor: pointer; font-size: 12px; flex-shrink: 0; text-align: right; 
+                &>div:nth-child(1){word-break: break-all; font-size: calc(var(--global-font-size) * 0.9375); flex-grow: 1; }
+                .locate{color: #033d95; cursor: pointer; font-size: calc(var(--global-font-size) * 0.75); flex-shrink: 0; text-align: right; 
                     margin-top: 2px;
                     line-height: 20px;
                     height: 20px;
@@ -299,7 +299,7 @@ function locate(item){
         height: 100%;
         flex: 1;
         color: #7e7e7e;
-        font-size: 14px;
+        font-size: calc(var(--global-font-size) * 0.875);
         
         .noResultText{
             margin-top: 20px;

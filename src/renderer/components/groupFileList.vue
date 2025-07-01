@@ -189,12 +189,12 @@ const downFile = async (data) => {
     margin-bottom: 30px;
     .fileList-title {
       font-weight: 500;
-      font-size: 14px;
+      font-size: calc(var(--global-font-size) * 0.875);
       color: #181818;
     }
     .fileList-num {
       span {
-        font-size: 14px;
+        font-size: calc(var(--global-font-size) * 0.875);
         color: #7f7f7f;
         margin-right: 10px;
       }
@@ -225,11 +225,11 @@ const downFile = async (data) => {
         align-items: center;
         justify-content: space-between;
         margin-bottom: 12px;
-        font-size: 12px;
+        font-size: calc(var(--global-font-size) * 0.75);
         color: #afafaf;
         .contentList-content-top-fileName {
           font-weight: 500;
-          font-size: 14px;
+          font-size: calc(var(--global-font-size) * 0.875);
           color: #181818;
           overflow: hidden; /* 确保超出的内容被裁剪 */
           white-space: nowrap; /* 确保文本在一行内显示 */
@@ -241,7 +241,7 @@ const downFile = async (data) => {
       }
       .contentList-content-bot {
         margin-left: auto;
-        font-size: 12px;
+        font-size: calc(var(--global-font-size) * 0.75);
         color: #afafaf;
       }
     }

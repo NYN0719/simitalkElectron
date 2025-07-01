@@ -507,7 +507,7 @@ onBeforeUnmount(() => {
         border-radius: 50%;
         background-color: #ff0000;
         color: #fff;
-        font-size: 10px;
+        font-size: calc(var(--global-font-size) * 0.625);
         text-align: center;
         line-height: 16px;
         transform: translate(50%, -50%);
@@ -549,7 +549,8 @@ onBeforeUnmount(() => {
     }
     .menu-list-edit {
       position: absolute;
-      right: -140px;
+      left: 160%;
+      min-width: 150px;
       bottom: 20px;
       background: #e0e1e2;
       border-radius: 0 8px 8px 0;
@@ -560,7 +561,7 @@ onBeforeUnmount(() => {
         padding-right: 10px;
         line-height: 30px;
         // margin-bottom: 20px;
-        font-size: 14px;
+        font-size: calc(var(--global-font-size) * 0.875);
         .el-icon {
           margin-right: 5px;
           padding-left: 10px;
@@ -584,7 +585,7 @@ onBeforeUnmount(() => {
       .username {
         color: #171717;
         font-weight: 600;
-        font-size: 15px;
+        font-size: calc(var(--global-font-size) * 0.9375);
         margin-top: 16px;
         white-space: pre-wrap;
         overflow-wrap: break-word; /* 强制长单词换行 */
@@ -597,7 +598,7 @@ onBeforeUnmount(() => {
       justify-content: center;
       width: 18px;
       height: 18px;
-      font-size: 12px;
+      font-size: calc(var(--global-font-size) * 0.75);
       font-weight: 600;
       background: #ff0000;
       color: #fff;
@@ -636,13 +637,13 @@ onBeforeUnmount(() => {
           width: 240px;
           height: 50px;
           .username {
-            font-size: 14px;
+            font-size: calc(var(--global-font-size) * 0.875);
             font-weight: 600;
             color: #000;
           }
           .userdesc {
             width: 100%;
-            font-size: 14px;
+            font-size: calc(var(--global-font-size) * 0.875);
             color: #999;
             text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
             white-space: nowrap; /*让文字不换行*/

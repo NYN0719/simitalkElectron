@@ -1297,7 +1297,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
   border-radius: 4px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   z-index: 1000;
-  font-size: 14px;
+  font-size: calc(var(--global-font-size) * 0.875);
   cursor: pointer;
   .disabled {
     color: #999;
@@ -1363,7 +1363,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
     background: none;
     box-sizing: border-box;
     padding: 0 15px;
-    font-size: 16px;
+    font-size: var(--global-font-size);
     color: #1a1a1a;
     margin-bottom: 20px;
     line-height: 24px;
@@ -1398,7 +1398,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
         border-radius: 12px;
       }
       .user-nick {
-        font-size: 15px;
+        font-size: calc(var(--global-font-size) * 0.9375);
         color: #191919;
         margin-left: 10px;
         white-space: nowrap; /* 不换行 */
@@ -1429,7 +1429,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           .file-name {
             width: 100%;
             font-weight: 500;
-            font-size: 15px;
+            font-size: calc(var(--global-font-size) * 0.9375);
             color: #191919;
             margin-bottom: 7px;
             overflow: hidden;
@@ -1438,7 +1438,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           }
           .file-size {
             font-weight: 500;
-            font-size: 15px;
+            font-size: calc(var(--global-font-size) * 0.9375);
             color: #b2b2b2;
           }
         }
@@ -1453,7 +1453,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
       box-sizing: border-box;
       padding: 8px 10px;
       background: transparent;
-      font-size: 15px;
+      font-size: calc(var(--global-font-size) * 0.9375);
       color: #191919;
     }
     .btn-group {
@@ -1466,7 +1466,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
       button {
         width: 116px;
         height: 35px;
-        font-size: 15px;
+        font-size: calc(var(--global-font-size) * 0.9375);
         cursor: pointer;
         text-align: center;
         line-height: 30px;
@@ -1502,7 +1502,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
     box-shadow: 0 0 3px 0px rgba(0, 0, 0, 0.3);
     .emoji-box-title {
       width: 100%;
-      font-size: 14px;
+      font-size: calc(var(--global-font-size) * 0.875);
       color: #b2b2b2;
       line-height: 24px;
     }
@@ -1525,7 +1525,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
         width: 37px;
         height: 37px;
         border-radius: 5px;
-        font-size: 20px;
+        font-size: calc(var(--global-font-size) * 1.25);
       }
       .emoji-list-main:hover {
         background-color: rgba(0, 0, 0, 0.1);
@@ -1574,7 +1574,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
   padding: 12px;
   // width: 60%;
   margin-left: 15px;
-  font-size: 12px;
+  font-size: calc(var(--global-font-size) * 0.75);
   line-height: 1.5;
   color: #737373;
   background: #e8e7e7;
@@ -1618,7 +1618,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
   height: 174px;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: calc(var(--global-font-size) * 0.75);
   color: #737373;
 }
 .footerBtn {

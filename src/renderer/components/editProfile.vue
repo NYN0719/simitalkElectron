@@ -491,12 +491,12 @@ onMounted(async() => {
 .relatedAccounts {
   margin-bottom: 30px;
   font-weight: 500;
-  font-size: 16px;
+  font-size: var(--global-font-size);
   color: #a4a3a3;
 }
 .noAdd {
   font-weight: 400;
-  font-size: 14px;
+  font-size: calc(var(--global-font-size) * 0.875);
   color: #a4a3a3;
 }
 .dialog-footer {
@@ -509,13 +509,13 @@ onMounted(async() => {
 }
 .add-friend-dialog-header {
   span {
-    font-size: 15px;
+    font-size: calc(var(--global-font-size) * 0.9375);
     color: #181818;
   }
   div {
     float: right;
     font-weight: 400;
-    font-size: 14px;
+    font-size: calc(var(--global-font-size) * 0.875);
     color: #181818;
   }
 }

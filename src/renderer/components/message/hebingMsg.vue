@@ -195,7 +195,7 @@ onBeforeUnmount(() => {
     padding: 15px 20px;
     border-bottom: 1px solid #eee;
     .el-dialog__title {
-      font-size: 16px;
+      font-size: var(--global-font-size);
       font-weight: 500;
       color: #333;
     }
@@ -218,14 +218,14 @@ onBeforeUnmount(() => {
       margin-bottom: 4px;
 
       .user-name {
-        font-size: 13px;
+        font-size: calc(var(--global-font-size) * 0.8125);
         color: #999;
       }
     }
 
     .message-content {
       color: #333;
-      font-size: 14px;
+      font-size: var(--global-font-size);
       line-height: 1.6;
       word-break: break-all;
       margin: 0;
@@ -259,7 +259,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   font-weight: 400;
-  font-size: 14px;
+  font-size: var(--global-font-size);
   color: #aaaaaa;
 }
 .el-message-box__message p {

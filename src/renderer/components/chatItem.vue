@@ -580,7 +580,7 @@ const isHasTranslateContent = computed(()=>{
 }
 
 .el-loading-spinner {
-  font-size: 10px; /* 将 30px 替换为你想要的大小 */
+  font-size: calc(var(--global-font-size) * 0.625); /* 将 30px 替换为你想要的大小 */
 }
 .chat-item-box {
   // 多选item
@@ -632,7 +632,7 @@ const isHasTranslateContent = computed(()=>{
   .chat-item-time {
     width: 100%;
     text-align: center;
-    font-size: 12px;
+    font-size: calc(var(--global-font-size) * 0.75);
     color: #aaa;
     padding: 10px 0;
   }
@@ -643,9 +643,9 @@ const isHasTranslateContent = computed(()=>{
 
     p {
       width: 100%;
-      font-size: 14px;
+      font-size: var(--global-font-size);
       color: #aaa;
-      line-height: 36px;
+      line-height: var(--global-font-size);
       padding: 10px 0;
 
       span {
@@ -668,6 +668,7 @@ const isHasTranslateContent = computed(()=>{
       border-radius: 10px;
       margin: 6px;
       overflow: hidden;
+      flex-shrink: 0;
 
       img {
         width: 100%;
@@ -687,10 +688,10 @@ const isHasTranslateContent = computed(()=>{
       margin-bottom: 8px;
 
       .content-nick {
-        font-size: 13px;
+        font-size: calc(var(--global-font-size) * 0.8125);
         color: #333;
         padding: 6px 0 5px 0px;
-        line-height: 16px;
+        line-height: calc(var(--global-font-size) * 0.8125);
         user-select: text;
       }
       .chatItemClass {
@@ -740,7 +741,7 @@ const isHasTranslateContent = computed(()=>{
     padding: 2px 6px;
     background: #dddddd;
     border-radius: 3px;
-    font-size: 12px;
+    font-size: calc(var(--global-font-size) * 0.75);
     display: inline-block;
   }
   .el-message-box {

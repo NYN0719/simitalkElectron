@@ -77,7 +77,7 @@ onMounted(async () => {
 }
 .sensitive-words-check-text {
   color: #aeaeae;
-  font-size: 13px;
+  font-size: calc(var(--global-font-size) * 0.8125);
   display: flex;
   justify-content: center;
   white-space: pre-wrap;

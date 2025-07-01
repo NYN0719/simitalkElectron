@@ -486,7 +486,7 @@ function addFriendClick() {
         .list-title {
           width: 100%;
           height: 40px;
-          font-size: 14px;
+          font-size: calc(var(--global-font-size) * 0.875);
           color: #252525;
           padding: 20px 0 0 10px;
           box-sizing: border-box;
@@ -510,7 +510,7 @@ function addFriendClick() {
           }
           .nick-name {
             width: 65%;
-            font-size: 16px;
+            font-size: var(--global-font-size);
             color: #1a1a1a;
             margin-left: 5px;
             text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
@@ -583,12 +583,12 @@ function addFriendClick() {
             margin-left: 20px;
             .friend-info-markName {
               font-weight: 600;
-              font-size: 17px;
+              font-size: calc(var(--global-font-size) * 1.0625);
               color: #1a1a1a;
               margin: 8px 0;
             }
             .friend-info-text {
-              font-size: 13px;
+              font-size: calc(var(--global-font-size) * 0.8125);
               color: #7f7f7f;
               margin-bottom: 6px;
               white-space: normal;
@@ -597,14 +597,14 @@ function addFriendClick() {
           }
           .friend-info-title {
             min-width: 83px;
-            font-size: 15px;
+            font-size: calc(var(--global-font-size) * 0.9375);
             color: #7f7f7f;
           }
           .friend-info-value {
-            font-size: 15px;
+            font-size: calc(var(--global-font-size) * 0.9375);
             color: #7f7f7f;
             .mark {
-              font-size: 15px;
+              font-size: calc(var(--global-font-size) * 0.9375);
               color: #bababa;
             }
           }
@@ -648,7 +648,7 @@ function addFriendClick() {
       }
       .group-name {
         font-weight: 500;
-        font-size: 22px;
+        font-size: calc(var(--global-font-size) * 1.375);
         color: #1a1a1a;
         margin-bottom: 100px;
         white-space: normal;
@@ -663,19 +663,19 @@ function addFriendClick() {
         text-align: center;
         line-height: 42px;
         color: #fff;
-        font-size: 16px;
+        font-size: var(--global-font-size);
         cursor: pointer;
         margin-bottom: 63px;
       }
       .group-del {
         cursor: pointer;
-        font-size: 15px;
+        font-size: calc(var(--global-font-size) * 0.9375);
         color: hsl(223, 23%, 46%);
       }
     }
   }
   .notActive {
-    font-size: 14px;
+    font-size: calc(var(--global-font-size) * 0.875);
     margin-left: auto;
     text-align: center;
   }

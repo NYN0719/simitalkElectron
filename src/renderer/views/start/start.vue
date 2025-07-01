@@ -691,7 +691,7 @@ getVersion();
     width: 70px !important;
     color: #585e6d !important;
     font-weight: 500 !important;
-    font-size: 16px !important;
+    font-size: var(--global-font-size) !important;
     cursor: pointer;
     background-color: transparent !important;
     border: none !important;
@@ -726,7 +726,7 @@ getVersion();
       margin-bottom: 12px;
     }
     .app-slogan {
-      font-size: 21px;
+      font-size: calc(var(--global-font-size) * 1.3125);
       color: #fff;
     }
   }
@@ -747,7 +747,7 @@ getVersion();
       position: relative;
       .box-title {
         font-weight: 500;
-        font-size: 18px;
+        font-size: calc(var(--global-font-size) * 1.125);
         color: #1a1a1a;
         margin-bottom: 36px;
       }
@@ -782,13 +782,13 @@ getVersion();
             outline: none;
             font-family: PingFang SC;
             font-weight: 400;
-            font-size: 14px;
+            font-size: calc(var(--global-font-size) * 0.875);
             color: #657787;
           }
         }
       }
       .tologin {
-        font-size: 12px;
+        font-size: calc(var(--global-font-size) * 0.75);
         color: #585e6d;
         cursor: pointer;
         margin-bottom: 15px;
@@ -802,7 +802,7 @@ getVersion();
         padding: 0 25px;
         margin-bottom: 25px;
         font-weight: 500;
-        font-size: 16px;
+        font-size: var(--global-font-size);
         outline: none;
         color: #3d8af5;
       }
@@ -823,7 +823,7 @@ getVersion();
         border: none;
         color: #fff;
         font-weight: 500;
-        font-size: 18px;
+        font-size: calc(var(--global-font-size) * 1.125);
         cursor: pointer;
         margin-bottom: 25px;
       }
@@ -831,14 +831,14 @@ getVersion();
         margin-bottom: 50px;
         span {
           font-weight: 500;
-          font-size: 16px;
+          font-size: var(--global-font-size);
           color: #585e6d;
           cursor: pointer;
         }
       }
       .privacy-check {
         display: flex;
-        font-size: 13px;
+        font-size: calc(var(--global-font-size) * 0.8125);
         line-height: 20px;
         color: #585e6d;
         margin-top: 10px;
@@ -903,17 +903,17 @@ input[type="number"] {
   transform: translate(-50%, 0);
   text-align: center;
   color: #fff;
-  font-size: 14px;
+  font-size: calc(var(--global-font-size) * 0.875);
   .version {
     margin-bottom: 10px;
   }
   .viewLog {
     cursor: pointer;
-    font-size: 12px;
+    font-size: calc(var(--global-font-size) * 0.75);
   }
   .dataLoading {
     margin-bottom: 80px;
-    font-size: 18px;
+    font-size: calc(var(--global-font-size) * 1.125);
     text-align: center;
     .loading-dots {
       display: inline-block;
@@ -921,7 +921,7 @@ input[type="number"] {
       span {
         display: inline-block;
         animation: dotFade 1.4s infinite ease-in-out both;
-        font-size: 22px;
+        font-size: calc(var(--global-font-size) * 1.375);
         &:nth-child(1) {
           animation-delay: 0s;
         }

@@ -323,7 +323,7 @@ defineExpose({currentUnreadNum})
         border-radius: 50%;
         background-color: #ff0000;
         color: #fff;
-        font-size: 10px;
+        font-size: calc(var(--global-font-size) * 0.625);
         text-align: center;
         line-height: 16px;
         transform: translate(50%, -50%);
@@ -344,7 +344,7 @@ defineExpose({currentUnreadNum})
         .session-list-info-name {
           width: calc(100% - 70px);
           line-height: 20px;
-          font-size: 16px;
+          font-size: var(--global-font-size);
           color: #1a1a1a;
           font-weight: 500;
           text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
@@ -353,7 +353,7 @@ defineExpose({currentUnreadNum})
         }
         .session-list-info-time {
           width: 70px;
-          font-size: 11px;
+          font-size: calc(var(--global-font-size) * 0.6875);
           color: #737373;
           text-align: right;
         }
@@ -361,7 +361,7 @@ defineExpose({currentUnreadNum})
       .session-list-msg {
         width: 90%;
         line-height: 16px;
-        font-size: 13px;
+        font-size: calc(var(--global-font-size) * 0.8125);
         color: #737373;
         text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
         white-space: nowrap; /*让文字不换行*/

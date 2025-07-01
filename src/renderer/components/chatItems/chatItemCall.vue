@@ -24,7 +24,7 @@ const props = defineProps({
 
 <style scoped lang="less">
 .content-call {
-  font-size: 14px;
+  font-size: var(--global-font-size);
   color: #1a1a1a;
   line-height: 20px;
 }

@@ -960,8 +960,8 @@ pre {
   overflow: hidden;
   display: inline-block;
   max-width: 100%;
-  line-height: 1.2;
-  font-size: 14px;
+  line-height: 1.4;
+  font-size: var(--global-font-size);
   margin-right: auto;
 }
 .content-quote {
@@ -974,7 +974,7 @@ pre {
   padding: 8px 12px;
   background: #e7e7e7;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: calc(var(--global-font-size) * 0.75);
   color: #737373;
   width: 100%;
   box-sizing: border-box;
@@ -985,7 +985,7 @@ pre {
   display: flex;
   overflow: hidden;
   align-items: center;
-  line-height: 1.5;
+  line-height: 1.4;
   cursor: pointer;
 
   div {
@@ -994,7 +994,7 @@ pre {
 
     pre {
       cursor: pointer;
-      line-height: 1.5;
+      line-height: 1.4;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
@@ -1024,7 +1024,7 @@ pre {
 .qutaQuatText {
   max-width: 400px !important;
   p {
-    line-height: 1.5;
+    line-height: 1.4;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
@@ -1116,7 +1116,7 @@ pre {
 }
 
 .voice-time {
-  font-size: 14px;
+  font-size: var(--global-font-size);
   line-height: 20px;
 }
 // 引用消息的用户昵称

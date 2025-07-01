@@ -104,13 +104,13 @@ const playvoice = () => {
   }
 
   .voice-time {
-    font-size: 14px;
+    font-size: var(--global-font-size);
     line-height: 20px;
     margin-left: 5px;
   }
 }
 .voice-time {
-  font-size: 14px;
+  font-size: var(--global-font-size);
   line-height: 20px;
 }
 </style> 

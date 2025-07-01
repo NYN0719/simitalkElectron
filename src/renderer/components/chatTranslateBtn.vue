@@ -50,7 +50,7 @@ const handleTranslate = async () => {
   text-align: center;
   margin-top: 10px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: calc(var(--global-font-size) * 0.8125);
   .icon-translate {
     display: inline-block;
     width: 16px;

@@ -198,7 +198,7 @@ onUnmounted(() => {
       .file-name {
         width: 100%;
         font-weight: 500;
-        font-size: 15px;
+        font-size: calc(var(--global-font-size) * 0.9375);
         color: #191919;
         margin-bottom: 7px;
         overflow: hidden;
@@ -207,7 +207,7 @@ onUnmounted(() => {
       }
       .file-size {
         font-weight: 500;
-        font-size: 15px;
+        font-size: calc(var(--global-font-size) * 0.9375);
         color: #b2b2b2;
       }
     }
