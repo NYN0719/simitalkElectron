@@ -127,6 +127,10 @@ onMounted(() => {
         chatHistoryList.value = data || [];
     })
 
+    ipcRenderer.on("windowBlur",()=>{
+        clearInput();
+    })
+
     document.addEventListener('click', handleClickOutside);
     //测试
     // ipcRenderer.send("mainSearch", searchText.value);
@@ -186,7 +190,7 @@ function changeCurrentSession(obj){
         thirdID: obj.userId || obj.id,
         chartType: obj.userId ? 0 :1,
         sessionPic: obj.userHeadUrl || obj.groupHeadUrl,
-        sessionName: obj.markName || obj.markName || obj.groupName,
+        sessionName: obj.markName || obj.nickName || obj.groupName,
     });
     clearInput();
 }
@@ -275,7 +279,7 @@ function handleSearchResultsMouseLeave(){
 
         dt {
             color: #1a1a1a;
-            font-size: 13px;
+            font-size: calc(var(--global-font-size) * 0.8125);
             padding: 5px 5px 5px 10px;
             border-bottom: 1px solid #f2f2f2;
         }
@@ -302,7 +306,7 @@ function handleSearchResultsMouseLeave(){
                 text-overflow: ellipsis;
             }
             .includeInfo{
-                color: #737373; font-size: 12px; margin-top: 10px;
+                color: #737373; font-size: calc(var(--global-font-size) * 0.75); margin-top: 10px;
             }
 
             :deep(.blue) {
@@ -311,13 +315,13 @@ function handleSearchResultsMouseLeave(){
         }
         .showMore{
             color: #5B6B92;
-            font-size: 13px;
+            font-size: calc(var(--global-font-size) * 0.8125);
             cursor: pointer;
             padding-left: 10px;
             padding-top: 10px;
         }
 
-        .noResult{color: #737373; font-size: 15px; text-align: center; }
+        .noResult{color: #737373; font-size: calc(var(--global-font-size) * 0.9375); text-align: center; }
     }
 }
 
@@ -325,5 +329,16 @@ function handleSearchResultsMouseLeave(){
     background: #eaeaea !important;
     border-radius: 6px !important;
     outline: none !important;
+}
+:deep(.el-input__inner) {
+    height: 32px;
+    line-height: 32px;
+    padding-top: 0px !important;
+    padding-bottom: 0 !important;
+    font-size: calc(var(--global-font-size) * 0.8125) !important;
+}
+:deep(.el-input__inner::placeholder) {
+    font-size: calc(var(--global-font-size) * 0.8125) !important;
+    line-height: 32px !important;
 }
 </style>

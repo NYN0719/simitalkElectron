@@ -92,7 +92,7 @@ const tostClick = () => {
       min-width: 120px;
       max-width: 160px;
       height: 48px;
-      font-size: 14px;
+      font-size: var(--global-font-size);
       line-height: 24px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -127,7 +127,7 @@ const tostClick = () => {
     }
 
     .article-username {
-      font-size: 14px;
+      font-size: var(--global-font-size);
       color: #191919;
       margin-left: 5px;
     }

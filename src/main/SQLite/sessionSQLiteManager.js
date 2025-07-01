@@ -13,6 +13,7 @@ import { getLastItemGroupChatFromTable } from "./groupChatSQLiteManager";
 import { getSessionContent } from "../utils";
 import { store } from "../ele-store";
 import {getDatabaseConnection} from './SQLiteUtils';
+import sessionManager from "./sessionManager.ts";
 
 export function createTableName() {
   return `sessionList`;
@@ -153,7 +154,7 @@ export async function getSessionAllFromTable() {
           // 更新会话时间
           content[i].sessionTime = data.msgTime
           try {
-            await insertOrReplaceSessionToTable(content[i]);
+            // await insertOrReplaceSessionToTable(content[i]);
           } catch (error) {
             console.error('getSessionAllFromTable insertOrReplaceSessionToTable error', error)
           }
@@ -174,7 +175,7 @@ export async function getSessionAllFromTable() {
           // 更新会话时间
           content[i].sessionTime = data.msgTime
           try {
-            await insertOrReplaceSessionToTable(content[i]);
+            // await insertOrReplaceSessionToTable(content[i]);
           } catch (error) {
             console.error('getSessionAllFromTable error', error)
           }
@@ -204,6 +205,8 @@ export async function getSessionAllFromTable() {
 
     }
   }
+
+  await sessionManager.batchInsertOrUpdateSessions(content);
   return content;
 }
 

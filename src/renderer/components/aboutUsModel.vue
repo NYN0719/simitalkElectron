@@ -12,6 +12,8 @@ import { createMessage } from "@/common/plugins/globalMessage";
 const chatStore = useChatStore();
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+import { useI18n } from 'vue-i18n';
+const { locale } = useI18n();
 const props = defineProps({
   aboutUsModelShow: {
     type: Boolean,
@@ -19,7 +21,15 @@ const props = defineProps({
   },
 });
 const systemInfo = ref({});
-const iconPath = ref(import.meta.env.VITE_APP_TYPE == 'global'?'../assets/images/simitalk.png':'../assets/images/icon.png')
+const fileTypeImages = {
+  0: new URL("@/assets/images/simitalk.png", import.meta.url).href,
+  1: new URL("@/assets/images/icon.png", import.meta.url).href,
+};
+const iconPath = ref(
+  import.meta.env.VITE_APP_TYPE == 'global'
+    ? fileTypeImages[0]
+    : fileTypeImages[1]
+)
 const getObjInfo = async () => {
   try {
     systemInfo.value = await ipcRenderer.invoke("get-system-info");
@@ -37,16 +47,32 @@ const emit = defineEmits(["update:modelValue"]);
 const cancelAddFriend = async () => {
   emit("update:aboutUsModelShow", false);
 };
+
+
 const openUserService = async () => {
-  await window.api.openExternal(
-    "https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_service_agreement.html"
-  );
+  let groupValue = '';
+  if(import.meta.env.VITE_APP_TYPE == 'global'){
+    groupValue = locale.value == 'en-US' ? 'simiworld_user_service_agreement_english' : 'simiworld_user_service_agreement'
+  }else{
+    groupValue = locale.value == 'en-US' ? 'simitalk_user_service_agreement_english' : 'simitalk_user_service_agreement'
+  }
+  const config = await useAsyncData("getConfig",{
+    group:groupValue
+  });
+  await window.api.openExternal(config.content.data);
 };
 
 const openPrivacyPolicy = async () => {
-  await window.api.openExternal(
-    "https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_privacy_policy.html"
-  );
+  let groupValue = '';
+  if(import.meta.env.VITE_APP_TYPE == 'global'){
+    groupValue = locale.value == 'en-US' ? 'simiworld_user_privacy_policy_english' : 'simiworld_user_privacy_policy'
+  }else{
+    groupValue = locale.value == 'en-US' ? 'simitalk_user_privacy_policy_english' : 'simitalk_user_privacy_policy'
+  }
+  const config = await useAsyncData("getConfig",{
+    group:groupValue
+  });
+  await window.api.openExternal(config.content.data);
 };
 const dialogTableVisible = ref(false);
 const systemVersionClcik = () => {
@@ -134,11 +160,15 @@ const submitQuestion = async() => {
     fileUrl: fileUrl.value
   }).then(res=>{
     if(res.resultCode ==200){
-      createMessage('问题反馈成功')
+      createMessage(getI18nPath('questionFeedbackSuccess'))
       dialogQuestionVisible.value = false;
     }else{
-      createMessage('问题反馈失败:'+res?.resultDesc)
+      if(res?.resultCode == 'E001'){
+      createMessage(getI18nPath('questionFeedbackFailed')+getI18nPath('operationTooFrequent'))
+    }else{
+      createMessage(getI18nPath('questionFeedbackFailed'))
     }
+  }
   }).finally(()=>{
     questionFeedbackLoading.value = false;  
   })
@@ -287,20 +317,20 @@ const handleCloseQuestionDialog = () => {
   text-align: center;
   .versionMsg-title {
     font-weight: 600;
-    font-size: 16px;
+    font-size: var(--global-font-size);
     margin-bottom: 4px;
     color: #1a1a1a;
   }
   .versionMsg-version {
     font-weight: 400;
-    font-size: 14px;
+    font-size: calc(var(--global-font-size) * 0.875);
     color: #1a1a1a;
   }
 }
 .reserved {
   margin-top: 20px;
   font-weight: 500;
-  font-size: 12px;
+  font-size: calc(var(--global-font-size) * 0.75);
   color: #b2b2b2;
   text-align: center;
   padding-bottom: 23px;
@@ -377,5 +407,7 @@ const handleCloseQuestionDialog = () => {
   margin: 10px 0;
   line-height: 16px;
 }
-
+:deep(.el-dialog__header){
+  padding-right: 0 !important;
+}
 </style>

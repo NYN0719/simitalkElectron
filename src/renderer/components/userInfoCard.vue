@@ -475,7 +475,7 @@ const handleInputBlur = (event) => {
             padding: 1px 0;
             max-width: 160px;
             font-weight: 600;
-            font-size: 14px;
+            font-size: calc(var(--global-font-size) * 0.875);
             color: #1a1a1a;
             display: flex;
             align-items: center;
@@ -488,7 +488,7 @@ const handleInputBlur = (event) => {
             }
           }
           .userinfo-text {
-            font-size: 10px;
+            font-size: calc(var(--global-font-size) * 0.625);
             color: #7f7f7f;
             margin-top: 4px;
             line-height: 1.5;
@@ -496,20 +496,20 @@ const handleInputBlur = (event) => {
         }
         .userinfo-title {
           min-width: 30px;
-          font-size: 12px;
+          font-size: calc(var(--global-font-size) * 0.75);
           color: #7f7f7f;
           width: 20%;
         }
         .remark-input {
           height: 18px;
-          font-size: 12px;
+          font-size: calc(var(--global-font-size) * 0.75);
           color: #1a1a1a;
           width: 60%;
           height: 60%;
         }
         .userinfo-value {
           width: 65%;
-          font-size: 12px;
+          font-size: calc(var(--global-font-size) * 0.75);
           color: #1a1a1a;
           overflow: hidden; /* 确保超出部分隐藏 */
           white-space: nowrap; /* 确保文本在一行内显示 */
@@ -519,7 +519,7 @@ const handleInputBlur = (event) => {
             display: inline-block;
           }
           .mark {
-            font-size: 12px;
+            font-size: calc(var(--global-font-size) * 0.75);
             color: #bababa;
           }
         }
@@ -547,7 +547,7 @@ const handleInputBlur = (event) => {
           margin-bottom: 7px;
         }
         p {
-          font-size: 10px;
+          font-size: calc(var(--global-font-size) * 0.625);
           color: #5b6b92;
         }
       }
@@ -558,7 +558,7 @@ const handleInputBlur = (event) => {
       background: #f2f2f2;
       border-radius: 20px;
       font-weight: 500;
-      font-size: 16px;
+      font-size: var(--global-font-size);
       color: #3d8af5;
       text-align: center;
       line-height: 40px;
@@ -571,7 +571,7 @@ const handleInputBlur = (event) => {
     margin-bottom: 10px;
   }
   .userinfo-list-bot {
-    font-size: 10px;
+    font-size: calc(var(--global-font-size) * 0.625);
     color: #7f7f7f;
     line-height: 1.5;
     display: flex;

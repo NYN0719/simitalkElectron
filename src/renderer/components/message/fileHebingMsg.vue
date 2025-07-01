@@ -179,7 +179,7 @@ const pauseFileSync = (item) => {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    font-size: 15px;
+    font-size: calc(var(--global-font-size) * 0.9375);
     color: #b2b2b2;
     .fileMsg_left_top {
       overflow: hidden;

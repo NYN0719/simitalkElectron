@@ -16,26 +16,84 @@ function initDB(event, userId) {
   // 获取应用缓存目录
   const userDataPath = app.getPath("userData");
   const dbPath = resolve(userDataPath, `im_${userid}.sqlite`);
+  
+  
   // 连接到数据库，如果不存在将会自动创建
   db = new sqlite3.Database(dbPath, async (err) => {
     if (err) {
       console.error("Failed to create/open database:", err.message);
+      event.sender.send('initDB-complete', { success: false, error: err.message });
     } else {
-      // console.log("Connected to the SQLite database:", dbPath);
-      //创建数据库成功后 创建必要表
-      //会话表
-      createSessionTable();
-      //群成员表
-      await createGroupUserTable();
-      const currentVersion = store.get("appVersion");
-      if(store.get("oneTimeJob") != currentVersion){
-        store.set("oneTimeJob",currentVersion);
-        oneTimeJobs[currentVersion] && oneTimeJobs[currentVersion](db);
+      try {
+        console.time('Database initialization'); 
+        // 创建必要表
+        await createSessionTable();
+        await createGroupUserTable();
+        const initDBAddColumn = store.get("state.initDBAddColumn") || 0;
+        // 如果initDBAddColumn为0，则添加msgRiskInfo  messageTranslateContent  messageTranslateStatus 列
+        if(initDBAddColumn == 0){
+          // 仅仅添加一次
+          // 添加msgRiskInfo  messageTranslateContent  messageTranslateStatus 列
+          await addColumnToAllTable();
+        }
+        store.set("state.initDBAddColumn",1);
+        // 版本检查和一次性任务
+        const currentVersion = store.get("appVersion");
+        if(store.get("oneTimeJob") != currentVersion){
+          store.set("oneTimeJob",currentVersion);
+          oneTimeJobs[currentVersion] && oneTimeJobs[currentVersion](db);
+        }
+
+        console.timeEnd('Database initialization'); 
+        // 发送初始化完成事件
+        event.sender.send('initDB-complete', { success: true });
+      } catch (error) {
+        console.error('Database initialization error:', error);
+        event.sender.send('initDB-complete', { success: false, error: error.message });
       }
     }
   });
 }
 
+
+async function addColumnToAllTable() {
+   // 获取所有聊天相关的表
+   const tables = await new Promise((resolve, reject) => {
+    db.all(
+      `SELECT name FROM sqlite_master 
+       WHERE type='table' AND 
+       (name LIKE 'friend_msg_%' OR name LIKE 'groupChatTable_%')`,
+      (err, rows) => {
+        if (err) reject(err);
+        else resolve(rows.map(row => row.name));
+      }
+    );
+  });
+
+  // 需要添加的列  msgRiskInfo 风险信息 messageTranslateContent 翻译内容 messageTranslateStatus 翻译状态
+  const requiredColumns = [{field: 'msgRiskInfo', type: 'VARCHAR'},{field: 'messageTranslateContent', type: 'VARCHAR'},{field: 'messageTranslateStatus', type: 'INTEGER'}];
+
+  // 使用事务批量处理所有表的列添加
+  await new Promise(async (resolve, reject) => {
+    // db.run('BEGIN TRANSACTION', async err => {
+    //   if (err) {
+    //     reject(err);
+    //     return;
+    //   }
+
+      try {
+        for (const table of tables) {
+          await addColumnsIfNotExist(table, requiredColumns);
+        }
+        resolve()
+        // db.run('COMMIT', resolve);
+      } catch (error) {
+        reject(error)
+        // db.run('ROLLBACK', () => reject(error));
+      }
+    });
+  // });
+}
 export function getDatabaseConnection(){
   return db;
 }
@@ -88,15 +146,10 @@ function createTable(sql) {
  * @param {function} callback 回调方法。
  */
 async function insertDataToTable(tableName, data) {
-  await addColumnsIfNotExist(tableName, [{field: 'msgRiskInfo', type: 'VARCHAR'}])
   return new Promise((resolve, reject) => {
-    // 获取数据对象中的所有键
     const keys = Object.keys(data);
-    // 获取数据对象中的所有值
     const values = Object.values(data);
-    // 构造SQL语句
     const sql = `INSERT INTO ${tableName} (${keys.join(",")}) VALUES (${values.map((v) => "?").join(",")})`;
-    // 执行SQL语句
     db.run(sql, values, function (err) {
       if (err) {
         reject(err)
@@ -361,19 +414,15 @@ async function clearTable(tableName) {
  * @param {Object} data - 要插入或替换的数据对象，其键值对代表表的列和对应的值。
  * @returns {Promise} 返回一个Promise对象，成功时resolve一个包含操作类型和消息的对象，失败时reject一个错误对象。
  */
-function insertOrReplaceToTable(tableName, data) {
+async function insertOrReplaceToTable(tableName, data) {
   return new Promise((resolve, reject) => {
-    // 获取数据对象中的所有键
     const keys = Object.keys(data);
-    // 获取数据对象中的所有值
     const values = Object.values(data);
     const sql = `INSERT OR REPLACE INTO ${tableName} (${keys.join(",")}) VALUES (${values.map((v) => "?").join(",")})`;
     db.run(sql, values, function (err) {
       if (err) {
-        // 如果有错误，打印错误信息
         reject(err);
       } else {
-        // console.log('insertOrReplaceToTable success')
         resolve();
       }
     });
@@ -527,6 +576,23 @@ function getChatInfoTable({pageSize = 20,msgTime = new Date().getTime(),friendID
     })
   })
 }
+// 获取表里最新的消息，不根据传参数msgTime 
+function getChatTableLatest({pageSize = 20,friendID}) {
+  return new Promise((resolve) => {
+    //获取当前时间戳
+    const sql = `SELECT ci.* FROM friend_msg_${friendID} ci ORDER BY ci.msgTime DESC LIMIT ${pageSize} `;
+    db.all(sql, (err, rows) => {
+      if (err) {
+        console.log('SQLiteUtils getChatInfoTable error', err);
+        resolve([]);
+      } else {
+        // 数据进行翻转
+        const newRows = rows.reverse()
+        resolve(newRows);
+      }
+    })
+  })
+}
 
 export function getChatInfoTableAfter({pageSize = 20,msgTime = new Date().getTime(),friendID}){
   return new Promise((resolve) => {
@@ -591,56 +657,55 @@ export function getChatInfoByMsgID({locateMsgId,friendID}){
  */
 function addColumnsIfNotExist(tableName, columns) {
   return new Promise((resolve, reject) => {
-      // 检查列是否存在的 SQL 语句
-      const checkColumnSql = `
-          SELECT sql 
-          FROM sqlite_master 
-          WHERE type='table' AND name='${tableName}'
-      `;
+    // 使用 PRAGMA 命令获取表结构，比查询 sqlite_master 更快
+    const sql = `PRAGMA table_info(${tableName});`;
+    
+    db.all(sql, [], (err, rows) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+      
+      if (!rows || rows.length === 0) {
+        reject(new Error(`Table ${tableName} does not exist.`));
+        return;
+      }
 
-      // 执行检查列是否存在的查询
-      db.get(checkColumnSql, (err, row) => {
-          if (err) {
-              reject(err);
-              return;
-          }
-          if (!row) {
-              reject(new Error(`Table ${tableName} does not exist.`));
-              return;
-          }
-          const tableSql = row.sql;
+      // 获取现有列名集合
+      const existingColumns = new Set(rows.map(row => row.name));
+      
+      // 过滤出需要添加的列
+      const columnsToAdd = columns.filter(col => !existingColumns.has(col.field));
+      
+      if (columnsToAdd.length === 0) {
+        resolve();
+        return;
+      }
 
-          // 循环处理每个要添加的列
-          let promises = columns.map((column) => {
-              return new Promise((innerResolve, innerReject) => {
-                  const { field, type } = column;
-                  if (!tableSql.includes(field)) {
-                      // 列不存在，添加列
-                      const addColumnSql = `ALTER TABLE ${tableName} ADD COLUMN ${field} ${type}`;
-                      db.run(addColumnSql, (err) => {
-                          if (err) {
-                              innerReject(err);
-                          } else {
-                              console.log(`Column ${field} added successfully.`);
-                              innerResolve();
-                          }
-                      });
-                  } else {
-                      // console.log(`Column ${field} already exists.`);
-                      innerResolve();
-                  }
-              });
+      // 为每个需要添加的列执行单独的 ALTER TABLE 语句
+      const addColumnPromises = columnsToAdd.map(col => {
+        return new Promise((resolveCol, rejectCol) => {
+          const alterSql = `ALTER TABLE ${tableName} ADD COLUMN ${col.field} ${col.type}`;
+          
+          db.run(alterSql, function(err) {
+            if (err) {
+              rejectCol(err);
+            } else {
+              console.log(`Added column ${col.field} to ${tableName}`);
+              resolveCol();
+            }
           });
-
-          // 等待所有列添加操作完成
-          Promise.all(promises)
-            .then(() => {
-                  resolve();
-              })
-            .catch((error) => {
-                  reject(error);
-              });
+        });
       });
+
+      // 等待所有列添加完成
+      Promise.all(addColumnPromises)
+        .then(() => {
+          console.log(`Successfully added ${columnsToAdd.length} columns to ${tableName}`);
+          resolve();
+        })
+        .catch(reject);
+    });
   });
 }
 
@@ -663,7 +728,21 @@ export function addTableColumn(tableName,columnNme,columnType = "TEXT"){
     });
   });
 }
-
+/**
+ * 更新数据表中所有数据指定字段值
+ * @param {string} tableName 表名
+ * @param {string} columnName 字段名
+ * @param {string} columnValue 字段值
+ * @returns {Promise} 返回一个Promise对象，成功时resolve一个包含操作类型和消息的对象，失败时reject一个错误对象。
+ */
+function updateTableAllColumnValue(tableName,columnName,columnValue){
+  return new Promise((resolve, reject) => {
+    db.run(`UPDATE ${tableName} SET ${columnName} = ?`, [columnValue], (err) => {
+      if (err) reject(err);
+      resolve();
+    });
+  });
+}
 export {
   initDB,
   closeDB,
@@ -684,5 +763,7 @@ export {
   getGroupInfoTable,
   getChatInfoTable,
   getGroupInfoByClientMsgID,
-  addColumnsIfNotExist
+  addColumnsIfNotExist,
+  updateTableAllColumnValue,
+  getChatTableLatest
 };

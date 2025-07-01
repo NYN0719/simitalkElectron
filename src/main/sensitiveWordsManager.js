@@ -17,15 +17,10 @@ const defaultMsgRiskInfo = JSON.stringify({
   warningText: "",
   matches: [],
 });
-const languageMap = {
-  "zh-CN": "zh_CN",
-  "en-US": "en_US",
-  "zh-TW": "zh_TW",
-}
 
 const getLanguage = (data) => {
   const language = store.get("state.language");
-  const target = languageMap[language] ?? "zh_CN";
+  const target = language ?? "zh_CN";
   return data?.[target] ?? "";
 }
 // earlywarningKeyword 转换为 msgRiskInfo
@@ -168,20 +163,26 @@ class SensitiveWordsManager {
    * 2. 从接口获取敏感词列表
    * 3. 将敏感词插入数据库
    */
+  async initLocalWordsToTrie(){
+    const dbSensitiveWords = await this.getSensitiveWordsFromDB();
+    this.sensitiveWords = dbSensitiveWords;
+    this.loadWordsToTrie(this.sensitiveWords);
+  }
   async initialize() {
     try {
       this.initialized = false;
       // 重置 Trie 树
       this.blurTrie = this.createTrie();
       this.preciseTrie = this.createTrie();
+
+      await this.initLocalWordsToTrie();
       try {
          // 从接口获取敏感词
         const sensitiveWords = await this.pullSensitiveWords();
         this.sensitiveWords = sensitiveWords
       } catch (error) {
         // 请求失败从数据库获取敏感词
-        const dbSensitiveWords = await this.getSensitiveWordsFromDB();
-        this.sensitiveWords = dbSensitiveWords;
+        console.error("获取敏感词失败:", error);
       } 
       // 加载敏感词到 Trie 树
       this.loadWordsToTrie(this.sensitiveWords);
@@ -390,7 +391,6 @@ class SensitiveWordsManager {
         // 没有政治敏感词，则根据敏感词类型id，获取敏感词配置
         warningText = getLanguage(warningWordConfig[match.typeId]);
       }
-
       if (chartType == "user") {
         // 用户私聊，发送人是白名单用户，只进行政治敏感词检查
         if (isMsgSenderInWhiteList && !isPolitical) {

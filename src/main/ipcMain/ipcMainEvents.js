@@ -28,6 +28,9 @@ import sensitiveWordsManager from '../sensitiveWordsManager'
 import {changeSessionStatus} from '../utils/session'
 import mainSearch, {searchChatDetails, searchChatHistory} from "../mainSearch/mainSearch";
 import { execSync } from 'child_process'
+import { downloadVideoImage } from '../handleMessage/videoMessage'
+import { aesEncrypt, aesDecrypt } from '../utils'
+import statistics from "../statistics";
 
 
 function notifyRenderer(methodName, data) {
@@ -180,6 +183,17 @@ ipcMain.handle('save-image-by-base64', async (event, base64) => {
   const reData = await saveImageByBase64(base64)
   console.log(reData)
   return reData
+});
+
+// 下载视频缩略图
+ipcMain.handle('download-video-image', async (event, msgItem) => {
+  try {
+    const result = await downloadVideoImage(msgItem, msgItem);
+    return result;
+  } catch (error) {
+    console.error('下载视频缩略图失败:', error);
+    return { success: false, error: error.message };
+  }
 });
 
 // 监听来自渲染进程的 'open-external' 事件
@@ -337,6 +351,25 @@ ipcMain.on("searchChatDetails",(e,text,source)=>searchChatDetails(text,source));
 
 ipcMain.on('setUnreadNum', (e,total) => {
   updateUnreadCount(total)
+})
+ipcMain.handle('aes-encrypt', (event,data) => {
+  const {msgId, pass} = data
+  return aesEncrypt(msgId, pass)
+})
+ipcMain.handle('aes-decrypt', (event,data) => {
+  const {msgId, pass} = data
+  return aesDecrypt(msgId, pass)
+})
+
+ipcMain.on("_stat",(e,data)=>{
+  if(import.meta.env.VITE_VERSION ==='global'){
+    return;
+  }
+  if(!statistics[data.method]){
+    console.log("_stat method not exist",method);
+    return;
+  }
+  statistics[data.method](data.data)
 })
 
 

@@ -74,13 +74,13 @@ const props = defineProps({
 
       .card-details {
         .card-name {
-          font-size: 14px;
+          font-size: var(--global-font-size);
           color: #333;
           margin-bottom: 4px;
         }
 
         .card-id {
-          font-size: 12px;
+          font-size: calc(var(--global-font-size) * 0.75);
           color: #999;
         }
       }

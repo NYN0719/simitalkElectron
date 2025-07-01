@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch,onMounted } from "vue";
 import { useAsyncData } from "@/api";
 import { getUserInfo, getState, setState } from "@/store";
 import { Search } from "@element-plus/icons-vue";
@@ -24,6 +24,7 @@ import SaveFileDialog from "@/components/SaveFileDialog.vue";
 const { ipcRenderer } = window.electron;
 import { setOrUpdateGroupUserAll } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import eventBus from "../hook/eventBus.js";
+import { createMessage } from "@/common/plugins/globalMessage";
 import {
   updateSessionobj,
   deleteSessionHistory,
@@ -33,7 +34,7 @@ import {
 } from "@/common/utils/ipcRendererEvents.js";
 import useBlack from "@/hook/useBlack";
 import { useOnline } from "@/store/store";
-import { onMounted } from "vue";
+import useTranslate from "@/hook/useTranslate";
 const useOnlineStore = useOnline();
 const online = useOnlineStore.getterIsOnline
 const chatStore = useChatStore();
@@ -153,6 +154,10 @@ const sessionGG = async (nowSession) => {
           // groupDetail.value.groupType = true;
           // 获取群公告列表
           groupDetail.value = groupInfo.content.groupInfo;
+          // 设置群组自动翻译开关
+          const { setSessionAutoTranslate } = useTranslate();
+          setSessionAutoTranslate(nowSession.thirdID,groupInfo.content.groupInfo.autoTranslate)
+          chatStore.setChatAutoTranslate(groupInfo.content.groupInfo.autoTranslate)
           groupDetail.value.groupType = true;
           useAsyncData("getGroupNotice", reData)
             .then((getGroupNotice) => {
@@ -418,7 +423,7 @@ function clearMsg() {
     updateSessionobj(nowSession.value);
     ElMessage({
       type: "success",
-      message: getI18nPath('clearMsgSuccess'),
+      message: getI18nPath('cleanSuccess'),
     });
   });
 }
@@ -426,9 +431,9 @@ function clearMsg() {
 const exitChat = async () => {
   moredrawer.value = false;
   const userInfo = await getUserInfo();
-  const msg = ref(getI18nPath('exitGroupTips'));
+  const msg = ref(getI18nPath('exitGroup'));
   if (moredrawerObj.value.isGroupMaster) {
-    msg.value = getI18nPath('disbandGroupTips');
+    msg.value = getI18nPath('dismissGroup');
   }
   ElMessageBox.confirm(msg.value, {
     confirmButtonText: getI18nPath('confirm'),
@@ -446,7 +451,7 @@ const exitChat = async () => {
     }
     ElMessage({
       type: "success",
-      message: getI18nPath('operateSuccess'),
+      message: getI18nPath('success'),
     });
     getFriendListAndGroupList();
     sessionGG(nowSession.value);
@@ -700,13 +705,13 @@ const handleDrop = async (e) => {
     // 处理文件拖拽
     const files = Array.from(e.dataTransfer.files);
     if (files.length > 9) {
-      ElMessage.error(getI18nPath('maxFileLimit'));
+      ElMessage.error(getI18nPath('sendFileNumberTips'));
       return;
     }
     // 全量文件大小校验
     const hasOversizeFile = files.some(file => file.size > 2000 * 1024 * 1024);
     if (hasOversizeFile) {
-      ElMessage.error(getI18nPath('fileSizeLimit'));
+      ElMessage.error(getI18nPath('sendFileSizeTips'));
       return;
     }
     // 处理文件上传
@@ -727,6 +732,7 @@ const handleDrop = async (e) => {
 };
 const clearUnderNum = () => {
   const newSession = JSON.parse(JSON.stringify(nowSession.value))
+  if(newSession.unreadNum == 0) return
   newSession.unreadNum = 0
   // 清除未读数
   //  nowSession.value.unreadNum = 0;
@@ -790,6 +796,10 @@ const selectedMessages = computed(()=>{
 
 
 const handleUserHeadClick = (event,user)=>{
+  if(user.notActive == 1){
+    createMessage(getI18nPath('notReg'))
+    return;
+  }
     showCard(event, user.userId);
     api.downloadAvatar(`user-${user.userId}`,user.userHeadUrl);
 }
@@ -826,6 +836,11 @@ const handleSidebarMouseEnter = () => {
 onMounted(async ()=>{
   chatStore.userInfo = await getUserInfo();
 })
+const noChatBg = computed(() =>
+  import.meta.env.VITE_APP_TYPE === 'global'
+    ? new URL('../assets/images/simiTalkEmpty.png', import.meta.url).href
+    : new URL('../assets/images/logo2.png', import.meta.url).href
+);
 
 </script>
 <template>
@@ -834,7 +849,7 @@ onMounted(async ()=>{
       <div :style="{padding: `${15}px`,width:'100%',boxSizing:'border-box',position:'sticky',top:'0',background:'#fff',zIndex:'1'}">
         <searchComponent @closeSearch="handleSidebarMouseEnter" />
       </div>
-      <sessionList @getUserOrGroupInfo = "getUserOrGroupInfo" @getList="sessionGG(nowSession)" ref="sessionListRef"/>
+      <sessionList @getUserOrGroupInfo = "getUserOrGroupInfo" @getList="sessionGG(nowSession)" ref="sessionListRef" :groupDetail="groupDetail" />
     </div>
     <div
       class="drag-bar"
@@ -849,7 +864,7 @@ onMounted(async ()=>{
       @mouseenter="handleSidebarMouseEnter"
       @focus="handleSidebarMouseEnter"
     >
-      <div class="nochat" v-if="!nowSession.ID"></div>
+      <div class="nochat" v-if="!nowSession.ID" :style="{ background: `url(${noChatBg}) no-repeat`, backgroundSize: '100%' }"></div>
       <div class="main-box" v-else>
         <div class="main-box-top">
           <div
@@ -931,7 +946,7 @@ onMounted(async ()=>{
           <chat-list></chat-list>
         </div>
         <editor
-          v-if="!chatStore.multiSelect"
+          v-show="!chatStore.multiSelect"
           @dragover.prevent
           @drop.prevent="handleDrop"
           :groupDetail="groupDetail"
@@ -966,6 +981,7 @@ onMounted(async ()=>{
               :key="index"
               @click.stop="handleUserHeadClick($event,item)"
             >
+             <div class="userHead">
               <CommonAvatarImage
                 class="header"
                 :style="{
@@ -978,7 +994,12 @@ onMounted(async ()=>{
                 :url="item.userHeadUrl"
                 :name="`user-${item.userId}`"
               />
+              <div class="notActive" v-if="item.notActive == 1">
+                {{ getI18nPath('notReg') }}
+              </div>
+             </div>
               <span> {{ item.userMarkName || item.userNick }}</span>
+              
             </li>
             <!-- isGroupMaster是否群主 -->
             <!-- groupUserReport 是否需要审核 -->
@@ -1006,7 +1027,7 @@ onMounted(async ()=>{
                 alt=""
                 style="border: none; width: 37px; height: 37px"
               />
-              <span>删除</span>
+              <span>{{ getI18nPath('deletePeople') }}</span>
             </li>
             <!-- 如果是展开并且是群聊并且长度小于19并且没有在搜索的时候 -->
             <div
@@ -1249,7 +1270,6 @@ onMounted(async ()=>{
     .nochat {
       width: 128px;
       height: 128px;
-      background: url(../assets/images/logo2.png) no-repeat;
       background-size: 100%;
     }
 
@@ -1280,7 +1300,7 @@ onMounted(async ()=>{
         .main-box-top-title {
           line-height: 22px;
           font-weight: 500;
-          font-size: 18px;
+          font-size: calc(var(--global-font-size) * 1.125);
           color: #1a1a1a;
           max-width: 300px;
           text-overflow: ellipsis;
@@ -1293,7 +1313,7 @@ onMounted(async ()=>{
 
         .main-box-top-count {
           font-weight: 500;
-          font-size: 17px;
+          font-size: calc(var(--global-font-size) * 1.0625);
 
           color: #1a1a1a;
         }
@@ -1327,6 +1347,7 @@ onMounted(async ()=>{
       background: #fff;
       position: sticky;
       top: 0;
+      z-index: 9999;
     }
     .moredrawer-top {
       padding: 0px 18px 20px;
@@ -1340,6 +1361,7 @@ onMounted(async ()=>{
         /* justify-content: space-between; */
         align-items: center;
         flex-wrap: wrap;
+       
 
         li {
           display: flex;
@@ -1348,6 +1370,7 @@ onMounted(async ()=>{
           justify-content: center;
           width: 25%;
           margin-bottom: 17px;
+          position: relative;
 
           img {
             width: 33px;
@@ -1362,7 +1385,7 @@ onMounted(async ()=>{
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            font-size: 14px;
+            font-size: calc(var(--global-font-size) * 0.875);
             color: #7f7f7f;
             margin-top: 8px;
             padding-bottom: 2px;
@@ -1397,10 +1420,10 @@ onMounted(async ()=>{
             align-items: flex-start;
             padding: 0;
             flex-grow: 0;
-            flex-shrink: 0;
+            // flex-shrink: 0;
             .top-box-title {
               font-weight: 600;
-              font-size: 14px;
+              font-size: calc(var(--global-font-size) * 0.875);
               color: #191919;
             }
             .seesionName {
@@ -1410,7 +1433,7 @@ onMounted(async ()=>{
               overflow: hidden;
               /* 超出部分隐藏 */
               text-overflow: ellipsis;
-              font-size: 14px;
+              font-size: calc(var(--global-font-size) * 0.875);
               color: #7f7f7f;
               text-align: right;
               flex: 1;
@@ -1418,7 +1441,7 @@ onMounted(async ()=>{
             .top-box-content {
               width: 250px; /* 或其他合适的宽度 */
               font-weight: 400;
-              font-size: 14px;
+              font-size: calc(var(--global-font-size) * 0.875);
               color: #7f7f7f;
               margin-top: 9px;
               white-space: nowrap;
@@ -1444,7 +1467,7 @@ onMounted(async ()=>{
 
     .moredrawer-btn {
       width: 100%;
-      font-size: 14px;
+      font-size: calc(var(--global-font-size) * 0.875);
       color: #e55e58;
       text-align: center;
       line-height: 56px;
@@ -1455,7 +1478,7 @@ onMounted(async ()=>{
   .viewMore {
     width: 100%;
     font-weight: 400;
-    font-size: 14px;
+    font-size: calc(var(--global-font-size) * 0.875);
     color: #7f7f7f;
     padding-bottom: 10px;
     display: flex;
@@ -1469,7 +1492,7 @@ onMounted(async ()=>{
   align-items: center;
   span {
     font-weight: 500;
-    font-size: 18px;
+    font-size: calc(var(--global-font-size) * 1.125);
     color: #1a1a1a;
   }
 }
@@ -1486,7 +1509,7 @@ onMounted(async ()=>{
     background: #dadada;
     align-items: center;
     font-weight: 400;
-    font-size: 13px;
+    font-size: calc(var(--global-font-size) * 0.8125);
     color: #9e9e9e;
 
     .noticeMsg {
@@ -1536,7 +1559,7 @@ onMounted(async ()=>{
     margin-right: 10px;
   }
   .groupNameMsg {
-    font-size: 14px;
+    font-size: calc(var(--global-font-size) * 0.875);
     color: #7f7f7f;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1552,10 +1575,41 @@ onMounted(async ()=>{
   padding: 10px 0;
   width: 100%;
   text-align: center;
-  font-size: 14px;
+  font-size: calc(var(--global-font-size) * 0.875);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.remark-input{
+  // flex-shrink: 0;
+}
+.userHead{
+  position: relative;
+}
+.notActive{
+  width: 100%;
+  // width: 38px;
+  color: #fff;
+  font-size: calc(var(--global-font-size) * 0.5625);
+  position: absolute;
+  bottom: 0;
+  text-align: center;
+  left: 0;
+  background: #000;
+  padding: 2px 0;
+  opacity: 0.7;
+  border-radius: 0px 0px 10px 10px;
+}
+:deep(.el-input__inner) {
+    height: 32px;
+    line-height: 32px;
+    padding-top: 3px;
+    padding-bottom: 0 !important;
+    font-size: calc(var(--global-font-size) * 0.8125);
+}
+:deep(.el-input__inner::placeholder) {
+    font-size: calc(var(--global-font-size) * 0.8125);
+    line-height: 32px !important;
 }
 </style>
 <style>

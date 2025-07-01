@@ -401,7 +401,7 @@ ipcRenderer.on("download-canceled", () => {
   .error-message {
     color: #f56c6c;
     margin-top: 10px;
-    font-size: 14px;
+    font-size: var(--global-font-size);
   }
 
   .dialog-footer {
@@ -417,7 +417,7 @@ ipcRenderer.on("download-canceled", () => {
     margin-top: 8px;
     text-align: center;
     color: #606266;
-    font-size: 14px;
+    font-size: var(--global-font-size);
   }
 }
 pre {

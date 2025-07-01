@@ -47,7 +47,7 @@
             <el-input
               v-model="userInfo.userNick"
               style="width: 240px"
-              placeholder="请输入"
+              :placeholder="getI18nPath('input')"
               ref="userNickInput"
             />
           </div>
@@ -263,10 +263,10 @@ function beforeUpload(file) {
   const isLt3M = file.size / 1024 / 1024 < 3; // 检查文件大小
 
   if (!isImage) {
-    ElMessage.error("上传文件必须是图片格式!");
+    ElMessage.error(getI18nPath('uploadImageFormat'));
   }
   if (!isLt3M) {
-    ElMessage.error("上传图片大小不能超过 3MB!");
+    ElMessage.error(getI18nPath('uploadImageSize'));
   }
   return isImage && isLt3M; // 返回 true 允许上传，返回 false 阻止上传
 }
@@ -322,7 +322,7 @@ const lostBulr = async (num) => {
       const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
       if (userInfo.value.email) {
         if (!emailPattern.test(userInfo.value.email)) {
-          ElMessage.error("请输入正确的邮箱格式");
+          ElMessage.error(getI18nPath('emailTips'));
           userInfo.value.email = "";
           emailFocus.value = false;
         }
@@ -356,7 +356,7 @@ const copyTost = (val) => {
   navigator.clipboard.writeText(val).then(() => {
     ElMessage({
       type: "success",
-      message: "复制成功",
+      message: getI18nPath('copySuccess'),
     });
   });
 };
@@ -365,21 +365,21 @@ const submit = async () => {
   if (!userInfo.value.userHeadUrl || imgList.value?.length == 0) {
     ElMessage({
       type: "error",
-      message: "请上传头像",
+      message:  getI18nPath('uploadAvatarTips'),
     });
     return;
   }
   if (!userInfo.value.userNick) {
     ElMessage({
       type: "error",
-      message: "请填写名称",
+      message: getI18nPath('plsInputName'),
     });
     return;
   }
   const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   if (userInfo.value.email) {
     if (!emailPattern.test(userInfo.value.email)) {
-      ElMessage.error("请输入正确的邮箱格式");
+      ElMessage.error(getI18nPath('emailTips'));
       userInfo.value.email = "";
       return
     }
@@ -410,7 +410,7 @@ const submit = async () => {
       setState(newGlobal, "state");
       ElMessage({
         type: "success",
-        message: "修改成功",
+        message: getI18nPath('editSuccess'),
       });
       emit("getInfo");
       // cancelAddFriend();
@@ -491,12 +491,12 @@ onMounted(async() => {
 .relatedAccounts {
   margin-bottom: 30px;
   font-weight: 500;
-  font-size: 16px;
+  font-size: var(--global-font-size);
   color: #a4a3a3;
 }
 .noAdd {
   font-weight: 400;
-  font-size: 14px;
+  font-size: calc(var(--global-font-size) * 0.875);
   color: #a4a3a3;
 }
 .dialog-footer {
@@ -509,13 +509,13 @@ onMounted(async() => {
 }
 .add-friend-dialog-header {
   span {
-    font-size: 15px;
+    font-size: calc(var(--global-font-size) * 0.9375);
     color: #181818;
   }
   div {
     float: right;
     font-weight: 400;
-    font-size: 14px;
+    font-size: calc(var(--global-font-size) * 0.875);
     color: #181818;
   }
 }

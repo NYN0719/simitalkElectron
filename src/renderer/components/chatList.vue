@@ -18,7 +18,6 @@
           :lastItemTime="getLastItemTime(index)"
           @media-loaded="handleMediaLoaded"
         />
-
         <SensitiveWordsCheck :msg="itemData" />
       </template>
     </VirtList>
@@ -161,11 +160,12 @@ const handleScroll = (event) => {
 
 onMounted(() => {
   eventBus.on("scrollToBottom", scrollToBottom);
-  
+ 
   // 初始化时滚动到底部
   nextTick(() => {
     scrollToBottom(true);
   });
+  
 });
 
 onBeforeUnmount(() => {

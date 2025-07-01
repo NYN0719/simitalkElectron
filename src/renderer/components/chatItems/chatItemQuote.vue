@@ -167,16 +167,16 @@
           <div v-if="chatItem.qutamsg !== getI18nPath('disappearMsg')">
             <el-image
               ref="imageRef"
-              v-if="JSON.parse(chatItem.qutamsg).localUrl"
-              :src="`file://${JSON.parse(chatItem.qutamsg).localUrl}`"
+              v-if="parsedQutamsg?.localUrl"
+              :src="`file://${parsedQutamsg?.localUrl}`"
               :preview-src-list="[
-                `file://${JSON.parse(chatItem.qutamsg).localUrl}`,
+                `file://${parsedQutamsg?.localUrl}`,
               ]"
               :hide-on-click-modal="true"
               fit="cover"
               class="content-img"
               style="width: 50px; height: 50px"
-              @error="handleImageErrorQute(JSON.parse(chatItem.qutamsg))"
+              @error="handleImageErrorQute(parsedQutamsg)"
               lazy
               :preview-teleported="true"
               @contextmenu.prevent
@@ -295,7 +295,7 @@
               alt=""
             />
             <p class="voice-time" style="float: right">
-              {{ JSON.parse(chatItem.qutamsg).voiceTime + "″" }}
+              {{ parsedQutamsg?.voiceTime ? parsedQutamsg.voiceTime + "″" : "" }}
             </p>
           </div>
           <div v-else>
@@ -548,6 +548,18 @@ const parsedData = computed(() => {
   }
 });
 
+// 安全地解析qutamsg，避免撤回消息的JSON解析错误
+const parsedQutamsg = computed(() => {
+  if (props.chatItem.qutamsg === getI18nPath('disappearMsg')) {
+    return null;
+  }
+  try {
+    return JSON.parse(props.chatItem.qutamsg);
+  } catch (e) {
+    return null;
+  }
+});
+
 const formattedQuoteText = computed(() => {
   if (!parsedData.value?.text) {
     return "";
@@ -648,8 +660,8 @@ const prviewChat = (chatItem) => {
     const obj = {
       clientMsgID: chatItem.clientMsgID,
       msgType: 1,
-      localUrl: JSON.parse(chatItem.qutamsg).localUrl,
-      thumbWidth: JSON.parse(chatItem.qutamsg).thumbWidth,
+      localUrl: parsedQutamsg.value?.localUrl,
+      thumbWidth: parsedQutamsg.value?.thumbWidth,
     };
     return chatStore.setPrivewChat(obj);
   } else if (chatItem.msgType == 25 && chatItem.quotedMsgInfo.msgType == 13) {
@@ -948,8 +960,8 @@ pre {
   overflow: hidden;
   display: inline-block;
   max-width: 100%;
-  line-height: 1.2;
-  font-size: 14px;
+  line-height: 1.4;
+  font-size: var(--global-font-size);
   margin-right: auto;
 }
 .content-quote {
@@ -962,7 +974,7 @@ pre {
   padding: 8px 12px;
   background: #e7e7e7;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: calc(var(--global-font-size) * 0.75);
   color: #737373;
   width: 100%;
   box-sizing: border-box;
@@ -973,7 +985,7 @@ pre {
   display: flex;
   overflow: hidden;
   align-items: center;
-  line-height: 1.5;
+  line-height: 1.4;
   cursor: pointer;
 
   div {
@@ -982,7 +994,7 @@ pre {
 
     pre {
       cursor: pointer;
-      line-height: 1.5;
+      line-height: 1.4;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
@@ -1012,7 +1024,7 @@ pre {
 .qutaQuatText {
   max-width: 400px !important;
   p {
-    line-height: 1.5;
+    line-height: 1.4;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
@@ -1104,7 +1116,7 @@ pre {
 }
 
 .voice-time {
-  font-size: 14px;
+  font-size: var(--global-font-size);
   line-height: 20px;
 }
 // 引用消息的用户昵称
@@ -1117,6 +1129,8 @@ pre {
   max-width: 200px;
   max-height: 600px;
   overflow: auto;
+  font-size: calc(var(--global-font-size) * 0.8125);
+  line-height: 1.4;
 }
 </style>
 
@@ -1127,9 +1141,11 @@ pre {
   -webkit-user-select: text !important;
   -moz-user-select: text !important;
   -ms-user-select: text !important;
-  background: #e7e7e7 !important;
-  margin-right: 5px;
-  margin-left: 5px;
+  background: #fff !important;
+  margin-right: 10px;
+  margin-left: 10px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
 }
 
 .el-popper.is-light .el-popper__content {
@@ -1167,7 +1183,7 @@ pre {
 }
 
 .el-popper__arrow::before {
-  background: #e7e7e7 !important;
+  background: #fff !important;
 }
 
 /* 添加样式来阻止预览图片的右键菜单 */

@@ -391,6 +391,11 @@ export function delay(time){
     }, time);
   })
 }
+
+export function isEmptyObj(obj){
+  if(!obj) return true;
+  return Object.getOwnPropertyNames(obj).length === 0
+}
 export {
   generateSignature,
   debounce,

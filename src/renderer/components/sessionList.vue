@@ -16,6 +16,16 @@ import {getHistoryChat} from "@/common/utils/ipcRender/ipcRenderChat";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { getAllUtilsTransData } from "@/common/utils/translate";
+import useTranslate from "@/hook/useTranslate";
+
+const props = defineProps({
+  groupDetail: {
+    type: Object,
+  }
+});
+
+
+
 const allUtilsTransData = ref(getAllUtilsTransData())
 const { ipcRenderer } = window.electron;
 const chatStore = useChatStore();
@@ -32,7 +42,25 @@ const sessionCallIds = computed(() => {
   return ref(chatStore.sessionCallIds).value;
 });
 const sessionList = computed(() => {
-  return ref(chatStore.sessionList).value;
+  // return ref(chatStore.sessionList).value
+  const list = JSON.parse(JSON.stringify(chatStore.sessionList));
+  const draftList = chatStore.draftList;
+  draftList.forEach(item=>{
+    const a = list.find(l=> l.thirdID === item.thirdID && l.thirdType === item.thirdType);
+    if(a){
+      a.draft = item;
+    }else{
+      chatStore.delSessionDraft({thirdID:item.thirdID,thirdType: item.thirdType})
+    }
+
+  })
+
+  list.sort((a,b)=>{
+    const a1 = draftList.find(d=> d.thirdID === a.thirdID && d.thirdType === a.thirdType)
+    const b1 = draftList.find(d=> d.thirdID === b.thirdID && d.thirdType === b.thirdType)
+    return (b1?b1.time : b.sessionTime) - (a1?a1.time:a.sessionTime)
+  })
+  return ref(list).value;
 });
 watch(
   () => sessionList.value.length,
@@ -42,17 +70,32 @@ watch(
   }
 );
 
+watch(props.groupDetail,()=>{
+  if(!props.groupDetail?.groupType){
+    chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType: nowSession.value.thirdType})
+  }
+})
+
 const emit = defineEmits(["getList","getUserOrGroupInfo"]);
 const lastSelectedTime = ref(0);
 const selectedThirdID = ref(null); // 新增状态标志
 // 设置会话列表用户最后读取时间
-const setSssionListUserReadTime = async (items) => {
+const setSssionListUserReadTimeAndTranslateAuto = async (items) => {
   const now = Date.now();
-  const sessionListMap = await getState('sessionListMap') ??{}
-  sessionListMap[items.thirdID]=JSON.parse(JSON.stringify(items))
-  sessionListMap[items.thirdID].userLastReadTime = now
-  // console.log('------------设置会话列表用户最后读取时间:', now, new Date(now).toLocaleString())
-  setState(sessionListMap,"sessionListMap")
+  const sessionListMap = await getState('sessionListMap') ?? {}
+  if(sessionListMap[items.thirdID]){
+    sessionListMap[items.thirdID] = {
+      ...sessionListMap[items.thirdID],
+      ...items,
+      userLastReadTime: now
+    }
+  }else{
+    sessionListMap[items.thirdID]=JSON.parse(JSON.stringify(items))
+    sessionListMap[items.thirdID].userLastReadTime = now
+    // 默认关闭自动翻译，群组调用接口，会更新自动翻译开关
+    sessionListMap[items.thirdID].autoTranslate = false
+  }
+  await setState(sessionListMap,"sessionListMap")
 }
 const currentUnreadNum = ref(0)
 const selectSession = async (items,type) => {
@@ -60,8 +103,12 @@ const selectSession = async (items,type) => {
 
   const now = Date.now();
   // 更新用户最后读取时间
-  setSssionListUserReadTime(items)
+  await setSssionListUserReadTimeAndTranslateAuto(items)
   if (now - lastSelectedTime.value <= 300) return; // 防抖
+  // 设置会话自动翻译开关
+  const { getSessionAutoTranslate } = useTranslate();
+  const value = await getSessionAutoTranslate(items.thirdID);
+  chatStore.setChatAutoTranslate(value)
   if(items.isTop){
       if(items.unreadNum>0) currSessionPos.value = "topUnreadList";
       if(items.unreadNum==0) currSessionPos.value = "topCanFoldList";
@@ -71,16 +118,18 @@ const selectSession = async (items,type) => {
   chatStore.setQuoteContent({});
   if (chatStore.lastSelectedThirdID === items.thirdID) {
     items.unreadNum = 0;
-    updateSessionobj(items);
+    const copyItems = {...items};
+    delete copyItems.draft;
+    updateSessionobj(copyItems);
     // 同一会话只清除未读消息
     chatStore.clearsessionCallIds(items.thirdID);
     return;
   }
+  _stat.push("changeSession",`${items.thirdType==1?'group':'friend'}_${items.thirdID}`);
   // 更新会话状态
   chatStore.setNowSession(items);
   lastSelectedTime.value = now;
   chatStore.setLastSelectedThirdID(items.thirdID);
-
   chatStore.setMultiSelect(false);
   // 处理群组信息
   if (items.thirdType === 1) {
@@ -108,9 +157,11 @@ const selectSession = async (items,type) => {
   } catch (err) {
     console.error("获取消息列表失败:", err);
   } finally {
-    setSssionListUserReadTime(items)
+    setSssionListUserReadTimeAndTranslateAuto(items)
     items.unreadNum = 0
-    updateSessionobj(items);
+    const copyItems = {...items};
+    delete copyItems.draft;
+    updateSessionobj(copyItems);
     // console.log('------------更新未读状态:', new Date().getTime(), new Date().toLocaleString())
     emit('getUserOrGroupInfo')
   }
@@ -309,7 +360,7 @@ defineExpose({currentUnreadNum})
         border-radius: 50%;
         background-color: #ff0000;
         color: #fff;
-        font-size: 10px;
+        font-size: calc(var(--global-font-size) * 0.625);
         text-align: center;
         line-height: 16px;
         transform: translate(50%, -50%);
@@ -330,7 +381,7 @@ defineExpose({currentUnreadNum})
         .session-list-info-name {
           width: calc(100% - 70px);
           line-height: 20px;
-          font-size: 16px;
+          font-size: var(--global-font-size);
           color: #1a1a1a;
           font-weight: 500;
           text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
@@ -339,7 +390,7 @@ defineExpose({currentUnreadNum})
         }
         .session-list-info-time {
           width: 70px;
-          font-size: 11px;
+          font-size: calc(var(--global-font-size) * 0.6875);
           color: #737373;
           text-align: right;
         }
@@ -347,7 +398,7 @@ defineExpose({currentUnreadNum})
       .session-list-msg {
         width: 90%;
         line-height: 16px;
-        font-size: 13px;
+        font-size: calc(var(--global-font-size) * 0.8125);
         color: #737373;
         text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
         white-space: nowrap; /*让文字不换行*/

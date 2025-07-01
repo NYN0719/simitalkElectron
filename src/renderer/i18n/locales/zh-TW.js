@@ -258,6 +258,7 @@ export default{
                     questionFeedbackSuccess: "問題反饋成功",
                     questionFeedbackFailed: "問題反饋失敗:",
                     builtInDisplay: "內置顯示屏",
+                    operationTooFrequent: "操作太頻繁，請稍後重試！",
                 },
                 addFriend:{             //通訊錄 搜索添加好友
                     addMyselfFriend:'不能添加自己為好友',
@@ -344,6 +345,12 @@ export default{
                     send:'發送',
                     multiSelect:'多選',
                     locateMsg:'定位消息',
+                    translate:'翻譯',
+                    originalText:'原文',
+                    saveSuccess: "保存成功",
+                    forwardMessageTooLong:'轉發消息過長，請重新選擇！',
+                    translateFeeback:'翻譯反饋',
+                    translateFeebackSuccess:'我們已收到您的反饋',
                 },
                 createChatList:{            //創建會話&群組聊天添加刪除
                     deleteUserSuces:'踢出成功',
@@ -367,7 +374,6 @@ export default{
                     set:'設置',
                 },
                 editor:{            //發送框
-                    msgLongTips:'消息過長，請重新輸入！',
                     uploadImageFailTips:'圖片上傳失敗',
                     batchImageFailTips:'批量處理圖片失敗',
                     getAudioTokenFailTips:'獲取音視頻通話token失敗！',
@@ -396,6 +402,7 @@ export default{
                     allEmoji:'全部表情',
                     search:'搜索',
                     allUser:'所有人',
+                    messageTooLong:'消息過長，請重新輸入！',
                 },
                 editProfile:{               //  個人資料
                     editProfileTittle:'個人資料',
@@ -456,6 +463,8 @@ export default{
                     addRemark:'添加備註名',
                     sendMsg:'發消息',
                     joinGroup:'進入群組聊天',
+                    notActive:'未註冊',
+                    noRegistered:'該用戶未註冊',
                 },
                 groupFileList:{                 //群組文件
                     noDownFileList:'暫無下載文件',
@@ -503,6 +512,9 @@ export default{
                     deleteGroup:'刪除群組',
                     dismissGroup:'解散群組',
                     exitGroup:'退出群組',
+                    groupNameLengthLimit:'群聊名稱不能超過36個字符',
+                    notReg:'未註冊',
+                    deletePeople:'刪除',
                 },
                 MultiSelectBar:{ 
                     choseMsgTips:'請至少選擇一條消息',
@@ -573,6 +585,8 @@ export default{
                     msgRemind: "消息免打擾",
                     unreadNum: "條",
                     atMe: "有人{'@'}我",
+                    draft:"草稿",
+                    image: "圖片"
                 },
                 sessionMenu:{ 
                     cancelPinChat:'取消置頂',
@@ -590,7 +604,16 @@ export default{
                     logout:'退出登錄',
                     tipsVoice:'通知聲音',
                     newMsgVoice:'新消息通知聲音',
-                    selectLang:'語言',
+                    selectLang:'應用語言',
+                    setAppViewLanguage:'設置應用界面文字語言為',
+                    setTranslateTargetLanguage:'使用翻譯功能時將文字翻譯為',
+                    translateTargetLanguage:'翻譯目標語言',
+                    fontSize:'字體大小',
+                    globalFontSize:'全局字體大小',
+                    small:'小',
+                    standard:'標準',
+                    large:'大',
+                    extraLarge:'超大',
                 },
                 UpdateNotification:{            //更新提示
                 tittle:'SimiTalk',
@@ -641,6 +664,21 @@ export default{
                 WarnComponent:{
                     noNetworkTips:'請連接網路後重試',
                 },
+                LanguageSelect: {
+                    switchLanguageTips: "切換語言，系統將重啟，是否確認?",
+                    confirm: "確定",
+                    cancel: "取消",
+                    tips: "提示",
+                },
+                translateContent:{
+                    translateSupport:'由SimiTalk提供翻譯支持',
+                    translateFailed: "出現錯誤，請刷新重試",
+                    auto: "自動",
+                    original: "原文",
+                },
+                chatTranslateBtn: {
+                    translate: "翻譯",
+                }
             },
             hook:{
                 useBlack:{

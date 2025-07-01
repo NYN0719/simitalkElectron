@@ -6,6 +6,7 @@ import {
   reactive,
   onMounted,
   onUnmounted,
+  computed,
 } from "vue";
 const { ipcRenderer } = window.electron;
 import { useRouter } from "vue-router";
@@ -25,7 +26,16 @@ import { ElMessage } from "element-plus";
 import UpdateNotification from "@/components/UpdateNotification.vue";
 import { CHILD_VERSION } from "@/constants/config";
 import useI18nPath from "@/hook/useI18n";
-const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
+import { useI18n } from 'vue-i18n';
+import countryIntlConfig from "@/common/utils/countryIntlConfig";
+const { locale } = useI18n();
+
+// 计算属性：根据当前语言获取 vue3-country-intl 配置
+const countryIntlConfigData = computed(() => {
+  return countryIntlConfig.getConfig();
+});
+
 // 国旗问题
 let documentClickEvt = function (event) {
   setTimeout(() => {
@@ -79,31 +89,36 @@ let schemaPopoverData = reactive({
 });
 
 const openUserService = async () => {
-  await window.api.openExternal(
-    "https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_service_agreement.html"
-  );
+  let groupValue = '';
+  if(import.meta.env.VITE_APP_TYPE == 'global'){
+    groupValue = locale.value == 'en-US' ? 'simiworld_user_service_agreement_english' : 'simiworld_user_service_agreement'
+  }else{
+    groupValue = locale.value == 'en-US' ? 'simitalk_user_service_agreement_english' : 'simitalk_user_service_agreement'
+  }
+  const config = await useAsyncData("getConfig",{
+    group:groupValue
+  });
+  await window.api.openExternal(config.content.data);
 };
 
 const openPrivacyPolicy = async () => {
-  await window.api.openExternal(
-    "https://cnv0rhttwcqq.objectstorage.ap-singapore-1.oci.customer-oci.com/n/cnv0rhttwcqq/b/bucket-im/o/im-system%2Fsimitalk_user_privacy_policy.html"
-  );
-};
-const sort = (a, b) => {
-  const topCountries = ["cn", "hk", "tw"];
-  const aIndex = topCountries.indexOf(a.iso2);
-  const bIndex = topCountries.indexOf(b.iso2);
-  // 优先处理前三名
-  if (aIndex !== -1 && bIndex !== -1) {
-    return aIndex - bIndex; // 前三名按顺序排列
-  } else if (aIndex !== -1) {
-    return -1; // a 在前三名，b 不在
-  } else if (bIndex !== -1) {
-    return 1; // b 在前三名，a 不在
-  } else {
-    // return a.name.localeCompare(b.name); // 其余国家按名称排序
+  let groupValue = '';
+  if(import.meta.env.VITE_APP_TYPE == 'global'){
+    groupValue = locale.value == 'en-US' ? 'simiworld_user_privacy_policy_english' : 'simiworld_user_privacy_policy'
+  }else{
+    groupValue = locale.value == 'en-US' ? 'simitalk_user_privacy_policy_english' : 'simitalk_user_privacy_policy'
   }
+  const config = await useAsyncData("getConfig",{
+    group:groupValue
+  });
+  await window.api.openExternal(config.content.data);
 };
+
+// 使用国家排序函数
+const sort = computed(() => {
+  return countryIntlConfig.getSortFunction(countryIntlConfig.getCurrentLanguage());
+});
+
 // 手机未注册弹窗展示内容
 const popupData = ref({
   popupTitle: getI18nPath('noPhoneTips'),
@@ -114,6 +129,7 @@ const popupData = ref({
     gotoSignup();
   },
 });
+
 // 登录
 const onLogin = async () => {
   try {
@@ -136,6 +152,7 @@ const onLogin = async () => {
       $message.error(getI18nPath('inputPwd'));
       return;
     }
+
     // 防止重复点击
     if (loading.value) {
       return;
@@ -169,7 +186,8 @@ const onLogin = async () => {
       localStorage.setItem("countryCode", schemaPopoverData.default);
       loading.value = false;
     } else {
-      $message.error(loginObj.resultDesc);
+      const { resultCode, resultDesc } = loginObj
+      $message.error(code2Translate(resultCode,resultDesc));
       loading.value = false;
     }
   } catch (error) {
@@ -233,7 +251,7 @@ const onSignup = async () => {
     if (registerObj.resultCode === 200) {
       loading.value = false;
       $message({
-        message: registerObj.resultDesc,
+        message: code2Translate(registerObj.resultCode,registerObj.resultDesc),
         type: "success",
       });
 
@@ -249,8 +267,9 @@ const onSignup = async () => {
       router.push({ name: "home", replace: true });
     } else {
       loading.value = false;
+      const { resultCode, resultDesc } = registerObj
       $message({
-        message: registerObj.resultDesc,
+        message: code2Translate(resultCode,resultDesc),
         type: "warning",
       });
     }
@@ -446,9 +465,9 @@ getVersion();
           popover-class="popover-class1111"
           v-model="schemaPopoverData.default"
           v-model:visible="schemaPopoverData.defaultVisible2"
-          :use-chinese="true"
+          :use-chinese="countryIntlConfigData.useChinese"
           :sort="sort"
-          :searchInputPlaceholder="getI18nPath('inputCountry')"
+          :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
         >
           <div>
             <button
@@ -531,9 +550,9 @@ getVersion();
           popover-class="popover-class1111"
           v-model="schemaPopoverData.default"
           v-model:visible="schemaPopoverData.defaultVisible2"
-          :use-chinese="true"
+          :use-chinese="countryIntlConfigData.useChinese"
           :sort="sort"
-          :searchInputPlaceholder="getI18nPath('inputCountry')"
+          :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
         >
           <button
             type="button"
@@ -684,7 +703,7 @@ getVersion();
     width: 70px !important;
     color: #585e6d !important;
     font-weight: 500 !important;
-    font-size: 16px !important;
+    font-size: var(--global-font-size) !important;
     cursor: pointer;
     background-color: transparent !important;
     border: none !important;
@@ -719,7 +738,7 @@ getVersion();
       margin-bottom: 12px;
     }
     .app-slogan {
-      font-size: 21px;
+      font-size: calc(var(--global-font-size) * 1.3125);
       color: #fff;
     }
   }
@@ -740,7 +759,7 @@ getVersion();
       position: relative;
       .box-title {
         font-weight: 500;
-        font-size: 18px;
+        font-size: calc(var(--global-font-size) * 1.125);
         color: #1a1a1a;
         margin-bottom: 36px;
       }
@@ -775,13 +794,13 @@ getVersion();
             outline: none;
             font-family: PingFang SC;
             font-weight: 400;
-            font-size: 14px;
+            font-size: calc(var(--global-font-size) * 0.875);
             color: #657787;
           }
         }
       }
       .tologin {
-        font-size: 12px;
+        font-size: calc(var(--global-font-size) * 0.75);
         color: #585e6d;
         cursor: pointer;
         margin-bottom: 15px;
@@ -795,7 +814,7 @@ getVersion();
         padding: 0 25px;
         margin-bottom: 25px;
         font-weight: 500;
-        font-size: 16px;
+        font-size: var(--global-font-size);
         outline: none;
         color: #3d8af5;
       }
@@ -816,7 +835,7 @@ getVersion();
         border: none;
         color: #fff;
         font-weight: 500;
-        font-size: 18px;
+        font-size: calc(var(--global-font-size) * 1.125);
         cursor: pointer;
         margin-bottom: 25px;
       }
@@ -824,14 +843,14 @@ getVersion();
         margin-bottom: 50px;
         span {
           font-weight: 500;
-          font-size: 16px;
+          font-size: var(--global-font-size);
           color: #585e6d;
           cursor: pointer;
         }
       }
       .privacy-check {
         display: flex;
-        font-size: 13px;
+        font-size: calc(var(--global-font-size) * 0.8125);
         line-height: 20px;
         color: #585e6d;
         margin-top: 10px;
@@ -896,17 +915,17 @@ input[type="number"] {
   transform: translate(-50%, 0);
   text-align: center;
   color: #fff;
-  font-size: 14px;
+  font-size: calc(var(--global-font-size) * 0.875);
   .version {
     margin-bottom: 10px;
   }
   .viewLog {
     cursor: pointer;
-    font-size: 12px;
+    font-size: calc(var(--global-font-size) * 0.75);
   }
   .dataLoading {
     margin-bottom: 80px;
-    font-size: 18px;
+    font-size: calc(var(--global-font-size) * 1.125);
     text-align: center;
     .loading-dots {
       display: inline-block;
@@ -914,7 +933,7 @@ input[type="number"] {
       span {
         display: inline-block;
         animation: dotFade 1.4s infinite ease-in-out both;
-        font-size: 22px;
+        font-size: calc(var(--global-font-size) * 1.375);
         &:nth-child(1) {
           animation-delay: 0s;
         }

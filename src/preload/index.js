@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, clipboard, nativeImage,app } from 'electron
 import { electronAPI } from '@electron-toolkit/preload'
 import path from "path";
 import fs from 'fs';
+import './statistics';
 // Custom APIs for renderer
 // 自定义的主进程方法API
 const api = {
@@ -76,6 +77,8 @@ const api = {
   continueDownFile: (data) => ipcRenderer.send('continue-down-flie', data),
   //复制文件到 downloads 文件夹
   downloadImage: (msgItem) => ipcRenderer.invoke('download-image', msgItem),
+  // 下载视频缩略图
+  downloadVideoImage: (msgItem) => ipcRenderer.invoke('download-video-image', msgItem),
   copyFileToDownloads: (filePath) => ipcRenderer.invoke('copy-file-to-downloads', filePath),
   // 获取文件信息
   checkFileExists:(filePath) => ipcRenderer.invoke('check-file-exists', filePath),
@@ -101,7 +104,9 @@ const api = {
   downloadAvatar(name,url){
     if(!name || !url) return;
     ipcRenderer.send('downloadUserAvatar',{url,name});
-  }
+  },
+  aesEncrypt: (msgId, pass) => ipcRenderer.invoke('aes-encrypt', {msgId, pass}),
+  aesDecrypt: (msgId, pass) => ipcRenderer.invoke('aes-decrypt', {msgId, pass}),
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

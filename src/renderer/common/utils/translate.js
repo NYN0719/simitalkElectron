@@ -20,6 +20,7 @@ const getAllUtilsTransData = () => {
 const translateSessionContent = (allUtilsTransData,item) => {
     const { getI18nPath } = useI18nPath('message.main.utils');
     const sessionContent = item.sessionContent
+    if(!sessionContent) return;
     const entries = allUtilsTransData.entries()
     let result = ''
     for(const [key,value] of entries){

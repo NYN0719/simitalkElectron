@@ -127,3 +127,26 @@ const PREVIEW_SOURCE = {
   CHAT: 'chat',
 }
 export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE, PREVIEW_SOURCE };
+// 消息翻译状态
+const MESSAGE_TRANSLATE_STATUS = {
+  /**
+   * 未翻译
+   */
+  NOT_TRANSLATE: 0,
+  /**
+   * 翻译中
+   */
+  TRANSLATING: 1,
+  /**
+   * 翻译完成
+   */
+  TRANSLATED: 2,
+  /**
+   * 翻译失败
+   */
+  TRANSLATE_FAILED: 3,
+}
+// 消息最大长度
+const MESSAGE_MAX_LENGTH = 10922
+
+export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE ,MESSAGE_TRANSLATE_STATUS,MESSAGE_MAX_LENGTH};

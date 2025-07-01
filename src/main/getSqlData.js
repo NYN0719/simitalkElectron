@@ -170,11 +170,11 @@ export async function modifyChatItem(item, nowSession) {
 //所有单聊的数据都在这里处理
 export const getChat = async (
   event,
-  { thirdID: friendID, netChange, msgTime, pageSize,locateMsgId,beforeOrAfter }
+  { thirdID: friendID, netChange, msgTime, pageSize,locateMsgId,beforeOrAfter,latest }
 ) => {
   try {
     // 获取好友的所有聊天记录
-    const args = { friendID, msgTime,locateMsgId,beforeOrAfter };
+    const args = { friendID, msgTime,locateMsgId,beforeOrAfter,latest };
     if (pageSize) {
       args.pageSize = pageSize;
     }

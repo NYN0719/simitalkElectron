@@ -19,9 +19,10 @@ import { notifyRenderer } from "./ipcMainEvents";
 import {
   clearChatGroupToTable,
   deleteGroupChatFromTable,
-  updateGroupChatToTable
+  updateGroupChatToTable,
+  updateGroupTableAllColumnValue
 } from "../SQLite/groupChatSQLiteManager";
-import { clearChat, deleteChatFromTable } from "../SQLite/chatSQLiteManager";
+import { clearChat, deleteChatFromTable,updateChatToTable,updateChatTableAllColumnValue } from "../SQLite/chatSQLiteManager";
 import { getGroupUserByGroupIdAndUserIdFromTable } from "../SQLite/groupUserManager";
 import { getDataFromTable } from "../utils/index";
 import { getState, store } from "../ele-store";
@@ -81,6 +82,29 @@ ipcMain.on("updateFileToChatOrGroup", (event, arg) => {
   updateFileToChatOrGroup(arg);
 });
 
+/*
+ * 更新聊天室消息到数据表
+ */
+ipcMain.on("updateChatMsgToTable", (event, arg) => {
+  const { thirdType, thirdID, ...other } = arg
+  if (thirdType === 1) {
+    updateGroupChatToTable(thirdID, other);
+  } else if (thirdType === 0) {
+    updateChatToTable(thirdID, other);
+  }
+});
+
+/**
+ * 清除table 翻译状态，即设置为0
+ */
+ipcMain.handle("clearTableMsgTranslateStatus", (event, arg) => {
+  const { thirdType, thirdID, messageTranslateStatus } = arg
+  if (thirdType === 1) {
+    return updateGroupTableAllColumnValue(thirdID,'messageTranslateStatus',messageTranslateStatus);
+  } else if (thirdType === 0) {
+    return updateChatTableAllColumnValue(thirdID,'messageTranslateStatus',messageTranslateStatus);
+  }
+});
 /*
  * 同步更新聊天内容
  */
@@ -146,7 +170,7 @@ ipcMain.on("renderUpdateGroupChatToTable", (event, arg) => {
   updateGroupChatToTable(groupId,rest);
 });
 
-export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
+export async function pushDataChat({ thirdID, thirdType, msgData, isSelf,fromServer }) {
   const { msgType } = msgData;
   try {
     const msgContentDataParse = JSON.parse(msgData.msgContent);
@@ -191,7 +215,7 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
     msgData.qutamsg = getI18nMainPath('ipcMainChat.disappearMsg'); // 直接赋值
   }
   await mergeAvatarAndName({ thirdID, thirdType, msgData });
-  notifyRenderer("pushDataChat", { thirdID, msgData, isSelf });
+  notifyRenderer("pushDataChat", { thirdID, msgData, isSelf,fromServer });
 }
 
 async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {

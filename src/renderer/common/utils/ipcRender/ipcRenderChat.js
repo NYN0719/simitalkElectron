@@ -47,9 +47,10 @@ export function insertChatSync(data) {
     ipcRenderer.invoke("insertChatSync", data);
 }
 
-
-
-
+// 更新聊天室消息到数据表
+export function updateChatMsgToTable(data) {
+    ipcRenderer.send("updateChatMsgToTable", data);
+}
 
 export function getHistoryChat(data, timeout = 300) { // 默认超时时间为300毫秒
     return new Promise((resolve, reject) => {
@@ -134,8 +135,9 @@ ipcRenderer.on('pushDataChat', (event, data) => {
     
     // chatStore.pushDataChat({ ...data, isSelf: true })
     // console.log('pushDataChat', data)
+    // 自己发的消息，或者新消息从服务端获取的，都刷新会话列表,获取最新的消息,新消息从服务端获取的不滚动到底部,自己发的滚动到底部
     if(data.isSelf) {
-        chatStore.getNowSessionLatestChatList();
+        chatStore.getNowSessionLatestChatList(data);
         return;
     }
     if(!chatStore.chatListIsScrolledToBottom) return;
@@ -143,9 +145,10 @@ ipcRenderer.on('pushDataChat', (event, data) => {
         thirdID: chatStore.nowSession.thirdID, 
         isFirst: false, 
         isScrollToBottom: true,
-        beforeOrAfter:"after",
+        // beforeOrAfter:"after",
         //-1000兼容无数据的情况
-        msgTime: chatStore.chatList[chatStore.chatList.length-1]?chatStore.chatList[chatStore.chatList.length-1].msgTime:Date.now()-10000,
+        // msgTime: chatStore.chatList[chatStore.chatList.length-1]?chatStore.chatList[chatStore.chatList.length-1].msgTime:Date.now()-10000,
+        latest:true
     })
 })
 // 更新聊天室消息

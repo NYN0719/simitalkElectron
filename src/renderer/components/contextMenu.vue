@@ -26,11 +26,11 @@ import { useOnline } from "@/store/store";
 const useOnlineStore = useOnline();
 import useNowSession from "@/hook/useNowSeesion";
 import { createMessage } from "@/common/plugins/globalMessage";
-
+import { MESSAGE_TYPE,MESSAGE_TRANSLATE_STATUS,MESSAGE_MAX_LENGTH } from "@/constants";
 const { getNowSessionItem } = useNowSession();
-import { FORWARD_MSG_TYPE } from "@/constants";   
+import { FORWARD_MSG_TYPE } from "@/constants";  
+import {dayjs} from "element-plus";
 import { isMsgCanSelect } from "@/common/utils";
-import ChatItem from "./chatItem.vue";
 const online = useOnlineStore.getterIsOnline
 const contextMenuObj = computed(() => {
   return ref(chatStore.contextMenu).value;
@@ -38,7 +38,7 @@ const contextMenuObj = computed(() => {
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const menuRef = ref(null);
-
+import useTranslate from "@/hook/useTranslate";
 // 用于计算菜单的位置，确保不超出屏幕边界
 const calculateMenuPosition = (x, y) => {
   const windowWidth = window.innerWidth;
@@ -104,7 +104,15 @@ onMounted(() => {
     }
   });
 });
-
+const translateContent = computed(() => {
+  if(chatItemObj.value.messageTranslateStatus === MESSAGE_TRANSLATE_STATUS.TRANSLATED){
+    return chatItemObj.value.messageTranslateContent
+  }
+  return ''
+})
+const getCopyContent = (orgContent,translateContent) => {
+  return orgContent + '\n' + translateContent
+}
 const chatItemObj = computed(() => {
   return ref(chatStore.chatItem).value;
 });
@@ -131,6 +139,7 @@ const copy = async () => {
     chatItemObj.value.msgType === 11 ||
     chatItemObj.value.msgType === 25
   ) {
+    
     // 获取选中的文本
     const selectedText = window.getSelection().toString();
 
@@ -142,15 +151,15 @@ const copy = async () => {
         /<br\s*\/?>/gi,
         "\n"
       );
-      if (chatItemObj.value.msgType === 11) {
+      if (chatItemObj.value.msgType === MESSAGE_TYPE.GROUP_ANNOUNCEMENT) {
         clipboard.writeText(
-          "群公告" + JSON.parse(chatItemObj.value.msgContent).groupNotice
+          getI18nPath('announcement') + JSON.parse(chatItemObj.value.msgContent).groupNotice
         );
-      } else if (chatItemObj.value.msgType === 25) {
+      } else if (chatItemObj.value.msgType === MESSAGE_TYPE.QUOTE) {
         const content = JSON.parse(chatItemObj.value.msgContent);
-        clipboard.writeText(content.text);
+        clipboard.writeText(getCopyContent(content.text,translateContent.value));
       } else {
-        clipboard.writeText(chatItemObj.value.msgContent);
+        clipboard.writeText(getCopyContent(chatItemObj.value.msgContent,translateContent.value));
       }
     }
     createMessage(getI18nPath('copySuccess'))
@@ -298,9 +307,29 @@ const parseExifOrientation = (exifData) => {
 
   return 1; // 默认方向
 };
-
+// 检查转发消息长度
+const checkMessageLength = () => {
+  if(chatItemObj.value.msgType===MESSAGE_TYPE.TEXT){
+    const content = chatItemObj.value.msgContent
+    if(content.length+translateContent.value.length>MESSAGE_MAX_LENGTH){
+      return false
+    }
+  }
+  if(chatItemObj.value.msgType===MESSAGE_TYPE.QUOTE){
+    const content = JSON.parse(chatItemObj.value.msgContent);
+    if(content.text.length+translateContent.value.length>MESSAGE_MAX_LENGTH){
+      return false
+    }
+  }
+  return true
+}
 const forward = () => {
-  if ((chatItemObj.value.msgType == 5 || chatItemObj.value.msgType == 13) && chatItemObj.value.fileState !== 1) {
+  if(!checkMessageLength()){
+    createMessage(getI18nPath('forwardMessageTooLong'))
+    hideMenu()
+    return
+  }
+  if ((chatItemObj.value.msgType == MESSAGE_TYPE.FILE || chatItemObj.value.msgType == MESSAGE_TYPE.VIDEO) && chatItemObj.value.fileState !== 1) {
     createMessage(getI18nPath('forwardTips'))
     // $message.error("请下载后在转发");
   } else {
@@ -423,9 +452,10 @@ const handleSaveFileResponse = (event, response) => {
     // $message.success("保存成功");
   } else {
     createMessage(response.error)
+    console.log(response)
     // $message.error(response.error);
     // 如果是源文件不存在的错误，重置文件状态并触发重新下载
-    if (response.error.includes("源文件路径不存在")) {
+    if (response.noFileUrl) {
       chatItemObj.value.fileState = 0; // 重置为未下载状态
       const msgContentObj = JSON.parse(chatItemObj.value.msgContent);
       msgContentObj.fileState = 0;
@@ -612,6 +642,51 @@ const canQuoteMessage = computed(() => {
          chatItemObj.value.msgType === 2 || 
          chatItemObj.value.msgType === 6;
 });
+
+const showTranslate = computed(()=>{
+  const messageTranslateStatus = chatItemObj.value?.messageTranslateStatus
+  return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(chatItemObj.value.msgType) &&
+   ![MESSAGE_TRANSLATE_STATUS.TRANSLATING,MESSAGE_TRANSLATE_STATUS.TRANSLATED,MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED].includes(messageTranslateStatus)
+})
+const showCancelTranslate = computed(()=>{
+  const messageTranslateStatus = chatItemObj.value?.messageTranslateStatus
+  return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(chatItemObj.value.msgType) && 
+  [MESSAGE_TRANSLATE_STATUS.TRANSLATING,MESSAGE_TRANSLATE_STATUS.TRANSLATED,MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED].includes(messageTranslateStatus)
+})
+const handleTranslate = () => {
+  const { translate } = useTranslate();
+  translate({
+    messageId: chatItemObj.value.clientMsgID,
+    nowSession: chatStore.nowSession,
+    chatItem: chatItemObj.value
+  })
+  hideMenu()
+}
+const handleCancelTranslate = () => {
+  const { cancelTranslate } = useTranslate();
+  cancelTranslate({
+    messageId: chatItemObj.value.clientMsgID,
+    nowSession: chatStore.nowSession,
+    chatItem: chatItemObj.value
+  })
+  hideMenu()
+}
+const handleTranslateFeeback = async () => {
+  const { translateFeeback } = useTranslate();
+  const userInfo = await getUserInfo();
+  await translateFeeback({
+    chartType:nowSession.value.thirdType,
+    sendUserId:userInfo.id,
+    messageId: chatItemObj.value.clientMsgID,
+    messageBody: chatItemObj.value.msgContent.replace(/\n/g, ''),
+    sendTime: dayjs(chatItemObj.value.msgTime).format('YYYY-MM-DD HH:mm:ss'),
+    translateMessageBody:chatItemObj.value.messageTranslateContent.replace(/\n/g, ''),
+    groupId:nowSession.value.thirdType==1?chatStore.nowSession.thirdID:'',
+    translationLanguage:localStorage.getItem('language')
+  })
+  createMessage(getI18nPath('translateFeebackSuccess'))
+  hideMenu()
+}
 </script>
 <template>
   <div class="context-menu-box" v-if="contextMenuObj.show">
@@ -632,6 +707,9 @@ const canQuoteMessage = computed(() => {
         >
           {{ getI18nPath('copy') }}
         </li>
+        <li @click="handleTranslate" v-if="showTranslate">{{ getI18nPath('translate') }}</li>
+        <li @click="handleCancelTranslate" v-if="showCancelTranslate">{{ getI18nPath('originalText') }}</li>
+        <li @click="handleTranslateFeeback" v-if="showCancelTranslate">{{ getI18nPath('translateFeeback') }}</li>
         <li
           @click="forward"
           v-if="isMenuShow && online"
@@ -771,7 +849,7 @@ const canQuoteMessage = computed(() => {
   padding: 8px 14px;
   cursor: pointer;
   color: #1a1a1a;
-  font-size: 14px;
+  font-size: calc(var(--global-font-size) * 0.875);
   margin: 0 6px;
   border-radius: 4px;
 }

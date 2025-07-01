@@ -9,9 +9,10 @@ import {
   insertOrReplaceToTable,
   getLastItemFromTable,
   getChatInfoTable,
-  addColumnsIfNotExist,
   getChatInfoByMsgID,
-  getChatInfoTableAfter
+  getChatInfoTableAfter,
+  updateTableAllColumnValue,
+  getChatTableLatest
 } from './SQLiteUtils'
 
 function createTableName(friendID) {
@@ -74,6 +75,8 @@ function createTableName(friendID) {
   *   quoteData          引用
 
   *   articleContent     文章内容
+  *   messageTranslateContent 翻译内容
+  *   messageTranslateStatus 翻译状态
  */
 export async function createChatTable(friendID) {
   let sql = `CREATE TABLE IF NOT EXISTS ${createTableName(friendID)}(
@@ -86,7 +89,11 @@ export async function createChatTable(friendID) {
     msgState INTEGER,
     msgTime INTEGER,
     msgRiskInfo VARCHAR,
-    msgContent VARCHAR)`
+    msgContent VARCHAR,
+    messageTranslateContent VARCHAR,
+    messageTranslateStatus INTEGER
+  )
+    `
   await createTable(sql)
 }
 
@@ -156,12 +163,14 @@ export async function getChatAllFromTable(friendID) {
 */
 
 export async function getChatFromTable(data) {
-  await addColumnsIfNotExist(createTableName(data.friendID), [{field: 'msgRiskInfo', type: 'VARCHAR'}])
   if(data.locateMsgId){
     return getChatInfoByMsgID(data)
   }
   if(data.beforeOrAfter === "after"){
     return getChatInfoTableAfter(data)
+  }
+  if(data.latest){
+    return getChatTableLatest(data)
   }
   return getChatInfoTable(data)
 }
@@ -186,4 +195,14 @@ export function getLastItemChatFromTable(friendID) {
  */
 export function getChatByclientMsgIDFromTable(clientTableId, msgID) {
   return getDataFromTableRow(createTableName(clientTableId), 'clientMsgID', msgID)
+}
+/**
+ * 更新数据表中所有数据指定字段值
+ * @param {string} friendID 好友的ID，用于生成表格名称
+ * @param {string} columnName 字段名
+ * @param {string} columnValue 字段值
+ * @returns {Promise} 返回一个Promise对象，成功时resolve一个包含操作类型和消息的对象，失败时reject一个错误对象。
+ */
+export function updateChatTableAllColumnValue(friendID,columnName,columnValue){
+  return updateTableAllColumnValue(createTableName(friendID),columnName,columnValue)
 }

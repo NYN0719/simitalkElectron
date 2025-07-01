@@ -269,6 +269,7 @@ export default {
           questionFeedbackSuccess: "Question feedback successful",
           questionFeedbackFailed: "Question feedback failed:",
           builtInDisplay: "Built-in display",
+          operationTooFrequent: "Operation too frequent, please try again later!",
         },
         addFriend: {
           //Contacts search and add friends
@@ -361,6 +362,12 @@ export default {
           send: "Send",
           multiSelect: "Multi select",
           locateMsg: "Locate message",
+          translate: "Translate",
+          originalText: "Original text",
+          saveSuccess: "Save successful",
+          forwardMessageTooLong:'Forward message too long, please re-select!',
+          translateFeeback:'Translation feedback',
+          translateFeebackSuccess:'We have received your feedback',
         },
         createChatList: {
           //Create conversation & group chat add/remove
@@ -387,7 +394,6 @@ export default {
         },
         editor: {
           //Send box
-          msgLongTips: "Message too long, please re-enter!",
           uploadImageFailTips: "Image upload failed",
           batchImageFailTips: "Batch image processing failed",
           getAudioTokenFailTips: "Failed to get audio/video call token!",
@@ -416,6 +422,7 @@ export default {
           allEmoji: "All emojis",
           search: "Search",
           allUser: "Everyone",
+          messageTooLong:'Message too long, please re-enter!',
         },
         editProfile: {
           //  Personal profile
@@ -480,6 +487,8 @@ export default {
           addRemark: "Add note name",
           sendMsg: "Send message",
           joinGroup: "Enter group chat",
+          notActive: "NoRegistered",
+          noRegistered: "The user is not registered",
         },
         groupFileList: {
           //Group files
@@ -534,6 +543,10 @@ export default {
           deleteGroup: "Delete group chat",
           dismissGroup: "Dismiss group chat",
           exitGroup: "Exit group chat",
+          groupNameLengthLimit: "Group chat name cannot exceed 36 characters",
+          notReg:'NotReg',
+          deleteGroup:'Delete group chat',
+          deletePeople:'Delete',
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",
@@ -611,6 +624,8 @@ export default {
           msgRemind: "Message do not disturb",
           unreadNum: "Strip",
           atMe: "Someone{'@'}me",
+          draft:"draft",
+          image: "Image"
         },
         sessionMenu: {
           cancelPinChat: "Cancel pin",
@@ -628,7 +643,16 @@ export default {
           logout: "Log out",
           tipsVoice: "Notification sound",
           newMsgVoice: "New message notification sound",
-          selectLang:'language',
+          selectLang:'Application language',
+          setAppViewLanguage:'Set the application interface text language',
+          setTranslateTargetLanguage:'Set the translation target language',
+          translateTargetLanguage:'Translation target language',
+          fontSize:'Font size',
+          globalFontSize:'Global font size',
+          small:'Small',
+          standard:'Standard',
+          large:'Large',
+          extraLarge:'Extra large',
         },
         UpdateNotification: {
           //Update tips
@@ -681,6 +705,21 @@ export default {
         WarnComponent: {
           noNetworkTips: "Please connect to network and try again",
         },
+        LanguageSelect: {
+          switchLanguageTips: "Switch language, system will restart, are you sure?",
+          confirm: "Confirm",
+          cancel: "Cancel",
+          tips: "Tips",
+        },
+        translateContent: {
+          translateSupport: "Translated by SimiTalk",
+          translateFailed: "An error occurred, please refresh and try again",
+          auto: "Auto",
+          original: "Original",
+        },
+        chatTranslateBtn: {
+          translate: "Translate",
+        }
       },
       hook: {
         useBlack: {

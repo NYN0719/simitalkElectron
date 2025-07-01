@@ -1,18 +1,21 @@
 <template>
   <div class="sensitive-words-check-container" v-if="isShowRisk">
-    <p class="sensitive-words-check-text" :title="msgRiskInfo.warningText">
+    <p class="sensitive-words-check-text" :title="warningText">
       <span class="icon-container">
-        <el-icon :size="18" color="#d68a79" ><Warning /></el-icon>
-        <span style="color: #d68a79;margin-left: 5px;">{{ getI18nPath('tips') }}</span>
+        <el-icon :size="18" color="#d68a79"><Warning /></el-icon>
+        <span style="color: #d68a79; margin-left: 5px">{{
+          getI18nPath("tips")
+        }}</span>
       </span>
-          {{ msgRiskInfo.warningText }}
+      {{ warningText }}
     </p>
   </div>
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, onMounted, ref } from "vue";
 import useI18nPath from "@/hook/useI18n";
+import { getState } from "@/store";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   msg: {
@@ -33,6 +36,29 @@ const msgRiskInfo = computed(() => {
     return {};
   }
 });
+
+const warningText = ref("");
+// 翻译历史风险词
+async function translateRiskMsgInfo(warningText) {
+  if (!warningText) {
+    return "";
+  }
+  const warningWordConfig = await getState("state.warningWordConfig");
+  const language = await getState("state.language");
+  const target = language ?? "zh_CN";
+  const getLanguage = (data) => {
+    return data?.[target] ?? "";
+  };
+  const parseMsgRiskInfo = msgRiskInfo.value;
+  if (parseMsgRiskInfo.isRisk) {
+    const typeId = parseMsgRiskInfo.matches[0].typeId;
+    const warningText = getLanguage(warningWordConfig[typeId]);
+    return warningText;
+  }
+}
+onMounted(async () => {
+  warningText.value = await translateRiskMsgInfo(msgRiskInfo.value.warningText);
+});
 </script>
 
 <style scoped>
@@ -46,7 +72,7 @@ const msgRiskInfo = computed(() => {
 }
 .sensitive-words-check-text {
   color: #aeaeae;
-  font-size: 13px;
+  font-size: calc(var(--global-font-size) * 0.8125);
   display: flex;
   justify-content: center;
   white-space: pre-wrap;

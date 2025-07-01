@@ -39,7 +39,7 @@ const props = defineProps({
 }
 
 .placeholder-icon {
-  font-size: 24px;
+  font-size: calc(var(--global-font-size) * 1.5);
   color: #909399;
 }
 .default-avatar {

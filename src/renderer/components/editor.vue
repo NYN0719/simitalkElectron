@@ -16,7 +16,7 @@ import { getGroupUserByGroupId } from "@/common/utils/ipcRender/ipcRenderGroupUs
 import { insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";
 import { uploadFile, uploadImge, shengWangGetToken } from "@/api";
-import { formatBytes, formatString } from "@/common/utils";
+import { formatBytes, isEmptyObj,formatString } from "@/common/utils";
 import base64ToFile from "@/common/utils/base64ToFile";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import emojiList from "@/common/utils/emoji";
@@ -28,6 +28,7 @@ import useFile from "@/hook/useFile";
 import eventBus from "@/common/utils/eventBus";
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import CommonAvatarImage from "./commonAvatarImage.vue";
+import { MESSAGE_MAX_LENGTH } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { saveImageByBase64, screenshots } = window.api;
@@ -166,6 +167,7 @@ function setCursorPosition(editor, targetPosition) {
 watch(
   () => chatStore.callListArr.length,
   (newLength, oldLength) => {
+    
     if (newLength < oldLength) {
       isDeleting = true;
     } else {
@@ -177,7 +179,7 @@ watch(
       const lastUserNick = chatStore.callListArr[newLength - 1]?.userNick;
       const editor = document.querySelector('[contenteditable="true"]');
 
-      if (!editor || !lastUserNick) {
+      if (!editor || !lastUserNick || !editor.innerText) {
         isInserting = false;
         return;
       }
@@ -232,6 +234,7 @@ watch(
 const lastCursorPosition1 = ref(0);
 const lastLineCursor = ref(0);
 const fouceBlurNum = () => {
+  updateDraft();
   const selection = window.getSelection();
   if (selection.rangeCount > 0) {
     const range = selection.getRangeAt(0);
@@ -485,11 +488,12 @@ const sendContent = async (nowSession) => {
   // 清理状态
 
   chatStore.setQuoteContent({});
+  chatStore.delSessionDraft({thirdID:nowSession.thirdID,thirdType:nowSession.thirdType});
 
   // 先处理文本消息
   if (savedTextContent) {
     const clientMessageId = messageIdGenerator();
-    if (savedTextContent.length > 10922) {
+    if (savedTextContent.length > MESSAGE_MAX_LENGTH) {
       $message.error(getI18nPath('messageTooLong'));
       return false;
     }
@@ -521,6 +525,7 @@ const sendContent = async (nowSession) => {
         },
       };
       await sendMessage(sendData);
+      _stat.push("sendMessage",`${nowSession.thirdType==1?'group':'friend'}_${nowSession.thirdID}`);
       // eventBus.emit("scrollToBottom");
     }
   }
@@ -646,6 +651,10 @@ const handleKeyDown = (event) => {
     // 更新选区
     selection.removeAllRanges();
     selection.addRange(range);
+    nextTick(() => {
+      br.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      scrollToBottom();
+    });
     // fouceBlurNum()
     return;
   }
@@ -705,7 +714,7 @@ watch(
   async (newText, oldValue) => {
     // chatStore.setQuoteContent({});
     if (newText.thirdType == 1 && !chatStore.nowGroup?.id) {
-      props.groupDetail.groupType = false;
+      // props.groupDetail.groupType = false;
     }
     if (!editor.value) {
       return; // 退出函数，避免后续代码执行
@@ -1027,6 +1036,57 @@ const getFileTypeIcon = (fileName) => {
 // }
 // 判断是否是Mac
 const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
+
+watch(()=>quoteObj.value,(newVal,oldVal)=>{
+  
+  if(isEmptyObj(newVal)){
+    if(!editor && !editor.value && !editor.value.innerHTML && !isEmptyObj(oldVal)){
+      chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
+    }
+
+    return;
+  }
+  updateDraft();
+})
+const updateDraft = function(){
+  if(!editor.value){
+    chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
+    return;
+  }
+
+  let value = editor.value.innerHTML;
+  if(!value && isEmptyObj(quoteObj.value)){
+    chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
+    return;
+  };
+  
+  chatStore.updateSessionDraft({
+    thirdID: nowSession.value.thirdID,
+    thirdType: nowSession.value.thirdType,
+    content: value,
+    quoteObj: quoteObj.value,
+    callListArr: chatStore.callListArr,
+    time:Date.now(),
+  })
+}
+
+watch(nowSession,()=>{
+  getDraft();
+})
+
+const getDraft = function(){
+  const draftList = chatStore.draftList;
+  const draft = draftList.find(item=> item.thirdType === nowSession.value.thirdType && item.thirdID === nowSession.value.thirdID);
+  if(draft){
+    chatStore.setQuoteContent(draft.quoteObj);
+    chatStore.callListArr = draft.callListArr;
+    
+    nextTick(()=>{
+      editor.value.innerHTML = draft.content;
+      setCursorPosition(editor.value, draft.content.length);
+    })
+  }
+}
 </script>
 <template>
   <div class="editor" :style="{ height: `${sidebarHeight}px` }">
@@ -1099,6 +1159,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
         }"
         @input="handleInput"
         @blur="fouceBlurNum"
+        id="editorContain"
       ></div>
       <div
         class="footerBtn"
@@ -1160,7 +1221,8 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
     </div>
     <div
       class="editGround"
-      v-else-if="!groupDetail?.groupType || !isUserInGroup"
+      v-else-if="!groupDetail?.groupType"
+      @click.stop
     >
       <el-icon><Warning /></el-icon>{{ getI18nPath('quitGroupTips') }}
     </div>
@@ -1291,7 +1353,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
   border-radius: 4px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   z-index: 1000;
-  font-size: 14px;
+  font-size: calc(var(--global-font-size) * 0.875);
   cursor: pointer;
   .disabled {
     color: #999;
@@ -1357,7 +1419,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
     background: none;
     box-sizing: border-box;
     padding: 0 15px;
-    font-size: 16px;
+    font-size: var(--global-font-size);
     color: #1a1a1a;
     margin-bottom: 20px;
     line-height: 24px;
@@ -1392,7 +1454,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
         border-radius: 12px;
       }
       .user-nick {
-        font-size: 15px;
+        font-size: calc(var(--global-font-size) * 0.9375);
         color: #191919;
         margin-left: 10px;
         white-space: nowrap; /* 不换行 */
@@ -1423,7 +1485,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           .file-name {
             width: 100%;
             font-weight: 500;
-            font-size: 15px;
+            font-size: calc(var(--global-font-size) * 0.9375);
             color: #191919;
             margin-bottom: 7px;
             overflow: hidden;
@@ -1432,7 +1494,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
           }
           .file-size {
             font-weight: 500;
-            font-size: 15px;
+            font-size: calc(var(--global-font-size) * 0.9375);
             color: #b2b2b2;
           }
         }
@@ -1447,7 +1509,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
       box-sizing: border-box;
       padding: 8px 10px;
       background: transparent;
-      font-size: 15px;
+      font-size: calc(var(--global-font-size) * 0.9375);
       color: #191919;
     }
     .btn-group {
@@ -1460,7 +1522,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
       button {
         width: 116px;
         height: 35px;
-        font-size: 15px;
+        font-size: calc(var(--global-font-size) * 0.9375);
         cursor: pointer;
         text-align: center;
         line-height: 30px;
@@ -1496,7 +1558,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
     box-shadow: 0 0 3px 0px rgba(0, 0, 0, 0.3);
     .emoji-box-title {
       width: 100%;
-      font-size: 14px;
+      font-size: calc(var(--global-font-size) * 0.875);
       color: #b2b2b2;
       line-height: 24px;
     }
@@ -1519,7 +1581,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
         width: 37px;
         height: 37px;
         border-radius: 5px;
-        font-size: 20px;
+        font-size: calc(var(--global-font-size) * 1.25);
       }
       .emoji-list-main:hover {
         background-color: rgba(0, 0, 0, 0.1);
@@ -1568,7 +1630,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
   padding: 12px;
   // width: 60%;
   margin-left: 15px;
-  font-size: 12px;
+  font-size: calc(var(--global-font-size) * 0.75);
   line-height: 1.5;
   color: #737373;
   background: #e8e7e7;
@@ -1600,7 +1662,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
     right: -24px;
     top: 50%;
     transform: translateY(-50%);
-    z-index: 99999;
+    z-index: 999;
   }
   .quteImg {
     width: 40px;
@@ -1612,7 +1674,7 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
   height: 174px;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: calc(var(--global-font-size) * 0.75);
   color: #737373;
 }
 .footerBtn {

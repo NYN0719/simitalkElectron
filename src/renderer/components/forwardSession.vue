@@ -224,6 +224,7 @@ const tooltipvisible = ref(false);
 // 获取当前会话列表
 const sessionList = ref(chatStore.sessionList);
 const allFriendList = ref([]);
+
 // 获取好友列表
 const initFriendList = async () => {
   try {
@@ -456,7 +457,7 @@ const submitForwardMerged = async () => {
       ...item,
     };
 
-    if (msgType === 25) {
+    if (msgType === MESSAGE_TYPE.QUOTE) {
       data.msgType = 0;
       data.msgContent = JSON.parse(data.msgContent).text;
     }
@@ -543,7 +544,7 @@ const getMergedForwardMsg = async () => {
         userNick: item.userNick ?? "",
       };
     }
-    if (item.msgType === 25) {
+    if (item.msgType === MESSAGE_TYPE.QUOTE) {
       item.msgType = 0;
       item.msgContent = JSON.parse(item.msgContent).text;
     }
@@ -575,7 +576,7 @@ onMounted(async () => {
 
 .content {
   display: flex;
-  height: 500px;
+  height: 400px;
 }
 
 .contentFrientList {

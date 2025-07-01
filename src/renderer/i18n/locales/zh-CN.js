@@ -266,6 +266,7 @@ export default {
           questionFeedbackSuccess: "问题反馈成功",
           questionFeedbackFailed: "问题反馈失败:",
           builtInDisplay: "内置显示屏",
+          operationTooFrequent: "操作太频繁，请稍后重试！",
         },
         addFriend: {
           //通讯录 搜索添加好友
@@ -356,6 +357,12 @@ export default {
           send: "发送",
           multiSelect: "多选",
           locateMsg: "定位消息",
+          translate: "翻译",
+          originalText: "原文",
+          saveSuccess: "保存成功",
+          forwardMessageTooLong:'转发消息过长，请重新选择！',
+          translateFeeback:'翻译反馈',
+          translateFeebackSuccess:'我们已收到您的反馈',
         },
         createChatList: {
           //创建会话&群聊添加删除
@@ -382,7 +389,6 @@ export default {
         },
         editor: {
           //发送框
-          msgLongTips: "消息过长，请重新输入！",
           uploadImageFailTips: "图片上传失败",
           batchImageFailTips: "批量处理图片失败",
           getAudioTokenFailTips: "获取音视频通话token失败！",
@@ -411,6 +417,7 @@ export default {
           allEmoji: "全部表情",
           search: "搜索",
           allUser: "所有人",
+          messageTooLong:'消息过长，请重新输入！',
         },
         editProfile: {
           //  个人资料
@@ -475,6 +482,8 @@ export default {
           addRemark: "添加备注名",
           sendMsg: "发消息",
           joinGroup: "进入群聊",
+          notActive: "未注册",
+          noRegistered: "该用户未注册",
         },
         groupFileList: {
           //群文件
@@ -523,6 +532,10 @@ export default {
           cleanMsgHistory: "清空聊天记录",
           exitGroup:'退出群组',
           dismissGroup:'解散群组',
+          groupNameLengthLimit:'群聊名称不能超过36个字符',
+          notReg:'未注册',
+          deleteGroup:'删除群聊',
+          deletePeople:'删除',
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",
@@ -598,6 +611,8 @@ export default {
           msgRemind: "消息免打扰",
           unreadNum: "条",
           atMe: "有人{'@'}我",
+          draft:"草稿",
+          image: "图片"
         },
         sessionMenu: {
           cancelPinChat: "取消置顶",
@@ -615,7 +630,16 @@ export default {
           logout: "退出登录",
           tipsVoice: "通知声音",
           newMsgVoice: "新消息通知声音",
-          selectLang:'语言'
+          selectLang:'应用语言',
+          setAppViewLanguage:'设置应用界面文字语言为',
+          setTranslateTargetLanguage:'使用翻译功能时将文字翻译为',
+          translateTargetLanguage:'翻译目标语言',
+          fontSize:'字体大小',
+          globalFontSize:'全局字体大小',
+          small:'小',
+          standard:'标准',
+          large:'大',
+          extraLarge:'超大',
         },
         UpdateNotification: {
           //更新提示
@@ -666,6 +690,21 @@ export default {
         WarnComponent: {
           noNetworkTips: "请连接网络后重试",
         },
+        LanguageSelect: {
+          switchLanguageTips: "切换语言，系统将重启，是否确认?",
+          confirm: "确认",
+          cancel: "取消",
+          tips: "提示",
+        },
+        translateContent: {
+          translateSupport: "由SimiTalk提供翻译支持",
+          translateFailed: "出现错误，请刷新重试",
+          auto: "自动",
+          original: "原文",
+        },
+        chatTranslateBtn: {
+          translate: "翻译",
+        }
       },
       hook: {
         useBlack: {

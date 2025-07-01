@@ -56,7 +56,7 @@ const getCallStatusText = (status) => {
     min-width: 160px;
 
     .call-icon {
-      font-size: 24px;
+      font-size: calc(var(--global-font-size) * 1.5);
       color: #409eff;
       margin-right: 12px;
 
@@ -67,13 +67,13 @@ const getCallStatusText = (status) => {
 
     .call-info {
       .call-type {
-        font-size: 14px;
+        font-size: calc(var(--global-font-size) * 0.875);
         color: #333;
         margin-bottom: 4px;
       }
 
       .call-status {
-        font-size: 12px;
+        font-size: calc(var(--global-font-size) * 0.75);
         color: #999;
       }
     }

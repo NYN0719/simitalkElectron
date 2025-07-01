@@ -1,17 +1,22 @@
 // store.js
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
-import { getChat, getGroupChat, getHistoryChat } from "@/common/utils/ipcRender/ipcRenderChat";
+import {
+  getChat,
+  getGroupChat,
+  getHistoryChat,
+} from "@/common/utils/ipcRender/ipcRenderChat";
 import eventBus from "@/common/utils/eventBus";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
 import { getState } from "@/store";
 import useI18nPath from "@/hook/useI18n";
-const { getI18nPath } = useI18nPath('message.renderer.store.pinia');
-
-
+import { MESSAGE_TYPE, MESSAGE_TRANSLATE_STATUS } from "@/constants";
+const { getI18nPath } = useI18nPath("message.renderer.store.pinia");
+import { updateChatMsgToTable } from "@/common/utils/ipcRender/ipcRenderChat";
 import { FORWARD_MSG_TYPE } from "@/constants";
-const { ipcRenderer } = window.electron
-export const useChatStore = defineStore('SimiTalk', () => {
+const { ipcRenderer } = window.electron;
+export const useChatStore = defineStore("SimiTalk", () => {
+  const translateMsgMap = ref({});
   const userInfo = ref({});
   const sessionStateSet = ref(new Set());
   const sessionCallIds = ref(new Set());
@@ -51,15 +56,17 @@ export const useChatStore = defineStore('SimiTalk', () => {
   const lastSelectedThirdID = ref(null); //最后一次选中的会话id
   const updateAvatarList = ref(new Set()); //头像更新列表
   const chatListIsScrolledToBottom = ref(true); // 聊天列表虚拟列表组件引用
+  const draftList = ref([]) // 草稿列表
+
 
   // 合并消息查看
   const hebingMsgData = ref({
-    show:false,
-    messages: []
-  })
+    show: false,
+    messages: [],
+  });
   // 版本信息
   const versionInfo = ref({
-    show:false,
+    show: false,
   });
 
   const multiSelect = ref(false); // 多选
@@ -84,10 +91,10 @@ export const useChatStore = defineStore('SimiTalk', () => {
   }
 
   async function setSessionList(list) {
-    const sessionListMap = await getState('sessionListMap') || {}
+    const sessionListMap = (await getState("sessionListMap")) || {};
     list.forEach((ele) => {
-      ele.disturbSetting = Number(ele.disturbSetting || 0)
-      ele.isTop = Number(ele.isTop || 0)
+      ele.disturbSetting = Number(ele.disturbSetting || 0);
+      ele.isTop = Number(ele.isTop || 0);
       if (ele.sessionContent) {
         ele.sessionContent = ele.sessionContent
           .replace(/\*\\n/g, "")
@@ -98,12 +105,15 @@ export const useChatStore = defineStore('SimiTalk', () => {
           sessionCallIds.value.add(ele.thirdID);
         }
       }
-      if(ele.thirdID == nowSession.value.thirdID) {
-        setNowSession(ele)
+      if (ele.thirdID == nowSession.value.thirdID) {
+        setNowSession(ele);
       }
       // 最后点击时间大于sessionTime
-      if(sessionListMap[ele.thirdID]&&sessionListMap[ele.thirdID].userLastReadTime>=ele.sessionTime){
-        ele.unreadNum = 0
+      if (
+        sessionListMap[ele.thirdID] &&
+        sessionListMap[ele.thirdID].userLastReadTime >= ele.sessionTime
+      ) {
+        ele.unreadNum = 0;
       }
     });
     sessionList.value = list;
@@ -123,11 +133,12 @@ export const useChatStore = defineStore('SimiTalk', () => {
         thirdID,
         netChange,
         msgTime,
-        pageSize: length,
+        pageSize: chatList.value.length?chatList.value.length+1:20,
         locateMsgId: data.locateMsgId,
-        beforeOrAfter:data.beforeOrAfter
+        beforeOrAfter: data.beforeOrAfter,
+        latest:data.latest,
       };
-      
+
       if (data.watchOnline) {
         params.pageSize = chatList.value.length;
       }
@@ -135,11 +146,11 @@ export const useChatStore = defineStore('SimiTalk', () => {
         chatList.value = [];
       }
 
-      if(data.beforeOrAfter === "before"){
+      if (data.isFirst || data.beforeOrAfter === "before") {
         try {
           await getHistoryChat({ msgTime, thirdID, thirdType });
         } catch (error) {
-          console.log('getChaList', error);
+          console.log("getChaList", error);
         }
       }
 
@@ -149,7 +160,6 @@ export const useChatStore = defineStore('SimiTalk', () => {
       } else if (thirdType === 1) {
         list = await getGroupChat(params);
       }
-
       if (list && list.length) {
         if (data.isFirst) {
           if (data.thirdID === nowSession.value.thirdID) {
@@ -158,14 +168,15 @@ export const useChatStore = defineStore('SimiTalk', () => {
         } else {
           if (data.thirdID === nowSession.value.thirdID) {
             let merged = [];
-            if(data.beforeOrAfter === "after"){
-              merged = [...chatList.value,...list ];
-            }else{
-              merged = [...list,...chatList.value, ];
+            if (data.beforeOrAfter === "after") {
+              merged = [...chatList.value, ...list];
+            } else {
+              merged = [...list, ...chatList.value];
             }
-            const unique = Array.from(new Map(merged.map(item => [item.clientMsgID, item])).values());
+            const unique = Array.from(
+              new Map(merged.map((item) => [item.clientMsgID, item])).values()
+            );
             chatList.value = unique;
-
           }
         }
 
@@ -177,15 +188,13 @@ export const useChatStore = defineStore('SimiTalk', () => {
     }
   }
 
-  async function getNowSessionLatestChatList(data) {
+  async function getNowSessionLatestChatList() {
     const { thirdID, thirdType } = nowSession.value;
-    const msgTime = Date.now();
-
     const params = {
       thirdID,
       netChange: false,
-      msgTime,
-      pageSize: chatList.value.length+1>30?20:chatList.value.length+1,
+      latest:true,
+      pageSize: chatList.value.length + 1 > 30 ? 20 : chatList.value.length + 1,
       beforeOrAfter: "before",
       forcePage: true,
     };
@@ -201,8 +210,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
       chatList.value = [...list];
       eventBus.emit("scrollToBottom");
     }
-
   }
+
 
   function clearChatList(data) {
     const { thirdID } = nowSession.value;
@@ -211,27 +220,35 @@ export const useChatStore = defineStore('SimiTalk', () => {
     }
   }
 
-  function updateChatList(data){
-    if(!data) return;
+  function updateChatList(data) {
+    if (!data) return;
     chatList.value = data;
   }
-
+ function checkScrollToBottom(){
+   //检查滚动高度
+   const chatListNode = document.getElementById("chat-list-vir");
+   if (
+     chatListNode &&
+     chatListNode.children[0].clientHeight -
+       chatListNode.clientHeight -
+       chatListNode.scrollTop <
+       50
+   ) {
+    console.log('222222checkScrollToBottom')
+     eventBus.emit("scrollToBottom");
+   }
+ }
   function pushDataChat(data) {
     const { thirdID, msgData, isSelf } = data;
     if (nowSession.value.thirdID === thirdID) {
       chatList.value.push(msgData);
-      //检查滚动高度
-      const chatListNode = document.getElementById("chat-list-vir")
-      if(chatListNode && (chatListNode.children[0].clientHeight - chatListNode.clientHeight - chatListNode.scrollTop < 50)){
-        eventBus.emit("scrollToBottom");
-      }
+      checkScrollToBottom()
       if (data.msgBelong !== 0) {
         chatList.value = Array.from(
-          new Map(
-            chatList.value.map((item) => [item.msgTime, item])
-          ).values()
+          new Map(chatList.value.map((item) => [item.msgTime, item])).values()
         ).sort((a, b) => a.msgTime - b.msgTime);
       }
+
       if (isSelf) {
         // eventBus.emit("scrollToBottom");
         // 当用户在群聊中发送消息时，清除该群的@提醒状态
@@ -251,20 +268,23 @@ export const useChatStore = defineStore('SimiTalk', () => {
         if (item.msgType === 25) {
           if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
             if (data.msgType === 9) {
-              Object.assign(item, { qutamsg: getI18nPath('disappearMsg') });
+              Object.assign(item, { qutamsg: getI18nPath("disappearMsg") });
               // 撤回时重新检查风险词
               try {
                 const itemToCheck = {
                   msgType: item.msgType,
-                  msgContent: item.msgContent || '',
-                  text: item.text || '',
+                  msgContent: item.msgContent || "",
+                  text: item.text || "",
                   messageType: item.messageType,
-                  senderID: item.senderID || '',
-                  isRevoke: true //撤回
+                  senderID: item.senderID || "",
+                  isRevoke: true, //撤回
                 };
-                item.msgRiskInfo = await ipcRenderer.invoke("sensitiveWordsCheck", itemToCheck);
+                item.msgRiskInfo = await ipcRenderer.invoke(
+                  "sensitiveWordsCheck",
+                  itemToCheck
+                );
               } catch (error) {
-                console.error('敏感词检查失败:', error);
+                console.error("敏感词检查失败:", error);
               }
             } else {
               Object.assign(item.quotedMsgInfo, otherData);
@@ -275,23 +295,28 @@ export const useChatStore = defineStore('SimiTalk', () => {
             Object.assign(item, otherData);
             updated = true;
           }
-        } else if(item.msgType === 30){
+        } else if (item.msgType === 30) {
           // 转发
-          if(data.clientMsgID === item.clientMsgID){
-            item.msgContent = data.msgContent
-            const copyHebingData = JSON.parse(JSON.stringify(hebingMsgData.value))
+          if (data.clientMsgID === item.clientMsgID) {
+            item.msgContent = data.msgContent;
+            const copyHebingData = JSON.parse(
+              JSON.stringify(hebingMsgData.value)
+            );
             // 修改转发消息的msgContentJson
-            copyHebingData.messages.forEach(e=>{
-              Object.keys(data).forEach(k=>{
-                if(data[k]._id === e._id && e.msgContentJson && data[k].msgContent ){
-                  e.msgContentJson = JSON.parse(data[k].msgContent)
+            copyHebingData.messages.forEach((e) => {
+              Object.keys(data).forEach((k) => {
+                if (
+                  data[k]._id === e._id &&
+                  e.msgContentJson &&
+                  data[k].msgContent
+                ) {
+                  e.msgContentJson = JSON.parse(data[k].msgContent);
                 }
-              })
-            })
-            setHebingMsgData(copyHebingData)
-        }
-        }
-         else if (item.clientMsgID === clientMsgID) {
+              });
+            });
+            setHebingMsgData(copyHebingData);
+          }
+        } else if (item.clientMsgID === clientMsgID) {
           Object.assign(item, otherData);
           if (data.msgType === 9 && sessionCallIds.value.has(thirdID)) {
             sessionCallIds.value.delete(thirdID);
@@ -315,7 +340,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
         const item = chatList.value[i];
         if (item.msgType == 25) {
           if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
-            Object.assign(item, { qutamsg: getI18nPath('disappearMsg') });
+            Object.assign(item, { qutamsg: getI18nPath("disappearMsg") });
           }
         }
       }
@@ -390,28 +415,47 @@ export const useChatStore = defineStore('SimiTalk', () => {
     if (msg.msgContent && msg.msgContent) {
       msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
       quoteContent.value = msg;
-      console.log(msg);
     }
   }
-
+  const mergeContentAndTranslateContent = (msgContent, item) => {
+    let orgContent = msgContent;
+    let translateContent = "";
+    if (item.messageTranslateStatus === MESSAGE_TRANSLATE_STATUS.TRANSLATED) {
+      translateContent = item.messageTranslateContent;
+    }
+    if (item.msgType === MESSAGE_TYPE.TEXT) {
+      orgContent = msgContent;
+      return translateContent ? orgContent + "\n" + translateContent : orgContent;
+    } else if (item.msgType === MESSAGE_TYPE.QUOTE) {
+      const parseContent = JSON.parse(item.msgContent);
+      if(translateContent){
+        parseContent.text = parseContent.text + "\n" + translateContent;
+      }
+      return JSON.stringify(parseContent);
+    }
+    return msgContent;
+  };
   // 转发消息
   function setForwardMsgList(list) {
-    const copyList = JSON.parse(JSON.stringify(list))
-    if(copyList.length > 0){
-      copyList.forEach(item=>{
+    const copyList = JSON.parse(JSON.stringify(list));
+    if (copyList.length > 0) {
+      copyList.forEach((item) => {
         item.msgContent = item.msgContent.replace(/<br\s*\/?>/gi, "");
-      })
+        item.msgContent = mergeContentAndTranslateContent(
+          item.msgContent,
+          item
+        );
+      });
       forwardMsgList.value = copyList;
-    }else{
+    } else {
       forwardMsgList.value = [];
     }
   }
   const forwardMsgType = ref(FORWARD_MSG_TYPE.SINGLE); // 转发消息类型 single 单条, 逐条转发，oneByone  合并转发 merged
   // 设置转发消息类型
-  function setForwardMsgType(type){
+  function setForwardMsgType(type) {
     forwardMsgType.value = type;
   }
-
 
   function clearsessionCallIds(id) {
     sessionCallIds.value.delete(id);
@@ -439,8 +483,8 @@ export const useChatStore = defineStore('SimiTalk', () => {
     lastSelectedThirdID.value = val;
   }
   function setHebingMsgData(data) {
-    console.log('setHebingMsgData')
-    hebingMsgData.value = data
+    console.log("setHebingMsgData");
+    hebingMsgData.value = data;
   }
   function setVersionInfo(data) {
     // console.log(data)
@@ -453,10 +497,20 @@ export const useChatStore = defineStore('SimiTalk', () => {
    * @param chartType
    * @param locateMsgId 需要定位的信息ID
    */
-  async function changeNowSession({thirdID,chartType,sessionPic,sessionName,locateMsgId}){
-
-    const existingSession = sessionList.value.some(session => session.thirdID === thirdID);
-    const localData = await window.electron.ipcRenderer.invoke('getSessionByThirIdFromTable', { thirdID })
+  async function changeNowSession({
+    thirdID,
+    chartType,
+    sessionPic,
+    sessionName,
+    locateMsgId,
+  }) {
+    const existingSession = sessionList.value.some(
+      (session) => session.thirdID === thirdID
+    );
+    const localData = await window.electron.ipcRenderer.invoke(
+      "getSessionByThirIdFromTable",
+      { thirdID }
+    );
     let sessionItem = {};
     if (localData && localData.length > 0) {
       sessionItem = {
@@ -465,6 +519,31 @@ export const useChatStore = defineStore('SimiTalk', () => {
         unreadNum: 0,
       };
     } else {
+      const userSessionSettiongs = await getState("userSessionSettiongs");
+      let disturbSetting = false,
+        isTop = false;
+      try {
+        if (chartType == 0) {
+          disturbSetting =
+            userSessionSettiongs.disturbSetting.openDisturbFriends.includes(
+              thirdID
+            );
+          isTop =
+            userSessionSettiongs.topChatSetting.topChatFriends.includes(
+              thirdID
+            );
+        } else {
+          disturbSetting =
+            userSessionSettiongs.disturbSetting.openDisturbGroups.includes(
+              thirdID
+            );
+          isTop =
+            userSessionSettiongs.topChatSetting.topChatGroups.includes(thirdID);
+        }
+      } catch (e) {
+        console.log(e);
+      }
+
       sessionItem = {
         thirdID: thirdID,
         thirdType: chartType,
@@ -475,10 +554,14 @@ export const useChatStore = defineStore('SimiTalk', () => {
         sessionTime: existingSession ? localData[0].sessionTime : Date.now(),
         unreadNum: 0,
         show: 0,
-        disturbSetting: nowSession.value.disturbSetting,
+        disturbSetting,
+        isTop,
       };
     }
-    window.electron.ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
+    window.electron.ipcRenderer.send(
+      "insertOrReplaceSessionToTable",
+      sessionItem
+    );
     chatList.value = [];
     setNowSession(Object.assign({ ID: 9999 }, sessionItem));
     setNavInd(1);
@@ -505,19 +588,101 @@ export const useChatStore = defineStore('SimiTalk', () => {
 
   function setMultiSelect(val) {
     multiSelect.value = val;
-    chatList.value = chatList.value.map(item=>{
+    chatList.value = chatList.value.map((item) => {
       item.isSelected = false;
       return item;
-    })
+    });
   }
   function setMultiSelectMessages(val) {
     multiSelectMessages.value = val;
-    const multiSelectMessagesClientMsgIDs = val.map(item=>item.clientMsgID);
-    chatList.value = chatList.value.map(item=>{
-      item.isSelected = multiSelectMessagesClientMsgIDs.includes(item.clientMsgID);
+    const multiSelectMessagesClientMsgIDs = val.map((item) => item.clientMsgID);
+    chatList.value = chatList.value.map((item) => {
+      item.isSelected = multiSelectMessagesClientMsgIDs.includes(
+        item.clientMsgID
+      );
       return item;
-    })
+    });
   }
+  // 翻译消息 0 未翻译 1 翻译中 2 翻译完成 3 翻译失败
+  function setTranslateMsg(messageId, status, content) {
+    const copyChatList = chatList.value.map((item) => {
+      if (item.clientMsgID === messageId) {
+        item.messageTranslateContent = content;
+        item.messageTranslateStatus = status;
+      }
+      return item;
+    });
+    chatList.value = copyChatList;
+    // 更新数据表
+    const params = {
+      thirdType: nowSession.value.thirdType,
+      thirdID: nowSession.value.thirdID,
+      clientMsgID: messageId,
+      messageTranslateContent: content,
+      messageTranslateStatus: status,
+    };
+    updateChatMsgToTable(params);
+    // 最后一条消息翻译完成，滚动到底部
+    if (messageId === chatList.value[chatList.value.length - 1].clientMsgID) {
+      eventBus.emit("scrollToBottom");
+    }
+  }
+  // 设置翻译消息map
+  function setTranslateMsgMap(map) {
+    translateMsgMap.value = map;
+  }
+  // 保持翻译消息状态
+  const keepTranslateMsg = () => {
+    chatList.value = chatList.value.map((item) => {
+      if (translateMsgMap.value[item.clientMsgID]) {
+        item.messageTranslateContent =
+          translateMsgMap.value[item.clientMsgID].messageTranslateContent;
+        item.messageTranslateStatus =
+          translateMsgMap.value[item.clientMsgID].messageTranslateStatus;
+      }
+      return item;
+    });
+  };
+  const clearTranslateMsgMap = () => {
+    translateMsgMap.value = {};
+    chatList.value = chatList.value.map((item) => {
+      item.messageTranslateStatus = 0;
+      item.messageTranslateContent = "";
+      return item;
+    });
+  };
+  // 会话自动翻译开关
+  const autoTranslate = ref(false);
+
+  function setChatAutoTranslate(val) {
+    autoTranslate.value = val;
+  }
+
+  function updateSessionDraft(data){
+    const list = draftList.value.filter(item=> !(item.thirdID === data.thirdID && item.thirdType === data.thirdType));
+    list.push(data);
+    draftList.value = list;
+  }
+
+  function delSessionDraft(data){
+    draftList.value = draftList.value.filter(item=> !(item.thirdID === data.thirdID && item.thirdType === data.thirdType));
+  }
+
+  async function clearTableMsgTranslateStatus() {
+    //  重置数据表翻译状态为 未翻译
+    const params = {
+      thirdType: nowSession.value.thirdType,
+      thirdID: nowSession.value.thirdID,
+      messageTranslateStatus: MESSAGE_TRANSLATE_STATUS.NOT_TRANSLATE,
+    };
+    // 更新pinia
+    chatList.value = chatList.value.map((item) => {
+      item.messageTranslateStatus = MESSAGE_TRANSLATE_STATUS.NOT_TRANSLATE;
+      return item;
+    });
+    return ipcRenderer.invoke("clearTableMsgTranslateStatus", params);
+  }
+
   return {
     // State
     userInfo,
@@ -551,6 +716,7 @@ export const useChatStore = defineStore('SimiTalk', () => {
     multiSelectMessages,
     forwardMsgType,
     chatListIsScrolledToBottom,
+    draftList,
     // Actions
     setSessionState,
     setSessionList,
@@ -586,6 +752,15 @@ export const useChatStore = defineStore('SimiTalk', () => {
     setMultiSelectMessages,
     setForwardMsgType,
     changeNowSession,
-    getNowSessionLatestChatList
+    getNowSessionLatestChatList,
+    updateSessionDraft,
+    delSessionDraft,
+    setTranslateMsg,
+    keepTranslateMsg,
+    setTranslateMsgMap,
+    autoTranslate,
+    setChatAutoTranslate,
+    clearTranslateMsgMap,
+    clearTableMsgTranslateStatus,
   };
 });

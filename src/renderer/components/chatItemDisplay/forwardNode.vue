@@ -110,6 +110,7 @@ const getMessageTypeText = (msgType) => {
   max-height: 105px;
   overflow: hidden;
   padding-bottom: 5px;
+  font-size: var(--global-font-size);
 }
 
 .forward-item {
@@ -151,7 +152,7 @@ const getMessageTypeText = (msgType) => {
   padding: 1px 0;
   line-height: 1.3;
   color: #b2b2b2;
-  font-size: 13px;
+  font-size: calc(var(--global-font-size) * 0.8125);
   font-family: PingFang SC;
   font-weight: normal;
   

@@ -6,12 +6,12 @@ import { createI18n } from "vue-i18n";
 
 const i18n = createI18n({
   legacy: false, // 使用 Composition API 模式
-  locale: getState("state.language") || "en-US", // 默认语言
-  fallbackLocale: "en-US", // 备用语言
+  locale: getState(null, "state.language") || "zh_CN", // 默认语言
+  fallbackLocale: "zh_CN", // 备用语言
   messages: {
-    "zh-CN": zhCN,
-    "en-US": enUS,
-    "zh-TW": zhTW,
+    "zh_CN": zhCN,
+    "en_US": enUS,
+    "zh_TW": zhTW,
   },
 });
 const $t = i18n.global.t;

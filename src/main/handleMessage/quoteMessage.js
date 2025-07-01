@@ -6,12 +6,14 @@ import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
 import {pushDataChat} from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
-
+import { MESSAGE_TRANSLATE_STATUS } from '../constant'
+import MessageTranslateManager from '../utils/msgTranslateManager'
 async function handleQuoteMessage(msgItem,isHistory) {
   // console.log('quoteMessage msgItem', JSON.stringify(msgItem))
 
   const global = await getState()
   const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
+  const text = aesDecrypt(msgItem.messageBody.clientMessageId, msgItem.messageBody.clientMessageContent[0])
   let msgData = {
     clientMsgID: msgItem.messageBody.clientMessageId,
     serverMsgID: msgItem.messageBody.messageId,
@@ -21,7 +23,7 @@ async function handleQuoteMessage(msgItem,isHistory) {
     msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
     msgTime: msgItem.msgTime,
     msgContent: JSON.stringify({
-      text: aesDecrypt(msgItem.messageBody.clientMessageId, msgItem.messageBody.clientMessageContent[0]),
+      text,
       quoteData: msgItem.messageBody.quoteData ? JSON.parse(msgItem.messageBody.quoteData) : '',
     }),
   }
@@ -34,10 +36,18 @@ async function handleQuoteMessage(msgItem,isHistory) {
     try {
       await insertChatToTable(msgItem.clientTableId, msgData)
       if(!isHistory){
-        pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
-
+        pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData,fromServer:true })
       }
-
+      const listMap = await getState('','sessionListMap') ?? {}
+      const autoTranslate = listMap[msgItem.clientTableId]?.autoTranslate ?? false
+      if(autoTranslate){
+        MessageTranslateManager.addTranslateTask({
+          clientMsgID: msgItem.messageBody.clientMessageId,
+          content: text,
+          thirdID: msgItem.clientTableId,
+          thirdType: msgItem.chartType,
+        })
+      }
     } catch (error) {
       console.error('handleQuoteMessage insertChatToTable', error)
     }
@@ -45,11 +55,19 @@ async function handleQuoteMessage(msgItem,isHistory) {
   } else if (msgItem.chartType === 1) {
     //chartType=1 群聊
     msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
+    const listMap = await getState('','sessionListMap') ?? {}
+    const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? false
+    if(autoTranslate){
+      const messageTranslateContent = msgItem.messageBody.messageTranslateContent
+      msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, msgItem.messageBody.messageTranslateContent):''
+      msgData.messageTranslateStatus = msgData.messageTranslateContent ? MESSAGE_TRANSLATE_STATUS.TRANSLATED : MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED
+    }
+    
     try {
       await insertGroupChatToTable(msgItem.groupId, msgData)
       // notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
       if(!isHistory){
-        pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
+        pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData,fromServer:true })
       }
     } catch (error) {
       console.error('handleQuoteMessage insertGroupChatToTable error', error)

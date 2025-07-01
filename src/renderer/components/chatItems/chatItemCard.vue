@@ -115,7 +115,7 @@ const cardInfoFun = async (event, cardInfo) => {
       margin-left: 10px;
 
       .card-nick {
-        font-size: 16px;
+        font-size: var(--global-font-size);
         color: #191919;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -124,7 +124,7 @@ const cardInfoFun = async (event, cardInfo) => {
       }
 
       .card-id {
-        font-size: 12px;
+        font-size: calc(var(--global-font-size) * 0.75);
         color: #999;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -135,7 +135,7 @@ const cardInfoFun = async (event, cardInfo) => {
 
   .card-text {
     width: 100%;
-    font-size: 14px;
+    font-size: calc(var(--global-font-size) * 0.875);
     color: #999;
     border-top: 1px solid #a0a0a82f;
     padding-top: 10px;

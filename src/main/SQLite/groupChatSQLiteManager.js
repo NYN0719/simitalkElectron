@@ -9,9 +9,9 @@ import {
   insertOrReplaceToTable,
   getGroupInfoTable,
   getGroupInfoByClientMsgID,
-  addColumnsIfNotExist,
   getChatGroupInfoByMsgID,
-  getChatGroupInfoTableAfter
+  getChatGroupInfoTableAfter,
+  updateTableAllColumnValue
 } from './SQLiteUtils'
 
 export function groupChatTableName(groupID) {
@@ -84,6 +84,8 @@ export function groupChatTableName(groupID) {
   *   groupName          群名称
   *   groupDes           群简介
   *   callIDList         群中被@的人的id列表
+  *   messageTranslateContent 翻译内容
+  *   messageTranslateStatus 翻译状态
  */
 export async function createGroupChatTable(groupID) {
   let sql = `CREATE TABLE IF NOT EXISTS ${groupChatTableName(groupID)}(
@@ -97,7 +99,10 @@ export async function createGroupChatTable(groupID) {
     msgTime INTEGER,
     msgContent VARCHAR,
     msgRiskInfo VARCHAR,
-    callIDList VARCHAR)`
+    callIDList VARCHAR,
+    messageTranslateContent VARCHAR,
+    messageTranslateStatus INTEGER
+  )`
   await createTable(sql)
 }
 
@@ -186,7 +191,6 @@ export function getGroupChatAllFromTable(groupID) {
 * 分页获取 groupchat
 */
 export async function getGroupChatFromTable(data) {
-  await addColumnsIfNotExist(groupChatTableName(data.groupId), [{field: 'msgRiskInfo', type: 'VARCHAR'}])
   if(data.locateMsgId){
     return getChatGroupInfoByMsgID(data)
   }
@@ -194,6 +198,16 @@ export async function getGroupChatFromTable(data) {
     return getChatGroupInfoTableAfter(data)
   }
   return getGroupInfoTable(data)
+}
+/**
+ * 更新数据表中所有数据指定字段值
+ * @param {string} groupID 群ID
+ * @param {string} columnName 字段名
+ * @param {string} columnValue 字段值
+ * @returns {Promise} 返回一个Promise对象，成功时resolve一个包含操作类型和消息的对象，失败时reject一个错误对象。
+ */
+export function updateGroupTableAllColumnValue(groupID,columnName,columnValue){
+  return updateTableAllColumnValue(groupChatTableName(groupID),columnName,columnValue)
 }
 
 

@@ -32,19 +32,19 @@ const msgContent = ref(JSON.parse(props.chatItem.msgContent));
       margin-bottom: 4px;
 
       .quote-name {
-        font-size: 14px;
+        font-size: calc(var(--global-font-size) * 0.875);
         color: #409eff;
         margin-right: 8px;
       }
 
       .quote-type {
-        font-size: 12px;
+        font-size: calc(var(--global-font-size) * 0.75);
         color: #999;
       }
     }
 
     .quote-text {
-      font-size: 14px;
+      font-size: calc(var(--global-font-size) * 0.875);
       color: #333;
       line-height: 1.4;
       word-break: break-all;

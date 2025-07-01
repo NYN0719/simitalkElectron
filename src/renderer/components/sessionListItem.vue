@@ -28,12 +28,17 @@
       </p>
       <div class="sessionMsg">
         <p class="session-list-msg">
-          <span
-            style="color: red"
-            v-if="sessionCallIds.has(item.thirdID) && item.sessionContent"
-            >[{{ getI18nPath('atMe') }}]</span
-          >
-          <span v-if="item.disturbSetting && item.unreadNum>0">[{{item.unreadNum}}{{ getI18nPath('unreadNum') }}]</span> {{ translateSessionContent(props.allUtilsTransData,item) }}
+          <span style="color: red" v-if="sessionCallIds.has(item.thirdID) && item.sessionContent">[{{ getI18nPath('atMe') }}]</span>
+          <span v-if="item.draft && !sessionCallIds.has(item.thirdID)" style="color: red">[{{ getI18nPath('draft') }}]</span>
+          <span v-if="item.disturbSetting && item.unreadNum>0">[{{item.unreadNum}}{{ getI18nPath('unreadNum') }}]</span> 
+          
+          <template v-if="item.draft && !sessionCallIds.has(item.thirdID)">
+            {{ item.draft.content.replace(/<img[^>]*>/gi, `[${getI18nPath('image')}]`) }}
+          </template>
+          <template v-else>
+            {{ translateSessionContent(props.allUtilsTransData,item) }}
+          </template>
+          
         </p>
         <div class="miandarao" v-if="item.disturbSetting == 1">
           <img src="@/assets/images/svg/mdr.svg" :alt="getI18nPath('msgRemind')" />
@@ -106,7 +111,7 @@ li{
       border-radius: 50%;
       background-color: #ff0000;
       color: #fff;
-      font-size: 10px;
+      font-size: calc(var(--global-font-size) * 0.625);
       text-align: center;
       line-height: 16px;
       transform: translate(50%, -50%);
@@ -127,7 +132,7 @@ li{
       .session-list-info-name {
         width: calc(100% - 70px);
         line-height: 20px;
-        font-size: 16px;
+        font-size: var(--global-font-size);
         color: #1a1a1a;
         font-weight: 500;
         text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
@@ -136,7 +141,7 @@ li{
       }
       .session-list-info-time {
         width: 70px;
-        font-size: 11px;
+        font-size: calc(var(--global-font-size) * 0.6875);
         color: #737373;
         text-align: right;
       }
@@ -144,11 +149,12 @@ li{
     .session-list-msg {
       width: 90%;
       line-height: 16px;
-      font-size: 13px;
+      font-size: calc(var(--global-font-size) * 0.8125);
       color: #737373;
       text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
       white-space: nowrap; /*让文字不换行*/
       overflow: hidden; /*超出要隐藏*/
+      margin-top: 3px;
     }
   }
   &:hover{background-color: #eeeeee;}

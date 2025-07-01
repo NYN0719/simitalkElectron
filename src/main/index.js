@@ -34,6 +34,7 @@ import { join } from "path";
 import { electronApp, optimizer, is } from "@electron-toolkit/utils";
 import icon from "../../resources/icon.png";
 import { notifyRendererSession } from "./handleMessage/session";
+import { notifyRenderer } from "./ipcMain/ipcMainEvents";
 import { doScreenShot } from "./screenshots";
 import "./sendMessage/index.js";
 import "./log.js";
@@ -51,6 +52,7 @@ let tray = null;
 let flashInterval = null; // 用于Windows托盘图标闪烁
 let unreadCount = 0; // 未读消息计数
 import "./update";
+import { getI18nMainPath } from "./utils/i18n";
 
 const avatarDownloader = new AvatarDownloader()
 export const messageStatusManager = new MessageStatusManager();
@@ -270,6 +272,9 @@ function createWindow() {
     // 清除未读消息计数
     // updateUnreadCount(0);
   });
+  mainWindow.on("blur",()=>{
+    notifyRenderer("windowBlur",{})
+  })
   //
   mainWindow.webContents.openDevTools({ mode: "bottom" });
 
@@ -522,9 +527,10 @@ if (!gotTheLock) {
       if (!fs.existsSync(filePath)) {
         event.reply("save-file-response", {
           success: false,
-          error: "源文件路径不存在，请重新下载",
+          error: getI18nMainPath('index.noFileUrl'),
           fileState: 0, // 重置为未下载状态
           needRedownload: true, // 标记需要重新下载
+          noFileUrl: true,
         });
         return;
       }
@@ -536,7 +542,7 @@ if (!gotTheLock) {
       }
 
       const result = await dialog.showSaveDialog({
-        title: "保存文件",
+        title: getI18nMainPath('index.saveFile'),
         defaultPath: cleanFileName, // 使用处理后的文件名
       });
 
@@ -548,9 +554,10 @@ if (!gotTheLock) {
           if (err) {
             event.reply("save-file-response", {
               success: false,
-              error: "源文件路径不存在，请重新下载",
+              error: getI18nMainPath('index.noFileUrl'),
               fileState: 0, // 重置为未下载状态
               needRedownload: true, // 标记需要重新下载
+              noFileUrl: true,
             });
           } else {
             event.reply("save-file-response", { success: true });
@@ -565,7 +572,7 @@ if (!gotTheLock) {
       } else {
         event.reply("file-location-response", {
           success: false,
-          message: "文件已移除，需重新下载",
+          message: getI18nMainPath('index.reDownFile'),
           fileState: 0, // 重置为未下载状态
           needRedownload: true, // 标记需要重新下载
         });
@@ -766,5 +773,12 @@ export function getSearchWindow(initData){
   }
   return searchWindow;
 }
+// 重启系统
+ipcMain.on('language-change-restart-system', () => {
+  // 重启应用 
+  app.relaunch();
+  // 退出当前实例
+  app.exit(0);
+})
 
 export { myWindow, searchWindow, updateUnreadCount };

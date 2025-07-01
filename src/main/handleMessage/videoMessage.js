@@ -8,18 +8,18 @@ import path from 'path'
 import { getImageWidthAndHeight } from '../utils/ffmpegUtils'
 
 
-function downloadImage(msgItem, msgData) {
+export function downloadVideoImage(msgItem, msgData) {
 	// 检查 videoImageUrl 是否存在且有效
 	if (!msgItem.messageBody.videoImageUrl) {
 		console.log('视频缩略图URL不存在，跳过下载');
-		return;
+		return Promise.resolve({ success: false, message: '视频缩略图URL不存在' });
 	}
 
 	try {
 		const parsedUrl = new URL(msgItem.messageBody.videoImageUrl);
 		const fileNameWithExt = path.basename(parsedUrl.pathname);
 		const fileSliceDownloader = new FileDownloader({ fileName: `${fileNameWithExt}`, fileUrl: msgItem.messageBody.videoImageUrl })
-		fileSliceDownloader.downloadFile().then((res) => {
+		return fileSliceDownloader.downloadFile().then((res) => {
 			const msgContentString = msgData.msgContent
 			const msgContent = JSON.parse(msgContentString)
 
@@ -43,12 +43,19 @@ function downloadImage(msgItem, msgData) {
 					console.error('imageMsg downloadImage insertOrReplaceGroupChatToTable error', error)
 				})
 			}
+			return { success: true, localUrl: res };
 		}).catch((error) => {
 			console.log('imageMsg downloadImage fileSliceDownloader error', error)
+			return { success: false, error: error.message };
 		})
 	} catch (error) {
 		console.error(`无效的视频缩略图URL: ${msgItem.messageBody.videoImageUrl}`, error);
+		return Promise.resolve({ success: false, error: error.message });
 	}
+}
+
+function downloadImage(msgItem, msgData) {
+	return downloadVideoImage(msgItem, msgData);
 }
 
 async function handleVideoMessage(msgItem, isHistory) {
@@ -93,7 +100,8 @@ async function handleVideoMessage(msgItem, isHistory) {
 				pushDataChat({
 					thirdID: msgItem.clientTableId,
 					thirdType: msgItem.chartType,
-					msgData
+					msgData,
+					fromServer:true
 				})
 			}
 
@@ -137,7 +145,8 @@ async function handleVideoMessage(msgItem, isHistory) {
 				pushDataChat({
 					thirdID: msgItem.groupId,
 					thirdType: msgItem.chartType,
-					msgData
+					msgData,
+					fromServer:true
 				})
 			}
 
