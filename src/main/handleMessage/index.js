@@ -301,6 +301,7 @@ async function identifyMessageType(item, isHistory) {
       await handleVideoMessage(item, isHistory)
       break
     case MESSAGETYPE.EXITGROUP:
+      await handleExitGroup(item);
       callback(item, isHistory)
       break
     case MESSAGETYPE.NEWFRIEND:

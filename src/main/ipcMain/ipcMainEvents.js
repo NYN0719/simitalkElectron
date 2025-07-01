@@ -30,6 +30,8 @@ import mainSearch, {searchChatDetails, searchChatHistory} from "../mainSearch/ma
 import { execSync } from 'child_process'
 import { downloadVideoImage } from '../handleMessage/videoMessage'
 import { aesEncrypt, aesDecrypt } from '../utils'
+import statistics from "../statistics";
+
 
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
@@ -358,6 +360,15 @@ ipcMain.handle('aes-decrypt', (event,data) => {
   const {msgId, pass} = data
   return aesDecrypt(msgId, pass)
 })
+
+ipcMain.on("_stat",(e,data)=>{
+  if(!statistics[data.method]){
+    console.log("_stat method not exist",method);
+    return;
+  }
+  statistics[data.method](data.data)
+})
+
 
 export {
   notifyRenderer,

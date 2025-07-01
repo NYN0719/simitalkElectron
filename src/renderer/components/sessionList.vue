@@ -18,6 +18,14 @@ const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { getAllUtilsTransData } from "@/common/utils/translate";
 import useTranslate from "@/hook/useTranslate";
 
+const props = defineProps({
+  groupDetail: {
+    type: Object,
+  }
+});
+
+
+
 const allUtilsTransData = ref(getAllUtilsTransData())
 const { ipcRenderer } = window.electron;
 const chatStore = useChatStore();
@@ -34,7 +42,25 @@ const sessionCallIds = computed(() => {
   return ref(chatStore.sessionCallIds).value;
 });
 const sessionList = computed(() => {
-  return ref(chatStore.sessionList).value;
+  // return ref(chatStore.sessionList).value
+  const list = JSON.parse(JSON.stringify(chatStore.sessionList));
+  const draftList = chatStore.draftList;
+  draftList.forEach(item=>{
+    const a = list.find(l=> l.thirdID === item.thirdID && l.thirdType === item.thirdType);
+    if(a){
+      a.draft = item;
+    }else{
+      chatStore.delSessionDraft({thirdID:item.thirdID,thirdType: item.thirdType})
+    }
+
+  })
+
+  list.sort((a,b)=>{
+    const a1 = draftList.find(d=> d.thirdID === a.thirdID && d.thirdType === a.thirdType)
+    const b1 = draftList.find(d=> d.thirdID === b.thirdID && d.thirdType === b.thirdType)
+    return (b1?b1.time : b.sessionTime) - (a1?a1.time:a.sessionTime)
+  })
+  return ref(list).value;
 });
 watch(
   () => sessionList.value.length,
@@ -43,6 +69,12 @@ watch(
     // 在这里可以执行其他操作，比如更新 UI 或者发送请求
   }
 );
+
+watch(props.groupDetail,()=>{
+  if(!props.groupDetail?.groupType){
+    chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType: nowSession.value.thirdType})
+  }
+})
 
 const emit = defineEmits(["getList","getUserOrGroupInfo"]);
 const lastSelectedTime = ref(0);
@@ -86,11 +118,14 @@ const selectSession = async (items,type) => {
   chatStore.setQuoteContent({});
   if (chatStore.lastSelectedThirdID === items.thirdID) {
     items.unreadNum = 0;
-    updateSessionobj(items);
+    const copyItems = {...items};
+    delete copyItems.draft;
+    updateSessionobj(copyItems);
     // 同一会话只清除未读消息
     chatStore.clearsessionCallIds(items.thirdID);
     return;
   }
+  _stat.push("changeSession",`${items.thirdType==1?'group':'friend'}_${items.thirdID}`);
   // 更新会话状态
   chatStore.setNowSession(items);
   lastSelectedTime.value = now;
@@ -124,7 +159,9 @@ const selectSession = async (items,type) => {
   } finally {
     setSssionListUserReadTimeAndTranslateAuto(items)
     items.unreadNum = 0
-    updateSessionobj(items);
+    const copyItems = {...items};
+    delete copyItems.draft;
+    updateSessionobj(copyItems);
     // console.log('------------更新未读状态:', new Date().getTime(), new Date().toLocaleString())
     emit('getUserOrGroupInfo')
   }

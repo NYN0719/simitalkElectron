@@ -849,7 +849,7 @@ const noChatBg = computed(() =>
       <div :style="{padding: `${15}px`,width:'100%',boxSizing:'border-box',position:'sticky',top:'0',background:'#fff',zIndex:'1'}">
         <searchComponent @closeSearch="handleSidebarMouseEnter" />
       </div>
-      <sessionList @getUserOrGroupInfo = "getUserOrGroupInfo" @getList="sessionGG(nowSession)" ref="sessionListRef"/>
+      <sessionList @getUserOrGroupInfo = "getUserOrGroupInfo" @getList="sessionGG(nowSession)" ref="sessionListRef" :groupDetail="groupDetail" />
     </div>
     <div
       class="drag-bar"
@@ -946,7 +946,7 @@ const noChatBg = computed(() =>
           <chat-list></chat-list>
         </div>
         <editor
-          v-if="!chatStore.multiSelect"
+          v-show="!chatStore.multiSelect"
           @dragover.prevent
           @drop.prevent="handleDrop"
           :groupDetail="groupDetail"
