@@ -133,9 +133,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
         thirdID,
         netChange,
         msgTime,
-        pageSize: length,
+        pageSize: chatList.value.length?chatList.value.length+1:20,
         locateMsgId: data.locateMsgId,
         beforeOrAfter: data.beforeOrAfter,
+        latest:data.latest,
       };
 
       if (data.watchOnline) {
@@ -159,7 +160,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
       } else if (thirdType === 1) {
         list = await getGroupChat(params);
       }
-
       if (list && list.length) {
         if (data.isFirst) {
           if (data.thirdID === nowSession.value.thirdID) {
@@ -188,14 +188,12 @@ export const useChatStore = defineStore("SimiTalk", () => {
     }
   }
 
-  async function getNowSessionLatestChatList({ isSelf,fromServer }) {
+  async function getNowSessionLatestChatList() {
     const { thirdID, thirdType } = nowSession.value;
-    const msgTime = Date.now();
-
     const params = {
       thirdID,
       netChange: false,
-      msgTime,
+      latest:true,
       pageSize: chatList.value.length + 1 > 30 ? 20 : chatList.value.length + 1,
       beforeOrAfter: "before",
       forcePage: true,
@@ -210,14 +208,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
 
     if (list && list.length) {
       chatList.value = [...list];
-      if (isSelf) {
-        eventBus.emit("scrollToBottom");
-      }
-      if(fromServer){
-        checkScrollToBottom()
-      }
+      eventBus.emit("scrollToBottom");
     }
   }
+
 
   function clearChatList(data) {
     const { thirdID } = nowSession.value;
@@ -240,6 +234,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
        chatListNode.scrollTop <
        50
    ) {
+    console.log('222222checkScrollToBottom')
      eventBus.emit("scrollToBottom");
    }
  }

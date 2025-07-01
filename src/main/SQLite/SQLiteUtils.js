@@ -576,6 +576,23 @@ function getChatInfoTable({pageSize = 20,msgTime = new Date().getTime(),friendID
     })
   })
 }
+// 获取表里最新的消息，不根据传参数msgTime 
+function getChatTableLatest({pageSize = 20,friendID}) {
+  return new Promise((resolve) => {
+    //获取当前时间戳
+    const sql = `SELECT ci.* FROM friend_msg_${friendID} ci ORDER BY ci.msgTime DESC LIMIT ${pageSize} `;
+    db.all(sql, (err, rows) => {
+      if (err) {
+        console.log('SQLiteUtils getChatInfoTable error', err);
+        resolve([]);
+      } else {
+        // 数据进行翻转
+        const newRows = rows.reverse()
+        resolve(newRows);
+      }
+    })
+  })
+}
 
 export function getChatInfoTableAfter({pageSize = 20,msgTime = new Date().getTime(),friendID}){
   return new Promise((resolve) => {
@@ -747,5 +764,6 @@ export {
   getChatInfoTable,
   getGroupInfoByClientMsgID,
   addColumnsIfNotExist,
-  updateTableAllColumnValue
+  updateTableAllColumnValue,
+  getChatTableLatest
 };
