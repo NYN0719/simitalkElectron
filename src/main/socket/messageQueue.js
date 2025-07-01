@@ -90,7 +90,6 @@ export default class MessageQueue {
             case OBJECTTYPE.CHAT:
                 console.log("ws message.chat:", `sendUserId:${message.sendUserId},groupId:${message.groupId},time:${message.msgTime}`)
                 // 1代表聊天
-                console.log("1111111", message)
                 await handleChatMessage(message)
                 break
             case OBJECTTYPE.REVOKE:
