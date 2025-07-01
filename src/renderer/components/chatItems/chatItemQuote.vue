@@ -1129,6 +1129,8 @@ pre {
   max-width: 200px;
   max-height: 600px;
   overflow: auto;
+  font-size: calc(var(--global-font-size) * 0.8125);
+  line-height: 1.4;
 }
 </style>
 
