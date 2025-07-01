@@ -227,7 +227,7 @@ export default {
                 }
             });
 
-            tracer.trace(import.meta.env.VITE_API_URL.replace("http://","") );
+            tracer.trace(import.meta.env.VITE_API_URL.replace("http://","").replace("https://","") );
         } catch (ex) {
             console.log(ex);
         }
