@@ -47,16 +47,30 @@ const emit = defineEmits(["update:modelValue"]);
 const cancelAddFriend = async () => {
   emit("update:aboutUsModelShow", false);
 };
+
+
 const openUserService = async () => {
+  let groupValue = '';
+  if(import.meta.env.VITE_APP_TYPE == 'global'){
+    groupValue = locale.value == 'en-US' ? 'simiworld_user_service_agreement_english' : 'simiworld_user_service_agreement'
+  }else{
+    groupValue = locale.value == 'en-US' ? 'simitalk_user_service_agreement_english' : 'simitalk_user_service_agreement'
+  }
   const config = await useAsyncData("getConfig",{
-    group:locale.value == 'en-US' ? 'simitalk_user_service_agreement_english' : 'simitalk_user_service_agreement'
+    group:groupValue
   });
   await window.api.openExternal(config.content.data);
 };
 
 const openPrivacyPolicy = async () => {
+  let groupValue = '';
+  if(import.meta.env.VITE_APP_TYPE == 'global'){
+    groupValue = locale.value == 'en-US' ? 'simiworld_user_privacy_policy_english' : 'simiworld_user_privacy_policy'
+  }else{
+    groupValue = locale.value == 'en-US' ? 'simitalk_user_privacy_policy_english' : 'simitalk_user_privacy_policy'
+  }
   const config = await useAsyncData("getConfig",{
-    group:locale.value == 'en-US' ? 'simitalk_user_privacy_policy_english' : 'simitalk_user_privacy_policy'
+    group:groupValue
   });
   await window.api.openExternal(config.content.data);
 };
