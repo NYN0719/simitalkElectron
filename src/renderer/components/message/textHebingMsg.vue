@@ -178,7 +178,7 @@ const formatQuoteText = computed(() => {
 .textMsg {
   padding: 10px 0;
   border-radius: 4px;
-  font-size: 14px;
+  font-size: var(--global-font-size);
   color: #333;
   line-height: 1.5;
   word-break: break-all;
@@ -198,7 +198,7 @@ const formatQuoteText = computed(() => {
   margin-top: 8px;
   padding-left: 8px;
   color: #999;
-  font-size: 13px;
+  font-size: calc(var(--global-font-size) * 0.8125);
   &::before {
     content: "";
     position: absolute;

@@ -608,6 +608,12 @@ export default{
                     setAppViewLanguage:'設置應用界面文字語言為',
                     setTranslateTargetLanguage:'使用翻譯功能時將文字翻譯為',
                     translateTargetLanguage:'翻譯目標語言',
+                    fontSize:'字體大小',
+                    globalFontSize:'全局字體大小',
+                    small:'小',
+                    standard:'標準',
+                    large:'大',
+                    extraLarge:'超大',
                 },
                 UpdateNotification:{            //更新提示
                 tittle:'SimiTalk',

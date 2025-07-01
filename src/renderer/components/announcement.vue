@@ -333,7 +333,7 @@ const flagShow = () => {
     .contentListItem-date {
       text-align: center;
       font-weight: 400;
-      font-size: 14px;
+      font-size: calc(var(--global-font-size) * 0.875);
       color: #b2b2b2;
       margin-bottom: 15px;
     }
@@ -347,7 +347,7 @@ const flagShow = () => {
       background: #f2f2f2;
       border-radius: 8px;
       line-height: 1.5;
-      font-size: 14px;
+      font-size: calc(var(--global-font-size) * 0.875);
       color: #1a1a1a;
 
       .icon {

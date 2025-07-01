@@ -126,7 +126,7 @@ const sendMsg = async (item) => {
       padding-right: 30px;
       p {
         width: 100%;
-        font-size: 14px;
+        font-size: var(--global-font-size);
         font-weight: 500;
         line-height: 22px;
         text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/

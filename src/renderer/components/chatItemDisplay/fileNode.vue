@@ -90,7 +90,7 @@ const fileTypeIcon = computed(() => {
     overflow: hidden;
 
     .filename {
-      font-size: 14px;
+      font-size: var(--global-font-size);
       color: #333;
       line-height: 20px;
       margin-bottom: 4px;
@@ -100,7 +100,7 @@ const fileTypeIcon = computed(() => {
     }
 
     .filesize {
-      font-size: 12px;
+      font-size: calc(var(--global-font-size) * 0.75);
       color: #999;
       line-height: 16px;
     }

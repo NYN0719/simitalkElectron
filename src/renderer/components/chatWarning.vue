@@ -166,7 +166,7 @@ defineExpose({
 }
 .chat-warning-text {
   color: #8a8380;
-  font-size: 13px;
+  font-size: calc(var(--global-font-size) * 0.8125);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -167,7 +167,7 @@ watch(()=>props.chatItem.isSelected, (val) => {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 20px;
+  font-size: calc(var(--global-font-size) * 1.25);
   cursor: pointer;
 }
 </style>

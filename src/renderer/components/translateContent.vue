@@ -173,8 +173,8 @@ onMounted(() => {
     white-space: pre-wrap;
     word-break: break-word;
     user-select: text;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: var(--global-font-size);
+    line-height: 1.4;
   }
   .translate-content-text-failed {
     display: flex;
@@ -193,7 +193,7 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: calc(var(--global-font-size) * 0.75);
   color: #737373;
   margin-top: 15px;
   height: 14px;
@@ -216,11 +216,11 @@ onMounted(() => {
       gap: 4px;
       margin-right: 10px;
       .el-icon{
-        font-size: 14px;
+        font-size: var(--global-font-size);
       }
     }
     ::v-deep(.el-dropdown .el-dropdown-link) {
-      font-size: 12px;
+      font-size: calc(var(--global-font-size) * 0.75);
       color: #737373!important;
     }
   }

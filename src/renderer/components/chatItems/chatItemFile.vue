@@ -421,7 +421,7 @@ watch(
     justify-content: space-between;
     margin-right: 20px;
     .filename {
-      font-size: 15px;
+      font-size: calc(var(--global-font-size) * 0.9375);
       color: #191919;
       line-height: 20px;
       margin-bottom: 10px;
@@ -431,7 +431,7 @@ watch(
     }
 
     .filesize {
-      font-size: 14px;
+      font-size: var(--global-font-size);
       color: #b2b2b2;
     }
   }
@@ -461,7 +461,7 @@ watch(
       .percentage-value {
         display: inline-block;
         width: 23px;
-        font-size: 12px;
+        font-size: calc(var(--global-font-size) * 0.75);
         color: #fff;
         text-align: center;
         line-height: 23px;

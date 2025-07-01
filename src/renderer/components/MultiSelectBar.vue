@@ -154,7 +154,7 @@ const deleteMessages = () => {
           </div>
         </div>
         <div class="close-box" @click="cancel">
-          <el-icon style="font-size: 26px;"><Close /></el-icon>
+          <el-icon style="font-size: calc(var(--global-font-size) * 1.625);"><Close /></el-icon>
         </div>
       </div>
     </div>
@@ -200,7 +200,7 @@ const deleteMessages = () => {
     }
     .close-box {
       cursor: pointer;
-      font-size: 20px;
+      font-size: calc(var(--global-font-size) * 1.25);
       color: #999;
       line-height: 1;
       width: 50px;
@@ -248,7 +248,7 @@ const deleteMessages = () => {
     }
 
     span {
-      font-size: 12px;
+      font-size: calc(var(--global-font-size) * 0.75);
       color: #333;
       display: inline-block;
       width: 90%;

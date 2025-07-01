@@ -232,7 +232,7 @@ const addFriendSend = async () => {
         width: 240px;
         height: 50px;
         .username {
-          font-size: 14px;
+          font-size: calc(var(--global-font-size) * 0.875);
           font-weight: 600;
           color: #000;
           width: 100%;
@@ -242,7 +242,7 @@ const addFriendSend = async () => {
         }
         .userdesc {
           width: 100%;
-          font-size: 14px;
+          font-size: calc(var(--global-font-size) * 0.875);
           color: #999;
           text-overflow: ellipsis; /*让截断的文字显示为点点。还有一个值是clip意截断不显示点点*/
           white-space: nowrap; /*让文字不换行*/

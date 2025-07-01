@@ -33,7 +33,14 @@ const handleTranslate = async () => {
   border-radius: 6px;
   text-align: center;
   cursor: pointer;
-  font-size: 14px;
+  font-size: calc(var(--global-font-size) * 0.8125);
+  .icon-translate {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+  }
+  font-size: calc(var(--global-font-size) * 0.8125);
   background-color: #5388F4;
   padding: 7px 15px;
 }

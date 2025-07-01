@@ -16,7 +16,7 @@ const props = defineProps({
     padding: 10px 0;
   background: #fff;
   border-radius: 4px;
-  font-size: 14px;
+  font-size: var(--global-font-size);
   color: #333;
   line-height: 1.5;
   word-break: break-all;
