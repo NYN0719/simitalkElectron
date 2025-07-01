@@ -28,12 +28,17 @@
       </p>
       <div class="sessionMsg">
         <p class="session-list-msg">
-          <span
-            style="color: red"
-            v-if="sessionCallIds.has(item.thirdID) && item.sessionContent"
-            >[{{ getI18nPath('atMe') }}]</span
-          >
-          <span v-if="item.disturbSetting && item.unreadNum>0">[{{item.unreadNum}}{{ getI18nPath('unreadNum') }}]</span> {{ translateSessionContent(props.allUtilsTransData,item) }}
+          <span style="color: red" v-if="sessionCallIds.has(item.thirdID) && item.sessionContent">[{{ getI18nPath('atMe') }}]</span>
+          <span v-if="item.draft && !sessionCallIds.has(item.thirdID)" style="color: red">[{{ getI18nPath('draft') }}]</span>
+          <span v-if="item.disturbSetting && item.unreadNum>0">[{{item.unreadNum}}{{ getI18nPath('unreadNum') }}]</span> 
+          
+          <template v-if="item.draft && !sessionCallIds.has(item.thirdID)">
+            {{ item.draft.content.replace(/<img[^>]*>/gi, `[${getI18nPath('image')}]`) }}
+          </template>
+          <template v-else>
+            {{ translateSessionContent(props.allUtilsTransData,item) }}
+          </template>
+          
         </p>
         <div class="miandarao" v-if="item.disturbSetting == 1">
           <img src="@/assets/images/svg/mdr.svg" :alt="getI18nPath('msgRemind')" />

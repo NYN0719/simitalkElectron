@@ -611,6 +611,8 @@ export default {
           msgRemind: "消息免打扰",
           unreadNum: "条",
           atMe: "有人{'@'}我",
+          draft:"草稿",
+          image: "图片"
         },
         sessionMenu: {
           cancelPinChat: "取消置顶",
