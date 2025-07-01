@@ -528,6 +528,23 @@ export function getChatGroupInfoTableAfter({groupId,msgTime,pageSize=20}){
     })
   })
 }
+ function getChatGroupTableLatest({groupId,pageSize=20}){
+  return new Promise((resolve) => {
+    //获取当前时间戳
+    const sql = `SELECT ci.* FROM groupChatTable_${groupId} ci ORDER BY ci.msgTime DESC LIMIT ${pageSize} `;
+    db.all(sql, (err, rows) => {
+      if (err) {
+        console.log('SQLiteUtils getChatInfoTable error', err);
+        resolve([]);
+      } else {
+        // 数据进行翻转
+        const newRows = rows.reverse()
+        console.log("newRows",rows[0])
+        resolve(newRows);
+      }
+    })
+  })
+  }
 
 function getGroupInfoByClientMsgID({
   groupId,
@@ -765,5 +782,6 @@ export {
   getGroupInfoByClientMsgID,
   addColumnsIfNotExist,
   updateTableAllColumnValue,
-  getChatTableLatest
+  getChatTableLatest,
+  getChatGroupTableLatest
 };

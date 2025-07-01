@@ -176,7 +176,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
             const unique = Array.from(
               new Map(merged.map((item) => [item.clientMsgID, item])).values()
             );
-            chatList.value = unique;
+            // 排序防止数据错乱
+            chatList.value = unique.sort((a,b)=>a.msgTime-b.msgTime)
           }
         }
 
@@ -234,7 +235,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
        chatListNode.scrollTop <
        50
    ) {
-    console.log('222222checkScrollToBottom')
      eventBus.emit("scrollToBottom");
    }
  }

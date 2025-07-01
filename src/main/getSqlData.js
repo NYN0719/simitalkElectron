@@ -345,11 +345,11 @@ async function modifyGroupItem(item, nowSession) {
 
 export const getGroupChat = async (
   event,
-  { thirdID: groupID, netChange, pageSize, msgTime,locateMsgId,beforeOrAfter,forcePage }
+  { thirdID: groupID, netChange, pageSize, msgTime,locateMsgId,beforeOrAfter,forcePage,latest }
 ) => {
   // 获取信息
-  const args = { groupId: groupID, msgTime,locateMsgId,beforeOrAfter };
-  if (pageSize && (netChange || forcePage)) {
+  const args = { groupId: groupID, msgTime,locateMsgId,beforeOrAfter,latest };
+  if (pageSize && (netChange || forcePage || latest)) {
     args.pageSize = pageSize;
   }
   let groupInfo = await getGroupChatFromTable(args);
