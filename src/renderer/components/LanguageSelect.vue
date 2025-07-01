@@ -8,9 +8,9 @@
     </span>
     <template #dropdown>
       <el-dropdown-menu>
-        <el-dropdown-item command="zh-CN">简体中文</el-dropdown-item>
-        <el-dropdown-item command="zh-TW">繁體中文</el-dropdown-item>
-        <el-dropdown-item command="en-US">English</el-dropdown-item>
+        <el-dropdown-item command="zh_CN">简体中文</el-dropdown-item>
+        <el-dropdown-item command="zh_TW">繁體中文</el-dropdown-item>
+        <el-dropdown-item command="en_US">English</el-dropdown-item>
       </el-dropdown-menu>
     </template>
   </el-dropdown>
@@ -35,7 +35,7 @@ const props = defineProps({
 const { ipcRenderer } = window.electron
 
 const currentLanguage = computed(() => {
-  return locale.value === 'zh-CN' ? '简体中文' : locale.value === 'en-US' ? 'English' : '繁體中文'
+  return locale.value === 'zh_CN' ? '简体中文' : locale.value === 'en_US' ? 'English' : '繁體中文'
 })
 
 const handleCommand = (command) => {
@@ -52,7 +52,7 @@ const handleCommand = (command) => {
       eventBus.emit("language-change", command);
       
       // 请求主进程重启应用
-      ipcRenderer.send('language-change-restart-system')
+      // ipcRenderer.send('language-change-restart-system')
     })
 }
 </script>

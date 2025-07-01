@@ -113,12 +113,7 @@ const warningText = computed(() => {
   // 群组风险等级大于0，显示风险提示
   if (riskLevel.value > 0) {
     const language = currentLanguage.value
-    const map = {
-      "zh-CN": "zh_CN",
-      "en-US": "en_US",
-      "zh-TW": "zh_TW",
-    }
-    const target = map[language] ?? "zh_CN";
+    const target = language ?? "zh_CN";
     return groupUserPromptConfig.value[target] ?? "";
   }
   return "";

@@ -37,9 +37,9 @@ class CountryIntlConfig {
    */
   getSearchPlaceholder(language) {
     const placeholders = {
-      'zh-CN': '输入国家/地区名称',
-      'zh-TW': '輸入國家/地區名稱',
-      'en-US': 'Enter country/region name'
+      'zh_CN': '输入国家/地区名称',
+      'zh_TW': '輸入國家/地區名稱',
+      'en_US': 'Enter country/region name'
     }
     return placeholders[language] || placeholders['en-US']
   }

@@ -17,15 +17,10 @@ const defaultMsgRiskInfo = JSON.stringify({
   warningText: "",
   matches: [],
 });
-const languageMap = {
-  "zh-CN": "zh_CN",
-  "en-US": "en_US",
-  "zh-TW": "zh_TW",
-}
 
 const getLanguage = (data) => {
   const language = store.get("state.language");
-  const target = languageMap[language] ?? "zh_CN";
+  const target = language ?? "zh_CN";
   return data?.[target] ?? "";
 }
 // earlywarningKeyword 转换为 msgRiskInfo
