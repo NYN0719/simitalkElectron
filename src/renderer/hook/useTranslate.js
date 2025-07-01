@@ -14,7 +14,6 @@ const useTranslate = () => {
   const translate = async ({
     messageId,
     targetLanguage,
-    nowSession,
     chatItem,
   }) => {
     try {
@@ -75,10 +74,6 @@ const useTranslate = () => {
     const sessionListMap = await getState('sessionListMap') ?? {}
     if(sessionListMap[thirdID]){
       sessionListMap[thirdID].autoTranslate = value
-      // 如果开启自动翻译，则记录时间
-      if(value){
-        sessionListMap[thirdID].autoTranslateTime = Date.now() 
-      }
       await setStateSync(sessionListMap,"sessionListMap")
     }
   }
