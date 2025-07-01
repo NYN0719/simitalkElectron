@@ -645,6 +645,12 @@ export default {
           setAppViewLanguage:'Set the application interface text language',
           setTranslateTargetLanguage:'Set the translation target language',
           translateTargetLanguage:'Translation target language',
+          fontSize:'Font size',
+          globalFontSize:'Global font size',
+          small:'Small',
+          standard:'Standard',
+          large:'Large',
+          extraLarge:'Extra large',
         },
         UpdateNotification: {
           //Update tips

@@ -632,6 +632,12 @@ export default {
           setAppViewLanguage:'设置应用界面文字语言为',
           setTranslateTargetLanguage:'使用翻译功能时将文字翻译为',
           translateTargetLanguage:'翻译目标语言',
+          fontSize:'字体大小',
+          globalFontSize:'全局字体大小',
+          small:'小',
+          standard:'标准',
+          large:'大',
+          extraLarge:'超大',
         },
         UpdateNotification: {
           //更新提示

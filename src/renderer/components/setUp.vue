@@ -56,10 +56,10 @@ const getSoundSetting = async () => {
 };
 
 const FONT_SIZE_OPTIONS = [
-  { label: "小", value: "14px" },
-  { label: "标准", value: "16px" },
-  { label: "大", value: "18px" },
-  { label: "超大", value: "20px" },
+  { label: getI18nPath("small"), value: "14px" },
+  { label: getI18nPath("standard"), value: "16px" },
+  { label: getI18nPath("large"), value: "18px" },
+  { label: getI18nPath("extraLarge"), value: "20px" },
 ];
 const fontSize = ref("16px");
 
@@ -81,7 +81,7 @@ const getFontSizeSetting = async () => {
 // 获取当前字体大小的显示文本
 const currentFontSizeLabel = computed(() => {
   const option = FONT_SIZE_OPTIONS.find(item => item.value === fontSize.value);
-  return option ? option.label : '标准';
+  return option ? option.label : getI18nPath("standard");
 });
 
 const userInfoObj = ref({});
@@ -158,9 +158,9 @@ function copyOrderNumber(val) {
           </div>
         </div>
         <div class="settings">
-          <span class="label">字体大小</span>
+          <span class="label">{{ getI18nPath("fontSize") }}</span>
           <div class="setting-item">
-            <span class="desc">全局字体大小</span>
+            <span class="desc">{{ getI18nPath("globalFontSize") }}</span>
             <el-dropdown @command="handleFontSizeChange">
               <span class="el-dropdown-link">
                 {{ currentFontSizeLabel }}
@@ -229,6 +229,7 @@ function copyOrderNumber(val) {
       align-items: center;
       padding: 5px 0 15px;
       line-height: 26px;
+      outline: none;
       .label {
         font-size: calc(var(--global-font-size) * 0.9375);
         margin-right: 15px;
