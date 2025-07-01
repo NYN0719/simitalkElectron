@@ -186,7 +186,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     }
   }
 
-  async function getNowSessionLatestChatList({ scrollToBottom = true }) {
+  async function getNowSessionLatestChatList({ isSelf,fromServer }) {
     const { thirdID, thirdType } = nowSession.value;
     const msgTime = Date.now();
 
@@ -208,8 +208,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
 
     if (list && list.length) {
       chatList.value = [...list];
-      if (scrollToBottom) {
+      if (isSelf) {
         eventBus.emit("scrollToBottom");
+      }
+      if(fromServer){
+        checkScrollToBottom()
       }
     }
   }
@@ -225,22 +228,24 @@ export const useChatStore = defineStore("SimiTalk", () => {
     if (!data) return;
     chatList.value = data;
   }
-
+ function checkScrollToBottom(){
+   //检查滚动高度
+   const chatListNode = document.getElementById("chat-list-vir");
+   if (
+     chatListNode &&
+     chatListNode.children[0].clientHeight -
+       chatListNode.clientHeight -
+       chatListNode.scrollTop <
+       50
+   ) {
+     eventBus.emit("scrollToBottom");
+   }
+ }
   function pushDataChat(data) {
     const { thirdID, msgData, isSelf } = data;
     if (nowSession.value.thirdID === thirdID) {
       chatList.value.push(msgData);
-      //检查滚动高度
-      const chatListNode = document.getElementById("chat-list-vir");
-      if (
-        chatListNode &&
-        chatListNode.children[0].clientHeight -
-          chatListNode.clientHeight -
-          chatListNode.scrollTop <
-          50
-      ) {
-        eventBus.emit("scrollToBottom");
-      }
+      checkScrollToBottom()
       if (data.msgBelong !== 0) {
         chatList.value = Array.from(
           new Map(chatList.value.map((item) => [item.msgTime, item])).values()
