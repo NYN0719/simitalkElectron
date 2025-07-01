@@ -16,7 +16,7 @@ async function init(id) {
       if(import.meta.env.VITE_APP_TYPE !== "global"){
         ipcRenderer.send('initSensitiveWords')
       }
-      
+
       // 监听数据库初始化完成事件
       ipcRenderer.once('initDB-complete', (event, result) => {
         if (result.success) {
@@ -31,6 +31,7 @@ async function init(id) {
 
     // 2.数据库初始化完成后，再连接socket
     await connectSocket()
+    _stat.init();
    
     // 跳转到主页 
     console.log('提前进入主页')
