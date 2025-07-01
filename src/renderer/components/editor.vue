@@ -16,7 +16,7 @@ import { getGroupUserByGroupId } from "@/common/utils/ipcRender/ipcRenderGroupUs
 import { insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";
 import { uploadFile, uploadImge, shengWangGetToken } from "@/api";
-import { formatBytes, isEmptyObj } from "@/common/utils";
+import { formatBytes, isEmptyObj,formatString } from "@/common/utils";
 import base64ToFile from "@/common/utils/base64ToFile";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import emojiList from "@/common/utils/emoji";
