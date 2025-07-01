@@ -16,6 +16,14 @@ import {getHistoryChat} from "@/common/utils/ipcRender/ipcRenderChat";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { getAllUtilsTransData } from "@/common/utils/translate";
+
+
+const props = defineProps({
+  groupDetail: {
+    type: Object,
+  }
+});
+
 const allUtilsTransData = ref(getAllUtilsTransData())
 const { ipcRenderer } = window.electron;
 const chatStore = useChatStore();
@@ -37,7 +45,12 @@ const sessionList = computed(() => {
   const draftList = chatStore.draftList;
   draftList.forEach(item=>{
     const a = list.find(l=> l.thirdID === item.thirdID && l.thirdType === item.thirdType);
-    a.draft = item;
+    if(a){
+      a.draft = item;  
+    }else{
+      chatStore.delSessionDraft({thirdID:item.thirdID,thirdType: item.thirdType})
+    }
+    
   })
 
   list.sort((a,b)=>{
@@ -54,6 +67,12 @@ watch(
     // 在这里可以执行其他操作，比如更新 UI 或者发送请求
   }
 );
+
+watch(props.groupDetail,()=>{
+  if(!props.groupDetail?.groupType){
+    chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType: nowSession.value.thirdType})
+  }
+})
 
 const emit = defineEmits(["getList","getUserOrGroupInfo"]);
 const lastSelectedTime = ref(0);

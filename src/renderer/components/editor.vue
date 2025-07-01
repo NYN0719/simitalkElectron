@@ -1068,7 +1068,7 @@ const updateDraft = function(){
   })
 }
 
-watch(()=>nowSession.value.thirdID,()=>{
+watch(nowSession,()=>{
   getDraft();
 })
 
@@ -1078,6 +1078,7 @@ const getDraft = function(){
   if(draft){
     chatStore.setQuoteContent(draft.quoteObj);
     chatStore.callListArr = draft.callListArr;
+    
     nextTick(()=>{
       editor.value.innerHTML = draft.content;
       setCursorPosition(editor.value, draft.content.length);

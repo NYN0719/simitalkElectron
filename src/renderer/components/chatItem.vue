@@ -349,7 +349,7 @@ function getExitGroupMsg(){
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.ADDGROUP" class="chat-item-revoke">
       <p>{{ getAddGroupMsg() }}</p>
     </div>
-    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.INFORMEXITGROUP" class="chat-item-revoke">
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.INFORMEXITGROUP || chatItem.msgType === MESSAGE_TYPE.EXITGROUP" class="chat-item-revoke">
       <p>{{ getExitGroupMsg() }}</p>
     </div>
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.Add">
