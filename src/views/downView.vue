@@ -56,7 +56,11 @@ const handleDownload = () => {
   timer = setTimeout(() => {
     document.removeEventListener('visibilitychange', onVisibilityChange);
     isLoading.value = false;
-    window.location.href = DOWNLOAD_IOS;
+    if (device === 'ios') {
+      window.location.href = DOWNLOAD_IOS;
+    } else if (device === 'android') {
+      window.location.href = DOWNLOAD_ANDROID;
+    }
   }, 2000);
 };
 </script>
@@ -67,13 +71,16 @@ const handleDownload = () => {
       <div class="header_logo">
         <img src="../assets/images/icon.png" class="icon-img" />
       </div>
-      <div class="header_text">
+    </div>
+    <div class="header_text">
         <div class="header_text_title">SimiTalk</div>
         <div class="header_text_desc">{{ t("downView.downAppTips") }}</div>
       </div>
-    </div>
     <div class="content">
       <img src="../assets/images/downloadConten.png" alt="" />
+    </div>
+    <div class="footer_bg">
+      <img src="../assets/images/Subtract.png" alt="" />
     </div>
     <div class="footer_down">
       <button type="button" class="down" @click="handleDownload" :disabled="isLoading">
@@ -91,11 +98,11 @@ const handleDownload = () => {
           </template>
         </span>
       </button>
-      <button type="button" class="open" @click="handleDownload" :disabled="isLoading">
-        <span class="open-text">
+      <button type="button" class="down" @click="handleDownload" :disabled="isLoading">
+        <span class="down-text">
           <template v-if="isLoading">
             <svg class="loading-icon" viewBox="0 0 50 50" width="18" height="18">
-              <circle cx="25" cy="25" r="20" fill="none" stroke="#3D8AF5" stroke-width="4" stroke-linecap="round" stroke-dasharray="31.4 31.4" transform="rotate(-90 25 25)">
+              <circle cx="25" cy="25" r="20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="31.4 31.4" transform="rotate(-90 25 25)">
                 <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite"/>
               </circle>
             </svg>
@@ -111,25 +118,33 @@ const handleDownload = () => {
 </template>
 
 <style scoped lang="less">
-.box {
-  background: url("../assets/images/downLoadBg.jpg") no-repeat;
-  background-size: 100% 100%;
+html, body, #app {
+  height: 100vh;
+  margin: 0;
+  padding: 0;
   overflow: hidden;
-  width: 90vw;
-  max-width: 375px;
+}
+.box {
+  background-size: 100% 100%;
+  width: 100vw;
   min-width: 320px;
+  height: 100vh;
   margin: 0 auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  // background:#fff;
 }
 .header {
   display: flex;
   align-items: center;
   justify-content: center;
   margin-top: 40px;
-  align-items: stretch;
 }
 .header_logo {
-  width: 52px;
-  height: 52px;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 15px;
 }
 .icon-img {
   width: 100%;
@@ -137,135 +152,114 @@ const handleDownload = () => {
 .header_text {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 5px 10px;
+  text-align: center;
 }
 .header_text_title {
   color: #000;
   text-align: center;
-  font-feature-settings: "liga" off, "clig" off;
   font-family: PangMenZhengDao;
-  font-size: 22px;
+  font-size: 32px;
   font-style: normal;
   font-weight: 400;
+  margin-bottom: 5px;
 }
 .header_text_desc {
   color: #000;
   text-align: center;
-  font-feature-settings: "liga" off, "clig" off;
   font-family: "PingFang SC";
-  font-size: 14px;
+  font-size: 20px;
   font-style: normal;
-  font-weight: 400;
+  font-weight: 500;
 }
 .content {
-  width: 60%;
-  margin: 100px auto 0;
-  // overflow: hidden;
-
-  img {
-    width: 100%;
-    height: 100%;
-  }
+  margin: 0 20%;
+  margin-top: 16px; 
+  height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.content img {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
 }
 .footer_down {
-  width: 90vw;
-  max-width: 375px;
+  width: 100%;
   min-width: 320px;
-  left: 50%;
-  transform: translateX(-50%);
-  height: 40%;
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: url('../assets/images/Subtract.png') no-repeat;
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-
+  margin-top: -130px;
+  // padding: 60px 0;
 }
-
+.down, .open {
+  width: 80%;
+  max-width: 420px;
+  height: 60px;
+  border-radius: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  cursor: pointer;
+  border: none;
+}
 .down {
-  width: 80%;
-  max-width: 420px;
-  height: 60px;
-  background: linear-gradient(90deg, #3D8AF5 0%, #3DB6F5 100%);
-  border-radius: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 24px;
-  box-shadow: 0 2px 8px rgba(61,138,245,0.08);
-  cursor: pointer;
-  border: none;
+  background: #1777FF;
 }
-.open{
-  border: none;
-}
-
-.down-text {
-    color: #FFF;
-    text-align: center;
-    font-feature-settings: 'liga' off, 'clig' off;
-    font-family: "PingFang SC";
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 500;
-}
-
 .open {
-  width: 80%;
-  max-width: 420px;
-  height: 60px;
   border: 2px solid #3D8AF5;
-  border-radius: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: #fff;
-  cursor: pointer;
 }
-
+.down-text {
+  color: #FFF;
+  text-align: center;
+  font-family: "PingFang SC";
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 600;
+}
 .open-text {
-    color: #3D8AF5;
-    text-align: center;
-    font-feature-settings: 'liga' off, 'clig' off;
-    font-family: "PingFang SC";
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 500;
+  color: #3D8AF5;
+  text-align: center;
+  font-family: "PingFang SC";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
 }
-
 .loading-icon {
   vertical-align: middle;
   margin-right: 6px;
-}
-.down[disabled]{
-  border: transparent;
 }
 .down[disabled], .open[disabled] {
   opacity: 0.6;
   pointer-events: none;
 }
-@media (max-width: 500px) {
-  .box {
-    width: 100vw;
-    max-width: 100vw;
-    min-width: 0;
-    left: 0;
-    transform: none;
-  }
-  .footer_down {
-    width: 100vw;
-    max-width: 100vw;
-    min-width: 0;
-    left: 0;
-    transform: none;
+.footer_bg{
+  width: 100%;
+  height: 170px;
+  img{
+    width: 100%;
+    height: 100%;
   }
 }
+// @media (max-width: 500px) {
+//   .box {
+//     width: 100vw;
+//     max-width: 100vw;
+//     min-width: 0;
+//     height: 100vh;
+//     overflow: hidden;
+//     position: relative;
+//   }
+//   .footer_down {
+//     position: relative ;
+//     z-index: 999;
+//     margin-top: -70px;
+//     padding-top: 70px;
+//   }
+// }
 </style>
