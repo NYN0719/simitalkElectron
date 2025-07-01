@@ -550,7 +550,7 @@ onBeforeUnmount(() => {
     .menu-list-edit {
       position: absolute;
       left: 160%;
-      min-width: 150px;
+      min-width: 155px;
       bottom: 20px;
       background: #e0e1e2;
       border-radius: 0 8px 8px 0;

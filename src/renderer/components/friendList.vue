@@ -5,7 +5,6 @@ import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
 import CommonAvatarImage from "./commonAvatarImage.vue"
 const chatStore = useChatStore();
-import { ElMessage } from "element-plus";
 import { initAgora } from "@/common/utils/basicEngagement";
 import addFriend from "./addFriend.vue";
 import useNowSession from "@/hook/useNowSeesion";
@@ -126,7 +125,7 @@ const handleInput = (val) => {
   currentLength.value = calculateEffectiveLength(val);
   // 检查输入的有效性
   if (currentLength.value > 20) {
-    ElMessage.error(getI18nPath('totalLengthTips'));
+    createMessage(getI18nPath('totalLengthTips'))
     selectedfriend.value.markName = truncateToValidLength(val, 20);
   }
 };
@@ -197,10 +196,7 @@ const updateFriendMarkName = async () => {
 };
 function copyOrderNumber(val) {
   navigator.clipboard.writeText(val).then(() => {
-    ElMessage({
-      type: "success",
-      message: getI18nPath('copySuccess'),
-    });
+    createMessage(getI18nPath('copySuccess'))
   });
 }
 const voiceCall = async (type) => {
@@ -221,7 +217,7 @@ const voiceCall = async (type) => {
     };
     initAgora(data);
   } else {
-    $message.error(getI18nPath('getTokenFailed'));
+    createMessage(getI18nPath('getTokenFailed'));
   }
 };
 const filteredData = computed(() => {
