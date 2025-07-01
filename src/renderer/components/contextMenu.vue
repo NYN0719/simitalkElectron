@@ -678,9 +678,9 @@ const handleTranslateFeeback = async () => {
     chartType:nowSession.value.thirdType,
     sendUserId:userInfo.id,
     messageId: chatItemObj.value.clientMsgID,
-    messageBody: chatItemObj.value.msgContent,
+    messageBody: chatItemObj.value.msgContent.replace(/\n/g, ''),
     sendTime: dayjs(chatItemObj.value.msgTime).format('YYYY-MM-DD HH:mm:ss'),
-    translateMessageBody:chatItemObj.value.messageTranslateContent,
+    translateMessageBody:chatItemObj.value.messageTranslateContent.replace(/\n/g, ''),
     groupId:nowSession.value.thirdType==1?chatStore.nowSession.thirdID:'',
     translationLanguage:localStorage.getItem('language')
   })
