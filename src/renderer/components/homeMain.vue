@@ -1300,7 +1300,7 @@ const noChatBg = computed(() =>
         .main-box-top-title {
           line-height: 22px;
           font-weight: 500;
-          font-size: 18px;
+          font-size: calc(var(--global-font-size) * 1.125);
           color: #1a1a1a;
           max-width: 300px;
           text-overflow: ellipsis;
@@ -1313,7 +1313,7 @@ const noChatBg = computed(() =>
 
         .main-box-top-count {
           font-weight: 500;
-          font-size: 17px;
+          font-size: calc(var(--global-font-size) * 1.0625);
 
           color: #1a1a1a;
         }
@@ -1385,7 +1385,7 @@ const noChatBg = computed(() =>
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            font-size: 14px;
+            font-size: calc(var(--global-font-size) * 0.875);
             color: #7f7f7f;
             margin-top: 8px;
             padding-bottom: 2px;
@@ -1423,7 +1423,7 @@ const noChatBg = computed(() =>
             // flex-shrink: 0;
             .top-box-title {
               font-weight: 600;
-              font-size: 14px;
+              font-size: calc(var(--global-font-size) * 0.875);
               color: #191919;
             }
             .seesionName {
@@ -1433,7 +1433,7 @@ const noChatBg = computed(() =>
               overflow: hidden;
               /* 超出部分隐藏 */
               text-overflow: ellipsis;
-              font-size: 14px;
+              font-size: calc(var(--global-font-size) * 0.875);
               color: #7f7f7f;
               text-align: right;
               flex: 1;
@@ -1441,7 +1441,7 @@ const noChatBg = computed(() =>
             .top-box-content {
               width: 250px; /* 或其他合适的宽度 */
               font-weight: 400;
-              font-size: 14px;
+              font-size: calc(var(--global-font-size) * 0.875);
               color: #7f7f7f;
               margin-top: 9px;
               white-space: nowrap;
@@ -1467,7 +1467,7 @@ const noChatBg = computed(() =>
 
     .moredrawer-btn {
       width: 100%;
-      font-size: 14px;
+      font-size: calc(var(--global-font-size) * 0.875);
       color: #e55e58;
       text-align: center;
       line-height: 56px;
@@ -1478,7 +1478,7 @@ const noChatBg = computed(() =>
   .viewMore {
     width: 100%;
     font-weight: 400;
-    font-size: 14px;
+    font-size: calc(var(--global-font-size) * 0.875);
     color: #7f7f7f;
     padding-bottom: 10px;
     display: flex;
@@ -1492,7 +1492,7 @@ const noChatBg = computed(() =>
   align-items: center;
   span {
     font-weight: 500;
-    font-size: 18px;
+    font-size: calc(var(--global-font-size) * 1.125);
     color: #1a1a1a;
   }
 }
@@ -1509,7 +1509,7 @@ const noChatBg = computed(() =>
     background: #dadada;
     align-items: center;
     font-weight: 400;
-    font-size: 13px;
+    font-size: calc(var(--global-font-size) * 0.8125);
     color: #9e9e9e;
 
     .noticeMsg {
@@ -1559,7 +1559,7 @@ const noChatBg = computed(() =>
     margin-right: 10px;
   }
   .groupNameMsg {
-    font-size: 14px;
+    font-size: calc(var(--global-font-size) * 0.875);
     color: #7f7f7f;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1575,7 +1575,7 @@ const noChatBg = computed(() =>
   padding: 10px 0;
   width: 100%;
   text-align: center;
-  font-size: 14px;
+  font-size: calc(var(--global-font-size) * 0.875);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1590,7 +1590,7 @@ const noChatBg = computed(() =>
   width: 100%;
   // width: 38px;
   color: #fff;
-  font-size: 9px;
+  font-size: calc(var(--global-font-size) * 0.5625);
   position: absolute;
   bottom: 0;
   text-align: center;
@@ -1600,7 +1600,17 @@ const noChatBg = computed(() =>
   opacity: 0.7;
   border-radius: 0px 0px 10px 10px;
 }
-
+:deep(.el-input__inner) {
+    height: 32px;
+    line-height: 32px;
+    padding-top: 3px;
+    padding-bottom: 0 !important;
+    font-size: var(--global-font-size);
+}
+:deep(.el-input__inner::placeholder) {
+    font-size: var(--global-font-size);
+    line-height: 32px !important;
+}
 </style>
 <style>
 .el-popper.is-tooltip_customized {

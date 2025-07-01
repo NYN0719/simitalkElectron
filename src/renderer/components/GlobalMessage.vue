@@ -51,7 +51,7 @@ defineExpose({
   border-radius: 4px;
   background: rgba(0, 0, 0, 0.7);
   color: white;
-  font-size: 14px;
+  font-size: calc(var(--global-font-size) * 0.875);
   pointer-events: none;
 
   .message-content {

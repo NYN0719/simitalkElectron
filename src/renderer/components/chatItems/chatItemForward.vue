@@ -203,7 +203,7 @@ const processUserArray = (userArray) => {
 }
 
 .forward-title {
-  font-size: 14px;
+  font-size: var(--global-font-size);
   color: #191919;
   white-space: nowrap; /* 不换行 */
   overflow: hidden; /* 隐藏超出部分 */
@@ -233,7 +233,7 @@ const processUserArray = (userArray) => {
   text-overflow: ellipsis;
   padding-bottom: 2px;
   color: #b2b2b2;
-  font-size: 13px;
+  font-size: calc(var(--global-font-size) * 0.8125);
   line-height: 1.2;
 }
 
@@ -256,7 +256,7 @@ const processUserArray = (userArray) => {
   padding: 1px 0;
   line-height: 1.3;
   color: #b2b2b2;
-  font-size: 13px;
+  font-size: calc(var(--global-font-size) * 0.8125);
   font-family: PingFang SC;
   font-weight: normal;
   

@@ -19,6 +19,7 @@ import message from '@/common/plugins/globalMessage'
 import '@/common/utils/ipcRendererEvents'
 import '@/common/utils/log'
 import i18n from './i18n/index'
+import { getState } from '@/store';
 const app = createApp(App)
 
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
@@ -46,4 +47,10 @@ if (import.meta.env.VITE_APP_TYPE === 'global') {
 const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development"
 if (isDev) {
 	document.title = `私米 ${import.meta.env.VITE_APP_NAME} Dev`
-} 
+}
+
+getState('state').then(state => {
+	if (state && state.fontSize) {
+		document.documentElement.style.setProperty('--global-font-size', state.fontSize);
+	}
+}); 

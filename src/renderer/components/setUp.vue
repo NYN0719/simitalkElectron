@@ -1,7 +1,7 @@
 <script setup>
-import { onMounted, ref } from "vue";
+import { onMounted, ref, computed } from "vue";
 import { getState, setState, getUserInfo } from "@/store";
-import { ElMessage,ElMessageBox } from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
 import { logoutFunction } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
 import LanguageSelect from "./LanguageSelect.vue";
@@ -24,16 +24,16 @@ const cancleSetUp = async () => {
 };
 // 退出登录
 const logout = () => {
-  ElMessageBox.confirm(getI18nPath('logoutTips'), getI18nPath('tips'), {
-    confirmButtonText: getI18nPath('confirm'),
-    cancelButtonText: getI18nPath('cancel'),
+  ElMessageBox.confirm(getI18nPath("logoutTips"), getI18nPath("tips"), {
+    confirmButtonText: getI18nPath("confirm"),
+    cancelButtonText: getI18nPath("cancel"),
     type: "warning",
   })
     .then(() => {
       logoutFunction();
-      chatStore.setLastSelectedThirdID(0)
+      chatStore.setLastSelectedThirdID(0);
       setState({}, "selectedfriend");
-      setState(false,"sessionListFoldStatus");
+      setState(false, "sessionListFoldStatus");
       emit("update:setUpModelShow", false);
     })
     .catch((e) => {
@@ -50,13 +50,44 @@ const handleSoundChange = async (value) => {
 
 // 获取声音设置
 const getSoundSetting = async () => {
-    const sound = await getState("state");
+  const sound = await getState("state");
   // 0 代表开启声音，1 代表关闭声音
   notificationSound.value = sound.notificationSound == 0 ? true : false;
 };
-const userInfoObj = ref({}); 
+
+const FONT_SIZE_OPTIONS = [
+  { label: getI18nPath("small"), value: "14px" },
+  { label: getI18nPath("standard"), value: "16px" },
+  { label: getI18nPath("large"), value: "18px" },
+  { label: getI18nPath("extraLarge"), value: "20px" },
+];
+const fontSize = ref("16px");
+
+const handleFontSizeChange = async (value) => {
+  fontSize.value = value;
+  document.documentElement.style.setProperty("--global-font-size", value);
+  const global = await getState();
+  let newGlobal = Object.assign({}, global);
+  newGlobal.fontSize = value;
+  setState(newGlobal, "state");
+};
+
+const getFontSizeSetting = async () => {
+  const state = await getState('state');
+  fontSize.value = state.fontSize || '16px';
+  document.documentElement.style.setProperty('--global-font-size', fontSize.value);
+};
+
+// 获取当前字体大小的显示文本
+const currentFontSizeLabel = computed(() => {
+  const option = FONT_SIZE_OPTIONS.find(item => item.value === fontSize.value);
+  return option ? option.label : getI18nPath("standard");
+});
+
+const userInfoObj = ref({});
 onMounted(async () => {
   getSoundSetting();
+  getFontSizeSetting();
   const userInfo = await getUserInfo();
   userInfoObj.value = userInfo;
 });
@@ -64,7 +95,7 @@ function copyOrderNumber(val) {
   navigator.clipboard.writeText(val).then(() => {
     ElMessage({
       type: "success",
-      message: getI18nPath('copySuccess'),
+      message: getI18nPath("copySuccess"),
     });
   });
 }
@@ -92,35 +123,62 @@ function copyOrderNumber(val) {
               /></el-icon>
             </div>
           </div>
-          <el-button type="primary" class="logout-btn" @click="logout"
-            >{{ getI18nPath('logout') }}</el-button
-          >
+          <el-button type="primary" class="logout-btn" @click="logout">{{
+            getI18nPath("logout")
+          }}</el-button>
         </div>
         <div class="settings">
-          <span class="label">{{ getI18nPath('tipsVoice') }}</span>
+          <span class="label">{{ getI18nPath("tipsVoice") }}</span>
           <div class="setting-item">
-            <span class="desc">{{ getI18nPath('newMsgVoice') }}</span>
+            <span class="desc">{{ getI18nPath("newMsgVoice") }}</span>
             <el-switch
               v-model="notificationSound"
               @change="handleSoundChange"
               class="sound-switch"
             />
           </div>
-         
         </div>
         <div class="settings">
-          <span class="label">{{ getI18nPath('selectLang') }}</span>
+          <span class="label">{{ getI18nPath("selectLang") }}</span>
           <div class="setting-item">
-            <span class="desc">{{ getI18nPath('setAppViewLanguage') }}</span>
+            <span class="desc">{{ getI18nPath("setAppViewLanguage") }}</span>
             <LanguageSelect />
           </div>
         </div>
-       <!-- 翻译目标语言 -->
+        <!-- 翻译目标语言 -->
         <div class="settings">
-          <span class="label">{{ getI18nPath('translateTargetLanguage') }}</span>
+          <span class="label">{{
+            getI18nPath("translateTargetLanguage")
+          }}</span>
           <div class="setting-item">
-            <span class="desc">{{ getI18nPath('setTranslateTargetLanguage') }}</span>
+            <span class="desc">{{
+              getI18nPath("setTranslateTargetLanguage")
+            }}</span>
             <TranslateLanguageSelect />
+          </div>
+        </div>
+        <div class="settings">
+          <span class="label">{{ getI18nPath("fontSize") }}</span>
+          <div class="setting-item">
+            <span class="desc">{{ getI18nPath("globalFontSize") }}</span>
+            <el-dropdown @command="handleFontSizeChange">
+              <span class="el-dropdown-link">
+                {{ currentFontSizeLabel }}
+                <el-icon class="el-icon--right">
+                  <ArrowDown />
+                </el-icon>
+              </span>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item
+                    v-for="item in FONT_SIZE_OPTIONS"
+                    :key="item.value"
+                    :command="item.value"
+                    >{{ item.label }}</el-dropdown-item
+                  >
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
           </div>
         </div>
       </div>
@@ -149,13 +207,13 @@ function copyOrderNumber(val) {
       flex: 1;
 
       .nickname {
-        font-size: 16px;
+        font-size: var(--global-font-size);
         font-weight: 500;
         margin-bottom: 5px;
       }
 
       .user-id {
-        font-size: 14px;
+        font-size: calc(var(--global-font-size) * 0.875);
         color: #999;
       }
     }
@@ -171,15 +229,16 @@ function copyOrderNumber(val) {
       align-items: center;
       padding: 5px 0 15px;
       line-height: 26px;
+      outline: none;
       .label {
-        font-size: 15px;
+        font-size: calc(var(--global-font-size) * 0.9375);
         margin-right: 15px;
       }
 
       .desc {
-        flex: 1;
+        font-size: calc(var(--global-font-size) * 0.8125);
         color: #999;
-        font-size: 13px;
+        flex: 1;
       }
 
       .sound-switch {
@@ -193,4 +252,11 @@ function copyOrderNumber(val) {
 :deep(.el-dialog__body) {
   padding: 0 20px 20px;
 }
+
+
+
+:deep(.el-dropdown) {
+  margin-left: auto;
+}
+
 </style>

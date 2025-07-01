@@ -849,7 +849,7 @@ const handleTranslateFeeback = async () => {
   padding: 8px 14px;
   cursor: pointer;
   color: #1a1a1a;
-  font-size: 14px;
+  font-size: calc(var(--global-font-size) * 0.875);
   margin: 0 6px;
   border-radius: 4px;
 }

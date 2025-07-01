@@ -194,8 +194,8 @@ pre {
   white-space: pre-wrap;
   word-wrap: break-word;
   color: #1a1a1a;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--global-font-size);
+  line-height:  calc(var(--global-font-size) * 1.5);
   user-select: text;
 
   .more {

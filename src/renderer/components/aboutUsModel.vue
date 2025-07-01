@@ -303,20 +303,20 @@ const handleCloseQuestionDialog = () => {
   text-align: center;
   .versionMsg-title {
     font-weight: 600;
-    font-size: 16px;
+    font-size: var(--global-font-size);
     margin-bottom: 4px;
     color: #1a1a1a;
   }
   .versionMsg-version {
     font-weight: 400;
-    font-size: 14px;
+    font-size: calc(var(--global-font-size) * 0.875);
     color: #1a1a1a;
   }
 }
 .reserved {
   margin-top: 20px;
   font-weight: 500;
-  font-size: 12px;
+  font-size: calc(var(--global-font-size) * 0.75);
   color: #b2b2b2;
   text-align: center;
   padding-bottom: 23px;
