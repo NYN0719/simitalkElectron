@@ -1605,10 +1605,10 @@ const noChatBg = computed(() =>
     line-height: 32px;
     padding-top: 3px;
     padding-bottom: 0 !important;
-    font-size: var(--global-font-size);
+    font-size: calc(var(--global-font-size) * 0.8125);
 }
 :deep(.el-input__inner::placeholder) {
-    font-size: var(--global-font-size);
+    font-size: calc(var(--global-font-size) * 0.8125);
     line-height: 32px !important;
 }
 </style>
