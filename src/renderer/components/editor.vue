@@ -1082,6 +1082,7 @@ const getDraft = function(){
     chatStore.callListArr = draft.callListArr;
     
     nextTick(()=>{
+      if(!editor.value) return;
       editor.value.innerHTML = draft.content;
       setCursorPosition(editor.value, draft.content.length);
     })
