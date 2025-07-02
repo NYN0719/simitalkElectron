@@ -951,6 +951,7 @@ const selectAllTopic = () => {
     font-style: normal;
     font-weight: 400;
     line-height: 20px; /* 137.5% */
+    margin-bottom: 8px;
 }
 .card-text-topic{
     color: #3D8AF5;
