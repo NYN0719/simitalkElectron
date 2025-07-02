@@ -83,6 +83,7 @@ const selectedThirdID = ref(null); // 新增状态标志
 const setSssionListUserReadTimeAndTranslateAuto = async (items) => {
   const now = Date.now();
   const sessionListMap = await getState('sessionListMap') ?? {}
+    delete items.draft;
   if(sessionListMap[items.thirdID]){
     sessionListMap[items.thirdID] = {
       ...sessionListMap[items.thirdID],
