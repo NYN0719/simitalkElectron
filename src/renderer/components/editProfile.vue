@@ -41,7 +41,7 @@
           <div class="editContent_item_left">{{ getI18nPath('name') }}</div>
           <div class="editContent_item_right" v-if="!userNickFocus">
             {{ userInfo.userNick }}
-            <span class="noAdd" v-if="!userInfo.userNick">{{ getI18nPath('notAdd') }}</span>
+            <span class="noAdd" v-if="!userInfo.userNick">{{ getI18nPath('notAddYet') }}</span>
           </div>
           <div class="editContent_item_right" v-else>
             <el-input
