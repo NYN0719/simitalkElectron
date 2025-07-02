@@ -1040,7 +1040,8 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
 watch(()=>quoteObj.value,(newVal,oldVal)=>{
   
   if(isEmptyObj(newVal)){
-    if(!editor && !editor.value && !editor.value.innerHTML && !isEmptyObj(oldVal)){
+    if(!editor && !editor.value) return;
+    if(!editor.value.innerHTML && !isEmptyObj(oldVal)){
       chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
     }
 
