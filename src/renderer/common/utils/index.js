@@ -374,7 +374,7 @@ function isMsgCanSelect(chatItem) {
   const { msgType, fileState, msgState } = chatItem;
   if (
     msgType === MESSAGE_TYPE.TEXT ||
-    (msgType === MESSAGE_TYPE.IMAGE && msgState !== 3) ||
+    (msgType === MESSAGE_TYPE.IMAGE && msgState !== 3 && chatItem.localUrl) ||
     msgType === MESSAGE_TYPE.QUOTE ||
     (msgType === MESSAGE_TYPE.FILE && fileState === 1) ||
     (msgType === MESSAGE_TYPE.VIDEO && fileState === 1)
