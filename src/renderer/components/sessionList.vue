@@ -197,7 +197,9 @@ const topSessionList = computed(()=>{
   return sessionList.value.filter((item) => {
     return !!item.isTop && item.sessionName
   }).sort((a,b)=>{
-    return b.sessionTime - a.sessionTime
+    const a1 = chatStore.draftList.find(d=> d.thirdID === a.thirdID && d.thirdType === a.thirdType)
+    const b1 = chatStore.draftList.find(d=> d.thirdID === b.thirdID && d.thirdType === b.thirdType)
+    return (b1?b1.time : b.sessionTime) - (a1?a1.time:a.sessionTime)
   });
 })
 
