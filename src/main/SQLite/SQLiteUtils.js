@@ -94,6 +94,7 @@ async function addColumnToAllTable() {
     });
   // });
 }
+
 export function getDatabaseConnection(){
   return db;
 }
@@ -759,6 +760,21 @@ function updateTableAllColumnValue(tableName,columnName,columnValue){
     });
   });
 }
+
+// 获取所有表名
+function getAllTableNames(){
+  return new Promise((resolve, reject) => {
+    db.all(
+      `SELECT name FROM sqlite_master 
+       WHERE type='table' AND 
+       (name LIKE 'friend_msg_%' OR name LIKE 'groupChatTable_%')`,
+      (err, rows) => {
+        if (err) reject(err);
+        else resolve(rows.map(row => row.name));
+      }
+    );
+  })
+}
 export {
   initDB,
   closeDB,
@@ -782,5 +798,6 @@ export {
   addColumnsIfNotExist,
   updateTableAllColumnValue,
   getChatTableLatest,
-  getChatGroupTableLatest
+  getChatGroupTableLatest,
+  getAllTableNames
 };
