@@ -99,6 +99,9 @@ function copyOrderNumber(val) {
     });
   });
 }
+const handleTranslateLanguageChange = () => {
+  chatStore.clearTableMsgTranslateStatus();
+}
 </script>
 
 <template>
@@ -154,7 +157,7 @@ function copyOrderNumber(val) {
             <span class="desc">{{
               getI18nPath("setTranslateTargetLanguage")
             }}</span>
-            <TranslateLanguageSelect />
+            <TranslateLanguageSelect @change="handleTranslateLanguageChange"/>
           </div>
         </div>
         <!-- <div class="settings">
