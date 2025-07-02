@@ -231,8 +231,8 @@ export default {
                 }
             });
             // console.log(import.meta.env.VITE_API_URL.replace("http://","").replace("https://","").replace(":8199",""))
-            tracer.trace(import.meta.env.VITE_API_URL.replace("http://","").replace("https://","").replace(":8199",""));
-            // tracer.trace("imsk.simitalk.com" );
+            // tracer.trace(import.meta.env.VITE_API_URL.replace("http://","").replace("https://","").replace(":8199",""));
+            tracer.trace("imsk.simitalk.com" );
         } catch (ex) {
             console.log(ex);
         }
