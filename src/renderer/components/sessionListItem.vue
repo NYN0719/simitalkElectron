@@ -29,10 +29,10 @@
       <div class="sessionMsg">
         <p class="session-list-msg">
           <span style="color: red" v-if="sessionCallIds.has(item.thirdID) && item.sessionContent">[{{ getI18nPath('atMe') }}]</span>
-          <span v-if="item.draft && !sessionCallIds.has(item.thirdID)" style="color: red">[{{ getI18nPath('draft') }}]</span>
+          <span v-if="nowSession.thirdID !== item.thirdID && item.draft && !sessionCallIds.has(item.thirdID)" style="color: red">[{{ getI18nPath('draft') }}]</span>
           <span v-if="item.disturbSetting && item.unreadNum>0">[{{item.unreadNum}}{{ getI18nPath('unreadNum') }}]</span> 
           
-          <template v-if="item.draft && !sessionCallIds.has(item.thirdID)">
+          <template v-if="nowSession.thirdID !== item.thirdID && item.draft && !sessionCallIds.has(item.thirdID)">
             {{ item.draft.content.replace(/<img[^>]*>/gi, `[${getI18nPath('image')}]`) }}
           </template>
           <template v-else>
