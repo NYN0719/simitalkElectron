@@ -84,7 +84,7 @@ export default {
     },
 
     report(data, type = 2) {
-        console.log(data);
+        // console.log(data);
         const now = Date.now();
         const hk0 = this.genKeyHash(JSON.stringify(data));
         const encryptKey = hk0.substring(0,48);
