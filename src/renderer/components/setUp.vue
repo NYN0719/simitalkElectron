@@ -157,7 +157,7 @@ function copyOrderNumber(val) {
             <TranslateLanguageSelect />
           </div>
         </div>
-        <div class="settings">
+        <!-- <div class="settings">
           <span class="label">{{ getI18nPath("fontSize") }}</span>
           <div class="setting-item">
             <span class="desc">{{ getI18nPath("globalFontSize") }}</span>
@@ -180,7 +180,7 @@ function copyOrderNumber(val) {
               </template>
             </el-dropdown>
           </div>
-        </div>
+        </div> -->
       </div>
     </el-dialog>
   </div>
