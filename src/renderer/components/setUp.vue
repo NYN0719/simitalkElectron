@@ -18,7 +18,7 @@ const props = defineProps({
 
 const notificationSound = ref(false);
 
-const emit = defineEmits(["update:modelValue"]);
+const emit = defineEmits(["update:modelValue", "update:setUpModelShow"]);
 const cancleSetUp = async () => {
   emit("update:setUpModelShow", false);
 };
