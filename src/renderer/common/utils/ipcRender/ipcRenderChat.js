@@ -141,6 +141,7 @@ ipcRenderer.on('pushDataChat', (event, data) => {
         return;
     }
     if(!chatStore.chatListIsScrolledToBottom) return;
+    if(data.thirdID !== chatStore.nowSession.thirdID) return;
     chatStore.getChaList({ 
         thirdID: chatStore.nowSession.thirdID, 
         isFirst: false, 
