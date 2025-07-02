@@ -160,8 +160,11 @@ const sessionGG = async (nowSession) => {
           chatStore.setChatAutoTranslate(groupInfo.content.groupInfo.autoTranslate)
           groupDetail.value.groupType = true;
           useAsyncData("getGroupNotice", reData)
-            .then((getGroupNotice) => {
+            .then(async (getGroupNotice) => {
               groupLog.value = getGroupNotice.content?.data;
+              const sessionListMap = await getState("sessionListMap")||{}
+              sessionListMap[nowSession.thirdID].groupLog = getGroupNotice.content?.data
+              setState(sessionListMap, "sessionListMap");
             })
             .catch((error) => {
               console.error("sessionGG getGroupNotice error", error);
@@ -841,7 +844,18 @@ const noChatBg = computed(() =>
     ? new URL('../assets/images/simiTalkEmpty.png', import.meta.url).href
     : new URL('../assets/images/logo2.png', import.meta.url).href
 );
-
+const getGroupLogFromLocal = async () => {
+  const sessionListMap = await getState("sessionListMap")||{}
+  const session = sessionListMap[nowSession.value.thirdID]
+  if (session) {
+    groupLog.value = session.groupLog
+  }
+}
+watch(()=>nowSession.value.thirdID, (newVal) => {
+  getGroupLogFromLocal()
+},{
+  immediate: true
+})
 </script>
 <template>
   <div class="homemain" >
