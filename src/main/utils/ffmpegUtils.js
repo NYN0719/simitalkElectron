@@ -4,7 +4,7 @@ const ffmpeg = require('fluent-ffmpeg');
 const devFFmpegPath = require('ffmpeg-static');
 const fs = require('fs');
 const path = require('path');
-const sizeOf = require('image-size');
+const { imageSizeFromFile } = require('image-size/fromFile');
 let ffmpegPath = '';
 if(is.dev) {
   ffmpegPath = devFFmpegPath;
@@ -56,11 +56,12 @@ ipcMain.handle('getImageWidthAndHeight', (event, imagePath) => {
   return getImageWidthAndHeight(imagePath);
 });
 
-export const getImageWidthAndHeight = (imagePath) => {
+export const getImageWidthAndHeight = async(imagePath) => {
   try {
-    const dimensions = sizeOf(imagePath);
+    const dimensions = await imageSizeFromFile(imagePath);
     return { width: dimensions.width, height: dimensions.height };
   } catch (error) {
+    console.log(error)
     return { error: error.message };
   }
 }

@@ -160,6 +160,14 @@ export const useChatStore = defineStore("SimiTalk", () => {
       } else if (thirdType === 1) {
         list = await getGroupChat(params);
       }
+    for(let i = 0; i < list.length; i++){
+      const item = list[i]
+      if(item.msgType === MESSAGE_TYPE.VIDEO&&item.videoImageLocalUrl&&!item.videoImageWidth&&!item.videoImageHeight){
+        const { width, height } = await ipcRenderer.invoke('getImageWidthAndHeight',item.videoImageLocalUrl);
+        item.videoImageWidth = width
+        item.videoImageHeight = height
+       }
+      }
       if (list && list.length) {
         if (data.isFirst) {
           if (data.thirdID === nowSession.value.thirdID) {

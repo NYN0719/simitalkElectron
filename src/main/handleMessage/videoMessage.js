@@ -19,12 +19,12 @@ export function downloadVideoImage(msgItem, msgData) {
 		const parsedUrl = new URL(msgItem.messageBody.videoImageUrl);
 		const fileNameWithExt = path.basename(parsedUrl.pathname);
 		const fileSliceDownloader = new FileDownloader({ fileName: `${fileNameWithExt}`, fileUrl: msgItem.messageBody.videoImageUrl })
-		return fileSliceDownloader.downloadFile().then((res) => {
+		return fileSliceDownloader.downloadFile().then(async(res) => {
 			const msgContentString = msgData.msgContent
 			const msgContent = JSON.parse(msgContentString)
 
 			msgContent.videoImageLocalUrl = res
-			const { width, height } = getImageWidthAndHeight(res)
+			const { width, height } = await getImageWidthAndHeight(res)
 			msgContent.videoImageWidth = width
 			msgContent.videoImageHeight = height
 			msgData.msgContent = JSON.stringify(msgContent)
