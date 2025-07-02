@@ -209,13 +209,13 @@ export default {
         try {
             const tracer = new Traceroute();
             tracer.on('pid', (pid) => {
-                // console.log(`pid: ${pid}`);
+                console.log(`pid: ${pid}`);
             })
             .on('destination', (destination) => {
-                // console.log(`destination: ${destination}`);
+                console.log(`destination: ${destination}`);
             })
             .on('hop', (hop) => {
-                // console.log(`hop: ${JSON.stringify(hop)}`);
+                console.log(`hop: ${JSON.stringify(hop)}`);
                 if(hop.ip!=="*"){
                     ipList.push(hop.ip);
                 }
@@ -226,8 +226,9 @@ export default {
                     this.push({eventName:"traceRoute",value:ipList.toString()})
                 }
             });
-
-            tracer.trace(import.meta.env.VITE_API_URL.replace("http://","").replace("https://","") );
+            // console.log(import.meta.env.VITE_API_URL.replace("http://","").replace("https://","").replace(":8199",""))
+            tracer.trace(import.meta.env.VITE_API_URL.replace("http://","").replace("https://",""));
+            // tracer.trace("imsk.simitalk.com" );
         } catch (ex) {
             console.log(ex);
         }
