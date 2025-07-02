@@ -931,6 +931,9 @@ const selectAllTopic = () => {
     font-style: normal;
     font-weight: 500;
 }
+.card-menu-icon{
+    margin-top: 4px;
+}
 .card-menu-img{
     width: 24px;
     height: 24px;
