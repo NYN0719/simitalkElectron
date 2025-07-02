@@ -67,6 +67,7 @@ import { useChatStore } from "@/store/pinia";
 import TranslateLanguageSelect from "@/components/TranslateLanguageSelect.vue";
 import { getUserInfo } from "@/store";
 import { useAsyncData } from "@/api/index";
+import eventBus from "@/common/utils/eventBus.js";
 const chatStore = useChatStore();
 const props = defineProps({
   chatItem: {
@@ -123,6 +124,8 @@ const handleTranslateLanguageChange = async (language) => {
     targetLanguage: language,
   });
   // todo 清除之前的翻译状态，页面高度会变小，当前翻译消息的位置会变化，需优化
+  // 滚动到消息位置
+  eventBus.emit("scrollToMessage", props.chatItem.clientMsgID);
 };
 // 原文
 const handleTranslatOriginal = () => {

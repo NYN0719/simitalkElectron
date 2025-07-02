@@ -157,19 +157,26 @@ const handleScroll = (event) => {
   
   lastScrollTop = scrollTop;
 };
-
+const scrollToMessage = (clientMsgID) => {
+  const message = chatListObj.value.find(item => item.clientMsgID === clientMsgID);
+  if(message){
+    nextTick(() => {
+      document.getElementById(message.clientMsgID).scrollIntoView({ block: 'start',inline: 'nearest' })
+    })
+  }
+}
 onMounted(() => {
   eventBus.on("scrollToBottom", scrollToBottom);
- 
+  eventBus.on("scrollToMessage", scrollToMessage);
   // 初始化时滚动到底部
   nextTick(() => {
     scrollToBottom(true);
   });
-  
 });
 
 onBeforeUnmount(() => {
   eventBus.off("scrollToBottom", scrollToBottom);
+  eventBus.off("scrollToMessage", scrollToMessage);
 });
 
 watch(() => chatStore.locateClientMsgId, (newVal, oldVal) => {

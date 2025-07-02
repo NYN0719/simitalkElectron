@@ -4,6 +4,8 @@ import { useChatStore } from "@/store/pinia";
 import { setState, getState,setStateSync } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 import { MESSAGE_TYPE,MESSAGE_TRANSLATE_STATUS } from "@/constants";
+import eventBus from "@/common/utils/eventBus.js";
+
 // 加密，解密转发消息，去掉_forword
 const replaceForwardMessageId = (messageId) => {
   return messageId.replace('_forword','')
@@ -55,6 +57,7 @@ const useTranslate = () => {
   // 取消翻译
   const cancelTranslate = ({ messageId }) => {
     chatStore.setTranslateMsg(messageId, MESSAGE_TRANSLATE_STATUS.NOT_TRANSLATE, "");
+    eventBus.emit("scrollToMessage", messageId);
   };
 
   // 获取用户翻译语言
