@@ -70,7 +70,7 @@ watch(
   }
 );
 
-watch(props.groupDetail,()=>{
+watch(()=>props.groupDetail?.groupType,()=>{
   if(!props.groupDetail?.groupType){
     chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType: nowSession.value.thirdType})
   }
