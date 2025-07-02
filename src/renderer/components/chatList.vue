@@ -82,6 +82,7 @@ const scrollToBottom = async (force = false) => {
   loading.value = false;
   await nextTick();
   document.getElementById('chat-list-vir').scrollTop = 9999999
+  chatStore.chatListIsScrolledToBottom = true;
   // 添加延迟，确保媒体内容已加载
   // setTimeout(() => {
   //   scroller.value.scrollToBottom();

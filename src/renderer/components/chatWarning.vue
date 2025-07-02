@@ -8,7 +8,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, setState } from "@/store";
 import { useWhiteListStore } from "@/store/whiteList";
@@ -53,17 +53,11 @@ const getFriendInfo = async () => {
         });
       }
     });
-    setState(fiendList, "fiendList");
+    const sessionListMap = await getState("sessionListMap")||{}
+    sessionListMap[props.thirdID].riskLevel = riskLevel.value
+    setState(sessionListMap, "sessionListMap");
   } catch (error) {
-    // 报错或者使用本地
-    const fiendList = await getState("fiendList")||[]
-    const fiendInfo =
-      fiendList
-        .flatMap((fiend) => fiend.data)
-        .find((item) => item.userId === props.thirdID) || null;
-    if (fiendInfo) {
-      riskLevel.value = fiendInfo.riskLevel;
-    }
+    getRiskLevelFromLocal
     console.error("Error fetching friend info:", error);
   }
 };
@@ -91,19 +85,14 @@ const getGroupInfo = async () => {
           });
         }
       });
-        setState(groupList, "groupList");
+      const sessionListMap = await getState("sessionListMap")||{}
+      sessionListMap[props.thirdID].riskLevel = riskLevel.value
+      setState(sessionListMap, "sessionListMap");
       }
     }
   } catch (error) {
     // 报错或者没有网络，使用本地
-    const groupList = await getState("groupList")||[]
-    const groupInfo =
-      groupList
-        .flatMap((group) => group.data)
-        .find((item) => item.id === props.thirdID) || null;
-    if (groupInfo) {
-      riskLevel.value = groupInfo.riskLevel;
-    }
+    getRiskLevelFromLocal()
     console.error("Error fetching group info:", error);
   }
 };
@@ -126,9 +115,18 @@ const getUserOrGroupInfo = async () => {
     await getFriendInfo();
   }
 };
+
 const init = async () => {
   await getUserOrGroupInfo();
   getGroupUserPromptConfig();
+}
+
+const getRiskLevelFromLocal = async () => {
+  const sessionListMap = await getState("sessionListMap")||{}
+  const session = sessionListMap[props.thirdID]
+  if (session) {
+    riskLevel.value = session.riskLevel;
+  }
 }
 // 监听语言变化 更新 风险提示
 eventBus.on("language-change", (command) => {
@@ -140,7 +138,11 @@ ipcRenderer.on("refresh-risk-info", (event, response) => {
   getUserOrGroupInfo();
 });
 
-
+watch(()=>props.thirdID, (newVal) => {
+  getRiskLevelFromLocal()
+},{
+  immediate: true
+})
 defineExpose({
   getGroupInfo,
   getUserOrGroupInfo,
