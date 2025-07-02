@@ -142,12 +142,8 @@ const imageStyle = computed(() => {
     }
   }
   return {
-      maxWidth: '250px',
-      maxHeight: '300px',
-      minWidth: '100px',
-      minHeight: '100px',
-      width: auto,
-      height: auto,
+      width: 'auto',
+      height: 'auto',
       cursor: 'pointer',
       display: 'flex',
       alignItems: 'center',
@@ -158,10 +154,8 @@ const imageStyle = computed(() => {
 .content-img {
   width: auto;
   height: auto;
-  max-width: 100%;
-  max-height: 400px;
-  min-width: 100px;
-  min-height: 100px;
+  max-width: 250px;
+  max-height: 300px;
   cursor: pointer;
   display: block;
   object-fit: contain;
@@ -179,6 +173,10 @@ const imageStyle = computed(() => {
   :deep(.el-image-viewer__mask) {
     background: transparent;
     opacity: 0;
+  }
+  :deep(.el-image__preview) {
+    max-width: 250px;
+    max-height: 300px;
   }
 }
 .empty-image {
