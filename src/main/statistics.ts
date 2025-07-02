@@ -28,6 +28,7 @@ export default {
     appType: 3,
     inited: false,
     userInfo: store.get('state')?.userInfo || null,
+    ipList: [] as string[],
     async init() {
         if (this.inited) return;
 
@@ -49,6 +50,7 @@ export default {
                 cid: this.userInfo?.userName,
                 phone: this.userInfo?.userAccount,
                 nick: this.userInfo?.userNick,
+                s1: this.ipList.toString(),
                 properties: list.map(item=>{
                     return {
                         r9: item.time,
@@ -82,6 +84,7 @@ export default {
     },
 
     report(data, type = 2) {
+        console.log(data);
         const now = Date.now();
         const hk0 = this.genKeyHash(JSON.stringify(data));
         const encryptKey = hk0.substring(0,48);
@@ -223,7 +226,8 @@ export default {
             .on('close', (code) => {
                 // console.log(`close: code ${code}`);
                 if(ipList.length>0){
-                    this.push({eventName:"traceRoute",value:ipList.toString()})
+                    // this.push({eventName:"traceRoute",value:ipList.toString()})
+                    this.ipList = ipList;
                 }
             });
             // console.log(import.meta.env.VITE_API_URL.replace("http://","").replace("https://","").replace(":8199",""))
