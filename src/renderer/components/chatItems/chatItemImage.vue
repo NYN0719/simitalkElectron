@@ -22,17 +22,7 @@
     </div>
     <div v-else>
       <el-image
-        style="
-          max-width: 250px;
-          max-height: 300px;
-          min-width: 100px;
-          min-height: 100px;
-          width: auto;
-          height: auto;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-        "
+        :style="imageStyle"
         ref="imageRef"
         :src="`file://${chatItem.localUrl}`"
         :preview-src-list="multiSelect ? [] : [`file://${chatItem.localUrl}`]"
@@ -57,7 +47,7 @@
 
 <script setup>
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
-import { ref, watch } from "vue";
+import { ref, watch, computed } from "vue";
 const emit = defineEmits(['updateChatItemSelected'])
 
 const props = defineProps({
@@ -127,6 +117,42 @@ watch(()=>props.chatItem.isSelected, (val) => {
     handleImageError('selected');
   }
 });
+const imageStyle = computed(() => {
+  if(props.chatItem.picWidth && props.chatItem.picHeight){
+    // 如果图片有宽高，则使用图片的宽高, 最大宽高为250px, 最小宽高为100px
+    const maxWidth = 250;
+    const maxHeight = 300;
+    const ratio = props.chatItem.picWidth / props.chatItem.picHeight;
+    let width = props.chatItem.picWidth; 
+    let height = props.chatItem.picHeight;
+    if(width > maxWidth){
+      width = maxWidth;
+      height = width / ratio;
+    }
+    if(height > maxHeight){
+      height = maxHeight;
+      width = height * ratio;
+    }
+    return {
+      width: width + 'px',
+      height: height + 'px',
+      cursor: 'pointer',
+      display: 'flex',
+      alignItems: 'center',
+    }
+  }
+  return {
+      maxWidth: '250px',
+      maxHeight: '300px',
+      minWidth: '100px',
+      minHeight: '100px',
+      width: auto,
+      height: auto,
+      cursor: 'pointer',
+      display: 'flex',
+      alignItems: 'center',
+  }
+})
 </script>
 <style scoped lang="less">
 .content-img {
@@ -153,10 +179,6 @@ watch(()=>props.chatItem.isSelected, (val) => {
   :deep(.el-image-viewer__mask) {
     background: transparent;
     opacity: 0;
-  }
-  :deep(.el-image__preview) {
-    max-width: 250px;
-    max-height: 300px;
   }
 }
 .empty-image {
