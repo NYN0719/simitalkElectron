@@ -1054,7 +1054,7 @@ const updateDraft = function(){
     return;
   }
 
-  let value = editor.value.innerHTML;
+  let value = editor.value.innerHTML.trim();
   if(!value && isEmptyObj(quoteObj.value)){
     chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
     return;
