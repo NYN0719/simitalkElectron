@@ -122,7 +122,6 @@ const init = async () => {
 }
 
 const getRiskLevelFromLocal = async () => {
-  console.log("getRiskLevelFromLocal", props.thirdID)
   const sessionListMap = await getState("sessionListMap")||{}
   const session = sessionListMap[props.thirdID]
   if (session) {
