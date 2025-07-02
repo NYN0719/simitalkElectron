@@ -48,7 +48,9 @@ const initTranslateLanguage = async () => {
 
   const { getUserTranslateLanguage } = useTranslate()
   // 设置国际化语言
-  const language = localStorage.getItem('language') || 'zh_CN'
+  let language = localStorage.getItem('language') || 'zh_CN'
+  // 兼容旧版本
+  language = language.replace("-","_")
   setState(language, 'state.language')
   localStorage.setItem('language', language)
   getUserTranslateLanguage()
