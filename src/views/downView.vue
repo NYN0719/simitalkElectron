@@ -172,13 +172,14 @@ html, body, #app {
   font-weight: 500;
 }
 .content {
-  margin: 0 20%;
+  margin: 0 auto;
   margin-top: 16px; 
   height: 260px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  width: 300px;
 }
 .content img {
   width: 100%;
