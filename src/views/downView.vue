@@ -174,7 +174,7 @@ html, body, #app {
 .content {
   margin: 0 auto;
   margin-top: 16px; 
-  height: 260px;
+  height: 290px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -242,6 +242,7 @@ html, body, #app {
 .footer_bg{
   width: 100%;
   height: 170px;
+  margin-top: -30px;
   img{
     width: 100%;
     height: 100%;
