@@ -6,6 +6,10 @@
       justify-content: center;
       position: relative;
     "
+    :style="{
+      width: imageStyle.width,
+      height: imageStyle.height,
+    }"
   >
     <div v-if="!chatItem.localUrl" @click="againLocalUrl" class="empty-image">
       <img
@@ -21,26 +25,21 @@
       </div>
     </div>
     <div v-else>
-      <el-image
-        :style="imageStyle"
-        ref="imageRef"
+      <img
+       :style="imageStyle"
         :src="`file://${chatItem.localUrl}`"
-        :preview-src-list="multiSelect ? [] : [`file://${chatItem.localUrl}`]"
         class="content-img"
-        fit="contain"
-        :lazy="true"
-        :hide-on-click-modal="true"
-        @error="handleImageError"
-        @contextmenu.prevent
-        :preview-teleported="true"
-        @click="handleImageClick"
+        fit="cover"
+        @click="!multiSelect ? showPreview = true : ''"
+      />
+      <el-image-viewer
+        v-if="showPreview"
+        ref="imageRef"
+        :url-list="multiSelect ? [] : [`file://${chatItem.localUrl}`]"
+        class="content-img"
+        @close="showPreview = false"
       >
-        <template #error>
-          <div class="error-icon">
-            <el-icon style="color: #000"><Loading /></el-icon>
-          </div>
-        </template>
-      </el-image>
+      </el-image-viewer>
     </div>
   </div>
 </template>
@@ -149,6 +148,9 @@ const imageStyle = computed(() => {
       alignItems: 'center',
   }
 })
+
+const showPreview = ref(false)
+
 </script>
 <style scoped lang="less">
 .content-img {
