@@ -76,12 +76,13 @@ async function sendTextMsg(data) {
       friendList
         .flatMap((group) => group.data)
         .find((friend) => friend.userId === data.targetID) || null;
+    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
     const sessionItem = {
       thirdID: data.targetID,
       thirdType: data.chartType,
       sessionPic: friend.userHeadUrl,
       sessionName: friend.markName || friend.userNick,
-      isTop: data.isTop,
+      isTop: localSession[0].isTop,
       sessionContent: data.msgContent,
       sessionTime: timestamp,
       unreadNum: 0,
