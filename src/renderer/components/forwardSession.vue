@@ -42,7 +42,7 @@
         </div>
         <div class="selectFriient">
           <div class="selectTitle">{{ getI18nPath('sendUser') }}</div>
-          <div class="frientListArr">
+          <div class="frientListArr" ref="selectedListRef">
             <div
               v-for="(data, i) in selectList"
               :key="i"
@@ -198,7 +198,7 @@
   </div>
 </template>
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, nextTick } from "vue";
 import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
@@ -224,6 +224,7 @@ const tooltipvisible = ref(false);
 // 获取当前会话列表
 const sessionList = ref(chatStore.sessionList);
 const allFriendList = ref([]);
+const selectedListRef = ref(null);
 
 // 获取好友列表
 const initFriendList = async () => {
@@ -299,6 +300,11 @@ function checkChange(val, i) {
       }
     });
   }
+  nextTick(() => {
+    if (selectedListRef.value) {
+      selectedListRef.value.scrollTop = selectedListRef.value.scrollHeight;
+    }
+  });
 }
 // 点击删除左侧取消选中并且右边删除
 function deleSelectFriend(data, i) {
@@ -326,6 +332,11 @@ function deleSelectFriend(data, i) {
   });
   // 更新 selectList，移除对应的项
   selectList.value = selectList.value.filter((_, index) => index !== i);
+  nextTick(() => {
+    if (selectedListRef.value) {
+      selectedListRef.value.scrollTop = selectedListRef.value.scrollHeight;
+    }
+  });
 }
 // 过滤好友列表
 const filteredList = computed(() => {
@@ -576,7 +587,7 @@ onMounted(async () => {
 
 .content {
   display: flex;
-  height: 400px;
+  height: 450px;
 }
 
 .contentFrientList {

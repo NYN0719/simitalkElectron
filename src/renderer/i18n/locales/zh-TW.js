@@ -201,6 +201,7 @@ export default{
                     },
                     hebingMsg:{
                         chatHistory:'的聊天記錄',
+                        noSupportMsgType:'暫不支持該消息類型',
                     },
                     imgHebingMsg:{
 
