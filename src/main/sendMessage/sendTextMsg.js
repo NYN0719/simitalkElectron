@@ -87,7 +87,7 @@ async function sendTextMsg(data) {
       sessionTime: timestamp,
       unreadNum: 0,
       show: 0,
-      disturbSetting: data.disturbSetting,
+      disturbSetting: localSession[0].disturbSetting,
     };
     // 更新会话列表
    await updateSessionToTableAndNotifyRenderer(sessionItem);
@@ -162,7 +162,7 @@ async function sendTextMsg(data) {
       sessionTime: timestamp,
       unreadNum: 0,
       show: 0,
-      disturbSetting: data.disturbSetting,
+      disturbSetting: localSession[0].disturbSetting,
     };
    await updateSessionToTableAndNotifyRenderer(sessionItem);
   }
