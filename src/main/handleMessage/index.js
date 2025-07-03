@@ -21,7 +21,7 @@ import handleGroupManagerChange from "./handleGroupManagerChange";
 import GroupUserManager from "../SQLite/groupUserManager.ts";
 import ChatManager from "../SQLite/chatManager.ts";
 import {pushDataChat} from "../ipcMain/ipcMainChat.js"
-import {sendMsg} from "../socket";
+import {sendMsg,getHistoryMessageList} from "../socket";
 
 /**
  * 并行处理好友消息的函数。
@@ -360,29 +360,103 @@ async function unreadSetSession(chartList) {
   if(maxMsg){
     return setSession(maxMsg, chartList.length)
   }
-  // if (maxMsg.messageType !== 9) {
-  //   //会话表插入数据p
-  // } else if (maxMsg.messageType === 9) {
-  //   let charList = chartList.filter(item => item.messageType !== 9);
-  //   const maxTimeMsg = charList.reduce((max, current) => {
-  //     // 将 msgTime 转换为 Date 对象进行比较
-  //     let maxDate = new Date(max.msgTime);
-  //     let currentDate = new Date(current.msgTime);
-
-  //     // 如果当前消息的 msgTime 更大，则更新 max
-  //     if (currentDate > maxDate) {
-  //       return current;
-  //     } else {
-  //       return max;
-  //     }
-  //   }, charList[0]);
-
-  //   if (maxTimeMsg.msgTime > maxMsg.messageBody.withdrawTime) { //这个判断可能有问题
-  //     //会话表插入数据
-  //     const setSessionObj = await setSession(maxTimeMsg, chartList.length)
-  //   } else {
-  //     const setSessionObj = await setSession(maxMsg, chartList.length)
-  //   }
-  // }
 }
-export { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, telMessage }
+
+async function getAllUnreadMessages(message){
+  const pageSize = 50;
+  for(let i=0;i<message.unreadGroupList.length;i++){
+    
+    const group = message.unreadGroupList[i];
+    
+    try{
+      await createGroupChatTable(group.groupId);
+      
+      const promises = group.chartList.map(item => {
+        item.chartType = 1
+        item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
+        return identifyMessageType(item, true)
+      })
+      await Promise.all(promises).catch(e=>{
+        console.log("save data error");
+      });
+    }catch(e){
+      console.log("处理未读消息错误",e)
+    }
+
+    console.log("getAllUnreadMessages 1111",group.groupId,group.unreadCount,group.chartList.length)
+    group.chartList.sort((a,b)=>{
+        return a.msgTime - b.msgTime
+      })
+    if(message.sortType ==="all"){
+      setSession(group.chartList[group.chartList.length-1],group.unreadCount)
+    }
+    if(message.sortType === "all" && group.unreadCount>40 && group.unreadCount > group.chartList.length){
+      
+      getHistoryMessageList({
+        sortType: "desc",
+        listCount: pageSize,
+        msgTime: group.chartList[20].msgTime,
+        thirdID: group.groupId,
+        thirdType: 1,
+      })
+    }else if(message.sortType === 'desc' && group.chartList.length==pageSize){
+      
+      getHistoryMessageList({
+        sortType: "desc",
+        listCount: pageSize,
+        msgTime: group.chartList[0].msgTime,
+        thirdID: group.groupId,
+        thirdType: 1,
+      })
+    }
+  }
+
+  for(let i=0;i<message.unreadFriendList.length;i++){
+    
+    const friend = message.unreadFriendList[i];
+    
+    try{
+      await createChatTable(friend.friendUserId);
+      
+      const promises = friend.chartList.map(item => {
+        item.chartType = 0
+        item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
+        return identifyMessageType(item, true)
+      })
+      await Promise.all(promises).catch(e=>{
+        console.log("save data error");
+      });
+    }catch(e){
+      console.log("处理未读消息错误",e)
+    }
+
+    
+    friend.chartList.sort((a,b)=>{
+        return a.msgTime - b.msgTime
+      })
+    if(message.sortType ==="all"){
+      setSession(friend.chartList[friend.chartList.length-1],friend.unreadCount)
+    }
+    if(message.sortType === "all" && friend.unreadCount>40 && friend.unreadCount > friend.chartList.length){
+      
+      getHistoryMessageList({
+        sortType: "desc",
+        listCount: pageSize,
+        msgTime: friend.chartList[20].msgTime,
+        thirdID: friend.friendUserId,
+        thirdType: 0,
+      })
+    }else if(message.sortType === 'desc' && friend.chartList.length==pageSize){
+      
+      getHistoryMessageList({
+        sortType: "desc",
+        listCount: pageSize,
+        msgTime: friend.chartList[0].msgTime,
+        thirdID: friend.friendUserId,
+        thirdType: 0,
+      })
+    }
+  }
+
+}
+export { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, telMessage,getAllUnreadMessages }

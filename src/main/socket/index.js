@@ -140,6 +140,7 @@ async function createWebSocket(event, config) {
 	try {
 		console.log(`Attempting to create WebSocket connection to: ${url}`);
 		console.log('Connection config:', JSON.stringify(config));
+		config.rejectUnauthorized = false;
 		ws = new WebSocket(url, config);
 
 		// 添加连接超时处理

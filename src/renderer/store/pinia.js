@@ -145,14 +145,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
         chatList.value = [];
       }
 
-      if (data.isFirst || data.beforeOrAfter === "before") {
-        try {
-          await getHistoryChat({ msgTime, thirdID, thirdType });
-        } catch (error) {
-          console.log("getChaList", error);
-        }
-      }
-
       let list = [];
       if (thirdType === 0) {
         list = await getChat(params);
