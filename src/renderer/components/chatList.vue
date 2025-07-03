@@ -4,7 +4,7 @@
     <VirtList
       itemKey="clientMsgID"
       :list="chatListObj"
-      :minSize="20"
+      :minSize="50"
       ref="scroller"
       @scroll="handleScroll"
       :buffer="300"
@@ -70,18 +70,17 @@ const handleMediaLoaded = () => {
 //   chatStore.clearsessionCallIds(nowSession.value.thirdID);
 // };
 // 判断是否滚动到底部
-
 // 优化的滚动到底部方法
 const scrollToBottom = async (force = false) => {
   if (!scroller.value) {
     console.error("scroller is null");
     return;
   }
-
   lastScrollTop = 0;
   loading.value = false;
   await nextTick();
   document.getElementById('chat-list-vir').scrollTop = 9999999
+  // scroller.value.scrollToBottom();
   chatStore.chatListIsScrolledToBottom = true;
   // 添加延迟，确保媒体内容已加载
   // setTimeout(() => {
@@ -144,18 +143,16 @@ const debouncedLoadMore = debounce(loadMore, 200);
 // 优化的滚动处理函数
 let lastScrollTop = 0;
 const handleScroll = (event) => {
+  if(!isMounted.value) return;
   const { scrollTop, scrollHeight, clientHeight } = event.target;
   const scrollDiff = lastScrollTop - scrollTop;
-  
   // 检测是否滚动到底部
   chatStore.chatListIsScrolledToBottom = Math.abs(scrollHeight - clientHeight - scrollTop) < 10;
-  
   if (scrollDiff > 0 && scrollDiff < 200 && scrollTop <= 50) {
     debouncedLoadMore("before");
   }else if(scrollDiff<0 && scrollDiff > -100 && chatStore.chatListIsScrolledToBottom){
     debouncedLoadMore("after");
   }
-  
   lastScrollTop = scrollTop;
 };
 const scrollToMessage = (clientMsgID) => {
@@ -201,7 +198,14 @@ function scrollerItemResize(){
       },10)
     }
 }
-
+const isMounted = ref(false);
+// 是否渲染完成，用于判断是否可以监听滚动
+watch(()=>nowSession.value.thirdID,()=>{
+   isMounted.value = false;
+   setTimeout(()=>{
+    isMounted.value = true;
+   },100)
+})
 </script>
 
 <style scoped lang="less">
