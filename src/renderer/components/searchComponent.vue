@@ -333,12 +333,12 @@ function handleSearchResultsMouseLeave(){
 :deep(.el-input__inner) {
     height: 32px;
     line-height: 32px;
-    padding-top: 5px !important;
+    padding-top: 0px !important;
     padding-bottom: 0 !important;
-    font-size: var(--global-font-size);
+    font-size: calc(var(--global-font-size) * 0.8125) !important;
 }
 :deep(.el-input__inner::placeholder) {
-    font-size: var(--global-font-size);
+    font-size: calc(var(--global-font-size) * 0.8125) !important;
     line-height: 32px !important;
 }
 </style>

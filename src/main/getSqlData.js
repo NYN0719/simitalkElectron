@@ -11,7 +11,8 @@ import {getGroupUserByGroupIdFromTable, insertOrReplaceGroupUserToTable} from ".
 import { getState, store } from "./ele-store";
 import {getGroupUserAll, setOrUpdateGroupUserAll} from "./ipcMain/ipcMainGroupUser";
 import { notifyRenderer } from "./ipcMain/ipcMainEvents";
-
+import { getImageWidthAndHeight } from './utils/ffmpegUtils'
+import { MESSAGETYPE } from "./constant";
 import {
   fileSliceUploaderMap,
   fileSliceDownloaderMap,
@@ -170,11 +171,11 @@ export async function modifyChatItem(item, nowSession) {
 //所有单聊的数据都在这里处理
 export const getChat = async (
   event,
-  { thirdID: friendID, netChange, msgTime, pageSize,locateMsgId,beforeOrAfter }
+  { thirdID: friendID, netChange, msgTime, pageSize,locateMsgId,beforeOrAfter,latest }
 ) => {
   try {
     // 获取好友的所有聊天记录
-    const args = { friendID, msgTime,locateMsgId,beforeOrAfter };
+    const args = { friendID, msgTime,locateMsgId,beforeOrAfter,latest };
     if (pageSize) {
       args.pageSize = pageSize;
     }
@@ -217,7 +218,7 @@ export const getChat = async (
     //获取会当前会话数据
     //  统一由messageStateManager处理
     for (let i = 0; i < data.length; i++) {
-      const item = data[i];
+      const item = await generateNewChatMsgData(data[i])
       // if (item.msgState === 1) {
       //   const msgTime = item.msgTime;
       //   const nowTime = new Date().getTime();
@@ -345,11 +346,11 @@ async function modifyGroupItem(item, nowSession) {
 
 export const getGroupChat = async (
   event,
-  { thirdID: groupID, netChange, pageSize, msgTime,locateMsgId,beforeOrAfter,forcePage }
+  { thirdID: groupID, netChange, pageSize, msgTime,locateMsgId,beforeOrAfter,forcePage,latest }
 ) => {
   // 获取信息
-  const args = { groupId: groupID, msgTime,locateMsgId,beforeOrAfter };
-  if (pageSize && (netChange || forcePage)) {
+  const args = { groupId: groupID, msgTime,locateMsgId,beforeOrAfter,latest };
+  if (pageSize && (netChange || forcePage || latest)) {
     args.pageSize = pageSize;
   }
   let groupInfo = await getGroupChatFromTable(args);
@@ -435,7 +436,7 @@ export const getGroupChat = async (
     }
     // 将 groupInfo 的forEach 改为 for
     for (let i = 0; i < groupInfo.length; i++) {
-      const item = groupInfo[i];
+      const item = await generateNewChatMsgData(groupInfo[i]);
       /*
       if (item.msgState === 1) {
         const msgTime = item.msgTime;
@@ -485,3 +486,19 @@ export const getGroupChat = async (
   }
   return groupInfo;
 };
+// 消息数据处理,将数据表的数据二次处理，供渲染进程使用
+const generateNewChatMsgData = async (item) => {
+  switch(item.msgType){
+    case MESSAGETYPE.VIDEO:
+      const parseMsgContent = JSON.parse(item.msgContent)
+      if(parseMsgContent.videoImageLocalUrl&&!parseMsgContent.videoImageWidth&&!parseMsgContent.videoImageHeight){
+        const { width, height } = await getImageWidthAndHeight(parseMsgContent.videoImageLocalUrl);
+        parseMsgContent.videoImageWidth = width
+        parseMsgContent.videoImageHeight = height
+        item.msgContent = JSON.stringify(parseMsgContent)
+        return item
+        break
+      }
+  }
+  return item
+}

@@ -16,7 +16,7 @@ import { getGroupUserByGroupId } from "@/common/utils/ipcRender/ipcRenderGroupUs
 import { insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";
 import { uploadFile, uploadImge, shengWangGetToken } from "@/api";
-import { formatBytes, isEmptyObj } from "@/common/utils";
+import { formatBytes, isEmptyObj,formatString } from "@/common/utils";
 import base64ToFile from "@/common/utils/base64ToFile";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import emojiList from "@/common/utils/emoji";
@@ -1040,7 +1040,8 @@ const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
 watch(()=>quoteObj.value,(newVal,oldVal)=>{
   
   if(isEmptyObj(newVal)){
-    if(!editor && !editor.value && !editor.value.innerHTML && !isEmptyObj(oldVal)){
+    if(!editor || !editor.value) return;
+    if(!editor.value.innerHTML && !isEmptyObj(oldVal)){
       chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
     }
 
@@ -1054,7 +1055,7 @@ const updateDraft = function(){
     return;
   }
 
-  let value = editor.value.innerHTML;
+  let value = editor.value.innerHTML.trim();
   if(!value && isEmptyObj(quoteObj.value)){
     chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
     return;
@@ -1082,6 +1083,7 @@ const getDraft = function(){
     chatStore.callListArr = draft.callListArr;
     
     nextTick(()=>{
+      if(!editor.value) return;
       editor.value.innerHTML = draft.content;
       setCursorPosition(editor.value, draft.content.length);
     })

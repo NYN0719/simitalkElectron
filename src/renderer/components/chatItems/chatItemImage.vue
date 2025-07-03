@@ -21,44 +21,30 @@
       </div>
     </div>
     <div v-else>
-      <el-image
-        style="
-          max-width: 250px;
-          max-height: 300px;
-          min-width: 100px;
-          min-height: 100px;
-          width: auto;
-          height: auto;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-        "
-        ref="imageRef"
+      <img
+        :style="imageStyle"
         :src="`file://${chatItem.localUrl}`"
-        :preview-src-list="multiSelect ? [] : [`file://${chatItem.localUrl}`]"
         class="content-img"
-        fit="contain"
-        :lazy="true"
-        :hide-on-click-modal="true"
+        fit="cover"
+        @click="handlePreviewClick"
         @error="handleImageError"
-        @contextmenu.prevent
-        :preview-teleported="true"
-        @click="handleImageClick"
+      />
+      <el-image-viewer
+        v-if="showPreview"
+        ref="imageRef"
+        :url-list="multiSelect ? [] : [`file://${chatItem.localUrl}`]"
+        class="content-img"
+        @close="showPreview = false"
       >
-        <template #error>
-          <div class="error-icon">
-            <el-icon style="color: #000"><Loading /></el-icon>
-          </div>
-        </template>
-      </el-image>
+      </el-image-viewer>
     </div>
   </div>
 </template>
 
 <script setup>
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
-import { ref, watch } from "vue";
-const emit = defineEmits(['updateChatItemSelected'])
+import { ref, watch, computed } from "vue";
+const emit = defineEmits(["updateChatItemSelected"]);
 
 const props = defineProps({
   chatItem: {
@@ -71,10 +57,10 @@ const props = defineProps({
   },
   multiSelect: {
     type: Boolean,
-    default: false
-  }
+    default: false,
+  },
 });
-const loading = ref(false)
+const loading = ref(false);
 const againLocalUrl = async () => {
   if (loading.value) return;
   loading.value = true;
@@ -83,14 +69,14 @@ const againLocalUrl = async () => {
       ...props.chatItem,
       thirdType: props.nowSession.thirdType,
       thirdID: props.nowSession.thirdID,
-      groupId: props.nowSession.thirdID
+      groupId: props.nowSession.thirdID,
     });
     // 这里可以根据实际情况刷新localUrl，或emit事件让父组件刷新
   } finally {
     loading.value = false;
   }
-}
-const handleImageError = async (params) => {
+};
+const handleImageError = async (params,isOpenValue) => {
   if (props.chatItem.localUrl) {
     try {
       const result = await window.api.checkFileExists(props.chatItem.localUrl);
@@ -98,17 +84,19 @@ const handleImageError = async (params) => {
         // 如果文件不存在，更新消息内容
         const msgContentObj = JSON.parse(props.chatItem.msgContent);
         msgContentObj.localUrl = "";
-        msgContentObj.msgState = 3;
         updateFileToChatOrGroup({
           thirdID: props.nowSession.thirdID,
           thirdType: props.nowSession.thirdType,
           clientMsgID: props.chatItem.clientMsgID,
           msgContent: JSON.stringify(msgContentObj),
-          msgState: 3,
         });
-        if(params&&params === 'selected') {
+        if (params && params === "selected") {
           props.chatItem.isSelected = false;
-          emit('updateChatItemSelected', props.chatItem)
+          emit("updateChatItemSelected", props.chatItem);
+        }
+      }else{
+        if(isOpenValue == 'isOpen'){
+          showPreview.value = true;
         }
       }
     } catch (error) {
@@ -116,26 +104,61 @@ const handleImageError = async (params) => {
     }
   }
 };
-const imageRef = ref(null)
-const handleImageClick = () => {
-  if(props.chatItem.localUrl){
-    imageRef.value?.showPreview()
+const imageRef = ref(null);
+const handlePreviewClick = () => {
+  if (!props.multiSelect) {
+    handleImageError("selected","isOpen");
   }
-}
-watch(()=>props.chatItem.isSelected, (val) => {
-  if (val) {
-    handleImageError('selected');
+};
+watch(
+  () => props.chatItem.isSelected,
+  (val) => {
+    if (val) {
+      handleImageError("selected");
+    }
   }
+);
+const imageStyle = computed(() => {
+  if (props.chatItem.picWidth && props.chatItem.picHeight) {
+    // 如果图片有宽高，则使用图片的宽高, 最大宽高为250px, 最小宽高为100px
+    const maxWidth = 250;
+    const maxHeight = 300;
+    const ratio = props.chatItem.picWidth / props.chatItem.picHeight;
+    let width = props.chatItem.picWidth;
+    let height = props.chatItem.picHeight;
+    if (width > maxWidth) {
+      width = maxWidth;
+      height = width / ratio;
+    }
+    if (height > maxHeight) {
+      height = maxHeight;
+      width = height * ratio;
+    }
+    return {
+      width: width + "px",
+      height: height + "px",
+      cursor: "pointer",
+      display: "flex",
+      alignItems: "center",
+    };
+  }
+  return {
+    width: "auto",
+    height: "auto",
+    cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+  };
 });
+
+const showPreview = ref(false);
 </script>
 <style scoped lang="less">
 .content-img {
   width: auto;
   height: auto;
-  max-width: 100%;
-  max-height: 400px;
-  min-width: 100px;
-  min-height: 100px;
+  max-width: 250px;
+  max-height: 300px;
   cursor: pointer;
   display: block;
   object-fit: contain;

@@ -33,7 +33,7 @@ import { useAsyncData } from "../http/index";
 import { insertOrReplaceGroupUserToTable } from "../SQLite/groupUserManager";
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import { getI18nMainPath } from "../utils/i18n";
-
+import { getAllChatTableNames } from "../SQLite/SQLiteUtils";
 // 处理获取最近消息的请求
 ipcMain.handle("getRecentHistoryChat", async (event, { limit = 50 }) => {
   const data = {
@@ -97,13 +97,21 @@ ipcMain.on("updateChatMsgToTable", (event, arg) => {
 /**
  * 清除table 翻译状态，即设置为0
  */
-ipcMain.handle("clearTableMsgTranslateStatus", (event, arg) => {
-  const { thirdType, thirdID, messageTranslateStatus } = arg
-  if (thirdType === 1) {
-    return updateGroupTableAllColumnValue(thirdID,'messageTranslateStatus',messageTranslateStatus);
-  } else if (thirdType === 0) {
-    return updateChatTableAllColumnValue(thirdID,'messageTranslateStatus',messageTranslateStatus);
-  }
+ipcMain.handle("clearTableMsgTranslateStatus", async (event, arg) => {
+  const { messageTranslateStatus } = arg
+  const tableNames = await getAllChatTableNames()
+  // 清除所有会话的翻译状态
+  tableNames.forEach(tableName => {
+    let isFriendMsg = tableName.startsWith('friend_msg_')
+    // 从后面开始截取
+    let tableThirdID = tableName.split('_').pop()
+    if(isFriendMsg){
+      updateChatTableAllColumnValue(tableThirdID,'messageTranslateStatus',messageTranslateStatus);
+    }else{
+      updateGroupTableAllColumnValue(tableThirdID,'messageTranslateStatus',messageTranslateStatus);
+    }
+  })
+  return true
 });
 /*
  * 同步更新聊天内容

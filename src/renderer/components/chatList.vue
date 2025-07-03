@@ -77,16 +77,17 @@ const scrollToBottom = async (force = false) => {
     console.error("scroller is null");
     return;
   }
-  
+
   lastScrollTop = 0;
   loading.value = false;
   await nextTick();
-  
+  document.getElementById('chat-list-vir').scrollTop = 9999999
+  chatStore.chatListIsScrolledToBottom = true;
   // 添加延迟，确保媒体内容已加载
-  setTimeout(() => {
-    scroller.value.scrollToBottom();
-    chatStore.chatListIsScrolledToBottom = true;
-  }, 50);
+  // setTimeout(() => {
+  //   scroller.value.scrollToBottom();
+  //   chatStore.chatListIsScrolledToBottom = true;
+  // }, 50);
 };
 
 // 优化的防抖函数
@@ -157,19 +158,26 @@ const handleScroll = (event) => {
   
   lastScrollTop = scrollTop;
 };
-
+const scrollToMessage = (clientMsgID) => {
+  const message = chatListObj.value.find(item => item.clientMsgID === clientMsgID);
+  if(message){
+    nextTick(() => {
+      document.getElementById(message.clientMsgID).scrollIntoView({ block: 'start',inline: 'nearest' })
+    })
+  }
+}
 onMounted(() => {
   eventBus.on("scrollToBottom", scrollToBottom);
- 
+  eventBus.on("scrollToMessage", scrollToMessage);
   // 初始化时滚动到底部
   nextTick(() => {
     scrollToBottom(true);
   });
-  
 });
 
 onBeforeUnmount(() => {
   eventBus.off("scrollToBottom", scrollToBottom);
+  eventBus.off("scrollToMessage", scrollToMessage);
 });
 
 watch(() => chatStore.locateClientMsgId, (newVal, oldVal) => {

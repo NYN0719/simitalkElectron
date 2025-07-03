@@ -11,7 +11,8 @@ import {
   getChatInfoTable,
   getChatInfoByMsgID,
   getChatInfoTableAfter,
-  updateTableAllColumnValue
+  updateTableAllColumnValue,
+  getChatTableLatest
 } from './SQLiteUtils'
 
 function createTableName(friendID) {
@@ -167,6 +168,9 @@ export async function getChatFromTable(data) {
   }
   if(data.beforeOrAfter === "after"){
     return getChatInfoTableAfter(data)
+  }
+  if(data.latest){
+    return getChatTableLatest(data)
   }
   return getChatInfoTable(data)
 }

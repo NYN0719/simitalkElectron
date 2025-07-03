@@ -37,11 +37,6 @@ const msgRiskInfo = computed(() => {
   }
 });
 
-const languageMap = {
-  "zh-CN": "zh_CN",
-  "en-US": "en_US",
-  "zh-TW": "zh_TW",
-};
 const warningText = ref("");
 // 翻译历史风险词
 async function translateRiskMsgInfo(warningText) {
@@ -50,7 +45,7 @@ async function translateRiskMsgInfo(warningText) {
   }
   const warningWordConfig = await getState("state.warningWordConfig");
   const language = await getState("state.language");
-  const target = languageMap[language] ?? "zh_CN";
+  const target = language ?? "zh_CN";
   const getLanguage = (data) => {
     return data?.[target] ?? "";
   };

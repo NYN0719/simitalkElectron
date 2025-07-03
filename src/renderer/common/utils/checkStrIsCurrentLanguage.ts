@@ -17,11 +17,11 @@ export function checkStrIsCurrentLanguage(str: string): boolean {
     }
     // 根据当前语言设置判断字符类型
     switch (language) {
-        case 'zh-CN':
-        case 'zh-TW':
+        case 'zh_CN':
+        case 'zh_TW':
             // 检查是否包含中文字符
             return /^[\u4e00-\u9fa5]+$/.test(filteredStr)
-        case 'en-US':
+        case 'en_US':
             // 检查是否只包含英文字母
             return /^[a-zA-Z]+$/.test(filteredStr)
         default:

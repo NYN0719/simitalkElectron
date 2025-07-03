@@ -58,17 +58,7 @@ function initDB(event, userId) {
 
 async function addColumnToAllTable() {
    // 获取所有聊天相关的表
-   const tables = await new Promise((resolve, reject) => {
-    db.all(
-      `SELECT name FROM sqlite_master 
-       WHERE type='table' AND 
-       (name LIKE 'friend_msg_%' OR name LIKE 'groupChatTable_%')`,
-      (err, rows) => {
-        if (err) reject(err);
-        else resolve(rows.map(row => row.name));
-      }
-    );
-  });
+   const tables = await getAllChatTableNames()
 
   // 需要添加的列  msgRiskInfo 风险信息 messageTranslateContent 翻译内容 messageTranslateStatus 翻译状态
   const requiredColumns = [{field: 'msgRiskInfo', type: 'VARCHAR'},{field: 'messageTranslateContent', type: 'VARCHAR'},{field: 'messageTranslateStatus', type: 'INTEGER'}];
@@ -94,6 +84,7 @@ async function addColumnToAllTable() {
     });
   // });
 }
+
 export function getDatabaseConnection(){
   return db;
 }
@@ -528,6 +519,22 @@ export function getChatGroupInfoTableAfter({groupId,msgTime,pageSize=20}){
     })
   })
 }
+ function getChatGroupTableLatest({groupId,pageSize=20}){
+  return new Promise((resolve) => {
+    //获取当前时间戳
+    const sql = `SELECT ci.* FROM groupChatTable_${groupId} ci ORDER BY ci.msgTime DESC LIMIT ${pageSize} `;
+    db.all(sql, (err, rows) => {
+      if (err) {
+        console.log('SQLiteUtils getChatInfoTable error', err);
+        resolve([]);
+      } else {
+        // 数据进行翻转
+        const newRows = rows.reverse()
+        resolve(newRows);
+      }
+    })
+  })
+  }
 
 function getGroupInfoByClientMsgID({
   groupId,
@@ -564,6 +571,23 @@ function getChatInfoTable({pageSize = 20,msgTime = new Date().getTime(),friendID
   return new Promise((resolve) => {
     //获取当前时间戳
     const sql = `SELECT ci.* FROM friend_msg_${friendID} ci WHERE ci.msgTime < ${msgTime} ORDER BY ci.msgTime DESC LIMIT ${pageSize} `;
+    db.all(sql, (err, rows) => {
+      if (err) {
+        console.log('SQLiteUtils getChatInfoTable error', err);
+        resolve([]);
+      } else {
+        // 数据进行翻转
+        const newRows = rows.reverse()
+        resolve(newRows);
+      }
+    })
+  })
+}
+// 获取表里最新的消息，不根据传参数msgTime 
+function getChatTableLatest({pageSize = 20,friendID}) {
+  return new Promise((resolve) => {
+    //获取当前时间戳
+    const sql = `SELECT ci.* FROM friend_msg_${friendID} ci ORDER BY ci.msgTime DESC LIMIT ${pageSize} `;
     db.all(sql, (err, rows) => {
       if (err) {
         console.log('SQLiteUtils getChatInfoTable error', err);
@@ -726,6 +750,21 @@ function updateTableAllColumnValue(tableName,columnName,columnValue){
     });
   });
 }
+
+// 获取所有表名
+function getAllChatTableNames(){
+  return new Promise((resolve, reject) => {
+    db.all(
+      `SELECT name FROM sqlite_master 
+       WHERE type='table' AND 
+       (name LIKE 'friend_msg_%' OR name LIKE 'groupChatTable_%')`,
+      (err, rows) => {
+        if (err) reject(err);
+        else resolve(rows.map(row => row.name));
+      }
+    );
+  })
+}
 export {
   initDB,
   closeDB,
@@ -747,5 +786,8 @@ export {
   getChatInfoTable,
   getGroupInfoByClientMsgID,
   addColumnsIfNotExist,
-  updateTableAllColumnValue
+  updateTableAllColumnValue,
+  getChatTableLatest,
+  getChatGroupTableLatest,
+  getAllChatTableNames
 };

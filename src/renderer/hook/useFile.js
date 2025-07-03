@@ -90,7 +90,7 @@ export default function useFile() {
         const base64Data = await ipcRenderer.invoke('capture-first-frame', currentFile.path);
         captureBase64Data.value = base64Data
         const videoImageLocalUrl = await saveImageByBase64(base64Data);
-        const { width, height } = ipcRenderer.invoke('getImageWidthAndHeight', videoImageLocalUrl.filePath);
+        const { width, height } = await ipcRenderer.invoke('getImageWidthAndHeight', videoImageLocalUrl.filePath);
 
         fileData.messageBody.videoImageLocalUrl = videoImageLocalUrl.filePath;
         // 视频封面宽度和高度

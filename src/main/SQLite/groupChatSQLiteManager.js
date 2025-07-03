@@ -11,7 +11,8 @@ import {
   getGroupInfoByClientMsgID,
   getChatGroupInfoByMsgID,
   getChatGroupInfoTableAfter,
-  updateTableAllColumnValue
+  updateTableAllColumnValue,
+  getChatGroupTableLatest
 } from './SQLiteUtils'
 
 export function groupChatTableName(groupID) {
@@ -196,6 +197,9 @@ export async function getGroupChatFromTable(data) {
   }
   if(data.beforeOrAfter === "after"){
     return getChatGroupInfoTableAfter(data)
+  }
+  if(data.latest){
+    return getChatGroupTableLatest(data)
   }
   return getGroupInfoTable(data)
 }

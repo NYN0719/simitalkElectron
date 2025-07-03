@@ -70,7 +70,7 @@ watch(
   }
 );
 
-watch(props.groupDetail,()=>{
+watch(()=>props.groupDetail?.groupType,()=>{
   if(!props.groupDetail?.groupType){
     chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType: nowSession.value.thirdType})
   }
@@ -83,6 +83,7 @@ const selectedThirdID = ref(null); // 新增状态标志
 const setSssionListUserReadTimeAndTranslateAuto = async (items) => {
   const now = Date.now();
   const sessionListMap = await getState('sessionListMap') ?? {}
+    delete items.draft;
   if(sessionListMap[items.thirdID]){
     sessionListMap[items.thirdID] = {
       ...sessionListMap[items.thirdID],
@@ -196,7 +197,9 @@ const topSessionList = computed(()=>{
   return sessionList.value.filter((item) => {
     return !!item.isTop && item.sessionName
   }).sort((a,b)=>{
-    return b.sessionTime - a.sessionTime
+    const a1 = chatStore.draftList.find(d=> d.thirdID === a.thirdID && d.thirdType === a.thirdType)
+    const b1 = chatStore.draftList.find(d=> d.thirdID === b.thirdID && d.thirdType === b.thirdType)
+    return (b1?b1.time : b.sessionTime) - (a1?a1.time:a.sessionTime)
   });
 })
 

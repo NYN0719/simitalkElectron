@@ -133,9 +133,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
         thirdID,
         netChange,
         msgTime,
-        pageSize: length,
+        pageSize: chatList.value.length?chatList.value.length+1:20,
         locateMsgId: data.locateMsgId,
         beforeOrAfter: data.beforeOrAfter,
+        latest:data.latest,
       };
 
       if (data.watchOnline) {
@@ -168,7 +169,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
             const unique = Array.from(
               new Map(merged.map((item) => [item.clientMsgID, item])).values()
             );
-            chatList.value = unique;
+            // 排序防止数据错乱
+            chatList.value = unique.sort((a,b)=>a.msgTime-b.msgTime)
           }
         }
 
@@ -180,14 +182,12 @@ export const useChatStore = defineStore("SimiTalk", () => {
     }
   }
 
-  async function getNowSessionLatestChatList({ isSelf,fromServer }) {
+  async function getNowSessionLatestChatList() {
     const { thirdID, thirdType } = nowSession.value;
-    const msgTime = Date.now();
-
     const params = {
       thirdID,
       netChange: false,
-      msgTime,
+      latest:true,
       pageSize: chatList.value.length + 1 > 30 ? 20 : chatList.value.length + 1,
       beforeOrAfter: "before",
       forcePage: true,
@@ -202,14 +202,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
 
     if (list && list.length) {
       chatList.value = [...list];
-      if (isSelf) {
-        eventBus.emit("scrollToBottom");
-      }
-      if(fromServer){
-        checkScrollToBottom()
-      }
+      eventBus.emit("scrollToBottom");
     }
   }
+
 
   function clearChatList(data) {
     const { thirdID } = nowSession.value;

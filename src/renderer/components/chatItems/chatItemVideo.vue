@@ -333,6 +333,7 @@ watch(
       try {
         const result = await window.api.checkFileExists(newVal);
         videoImageExists.value = result.exists;
+        setVideoImageItemWidthAndHeight()
       } catch (error) {
         console.error("检查文件是否存在时出错:", error);
         videoImageExists.value = false;

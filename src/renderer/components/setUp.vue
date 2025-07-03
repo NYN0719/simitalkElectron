@@ -18,7 +18,7 @@ const props = defineProps({
 
 const notificationSound = ref(false);
 
-const emit = defineEmits(["update:modelValue"]);
+const emit = defineEmits(["update:modelValue", "update:setUpModelShow"]);
 const cancleSetUp = async () => {
   emit("update:setUpModelShow", false);
 };
@@ -99,6 +99,9 @@ function copyOrderNumber(val) {
     });
   });
 }
+const handleTranslateLanguageChange = () => {
+  chatStore.clearTableMsgTranslateStatus();
+}
 </script>
 
 <template>
@@ -154,10 +157,10 @@ function copyOrderNumber(val) {
             <span class="desc">{{
               getI18nPath("setTranslateTargetLanguage")
             }}</span>
-            <TranslateLanguageSelect />
+            <TranslateLanguageSelect @change="handleTranslateLanguageChange"/>
           </div>
         </div>
-        <div class="settings">
+        <!-- <div class="settings">
           <span class="label">{{ getI18nPath("fontSize") }}</span>
           <div class="setting-item">
             <span class="desc">{{ getI18nPath("globalFontSize") }}</span>
@@ -180,7 +183,7 @@ function copyOrderNumber(val) {
               </template>
             </el-dropdown>
           </div>
-        </div>
+        </div> -->
       </div>
     </el-dialog>
   </div>
