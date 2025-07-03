@@ -58,17 +58,7 @@ function initDB(event, userId) {
 
 async function addColumnToAllTable() {
    // 获取所有聊天相关的表
-   const tables = await new Promise((resolve, reject) => {
-    db.all(
-      `SELECT name FROM sqlite_master 
-       WHERE type='table' AND 
-       (name LIKE 'friend_msg_%' OR name LIKE 'groupChatTable_%')`,
-      (err, rows) => {
-        if (err) reject(err);
-        else resolve(rows.map(row => row.name));
-      }
-    );
-  });
+   const tables = await getAllChatTableNames()
 
   // 需要添加的列  msgRiskInfo 风险信息 messageTranslateContent 翻译内容 messageTranslateStatus 翻译状态
   const requiredColumns = [{field: 'msgRiskInfo', type: 'VARCHAR'},{field: 'messageTranslateContent', type: 'VARCHAR'},{field: 'messageTranslateStatus', type: 'INTEGER'}];
@@ -762,7 +752,7 @@ function updateTableAllColumnValue(tableName,columnName,columnValue){
 }
 
 // 获取所有表名
-function getAllTableNames(){
+function getAllChatTableNames(){
   return new Promise((resolve, reject) => {
     db.all(
       `SELECT name FROM sqlite_master 
@@ -799,5 +789,5 @@ export {
   updateTableAllColumnValue,
   getChatTableLatest,
   getChatGroupTableLatest,
-  getAllTableNames
+  getAllChatTableNames
 };

@@ -7,7 +7,6 @@ import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 import path from 'path'
 import { getImageWidthAndHeight } from '../utils/ffmpegUtils'
 
-
 export function downloadVideoImage(msgItem, msgData) {
 	// 检查 videoImageUrl 是否存在且有效
 	if (!msgItem.messageBody.videoImageUrl) {

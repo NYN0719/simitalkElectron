@@ -11,7 +11,8 @@ import {getGroupUserByGroupIdFromTable, insertOrReplaceGroupUserToTable} from ".
 import { getState, store } from "./ele-store";
 import {getGroupUserAll, setOrUpdateGroupUserAll} from "./ipcMain/ipcMainGroupUser";
 import { notifyRenderer } from "./ipcMain/ipcMainEvents";
-
+import { getImageWidthAndHeight } from './utils/ffmpegUtils'
+import { MESSAGETYPE } from "./constant";
 import {
   fileSliceUploaderMap,
   fileSliceDownloaderMap,
@@ -217,7 +218,7 @@ export const getChat = async (
     //获取会当前会话数据
     //  统一由messageStateManager处理
     for (let i = 0; i < data.length; i++) {
-      const item = data[i];
+      const item = await generateNewChatMsgData(data[i])
       // if (item.msgState === 1) {
       //   const msgTime = item.msgTime;
       //   const nowTime = new Date().getTime();
@@ -435,7 +436,7 @@ export const getGroupChat = async (
     }
     // 将 groupInfo 的forEach 改为 for
     for (let i = 0; i < groupInfo.length; i++) {
-      const item = groupInfo[i];
+      const item = await generateNewChatMsgData(groupInfo[i]);
       /*
       if (item.msgState === 1) {
         const msgTime = item.msgTime;
@@ -485,3 +486,19 @@ export const getGroupChat = async (
   }
   return groupInfo;
 };
+// 消息数据处理,将数据表的数据二次处理，供渲染进程使用
+const generateNewChatMsgData = async (item) => {
+  switch(item.msgType){
+    case MESSAGETYPE.VIDEO:
+      const parseMsgContent = JSON.parse(item.msgContent)
+      if(parseMsgContent.videoImageLocalUrl&&!parseMsgContent.videoImageWidth&&!parseMsgContent.videoImageHeight){
+        const { width, height } = await getImageWidthAndHeight(parseMsgContent.videoImageLocalUrl);
+        parseMsgContent.videoImageWidth = width
+        parseMsgContent.videoImageHeight = height
+        item.msgContent = JSON.stringify(parseMsgContent)
+        return item
+        break
+      }
+  }
+  return item
+}
