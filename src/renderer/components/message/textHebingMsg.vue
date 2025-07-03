@@ -74,6 +74,14 @@
       <div>{{ quoteData.user.userNick }}:</div>
       <div>{{ quoteData.VoiceTime }}{{ getI18nPath('voice') }}</div>
     </div>
+    <!-- 引用外部分享链接 -->
+    <div
+      v-if="parseQuoteData && parseQuoteData.messageType == 70"
+      class="qutoData qutaVieo"
+    >
+      <div>{{ formatQuoteText }}:</div>
+      {{ getI18nPath('noSupportMsgType') }}
+    </div>
   </div>
 </template>
 <script setup>
