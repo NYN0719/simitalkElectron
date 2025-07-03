@@ -1071,7 +1071,7 @@ const updateDraft = function(){
   })
 }
 
-watch(nowSession,()=>{
+watch(()=>nowSession.value.thirdID,(newVal,oldVal)=>{
   getDraft();
 })
 
