@@ -30,25 +30,25 @@
             <!-- 文本 -->
             <textHebingMsg :msg="msg" v-if="msg.messageType == 0" />
             <!-- 图片 -->
-            <imgHebingMsg :msg="msg" v-if="msg.messageType == 1" />
+            <imgHebingMsg :msg="msg" v-else-if="msg.messageType == 1" />
             <!-- 视频 -->
             <videoHebingMsg
               :msg="msg"
-              v-if="msg.messageType == 13"
+              v-else-if="msg.messageType == 13"
               :chatItemData="chatItemData"
               :nowSession="nowSession"
             />
             <!-- 语音 -->
-            <voiceHebingMsg :msg="msg" v-if="msg.messageType == 2" />
+            <voiceHebingMsg :msg="msg" v-else-if="msg.messageType == 2" />
             <!-- 文件 -->
-            <fileHebingMsg :nowSession="nowSession" :msg="msg" v-if="msg.messageType == 5" />
+            <fileHebingMsg :nowSession="nowSession" :msg="msg" v-else-if="msg.messageType == 5" />
             <!-- 文章 -->
-            <articleHebingMsg :msg="msg" v-if="msg.messageType == 69" />
+            <articleHebingMsg :msg="msg" v-else-if="msg.messageType == 69" />
             <!-- 语音通话 -->
-            <voiceCallHebingMsg :msg="msg" v-if="msg.messageType == 131" />
+            <voiceCallHebingMsg :msg="msg" v-else-if="msg.messageType == 131" />
+            <div v-else class="noSupportMsgType">{{ getI18nPath('noSupportMsgType') }}</div>
             <!-- 名片 -->
             <!-- <cardHebingMsg :msg="msg" v-if="msg.messageType == 6" /> -->
-
             <SensitiveWordsCheck :msg="msg" />
           </div>
         </div>
@@ -264,6 +264,9 @@ onBeforeUnmount(() => {
 }
 .el-message-box__message p {
   white-space: break-spaces !important;
+}
+.noSupportMsgType{
+  padding: 10px 0;
 }
 
 </style>

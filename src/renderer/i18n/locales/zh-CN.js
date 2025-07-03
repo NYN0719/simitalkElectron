@@ -210,6 +210,8 @@ export default {
           },
           hebingMsg: {
             chatHistory: "的聊天记录",
+            noSupportMsgType: "暂不支持该消息类型",
+            
           },
           imgHebingMsg: {},
           textHebingMsg: {

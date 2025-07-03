@@ -212,6 +212,7 @@ export default {
           },
           hebingMsg: {
             chatHistory: "'s chat history",
+            noSupportMsgType  : "This message type is not supported",
           },
           imgHebingMsg: {},
           textHebingMsg: {
