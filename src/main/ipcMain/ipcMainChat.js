@@ -33,7 +33,7 @@ import { useAsyncData } from "../http/index";
 import { insertOrReplaceGroupUserToTable } from "../SQLite/groupUserManager";
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import { getI18nMainPath } from "../utils/i18n";
-import { getAllTableNames } from "../SQLite/SQLiteUtils";
+import { getAllChatTableNames } from "../SQLite/SQLiteUtils";
 // 处理获取最近消息的请求
 ipcMain.handle("getRecentHistoryChat", async (event, { limit = 50 }) => {
   const data = {
@@ -99,7 +99,7 @@ ipcMain.on("updateChatMsgToTable", (event, arg) => {
  */
 ipcMain.handle("clearTableMsgTranslateStatus", async (event, arg) => {
   const { messageTranslateStatus } = arg
-  const tableNames = await getAllTableNames()
+  const tableNames = await getAllChatTableNames()
   // 清除所有会话的翻译状态
   tableNames.forEach(tableName => {
     let isFriendMsg = tableName.startsWith('friend_msg_')

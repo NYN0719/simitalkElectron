@@ -138,8 +138,11 @@ ipcRenderer.on("refresh-risk-info", (event, response) => {
   getUserOrGroupInfo();
 });
 
-watch(()=>props.thirdID, (newVal) => {
-  getRiskLevelFromLocal()
+watch(()=>props.thirdID, async (newVal) => {
+  if(newVal){
+    await getGroupUserPromptConfig()
+    getRiskLevelFromLocal()
+  }
 },{
   immediate: true
 })
