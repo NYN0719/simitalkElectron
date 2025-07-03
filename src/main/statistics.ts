@@ -86,7 +86,7 @@ export default {
         },10*60*1000)
     },
     push({ eventName, value, ...extra }) {
-        console.log('save',eventName,value);
+        // console.log('save',eventName,value);
         this.save({ eventName, value, time: Date.now(), ...extra });
     },
     save(data) {
@@ -102,7 +102,7 @@ export default {
     },
 
     report(data, type = 2) {
-        console.log(data);
+        // console.log(data);
         const now = Date.now();
         const hk0 = this.genKeyHash(JSON.stringify(data));
         const encryptKey = hk0.substring(0,48);
