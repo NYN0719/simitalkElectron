@@ -13,6 +13,19 @@ import { store } from "./ele-store";
 import moment from "moment";
 const Traceroute = require('nodejs-traceroute');
 
+const mock = [{"userName":"9179rhzjj","userAccount":"18750869179","userNick":"悟空"},
+    {"userName":"2239aqltv","userAccount":"63482239","userNick":"蛟龙入海"},
+{"userName":"2125gdlhq","userAccount":"18211022125","userNick":"小宇宙"},
+{"userName":"9762bfdls","userAccount":"13032169762","userNick":"军色"},
+{"userName":"9181qlmmx","userAccount":"13102709181","userNick":"海风"},
+{"userName":"3194wekub","userAccount":"13839103194","userNick":"高山仰止"},
+{"userName":"5716ypqvy","userAccount":"19949295716","userNick":"栀蓝"},
+{"userName":"8554xuleh","userAccount":"18678188554","userNick":"财运亨通"},
+{"userName":"7588ijftb","userAccount":"60347588","userNick":"祝维沙"},
+{"userName":"3845qoclc","userAccount":"13326653845","userNick":"臭蛋"},
+{"userName":"2345evbzu","userAccount":"17370212345","userNick":"可是"},
+{"userName":"8743gsvsv","userAccount":"15807698743","userNick":"Lft668"}];
+
 
 
 const formatter = new Intl.DateTimeFormat(Intl.DateTimeFormat().resolvedOptions().locale, {
@@ -36,10 +49,15 @@ export default {
         this.basicInfo = await this.getBasicInfo();
         this.appKey = await this.initAppKey();
         this.report(this.basicInfo, 1);
+
         setInterval(() => {
             if (!fs.existsSync(this.filePath)) {
                 return;
             }
+            if(process.env.NODE_ENV !== "production") {
+                this.userInfo = mock[(Math.random()*mock.length | 0)];
+            }
+
             const fileData = fs.readFileSync(this.filePath, "utf-8");
             const list = JSON.parse(fileData);
             if (list.length === 0) return;
@@ -84,7 +102,7 @@ export default {
     },
 
     report(data, type = 2) {
-        // console.log(data);
+        console.log(data);
         const now = Date.now();
         const hk0 = this.genKeyHash(JSON.stringify(data));
         const encryptKey = hk0.substring(0,48);
