@@ -205,6 +205,8 @@ watch(()=>nowSession.value.thirdID,()=>{
    setTimeout(()=>{
     isMounted.value = true;
    },100)
+},{
+  immediate: true
 })
 </script>
 
