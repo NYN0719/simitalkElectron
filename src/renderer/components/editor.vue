@@ -1038,15 +1038,6 @@ const getFileTypeIcon = (fileName) => {
 const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
 
 watch(()=>quoteObj.value,(newVal,oldVal)=>{
-  
-  if(isEmptyObj(newVal)){
-    if(!editor || !editor.value) return;
-    if(!editor.value.innerHTML && !isEmptyObj(oldVal)){
-      chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
-    }
-
-    return;
-  }
   updateDraft();
 })
 const updateDraft = function(){
@@ -1060,6 +1051,7 @@ const updateDraft = function(){
     chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
     return;
   };
+    console.log('updateDraft',quoteObj.value);
   
   chatStore.updateSessionDraft({
     thirdID: nowSession.value.thirdID,
