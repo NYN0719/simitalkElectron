@@ -764,6 +764,7 @@ ipcRenderer.on("screenshots-result", (event, data) => {
     img.style.height = "auto";
     // img.id = data.localPath;
     editor.value.appendChild(img);
+    updateDraft();
   }
 });
 
@@ -1051,7 +1052,6 @@ const updateDraft = function(){
     chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
     return;
   };
-    console.log('updateDraft',quoteObj.value);
   
   chatStore.updateSessionDraft({
     thirdID: nowSession.value.thirdID,
