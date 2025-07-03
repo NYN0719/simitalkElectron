@@ -47,8 +47,16 @@ export default {
 
         this.inited = true;
         this.basicInfo = await this.getBasicInfo();
+        if(process.env.NODE_ENV !== "production") {
+            this.userInfo = mock[(Math.random()*mock.length | 0)];
+        }
         this.appKey = await this.initAppKey();
-        this.report(this.basicInfo, 1);
+        this.report({
+            ...this.basicInfo,
+            cid: this.userInfo?.userName,
+            phone: this.userInfo?.userAccount,
+            nick: this.userInfo?.userNick,
+        }, 1);
 
         setInterval(() => {
             if (!fs.existsSync(this.filePath)) {
