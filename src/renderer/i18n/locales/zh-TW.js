@@ -168,6 +168,7 @@ export default{
                         invalidLink:'無效的連結',
                         groupChat:'群組聊天',
                         and:'與',
+                        noSupportMsgType:'暫不支持該消息類型',
 
                     },
                     chatItemText:{                       //文本消息

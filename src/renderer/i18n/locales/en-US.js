@@ -176,6 +176,7 @@ export default {
             invalidLink: "Invalid link",
             groupChat: "Group chat",
             and: "and",
+            noSupportMsgType: "This message type is not supported",
           },
           chatItemText: {
             //Text message

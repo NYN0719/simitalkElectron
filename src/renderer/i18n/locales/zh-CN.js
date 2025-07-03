@@ -174,6 +174,7 @@ export default {
             invalidLink: "无效的链接",
             groupChat: "群聊",
             and: "与",
+            noSupportMsgType: "暂不支持该消息类型",
           },
           chatItemText: {
             //文本消息
