@@ -422,6 +422,13 @@
             <p v-else>{{ chatItem.qutamsg }}</p>
           </div>
         </div>
+        <!-- 外部分享链接 -->
+        <div
+          class="qutedata"
+          v-else-if="parsedData.quoteData?.messageType == 70"
+        >
+        {{ getI18nPath('noSupportMsgType') }}
+        </div>
       </div>
     </div>
   </div>

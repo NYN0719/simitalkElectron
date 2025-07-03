@@ -174,6 +174,7 @@ export default {
             invalidLink: "无效的链接",
             groupChat: "群聊",
             and: "与",
+            noSupportMsgType: "暂不支持该消息类型",
           },
           chatItemText: {
             //文本消息
@@ -222,6 +223,7 @@ export default {
             article: "[文章]",
             invalidLink: "无效的链接",
             voice: "[语音]",
+            noSupportMsgType: "[暂不支持该消息类型]",
           },
           videoHebingMsg: {
             noVideoTips: "视频文件不存在,请重新下载",

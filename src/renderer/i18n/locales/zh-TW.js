@@ -168,6 +168,7 @@ export default{
                         invalidLink:'無效的連結',
                         groupChat:'群組聊天',
                         and:'與',
+                        noSupportMsgType:'暫不支持該消息類型',
 
                     },
                     chatItemText:{                       //文本消息
@@ -214,6 +215,7 @@ export default{
                         article:'[文章]',
                         invalidLink:'無效的連結',
                         voice:'[語音]',
+                        noSupportMsgType:'[暫不支持該消息類型]',
                     },
                     videoHebingMsg:{
                         noVideoTips:'視頻文件不存在,請重新下載',
