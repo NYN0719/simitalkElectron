@@ -169,6 +169,11 @@ export default function useFile() {
       } else if (fileData.messageType === MESSAGE_TYPE.IMAGE) {
         processImageFile(currentFile, nowSession.value, clientMessageId);
       } else {
+         // 重置上传文件状态fileState =0 作用：上传视频时，先显示上传图标--------start
+        fileData.messageBody.fileState = 0;
+        let { chartType: thirdType, targetID: thirdID, messageBody } = fileData
+        updateFileToChatOrGroup({ thirdID, thirdType, clientMsgID: messageBody.clientMessageId, msgContent: JSON.stringify(messageBody) })
+         // 重置上传文件状态fileState =0 --------end
         await delay(100);
         window.api.startUploadFile({
           clientMsgID: clientMessageId,

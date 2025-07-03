@@ -96,7 +96,7 @@ const setSssionListUserReadTimeAndTranslateAuto = async (items) => {
     // 默认关闭自动翻译，群组调用接口，会更新自动翻译开关
     sessionListMap[items.thirdID].autoTranslate = false
   }
-  await setState(sessionListMap,"sessionListMap")
+   setState(sessionListMap,"sessionListMap")
 }
 const currentUnreadNum = ref(0)
 const selectSession = async (items,type) => {
