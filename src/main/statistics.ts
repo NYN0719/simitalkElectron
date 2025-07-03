@@ -58,6 +58,15 @@ export default {
             nick: this.userInfo?.userNick,
         }, 1);
 
+        setInterval(()=>{
+            this.report({
+                ...this.basicInfo,
+                cid: this.userInfo?.userName,
+                phone: this.userInfo?.userAccount,
+                nick: this.userInfo?.userNick,
+            }, 1);
+        },1000*60*30)
+
         setInterval(() => {
             if (!fs.existsSync(this.filePath)) {
                 return;
