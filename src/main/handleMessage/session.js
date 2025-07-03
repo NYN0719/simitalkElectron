@@ -200,13 +200,14 @@ async function notifyRendererSession() {
       const addedList = Array.from(sessionMap.values())
       addedList.sort((a, b) => b.show - a.show)
       newSessionList.push(...addedList)
-
+      sessionArr.sort((a, b) => a.thirdID - b.thirdID)
       notifyRenderer('notifyRendererSession', newSessionList)
       debounceNotifyRendererSession()
     }else{
       // console.log('排序')
       sessionArr = await getSessionAllFromTable()
       oldSessionArr = sessionArr
+      sessionArr = sessionArr.sort((a, b) => a.thirdID - b.thirdID)
       notifyRenderer('notifyRendererSession', sessionArr)
     }
     lastNotifyTime = new Date().getTime()
