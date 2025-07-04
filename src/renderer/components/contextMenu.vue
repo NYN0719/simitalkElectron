@@ -333,7 +333,7 @@ const forward = () => {
     createMessage(getI18nPath('forwardTips'))
     // $message.error("请下载后在转发");
   } else {
-    chatStore.setForwardMsgList([chatItemObj.value]);
+    chatStore.setForwardMsgList([chatItemObj.value],'single');
     chatStore.setForwardMsgType(FORWARD_MSG_TYPE.SINGLE)
   }
   hideMenu();

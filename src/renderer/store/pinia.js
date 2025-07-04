@@ -437,16 +437,19 @@ export const useChatStore = defineStore("SimiTalk", () => {
     }
     return msgContent;
   };
-  // 转发消息
-  function setForwardMsgList(list) {
+  // 转发消息,type 为 merged 时，合并转发，为 single 时，逐条转发
+  function setForwardMsgList(list,type) {
     const copyList = JSON.parse(JSON.stringify(list));
     if (copyList.length > 0) {
       copyList.forEach((item) => {
         item.msgContent = item.msgContent.replace(/<br\s*\/?>/gi, "");
-        item.msgContent = mergeContentAndTranslateContent(
-          item.msgContent,
-          item
-        );
+        // 单条转发时，合并翻译内容，合并转发时，不合并翻译内容
+        if(type === 'single'){
+          item.msgContent = mergeContentAndTranslateContent(
+            item.msgContent,
+            item
+          );
+        }
       });
       forwardMsgList.value = copyList;
     } else {

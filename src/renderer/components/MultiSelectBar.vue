@@ -70,7 +70,7 @@ const forwardOneByOne = () => {
     return;
   }
   const list = chatStore.multiSelectMessages
-  chatStore.setForwardMsgList(list)
+  chatStore.setForwardMsgList(list,'single')
   chatStore.setForwardMsgType(FORWARD_MSG_TYPE.ONE_BY_ONE)
 };
 
@@ -81,7 +81,7 @@ const forwardMerged = () => {
     return;
   }
   const list = chatStore.multiSelectMessages
-  chatStore.setForwardMsgList(list)
+  chatStore.setForwardMsgList(list,'merged')
   chatStore.setForwardMsgType(FORWARD_MSG_TYPE.MERGED)
 };
 
