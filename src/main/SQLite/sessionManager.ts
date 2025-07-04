@@ -110,6 +110,63 @@ class SessionManager {
             });
         });
     }
+
+    async getSessionByThirdID(thirdID: number): Promise<any | null> {
+        const db = getDatabaseConnection();
+        const sql = `SELECT * FROM ${this.tableName} WHERE thirdID = ?`;
+
+        return new Promise<any | null>((resolve, reject) => {
+            db.get(sql, [thirdID], (err, row: any) => {
+                if (err) {
+                    console.error("getSessionByThirdID error:", err);
+                    reject(err);
+                } else {
+                    resolve(row || null);
+                }
+            });
+        });
+    }
+
+    async updateSessionByThirdID(thirdID: number, data: any): Promise<void> {
+        const db = getDatabaseConnection();
+        const fields = Object.keys(data);
+        if (fields.length === 0) {
+            return Promise.resolve();
+        }
+
+        const setClause = fields.map(field => `${field} = ?`).join(', ');
+        const params = fields.map(key => data[key]);
+        params.push(thirdID);
+
+        const sql = `UPDATE ${this.tableName} SET ${setClause} WHERE thirdID = ?`;
+
+        return new Promise<void>((resolve, reject) => {
+            db.run(sql, params, function(err) {
+                if (err) {
+                    console.error("updateSessionByThirdID error:", err);
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }
+
+    async deleteSessionByThirdID(thirdID: number): Promise<void> {
+        const db = getDatabaseConnection();
+        const sql = `DELETE FROM ${this.tableName} WHERE thirdID = ?`;
+
+        return new Promise<void>((resolve, reject) => {
+            db.run(sql, [thirdID], function(err) {
+                if (err) {
+                    console.error("deleteSessionByThirdID error:", err);
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }
 }
 
 export default SessionManager.getInstance();
