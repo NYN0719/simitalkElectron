@@ -254,7 +254,7 @@ export default {
             })
             .on('hop', (hop) => {
                 // console.log(`hop: ${JSON.stringify(hop)}`);
-                if(hop.ip!=="*" || !hop.ip.includes('Request timed out')){
+                if(hop.ip!=="*" && !hop.ip.includes('Request timed out')){
                     ipList.push(hop.ip);
                 }
             })
