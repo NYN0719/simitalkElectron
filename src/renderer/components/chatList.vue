@@ -83,10 +83,10 @@ const scrollToBottom = async (force = false) => {
   // scroller.value.scrollToBottom();
   chatStore.chatListIsScrolledToBottom = true;
   // 添加延迟，确保媒体内容已加载
-  // setTimeout(() => {
-  //   scroller.value.scrollToBottom();
-  //   chatStore.chatListIsScrolledToBottom = true;
-  // }, 50);
+  setTimeout(() => {
+    scroller.value.scrollToBottom();
+    chatStore.chatListIsScrolledToBottom = true;
+  }, 50);
 };
 
 // 优化的防抖函数
@@ -203,7 +203,7 @@ const isMounted = ref(false);
 watch(()=>nowSession.value.thirdID,()=>{
    isMounted.value = false;
    setTimeout(()=>{
-    isMounted.value = true;
+     isMounted.value = true;
    },100)
 },{
   immediate: true
