@@ -74,6 +74,7 @@ const handleCompositionStart = () => {
   isPinYin = true;
 };
 const handleCompositionEnd = (event) => {
+  if(nowSession.value?.thirdType == 0) return;
   isPinYin = false;
   if (event.data == "@") {
     fetchUserInfo(nowSession.value);
@@ -854,7 +855,7 @@ const handleInput = (event) => {
   }
 
   // 只在输入"@"时显示建议框
-  if (event.data === "@" && !isPinYin && nowSession.value.thirdType == 1) {
+  if (event.data === "@") {
     showSuggestions.value = true; // 显示建议框
     fetchUserInfo(nowSession.value);
     // 检查是否已经有连续的@@，如果有则不再触发
