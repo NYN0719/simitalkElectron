@@ -28,7 +28,7 @@ async function handleRevokeMessage(msgItem, isHistory) {
     //   objectType: '2',
     //   timestamp: '1732244741176'
     // }
-    const senderID = Number(msgItem.userId || msgItem.sendUserId);;
+    const senderID = Number(msgItem.friendUserId ||msgItem.userId || msgItem.sendUserId);;
     const targetId = Number(msgItem.clientTableId)
     const clientMessageId = msgItem.messageBody.withdrawMessageId;
     // let msgData = null
