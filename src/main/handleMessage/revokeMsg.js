@@ -28,7 +28,8 @@ async function handleRevokeMessage(msgItem, isHistory) {
     //   objectType: '2',
     //   timestamp: '1732244741176'
     // }
-    const senderID = Number(msgItem.userId || msgItem.sendUserId);;
+    // 国内版pc撤回的id是 friendUserId，如果后面有问题修改时需注意
+    const senderID = Number(msgItem.friendUserId ||msgItem.userId || msgItem.sendUserId);;
     const targetId = Number(msgItem.clientTableId)
     const clientMessageId = msgItem.messageBody.withdrawMessageId;
     // let msgData = null
