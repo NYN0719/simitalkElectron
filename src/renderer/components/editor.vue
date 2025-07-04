@@ -74,8 +74,8 @@ const handleCompositionStart = () => {
   isPinYin = true;
 };
 const handleCompositionEnd = (event) => {
-  if(nowSession.value?.thirdType == 0) return;
   isPinYin = false;
+  if(nowSession.value?.thirdType == 0) return;
   if (event.data == "@") {
     fetchUserInfo(nowSession.value);
     showSuggestions.value = true;
