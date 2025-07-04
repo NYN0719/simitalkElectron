@@ -636,10 +636,17 @@ const groupFileClick = async () => {
   moredrawer.value = false;
   groupFileShow.value = true;
 };
+
 const isShow = computed(() => {
-  if (!typeShow.value && moredrawerObj.value.isGroupMaster) {
+  if (
+    !typeShow.value &&
+    (
+      moredrawerObj.value.isGroupMaster ||
+      (moredrawerObj.value.deputyMasterIdList && moredrawerObj.value.deputyMasterIdList.includes(chatStore.userInfo?.id))
+    )
+  ) {
     return 18;
-  } else if (!typeShow.value && !moredrawerObj.value.isGroupMaster) {
+  } else {
     return 19;
   }
 });
@@ -1034,7 +1041,7 @@ watch(()=>nowSession.value.thirdID, (newVal) => {
             <li
               class="add"
               @click="addFriendClcik(nowSession.thirdType, 1)"
-              v-if="moredrawerObj.isGroupMaster"
+              v-if="moredrawerObj.isGroupMaster || (moredrawerObj.deputyMasterIdList && moredrawerObj.deputyMasterIdList.includes(chatStore.userInfo?.id))"
             >
               <img
                 src="../assets/images/sc@2x.png"
