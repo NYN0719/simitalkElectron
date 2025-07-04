@@ -69,7 +69,10 @@ const showCard = async (event, id, objInfo) => {
     show: true,
     x: event.pageX,
     y: event.pageY,
-    userInfo: objInfo,
+    userInfo: {
+      ...(friend ? friend : objInfo),
+      isFriend: !!friend,
+    },
   });
   let userUserInfoObj = await useAsyncData("userUserInfo", { userId: id });
   if (friend) {
