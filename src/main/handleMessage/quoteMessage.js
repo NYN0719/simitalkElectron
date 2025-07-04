@@ -38,15 +38,17 @@ async function handleQuoteMessage(msgItem,isHistory) {
       if(!isHistory){
         pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData,fromServer:true })
       }
-      const listMap = await getState('','sessionListMap') ?? {}
-      const autoTranslate = listMap[msgItem.clientTableId]?.autoTranslate ?? false
-      if(autoTranslate){
-        MessageTranslateManager.addTranslateTask({
-          clientMsgID: msgItem.messageBody.clientMessageId,
-          content: text,
-          thirdID: msgItem.clientTableId,
-          thirdType: msgItem.chartType,
-        })
+      if(msgData.msgBelong === 1){
+        const listMap = await getState('','sessionListMap') ?? {}
+        const autoTranslate = listMap[msgItem.clientTableId]?.autoTranslate ?? false
+        if(autoTranslate){
+          MessageTranslateManager.addTranslateTask({
+            clientMsgID: msgItem.messageBody.clientMessageId,
+            content: text,
+            thirdID: msgItem.clientTableId,
+            thirdType: msgItem.chartType,
+          })
+        }
       }
     } catch (error) {
       console.error('handleQuoteMessage insertChatToTable', error)
@@ -55,14 +57,15 @@ async function handleQuoteMessage(msgItem,isHistory) {
   } else if (msgItem.chartType === 1) {
     //chartType=1 群聊
     msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
-    const listMap = await getState('','sessionListMap') ?? {}
-    const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? true
-    if(autoTranslate){
-      const messageTranslateContent = msgItem.messageBody.messageTranslateContent
-      msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, msgItem.messageBody.messageTranslateContent):''
-      msgData.messageTranslateStatus = msgData.messageTranslateContent ? MESSAGE_TRANSLATE_STATUS.TRANSLATED : MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED
+    if(msgData.msgBelong === 1){
+      const listMap = await getState('','sessionListMap') ?? {}
+      const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? true
+      if(autoTranslate){
+        const messageTranslateContent = msgItem.messageBody.messageTranslateContent
+        msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, msgItem.messageBody.messageTranslateContent):''
+        msgData.messageTranslateStatus = msgData.messageTranslateContent ? MESSAGE_TRANSLATE_STATUS.TRANSLATED : MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED
+      }
     }
-    
     try {
       await insertGroupChatToTable(msgItem.groupId, msgData)
       // notifyRenderer('renderChatPage', { targetID: msgItem.groupId })

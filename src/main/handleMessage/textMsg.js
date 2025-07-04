@@ -26,6 +26,7 @@ async function handleTextMessage(msgItem, isHistory) {
     msgContent: msgContent,
     // callIDList:[]
   }
+  // console.log('11111 msgData:', msgData)
   const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData,msgItem.chartType===0?'user':'group')
   msgData.msgRiskInfo = msgRiskInfo
   if (msgItem.chartType === 0) {
@@ -36,9 +37,10 @@ async function handleTextMessage(msgItem, isHistory) {
       if (!isHistory) {
         pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData,fromServer:true })
       }
+    //  只翻译好友消息
+     if(msgData.msgBelong === 1){
       const listMap = await getState('','sessionListMap') ?? {}
       const autoTranslate = listMap[msgItem.clientTableId]?.autoTranslate ?? false
-     
       if(autoTranslate){
         MessageTranslateManager.addTranslateTask({
           clientMsgID: msgItem.messageBody.clientMessageId,
@@ -46,18 +48,21 @@ async function handleTextMessage(msgItem, isHistory) {
           thirdID: msgItem.clientTableId,
           thirdType: msgItem.chartType,
         })
+        }
       }
     } catch (error) {
       console.error(`handleTextMessage insertOrReplaceChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
     }
     callback()
   } else if (msgItem.chartType === 1) {
-    const listMap = await getState('','sessionListMap') ?? {}
-    const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? true
-    if(autoTranslate){
-      const messageTranslateContent = msgItem.messageBody.messageTranslateContent
-      msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, msgItem.messageBody.messageTranslateContent):''
-      msgData.messageTranslateStatus = msgData.messageTranslateContent ? MESSAGE_TRANSLATE_STATUS.TRANSLATED : MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED
+    if(msgData.msgBelong === 1){
+      const listMap = await getState('','sessionListMap') ?? {}
+      const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? true
+      if(autoTranslate){
+        const messageTranslateContent = msgItem.messageBody.messageTranslateContent
+        msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, msgItem.messageBody.messageTranslateContent):''
+        msgData.messageTranslateStatus = msgData.messageTranslateContent ? MESSAGE_TRANSLATE_STATUS.TRANSLATED : MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED
+      }
     }
       //chartType=1 群聊
     msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
