@@ -53,7 +53,7 @@ async function handleTextMessage(msgItem, isHistory) {
     callback()
   } else if (msgItem.chartType === 1) {
     const listMap = await getState('','sessionListMap') ?? {}
-    const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? false
+    const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? true
     if(autoTranslate){
       const messageTranslateContent = msgItem.messageBody.messageTranslateContent
       msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, msgItem.messageBody.messageTranslateContent):''

@@ -150,7 +150,7 @@ const handleAutoTranslateChange = async (value) => {
 // 获取会话自动翻译开关
 const getSessionAutoTranslate = async () => {
   const { getSessionAutoTranslate } = useTranslate();
-  await getSessionAutoTranslate(chatStore.nowSession.thirdID);
+  await getSessionAutoTranslate(chatStore.nowSession.thirdID,chatStore.nowSession.thirdType);
 };
 
 onMounted(() => {

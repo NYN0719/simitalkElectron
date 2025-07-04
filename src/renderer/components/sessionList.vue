@@ -108,7 +108,7 @@ const selectSession = async (items,type) => {
   if (now - lastSelectedTime.value <= 300) return; // 防抖
   // 设置会话自动翻译开关
   const { getSessionAutoTranslate } = useTranslate();
-  const value = await getSessionAutoTranslate(items.thirdID);
+  const value = await getSessionAutoTranslate(items.thirdID,items.thirdType);
   chatStore.setChatAutoTranslate(value)
   if(items.isTop){
       if(items.unreadNum>0) currSessionPos.value = "topUnreadList";
@@ -149,7 +149,8 @@ const selectSession = async (items,type) => {
      await chatStore.getChaList({
       thirdID: items.thirdID, 
       isFirst: true,
-      keepPosition: true // 添加标记以保持滚动位置
+      keepPosition: true, // 添加标记以保持滚动位置
+      latest: true
     });
     // 更新未读状态
     emit("getList");

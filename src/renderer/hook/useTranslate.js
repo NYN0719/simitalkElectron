@@ -81,9 +81,10 @@ const useTranslate = () => {
     }
   }
   // 获取会话自动翻译开关
-  const getSessionAutoTranslate = async (thirdID) => {
+  const getSessionAutoTranslate = async (thirdID,thirdType) => {
     const sessionListMap = await getState('sessionListMap') ?? {}
-    const autoTranslate = sessionListMap[thirdID]?.autoTranslate ?? false
+    // 群聊默认开启自动翻译
+    const autoTranslate = sessionListMap[thirdID]?.autoTranslate ?? thirdType === 1 ? true : false
     return autoTranslate
   }
   // 翻译反馈

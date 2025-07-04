@@ -56,7 +56,7 @@ async function handleQuoteMessage(msgItem,isHistory) {
     //chartType=1 群聊
     msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     const listMap = await getState('','sessionListMap') ?? {}
-    const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? false
+    const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? true
     if(autoTranslate){
       const messageTranslateContent = msgItem.messageBody.messageTranslateContent
       msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, msgItem.messageBody.messageTranslateContent):''
