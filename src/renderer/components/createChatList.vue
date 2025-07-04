@@ -23,20 +23,60 @@ import {setOrUpdateGroupUserAll} from "@/common/utils/ipcRender/ipcRenderGroupUs
 // 获取好友列表
 const initFriendList = async () => {
   const fiendListObj = await getState("fiendList");
+  const userInfo = await getUserInfo();
+  // 判断当前用户是否是群主
+  const isGroupMaster = props.nowSession.groupUserId === userInfo.id;
+  // 判断当前用户是否是管理员
+  const isDeputyGroupMaster = props.filteredList.find(e => e.userId === userInfo.id)?.isDeputyGroupMaster;
+
   if (fiendListObj && fiendListObj.length > 0) {
-    // 如果是群聊的状态下 通讯录好友有在群里的禁用
+    // 群聊添加成员
     if (props.thirdType == 1 && props.addFrientType == 0) {
       const mutualFriendIds = new Set(
         props.mutualFriend.map((mutualFriendItem) => mutualFriendItem.userId)
       );
       fiendListObj.forEach((ele) => {
-        ele.data = ele.data.map((item) => ({
-          ...item,
-          checkBox: mutualFriendIds.has(item.userId),
-          disAble: mutualFriendIds.has(item.userId),
-          
-        }));
+        ele.data = ele.data.map((item) => {
+          // 如果我是群主，只禁用已在群里的人
+          if (isGroupMaster) {
+            return {
+              ...item,
+              checkBox: mutualFriendIds.has(item.userId),
+              disAble: mutualFriendIds.has(item.userId),
+            };
+          }
+          // 如果我是管理员，禁用所有管理员和已在群里的人
+          if (isDeputyGroupMaster) {
+            return {
+              ...item,
+              checkBox: mutualFriendIds.has(item.userId),
+              disAble: mutualFriendIds.has(item.userId) || item.isDeputyGroupMaster,
+            };
+          }
+          // 普通成员，只禁用已在群里的人
+          return {
+            ...item,
+            checkBox: mutualFriendIds.has(item.userId),
+            disAble: mutualFriendIds.has(item.userId),
+          };
+        });
       });
+    } else if (props.addFrientType == 1) { // 踢人逻辑
+      // 群主踢人：所有人都可踢（不禁用）
+      // 管理员踢人：管理员、群主和自己直接过滤掉
+      const userInfo = await getUserInfo();
+      const isGroupMaster = props.nowSession.groupUserId === userInfo.id;
+      const isDeputyGroupMaster = props.filteredList.find(e => e.userId === userInfo.id)?.isDeputyGroupMaster;
+      let filtereduserID = props.filteredList.filter(
+        (e) => e.userId !== userInfo.id
+      ); // 过滤掉本人
+      if (isDeputyGroupMaster) {
+        // 管理员不能踢管理员和群主
+        filtereduserID = filtereduserID.filter(item => !item.isDeputyGroupMaster && !item.isGroupMaster);
+      }
+      friendList.value = filtereduserID.map((item) => ({
+        data: [item],
+      }));
     } else {
       // 私聊创建群聊
       fiendListObj.forEach((ele) => {
@@ -47,20 +87,11 @@ const initFriendList = async () => {
           }
         });
       });
+      friendList.value = fiendListObj;
     }
     // 如果是添加或者创建
     if (props.addFrientType == 0) {
       friendList.value = fiendListObj;
-    } else {
-      // 群主踢人
-      const userInfo = await getUserInfo();
-      const filtereduserID = props.filteredList.filter(
-        (e) => e.userId !== userInfo.id
-      ); // 过滤掉本人
-      // 重新整合数据
-      friendList.value = filtereduserID.map((item) => ({
-        data: [item],
-      }));
     }
   }
 };
