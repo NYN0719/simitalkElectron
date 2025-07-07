@@ -27,7 +27,8 @@
           <el-tooltip
             :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"
             effect="light"
-            trigger="hover"
+            popper-class="quote-tooltip"
+            :visible="textTooltipVisible"
           >
             <template #content>
               <div class="quote-content-popover-box">
@@ -38,7 +39,7 @@
                 >
               </div>
             </template>
-            <div>
+            <div @mouseenter="textTooltipVisible = true" @mouseleave="textTooltipVisible = false" @wheel.stop="textTooltipVisible = false">
               <pre
                 style="white-space: normal"
                 class="quoteUserName"
@@ -313,6 +314,8 @@
             :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"
             effect="light"
             trigger="hover"
+            popper-class="quote-tooltip"
+            :visible="quoteTooltipVisible"
           >
             <!-- <template #content>
               <div class="qutaQuatText quote-content-popover-box">
@@ -338,7 +341,7 @@
                 <p v-else>{{ chatItem.qutamsg }}</p>
               </div>
             </template>
-            <div class="qutaQuatText">
+            <div class="qutaQuatText" @mouseenter="quoteTooltipVisible = true" @mouseleave="quoteTooltipVisible = false" @wheel.stop="quoteTooltipVisible = false">
               <pre
                 v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
                 style="white-space: normal"
@@ -918,6 +921,8 @@ const handlePreviewContextMenu = (e) => {
   e.preventDefault();
   e.stopPropagation();
 };
+const textTooltipVisible = ref(false)
+const quoteTooltipVisible = ref(false)
 
 onMounted(() => {
   // 监听预览图片的右键事件
@@ -1200,5 +1205,14 @@ pre {
 
 :deep(.el-image-viewer__wrapper *) {
   pointer-events: auto !important;
+}
+/* 取消tooltip的动画 */
+.quote-tooltip{
+  transition: none !important;
+}
+/* 容器的隐藏时 隐藏tooltip */
+.quote-tooltip[data-popper-reference-hidden="true"] {
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 </style>
