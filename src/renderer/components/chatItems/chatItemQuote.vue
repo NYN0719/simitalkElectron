@@ -28,10 +28,9 @@
             :placement="chatItem.msgBelong == 0 ? 'left' : 'right'"
             effect="light"
             popper-class="quote-tooltip"
-            :visible="textTooltipVisible"
           >
             <template #content>
-              <div class="quote-content-popover-box">
+              <div class="quote-content-popover-box" >
                 <pre
                   style="white-space: pre-wrap"
                   class="quoteUserName"
@@ -39,7 +38,7 @@
                 >
               </div>
             </template>
-            <div @mouseenter="textTooltipVisible = true" @mouseleave="textTooltipVisible = false" @wheel.stop="textTooltipVisible = false">
+            <div>
               <pre
                 style="white-space: normal"
                 class="quoteUserName"
@@ -315,7 +314,6 @@
             effect="light"
             trigger="hover"
             popper-class="quote-tooltip"
-            :visible="quoteTooltipVisible"
           >
             <!-- <template #content>
               <div class="qutaQuatText quote-content-popover-box">
@@ -341,7 +339,7 @@
                 <p v-else>{{ chatItem.qutamsg }}</p>
               </div>
             </template>
-            <div class="qutaQuatText" @mouseenter="quoteTooltipVisible = true" @mouseleave="quoteTooltipVisible = false" @wheel.stop="quoteTooltipVisible = false">
+            <div class="qutaQuatText" >
               <pre
                 v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
                 style="white-space: normal"
@@ -921,8 +919,6 @@ const handlePreviewContextMenu = (e) => {
   e.preventDefault();
   e.stopPropagation();
 };
-const textTooltipVisible = ref(false)
-const quoteTooltipVisible = ref(false)
 
 onMounted(() => {
   // 监听预览图片的右键事件
