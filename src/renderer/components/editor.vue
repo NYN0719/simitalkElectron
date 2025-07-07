@@ -1068,6 +1068,10 @@ watch(()=>nowSession.value.thirdID,(newVal,oldVal)=>{
   getDraft();
 })
 
+onMounted(async () => {
+  getDraft();
+})
+
 const getDraft = function(){
   const draftList = chatStore.draftList;
   const draft = draftList.find(item=> item.thirdType === nowSession.value.thirdType && item.thirdID === nowSession.value.thirdID);
