@@ -65,6 +65,8 @@ const showCard = async (event, id, objInfo) => {
       .flatMap((friend) => friend.data)
       .find((item) => item.userId === id) || null;
   objInfo.isFriend = friend?true:false;
+  objInfo.userHeadUrl = objInfo.avatar
+  objInfo.userId = id;
   chatStore.setUserInfoCard({
     show: true,
     x: event.pageX,
@@ -357,7 +359,7 @@ const isHasTranslateContent = computed(()=>{
       <!-- 撤回消息 -->
       <p>
         {{
-          `${chatItem.msgBelong === 1 ? chatItem.nickName : getI18nPath('you')} ${getI18nPath('recallMsg')}`
+          `${chatItem.msgBelong === 1 ? chatItem.nickName || chatItem.userNick : getI18nPath('you')} ${getI18nPath('recallMsg')}`
         }}<span
           class="re-edit"
           @click="reEdit(chatItem.msgContent)"
