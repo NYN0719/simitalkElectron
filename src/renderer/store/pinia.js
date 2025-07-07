@@ -687,7 +687,19 @@ export const useChatStore = defineStore("SimiTalk", () => {
     });
     return ipcRenderer.invoke("clearTableMsgTranslateStatus", params);
   }
-
+  // 头像图片版本号
+  const userAvatarMap = new Map()
+  const setAvatarImgV = (name) => {
+    if(userAvatarMap.has(name)){
+      const oldV = userAvatarMap.get(name);
+      userAvatarMap.set(name,oldV+1);
+    }else{
+      userAvatarMap.set(name,1);
+    }
+  };
+  const getAvatarImgV = (name) => {
+    return userAvatarMap.get(name) ?? 1;
+  };
   return {
     // State
     userInfo,
@@ -767,5 +779,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     setChatAutoTranslate,
     clearTranslateMsgMap,
     clearTableMsgTranslateStatus,
+    setAvatarImgV,
+    getAvatarImgV,
   };
 });

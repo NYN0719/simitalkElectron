@@ -1,6 +1,6 @@
 <template>
   <div class="session-avatar">
-    <CommonAvatarImage :url="url" :name="name" :cache="true" />
+    <CommonAvatarImage :url="url" :name="name" />
   </div>
 </template>
 

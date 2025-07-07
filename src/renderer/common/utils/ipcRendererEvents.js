@@ -15,6 +15,8 @@ import './ipcRender/ipcRenderChat'
 ipcRenderer.on('avatar-downloaded', (evet, name) => {
     const store = useChatStore();
     store.updateAvatarList.add(name);
+    // 更新头像图片版本号
+    store.setAvatarImgV(name);
     setTimeout(()=>{
         store.updateAvatarList.delete(name);
     },1000)
