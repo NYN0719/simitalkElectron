@@ -47,9 +47,9 @@ export default {
 
         this.inited = true;
         this.basicInfo = await this.getBasicInfo();
-        if(process.env.NODE_ENV !== "production") {
-            this.userInfo = mock[(Math.random()*mock.length | 0)];
-        }
+        // if(process.env.NODE_ENV !== "production") {
+        //     this.userInfo = mock[(Math.random()*mock.length | 0)];
+        // }
         this.appKey = await this.initAppKey();
         this.report({
             ...this.basicInfo,
@@ -71,9 +71,9 @@ export default {
             if (!fs.existsSync(this.filePath)) {
                 return;
             }
-            if(process.env.NODE_ENV !== "production") {
-                this.userInfo = mock[(Math.random()*mock.length | 0)];
-            }
+            // if(process.env.NODE_ENV !== "production") {
+            //     this.userInfo = mock[(Math.random()*mock.length | 0)];
+            // }
 
             const fileData = fs.readFileSync(this.filePath, "utf-8");
             const list = JSON.parse(fileData);
