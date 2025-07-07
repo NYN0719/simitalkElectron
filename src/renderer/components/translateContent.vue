@@ -185,7 +185,7 @@ watch(()=>online.value,(val)=>{
     word-break: break-word;
     user-select: text;
     font-size: var(--global-font-size);
-    line-height: 1.4;
+    line-height: 1.5;
   }
   .translate-content-text-failed {
     display: flex;
