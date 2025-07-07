@@ -15,6 +15,7 @@ import { getAllHistoryChatResult, getHistoryChatResult } from "../ipcMain/ipcMai
 import changeMsgState from "../handleMessage/changeMsgState";
 import { messageStatusManager } from "../index";
 import { sendMsg } from './index'
+const revokeMap = new Map()
 
 export default class MessageQueue {
     queue = new Set()
@@ -91,10 +92,18 @@ export default class MessageQueue {
                 console.log("ws message.chat:", `sendUserId:${message.sendUserId},groupId:${message.groupId},time:${message.msgTime}`)
                 // 1代表聊天
                 await handleChatMessage(message)
+                // 消息比撤回慢，需要处理撤回消息
+                if(revokeMap.has(message.messageBody.clientMessageId)){
+                    await handleChatRevokeMessage(revokeMap.get(message.messageBody.clientMessageId))
+                    revokeMap.delete(message.messageBody.clientMessageId)
+                 }
                 break
             case OBJECTTYPE.REVOKE:
                 console.log("ws message.revoke", `sendUserId:${message.sendUserId},groupId:${message.groupId}`)
                 // 2代表撤回
+                if(message.messageBody.withdrawMessageId){
+                  revokeMap.set(message.messageBody.withdrawMessageId,message)
+                }
                 await handleChatRevokeMessage(message)
                 break
             case OBJECTTYPE.SENDMSGCALLBACK:
