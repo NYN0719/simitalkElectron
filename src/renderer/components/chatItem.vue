@@ -65,6 +65,8 @@ const showCard = async (event, id, objInfo) => {
       .flatMap((friend) => friend.data)
       .find((item) => item.userId === id) || null;
   objInfo.isFriend = friend?true:false;
+  objInfo.userHeadUrl = objInfo.avatar
+  objInfo.userId = id;
   chatStore.setUserInfoCard({
     show: true,
     x: event.pageX,

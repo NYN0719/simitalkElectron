@@ -295,7 +295,6 @@ const showMore = async () => {
           showMoreLoading.value = false;
           moredrawerObj.value = groupInfoObj.content.groupInfo;
           groupDetails.value = false;
-          console.log(groupInfoObj?.content.groupInfo.groupHeadUrl)
           api.downloadAvatar(`group-${nowSession.value.thirdID}`,  groupInfoObj?.content.groupInfo.groupHeadUrl);
           setOrUpdateGroupUserAll({
             groupInfo: groupInfoObj.content.groupInfo,
