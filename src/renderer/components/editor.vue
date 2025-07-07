@@ -180,7 +180,7 @@ watch(
       const lastUserNick = chatStore.callListArr[newLength - 1]?.userNick;
       const editor = document.querySelector('[contenteditable="true"]');
 
-      if (!editor || !lastUserNick || !editor.innerText) {
+      if (!editor || !lastUserNick) {
         isInserting = false;
         return;
       }
@@ -1075,6 +1075,7 @@ onMounted(async () => {
 const getDraft = function(){
   const draftList = chatStore.draftList;
   const draft = draftList.find(item=> item.thirdType === nowSession.value.thirdType && item.thirdID === nowSession.value.thirdID);
+  console.log("draft",draft)
   if(draft){
     chatStore.setQuoteContent(draft.quoteObj);
     chatStore.callListArr = draft.callListArr;
