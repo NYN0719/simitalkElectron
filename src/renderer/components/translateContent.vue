@@ -1,24 +1,22 @@
 <template>
   <div
-    v-if="
-      chatItem.messageTranslateStatus == 1 ||
-      chatItem.messageTranslateStatus == 2 ||
-      chatItem.messageTranslateStatus == 3
+    v-if="[
+      MESSAGE_TRANSLATE_STATUS.TRANSLATING,MESSAGE_TRANSLATE_STATUS.TRANSLATED ,MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED
+    ].includes(chatItem.messageTranslateStatus)
     "
     class="translate-content-wrapper"
     :class="{ isRight: chatItem.msgBelong === 0 }"
   >
     <div class="translate-content">
-      <div class="translate-status" v-if="chatItem.messageTranslateStatus === 1">
+      <div class="translate-status" v-if="chatItem.messageTranslateStatus === MESSAGE_TRANSLATE_STATUS.TRANSLATING">
         <span
           class="translate-status-icon"
         >
         </span>
       </div>
-      <div class="content-text" v-if="chatItem.messageTranslateStatus === 2">
+      <div class="content-text" v-if="chatItem.messageTranslateStatus === MESSAGE_TRANSLATE_STATUS.TRANSLATED">
         <div
           class="translate-content-text"
-          v-if="chatItem.messageTranslateStatus === 2"
           v-html="formattedMessage"
         >
         </div>
@@ -27,7 +25,7 @@
       <div
         class="translate-content-text translate-content-text-failed"
         @click="handleTranslateRetry"
-        v-if="chatItem.messageTranslateStatus === 3"
+        v-if="chatItem.messageTranslateStatus === MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED"
       >
         {{ getI18nPath("translateFailed") }}
         <el-icon><Refresh /></el-icon>
@@ -58,7 +56,7 @@
 </template>
 
 <script setup>
-import { computed,onMounted } from "vue";
+import { computed,onMounted,watch } from "vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import useTranslate from "@/hook/useTranslate";
@@ -68,6 +66,10 @@ import TranslateLanguageSelect from "@/components/TranslateLanguageSelect.vue";
 import { getUserInfo } from "@/store";
 import { useAsyncData } from "@/api/index";
 import eventBus from "@/common/utils/eventBus.js";
+import { MESSAGE_TRANSLATE_STATUS } from '@/constants'
+import { useOnline } from "@/store/store";
+const useOnlineStore = useOnline();
+const online = useOnlineStore.getterIsOnline;
 const chatStore = useChatStore();
 const props = defineProps({
   chatItem: {
@@ -156,6 +158,12 @@ const getSessionAutoTranslate = async () => {
 onMounted(() => {
    getSessionAutoTranslate()
 });
+// 网络变化时，如果正在翻译，则重新翻译
+watch(()=>online.value,(val)=>{
+  if(val&&props.chatItem.messageTranslateStatus===MESSAGE_TRANSLATE_STATUS.TRANSLATING){
+    handleTranslateRetry()
+  }
+})
 </script>
 
 <style scoped lang="less">
@@ -177,7 +185,7 @@ onMounted(() => {
     word-break: break-word;
     user-select: text;
     font-size: var(--global-font-size);
-    line-height: 1.4;
+    line-height: 1.5;
   }
   .translate-content-text-failed {
     display: flex;

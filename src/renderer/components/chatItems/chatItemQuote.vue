@@ -967,7 +967,7 @@ pre {
   overflow: hidden;
   display: inline-block;
   max-width: 100%;
-  line-height: 1.4;
+  line-height: 1.5;
   font-size: var(--global-font-size);
   margin-right: auto;
 }

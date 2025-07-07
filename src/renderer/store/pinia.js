@@ -133,7 +133,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
         thirdID,
         netChange,
         msgTime,
-        pageSize: chatList.value.length?chatList.value.length+1:20,
+        pageSize: 20,
         locateMsgId: data.locateMsgId,
         beforeOrAfter: data.beforeOrAfter,
         latest:data.latest,
