@@ -244,7 +244,6 @@ const handleInputBlur = (event) => {
               class="img-info-header"
               :url="userInfoCardObj.userInfo.userHeadUrl"
               :name="`user-${userInfoCardObj.userInfo.userId}`"
-              :noCache="true"
             />
             <div class="userinfo-box">
               <p class="userinfo-markName">
