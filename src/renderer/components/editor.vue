@@ -1075,7 +1075,6 @@ onMounted(async () => {
 const getDraft = function(){
   const draftList = chatStore.draftList;
   const draft = draftList.find(item=> item.thirdType === nowSession.value.thirdType && item.thirdID === nowSession.value.thirdID);
-  console.log(1234,editor.value)
   if(draft){
     chatStore.setQuoteContent(draft.quoteObj);
     chatStore.callListArr = draft.callListArr;
