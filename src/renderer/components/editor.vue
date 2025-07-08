@@ -75,12 +75,13 @@ const handleCompositionStart = () => {
 };
 const handleCompositionEnd = (event) => {
   isPinYin = false;
-  if(nowSession.value?.thirdType == 0) return;
+  if(nowSession.value?.thirdType ==0) return
   if (event.data == "@") {
     fetchUserInfo(nowSession.value);
     showSuggestions.value = true;
   }
 };
+
 
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
@@ -855,7 +856,7 @@ const handleInput = (event) => {
   }
 
   // 只在输入"@"时显示建议框
-  if (event.data === "@") {
+  if (event.data === "@" && !isPinYin) {
     showSuggestions.value = true; // 显示建议框
     fetchUserInfo(nowSession.value);
     // 检查是否已经有连续的@@，如果有则不再触发

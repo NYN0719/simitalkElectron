@@ -46,9 +46,11 @@ onMounted(() => {
     getAvatarUrl();
 });
 
-watch(()=>[props.url,props.name],()=>{
+watch(()=>[props.url,props.name],(newVal,oldVal)=>{
     if(!props.url || !props.name) return;
-    setAvatarImgV(props.name)
+    if(oldVal[0]!='' && oldVal[1]!=''){
+      setAvatarImgV(props.name)
+    };
     getAvatarUrl();
 })
 
