@@ -10,7 +10,7 @@ import {
 import { useRouter } from "vue-router";
 import { ElMessageBox, ElMessage } from "element-plus";
 import { useAsyncData } from "@/api";
-import { getState, setState } from "@/store";
+import { getState, setState,getUserInfo } from "@/store";
 import { debounce, logoutFunction } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
@@ -71,11 +71,11 @@ const friendReqNum = computed(() => {
 
 // 获取用户个人信息
 const userInfo = ref({});
-async function getUserInfo() {
+async function getUserInfoClick() {
   const global = await getState();
   userInfo.value = Object.assign({}, global.userInfo);
 }
-getUserInfo();
+getUserInfoClick();
 //打开菜单
 const drawer = ref(true);
 const innerDrawer = ref(false); // 通知提醒
@@ -99,7 +99,7 @@ const handleSelect = async (key, keyPath) => {
       newGlobal.userInfo.facebook = userUserInfo.content.data?.facebook;
       setState(newGlobal, "state");
       editProfileShow.value = true;
-      getUserInfo();
+      getUserInfoClick();
       break;
     case "3":
       //消息通知
@@ -209,7 +209,20 @@ const unreadNum = computed(() => {
 // 个人资料
 const editProfileShow = ref(false);
 const showCard = async (event, id,val) => {
-  api.downloadAvatar(`user-${id}`,userInfo.value.userHeadUrl)
+  // 先从本地拿然后再去请求异步插入
+  const userInfo = await getUserInfo();
+  console.log(userInfo);
+  chatStore.setUserInfoCard({
+    show: val,
+    x: event?.pageX || 0,
+    y: event?.pageY || 0,
+    userInfo: {
+      isFriend: true,
+      isMe: userInfo.id == id ? true : false,
+      ...userInfo,
+    },
+  });
+  api.downloadAvatar(`user-${id}`,userInfo.userHeadUrl)
   const userUserInfo = await useAsyncData("userUserInfo", { userId: id });
   const userInfoCardObj = {
     show: val,
@@ -217,7 +230,7 @@ const showCard = async (event, id,val) => {
     y: event?.pageY || 0,
     userInfo: {
       isFriend: true,
-      isMe: userInfo.value.id == id ? true : false,
+      isMe: userInfo.id == id ? true : false,
       ...userUserInfo.content.data,
     },
   };
@@ -226,7 +239,7 @@ const showCard = async (event, id,val) => {
   newGlobal.userInfo.userHeadUrl = userUserInfo.content.data?.userHeadUrl;
   newGlobal.userInfo.userNick = userUserInfo.content.data?.userNick;
   setState(newGlobal, "state");
-  getUserInfo();
+  getUserInfoClick();
   chatStore.setUserInfoCard(userInfoCardObj);
 };
 // 处理点击其他地方隐藏menu
@@ -318,7 +331,7 @@ onBeforeUnmount(() => {
       <EditProfile
         v-if="editProfileShow"
         v-model:editProfileShow="editProfileShow"
-        @getInfo="getUserInfo"
+        @getInfo="getUserInfoClick"
       ></EditProfile>
       <!-- 通知提醒 -->
       <notification-list
