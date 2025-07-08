@@ -14,6 +14,7 @@ import { MESSAGE_TYPE, MESSAGE_TRANSLATE_STATUS } from "@/constants";
 const { getI18nPath } = useI18nPath("message.renderer.store.pinia");
 import { updateChatMsgToTable } from "@/common/utils/ipcRender/ipcRenderChat";
 import { FORWARD_MSG_TYPE } from "@/constants";
+import { useChatCacheStore } from "./chatCache";
 const { ipcRenderer } = window.electron;
 export const useChatStore = defineStore("SimiTalk", () => {
   const translateMsgMap = ref({});
@@ -57,7 +58,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const updateAvatarList = ref(new Set()); //头像更新列表
   const chatListIsScrolledToBottom = ref(true); // 聊天列表虚拟列表组件引用
   const draftList = ref([]) // 草稿列表
-
+  const chatCacheStore = useChatCacheStore();
 
   // 合并消息查看
   const hebingMsgData = ref({
@@ -153,7 +154,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
           console.log("getChaList", error);
         }
       }
-
+      const cacheList = chatCacheStore.getChatCache(thirdID);
+      if (cacheList && cacheList.length&&data.isFirst) {
+        chatList.value = cacheList;
+        eventBus.emit("scrollToBottom");
+      }
       let list = [];
       if (thirdType === 0) {
         list = await getChat(params);
@@ -165,6 +170,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
         if (data.isFirst) {
           if (data.thirdID === nowSession.value.thirdID) {
             chatList.value = list;
+            // 只缓存最新消息
+            chatCacheStore.setChatCache(thirdID, chatList.value);
           }
         } else {
           if (data.thirdID === nowSession.value.thirdID) {
@@ -181,7 +188,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
             chatList.value = unique.sort((a,b)=>a.msgTime-b.msgTime)
           }
         }
-
+       
         if (data.isFirst || data.isScrollToBottom) {
           eventBus.emit("scrollToBottom");
         }
