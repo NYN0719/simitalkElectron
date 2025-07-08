@@ -531,9 +531,10 @@ const setCallListClick = (item) => {
 };
 const sendMsg = async (chartType, item) => {
   hideMenu();
-  const thirdID = item.userId;
+  const thirdID = item.userId || item.senderID;
   const data = await getNowSessionItem(thirdID);
   let sessionItem = {};
+  console.log(item,data);
   if (data && data.length > 0) {
     // 如果checkThirdIDExists 为true 则不更新sessionName
     const exists = data[0].thirdID == thirdID;

@@ -180,7 +180,7 @@ watch(
       const lastUserNick = chatStore.callListArr[newLength - 1]?.userNick;
       const editor = document.querySelector('[contenteditable="true"]');
 
-      if (!editor || !lastUserNick || !editor.innerText) {
+      if (!editor || !lastUserNick) {
         isInserting = false;
         return;
       }
@@ -1082,7 +1082,10 @@ const getDraft = function(){
     nextTick(()=>{
       if(!editor.value) return;
       editor.value.innerHTML = draft.content;
-      setCursorPosition(editor.value, draft.content.length);
+      
+      nextTick(()=>{
+        setCursorPosition(editor.value, draft.content.length);
+      })
     })
   }
 }
