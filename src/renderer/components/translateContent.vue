@@ -6,6 +6,7 @@
     "
     class="translate-content-wrapper"
     :class="{ isRight: chatItem.msgBelong === 0 }"
+    :style="{  pointerEvents: multiSelect ? 'none' : 'auto' }"
   >
     <div class="translate-content">
       <div class="translate-status" v-if="chatItem.messageTranslateStatus === MESSAGE_TRANSLATE_STATUS.TRANSLATING">
@@ -31,7 +32,7 @@
         <el-icon><Refresh /></el-icon>
       </div>
 
-      <div class="translate-content-tools">
+      <div class="translate-content-tools" >
         <div class="translate-content-tools-left" >
           <template v-if="!isMySelf">
             <span>{{ getI18nPath("auto") }}</span>
@@ -75,6 +76,10 @@ const props = defineProps({
   chatItem: {
     type: Object,
     required: true,
+  },
+  multiSelect: {
+    type: Boolean,
+    default: false,
   },
 });
 
