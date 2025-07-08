@@ -75,8 +75,13 @@ const handleCompositionStart = () => {
 };
 const handleCompositionEnd = (event) => {
   isPinYin = false;
-  // 不再处理@相关逻辑，避免重复插入
+  if(nowSession.value?.thirdType ==0) return
+  if (event.data == "@") {
+    fetchUserInfo(nowSession.value);
+    showSuggestions.value = true;
+  }
 };
+
 
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
@@ -815,9 +820,6 @@ const handleInput = (event) => {
   // 检查当前会话是否允许提及
   if (nowSession.value.thirdType === 0) return;
 
-  // 如果正在拼音输入，不处理@，防止重复
-  if (isPinYin) return;
-
   // 清空搜索关键词
   userSearchKey.value = "";
 
@@ -854,7 +856,7 @@ const handleInput = (event) => {
   }
 
   // 只在输入"@"时显示建议框
-  if (event.data === "@") {
+  if (event.data === "@" && !isPinYin) {
     showSuggestions.value = true; // 显示建议框
     fetchUserInfo(nowSession.value);
     // 检查是否已经有连续的@@，如果有则不再触发
