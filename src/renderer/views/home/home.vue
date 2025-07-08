@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch,onMounted } from "vue";
 import draggableRegion from "@/components/draggableRegion.vue";
 import homeMain from "@/components/homeMain.vue";
 import friendList from "@/components/friendList.vue";
@@ -16,7 +16,8 @@ const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 import { useAsyncData } from "@/api";
 import useTranslate from "@/hook/useTranslate";
-
+import { useChatCacheStore } from "@/store/chatCache";
+const chatCacheStore = useChatCacheStore();
 // 监听网络状态变化 
 ipcRenderer.on('network-status-changed', (event, isOnline) => {
   // 存储到pinia
@@ -55,9 +56,11 @@ const initTranslateLanguage = async () => {
   localStorage.setItem('language', language)
   getUserTranslateLanguage()
 }
-initTranslateLanguage()
-
-
+onMounted(() => {
+  initTranslateLanguage()
+  // 拉取所有会话的聊天记录到缓存 异步
+  chatCacheStore.pullAllSessionChatToCache()
+})
 </script>
 <!-- 修改 -->
 

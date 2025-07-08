@@ -79,14 +79,14 @@ const scrollToBottom = async (force = false) => {
   lastScrollTop = 0;
   loading.value = false;
   await nextTick();
-  document.getElementById('chat-list-vir').scrollTop = 9999999
   // scroller.value.scrollToBottom();
-  chatStore.chatListIsScrolledToBottom = true;
+  // chatStore.chatListIsScrolledToBottom = true;
   // 添加延迟，确保媒体内容已加载
-  setTimeout(() => {
+  requestAnimationFrame(() => {
     scroller.value?.scrollToBottom();
+    document.getElementById('chat-list-vir').scrollTop = 9999999
     chatStore.chatListIsScrolledToBottom = true;
-  }, 50);
+  })
 };
 
 // 优化的防抖函数

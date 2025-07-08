@@ -17,7 +17,8 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { getAllUtilsTransData } from "@/common/utils/translate";
 import useTranslate from "@/hook/useTranslate";
-
+import { useChatCacheStore } from "@/store/chatCache";
+const chatCacheStore = useChatCacheStore();
 const props = defineProps({
   groupDetail: {
     type: Object,
@@ -101,11 +102,11 @@ const setSssionListUserReadTimeAndTranslateAuto = async (items) => {
 const currentUnreadNum = ref(0)
 const selectSession = async (items,type) => {
   currentUnreadNum.value = items.unreadNum??0
-
   const now = Date.now();
   // 更新用户最后读取时间
   await setSssionListUserReadTimeAndTranslateAuto(items)
   if (now - lastSelectedTime.value <= 300) return; // 防抖
+
   // 设置会话自动翻译开关
   const { getSessionAutoTranslate } = useTranslate();
   const value = await getSessionAutoTranslate(items.thirdID,items.thirdType);
@@ -132,6 +133,8 @@ const selectSession = async (items,type) => {
   lastSelectedTime.value = now;
   chatStore.setLastSelectedThirdID(items.thirdID);
   chatStore.setMultiSelect(false);
+  chatCacheStore.pullTableChatToCache(items.thirdID,items.thirdType);
+
   // 处理群组信息
   if (items.thirdType === 1) {
     const groupList = (await getState("groupList")) || [];
@@ -155,7 +158,7 @@ const selectSession = async (items,type) => {
     // 更新未读状态
     emit("getList");
     chatStore.clearsessionCallIds(items.thirdID);
-
+    
   } catch (err) {
     console.error("获取消息列表失败:", err);
   } finally {
@@ -166,6 +169,7 @@ const selectSession = async (items,type) => {
     updateSessionobj(copyItems);
     // console.log('------------更新未读状态:', new Date().getTime(), new Date().toLocaleString())
     emit('getUserOrGroupInfo')
+   
   }
 }
 

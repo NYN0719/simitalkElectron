@@ -110,8 +110,11 @@ const translateContent = computed(() => {
   }
   return ''
 })
-const getCopyContent = (orgContent,translateContent) => {
-  return orgContent + '\n' + translateContent
+const getCopyContent = (orgContent, translateContent) => {
+  // 替换所有 *\n 为 \n
+  const cleanOrgContent = orgContent.replace(/\*\\n|\*\n/g, "\n");
+  const cleanTranslateContent = translateContent.replace(/\*\\n|\*\n/g, "\n");
+  return cleanOrgContent + '\n\n' + cleanTranslateContent;
 }
 const chatItemObj = computed(() => {
   return ref(chatStore.chatItem).value;
@@ -139,27 +142,23 @@ const copy = async () => {
     chatItemObj.value.msgType === 11 ||
     chatItemObj.value.msgType === 25
   ) {
-    
     // 获取选中的文本
     const selectedText = window.getSelection().toString();
 
     // 根据是否有选中文本决定复制内容
     if (selectedText) {
-      clipboard.writeText(selectedText);
+      clipboard.writeText(selectedText.replace(/\*\\n|\*\n/g, "\n"));
     } else {
-      chatItemObj.value.msgContent = chatItemObj.value.msgContent.replace(
-        /<br\s*\/?>/gi,
-        "\n"
-      );
+      // 统一处理所有文本型消息的换行
       if (chatItemObj.value.msgType === MESSAGE_TYPE.GROUP_ANNOUNCEMENT) {
-        clipboard.writeText(
-          getI18nPath('announcement') + JSON.parse(chatItemObj.value.msgContent).groupNotice
-        );
+        const content = JSON.parse(chatItemObj.value.msgContent);
+        const text = (getI18nPath('announcement') + content.groupNotice).replace(/\*\\n|\*\n/g, "\n");
+        clipboard.writeText(text);
       } else if (chatItemObj.value.msgType === MESSAGE_TYPE.QUOTE) {
         const content = JSON.parse(chatItemObj.value.msgContent);
-        clipboard.writeText(getCopyContent(content.text,translateContent.value));
+        clipboard.writeText(getCopyContent(content.text, translateContent.value));
       } else {
-        clipboard.writeText(getCopyContent(chatItemObj.value.msgContent,translateContent.value));
+        clipboard.writeText(getCopyContent(chatItemObj.value.msgContent, translateContent.value));
       }
     }
     createMessage(getI18nPath('copySuccess'))
