@@ -268,7 +268,7 @@ function openFile(event, filePath) {
 async function resolveName(item, session) {
   const userInfo = store.get(`state.userInfo`);
   // 国内版撤回不能用item.userId 判断
-  if (item.senderID == userInfo.id || item.friendUserId == userInfo.id) {
+  if (item.senderID == userInfo.id || item.sendUserId == userInfo.id || item.friendUserId == userInfo.id) {
     return getI18nMainPath('utils.usRemoveMsg');
   } else if (session.thirdType === 0) {
     return getI18nMainPath('utils.otherRemoveMsg');
