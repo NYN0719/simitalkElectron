@@ -75,11 +75,7 @@ const handleCompositionStart = () => {
 };
 const handleCompositionEnd = (event) => {
   isPinYin = false;
-  if(nowSession.value?.thirdType == 0) return;
-  if (event.data == "@") {
-    fetchUserInfo(nowSession.value);
-    showSuggestions.value = true;
-  }
+  // 不再处理@相关逻辑，避免重复插入
 };
 
 const nowSession = computed(() => {
@@ -818,6 +814,9 @@ const userSearchKey = ref("");
 const handleInput = (event) => {
   // 检查当前会话是否允许提及
   if (nowSession.value.thirdType === 0) return;
+
+  // 如果正在拼音输入，不处理@，防止重复
+  if (isPinYin) return;
 
   // 清空搜索关键词
   userSearchKey.value = "";
