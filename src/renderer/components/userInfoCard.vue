@@ -284,11 +284,11 @@ const handleInputBlur = (event) => {
                   >{{ userInfoCardObj.userInfo.userNick }}</span
                 >
               </p>
-              <p class="userinfo-text" v-if="userInfoCardObj.userInfo.userName">
+              <p class="userinfo-text" v-if="userInfoCardObj.userInfo.userName" >
                 {{ `CID:${userInfoCardObj.userInfo.userName}` }}
                 <el-icon
                   @click="copyOrderNumber(userInfoCardObj.userInfo.userName)"
-                  style="cursor: pointer"
+                  style="cursor: pointer;margin-left: 2px;transform: translateY(2px);"
                   ><CopyDocument
                 /></el-icon>
               </p>
