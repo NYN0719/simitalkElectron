@@ -374,9 +374,6 @@ const isHasTranslateContent = computed(()=>{
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.INFORMEXITGROUP || chatItem.msgType === MESSAGE_TYPE.EXITGROUP" class="chat-item-revoke">
       <p>{{ getExitGroupMsg() }}</p>
     </div>
-    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.Add">
-
-    </div>
     <div
       v-else-if="
         chatItem.msgType !== MESSAGE_TYPE.REVOKE &&
@@ -651,7 +648,8 @@ const isHasTranslateContent = computed(()=>{
       color: #aaa;
       line-height: var(--global-font-size);
       padding: 10px 0;
-
+      white-space: pre-wrap;
+      word-break: break-word;
       span {
         color: #3d8af5;
         cursor: pointer;
