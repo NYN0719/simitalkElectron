@@ -60,7 +60,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const draftList = ref([]) // 草稿列表
   const checkSessionStatusId = ref(null); // 需要检查会话状态的id
 
-  const chatCacheStore = useChatCacheStore();
 
   // 合并消息查看
   const hebingMsgData = ref({
@@ -156,11 +155,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
           console.log("getChaList", error);
         }
       }
-      // const cacheList = chatCacheStore.getChatCache(thirdID);
-      // if (cacheList && cacheList.length&&data.isFirst) {
-      //   chatList.value = cacheList;
-      //   eventBus.emit("scrollToBottom");
-      // }
+   
       let list = [];
       if (thirdType === 0) {
         list = await getChat(params);
@@ -172,8 +167,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
         if (data.isFirst) {
           if (data.thirdID === nowSession.value.thirdID) {
             chatList.value = list;
-            // 只缓存最新消息
-            chatCacheStore.setChatCache(thirdID, chatList.value);
           }
         } else {
           if (data.thirdID === nowSession.value.thirdID) {

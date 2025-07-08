@@ -17,8 +17,6 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { getAllUtilsTransData } from "@/common/utils/translate";
 import useTranslate from "@/hook/useTranslate";
-import { useChatCacheStore } from "@/store/chatCache";
-const chatCacheStore = useChatCacheStore();
 const props = defineProps({
   groupDetail: {
     type: Object,
@@ -133,7 +131,6 @@ const selectSession = async (items,type) => {
   lastSelectedTime.value = now;
   chatStore.setLastSelectedThirdID(items.thirdID);
   chatStore.setMultiSelect(false);
-  chatCacheStore.pullTableChatToCache(items.thirdID,items.thirdType);
 
   // 处理群组信息
   if (items.thirdType === 1) {
