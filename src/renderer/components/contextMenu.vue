@@ -522,9 +522,10 @@ ipcRenderer.on("file-location-response", (event, response) => {
   }
 });
 const setCallListClick = (item) => {
+  console.log(item);
   const newCallItem = {
     userNick: "@" + item.userNick,
-    userId: item.userId, // 假设 senderID 是 userId
+    userId: item.userId || item.senderID, // 假设 senderID 是 userId
   };
   chatStore.setAddCallItem(newCallItem);
   hideMenu();
