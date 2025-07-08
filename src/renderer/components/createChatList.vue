@@ -219,9 +219,9 @@ const submit = async () => {
           "messageType": MESSAGE_TYPE.INFORMEXITGROUP,
           "messageBody": {
             "outGroupMessage": {
-              "userIDs": selectList.value.map((item) => item.userId),
+              "userIDs": selectList.value.map((item) => item.userId).toString(),
               "type": 0,
-              "userNicks": selectList.value.map((item) => item.userNick)
+              "userNicks": selectList.value.map((item) => item.userNick).toString()
             },
             "msgTime": time,
             "clientMessageId": messageIdGenerator()
