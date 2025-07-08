@@ -1,6 +1,7 @@
 /**
  * 检查字符串是否为指定语言（中文简体、英文或中文繁体）
- * 会先过滤掉所有空格、标点符号和特殊字符，然后检查剩余字符
+ * 会先过滤掉所有空格、标点符号和特殊字符，然后检查字符比例
+ * 如果非当前语言字符超过50%，则认定为非当前语言
  * @param str 要检查的字符串
  * @returns 是否为当前语言设置对应的语言字符
  */
@@ -15,15 +16,26 @@ export function checkStrIsCurrentLanguage(str: string): boolean {
     if (!filteredStr) {
         return true
     }
-    // 根据当前语言设置判断字符类型
+  
+    // 根据当前语言设置计算字符比例
     switch (language) {
         case 'zh_CN':
-        case 'zh_TW':
-            // 检查是否包含中文字符
-            return /^[\u4e00-\u9fa5]+$/.test(filteredStr)
-        case 'en_US':
-            // 检查是否只包含英文字母
-            return /^[a-zA-Z]+$/.test(filteredStr)
+        case 'zh_TW': {
+            // 计算中文字符数量
+            const chineseChars = filteredStr.match(/[\u4e00-\u9fa5]/g)?.length || 0
+            // 计算总字符数
+            const totalChars = filteredStr.length
+            // 如果中文字符占比大于等于50%，则认为是中文
+            return chineseChars / totalChars >= 0.5
+        }
+        case 'en_US': {
+            // 计算英文字符数量
+            const englishChars = filteredStr.match(/[a-zA-Z]/g)?.length || 0
+            // 计算总字符数
+            const totalChars = filteredStr.length
+            // 如果英文字符占比大于等于50%，则认为是英文
+            return englishChars / totalChars >= 0.5
+        }
         default:
             return false
     }

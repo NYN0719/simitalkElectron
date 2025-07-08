@@ -433,11 +433,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
     }
     if (item.msgType === MESSAGE_TYPE.TEXT) {
       orgContent = msgContent;
-      return translateContent ? orgContent + "\n" + translateContent : orgContent;
+      return translateContent ? orgContent + "\n\n" + translateContent : orgContent;
     } else if (item.msgType === MESSAGE_TYPE.QUOTE) {
       const parseContent = JSON.parse(item.msgContent);
       if(translateContent){
-        parseContent.text = parseContent.text + "\n" + translateContent;
+        parseContent.text = parseContent.text + "\n\n" + translateContent;
       }
       return JSON.stringify(parseContent);
     }

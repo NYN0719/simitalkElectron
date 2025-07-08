@@ -114,7 +114,7 @@ const getCopyContent = (orgContent, translateContent) => {
   // 替换所有 *\n 为 \n
   const cleanOrgContent = orgContent.replace(/\*\\n|\*\n/g, "\n");
   const cleanTranslateContent = translateContent.replace(/\*\\n|\*\n/g, "\n");
-  return cleanOrgContent + '\n' + cleanTranslateContent;
+  return cleanOrgContent + '\n\n' + cleanTranslateContent;
 }
 const chatItemObj = computed(() => {
   return ref(chatStore.chatItem).value;
