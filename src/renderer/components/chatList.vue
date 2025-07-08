@@ -84,7 +84,7 @@ const scrollToBottom = async (force = false) => {
   chatStore.chatListIsScrolledToBottom = true;
   // 添加延迟，确保媒体内容已加载
   setTimeout(() => {
-    scroller.value.scrollToBottom();
+    scroller.value?.scrollToBottom();
     chatStore.chatListIsScrolledToBottom = true;
   }, 50);
 };
