@@ -154,11 +154,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
           console.log("getChaList", error);
         }
       }
-      const cacheList = chatCacheStore.getChatCache(thirdID);
-      if (cacheList && cacheList.length&&data.isFirst) {
-        chatList.value = cacheList;
-        eventBus.emit("scrollToBottom");
-      }
+      // const cacheList = chatCacheStore.getChatCache(thirdID);
+      // if (cacheList && cacheList.length&&data.isFirst) {
+      //   chatList.value = cacheList;
+      //   eventBus.emit("scrollToBottom");
+      // }
       let list = [];
       if (thirdType === 0) {
         list = await getChat(params);
