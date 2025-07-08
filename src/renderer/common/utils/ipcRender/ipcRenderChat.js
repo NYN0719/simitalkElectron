@@ -11,6 +11,7 @@
 
 const { ipcRenderer } = window.electron;
 import { useChatStore } from "@/store/pinia";
+import {MESSAGE_TYPE} from '../../../constants/index';
 
 /**
  * 
@@ -135,6 +136,12 @@ ipcRenderer.on('pushDataChat', (event, data) => {
     
     // chatStore.pushDataChat({ ...data, isSelf: true })
     // console.log('pushDataChat', data)
+    if(data.msgData.msgType === MESSAGE_TYPE.EXITGROUP || data.msgData.msgType === MESSAGE_TYPE.ADDGROUP){
+        chatStore.setCheckSessionStatusId(data.thirdID);
+        setTimeout(()=>{
+            chatStore.setCheckSessionStatusId(null);
+        },100)
+    }
     // 自己发的消息，或者新消息从服务端获取的，都刷新会话列表,获取最新的消息,新消息从服务端获取的不滚动到底部,自己发的滚动到底部
     if(data.isSelf) {
         chatStore.getNowSessionLatestChatList(data);

@@ -872,9 +872,14 @@ watch(
 );
 
 watch(nowSession, (newVal, oldVal) => {
-  if (newVal && newVal.thirdType === 1 && newVal.thirdID !== oldVal.thirdID) {
+  console.log("nowSession change",newVal,oldVal)
+  if (newVal && newVal.thirdType === 1) {
     // 切换群聊时，重新获取群组信息
-    sessionGG(newVal);
+    // 有人退出，重进群时重新获取
+    if(newVal.thirdID !== oldVal.thirdID || newVal.thirdID === chatStore.checkSessionStatusId){
+      sessionGG(newVal);
+    }
+    
   } else {
     groupDetail.value.groupType = true;
   }

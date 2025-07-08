@@ -57,6 +57,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const updateAvatarList = ref(new Set()); //头像更新列表
   const chatListIsScrolledToBottom = ref(true); // 聊天列表虚拟列表组件引用
   const draftList = ref([]) // 草稿列表
+  const checkSessionStatusId = ref(null); // 需要检查会话状态的id
 
 
   // 合并消息查看
@@ -699,6 +700,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const getAvatarImgV = (name) => {
     return userAvatarMap.get(name) ?? 1;
   };
+  const setCheckSessionStatusId = (id)=>{
+    checkSessionStatusId.value = id;
+  }
   return {
     // State
     userInfo,
@@ -733,7 +737,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
     forwardMsgType,
     chatListIsScrolledToBottom,
     draftList,
+    checkSessionStatusId,
     // Actions
+    setCheckSessionStatusId,
     setSessionState,
     setSessionList,
     getChaList,
