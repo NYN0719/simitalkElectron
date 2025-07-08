@@ -31,7 +31,7 @@ import {sendMsg} from "../socket";
  * @param {Array} unreadList 一个包含好友未读消息信息的数组。每个元素都包含一个 friendUserId 和一个 chartList。
  *                           friendUserId 用于标识好友的用户ID，chartList 是该好友的未读消息列表。
  */
-async function handleFirendMessage(unreadList,isHistory) {
+async function handleFirendMessage(unreadList, isHistory) {
   if (!unreadList && unreadList.length == 0) {
     return
   }
@@ -78,7 +78,7 @@ async function handleFirendMessage(unreadList,isHistory) {
       })
     })
     await Promise.all([...promises,...promises2])
-    await unreadSetSession(element.chartList)
+    await unreadSetSession(element.chartList, isHistory)
   }
 }
 
@@ -129,7 +129,7 @@ async function handleGroupMessage(unreadList, isHistory) {
         })
       })
       await Promise.all([...promises, ...promises2])
-      await unreadSetSession(element.chartList)
+      await unreadSetSession(element.chartList, isHistory)
     }
   } catch (error) {
     // 错误处理逻辑
@@ -342,47 +342,21 @@ async function identifyMessageType(item, isHistory) {
   }
 }
 
-async function unreadSetSession(chartList) {
-  //获取chartList中msgTime 最大的一条消息
+async function unreadSetSession(chartList, isBatch = false) {
   let maxMsg = chartList.reduce((max, current) => {
-    // 将 msgTime 转换为 Date 对象进行比较
     let maxDate = new Date(max.msgTime);
     let currentDate = new Date(current.msgTime);
-
-    // 如果当前消息的 msgTime 更大，则更新 max
-    if (currentDate > maxDate) {
-      return current;
-    } else {
-      return max;
-    }
+    return currentDate > maxDate ? current : max;
   }, chartList[0]);
 
-  if(maxMsg){
-    return setSession(maxMsg, chartList.length)
+  if (maxMsg) {
+    if (isBatch) {
+      // 批量补历史未读
+      return setSession(maxMsg, chartList.length);
+    } else {
+      // 实时新消息
+      return setSession(maxMsg, 1);
+    }
   }
-  // if (maxMsg.messageType !== 9) {
-  //   //会话表插入数据p
-  // } else if (maxMsg.messageType === 9) {
-  //   let charList = chartList.filter(item => item.messageType !== 9);
-  //   const maxTimeMsg = charList.reduce((max, current) => {
-  //     // 将 msgTime 转换为 Date 对象进行比较
-  //     let maxDate = new Date(max.msgTime);
-  //     let currentDate = new Date(current.msgTime);
-
-  //     // 如果当前消息的 msgTime 更大，则更新 max
-  //     if (currentDate > maxDate) {
-  //       return current;
-  //     } else {
-  //       return max;
-  //     }
-  //   }, charList[0]);
-
-  //   if (maxTimeMsg.msgTime > maxMsg.messageBody.withdrawTime) { //这个判断可能有问题
-  //     //会话表插入数据
-  //     const setSessionObj = await setSession(maxTimeMsg, chartList.length)
-  //   } else {
-  //     const setSessionObj = await setSession(maxMsg, chartList.length)
-  //   }
-  // }
 }
 export { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, telMessage }

@@ -1075,7 +1075,6 @@ onMounted(async () => {
 const getDraft = function(){
   const draftList = chatStore.draftList;
   const draft = draftList.find(item=> item.thirdType === nowSession.value.thirdType && item.thirdID === nowSession.value.thirdID);
-  console.log("draft",draft)
   if(draft){
     chatStore.setQuoteContent(draft.quoteObj);
     chatStore.callListArr = draft.callListArr;
@@ -1083,7 +1082,10 @@ const getDraft = function(){
     nextTick(()=>{
       if(!editor.value) return;
       editor.value.innerHTML = draft.content;
-      setCursorPosition(editor.value, draft.content.length);
+      
+      nextTick(()=>{
+        setCursorPosition(editor.value, draft.content.length);
+      })
     })
   }
 }
