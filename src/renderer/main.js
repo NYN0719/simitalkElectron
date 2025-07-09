@@ -53,4 +53,6 @@ getState('state').then(state => {
 	if (state && state.fontSize) {
 		document.documentElement.style.setProperty('--global-font-size', state.fontSize);
 	}
-}); 
+});
+
+localStorage.removeItem('groupCollapseState'); 
