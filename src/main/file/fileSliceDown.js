@@ -113,6 +113,10 @@ export default class FileSliceDownloader extends EventEmitter {
             if (this.isCancelled) {
                 break;
             }
+            // 在开始并发下载前，先获取签名
+            if (!this.getPrivateFileSignatureResult) {
+                this.getPrivateFileSignatureResult = await this.getPrivateFileSignature();
+            }
             const promises = [];
             for (let i = 0; i < this.maxConcurrentUploads && this.downQueue.length > 0; i++) {
                 const chunkIndex = this.downQueue.shift();
@@ -144,11 +148,8 @@ export default class FileSliceDownloader extends EventEmitter {
         console.log('start down chunk')
         const start = this.chunkSize * chunkIndex;
         const end = Math.min((chunkIndex + 1) * this.chunkSize - 1, this.fileSize - 1);
-        // 获取文件签名,每次下载第一个切片的时候获取文件签名
-        if(chunkIndex == 0||!this.getPrivateFileSignatureResult){
-            this.getPrivateFileSignatureResult = await this.getPrivateFileSignature()
-        }
-        const result = this.getPrivateFileSignatureResult
+        // 使用已经获取的签名
+        const result = this.getPrivateFileSignatureResult;
         const headers = {};
         result.headers.forEach(header => {
             const [key, value] = Object.entries(header)[0];
