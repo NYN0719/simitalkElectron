@@ -77,7 +77,6 @@ watch(()=>props.groupDetail?.groupType,()=>{
 
 const emit = defineEmits(["getList","getUserOrGroupInfo"]);
 const lastSelectedTime = ref(0);
-const selectedThirdID = ref(null); // 新增状态标志
 // 设置会话列表用户最后读取时间
 const setSssionListUserReadTimeAndTranslateAuto = async (items) => {
   const now = Date.now();
@@ -101,14 +100,9 @@ const currentUnreadNum = ref(0)
 const selectSession = async (items,type) => {
   currentUnreadNum.value = items.unreadNum??0
   const now = Date.now();
-  // 更新用户最后读取时间
-  await setSssionListUserReadTimeAndTranslateAuto(items)
   if (now - lastSelectedTime.value <= 300) return; // 防抖
-
-  // 设置会话自动翻译开关
-  const { getSessionAutoTranslate } = useTranslate();
-  const value = await getSessionAutoTranslate(items.thirdID,items.thirdType);
-  chatStore.setChatAutoTranslate(value)
+  // console.log('点击',Date.now())
+  
   if(items.isTop){
       if(items.unreadNum>0) currSessionPos.value = "topUnreadList";
       if(items.unreadNum==0) currSessionPos.value = "topCanFoldList";
@@ -123,15 +117,25 @@ const selectSession = async (items,type) => {
     updateSessionobj(copyItems);
     // 同一会话只清除未读消息
     chatStore.clearsessionCallIds(items.thirdID);
+      // 更新用户最后读取时间
+    setSssionListUserReadTimeAndTranslateAuto(items)
     return;
   }
   _stat.push("changeSession",`${items.thirdType==1?'group':'friend'}_${items.thirdID}`);
   // 更新会话状态
   chatStore.setNowSession(items);
+  // console.log('切换',Date.now())
+  chatStore.getChaList({
+      thirdID: items.thirdID, 
+      isFirst: true,
+      keepPosition: true, // 添加标记以保持滚动位置
+      latest: true
+    });
+    // console.log('调用pinia',Date.now())
   lastSelectedTime.value = now;
   chatStore.setLastSelectedThirdID(items.thirdID);
   chatStore.setMultiSelect(false);
-
+  
   // 处理群组信息
   if (items.thirdType === 1) {
     const groupList = (await getState("groupList")) || [];
@@ -142,31 +146,25 @@ const selectSession = async (items,type) => {
       chatStore.setNowGroup(nowGroup);
     }
   }
-
   // 加载消息列表
   try {
-     // await getHistoryChat({ msgTime:Date.now(), thirdID:items.thirdID, thirdType: items.thirdType });
-     await chatStore.getChaList({
-      thirdID: items.thirdID, 
-      isFirst: true,
-      keepPosition: true, // 添加标记以保持滚动位置
-      latest: true
-    });
+    // await getHistoryChat({ msgTime:Date.now(), thirdID:items.thirdID, thirdType: items.thirdType });
+    // 设置会话自动翻译开关
+    const { getSessionAutoTranslate } = useTranslate();
+    const value = await getSessionAutoTranslate(items.thirdID,items.thirdType);
+    chatStore.setChatAutoTranslate(value)
     // 更新未读状态
     emit("getList");
     chatStore.clearsessionCallIds(items.thirdID);
-    
+    setSssionListUserReadTimeAndTranslateAuto(items)
   } catch (err) {
     console.error("获取消息列表失败:", err);
   } finally {
-    setSssionListUserReadTimeAndTranslateAuto(items)
     items.unreadNum = 0
     const copyItems = {...items};
     delete copyItems.draft;
     updateSessionobj(copyItems);
-    // console.log('------------更新未读状态:', new Date().getTime(), new Date().toLocaleString())
     emit('getUserOrGroupInfo')
-   
   }
 }
 

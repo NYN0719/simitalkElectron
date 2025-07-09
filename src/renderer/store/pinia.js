@@ -122,6 +122,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   }
 
   async function getChaList(data) {
+    // console.log('getChaList',Date.now())
     const { thirdID, thirdType } = nowSession.value;
     if (data.thirdID === thirdID) {
       let netChange = false;
@@ -150,7 +151,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
 
       if (data.isFirst || data.beforeOrAfter === "before") {
         try {
-          await getHistoryChat({ msgTime, thirdID, thirdType });
+          getHistoryChat({ msgTime, thirdID, thirdType });
         } catch (error) {
           console.log("getChaList", error);
         }
@@ -160,6 +161,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
       if (thirdType === 0) {
         list = await getChat(params);
       } else if (thirdType === 1) {
+        // console.log('getGroupChat',Date.now())
         list = await getGroupChat(params);
       }
 
@@ -167,6 +169,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
         if (data.isFirst) {
           if (data.thirdID === nowSession.value.thirdID) {
             chatList.value = list;
+            // console.log('赋值',Date.now())
           }
         } else {
           if (data.thirdID === nowSession.value.thirdID) {
