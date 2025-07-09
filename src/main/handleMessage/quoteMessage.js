@@ -60,7 +60,8 @@ async function handleQuoteMessage(msgItem,isHistory) {
     if(msgData.msgBelong === 1){
       const listMap = await getState('','sessionListMap') ?? {}
       const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? true
-      if(autoTranslate){
+      const messageTranslateStatus = msgItem.messageBody.messageTranslateStatus
+      if(autoTranslate&&messageTranslateStatus != 1){
         const messageTranslateContent = msgItem.messageBody.messageTranslateContent
         msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, msgItem.messageBody.messageTranslateContent):''
         msgData.messageTranslateStatus = msgData.messageTranslateContent ? MESSAGE_TRANSLATE_STATUS.TRANSLATED : MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED

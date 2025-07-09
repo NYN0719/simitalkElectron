@@ -55,10 +55,13 @@ async function handleTextMessage(msgItem, isHistory) {
     }
     callback()
   } else if (msgItem.chartType === 1) {
+
     if(msgData.msgBelong === 1){
+      // messageTranslateStatus 等于1 表示无须翻译
+      const messageTranslateStatus = msgItem.messageBody.messageTranslateStatus
       const listMap = await getState('','sessionListMap') ?? {}
       const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? true
-      if(autoTranslate){
+      if(autoTranslate&&messageTranslateStatus != 1){
         const messageTranslateContent = msgItem.messageBody.messageTranslateContent
         msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, msgItem.messageBody.messageTranslateContent):''
         msgData.messageTranslateStatus = msgData.messageTranslateContent ? MESSAGE_TRANSLATE_STATUS.TRANSLATED : MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED
