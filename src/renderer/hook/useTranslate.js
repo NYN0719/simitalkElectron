@@ -35,6 +35,16 @@ const useTranslate = () => {
           ? targetLanguage
           : localStorage.getItem("translateTargetLanguage"),
       };
+      let callIdList = chatItem.callIdList?JSON.parse(chatItem.callIdList):null
+      // 兼容数据,callIdList是字符串
+      if(typeof callIdList === 'string'){
+        callIdList = JSON.parse(callIdList)
+      }
+      if(callIdList&&callIdList.length>0){
+        params.callIdList = JSON.stringify(callIdList)
+        const callNameList = callIdList.map(userId=>chatStore.currentGroupUserList.find(item=>item.userId===userId)?.userNick||'')
+        params.callNameList = JSON.stringify(callNameList)
+      }
       chatStore.setTranslateMsg(messageId, MESSAGE_TRANSLATE_STATUS.TRANSLATING, msgContent);
       const res = await useAsyncData("translate", params);
       if (res.resultCode == 200) {
@@ -51,7 +61,10 @@ const useTranslate = () => {
         chatStore.setTranslateMsg(messageId, MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED, translateFailed);
       }
     } catch (error) {
-      console.log(error);
+      console.log(error)
+      const { code2Translate } = useI18nPath();
+      const translateFailed = code2Translate('E001', '')
+      chatStore.setTranslateMsg(messageId, MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED, translateFailed);
     }
   };
   // 取消翻译

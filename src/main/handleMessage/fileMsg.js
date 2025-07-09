@@ -67,7 +67,7 @@ async function handleFileMessage(msgItem, isHistory) {
 				fileState: 0,
 				fileIsPay: 0,
 			}),
-			callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
+			callIdList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
 		}
 		try {
 			await insertGroupChatToTable(msgItem.groupId, msgData)

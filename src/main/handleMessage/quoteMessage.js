@@ -56,7 +56,7 @@ async function handleQuoteMessage(msgItem,isHistory) {
     callback()
   } else if (msgItem.chartType === 1) {
     //chartType=1 群聊
-    msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
+    msgData.callIdList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     if(msgData.msgBelong === 1){
       const listMap = await getState('','sessionListMap') ?? {}
       const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? true

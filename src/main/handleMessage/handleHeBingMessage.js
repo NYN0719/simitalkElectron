@@ -117,7 +117,7 @@ async function handleHeBingMessage(msgItem, isHistory) {
     }
   } else if (msgItem.chartType === 1) {
     //chartType=1 群聊
-    msgData.callIDList = msgItem.messageBody.callIdList
+    msgData.callIdList = msgItem.messageBody.callIdList
       ? JSON.stringify(msgItem.messageBody.callIdList)
       : null;
     try {

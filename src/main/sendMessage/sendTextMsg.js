@@ -17,6 +17,7 @@ import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 
 async function sendTextMsg(data) {
   const userInfo = store.get(`state.userInfo`);
+  console.log(111,data)
   if (data.chartType === 0) {
     // 如果不存在就创建
     await createChatTable(data.targetID);
@@ -145,6 +146,7 @@ async function sendTextMsg(data) {
       }
 
     }
+    console.log(222,socketMsg)
     sendMsg(socketMsg);
     const groupList = store.get(`groupList`);
     const group =

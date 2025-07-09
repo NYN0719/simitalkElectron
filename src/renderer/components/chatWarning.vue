@@ -12,11 +12,11 @@ import { computed, ref, watch } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, setState } from "@/store";
 import { useWhiteListStore } from "@/store/whiteList";
+import { useChatStore } from "@/store/pinia";
 const whiteListStore = useWhiteListStore();
 const { ipcRenderer } = window.electron;
 import eventBus from "@/common/utils/eventBus";
-import { getCurrentInstance } from "vue";
-const { proxy } = getCurrentInstance();
+const chatStore = useChatStore();
 const props = defineProps({
   thirdID: {
     type: Number,
@@ -73,6 +73,8 @@ const getGroupInfo = async () => {
     // 防止退群后，群组信息为空
     if (groupInfo) {
       riskLevel.value = groupInfo.riskLevel;
+      const userList = groupInfo.userList
+      chatStore.setCurrentGroupUserList(userList)
       whiteListStore.checkGroupManagerOrOwnerIsInWhiteList(groupInfo);
       const groupList = await getState("groupList");
       if(groupList?.length){

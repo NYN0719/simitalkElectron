@@ -41,7 +41,7 @@ async function handArticleMessage(msgItem, isHistory) {
 			msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
 			msgTime: msgItem.msgTime,
 			msgContent: msgItem.messageBody.messageContent,
-			callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
+			callIdList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
 		}
 		try {
 			await insertGroupChatToTable(msgItem.groupId, msgData)

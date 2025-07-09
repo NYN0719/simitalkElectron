@@ -135,7 +135,7 @@ async function handleVideoMessage(msgItem, isHistory) {
 				percentage: 0,
 				vidoeLocalUrl: '',
 			}),
-			callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
+			callIdList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
 		}
 		try {
 			await insertGroupChatToTable(msgItem.groupId, msgData)

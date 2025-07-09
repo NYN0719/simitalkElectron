@@ -707,6 +707,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const setCheckSessionStatusId = (id)=>{
     checkSessionStatusId.value = id;
   }
+  const currentGroupUserList = ref([]) // 当前群组用户列表
+  const setCurrentGroupUserList = (list)=>{
+    currentGroupUserList.value = list
+  }
   return {
     // State
     userInfo,
@@ -742,6 +746,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
     chatListIsScrolledToBottom,
     draftList,
     checkSessionStatusId,
+    autoTranslate,
+    currentGroupUserList,
     // Actions
     setCheckSessionStatusId,
     setSessionState,
@@ -784,11 +790,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
     setTranslateMsg,
     keepTranslateMsg,
     setTranslateMsgMap,
-    autoTranslate,
     setChatAutoTranslate,
     clearTranslateMsgMap,
     clearTableMsgTranslateStatus,
     setAvatarImgV,
     getAvatarImgV,
+    setCurrentGroupUserList,
   };
 });
