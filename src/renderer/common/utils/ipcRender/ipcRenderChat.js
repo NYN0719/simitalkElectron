@@ -26,6 +26,7 @@ export function getChat(data) {
  * @returns 获取群聊聊天记录 promise 
  */
 export function getGroupChat(data) {
+    // console.log('通信',Date.now())
     return ipcRenderer.invoke("getGroupChat", data)
 }
 

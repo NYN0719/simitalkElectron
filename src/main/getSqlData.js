@@ -96,10 +96,10 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
   }
 }
 
-export async function modifyChatItem(item, nowSession) {
-  const { userInfo } = getState();
+export async function modifyChatItem(item, nowSession,userInfo,friendList) {
+  // const { userInfo } = getState();
   if (item.msgBelong === 1) {
-    const friendList = store.get(`fiendList`);
+    // const friendList = store.get(`fiendList`);
     const fiendInfo = friendList
       .flatMap((fiend) => fiend.data)
       .find((info) => info.userId === item.senderID);
@@ -181,6 +181,8 @@ export const getChat = async (
     }
     const data = await getChatFromTable(args); //获取当前会话数据
     const nowSession = await getSessionByThirIdFromTable(friendID);
+    const { userInfo } = getState();
+    const friendList = store.get(`fiendList`);
     if (netChange) {
       for (let i = 0; i < data.length; i++) {
         const item = data[i];
@@ -211,7 +213,7 @@ export const getChat = async (
           }
           updateChatToTable(friendID, item);
         }
-        await modifyChatItem(item, nowSession);
+        await modifyChatItem(item, nowSession,userInfo,friendList);
       }
       return data;
     }
@@ -243,7 +245,7 @@ export const getChat = async (
       //     }
       //   }
       // }
-      await modifyChatItem(item, nowSession);
+      await modifyChatItem(item, nowSession,userInfo,friendList);
     }
     return data;
   } catch (error) {
@@ -253,8 +255,7 @@ export const getChat = async (
 };
 export const userInfoCache = new Map();
 
-async function modifyGroupItem(item, nowSession) {
-  const { userInfo } = getState();
+async function modifyGroupItem(item, nowSession,userInfo,friendList) {
   if (item.senderID === userInfo.id) {
     item.avatar = userInfo.userHeadUrl;
     item.nickName = userInfo.userName;
@@ -265,7 +266,7 @@ async function modifyGroupItem(item, nowSession) {
 
     // 异步获取用户信息
     queueMicrotask(async () => {
-      const friendList = store.get(`fiendList`);
+      // const friendList = store.get(`fiendList`);
       const friend = friendList
         .flatMap((group) => group.data)
         .find((friend) => friend.userId === item.senderID);
@@ -353,9 +354,12 @@ export const getGroupChat = async (
   if (pageSize && (netChange || forcePage || latest)) {
     args.pageSize = pageSize;
   }
+  // console.log('查询群聊',Date.now())
   let groupInfo = await getGroupChatFromTable(args);
+  // console.log('数据拿到',Date.now())
   // 查询用户信息开始
   const { userInfo } = getState();
+  const friendList = store.get(`fiendList`);
   getGroupUserByGroupIdFromTable(groupID).then(async (groupUserList)=>{
     if (groupUserList.length == 0) {
       const res = await useAsyncData("groupGroupInfo", {
@@ -411,7 +415,7 @@ export const getGroupChat = async (
           clientMsgID: item.clientMsgID,
         });
       }
-      await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 });
+      await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo,friendList);
 
       const groupUserTableInfo = await getGroupUserByGroupIdAndUserIdFromTable(
         item.senderID,
@@ -427,15 +431,17 @@ export const getGroupChat = async (
 
     return groupInfo;
   }
+  // console.log('数据处理1',Date.now())
   if (groupInfo && groupInfo.length) {
     const hasNoHeaderUrl = groupInfo.some((item) => !item.userHeadUrl);
     // 判断是否有没有头像的
     if (hasNoHeaderUrl) {
-
       groupInfo = await getGroupChatFromTable(args);
     }
+    // console.log('数据处理1.1',Date.now())
     // 将 groupInfo 的forEach 改为 for
     for (let i = 0; i < groupInfo.length; i++) {
+      // const item = groupInfo[i];
       const item = await generateNewChatMsgData(groupInfo[i]);
       /*
       if (item.msgState === 1) {
@@ -472,7 +478,7 @@ export const getGroupChat = async (
         }
       }
        */
-      await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 });
+      await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo,friendList);
 
       const groupUserTableInfo = await getGroupUserByGroupIdAndUserIdFromTable(
         item.senderID,
@@ -488,6 +494,7 @@ export const getGroupChat = async (
       }
     }
   }
+  // console.log('数据处理2',Date.now())
   return groupInfo;
 };
 // 消息数据处理,将数据表的数据二次处理，供渲染进程使用
