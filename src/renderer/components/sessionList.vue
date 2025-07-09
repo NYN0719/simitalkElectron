@@ -255,7 +255,7 @@ onUnmounted(() => {
 defineExpose({currentUnreadNum})
 </script>
 <template>
-
+<div class="sessionListContain">
   <ul class="session-list topList" v-if="isTopListFold">
     <SessionListItem
       v-for="item in topSessionUnReadList"
@@ -314,8 +314,19 @@ defineExpose({currentUnreadNum})
     @hide="()=>{contextItem = null;}"
     >
   </SessionMenu>
+</div>
 </template>
 <style scoped lang="less">
+.sessionListContain{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: 100%;
+  background-color: #f7f7f7;
+  overflow-y: scroll;
+}
 .sessionMsg {
   display: flex;
   align-items: center;
