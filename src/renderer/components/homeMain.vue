@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch, onMounted } from "vue";
-import { useAsyncData } from "@/api";
+import { useAsyncData,UseAsyncDataController } from "@/api";
 import { getUserInfo, getState, setState } from "@/store";
 import { Search } from "@element-plus/icons-vue";
 import searchComponent from "@/components/searchComponent.vue";
@@ -142,7 +142,7 @@ const sessionGG = async (nowSession) => {
       };
       try {
         // 获取群详情
-        const groupInfo = await useAsyncData("simpleGroupInfo", reData);
+        const groupInfo = await apiController.request("simpleGroupInfo", reData);
         // const groupInfo = await useAsyncData("groupGroupInfo", reData);
         // 非200 不在群
         if (groupInfo.resultCode == 200) {
@@ -163,7 +163,7 @@ const sessionGG = async (nowSession) => {
             groupInfo.content.groupInfo.autoTranslate
           );
           groupDetail.value.groupType = true;
-          useAsyncData("getGroupNotice", reData)
+          apiController.request("getGroupNotice", reData)
             .then(async (getGroupNotice) => {
               groupLog.value = getGroupNotice.content?.data;
               const sessionListMap = (await getState("sessionListMap")) || {};
@@ -186,7 +186,7 @@ const sessionGG = async (nowSession) => {
       groupDetail.value.groupType = true;
       if (!thirdID) return;
       // 实时更新好友信息
-      useAsyncData("userUserInfo", {
+      apiController.request("userUserInfo", {
         userId: thirdID,
       }).then((userUserInfo) => {
         //更新本地 store
@@ -288,7 +288,7 @@ const showMore = async () => {
     //   groupDetails.value = true;
     // }
 
-    useAsyncData("groupGroupInfo", reData)
+    apiController.request("groupGroupInfo", reData)
       .then((groupInfoObj) => {
         if (groupInfoObj.resultCode == 200) {
           //如果在当前群主内
@@ -304,7 +304,7 @@ const showMore = async () => {
           ipcRenderer.once("groupUserUpdateComplete", (event, { groupId }) => {
             if (groupId === nowSession.value.thirdID) {
               // 重新获取群组信息以更新UI
-              useAsyncData("groupGroupInfo", reData)
+              apiController.request("groupGroupInfo", reData)
                 .then((updatedGroupInfo) => {
                   if (updatedGroupInfo.resultCode == 200) {
                     moredrawerObj.value = updatedGroupInfo.content.groupInfo;
@@ -402,7 +402,7 @@ const changeGroupSetting = async () => {
     groupId: nowSession.value.thirdID,
     groupUserReport: moredrawerObj.value.groupUserReport ? 1 : 0,
   };
-  const groupUpdateGroupSettingObj = await useAsyncData(
+  const groupUpdateGroupSettingObj = await apiController.request(
     "groupUpdateGroupSetting",
     reData
   );
@@ -465,9 +465,9 @@ const exitChat = async () => {
       groupId: nowSession.value.thirdID,
     };
     if (moredrawerObj.value.isGroupMaster) {
-      const editRespones = await useAsyncData("dissGroup", data);
+      const editRespones = await apiController.request("dissGroup", data);
     } else {
-      const editRespones = await useAsyncData("signOutGroup", data);
+      const editRespones = await apiController.request("signOutGroup", data);
     }
     ElMessage({
       type: "success",
@@ -562,7 +562,7 @@ const updateFriendMarkName = async () => {
     // 更新备注名称的逻辑
     inputMarkName.value = false;
     const userInfo = await getUserInfo();
-    const updateRepones = await useAsyncData("updateGroupName", {
+    const updateRepones = await apiController.request("updateGroupName", {
       userId: userInfo.id,
       groupId: nowSession.value.thirdID,
       groupName: newGroupName.value,
@@ -626,7 +626,7 @@ const showCard = async (event, id, objInfo) => {
       isFriend: !!friend,
     },
   });
-  let userUserInfoObj = await useAsyncData("userUserInfo", { userId: id });
+  let userUserInfoObj = await apiController.request("userUserInfo", { userId: id });
   if (friend) {
     const userInfoCardObj = {
       show: true,
@@ -908,22 +908,29 @@ const getGroupLogFromLocal = async () => {
   }
 };
 const groupInfoWithUserList = ref({})
+const apiController = new UseAsyncDataController();
+// 
 const getGroupInfoWithUserList = async () => {
-  chatStore.setCurrentGroupUserList([])
-  const userInfo = await getUserInfo();
-  const { content } = await useAsyncData("getGroupInfo", {
-    groupId: nowSession.value.thirdID,
-    userId: userInfo.id,
-  });
-  groupInfoWithUserList.value = content.groupInfo
-  console.log("content",content)
-  const userList = content.groupInfo.userList
-  chatStore.setCurrentGroupUserList(userList)
+  try{
+    chatStore.setCurrentGroupUserList([])
+    const userInfo = await getUserInfo();
+    // 切换会话，上一个请求取消
+    const { content } = await apiController.request("getGroupInfo", {
+      groupId: nowSession.value.thirdID,
+      userId: userInfo.id,
+    });
+    groupInfoWithUserList.value = content.groupInfo
+    const userList = content.groupInfo.userList
+    chatStore.setCurrentGroupUserList(userList)
+  }catch(e){
+    console.log("getGroupInfoWithUserList error",e)
+  }
 }
 watch(
   () => nowSession.value.thirdID,
   (newVal) => {
     getGroupLogFromLocal();
+    apiController.abortAll()
     if(nowSession.value.thirdType === 1){
       getGroupInfoWithUserList()
     }
