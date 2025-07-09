@@ -179,14 +179,14 @@ export async function getSessionAllFromTable() {
           } catch (error) {
             console.error('getSessionAllFromTable error', error)
           }
-          if (data.callIDList) {
+          if (data.callIdList) {
             content[i].isCallShow = false;
             if (content[i].unreadNum != 0) {
               try {
                 const userInfo = store.get(`state.userInfo`);
-                const callIDList = JSON.parse(data.callIDList);
+                const callIdList = JSON.parse(data.callIdList);
                 if (
-                  callIDList.some(
+                  callIdList.some(
                     (item) => typeof item === 'string' && item.includes("isCallAll") || item === userInfo.id
                   )
                 ) {

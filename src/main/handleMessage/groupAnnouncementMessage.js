@@ -20,7 +20,7 @@ async function handleGroupAnnouncementMessage(msgItem, isHistory) {
   }
   if (msgItem.chartType === 1) {
     //chartType=1 群聊
-    msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
+    msgData.callIdList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     try {
       await insertGroupChatToTable(msgItem.groupId, msgData)
       if (!isHistory) {

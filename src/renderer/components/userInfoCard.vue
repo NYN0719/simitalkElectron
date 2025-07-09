@@ -154,7 +154,7 @@ const sendMsg = async (chartType, item) => {
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
   chatStore.setLastSelectedThirdID(sessionItem.thirdID);
-  if (chartType === 0) {
+  if (chartType == 0) {
     chatStore.chatList = [];
     chatStore.getChaList({ thirdID: sessionItem.thirdID, isFirst: true });
     hideCard();
@@ -579,7 +579,7 @@ const handleInputBlur = (event) => {
     border-bottom: solid 1px #ebebeb;
     .userinfo-text {
       margin-top: 4px;
-      /* padding: 10px 0; */
+      font-size: calc(var(--global-font-size) * 0.75);
       /* border: none; */
       /* padding-bottom: 10px; */
     }

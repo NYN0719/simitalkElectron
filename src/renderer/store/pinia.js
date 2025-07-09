@@ -60,7 +60,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const draftList = ref([]) // 草稿列表
   const checkSessionStatusId = ref(null); // 需要检查会话状态的id
 
-  const chatCacheStore = useChatCacheStore();
 
   // 合并消息查看
   const hebingMsgData = ref({
@@ -123,6 +122,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   }
 
   async function getChaList(data) {
+    // console.log('getChaList',Date.now())
     const { thirdID, thirdType } = nowSession.value;
     if (data.thirdID === thirdID) {
       let netChange = false;
@@ -151,20 +151,17 @@ export const useChatStore = defineStore("SimiTalk", () => {
 
       if (data.isFirst || data.beforeOrAfter === "before") {
         try {
-          await getHistoryChat({ msgTime, thirdID, thirdType });
+          getHistoryChat({ msgTime, thirdID, thirdType });
         } catch (error) {
           console.log("getChaList", error);
         }
       }
-      const cacheList = chatCacheStore.getChatCache(thirdID);
-      if (cacheList && cacheList.length&&data.isFirst) {
-        chatList.value = cacheList;
-        eventBus.emit("scrollToBottom");
-      }
+   
       let list = [];
       if (thirdType === 0) {
         list = await getChat(params);
       } else if (thirdType === 1) {
+        // console.log('getGroupChat',Date.now())
         list = await getGroupChat(params);
       }
 
@@ -172,8 +169,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
         if (data.isFirst) {
           if (data.thirdID === nowSession.value.thirdID) {
             chatList.value = list;
-            // 只缓存最新消息
-            chatCacheStore.setChatCache(thirdID, chatList.value);
+            // console.log('赋值',Date.now())
           }
         } else {
           if (data.thirdID === nowSession.value.thirdID) {
@@ -421,6 +417,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   }
   // 引用消息
   function setQuoteContent(msg) {
+    // console.log("setQuoteContent", msg);
     quoteContent.value = {};
     if (msg.msgContent && msg.msgContent) {
       msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
@@ -711,6 +708,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const setCheckSessionStatusId = (id)=>{
     checkSessionStatusId.value = id;
   }
+  const currentGroupUserList = ref([]) // 当前群组用户列表
+  const setCurrentGroupUserList = (list)=>{
+    currentGroupUserList.value = list
+  }
   return {
     // State
     userInfo,
@@ -746,6 +747,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
     chatListIsScrolledToBottom,
     draftList,
     checkSessionStatusId,
+    autoTranslate,
+    currentGroupUserList,
     // Actions
     setCheckSessionStatusId,
     setSessionState,
@@ -788,11 +791,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
     setTranslateMsg,
     keepTranslateMsg,
     setTranslateMsgMap,
-    autoTranslate,
     setChatAutoTranslate,
     clearTranslateMsgMap,
     clearTableMsgTranslateStatus,
     setAvatarImgV,
     getAvatarImgV,
+    setCurrentGroupUserList,
   };
 });

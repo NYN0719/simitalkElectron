@@ -174,7 +174,7 @@ async function insertChart(data) {
         }
     } else if (data.chartType === 1) {
         // 群聊
-        msgData.callIDList = JSON.stringify([]);
+        msgData.callIdList = JSON.stringify([]);
         try {
             insertOrReplaceGroupChatToTable(data.targetID, msgData)
             pushDataChat({ thirdID: data.targetID, msgData, thirdType: data.chartType, isSelf: true })

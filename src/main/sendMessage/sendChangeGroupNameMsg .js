@@ -22,7 +22,7 @@ export default async function sendChangeGroupNameMsg(data) {
     msgTime: timestamp,
     //文本消息内容
     msgContent: data.msgContent,
-    callIDList: '',
+    callIdList: '',
   }
   try {
     await insertGroupChatToTable(data.targetID, msgData)

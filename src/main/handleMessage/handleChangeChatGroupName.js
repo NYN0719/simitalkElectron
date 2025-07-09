@@ -19,7 +19,7 @@ export default async function handleChangeChatGroupName(msgItem) {
         msgTime: msgItem.msgTime,
         //文本消息内容
         msgContent: msgContent,
-        // callIDList:[]
+        // callIdList:[]
     }
     if (msgItem.chartType === 0) {
         //chartType=0 私聊
@@ -34,7 +34,7 @@ export default async function handleChangeChatGroupName(msgItem) {
 
     } else if (msgItem.chartType === 1) {
         //chartType=1 群聊
-        msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
+        msgData.callIdList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
 
         try {
             await insertGroupChatToTable(msgItem.groupId, msgData)

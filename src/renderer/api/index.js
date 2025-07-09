@@ -138,11 +138,12 @@ async function handleConfig(config) {
   return newConfig
 }
 
-function useAsyncData(type, args) {
+function useAsyncData(type, args,controller) {
   return new Promise(async (resolve, reject) => {
     const resFetch = await resFetchParam(Object.assign({}, fetchObj[type]), args)
     const url = await getState('apiIp')
-    $axios({ ...resFetch, baseURL: url })
+    const signal = controller ? controller.signal : null
+    $axios({ ...resFetch, baseURL: url,signal })
       .then(res => {
         if(type === "userRefreshToken"){
           console.log("userRefreshToken response:",res);
@@ -150,6 +151,9 @@ function useAsyncData(type, args) {
         resolve(res.data)
       })
       .catch(e => {
+        if(e.code === 'ERR_CANCELED'){
+          return reject(e)
+        }
         console.error("useAsyncData error API:",fetchObj[type]);
         console.error(e);
         reject(e.message)
@@ -285,14 +289,86 @@ function shengWangGetToken(data) {
   })
 }
 
+class UseAsyncDataController {
+  constructor() {
+    this.controller = null;
+    this.pendingRequests = new Map();
+  }
 
+  /**
+   * 发起请求
+   * @param {string} type - API类型
+   * @param {object} args - 请求参数
+   * @param {string} [requestId] - 请求ID，用于标识特定请求
+   * @returns {Promise} 请求结果
+   */
+  async request(type, args, requestId = type) {
+    // 如果存在相同 requestId 的请求，先取消它
+    if (this.pendingRequests.has(requestId)) {
+      this.abort(requestId);
+    }
 
+    // 创建新的 AbortController
+    this.controller = new AbortController();
+    this.pendingRequests.set(requestId, this.controller);
 
+    try {
+      const result = await useAsyncData(type, args, this.controller);
+      this.pendingRequests.delete(requestId);
+      return result;
+    } catch (error) {
+      if(error.code === 'ERR_CANCELED'){
+        throw error;
+      }
+      this.pendingRequests.delete(requestId);
+      throw error;
+    }
+  }
 
+  /**
+   * 取消指定请求
+   * @param {string} requestId - 请求ID
+   */
+  abort(requestId) {
+    const controller = this.pendingRequests.get(requestId);
+    if (controller) {
+      controller.abort();
+      this.pendingRequests.delete(requestId);
+    }
+  }
+
+  /**
+   * 取消所有进行中的请求
+   */
+  abortAll() {
+    for (const controller of this.pendingRequests.values()) {
+      controller.abort();
+    }
+    this.pendingRequests.clear();
+  }
+
+  /**
+   * 检查请求是否正在进行中
+   * @param {string} requestId - 请求ID
+   * @returns {boolean}
+   */
+  isPending(requestId) {
+    return this.pendingRequests.has(requestId);
+  }
+
+  /**
+   * 获取当前进行中的请求数量
+   * @returns {number}
+   */
+  getPendingCount() {
+    return this.pendingRequests.size;
+  }
+}
 
 export {
   uploadFile,
   shengWangGetToken,
   useAsyncData,
-  uploadImge
+  uploadImge,
+  UseAsyncDataController
 }

@@ -24,7 +24,7 @@ async function handleTextMessage(msgItem, isHistory) {
     msgTime: msgItem.msgTime,
     //文本消息内容
     msgContent: msgContent,
-    // callIDList:[]
+    // callIdList:[]
   }
   // console.log('11111 msgData:', msgData)
   const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData,msgItem.chartType===0?'user':'group')
@@ -65,7 +65,7 @@ async function handleTextMessage(msgItem, isHistory) {
       }
     }
       //chartType=1 群聊
-    msgData.callIDList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
+    msgData.callIdList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     try {
       await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData)
       if (!isHistory) {

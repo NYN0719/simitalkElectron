@@ -99,7 +99,7 @@ async function handleImageMessage(msgItem, isHistory) {
         thumbHeight: msgItem.messageBody.smallImageHeight,
         localUrl: localUrl,
       }),
-      callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
+      callIdList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     }
     downloadImage(msgItem, isHistory, msgData)
     try {

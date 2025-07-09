@@ -84,7 +84,7 @@ export function groupChatTableName(groupID) {
   *   groupAvatarURL     群头像
   *   groupName          群名称
   *   groupDes           群简介
-  *   callIDList         群中被@的人的id列表
+  *   callIdList         群中被@的人的id列表
   *   messageTranslateContent 翻译内容
   *   messageTranslateStatus 翻译状态
  */
@@ -100,7 +100,7 @@ export async function createGroupChatTable(groupID) {
     msgTime INTEGER,
     msgContent VARCHAR,
     msgRiskInfo VARCHAR,
-    callIDList VARCHAR,
+    callIdList VARCHAR,
     messageTranslateContent VARCHAR,
     messageTranslateStatus INTEGER
   )`

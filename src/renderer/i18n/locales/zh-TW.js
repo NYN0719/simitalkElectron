@@ -468,6 +468,7 @@ export default{
                     joinGroup:'進入群組聊天',
                     notActive:'未註冊',
                     noRegistered:'該用戶未註冊',
+                    contacts: "聯絡人",
                 },
                 groupFileList:{                 //群組文件
                     noDownFileList:'暫無下載文件',

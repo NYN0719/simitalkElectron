@@ -36,6 +36,7 @@ function initDB(event, userId) {
           // 添加msgRiskInfo  messageTranslateContent  messageTranslateStatus 列
           await addColumnToAllTable();
         }
+        await repaceAllGroupTableColumn2NewColumn()
         store.set("state.initDBAddColumn",1);
         // 版本检查和一次性任务
         const currentVersion = store.get("appVersion");
@@ -751,18 +752,52 @@ function updateTableAllColumnValue(tableName,columnName,columnValue){
   });
 }
 
-// 获取所有表名
-function getAllChatTableNames(){
+// 获取所有表名 type = 'all' 获取所有表名 type = 'group' 获取所有群聊表名 type = 'friend' 获取所有好友表名
+function getAllChatTableNames(type = 'all'){
+  let sql = `SELECT name FROM sqlite_master 
+       WHERE type='table' AND 
+       (name LIKE 'friend_msg_%' OR name LIKE 'groupChatTable_%')`
+  if(type == 'group'){
+    sql = `SELECT name FROM sqlite_master 
+       WHERE type='table' AND 
+       (name LIKE 'groupChatTable_%')`
+  }
+  if(type == 'friend'){
+    sql = `SELECT name FROM sqlite_master 
+       WHERE type='table' AND 
+       (name LIKE 'friend_msg_%')`
+  }
   return new Promise((resolve, reject) => {
     db.all(
-      `SELECT name FROM sqlite_master 
-       WHERE type='table' AND 
-       (name LIKE 'friend_msg_%' OR name LIKE 'groupChatTable_%')`,
+      sql,
       (err, rows) => {
         if (err) reject(err);
         else resolve(rows.map(row => row.name));
       }
     );
+  })
+}
+
+const repaceAllGroupTableColumn2NewColumn = async ()=>{
+  const tables = await getAllChatTableNames('group')
+  await new Promise(async (resolve, reject) => {
+      try {
+        for (const table of tables) {
+          await repaceColumn2NewColumn(table,'callIDList','callIdList');
+        }
+        resolve()
+      } catch (error) {
+        reject(error)
+      }
+    });
+}
+// 替换列名
+const repaceColumn2NewColumn = async (tableName,oldColumn,newColumn)=>{ 
+  return new Promise((resolve,reject)=>{
+    db.run(`ALTER TABLE ${tableName} RENAME COLUMN ${oldColumn} TO ${newColumn}`,(err)=>{
+      if(err) reject(err);
+      resolve();
+    })
   })
 }
 export {
@@ -789,5 +824,6 @@ export {
   updateTableAllColumnValue,
   getChatTableLatest,
   getChatGroupTableLatest,
-  getAllChatTableNames
+  getAllChatTableNames,
+  repaceColumn2NewColumn
 };

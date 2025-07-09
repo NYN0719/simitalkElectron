@@ -15,8 +15,7 @@ import { useWhiteListStore } from "@/store/whiteList";
 const whiteListStore = useWhiteListStore();
 const { ipcRenderer } = window.electron;
 import eventBus from "@/common/utils/eventBus";
-import { getCurrentInstance } from "vue";
-const { proxy } = getCurrentInstance();
+
 const props = defineProps({
   thirdID: {
     type: Number,
@@ -26,6 +25,10 @@ const props = defineProps({
     type: Number,
     required: true,
   },
+  groupInfoWithUserList: {
+    type: Object,
+    required: true,
+  }
 });
 
 const riskLevel = ref({});
@@ -64,14 +67,9 @@ const getFriendInfo = async () => {
 
 const getGroupInfo = async () => {
   try {
-    const userInfo = await getState("state.userInfo");
-    const { content } = await useAsyncData("getGroupInfo", {
-      groupId: props.thirdID,
-      userId: userInfo.id,
-    });
-    const { groupInfo } = content;
+    const groupInfo = props.groupInfoWithUserList
     // 防止退群后，群组信息为空
-    if (groupInfo) {
+    if (groupInfo&&Object.keys(groupInfo).length) {
       riskLevel.value = groupInfo.riskLevel;
       whiteListStore.checkGroupManagerOrOwnerIsInWhiteList(groupInfo);
       const groupList = await getState("groupList");
@@ -142,6 +140,14 @@ watch(()=>props.thirdID, async (newVal) => {
   if(newVal){
     await getGroupUserPromptConfig()
     getRiskLevelFromLocal()
+  }
+},{
+  immediate: true
+})
+// 监听群组信息变化，更新风险信息
+watch(()=>props.groupInfoWithUserList, async (newVal) => {
+  if(newVal){
+    getGroupInfo()
   }
 },{
   immediate: true

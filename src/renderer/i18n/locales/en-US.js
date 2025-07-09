@@ -492,6 +492,7 @@ export default {
           joinGroup: "Enter group chat",
           notActive: "NoRegistered",
           noRegistered: "The user is not registered",
+          contacts: "contacts",
         },
         groupFileList: {
           //Group files

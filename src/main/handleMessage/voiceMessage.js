@@ -66,7 +66,7 @@ async function handleVoiceMessage(msgItem, isHistory) {
 					voiceSuffix: msgItem.messageBody.voiceSuffix,
 					localUrl: res
 				}),
-				callIDList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
+				callIdList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
 			}
 	
 			try {
