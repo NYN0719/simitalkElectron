@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 import { useAsyncData, shengWangGetToken } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
@@ -15,6 +15,7 @@ const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 const { getNowSessionItem } = useNowSession();
 import { createMessage } from "@/common/plugins/globalMessage";
+import { ArrowDown, ArrowRight } from '@element-plus/icons-vue';
 
 const GROUPTITLEMAP = {
   isMaster: getI18nPath('haveGroupList'),
@@ -259,6 +260,16 @@ const addFriendShow = ref(false);
 function addFriendClick() {
   addFriendShow.value = true;
 }
+const groupCollapse = ref({ friend: true });
+
+// 初始化每个群组分组的折叠状态
+watch(groupListData, (newVal) => {
+  newVal.forEach(item => {
+    if (!(item.title in groupCollapse.value)) {
+      groupCollapse.value[item.title] = true; // 默认展开
+    }
+  });
+}, { immediate: true });
 </script>
 <template>
   <div class="friendList">
@@ -274,53 +285,74 @@ function addFriendClick() {
           v-if="addFriendShow"
           v-model:addFriendShow="addFriendShow"
         ></addFriend>
+        <!-- 群组分组折叠（独立控制） -->
         <li v-for="item in groupListData" :key="item.title">
-          <p class="list-title" v-if="item.data.length > 0">
+          <p class="list-title" v-if="item.data.length > 0" @click="groupCollapse[item.title] = !groupCollapse[item.title]" style="cursor:pointer;">
+            <span>
+              <el-icon v-if="groupCollapse[item.title]" color="#B5B5B5"><ArrowDown /></el-icon>
+              <el-icon v-else color="#B5B5B5"><ArrowRight /></el-icon>
+            </span>
             {{ GROUPTITLEMAP[item.title] }}
+            <span class="grouplength">{{ item.data.length }}</span>
           </p>
-          <div
-            :class="{
-              'friend-list-box': true,
-              'friend-list-box-act': data.id === selectedfriend.id,
-            }"
-            v-for="data in item.data"
-            :key="data.userId"
-            @click="selectFriend(data)"
-          >
-            <div class="header-box">
-              <CommonAvatarImage
-                class="header"
-                style="border-radius: 12px"
-                :url="data.groupHeadUrl"
-                :name="`group-${data.id}`"
-              />
+          <div v-show="groupCollapse[item.title]">
+            <div
+              :class="{
+                'friend-list-box': true,
+                'friend-list-box-act': data.id === selectedfriend.id,
+              }"
+              v-for="data in item.data"
+              :key="data.userId"
+              @click="selectFriend(data)"
+            >
+              <div class="header-box">
+                <CommonAvatarImage
+                  class="header"
+                  style="border-radius: 12px"
+                  :url="data.groupHeadUrl"
+                  :name="`group-${data.id}`"
+                />
+              </div>
+              <p class="nick-name">{{ data.groupName }}</p>
             </div>
-            <p class="nick-name">{{ data.groupName }}</p>
           </div>
         </li>
-        <li v-for="item in filteredData" :key="item.friendNickLetter">
-          <p class="list-title">{{ item.friendNickLetter }}</p>
-          <div
-            :class="{
-              'friend-list-box': true,
-              'friend-list-box-act': data.userId === selectedfriend.userId,
-            }"
-            v-for="data in item.data"
-            :key="data.userId"
-            @click="selectFriend(data)"
-          >
-            <div class="header-box">
-              <CommonAvatarImage
-                class="header"
-                style="border-radius: 12px"
-                fit="cover"
-                :url="data.userHeadUrl"
-                :name="`user-${data.userId}`"
-              />
-            </div>
-            <p class="nick-name">{{ data.markName || data.userNick }}</p>
-            <div class="notActive" v-if="data.notActive ==1">
-              {{ getI18nPath('notActive') }}
+        <!-- 联系人分组折叠 -->
+        <li>
+          <p class="list-title" @click="groupCollapse.friend = !groupCollapse.friend" style="cursor:pointer;">
+            <span>
+              <el-icon v-if="groupCollapse.friend" color="#B5B5B5"><ArrowDown /></el-icon>
+              <el-icon v-else color="#B5B5B5"><ArrowRight /></el-icon>
+            </span>
+            {{ getI18nPath('contacts') }}
+            <span class="grouplength">{{ filteredData.reduce((sum, group) => sum + group.data.length, 0) }}</span>
+          </p>
+          <div v-show="groupCollapse.friend">
+            <div v-for="item in filteredData" :key="item.friendNickLetter">
+              <p class="list-title" style="padding-left: 18px;">{{ item.friendNickLetter }}</p>
+              <div
+                :class="{
+                  'friend-list-box': true,
+                  'friend-list-box-act': data.userId === selectedfriend.userId,
+                }"
+                v-for="data in item.data"
+                :key="data.userId"
+                @click="selectFriend(data)"
+              >
+                <div class="header-box">
+                  <CommonAvatarImage
+                    class="header"
+                    style="border-radius: 12px"
+                    fit="cover"
+                    :url="data.userHeadUrl"
+                    :name="`user-${data.userId}`"
+                  />
+                </div>
+                <p class="nick-name">{{ data.markName || data.userNick }}</p>
+                <div class="notActive" v-if="data.notActive ==1">
+                  {{ getI18nPath('notActive') }}
+                </div>
+              </div>
             </div>
           </div>
         </li>
@@ -378,7 +410,7 @@ function addFriendClick() {
               <span v-if="selectedfriend.markName">{{
                 selectedfriend.markName
               }}</span>
-              <span class="mark" v-else>添加备注名</span>
+              <span class="mark" v-else>{{ getI18nPath('addRemark') }}</span>
             </p>
           </li>
 
@@ -482,17 +514,22 @@ function addFriendClick() {
         .list-title {
           width: 100%;
           height: 40px;
-          font-size: calc(var(--global-font-size) * 0.875);
-          color: #252525;
+          font-size: calc(var(--global-font-size) * 0.9);
+          color: #1A1A1A;
           padding: 20px 0 0 10px;
           box-sizing: border-box;
+          font-weight: 500;
+          margin-bottom: 8px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
         }
         .friend-list-box {
           display: flex;
           align-items: center;
           justify-content: flex-start;
           width: 100%;
-          padding: 10px;
+          padding: 10px 18px;
           box-sizing: border-box;
           .header-box {
             display: flex;
@@ -519,10 +556,10 @@ function addFriendClick() {
           background-color: rgb(230, 229, 228);
         }
         .friend-list-box-act {
-          background-color: rgb(196, 196, 196);
+          background-color: rgb(230, 229, 228);
         }
         .friend-list-box-act:hover {
-          background-color: rgb(196, 196, 196);
+          background-color: rgb(230, 229, 228);
         }
       }
     }
@@ -674,6 +711,13 @@ function addFriendClick() {
     font-size: calc(var(--global-font-size) * 0.875);
     margin-left: auto;
     text-align: center;
+  }
+  .grouplength{
+    font-size: calc(var(--global-font-size) * 0.875);
+    margin-left: auto;
+    text-align: center;
+    color: #7B7B7B;
+    margin-right: 15px;
   }
 }
 </style>

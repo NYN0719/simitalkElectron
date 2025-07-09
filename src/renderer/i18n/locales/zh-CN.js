@@ -488,6 +488,7 @@ export default {
           joinGroup: "进入群聊",
           notActive: "未注册",
           noRegistered: "该用户未注册",
+          contacts: "联系人",
         },
         groupFileList: {
           //群文件
