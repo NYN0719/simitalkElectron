@@ -116,14 +116,12 @@ const deleteMessages = () => {
 };
 </script>
 <template>
-  <div class="multi-select-bar-container">
+  <div class="multi-select-bar-container" :style="{ height: `${sidebarHeight}px` }">
     <div class="startLine" @mousedown="startDrag" @touchstart="startDrag"></div>
     <!-- -14 是startLine的高度 -->
     <div
       class="multi-select-bar"
-      :style="{
-        height: sidebarHeight - 14+ 'px',
-      }"
+      
     >
       <div class="multi-select-actions-container">
         <div class="multi-select-actions">
@@ -166,7 +164,7 @@ const deleteMessages = () => {
   background: #f3f3f3;
   display: flex;
   flex-direction: column;
-
+  flex-shrink: 0;
   .startLine {
     border-top: 2px solid #e0e0e0;
     padding: 4px 0;
