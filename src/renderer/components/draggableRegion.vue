@@ -61,6 +61,15 @@ const toggleNav = (ind) => {
   }
   _stat.push("toggleNav",ind);
 };
+const jumpUnreadSession = ()=>{
+  const firstNode = document.querySelector(".session-list-info-unread");
+  if(firstNode){
+    firstNode.parentElement.parentElement.scrollIntoView({
+      behavior: "smooth",
+      block: 'start'
+    })
+  }
+}
 ipcRenderer.on('refreshFriendListAndGroupList', (event, msgItem) => {
   getFriendListAndGroupList()
 })
@@ -271,6 +280,7 @@ onBeforeUnmount(() => {
           src="../assets/images/chaticon-chat.png"
           alt=""
           class="icon-nav"
+          @click="jumpUnreadSession"
         />
         <img
           v-else

@@ -872,7 +872,6 @@ watch(
 );
 
 watch(nowSession, (newVal, oldVal) => {
-  // console.log("nowSession change",newVal,oldVal)
   if (newVal && newVal.thirdType === 1) {
     // 切换群聊时，重新获取群组信息
     // 有人退出，重进群时重新获取

@@ -54,11 +54,24 @@ const sessionList = computed(() => {
 
   })
 
-  list.sort((a,b)=>{
-    const a1 = draftList.find(d=> d.thirdID === a.thirdID && d.thirdType === a.thirdType)
-    const b1 = draftList.find(d=> d.thirdID === b.thirdID && d.thirdType === b.thirdType)
-    return (b1?b1.time : b.sessionTime) - (a1?a1.time:a.sessionTime)
-  })
+  const draftMap = new Map(draftList.map(d => [`${d.thirdID}_${d.thirdType}`, d.time]));
+
+  list.sort((a, b) => {
+    // 计算优先级
+    const aPriority = a.unreadNum > 0 && a.disturbSetting == 0 ? 1 : 0;
+    const bPriority = b.unreadNum > 0 && b.disturbSetting == 0 ? 1 : 0;
+
+    // 如果优先级不同，按优先级降序排序
+    if (aPriority !== bPriority) {
+      return bPriority - aPriority;
+    }
+
+    // 优先级相同，按时间降序排序
+    const aTime = draftMap.get(`${a.thirdID}_${a.thirdType}`) || a.sessionTime;
+    const bTime = draftMap.get(`${b.thirdID}_${b.thirdType}`) || b.sessionTime;
+    return bTime - aTime;
+  });
+  
   return ref(list).value;
 });
 watch(
@@ -196,11 +209,7 @@ const filterSession = computed(() => {
 const topSessionList = computed(()=>{
   return sessionList.value.filter((item) => {
     return !!item.isTop && item.sessionName
-  }).sort((a,b)=>{
-    const a1 = chatStore.draftList.find(d=> d.thirdID === a.thirdID && d.thirdType === a.thirdType)
-    const b1 = chatStore.draftList.find(d=> d.thirdID === b.thirdID && d.thirdType === b.thirdType)
-    return (b1?b1.time : b.sessionTime) - (a1?a1.time:a.sessionTime)
-  });
+  })
 })
 
 const topSessionCanFoldList = computed(()=>{
@@ -241,7 +250,7 @@ onUnmounted(() => {
 defineExpose({currentUnreadNum})
 </script>
 <template>
-
+<div class="sessionListContain">
   <ul class="session-list topList" v-if="isTopListFold">
     <SessionListItem
       v-for="item in topSessionUnReadList"
@@ -300,8 +309,19 @@ defineExpose({currentUnreadNum})
     @hide="()=>{contextItem = null;}"
     >
   </SessionMenu>
+</div>
 </template>
 <style scoped lang="less">
+.sessionListContain{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: 100%;
+  background-color: #f7f7f7;
+  overflow-y: scroll;
+}
 .sessionMsg {
   display: flex;
   align-items: center;
