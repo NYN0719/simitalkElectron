@@ -907,10 +907,26 @@ const getGroupLogFromLocal = async () => {
     groupLog.value = session.groupLog;
   }
 };
+const groupInfoWithUserList = ref({})
+const getGroupInfoWithUserList = async () => {
+  chatStore.setCurrentGroupUserList([])
+  const userInfo = await getUserInfo();
+  const { content } = await useAsyncData("getGroupInfo", {
+    groupId: nowSession.value.thirdID,
+    userId: userInfo.id,
+  });
+  groupInfoWithUserList.value = content.groupInfo
+  console.log("content",content)
+  const userList = content.groupInfo.userList
+  chatStore.setCurrentGroupUserList(userList)
+}
 watch(
   () => nowSession.value.thirdID,
   (newVal) => {
     getGroupLogFromLocal();
+    if(nowSession.value.thirdType === 1){
+      getGroupInfoWithUserList()
+    }
   },
   {
     immediate: true,
@@ -1034,6 +1050,7 @@ watch(
           ref="chatWarningRef"
           :thirdID="nowSession.thirdID"
           :thirdType="nowSession.thirdType"
+          :groupInfoWithUserList="groupInfoWithUserList"
           v-if="nowSession.thirdID"
         />
         <div class="netWorkCLass" v-if="!online">

@@ -41,9 +41,9 @@ const useTranslate = () => {
         callIdList = JSON.parse(callIdList)
       }
       if(callIdList&&callIdList.length>0){
-        params.callIdList = JSON.stringify(callIdList)
+        params.callIdList = callIdList
         const callNameList = callIdList.map(userId=>chatStore.currentGroupUserList.find(item=>item.userId===userId)?.userNick||'')
-        params.callNameList = JSON.stringify(callNameList)
+        params.callNameList = callNameList
       }
       chatStore.setTranslateMsg(messageId, MESSAGE_TRANSLATE_STATUS.TRANSLATING, msgContent);
       const res = await useAsyncData("translate", params);

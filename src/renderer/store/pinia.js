@@ -417,7 +417,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   }
   // 引用消息
   function setQuoteContent(msg) {
-    console.log("setQuoteContent", msg);
+    // console.log("setQuoteContent", msg);
     quoteContent.value = {};
     if (msg.msgContent && msg.msgContent) {
       msg.msgContent = msg.msgContent.replace(/<br\s*\/?>/gi, "");
