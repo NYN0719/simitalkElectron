@@ -240,6 +240,8 @@ function logoutFunction() {
   ipcRenderer.send('Offline')
   ipcRenderer.send('closeDB')
   router.push({ name: 'start', replace: true })
+  // 清除 groupCollapse 状态
+  localStorage.removeItem('groupCollapseState');
 }
 
 function formatBytes(bytes) {
