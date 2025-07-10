@@ -9,7 +9,7 @@ import { MESSAGE_TRANSLATE_STATUS } from '../constant'
 import MessageTranslateManager from '../utils/msgTranslateManager'
 async function handleTextMessage(msgItem, isHistory) {
   const global = await getState()
-  const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
+  const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
   let msgContent = '';
   let data = aesDecrypt(msgItem.messageBody.clientMessageId, msgItem.messageBody.clientMessageContent[0]);
   msgContent = data;
