@@ -317,9 +317,6 @@ class UseAsyncDataController {
       this.pendingRequests.delete(requestId);
       return result;
     } catch (error) {
-      if(error.code === 'ERR_CANCELED'){
-        throw error;
-      }
       this.pendingRequests.delete(requestId);
       throw error;
     }
