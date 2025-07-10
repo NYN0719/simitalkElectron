@@ -9,7 +9,7 @@ import FileDownloader from '../file/fileDown'
 
 async function handleVoiceMessage(msgItem, isHistory) {
 	const global = await getState()
-	const senderID = msgItem.sendUserId || msgItem.friendUserId
+	const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
 	const fileSliceDownloader = new FileDownloader({ fileName: `${msgItem.messageBody.clientMessageId}.${msgItem.messageBody.voiceSuffix}`, fileUrl: msgItem.messageBody.voiceUrl })
 	const res = await fileSliceDownloader.downloadFile()
 		if (msgItem.chartType === 0) {

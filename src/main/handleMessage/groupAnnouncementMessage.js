@@ -5,7 +5,7 @@ import { pushDataChat } from '../ipcMain/ipcMainChat'
 
 async function handleGroupAnnouncementMessage(msgItem, isHistory) {
   const global = await getState()
-  const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
+  const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
   let msgData = {
     clientMsgID: msgItem.messageBody.clientMessageId,
     serverMsgID: msgItem.messageBody.messageId,

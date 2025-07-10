@@ -59,7 +59,7 @@ function downloadImage(msgItem, msgData) {
 
 async function handleVideoMessage(msgItem, isHistory) {
 	const global = await getState()
-	const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
+	const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
 
 
 	// 下载图片

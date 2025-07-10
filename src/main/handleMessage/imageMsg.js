@@ -41,7 +41,7 @@ function downloadImage(msgItem, isHistory, msgData) {
 
 async function handleImageMessage(msgItem, isHistory) {
   const global = await getState()
-  const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
+  const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
   // 下载图片
   let localUrl = ''
   if (msgItem.chartType === 0) {
