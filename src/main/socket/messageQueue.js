@@ -170,6 +170,8 @@ export default class MessageQueue {
                 if (!message.changes || message.changes.length === 0) return;
                 await batchUpdateTopOrDisturb(message.changes);
                 break;
+            case OBJECTTYPE.STATUS_READ:
+                break;
             default:
                 console.log('unHandle message', message.objectType)
                 break
