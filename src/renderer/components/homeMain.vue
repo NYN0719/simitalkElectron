@@ -172,7 +172,9 @@ const sessionGG = async (nowSession) => {
               setState(sessionListMap, "sessionListMap");
             })
             .catch((error) => {
-              console.error("sessionGG getGroupNotice error", error);
+              if(error.code !== 'ERR_CANCELED'){
+                console.error("sessionGG getGroupNotice error", error);
+              }
             });
         } else {
           groupDetail.value.groupType = false;
@@ -922,7 +924,9 @@ const getGroupInfoWithUserList = async () => {
     const userList = content.groupInfo.userList
     chatStore.setCurrentGroupUserList(userList)
   }catch(e){
-    console.log("getGroupInfoWithUserList error",e)
+    if(e.code !== 'ERR_CANCELED'){
+      console.log("getGroupInfoWithUserList error",e)
+    }
   }
 }
 watch(
