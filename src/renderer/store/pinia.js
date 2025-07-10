@@ -149,14 +149,14 @@ export const useChatStore = defineStore("SimiTalk", () => {
         chatList.value = [];
       }
 
-      if (data.isFirst || data.beforeOrAfter === "before") {
-        try {
-          getHistoryChat({ msgTime, thirdID, thirdType });
-        } catch (error) {
-          console.log("getChaList", error);
-        }
-      }
-   
+      // if (data.isFirst || data.beforeOrAfter === "before") {
+      //   try {
+      //     getHistoryChat({ msgTime, thirdID, thirdType });
+      //   } catch (error) {
+      //     console.log("getChaList", error);
+      //   }
+      // }
+
       let list = [];
       if (thirdType === 0) {
         list = await getChat(params);
@@ -186,7 +186,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
             chatList.value = unique.sort((a,b)=>a.msgTime-b.msgTime)
           }
         }
-       
+
         if (data.isFirst || data.isScrollToBottom) {
           eventBus.emit("scrollToBottom");
         }

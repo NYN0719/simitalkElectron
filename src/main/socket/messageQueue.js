@@ -8,7 +8,7 @@
  */
 
 import { OBJECTTYPE as MESSAGE, OBJECTTYPE } from "../constant";
-import { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, telMessage } from '../handleMessage'
+import { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, telMessage, getAllUnreadMessages } from '../handleMessage'
 import { notifyRenderer, sendRefreshToken } from "../ipcMain/ipcMainEvents";
 import { batchUpdateSessionStatus, batchUpdateTopOrDisturb } from "../utils/session";
 import { getAllHistoryChatResult, getHistoryChatResult } from "../ipcMain/ipcMainChat";
@@ -123,6 +123,8 @@ export default class MessageQueue {
                 // console.log('------------未读:', message)
                 // 0代表未读消息
                 //处理群聊未读消息
+                getAllUnreadMessages(message);
+                return;
                 if (message.unreadGroupList && message.unreadGroupList.length > 0) {
                     await handleGroupMessage(message.unreadGroupList, true)
                 }
