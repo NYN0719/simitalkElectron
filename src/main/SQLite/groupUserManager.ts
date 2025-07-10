@@ -86,8 +86,8 @@ class GroupUserManager {
                 try {
                     const stmt = db.prepare(
                         `INSERT OR REPLACE INTO ${this.tableName} 
-                        (groupId, userId, userHeadUrl, userMarkName, userNick, userGroupNick, userGroupHead, isFriend,userName,isGroupMaster,isDeputyGroupMaster) 
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?,?,?,?)`
+                        (groupId, userId, userHeadUrl, userMarkName, userNick, userGroupNick, userGroupHead, isFriend,userName,isGroupMaster,isDeputyGroupMaster,createTime) 
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?,?,?,?,?)`
                     );
 
                     for (const user of users) {
@@ -103,6 +103,7 @@ class GroupUserManager {
                             user.userName || null,
                             user.isGroupMaster || null,
                             user.isDeputyGroupMaster || null,
+                            user.createTime || null,
                         ]);
                     }
 
@@ -121,6 +122,42 @@ class GroupUserManager {
                         console.error("Transaction rolled back due to error:", err);
                         reject(err);
                     });
+                }
+            });
+        });
+    }
+
+    async getGroupAllUsersByGroupId(groupId:number): Promise<any[]> {
+        return new Promise((resolve, reject) => {
+            // createTime 按照升序排序，isGroupMaster 和 isDeputyGroupMaster 按照升序排序
+            const sql = `SELECT * FROM ${this.tableName} WHERE groupId = ? order by isGroupMaster desc ,isDeputyGroupMaster desc,createTime asc`;
+            const params = [groupId];
+            const db = getDatabaseConnection();
+            db.all(sql, params, (err, rows) => {
+                if (err) {
+                    console.error("getGroupUserByGroupId error:", err);
+                    reject(err);
+                } else {
+                    // 创建时间排序
+                    // const newRows = rows.sort((a, b) => b.createTime - a.createTime);
+                    resolve(rows || []);
+                }
+            });
+        });
+    }
+    // 删除群成员，然后插入新群成员batchInsertOrUpdateUsers
+    async replaceGroupUsers(groupId:number,users:any[]): Promise<void> {
+        return new Promise((resolve, reject) => {
+            const sql = `DELETE FROM ${this.tableName} WHERE groupId = ?`;
+            const params = [groupId];
+            const db = getDatabaseConnection();
+            db.run(sql, params, async (err) => {
+                if (err) {
+                    console.error("deleteGroupUser error:", err);
+                    reject(err);
+                } else {
+                    await this.batchInsertOrUpdateUsers(users);
+                    resolve();
                 }
             });
         });

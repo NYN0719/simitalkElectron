@@ -44,3 +44,7 @@ ipcRenderer.on('getGroupUserAll', async (event, args) => {
 export const getGroupUserByGroupId = async (groupId) => {
     return ipcRenderer.invoke('getGroupUserByGroupId', groupId)
 }
+
+export const replaceGroupUsers = async (data) => {
+    ipcRenderer.send('replaceGroupUsers', data)
+}

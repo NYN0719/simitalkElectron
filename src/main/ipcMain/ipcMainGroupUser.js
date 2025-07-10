@@ -43,8 +43,8 @@ ipcMain.on('setOrUpdateGroupUserAll', async (event, { groupInfo, thirdID }) => {
     await setOrUpdateGroupUserAll({ groupInfo, thirdID });
 })
 
-export async function setOrUpdateGroupUserAll({ groupInfo, thirdID }){
-    await checkAndAddColumns(['userName','isDeputyGroupMaster','isGroupMaster']);
+const handleGroupUserAllData = async ({ groupInfo, thirdID }) => {
+    await checkAndAddColumns(['userName','isDeputyGroupMaster','isGroupMaster','createTime']);
     const saveData = groupInfo.userList.map((ele) => {
         const data = {
             groupId: thirdID,
@@ -55,11 +55,14 @@ export async function setOrUpdateGroupUserAll({ groupInfo, thirdID }){
             userName: ele.userName,
             isDeputyGroupMaster: ele.isDeputyGroupMaster,
             isGroupMaster: ele.isGroupMaster,
+            createTime:new Date(ele.createTime).getTime(),
         }
-        // insertOrReplaceGroupUserToTable(data)
         return data;
     });
-
+    return saveData;
+}
+export async function setOrUpdateGroupUserAll({ groupInfo, thirdID }){
+    const saveData = await handleGroupUserAllData({ groupInfo, thirdID });
     groupUserManager.batchInsertOrUpdateUsers(saveData);
 }
 
@@ -116,4 +119,17 @@ export function getGroupUserAll(data) {
     })
 }
 
+/**
+ * 获取群所有用户信息
+ */
+ipcMain.handle('getGroupAllUsersByGroupId', async (event, args) => {
+    return await groupUserManager.getGroupAllUsersByGroupId(args)
+})
 
+/**
+ * 替换群成员
+ */
+ipcMain.on('replaceGroupUsers', async (event, {groupInfo,thirdID}) => {
+    const saveData = await handleGroupUserAllData({ groupInfo, thirdID });
+    return groupUserManager.replaceGroupUsers(thirdID,saveData)
+})

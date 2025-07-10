@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted } from "vue";
+import { ref, computed, watch, onMounted ,nextTick} from "vue";
 import { useAsyncData,UseAsyncDataController } from "@/api";
 import { getUserInfo, getState, setState } from "@/store";
 import { Search } from "@element-plus/icons-vue";
@@ -22,7 +22,7 @@ import { updateSessionStatus } from "@/api/session";
 import MultiSelectBar from "@/components/MultiSelectBar.vue";
 import SaveFileDialog from "@/components/SaveFileDialog.vue";
 const { ipcRenderer } = window.electron;
-import { setOrUpdateGroupUserAll } from "@/common/utils/ipcRender/ipcRenderGroupUser";
+import { setOrUpdateGroupUserAll ,replaceGroupUsers} from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import eventBus from "../hook/eventBus.js";
 import { createMessage } from "@/common/plugins/globalMessage";
 import {
@@ -63,16 +63,7 @@ watch(
   }
 );
 
-watch(nowSession, async (newValue, oldValue) => {
-  if (oldValue && newValue.thirdID == oldValue.thirdID) {
-    return;
-  }
-  moredrawer.value = false;
-  chatStore.setForwardMsgList([]);
-  if (JSON.stringify(newValue) === "{}") {
-    return false;
-  }
-});
+
 
 //窗口可拖动
 const isDragging = ref(false);
@@ -124,7 +115,6 @@ const sessionGG = async (nowSession) => {
   if (sessionGGTimeout) {
     clearTimeout(sessionGGTimeout);
   }
-
   // 设置防抖延迟
   sessionGGTimeout = setTimeout(async () => {
     if (!online.value) {
@@ -223,7 +213,6 @@ const sessionGG = async (nowSession) => {
           });
       });
     }
-    getGroupInfoWithUserList()
   }, 500);
 };
 const chatWarningRef = ref(null);
@@ -246,6 +235,7 @@ const newGroupName = ref("");
 const showMoreLoading = ref(false);
 const showMore = async () => {
   moredrawer.value = true;
+  
   moredrawerObj.value = {
     userList: [],
     groupNoticeLog: {
@@ -253,7 +243,7 @@ const showMore = async () => {
     },
     isGroupMaster: false,
   };
-
+  
   searchGroupName.value = ""; // 清空筛选条件的值
   nowSession.value.disturbSetting = Number(nowSession.value.disturbSetting);
   nowSession.value.isTop = Number(nowSession.value.isTop);
@@ -272,17 +262,20 @@ const showMore = async () => {
     try{
       let groupInfoCentent = null
       if(!gorupInfoResponse.value){
-        const res = await apiController.request("getGroupInfo", reData)
+        const res = await apiController.request("simpleGroupInfo", reData)
+        const currentGroupUserList = await ipcRenderer.invoke('getGroupAllUsersByGroupId', chatStore.nowSession.thirdID)
         gorupInfoResponse.value = res
         groupInfoWithUserList.value = res.content.groupInfo
-        groupInfoCentent = groupInfoWithUserList.value
+        groupInfoWithUserList.value.userList = currentGroupUserList
+       
       }
       if(gorupInfoResponse.value?.resultCode == 200){
         groupInfoCentent = JSON.parse(JSON.stringify(groupInfoWithUserList.value))
          //如果在当前群主内
-        showMoreLoading.value = false;
         moredrawerObj.value = groupInfoCentent;
         groupDetails.value = false;
+        await nextTick()
+        showMoreLoading.value = false;
         api.downloadAvatar(`group-${nowSession.value.thirdID}`,  groupInfoCentent?.groupHeadUrl);
         setOrUpdateGroupUserAll({
           groupInfo: groupInfoCentent,
@@ -457,7 +450,7 @@ async function announcementClick(val, item) {
 // 群成员搜索过滤
 const filteredList = computed(() => {
   if (nowSession.value.thirdType === 1) {
-    return moredrawerObj.value.userList?.filter((item) => {
+    const list = moredrawerObj.value.userList?.filter((item) => {
       return (
         item.userMarkName
           ?.toLowerCase()
@@ -467,6 +460,10 @@ const filteredList = computed(() => {
           .includes(searchGroupName.value.toLowerCase())
       );
     });
+    if(searchGroupName.value.trim() === ""&&!typeShow.value){
+      return list.slice(0,20)
+    }
+    return list
   }
 });
 //输入框校验状态
@@ -832,18 +829,7 @@ watch(
   { deep: true }
 );
 
-watch(nowSession, (newVal, oldVal) => {
-  if (newVal && newVal.thirdType === 1) {
-    // 切换群聊时，重新获取群组信息
-    // 有人退出，重进群时重新获取
-    if(newVal.thirdID !== oldVal.thirdID || newVal.thirdID === chatStore.checkSessionStatusId){
-      sessionGG(newVal);
-    }
-    
-  } else {
-    groupDetail.value.groupType = true;
-  }
-});
+
 
 const handleSidebarMouseEnter = () => {
   const sidebar = document.querySelector(".sidebar");
@@ -870,24 +856,23 @@ const getGroupLogFromLocal = async () => {
 const groupInfoWithUserList = ref({})
 const gorupInfoResponse = ref(null)
 const apiController = new UseAsyncDataController();
-// 
 const getGroupInfoWithUserList = async () => {
   if(nowSession.value.thirdType !== 1){
     return
   }
   try{
     gorupInfoResponse.value = null
-    chatStore.setCurrentGroupUserList([])
     const userInfo = await getUserInfo();
-    // 切换会话，上一个请求取消
     const res = await apiController.request("getGroupInfo", {
       groupId: nowSession.value.thirdID,
       userId: userInfo.id,
     });
     gorupInfoResponse.value = res
     groupInfoWithUserList.value = res.content.groupInfo
-    const userList = res.content.groupInfo.userList
-    chatStore.setCurrentGroupUserList(userList)
+    replaceGroupUsers({
+      groupInfo: res.content.groupInfo,
+      thirdID: nowSession.value.thirdID,
+    });
   }catch(e){
     groupInfoWithUserList.value = null
     gorupInfoResponse.value = null
@@ -896,20 +881,29 @@ const getGroupInfoWithUserList = async () => {
     }
   }
 }
-watch(
-  () => nowSession.value.thirdID,
-  () => {
-    getGroupLogFromLocal();
-    apiController.abortAll()
-    if(nowSession.value.thirdType === 1){
-      groupInfoWithUserList.value = null
-      gorupInfoResponse.value = null
+watch(nowSession, (newVal, oldVal) => {
+  if (newVal && newVal.thirdType === 1) {
+    // 有人退出，重进群时重新获取
+    if(newVal.thirdID === chatStore.checkSessionStatusId){
+      sessionGG(newVal);
     }
-  },
-  {
-    immediate: true,
+  } else {
+    groupDetail.value.groupType = true;
   }
-);
+});
+watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
+  if(newVal){
+    groupInfoWithUserList.value = null
+    gorupInfoResponse.value = null
+    apiController.abortAll()
+    moredrawer.value = false;
+    chatStore.setForwardMsgList([]);
+    getGroupLogFromLocal();
+    getGroupInfoWithUserList()
+  }
+},{
+  immediate: true,
+})
 </script>
 <template>
   <div class="homemain">
@@ -1067,6 +1061,7 @@ watch(
       :show-close="false"
       :with-header="false"
       :before-close="handleClose"
+      :destroy-on-close="false"
     >
       <div class="moredrawer" v-if="!groupDetails" v-loading="showMoreLoading">
         <div class="moredrawer-input">

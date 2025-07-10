@@ -5,7 +5,7 @@ import { setState, getState,setStateSync } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 import { MESSAGE_TYPE,MESSAGE_TRANSLATE_STATUS } from "@/constants";
 import eventBus from "@/common/utils/eventBus.js";
-
+const { ipcRenderer } = window.electron
 // 加密，解密转发消息，去掉_forword
 const replaceForwardMessageId = (messageId) => {
   return messageId.replace('_forword','')
@@ -42,7 +42,8 @@ const useTranslate = () => {
       }
       if(callIdList&&callIdList.length>0){
         params.callIdList = callIdList
-        const callNameList = callIdList.map(userId=>chatStore.currentGroupUserList.find(item=>item.userId===userId)?.userNick||'')
+        const currentGroupUserList = await ipcRenderer.invoke('getGroupAllUsersByGroupId', chatStore.nowSession.thirdID)
+        const callNameList = callIdList.map(userId=>currentGroupUserList.find(item=>item.userId===userId)?.userNick||'')
         params.callNameList = callNameList
       }
       chatStore.setTranslateMsg(messageId, MESSAGE_TRANSLATE_STATUS.TRANSLATING, msgContent);
