@@ -291,7 +291,7 @@ export default {
     method: 'post',
     url: '/v2/userfriend/friendInfo'
   },
-  // 获取分组
+  // 获取分组  和groupGroupInfo 接口返回内容一样，v2 做了兼容,返回值加了code，可以使用v2 
   getGroupInfo: {
     method: 'get',
     url: '/v2/group/groupInfo',

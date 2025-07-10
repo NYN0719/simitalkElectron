@@ -217,10 +217,13 @@ const sessionGG = async (nowSession) => {
             }
           })
           .catch((error) => {
-            console.error("Error fetching user info:", error);
+            if(error.code !== 'ERR_CANCELED'){
+              console.error("Error fetching user info:", error);
+            }
           });
       });
     }
+    getGroupInfoWithUserList()
   }, 500);
 };
 const chatWarningRef = ref(null);
@@ -265,85 +268,41 @@ const showMore = async () => {
       userId: userInfo.id,
       groupId: nowSession.value.thirdID,
     };
-    // const groupInfoObj = await useAsyncData("groupGroupInfo", reData);
-    // if (groupInfoObj.resultCode == 200) {
-    //   //如果在当前群主内
-    //   moredrawerObj.value = groupInfoObj.content.groupInfo;
-    //   groupDetails.value = false;
-    //   // moredrawerObj.value.userList.forEach((ele) => {
-    //   //   setOrUpdateGroupUser({
-    //   //     groupId: nowSession.value.thirdID,
-    //   //     userId: ele.userId,
-    //   //     userHeadUrl: ele.userHeadUrl,
-    //   //     userMarkName: ele.userMarkName,
-    //   //     userNick: ele.userNick,
-    //   //     // userName: ele.username,
-    //   //   });
-    //   // });
-
-    //   if (moredrawerObj.value.groupUserId === userInfo.id) {
-    //     moredrawerObj.value.isGroupMaster = true;
-    //   } else {
-    //     moredrawerObj.value.isGroupMaster = false;
-    //   }
-    // } else {
-    //   groupDetails.value = true;
-    // }
-
-    apiController.request("groupGroupInfo", reData)
-      .then((groupInfoObj) => {
-        if (groupInfoObj.resultCode == 200) {
-          //如果在当前群主内
-          showMoreLoading.value = false;
-          moredrawerObj.value = groupInfoObj.content.groupInfo;
-          groupDetails.value = false;
-          api.downloadAvatar(`group-${nowSession.value.thirdID}`,  groupInfoObj?.content.groupInfo.groupHeadUrl);
-          setOrUpdateGroupUserAll({
-            groupInfo: groupInfoObj.content.groupInfo,
-            thirdID: nowSession.value.thirdID,
-          });
-          // 监听群成员信息更新完成事件
-          ipcRenderer.once("groupUserUpdateComplete", (event, { groupId }) => {
-            if (groupId === nowSession.value.thirdID) {
-              // 重新获取群组信息以更新UI
-              apiController.request("groupGroupInfo", reData)
-                .then((updatedGroupInfo) => {
-                  if (updatedGroupInfo.resultCode == 200) {
-                    moredrawerObj.value = updatedGroupInfo.content.groupInfo;
-                  }
-                })
-                .catch((err) => {
-                  console.error("Failed to update group info:", err);
-                });
-            }
-          });
-          // 监听群成员信息更新错误事件
-          ipcRenderer.once(
-            "groupUserUpdateError",
-            (event, { groupId, error }) => {
-              if (groupId === nowSession.value.thirdID) {
-                console.error("Failed to update group members:", error);
-              }
-            }
-          );
-          if (moredrawerObj.value.groupUserId === userInfo.id) {
-            moredrawerObj.value.isGroupMaster = true;
-          } else {
-            moredrawerObj.value.isGroupMaster = false;
-          }
-        } else {
-          groupDetails.value = true;
-        }
-      })
-      .catch((err) => {
+    
+    try{
+      let groupInfoCentent = null
+      if(!gorupInfoResponse.value){
+        const res = await apiController.request("getGroupInfo", reData)
+        gorupInfoResponse.value = res
+        groupInfoWithUserList.value = res.content.groupInfo
+        groupInfoCentent = groupInfoWithUserList.value
+      }
+      if(gorupInfoResponse.value?.resultCode == 200){
+        groupInfoCentent = JSON.parse(JSON.stringify(groupInfoWithUserList.value))
+         //如果在当前群主内
         showMoreLoading.value = false;
-        console.error(err);
-      });
+        moredrawerObj.value = groupInfoCentent;
+        groupDetails.value = false;
+        api.downloadAvatar(`group-${nowSession.value.thirdID}`,  groupInfoCentent?.groupHeadUrl);
+        setOrUpdateGroupUserAll({
+          groupInfo: groupInfoCentent,
+          thirdID: nowSession.value.thirdID,
+        });
+     
+        if (moredrawerObj.value.groupUserId === userInfo.id) {
+          moredrawerObj.value.isGroupMaster = true;
+        } else {
+          moredrawerObj.value.isGroupMaster = false;
+        }
+      }else{
+        groupDetails.value = true;
+      }
+    }catch(e){
+      showMoreLoading.value = false;
+      console.error(e);
+    }
   } else if (nowSession.value.thirdType === 0) {
     showMoreLoading.value = false; // 显示加载中
-    // moredrawerObj.value.isTopChat = nowSession.value.isTop == 1 ? true : false;
-    // moredrawerObj.value.disturbSetting =
-    //   nowSession.value.disturbSetting == 1 ? true : false;
     groupDetails.value = false;
   }
   eventBus.callB = true;
@@ -909,21 +868,29 @@ const getGroupLogFromLocal = async () => {
   }
 };
 const groupInfoWithUserList = ref({})
+const gorupInfoResponse = ref(null)
 const apiController = new UseAsyncDataController();
 // 
 const getGroupInfoWithUserList = async () => {
+  if(nowSession.value.thirdType !== 1){
+    return
+  }
   try{
+    gorupInfoResponse.value = null
     chatStore.setCurrentGroupUserList([])
     const userInfo = await getUserInfo();
     // 切换会话，上一个请求取消
-    const { content } = await apiController.request("getGroupInfo", {
+    const res = await apiController.request("getGroupInfo", {
       groupId: nowSession.value.thirdID,
       userId: userInfo.id,
     });
-    groupInfoWithUserList.value = content.groupInfo
-    const userList = content.groupInfo.userList
+    gorupInfoResponse.value = res
+    groupInfoWithUserList.value = res.content.groupInfo
+    const userList = res.content.groupInfo.userList
     chatStore.setCurrentGroupUserList(userList)
   }catch(e){
+    groupInfoWithUserList.value = null
+    gorupInfoResponse.value = null
     if(e.code !== 'ERR_CANCELED'){
       console.log("getGroupInfoWithUserList error",e)
     }
@@ -931,11 +898,12 @@ const getGroupInfoWithUserList = async () => {
 }
 watch(
   () => nowSession.value.thirdID,
-  (newVal) => {
+  () => {
     getGroupLogFromLocal();
     apiController.abortAll()
     if(nowSession.value.thirdType === 1){
-      getGroupInfoWithUserList()
+      groupInfoWithUserList.value = null
+      gorupInfoResponse.value = null
     }
   },
   {

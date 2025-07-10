@@ -26,7 +26,7 @@ const props = defineProps({
     required: true,
   },
   groupInfoWithUserList: {
-    type: Object,
+    type: [Object, null],
     required: true,
   }
 });
