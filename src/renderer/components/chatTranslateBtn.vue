@@ -29,8 +29,8 @@ const handleTranslate = async () => {
 .chat-translate-btn {
   display: inline-flex;
   align-items: center;
-  color: #fff;
-  border-radius: 6px;
+  color: #3e3e3e;
+  border-radius: 7px;
   text-align: center;
   cursor: pointer;
   font-size: calc(var(--global-font-size) * 0.8125);
@@ -41,7 +41,7 @@ const handleTranslate = async () => {
     margin-right: 4px;
   }
   font-size: calc(var(--global-font-size) * 0.8125);
-  background-color: #5388F4;
+  background-color: #E5E5E5;
   padding: 7px 15px;
 }
 </style>
