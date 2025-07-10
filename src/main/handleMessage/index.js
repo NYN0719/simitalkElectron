@@ -368,6 +368,18 @@ async function getAllUnreadMessages(message){
       const group = message.unreadGroupList[i];
       
       try{
+        // 过滤撤回消息
+        let revokeMsg = [];
+        group.chartList.forEach(item => {
+          if (item.messageType == MESSAGETYPE.REVOKE) {
+            revokeMsg.push(item);
+          }
+        });
+        // 过滤掉被撤回的消息
+        group.chartList = group.chartList.filter(item => {
+          return !revokeMsg.some(item2 => item2.messageBody.withdrawMessageId === item.messageBody.clientMessageId)
+        });
+
         await createGroupChatTable(group.groupId);
         
         const promises = group.chartList.map(item => {
@@ -417,6 +429,18 @@ async function getAllUnreadMessages(message){
       const friend = message.unreadFriendList[i];
       
       try{
+        // 过滤撤回消息
+        let revokeMsg = [];
+        friend.chartList.forEach(item => {
+          if (item.messageType == MESSAGETYPE.REVOKE) {
+            revokeMsg.push(item);
+          }
+        });
+        // 过滤掉被撤回的消息
+        friend.chartList = friend.chartList.filter(item => {
+          return !revokeMsg.some(item2 => item2.messageBody.withdrawMessageId === item.messageBody.clientMessageId)
+        });
+
         await createChatTable(friend.friendUserId);
         
         const promises = friend.chartList.map(item => {

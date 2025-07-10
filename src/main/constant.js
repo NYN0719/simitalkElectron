@@ -103,6 +103,7 @@ const MESSAGETYPE = {
    * 群公告显示在聊天页面中
    */
   GROUPANNOUNCEMENTONTHECHAT:102,
+  
 }
 
 const OBJECTTYPE = {
@@ -170,6 +171,10 @@ const OBJECTTYPE = {
    * 用户修改的单条或多条 置顶、消息免打扰设置
    */
   SESSION_SETTING_SINGLE:602,
+  /**
+   * 已读回执
+   */
+  STATUS_READ: 101,
 }
 const API_IP_LIST = import.meta.env.VITE_APP_TYPE === 'global' ? [
   "https://api.simitalk.top",

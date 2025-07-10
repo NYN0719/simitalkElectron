@@ -22,6 +22,7 @@ import { useAsyncData } from "./http/index";
 import FileDownloader from '../main/file/fileDown'
 import {getGroupUserByGroupIdAndUserIdFromTable} from "./SQLite/groupUserManager";
 import { getI18nMainPath } from "./utils/i18n";
+import { sendMsg } from "./socket";
 
 // 计算一个文字等于两个字符
 const calculateEffectiveLength = (str) => {
@@ -182,6 +183,14 @@ export const getChat = async (
     const data = await getChatFromTable(args); //获取当前会话数据
     const nowSession = await getSessionByThirIdFromTable(friendID);
     const { userInfo } = getState();
+    if(latest){
+      setMsgReadStatusToServer({
+        msg:data[data.length-1],
+        relationType:0,
+        thirdID:friendID,
+        userId: userInfo.id
+      })
+    }
     const friendList = store.get(`fiendList`);
     if (netChange) {
       for (let i = 0; i < data.length; i++) {
@@ -359,6 +368,15 @@ export const getGroupChat = async (
   // console.log('数据拿到',Date.now())
   // 查询用户信息开始
   const { userInfo } = getState();
+
+  if(latest){
+    setMsgReadStatusToServer({
+      msg:groupInfo[groupInfo.length-1],
+      relationType:1,
+      thirdID:groupID,
+      userId: userInfo.id
+    })
+  }
   const friendList = store.get(`fiendList`);
   getGroupUserByGroupIdFromTable(groupID).then(async (groupUserList)=>{
     if (groupUserList.length == 0) {
@@ -512,4 +530,14 @@ const generateNewChatMsgData = async (item) => {
       }
   }
   return item
+}
+
+function setMsgReadStatusToServer({msg,relationType,thirdID,userId}){
+  sendMsg({
+    objectType: "101",
+    relationType: relationType,
+    thirdId: thirdID,
+    msgTime: msg.msgTime,
+    userId: userId
+  })
 }
