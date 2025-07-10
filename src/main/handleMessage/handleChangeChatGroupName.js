@@ -6,7 +6,7 @@ import { notifyRenderer } from '../ipcMain/ipcMainEvents'
 import { getState } from '../ele-store'
 export default async function handleChangeChatGroupName(msgItem) {
     const global = await getState()
-    const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
+    const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
     let msgContent = msgItem.messageBody.message;
 
     let msgData = {

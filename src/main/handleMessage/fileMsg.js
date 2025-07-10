@@ -6,7 +6,7 @@ import { pushDataChat } from '../ipcMain/ipcMainChat'
 
 async function handleFileMessage(msgItem, isHistory) {
 	const global = await getState()
-	const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
+	const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
 	if (msgItem.chartType === 0) {
 		//chartType=0 私聊
 		const msgData = {

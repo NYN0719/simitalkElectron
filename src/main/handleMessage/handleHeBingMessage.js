@@ -15,9 +15,7 @@ async function handleHeBingMessage(msgItem, isHistory) {
   }
 
   const global = await getState();
-  const senderID = Number(
-    msgItem.userId || msgItem.sendUserId || msgItem.friendUserId
-  );
+  const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
   let messageList = JSON.parse(msgItem.messageBody.messageContent);
   if (messageList.length > 0) {
     // 使用 Promise.all 等待所有下载完成

@@ -6,7 +6,7 @@ import { pushDataChat } from '../ipcMain/ipcMainChat'
 
 async function handArticleMessage(msgItem, isHistory) {
 	const global = await getState()
-	const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
+	const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
 	typeof msgItem.messageBody.messageContent === 'object' ? msgItem.messageBody.messageContent = JSON.stringify(msgItem.messageBody.messageContent) : null
 	if (msgItem.chartType === 0) {
 		//chartType=0 私聊

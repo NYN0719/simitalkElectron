@@ -12,7 +12,7 @@ async function handleQuoteMessage(msgItem,isHistory) {
   // console.log('quoteMessage msgItem', JSON.stringify(msgItem))
 
   const global = await getState()
-  const senderID = Number(msgItem.userId || msgItem.sendUserId || msgItem.friendUserId);
+  const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
   const text = aesDecrypt(msgItem.messageBody.clientMessageId, msgItem.messageBody.clientMessageContent[0])
   let msgData = {
     clientMsgID: msgItem.messageBody.clientMessageId,
