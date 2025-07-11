@@ -263,12 +263,13 @@ const showMore = async () => {
       let groupInfoCentent = null
       if(!gorupInfoResponse.value){
         const res = await apiController.request("simpleGroupInfo", reData)
-        const currentGroupUserList = await ipcRenderer.invoke('getGroupAllUsersByGroupId', chatStore.nowSession.thirdID)
         gorupInfoResponse.value = res
         groupInfoWithUserList.value = res.content.groupInfo
-        groupInfoWithUserList.value.userList = currentGroupUserList
-       
       }
+      // 获取群成员列表,每次从表查
+      const currentGroupUserList = await ipcRenderer.invoke('getGroupAllUsersByGroupId', chatStore.nowSession.thirdID)
+      groupInfoWithUserList.value.userList = currentGroupUserList
+
       if(gorupInfoResponse.value?.resultCode == 200){
         groupInfoCentent = JSON.parse(JSON.stringify(groupInfoWithUserList.value))
          //如果在当前群主内
