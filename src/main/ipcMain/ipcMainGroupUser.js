@@ -11,7 +11,7 @@ import {
     insertOrReplaceGroupUserToTable,
     getGroupUserByGroupIdAndUserIdFromTable,
     getGroupUserByGroupIdFromTable,
-    checkAndAddColumns
+    checkAndAddColumns2Type
 } from '../SQLite/groupUserManager'
 import { myWindow } from '../index'
 import {sendMsg} from "../socket/index"
@@ -44,8 +44,8 @@ ipcMain.on('setOrUpdateGroupUserAll', async (event, { groupInfo, thirdID }) => {
 })
 
 const handleGroupUserAllData = async ({ groupInfo, thirdID }) => {
-    await checkAndAddColumns(['userName','isDeputyGroupMaster','isGroupMaster','createTime']);
-    const saveData = groupInfo.userList.map((ele) => {
+    await checkAndAddColumns2Type([{key:'userName',type:'TEXT'},{key:'isDeputyGroupMaster',type:'INTEGER'},{key:'isGroupMaster',type:'INTEGER'},{key:'orderIndex',type:'INTEGER'}]);
+    const saveData = groupInfo.userList.map((ele,index) => {
         const data = {
             groupId: thirdID,
             userId: ele.userId,
@@ -55,7 +55,7 @@ const handleGroupUserAllData = async ({ groupInfo, thirdID }) => {
             userName: ele.userName,
             isDeputyGroupMaster: ele.isDeputyGroupMaster,
             isGroupMaster: ele.isGroupMaster,
-            createTime:new Date(ele.createTime).getTime(),
+            orderIndex:index,
         }
         return data;
     });

@@ -98,3 +98,15 @@ export async function checkAndAddColumns(checkCols=[]){
       }
     }
 }
+/**
+ * 
+ * @param {*} checkCols {key:string,type:string}
+ */
+export async function checkAndAddColumns2Type(checkCols=[]){
+  const columns = await getTableColumns(groupUserTableName());
+    for(let col of checkCols){
+      if(!columns.includes(col.key)){
+        await insertColumnGroupUserToTable(col.key,col.type);
+      }
+    }
+}

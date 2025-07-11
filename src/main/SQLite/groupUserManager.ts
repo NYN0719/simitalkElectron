@@ -86,7 +86,7 @@ class GroupUserManager {
                 try {
                     const stmt = db.prepare(
                         `INSERT OR REPLACE INTO ${this.tableName} 
-                        (groupId, userId, userHeadUrl, userMarkName, userNick, userGroupNick, userGroupHead, isFriend,userName,isGroupMaster,isDeputyGroupMaster,createTime) 
+                        (groupId, userId, userHeadUrl, userMarkName, userNick, userGroupNick, userGroupHead, isFriend,userName,isGroupMaster,isDeputyGroupMaster,orderIndex) 
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?,?,?,?,?)`
                     );
 
@@ -103,7 +103,7 @@ class GroupUserManager {
                             user.userName || null,
                             user.isGroupMaster || null,
                             user.isDeputyGroupMaster || null,
-                            user.createTime || null,
+                            user.orderIndex || null,
                         ]);
                     }
 
@@ -129,8 +129,7 @@ class GroupUserManager {
 
     async getGroupAllUsersByGroupId(groupId:number): Promise<any[]> {
         return new Promise((resolve, reject) => {
-            // createTime 按照升序排序，isGroupMaster 和 isDeputyGroupMaster 按照升序排序
-            const sql = `SELECT * FROM ${this.tableName} WHERE groupId = ? order by isGroupMaster desc ,isDeputyGroupMaster desc,createTime asc`;
+            const sql = `SELECT * FROM ${this.tableName} WHERE groupId = ? order by orderIndex asc`;
             const params = [groupId];
             const db = getDatabaseConnection();
             db.all(sql, params, (err, rows) => {
@@ -139,7 +138,6 @@ class GroupUserManager {
                     reject(err);
                 } else {
                     // 创建时间排序
-                    // const newRows = rows.sort((a, b) => b.createTime - a.createTime);
                     resolve(rows || []);
                 }
             });
