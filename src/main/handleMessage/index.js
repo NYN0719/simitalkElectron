@@ -411,7 +411,7 @@ async function getAllUnreadMessages(message){
         console.log("处理未读消息错误",e)
       }
 
-      console.log("getAllUnreadMessages 1111",group.groupId,group.unreadCount,group.chartList.length)
+      // console.log("getAllUnreadMessages 1111",group.groupId,group.unreadCount,group.chartList.length)
       group.chartList.sort((a,b)=>{
           return a.msgTime - b.msgTime
         })
