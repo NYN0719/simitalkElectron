@@ -375,10 +375,11 @@ async function getAllUnreadMessages(message){
     for(let i=0;i<message.unreadGroupList.length;i++){
       
       const group = message.unreadGroupList[i];
+      let revokeMsg = [],revokeMsgIds=[];
       
       try{
         // 过滤撤回消息
-        let revokeMsg = [],revokeMsgIds=[];;
+        
         group.chartList.forEach(item => {
           if (item.messageType == MESSAGETYPE.REVOKE) {
             revokeMsg.push(item);
@@ -419,7 +420,7 @@ async function getAllUnreadMessages(message){
           return a.msgTime - b.msgTime
         })
       if(message.sortType ==="all"){
-        setSession(group.chartList[group.chartList.length-1],group.unreadCount)
+        setSession(group.chartList[group.chartList.length-1],group.unreadCount-revokeMsg.length,true)
       }
       if(message.sortType === "all" && group.unreadCount>40 && group.unreadCount > group.chartList.length){
         
@@ -447,10 +448,11 @@ async function getAllUnreadMessages(message){
     for(let i=0;i<message.unreadFriendList.length;i++){
       
       const friend = message.unreadFriendList[i];
+      let revokeMsg = [],revokeMsgIds=[];
       
       try{
         // 过滤撤回消息
-        let revokeMsg = [],revokeMsgIds=[];;
+        
         friend.chartList.forEach(item => {
           if (item.messageType == MESSAGETYPE.REVOKE) {
             revokeMsg.push(item);
@@ -491,7 +493,7 @@ async function getAllUnreadMessages(message){
           return a.msgTime - b.msgTime
         })
       if(message.sortType ==="all"){
-        setSession(friend.chartList[friend.chartList.length-1],friend.unreadCount)
+        setSession(friend.chartList[friend.chartList.length-1],friend.unreadCount-revokeMsg.length,true)
       }
       if(message.sortType === "all" && friend.unreadCount>40 && friend.unreadCount > friend.chartList.length){
         
