@@ -57,10 +57,10 @@ async function setSession(item, length) {
     }else{
       latestMsg = await getLastItemGroupChatFromTable(sessionObj.thirdID);
     }
-    if(sessionObj.thirdID == 2605){
-      console.log('setSession',latestMsg.msgTime,newItem.msgTime,latestMsg.msgTime>newItem.msgTime,length,sessionObj.unreadNum)
-      console.log('1111',JSON.stringify(newItem,null,2))
-    }
+    // if(sessionObj.thirdID == 2605){
+    //   console.log('setSession',latestMsg.msgTime,newItem.msgTime,latestMsg.msgTime>newItem.msgTime,length,sessionObj.unreadNum)
+    //   console.log('1111',JSON.stringify(newItem,null,2))
+    // }
     
     if (length && length>1 && latestMsg && latestMsg.msgTime > (newItem.msgTime || new Date().getTime())) {
       return false
