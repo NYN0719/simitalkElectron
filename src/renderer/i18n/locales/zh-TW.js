@@ -766,6 +766,9 @@ export default{
             friday: "星期五",
             saturday: "星期六",
             sunday: "星期日",
+            logoutWarnTips: "您的帳號已在其他設備登錄，如果不是您本人操作請修改密碼！",
+            logoutWarnTitle: "警告",
+            logoutWarnConfirm: "確定",
         },
     }
 }

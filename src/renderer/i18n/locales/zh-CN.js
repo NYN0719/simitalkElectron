@@ -792,6 +792,9 @@ export default {
       friday: "星期五",
       saturday: "星期六",
       sunday: "星期日",
+      logoutWarnTips: "您的账号已在其他设备登录，如果不是您本人操作请修改密码！",
+      logoutWarnTitle: "警告",
+      logoutWarnConfirm: "确定",
     }
   },
 };

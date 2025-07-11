@@ -11,7 +11,8 @@ import {getFriendReq, getFriendList} from "@/api/addressBook"
 import './ipcRender/ipcRenderGroupUser'
 import './ipcRender/ipcRenderImg'
 import './ipcRender/ipcRenderChat'
-
+import i18n from '@/i18n/index';
+const $t = i18n.global.t;
 ipcRenderer.on('avatar-downloaded', (evet, name) => {
     const store = useChatStore();
     store.updateAvatarList.add(name);
@@ -72,10 +73,10 @@ ipcRenderer.on("other-device-login", () => {
     if (!hasAlerted) { // 检查是否已经弹出过警告框
         hasAlerted = true; // 设置为 true，表示已经弹出过
         ElMessageBox.alert(
-            "您的账号已在其他设备登录，如果不是您本人操作请修改密码！",
-            "警告",
+            $t('message.other.logoutWarnTips'),
+            $t('message.other.logoutWarnTitle'),
             {
-                confirmButtonText: "确定",
+                confirmButtonText: $t('message.other.logoutWarnConfirm'),
                 type: "warning",
                 callback: () => {
                     logoutFunction();
