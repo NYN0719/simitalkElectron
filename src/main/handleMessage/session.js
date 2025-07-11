@@ -30,13 +30,21 @@ async function setSession(item, length) {
   // 初始化会话图片和名称变量
   let sessionPic = '';
   let sessionName = '';
-  // console.log('1111',newItem.sendUserId,userId,newItem)
+  
   // 如果存在会话对象，更新会话信息
   if (sessionObj) {
-    // 如果是自己发送的消息，不增加未读数
-    // 管理员变化，不累积消息数
-    if (!(newItem.isSelf || userId === (newItem.sendUserId || newItem.userBody?.userId || newItem.userId)) && newItem.messageType !== 9 && newItem.messageType!=MESSAGETYPE.BANADMIN) {
-      sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
+    
+    if (!(newItem.isSelf || userId === (newItem.sendUserId || newItem.userBody?.userId || newItem.userId)) ) {
+      
+      if(addLength === 1 && newItem.messageType !== 9 && newItem.messageType!=MESSAGETYPE.BANADMIN ){
+        // 如果是单条数据且
+        // 如果是自己发送的消息，不增加未读数
+        // 管理员变化，不累积消息数
+        sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
+      }else if(addLength>1){
+        sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
+      }
+      
     }
     // 如果会话中的时间晚于新消息时间，则不更新会话
     // 批量逐条转发后台过来的消息不一定按时间推送
@@ -49,8 +57,9 @@ async function setSession(item, length) {
     }else{
       latestMsg = await getLastItemGroupChatFromTable(sessionObj.thirdID);
     }
-    // if(sessionObj.thirdID == 686){
+    // if(sessionObj.thirdID == 2605){
     //   console.log('setSession',latestMsg.msgTime,newItem.msgTime,latestMsg.msgTime>newItem.msgTime,length,sessionObj.unreadNum)
+    //   console.log('1111',JSON.stringify(newItem,null,2))
     // }
     
     if (length && length>1 && latestMsg && latestMsg.msgTime > (newItem.msgTime || new Date().getTime())) {

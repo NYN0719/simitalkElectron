@@ -293,8 +293,9 @@ async function identifyMessageType(item, isHistory) {
       await handleGroupAnnouncementMessage(item, isHistory)
       break
     case MESSAGETYPE.ADDGROUP:
-      // callback(item, isHistory)
+      
       await handleAddGroup(item,isHistory);
+      callback(item, isHistory)
       break
     case MESSAGETYPE.CARD:
       //名片
@@ -327,6 +328,7 @@ async function identifyMessageType(item, isHistory) {
     case MESSAGETYPE.INFORMEXITGROUP:
       // handleTelMessage(item, isHistory)
       await handleExitGroup(item);
+      callback(item);
       break
     // 合并消息
     case 30:
@@ -341,6 +343,7 @@ async function identifyMessageType(item, isHistory) {
     case MESSAGETYPE.BANADMIN:
       // 修改管理员
       await handleGroupManagerChange(item)
+      callback(item);
       break; 
     default:
       callback(item, isHistory)
@@ -375,7 +378,7 @@ async function getAllUnreadMessages(message){
       
       try{
         // 过滤撤回消息
-        let revokeMsg = [];
+        let revokeMsg = [],revokeMsgIds=[];;
         group.chartList.forEach(item => {
           if (item.messageType == MESSAGETYPE.REVOKE) {
             revokeMsg.push(item);
@@ -383,6 +386,7 @@ async function getAllUnreadMessages(message){
         });
         // 过滤掉被撤回的消息
         group.chartList = group.chartList.filter(item => {
+          revokeMsgIds.push(item.messageBody.messageId);
           return !revokeMsg.some(item2 => item2.messageBody.withdrawMessageId === item.messageBody.clientMessageId)
         });
 
@@ -393,14 +397,24 @@ async function getAllUnreadMessages(message){
           item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
           return identifyMessageType(item, true)
         })
-        await Promise.all(promises).catch(e=>{
+        const promises2 = revokeMsgIds.map(item => {
+          return new Promise(resolve => {
+            sendMsg({
+              objectType: 3,
+              chartType: 0,
+              messageId: item,
+            })
+            resolve();
+          })
+        })
+        await Promise.all([...promises,...promises2]).catch(e=>{
           console.log("save data error");
         });
       }catch(e){
         console.log("处理未读消息错误",e)
       }
 
-      console.log("getAllUnreadMessages 1111",group.groupId,group.unreadCount,group.chartList.length)
+      // console.log("getAllUnreadMessages 1111",group.groupId,group.unreadCount,group.chartList.length)
       group.chartList.sort((a,b)=>{
           return a.msgTime - b.msgTime
         })
@@ -436,7 +450,7 @@ async function getAllUnreadMessages(message){
       
       try{
         // 过滤撤回消息
-        let revokeMsg = [];
+        let revokeMsg = [],revokeMsgIds=[];;
         friend.chartList.forEach(item => {
           if (item.messageType == MESSAGETYPE.REVOKE) {
             revokeMsg.push(item);
@@ -444,6 +458,7 @@ async function getAllUnreadMessages(message){
         });
         // 过滤掉被撤回的消息
         friend.chartList = friend.chartList.filter(item => {
+          revokeMsgIds.push(item.messageBody.messageId);
           return !revokeMsg.some(item2 => item2.messageBody.withdrawMessageId === item.messageBody.clientMessageId)
         });
 
@@ -454,7 +469,17 @@ async function getAllUnreadMessages(message){
           item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
           return identifyMessageType(item, true)
         })
-        await Promise.all(promises).catch(e=>{
+        const promises2 = revokeMsgIds.map(item => {
+          return new Promise(resolve => {
+            sendMsg({
+              objectType: 3,
+              chartType: 0,
+              messageId: item,
+            })
+            resolve();
+          })
+        })
+        await Promise.all([...promises,...promises2]).catch(e=>{
           console.log("save data error");
         });
       }catch(e){

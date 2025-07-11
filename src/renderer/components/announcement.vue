@@ -32,7 +32,11 @@ const props = defineProps({
 });
 const groupNoticeId = ref(null);
 const addAnnouncement = ref(false);
-const emit = defineEmits(["update:modelValue", "getannuncementList"]);
+const emit = defineEmits([
+  "update:modelValue",
+  "getannuncementList",
+  "update:announcementShow"
+]);
 const cancle = async () => {
   emit("update:announcementShow", false);
 };
