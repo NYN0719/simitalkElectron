@@ -1044,7 +1044,7 @@ watch(()=>quoteObj.value,(newVal,oldVal)=>{
   updateDraft();
 })
 const updateDraft = function(){
-  if(!editor.value){
+  if(!editor.value || editor.value.innerHTML.trim()==="<br>"){
     chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
     return;
   }
