@@ -255,7 +255,13 @@ export async function handleExitGroup(msg){
   }
   await chatManager.insertChatData(data);
   await pushDataChat({ thirdID: msg.groupId, thirdType: msg.chartType, msgData:data })
-  GroupUserManager.deleteUserByGroupIdAndUserIds(msg.groupId, msg.messageBody.outGroupMessage.userIDs)
+  let userIDs = []
+  if(Array.isArray(msg.messageBody.outGroupMessage.userIDs)){
+    userIDs = msg.messageBody.outGroupMessage.userIDs
+  }else if(typeof msg.messageBody.outGroupMessage.userIDs === "string"){
+    userIDs = msg.messageBody.outGroupMessage.userIDs.split(",")
+  }
+  GroupUserManager.deleteUserByGroupIdAndUserIds(msg.groupId, userIDs)
 }
 
 /**
