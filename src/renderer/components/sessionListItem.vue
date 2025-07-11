@@ -33,7 +33,7 @@
           <span v-if="item.disturbSetting && item.unreadNum>0">[{{item.unreadNum}}{{ getI18nPath('unreadNum') }}]</span> 
           
           <template v-if="nowSession.thirdID !== item.thirdID && item.draft && !sessionCallIds.has(item.thirdID)">
-            {{ item.draft.content.replace(/<img[^>]*>/gi, `[${getI18nPath('image')}]`) }}
+            {{ item.draft.content.replace(/<img[^>]*>/gi, `[${getI18nPath('image')}]`).replaceAll('<br>','') }}
           </template>
           <template v-else>
             {{ translateSessionContent(props.allUtilsTransData,item) }}

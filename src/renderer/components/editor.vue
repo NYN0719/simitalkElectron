@@ -30,6 +30,7 @@ import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat"
 import CommonAvatarImage from "./commonAvatarImage.vue";
 import { MESSAGE_MAX_LENGTH } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
+import { createMessage } from "@/common/plugins/globalMessage";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { saveImageByBase64, screenshots } = window.api;
 const { ipcRenderer } = window.electron;
@@ -37,6 +38,7 @@ const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
 const chatStore = useChatStore();
 const { sendQuoteMessage, quoteObj } = useQuote();
+
 // 文件hook
 const {
   sendFileVisible,
@@ -870,6 +872,7 @@ const handleInput = (event) => {
   }
 };
 const selectPerson = (item) => {
+  if(item.notActive == 1) return createMessage(getI18nPath('notActive'))
   isDeleting = false; // 设置标志位为 true
   const newCallItem = {
     userNick: item.userNick,
@@ -1044,7 +1047,7 @@ watch(()=>quoteObj.value,(newVal,oldVal)=>{
   updateDraft();
 })
 const updateDraft = function(){
-  if(!editor.value){
+  if(!editor.value || editor.value.innerHTML.trim()==="<br>"){
     chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
     return;
   }
@@ -1340,6 +1343,8 @@ const getDraft = function(){
         >
           <div class="headerImg"><img :src="item.userHeadUrl" alt="" /></div>
           <div class="userName">{{ item.userMarkName || item.userNick }}</div>
+          <!-- 未注册 -->
+          <div class="unregistered" v-if="item.notActive == 1">{{ getI18nPath('notActive') }}</div>
         </div>
       </div>
     </el-dialog>
@@ -1349,6 +1354,9 @@ const getDraft = function(){
   </div>
 </template>
 <style scoped lang="less">
+.unregistered{
+  margin-left: auto;
+}
 .constMenu {
   position: absolute;
   background: #fff;

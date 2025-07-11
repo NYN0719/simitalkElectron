@@ -203,7 +203,11 @@ export default {
                 this.appType = 5;
             }
         }
-        return { win: "pc1KPjmh951", linux: "pcrIjvC5805", macIntel: "pcUXtmMh356", macArm: "pcrPGB1z531" }[system] as string;
+        let key = { win: "pc1KPjmh951", linux: "pcrIjvC5805", macIntel: "pcUXtmMh356", macArm: "pcrPGB1z531" }[system] as string;
+        if(import.meta.env.VITE_ENVIRMENT_NAME === "development"){
+            return key.replace("pc","ts");
+        }
+        return key;
     },
     toBase64(text) {
         const bytes = new TextEncoder().encode(text);
