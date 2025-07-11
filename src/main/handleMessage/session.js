@@ -15,7 +15,7 @@ import {getLastItemChatFromTable} from "../SQLite/chatSQLiteManager";
  * @param {Object} item 包含会话相关数据的对象
  * @returns {Boolean} 如果更新了会话信息返回false，否则无返回值（async 函数总是返回 Promise）
  */
-async function setSession(item, length) {
+async function setSession(item, length,forceAdd) {
 
   const addLength = length || 1
   let isAddUnreadNum = true;
@@ -41,7 +41,7 @@ async function setSession(item, length) {
         // 如果是自己发送的消息，不增加未读数
         // 管理员变化，不累积消息数
         sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
-      }else if(addLength>1){
+      }else if(addLength>1 || forceAdd){
         sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
       }
       
@@ -69,7 +69,7 @@ async function setSession(item, length) {
     sessionObj.sessionContent = await getSessionContent(newItem, sessionObj)
     if (newItem.messageType === 15) {
       sessionObj.sessionName = newItem.messageBody.groupName
-    }else if(newItem.messageType === 9&&sessionObj.unreadNum > 0){
+    }else if(newItem.messageType === 9&&sessionObj.unreadNum > 0 && !forceAdd){
       // 撤回消息，未读数减一
       sessionObj.unreadNum--
     }

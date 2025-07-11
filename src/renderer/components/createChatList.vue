@@ -442,12 +442,11 @@ const sendMsg = async (obj) => {
         </div>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="cancle" :loading="loading">{{ getI18nPath('cancel') }}</el-button>
+        <el-button @click="cancle" :disabled="loading">{{ getI18nPath('cancel') }}</el-button>
         <el-button
           type="primary"
           @click="submit"
-          :loading="loading"
-          :disabled="selectList.length == 0"
+          :disabled="selectList.length == 0 || loading"
           >{{ getI18nPath('confirm') }}</el-button
         >
       </span>
@@ -549,6 +548,7 @@ const sendMsg = async (obj) => {
   align-items: center !important;
   width: 100% !important;
 }
+
 </style>
 <style>
 .friendBox .el-dialog {
@@ -561,5 +561,8 @@ const sendMsg = async (obj) => {
 
 .header-box .el-image {
   border-radius: 20px;
+}
+.friendBox .el-loading-mask {
+  background-color: #f7f7f7 !important;
 }
 </style>
