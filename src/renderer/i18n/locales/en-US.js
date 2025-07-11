@@ -426,6 +426,7 @@ export default {
           search: "Search",
           allUser: "Everyone",
           messageTooLong:'Message too long, please re-enter!',
+          notActive:'Unregistered',
         },
         editProfile: {
           //  Personal profile
@@ -475,7 +476,7 @@ export default {
         },
         friendList: {
           //Friend list
-          haveGroupList: "Groups I own",
+          haveGroupList: "Groups I leader",
           mangeGroupList: "Groups I manage",
           joinGroupList: "Groups I joined",
           groupNameTips: "Total cannot exceed 20 characters",

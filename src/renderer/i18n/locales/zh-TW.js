@@ -406,6 +406,7 @@ export default{
                     search:'搜索',
                     allUser:'所有人',
                     messageTooLong:'消息過長，請重新輸入！',
+                    notActive:'未注册'
                 },
                 editProfile:{               //  個人資料
                     editProfileTittle:'個人資料',
@@ -451,7 +452,7 @@ export default{
                     forwardSuccess:'轉發成功',
                 },
                 friendList:{                      //好友列表
-                    haveGroupList:'我擁有的群組',
+                    haveGroupList:'我為群主的群',
                     mangeGroupList:'我管理的群組',
                     joinGroupList:'我加入的群組',
                     groupNameTips:'總計不能超過20個字元',

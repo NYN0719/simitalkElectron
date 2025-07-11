@@ -422,6 +422,7 @@ export default {
           search: "搜索",
           allUser: "所有人",
           messageTooLong:'消息过长，请重新输入！',
+          notActive:'未注册'
         },
         editProfile: {
           //  个人资料
@@ -471,8 +472,8 @@ export default {
         },
         friendList: {
           //好友列表
-          haveGroupList: "我拥有的群",
-          mangeGroupList: "我管理的群",
+          haveGroupList: "我为群主的群",
+          mangeGroupList: "我参与管理的群",
           joinGroupList: "我加入的群",
           groupNameTips: "总计不能超过20个字符",
           copySuccess: "复制成功",
