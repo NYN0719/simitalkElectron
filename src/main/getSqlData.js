@@ -368,8 +368,7 @@ export const getGroupChat = async (
   // console.log('数据拿到',Date.now())
   // 查询用户信息开始
   const { userInfo } = getState();
-
-  if(latest){
+  if(latest&&groupInfo.length>0){
     setMsgReadStatusToServer({
       msg:groupInfo[groupInfo.length-1],
       relationType:1,
