@@ -392,9 +392,15 @@ const filteredList = computed(() => {
       const sb = sessionList.value.find(
         (s) => s.thirdID == b.userId || s.thirdID == b.id
       );
-      if (sa && sb && sa.isTop && sb.isTop)
-        return sb.sessionTime - sa.sessionTime;
-      if (sa && sa.isTop) return -1;
+      
+      if (sa && sb){
+        if(sa.isTop == sb.isTop){
+          return sb.sessionTime - sa.sessionTime;
+        }else{
+          return sb.isTop - sa.isTop;
+        }
+      }
+      
       return 0;
     });
 });
