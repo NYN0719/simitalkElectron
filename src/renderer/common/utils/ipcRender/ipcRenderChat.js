@@ -6,7 +6,8 @@
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender/ipcRenderChat.js
  */
-
+import { getState } from "@/store/index";
+import { getFriendListAndGroupList } from "../init";
 //聊天室相关 ipc
 
 const { ipcRenderer } = window.electron;
@@ -132,16 +133,26 @@ ipcRenderer.on('clearDataChat', async (event, data) => {
 
 })
 //添加聊天室消息
-ipcRenderer.on('pushDataChat', (event, data) => {
+ipcRenderer.on('pushDataChat', async (event, data) => {
     const chatStore = useChatStore();
-    
     // chatStore.pushDataChat({ ...data, isSelf: true })
     // console.log('pushDataChat', data)
-    if(data.msgData.msgType === MESSAGE_TYPE.EXITGROUP || data.msgData.msgType === MESSAGE_TYPE.ADDGROUP){
+    if(data.msgData.msgType === MESSAGE_TYPE.EXITGROUP ||
+         data.msgData.msgType === MESSAGE_TYPE.ADDGROUP ||
+          data.msgData.msgType === MESSAGE_TYPE.INFORMEXITGROUP){
         chatStore.setCheckSessionStatusId(data.thirdID);
         setTimeout(()=>{
             chatStore.setCheckSessionStatusId(null);
         },100)
+        // 退群 添加群 主动退群，更新群信息
+        if(chatStore.nowSession.thirdID == data.thirdID){
+            await getFriendListAndGroupList();
+            const groupList = await getState("groupList") ||[];
+            const nowGroup = groupList
+              .flatMap((group) => group.data)
+              .find((item) => item.id === data.thirdID);
+            chatStore.setNowGroup(nowGroup);
+        }
     }
     // 自己发的消息，或者新消息从服务端获取的，都刷新会话列表,获取最新的消息,新消息从服务端获取的不滚动到底部,自己发的滚动到底部
     if(data.isSelf) {
