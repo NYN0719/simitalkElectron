@@ -293,8 +293,9 @@ async function identifyMessageType(item, isHistory) {
       await handleGroupAnnouncementMessage(item, isHistory)
       break
     case MESSAGETYPE.ADDGROUP:
-      // callback(item, isHistory)
+      
       await handleAddGroup(item,isHistory);
+      callback(item, isHistory)
       break
     case MESSAGETYPE.CARD:
       //名片
@@ -327,6 +328,7 @@ async function identifyMessageType(item, isHistory) {
     case MESSAGETYPE.INFORMEXITGROUP:
       // handleTelMessage(item, isHistory)
       await handleExitGroup(item);
+      callback(item);
       break
     // 合并消息
     case 30:
@@ -341,6 +343,7 @@ async function identifyMessageType(item, isHistory) {
     case MESSAGETYPE.BANADMIN:
       // 修改管理员
       await handleGroupManagerChange(item)
+      callback(item);
       break; 
     default:
       callback(item, isHistory)
