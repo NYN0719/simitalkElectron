@@ -592,7 +592,7 @@ onBeforeUnmount(() => {
     z-index: 2;
     align-items: normal;
     cursor: pointer;
-    position: relative;
+    
     img {
       width: 100%;
       height: 100%;
