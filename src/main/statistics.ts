@@ -3,17 +3,16 @@
  * http://168.138.170.245:8090/pages/viewpage.action?pageId=14976529
  * http://168.138.170.245:8090/pages/viewpage.action?pageId=14976612
  */
-import si from "systeminformation";
-import path from "path";
-import fs from "fs";
-import crypto from "crypto";
+const si = require("systeminformation");
+const path = require("path");
+const fs = require("fs");
+const crypto = require("crypto");
 import { app } from "electron";
 import axios from "axios";
-import moment from "moment";
-import { execSync } from "child_process";
-
 import { store } from "./ele-store";
-import Traceroute from "./utils/traceRoute.js";
+import moment from "moment";
+const Traceroute = require("nodejs-traceroute");
+const { execSync } = require("child_process");
 
 const mock = [
     { userName: "9179rhzjj", userAccount: "18750869179", userNick: "悟空" },
@@ -272,35 +271,37 @@ export default {
             console.log("Traceroute command not found, skipping.");
             return;
         }
-
         const ipList: string[] = [];
         try {
             const tracer = new Traceroute();
 
             tracer
+                .on("pid", (pid) => {
+                    // console.log(`pid: ${pid}`);
+                })
+                .on("destination", (destination) => {
+                    // console.log(`destination: ${destination}`);
+                })
                 .on("hop", (hop) => {
-                    const ip = Object.keys(hop)[0];
-                    if (ip) {
-                        ipList.push(ip);
+                    // console.log(`hop: ${JSON.stringify(hop)}`);
+                    if (hop.ip !== "*" && !hop.ip.includes("Request timed out")) {
+                        ipList.push(hop.ip);
                     }
                 })
-                .on("done", (hops) => {
+                .on("close", (code) => {
+                    // console.log(`close: code ${code}`);
                     if (ipList.length > 0) {
+                        // this.push({eventName:"traceRoute",value:ipList.toString()})
                         this.ipList = ipList;
-                        console.log("Traceroute completed. IPs found:", ipList.toString());
                     }
-                })
-                .on("error", (error) => {
-                    console.error("Traceroute error:", error);
                 });
-
-            const host = import.meta.env.VITE_API_URL.replace(/https?:\/\//, "").split(':')[0];
-            tracer.trace(host);
+            // console.log(import.meta.env.VITE_API_URL.replace("http://","").replace("https://","").replace(":8199",""))
+            tracer.trace(import.meta.env.VITE_API_URL.replace("http://", "").replace("https://", "").replace(":8199", ""));
+            // tracer.trace("imsk.simitalk.com" );
         } catch (ex) {
-            console.error("Failed to execute traceroute:", ex);
+            console.log(ex);
         }
     },
-
     checkTraceroute(): boolean {
         const command = process.platform === "win32" ? "tracert" : "traceroute";
         try {
@@ -312,5 +313,5 @@ export default {
             console.log(`'${command}' is not installed or not in PATH.`);
             return false;
         }
-    },
+    }
 };
