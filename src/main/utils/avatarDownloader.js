@@ -28,15 +28,20 @@ export default class AvatarDownloader {
         if (this.isDownloading) return;
         this.isDownloading = true;
         for (let [key, value] of this.downloadList.entries()) {
-            const response = await axios.get(value, {
-                responseType: 'arraybuffer' // 获取二进制数据
-            }).catch(e=>{
+            try{
+                const response = await axios.get(value, {
+                    responseType: 'arraybuffer' // 获取二进制数据
+                })
+                const savePath = path.join(this.path, key);
+                fs.writeFileSync(`${savePath}.jpg`, Buffer.from(response.data));
+                this.downloadList.delete(key);
+                this.complete(key);
+            }catch (e){
                 console.error(e);
-            });
-            const savePath = path.join(this.path, key);
-            fs.writeFileSync(`${savePath}.jpg`, Buffer.from(response.data));
-            this.downloadList.delete(key);
-            this.complete(key);
+                this.isDownloading = false;
+                this.downloadList.delete(key);
+            }
+            
         }
         this.isDownloading = false;
     }
