@@ -261,21 +261,16 @@ const showMore = async () => {
     
     try{
       let groupInfoCentent = null
-      if(!gorupInfoResponse.value){
-        const res = await apiController.request("simpleGroupInfo", reData)
-        gorupInfoResponse.value = res
-        groupInfoWithUserList.value = res.content.groupInfo
-      }
-      // 获取群成员列表,每次从表查
-      const currentGroupUserList = await ipcRenderer.invoke('getGroupAllUsersByGroupId', chatStore.nowSession.thirdID)
-      groupInfoWithUserList.value.userList = currentGroupUserList
-
-      if(gorupInfoResponse.value?.resultCode == 200){
+      const res = await apiController.request("simpleGroupInfo", reData)
+      if(res.resultCode == 200){
+          // 获取群成员列表,每次从表查
+        const currentGroupUserList = await ipcRenderer.invoke('getGroupAllUsersByGroupId', chatStore.nowSession.thirdID)
+        groupInfoWithUserList.value = res.content?.groupInfo??{}
+        groupInfoWithUserList.value.userList = currentGroupUserList
         groupInfoCentent = JSON.parse(JSON.stringify(groupInfoWithUserList.value))
          //如果在当前群主内
         moredrawerObj.value = groupInfoCentent;
         groupDetails.value = false;
-        await nextTick()
         showMoreLoading.value = false;
         api.downloadAvatar(`group-${nowSession.value.thirdID}`,  groupInfoCentent?.groupHeadUrl);
         setOrUpdateGroupUserAll({
@@ -855,28 +850,26 @@ const getGroupLogFromLocal = async () => {
   }
 };
 const groupInfoWithUserList = ref({})
-const gorupInfoResponse = ref(null)
 const apiController = new UseAsyncDataController();
 const getGroupInfoWithUserList = async () => {
   if(nowSession.value.thirdType !== 1){
     return
   }
   try{
-    gorupInfoResponse.value = null
     const userInfo = await getUserInfo();
     const res = await apiController.request("getGroupInfo", {
       groupId: nowSession.value.thirdID,
       userId: userInfo.id,
     });
-    gorupInfoResponse.value = res
-    groupInfoWithUserList.value = res.content.groupInfo
-    replaceGroupUsers({
-      groupInfo: res.content.groupInfo,
-      thirdID: nowSession.value.thirdID,
-    });
+    if(res.resultCode == 200){
+      groupInfoWithUserList.value = res.content.groupInfo
+      replaceGroupUsers({
+        groupInfo: res.content.groupInfo,
+        thirdID: nowSession.value.thirdID,
+      });
+    }
   }catch(e){
     groupInfoWithUserList.value = null
-    gorupInfoResponse.value = null
     if(e.code !== 'ERR_CANCELED'){
       console.log("getGroupInfoWithUserList error",e)
     }
@@ -895,7 +888,6 @@ watch(nowSession, (newVal, oldVal) => {
 watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
   if(newVal){
     groupInfoWithUserList.value = null
-    gorupInfoResponse.value = null
     apiController.abortAll()
     moredrawer.value = false;
     chatStore.setForwardMsgList([]);

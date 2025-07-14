@@ -429,7 +429,7 @@ const handlePaste = (event) => {
         img.src = event.target.result;
         img.setAttribute(
           "style",
-          "max-width: 10%; height: auto; display: block; margin: 4px 0;"
+          "max-width: 30%; height: auto; display: block; margin: 4px 0;"
         );
         insertNodeAtCaret(img);
         scrollToBottom();
