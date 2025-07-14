@@ -490,6 +490,12 @@ if (!gotTheLock) {
 
     myWindow = createWindow();
     createTray();
+    ipcMain.on("move-window", (event, { deltaX, deltaY }) => {
+      if (myWindow) {
+        const [currentX, currentY] = myWindow.getPosition();
+        myWindow.setPosition(currentX + deltaX, currentY + deltaY);
+      }
+    });
     console.log("开始执行API和Socket检查");
     checkApi();
     checkSocket();
