@@ -594,6 +594,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
     await getChaList({ thirdID, isFirst: !locateMsgId, locateMsgId });
     setLastSelectedThirdID(thirdID);
     locateClientMsgId.value = locateMsgId;
+    setTimeout(() => {
+      document.querySelector(`[data-session-id="${thirdID}"]`).scrollIntoView({behavior:"smooth",block:"center"});
+    }, 100);
   }
 
   function setMultiSelect(val) {
