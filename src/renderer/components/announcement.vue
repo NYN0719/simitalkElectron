@@ -62,7 +62,7 @@ const getList = async () => {
     });
   } else {
     addAnnouncement.value = true;
-    textarea.value = props.noticeMsg.obj.groupNotice.replace(/\\n/g, "\n");
+    textarea.value = props.noticeMsg.obj.groupNotice.replaceAll("\\\\n", "\n").replaceAll("\\n","\n");
   }
   announcementTitle.value = +getI18nPath('userAnnouncement');
 };
