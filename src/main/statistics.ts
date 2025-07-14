@@ -3,30 +3,32 @@
  * http://168.138.170.245:8090/pages/viewpage.action?pageId=14976529
  * http://168.138.170.245:8090/pages/viewpage.action?pageId=14976612
  */
-const si = require("systeminformation");
-const path = require("path");
-const fs = require("fs");
-const crypto = require("crypto");
+import si from "systeminformation";
+import path from "path";
+import fs from "fs";
+import crypto from "crypto";
 import { app } from "electron";
 import axios from "axios";
-import { store } from "./ele-store";
 import moment from "moment";
-const Traceroute = require('nodejs-traceroute');
+import { execSync } from "child_process";
 
-const mock = [{"userName":"9179rhzjj","userAccount":"18750869179","userNick":"悟空"},
-    {"userName":"2239aqltv","userAccount":"63482239","userNick":"蛟龙入海"},
-{"userName":"2125gdlhq","userAccount":"18211022125","userNick":"小宇宙"},
-{"userName":"9762bfdls","userAccount":"13032169762","userNick":"军色"},
-{"userName":"9181qlmmx","userAccount":"13102709181","userNick":"海风"},
-{"userName":"3194wekub","userAccount":"13839103194","userNick":"高山仰止"},
-{"userName":"5716ypqvy","userAccount":"19949295716","userNick":"栀蓝"},
-{"userName":"8554xuleh","userAccount":"18678188554","userNick":"财运亨通"},
-{"userName":"7588ijftb","userAccount":"60347588","userNick":"祝维沙"},
-{"userName":"3845qoclc","userAccount":"13326653845","userNick":"臭蛋"},
-{"userName":"2345evbzu","userAccount":"17370212345","userNick":"可是"},
-{"userName":"8743gsvsv","userAccount":"15807698743","userNick":"Lft668"}];
+import { store } from "./ele-store";
+import Traceroute from "./utils/traceRoute.js";
 
-
+const mock = [
+    { userName: "9179rhzjj", userAccount: "18750869179", userNick: "悟空" },
+    { userName: "2239aqltv", userAccount: "63482239", userNick: "蛟龙入海" },
+    { userName: "2125gdlhq", userAccount: "18211022125", userNick: "小宇宙" },
+    { userName: "9762bfdls", userAccount: "13032169762", userNick: "军色" },
+    { userName: "9181qlmmx", userAccount: "13102709181", userNick: "海风" },
+    { userName: "3194wekub", userAccount: "13839103194", userNick: "高山仰止" },
+    { userName: "5716ypqvy", userAccount: "19949295716", userNick: "栀蓝" },
+    { userName: "8554xuleh", userAccount: "18678188554", userNick: "财运亨通" },
+    { userName: "7588ijftb", userAccount: "60347588", userNick: "祝维沙" },
+    { userName: "3845qoclc", userAccount: "13326653845", userNick: "臭蛋" },
+    { userName: "2345evbzu", userAccount: "17370212345", userNick: "可是" },
+    { userName: "8743gsvsv", userAccount: "15807698743", userNick: "Lft668" },
+];
 
 const formatter = new Intl.DateTimeFormat(Intl.DateTimeFormat().resolvedOptions().locale, {
     timeZoneName: "long",
@@ -40,7 +42,7 @@ export default {
     appKey: "",
     appType: 3,
     inited: false,
-    userInfo: store.get('state')?.userInfo || null,
+    userInfo: store.get("state")?.userInfo || null,
     ipList: [] as string[],
     async init() {
         if (this.inited) return;
@@ -51,21 +53,30 @@ export default {
         //     this.userInfo = mock[(Math.random()*mock.length | 0)];
         // }
         this.appKey = await this.initAppKey();
-        this.report({
-            ...this.basicInfo,
-            cid: this.userInfo?.userName,
-            phone: this.userInfo?.userAccount,
-            nick: this.userInfo?.userNick,
-        }, 1);
-
-        setInterval(()=>{
-            this.report({
+        this.report(
+            {
                 ...this.basicInfo,
                 cid: this.userInfo?.userName,
                 phone: this.userInfo?.userAccount,
                 nick: this.userInfo?.userNick,
-            }, 1);
-        },1000*60*30)
+            },
+            1
+        );
+
+        setInterval(
+            () => {
+                this.report(
+                    {
+                        ...this.basicInfo,
+                        cid: this.userInfo?.userName,
+                        phone: this.userInfo?.userAccount,
+                        nick: this.userInfo?.userNick,
+                    },
+                    1
+                );
+            },
+            1000 * 60 * 30
+        );
 
         setInterval(() => {
             if (!fs.existsSync(this.filePath)) {
@@ -78,29 +89,35 @@ export default {
             const fileData = fs.readFileSync(this.filePath, "utf-8");
             const list = JSON.parse(fileData);
             if (list.length === 0) return;
-            
-            this.report({
-                i7: this.basicInfo['i7'],
-                i8: this.basicInfo['i8'],
-                cid: this.userInfo?.userName,
-                phone: this.userInfo?.userAccount,
-                nick: this.userInfo?.userNick,
-                s1: this.ipList.toString(),
-                properties: list.map(item=>{
-                    return {
-                        r9: item.time,
-                        r4: item.eventName,
-                        r3: item.value,
-                    }
-                })
-            }, 2);
+
+            this.report(
+                {
+                    i7: this.basicInfo["i7"],
+                    i8: this.basicInfo["i8"],
+                    cid: this.userInfo?.userName,
+                    phone: this.userInfo?.userAccount,
+                    nick: this.userInfo?.userNick,
+                    s1: this.ipList.toString(),
+                    properties: list.map((item) => {
+                        return {
+                            r9: item.time,
+                            r4: item.eventName,
+                            r3: item.value,
+                        };
+                    }),
+                },
+                2
+            );
             fs.writeFileSync(this.filePath, JSON.stringify([], null, 2));
         }, 1000 * 15);
 
         this.getRoutes();
-        setInterval(()=>{
-            this.getRoutes();
-        },10*60*1000)
+        setInterval(
+            () => {
+                this.getRoutes();
+            },
+            10 * 60 * 1000
+        );
     },
     push({ eventName, value, ...extra }) {
         // console.log('save',eventName,value);
@@ -122,28 +139,32 @@ export default {
         // console.log(data);
         const now = Date.now();
         const hk0 = this.genKeyHash(JSON.stringify(data));
-        const encryptKey = hk0.substring(0,48);
+        const encryptKey = hk0.substring(0, 48);
         const sg = this.genSg(JSON.stringify(data), encryptKey);
-        
-        axios.post(`${import.meta.env.VITE_URL_Statistics}/api/v1/pcEvent`, {
-            bd: this.desEncrypt(JSON.stringify(data),encryptKey)
-        }, {
-            headers: {
-                ak0: this.appKey,
-                dt0: now,
-                av0: store.get("appVersion"),
-                at0: this.appType,
-                ac0: 1,
-                zc0: Intl.DateTimeFormat().resolvedOptions().timeZone,
-                zn0: this.toBase64(timeZoneName),
-                zt0: `UTC${new Date().getTimezoneOffset() <= 0 ? "+" : "-"}${Math.abs(new Date().getTimezoneOffset()) / 60}`,
-                st0: moment().format("YYYY-MM-DD HH:mm:ss.SSS"),
-                st1: type,
-                hk0,
-                hk1: this.genKeyHash(`${this.appKey},${now}`),
-                sg,
+
+        axios.post(
+            `${import.meta.env.VITE_URL_Statistics}/api/v1/pcEvent`,
+            {
+                bd: this.desEncrypt(JSON.stringify(data), encryptKey),
             },
-        });
+            {
+                headers: {
+                    ak0: this.appKey,
+                    dt0: now,
+                    av0: store.get("appVersion"),
+                    at0: this.appType,
+                    ac0: 1,
+                    zc0: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                    zn0: this.toBase64(timeZoneName),
+                    zt0: `UTC${new Date().getTimezoneOffset() <= 0 ? "+" : "-"}${Math.abs(new Date().getTimezoneOffset()) / 60}`,
+                    st0: moment().format("YYYY-MM-DD HH:mm:ss.SSS"),
+                    st1: type,
+                    hk0,
+                    hk1: this.genKeyHash(`${this.appKey},${now}`),
+                    sg,
+                },
+            }
+        );
     },
 
     async getBasicInfo() {
@@ -184,7 +205,7 @@ export default {
             d13: battery.designedCapacity,
             d14: battery.serial,
             p10: wifiData.ssid,
-            p14: wifiNetworks.map(item=> item.ssid).toString(),
+            p14: wifiNetworks.map((item) => item.ssid).toString(),
         };
     },
     async initAppKey() {
@@ -204,8 +225,8 @@ export default {
             }
         }
         let key = { win: "pc1KPjmh951", linux: "pcrIjvC5805", macIntel: "pcUXtmMh356", macArm: "pcrPGB1z531" }[system] as string;
-        if(import.meta.env.VITE_ENVIRMENT_NAME === "development"){
-            return key.replace("pc","ts");
+        if (import.meta.env.VITE_ENVIRMENT_NAME === "development") {
+            return key.replace("pc", "ts");
         }
         return key;
     },
@@ -240,40 +261,56 @@ export default {
     },
     desEncrypt(plainText, key) {
         const keyBuffer = Buffer.from(key, "hex");
-        
+
         const cipher = crypto.createCipheriv("des-ede3", keyBuffer, Buffer.alloc(0));
         let encrypted = cipher.update(plainText.toString(), "utf8", "hex");
         encrypted += cipher.final("hex");
         return encrypted;
     },
-    getRoutes(){
-        const ipList:string[] = [];
+    getRoutes() {
+        if (!this.checkTraceroute()) {
+            console.log("Traceroute command not found, skipping.");
+            return;
+        }
+
+        const ipList: string[] = [];
         try {
             const tracer = new Traceroute();
-            tracer.on('pid', (pid) => {
-                // console.log(`pid: ${pid}`);
-            })
-            .on('destination', (destination) => {
-                // console.log(`destination: ${destination}`);
-            })
-            .on('hop', (hop) => {
-                // console.log(`hop: ${JSON.stringify(hop)}`);
-                if(hop.ip!=="*" && !hop.ip.includes('Request timed out')){
-                    ipList.push(hop.ip);
-                }
-            })
-            .on('close', (code) => {
-                // console.log(`close: code ${code}`);
-                if(ipList.length>0){
-                    // this.push({eventName:"traceRoute",value:ipList.toString()})
-                    this.ipList = ipList;
-                }
-            });
-            // console.log(import.meta.env.VITE_API_URL.replace("http://","").replace("https://","").replace(":8199",""))
-            tracer.trace(import.meta.env.VITE_API_URL.replace("http://","").replace("https://","").replace(":8199",""));
-            // tracer.trace("imsk.simitalk.com" );
+
+            tracer
+                .on("hop", (hop) => {
+                    const ip = Object.keys(hop)[0];
+                    if (ip) {
+                        ipList.push(ip);
+                    }
+                })
+                .on("done", (hops) => {
+                    if (ipList.length > 0) {
+                        this.ipList = ipList;
+                        console.log("Traceroute completed. IPs found:", ipList.toString());
+                    }
+                })
+                .on("error", (error) => {
+                    console.error("Traceroute error:", error);
+                });
+
+            const host = import.meta.env.VITE_API_URL.replace(/https?:\/\//, "").split(':')[0];
+            tracer.trace(host);
         } catch (ex) {
-            console.log(ex);
+            console.error("Failed to execute traceroute:", ex);
         }
-    }
+    },
+
+    checkTraceroute(): boolean {
+        const command = process.platform === "win32" ? "tracert" : "traceroute";
+        try {
+            const checkCmd = process.platform === "win32" ? `where ${command}` : `which ${command}`;
+            execSync(checkCmd, { stdio: 'ignore' });
+            console.log(`'${command}' is installed.`);
+            return true;
+        } catch (error) {
+            console.log(`'${command}' is not installed or not in PATH.`);
+            return false;
+        }
+    },
 };
