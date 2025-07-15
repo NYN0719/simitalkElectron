@@ -34,9 +34,9 @@ function initDB(event, userId) {
         if(initDBAddColumn == 0){
           // 仅仅添加一次
           // 添加msgRiskInfo  messageTranslateContent  messageTranslateStatus 列
-          await addColumnToAllTable();
+          //  addColumnToAllTable();
+          //  repaceAllGroupTableColumn2NewColumn()
         }
-        await repaceAllGroupTableColumn2NewColumn()
         store.set("state.initDBAddColumn",1);
         // 版本检查和一次性任务
         const currentVersion = store.get("appVersion");
@@ -800,6 +800,15 @@ const repaceColumn2NewColumn = async (tableName,oldColumn,newColumn)=>{
     })
   })
 }
+// 检查表中是否存在列，如果不存在，则添加列
+async function checkAndAddColumns2Type(tableName,checkCols=[]){
+  const columns = await getTableColumns(tableName);
+    for(let col of checkCols){
+      if(!columns.includes(col.key)){
+        await insertColumnToTable(tableName,col.key,col.type);
+      }
+    }
+}
 export {
   initDB,
   closeDB,
@@ -825,5 +834,6 @@ export {
   getChatTableLatest,
   getChatGroupTableLatest,
   getAllChatTableNames,
-  repaceColumn2NewColumn
+  repaceColumn2NewColumn,
+  checkAndAddColumns2Type
 };

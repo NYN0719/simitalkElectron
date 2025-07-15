@@ -12,7 +12,9 @@ import {
   getChatGroupInfoByMsgID,
   getChatGroupInfoTableAfter,
   updateTableAllColumnValue,
-  getChatGroupTableLatest
+  getChatGroupTableLatest,
+  checkAndAddColumns2Type,
+  repaceColumn2NewColumn
 } from './SQLiteUtils'
 
 export function groupChatTableName(groupID) {
@@ -106,14 +108,20 @@ export async function createGroupChatTable(groupID) {
   )`
   await createTable(sql)
 }
-
+// 初始化聊天表
+const modifyChatColumn = async (groupID)=>{
+  const requiredColumns = [{key: 'msgRiskInfo', type: 'VARCHAR'},{key: 'messageTranslateContent', type: 'VARCHAR'},{key: 'messageTranslateStatus', type: 'INTEGER'}];
+  await checkAndAddColumns2Type(groupChatTableName(groupID),requiredColumns);
+  await repaceColumn2NewColumn(groupChatTableName(groupID),'callIDList','callIdList');
+}
 /**
  * 将聊天信息插入到与群ID对应的表格中。
  * @param {number/string} groupID - 群的ID，用于生成表格的名称。
  * @param {object} chatInfo - 包含聊天内容和其他信息的对象。
  *
  */
-export function insertGroupChatToTable(groupID, chatInfo) {
+export async function insertGroupChatToTable(groupID, chatInfo) {
+  await modifyChatColumn(groupID)
   return insertDataToTable(groupChatTableName(groupID), chatInfo)
 }
 
@@ -124,7 +132,8 @@ export function insertGroupChatToTable(groupID, chatInfo) {
  * @returns  
  */
 
-export function insertOrReplaceGroupChatToTable(groupID, data) {
+export async function insertOrReplaceGroupChatToTable(groupID, data) {
+  await modifyChatColumn(groupID)
   return insertOrReplaceToTable(groupChatTableName(groupID), data)
 }
 
@@ -153,7 +162,8 @@ export function clearChatGroupToTable(groupID) {
  * @param {string} groupID 群组的ID，用于生成表格的名称。
  * @param {Object} chatInfo 包含聊天信息的对象，必须包含客户端消息ID（clientMsgID）。
  */
-export function updateGroupChatToTable(groupID, chatInfo) {
+export async function updateGroupChatToTable(groupID, chatInfo) {
+  await modifyChatColumn(groupID)
   return updateDataToTable(groupChatTableName(groupID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
 }
 

@@ -12,7 +12,9 @@ import {
   getChatInfoByMsgID,
   getChatInfoTableAfter,
   updateTableAllColumnValue,
-  getChatTableLatest
+  getChatTableLatest,
+  checkAndAddColumns2Type,
+  repaceColumn2NewColumn
 } from './SQLiteUtils'
 
 function createTableName(friendID) {
@@ -96,14 +98,19 @@ export async function createChatTable(friendID) {
     `
   await createTable(sql)
 }
-
+// 初始化聊天表
+const modifyChatColumn = async (friendID)=>{
+  const requiredColumns = [{key: 'msgRiskInfo', type: 'VARCHAR'},{key: 'messageTranslateContent', type: 'VARCHAR'},{key: 'messageTranslateStatus', type: 'INTEGER'}];
+  await checkAndAddColumns2Type(createTableName(friendID),requiredColumns);
+}
 /**
  * 将聊天信息插入到与朋友ID对应的表格中。
  * @param {number/string} friendID - 朋友的ID，用于生成表格的名称。
  * @param {object} chatInfo - 包含聊天内容和其他信息的对象。
  *
  */
-export function insertChatToTable(friendID, chatInfo) {
+export async function insertChatToTable(friendID, chatInfo) {
+  await modifyChatColumn(friendID)
   return insertDataToTable(createTableName(friendID), chatInfo)
 }
 
@@ -133,6 +140,7 @@ export function clearChat(friendID) {
  * @param {Object} chatInfo 包含聊天信息的对象，必须包含客户端消息ID（clientMsgID）。
  */
 export async function updateChatToTable(friendID, chatInfo) {
+  await modifyChatColumn(friendID)
   return updateDataToTable(createTableName(friendID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
 }
 
@@ -143,8 +151,8 @@ export async function updateChatToTable(friendID, chatInfo) {
  * 该函数没有返回值
  */
 export async function insertOrReplaceChatToTable(friendID, data) {
+  await modifyChatColumn(friendID)
   await insertOrReplaceToTable(createTableName(friendID), data)
-
 }
 
 /**
