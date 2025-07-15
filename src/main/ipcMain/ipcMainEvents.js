@@ -84,7 +84,7 @@ async function createFriendTables(event, friendList) {
 
   try {
     // 使用Promise.all并行处理所有用户ID的创建聊天表任务
-    await Promise.all(userIds.map(userId => createChatTable(userId)));
+    // await Promise.all(userIds.map(userId => createChatTable(userId)));
   } catch (error) {
     // 捕获并处理任何在创建聊天表过程中发生的错误
     console.error('userIds==>error:', error);
