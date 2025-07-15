@@ -250,6 +250,7 @@ function handleSearchResultsMouseLeave(){
     top: 0;
     z-index: 1;
     background: #fff;
+    app-region: no-drag;
 
     & > div {
         width: 100%;

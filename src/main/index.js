@@ -245,7 +245,8 @@ function createWindow() {
     show: false,
     autoHideMenuBar: true,
     icon,
-    frame: true,
+    titleBarStyle: 'hidden',
+    ...(process.platform !== 'darwin' ? { titleBarOverlay: true } : {}),
     title: "私米",
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
@@ -490,12 +491,7 @@ if (!gotTheLock) {
 
     myWindow = createWindow();
     createTray();
-    ipcMain.on("move-window", (event, { deltaX, deltaY }) => {
-      if (myWindow) {
-        const [currentX, currentY] = myWindow.getPosition();
-        myWindow.setPosition(currentX + deltaX, currentY + deltaY);
-      }
-    });
+  
     console.log("开始执行API和Socket检查");
     checkApi();
     checkSocket();

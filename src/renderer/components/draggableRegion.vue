@@ -27,49 +27,6 @@ const { ipcRenderer } = window.electron;
 
 const menuRef = ref(null);
 
-let isDragging = false;
-let lastMousePos = { x: 0, y: 0 };
-
-const handleMouseDown = (event) => {
-  // 仅当点击的是 menu 元素本身而不是其子元素时才触发拖拽
-  if (event.target !== menuRef.value || event.button !== 0) {
-    return;
-  }
-  isDragging = true;
-  lastMousePos = { x: event.screenX, y: event.screenY };
-
-  document.addEventListener("mousemove", handleMouseMove);
-  document.addEventListener("mouseup", handleMouseUp);
-};
-
-const handleMouseMove = (event) => {
-  if (isDragging) {
-    const deltaX = event.screenX - lastMousePos.x;
-    const deltaY = event.screenY - lastMousePos.y;
-    ipcRenderer.send("move-window", { deltaX, deltaY });
-    lastMousePos = { x: event.screenX, y: event.screenY };
-  }
-};
-
-const handleMouseUp = () => {
-  isDragging = false;
-  document.removeEventListener("mousemove", handleMouseMove);
-  document.removeEventListener("mouseup", handleMouseUp);
-};
-
-onMounted(() => {
-  if (menuRef.value) {
-    menuRef.value.addEventListener("mousedown", handleMouseDown);
-  }
-});
-
-onBeforeUnmount(() => {
-  if (menuRef.value) {
-    menuRef.value.removeEventListener("mousedown", handleMouseDown);
-  }
-  document.removeEventListener("mousemove", handleMouseMove);
-  document.removeEventListener("mouseup", handleMouseUp);
-});
 
 watch(
   () => eventBus.callB,
@@ -537,6 +494,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   align-items: center;
   position: relative;
+  app-region: drag;
   .draggable-region {
     width: 100%;
     height: 50%;
@@ -545,6 +503,7 @@ onBeforeUnmount(() => {
     z-index: 1;
   }
   .menu-list {
+    app-region: no-drag;
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -584,6 +543,7 @@ onBeforeUnmount(() => {
     }
   }
   .img-menu {
+    app-region: no-drag;
     width: 26px;
     height: 26px;
     position: absolute;

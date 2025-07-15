@@ -910,6 +910,7 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
           top: '0',
           background: '#fff',
           zIndex: '1',
+          appRegion: 'drag'
         }"
       >
         <searchComponent @closeSearch="handleSidebarMouseEnter" />
@@ -1404,6 +1405,7 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
         top: 0;
       }
       .main-box-top {
+        app-region: drag;
         width: 100%;
         /* height: 66px; */
         background-color: #f3f3f3;
@@ -1443,6 +1445,7 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
           margin-left: auto;
           margin-right: 30px;
           cursor: pointer;
+          app-region: no-drag;
         }
       }
 
@@ -1608,6 +1611,7 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
 .disFix {
   display: flex;
   align-items: center;
+  p,span{app-region: no-drag;}
   span {
     font-weight: 500;
     font-size: calc(var(--global-font-size) * 1.125);
@@ -1620,6 +1624,7 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
   width: 300px;
   max-height: 300px;
   overflow-y: scroll;
+  app-region: no-drag;
 
   div {
     display: flex;
