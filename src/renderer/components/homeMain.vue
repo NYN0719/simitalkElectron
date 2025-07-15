@@ -939,8 +939,8 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
         class="nochat"
         v-if="!nowSession.ID"
         :style="{
-          background: `url(${noChatBg}) no-repeat`,
-          backgroundSize: '100%',
+          background: `url(${noChatBg}) center center no-repeat`,
+          backgroundSize: 'auto',
         }"
       ></div>
       <div class="main-box" v-else>
@@ -1388,9 +1388,10 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
 
     /*超出要隐藏*/
     .nochat {
-      width: 128px;
-      height: 128px;
-      background-size: 100%;
+      width: 100%;
+      height: 100%;
+      background-size: auto auto;
+      app-region: drag;
     }
 
     .main-box {
