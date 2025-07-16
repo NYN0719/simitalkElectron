@@ -55,16 +55,26 @@ async function handleTextMessage(msgItem, isHistory) {
     }
     callback()
   } else if (msgItem.chartType === 1) {
-
+    console.log('msgItem.chartType === 1',msgItem)
     if(msgData.msgBelong === 1){
       // messageTranslateStatus 等于1 表示无须翻译
       const messageTranslateStatus = msgItem.messageBody.messageTranslateStatus
+      const {contentLanguage,translationLanguage} = msgItem.messageBody
+      let isSameLanguage = false
+      if(contentLanguage.toLowerCase() === translationLanguage.toLowerCase()) {
+        isSameLanguage = true
+      }
       const listMap = await getState('','sessionListMap') ?? {}
       const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? true
-      if(autoTranslate&&messageTranslateStatus != 1){
+      if(autoTranslate&&messageTranslateStatus != 1&&!isSameLanguage){
         const messageTranslateContent = msgItem.messageBody.messageTranslateContent
         msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, msgItem.messageBody.messageTranslateContent):''
-        msgData.messageTranslateStatus = msgData.messageTranslateContent ? MESSAGE_TRANSLATE_STATUS.TRANSLATED : MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED
+        // 如果翻译结果和原文一样，则不翻译
+        if(msgContent.trim() === msgData.messageTranslateContent.trim()){
+          msgData.messageTranslateStatus = MESSAGE_TRANSLATE_STATUS.NOT_TRANSLATE
+        }else{
+          msgData.messageTranslateStatus = msgData.messageTranslateContent ? MESSAGE_TRANSLATE_STATUS.TRANSLATED : MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED
+        }
       }
     }
       //chartType=1 群聊
