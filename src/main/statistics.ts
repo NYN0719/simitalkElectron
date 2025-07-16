@@ -310,10 +310,8 @@ export default {
         try {
             const checkCmd = process.platform === "win32" ? `where ${command}` : `which ${command}`;
             execSync(checkCmd, { stdio: 'ignore' });
-            console.log(`'${command}' is installed.`);
             return true;
         } catch (error) {
-            console.log(`'${command}' is not installed or not in PATH.`);
             return false;
         }
     }
