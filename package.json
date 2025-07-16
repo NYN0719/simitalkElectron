@@ -1,7 +1,7 @@
 {
   "name": "SimiTalk",
   "version": "1.0.0",
-  "description": "私米",
+  "description": "SimiTalk",
   "main": "./out/main/index.js",
   "author": "simitalk.com",
   "homepage": "https://electron-vite.org",
