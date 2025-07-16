@@ -6,6 +6,7 @@
  * @returns 是否为当前语言设置对应的语言字符
  */
 export function checkStrIsCurrentLanguage(str: string): boolean {
+    if(!str||typeof str !== 'string') return true
     // 获取当前语言设置
     const language = localStorage.getItem('language')
     
