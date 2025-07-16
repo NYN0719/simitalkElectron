@@ -224,6 +224,9 @@ export default {
             }
         }
         let key = { win: "pc1KPjmh951", linux: "pcrIjvC5805", macIntel: "pcUXtmMh356", macArm: "pcrPGB1z531" }[system] as string;
+        if (import.meta.env.VITE_APP_TYPE === "global") {
+            key = { win: "pcRIhwh1380", linux: "pcQmdNl0952", macIntel: "pc1etTC6207", macArm: "pcd9Sa8T989" }[system] as string;
+        }
         if (import.meta.env.VITE_ENVIRMENT_NAME === "development") {
             return key.replace("pc", "ts");
         }

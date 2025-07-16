@@ -362,9 +362,6 @@ ipcMain.handle('aes-decrypt', (event,data) => {
 })
 
 ipcMain.on("_stat",(e,data)=>{
-  if(import.meta.env.VITE_APP_TYPE ==='global'){
-    return;
-  }
   if(!statistics[data.method]){
     console.log("_stat method not exist",method);
     return;
