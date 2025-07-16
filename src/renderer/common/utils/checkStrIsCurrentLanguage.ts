@@ -6,9 +6,9 @@
  * @returns 是否为当前语言设置对应的语言字符
  */
 export function checkStrIsCurrentLanguage(str: string): boolean {
+    if(!str||typeof str !== 'string') return true
     // 获取当前语言设置
     const language = localStorage.getItem('language')
-    
     // 过滤掉所有空格、标点符号和特殊字符，只保留字母和中文字符
     const filteredStr = str.replace(/[^\u4e00-\u9fa5a-zA-Z]/g, '')
     

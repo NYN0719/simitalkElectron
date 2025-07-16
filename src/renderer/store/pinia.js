@@ -59,7 +59,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const chatListIsScrolledToBottom = ref(true); // 聊天列表虚拟列表组件引用
   const draftList = ref([]) // 草稿列表
   const checkSessionStatusId = ref(null); // 需要检查会话状态的id
-
+  const msgGetting = ref(false); // 消息是否正在获取
 
   // 合并消息查看
   const hebingMsgData = ref({
@@ -123,6 +123,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
 
   async function getChaList(data) {
     // console.log('getChaList',Date.now())
+    msgGetting.value = true
     const { thirdID, thirdType } = nowSession.value;
     if (data.thirdID === thirdID) {
       let netChange = false;
@@ -159,6 +160,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
 
       let list = [];
       if (thirdType === 0) {
+        console.log('getChat2222',Date.now())
         list = await getChat(params);
       } else if (thirdType === 1) {
         // console.log('getGroupChat',Date.now())
@@ -190,6 +192,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
         if (data.isFirst || data.isScrollToBottom) {
           eventBus.emit("scrollToBottom");
         }
+        msgGetting.value = false
       }
       return list;
     }
@@ -748,6 +751,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     draftList,
     checkSessionStatusId,
     autoTranslate,
+    msgGetting,
     // Actions
     setCheckSessionStatusId,
     setSessionState,
