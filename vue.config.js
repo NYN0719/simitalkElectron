@@ -7,10 +7,10 @@ module.exports = defineConfig({
     port: 8083,
     proxy: {
       '/api': {
-        target: 'http://192.168.1.251:8953', // 后端服务器地址
+        target: 'https://imadmin.simitalk.top/prod-api/', // 后端服务器地址
         changeOrigin: true, // 允许跨域
         pathRewrite: {
-          '^/api': ''  // 重写路径
+          '^/api': '/webApi'
         },
         logLevel: 'debug'  // 添加调试日志
       }

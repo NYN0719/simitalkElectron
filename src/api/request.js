@@ -4,6 +4,7 @@ import CryptoJS from 'crypto-js'
 
 // 创建 axios 实例
 const service = axios.create({
+  baseURL: process.env.NODE_ENV === 'production' ? 'https://imadmin.simitalk.top/prod-api' : '/api',
   timeout: 10000
   // baseURL 可选，通常用代理
 })
