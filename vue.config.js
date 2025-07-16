@@ -2,7 +2,7 @@ const { defineConfig } = require('@vue/cli-service')
 module.exports = defineConfig({
   lintOnSave: false,
   transpileDependencies: true,
-  publicPath: '/share/',
+  publicPath: '/',
   devServer: {
     port: 8083,
     proxy: {
