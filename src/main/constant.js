@@ -84,6 +84,10 @@ const MESSAGETYPE = {
    */
   INTOGROUP:28,
   /**
+   * 管理员撤回消息
+   */
+  REVOKE_MANAGER: 29,
+  /**
    * 合并转发消息
    */
   FORWARD:30,

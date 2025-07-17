@@ -33,6 +33,10 @@ const MESSAGE_TYPE = {
    */
   REVOKE: 9,
   /**
+   * 
+   */
+  REVOKE_MANAGER: 29,
+  /**
    * 群公告
    */
   GROUPANNOUNCEMENT: 11,
