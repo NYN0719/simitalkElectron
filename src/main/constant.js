@@ -107,7 +107,10 @@ const MESSAGETYPE = {
    * 群公告显示在聊天页面中
    */
   GROUPANNOUNCEMENTONTHECHAT:102,
-  
+  /**
+   * 外链分享
+   */
+  OUTLINK:70,
 }
 
 const OBJECTTYPE = {

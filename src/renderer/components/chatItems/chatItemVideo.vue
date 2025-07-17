@@ -99,9 +99,13 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["updateChatItemSelected"]);
-const handleVideoClick = () => {
+const handleVideoClick = async () => {
   //  自己发的是上传，别人发的是下载，因为props.chatItem.msgBelong 存在undefined 的情况
-  const isUpload = props.chatItem.isUpload!==undefined?props.chatItem.isUpload:props.chatItem.msgBelong == 0? true:false
+  let isUpload = props.chatItem.isUpload!==undefined?props.chatItem.isUpload:props.chatItem.msgBelong == 0? true:false
+  const result = await window.api.checkFileExists(props.chatItem.localUrl);
+  if(!result.exists){
+    isUpload =  false
+  }
   if (props.multiSelect) {
     return null;
   }

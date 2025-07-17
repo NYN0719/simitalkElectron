@@ -55,13 +55,12 @@ async function handleTextMessage(msgItem, isHistory) {
     }
     callback()
   } else if (msgItem.chartType === 1) {
-    console.log('msgItem.chartType === 1',msgItem)
     if(msgData.msgBelong === 1){
       // messageTranslateStatus 等于1 表示无须翻译
       const messageTranslateStatus = msgItem.messageBody.messageTranslateStatus
       const {contentLanguage,translationLanguage} = msgItem.messageBody
       let isSameLanguage = false
-      if(contentLanguage.toLowerCase() === translationLanguage.toLowerCase()) {
+      if(translationLanguage&&contentLanguage&&contentLanguage.toLowerCase() === translationLanguage.toLowerCase()) {
         isSameLanguage = true
       }
       const listMap = await getState('','sessionListMap') ?? {}

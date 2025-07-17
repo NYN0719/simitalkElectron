@@ -108,6 +108,10 @@ const MESSAGE_TYPE = {
    * 群公告显示在聊天页面中
    */
   GROUPANNOUNCEMENTONTHECHAT: 102,
+  /**
+   * 外链分享
+   */
+  OUTLINK:70,
 };
 const PROGRESS_COLORS = [
   { color: "#f56c6c", percentage: 25 },

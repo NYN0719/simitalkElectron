@@ -116,6 +116,8 @@ const getMessageTypeText = (msgType) => {
       return getI18nPath('article');
     case 131:
       return getI18nPath('voiceCall');
+    case 70:
+      return getI18nPath('outLink');
     default:
       return getI18nPath('noSupportMsgType');
   }

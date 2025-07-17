@@ -25,6 +25,7 @@ import ChatItemForward from "./chatItems/chatItemForward.vue";
 import ChatItemQuote from "./chatItems/chatItemQuote.vue";
 import TranslateContent from "./translateContent.vue";
 import ChatTranslateBtn from "@/components/chatTranslateBtn.vue";
+import ChatItemOutLink from "./chatItems/chatItemOutLink.vue";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
@@ -231,6 +232,7 @@ const contentTextStyle = computed(() => {
       MESSAGE_TYPE.IMAGE,
       MESSAGE_TYPE.VIDEO,
       MESSAGE_TYPE.FORWARD,
+      MESSAGE_TYPE.OUTLINK,
     ].includes(chatItem.msgType) &&
     chatItem.msgBelong === 0
   ) {
@@ -542,7 +544,11 @@ const isHasTranslateContent = computed(()=>{
                   :chatItem="chatItem"
                   :multiSelect="chatStore.multiSelect"
                 />
-
+                <ChatItemOutLink
+                  v-else-if="chatItem.msgType === MESSAGE_TYPE.OUTLINK"
+                  :chatItem="chatItem"
+                  :multiSelect="chatStore.multiSelect"
+                />
                 <!-- 特殊处理 -->
                 <div v-else-if="chatItem.msgType == 30 && !messages?.length">
                   {{ getI18nPath('notSupportMsg') }}

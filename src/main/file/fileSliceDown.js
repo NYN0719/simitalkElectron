@@ -58,6 +58,7 @@ export default class FileSliceDownloader extends EventEmitter {
         this.completedChunks = 0; // Track completed chunks
         this.fileData = fileData
         this.getPrivateFileSignatureResult = null;
+        this.downloadErrorChunks = [];
        }
     //开始下载和继续下载一个逻辑
     async downloadFile(fileInfo) {
@@ -86,7 +87,7 @@ export default class FileSliceDownloader extends EventEmitter {
             this.getDownQueue()
             await this.processQueue();
         } catch (error) {
-            console.log('error', error)
+            console.log('error', error.message)
         }
     }
     // 计算总切片数
@@ -157,6 +158,7 @@ export default class FileSliceDownloader extends EventEmitter {
         });
         headers['Range'] = `bytes=${start}-${end}`;
         const data = await downLoadChunkOracle({ url: result.url, headers, signal, responseType: 'arraybuffer' });
+        // console.log('data',data)
         if (data) {
             //本地写相关逻辑
             // 将切片数据写入临时文件
@@ -173,6 +175,9 @@ export default class FileSliceDownloader extends EventEmitter {
             // 更新已下载的切片数量并输出进度
             this.completedChunks++;
             this.logProgress();
+        }else{
+            console.log('data is null')
+            this.downloadErrorChunks.push(chunkIndex)
         }
     }
 
@@ -189,6 +194,11 @@ export default class FileSliceDownloader extends EventEmitter {
 
 
     async mergeChunks(finalFilePath) {
+        while(this.downloadErrorChunks.length > 0){
+            console.log('重试下载切片',this.downloadErrorChunks)
+            const chunkIndex = this.downloadErrorChunks.shift()
+            await this.downChunk({ chunkIndex, signal: this.abortController.signal })
+        }
         const userDataPath = app.getPath('userData');
         const tempDirPath = path.join(userDataPath, 'temp');
         const finalDirPath = path.dirname(finalFilePath);

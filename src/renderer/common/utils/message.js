@@ -206,6 +206,19 @@ class QuoteMsg extends BaseMsg {
         return messageBody
     }
 }
+// 外部转发消息
+class OutLinkMsg extends BaseMsg {
+    messageType = 70;
+    msgContent;
+    constructor(data) {
+        super(data);
+        this.msgContent = data.msgContent;
+        this.messageBody = {
+            ...this.messageBody,
+            messageContent: data.msgContent
+        }
+    }
+}
 //消息控制
 class MessageManager {
     message = null;
@@ -239,6 +252,10 @@ class MessageManager {
             //转发消息
             case 30:
                 message = new ForwardMessage(data);
+                break;
+            //外部转发消息
+            case 70:
+                message = new OutLinkMsg(data);
                 break;
             default:
                 break;
@@ -274,6 +291,10 @@ function getMessage(data) {
         //转发消息
         case 30:
             message = new SendForwardMessage(data);
+            break;
+        //外部转发消息
+        case 70:
+            message = new OutLinkMsg(data);
             break;
         default:
             break;

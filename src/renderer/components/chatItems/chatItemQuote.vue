@@ -428,7 +428,8 @@
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 70"
         >
-        {{ getI18nPath('noSupportMsgType') }}
+        {{ `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || ""} `}}：
+        {{ getI18nPath('outLink') }}
         </div>
       </div>
     </div>

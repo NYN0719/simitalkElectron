@@ -33,6 +33,9 @@ export default {
         sendVideoMsg: {
           video: "[Video file]",
         },
+        sendOutLinkMsg: {
+          outLink: "【Out forward】",
+        },
       },
       workers: {
         sensitiveWordsWorker: {
@@ -159,6 +162,7 @@ export default {
             noSupportMsgType: "This message type is not supported",
             groupChat: "Group chat",
             and: "and",
+            outLink: "【Out forward】",
           },
           chatItemImage: {
             //Image message
@@ -177,6 +181,7 @@ export default {
             groupChat: "Group chat",
             and: "and",
             noSupportMsgType: "This message type is not supported",
+            outLink: "【Out forward】",
           },
           chatItemText: {
             //Text message
@@ -427,6 +432,7 @@ export default {
           allUser: "Everyone",
           messageTooLong:'Message too long, please re-enter!',
           notActive:'Unregistered',
+          outLink:'【Out forward】',
         },
         editProfile: {
           //  Personal profile
@@ -473,6 +479,8 @@ export default {
           cancel: "Cancel",
           confirm: "Confirm",
           forwardSuccess: "Forward successful",
+          file: "File",
+          outLink: "Out forward message",
         },
         friendList: {
           //Friend list

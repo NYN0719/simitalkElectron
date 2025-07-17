@@ -1217,6 +1217,9 @@ const getDraft = function(){
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 30"
               >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('quoteChatHistory') }}</span
             >
+            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 70"
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('outLink') }}</span
+            >
           </div>
           <span class="quoteClassMsg-icon" @click="delQute">
             <el-icon size="18"><CircleClose /></el-icon>

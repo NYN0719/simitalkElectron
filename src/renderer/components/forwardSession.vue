@@ -138,16 +138,13 @@
                     {{ getI18nPath('voiceMsg') }}
                   </div>
                   <div v-if="item.msgType == 13" class="contentClass">
-                    <!-- <video
-                  :src="`file://${item.localUrl}`"
-                  controls
-                  class="content-video"
-                  style="width: 100px; height: 100px"
-                ></video> -->
                     {{ getI18nPath('audioMsg') }}
                   </div>
                   <div v-if="item.msgType == 5" class="contentClass">
-                    {{ item.fileName }}文件
+                    {{ item.fileName }} {{ getI18nPath('file') }}
+                  </div>
+                  <div v-if="item.msgType == 70" class="contentClass">
+                    {{ getI18nPath('outLink') }}
                   </div>
                 </div>
               </div>

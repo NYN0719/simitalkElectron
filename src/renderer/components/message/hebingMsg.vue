@@ -46,6 +46,8 @@
             <articleHebingMsg :msg="msg" v-else-if="msg.messageType == 69" />
             <!-- 语音通话 -->
             <voiceCallHebingMsg :msg="msg" v-else-if="msg.messageType == 131" />
+            <!-- 外部转发 -->
+            <outLinkHebingMsg :msg="msg" v-else-if="msg.messageType == 70" />
             <div v-else class="noSupportMsgType">{{ getI18nPath('noSupportMsgType') }}</div>
             <!-- 名片 -->
             <!-- <cardHebingMsg :msg="msg" v-if="msg.messageType == 6" /> -->
@@ -81,6 +83,7 @@ import articleHebingMsg from "@/components/message/articleHebingMsg.vue";
 import contextMenuHebing from "@/components/message/contextMenuHebing.vue"; // 确保导入上下文菜单组件
 import SensitiveWordsCheck from "@/components/sensitiveWordsCheck.vue";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import outLinkHebingMsg from "@/components/message/outLinkHebingMsg.vue";
 // import cardHebingMsg from "./cardHebingMsg.vue";
 
 // 添加上下文菜单相关变量

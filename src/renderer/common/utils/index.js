@@ -379,7 +379,8 @@ function isMsgCanSelect(chatItem) {
     (msgType === MESSAGE_TYPE.IMAGE && msgState !== 3 && chatItem.localUrl) ||
     msgType === MESSAGE_TYPE.QUOTE ||
     (msgType === MESSAGE_TYPE.FILE && fileState === 1) ||
-    (msgType === MESSAGE_TYPE.VIDEO && fileState === 1)
+    (msgType === MESSAGE_TYPE.VIDEO && fileState === 1)|| 
+    msgType === MESSAGE_TYPE.OUTLINK
   ) {
     return true;
   }
