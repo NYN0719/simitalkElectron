@@ -6,31 +6,18 @@
 
 <script>
 import { useI18n } from "vue-i18n";
-import { onMounted } from "vue";
+import { onMounted, getCurrentInstance } from "vue";
 
 export default {
   name: "App",
   setup() {
     const { locale } = useI18n();
+    const { proxy } = getCurrentInstance();
     onMounted(() => {
-      // 1. 先尝试从 search 取
-      let params = new URLSearchParams(window.location.search)
-      let lang = params.get('lang')
-
-      // 2. 如果 search 没有，再从 hash 里取
-      if (!lang && window.location.hash) {
-        const hash = window.location.hash
-        const hashQuery = hash.includes('?') ? hash.substring(hash.indexOf('?')) : ''
-        if (hashQuery) {
-          params = new URLSearchParams(hashQuery)
-          lang = params.get('lang')
-        }
+      let lang = proxy.$getUrlParam('lang')
+      if (!lang) {
+        lang = localStorage.getItem('lang') || 'zh'
       }
-
-      // 3. localStorage 兜底
-      const storageLang = localStorage.getItem('lang')
-      lang = lang || storageLang || 'zh'
-
       if (['zh', 'tw', 'en'].includes(lang)) {
         locale.value = lang
         localStorage.setItem('lang', lang)

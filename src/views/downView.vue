@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { useI18n } from "vue-i18n";
+import { isMobile } from '@/utils/isMobile'
 
 const { t } = useI18n();
 const isAppInstalled = ref(false)
@@ -20,9 +21,6 @@ const detectDevice = () => {
   if (/iphone|ipad|ipod/.test(ua)) return 'ios'
   if (/android/.test(ua)) return 'android'
   return 'other'
-}
-function isMobile() {
-  return /Android|webOS|iPhone|iPod|BlackBerry|iPad|Mini|Windows\\sce|Palm/i.test(navigator.userAgent);
 }
 
 // 应用打开判断逻辑
@@ -122,7 +120,7 @@ html, body, #app {
   height: 100vh;
   margin: 0;
   padding: 0;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 .box {
   background-size: 100% 100%;

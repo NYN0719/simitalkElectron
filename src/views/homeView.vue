@@ -9,7 +9,8 @@ import { Swiper, SwiperSlide } from 'swiper/vue';
 import 'swiper/css';
 import 'swiper/css/pagination';
 import { Pagination } from 'swiper/modules';
-
+import { getUrlParam } from '@/utils/getUrlParam'
+import { isMobile } from '@/utils/isMobile'
 const { t } = useI18n()
 const activeTab = ref('discover') // 默认为广场
 const activeContentTab = ref('featured') // 默认为广场精选
@@ -29,7 +30,6 @@ const router = useRouter()
 const selectTab = (tab) => {
   activeTab.value = tab
 }
-
 const currentSortLabel = computed(() => {
   const found = sortOptions.find(opt => opt.value === sortField.value)
   return found ? found.label : ''
@@ -53,6 +53,11 @@ const recommendList = ref([]) // 推荐用户列表
 const topicsParam = ref([]) // 选中的话题参数，初始为空数组
 
 function handleShowToast(msg) {
+    if(getUrlParam('source') ==1 ){
+        showToast.value = true;
+        toastMsg.value = msg;
+        return;
+    } 
   if (msg === t('homeView.message.downAppTips')) {
     if (isMobile()) {
       router.push('/download');
@@ -61,13 +66,8 @@ function handleShowToast(msg) {
     }
     return;
   }
+}
 //   toastMsg.value = msg;
-//   showToast.value = true;
-}
-
-function isMobile() {
-  return /Android|webOS|iPhone|iPod|BlackBerry|iPad|Mini|Windows\\sce|Palm/i.test(navigator.userAgent);
-}
 function showMoreContent(item) {
   return item.content && item.content.length > 300
 }
@@ -508,7 +508,7 @@ const selectAllTopic = () => {
             </div>
             </template>
         </div>
-        <div class="down-tips" @click="goDownload">
+        <div class="down-tips" @click="goDownload" v-if="getUrlParam('source') !=1">
             <span class="downTips-text">{{t('homeView.message.downTips')}}</span>
         </div>
     </div>

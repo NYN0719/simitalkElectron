@@ -5,6 +5,7 @@ import './assets/styles/reset.css'
 import axios from 'axios'
 import i18n from './i18n'
 import VueLazyLoad from 'vue3-lazyload'
+import { getUrlParam } from '@/utils/getUrlParam'
 
 // 配置axios默认值
 // axios.defaults.baseURL = 'http://192.168.1.251:8953'  // 直接使用目标服务器地址
@@ -15,10 +16,12 @@ axios.defaults.timeout = 10000
 const app = createApp(App)
 app.use(i18n)  
 app.use(VueLazyLoad, {
-    error: '/default-avatar.jpg',
+    error: '/h5/community/chainless/default.png',
+    loading: '/h5/community/chainless/default.png',
 })
 // 使用路由
 app.use(router)
+app.config.globalProperties.$getUrlParam = getUrlParam
 
 // 挂载应用
 app.mount('#app')

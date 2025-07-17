@@ -4,16 +4,16 @@ import { useRoute, useRouter } from 'vue-router'
 import BaseToast from '@/components/BaseToast.vue'
 import { useI18n } from 'vue-i18n'
 import { getCommunityInfo, getCommentList, getLikeUserList } from '@/api/home'
+import { Swiper, SwiperSlide } from 'swiper/vue';
+import 'swiper/css';
+import 'swiper/css/pagination';
+import { Pagination } from 'swiper/modules';
 const { t } = useI18n()
-
 const route = useRoute()
 const router = useRouter()
 const detail = ref(null)
 const loading = ref(false)
 const error = ref(null)
-const currentImageIndex = ref({})   // 当前图片索引
-const touchStartX = ref({})         // 触摸/鼠标开始位置
-const isDragging = ref({})          // 是否正在拖动
 const comments = ref([]) // 评论列表
 const activeTab = ref('comment') // 新增，默认展示评论
 const showToast = ref(false)
@@ -114,61 +114,6 @@ function formatTime(ts) {
     return `${y}-${m}-${d} ${h}:${min}`
 }
 
-// 处理触摸/鼠标开始事件
-const handleStart = (event, index = 0) => {
-    isDragging.value[index] = true
-    touchStartX.value[index] = event.type === 'touchstart' ? event.touches[0].clientX : event.clientX
-}
-
-// 处理触摸/鼠标结束事件
-const handleEnd = (event, index = 0) => {
-    if (!isDragging.value[index]) return
-    isDragging.value[index] = false
-    const endX = event.type === 'touchend' ? event.changedTouches[0].clientX : event.clientX
-    const diff = touchStartX.value[index] - endX
-    if (Math.abs(diff) > 50) {
-        if (diff > 0) {
-            changeImage(index, 'next')
-        } else {
-            changeImage(index, 'prev')
-        }
-    }
-}
-
-// 处理鼠标移动事件
-const handleMove = (event, index = 0) => {
-    if (!isDragging.value[index]) return
-    const currentX = event.clientX
-    const diff = touchStartX.value[index] - currentX
-    if (Math.abs(diff) > 50) {
-        if (diff > 0) {
-            changeImage(index, 'next')
-        } else {
-            changeImage(index, 'prev')
-        }
-        touchStartX.value[index] = currentX
-    }
-}
-
-// 处理鼠标离开事件
-const handleLeave = (index = 0) => {
-    isDragging.value[index] = false
-}
-
-// 切换图片的方法
-const changeImage = (index = 0, direction) => {
-    if (!currentImageIndex.value[index]) {
-        currentImageIndex.value[index] = 0
-    }
-    const totalImages = detail.value?.images?.length || 0
-    if (totalImages === 0) return
-    if (direction === 'next') {
-        currentImageIndex.value[index] = (currentImageIndex.value[index] + 1) % totalImages
-    } else {
-        currentImageIndex.value[index] = (currentImageIndex.value[index] - 1 + totalImages) % totalImages
-    }
-}
-
 function goBack() {
     router.push({ name: 'homeView' })
 }
@@ -228,16 +173,17 @@ function handleForward() {
                 <div class="card-text-topic" v-for="(topic, idx) in detail.topics" :key="idx">#{{ topic }}</div>
             </div>
             <div class="card-img" v-if="detail.images && detail.images.length">
-                <div class="image-container" @touchstart="(e) => handleStart(e, 0)" @touchend="(e) => handleEnd(e, 0)"
-                    @mousedown="(e) => handleStart(e, 0)" @mouseup="(e) => handleEnd(e, 0)"
-                    @mousemove="(e) => handleMove(e, 0)" @mouseleave="() => handleLeave(0)">
-                    <img :src="detail.images[currentImageIndex[0] || 0]" class="card-img-icon" />
-                    <!-- 图片指示器 -->
-                    <div class="image-indicators" v-if="detail.images.length > 1">
-                        <span v-for="(_, imgIndex) in detail.images" :key="imgIndex"
-                            :class="{ active: (currentImageIndex[0] || 0) === imgIndex }"></span>
-                    </div>
-                </div>
+                <Swiper
+                  :slides-per-view="1"
+                  :loop="detail.images.length > 1"
+                  :modules="[Pagination]"
+                  :pagination="{ clickable: true }"
+                  class="card-swiper"
+                >
+                  <SwiperSlide v-for="(img, imgIndex) in detail.images" :key="imgIndex">
+                    <img :src="img" class="card-img-icon" />
+                  </SwiperSlide>
+                </Swiper>
             </div>
             <div class="card-menu">
                 <div class="like menu-div">
@@ -711,5 +657,17 @@ function handleForward() {
     font-style: normal;
     font-weight: 400;
     line-height: normal;
+}
+.card-swiper {
+  width: 100%;
+  height: 551px;
+}
+::v-deep .swiper-pagination-bullet {
+  background: #3D8AF5;
+  opacity: 0.5;
+}
+::v-deep .swiper-pagination-bullet-active {
+  background: #3D8AF5;
+  opacity: 1;
 }
 </style>
