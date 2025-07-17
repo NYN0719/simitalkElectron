@@ -13,6 +13,7 @@ import { insertFileChat } from "./sendFileMsg.js";
 import { fileMsgToSocketMsg } from "./uitls/msgToSocketMsg.js";
 import { MESSAGETYPE } from "../constant.js";
 import { sendVideoMsg } from "./sendVideoMsg.js";
+import { sendOutLinkMsg,getOutLinkMsg } from "./sendOutLink.js";
 import { store } from "../ele-store";
 import sendHeBingMessage from "./sendHeBingMessage.js";
 import { msgRiskInfoToEarlywarningKeyword } from "../sensitiveWordsManager";
@@ -49,6 +50,9 @@ async function sendForwardOneByOne(data) {
         } else if (value[i].messageType === MESSAGETYPE.VIDEO) {
           await insertFileChat(value[i]);
           sendVideoMsg(value[i]);
+        } else if (value[i].messageType === MESSAGETYPE.OUTLINK) {
+          await sendOutLinkMsg(value[i]);
+          value[i] = getOutLinkMsg(value[i]);
         }
       }
     }
@@ -150,6 +154,12 @@ async function sendMergedForward(data) {
           },
         };
         Object.assign(target, fileMsg);
+      } else if (item.msgType === MESSAGETYPE.OUTLINK) {
+        const outLinkMsg = {
+          ...item,
+          msgContent: item.msgContent,
+        };
+        Object.assign(target, outLinkMsg);
       }
     }
     return target;

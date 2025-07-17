@@ -22,6 +22,7 @@ import GroupUserManager from "../SQLite/groupUserManager.ts";
 import ChatManager from "../SQLite/chatManager.ts";
 import {pushDataChat} from "../ipcMain/ipcMainChat.js"
 import {sendMsg,getHistoryMessageList} from "../socket";
+import { handleOutLinkMessage } from './outLink.js'
 
 /**
  * 并行处理好友消息的函数。
@@ -345,6 +346,11 @@ async function identifyMessageType(item, isHistory) {
       await handleGroupManagerChange(item)
       callback(item);
       break; 
+    case MESSAGETYPE.OUTLINK:
+      // 外链分享
+      console.log('外链分享',item)
+      await handleOutLinkMessage(item)
+      break
     default:
       callback(item, isHistory)
       console.log(`identifyMessageType switch default:${item.messageType}`)

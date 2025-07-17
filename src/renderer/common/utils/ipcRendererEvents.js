@@ -208,6 +208,9 @@ function sendMessage(data) {
         case 30:
             sendData = data;
             break;
+        case 70:
+            sendData = data;
+            break;
     }
     ipcRenderer.send("sendMessage", sendData);
 }

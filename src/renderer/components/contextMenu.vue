@@ -400,6 +400,31 @@ const isMenuShow = computed(() => {
 
   return false;
 });
+const showForward = computed(() => {
+  const msg = chatItemObj.value;
+  // 纯文本或自定义文本类型
+  if (msg.msgType === 0 || msg.msgType === 25||msg.msgType === 70) return true;
+
+  // 过滤掉不支持的类型
+  const unsupportedTypes = [6, 2, 11];
+  if (unsupportedTypes.includes(msg.msgType)) return false;
+
+  // 图片消息有本地路径
+  if (msg.msgType === 1 && msg.localUrl) return true;
+
+  // 文件消息未下载且为发送中状态
+  if (
+    msg.msgType === 5 &&
+    msg.fileState != 1 &&
+    msg.msgState == 1
+  ) return false;
+
+  // 需要有文件URL或本地路径，且消息状态为已发送
+  if ((msg.fileURL || msg.localUrl) && msg.msgState == 2) return true;
+
+  return false;
+})
+
 const fileURL = ref("");
 const saveFile = async () => {
   ipcRenderer.on("save-file-response", handleSaveFileResponse);
@@ -641,7 +666,8 @@ const canQuoteMessage = computed(() => {
   return chatItemObj.value.msgType === 30 || 
          chatItemObj.value.msgType === 69 || 
          chatItemObj.value.msgType === 2 || 
-         chatItemObj.value.msgType === 6;
+         chatItemObj.value.msgType === 6||
+         chatItemObj.value.msgType === 70;
 });
 
 const showTranslate = computed(()=>{
@@ -713,7 +739,7 @@ const handleTranslateFeeback = async () => {
         <li @click="handleTranslateFeeback" v-if="showCancelTranslate">{{ getI18nPath('translateFeeback') }}</li>
         <li
           @click="forward"
-          v-if="isMenuShow && online"
+          v-if="showForward && online"
         >
           {{ getI18nPath('forward') }}
         </li>

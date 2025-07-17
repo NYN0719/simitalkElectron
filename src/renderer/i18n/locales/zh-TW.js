@@ -33,6 +33,9 @@ export default{
                 sendVideoMsg:{
                     video:'[視頻文件]',
                 },
+                sendOutLinkMsg:{
+                    outLink:'【外部转发】',
+                },
             },
             workers:{
                 sensitiveWordsWorker:{
@@ -152,6 +155,7 @@ export default{
                         noSupportMsgType:'暫不支持該消息類型',
                         groupChat:'群組聊天',
                         and:'與',
+                        outLink:'【外部转发】',
                     },
                     chatItemImage:{                       //圖片消息
 
@@ -169,7 +173,7 @@ export default{
                         groupChat:'群組聊天',
                         and:'與',
                         noSupportMsgType:'暫不支持該消息類型',
-
+                        outLink:'【外部转发】',
                     },
                     chatItemText:{                       //文本消息
                         more:'...更多',
@@ -406,7 +410,8 @@ export default{
                     search:'搜索',
                     allUser:'所有人',
                     messageTooLong:'消息過長，請重新輸入！',
-                    notActive:'未注册'
+                    notActive:'未注册',
+                    outLink:'【外部转发】',
                 },
                 editProfile:{               //  個人資料
                     editProfileTittle:'個人資料',
@@ -450,6 +455,8 @@ export default{
                     cancel:'取消',
                     confirm:'確定',
                     forwardSuccess:'轉發成功',
+                    file:'文件',
+                    outLink:'外部轉發消息',
                 },
                 friendList:{                      //好友列表
                     haveGroupList:'我為群主的群',
