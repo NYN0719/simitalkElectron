@@ -57,7 +57,7 @@ function handleShowToast(msg) {
     if (isMobile()) {
       router.push('/download');
     } else {
-      window.open('http://simitalk.top/downLoad', '_blank');
+      window.open('http://simitalk.top/download', '_blank');
     }
     return;
   }
@@ -283,7 +283,7 @@ const goDownload = () => {
     if (isMobile()) {
         router.push('/download')
     } else {
-        window.open('http://simitalk.top/downLoad', '_blank');
+        window.open('http://simitalk.top/download', '_blank');
     }
 }
 
@@ -365,7 +365,7 @@ const selectAllTopic = () => {
                 <span 
                   class="all-topic-text"
                   :class="{ 'active-topic': topicsParam.length === 0 }"
-                >全部</span>
+                >{{t('homeView.message.allTopic')}}</span>
             </div>
             <!-- 骨架屏：话题区 -->
             <template v-if="loading">
