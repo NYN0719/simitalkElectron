@@ -2,15 +2,15 @@ const { defineConfig } = require('@vue/cli-service')
 module.exports = defineConfig({
   lintOnSave: false,
   transpileDependencies: true,
-  publicPath: '/',
+  publicPath: '/h5/community/chainless/',
   devServer: {
     port: 8083,
     proxy: {
       '/api': {
-        target: 'https://imadmin.simitalk.top/prod-api/', // 后端服务器地址
+        target: 'http://192.168.1.21:16010/stage-api/', // 后端服务器地址
         changeOrigin: true, // 允许跨域
         pathRewrite: {
-          '^/api': '/webApi'
+          '^/api': ''
         },
         logLevel: 'debug'  // 添加调试日志
       }

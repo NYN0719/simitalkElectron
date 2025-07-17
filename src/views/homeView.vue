@@ -4,6 +4,11 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import BaseToast from '@/components/BaseToast.vue'
 import { getTopicList, getCommunityList, getRecommendList } from '@/api/home'
+// Swiper 相关引入
+import { Swiper, SwiperSlide } from 'swiper/vue';
+import 'swiper/css';
+import 'swiper/css/pagination';
+import { Pagination } from 'swiper/modules';
 
 const { t } = useI18n()
 const activeTab = ref('discover') // 默认为广场
@@ -11,8 +16,8 @@ const activeContentTab = ref('featured') // 默认为广场精选
 const topicNames = ref([]) // 添加topicNames响应式变量
 const communityList = ref([]) // 添加communityList响应式变量
 const topicData = ref(null)
-const loading = ref(false)
-const loading1 = ref(false)
+const loading = ref(true)
+const loading1 = ref(true)
 const userInfo = ref([])
 const currentImageIndex = ref({})   // 当前图片索引
 const touchStartX = ref({}) // 存储触摸/鼠标开始位置
@@ -100,14 +105,15 @@ onUnmounted(() => {
 // 获取话题
 const fetchData = async () => {
   try {
-    loading.value = true
     const response = await getTopicList({ page: 1, size: 10 })
     if (response.data && response.data.content) {
       topicData.value = response.data.content
+      loading.value = false
       // 提取topicName并只取前5个
       topicNames.value = response.data.content.data.map(item => item.topicName)
     }
   } catch (error) {
+    loading.value = true
     if (error.response) {
       console.error('错误状态码：', error.response.status)
       console.error('错误信息：', error.response.data)
@@ -120,7 +126,6 @@ const fetchData = async () => {
 //获取帖子列表
 const fetchData1 = async (isOfficial = false, isAppend = false) => { 
     try {
-        loading1.value = true
         const params = {
             page: page.value,
             size: pagesize.value,
@@ -138,7 +143,6 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
         if (response.data && response.data.content) {
             const data = response.data.content.data
             communityList.value = Object.values(data)
-            
             const newList = communityList.value[3].map(item => ({
                 userHeadUrl: item.userHeadUrl,
                 userNick: item.userNick,
@@ -162,6 +166,7 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
                 userInfo.value = newList
             }
             hasMore.value = newList.length === pagesize.value
+            loading.value = false
         } else {
             communityList.value = []
             if (!isAppend) userInfo.value = []
@@ -331,14 +336,20 @@ const selectAllTopic = () => {
         </div>
         <div class="banner">
            <div class="bannerList">
-             <div class="banner-info" @click="handleShowToast(t('homeView.message.downAppTips'))" v-for="user in recommendList" :key="user.userNick + user.userHeadUrl">
-                <div class="avatar">
-                    <img :src="user.userHeadUrl" class="recommend-avatar">
-                </div>
-                <div class="recommend-name">
-                    <span class="name-text">{{ user.userNick.length > 4 ? user.userNick.slice(0, 4) + '...' : user.userNick }}</span>
-                </div>
-            </div>
+             <!-- 骨架屏：推荐用户 -->
+             <template v-if="loading">
+               <div class="skeleton-avatar" v-for="n in 5" :key="n"></div>
+             </template>
+             <template v-else>
+               <div class="banner-info" @click="handleShowToast(t('homeView.message.downAppTips'))" v-for="user in recommendList" :key="user.userNick + user.userHeadUrl">
+                  <div class="avatar">
+                      <img v-lazy="user.userHeadUrl" class="recommend-avatar">
+                  </div>
+                  <div class="recommend-name">
+                      <span class="name-text">{{ user.userNick.length > 4 ? user.userNick.slice(0, 4) + '...' : user.userNick }}</span>
+                  </div>
+              </div>
+             </template>
            </div>
             <div class="more" @click="handleShowToast(t('homeView.message.downAppTips'))">         
                 <span class="all">{{t('homeView.message.allPeople')}}</span>
@@ -356,13 +367,19 @@ const selectAllTopic = () => {
                   :class="{ 'active-topic': topicsParam.length === 0 }"
                 >全部</span>
             </div>
-            <div class="topic-item" v-for="(item, index) in topicNames" :key="index">
-                <span 
-                  class="topic-item-text" 
-                  :class="{ 'active-topic': topicsParam[0] === item }"
-                  @click="selectTopic(item)"
-                >{{ item }}</span>
-            </div>
+            <!-- 骨架屏：话题区 -->
+            <template v-if="loading">
+              <div class="skeleton-topic" v-for="n in 5" :key="n"></div>
+            </template>
+            <template v-else>
+              <div class="topic-item" v-for="(item, index) in topicNames" :key="index">
+                  <span 
+                    class="topic-item-text" 
+                    :class="{ 'active-topic': topicsParam[0] === item }"
+                    @click="selectTopic(item)"
+                  >{{ item }}</span>
+              </div>
+            </template>
             <div class="topic-more" @click="handleShowToast(t('homeView.message.downAppTips'))">
                 <span class="topic-more-text">{{t('homeView.message.moreTopic')}}</span>
             </div>
@@ -399,10 +416,20 @@ const selectAllTopic = () => {
                     </div>
                 </transition>
             </div>
-            <div class="card" v-for="(item,index) in userInfo" :key="index" >
+            <!-- 骨架屏：帖子列表 -->
+            <template v-if="loading1">
+              <div class="skeleton-card" v-for="n in 3" :key="n">
+                <div class="skeleton-header"></div>
+                <div class="skeleton-text"></div>
+                <div class="skeleton-img"></div>
+                <div class="skeleton-footer"></div>
+              </div>
+            </template>
+            <template v-else>
+              <div class="card" v-for="(item,index) in userInfo" :key="index" >
                 <div class="card-header">
                     <div class="personal-info" @click="handleShowToast(t('homeView.message.downAppTips'))" >
-                        <img :src="item.userHeadUrl" class="avatar-img" />
+                        <img v-lazy="item.userHeadUrl" class="avatar-img" />
                         <div class="name-time">
                             <span class="name">{{ item.userNick }}</span>
                             <span class="card-time">{{item.relativeTime}}</span>
@@ -429,24 +456,18 @@ const selectAllTopic = () => {
                     <!-- <br> -->
                     <div class="card-text-topic" v-for="(topic, idx) in item.topics" :key="idx">#{{ topic }}</div>
                 </div>
-                <div class="card-img" v-if="item.imagesPreview && item.imagesPreview.length" @click="goToDetails(item)">
-                    <div class="image-container"
-                        @touchstart="(e) => handleStart(e, index)"
-                        @touchend="(e) => handleEnd(e, index)"
-                        @mousedown="(e) => handleStart(e, index)"
-                        @mouseup="(e) => handleEnd(e, index)"
-                        @mousemove="(e) => handleMove(e, index)"
-                        @mouseleave="() => handleLeave(index)">
-                        <img :src="item.imagesPreview[currentImageIndex[index] || 0]" class="card-img-icon" />
-                        <!-- 图片指示器 -->
-                        <div class="image-indicators" v-if="item.imagesPreview.length > 1">
-                            <span 
-                                v-for="(_, imgIndex) in item.imagesPreview" 
-                                :key="imgIndex"
-                                :class="{ active: (currentImageIndex[index] || 0) === imgIndex }"
-                            ></span>
-                        </div>
-                    </div>
+                <div class="card-img" v-if="item.imagesPreview && item.imagesPreview.length">
+                     <Swiper
+                       :slides-per-view="1"
+                       :loop="item.imagesPreview.length > 1"
+                       :modules="[Pagination]"
+                       :pagination="{ clickable: true }"
+                       class="card-swiper"
+                     >
+                       <SwiperSlide v-for="(img, imgIndex) in item.imagesPreview" :key="imgIndex">
+                         <img :src="img" class="card-img-icon" />
+                       </SwiperSlide>
+                     </Swiper>
                 </div>
                 <div class="card-group" v-if="item.groupHeadUrl && item.groupName && item.groupCurrenPersonNum" @click="handleShowToast(t('homeView.message.downAppTips'))">
                     <div class="group-info">
@@ -485,6 +506,7 @@ const selectAllTopic = () => {
                 <div class="line">
                 </div>
             </div>
+            </template>
         </div>
         <div class="down-tips" @click="goDownload">
             <span class="downTips-text">{{t('homeView.message.downTips')}}</span>
@@ -1165,6 +1187,77 @@ const selectAllTopic = () => {
     background: #3D8AF5;
     color: #fff;
     border-radius: 18px;
+}
+.skeleton-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  background: #eee;
+  margin-right: 15px;
+  animation: skeleton-loading 1.2s infinite linear;
+}
+.skeleton-topic {
+  width: 60px;
+  height: 32px;
+  border-radius: 18px;
+  background: #eee;
+  margin-right: 10px;
+  display: inline-block;
+  animation: skeleton-loading 1.2s infinite linear;
+}
+.skeleton-card {
+  width: 95%;
+  margin: 20px auto 0 auto;
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  box-sizing: border-box;
+  animation: skeleton-loading 1.2s infinite linear;
+}
+.skeleton-header {
+  width: 120px;
+  height: 20px;
+  background: #eee;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.skeleton-text {
+  width: 100%;
+  height: 16px;
+  background: #eee;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+.skeleton-img {
+  width: 100%;
+  height: 180px;
+  background: #eee;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.skeleton-footer {
+  width: 60%;
+  height: 16px;
+  background: #eee;
+  border-radius: 8px;
+}
+@keyframes skeleton-loading {
+  0% { background-color: #eee; }
+  50% { background-color: #f5f5f5; }
+  100% { background-color: #eee; }
+}
+.card-swiper {
+  width: 100%;
+  height: 551px;
+}
+/* Swiper 分页小圆点样式 */
+::v-deep .swiper-pagination-bullet {
+  background: #3D8AF5;
+  opacity: 0.5;
+}
+::v-deep .swiper-pagination-bullet-active {
+  background: #3D8AF5;
+  opacity: 1;
 }
 </style>
 
