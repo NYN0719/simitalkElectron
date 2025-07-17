@@ -346,4 +346,9 @@ export default {
     url: '/v1/translate/feedbackTranslate',
     glbUrl: '/v1/translate/opinion',
   },
+  revokeGroupMessage:{
+    method:"post",
+    url: '/v1/group/revokeGroupMessage',
+    glbUrl: '/v1/group/revokeGroupMessage'
+  }
 };

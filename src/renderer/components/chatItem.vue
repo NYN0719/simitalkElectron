@@ -355,7 +355,7 @@ const isHasTranslateContent = computed(()=>{
       {{ chatFormatTimestamp(chatItem.msgTime) }}
     </p>
     <div
-      v-if="chatItem.msgType === MESSAGE_TYPE.REVOKE"
+      v-if="chatItem.msgType === MESSAGE_TYPE.REVOKE || chatItem.msgType === MESSAGE_TYPE.REVOKE_MANAGER"
       class="chat-item-revoke"
     >
       <!-- 撤回消息 -->

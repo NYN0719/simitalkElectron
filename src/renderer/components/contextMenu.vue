@@ -344,8 +344,10 @@ const quote = () => {
   hideMenu();
 };
 
+const showRevokeDialog = ref(false);
+const revokeReason = ref("");
 const revoke = () => {
-  if (new Date().getTime() - chatItemObj.value.msgTime < 3 * 60 * 1000) {
+  if (chatItemObj.value.msgBelong === 0 && new Date().getTime() - chatItemObj.value.msgTime < 3 * 60 * 1000) {
     createMessage(getI18nPath('recallSuccess'))
     // $message.success("撤回成功");
     const msgItem = {
@@ -357,12 +359,30 @@ const revoke = () => {
       },
     };
     sendMessage(msgItem);
+  } else if(chatStore.nowSessionRole > 0){
+    showRevokeDialog.value = true;
   } else {
     createMessage(getI18nPath('recallTime'))
     // $message.error("超过撤回时间");
   }
   hideMenu();
 };
+const managerRevoke = async ()=>{
+  
+  const res = await useAsyncData("revokeGroupMessage",{
+    revokeUserId: chatItemObj.value.senderID,
+    groupId: nowSession.value.thirdID,
+    messageId: chatItemObj.value.clientMsgID,
+    reason: revokeReason.value
+  })
+  showRevokeDialog.value = false;
+  if(res.resultCode != 200){
+    createMessage(res.resultDesc)
+  }else{
+    createMessage(getI18nPath('recallSuccess'))
+  }
+  
+}
 
 const deleteChatDialogVisible = ref(false);
 const deleteChat = () => {
@@ -762,9 +782,10 @@ const handleTranslateFeeback = async () => {
         <li
           @click="revoke"
           v-if="
-            chatItemObj.msgBelong === 0 &&
+            (chatItemObj.msgBelong === 0 &&
             showRevoke &&
-            chatItemObj.msgState == 2
+            chatItemObj.msgState == 2) ||
+            chatStore.nowSessionRole > 0
           "
         >
           {{ getI18nPath('reCall') }}
@@ -844,7 +865,27 @@ const handleTranslateFeeback = async () => {
         </div>
       </template>
     </el-dialog>
+    
   </div>
+  <el-dialog
+    v-model="showRevokeDialog"
+    title="确定撤回消息吗"
+    align-top
+    width="300"
+    destroy-on-close
+    @close="showRevokeDialog = false"
+  >
+    <div>消息内容:</div>
+    <div class="revokeContentContain">{{ chatItemObj.msgContent }}</div>
+    <el-input v-model="revokeReason" style="width: 100%" placeholder="请输入撤回原因" />
+
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button @click="showRevokeDialog = false">取消</el-button>
+        <el-button type="primary" @click="managerRevoke">确定</el-button>
+      </div>
+    </template>
+  </el-dialog>
 </template>
 <style scoped lang="less">
 .context-menu-box {
@@ -892,5 +933,14 @@ const handleTranslateFeeback = async () => {
   top: 0;
   left: 0;
   z-index: 999;
+}
+.revokeContentContain{
+  margin:10px 0 ;
+  line-height: 1.5;
+  -webkit-line-clamp: 2; 
+  overflow: hidden; 
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
 }
 </style>

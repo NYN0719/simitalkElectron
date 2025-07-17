@@ -319,4 +319,9 @@ export default {
     url: '/v1/translate/toTargetLanguage',
     glbUrl: '/v1/translate/translate'
   },
+  revokeGroupMessage:{
+    method:"post",
+    url: '/v1/group/revokeGroupMessage',
+    glbUrl: '/v1/group/revokeGroupMessage'
+  }
 };

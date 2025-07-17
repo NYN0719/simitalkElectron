@@ -212,7 +212,7 @@ async function handleChatRevokeMessage(chatObj) {
   }
   chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
   chatObj.messageType = Number(chatObj.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
-  if (chatObj.chartType === 0) {
+  if (chatObj.chartType === 0 || chatObj.chartType === 1) {
     if (!chatObj.clientTableId) {
       chatObj.clientTableId = Number(chatObj.sendUserId || chatObj.friendUserId)
     }
@@ -288,6 +288,7 @@ async function identifyMessageType(item, isHistory) {
       await handleFileMessage(item, isHistory)
       break
     case MESSAGETYPE.REVOKE:
+    case MESSAGETYPE.REVOKE_MANAGER:
       await handleRevokeMessage(item, isHistory)
       break
     case MESSAGETYPE.GROUPANNOUNCEMENT:
@@ -387,7 +388,7 @@ async function getAllUnreadMessages(message){
         // 过滤撤回消息
         
         group.chartList.forEach(item => {
-          if (item.messageType == MESSAGETYPE.REVOKE) {
+          if (item.messageType == MESSAGETYPE.REVOKE || item.messageType == MESSAGETYPE.REVOKE_MANAGER) {
             revokeMsg.push(item);
           }
         });
@@ -401,7 +402,7 @@ async function getAllUnreadMessages(message){
         
         const promises = group.chartList.map(item => {
           item.chartType = 1
-          item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
+          item.messageType = Number(item.messageType)
           return identifyMessageType(item, true)
         })
         const promises2 = revokeMsgIds.map(item => {
@@ -460,7 +461,7 @@ async function getAllUnreadMessages(message){
         // 过滤撤回消息
         
         friend.chartList.forEach(item => {
-          if (item.messageType == MESSAGETYPE.REVOKE) {
+          if (item.messageType == MESSAGETYPE.REVOKE || item.messageType == MESSAGETYPE.REVOKE_MANAGER) {
             revokeMsg.push(item);
           }
         });
@@ -474,7 +475,7 @@ async function getAllUnreadMessages(message){
         
         const promises = friend.chartList.map(item => {
           item.chartType = 0
-          item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
+          item.messageType = Number(item.messageType)
           return identifyMessageType(item, true)
         })
         const promises2 = revokeMsgIds.map(item => {

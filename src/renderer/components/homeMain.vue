@@ -870,6 +870,7 @@ const getGroupInfoWithUserList = async () => {
         groupInfo: res.content.groupInfo,
         thirdID: nowSession.value.thirdID,
       });
+      chatStore.setNowSessionRole(res.content.groupInfo.groupUserId === userInfo.id?2:res.content.groupInfo.groupManage)
     }
   }catch(e){
     groupInfoWithUserList.value = null
@@ -894,6 +895,7 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
     apiController.abortAll()
     moredrawer.value = false;
     chatStore.setForwardMsgList([]);
+    chatStore.setNowSessionRole(0);
     getGroupLogFromLocal();
     getGroupInfoWithUserList()
   }
