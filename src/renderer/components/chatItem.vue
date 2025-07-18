@@ -544,11 +544,11 @@ const isHasTranslateContent = computed(()=>{
                   :chatItem="chatItem"
                   :multiSelect="chatStore.multiSelect"
                 />
-                <ChatItemOutLink
+                <!-- <ChatItemOutLink
                   v-else-if="chatItem.msgType === MESSAGE_TYPE.OUTLINK"
                   :chatItem="chatItem"
                   :multiSelect="chatStore.multiSelect"
-                />
+                /> -->
                 <!-- 特殊处理 -->
                 <div v-else-if="chatItem.msgType == 30 && !messages?.length">
                   {{ getI18nPath('notSupportMsg') }}
