@@ -4,6 +4,7 @@ import { store } from "../ele-store.js";
 import { resolve } from "path";
 import { createSessionTable } from "./sessionSQLiteManager.js";
 import { createGroupUserTable } from "./groupUserManager.js";
+import ChatManager from "../sqlManager/chatManager";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
 const sqlite3 = sqlite.verbose();
 let db = undefined;
@@ -29,15 +30,14 @@ function initDB(event, userId) {
         // 创建必要表
         await createSessionTable();
         await createGroupUserTable();
-        const initDBAddColumn = store.get("state.initDBAddColumn") || 0;
-        // 如果initDBAddColumn为0，则添加msgRiskInfo  messageTranslateContent  messageTranslateStatus 列
+        await ChatManager.createTable();
+        console.log('importAllChatTablesToMsgTable complete',Date.now())
+        const initDBAddColumn = store.get("state.importAllChatTablesToMsgTable") || 0;
         if(initDBAddColumn == 0){
           // 仅仅添加一次
-          // 添加msgRiskInfo  messageTranslateContent  messageTranslateStatus 列
-          await addColumnToAllTable();
+          await importAllChatTablesToMsgTable();
         }
-        await repaceAllGroupTableColumn2NewColumn()
-        store.set("state.initDBAddColumn",1);
+        store.set("state.importAllChatTablesToMsgTable",1);
         // 版本检查和一次性任务
         const currentVersion = store.get("appVersion");
         if(store.get("oneTimeJob") != currentVersion){
@@ -800,6 +800,57 @@ const repaceColumn2NewColumn = async (tableName,oldColumn,newColumn)=>{
     })
   })
 }
+/**
+ * 将所有聊天相关表(friend_msg_xxx, groupChatTable_xxx)的数据导入到msgTable
+ * 使用事务和prepare语句批量插入以提升速度
+ */
+async function importAllChatTablesToMsgTable() {
+  const tables = await getAllChatTableNames();
+  await ChatManager.clearChatData();
+
+  await new Promise((resolve, reject) => {
+    db.serialize(() => {
+      db.run('PRAGMA synchronous = OFF');
+      db.run('BEGIN TRANSACTION');
+      const stmt = db.prepare(
+        `INSERT INTO msgTable (
+          sessionID, clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgRiskInfo, msgContent, messageTranslateContent, messageTranslateStatus, callIdList
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      );
+
+      (async () => {
+        for (const table of tables) {
+          let sessionID = table.split('_').pop();
+          const rows = await new Promise(res => {
+            db.all(`SELECT * FROM ${table}`, (err, rows) => {
+              if (err) res([]);
+              else res(rows);
+            });
+          });
+          for (const row of rows) {
+            stmt.run([
+              sessionID,
+              row.clientMsgID || row.msgID || null,
+              row.serverMsgID || null,
+              row.senderID || row.userId || null,
+              row.msgBelong || null,
+              row.msgType || null,
+              row.msgState || null,
+              row.msgTime || null,
+              row.msgRiskInfo || null,
+              row.msgContent || row.content || row.message || null,
+              row.messageTranslateContent || null,
+              row.messageTranslateStatus || null,
+              row.callIdList || row.callIDList || null,
+            ]);
+          }
+        }
+        stmt.finalize();
+        db.run('COMMIT', resolve);
+      })();
+    });
+  });
+}
 export {
   initDB,
   closeDB,
@@ -825,5 +876,6 @@ export {
   getChatTableLatest,
   getChatGroupTableLatest,
   getAllChatTableNames,
-  repaceColumn2NewColumn
+  repaceColumn2NewColumn,
+  importAllChatTablesToMsgTable
 };

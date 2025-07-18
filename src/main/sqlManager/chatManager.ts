@@ -1,0 +1,210 @@
+import { getDatabaseConnection } from "../SQLite/SQLiteUtils";
+
+interface ChatDataStruct{
+    ID?: number,
+    // 消息所属会话id
+    sessionID: number,
+    clientMsgID: string,
+    serverMsgID: string,
+    senderID: number,
+    /**
+     * 谁发送的   0 自己  1 朋友  2 提醒消息
+     */
+    msgBelong: 0 | 1, 
+    msgType: number,
+    /**
+     * 消息状态  0原生  1  发送中  2 成功  3 失败
+     */
+    msgState: 0 | 1 | 2 | 3, 
+    msgTime: number,
+    msgContent?: string,
+    messageTranslateContent?: string,
+    messageTranslateStatus?: number,
+    callIdList?: string,
+}
+
+class ChatManager {
+    private tableName: String = "msgTable";
+    private static instance: ChatManager;
+    constructor() {
+        
+    }
+    static getInstance() {
+        if (!ChatManager.instance) {
+            ChatManager.instance = new ChatManager();
+        }
+        return ChatManager.instance;
+    }
+    async createTable() {
+        // 创建表
+        const createTableSql = `CREATE TABLE IF NOT EXISTS ${this.tableName}(
+            ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            sessionID INTEGER,
+            clientMsgID VARCHAR UNIQUE,
+            serverMsgID VARCHAR,
+            senderID INTEGER,
+            msgBelong INTEGER,
+            msgType INTEGER,
+            msgState INTEGER,   
+            msgTime INTEGER,
+            msgRiskInfo VARCHAR,
+            msgContent VARCHAR,
+            messageTranslateContent VARCHAR,
+            messageTranslateStatus INTEGER,
+            callIdList TEXT
+        )`;
+        // 需要创建的索引
+        const indexSqls = [
+            `CREATE INDEX IF NOT EXISTS idx_session_id ON ${this.tableName}(sessionID)`,
+            `CREATE INDEX IF NOT EXISTS idx_client_msg ON ${this.tableName}(clientMsgID)`,
+            `CREATE INDEX IF NOT EXISTS idx_sender ON ${this.tableName}(senderID)`,
+            `CREATE INDEX IF NOT EXISTS idx_msg_belong ON ${this.tableName}(msgBelong)`,
+            `CREATE INDEX IF NOT EXISTS idx_msg_time ON ${this.tableName}(msgTime)`,
+            `CREATE INDEX IF NOT EXISTS idx_msg_type ON ${this.tableName}(msgType)`
+        ];
+        const db = getDatabaseConnection();
+        return new Promise<void>((resolve, reject) => {
+            db.run(createTableSql, (err) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    // 顺序创建索引
+                    let idx = 0;
+                    const next = () => {
+                        if (idx >= indexSqls.length) {
+                            resolve();
+                            return;
+                        }
+                        db.run(indexSqls[idx], (err2) => {
+                            if (err2) {
+                                reject(err2);
+                            } else {
+                                idx++;
+                                next();
+                            }
+                        });
+                    };
+                    next();
+                }
+            });
+        });
+    }
+
+    async insertChatData(item:ChatDataStruct): Promise<void> {
+        return new Promise<void>((resolve, reject) => {
+            const sql = `INSERT OR REPLACE INTO ${this.tableName} 
+                (sessionId,clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent,messageTranslateContent,messageTranslateStatus,callIdList) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+            const params = [
+                item.sessionID,
+                item.clientMsgID,
+                item.serverMsgID,
+                item.senderID,
+                item.msgBelong,
+                item.msgType,
+                item.msgState,
+                item.msgTime,
+                item.msgContent,
+                item.messageTranslateContent,
+                item.messageTranslateStatus,
+                item.callIdList
+            ];
+            const db = getDatabaseConnection()
+            db.run(sql, params, function(err) {
+                if (err) {
+                    console.error("insertChatData error:", err);
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }
+
+    async updateChatData(sessionID: number,clientMsgID: string, data: Partial<ChatDataStruct>): Promise<void> {
+        const fields = Object.keys(data) as (keyof ChatDataStruct)[];
+        if (fields.length === 0) {
+            return Promise.resolve();
+        }
+
+        const setClause = fields.map(field => `${field} = ?`).join(', ');
+        const params = fields.map(key => data[key]);
+        params.push(sessionID);
+        params.push(clientMsgID);
+
+        const sql = `UPDATE ${this.tableName} SET ${setClause} WHERE sessionID = ? AND clientMsgID = ?`;
+        const db = getDatabaseConnection()
+        return new Promise<void>((resolve, reject) => {
+            db.run(sql, params, function(err) {
+                if (err) {
+                    console.error("updateChatData error:", err);
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }
+
+    async deleteChatData(sessionId: number,clientMsgID: string): Promise<void> {
+        const sql = `DELETE FROM ${this.tableName} WHERE sessionId = ? AND clientMsgID = ?`;
+        const db = getDatabaseConnection()
+        return new Promise<void>((resolve, reject) => {
+            db.run(sql, [sessionId,clientMsgID], function(err) {
+                if (err) {
+                    console.error("deleteChatData error:", err);
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }
+
+    async queryChatData(page: number, pageSize: number): Promise<ChatDataStruct[]> {
+        const offset = (page - 1) * pageSize;
+        const sql = `SELECT * FROM ${this.tableName} ORDER BY msgTime DESC LIMIT ? OFFSET ?`;
+        const db = getDatabaseConnection()
+        return new Promise<ChatDataStruct[]>((resolve, reject) => {
+            db.all(sql, [pageSize, offset], (err, rows: ChatDataStruct[]) => {
+                if (err) {
+                    console.error("queryChatData error:", err);
+                    reject(err);
+                } else {
+                    resolve(rows);
+                }
+            });
+        });
+    }
+
+    async getChatDataByClientMsgID(sessionID: number,clientMsgID: string): Promise<ChatDataStruct | null> {
+        const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND clientMsgID = ?`;
+        const db = getDatabaseConnection()
+        return new Promise<ChatDataStruct | null>((resolve, reject) => {
+            db.get(sql, [sessionID,clientMsgID], (err, row: ChatDataStruct) => {
+                if (err) {
+                    console.error("getChatDataByClientMsgID error:", err);
+                    reject(err);
+                } else {
+                    resolve(row || null);
+                }
+            });
+        });
+    }
+    async clearChatData(){
+        const sql = `DELETE FROM ${this.tableName}`;
+        const db = getDatabaseConnection()
+        return new Promise<void>((resolve, reject) => {
+            db.run(sql, (err) => {
+                if (err) {
+                    console.error("clearChatData error:", err); 
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }
+}
+
+export default ChatManager.getInstance();

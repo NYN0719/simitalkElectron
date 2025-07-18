@@ -74,9 +74,9 @@ async function createFriendTables(event, friendList) {
     if (!group || !Array.isArray(group.data) || group.data.length === 0) {
       return []; // 处理空或无效的group.data
     }
-    return group.data.map(friend => friend.userId);
+    return group.data
   });
-
+  console.log('2222userIds',userIds)
   if (userIds.length === 0) {
     console.log('no userIds'); // 处理空userIds数组
     return; // 提前退出，如果没有任何用户ID
@@ -84,7 +84,7 @@ async function createFriendTables(event, friendList) {
 
   try {
     // 使用Promise.all并行处理所有用户ID的创建聊天表任务
-    await Promise.all(userIds.map(userId => createChatTable(userId)));
+    // await Promise.all(userIds.map(userId => createChatTable(userId)));
   } catch (error) {
     // 捕获并处理任何在创建聊天表过程中发生的错误
     console.error('userIds==>error:', error);

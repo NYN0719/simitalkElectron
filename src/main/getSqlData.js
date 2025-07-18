@@ -192,68 +192,10 @@ export const getChat = async (
       })
     }
     const friendList = store.get(`fiendList`);
-    if (netChange) {
-      for (let i = 0; i < data.length; i++) {
-        const item = data[i];
-        if (item.msgState === 1) {
-          // item.msgState = 3;
-          if (item.msgType === 5 || item.msgType === 13) {
-            const { msgContent, clientMsgID } = item;
-            const parsedContent = JSON.parse(msgContent);
-            // 文件状态
-            parsedContent.fileState = 2;
-            item.msgContent = JSON.stringify(parsedContent);
-            // 暂停上传
-            const fileSliceUploader = fileSliceUploaderMap.get(clientMsgID);
-            if (fileSliceUploader) {
-              fileSliceUploader.cancelOrPause();
-              fileSliceUploaderMap.delete(clientMsgID);
-            }
-            // 暂停下载
-            const fileSliceDownloader = fileSliceDownloaderMap.get(clientMsgID);
-            if (fileSliceDownloader) {
-              fileSliceDownloader.cancelOrPause({
-                ...item,
-                thirdID: groupID,
-                thirdType: 1,
-              });
-              fileSliceDownloader.delete(clientMsgID);
-            }
-          }
-          updateChatToTable(friendID, item);
-        }
-        await modifyChatItem(item, nowSession,userInfo,friendList);
-      }
-      return data;
-    }
     //获取会当前会话数据
     //  统一由messageStateManager处理
     for (let i = 0; i < data.length; i++) {
       const item = await generateNewChatMsgData(data[i])
-      // if (item.msgState === 1) {
-      //   const msgTime = item.msgTime;
-      //   const nowTime = new Date().getTime();
-      //   const time = (nowTime - msgTime) / 1000;
-      //   if (item.msgType === 0 || item.msgType === 25) {
-      //     if (time > 5) {
-      //       item.msgState = 3;
-      //       // 异步更新数据库
-      //       updateChatToTable(friendID, item);
-      //     }
-      //   } else if (item.msgType === 1) {
-      //     if (time > 60 * 1) {
-      //       item.msgState = 3;
-      //       // 异步更新数据库
-      //       updateChatToTable(friendID, item);
-      //     }
-      //   } else if (item.msgType === 5) {
-      //     if (time > 60 * 3) {
-      //       item.msgState = 3;
-      //       // 异步更新数据库
-      //       updateChatToTable(friendID, item);
-      //     }
-      //   }
-      // }
       await modifyChatItem(item, nowSession,userInfo,friendList);
     }
     return data;
