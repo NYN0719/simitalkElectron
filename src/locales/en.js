@@ -31,5 +31,17 @@ export default {
         downTips:'Download SimiTalkApp',
         openApp:'Open SimiTalkApp',
         downAppTips:'Private chat does not store data'
-      }
+      },
+    headerTop:{
+      download:'Download',
+      title:'Explore Wonderful Communities',
+      desc:'Discover interesting topics, join exciting discussions, and share your thoughts with like-minded friends',
+      ios:'ios',
+      android:'android'
+    },
+    AppDialog:{
+      title: "Download the App to Interact",
+      desc: "To enjoy the full community experience, please download the SimiTalk App to continue.",
+      btnText: "Got it"
+    }
 }

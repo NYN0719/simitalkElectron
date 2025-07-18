@@ -20,9 +20,9 @@
 <script setup>
 const props = defineProps({
   modelValue: Boolean,
-  title: { type: String, default: '请下载 App 参与互动' },
-  desc: { type: String, default: '为了带来更完整的社区体验，请下载 SimiTalk App 后继续操作。' },
-  btnText: { type: String, default: '知道了' }
+  title: { type: String, default: 't(AppDialog.title)' },
+  desc: { type: String, default: 't(AppDialog.desc)' },
+  btnText: { type: String, default: 't(AppDialog.btnText)' }
 })
 const emit = defineEmits(['update:modelValue'])
 function close() {

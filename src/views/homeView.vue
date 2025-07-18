@@ -331,9 +331,9 @@ const showDownloadMenu = ref(false)
 const handleDownloadMenuClick = (type) => {
   showDownloadMenu.value = false
   if (type === 'ios') {
-    window.location.href = 'https://simitalk.top/'
+    window.location.href = 'https://simitalk.top/download'
   } else {
-    window.location.href = 'https://simitalk.top/'
+    window.location.href = 'https://oss-ga.simitalk.top/n/idpdeuxb29fz/b/bucket-im/o/package/SimiTalk_1.1.2.apk'
   }
 }
 
@@ -353,16 +353,16 @@ function handleShowDialog() {
                 <div class="header-top-right" @click.stop="showDownloadMenu = !showDownloadMenu">
                     <img src="@/assets/images/header-down.png" class="msg-img">
                     <span class="msg-text">
-                    下载
+                    {{t('headerTop.download')}}
                     </span>
                     <img src="@/assets/images/header-down-arrow.png" class="down-arrow-img">
                     <div v-if="showDownloadMenu" class="download-menu-card" @click.stop>
                         <div class="download-menu-item" @click="handleDownloadMenuClick('ios')">
-                            <span>苹果系统</span>
+                            <span>{{t('headerTop.ios')}}</span>
                             <span class="arrow">&gt;</span>
                         </div>
                         <div class="download-menu-item" @click="handleDownloadMenuClick('android')">
-                            <span>安卓系统</span>
+                            <span>{{t('headerTop.android')}}</span>
                         </div>
                     </div>
                 </div>
@@ -370,10 +370,10 @@ function handleShowDialog() {
         </div>
         <div class="header-down">
             <div class="header-down-text">
-                探索精彩社区
+                <span>{{t('headerTop.title')}}</span>
             </div>
             <div class="header-down-content-box">
-                发现有趣的话题，参与精彩的讨论，与志同道合的朋友分享你的想法
+                <span>{{t('headerTop.desc')}}</span>
             </div>
         </div>
         <div class="header-down-content">
@@ -571,9 +571,9 @@ function handleShowDialog() {
     <!-- filepath: /Users/cuiqinglong/Desktop/Simi_PC/community-h5/src/views/homeView.vue -->
 <AppDialog
   v-model="showDialog"
-  title="请下载 App 参与互动"
-  desc="为了带来更完整的社区体验，请下载 SimiTalk App 后继续操作。"
-  btnText="知道了"
+   :title="t('AppDialog.title')"
+  :desc="t('AppDialog.desc')"
+  :btnText="t('AppDialog.btnText')"
 />
     <BaseToast v-model="showToast" :message="toastMsg" />
 </template>

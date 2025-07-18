@@ -1,3 +1,4 @@
+import AppDialog from "@/components/AppDialog.vue";
 
 export default {
     homeView:{
@@ -32,6 +33,19 @@ export default {
         downTips:'下载SimiTalkApp',
         openApp:'打开SimiTalkApp',
         downAppTips:"私聊不存储数据"
-      }
+      },
+    headerTop:{
+      download:'下载',
+      title:'探索精彩社区',
+      desc:'发现有趣的话题，参与精彩的讨论，与志同道合的朋友分享你的想法',
+      ios:'苹果系统',
+      android:'安卓系统'
+
+    },
+    AppDialog:{
+      title: "请下载 App 参与互动",
+      desc: "为了带来更完整的社区体验，请下载 SimiTalk App 后继续操作。",
+      btnText: "知道了"
+    }
     
 }

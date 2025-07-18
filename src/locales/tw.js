@@ -31,5 +31,17 @@ export default {
       downTips:'下載SimiTalkApp',
       openApp:'打開SimiTalkApp',
       downAppTips:"私聊不儲存數據"
+    },
+    headerTop:{
+      download:'下載',
+      title:'探索精彩社區',
+      desc:'發現有趣的話題，參與精彩的討論，與志同道合的朋友分享你的想法',
+      ios:'蘋果系統',
+      android:'安卓系統'
+    },
+    AppDialog:{
+      title: "請下載 App 參與互動",
+      desc: "為了帶來更完整的社區體驗，請下載 SimiTalk App 後繼續操作。",
+      btnText: "知道了"
     }
 }
