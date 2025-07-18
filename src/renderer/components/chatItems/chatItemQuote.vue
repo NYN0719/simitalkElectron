@@ -942,6 +942,7 @@ onUnmounted(() => {
 </script>
 
 <style scoped lang="less">
+
 .quote-box {
   text-align: left;
   user-select: text;
@@ -1144,6 +1145,9 @@ pre {
 </style>
 
 <style>
+.el-image-viewer__close{
+  app-region: no-drag !important;
+}
 /* 添加全局样式 */
 .el-popper.is-light {
   user-select: text !important;

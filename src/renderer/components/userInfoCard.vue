@@ -351,8 +351,7 @@ const handleInputBlur = (event) => {
         <li
           class="userinfo-list-bot"
           v-if="userInfoCardObj.userInfo.addCardType !== 0"
-          style="border-bottom:solid 1px #ebebeb;"
-
+          style="border-bottom:solid 1px #ebebeb; height: auto;padding: 5px 0;"
         >
           <p class="userinfo-text">
             {{getI18nPath('sign')}}: {{ userInfoCardObj.userInfo.userSign || getI18nPath('notSetSign') }}
