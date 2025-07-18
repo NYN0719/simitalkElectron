@@ -1420,7 +1420,7 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
         padding-left: 27px;
         position: relative;
         flex-direction: column;
-        padding: 15px 0 15px 25px;
+        padding: 25px 0 5px 25px;
 
         .main-box-top-title {
           line-height: 22px;
