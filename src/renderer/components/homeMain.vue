@@ -223,6 +223,9 @@ const submitCreateChartSuccess = (nowSession) => {
     chatWarningRef.value?.getGroupInfo();
   }
 };
+const showChatWarning = computed(() => {
+  return import.meta.env.VITE_APP_TYPE !== "global"
+});
 sessionGG(nowSession.value);
 const moredrawer = ref(false);
 const searchGroupName = ref("");
@@ -1020,7 +1023,7 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
           :thirdID="nowSession.thirdID"
           :thirdType="nowSession.thirdType"
           :groupInfoWithUserList="groupInfoWithUserList"
-          v-if="nowSession.thirdID"
+          v-if="nowSession.thirdID&&showChatWarning"
         />
         <div class="netWorkCLass" v-if="!online">
           <img

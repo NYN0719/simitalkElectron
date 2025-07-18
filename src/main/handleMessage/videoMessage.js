@@ -27,16 +27,20 @@ export function downloadVideoImage(msgItem, msgData) {
 			msgContent.videoImageWidth = width
 			msgContent.videoImageHeight = height
 			msgData.msgContent = JSON.stringify(msgContent)
+			const msgTableData = {
+				msgContent: msgData.msgContent,
+			}
 			if (msgItem.chartType === 0) {
 				updateDataChat({ thirdID: msgItem.clientTableId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
-				insertOrReplaceChatToTable(msgItem.clientTableId, msgData).then(() => {
+				
+				insertOrReplaceChatToTable(msgItem.clientTableId, msgTableData).then(() => {
 					console.log('私聊视频缩略图下载成功，已更新数据库');
 				}).catch((error) => {
 					console.error('imageMsg downloadImage insertOrReplaceChatToTable error', error)
 				})
 			} else if (msgItem.chartType === 1) {
 				updateDataChat({ thirdID: msgItem.groupId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
-				insertOrReplaceGroupChatToTable(msgItem.groupId, msgData).then(() => {
+				insertOrReplaceGroupChatToTable(msgItem.groupId, msgTableData).then(() => {
 					console.log('群聊视频缩略图下载成功，已更新数据库');
 				}).catch((error) => {
 					console.error('imageMsg downloadImage insertOrReplaceGroupChatToTable error', error)

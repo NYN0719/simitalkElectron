@@ -115,7 +115,11 @@ const selectSession = async (items,type) => {
   const now = Date.now();
   if (now - lastSelectedTime.value <= 300) return; // 防抖
   // console.log('点击',Date.now())
-  
+  if(chatStore.nowSession.thirdID == items.thirdID){
+    chatStore.setNowSession({})
+  }else{
+    chatStore.setNowSession(items)
+  }
   if(items.isTop){
       if(items.unreadNum>0) currSessionPos.value = "topUnreadList";
       if(items.unreadNum==0) currSessionPos.value = "topCanFoldList";
