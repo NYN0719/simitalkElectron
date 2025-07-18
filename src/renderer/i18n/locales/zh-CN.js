@@ -372,6 +372,9 @@ export default {
           forwardMessageTooLong:'转发消息过长，请重新选择！',
           translateFeeback:'翻译反馈',
           translateFeebackSuccess:'我们已收到您的反馈',
+          confirmRevoke:'确定撤回消息吗',
+          messageContent:'消息内容',
+          inputRevokeReason:'请输入撤回原因',
         },
         createChatList: {
           //创建会话&群聊添加删除

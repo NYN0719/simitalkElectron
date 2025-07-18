@@ -5,6 +5,8 @@ import { handleReadCallback } from '../socket/readCallback'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 import { updateDataChat } from '../ipcMain/ipcMainChat'
+import ChatManager from '../SQLite/chatManager'
+import { MESSAGETYPE } from '../constant'
 
 
 async function handleRevokeMessage(msgItem, isHistory) {
@@ -45,6 +47,9 @@ async function handleRevokeMessage(msgItem, isHistory) {
     const senderID = Number(msgItem.sendUserId);
     const targetId = Number(msgItem.groupId);
     const clientMessageId = msgItem.messageBody.withdrawMessageId || msgItem.messageBody.revokeMessageId;
+
+    const chatManager = new ChatManager(1,targetId);
+    const oldData = await chatManager.getChatDataByClientMsgID(clientMessageId);
     
     const msgData = {
       clientMsgID: clientMessageId,
@@ -53,7 +58,7 @@ async function handleRevokeMessage(msgItem, isHistory) {
       msgBelong: msgItem.isSelf || global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
       msgType: msgItem.messageType,
       msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
-      msgTime: msgItem.messageBody.withdrawTime || msgItem.messageBody.msgTime,
+      msgTime: msgItem.messageBody.withdrawTime || oldData.msgTime,
       //文本消息内容
       msgContent: '',
     }
@@ -63,6 +68,7 @@ async function handleRevokeMessage(msgItem, isHistory) {
         updateDataChat({
           thirdID: targetId,
           thirdType: msgItem.chartType,
+          revokeManagerName: msgItem.messageType == MESSAGETYPE.REVOKE_MANAGER?msgItem.messageBody.sendUserNick:undefined,
           ...msgData
         })
       }

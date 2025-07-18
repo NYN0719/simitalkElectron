@@ -59,7 +59,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const chatListIsScrolledToBottom = ref(true); // 聊天列表虚拟列表组件引用
   const draftList = ref([]) // 草稿列表
   const checkSessionStatusId = ref(null); // 需要检查会话状态的id
-  const nowSessionRole = ref(0) //当前会话的角色 0普通,1管理员,2群主
+  const hasRevokePermission = ref(false) //当前会话的角色 0普通,1管理员,2群主
 
 
   // 合并消息查看
@@ -712,8 +712,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const setCheckSessionStatusId = (id)=>{
     checkSessionStatusId.value = id;
   }
-  const setNowSessionRole = (value)=>{
-    nowSessionRole.value = value;
+  const setHasRevokePermission = (value)=>{
+    hasRevokePermission.value = !!value;
   }
 
   return {
@@ -752,9 +752,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
     draftList,
     checkSessionStatusId,
     autoTranslate,
-    nowSessionRole,
+    hasRevokePermission,
     // Actions
-    setNowSessionRole,
+    setHasRevokePermission,
     setCheckSessionStatusId,
     setSessionState,
     setSessionList,

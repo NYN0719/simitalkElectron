@@ -334,6 +334,7 @@ const isNotViewLanguage = computed(()=>{
 const isHasTranslateContent = computed(()=>{
   return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(props.chatItem.msgType)
 })
+
 </script>
 <template>
   <div
@@ -361,7 +362,7 @@ const isHasTranslateContent = computed(()=>{
       <!-- 撤回消息 -->
       <p>
         {{
-          `${chatItem.msgBelong === 1 ? chatItem.nickName || chatItem.markName || chatItem.userNick : getI18nPath('you')} ${getI18nPath('recallMsg')}`
+          `${chatItem.msgBelong === 1 ? chatItem.msgType === MESSAGE_TYPE.REVOKE_MANAGER?chatItem.revokeManagerName || chatItem.nickName:chatItem.nickName || chatItem.markName || chatItem.userNick : getI18nPath('you')} ${getI18nPath('recallMsg')}`
         }}<span
           class="re-edit"
           @click="reEdit(chatItem.msgContent)"

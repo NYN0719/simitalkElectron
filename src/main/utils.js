@@ -307,6 +307,7 @@ async function getSessionContent(item, session) {
     case MESSAGETYPE.EXITGROUP:
       return getI18nMainPath('utils.userOutGroup')
     case MESSAGETYPE.REVOKE:
+    case MESSAGETYPE.REVOKE_MANAGER:
       const content = await resolveName(item, session)
       return content
     case MESSAGETYPE.GROUPANNOUNCEMENT:

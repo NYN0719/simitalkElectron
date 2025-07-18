@@ -376,6 +376,9 @@ export default {
           forwardMessageTooLong:'Forward message too long, please re-select!',
           translateFeeback:'Translation feedback',
           translateFeebackSuccess:'We have received your feedback',
+          confirmRevoke:'Confirm revoke',
+          messageContent:'Message content',
+          inputRevokeReason:'Please input revoke reason',
         },
         createChatList: {
           //Create conversation & group chat add/remove

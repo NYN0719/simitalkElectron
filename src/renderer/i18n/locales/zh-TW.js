@@ -358,6 +358,9 @@ export default{
                     forwardMessageTooLong:'轉發消息過長，請重新選擇！',
                     translateFeeback:'翻譯反饋',
                     translateFeebackSuccess:'我們已收到您的反饋',
+                    confirmRevoke:'確定撤回消息嗎',
+                    messageContent:'消息內容',
+                    inputRevokeReason:'請輸入撤回原因',
                 },
                 createChatList:{            //創建會話&群組聊天添加刪除
                     deleteUserSuces:'踢出成功',

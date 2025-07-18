@@ -399,6 +399,64 @@ export function isEmptyObj(obj){
   if(!obj) return true;
   return Object.getOwnPropertyNames(obj).length === 0
 }
+
+export function getChatItemContent(chatItem){
+  let type = chatItem.msgType
+  if (type === undefined) {
+    type = chatItem.messageType
+  }
+  switch (type) {
+    case MESSAGE_TYPE.TEXT:
+    case MESSAGE_TYPE.CHANGEDGROUPNAME:
+      return chatItem.msgContent
+    case MESSAGE_TYPE.IMAGE:
+      return $t('message.main.utils.image')
+    case MESSAGE_TYPE.VOICE:
+      return $t('message.main.utils.voice')
+    case MESSAGE_TYPE.RED_PACKET:
+      return $t('message.main.utils.redbox')
+    case MESSAGE_TYPE.FILE:
+      return $t('message.main.utils.file')
+    case MESSAGE_TYPE.ADDGROUP:
+      return $t('message.main.utils.newUser')
+    case MESSAGE_TYPE.CARD:
+      return $t('message.main.utils.card')
+    case MESSAGE_TYPE.EXITGROUP:
+      return $t('message.main.utils.userOutGroup')
+    case MESSAGE_TYPE.REVOKE:
+    case MESSAGE_TYPE.REVOKE_MANAGER:
+      return $t('message.main.utils.removeMsg');
+    case MESSAGE_TYPE.GROUPANNOUNCEMENT:
+      return $t('message.main.utils.announcement')
+    case MESSAGE_TYPE.VIDEO:
+      return $t('message.main.utils.audio')
+    case MESSAGE_TYPE.ADMINSPEAKS:
+      return $t('message.main.utils.breakCall')
+    case MESSAGE_TYPE.INFORMEXITGROUP:
+      try{
+        const msgContent = JSON.parse(item.msgContent)
+        if(msgContent.outGroupMessage){
+          return $t('message.main.utils.kickout')
+        }
+        return $t('message.main.utils.voiceCall')
+      }catch(e){
+        return $t('message.main.utils.voiceCall')
+      }
+    case MESSAGE_TYPE.CHANGEDBAN:
+      return $t('message.main.utils.changePermissions')
+    case MESSAGE_TYPE.GROUPAVATAR:
+      return $t('message.main.utils.changeGroupAvatar')
+    case MESSAGE_TYPE.QUOTE:
+      return $t('message.main.utils.quoteMsg')
+    case MESSAGE_TYPE.ARTICLE:
+      return $t('message.main.utils.article')
+    case MESSAGE_TYPE.FORWARD:
+      return $t('message.main.utils.forward')
+    default:
+      return $t('message.main.utils.newMsg')
+  }
+}
+
 export {
   generateSignature,
   debounce,
