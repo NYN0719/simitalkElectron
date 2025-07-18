@@ -8,6 +8,7 @@ import { Swiper, SwiperSlide } from 'swiper/vue';
 import 'swiper/css';
 import 'swiper/css/pagination';
 import { Pagination } from 'swiper/modules';
+import AppDialog from '@/components/AppDialog.vue'
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
@@ -21,6 +22,10 @@ const toastMsg = ref('')
 const likeUsers = ref([]) // 点赞用户列表
 
 
+const showDialog = ref(false)
+function handleShowDialog() {
+  showDialog.value = true
+}
 
 onMounted(async () => {
     await fetchData()
@@ -151,14 +156,14 @@ function handleForward() {
         </div>
         <div class="content" v-if="detail">
             <div class="card-header">
-                <div class="personal-info" @click="handleShowToast(t('homeView.message.downAppTips'))">
+                <div class="personal-info" @click="handleShowDialog">
                     <img :src="detail.userHeadUrl" class="avatar-img" />
                     <div class="name-time">
                         <span class="name">{{ detail.userNick }}</span>
                         <span class="card-time">ID:{{ detail.userName }}</span>
                     </div>
                 </div>
-                <div class="follow-info" @click="handleShowToast(t('homeView.message.downAppTips'))">
+                <div class="follow-info" @click="handleShowDialog">
                     <div class="follow-btn">
                         <span class="follow-text">{{t('homeView.message.follow')}}</span>
                     </div>
@@ -194,7 +199,7 @@ function handleForward() {
                     <img src="../assets/images/comment-icon.png" class="menu-icon" />
                     <span class="menu-text">{{ detail.commentCount }}</span>
                 </div>
-                <div class="forward menu-div" @click.stop="handleForward">
+                <div class="forward menu-div" @click.stop="handleShowDialog">
                     <img src="../assets/images/forward-icon.png" class="menu-icon" />
                     <span class="menu-text">{{ detail.forwardCount }}</span>
                 </div>
@@ -259,7 +264,12 @@ function handleForward() {
             </div>
         </div>
     </div>
-    <BaseToast v-model="showToast" :message="toastMsg" />
+    <AppDialog
+  v-model="showDialog"
+  title="请下载 App 参与互动"
+  desc="为了带来更完整的社区体验，请下载 SimiTalk App 后继续操作。"
+  btnText="知道了"
+/>
 </template>
 
 <style scoped>
