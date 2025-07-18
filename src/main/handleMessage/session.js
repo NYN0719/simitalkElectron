@@ -158,7 +158,7 @@ async function setSession(item, length,forceAdd) {
       disturbSetting,
       sessionContent: '',
       sessionTime: newItem.msgTime || new Date().getTime(),
-      unreadNum: isAddUnreadNum ? addLength : 0,
+      unreadNum: isAddUnreadNum ? Math.max(addLength,0) : 0,
       show: 0
     }
     const sessionContent = await getSessionContent(newItem, sqlData)
