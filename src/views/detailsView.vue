@@ -152,7 +152,7 @@ function handleForward() {
         <div class="content" v-if="detail">
             <div class="card-header">
                 <div class="personal-info" @click="handleShowToast(t('homeView.message.downAppTips'))">
-                    <img :src="detail.userHeadUrl" class="avatar-img" />
+                    <img v-lazy="detail.userHeadUrl" class="avatar-img" />
                     <div class="name-time">
                         <span class="name">{{ detail.userNick }}</span>
                         <span class="card-time">ID:{{ detail.userName }}</span>
@@ -181,7 +181,7 @@ function handleForward() {
                   class="card-swiper"
                 >
                   <SwiperSlide v-for="(img, imgIndex) in detail.images" :key="imgIndex">
-                    <img :src="img" class="card-img-icon" />
+                    <img :src="img"  class="card-img-icon" />
                   </SwiperSlide>
                 </Swiper>
             </div>
@@ -403,6 +403,9 @@ function handleForward() {
     display: flex;
     margin-top: 20px;
     width: 105%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .card-img-icon {
@@ -669,5 +672,10 @@ function handleForward() {
 ::v-deep .swiper-pagination-bullet-active {
   background: #3D8AF5;
   opacity: 1;
+}
+.swiper-slide{
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 </style>
