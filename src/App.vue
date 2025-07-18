@@ -47,13 +47,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
   font-size: 16px;
   color: #333;
-  background-color: #fff;
+  background-color: #F3F4F6;
 }
 
 .app-container {
   min-height: 100vh;
   width: 100%;
-  max-width: 750px; /* 移动端最大宽度 */
+  max-width: 100%; /* 移动端最大宽度 */
   margin: 0 auto;
   background-color: #fff;
 }

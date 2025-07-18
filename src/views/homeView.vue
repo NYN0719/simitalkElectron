@@ -11,6 +11,7 @@ import 'swiper/css/pagination';
 import { Pagination } from 'swiper/modules';
 import { getUrlParam } from '@/utils/getUrlParam'
 import { isMobile } from '@/utils/isMobile'
+import AppDialog from '@/components/AppDialog.vue'
 const { t } = useI18n()
 const activeTab = ref('discover') // 默认为广场
 const activeContentTab = ref('featured') // 默认为广场精选
@@ -96,10 +97,16 @@ onMounted(() => {
     fetchData1(false)
     fetchRecommend()
     window.addEventListener('scroll', handleScroll)
+    document.addEventListener('click', () => {
+    showDownloadMenu.value = false
+  })
 })
 
 onUnmounted(() => {
     window.removeEventListener('scroll', handleScroll)
+    document.removeEventListener('click', () => {
+    showDownloadMenu.value = false
+  })
 })
 
 // 获取话题
@@ -318,200 +325,256 @@ const selectAllTopic = () => {
   page.value = 1
   fetchData1(false, false)
 }
+
+
+const showDownloadMenu = ref(false)
+const handleDownloadMenuClick = (type) => {
+  showDownloadMenu.value = false
+  if (type === 'ios') {
+    window.location.href = 'https://simitalk.top/'
+  } else {
+    window.location.href = 'https://simitalk.top/'
+  }
+}
+
+const showDialog = ref(false)
+function handleShowDialog() {
+  showDialog.value = true
+}
 </script>
 
 <template>
     <div class="box">
-        <div class="header">
-            <div class="left">
-                <div class="discover" @click="selectTab('discover')">
-                    <span :class="{ 'active-tab': activeTab === 'discover' }">{{t('homeView.message.discover')}}</span>
+        <div class="header-top">
+            <div class="header-top-content">
+                <div class="header-top-left">
+                    <img src="@/assets/images/header-top-logo.png" class="logo-img">
                 </div>
-            </div>
-            <div class="right">
-                <div class="post" @click="handleShowToast(t('homeView.message.downAppTips'))">
-                    <span class="post-text">{{t('homeView.message.post')}}</span>
+                <div class="header-top-right" @click.stop="showDownloadMenu = !showDownloadMenu">
+                    <img src="@/assets/images/header-down.png" class="msg-img">
+                    <span class="msg-text">
+                    下载
+                    </span>
+                    <img src="@/assets/images/header-down-arrow.png" class="down-arrow-img">
+                    <div v-if="showDownloadMenu" class="download-menu-card" @click.stop>
+                        <div class="download-menu-item" @click="handleDownloadMenuClick('ios')">
+                            <span>苹果系统</span>
+                            <span class="arrow">&gt;</span>
+                        </div>
+                        <div class="download-menu-item" @click="handleDownloadMenuClick('android')">
+                            <span>安卓系统</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="banner">
-           <div class="bannerList">
-             <!-- 骨架屏：推荐用户 -->
-             <template v-if="loading">
-               <div class="skeleton-avatar" v-for="n in 5" :key="n"></div>
-             </template>
-             <template v-else>
-               <div class="banner-info" @click="handleShowToast(t('homeView.message.downAppTips'))" v-for="user in recommendList" :key="user.userNick + user.userHeadUrl">
-                  <div class="avatar">
-                      <img v-lazy="user.userHeadUrl" class="recommend-avatar">
-                  </div>
-                  <div class="recommend-name">
-                      <span class="name-text">{{ user.userNick.length > 4 ? user.userNick.slice(0, 4) + '...' : user.userNick }}</span>
-                  </div>
-              </div>
-             </template>
-           </div>
-            <div class="more" @click="handleShowToast(t('homeView.message.downAppTips'))">         
-                <span class="all">{{t('homeView.message.allPeople')}}</span>
+        <div class="header-down">
+            <div class="header-down-text">
+                探索精彩社区
+            </div>
+            <div class="header-down-content-box">
+                发现有趣的话题，参与精彩的讨论，与志同道合的朋友分享你的想法
             </div>
         </div>
+        <div class="header-down-content">
+            <div class="header">
+                <div class="left">
+                    <div class="discover" @click="selectTab('discover')">
+                        <span :class="{ 'active-tab': activeTab === 'discover' }">{{t('homeView.message.discover')}}</span>
+                    </div>
+                </div>
+                <div class="right">
+                    <div class="post" @click="handleShowDialog">
+                        <span class="post-text">{{t('homeView.message.post')}}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="banner">
+            <div class="bannerList">
+                <!-- 骨架屏：推荐用户 -->
+                <template v-if="loading">
+                <div class="skeleton-avatar" v-for="n in 5" :key="n"></div>
+                </template>
+                <template v-else>
+                <div class="banner-info" @click="handleShowDialog" v-for="user in recommendList" :key="user.userNick + user.userHeadUrl">
+                    <div class="avatar">
+                        <img v-lazy="user.userHeadUrl" class="recommend-avatar">
+                    </div>
+                    <div class="recommend-name">
+                        <span class="name-text">{{ user.userNick.length > 4 ? user.userNick.slice(0, 4) + '...' : user.userNick }}</span>
+                    </div>
+                </div>
+                </template>
+            </div>
+                <div class="more" @click="handleShowDialog">         
+                    <span class="all">{{t('homeView.message.allPeople')}}</span>
+                </div>
+            </div>
 
-        <div class="topic">
-            <span class="topic-text">{{t('homeView.message.topic')}}</span>
-            <img src="../assets/images/sort.png" class="sort-icon"  @click="handleShowToast(t('homeView.message.downAppTips'))" />
-        </div>
-        <div class="topic-list">
-            <div class="all-topic" @click="selectAllTopic">
-                <span 
-                  class="all-topic-text"
-                  :class="{ 'active-topic': topicsParam.length === 0 }"
-                >{{t('homeView.message.allTopic')}}</span>
+            <div class="topic">
+                <span class="topic-text">{{t('homeView.message.topic')}}</span>
+                <img src="../assets/images/sort.png" class="sort-icon"  @click="handleShowDialog" />
             </div>
-            <!-- 骨架屏：话题区 -->
-            <template v-if="loading">
-              <div class="skeleton-topic" v-for="n in 5" :key="n"></div>
-            </template>
-            <template v-else>
-              <div class="topic-item" v-for="(item, index) in topicNames" :key="index">
-                  <span 
-                    class="topic-item-text" 
-                    :class="{ 'active-topic': topicsParam[0] === item }"
-                    @click="selectTopic(item)"
-                  >{{ item }}</span>
-              </div>
-            </template>
-            <div class="topic-more" @click="handleShowToast(t('homeView.message.downAppTips'))">
-                <span class="topic-more-text">{{t('homeView.message.moreTopic')}}</span>
+            <div class="topic-list">
+                <div class="all-topic" @click="selectAllTopic">
+                    <span 
+                    class="all-topic-text"
+                    :class="{ 'active-topic': topicsParam.length === 0 }"
+                    >{{t('homeView.message.allTopic')}}</span>
+                </div>
+                <!-- 骨架屏：话题区 -->
+                <template v-if="loading">
+                <div class="skeleton-topic" v-for="n in 5" :key="n"></div>
+                </template>
+                <template v-else>
+                <div class="topic-item" v-for="(item, index) in topicNames" :key="index">
+                    <span 
+                        class="topic-item-text" 
+                        :class="{ 'active-topic': topicsParam[0] === item }"
+                        @click="selectTopic(item)"
+                    >{{ item }}</span>
+                </div>
+                </template>
+                <div class="topic-more" @click="handleShowDialog">
+                    <span class="topic-more-text">{{t('homeView.message.moreTopic')}}</span>
+                </div>
             </div>
-        </div>
-        <div class="content">
-            <div class="tab">
-                <div class="tab-content">
-                    <div class="tab-left">
-                        <div class="Featured" @click="selectContentTab('featured')">
-                            <span class="Featured-text" :class="{ 'active-content-tab': activeContentTab === 'featured' }">{{t('homeView.message.moment')}}</span>
-                        </div>
-                        <div class="announcement" @click="selectContentTab('announcement')">
-                            <span class="announcement-text" :class="{ 'active-content-tab': activeContentTab === 'announcement' }">{{t('homeView.message.announcement')}}</span>
-                        </div>
-                    </div>
-                    <div class="time">
-                        <span class="time-text" @click="showFilter = !showFilter">{{ currentSortLabel }}</span>
-                        <img src="../assets/images/down-arrow.png" class="down-arrow" />
-                    </div>
-                </div>
-                <transition name="fade">
-                    <div v-if="showFilter" class="filter-mask" @click="showFilter = false">
-                        <div class="filter" v-if="showFilter">
-                            <div class="fileter-menu fileter-line"></div>
-                            <div 
-                              v-for="option in sortOptions" 
-                              :key="option.value" 
-                              class="filter-menu"
-                              :class="{active: sortField === option.value}"
-                              @click="handleSort(option)"
-                            >{{ option.label }}</div>
-                            <div class="cancel" @click="showFilter = false">{{t('homeView.message.cancel')}}</div>
-                        </div>
-                    </div>
-                </transition>
-            </div>
-            <!-- 骨架屏：帖子列表 -->
-            <template v-if="loading1">
-              <div class="skeleton-card" v-for="n in 3" :key="n">
-                <div class="skeleton-header"></div>
-                <div class="skeleton-text"></div>
-                <div class="skeleton-img"></div>
-                <div class="skeleton-footer"></div>
-              </div>
-            </template>
-            <template v-else>
-              <div class="card" v-for="(item,index) in userInfo" :key="index" >
-                <div class="card-header">
-                    <div class="personal-info" @click="handleShowToast(t('homeView.message.downAppTips'))" >
-                        <img v-lazy="item.userHeadUrl" class="avatar-img" />
-                        <div class="name-time">
-                            <span class="name">{{ item.userNick }}</span>
-                            <span class="card-time">{{item.relativeTime}}</span>
-                        </div>
-                    </div>
-                    <div class="follow-info">
-                        <div class="follow-btn" @click="handleShowToast(t('homeView.message.downAppTips'))">
-                            <span class="follow-text" >{{t('homeView.message.follow')}}</span>
-                        </div>
-                        <div class="card-menu-icon" @click="handleShowToast(t('homeView.message.downAppTips'))">
-                            <img src="@/assets/images/card-menu.png" class="card-menu-img" />
-                        </div>
-                    </div>
-                </div>
-                <div class="card-text" @click="goToDetails(item)">
-                    <div class="card-text-content">
-                      {{ item.contentPreview }}
-                      <span
-                        v-if="showMoreContent(item)"
-                        class="more-text"
-                        @click.stop="goToDetails(item)"
-                      > ...More</span>
-                    </div>
-                    <!-- <br> -->
-                    <div class="card-text-topic" v-for="(topic, idx) in item.topics" :key="idx">#{{ topic }}</div>
-                </div>
-                <div class="card-img" v-if="item.imagesPreview && item.imagesPreview.length">
-                     <Swiper
-                       :slides-per-view="1"
-                       :loop="item.imagesPreview.length > 1"
-                       :modules="[Pagination]"
-                       :pagination="{ clickable: true }"
-                       class="card-swiper"
-                     >
-                       <SwiperSlide v-for="(img, imgIndex) in item.imagesPreview" :key="imgIndex">
-                         <img :src="img" class="card-img-icon" />
-                       </SwiperSlide>
-                     </Swiper>
-                </div>
-                <div class="card-group" v-if="item.groupHeadUrl && item.groupName && item.groupCurrenPersonNum" @click="handleShowToast(t('homeView.message.downAppTips'))">
-                    <div class="group-info">
-                        <div class="group-head">
-                            <img :src="item.groupHeadUrl" class="group-avatar" />
-                            <div class="group-name">
-                                <span>{{ item.groupName && item.groupName.length > 10 ? item.groupName.slice(0, 10) + '...' : item.groupName }}</span>
-                                <img src="../assets/images/group-icon.png" class="group1" />
+            <div class="content">
+                <div class="tab">
+                    <div class="tab-content">
+                        <div class="tab-left">
+                            <div class="Featured" @click="selectContentTab('featured')">
+                                <span class="Featured-text" :class="{ 'active-content-tab': activeContentTab === 'featured' }">{{t('homeView.message.moment')}}</span>
+                            </div>
+                            <div class="announcement" @click="selectContentTab('announcement')">
+                                <span class="announcement-text" :class="{ 'active-content-tab': activeContentTab === 'announcement' }">{{t('homeView.message.announcement')}}</span>
                             </div>
                         </div>
-                        <div class="group-num">
-                            <span>{{t('homeView.message.member')}}({{item.groupCurrenPersonNum}})</span>
-                            <img src="../assets/images/group-icon2.png" class="group2" />
+                        <div class="time">
+                            <span class="time-text" @click="showFilter = !showFilter">{{ currentSortLabel }}</span>
+                            <img src="../assets/images/down-arrow.png" class="down-arrow" />
                         </div>
                     </div>
+                    <transition name="fade">
+                        <div v-if="showFilter" class="filter-mask" @click="showFilter = false">
+                            <div class="filter" v-if="showFilter">
+                                <div class="fileter-menu fileter-line"></div>
+                                <div 
+                                v-for="option in sortOptions" 
+                                :key="option.value" 
+                                class="filter-menu"
+                                :class="{active: sortField === option.value}"
+                                @click="handleSort(option)"
+                                >{{ option.label }}</div>
+                                <div class="cancel" @click="showFilter = false">{{t('homeView.message.cancel')}}</div>
+                            </div>
+                        </div>
+                    </transition>
                 </div>
-                <div class="card-menu">
-                    <div class="like menu-div" @click="goToDetails(item)">
-                        <img src="../assets/images/nolike-icon.png" class="menu-icon" />
-                        <span class="menu-text">{{item.likeCount}}</span>
+                <!-- 骨架屏：帖子列表 -->
+                <template v-if="loading1">
+                <div class="skeleton-card" v-for="n in 3" :key="n">
+                    <div class="skeleton-header"></div>
+                    <div class="skeleton-text"></div>
+                    <div class="skeleton-img"></div>
+                    <div class="skeleton-footer"></div>
+                </div>
+                </template>
+                <template v-else>
+                <div class="card" v-for="(item,index) in userInfo" :key="index" >
+                    <div class="card-header">
+                        <div class="personal-info" @click="handleShowDialog" >
+                            <img v-lazy="item.userHeadUrl" class="avatar-img" />
+                            <div class="name-time">
+                                <span class="name">{{ item.userNick }}</span>
+                                <span class="card-time">{{item.relativeTime}}</span>
+                            </div>
+                        </div>
+                        <div class="follow-info">
+                            <div class="follow-btn" @click="handleShowDialog">
+                                <span class="follow-text" >{{t('homeView.message.follow')}}</span>
+                            </div>
+                            <div class="card-menu-icon" @click="handleShowDialog">
+                                <img src="@/assets/images/card-menu.png" class="card-menu-img" />
+                            </div>
+                        </div>
                     </div>
-                    <div class="comment menu-div" @click="goToDetails(item)">
-                        <img src="../assets/images/comment-icon.png" class="menu-icon" />
-                        <span class="menu-text">{{item.commentCount}}</span>
+                    <div class="card-text" @click="goToDetails(item)">
+                        <div class="card-text-content">
+                        {{ item.contentPreview }}
+                        <span
+                            v-if="showMoreContent(item)"
+                            class="more-text"
+                            @click.stop="goToDetails(item)"
+                        > ...More</span>
+                        </div>
+                        <!-- <br> -->
+                        <div class="card-text-topic" v-for="(topic, idx) in item.topics" :key="idx">#{{ topic }}</div>
                     </div>
-                    <div class="forward menu-div" @click.stop="handleForward(item)">
-                        <img src="../assets/images/forward-icon.png" class="menu-icon" /> 
-                        <span class="menu-text">{{item.forwardCount}}</span>
+                    <div class="card-img" v-if="item.imagesPreview && item.imagesPreview.length">
+                        <Swiper
+                        :slides-per-view="1"
+                        :loop="item.imagesPreview.length > 1"
+                        :modules="[Pagination]"
+                        :pagination="{ clickable: true }"
+                        class="card-swiper"
+                        >
+                        <SwiperSlide v-for="(img, imgIndex) in item.imagesPreview" :key="imgIndex">
+                            <img :src="img" class="card-img-icon" />
+                        </SwiperSlide>
+                        </Swiper>
                     </div>
-                    <div class="hot menu-div" @click="goToDetails(item)">
-                        <img src="../assets/images/hot-icon.png" class="menu-icon" />
-                        <span class="menu-text">{{item.browseCount}}</span>
+                    <div class="card-group" v-if="item.groupHeadUrl && item.groupName && item.groupCurrenPersonNum" @click="handleShowToast(t('homeView.message.downAppTips'))">
+                        <div class="group-info">
+                            <div class="group-head">
+                                <img :src="item.groupHeadUrl" class="group-avatar" />
+                                <div class="group-name">
+                                    <span>{{ item.groupName && item.groupName.length > 10 ? item.groupName.slice(0, 10) + '...' : item.groupName }}</span>
+                                    <img src="../assets/images/group-icon.png" class="group1" />
+                                </div>
+                            </div>
+                            <div class="group-num">
+                                <span>{{t('homeView.message.member')}}({{item.groupCurrenPersonNum}})</span>
+                                <img src="../assets/images/group-icon2.png" class="group2" />
+                            </div>
+                        </div>
                     </div>
+                    <div class="card-menu">
+                        <div class="like menu-div" @click="goToDetails(item)">
+                            <img src="../assets/images/nolike-icon.png" class="menu-icon" />
+                            <span class="menu-text">{{item.likeCount}}</span>
+                        </div>
+                        <div class="comment menu-div" @click="goToDetails(item)">
+                            <img src="../assets/images/comment-icon.png" class="menu-icon" />
+                            <span class="menu-text">{{item.commentCount}}</span>
+                        </div>
+                        <div class="forward menu-div" @click="handleShowDialog">
+                            <img src="../assets/images/forward-icon.png" class="menu-icon" /> 
+                            <span class="menu-text">{{item.forwardCount}}</span>
+                        </div>
+                        <div class="hot menu-div" @click="goToDetails(item)">
+                            <img src="../assets/images/hot-icon.png" class="menu-icon" />
+                            <span class="menu-text">{{item.browseCount}}</span>
+                        </div>
 
+                    </div>
+                    <div class="line">
+                    </div>
                 </div>
-                <div class="line">
-                </div>
+                </template>
             </div>
-            </template>
-        </div>
-        <div class="down-tips" @click="goDownload" v-if="getUrlParam('source') !=1">
-            <span class="downTips-text">{{t('homeView.message.downTips')}}</span>
+            <div class="down-tips" @click="goDownload" v-if="getUrlParam('source') !=1">
+                <span class="downTips-text">{{t('homeView.message.downTips')}}</span>
+            </div>
         </div>
     </div>
+    <!-- filepath: /Users/cuiqinglong/Desktop/Simi_PC/community-h5/src/views/homeView.vue -->
+<AppDialog
+  v-model="showDialog"
+  title="请下载 App 参与互动"
+  desc="为了带来更完整的社区体验，请下载 SimiTalk App 后继续操作。"
+  btnText="知道了"
+/>
     <BaseToast v-model="showToast" :message="toastMsg" />
 </template>
 
@@ -520,7 +583,177 @@ const selectAllTopic = () => {
     width: 100%;
     height: 100%;
     overflow: auto;
+    background-color: #F3F4F6;
 }
+.down-box{
+    width: 50%;
+    height: 100%;
+    margin: 0 auto;
+}
+.header-box{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+.header-line{
+    width: 100%;
+    height: 100%;
+    background: #FFF;
+    box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.header-top{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    margin: 0 auto;
+    background-color: #fff;
+    box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.05);
+}
+.header-top-content{
+    display: flex;
+    width: 80%;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 auto;
+    padding: 10px 0px;
+}
+.header-down{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin-top: 10px;
+    margin-bottom: 10px;
+
+}
+.header-down-text{
+    color: #111827;
+    text-align: center;
+    font-family: Inter;
+    font-size: 40px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 60px; /* 150% */
+}
+.header-down-content-box{
+    color: #4B5563;
+    text-align: center;
+    font-family: Inter;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 24px; /* 150% */
+    margin-top: 10px;
+    width: 80%;
+}
+.logo-img{
+    width: 207px;
+    height: 56px;
+}
+.header-top-right{
+    display: flex;
+    padding: 10px 13px 10px 14px;
+    justify-content: center;
+    align-items: center;
+    gap: 3.612px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: rgba(79, 70, 229, 0.10);
+    position: relative;
+}
+.download-menu-card {
+  position: absolute;
+  top: 110%; /* 稍微下移，避免遮挡按钮 */
+  right: 0;
+  min-width: 160px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 4px 24px 0 rgba(0,0,0,0.08);
+  padding: 18px 0 10px 0;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.download-menu-item {
+  font-family: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+  color: #222;
+  font-weight: 600;
+  padding: 12px 22px 12px 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.2s;
+}
+.download-menu-item:hover {
+  background: #f5f6fa;
+}
+.arrow {
+  font-size: 20px;
+  color: black;
+  margin-left: 8px;
+}
+.msg-img{
+    width: 16px;
+    height: 16px;
+}
+.msg-text{
+    color: #4F46E5;
+    text-align: center;
+    font-family: Inter;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 24px; /* 150% */
+}
+.down-arrow-img{
+    width: 12px;
+    height: 8px;
+}
+.header-center{
+    color: #111827;
+    text-align: center;
+    font-family: Inter;
+    font-size: 40px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 60px; /* 150% */
+    display: flex;
+    flex-direction: column;
+}
+.header-center-text2{
+    color: #4B5563;
+    text-align: center;
+    font-family: Inter;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 24px; /* 150% */
+}
+
+.header-down-content{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: 768px;
+    height: 100%;
+    margin: 0 auto;
+    background-color: #fff;
+}
+
+
+
 .header { 
     display: flex;
     justify-content: space-between;
@@ -615,6 +848,7 @@ const selectAllTopic = () => {
     align-items: center;
     justify-content: space-between;
     padding: 0 15px;
+    width: 100%;
 }
 .bannerList{
     display: flex;
@@ -781,6 +1015,7 @@ const selectAllTopic = () => {
     justify-content: center;
     align-items: center;
     margin-top: 16px;
+    width: 100%;
 }
 .tab{
     width: 100%;

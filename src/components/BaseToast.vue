@@ -1,8 +1,15 @@
 <template>
   <transition name="fade">
-    <div v-if="visible" class="toast-mask">
-      <div class="toast-content">{{ message }}</div>
+    <div v-if="modelValue" class="toast-window">
+      <div class="toast-top">
+        <img src="@/assets/images/toast-icon.png" class="toast-icon">
+        <div class="toast-message">请下载 App 参与互动</div>
+      </div>
+      <div class="toast-bottom">
+
+      </div>
     </div>
+
   </transition>
 </template>
 
