@@ -65,14 +65,14 @@ async function handleTextMessage(msgItem, isHistory) {
       }
       const listMap = await getState('','sessionListMap') ?? {}
       const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? true
-      if(autoTranslate&&messageTranslateStatus != 1&&!isSameLanguage){
-        const messageTranslateContent = msgItem.messageBody.messageTranslateContent
-        msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, msgItem.messageBody.messageTranslateContent):''
+      const messageTranslateContent = msgItem.messageBody.messageTranslateContent
+      if(autoTranslate&&messageTranslateStatus != 1&&!isSameLanguage&&messageTranslateContent){
+        msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, messageTranslateContent):''
         // 如果翻译结果和原文一样，则不翻译
         if(msgContent.trim() === msgData.messageTranslateContent.trim()){
           msgData.messageTranslateStatus = MESSAGE_TRANSLATE_STATUS.NOT_TRANSLATE
         }else{
-          msgData.messageTranslateStatus = msgData.messageTranslateContent ? MESSAGE_TRANSLATE_STATUS.TRANSLATED : MESSAGE_TRANSLATE_STATUS.TRANSLATE_FAILED
+          msgData.messageTranslateStatus = MESSAGE_TRANSLATE_STATUS.TRANSLATED 
         }
       }
     }
