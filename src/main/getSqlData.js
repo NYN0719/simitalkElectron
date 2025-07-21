@@ -73,7 +73,7 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
       });
       if (quoteData && quoteData.length > 0) {
         const { msgType, msgContent } = quoteData[0];
-        if (msgType === 9) {
+        if (msgType === MESSAGETYPE.REVOKE || msgType === MESSAGETYPE.REVOKE_MANAGER) {
           item.qutamsg = getI18nMainPath('getSqlData.disappearMsg'); // 如果引用的消息是 msgType 9
         } else {
           item.qutamsg = msgContent; // 否则赋值找到的消息内容

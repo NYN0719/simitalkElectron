@@ -274,7 +274,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
         const item = chatList.value[i];
         if (item.msgType === 25) {
           if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
-            if (data.msgType === 9) {
+            if (data.msgType === 9 || data.msgType === 29) {
               Object.assign(item, { qutamsg: getI18nPath("disappearMsg") });
               // 撤回时重新检查风险词
               try {
