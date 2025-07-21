@@ -14,7 +14,7 @@ import {
   updateTableAllColumnValue,
   getChatTableLatest
 } from './SQLiteUtils'
-
+import ChatManager from '../sqlManager/chatManager'
 function createTableName(friendID) {
   return `friend_msg_${friendID}`
 }
@@ -164,14 +164,21 @@ export async function getChatAllFromTable(friendID) {
 
 export async function getChatFromTable(data) {
   if(data.locateMsgId){
+    console.log('locateMsgId')
     return getChatInfoByMsgID(data)
   }
   if(data.beforeOrAfter === "after"){
+    console.log('after')
     return getChatInfoTableAfter(data)
+    // return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.friendID})
   }
   if(data.latest){
-    return getChatTableLatest(data)
+    console.log('latest')
+    // return getChatTableLatest(data)
+    // return ChatManager.getChatTableLatest({sessionID:data.friendID,pageSize:data.pageSize})
   }
+  console.log('default',data)
+  // return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.friendID})
   return getChatInfoTable(data)
 }
 /**

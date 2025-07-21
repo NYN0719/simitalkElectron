@@ -6,6 +6,8 @@ import { createSessionTable } from "./sessionSQLiteManager.js";
 import { createGroupUserTable } from "./groupUserManager.js";
 import ChatManager from "../sqlManager/chatManager";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
+import FriendManager from "../sqlManager/friendManager";
+import GroupManager from "../sqlManager/groupManager";
 const sqlite3 = sqlite.verbose();
 let db = undefined;
 /**
@@ -31,6 +33,8 @@ function initDB(event, userId) {
         await createSessionTable();
         await createGroupUserTable();
         await ChatManager.createTable();
+        await FriendManager.createTable();
+        await GroupManager.createTable();
         console.log('importAllChatTablesToMsgTable complete',Date.now())
         const initDBAddColumn = store.get("state.importAllChatTablesToMsgTable") || 0;
         if(initDBAddColumn == 0){
@@ -833,8 +837,8 @@ async function importAllChatTablesToMsgTable() {
               row.clientMsgID || row.msgID || null,
               row.serverMsgID || null,
               row.senderID || row.userId || null,
-              row.msgBelong || null,
-              row.msgType || null,
+              row.msgBelong,
+              row.msgType,
               row.msgState || null,
               row.msgTime || null,
               row.msgRiskInfo || null,

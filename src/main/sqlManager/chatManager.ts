@@ -161,22 +161,6 @@ class ChatManager {
         });
     }
 
-    async queryChatData(page: number, pageSize: number): Promise<ChatDataStruct[]> {
-        const offset = (page - 1) * pageSize;
-        const sql = `SELECT * FROM ${this.tableName} ORDER BY msgTime DESC LIMIT ? OFFSET ?`;
-        const db = getDatabaseConnection()
-        return new Promise<ChatDataStruct[]>((resolve, reject) => {
-            db.all(sql, [pageSize, offset], (err, rows: ChatDataStruct[]) => {
-                if (err) {
-                    console.error("queryChatData error:", err);
-                    reject(err);
-                } else {
-                    resolve(rows);
-                }
-            });
-        });
-    }
-
     async getChatDataByClientMsgID(sessionID: number,clientMsgID: string): Promise<ChatDataStruct | null> {
         const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND clientMsgID = ?`;
         const db = getDatabaseConnection()
@@ -190,6 +174,56 @@ class ChatManager {
                 }
             });
         });
+    }
+    // 获取最新消息
+    async getChatTableLatest({pageSize = 20,sessionID}) {
+        const db = getDatabaseConnection()
+        return new Promise((resolve) => {
+          //获取当前时间戳
+          const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? ORDER BY msgTime DESC LIMIT ?`;
+          db.all(sql, [sessionID, pageSize], (err, rows) => {
+            if (err) {
+              console.log('SQLiteUtils getChatTableLatest error', err);
+              resolve([]);
+            } else {
+              // 数据进行翻转
+              const newRows = rows.reverse()
+              resolve(newRows);
+            }
+          })
+        })
+      }
+      
+    async getChatInfoTableAfter({pageSize = 20,msgTime = new Date().getTime(),sessionID}){
+        const db = getDatabaseConnection()
+        return new Promise((resolve) => {
+        //获取当前时间戳
+        const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND msgTime > ? ORDER BY msgTime ASC LIMIT ? `;
+        db.all(sql, [sessionID, msgTime, pageSize], (err, rows) => {
+            if (err) {
+            console.log('SQLiteUtils getChatInfoTableAfter error', err);
+            resolve([]);
+            } else {
+            resolve(rows)
+            }
+        })
+        })
+    }
+    
+    async getChatInfoTable({pageSize = 20,msgTime = new Date().getTime(),sessionID}){
+        const db = getDatabaseConnection()
+        return new Promise((resolve) => {
+        //获取当前时间戳
+        const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND msgTime > ? ORDER BY msgTime ASC LIMIT ? `;
+        db.all(sql, [sessionID, msgTime, pageSize], (err, rows) => {
+            if (err) {
+            console.log('SQLiteUtils getChatInfoTable error', err);
+            resolve([]);
+            } else {
+            resolve(rows)
+            }
+        })
+        })
     }
     async clearChatData(){
         const sql = `DELETE FROM ${this.tableName}`;
