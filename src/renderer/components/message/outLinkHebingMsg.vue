@@ -42,6 +42,7 @@ const handleLogoError = () => {
     padding: 10px;
     border-radius: 10px;
     margin-top: 5px;
+    cursor: pointer;
     .card-title {
        // 最多显示两行
       width: 200px;

@@ -230,6 +230,7 @@ export default {
             invalidLink: "Invalid link",
             voice: "[Voice]",
             noSupportMsgType  : "[This message type is not supported]",
+            outLink: "【Out forward】",
           },
           videoHebingMsg: {
             noVideoTips: "Video file does not exist, please re-download",

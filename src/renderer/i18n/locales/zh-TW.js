@@ -220,6 +220,7 @@ export default{
                         invalidLink:'無效的連結',
                         voice:'[語音]',
                         noSupportMsgType:'[暫不支持該消息類型]',
+                        outLink: "【外部转发】",
                     },
                     videoHebingMsg:{
                         noVideoTips:'視頻文件不存在,請重新下載',

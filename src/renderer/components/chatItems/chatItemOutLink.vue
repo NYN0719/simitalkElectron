@@ -46,6 +46,7 @@ const handleLogoError = () => {
   .out-link {
     width: 256px;
     background-color: #fff;
+    cursor: pointer;
     .card-title {
       width: 200px;
        // 最多显示两行
