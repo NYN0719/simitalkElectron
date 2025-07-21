@@ -429,7 +429,11 @@
           v-else-if="parsedData.quoteData?.messageType == 70"
         >
         {{ `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || ""} `}}：
-        {{ getI18nPath('outLink') }}
+
+          <p v-if="chatItem.qutamsg != getI18nPath('disappearMsg')">
+            {{ getI18nPath('outLink') }}
+          </p>
+          <p v-else>{{ chatItem.qutamsg }}</p>
         </div>
       </div>
     </div>
