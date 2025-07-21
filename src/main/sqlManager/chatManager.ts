@@ -196,12 +196,40 @@ class ChatManager {
         });
     }
     // 获取最新消息
-    async getChatTableLatest({pageSize = 20,sessionID}) {
+    async getChatTableLatest({pageSize = 20,sessionID,chatType}) {
         const db = getDatabaseConnection()
         return new Promise((resolve) => {
-          //获取当前时间戳
-          const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? ORDER BY msgTime DESC LIMIT ?`;
-          db.all(sql, [sessionID, pageSize], (err, rows) => {
+            
+          let sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? ORDER BY msgTime DESC LIMIT ?`;
+          if(chatType===0){
+            sql = `SELECT 
+            msg.*,
+            fr.userHeadUrl,
+            fr.userNick,
+            fr.markName
+            FROM 
+            ${this.tableName} msg 
+            LEFT JOIN 
+            friendTable fr ON msg.senderID = fr.userId AND fr.userId = ${sessionID} 
+            WHERE msg.sessionID = ? AND msg.chatType = ?
+            ORDER BY msgTime DESC
+            LIMIT ?`
+            console.log(sql)
+          }else{
+            sql = `SELECT 
+            msg.*,
+            gu.userHeadUrl,
+            gu.userNick,
+            gu.userMarkName
+            FROM 
+            ${this.tableName} msg 
+            LEFT JOIN 
+            groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ${sessionID} 
+            WHERE msg.sessionID = ? AND msg.chatType = ?
+            ORDER BY msgTime DESC
+            LIMIT ?`
+          }
+          db.all(sql, [sessionID, chatType,pageSize], (err, rows) => {
             if (err) {
               console.log('SQLiteUtils getChatTableLatest error', err);
               resolve([]);

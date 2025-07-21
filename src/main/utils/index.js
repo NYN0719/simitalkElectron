@@ -17,7 +17,7 @@ export async function getDataFromTable({ thirdID, thirdType, id }) {
     //     data = await getGroupChatByClientMsgIDFromTable(thirdID, id)
     // }
     data = await ChatManager.getChatDataByClientMsgID({sessionID:thirdID,chatType:thirdType,clientMsgID:id})
-    console.log(111,data)
+    // console.log(111,data)
     try {
         const { msgContent } = data
         const msgContentParse = JSON.parse(msgContent)

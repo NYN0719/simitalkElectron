@@ -100,11 +100,13 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
 
 export async function modifyChatItem(item, nowSession,userInfo) {
   if (item.msgBelong === 1) {
-    const fiendInfo = await FriendManager.getFriendByUserId(item.senderID)
-    item.avatar = fiendInfo.userHeadUrl;
-    item.nickName = fiendInfo.userNick ? fiendInfo.userNick : "";
-    item.markName = fiendInfo.markName ? fiendInfo.markName : "";
-    item.userNick = fiendInfo.userNick? fiendInfo.userNick : "";
+    // const fiendInfo = await FriendManager.getFriendByUserId(item.senderID)
+    // item.avatar = fiendInfo.userHeadUrl;
+    // item.nickName = fiendInfo.userNick ? fiendInfo.userNick : "";
+    // item.markName = fiendInfo.markName ? fiendInfo.markName : "";
+    // item.userNick = fiendInfo.userNick? fiendInfo.userNick : "";
+    item.avatar = item.userHeadUrl;
+    item.nickName = item.userNick
     if (calculateEffectiveLength(item.nickName) > 20) {
       item.nickName = truncateToValidLength(item.nickName, 20) + "...";
     }
@@ -166,6 +168,7 @@ export const getChat = async (
       args.pageSize = pageSize;
     }
     const data = await getChatFromTable(args); //获取当前会话数据
+    console.log(data)
     const nowSession = await getSessionByThirIdFromTable(friendID);
     const { userInfo } = getState();
     if(latest){
@@ -199,7 +202,7 @@ async function modifyGroupItem(item, nowSession,userInfo) {
 
     // 异步获取用户信息
     queueMicrotask(async () => {
-      const friend = await GroupUserManager.getGroupUserByUserId(nowSession.thirdID,item.senderID)
+      const friend = await FriendManager.getFriendByUserId(item.senderID)
       if (friend) {
         Object.assign(item, {
           avatar: friend.userHeadUrl,
@@ -213,6 +216,7 @@ async function modifyGroupItem(item, nowSession,userInfo) {
           userId: item.senderID,
         })
           .then((res) => {
+            console.log(res.content)
             return Number(res.resultCode) === 200 ? res.content.data : null
           })
           .catch(() => null);

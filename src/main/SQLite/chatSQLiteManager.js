@@ -165,20 +165,20 @@ export async function getChatAllFromTable(friendID) {
 export async function getChatFromTable(data) {
   if(data.locateMsgId){
     // return getChatInfoByMsgID(data)
-    return ChatManager.getChatInfoByLocateMsgID({clientMsgID:data.locateMsgId,sessionID:data.friendID})
+    return ChatManager.getChatInfoByLocateMsgID({clientMsgID:data.locateMsgId,sessionID:data.friendID,chatType:data.chatType})
   }
   if(data.beforeOrAfter === "after"){
     console.log('after')
     // return getChatInfoTableAfter(data)
-    return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.friendID})
+    return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.friendID,chatType:data.chatType})
   }
   if(data.latest){
     console.log('latest')
     // return getChatTableLatest(data)
-    return ChatManager.getChatTableLatest({sessionID:data.friendID,pageSize:data.pageSize})
+    return ChatManager.getChatTableLatest({sessionID:data.friendID,pageSize:data.pageSize,chatType:data.chatType})
   }
   console.log('default',data)
-  return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.friendID})
+  return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.friendID,chatType:data.chatType})
   // return getChatInfoTable(data)
 }
 /**

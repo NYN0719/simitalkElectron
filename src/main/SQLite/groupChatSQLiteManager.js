@@ -195,21 +195,21 @@ export function getGroupChatAllFromTable(groupID) {
 export async function getGroupChatFromTable(data) {
   if(data.locateMsgId){
     // return getChatGroupInfoByMsgID(data)
-    return ChatManager.getChatInfoByLocateMsgID({clientMsgID:data.locateMsgId,sessionID:data.groupId})
+    return ChatManager.getChatInfoByLocateMsgID({clientMsgID:data.locateMsgId,sessionID:data.groupId,chatType:data.chatType})
   }
   if(data.beforeOrAfter === "after"){
     console.log('after')
     // return getChatGroupInfoTableAfter(data)
-    return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.groupId})
+    return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.groupId,chatType:data.chatType})
   }
   if(data.latest){
     console.log('latest',data)
     // return getChatGroupTableLatest(data)
-    return ChatManager.getChatTableLatest({sessionID:data.groupId,pageSize:data.pageSize})
+    return ChatManager.getChatTableLatest({sessionID:data.groupId,pageSize:data.pageSize,chatType:data.chatType})
   }
   console.log('default',data)
   // return getGroupInfoTable(data)
-  return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.groupId})
+  return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.groupId,chatType:data.chatType})
 }
 /**
  * 更新数据表中所有数据指定字段值
