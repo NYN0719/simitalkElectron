@@ -203,11 +203,11 @@ export async function getGroupChatFromTable(data) {
     return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.groupId,chatType:data.chatType})
   }
   if(data.latest){
-    console.log('latest',data)
+    console.log('latest')
     // return getChatGroupTableLatest(data)
     return ChatManager.getChatTableLatest({sessionID:data.groupId,pageSize:data.pageSize,chatType:data.chatType})
   }
-  console.log('default',data)
+  console.log('default')
   // return getGroupInfoTable(data)
   return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.groupId,chatType:data.chatType})
 }

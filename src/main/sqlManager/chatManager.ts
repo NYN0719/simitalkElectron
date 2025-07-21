@@ -199,8 +199,7 @@ class ChatManager {
     async getChatTableLatest({pageSize = 20,sessionID,chatType}) {
         const db = getDatabaseConnection()
         return new Promise((resolve) => {
-            
-          let sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? ORDER BY msgTime DESC LIMIT ?`;
+          let sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ${sessionID} ORDER BY msgTime DESC LIMIT ${pageSize}`;
           if(chatType===0){
             sql = `SELECT 
             msg.*,
@@ -211,25 +210,28 @@ class ChatManager {
             ${this.tableName} msg 
             LEFT JOIN 
             friendTable fr ON msg.senderID = fr.userId AND fr.userId = ${sessionID} 
-            WHERE msg.sessionID = ? AND msg.chatType = ?
+            WHERE msg.sessionID = ${sessionID} AND msg.chatType = ${chatType}
             ORDER BY msgTime DESC
-            LIMIT ?`
-            console.log(sql)
-          }else{
+            LIMIT ${pageSize}`
+          }else if(chatType===1){
             sql = `SELECT 
             msg.*,
             gu.userHeadUrl,
             gu.userNick,
-            gu.userMarkName
+            gu.userMarkName,
+            gu.isDeputyGroupMaster,
+            gu.isGroupMaster,
+            gu.userName,
+            userGroupNick
             FROM 
             ${this.tableName} msg 
             LEFT JOIN 
             groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ${sessionID} 
-            WHERE msg.sessionID = ? AND msg.chatType = ?
+            WHERE msg.sessionID = ${sessionID} AND msg.chatType = ${chatType}
             ORDER BY msgTime DESC
-            LIMIT ?`
+            LIMIT ${pageSize}`
           }
-          db.all(sql, [sessionID, chatType,pageSize], (err, rows) => {
+          db.all(sql, (err, rows) => {
             if (err) {
               console.log('SQLiteUtils getChatTableLatest error', err);
               resolve([]);
@@ -242,12 +244,39 @@ class ChatManager {
         })
       }
     // 向下获取数据
-    async getChatInfoTableAfter({pageSize = 20,msgTime = new Date().getTime(),sessionID}){
+    async getChatInfoTableAfter({pageSize = 20,chatType,msgTime = new Date().getTime(),sessionID}){
         const db = getDatabaseConnection()
         return new Promise((resolve) => {
         //获取当前时间戳
-        const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND msgTime > ? ORDER BY msgTime ASC LIMIT ? `;
-        db.all(sql, [sessionID, msgTime, pageSize], (err, rows) => {
+        let sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ${sessionID} AND msgTime > ${msgTime} ORDER BY msgTime ASC LIMIT ${pageSize} `;
+        if(chatType===0){
+            sql = `SELECT 
+            msg.*,
+            fr.userHeadUrl,
+            fr.userNick,
+            fr.markName
+            FROM 
+            ${this.tableName} msg 
+            LEFT JOIN 
+            friendTable fr ON msg.senderID = fr.userId AND fr.userId = ${sessionID} 
+            WHERE msg.sessionID = ${sessionID} AND msg.chatType = ${chatType} AND msg.msgTime > ${msgTime} ORDER BY msgTime ASC LIMIT ${pageSize} `;
+        }else if(chatType===1){
+            sql = `SELECT 
+            msg.*,
+            gu.userHeadUrl,
+            gu.userNick,
+            gu.userMarkName,
+            gu.isDeputyGroupMaster,
+            gu.isGroupMaster,
+            gu.userName,
+            userGroupNick
+            FROM 
+            ${this.tableName} msg 
+            LEFT JOIN 
+            groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ${sessionID} 
+            WHERE msg.sessionID = ${sessionID} AND msg.chatType = ${chatType} AND msg.msgTime > ${msgTime} ORDER BY msgTime ASC LIMIT ${pageSize} `;
+        }
+        db.all(sql, (err, rows) => {
             if (err) {
             console.log('SQLiteUtils getChatInfoTableAfter error', err);
             resolve([]);
@@ -259,12 +288,40 @@ class ChatManager {
     }
     
     // 向上获取数据
-    async getChatInfoTable({pageSize = 20,msgTime = new Date().getTime(),sessionID}){
+    async getChatInfoTable({pageSize = 20,chatType,msgTime = new Date().getTime(),sessionID}){
         const db = getDatabaseConnection()
         return new Promise((resolve) => {
         //获取当前时间戳
-        const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND msgTime > ? ORDER BY msgTime ASC LIMIT ? `;
-        db.all(sql, [sessionID, msgTime, pageSize], (err, rows) => {
+        let sql = ``;
+        if(chatType===0){
+            sql = `SELECT 
+            msg.*,
+            fr.userHeadUrl,
+            fr.userNick,
+            fr.markName
+            FROM 
+            ${this.tableName} msg 
+            LEFT JOIN 
+            friendTable fr ON msg.senderID = fr.userId AND fr.userId = ${sessionID} 
+            WHERE msg.sessionID = ${sessionID} AND msg.chatType = ${chatType} AND msg.msgTime < ${msgTime} ORDER BY msgTime DESC LIMIT ${pageSize} `;
+        }else if(chatType===1){
+            sql = `SELECT 
+            msg.*,
+            gu.userHeadUrl,
+            gu.userNick,
+            gu.userMarkName,
+            gu.isDeputyGroupMaster,
+            gu.isGroupMaster,
+            gu.userName,
+            userGroupNick
+            FROM 
+            ${this.tableName} msg 
+            LEFT JOIN 
+            groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ${sessionID} 
+            WHERE msg.sessionID = ${sessionID} AND msg.chatType = ${chatType} AND msg.msgTime < ${msgTime} ORDER BY msgTime DESC LIMIT ${pageSize} `;
+        }
+        
+        db.all(sql, (err, rows) => {
             if (err) {
             console.log('SQLiteUtils getChatInfoTable error', err);
             resolve([]);
@@ -275,7 +332,7 @@ class ChatManager {
         })
     }
     // 获取locateMsgId 上下5条消息
-    async getChatInfoByLocateMsgID({clientMsgID,sessionID}){
+    async getChatInfoByLocateMsgID({clientMsgID,sessionID,chatType}){
         const db = getDatabaseConnection()
         return new Promise((resolve, reject) => {
         // 首先获取指定ID消息的时间戳
@@ -284,26 +341,83 @@ class ChatManager {
             resolve([]);
             return;
             }
-    
-            // 获取目标消息前后各5条消息
-            const sql = `
-            SELECT * FROM (
-                SELECT * FROM ${this.tableName} 
-                WHERE sessionID = ? AND msgTime <= ?
-                ORDER BY msgTime DESC 
-                LIMIT 10
-            )
-            UNION ALL
-            SELECT * FROM (
-                SELECT * FROM ${this.tableName} 
-                WHERE sessionID = ? AND msgTime > ?
-                ORDER BY msgTime ASC 
-                LIMIT 10
-            )
-            ORDER BY msgTime ASC
-            `;
-    
-            db.all(sql, [sessionID, targetMsg.msgTime, targetMsg.msgTime], (err, rows) => {
+            let sql = ''
+            if(chatType===0){
+                sql = `
+                SELECT * FROM (
+                    SELECT 
+                    msg.*,
+                    fr.userHeadUrl,
+                    fr.userNick,
+                    fr.markName
+                    FROM 
+                    ${this.tableName} msg 
+                    LEFT JOIN 
+                    friendTable fr ON msg.senderID = fr.userId AND fr.userId = ${sessionID}
+                    WHERE msg.sessionID = ${sessionID} AND msg.msgTime <= ${targetMsg.msgTime}
+                    ORDER BY msg.msgTime DESC 
+                    LIMIT 10
+                )
+                UNION ALL
+                SELECT * FROM (
+                    SELECT 
+                    msg.*,
+                    fr.userHeadUrl,
+                    fr.userNick,
+                    fr.markName
+                    FROM 
+                    ${this.tableName} msg 
+                    LEFT JOIN 
+                    friendTable fr ON msg.senderID = fr.userId AND fr.userId = ${sessionID}
+                    WHERE msg.sessionID = ${sessionID} AND msg.msgTime > ${targetMsg.msgTime}
+                    ORDER BY msg.msgTime ASC 
+                    LIMIT 10
+                )
+                ORDER BY msgTime ASC
+                `;
+            }else if(chatType===1){
+                sql = `
+                SELECT * FROM (
+                    SELECT 
+                    msg.*,
+                    gu.userHeadUrl,
+                    gu.userNick,
+                    gu.userMarkName,
+                    gu.isDeputyGroupMaster,
+                    gu.isGroupMaster,
+                    gu.userName,
+                    gu.userGroupNick
+                    FROM 
+                    ${this.tableName} msg 
+                    LEFT JOIN 
+                    groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ${sessionID} 
+                    WHERE msg.sessionID = ${sessionID} AND msg.msgTime <= ${targetMsg.msgTime}
+                    ORDER BY msg.msgTime DESC 
+                    LIMIT 10
+                )
+                UNION ALL
+                SELECT * FROM (
+                    SELECT 
+                    msg.*,
+                    gu.userHeadUrl,
+                    gu.userNick,
+                    gu.userMarkName,
+                    gu.isDeputyGroupMaster,
+                    gu.isGroupMaster,
+                    gu.userName,
+                    gu.userGroupNick
+                    FROM 
+                    ${this.tableName} msg 
+                    LEFT JOIN 
+                    groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ${sessionID} 
+                    WHERE msg.sessionID = ${sessionID} AND msg.msgTime > ${targetMsg.msgTime}
+                    ORDER BY msg.msgTime ASC 
+                    LIMIT 10
+                )
+                ORDER BY msgTime ASC
+                `;
+            }
+            db.all(sql, (err, rows) => {
                 if (err) {
                     console.error('获取上下文消息失败:', err);
                     resolve([]);

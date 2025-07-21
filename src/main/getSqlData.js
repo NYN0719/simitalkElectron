@@ -168,7 +168,6 @@ export const getChat = async (
       args.pageSize = pageSize;
     }
     const data = await getChatFromTable(args); //获取当前会话数据
-    console.log(data)
     const nowSession = await getSessionByThirIdFromTable(friendID);
     const { userInfo } = getState();
     if(latest){
@@ -197,8 +196,8 @@ async function modifyGroupItem(item, nowSession,userInfo) {
     item.nickName = userInfo.userName;
   } else {
     // 设置初始值保证界面渲染
-    item.avatar = '';
-    item.nickName = '';
+    item.avatar = item.userHeadUrl
+    item.nickName =  item.userNick
 
     // 异步获取用户信息
     queueMicrotask(async () => {
@@ -216,7 +215,6 @@ async function modifyGroupItem(item, nowSession,userInfo) {
           userId: item.senderID,
         })
           .then((res) => {
-            console.log(res.content)
             return Number(res.resultCode) === 200 ? res.content.data : null
           })
           .catch(() => null);
@@ -273,7 +271,7 @@ export const getGroupChat = async (
   if (pageSize && (netChange || forcePage || latest)) {
     args.pageSize = pageSize;
   }
-  console.log('查询群聊',Date.now())
+  // console.log('查询群聊',Date.now(),'----------------')
   let groupInfo = await getGroupChatFromTable(args);
   // console.log('数据拿到',Date.now())
   // 查询用户信息开始
@@ -307,27 +305,25 @@ export const getGroupChat = async (
   // 查询用户信息结束
   // console.log('数据处理1',Date.now())
   if (groupInfo && groupInfo.length) {
-    const hasNoHeaderUrl = groupInfo.some((item) => !item.userHeadUrl);
-    // 判断是否有没有头像的
-    if (hasNoHeaderUrl) {
-      groupInfo = await getGroupChatFromTable(args);
-    }
-    // console.log('数据处理1.1',Date.now())
     for (let i = 0; i < groupInfo.length; i++) {
       const item = await generateNewChatMsgData(groupInfo[i]);
       await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo);
-      const groupUserTableInfo = await getGroupUserByGroupIdAndUserIdFromTable(
-        item.senderID,
-        groupID
-      );
-      if (groupUserTableInfo && groupUserTableInfo.length > 0) {
-        item.isDeputyGroupMaster = groupUserTableInfo[0].isDeputyGroupMaster;
-        item.isGroupMaster = groupUserTableInfo[0].isGroupMaster;
-        item.userName = groupUserTableInfo[0].userName;
-        item.markName = groupUserTableInfo[0].userMarkName;
-        item.nickName = groupUserTableInfo[0].userMarkName || groupUserTableInfo[0].userGroupNick || groupUserTableInfo[0].userNick;
-        item.userNick = groupUserTableInfo[0].userNick;
+      if(item.userName){
+        item.markName = item.userMarkName;
+        item.nickName = item.userMarkName || item.userGroupNick || item.userNick;
       }
+      // const groupUserTableInfo = await getGroupUserByGroupIdAndUserIdFromTable(
+      //   item.senderID,
+      //   groupID
+      // );
+      // if (groupUserTableInfo && groupUserTableInfo.length > 0) {
+      //   item.isDeputyGroupMaster = groupUserTableInfo[0].isDeputyGroupMaster;
+      //   item.isGroupMaster = groupUserTableInfo[0].isGroupMaster;
+      //   item.userName = groupUserTableInfo[0].userName;
+      //   item.markName = groupUserTableInfo[0].userMarkName;
+      //   item.nickName = groupUserTableInfo[0].userMarkName || groupUserTableInfo[0].userGroupNick || groupUserTableInfo[0].userNick;
+      //   item.userNick = groupUserTableInfo[0].userNick;
+      // }
     }
   }
   // console.log('数据处理2',Date.now())
