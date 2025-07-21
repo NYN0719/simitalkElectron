@@ -787,7 +787,7 @@ const handleTranslateFeeback = async () => {
             (chatItemObj.msgBelong === 0 &&
             showRevoke &&
             chatItemObj.msgState == 2) ||
-            chatStore.hasRevokePermission
+            (showRevoke && chatStore.hasRevokePermission)
           "
         >
           {{ getI18nPath('reCall') }}
