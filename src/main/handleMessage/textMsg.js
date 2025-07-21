@@ -64,7 +64,7 @@ async function handleTextMessage(msgItem, isHistory) {
         isSameLanguage = true
       }
       const listMap = await getState('','sessionListMap') ?? {}
-      const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? true
+      const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? false
       const messageTranslateContent = msgItem.messageBody.messageTranslateContent
       if(autoTranslate&&messageTranslateStatus != 1&&!isSameLanguage&&messageTranslateContent){
         msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, messageTranslateContent):''

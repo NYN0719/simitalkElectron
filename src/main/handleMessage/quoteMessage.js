@@ -59,7 +59,7 @@ async function handleQuoteMessage(msgItem,isHistory) {
     msgData.callIdList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     if(msgData.msgBelong === 1){
       const listMap = await getState('','sessionListMap') ?? {}
-      const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? true
+      const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? false
       const messageTranslateStatus = msgItem.messageBody.messageTranslateStatus
       const {contentLanguage,translationLanguage} = msgItem.messageBody
       let isSameLanguage = false
