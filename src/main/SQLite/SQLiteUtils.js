@@ -37,10 +37,10 @@ function initDB(event, userId) {
         await GroupManager.createTable();
         console.log('importAllChatTablesToMsgTable complete',Date.now())
         const initDBAddColumn = store.get("state.importAllChatTablesToMsgTable") || 0;
-        if(initDBAddColumn == 0){
+        // if(initDBAddColumn == 0){
           // 仅仅添加一次
           await importAllChatTablesToMsgTable();
-        }
+        // }
         store.set("state.importAllChatTablesToMsgTable",1);
         // 版本检查和一次性任务
         const currentVersion = store.get("appVersion");
@@ -811,7 +811,6 @@ const repaceColumn2NewColumn = async (tableName,oldColumn,newColumn)=>{
 async function importAllChatTablesToMsgTable() {
   const tables = await getAllChatTableNames();
   await ChatManager.clearChatData();
-
   await new Promise((resolve, reject) => {
     db.serialize(() => {
       db.run('PRAGMA synchronous = OFF');
@@ -831,18 +830,19 @@ async function importAllChatTablesToMsgTable() {
               else res(rows);
             });
           });
+
           for (const row of rows) {
             stmt.run([
               sessionID,
-              row.clientMsgID || row.msgID || null,
+              row.clientMsgID  || 'clientMsgID_'+new Date().getTime(),
               row.serverMsgID || null,
-              row.senderID || row.userId || null,
+              row.senderID || null,
               row.msgBelong,
               row.msgType,
               row.msgState || null,
               row.msgTime || null,
               row.msgRiskInfo || null,
-              row.msgContent || row.content || row.message || null,
+              row.msgContent || null,
               row.messageTranslateContent || null,
               row.messageTranslateStatus || null,
               row.callIdList || row.callIDList || null,
@@ -850,7 +850,12 @@ async function importAllChatTablesToMsgTable() {
           }
         }
         stmt.finalize();
-        db.run('COMMIT', resolve);
+        try {
+          db.run('COMMIT', resolve);
+        } catch (error) {
+          console.log(333,error)
+        }
+       
       })();
     });
   });

@@ -40,7 +40,7 @@ class ChatManager {
         const createTableSql = `CREATE TABLE IF NOT EXISTS ${this.tableName}(
             ID INTEGER PRIMARY KEY AUTOINCREMENT,
             sessionID INTEGER,
-            clientMsgID VARCHAR UNIQUE,
+            clientMsgID VARCHAR,
             serverMsgID VARCHAR,
             senderID INTEGER,
             msgBelong INTEGER,
@@ -225,6 +225,45 @@ class ChatManager {
         })
         })
     }
+    async getChatInfoByMsgID({clientMsgID,sessionID}){
+        const db = getDatabaseConnection()
+        return new Promise((resolve, reject) => {
+        // 首先获取指定ID消息的时间戳
+        db.get(`SELECT * FROM ${this.tableName} WHERE clientMsgID = ? AND sessionID = ?`, [clientMsgID,sessionID], (err, targetMsg) => {
+            if (err || !targetMsg) {
+            resolve([]);
+            return;
+            }
+    
+            // 获取目标消息前后各5条消息
+            const sql = `
+            SELECT * FROM (
+                SELECT * FROM ${this.tableName} 
+                WHERE sessionID = ? AND msgTime <= ?
+                ORDER BY msgTime DESC 
+                LIMIT 10
+            )
+            UNION ALL
+            SELECT * FROM (
+                SELECT * FROM ${this.tableName} 
+                WHERE sessionID = ? AND msgTime > ?
+                ORDER BY msgTime ASC 
+                LIMIT 10
+            )
+            ORDER BY msgTime ASC
+            `;
+    
+            db.all(sql, [sessionID, targetMsg.msgTime, targetMsg.msgTime], (err, rows) => {
+                if (err) {
+                    console.error('获取上下文消息失败:', err);
+                    resolve([]);
+                } else {
+                    resolve(rows);
+                }
+            });
+        });
+        });
+    }
     async clearChatData(){
         const sql = `DELETE FROM ${this.tableName}`;
         const db = getDatabaseConnection()
@@ -232,6 +271,20 @@ class ChatManager {
             db.run(sql, (err) => {
                 if (err) {
                     console.error("clearChatData error:", err); 
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }
+    // 删除表
+    deleteTable(){
+        const sql = `DROP TABLE IF EXISTS ${this.tableName}`;
+        const db = getDatabaseConnection()
+        return new Promise<void>((resolve, reject) => {
+            db.run(sql, (err) => {
+                if (err) {
                     reject(err);
                 } else {
                     resolve();

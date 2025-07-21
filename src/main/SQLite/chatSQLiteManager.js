@@ -164,22 +164,22 @@ export async function getChatAllFromTable(friendID) {
 
 export async function getChatFromTable(data) {
   if(data.locateMsgId){
-    console.log('locateMsgId')
-    return getChatInfoByMsgID(data)
+    // return getChatInfoByMsgID(data)
+    return ChatManager.getChatInfoByMsgID({clientMsgID:data.locateMsgId,sessionID:data.friendID})
   }
   if(data.beforeOrAfter === "after"){
     console.log('after')
-    return getChatInfoTableAfter(data)
-    // return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.friendID})
+    // return getChatInfoTableAfter(data)
+    return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.friendID})
   }
   if(data.latest){
     console.log('latest')
     // return getChatTableLatest(data)
-    // return ChatManager.getChatTableLatest({sessionID:data.friendID,pageSize:data.pageSize})
+    return ChatManager.getChatTableLatest({sessionID:data.friendID,pageSize:data.pageSize})
   }
   console.log('default',data)
-  // return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.friendID})
-  return getChatInfoTable(data)
+  return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.friendID})
+  // return getChatInfoTable(data)
 }
 /**
  * 从聊天表中获取最后一条消息

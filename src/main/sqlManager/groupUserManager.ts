@@ -1,4 +1,4 @@
-import { getDatabaseConnection } from "./index";
+import { getDatabaseConnection } from "../SQLite/SQLiteUtils";
 
 class GroupUserManager {
     tableName = "groupUserTable";
@@ -152,6 +152,25 @@ class GroupUserManager {
                 } else {
                     await this.batchInsertOrUpdateUsers(users);
                     resolve();
+                }
+            });
+        });
+    }
+    async getGroupUserByUserId(groupId:number,userId:number): Promise<any | null> {
+        return new Promise((resolve, reject) => {
+            const sql = `SELECT * FROM ${this.tableName} WHERE groupId = ? AND userId = ?`;
+            const params = [groupId,userId];
+            const db = getDatabaseConnection()
+            db.all(sql, params, (err, rows:any[]) => {
+                if (err) {  
+                    console.error("getGroupUserByUserId error:", err);
+                    reject(err);
+                } else {
+                    if(rows.length){
+                        resolve(rows[0]);   
+                    }else{
+                        resolve(null);
+                    }
                 }
             });
         });

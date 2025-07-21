@@ -23,7 +23,8 @@ import FileDownloader from '../main/file/fileDown'
 import {getGroupUserByGroupIdAndUserIdFromTable} from "./SQLite/groupUserManager";
 import { getI18nMainPath } from "./utils/i18n";
 import { sendMsg } from "./socket";
-
+import FriendManager from "./sqlManager/friendManager";
+import GroupUserManager from "./sqlManager/groupUserManager";
 // 计算一个文字等于两个字符
 const calculateEffectiveLength = (str) => {
   str = str ? str : "";
@@ -97,13 +98,9 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
   }
 }
 
-export async function modifyChatItem(item, nowSession,userInfo,friendList) {
-  // const { userInfo } = getState();
+export async function modifyChatItem(item, nowSession,userInfo) {
   if (item.msgBelong === 1) {
-    // const friendList = store.get(`fiendList`);
-    const fiendInfo = friendList
-      .flatMap((fiend) => fiend.data)
-      .find((info) => info.userId === item.senderID);
+    const fiendInfo = await FriendManager.getFriendByUserId(item.senderID)
     item.avatar = fiendInfo.userHeadUrl;
     item.nickName = fiendInfo.userNick ? fiendInfo.userNick : "";
     item.markName = fiendInfo.markName ? fiendInfo.markName : "";
@@ -135,18 +132,6 @@ export async function modifyChatItem(item, nowSession,userInfo,friendList) {
       console.error("JSON parse error for item:", item, error);
     }
   }
-  // if (item.msgType == 1 && !item.localUrl && item.msgBelong ==1) {
-  //   item.msgState = 3;
-  // }
-  // if (item.msgType == 13 && !item.videoImageUrl) {
-  //   const fileSliceDownloader = new FileDownloader({ fileName:item.fileName, fileUrl: item.fileURL })
-	// 	fileSliceDownloader.downloadFile().then((res) => {
-  //     item.videoImageUrl = res;
-  //     const content = JSON.parse(item.msgContent);
-  //     content.videoImageUrl = res;
-  //     item.msgContent = JSON.stringify(content);
-	// 	})
-  // }
   // 处理 msgType 为 25 的消息 如果是引用本人消息的话 处理引用的名字
   if (item.msgType === 25) {
     let msgContent;
@@ -191,12 +176,9 @@ export const getChat = async (
         userId: userInfo.id
       })
     }
-    const friendList = store.get(`fiendList`);
-    //获取会当前会话数据
-    //  统一由messageStateManager处理
     for (let i = 0; i < data.length; i++) {
       const item = await generateNewChatMsgData(data[i])
-      await modifyChatItem(item, nowSession,userInfo,friendList);
+      await modifyChatItem(item, nowSession,userInfo);
     }
     return data;
   } catch (error) {
@@ -206,7 +188,7 @@ export const getChat = async (
 };
 export const userInfoCache = new Map();
 
-async function modifyGroupItem(item, nowSession,userInfo,friendList) {
+async function modifyGroupItem(item, nowSession,userInfo) {
   if (item.senderID === userInfo.id) {
     item.avatar = userInfo.userHeadUrl;
     item.nickName = userInfo.userName;
@@ -217,11 +199,10 @@ async function modifyGroupItem(item, nowSession,userInfo,friendList) {
 
     // 异步获取用户信息
     queueMicrotask(async () => {
-      // const friendList = store.get(`fiendList`);
-      const friend = friendList
-        .flatMap((group) => group.data)
-        .find((friend) => friend.userId === item.senderID);
-
+      // const friend = friendList
+      //   .flatMap((group) => group.data)
+      //   .find((friend) => friend.userId === item.senderID);
+      const friend = await GroupUserManager.getGroupUserByUserId(nowSession.thirdID,item.senderID)
       if (friend) {
         Object.assign(item, {
           avatar: friend.userHeadUrl,
@@ -305,9 +286,9 @@ export const getGroupChat = async (
   if (pageSize && (netChange || forcePage || latest)) {
     args.pageSize = pageSize;
   }
-  // console.log('查询群聊',Date.now())
+  console.log('查询群聊',Date.now())
   let groupInfo = await getGroupChatFromTable(args);
-  // console.log('数据拿到',Date.now())
+  console.log('数据拿到',Date.now())
   // 查询用户信息开始
   const { userInfo } = getState();
   if(latest&&groupInfo.length>0){
@@ -318,7 +299,6 @@ export const getGroupChat = async (
       userId: userInfo.id
     })
   }
-  const friendList = store.get(`fiendList`);
   getGroupUserByGroupIdFromTable(groupID).then(async (groupUserList)=>{
     if (groupUserList.length == 0) {
       const res = await useAsyncData("groupGroupInfo", {
@@ -338,107 +318,17 @@ export const getGroupChat = async (
     }
   });
   // 查询用户信息结束
-
-  if (netChange) {
-    // 将 groupInfo 的forEach 修改为for
-    for (let i = 0; i < groupInfo.length; i++) {
-      const item = groupInfo[i];
-      if (item.msgState === 1) {
-        // item.msgState = 3;
-        // 文件或者视频
-        if (item.msgType === 5 || item.msgType === 13) {
-          const { clientMsgID, msgContent } = item;
-          const parsedContent = JSON.parse(msgContent);
-          // 文件状态
-          parsedContent.fileState = 2;
-          item.msgContent = JSON.stringify(parsedContent);
-          // 暂停上传
-          const fileSliceUploader = fileSliceUploaderMap.get(clientMsgID);
-          if (fileSliceUploader) {
-            fileSliceUploader.cancelOrPause();
-            fileSliceUploaderMap.delete(clientMsgID);
-          }
-          // 暂停下载
-          const fileSliceDownloader = fileSliceDownloaderMap.get(clientMsgID);
-          if (fileSliceDownloader) {
-            fileSliceDownloader.cancelOrPause({
-              ...item,
-              thirdID: groupID,
-              thirdType: 1,
-            });
-            fileSliceDownloader.delete(clientMsgID);
-          }
-        }
-        updateGroupChatToTable(groupID, {
-          msgState: 3,
-          clientMsgID: item.clientMsgID,
-        });
-      }
-      await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo,friendList);
-
-      const groupUserTableInfo = await getGroupUserByGroupIdAndUserIdFromTable(
-        item.senderID,
-        groupID
-      );
-      if (groupUserTableInfo && groupUserTableInfo.length > 0) {
-        item.isDeputyGroupMaster = groupUserTableInfo[0].isDeputyGroupMaster;
-        item.isGroupMaster = groupUserTableInfo[0].isGroupMaster;
-      }
-    }
-
-    
-
-    return groupInfo;
-  }
-  // console.log('数据处理1',Date.now())
+  console.log('数据处理1',Date.now())
   if (groupInfo && groupInfo.length) {
     const hasNoHeaderUrl = groupInfo.some((item) => !item.userHeadUrl);
     // 判断是否有没有头像的
     if (hasNoHeaderUrl) {
       groupInfo = await getGroupChatFromTable(args);
     }
-    // console.log('数据处理1.1',Date.now())
-    // 将 groupInfo 的forEach 改为 for
+    console.log('数据处理1.1',Date.now())
     for (let i = 0; i < groupInfo.length; i++) {
-      // const item = groupInfo[i];
       const item = await generateNewChatMsgData(groupInfo[i]);
-      /*
-      if (item.msgState === 1) {
-        const msgTime = item.msgTime;
-        const nowTime = new Date().getTime();
-        const time = (nowTime - msgTime) / 1000;
-        if (item.msgType === 0 || item.msgType === 25) {
-          if (time > 5) {
-            item.msgState = 3;
-            // 异步更新数据库
-            updateGroupChatToTable(groupID, {
-              msgState: 3,
-              clientMsgID: item.clientMsgID,
-            });
-          }
-        } else if (item.msgType === 1) {
-          if (time > 60 * 1) {
-            item.msgState = 3;
-            // 异步更新数据库
-            updateGroupChatToTable(groupID, {
-              msgState: 3,
-              clientMsgID: item.clientMsgID,
-            });
-          }
-        } else if (item.msgType === 5) {
-          if (time > 60 * 60 * 24) {
-            item.msgState = 3;
-            // 异步更新数据库
-            updateGroupChatToTable(groupID, {
-              msgState: 3,
-              clientMsgID: item.clientMsgID,
-            });
-          }
-        }
-      }
-       */
-      await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo,friendList);
-
+      await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo);
       const groupUserTableInfo = await getGroupUserByGroupIdAndUserIdFromTable(
         item.senderID,
         groupID
@@ -453,7 +343,7 @@ export const getGroupChat = async (
       }
     }
   }
-  // console.log('数据处理2',Date.now())
+  console.log('数据处理2',Date.now())
   return groupInfo;
 };
 // 消息数据处理,将数据表的数据二次处理，供渲染进程使用

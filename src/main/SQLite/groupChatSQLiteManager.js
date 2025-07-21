@@ -14,6 +14,7 @@ import {
   updateTableAllColumnValue,
   getChatGroupTableLatest
 } from './SQLiteUtils'
+import ChatManager from '../sqlManager/chatManager'
 
 export function groupChatTableName(groupID) {
   if (!groupID) {
@@ -192,16 +193,32 @@ export function getGroupChatAllFromTable(groupID) {
 * 分页获取 groupchat
 */
 export async function getGroupChatFromTable(data) {
+  // if(data.locateMsgId){
+  //   return getChatGroupInfoByMsgID(data)
+  // }
+  // if(data.beforeOrAfter === "after"){
+  //   return getChatGroupInfoTableAfter(data)
+  // }
+  // if(data.latest){
+  //   return getChatGroupTableLatest(data)
+  // }
+  // return getGroupInfoTable(data)
   if(data.locateMsgId){
-    return getChatGroupInfoByMsgID(data)
+    // return getChatInfoByMsgID(data)
+    return ChatManager.getChatInfoByMsgID({clientMsgID:data.locateMsgId,sessionID:data.groupId})
   }
   if(data.beforeOrAfter === "after"){
-    return getChatGroupInfoTableAfter(data)
+    console.log('after')
+    // return getChatInfoTableAfter(data)
+    return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.groupId})
   }
   if(data.latest){
-    return getChatGroupTableLatest(data)
+    console.log('latest',data)
+    // return getChatTableLatest(data)
+    return ChatManager.getChatTableLatest({sessionID:data.groupId,pageSize:data.pageSize})
   }
-  return getGroupInfoTable(data)
+  console.log('default',data)
+  return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.groupId})
 }
 /**
  * 更新数据表中所有数据指定字段值
