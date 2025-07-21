@@ -817,13 +817,14 @@ async function importAllChatTablesToMsgTable() {
       db.run('BEGIN TRANSACTION');
       const stmt = db.prepare(
         `INSERT INTO msgTable (
-          sessionID, clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgRiskInfo, msgContent, messageTranslateContent, messageTranslateStatus, callIdList
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          sessionID,chatType, clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgRiskInfo, msgContent, messageTranslateContent, messageTranslateStatus, callIdList
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       );
 
       (async () => {
         for (const table of tables) {
           let sessionID = table.split('_').pop();
+          let chatType = table.includes('groupChat') ? 1 : 0;
           const rows = await new Promise(res => {
             db.all(`SELECT * FROM ${table}`, (err, rows) => {
               if (err) res([]);
@@ -834,6 +835,7 @@ async function importAllChatTablesToMsgTable() {
           for (const row of rows) {
             stmt.run([
               sessionID,
+              chatType,
               row.clientMsgID  || 'clientMsgID_'+new Date().getTime(),
               row.serverMsgID || null,
               row.senderID || null,

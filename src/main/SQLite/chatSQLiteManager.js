@@ -165,7 +165,7 @@ export async function getChatAllFromTable(friendID) {
 export async function getChatFromTable(data) {
   if(data.locateMsgId){
     // return getChatInfoByMsgID(data)
-    return ChatManager.getChatInfoByMsgID({clientMsgID:data.locateMsgId,sessionID:data.friendID})
+    return ChatManager.getChatInfoByLocateMsgID({clientMsgID:data.locateMsgId,sessionID:data.friendID})
   }
   if(data.beforeOrAfter === "after"){
     console.log('after')

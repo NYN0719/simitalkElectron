@@ -193,31 +193,22 @@ export function getGroupChatAllFromTable(groupID) {
 * 分页获取 groupchat
 */
 export async function getGroupChatFromTable(data) {
-  // if(data.locateMsgId){
-  //   return getChatGroupInfoByMsgID(data)
-  // }
-  // if(data.beforeOrAfter === "after"){
-  //   return getChatGroupInfoTableAfter(data)
-  // }
-  // if(data.latest){
-  //   return getChatGroupTableLatest(data)
-  // }
-  // return getGroupInfoTable(data)
   if(data.locateMsgId){
-    // return getChatInfoByMsgID(data)
-    return ChatManager.getChatInfoByMsgID({clientMsgID:data.locateMsgId,sessionID:data.groupId})
+    // return getChatGroupInfoByMsgID(data)
+    return ChatManager.getChatInfoByLocateMsgID({clientMsgID:data.locateMsgId,sessionID:data.groupId})
   }
   if(data.beforeOrAfter === "after"){
     console.log('after')
-    // return getChatInfoTableAfter(data)
+    // return getChatGroupInfoTableAfter(data)
     return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.groupId})
   }
   if(data.latest){
     console.log('latest',data)
-    // return getChatTableLatest(data)
+    // return getChatGroupTableLatest(data)
     return ChatManager.getChatTableLatest({sessionID:data.groupId,pageSize:data.pageSize})
   }
   console.log('default',data)
+  // return getGroupInfoTable(data)
   return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.groupId})
 }
 /**

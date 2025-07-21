@@ -72,14 +72,14 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
         thirdType,
         id: quoteDataClientMsgId,
       });
-      if (quoteData && quoteData.length > 0) {
-        const { msgType, msgContent } = quoteData[0];
+      if (quoteData) {
+        const { msgType, msgContent } = quoteData;
         if (msgType === 9) {
           item.qutamsg = getI18nMainPath('getSqlData.disappearMsg'); // 如果引用的消息是 msgType 9
         } else {
           item.qutamsg = msgContent; // 否则赋值找到的消息内容
           item.qutamsg = item.qutamsg.replace(/\*\\n/g, "\n");
-          let data = quoteData[0];
+          let data = quoteData;
           try {
             let msgContentParse = JSON.parse(data.msgContent);
             data = { ...data, ...msgContentParse };
@@ -161,7 +161,7 @@ export const getChat = async (
 ) => {
   try {
     // 获取好友的所有聊天记录
-    const args = { friendID, msgTime,locateMsgId,beforeOrAfter,latest };
+    const args = { friendID, msgTime,locateMsgId,beforeOrAfter,latest,chatType:0 };
     if (pageSize) {
       args.pageSize = pageSize;
     }
@@ -194,14 +194,11 @@ async function modifyGroupItem(item, nowSession,userInfo) {
     item.nickName = userInfo.userName;
   } else {
     // 设置初始值保证界面渲染
-    item.avatar = item.userHeadUrl;
-    item.nickName = item.userNick;
+    item.avatar = '';
+    item.nickName = '';
 
     // 异步获取用户信息
     queueMicrotask(async () => {
-      // const friend = friendList
-      //   .flatMap((group) => group.data)
-      //   .find((friend) => friend.userId === item.senderID);
       const friend = await GroupUserManager.getGroupUserByUserId(nowSession.thirdID,item.senderID)
       if (friend) {
         Object.assign(item, {
@@ -231,17 +228,6 @@ async function modifyGroupItem(item, nowSession,userInfo) {
           nickName: cachedInfo.userNick,
         });
       }
-
-      // 触发界面更新
-      notifyRenderer("updateChatItem", {
-        thirdID: nowSession.thirdID,
-        clientMsgID: item.clientMsgID,
-        updates: {
-          avatar: item.avatar,
-          nickName: item.nickName,
-          userName: item.userName,
-        },
-      });
     });
   }
   if (item.avatar) {
@@ -271,9 +257,6 @@ async function modifyGroupItem(item, nowSession,userInfo) {
       console.log("JSON parse error for item:", item, error);
     }
   }
-  // if (item.msgType == 1 && !item.localUrl && item.msgBelong ==1) {
-  //   item.msgState = 3;
-  // }
   await commonModifyItem(item, nowSession);
 }
 
@@ -282,13 +265,13 @@ export const getGroupChat = async (
   { thirdID: groupID, netChange, pageSize, msgTime,locateMsgId,beforeOrAfter,forcePage,latest }
 ) => {
   // 获取信息
-  const args = { groupId: groupID, msgTime,locateMsgId,beforeOrAfter,latest };
+  const args = { groupId: groupID, msgTime,locateMsgId,beforeOrAfter,latest,chatType:1 };
   if (pageSize && (netChange || forcePage || latest)) {
     args.pageSize = pageSize;
   }
   console.log('查询群聊',Date.now())
   let groupInfo = await getGroupChatFromTable(args);
-  console.log('数据拿到',Date.now())
+  // console.log('数据拿到',Date.now())
   // 查询用户信息开始
   const { userInfo } = getState();
   if(latest&&groupInfo.length>0){
@@ -318,14 +301,14 @@ export const getGroupChat = async (
     }
   });
   // 查询用户信息结束
-  console.log('数据处理1',Date.now())
+  // console.log('数据处理1',Date.now())
   if (groupInfo && groupInfo.length) {
     const hasNoHeaderUrl = groupInfo.some((item) => !item.userHeadUrl);
     // 判断是否有没有头像的
     if (hasNoHeaderUrl) {
       groupInfo = await getGroupChatFromTable(args);
     }
-    console.log('数据处理1.1',Date.now())
+    // console.log('数据处理1.1',Date.now())
     for (let i = 0; i < groupInfo.length; i++) {
       const item = await generateNewChatMsgData(groupInfo[i]);
       await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo);
@@ -343,7 +326,7 @@ export const getGroupChat = async (
       }
     }
   }
-  console.log('数据处理2',Date.now())
+  // console.log('数据处理2',Date.now())
   return groupInfo;
 };
 // 消息数据处理,将数据表的数据二次处理，供渲染进程使用

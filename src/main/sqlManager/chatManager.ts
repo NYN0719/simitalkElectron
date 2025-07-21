@@ -4,6 +4,7 @@ interface ChatDataStruct{
     ID?: number,
     // 消息所属会话id
     sessionID: number,
+    chatType: 0 | 1,//0 单聊 1 群聊
     clientMsgID: string,
     serverMsgID: string,
     senderID: number,
@@ -36,10 +37,12 @@ class ChatManager {
         return ChatManager.instance;
     }
     async createTable() {
+        // await this.deleteTable()
         // 创建表
         const createTableSql = `CREATE TABLE IF NOT EXISTS ${this.tableName}(
             ID INTEGER PRIMARY KEY AUTOINCREMENT,
             sessionID INTEGER,
+            chatType INTEGER,
             clientMsgID VARCHAR,
             serverMsgID VARCHAR,
             senderID INTEGER,
@@ -56,6 +59,7 @@ class ChatManager {
         // 需要创建的索引
         const indexSqls = [
             `CREATE INDEX IF NOT EXISTS idx_session_id ON ${this.tableName}(sessionID)`,
+            `CREATE INDEX IF NOT EXISTS idx_chat_type ON ${this.tableName}(chatType)`,
             `CREATE INDEX IF NOT EXISTS idx_client_msg ON ${this.tableName}(clientMsgID)`,
             `CREATE INDEX IF NOT EXISTS idx_sender ON ${this.tableName}(senderID)`,
             `CREATE INDEX IF NOT EXISTS idx_msg_belong ON ${this.tableName}(msgBelong)`,
@@ -93,10 +97,11 @@ class ChatManager {
     async insertChatData(item:ChatDataStruct): Promise<void> {
         return new Promise<void>((resolve, reject) => {
             const sql = `INSERT OR REPLACE INTO ${this.tableName} 
-                (sessionId,clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent,messageTranslateContent,messageTranslateStatus,callIdList) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+                (sessionId,chatType,clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent,messageTranslateContent,messageTranslateStatus,callIdList) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
             const params = [
                 item.sessionID,
+                item.chatType,
                 item.clientMsgID,
                 item.serverMsgID,
                 item.senderID,
@@ -160,9 +165,24 @@ class ChatManager {
             });
         });
     }
-
-    async getChatDataByClientMsgID(sessionID: number,clientMsgID: string): Promise<ChatDataStruct | null> {
-        const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND clientMsgID = ?`;
+    // 单条数据
+    async getChatDataByClientMsgID({sessionID,chatType,clientMsgID}): Promise<ChatDataStruct | null> {
+        let sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND clientMsgID = ?`;
+        // 群聊，连表groupUserTable查询
+        if(chatType===1){
+            sql = `SELECT 
+            msg.*,
+            gu.userHeadUrl,
+            gu.userMarkName,
+            gu.userNick
+            FROM 
+            ${this.tableName} msg 
+            LEFT JOIN 
+            groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ${sessionID} 
+            WHERE msg.sessionID =? AND msg.clientMsgID = ?
+            LIMIT 1
+        `;
+        }
         const db = getDatabaseConnection()
         return new Promise<ChatDataStruct | null>((resolve, reject) => {
             db.get(sql, [sessionID,clientMsgID], (err, row: ChatDataStruct) => {
@@ -193,7 +213,7 @@ class ChatManager {
           })
         })
       }
-      
+    // 向下获取数据
     async getChatInfoTableAfter({pageSize = 20,msgTime = new Date().getTime(),sessionID}){
         const db = getDatabaseConnection()
         return new Promise((resolve) => {
@@ -210,6 +230,7 @@ class ChatManager {
         })
     }
     
+    // 向上获取数据
     async getChatInfoTable({pageSize = 20,msgTime = new Date().getTime(),sessionID}){
         const db = getDatabaseConnection()
         return new Promise((resolve) => {
@@ -225,7 +246,8 @@ class ChatManager {
         })
         })
     }
-    async getChatInfoByMsgID({clientMsgID,sessionID}){
+    // 获取locateMsgId 上下5条消息
+    async getChatInfoByLocateMsgID({clientMsgID,sessionID}){
         const db = getDatabaseConnection()
         return new Promise((resolve, reject) => {
         // 首先获取指定ID消息的时间戳
@@ -264,6 +286,7 @@ class ChatManager {
         });
         });
     }
+
     async clearChatData(){
         const sql = `DELETE FROM ${this.tableName}`;
         const db = getDatabaseConnection()
@@ -279,18 +302,19 @@ class ChatManager {
         });
     }
     // 删除表
-    deleteTable(){
-        const sql = `DROP TABLE IF EXISTS ${this.tableName}`;
-        const db = getDatabaseConnection()
+    async deleteTable(){
         return new Promise<void>((resolve, reject) => {
+            const sql = `DROP TABLE IF EXISTS ${this.tableName}`;
+            const db = getDatabaseConnection()
             db.run(sql, (err) => {
                 if (err) {
+                    console.error("deleteTable error:", err);
                     reject(err);
                 } else {
                     resolve();
                 }
             });
-        });
+        })
     }
 }
 

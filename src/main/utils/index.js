@@ -8,13 +8,16 @@
  */
 import { getChatByclientMsgIDFromTable } from "../SQLite/chatSQLiteManager"
 import { getGroupChatByClientMsgIDFromTable } from "../SQLite/groupChatSQLiteManager"
+import ChatManager from "../sqlManager/chatManager"
 export async function getDataFromTable({ thirdID, thirdType, id }) {
     let data = null;
-    if (thirdType === 0) {
-        data = await getChatByclientMsgIDFromTable(thirdID, id)
-    } else if (thirdType === 1) {
-        data = await getGroupChatByClientMsgIDFromTable(thirdID, id)
-    }
+    // if (thirdType === 0) {
+    //     data = await getChatByclientMsgIDFromTable(thirdID, id)
+    // } else if (thirdType === 1) {
+    //     data = await getGroupChatByClientMsgIDFromTable(thirdID, id)
+    // }
+    data = await ChatManager.getChatDataByClientMsgID({sessionID:thirdID,chatType:thirdType,clientMsgID:id})
+    console.log(111,data)
     try {
         const { msgContent } = data
         const msgContentParse = JSON.parse(msgContent)
