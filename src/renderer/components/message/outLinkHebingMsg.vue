@@ -1,7 +1,7 @@
 <template>
   <!-- 外链分享  -->
   <div class="out-link" @click="handleOutLinkClick($event)">
-      <!-- <p class="card-title" :title="parseMsgContent.name">{{ parseMsgContent.name }}</p> -->
+      <p class="card-title" :title="parseMsgContent.name">{{ parseMsgContent.name }}</p>
       <div class="card-content">
         <p :title="parseMsgContent.name">{{ parseMsgContent.name }}</p>
         <img :src="logo" alt="" class="card-logo" @error="handleLogoError"/>
@@ -22,7 +22,6 @@ const props = defineProps({
 const parseMsgContent = ref({})
 onMounted(() => {
   const content = props.msg.msgContent?props.msg.msgContent:props.msg.linkContent
-  console.log(props.msg,111)
   parseMsgContent.value = content ? JSON.parse(content) : {};
   logo.value = parseMsgContent.value.logo || defaultLogo
 });
@@ -45,29 +44,30 @@ const handleLogoError = () => {
     margin-top: 5px;
     .card-title {
        // 最多显示两行
+      width: 200px;
       text-overflow: ellipsis;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       font-size: 14px;
-      font-weight: 600;
       color: #191919;
       white-space: pre-wrap;
       word-break: break-all;
-      line-height: 16px;
+      line-height: 18px;
       overflow: hidden;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .card-content {
       width: 100%;
       font-size: 14px;
-      color: #191919;
-      height: 48px;
+      color: #B2B2B2;
+      max-height: 48px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 6px;
       p{
-        width: 174px;
+        width: 200px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: pre-wrap;
@@ -75,7 +75,7 @@ const handleLogoError = () => {
         display: -webkit-box;
         -webkit-line-clamp: 3;
         -webkit-box-orient: vertical;
-        line-height: 16px;
+        line-height: 17px;
         font-size: 14px;
       }
       .card-logo {
