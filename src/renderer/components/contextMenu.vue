@@ -377,6 +377,7 @@ const managerRevoke = async ()=>{
     reason: revokeReason.value
   })
   showRevokeDialog.value = false;
+  revokeReason = '';
   if(res.resultCode != 200){
     createMessage(res.resultDesc)
   }else{
@@ -874,7 +875,7 @@ const handleTranslateFeeback = async () => {
     align-center
     width="300"
     destroy-on-close
-    @close="showRevokeDialog = false"
+    @close="showRevokeDialog = false;revokeReason=''"
   >
     <div>{{getI18nPath('messageContent')}}:</div>
     <div class="revokeContentContain">{{ getChatItemContent(chatItemObj) }}</div>
