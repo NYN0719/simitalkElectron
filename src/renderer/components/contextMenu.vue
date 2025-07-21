@@ -377,9 +377,9 @@ const managerRevoke = async ()=>{
     reason: revokeReason.value
   })
   showRevokeDialog.value = false;
-  revokeReason = '';
+  revokeReason.value = '';
   if(res.resultCode != 200){
-    createMessage(res.resultDesc)
+    createMessage(res.resultDesc.toString())
   }else{
     createMessage(getI18nPath('recallSuccess'))
   }
