@@ -699,6 +699,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   // 头像图片版本号
   const userAvatarMap = new Map()
   const setAvatarImgV = (name) => {
+    if(!name)return;
     if(userAvatarMap.has(name)){
       const oldV = userAvatarMap.get(name);
       userAvatarMap.set(name,oldV+1);
