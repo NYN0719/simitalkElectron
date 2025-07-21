@@ -44,6 +44,7 @@ export default {
       },
       getSqlData: {
         disappearMsg: "This message may have been deleted or recalled",
+        managerRevoke: "This message has been revoked by the group administrator",
         noParseMsg: "This message content cannot be parsed",
       },
       index: {

@@ -44,6 +44,7 @@ export default {
       },
       getSqlData: {
         disappearMsg: "该消息可能被删除或撤回",
+        managerRevoke: "该消息已被群管理撤回",
         noParseMsg: "该消息内容无法解析",
       },
       index: {
