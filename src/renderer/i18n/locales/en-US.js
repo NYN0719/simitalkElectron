@@ -814,6 +814,10 @@ export default {
           searchMsgHistory: "Search chat history",
           insert:'Enter Chat'
         },
+        MediaPreview:{
+          alreadyFirst:'Already the first',
+          alreadyLast:'Already the last',
+        }
       },
       
     },

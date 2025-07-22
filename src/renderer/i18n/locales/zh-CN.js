@@ -796,6 +796,10 @@ export default {
           searchMsgHistory: "搜索聊天记录",
           insert:'进入聊天'
         },
+        MediaPreview:{
+          alreadyFirst:'已是第一张',
+          alreadyLast:'已是最后一张',
+        }
       },
     },
     index: {

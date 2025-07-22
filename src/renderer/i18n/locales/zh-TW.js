@@ -767,6 +767,10 @@ export default{
                     no:'暫無',
                     searchMsgHistory:'搜索聊天記錄',
                     insert:'進入聊天'
+                },
+                MediaPreview:{
+                    alreadyFirst:'已是第一張',
+                    alreadyLast:'已是最後一張',
                 }
             },
             
