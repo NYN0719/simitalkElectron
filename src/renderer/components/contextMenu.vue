@@ -736,6 +736,11 @@ const handleTranslateFeeback = async () => {
   createMessage(getI18nPath('translateFeebackSuccess'))
   hideMenu()
 }
+// 清除当前会话的翻译状态
+const clearTranslate = async()=>{
+ await chatStore.clearTableMsgTranslateStatus()
+ hideMenu()
+}
 </script>
 <template>
   <div class="context-menu-box" v-if="contextMenuObj.show">
@@ -805,7 +810,7 @@ const handleTranslateFeeback = async () => {
         <li v-if="!chatItemObj.isQuoteMessage" @click="deleteChatDialogVisible = true">{{ getI18nPath('delete') }}</li>
         <li v-if="chatItemObj.isQuoteMessage" @click="locateMsg">{{ getI18nPath('locateMsg') }}</li>
         <li @click="handleTranslateFeeback" v-if="showCancelTranslate">{{ getI18nPath('translateFeeback') }}</li>
-        <li v-if="showCancelTranslate">{{ getI18nPath('cancelAll') }}</li>
+        <li v-if="showCancelTranslate" @click="clearTranslate">{{ getI18nPath('cancelAll') }}</li>
       </ul>
 
       <canvas ref="canvas" style="display: none"></canvas>
