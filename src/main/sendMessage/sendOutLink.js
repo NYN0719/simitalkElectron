@@ -240,7 +240,7 @@ async function insertGroupChat(data) {
 
 }
 
-async function insertChart(data) {
+async function insertOutLinkChart(data) {
   if (data.chartType === 0) {
     await insertPersonChart(data);
   } else if (data.chartType === 1) {
@@ -279,5 +279,5 @@ function getOutLinkMsg(data) {
   return socketMsg;
 }
 
-export { insertChart, updateChartSession, insertGroupChat,sendOutLinkMsg,getOutLinkMsg };
+export { insertOutLinkChart, updateChartSession, insertGroupChat,sendOutLinkMsg,getOutLinkMsg };
 
