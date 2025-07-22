@@ -782,7 +782,7 @@ export default {
             forgetPwd: "忘记密码",
             cancel: "取消",
             loading: "加载中",
-            simi: "私米",
+            simi: "SimiTalk",
             seeLog: "查看日志",
           },
         },

@@ -449,13 +449,19 @@ const showPassword = ref(false);
 const togglePasswordVisibility = () => {
   showPassword.value = !showPassword.value;
 };
-
+// 获取版本号
 getVersion();
+
+// 添加国际化logo
+import globalLogo from '@/assets/images/globalLogo.png'
+import defaultLogo from '@/assets/images/logo.png'
+const appType = import.meta.env.VITE_APP_TYPE
+const logo = appType === 'global' ? globalLogo : defaultLogo
 </script>
 <template>
   <div class="start" :class="{ 'show-login': showLogin }">
     <div class="start-content">
-      <img src="@/assets/images/logo.png" alt="" class="logo" />
+      <img :src="logo" alt="" class="logo" />
       <p class="app-slogan">{{getI18nPath('slogan')}}</p>
     </div>
     <div class="login-area" :class="{ rotate: isRotate }">
