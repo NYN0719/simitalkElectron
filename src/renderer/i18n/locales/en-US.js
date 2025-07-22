@@ -438,6 +438,11 @@ export default {
           messageTooLong:'Message too long, please re-enter!',
           notActive:'Unregistered',
           outLink:'【Out forward】',
+          sendTips: 'You can change the message sending method by clicking here',
+          enterSend: 'Press Enter to send',
+          ctrlEnterSend: 'Press Ctrl + Enter to send',
+          commandEnterSend: 'Press Command + Enter to send',
+          buttonSend: 'Only use the send button to send',
         },
         editProfile: {
           //  Personal profile

@@ -417,6 +417,11 @@ export default{
                     messageTooLong:'消息過長，請重新輸入！',
                     notActive:'未注册',
                     outLink:'【外部转发】',
+                    sendTips: '您可通過點擊此處更換消息發送方式',
+                    enterSend: '按 Enter 發送',
+                    ctrlEnterSend: '按 Ctrl + Enter 發送',
+                    commandEnterSend: '按 Command + Enter 發送',
+                    buttonSend: '僅適用發送按鈕發送',
                 },
                 editProfile:{               //  個人資料
                     editProfileTittle:'個人資料',

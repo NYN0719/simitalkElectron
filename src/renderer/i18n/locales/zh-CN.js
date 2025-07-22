@@ -434,6 +434,11 @@ export default {
           messageTooLong:'消息过长，请重新输入！',
           notActive:'未注册',
           outLink:'【外部转发】',
+          sendTips: '您可通过点击此处更换消息发送方式',
+          enterSend: '按 Enter 发送',
+          ctrlEnterSend: '按 Ctrl + Enter 发送',
+          commandEnterSend: '按 Command + Enter 发送',
+          buttonSend: '仅使用发送按钮发送',
         },
         editProfile: {
           //  个人资料

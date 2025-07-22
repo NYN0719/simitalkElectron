@@ -31,6 +31,7 @@ import CommonAvatarImage from "./commonAvatarImage.vue";
 import { MESSAGE_MAX_LENGTH } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 import { createMessage } from "@/common/plugins/globalMessage";
+import { getState,setState } from '@/store';
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { saveImageByBase64, screenshots } = window.api;
 const { ipcRenderer } = window.electron;
@@ -94,6 +95,11 @@ const historyEmoji = computed(() => {
 const withdrawText = computed(() => {
   return ref(chatStore.withdrawText).value;
 });
+const sendType = ref(1);
+const showSendTips = ref(false);
+const EDITOR_SEND_TYPE = "editorSendType";
+const EDITOR_SEND_TIPS = "editorSendTips";
+
 let isInserting = false; // 标志位
 let isDeleting = false; // 标志位，指示是否正在删除
 let lastCursorPosition = null; // 用于跟踪上次光标位置
@@ -391,6 +397,18 @@ const closeContextMenu = () => {
 // 添加和移除全局点击事件监听
 onMounted(() => {
   document.addEventListener("click", closeContextMenu);
+  getState(EDITOR_SEND_TYPE).then(value=>{
+    sendType.value = value == undefined?1:value;
+  })
+  getState(EDITOR_SEND_TIPS).then(value=>{
+    showSendTips.value = !value;
+    if(!value){
+      setState(true,EDITOR_SEND_TIPS);
+      setTimeout(() => {
+        showSendTips.value = false;
+      }, 5000);
+    }
+  })
 });
 
 onBeforeUnmount(() => {
@@ -664,6 +682,13 @@ const handleKeyDown = (event) => {
   }
 
   if (event.key === "Enter") {
+    if(sendType.value == 0) return;
+    if(sendType.value == 1 && (isMac?event.metaKey:event.ctrlKey)) return;
+    if(sendType.value == 2){
+      if(isMac && !event.metaKey) return;
+      if(!isMac && !event.ctrlKey) return;
+    };
+    
     // eventBus.emit("scrollToBottom");
     if(!isPinYin){
       // 阻止默认行为
@@ -1093,6 +1118,13 @@ const getDraft = function(){
     })
   }
 }
+
+
+const changeSendType = (command)=>{
+  setState(command,EDITOR_SEND_TYPE)
+  sendType.value = command;
+}
+
 </script>
 <template>
   <div class="editor" :style="{ height: `${sidebarHeight}px` }">
@@ -1172,12 +1204,33 @@ const getDraft = function(){
         :style="{ marginTop: quoteObj.clientMsgID ? '0px' : '-30px' }"
       >
         <div class="submit">
-          <el-button
-            type="primary"
-            class="submit-button"
-            @click="sendContent(nowSession)"
-            >{{ getI18nPath('send') }}</el-button
+          <el-tooltip 
+            :visible="showSendTips" 
+            :content="getI18nPath('sendTips')"
+            effect="light"
+            placement="top-end"
+            :arrow-offset="195"
           >
+            <el-dropdown 
+              split-button 
+              class="submit-button"
+              type="primary" 
+              placement="top-end"
+              trigger="click"
+              @click="sendContent(nowSession)"
+              @command="changeSendType"
+              
+            >
+              {{ getI18nPath('send') }}
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item command="1"> <span class="send-icon-check"><el-icon v-if="sendType == 1"><Check /></el-icon></span> {{ getI18nPath('enterSend') }}</el-dropdown-item>
+                  <el-dropdown-item command="2"> <span class="send-icon-check"><el-icon v-if="sendType == 2"><Check /></el-icon></span> {{ getI18nPath(isMac?'commandEnterSend':'ctrlEnterSend') }}</el-dropdown-item>
+                  <el-dropdown-item command="0"> <span class="send-icon-check"><el-icon v-if="sendType == 0"><Check /></el-icon></span> {{ getI18nPath('buttonSend') }}</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </el-tooltip>
         </div>
         <div class="quoteClass" v-if="quoteObj.clientMsgID && quoteObj.msgState!=4 && quoteObj.msgType!=9">
           <div class="quoteClassName"></div>
@@ -1772,5 +1825,14 @@ const getDraft = function(){
 
 .justify-end {
   justify-content: flex-end; /* Align items to the right */
+}
+</style>
+
+<style scoped>
+.send-icon-check{
+  display: inline-block;
+  width: 14px;
+  margin-right: 5px;
+  display: flex;
 }
 </style>
