@@ -248,6 +248,9 @@ function createWindow() {
     autoHideMenuBar: true,
     icon,
     titleBarStyle: 'hidden',
+    titleBarOverlay:{
+      color: 'transparent'
+    },
     ...(process.platform !== 'darwin' ? { titleBarOverlay: true } : {}),
     title: "私米",
     webPreferences: {
