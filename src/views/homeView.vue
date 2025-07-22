@@ -1019,7 +1019,7 @@ function handleShowDialog() {
     justify-content: center;
     align-items: center;
     margin-top: 16px;
-    /* width: 100%; */
+    width: 100%;
     max-width: 768px;
     margin: 0 auto;
 }
