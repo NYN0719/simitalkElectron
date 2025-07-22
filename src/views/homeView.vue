@@ -355,7 +355,11 @@ function handleShowDialog() {
                     <span class="msg-text">
                     {{t('headerTop.download')}}
                     </span>
-                    <img src="@/assets/images/header-down-arrow.png" class="down-arrow-img">
+                    <img
+                        src="@/assets/images/header-down-arrow.png"
+                        class="down-arrow-img"
+                        :style="{ transform: showDownloadMenu ? 'rotate(180deg)' : 'none', transition: 'transform 0.3s' }"
+                        />
                     <div v-if="showDownloadMenu" class="download-menu-card" @click.stop>
                         <div class="download-menu-item" @click="handleDownloadMenuClick('ios')">
                             <span>{{t('headerTop.ios')}}</span>
@@ -619,7 +623,7 @@ function handleShowDialog() {
 }
 .header-top-content{
     display: flex;
-    width: 80%;
+    width: 90%;
     align-items: center;
     justify-content: space-between;
     margin: 0 auto;
@@ -1015,7 +1019,9 @@ function handleShowDialog() {
     justify-content: center;
     align-items: center;
     margin-top: 16px;
-    width: 100%;
+    /* width: 100%; */
+    max-width: 768px;
+    margin: 0 auto;
 }
 .tab{
     width: 100%;
@@ -1048,6 +1054,7 @@ function handleShowDialog() {
     font-style: normal;
     font-weight: 400;
     line-height: 21.154px; /* 151.099% */
+    cursor: pointer;
 }
 .filter-mask {
   position: fixed;
@@ -1068,6 +1075,8 @@ function handleShowDialog() {
   flex-direction: column;
   align-items: center;
   animation: none;
+  max-width: 768px;
+  margin: 0 auto;
 }
 .down-arrow{ 
     width: 11px;
@@ -1083,6 +1092,7 @@ function handleShowDialog() {
     font-style: normal;
     font-weight: 500;
     line-height: 21.154px; /* 151.099% */
+    cursor: pointer;
 }
 
 .active-content-tab {
@@ -1413,6 +1423,7 @@ function handleShowDialog() {
     align-items: center;
     justify-content: center;
     padding: 10px 0px;
+    cursor: pointer;
 }
 .filter-menu.active {
   color: #3D8AF5;
