@@ -1017,42 +1017,43 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
             </template>
           </el-tooltip>
         </div>
-
-        <ChatWarning
-          ref="chatWarningRef"
-          :thirdID="nowSession.thirdID"
-          :thirdType="nowSession.thirdType"
-          :groupInfoWithUserList="groupInfoWithUserList"
-          v-if="nowSession.thirdID&&showChatWarning"
-        />
-        <div class="netWorkCLass" v-if="!online">
-          <img
-            src="../assets/images/svg/no-wifi.svg"
-            style="width: 16px; height: 16px; margin-right: 5px"
-            alt=""
+        <div id="main-chat-contain">
+          <ChatWarning
+            ref="chatWarningRef"
+            :thirdID="nowSession.thirdID"
+            :thirdType="nowSession.thirdType"
+            :groupInfoWithUserList="groupInfoWithUserList"
+            v-if="nowSession.thirdID&&showChatWarning"
           />
-          {{ getI18nPath("networkTips") }}
+          <div class="netWorkCLass" v-if="!online">
+            <img
+              src="../assets/images/svg/no-wifi.svg"
+              style="width: 16px; height: 16px; margin-right: 5px"
+              alt=""
+            />
+            {{ getI18nPath("networkTips") }}
+          </div>
+          <div
+            class="main-box-content"
+            @dragover.prevent
+            @drop.prevent="handleDrop"
+            v-loading="chatHistoryloading"
+          >
+            <!-- 聊天室 -->
+            <chat-list></chat-list>
+          </div>
+          <editor
+            v-show="!chatStore.multiSelect"
+            @dragover.prevent
+            @drop.prevent="handleDrop"
+            :groupDetail="groupDetail"
+            :changFileValue="changFileValue"
+          ></editor>
+          <MultiSelectBar
+            v-if="chatStore.multiSelect"
+            @saveDialogVisible="saveDialogVisible = true"
+          />
         </div>
-        <div
-          class="main-box-content"
-          @dragover.prevent
-          @drop.prevent="handleDrop"
-          v-loading="chatHistoryloading"
-        >
-          <!-- 聊天室 -->
-          <chat-list></chat-list>
-        </div>
-        <editor
-          v-show="!chatStore.multiSelect"
-          @dragover.prevent
-          @drop.prevent="handleDrop"
-          :groupDetail="groupDetail"
-          :changFileValue="changFileValue"
-        ></editor>
-        <MultiSelectBar
-          v-if="chatStore.multiSelect"
-          @saveDialogVisible="saveDialogVisible = true"
-        />
       </div>
     </div>
     <el-drawer
@@ -1062,6 +1063,8 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
       :with-header="false"
       :before-close="handleClose"
       :destroy-on-close="false"
+      append-to="#main-chat-contain"
+      v-if="moredrawer && nowSession.thirdID"
     >
       <div class="moredrawer" v-if="!groupDetails" v-loading="showMoreLoading">
         <div class="moredrawer-input">
@@ -1411,6 +1414,21 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
         position: sticky;
         top: 0;
       }
+      #main-chat-contain{
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        overflow: hidden;
+        position: relative;
+        :deep{
+          .el-overlay{
+            position: absolute;
+            background-color: transparent;
+          }
+        }
+      }
       .main-box-top {
         app-region: drag;
         width: 100%;
@@ -1458,7 +1476,7 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
 
       .main-box-content {
         width: 100%;
-        height: calc(100% - 240px);
+        flex: 1;
         overflow-y: scroll;
         background-color: #f3f3f3;
       }
@@ -1468,6 +1486,7 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
   .moredrawer {
     width: 100%;
     line-height: 1.1; //部分文字显示不全，yg等字母会被遮住底部一点，增加行高；或者更换字体也可
+    app-region: no-drag;
 
     /* overflow-x: hidden; */
     .moredrawer-input {
