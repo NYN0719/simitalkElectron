@@ -150,7 +150,6 @@ const imageStyle = computed(() => {
   };
 });
 
-const showPreview = ref(false);
 </script>
 <style scoped lang="less">
 :deep(.el-image-viewer__close){

@@ -165,21 +165,16 @@
             }}
           </div>
           <div v-if="chatItem.qutamsg !== getI18nPath('disappearMsg')">
-            <el-image
+            <img
               ref="imageRef"
               v-if="parsedQutamsg?.localUrl"
               :src="`file://${parsedQutamsg?.localUrl}`"
-              :preview-src-list="[
-                `file://${parsedQutamsg?.localUrl}`,
-              ]"
-              :hide-on-click-modal="true"
-              fit="cover"
               class="content-img"
               style="width: 50px; height: 50px"
               @error="handleImageErrorQute(parsedQutamsg)"
               lazy
-              :preview-teleported="true"
               @contextmenu.prevent
+              @click="handleClickPreviewImage(parsedQutamsg?.localUrl)"
             />
           </div>
           <div v-else>
@@ -451,6 +446,7 @@ import DOMPurify from "dompurify";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
+import { PREVIEW_SOURCE } from "@/constants/index";
 
 const props = defineProps({
   chatItem: {
@@ -469,13 +465,6 @@ const props = defineProps({
 
 const chatStore = useChatStore();
 const videoExistsQute = ref(false);
-const imageRef = ref(null);
-const handleImageClick = () => {
-  console.log("handleImageClick");
-  if (props.chatItem.localUrl) {
-    imageRef.value?.showPreview();
-  }
-};
 
 // 点击消息定位
 function locateMsg(locateMsg) {
@@ -542,7 +531,14 @@ function locateMsgVideo(videoItem) {
         }
         return;
       }
-      handlePreviewClick(videoItem);
+       // 使用新窗口预览视频
+      window.electron.ipcRenderer.send('open-media-preview', {
+        clientMsgID: videoItem.clientMsgID,
+        url: videoItem.localUrl,
+        type: 'video',
+        nowSession: JSON.parse(JSON.stringify(props.nowSession)),
+        source: PREVIEW_SOURCE.CHAT,
+      });
     });
   }
 }
@@ -666,27 +662,6 @@ const pauseFileVideo = (item) => {
   });
 };
 
-// 预览视频/图片
-const prviewChat = (chatItem) => {
-  chatStore.chatPrviewObj = {};
-  if (chatItem.msgType == 25 && chatItem.quotedMsgInfo.msgType == 1) {
-    const obj = {
-      clientMsgID: chatItem.clientMsgID,
-      msgType: 1,
-      localUrl: parsedQutamsg.value?.localUrl,
-      thumbWidth: parsedQutamsg.value?.thumbWidth,
-    };
-    return chatStore.setPrivewChat(obj);
-  } else if (chatItem.msgType == 25 && chatItem.quotedMsgInfo.msgType == 13) {
-    const obj = {
-      clientMsgID: chatItem.clientMsgID,
-      msgType: 13,
-      localUrl: chatItem.quotedMsgInfo.localUrl,
-    };
-    return chatStore.setPrivewChat(obj);
-  }
-  chatStore.setPrivewChat(chatItem);
-};
 
 // 打开引用的合并转发
 const openHebingMsg = (num, itemObj) => {
@@ -901,12 +876,6 @@ const handleQuoteFileClick = async (item) => {
   }
 };
 
-const handlePreviewClick = (item) => {
-  if (props.multiSelect) {
-    return null;
-  }
-  return prviewChat(item);
-};
 
 //右键增强菜单
 const showMenu = (event, item) => {
@@ -933,6 +902,18 @@ const handleClickOutLink = ()=>{
     window.open(parseMsgContent.content, '_blank');
   }
 }
+const handleClickPreviewImage = async(localUrl)=>{
+  const result = await window.api.checkFileExists(localUrl);
+    if(result.exists){
+      window.electron.ipcRenderer.send('open-media-preview', {
+        clientMsgID: props.chatItem.clientMsgID,
+        url: localUrl,
+        type: 'image',
+        nowSession: JSON.parse(JSON.stringify(props.nowSession)),
+        source: PREVIEW_SOURCE.CHAT,
+      });
+    }
+};
 onMounted(() => {
   // 监听预览图片的右键事件
   const previewContainer = document.querySelector(".el-image-viewer__wrapper");
