@@ -333,7 +333,7 @@ const handleDownloadMenuClick = (type) => {
   if (type === 'ios') {
     window.location.href = 'https://simitalk.top/download'
   } else {
-    window.location.href = 'https://oss-ga.simitalk.top/n/idpdeuxb29fz/b/bucket-im/o/package/SimiTalk_1.1.2.apk'
+    window.location.href = 'https://oss-ga.simitalk.top/n/idpdeuxb29fz/b/bucket-im/o/im-package/apk/simi_1.1.3.apk'
   }
 }
 
