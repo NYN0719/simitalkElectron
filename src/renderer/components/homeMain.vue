@@ -1068,7 +1068,7 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
       :before-close="handleClose"
       :destroy-on-close="false"
       append-to="#main-chat-contain"
-      v-if="moredrawer && nowSession.thirdID"
+      v-if="nowSession.thirdID"
     >
       <div class="moredrawer" v-if="!groupDetails" v-loading="showMoreLoading">
         <div class="moredrawer-input">
