@@ -1,9 +1,9 @@
 <template>
   <!-- 外链分享  -->
   <div class="out-link" @click="handleOutLinkClick($event)">
-      <p class="card-title" :title="parseMsgContent.name">{{ parseMsgContent.name }}</p>
+      <p class="card-title">{{ parseMsgContent.name }}</p>
       <div class="card-content">
-        <p :title="parseMsgContent.name">{{ parseMsgContent.name }}</p>
+        <p>{{ parseMsgContent.name }}</p>
         <img :src="logo" alt="" class="card-logo" @error="handleLogoError"/>
       </div>
   </div>
@@ -82,7 +82,7 @@ const handleLogoError = () => {
       .card-logo {
         width: 38px;
         height: 38px;
-        object-fit: cover;
+        object-fit: contain;
       }
     }
   }

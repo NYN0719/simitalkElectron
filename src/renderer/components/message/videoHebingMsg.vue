@@ -61,7 +61,7 @@
 import { ElMessage } from "element-plus";
 import { useChatStore } from "@/store/pinia";
 import { ref, onMounted, computed, watch } from "vue";
-import { PROGRESS_COLORS } from "@/constants";
+import { PROGRESS_COLORS,PREVIEW_SOURCE } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
@@ -77,6 +77,9 @@ const props = defineProps({
 });
 const colors = ref(PROGRESS_COLORS);
 const chatStore = useChatStore();
+const nowSession = computed(() => {
+  return ref(chatStore.nowSession).value;
+});
 const handleVideoClick = async () => {
   chatStore.chatPrviewObj = {};
   if (props.msg.msgContentJson.fileState == 1) {
@@ -97,12 +100,19 @@ const handleVideoClick = async () => {
 
         return;
       } else {
-        const obj = {
-          clientMsgID: props.msg._id,
-          msgType: 13,
-          localUrl: props.msg.msgContentJson.localUrl,
-        };
-        chatStore.setPrivewChat(obj);
+        // const obj = {
+        //   clientMsgID: props.msg._id,
+        //   msgType: 13,
+        //   localUrl: props.msg.msgContentJson.localUrl,
+        // };
+        // chatStore.setPrivewChat(obj);
+        window.electron.ipcRenderer.send('open-media-preview', {
+          clientMsgID: props.msg.originClientMsgID,//合并转发消息的原始消息id
+          url: props.msg.localUrl,
+          type: 'video',
+          source: PREVIEW_SOURCE.HEBING_MSG,
+          nowSession: JSON.parse(JSON.stringify(nowSession.value))
+        });
       }
     }
   } else if (

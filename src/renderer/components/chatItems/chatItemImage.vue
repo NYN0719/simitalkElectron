@@ -29,14 +29,6 @@
         @click="handlePreviewClick"
         @error="handleImageError"
       />
-      <el-image-viewer
-        v-if="showPreview"
-        ref="imageRef"
-        :url-list="multiSelect ? [] : [`file://${chatItem.localUrl}`]"
-        class="content-img"
-        @close="showPreview = false"
-      >
-      </el-image-viewer>
     </div>
   </div>
 </template>
@@ -44,7 +36,8 @@
 <script setup>
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import { ref, watch, computed } from "vue";
-const emit = defineEmits(["updateChatItemSelected"]);
+import { PREVIEW_SOURCE } from "@/constants/index";
+const emit = defineEmits(['updateChatItemSelected'])
 
 const props = defineProps({
   chatItem: {
@@ -76,7 +69,7 @@ const againLocalUrl = async () => {
     loading.value = false;
   }
 };
-const handleImageError = async (params,isOpenValue) => {
+const handleImageError = async (params) => {
   if (props.chatItem.localUrl) {
     try {
       const result = await window.api.checkFileExists(props.chatItem.localUrl);
@@ -94,30 +87,36 @@ const handleImageError = async (params,isOpenValue) => {
           props.chatItem.isSelected = false;
           emit("updateChatItemSelected", props.chatItem);
         }
-      }else{
-        if(isOpenValue == 'isOpen'){
-          showPreview.value = true;
-        }
       }
     } catch (error) {
       console.error("检查文件是否存在时出错:", error);
     }
   }
 };
-const imageRef = ref(null);
-const handlePreviewClick = () => {
+const handlePreviewClick = async () => {
   if (!props.multiSelect) {
-    handleImageError("selected","isOpen");
+    if (props.chatItem.localUrl) {
+        const result = await window.api.checkFileExists(props.chatItem.localUrl);
+        if(result.exists){
+          window.electron.ipcRenderer.send('open-media-preview', {
+          clientMsgID: props.chatItem.clientMsgID,
+          url: props.chatItem.localUrl,
+          type: 'image',
+          nowSession: JSON.parse(JSON.stringify(props.nowSession)),
+          source: PREVIEW_SOURCE.CHAT,
+        });
+      }
+     }else{
+       handleImageError("selected");
+     }
   }
 };
-watch(
-  () => props.chatItem.isSelected,
-  (val) => {
-    if (val) {
-      handleImageError("selected");
-    }
+
+watch(()=>props.chatItem.isSelected, (val) => {
+  if (val) {
+    handleImageError('selected');
   }
-);
+});
 const imageStyle = computed(() => {
   if (props.chatItem.picWidth && props.chatItem.picHeight) {
     // 如果图片有宽高，则使用图片的宽高, 最大宽高为250px, 最小宽高为100px

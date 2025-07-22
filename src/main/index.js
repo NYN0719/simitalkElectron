@@ -44,6 +44,8 @@ import { checkApi, checkSocket } from "./network-check";
 import reportSessionSetting from "./reportSessionSetting";
 import AvatarDownloader from "./utils/avatarDownloader";
 import MessageStatusManager from "./utils/messageStatusManager";
+import './ipcMain/ipcMainPreview';
+import { registerMediaHandlers } from './mediaManager';
 let myWindow = null;
 let searchWindow = null;
 let tray = null;
@@ -495,6 +497,7 @@ if (!gotTheLock) {
     myWindow = createWindow();
     createTray();
   
+    registerMediaHandlers(); // 注册媒体处理函数
     console.log("开始执行API和Socket检查");
     checkApi();
     checkSocket();

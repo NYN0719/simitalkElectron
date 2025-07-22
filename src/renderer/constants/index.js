@@ -125,6 +125,15 @@ const FORWARD_MSG_TYPE = {
   ONE_BY_ONE: 'oneByone', // 逐条转发
   MERGED: 'merged', // 合并转发
 }
+/**
+ * 预览来源
+ * hebingMsg: 合并转发消息
+ * chat: 聊天页面
+ */
+const PREVIEW_SOURCE = {
+  HEBING_MSG: 'hebingMsg',
+  CHAT: 'chat',
+}
 // 消息翻译状态
 const MESSAGE_TRANSLATE_STATUS = {
   /**
@@ -147,4 +156,4 @@ const MESSAGE_TRANSLATE_STATUS = {
 // 消息最大长度
 const MESSAGE_MAX_LENGTH = 10922
 
-export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE ,MESSAGE_TRANSLATE_STATUS,MESSAGE_MAX_LENGTH};
+export { MESSAGE_TYPE, PROGRESS_COLORS, FORWARD_MSG_TYPE ,MESSAGE_TRANSLATE_STATUS,MESSAGE_MAX_LENGTH,PREVIEW_SOURCE};

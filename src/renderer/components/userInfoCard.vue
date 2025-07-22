@@ -240,7 +240,7 @@ const handleInputBlur = (event) => {
         <div class="userinfo-list-top">
           <li>
             <CommonAvatarImage
-              v-if="userInfoCardObj.userInfo.userHeadUrl"
+              v-if="userInfoCardObj.userInfo.userHeadUrl&&userInfoCardObj.userInfo.userId"
               class="img-info-header"
               :url="userInfoCardObj.userInfo.userHeadUrl"
               :name="`user-${userInfoCardObj.userInfo.userId}`"
