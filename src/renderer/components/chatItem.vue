@@ -362,7 +362,7 @@ const isHasTranslateContent = computed(()=>{
       <!-- 撤回消息 -->
       <p v-if="chatItem.msgType === MESSAGE_TYPE.REVOKE">
         {{
-          `${chatItem.msgBelong === 1 ? chatItem.nickName || chatItem.markName || chatItem.userNick : getI18nPath('you')} ${getI18nPath('recallMsg')}`
+          `${chatItem.msgBelong === 1 ? chatItem.markName  ||  chatItem.nickName || chatItem.userNick : getI18nPath('you')} ${getI18nPath('recallMsg')}`
         }}<span
           class="re-edit"
           @click="reEdit(chatItem.msgContent)"

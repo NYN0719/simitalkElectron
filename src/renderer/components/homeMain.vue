@@ -1060,7 +1060,8 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
         </div>
       </div>
     </div>
-    <el-drawer
+    <template v-if="moredrawer && nowSession.thirdID">
+      <el-drawer
       v-model="moredrawer"
       size="300px"
       :show-close="false"
@@ -1068,7 +1069,7 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
       :before-close="handleClose"
       :destroy-on-close="false"
       append-to="#main-chat-contain"
-      v-if="nowSession.thirdID"
+      
     >
       <div class="moredrawer" v-if="!groupDetails" v-loading="showMoreLoading">
         <div class="moredrawer-input">
@@ -1298,6 +1299,8 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
         </div>
       </div>
     </el-drawer>
+    </template>
+   
     <!-- 私聊点击加号 创建群聊 -->
     <createChatList
       v-if="addFriendShow"
