@@ -36,7 +36,7 @@ async function setSession(item, length,forceAdd) {
     
     if (!(newItem.isSelf || userId === (newItem.sendUserId || newItem.userBody?.userId || newItem.userId)) ) {
       
-      if(addLength === 1 && newItem.messageType !== 9 && newItem.messageType!=MESSAGETYPE.BANADMIN ){
+      if(addLength === 1 && newItem.messageType !== MESSAGETYPE.REVOKE && newItem.messageType !== MESSAGETYPE.REVOKE_MANAGER && newItem.messageType!=MESSAGETYPE.BANADMIN ){
         // 如果是单条数据且
         // 如果是自己发送的消息，不增加未读数
         // 管理员变化，不累积消息数
@@ -74,7 +74,6 @@ async function setSession(item, length,forceAdd) {
       sessionObj.unreadNum--
     }
     sessionObj.sessionTime = newItem.msgTime || new Date().getTime()
-
   
     // 将更新后的会话对象写回会话表
     await updateSessionToTable(sessionObj)
