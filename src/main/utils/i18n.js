@@ -3,10 +3,14 @@ import enUS from "../../renderer/i18n/locales/en-US";
 import zhTW from "../../renderer/i18n/locales/zh-TW";
 import { getState } from "../ele-store";
 import { createI18n } from "vue-i18n";
-
+const getLocalLanguage = ()=>{
+  const language = getState(null, "state.language") || "zh_CN";
+  language.replace("-","_")
+  return language;
+}
 const i18n = createI18n({
   legacy: false, // 使用 Composition API 模式
-  locale: getState(null, "state.language") || "zh_CN", // 默认语言
+  locale: getLocalLanguage(), // 默认语言
   fallbackLocale: "zh_CN", // 备用语言
   messages: {
     "zh_CN": zhCN,
