@@ -202,12 +202,14 @@ export default function useFile() {
         });
 
         let userUploadFileObj = await uploadImge(imgFile);
+        console.log('userUploadFileObj',userUploadFileObj)
         if (userUploadFileObj.resultCode === "200") {
           const sendData = {
             messageType: MESSAGE_TYPE.IMAGE,
             chartType: nowSession.thirdType,
             targetID: nowSession.thirdID,
             messageBody: {
+              ...userUploadFileObj.content,
               clientMessageId,
               smallImageUrl: userUploadFileObj.content.fileThumbnailUrl,
               smallImageWide: userUploadFileObj.content.thumbnailFileWidth,
@@ -216,6 +218,7 @@ export default function useFile() {
               imageWide: userUploadFileObj.content.fileWidth,
               imageHeight: userUploadFileObj.content.fileHeight,
               imageSuffix: userUploadFileObj.content.fileSuffix,
+              fileReduceUrl: userUploadFileObj.content.fileReduceUrl,
               localUrl: currentFile.path,
             },
           };
