@@ -237,6 +237,10 @@ const groupDetails = ref(false); // 如果不在群主内展示只展示群主�
 const newGroupName = ref("");
 const showMoreLoading = ref(false);
 const showMore = async () => {
+  if(moredrawer.value){
+    moredrawer.value = false;
+    return;
+  }
   moredrawer.value = true;
   
   moredrawerObj.value = {
@@ -1422,6 +1426,7 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
         width: 100%;
         overflow: hidden;
         position: relative;
+        flex: 1;
         :deep{
           .el-overlay{
             position: absolute;
