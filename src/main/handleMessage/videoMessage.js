@@ -27,20 +27,18 @@ export function downloadVideoImage(msgItem, msgData) {
 			msgContent.videoImageWidth = width
 			msgContent.videoImageHeight = height
 			msgData.msgContent = JSON.stringify(msgContent)
-			const msgTableData = {
-				msgContent: msgData.msgContent,
-			}
+			
 			if (msgItem.chartType === 0) {
 				updateDataChat({ thirdID: msgItem.clientTableId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
 				
-				insertOrReplaceChatToTable(msgItem.clientTableId, msgTableData).then(() => {
+				insertOrReplaceChatToTable(msgItem.clientTableId, msgData).then(() => {
 					console.log('私聊视频缩略图下载成功，已更新数据库');
 				}).catch((error) => {
 					console.error('imageMsg downloadImage insertOrReplaceChatToTable error', error)
 				})
 			} else if (msgItem.chartType === 1) {
 				updateDataChat({ thirdID: msgItem.groupId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
-				insertOrReplaceGroupChatToTable(msgItem.groupId, msgTableData).then(() => {
+				insertOrReplaceGroupChatToTable(msgItem.groupId, msgData).then(() => {
 					console.log('群聊视频缩略图下载成功，已更新数据库');
 				}).catch((error) => {
 					console.error('imageMsg downloadImage insertOrReplaceGroupChatToTable error', error)
@@ -49,7 +47,7 @@ export function downloadVideoImage(msgItem, msgData) {
 			return { success: true, localUrl: res };
 		}).catch((error) => {
 			console.log('imageMsg downloadImage fileSliceDownloader error', error)
-			return { success: false, error: error.message };
+			return { success: false, error: error };
 		})
 	} catch (error) {
 		console.error(`无效的视频缩略图URL: ${msgItem.messageBody.videoImageUrl}`, error);

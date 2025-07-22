@@ -68,7 +68,7 @@ export default class FileDownloader {
 
     async getPrivateFileSignature() {
         const result = await getPrivateFileSignature({ fileName: this.fileUrl })
-        if (result.resultCode == 200) {
+        if (result&&result.resultCode == 200) {
             return result.content
         }
         throw new Error('Failed to get file  signature');
