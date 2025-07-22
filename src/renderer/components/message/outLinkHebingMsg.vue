@@ -82,7 +82,7 @@ const handleLogoError = () => {
       .card-logo {
         width: 38px;
         height: 38px;
-        object-fit: cover;
+        object-fit: contain;
       }
     }
   }

@@ -349,7 +349,6 @@ async function identifyMessageType(item, isHistory) {
       break; 
     case MESSAGETYPE.OUTLINK:
       // 外链分享
-      console.log('外链分享',item)
       await handleOutLinkMessage(item)
       break
     default:
