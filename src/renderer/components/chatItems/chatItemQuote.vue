@@ -430,7 +430,7 @@
         >
         {{ `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || ""} `}}：
 
-          <p v-if="chatItem.qutamsg != getI18nPath('disappearMsg')">
+          <p v-if="chatItem.qutamsg != getI18nPath('disappearMsg')" @click="handleClickOutLink()">
             {{ getI18nPath('outLink') }}
           </p>
           <p v-else>{{ chatItem.qutamsg }}</p>
@@ -925,6 +925,14 @@ const handlePreviewContextMenu = (e) => {
   e.stopPropagation();
 };
 
+const handleClickOutLink = ()=>{
+  const quotedMsgInfo = props.chatItem.quotedMsgInfo
+  const msgContent = quotedMsgInfo.msgContent
+  const parseMsgContent = JSON.parse(msgContent)
+  if(parseMsgContent){
+    window.open(parseMsgContent.content, '_blank');
+  }
+}
 onMounted(() => {
   // 监听预览图片的右键事件
   const previewContainer = document.querySelector(".el-image-viewer__wrapper");
