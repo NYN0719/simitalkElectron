@@ -2,7 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import Start from '@/views/start/start.vue'
 import Home from '@/views/home/home.vue'
 import Search from '@/views/searchWindow.vue';
-
+import MediaPreview from '@/views/MediaPreview.vue';
 const routes = [
 	{ path: '/', name: 'start', component: Start, exact: true },
 	{ path: '/home', name: 'home', component: Home, exact: true },
@@ -11,6 +11,13 @@ const routes = [
 	// { path: '', redirect: 'login' },
 	// 未匹配，则跳转至404页面
 	{ path: '/:pathMatch(.*)', redirect: 'start' },
+	// 添加预览页面路由
+	{
+		path: '/preview',
+		name: 'Preview',
+		component: MediaPreview,
+		exact: true
+	}
 ]
 
 const router = createRouter({

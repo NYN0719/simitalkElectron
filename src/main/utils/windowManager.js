@@ -1,0 +1,136 @@
+const { BrowserWindow } = require('electron');
+const path = require('path');
+const { join } = require('path');
+import { is } from "@electron-toolkit/utils";
+
+class WindowManager {
+  constructor() {
+    this.windows = new Map();
+  }
+
+  /**
+   * 创建一个新窗口
+   * @param {string} name - 窗口唯一标识名
+   * @param {Object} options - 窗口配置选项
+   * @param {string} routePath - 路由路径
+   * @param {Object} query - URL查询参数
+   * @returns {BrowserWindow} 返回创建的窗口实例
+   */
+  createWindow(name, options = {}, routePath = '', query = {}) {
+    const queryString = Object.keys(query)
+    .map(key => `${key}=${encodeURIComponent(query[key])}`)
+    .join('&');
+  
+    let url =`${process.env['ELECTRON_RENDERER_URL']}/#/${routePath}?${queryString}`
+    // 构建完整URL
+    if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
+      url = `${process.env['ELECTRON_RENDERER_URL']}/#/${routePath}?${queryString}`
+    } else {
+      url = `file://${path.join(__dirname, '../renderer/index.html')}#/${routePath}?${queryString}`;
+    }
+    // 如果窗口已存在，激活并返回
+    if (this.windows.has(name)) {
+      const existingWindow = this.windows.get(name);
+      if (!existingWindow.isDestroyed()) {
+        // 重置窗口大小
+        existingWindow.setSize(options.width, options.height);
+        // 设置新的url
+        existingWindow.webContents.send('update-window-url', queryString);
+        existingWindow.center();
+        existingWindow.focus();
+
+        return existingWindow;
+      }
+    }
+
+    // 默认窗口配置
+    const defaultOptions = {
+      width: 800,
+      height: 600,
+      minWidth: 400,
+      minHeight: 300,
+      webPreferences: {
+        preload: join(__dirname, "../preload/index.js"),
+        sandbox: false,
+        webSecurity: false,
+        devTools: is.dev ? true : false,
+        nodeIntegration: true,
+        nodeIntegrationInWorker: true,
+      },
+      show: false,
+      backgroundColor: '#ffffff',
+    };
+
+    // 合并配置
+    const windowOptions = {
+      ...defaultOptions,
+      ...options,
+    };
+
+    // 创建窗口
+    const window = new BrowserWindow(windowOptions);
+    // 构建查询字符串
+ 
+    // 加载页面
+    window.loadURL(url);
+
+    // 窗口准备好时显示
+    window.once('ready-to-show', () => {
+      window.show();
+    });
+
+    // 窗口关闭时从Map中移除
+    window.on('closed', () => {
+      this.windows.delete(name);
+      this.closeWindow(name);
+    });
+
+    // 开发环境下打开开发者工具
+    if (is.dev) {
+      window.webContents.openDevTools();
+    }
+
+    // 存储窗口实例
+    this.windows.set(name, window);
+
+    return window;
+  }
+
+  /**
+   * 获取窗口实例
+   * @param {string} name - 窗口名称
+   * @returns {BrowserWindow|null} 返回窗口实例或null
+   */
+  getWindow(name) {
+    return this.windows.get(name) || null;
+  }
+
+  /**
+   * 关闭窗口
+   * @param {string} name - 窗口名称
+   */
+  closeWindow(name) {
+    const window = this.windows.get(name);
+    if (window && !window.isDestroyed()) {
+      window.close();
+    }
+  }
+
+  /**
+   * 关闭所有窗口
+   */
+  closeAllWindows() {
+    for (const window of this.windows.values()) {
+      if (!window.isDestroyed()) {
+        window.close();
+      }
+    }
+    this.windows.clear();
+  }
+
+}
+
+// 创建单例
+const windowManager = new WindowManager();
+
+export default windowManager;
