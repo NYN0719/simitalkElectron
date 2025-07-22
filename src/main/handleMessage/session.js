@@ -69,7 +69,7 @@ async function setSession(item, length,forceAdd) {
     sessionObj.sessionContent = await getSessionContent(newItem, sessionObj)
     if (newItem.messageType === 15) {
       sessionObj.sessionName = newItem.messageBody.groupName
-    }else if(newItem.messageType === 9&&sessionObj.unreadNum > 0 && !forceAdd){
+    }else if((newItem.messageType === MESSAGETYPE.REVOKE || newItem.messageType === MESSAGETYPE.REVOKE_MANAGER)&&sessionObj.unreadNum > 0 && !forceAdd){
       // 撤回消息，未读数减一
       sessionObj.unreadNum--
     }
@@ -158,7 +158,7 @@ async function setSession(item, length,forceAdd) {
       disturbSetting,
       sessionContent: '',
       sessionTime: newItem.msgTime || new Date().getTime(),
-      unreadNum: isAddUnreadNum ? addLength : 0,
+      unreadNum: isAddUnreadNum ? Math.max(addLength,0) : 0,
       show: 0
     }
     const sessionContent = await getSessionContent(newItem, sqlData)

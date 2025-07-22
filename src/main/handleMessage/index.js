@@ -426,7 +426,7 @@ async function getAllUnreadMessages(message){
       group.chartList.sort((a,b)=>{
           return a.msgTime - b.msgTime
         })
-      if(message.sortType ==="all"){
+      if(message.sortType ==="all" && group.unreadCount-revokeMsg.length>0){
         setSession(group.chartList[group.chartList.length-1],group.unreadCount-revokeMsg.length,true)
       }
       if(message.sortType === "all" && group.unreadCount>40 && group.unreadCount > group.chartList.length){
@@ -499,7 +499,7 @@ async function getAllUnreadMessages(message){
       friend.chartList.sort((a,b)=>{
           return a.msgTime - b.msgTime
         })
-      if(message.sortType ==="all"){
+      if(message.sortType ==="all" && friend.unreadCount-revokeMsg.length){
         setSession(friend.chartList[friend.chartList.length-1],friend.unreadCount-revokeMsg.length,true)
       }
       if(message.sortType === "all" && friend.unreadCount>40 && friend.unreadCount > friend.chartList.length){

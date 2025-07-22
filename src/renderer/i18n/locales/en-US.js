@@ -44,6 +44,7 @@ export default {
       },
       getSqlData: {
         disappearMsg: "This message may have been deleted or recalled",
+        managerRevoke: "This message has been revoked by the group administrator",
         noParseMsg: "This message content cannot be parsed",
       },
       index: {
@@ -230,6 +231,7 @@ export default {
             invalidLink: "Invalid link",
             voice: "[Voice]",
             noSupportMsgType  : "[This message type is not supported]",
+            outLink: "【Out forward】",
           },
           videoHebingMsg: {
             noVideoTips: "Video file does not exist, please re-download",
@@ -376,6 +378,9 @@ export default {
           forwardMessageTooLong:'Forward message too long, please re-select!',
           translateFeeback:'Translation feedback',
           translateFeebackSuccess:'We have received your feedback',
+          confirmRevoke:'Confirm revoke',
+          messageContent:'Message content',
+          inputRevokeReason:'Please input revoke reason',
         },
         createChatList: {
           //Create conversation & group chat add/remove

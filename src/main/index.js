@@ -323,7 +323,7 @@ function createWindow() {
   // 替换为本地窗口快捷键
   // 初始化缩放级别
   let zoomLevel = 0;
-  const minZoomLevel = -0.5;
+  const minZoomLevel = 0;
 
   // 注册本地窗口快捷键
   mainWindow.webContents.on("before-input-event", (event, input) => {

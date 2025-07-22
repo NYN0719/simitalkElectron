@@ -44,6 +44,7 @@ export default{
             },
             getSqlData:{
                 disappearMsg:'該消息可能被刪除或撤回',
+                managerRevoke: "該消息已被群管理撤回",
                 noParseMsg:'該消息內容無法解析',
             },
             index:{
@@ -220,6 +221,7 @@ export default{
                         invalidLink:'無效的連結',
                         voice:'[語音]',
                         noSupportMsgType:'[暫不支持該消息類型]',
+                        outLink: "【外部转发】",
                     },
                     videoHebingMsg:{
                         noVideoTips:'視頻文件不存在,請重新下載',
@@ -358,6 +360,9 @@ export default{
                     forwardMessageTooLong:'轉發消息過長，請重新選擇！',
                     translateFeeback:'翻譯反饋',
                     translateFeebackSuccess:'我們已收到您的反饋',
+                    confirmRevoke:'確定撤回消息嗎',
+                    messageContent:'消息內容',
+                    inputRevokeReason:'請輸入撤回原因',
                 },
                 createChatList:{            //創建會話&群組聊天添加刪除
                     deleteUserSuces:'踢出成功',

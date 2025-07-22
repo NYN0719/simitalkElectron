@@ -16,6 +16,7 @@ import {
 import { setState, getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
+import {getChatItemContent} from "@/common/utils/index"
 const { clipboard, downloadFile } = window.api;
 const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
@@ -359,7 +360,7 @@ const revoke = () => {
       },
     };
     sendMessage(msgItem);
-  } else if(chatStore.nowSessionRole > 0){
+  } else if(chatStore.hasRevokePermission){
     showRevokeDialog.value = true;
   } else {
     createMessage(getI18nPath('recallTime'))
@@ -376,8 +377,9 @@ const managerRevoke = async ()=>{
     reason: revokeReason.value
   })
   showRevokeDialog.value = false;
+  revokeReason.value = '';
   if(res.resultCode != 200){
-    createMessage(res.resultDesc)
+    createMessage(res.resultDesc.toString())
   }else{
     createMessage(getI18nPath('recallSuccess'))
   }
@@ -785,7 +787,7 @@ const handleTranslateFeeback = async () => {
             (chatItemObj.msgBelong === 0 &&
             showRevoke &&
             chatItemObj.msgState == 2) ||
-            chatStore.nowSessionRole > 0
+            (showRevoke && chatStore.hasRevokePermission)
           "
         >
           {{ getI18nPath('reCall') }}
@@ -869,20 +871,20 @@ const handleTranslateFeeback = async () => {
   </div>
   <el-dialog
     v-model="showRevokeDialog"
-    title="确定撤回消息吗"
-    align-top
+    :title="getI18nPath('confirmRevoke')"
+    align-center
     width="300"
     destroy-on-close
-    @close="showRevokeDialog = false"
+    @close="showRevokeDialog = false;revokeReason=''"
   >
-    <div>消息内容:</div>
-    <div class="revokeContentContain">{{ chatItemObj.msgContent }}</div>
-    <el-input v-model="revokeReason" style="width: 100%" placeholder="请输入撤回原因" />
+    <div>{{getI18nPath('messageContent')}}:</div>
+    <div class="revokeContentContain">{{ getChatItemContent(chatItemObj) }}</div>
+    <el-input v-model="revokeReason" style="width: 100%" :placeholder="getI18nPath('inputRevokeReason')" />
 
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="showRevokeDialog = false">取消</el-button>
-        <el-button type="primary" @click="managerRevoke">确定</el-button>
+        <el-button @click="showRevokeDialog = false">{{ getI18nPath('cancel') }}</el-button>
+        <el-button type="primary" @click="managerRevoke">{{ getI18nPath('confirm') }}</el-button>
       </div>
     </template>
   </el-dialog>

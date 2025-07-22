@@ -334,6 +334,7 @@ const isNotViewLanguage = computed(()=>{
 const isHasTranslateContent = computed(()=>{
   return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(props.chatItem.msgType)
 })
+
 </script>
 <template>
   <div
@@ -359,7 +360,7 @@ const isHasTranslateContent = computed(()=>{
       class="chat-item-revoke"
     >
       <!-- 撤回消息 -->
-      <p>
+      <p v-if="chatItem.msgType === MESSAGE_TYPE.REVOKE">
         {{
           `${chatItem.msgBelong === 1 ? chatItem.nickName || chatItem.markName || chatItem.userNick : getI18nPath('you')} ${getI18nPath('recallMsg')}`
         }}<span
@@ -368,6 +369,9 @@ const isHasTranslateContent = computed(()=>{
           v-if="chatItem.msgState === 4"
           >{{getI18nPath('reEdi') }}</span
         >
+      </p>
+      <p v-else-if="chatItem.msgType === MESSAGE_TYPE.REVOKE_MANAGER">
+        该消息已被 {{  chatItem.revokeManagerName || chatItem.nickName }} 撤回
       </p>
     </div>
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.ADDGROUP" class="chat-item-revoke">

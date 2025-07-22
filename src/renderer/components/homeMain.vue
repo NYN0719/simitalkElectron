@@ -870,7 +870,8 @@ const getGroupInfoWithUserList = async () => {
         groupInfo: res.content.groupInfo,
         thirdID: nowSession.value.thirdID,
       });
-      chatStore.setNowSessionRole(res.content.groupInfo.groupUserId === userInfo.id?2:res.content.groupInfo.groupManage)
+      const resUser = res.content.groupInfo.userList.find(item=> item.userId === userInfo.id);
+      chatStore.setHasRevokePermission(!!resUser.revokePermissions);
     }
   }catch(e){
     groupInfoWithUserList.value = null
@@ -895,7 +896,7 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
     apiController.abortAll()
     moredrawer.value = false;
     chatStore.setForwardMsgList([]);
-    chatStore.setNowSessionRole(0);
+    chatStore.setHasRevokePermission(false);
     getGroupLogFromLocal();
     getGroupInfoWithUserList()
   }
@@ -1422,7 +1423,7 @@ watch(() => nowSession.value.thirdID, (newVal, oldVal) => {
         padding-left: 27px;
         position: relative;
         flex-direction: column;
-        padding: 15px 0 15px 25px;
+        padding: 25px 0 5px 25px;
 
         .main-box-top-title {
           line-height: 22px;

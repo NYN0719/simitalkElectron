@@ -80,7 +80,7 @@
       class="qutoData qutaVieo"
     >
       <div>{{ formatQuoteText }}:</div>
-      {{ getI18nPath('noSupportMsgType') }}
+      {{ getI18nPath('outLink') }}
     </div>
   </div>
 </template>

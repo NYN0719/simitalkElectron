@@ -240,7 +240,7 @@ const handleInputBlur = (event) => {
         <div class="userinfo-list-top">
           <li>
             <CommonAvatarImage
-              v-if="userInfoCardObj.userInfo.userHeadUrl"
+              v-if="userInfoCardObj.userInfo.userHeadUrl&&userInfoCardObj.userInfo.userId"
               class="img-info-header"
               :url="userInfoCardObj.userInfo.userHeadUrl"
               :name="`user-${userInfoCardObj.userInfo.userId}`"
@@ -351,8 +351,7 @@ const handleInputBlur = (event) => {
         <li
           class="userinfo-list-bot"
           v-if="userInfoCardObj.userInfo.addCardType !== 0"
-          style="border-bottom:solid 1px #ebebeb;"
-
+          style="border-bottom:solid 1px #ebebeb; height: auto;padding: 5px 0;"
         >
           <p class="userinfo-text">
             {{getI18nPath('sign')}}: {{ userInfoCardObj.userInfo.userSign || getI18nPath('notSetSign') }}

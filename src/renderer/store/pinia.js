@@ -59,7 +59,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const chatListIsScrolledToBottom = ref(true); // 聊天列表虚拟列表组件引用
   const draftList = ref([]) // 草稿列表
   const checkSessionStatusId = ref(null); // 需要检查会话状态的id
-  const nowSessionRole = ref(0) //当前会话的角色 0普通,1管理员,2群主
+  const hasRevokePermission = ref(false) //当前会话的角色 0普通,1管理员,2群主
 
 
   // 合并消息查看
@@ -274,7 +274,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
         const item = chatList.value[i];
         if (item.msgType === 25) {
           if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
-            if (data.msgType === 9) {
+            if (data.msgType === 9 || data.msgType === 29) {
               Object.assign(item, { qutamsg: getI18nPath("disappearMsg") });
               // 撤回时重新检查风险词
               try {
@@ -699,6 +699,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   // 头像图片版本号
   const userAvatarMap = new Map()
   const setAvatarImgV = (name) => {
+    if(!name)return;
     if(userAvatarMap.has(name)){
       const oldV = userAvatarMap.get(name);
       userAvatarMap.set(name,oldV+1);
@@ -712,8 +713,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const setCheckSessionStatusId = (id)=>{
     checkSessionStatusId.value = id;
   }
-  const setNowSessionRole = (value)=>{
-    nowSessionRole.value = value;
+  const setHasRevokePermission = (value)=>{
+    hasRevokePermission.value = !!value;
   }
 
   return {
@@ -752,9 +753,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
     draftList,
     checkSessionStatusId,
     autoTranslate,
-    nowSessionRole,
+    hasRevokePermission,
     // Actions
-    setNowSessionRole,
+    setHasRevokePermission,
     setCheckSessionStatusId,
     setSessionState,
     setSessionList,
