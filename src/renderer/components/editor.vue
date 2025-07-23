@@ -404,11 +404,12 @@ onMounted(() => {
     const userInfo = await getUserInfo();
     if(!value || !value.includes(userInfo.id)){
       showSendTips.value = true;
-      setState(value.push(userInfo.id),EDITOR_SEND_TIPS);
-      setTimeout(() => {
-        showSendTips.value = false;
-      }, 5000);
+      setState((value||[]).push(userInfo.id),EDITOR_SEND_TIPS);
+      
     }
+    setTimeout(() => {
+      showSendTips.value = false;
+    }, 5000);
   })
 });
 
