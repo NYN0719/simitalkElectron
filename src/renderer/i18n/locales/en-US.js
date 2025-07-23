@@ -764,6 +764,7 @@ export default {
         pinia: {
           disappearMsg: "This message may have been deleted or recalled",
           checkWordsFail: "Sensitive word check failed",
+          managerRevoke: "This message has been revoked by the group administrator",
         },
       },
       views: {

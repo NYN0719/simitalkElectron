@@ -64,7 +64,7 @@ onMounted(() => {
 <template>
   <div class="home">
     <draggable-region></draggable-region>
-    <home-main v-if="navIndex === 1"></home-main>
+    <home-main v-show="navIndex === 1"></home-main>
     <friend-list v-if="navIndex === 2"></friend-list>
     <context-menu></context-menu>
     <user-info-card></user-info-card>

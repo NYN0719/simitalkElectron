@@ -328,7 +328,7 @@
                 <pre
                   style="white-space: pre-wrap"
                   class="quoteUserName"
-                  v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
+                  v-if="!chatItem.revoked"
                   >{{ `${parsedData.quoteData.text}` }}</pre
                 >
                 <p v-else>{{ chatItem.qutamsg }}</p>
@@ -336,7 +336,7 @@
             </template>
             <div class="qutaQuatText" >
               <pre
-                v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
+                v-if="!chatItem.revoked"
                 style="white-space: normal"
                 class="quoteUserName"
               >
