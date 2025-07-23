@@ -9,7 +9,9 @@
       <div class="toolbar-left">
         <el-icon @click="prevMedia"><Back /></el-icon>
         <el-icon @click="nextMedia"><Right /></el-icon>
-        <el-icon @click="showAllMedia" :class="{ 'active-menu': isShowExpand }"><Menu /></el-icon>
+        <el-icon @click="showAllMedia" :class="{ 'active-menu': isShowExpand }"
+          ><Menu
+        /></el-icon>
         <el-divider direction="vertical" :style="{ borderColor: '#ccc' }" />
         <template v-if="mediaType === 'image'">
           <el-icon @click="zoomOut"><ZoomOut /></el-icon>
@@ -30,6 +32,8 @@
           class="preview-media preview-image"
           @error="onImageError"
           :style="imageStyle"
+          @mousedown="startDrag"
+          @wheel="handleWheel"
         />
         <!-- 视频预览 -->
         <div v-else-if="mediaType === 'video'" class="video-container">
@@ -61,7 +65,7 @@
         </div>
       </div>
       <div class="all-media-list" v-show="isShowExpand">
-        <VirtualGrid 
+        <VirtualGrid
           :data="currentMediaList"
           item-key="src"
           :item-height="50"
@@ -69,18 +73,19 @@
           :row-gap="10"
           :column-gap="10"
           :buffer="100"
-          >
-          <template #default="{ item,index }">
-            <div class="all-media-item" @click="selectMedia(index)" :class="{ activeMediaItem: index == currentIndex }">
+        >
+          <template #default="{ item, index }">
+            <div
+              class="all-media-item"
+              @click="selectMedia(index)"
+              :class="{ activeMediaItem: index == currentIndex }"
+            >
               <img v-if="item.type === 'image'" :src="item.src" alt="" />
               <template v-else-if="item.type === 'video'">
-                <video
-                :src="item.src"
-                alt=""
-              ></video>
-              <div class="playClass-container" >
-                <div class="playClass"></div>
-              </div>
+                <video :src="item.src" alt=""></video>
+                <div class="playClass-container">
+                  <div class="playClass"></div>
+                </div>
               </template>
             </div>
           </template>
@@ -133,9 +138,13 @@ const currentIndex = ref(0);
 // 图片样式控制
 const imageStyle = ref({
   transform: "scale(1) rotate(0deg)",
+  cursor: "grab",
 });
 const scale = ref(1);
 const rotation = ref(0);
+const position = ref({ x: 0, y: 0 });
+const isDragging = ref(false);
+const dragStart = ref({ x: 0, y: 0 });
 
 // 控制导航按钮显示
 const showNavigation = ref(false);
@@ -151,6 +160,7 @@ const initUrl = async (query) => {
   // 重置图片样式
   scale.value = 1;
   rotation.value = 0;
+  position.value = { x: 0, y: 0 };
   updateImageStyle();
 
   // 从主进程获取媒体列表
@@ -184,7 +194,8 @@ const selectMedia = (index) => {
 // 更新图片样式
 const updateImageStyle = () => {
   imageStyle.value = {
-    transform: `scale(${scale.value}) rotate(${rotation.value}deg)`,
+    transform: `translate(${position.value.x}px, ${position.value.y}px) scale(${scale.value}) rotate(${rotation.value}deg)`,
+    cursor: isDragging.value ? "grabbing" : "grab",
   };
 };
 
@@ -211,6 +222,86 @@ const rotateRight = () => {
 
 const scaleToOriginal = () => {
   scale.value = 1;
+  position.value = { x: 0, y: 0 };
+  updateImageStyle();
+};
+
+// 拖拽功能
+const startDrag = (e) => {
+  if (mediaType.value !== "image") return;
+
+  isDragging.value = true;
+  dragStart.value = {
+    x: e.clientX - position.value.x,
+    y: e.clientY - position.value.y,
+  };
+
+  // 更新鼠标样式
+  updateImageStyle();
+
+  // 添加全局事件监听
+  document.addEventListener("mousemove", onDrag);
+  document.addEventListener("mouseup", stopDrag);
+};
+
+const onDrag = (e) => {
+  if (!isDragging.value) return;
+
+  position.value = {
+    x: e.clientX - dragStart.value.x,
+    y: e.clientY - dragStart.value.y,
+  };
+
+  updateImageStyle();
+};
+
+const stopDrag = () => {
+  isDragging.value = false;
+  updateImageStyle();
+
+  // 移除全局事件监听
+  document.removeEventListener("mousemove", onDrag);
+  document.removeEventListener("mouseup", stopDrag);
+};
+
+// 鼠标滚轮缩放
+const handleWheel = (e) => {
+  if (mediaType.value !== "image") return;
+
+  e.preventDefault();
+
+  // 确定缩放方向和大小
+  const delta = e.deltaY > 0 ? -0.1 : 0.1;
+  const newScale = Math.max(0.2, Math.min(scale.value + delta, 3));
+
+  // 计算鼠标相对于图片的位置
+  const rect = e.target.getBoundingClientRect();
+  const mouseX = e.clientX - rect.left;
+  const mouseY = e.clientY - rect.top;
+
+  // 计算鼠标在图片上的相对位置（0-1范围）
+  const relativeX = mouseX / rect.width;
+  const relativeY = mouseY / rect.height;
+
+  // 计算缩放前鼠标在图片上的实际位置
+  const oldImageWidth = rect.width * scale.value;
+  const oldImageHeight = rect.height * scale.value;
+  const oldMousePosX = relativeX * oldImageWidth;
+  const oldMousePosY = relativeY * oldImageHeight;
+
+  // 计算缩放后鼠标在图片上的实际位置
+  const newImageWidth = rect.width * newScale;
+  const newImageHeight = rect.height * newScale;
+  const newMousePosX = relativeX * newImageWidth;
+  const newMousePosY = relativeY * newImageHeight;
+
+  // 调整位置，使鼠标指向的点保持在同一位置
+  position.value.x += (oldMousePosX - newMousePosX) * (newScale / scale.value);
+  position.value.y += (oldMousePosY - newMousePosY) * (newScale / scale.value);
+
+  // 更新缩放值
+  scale.value = newScale;
+
   updateImageStyle();
 };
 
@@ -253,6 +344,7 @@ const updateCurrentMedia = async () => {
   if (mediaType.value === "image") {
     scale.value = 1;
     rotation.value = 0;
+    position.value = { x: 0, y: 0 };
     updateImageStyle();
   } else if (mediaType.value === "video") {
     nextTick(() => {
@@ -356,6 +448,10 @@ onBeforeUnmount(() => {
     player = null;
   }
   ipcRenderer.removeAllListeners("save-file-response");
+
+  // 清理拖拽相关的事件监听
+  document.removeEventListener("mousemove", onDrag);
+  document.removeEventListener("mouseup", stopDrag);
 });
 
 const initMedia = async (query) => {
@@ -381,7 +477,7 @@ onMounted(async () => {
   ipcRenderer.on("update-window-url", async (event, query) => {
     const queryObj = Object.fromEntries(new URLSearchParams(query));
     initMedia(queryObj);
-    isShowExpand.value = false
+    isShowExpand.value = false;
   });
   const systemInfo = await ipcRenderer.invoke("get-system-info");
   if (systemInfo.osName !== "macOS") {
@@ -458,7 +554,9 @@ onMounted(async () => {
     }
 
     .preview-image {
-      transition: transform 0.3s ease;
+      transition: transform 0.1s ease;
+      user-select: none;
+      -webkit-user-drag: none;
     }
 
     .video-container {
@@ -723,7 +821,7 @@ onMounted(async () => {
     width: 190px;
     border-left: 1px solid #eaeaea;
     padding: 5px;
-   
+
     .all-media-item {
       border: 2px solid transparent;
       width: 50px;
