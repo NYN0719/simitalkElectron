@@ -402,9 +402,14 @@ onMounted(() => {
   })
   getState(EDITOR_SEND_TIPS).then(async value=>{
     const userInfo = await getUserInfo();
-    if(!value || !value.includes(userInfo.id)){
+    if(!value || !Array.isArray(value) || !value.includes(userInfo.id)){
       showSendTips.value = true;
-      setState((value||[]).push(userInfo.id),EDITOR_SEND_TIPS);
+      let list = value;
+      if(!list || !Array.isArray(list)){
+        list = [];
+      }
+      list.push(userInfo.id)
+      setState(list,EDITOR_SEND_TIPS);
       
     }
     setTimeout(() => {
