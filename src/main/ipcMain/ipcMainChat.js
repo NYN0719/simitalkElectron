@@ -34,6 +34,7 @@ import { insertOrReplaceGroupUserToTable } from "../SQLite/groupUserManager";
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import { getI18nMainPath } from "../utils/i18n";
 import { getAllChatTableNames } from "../SQLite/SQLiteUtils";
+import ChatManager from "../SQLite/chatManager";
 // 处理获取最近消息的请求
 ipcMain.handle("getRecentHistoryChat", async (event, { limit = 50 }) => {
   const data = {
@@ -73,6 +74,12 @@ ipcMain.handle("getChat", getChat);
  *
  */
 ipcMain.handle("getGroupChat", getGroupChat);
+
+ipcMain.handle("getSingleChatById", async (event, data) => {
+  const chatManager = new ChatManager(data.thiryType, data.thirdID);
+  const msg = await chatManager.getChatDataByClientMsgID(data.msgId);
+  return msg;
+})
 
 /**
  * 异步更会聊天内容
@@ -342,3 +349,4 @@ export function getAllHistoryChatResult() {
   //重新加载当前聊天室数据
   myWindow.webContents.send(`reloadCurrentChatRoomData`);
 }
+

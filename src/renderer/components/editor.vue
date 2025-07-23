@@ -26,7 +26,7 @@ import { initAgora } from "@/common/utils/basicEngagement";
 import useQuote from "@/hook/useQuote.js";
 import useFile from "@/hook/useFile";
 import eventBus from "@/common/utils/eventBus";
-import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
+import { updateFileToChatOrGroup,getSingleChatById } from "@/common/utils/ipcRender/ipcRenderChat";
 import CommonAvatarImage from "./commonAvatarImage.vue";
 import { MESSAGE_MAX_LENGTH } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
@@ -92,8 +92,8 @@ const nowSession = computed(() => {
 const historyEmoji = computed(() => {
   return ref(chatStore.historyEmoji).value;
 });
-const withdrawText = computed(() => {
-  return ref(chatStore.withdrawText).value;
+const reEditChatItem = computed(() => {
+  return ref(chatStore.reEditChatItem).value;
 });
 const sendType = ref(1);
 const showSendTips = ref(false);
@@ -727,15 +727,32 @@ const addEmoji = (item) => {
   chatStore.setHistoryEmoji(item);
   closeEmoji();
 };
-watch(
-  () => withdrawText.value,
-  (newText) => {
-    if (newText) {
-      editor.value.innerHTML = newText;
-      chatStore.setWithdrawText("");
-      setFocusToEnd();
+watch(() => reEditChatItem.value, async (newValue) => {
+  if (newValue) {
+    chatStore.setReEditChatItem(null);
+    let isJSON = false,jsonData=null;
+    try{
+      jsonData = JSON.parse(newValue.msgContent);
+      isJSON = true;
+    }catch (e){
+      isJSON = false;
     }
-  },
+    if(!isJSON) {
+      editor.value.innerHTML = newValue.msgContent;
+    }else{
+      editor.value.innerHTML = jsonData.text;
+      const quoteData = await getSingleChatById({
+        thirdType: 1,
+        thirdID: nowSession.value.thirdID,
+        msgId: jsonData.quoteData._id,
+      })
+      if(quoteData && quoteData.clientMsgID){
+        chatStore.setQuoteContent(quoteData);
+      }
+    }
+    setFocusToEnd();
+  }
+},
   { immediate: true } // 立即执行
 );
 watch(

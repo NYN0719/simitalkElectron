@@ -53,8 +53,8 @@ const showMenu = (event, item) => {
   });
 };
 
-const reEdit = (withdrawText) => {
-  chatStore.setWithdrawText(withdrawText);
+const reEdit = (chatItem) => {
+  chatStore.setReEditChatItem(chatItem);
 };
 
 const showCard = async (event, id, objInfo) => {
@@ -365,7 +365,7 @@ const isHasTranslateContent = computed(()=>{
           `${chatItem.msgBelong === 1 ? chatItem.markName  ||  chatItem.nickName || chatItem.userNick : getI18nPath('you')} ${getI18nPath('recallMsg')}`
         }}<span
           class="re-edit"
-          @click="reEdit(chatItem.msgContent)"
+          @click="reEdit(chatItem)"
           v-if="chatItem.msgState === 4"
           >{{getI18nPath('reEdi') }}</span
         >

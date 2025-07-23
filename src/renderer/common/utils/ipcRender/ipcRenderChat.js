@@ -31,6 +31,9 @@ export function getGroupChat(data) {
     return ipcRenderer.invoke("getGroupChat", data)
 }
 
+export function getSingleChatById(data) {
+    return ipcRenderer.invoke("getSingleChatById", data);
+}
 
 
 // 异步插入或者更新聊天室消息

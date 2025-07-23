@@ -6,6 +6,7 @@ import { notifyRendererSession } from '../handleMessage/session.js'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 import { updateDataChat } from '../ipcMain/ipcMainChat'
 import { getI18nMainPath } from "../utils/i18n";
+import { MESSAGETYPE } from '../constant.js'
 
 async function sendRevokeMsg(data) {
   let sessionItem;
@@ -42,7 +43,7 @@ async function sendRevokeMsg(data) {
       msgType: data.messageType,
 
     }
-    if (data.chatData.msgType === 0) {
+    if (data.chatData.msgType === MESSAGETYPE.TEXT || data.chatData.msgType === MESSAGETYPE.QUOTE) {
       updateData.msgState = 4
     }
     await updateGroupChatToTable(targetId, updateData)
