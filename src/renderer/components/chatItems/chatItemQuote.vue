@@ -328,14 +328,15 @@
                 <pre
                   style="white-space: pre-wrap"
                   class="quoteUserName"
-                  v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
-                  >{{ `${chatItem.quatamsg}` }}</pre
+                  v-if="!chatItem.revoked"
+                  >{{ `${parsedData.quoteData.text}` }}</pre
                 >
                 <p v-else>{{ chatItem.qutamsg }}</p>
               </div>
             </template>
             <div class="qutaQuatText" >
               <pre
+                v-if="!chatItem.revoked"
                 style="white-space: normal"
                 class="quoteUserName"
               >
@@ -343,8 +344,9 @@
                   nowSession.thirdType == 0
                     ? parsedData.quoteData?.user.name || chatItem.nickName
                     : chatItem.quotedMsgInfo?.userNick
-                }}: {{ chatItem.qutamsg }}
+                }}: {{ parsedData.quoteData.text }}
               </pre>
+              <p v-else>{{ chatItem.qutamsg }}</p>
             </div>
           </el-tooltip>
         </div>
