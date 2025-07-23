@@ -156,8 +156,8 @@ async function sendMergedForward(data) {
         Object.assign(target, fileMsg);
       } else if (item.msgType === MESSAGETYPE.OUTLINK) {
         const outLinkMsg = {
-          ...item,
-          msgContent: item.msgContent,
+          messageType: item.msgType,
+          linkContent: item.msgContent,
         };
         Object.assign(target, outLinkMsg);
       }
