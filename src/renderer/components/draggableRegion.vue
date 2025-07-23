@@ -71,6 +71,18 @@ const jumpUnreadSession = ()=>{
       behavior: "smooth",
       block: 'start'
     })
+  }else{
+      const dotNodes = document.querySelectorAll(".session-list .el-badge sup.is-dot");
+      for(let i = 0; i < dotNodes.length; i++){
+          let node = dotNodes[i];
+          if(window.getComputedStyle(node).display === 'flex'){
+            node.parentElement.parentElement.parentElement.scrollIntoView({
+              behavior: "smooth",
+              block: 'start'
+            })
+            return;
+          }
+      }
   }
 }
 ipcRenderer.on('refreshFriendListAndGroupList', (event, msgItem) => {
