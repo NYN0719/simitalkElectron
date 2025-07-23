@@ -47,8 +47,8 @@ const code2TranslateConfig  = {
 const useI18nPath = (currentPath) => {
   const path = currentPath;
   const $t = i18n.global.t;
-  const getI18nPath = (key) => {
-    return $t(path + "." + key);
+  const getI18nPath = (key,data={}) => {
+    return $t(path + "." + key,data);
   };
   const language = localStorage.getItem("language") || "zh_CN";
   // 自定义翻译格式，根据接口code，返回不同的翻译

@@ -371,7 +371,8 @@ const isHasTranslateContent = computed(()=>{
         >
       </p>
       <p v-else-if="chatItem.msgType === MESSAGE_TYPE.REVOKE_MANAGER">
-        该消息已被 {{  chatItem.revokeManagerName || chatItem.nickName }} 撤回
+        {{getI18nPath('userRevoke',{user: chatItem.revokeManagerName || chatItem.nickName}) }}
+        
       </p>
     </div>
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.ADDGROUP" class="chat-item-revoke">

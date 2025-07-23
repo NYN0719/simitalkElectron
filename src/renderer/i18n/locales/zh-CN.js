@@ -328,6 +328,7 @@ export default {
           invite: "邀请",
           joinGroup: "加入了群聊",
           youOut: "被踢出了群聊",
+          userRevoke: '该消息已被 {user} 撤回',
         },
         contextMenu: {
           //消息交互&添加群好友

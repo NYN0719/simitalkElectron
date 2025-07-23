@@ -332,6 +332,7 @@ export default {
           invite: "invited",
           joinGroup: "joined the group chat",
           youOut: "was kicked out of the group chat",
+          userRevoke: 'message revoked by {user}',
         },
         contextMenu: {
           //Message interaction & add group friends
