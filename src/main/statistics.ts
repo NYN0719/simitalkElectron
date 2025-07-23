@@ -93,6 +93,7 @@ export default {
                 {
                     i7: this.basicInfo["i7"],
                     i8: this.basicInfo["i8"],
+                    ap2: this.basicInfo["ap2"],
                     cid: this.userInfo?.userName,
                     phone: this.userInfo?.userAccount,
                     nick: this.userInfo?.userNick,
