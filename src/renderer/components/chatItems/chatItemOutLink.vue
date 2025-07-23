@@ -1,7 +1,6 @@
 <template>
   <!-- 外链分享  -->
   <div class="out-link" @click="handleOutLinkClick($event)">
-      <p class="card-title">{{ parseMsgContent.name }}</p>
       <div class="card-content">
         <p >{{ parseMsgContent.name }}</p>
         <img :src="logo" class="card-logo" alt="" @error="handleLogoError"/>
@@ -47,30 +46,16 @@ const handleLogoError = () => {
     width: 256px;
     background-color: #fff;
     cursor: pointer;
-    .card-title {
-      width: 200px;
-       // 最多显示两行
-      text-overflow: ellipsis;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      font-size: 14px;
-      color: #191919;
-      white-space: pre-wrap;
-      word-break: break-all;
-      line-height: 18px;
-      overflow: hidden;
-      margin-bottom: 16px;
-    }
+   
     .card-content {
       width: 100%;
       font-size: 14px;
-      color: #B2B2B2;
+      color: #191919;
       max-height: 48px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin: 6px 0;
       p{
         width: 200px;
         overflow: hidden;
