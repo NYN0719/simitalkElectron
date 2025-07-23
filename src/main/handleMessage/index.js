@@ -239,7 +239,7 @@ export async function handleAddGroup(msg,isHistory){
   if(!isHistory){
     await handleGroupManagerChange(msg,true);
   }
-  
+  await setSession(data)
 }
 
 export async function handleExitGroup(msg){

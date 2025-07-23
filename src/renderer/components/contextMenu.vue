@@ -360,6 +360,9 @@ const revoke = () => {
       },
     };
     sendMessage(msgItem);
+    if(chatItemObj.value.clientMsgID === chatStore.quoteContent.clientMsgID){
+      chatStore.setQuoteContent({});
+    }
   } else if(chatStore.hasRevokePermission){
     showRevokeDialog.value = true;
   } else {
@@ -382,6 +385,9 @@ const managerRevoke = async ()=>{
     createMessage(res.resultDesc.toString())
   }else{
     createMessage(getI18nPath('recallSuccess'))
+    if(chatItemObj.value.clientMsgID === chatStore.quoteContent.clientMsgID){
+      chatStore.setQuoteContent({});
+    }
   }
   
 }

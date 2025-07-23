@@ -36,7 +36,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const chatItem = ref({}); //聊天框右键时选中的聊天记录
   const friendRequestNum = ref(0); //好友请求数量
   const historyEmoji = ref([]); //历史表情
-  const withdrawText = ref(""); //重新编辑内容
+  const reEditChatItem = ref(null); //重新编辑内容
   const userInfoCard = ref({
     //用户信息卡片
     show: false, //是否展示
@@ -404,8 +404,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
     historyEmoji.value.push(emoji);
   }
 
-  function setWithdrawText(text) {
-    withdrawText.value = text;
+  function setReEditChatItem(chatItem) {
+    reEditChatItem.value = chatItem;
   }
 
   function setUserInfoCard(item) {
@@ -739,7 +739,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     chatItem,
     friendRequestNum,
     historyEmoji,
-    withdrawText,
+    reEditChatItem,
     userInfoCard,
     voiceObj,
     voiceClientMsgID,
@@ -780,7 +780,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     setFriendRequestNum,
     clearPinia,
     setHistoryEmoji,
-    setWithdrawText,
+    setReEditChatItem,
     setUserInfoCard,
     setVoiceObj,
     setVoiceClientMsgID,
