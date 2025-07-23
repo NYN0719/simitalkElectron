@@ -98,7 +98,7 @@ const reEditChatItem = computed(() => {
 const sendType = ref(1);
 const showSendTips = ref(false);
 const EDITOR_SEND_TYPE = "editorSendType";
-const EDITOR_SEND_TIPS = "editorSendTips";
+const EDITOR_SEND_TIPS = "editorSendTipsList";
 
 let isInserting = false; // 标志位
 let isDeleting = false; // 标志位，指示是否正在删除
@@ -400,10 +400,11 @@ onMounted(() => {
   getState(EDITOR_SEND_TYPE).then(value=>{
     sendType.value = value == undefined?1:value;
   })
-  getState(EDITOR_SEND_TIPS).then(value=>{
-    showSendTips.value = !value;
-    if(!value){
-      setState(true,EDITOR_SEND_TIPS);
+  getState(EDITOR_SEND_TIPS).then(async value=>{
+    const userInfo = await getUserInfo();
+    if(!value || !value.includes(userInfo.id)){
+      showSendTips.value = true;
+      setState(value.push(userInfo.id),EDITOR_SEND_TIPS);
       setTimeout(() => {
         showSendTips.value = false;
       }, 5000);
