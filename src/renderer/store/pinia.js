@@ -685,9 +685,12 @@ export const useChatStore = defineStore("SimiTalk", () => {
     draftList.value = draftList.value.filter(item=> !(item.thirdID === data.thirdID && item.thirdType === data.thirdType));
   }
 
-  async function clearTableMsgTranslateStatus() {
+  // 清除所有会话的翻译状态
+  async function clearTableMsgTranslateStatus(onlyCurrent = false) {
+    // 当onlyCurrent 为true时，只清除当前会话的翻译状态否则全部清除
     //  重置数据表翻译状态为 未翻译
     const params = {
+      onlyCurrent: onlyCurrent,
       thirdType: nowSession.value.thirdType,
       thirdID: nowSession.value.thirdID,
       messageTranslateStatus: MESSAGE_TRANSLATE_STATUS.NOT_TRANSLATE,
@@ -699,6 +702,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     });
     return ipcRenderer.invoke("clearTableMsgTranslateStatus", params);
   }
+  
   // 头像图片版本号
   const userAvatarMap = new Map()
   const setAvatarImgV = (name) => {
