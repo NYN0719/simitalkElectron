@@ -376,7 +376,8 @@ export default {
           originalText: "Original text",
           saveSuccess: "Save successful",
           forwardMessageTooLong:'Forward message too long, please re-select!',
-          translateFeeback:'Translation feedback',
+          cancelAll:'Cancel all translations',
+          translateFeeback:'Translation error feedback',
           translateFeebackSuccess:'We have received your feedback',
           confirmRevoke:'Confirm revoke',
           messageContent:'Message content',
@@ -814,6 +815,10 @@ export default {
           searchMsgHistory: "Search chat history",
           insert:'Enter Chat'
         },
+        MediaPreview:{
+          alreadyFirst:'Already the first',
+          alreadyLast:'Already the last',
+        }
       },
       
     },

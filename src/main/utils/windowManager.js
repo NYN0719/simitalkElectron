@@ -36,6 +36,9 @@ class WindowManager {
         existingWindow.setSize(options.width, options.height);
         // 设置新的url
         existingWindow.webContents.send('update-window-url', queryString);
+        if (existingWindow.isMinimized()) {
+           existingWindow.restore();
+        }
         existingWindow.center();
         existingWindow.focus();
 

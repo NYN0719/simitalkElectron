@@ -372,7 +372,8 @@ export default {
           originalText: "原文",
           saveSuccess: "保存成功",
           forwardMessageTooLong:'转发消息过长，请重新选择！',
-          translateFeeback:'翻译反馈',
+          cancelAll:'取消全部翻译',
+          translateFeeback:'翻译错误反馈',
           translateFeebackSuccess:'我们已收到您的反馈',
           confirmRevoke:'确定撤回消息吗',
           messageContent:'消息内容',
@@ -796,6 +797,10 @@ export default {
           searchMsgHistory: "搜索聊天记录",
           insert:'进入聊天'
         },
+        MediaPreview:{
+          alreadyFirst:'已是第一张',
+          alreadyLast:'已是最后一张',
+        }
       },
     },
     index: {

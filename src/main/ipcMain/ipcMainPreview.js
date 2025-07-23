@@ -5,8 +5,13 @@ const previewWindowOptions = {
   height: 800,
   minWidth: 800,
   minHeight: 600,
-  backgroundColor: '#ffffff',
+  backgroundColor: '#f7f7f7',
   frame: true,
+  autoHideMenuBar: true,
+  titleBarStyle: 'hidden',
+  titleBarOverlay:{
+    color: 'transparent'
+  },
 };
 // 监听预览请求
 ipcMain.on('open-media-preview', (event, query) => {

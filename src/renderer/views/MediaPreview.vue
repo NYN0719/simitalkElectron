@@ -1,48 +1,82 @@
 <template>
-  <div class="media-preview" @mousemove="showNavigation = true" @mouseleave="showNavigation = false">
+  <div
+    class="media-preview"
+    @mousemove="showNavigation = true"
+    @mouseleave="showNavigation = false"
+  >
     <!-- 顶部工具栏 -->
     <div class="toolbar">
-      <template v-if="mediaType === 'image'">
-        <el-icon @click="zoomOut"><ZoomOut /></el-icon>
-        <el-icon @click="zoomIn"><ZoomIn /></el-icon>
-        <el-icon @click="rotateLeft"><RefreshLeft /></el-icon>
-        <el-icon @click="rotateRight"><RefreshRight /></el-icon>
-      </template>
-      <el-icon @click="saveMedia"><Download /></el-icon>
-    </div>
-
-    <div class="media-container" v-if="readyShow">
-      <!-- 图片预览 -->
-      <img
-        v-if="mediaType === 'image'"
-        :src="mediaUrl"
-        class="preview-media preview-image"
-        @error="onImageError"
-        :style="imageStyle"
-      />
-      <!-- 视频预览 -->
-      <div v-else-if="mediaType === 'video'" class="video-container">
-        <video
-          ref="videoRef"
-          class="video-js vjs-big-play-centered preview-media vjs-wechat-skin"
-        ></video>
+      <div class="toolbar-left">
+        <el-icon @click="prevMedia"><Back /></el-icon>
+        <el-icon @click="nextMedia"><Right /></el-icon>
+        <!-- <el-icon @click="showAllMedia"><Menu /></el-icon> -->
+        <el-divider direction="vertical" :style="{ borderColor: '#ccc' }" />
+        <template v-if="mediaType === 'image'">
+          <el-icon @click="zoomOut"><ZoomOut /></el-icon>
+          <el-icon @click="zoomIn"><ZoomIn /></el-icon>
+          <el-icon @click="scaleToOriginal"><ScaleToOriginal /></el-icon>
+          <el-icon @click="rotateLeft"><RefreshLeft /></el-icon>
+          <el-icon @click="rotateRight"><RefreshRight /></el-icon>
+        </template>
+        <el-icon @click="saveMedia"><Download /></el-icon>
       </div>
-
-      <!-- 导航按钮 -->
-      <div class="navigation-buttons" v-show="showNavigation && currentMediaList.length > 1">
-        <div 
-          class="nav-btn prev" 
-          @click="prevMedia"
-          :class="{ 'disabled': currentIndex === 0 }"
-        >
-          <el-icon><ArrowLeftBold /></el-icon>
+    </div>
+    <div class="media-container-wrapper">
+      <div class="media-container" v-if="readyShow">
+        <!-- 图片预览 -->
+        <img
+          v-if="mediaType === 'image'"
+          :src="mediaUrl"
+          class="preview-media preview-image"
+          @error="onImageError"
+          :style="imageStyle"
+        />
+        <!-- 视频预览 -->
+        <div v-else-if="mediaType === 'video'" class="video-container">
+          <video
+            ref="videoRef"
+            class="video-js vjs-big-play-centered preview-media vjs-wechat-skin"
+          ></video>
         </div>
-        <div 
-          class="nav-btn next" 
-          @click="nextMedia"
-          :class="{ 'disabled': currentIndex === currentMediaList.length - 1 }"
+
+        <!-- 导航按钮 -->
+        <div
+          class="navigation-buttons"
+          v-show="showNavigation && currentMediaList.length > 1"
         >
-          <el-icon><ArrowRightBold /></el-icon>
+          <div
+            class="nav-btn prev"
+            @click="prevMedia"
+            :class="{ disabled: currentIndex === 0 }"
+          >
+            <el-icon><ArrowLeftBold /></el-icon>
+          </div>
+          <div
+            class="nav-btn next"
+            @click="nextMedia"
+            :class="{ disabled: currentIndex === currentMediaList.length - 1 }"
+          >
+            <el-icon><ArrowRightBold /></el-icon>
+          </div>
+        </div>
+      </div>
+      <div class="all-media-list" v-if="isShowExpand">
+        <div
+          class="all-media-item"
+          @click="selectMedia(index)"
+          :class="{ activeMediaItem: index == currentIndex }"
+          v-for="(item, index) in currentMediaList"
+          :key="item.id"
+        >
+          <img v-if="item.type === 'image'" :src="item.src" alt="" />
+          <video
+            v-else-if="item.type === 'video'"
+            :src="item.src"
+            alt=""
+          ></video>
+          <div class="playClass-container" v-if="item.type === 'video'">
+            <div class="playClass"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -50,17 +84,37 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, onBeforeUnmount,nextTick,computed } from 'vue';
-import { useRoute } from 'vue-router';
-import { useEventListener } from '@vueuse/core';
-import { ArrowLeftBold, ArrowRightBold, ZoomIn, ZoomOut, RefreshLeft, RefreshRight, Download } from '@element-plus/icons-vue';
+import {
+  ref,
+  onMounted,
+  watch,
+  onBeforeUnmount,
+  nextTick,
+  computed,
+} from "vue";
+import { useRoute } from "vue-router";
+import { useEventListener } from "@vueuse/core";
+import {
+  ArrowLeftBold,
+  ArrowRightBold,
+  ZoomIn,
+  ZoomOut,
+  RefreshLeft,
+  RefreshRight,
+  Download,
+  ScaleToOriginal,
+  Back,
+  Right,
+  Menu,
+} from "@element-plus/icons-vue";
 import { createMessage } from "@/common/plugins/globalMessage";
-import videojs from 'video.js';
-import 'video.js/dist/video-js.css';
-
+import videojs from "video.js";
+import "video.js/dist/video-js.css";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron.ipcRenderer;
-const mediaUrl = ref('');
-const mediaType = ref('');
+const mediaUrl = ref("");
+const mediaType = ref("");
 const route = useRoute();
 const videoRef = ref(null);
 const readyShow = ref(true);
@@ -70,7 +124,7 @@ const currentMediaList = ref([]);
 const currentIndex = ref(0);
 // 图片样式控制
 const imageStyle = ref({
-  transform: 'scale(1) rotate(0deg)',
+  transform: "scale(1) rotate(0deg)",
 });
 const scale = ref(1);
 const rotation = ref(0);
@@ -79,32 +133,34 @@ const rotation = ref(0);
 const showNavigation = ref(false);
 
 let player = null;
-let resizeListener = null;
 
 // 初始化URL和获取媒体列表
 const initUrl = async (query) => {
-  const { url, type, tableName, source,clientMsgID } = query;
+  const { url, type, tableName, source, clientMsgID } = query;
   mediaUrl.value = `file://${decodeURIComponent(url)}`;
-  mediaType.value = type || 'image';
-  
+  mediaType.value = type || "image";
+
   // 重置图片样式
   scale.value = 1;
   rotation.value = 0;
   updateImageStyle();
-  
+
   // 从主进程获取媒体列表
-  const result = await ipcRenderer.invoke('get-media-list', { tableName, source,clientMsgID });
-  console.log('获取媒体列表',result.length);
+  const result = await ipcRenderer.invoke("get-media-list", {
+    tableName,
+    source,
+    clientMsgID,
+  });
+  // console.log('获取媒体列表',result.length);
   if (result && result.length > 0) {
-    currentMediaList.value = result.map(item => ({
+    currentMediaList.value = result.map((item) => ({
       ...item,
       src: `file://${decodeURIComponent(item.localUrl)}`,
-      type: item.type
+      type: item.type,
     }));
-    
     // 找到当前媒体在列表中的索引
     currentIndex.value = currentMediaList.value.findIndex(
-      item => item.src === mediaUrl.value
+      (item) => item.src === mediaUrl.value
     );
   }
 };
@@ -112,6 +168,10 @@ const currentMedia = computed(() => {
   return currentMediaList.value[currentIndex.value];
 });
 
+const selectMedia = (index) => {
+  currentIndex.value = index;
+  updateCurrentMedia();
+};
 
 // 更新图片样式
 const updateImageStyle = () => {
@@ -132,22 +192,27 @@ const zoomOut = () => {
 };
 
 const rotateLeft = () => {
-  rotation.value = (rotation.value - 90) 
+  rotation.value = rotation.value - 90;
   updateImageStyle();
 };
 
 const rotateRight = () => {
-  rotation.value = (rotation.value + 90) 
+  rotation.value = rotation.value + 90;
+  updateImageStyle();
+};
+
+const scaleToOriginal = () => {
+  scale.value = 1;
   updateImageStyle();
 };
 
 // 媒体导航
 const prevMedia = () => {
   if (currentIndex.value === 0) {
-      createMessage('已经是第一个了');
-      return;
-    }
-  if (currentIndex.value > 0) {  
+    createMessage(getI18nPath("alreadyFirst"));
+    return;
+  }
+  if (currentIndex.value > 0) {
     currentIndex.value--;
     updateCurrentMedia();
   }
@@ -155,12 +220,12 @@ const prevMedia = () => {
 
 const nextMedia = () => {
   if (currentIndex.value === currentMediaList.value.length - 1) {
-      createMessage('已经是最后一个了');
-      return;
-    }
+    createMessage(getI18nPath("alreadyLast"));
+    return;
+  }
   if (currentIndex.value < currentMediaList.value.length - 1) {
     currentIndex.value++;
-    console.log('nextMedia',currentIndex.value);
+    // console.log('nextMedia',currentIndex.value);
     updateCurrentMedia();
   }
 };
@@ -172,15 +237,16 @@ const updateCurrentMedia = async () => {
   readyShow.value = true;
 
   const current = currentMediaList.value[currentIndex.value];
+  // console.log('current',current);
   mediaUrl.value = current.src;
   mediaType.value = current.type;
-  
+
   // 重置图片样式
-  if (mediaType.value === 'image') {
+  if (mediaType.value === "image") {
     scale.value = 1;
     rotation.value = 0;
     updateImageStyle();
-  } else if (mediaType.value === 'video') {
+  } else if (mediaType.value === "video") {
     nextTick(() => {
       initVideoPlayer();
     });
@@ -189,29 +255,24 @@ const updateCurrentMedia = async () => {
 
 // 错误处理
 const onImageError = (e) => {
-  console.error('Image load error:', e);
+  console.error("Image load error:", e);
 };
-
 
 // 保存媒体
 const saveMedia = async () => {
-const handleSaveFileResponse = async (event, response) => {
-  if (response.success) {
-      createMessage('保存成功');
+  const handleSaveFileResponse = async (event, response) => {
+    if (response.success) {
+      createMessage("保存成功");
     } else {
       createMessage(response.error);
     }
-  ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
-}
-  ipcRenderer.on("save-file-response",handleSaveFileResponse);
+    ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
+  };
+  ipcRenderer.on("save-file-response", handleSaveFileResponse);
 
   let fileName = await window.api.getFileBaseName(mediaUrl.value);
   const localUrl = currentMedia.value.localUrl;
-  ipcRenderer.send(
-    "save-file",
-    localUrl,
-    fileName
-  );
+  ipcRenderer.send("save-file", localUrl, fileName);
 };
 
 const onClose = () => {
@@ -219,33 +280,33 @@ const onClose = () => {
 };
 
 // 键盘快捷键
-useEventListener('keydown', (e) => {
-  if (mediaType.value === 'image') {
-    switch(e.key) {
-      case '=':
-      case '+':
+useEventListener("keydown", (e) => {
+  if (mediaType.value === "image") {
+    switch (e.key) {
+      case "=":
+      case "+":
         zoomIn();
         break;
-      case '-':
+      case "-":
         zoomOut();
         break;
-      case '[':
+      case "[":
         rotateLeft();
         break;
-      case ']':
+      case "]":
         rotateRight();
         break;
     }
   }
-  
-  switch(e.key) {
-    case 'ArrowLeft':
+
+  switch (e.key) {
+    case "ArrowLeft":
       prevMedia();
       break;
-    case 'ArrowRight':
+    case "ArrowRight":
       nextMedia();
       break;
-    case 'Escape':
+    case "Escape":
       onClose();
       break;
   }
@@ -253,84 +314,32 @@ useEventListener('keydown', (e) => {
 
 // 初始化视频播放器
 const initVideoPlayer = () => {
-  if (videoRef.value && mediaType.value === 'video') {
+  if (videoRef.value && mediaType.value === "video") {
     player = videojs(videoRef.value, {
       controls: true,
       autoplay: false,
-      preload: 'auto',
+      preload: "auto",
       fluid: false,
       responsive: true,
-      sources: [{
-        src: mediaUrl.value,
-        type: 'video/mp4'
-      }],
+      sources: [
+        {
+          src: mediaUrl.value,
+          type: "video/mp4",
+        },
+      ],
       controlBar: {
         children: [
-          'playToggle',
-          'currentTimeDisplay',
-          'timeDivider',
-          'durationDisplay',
-          'progressControl',
-          'volumePanel',
+          "playToggle",
+          "currentTimeDisplay",
+          "timeDivider",
+          "durationDisplay",
+          "progressControl",
+          "volumePanel",
         ],
       },
     });
-
-    // 设置播放器容器大小
-    const updatePlayerSize = () => {
-      if (!player) return;
-
-      const container = videoRef.value.parentElement;
-      const containerWidth = container.clientWidth;
-      const containerHeight = container.clientHeight;
-      
-      const maxWidth = containerWidth * 0.9;
-      const maxHeight = containerHeight * 0.9;
-
-      let width, height;
-
-      const videoElement = player.tech().el();
-      const videoWidth = videoElement.videoWidth || 16;
-      const videoHeight = videoElement.videoHeight || 9;
-      const videoRatio = videoWidth / videoHeight;
-
-      if (maxWidth / videoRatio <= maxHeight) {
-        width = maxWidth;
-        height = width / videoRatio;
-      } else {
-        height = maxHeight;
-        width = height * videoRatio;
-      }
-
-      player.dimensions(width, height);
-    };
-
-    // 监听视频元数据加载完成事件
-    player.on('loadedmetadata', () => {
-      updatePlayerSize();
-    });
-
-    // 移除旧的监听器
-    if (resizeListener) {
-      window.removeEventListener('resize', resizeListener);
-    }
-
-    // 添加新的监听器
-    resizeListener = debounce(updatePlayerSize, 200);
-    window.addEventListener('resize', resizeListener);
   }
 };
-
-// 防抖函数
-function debounce(fn, delay) {
-  let timer = null;
-  return function (...args) {
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(() => {
-      fn.apply(this, args);
-    }, delay);
-  };
-}
 
 // 组件卸载时清理
 onBeforeUnmount(() => {
@@ -338,65 +347,62 @@ onBeforeUnmount(() => {
     player.dispose();
     player = null;
   }
-  if (resizeListener) {
-    window.removeEventListener('resize', resizeListener);
-    resizeListener = null;
-  }
-  ipcRenderer.removeAllListeners('save-file-response');
+  ipcRenderer.removeAllListeners("save-file-response");
 });
 
 const initMedia = async (query) => {
   await initUrl(query);
-  if (mediaType.value === 'video') {
+  if (mediaType.value === "video") {
     initVideoPlayer();
   }
-}
+};
+const isShowExpand = ref(false);
+const showAllMedia = () => {
+  isShowExpand.value = !isShowExpand.value;
+};
 // 监听路由变化
-watch(() => route.query, async (val) => {
-   initMedia(val);
-}, {immediate: true });
+watch(
+  () => route.query,
+  async (val) => {
+    initMedia(val);
+  },
+  { immediate: true }
+);
 
 onMounted(async () => {
-  ipcRenderer.on('update-window-url', async (event, query) => {
+  ipcRenderer.on("update-window-url", async (event, query) => {
     const queryObj = Object.fromEntries(new URLSearchParams(query));
-     initMedia(queryObj);
+    initMedia(queryObj);
   });
 });
-
-document.title = '预览';
 </script>
 
 <style scoped lang="less">
 .media-preview {
   width: 100vw;
   height: 100vh;
-  background: #fff;
+  background: #f7f7f7;
   display: flex;
   flex-direction: column;
   position: relative;
 
   .toolbar {
-    height: 44px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 16px;
-    padding: 0 20px;
     -webkit-app-region: drag;
-    position: absolute;
-    top: 15px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 100;
-    background: rgba(84, 84, 84, 0.69);
-    backdrop-filter: blur(8px);
-    border-radius: 33px;
-    width: auto;
-    margin: 0 auto;
-
+    background: #f3f3f3;
+    width: 100%;
+    border-bottom: 1px solid #eaeaea;
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
     :deep(.el-icon) {
       font-size: 18px;
-      color: #fff;
+      color: #666;
       cursor: pointer;
       transition: all 0.2s;
       width: 36px;
@@ -405,10 +411,10 @@ document.title = '预览';
       align-items: center;
       justify-content: center;
       border-radius: 8px;
+      margin-right: 8px;
       -webkit-app-region: no-drag;
       &:hover {
-        background: rgba(0, 0, 0, 0.6);
-        transform: translateY(-1px);
+        background: rgb(213, 213, 213);
       }
 
       &:active {
@@ -417,15 +423,21 @@ document.title = '预览';
     }
   }
 
+  .media-container-wrapper {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+  }
   .media-container {
     flex: 1;
-    margin-top: 70px;
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
     overflow: hidden;
-
+    width: 100%;
+    height: 100%;
     .preview-media {
       max-width: 90vw;
       max-height: calc(90vh - 50px);
@@ -517,7 +529,7 @@ document.title = '预览';
               justify-content: center;
               color: #fff;
             }
-            
+
             // 播放按钮
             .vjs-play-control {
               width: 30px;
@@ -540,7 +552,9 @@ document.title = '预览';
               justify-content: center;
               font-size: 12px;
               color: #fff;
-              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+              font-family:
+                -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                "Helvetica Neue", Arial, sans-serif;
             }
 
             // 时间分隔符
@@ -570,7 +584,7 @@ document.title = '预览';
                 width: 100%;
                 margin: 0;
                 background-color: rgba(255, 255, 255, 0.3);
-                
+
                 .vjs-play-progress {
                   position: absolute;
                   left: 0;
@@ -600,7 +614,7 @@ document.title = '预览';
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                
+
                 .vjs-icon-placeholder:before {
                   font-size: 16px;
                   display: flex;
@@ -614,7 +628,7 @@ document.title = '预览';
                 display: flex;
                 align-items: center;
                 padding: 0 5px;
-                
+
                 .vjs-volume-bar {
                   margin: 0;
                   width: 100%;
@@ -622,7 +636,7 @@ document.title = '预览';
                   background-color: rgba(255, 255, 255, 0.3);
                   position: relative;
                   cursor: pointer;
-                  
+
                   .vjs-volume-level {
                     position: absolute;
                     left: 0;
@@ -660,7 +674,7 @@ document.title = '预览';
       .nav-btn {
         width: 40px;
         height: 40px;
-        background: rgba(0, 0, 0, 0.2);
+        background: rgba(0, 0, 0, 0.5);
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -668,10 +682,6 @@ document.title = '预览';
         cursor: pointer;
         pointer-events: auto;
         transition: all 0.3s;
-
-        &:hover {
-          background: rgba(0, 0, 0, 0.3);
-        }
 
         &.disabled {
           background: rgba(0, 0, 0, 0.1);
@@ -693,6 +703,61 @@ document.title = '预览';
       }
     }
   }
+  .all-media-list {
+    // grid布局 3列
+    height: 100%;
+    background: #fff;
+    overflow: auto;
+    display: flex;
+    gap: 10px;
+    width: 160px;
+    flex-wrap: wrap;
+    // 不自动拉伸
+    .all-media-item {
+      border: 2px solid transparent;
+      width: 40px;
+      height: 40px;
+      position: relative;
+      flex-shrink: 0;
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+    .activeMediaItem {
+      border-color: rgb(0, 153, 255);
+    }
+    .playClass-container {
+      cursor: pointer;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid #fff;
+      background: rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      .playClass {
+        width: 0;
+        height: 0;
+        border-top: 3px solid transparent; /* 上边框透明 */
+        border-bottom: 3px solid transparent; /* 下边框透明 */
+        border-left: 4px solid white; /* 左边框为白色，形成三角形 */
+        cursor: pointer;
+        transform: translate(1px);
+      }
+    }
+  }
 
   :deep(video) {
     &::-webkit-media-controls-overlay-play-button,
@@ -706,4 +771,4 @@ document.title = '预览';
     }
   }
 }
-</style> 
+</style>

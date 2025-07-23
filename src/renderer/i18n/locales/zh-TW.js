@@ -357,8 +357,9 @@ export default{
                     translate:'翻譯',
                     originalText:'原文',
                     saveSuccess: "保存成功",
+                    cancelAll:'取消全部翻譯',
                     forwardMessageTooLong:'轉發消息過長，請重新選擇！',
-                    translateFeeback:'翻譯反饋',
+                    translateFeeback:'翻譯錯誤迴響',
                     translateFeebackSuccess:'我們已收到您的反饋',
                     confirmRevoke:'確定撤回消息嗎',
                     messageContent:'消息內容',
@@ -767,6 +768,10 @@ export default{
                     no:'暫無',
                     searchMsgHistory:'搜索聊天記錄',
                     insert:'進入聊天'
+                },
+                MediaPreview:{
+                    alreadyFirst:'已是第一張',
+                    alreadyLast:'已是最後一張',
                 }
             },
             
