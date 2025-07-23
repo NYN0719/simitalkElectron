@@ -5,11 +5,11 @@
     @mouseleave="showNavigation = false"
   >
     <!-- 顶部工具栏 -->
-    <div class="toolbar">
+    <div class="toolbar" :style="{ paddingLeft: isMac ? '80px' : '20px' }">
       <div class="toolbar-left">
         <el-icon @click="prevMedia"><Back /></el-icon>
         <el-icon @click="nextMedia"><Right /></el-icon>
-        <!-- <el-icon @click="showAllMedia"><Menu /></el-icon> -->
+        <el-icon @click="showAllMedia" :class="{ 'active-menu': isShowExpand }"><Menu /></el-icon>
         <el-divider direction="vertical" :style="{ borderColor: '#ccc' }" />
         <template v-if="mediaType === 'image'">
           <el-icon @click="zoomOut"><ZoomOut /></el-icon>
@@ -60,24 +60,31 @@
           </div>
         </div>
       </div>
-      <div class="all-media-list" v-if="isShowExpand">
-        <div
-          class="all-media-item"
-          @click="selectMedia(index)"
-          :class="{ activeMediaItem: index == currentIndex }"
-          v-for="(item, index) in currentMediaList"
-          :key="item.id"
-        >
-          <img v-if="item.type === 'image'" :src="item.src" alt="" />
-          <video
-            v-else-if="item.type === 'video'"
-            :src="item.src"
-            alt=""
-          ></video>
-          <div class="playClass-container" v-if="item.type === 'video'">
-            <div class="playClass"></div>
-          </div>
-        </div>
+      <div class="all-media-list" v-show="isShowExpand">
+        <VirtualGrid 
+          :data="currentMediaList"
+          item-key="src"
+          :item-height="50"
+          :items-per-row="3"
+          :row-gap="10"
+          :column-gap="10"
+          :buffer="100"
+          >
+          <template #default="{ item,index }">
+            <div class="all-media-item" @click="selectMedia(index)" :class="{ activeMediaItem: index == currentIndex }">
+              <img v-if="item.type === 'image'" :src="item.src" alt="" />
+              <template v-else-if="item.type === 'video'">
+                <video
+                :src="item.src"
+                alt=""
+              ></video>
+              <div class="playClass-container" >
+                <div class="playClass"></div>
+              </div>
+              </template>
+            </div>
+          </template>
+        </VirtualGrid>
       </div>
     </div>
   </div>
@@ -111,6 +118,7 @@ import { createMessage } from "@/common/plugins/globalMessage";
 import videojs from "video.js";
 import "video.js/dist/video-js.css";
 import useI18nPath from "@/hook/useI18n";
+import VirtualGrid from "@/components/VirtualGrid.vue";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron.ipcRenderer;
 const mediaUrl = ref("");
@@ -368,12 +376,17 @@ watch(
   },
   { immediate: true }
 );
-
+const isMac = ref(true);
 onMounted(async () => {
   ipcRenderer.on("update-window-url", async (event, query) => {
     const queryObj = Object.fromEntries(new URLSearchParams(query));
     initMedia(queryObj);
+    isShowExpand.value = false
   });
+  const systemInfo = await ipcRenderer.invoke("get-system-info");
+  if (systemInfo.osName !== "macOS") {
+    isMac.value = false;
+  }
 });
 </script>
 
@@ -390,10 +403,8 @@ onMounted(async () => {
     height: 40px;
     display: flex;
     align-items: center;
-    justify-content: center;
     -webkit-app-region: drag;
     background: #f3f3f3;
-    width: 100%;
     border-bottom: 1px solid #eaeaea;
     .toolbar-left {
       display: flex;
@@ -421,12 +432,14 @@ onMounted(async () => {
         transform: translateY(0);
       }
     }
+    .active-menu {
+      color: rgb(0, 153, 255) !important;
+    }
   }
 
   .media-container-wrapper {
-    flex: 1;
-    display: flex;
-    justify-content: center;
+    height: calc(100vh - 40px);
+    display: inline-flex;
     overflow: hidden;
   }
   .media-container {
@@ -704,21 +717,18 @@ onMounted(async () => {
     }
   }
   .all-media-list {
-    // grid布局 3列
-    height: 100%;
+    // 显示滚动条
+    height: calc(100% - 10px);
     background: #fff;
-    overflow: auto;
-    display: flex;
-    gap: 10px;
-    width: 160px;
-    flex-wrap: wrap;
-    // 不自动拉伸
+    width: 190px;
+    border-left: 1px solid #eaeaea;
+    padding: 5px;
+   
     .all-media-item {
       border: 2px solid transparent;
-      width: 40px;
-      height: 40px;
+      width: 50px;
+      height: 50px;
       position: relative;
-      flex-shrink: 0;
       img {
         width: 100%;
         height: 100%;
