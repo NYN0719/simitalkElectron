@@ -98,20 +98,33 @@ ipcMain.on("updateChatMsgToTable", (event, arg) => {
  * 清除table 翻译状态，即设置为0
  */
 ipcMain.handle("clearTableMsgTranslateStatus", async (event, arg) => {
-  const { messageTranslateStatus } = arg
-  const tableNames = await getAllChatTableNames()
-  // 清除所有会话的翻译状态
-  tableNames.forEach(tableName => {
-    let isFriendMsg = tableName.startsWith('friend_msg_')
-    // 从后面开始截取
-    let tableThirdID = tableName.split('_').pop()
-    if(isFriendMsg){
-      updateChatTableAllColumnValue(tableThirdID,'messageTranslateStatus',messageTranslateStatus);
-    }else{
-      updateGroupTableAllColumnValue(tableThirdID,'messageTranslateStatus',messageTranslateStatus);
+  const { onlyCurrent, thirdType, thirdID, messageTranslateStatus } = arg;
+  const tableNames = await getAllChatTableNames();
+
+  if (onlyCurrent && thirdType !== undefined && thirdID !== undefined) {
+    // 只清除当前会话
+    let tableName = '';
+    if (thirdType === 0) {
+      tableName = `friend_msg_${thirdID}`;
+      updateChatTableAllColumnValue(thirdID, 'messageTranslateStatus', messageTranslateStatus);
+    } else if (thirdType === 1) {
+      tableName = `group_msg_${thirdID}`;
+      updateGroupTableAllColumnValue(thirdID, 'messageTranslateStatus', messageTranslateStatus);
     }
-  })
-  return true
+    return true;
+  }
+
+  // 否则清除所有会话
+  tableNames.forEach(tableName => {
+    let isFriendMsg = tableName.startsWith('friend_msg_');
+    let tableThirdID = tableName.split('_').pop();
+    if (isFriendMsg) {
+      updateChatTableAllColumnValue(tableThirdID, 'messageTranslateStatus', messageTranslateStatus);
+    } else {
+      updateGroupTableAllColumnValue(tableThirdID, 'messageTranslateStatus', messageTranslateStatus);
+    }
+  });
+  return true;
 });
 /*
  * 同步更新聊天内容

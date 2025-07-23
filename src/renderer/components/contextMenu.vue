@@ -738,7 +738,7 @@ const handleTranslateFeeback = async () => {
 }
 // 清除当前会话的翻译状态
 const clearTranslate = async()=>{
- await chatStore.clearTableMsgTranslateStatus()
+ await chatStore.clearTableMsgTranslateStatus(true)
  hideMenu()
 }
 </script>
