@@ -1,8 +1,7 @@
 <template>
   <div
     class="media-preview"
-    @mousemove="showNavigation = true"
-    @mouseleave="showNavigation = false"
+   
   >
     <!-- 顶部工具栏 -->
     <div class="toolbar" :style="{ paddingLeft: isMac ? '80px' : '20px' }">
@@ -24,7 +23,9 @@
       </div>
     </div>
     <div class="media-container-wrapper">
-      <div class="media-container" v-if="readyShow">
+      <div class="media-container" 
+        @mousemove="showNavigation = true"
+        @mouseleave="showNavigation = false">
         <!-- 图片预览 -->
         <img
           v-if="mediaType === 'image'"
@@ -36,7 +37,7 @@
           @wheel="handleWheel"
         />
         <!-- 视频预览 -->
-        <div v-else-if="mediaType === 'video'" class="video-container">
+        <div v-else-if="mediaType === 'video'&&readyShow" class="video-container">
           <video
             ref="videoRef"
             class="video-js vjs-big-play-centered preview-media vjs-wechat-skin"
@@ -124,6 +125,7 @@ import videojs from "video.js";
 import "video.js/dist/video-js.css";
 import useI18nPath from "@/hook/useI18n";
 import VirtualGrid from "@/components/VirtualGrid.vue";
+import { throttle } from "@/common/utils";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron.ipcRenderer;
 const mediaUrl = ref("");
@@ -141,6 +143,7 @@ const imageStyle = ref({
   cursor: "grab",
 });
 const scale = ref(1);
+const maxScale = 10
 const rotation = ref(0);
 const position = ref({ x: 0, y: 0 });
 const isDragging = ref(false);
@@ -193,15 +196,24 @@ const selectMedia = (index) => {
 
 // 更新图片样式
 const updateImageStyle = () => {
+  // 根据缩放级别和拖拽状态设置不同的鼠标样式
+  let cursorStyle = "zoom-in"; // 默认为放大镜
+  
+  if (isDragging.value) {
+    cursorStyle = "grabbing"; // 拖拽中
+  } else if (scale.value > 1) {
+    cursorStyle = "move"; // 已放大，可移动
+  }
+  
   imageStyle.value = {
     transform: `translate(${position.value.x}px, ${position.value.y}px) scale(${scale.value}) rotate(${rotation.value}deg)`,
-    cursor: isDragging.value ? "grabbing" : "grab",
+    cursor: cursorStyle,
   };
 };
 
 // 图片操作
 const zoomIn = () => {
-  scale.value = Math.min(scale.value + 0.2, 3);
+  scale.value = Math.min(scale.value + 0.2, maxScale);
   updateImageStyle();
 };
 
@@ -212,12 +224,45 @@ const zoomOut = () => {
 
 const rotateLeft = () => {
   rotation.value = rotation.value - 90;
+  // 旋转后重新检查边界
+  scaleToOriginal()
   updateImageStyle();
 };
 
 const rotateRight = () => {
   rotation.value = rotation.value + 90;
+  // 旋转后重新检查边界
+  scaleToOriginal()
   updateImageStyle();
+};
+
+// 检查并调整图片位置，确保不会完全离开可视区域
+const checkImageBounds = () => {
+  const imgElement = document.querySelector('.preview-image');
+  const containerElement = document.querySelector('.media-container');
+  if (!imgElement || !containerElement) return;
+  
+  const imgRect = imgElement.getBoundingClientRect();
+  const containerRect = containerElement.getBoundingClientRect();
+  
+  // 计算图片的实际尺寸（考虑缩放）
+  const scaledWidth = imgRect.width * scale.value;
+  const scaledHeight = imgRect.height * scale.value;
+  
+  // 确保图片不会完全离开可视区域
+  const visibleThreshold = 0.25;
+  const minX = containerRect.width - scaledWidth;
+  const minY = containerRect.height - scaledHeight;
+  const minVisibleX = Math.min(minX, -scaledWidth * (1 - visibleThreshold));
+  const maxVisibleX = Math.max(0, scaledWidth * (1 - visibleThreshold));
+  const minVisibleY = Math.min(minY, -scaledHeight * (1 - visibleThreshold));
+  const maxVisibleY = Math.max(0, scaledHeight * (1 - visibleThreshold));
+  
+  // 应用边界限制
+  position.value = {
+    x: Math.max(minVisibleX, Math.min(position.value.x, maxVisibleX)),
+    y: Math.max(minVisibleY, Math.min(position.value.y, maxVisibleY))
+  };
 };
 
 const scaleToOriginal = () => {
@@ -240,19 +285,42 @@ const startDrag = (e) => {
   updateImageStyle();
 
   // 添加全局事件监听
-  document.addEventListener("mousemove", onDrag);
+  document.addEventListener("mousemove", throttle(onDrag,10));
   document.addEventListener("mouseup", stopDrag);
 };
-
+// 拖拽防抖 
 const onDrag = (e) => {
   if (!isDragging.value) return;
+  
+  // 获取图片和容器的尺寸信息
+  const imgElement = e.target;
+  const containerElement = document.querySelector('.media-container');
+  if (!imgElement || !containerElement) return;
 
-  position.value = {
-    x: e.clientX - dragStart.value.x,
-    y: e.clientY - dragStart.value.y,
-  };
-
-  updateImageStyle();
+  const imgRect = imgElement.getBoundingClientRect();
+  const containerRect = containerElement.getBoundingClientRect();
+  const containerRectWidth = containerRect.width;
+  const containerRectHeight = containerRect.height;
+  const imgRectWidth = imgRect.width;
+  const imgRectHeight = imgRect.height;
+ 
+  //  如果图片大于容器，则允许进行拖拽
+  if(imgRectWidth > containerRectWidth||imgRectHeight > containerRectHeight){
+    let newX = e.clientX - dragStart.value.x;
+    let newY = e.clientY - dragStart.value.y;
+    // console.log('newX',imgRectHeight,newY,scale.value,containerRectHeight*(scale.value-1)/2)
+    if(Math.abs(newY)>containerRectHeight*(scale.value-1)/2){
+      return
+    }
+    if(Math.abs(newX)>containerRectWidth*(scale.value-1)/2){
+      return
+    }
+      position.value = {
+        x: newX,
+        y: newY,
+      };
+     updateImageStyle();
+  }
 };
 
 const stopDrag = () => {
@@ -260,7 +328,7 @@ const stopDrag = () => {
   updateImageStyle();
 
   // 移除全局事件监听
-  document.removeEventListener("mousemove", onDrag);
+  document.removeEventListener("mousemove", throttle(onDrag,50));
   document.removeEventListener("mouseup", stopDrag);
 };
 
@@ -270,43 +338,28 @@ const handleWheel = (e) => {
 
   e.preventDefault();
 
+  // 获取图片和容器元素
+  const imgElement = e.target;
+  const containerElement = document.querySelector('.media-container');
+  if (!imgElement || !containerElement) return;
+
   // 确定缩放方向和大小
   const delta = e.deltaY > 0 ? -0.1 : 0.1;
-  const newScale = Math.max(0.2, Math.min(scale.value + delta, 3));
-
-  // 计算鼠标相对于图片的位置
-  const rect = e.target.getBoundingClientRect();
-  const mouseX = e.clientX - rect.left;
-  const mouseY = e.clientY - rect.top;
-
-  // 计算鼠标在图片上的相对位置（0-1范围）
-  const relativeX = mouseX / rect.width;
-  const relativeY = mouseY / rect.height;
-
-  // 计算缩放前鼠标在图片上的实际位置
-  const oldImageWidth = rect.width * scale.value;
-  const oldImageHeight = rect.height * scale.value;
-  const oldMousePosX = relativeX * oldImageWidth;
-  const oldMousePosY = relativeY * oldImageHeight;
-
-  // 计算缩放后鼠标在图片上的实际位置
-  const newImageWidth = rect.width * newScale;
-  const newImageHeight = rect.height * newScale;
-  const newMousePosX = relativeX * newImageWidth;
-  const newMousePosY = relativeY * newImageHeight;
-
-  // 调整位置，使鼠标指向的点保持在同一位置
-  position.value.x += (oldMousePosX - newMousePosX) * (newScale / scale.value);
-  position.value.y += (oldMousePosY - newMousePosY) * (newScale / scale.value);
-
+  const newScale = Math.max(0.2, Math.min(scale.value + delta, maxScale));
+  
   // 更新缩放值
   scale.value = newScale;
-
+  
+  // 更新图片样式
   updateImageStyle();
+  
+  // 更新鼠标样式
+  imageStyle.value.cursor = scale.value > 1 ? "move" : "zoom-in";
 };
 
 // 媒体导航
 const prevMedia = () => {
+  player?.reset()
   if (currentIndex.value === 0) {
     createMessage(getI18nPath("alreadyFirst"));
     return;
@@ -324,29 +377,27 @@ const nextMedia = () => {
   }
   if (currentIndex.value < currentMediaList.value.length - 1) {
     currentIndex.value++;
-    // console.log('nextMedia',currentIndex.value);
     updateCurrentMedia();
   }
 };
 
 const updateCurrentMedia = async () => {
-  // 这部分作用是防止视频播放器初始化失败 所以需要等待dom更新
-  readyShow.value = false;
-  await nextTick();
-  readyShow.value = true;
-
   const current = currentMediaList.value[currentIndex.value];
-  // console.log('current',current);
   mediaUrl.value = current.src;
   mediaType.value = current.type;
-
   // 重置图片样式
   if (mediaType.value === "image") {
     scale.value = 1;
     rotation.value = 0;
     position.value = { x: 0, y: 0 };
     updateImageStyle();
+    scaleToOriginal()
+
   } else if (mediaType.value === "video") {
+    // 这部分作用是防止视频播放器初始化失败 所以需要等待dom更新
+    readyShow.value = false;
+    await nextTick();
+    readyShow.value = true;
     nextTick(() => {
       initVideoPlayer();
     });
@@ -450,7 +501,7 @@ onBeforeUnmount(() => {
   ipcRenderer.removeAllListeners("save-file-response");
 
   // 清理拖拽相关的事件监听
-  document.removeEventListener("mousemove", onDrag);
+  document.removeEventListener("mousemove", throttle(onDrag,50));
   document.removeEventListener("mouseup", stopDrag);
 });
 
@@ -539,17 +590,16 @@ onMounted(async () => {
     overflow: hidden;
   }
   .media-container {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     position: relative;
     overflow: hidden;
     width: 100%;
     height: 100%;
+    display: flex;
+    justify-content: center; /* 水平居中 */
+    align-items: center;     /* 垂直居中 */
     .preview-media {
-      max-width: 90vw;
-      max-height: calc(90vh - 50px);
+      max-width: 100%;
+      max-height: 100%;
       object-fit: contain;
     }
 
@@ -557,6 +607,10 @@ onMounted(async () => {
       transition: transform 0.1s ease;
       user-select: none;
       -webkit-user-drag: none;
+      will-change: transform; /* 优化性能 */
+      transform-origin: center center;
+      object-fit: contain;
+      // width: 100%;
     }
 
     .video-container {
