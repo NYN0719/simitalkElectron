@@ -748,6 +748,7 @@ export default {
         pinia: {
           disappearMsg: "该消息可能被删除或撤回",
           checkWordsFail: "敏感词检查失败",
+          managerRevoke: "该消息已被群管理撤回",
         },
       },
       views: {

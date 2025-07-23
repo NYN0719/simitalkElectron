@@ -275,7 +275,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
         if (item.msgType === 25) {
           if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
             if (data.msgType === 9 || data.msgType === 29) {
-              Object.assign(item, { qutamsg: getI18nPath("disappearMsg") });
+              Object.assign(item, { qutamsg: getI18nPath(data.msgType === 9?"disappearMsg":"managerRevoke") });
               // 撤回时重新检查风险词
               try {
                 const itemToCheck = {
