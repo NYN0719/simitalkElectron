@@ -100,15 +100,9 @@ const handleVideoClick = async () => {
 
         return;
       } else {
-        // const obj = {
-        //   clientMsgID: props.msg._id,
-        //   msgType: 13,
-        //   localUrl: props.msg.msgContentJson.localUrl,
-        // };
-        // chatStore.setPrivewChat(obj);
         window.electron.ipcRenderer.send('open-media-preview', {
           clientMsgID: props.msg.originClientMsgID,//合并转发消息的原始消息id
-          url: props.msg.localUrl,
+          url: props.msg.msgContentJson.localUrl,
           type: 'video',
           source: PREVIEW_SOURCE.HEBING_MSG,
           nowSession: JSON.parse(JSON.stringify(nowSession.value))

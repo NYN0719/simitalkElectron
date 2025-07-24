@@ -30,6 +30,8 @@ async function handleHeBingMessage(msgItem, isHistory) {
           try {
             const res = await fileSliceDownloader.downloadFile();
             item.localUrl = res;
+            const parseMsgContent = item.msgContent ? JSON.parse(item.msgContent) : {}
+            item.msgContent = JSON.stringify(Object.assign(parseMsgContent,{localUrl:res}))
           } catch (error) {
             console.error("Download file error:", error);
           }
