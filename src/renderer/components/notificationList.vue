@@ -67,6 +67,7 @@ const sendMsg = async (item) => {
     :model-value="innerDrawer"
     :title="getI18nPath('addFriendTips')"
     @close="cancelAddFriend"
+    :append-to-body="true"
   >
     <ul class="notification-list">
       <li v-for="(item, index) in notificationListObj" :key="item.id">
@@ -148,4 +149,7 @@ const sendMsg = async (item) => {
   align-items: center;
   justify-content: center;
 }
+</style>
+<style>
+.add-friend-dialog{app-region: no-drag;}
 </style>

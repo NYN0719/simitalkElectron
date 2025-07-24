@@ -10,6 +10,7 @@
       @close="cancelAddFriend"
       :close-on-click-modal="false"
       :show-close="false"
+      :append-to-body="true"
     >
       <template #title>
         <div class="add-friend-dialog-header">
@@ -519,4 +520,7 @@ onMounted(async() => {
     color: #181818;
   }
 }
+</style>
+<style>
+.add-friend-dialog{app-region: no-drag;}
 </style>
