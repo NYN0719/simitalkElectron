@@ -24,6 +24,7 @@ import {
 } from "../SQLite/groupChatSQLiteManager";
 import { clearChat, deleteChatFromTable,updateChatToTable,updateChatTableAllColumnValue } from "../SQLite/chatSQLiteManager";
 import { getGroupUserByGroupIdAndUserIdFromTable } from "../SQLite/groupUserManager";
+import GroupUserManager from "../SQLite/groupUserManager.ts";
 import { getDataFromTable } from "../utils/index";
 import { getState, store } from "../ele-store";
 import { notifyRendererSession } from "../handleMessage/session";
@@ -78,6 +79,16 @@ ipcMain.handle("getGroupChat", getGroupChat);
 ipcMain.handle("getSingleChatById", async (event, data) => {
   const chatManager = new ChatManager(data.thiryType, data.thirdID);
   const msg = await chatManager.getChatDataByClientMsgID(data.msgId);
+  if(msg && msg.clientMsgID){
+    if(data.thirdType==1){
+      const userInfo = await GroupUserManager.getUserByGroupIdAndUserIds(data.thirdID, [msg.senderID]);
+      if(userInfo && userInfo.length > 0){
+        const user = userInfo[0];
+        msg.userNick = user.userNick;
+        msg.markName = user.userMarkName;
+      }
+    }
+  }
   return msg;
 })
 
