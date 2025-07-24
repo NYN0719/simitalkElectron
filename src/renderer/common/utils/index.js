@@ -72,7 +72,17 @@ function debounce(func, delay) {
     }, delay)
   }
 }
-
+// 节流函数
+function throttle(func, delay) {
+  let lastTime = 0
+  return function (...args) {
+    const now = Date.now()
+    if (now - lastTime >= delay) {
+      func.apply(this, args)
+      lastTime = now
+    }
+  }
+}
 /**
  * 在光标处插入文本到文本区域。
  * @param {HTMLTextAreaElement} textarea - 要插入文本的文本区域元素。
@@ -472,5 +482,6 @@ export {
   viewDataMergeNowSession,
   isVideoFile,
   isImgFile,
-  isMsgCanSelect
+  isMsgCanSelect,
+  throttle
 }
