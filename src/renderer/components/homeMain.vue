@@ -245,6 +245,8 @@ const groupDetails = ref(false); // 如果不在群主内展示只展示群主�
 const newGroupName = ref("");
 const showMoreLoading = ref(false);
 const showMore = async () => {
+  inputMarkName.value = false;
+  
   if (moredrawer.value) {
     moredrawer.value = false;
     return;
@@ -1195,8 +1197,8 @@ watch(
             </ul>
             <div class="moredrawer-top-box">
               <div v-if="nowSession.thirdType === 1">
-                <div>
-                  <p class="top-box-title">{{ getI18nPath("groupName") }}</p>
+                <div class="top-box-title" style="width: 30%; font-weight: 600;">
+                {{ getI18nPath("groupName") }}
                 </div>
                 <div style="justify-content: flex-end">
                   <p
@@ -1354,6 +1356,10 @@ watch(
       :userInfoMsg="userInfoMsg"
       :isGroupMaster="moredrawerObj.isGroupMaster"
       :noticeMsg="noticeMsg"
+      :isDeputyGroupMaster="filteredList.some(
+      (item) =>
+        item.isDeputyGroupMaster == 1 && item.userId == chatStore.userInfo?.id
+    )"
       @getannuncementList="sessionGG(nowSession)"
     ></announcement>
     <!-- 群文件 -->
@@ -1603,14 +1609,18 @@ watch(
             align-items: flex-start;
             padding: 0;
             flex-grow: 0;
+            // font-weight: 600;
+            font-size: calc(var(--global-font-size) * 0.875);
+            color: #191919;
+            max-width: 90%;
             // flex-shrink: 0;
             .top-box-title {
               font-weight: 600;
-              font-size: calc(var(--global-font-size) * 0.875);
-              color: #191919;
+              // font-size: calc(var(--global-font-size) * 0.875);
+              // color: #191919;
             }
             .seesionName {
-              margin-left: 10px;
+              // margin-left: 10px;
               white-space: nowrap;
               /* 确保文本在一行内显示 */
               overflow: hidden;
@@ -1620,6 +1630,9 @@ watch(
               color: #7f7f7f;
               text-align: right;
               flex: 1;
+              width: 100%;
+              margin-left: auto;
+              
             }
             .top-box-content {
               width: 250px; /* 或其他合适的宽度 */

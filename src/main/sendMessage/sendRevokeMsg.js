@@ -17,7 +17,7 @@ async function sendRevokeMsg(data) {
       clientMsgID: data.chatData.clientMsgID,
       msgType: data.messageType,
     }
-    if (data.chatData.msgType === 0) {
+    if (data.chatData.msgType === MESSAGETYPE.TEXT || data.chatData.msgType === MESSAGETYPE.QUOTE) {
       updateData.msgState = 4
     }
     await updateChatToTable(targetId, updateData)

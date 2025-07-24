@@ -80,7 +80,7 @@
           @click="handleQuoteFileClick(chatItem.quotedMsgInfo)"
         >
           <p class="quoteUserName">
-            <span v-if="chatItem.qutamsg != getI18nPath('disappearMsg')">
+            <span v-if="!chatItem.revoked">
               {{
                 chatItem.quotedMsgInfo?.userNick ||
                 parsedData.quoteData?.user.name
@@ -95,56 +95,49 @@
           </p>
           <img
             v-if="
-              parsedData.quoteData?.File.type == 0 &&
-              chatItem.qutamsg != getI18nPath('disappearMsg')
+              parsedData.quoteData?.File.type == 0 && !chatItem.revoked
             "
             src="../../assets/images/filetype/filetype_0.png"
             alt=""
           />
           <img
             v-if="
-              parsedData.quoteData?.File.type == 1 &&
-              chatItem.qutamsg != getI18nPath('disappearMsg')
+              parsedData.quoteData?.File.type == 1 && !chatItem.revoked
             "
             src="../../assets/images/filetype/filetype_1.png"
             alt=""
           />
           <img
             v-if="
-              parsedData.quoteData?.File.type == 2 &&
-              chatItem.qutamsg != getI18nPath('disappearMsg')
+              parsedData.quoteData?.File.type == 2 && !chatItem.revoked
             "
             src="../../assets/images/filetype/filetype_2.png"
             alt=""
           />
           <img
             v-if="
-              parsedData.quoteData?.File.type == 3 &&
-              chatItem.qutamsg != getI18nPath('disappearMsg')
+              parsedData.quoteData?.File.type == 3 && !chatItem.revoked
             "
             src="../../assets/images/filetype/filetype_3.png"
             alt=""
           />
           <img
             v-if="
-              parsedData.quoteData?.File.type == 4 &&
-              chatItem.qutamsg != getI18nPath('disappearMsg')
+              parsedData.quoteData?.File.type == 4 && !chatItem.revoked
             "
             src="../../assets/images/filetype/filetype_4.png"
             alt=""
           />
           <img
             v-if="
-              parsedData.quoteData?.File.type == 5 &&
-              chatItem.qutamsg != getI18nPath('disappearMsg')
+              parsedData.quoteData?.File.type == 5 && !chatItem.revoked
             "
             src="../../assets/images/filetype/filetype_5.png"
             alt=""
           />
           <img
             v-if="
-              parsedData.quoteData?.File.type == 6 &&
-              chatItem.qutamsg != getI18nPath('disappearMsg')
+              parsedData.quoteData?.File.type == 6 && !chatItem.revoked
             "
             src="../../assets/images/filetype/filetype_6.png"
             alt=""
@@ -157,7 +150,7 @@
           v-else-if="parsedData.quoteData?.messageType == 1"
         >
           <div
-            v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
+            v-if="!chatItem.revoked"
             class="quoteUserName"
           >
             {{
@@ -189,7 +182,7 @@
           @click.stop="locateMsgVideo(chatItem.quotedMsgInfo)"
         >
           <div
-            v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
+            v-if="!chatItem.revoked"
             class="quoteUserName"
           >
             {{
@@ -197,7 +190,7 @@
             }}
           </div>
           <div
-            v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
+            v-if="!chatItem.revoked"
             class="qutavideoItem"
           >
             <img
@@ -271,7 +264,7 @@
           @click="locateMsg(chatItem.quotedMsgInfo)"
         >
           <div
-            v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
+            v-if="!chatItem.revoked"
             class="quoteUserName"
           >
             {{
@@ -282,7 +275,7 @@
             :style="{
               width: `${(parsedData.quoteData.voiceTime / 45) * 100 + 40}px`,
             }"
-            v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
+            v-if="!chatItem.revoked"
           >
             <img
               class="qutaVoice"
@@ -313,7 +306,7 @@
             <!-- <template #content>
               <div class="qutaQuatText quote-content-popover-box">
               <pre
-                v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
+                v-if="!chatItem.revoked"
                 style="white-space: normal"
                 class="quoteUserName"
               >
@@ -360,7 +353,7 @@
             {{ `${chatItem.quotedMsgInfo?.userNick}： ` }}
           </div>
           <div>
-            <p v-if="chatItem.qutamsg != getI18nPath('disappearMsg')">
+            <p v-if="!chatItem.revoked">
               {{ getI18nPath("userCard") }}
             </p>
             <p v-else>{{ chatItem.qutamsg }}</p>
@@ -383,7 +376,7 @@
             }}
           </div>
           <div>
-            <p v-if="chatItem.qutamsg != getI18nPath('disappearMsg')">
+            <p v-if="!chatItem.revoked">
               {{ getI18nPath("articleMsg") }}
             </p>
             <p v-else>{{ chatItem.qutamsg }}</p>
@@ -396,7 +389,7 @@
           v-else-if="parsedData.quoteData?.messageType == 30"
         >
           <div
-            v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
+            v-if="!chatItem.revoked"
             class="quoteUserName"
           >
             {{
@@ -405,7 +398,7 @@
           </div>
           <div>
             <p
-              v-if="chatItem.qutamsg != getI18nPath('disappearMsg')"
+              v-if="!chatItem.revoked"
               @click="handleHebingMsgClick('2', chatItem)"
               style="white-space: wrap"
             >
@@ -421,7 +414,7 @@
         >
         {{ `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || ""} `}}：
 
-          <p v-if="chatItem.qutamsg != getI18nPath('disappearMsg')" @click="handleClickOutLink()">
+          <p v-if="!chatItem.revoked" @click="handleClickOutLink()">
             {{ getI18nPath('outLink') }}
           </p>
           <p v-else>{{ chatItem.qutamsg }}</p>

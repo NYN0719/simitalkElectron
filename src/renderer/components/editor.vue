@@ -749,7 +749,7 @@ watch(() => reEditChatItem.value, async (newValue) => {
     }else{
       editor.value.innerHTML = jsonData.text;
       const quoteData = await getSingleChatById({
-        thirdType: 1,
+        thirdType: nowSession.value.thirdType,
         thirdID: nowSession.value.thirdID,
         msgId: jsonData.quoteData._id,
       })
