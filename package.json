@@ -134,5 +134,8 @@
         "channel": "beta"
       }
     ]
+  },
+  "peerDependencies": {
+    "element-plus": "2.10.4"
   }
 }

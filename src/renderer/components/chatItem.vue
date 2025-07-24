@@ -612,8 +612,6 @@ const isHasTranslateContent = computed(()=>{
           // 取消原本动画
           transition: all 0s;
           &::after {
-            top: 4px;
-            left: 7px;
             // 取消原本动画
             transition: all 0s;
           }
