@@ -131,6 +131,11 @@ async function sendMergedForward(data) {
         };
         Object.assign(target, imageMsg);
       } else if (item.msgType === MESSAGETYPE.VIDEO) {
+        const fileSuffix = item.fileSuffix
+        let videoName = item.fileName
+        if(!fileSuffix.includes(fileSuffix)){
+          videoName = videoName+'.'+fileSuffix
+        }
         const videoMsg = {
           ...item,
           video: item.fileURL,
@@ -138,7 +143,7 @@ async function sendMergedForward(data) {
           fileSize: item.fileSize,
           videoImageHeight: 1920,
           videoImageWidth: 1080,
-          videoName: item.fileName,
+          videoName: videoName,
           isState: item.msgState,
         };
         Object.assign(target, videoMsg);
