@@ -29,6 +29,10 @@ const props = defineProps({
   noticeMsg: {
     type: Object,
   },
+  isDeputyGroupMaster:{
+    type: Boolean,
+    default: false,
+  }
 });
 const groupNoticeId = ref(null);
 const addAnnouncement = ref(false);
@@ -222,7 +226,7 @@ const flagShow = () => {
               <div
                 class="icon"
                 @click.stop="clickFlg(item)"
-                v-if="isGroupMaster"
+                v-if="isGroupMaster || isDeputyGroupMaster"
               >
                 <el-icon style="transform: rotate(90deg);">
                   <More />
@@ -245,14 +249,14 @@ const flagShow = () => {
       <span
         slot="footer"
         class="dialog-footer"
-        v-if="isGroupMaster && !addAnnouncement"
+        v-if="(isGroupMaster || isDeputyGroupMaster)&& !addAnnouncement"
       >
         <el-button type="primary" @click="addItem">{{ getI18nPath('addAnnouncement') }}</el-button>
       </span>
       <span
         slot="footer"
         class="dialog-footer"
-        v-else-if="isGroupMaster && addAnnouncement && noticeMsg.type == 1"
+        v-else-if="(isGroupMaster || isDeputyGroupMaster) && addAnnouncement && noticeMsg.type == 1"
       >
         <el-button @click="addAnnouncement = false">{{ getI18nPath('cancel') }}</el-button>
         <el-button type="primary" :disabled="!textarea" @click="submit"
@@ -266,6 +270,7 @@ const flagShow = () => {
   </div>
 </template>
 <style scoped>
+
 .mb-10 {
   margin-bottom: 10px;
 }

@@ -539,7 +539,7 @@ export default {
           groupNameLong: "Total cannot exceed 36 characters",
           editGroupName: "Group owner modified the group name",
           editGroupTips:
-            "Currently, only the group owner/group management can modify the group chat name",
+            "Currently, only the group owner can modify the group chat name",
           know: "Got it",
           deleteSessionTips:
             "Are you sure you want to delete the current session?",
