@@ -371,7 +371,6 @@ const handleWheel = (e) => {
 
 // 媒体导航
 const prevMedia = () => {
-  player?.reset();
   if (currentIndex.value === 0) {
     createMessage(getI18nPath("alreadyFirst"));
     return;
@@ -497,6 +496,7 @@ const initVideoPlayer = () => {
           "durationDisplay",
           "progressControl",
           "volumePanel",
+          "fullscreenToggle",
         ],
       },
     });
@@ -894,7 +894,7 @@ onMounted(async () => {
     width: 190px;
     border-left: 1px solid #eaeaea;
     padding: 5px;
-
+    flex-shrink: 0;
     .all-media-item {
       border: 2px solid transparent;
       width: 50px;
