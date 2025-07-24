@@ -510,7 +510,7 @@ export default{
                     groupNameNull:'群組聊天名稱不能為空',
                     groupNameLong:'總計不能超過36個字元',
                     editGroupName:'群組主修改了群組名稱',
-                    editGroupTips:'當前群組聊天僅群組主/群組管理可修改群組聊天名稱',
+                    editGroupTips:'當前群組聊天僅群組主可修改群組聊天名稱',
                     know:'我知道了',
                     deleteSessionTips:'您確定要刪除當前會話嘛',
                     deleteSuccess:'刪除成功',

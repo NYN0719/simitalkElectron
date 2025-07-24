@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="media-preview"
-   
-  >
+  <div class="media-preview">
     <!-- 顶部工具栏 -->
     <div class="toolbar" :style="{ paddingLeft: isMac ? '80px' : '20px' }">
       <div class="toolbar-left">
@@ -23,9 +20,11 @@
       </div>
     </div>
     <div class="media-container-wrapper">
-      <div class="media-container" 
+      <div
+        class="media-container"
         @mousemove="showNavigation = true"
-        @mouseleave="showNavigation = false">
+        @mouseleave="showNavigation = false"
+      >
         <!-- 图片预览 -->
         <img
           v-if="mediaType === 'image'"
@@ -37,7 +36,10 @@
           @wheel="handleWheel"
         />
         <!-- 视频预览 -->
-        <div v-else-if="mediaType === 'video'&&readyShow" class="video-container">
+        <div
+          v-else-if="mediaType === 'video' && readyShow"
+          class="video-container"
+        >
           <video
             ref="videoRef"
             class="video-js vjs-big-play-centered preview-media vjs-wechat-skin"
@@ -143,7 +145,7 @@ const imageStyle = ref({
   cursor: "grab",
 });
 const scale = ref(1);
-const maxScale = 10
+const maxScale = 10;
 const rotation = ref(0);
 const position = ref({ x: 0, y: 0 });
 const isDragging = ref(false);
@@ -198,16 +200,18 @@ const selectMedia = (index) => {
 const updateImageStyle = () => {
   // 根据缩放级别和拖拽状态设置不同的鼠标样式
   let cursorStyle = "zoom-in"; // 默认为放大镜
-  
+
   if (isDragging.value) {
     cursorStyle = "grabbing"; // 拖拽中
   } else if (scale.value > 1) {
     cursorStyle = "move"; // 已放大，可移动
   }
-  
+
+  // 使用 transform 实现拖拽、缩放和旋转，性能更好
   imageStyle.value = {
-    transform: `translate(${position.value.x}px, ${position.value.y}px) scale(${scale.value}) rotate(${rotation.value}deg)`,
+    transform: `translate3d(${position.value.x}px, ${position.value.y}px, 0) scale(${scale.value}) rotate(${rotation.value}deg)`,
     cursor: cursorStyle,
+    willChange: "transform", // 提示浏览器优化变换
   };
 };
 
@@ -225,44 +229,15 @@ const zoomOut = () => {
 const rotateLeft = () => {
   rotation.value = rotation.value - 90;
   // 旋转后重新检查边界
-  scaleToOriginal()
+  scaleToOriginal();
   updateImageStyle();
 };
 
 const rotateRight = () => {
   rotation.value = rotation.value + 90;
   // 旋转后重新检查边界
-  scaleToOriginal()
+  scaleToOriginal();
   updateImageStyle();
-};
-
-// 检查并调整图片位置，确保不会完全离开可视区域
-const checkImageBounds = () => {
-  const imgElement = document.querySelector('.preview-image');
-  const containerElement = document.querySelector('.media-container');
-  if (!imgElement || !containerElement) return;
-  
-  const imgRect = imgElement.getBoundingClientRect();
-  const containerRect = containerElement.getBoundingClientRect();
-  
-  // 计算图片的实际尺寸（考虑缩放）
-  const scaledWidth = imgRect.width * scale.value;
-  const scaledHeight = imgRect.height * scale.value;
-  
-  // 确保图片不会完全离开可视区域
-  const visibleThreshold = 0.25;
-  const minX = containerRect.width - scaledWidth;
-  const minY = containerRect.height - scaledHeight;
-  const minVisibleX = Math.min(minX, -scaledWidth * (1 - visibleThreshold));
-  const maxVisibleX = Math.max(0, scaledWidth * (1 - visibleThreshold));
-  const minVisibleY = Math.min(minY, -scaledHeight * (1 - visibleThreshold));
-  const maxVisibleY = Math.max(0, scaledHeight * (1 - visibleThreshold));
-  
-  // 应用边界限制
-  position.value = {
-    x: Math.max(minVisibleX, Math.min(position.value.x, maxVisibleX)),
-    y: Math.max(minVisibleY, Math.min(position.value.y, maxVisibleY))
-  };
 };
 
 const scaleToOriginal = () => {
@@ -285,50 +260,71 @@ const startDrag = (e) => {
   updateImageStyle();
 
   // 添加全局事件监听
-  document.addEventListener("mousemove", throttle(onDrag,10));
+  document.addEventListener("mousemove", onDrag);
   document.addEventListener("mouseup", stopDrag);
 };
-// 拖拽防抖 
+
+// 使用 requestAnimationFrame 优化拖拽性能
+let dragAnimationFrame = null;
 const onDrag = (e) => {
   if (!isDragging.value) return;
-  
-  // 获取图片和容器的尺寸信息
-  const imgElement = e.target;
-  const containerElement = document.querySelector('.media-container');
-  if (!imgElement || !containerElement) return;
 
-  const imgRect = imgElement.getBoundingClientRect();
-  const containerRect = containerElement.getBoundingClientRect();
-  const containerRectWidth = containerRect.width;
-  const containerRectHeight = containerRect.height;
-  const imgRectWidth = imgRect.width;
-  const imgRectHeight = imgRect.height;
- 
-  //  如果图片大于容器，则允许进行拖拽
-  if(imgRectWidth > containerRectWidth||imgRectHeight > containerRectHeight){
+  // 取消之前的动画帧请求，确保不会堆积多个回调
+  if (dragAnimationFrame) {
+    cancelAnimationFrame(dragAnimationFrame);
+  }
+
+  // 使用 requestAnimationFrame 在下一帧处理拖拽，提高流畅度
+  dragAnimationFrame = requestAnimationFrame(() => {
+    // 获取图片和容器的尺寸信息
+    const imgElement = document.querySelector(".preview-image");
+    const containerElement = document.querySelector(".media-container");
+    if (!imgElement || !containerElement) return;
+
+    const imgRect = imgElement.getBoundingClientRect();
+    const containerRect = containerElement.getBoundingClientRect();
+    const containerRectWidth = containerRect.width;
+    const containerRectHeight = containerRect.height;
+    const imgRectWidth = imgRect.width * scale.value;
+    const imgRectHeight = imgRect.height * scale.value;
+    //  如果图片小于容器，则不允许进行拖拽
+    if(imgRectWidth < containerRectWidth&&imgRectHeight < containerRectHeight){
+      return
+    }
+    // 计算可拖拽的最大范围
+    const maxDragX = Math.max(0, containerRectWidth*(scale.value-1)/2);
+    const maxDragY = Math.max(0, containerRectHeight*(scale.value-1)/2);
+    // 计算新位置
     let newX = e.clientX - dragStart.value.x;
     let newY = e.clientY - dragStart.value.y;
-    // console.log('newX',imgRectHeight,newY,scale.value,containerRectHeight*(scale.value-1)/2)
-    if(Math.abs(newY)>containerRectHeight*(scale.value-1)/2){
-      return
-    }
-    if(Math.abs(newX)>containerRectWidth*(scale.value-1)/2){
-      return
-    }
-      position.value = {
-        x: newX,
-        y: newY,
-      };
-     updateImageStyle();
-  }
+
+    // 应用边界限制 - 更平滑的边界处理
+    newX = Math.max(-maxDragX, Math.min(newX, maxDragX));
+    newY = Math.max(-maxDragY, Math.min(newY, maxDragY));
+
+    // console.log('maxDragY',maxDragY,newY,containerRectHeight*(scale.value-1)/2)
+    // 更新位置
+    position.value = {
+      x: newX,
+      y: newY,
+    };
+    // 更新样式
+    updateImageStyle();
+  });
 };
 
 const stopDrag = () => {
   isDragging.value = false;
   updateImageStyle();
 
+  // 取消任何待处理的动画帧
+  if (dragAnimationFrame) {
+    cancelAnimationFrame(dragAnimationFrame);
+    dragAnimationFrame = null;
+  }
+
   // 移除全局事件监听
-  document.removeEventListener("mousemove", throttle(onDrag,50));
+  document.removeEventListener("mousemove", onDrag);
   document.removeEventListener("mouseup", stopDrag);
 };
 
@@ -340,26 +336,42 @@ const handleWheel = (e) => {
 
   // 获取图片和容器元素
   const imgElement = e.target;
-  const containerElement = document.querySelector('.media-container');
+  const containerElement = document.querySelector(".media-container");
   if (!imgElement || !containerElement) return;
+
+  // 获取鼠标在图片上的相对位置
+  const rect = imgElement.getBoundingClientRect();
+  const mouseX = e.clientX - rect.left;
+  const mouseY = e.clientY - rect.top;
+
+  // 计算鼠标位置相对于图片中心的偏移比例
+  const centerOffsetX = mouseX / rect.width - 0.5;
+  const centerOffsetY = mouseY / rect.height - 0.5;
 
   // 确定缩放方向和大小
   const delta = e.deltaY > 0 ? -0.1 : 0.1;
-  const newScale = Math.max(0.2, Math.min(scale.value + delta, maxScale));
-  
+  const oldScale = scale.value;
+  const newScale = Math.max(0.2, Math.min(oldScale + delta, maxScale));
+
+  // 如果缩放没有变化，则不进行后续处理
+  if (oldScale === newScale) return;
+
   // 更新缩放值
   scale.value = newScale;
-  
+
+  // 根据鼠标位置调整图片位置，实现以鼠标位置为中心的缩放效果
+  if (oldScale !== 1 || newScale !== 1) {
+    const scaleFactor = newScale / oldScale - 1;
+    position.value.x -= rect.width * scaleFactor * centerOffsetX;
+    position.value.y -= rect.height * scaleFactor * centerOffsetY;
+  }
   // 更新图片样式
   updateImageStyle();
-  
-  // 更新鼠标样式
-  imageStyle.value.cursor = scale.value > 1 ? "move" : "zoom-in";
 };
 
 // 媒体导航
 const prevMedia = () => {
-  player?.reset()
+  player?.reset();
   if (currentIndex.value === 0) {
     createMessage(getI18nPath("alreadyFirst"));
     return;
@@ -391,8 +403,7 @@ const updateCurrentMedia = async () => {
     rotation.value = 0;
     position.value = { x: 0, y: 0 };
     updateImageStyle();
-    scaleToOriginal()
-
+    scaleToOriginal();
   } else if (mediaType.value === "video") {
     // 这部分作用是防止视频播放器初始化失败 所以需要等待dom更新
     readyShow.value = false;
@@ -411,7 +422,7 @@ const onImageError = (e) => {
 
 // 保存媒体
 const saveMedia = async () => {
-  const handleSaveFileResponse = async (event, response) => {
+  const handleSaveFileResponse = async (_, response) => {
     if (response.success) {
       createMessage("保存成功");
     } else {
@@ -501,8 +512,14 @@ onBeforeUnmount(() => {
   ipcRenderer.removeAllListeners("save-file-response");
 
   // 清理拖拽相关的事件监听
-  document.removeEventListener("mousemove", throttle(onDrag,50));
+  document.removeEventListener("mousemove", onDrag);
   document.removeEventListener("mouseup", stopDrag);
+
+  // 取消任何待处理的动画帧
+  if (dragAnimationFrame) {
+    cancelAnimationFrame(dragAnimationFrame);
+    dragAnimationFrame = null;
+  }
 });
 
 const initMedia = async (query) => {
@@ -525,7 +542,7 @@ watch(
 );
 const isMac = ref(true);
 onMounted(async () => {
-  ipcRenderer.on("update-window-url", async (event, query) => {
+  ipcRenderer.on("update-window-url", async (_, query) => {
     const queryObj = Object.fromEntries(new URLSearchParams(query));
     initMedia(queryObj);
     isShowExpand.value = false;
@@ -596,7 +613,7 @@ onMounted(async () => {
     height: 100%;
     display: flex;
     justify-content: center; /* 水平居中 */
-    align-items: center;     /* 垂直居中 */
+    align-items: center; /* 垂直居中 */
     .preview-media {
       max-width: 100%;
       max-height: 100%;
@@ -610,6 +627,8 @@ onMounted(async () => {
       will-change: transform; /* 优化性能 */
       transform-origin: center center;
       object-fit: contain;
+      backface-visibility: hidden; /* 防止闪烁 */
+      -webkit-backface-visibility: hidden;
       // width: 100%;
     }
 

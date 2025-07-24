@@ -533,7 +533,7 @@ export default {
           groupNameNull: "群聊名称不能为空",
           groupNameLong: "总计不能超过36个字符",
           editGroupName: "群主修改了群组名称",
-          editGroupTips: "当前群聊仅群主/群管理可修改群聊名称",
+          editGroupTips: "当前群聊仅群主可修改群聊名称",
           know: "我知道了",
           deleteSessionTips: "您确定要删除当前会话嘛",
           deleteSuccess: "删除成功",
