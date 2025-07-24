@@ -340,11 +340,7 @@
                 style="white-space: normal"
                 class="quoteUserName"
               >
-              {{
-                  nowSession.thirdType == 0
-                    ? parsedData.quoteData?.user.name || chatItem.nickName
-                    : chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name
-                }}: {{ parsedData.quoteData.text }}
+                {{nowSession.thirdType == 0 ? parsedData.quoteData?.user.name || chatItem.nickName : chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}}: {{ parsedData.quoteData.text }}
               </pre>
               <p v-else>{{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}</p>
             </div>
