@@ -245,6 +245,8 @@ const groupDetails = ref(false); // 如果不在群主内展示只展示群主�
 const newGroupName = ref("");
 const showMoreLoading = ref(false);
 const showMore = async () => {
+  inputMarkName.value = false;
+  
   if (moredrawer.value) {
     moredrawer.value = false;
     return;
