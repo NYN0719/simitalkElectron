@@ -737,10 +737,11 @@ const addEmoji = (item) => {
 watch(() => reEditChatItem.value, async (newValue) => {
   if (newValue) {
     chatStore.setReEditChatItem(null);
+    
     let isJSON = false,jsonData=null;
     try{
       jsonData = JSON.parse(newValue.msgContent);
-      isJSON = true;
+      isJSON = typeof jsonData === 'object' && jsonData !== null;
     }catch (e){
       isJSON = false;
     }
