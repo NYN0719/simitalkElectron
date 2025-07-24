@@ -4,6 +4,8 @@ import { store } from "../ele-store.js";
 import { resolve } from "path";
 import { createSessionTable } from "./sessionSQLiteManager.js";
 import { createGroupUserTable } from "./groupUserManager.js";
+import { createChatTable } from "./chatSQLiteManager.js";
+import { createGroupChatTable } from "./groupChatSQLiteManager.js";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
 const sqlite3 = sqlite.verbose();
 let db = undefined;
@@ -452,8 +454,8 @@ function getGroupInfoTable({
   ORDER BY gc.msgTime DESC
   LIMIT ${pageSize} 
   `;
-  return new Promise((resolve) => {
-
+  return new Promise(async (resolve) => {
+    await createGroupChatTable(groupId)
     db.all(sql, (err, rows) => {
       if (err) {
         console.log('SQLiteUtils getGroupInfo error', err);
@@ -521,7 +523,8 @@ export function getChatGroupInfoTableAfter({groupId,msgTime,pageSize=20}){
   })
 }
  function getChatGroupTableLatest({groupId,pageSize=20}){
-  return new Promise((resolve) => {
+  return new Promise(async (resolve) => {
+    await createGroupChatTable(groupId)
     //获取当前时间戳
     const sql = `SELECT ci.* FROM groupChatTable_${groupId} ci ORDER BY ci.msgTime DESC LIMIT ${pageSize} `;
     db.all(sql, (err, rows) => {
@@ -569,7 +572,8 @@ function getGroupInfoByClientMsgID({
 }
 
 function getChatInfoTable({pageSize = 20,msgTime = new Date().getTime(),friendID}) {
-  return new Promise((resolve) => {
+  return new Promise(async (resolve) => {
+    await createChatTable(friendID) 
     //获取当前时间戳
     const sql = `SELECT ci.* FROM friend_msg_${friendID} ci WHERE ci.msgTime < ${msgTime} ORDER BY ci.msgTime DESC LIMIT ${pageSize} `;
     db.all(sql, (err, rows) => {
@@ -586,7 +590,8 @@ function getChatInfoTable({pageSize = 20,msgTime = new Date().getTime(),friendID
 }
 // 获取表里最新的消息，不根据传参数msgTime 
 function getChatTableLatest({pageSize = 20,friendID}) {
-  return new Promise((resolve) => {
+  return new Promise(async (resolve) => {
+    await createChatTable(friendID)
     //获取当前时间戳
     const sql = `SELECT ci.* FROM friend_msg_${friendID} ci ORDER BY ci.msgTime DESC LIMIT ${pageSize} `;
     db.all(sql, (err, rows) => {

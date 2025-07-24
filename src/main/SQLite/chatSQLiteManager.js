@@ -103,7 +103,8 @@ export async function createChatTable(friendID) {
  * @param {object} chatInfo - 包含聊天内容和其他信息的对象。
  *
  */
-export function insertChatToTable(friendID, chatInfo) {
+export async function insertChatToTable(friendID, chatInfo) {
+  await createChatTable(friendID)
   return insertDataToTable(createTableName(friendID), chatInfo)
 }
 
@@ -143,8 +144,8 @@ export async function updateChatToTable(friendID, chatInfo) {
  * 该函数没有返回值
  */
 export async function insertOrReplaceChatToTable(friendID, data) {
+  await createChatTable(friendID)
   await insertOrReplaceToTable(createTableName(friendID), data)
-
 }
 
 /**

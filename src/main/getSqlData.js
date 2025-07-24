@@ -185,7 +185,7 @@ export const getChat = async (
     const data = await getChatFromTable(args); //获取当前会话数据
     const nowSession = await getSessionByThirIdFromTable(friendID);
     const { userInfo } = getState();
-    if(latest){
+    if(latest&&data.length>0){
       setMsgReadStatusToServer({
         msg:data[data.length-1],
         relationType:0,

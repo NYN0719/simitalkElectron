@@ -153,14 +153,15 @@ async function handleChatMessage(chatObj) {
     chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
     chatObj.messageType = Number(chatObj.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
     const { chartType, sendUserId, groupId, clientTableId } = chatObj
-    if (typeof chartType !== 'number' || (!sendUserId && chartType === 0) || (!groupId && chartType !== 0)) {
+    const finallSendUserId = sendUserId || chatObj.friendUserId
+    if (typeof chartType !== 'number' || (!finallSendUserId && chartType === 0) || (!groupId && chartType !== 0)) {
       throw new Error('Invalid chat object properties')
     }
     if (chatObj.chartType === 0) {
       if (!clientTableId) {
-        chatObj.clientTableId = Number(chatObj.sendUserId || chatObj.friendUserId)
+        chatObj.clientTableId = Number(chatObj.finallSendUserId)
       }
-      chatObj.friendUserId = chatObj.sendUserId //为了兼容未读消息的格式做的妥协
+      chatObj.friendUserId = chatObj.finallSendUserId //为了兼容未读消息的格式做的妥协
       // 创建好友消息表
       await createChatTable(chatObj.clientTableId)
     } else if (chatObj.chartType === 1) {

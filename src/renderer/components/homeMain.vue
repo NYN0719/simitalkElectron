@@ -680,7 +680,6 @@ const delSession = async () => {
     chatStore.setNowSession({});
     deleteSessionHistory(nowSession.value);
     chatStore.setLastSelectedThirdID(null);
-    updateSessionobj(nowSession.value);
     setState({}, "selectedfriend");
   });
 };
