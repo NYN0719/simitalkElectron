@@ -13,7 +13,7 @@ import { insertFileChat } from "./sendFileMsg.js";
 import { fileMsgToSocketMsg } from "./uitls/msgToSocketMsg.js";
 import { MESSAGETYPE } from "../constant.js";
 import { sendVideoMsg } from "./sendVideoMsg.js";
-import { getOutLinkMsg,insertOutLinkChart } from "./sendOutLink.js";
+import { getOutLinkMsg,insertOutLinkChart,updateOutLinkSession } from "./sendOutLink.js";
 import { store } from "../ele-store";
 import sendHeBingMessage from "./sendHeBingMessage.js";
 import { msgRiskInfoToEarlywarningKeyword } from "../sensitiveWordsManager";
@@ -52,6 +52,7 @@ async function sendForwardOneByOne(data) {
           sendVideoMsg(value[i]);
         } else if (value[i].messageType === MESSAGETYPE.OUTLINK) {
           await insertOutLinkChart(value[i]);
+          await updateOutLinkSession(value[i]);
           value[i] = getOutLinkMsg(value[i]);
         }
       }

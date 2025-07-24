@@ -157,7 +157,7 @@
               `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name}： `
             }}
           </div>
-          <div v-if="chatItem.qutamsg !== getI18nPath('disappearMsg')">
+          <div v-if="!chatItem.revoked">
             <img
               ref="imageRef"
               v-if="parsedQutamsg?.localUrl"
@@ -171,7 +171,7 @@
             />
           </div>
           <div v-else>
-            {{ chatItem.qutamsg }}
+            {{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}
           </div>
         </div>
 
@@ -253,7 +253,7 @@
             </el-progress>
           </div>
           <div v-else>
-            {{ chatItem.qutamsg }}
+            {{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}
           </div>
         </div>
 
@@ -287,7 +287,7 @@
             </p>
           </div>
           <div v-else>
-            {{ chatItem.qutamsg }}
+            {{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}
           </div>
         </div>
 
@@ -356,7 +356,7 @@
             <p v-if="!chatItem.revoked">
               {{ getI18nPath("userCard") }}
             </p>
-            <p v-else>{{ chatItem.qutamsg }}</p>
+            <p v-else>{{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}</p>
           </div>
         </div>
 
@@ -379,7 +379,7 @@
             <p v-if="!chatItem.revoked">
               {{ getI18nPath("articleMsg") }}
             </p>
-            <p v-else>{{ chatItem.qutamsg }}</p>
+            <p v-else>{{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}</p>
           </div>
         </div>
 
@@ -404,7 +404,7 @@
             >
               {{ `${getMessageSenders}${getI18nPath("userMsgHistory")}` }}
             </p>
-            <p v-else>{{ chatItem.qutamsg }}</p>
+            <p v-else>{{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}</p>
           </div>
         </div>
         <!-- 外部分享链接 -->

@@ -190,6 +190,7 @@ const handleCloseQuestionDialog = () => {
       :title="getI18nPath('aboutSimi')"
       @close="cancelAddFriend"
       center
+      :append-to-body="true"
     >
       <div class="aboutUsclass">
         <div class="iconPhoto">
@@ -411,4 +412,7 @@ const handleCloseQuestionDialog = () => {
 :deep(.el-dialog__header){
   padding-right: 0 !important;
 }
+</style>
+<style>
+.add-friend-dialog{app-region: no-drag;}
 </style>

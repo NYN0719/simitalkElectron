@@ -118,6 +118,7 @@ const addFriendSend = async () => {
       :model-value="addFriendShow"
       :title="getI18nPath('friendBoxtittle')"
       @close="cancelAddFriend"
+      :append-to-body="true"
     >
       <div class="searInput">
         <el-input
@@ -203,6 +204,7 @@ const addFriendSend = async () => {
 </template>
 <style scoped lang="less">
 .add-friend-dialog {
+  app-region: no-drag;
   .addFriend-search {
     margin-bottom: 16px;
     margin-right: 10px;
@@ -255,4 +257,7 @@ const addFriendSend = async () => {
 .searInput {
   display: flex;
 }
+</style>
+<style>
+.add-friend-dialog{app-region: no-drag;}
 </style>

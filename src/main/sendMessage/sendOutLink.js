@@ -7,6 +7,10 @@ import {
 } from "../SQLite/groupChatSQLiteManager";
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 
+import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
+import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
+import { getI18nMainPath } from "../utils/i18n";
+
 // 插入单人
 async function insertPersonChart(data) {
   const userInfo = store.get(`state.userInfo`);
@@ -62,7 +66,38 @@ async function insertGroupChat(data) {
   }
 
 }
+async function updateOutLinkSession(data) {
+  const timestamp = new Date().getTime();
+  const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
+  const sessionItem = {
+    ...localSession[0],
+    thirdID: data.targetID,
+    thirdType: data.chartType,
+    sessionContent: getI18nMainPath('sendMessage.sendOutLinkMsg.outLink'),
+    sessionTime: timestamp,
+    unreadNum: 0,
+    show: 0,
+  };
+  if (data.chartType === 0) {
+    const friendList = store.get(`fiendList`);
+    const friend =
+      friendList
+        .flatMap((group) => group.data)
+        .find((friend) => friend.userId === data.targetID) || null;
+    sessionItem.sessionPic = friend.userHeadUrl;
+    sessionItem.sessionName = friend.markName || friend.userNick;
+  } else if (data.chartType === 1) {
+    const groupList = store.get(`groupList`);
+    const group =
+      groupList
+        .flatMap((group) => group.data)
+        .find((group) => group.id === data.targetID) || null;
+    sessionItem.sessionPic = group.groupHeadUrl;
+    sessionItem.sessionName = group.groupName;
+  }
 
+  await updateSessionToTableAndNotifyRenderer(sessionItem);
+}
 async function insertOutLinkChart(data) {
   if (data.chartType === 0) {
     await insertPersonChart(data);
@@ -102,5 +137,5 @@ function getOutLinkMsg(data) {
   return socketMsg;
 }
 
-export { insertOutLinkChart, insertGroupChat, getOutLinkMsg };
+export { insertOutLinkChart, insertGroupChat, getOutLinkMsg,updateOutLinkSession };
 
