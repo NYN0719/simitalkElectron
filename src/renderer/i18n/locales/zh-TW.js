@@ -661,6 +661,8 @@ export default{
                 cancel:'取消',
                 openFileFail:'打開文件失敗',
                 cancelUpdate:'取消更新',
+                newVersion: "發現新版本",
+                updateContent:'更新內容',
                 },
                 userInfoCard:{                   //用戶信息卡片
                 remarkLongTips:'備註名不能超過20個字元（中文佔2個字元）',
