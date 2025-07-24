@@ -86,7 +86,8 @@ export default {
         article: "[Article message]",
         forward: "[Merged forward message]",
         newMsg: "[New message]",
-        kickout: "[Kickout member]"
+        kickout: "[Kickout member]",
+        outLink: "【Out forward】",
       },
     },
     renderer: {
