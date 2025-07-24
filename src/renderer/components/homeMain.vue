@@ -924,6 +924,7 @@ watch(
       chatStore.setHasRevokePermission(false);
       getGroupLogFromLocal();
       getGroupInfoWithUserList();
+      sessionGG(newVal);
     }
   },
   {
