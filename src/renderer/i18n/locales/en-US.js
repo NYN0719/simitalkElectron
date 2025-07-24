@@ -705,6 +705,8 @@ export default {
           cancel: "Cancel",
           openFileFail: "Failed to open file",
           cancelUpdate: "Cancel update",
+          newVersion: "Discover a new version",
+          updateContent:'Update content',
         },
         userInfoCard: {
           remarkLongTips:

@@ -2,45 +2,57 @@
   <div class="update-notification">
     <el-dialog
       :model-value="visible"
-      :title="`${getI18nPath('tittle')}${chatStore.versionInfo?.version}${getI18nPath('updateNotes')}`"
-      width="400px"
+      title=" "
+      width="500px"
       :close-on-click-modal="false"
       :close-on-press-escape="false"
       :show-close="!chatStore.versionInfo?.forciblyUpdate"
       :before-close="handleClose"
-      style="border-radius: 10px; width: 470px"
+      style="border-radius: 10px; width: 500px;padding: 20px 30px;"
     >
-      <div>{{ getI18nPath('updateNotes') }}</div>
+      <div class="content_logo">
+        <img src="@/assets/images/checkLogo.png" alt="" />
+      </div>
+      <div class="updatetitle">发现新版本</div>
+      <div class="updatedec">v{{ chatStore.versionInfo?.version }}</div>
+      <div class="updatetitle updateCOntentTtitle" style="text-align: left">更新内容</div>
+      <div class="updateContent">
+        <pre>{{ chatStore.versionInfo?.updateInfo }}</pre>
+      </div>
+      <!-- <div class="logo">
+      <img src="@/assets/images/checkLogo.png" alt="">
+     </div>
       <div class="content">
         <pre>{{ chatStore.versionInfo?.updateInfo }}</pre>
       </div>
-      <!-- <div class="content_footer">
-        <span>私米团队</span>
-        <span>{{ currentDate }}</span>
-      </div> -->
-      <!-- 添加下载进度显示 -->
       <div v-if="status == 'downloading'" class="download-progress">
         <el-progress
           :percentage="downloadProgress"
           :format="format"
         ></el-progress>
         <div class="progress-text">{{ getI18nPath('loadingTips') }}</div>
-      </div>
+      </div> -->
       <template #footer>
         <div class="dialog-footer">
           <el-button
             type="default"
             @click="cancle"
             :disabled="status === 'downloading'"
+            class="btn-default"
             v-if="!chatStore.versionInfo?.forciblyUpdate"
-            >{{ getI18nPath('loadingWait') }}</el-button
+            >{{ getI18nPath("loadingWait") }}</el-button
           >
           <el-button
             type="primary"
             @click="nowUpdate"
+            class="btn-default"
             :disabled="status === 'downloading'"
           >
-            {{ status === "downloaded" ? getI18nPath('nowInstall') : getI18nPath('nowUpdate') }}
+            {{
+              status === "downloaded"
+                ? getI18nPath("nowInstall")
+                : getI18nPath("nowUpdate")
+            }}
           </el-button>
         </div>
       </template>
@@ -90,13 +102,13 @@ onMounted(() => {
     status.value = "downloaded";
     downloadedFilePath.value = data?.filePath;
     console.log("已保存下载文件路径:", downloadedFilePath.value);
-    showMessage("success", getI18nPath('loadingSuccessTips'));
+    showMessage("success", getI18nPath("loadingSuccessTips"));
     downloadProgress.value = 100;
   });
   ipcRenderer.on("update-error", (event, error) => {
-    if (status.value !== 'error') {
+    if (status.value !== "error") {
       status.value = "error";
-      errorMessage.value = error.message || getI18nPath('error');
+      errorMessage.value = error.message || getI18nPath("error");
       showMessage("error", `更新失败: ${errorMessage.value}`);
     }
   });
@@ -114,7 +126,7 @@ onMounted(() => {
       }
     } else {
       console.error("无效的进度对象:", progressObj);
-      showMessage("warning", getI18nPath('nullSchedule'));
+      showMessage("warning", getI18nPath("nullSchedule"));
     }
   });
 });
@@ -147,7 +159,7 @@ const cancle = () => {
   });
   // 清除下载的文件
   ipcRenderer.send("clear-downloaded-file");
-  
+
   // 重置下载状态
   status.value = "";
   downloadProgress.value = 0;
@@ -242,7 +254,7 @@ const handleAction = () => {
 
 ipcRenderer.on("update-not-available", () => {
   status.value = "not-available";
-  showMessage("info", getI18nPath('versionTips'));
+  showMessage("info", getI18nPath("versionTips"));
   setTimeout(() => {
     closeDialog();
   }, 1500);
@@ -265,7 +277,7 @@ ipcRenderer.on("download-progress", (event, progressObj) => {
     }
   } else {
     console.error("无效的进度对象:", progressObj);
-    showMessage("warning", getI18nPath('nullSchedule'));
+    showMessage("warning", getI18nPath("nullSchedule"));
   }
 });
 
@@ -283,7 +295,7 @@ ipcRenderer.on("download-progress", (event, progressObj) => {
 ipcRenderer.on("download-started", () => {
   status.value = "downloading";
   downloadProgress.value = 0;
-  showMessage("info", getI18nPath('startLoading'));
+  showMessage("info", getI18nPath("startLoading"));
 });
 
 // 添加标志位，防止重复提示
@@ -307,7 +319,6 @@ onUnmounted(() => {
   ipcRenderer.removeAllListeners("update-downloaded");
   ipcRenderer.removeAllListeners("download-progress");
   ipcRenderer.removeAllListeners("update-error");
-
 });
 
 ipcRenderer.on("update-available", (event, info) => {
@@ -324,9 +335,9 @@ const handleDialogClick = () => {
 // 添加对话框关闭前的处理函数
 const handleClose = (done) => {
   if (status.value === "downloading" || status.value == "downloaded") {
-    ElMessageBox.confirm(getI18nPath('interruptTips'),getI18nPath('tips'), {
-      confirmButtonText: getI18nPath('confirm'),
-      cancelButtonText: getI18nPath('cancel'),
+    ElMessageBox.confirm(getI18nPath("interruptTips"), getI18nPath("tips"), {
+      confirmButtonText: getI18nPath("confirm"),
+      cancelButtonText: getI18nPath("cancel"),
       type: "warning",
     })
       .then(() => {
@@ -369,7 +380,7 @@ ipcRenderer.on("download-canceled", () => {
     downloadProgress.value = 0;
     updateDownloadedNotified = false;
     // showMessage("info", "取消更新成功");
-    showMessage("success",getI18nPath('cancelUpdate'));
+    showMessage("success", getI18nPath("cancelUpdate"));
     // visible.value = false
     // 发送事件通知父组件可以继续进入应用
     emit("update-later");
@@ -393,9 +404,10 @@ ipcRenderer.on("download-canceled", () => {
   }
 }
 .update-notification {
+  padding: 30px;
   .update-content {
     text-align: center;
-    padding: 20px 0;
+    padding: 30px 0;
   }
 
   .error-message {
@@ -406,7 +418,12 @@ ipcRenderer.on("download-canceled", () => {
 
   .dialog-footer {
     display: flex;
-    justify-content: flex-end;
+    justify-content: center;
+  }
+  .btn-default{
+    width: 40%;
+    height: 40px;
+    border-radius:20px ;
   }
 }
 
@@ -423,5 +440,47 @@ ipcRenderer.on("download-canceled", () => {
 pre {
   white-space: pre-wrap;
   word-break: break-all;
+  line-height: 1.5;
+}
+.content_logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  img {
+    width: 200px;
+    height: 200px;
+  }
+}
+.updatetitle {
+  color: #000;
+  text-align: center;
+  font-family: "PingFang SC";
+  font-size: var(--global-font-size);
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+.updatedec {
+  color: #838993;
+  text-align: center;
+  font-family: "PingFang SC";
+  font-size: calc(var(--global-font-size) );
+  font-weight: 400;
+  margin-top: 4px;
+}
+.updateContent {
+  max-height: 165px;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: #f1f1f1;
+  padding: 10px 20px;
+  font-size: calc(var(--global-font-size) * 0.9);
+  margin-top: 5px;
+  color: #000;
+}
+.updateCOntentTtitle{
+  font-size: calc(var(--global-font-size) * 0.9);
 }
 </style>
