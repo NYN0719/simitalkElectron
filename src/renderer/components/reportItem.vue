@@ -88,7 +88,7 @@ const uploadUrl = ref('');
 onMounted(async() => {
   const ip = await getState('apiIp') || import.meta.env.VITE_API_URL
   baseUrl.value = ip
-  uploadUrl.value = `${baseUrl.value}/v1/user/uploadImageFileBatch`;
+  uploadUrl.value =import.meta.env.VITE_APP_TYPE != 'global'? `${baseUrl.value}/v1/user/uploadImageFileBatch` : `${baseUrl.value}/v1/user/transmitChatFiles`;
 })
 </script>
 <template>
