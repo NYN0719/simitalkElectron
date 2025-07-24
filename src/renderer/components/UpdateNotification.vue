@@ -8,22 +8,18 @@
       :close-on-press-escape="false"
       :show-close="!chatStore.versionInfo?.forciblyUpdate"
       :before-close="handleClose"
-      style="border-radius: 10px; width: 500px;padding: 20px 30px;"
+      style="border-radius: 10px; width: 500px; padding: 20px 30px"
     >
       <div class="content_logo">
         <img src="@/assets/images/checkLogo.png" alt="" />
       </div>
-      <div class="updatetitle">发现新版本</div>
+      <div class="updatetitle">{{ getI18nPath("newVersion") }}</div>
       <div class="updatedec">v{{ chatStore.versionInfo?.version }}</div>
-      <div class="updatetitle updateCOntentTtitle" style="text-align: left">更新内容</div>
-      <div class="updateContent">
-        <pre>{{ chatStore.versionInfo?.updateInfo }}</pre>
+      <div class="updatetitle updateCOntentTtitle" style="text-align: left">
+        {{ getI18nPath("updateContent") }}
       </div>
-      <!-- <div class="logo">
-      <img src="@/assets/images/checkLogo.png" alt="">
-     </div>
-      <div class="content">
-        <pre>{{ chatStore.versionInfo?.updateInfo }}</pre>
+      <div class="updateContent">
+        <div class="formatted-content" v-html="formattedUpdateInfo"></div>
       </div>
       <div v-if="status == 'downloading'" class="download-progress">
         <el-progress
@@ -31,7 +27,7 @@
           :format="format"
         ></el-progress>
         <div class="progress-text">{{ getI18nPath('loadingTips') }}</div>
-      </div> -->
+      </div> 
       <template #footer>
         <div class="dialog-footer">
           <el-button
@@ -66,6 +62,22 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import { useChatStore } from "@/store/pinia";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+
+// 格式化更新信息，每行行首添加加粗加大的 · 符号
+const formattedUpdateInfo = computed(() => {
+  const updateInfo = chatStore.versionInfo?.updateInfo;
+  if (!updateInfo) return "";
+
+  return updateInfo
+    .split("\n")
+    .map((line) =>
+      line.trim()
+        ? `<span style="font-weight: bold; font-size: 1.2em; vertical-align: middle; display: inline-block; line-height: 1;">·</span> ${line}`
+        : line
+    )
+    .join("\n");
+});
+
 // 添加防抖函数
 const debounce = (fn, delay) => {
   let timer = null;
@@ -420,16 +432,15 @@ ipcRenderer.on("download-canceled", () => {
     display: flex;
     justify-content: center;
   }
-  .btn-default{
+  .btn-default {
     width: 40%;
     height: 40px;
-    border-radius:20px ;
+    border-radius: 20px;
   }
 }
 
 .download-progress {
   margin-top: 20px;
-
   .progress-text {
     margin-top: 8px;
     text-align: center;
@@ -466,7 +477,7 @@ pre {
   color: #838993;
   text-align: center;
   font-family: "PingFang SC";
-  font-size: calc(var(--global-font-size) );
+  font-size: calc(var(--global-font-size));
   font-weight: 400;
   margin-top: 4px;
 }
@@ -479,8 +490,18 @@ pre {
   font-size: calc(var(--global-font-size) * 0.9);
   margin-top: 5px;
   color: #000;
+
+  .formatted-content {
+    white-space: pre-wrap;
+    word-break: break-all;
+    line-height: 1.5;
+    margin: 0;
+  }
 }
-.updateCOntentTtitle{
+.updateCOntentTtitle {
   font-size: calc(var(--global-font-size) * 0.9);
+}
+:deep(.el-progress__text){
+  text-align: center !important;
 }
 </style>

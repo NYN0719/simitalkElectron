@@ -692,7 +692,7 @@ export default {
           openFileFail: "打开文件失败",
           cancelUpdate: "取消更新",
           newVersion: "发现新版本",
-          updateContent:'更新',
+          updateContent:'更新内容',
         },
         userInfoCard: {
           //用户信息卡片
