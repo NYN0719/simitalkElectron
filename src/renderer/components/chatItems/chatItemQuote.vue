@@ -343,10 +343,10 @@
               {{
                   nowSession.thirdType == 0
                     ? parsedData.quoteData?.user.name || chatItem.nickName
-                    : chatItem.quotedMsgInfo?.userNick
+                    : chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name
                 }}: {{ parsedData.quoteData.text }}
               </pre>
-              <p v-else>{{ chatItem.qutamsg }}</p>
+              <p v-else>{{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}</p>
             </div>
           </el-tooltip>
         </div>
