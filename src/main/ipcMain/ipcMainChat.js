@@ -77,7 +77,8 @@ ipcMain.handle("getChat", getChat);
 ipcMain.handle("getGroupChat", getGroupChat);
 
 ipcMain.handle("getSingleChatById", async (event, data) => {
-  const chatManager = new ChatManager(data.thiryType, data.thirdID);
+  console.log("getSingleChatById", data);
+  const chatManager = new ChatManager(data.thirdType, data.thirdID);
   const msg = await chatManager.getChatDataByClientMsgID(data.msgId);
   if(msg && msg.clientMsgID){
     if(data.thirdType==1){
@@ -86,6 +87,16 @@ ipcMain.handle("getSingleChatById", async (event, data) => {
         const user = userInfo[0];
         msg.userNick = user.userNick;
         msg.markName = user.userMarkName;
+      }
+    }else{
+      const friendList = store.get(`fiendList`);
+      const friend =
+        friendList
+          .flatMap((group) => group.data)
+          .find((friend) => friend.userId === data.thirdID) || null;
+      if (friend) {
+        msg.userNick = friend.userNick;
+        msg.markName = friend.markName;
       }
     }
   }
