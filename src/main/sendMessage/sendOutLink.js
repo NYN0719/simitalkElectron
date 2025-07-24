@@ -1,185 +1,11 @@
 import { store } from "../ele-store";
-import { sendMsg } from "../socket/index.js";
 import {
-  createChatTable,
   insertChatToTable,
-  insertOrReplaceChatToTable,
 } from "../SQLite/chatSQLiteManager";
 import {
-  createGroupChatTable,
   insertGroupChatToTable,
 } from "../SQLite/groupChatSQLiteManager";
-import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
-import { pushDataChat,updateDataChat } from '../ipcMain/ipcMainChat'
-import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
-import { getI18nMainPath } from "../utils/i18n";
-async function sendOutLinkMsg(data) {
-  const userInfo = store.get(`state.userInfo`);
-  if (data.chartType === 0) {
-    // 如果不存在就创建
-    await createChatTable(data.targetID);
-    const timestamp = new Date().getTime();
-    const msgData = {
-      clientMsgID: data.msgID,
-      serverMsgID: "",
-      senderID: userInfo.id,
-      msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
-      msgType: data.messageType,
-      msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
-      msgTime: timestamp,
-      //文本消息内容
-      msgContent: data.msgContent,
-    };
-
-    //插入好友消息
-    try {
-      await insertOrReplaceChatToTable(
-        data.targetID,
-        msgData
-      );
-      if (data.isReStart) {
-        updateDataChat({...msgData, msgState: 1,thirdID: data.targetID, isSelf: true})
-      } else {
-        pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
-      }
-
-    } catch (error) {
-      console.error('sendOutLinkMsg error', error)
-    }
-    const socketMsg = {
-      objectType: 1,
-      chartType: data.chartType, //聊天类型：1-群聊   0 单聊    2 转发消息
-      messageType: 70,
-      userBody: {
-        userId: userInfo.id,
-        userCode: userInfo.countryCode,
-        userHeadUrl: userInfo.userHeadUrl,
-        userSex: userInfo.userSex,
-        userNick: userInfo.userNick,
-        userSign: userInfo.userSign,
-        userPk: userInfo.userPk,
-      },
-      friendUserId: data.targetID,
-      messageBody: {
-        cryptoVersion: 1,
-        clientMessageId: data.msgID,
-        messageContent: data.msgContent
-      },
-    };
-    sendMsg(socketMsg);
-    const friendList = store.get(`fiendList`);
-    const friend =
-      friendList
-        .flatMap((group) => group.data)
-        .find((friend) => friend.userId === data.targetID) || null;
-    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
-    const sessionItem = {
-      thirdID: data.targetID,
-      thirdType: data.chartType,
-      sessionPic: friend.userHeadUrl,
-      sessionName: friend.markName || friend.userNick,
-      isTop: localSession[0].isTop,
-      sessionContent:getI18nMainPath('sendMessage.sendOutLinkMsg.outLink'),
-      sessionTime: timestamp,
-      unreadNum: 0,
-      show: 0,
-      disturbSetting: localSession[0].disturbSetting,
-    };
-    // 更新会话列表
-   await updateSessionToTableAndNotifyRenderer(sessionItem);
-  } else if (data.chartType === 1) {
-    await createGroupChatTable(data.targetID);
-    const timestamp = new Date().getTime();
-    const msgData = {
-      clientMsgID: data.msgID,
-      serverMsgID: "",
-      senderID: userInfo.id,
-      msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
-      msgType: data.messageType,
-      msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
-      msgTime: timestamp,
-      //文本消息内容
-      msgContent: data.messageContent,
-    };
-
-    try {
-      await insertGroupChatToTable(
-        data.targetID,
-        msgData
-      );
-      pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
-    } catch (error) {
-      console.error('sendOutLinkMsg insertGroupChatToTable error', error)
-    }
-
-    const socketMsg = {
-      sendUserId: userInfo.id,
-      objectType: 1,
-      chartType: data.chartType, //聊天类型：1-群聊   0 单聊    2 转发消息
-      messageType: 70,
-      groupId: data.targetID,
-      messageBody: {
-        cryptoVersion: 1,
-        clientMessageId: data.msgID,
-        messageContent: data.msgContent
-      },
-    };
-  
-    sendMsg(socketMsg);
-    const groupList = store.get(`groupList`);
-    const group =
-      groupList
-        .flatMap((group) => group.data)
-        .find((group) => group.id === data.targetID) || null;
-    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
-    const sessionItem = {
-      thirdID: data.targetID,
-      thirdType: data.chartType,
-      sessionPic: group.groupHeadUrl,
-      sessionName: group.groupName,
-      isTop: localSession[0].isTop,
-      sessionContent:getI18nMainPath('sendMessage.sendOutLinkMsg.outLink'),
-      sessionTime: timestamp,
-      unreadNum: 0,
-      show: 0,
-      disturbSetting: localSession[0].disturbSetting,
-    };
-   await updateSessionToTableAndNotifyRenderer(sessionItem);
-  }
-}
-
-async function updateChartSession(data) {
-  const timestamp = new Date().getTime();
-  const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
-  const sessionItem = {
-    ...localSession[0],
-    thirdID: data.targetID,
-    thirdType: data.chartType,
-    sessionContent: data.msgContent,
-    sessionTime: timestamp,
-    unreadNum: 0,
-    show: 0,
-  };
-  if (data.chartType === 0) {
-    const friendList = store.get(`fiendList`);
-    const friend =
-      friendList
-        .flatMap((group) => group.data)
-        .find((friend) => friend.userId === data.targetID) || null;
-    sessionItem.sessionPic = friend.userHeadUrl;
-    sessionItem.sessionName = friend.markName || friend.userNick;
-  } else if (data.chartType === 1) {
-    const groupList = store.get(`groupList`);
-    const group =
-      groupList
-        .flatMap((group) => group.data)
-        .find((group) => group.id === data.targetID) || null;
-    sessionItem.sessionPic = group.groupHeadUrl;
-    sessionItem.sessionName = group.groupName;
-  }
-
-  await updateSessionToTableAndNotifyRenderer(sessionItem);
-}
+import { pushDataChat } from '../ipcMain/ipcMainChat'
 
 // 插入单人
 async function insertPersonChart(data) {
@@ -191,7 +17,7 @@ async function insertPersonChart(data) {
     senderID: userInfo.id,
     msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
     msgType: data.messageType,
-    msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
+    msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
     msgTime: timestamp,
     //文本消息内容
     msgContent: data.msgContent
@@ -206,9 +32,6 @@ async function insertPersonChart(data) {
   } catch (error) {
     console.error('insertPersonChart insertChatToTable error', error)
   }
-
-
-
 }
 
 // 插入群聊
@@ -221,7 +44,7 @@ async function insertGroupChat(data) {
     senderID: userInfo.id,
     msgBelong: 0, //谁发送的   0 自己  1 朋友  2 提醒消息
     msgType: data.messageType,
-    msgState: 1, //消息状态  0原生  1  发送中  2 成功  3 失败
+    msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
     msgTime: timestamp,
     //文本消息内容
     msgContent: data.msgContent,
@@ -279,5 +102,5 @@ function getOutLinkMsg(data) {
   return socketMsg;
 }
 
-export { insertOutLinkChart, updateChartSession, insertGroupChat,sendOutLinkMsg,getOutLinkMsg };
+export { insertOutLinkChart, insertGroupChat, getOutLinkMsg };
 
