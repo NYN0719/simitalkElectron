@@ -120,7 +120,7 @@ export async function modifyChatItem(item, nowSession,userInfo,friendList) {
     item.avatar = userInfo.userHeadUrl;
     item.nickName = userInfo.userName;
   }
-  if (item.msgType !== 0 && item.msgType !== 9) {
+  if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 29) {
     try {
       const parsedContent = JSON.parse(item.msgContent);
       if (item.msgType === 5 || item.msgType === 13) {
@@ -333,7 +333,7 @@ async function modifyGroupItem(item, nowSession,userInfo,friendList) {
     item.nickName = item.userNick ? item.userNick : "";
     item.markName = item.markName ? item.markName : "";
   }
-  if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 15) {
+  if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 15 && item.msgType !== 29) {
     try {
       const parsedContent = JSON.parse(item.msgContent);
       if (item.msgType === 5 || item.msgType === 13) {
