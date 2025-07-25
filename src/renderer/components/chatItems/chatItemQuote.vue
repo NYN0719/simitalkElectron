@@ -347,7 +347,7 @@
             {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
           </div>
           <div v-else class="quoteUserName">
-            {{ `${chatItem.quotedMsgInfo?.userNick}： ` }}
+            {{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}： ` }}
           </div>
           <div>
             <p v-if="!chatItem.revoked">
