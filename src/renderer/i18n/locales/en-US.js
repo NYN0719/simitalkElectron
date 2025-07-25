@@ -87,7 +87,7 @@ export default {
         forward: "[Merged forward message]",
         newMsg: "[New message]",
         kickout: "[Kickout member]",
-        outLink: "【Out forward】",
+        outLink: "[Out forward]",
       },
     },
     renderer: {
@@ -164,7 +164,7 @@ export default {
             noSupportMsgType: "This message type is not supported",
             groupChat: "Group chat",
             and: "and",
-            outLink: "【Out forward】",
+            outLink: "[Out forward]",
           },
           chatItemImage: {
             //Image message
@@ -232,7 +232,7 @@ export default {
             invalidLink: "Invalid link",
             voice: "[Voice]",
             noSupportMsgType  : "[This message type is not supported]",
-            outLink: "【Out forward】",
+            outLink: "[Out forward]",
           },
           videoHebingMsg: {
             noVideoTips: "Video file does not exist, please re-download",

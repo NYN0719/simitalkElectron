@@ -9,6 +9,7 @@ import {MESSAGETYPE} from "../constant";
 import { debounce } from '../utils/index'
 import {getLastItemChatFromTable} from "../SQLite/chatSQLiteManager";
 // @/common/utils/init
+import { useAsyncData } from "../http/index";
 
 /**
  * 设置会话信息。
@@ -86,7 +87,13 @@ async function setSession(item, length,forceAdd) {
     }
     // 如果不存在会话对象，插入新会话信息到表中
     if (newItem.chartType === 1) {
-      const groupInfo = await getGroupInfo(newItem.groupId)
+      // const groupInfo = await getGroupInfo(newItem.groupId)
+      const groupInfoObj = await useAsyncData("simpleGroupInfo", {
+        userId:userId,
+        groupId: newItem.groupId,
+      })
+      const groupInfo = groupInfoObj.content.groupInfo
+      // console.log('查询groupInfo',newItem.groupId,groupInfo)
       if (groupInfo) {
         sessionPic = groupInfo.groupHeadUrl
         sessionName = groupInfo.groupName
