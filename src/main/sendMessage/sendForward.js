@@ -133,7 +133,7 @@ async function sendMergedForward(data) {
       } else if (item.msgType === MESSAGETYPE.VIDEO) {
         const fileSuffix = item.fileSuffix
         let videoName = item.fileName
-        if(!fileSuffix.includes(fileSuffix)){
+        if(!videoName.includes(fileSuffix)){
           videoName = videoName+'.'+fileSuffix
         }
         const videoMsg = {
