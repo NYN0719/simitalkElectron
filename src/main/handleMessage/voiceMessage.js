@@ -46,7 +46,7 @@ async function handleVoiceMessage(msgItem, isHistory) {
 			} catch (error) {
 				console.error(`handleVoiceMessage insertChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
 			}
-			callback()
+			
 	
 		} else if (msgItem.chartType === 1) {
 			//chartType=1 群聊
@@ -84,7 +84,7 @@ async function handleVoiceMessage(msgItem, isHistory) {
 			} catch (error) {
 				console.error(`handleVoiceMessage insertGroupChatToTable error clientMsgID:${msgData.clientMsgID} `, error)
 			}
-			callback()
+			
 		}
 	
 
