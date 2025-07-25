@@ -9,6 +9,7 @@ import {
 import eventBus from "@/common/utils/eventBus";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
 import { getState } from "@/store";
+import { getUserState } from "@/store/userStore";
 import useI18nPath from "@/hook/useI18n";
 import { MESSAGE_TYPE, MESSAGE_TRANSLATE_STATUS } from "@/constants";
 const { getI18nPath } = useI18nPath("message.renderer.store.pinia");
@@ -94,7 +95,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   }
 
   async function setSessionList(list) {
-    const sessionListMap = (await getState("sessionListMap")) || {};
+    const sessionListMap = (await getUserState("sessionListMap")) || {};
     list.forEach((ele) => {
       ele.disturbSetting = Number(ele.disturbSetting || 0);
       ele.isTop = Number(ele.isTop || 0);

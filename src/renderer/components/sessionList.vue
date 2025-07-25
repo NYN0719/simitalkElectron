@@ -2,6 +2,7 @@
 import { formatTimestamp } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
 import { getState, setState, getUserInfo } from "@/store";
+import { setUserState, getUserState } from "@/store/userStore";
 import { useAsyncData } from "@/api";
 import { changeSessionTable } from "@/common/utils/ipcRendererEvents";
 import playvoice from "@/components/playvoice.vue";
@@ -93,7 +94,7 @@ const lastSelectedTime = ref(0);
 // 设置会话列表用户最后读取时间
 const setSssionListUserReadTimeAndTranslateAuto = async (items) => {
   const now = Date.now();
-  const sessionListMap = await getState('sessionListMap') ?? {}
+  const sessionListMap = await getUserState('sessionListMap') ?? {}
     delete items.draft;
   if(sessionListMap[items.thirdID]){
     sessionListMap[items.thirdID] = {
@@ -107,7 +108,7 @@ const setSssionListUserReadTimeAndTranslateAuto = async (items) => {
     // 默认关闭自动翻译，群组调用接口，会更新自动翻译开关
     sessionListMap[items.thirdID].autoTranslate = false
   }
-   setState(sessionListMap,"sessionListMap")
+   setUserState("sessionListMap",sessionListMap)
 }
 const currentUnreadNum = ref(0)
 const selectSession = async (items,type) => {

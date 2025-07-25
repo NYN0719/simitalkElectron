@@ -3,6 +3,7 @@ import { insertOrReplaceGroupChatToTable } from '../SQLite/groupChatSQLiteManage
 import { aesDecrypt } from '../utils'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
+import { userStore } from '../ipcMain/ipcMainUserStore'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import { MESSAGE_TRANSLATE_STATUS } from '../constant'
@@ -39,7 +40,7 @@ async function handleTextMessage(msgItem, isHistory) {
       }
     //  只翻译好友消息
      if(msgData.msgBelong === 1){
-      const listMap = await getState('','sessionListMap') ?? {}
+      const listMap = await userStore.getState('','sessionListMap') ?? {}
       const autoTranslate = listMap[msgItem.clientTableId]?.autoTranslate ?? false
       if(autoTranslate){
         MessageTranslateManager.addTranslateTask({
@@ -63,7 +64,7 @@ async function handleTextMessage(msgItem, isHistory) {
       if(translationLanguage&&contentLanguage&&contentLanguage.toLowerCase() === translationLanguage.toLowerCase()) {
         isSameLanguage = true
       }
-      const listMap = await getState('','sessionListMap') ?? {}
+      const listMap = await userStore.getState('','sessionListMap') ?? {}
       const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? false
       const messageTranslateContent = msgItem.messageBody.messageTranslateContent
       if(autoTranslate&&messageTranslateStatus != 1&&!isSameLanguage&&messageTranslateContent){

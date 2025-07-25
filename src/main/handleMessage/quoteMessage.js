@@ -4,6 +4,7 @@ import { aesDecrypt } from '../utils'
 import { handleReadCallback } from '../socket/readCallback'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
+import { userStore } from '../ipcMain/ipcMainUserStore'
 import {pushDataChat} from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import { MESSAGE_TRANSLATE_STATUS } from '../constant'
@@ -39,7 +40,7 @@ async function handleQuoteMessage(msgItem,isHistory) {
         pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData,fromServer:true })
       }
       if(msgData.msgBelong === 1){
-        const listMap = await getState('','sessionListMap') ?? {}
+        const listMap = await userStore.getState('','sessionListMap') ?? {}
         const autoTranslate = listMap[msgItem.clientTableId]?.autoTranslate ?? false
         if(autoTranslate){
           MessageTranslateManager.addTranslateTask({
@@ -58,7 +59,7 @@ async function handleQuoteMessage(msgItem,isHistory) {
     //chartType=1 群聊
     msgData.callIdList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     if(msgData.msgBelong === 1){
-      const listMap = await getState('','sessionListMap') ?? {}
+      const listMap = await userStore.getState('','sessionListMap') ?? {}
       const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? false
       const messageTranslateStatus = msgItem.messageBody.messageTranslateStatus
       const {contentLanguage,translationLanguage} = msgItem.messageBody

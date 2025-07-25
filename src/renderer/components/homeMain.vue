@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted, nextTick } from "vue";
 import { useAsyncData, UseAsyncDataController } from "@/api";
 import { getUserInfo, getState, setState } from "@/store";
+import { setUserState, getUserState } from "@/store/userStore";
 import { Search } from "@element-plus/icons-vue";
 import searchComponent from "@/components/searchComponent.vue";
 import sessionList from "@/components/sessionList.vue";
@@ -161,10 +162,10 @@ const sessionGG = async (nowSession) => {
             .request("getGroupNotice", reData)
             .then(async (getGroupNotice) => {
               groupLog.value = getGroupNotice.content?.data;
-              const sessionListMap = (await getState("sessionListMap")) || {};
+              const sessionListMap = (await getUserState("sessionListMap")) || {};
               sessionListMap[nowSession.thirdID].groupLog =
                 getGroupNotice.content?.data;
-              setState(sessionListMap, "sessionListMap");
+              setUserState("sessionListMap",sessionListMap);
             })
             .catch((error) => {
               if (error.code !== "ERR_CANCELED") {
@@ -867,7 +868,7 @@ const noChatBg = computed(() =>
     : new URL("../assets/images/logo2.png", import.meta.url).href
 );
 const getGroupLogFromLocal = async () => {
-  const sessionListMap = (await getState("sessionListMap")) || {};
+  const sessionListMap = (await getUserState("sessionListMap")) || {};
   const session = sessionListMap[nowSession.value.thirdID];
   if (session) {
     groupLog.value = session.groupLog;

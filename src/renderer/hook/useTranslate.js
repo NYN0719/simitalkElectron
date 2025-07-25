@@ -1,7 +1,8 @@
 //翻译消息文本
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
-import { setState, getState, setStateSync } from "@/store";
+import { setState } from "@/store";
+import { setUserStateSync, getUserState } from "@/store/userStore";
 import useI18nPath from "@/hook/useI18n";
 import { MESSAGE_TYPE, MESSAGE_TRANSLATE_STATUS } from "@/constants";
 import eventBus from "@/common/utils/eventBus.js";
@@ -125,15 +126,15 @@ const useTranslate = () => {
 
   // 设置会话自动翻译开关
   const setSessionAutoTranslate = async (thirdID, value) => {
-    const sessionListMap = (await getState("sessionListMap")) ?? {};
+    const sessionListMap = (await getUserState("sessionListMap")) ?? {};
     if (sessionListMap[thirdID]) {
       sessionListMap[thirdID].autoTranslate = value;
-      await setStateSync(sessionListMap, "sessionListMap");
+      await setUserStateSync("sessionListMap",sessionListMap);
     }
   };
   // 获取会话自动翻译开关
   const getSessionAutoTranslate = async (thirdID, thirdType) => {
-    const sessionListMap = (await getState("sessionListMap")) ?? {};
+    const sessionListMap = (await getUserState("sessionListMap")) ?? {};
     // 群聊默认开启自动翻译
     const autoTranslate =
       (sessionListMap[thirdID]?.autoTranslate ?? thirdType === 1)
