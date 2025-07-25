@@ -281,6 +281,7 @@ async function identifyMessageType(item, isHistory) {
       break
     case MESSAGETYPE.VOICE:
       await handleVoiceMessage(item, isHistory)
+      callback(item,isHistory);
       break
     case MESSAGETYPE.RED_PACKET:
       callback(item, isHistory)
@@ -409,7 +410,7 @@ async function getAllUnreadMessages(message){
           return new Promise(resolve => {
             sendMsg({
               objectType: 3,
-              chartType: 0,
+              chartType: 1,
               messageId: item,
             })
             resolve();
