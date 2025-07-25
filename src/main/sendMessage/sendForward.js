@@ -13,7 +13,7 @@ import { insertFileChat } from "./sendFileMsg.js";
 import { fileMsgToSocketMsg } from "./uitls/msgToSocketMsg.js";
 import { MESSAGETYPE } from "../constant.js";
 import { sendVideoMsg } from "./sendVideoMsg.js";
-import { getOutLinkMsg,insertOutLinkChart } from "./sendOutLink.js";
+import { getOutLinkMsg,insertOutLinkChart,updateOutLinkSession } from "./sendOutLink.js";
 import { store } from "../ele-store";
 import sendHeBingMessage from "./sendHeBingMessage.js";
 import { msgRiskInfoToEarlywarningKeyword } from "../sensitiveWordsManager";
@@ -52,6 +52,7 @@ async function sendForwardOneByOne(data) {
           sendVideoMsg(value[i]);
         } else if (value[i].messageType === MESSAGETYPE.OUTLINK) {
           await insertOutLinkChart(value[i]);
+          await updateOutLinkSession(value[i]);
           value[i] = getOutLinkMsg(value[i]);
         }
       }
@@ -130,6 +131,11 @@ async function sendMergedForward(data) {
         };
         Object.assign(target, imageMsg);
       } else if (item.msgType === MESSAGETYPE.VIDEO) {
+        const fileSuffix = item.fileSuffix
+        let videoName = item.fileName
+        if(!fileSuffix.includes(fileSuffix)){
+          videoName = videoName+'.'+fileSuffix
+        }
         const videoMsg = {
           ...item,
           video: item.fileURL,
@@ -137,7 +143,7 @@ async function sendMergedForward(data) {
           fileSize: item.fileSize,
           videoImageHeight: 1920,
           videoImageWidth: 1080,
-          videoName: item.fileName,
+          videoName: videoName,
           isState: item.msgState,
         };
         Object.assign(target, videoMsg);

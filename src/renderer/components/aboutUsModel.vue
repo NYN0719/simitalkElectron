@@ -115,7 +115,8 @@ const openLog = () => {
 const checkUpdates = ()=>{
   useAsyncData('upgradeVersion',{
     type:'pc',
-    appVersion:version.value 
+    appVersion:version.value,
+    language:locale.value == 'en_US' ? 'en' : locale.value == 'zh_CN' ? 'zh' : 'tw'
   }).then(res=>{
     if(res.resultCode ==200){
       if(!res.content.upgrade){

@@ -336,6 +336,8 @@ async function getSessionContent(item, session) {
       return getI18nMainPath('utils.article')
     case MESSAGETYPE.FORWARD:
       return getI18nMainPath('utils.forward')
+    case MESSAGETYPE.OUTLINK:
+      return getI18nMainPath('utils.outLink')
     default:
       return getI18nMainPath('utils.newMsg')
   }

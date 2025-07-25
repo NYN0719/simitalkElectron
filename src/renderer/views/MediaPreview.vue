@@ -525,7 +525,12 @@ onBeforeUnmount(() => {
 const initMedia = async (query) => {
   await initUrl(query);
   if (mediaType.value === "video") {
-    initVideoPlayer();
+    readyShow.value = false;
+    await nextTick();
+    readyShow.value = true;
+    nextTick(() => {
+      initVideoPlayer();
+    });
   }
 };
 const isShowExpand = ref(false);

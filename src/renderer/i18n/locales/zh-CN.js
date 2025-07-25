@@ -86,7 +86,8 @@ export default {
         article: "[文章消息]",
         forward: "[合并转发消息]",
         newMsg: "[新消息]",
-        kickout: "[踢出成员]"
+        kickout: "[踢出成员]",
+        outLink: "【外部转发】",
       },
     },
     renderer: {
@@ -690,6 +691,8 @@ export default {
           cancel: "取消",
           openFileFail: "打开文件失败",
           cancelUpdate: "取消更新",
+          newVersion: "发现新版本",
+          updateContent:'更新内容',
         },
         userInfoCard: {
           //用户信息卡片

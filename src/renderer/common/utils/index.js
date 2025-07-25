@@ -462,6 +462,8 @@ export function getChatItemContent(chatItem){
       return $t('message.main.utils.article')
     case MESSAGE_TYPE.FORWARD:
       return $t('message.main.utils.forward')
+    case MESSAGE_TYPE.OUTLINK:
+      return $t('message.main.utils.outLink')
     default:
       return $t('message.main.utils.newMsg')
   }
