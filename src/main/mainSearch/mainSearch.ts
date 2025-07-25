@@ -160,6 +160,8 @@ export async function searchChatHistory(searchText: string,windowSource='') {
 
     for(const friend of friendList) {
         let sql = '';
+        let tableIsExist = await checkTableIsExist(`friend_msg_${friend.userId}`);
+        if(!tableIsExist) continue;
         if(friend.markName.indexOf(searchText) > -1 || friend.userNick.indexOf(searchText) > -1) {
             sql = `SELECT * FROM friend_msg_${friend.userId} WHERE senderID = ${friend.userId} OR LOWER(msgContent) LIKE '%${searchText.toLowerCase()}%';`
         }else{
@@ -188,6 +190,8 @@ export async function searchChatHistory(searchText: string,windowSource='') {
     }
 
     for(const group of groupList) {
+        let tableIsExist = await checkTableIsExist(`groupChatTable_${group.id}`);
+        if(!tableIsExist) continue;
         const sql = getGroupSearchSql(group.id,friendIds,searchText);
         let sqlResult = await asyncSql(db, sql,'all');
         sqlResult = sqlResult.filter(item=>filterMsgType(item,searchText));
@@ -362,4 +366,11 @@ function filterMsgType(chatItem,searchText){
         return false
     }
     return false;
+}
+
+async function checkTableIsExist(tableName){
+    const db = getDatabaseConnection();
+    const sql = `SELECT * FROM sqlite_master WHERE type='table' AND name='${tableName}';`;
+    const result = await asyncSql(db, sql,'all');
+    return result.length > 0;
 }
