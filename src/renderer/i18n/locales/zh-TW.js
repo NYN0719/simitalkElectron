@@ -34,7 +34,7 @@ export default {
           video: "[視頻文件]",
         },
         sendOutLinkMsg: {
-          outLink: "【外部转发】",
+          outLink: "[外部转发]",
         },
       },
       workers: {
@@ -87,7 +87,7 @@ export default {
         forward: "[合併轉發消息]",
         newMsg: "[新消息]",
         kickout: "[踢出成員]",
-        outLink: "【外部转发】",
+        outLink: "[外部转发]",
       },
     },
     renderer: {
@@ -162,7 +162,7 @@ export default {
             noSupportMsgType: "暫不支持該消息類型",
             groupChat: "群組聊天",
             and: "與",
-            outLink: "【外部转发】",
+            outLink: "[外部转发]",
           },
           chatItemImage: {
             //圖片消息
@@ -230,7 +230,7 @@ export default {
             invalidLink: "無效的連結",
             voice: "[語音]",
             noSupportMsgType: "[暫不支持該消息類型]",
-            outLink: "【外部转发】",
+            outLink: "[外部转发]",
           },
           videoHebingMsg: {
             noVideoTips: "視頻文件不存在,請重新下載",
@@ -436,7 +436,7 @@ export default {
           allUser: "所有人",
           messageTooLong: "消息過長，請重新輸入！",
           notActive: "未注册",
-          outLink: "【外部转发】",
+          outLink: "[外部转发]",
           sendTips: "您可通過點擊此處更換消息發送方式",
           enterSend: "按 Enter 發送",
           ctrlEnterSend: "按 Ctrl + Enter 發送",

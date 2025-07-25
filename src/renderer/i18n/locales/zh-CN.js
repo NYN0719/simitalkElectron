@@ -34,7 +34,7 @@ export default {
           video: "[视频文件]",
         },
         sendOutLinkMsg:{
-          outLink:'【外部转发】',
+          outLink:'[外部转发]',
         },
       },
       workers: {
@@ -87,7 +87,7 @@ export default {
         forward: "[合并转发消息]",
         newMsg: "[新消息]",
         kickout: "[踢出成员]",
-        outLink: "【外部转发】",
+        outLink: "[外部转发]",
       },
     },
     renderer: {
@@ -162,7 +162,7 @@ export default {
             noSupportMsgType: "暂不支持该消息类型",
             groupChat: "群聊",
             and: "与",
-            outLink: "【外部转发】",
+            outLink: "[外部转发]",
           },
           chatItemImage: {
             //图片消息
@@ -181,7 +181,7 @@ export default {
             groupChat: "群聊",
             and: "与",
             noSupportMsgType: "暂不支持该消息类型",
-            outLink: "【外部转发】",
+            outLink: "[外部转发]",
           },
           chatItemText: {
             //文本消息
@@ -231,7 +231,7 @@ export default {
             invalidLink: "无效的链接",
             voice: "[语音]",
             noSupportMsgType: "[暂不支持该消息类型]",
-            outLink: "【外部转发】",
+            outLink: "[外部转发]",
           },
           videoHebingMsg: {
             noVideoTips: "视频文件不存在,请重新下载",
