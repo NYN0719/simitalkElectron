@@ -80,18 +80,15 @@
           @click="handleQuoteFileClick(chatItem.quotedMsgInfo)"
         >
           <p class="quoteUserName">
-            <span v-if="!chatItem.revoked">
-              {{
-                chatItem.quotedMsgInfo?.userNick ||
-                parsedData.quoteData?.user.name
-              }}:</span
-            >
-            <span v-if="chatItem.qutamsg == getI18nPath('disappearMsg')">{{
-              chatItem.qutamsg
-            }}</span>
+            <span>
+              {{ chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}}:
+            </span>
+            <span v-if="chatItem.revoked">
+              {{chatItem.qutamsg}}
+            </span>
             <span v-else>
-              {{ formatString(parsedData.quoteData?.File.fileName) }}</span
-            >
+              {{ formatString(parsedData.quoteData?.File.fileName) }}
+            </span>
           </p>
           <img
             v-if="
@@ -356,7 +353,7 @@
             <p v-if="!chatItem.revoked">
               {{ getI18nPath("userCard") }}
             </p>
-            <p v-else>{{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}</p>
+            <p v-else>{{ `${chatItem.qutamsg}` }}</p>
           </div>
         </div>
 
@@ -379,7 +376,7 @@
             <p v-if="!chatItem.revoked">
               {{ getI18nPath("articleMsg") }}
             </p>
-            <p v-else>{{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}</p>
+            <p v-else>{{ `${chatItem.qutamsg}` }}</p>
           </div>
         </div>
 
