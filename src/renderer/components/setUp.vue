@@ -111,6 +111,7 @@ const handleTranslateLanguageChange = () => {
       :model-value="setUpModelShow"
       :title="getI18nPath('set')"
       @close="cancleSetUp"
+      class="add-friend-dialog"
       :append-to-body="true"
     >
       <div class="content">
