@@ -227,7 +227,7 @@ const handleCloseQuestionDialog = () => {
         </div>
       </div>
     </el-dialog>
-    <el-dialog v-model="dialogTableVisible" :title="getI18nPath('versionInfo')" width="470">
+    <el-dialog v-model="dialogTableVisible" :title="getI18nPath('versionInfo')" width="470" :append-to-body="true" center @close="dialogTableVisible = false">
       <div class="userSystemClass">
         <div class="userSystemClass-title">{{ getI18nPath('deviceType') }}:</div>
         <div class="userSystemClass-msg">{{ systemInfo.osName }}</div>
@@ -278,7 +278,7 @@ const handleCloseQuestionDialog = () => {
       </div>
     </el-dialog>
     <!-- 问题反馈 -->
-    <el-dialog v-model="dialogQuestionVisible" :title="getI18nPath('questionFeedback')" width="470" center @close="handleCloseQuestionDialog">
+    <el-dialog v-model="dialogQuestionVisible" :title="getI18nPath('questionFeedback')" width="470" center @close="handleCloseQuestionDialog" :append-to-body="true"  >
       <div>
         <div class="question-title">{{ getI18nPath('questionDescription') }}:</div>
         <el-input
