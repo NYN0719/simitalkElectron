@@ -154,8 +154,7 @@ function useAsyncData(type, args,controller) {
         if(e.code === 'ERR_CANCELED'){
           return reject(e)
         }
-        console.error("useAsyncData error API:",fetchObj[type]);
-        console.error(e);
+        console.error("useAsyncData error API:",fetchObj[type],e.message);
         reject(e.message)
       })
   })

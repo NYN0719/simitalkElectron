@@ -37,7 +37,7 @@ export default class AvatarDownloader {
                 this.downloadList.delete(key);
                 this.complete(key);
             }catch (e){
-                console.error(e);
+                console.error('头像下载失败',value,e?.message);
                 this.isDownloading = false;
                 this.downloadList.delete(key);
             }

@@ -70,12 +70,13 @@ const getFriendListAndGroupList = async () => {
     const reData = {
       userId: global.userInfo.id,
     }
-    console.log('getFriendListAndGroupList:获取好友列表和群组列表')
+    console.log('getFriendListAndGroupList:获取好友列表和群组列表start')
     // 并行获取好友列表和群组列表
     const [userFiendListObj, groupGroupListObj] = await Promise.all([
       useAsyncData('userFiendList', reData),
       useAsyncData('groupGroupList', reData)
     ])
+    console.log('getFriendListAndGroupList:获取好友列表和群组列表end')
 
     // 并行处理数据存储
     await Promise.all([
