@@ -1,6 +1,7 @@
 <template>
   <div class="update-notification">
     <el-dialog
+      class="update-dialog-contain"
       :model-value="visible"
       title=" "
       width="500px"
@@ -8,7 +9,8 @@
       :close-on-press-escape="false"
       :show-close="!chatStore.versionInfo?.forciblyUpdate"
       :before-close="handleClose"
-      style="border-radius: 10px; width: 500px; padding: 20px 30px"
+      style="border-radius: 10px; width: 500px; padding: 20px 30px; app-region: 'no-drag'"
+      :append-to-body="true"
     >
       <div class="content_logo">
         <img src="@/assets/images/checkLogo.png" alt="" />
@@ -504,4 +506,7 @@ pre {
 :deep(.el-progress__text){
   text-align: center !important;
 }
+</style>
+<style>
+.update-dialog-contain{ app-region: no-drag; }
 </style>
