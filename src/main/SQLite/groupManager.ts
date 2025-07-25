@@ -1,0 +1,186 @@
+import { getDatabaseConnection } from "../SQLite/SQLiteUtils";
+/**
+ * 自己群表
+ */
+class GroupManager {
+    tableName = "groupTable";
+    fields = [
+        "id",
+        "groupCode",
+        "groupUserId",
+        "groupName",
+        "groupIntroduction",
+        "groupHeadUrl",
+        "groupQrcodeUrl",
+        "groupPersonLimit",
+        "groupCurrenPersonNum",
+        "groupPk",
+        "groupSk",
+        "isReport",
+        "groupUserReport",
+        "groupManage",
+        "groupState",
+        "groupForbiddenWords",
+        "isDeputyGroupMasterWords",
+        "groupIsCharge",
+        "createTime",
+        "groupHeadIsSet",
+        "userWordsState",
+        "deputyMasterMaxNum",
+        "disturbSetting",
+        "isTopChat",
+        "autoTranslate",
+        "isOpen"
+    ]   
+    private static instance: GroupManager;
+    static getInstance() {
+        if (!GroupManager.instance) {
+            GroupManager.instance = new GroupManager();
+        }
+        return GroupManager.instance;
+    }
+
+    async createTable() {
+        const sql = `CREATE TABLE IF NOT EXISTS ${this.tableName}(
+            id INTEGER UNIQUE,
+            groupCode TEXT,
+            groupUserId INTEGER,
+            groupName TEXT,
+            groupIntroduction TEXT,
+            groupHeadUrl TEXT,
+            groupQrcodeUrl TEXT,
+            groupPersonLimit INTEGER,
+            groupCurrenPersonNum INTEGER,
+            groupPk TEXT,
+            groupSk TEXT,
+            isReport INTEGER,
+            groupUserReport INTEGER,
+            groupManage INTEGER,
+            groupState INTEGER,
+            groupForbiddenWords INTEGER,
+            isDeputyGroupMasterWords INTEGER,
+            groupIsCharge INTEGER,
+            createTime TEXT,
+            groupHeadIsSet INTEGER,
+            userWordsState INTEGER,
+            deputyMasterMaxNum INTEGER,
+            disturbSetting INTEGER,
+            isTopChat INTEGER,
+            autoTranslate INTEGER,
+            isOpen INTEGER
+        )`;
+        return new Promise<void>((resolve, reject) => {
+            const db = getDatabaseConnection()
+            db.run(sql, (err) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }
+
+    async getGroupById(id:number): Promise<any | null> {
+        return new Promise((resolve, reject) => {
+            const sql = `SELECT * FROM ${this.tableName} WHERE id = ?`;
+            const db = getDatabaseConnection()
+            db.all(sql, [id], (err, rows) => {
+                if (err) {
+                    console.error("getGroupByGroupId error:", err);
+                    reject(err);
+                } else {
+                    if(rows.length){
+                        resolve(rows[0]);   
+                    }else{
+                        resolve(null);
+                    }
+                }
+            });
+        });
+    }
+    // 清除表数据
+    async clearTableData(){
+        const sql = `DELETE FROM ${this.tableName}`;
+        const db = getDatabaseConnection()
+        return new Promise<void>((resolve, reject) => {
+            db.run(sql, (err) => {
+                if (err) {  
+                    console.error("clearTableData error:", err);
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }
+    // 批量插入或更新好友
+    async batchInsertOrUpdateGroups(groups:any[]): Promise<void> {
+        if (!groups.length) return;
+        const db = getDatabaseConnection()
+        return new Promise<void>((resolve, reject) => {
+            db.serialize(() => {
+                db.run("BEGIN TRANSACTION");
+                const sql = `INSERT OR REPLACE INTO ${this.tableName} (${this.fields.join(",")}) VALUES (${this.fields.map(() => "?").join(",")})`
+                try {
+                    const stmt = db.prepare(sql);
+                    for (const group of groups) {
+                        stmt.run([
+                            group.id,
+                            group.groupCode,
+                            group.groupUserId,
+                            group.groupName,
+                            group.groupIntroduction,
+                            group.groupHeadUrl,
+                            group.groupQrcodeUrl,
+                            group.groupPersonLimit,
+                            group.groupCurrenPersonNum,
+                            group.groupPk,
+                            group.groupSk,
+                            group.isReport,
+                            group.groupUserReport,
+                            group.groupManage,
+                            group.groupState,
+                            group.groupForbiddenWords,
+                            group.isDeputyGroupMasterWords,
+                            group.groupIsCharge,
+                            group.createTime,
+                            group.groupHeadIsSet,
+                            group.userWordsState,
+                            group.deputyMasterMaxNum,
+                            group.disturbSetting,
+                            group.isTopChat,
+                            group.autoTranslate,
+                            group.isOpen
+                        ]);
+                    }
+
+                    stmt.finalize();
+
+                    db.run("COMMIT", (err) => {
+                        if (err) {
+                            console.error("Transaction commit failed:", err);
+                            reject(err);
+                        } else {
+                            resolve();
+                        }
+                    });
+                } catch (err) {
+                    db.run("ROLLBACK", () => {
+                        console.error("Transaction rolled back due to error:", err);
+                        reject(err);
+                    });
+                }
+            });
+        });
+    }
+
+    // 删除群，然后插入新群
+    async replaceGroups(groups:any[]): Promise<void> {
+        if(!groups.length) return;
+        await this.clearTableData();
+        await this.batchInsertOrUpdateGroups(groups);
+    }
+}
+
+export default GroupManager.getInstance();

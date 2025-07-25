@@ -6,6 +6,8 @@ import { createSessionTable } from "./sessionSQLiteManager.js";
 import { createGroupUserTable } from "./groupUserManager.js";
 import { createChatTable } from "./chatSQLiteManager.js";
 import { createGroupChatTable } from "./groupChatSQLiteManager.js";
+import FriendManager from "./friendManager.ts";
+import GroupManager from "./groupManager.ts";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
 const sqlite3 = sqlite.verbose();
 let db = undefined;
@@ -31,6 +33,8 @@ function initDB(event, userId) {
         // 创建必要表
         await createSessionTable();
         await createGroupUserTable();
+        await FriendManager.createTable();
+        await GroupManager.createTable();
         const initDBAddColumn = store.get("state.initDBAddColumn") || 0;
         // 如果initDBAddColumn为0，则添加msgRiskInfo  messageTranslateContent  messageTranslateStatus 列
         if(initDBAddColumn == 0){

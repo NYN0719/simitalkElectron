@@ -32,7 +32,8 @@ import { execSync } from 'child_process'
 import { downloadVideoImage } from '../handleMessage/videoMessage'
 import { aesEncrypt, aesDecrypt } from '../utils'
 import statistics from "../statistics";
-
+import FriendManager from '../SQLite/friendManager'
+import GroupManager from '../SQLite/groupManager'
 
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
@@ -70,48 +71,27 @@ function updateFriendList() {
 }
 
 async function createFriendTables(event, friendList) {
-  // 提取并扁平化所有用户ID
-  const userIds = friendList.flatMap(group => {
+  const friendFlatList = friendList.flatMap(group => {
     if (!group || !Array.isArray(group.data) || group.data.length === 0) {
       return []; // 处理空或无效的group.data
     }
-    return group.data.map(friend => friend.userId);
+    return group.data
   });
-
-  if (userIds.length === 0) {
-    console.log('no userIds'); // 处理空userIds数组
-    return; // 提前退出，如果没有任何用户ID
-  }
-
-  try {
-    // 使用Promise.all并行处理所有用户ID的创建聊天表任务
-    await Promise.all(userIds.map(userId => createChatTable(userId)));
-  } catch (error) {
-    // 捕获并处理任何在创建聊天表过程中发生的错误
-    console.error('userIds==>error:', error);
+  if (friendFlatList.length) {
+    FriendManager.replaceFriends(friendFlatList)
   }
 }
 
 async function createGroupTables(event, groupList) {
-  // 提取并扁平化所有群ID
-  const groupIds = groupList.flatMap(group => {
+  const groupFlatList = groupList.flatMap(group => {
     if (!group || !Array.isArray(group.data) || group.data.length === 0) {
       return []; // 处理空或无效的group.data
     }
-    return group.data.map(group => group.id);
+    return group.data;
   });
 
-  if (groupIds.length === 0) {
-    console.log('no groupIds。'); // 处理空groupIds数组
-    return; // 提前退出，如果没有任何用户ID
-  }
-
-  try {
-    // 使用Promise.all并行处理所有用户ID的创建聊天表任务
-    await Promise.all(groupIds.map(groupId => createGroupChatTable(groupId)));
-  } catch (error) {
-    // 捕获并处理任何在创建聊天表过程中发生的错误
-    console.error('groupIds==>error:', error);
+  if (groupFlatList.length) {
+    await GroupManager.replaceGroups(groupFlatList)
   }
 }
 
