@@ -17,6 +17,7 @@ const { ipcRenderer } = window.electron;
 import { useAsyncData } from "@/api";
 import useTranslate from "@/hook/useTranslate";
 import { useChatCacheStore } from "@/store/chatCache";
+import init from "@/common/utils/init";
 // 监听网络状态变化 
 ipcRenderer.on('network-status-changed', (event, isOnline) => {
   // 存储到pinia
@@ -57,6 +58,9 @@ const initTranslateLanguage = async () => {
 }
 onMounted(() => {
   initTranslateLanguage()
+  if (process.env.NODE_ENV === 'development') {
+    init();
+  }
 })
 </script>
 <!-- 修改 -->
