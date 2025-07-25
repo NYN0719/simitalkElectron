@@ -11,6 +11,7 @@
 import { computed, ref, watch } from "vue";
 import { useAsyncData } from "@/api";
 import { getState, setState } from "@/store";
+import { setUserState, getUserState } from "@/store/userStore";
 import { useWhiteListStore } from "@/store/whiteList";
 const whiteListStore = useWhiteListStore();
 const { ipcRenderer } = window.electron;
@@ -56,9 +57,9 @@ const getFriendInfo = async () => {
         });
       }
     });
-    const sessionListMap = await getState("sessionListMap")||{}
+    const sessionListMap = await getUserState("sessionListMap")||{}
     sessionListMap[props.thirdID].riskLevel = riskLevel.value
-    setState(sessionListMap, "sessionListMap");
+    setUserState("sessionListMap",sessionListMap);
   } catch (error) {
     getRiskLevelFromLocal
     console.error("Error fetching friend info:", error);
@@ -83,9 +84,9 @@ const getGroupInfo = async () => {
           });
         }
       });
-      const sessionListMap = await getState("sessionListMap")||{}
+      const sessionListMap = await getUserState("sessionListMap")||{}
       sessionListMap[props.thirdID].riskLevel = riskLevel.value
-      setState(sessionListMap, "sessionListMap");
+      setUserState("sessionListMap",sessionListMap);
       }
     }
   } catch (error) {
@@ -120,7 +121,7 @@ const init = async () => {
 }
 
 const getRiskLevelFromLocal = async () => {
-  const sessionListMap = await getState("sessionListMap")||{}
+  const sessionListMap = await getUserState("sessionListMap")||{}
   const session = sessionListMap[props.thirdID]
   if (session) {
     riskLevel.value = session.riskLevel;

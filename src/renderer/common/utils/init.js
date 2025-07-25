@@ -10,6 +10,7 @@ const { ipcRenderer } = window.electron
 // 在获取用户信息之后做的初始化操作
 async function init(id) {
   try {
+    ipcRenderer.send("initUserStore",id);
     // 1.先初始化数据库
     await new Promise((resolve, reject) => {
       ipcRenderer.send('initDB', id)

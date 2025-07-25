@@ -24,6 +24,7 @@ import './ipcMainFile'
 import './ipcMainChat'
 import './ipcMainNet'
 import './ipcMainDownload'
+import './ipcMainUserStore'
 import sensitiveWordsManager from '../sensitiveWordsManager'
 import {changeSessionStatus} from '../utils/session'
 import mainSearch, {searchChatDetails, searchChatHistory} from "../mainSearch/mainSearch";
@@ -370,6 +371,8 @@ ipcMain.on("_stat",(e,data)=>{
   }
   statistics[data.method](data.data)
 })
+
+
 
 
 export {
