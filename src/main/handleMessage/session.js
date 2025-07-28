@@ -92,7 +92,10 @@ async function setSession(item, length,forceAdd) {
         userId:userId,
         groupId: newItem.groupId,
       })
-      const groupInfo = groupInfoObj.content.groupInfo
+      let groupInfo = null
+      if(groupInfoObj?.resultCode==200){
+         groupInfo = groupInfoObj?.content?.groupInfo
+      }
       // console.log('查询groupInfo',newItem.groupId,groupInfo)
       if (groupInfo) {
         sessionPic = groupInfo.groupHeadUrl
