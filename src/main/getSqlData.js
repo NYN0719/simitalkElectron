@@ -232,30 +232,6 @@ export const getChat = async (
     //  统一由messageStateManager处理
     for (let i = 0; i < data.length; i++) {
       const item = await generateNewChatMsgData(data[i])
-      // if (item.msgState === 1) {
-      //   const msgTime = item.msgTime;
-      //   const nowTime = new Date().getTime();
-      //   const time = (nowTime - msgTime) / 1000;
-      //   if (item.msgType === 0 || item.msgType === 25) {
-      //     if (time > 5) {
-      //       item.msgState = 3;
-      //       // 异步更新数据库
-      //       updateChatToTable(friendID, item);
-      //     }
-      //   } else if (item.msgType === 1) {
-      //     if (time > 60 * 1) {
-      //       item.msgState = 3;
-      //       // 异步更新数据库
-      //       updateChatToTable(friendID, item);
-      //     }
-      //   } else if (item.msgType === 5) {
-      //     if (time > 60 * 3) {
-      //       item.msgState = 3;
-      //       // 异步更新数据库
-      //       updateChatToTable(friendID, item);
-      //     }
-      //   }
-      // }
       await modifyChatItem(item, nowSession,userInfo,friendList);
     }
     return data;
@@ -445,9 +421,6 @@ export const getGroupChat = async (
         item.isGroupMaster = groupUserTableInfo[0].isGroupMaster;
       }
     }
-
-    
-
     return groupInfo;
   }
   // console.log('数据处理1',Date.now())
@@ -462,41 +435,7 @@ export const getGroupChat = async (
     for (let i = 0; i < groupInfo.length; i++) {
       // const item = groupInfo[i];
       const item = await generateNewChatMsgData(groupInfo[i]);
-      /*
-      if (item.msgState === 1) {
-        const msgTime = item.msgTime;
-        const nowTime = new Date().getTime();
-        const time = (nowTime - msgTime) / 1000;
-        if (item.msgType === 0 || item.msgType === 25) {
-          if (time > 5) {
-            item.msgState = 3;
-            // 异步更新数据库
-            updateGroupChatToTable(groupID, {
-              msgState: 3,
-              clientMsgID: item.clientMsgID,
-            });
-          }
-        } else if (item.msgType === 1) {
-          if (time > 60 * 1) {
-            item.msgState = 3;
-            // 异步更新数据库
-            updateGroupChatToTable(groupID, {
-              msgState: 3,
-              clientMsgID: item.clientMsgID,
-            });
-          }
-        } else if (item.msgType === 5) {
-          if (time > 60 * 60 * 24) {
-            item.msgState = 3;
-            // 异步更新数据库
-            updateGroupChatToTable(groupID, {
-              msgState: 3,
-              clientMsgID: item.clientMsgID,
-            });
-          }
-        }
-      }
-       */
+     
       await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo,friendList);
 
       const groupUserTableInfo = await getGroupUserByGroupIdAndUserIdFromTable(

@@ -39,6 +39,8 @@ import {
 import useBlack from "@/hook/useBlack";
 import { useOnline } from "@/store/store";
 import useTranslate from "@/hook/useTranslate";
+import { debounce } from "@/common/utils";
+
 const useOnlineStore = useOnline();
 const online = useOnlineStore.getterIsOnline;
 const chatStore = useChatStore();
@@ -66,7 +68,29 @@ watch(
     }
   }
 );
+const debouncedGetChaList = debounce(() => {
+  chatStore.getChaList({
+    thirdID: nowSession.value.thirdID,
+    isFirst: true,
+    watchOnline: true,
+  });
+}, 300); // 300ms 防抖
 
+let hasExecutedOnline = false; // 标志：网络恢复时是否已执行
+let hasExecutedOffline = false; // 标志：网络断开时是否已执行
+
+watch(online, (newValue) => {
+  console.log('网络change',newValue)
+  // 网络恢复
+  if (!hasExecutedOnline) {
+    // 只在未执行过的情况下执行
+    console.log("网络恢复");
+    chatStore.setSessionState();
+    debouncedGetChaList(); // 直接获取聊天列表
+    hasExecutedOnline = true; // 设置状态标志
+  }
+  hasExecutedOffline = false; // 重置离线状态标志
+});
 //窗口可拖动
 const isDragging = ref(false);
 const dragBarwidth = ref(2);
