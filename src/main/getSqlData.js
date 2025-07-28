@@ -23,7 +23,7 @@ import FileDownloader from '../main/file/fileDown'
 import {getGroupUserByGroupIdAndUserIdFromTable} from "./SQLite/groupUserManager";
 import { getI18nMainPath } from "./utils/i18n";
 import { sendMsg } from "./socket";
-
+import FriendManager from "./SQLite/friendManager";
 // 计算一个文字等于两个字符
 const calculateEffectiveLength = (str) => {
   str = str ? str : "";
@@ -99,13 +99,9 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
   }
 }
 
-export async function modifyChatItem(item, nowSession,userInfo,friendList) {
-  // const { userInfo } = getState();
+export async function modifyChatItem(item, nowSession,userInfo,allFriendList) {
   if (item.msgBelong === 1) {
-    // const friendList = store.get(`fiendList`);
-    const fiendInfo = friendList
-      .flatMap((fiend) => fiend.data)
-      .find((info) => info.userId === item.senderID);
+    const fiendInfo = allFriendList.find((info) => info.userId === item.senderID);
     item.avatar = fiendInfo.userHeadUrl;
     item.nickName = fiendInfo.userNick ? fiendInfo.userNick : "";
     item.markName = fiendInfo.markName ? fiendInfo.markName : "";
@@ -193,46 +189,38 @@ export const getChat = async (
         userId: userInfo.id
       })
     }
-    const friendList = store.get(`fiendList`);
-    if (netChange) {
-      for (let i = 0; i < data.length; i++) {
-        const item = data[i];
-        if (item.msgState === 1) {
-          // item.msgState = 3;
-          if (item.msgType === 5 || item.msgType === 13) {
-            const { msgContent, clientMsgID } = item;
-            const parsedContent = JSON.parse(msgContent);
-            // 文件状态
-            parsedContent.fileState = 2;
-            item.msgContent = JSON.stringify(parsedContent);
-            // 暂停上传
-            const fileSliceUploader = fileSliceUploaderMap.get(clientMsgID);
-            if (fileSliceUploader) {
-              fileSliceUploader.cancelOrPause();
-              fileSliceUploaderMap.delete(clientMsgID);
-            }
-            // 暂停下载
-            const fileSliceDownloader = fileSliceDownloaderMap.get(clientMsgID);
-            if (fileSliceDownloader) {
-              fileSliceDownloader.cancelOrPause({
-                ...item,
-                thirdID: groupID,
-                thirdType: 1,
-              });
-              fileSliceDownloader.delete(clientMsgID);
-            }
-          }
-          updateChatToTable(friendID, item);
-        }
-        await modifyChatItem(item, nowSession,userInfo,friendList);
-      }
-      return data;
-    }
+    const allFriendList = await FriendManager.getAllFriends();
     //获取会当前会话数据
     //  统一由messageStateManager处理
     for (let i = 0; i < data.length; i++) {
       const item = await generateNewChatMsgData(data[i])
-      await modifyChatItem(item, nowSession,userInfo,friendList);
+      if (netChange&&item.msgState === 1) {
+        if (item.msgType === 5 || item.msgType === 13) {
+          const { msgContent, clientMsgID } = item;
+          const parsedContent = JSON.parse(msgContent);
+          // 文件状态
+          parsedContent.fileState = 2;
+          item.msgContent = JSON.stringify(parsedContent);
+          // 暂停上传
+          const fileSliceUploader = fileSliceUploaderMap.get(clientMsgID);
+          if (fileSliceUploader) {
+            fileSliceUploader.cancelOrPause();
+            fileSliceUploaderMap.delete(clientMsgID);
+          }
+          // 暂停下载
+          const fileSliceDownloader = fileSliceDownloaderMap.get(clientMsgID);
+          if (fileSliceDownloader) {
+            fileSliceDownloader.cancelOrPause({
+              ...item,
+              thirdID: groupID,
+              thirdType: 1,
+            });
+            fileSliceDownloader.delete(clientMsgID);
+          }
+        }
+        updateChatToTable(friendID, item);
+      }
+      await modifyChatItem(item, nowSession,userInfo,allFriendList);
     }
     return data;
   } catch (error) {
@@ -242,7 +230,7 @@ export const getChat = async (
 };
 export const userInfoCache = new Map();
 
-async function modifyGroupItem(item, nowSession,userInfo,friendList) {
+async function modifyGroupItem(item, nowSession,userInfo,allFriendList) {
   if (item.senderID === userInfo.id) {
     item.avatar = userInfo.userHeadUrl;
     item.nickName = userInfo.userName;
@@ -253,11 +241,7 @@ async function modifyGroupItem(item, nowSession,userInfo,friendList) {
 
     // 异步获取用户信息
     queueMicrotask(async () => {
-      // const friendList = store.get(`fiendList`);
-      const friend = friendList
-        .flatMap((group) => group.data)
-        .find((friend) => friend.userId === item.senderID);
-
+      const friend = allFriendList.find((friend) => friend.userId === item.senderID);
       if (friend) {
         Object.assign(item, {
           avatar: friend.userHeadUrl,
@@ -341,11 +325,13 @@ export const getGroupChat = async (
   if (pageSize && (netChange || forcePage || latest)) {
     args.pageSize = pageSize;
   }
+  // console.log('------------------',Date.now())
   // console.log('查询群聊',Date.now())
   let groupInfo = await getGroupChatFromTable(args);
   // console.log('数据拿到',Date.now())
   // 查询用户信息开始
   const { userInfo } = getState();
+  // console.log('userInfo',Date.now())
   if(latest&&groupInfo.length>0){
     setMsgReadStatusToServer({
       msg:groupInfo[groupInfo.length-1],
@@ -354,7 +340,8 @@ export const getGroupChat = async (
       userId: userInfo.id
     })
   }
-  const friendList = store.get(`fiendList`);
+  const allFriendList = await FriendManager.getAllFriends();
+  // console.log('allFriendList',Date.now())
   getGroupUserByGroupIdFromTable(groupID).then(async (groupUserList)=>{
     if (groupUserList.length == 0) {
       const res = await useAsyncData("groupGroupInfo", {
@@ -374,12 +361,12 @@ export const getGroupChat = async (
     }
   });
   // 查询用户信息结束
-
-  if (netChange) {
-    // 将 groupInfo 的forEach 修改为for
+  // console.log('数据处理1',Date.now())
+  if (groupInfo && groupInfo.length) {
+    // console.log('数据处理1.1',Date.now())
     for (let i = 0; i < groupInfo.length; i++) {
-      const item = groupInfo[i];
-      if (item.msgState === 1) {
+      const item = await generateNewChatMsgData(groupInfo[i]);
+      if (netChange&&item.msgState === 1) {
         // item.msgState = 3;
         // 文件或者视频
         if (item.msgType === 5 || item.msgType === 13) {
@@ -410,34 +397,7 @@ export const getGroupChat = async (
           clientMsgID: item.clientMsgID,
         });
       }
-      await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo,friendList);
-
-      const groupUserTableInfo = await getGroupUserByGroupIdAndUserIdFromTable(
-        item.senderID,
-        groupID
-      );
-      if (groupUserTableInfo && groupUserTableInfo.length > 0) {
-        item.isDeputyGroupMaster = groupUserTableInfo[0].isDeputyGroupMaster;
-        item.isGroupMaster = groupUserTableInfo[0].isGroupMaster;
-      }
-    }
-    return groupInfo;
-  }
-  // console.log('数据处理1',Date.now())
-  if (groupInfo && groupInfo.length) {
-    const hasNoHeaderUrl = groupInfo.some((item) => !item.userHeadUrl);
-    // 判断是否有没有头像的
-    if (hasNoHeaderUrl) {
-      groupInfo = await getGroupChatFromTable(args);
-    }
-    // console.log('数据处理1.1',Date.now())
-    // 将 groupInfo 的forEach 改为 for
-    for (let i = 0; i < groupInfo.length; i++) {
-      // const item = groupInfo[i];
-      const item = await generateNewChatMsgData(groupInfo[i]);
-     
-      await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo,friendList);
-
+      await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo,allFriendList);
       const groupUserTableInfo = await getGroupUserByGroupIdAndUserIdFromTable(
         item.senderID,
         groupID
