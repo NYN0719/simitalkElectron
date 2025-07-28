@@ -433,6 +433,25 @@ const saveMedia = async () => {
 
   let fileName = await window.api.getFileBaseName(mediaUrl.value);
   const localUrl = currentMedia.value.localUrl;
+  if (mediaType.value === "video" && currentMedia.value) {
+    const msgContent = currentMedia.value.msgContent
+      ? JSON.parse(currentMedia.value.msgContent)
+      : {};
+    const fileSuffix = msgContent.fileSuffix;
+
+    if (fileSuffix && !fileName.includes(".")) {
+      fileName = `${fileName}.${fileSuffix}`;
+    } else if (fileSuffix && !fileName.endsWith(`.${fileSuffix}`)) {
+      // 如果文件名有后缀但不是正确的后缀，替换为正确的后缀
+      const lastDotIndex = fileName.lastIndexOf(".");
+      if (lastDotIndex > 0) {
+        fileName = fileName.substring(0, lastDotIndex) + `.${fileSuffix}`;
+      } else {
+        fileName = `${fileName}.${fileSuffix}`;
+      }
+    }
+  }
+
   ipcRenderer.send("save-file", localUrl, fileName);
 };
 
