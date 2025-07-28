@@ -551,7 +551,7 @@ export default {
           groupName: "群聊名称",
           inputRemark: "请输入备注",
           groupAnnouncement: "群公告",
-          ownerNotSet: "群主未设置群",
+          ownerNotSet: "群主未设置群公告",
           report: "举报",
           pinChat: "置顶聊天",
           msgNoRemind: "消息免打扰",
