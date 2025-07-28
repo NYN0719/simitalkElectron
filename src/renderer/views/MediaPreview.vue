@@ -15,8 +15,12 @@
           <el-icon @click="scaleToOriginal"><ScaleToOriginal /></el-icon>
           <el-icon @click="rotateLeft"><RefreshLeft /></el-icon>
           <el-icon @click="rotateRight"><RefreshRight /></el-icon>
+          
         </template>
         <el-icon @click="saveMedia"><Download /></el-icon>
+      </div>
+      <div class="toolbar-right">
+        <el-button type="primary" plain class="view-big-image" size="small"  v-if="showBigImage" @click="downLoadBigImage">{{getI18nPath('viewBigImage')}}</el-button>
       </div>
     </div>
     <div class="media-container-wrapper">
@@ -127,7 +131,6 @@ import videojs from "video.js";
 import "video.js/dist/video-js.css";
 import useI18nPath from "@/hook/useI18n";
 import VirtualGrid from "@/components/VirtualGrid.vue";
-import { throttle } from "@/common/utils";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron.ipcRenderer;
 const mediaUrl = ref("");
@@ -155,10 +158,16 @@ const dragStart = ref({ x: 0, y: 0 });
 const showNavigation = ref(false);
 
 let player = null;
-
+const currentSession = ref({})
+const msgSource = ref('')
 // 初始化URL和获取媒体列表
 const initUrl = async (query) => {
   const { url, type, tableName, source, clientMsgID } = query;
+  msgSource.value = source
+  currentSession.value = {
+    chartType:tableName.includes('friend')?0:1,
+    thirdID:tableName.split('_').pop()
+  }
   mediaUrl.value = `file://${decodeURIComponent(url)}`;
   mediaType.value = type || "image";
 
@@ -174,7 +183,7 @@ const initUrl = async (query) => {
     source,
     clientMsgID,
   });
-  // console.log('获取媒体列表',result.length);
+
   if (result && result.length > 0) {
     currentMediaList.value = result.map((item) => ({
       ...item,
@@ -183,13 +192,22 @@ const initUrl = async (query) => {
     }));
     // 找到当前媒体在列表中的索引
     currentIndex.value = currentMediaList.value.findIndex(
-      (item) => item.src === mediaUrl.value
+      (item) => item.src == mediaUrl.value.toString()
     );
   }
+  getCurrentImageIsBigImage()
 };
 const currentMedia = computed(() => {
   return currentMediaList.value[currentIndex.value];
 });
+
+const isDownloadBigImage = ref(true)
+const showBigImage = computed(()=>{
+  if(msgSource.value === 'chat'){
+    return !isDownloadBigImage.value
+  }
+  return false
+})
 
 const selectMedia = (index) => {
   currentIndex.value = index;
@@ -545,12 +563,34 @@ watch(
   },
   { immediate: true }
 );
+const getCurrentImageIsBigImage = () => {
+  const current = currentMediaList.value[currentIndex.value]
+  if(current?.type === 'image'){
+    const jsonMsgContent = JSON.parse(current.msgContent)
+    isDownloadBigImage.value = jsonMsgContent.isDownloadBigImage
+  }else{
+    isDownloadBigImage.value = false
+  }
+}
+watch(()=>currentIndex.value,(val)=>{
+  if(val !== -1&&currentMediaList.value.length){
+    getCurrentImageIsBigImage()
+  }
+})
 const isMac = ref(true);
+const downLoadBigImage = async () => {
+  const index = currentIndex.value
+  const res = await ipcRenderer.invoke("downLoadBigImage", {...currentMedia.value},{...currentSession.value});
+  const query = {...route.query}
+  query.url = res
+  await initUrl(query);
+  selectMedia(index)
+}
 onMounted(async () => {
   ipcRenderer.on("update-window-url", async (_, query) => {
     const queryObj = Object.fromEntries(new URLSearchParams(query));
-    initMedia(queryObj);
     isShowExpand.value = false;
+    await initMedia(queryObj);
   });
   const systemInfo = await ipcRenderer.invoke("get-system-info");
   if (systemInfo.osName !== "macOS") {
@@ -574,6 +614,7 @@ onMounted(async () => {
     align-items: center;
     -webkit-app-region: drag;
     background: #f3f3f3;
+    justify-content: space-between;
     border-bottom: 1px solid #eaeaea;
     .toolbar-left {
       display: flex;
@@ -603,6 +644,16 @@ onMounted(async () => {
     }
     .active-menu {
       color: rgb(0, 153, 255) !important;
+    }
+   
+    .toolbar-right{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-right: 20px;
+      .view-big-image{
+        -webkit-app-region: no-drag;
+      }
     }
   }
 

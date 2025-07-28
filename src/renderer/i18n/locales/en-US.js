@@ -823,6 +823,7 @@ export default {
         MediaPreview:{
           alreadyFirst:'Already the first',
           alreadyLast:'Already the last',
+          viewBigImage:'View original image',
         }
       },
       

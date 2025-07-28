@@ -8,6 +8,7 @@
  */
 
 import { insertImageChat, updateImageChat } from '../sendMessage/sendImageMsg'
+import { downloadBigImage } from '../handleMessage/imageMsg'
 import { ipcMain } from 'electron'
 
 
@@ -20,4 +21,8 @@ ipcMain.on("insertImageChat", (event, arg) => {
 
 ipcMain.on("updateImageChat", (event, arg) => {
     updateImageChat(arg);
+})
+
+ipcMain.handle("downLoadBigImage", async (event, arg,session) => {
+   return await downloadBigImage(arg,session);
 })

@@ -805,6 +805,7 @@ export default {
         MediaPreview:{
           alreadyFirst:'已是第一张',
           alreadyLast:'已是最后一张',
+          viewBigImage:'查看原图',
         }
       },
     },

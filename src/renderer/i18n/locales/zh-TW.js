@@ -805,6 +805,7 @@ export default {
         MediaPreview: {
           alreadyFirst: "已是第一張",
           alreadyLast: "已是最後一張",
+          viewBigImage: "查看原圖",
         },
       },
     },

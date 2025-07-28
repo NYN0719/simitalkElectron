@@ -6,7 +6,7 @@ import FileDownloader from '../file/fileDown'
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 
 function downloadImage(msgItem, isHistory, msgData) {
-  const fileSliceDownloader = new FileDownloader({ fileName: `${msgItem.messageBody.clientMessageId}.${msgItem.messageBody.imageSuffix}`, fileUrl: msgItem.messageBody.imageUrl })
+  const fileSliceDownloader = new FileDownloader({ fileName: `${msgItem.messageBody.clientMessageId}.${msgItem.messageBody.imageSuffix}`, fileUrl: msgItem.messageBody.smallImageUrl })
   fileSliceDownloader.downloadFile().then((res) => {
     const msgContentString = msgData.msgContent
     const msgContent = JSON.parse(msgContentString)
@@ -128,6 +128,44 @@ function callback(msgItem) {
   }
   handleReadCallback(reData)
 }
+async function downloadBigImage(msgData,session) {
+  const parseMsgContent = JSON.parse(msgData.msgContent)
+  const fileSliceDownloader = new FileDownloader({
+     fileName: `${msgData.clientMsgID}.${parseMsgContent.picSuffix}`,
+     fileUrl: parseMsgContent.picOriginalURL 
+    })
+  const res = await fileSliceDownloader.downloadFile()
+    if(res){
+      parseMsgContent.localUrl = res
+      parseMsgContent.isDownloadBigImage = 1
+    }
+    msgData.msgContent = JSON.stringify(parseMsgContent)
+    const copyMsgData = {
+      ID: msgData.ID,
+      clientMsgID:msgData.clientMsgID,
+      serverMsgID:msgData.serverMsgID,
+      senderID:msgData.senderID,
+      msgBelong:msgData.msgBelong,
+      msgType:msgData.msgType,
+      msgState:msgData.msgState,
+      msgTime:msgData.msgTime,
+      msgContent:msgData.msgContent,
+      msgRiskInfo:msgData.msgRiskInfo,
+      messageTranslateContent:msgData.messageTranslateContent,
+      messageTranslateStatus:msgData.messageTranslateStatus,
+    }
+    
+    if (session.chartType === 0) {
+      updateDataChat({ thirdID: session.thirdID, clientMsgID: msgData.clientMsgID, msgContent: msgData.msgContent })
+      insertOrReplaceChatToTable(session.thirdID, copyMsgData)
+    } else if (session.chartType === 1) {
+      updateDataChat({ thirdID: session.thirdID, clientMsgID: msgData.clientMsgID, msgContent: msgData.msgContent })
+      insertOrReplaceGroupChatToTable(session.thirdID, copyMsgData)
+    }
+    return res
+  
+}
 export {
-  handleImageMessage
+  handleImageMessage,
+  downloadBigImage
 }
