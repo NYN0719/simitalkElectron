@@ -163,9 +163,24 @@ export default function useFile() {
             }
           }
         };
-        // 尝试上传封面,必须先上传封面
-        await uploadThumbnail();
+        // 先开始上传视频文件，不等待封面图上传完成
         processVideoFile(fileData, currentFile, clientMessageId);
+        
+        // 异步上传封面图，不阻塞视频上传
+        uploadThumbnail().then(success => {
+          if (success) {
+            console.log("视频封面上传成功，更新消息内容");
+            // 更新消息内容，包含封面图信息
+            updateFileToChatOrGroup({ 
+              thirdID: fileData.targetID, 
+              thirdType: fileData.chartType, 
+              clientMsgID: fileData.messageBody.clientMessageId, 
+              msgContent: JSON.stringify(fileData.messageBody) 
+            });
+          }
+        }).catch(error => {
+          console.error("视频封面上传失败:", error);
+        });
       } else if (fileData.messageType === MESSAGE_TYPE.IMAGE) {
         processImageFile(currentFile, nowSession.value, clientMessageId);
       } else {
@@ -413,10 +428,8 @@ export default function useFile() {
           }
         }
       };
-      // 尝试上传封面,必须先上传封面
-      await uploadThumbnail();
       const fileName = fileData.messageBody.fileName
-      // 无论截图成功与否，都继续上传视频文件
+      // 先开始上传视频文件，不等待封面图上传完成
       window.api.startUploadFile({
         clientMsgID: clientMessageId,
         thirdID: fileData.thirdID,
@@ -424,6 +437,22 @@ export default function useFile() {
         fileData: JSON.stringify(fileData),
         filePath: fileData.path,
         fileName: fileName,
+      });
+      
+      // 异步上传封面图，不阻塞视频上传
+      uploadThumbnail().then(success => {
+        if (success) {
+          console.log("重试视频封面上传成功，更新消息内容");
+          // 更新消息内容，包含封面图信息
+          updateFileToChatOrGroup({ 
+            thirdID: fileData.thirdID, 
+            thirdType: fileData.thirdType, 
+            clientMsgID: clientMessageId, 
+            msgContent: JSON.stringify(fileData.messageBody) 
+          });
+        }
+      }).catch(error => {
+        console.error("重试视频封面上传失败:", error);
       });
     }
   };

@@ -15,7 +15,7 @@
     }"
   >
     <img
-      v-if="videoCoverImage&&videoImageExists"
+      v-if="videoCoverImage && videoImageExists"
       :src="videoCoverImage"
       ref="imgRef"
       alt=""
@@ -31,7 +31,7 @@
       :stroke-width="4"
       :percentage="msg.msgContentJson.percentage"
       class="videoProGress"
-       :color="colors"
+      :color="colors"
       v-else
     >
       <template #default="{ percentage }">
@@ -61,7 +61,7 @@
 import { ElMessage } from "element-plus";
 import { useChatStore } from "@/store/pinia";
 import { ref, onMounted, computed, watch } from "vue";
-import { PROGRESS_COLORS,PREVIEW_SOURCE } from "@/constants";
+import { PROGRESS_COLORS, PREVIEW_SOURCE } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
@@ -91,7 +91,7 @@ const handleVideoClick = async () => {
       if (!data.exists) {
         ElMessage({
           type: "error",
-          message: getI18nPath('noVideoTips'),
+          message: getI18nPath("noVideoTips"),
         });
         // 重置视频状态
         props.msg.msgContentJson.fileState = 0;
@@ -100,12 +100,12 @@ const handleVideoClick = async () => {
 
         return;
       } else {
-        window.electron.ipcRenderer.send('open-media-preview', {
-          clientMsgID: props.msg.originClientMsgID,//合并转发消息的原始消息id
+        window.electron.ipcRenderer.send("open-media-preview", {
+          clientMsgID: props.msg.originClientMsgID, //合并转发消息的原始消息id
           url: props.msg.msgContentJson.localUrl,
-          type: 'video',
+          type: "video",
           source: PREVIEW_SOURCE.HEBING_MSG,
-          nowSession: JSON.parse(JSON.stringify(nowSession.value))
+          nowSession: JSON.parse(JSON.stringify(nowSession.value)),
         });
       }
     }
@@ -178,7 +178,7 @@ function onImgLoad() {
 const videoCoverImage = computed(() => {
   return props.msg.videoImageLocalUrl
     ? `file://${props.msg.videoImageLocalUrl}`
-    : '';
+    : "";
 });
 const videoImageExists = ref(false);
 const isVideoDownload = ref(false);

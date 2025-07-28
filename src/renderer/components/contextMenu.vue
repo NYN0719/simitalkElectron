@@ -484,6 +484,24 @@ const saveFile = async () => {
   let fileName = "";
   if (msgType == 1 || msgType == 13) {
     fileName = localUrl.substring(localUrl.lastIndexOf("/") + 1);
+    
+    // 如果是视频文件，确保文件名包含正确的后缀
+    if (msgType == 13) {
+      const msgContentObj = JSON.parse(chatItemObj.value.msgContent);
+      const fileSuffix = msgContentObj.fileSuffix;
+      
+      if (fileSuffix && !fileName.includes('.')) {
+        fileName = `${fileName}.${fileSuffix}`;
+      } else if (fileSuffix && !fileName.endsWith(`.${fileSuffix}`)) {
+        // 如果文件名有后缀但不是正确的后缀，替换为正确的后缀
+        const lastDotIndex = fileName.lastIndexOf('.');
+        if (lastDotIndex > 0) {
+          fileName = fileName.substring(0, lastDotIndex) + `.${fileSuffix}`;
+        } else {
+          fileName = `${fileName}.${fileSuffix}`;
+        }
+      }
+    }
   }
   ipcRenderer.send(
     "save-file",
