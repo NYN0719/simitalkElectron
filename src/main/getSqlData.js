@@ -125,10 +125,13 @@ export async function modifyChatItem(item, nowSession,userInfo,friendList) {
       const parsedContent = JSON.parse(item.msgContent);
       if (item.msgType === 5 || item.msgType === 13) {
         const { clientMsgID } = item;
-        const { fileState, isUpload } = parsedContent;
+        const { fileState, isUpload, percentage } = parsedContent;
         if (fileState == 0 && isUpload) {
           if (!fileSliceUploaderMap.get(clientMsgID)) {
-            parsedContent.fileState = 2;
+            // 只有当percentage为0时才设置为暂停状态，避免刚插入的消息被错误设置
+            if (percentage === 0) {
+              parsedContent.fileState = 2;
+            }
           }
         }
       }
@@ -314,10 +317,13 @@ async function modifyGroupItem(item, nowSession,userInfo,friendList) {
       const parsedContent = JSON.parse(item.msgContent);
       if (item.msgType === 5 || item.msgType === 13) {
         const { clientMsgID } = item;
-        const { fileState, isUpload } = parsedContent;
+        const { fileState, isUpload, percentage } = parsedContent;
         if (fileState == 0 && isUpload) {
           if (!fileSliceUploaderMap.get(clientMsgID)) {
-            parsedContent.fileState = 2;
+            // 只有当percentage为0时才设置为暂停状态，避免刚插入的消息被错误设置
+            if (percentage === 0) {
+              parsedContent.fileState = 2;
+            }
           }
         }
       }
