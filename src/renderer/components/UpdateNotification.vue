@@ -8,7 +8,11 @@
       :close-on-press-escape="false"
       :show-close="!chatStore.versionInfo?.forciblyUpdate"
       :before-close="handleClose"
-      style="border-radius: 10px; width: 500px; padding: 20px 30px"
+      style="
+        border-radius: 10px;
+        width: 500px;
+        padding: 20px 30px;
+      "
       :append-to-body="true"
     >
       <div class="content_logo">
@@ -428,11 +432,13 @@ ipcRenderer.on("download-canceled", () => {
     margin-top: 10px;
     font-size: var(--global-font-size);
   }
+
+  
 }
 .dialog-footer {
-  display: flex;
-  justify-content: center;
-}
+    display: flex;
+    justify-content: center;
+  }
 .btn-default {
   width: 40%;
   height: 40px;

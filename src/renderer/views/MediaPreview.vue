@@ -288,15 +288,12 @@ const onDrag = (e) => {
     const imgRectWidth = imgRect.width * scale.value;
     const imgRectHeight = imgRect.height * scale.value;
     //  如果图片小于容器，则不允许进行拖拽
-    if (
-      imgRectWidth < containerRectWidth &&
-      imgRectHeight < containerRectHeight
-    ) {
-      return;
+    if(imgRectWidth < containerRectWidth&&imgRectHeight < containerRectHeight){
+      return
     }
     // 计算可拖拽的最大范围
-    const maxDragX = Math.max(0, (containerRectWidth * (scale.value - 1)) / 2);
-    const maxDragY = Math.max(0, (containerRectHeight * (scale.value - 1)) / 2);
+    const maxDragX = Math.max(0, containerRectWidth*(scale.value-1)/2);
+    const maxDragY = Math.max(0, containerRectHeight*(scale.value-1)/2);
     // 计算新位置
     let newX = e.clientX - dragStart.value.x;
     let newY = e.clientY - dragStart.value.y;
@@ -436,27 +433,6 @@ const saveMedia = async () => {
 
   let fileName = await window.api.getFileBaseName(mediaUrl.value);
   const localUrl = currentMedia.value.localUrl;
-
-  // 如果是视频文件，确保文件名包含正确的后缀
-  if (mediaType.value === "video" && currentMedia.value) {
-    const msgContent = currentMedia.value.msgContent
-      ? JSON.parse(currentMedia.value.msgContent)
-      : {};
-    const fileSuffix = msgContent.fileSuffix;
-
-    if (fileSuffix && !fileName.includes(".")) {
-      fileName = `${fileName}.${fileSuffix}`;
-    } else if (fileSuffix && !fileName.endsWith(`.${fileSuffix}`)) {
-      // 如果文件名有后缀但不是正确的后缀，替换为正确的后缀
-      const lastDotIndex = fileName.lastIndexOf(".");
-      if (lastDotIndex > 0) {
-        fileName = fileName.substring(0, lastDotIndex) + `.${fileSuffix}`;
-      } else {
-        fileName = `${fileName}.${fileSuffix}`;
-      }
-    }
-  }
-
   ipcRenderer.send("save-file", localUrl, fileName);
 };
 

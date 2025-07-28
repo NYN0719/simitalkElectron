@@ -110,10 +110,7 @@ async function handleVideoMessage(msgItem, isHistory) {
 			console.error('handleVideoMessage insertChatToTable error', error)
 		}
 		callback()
-		// 异步下载封面图，不阻塞消息插入
-		downloadImage(msgItem, { ...msgData }).catch(error => {
-			console.error('私聊视频封面图下载失败:', error);
-		});
+		downloadImage(msgItem, { ...msgData })
 	} else if (msgItem.chartType === 1) {
 		//chartType=1 群聊
 		const msgData = {
@@ -158,10 +155,7 @@ async function handleVideoMessage(msgItem, isHistory) {
 			console.error('handleVideoMessage insertGroupChatToTable', error)
 		}
 		callback()
-		// 异步下载封面图，不阻塞消息插入
-		downloadImage(msgItem, { ...msgData }).catch(error => {
-			console.error('群聊视频封面图下载失败:', error);
-		});
+		downloadImage(msgItem, { ...msgData })
 	}
 
 	function callback() {
