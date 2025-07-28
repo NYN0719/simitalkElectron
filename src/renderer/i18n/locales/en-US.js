@@ -560,7 +560,7 @@ export default {
           groupName: "Group chat name",
           inputRemark: "Please enter note",
           groupAnnouncement: "Group announcement",
-          ownerNotSet: "Group owner has not set the group",
+          ownerNotSet: "Group owner has not set the group announcement",
           report: "Report",
           pinChat: "Pin chat",
           msgNoRemind: "Message do not disturb",
