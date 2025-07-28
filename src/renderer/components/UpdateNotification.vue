@@ -9,7 +9,12 @@
       :close-on-press-escape="false"
       :show-close="!chatStore.versionInfo?.forciblyUpdate"
       :before-close="handleClose"
-      style="border-radius: 10px; width: 500px; padding: 20px 30px; app-region: 'no-drag'"
+      style="
+        border-radius: 10px;
+        width: 500px;
+        padding: 20px 30px;
+        app-region: &quot;no-drag&quot;;
+      "
       :append-to-body="true"
     >
       <div class="content_logo">
@@ -28,8 +33,8 @@
           :percentage="downloadProgress"
           :format="format"
         ></el-progress>
-        <div class="progress-text">{{ getI18nPath('loadingTips') }}</div>
-      </div> 
+        <div class="progress-text">{{ getI18nPath("loadingTips") }}</div>
+      </div>
       <template #footer>
         <div class="dialog-footer">
           <el-button
@@ -429,16 +434,15 @@ ipcRenderer.on("download-canceled", () => {
     margin-top: 10px;
     font-size: var(--global-font-size);
   }
-
-  .dialog-footer {
-    display: flex;
-    justify-content: center;
-  }
-  .btn-default {
-    width: 40%;
-    height: 40px;
-    border-radius: 20px;
-  }
+}
+.dialog-footer {
+  display: flex;
+  justify-content: center;
+}
+.btn-default {
+  width: 40%;
+  height: 40px;
+  border-radius: 20px;
 }
 
 .download-progress {
@@ -503,10 +507,12 @@ pre {
 .updateCOntentTtitle {
   font-size: calc(var(--global-font-size) * 0.9);
 }
-:deep(.el-progress__text){
+:deep(.el-progress__text) {
   text-align: center !important;
 }
 </style>
 <style>
-.update-dialog-contain{ app-region: no-drag; }
+.update-dialog-contain {
+  app-region: no-drag;
+}
 </style>
