@@ -4,7 +4,6 @@
       class="update-dialog-contain"
       :model-value="visible"
       title=" "
-      width="500px"
       :close-on-click-modal="false"
       :close-on-press-escape="false"
       :show-close="!chatStore.versionInfo?.forciblyUpdate"
@@ -13,7 +12,6 @@
         border-radius: 10px;
         width: 500px;
         padding: 20px 30px;
-        app-region: &quot;no-drag&quot;;
       "
       :append-to-body="true"
     >
@@ -434,11 +432,13 @@ ipcRenderer.on("download-canceled", () => {
     margin-top: 10px;
     font-size: var(--global-font-size);
   }
+
+  
 }
 .dialog-footer {
-  display: flex;
-  justify-content: center;
-}
+    display: flex;
+    justify-content: center;
+  }
 .btn-default {
   width: 40%;
   height: 40px;
