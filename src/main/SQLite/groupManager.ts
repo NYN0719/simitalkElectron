@@ -181,6 +181,20 @@ class GroupManager {
         await this.clearTableData();
         await this.batchInsertOrUpdateGroups(groups);
     }
+    async getAllGroups(): Promise<any[]> {
+        return new Promise((resolve, reject) => {
+            const sql = `SELECT * FROM ${this.tableName}`;
+            const db = getDatabaseConnection()
+            db.all(sql, (err, rows) => {
+                if (err) {
+                    console.error("getAllGroups error:", err);
+                    reject(err);
+                } else {
+                    resolve(rows);
+                }
+            });
+        });
+    }
 }
 
 export default GroupManager.getInstance();

@@ -591,10 +591,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     setNavInd(1);
     //当前会话
     if (chartType === 1) {
-      const groupList = await getState("groupList");
-      const nowGroup = groupList
-        .flatMap((group) => group.data)
-        .find((item) => item.id === thirdID);
+      const nowGroup = await window.api.getGroupByGroupId(thirdID)
       setNowGroup(nowGroup);
       sessionItem.sessionName = nowGroup.groupName;
     }

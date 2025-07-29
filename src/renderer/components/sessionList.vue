@@ -156,11 +156,8 @@ const selectSession = async (items,type) => {
   
   // 处理群组信息
   if (items.thirdType === 1) {
-    const groupList = (await getState("groupList")) || [];
-    if (groupList.length > 0) {
-      const nowGroup = groupList
-        .flatMap((group) => group.data)
-        .find((item) => item.id === items.thirdID);
+    const nowGroup = await window.api.getGroupByGroupId(items.thirdID)
+    if (nowGroup) {
       chatStore.setNowGroup(nowGroup);
     }
   }

@@ -66,20 +66,12 @@ const getGroupInfo = async () => {
     if (groupInfo&&Object.keys(groupInfo).length) {
       riskLevel.value = groupInfo.riskLevel;
       whiteListStore.checkGroupManagerOrOwnerIsInWhiteList(groupInfo);
-      const groupList = await getState("groupList");
-      if(groupList?.length){
-      groupList.forEach((item) => {
-        if (item.data) {
-          item.data.forEach((group) => {
-            if (group.id === props.thirdID) {
-              group.riskLevel = riskLevel.value;
-            }
-          });
-        }
-      });
-      const sessionListMap = await getUserState("sessionListMap")||{}
-      sessionListMap[props.thirdID].riskLevel = riskLevel.value
-      setUserState("sessionListMap",sessionListMap);
+      const group = await window.api.getGroupByGroupId(props.thirdID)
+      if(group){
+        group.riskLevel = riskLevel.value;
+        const sessionListMap = await getUserState("sessionListMap")||{}
+        sessionListMap[props.thirdID].riskLevel = riskLevel.value
+        setUserState("sessionListMap",sessionListMap);
       }
     }
   } catch (error) {

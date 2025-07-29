@@ -5,7 +5,7 @@ import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
-
+import GroupManager from "../SQLite/groupManager";
 
 export default async function sendChangeGroupNameMsg(data) {
   const userInfo = store.get(`state.userInfo`)
@@ -49,8 +49,7 @@ export default async function sendChangeGroupNameMsg(data) {
     }
   }
   sendMsg(socketMsg)
-  const groupList = store.get(`groupList`)
-  const group = groupList.flatMap(group => group.data).find(group => group.id === data.targetID) || null;
+  const group = await GroupManager.getGroupById(data.targetID)
   const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
   const sessionItem = {
     ...localSession[0],

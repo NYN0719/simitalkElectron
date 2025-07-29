@@ -150,10 +150,7 @@ ipcRenderer.on('pushDataChat', async (event, data) => {
         // 退群 添加群 主动退群，更新群信息
         if(chatStore.nowSession.thirdID == data.thirdID){
             await getFriendListAndGroupList();
-            const groupList = await getState("groupList") ||[];
-            const nowGroup = groupList
-              .flatMap((group) => group.data)
-              .find((item) => item.id === data.thirdID);
+            const nowGroup = await window.api.getGroupByGroupId(data.thirdID)
             chatStore.setNowGroup(nowGroup);
         }
     }
