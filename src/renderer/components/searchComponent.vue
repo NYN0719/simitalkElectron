@@ -167,6 +167,7 @@ function searchInputFocus() {
 }
 
 function clearInput(e) {
+    console.trace(e);
     searchText.value = '';
     resultVisible.value = false;
     inputRef.value?.blur();
@@ -219,7 +220,7 @@ function showHistorySearchDetail(history){
 }
 
 function handleClickOutside(event) {
-    const searchContain = document.querySelector('.searchContain');
+    const searchContain = Array.from(document.querySelectorAll('.searchContain')).find(el => el.offsetParent !== null);
     if (searchContain && !searchContain.contains(event.target) && !event.target.classList.contains('showMore')) {
         clearInput();
     }
