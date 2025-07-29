@@ -662,14 +662,9 @@ onMounted(async () => {
       color: rgb(0, 153, 255) !important;
     }
    
-    .toolbar-right{
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding-right: 20px;
-      .view-big-image{
-        -webkit-app-region: no-drag;
-      }
+    
+    .view-big-image{
+      -webkit-app-region: no-drag;
     }
   }
 
