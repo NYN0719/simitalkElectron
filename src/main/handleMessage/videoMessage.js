@@ -1,5 +1,5 @@
-import { insertChatToTable, insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertGroupChatToTable, insertOrReplaceGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
+import { insertChatToTable, insertOrReplaceChatToTable,updateChatToTable } from '../SQLite/chatSQLiteManager'
+import { insertGroupChatToTable, insertOrReplaceGroupChatToTable,updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
@@ -30,18 +30,17 @@ export function downloadVideoImage(msgItem, msgData) {
 			
 			if (msgItem.chartType === 0) {
 				updateDataChat({ thirdID: msgItem.clientTableId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
-				
-				insertOrReplaceChatToTable(msgItem.clientTableId, msgData).then(() => {
+				updateChatToTable(msgItem.clientTableId, msgData).then(() => {
 					console.log('私聊视频缩略图下载成功，已更新数据库');
 				}).catch((error) => {
-					console.error('imageMsg downloadImage insertOrReplaceChatToTable error', error)
+					console.error('imageMsg downloadImage updateChatToTable error', error)
 				})
 			} else if (msgItem.chartType === 1) {
 				updateDataChat({ thirdID: msgItem.groupId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
-				insertOrReplaceGroupChatToTable(msgItem.groupId, msgData).then(() => {
+				updateGroupChatToTable(msgItem.groupId, msgData).then(() => {
 					console.log('群聊视频缩略图下载成功，已更新数据库');
 				}).catch((error) => {
-					console.error('imageMsg downloadImage insertOrReplaceGroupChatToTable error', error)
+					console.error('imageMsg downloadImage updateGroupChatToTable error', error)
 				})
 			}
 			return { success: true, localUrl: res };

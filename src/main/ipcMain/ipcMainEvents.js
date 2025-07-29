@@ -167,10 +167,8 @@ ipcMain.handle('save-image-by-base64', async (event, base64) => {
 });
 
 // 下载视频缩略图
-ipcMain.handle('download-video-image', async (event, msgItem) => {
+ipcMain.handle('download-video-image', async (event, msgItem,msgData) => {
   try {
-    const msgData = JSON.parse(JSON.stringify(msgItem))
-    delete msgData.messageBody
     const result = await downloadVideoImage(msgItem, msgData);
     return result;
   } catch (error) {

@@ -60,11 +60,7 @@ const reEdit = (chatItem) => {
 const showCard = async (event, id, objInfo) => {
   const userInfo = await getUserInfo();
   if (userInfo.id == id) return;
-  const friendListObj = (await getState("fiendList")) || [];
-  const friend =
-    friendListObj
-      .flatMap((friend) => friend.data)
-      .find((item) => item.userId === id) || null;
+  const friend = await window.api.getFriendByUserId(id)
   objInfo.isFriend = friend?true:false;
   objInfo.userHeadUrl = objInfo.avatar
   objInfo.userId = id;
@@ -129,11 +125,7 @@ const stopRightLongPress = async (event, friendId, objInfo) => {
   const userInfo = await getUserInfo();
   // 如果群组点击自己直接return
   if (nowSession.value.thirdType == 0 || userInfo.id == friendId) return;
-  const friendListObj = (await getState("fiendList")) || [];
-  const friend =
-    friendListObj
-      .flatMap((friend) => friend.data)
-      .find((item) => item.userId === friendId) || null;
+  const friend = await window.api.getFriendByUserId(friendId)
   if (friend?.userId) {
     objInfo.isFriend = true;
   } else {

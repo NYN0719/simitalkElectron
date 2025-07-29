@@ -46,10 +46,7 @@ const chatStore = useChatStore();
 const cardInfoFun = async (event, cardInfo) => {
   let msgContent = JSON.parse(cardInfo.msgContent);
   const userInfo = await getUserInfo();
-  const friendListObj = await getState("fiendList");
-  const friend = friendListObj
-    .flatMap((friend) => friend.data)
-    .find((item) => item.userId === msgContent.cardID);
+  const friend = await window.api.getFriendByUserId(msgContent.cardID)
   const userInfoObj = {
     markName: friend?.markName || "",
     userNick: friend?.userNick || msgContent.cardNick,

@@ -46,17 +46,10 @@ const getFriendInfo = async () => {
       friendId: props.thirdID,
     });
     riskLevel.value = content.friendInfo.riskLevel;
-    const fiendList = await getState("fiendList");
-
-    fiendList.forEach((item) => {
-      if (item.data) {
-        item.data.forEach((friend) => {
-          if (friend.userId === props.thirdID) {
-            friend.riskLevel = riskLevel.value;
-          }
-        });
-      }
-    });
+    const friend = await window.api.getFriendByUserId(props.thirdID)
+    if(friend){
+      friend.riskLevel = riskLevel.value;
+    }
     const sessionListMap = await getUserState("sessionListMap")||{}
     sessionListMap[props.thirdID].riskLevel = riskLevel.value
     setUserState("sessionListMap",sessionListMap);

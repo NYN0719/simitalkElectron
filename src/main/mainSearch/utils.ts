@@ -1,6 +1,6 @@
 import {store} from "../ele-store";
 import {pinyin} from 'pinyin-pro';
-
+import FriendManager from "../SQLite/friendManager";
 const cache = {
     friendList: [],
     groupList: [],
@@ -8,10 +8,8 @@ const cache = {
 
 export async function initFriendList() {
     // if (cache.friendList && cache.friendList.length>0) return cache.friendList;
-    const stateList = await store.get('fiendList');
-    cache.friendList = stateList.reduce((p, c, index) => {
-        return p.concat(c.data);
-    }, [])
+    const friendList = await FriendManager.getAllFriends() as []
+    cache.friendList = friendList;
     return cache.friendList;
 }
 

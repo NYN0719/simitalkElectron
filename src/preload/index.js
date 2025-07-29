@@ -78,7 +78,7 @@ const api = {
   //复制文件到 downloads 文件夹
   downloadImage: (msgItem) => ipcRenderer.invoke('download-image', msgItem),
   // 下载视频缩略图
-  downloadVideoImage: (msgItem) => ipcRenderer.invoke('download-video-image', msgItem),
+  downloadVideoImage: (msgItem,msgData) => ipcRenderer.invoke('download-video-image', msgItem,msgData),
   copyFileToDownloads: (filePath) => ipcRenderer.invoke('copy-file-to-downloads', filePath),
   // 获取文件信息
   checkFileExists:(filePath) => ipcRenderer.invoke('check-file-exists', filePath),
@@ -107,6 +107,7 @@ const api = {
   },
   aesEncrypt: (msgId, pass) => ipcRenderer.invoke('aes-encrypt', {msgId, pass}),
   aesDecrypt: (msgId, pass) => ipcRenderer.invoke('aes-decrypt', {msgId, pass}),
+  getFriendByUserId: (userId) => ipcRenderer.invoke('get-friend-by-user-id', userId),
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

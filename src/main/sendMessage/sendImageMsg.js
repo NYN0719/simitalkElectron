@@ -7,6 +7,7 @@ import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 import { imgMsgBodyToMsgContent } from './uitls/msgBodyToMsgContent.js'
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
+import FriendManager from "../SQLite/friendManager";
 async function sendImageMsg(data) {
   const userInfo = store.get(`state.userInfo`)
   const { msgContentString,msgContent } = imgMsgBodyToMsgContent(data)
@@ -87,8 +88,7 @@ async function insertImageChat(data) {
     } catch (error) {
       console.error('insertImageChat insertChatToTable error', error)
     }
-    const friendList = store.get(`fiendList`)
-    const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.targetID) || null;
+    const friend = await FriendManager.getFriendByUserId(data.targetID)
     const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
     const sessionItem = {
       ...localSession[0],
@@ -173,8 +173,7 @@ async function updateImageChat(data) {
   if (thirdType === 0) {
     await updateChatToTable(thirdID, { ...other, msgTime: timestamp })
     updateDataChat({ thirdID, ...other, msgTime: timestamp })
-    const friendList = store.get(`fiendList`)
-    const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.thirdID) || null;
+    const friend = await FriendManager.getFriendByUserId(data.thirdID)
     const localSession = await getSessionByThirIdFromTable(data.thirdID) || [];
     const sessionItem = {
       ...localSession[0],

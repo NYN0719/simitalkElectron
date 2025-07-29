@@ -36,6 +36,7 @@ import SensitiveWordsManager from '../sensitiveWordsManager'
 import { getI18nMainPath } from "../utils/i18n";
 import { getAllChatTableNames } from "../SQLite/SQLiteUtils";
 import ChatManager from "../SQLite/chatManager";
+import FriendManager from "../SQLite/friendManager";
 // 处理获取最近消息的请求
 ipcMain.handle("getRecentHistoryChat", async (event, { limit = 50 }) => {
   const data = {
@@ -89,11 +90,7 @@ ipcMain.handle("getSingleChatById", async (event, data) => {
         msg.markName = user.userMarkName;
       }
     }else{
-      const friendList = store.get(`fiendList`);
-      const friend =
-        friendList
-          .flatMap((group) => group.data)
-          .find((friend) => friend.userId === data.thirdID) || null;
+      const friend = await FriendManager.getFriendByUserId(data.thirdID)
       if (friend) {
         msg.userNick = friend.userNick;
         msg.markName = friend.markName;
@@ -276,11 +273,7 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
     msgData.userName = userInfo.userName;
   } else {
     if (thirdType === 0) {
-      const friendList = store.get(`fiendList`);
-      const friend =
-        friendList
-          .flatMap((group) => group.data)
-          .find((friend) => friend.userId === thirdID) || null;
+      const friend = await FriendManager.getFriendByUserId(thirdID)
       if (friend) {
         msgData.avatar = friend.userHeadUrl;
         msgData.userName = friend.userName;
@@ -308,22 +301,13 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
         msgData.isDeputyGroupMaster = isDeputyGroupMaster;
         msgData.isGroupMaster = isGroupMaster;
         if (!userMarkName) {
-          // 如果群组用户没有设置备注，则使用好友备注
-          const friendList = store.get(`fiendList`);
-          const friend =
-            friendList
-              .flatMap((group) => group.data)
-              .find((friend) => friend.userId === msgData.senderID) || null;
+          const friend = await FriendManager.getFriendByUserId(msgData.senderID)
           if (friend && friend?.markName) {
             msgData.markName = friend.markName;
           }
         }
       } else {
-        const friendList = store.get(`fiendList`);
-        const friend =
-          friendList
-            .flatMap((group) => group.data)
-            .find((friend) => friend.userId === msgData.senderID) || null;
+        const friend = await FriendManager.getFriendByUserId(msgData.senderID)
         if (friend) {
           msgData.avatar = friend.userHeadUrl;
           msgData.markName = friend.markName;
@@ -385,3 +369,7 @@ export function getAllHistoryChatResult() {
   myWindow.webContents.send(`reloadCurrentChatRoomData`);
 }
 
+ipcMain.handle('get-friend-by-user-id', async (event, userId) => {
+  const friend = await FriendManager.getFriendByUserId(userId)
+  return friend
+})

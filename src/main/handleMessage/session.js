@@ -10,7 +10,7 @@ import { debounce } from '../utils/index'
 import {getLastItemChatFromTable} from "../SQLite/chatSQLiteManager";
 // @/common/utils/init
 import { useAsyncData } from "../http/index";
-
+import FriendManager from "../SQLite/friendManager";
 /**
  * 设置会话信息。
  * @param {Object} item 包含会话相关数据的对象
@@ -114,19 +114,17 @@ async function setSession(item, length,forceAdd) {
       }
     } else if (newItem.chartType === 0) {
       const thirdID2 = newItem.clientTableId
-      const fiendList = store.get(`fiendList`);
-      const fiendInfo = fiendList.flatMap(fiend => fiend.data).find(item => item.userId === thirdID2);
-      if (fiendInfo && fiendInfo.userHeadUrl && fiendInfo.markName) {
-        sessionPic = fiendInfo.userHeadUrl
-        sessionName = fiendInfo.markName
+      const friendInfo = await FriendManager.getFriendByUserId(thirdID2)
+      if (friendInfo && friendInfo.userHeadUrl && friendInfo.markName) {
+        sessionPic = friendInfo.userHeadUrl
+        sessionName = friendInfo.markName
       } else {
         //重新获取 friendList
         await updateFriendList()
-        const fiendList = store.get(`fiendList`);
-        const fiendInfo = fiendList.flatMap(fiend => fiend.data).find(item => item.userId === thirdID2);
-        if (fiendInfo) {
-          sessionPic = fiendInfo.userHeadUrl
-          sessionName = fiendInfo.markName
+        const friendInfo = await FriendManager.getFriendByUserId(thirdID2)
+        if (friendInfo) {
+          sessionPic = friendInfo.userHeadUrl
+          sessionName = friendInfo.markName
         }
       }
 
