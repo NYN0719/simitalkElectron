@@ -15,7 +15,6 @@ import { MESSAGE_TYPE, MESSAGE_TRANSLATE_STATUS } from "@/constants";
 const { getI18nPath } = useI18nPath("message.renderer.store.pinia");
 import { updateChatMsgToTable } from "@/common/utils/ipcRender/ipcRenderChat";
 import { FORWARD_MSG_TYPE } from "@/constants";
-import { useChatCacheStore } from "./chatCache";
 const { ipcRenderer } = window.electron;
 export const useChatStore = defineStore("SimiTalk", () => {
   const translateMsgMap = ref({});
@@ -61,7 +60,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const draftList = ref([]) // 草稿列表
   const checkSessionStatusId = ref(null); // 需要检查会话状态的id
   const hasRevokePermission = ref(false) //当前会话的角色 0普通,1管理员,2群主
-
+  const isGetChatListFinish = ref(true) // 获取聊天列表是否完成
 
   // 合并消息查看
   const hebingMsgData = ref({
@@ -124,7 +123,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
   }
 
   async function getChaList(data) {
-    // console.log('getChaList',Date.now())
+    // console.log('getChaList111111',Date.now())
+    isGetChatListFinish.value = false
     const { thirdID, thirdType } = nowSession.value;
     if (data.thirdID === thirdID) {
       let netChange = false;
@@ -193,6 +193,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
           eventBus.emit("scrollToBottom");
         }
       }
+      isGetChatListFinish.value = true
       return list;
     }
   }
@@ -770,6 +771,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     checkSessionStatusId,
     autoTranslate,
     hasRevokePermission,
+    isGetChatListFinish,
     // Actions
     setHasRevokePermission,
     setCheckSessionStatusId,

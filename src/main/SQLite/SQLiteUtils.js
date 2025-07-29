@@ -459,11 +459,11 @@ function getGroupInfoTable({
   LIMIT ${pageSize} 
   `;
   return new Promise(async (resolve) => {
-    await createGroupChatTable(groupId)
     db.all(sql, (err, rows) => {
       if (err) {
         console.log('SQLiteUtils getGroupInfo error', err);
         resolve([]);
+        createGroupChatTable(groupId)
       } else {
         // 数据进行翻转
         const newRows = rows.reverse()
@@ -520,6 +520,7 @@ export function getChatGroupInfoTableAfter({groupId,msgTime,pageSize=20}){
       if (err) {
         console.log('SQLiteUtils getChatInfoTable error', err);
         resolve([]);
+        createGroupChatTable(groupId)
       } else {
         resolve(rows)
       }
@@ -528,11 +529,11 @@ export function getChatGroupInfoTableAfter({groupId,msgTime,pageSize=20}){
 }
  function getChatGroupTableLatest({groupId,pageSize=20}){
   return new Promise(async (resolve) => {
-    await createGroupChatTable(groupId)
     //获取当前时间戳
     const sql = `SELECT ci.* FROM groupChatTable_${groupId} ci ORDER BY ci.msgTime DESC LIMIT ${pageSize} `;
     db.all(sql, (err, rows) => {
       if (err) {
+        createGroupChatTable(groupId)
         console.log('SQLiteUtils getChatInfoTable error', err);
         resolve([]);
       } else {

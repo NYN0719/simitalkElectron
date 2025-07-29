@@ -67,7 +67,7 @@ async function handleImageMessage(msgItem, isHistory) {
 
     downloadImage(msgItem, isHistory, { ...msgData })
     try {
-      await insertChatToTable(msgItem.clientTableId, msgData)
+      await insertOrReplaceChatToTable(msgItem.clientTableId, msgData)
       if (!isHistory) {
         pushDataChat({
           thirdID: msgItem.clientTableId,
@@ -103,7 +103,7 @@ async function handleImageMessage(msgItem, isHistory) {
     }
     downloadImage(msgItem, isHistory, msgData)
     try {
-      await insertGroupChatToTable(msgItem.groupId, msgData)
+      await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData)
       //入库成功 渲染页面
       if (!isHistory) {
         pushDataChat({

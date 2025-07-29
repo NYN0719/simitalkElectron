@@ -202,11 +202,13 @@ function scrollerItemResize(){
 }
 const isMounted = ref(false);
 // 是否渲染完成，用于判断是否可以监听滚动
-watch(()=>nowSession.value.thirdID,()=>{
-   isMounted.value = false;
-   setTimeout(()=>{
-     isMounted.value = true;
-   },100)
+watch(()=>chatStore.isGetChatListFinish,(val)=>{
+  if(val){
+    isMounted.value = false;
+    setTimeout(()=>{
+      isMounted.value = true;
+    },100)
+  }
 },{
   immediate: true
 })

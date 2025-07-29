@@ -161,6 +161,20 @@ class FriendManager {
         await this.clearTableData();
         await this.batchInsertOrUpdateFriends(users);
     }
+    async getAllFriends(){
+        return new Promise((resolve, reject) => {
+            const sql = `SELECT * FROM ${this.tableName}`;
+            const db = getDatabaseConnection()
+            db.all(sql, (err, rows) => {
+                if (err) {
+                    console.error("getAllFriends error:", err);
+                    reject(err);
+                } else {
+                    resolve(rows);
+                }
+            });
+        });
+    }
 }
 
 export default FriendManager.getInstance();

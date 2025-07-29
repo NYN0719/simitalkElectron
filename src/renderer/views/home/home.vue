@@ -16,7 +16,6 @@ const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 import { useAsyncData } from "@/api";
 import useTranslate from "@/hook/useTranslate";
-import { useChatCacheStore } from "@/store/chatCache";
 import init from "@/common/utils/init";
 // 监听网络状态变化 
 ipcRenderer.on('network-status-changed', (event, isOnline) => {
