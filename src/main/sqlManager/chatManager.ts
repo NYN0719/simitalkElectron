@@ -97,7 +97,7 @@ class ChatManager {
     async insertChatData(item:ChatDataStruct): Promise<void> {
         return new Promise<void>((resolve, reject) => {
             const sql = `INSERT OR REPLACE INTO ${this.tableName} 
-                (sessionId,chatType,clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent,messageTranslateContent,messageTranslateStatus,callIdList) 
+                (sessionID,chatType,clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent,messageTranslateContent,messageTranslateStatus,callIdList) 
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
             const params = [
                 item.sessionID,
@@ -428,6 +428,36 @@ class ChatManager {
         });
         });
     }
+    // 获取会话的最后一条数据
+    async getLastItemChatData(sessionID: number,chatType: 0 | 1){
+        const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND chatType = ? ORDER BY msgTime DESC LIMIT 1`;
+        const db = getDatabaseConnection()
+        return new Promise<ChatDataStruct | null>((resolve, reject) => {
+            db.get(sql, [sessionID,chatType], (err, row: ChatDataStruct) => {
+                if (err) {
+                    console.error("getLastItemChatData error:", err);
+                    reject(err);
+                } else {
+                    resolve(row || null);
+                }
+            });
+        });
+    }
+    // 更新数据表中所有数据指定字段值
+    async updateChatDataAllColumnValue(sessionID: number,chatType: 0 | 1,columnName: string,columnValue: string){
+        const sql = `UPDATE ${this.tableName} SET ${columnName} = ? WHERE sessionID = ? AND chatType = ?`;
+        const db = getDatabaseConnection()
+        return new Promise<void>((resolve, reject) => {
+            db.run(sql, [columnValue,sessionID,chatType], (err) => {
+                if (err) {
+                    console.error("updateChatDataAllColumnValue error:", err);
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }    
 
     async clearChatData(){
         const sql = `DELETE FROM ${this.tableName}`;
@@ -443,6 +473,22 @@ class ChatManager {
             });
         });
     }
+    // 删除会话的全部数据
+    async deleteSessionChatData(sessionID: number,chatType: 0 | 1){
+        const sql = `DELETE FROM ${this.tableName} WHERE sessionID = ? AND chatType = ?`;
+        const db = getDatabaseConnection()
+        return new Promise<void>((resolve, reject) => {
+            db.run(sql, [sessionID,chatType], (err) => {
+                if (err) {
+                    console.error("deleteSessionChatData error:", err);
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }
+ 
     // 删除表
     async deleteTable(){
         return new Promise<void>((resolve, reject) => {
@@ -458,6 +504,7 @@ class ChatManager {
             });
         })
     }
+
 }
 
 export default ChatManager.getInstance();
