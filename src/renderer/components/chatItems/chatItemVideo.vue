@@ -222,7 +222,7 @@ const reUploadLoading = ref(false)
 const continueFile = async (isUpload, num) => {
   if (fileLoading.value) return;
   fileLoading.value = true;
-  
+  props.chatItem.videoImageLocalUrl = ''
   // 检查是否需要下载视频缩略图
   if (!isUpload && !props.chatItem.videoImageLocalUrl) {
     try {
@@ -242,8 +242,11 @@ const continueFile = async (isUpload, num) => {
           groupId: props.nowSession.thirdType === 1 ? props.nowSession.thirdID : null,
           msgContent: props.chatItem.msgContent,
         };
-        
-        const result = await window.api.downloadVideoImage(downloadParams);
+        const msgData = {
+          clientMsgID: props.nowSession.clientMsgID,
+          msgContent: props.chatItem.msgContent,
+        }
+        const result = await window.api.downloadVideoImage(downloadParams,msgData);
         if (result.success) {
           console.log('视频缩略图下载成功:', result.localUrl);
           // 更新本地状态
