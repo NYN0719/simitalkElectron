@@ -30,7 +30,8 @@ class GroupManager {
         "disturbSetting",
         "isTopChat",
         "autoTranslate",
-        "isOpen"
+        "isOpen",
+        "role"
     ]   
     private static instance: GroupManager;
     static getInstance() {
@@ -41,6 +42,7 @@ class GroupManager {
     }
 
     async createTable() {
+        await this.deleteTable();
         const sql = `CREATE TABLE IF NOT EXISTS ${this.tableName}(
             id INTEGER UNIQUE,
             groupCode TEXT,
@@ -67,7 +69,8 @@ class GroupManager {
             disturbSetting INTEGER,
             isTopChat INTEGER,
             autoTranslate INTEGER,
-            isOpen INTEGER
+            isOpen INTEGER,
+            role TEXT
         )`;
         return new Promise<void>((resolve, reject) => {
             const db = getDatabaseConnection()
@@ -151,7 +154,8 @@ class GroupManager {
                             group.disturbSetting,
                             group.isTopChat,
                             group.autoTranslate,
-                            group.isOpen
+                            group.isOpen,
+                            group.role
                         ]);
                     }
 
@@ -178,7 +182,6 @@ class GroupManager {
     // 删除群，然后插入新群
     async replaceGroups(groups:any[]): Promise<void> {
         if(!groups.length) return;
-        await this.clearTableData();
         await this.batchInsertOrUpdateGroups(groups);
     }
     async getAllGroups(): Promise<any[]> {
@@ -195,6 +198,21 @@ class GroupManager {
             });
         });
     }
+    // 删除表
+    async deleteTable(){
+        const sql = `DROP TABLE IF EXISTS ${this.tableName}`;
+        const db = getDatabaseConnection()
+        return new Promise<void>((resolve, reject) => {
+            db.run(sql, (err) => {
+                if (err) {
+                    console.error("deleteTable error:", err);
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }   
 }
 
 export default GroupManager.getInstance();

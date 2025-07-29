@@ -38,6 +38,7 @@ import { getAllChatTableNames } from "../SQLite/SQLiteUtils";
 import ChatManager from "../SQLite/chatManager";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
+import { transformGroupList, transformUserList } from "../utils/friendAndGroup";
 // 处理获取最近消息的请求
 ipcMain.handle("getRecentHistoryChat", async (event, { limit = 50 }) => {
   const data = {
@@ -378,4 +379,14 @@ ipcMain.handle('get-friend-by-user-id', async (event, userId) => {
 ipcMain.handle('get-group-by-group-id', async (event, groupId) => {
   const group = await GroupManager.getGroupById(groupId)
   return group
+})
+// 组装数据成原本接口查询的数据结构
+ipcMain.handle('get-friend-list-original', async (event) => {
+  const friendList = await FriendManager.getAllFriends()
+  return transformUserList(friendList)
+})
+
+ipcMain.handle('get-group-list-original', async (event) => {
+  const groupList = await GroupManager.getAllGroups()
+  return transformGroupList(groupList)  
 })

@@ -565,7 +565,7 @@ const updateFriendMarkName = async () => {
       groupName: newGroupName.value,
     });
 
-    const groupListObj = await getState("groupList");
+    const groupListObj = await window.api.getGroupListOriginal()
     groupListObj.forEach((ele) => {
       const targetId = nowSession.value.thirdID;
       ele.data = ele.data.map((item) => {
@@ -576,7 +576,7 @@ const updateFriendMarkName = async () => {
       });
     });
     nowSession.value.sessionName = newGroupName.value;
-    setState(groupListObj, "groupList");
+    ipcRenderer.send('createGroupTables', groupListObj)
     const data = {
       messageType: 15,
       chartType: nowSession.value.thirdType,

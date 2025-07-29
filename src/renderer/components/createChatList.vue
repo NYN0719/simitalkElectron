@@ -22,7 +22,7 @@ import {setOrUpdateGroupUserAll} from "@/common/utils/ipcRender/ipcRenderGroupUs
 
 // 获取好友列表
 const initFriendList = async () => {
-  const fiendListObj = await getState("fiendList");
+  const fiendListObj = await window.api.getFriendListOriginal()
   const userInfo = await getUserInfo();
   // 判断当前用户是否是群主
   const isGroupMaster = props.nowSession.groupUserId === userInfo.id;

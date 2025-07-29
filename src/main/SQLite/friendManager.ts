@@ -34,6 +34,7 @@ class FriendManager {
     }
 
     async createTable() {
+        await this.deleteTable();
         const sql = `CREATE TABLE IF NOT EXISTS ${this.tableName}(
             ID INTEGER PRIMARY KEY AUTOINCREMENT,
             userId INTEGER UNIQUE,
@@ -158,7 +159,6 @@ class FriendManager {
     // 删除好友，然后插入新好友
     async replaceFriends(users:any[]): Promise<void> {
         if(!users.length) return;
-        await this.clearTableData();
         await this.batchInsertOrUpdateFriends(users);
     }
     async getAllFriends(){
@@ -171,6 +171,20 @@ class FriendManager {
                     reject(err);
                 } else {
                     resolve(rows);
+                }
+            });
+        });
+    }
+    async deleteTable(){
+        const sql = `DROP TABLE IF EXISTS ${this.tableName}`;
+        const db = getDatabaseConnection()
+        return new Promise<void>((resolve, reject) => {
+            db.run(sql, (err) => {
+                if (err) {
+                    console.error("deleteTable error:", err);
+                    reject(err);
+                } else {
+                    resolve();
                 }
             });
         });

@@ -87,9 +87,10 @@ async function createGroupTables(event, groupList) {
     if (!group || !Array.isArray(group.data) || group.data.length === 0) {
       return []; // 处理空或无效的group.data
     }
-    return group.data;
+    let role = group.title;
+    let data = group.data.map(item=>({...item,role}));
+    return data
   });
-
   if (groupFlatList.length) {
     await GroupManager.replaceGroups(groupFlatList)
   }
@@ -151,6 +152,7 @@ ipcMain.on('insertOrReplaceSessionToTable', async (event, args) => {
 })
 
 ipcMain.on('createFriendTables', createFriendTables)
+ipcMain.handle('syncCreateFriendTables', createFriendTables)
 ipcMain.on('createGroupTables', createGroupTables)
 
 ipcMain.handle('download-file', async (event, fileUrl) => {
