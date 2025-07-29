@@ -417,7 +417,7 @@ async function getAllUnreadMessages(message){
           })
         })
         await Promise.all([...promises,...promises2]).catch(e=>{
-          console.log("save data error");
+          console.log("save data error",e);
         });
       }catch(e){
         console.log("处理未读消息错误",e)
@@ -490,7 +490,7 @@ async function getAllUnreadMessages(message){
           })
         })
         await Promise.all([...promises,...promises2]).catch(e=>{
-          console.log("save data error");
+          console.log("save data error",e);
         });
       }catch(e){
         console.log("处理未读消息错误",e)

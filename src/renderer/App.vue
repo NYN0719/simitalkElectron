@@ -17,4 +17,7 @@
 .fade-leave-to {
 	opacity: 0.5;
 }
+.el-message-box{
+	app-region: no-drag;
+}
 </style>
