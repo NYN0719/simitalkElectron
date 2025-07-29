@@ -29,7 +29,7 @@ async function setSession(item, length,forceAdd) {
   // 处理获取的会话信息，确保其为单个对象或null
   const sessionObj = sessionArr && sessionArr[0] ? sessionArr[0] : null;
   // 初始化会话图片和名称变量
-  let sessionPic = '';
+  let sessionPic = 'defultImg.png';
   let sessionName = '';
   
   // 如果存在会话对象，更新会话信息
@@ -98,14 +98,16 @@ async function setSession(item, length,forceAdd) {
       }
       // console.log('查询groupInfo',newItem.groupId,groupInfo)
       if (groupInfo) {
-        sessionPic = groupInfo.groupHeadUrl
-        sessionName = groupInfo.groupName
+        sessionPic = groupInfo.groupHeadUrl 
+        sessionName = groupInfo.groupName 
         // 确保群成员信息已加载
         try {
           await createGroupChatTable(newItem.groupId)
         } catch (error) {
           console.error('创建群聊表失败:', error)
         }
+      }else{
+        sessionName = thirdID
       }
 
 
@@ -168,6 +170,7 @@ async function setSession(item, length,forceAdd) {
       unreadNum: isAddUnreadNum ? Math.max(addLength,0) : 0,
       show: 0
     }
+     console.log(sqlData,'sqlData12123123123')
     const sessionContent = await getSessionContent(newItem, sqlData)
     sqlData.sessionContent = sessionContent
     // 插入会话数据到表中
