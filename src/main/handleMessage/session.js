@@ -17,7 +17,6 @@ import FriendManager from "../SQLite/friendManager";
  * @returns {Boolean} 如果更新了会话信息返回false，否则无返回值（async 函数总是返回 Promise）
  */
 async function setSession(item, length,forceAdd) {
-
   const addLength = length || 1
   let isAddUnreadNum = true;
   // 复制item对象，避免直接修改传入的对象
@@ -74,6 +73,18 @@ async function setSession(item, length,forceAdd) {
       // 撤回消息，未读数减一
       sessionObj.unreadNum--
     }
+    if(!sessionObj.sessionPic){
+      const groupInfoObj = await useAsyncData("simpleGroupInfo", {
+        userId:userId,
+        groupId: newItem.groupId,
+      })
+      if(groupInfoObj){
+         sessionObj.sessionPic = groupInfoObj.content.groupInfo.groupHeadUrl 
+      }else{
+        sessionObj.sessionPic= sessionPic
+      }
+     
+    }
     sessionObj.sessionTime = newItem.msgTime || new Date().getTime()
   
     // 将更新后的会话对象写回会话表
@@ -96,7 +107,6 @@ async function setSession(item, length,forceAdd) {
       if(groupInfoObj?.resultCode==200){
          groupInfo = groupInfoObj?.content?.groupInfo
       }
-      // console.log('查询groupInfo',newItem.groupId,groupInfo)
       if (groupInfo) {
         sessionPic = groupInfo.groupHeadUrl 
         sessionName = groupInfo.groupName 
@@ -170,7 +180,6 @@ async function setSession(item, length,forceAdd) {
       unreadNum: isAddUnreadNum ? Math.max(addLength,0) : 0,
       show: 0
     }
-     console.log(sqlData,'sqlData12123123123')
     const sessionContent = await getSessionContent(newItem, sqlData)
     sqlData.sessionContent = sessionContent
     // 插入会话数据到表中
