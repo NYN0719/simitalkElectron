@@ -222,7 +222,6 @@ const reUploadLoading = ref(false)
 const continueFile = async (isUpload, num) => {
   if (fileLoading.value) return;
   fileLoading.value = true;
-  props.chatItem.videoImageLocalUrl = ''
   // 检查是否需要下载视频缩略图
   if (!isUpload && !props.chatItem.videoImageLocalUrl) {
     try {
