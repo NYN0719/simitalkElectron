@@ -83,8 +83,8 @@ const getFriendListAndGroupList = async () => {
     await Promise.all([
       ipcRenderer.send('createFriendTables', userFiendListObj?.content.data),
       ipcRenderer.send('createGroupTables', groupGroupListObj?.content.data),
-      // setState(groupGroupListObj?.content.data, 'groupList'),
-      // setState(userFiendListObj?.content.data, 'fiendList'),
+      setState(groupGroupListObj?.content.data, 'groupList'),
+      setState(userFiendListObj?.content.data, 'fiendList'),
     ])
 
     return { userFiendListObj, groupGroupListObj }
