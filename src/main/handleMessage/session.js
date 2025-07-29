@@ -17,7 +17,6 @@ import FriendManager from "../SQLite/friendManager";
  * @returns {Boolean} 如果更新了会话信息返回false，否则无返回值（async 函数总是返回 Promise）
  */
 async function setSession(item, length,forceAdd) {
-
   const addLength = length || 1
   let isAddUnreadNum = true;
   // 复制item对象，避免直接修改传入的对象
@@ -29,7 +28,7 @@ async function setSession(item, length,forceAdd) {
   // 处理获取的会话信息，确保其为单个对象或null
   const sessionObj = sessionArr && sessionArr[0] ? sessionArr[0] : null;
   // 初始化会话图片和名称变量
-  let sessionPic = '';
+  let sessionPic = 'defultImg.png';
   let sessionName = '';
   
   // 如果存在会话对象，更新会话信息
@@ -74,6 +73,18 @@ async function setSession(item, length,forceAdd) {
       // 撤回消息，未读数减一
       sessionObj.unreadNum--
     }
+    if(!sessionObj.sessionPic){
+      const groupInfoObj = await useAsyncData("simpleGroupInfo", {
+        userId:userId,
+        groupId: newItem.groupId,
+      })
+      if(groupInfoObj){
+         sessionObj.sessionPic = groupInfoObj.content.groupInfo.groupHeadUrl 
+      }else{
+        sessionObj.sessionPic= sessionPic
+      }
+     
+    }
     sessionObj.sessionTime = newItem.msgTime || new Date().getTime()
   
     // 将更新后的会话对象写回会话表
@@ -96,16 +107,17 @@ async function setSession(item, length,forceAdd) {
       if(groupInfoObj?.resultCode==200){
          groupInfo = groupInfoObj?.content?.groupInfo
       }
-      // console.log('查询groupInfo',newItem.groupId,groupInfo)
       if (groupInfo) {
-        sessionPic = groupInfo.groupHeadUrl
-        sessionName = groupInfo.groupName
+        sessionPic = groupInfo.groupHeadUrl 
+        sessionName = groupInfo.groupName 
         // 确保群成员信息已加载
         try {
           await createGroupChatTable(newItem.groupId)
         } catch (error) {
           console.error('创建群聊表失败:', error)
         }
+      }else{
+        sessionName = thirdID
       }
 
 
