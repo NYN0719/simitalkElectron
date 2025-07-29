@@ -133,7 +133,7 @@ export async function downLoadChunkOracle(data) {
             throw new Error(`downLoadChunkOracle Unexpected status code: ${response.status}`);
         }
     } catch (error) {
-        console.log('downLoadChunkOracle error')
+        console.log('downLoadChunkOracle error',error?.message)
         // throw error;
         // throw new Error(`downLoadChunkOracle`);
     }

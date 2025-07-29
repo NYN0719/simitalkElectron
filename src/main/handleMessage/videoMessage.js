@@ -95,7 +95,7 @@ async function handleVideoMessage(msgItem, isHistory) {
 		}
 		//插入好友消息
 		try {
-			await insertChatToTable(msgItem.clientTableId, msgData)
+			await insertOrReplaceChatToTable(msgItem.clientTableId, msgData)
 			//入库成功 渲染页面
 			if (!isHistory) {
 				pushDataChat({
@@ -140,7 +140,7 @@ async function handleVideoMessage(msgItem, isHistory) {
 			callIdList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
 		}
 		try {
-			await insertGroupChatToTable(msgItem.groupId, msgData)
+			await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData)
 			//入库成功 渲染页面
 			if (!isHistory) {
 				pushDataChat({
