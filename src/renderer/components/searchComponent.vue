@@ -167,7 +167,6 @@ function searchInputFocus() {
 }
 
 function clearInput(e) {
-    console.trace(e);
     searchText.value = '';
     resultVisible.value = false;
     inputRef.value?.blur();
