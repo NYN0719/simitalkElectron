@@ -203,7 +203,7 @@ const currentMedia = computed(() => {
 
 const isDownloadBigImage = ref(true)
 const showBigImage = computed(()=>{
-  if(msgSource.value === 'chat'){
+  if(msgSource.value === 'chat' && mediaType.value === 'image'){
     return !isDownloadBigImage.value
   }
   return false
