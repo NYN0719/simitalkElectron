@@ -22,7 +22,7 @@ import { videoMsgBodyToMsgContent } from './uitls/msgBodyToMsgContent.js'
 import { videoMsgToSocketMsg } from "./uitls/msgToSocketMsg.js";
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
-
+import FriendManager from "../SQLite/friendManager";
 export async function insertVideoToChatOrGroup(data) {
     const { messageType, chartType, messageBody } = data;
     const userInfo = store.get(`state.userInfo`);
@@ -49,11 +49,7 @@ export async function insertVideoToChatOrGroup(data) {
         } catch (error) {
             console.error('insertFileChat error', error)
         }
-        const friendList = store.get(`fiendList`);
-        const friend =
-            friendList
-                .flatMap((group) => group.data)
-                .find((friend) => friend.userId === data.targetID) || null;
+        const friend = await FriendManager.getFriendByUserId(data.targetID)
         const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
         const sessionItem = {
             ...localSession[0],

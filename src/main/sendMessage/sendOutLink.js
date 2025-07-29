@@ -10,7 +10,7 @@ import { pushDataChat } from '../ipcMain/ipcMainChat'
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
-
+import FriendManager from "../SQLite/friendManager";
 // 插入单人
 async function insertPersonChart(data) {
   const userInfo = store.get(`state.userInfo`);
@@ -79,11 +79,7 @@ async function updateOutLinkSession(data) {
     show: 0,
   };
   if (data.chartType === 0) {
-    const friendList = store.get(`fiendList`);
-    const friend =
-      friendList
-        .flatMap((group) => group.data)
-        .find((friend) => friend.userId === data.targetID) || null;
+    const friend = await FriendManager.getFriendByUserId(data.targetID)
     sessionItem.sessionPic = friend.userHeadUrl;
     sessionItem.sessionName = friend.markName || friend.userNick;
   } else if (data.chartType === 1) {

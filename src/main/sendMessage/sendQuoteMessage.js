@@ -22,7 +22,7 @@ import { pushDataChat } from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
-
+import FriendManager from "../SQLite/friendManager";
 
 const Adaptation = (messageText, callIdList) => {
     const callSign = '\u00A0';
@@ -85,8 +85,7 @@ async function sendQuoteMessage(data) {
     if (data.chartType === 0) {
         socketMsg.friendUserId = data.targetID;
         // session
-        const friendList = store.get(`fiendList`)
-        const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.targetID) || null;
+        const friend = await FriendManager.getFriendByUserId(data.targetID)
         const friendInfo = {
             sessionPic: friend.userHeadUrl,
             sessionName: friend.markName || friend.userNick,
@@ -118,22 +117,7 @@ async function sendQuoteMessage(data) {
     // 插入消息
     await insertChart(data)
     sendMsg(socketMsg)
-    // // 确保sessionName不为空
-    // if (!sessionItemData.sessionName) {
-    //     if (data.chartType === 0) {
-    //         const friendList = store.get(`fiendList`)
-    //         const friend = friendList.flatMap(group => group.data).find(friend => friend.userId === data.targetID)
-    //         if (friend) {
-    //             sessionItemData.sessionName = friend.markName
-    //         }
-    //     } else if (data.chartType === 1) {
-    //         const groupList = store.get(`groupList`)
-    //         const group = groupList.flatMap(group => group.data).find(group => group.id === data.targetID)
-    //         if (group) {
-    //             sessionItemData.sessionName = group.groupName
-    //         }
-    //     }
-    // }
+  
     // 更新会话列表
    await updateSessionToTableAndNotifyRenderer(sessionItemData)
 }

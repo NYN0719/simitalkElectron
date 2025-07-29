@@ -107,6 +107,7 @@ const api = {
   },
   aesEncrypt: (msgId, pass) => ipcRenderer.invoke('aes-encrypt', {msgId, pass}),
   aesDecrypt: (msgId, pass) => ipcRenderer.invoke('aes-decrypt', {msgId, pass}),
+  getFriendByUserId: (userId) => ipcRenderer.invoke('get-friend-by-user-id', userId),
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

@@ -212,14 +212,9 @@ const sessionGG = async (nowSession) => {
         .request("userUserInfo", {
           userId: thirdID,
         })
-        .then((userUserInfo) => {
+        .then(async (userUserInfo) => {
           //更新本地 store
-          getState("fiendList")
-            .then((friendList) => {
-              const fiendInfo =
-                friendList
-                  .flatMap((fiend) => fiend.data)
-                  .find((item) => item.userId === thirdID) || null;
+              const fiendInfo = await window.api.getFriendByUserId(thirdID)
               if (!fiendInfo) return;
               if (
                 fiendInfo.userNick !== userUserInfo.content.data?.userNick ||
@@ -236,7 +231,6 @@ const sessionGG = async (nowSession) => {
                 nowSession.sessionName =
                   fiendInfo.markName || fiendInfo.userNick;
                 updateSessionobj(nowSession);
-                setState(friendList, "fiendList");
               }
             })
             .catch((error) => {
@@ -244,8 +238,7 @@ const sessionGG = async (nowSession) => {
                 console.error("Error fetching user info:", error);
               }
             });
-        });
-    }
+     }
   }, 500);
 };
 const chatWarningRef = ref(null);
@@ -617,10 +610,7 @@ const showCard = async (event, id, objInfo) => {
   if (userInfo.id === id) {
     return false;
   }
-  const friendListObj = (await getState("fiendList")) || [];
-  const friend = friendListObj
-    .flatMap((friend) => friend.data)
-    .find((item) => item.userId === id);
+  const friend = await window.api.getFriendByUserId(id)
   chatStore.setUserInfoCard({
     show: true,
     x: event.pageX - 300,

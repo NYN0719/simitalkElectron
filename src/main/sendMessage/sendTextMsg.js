@@ -14,7 +14,7 @@ import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session"
 import { pushDataChat,updateDataChat } from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
-
+import FriendManager from "../SQLite/friendManager";
 async function sendTextMsg(data) {
   const userInfo = store.get(`state.userInfo`);
   if (data.chartType === 0) {
@@ -71,11 +71,7 @@ async function sendTextMsg(data) {
       },
     };
     sendMsg(socketMsg);
-    const friendList = store.get(`fiendList`);
-    const friend =
-      friendList
-        .flatMap((group) => group.data)
-        .find((friend) => friend.userId === data.targetID) || null;
+    const friend = await FriendManager.getFriendByUserId(data.targetID)
     const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
     const sessionItem = {
       thirdID: data.targetID,
@@ -181,11 +177,7 @@ async function updateChartSession(data) {
     show: 0,
   };
   if (data.chartType === 0) {
-    const friendList = store.get(`fiendList`);
-    const friend =
-      friendList
-        .flatMap((group) => group.data)
-        .find((friend) => friend.userId === data.targetID) || null;
+    const friend = await FriendManager.getFriendByUserId(data.targetID)
     sessionItem.sessionPic = friend.userHeadUrl;
     sessionItem.sessionName = friend.markName || friend.userNick;
   } else if (data.chartType === 1) {

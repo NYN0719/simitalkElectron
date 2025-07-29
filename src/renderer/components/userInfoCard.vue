@@ -128,16 +128,10 @@ const sendMsg = async (chartType, item) => {
     };
   } else {
     //从本地好友列表获取用户昵称
-    const fiendListObj = await getState("fiendList");
+    const friend = await window.api.getFriendByUserId(thirdID)
     let userNickname = item.markName || item.userNick;
-    if (fiendListObj) {
-      for (const group of fiendListObj) {
-        const foundUser = group.data.find((user) => user.userId === thirdID);
-        if (foundUser) {
-          userNickname = foundUser.markName || foundUser.userNick;
-          break;
-        }
-      }
+    if (friend) {
+      userNickname = friend.markName || friend.userNick;
     }
     sessionItem = {
       thirdID: thirdID,
