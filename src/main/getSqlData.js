@@ -99,13 +99,13 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
   }
 }
 
-export async function modifyChatItem(item, nowSession,userInfo,allFriendList) {
+export async function modifyChatItem(item, nowSession,userInfo,) {
   if (item.msgBelong === 1) {
-    const fiendInfo = allFriendList.find((info) => info.userId === item.senderID);
-    item.avatar = fiendInfo.userHeadUrl;
-    item.nickName = fiendInfo.userNick ? fiendInfo.userNick : "";
-    item.markName = fiendInfo.markName ? fiendInfo.markName : "";
-    item.userNick = fiendInfo.userNick? fiendInfo.userNick : "";
+    const friendInfo = await FriendManager.getFriendByUserId(item.senderID)||{}
+    item.avatar = friendInfo.userHeadUrl;
+    item.nickName = friendInfo.userNick ? friendInfo.userNick : "";
+    item.markName = friendInfo.markName ? friendInfo.markName : "";
+    item.userNick = friendInfo.userNick? friendInfo.userNick : "";
     if (calculateEffectiveLength(item.nickName) > 20) {
       item.nickName = truncateToValidLength(item.nickName, 20) + "...";
     }
@@ -192,7 +192,6 @@ export const getChat = async (
         userId: userInfo.id
       })
     }
-    const allFriendList = await FriendManager.getAllFriends();
     //获取会当前会话数据
     //  统一由messageStateManager处理
     for (let i = 0; i < data.length; i++) {
@@ -223,7 +222,7 @@ export const getChat = async (
         }
         updateChatToTable(friendID, item);
       }
-      await modifyChatItem(item, nowSession,userInfo,allFriendList);
+      await modifyChatItem(item, nowSession,userInfo);
     }
     return data;
   } catch (error) {
@@ -233,7 +232,7 @@ export const getChat = async (
 };
 export const userInfoCache = new Map();
 
-async function modifyGroupItem(item, nowSession,userInfo,allFriendList) {
+async function modifyGroupItem(item, nowSession,userInfo) {
   if (item.senderID === userInfo.id) {
     item.avatar = userInfo.userHeadUrl;
     item.nickName = userInfo.userName;
@@ -244,7 +243,7 @@ async function modifyGroupItem(item, nowSession,userInfo,allFriendList) {
 
     // 异步获取用户信息
     queueMicrotask(async () => {
-      const friend = allFriendList.find((friend) => friend.userId === item.senderID);
+      const friend = await FriendManager.getFriendByUserId(item.senderID)
       if (friend) {
         Object.assign(item, {
           avatar: friend.userHeadUrl,
@@ -346,8 +345,6 @@ export const getGroupChat = async (
       userId: userInfo.id
     })
   }
-  const allFriendList = await FriendManager.getAllFriends();
-  // console.log('allFriendList',Date.now())
   getGroupUserByGroupIdFromTable(groupID).then(async (groupUserList)=>{
     if (groupUserList.length == 0) {
       const res = await useAsyncData("groupGroupInfo", {
@@ -403,7 +400,7 @@ export const getGroupChat = async (
           clientMsgID: item.clientMsgID,
         });
       }
-      await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo,allFriendList);
+      await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo);
       const groupUserTableInfo = await getGroupUserByGroupIdAndUserIdFromTable(
         item.senderID,
         groupID

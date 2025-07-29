@@ -1,5 +1,5 @@
 import { insertChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
+import { insertGroupChatToTable,insertOrReplaceGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
@@ -70,7 +70,7 @@ async function handleFileMessage(msgItem, isHistory) {
 			callIdList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
 		}
 		try {
-			await insertGroupChatToTable(msgItem.groupId, msgData)
+			await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData)
 			//入库成功 渲染页面
 			if (!isHistory) {
 				pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
