@@ -13,8 +13,8 @@ import { ipcMain } from 'electron'
 
 
 // 插入图片消息
-ipcMain.on("insertImageChat", (event, arg) => {
-    insertImageChat(arg);
+ipcMain.handle("insertImageChat",async (event, arg) => {
+    return await insertImageChat(arg);
 });
 
 // 更新图片消息

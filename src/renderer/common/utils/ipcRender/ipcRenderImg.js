@@ -12,7 +12,7 @@ const { ipcRenderer } = window.electron;
  * 异步插入图片消息
  * @param {*} data 
  */
-export function insertImageChat(data) {
+export async function insertImageChat(data) {
     const sendData = {
         messageType: data.messageType,
         chartType: data.chartType,
@@ -21,7 +21,7 @@ export function insertImageChat(data) {
             ...data.messageBody,
         },
     };
-    ipcRenderer.send("insertImageChat", sendData);
+    await ipcRenderer.invoke("insertImageChat", sendData);
 }
 /**
  * 更新图片消息

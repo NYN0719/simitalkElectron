@@ -135,7 +135,7 @@ async function insertImageChat(data) {
       unreadNum: 0,
       show: 0
     }
-   await  updateSessionToTableAndNotifyRenderer(sessionItem)
+    await updateSessionToTableAndNotifyRenderer(sessionItem)
   }
 }
 
