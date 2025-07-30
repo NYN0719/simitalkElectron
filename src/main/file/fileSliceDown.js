@@ -201,6 +201,21 @@ export default class FileSliceDownloader extends EventEmitter {
         }
         if(this.downloadErrorChunks.length > 0){
             console.log('重试三次下载失败，结束下载')
+            // 三次失败，设置为未下载状态
+            let { clientMsgID,thirdID, thirdType, msgContent ,isForward} = this.fileData;
+            if(isForward){
+                updateForwardFileState(this.fileData,0,finalFilePath)
+            }else{
+                msgContent = JSON.parse(msgContent)
+                msgContent.fileState = 0
+                msgContent = JSON.stringify(msgContent)
+                updateFileToChatOrGroup({
+                    thirdID,
+                    thirdType,
+                    clientMsgID,
+                    msgContent
+                }) 
+            }
             return
         }
         retries = 3
