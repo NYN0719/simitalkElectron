@@ -1,5 +1,5 @@
-import { insertChatToTable, insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertGroupChatToTable, insertOrReplaceGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
+import { updateChatToTable, insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
+import { updateGroupChatToTable, insertOrReplaceGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
@@ -141,26 +141,16 @@ async function downloadBigImage(msgData,session) {
     }
     msgData.msgContent = JSON.stringify(parseMsgContent)
     const copyMsgData = {
-      ID: msgData.ID,
       clientMsgID:msgData.clientMsgID,
-      serverMsgID:msgData.serverMsgID,
-      senderID:msgData.senderID,
-      msgBelong:msgData.msgBelong,
-      msgType:msgData.msgType,
-      msgState:msgData.msgState,
-      msgTime:msgData.msgTime,
       msgContent:msgData.msgContent,
-      msgRiskInfo:msgData.msgRiskInfo,
-      messageTranslateContent:msgData.messageTranslateContent,
-      messageTranslateStatus:msgData.messageTranslateStatus,
     }
     
     if (session.chartType === 0) {
       updateDataChat({ thirdID: session.thirdID, clientMsgID: msgData.clientMsgID, msgContent: msgData.msgContent })
-      insertOrReplaceChatToTable(session.thirdID, copyMsgData)
+      updateChatToTable(session.thirdID, copyMsgData)
     } else if (session.chartType === 1) {
       updateDataChat({ thirdID: session.thirdID, clientMsgID: msgData.clientMsgID, msgContent: msgData.msgContent })
-      insertOrReplaceGroupChatToTable(session.thirdID, copyMsgData)
+      updateGroupChatToTable(session.thirdID, copyMsgData)
     }
     return res
   

@@ -11,7 +11,6 @@ import { useChatStore } from '@/store/pinia'
 import { getUserInfo } from '@/store'
 import { setState, setStateSync } from '@/store'
 
-
 /**
  * @description: 获取好友请求
  * @param {*}
@@ -47,8 +46,8 @@ export async function getFriendList({ isSync = false }) {
     }
     const userFiendListObj = await useAsyncData('userFiendList', reData)
     if (isSync) {
-        setStateSync(userFiendListObj?.content.data, 'fiendList')
+        await ipcRenderer.invoke('syncCreateFriendTables', userFiendListObj?.content.data)
     } else {
-        setState(userFiendListObj?.content.data, 'fiendList')
+        ipcRenderer.send('createFriendTables', userFiendListObj?.content.data)
     }
 }

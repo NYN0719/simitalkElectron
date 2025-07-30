@@ -8,6 +8,7 @@ import { imgMsgBodyToMsgContent } from './uitls/msgBodyToMsgContent.js'
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
 import FriendManager from "../SQLite/friendManager";
+import GroupManager from "../SQLite/groupManager";
 async function sendImageMsg(data) {
   const userInfo = store.get(`state.userInfo`)
   const { msgContentString,msgContent } = imgMsgBodyToMsgContent(data)
@@ -121,8 +122,7 @@ async function insertImageChat(data) {
     } catch (error) {
       console.error('insertImageChat insertGroupChatToTable error', error)
     }
-    const groupList = store.get(`groupList`)
-    const group = groupList.flatMap(group => group.data).find(group => group.id === data.targetID) || null;
+    const group = await GroupManager.getGroupById(data.targetID)
     const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
     const sessionItem = {
       ...localSession[0],
@@ -189,8 +189,7 @@ async function updateImageChat(data) {
   } else if (thirdType === 1) {
     await updateGroupChatToTable(thirdID, { ...other, msgTime: timestamp })
     updateDataChat({ thirdID, ...other, msgTime: timestamp })
-    const groupList = store.get(`groupList`)
-    const group = groupList.flatMap(group => group.data).find(group => group.id === data.thirdID) || null;
+    const group = await GroupManager.getGroupById(data.thirdID)
     const localSession = await getSessionByThirIdFromTable(data.thirdID) || [];
     const sessionItem = {
       ...localSession[0],

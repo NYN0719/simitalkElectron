@@ -74,11 +74,7 @@ const updateFriendMarkName = async () => {
     reData
   );
   inputMarkName.value = false;
-  const fiendListReData = {
-    userId: userInfo.id,
-  };
-  const userFiendListObj = await useAsyncData("userFiendList", fiendListReData);
-  setState(userFiendListObj.content.data, "fiendList");
+ 
   getFriendListAndGroupList();
 
   // 如果是群聊中修改备注，需要更新群组用户信息

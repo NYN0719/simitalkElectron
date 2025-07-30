@@ -22,7 +22,7 @@ import {setOrUpdateGroupUserAll} from "@/common/utils/ipcRender/ipcRenderGroupUs
 
 // 获取好友列表
 const initFriendList = async () => {
-  const fiendListObj = await getState("fiendList");
+  const fiendListObj = await window.api.getFriendListOriginal()
   const userInfo = await getUserInfo();
   // 判断当前用户是否是群主
   const isGroupMaster = props.nowSession.groupUserId === userInfo.id;
@@ -331,10 +331,7 @@ const submit = async () => {
     }
   }
   await getFriendListAndGroupList();
-  const groupList = await getState("groupList") ||[];
-  const nowGroup = groupList
-    .flatMap((group) => group.data)
-    .find((item) => item.id === props.nowSession.thirdID);
+  const nowGroup = await window.api.getGroupByGroupId(props.nowSession.thirdID)
   chatStore.setNowGroup(nowGroup);
   emit("getList");
   cancle();
@@ -356,10 +353,7 @@ const sendMsg = async (obj) => {
 
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
-  const groupList = await getState("groupList");
-  const nowGroup = groupList
-    .flatMap((group) => group.data)
-    .find((item) => item.id === thirdID);
+  const nowGroup = await window.api.getGroupByGroupId(thirdID)
   chatStore.setNowGroup(nowGroup);
 };
 </script>

@@ -233,8 +233,8 @@ const initFriendList = async () => {
     // });
     pageLoading.value = false;
     // 获取所有的群
-    const groupListObj = await getState("groupList");
-    const friendListObj = await getState("fiendList");
+    const groupListObj = await window.api.getGroupListOriginal()
+    const friendListObj = await window.api.getFriendListOriginal()
     friendList.value = [...friendListObj, ...groupListObj];
   } catch {
     pageLoading.value = false;

@@ -73,8 +73,8 @@ const groupList = ref([]);
 //被选中好友、群
 const selectedfriend = ref({});
 const initFriendList = async () => {
-  const fiendListObj = await getState("fiendList");
-  const groupListObj = await getState("groupList");
+  const fiendListObj = await window.api.getFriendListOriginal()
+  const groupListObj = await window.api.getGroupListOriginal()
   const selectedfriendObj = await getState("selectedfriend");
   if (fiendListObj && fiendListObj.length > 0) {
     friendList.value = fiendListObj;
@@ -179,7 +179,7 @@ const updateFriendMarkName = async () => {
   };
   const userFiendListObj = await useAsyncData("userFiendList", fiendListReData);
   friendList.value = userFiendListObj.content.data;
-  setState(userFiendListObj.content.data, "fiendList");
+  ipcRenderer.send('createFriendTables', userFiendListObj?.content.data)
   // 更新 selectedfriend 的状态
   const updatedSelectedFriend = {
     ...selectedfriend.value,

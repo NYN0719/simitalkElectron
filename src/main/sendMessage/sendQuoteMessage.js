@@ -23,7 +23,7 @@ import SensitiveWordsManager from '../sensitiveWordsManager'
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
 import FriendManager from "../SQLite/friendManager";
-
+import GroupManager from "../SQLite/groupManager";
 const Adaptation = (messageText, callIdList) => {
     const callSign = '\u00A0';
     try {
@@ -97,8 +97,7 @@ async function sendQuoteMessage(data) {
         // 群聊
         socketMsg.groupId = data.targetID;
         // session
-        const groupList = store.get(`groupList`)
-        const group = groupList.flatMap(group => group.data).find(group => group.id === data.targetID) || null;
+        const group = await GroupManager.getGroupById(data.targetID)
         const groupInfo = { sessionPic: group.groupHeadUrl, sessionName: group.groupName }
         sessionItemData = { ...sessionItemData, ...groupInfo }
     }

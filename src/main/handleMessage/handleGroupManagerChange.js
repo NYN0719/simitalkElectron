@@ -3,14 +3,13 @@ import {getGroupUserByGroupIdFromTable} from "../SQLite/groupUserManager";
 import {setOrUpdateGroupUserAll} from "../ipcMain/ipcMainGroupUser";
 import {notifyRenderer} from "../ipcMain/ipcMainEvents";
 import {useAsyncData} from "../http";
-
+import GroupManager from "../SQLite/groupManager";
 const reqCache = new Set();
 
-export default function handleGroupManagerChange(message,force) {
+export default async function handleGroupManagerChange(message,force) {
     const {userInfo} = getState();
-    const groupList = store.get('groupList');
-    const gropData = groupList.reduce((p,c)=> p.concat(c.data),[]);
-    if(!gropData.find(item=> item.id == message.groupId)){
+    const group = await GroupManager.getGroupById(message.groupId);
+    if(!group){
         return;
     }
     getGroupUserByGroupIdFromTable(message.groupId).then(async (groupUserList) => {

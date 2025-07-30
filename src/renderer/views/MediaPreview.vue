@@ -15,11 +15,8 @@
           <el-icon @click="scaleToOriginal"><ScaleToOriginal /></el-icon>
           <el-icon @click="rotateLeft"><RefreshLeft /></el-icon>
           <el-icon @click="rotateRight"><RefreshRight /></el-icon>
-          
         </template>
         <el-icon @click="saveMedia"><Download /></el-icon>
-      </div>
-      <div class="toolbar-right">
         <el-button type="primary" plain class="view-big-image" size="small"  v-if="showBigImage" @click="downLoadBigImage">{{getI18nPath('viewBigImage')}}</el-button>
       </div>
     </div>
@@ -665,14 +662,9 @@ onMounted(async () => {
       color: rgb(0, 153, 255) !important;
     }
    
-    .toolbar-right{
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding-right: 20px;
-      .view-big-image{
-        -webkit-app-region: no-drag;
-      }
+    
+    .view-big-image{
+      -webkit-app-region: no-drag;
     }
   }
 

@@ -16,8 +16,8 @@
         :lazy="true"
       />
       <div class="again-local-url">
-        <el-icon  v-if="loading || !chatItem.localUrl"><Loading /></el-icon>
-        <el-icon v-else><Refresh /></el-icon>
+        <el-icon v-if="!loading"><Refresh /></el-icon>
+        <el-icon  v-else><Loading /></el-icon>
       </div>
     </div>
     <div v-else>

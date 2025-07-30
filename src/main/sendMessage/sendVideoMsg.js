@@ -23,6 +23,7 @@ import { videoMsgToSocketMsg } from "./uitls/msgToSocketMsg.js";
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
 import FriendManager from "../SQLite/friendManager";
+import GroupManager from "../SQLite/groupManager";
 export async function insertVideoToChatOrGroup(data) {
     const { messageType, chartType, messageBody } = data;
     const userInfo = store.get(`state.userInfo`);
@@ -73,11 +74,7 @@ export async function insertVideoToChatOrGroup(data) {
         } catch (error) {
             console.error('insertOrReplaceGroupChatToTable error', error)
         }
-        const groupList = store.get(`groupList`);
-        const group =
-            groupList
-                .flatMap((group) => group.data)
-                .find((group) => group.id === data.targetID) || null;
+        const group = await GroupManager.getGroupById(data.targetID)
         const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
         const sessionItem = {
             ...localSession[0],

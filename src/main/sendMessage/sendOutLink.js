@@ -11,6 +11,7 @@ import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session"
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
 import FriendManager from "../SQLite/friendManager";
+import GroupManager from "../SQLite/groupManager";
 // 插入单人
 async function insertPersonChart(data) {
   const userInfo = store.get(`state.userInfo`);
@@ -83,11 +84,7 @@ async function updateOutLinkSession(data) {
     sessionItem.sessionPic = friend.userHeadUrl;
     sessionItem.sessionName = friend.markName || friend.userNick;
   } else if (data.chartType === 1) {
-    const groupList = store.get(`groupList`);
-    const group =
-      groupList
-        .flatMap((group) => group.data)
-        .find((group) => group.id === data.targetID) || null;
+    const group = await GroupManager.getGroupById(data.targetID)
     sessionItem.sessionPic = group.groupHeadUrl;
     sessionItem.sessionName = group.groupName;
   }
