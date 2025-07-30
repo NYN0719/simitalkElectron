@@ -8,7 +8,7 @@
  */
 import { useAsyncData } from "./index.js"
 import axios from 'axios'
-
+import { OSS_WEB_URL } from '../constant.js'
 //创建上传文件认证信息
 export function createUploadChatFileAuthenticationInfo(data) {
     return useAsyncData('createUploadChatFileAuthenticationInfo', data)
@@ -110,10 +110,13 @@ export async function getFileDownHeaders(headers, url) {
 //下载loadChunk
 export async function downLoadChunkOracle(data) {
     const { url, headers, signal, responseType } = data
+    const originalWebSite = url.split('/n')[0]
+    const newUrl = url.replace(originalWebSite,OSS_WEB_URL)
+
     try {
         const params = {
             method: 'get',
-            url,
+            url: newUrl,
             headers,
             timeout: 5000,
             signal,
