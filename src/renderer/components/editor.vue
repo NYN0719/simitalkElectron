@@ -660,7 +660,6 @@ function decodeHtml(html) {
 // 处理回车键事件
 const handleKeyDown = (event) => {
   // 支持 Shift+Enter、Command+Enter（Mac）、Ctrl+Enter（Win）换行
-  console.log(event.key)
   if (
     event.key === "Enter" && (event.shiftKey || (sendType.value != 1 && !(event.metaKey || event.ctrlKey)) || ((sendType.value == 1 || sendType.value == 0) && (event.metaKey || event.ctrlKey)))
   ) {
@@ -683,7 +682,6 @@ const handleKeyDown = (event) => {
     newRange.setStartAfter(br);
     selection.addRange(newRange);
   }else if (event.key === "Enter") {
-    console.trace("发送消息");
     if(sendType.value == 0) return;
     if(sendType.value == 1 && (isMac?event.metaKey:event.ctrlKey)) return;
     if(sendType.value == 2){
