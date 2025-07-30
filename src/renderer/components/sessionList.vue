@@ -115,9 +115,10 @@ const selectSession = async (items,type) => {
   currentUnreadNum.value = items.unreadNum??0
   const now = Date.now();
   if (now - lastSelectedTime.value <= 300) return; // 防抖
-  // console.log('点击',Date.now())
+  const lastSelectedThirdID = chatStore.lastSelectedThirdID;
   if(chatStore.nowSession.thirdID == items.thirdID){
     chatStore.setNowSession({})
+    chatStore.setLastSelectedThirdID(null);
   }else{
     chatStore.setNowSession(items)
   }
@@ -128,7 +129,7 @@ const selectSession = async (items,type) => {
       currSessionPos.value = "topUnreadList";
   }
   chatStore.setQuoteContent({});
-  if (chatStore.lastSelectedThirdID === items.thirdID) {
+  if (lastSelectedThirdID === items.thirdID) {
     items.unreadNum = 0;
     const copyItems = {...items};
     delete copyItems.draft;
