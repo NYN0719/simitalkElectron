@@ -17,6 +17,8 @@ import { myWindow } from '../index'
 import {sendMsg} from "../socket/index"
 import {handleAddGroup,handleExitGroup} from "../handleMessage/index.js";
 import groupUserManager from '../SQLite/groupUserManager.ts';
+import sessionManager from '../SQLite/sessionManager.ts';
+import {notifyRendererSession}  from "../handleMessage/session.js";
 
 /** 
  * 同步添加或更新群用户表中的某个人信息
@@ -131,5 +133,10 @@ ipcMain.handle('getGroupAllUsersByGroupId', async (event, args) => {
  */
 ipcMain.on('replaceGroupUsers', async (event, {groupInfo,thirdID}) => {
     const saveData = await handleGroupUserAllData({ groupInfo, thirdID });
+    sessionManager.updateSessionByThirdID(thirdID, {
+        sessionName: groupInfo.groupName,
+        sessionPic: groupInfo.groupHeadUrl,
+    })
+    notifyRendererSession();
     return groupUserManager.replaceGroupUsers(thirdID,saveData)
 })
