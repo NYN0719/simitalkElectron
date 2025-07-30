@@ -274,16 +274,22 @@ export const useChatStore = defineStore("SimiTalk", () => {
       let updated = false;
       for (let i = 0; i < chatList.value.length; i++) {
         const item = chatList.value[i];
+        if (data.clientMsgID === item.clientMsgID) {
+          if (data.msgType === 9 || data.msgType === 29) {
+            Object.assign(item, {
+              otherData,
+              msgType: otherData.msgType,
+              qutamsg: getI18nPath(data.msgType === 9?"disappearMsg":"managerRevoke")
+            });
+            if(data.clientMsgID === quoteContent.value.clientMsgID){
+              setQuoteContent({})
+            }
+            updated = true;
+          }
+        }
         if (item.msgType === 25) {
           if (item.quotedMsgInfo?.clientMsgID === clientMsgID) {
             if (data.msgType === 9 || data.msgType === 29) {
-              Object.assign(item, {
-                revoked: true,
-                qutamsg: getI18nPath(data.msgType === 9?"disappearMsg":"managerRevoke")
-              });
-              if(data.clientMsgID === quoteContent.value.clientMsgID){
-                setQuoteContent({})
-              }
               // 撤回时重新检查风险词
               try {
                 const itemToCheck = {
@@ -335,11 +341,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
           Object.assign(item, otherData);
           if (data.msgType === 9 && sessionCallIds.value.has(thirdID)) {
             sessionCallIds.value.delete(thirdID);
-          }
-          if(data.msgType === 9 || data.msgType === 29){
-            if(data.clientMsgID === quoteContent.value.clientMsgID){
-              setQuoteContent({})
-            }
           }
           updated = true;
         }
