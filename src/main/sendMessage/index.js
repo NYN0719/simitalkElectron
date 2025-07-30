@@ -9,38 +9,38 @@ import { sendQuoteMessage } from "./sendQuoteMessage";
 import sendAddFriendMsg from "./sendAddFriendMsg";
 import sendGroupAnnouncement from "./sendGroupAnnouncement";
 import sendChangeGroupNameMsg from "./sendChangeGroupNameMsg ";
-ipcMain.on("sendMessage",async (event, arg) => {
+ipcMain.handle("sendMessage",async (event, arg) => {
   switch (arg.messageType) {
     case MESSAGETYPE.TEXT:
-      sendTextMsg(arg);
+      return sendTextMsg(arg);
       break;
     case MESSAGETYPE.IMAGE:
-      sendImageMsg(arg);
+      return sendImageMsg(arg);
       break;
     case MESSAGETYPE.FILE:
-      sendFileMsg(arg);
+      return sendFileMsg(arg);
       break;
     case MESSAGETYPE.REVOKE:
-      sendRevokeMsg(arg);
+      return sendRevokeMsg(arg);
       break;
     // 引用消息
     case MESSAGETYPE.QUOTE:
-      sendQuoteMessage(arg);
+      return sendQuoteMessage(arg);
       break;
     // 转发消息
     case MESSAGETYPE.FORWARD:
-      sendForward(arg);
+      return sendForward(arg);
       break;
     // 新朋友
     case MESSAGETYPE.NEWFRIEND:
-      sendAddFriendMsg(arg);
+      return sendAddFriendMsg(arg);
       break;
     // 群公告
     case MESSAGETYPE.GROUPANNOUNCEMENT:
-      sendGroupAnnouncement(arg);
+      return sendGroupAnnouncement(arg);
       break;
     case MESSAGETYPE.CHANGEDGROUPNAME:
-      sendChangeGroupNameMsg(arg);
+      return sendChangeGroupNameMsg(arg);
   }
 });
 
