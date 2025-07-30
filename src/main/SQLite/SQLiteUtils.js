@@ -35,15 +35,14 @@ function initDB(event, userId) {
         await createGroupUserTable();
         await FriendManager.createTable();
         await GroupManager.createTable();
-        const initDBAddColumn = store.get("state.initDBAddColumn") || 0;
-        // 如果initDBAddColumn为0，则添加msgRiskInfo  messageTranslateContent  messageTranslateStatus 列
-        if(initDBAddColumn == 0){
+        const tansformTableStatus = store.get("state.tansformTableStatus") || 0;
+        if(tansformTableStatus == 0){
           // 仅仅添加一次
           // 添加msgRiskInfo  messageTranslateContent  messageTranslateStatus 列
           await addColumnToAllTable();
+          await repaceAllGroupTableColumn2NewColumn()
         }
-        await repaceAllGroupTableColumn2NewColumn()
-        store.set("state.initDBAddColumn",1);
+        store.set("state.tansformTableStatus",1);
         // 版本检查和一次性任务
         const currentVersion = store.get("appVersion");
         if(store.get("oneTimeJob") != currentVersion){
