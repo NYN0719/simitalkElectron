@@ -233,6 +233,7 @@ export default {
             voice: "[Voice]",
             noSupportMsgType  : "[This message type is not supported]",
             outLink: "[Out forward]",
+            disappearMsg: "This message may have been deleted or recalled",
           },
           videoHebingMsg: {
             noVideoTips: "Video file does not exist, please re-download",

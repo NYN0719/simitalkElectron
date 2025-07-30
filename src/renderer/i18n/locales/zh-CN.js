@@ -232,6 +232,7 @@ export default {
             voice: "[语音]",
             noSupportMsgType: "[暂不支持该消息类型]",
             outLink: "[外部转发]",
+            disappearMsg: "该消息可能被删除或撤回",
           },
           videoHebingMsg: {
             noVideoTips: "视频文件不存在,请重新下载",

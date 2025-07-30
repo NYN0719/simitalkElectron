@@ -4,6 +4,10 @@
       <!-- 替换为带有超链接检测的格式化文本 -->
       <pre v-html="formattedText" style="white-space: pre-wrap;"></pre>
     </div>
+    <div v-if="parseQuoteData && parseQuoteData.revoked" class="qutoData">
+      {{ formatQuoteText }}：{{ getI18nPath('disappearMsg') }}
+    </div>
+    <template v-else>
     <!-- 引用的文本 -->
     <div
       v-if="parseQuoteData && parseQuoteData.messageType == 0"
@@ -82,6 +86,8 @@
       <div>{{ formatQuoteText }}:</div>
       {{ getI18nPath('outLink') }}
     </div>
+    </template>
+
   </div>
 </template>
 <script setup>

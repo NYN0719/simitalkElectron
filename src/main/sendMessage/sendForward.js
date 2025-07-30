@@ -99,6 +99,7 @@ async function sendMergedForward(data) {
       if(quoteData.text&&Array.isArray(quoteData .text)&&item.quotedMsgInfo){
         quoteData.text = item.quotedMsgInfo.msgContent
       }
+      quoteData.revoked = item.revoked
     }
 
     const target = {

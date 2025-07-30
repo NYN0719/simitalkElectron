@@ -76,6 +76,11 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
         if (msgType === MESSAGETYPE.REVOKE || msgType === MESSAGETYPE.REVOKE_MANAGER) {
           item.revoked = true;
           item.qutamsg = msgType === MESSAGETYPE.REVOKE?getI18nMainPath('getSqlData.disappearMsg'):getI18nMainPath('getSqlData.managerRevoke')
+          let msgContentParse = JSON.parse(item.msgContent);
+          item.msgContent = JSON.stringify({
+            ...msgContentParse,
+            revoked:true
+          })
         } else {
           item.revoked = false;
           item.qutamsg = msgContent; // 否则赋值找到的消息内容

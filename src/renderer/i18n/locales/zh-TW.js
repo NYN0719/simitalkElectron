@@ -231,6 +231,7 @@ export default {
             voice: "[語音]",
             noSupportMsgType: "[暫不支持該消息類型]",
             outLink: "[外部转发]",
+            disappearMsg: "該消息可能被刪除或撤回",
           },
           videoHebingMsg: {
             noVideoTips: "視頻文件不存在,請重新下載",
