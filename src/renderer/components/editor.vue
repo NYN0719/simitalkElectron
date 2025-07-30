@@ -661,7 +661,7 @@ function decodeHtml(html) {
 const handleKeyDown = (event) => {
   // 支持 Shift+Enter、Command+Enter（Mac）、Ctrl+Enter（Win）换行
   if (
-    event.key === "Enter" && (sendType.value == 1?(event.shiftKey || event.metaKey || event.ctrlKey):true)
+    event.key === "Enter" && (event.shiftKey || sendType.value == 1 || sendType.value == 0 || (sendType.value != 2&& ( event.metaKey || event.ctrlKey)))
   ) {
     event.preventDefault();
     const selection = window.getSelection();
@@ -670,13 +670,18 @@ const handleKeyDown = (event) => {
 
     const br = document.createElement("br");
     range.insertNode(br);
+    
     range.setStartAfter(br);
+    range.setEndAfter(br);
+    if(!br.nextElementSibling ){
+      const br2 = document.createElement("br");
+      range.insertNode(br2);
+    }
     selection.removeAllRanges();
-    selection.addRange(range);
-    return;
-  }
-
-  if (event.key === "Enter") {
+    const newRange = document.createRange();
+    newRange.setStartAfter(br);
+    selection.addRange(newRange);
+  }else if (event.key === "Enter") {
     if(sendType.value == 0) return;
     if(sendType.value == 1 && (isMac?event.metaKey:event.ctrlKey)) return;
     if(sendType.value == 2){
