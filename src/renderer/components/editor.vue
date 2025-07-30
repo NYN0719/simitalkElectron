@@ -659,32 +659,20 @@ function decodeHtml(html) {
 }
 // 处理回车键事件
 const handleKeyDown = (event) => {
-  if (event.key === "Enter" && event.shiftKey) {
-    // 阻止默认行为，防止新的段落创建
+  // 支持 Shift+Enter、Command+Enter（Mac）、Ctrl+Enter（Win）换行
+  if (
+    event.key === "Enter" && (sendType.value == 1?(event.shiftKey || event.metaKey || event.ctrlKey):true)
+  ) {
     event.preventDefault();
-
-    // 获取当前选区
     const selection = window.getSelection();
+    if (!selection.rangeCount) return;
     const range = selection.getRangeAt(0);
 
-    // 创建一个新的 <br> 元素
     const br = document.createElement("br");
-
-    // 在光标位置插入 <br>
     range.insertNode(br);
-
-    // 将光标移动到新插入的 <br> 后面
     range.setStartAfter(br);
-    range.collapse(true);
-
-    // 更新选区
     selection.removeAllRanges();
     selection.addRange(range);
-    nextTick(() => {
-      br.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      scrollToBottom();
-    });
-    // fouceBlurNum()
     return;
   }
 
@@ -695,7 +683,7 @@ const handleKeyDown = (event) => {
       if(isMac && !event.metaKey) return;
       if(!isMac && !event.ctrlKey) return;
     };
-    
+
     // eventBus.emit("scrollToBottom");
     if(!isPinYin){
       // 阻止默认行为
