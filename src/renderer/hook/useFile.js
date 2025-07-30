@@ -163,9 +163,12 @@ export default function useFile() {
             }
           }
         };
-        // 尝试上传封面,必须先上传封面
-        await uploadThumbnail();
-        processVideoFile(fileData, currentFile, clientMessageId);
+        requestAnimationFrame(async ()=>{
+          // 尝试上传封面,必须先上传封面
+          await uploadThumbnail();
+          processVideoFile(fileData, currentFile, clientMessageId);
+        })
+        
       } else if (fileData.messageType === MESSAGE_TYPE.IMAGE) {
         processImageFile(currentFile, nowSession.value, clientMessageId);
       } else {
