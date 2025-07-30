@@ -101,7 +101,7 @@ const reStart = async () => {
                 thirdID: nowSession.thirdID,
                 thirdType: nowSession.thirdType,
                 clientMsgID: clientMsgID,
-                msgState: 3,
+                
               });
             }
           } catch (error) {
@@ -109,7 +109,6 @@ const reStart = async () => {
               thirdID: nowSession.thirdID,
               thirdType: nowSession.thirdType,
               clientMsgID: clientMsgID,
-              msgState: 3,
             });
           }
         }

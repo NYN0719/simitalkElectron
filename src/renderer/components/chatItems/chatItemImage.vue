@@ -16,7 +16,7 @@
         :lazy="true"
       />
       <div class="again-local-url">
-        <el-icon v-if="!loading"><Refresh /></el-icon>
+        <el-icon v-if="chatItem.downloadStatus == 0"><Refresh /></el-icon>
         <el-icon  v-else><Loading /></el-icon>
       </div>
     </div>
@@ -55,16 +55,33 @@ const props = defineProps({
 });
 const loading = ref(false);
 const againLocalUrl = async () => {
+  props.chatItem.downloadStatus = 1;
   if (loading.value) return;
   loading.value = true;
   try {
-    await window.api.downloadImage({
+    const result = await window.api.downloadImage({
       ...props.chatItem,
       thirdType: props.nowSession.thirdType,
       thirdID: props.nowSession.thirdID,
       groupId: props.nowSession.thirdID,
     });
-    // 这里可以根据实际情况刷新localUrl，或emit事件让父组件刷新
+    if (!result.success) {
+      // 失败时，前端同步状态
+      props.chatItem.downloadStatus = result.downloadStatus ?? 0; // 0 图片下载失败 1 图片下载成功
+      props.chatItem.msgState = result.msgState ?? 2;
+      // 同步到数据库
+      const msgContentObj = JSON.parse(props.chatItem.msgContent);
+      msgContentObj.downloadStatus = props.chatItem.downloadStatus;
+      msgContentObj.msgState = props.chatItem.msgState;
+      props.chatItem.msgContent = JSON.stringify(msgContentObj);
+      updateFileToChatOrGroup({
+        thirdID: props.nowSession.thirdID,
+        thirdType: props.nowSession.thirdType,
+        clientMsgID: props.chatItem.clientMsgID,
+        msgContent: props.chatItem.msgContent,
+      });
+    }
+    // 成功时可根据需要刷新 localUrl
   } finally {
     loading.value = false;
   }

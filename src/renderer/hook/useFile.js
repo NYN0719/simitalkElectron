@@ -231,7 +231,6 @@ export default function useFile() {
             thirdID: nowSession.thirdID,
             thirdType: nowSession.thirdType,
             clientMsgID: clientMessageId,
-            msgState: 3,
           });
         }
       } catch (error) {
@@ -240,7 +239,6 @@ export default function useFile() {
           thirdID: nowSession.thirdID,
           thirdType: nowSession.thirdType,
           clientMsgID: clientMessageId,
-          msgState: 3,
         });
       }
     }
