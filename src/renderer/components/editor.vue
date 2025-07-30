@@ -661,7 +661,7 @@ function decodeHtml(html) {
 const handleKeyDown = (event) => {
   // 支持 Shift+Enter、Command+Enter（Mac）、Ctrl+Enter（Win）换行
   if (
-    event.key === "Enter" && (event.shiftKey || sendType.value == 2 || sendType.value == 0 || (sendType.value != 2&& ( event.metaKey || event.ctrlKey)))
+    event.key === "Enter" && (event.shiftKey || sendType.value == 1 || sendType.value == 0 || (sendType.value != 2&& ( event.metaKey || event.ctrlKey)))
   ) {
     event.preventDefault();
     const selection = window.getSelection();
