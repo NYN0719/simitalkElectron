@@ -20,7 +20,7 @@ import { updateFileToChatOrGroup } from "../sendMessage/sendFileMsg"
 import { fileSliceDownloaderMap } from '../ipcMain/ipcMainFile'
 import { getDataFromTable } from '../utils/index'
 const DEFAULT_CHUNK_SIZE = 1024 * 1024 * 5; // 默认切片大小为 1MB
-const MAX_RETRIES = 3; // 最大重试次数
+let retries = 3; // 最大重试次数
 //文件切片下载
 // 防抖函数
 // function debounce(func, delay) {
@@ -194,11 +194,16 @@ export default class FileSliceDownloader extends EventEmitter {
 
 
     async mergeChunks(finalFilePath) {
-        while(this.downloadErrorChunks.length > 0){
-            console.log('重试下载切片',this.downloadErrorChunks)
+        while(this.downloadErrorChunks.length > 0&&retries){
             const chunkIndex = this.downloadErrorChunks.shift()
             await this.downChunk({ chunkIndex, signal: this.abortController.signal })
+            retries--
         }
+        if(this.downloadErrorChunks.length > 0){
+            console.log('重试三次下载失败，结束下载')
+            return
+        }
+        retries = 3
         const userDataPath = app.getPath('userData');
         const tempDirPath = path.join(userDataPath, 'temp');
         const finalDirPath = path.dirname(finalFilePath);
