@@ -17,7 +17,7 @@
       />
       <div class="again-local-url">
         <el-icon v-if="chatItem.downloadStatus == 0"><Refresh /></el-icon>
-        <el-icon  v-else><Loading /></el-icon>
+        <el-icon v-else class="loading-spin"><Loading /></el-icon>
       </div>
     </div>
     <div v-else>
@@ -210,5 +210,14 @@ const imageStyle = computed(() => {
   transform: translate(-50%, -50%);
   font-size: calc(var(--global-font-size) * 1.25);
   cursor: pointer;
+}
+.loading-spin {
+  display: inline-block;
+  animation: loading-rotate 1s linear infinite;
+}
+@keyframes loading-rotate {
+  100% {
+    transform: rotate(360deg);
+  }
 }
 </style>
