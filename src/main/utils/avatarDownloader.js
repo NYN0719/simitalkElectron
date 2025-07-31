@@ -32,11 +32,9 @@ export default class AvatarDownloader {
             try{
                 // 替换 URL 地址
                 let downloadUrl = value;
-                console.log('原始头像下载地址:', value);
                 if (value) {
                     const originalWebSite = value.split('/n')[0];
                     downloadUrl = value.replace(originalWebSite, OSS_WEB_URL);
-                    console.log('替换后的头像下载地址:', downloadUrl);
                 }
                 
                 const response = await axios.get(downloadUrl, {
