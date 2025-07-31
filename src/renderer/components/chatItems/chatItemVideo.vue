@@ -13,26 +13,14 @@
     }"
     @click="handleVideoClick"
   >
+  <template v-if="videoCoverImage&&videoImageExists">
     <img
-      v-if="videoCoverImage&&videoImageExists"
       ref="imgRef"
       @error="() => handleQuoteVideoImageError(chatItem.videoImageLocalUrl)"
       @load="onImgLoad"
       :src="videoCoverImage"
       class="videoCoverImage"
     />
-    <div
-      v-else-if="!videoImageExists"
-      style="
-        width: 200px;
-        height: 300px;
-        background: #ebebeb;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      "
-    ></div>
-    <!-- 移除原有的点击事件，保留样式 -->
     <div class="playClass-container" v-if="chatItem.fileState == 1">
       <div class="playClass"></div>
     </div>
@@ -69,6 +57,14 @@
         </div>
       </template>
     </el-progress>
+  </template>
+  <template v-else>
+    <!-- 没有封面 -->
+    <div class="noVideoImage">
+     <el-icon class="common-icon loading-icon" v-if="imgDownloading"><Loading /></el-icon>
+     <el-icon v-else class="common-icon"><Refresh /></el-icon>
+    </div>
+  </template>
   </div>
 </template>
 
@@ -100,6 +96,10 @@ const props = defineProps({
 
 const emit = defineEmits(["updateChatItemSelected"]);
 const handleVideoClick = async () => {
+  if(!videoCoverImage.value&&!videoImageExists.value){
+    downloadVideoImage()
+    return
+  }
   //  自己发的是上传，别人发的是下载，因为props.chatItem.msgBelong 存在undefined 的情况
   let isUpload = props.chatItem.isUpload!==undefined?props.chatItem.isUpload:props.chatItem.msgBelong == 0? true:false
   const result = await window.api.checkFileExists(props.chatItem.localUrl);
@@ -222,46 +222,6 @@ const reUploadLoading = ref(false)
 const continueFile = async (isUpload, num) => {
   if (fileLoading.value) return;
   fileLoading.value = true;
-  // 检查是否需要下载视频缩略图
-  if (!isUpload && !props.chatItem.videoImageLocalUrl) {
-    try {
-      // 从 msgContent 中解析 videoImageUrl
-      const msgContentObj = JSON.parse(props.chatItem.msgContent);
-      const videoImageUrl = msgContentObj.videoImageUrl;
-      
-      if (videoImageUrl) {
-        console.log('开始下载视频缩略图...', videoImageUrl);
-        const downloadParams = {
-          messageBody: {
-            videoImageUrl: videoImageUrl,
-            clientMessageId: props.chatItem.clientMsgID,
-          },
-          chartType: props.nowSession.thirdType,
-          clientTableId: props.nowSession.thirdID,
-          groupId: props.nowSession.thirdType === 1 ? props.nowSession.thirdID : null,
-          msgContent: props.chatItem.msgContent,
-        };
-        const msgData = {
-          clientMsgID: props.nowSession.clientMsgID,
-          msgContent: props.chatItem.msgContent,
-        }
-        const result = await window.api.downloadVideoImage(downloadParams,msgData);
-        if (result.success) {
-          console.log('视频缩略图下载成功:', result.localUrl);
-          // 更新本地状态
-          props.chatItem.videoImageLocalUrl = result.localUrl;
-          videoImageExists.value = true;
-        } else {
-          console.error('视频缩略图下载失败:', result.error);
-        }
-      } else {
-        console.log('视频缩略图URL不存在，跳过下载');
-      }
-    } catch (error) {
-      console.error('下载视频缩略图时出错:', error);
-    }
-  }
-  
   if (isUpload) {
     if(isNotSend.value&&!reUploadLoading.value){
       reUploadLoading.value = true
@@ -337,6 +297,45 @@ const prviewChat = async (chatItem) => {
     source: PREVIEW_SOURCE.CHAT,
   });
 };
+const imgDownloading = ref(false)
+const downloadVideoImage = async () => {
+  try {
+    // 从 msgContent 中解析 videoImageUrl
+    const msgContentObj = JSON.parse(props.chatItem.msgContent);
+    const videoImageUrl = msgContentObj.videoImageUrl;
+    
+    if (videoImageUrl) {
+      console.log('开始下载视频缩略图...', videoImageUrl);
+      const downloadParams = {
+        messageBody: {
+          videoImageUrl: videoImageUrl,
+          clientMessageId: props.chatItem.clientMsgID,
+        },
+        chartType: props.nowSession.thirdType,
+        clientTableId: props.nowSession.thirdID,
+        groupId: props.nowSession.thirdType === 1 ? props.nowSession.thirdID : null,
+        msgContent: props.chatItem.msgContent,
+      };
+      const msgData = {
+        clientMsgID: props.nowSession.clientMsgID,
+        msgContent: props.chatItem.msgContent,
+      }
+      imgDownloading.value = true
+      const result = await window.api.downloadVideoImage(downloadParams,msgData);
+      if (result.success) {
+        console.log('视频缩略图下载成功:', result.localUrl);
+        // 更新本地状态
+        props.chatItem.videoImageLocalUrl = result.localUrl;
+        videoImageExists.value = true;
+      } 
+    } else {
+      console.log('视频缩略图URL不存在，跳过下载');
+    }
+  } catch (error) {
+    console.error('下载视频缩略图时出错:', error);
+  }
+  imgDownloading.value = false
+}
 // 监听 chatItem.videoImageLocalUrl 的变化
 watch(
   () => props.chatItem.videoImageLocalUrl,
@@ -399,6 +398,10 @@ const videoCoverImage = computed(() => {
 });
 onMounted(async () => {
   setVideoImageItemWidthAndHeight();
+  const videoImageDownloadStatus = JSON.parse(props.chatItem.msgContent).videoImageDownloadStatus
+  if(videoImageDownloadStatus == 0){
+    imgDownloading.value = true
+  }
   try {
     if (props.chatItem.localUrl) {
       const videoResult = await window.api.checkFileExists(
@@ -483,7 +486,7 @@ onMounted(async () => {
     height: 36px;
     border-radius: 50%;
     border: 1px solid #fff;
-    background: rgba(0, 0, 0, 0.2);
+    background: rgba(0, 0, 0, 0.3);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -508,4 +511,26 @@ onMounted(async () => {
 .rotated {
   transform: rotate(180deg);
 }
+.noVideoImage{
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.common-icon{
+  font-size: 20px;
+  color: #fff;
+}
+.loading-icon {
+    animation: loading 2s linear infinite;
+  }
+  @keyframes loading {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
 </style>
