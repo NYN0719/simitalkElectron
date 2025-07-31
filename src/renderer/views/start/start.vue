@@ -460,6 +460,7 @@ const appType = import.meta.env.VITE_APP_TYPE
 const logo = appType === 'global' ? globalLogo : defaultLogo
 </script>
 <template>
+<div>
   <div class="start" :class="{ 'show-login': showLogin }">
     <div class="start-content">
       <img :src="logo" alt="" class="logo" />
@@ -674,11 +675,13 @@ const logo = appType === 'global' ? globalLogo : defaultLogo
       <p class="version">{{getI18nPath('simi')}} {{ version }}{{ CHILD_VERSION }}</p>
       <p class="viewLog" @click="viewClick()">{{getI18nPath('seeLog')}}</p>
     </div>
-    <UpdateNotification
+    
+  </div>
+  <UpdateNotification
       ref="updateNotificationRef"
       @update-later="handleUpdateLater"
     />
-  </div>
+</div>
 </template>
 <style lang="less">
 .iti-flag {
