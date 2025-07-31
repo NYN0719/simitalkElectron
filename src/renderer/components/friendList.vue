@@ -390,10 +390,8 @@ watch(groupCollapse, (val) => {
     </div>
     <div
       class="drag-bar"
-      @mousedown="startDrag"
-      @touchstart="startDrag"
       :style="{ width: `${dragBarwidth}px` }"
-    ></div>
+    ><div @mousedown="startDrag" @touchstart="startDrag"></div></div>
     <div
       class="friend-detail"
       :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }"
@@ -599,9 +597,18 @@ watch(groupCollapse, (val) => {
     width: 1px;
     height: 100%;
     background-color: #e0e0e0;
-    cursor:
-      url("../assets/images/svg/cursor-left-right.svg") 16 16,
-      move;
+    position: relative;
+    div{
+      cursor: ew-resize;
+      z-index: 1000;
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -8px;
+      width: 18px;
+      height: 100%;
+      background-color: transparent;
+    } 
   }
   .friend-detail {
     display: flex;
