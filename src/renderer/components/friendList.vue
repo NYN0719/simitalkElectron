@@ -599,7 +599,7 @@ watch(groupCollapse, (val) => {
     background-color: #e0e0e0;
     position: relative;
     div{
-      cursor: url("../assets/images/svg/cursor-left-right.svg") 16 16,move;
+      cursor: ew-resize;
       z-index: 1000;
       content: "";
       position: absolute;
