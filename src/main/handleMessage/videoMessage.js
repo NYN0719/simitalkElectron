@@ -90,6 +90,7 @@ async function handleVideoMessage(msgItem, isHistory) {
 				localUrl: '',
 				videoImageWidth:msgItem.messageBody.videoImageWidth,
 				videoImageHeight:msgItem.messageBody.videoImageHeight,
+				videoImageDownloadStatus:0
 			})
 		}
 		//插入好友消息
@@ -138,6 +139,7 @@ async function handleVideoMessage(msgItem, isHistory) {
 				videoImageLocalUrl: '',
 				videoImageWidth:msgItem.messageBody.videoImageWidth,
 				videoImageHeight:msgItem.messageBody.videoImageHeight,
+				videoImageDownloadStatus:0
 			}),
 			callIdList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
 		}
