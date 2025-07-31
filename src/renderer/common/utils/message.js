@@ -54,7 +54,8 @@ class ImageMsg extends BaseMsg {
             imageUrl: picOriginalURL,
             imageWide: picWidth,
             imageHeight: picHeight,
-            imageSuffix: picSuffix
+            imageSuffix: picSuffix,
+            isDownloadBigImage:data.msgContent.isDownloadBigImage
         }
     }
 }

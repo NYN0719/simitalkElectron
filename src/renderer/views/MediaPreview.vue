@@ -189,7 +189,7 @@ const initUrl = async (query) => {
     }));
     // 找到当前媒体在列表中的索引
     currentIndex.value = currentMediaList.value.findIndex(
-      (item) => item.src == mediaUrl.value.toString()
+      (item) => item.clientMsgID == clientMsgID
     );
   }
   getCurrentImageIsBigImage()

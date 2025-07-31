@@ -82,6 +82,7 @@ export default function useFile() {
           // 0 未上传 上传中, 1, 上传成功, 2, 上传暂停
           fileState: 0,
           percentage: 1,
+          isDownloadBigImage:1
         },
       };
       if (isVideoFile(fileData.messageBody.fileSuffix)) {
@@ -205,7 +206,7 @@ export default function useFile() {
         });
 
         let userUploadFileObj = await uploadImge(imgFile);
-        console.log('userUploadFileObj',userUploadFileObj)
+        console.log('图片上传userUploadFileObj',userUploadFileObj.resultCode,currentFile.path)
         if (userUploadFileObj.resultCode === "200") {
           const sendData = {
             messageType: MESSAGE_TYPE.IMAGE,
@@ -223,6 +224,7 @@ export default function useFile() {
               imageSuffix: userUploadFileObj.content.fileSuffix,
               fileReduceUrl: userUploadFileObj.content.fileReduceUrl,
               localUrl: currentFile.path,
+              isDownloadBigImage: 1
             },
           };
           sendMessage(sendData);

@@ -580,6 +580,7 @@ const sendContent = async (nowSession) => {
               messageBody: {
                 clientMessageId,
                 localUrl: saveData.filePath,
+                isDownloadBigImage:1
               },
             };
             await insertImageChat(localSendData);
@@ -605,6 +606,7 @@ const sendContent = async (nowSession) => {
                   imageWide: userUploadIOSFileObj.content.fileWidth,
                   imageHeight: userUploadIOSFileObj.content.fileHeight,
                   imageSuffix: userUploadIOSFileObj.content.fileSuffix,
+                  isDownloadBigImage:1
                 },
               };
               await sendMessage(serverSendData);

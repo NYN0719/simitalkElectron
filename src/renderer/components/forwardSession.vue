@@ -126,13 +126,11 @@
                     v-if="item.msgType == 1"
                     class="contentClass image-content"
                   >
-                    <el-image
+                    <img
                       :src="`file://${item.localUrl}`"
-                      :preview-src-list="[`file://${item.localUrl}`]"
-                      :hide-on-click-modal="true"
                       fit="cover"
-                      style="width: 100px; height: 100px"
-                    ></el-image>
+                      style="width: 60px; height: 60px;object-fit: contain;"
+                    />
                   </div>
                   <div v-if="item.msgType == 2" class="contentClass">
                     {{ getI18nPath('voiceMsg') }}

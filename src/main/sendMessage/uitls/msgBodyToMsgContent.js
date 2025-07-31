@@ -110,6 +110,7 @@ export function imgMsgBodyToMsgContent(data) {
         picHeight: data.messageBody.imageHeight,
         picSuffix: data.messageBody.imageSuffix,
         picOriginalURL: data.messageBody.imageUrl,
+        isDownloadBigImage: data.messageBody.isDownloadBigImage??null
     }
 
     const msgContentString = JSON.stringify(msgContent)
