@@ -1146,7 +1146,9 @@ const changeSendType = (command)=>{
 </script>
 <template>
   <div class="editor" :style="{ height: `${sidebarHeight}px` }">
-    <div class="startLine" @mousedown="startDrag" @touchstart="startDrag"></div>
+    <div class="startLine" >
+      <div @mousedown="startDrag" @touchstart="startDrag"></div>
+    </div>
     <!-- 判断是否有群详情id -->
     <div
       v-if="groupDetail?.groupType"
@@ -1459,9 +1461,17 @@ const changeSendType = (command)=>{
   .startLine {
     border-top: 2px solid #e0e0e0;
     padding: 4px 0;
-    cursor:
-      url("../assets/images/svg/cursor-top.svg") 16 16,
-      move;
+    position: relative;
+    div{
+      cursor: ns-resize;
+      position: absolute;
+      left: 0; 
+      right: 0;
+      top: -8px;
+      height: 18px;
+      z-index: 1000;
+    }
+    
   }
   .tool {
     display: flex;
