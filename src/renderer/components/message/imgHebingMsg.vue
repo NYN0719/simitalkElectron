@@ -3,26 +3,10 @@
     class="ImgMsg"
     @click="handleClick"
   >
-    <el-image
-      style="
-        max-width: 250px;
-        max-height: 300px;
-        width: auto;
-        height: auto;
-        cursor: pointer;
-      "
+    <img
       :src="imgSrc"
       class="content-img"
-      fit="cover"
-      :lazy="true"
-      :hide-on-click-modal="true"
     >
-      <template #error>
-        <div class="error-icon">
-          <el-icon style="color: #000"><Loading /></el-icon>
-        </div>
-      </template>
-    </el-image>
   </div>
 </template>
 
@@ -63,19 +47,14 @@ const handleClick = () => {
   color: #333;
   line-height: 1.5;
   word-break: break-all;
-   img {
+   .content-img {
     max-width: 250px;
     max-height: 300px;
     width: auto;
     height: auto;
     cursor: pointer;
-    object-fit: cover;
+    object-fit: contain;
     border-radius: 4px;
-  }
- :deep(.content-img) {
-    .el-image__inner{
-      border-radius: 5px;
-    }
   }
 }
 </style>
