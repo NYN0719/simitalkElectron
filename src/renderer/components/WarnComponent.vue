@@ -155,6 +155,7 @@ const reStart = async () => {
       // 没有上传封面，消息没有发送出去，重新上传
       if(props.chatItem.fileState==0&&!props.chatItem.videoImageUrl){
         isClick.value = true
+        props.chatItem.msgState = 2
         const data = {
           ...props.chatItem,
           ...props.nowSession,
