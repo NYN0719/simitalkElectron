@@ -7,7 +7,7 @@ import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 import path from 'path'
 import { getImageWidthAndHeight } from '../utils/ffmpegUtils'
 
-export function downloadVideoImage(msgItem, msgData) {
+export async function downloadVideoImage(msgItem, msgData) {
 	// 检查 videoImageUrl 是否存在且有效
 	if (!msgItem.messageBody.videoImageUrl) {
 		console.log('视频缩略图URL不存在，跳过下载');
@@ -18,39 +18,38 @@ export function downloadVideoImage(msgItem, msgData) {
 		const parsedUrl = new URL(msgItem.messageBody.videoImageUrl);
 		const fileNameWithExt = path.basename(parsedUrl.pathname);
 		const fileSliceDownloader = new FileDownloader({ fileName: `${fileNameWithExt}`, fileUrl: msgItem.messageBody.videoImageUrl })
-		return fileSliceDownloader.downloadFile().then(async(res) => {
-			const msgContentString = msgData.msgContent
-			const msgContent = JSON.parse(msgContentString)
+		const msgContentString = msgData.msgContent
+		const msgContent = JSON.parse(msgContentString)
+		msgContent.videoImageDownloadStatus = 0
+		const res = await fileSliceDownloader.downloadFile()
+		msgContent.videoImageLocalUrl = res
+		msgContent.videoImageDownloadStatus = 1
 
-			msgContent.videoImageLocalUrl = res
-			const { width, height } = await getImageWidthAndHeight(res)
-			msgContent.videoImageWidth = width
-			msgContent.videoImageHeight = height
-			msgData.msgContent = JSON.stringify(msgContent)
-			
-			if (msgItem.chartType === 0) {
-				updateDataChat({ thirdID: msgItem.clientTableId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
-				updateChatToTable(msgItem.clientTableId, msgData).then(() => {
-					console.log('私聊视频缩略图下载成功，已更新数据库');
-				}).catch((error) => {
-					console.error('imageMsg downloadImage updateChatToTable error', error)
-				})
-			} else if (msgItem.chartType === 1) {
-				updateDataChat({ thirdID: msgItem.groupId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
-				updateGroupChatToTable(msgItem.groupId, msgData).then(() => {
-					console.log('群聊视频缩略图下载成功，已更新数据库');
-				}).catch((error) => {
-					console.error('imageMsg downloadImage updateGroupChatToTable error', error)
-				})
-			}
-			return { success: true, localUrl: res };
-		}).catch((error) => {
-			console.log('imageMsg downloadImage fileSliceDownloader error', error)
-			return { success: false, error: error };
-		})
+		const { width, height } = await getImageWidthAndHeight(res)
+		msgContent.videoImageWidth = width
+		msgContent.videoImageHeight = height
+		msgData.msgContent = JSON.stringify(msgContent)
+		return { success: true, localUrl: res };
+		
 	} catch (error) {
 		console.error(`无效的视频缩略图URL: ${msgItem.messageBody.videoImageUrl}`, error);
 		return Promise.resolve({ success: false, error: error.message });
+	} finally {
+		if (msgItem.chartType === 0) {
+			updateDataChat({ thirdID: msgItem.clientTableId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
+			updateChatToTable(msgItem.clientTableId, msgData).then(() => {
+				console.log('私聊视频缩略图下载成功，已更新数据库');
+			}).catch((error) => {
+				console.error('imageMsg downloadImage updateChatToTable error', error)
+			})
+		} else if (msgItem.chartType === 1) {
+			updateDataChat({ thirdID: msgItem.groupId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
+			updateGroupChatToTable(msgItem.groupId, msgData).then(() => {
+				console.log('群聊视频缩略图下载成功，已更新数据库');
+			}).catch((error) => {
+				console.error('imageMsg downloadImage updateGroupChatToTable error', error)
+			})
+		}
 	}
 }
 
@@ -61,7 +60,6 @@ function downloadImage(msgItem, msgData) {
 async function handleVideoMessage(msgItem, isHistory) {
 	const global = await getState()
 	const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
-
 
 	// 下载图片
 	if (msgItem.chartType === 0) {
@@ -90,6 +88,8 @@ async function handleVideoMessage(msgItem, isHistory) {
 				//进度
 				percentage: 0,
 				localUrl: '',
+				videoImageWidth:msgItem.messageBody.videoImageWidth,
+				videoImageHeight:msgItem.messageBody.videoImageHeight,
 			})
 		}
 		//插入好友消息
@@ -135,6 +135,9 @@ async function handleVideoMessage(msgItem, isHistory) {
 				//进度
 				percentage: 0,
 				vidoeLocalUrl: '',
+				videoImageLocalUrl: '',
+				videoImageWidth:msgItem.messageBody.videoImageWidth,
+				videoImageHeight:msgItem.messageBody.videoImageHeight,
 			}),
 			callIdList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
 		}

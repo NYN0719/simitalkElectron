@@ -53,11 +53,14 @@ export async function getPrivateFileSignature(data) {
 // 上传文件 oracle (带进度)
 export async function uploadOracleAddProgress(data, retries = 3) {
     let { arrayBuffer, url, headers, signal } = data
+    const originalWebSite = url.split('/n')[0]
+    const newUrl = url.replace(originalWebSite,OSS_WEB_URL)
+    
     for (let i = 0; i < retries; i++) {
         try {
             const response = await axios({
                 method: 'put',
-                url,
+                url: newUrl,
                 data: arrayBuffer,
                 headers: headers.reduce((p,c)=>{return Object.assign(p,c)},{}),
                 timeout: 60 * 60000,
@@ -72,12 +75,12 @@ export async function uploadOracleAddProgress(data, retries = 3) {
             return response
         } catch (error) {
             if (error.name === 'CanceledError') {
-                console.log(`请求被取消: ${url}`);
+                console.log(`请求被取消: ${newUrl}`);
                 return; // 如果请求被取消，直接返回
             } else if (i < retries - 1) {
                 console.log(`请求失败，正在重试... (${i + 1}/${retries})`,error.message);
             } else {
-                console.error(`请求失败: ${url}`, error.name);
+                console.error(`请求失败: ${newUrl}`, error.name);
             }
         }
     }
@@ -112,7 +115,6 @@ export async function downLoadChunkOracle(data) {
     const { url, headers, signal, responseType } = data
     const originalWebSite = url.split('/n')[0]
     const newUrl = url.replace(originalWebSite,OSS_WEB_URL)
-
     try {
         const params = {
             method: 'get',

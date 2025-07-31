@@ -342,6 +342,9 @@ function createWindow() {
           zoomLevel -= 0.5;
           mainWindow.webContents.setZoomLevel(zoomLevel);
         }
+      }else if(input.key === "0"){
+        zoomLevel = 0;
+        mainWindow.webContents.setZoomLevel(zoomLevel);
       }
     }
   });

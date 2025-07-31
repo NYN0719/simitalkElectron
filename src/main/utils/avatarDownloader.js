@@ -3,6 +3,7 @@ import {app} from "electron";
 import path from "path";
 import axios from "axios";
 import {notifyRenderer} from "../ipcMain/ipcMainEvents";
+import {OSS_WEB_URL} from "../constant.js";
 
 export default class AvatarDownloader {
     downloadList = new Map();
@@ -29,7 +30,14 @@ export default class AvatarDownloader {
         this.isDownloading = true;
         for (let [key, value] of this.downloadList.entries()) {
             try{
-                const response = await axios.get(value, {
+                // 替换 URL 地址
+                let downloadUrl = value;
+                if (value) {
+                    const originalWebSite = value.split('/n')[0];
+                    downloadUrl = value.replace(originalWebSite, OSS_WEB_URL);
+                }
+                
+                const response = await axios.get(downloadUrl, {
                     responseType: 'arraybuffer' // 获取二进制数据
                 })
                 const savePath = path.join(this.path, key);

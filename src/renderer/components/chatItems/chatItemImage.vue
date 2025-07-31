@@ -7,17 +7,18 @@
       position: relative;
     "
   >
-    <div v-if="!chatItem.localUrl" @click="againLocalUrl" class="empty-image">
-      <img
+    <div v-if="!chatItem.localUrl" @click="againLocalUrl" class="empty-image" :style="imageStyle">
+      <!-- <img
         style="width: 100px; height: 100px"
         src="@/assets/def.png"
         class="content-img"
         fit="cover"
         :lazy="true"
-      />
+      /> -->
+
       <div class="again-local-url">
         <el-icon v-if="chatItem.downloadStatus == 0"><Refresh /></el-icon>
-        <el-icon v-else class="loading-spin"><Loading /></el-icon>
+        <el-icon v-else class="loading-spin" @click.top><Loading /></el-icon>
       </div>
     </div>
     <div v-else>
@@ -202,6 +203,8 @@ const imageStyle = computed(() => {
 }
 .empty-image {
   position: relative;
+  background: rgba(0, 0, 0, .2);
+  border-radius: 10px;
 }
 .again-local-url {
   position: absolute;
