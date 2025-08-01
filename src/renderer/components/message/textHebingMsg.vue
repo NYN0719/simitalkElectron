@@ -136,7 +136,10 @@ const formattedText = computed(() => {
   });
 
   // 使用DOMPurify消毒HTML内容
-  return DOMPurify.sanitize(formattedText);
+  return DOMPurify.sanitize(formattedText,{
+    ALLOWED_TAGS: ['a'], // 空数组表示不允许任何标签
+    KEEP_CONTENT: true // 保留标签内的文本内容
+  });
 });
 
 // 添加打开链接的方法
