@@ -111,7 +111,7 @@ const setSssionListUserReadTimeAndTranslateAuto = async (items) => {
    setUserState("sessionListMap",sessionListMap)
 }
 const currentUnreadNum = ref(0)
-const selectSession = async (items,type) => {
+const selectSession = async (items) => {
   currentUnreadNum.value = items.unreadNum??0
   const now = Date.now();
   if (now - lastSelectedTime.value <= 300) return; // 防抖
@@ -250,7 +250,7 @@ onUnmounted(() => {
   window.electron.ipcRenderer.removeAllListeners("scrollToSession");
 });
 
-defineExpose({currentUnreadNum})
+defineExpose({currentUnreadNum,selectSession})
 </script>
 <template>
 <div class="sessionListContain">

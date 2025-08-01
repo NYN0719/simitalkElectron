@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, nextTick } from "vue";
 import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
@@ -193,6 +193,7 @@ const filteredList = computed(() => {
 const selectListCopy = ref([]); // 拷贝一份选中列表
 // 添加群成员
 const submit = async () => {
+  let isCreateGroup = false;
   loading.value = true;
   const userInfo = await getUserInfo();
   const data = {
@@ -315,14 +316,13 @@ const submit = async () => {
             message: getI18nPath('creatChatSuces'),
             type: "success",
           });
+          isCreateGroup = true;
+          await sendMsg(respones.content.groupInfo);
           loading.value = false;
-
-          sendMsg(respones.content.groupInfo);
-          chatStore.setNowSession(respones.content.groupInfo);
-          // 移除这里的调用
-          // getFriendListAndGroupList();
+          emit('changeNewSession',respones.content.groupInfo)
         }
       } catch (error) {
+        console.log(error)
         ElMessage({
           message: getI18nPath('creatChatFail'),
           type: "error",
@@ -330,11 +330,14 @@ const submit = async () => {
       }
     }
   }
-  await getFriendListAndGroupList();
-  const nowGroup = await window.api.getGroupByGroupId(props.nowSession.thirdID)
-  chatStore.setNowGroup(nowGroup);
-  emit("getList");
+  if(!isCreateGroup){
+    await getFriendListAndGroupList();
+    const nowGroup = await window.api.getGroupByGroupId(props.nowSession.thirdID)
+    chatStore.setNowGroup(nowGroup);
+    emit("getList");
+  }
   cancle();
+
 };
 
 const sendMsg = async (obj) => {
@@ -351,8 +354,8 @@ const sendMsg = async (obj) => {
   };
   chatStore.setNavInd(1);
 
-  ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
-  chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
+  await ipcRenderer.invoke("syncInsertOrReplaceSessionToTable", sessionItem); 
+  await getFriendListAndGroupList();
   const nowGroup = await window.api.getGroupByGroupId(thirdID)
   chatStore.setNowGroup(nowGroup);
 };

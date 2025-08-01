@@ -187,9 +187,11 @@ const sessionGG = async (nowSession) => {
             .then(async (getGroupNotice) => {
               groupLog.value = getGroupNotice.content?.data;
               const sessionListMap = (await getUserState("sessionListMap")) || {};
-              sessionListMap[nowSession.thirdID].groupLog =
-                getGroupNotice.content?.data;
-              setUserState("sessionListMap",sessionListMap);
+              if(sessionListMap[nowSession.thirdID]){
+                sessionListMap[nowSession.thirdID].groupLog =
+                  getGroupNotice.content?.data;
+                  setUserState("sessionListMap",sessionListMap);
+                }
             })
             .catch((error) => {
               if (error.code !== "ERR_CANCELED") {
@@ -946,6 +948,13 @@ watch(
     immediate: true,
   }
 );
+
+const changeNewSession = (session) => {
+  const id = session.id;
+  const newSession = chatStore.sessionList.find(item=>item.thirdID === id)
+  newSession && sessionListRef.value.selectSession(newSession)
+  console.log(newSession)
+}
 </script>
 <template>
   <div class="homemain">
@@ -1354,6 +1363,7 @@ watch(
       :addFrientType="addFrientType"
       :filteredList="moredrawerObj.userList"
       @getList="submitCreateChartSuccess(nowSession)"
+      @changeNewSession="changeNewSession"
     ></createChatList>
     <!-- 举报投诉 -->
     <reportItem

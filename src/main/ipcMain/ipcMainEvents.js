@@ -150,10 +150,26 @@ ipcMain.on('insertOrReplaceSessionToTable', async (event, args) => {
     console.error('insertOrReplaceSessionToTable error', error)
   }
 })
+ipcMain.handle('syncInsertOrReplaceSessionToTable', async (event, args) => {
+  try {
+    let session;
+    if(args.thirdID){
+      const sessions = await getSessionByThirIdFromTable(args.thirdID);
+      if(sessions.length>0){
+        session = sessions[0]
+      }
+    }
+    await insertOrReplaceSessionToTable({...session,...args})
+    notifyRendererSession()
+  } catch (error) {
+    console.error('insertOrReplaceSessionToTable error', error)
+  }
+})
 
 ipcMain.on('createFriendTables', createFriendTables)
 ipcMain.handle('syncCreateFriendTables', createFriendTables)
 ipcMain.on('createGroupTables', createGroupTables)
+ipcMain.handle('syncCreateGroupTables', createGroupTables)
 
 ipcMain.handle('download-file', async (event, fileUrl) => {
   const path = await downloadFile(fileUrl)
