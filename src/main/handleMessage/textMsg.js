@@ -8,6 +8,7 @@ import { pushDataChat } from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import { MESSAGE_TRANSLATE_STATUS } from '../constant'
 import MessageTranslateManager from '../utils/msgTranslateManager'
+import ChatManager from '../SQLite/chatManager'
 async function handleTextMessage(msgItem, isHistory) {
   const global = await getState()
   const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
@@ -25,6 +26,7 @@ async function handleTextMessage(msgItem, isHistory) {
     msgTime: msgItem.msgTime,
     //文本消息内容
     msgContent: msgContent,
+    isUnread:true,
     // callIdList:[]
   }
   // console.log('11111 msgData:', msgData)
@@ -34,7 +36,9 @@ async function handleTextMessage(msgItem, isHistory) {
     //chartType=0 私聊
     //插入好友消息
     try {
-      await insertOrReplaceChatToTable(msgItem.clientTableId, msgData)
+      const chatManager = new ChatManager(0, msgItem.clientTableId);
+      chatManager.insertChatData(msgData);
+      // await insertOrReplaceChatToTable(msgItem.clientTableId, msgData)
       if (!isHistory) {
         pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData,fromServer:true })
       }
@@ -80,7 +84,9 @@ async function handleTextMessage(msgItem, isHistory) {
       //chartType=1 群聊
     msgData.callIdList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     try {
-      await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData)
+      const chatManager = new ChatManager(1, msgItem.groupId);
+      chatManager.insertChatData(msgData);
+      // await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData)
       if (!isHistory) {
         pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData,fromServer:true })
       }

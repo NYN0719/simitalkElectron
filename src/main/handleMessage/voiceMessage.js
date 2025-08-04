@@ -5,6 +5,7 @@ import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 import FileDownloader from '../file/fileDown'
+import ChatManager from '../SQLite/chatManager'
 
 
 async function handleVoiceMessage(msgItem, isHistory) {
@@ -33,7 +34,9 @@ async function handleVoiceMessage(msgItem, isHistory) {
 			}
 			//插入好友消息
 			try {
-				await insertChatToTable(msgItem.clientTableId, msgData)
+				const chatManager = new ChatManager(0, msgItem.clientTableId);
+      			chatManager.insertChatData(msgData);
+				// await insertChatToTable(msgItem.clientTableId, msgData)
 				if (!isHistory) {
 					pushDataChat({
 						thirdID: msgItem.clientTableId,
@@ -70,7 +73,9 @@ async function handleVoiceMessage(msgItem, isHistory) {
 			}
 	
 			try {
-				await insertGroupChatToTable(msgItem.groupId, msgData)
+				const chatManager = new ChatManager(1, msgItem.groupId);
+      			chatManager.insertChatData(msgData);
+				// await insertGroupChatToTable(msgItem.groupId, msgData)
 				//入库成功 渲染页面
 				// notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
 				if (!isHistory) {

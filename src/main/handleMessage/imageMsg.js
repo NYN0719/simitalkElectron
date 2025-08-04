@@ -10,6 +10,7 @@ import { handleReadCallback } from "../socket/readCallback";
 import { getState } from "../ele-store";
 import FileDownloader from "../file/fileDown";
 import { pushDataChat, updateDataChat } from "../ipcMain/ipcMainChat";
+import ChatManager from '../SQLite/chatManager'
 
 async function downloadImage(msgItem, isHistory, msgData) {
   const fileSliceDownloader = new FileDownloader({
@@ -105,7 +106,9 @@ async function handleImageMessage(msgItem, isHistory) {
 
     downloadImage(msgItem, isHistory, { ...msgData });
     try {
-      await insertOrReplaceChatToTable(msgItem.clientTableId, msgData);
+      const chatManager = new ChatManager(0, msgItem.clientTableId);
+      chatManager.insertChatData(msgData);
+      // await insertOrReplaceChatToTable(msgItem.clientTableId, msgData);
       if (!isHistory) {
         pushDataChat({
           thirdID: msgItem.clientTableId,
@@ -146,7 +149,9 @@ async function handleImageMessage(msgItem, isHistory) {
     };
     downloadImage(msgItem, isHistory, msgData);
     try {
-      await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData);
+      const chatManager = new ChatManager(1, msgItem.groupId);
+      chatManager.insertChatData(msgData);
+      // await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData);
       //入库成功 渲染页面
       if (!isHistory) {
         pushDataChat({

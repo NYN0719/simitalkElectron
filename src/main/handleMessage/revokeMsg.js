@@ -28,9 +28,12 @@ async function handleRevokeMessage(msgItem, isHistory) {
       msgTime: msgItem.messageBody.withdrawTime,
       //文本消息内容
       msgContent: '',
+      isUnRead: false,
     }
     try {
-      await insertOrReplaceChatToTable(targetId, msgData)
+      const chatManager = new ChatManager(0, targetId);
+      chatManager.insertChatData(msgData);
+      // await insertOrReplaceChatToTable(targetId, msgData)
       if (!isHistory) {
         updateDataChat({
           thirdID: msgItem.clientTableId,
@@ -60,9 +63,12 @@ async function handleRevokeMessage(msgItem, isHistory) {
       msgTime: msgItem.messageBody.withdrawTime || msgItem.messageBody.msgTime || oldData?.msgTime,
       //文本消息内容
       msgContent: '',
+      isUnRead: false,
     }
     try {
-      await insertOrReplaceGroupChatToTable(targetId, msgData)
+      const chatManager = new ChatManager(1, targetId);
+      chatManager.insertChatData(msgData);
+      // await insertOrReplaceGroupChatToTable(targetId, msgData)
       if (!isHistory) {
         updateDataChat({
           thirdID: targetId,

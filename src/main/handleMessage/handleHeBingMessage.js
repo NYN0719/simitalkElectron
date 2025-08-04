@@ -7,6 +7,7 @@ import { pushDataChat } from "../ipcMain/ipcMainChat";
 import FileDownloader from "../file/fileDown";
 import path from 'path'
 import SensitiveWordsManager from "../sensitiveWordsManager";
+import ChatManager from '../SQLite/chatManager'
 async function handleHeBingMessage(msgItem, isHistory) {
   if (isHistory) {
     msgItem.messageBody.messageContent = JSON.stringify(
@@ -105,7 +106,9 @@ async function handleHeBingMessage(msgItem, isHistory) {
 
     //插入好友消息
     try {
-      await insertChatToTable(msgItem.clientTableId, msgData);
+      const chatManager = new ChatManager(0, msgItem.clientTableId);
+      chatManager.insertChatData(msgData);
+      // await insertChatToTable(msgItem.clientTableId, msgData)
       pushDataChat({
         thirdID: msgItem.clientTableId,
         thirdType: msgItem.chartType,
@@ -121,7 +124,9 @@ async function handleHeBingMessage(msgItem, isHistory) {
       ? JSON.stringify(msgItem.messageBody.callIdList)
       : null;
     try {
-      await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData);
+      const chatManager = new ChatManager(1, msgItem.groupId);
+      chatManager.insertChatData(msgData);
+      // await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData);
       pushDataChat({
         thirdID: msgItem.groupId,
         thirdType: msgItem.chartType,
