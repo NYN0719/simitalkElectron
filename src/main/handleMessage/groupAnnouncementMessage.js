@@ -2,6 +2,7 @@ import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
+import ChatManager from '../SQLite/chatManager'
 
 async function handleGroupAnnouncementMessage(msgItem, isHistory) {
   const global = await getState()
@@ -22,7 +23,9 @@ async function handleGroupAnnouncementMessage(msgItem, isHistory) {
     //chartType=1 群聊
     msgData.callIdList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     try {
-      await insertGroupChatToTable(msgItem.groupId, msgData)
+      const chatManager = new ChatManager(1, msgItem.groupId);
+      chatManager.insertChatData(msgData);
+      // await insertGroupChatToTable(msgItem.groupId, msgData)
       if (!isHistory) {
         pushDataChat({ thirdID: msgItem.groupId, msgData, thirdType: msgItem.chartType,fromServer:true })
       }

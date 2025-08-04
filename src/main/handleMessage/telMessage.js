@@ -11,6 +11,7 @@ import { insertChatToTable } from '../SQLite/chatSQLiteManager'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { handleReadCallback } from '../socket/readCallback'
 import {pushDataChat} from '../ipcMain/ipcMainChat'
+import ChatManager from '../SQLite/chatManager'
 
 
 
@@ -31,6 +32,9 @@ async function handleTelMessage(msgItem) {
     }
     //插入好友消息
     try {
+      const chatManager = new ChatManager(0, msgItem.clientTableId);
+      chatManager.insertChatData(msgData);
+      // await insertChatToTable(msgItem.clientTableId, msgData)
       await insertChatToTable(msgItem.clientTableId, msgData)
       function callback() {
         const reData = {

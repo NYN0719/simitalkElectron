@@ -6,6 +6,7 @@ import FileDownloader from '../file/fileDown'
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 import path from 'path'
 import { getImageWidthAndHeight } from '../utils/ffmpegUtils'
+import ChatManager from '../SQLite/chatManager'
 
 export async function downloadVideoImage(msgItem, msgData) {
 	// 检查 videoImageUrl 是否存在且有效
@@ -95,7 +96,9 @@ async function handleVideoMessage(msgItem, isHistory) {
 		}
 		//插入好友消息
 		try {
-			await insertOrReplaceChatToTable(msgItem.clientTableId, msgData)
+			const chatManager = new ChatManager(0, msgItem.clientTableId);
+			chatManager.insertChatData(msgData);
+			// await insertOrReplaceChatToTable(msgItem.clientTableId, msgData)
 			//入库成功 渲染页面
 			if (!isHistory) {
 				pushDataChat({
@@ -144,7 +147,9 @@ async function handleVideoMessage(msgItem, isHistory) {
 			callIdList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
 		}
 		try {
-			await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData)
+			const chatManager = new ChatManager(1, msgItem.groupId);
+			chatManager.insertChatData(msgData);
+			// await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData)	
 			//入库成功 渲染页面
 			if (!isHistory) {
 				pushDataChat({

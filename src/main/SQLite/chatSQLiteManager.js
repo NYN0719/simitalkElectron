@@ -144,6 +144,7 @@ export async function updateChatToTable(friendID, chatInfo) {
  * 该函数没有返回值
  */
 export async function insertOrReplaceChatToTable(friendID, data) {
+  await addColumnsIfNotExist(friendID, ['isUnread'])
   await createChatTable(friendID)
   await insertOrReplaceToTable(createTableName(friendID), data)
 }

@@ -9,6 +9,8 @@ import {pushDataChat} from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import { MESSAGE_TRANSLATE_STATUS } from '../constant'
 import MessageTranslateManager from '../utils/msgTranslateManager'
+import ChatManager from '../SQLite/chatManager'
+
 async function handleQuoteMessage(msgItem,isHistory) {
   // console.log('quoteMessage msgItem', JSON.stringify(msgItem))
 
@@ -35,7 +37,9 @@ async function handleQuoteMessage(msgItem,isHistory) {
     //chartType=0 私聊
     //插入好友消息
     try {
-      await insertChatToTable(msgItem.clientTableId, msgData)
+      const chatManager = new ChatManager(0, msgItem.clientTableId);
+      chatManager.insertChatData(msgData);
+      // await insertChatToTable(msgItem.clientTableId, msgData)
       if(!isHistory){
         pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData,fromServer:true })
       }

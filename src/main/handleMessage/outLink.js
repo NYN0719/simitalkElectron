@@ -4,6 +4,7 @@ import { aesDecrypt } from '../utils'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
+import ChatManager from '../SQLite/chatManager'
 async function handleOutLinkMessage(msgItem, isHistory) {
   const global = await getState()
   const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
@@ -23,7 +24,9 @@ async function handleOutLinkMessage(msgItem, isHistory) {
     //chartType=0 私聊
     //插入好友消息
     try {
-      await insertOrReplaceChatToTable(msgItem.clientTableId, msgData)
+      const chatManager = new ChatManager(0, msgItem.clientMessageId);
+      chatManager.insertChatData(msgData);
+      // await insertOrReplaceChatToTable(msgItem.clientTableId, msgData)
       if (!isHistory) {
         pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData,fromServer:true })
       }
@@ -34,7 +37,9 @@ async function handleOutLinkMessage(msgItem, isHistory) {
     callback()
   } else if (msgItem.chartType === 1) {
     try {
-      await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData)
+      const chatManager = new ChatManager(1, msgItem.groupId);
+      chatManager.insertChatData(msgData);
+      // await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData)
       if (!isHistory) {
         pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData,fromServer:true })
       }

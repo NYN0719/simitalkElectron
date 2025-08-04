@@ -4,6 +4,7 @@ import { aesDecrypt } from '../utils'
 import { handleReadCallback } from '../socket/readCallback'
 import { notifyRenderer } from '../ipcMain/ipcMainEvents'
 import { getState } from '../ele-store'
+import ChatManager from '../SQLite/chatManager'
 export default async function handleChangeChatGroupName(msgItem) {
     const global = await getState()
     const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
@@ -25,7 +26,9 @@ export default async function handleChangeChatGroupName(msgItem) {
         //chartType=0 私聊
         //插入好友消息
         try {
-            await insertChatToTable(msgItem.clientTableId, msgData)
+            const chatManager = new ChatManager(0, msgItem.clientTableId);
+            chatManager.insertChatData(msgData);
+            // await insertChatToTable(msgItem.clientTableId, msgData)
             //   notifyRenderer('renderChatPage', { targetID: msgItem.clientTableId })
             callback()
         } catch (error) {
@@ -37,7 +40,9 @@ export default async function handleChangeChatGroupName(msgItem) {
         msgData.callIdList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
 
         try {
-            await insertGroupChatToTable(msgItem.groupId, msgData)
+            const chatManager = new ChatManager(1, msgItem.groupId);
+            chatManager.insertChatData(msgData);
+            // await insertGroupChatToTable(msgItem.groupId, msgData)
             //入库成功 渲染页面
             //   notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
             callback()
