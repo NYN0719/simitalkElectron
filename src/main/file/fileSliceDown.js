@@ -44,8 +44,8 @@ export default class FileSliceDownloader extends EventEmitter {
         this.totalChunks = 0;
         // 下载队列
         this.downQueue = [];
-        // 最大并发下载数
-        this.maxConcurrentUploads = 5;
+        // 最大并发下载数 - 减少并发数避免服务器拒绝
+        this.maxConcurrentUploads = 2;
         // 文件大小
         this.fileSize = 0;
         // 是否取消或暂停
@@ -145,39 +145,56 @@ export default class FileSliceDownloader extends EventEmitter {
 
 
     //下载文件
-    async downChunk({ signal, chunkIndex }) {
+    async downChunk({ signal, chunkIndex, retryCount = 0 }) {
         console.log('start down chunk')
+        const maxRetries = 3;
         const start = this.chunkSize * chunkIndex;
         const end = Math.min((chunkIndex + 1) * this.chunkSize - 1, this.fileSize - 1);
-        // 使用已经获取的签名
-        const result = this.getPrivateFileSignatureResult;
-        const headers = {};
-        result.headers.forEach(header => {
-            const [key, value] = Object.entries(header)[0];
-            headers[key] = value;
-        });
-        headers['Range'] = `bytes=${start}-${end}`;
-        const data = await downLoadChunkOracle({ url: result.url, headers, signal, responseType: 'arraybuffer' });
-        // console.log('data',data)
-        if (data) {
-            //本地写相关逻辑
-            // 将切片数据写入临时文件
-            const userDataPath = app.getPath('userData');
-            const tempDirPath = path.join(userDataPath, 'temp');
-            // 创建临时文件夹（如果不存在）
-            if (!fs.existsSync(tempDirPath)) {
-                fs.mkdirSync(tempDirPath, { recursive: true });
+        
+        try {
+            // 使用已经获取的签名
+            const result = this.getPrivateFileSignatureResult;
+            const headers = {};
+            result.headers.forEach(header => {
+                const [key, value] = Object.entries(header)[0];
+                headers[key] = value;
+            });
+            headers['Range'] = `bytes=${start}-${end}`;
+            
+            const data = await downLoadChunkOracle({ url: result.url, headers, signal, responseType: 'arraybuffer' });
+            
+            if (data) {
+                //本地写相关逻辑
+                // 将切片数据写入临时文件
+                const userDataPath = app.getPath('userData');
+                const tempDirPath = path.join(userDataPath, 'temp');
+                // 创建临时文件夹（如果不存在）
+                if (!fs.existsSync(tempDirPath)) {
+                    fs.mkdirSync(tempDirPath, { recursive: true });
+                }
+                // 将切片数据写入临时文件
+                const tempFilePath = path.join(tempDirPath, `${this.fileName}.part${chunkIndex}`);
+                fs.writeFileSync(tempFilePath, data); // 使用同步写入
+                console.log(`切片 ${chunkIndex} 下载并保存到 ${tempFilePath}`);
+                // 更新已下载的切片数量并输出进度
+                this.completedChunks++;
+                this.logProgress();
+            } else {
+                console.log('data is null')
+                this.downloadErrorChunks.push(chunkIndex)
             }
-            // 将切片数据写入临时文件
-            const tempFilePath = path.join(tempDirPath, `${this.fileName}.part${chunkIndex}`);
-            fs.writeFileSync(tempFilePath, data); // 使用同步写入
-            console.log(`切片 ${chunkIndex} 下载并保存到 ${tempFilePath}`);
-            // 更新已下载的切片数量并输出进度
-            this.completedChunks++;
-            this.logProgress();
-        }else{
-            console.log('data is null')
-            this.downloadErrorChunks.push(chunkIndex)
+        } catch (error) {
+            console.log(`切片 ${chunkIndex} 下载失败:`, error.message)
+            
+            // 如果不是取消操作且还有重试次数，则重试
+            if (!signal.aborted && retryCount < maxRetries) {
+                console.log(`切片 ${chunkIndex} 重试第 ${retryCount + 1} 次`)
+                await new Promise(resolve => setTimeout(resolve, 1000 * (retryCount + 1))); // 递增延迟
+                return this.downChunk({ signal, chunkIndex, retryCount: retryCount + 1 });
+            } else {
+                // 重试次数用完或被取消，加入错误队列
+                this.downloadErrorChunks.push(chunkIndex)
+            }
         }
     }
 

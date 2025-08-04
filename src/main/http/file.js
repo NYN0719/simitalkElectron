@@ -120,7 +120,7 @@ export async function downLoadChunkOracle(data) {
             method: 'get',
             url: newUrl,
             headers,
-            timeout: 5000,
+            timeout: 30000, // 增加超时时间到30秒
             signal,
             onDownloadProgress: (progressEvent) => {
                 // const { loaded, total } = progressEvent;
@@ -139,8 +139,13 @@ export async function downLoadChunkOracle(data) {
         }
     } catch (error) {
         console.log('downLoadChunkOracle error',error?.message)
-        // throw error;
-        // throw new Error(`downLoadChunkOracle`);
+        // 如果是取消请求，返回 null
+        if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
+            console.log('下载请求被取消')
+            return null;
+        }
+        // 其他错误抛出异常，让上层处理重试逻辑
+        throw error;
     }
 }
 
