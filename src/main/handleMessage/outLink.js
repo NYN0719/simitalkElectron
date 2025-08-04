@@ -24,7 +24,7 @@ async function handleOutLinkMessage(msgItem, isHistory) {
     //chartType=0 私聊
     //插入好友消息
     try {
-      const chatManager = new ChatManager(0, msgItem.clientMessageId);
+      const chatManager = new ChatManager(0, msgItem.clientTableId);
       chatManager.insertChatData(msgData);
       // await insertOrReplaceChatToTable(msgItem.clientTableId, msgData)
       if (!isHistory) {

@@ -106,7 +106,7 @@ async function handleImageMessage(msgItem, isHistory) {
 
     downloadImage(msgItem, isHistory, { ...msgData });
     try {
-      const chatManager = new ChatManager(0, msgItem.clientMessageId);
+      const chatManager = new ChatManager(0, msgItem.clientTableId);
       chatManager.insertChatData(msgData);
       // await insertOrReplaceChatToTable(msgItem.clientTableId, msgData);
       if (!isHistory) {

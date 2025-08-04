@@ -34,7 +34,7 @@ async function handleVoiceMessage(msgItem, isHistory) {
 			}
 			//插入好友消息
 			try {
-				const chatManager = new ChatManager(0, msgItem.clientMessageId);
+				const chatManager = new ChatManager(0, msgItem.clientTableId);
       			chatManager.insertChatData(msgData);
 				// await insertChatToTable(msgItem.clientTableId, msgData)
 				if (!isHistory) {
