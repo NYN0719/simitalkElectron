@@ -20,9 +20,8 @@ import {
   clearChatGroupToTable,
   deleteGroupChatFromTable,
   updateGroupChatToTable,
-  updateGroupTableAllColumnValue
 } from "../SQLite/groupChatSQLiteManager";
-import { clearChat, deleteChatFromTable,updateChatToTable,updateChatTableAllColumnValue } from "../SQLite/chatSQLiteManager";
+import { clearChat, deleteChatFromTable,updateChatToTable } from "../SQLite/chatSQLiteManager";
 import { getGroupUserByGroupIdAndUserIdFromTable } from "../SQLite/groupUserManager";
 import GroupUserManager from "../SQLite/groupUserManager.ts";
 import { getDataFromTable } from "../utils/index";
@@ -34,8 +33,7 @@ import { useAsyncData } from "../http/index";
 import { insertOrReplaceGroupUserToTable } from "../SQLite/groupUserManager";
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import { getI18nMainPath } from "../utils/i18n";
-import { getAllChatTableNames } from "../SQLite/SQLiteUtils";
-import ChatManager from "../SQLite/chatManager";
+import ChatManager from "../SQLite/chatMsgManager";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
 import { transformGroupList, transformUserList } from "../utils/friendAndGroup";
@@ -81,8 +79,7 @@ ipcMain.handle("getGroupChat", getGroupChat);
 
 ipcMain.handle("getSingleChatById", async (event, data) => {
   console.log("getSingleChatById", data);
-  const chatManager = new ChatManager(data.thirdType, data.thirdID);
-  const msg = await chatManager.getChatDataByClientMsgID(data.msgId);
+  const msg = await ChatManager.getChatDataByClientMsgID(data.msgId);
   if(msg && msg.clientMsgID){
     if(data.thirdType==1){
       const userInfo = await GroupUserManager.getUserByGroupIdAndUserIds(data.thirdID, [msg.senderID]);
@@ -127,31 +124,13 @@ ipcMain.on("updateChatMsgToTable", (event, arg) => {
  */
 ipcMain.handle("clearTableMsgTranslateStatus", async (event, arg) => {
   const { onlyCurrent, thirdType, thirdID, messageTranslateStatus } = arg;
-  const tableNames = await getAllChatTableNames();
-
   if (onlyCurrent && thirdType !== undefined && thirdID !== undefined) {
     // 只清除当前会话
-    let tableName = '';
-    if (thirdType === 0) {
-      tableName = `friend_msg_${thirdID}`;
-      updateChatTableAllColumnValue(thirdID, 'messageTranslateStatus', messageTranslateStatus);
-    } else if (thirdType === 1) {
-      tableName = `group_msg_${thirdID}`;
-      updateGroupTableAllColumnValue(thirdID, 'messageTranslateStatus', messageTranslateStatus);
-    }
+    ChatManager.updateChatDataAllColumnValueBySessionID(thirdID,'messageTranslateStatus', messageTranslateStatus)
     return true;
   }
-
-  // 否则清除所有会话
-  tableNames.forEach(tableName => {
-    let isFriendMsg = tableName.startsWith('friend_msg_');
-    let tableThirdID = tableName.split('_').pop();
-    if (isFriendMsg) {
-      updateChatTableAllColumnValue(tableThirdID, 'messageTranslateStatus', messageTranslateStatus);
-    } else {
-      updateGroupTableAllColumnValue(tableThirdID, 'messageTranslateStatus', messageTranslateStatus);
-    }
-  });
+ 
+  ChatManager.updateChatDataAllColumnValue('messageTranslateStatus', messageTranslateStatus)
   return true;
 });
 /*

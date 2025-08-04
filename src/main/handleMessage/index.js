@@ -19,7 +19,7 @@ import handleHeBingMessage from './handleHeBingMessage'
 import handleChangeChatGroupName from './handleChangeChatGroupName.js'
 import handleGroupManagerChange from "./handleGroupManagerChange";
 import GroupUserManager from "../SQLite/groupUserManager.ts";
-import ChatManager from "../SQLite/chatManager.ts";
+import ChatManager from "../SQLite/chatMsgManager.ts";
 import {pushDataChat} from "../ipcMain/ipcMainChat.js"
 import {sendMsg,getHistoryMessageList} from "../socket";
 import { handleOutLinkMessage } from './outLink.js'
@@ -224,8 +224,9 @@ async function handleChatRevokeMessage(chatObj) {
 }
 
 export async function handleAddGroup(msg,isHistory){
-  const chatManager = new ChatManager(msg.chartType,msg.groupId);
   const data = {
+    sessionID:msg.groupId,
+    chatType:msg.chartType,
     clientMsgID: msg.messageBody.clientMessageId,
     serverMsgID: msg.messageBody.messageId,
     senderID: msg.sendUserId,
@@ -235,7 +236,7 @@ export async function handleAddGroup(msg,isHistory){
     msgTime: msg.msgTime,
     msgContent: JSON.stringify(msg.messageBody),
   }
-  await chatManager.insertChatData(data);
+  await ChatManager.insertChatData(data);
   await pushDataChat({ thirdID: msg.groupId, thirdType: msg.chartType, msgData:data })
   if(!isHistory){
     await handleGroupManagerChange(msg,true);
@@ -244,8 +245,9 @@ export async function handleAddGroup(msg,isHistory){
 }
 
 export async function handleExitGroup(msg){
-  const chatManager = new ChatManager(msg.chartType,msg.groupId);
   const data = {
+    sessionID:msg.groupId,
+    chatType:msg.chartType,
     clientMsgID: msg.messageBody.clientMessageId,
     serverMsgID: msg.messageBody.messageId,
     senderID: msg.sendUserId,
@@ -255,7 +257,7 @@ export async function handleExitGroup(msg){
     msgTime: msg.msgTime,
     msgContent: JSON.stringify(msg.messageBody),
   }
-  await chatManager.insertChatData(data);
+  await ChatManager.insertChatData(data);
   await pushDataChat({ thirdID: msg.groupId, thirdType: msg.chartType, msgData:data })
   let userIDs = []
   if(Array.isArray(msg.messageBody.outGroupMessage.userIDs)){

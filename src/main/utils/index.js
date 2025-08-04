@@ -6,15 +6,17 @@
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/utils/index.js
  */
-import { getChatByclientMsgIDFromTable } from "../SQLite/chatSQLiteManager"
-import { getGroupChatByClientMsgIDFromTable } from "../SQLite/groupChatSQLiteManager"
+import ChatManager from "../SQLite/chatMsgManager"
+// import { getChatByclientMsgIDFromTable } from "../SQLite/chatSQLiteManager"
+// import { getGroupChatByClientMsgIDFromTable } from "../SQLite/groupChatSQLiteManager"
 export async function getDataFromTable({ thirdID, thirdType, id }) {
     let data = null;
-    if (thirdType === 0) {
-        data = await getChatByclientMsgIDFromTable(thirdID, id)
-    } else if (thirdType === 1) {
-        data = await getGroupChatByClientMsgIDFromTable(thirdID, id)
-    }
+    // if (thirdType === 0) {
+    //     data = await getChatByclientMsgIDFromTable(thirdID, id)
+    // } else if (thirdType === 1) {
+    //     data = await getGroupChatByClientMsgIDFromTable(thirdID, id)
+    // }
+    data = await ChatManager.getChatDataByClientMsgID(id)
     try {
         const { msgContent } = data
         const msgContentParse = JSON.parse(msgContent)

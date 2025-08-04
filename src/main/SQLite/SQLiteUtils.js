@@ -10,6 +10,7 @@ import FriendManager from "./friendManager.ts";
 import GroupManager from "./groupManager.ts";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
 const sqlite3 = sqlite.verbose();
+import ChatMsgManager from "./chatMsgManager.ts";
 let db = undefined;
 /**
  * [initDB 创建数据库]
@@ -33,14 +34,13 @@ function initDB(event, userId) {
         // 创建必要表
         await createSessionTable();
         await createGroupUserTable();
+        await ChatMsgManager.createTable();
         await FriendManager.createTable();
         await GroupManager.createTable();
         const tansformTableStatus = store.get("state.tansformTableStatus") || 0;
         if(tansformTableStatus == 0){
-          // 仅仅添加一次
-          // 添加msgRiskInfo  messageTranslateContent  messageTranslateStatus 列
-          await addColumnToAllTable();
-          await repaceAllGroupTableColumn2NewColumn()
+             await importAllChatTablesToMsgTable()
+             console.log('表迁移成功')
         }
         store.set("state.tansformTableStatus",1);
         // 版本检查和一次性任务
@@ -59,36 +59,6 @@ function initDB(event, userId) {
       }
     }
   });
-}
-
-
-async function addColumnToAllTable() {
-   // 获取所有聊天相关的表
-   const tables = await getAllChatTableNames()
-
-  // 需要添加的列  msgRiskInfo 风险信息 messageTranslateContent 翻译内容 messageTranslateStatus 翻译状态
-  const requiredColumns = [{field: 'msgRiskInfo', type: 'VARCHAR'},{field: 'messageTranslateContent', type: 'VARCHAR'},{field: 'messageTranslateStatus', type: 'INTEGER'}];
-
-  // 使用事务批量处理所有表的列添加
-  await new Promise(async (resolve, reject) => {
-    // db.run('BEGIN TRANSACTION', async err => {
-    //   if (err) {
-    //     reject(err);
-    //     return;
-    //   }
-
-      try {
-        for (const table of tables) {
-          await addColumnsIfNotExist(table, requiredColumns);
-        }
-        resolve()
-        // db.run('COMMIT', resolve);
-      } catch (error) {
-        reject(error)
-        // db.run('ROLLBACK', () => reject(error));
-      }
-    });
-  // });
 }
 
 export function getDatabaseConnection(){
@@ -787,19 +757,6 @@ function getAllChatTableNames(type = 'all'){
   })
 }
 
-const repaceAllGroupTableColumn2NewColumn = async ()=>{
-  const tables = await getAllChatTableNames('group')
-  await new Promise(async (resolve, reject) => {
-      try {
-        for (const table of tables) {
-          await repaceColumn2NewColumn(table,'callIDList','callIdList');
-        }
-        resolve()
-      } catch (error) {
-        reject(error)
-      }
-    });
-}
 // 替换列名
 const repaceColumn2NewColumn = async (tableName,oldColumn,newColumn)=>{ 
   return new Promise((resolve,reject)=>{
@@ -808,6 +765,66 @@ const repaceColumn2NewColumn = async (tableName,oldColumn,newColumn)=>{
       resolve();
     })
   })
+}
+
+/**
+ * 将所有聊天相关表(friend_msg_xxx, groupChatTable_xxx)的数据导入到msgTable
+ * 使用事务和prepare语句批量插入以提升速度
+ */
+async function importAllChatTablesToMsgTable() {
+  const tables = await getAllChatTableNames();
+  await ChatMsgManager.clearChatData();
+  await new Promise((resolve, reject) => {
+    db.serialize(() => {
+      db.run('PRAGMA synchronous = OFF');
+      db.run('BEGIN TRANSACTION');
+      const stmt = db.prepare(
+        `INSERT INTO msgTable (
+          sessionID,chatType, clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgRiskInfo, msgContent, messageTranslateContent, messageTranslateStatus, callIdList,isUnread
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      );
+
+      (async () => {
+        for (const table of tables) {
+          let sessionID = table.split('_').pop();
+          let chatType = table.includes('groupChat') ? 1 : 0;
+          const rows = await new Promise(res => {
+            db.all(`SELECT * FROM ${table}`, (err, rows) => {
+              if (err) res([]);
+              else res(rows);
+            });
+          });
+
+          for (const row of rows) {
+            stmt.run([
+              sessionID,
+              chatType,
+              row.clientMsgID  || 'clientMsgID_'+new Date().getTime(),
+              row.serverMsgID || null,
+              row.senderID || null,
+              row.msgBelong,
+              row.msgType,
+              row.msgState || null,
+              row.msgTime || null,
+              row.msgRiskInfo || null,
+              row.msgContent || null,
+              row.messageTranslateContent || null,
+              row.messageTranslateStatus || null,
+              row.callIdList || row.callIDList || null,
+              row?.isUnread || 0
+            ]);
+          }
+        }
+        stmt.finalize();
+        try {
+          db.run('COMMIT', resolve);
+        } catch (error) {
+          console.log(333,error)
+        }
+       
+      })();
+    });
+  });
 }
 export {
   initDB,

@@ -5,7 +5,7 @@ import { handleReadCallback } from '../socket/readCallback'
 // import { notifyRenderer } from '../ipcMainEvents'
 import { getState } from '../ele-store'
 import { updateDataChat } from '../ipcMain/ipcMainChat'
-import ChatManager from '../SQLite/chatManager'
+import ChatManager from '../SQLite/chatMsgManager'
 import { MESSAGETYPE } from '../constant'
 
 
@@ -48,9 +48,8 @@ async function handleRevokeMessage(msgItem, isHistory) {
     const targetId = Number(msgItem.groupId);
     const clientMessageId = msgItem.messageBody.withdrawMessageId || msgItem.messageBody.revokeMessageId;
 
-    const chatManager = new ChatManager(1,targetId);
-    const oldData = await chatManager.getChatDataByClientMsgID(clientMessageId);
-    
+    const oldData = await ChatManager.getChatDataByClientMsgID(clientMessageId);
+    console.log(oldData,111)
     const msgData = {
       clientMsgID: clientMessageId,
       serverMsgID: msgItem.messageBody.messageId,

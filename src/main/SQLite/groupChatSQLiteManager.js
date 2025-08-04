@@ -14,6 +14,7 @@ import {
   updateTableAllColumnValue,
   getChatGroupTableLatest
 } from './SQLiteUtils'
+import ChatManager from './chatMsgManager'
 
 export function groupChatTableName(groupID) {
   if (!groupID) {
@@ -114,7 +115,8 @@ export async function createGroupChatTable(groupID) {
  *
  */
 export function insertGroupChatToTable(groupID, chatInfo) {
-  return insertDataToTable(groupChatTableName(groupID), chatInfo)
+  // return insertDataToTable(groupChatTableName(groupID), chatInfo)
+  return ChatManager.insertChatData({...chatInfo,sessionID:groupID,chatType:1})
 }
 
 /**
@@ -125,7 +127,8 @@ export function insertGroupChatToTable(groupID, chatInfo) {
  */
 
 export function insertOrReplaceGroupChatToTable(groupID, data) {
-  return insertOrReplaceToTable(groupChatTableName(groupID), data)
+  // return insertOrReplaceToTable(groupChatTableName(groupID), data)
+  return ChatManager.insertChatData({...data,sessionID:groupID,chatType:1})
 }
 
 /**
@@ -135,7 +138,8 @@ export function insertOrReplaceGroupChatToTable(groupID, data) {
  * 该函数没有返回值
  */
 export function deleteGroupChatFromTable(groupID, msgID) {
-  return deleteDataFromTable(groupChatTableName(groupID), 'clientMsgID', msgID)
+  // return deleteDataFromTable(groupChatTableName(groupID), 'clientMsgID', msgID)
+  return ChatManager.deleteChatData({clientMsgID:msgID,sessionID:groupID})
 }
 
 /**
@@ -145,7 +149,8 @@ export function deleteGroupChatFromTable(groupID, msgID) {
  */
 
 export function clearChatGroupToTable(groupID) {
-  return clearTable(groupChatTableName(groupID))
+  // return clearTable(groupChatTableName(groupID))
+  return ChatManager.deleteSessionChatData(groupID,1)
 }
 
 /**
@@ -154,7 +159,8 @@ export function clearChatGroupToTable(groupID) {
  * @param {Object} chatInfo 包含聊天信息的对象，必须包含客户端消息ID（clientMsgID）。
  */
 export function updateGroupChatToTable(groupID, chatInfo) {
-  return updateDataToTable(groupChatTableName(groupID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
+  // return updateDataToTable(groupChatTableName(groupID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
+  return ChatManager.updateChatData(groupID,chatInfo.clientMsgID,chatInfo)
 }
 
 /**
@@ -164,7 +170,8 @@ export function updateGroupChatToTable(groupID, chatInfo) {
  * @returns {Object} 返回一个包含聊天信息的对象
  */
 export function getGroupChatByClientMsgIDFromTable(groupID, msgID) {
-  return getGroupInfoByClientMsgID({ groupId: groupID, clientMsgID: msgID })
+  // return getGroupInfoByClientMsgID({ groupId: groupID, clientMsgID: msgID })
+  return ChatManager.getChatDataByClientMsgID(msgID)
 }
 
 
@@ -177,41 +184,33 @@ export function getGroupChatByClientMsgIDFromTable(groupID, msgID) {
  */
 export async function getLastItemGroupChatFromTable(groupID) {
   // 确保群聊表已创建
-  await createGroupChatTable(groupID);
-  return  getLastItemFromTable(groupChatTableName(groupID));
+  // await createGroupChatTable(groupID);
+  // return  getLastItemFromTable(groupChatTableName(groupID));
+  return ChatManager.getLastItemChatData(groupID,1)
 }
 
-/*
-*  获取全部 groupChat
-*/
-export function getGroupChatAllFromTable(groupID) {
-  return selectTable(groupChatTableName(groupID), 'msgTime', 'ASC')
-}
 
 /*
 * 分页获取 groupchat
 */
 export async function getGroupChatFromTable(data) {
   if(data.locateMsgId){
-    return getChatGroupInfoByMsgID(data)
+    // return getChatGroupInfoByMsgID(data)
+    return ChatManager.getChatInfoByLocateMsgID({clientMsgID:data.locateMsgId,sessionID:data.groupId,chatType:1})
   }
   if(data.beforeOrAfter === "after"){
-    return getChatGroupInfoTableAfter(data)
+    console.log('after')
+    // return getChatGroupInfoTableAfter(data)
+    return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.groupId,chatType:1})
   }
   if(data.latest){
-    return getChatGroupTableLatest(data)
+    console.log('latest')
+    // return getChatGroupTableLatest(data)
+    return ChatManager.getChatTableLatest({sessionID:data.groupId,pageSize:data.pageSize,chatType:1})
   }
-  return getGroupInfoTable(data)
-}
-/**
- * 更新数据表中所有数据指定字段值
- * @param {string} groupID 群ID
- * @param {string} columnName 字段名
- * @param {string} columnValue 字段值
- * @returns {Promise} 返回一个Promise对象，成功时resolve一个包含操作类型和消息的对象，失败时reject一个错误对象。
- */
-export function updateGroupTableAllColumnValue(groupID,columnName,columnValue){
-  return updateTableAllColumnValue(groupChatTableName(groupID),columnName,columnValue)
+  console.log('default')
+  // return getGroupInfoTable(data)
+  return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.groupId,chatType:1})
 }
 
 

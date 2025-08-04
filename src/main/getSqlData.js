@@ -60,7 +60,7 @@ const truncateToValidLength = (str, maxLength) => {
 
 export async function commonModifyItem(item, { thirdID, thirdType }) {
   const { msgType } = item;
-  if (msgType === 0) {
+  if (msgType === 0&&item.msgContent) {
     item.msgContent = item.msgContent.replace(/\*\\n/g, "\n");
   } else if (msgType === 25) {
     try {
@@ -406,18 +406,22 @@ export const getGroupChat = async (
         });
       }
       await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo);
-      const groupUserTableInfo = await getGroupUserByGroupIdAndUserIdFromTable(
-        item.senderID,
-        groupID
-      );
-      if (groupUserTableInfo && groupUserTableInfo.length > 0) {
-        item.isDeputyGroupMaster = groupUserTableInfo[0].isDeputyGroupMaster;
-        item.isGroupMaster = groupUserTableInfo[0].isGroupMaster;
-        item.userName = groupUserTableInfo[0].userName;
-        item.markName = groupUserTableInfo[0].userMarkName;
-        item.nickName = groupUserTableInfo[0].userMarkName || groupUserTableInfo[0].userGroupNick || groupUserTableInfo[0].userNick;
-        item.userNick = groupUserTableInfo[0].userNick;
+      if(item.userName){
+        item.markName = item.userMarkName;
+        item.nickName = item.userMarkName || item.userGroupNick || item.userNick;
       }
+      // const groupUserTableInfo = await getGroupUserByGroupIdAndUserIdFromTable(
+      //   item.senderID,
+      //   groupID
+      // );
+      // if (groupUserTableInfo && groupUserTableInfo.length > 0) {
+      //   item.isDeputyGroupMaster = groupUserTableInfo[0].isDeputyGroupMaster;
+      //   item.isGroupMaster = groupUserTableInfo[0].isGroupMaster;
+      //   item.userName = groupUserTableInfo[0].userName;
+      //   item.markName = groupUserTableInfo[0].userMarkName;
+      //   item.nickName = groupUserTableInfo[0].userMarkName || groupUserTableInfo[0].userGroupNick || groupUserTableInfo[0].userNick;
+      //   item.userNick = groupUserTableInfo[0].userNick;
+      // }
     }
   }
   // console.log('数据处理2',Date.now())

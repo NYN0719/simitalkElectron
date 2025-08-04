@@ -14,7 +14,7 @@ import {
   updateTableAllColumnValue,
   getChatTableLatest
 } from './SQLiteUtils'
-
+import ChatManager from './chatMsgManager'
 function createTableName(friendID) {
   return `friend_msg_${friendID}`
 }
@@ -103,9 +103,9 @@ export async function createChatTable(friendID) {
  * @param {object} chatInfo - 包含聊天内容和其他信息的对象。
  *
  */
-export async function insertChatToTable(friendID, chatInfo) {
-  await createChatTable(friendID)
-  return insertDataToTable(createTableName(friendID), chatInfo)
+export function insertChatToTable(friendID, chatInfo) {
+  // return insertDataToTable(createTableName(friendID), chatInfo)
+  return ChatManager.insertChatData({...chatInfo,sessionID:friendID,chatType:0})
 }
 
 /**
@@ -115,7 +115,8 @@ export async function insertChatToTable(friendID, chatInfo) {
  * 该函数没有返回值
  */
 export function deleteChatFromTable(friendID, msgID) {
-  return deleteDataFromTable(createTableName(friendID), 'clientMsgID', msgID)
+  // return deleteDataFromTable(createTableName(friendID), 'clientMsgID', msgID)
+  return ChatManager.deleteChatData({clientMsgID:msgID,sessionID:friendID})
 }
 
 /**
@@ -125,7 +126,8 @@ export function deleteChatFromTable(friendID, msgID) {
  */
 
 export function clearChat(friendID) {
-  return clearTable(createTableName(friendID))
+  // return clearTable(createTableName(friendID))
+  return ChatManager.deleteSessionChatData(friendID,0)
 }
 
 /**
@@ -134,7 +136,8 @@ export function clearChat(friendID) {
  * @param {Object} chatInfo 包含聊天信息的对象，必须包含客户端消息ID（clientMsgID）。
  */
 export async function updateChatToTable(friendID, chatInfo) {
-  return updateDataToTable(createTableName(friendID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
+  // return updateDataToTable(createTableName(friendID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
+  return ChatManager.updateChatData(friendID,chatInfo.clientMsgID,chatInfo)
 }
 
 /**
@@ -144,19 +147,10 @@ export async function updateChatToTable(friendID, chatInfo) {
  * 该函数没有返回值
  */
 export async function insertOrReplaceChatToTable(friendID, data) {
-  await createChatTable(friendID)
-  await insertOrReplaceToTable(createTableName(friendID), data)
+  // await insertOrReplaceToTable(createTableName(friendID), data)
+  return ChatManager.insertChatData({...data,sessionID:friendID,chatType:0})
 }
 
-/**
- * 从聊天表中获取所有消息
- * @param {string} friendID 好友的ID，用于生成表格名称
- * @returns {Array} 返回一个包含所有聊天信息的数组
- * 
- */
-export async function getChatAllFromTable(friendID) {
-  return selectTable(createTableName(friendID), 'msgTime', 'ASC')
-}
 
 
 /*
@@ -165,15 +159,22 @@ export async function getChatAllFromTable(friendID) {
 
 export async function getChatFromTable(data) {
   if(data.locateMsgId){
-    return getChatInfoByMsgID(data)
+    // return getChatInfoByMsgID(data)
+    return ChatManager.getChatInfoByLocateMsgID({clientMsgID:data.locateMsgId,sessionID:data.friendID,chatType:0})
   }
   if(data.beforeOrAfter === "after"){
-    return getChatInfoTableAfter(data)
+    console.log('after')
+    // return getChatInfoTableAfter(data)
+    return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.friendID,chatType:0})
   }
   if(data.latest){
-    return getChatTableLatest(data)
+    console.log('latest')
+    // return getChatTableLatest(data)
+    return ChatManager.getChatTableLatest({sessionID:data.friendID,pageSize:data.pageSize,chatType:0})
   }
-  return getChatInfoTable(data)
+  console.log('default',data)
+  return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.friendID,chatType:0})
+  // return getChatInfoTable(data)
 }
 /**
  * 从聊天表中获取最后一条消息
@@ -184,7 +185,8 @@ export async function getChatFromTable(data) {
  * */
 
 export function getLastItemChatFromTable(friendID) {
-  return getLastItemFromTable(createTableName(friendID))
+  // return getLastItemFromTable(createTableName(friendID))
+  return ChatManager.getLastItemChatData(friendID,0)
 }
 
 
@@ -195,15 +197,6 @@ export function getLastItemChatFromTable(friendID) {
  * @returns {Object} 返回一个包含聊天信息的对象
  */
 export function getChatByclientMsgIDFromTable(clientTableId, msgID) {
-  return getDataFromTableRow(createTableName(clientTableId), 'clientMsgID', msgID)
-}
-/**
- * 更新数据表中所有数据指定字段值
- * @param {string} friendID 好友的ID，用于生成表格名称
- * @param {string} columnName 字段名
- * @param {string} columnValue 字段值
- * @returns {Promise} 返回一个Promise对象，成功时resolve一个包含操作类型和消息的对象，失败时reject一个错误对象。
- */
-export function updateChatTableAllColumnValue(friendID,columnName,columnValue){
-  return updateTableAllColumnValue(createTableName(friendID),columnName,columnValue)
+  // return getDataFromTableRow(createTableName(clientTableId), 'clientMsgID', msgID)
+  return ChatManager.getChatDataByClientMsgID(msgID)
 }
