@@ -170,10 +170,9 @@ class ChatManager {
 
         const setClause = fields.map(field => `${field} = ?`).join(', ');
         const params = fields.map(key => data[key]);
-        params.push(sessionID);
         params.push(clientMsgID);
 
-        const sql = `UPDATE ${this.tableName} SET ${setClause} WHERE sessionID = ? AND clientMsgID = ?`;
+        const sql = `UPDATE ${this.tableName} SET ${setClause} WHERE clientMsgID = ?`;
         const db = getDatabaseConnection()
         return new Promise<void>((resolve, reject) => {
             db.run(sql, params, function(err) {

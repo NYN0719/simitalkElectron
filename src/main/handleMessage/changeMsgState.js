@@ -1,4 +1,5 @@
 import { updateDataChat } from "../ipcMain/ipcMainChat";
+import ChatManager from "../SQLite/chatManager";
 async function changeMsgState(msgItem) {
   if (msgItem.sendState != 200) {
     return false;
