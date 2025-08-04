@@ -19,7 +19,11 @@ const startNetworkService = function (url) {
   });
 }
 const requests = function (list,type="api") {
-  const path = type === "api" ? "/v1/base/check" : "/base/check";
+  let path = type === "api" ? "/v1/base/check" : "/base/check";
+  // socket path 无变化
+  if(import.meta.env.VITE_APP_TYPE === 'global'){
+    path = type === "api"? '/v1/basics/check': '/base/check'
+  }
   return list.map((url) => {
     return new Promise((resolve) => {
       axios({
@@ -57,7 +61,7 @@ export async function checkApi() {
   Promise.race(requests(API_IP_LIST, "api"))
     .then((result) => {
       console.log(
-        `最先成功响应的地址是 ${result.url}，响应状态码：`,
+        `最先成功响应的api地址是 ${result.url}，响应状态码：`,
         result.response.status
       );
       const endTime = Date.now();
@@ -90,7 +94,7 @@ export async function checkSocket() {
   Promise.race(requests(SOCKET_IP_LIST, "socket"))
     .then((result) => {
       console.log(
-        `最先成功响应的地址是 ${result.url}，响应状态码：`,
+        `最先成功响应的socket地址是 ${result.url}，响应状态码：`,
         result.response.status
       );
       const endTime = Date.now();
