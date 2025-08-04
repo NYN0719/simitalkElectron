@@ -184,6 +184,7 @@ const OBJECTTYPE = {
   STATUS_READ: 101,
 }
 const API_IP_LIST = import.meta.env.VITE_APP_TYPE === 'global' ? [
+  "https://api.simitalk.chat",
   "https://api.simitalk.top",
 ] : [
   "https://imapi2.simitalk.com",
@@ -199,6 +200,7 @@ const API_IP_LIST = import.meta.env.VITE_APP_TYPE === 'global' ? [
   "https://imapiga5.clchatzts.top",
 ];
 const SOCKET_IP_LIST = import.meta.env.VITE_APP_TYPE === 'global' ? [
+  "https://sk.simitalk.chat",
   "https://sk.simitalk.top",
 ] : [
   "https://imsk.simitalk.com",
@@ -236,6 +238,6 @@ const MESSAGE_TRANSLATE_STATUS = {
 }
 
 // oss 加速地址，在下载资源时候，替换的地址
-const OSS_WEB_URL = 'https://oss-ga.simitalk.top'
+const OSS_WEB_URL = 'https://oss.simitalk.chat'
 
 export { MESSAGETYPE,OBJECTTYPE,API_IP_LIST,SOCKET_IP_LIST,MESSAGE_TRANSLATE_STATUS,OSS_WEB_URL }
