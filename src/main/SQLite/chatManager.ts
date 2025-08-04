@@ -15,6 +15,7 @@ interface ChatDataStruct{
     msgState: 0 | 1 | 2 | 3, 
     msgTime: number,
     msgContent: string,
+    isUnread: boolean, // 是否未读
 }
 
 class ChatManager {
@@ -40,7 +41,9 @@ class ChatManager {
             msgState INTEGER,
             msgTime INTEGER,
             msgRiskInfo VARCHAR,
-            msgContent VARCHAR)`;
+            msgContent VARCHAR,
+            isUnread BOOLEAN
+        )`;
         const db = getDatabaseConnection();
         return new Promise<void>((resolve, reject) => {
             db.run(sql, (err) => {
@@ -53,12 +56,46 @@ class ChatManager {
         });
     }
 
+    async checkAndAddColumnsIfNeeded(columns: string[]) {
+        const db = getDatabaseConnection();
+        // 查询表结构，获取已有字段
+        const getColumnsSql = `PRAGMA table_info(${this.tableName})`;
+        const existingColumns: string[] = await new Promise((resolve, reject) => {
+            db.all(getColumnsSql, (err, rows) => {
+                if (err) {
+                    console.error('checkAndAddColumnsIfNeeded PRAGMA error:', err);
+                    reject(err);
+                } else {
+                    resolve(rows.map((row: any) => row.name));
+                }
+            });
+        });
+
+        for (const column of columns) {
+            if (existingColumns.includes(column)) {
+                continue; // 已存在则跳过
+            }
+            const sql = `ALTER TABLE ${this.tableName} ADD COLUMN ${column} BOOLEAN DEFAULT FALSE`;
+            await new Promise<void>((resolve, reject) => {
+                db.run(sql, (err) => {
+                    if (err) {
+                        console.error(`checkAndAddColumnsIfNeeded error:`, err);
+                        reject(err);
+                    } else {
+                        resolve();
+                    }
+                });
+            });
+        }
+    }
+
     async insertChatData(item:ChatDataStruct): Promise<void> {
+        await this.checkAndAddColumnsIfNeeded(['isUnread']);
         const db = getDatabaseConnection();
         return new Promise<void>((resolve, reject) => {
             const sql = `INSERT OR REPLACE INTO ${this.tableName} 
-                (clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
+                (clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent, isUnread) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
             const params = [
                 item.clientMsgID,
                 item.serverMsgID,
@@ -67,7 +104,8 @@ class ChatManager {
                 item.msgType,
                 item.msgState,
                 item.msgTime,
-                item.msgContent
+                item.msgContent,
+                item.isUnread
             ];
             
             db.run(sql, params, function(err) {
