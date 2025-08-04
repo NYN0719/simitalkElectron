@@ -1,5 +1,5 @@
-import { insertChatToTable, insertOrReplaceChatToTable,updateChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertGroupChatToTable, insertOrReplaceGroupChatToTable,updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
+import { updateChatToTable } from '../SQLite/chatSQLiteManager'
+import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
 import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
@@ -7,7 +7,7 @@ import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 import path from 'path'
 import { getImageWidthAndHeight } from '../utils/ffmpegUtils'
 import ChatManager from '../SQLite/chatManager'
-
+import { genMsgData } from './msgDataFactory'
 export async function downloadVideoImage(msgItem, msgData) {
 	// 检查 videoImageUrl 是否存在且有效
 	if (!msgItem.messageBody.videoImageUrl) {
@@ -59,113 +59,125 @@ function downloadImage(msgItem, msgData) {
 }
 
 async function handleVideoMessage(msgItem, isHistory) {
-	const global = await getState()
-	const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
-
-	// 下载图片
-	if (msgItem.chartType === 0) {
-		//chartType=0 私聊
-		const msgData = {
-			clientMsgID: msgItem.messageBody.clientMessageId,
-			serverMsgID: msgItem.messageBody.messageId,
-			senderID: msgItem.isSelf?global.userInfo.id:senderID,
-			msgBelong: msgItem.isSelf || global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
-			msgType: msgItem.messageType,
-			msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
-			msgTime: msgItem.msgTime,
-			msgContent: JSON.stringify({
-				fileURL: msgItem.messageBody.videoUrl,
-				fileName: Date.now() + '_video',
-				fileSize: msgItem.messageBody.videoSize,
-				fileType: 5,
-				fileSuffix: msgItem.messageBody.videoSuffix,
-				filePayPrice: '',
-				filePayCurrency: '',
-				//0
-				fileState: 0,
-				fileIsPay: 0,
-				videoImageUrl: msgItem.messageBody.videoImageUrl,
-				videoImageLocalUrl: '',
-				//进度
-				percentage: 0,
-				localUrl: '',
-				videoImageWidth:msgItem.messageBody.videoImageWidth,
-				videoImageHeight:msgItem.messageBody.videoImageHeight,
-				videoImageDownloadStatus:0
+	const msgData = Object.assign(await genMsgData(msgItem),{
+		msgContent: JSON.stringify({
+			fileURL: msgItem.messageBody.videoUrl,
+			fileName: Date.now() + '_video',
+			fileSize: msgItem.messageBody.videoSize,
+			fileType: 5,
+			fileSuffix: msgItem.messageBody.videoSuffix,
+			filePayPrice: '',
+			filePayCurrency: '',
+			fileState: 0,
+			fileIsPay: 0,
+			videoImageUrl: msgItem.messageBody.videoImageUrl,
+			videoImageLocalUrl: '',
+			//进度
+			percentage: 0,
+			localUrl: '',
+			videoImageWidth:msgItem.messageBody.videoImageWidth,
+			videoImageHeight:msgItem.messageBody.videoImageHeight,
+			videoImageDownloadStatus:0
+		})
+	})
+	//插入好友消息
+	try {
+		await ChatManager.insertChatData(msgData);
+		//入库成功 渲染页面
+		if (!isHistory) {
+			pushDataChat({
+				thirdID: msgData.sessionID,
+				thirdType: msgItem.chartType,
+				msgData,
 			})
 		}
-		//插入好友消息
-		try {
-			const chatManager = new ChatManager(0, msgItem.clientTableId);
-			chatManager.insertChatData(msgData);
-			// await insertOrReplaceChatToTable(msgItem.clientTableId, msgData)
-			//入库成功 渲染页面
-			if (!isHistory) {
-				pushDataChat({
-					thirdID: msgItem.clientTableId,
-					thirdType: msgItem.chartType,
-					msgData,
-					fromServer:true
-				})
-			}
-
-		} catch (error) {
-			console.error('handleVideoMessage insertChatToTable error', error)
-		}
 		callback()
 		downloadImage(msgItem, { ...msgData })
-	} else if (msgItem.chartType === 1) {
-		//chartType=1 群聊
-		const msgData = {
-			clientMsgID: msgItem.messageBody.clientMessageId,
-			serverMsgID: msgItem.messageBody.messageId,
-			senderID: senderID,
-			msgBelong: global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
-			msgType: msgItem.messageType,
-			msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
-			msgTime: msgItem.msgTime,
-
-			msgContent: JSON.stringify({
-				fileURL: msgItem.messageBody.videoUrl,
-				videoImageUrl: msgItem.messageBody.videoImageUrl,
-				fileName: Date.now() + '_video',
-				fileSize: msgItem.messageBody.videoSize,
-				fileType: 5,
-				fileSuffix: msgItem.messageBody.videoSuffix,
-				filePayPrice: '',
-				filePayCurrency: '',
-				fileState: 0,
-				fileIsPay: 0,
-				//进度
-				percentage: 0,
-				vidoeLocalUrl: '',
-				videoImageLocalUrl: '',
-				videoImageWidth:msgItem.messageBody.videoImageWidth,
-				videoImageHeight:msgItem.messageBody.videoImageHeight,
-				videoImageDownloadStatus:0
-			}),
-			callIdList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
-		}
-		try {
-			const chatManager = new ChatManager(1, msgItem.groupId);
-			chatManager.insertChatData(msgData);
-			// await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData)	
-			//入库成功 渲染页面
-			if (!isHistory) {
-				pushDataChat({
-					thirdID: msgItem.groupId,
-					thirdType: msgItem.chartType,
-					msgData,
-					fromServer:true
-				})
-			}
-
-		} catch (error) {
-			console.error('handleVideoMessage insertGroupChatToTable', error)
-		}
-		callback()
-		downloadImage(msgItem, { ...msgData })
+	} catch (error) {
+		console.error('handleVideoMessage insertChatToTable error', error)
 	}
+
+	// 下载图片
+	// if (msgItem.chartType === 0) {
+	// 	//chartType=0 私聊
+	// 	const msgData = Object.assign(await genMsgData(msgItem),{
+	// 		msgContent: JSON.stringify({
+	// 			fileURL: msgItem.messageBody.videoUrl,
+	// 			fileName: Date.now() + '_video',
+	// 			fileSize: msgItem.messageBody.videoSize,
+	// 			fileType: 5,
+	// 			fileSuffix: msgItem.messageBody.videoSuffix,
+	// 			filePayPrice: '',
+	// 			filePayCurrency: '',
+	// 			fileState: 0,
+	// 			fileIsPay: 0,
+	// 			videoImageUrl: msgItem.messageBody.videoImageUrl,
+	// 			videoImageLocalUrl: '',
+	// 			//进度
+	// 			percentage: 0,
+	// 			localUrl: '',
+	// 			videoImageWidth:msgItem.messageBody.videoImageWidth,
+	// 			videoImageHeight:msgItem.messageBody.videoImageHeight,
+	// 			videoImageDownloadStatus:0
+	// 		})
+	// 	})
+	// 	//插入好友消息
+	// 	try {
+	// 		await ChatManager.insertChatData(msgData);
+	// 		//入库成功 渲染页面
+	// 		if (!isHistory) {
+	// 			pushDataChat({
+	// 				thirdID: msgItem.clientTableId,
+	// 				thirdType: msgItem.chartType,
+	// 				msgData,
+	// 			})
+	// 		}
+
+	// 	} catch (error) {
+	// 		console.error('handleVideoMessage insertChatToTable error', error)
+	// 	}
+	// 	callback()
+	// 	downloadImage(msgItem, { ...msgData })
+	// } else if (msgItem.chartType === 1) {
+	// 	//chartType=1 群聊
+	// 	const msgData = Object.assign(await genMsgData(msgItem),{
+	// 		msgContent: JSON.stringify({
+	// 			fileURL: msgItem.messageBody.videoUrl,
+	// 			videoImageUrl: msgItem.messageBody.videoImageUrl,
+	// 			fileName: Date.now() + '_video',
+	// 			fileSize: msgItem.messageBody.videoSize,
+	// 			fileType: 5,
+	// 			fileSuffix: msgItem.messageBody.videoSuffix,
+	// 			filePayPrice: '',
+	// 			filePayCurrency: '',
+	// 			fileState: 0,
+	// 			fileIsPay: 0,
+	// 			//进度
+	// 			percentage: 0,
+	// 			vidoeLocalUrl: '',
+	// 			videoImageLocalUrl: '',
+	// 			videoImageWidth:msgItem.messageBody.videoImageWidth,
+	// 			videoImageHeight:msgItem.messageBody.videoImageHeight,
+	// 			videoImageDownloadStatus:0
+	// 		})
+	// 	})
+	// 	try {
+	// 		await ChatManager.insertChatData(msgData);
+	// 		//入库成功 渲染页面
+	// 		if (!isHistory) {
+	// 			pushDataChat({
+	// 				thirdID: msgItem.groupId,
+	// 				thirdType: msgItem.chartType,
+	// 				msgData,
+	// 			})
+	// 		}
+
+	// 	} catch (error) {
+	// 		console.error('handleVideoMessage insertGroupChatToTable', error)
+	// 	}
+	// 	callback()
+	// 	downloadImage(msgItem, { ...msgData })
+	// }
 
 	function callback() {
 		const reData = {

@@ -10,7 +10,7 @@ import FriendManager from "./friendManager.ts";
 import GroupManager from "./groupManager.ts";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
 const sqlite3 = sqlite.verbose();
-import ChatMsgManager from "./chatMsgManager.ts";
+import ChatMsgManager from "./chatManager.ts";
 let db = undefined;
 /**
  * [initDB 创建数据库]

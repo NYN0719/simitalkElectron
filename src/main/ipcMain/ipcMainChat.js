@@ -33,7 +33,7 @@ import { useAsyncData } from "../http/index";
 import { insertOrReplaceGroupUserToTable } from "../SQLite/groupUserManager";
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import { getI18nMainPath } from "../utils/i18n";
-import ChatManager from "../SQLite/chatMsgManager";
+import ChatManager from "../SQLite/chatManager.ts";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
 import { transformGroupList, transformUserList } from "../utils/friendAndGroup";

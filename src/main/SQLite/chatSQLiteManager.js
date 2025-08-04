@@ -14,7 +14,7 @@ import {
   updateTableAllColumnValue,
   getChatTableLatest
 } from './SQLiteUtils'
-import ChatManager from './chatMsgManager'
+import ChatManager from './chatManager'
 function createTableName(friendID) {
   return `friend_msg_${friendID}`
 }
@@ -137,7 +137,7 @@ export function clearChat(friendID) {
  */
 export async function updateChatToTable(friendID, chatInfo) {
   // return updateDataToTable(createTableName(friendID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
-  return ChatManager.updateChatData(friendID,chatInfo.clientMsgID,chatInfo)
+  return ChatManager.updateChatData(chatInfo.clientMsgID,chatInfo)
 }
 
 /**

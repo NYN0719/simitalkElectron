@@ -14,7 +14,7 @@ import {
   updateTableAllColumnValue,
   getChatGroupTableLatest
 } from './SQLiteUtils'
-import ChatManager from './chatMsgManager'
+import ChatManager from './chatManager'
 
 export function groupChatTableName(groupID) {
   if (!groupID) {
@@ -160,7 +160,7 @@ export function clearChatGroupToTable(groupID) {
  */
 export function updateGroupChatToTable(groupID, chatInfo) {
   // return updateDataToTable(groupChatTableName(groupID), chatInfo, 'clientMsgID', chatInfo.clientMsgID)
-  return ChatManager.updateChatData(groupID,chatInfo.clientMsgID,chatInfo)
+  return ChatManager.updateChatData(chatInfo.clientMsgID,chatInfo)
 }
 
 /**

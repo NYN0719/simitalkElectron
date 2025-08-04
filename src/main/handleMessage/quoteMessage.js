@@ -1,35 +1,20 @@
-import { insertChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { aesDecrypt } from '../utils'
 import { handleReadCallback } from '../socket/readCallback'
-// import { notifyRenderer } from '../ipcMainEvents'
-import { getState } from '../ele-store'
 import { userStore } from '../ipcMain/ipcMainUserStore'
 import {pushDataChat} from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import { MESSAGE_TRANSLATE_STATUS } from '../constant'
 import MessageTranslateManager from '../utils/msgTranslateManager'
 import ChatManager from '../SQLite/chatManager'
-
-async function handleQuoteMessage(msgItem,isHistory) {
-  // console.log('quoteMessage msgItem', JSON.stringify(msgItem))
-
-  const global = await getState()
-  const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
+import { genMsgData } from './msgDataFactory'
+async function handleQuoteMessage(msgItem,isHistory) { 
   const text = aesDecrypt(msgItem.messageBody.clientMessageId, msgItem.messageBody.clientMessageContent[0])
-  let msgData = {
-    clientMsgID: msgItem.messageBody.clientMessageId,
-    serverMsgID: msgItem.messageBody.messageId,
-    senderID: msgItem.isSelf?global.userInfo.id:senderID,
-    msgBelong: msgItem.isSelf || global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
-    msgType: msgItem.messageType,
-    msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
-    msgTime: msgItem.msgTime,
+  let msgData = Object.assign(await genMsgData(msgItem),{
     msgContent: JSON.stringify({
       text,
       quoteData: msgItem.messageBody.quoteData ? JSON.parse(msgItem.messageBody.quoteData) : '',
     }),
-  }
+  })
   const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData,msgItem.chartType===0?'user':'group')
   msgData.msgRiskInfo = msgRiskInfo
 
@@ -37,11 +22,9 @@ async function handleQuoteMessage(msgItem,isHistory) {
     //chartType=0 私聊
     //插入好友消息
     try {
-      const chatManager = new ChatManager(0, msgItem.clientTableId);
-      chatManager.insertChatData(msgData);
-      // await insertChatToTable(msgItem.clientTableId, msgData)
+      ChatManager.insertChatData(msgData);
       if(!isHistory){
-        pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData,fromServer:true })
+        pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
       }
       if(msgData.msgBelong === 1){
         const listMap = await userStore.getState('','sessionListMap') ?? {}
@@ -61,7 +44,6 @@ async function handleQuoteMessage(msgItem,isHistory) {
     callback()
   } else if (msgItem.chartType === 1) {
     //chartType=1 群聊
-    msgData.callIdList = msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null
     if(msgData.msgBelong === 1){
       const listMap = await userStore.getState('','sessionListMap') ?? {}
       const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? false
@@ -83,10 +65,9 @@ async function handleQuoteMessage(msgItem,isHistory) {
       }
     }
     try {
-      await insertGroupChatToTable(msgItem.groupId, msgData)
-      // notifyRenderer('renderChatPage', { targetID: msgItem.groupId })
+      await ChatManager.insertChatData(msgData)
       if(!isHistory){
-        pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData,fromServer:true })
+        pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData })
       }
     } catch (error) {
       console.error('handleQuoteMessage insertGroupChatToTable error', error)

@@ -6,7 +6,7 @@
  * @Description: In User Settings Edit
  * @FilePath: /SimiTalk-electron/src/main/utils/index.js
  */
-import ChatManager from "../SQLite/chatMsgManager"
+import ChatManager from "../SQLite/chatManager"
 // import { getChatByclientMsgIDFromTable } from "../SQLite/chatSQLiteManager"
 // import { getGroupChatByClientMsgIDFromTable } from "../SQLite/groupChatSQLiteManager"
 export async function getDataFromTable({ thirdID, thirdType, id }) {

@@ -19,7 +19,7 @@ import handleHeBingMessage from './handleHeBingMessage'
 import handleChangeChatGroupName from './handleChangeChatGroupName.js'
 import handleGroupManagerChange from "./handleGroupManagerChange";
 import GroupUserManager from "../SQLite/groupUserManager.ts";
-import ChatManager from "../SQLite/chatMsgManager.ts";
+import ChatManager from "../SQLite/chatManager.ts";
 import {pushDataChat} from "../ipcMain/ipcMainChat.js"
 import {sendMsg,getHistoryMessageList} from "../socket";
 import { handleOutLinkMessage } from './outLink.js'
