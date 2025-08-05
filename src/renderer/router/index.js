@@ -3,6 +3,7 @@ import Start from '@/views/start/start.vue'
 import Home from '@/views/home/home.vue'
 import Search from '@/views/searchWindow.vue';
 import MediaPreview from '@/views/MediaPreview.vue';
+import SetupWindow from '@/views/SetupWindow.vue';
 const routes = [
 	{ path: '/', name: 'start', component: Start, exact: true },
 	{ path: '/home', name: 'home', component: Home, exact: true },
@@ -16,6 +17,13 @@ const routes = [
 		path: '/preview',
 		name: 'Preview',
 		component: MediaPreview,
+		exact: true
+	},
+	// 添加设置窗口路由
+	{
+		path: '/setup',
+		name: 'Setup',
+		component: SetupWindow,
 		exact: true
 	}
 ]

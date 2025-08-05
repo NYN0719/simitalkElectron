@@ -141,7 +141,7 @@ const handleSelect = async (key, keyPath) => {
       break;
     case "6":
       //设置
-      setUpModelShow.value = true;
+      window.electron.ipcRenderer.send('open-setup-window');
       break;
     default:
       break;
@@ -276,10 +276,20 @@ const handleClickOutside = (event) => {
 };
 onMounted(() => {
   document.addEventListener("click", handleClickOutside);
+  
+  // 监听来自设置窗口的退出登录请求
+  ipcRenderer.on('execute-logout', () => {
+    logoutFunction();
+    chatStore.setLastSelectedThirdID(0);
+    setState({}, "selectedfriend");
+    setState(false, "sessionListFoldStatus");
+  });
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleClickOutside);
+  // 清理 IPC 监听器
+  ipcRenderer.removeAllListeners('execute-logout');
 });
 </script>
 <template>
