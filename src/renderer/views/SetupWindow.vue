@@ -2,9 +2,9 @@
   <div class="setup-window">
     <!-- 顶部工具栏 -->
     <div class="toolbar" :style="{ paddingLeft: isMac ? '80px' : '20px' }">
-      <div class="toolbar-left">
+      <!-- <div class="toolbar-left">
         <span class="window-title">{{ getI18nPath("set") }}</span>
-      </div>
+      </div> -->
     </div>
 
     <!-- 主要内容区域 -->
@@ -222,7 +222,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { onMounted, ref, markRaw } from "vue";
 import { getState, setState, getUserInfo } from "@/store";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { logoutFunction } from "@/common/utils";
@@ -252,17 +252,17 @@ const tabs = ref([
   {
     key: "general",
     label: "generalSettings",
-    icon: Setting,
+    icon: markRaw(Setting),
   },
   {
     key: "language",
     label: "languageSettings",
-    icon: ChatDotRound,
+    icon: markRaw(ChatDotRound),
   },
   //   {
   //     key: "shortcuts",
   //     label: "shortcutSettings",
-  //     icon: Operation,
+  //     icon: markRaw(Operation),
   //   },
 ]);
 
