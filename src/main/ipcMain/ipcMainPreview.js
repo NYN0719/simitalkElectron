@@ -16,7 +16,7 @@ const previewWindowOptions = {
 // 监听预览请求
 ipcMain.on('open-media-preview', (event, query) => {
   const { url, type, clientMsgID ,nowSession,source} = query;
-  const tableName = nowSession.thirdType === 0 ? `friend_msg_${nowSession.thirdID}` : `groupChatTable_${nowSession.thirdID}`;
+  const tableName = 'msgTable'
   // 使用窗口管理器创建预览窗口
   windowManager.createWindow(
     'media-preview', // 窗口唯一标识名
