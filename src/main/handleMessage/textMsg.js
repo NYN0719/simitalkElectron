@@ -25,7 +25,7 @@ async function handleTextMessage(msgItem, isHistory) {
       }
     //  只翻译好友消息
      if(msgData.msgBelong === 1){
-      const listMap = await userStore.getState('','sessionListMap') ?? {}
+      const listMap = await userStore.getState('sessionListMap') ?? {}
       const autoTranslate = listMap[msgItem.clientTableId]?.autoTranslate ?? false
       if(autoTranslate){
         MessageTranslateManager.addTranslateTask({
@@ -49,7 +49,7 @@ async function handleTextMessage(msgItem, isHistory) {
       if(translationLanguage&&contentLanguage&&contentLanguage.toLowerCase() === translationLanguage.toLowerCase()) {
         isSameLanguage = true
       }
-      const listMap = await userStore.getState('','sessionListMap') ?? {}
+      const listMap = await userStore.getState('sessionListMap') ?? {}
       const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? false
       const messageTranslateContent = msgItem.messageBody.messageTranslateContent
       if(autoTranslate&&messageTranslateStatus != 1&&!isSameLanguage&&messageTranslateContent){

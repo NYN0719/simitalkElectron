@@ -7,6 +7,8 @@ import { createGroupUserTable } from "./groupUserManager.js";
 import FriendManager from "./friendManager.ts";
 import GroupManager from "./groupManager.ts";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
+import { userStore } from '../ipcMain/ipcMainUserStore'
+
 const sqlite3 = sqlite.verbose();
 import ChatManager from "./chatManager.ts";
 let db = undefined;
@@ -35,19 +37,20 @@ function initDB(event, userId) {
         await ChatManager.createTable();
         await FriendManager.createTable();
         await GroupManager.createTable();
-        const tansformTableStatus = store.get("state.tansformTableStatus") || 0;
+        const tansformTableStatus = userStore.getState("tansformTableStatus") || 0;
         if(tansformTableStatus == 0){
-             await importAllChatTablesToMsgTable()
-             console.log('表迁移成功')
+          console.time('表迁移时间')
+          await importAllChatTablesToMsgTable()
+          console.timeEnd('表迁移时间')
+          console.log('表迁移成功')
         }
-        store.set("state.tansformTableStatus",1);
+        userStore.updateState("tansformTableStatus",1);
         // 版本检查和一次性任务
         const currentVersion = store.get("appVersion");
         if(store.get("oneTimeJob") != currentVersion){
           store.set("oneTimeJob",currentVersion);
           oneTimeJobs[currentVersion] && oneTimeJobs[currentVersion](db);
         }
-
         console.timeEnd('Database initialization'); 
         // 发送初始化完成事件
         event.sender.send('initDB-complete', { success: true });

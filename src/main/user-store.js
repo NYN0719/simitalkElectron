@@ -17,7 +17,7 @@ class UserStoreManager {
       name: nameId
     });
   }
-   getState(event, attribute) {
+   getState(attribute) {
     let reData = null
     if (attribute) {
       reData = this.userStore.get(`${attribute}`)
@@ -26,7 +26,7 @@ class UserStoreManager {
     }
     return reData
   }
-   updateState(event, attribute, data) {
+   updateState(attribute, data) {
     if (attribute) {
       if(this.isEmpty(data)){
         this.userStore.delete(`${attribute}`)
@@ -41,7 +41,7 @@ class UserStoreManager {
       }
     }
   }
-   updateStateNoFilter(event, attribute, data) {
+   updateStateNoFilter(attribute, data) {
     if (attribute) {
       this.userStore.set(`${attribute}`, data)
     } else {
