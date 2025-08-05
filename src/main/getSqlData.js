@@ -67,11 +67,18 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
         if (msgType === MESSAGETYPE.REVOKE || msgType === MESSAGETYPE.REVOKE_MANAGER) {
           item.revoked = true;
           item.qutamsg = msgType === MESSAGETYPE.REVOKE?getI18nMainPath('getSqlData.disappearMsg'):getI18nMainPath('getSqlData.managerRevoke')
-          let msgContentParse = JSON.parse(item.msgContent);
-          item.msgContent = JSON.stringify({
-            ...msgContentParse,
-            revoked:true
-          })
+          try {
+            let msgContentParse = JSON.parse(item.msgContent) || {};
+            item.msgContent = JSON.stringify({
+              ...msgContentParse,
+              revoked:true
+            })
+          } catch (error) {
+            console.log("JSON parse error in commonModifyItem:", error);
+            item.msgContent = JSON.stringify({
+              revoked:true
+            })
+          }
         } else {
           item.revoked = false;
           item.qutamsg = msgContent; // 否则赋值找到的消息内容
@@ -114,8 +121,8 @@ export async function modifyChatItem(item, nowSession,userInfo,) {
   }
   if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 29) {
     try {
-      const parsedContent = JSON.parse(item.msgContent);
-      if (item.msgType === 5 || item.msgType === 13) {
+      const parsedContent = JSON.parse(item.msgContent) || {};
+      if (parsedContent && (item.msgType === 5 || item.msgType === 13)) {
         const { clientMsgID } = item;
         const { fileState, isUpload, percentage } = parsedContent;
         if (fileState == 0 && isUpload) {
@@ -127,7 +134,9 @@ export async function modifyChatItem(item, nowSession,userInfo,) {
           }
         }
       }
-      Object.assign(item, parsedContent);
+      if (parsedContent) {
+        Object.assign(item, parsedContent);
+      }
     } catch (error) {
       console.error("JSON parse error for item:", item, error);
     }
@@ -169,11 +178,11 @@ export async function modifyChatItem(item, nowSession,userInfo,) {
 //所有单聊的数据都在这里处理
 export const getChat = async (
   event,
-  { thirdID: friendID, netChange, msgTime, pageSize,locateMsgId,beforeOrAfter,latest }
+  { thirdID: friendID, msgTime, pageSize,locateMsgId,beforeOrAfter,latest }
 ) => {
   try {
     // 获取好友的所有聊天记录
-    const args = { friendID, msgTime,locateMsgId,beforeOrAfter,latest };
+    const args = { friendID, msgTime,locateMsgId,beforeOrAfter,latest,sessionID:friendID };
     if (pageSize) {
       args.pageSize = pageSize;
     }
@@ -192,32 +201,6 @@ export const getChat = async (
     //  统一由messageStateManager处理
     for (let i = 0; i < data.length; i++) {
       const item = await generateNewChatMsgData(data[i])
-      if (netChange&&item.msgState === 1) {
-        if (item.msgType === 5 || item.msgType === 13) {
-          const { msgContent, clientMsgID } = item;
-          const parsedContent = JSON.parse(msgContent);
-          // 文件状态
-          parsedContent.fileState = 2;
-          item.msgContent = JSON.stringify(parsedContent);
-          // 暂停上传
-          const fileSliceUploader = fileSliceUploaderMap.get(clientMsgID);
-          if (fileSliceUploader) {
-            fileSliceUploader.cancelOrPause();
-            fileSliceUploaderMap.delete(clientMsgID);
-          }
-          // 暂停下载
-          const fileSliceDownloader = fileSliceDownloaderMap.get(clientMsgID);
-          if (fileSliceDownloader) {
-            fileSliceDownloader.cancelOrPause({
-              ...item,
-              thirdID: groupID,
-              thirdType: 1,
-            });
-            fileSliceDownloader.delete(clientMsgID);
-          }
-        }
-        await ChatManager.updateChatData(item.clientMsgID, item);
-      }
       await modifyChatItem(item, nowSession,userInfo);
     }
     return data;
@@ -293,8 +276,8 @@ async function modifyGroupItem(item, nowSession,userInfo) {
   }
   if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 15 && item.msgType !== 29) {
     try {
-      const parsedContent = JSON.parse(item.msgContent);
-      if (item.msgType === 5 || item.msgType === 13) {
+      const parsedContent = JSON.parse(item.msgContent) || {};
+      if (parsedContent && (item.msgType === 5 || item.msgType === 13)) {
         const { clientMsgID } = item;
         const { fileState, isUpload, percentage } = parsedContent;
         if (fileState == 0 && isUpload) {
@@ -306,7 +289,9 @@ async function modifyGroupItem(item, nowSession,userInfo) {
           }
         }
       }
-      Object.assign(item, parsedContent);
+      if (parsedContent) {
+        Object.assign(item, parsedContent);
+      }
     } catch (error) {
       console.log("JSON parse error for item:", item, error);
     }
@@ -319,11 +304,11 @@ async function modifyGroupItem(item, nowSession,userInfo) {
 
 export const getGroupChat = async (
   event,
-  { thirdID: groupID, netChange, pageSize, msgTime,locateMsgId,beforeOrAfter,forcePage,latest }
+  { thirdID: groupID, pageSize, msgTime,locateMsgId,beforeOrAfter,forcePage,latest }
 ) => {
   // 获取信息
-  const args = { groupId: groupID, msgTime,locateMsgId,beforeOrAfter,latest };
-  if (pageSize && (netChange || forcePage || latest)) {
+  const args = { groupId: groupID, msgTime,locateMsgId,beforeOrAfter,latest,sessionID:groupID };
+  if (pageSize && (forcePage || latest)) {
     args.pageSize = pageSize;
   }
   // console.log('------------------',Date.now())
@@ -365,34 +350,6 @@ export const getGroupChat = async (
     // console.log('数据处理1.1',Date.now())
     for (let i = 0; i < groupInfo.length; i++) {
       const item = await generateNewChatMsgData(groupInfo[i]);
-      if (netChange&&item.msgState === 1) {
-        // item.msgState = 3;
-        // 文件或者视频
-        if (item.msgType === 5 || item.msgType === 13) {
-          const { clientMsgID, msgContent } = item;
-          const parsedContent = JSON.parse(msgContent);
-          // 文件状态
-          parsedContent.fileState = 2;
-          item.msgContent = JSON.stringify(parsedContent);
-          // 暂停上传
-          const fileSliceUploader = fileSliceUploaderMap.get(clientMsgID);
-          if (fileSliceUploader) {
-            fileSliceUploader.cancelOrPause();
-            fileSliceUploaderMap.delete(clientMsgID);
-          }
-          // 暂停下载
-          const fileSliceDownloader = fileSliceDownloaderMap.get(clientMsgID);
-          if (fileSliceDownloader) {
-            fileSliceDownloader.cancelOrPause({
-              ...item,
-              thirdID: groupID,
-              thirdType: 1,
-            });
-            fileSliceDownloader.delete(clientMsgID);
-          }
-        }
-        await ChatManager.updateChatData(item.clientMsgID, { msgState: 3 })
-      }
       await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo);
       if(item.userName){
         item.markName = item.userMarkName;
@@ -419,36 +376,35 @@ export const getGroupChat = async (
 const generateNewChatMsgData = async (item) => {
   switch(item.msgType){
     case MESSAGETYPE.VIDEO:
-      const parseMsgContent = JSON.parse(item.msgContent)
-      if(parseMsgContent.videoImageLocalUrl&&!parseMsgContent.videoImageWidth&&!parseMsgContent.videoImageHeight){
-        const { width, height } = await getImageWidthAndHeight(parseMsgContent.videoImageLocalUrl);
-        parseMsgContent.videoImageWidth = width
-        parseMsgContent.videoImageHeight = height
-        item.msgContent = JSON.stringify(parseMsgContent)
-        return item
-        break
+      try {
+        const parseMsgContent = JSON.parse(item.msgContent) || {};
+        if(parseMsgContent && parseMsgContent.videoImageLocalUrl&&!parseMsgContent.videoImageWidth&&!parseMsgContent.videoImageHeight){
+          const { width, height } = await getImageWidthAndHeight(parseMsgContent.videoImageLocalUrl);
+          parseMsgContent.videoImageWidth = width
+          parseMsgContent.videoImageHeight = height
+          item.msgContent = JSON.stringify(parseMsgContent)
+          return item
+        }
+      } catch (error) {
+        console.log("JSON parse error in generateNewChatMsgData:", error);
       }
+      break
   }
   return item
 }
-export async function getChatDataFromTable(data,chatType) {
+
+// 获取聊天数据
+async function getChatDataFromTable(data,chatType) {
   if(data.locateMsgId){
-    // return getChatInfoByMsgID(data)
-    return ChatManager.getChatInfoByLocateMsgID({clientMsgID:data.locateMsgId,sessionID:data.friendID,chatType})
+    return ChatManager.getChatInfoByLocateMsgID({clientMsgID:data.locateMsgId,sessionID:data.sessionID,chatType})
   }
   if(data.beforeOrAfter === "after"){
-    console.log('after')
-    // return getChatInfoTableAfter(data)
-    return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.friendID,chatType})
+    return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.sessionID,chatType})
   }
   if(data.latest){
-    console.log('latest')
-    // return getChatTableLatest(data)
-    return ChatManager.getChatTableLatest({sessionID:data.friendID,pageSize:data.pageSize,chatType})
+    return ChatManager.getChatTableLatest({sessionID:data.sessionID,pageSize:data.pageSize,chatType})
   }
-  console.log('default',data)
-  return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.friendID,chatType})
-  // return getChatInfoTable(data)
+  return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.sessionID,chatType})
 }
 function setMsgReadStatusToServer({msg,relationType,thirdID,userId}){
   sendMsg({

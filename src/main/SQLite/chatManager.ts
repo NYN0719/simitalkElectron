@@ -382,7 +382,7 @@ class ChatManager {
           }
           db.all(sql, (err, rows) => {
             if (err) {
-              console.log('SQLiteUtils getChatTableLatest error', err);
+              console.log('ChatManager getChatTableLatest error', err);
               resolve([]);
             } else {
               // 数据进行翻转
@@ -427,7 +427,7 @@ class ChatManager {
         }
         db.all(sql, (err, rows) => {
             if (err) {
-            console.log('SQLiteUtils getChatInfoTableAfter error', err);
+            console.log('ChatManager getChatInfoTableAfter error', err);
             resolve([]);
             } else {
             resolve(rows)
@@ -475,7 +475,7 @@ class ChatManager {
         
         db.all(sql, (err, rows) => {
             if (err) {
-            console.log('SQLiteUtils getChatInfoTable error', err);
+            console.log('ChatManager getChatInfoTable error', err);
             resolve([]);
             } else {
             resolve(rows)

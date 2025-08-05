@@ -325,7 +325,7 @@ export default class FileSliceDownloader extends EventEmitter {
             if(item){
                 const msgContent = JSON.parse(this.fileData.msgContent)
                 msgContent.percentage = item.percentage
-               this.fileData.msgContent  = JSON.stringify(msgContent) 
+                this.fileData.msgContent  = JSON.stringify(msgContent) 
             }
             await updateFileStateDB(this.fileData, 2)
         }

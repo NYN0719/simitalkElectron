@@ -100,8 +100,6 @@ export async function getFileDownHeaders(headers, url) {
         } else {
             throw new Error(`downLoadChunkOracle Unexpected status code: ${response.status}`);
         }
-
-
     } catch (error) {
         throw error;
     }
