@@ -129,7 +129,8 @@ export default class FileSliceDownloader extends EventEmitter {
         if (!this.isCancelled) {
             //获取当前时间戳
             const userDataPath = app.getPath('userData');
-            const finalFilePath = path.join(userDataPath, 'downloads', `${this.fileName}`); // 最终文件路径
+            const mouth = new Date().getFullYear() + '-' + (new Date().getMonth() + 1);
+            const finalFilePath = path.join(userDataPath, 'downloads', `${mouth}`, `${this.fileName}`); // 最终文件路径
             await this.mergeChunks(finalFilePath);
         }
 

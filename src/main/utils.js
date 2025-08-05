@@ -1,7 +1,6 @@
 import { app, dialog, shell } from 'electron'
 import path from 'path'
 import fs from 'fs'
-import { exec } from 'child_process';
 import https from 'https'
 import { md5 } from 'js-md5'
 import CryptoJS from 'crypto-js'
@@ -9,6 +8,7 @@ import { store } from './ele-store'
 import { MESSAGETYPE, OBJECTTYPE } from './constant'
 import { getGroupUserByGroupIdAndUserIdFromTable } from './SQLite/groupUserManager'
 import { getI18nMainPath } from './utils/i18n'
+const { spawn } = require('child_process');
 
 const key = 'PRooC73BjLKokdQF'
 /**
@@ -241,28 +241,20 @@ function saveImageByBase64(base64Data) {
 }
 
 function openFile(event, filePath) {
-  let command;
-
   switch (process.platform) {
     case 'darwin': // macOS
-      command = `open "${filePath}"`;
+      spawn('open', [filePath], { stdio: 'ignore', detached: true }).unref();
       break;
     case 'win32': // Windows
-      command = `start "" "${filePath}"`;
+      spawn('cmd', ['/c', 'start', '', filePath], { stdio: 'ignore', detached: true }).unref();
       break;
     case 'linux': // Linux
-      command = `xdg-open "${filePath}"`;
+      spawn('xdg-open', [filePath], { stdio: 'ignore', detached: true }).unref();
       break;
     default:
       console.error('Unsupported platform:', process.platform);
       return;
   }
-
-  exec(command, (err) => {
-    if (err) {
-      console.error('Error opening file:', err);
-    }
-  });
 }
 
 async function resolveName(item, session) {
