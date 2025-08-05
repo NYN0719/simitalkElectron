@@ -1,7 +1,4 @@
-import { updateChatToTable } from '../SQLite/chatSQLiteManager'
-import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { handleReadCallback } from '../socket/readCallback'
-import { getState } from '../ele-store'
 import FileDownloader from '../file/fileDown'
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 import path from 'path'
@@ -36,21 +33,10 @@ export async function downloadVideoImage(msgItem, msgData) {
 		console.error(`无效的视频缩略图URL: ${msgItem.messageBody.videoImageUrl}`, error);
 		return Promise.resolve({ success: false, error: error.message });
 	} finally {
-		if (msgItem.chartType === 0) {
-			updateDataChat({ thirdID: msgItem.clientTableId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
-			updateChatToTable(msgItem.clientTableId, msgData).then(() => {
-				console.log('私聊视频缩略图下载成功，已更新数据库');
-			}).catch((error) => {
-				console.error('imageMsg downloadImage updateChatToTable error', error)
-			})
-		} else if (msgItem.chartType === 1) {
-			updateDataChat({ thirdID: msgItem.groupId, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
-			updateGroupChatToTable(msgItem.groupId, msgData).then(() => {
-				console.log('群聊视频缩略图下载成功，已更新数据库');
-			}).catch((error) => {
-				console.error('imageMsg downloadImage updateGroupChatToTable error', error)
-			})
-		}
+		const thirdID = msgItem.chartType === 0?msgItem.clientTableId:msgItem.groupId
+		updateDataChat({ thirdID: thirdID, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
+		await ChatManager.updateChatData(msgItem.messageBody.clientMessageId, msgData)
+		console.log('视频缩略图下载成功，已更新数据库')
 	}
 }
 
@@ -96,88 +82,6 @@ async function handleVideoMessage(msgItem, isHistory) {
 	} catch (error) {
 		console.error('handleVideoMessage insertChatToTable error', error)
 	}
-
-	// 下载图片
-	// if (msgItem.chartType === 0) {
-	// 	//chartType=0 私聊
-	// 	const msgData = Object.assign(await genMsgData(msgItem),{
-	// 		msgContent: JSON.stringify({
-	// 			fileURL: msgItem.messageBody.videoUrl,
-	// 			fileName: Date.now() + '_video',
-	// 			fileSize: msgItem.messageBody.videoSize,
-	// 			fileType: 5,
-	// 			fileSuffix: msgItem.messageBody.videoSuffix,
-	// 			filePayPrice: '',
-	// 			filePayCurrency: '',
-	// 			fileState: 0,
-	// 			fileIsPay: 0,
-	// 			videoImageUrl: msgItem.messageBody.videoImageUrl,
-	// 			videoImageLocalUrl: '',
-	// 			//进度
-	// 			percentage: 0,
-	// 			localUrl: '',
-	// 			videoImageWidth:msgItem.messageBody.videoImageWidth,
-	// 			videoImageHeight:msgItem.messageBody.videoImageHeight,
-	// 			videoImageDownloadStatus:0
-	// 		})
-	// 	})
-	// 	//插入好友消息
-	// 	try {
-	// 		await ChatManager.insertChatData(msgData);
-	// 		//入库成功 渲染页面
-	// 		if (!isHistory) {
-	// 			pushDataChat({
-	// 				thirdID: msgItem.clientTableId,
-	// 				thirdType: msgItem.chartType,
-	// 				msgData,
-	// 			})
-	// 		}
-
-	// 	} catch (error) {
-	// 		console.error('handleVideoMessage insertChatToTable error', error)
-	// 	}
-	// 	callback()
-	// 	downloadImage(msgItem, { ...msgData })
-	// } else if (msgItem.chartType === 1) {
-	// 	//chartType=1 群聊
-	// 	const msgData = Object.assign(await genMsgData(msgItem),{
-	// 		msgContent: JSON.stringify({
-	// 			fileURL: msgItem.messageBody.videoUrl,
-	// 			videoImageUrl: msgItem.messageBody.videoImageUrl,
-	// 			fileName: Date.now() + '_video',
-	// 			fileSize: msgItem.messageBody.videoSize,
-	// 			fileType: 5,
-	// 			fileSuffix: msgItem.messageBody.videoSuffix,
-	// 			filePayPrice: '',
-	// 			filePayCurrency: '',
-	// 			fileState: 0,
-	// 			fileIsPay: 0,
-	// 			//进度
-	// 			percentage: 0,
-	// 			vidoeLocalUrl: '',
-	// 			videoImageLocalUrl: '',
-	// 			videoImageWidth:msgItem.messageBody.videoImageWidth,
-	// 			videoImageHeight:msgItem.messageBody.videoImageHeight,
-	// 			videoImageDownloadStatus:0
-	// 		})
-	// 	})
-	// 	try {
-	// 		await ChatManager.insertChatData(msgData);
-	// 		//入库成功 渲染页面
-	// 		if (!isHistory) {
-	// 			pushDataChat({
-	// 				thirdID: msgItem.groupId,
-	// 				thirdType: msgItem.chartType,
-	// 				msgData,
-	// 			})
-	// 		}
-
-	// 	} catch (error) {
-	// 		console.error('handleVideoMessage insertGroupChatToTable', error)
-	// 	}
-	// 	callback()
-	// 	downloadImage(msgItem, { ...msgData })
-	// }
 
 	function callback() {
 		const reData = {

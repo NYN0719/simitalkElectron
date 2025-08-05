@@ -1,15 +1,7 @@
-import {
-  getChatFromTable,
-  updateChatToTable,
-} from "./SQLite/chatSQLiteManager";
-import {
-  getGroupChatFromTable,
-  updateGroupChatToTable,
-} from "./SQLite/groupChatSQLiteManager";
 import { getSessionByThirIdFromTable } from "./SQLite/sessionSQLiteManager";
-import {getGroupUserByGroupIdFromTable, insertOrReplaceGroupUserToTable} from "./SQLite/groupUserManager";
-import { getState, store } from "./ele-store";
-import {getGroupUserAll, setOrUpdateGroupUserAll} from "./ipcMain/ipcMainGroupUser";
+import {getGroupUserByGroupIdFromTable} from "./SQLite/groupUserManager";
+import { getState } from "./ele-store";
+import { setOrUpdateGroupUserAll } from "./ipcMain/ipcMainGroupUser";
 import { notifyRenderer } from "./ipcMain/ipcMainEvents";
 import { getImageWidthAndHeight } from './utils/ffmpegUtils'
 import { MESSAGETYPE } from "./constant";
@@ -19,11 +11,10 @@ import {
 } from "./ipcMain/ipcMainFile";
 import { getDataFromTable } from "./utils/index";
 import { useAsyncData } from "./http/index";
-import FileDownloader from '../main/file/fileDown'
-import {getGroupUserByGroupIdAndUserIdFromTable} from "./SQLite/groupUserManager";
 import { getI18nMainPath } from "./utils/i18n";
 import { sendMsg } from "./socket";
 import FriendManager from "./SQLite/friendManager";
+import ChatManager from "./SQLite/chatManager";
 // 计算一个文字等于两个字符
 const calculateEffectiveLength = (str) => {
   str = str ? str : "";
@@ -186,7 +177,7 @@ export const getChat = async (
     if (pageSize) {
       args.pageSize = pageSize;
     }
-    const data = await getChatFromTable(args); //获取当前会话数据
+    const data = await getChatDataFromTable(args,0); //获取当前会话数据
     const nowSession = await getSessionByThirIdFromTable(friendID);
     const { userInfo } = getState();
     if(latest&&data.length>0){
@@ -225,7 +216,7 @@ export const getChat = async (
             fileSliceDownloader.delete(clientMsgID);
           }
         }
-        updateChatToTable(friendID, item);
+        await ChatManager.updateChatData(item.clientMsgID, item);
       }
       await modifyChatItem(item, nowSession,userInfo);
     }
@@ -337,7 +328,7 @@ export const getGroupChat = async (
   }
   // console.log('------------------',Date.now())
   // console.log('查询群聊',Date.now())
-  let groupInfo = await getGroupChatFromTable(args);
+  let groupInfo = await getChatDataFromTable(args,1);
   // console.log('数据拿到',Date.now())
   // 查询用户信息开始
   const { userInfo } = getState();
@@ -400,10 +391,7 @@ export const getGroupChat = async (
             fileSliceDownloader.delete(clientMsgID);
           }
         }
-        updateGroupChatToTable(groupID, {
-          msgState: 3,
-          clientMsgID: item.clientMsgID,
-        });
+        await ChatManager.updateChatData(item.clientMsgID, { msgState: 3 })
       }
       await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo);
       if(item.userName){
@@ -443,7 +431,25 @@ const generateNewChatMsgData = async (item) => {
   }
   return item
 }
-
+export async function getChatDataFromTable(data,chatType) {
+  if(data.locateMsgId){
+    // return getChatInfoByMsgID(data)
+    return ChatManager.getChatInfoByLocateMsgID({clientMsgID:data.locateMsgId,sessionID:data.friendID,chatType})
+  }
+  if(data.beforeOrAfter === "after"){
+    console.log('after')
+    // return getChatInfoTableAfter(data)
+    return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.friendID,chatType})
+  }
+  if(data.latest){
+    console.log('latest')
+    // return getChatTableLatest(data)
+    return ChatManager.getChatTableLatest({sessionID:data.friendID,pageSize:data.pageSize,chatType})
+  }
+  console.log('default',data)
+  return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.friendID,chatType})
+  // return getChatInfoTable(data)
+}
 function setMsgReadStatusToServer({msg,relationType,thirdID,userId}){
   sendMsg({
     objectType: "101",

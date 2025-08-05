@@ -1,16 +1,12 @@
 import { store } from '../ele-store'
 import { sendMsg } from '../socket/index.js'
-import { createGroupChatTable, insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
-// import { notifyRenderer } from '../ipcMainEvents'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import GroupManager from "../SQLite/groupManager";
-
+import ChatManager from "../SQLite/chatManager";
 export default async function sendChangeGroupNameMsg(data) {
   const userInfo = store.get(`state.userInfo`)
-
-  await createGroupChatTable(data.targetID)
   const timestamp = new Date().getTime()
   const msgData = {
     clientMsgID: data.msgID,
@@ -25,9 +21,7 @@ export default async function sendChangeGroupNameMsg(data) {
     callIdList: '',
   }
   try {
-    await insertGroupChatToTable(data.targetID, msgData)
-    //入库成功 渲染页面
-    // notifyRenderer('renderChatPage', { targetID: data.targetID })
+    ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:1})
     pushDataChat({ targetID: data.targetID, msgData, isSelf: true })
   } catch (error) {
     console.error('sendChangeGroupNameMsg  insertGroupChatToTable error', error)

@@ -14,8 +14,6 @@
  */
 import { store } from '../ele-store'
 import { sendMsg } from '../socket/index.js'
-import { insertOrReplaceChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertOrReplaceGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
 import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 import { aesEncrypt } from '../utils'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
@@ -24,6 +22,7 @@ import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
+import ChatManager from "../SQLite/chatManager";
 const Adaptation = (messageText, callIdList) => {
     const callSign = '\u00A0';
     try {
@@ -149,7 +148,7 @@ async function insertChart(data) {
     if (data.chartType === 0) {
         // 单聊
         try {
-            await insertOrReplaceChatToTable(data.targetID, msgData)
+            await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:0})
             pushDataChat({ thirdID: data.targetID, msgData, thirdType: data.chartType, isSelf: true })
         } catch (error) {
             console.error('insertChart error', error)
@@ -159,7 +158,7 @@ async function insertChart(data) {
         // 群聊
         msgData.callIdList = JSON.stringify([]);
         try {
-            insertOrReplaceGroupChatToTable(data.targetID, msgData)
+            await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:1})
             pushDataChat({ thirdID: data.targetID, msgData, thirdType: data.chartType, isSelf: true })
         } catch (error) {
             console.error('insertOrReplaceGroupChatToTable', error)

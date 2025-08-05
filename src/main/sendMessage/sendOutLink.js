@@ -1,10 +1,4 @@
 import { store } from "../ele-store";
-import {
-  insertChatToTable,
-} from "../SQLite/chatSQLiteManager";
-import {
-  insertGroupChatToTable,
-} from "../SQLite/groupChatSQLiteManager";
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
@@ -12,6 +6,7 @@ import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
+import ChatManager from "../SQLite/chatManager";
 // 插入单人
 async function insertPersonChart(data) {
   const userInfo = store.get(`state.userInfo`);
@@ -29,11 +24,8 @@ async function insertPersonChart(data) {
   };
   // 插入好友消息
   try {
-    await insertChatToTable(
-      data.targetID,
-      msgData
-    );
-   await pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
+    await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:0})
+    await pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
   } catch (error) {
     console.error('insertPersonChart insertChatToTable error', error)
   }
@@ -57,11 +49,8 @@ async function insertGroupChat(data) {
   };
 
   try {
-    await insertGroupChatToTable(
-      data.targetID,
-      msgData
-    );
-   await pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
+    await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:1})
+    await pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
   } catch (error) {
     console.error('insertGroupChat insertGroupChatToTable error', error)
   }

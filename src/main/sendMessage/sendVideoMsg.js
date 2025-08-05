@@ -8,14 +8,6 @@
  */
 import { store } from "../ele-store.js";
 import { sendMsg } from "../socket/index.js";
-import {
-    updateChatToTable,
-    insertOrReplaceChatToTable,
-} from "../SQLite/chatSQLiteManager.js";
-import {
-    updateGroupChatToTable,
-    insertOrReplaceGroupChatToTable,
-} from "../SQLite/groupChatSQLiteManager.js";
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session.js";
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat.js'
 import { videoMsgBodyToMsgContent } from './uitls/msgBodyToMsgContent.js'
@@ -24,6 +16,7 @@ import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
+import ChatManager from "../SQLite/chatManager";
 export async function insertVideoToChatOrGroup(data) {
     const { messageType, chartType, messageBody } = data;
     const userInfo = store.get(`state.userInfo`);
@@ -42,10 +35,7 @@ export async function insertVideoToChatOrGroup(data) {
     if (chartType === 0) {
         //插入好友消息
         try {
-            insertOrReplaceChatToTable(
-                data.targetID,
-                msgData
-            );
+            await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:0})
             pushDataChat({ thirdID: data.targetID, msgData, isSelf: true })
         } catch (error) {
             console.error('insertFileChat error', error)
@@ -66,10 +56,7 @@ export async function insertVideoToChatOrGroup(data) {
        await updateSessionToTableAndNotifyRenderer(sessionItem);
     } else if (chartType === 1) {
         try {
-            await insertOrReplaceGroupChatToTable(
-                data.targetID,
-                msgData
-            );
+            await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:1})
             pushDataChat({ thirdID: data.targetID, msgData, isSelf: true })
         } catch (error) {
             console.error('insertOrReplaceGroupChatToTable error', error)
@@ -95,16 +82,10 @@ export async function sendVideoMsg(data) {
     const { msgContentString } = videoMsgBodyToMsgContent(data.messageBody)
     if (data.chartType === 0) {
         // 更新
-        await updateChatToTable(data.targetID, {
-            clientMsgID: data.messageBody.clientMessageId,
-            msgContent: msgContentString,
-        });
+        await ChatManager.updateChatData(data.messageBody.clientMessageId, { msgContent: msgContentString })
     } else if (data.chartType === 1) {
         // 更新
-        await updateGroupChatToTable(data.targetID, {
-            clientMsgID: data.messageBody.clientMessageId,
-            msgContent: msgContentString,
-        });
+        await ChatManager.updateChatData(data.messageBody.clientMessageId, { msgContent: msgContentString })
     }
     updateDataChat({ thirdID: data.targetID, clientMsgID: data.messageBody.clientMessageId, msgContent: msgContentString })
     const socketMsg = videoMsgToSocketMsg(data);

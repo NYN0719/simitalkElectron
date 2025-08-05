@@ -1,13 +1,5 @@
 import { store } from "../ele-store";
 import { sendMsg } from "../socket/index.js";
-import {
-  updateChatToTable,
-  insertOrReplaceChatToTable,
-} from "../SQLite/chatSQLiteManager";
-import {
-  updateGroupChatToTable,
-  insertOrReplaceGroupChatToTable,
-} from "../SQLite/groupChatSQLiteManager";
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 import { fileMsgBodyToMsgContent } from "./uitls/msgBodyToMsgContent.js"
@@ -16,21 +8,19 @@ import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
-
+import ChatManager from "../SQLite/chatManager";
 
 async function sendFileMsg(data) {
   //修改图片消息数据
   const { msgContentString } = fileMsgBodyToMsgContent(data.messageBody)
   if (data.chartType === 0) {
     // 更新
-    await updateChatToTable(data.targetID, {
-      clientMsgID: data.messageBody.clientMessageId,
+    await ChatManager.updateChatData(data.messageBody.clientMessageId, {
       msgContent: msgContentString,
     });
   } else if (data.chartType === 1) {
     // 更新
-    await updateGroupChatToTable(data.targetID, {
-      clientMsgID: data.messageBody.clientMessageId,
+    await ChatManager.updateChatData(data.messageBody.clientMessageId, {
       msgContent: msgContentString,
     });
   }
@@ -71,10 +61,7 @@ async function insertFileChat(data) {
   if (data.chartType === 0) {
     //插入好友消息
     try {
-      insertOrReplaceChatToTable(
-        data.targetID,
-        msgData
-      );
+      ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:0})
       pushDataChat({ thirdID: data.targetID, msgData, isSelf: true })
     } catch (error) {
       console.error('insertFileChat error', error)
@@ -95,10 +82,7 @@ async function insertFileChat(data) {
    await updateSessionToTableAndNotifyRenderer(sessionItem);
   } else if (data.chartType === 1) {
     try {
-      await insertOrReplaceGroupChatToTable(
-        data.targetID,
-        msgData
-      );
+      ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:1})
       pushDataChat({ thirdID: data.targetID, msgData, isSelf: true })
     } catch (error) {
       console.error('insertOrReplaceGroupChatToTable error', error)
@@ -123,10 +107,9 @@ async function insertFileChat(data) {
 async function updateFileToChatOrGroup(data) {
   const { thirdType, thirdID, ...other } = data
   if (thirdType === 0) {
-    await updateChatToTable(thirdID, { ...other })
-
+    await ChatManager.updateChatData(other.clientMsgID, { ...other })
   } else if (thirdType === 1) {
-    await updateGroupChatToTable(thirdID, { ...other })
+    await ChatManager.updateChatData(other.clientMsgID, { ...other })
   }
   updateDataChat({
     thirdID: data.thirdID,

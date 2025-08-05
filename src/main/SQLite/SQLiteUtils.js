@@ -4,13 +4,11 @@ import { store } from "../ele-store.js";
 import { resolve } from "path";
 import { createSessionTable } from "./sessionSQLiteManager.js";
 import { createGroupUserTable } from "./groupUserManager.js";
-import { createChatTable } from "./chatSQLiteManager.js";
-import { createGroupChatTable } from "./groupChatSQLiteManager.js";
 import FriendManager from "./friendManager.ts";
 import GroupManager from "./groupManager.ts";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
 const sqlite3 = sqlite.verbose();
-import ChatMsgManager from "./chatManager.ts";
+import ChatManager from "./chatManager.ts";
 let db = undefined;
 /**
  * [initDB 创建数据库]
@@ -34,7 +32,7 @@ function initDB(event, userId) {
         // 创建必要表
         await createSessionTable();
         await createGroupUserTable();
-        await ChatMsgManager.createTable();
+        await ChatManager.createTable();
         await FriendManager.createTable();
         await GroupManager.createTable();
         const tansformTableStatus = store.get("state.tansformTableStatus") || 0;
@@ -432,7 +430,6 @@ function getGroupInfoTable({
       if (err) {
         console.log('SQLiteUtils getGroupInfo error', err);
         resolve([]);
-        createGroupChatTable(groupId)
       } else {
         // 数据进行翻转
         const newRows = rows.reverse()
@@ -489,7 +486,6 @@ export function getChatGroupInfoTableAfter({groupId,msgTime,pageSize=20}){
       if (err) {
         console.log('SQLiteUtils getChatInfoTable error', err);
         resolve([]);
-        createGroupChatTable(groupId)
       } else {
         resolve(rows)
       }
@@ -502,7 +498,6 @@ export function getChatGroupInfoTableAfter({groupId,msgTime,pageSize=20}){
     const sql = `SELECT ci.* FROM groupChatTable_${groupId} ci ORDER BY ci.msgTime DESC LIMIT ${pageSize} `;
     db.all(sql, (err, rows) => {
       if (err) {
-        createGroupChatTable(groupId)
         console.log('SQLiteUtils getChatInfoTable error', err);
         resolve([]);
       } else {
@@ -545,27 +540,10 @@ function getGroupInfoByClientMsgID({
   });
 }
 
-function getChatInfoTable({pageSize = 20,msgTime = new Date().getTime(),friendID}) {
-  return new Promise(async (resolve) => {
-    await createChatTable(friendID) 
-    //获取当前时间戳
-    const sql = `SELECT ci.* FROM friend_msg_${friendID} ci WHERE ci.msgTime < ${msgTime} ORDER BY ci.msgTime DESC LIMIT ${pageSize} `;
-    db.all(sql, (err, rows) => {
-      if (err) {
-        console.log('SQLiteUtils getChatInfoTable error', err);
-        resolve([]);
-      } else {
-        // 数据进行翻转
-        const newRows = rows.reverse()
-        resolve(newRows);
-      }
-    })
-  })
-}
+
 // 获取表里最新的消息，不根据传参数msgTime 
 function getChatTableLatest({pageSize = 20,friendID}) {
   return new Promise(async (resolve) => {
-    await createChatTable(friendID)
     //获取当前时间戳
     const sql = `SELECT ci.* FROM friend_msg_${friendID} ci ORDER BY ci.msgTime DESC LIMIT ${pageSize} `;
     db.all(sql, (err, rows) => {
@@ -773,7 +751,7 @@ const repaceColumn2NewColumn = async (tableName,oldColumn,newColumn)=>{
  */
 async function importAllChatTablesToMsgTable() {
   const tables = await getAllChatTableNames();
-  await ChatMsgManager.clearChatData();
+  await ChatManager.clearChatData();
   await new Promise((resolve, reject) => {
     db.serialize(() => {
       db.run('PRAGMA synchronous = OFF');
@@ -844,7 +822,6 @@ export {
   getLastItemFromTable,
   getDataFromTableRow,
   getGroupInfoTable,
-  getChatInfoTable,
   getGroupInfoByClientMsgID,
   addColumnsIfNotExist,
   updateTableAllColumnValue,

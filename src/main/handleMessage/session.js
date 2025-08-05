@@ -1,16 +1,15 @@
 import { getSessionByThirIdFromTable, insertSessionToTable, updateSessionToTable, getSessionAllFromTable, insertOrReplaceSessionToTable } from '../SQLite/sessionSQLiteManager'
-import { notifyRenderer, getGroupInfo, updateFriendList } from '../ipcMain/ipcMainEvents'
+import { notifyRenderer, updateFriendList } from '../ipcMain/ipcMainEvents'
 import { store } from '../ele-store'
 import { getSessionContent } from "../utils"
 import { updateUnreadCount } from '../index'
 const userId = store.get(`state.userInfo.id`)
-import {createGroupChatTable, getLastItemGroupChatFromTable} from '../SQLite/groupChatSQLiteManager'
-import {MESSAGETYPE} from "../constant";
+import { MESSAGETYPE } from "../constant";
 import { debounce } from '../utils/index'
-import {getLastItemChatFromTable} from "../SQLite/chatSQLiteManager";
 // @/common/utils/init
 import { useAsyncData } from "../http/index";
 import FriendManager from "../SQLite/friendManager";
+import ChatManager from "../SQLite/chatManager";
 /**
  * 设置会话信息。
  * @param {Object} item 包含会话相关数据的对象
@@ -52,11 +51,7 @@ async function setSession(item, length,forceAdd) {
     //消息时间判断
     let latestMsg = null;
 
-    if(sessionObj.thirdType === 0){
-      latestMsg = await getLastItemChatFromTable(sessionObj.thirdID);
-    }else{
-      latestMsg = await getLastItemGroupChatFromTable(sessionObj.thirdID);
-    }
+    latestMsg = await ChatManager.getLastItemChatData(sessionObj.thirdID);
     // if(sessionObj.thirdID == 2605){
     //   console.log('setSession',latestMsg.msgTime,newItem.msgTime,latestMsg.msgTime>newItem.msgTime,length,sessionObj.unreadNum)
     //   console.log('1111',JSON.stringify(newItem,null,2))
@@ -110,12 +105,6 @@ async function setSession(item, length,forceAdd) {
       if (groupInfo) {
         sessionPic = groupInfo.groupHeadUrl 
         sessionName = groupInfo.groupName 
-        // 确保群成员信息已加载
-        try {
-          await createGroupChatTable(newItem.groupId)
-        } catch (error) {
-          console.error('创建群聊表失败:', error)
-        }
       }else{
         sessionName = thirdID
       }

@@ -1,12 +1,140 @@
 import { getDatabaseConnection } from "./SQLiteUtils";
+// 原本私聊字段
+/**
+  *   createChatTable     创建聊天表,每一位好友都有一个聊天表
+  * @param {string} friendID 朋友的ID，用于在表名中标识不同的朋友。
 
+  *   ID                 主键
+  *   clientMsgID        客户端发送时自己生成的id
+  *   serverMsgID
+  *   senderID           谁发送的这条消息，就是谁的id
+  *   msgBelong          谁发送的   0 自己  1 朋友  2 提醒消息
+  *   msgType 0          0  文本消息  1 图片   2 语音  4 红包   5 文件   6 个人名片  13 视频
+  *   msgState           消息状态  0原生  1  发送中  2 成功  3 失败
+  *   msgTime            消息时间
+  *   msgRiskInfo        消息风险信息 存储该消息是否有风险和风险等级，提示语等数据，格式json字符串
+
+  *   msgContent         消息内容（文本）
+  *   withdrawText       撤回的消息文本内容（文本）
+
+  *   picOriginalURL     原图地址
+  *   picWidth           原图宽
+  *   picHeight          原图高
+  *   picSuffix          图片类型；后缀名
+  *   thumbURL           缩略图
+  *   thumbName          缩略图名称
+  *   thumbWidth         缩略图宽
+  *   thumbHeight        缩略图高
+  *   picName            图片的名称  （存放的是本地名字，获取时拼接本地路径得到图片的本地绝对路径）
+
+  *   voiceURL           语音地址
+  *   voiceTime          语音时间
+  *   voiceName          语音名称
+  *   voiceSize          语音大小
+  *   voiceSuffix        语音 后缀名
+
+  *   fileURL            文件地址
+  *   fileName           文件名     （存放的是本地名字，获取时拼接本地路径得到图片的本地绝对路径）
+  *   fileSize           文件大小
+  *   fileType           文件类型    0-图片，1-语音，2-word，3-excel，4-pdf，5-其他，6-视频，7-压缩包
+  *   fileSuffix         文件后缀
+  *   filePayPrice       文件价值
+  *   filePayCurrency    文件收费货币类型
+  *   fileState          文件状态    0 未下载  1 下载
+  *   fileIsPay          是否付费
+
+  *   cardNick           名片昵称
+  *   cardName           名片用户名
+  *   cardAvatarURL      名片头像
+  *   cardID             名片Id
+  *   cardAccount
+
+  *   redPacketPrice     红包价值
+  *   redPacketCurrency  货币种类
+  *   redPacketDesc      红包文字
+  *   redPacketState     红包状态   0 未领取  1 领取
+  
+  *   quoteData          引用
+
+  *   articleContent     文章内容
+  *   messageTranslateContent 翻译内容
+  *   messageTranslateStatus 翻译状态
+ */
+// 原本群字段
+/**
+  *   createGroupChatTable     创建群聊天表,每一个群都有一个表
+
+  *   ID                 主键
+  *   clientMsgID        客户端发送时自己生成的id，服务端是 clientMessageId
+  *   serverMsgID
+  *   senderID           谁发送的这条消息，就是谁的id
+  *   msgBelong          谁发送的
+  *   msgType 0          消息类型
+  *   msgState           消息状态  0原生  1  发送中  2 成功  3 失败
+  *   msgTime            消息时间
+  *   userPic            发消息人的头像
+  *   userName           发消息人的昵称
+
+  *   msgContent         消息内容（文本）
+  *   withdrawText       撤回消息内容（文本）
+
+  *   picOriginalURL     原图地址
+  *   picWidth           原图宽
+  *   picHeight          原图高
+  *   picSuffix          图片类型；后缀名
+  *   thumbURL           缩略图
+  *   thumbWidth         缩略图宽
+  *   thumbHeight        缩略图高
+  *   picName            图片的名称
+  *   thumbName          缩略图片的名称
+
+  *   voiceURL           语音地址
+  *   voiceTime          语音时间
+  *   voiceName          语音名称
+  *   voiceSize          语音大小
+  *   voiceSuffix        语音 后缀名
+
+  *   fileURL            文件地址
+  *   fileName           文件名
+  *   fileSize           文件大小
+  *   fileType           文件类型
+  *   fileSuffix         文件后缀
+  *   filePayPrice       文件价值
+  *   filePayCurrency    文件收费货币类型
+  *   fileState          文件状态
+  *   fileIsPay          是否付费
+
+  *   redPacketPrice     红包价值
+  *   redPacketCurrency  货币种类
+  *   redPacketDesc      红包文字
+  *   redPacketState     红包状态 1 已领取  0 未领取
+  *   redPacketCount     红包数量（群红包）
+  *   redbagId           红包ID
+
+  *   cardNick           名片昵称
+  *   cardName           名片用户名
+  *   cardAvatarURL      名片头像
+  *   cardID             名片Id
+  *   cardAccount        名片账号
+
+  *   quoteData          引用
+
+  *   articleContent     文章内容
+  *   groupID            群ID
+  *   groupAvatarURL     群头像
+  *   groupName          群名称
+  *   groupDes           群简介
+  *   callIdList         群中被@的人的id列表
+  *   messageTranslateContent 翻译内容
+  *   messageTranslateStatus 翻译状态
+ */
 interface ChatDataStruct{
     ID?: number,
     // 消息所属会话id
     sessionID: number,
     chatType: 0 | 1,//0 单聊 1 群聊
     clientMsgID: string,
-    serverMsgID: string,
+    serverMsgID: string|null,
     senderID: number,
     /**
      * 谁发送的   0 自己  1 朋友  2 提醒消息
@@ -186,11 +314,11 @@ class ChatManager {
         });
     }
 
-    async deleteChatData(sessionId: number,clientMsgID: string): Promise<void> {
-        const sql = `DELETE FROM ${this.tableName} WHERE sessionId = ? AND clientMsgID = ?`;
+    async deleteChatData(clientMsgID: string): Promise<void> {
+        const sql = `DELETE FROM ${this.tableName} WHERE clientMsgID = ?`;
         const db = getDatabaseConnection()
         return new Promise<void>((resolve, reject) => {
-            db.run(sql, [sessionId,clientMsgID], function(err) {
+            db.run(sql, [clientMsgID], function(err) {
                 if (err) {
                     console.error("deleteChatData error:", err);
                     reject(err);
@@ -263,7 +391,7 @@ class ChatManager {
             }
           })
         })
-      }
+    }
     // 向下获取数据
     async getChatInfoTableAfter({pageSize = 20,chatType,msgTime = new Date().getTime(),sessionID}){
         const db = getDatabaseConnection()
@@ -453,11 +581,11 @@ class ChatManager {
         });
     }
     // 获取会话的最后一条数据
-    async getLastItemChatData(sessionID: number,chatType: 0 | 1){
-        const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND chatType = ? ORDER BY msgTime DESC LIMIT 1`;
+    async getLastItemChatData(sessionID: number){
+        const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? ORDER BY msgTime DESC LIMIT 1`;
         const db = getDatabaseConnection()
         return new Promise<ChatDataStruct | null>((resolve, reject) => {
-            db.get(sql, [sessionID,chatType], (err, row: ChatDataStruct) => {
+            db.get(sql, [sessionID], (err, row: ChatDataStruct) => {
                 if (err) {
                     console.error("getLastItemChatData error:", err);
                     reject(err);
@@ -512,11 +640,11 @@ class ChatManager {
         });
     }
     // 删除会话的全部数据
-    async deleteSessionChatData(sessionID: number,chatType: 0 | 1){
-        const sql = `DELETE FROM ${this.tableName} WHERE sessionID = ? AND chatType = ?`;
+    async deleteSessionChatData(sessionID: number){
+        const sql = `DELETE FROM ${this.tableName} WHERE sessionID = ?`;
         const db = getDatabaseConnection()
         return new Promise<void>((resolve, reject) => {
-            db.run(sql, [sessionID,chatType], (err) => {
+            db.run(sql, [sessionID], (err) => {
                 if (err) {
                     console.error("deleteSessionChatData error:", err);
                     reject(err);

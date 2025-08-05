@@ -16,12 +16,6 @@ import { insertVideoToChatOrGroup } from "../sendMessage/sendVideoMsg";
 import { insertImageChat } from "../sendMessage/sendImageMsg";
 import { getGroupChat } from "../getSqlData";
 import { notifyRenderer } from "./ipcMainEvents";
-import {
-  clearChatGroupToTable,
-  deleteGroupChatFromTable,
-  updateGroupChatToTable,
-} from "../SQLite/groupChatSQLiteManager";
-import { clearChat, deleteChatFromTable,updateChatToTable } from "../SQLite/chatSQLiteManager";
 import { getGroupUserByGroupIdAndUserIdFromTable } from "../SQLite/groupUserManager";
 import GroupUserManager from "../SQLite/groupUserManager.ts";
 import { getDataFromTable } from "../utils/index";
@@ -113,9 +107,9 @@ ipcMain.on("updateFileToChatOrGroup", (event, arg) => {
 ipcMain.on("updateChatMsgToTable", (event, arg) => {
   const { thirdType, thirdID, ...other } = arg
   if (thirdType === 1) {
-    updateGroupChatToTable(thirdID, other);
+    ChatManager.updateChatData(other.clientMsgID, other);
   } else if (thirdType === 0) {
-    updateChatToTable(thirdID, other);
+    ChatManager.updateChatData(other.clientMsgID, other);
   }
 });
 
@@ -151,35 +145,18 @@ ipcMain.handle("insertChatSync", (event, arg) => {
  * 清空聊天记录
  */
 ipcMain.on("delete-chat-all-from-table", async (event, args) => {
-  if (args.thirdType === 1) {
-    await clearChatGroupToTable(args.thirdID);
-  } else if (args.thirdType === 0) {
-    await clearChat(args.thirdID);
-  }
+  await ChatManager.deleteSessionChatData(args.thirdID)
   notifyRenderer("clearDataChat", { targetID: args.thirdID });
 });
 
 ipcMain.on("delete-chat-from-table", async (event, args) => {
-  const { thirdID, thirdType, msgID } = args;
-  if (thirdType === 1) {
-    try {
-      await deleteGroupChatFromTable(thirdID, msgID);
-      notifyRendererSession();
-      notifyRenderer("deleteDataChat", { thirdID, clientMsgID: msgID });
-    } catch (error) {
-      console.error(
-        "delete-chat-from-table deleteGroupChatFromTable  error",
-        error
-      );
-    }
-  } else if (thirdType === 0) {
-    try {
-      await deleteChatFromTable(thirdID, msgID);
-      notifyRendererSession();
-      notifyRenderer("deleteDataChat", { thirdID, clientMsgID: msgID });
-    } catch (error) {
-      console.error("delete-chat-from-table deleteChatFromTable error", error);
-    }
+  try {
+    const { thirdID, msgID } = args;
+    await ChatManager.deleteChatData(msgID)
+    notifyRendererSession();
+    notifyRenderer("deleteDataChat", { thirdID, clientMsgID: msgID });
+  } catch (error) {
+    console.error("delete-chat-from-table deleteChatData error", error);
   }
 });
 
@@ -195,7 +172,7 @@ ipcMain.on("renderUpdateGroupChatToTable", (event, arg) => {
     console.error('renderUpdateGroupChatToTable: groupId is null or undefined', arg);
     return;
   }
-  updateGroupChatToTable(groupId,rest);
+  ChatManager.updateChatData(rest.clientMsgID, rest);
 });
 
 export async function pushDataChat({ thirdID, thirdType, msgData, isSelf,fromServer }) {

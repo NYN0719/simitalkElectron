@@ -99,33 +99,8 @@ async function handleHeBingMessage(msgItem, isHistory) {
   } catch (error) {
     console.error("handleHeBingMessage insertChatToTable", error);
   }
-  // if (msgItem.chartType === 0) {
-  //   //插入好友消息
-  //   try {
-  //     ChatManager.insertChatData(msgData);
-  //     pushDataChat({
-  //       thirdID: thirdID,
-  //       thirdType: msgItem.chartType,
-  //       msgData,
-  //     });
-  //     callback();
-  //   } catch (error) {
-  //     console.error("handleHeBingMessage insertChatToTable", error);
-  //   }
-  // } else if (msgItem.chartType === 1) {
-  //   try {
-  //     ChatManager.insertChatData(msgData);
-  //     pushDataChat({
-  //       thirdID: msgItem.groupId,
-  //       thirdType: msgItem.chartType,
-  //       msgData,
-  //     });
-  //     callback();
-  //   } catch (error) {
-  //     console.error("handleHeBingMessage insertGroupChatToTable error", error);
-  //   }
-  // }
 
+  callback();
   function callback() {
     const reData = {
       objectType: 3,

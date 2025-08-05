@@ -12,8 +12,6 @@ import {
 } from '../SQLite/sessionSQLiteManager'
 import { notifyRendererSession } from '../handleMessage/session'
 import changeFileState from '../handleMessage/changeFileState'
-import { createChatTable } from '../SQLite/chatSQLiteManager'
-import { createGroupChatTable } from '../SQLite/groupChatSQLiteManager'
 import { downloadFile, saveImageByBase64, openFile } from '../utils'
 import { createWebSocket, Offline } from '../socket'
 import { updateState, getState, updateStateNoFilter } from '../ele-store'

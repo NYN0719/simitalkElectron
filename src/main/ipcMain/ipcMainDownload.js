@@ -1,8 +1,7 @@
 import { ipcMain } from "electron";
 import FileDownloader from "../file/fileDown";
-import { insertOrReplaceChatToTable } from "../SQLite/chatSQLiteManager";
-import { insertOrReplaceGroupChatToTable } from "../SQLite/groupChatSQLiteManager";
 import { updateDataChat } from "./ipcMainChat";
+import ChatManager from "../SQLite/chatManager";
 ipcMain.handle("download-image", async (event, msgItem) => {
   const maxRetries = 3;
   let retryCount = 0;
@@ -61,8 +60,7 @@ ipcMain.handle("download-image", async (event, msgItem) => {
         msgTime,
         msgContent,
       };
-      await insertOrReplaceChatToTable(msgItem.thirdID, data)
-        .then(() => {})
+      await ChatManager.insertChatData(data)
         .catch((error) => {
           console.error(
             "imageMsg downloadImage insertOrReplaceChatToTable error",
@@ -98,7 +96,7 @@ ipcMain.handle("download-image", async (event, msgItem) => {
         msgTime,
         msgContent,
       };
-      await insertOrReplaceGroupChatToTable(msgItem.groupId, data)
+      await ChatManager.insertChatData(data)
         .then(() => {})
         .catch((error) => {
           console.error(

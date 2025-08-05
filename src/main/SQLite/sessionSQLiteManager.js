@@ -8,13 +8,11 @@ import {
   insertColumnToTable,
   getDataFromTableRow,
 } from "./SQLiteUtils";
-import { getLastItemChatFromTable } from "./chatSQLiteManager";
-import { getLastItemGroupChatFromTable } from "./groupChatSQLiteManager";
 import { getSessionContent } from "../utils";
 import { store } from "../ele-store";
 import {getDatabaseConnection} from './SQLiteUtils';
 import sessionManager from "./sessionManager.ts";
-
+import ChatManager from "./chatManager";
 export function createTableName() {
   return `sessionList`;
 }
@@ -145,7 +143,7 @@ export async function getSessionAllFromTable() {
   for (let i = 0; i < content.length; i++) {
     if (content[i].thirdType === 0) {
       try {
-        const data = await getLastItemChatFromTable(content[i].thirdID);
+        const data = await ChatManager.getLastItemChatData(content[i].thirdID);
         if (data && data.msgContent) {
           content[i].sessionContent = await getSessionContent(
             data,
@@ -165,7 +163,7 @@ export async function getSessionAllFromTable() {
     } else if (content[i].thirdType === 1) {
       // 最后一条消息
       try {
-        const data = await getLastItemGroupChatFromTable(content[i].thirdID);
+        const data = await ChatManager.getLastItemChatData(content[i].thirdID);
         if (data && data && data.msgContent) {
           //获取内容
           content[i].sessionContent = await getSessionContent(

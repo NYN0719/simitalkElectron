@@ -1,26 +1,17 @@
 import { store } from "../ele-store";
 import { aesEncrypt } from "../utils";
 import { sendMsg } from "../socket/index.js";
-import {
-  createChatTable,
-  insertChatToTable,
-  insertOrReplaceChatToTable,
-} from "../SQLite/chatSQLiteManager";
-import {
-  createGroupChatTable,
-  insertGroupChatToTable,
-} from "../SQLite/groupChatSQLiteManager";
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
 import { pushDataChat,updateDataChat } from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
+import ChatManager from "../SQLite/chatManager";
 async function sendTextMsg(data) {
   const userInfo = store.get(`state.userInfo`);
   if (data.chartType === 0) {
     // 如果不存在就创建
-    await createChatTable(data.targetID);
     const timestamp = new Date().getTime();
     const msgData = {
       clientMsgID: data.msgID,
@@ -38,10 +29,7 @@ async function sendTextMsg(data) {
 
     //插入好友消息
     try {
-      await insertOrReplaceChatToTable(
-        data.targetID,
-        msgData
-      );
+      await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:0})
       if (data.isReStart) {
         updateDataChat({...msgData, msgState: 1,thirdID: data.targetID, isSelf: true})
       } else {
@@ -89,7 +77,6 @@ async function sendTextMsg(data) {
     // 更新会话列表
    await updateSessionToTableAndNotifyRenderer(sessionItem);
   } else if (data.chartType === 1) {
-    await createGroupChatTable(data.targetID);
     const timestamp = new Date().getTime();
     const msgData = {
       clientMsgID: data.msgID,
@@ -110,10 +97,7 @@ async function sendTextMsg(data) {
     }
 
     try {
-      await insertGroupChatToTable(
-        data.targetID,
-        msgData
-      );
+      await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:1})
       pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
     } catch (error) {
       console.error('sendTextMsg insertGroupChatToTable error', error)
@@ -205,17 +189,11 @@ async function insertPersonChart(data) {
   msgData.msgRiskInfo = msgRiskInfo
   // 插入好友消息
   try {
-    await insertChatToTable(
-      data.targetID,
-      msgData
-    );
+    await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:0})
    await pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
   } catch (error) {
     console.error('insertPersonChart insertChatToTable error', error)
   }
-
-
-
 }
 
 // 插入群聊
@@ -237,15 +215,11 @@ async function insertGroupChat(data) {
   const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData,'group')
   msgData.msgRiskInfo = msgRiskInfo
   try {
-    await insertGroupChatToTable(
-      data.targetID,
-      msgData
-    );
+    await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:1})
    await pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
   } catch (error) {
     console.error('insertGroupChat insertGroupChatToTable error', error)
   }
-
 }
 
 async function insertChart(data) {

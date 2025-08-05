@@ -9,8 +9,6 @@ import { handleVideoMessage } from './videoMessage'
 import { handleQuoteMessage } from './quoteMessage'
 import { handleGroupAnnouncementMessage } from './groupAnnouncementMessage'
 import {setSession} from './session'
-import {createChatTable} from '../SQLite/chatSQLiteManager'
-import {createGroupChatTable} from '../SQLite/groupChatSQLiteManager'
 import { MESSAGETYPE } from '../constant'
 import { callback } from './temporary'
 import { notifyRenderer } from '../ipcMain/ipcMainEvents'
@@ -40,7 +38,6 @@ async function handleFirendMessage(unreadList, isHistory) {
   for (let i = 0; i < unreadList.length; i++) {
     const element = unreadList[i]
     // 创建好友消息表
-    await createChatTable(element.friendUserId)
     // 排序
     element.chartList.sort((a, b) => a.msgTime - b.msgTime)
     // 过滤撤回消息
@@ -97,7 +94,6 @@ async function handleGroupMessage(unreadList, isHistory) {
     for (let i = 0; i < unreadList.length; i++) {
       const element = unreadList[i]
       // 创建群组消息表
-      await createGroupChatTable(element.groupId)
       element.chartList.sort((a, b) => a.msgTime - b.msgTime);
       // 过滤撤回消息
       let revokeMsg = [],revokeMsgIds=[];
@@ -163,11 +159,7 @@ async function handleChatMessage(chatObj) {
       }
       chatObj.friendUserId = chatObj.finallSendUserId //为了兼容未读消息的格式做的妥协
       // 创建好友消息表
-      await createChatTable(chatObj.clientTableId)
-    } else if (chatObj.chartType === 1) {
-      // 创建群组消息表
-      await createGroupChatTable(chatObj.groupId)
-    }
+    } 
 
     await identifyMessageType(chatObj)
 
@@ -197,8 +189,6 @@ async function telMessage(chatObj) {
     } else {
       chatObj.clientTableId = Number(chatObj.clientTableId)
     }
-    // 创建好友消息表
-    await createChatTable(chatObj.clientTableId)
     await identifyMessageType(chatObj)
     if (chatObj.messageType != MESSAGETYPE.NEWFRIEND) {
       chatObj.friendUserId = chatObj.userBody.userId;
@@ -401,8 +391,6 @@ async function getAllUnreadMessages(message){
           return !revokeMsg.some(item2 => item2.messageBody.withdrawMessageId === item.messageBody.clientMessageId)
         });
 
-        await createGroupChatTable(group.groupId);
-        
         const promises = group.chartList.map(item => {
           item.chartType = 1
           item.messageType = Number(item.messageType)
@@ -474,8 +462,6 @@ async function getAllUnreadMessages(message){
           return !revokeMsg.some(item2 => item2.messageBody.withdrawMessageId === item.messageBody.clientMessageId)
         });
 
-        await createChatTable(friend.friendUserId);
-        
         const promises = friend.chartList.map(item => {
           item.chartType = 0
           item.messageType = Number(item.messageType)

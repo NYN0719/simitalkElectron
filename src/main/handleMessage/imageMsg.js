@@ -84,69 +84,6 @@ async function handleImageMessage(msgItem, isHistory) {
     );
   }
   callback(msgItem);
-  // if (msgItem.chartType === 0) {
-  //   const msgData = Object.assign(await genMsgData(msgItem),{
-  //     msgContent: JSON.stringify({
-  //       picOriginalURL: msgItem.messageBody.imageUrl,
-  //       picWidth: msgItem.messageBody.imageWide,
-  //       picHeight: msgItem.messageBody.imageHeight,
-  //       picSuffix: msgItem.messageBody.imageSuffix,
-  //       thumbURL: msgItem.messageBody.smallImageUrl,
-  //       thumbWidth: msgItem.messageBody.smallImageWide,
-  //       thumbHeight: msgItem.messageBody.smallImageHeight,
-  //       localUrl: localUrl,
-  //     }),
-  //   })
-
-  //   downloadImage(msgItem, isHistory, { ...msgData });
-  //   try {
-  //     await ChatManager.insertChatData(msgData);
-  //     if (!isHistory) {
-  //       pushDataChat({
-  //         thirdID: msgItem.clientTableId,
-  //         thirdType: msgItem.chartType,
-  //         msgData,
-  //       });
-  //     }
-  //   } catch (error) {
-  //     console.error(
-  //       `handleImageMessage insertChatToTable error clientMsgID:${msgData.clientMsgID}`,
-  //       error
-  //     );
-  //   }
-  //   callback(msgItem);
-  // } else if (msgItem.chartType === 1) {
-  //   const msgData = Object.assign(await genMsgData(msgItem),{
-  //     msgContent: JSON.stringify({
-  //       picOriginalURL: msgItem.messageBody.imageUrl,
-  //       picWidth: msgItem.messageBody.imageWide,
-  //       picHeight: msgItem.messageBody.imageHeight,
-  //       picSuffix: msgItem.messageBody.imageSuffix,
-  //       thumbURL: msgItem.messageBody.smallImageUrl,
-  //       thumbWidth: msgItem.messageBody.smallImageWide,
-  //       thumbHeight: msgItem.messageBody.smallImageHeight,
-  //       localUrl: localUrl,
-  //     }),
-  //   })
-  //   downloadImage(msgItem, isHistory, msgData);
-  //   try {
-  //     await ChatManager.insertChatData(msgData);
-  //     //入库成功 渲染页面
-  //     if (!isHistory) {
-  //       pushDataChat({
-  //         thirdID: msgItem.groupId,
-  //         thirdType: msgItem.chartType,
-  //         msgData,
-  //       });
-  //     }
-  //   } catch (error) {
-  //     console.error(
-  //       `handleImageMessage insertGroupChatToTable error clientMsgID:${msgData.clientMsgID}`,
-  //       error
-  //     );
-  //   }
-  //   callback(msgItem);
-  // }
 }
 
 function callback(msgItem) {
