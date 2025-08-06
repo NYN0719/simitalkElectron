@@ -98,8 +98,10 @@ async function sendQuoteMessage(data) {
         socketMsg.groupId = data.targetID;
         // session
         const group = await GroupManager.getGroupById(data.targetID)
-        const groupInfo = { sessionPic: group.groupHeadUrl, sessionName: group.groupName }
-        sessionItemData = { ...sessionItemData, ...groupInfo }
+        if(group){
+            const groupInfo = { sessionPic: group.groupHeadUrl, sessionName: group.groupName }
+            sessionItemData = { ...sessionItemData, ...groupInfo }
+        }
     }
     // 引用消息的类型
     const quoteDataObj = JSON.parse(data.messageBody.quoteData);

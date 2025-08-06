@@ -813,7 +813,18 @@ const repaceColumn2NewColumn = async (tableName,oldColumn,newColumn)=>{
     })
   })
 }
-
+function asyncSql(db,sql,method='run') {
+  return new Promise((resolve, reject) => {
+      db[method](sql,[],function(err, results) {
+          if (err) {
+              console.log('sql error',sql);
+              reject(err);
+          }else{
+              resolve(results);
+          }
+      })
+  })
+}
 async function checkTableIsExist(tableName){
   const db = getDatabaseConnection();
   const sql = `SELECT * FROM sqlite_master WHERE type='table' AND name='${tableName}';`;
