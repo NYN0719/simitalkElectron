@@ -138,12 +138,15 @@ export async function downLoadChunkOracle(data) {
             throw new Error(`downLoadChunkOracle Unexpected status code: ${response.status}`);
         }
     } catch (error) {
-        console.log('downLoadChunkOracle error',error?.message)
         // 如果是取消请求，返回 null
         if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
-            console.log('下载请求被取消')
+            console.log(`下载请求被取消: ${newUrl}`);
             return null;
         }
+        
+        // 记录其他类型的错误
+        console.log(`downLoadChunkOracle error for ${newUrl}:`, error?.message);
+        
         // 其他错误抛出异常，让上层处理重试逻辑
         throw error;
     }

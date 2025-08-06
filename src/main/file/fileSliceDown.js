@@ -180,8 +180,14 @@ export default class FileSliceDownloader extends EventEmitter {
                 this.completedChunks++;
                 this.logProgress();
             } else {
-                console.log('data is null')
-                this.downloadErrorChunks.push(chunkIndex)
+                // 检查是否是因为请求被取消
+                if (signal.aborted) {
+                    console.log(`切片 ${chunkIndex} 下载被取消`);
+                    return; // 如果被取消，直接返回，不添加到错误队列
+                } else {
+                    console.log(`切片 ${chunkIndex} 下载返回空数据，可能是网络问题`);
+                    this.downloadErrorChunks.push(chunkIndex);
+                }
             }
         } catch (error) {
             console.log(`切片 ${chunkIndex} 下载失败:`, error.message)
