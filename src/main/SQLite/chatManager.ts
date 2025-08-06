@@ -172,7 +172,7 @@ class ChatManager {
             ID INTEGER PRIMARY KEY AUTOINCREMENT,
             sessionID INTEGER,
             chatType INTEGER,
-            clientMsgID VARCHAR,
+            clientMsgID VARCHAR UNIQUE,
             serverMsgID VARCHAR,
             senderID INTEGER,
             msgBelong INTEGER,

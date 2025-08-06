@@ -368,13 +368,12 @@ function getAllChatTableNames(type = 'all'){
  */
 async function importAllChatTablesToMsgTable() {
   const tables = await getAllChatTableNames();
-  await ChatManager.clearChatData();
   await new Promise((resolve, reject) => {
     db.serialize(() => {
       db.run('PRAGMA synchronous = OFF');
       db.run('BEGIN TRANSACTION');
       const stmt = db.prepare(
-        `INSERT INTO msgTable (
+        `INSERT OR REPLACE (
           sessionID,chatType, clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgRiskInfo, msgContent, messageTranslateContent, messageTranslateStatus, callIdList,isUnread
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       );

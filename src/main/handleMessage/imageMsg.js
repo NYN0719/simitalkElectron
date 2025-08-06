@@ -37,7 +37,7 @@ async function downloadImage(msgItem, isHistory, msgData) {
         clientMsgID: msgItem.messageBody.clientMessageId,
         msgContent: msgData.msgContent,
       });
-     await ChatManager.updateChatData(msgData.clientMsgID,msgData)
+     await ChatManager.updateChatData(msgData.clientMsgID,{msgContent:msgData.msgContent})
 
     } else if (msgItem.chartType === 1) {
       updateDataChat({
@@ -45,7 +45,7 @@ async function downloadImage(msgItem, isHistory, msgData) {
         clientMsgID: msgItem.messageBody.clientMessageId,
         msgContent: msgData.msgContent,
       });
-      await ChatManager.updateChatData(msgData.clientMsgID,msgData)
+      await ChatManager.updateChatData(msgData.clientMsgID,{msgContent:msgData.msgContent})
     }
   }
 }
@@ -106,31 +106,12 @@ async function downloadBigImage(msgData, session) {
     parseMsgContent.isDownloadBigImage = 1;
   }
   msgData.msgContent = JSON.stringify(parseMsgContent);
-  const copyMsgData = {
-    clientMsgID: msgData.clientMsgID,
-    msgContent: msgData.msgContent,
-  };
   updateDataChat({
     thirdID: session.thirdID,
     clientMsgID: msgData.clientMsgID,
     msgContent: msgData.msgContent,
   });
-  await ChatManager.updateChatData(msgData.clientMsgID,copyMsgData)
-  // if (session.chartType === 0) {
-  //   updateDataChat({
-  //     thirdID: session.thirdID,
-  //     clientMsgID: msgData.clientMsgID,
-  //     msgContent: msgData.msgContent,
-  //   });
-  //   await ChatManager.updateChatData(msgData.clientMsgID,copyMsgData)
-  // } else if (session.chartType === 1) {
-  //   updateDataChat({
-  //     thirdID: session.thirdID,
-  //     clientMsgID: msgData.clientMsgID,
-  //     msgContent: msgData.msgContent,
-  //   });
-  //   await ChatManager.updateChatData(msgData.clientMsgID,copyMsgData)
-  // }
+  await ChatManager.updateChatData(msgData.clientMsgID,{msgContent:msgData.msgContent})
   return res;
 }
 export { handleImageMessage, downloadBigImage };
