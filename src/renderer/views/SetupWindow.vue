@@ -11,22 +11,6 @@
     <div class="main-content">
       <!-- 左侧导航栏 -->
       <div class="sidebar">
-        <div class="user-card">
-          <img :src="userInfoObj.userHeadUrl" class="user-avatar" />
-          <div class="user-info">
-            <div class="user-name">{{ userInfoObj.userNick }}</div>
-            <div class="user-id">
-              CID: {{ userInfoObj.userName }}
-              <el-icon
-                @click="copyOrderNumber(userInfoObj.userName)"
-                class="copy-icon"
-              >
-                <CopyDocument />
-              </el-icon>
-            </div>
-          </div>
-        </div>
-
         <div class="nav-menu">
           <div
             v-for="tab in tabs"
@@ -41,13 +25,6 @@
             <span class="nav-text">{{ getI18nPath(tab.label) }}</span>
           </div>
         </div>
-
-        <div class="sidebar-footer">
-          <el-button class="logout-btn" @click="logout">
-            <el-icon><SwitchButton /></el-icon>
-            {{ getI18nPath("logout") }}
-          </el-button>
-        </div>
       </div>
 
       <!-- 右侧内容区域 -->
@@ -58,7 +35,31 @@
             <h3>{{ getI18nPath("generalSettings") }}</h3>
             <p>{{ getI18nPath("generalSettingsDesc") }}</p>
           </div> -->
-
+          <div class="user-card">
+            <!-- <img :src="userInfoObj.userHeadUrl" class="user-avatar" /> -->
+            <AvatarImage
+              :src="userInfoObj.userHeadUrl"
+              :name="`user-${userInfoObj.id}`"
+              class="user-avatar"
+            />
+            <div class="user-info">
+              <div class="user-name">{{ userInfoObj.userNick }}</div>
+              <div class="user-id">
+                CID: {{ userInfoObj.userName }}
+                <el-icon
+                  @click="copyOrderNumber(userInfoObj.userName)"
+                  class="copy-icon"
+                >
+                  <CopyDocument />
+                </el-icon>
+              </div>
+            </div>
+            <div class="sidebar-footer">
+              <el-button class="logout-btn" @click="logout">
+                {{ getI18nPath("logout") }}
+              </el-button>
+            </div>
+          </div>
           <div class="setting-group">
             <!-- <div class="group-title">{{ getI18nPath("tipsVoice") }}</div> -->
             <div class="setting-item">
@@ -230,6 +231,7 @@ import { useChatStore } from "@/store/pinia";
 import LanguageSelect from "@/components/LanguageSelect.vue";
 import TranslateLanguageSelect from "@/components/TranslateLanguageSelect.vue";
 import useI18nPath from "@/hook/useI18n";
+import { createMessage } from "@/common/plugins/globalMessage";
 import {
   CopyDocument,
   Setting,
@@ -241,7 +243,7 @@ import {
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const chatStore = useChatStore();
 const ipcRenderer = window.electron.ipcRenderer;
-
+import AvatarImage from "@/components/AvatarImage.vue";
 const notificationSound = ref(false);
 const userInfoObj = ref({});
 const isMac = ref(true);
@@ -305,10 +307,7 @@ const handleTranslateLanguageChange = () => {
 
 function copyOrderNumber(val) {
   navigator.clipboard.writeText(val).then(() => {
-    ElMessage({
-      type: "success",
-      message: getI18nPath("copySuccess"),
-    });
+    createMessage(getI18nPath("copySuccess"));
   });
 }
 
@@ -417,73 +416,78 @@ onMounted(async () => {
       }
     }
   }
+  .user-card {
+    padding: 20px;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s;
+    &:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+    .user-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      margin-right: 12px;
+    }
 
+    .user-info {
+      flex: 1;
+      min-width: 0;
+      .user-name {
+        font-size: 16px;
+        font-weight: 500;
+        color: #333;
+        margin-bottom: 8px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .user-id {
+        font-size: 12px;
+        color: #999;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+
+        .copy-icon {
+          font-size: 14px;
+          cursor: pointer;
+          opacity: 0.6;
+          transition: all 0.2s;
+          flex-shrink: 0;
+
+          &:hover {
+            opacity: 1;
+            color: #1890ff;
+          }
+        }
+      }
+    }
+  }
   .main-content {
     flex: 1;
     display: flex;
     overflow: hidden;
 
     .sidebar {
-      width: 240px;
+      width: 140px;
       background: #fff;
       border-right: 1px solid #e6e6e6;
       display: flex;
       flex-direction: column;
       -webkit-app-region: no-drag;
-
-      .user-card {
-        padding: 20px;
-        border-bottom: 1px solid #f0f0f0;
-        display: flex;
-        align-items: center;
-
-        .user-avatar {
-          width: 48px;
-          height: 48px;
-          border-radius: 8px;
-          margin-right: 12px;
-        }
-
-        .user-info {
-          flex: 1;
-          min-width: 0;
-          .user-name {
-            font-size: 16px;
-            font-weight: 500;
-            color: #333;
-            margin-bottom: 8px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-          }
-
-          .user-id {
-            font-size: 12px;
-            color: #999;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-
-            .copy-icon {
-              font-size: 14px;
-              cursor: pointer;
-              opacity: 0.6;
-              transition: all 0.2s;
-              flex-shrink: 0;
-
-              &:hover {
-                opacity: 1;
-                color: #1890ff;
-              }
-            }
-          }
-        }
-      }
-
+      padding: 0 10px;
       .nav-menu {
         flex: 1;
         padding: 8px 0;
@@ -491,28 +495,30 @@ onMounted(async () => {
         .nav-item {
           display: flex;
           align-items: center;
-          padding: 12px 20px;
+          padding: 12px 15px;
           cursor: pointer;
           transition: all 0.2s;
           position: relative;
 
           &:hover {
-            background: #f7f7f7;
+            background: #eaeaea;
+            border-radius: 6px;
           }
 
           &.active {
-            background: #e7f4ff;
-            color: #1890ff;
+            background: #e4e4e4;
+            border-radius: 6px;
+            // color: #1890ff;
 
-            &::before {
-              content: "";
-              position: absolute;
-              left: 0;
-              top: 0;
-              bottom: 0;
-              width: 3px;
-              background: #1890ff;
-            }
+            // &::before {
+            //   content: "";
+            //   position: absolute;
+            //   left: 0;
+            //   top: 0;
+            //   bottom: 0;
+            //   width: 3px;
+            //   background: #1890ff;
+            // }
           }
 
           .nav-icon {
@@ -528,21 +534,20 @@ onMounted(async () => {
           }
         }
       }
-
-      .sidebar-footer {
-        padding: 20px;
-        border-top: 1px solid #f0f0f0;
-        display: flex;
-        align-items: center;
+    }
+    .sidebar-footer {
+      // padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      .logout-btn {
+        width: 100%;
         justify-content: center;
-        .logout-btn {
-          width: 80%;
-          justify-content: center;
-
-          .el-icon {
-            margin-right: 8px;
-          }
-        }
+        font-size: 12px;
+        background: #efefef;
+        border-radius: 4px;
+        border: none;
+        color: #000;
       }
     }
 
@@ -554,7 +559,7 @@ onMounted(async () => {
 
       .tab-content {
         padding: 20px;
-        max-width: 800px;
+        // max-width: 800px;
 
         .content-header {
           margin-bottom: 20px;
@@ -610,7 +615,7 @@ onMounted(async () => {
 
               .setting-label {
                 display: block;
-                font-size: 16px;
+                font-size: 14px;
                 font-weight: 500;
                 color: #333;
                 margin-bottom: 4px;
@@ -618,7 +623,7 @@ onMounted(async () => {
 
               .setting-desc {
                 display: block;
-                font-size: 13px;
+                font-size: 12px;
                 color: #999;
                 line-height: 1.4;
               }
