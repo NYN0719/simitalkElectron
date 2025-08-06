@@ -373,7 +373,7 @@ async function importAllChatTablesToMsgTable() {
       db.run('PRAGMA synchronous = OFF');
       db.run('BEGIN TRANSACTION');
       const stmt = db.prepare(
-        `INSERT OR REPLACE INTO msgTable (
+        `INSERT OR IGNORE INTO msgTable (
           sessionID,chatType, clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgRiskInfo, msgContent, messageTranslateContent, messageTranslateStatus, callIdList,isUnread
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       );
