@@ -66,20 +66,6 @@ export async function setOrUpdateGroupUserAll({ groupInfo, thirdID }){
 }
 
 
-/*
-* 异步更新群用户表中的某个人信息
-*/
-ipcMain.on('upateGroupUser', async (event, args) => {
-    const { userId, groupId } = args
-    try {
-        const userData = await getGroupUserByGroupIdAndUserIdFromTable(userId, groupId)
-        console.log('user', userData);
-    } catch (error) {
-        console.log('upateGroupUser errror')
-    }
-
-})
-
 /**
  * 邀请人进群
  */

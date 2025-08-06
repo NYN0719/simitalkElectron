@@ -1,4 +1,4 @@
-import GroupUserManager from "../SQLite/groupUserManager"
+import GroupUserManager from "../SQLite/groupUserManager.ts"
 import {notifyRenderer,notifySearchWindow} from '../ipcMain/ipcMainEvents'
 import {pinyin,match} from 'pinyin-pro';
 import {initFriendList, initGroupList, matchPinYin} from "./utils";

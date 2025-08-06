@@ -14,7 +14,7 @@ import { getI18nMainPath } from "./utils/i18n";
 import { sendMsg } from "./socket";
 import FriendManager from "./SQLite/friendManager";
 import ChatManager from "./SQLite/chatManager";
-import GroupUserManager from "./SQLite/groupUserManager";
+import GroupUserManager from "./SQLite/groupUserManager.ts";
 // 计算一个文字等于两个字符
 const calculateEffectiveLength = (str) => {
   str = str ? str : "";

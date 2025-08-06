@@ -1,11 +1,9 @@
 import {
-  createTable,
+  
   insertOrReplaceToTable,
   getMultipleDataFromTable,
-  getDataFromTable,
-  getTableColumns
+
 } from './SQLiteUtils'
-import { insertColumnToTable,getDatabaseConnection } from './SQLiteUtils'
 
 export function groupUserTableName() {
   return `groupUserTable`
@@ -30,10 +28,4 @@ export async function insertOrReplaceGroupUserToTable(data) {
 export function getGroupUserByGroupIdAndUserIdFromTable(userId, groupId) {
   const conditionList = [{ key: 'groupId', value: groupId }]
   return getMultipleDataFromTable(groupUserTableName(), 'userId', userId, conditionList)
-
-}
-
-export function getGroupUserByGroupIdFromTable(groupId) {
-  return getDataFromTable(groupUserTableName(), 'groupId', groupId)
-
 }

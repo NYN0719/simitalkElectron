@@ -26,14 +26,6 @@ export const setOrUpdateGroupUserAll = async (data) => {
     ipcRenderer.send('setOrUpdateGroupUserAll', data)
 }
 
-/*
- *   异步更新群用户表中的某个人信息
-*/
-
-export const upateGroupUser = async (sendData) => {
-    ipcRenderer.send('upateGroupUser', sendData)
-}
-
 
 ipcRenderer.on('getGroupUserAll', async (event, args) => {
     const data = await getGroupInfoAll(args)

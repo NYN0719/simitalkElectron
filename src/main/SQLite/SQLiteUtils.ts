@@ -5,7 +5,7 @@ import { resolve } from "path";
 import { createSessionTable } from "./sessionSQLiteManager.js";
 import FriendManager from "./friendManager";
 import GroupManager from "./groupManager";
-import GroupUserManager from "./groupUserManager";
+import GroupUserManager from "./groupUserManager.ts";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
 import { userStore } from '../ipcMain/ipcMainUserStore.js'
 

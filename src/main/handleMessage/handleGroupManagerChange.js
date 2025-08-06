@@ -3,7 +3,7 @@ import {setOrUpdateGroupUserAll} from "../ipcMain/ipcMainGroupUser";
 import {notifyRenderer} from "../ipcMain/ipcMainEvents";
 import {useAsyncData} from "../http";
 import GroupManager from "../SQLite/groupManager";
-import GroupUserManager from "../SQLite/groupUserManager";
+import GroupUserManager from "../SQLite/groupUserManager.ts";
 const reqCache = new Set();
 
 export default async function handleGroupManagerChange(message,force) {
