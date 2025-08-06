@@ -8,7 +8,7 @@ export async function getDataFromTable({ id }) {
         const msgContentParse = JSON.parse(msgContent)
         data = { ...data, ...msgContentParse }
     } catch (error) {
-
+       console.log('parse msgContent error',error)
     }
     return data
 }

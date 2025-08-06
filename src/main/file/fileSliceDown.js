@@ -379,8 +379,8 @@ async function updateForwardFilePercent(fileData,percentage){
     let { thirdID, thirdType, clientMsgID, originClientMsgID } = fileData;
      // 根据originClientMsgID，找到外层的数据，然后更新
      const originMsgs = await getDataFromTable({...fileData,id:originClientMsgID})
-     if(originMsgs.length > 0){
-        const originMsg = originMsgs[0]
+     if(originMsgs){
+        const originMsg = originMsgs
         const originMsgContent = JSON.parse(originMsg.msgContent)
         originMsgContent.forEach(e=>{
             e.originClientMsgID = originClientMsgID
@@ -405,8 +405,8 @@ async function updateForwardFileState(fileData,fileState,finalFilePath = ''){
     let { thirdID, thirdType, clientMsgID, originClientMsgID } = fileData;
      // 根据originClientMsgID，找到外层的数据，然后更新
     const originMsgs = await getDataFromTable({...fileData,id:originClientMsgID})
-    if(originMsgs.length > 0){
-       const originMsg = originMsgs[0]
+    if(originMsgs.length){
+       const originMsg = originMsgs
        const originMsgContent = JSON.parse(originMsg.msgContent)
         originMsgContent.forEach(e=>{
             e.originClientMsgID = originClientMsgID
