@@ -37,6 +37,7 @@ function initDB(event, userId) {
         await ChatManager.createTable();
         await FriendManager.createTable();
         await GroupManager.createTable();
+        // await ChatManager.rebuildMsgTableWithUnique();
         const tansformTableStatus = userStore.getState("tansformTableStatus") || 0;
         if(tansformTableStatus == 0){
           console.time('表迁移时间')

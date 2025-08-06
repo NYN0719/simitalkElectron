@@ -34,7 +34,6 @@ class FriendManager {
     }
 
     async createTable() {
-        await this.deleteTable();
         const sql = `CREATE TABLE IF NOT EXISTS ${this.tableName}(
             ID INTEGER PRIMARY KEY AUTOINCREMENT,
             userId INTEGER UNIQUE,

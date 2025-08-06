@@ -42,7 +42,6 @@ class GroupManager {
     }
 
     async createTable() {
-        await this.deleteTable();
         const sql = `CREATE TABLE IF NOT EXISTS ${this.tableName}(
             id INTEGER UNIQUE,
             groupCode TEXT,
