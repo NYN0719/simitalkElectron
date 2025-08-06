@@ -10,8 +10,6 @@ import { ipcMain } from 'electron'
 import {
     insertOrReplaceGroupUserToTable,
     getGroupUserByGroupIdAndUserIdFromTable,
-    getGroupUserByGroupIdFromTable,
-    checkAndAddColumns2Type
 } from '../SQLite/groupUserManager'
 import { myWindow } from '../index'
 import {sendMsg} from "../socket/index"
@@ -46,7 +44,6 @@ ipcMain.on('setOrUpdateGroupUserAll', async (event, { groupInfo, thirdID }) => {
 })
 
 const handleGroupUserAllData = async ({ groupInfo, thirdID }) => {
-    await checkAndAddColumns2Type([{key:'userName',type:'TEXT'},{key:'isDeputyGroupMaster',type:'INTEGER'},{key:'isGroupMaster',type:'INTEGER'},{key:'orderIndex',type:'INTEGER'}]);
     const saveData = groupInfo.userList.map((ele,index) => {
         const data = {
             groupId: thirdID,
@@ -67,15 +64,6 @@ export async function setOrUpdateGroupUserAll({ groupInfo, thirdID }){
     const saveData = await handleGroupUserAllData({ groupInfo, thirdID });
     groupUserManager.batchInsertOrUpdateUsers(saveData);
 }
-
-
-/**
- * 获取群里所有用户信息
- *
- */
-ipcMain.handle('getGroupUserByGroupId', async (event, args) => {
-    return await getGroupUserByGroupIdFromTable(args)
-})
 
 
 /*

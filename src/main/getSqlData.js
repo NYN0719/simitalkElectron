@@ -1,5 +1,4 @@
 import { getSessionByThirIdFromTable } from "./SQLite/sessionSQLiteManager";
-import {getGroupUserByGroupIdFromTable} from "./SQLite/groupUserManager";
 import { getState } from "./ele-store";
 import { setOrUpdateGroupUserAll } from "./ipcMain/ipcMainGroupUser";
 import { notifyRenderer } from "./ipcMain/ipcMainEvents";
@@ -15,6 +14,7 @@ import { getI18nMainPath } from "./utils/i18n";
 import { sendMsg } from "./socket";
 import FriendManager from "./SQLite/friendManager";
 import ChatManager from "./SQLite/chatManager";
+import GroupUserManager from "./SQLite/groupUserManager";
 // 计算一个文字等于两个字符
 const calculateEffectiveLength = (str) => {
   str = str ? str : "";
@@ -326,7 +326,7 @@ export const getGroupChat = async (
       userId: userInfo.id
     })
   }
-  getGroupUserByGroupIdFromTable(groupID).then(async (groupUserList)=>{
+  GroupUserManager.getGroupAllUsersByGroupId(groupID).then(async (groupUserList)=>{
     if (groupUserList.length == 0) {
       const res = await useAsyncData("groupGroupInfo", {
         userId: userInfo.id,

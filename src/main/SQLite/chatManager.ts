@@ -1,4 +1,4 @@
-import { getDatabaseConnection } from "./SQLiteUtils";
+import { checkAndAddColumnsIfNeeded, getDatabaseConnection } from "./SQLiteUtils";
 // 原本私聊字段
 /**
   *   createChatTable     创建聊天表,每一位好友都有一个聊天表
@@ -156,6 +156,24 @@ interface ChatDataStruct{
 class ChatManager {
     private tableName: String = "msgTable";
     private static instance: ChatManager;
+    // 表的字段
+    fieldsMap = {
+        ID: "INTEGER",
+        sessionID: "INTEGER",
+        chatType: "INTEGER",
+        clientMsgID: "VARCHAR UNIQUE",
+        serverMsgID: "VARCHAR",
+        senderID: "INTEGER",
+        msgBelong: "INTEGER",
+        msgType: "INTEGER",
+        msgState: "INTEGER",
+        msgTime: "INTEGER",
+        msgContent: "VARCHAR",
+        messageTranslateContent: "VARCHAR",
+        messageTranslateStatus: "INTEGER",
+        callIdList: "VARCHAR",
+        isUnread: "INTEGER"
+    }
     constructor() {
         
     }
@@ -218,43 +236,13 @@ class ChatManager {
                         });
                     };
                     next();
+                    checkAndAddColumnsIfNeeded(this.tableName,this.fieldsMap);
                 }
             });
         });
     }
 
-    async checkAndAddColumnsIfNeeded(columns: string[]) {
-        const db = getDatabaseConnection();
-        // 查询表结构，获取已有字段
-        const getColumnsSql = `PRAGMA table_info(${this.tableName})`;
-        const existingColumns: string[] = await new Promise((resolve, reject) => {
-            db.all(getColumnsSql, (err, rows) => {
-                if (err) {
-                    console.error('checkAndAddColumnsIfNeeded PRAGMA error:', err);
-                    reject(err);
-                } else {
-                    resolve(rows.map((row: any) => row.name));
-                }
-            });
-        });
-
-        for (const column of columns) {
-            if (existingColumns.includes(column)) {
-                continue; // 已存在则跳过
-            }
-            const sql = `ALTER TABLE ${this.tableName} ADD COLUMN ${column} BOOLEAN DEFAULT FALSE`;
-            await new Promise<void>((resolve, reject) => {
-                db.run(sql, (err) => {
-                    if (err) {
-                        console.error(`checkAndAddColumnsIfNeeded error:`, err);
-                        reject(err);
-                    } else {
-                        resolve();
-                    }
-                });
-            });
-        }
-    }
+   
     
     async insertChatData(item:ChatDataStruct): Promise<void> {
         return new Promise<void>((resolve, reject) => {

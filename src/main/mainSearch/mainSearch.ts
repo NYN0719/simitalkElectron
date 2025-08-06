@@ -1,4 +1,4 @@
-import {getGroupUserByGroupIdFromTable} from "../SQLite/groupUserManager"
+import {getGroupUserByGroupIdFromTable} from "../SQLite/groupUserManager.js"
 import {notifyRenderer,notifySearchWindow} from '../ipcMain/ipcMainEvents'
 import {pinyin,match} from 'pinyin-pro';
 import {initFriendList, initGroupList, matchPinYin} from "./utils";

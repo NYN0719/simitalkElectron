@@ -214,7 +214,7 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf,fromSer
       }
     } catch (error) {
       console.log("error", error);
-      msgData.qutamsg = getI18nMainPath('ipcMainChat.noParseMsg');
+      msgData.qutamsg = getI18nMainPath('ipcMain.ipcMainChat.noParseMsg');
     }
   } else if (msgType === 9) {
     msgData.qutamsg = getI18nMainPath('ipcMain.ipcMainChat.disappearMsg'); // 直接赋值

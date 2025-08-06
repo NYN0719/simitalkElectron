@@ -11,51 +11,7 @@ export function groupUserTableName() {
   return `groupUserTable`
 }
 
-/**
- * 异步创建群用户表
- * 该函数用于异步创建一个群用户信息的数据库表，如果表已存在，则不执行创建操作。
- * 表的结构包括用户ID、用户头像URL、用户标记名称、用户昵称、用户群组昵称、用户群组头像以及是否为好友的标志。
- * 
- * @returns {Promise<void>} 不返回任何内容
- */
-export async function createGroupUserTable() {
-  const sql = `CREATE TABLE IF NOT EXISTS ${groupUserTableName()}(
-    ID INTEGER PRIMARY KEY,
-    groupId INTEGER,
-    userId INTEGER,
-    userHeadUrl TEXT,
-    userMarkName TEXT,
-    userNick TEXT,
-    userGroupNick TEXT,
-    userGroupHead TEXT,
-    isFriend INTEGER,
-    UNIQUE(groupId,userId)
-  )`
-  await createTable(sql)
-  // try {
-  //   await createTable(sql)
-  //   try {
-  //     await insertColumnGroupUserToTable('userName', 'TEXT')
-  //   } catch (error) {
 
-  //   }
-  //   try {
-  //     await insertColumnGroupUserToTable('isDeputyGroupMaster', 'INTEGER')
-  //   } catch (error) {
-
-  //   }
-
-  //   try {
-  //     await insertColumnGroupUserToTable('isGroupMaster', 'INTEGER')
-  //   } catch (error) {
-
-  //   }
-
-  // } catch (error) {
-  //   console.log('createGroupUserTable error', error)
-  // }
-
-}
 
 /**
  * 异步将群组用户数据插入或替换到表中
@@ -80,33 +36,4 @@ export function getGroupUserByGroupIdAndUserIdFromTable(userId, groupId) {
 export function getGroupUserByGroupIdFromTable(groupId) {
   return getDataFromTable(groupUserTableName(), 'groupId', groupId)
 
-}
-
-
-/**
- * 插入一列到群用户表中
- */
-export function insertColumnGroupUserToTable(key, type) {
-  return insertColumnToTable(groupUserTableName(), key, type);
-}
-
-export async function checkAndAddColumns(checkCols=[]){
-  const columns = await getTableColumns(groupUserTableName());
-    for(let col of checkCols){
-      if(!columns.includes(col)){
-        await insertColumnGroupUserToTable(col,"TEXT");
-      }
-    }
-}
-/**
- * 
- * @param {*} checkCols {key:string,type:string}
- */
-export async function checkAndAddColumns2Type(checkCols=[]){
-  const columns = await getTableColumns(groupUserTableName());
-    for(let col of checkCols){
-      if(!columns.includes(col.key)){
-        await insertColumnGroupUserToTable(col.key,col.type);
-      }
-    }
 }

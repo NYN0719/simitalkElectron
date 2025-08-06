@@ -3,15 +3,15 @@ import sqlite from "sqlite3";
 import { store } from "../ele-store.js";
 import { resolve } from "path";
 import { createSessionTable } from "./sessionSQLiteManager.js";
-import { createGroupUserTable } from "./groupUserManager.js";
-import FriendManager from "./friendManager.ts";
-import GroupManager from "./groupManager.ts";
+import FriendManager from "./friendManager";
+import GroupManager from "./groupManager";
+import GroupUserManager from "./groupUserManager";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
-import { userStore } from '../ipcMain/ipcMainUserStore'
+import { userStore } from '../ipcMain/ipcMainUserStore.js'
 
 const sqlite3 = sqlite.verbose();
-import ChatManager from "./chatManager.ts";
-let db = undefined;
+import ChatManager from "./chatManager.js";
+let db: sqlite.Database | undefined = undefined;
 /**
  * [initDB 创建数据库]
  * @param  {type} userID 用户id，每一个用户独立对应一个数据库
@@ -33,7 +33,7 @@ function initDB(event, userId) {
         console.time('Database initialization'); 
         // 创建必要表
         await createSessionTable();
-        await createGroupUserTable();
+        await GroupUserManager.createTable();
         await ChatManager.createTable();
         await FriendManager.createTable();
         await GroupManager.createTable();
@@ -55,7 +55,7 @@ function initDB(event, userId) {
         console.timeEnd('Database initialization'); 
         // 发送初始化完成事件
         event.sender.send('initDB-complete', { success: true });
-      } catch (error) {
+      } catch (error:any) {
         console.error('Database initialization error:', error);
         event.sender.send('initDB-complete', { success: false, error: error.message });
       }
@@ -86,7 +86,7 @@ function closeDB() {
       db = undefined;
     }
   })
-  } catch (error) {
+  } catch (error:any) {
     console.error("Error in closeDB:", error.message);
     db = undefined;
   }
@@ -96,9 +96,9 @@ function closeDB() {
  * [createTable 创建表]
  * @param  {string} sql sql语句
  */
-function createTable(sql) {
-  return new Promise((resolve, reject) => {
-    db.run(sql, (err) => {
+function createTable(sql:string) {
+  return new Promise<void>((resolve, reject) => {
+    db?.run(sql, (err) => {
       if (err) {
         reject(err);
       } else {
@@ -114,12 +114,12 @@ function createTable(sql) {
  * @param {Object} data 要插入的数据对象，键值对形式表示。
  * @param {function} callback 回调方法。
  */
-async function insertDataToTable(tableName, data) {
-  return new Promise((resolve, reject) => {
+async function insertDataToTable(tableName:string, data:any) {
+  return new Promise<void>((resolve, reject) => {
     const keys = Object.keys(data);
     const values = Object.values(data);
     const sql = `INSERT INTO ${tableName} (${keys.join(",")}) VALUES (${values.map((v) => "?").join(",")})`;
-    db.run(sql, values, function (err) {
+    db?.run(sql, values, function (err) {
       if (err) {
         reject(err)
       } else {
@@ -137,8 +137,8 @@ async function insertDataToTable(tableName, data) {
  * @returns {void} 不返回任何内容
  */
 function deleteDataFromTable(tableName, key, value) {
-  return new Promise((resolve, reject) => {
-    db.run(
+  return new Promise<void>((resolve, reject) => {
+    db?.run(
       `DELETE FROM ${tableName} WHERE ${key} = ?`,
       [value],
       function (err) {
@@ -160,7 +160,7 @@ function deleteDataFromTable(tableName, key, value) {
  * @param {any} value 更新数据时使用的查询值
  */
 async function updateDataToTable(tableName, data, key, value) {
-  return new Promise((resolve, reject) => {
+  return new Promise<void>((resolve, reject) => {
     // 获取数据对象中的所有键
     const keys = Object.keys(data);
     // 获取数据对象中的所有值
@@ -168,7 +168,7 @@ async function updateDataToTable(tableName, data, key, value) {
     // 构造SQL语句，使用占位符以防止SQL注入
     const sql = `UPDATE ${tableName} SET ${keys.map((k) => `${k} = ?`).join(",")} WHERE ${key} = ?`;
     // 执行SQL语句
-    db.run(sql, [...values, value], function (err) {
+    db?.run(sql, [...values, value], function (err) {
       if (err) {
         // 如果有错误，打印错误信息
         console.error('updateDataToTable', err.message);
@@ -182,8 +182,8 @@ async function updateDataToTable(tableName, data, key, value) {
 }
 
 async function insertColumnToTable(tableName, columnName, columnType) {
-  return new Promise((resolve, reject) => {
-    db.run(`ALTER TABLE ${tableName} ADD COLUMN ${columnName} ${columnType}`, function (err) {
+  return new Promise<void>((resolve, reject) => {
+    db?.run(`ALTER TABLE ${tableName} ADD COLUMN ${columnName} ${columnType}`, function (err) {
       if (err) {
         reject(err);
       } else {
@@ -203,7 +203,7 @@ async function insertColumnToTable(tableName, columnName, columnType) {
  */
 async function getDataFromTable(tableName, key, value) {
   return new Promise((resolve, reject) => {
-    db.all(`SELECT * FROM ${tableName} WHERE ${key} = ?`, [value], (err, rows) => {
+    db?.all(`SELECT * FROM ${tableName} WHERE ${key} = ?`, [value], (err, rows) => {
       if (err) {
         reject(err);
         return;
@@ -216,7 +216,7 @@ async function getDataFromTable(tableName, key, value) {
 
 async function getDataFromTableRow(tableName, key, value) {
   return new Promise((resolve, reject) => {
-    db.get(`SELECT * FROM ${tableName} WHERE ${key} = ?`, value, (err, result) => {
+    db?.get(`SELECT * FROM ${tableName} WHERE ${key} = ?`, value, (err, result) => {
       if (err) {
         console.log(err);
         resolve([])
@@ -251,7 +251,7 @@ async function getMultipleDataFromTable(
       sql += ` AND ${key} = ?`;
       values.push(value);
     }
-    db.all(sql, values, (err, rows) => {
+    db?.all(sql, values, (err, rows) => {
       if (err) {
         // 查询出错时，拒绝Promise
         reject(err);
@@ -271,7 +271,7 @@ async function getMultipleDataFromTable(
  */
 function selectTable(tableName, column, sort) {
   return new Promise((resolve, reject) => {
-    db.all(
+    db?.all(
       `SELECT * FROM ${tableName} ORDER BY ${column} ${sort}`,
       function (err, row) {
         if (err) {
@@ -290,8 +290,8 @@ function selectTable(tableName, column, sort) {
 }
 
 async function deleteTable(tableName) {
-  return new Promise((resolve, reject) => {
-    db.run(`DROP TABLE IF EXISTS ${tableName}`, function (err) {
+  return new Promise<void>((resolve, reject) => {
+    db?.run(`DROP TABLE IF EXISTS ${tableName}`, function (err) {
       if (err) {
         console.error(err.message);
         reject(err);
@@ -312,11 +312,11 @@ async function deleteTable(tableName) {
  * @returns {Promise} 返回一个Promise对象，成功时resolve一个包含操作类型和消息的对象，失败时reject一个错误对象。
  */
 async function insertOrReplaceToTable(tableName, data) {
-  return new Promise((resolve, reject) => {
+  return new Promise<void>((resolve, reject) => {
     const keys = Object.keys(data);
     const values = Object.values(data);
     const sql = `INSERT OR REPLACE INTO ${tableName} (${keys.join(",")}) VALUES (${values.map((v) => "?").join(",")})`;
-    db.run(sql, values, function (err) {
+    db?.run(sql, values, function (err) {
       if (err) {
         reject(err);
       } else {
@@ -329,16 +329,16 @@ async function insertOrReplaceToTable(tableName, data) {
 export function getTableColumns(tableName){
   return new Promise((resolve,reject)=>{
     const sql = `PRAGMA table_info(${tableName});`;
-    db.all(sql, (err, rows) => {
+    db?.all(sql, (err, rows) => {
       if (err) reject(err);
-      resolve(rows.map(row => row.name));
+      resolve(rows.map((row:any) => row.name));
     });
   })
 }
 
 
 // 获取所有表名 type = 'all' 获取所有表名 type = 'group' 获取所有群聊表名 type = 'friend' 获取所有好友表名
-function getAllChatTableNames(type = 'all'){
+function getAllChatTableNames(type = 'all'):Promise<string[]>{
   let sql = `SELECT name FROM sqlite_master 
        WHERE type='table' AND 
        (name LIKE 'friend_msg_%' OR name LIKE 'groupChatTable_%')`
@@ -352,12 +352,12 @@ function getAllChatTableNames(type = 'all'){
        WHERE type='table' AND 
        (name LIKE 'friend_msg_%')`
   }
-  return new Promise((resolve, reject) => {
-    db.all(
+  return new Promise<string[]>((resolve, reject) => {
+    db?.all(
       sql,
       (err, rows) => {
         if (err) reject(err);
-        else resolve(rows.map(row => row.name));
+        else resolve(rows.map((row:any) => row.name));
       }
     );
   })
@@ -369,11 +369,11 @@ function getAllChatTableNames(type = 'all'){
  */
 async function importAllChatTablesToMsgTable() {
   const tables = await getAllChatTableNames();
-  await new Promise((resolve, reject) => {
-    db.serialize(() => {
-      db.run('PRAGMA synchronous = OFF');
-      db.run('BEGIN TRANSACTION');
-      const stmt = db.prepare(
+  await new Promise<void>((resolve, reject) => {
+    db?.serialize(() => {
+      db?.run('PRAGMA synchronous = OFF');
+      db?.run('BEGIN TRANSACTION');
+      const stmt = db?.prepare(
         `INSERT OR IGNORE INTO msgTable (
           sessionID,chatType, clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgRiskInfo, msgContent, messageTranslateContent, messageTranslateStatus, callIdList,isUnread
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -383,15 +383,15 @@ async function importAllChatTablesToMsgTable() {
         for (const table of tables) {
           let sessionID = table.split('_').pop();
           let chatType = table.includes('groupChat') ? 1 : 0;
-          const rows = await new Promise(res => {
-            db.all(`SELECT * FROM ${table}`, (err, rows) => {
+          const rows = await new Promise<any[]>((res) => {
+            db?.all(`SELECT * FROM ${table}`, (err, rows) => {
               if (err) res([]);
               else res(rows);
             });
           });
 
           for (const row of rows) {
-            stmt.run([
+            stmt?.run([
               sessionID,
               chatType,
               row.clientMsgID  || 'clientMsgID_'+new Date().getTime(),
@@ -406,13 +406,13 @@ async function importAllChatTablesToMsgTable() {
               row.messageTranslateContent || null,
               row.messageTranslateStatus || null,
               row.callIdList || row.callIDList || null,
-              row?.isUnread || 0
+              0
             ]);
           }
         }
-        stmt.finalize();
+        stmt?.finalize();
         try {
-          db.run('COMMIT', resolve);
+          db?.run('COMMIT', resolve);
         } catch (error) {
           console.log(333,error)
         }
@@ -421,7 +421,37 @@ async function importAllChatTablesToMsgTable() {
     });
   });
 }
-export {
+
+async function checkAndAddColumnsIfNeeded(tableName:string,columnsMap: Record<string, string>) {
+  // 查询表结构，获取已有字段
+  const getColumnsSql = `PRAGMA table_info(${tableName})`;
+  const existingColumns: string[] = await new Promise((resolve, reject) => {
+      db?.all(getColumnsSql, (err, rows) => {
+          if (err) {
+              console.error('checkAndAddColumnsIfNeeded PRAGMA error:', err);
+              reject(err);
+          } else {
+              resolve(rows.map((row: any) => row.name));
+          }
+      });
+  });
+  for (const column in columnsMap) {
+      if (existingColumns.includes(column)) {
+          continue; // 已存在则跳过
+      }
+      const sql = `ALTER TABLE ${tableName} ADD COLUMN ${column} ${columnsMap[column]}`;
+      await new Promise<void>((resolve, reject) => {
+          db?.run(sql, (err) => {
+              if (err) {
+                  console.error(`checkAndAddColumnsIfNeeded error:`, err);
+                  reject(err);
+              } else {
+                  resolve();
+              }
+          });
+      });
+  }
+}export {
   initDB,
   closeDB,
   createTable,
@@ -436,4 +466,5 @@ export {
   insertOrReplaceToTable,
   getDataFromTableRow,
   getAllChatTableNames,
+  checkAndAddColumnsIfNeeded
 };

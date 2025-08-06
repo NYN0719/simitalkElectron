@@ -12,7 +12,6 @@ import {
   sendMessage,
   updateSessionobj,
 } from "@/common/utils/ipcRendererEvents";
-import { getGroupUserByGroupId } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";
 import { uploadFile, uploadImge, shengWangGetToken } from "@/api";
@@ -939,12 +938,6 @@ const fetchUserInfo = async (session) => {
   groupUserList.value = [];
   try {
     userInfo.value = await getUserInfo(); // 获取用户信息
-    // const localData = await getGroupUserByGroupId(session.thirdID);
-    // && props.groupDetail.groupCurrenPersonNum == localData.length
-    // if (localData.length == props.groupDetail.groupCurrenPersonNum) {
-    //   userListloading.value = false;
-    //   return (groupUserList.value = localData);
-    // } else {
     useAsyncData("getGroupInfo", {
       userId: userInfo.value.id,
       groupId: session.thirdID,

@@ -1,9 +1,9 @@
 import {getState,store} from "../ele-store";
-import {getGroupUserByGroupIdFromTable} from "../SQLite/groupUserManager";
 import {setOrUpdateGroupUserAll} from "../ipcMain/ipcMainGroupUser";
 import {notifyRenderer} from "../ipcMain/ipcMainEvents";
 import {useAsyncData} from "../http";
 import GroupManager from "../SQLite/groupManager";
+import GroupUserManager from "../SQLite/groupUserManager";
 const reqCache = new Set();
 
 export default async function handleGroupManagerChange(message,force) {
@@ -12,7 +12,7 @@ export default async function handleGroupManagerChange(message,force) {
     if(!group){
         return;
     }
-    getGroupUserByGroupIdFromTable(message.groupId).then(async (groupUserList) => {
+    GroupUserManager.getGroupAllUsersByGroupId(message.groupId).then(async (groupUserList) => {
         if(reqCache.has(message.groupId)){
             return;
         }
