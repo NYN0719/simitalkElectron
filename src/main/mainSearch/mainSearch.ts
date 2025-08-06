@@ -1,4 +1,4 @@
-import {getGroupUserByGroupIdFromTable} from "../SQLite/groupUserManager"
+import GroupUserManager from "../SQLite/groupUserManager.ts"
 import {notifyRenderer,notifySearchWindow} from '../ipcMain/ipcMainEvents'
 import {pinyin,match} from 'pinyin-pro';
 import {initFriendList, initGroupList, matchPinYin} from "./utils";
@@ -97,7 +97,7 @@ async function searchGroup(searchText) {
 async function searchGroupUsers(searchText: string, groupIds: number[]) {
     const results: GroupSearchResult[] = [];
     for (let id of groupIds) {
-        const users = await getGroupUserByGroupIdFromTable(id);
+        const users = await GroupUserManager.getGroupAllUsersByGroupId(id);
         if (users.length == 0) continue;
         for (let user of users) {
 
@@ -163,9 +163,9 @@ export async function searchChatHistory(searchText: string,windowSource='') {
         let tableIsExist = await checkTableIsExist(`friend_msg_${friend.userId}`);
         if(!tableIsExist) continue;
         if(friend.markName.indexOf(searchText) > -1 || friend.userNick.indexOf(searchText) > -1) {
-            sql = `SELECT * FROM friend_msg_${friend.userId} WHERE senderID = ${friend.userId} OR LOWER(msgContent) LIKE '%${searchText.toLowerCase()}%';`
+            sql = `SELECT * FROM msgTable WHERE chatType = 0 AND senderID = ${friend.userId} OR LOWER(msgContent) LIKE '%${searchText.toLowerCase()}%';`
         }else{
-            sql = `SELECT * FROM friend_msg_${friend.userId} WHERE LOWER(msgContent) LIKE '%${searchText.toLowerCase()}%';`
+            sql = `SELECT * FROM msgTable WHERE chatType = 0 AND LOWER(msgContent) LIKE '%${searchText.toLowerCase()}%';`
         }
         let sqlResult = await asyncSql(db, sql,'all');
         sqlResult = sqlResult.filter(item=>filterMsgType(item,searchText));
@@ -236,9 +236,9 @@ export async function searchChatDetails(data:SearchDetailsParams) {
         const friendList: any[] = await initFriendList();
         const friend = friendList.find(f=> f.userId === data.id);
         if(friend.markName.indexOf(data.searchText) > -1 || friend.userNick.indexOf(data.searchText) > -1) {
-            sql = `SELECT * FROM friend_msg_${data.id} WHERE senderID = ${data.id} OR LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%' ORDER BY msgTime DESC;`
+            sql = `SELECT * FROM msgTable WHERE chatType = 0 AND senderID = ${data.id} OR LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%' ORDER BY msgTime DESC;`
         }else{
-            sql = `SELECT * FROM friend_msg_${data.id} WHERE LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%' ORDER BY msgTime DESC;`
+            sql = `SELECT * FROM msgTable WHERE chatType = 0 AND LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%' ORDER BY msgTime DESC;`
         }
         
     }
@@ -307,7 +307,7 @@ function asyncSql(db,sql,method='run'):any {
 }
 
 async function getGroupUserList(groupId,userId){
-    let groupUserList = await getGroupUserByGroupIdFromTable(groupId);
+    let groupUserList = await GroupUserManager.getGroupAllUsersByGroupId(groupId);
     if(!groupUserList || groupUserList.length == 0){
         const res = await useAsyncData("groupGroupInfo", {
             userId: userId,
@@ -324,12 +324,12 @@ async function getGroupUserList(groupId,userId){
 
 function getGroupSearchSql(groupId,friendIds,searchText){
     return `
-        SELECT DISTINCT gu.*, gc.*
-        FROM groupChatTable_${groupId} gc
+        SELECT DISTINCT gu.*, msg.*
+        FROM msgTable msg
         INNER JOIN groupUserTable gu 
-        ON gc.senderId = gu.userId
-        WHERE gu.groupId = ${groupId} AND (LOWER(gc.msgContent) LIKE '%${searchText.toLowerCase()}%' OR LOWER(gu.userNick) like '%${searchText.toLowerCase()}%' OR gu.userId IN (${friendIds.join(',')}))
-        ORDER BY msgTime DESC
+        ON msg.senderId = gu.userId
+        WHERE gu.groupId = ${groupId} AND (LOWER(msg.msgContent) LIKE '%${searchText.toLowerCase()}%' OR LOWER(gu.userNick) like '%${searchText.toLowerCase()}%' OR gu.userId IN (${friendIds.join(',')}))
+        ORDER BY msg.msgTime DESC
     `;
 }
 
