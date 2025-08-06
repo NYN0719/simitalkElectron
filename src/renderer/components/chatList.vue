@@ -21,6 +21,7 @@
         <SensitiveWordsCheck :msg="itemData" />
       </template>
     </VirtList>
+    <div class="unread-reminder">未读消息</div>
   </div>
 </template>
 
@@ -168,6 +169,22 @@ const scrollToMessage = (clientMsgID) => {
 onMounted(() => {
   eventBus.on("scrollToBottom", scrollToBottom);
   eventBus.on("scrollToMessage", scrollToMessage);
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        console.log('元素进入视口');
+      } else {
+        console.log('元素离开视口');
+      }
+    });
+  }, {
+    threshold: 0 // 0表示只要有像素进入视口就触发
+  });
+
+  const target = document.querySelectorAll('.chat-item-box');
+  // observer.observe(target);
+
   // 初始化时滚动到底部
   nextTick(() => {
     scrollToBottom(true);
@@ -222,5 +239,20 @@ watch(()=>chatStore.isGetChatListFinish,(val)=>{
   overflow: hidden;
   box-sizing: border-box;
   position: relative;
+}
+
+.unread-reminder {
+  position: absolute;
+  top: 16px;
+  right: 24px;
+  background: rgba(22, 119, 255, 0.18);
+  color: #1677ff;
+  padding: 6px 16px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(22,119,255,0.12);
+  border: 2px solid #1677ff;
 }
 </style>

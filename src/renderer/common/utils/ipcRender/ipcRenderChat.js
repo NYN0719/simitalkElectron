@@ -31,6 +31,10 @@ export function getGroupChat(data) {
     return ipcRenderer.invoke("getGroupChat", data)
 }
 
+export function getUnReadInfo(data){
+    return ipcRenderer.invoke("getUnReadInfo",data);
+}
+
 export function getSingleChatById(data) {
     return ipcRenderer.invoke("getSingleChatById", data);
 }

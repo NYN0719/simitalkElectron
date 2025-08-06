@@ -582,6 +582,51 @@ class ChatManager {
             });
         });
     }
+
+    async getLatestUnreadMsg(sessionID: number, chatType: number){
+        const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND chatType = ? AND isUnread = 1 ORDER BY msgTime DESC LIMIT 1`;
+        const db = getDatabaseConnection()
+        return new Promise<ChatDataStruct | null>((resolve, reject) => {
+            db.get(sql, [sessionID, chatType], (err, row: ChatDataStruct) => {
+                if (err) {
+                    console.error("getLatestUnreadMsg error:", err);
+                    reject(err);
+                } else {
+                    resolve(row || null);
+                }
+            });
+        });
+    }
+
+    async getUnreadCount(sessionID: number, chatType: number): Promise<number> {
+        const sql = `SELECT COUNT(*) as count FROM ${this.tableName} WHERE sessionID = ? AND chatType = ? AND isUnread = 1`;
+        const db = getDatabaseConnection()
+        return new Promise<number>((resolve, reject) => {
+            db.get(sql, [sessionID, chatType], (err, row) => {
+                if (err) {
+                    console.error("getUnreadCount error:", err);
+                    reject(err);
+                } else {
+                    resolve(row.count || 0);
+                }
+            });
+        });
+    }
+
+    async getUnreadCallList(sessionID: number, chatType: number, userId: number): Promise<ChatDataStruct[]> {
+        const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND chatType = ? AND callIdList LIKE ? ORDER BY msgTime DESC`;
+        const db = getDatabaseConnection()
+        return new Promise<ChatDataStruct[]>((resolve, reject) => {
+            db.all(sql, [sessionID, chatType, `%${userId}%`], (err, rows: ChatDataStruct[]) => {
+                if (err) {
+                    console.error("getUnreadCallList error:", err);
+                    reject(err);
+                } else {
+                    resolve(rows || []);
+                }
+            });
+        });
+    }
     // 更新数据表中所有数据指定字段值
     async updateChatDataAllColumnValueBySessionID(sessionID: number,columnName: string,columnValue: string){
         const sql = `UPDATE ${this.tableName} SET ${columnName} = ? WHERE sessionID = ?`;

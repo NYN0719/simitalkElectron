@@ -71,6 +71,28 @@ ipcMain.handle("getChat", getChat);
  */
 ipcMain.handle("getGroupChat", getGroupChat);
 
+ipcMain.handle("getUnReadInfo", async (event, data) => {
+  const res = {
+    latestUnreadMsg: "",
+    unreadCount: 0,
+    includeCallList: [],
+  }
+  const queries = [
+    ChatManager.getLatestUnreadMsg(data.thirdID, data.thirdType),
+    ChatManager.getUnreadCount(data.thirdID, data.thirdType),
+    ChatManager.getUnreadCallList(data.thirdID, data.thirdType),
+  ];
+  const results = await Promise.all(queries).catch((error) => {
+    console.error("Error fetching unread count:", error);
+  });
+  const [latestUnreadMsg, unreadCount, includeCallList] = results;
+  res.latestUnreadMsg = latestUnreadMsg?.clientMsgID || "";
+  res.unreadCount = unreadCount;
+  res.includeCallList = includeCallList.map(item=> item.clientMsgID);
+  return res;
+
+})
+
 ipcMain.handle("getSingleChatById", async (event, data) => {
   console.log("getSingleChatById", data);
   const msg = await ChatManager.getChatDataByClientMsgID(data.msgId);

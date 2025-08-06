@@ -5,6 +5,7 @@ import {
   getChat,
   getGroupChat,
   getHistoryChat,
+  getUnReadInfo
 } from "@/common/utils/ipcRender/ipcRenderChat";
 import eventBus from "@/common/utils/eventBus";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
@@ -142,6 +143,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
       } else if (thirdType === 1) {
         list = await getGroupChat(params);
       }
+      const unreadInfo = await getUnReadInfo({...params,thirdType});;
+      console.log('unreadInfo', unreadInfo);
 
       if (list && list.length) {
         if (data.isFirst) {
