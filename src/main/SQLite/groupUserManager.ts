@@ -145,6 +145,9 @@ class GroupUserManager {
     }
     // 删除群成员，然后插入新群成员batchInsertOrUpdateUsers
     async replaceGroupUsers(groupId:number,users:any[]): Promise<void> {
+        if(!users.length){
+            return 
+        }
         return new Promise((resolve, reject) => {
             const sql = `DELETE FROM ${this.tableName} WHERE groupId = ?`;
             const params = [groupId];
