@@ -16,7 +16,6 @@ import { insertVideoToChatOrGroup } from "../sendMessage/sendVideoMsg";
 import { insertImageChat } from "../sendMessage/sendImageMsg";
 import { getGroupChat } from "../getSqlData";
 import { notifyRenderer } from "./ipcMainEvents";
-import { getGroupUserByGroupIdAndUserIdFromTable } from "../SQLite/groupUserManager";
 import GroupUserManager from "../SQLite/groupUserManager.ts";
 import { getDataFromTable } from "../utils/index";
 import { getState, store } from "../ele-store";
@@ -24,7 +23,6 @@ import { notifyRendererSession } from "../handleMessage/session";
 import { getHistoryMessageList } from "../socket/index";
 import { myWindow } from "../index";
 import { useAsyncData } from "../http/index";
-import { insertOrReplaceGroupUserToTable } from "../SQLite/groupUserManager";
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import { getI18nMainPath } from "../utils/i18n";
 import ChatManager from "../SQLite/chatManager.ts";
@@ -266,10 +264,7 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
         msgData.userName = "";
       }
     } else if (thirdType === 1) {
-      const data = await getGroupUserByGroupIdAndUserIdFromTable(
-        msgData.senderID,
-        thirdID
-      );
+      const data = await GroupUserManager.getUserByGroupIdAndUserIds(thirdID,[msgData.senderID]);
       if (data && data.length > 0) {
         const { userHeadUrl, userNick, userGroupNick, userMarkName, userName, isDeputyGroupMaster, isGroupMaster } =
           data[0];
@@ -306,16 +301,6 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
             //首先插入到数据库
             msgData.avatar = info.userHeadUrl;
             msgData.userName = info.userName;
-
-            insertOrReplaceGroupUserToTable({
-              groupId: thirdID,
-              userId: msgData.senderID,
-              userHeadUrl: info.userHeadUrl,
-              userNick: info.userNick,
-              // userName: info.userName,
-            });
-            msgData.avatar = info.userHeadUrl;
-            // msgData.userName = info.userName
             msgData.userNick = info.userNick;
             msgData.nickName = info.userNick;
           } else {

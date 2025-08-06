@@ -10,15 +10,6 @@
 const { ipcRenderer } = window.electron;
 import { getGroupInfoAll } from "@/common/utils/groupUserManage";
 
-
-/*
- *   异步设置或更新群用户表中的某个人信息
-*/
-export const setOrUpdateGroupUser = async (sendData) => {
-    ipcRenderer.send('setOrUpdateGroupUser', sendData)
-}
-
-
 /*
  *   异步设置或更新群用户表中的所有个人信息
 */

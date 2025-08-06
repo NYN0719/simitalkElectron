@@ -8,6 +8,7 @@ import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
 import ChatManager from "../SQLite/chatManager";
+
 async function sendTextMsg(data) {
   const userInfo = store.get(`state.userInfo`);
   if (data.chartType === 0) {
@@ -190,7 +191,7 @@ async function insertPersonChart(data) {
   // 插入好友消息
   try {
     await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:0})
-   await pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
+    await pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
   } catch (error) {
     console.error('insertPersonChart insertChatToTable error', error)
   }
@@ -214,8 +215,9 @@ async function insertGroupChat(data) {
   };
   const msgRiskInfo = SensitiveWordsManager.checkMsg(msgData,'group')
   msgData.msgRiskInfo = msgRiskInfo
+  
   try {
-    await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:1})
+   await ChatManager.insertChatData({...msgData,sessionID:data.targetID,chatType:1})
    await pushDataChat({ msgData, thirdID: data.targetID, isSelf: true })
   } catch (error) {
     console.error('insertGroupChat insertGroupChatToTable error', error)

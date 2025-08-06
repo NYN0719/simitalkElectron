@@ -213,6 +213,7 @@ class GroupManager {
     // 删除群，然后插入新群
     async replaceGroups(groups:any[]): Promise<void> {
         if(!groups.length) return;
+        await this.clearTableData()
         await this.batchInsertOrUpdateGroups(groups);
     }
     async getAllGroups(): Promise<any[]> {

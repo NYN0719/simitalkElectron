@@ -6,7 +6,6 @@ class FriendManager {
     tableName = "friendTable";
      
     fieldsMap = {
-        ID: "INTEGER",
         userId: "INTEGER",
         userSex: "INTEGER",
         redWalletMin: "INTEGER",
@@ -107,6 +106,7 @@ class FriendManager {
     // 批量插入或更新好友
     async batchInsertOrUpdateFriends(users:any[]): Promise<void> {
         if (!users.length) return;
+        await this.clearTableData()
         const fields = Object.keys(this.fieldsMap);
         const db = getDatabaseConnection()
         return new Promise<void>((resolve, reject) => {
