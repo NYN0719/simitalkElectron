@@ -426,7 +426,11 @@ async function insertOrReplaceToTable(tableName, data) {
   });
 }
 
-function getLastItemFromTable(tableName) {
+async function getLastItemFromTable(tableName) {
+  const isExist = await checkTableIsExist(tableName)
+  if(!isExist){
+    return null
+  }
   return new Promise((resolve, reject) => {
     db.get(`SELECT * FROM ${tableName} WHERE msgTime IS NOT NULL ORDER BY msgTime DESC LIMIT 1`, (err, row) => {
       if (err) {
@@ -808,6 +812,13 @@ const repaceColumn2NewColumn = async (tableName,oldColumn,newColumn)=>{
       resolve();
     })
   })
+}
+
+async function checkTableIsExist(tableName){
+  const db = getDatabaseConnection();
+  const sql = `SELECT * FROM sqlite_master WHERE type='table' AND name='${tableName}';`;
+  const result = await asyncSql(db, sql,'all');
+  return result.length > 0;
 }
 export {
   initDB,
