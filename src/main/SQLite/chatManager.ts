@@ -166,7 +166,6 @@ class ChatManager {
         return ChatManager.instance;
     }
     async createTable() {
-        // await this.deleteTable()
         // 创建表
         const createTableSql = `CREATE TABLE IF NOT EXISTS ${this.tableName}(
             ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -190,7 +189,7 @@ class ChatManager {
         const indexSqls = [
             `CREATE INDEX IF NOT EXISTS idx_session_id ON ${this.tableName}(sessionID)`,
             `CREATE INDEX IF NOT EXISTS idx_chat_type ON ${this.tableName}(chatType)`,
-            `CREATE INDEX IF NOT EXISTS idx_client_msg ON ${this.tableName}(clientMsgID)`,
+            `CREATE UNIQUE INDEX IF NOT EXISTS idx_client_msg ON ${this.tableName}(clientMsgID)`,
             `CREATE INDEX IF NOT EXISTS idx_sender ON ${this.tableName}(senderID)`,
             `CREATE INDEX IF NOT EXISTS idx_msg_belong ON ${this.tableName}(msgBelong)`,
             `CREATE INDEX IF NOT EXISTS idx_msg_time ON ${this.tableName}(msgTime)`,
@@ -714,7 +713,51 @@ class ChatManager {
             });
         })
     }
-
+    // 重建msgTable表，并添加唯一索引,删除重复数据, 仅开发用，之前未加唯一索引，生产删除即可（也可以增加修改字段）
+    async rebuildMsgTableWithUnique() {
+        const db = getDatabaseConnection()
+        // 1. 清理重复
+        await new Promise<void>((resolve, reject) => {
+          db.run(`
+            DELETE FROM msgTable
+            WHERE rowid NOT IN (
+              SELECT MIN(rowid)
+              FROM msgTable
+              GROUP BY clientMsgID
+            );
+          `, (err) => {
+            if (err) {
+                console.error("rebuildMsgTableWithUnique error:", err);
+                reject(err);
+            } else {
+                resolve();
+            }
+          });
+        });
+      
+        // 2. 重命名
+        await new Promise<void>((resolve, reject) => {
+          db.run(`ALTER TABLE msgTable RENAME TO msgTable_old;`, err => err ? reject(err) : resolve());
+        });
+      
+        // 3. 创建新表
+        await this.createTable()
+      
+        // 4. 导入数据
+        await new Promise<void>((resolve, reject) => {
+          db.run(`
+            INSERT INTO msgTable
+            (sessionID, chatType, clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgRiskInfo, msgContent, messageTranslateContent, messageTranslateStatus, callIdList, isUnread)
+            SELECT sessionID, chatType, clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgRiskInfo, msgContent, messageTranslateContent, messageTranslateStatus, callIdList, isUnread
+            FROM msgTable_old;
+          `, err => err ? reject(err) : resolve());
+        });
+      
+        // 5. 删除旧表
+        await new Promise<void>((resolve, reject) => {
+          db.run(`DROP TABLE msgTable_old;`, err => err ? reject(err) : resolve());
+        });
+      }
 }
 
 export default ChatManager.getInstance();

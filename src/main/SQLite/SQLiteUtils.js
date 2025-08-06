@@ -37,6 +37,7 @@ function initDB(event, userId) {
         await ChatManager.createTable();
         await FriendManager.createTable();
         await GroupManager.createTable();
+        // await ChatManager.rebuildMsgTableWithUnique();
         const tansformTableStatus = userStore.getState("tansformTableStatus") || 0;
         if(tansformTableStatus == 0){
           console.time('表迁移时间')
@@ -373,7 +374,7 @@ async function importAllChatTablesToMsgTable() {
       db.run('PRAGMA synchronous = OFF');
       db.run('BEGIN TRANSACTION');
       const stmt = db.prepare(
-        `INSERT OR REPLACE INTO msgTable (
+        `INSERT OR IGNORE INTO msgTable (
           sessionID,chatType, clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgRiskInfo, msgContent, messageTranslateContent, messageTranslateStatus, callIdList,isUnread
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       );

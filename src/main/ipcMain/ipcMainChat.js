@@ -218,13 +218,13 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf,fromSer
         thirdType,
         id: quoteDataClientMsgId,
       });
-      if (quoteData && quoteData.length > 0) {
-        const { msgType, msgContent } = quoteData[0];
+      if (quoteData) {
+        const { msgType, msgContent } = quoteData;
         if (msgType === 9) {
-          msgData.qutamsg = getI18nMainPath('ipcMainChat.disappearMsg'); // 如果引用的消息是 msgType 9
+          msgData.qutamsg = getI18nMainPath('ipcMain.ipcMainChat.disappearMsg'); // 如果引用的消息是 msgType 9
         } else {
           msgData.qutamsg = msgContent; // 否则赋值找到的消息内容
-          let data = quoteData[0];
+          let data = quoteData;
           try {
             let msgContentParse = JSON.parse(data.msgContent);
             data = { ...data, ...msgContentParse };
@@ -232,14 +232,14 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf,fromSer
           msgData.quotedMsgInfo = data;
         }
       } else {
-        msgData.qutamsg = getI18nMainPath('ipcMainChat.disappearMsg'); // 否则赋予提示信息
+        msgData.qutamsg = getI18nMainPath('ipcMain.ipcMainChat.disappearMsg'); // 否则赋予提示信息
       }
     } catch (error) {
       console.log("error", error);
       msgData.qutamsg = getI18nMainPath('ipcMainChat.noParseMsg');
     }
   } else if (msgType === 9) {
-    msgData.qutamsg = getI18nMainPath('ipcMainChat.disappearMsg'); // 直接赋值
+    msgData.qutamsg = getI18nMainPath('ipcMain.ipcMainChat.disappearMsg'); // 直接赋值
   }
   await mergeAvatarAndName({ thirdID, thirdType, msgData });
   notifyRenderer("pushDataChat", { thirdID, msgData, isSelf,fromServer });

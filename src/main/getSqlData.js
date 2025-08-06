@@ -62,8 +62,8 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
         thirdType,
         id: quoteDataClientMsgId,
       });
-      if (quoteData && quoteData.length > 0) {
-        const { msgType, msgContent } = quoteData[0];
+      if (quoteData) {
+        const { msgType, msgContent } = quoteData;
         if (msgType === MESSAGETYPE.REVOKE || msgType === MESSAGETYPE.REVOKE_MANAGER) {
           item.revoked = true;
           item.qutamsg = msgType === MESSAGETYPE.REVOKE?getI18nMainPath('getSqlData.disappearMsg'):getI18nMainPath('getSqlData.managerRevoke')
@@ -83,7 +83,7 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
           item.revoked = false;
           item.qutamsg = msgContent; // 否则赋值找到的消息内容
           item.qutamsg = item.qutamsg.replace(/\*\\n/g, "\n");
-          let data = quoteData[0];
+          let data = quoteData;
           try {
             let msgContentParse = JSON.parse(data.msgContent);
             data = { ...data, ...msgContentParse };
