@@ -50,12 +50,12 @@ function initDB(event, userId) {
           console.time("表迁移时间");
 
           try {
+            console.log('开始迁移旧数据')
             // 使用智能迁移助手
             const { performSmartMigration } = await import("./tableMigration");
             const result:any = await performSmartMigration();
-            
             console.log(result.message);
-            
+            console.log('✅迁移旧数据完成')
             if (!result.success && result.errors.length > 0) {
               console.warn("迁移错误详情:", result.errors.slice(0, 3));
             }
@@ -432,7 +432,7 @@ async function deleteBatchTables(tables: string[]): Promise<number> {
 
     // 并发删除表
     tables.forEach((tableName) => {
-      db?.run(`DROP TABLE IF EXISTS ${tableName}`, (err) => {
+      db?.run(`DROP TABLE IF EXISTS ${tableName}`, (err:Error) => {
         handleCompletion(tableName, err);
       });
     });
@@ -477,9 +477,11 @@ async function checkAndAddColumnsIfNeeded(
  * 使用COUNT查询和批量删除，避免锁定问题
  */
 async function deleteEmptyTablesOptimized() {
+  console.log('开始删除旧的表')
   const tables = await getAllChatTableNames();
   if (!tables.length) {
     console.log("没有找到聊天表");
+    console.log('结束删除旧的表')
     return { deleted: 0, errors: 0 };
   }
 

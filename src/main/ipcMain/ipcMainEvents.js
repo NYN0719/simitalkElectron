@@ -68,6 +68,9 @@ function updateFriendList() {
 }
 
 async function createFriendTables(event, friendList) {
+  if(!friendList){
+    return
+  }
   const friendFlatList = friendList.flatMap(group => {
     if (!group || !Array.isArray(group.data) || group.data.length === 0) {
       return []; // 处理空或无效的group.data
@@ -80,6 +83,9 @@ async function createFriendTables(event, friendList) {
 }
 
 async function createGroupTables(event, groupList) {
+  if(!groupList){
+    return
+  }
   const groupFlatList = groupList.flatMap(group => {
     if (!group || !Array.isArray(group.data) || group.data.length === 0) {
       return []; // 处理空或无效的group.data

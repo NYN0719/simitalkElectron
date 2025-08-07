@@ -16,7 +16,7 @@ const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 import { useAsyncData } from "@/api";
 import useTranslate from "@/hook/useTranslate";
-import init from "@/common/utils/init";
+
 // 监听网络状态变化 
 ipcRenderer.on('network-status-changed', (event, isOnline) => {
   // 存储到pinia
@@ -58,8 +58,8 @@ const initTranslateLanguage = async () => {
 onMounted(() => {
   initTranslateLanguage()
   if (process.env.NODE_ENV === 'development') {
-    init();
-  }
+    ipcRenderer.send("get-session-list");
+  }   
 })
 </script>
 <!-- 修改 -->

@@ -37,11 +37,11 @@ async function init(id) {
     // 跳转到主页 
     console.log('提前进入主页')
     router.push({ name: 'home', replace: true })
+
     // 3.并行获取历史聊天记录和好友/群组列表
     Promise.all([
       getInitHistoryChat(),
       getFriendListAndGroupList(),
-     
     ])
 
     // 4.并行处理好友请求和会话列表
@@ -81,8 +81,8 @@ const getFriendListAndGroupList = async () => {
 
     // 并行处理数据存储
     await Promise.all([
-      ipcRenderer.invoke('syncCreateFriendTables', userFiendListObj?.content.data),
-      ipcRenderer.invoke('syncCreateGroupTables', groupGroupListObj?.content.data),
+      ipcRenderer.invoke('syncCreateFriendTables', userFiendListObj?.content?.data),
+      ipcRenderer.invoke('syncCreateGroupTables', groupGroupListObj?.content?.data),
     ])
 
     return { userFiendListObj, groupGroupListObj }

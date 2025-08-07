@@ -54,7 +54,7 @@ class TableMigrationManager {
       );
 
       // 4. 只有迁移完全成功才删除原表
-      let deletionResult = { deleted: 0, errors: [] };
+      let deletionResult:any = { deleted: 0, errors: [] };
       if (
         migrationResult.success &&
         migrationResult.successfulTables.length > 0

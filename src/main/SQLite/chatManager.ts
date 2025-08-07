@@ -154,7 +154,7 @@ interface ChatDataStruct{
 }
 
 class ChatManager {
-    private tableName: String = "msgTable";
+    private tableName: string = "msgTable";
     private static instance: ChatManager;
     // 表的字段
     fieldsMap = {
@@ -215,7 +215,7 @@ class ChatManager {
         ];
         const db = getDatabaseConnection();
         return new Promise<void>((resolve, reject) => {
-            db.run(createTableSql, (err) => {
+            db?.run(createTableSql, (err) => {
                 if (err) {
                     reject(err);
                 } else {
@@ -226,7 +226,7 @@ class ChatManager {
                             resolve();
                             return;
                         }
-                        db.run(indexSqls[idx], (err2) => {
+                        db?.run(indexSqls[idx], (err2) => {
                             if (err2) {
                                 reject(err2);
                             } else {
@@ -266,7 +266,7 @@ class ChatManager {
                 item?.isUnread || 0
             ];
             const db = getDatabaseConnection()
-            db.run(sql, params, function(err) {
+            db?.run(sql, params, function(err) {
                 if (err) {
                     console.error("insertChatData error:", err);
                     reject(err);
@@ -290,7 +290,7 @@ class ChatManager {
         const sql = `UPDATE ${this.tableName} SET ${setClause} WHERE clientMsgID = ?`;
         const db = getDatabaseConnection()
         return new Promise<void>((resolve, reject) => {
-            db.run(sql, params, function(err) {
+            db?.run(sql, params, function(err) {
                 if (err) {
                     console.error("updateChatData error:", err);
                     reject(err);
@@ -305,7 +305,7 @@ class ChatManager {
         const sql = `DELETE FROM ${this.tableName} WHERE clientMsgID = ?`;
         const db = getDatabaseConnection()
         return new Promise<void>((resolve, reject) => {
-            db.run(sql, [clientMsgID], function(err) {
+            db?.run(sql, [clientMsgID], function(err) {
                 if (err) {
                     console.error("deleteChatData error:", err);
                     reject(err);
@@ -321,7 +321,7 @@ class ChatManager {
         
         const db = getDatabaseConnection()
         return new Promise<ChatDataStruct | null>((resolve, reject) => {
-            db.get(sql, [clientMsgID], (err, row: ChatDataStruct) => {
+            db?.get(sql, [clientMsgID], (err, row: ChatDataStruct) => {
                 if (err) {
                     console.error("getChatDataByClientMsgID error:", err);
                     reject(err);
@@ -367,7 +367,7 @@ class ChatManager {
             ORDER BY msgTime DESC
             LIMIT ${pageSize}`
           }
-          db.all(sql, (err, rows) => {
+          db?.all(sql, (err, rows) => {
             if (err) {
               console.log('ChatManager getChatTableLatest error', err);
               resolve([]);
@@ -412,7 +412,7 @@ class ChatManager {
             groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ${sessionID} 
             WHERE msg.sessionID = ${sessionID} AND msg.chatType = ${chatType} AND msg.msgTime > ${msgTime} ORDER BY msgTime ASC LIMIT ${pageSize} `;
         }
-        db.all(sql, (err, rows) => {
+        db?.all(sql, (err, rows) => {
             if (err) {
             console.log('ChatManager getChatInfoTableAfter error', err);
             resolve([]);
@@ -460,7 +460,7 @@ class ChatManager {
             LIMIT ${pageSize} `;
         }
         
-        db.all(sql, (err, rows) => {
+        db?.all(sql, (err, rows) => {
             if (err) {
             console.log('ChatManager getChatInfoTable error', err);
             resolve([]);
@@ -475,7 +475,7 @@ class ChatManager {
         const db = getDatabaseConnection()
         return new Promise((resolve, reject) => {
         // 首先获取指定ID消息的时间戳
-        db.get(`SELECT * FROM ${this.tableName} WHERE clientMsgID = ? AND sessionID = ?`, [clientMsgID,sessionID], (err, targetMsg) => {
+        db?.get(`SELECT * FROM ${this.tableName} WHERE clientMsgID = ? AND sessionID = ?`, [clientMsgID,sessionID], (err, targetMsg:ChatDataStruct) => {
             if (err || !targetMsg) {
             resolve([]);
             return;
@@ -556,7 +556,7 @@ class ChatManager {
                 ORDER BY msgTime ASC
                 `;
             }
-            db.all(sql, (err, rows) => {
+            db?.all(sql, (err, rows) => {
                 if (err) {
                     console.error('获取上下文消息失败:', err);
                     resolve([]);
@@ -572,7 +572,7 @@ class ChatManager {
         const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? ORDER BY msgTime DESC LIMIT 1`;
         const db = getDatabaseConnection()
         return new Promise<ChatDataStruct | null>((resolve, reject) => {
-            db.get(sql, [sessionID], (err, row: ChatDataStruct) => {
+            db?.get(sql, [sessionID], (err, row: ChatDataStruct) => {
                 if (err) {
                     console.error("getLastItemChatData error:", err);
                     reject(err);
@@ -587,7 +587,7 @@ class ChatManager {
         const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND chatType = ? AND isUnread = 1 ORDER BY msgTime DESC LIMIT 1`;
         const db = getDatabaseConnection()
         return new Promise<ChatDataStruct | null>((resolve, reject) => {
-            db.get(sql, [sessionID, chatType], (err, row: ChatDataStruct) => {
+            db?.get(sql, [sessionID, chatType], (err, row: ChatDataStruct) => {
                 if (err) {
                     console.error("getLatestUnreadMsg error:", err);
                     reject(err);
@@ -602,7 +602,7 @@ class ChatManager {
         const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND chatType = ? AND isUnread = 1 ORDER BY msgTime ASC LIMIT 1`;
         const db = getDatabaseConnection()
         return new Promise<ChatDataStruct | null>((resolve, reject) => {
-            db.get(sql, [sessionID, chatType], (err, row: ChatDataStruct) => {
+            db?.get(sql, [sessionID, chatType], (err, row: ChatDataStruct) => {
                 if (err) {
                     console.error("getEarliestUnreadMsg error:", err);
                     reject(err);
@@ -617,7 +617,7 @@ class ChatManager {
         const sql = `SELECT COUNT(*) as count FROM ${this.tableName} WHERE sessionID = ? AND chatType = ? AND isUnread = 1`;
         const db = getDatabaseConnection()
         return new Promise<number>((resolve, reject) => {
-            db.get(sql, [sessionID, chatType], (err, row) => {
+            db?.get(sql, [sessionID, chatType], (err, row:any) => {
                 if (err) {
                     console.error("getUnreadCount error:", err);
                     reject(err);
@@ -632,7 +632,7 @@ class ChatManager {
         const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND chatType = ? AND callIdList LIKE ? ORDER BY msgTime DESC`;
         const db = getDatabaseConnection()
         return new Promise<ChatDataStruct[]>((resolve, reject) => {
-            db.all(sql, [sessionID, chatType, `%${userId}%`], (err, rows: ChatDataStruct[]) => {
+            db?.all(sql, [sessionID, chatType, `%${userId}%`], (err, rows: ChatDataStruct[]) => {
                 if (err) {
                     console.error("getUnreadCallList error:", err);
                     reject(err);
@@ -647,7 +647,7 @@ class ChatManager {
         const sql = `UPDATE ${this.tableName} SET isUnread = ? WHERE sessionID = ? AND chatType = ?`;
         const db = getDatabaseConnection()
         return new Promise<void>((resolve, reject) => {
-            db.run(sql, [isUnread, sessionID, chatType], (err) => {
+            db?.run(sql, [isUnread, sessionID, chatType], (err) => {
                 if (err) {
                     console.error("setSessionMsgUnreadStatus error:", err);
                     reject(err);
@@ -662,7 +662,7 @@ class ChatManager {
         const sql = `UPDATE ${this.tableName} SET ${columnName} = ? WHERE sessionID = ?`;
         const db = getDatabaseConnection()
         return new Promise<void>((resolve, reject) => {
-            db.run(sql, [columnValue,sessionID], (err) => {
+            db?.run(sql, [columnValue,sessionID], (err) => {
                 if (err) {
                     console.error("updateChatDataAllColumnValue error:", err);
                     reject(err);
@@ -677,7 +677,7 @@ class ChatManager {
         const sql = `UPDATE ${this.tableName} SET ${columnName} = ?`;
         const db = getDatabaseConnection()
         return new Promise<void>((resolve, reject) => {
-            db.run(sql, [columnValue], (err) => {
+            db?.run(sql, [columnValue], (err) => {
                 if (err) {
                     console.error("updateChatDataAllColumnValue error:", err);
                     reject(err);
@@ -691,7 +691,7 @@ class ChatManager {
         const sql = `DELETE FROM ${this.tableName}`;
         const db = getDatabaseConnection()
         return new Promise<void>((resolve, reject) => {
-            db.run(sql, (err) => {
+            db?.run(sql, (err) => {
                 if (err) {
                     console.error("clearChatData error:", err); 
                     reject(err);
@@ -706,7 +706,7 @@ class ChatManager {
         const sql = `DELETE FROM ${this.tableName} WHERE sessionID = ?`;
         const db = getDatabaseConnection()
         return new Promise<void>((resolve, reject) => {
-            db.run(sql, [sessionID], (err) => {
+            db?.run(sql, [sessionID], (err) => {
                 if (err) {
                     console.error("deleteSessionChatData error:", err);
                     reject(err);
@@ -721,7 +721,7 @@ class ChatManager {
         return new Promise<void>((resolve, reject) => {
             const sql = `DROP TABLE IF EXISTS ${this.tableName}`;
             const db = getDatabaseConnection()
-            db.run(sql, (err) => {
+            db?.run(sql, (err) => {
                 if (err) {
                     console.error("deleteTable error:", err);
                     reject(err);
@@ -736,7 +736,7 @@ class ChatManager {
         const db = getDatabaseConnection()
         // 1. 清理重复
         await new Promise<void>((resolve, reject) => {
-          db.run(`
+          db?.run(`
             DELETE FROM msgTable
             WHERE rowid NOT IN (
               SELECT MIN(rowid)
@@ -755,7 +755,7 @@ class ChatManager {
       
         // 2. 重命名
         await new Promise<void>((resolve, reject) => {
-          db.run(`ALTER TABLE msgTable RENAME TO msgTable_old;`, err => err ? reject(err) : resolve());
+          db?.run(`ALTER TABLE msgTable RENAME TO msgTable_old;`, err => err ? reject(err) : resolve());
         });
       
         // 3. 创建新表
@@ -763,7 +763,7 @@ class ChatManager {
       
         // 4. 导入数据
         await new Promise<void>((resolve, reject) => {
-          db.run(`
+          db?.run(`
             INSERT INTO msgTable
             (sessionID, chatType, clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgRiskInfo, msgContent, messageTranslateContent, messageTranslateStatus, callIdList, isUnread)
             SELECT sessionID, chatType, clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgRiskInfo, msgContent, messageTranslateContent, messageTranslateStatus, callIdList, isUnread
@@ -773,7 +773,7 @@ class ChatManager {
       
         // 5. 删除旧表
         await new Promise<void>((resolve, reject) => {
-          db.run(`DROP TABLE msgTable_old;`, err => err ? reject(err) : resolve());
+          db?.run(`DROP TABLE msgTable_old;`, err => err ? reject(err) : resolve());
         });
       }
 }
