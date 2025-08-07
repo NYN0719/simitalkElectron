@@ -61,6 +61,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const checkSessionStatusId = ref(null); // 需要检查会话状态的id
   const hasRevokePermission = ref(false) //当前会话的角色 0普通,1管理员,2群主
   const isGetChatListFinish = ref(true) // 获取聊天列表是否完成
+  const unreadInfo = ref({}); // 未读消息信息
 
   // 合并消息查看
   const hebingMsgData = ref({
@@ -117,6 +118,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   }
 
   async function getChaList(data) {
+    console.log("getChaList", data);
     isGetChatListFinish.value = false
     const { thirdID, thirdType } = nowSession.value;
     if (data.thirdID === thirdID) {
@@ -143,8 +145,8 @@ export const useChatStore = defineStore("SimiTalk", () => {
       } else if (thirdType === 1) {
         list = await getGroupChat(params);
       }
-      const unreadInfo = await getUnReadInfo({...params,thirdType});;
-      console.log('unreadInfo', unreadInfo);
+      const unreadInfo = await getUnReadInfo({...params,thirdType});
+      updateUnreadInfo(unreadInfo);
 
       if (list && list.length) {
         if (data.isFirst) {
@@ -715,6 +717,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const setHasRevokePermission = (value)=>{
     hasRevokePermission.value = !!value;
   }
+  const updateUnreadInfo = (data) => {
+    unreadInfo.value = { ...unreadInfo.value, ...data };
+  };
 
   return {
     // State
@@ -800,5 +805,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     clearTableMsgTranslateStatus,
     setAvatarImgV,
     getAvatarImgV,
+    unreadInfo,
+    updateUnreadInfo,
   };
 });

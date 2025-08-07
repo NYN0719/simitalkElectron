@@ -21,7 +21,14 @@
         <SensitiveWordsCheck :msg="itemData" />
       </template>
     </VirtList>
-    <div class="unread-reminder">未读消息</div>
+    <div v-if="chatStore.unreadInfo.unreadCount > 0" class="unread-reminder" @click="locateUnreadMsg">
+      <img src="@/assets/doubleArrow.svg" />
+      {{unreadInfo.unreadCount>99?'99+':unreadInfo.unreadCount}}条未读消息
+    </div>
+    <div v-if="unreadInfo.unreadNewMsgCount > 0" class="newMsg-reminder" @click="locateNewMsg">
+      <img src="@/assets/doubleArrow.svg" />
+      {{unreadInfo.unreadNewMsgCount>99?'99+':unreadInfo.unreadNewMsgCount}}条新消息
+    </div>
   </div>
 </template>
 
@@ -44,9 +51,10 @@ const scroller = ref(null);
 const chatStore = useChatStore();
 const chatListObj = computed(() => chatStore.chatList);
 const nowSession = computed(() => chatStore.nowSession);
+const unreadInfo = computed(() => chatStore.unreadInfo);
+const observer = ref(null);
 
 const loading = ref(false);
-
 
 // 优化获取上一条消息时间的逻辑
 const getLastItemTime = (index) => {
@@ -170,21 +178,6 @@ onMounted(() => {
   eventBus.on("scrollToBottom", scrollToBottom);
   eventBus.on("scrollToMessage", scrollToMessage);
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        console.log('元素进入视口');
-      } else {
-        console.log('元素离开视口');
-      }
-    });
-  }, {
-    threshold: 0 // 0表示只要有像素进入视口就触发
-  });
-
-  const target = document.querySelectorAll('.chat-item-box');
-  // observer.observe(target);
-
   // 初始化时滚动到底部
   nextTick(() => {
     scrollToBottom(true);
@@ -229,6 +222,76 @@ watch(()=>chatStore.isGetChatListFinish,(val)=>{
 },{
   immediate: true
 })
+
+watch(chatListObj, (newVal) => {
+    observer.value = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting || entry.intersectionRatio > 0) {
+          console.log('元素进入视口',entry.target.id,chatStore.unreadInfo.unreadNewMsg);
+          if(entry.target.id === chatStore.unreadInfo.earliestUnreadMsg){
+            chatStore.updateUnreadInfo({
+              earliestUnreadMsg: "",
+              unreadCount: 0
+            });
+          }
+          if(entry.target.id === chatStore.unreadInfo.unreadNewMsg){
+            console.log('clear new msg');
+            chatStore.updateUnreadInfo({
+              unreadNewMsg: "",
+              unreadNewMsgCount: 0
+            });
+          }
+        } else {
+          // console.log('元素离开视口');
+        }
+      });
+    }, {
+      threshold: 0 // 0表示只要有像素进入视口就触发
+    });
+  
+    nextTick(() => {
+      const elements = document.querySelectorAll('.chat-item-box');
+      elements.forEach(element => observer.value.observe(element));
+    });
+}, { immediate: true });
+
+function locateUnreadMsg() {
+  if (unreadInfo.value.unreadCount > 0) {
+    const chatList = chatStore.chatList;
+    const loadedMsg = chatList.find((item) => item.clientMsgID === unreadInfo.value.earliestUnreadMsg);
+    if(loadedMsg){
+      chatStore.locateClientMsgId = loadedMsg.clientMsgID;
+    }else{
+      chatStore.getChaList({ thirdID:chatStore.nowSession.thirdID, isFirst: true, locateMsgId: unreadInfo.value.earliestUnreadMsg});
+      chatStore.locateClientMsgId = unreadInfo.value.earliestUnreadMsg;
+    }
+  }
+}
+
+function locateNewMsg(){
+    
+    const chatList = chatStore.chatList;
+    const loadedMsg = chatList.find((item) => item.clientMsgID === unreadInfo.value.unreadNewMsg);
+    if(loadedMsg){
+      chatStore.locateClientMsgId = loadedMsg.clientMsgID;
+    }else{
+      // chatStore.getChaList({ thirdID:chatStore.nowSession.thirdID, isFirst: true, locateMsgId: unreadInfo.value.unreadNewMsg});
+      // chatStore.locateClientMsgId = unreadInfo.value.unreadNewMsg;
+      chatStore.changeNowSession({
+        thirdID: chatStore.nowSession.thirdID,
+        chartType: chatStore.nowSession.thirdType,
+        sessionPic: chatStore.nowSession.sessionPic,
+        sessionName: chatStore.nowSession.sessionName,
+        locateMsgId: unreadInfo.value.unreadNewMsg,
+        isFirst: true
+      });
+    }
+    // chatStore.updateUnreadInfo({
+    //   unreadNewMsg: "",
+    //   unreadNewMsgCount: 0
+    // });
+  
+}
 </script>
 
 <style scoped lang="less">
@@ -241,18 +304,32 @@ watch(()=>chatStore.isGetChatListFinish,(val)=>{
   position: relative;
 }
 
-.unread-reminder {
+.unread-reminder,.newMsg-reminder {
   position: absolute;
   top: 16px;
-  right: 24px;
-  background: rgba(22, 119, 255, 0.18);
+  right: 0;
+  background: #FFF;
   color: #1677ff;
-  padding: 6px 16px;
-  border-radius: 16px;
-  font-size: 14px;
-  font-weight: 500;
+  padding: 8px 10px 8px 20px;
+  border-radius: 16px 0 0 16px;
+  font-size: 16px;
+  font-weight: 400;
   z-index: 10;
   box-shadow: 0 2px 8px rgba(22,119,255,0.12);
-  border: 2px solid #1677ff;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  img{
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.newMsg-reminder{
+  top: auto;
+  bottom: 16px;
+}
+.newMsg-reminder img{
+  transform: rotate(180deg);
 }
 </style>

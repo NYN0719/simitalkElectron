@@ -676,8 +676,14 @@ const locateMsg = ()=>{
   if(loadedMsg){
     chatStore.locateClientMsgId = loadedMsg.clientMsgID;
   }else{
-    chatStore.getChaList({ thirdID:chatStore.nowSession.thirdID, isFirst: false, locateMsgId: chatItemObj.value._id});
-    chatStore.locateClientMsgId = chatItemObj.value._id;
+    chatStore.changeNowSession({
+      thirdID: chatStore.nowSession.thirdID,
+      chartType: chatStore.nowSession.thirdType,
+      sessionPic: chatStore.nowSession.sessionPic,
+      sessionName: chatStore.nowSession.sessionName,
+      locateMsgId: chatItemObj.value._id,
+      isFirst: true
+    })
   }
   chatStore.setContextMenu({
     show:false
