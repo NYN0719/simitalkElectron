@@ -412,6 +412,8 @@ onMounted(() => {
     cursor: pointer;
     transition: all 0.2s;
     border: none;
+    display: inline-block;
+    text-align: center;
 
     &:hover {
       background: #e8e8e8;
@@ -474,6 +476,7 @@ onMounted(() => {
     align-items: center;
     margin-bottom: 20px;
     gap: 8px;
+    text-align: center;
 
     .footer-link {
       font-size: 14px;

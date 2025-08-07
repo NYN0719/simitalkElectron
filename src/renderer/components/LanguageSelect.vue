@@ -128,8 +128,8 @@ document.addEventListener('click', (e) => {
       transition: transform 0.2s;
       margin-left: 8px;
       img {
-        width: 20px;
-        height: 20px;
+        width: 18px;
+        height: 18px;
         display: block;
         margin-left: 5px;
       }
