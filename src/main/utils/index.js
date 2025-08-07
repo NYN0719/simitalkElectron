@@ -5,8 +5,10 @@ export async function getDataFromTable({ id }) {
     data = await ChatManager.getChatDataByClientMsgID(id)
     try {
         const { msgContent } = data
-        const msgContentParse = JSON.parse(msgContent)
-        data = { ...data, ...msgContentParse }
+        if(msgContent){
+            const msgContentParse = JSON.parse(msgContent)
+            data = { ...data, ...msgContentParse }
+        }
     } catch (error) {
        console.log('parse msgContent error',error)
     }
