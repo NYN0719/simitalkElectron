@@ -37,6 +37,9 @@
         <!-- 通用设置 -->
         <GeneralSetting v-if="activeTab === 'general'" />
 
+        <!-- 快捷键设置 -->
+        <ShortcutSetting v-if="activeTab === 'shortcuts'" />
+
         <!-- 通知设置 -->
         <NoticeSetting v-if="activeTab === 'notice'" />
 
@@ -53,15 +56,17 @@ import { getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 import {
   Setting,
-  ChatDotRound,
+  Bell,
   User,
-  InfoFilled,
+  Warning,
+  Operation,
 } from "@element-plus/icons-vue";
 
 // 导入拆分的组件
 import UserSetting from "@/components/settingWindow/userSetting.vue";
 import GeneralSetting from "@/components/settingWindow/generalSetting.vue";
 import NoticeSetting from "@/components/settingWindow/noticeSetting.vue";
+import ShortcutSetting from "@/components/settingWindow/shortcutSetting.vue";
 import AboutSimi from "@/components/settingWindow/aboutSimi.vue";
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
@@ -84,14 +89,19 @@ const tabs = ref([
     icon: markRaw(Setting),
   },
   {
+    key: "shortcuts",
+    label: "shortcuts",
+    icon: markRaw(Operation),
+  },
+  {
     key: "notice",
     label: "notice",
-    icon: markRaw(ChatDotRound),
+    icon: markRaw(Bell),
   },
   {
     key: "aboutUs",
     label: "aboutUs",
-    icon: markRaw(InfoFilled),
+    icon: markRaw(Warning),
   },
 ]);
 

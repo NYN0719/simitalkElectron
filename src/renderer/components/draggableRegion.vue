@@ -349,11 +349,10 @@ onBeforeUnmount(() => {
           <!-- {{friendReqNum > 99 ? "99+" : friendReqNum}} -->
           <span class="notifiBaseNum" v-if="friendReqNum > 0"></span>
         </div>
-        <div @click="handleSelect('4')">
+        <!-- <div @click="handleSelect('4')">
           <el-icon><HomeFilled /></el-icon>
-          <!-- <img src="../assets/images/logo2.png" alt="" style="width: 28px;height: 28px;"> -->
           {{ getI18nPath('aboutSimi') }}
-        </div>
+        </div> -->
         <!-- <div @click="handleSelect('5')">
           <el-icon><SwitchButton /></el-icon>退出登录
         </div> -->
@@ -374,10 +373,10 @@ onBeforeUnmount(() => {
         :notificationListObj="notificationListObj"
       ></notification-list>
       <!-- 关于我们 -->
-      <aboutUsModel
+      <!-- <aboutUsModel
         v-if="aboutUsModelShow"
         v-model:aboutUsModelShow="aboutUsModelShow"
-      />
+      /> -->
       <!-- 设置 -->
       <setingUp  v-if="setUpModelShow"
       v-model:setUpModelShow="setUpModelShow"></setingUp>

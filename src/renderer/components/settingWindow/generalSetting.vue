@@ -14,9 +14,6 @@
           <LanguageSelect />
         </div>
       </div>
-    </div>
-
-    <div class="setting-group">
       <div class="setting-item">
         <div class="setting-info">
           <span class="setting-label">
@@ -40,7 +37,7 @@ import TranslateLanguageSelect from "@/components/TranslateLanguageSelect.vue";
 import useI18nPath from "@/hook/useI18n";
 import { useChatStore } from "@/store/pinia";
 
-const { getI18nPath } = useI18nPath('message.renderer.views.SetupWindow');
+const { getI18nPath } = useI18nPath("message.renderer.views.SetupWindow");
 const chatStore = useChatStore();
 
 const handleTranslateLanguageChange = () => {
@@ -54,25 +51,32 @@ const handleTranslateLanguageChange = () => {
 }
 
 .setting-group {
-  margin-bottom: 20px;
-
+  //   margin-bottom: 20px;
+  background: #fff;
+  border-radius: 12px;
+  // margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s;
   .setting-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 20px;
-    background: #fff;
-    border-radius: 12px;
-    margin-bottom: 12px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    position: relative;
     transition: all 0.2s;
 
-    &:hover {
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 20px;
+      right: 20px;
+      height: 1px;
+      background-color: #c8c8c8;
     }
 
-    &:last-child {
-      margin-bottom: 0;
+    &:last-child::after {
+      display: none;
     }
 
     .setting-info {
