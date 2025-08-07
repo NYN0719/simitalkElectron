@@ -598,6 +598,21 @@ class ChatManager {
         });
     }
 
+    async getEarliestUnreadMsg(sessionID: number, chatType: number){
+        const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND chatType = ? AND isUnread = 1 ORDER BY msgTime ASC LIMIT 1`;
+        const db = getDatabaseConnection()
+        return new Promise<ChatDataStruct | null>((resolve, reject) => {
+            db.get(sql, [sessionID, chatType], (err, row: ChatDataStruct) => {
+                if (err) {
+                    console.error("getEarliestUnreadMsg error:", err);
+                    reject(err);
+                } else {
+                    resolve(row || null);
+                }
+            });
+        });
+    }
+
     async getUnreadCount(sessionID: number, chatType: number): Promise<number> {
         const sql = `SELECT COUNT(*) as count FROM ${this.tableName} WHERE sessionID = ? AND chatType = ? AND isUnread = 1`;
         const db = getDatabaseConnection()
@@ -623,6 +638,21 @@ class ChatManager {
                     reject(err);
                 } else {
                     resolve(rows || []);
+                }
+            });
+        });
+    }
+
+    async setSessionMsgUnreadStatus(sessionID: number, chatType: number, isUnread: number): Promise<void> {
+        const sql = `UPDATE ${this.tableName} SET isUnread = ? WHERE sessionID = ? AND chatType = ?`;
+        const db = getDatabaseConnection()
+        return new Promise<void>((resolve, reject) => {
+            db.run(sql, [isUnread, sessionID, chatType], (err) => {
+                if (err) {
+                    console.error("setSessionMsgUnreadStatus error:", err);
+                    reject(err);
+                } else {
+                    resolve();
                 }
             });
         });
