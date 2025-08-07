@@ -32,11 +32,13 @@ function initDB(event, userId) {
       try {
         console.time('Database initialization'); 
         // 创建必要表
-        await createSessionTable();
-        await GroupUserManager.createTable();
-        await ChatManager.createTable();
-        await FriendManager.createTable();
-        await GroupManager.createTable();
+        await Promise.all([
+          createSessionTable(),
+          GroupUserManager.createTable(),
+          ChatManager.createTable(),
+          FriendManager.createTable(),
+          GroupManager.createTable(),
+        ]);
         // await ChatManager.rebuildMsgTableWithUnique();
         const tansformTableStatus = userStore.getState("tansformTableStatus") || 0;
         if(tansformTableStatus == 0){
