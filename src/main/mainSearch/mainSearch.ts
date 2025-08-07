@@ -161,9 +161,9 @@ export async function searchChatHistory(searchText: string,windowSource='') {
     for(const friend of friendList) {
         let sql = '';
         if(friend.markName.indexOf(searchText) > -1 || friend.userNick.indexOf(searchText) > -1) {
-            sql = `SELECT * FROM msgTable WHERE chatType = 0 AND senderID = ${friend.userId} OR LOWER(msgContent) LIKE '%${searchText.toLowerCase()}%';`
+            sql = `SELECT * FROM msgTable WHERE chatType = 0 AND sessionID = ${friend.userId} AND (senderID = ${friend.userId} OR LOWER(msgContent) LIKE '%${searchText.toLowerCase()}%');`
         }else{
-            sql = `SELECT * FROM msgTable WHERE chatType = 0 AND LOWER(msgContent) LIKE '%${searchText.toLowerCase()}%';`
+            sql = `SELECT * FROM msgTable WHERE chatType = 0 AND sessionID = ${friend.userId} AND LOWER(msgContent) LIKE '%${searchText.toLowerCase()}%';`
         }
         let sqlResult = await asyncSql(db, sql,'all');
         sqlResult = sqlResult.filter(item=>filterMsgType(item,searchText));
@@ -232,9 +232,9 @@ export async function searchChatDetails(data:SearchDetailsParams) {
         const friendList: any[] = await initFriendList();
         const friend = friendList.find(f=> f.userId === data.id);
         if(friend.markName.indexOf(data.searchText) > -1 || friend.userNick.indexOf(data.searchText) > -1) {
-            sql = `SELECT * FROM msgTable WHERE chatType = 0 AND senderID = ${data.id} OR LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%' ORDER BY msgTime DESC;`
+            sql = `SELECT * FROM msgTable WHERE chatType = 0 AND sessionID = ${friend.userId} AND (senderID = ${data.id} OR LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%') ORDER BY msgTime DESC;`
         }else{
-            sql = `SELECT * FROM msgTable WHERE chatType = 0 AND LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%' ORDER BY msgTime DESC;`
+            sql = `SELECT * FROM msgTable WHERE chatType = 0 AND sessionID = ${friend.userId} AND LOWER(msgContent) LIKE '%${data.searchText.toLowerCase()}%' ORDER BY msgTime DESC;`
         }
         
     }
@@ -324,7 +324,7 @@ function getGroupSearchSql(groupId,friendIds,searchText){
         FROM msgTable msg
         INNER JOIN groupUserTable gu 
         ON msg.senderId = gu.userId
-        WHERE gu.groupId = ${groupId} AND (LOWER(msg.msgContent) LIKE '%${searchText.toLowerCase()}%' OR LOWER(gu.userNick) like '%${searchText.toLowerCase()}%' OR gu.userId IN (${friendIds.join(',')}))
+        WHERE msg.sessionID = ${groupId} AND msg.chatType = 1 AND gu.groupId = ${groupId} AND (LOWER(msg.msgContent) LIKE '%${searchText.toLowerCase()}%' OR LOWER(gu.userNick) like '%${searchText.toLowerCase()}%' OR gu.userId IN (${friendIds.join(',')}))
         ORDER BY msg.msgTime DESC
     `;
 }
