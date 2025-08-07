@@ -355,18 +355,6 @@ export const getGroupChat = async (
         item.markName = item.userMarkName;
         item.nickName = item.userMarkName || item.userGroupNick || item.userNick;
       }
-      // const groupUserTableInfo = await getGroupUserByGroupIdAndUserIdFromTable(
-      //   item.senderID,
-      //   groupID
-      // );
-      // if (groupUserTableInfo && groupUserTableInfo.length > 0) {
-      //   item.isDeputyGroupMaster = groupUserTableInfo[0].isDeputyGroupMaster;
-      //   item.isGroupMaster = groupUserTableInfo[0].isGroupMaster;
-      //   item.userName = groupUserTableInfo[0].userName;
-      //   item.markName = groupUserTableInfo[0].userMarkName;
-      //   item.nickName = groupUserTableInfo[0].userMarkName || groupUserTableInfo[0].userGroupNick || groupUserTableInfo[0].userNick;
-      //   item.userNick = groupUserTableInfo[0].userNick;
-      // }
     }
   }
   // console.log('数据处理2',Date.now())

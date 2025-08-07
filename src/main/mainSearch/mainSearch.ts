@@ -160,14 +160,10 @@ export async function searchChatHistory(searchText: string,windowSource='') {
 
     for(const friend of friendList) {
         let sql = '';
-        
         if(friend.markName.indexOf(searchText) > -1 || friend.userNick.indexOf(searchText) > -1) {
             sql = `SELECT * FROM msgTable WHERE chatType = 0 AND sessionID = ${friend.userId} AND (senderID = ${friend.userId} OR LOWER(msgContent) LIKE '%${searchText.toLowerCase()}%');`
         }else{
             sql = `SELECT * FROM msgTable WHERE chatType = 0 AND sessionID = ${friend.userId} AND LOWER(msgContent) LIKE '%${searchText.toLowerCase()}%';`
-        }
-        if(friend.userId == "10018416") {
-            console.log("searchChatHistory sql:", sql);
         }
         let sqlResult = await asyncSql(db, sql,'all');
         sqlResult = sqlResult.filter(item=>filterMsgType(item,searchText));
@@ -192,8 +188,6 @@ export async function searchChatHistory(searchText: string,windowSource='') {
     }
 
     for(const group of groupList) {
-        let tableIsExist = await checkTableIsExist(`groupChatTable_${group.id}`);
-        if(!tableIsExist) continue;
         const sql = getGroupSearchSql(group.id,friendIds,searchText);
         let sqlResult = await asyncSql(db, sql,'all');
         sqlResult = sqlResult.filter(item=>filterMsgType(item,searchText));

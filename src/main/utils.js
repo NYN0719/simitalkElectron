@@ -6,8 +6,8 @@ import { md5 } from 'js-md5'
 import CryptoJS from 'crypto-js'
 import { store } from './ele-store'
 import { MESSAGETYPE, OBJECTTYPE } from './constant'
-import { getGroupUserByGroupIdAndUserIdFromTable } from './SQLite/groupUserManager'
 import { getI18nMainPath } from './utils/i18n'
+import GroupUserManager from './SQLite/groupUserManager.ts'
 const { spawn } = require('child_process');
 
 const key = 'PRooC73BjLKokdQF'
@@ -265,7 +265,7 @@ async function resolveName(item, session) {
   } else if (session.thirdType === 0) {
     return getI18nMainPath('utils.otherRemoveMsg');
   } else if (session.thirdType === 1) {
-    const groupUser = await getGroupUserByGroupIdAndUserIdFromTable(item.senderID, session.thirdID);
+    const groupUser = await GroupUserManager.getUserByGroupIdAndUserIds(session.thirdID,[item.senderID]);
     if (groupUser && groupUser.length > 0) {
      return `[${groupUser[0].userMarkName || groupUser[0].userGroupNick || groupUser[0].userNick}${getI18nMainPath('utils.removeChat')}]`
     } else {
