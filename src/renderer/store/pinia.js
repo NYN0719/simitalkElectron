@@ -145,7 +145,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
       } else if (thirdType === 1) {
         list = await getGroupChat(params);
       }
-      const unreadInfo = await getUnReadInfo({...params,thirdType});
+      const unreadInfo = getUnReadInfo({...params,thirdType});
       updateUnreadInfo(unreadInfo);
 
       if (list && list.length) {

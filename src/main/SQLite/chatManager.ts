@@ -236,8 +236,8 @@ class ChatManager {
               }
             });
           };
-          next();
           checkAndAddColumnsIfNeeded(this.tableName, this.fieldsMap);
+          next();
         }
       });
     });
@@ -482,8 +482,9 @@ class ChatManager {
   }) {
     const db = getDatabaseConnection();
     return new Promise((resolve) => {
-      //获取当前时间戳
-      let sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ${sessionID} AND msgTime > ${msgTime} ORDER BY msgTime ASC LIMIT ${pageSize} `;
+      let sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND msgTime > ? ORDER BY msgTime ASC LIMIT ?`;
+      let params = [sessionID, msgTime, pageSize];
+
       if (chatType === 0) {
         sql = `SELECT 
             msg.*,
@@ -493,8 +494,9 @@ class ChatManager {
             FROM 
             ${this.tableName} msg 
             LEFT JOIN 
-            friendTable fr ON msg.senderID = fr.userId AND fr.userId = ${sessionID} 
-            WHERE msg.sessionID = ${sessionID} AND msg.chatType = ${chatType} AND msg.msgTime > ${msgTime} ORDER BY msgTime ASC LIMIT ${pageSize} `;
+            friendTable fr ON msg.senderID = fr.userId AND fr.userId = ?
+            WHERE msg.sessionID = ? AND msg.chatType = ? AND msg.msgTime > ? ORDER BY msgTime ASC LIMIT ?`;
+        params = [sessionID, sessionID, chatType, msgTime, pageSize];
       } else if (chatType === 1) {
         sql = `SELECT 
             msg.*,
@@ -508,10 +510,11 @@ class ChatManager {
             FROM 
             ${this.tableName} msg 
             LEFT JOIN 
-            groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ${sessionID} 
-            WHERE msg.sessionID = ${sessionID} AND msg.chatType = ${chatType} AND msg.msgTime > ${msgTime} ORDER BY msgTime ASC LIMIT ${pageSize} `;
+            groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ?
+            WHERE msg.sessionID = ? AND msg.chatType = ? AND msg.msgTime > ? ORDER BY msgTime ASC LIMIT ?`;
+        params = [sessionID, sessionID, chatType, msgTime, pageSize];
       }
-      db?.all(sql, (err, rows) => {
+      db?.all(sql, params, (err, rows) => {
         if (err) {
           console.log("ChatManager getChatInfoTableAfter error", err);
           resolve([]);
@@ -530,8 +533,9 @@ class ChatManager {
   }) {
     const db = getDatabaseConnection();
     return new Promise((resolve) => {
-      //获取当前时间戳
       let sql = ``;
+      let params: any[] = [];
+
       if (chatType === 0) {
         sql = `SELECT 
             msg.*,
@@ -541,10 +545,11 @@ class ChatManager {
             FROM 
             ${this.tableName} msg 
             LEFT JOIN 
-            friendTable fr ON msg.senderID = fr.userId AND fr.userId = ${sessionID} 
-            WHERE msg.sessionID = ${sessionID} AND msg.chatType = ${chatType} AND msg.msgTime < ${msgTime}
+            friendTable fr ON msg.senderID = fr.userId AND fr.userId = ?
+            WHERE msg.sessionID = ? AND msg.chatType = ? AND msg.msgTime < ?
             ORDER BY msgTime DESC 
-            LIMIT ${pageSize} `;
+            LIMIT ?`;
+        params = [sessionID, sessionID, chatType, msgTime, pageSize];
       } else if (chatType === 1) {
         sql = `SELECT 
             msg.*,
@@ -558,13 +563,14 @@ class ChatManager {
             FROM 
             ${this.tableName} msg 
             LEFT JOIN 
-            groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ${sessionID} 
-            WHERE msg.sessionID = ${sessionID} AND msg.chatType = ${chatType} AND msg.msgTime < ${msgTime} 
+            groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ?
+            WHERE msg.sessionID = ? AND msg.chatType = ? AND msg.msgTime < ? 
             ORDER BY msgTime DESC 
-            LIMIT ${pageSize} `;
+            LIMIT ?`;
+        params = [sessionID, sessionID, chatType, msgTime, pageSize];
       }
 
-      db?.all(sql, (err, rows) => {
+      db?.all(sql, params, (err, rows) => {
         if (err) {
           console.log("ChatManager getChatInfoTable error", err);
           resolve([]);
@@ -583,11 +589,17 @@ class ChatManager {
         `SELECT * FROM ${this.tableName} WHERE clientMsgID = ? AND sessionID = ?`,
         [clientMsgID, sessionID],
         (err, targetMsg: ChatDataStruct) => {
-          if (err || !targetMsg) {
+          if (err) {
+            reject(err);
+            return;
+          }
+          if (!targetMsg) {
             resolve([]);
             return;
           }
           let sql = "";
+          let params: any[] = [];
+
           if (chatType === 0) {
             sql = `
                 SELECT * FROM (
@@ -599,8 +611,8 @@ class ChatManager {
                     FROM 
                     ${this.tableName} msg 
                     LEFT JOIN 
-                    friendTable fr ON msg.senderID = fr.userId AND fr.userId = ${sessionID}
-                    WHERE msg.sessionID = ${sessionID} AND msg.msgTime <= ${targetMsg.msgTime}
+                    friendTable fr ON msg.senderID = fr.userId AND fr.userId = ?
+                    WHERE msg.sessionID = ? AND msg.msgTime <= ?
                     ORDER BY msg.msgTime DESC 
                     LIMIT 10
                 )
@@ -614,13 +626,21 @@ class ChatManager {
                     FROM 
                     ${this.tableName} msg 
                     LEFT JOIN 
-                    friendTable fr ON msg.senderID = fr.userId AND fr.userId = ${sessionID}
-                    WHERE msg.sessionID = ${sessionID} AND msg.msgTime > ${targetMsg.msgTime}
+                    friendTable fr ON msg.senderID = fr.userId AND fr.userId = ?
+                    WHERE msg.sessionID = ? AND msg.msgTime > ?
                     ORDER BY msg.msgTime ASC 
                     LIMIT 10
                 )
                 ORDER BY msgTime ASC
                 `;
+            params = [
+              sessionID,
+              sessionID,
+              targetMsg.msgTime,
+              sessionID,
+              sessionID,
+              targetMsg.msgTime,
+            ];
           } else if (chatType === 1) {
             sql = `
                 SELECT * FROM (
@@ -636,8 +656,8 @@ class ChatManager {
                     FROM 
                     ${this.tableName} msg 
                     LEFT JOIN 
-                    groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ${sessionID} 
-                    WHERE msg.sessionID = ${sessionID} AND msg.msgTime <= ${targetMsg.msgTime}
+                    groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ?
+                    WHERE msg.sessionID = ? AND msg.msgTime <= ?
                     ORDER BY msg.msgTime DESC 
                     LIMIT 10
                 )
@@ -655,15 +675,23 @@ class ChatManager {
                     FROM 
                     ${this.tableName} msg 
                     LEFT JOIN 
-                    groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ${sessionID} 
-                    WHERE msg.sessionID = ${sessionID} AND msg.msgTime > ${targetMsg.msgTime}
+                    groupUserTable gu ON msg.senderID = gu.userId AND gu.groupId = ?
+                    WHERE msg.sessionID = ? AND msg.msgTime > ?
                     ORDER BY msg.msgTime ASC 
                     LIMIT 10
                 )
                 ORDER BY msgTime ASC
                 `;
+            params = [
+              sessionID,
+              sessionID,
+              targetMsg.msgTime,
+              sessionID,
+              sessionID,
+              targetMsg.msgTime,
+            ];
           }
-          db?.all(sql, (err, rows) => {
+          db?.all(sql, params, (err, rows) => {
             if (err) {
               console.error("获取上下文消息失败:", err);
               resolve([]);
