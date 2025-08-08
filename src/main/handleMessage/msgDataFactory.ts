@@ -9,7 +9,7 @@ const genMsgData = async (msgItem: any) => {
   const msgBelong = msgItem.isSelf || global.userInfo.id === senderID ? 0 : 1;
   const msgData = {
     sessionID: isGroup
-      ? msgItem.messageBody.clientMessageId
+      ? msgItem.groupId
       : msgItem.clientTableId,
     chatType: isGroup ? 1 : 0,
     clientMsgID: msgItem.messageBody.clientMessageId,

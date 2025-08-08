@@ -41,6 +41,7 @@ async function handleTextMessage(msgItem, isHistory) {
     }
     callback()
   } else if (msgItem.chartType === 1) {
+    try {
     if(msgData.msgBelong === 1){
       // messageTranslateStatus 等于1 表示无须翻译
       const messageTranslateStatus = msgItem.messageBody.messageTranslateStatus
@@ -61,18 +62,17 @@ async function handleTextMessage(msgItem, isHistory) {
           msgData.messageTranslateStatus = MESSAGE_TRANSLATE_STATUS.TRANSLATED 
         }
       }
+   }
+    await ChatManager.insertChatData(msgData);
+    if (!isHistory) {
+      pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData,fromServer:true })
     }
-    try {
-      ChatManager.insertChatData(msgData);
-      if (!isHistory) {
-        pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData,fromServer:true })
-      }
 
-    } catch (error) {
-      console.error(`handleTextMessage  insertOrReplaceGroupChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
-    }
-    callback()
+  } catch (error) {
+    console.error(`handleTextMessage  insertOrReplaceGroupChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
   }
+  callback()
+}
 
   function callback() {
     const reData = {
