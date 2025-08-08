@@ -7,7 +7,6 @@ import FriendManager from "./friendManager";
 import GroupManager from "./groupManager";
 import GroupUserManager from "./groupUserManager";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
-import { userStore } from "../ipcMain/ipcMainUserStore.js";
 
 const sqlite3 = sqlite.verbose();
 import ChatManager from "./chatManager.js";
@@ -44,11 +43,9 @@ function initDB(event, userId) {
           GroupManager.createTable(),
         ]);
         // await ChatManager.rebuildMsgTableWithUnique();
-        const tableMigration =
-          userStore.getState("tableMigration") || 0;
-        if (tableMigration == 0) {
+        const oldTables = await getAllOldChatTableNames();
+        if (oldTables.length) {
           console.time("表迁移时间");
-
           try {
             console.log('开始迁移旧数据')
             // 使用智能迁移助手
@@ -59,14 +56,14 @@ function initDB(event, userId) {
             if (!result.success && result.errors.length > 0) {
               console.warn("迁移错误详情:", result.errors.slice(0, 3));
             }
-            
           } catch (migrationError) {
             console.error("❌ 智能迁移失败:", migrationError);
           }
 
           console.timeEnd("表迁移时间");
+        }else{
+          console.log('✅无需迁移旧数据')
         }
-        userStore.updateState("tableMigration", 1);
         // 版本检查和一次性任务
         const currentVersion = store.get("appVersion");
         if (store.get("oneTimeJob") != currentVersion) {
@@ -261,40 +258,6 @@ async function getDataFromTableRow(tableName, key, value) {
   });
 }
 
-/**
- * 异步从数据库表中根据多个条件获取数据
- * @param {string} tableName - 表格名称
- * @param {string} key1 - 第一个查询键名
- * @param {any} value1 - 第一个查询键对应的值
- * @param {Array} conditionList - 包含查询条件的数组，每个条件是一个对象，有key和value属性
- * @returns {Promise<Array>} 返回查询结果的数组
- */
-async function getMultipleDataFromTable(
-  tableName,
-  key1,
-  value1,
-  conditionList
-) {
-  // 使用提供的表格名、键名和值执行SQL查询
-  return new Promise((resolve, reject) => {
-    const values = [value1];
-    let sql = `SELECT * FROM ${tableName} WHERE ${key1} = ?`;
-    for (let i = 0; i < conditionList.length; i++) {
-      const { key, value } = conditionList[i];
-      sql += ` AND ${key} = ?`;
-      values.push(value);
-    }
-    db?.all(sql, values, (err, rows) => {
-      if (err) {
-        // 查询出错时，拒绝Promise
-        reject(err);
-      } else {
-        // 查询成功时，解决Promise
-        resolve(rows);
-      }
-    });
-  });
-}
 
 /**
  * 查询表中所有数据
@@ -356,18 +319,8 @@ async function insertOrReplaceToTable(tableName, data) {
   });
 }
 
-export function getTableColumns(tableName) {
-  return new Promise((resolve, reject) => {
-    const sql = `PRAGMA table_info(${tableName});`;
-    db?.all(sql, (err, rows) => {
-      if (err) reject(err);
-      resolve(rows.map((row: any) => row.name));
-    });
-  });
-}
-
-// 获取所有表名 type = 'all' 获取所有表名 type = 'group' 获取所有群聊表名 type = 'friend' 获取所有好友表名
-function getAllChatTableNames(type = "all"): Promise<string[]> {
+// 获取所有聊天表名 
+function getAllOldChatTableNames(): Promise<string[]> {
   let sql = `SELECT name FROM sqlite_master 
        WHERE type='table' AND 
        (name LIKE 'friend_msg_%' OR name LIKE 'groupChatTable_%')`;
@@ -375,66 +328,6 @@ function getAllChatTableNames(type = "all"): Promise<string[]> {
     db?.all(sql, (err, rows) => {
       if (err) reject(err);
       else resolve(rows.map((row: any) => row.name));
-    });
-  });
-}
-
-/**
- * 批量删除已成功导入的表
- */
-async function deleteImportedTablesInBatch(tables: string[]): Promise<number> {
-  if (!tables.length) return 0;
-
-  let deletedCount = 0;
-  const batchSize = 50; // 每批删除50个表
-
-  // 分批删除，避免长时间锁定
-  const batches = chunkArray(tables, batchSize);
-
-  for (let i = 0; i < batches.length; i++) {
-    const batch = batches[i];
-    console.log(
-      `🗑️  删除第 ${i + 1}/${batches.length} 批表 (${batch.length} 个)`
-    );
-
-    const batchResult = await deleteBatchTables(batch);
-    deletedCount += batchResult;
-
-    // 批次间短暂延迟
-    if (i < batches.length - 1) {
-      await sleep(10);
-    }
-  }
-
-  return deletedCount;
-}
-
-/**
- * 删除一批表
- */
-async function deleteBatchTables(tables: string[]): Promise<number> {
-  return new Promise((resolve) => {
-    let completed = 0;
-    let deleted = 0;
-
-    const handleCompletion = (tableName: string, err?: Error) => {
-      if (err) {
-        console.warn(`⚠️  删除表 ${tableName} 失败:`, err.message);
-      } else {
-        deleted++;
-      }
-
-      completed++;
-      if (completed === tables.length) {
-        resolve(deleted);
-      }
-    };
-
-    // 并发删除表
-    tables.forEach((tableName) => {
-      db?.run(`DROP TABLE IF EXISTS ${tableName}`, (err:Error) => {
-        handleCompletion(tableName, err);
-      });
     });
   });
 }
@@ -478,7 +371,7 @@ async function checkAndAddColumnsIfNeeded(
  */
 async function deleteEmptyTablesOptimized() {
   console.log('开始删除旧的表')
-  const tables = await getAllChatTableNames();
+  const tables = await getAllOldChatTableNames();
   if (!tables.length) {
     console.log("没有找到聊天表");
     console.log('结束删除旧的表')
@@ -519,7 +412,6 @@ async function deleteEmptyTablesOptimized() {
 
   return { deleted: totalDeleted, errors: totalErrors };
 }
-
 /**
  * 处理单个批次的表删除
  */
@@ -679,13 +571,12 @@ export {
   deleteDataFromTable,
   updateDataToTable,
   insertColumnToTable,
-  getMultipleDataFromTable,
   getDataFromTable,
   selectTable,
   deleteTable,
   insertOrReplaceToTable,
   getDataFromTableRow,
-  getAllChatTableNames,
+  getAllOldChatTableNames,
   checkAndAddColumnsIfNeeded,
   deleteEmptyTablesOptimized,
 };

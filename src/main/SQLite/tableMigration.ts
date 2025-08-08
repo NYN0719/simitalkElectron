@@ -1,4 +1,4 @@
-import { getDatabaseConnection, getAllChatTableNames } from "./SQLiteUtils";
+import { getDatabaseConnection, getAllOldChatTableNames } from "./SQLiteUtils";
 
 /**
  * 简化的表迁移管理器
@@ -32,7 +32,7 @@ class TableMigrationManager {
 
     try {
       // 1. 获取所有需要迁移的表
-      const tables = await getAllChatTableNames();
+      const tables = await getAllOldChatTableNames();
       if (!tables.length) {
         console.log("没有找到需要迁移的表");
         return { success: true, migrated: 0, deleted: 0, errors: [] };
@@ -314,7 +314,7 @@ class TableMigrationManager {
    * 获取迁移统计信息
    */
   async getMigrationStats() {
-    const tables = await getAllChatTableNames();
+    const tables = await getAllOldChatTableNames();
     let totalRows = 0;
     let emptyTables = 0;
 
