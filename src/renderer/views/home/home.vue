@@ -79,7 +79,7 @@ const initTranslateLanguage = async () => {
             },
           },
         },
-        "state.getDefaultShortcuts"
+        "getDefaultShortcuts"
       );
       console.log("🔧 初始化默认快捷键配置");
     } else {

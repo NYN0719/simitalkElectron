@@ -100,7 +100,7 @@
                   box-shadow: 0 2px 8px rgba(255, 77, 79, 0.08);
                 "
               >
-                快捷键冲突，可修改以恢复使用
+                {{ shortcut.conflictMsg || "快捷键冲突，可修改以恢复使用" }}
               </div>
               <!-- 有快捷键时显示清除按钮 -->
               <div
@@ -321,7 +321,6 @@ const windowShortcuts = ref([]);
 
 // 保存快捷键配置到本地
 const saveShortcutsToLocal = () => {
-  console.log("🔄 开始保存快捷键配置...");
   try {
     const shortcutsConfig = {
       shortcuts: {},
@@ -336,9 +335,8 @@ const saveShortcutsToLocal = () => {
       };
     });
 
-    console.log("📝 准备保存的配置:", shortcutsConfig);
-    setState(shortcutsConfig, "state.getDefaultShortcuts");
-    console.log("✅ 快捷键配置已保存到本地", shortcutsConfig);
+    setState(shortcutsConfig, "getDefaultShortcuts");
+    console.log("保存快捷键配置:", shortcutsConfig);
   } catch (error) {
     console.error("❌ 保存快捷键配置失败:", error);
   }
@@ -347,9 +345,8 @@ const saveShortcutsToLocal = () => {
 // 从本地加载快捷键配置
 const loadShortcutsFromLocal = async () => {
   try {
-    const global = await getState();
-    console.log("从本地加载配置:", global);
-    const localConfig = global.getDefaultShortcuts;
+    const localConfig = await getState("getDefaultShortcuts");
+    console.log("从本地加载快捷键配置:", localConfig);
 
     if (localConfig && localConfig.shortcuts) {
       const shortcuts = localConfig.shortcuts;
@@ -474,6 +471,10 @@ const selectSendMethod = (method) => {
     if (option) {
       sendMessageShortcut.keys = option.keys;
       sendMessageShortcut.displayValue = formatShortcutDisplay(option.keys);
+      // 清除冲突状态
+      sendMessageShortcut.conflict = false;
+      sendMessageShortcut.conflictMsg = "";
+      sendMessageShortcut.showConflictTip = false;
     }
   }
 
@@ -486,9 +487,15 @@ const editShortcut = (shortcut) => {
   editingShortcut.value = shortcut;
   shortcut.displayValue = "";
   currentPressedKeys.value.clear();
+  
+  // 清除冲突状态，准备重新检测
   shortcut.conflict = false;
   shortcut.conflictMsg = "";
   shortcut.showConflictTip = false;
+  
+  // 立即保存清除冲突状态后的配置
+  saveShortcutsToLocal();
+  
   if (keyPressTimer.value) {
     clearTimeout(keyPressTimer.value);
   }
@@ -648,6 +655,8 @@ const handleKeyDown = (event, shortcut) => {
           shortcut.keys = [];
           shortcut.conflict = true;
           shortcut.conflictMsg = conflictResult.error || "快捷键冲突";
+          // 保存冲突状态到本地
+          saveShortcutsToLocal();
           return;
         } else {
           shortcut.conflict = false;
@@ -664,6 +673,9 @@ const handleKeyDown = (event, shortcut) => {
         if (input) {
           input.blur();
         }
+        
+        // 保存成功设置的快捷键到本地
+        saveShortcutsToLocal();
       } catch (error) {
         console.error("快捷键检测出错:", error);
         if (shortcut.keys && shortcut.keys.length > 0) {
@@ -757,6 +769,8 @@ const handleKeyUp = (event, shortcut) => {
             shortcut.keys = [];
             shortcut.conflict = true;
             shortcut.conflictMsg = conflictResult.error || "快捷键冲突";
+            // 保存冲突状态到本地
+            saveShortcutsToLocal();
           } else {
             shortcut.keys = keysForConflictCheck;
             shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
@@ -913,11 +927,15 @@ const handleInputBlur = async (shortcut) => {
             shortcut.keys = [];
             shortcut.conflict = true;
             shortcut.conflictMsg = conflictResult.error || "快捷键冲突";
+            // 保存冲突状态到本地
+            saveShortcutsToLocal();
             return;
           }
 
           shortcut.keys = keysForConflictCheck;
           shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+          shortcut.conflict = false;
+          shortcut.conflictMsg = "";
           saveShortcutsToLocal();
         } catch (error) {
           console.error("快捷键检测出错:", error);
@@ -948,6 +966,11 @@ const handleInputBlur = async (shortcut) => {
 const clearShortcut = (shortcut) => {
   shortcut.displayValue = "点击设置";
   shortcut.keys = [];
+  // 清除冲突状态
+  shortcut.conflict = false;
+  shortcut.conflictMsg = "";
+  shortcut.showConflictTip = false;
+  
   if (editingShortcut.value === shortcut) {
     editingShortcut.value = null;
     currentPressedKeys.value.clear();
@@ -965,6 +988,13 @@ const resetToDefault = () => {
   windowShortcuts.value = getDefaultShortcuts();
   selectedSendMethod.value = "enter";
   initShortcutDisplayValues();
+
+  // 清除所有冲突状态
+  windowShortcuts.value.forEach(shortcut => {
+    shortcut.conflict = false;
+    shortcut.conflictMsg = "";
+    shortcut.showConflictTip = false;
+  });
 
   editingShortcut.value = null;
   currentPressedKeys.value.clear();
