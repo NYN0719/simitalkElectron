@@ -17,7 +17,7 @@ async function handCardMessage(msgItem, isHistory) {
 	})
 	await ChatManager.insertChatData(msgData)
 	if (!isHistory) {
-		pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData})
+		pushDataChat({ thirdID: msgData.sessionID, thirdType: msgItem.chartType, msgData})
 	}
 	callback()
 	function callback() {

@@ -149,7 +149,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
         list = await getGroupChat(params);
       }
       if(data.isFirst ){
-        const unreadInfo = await getUnReadInfo({...params,thirdType});
+        const unreadInfo = getUnReadInfo({...params,thirdType});
         updateUnreadInfo(unreadInfo);
       }
       

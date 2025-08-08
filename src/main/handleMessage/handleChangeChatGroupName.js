@@ -11,7 +11,7 @@ export default async function handleChangeChatGroupName(msgItem) {
     })
     await ChatManager.insertChatData(msgData)
     if (!isHistory) {
-        pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData})
+        pushDataChat({ thirdID: msgData.sessionID, thirdType: msgItem.chartType, msgData})
     }
     callback()
     // 刷新好友列表和群列表

@@ -25,7 +25,7 @@ async function handleVoiceMessage(msgItem, isHistory) {
 		  ChatManager.insertChatData(msgData);
 		if (!isHistory) {
 			pushDataChat({
-				thirdID: msgItem.groupId,
+				thirdID: msgData.sessionID,
 				thirdType: msgItem.chartType,
 				msgData,
 			})
