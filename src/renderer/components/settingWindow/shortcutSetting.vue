@@ -26,7 +26,7 @@
                   class="custom-dropdown-icon"
                   :class="{ rotate: showSendMessageDropdown }"
                 >
-                 <img src="@/assets/images/cletct.png" alt="">
+                  <img src="@/assets/images/cletct.png" alt="" />
                 </div>
               </div>
               <div v-if="showSendMessageDropdown" class="dropdown-menu">
@@ -42,21 +42,64 @@
               </div>
             </div>
             <!-- 其他快捷键使用普通输入框 -->
-            <input
-              v-else
-              v-model="shortcut.displayValue"
-              @click="editShortcut(shortcut)"
-              @keydown="handleKeyDown($event, shortcut)"
-              @blur="handleInputBlur(shortcut)"
-              class="shortcut-input"
-              :class="{ editing: editingShortcut === shortcut }"
-              :placeholder="
-                editingShortcut === shortcut
-                  ? '按下快捷键...'
-                  : formatShortcutDisplay(shortcut.keys)
-              "
-              :readonly="editingShortcut !== shortcut"
-            />
+            <div v-else class="shortcut-input-wrapper">
+              <span
+                v-if="shortcut.conflict"
+                class="shortcut-conflict-icon"
+                @mouseenter="shortcut.showConflictTip = true"
+                @mouseleave="shortcut.showConflictTip = false"
+                @click="shortcut.showConflictTip = !shortcut.showConflictTip"
+                style="margin-right: 6px; cursor: pointer;"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="8" fill="#ff4d4f"/><path d="M8 4V9" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.5" r="1" fill="#fff"/></svg>
+              </span>
+              <input
+                v-model="shortcut.displayValue"
+                @click="editShortcut(shortcut)"
+                @keydown="handleKeyDown($event, shortcut)"
+                @keyup="handleKeyUp($event, shortcut)"
+                @blur="handleInputBlur(shortcut)"
+                :class="['shortcut-input', { editing: editingShortcut === shortcut }]"
+                :placeholder="
+                  editingShortcut === shortcut
+                    ? '请按下键位'
+                    : shortcut.displayValue ||
+                        (shortcut.keys && shortcut.keys.length > 0)
+                      ? formatShortcutDisplay(shortcut.keys)
+                      : '点击设置'
+                "
+                :readonly="editingShortcut !== shortcut"
+              />
+              <div
+                v-if="shortcut.conflict && shortcut.showConflictTip"
+                class="shortcut-conflict-tip"
+                style="position: absolute; left: 0; top: 36px; background: #fff2f0; color: #ff4d4f; border: 1px solid #ff4d4f; border-radius: 4px; padding: 4px 10px; font-size: 12px; z-index: 10; white-space: nowrap; box-shadow: 0 2px 8px rgba(255,77,79,0.08);"
+              >
+                快捷键冲突，可修改以恢复使用
+              </div>
+              <div
+                v-if="shortcut.displayValue && editingShortcut !== shortcut"
+                class="clear-icon"
+                @click="clearShortcut(shortcut)"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle cx="8" cy="8" r="8" fill="#999999" />
+                  <path
+                    d="M10 6L6 10M6 6L10 10"
+                    stroke="#ffffff"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -80,7 +123,7 @@ const selectedSendMethod = ref("enter");
 const sendMessageOptions = computed(() => [
   {
     value: "enter",
-    label: isMac.value ? "↵" : "Enter",
+    label: isMac.value ? "Enter" : "Enter",
     keys: ["Enter"],
   },
   {
@@ -95,30 +138,20 @@ const sendMessageOptions = computed(() => [
   },
 ]);
 
-// 获取系统信息
-onMounted(async () => {
-  try {
-    const systemInfo = await ipcRenderer.invoke("get-system-info");
-    isMac.value = systemInfo.osName === "macOS";
-
-    // 初始化快捷键显示值
-    initShortcutDisplayValues();
-  } catch (error) {
-    console.error("获取系统信息失败:", error);
-  }
-});
-
-// 根据操作系统转换快捷键
+// 1. 优化 convertKeysForOS，Command/Control 显示更直观
 const convertKeysForOS = (keys) => {
   if (isMac.value) {
     return keys.map((key) => {
       switch (key) {
         case "Ctrl":
+        case "Control":
+          return "⌘"; // macOS 上统一显示为 Command
+        case "Cmd":
           return "⌘";
         case "Alt":
           return "⌥";
         case "Shift":
-          return "⇧";
+          return "Shift";
         case "Enter":
           return "↵";
         default:
@@ -129,10 +162,12 @@ const convertKeysForOS = (keys) => {
     return keys.map((key) => {
       switch (key) {
         case "⌘":
+        case "Cmd":
+        case "Control":
           return "Ctrl";
         case "⌥":
           return "Alt";
-        case "⇧":
+        case "Shift":
           return "Shift";
         case "↵":
           return "Enter";
@@ -143,6 +178,110 @@ const convertKeysForOS = (keys) => {
   }
 };
 
+// 标准化 keys 用于冲突检测
+const normalizeKeys = (keys) => keys.map(k => {
+  switch (k) {
+    case "⌘":
+    case "Command":
+    case "Cmd":
+      return "Cmd";
+    case "Control":
+    case "Ctrl":
+      return "Ctrl";
+    case "Alt":
+    case "⌥":
+      return "Alt";
+    case "Shift":
+    case "⇧":
+      return "Shift";
+    case "↵":
+    case "Enter":
+      return "Enter";
+    default:
+      return k;
+  }
+});
+
+// 2. windowShortcuts 初始化时动态设置 keys
+const getDefaultShortcuts = () => [
+  {
+    key: "sendMessage",
+    name: "sendMessage",
+    desc: "sendMessageDesc",
+    keys: ["Enter"],
+    displayValue: "",
+    conflict: false,
+    conflictMsg: '',
+    showConflictTip: false,
+  },
+  {
+    key: "screenshot",
+    name: "screenshot",
+    desc: "screenshotDesc",
+    keys: isMac.value ? ["⌘", "Shift", "A"] : ["Ctrl", "Shift", "A"],
+    displayValue: "",
+    conflict: false,
+    conflictMsg: '',
+    showConflictTip: false,
+  },
+  {
+    key: "showHideWindow",
+    name: "showHideWindow",
+    desc: "showHideWindowDesc",
+    keys: isMac.value ? ["⌘", "W"] : ["Ctrl", "W"],
+    displayValue: "",
+    conflict: false,
+    conflictMsg: '',
+    showConflictTip: false,
+  },
+  {
+    key: "zoomWindow",
+    name: "zoomWindow",
+    desc: "zoomWindowDesc",
+    keys: isMac.value ? ["⌘", "+"] : ["Ctrl", "+"],
+    displayValue: "",
+    conflict: false,
+    conflictMsg: '',
+    showConflictTip: false,
+  },
+  {
+    key: "shrinkWindow",
+    name: "shrinkWindow",
+    desc: "shrinkWindowDesc",
+    keys: isMac.value ? ["⌘", "-"] : ["Ctrl", "-"],
+    displayValue: "",
+    conflict: false,
+    conflictMsg: '',
+    showConflictTip: false,
+  },
+  {
+    key: "resetZoom",
+    name: "resetZoom",
+    desc: "resetZoomDesc",
+    keys: isMac.value ? ["⌘", "0"] : ["Ctrl", "0"],
+    displayValue: "",
+    conflict: false,
+    conflictMsg: '',
+    showConflictTip: false,
+  },
+];
+
+const windowShortcuts = ref(getDefaultShortcuts());
+
+// 3. 在 onMounted 时根据系统重新初始化快捷键
+onMounted(async () => {
+  try {
+    const systemInfo = await ipcRenderer.invoke("get-system-info");
+    isMac.value = systemInfo.osName === "macOS";
+    // 重新初始化快捷键
+    windowShortcuts.value = getDefaultShortcuts();
+    // 初始化快捷键显示值
+    initShortcutDisplayValues();
+  } catch (error) {
+    console.error("获取系统信息失败:", error);
+  }
+});
+
 // 格式化快捷键显示
 const formatShortcutDisplay = (keys) => {
   if (!keys || keys.length === 0) return "";
@@ -150,57 +289,16 @@ const formatShortcutDisplay = (keys) => {
   return convertedKeys.join(" + ");
 };
 
-// 窗口相关快捷键
-const windowShortcuts = ref([
-  {
-    key: "sendMessage",
-    name: "sendMessage",
-    desc: "sendMessageDesc",
-    keys: ["Enter"],
-    displayValue: "",
-  },
-  {
-    key: "screenshot",
-    name: "screenshot",
-    desc: "screenshotDesc",
-    keys: ["Ctrl","shift","A"],
-    displayValue: "",
-  },
-  {
-    key: "showHideWindow",
-    name: "showHideWindow",
-    desc: "showHideWindowDesc",
-    keys: ["Ctrl", "W"],
-    displayValue: "",
-  },
-  {
-    key: "zoomWindow",
-    name: "zoomWindow",
-    desc: "zoomWindowDesc",
-    keys: ["Ctrl", "+"],
-    displayValue: "",
-  },
-  {
-    key: "shrinkWindow",
-    name: "shrinkWindow",
-    desc: "shrinkWindowDesc",
-    keys: ["Ctrl", "-"],
-    displayValue: "",
-  },
-  {
-    key: "resetZoom",
-    name: "resetZoom",
-    desc: "resetZoomDesc",
-    keys: ["Ctrl", "0"],
-    displayValue: "",
-  },
-]);
-
 // 初始化快捷键显示值
 const initShortcutDisplayValues = () => {
   windowShortcuts.value.forEach((shortcut) => {
     if (shortcut.key !== "sendMessage") {
-      shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+      // 只有当keys数组不为空时才设置displayValue
+      if (shortcut.keys && shortcut.keys.length > 0) {
+        shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+      } else {
+        shortcut.displayValue = "";
+      }
     }
   });
 };
@@ -239,7 +337,14 @@ const selectSendMethod = (method) => {
 // 编辑快捷键
 const editShortcut = (shortcut) => {
   editingShortcut.value = shortcut;
-  shortcut.displayValue = "";
+  shortcut.displayValue = "请按下键位";
+  currentPressedKeys.value.clear();
+
+  // 清除之前的定时器
+  if (keyPressTimer.value) {
+    clearTimeout(keyPressTimer.value);
+  }
+
   // 聚焦到输入框
   setTimeout(() => {
     const input = document.querySelector(".shortcut-input.editing");
@@ -248,6 +353,11 @@ const editShortcut = (shortcut) => {
     }
   }, 50);
 };
+
+// 当前按下的键位状态
+const currentPressedKeys = ref(new Set());
+const keyPressTimer = ref(null);
+const isProcessingConflictCheck = ref(false);
 
 // 处理按键输入
 const handleKeyDown = (event, shortcut) => {
@@ -259,15 +369,26 @@ const handleKeyDown = (event, shortcut) => {
 
   const keys = [];
 
-  // 检测修饰键
-  if (event.ctrlKey || event.metaKey) {
-    keys.push(isMac.value ? "⌘" : "Ctrl");
+  // 检测修饰键 - 分别检测每个修饰键
+  if (event.ctrlKey) {
+    const ctrlKey = isMac.value ? "Control" : "Ctrl";
+    keys.push(ctrlKey);
+    currentPressedKeys.value.add(ctrlKey);
+  }
+  if (event.metaKey) {
+    const metaKey = isMac.value ? "⌘" : "Win";
+    keys.push(metaKey);
+    currentPressedKeys.value.add(metaKey);
   }
   if (event.altKey) {
-    keys.push(isMac.value ? "⌥" : "Alt");
+    const altKey = isMac.value ? "⌥" : "Alt";
+    keys.push(altKey);
+    currentPressedKeys.value.add(altKey);
   }
   if (event.shiftKey) {
-    keys.push(isMac.value ? "⇧" : "Shift");
+    const shiftKey = isMac.value ? "Shift" : "Shift";
+    keys.push(shiftKey);
+    currentPressedKeys.value.add(shiftKey);
   }
 
   // 检测主键
@@ -298,52 +419,513 @@ const handleKeyDown = (event, shortcut) => {
       case "Escape":
         // ESC键取消编辑
         editingShortcut.value = null;
+        currentPressedKeys.value.clear();
+        if (keyPressTimer.value) {
+          clearTimeout(keyPressTimer.value);
+        }
         shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+
+        // 让输入框失去焦点
+        const input = document.querySelector(".shortcut-input.editing");
+        if (input) {
+          input.blur();
+        }
         return;
       default:
         displayKey = key.toUpperCase();
     }
 
     keys.push(displayKey);
+    currentPressedKeys.value.add(displayKey);
   }
 
-  if (keys.length > 0) {
-    shortcut.displayValue = keys.join(" + ");
+  // 实时显示当前已按下的所有键
+  shortcut.displayValue = keys.join(" + ");
 
-    // 更新内部键值（用于保存）
-    shortcut.keys = keys.map((k) => {
-      switch (k) {
-        case "⌘":
-          return "Ctrl";
-        case "⌥":
-          return "Alt";
-        case "⇧":
-          return "Shift";
-        case "↵":
-          return "Enter";
-        default:
-          return k;
+  // 判断是否包含功能键（修饰键）
+  const hasFunctionKey = keys.some(
+    (key) =>
+      key === "⌘" ||
+      key === "Ctrl" ||
+      key === "⌥" ||
+      key === "Alt" ||
+      key === "⇧" ||
+      key === "Shift"
+  );
+
+  // 检查键位数量限制 - 只有在不包含功能键时才立即校验
+  if (!hasFunctionKey) {
+    if (keys.length > 3) {
+      // 超过3个键位，立即回显上次设置的快捷键并失去焦点
+      if (shortcut.keys && shortcut.keys.length > 0) {
+        shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+      } else {
+        shortcut.displayValue = "";
       }
-    });
 
-    // 设置快捷键后自动退出编辑模式
-    setTimeout(() => {
+      // 先获取输入框引用，再清除编辑状态
+      const input = document.querySelector(".shortcut-input.editing");
+
+      // 立即失去焦点
       editingShortcut.value = null;
-    }, 500);
+      currentPressedKeys.value.clear();
+      if (keyPressTimer.value) {
+        clearTimeout(keyPressTimer.value);
+      }
+
+      // 让输入框失去焦点
+      if (input) {
+        input.blur();
+      }
+      return;
+    }
+
+    if (keys.length < 2) {
+      // 少于2个键位，立即回显上次设置的快捷键并失去焦点
+      if (shortcut.keys && shortcut.keys.length > 0) {
+        shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+      } else {
+        shortcut.displayValue = "";
+      }
+
+      // 先获取输入框引用，再清除编辑状态
+      const input = document.querySelector(".shortcut-input.editing");
+
+      // 立即失去焦点
+      editingShortcut.value = null;
+      currentPressedKeys.value.clear();
+      if (keyPressTimer.value) {
+        clearTimeout(keyPressTimer.value);
+      }
+
+      // 让输入框失去焦点
+      if (input) {
+        input.blur();
+      }
+      return;
+    }
+  }
+
+  // 只有在有完整的快捷键组合时才显示，避免显示不完整的组合
+  // const hasMainKey = keys.some(
+  //   (key) => !["⌘", "Control", "Ctrl", "⌥", "Alt", "Shift", "Win"].includes(key)
+  // );
+  //
+  // if (hasMainKey && keys.length >= 2) {
+  //   shortcut.displayValue = keys.join(" + ");
+  // } else if (keys.length === 1 && hasMainKey) {
+  //   shortcut.displayValue = keys.join(" + ");
+  // } else {
+  //   shortcut.displayValue = "请按下键位";
+  // }
+
+  // 清除之前的定时器
+  if (keyPressTimer.value) {
+    clearTimeout(keyPressTimer.value);
+  }
+
+  // 设置定时器，在用户停止按键后保存快捷键
+  keyPressTimer.value = setTimeout(async () => {
+    if (keys.length >= 2 && keys.length <= 3) {
+      // 转换为标准格式用于冲突检测
+      const keysForConflictCheck = keys.map((k) => {
+        switch (k) {
+          case "⌘":
+            return "Cmd";
+          case "Control":
+            return "Ctrl";
+          case "⌥":
+            return "Alt";
+          case "Shift":
+            return "Shift";
+          case "↵":
+            return "Enter";
+          default:
+            return k;
+        }
+      });
+
+      try {
+        const conflictResult = await checkHotkeyConflict(
+          shortcut,
+          keysForConflictCheck
+        );
+
+        console.log('快捷键检测结果:', conflictResult, keysForConflictCheck);
+        if (
+          conflictResult.hasConflict ||
+          (conflictResult.error && conflictResult.error.includes('Invalid key combination'))
+        ) {
+          shortcut.displayValue = '请按下键位';
+          shortcut.keys = [];
+          shortcut.conflict = true;
+          shortcut.conflictMsg = conflictResult.error || '快捷键冲突';
+          setTimeout(() => {}, 2000);
+          return;
+        } else {
+          shortcut.conflict = false;
+          shortcut.conflictMsg = '';
+        }
+
+        // 无冲突，更新内部键值
+        shortcut.keys = keysForConflictCheck;
+        shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+
+        // 保存成功，退出编辑模式并失去焦点
+        editingShortcut.value = null;
+        currentPressedKeys.value.clear();
+
+        // 让输入框失去焦点
+        const input = document.querySelector(".shortcut-input.editing");
+        if (input) {
+          input.blur();
+        }
+      } catch (error) {
+        console.error("快捷键检测出错:", error);
+        // 出错时恢复原值
+        if (shortcut.keys && shortcut.keys.length > 0) {
+          shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+        } else {
+          shortcut.displayValue = "";
+        }
+        // 退出编辑模式
+        editingShortcut.value = null;
+        currentPressedKeys.value.clear();
+        const input = document.querySelector(".shortcut-input.editing");
+        if (input) {
+          input.blur();
+        }
+      }
+    }
+  }, 200); // 200ms后自动保存
+};
+
+// 处理按键释放
+const handleKeyUp = (event, shortcut) => {
+  if (editingShortcut.value !== shortcut) return;
+
+  // 从当前按下的键位中移除释放的键
+  const key = event.key;
+  let displayKey = key;
+
+  switch (key) {
+    case "Control":
+      currentPressedKeys.value.delete(isMac.value ? "Control" : "Ctrl");
+      break;
+    case "Meta":
+      currentPressedKeys.value.delete(isMac.value ? "⌘" : "Win");
+      break;
+    case "Alt":
+      currentPressedKeys.value.delete(isMac.value ? "⌥" : "Alt");
+      break;
+    case "Shift":
+      currentPressedKeys.value.delete(isMac.value ? "Shift" : "Shift");
+      break;
+    case "Enter":
+      displayKey = isMac.value ? "↵" : "Enter";
+      currentPressedKeys.value.delete(displayKey);
+      break;
+    case " ":
+      currentPressedKeys.value.delete("Space");
+      break;
+    default:
+      currentPressedKeys.value.delete(key.toUpperCase());
+  }
+
+  // 松手即检测：如果所有键都松开，立即失焦并检测
+  if (currentPressedKeys.value.size === 0 && editingShortcut.value === shortcut) {
+    // 立即退出编辑模式并失去焦点
+    editingShortcut.value = null;
+    const input = document.querySelector(".shortcut-input.editing");
+    if (input) {
+      input.blur();
+    }
+    // 解析当前显示的组合
+    const currentKeys = shortcut.displayValue
+      .split(" + ")
+      .filter((k) => k.trim());
+    const isValidShortcut = currentKeys.length >= 2 && currentKeys.length <= 3;
+    if (isValidShortcut) {
+      // 转换为标准格式用于冲突检测
+      const keysForConflictCheck = currentKeys.map((k) => {
+        switch (k) {
+          case "⌘":
+            return "Cmd";
+          case "Control":
+            return "Ctrl";
+          case "⌥":
+            return "Alt";
+          case "Shift":
+            return "Shift";
+          case "↵":
+            return "Enter";
+          default:
+            return k;
+        }
+      });
+      // 检测快捷键冲突（包括内部和系统级）
+      checkHotkeyConflict(shortcut, keysForConflictCheck).then((conflictResult) => {
+        console.log('快捷键检测结果:', conflictResult, keysForConflictCheck);
+        if (
+          conflictResult.hasConflict ||
+          (conflictResult.error && conflictResult.error.includes('Invalid key combination'))
+        ) {
+          shortcut.displayValue = '请按下键位';
+          shortcut.keys = [];
+          shortcut.conflict = true;
+          shortcut.conflictMsg = conflictResult.error || '快捷键冲突';
+          setTimeout(() => {}, 2000);
+        } else {
+          // 快捷键有效且无冲突，保存设置
+          shortcut.keys = keysForConflictCheck;
+          shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+          shortcut.conflict = false;
+          shortcut.conflictMsg = '';
+        }
+        if (keyPressTimer.value) {
+          clearTimeout(keyPressTimer.value);
+        }
+      });
+    } else {
+      // 快捷键无效，恢复原值
+      if (shortcut.keys && shortcut.keys.length > 0) {
+        shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+      } else {
+        shortcut.displayValue = "";
+      }
+      if (keyPressTimer.value) {
+        clearTimeout(keyPressTimer.value);
+      }
+    }
+  }
+};
+
+// 检测应用内部快捷键冲突
+const checkInternalConflict = (currentShortcut, keys) => {
+  const keysString = normalizeKeys(keys).join("+");
+  // 检查是否与其他快捷键冲突
+  for (const shortcut of windowShortcuts.value) {
+    if (
+      shortcut.key !== currentShortcut.key &&
+      shortcut.keys &&
+      shortcut.keys.length > 0
+    ) {
+      const existingKeysString = normalizeKeys(shortcut.keys).join("+");
+      if (existingKeysString === keysString) {
+        return {
+          hasConflict: true,
+          conflictWith: shortcut.name,
+          error: `与"${getI18nPath(shortcut.name)}"冲突`,
+        };
+      }
+    }
+  }
+  return { hasConflict: false };
+};
+
+// 带超时的系统级检测
+const checkSystemConflictWithTimeout = async (keys, timeout = 3000) => {
+  return new Promise(async (resolve) => {
+    const timeoutId = setTimeout(() => {
+      resolve({ hasConflict: false, error: "检测超时" });
+    }, timeout);
+
+    try {
+      const result = await ipcRenderer.invoke("check-hotkey-conflict", keys);
+      clearTimeout(timeoutId);
+      resolve(result);
+    } catch (error) {
+      clearTimeout(timeoutId);
+      resolve({ hasConflict: false, error: error.message });
+    }
+  });
+};
+
+// 检测快捷键冲突（包括内部和系统级）
+const checkHotkeyConflict = async (currentShortcut, keys) => {
+  try {
+    // 首先检测应用内部冲突
+    const internalResult = checkInternalConflict(currentShortcut, keys);
+    if (internalResult.hasConflict) {
+      return internalResult;
+    }
+
+    // 然后检测系统级冲突（带超时）
+    const systemResult = await checkSystemConflictWithTimeout(keys, 2000);
+    return systemResult;
+  } catch (error) {
+    console.error("检测快捷键冲突失败:", error);
+    return { hasConflict: false, error: error.message };
   }
 };
 
 // 处理输入框失焦
-const handleInputBlur = (shortcut) => {
+const handleInputBlur = async (shortcut) => {
   if (editingShortcut.value === shortcut) {
+    // 立即清除按键状态和编辑状态
     editingShortcut.value = null;
+    currentPressedKeys.value.clear();
 
-    // 如果没有设置快捷键，恢复原值
-    if (!shortcut.displayValue) {
-      shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+    // 如果当前显示的是不完整的快捷键组合，先恢复原值
+    if (
+      shortcut.displayValue &&
+      !shortcut.displayValue.includes("检测") &&
+      !shortcut.displayValue.includes("冲突") &&
+      shortcut.displayValue !== "请按下键位"
+    ) {
+      // 检查是否是有效的快捷键组合
+      const currentKeys = shortcut.displayValue
+        .split(" + ")
+        .filter((k) => k.trim());
+      const hasMainKey = currentKeys.some(
+        (key) =>
+          !["⌘", "Control", "Ctrl", "⌥", "Alt", "Shift", "Win"].includes(key)
+      );
+
+      // 如果没有主键，说明是不完整的组合，恢复原值
+      if (!hasMainKey) {
+        if (shortcut.keys && shortcut.keys.length > 0) {
+          shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+        } else {
+          shortcut.displayValue = "";
+        }
+        return;
+      }
+    }
+
+    // 清除定时器
+    if (keyPressTimer.value) {
+      clearTimeout(keyPressTimer.value);
+    }
+
+    // 校验当前显示的快捷键是否有效
+    const currentKeys = shortcut.displayValue
+      .split(" + ")
+      .filter((k) => k.trim());
+    const isValidShortcut = currentKeys.length >= 2 && currentKeys.length <= 3;
+
+    // 判断是否包含功能键
+    const hasFunctionKey = currentKeys.some(
+      (key) =>
+        key === "⌘" ||
+        key === "Ctrl" ||
+        key === "⌥" ||
+        key === "Alt" ||
+        key === "⇧" ||
+        key === "Shift"
+    );
+
+    if (shortcut.displayValue && shortcut.displayValue !== "请按下键位") {
+      if (isValidShortcut) {
+        // 转换为标准格式用于冲突检测
+        const keysForConflictCheck = currentKeys.map((k) => {
+          switch (k) {
+            case "⌘":
+              return "Cmd";
+            case "Control":
+              return "Ctrl";
+            case "⌥":
+              return "Alt";
+            case "Shift":
+              return "Shift";
+            case "↵":
+              return "Enter";
+            default:
+              return k;
+          }
+        });
+
+        // 检测快捷键冲突（包括内部和系统级）
+        shortcut.displayValue = "检测冲突中...";
+
+        try {
+          const conflictResult = await checkHotkeyConflict(
+            shortcut,
+            keysForConflictCheck
+          );
+
+          console.log('快捷键检测结果:', conflictResult, keysForConflictCheck);
+          if (
+            conflictResult.hasConflict ||
+            (conflictResult.error && conflictResult.error.includes('Invalid key combination'))
+          ) {
+            shortcut.displayValue = '请按下键位';
+            shortcut.keys = [];
+            shortcut.conflict = true;
+            shortcut.conflictMsg = conflictResult.error || '快捷键冲突';
+            setTimeout(() => {}, 2000);
+            return;
+          }
+
+          // 快捷键有效且无冲突，保存设置
+          shortcut.keys = keysForConflictCheck;
+          shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+        } catch (error) {
+          console.error("快捷键检测出错:", error);
+          // 出错时恢复原值
+          if (shortcut.keys && shortcut.keys.length > 0) {
+            shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+          } else {
+            shortcut.displayValue = "";
+          }
+        }
+      } else {
+        // 快捷键无效，恢复原值
+        if (shortcut.keys && shortcut.keys.length > 0) {
+          shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+        } else {
+          shortcut.displayValue = "";
+        }
+      }
+    } else {
+      // 没有输入内容，恢复原值
+      if (shortcut.keys && shortcut.keys.length > 0) {
+        shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+      } else {
+        shortcut.displayValue = "";
+      }
     }
   }
 };
+
+// 清除快捷键
+const clearShortcut = (shortcut) => {
+  shortcut.displayValue = "";
+  shortcut.keys = [];
+  // 确保退出编辑状态
+  if (editingShortcut.value === shortcut) {
+    editingShortcut.value = null;
+    currentPressedKeys.value.clear();
+    if (keyPressTimer.value) {
+      clearTimeout(keyPressTimer.value);
+    }
+  }
+};
+
+// 重置所有编辑状态（调试用）
+const resetAllStates = () => {
+  editingShortcut.value = null;
+  currentPressedKeys.value.clear();
+  if (keyPressTimer.value) {
+    clearTimeout(keyPressTimer.value);
+  }
+
+  // 重置所有快捷键的显示值
+  windowShortcuts.value.forEach((shortcut) => {
+    if (shortcut.key !== "sendMessage") {
+      if (shortcut.keys && shortcut.keys.length > 0) {
+        shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+      } else {
+        shortcut.displayValue = "";
+      }
+    }
+  });
+};
+
+// 在开发环境下暴露重置函数到全局，方便调试
+if (process.env.NODE_ENV === "development") {
+  window.resetShortcutStates = resetAllStates;
+}
 
 // 点击外部关闭下拉菜单
 document.addEventListener("click", (e) => {
@@ -375,7 +957,7 @@ document.addEventListener("click", (e) => {
     background: #f7f7f7;
     border-radius: 12px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
+    overflow: visible;
 
     .shortcut-item {
       display: flex;
@@ -384,6 +966,7 @@ document.addEventListener("click", (e) => {
       padding: 16px 20px;
       position: relative;
       transition: all 0.2s;
+      overflow: visible;
 
       &::after {
         content: "";
@@ -465,8 +1048,8 @@ document.addEventListener("click", (e) => {
               transition: transform 0.2s;
               margin-left: 8px;
               img {
-                width: 24px;
-                height: 24px;
+                width: 18px;
+                height: 18px;
                 display: block;
               }
             }
@@ -526,39 +1109,123 @@ document.addEventListener("click", (e) => {
           }
         }
 
-        // 普通输入框样式
-        .shortcut-input {
-            width: 70px;
-          height: 32px;
-          padding: 0 12px;
-          border: 1px solid #ddd;
-          border-radius: 6px;
-          font-size: 12px;
-          font-weight: 500;
-          text-align: center;
-          color: #666;
-          background: #fff;
-          font-family:
-            "SF Mono", "Monaco", "Inconsolata", "Roboto Mono", monospace;
-          cursor: pointer;
-          transition: all 0.2s;
+        // 普通输入框包装器样式
+        .shortcut-input-wrapper {
+          position: relative;
+          display: flex;
+          align-items: center;
+          overflow: visible;
 
-          &:focus {
-            outline: none;
-            border-color: #409eff;
+          .shortcut-input {
+            width: 120px;
+            height: 32px;
+            padding: 0 32px 0 12px; // 右侧留出空间给清除图标
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            text-align: center;
+            color: #666;
             background: #fff;
-            box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.1);
+            font-family:
+              "SF Mono", "Monaco", "Inconsolata", "Roboto Mono", monospace;
+            cursor: pointer;
+            transition: all 0.2s;
+
+            &:focus {
+              outline: none;
+              border-color: #409eff;
+              background: #fff;
+              box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+            }
+
+            &.editing {
+              animation: none !important;
+              
+            }
+
+            &.conflict {
+              border-color: #ff4d4f;
+              background: #fff2f0;
+              color: #ff4d4f;
+              box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.1);
+            }
+
+            &.checking {
+              border-color: #faad14;
+              background: #fffbe6;
+              color: #faad14;
+              box-shadow: 0 0 0 2px rgba(250, 173, 20, 0.1);
+            }
+
+            &::placeholder {
+              color: #999;
+            }
           }
 
-          &.editing {
-            border-color: #52c41a;
-            background: #f6ffed;
-            box-shadow: 0 0 0 2px rgba(82, 196, 26, 0.1);
-            animation: pulse 1.5s infinite;
+          .shortcut-conflict-icon {
+            position: absolute;
+            left: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+
+            &:hover {
+              opacity: 0.8;
+              transform: translateY(-50%) scale(1.1);
+            }
+
+            svg {
+              width: 16px;
+              height: 16px;
+            }
           }
 
-          &::placeholder {
-            color: #999;
+          .shortcut-conflict-tip {
+            position: absolute;
+            right: 0;
+            top: 36px;
+            background: #fff2f0;
+            color: #ff4d4f;
+            border: 1px solid #ff4d4f;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 12px;
+            z-index: 99999;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(255,77,79,0.08);
+            width: fit-content;
+            word-break: break-all;
+          }
+
+          .clear-icon {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+
+            &:hover {
+              opacity: 0.8;
+              transform: translateY(-50%) scale(1.1);
+            }
+
+            svg {
+              width: 16px;
+              height: 16px;
+            }
           }
         }
 

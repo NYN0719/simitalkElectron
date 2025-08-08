@@ -47,6 +47,7 @@ import MessageStatusManager from "./utils/messageStatusManager";
 import './ipcMain/ipcMainPreview';
 import './ipcMain/ipcMainSetup';
 import { registerMediaHandlers } from './mediaManager';
+import { registerHotkeyIpcHandlers } from './ipcMain/ipcMainHotKey.js';
 let myWindow = null;
 let searchWindow = null;
 let tray = null;
@@ -619,6 +620,13 @@ if (!gotTheLock) {
     };
     return systemInfo;
   });
+
+  // 快捷键冲突检测 - 内联实现
+  // const checkHotkeyConflict = async (keys) => { ... }
+  // const checkMultipleHotkeyConflicts = async (hotkeyList) => { ... }
+  // ipcMain.handle("check-hotkey-conflict", ...)
+  // ipcMain.handle("check-multiple-hotkey-conflicts", ...)
+  registerHotkeyIpcHandlers();
   ipcMain.on('reportSessionSetting',()=>{
     reportSessionSetting();
   })
