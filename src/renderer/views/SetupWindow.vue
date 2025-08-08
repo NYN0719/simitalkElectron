@@ -125,6 +125,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   position: relative;
+  overflow: hidden;
 
   .toolbar {
     width: 110px;

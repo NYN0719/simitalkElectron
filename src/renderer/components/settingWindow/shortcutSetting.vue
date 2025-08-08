@@ -399,7 +399,9 @@ const editShortcut = (shortcut) => {
   // 清空显示值，让占位符显示"请按下键位"
   shortcut.displayValue = "";
   currentPressedKeys.value.clear();
-
+  shortcut.conflict = false;
+  shortcut.conflictMsg = "";
+  shortcut.showConflictTip = false;
   // 清除之前的定时器
   if (keyPressTimer.value) {
     clearTimeout(keyPressTimer.value);
@@ -999,6 +1001,10 @@ const resetToDefault = () => {
       shortcut.keys = [...defaultShortcuts[shortcut.key]];
       shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
     }
+    // 清除所有冲突状态
+    shortcut.conflict = false;
+    shortcut.conflictMsg = "";
+    shortcut.showConflictTip = false;
   });
 
   // 重置发送消息方式
