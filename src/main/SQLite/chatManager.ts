@@ -788,7 +788,7 @@ class ChatManager {
   }
   // 获取媒体列表
   async getMediaList(sessionID: number, msgTypes=[1,13]) {
-    const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND msgType IN (${msgTypes.join(",")})`;
+    const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND msgType IN (${msgTypes.join(",")}) ORDER BY msgTime ASC`;
     const db = getDatabaseConnection();
     return new Promise<ChatDataStruct[]>((resolve, reject) => {
       db?.all(sql, [sessionID], (err, rows: ChatDataStruct[]) => {
