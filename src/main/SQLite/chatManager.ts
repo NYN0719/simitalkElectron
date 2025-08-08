@@ -274,6 +274,88 @@ class ChatManager {
         });
     }
 
+    async batchInsertChatData(items: ChatDataStruct[]): Promise<void> {
+        if (items.length === 0) {
+            return Promise.resolve();
+        }
+
+        const db = getDatabaseConnection();
+        if (!db) {
+            throw new Error("数据库连接失败");
+        }
+
+        return new Promise<void>((resolve, reject) => {
+            // 开始事务
+            db.serialize(() => {
+                db.run("BEGIN TRANSACTION", (err) => {
+                    if (err) {
+                        reject(err);
+                        return;
+                    }
+
+                    const sql = `INSERT OR REPLACE INTO ${this.tableName} 
+                        (sessionID,chatType,clientMsgID, serverMsgID, senderID, msgBelong, msgType, msgState, msgTime, msgContent,messageTranslateContent,messageTranslateStatus,callIdList,isUnread) 
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+                    
+                    const stmt = db.prepare(sql);
+                    let errorOccurred = false;
+
+                    // 批量插入数据
+                    for (const item of items) {
+                        const params = [
+                            item.sessionID,
+                            item.chatType,
+                            item.clientMsgID,
+                            item.serverMsgID,
+                            item.senderID,
+                            item.msgBelong,
+                            item.msgType,
+                            item.msgState,
+                            item.msgTime,
+                            item.msgContent,
+                            item.messageTranslateContent,
+                            item.messageTranslateStatus,
+                            item.callIdList || '',
+                            item?.isUnread || 0
+                        ];
+
+                        stmt.run(params, function(err) {
+                            if (err && !errorOccurred) {
+                                errorOccurred = true;
+                                console.error("batchInsertChatData error:", err);
+                                stmt.finalize();
+                                db.run("ROLLBACK", () => {
+                                    reject(err);
+                                });
+                            }
+                        });
+                    }
+
+                    stmt.finalize((err) => {
+                        if (err && !errorOccurred) {
+                            errorOccurred = true;
+                            db.run("ROLLBACK", () => {
+                                reject(err);
+                            });
+                            return;
+                        }
+
+                        if (!errorOccurred) {
+                            // 提交事务
+                            db.run("COMMIT", (commitErr) => {
+                                if (commitErr) {
+                                    reject(commitErr);
+                                } else {
+                                    resolve();
+                                }
+                            });
+                        }
+                    });
+                });
+            });
+        });
+    }
+
     async updateChatData(clientMsgID: string, data: Partial<ChatDataStruct>): Promise<void> {
         const fields = Object.keys(data) as (keyof ChatDataStruct)[];
         if (fields.length === 0) {

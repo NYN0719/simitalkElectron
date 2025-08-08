@@ -311,13 +311,14 @@ export const getGroupChat = async (
   if (pageSize && (forcePage || latest)) {
     args.pageSize = pageSize;
   }
-  // console.log('------------------',Date.now())
-  // console.log('查询群聊',Date.now())
+  console.time('获取群聊数据')
+  console.log('------------------',Date.now())
+  console.log('查询群聊',Date.now())
   let groupInfo = await getChatDataFromTable(args,1);
-  // console.log('数据拿到',Date.now())
+  console.log('数据拿到',Date.now())
   // 查询用户信息开始
   const { userInfo } = getState();
-  // console.log('userInfo',Date.now())
+  console.log('userInfo',Date.now())
   if(latest&&groupInfo.length>0){
     setMsgReadStatusToServer({
       msg:groupInfo[groupInfo.length-1],
@@ -345,7 +346,7 @@ export const getGroupChat = async (
     }
   });
   // 查询用户信息结束
-  // console.log('数据处理1',Date.now())
+  console.log('数据处理1',Date.now())
   if (groupInfo && groupInfo.length) {
     // console.log('数据处理1.1',Date.now())
     for (let i = 0; i < groupInfo.length; i++) {
@@ -357,7 +358,8 @@ export const getGroupChat = async (
       }
     }
   }
-  // console.log('数据处理2',Date.now())
+  console.log('数据处理2',Date.now())
+  console.timeEnd('获取群聊数据')
   return groupInfo;
 };
 // 消息数据处理,将数据表的数据二次处理，供渲染进程使用

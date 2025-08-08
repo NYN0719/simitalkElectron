@@ -7,7 +7,7 @@ import FriendManager from "./friendManager";
 import GroupManager from "./groupManager";
 import GroupUserManager from "./groupUserManager";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
-
+import {mockInsertData} from './mockData'
 const sqlite3 = sqlite.verbose();
 import ChatManager from "./chatManager.js";
 let db: sqlite.Database | undefined = undefined;
@@ -42,6 +42,7 @@ function initDB(event, userId) {
           FriendManager.createTable(),
           GroupManager.createTable(),
         ]);
+        // mockInsertData()
         // await ChatManager.rebuildMsgTableWithUnique();
         const oldTables = await getAllOldChatTableNames();
         if (oldTables.length) {
