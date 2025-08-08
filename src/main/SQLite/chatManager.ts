@@ -208,10 +208,7 @@ class ChatManager {
             `CREATE INDEX IF NOT EXISTS idx_session_id ON ${this.tableName}(sessionID)`,
             `CREATE INDEX IF NOT EXISTS idx_chat_type ON ${this.tableName}(chatType)`,
             `CREATE UNIQUE INDEX IF NOT EXISTS idx_client_msg ON ${this.tableName}(clientMsgID)`,
-            `CREATE INDEX IF NOT EXISTS idx_sender ON ${this.tableName}(senderID)`,
-            `CREATE INDEX IF NOT EXISTS idx_msg_belong ON ${this.tableName}(msgBelong)`,
             `CREATE INDEX IF NOT EXISTS idx_msg_time ON ${this.tableName}(msgTime)`,
-            `CREATE INDEX IF NOT EXISTS idx_msg_type ON ${this.tableName}(msgType)`
         ];
         const db = getDatabaseConnection();
         return new Promise<void>((resolve, reject) => {
