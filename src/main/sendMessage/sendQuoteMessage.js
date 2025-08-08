@@ -18,11 +18,12 @@ import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 import { aesEncrypt } from '../utils'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
-import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
 import ChatManager from "../SQLite/chatManager";
+import SessionManager from '../SQLite/sessionManager.ts'
+
 const Adaptation = (messageText, callIdList) => {
     const callSign = '\u00A0';
     try {
@@ -70,7 +71,7 @@ async function sendQuoteMessage(data) {
         objectType: 1,
     }
 
-    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
+    const localSession = await SessionManager.getSessionByThirdID(data.targetID) || [];
     let sessionItemData = {
         ...localSession[0],
         thirdID: data.targetID,

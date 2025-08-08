@@ -2,12 +2,13 @@ import { app } from "electron";
 import sqlite from "sqlite3";
 import { store } from "../ele-store.js";
 import { resolve } from "path";
-import { createSessionTable } from "./sessionSQLiteManager.js";
 import FriendManager from "./friendManager";
 import GroupManager from "./groupManager";
 import GroupUserManager from "./groupUserManager";
+import SessionManager from "./sessionManager";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
-import {mockInsertData} from './mockData'
+// import {mockInsertData} from './mockData'
+
 const sqlite3 = sqlite.verbose();
 import ChatManager from "./chatManager.js";
 let db: sqlite.Database | undefined = undefined;
@@ -36,7 +37,7 @@ function initDB(event, userId) {
         await deleteEmptyTablesOptimized();
         // 创建必要表
         await Promise.all([
-          createSessionTable(),
+          SessionManager.createTable(),
           GroupUserManager.createTable(),
           ChatManager.createTable(),
           FriendManager.createTable(),
@@ -130,94 +131,7 @@ function createTable(sql: string) {
   });
 }
 
-/**
- * 将数据插入到指定的数据库表中。
- * @param {string} tableName 要插入数据的表名。
- * @param {Object} data 要插入的数据对象，键值对形式表示。
- * @param {function} callback 回调方法。
- */
-async function insertDataToTable(tableName: string, data: any) {
-  return new Promise<void>((resolve, reject) => {
-    const keys = Object.keys(data);
-    const values = Object.values(data);
-    const sql = `INSERT INTO ${tableName} (${keys.join(",")}) VALUES (${values.map((v) => "?").join(",")})`;
-    db?.run(sql, values, function (err) {
-      if (err) {
-        reject(err);
-      } else {
-        resolve();
-      }
-    });
-  });
-}
 
-/**
- * 从指定表中删除满足条件的数据行
- * @param {string} tableName 要操作的表名
- * @param {string} key 删除条件中的键名
- * @param {any} value 删除条件中的键值
- * @returns {void} 不返回任何内容
- */
-function deleteDataFromTable(tableName, key, value) {
-  return new Promise<void>((resolve, reject) => {
-    db?.run(
-      `DELETE FROM ${tableName} WHERE ${key} = ?`,
-      [value],
-      function (err) {
-        if (err) {
-          reject(err);
-        } else {
-          resolve();
-        }
-      }
-    );
-  });
-}
-
-/**
- * 更新表格中的数据
- * @param {string} tableName 表格名称
- * @param {Object} data 要更新的数据对象，键值对形式
- * @param {string} key 更新数据时使用的查询键
- * @param {any} value 更新数据时使用的查询值
- */
-async function updateDataToTable(tableName, data, key, value) {
-  return new Promise<void>((resolve, reject) => {
-    // 获取数据对象中的所有键
-    const keys = Object.keys(data);
-    // 获取数据对象中的所有值
-    const values = Object.values(data);
-    // 构造SQL语句，使用占位符以防止SQL注入
-    const sql = `UPDATE ${tableName} SET ${keys.map((k) => `${k} = ?`).join(",")} WHERE ${key} = ?`;
-    // 执行SQL语句
-    db?.run(sql, [...values, value], function (err) {
-      if (err) {
-        // 如果有错误，打印错误信息
-        console.error("updateDataToTable", err.message);
-        reject(err);
-      } else {
-        // 如果没有错误，执行的SQL语句会更新对应的行数据
-        resolve();
-      }
-    });
-  });
-}
-
-async function insertColumnToTable(tableName, columnName, columnType) {
-  return new Promise<void>((resolve, reject) => {
-    db?.run(
-      `ALTER TABLE ${tableName} ADD COLUMN ${columnName} ${columnType}`,
-      function (err) {
-        if (err) {
-          reject(err);
-        } else {
-          console.log(`Column ${columnName} added to table ${tableName}`);
-          resolve();
-        }
-      }
-    );
-  });
-}
 
 /**
  * 从指定表格中根据键值对获取数据
@@ -285,40 +199,7 @@ function selectTable(tableName, column, sort) {
   });
 }
 
-async function deleteTable(tableName) {
-  return new Promise<void>((resolve, reject) => {
-    db?.run(`DROP TABLE IF EXISTS ${tableName}`, function (err) {
-      if (err) {
-        console.error(err.message);
-        reject(err);
-      } else {
-        console.log(`Table ${tableName} deleted`);
-        resolve();
-      }
-    });
-  });
-}
 
-/**
- * 将数据插入或替换到指定的数据库表中。
- * @param {string} tableName - 要操作的表名。
- * @param {Object} data - 要插入或替换的数据对象，其键值对代表表的列和对应的值。
- * @returns {Promise} 返回一个Promise对象，成功时resolve一个包含操作类型和消息的对象，失败时reject一个错误对象。
- */
-async function insertOrReplaceToTable(tableName, data) {
-  return new Promise<void>((resolve, reject) => {
-    const keys = Object.keys(data);
-    const values = Object.values(data);
-    const sql = `INSERT OR REPLACE INTO ${tableName} (${keys.join(",")}) VALUES (${values.map((v) => "?").join(",")})`;
-    db?.run(sql, values, function (err) {
-      if (err) {
-        reject(err);
-      } else {
-        resolve();
-      }
-    });
-  });
-}
 
 // 获取所有聊天表名 
 function getAllOldChatTableNames(): Promise<string[]> {
@@ -568,14 +449,8 @@ export {
   initDB,
   closeDB,
   createTable,
-  insertDataToTable,
-  deleteDataFromTable,
-  updateDataToTable,
-  insertColumnToTable,
   getDataFromTable,
   selectTable,
-  deleteTable,
-  insertOrReplaceToTable,
   getDataFromTableRow,
   getAllOldChatTableNames,
   checkAndAddColumnsIfNeeded,

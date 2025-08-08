@@ -1,7 +1,7 @@
 import { ipcMain, dialog } from "electron";
 import fs from "fs/promises";
 import { selectTable, getDataFromTableRow } from "./SQLite/SQLiteUtils";
-
+import ChatManager from "./SQLite/chatManager";
 // 异步检查文件是否存在
 const checkFileExists = async (filePath) => {
   if (!filePath) return false;
@@ -14,27 +14,25 @@ const checkFileExists = async (filePath) => {
 };
 
 // 获取媒体列表
-export async function getMediaList({ tableName, source, clientMsgID }) {
+export async function getMediaList({ source, clientMsgID, thirdID:sessionID, thirdType }) {
   let results = [];
   try {
     if (source === "hebingMsg") {
-      const chatInfo = await getDataFromTableRow(
-        tableName,
-        "clientMsgID",
+      const chatInfo = await ChatManager.getChatDataByClientMsgID(
         clientMsgID
       );
-      if (chatInfo.length === 1) {
-        results = chatInfo[0].msgContent
-          ? JSON.parse(chatInfo[0].msgContent)
+      if (chatInfo) {
+        results = chatInfo.msgContent
+          ? JSON.parse(chatInfo.msgContent)
           : [];
       }
     }
     if (source === "chat") {
-      if (!tableName) {
-        console.error("Table name is required");
+      if (!sessionID) {
+        console.error("sessionID is required");
         return [];
       }
-      results = await selectTable(tableName, "msgTime", "asc");
+      results = await ChatManager.getMediaList(sessionID);
     }
 
     const mediaItems = [];
@@ -109,8 +107,8 @@ export async function saveMedia(sourceUrl, type) {
 export function registerMediaHandlers() {
   ipcMain.handle(
     "get-media-list",
-    async (event, { tableName, source, clientMsgID }) => {
-      return await getMediaList({ tableName, source, clientMsgID });
+    async (event, { sessionID, source, clientMsgID, thirdID, thirdType }) => {
+      return await getMediaList({ sessionID, source, clientMsgID, thirdID, thirdType });
     }
   );
 

@@ -2,11 +2,12 @@ import { store } from "../ele-store";
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
-import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
 import ChatManager from "../SQLite/chatManager";
+import SessionManager from '../SQLite/sessionManager.ts'
+
 // 插入单人
 async function insertPersonChart(data) {
   const userInfo = store.get(`state.userInfo`);
@@ -58,7 +59,7 @@ async function insertGroupChat(data) {
 }
 async function updateOutLinkSession(data) {
   const timestamp = new Date().getTime();
-  const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
+  const localSession = await SessionManager.getSessionByThirdID(data.targetID) || [];
   const sessionItem = {
     ...localSession[0],
     thirdID: data.targetID,

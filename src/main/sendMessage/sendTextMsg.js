@@ -4,10 +4,10 @@ import { sendMsg } from "../socket/index.js";
 import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session";
 import { pushDataChat,updateDataChat } from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
-import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
 import ChatManager from "../SQLite/chatManager";
+import SessionManager from '../SQLite/sessionManager.ts'
 
 async function sendTextMsg(data) {
   const userInfo = store.get(`state.userInfo`);
@@ -62,7 +62,7 @@ async function sendTextMsg(data) {
     };
     sendMsg(socketMsg);
     const friend = await FriendManager.getFriendByUserId(data.targetID)
-    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
+    const localSession = await SessionManager.getSessionByThirdID(data.targetID) || [];
     const sessionItem = {
       thirdID: data.targetID,
       thirdType: data.chartType,
@@ -129,7 +129,7 @@ async function sendTextMsg(data) {
     }
     sendMsg(socketMsg);
     const group = await GroupManager.getGroupById(data.targetID)
-    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
+    const localSession = await SessionManager.getSessionByThirdID(data.targetID) || [];
     const sessionItem = {
       thirdID: data.targetID,
       thirdType: data.chartType,
@@ -148,7 +148,7 @@ async function sendTextMsg(data) {
 
 async function updateChartSession(data) {
   const timestamp = new Date().getTime();
-  const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
+  const localSession = await SessionManager.getSessionByThirdID(data.targetID) || [];
   const sessionItem = {
     ...localSession[0],
     thirdID: data.targetID,

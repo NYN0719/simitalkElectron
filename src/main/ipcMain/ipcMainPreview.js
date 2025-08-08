@@ -15,13 +15,14 @@ const previewWindowOptions = {
 };
 // 监听预览请求
 ipcMain.on('open-media-preview', (event, query) => {
-  const { url, type, clientMsgID ,nowSession,source} = query;
+  const { url, type, clientMsgID ,nowSession, source} = query;
   const tableName = 'msgTable'
+  const { thirdID,thirdType } = nowSession
   // 使用窗口管理器创建预览窗口
   windowManager.createWindow(
     'media-preview', // 窗口唯一标识名
     previewWindowOptions,
     'preview', // 路由路径
-    { url, type, tableName, clientMsgID,source } // URL查询参数
+    { url, type, tableName, clientMsgID, source, thirdID, thirdType } // URL查询参数
   );
 }); 

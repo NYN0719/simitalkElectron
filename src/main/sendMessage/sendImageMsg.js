@@ -3,11 +3,12 @@ import { sendMsg } from '../socket/index.js'
 import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 import { imgMsgBodyToMsgContent } from './uitls/msgBodyToMsgContent.js'
-import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
 import ChatManager from "../SQLite/chatManager";
+import SessionManager from '../SQLite/sessionManager.ts'
+
 async function sendImageMsg(data) {
   const userInfo = store.get(`state.userInfo`)
   const { msgContentString,msgContent } = imgMsgBodyToMsgContent(data)
@@ -89,7 +90,7 @@ async function insertImageChat(data) {
       console.error('insertImageChat insertChatToTable error', error)
     }
     const friend = await FriendManager.getFriendByUserId(data.targetID)
-    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
+    const localSession = await SessionManager.getSessionByThirdID(data.targetID) || [];
     const sessionItem = {
       ...localSession[0],
       thirdID: data.targetID,
@@ -122,7 +123,7 @@ async function insertImageChat(data) {
       console.error('insertImageChat insertGroupChatToTable error', error)
     }
     const group = await GroupManager.getGroupById(data.targetID)
-    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
+    const localSession = await SessionManager.getSessionByThirdID(data.targetID) || [];
     const sessionItem = {
       ...localSession[0],
       thirdID: data.targetID,
@@ -173,7 +174,7 @@ async function updateImageChat(data) {
     await ChatManager.updateChatData(other.clientMsgID, { ...other, msgTime: timestamp })
     updateDataChat({ thirdID, ...other, msgTime: timestamp })
     const friend = await FriendManager.getFriendByUserId(data.thirdID)
-    const localSession = await getSessionByThirIdFromTable(data.thirdID) || [];
+    const localSession = await SessionManager.getSessionByThirdID(data.thirdID) || [];
     const sessionItem = {
       ...localSession[0],
       thirdID: data.thirdID,
@@ -189,7 +190,7 @@ async function updateImageChat(data) {
     await ChatManager.updateChatData(other.clientMsgID, { ...other, msgTime: timestamp })
     updateDataChat({ thirdID, ...other, msgTime: timestamp })
     const group = await GroupManager.getGroupById(data.thirdID)
-    const localSession = await getSessionByThirIdFromTable(data.thirdID) || [];
+    const localSession = await SessionManager.getSessionByThirdID(data.thirdID) || [];
     const sessionItem = {
       ...localSession[0],
       thirdID: data.thirdID,

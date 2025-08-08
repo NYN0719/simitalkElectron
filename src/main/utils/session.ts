@@ -5,9 +5,7 @@
 import { store } from "../ele-store";
 import { notifyRendererSession } from "../handleMessage/session";
 import { sendMsg } from "../socket";
-import { getSessionByThirIdFromTable, updateSessionToTable, updateSessionsToTable, getAllSessionData, getSessionsByThirIds } from "../SQLite/sessionSQLiteManager";
-
-const userInfo = store.get(`state.userInfo`) as UserInfo;
+import SessionManager from '../SQLite/sessionManager.ts'
 
 type UserSessionSettings = {
     "disturbSetting": {
@@ -45,7 +43,7 @@ export async function changeSessionStatus(sessionItem:SessionItemType,changedPro
         targetType: sessionItem.thirdType === 1 ? "group" : "friend"
     }])
 
-    const sessionInfo = await getSessionByThirIdFromTable(sessionItem.thirdID);
+    const sessionInfo = await SessionManager.getSessionByThirdID(sessionItem.thirdID);
     if (sessionInfo.length == 0) return;
     if(changedProperty.hasOwnProperty('isTop')){
         sessionInfo[0].isTop = changedProperty.isTop;
@@ -53,7 +51,7 @@ export async function changeSessionStatus(sessionItem:SessionItemType,changedPro
     if(changedProperty.hasOwnProperty('disturbSetting')){
         sessionInfo[0].disturbSetting = changedProperty.disturbSetting;
     }
-    await updateSessionToTable(sessionInfo[0]);
+    await SessionManager.updateSessionByThirdID(sessionInfo[0].thirdID,sessionInfo[0])
     notifyRendererSession();
 }
 
@@ -64,7 +62,7 @@ export async function changeSessionStatus(sessionItem:SessionItemType,changedPro
 export async function batchUpdateSessionStatus(userSessionSettiongs:UserSessionSettings){
     // 存储到本地
     store.set("userSessionSettiongs",userSessionSettiongs)
-    const allSessions:SessionItemType[] = await getAllSessionData();
+    const allSessions:SessionItemType[] = await SessionManager.getAllSessionsFromTable() as SessionItemType[];
     const topIds = new Set([...(userSessionSettiongs.topChatSetting.topChatGroups || []), ...(userSessionSettiongs.topChatSetting.topChatFriends || [])]);
     const disturbIds = new Set([...(userSessionSettiongs.disturbSetting.openDisturbGroups || []), ...(userSessionSettiongs.disturbSetting.openDisturbFriends || [])]);
 
@@ -75,7 +73,7 @@ export async function batchUpdateSessionStatus(userSessionSettiongs:UserSessionS
     });
 
     if (allSessions.length > 0) {
-        await updateSessionsToTable(allSessions.map(item=> {
+        await SessionManager.updateSessionsToTable(allSessions.map(item=> {
             return {
                 thirdID: item.thirdID,
                 isTop:item.isTop,
@@ -91,7 +89,8 @@ export async function batchUpdateTopOrDisturb(changes:ChangeTopOrDisturbType[]){
     updateLocalConfig(changes);
 
     const ids = changes.map(item=> item.targetId);
-    const sessions = await getSessionsByThirIds(ids);
+    const sessions = await SessionManager.getSessionsByThirdIDs(ids);
+    if(!sessions) return;
     sessions.forEach(session => {
         const change = changes.find(item=> item.targetId === session.thirdID);
         if(change?.attributeName === "disturb"){
@@ -100,7 +99,7 @@ export async function batchUpdateTopOrDisturb(changes:ChangeTopOrDisturbType[]){
             session.isTop = change.attributeValue;
         }
     });
-    await updateSessionsToTable(sessions);
+    await SessionManager.updateSessionsToTable(sessions);
     notifyRendererSession();
     
     console.log('update user session changes successfully');

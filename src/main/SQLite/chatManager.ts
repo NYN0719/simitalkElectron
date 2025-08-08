@@ -786,7 +786,21 @@ class ChatManager {
       );
     });
   }
-
+  // 获取媒体列表
+  async getMediaList(sessionID: number, msgTypes=[1,13]) {
+    const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND msgType IN (${msgTypes.join(",")})`;
+    const db = getDatabaseConnection();
+    return new Promise<ChatDataStruct[]>((resolve, reject) => {
+      db?.all(sql, [sessionID], (err, rows: ChatDataStruct[]) => {
+        if (err) {
+          console.error("getMediaList error:", err);
+          reject(err);
+        } else {
+          resolve(rows || []);
+        }
+      });
+    });
+  }
   async setSessionMsgUnreadStatus(
     sessionID: number,
     chatType: number,

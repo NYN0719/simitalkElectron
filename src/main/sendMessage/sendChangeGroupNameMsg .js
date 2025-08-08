@@ -2,9 +2,10 @@ import { store } from '../ele-store'
 import { sendMsg } from '../socket/index.js'
 import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
-import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import GroupManager from "../SQLite/groupManager";
 import ChatManager from "../SQLite/chatManager";
+import SessionManager from '../SQLite/sessionManager.ts'
+
 export default async function sendChangeGroupNameMsg(data) {
   const userInfo = store.get(`state.userInfo`)
   const timestamp = new Date().getTime()
@@ -44,7 +45,7 @@ export default async function sendChangeGroupNameMsg(data) {
   }
   sendMsg(socketMsg)
   const group = await GroupManager.getGroupById(data.targetID)
-  const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
+  const localSession = await SessionManager.getSessionByThirdID(data.targetID) || [];
   const sessionItem = {
     ...localSession[0],
     thirdID: data.targetID,

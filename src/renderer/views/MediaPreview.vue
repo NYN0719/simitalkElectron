@@ -159,11 +159,11 @@ const currentSession = ref({})
 const msgSource = ref('')
 // 初始化URL和获取媒体列表
 const initUrl = async (query) => {
-  const { url, type, tableName, source, clientMsgID } = query;
+  const { url, type, tableName, source, clientMsgID, thirdID, thirdType } = query;
   msgSource.value = source
   currentSession.value = {
-    chartType:tableName.includes('friend')?0:1,
-    thirdID:tableName.split('_').pop()
+    chartType:thirdType,
+    thirdID:thirdID
   }
   mediaUrl.value = `file://${decodeURIComponent(url)}`;
   mediaType.value = type || "image";
@@ -176,7 +176,8 @@ const initUrl = async (query) => {
 
   // 从主进程获取媒体列表
   const result = await ipcRenderer.invoke("get-media-list", {
-    tableName,
+    thirdID,
+    thirdType,
     source,
     clientMsgID,
   });
