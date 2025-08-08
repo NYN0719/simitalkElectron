@@ -230,7 +230,7 @@ watch(chatListObj, (newVal) => {
     observer.value = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting || entry.intersectionRatio > 0) {
-          console.log('元素进入视口',entry.target.id,chatStore.unreadInfo.unreadNewMsg);
+          // console.log('元素进入视口',entry.target.id,chatStore.unreadInfo.unreadNewMsg);
           if(entry.target.id === chatStore.unreadInfo.earliestUnreadMsg){
             chatStore.updateUnreadInfo({
               earliestUnreadMsg: "",
