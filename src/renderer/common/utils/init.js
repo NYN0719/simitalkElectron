@@ -81,8 +81,8 @@ const getFriendListAndGroupList = async () => {
 
     // 并行处理数据存储
     await Promise.all([
-      ipcRenderer.invoke('syncCreateFriendTables', userFiendListObj?.content.data),
-      ipcRenderer.invoke('syncCreateGroupTables', groupGroupListObj?.content.data),
+      ipcRenderer.invoke('syncCreateFriendTables', userFiendListObj?.content?.data || []),
+      ipcRenderer.invoke('syncCreateGroupTables', groupGroupListObj?.content?.data || []),
     ])
 
     return { userFiendListObj, groupGroupListObj }

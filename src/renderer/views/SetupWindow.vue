@@ -47,6 +47,7 @@
         <AboutSimi v-if="activeTab === 'aboutUs'" />
       </div>
     </div>
+    <UpdateNotification></UpdateNotification>
   </div>
 </template>
 
@@ -54,6 +55,7 @@
 import { onMounted, ref, markRaw } from "vue";
 import { getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
+import UpdateNotification from "@/components/UpdateNotification.vue";
 import {
   Setting,
   Bell,
