@@ -21,7 +21,7 @@
         <SensitiveWordsCheck :msg="itemData" />
       </template>
     </VirtList>
-    <div v-if="chatStore.unreadInfo.unreadCount > 0" class="unread-reminder" @click="locateUnreadMsg">
+    <div v-if="chatStore.unreadInfo.unreadCount > showElementCounts || chatStore.unreadInfo.unreadCount > 10" class="unread-reminder" @click="locateUnreadMsg">
       <img src="@/assets/doubleArrow.svg" />
       {{unreadInfo.unreadCount>99?'99+':unreadInfo.unreadCount}}条未读消息
     </div>
@@ -42,6 +42,7 @@ import {
   watch
 } from "vue";
 import { useChatStore } from "@/store/pinia";
+import { delay } from "../common/utils";
 import chatItem from "./chatItem.vue";
 import LoadingComponent from "./LoadingComponent.vue";
 import SensitiveWordsCheck from "./sensitiveWordsCheck.vue";
@@ -53,6 +54,7 @@ const chatListObj = computed(() => chatStore.chatList);
 const nowSession = computed(() => chatStore.nowSession);
 const unreadInfo = computed(() => chatStore.unreadInfo);
 const observer = ref(null);
+const showElementCounts = ref(0);
 
 const loading = ref(false);
 
@@ -174,6 +176,7 @@ const scrollToMessage = (clientMsgID) => {
     })
   }
 }
+
 onMounted(() => {
   eventBus.on("scrollToBottom", scrollToBottom);
   eventBus.on("scrollToMessage", scrollToMessage);
@@ -286,12 +289,32 @@ function locateNewMsg(){
         isFirst: true
       });
     }
-    // chatStore.updateUnreadInfo({
-    //   unreadNewMsg: "",
-    //   unreadNewMsgCount: 0
-    // });
   
 }
+
+function isInViewport(el) {
+  const rect = el.getBoundingClientRect();
+  return (
+    rect.top < window.innerHeight &&
+    rect.bottom > 0 &&
+    rect.left < window.innerWidth &&
+    rect.right > 0
+  );
+}
+
+watch(()=>chatStore.nowSession.thirdID, async (newVal, oldVal) => {
+  await delay(1000);
+  const elements = document.querySelectorAll(".chat-item-box");
+  let count = 0;
+
+  elements.forEach(el => {
+    if (isInViewport(el)) {
+      count++;
+    }
+  });
+  showElementCounts.value = count;
+  console.log("当前可见元素数量:", count);
+}, { immediate: true });
 </script>
 
 <style scoped lang="less">
