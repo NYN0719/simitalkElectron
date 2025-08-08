@@ -68,7 +68,7 @@ import GeneralSetting from "@/components/settingWindow/generalSetting.vue";
 import NoticeSetting from "@/components/settingWindow/noticeSetting.vue";
 import ShortcutSetting from "@/components/settingWindow/shortcutSetting.vue";
 import AboutSimi from "@/components/settingWindow/aboutSimi.vue";
-
+import { setState, getState } from "@/store";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron.ipcRenderer;
 
@@ -114,6 +114,8 @@ onMounted(async () => {
   if (systemInfo.osName !== "macOS") {
     isMac.value = false;
   }
+  const global = await getState();
+  console.log(global,'11111')
 });
 </script>
 

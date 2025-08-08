@@ -146,6 +146,7 @@
 <script setup>
 import { ref, onMounted, computed } from "vue";
 import useI18nPath from "@/hook/useI18n";
+import { setState, getState } from "@/store";
 
 const { getI18nPath } = useI18nPath("message.renderer.views.SetupWindow");
 const ipcRenderer = window.electron.ipcRenderer;
@@ -154,16 +155,6 @@ const isMac = ref(true);
 const editingShortcut = ref(null);
 const showSendMessageDropdown = ref(false);
 const selectedSendMethod = ref("enter");
-
-// 默认快捷键配置
-const defaultShortcuts = {
-  sendMessage: ["Enter"],
-  screenshot: ["Ctrl", "Shift", "A"],
-  showHideWindow: ["Ctrl", "W"],
-  zoomWindow: ["Ctrl", "+"],
-  shrinkWindow: ["Ctrl", "-"],
-  resetZoom: ["Ctrl", "0"],
-};
 
 // 发送消息选项 - 使用计算属性根据操作系统动态生成
 const sendMessageOptions = computed(() => [
@@ -184,14 +175,16 @@ const sendMessageOptions = computed(() => [
   },
 ]);
 
-// 1. 优化 convertKeysForOS，Command/Control 显示更直观
+// 优化 convertKeysForOS，Command/Control 显示更直观
 const convertKeysForOS = (keys) => {
   if (isMac.value) {
     return keys.map((key) => {
       switch (key) {
+        case "CommandOrControl":
+          return "⌘";
         case "Ctrl":
         case "Control":
-          return "⌘"; // macOS 上统一显示为 Command
+          return "Control";
         case "Cmd":
           return "⌘";
         case "Alt":
@@ -200,6 +193,10 @@ const convertKeysForOS = (keys) => {
           return "Shift";
         case "Enter":
           return "↵";
+        case "Plus":
+          return "+";
+        case "Minus":
+          return "-";
         default:
           return key;
       }
@@ -207,8 +204,11 @@ const convertKeysForOS = (keys) => {
   } else {
     return keys.map((key) => {
       switch (key) {
+        case "CommandOrControl":
+          return "Ctrl";
         case "⌘":
         case "Cmd":
+          return "Win";
         case "Control":
           return "Ctrl";
         case "⌥":
@@ -217,6 +217,10 @@ const convertKeysForOS = (keys) => {
           return "Shift";
         case "↵":
           return "Enter";
+        case "Plus":
+          return "+";
+        case "Minus":
+          return "-";
         default:
           return key;
       }
@@ -249,13 +253,13 @@ const normalizeKeys = (keys) =>
     }
   });
 
-// 2. windowShortcuts 初始化时动态设置 keys
+// 获取默认快捷键配置
 const getDefaultShortcuts = () => [
   {
     key: "sendMessage",
     name: "sendMessage",
     desc: "sendMessageDesc",
-    keys: ["Enter"], // 这里保持 Enter，在显示时通过 convertKeysForOS 转换
+    keys: ["Enter"],
     displayValue: "",
     conflict: false,
     conflictMsg: "",
@@ -313,21 +317,115 @@ const getDefaultShortcuts = () => [
   },
 ];
 
-const windowShortcuts = ref(getDefaultShortcuts());
+const windowShortcuts = ref([]);
 
-// 3. 在 onMounted 时根据系统重新初始化快捷键
-onMounted(async () => {
+// 保存快捷键配置到本地
+const saveShortcutsToLocal = () => {
+  console.log("🔄 开始保存快捷键配置...");
   try {
-    const systemInfo = await ipcRenderer.invoke("get-system-info");
-    isMac.value = systemInfo.osName === "macOS";
-    // 重新初始化快捷键
-    windowShortcuts.value = getDefaultShortcuts();
-    // 初始化快捷键显示值
-    initShortcutDisplayValues();
+    const shortcutsConfig = {
+      shortcuts: {},
+    };
+
+    // 提取所有快捷键配置
+    windowShortcuts.value.forEach((shortcut) => {
+      shortcutsConfig.shortcuts[shortcut.key] = {
+        keys: shortcut.keys ? [...shortcut.keys] : [],
+        conflict: shortcut.conflict || false,
+        conflictMsg: shortcut.conflictMsg || "",
+      };
+    });
+
+    console.log("📝 准备保存的配置:", shortcutsConfig);
+    setState(shortcutsConfig, "state.getDefaultShortcuts");
+    console.log("✅ 快捷键配置已保存到本地", shortcutsConfig);
   } catch (error) {
-    console.error("获取系统信息失败:", error);
+    console.error("❌ 保存快捷键配置失败:", error);
   }
-});
+};
+
+// 从本地加载快捷键配置
+const loadShortcutsFromLocal = async () => {
+  try {
+    const global = await getState();
+    console.log("从本地加载配置:", global);
+    const localConfig = global.getDefaultShortcuts;
+
+    if (localConfig && localConfig.shortcuts) {
+      const shortcuts = localConfig.shortcuts;
+      console.log("找到本地快捷键配置:", shortcuts);
+
+      // 基于本地配置创建快捷键数组
+      const loadedShortcuts = [];
+
+      // 定义快捷键的顺序和基本信息
+      const shortcutOrder = [
+        { key: "sendMessage", name: "sendMessage", desc: "sendMessageDesc" },
+        { key: "screenshot", name: "screenshot", desc: "screenshotDesc" },
+        {
+          key: "showHideWindow",
+          name: "showHideWindow",
+          desc: "showHideWindowDesc",
+        },
+        { key: "zoomWindow", name: "zoomWindow", desc: "zoomWindowDesc" },
+        { key: "shrinkWindow", name: "shrinkWindow", desc: "shrinkWindowDesc" },
+        { key: "resetZoom", name: "resetZoom", desc: "resetZoomDesc" },
+      ];
+
+      // 遍历快捷键顺序，从本地配置中获取数据
+      shortcutOrder.forEach((shortcutInfo) => {
+        const localShortcut = shortcuts[shortcutInfo.key];
+        const shortcut = {
+          key: shortcutInfo.key,
+          name: shortcutInfo.name,
+          desc: shortcutInfo.desc,
+          keys:
+            localShortcut && localShortcut.keys ? [...localShortcut.keys] : [],
+          displayValue: "",
+          conflict: localShortcut ? localShortcut.conflict || false : false,
+          conflictMsg: localShortcut ? localShortcut.conflictMsg || "" : "",
+          showConflictTip: false,
+        };
+
+        // 设置显示值
+        if (shortcut.keys && shortcut.keys.length > 0) {
+          shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+        } else if (shortcut.key !== "sendMessage") {
+          shortcut.displayValue = "点击设置";
+        }
+
+        loadedShortcuts.push(shortcut);
+      });
+
+      // 更新发送消息的选择状态
+      const sendMessageConfig = shortcuts.sendMessage;
+      if (sendMessageConfig && sendMessageConfig.keys) {
+        const keys = sendMessageConfig.keys;
+        if (keys.length === 1 && keys[0] === "Enter") {
+          selectedSendMethod.value = "enter";
+        } else if (
+          keys.length === 2 &&
+          (keys.includes("⌘") || keys.includes("Ctrl")) &&
+          keys.includes("Enter")
+        ) {
+          selectedSendMethod.value = "ctrl_enter";
+        } else if (keys.length === 0) {
+          selectedSendMethod.value = "button_only";
+        }
+      }
+
+      windowShortcuts.value = loadedShortcuts;
+      console.log("快捷键配置已从本地加载并应用:", windowShortcuts.value);
+      return true;
+    } else {
+      console.log("未找到本地快捷键配置，将使用默认配置");
+      return false;
+    }
+  } catch (error) {
+    console.error("加载本地快捷键配置失败:", error);
+    return false;
+  }
+};
 
 // 格式化快捷键显示
 const formatShortcutDisplay = (keys) => {
@@ -336,23 +434,10 @@ const formatShortcutDisplay = (keys) => {
   return convertedKeys.join(" + ");
 };
 
-// 计算文本宽度
-const calculateTextWidth = (
-  text,
-  fontSize = "12px",
-  fontFamily = '"SF Mono", "Monaco", "Inconsolata", "Roboto Mono", monospace'
-) => {
-  const canvas = document.createElement("canvas");
-  const context = canvas.getContext("2d");
-  context.font = `500 ${fontSize} ${fontFamily}`;
-  return context.measureText(text).width;
-};
-
 // 初始化快捷键显示值
 const initShortcutDisplayValues = () => {
   windowShortcuts.value.forEach((shortcut) => {
     if (shortcut.key !== "sendMessage") {
-      // 有快捷键时显示快捷键，没有时显示"点击设置"
       if (shortcut.keys && shortcut.keys.length > 0) {
         shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
       } else {
@@ -391,23 +476,23 @@ const selectSendMethod = (method) => {
       sendMessageShortcut.displayValue = formatShortcutDisplay(option.keys);
     }
   }
+
+  // 保存到本地配置
+  saveShortcutsToLocal();
 };
 
 // 编辑快捷键
 const editShortcut = (shortcut) => {
   editingShortcut.value = shortcut;
-  // 清空显示值，让占位符显示"请按下键位"
   shortcut.displayValue = "";
   currentPressedKeys.value.clear();
   shortcut.conflict = false;
   shortcut.conflictMsg = "";
   shortcut.showConflictTip = false;
-  // 清除之前的定时器
   if (keyPressTimer.value) {
     clearTimeout(keyPressTimer.value);
   }
 
-  // 聚焦到输入框
   setTimeout(() => {
     const input = document.querySelector(".shortcut-input.editing");
     if (input) {
@@ -419,11 +504,9 @@ const editShortcut = (shortcut) => {
 // 当前按下的键位状态
 const currentPressedKeys = ref(new Set());
 const keyPressTimer = ref(null);
-const isProcessingConflictCheck = ref(false);
 
 // 处理按键输入
 const handleKeyDown = (event, shortcut) => {
-  // 只有在编辑模式下才处理按键
   if (editingShortcut.value !== shortcut) return;
 
   event.preventDefault();
@@ -431,7 +514,6 @@ const handleKeyDown = (event, shortcut) => {
 
   const keys = [];
 
-  // 检测修饰键 - 分别检测每个修饰键
   if (event.ctrlKey) {
     const ctrlKey = isMac.value ? "Control" : "Ctrl";
     keys.push(ctrlKey);
@@ -448,17 +530,15 @@ const handleKeyDown = (event, shortcut) => {
     currentPressedKeys.value.add(altKey);
   }
   if (event.shiftKey) {
-    const shiftKey = isMac.value ? "Shift" : "Shift";
+    const shiftKey = "Shift";
     keys.push(shiftKey);
     currentPressedKeys.value.add(shiftKey);
   }
 
-  // 检测主键
   const key = event.key;
   if (key !== "Control" && key !== "Alt" && key !== "Shift" && key !== "Meta") {
     let displayKey = key;
 
-    // 特殊键映射
     switch (key) {
       case "Enter":
         displayKey = isMac.value ? "↵" : "Enter";
@@ -479,15 +559,12 @@ const handleKeyDown = (event, shortcut) => {
         displayKey = "→";
         break;
       case "Escape":
-        // ESC键取消编辑
         editingShortcut.value = null;
         currentPressedKeys.value.clear();
         if (keyPressTimer.value) {
           clearTimeout(keyPressTimer.value);
         }
         shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
-
-        // 让输入框失去焦点
         const input = document.querySelector(".shortcut-input.editing");
         if (input) {
           input.blur();
@@ -501,10 +578,8 @@ const handleKeyDown = (event, shortcut) => {
     currentPressedKeys.value.add(displayKey);
   }
 
-  // 实时显示当前已按下的所有键
   shortcut.displayValue = keys.join(" + ");
 
-  // 判断是否包含功能键（修饰键）
   const hasFunctionKey = keys.some(
     (key) =>
       key === "⌘" ||
@@ -515,52 +590,20 @@ const handleKeyDown = (event, shortcut) => {
       key === "Shift"
   );
 
-  // 检查键位数量限制 - 只有在不包含功能键时才立即校验
   if (!hasFunctionKey) {
-    if (keys.length > 3) {
-      // 超过3个键位，立即回显上次设置的快捷键并失去焦点
+    if (keys.length > 3 || keys.length < 2) {
       if (shortcut.keys && shortcut.keys.length > 0) {
         shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
       } else {
         shortcut.displayValue = "";
       }
 
-      // 先获取输入框引用，再清除编辑状态
       const input = document.querySelector(".shortcut-input.editing");
-
-      // 立即失去焦点
       editingShortcut.value = null;
       currentPressedKeys.value.clear();
       if (keyPressTimer.value) {
         clearTimeout(keyPressTimer.value);
       }
-
-      // 让输入框失去焦点
-      if (input) {
-        input.blur();
-      }
-      return;
-    }
-
-    if (keys.length < 2) {
-      // 少于2个键位，立即回显上次设置的快捷键并失去焦点
-      if (shortcut.keys && shortcut.keys.length > 0) {
-        shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
-      } else {
-        shortcut.displayValue = "";
-      }
-
-      // 先获取输入框引用，再清除编辑状态
-      const input = document.querySelector(".shortcut-input.editing");
-
-      // 立即失去焦点
-      editingShortcut.value = null;
-      currentPressedKeys.value.clear();
-      if (keyPressTimer.value) {
-        clearTimeout(keyPressTimer.value);
-      }
-
-      // 让输入框失去焦点
       if (input) {
         input.blur();
       }
@@ -568,28 +611,12 @@ const handleKeyDown = (event, shortcut) => {
     }
   }
 
-  // 只有在有完整的快捷键组合时才显示，避免显示不完整的组合
-  // const hasMainKey = keys.some(
-  //   (key) => !["⌘", "Control", "Ctrl", "⌥", "Alt", "Shift", "Win"].includes(key)
-  // );
-  //
-  // if (hasMainKey && keys.length >= 2) {
-  //   shortcut.displayValue = keys.join(" + ");
-  // } else if (keys.length === 1 && hasMainKey) {
-  //   shortcut.displayValue = keys.join(" + ");
-  // } else {
-  //   shortcut.displayValue = "请按下键位";
-  // }
-
-  // 清除之前的定时器
   if (keyPressTimer.value) {
     clearTimeout(keyPressTimer.value);
   }
 
-  // 设置定时器，在用户停止按键后保存快捷键
   keyPressTimer.value = setTimeout(async () => {
     if (keys.length >= 2 && keys.length <= 3) {
-      // 转换为标准格式用于冲突检测
       const keysForConflictCheck = keys.map((k) => {
         switch (k) {
           case "⌘":
@@ -612,8 +639,6 @@ const handleKeyDown = (event, shortcut) => {
           shortcut,
           keysForConflictCheck
         );
-
-        console.log("快捷键检测结果:", conflictResult, keysForConflictCheck);
         if (
           conflictResult.hasConflict ||
           (conflictResult.error &&
@@ -623,35 +648,29 @@ const handleKeyDown = (event, shortcut) => {
           shortcut.keys = [];
           shortcut.conflict = true;
           shortcut.conflictMsg = conflictResult.error || "快捷键冲突";
-          setTimeout(() => {}, 2000);
           return;
         } else {
           shortcut.conflict = false;
           shortcut.conflictMsg = "";
         }
 
-        // 无冲突，更新内部键值
         shortcut.keys = keysForConflictCheck;
         shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
 
-        // 保存成功，退出编辑模式并失去焦点
         editingShortcut.value = null;
         currentPressedKeys.value.clear();
 
-        // 让输入框失去焦点
         const input = document.querySelector(".shortcut-input.editing");
         if (input) {
           input.blur();
         }
       } catch (error) {
         console.error("快捷键检测出错:", error);
-        // 出错时恢复原值
         if (shortcut.keys && shortcut.keys.length > 0) {
           shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
         } else {
           shortcut.displayValue = "";
         }
-        // 退出编辑模式
         editingShortcut.value = null;
         currentPressedKeys.value.clear();
         const input = document.querySelector(".shortcut-input.editing");
@@ -660,14 +679,13 @@ const handleKeyDown = (event, shortcut) => {
         }
       }
     }
-  }, 200); // 200ms后自动保存
+  }, 200);
 };
 
 // 处理按键释放
 const handleKeyUp = (event, shortcut) => {
   if (editingShortcut.value !== shortcut) return;
 
-  // 从当前按下的键位中移除释放的键
   const key = event.key;
   let displayKey = key;
 
@@ -682,7 +700,7 @@ const handleKeyUp = (event, shortcut) => {
       currentPressedKeys.value.delete(isMac.value ? "⌥" : "Alt");
       break;
     case "Shift":
-      currentPressedKeys.value.delete(isMac.value ? "Shift" : "Shift");
+      currentPressedKeys.value.delete("Shift");
       break;
     case "Enter":
       displayKey = isMac.value ? "↵" : "Enter";
@@ -695,24 +713,22 @@ const handleKeyUp = (event, shortcut) => {
       currentPressedKeys.value.delete(key.toUpperCase());
   }
 
-  // 松手即检测：如果所有键都松开，立即失焦并检测
   if (
     currentPressedKeys.value.size === 0 &&
     editingShortcut.value === shortcut
   ) {
-    // 立即退出编辑模式并失去焦点
     editingShortcut.value = null;
     const input = document.querySelector(".shortcut-input.editing");
     if (input) {
       input.blur();
     }
-    // 解析当前显示的组合
+
     const currentKeys = shortcut.displayValue
       .split(" + ")
       .filter((k) => k.trim());
     const isValidShortcut = currentKeys.length >= 2 && currentKeys.length <= 3;
+
     if (isValidShortcut) {
-      // 转换为标准格式用于冲突检测
       const keysForConflictCheck = currentKeys.map((k) => {
         switch (k) {
           case "⌘":
@@ -729,10 +745,9 @@ const handleKeyUp = (event, shortcut) => {
             return k;
         }
       });
-      // 检测快捷键冲突（包括内部和系统级）
+
       checkHotkeyConflict(shortcut, keysForConflictCheck).then(
         (conflictResult) => {
-          console.log("快捷键检测结果:", conflictResult, keysForConflictCheck);
           if (
             conflictResult.hasConflict ||
             (conflictResult.error &&
@@ -742,13 +757,12 @@ const handleKeyUp = (event, shortcut) => {
             shortcut.keys = [];
             shortcut.conflict = true;
             shortcut.conflictMsg = conflictResult.error || "快捷键冲突";
-            setTimeout(() => {}, 2000);
           } else {
-            // 快捷键有效且无冲突，保存设置
             shortcut.keys = keysForConflictCheck;
             shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
             shortcut.conflict = false;
             shortcut.conflictMsg = "";
+            saveShortcutsToLocal();
           }
           if (keyPressTimer.value) {
             clearTimeout(keyPressTimer.value);
@@ -756,7 +770,6 @@ const handleKeyUp = (event, shortcut) => {
         }
       );
     } else {
-      // 快捷键无效，恢复原值
       if (shortcut.keys && shortcut.keys.length > 0) {
         shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
       } else {
@@ -772,7 +785,6 @@ const handleKeyUp = (event, shortcut) => {
 // 检测应用内部快捷键冲突
 const checkInternalConflict = (currentShortcut, keys) => {
   const keysString = normalizeKeys(keys).join("+");
-  // 检查是否与其他快捷键冲突
   for (const shortcut of windowShortcuts.value) {
     if (
       shortcut.key !== currentShortcut.key &&
@@ -813,13 +825,11 @@ const checkSystemConflictWithTimeout = async (keys, timeout = 3000) => {
 // 检测快捷键冲突（包括内部和系统级）
 const checkHotkeyConflict = async (currentShortcut, keys) => {
   try {
-    // 首先检测应用内部冲突
     const internalResult = checkInternalConflict(currentShortcut, keys);
     if (internalResult.hasConflict) {
       return internalResult;
     }
 
-    // 然后检测系统级冲突（带超时）
     const systemResult = await checkSystemConflictWithTimeout(keys, 2000);
     return systemResult;
   } catch (error) {
@@ -831,18 +841,15 @@ const checkHotkeyConflict = async (currentShortcut, keys) => {
 // 处理输入框失焦
 const handleInputBlur = async (shortcut) => {
   if (editingShortcut.value === shortcut) {
-    // 立即清除按键状态和编辑状态
     editingShortcut.value = null;
     currentPressedKeys.value.clear();
 
-    // 如果当前显示的是不完整的快捷键组合，先恢复原值
     if (
       shortcut.displayValue &&
       !shortcut.displayValue.includes("检测") &&
       !shortcut.displayValue.includes("冲突") &&
       shortcut.displayValue !== "请按下键位"
     ) {
-      // 检查是否是有效的快捷键组合
       const currentKeys = shortcut.displayValue
         .split(" + ")
         .filter((k) => k.trim());
@@ -851,7 +858,6 @@ const handleInputBlur = async (shortcut) => {
           !["⌘", "Control", "Ctrl", "⌥", "Alt", "Shift", "Win"].includes(key)
       );
 
-      // 如果没有主键，说明是不完整的组合，恢复原值
       if (!hasMainKey) {
         if (shortcut.keys && shortcut.keys.length > 0) {
           shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
@@ -862,31 +868,17 @@ const handleInputBlur = async (shortcut) => {
       }
     }
 
-    // 清除定时器
     if (keyPressTimer.value) {
       clearTimeout(keyPressTimer.value);
     }
 
-    // 校验当前显示的快捷键是否有效
     const currentKeys = shortcut.displayValue
       .split(" + ")
       .filter((k) => k.trim());
     const isValidShortcut = currentKeys.length >= 2 && currentKeys.length <= 3;
 
-    // 判断是否包含功能键
-    const hasFunctionKey = currentKeys.some(
-      (key) =>
-        key === "⌘" ||
-        key === "Ctrl" ||
-        key === "⌥" ||
-        key === "Alt" ||
-        key === "⇧" ||
-        key === "Shift"
-    );
-
     if (shortcut.displayValue && shortcut.displayValue !== "请按下键位") {
       if (isValidShortcut) {
-        // 转换为标准格式用于冲突检测
         const keysForConflictCheck = currentKeys.map((k) => {
           switch (k) {
             case "⌘":
@@ -904,7 +896,6 @@ const handleInputBlur = async (shortcut) => {
           }
         });
 
-        // 检测快捷键冲突（包括内部和系统级）
         shortcut.displayValue = "检测冲突中...";
 
         try {
@@ -913,7 +904,6 @@ const handleInputBlur = async (shortcut) => {
             keysForConflictCheck
           );
 
-          console.log("快捷键检测结果:", conflictResult, keysForConflictCheck);
           if (
             conflictResult.hasConflict ||
             (conflictResult.error &&
@@ -923,16 +913,14 @@ const handleInputBlur = async (shortcut) => {
             shortcut.keys = [];
             shortcut.conflict = true;
             shortcut.conflictMsg = conflictResult.error || "快捷键冲突";
-            setTimeout(() => {}, 2000);
             return;
           }
 
-          // 快捷键有效且无冲突，保存设置
           shortcut.keys = keysForConflictCheck;
           shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+          saveShortcutsToLocal();
         } catch (error) {
           console.error("快捷键检测出错:", error);
-          // 出错时恢复原值
           if (shortcut.keys && shortcut.keys.length > 0) {
             shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
           } else {
@@ -940,7 +928,6 @@ const handleInputBlur = async (shortcut) => {
           }
         }
       } else {
-        // 快捷键无效，恢复原值
         if (shortcut.keys && shortcut.keys.length > 0) {
           shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
         } else {
@@ -948,7 +935,6 @@ const handleInputBlur = async (shortcut) => {
         }
       }
     } else {
-      // 没有输入内容，恢复原值
       if (shortcut.keys && shortcut.keys.length > 0) {
         shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
       } else {
@@ -962,7 +948,6 @@ const handleInputBlur = async (shortcut) => {
 const clearShortcut = (shortcut) => {
   shortcut.displayValue = "点击设置";
   shortcut.keys = [];
-  // 确保退出编辑状态，但不自动聚焦
   if (editingShortcut.value === shortcut) {
     editingShortcut.value = null;
     currentPressedKeys.value.clear();
@@ -970,72 +955,42 @@ const clearShortcut = (shortcut) => {
       clearTimeout(keyPressTimer.value);
     }
   }
-  // 清除后不自动进入编辑模式
+  saveShortcutsToLocal();
 };
 
-// 重置所有编辑状态（调试用）
-const resetAllStates = () => {
-  editingShortcut.value = null;
-  currentPressedKeys.value.clear();
-  if (keyPressTimer.value) {
-    clearTimeout(keyPressTimer.value);
-  }
-
-  // 重置所有快捷键的显示值
-  windowShortcuts.value.forEach((shortcut) => {
-    if (shortcut.key !== "sendMessage") {
-      if (shortcut.keys && shortcut.keys.length > 0) {
-        shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
-      } else {
-        shortcut.displayValue = "";
-      }
-    }
-  });
-};
-
-// 恢复默认设置
+// 重置到默认设置
 const resetToDefault = () => {
-  // 重置所有快捷键到默认值
-  windowShortcuts.value.forEach((shortcut) => {
-    if (defaultShortcuts[shortcut.key]) {
-      shortcut.keys = [...defaultShortcuts[shortcut.key]];
-      shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
-    }
-    // 清除所有冲突状态
-    shortcut.conflict = false;
-    shortcut.conflictMsg = "";
-    shortcut.showConflictTip = false;
-  });
+  console.log("重置到默认设置");
 
-  // 重置发送消息方式
+  windowShortcuts.value = getDefaultShortcuts();
   selectedSendMethod.value = "enter";
-  const sendMessageShortcut = windowShortcuts.value.find(
-    (s) => s.key === "sendMessage"
-  );
-  if (sendMessageShortcut) {
-    sendMessageShortcut.keys = ["Enter"];
-    sendMessageShortcut.displayValue = formatShortcutDisplay(
-      sendMessageShortcut.keys
-    );
-  }
+  initShortcutDisplayValues();
 
-  // 清除编辑状态
   editingShortcut.value = null;
   currentPressedKeys.value.clear();
   if (keyPressTimer.value) {
     clearTimeout(keyPressTimer.value);
   }
+
+  saveShortcutsToLocal();
 };
 
-// 在开发环境下暴露重置函数到全局，方便调试
-if (process.env.NODE_ENV === "development") {
-  window.resetShortcutStates = resetAllStates;
-}
+onMounted(async () => {
+  try {
+    const systemInfo = await ipcRenderer.invoke("get-system-info");
+    isMac.value = systemInfo.osName === "macOS";
 
-// 点击外部关闭下拉菜单
-document.addEventListener("click", (e) => {
-  if (!e.target.closest(".send-message-selector")) {
-    showSendMessageDropdown.value = false;
+    const hasLocalConfig = await loadShortcutsFromLocal();
+
+    if (!hasLocalConfig) {
+      console.log("使用默认快捷键配置");
+      windowShortcuts.value = getDefaultShortcuts();
+      initShortcutDisplayValues();
+    }
+  } catch (error) {
+    console.error("获取系统信息失败:", error);
+    windowShortcuts.value = getDefaultShortcuts();
+    initShortcutDisplayValues();
   }
 });
 </script>
@@ -1386,3 +1341,4 @@ document.addEventListener("click", (e) => {
   }
 }
 </style>
+
