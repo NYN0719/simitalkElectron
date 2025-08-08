@@ -61,7 +61,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const checkSessionStatusId = ref(null); // 需要检查会话状态的id
   const hasRevokePermission = ref(false) //当前会话的角色 0普通,1管理员,2群主
   const isGetChatListFinish = ref(true) // 获取聊天列表是否完成
-  const unreadInfo = ref({}); // 未读消息信息
+  const unreadInfo = ref({
+    unreadNewMsg: "", // 最新未读消息ID
+    unreadNewMsgCount: 0, // 未读消息数量
+  }); // 未读消息信息
 
   // 合并消息查看
   const hebingMsgData = ref({
@@ -145,8 +148,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
       } else if (thirdType === 1) {
         list = await getGroupChat(params);
       }
-      const unreadInfo = getUnReadInfo({...params,thirdType});
-      updateUnreadInfo(unreadInfo);
+      if(data.isFirst ){
+        const unreadInfo = getUnReadInfo({...params,thirdType});
+        updateUnreadInfo(unreadInfo);
+      }
+      
 
       if (list && list.length) {
         if (data.isFirst) {
@@ -356,6 +362,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
 
   async function setNowSession(item) {
     // await getHistoryChat({ msgTime:Date.now(), thirdID: item.thirdID, thirdType: item.msgType });
+    // updateUnreadInfo({
+    //   unreadNewMsg: "",
+    //   unreadNewMsgCount: 0,
+    // });
     nowSession.value = item;
   }
 
