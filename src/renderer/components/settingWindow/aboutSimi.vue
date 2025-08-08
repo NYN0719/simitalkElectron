@@ -157,6 +157,7 @@
         >
       </div>
     </el-dialog>
+    <UpdateNotification></UpdateNotification>
   </div>
 </template>
 
@@ -168,6 +169,7 @@ import { CHILD_VERSION } from "@/constants/config";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath("message.renderer.components.aboutUsModel");
 import { useI18n } from "vue-i18n";
+import UpdateNotification from '@/components/UpdateNotification.vue'
 const { locale } = useI18n();
 import { createMessage } from "@/common/plugins/globalMessage";
 import { useChatStore } from "@/store/pinia";
