@@ -72,7 +72,7 @@ async function handleImageMessage(msgItem, isHistory) {
 
     if (!isHistory) {
       pushDataChat({
-        thirdID: msgItem.clientTableId,
+        thirdID: msgData.sessionID,
         thirdType: msgItem.chartType,
         msgData,
       });
