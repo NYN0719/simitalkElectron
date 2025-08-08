@@ -72,7 +72,7 @@ const handleTranslateLanguageChange = () => {
       left: 20px;
       right: 20px;
       height: 1px;
-      background-color: #c8c8c8;
+      background-color: #F0F0F0;
     }
 
     &:last-child::after {

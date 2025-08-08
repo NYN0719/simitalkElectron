@@ -43,15 +43,25 @@
             </div>
             <!-- 其他快捷键使用普通输入框 -->
             <div v-else class="shortcut-input-wrapper">
+              <!-- 始终显示输入框，根据是否有快捷键显示不同内容 -->
               <span
                 v-if="shortcut.conflict"
                 class="shortcut-conflict-icon"
                 @mouseenter="shortcut.showConflictTip = true"
                 @mouseleave="shortcut.showConflictTip = false"
                 @click="shortcut.showConflictTip = !shortcut.showConflictTip"
-                style="margin-right: 6px; cursor: pointer;"
+                style="margin-right: 6px; cursor: pointer"
               >
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="8" fill="#ff4d4f"/><path d="M8 4V9" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.5" r="1" fill="#fff"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <circle cx="8" cy="8" r="8" fill="#ff4d4f" />
+                  <path
+                    d="M8 4V9"
+                    stroke="#fff"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
+                  <circle cx="8" cy="11.5" r="1" fill="#fff" />
+                </svg>
               </span>
               <input
                 v-model="shortcut.displayValue"
@@ -59,26 +69,46 @@
                 @keydown="handleKeyDown($event, shortcut)"
                 @keyup="handleKeyUp($event, shortcut)"
                 @blur="handleInputBlur(shortcut)"
-                :class="['shortcut-input', { editing: editingShortcut === shortcut }]"
-                :placeholder="
-                  editingShortcut === shortcut
-                    ? '请按下键位'
-                    : shortcut.displayValue ||
-                        (shortcut.keys && shortcut.keys.length > 0)
-                      ? formatShortcutDisplay(shortcut.keys)
-                      : '点击设置'
-                "
+                :class="[
+                  'shortcut-input',
+                  {
+                    editing: editingShortcut === shortcut,
+                    'no-clear-padding': shortcut.displayValue === '点击设置',
+                  },
+                ]"
+                :placeholder="editingShortcut === shortcut ? '请按下键位' : ''"
                 :readonly="editingShortcut !== shortcut"
+                :size="
+                  Math.max(8, (shortcut.displayValue || '点击设置').length)
+                "
               />
               <div
                 v-if="shortcut.conflict && shortcut.showConflictTip"
                 class="shortcut-conflict-tip"
-                style="position: absolute; left: 0; top: 36px; background: #fff2f0; color: #ff4d4f; border: 1px solid #ff4d4f; border-radius: 4px; padding: 4px 10px; font-size: 12px; z-index: 10; white-space: nowrap; box-shadow: 0 2px 8px rgba(255,77,79,0.08);"
+                style="
+                  position: absolute;
+                  left: -60px;
+                  top: 36px;
+                  background: #fff2f0;
+                  color: #ff4d4f;
+                  border: 1px solid #ff4d4f;
+                  border-radius: 4px;
+                  padding: 4px 10px;
+                  font-size: 12px;
+                  z-index: 10;
+                  white-space: nowrap;
+                  box-shadow: 0 2px 8px rgba(255, 77, 79, 0.08);
+                "
               >
                 快捷键冲突，可修改以恢复使用
               </div>
+              <!-- 有快捷键时显示清除按钮 -->
               <div
-                v-if="shortcut.displayValue && editingShortcut !== shortcut"
+                v-if="
+                  shortcut.displayValue &&
+                  shortcut.displayValue !== '点击设置' &&
+                  editingShortcut !== shortcut
+                "
                 class="clear-icon"
                 @click="clearShortcut(shortcut)"
               >
@@ -102,6 +132,12 @@
             </div>
           </div>
         </div>
+        <!-- 恢复默认设置按钮 -->
+        <div class="reset-button-container">
+          <button class="reset-button" @click="resetToDefault">
+            恢复默认设置
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -119,11 +155,21 @@ const editingShortcut = ref(null);
 const showSendMessageDropdown = ref(false);
 const selectedSendMethod = ref("enter");
 
+// 默认快捷键配置
+const defaultShortcuts = {
+  sendMessage: ["Enter"],
+  screenshot: ["Ctrl", "Shift", "A"],
+  showHideWindow: ["Ctrl", "W"],
+  zoomWindow: ["Ctrl", "+"],
+  shrinkWindow: ["Ctrl", "-"],
+  resetZoom: ["Ctrl", "0"],
+};
+
 // 发送消息选项 - 使用计算属性根据操作系统动态生成
 const sendMessageOptions = computed(() => [
   {
     value: "enter",
-    label: isMac.value ? "Enter" : "Enter",
+    label: isMac.value ? "↵" : "Enter",
     keys: ["Enter"],
   },
   {
@@ -179,28 +225,29 @@ const convertKeysForOS = (keys) => {
 };
 
 // 标准化 keys 用于冲突检测
-const normalizeKeys = (keys) => keys.map(k => {
-  switch (k) {
-    case "⌘":
-    case "Command":
-    case "Cmd":
-      return "Cmd";
-    case "Control":
-    case "Ctrl":
-      return "Ctrl";
-    case "Alt":
-    case "⌥":
-      return "Alt";
-    case "Shift":
-    case "⇧":
-      return "Shift";
-    case "↵":
-    case "Enter":
-      return "Enter";
-    default:
-      return k;
-  }
-});
+const normalizeKeys = (keys) =>
+  keys.map((k) => {
+    switch (k) {
+      case "⌘":
+      case "Command":
+      case "Cmd":
+        return "Cmd";
+      case "Control":
+      case "Ctrl":
+        return "Ctrl";
+      case "Alt":
+      case "⌥":
+        return "Alt";
+      case "Shift":
+      case "⇧":
+        return "Shift";
+      case "↵":
+      case "Enter":
+        return "Enter";
+      default:
+        return k;
+    }
+  });
 
 // 2. windowShortcuts 初始化时动态设置 keys
 const getDefaultShortcuts = () => [
@@ -208,10 +255,10 @@ const getDefaultShortcuts = () => [
     key: "sendMessage",
     name: "sendMessage",
     desc: "sendMessageDesc",
-    keys: ["Enter"],
+    keys: ["Enter"], // 这里保持 Enter，在显示时通过 convertKeysForOS 转换
     displayValue: "",
     conflict: false,
-    conflictMsg: '',
+    conflictMsg: "",
     showConflictTip: false,
   },
   {
@@ -221,7 +268,7 @@ const getDefaultShortcuts = () => [
     keys: isMac.value ? ["⌘", "Shift", "A"] : ["Ctrl", "Shift", "A"],
     displayValue: "",
     conflict: false,
-    conflictMsg: '',
+    conflictMsg: "",
     showConflictTip: false,
   },
   {
@@ -231,7 +278,7 @@ const getDefaultShortcuts = () => [
     keys: isMac.value ? ["⌘", "W"] : ["Ctrl", "W"],
     displayValue: "",
     conflict: false,
-    conflictMsg: '',
+    conflictMsg: "",
     showConflictTip: false,
   },
   {
@@ -241,7 +288,7 @@ const getDefaultShortcuts = () => [
     keys: isMac.value ? ["⌘", "+"] : ["Ctrl", "+"],
     displayValue: "",
     conflict: false,
-    conflictMsg: '',
+    conflictMsg: "",
     showConflictTip: false,
   },
   {
@@ -251,7 +298,7 @@ const getDefaultShortcuts = () => [
     keys: isMac.value ? ["⌘", "-"] : ["Ctrl", "-"],
     displayValue: "",
     conflict: false,
-    conflictMsg: '',
+    conflictMsg: "",
     showConflictTip: false,
   },
   {
@@ -261,7 +308,7 @@ const getDefaultShortcuts = () => [
     keys: isMac.value ? ["⌘", "0"] : ["Ctrl", "0"],
     displayValue: "",
     conflict: false,
-    conflictMsg: '',
+    conflictMsg: "",
     showConflictTip: false,
   },
 ];
@@ -289,15 +336,27 @@ const formatShortcutDisplay = (keys) => {
   return convertedKeys.join(" + ");
 };
 
+// 计算文本宽度
+const calculateTextWidth = (
+  text,
+  fontSize = "12px",
+  fontFamily = '"SF Mono", "Monaco", "Inconsolata", "Roboto Mono", monospace'
+) => {
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  context.font = `500 ${fontSize} ${fontFamily}`;
+  return context.measureText(text).width;
+};
+
 // 初始化快捷键显示值
 const initShortcutDisplayValues = () => {
   windowShortcuts.value.forEach((shortcut) => {
     if (shortcut.key !== "sendMessage") {
-      // 只有当keys数组不为空时才设置displayValue
+      // 有快捷键时显示快捷键，没有时显示"点击设置"
       if (shortcut.keys && shortcut.keys.length > 0) {
         shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
       } else {
-        shortcut.displayValue = "";
+        shortcut.displayValue = "点击设置";
       }
     }
   });
@@ -337,7 +396,8 @@ const selectSendMethod = (method) => {
 // 编辑快捷键
 const editShortcut = (shortcut) => {
   editingShortcut.value = shortcut;
-  shortcut.displayValue = "请按下键位";
+  // 清空显示值，让占位符显示"请按下键位"
+  shortcut.displayValue = "";
   currentPressedKeys.value.clear();
 
   // 清除之前的定时器
@@ -551,20 +611,21 @@ const handleKeyDown = (event, shortcut) => {
           keysForConflictCheck
         );
 
-        console.log('快捷键检测结果:', conflictResult, keysForConflictCheck);
+        console.log("快捷键检测结果:", conflictResult, keysForConflictCheck);
         if (
           conflictResult.hasConflict ||
-          (conflictResult.error && conflictResult.error.includes('Invalid key combination'))
+          (conflictResult.error &&
+            conflictResult.error.includes("Invalid key combination"))
         ) {
-          shortcut.displayValue = '请按下键位';
+          shortcut.displayValue = "请按下键位";
           shortcut.keys = [];
           shortcut.conflict = true;
-          shortcut.conflictMsg = conflictResult.error || '快捷键冲突';
+          shortcut.conflictMsg = conflictResult.error || "快捷键冲突";
           setTimeout(() => {}, 2000);
           return;
         } else {
           shortcut.conflict = false;
-          shortcut.conflictMsg = '';
+          shortcut.conflictMsg = "";
         }
 
         // 无冲突，更新内部键值
@@ -633,7 +694,10 @@ const handleKeyUp = (event, shortcut) => {
   }
 
   // 松手即检测：如果所有键都松开，立即失焦并检测
-  if (currentPressedKeys.value.size === 0 && editingShortcut.value === shortcut) {
+  if (
+    currentPressedKeys.value.size === 0 &&
+    editingShortcut.value === shortcut
+  ) {
     // 立即退出编辑模式并失去焦点
     editingShortcut.value = null;
     const input = document.querySelector(".shortcut-input.editing");
@@ -664,28 +728,31 @@ const handleKeyUp = (event, shortcut) => {
         }
       });
       // 检测快捷键冲突（包括内部和系统级）
-      checkHotkeyConflict(shortcut, keysForConflictCheck).then((conflictResult) => {
-        console.log('快捷键检测结果:', conflictResult, keysForConflictCheck);
-        if (
-          conflictResult.hasConflict ||
-          (conflictResult.error && conflictResult.error.includes('Invalid key combination'))
-        ) {
-          shortcut.displayValue = '请按下键位';
-          shortcut.keys = [];
-          shortcut.conflict = true;
-          shortcut.conflictMsg = conflictResult.error || '快捷键冲突';
-          setTimeout(() => {}, 2000);
-        } else {
-          // 快捷键有效且无冲突，保存设置
-          shortcut.keys = keysForConflictCheck;
-          shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
-          shortcut.conflict = false;
-          shortcut.conflictMsg = '';
+      checkHotkeyConflict(shortcut, keysForConflictCheck).then(
+        (conflictResult) => {
+          console.log("快捷键检测结果:", conflictResult, keysForConflictCheck);
+          if (
+            conflictResult.hasConflict ||
+            (conflictResult.error &&
+              conflictResult.error.includes("Invalid key combination"))
+          ) {
+            shortcut.displayValue = "请按下键位";
+            shortcut.keys = [];
+            shortcut.conflict = true;
+            shortcut.conflictMsg = conflictResult.error || "快捷键冲突";
+            setTimeout(() => {}, 2000);
+          } else {
+            // 快捷键有效且无冲突，保存设置
+            shortcut.keys = keysForConflictCheck;
+            shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+            shortcut.conflict = false;
+            shortcut.conflictMsg = "";
+          }
+          if (keyPressTimer.value) {
+            clearTimeout(keyPressTimer.value);
+          }
         }
-        if (keyPressTimer.value) {
-          clearTimeout(keyPressTimer.value);
-        }
-      });
+      );
     } else {
       // 快捷键无效，恢复原值
       if (shortcut.keys && shortcut.keys.length > 0) {
@@ -787,7 +854,7 @@ const handleInputBlur = async (shortcut) => {
         if (shortcut.keys && shortcut.keys.length > 0) {
           shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
         } else {
-          shortcut.displayValue = "";
+          shortcut.displayValue = "点击设置";
         }
         return;
       }
@@ -844,15 +911,16 @@ const handleInputBlur = async (shortcut) => {
             keysForConflictCheck
           );
 
-          console.log('快捷键检测结果:', conflictResult, keysForConflictCheck);
+          console.log("快捷键检测结果:", conflictResult, keysForConflictCheck);
           if (
             conflictResult.hasConflict ||
-            (conflictResult.error && conflictResult.error.includes('Invalid key combination'))
+            (conflictResult.error &&
+              conflictResult.error.includes("Invalid key combination"))
           ) {
-            shortcut.displayValue = '请按下键位';
+            shortcut.displayValue = "请按下键位";
             shortcut.keys = [];
             shortcut.conflict = true;
-            shortcut.conflictMsg = conflictResult.error || '快捷键冲突';
+            shortcut.conflictMsg = conflictResult.error || "快捷键冲突";
             setTimeout(() => {}, 2000);
             return;
           }
@@ -866,7 +934,7 @@ const handleInputBlur = async (shortcut) => {
           if (shortcut.keys && shortcut.keys.length > 0) {
             shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
           } else {
-            shortcut.displayValue = "";
+            shortcut.displayValue = "点击设置";
           }
         }
       } else {
@@ -874,7 +942,7 @@ const handleInputBlur = async (shortcut) => {
         if (shortcut.keys && shortcut.keys.length > 0) {
           shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
         } else {
-          shortcut.displayValue = "";
+          shortcut.displayValue = "点击设置";
         }
       }
     } else {
@@ -882,7 +950,7 @@ const handleInputBlur = async (shortcut) => {
       if (shortcut.keys && shortcut.keys.length > 0) {
         shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
       } else {
-        shortcut.displayValue = "";
+        shortcut.displayValue = "点击设置";
       }
     }
   }
@@ -890,9 +958,9 @@ const handleInputBlur = async (shortcut) => {
 
 // 清除快捷键
 const clearShortcut = (shortcut) => {
-  shortcut.displayValue = "";
+  shortcut.displayValue = "点击设置";
   shortcut.keys = [];
-  // 确保退出编辑状态
+  // 确保退出编辑状态，但不自动聚焦
   if (editingShortcut.value === shortcut) {
     editingShortcut.value = null;
     currentPressedKeys.value.clear();
@@ -900,6 +968,7 @@ const clearShortcut = (shortcut) => {
       clearTimeout(keyPressTimer.value);
     }
   }
+  // 清除后不自动进入编辑模式
 };
 
 // 重置所有编辑状态（调试用）
@@ -922,6 +991,36 @@ const resetAllStates = () => {
   });
 };
 
+// 恢复默认设置
+const resetToDefault = () => {
+  // 重置所有快捷键到默认值
+  windowShortcuts.value.forEach((shortcut) => {
+    if (defaultShortcuts[shortcut.key]) {
+      shortcut.keys = [...defaultShortcuts[shortcut.key]];
+      shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
+    }
+  });
+
+  // 重置发送消息方式
+  selectedSendMethod.value = "enter";
+  const sendMessageShortcut = windowShortcuts.value.find(
+    (s) => s.key === "sendMessage"
+  );
+  if (sendMessageShortcut) {
+    sendMessageShortcut.keys = ["Enter"];
+    sendMessageShortcut.displayValue = formatShortcutDisplay(
+      sendMessageShortcut.keys
+    );
+  }
+
+  // 清除编辑状态
+  editingShortcut.value = null;
+  currentPressedKeys.value.clear();
+  if (keyPressTimer.value) {
+    clearTimeout(keyPressTimer.value);
+  }
+};
+
 // 在开发环境下暴露重置函数到全局，方便调试
 if (process.env.NODE_ENV === "development") {
   window.resetShortcutStates = resetAllStates;
@@ -940,6 +1039,7 @@ document.addEventListener("click", (e) => {
   padding: 20px;
   background: #f5f5f5;
   overflow-y: auto;
+  overflow-x: visible; // 允许水平方向超出，但不显示滚动条
 }
 
 .shortcut-section {
@@ -954,7 +1054,7 @@ document.addEventListener("click", (e) => {
   }
 
   .shortcut-group {
-    background: #f7f7f7;
+    background: #fff;
     border-radius: 12px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     overflow: visible;
@@ -963,7 +1063,7 @@ document.addEventListener("click", (e) => {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 20px;
+      padding: 12px 20px;
       position: relative;
       transition: all 0.2s;
       overflow: visible;
@@ -975,15 +1075,11 @@ document.addEventListener("click", (e) => {
         left: 20px;
         right: 20px;
         height: 1px;
-        background-color: #c8c8c8;
+        background-color: #f0f0f0;
       }
 
       &:last-child::after {
         display: none;
-      }
-
-      &:hover {
-        background: #f8f8f8;
       }
 
       .shortcut-info {
@@ -1009,14 +1105,15 @@ document.addEventListener("click", (e) => {
         display: flex;
         align-items: center;
         gap: 8px;
+        overflow: visible; // 允许子元素超出边界
 
         // 发送消息选择器样式
         .send-message-selector {
           position: relative;
-
           .selector-display {
-            width: 70px;
-            height: 32px;
+            width: auto; // 改为auto，更好的自适应
+            // min-width: 80px; // 设置最小宽度
+            height: 26px;
             padding: 0 12px;
             border: 1px solid #ddd;
             border-radius: 6px;
@@ -1024,10 +1121,12 @@ document.addEventListener("click", (e) => {
             cursor: pointer;
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: flex-start; // 改为左对齐，避免内容被挤压
+            gap: 8px; // 添加间距
             font-size: 12px;
             color: #666;
             transition: all 0.2s;
+            white-space: nowrap; // 防止文字换行
 
             &:hover {
               border-color: #409eff;
@@ -1042,20 +1141,19 @@ document.addEventListener("click", (e) => {
               display: flex;
               align-items: center;
               justify-content: center;
-              width: 12px;
-              height: 12px;
               color: #666;
               transition: transform 0.2s;
-              margin-left: 8px;
+              flex-shrink: 0; // 防止图标被压缩
               img {
-                width: 18px;
-                height: 18px;
+                width: 16px;
+                height: 16px;
                 display: block;
               }
             }
           }
 
           .dropdown-menu {
+            min-width: 80px;
             position: absolute;
             top: 100%;
             left: 0;
@@ -1114,23 +1212,26 @@ document.addEventListener("click", (e) => {
           position: relative;
           display: flex;
           align-items: center;
-          overflow: visible;
+          overflow: visible; // 允许子元素超出边界
 
           .shortcut-input {
-            width: 120px;
-            height: 32px;
-            padding: 0 32px 0 12px; // 右侧留出空间给清除图标
+            width: auto; // 自适应内容宽度
+            min-width: 80px; // 最小宽度（容纳"点击设置"）
+            max-width: none; // 移除最大宽度限制，让内容完全显示
+            height: 28px;
+            padding: 0 22px 0 8px; // 右侧留出空间给清除图标
             border: 1px solid #ddd;
             border-radius: 6px;
             font-size: 12px;
             font-weight: 500;
             text-align: center;
-            color: #666;
+            color: #000;
             background: #fff;
             font-family:
               "SF Mono", "Monaco", "Inconsolata", "Roboto Mono", monospace;
             cursor: pointer;
             transition: all 0.2s;
+            box-sizing: border-box; // 确保pa
 
             &:focus {
               outline: none;
@@ -1141,7 +1242,11 @@ document.addEventListener("click", (e) => {
 
             &.editing {
               animation: none !important;
-              
+              padding: 0 12px !important; // 编辑状态时移除右侧预留空间
+            }
+
+            &.no-clear-padding {
+              padding: 0 12px !important; // 显示"点击设置"时移除右侧预留空间
             }
 
             &.conflict {
@@ -1164,22 +1269,22 @@ document.addEventListener("click", (e) => {
           }
 
           .shortcut-conflict-icon {
-            position: absolute;
-            left: 8px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 16px;
-            height: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.2s;
+            // position: absolute;
+            // left: 8px;
+            // top: 50%;
+            // transform: translateY(-50%);
+            // width: 16px;
+            // height: 16px;
+            // display: flex;
+            // align-items: center;
+            // justify-content: center;
+            // cursor: pointer;
+            // transition: all 0.2s;
 
-            &:hover {
-              opacity: 0.8;
-              transform: translateY(-50%) scale(1.1);
-            }
+            // &:hover {
+            //   opacity: 0.8;
+            //   transform: translateY(-50%) scale(1.1);
+            // }
 
             svg {
               width: 16px;
@@ -1187,22 +1292,22 @@ document.addEventListener("click", (e) => {
             }
           }
 
-          .shortcut-conflict-tip {
-            position: absolute;
-            right: 0;
-            top: 36px;
-            background: #fff2f0;
-            color: #ff4d4f;
-            border: 1px solid #ff4d4f;
-            border-radius: 4px;
-            padding: 4px 10px;
-            font-size: 12px;
-            z-index: 99999;
-            white-space: nowrap;
-            box-shadow: 0 2px 8px rgba(255,77,79,0.08);
-            width: fit-content;
-            word-break: break-all;
-          }
+          // .shortcut-conflict-tip {
+          //   position: absolute;
+          //   right: 0;
+          //   top: 36px;
+          //   background: #fff2f0;
+          //   color: #ff4d4f;
+          //   border: 1px solid #ff4d4f;
+          //   border-radius: 4px;
+          //   padding: 4px 10px;
+          //   font-size: 12px;
+          //   z-index: 99999;
+          //   white-space: nowrap;
+          //   box-shadow: 0 2px 8px rgba(255, 77, 79, 0.08);
+          //   width: fit-content;
+          //   word-break: break-all;
+          // }
 
           .clear-icon {
             position: absolute;
@@ -1223,8 +1328,8 @@ document.addEventListener("click", (e) => {
             }
 
             svg {
-              width: 16px;
-              height: 16px;
+              width: 12px;
+              height: 12px;
             }
           }
         }
@@ -1240,6 +1345,36 @@ document.addEventListener("click", (e) => {
             box-shadow: 0 0 0 2px rgba(82, 196, 26, 0.1);
           }
         }
+      }
+    }
+  }
+
+  // 恢复默认设置按钮样式
+  .reset-button-container {
+    display: flex;
+    justify-content: flex-end;
+    // margin-top: 20px;
+    padding: 12px 20px;
+
+    .reset-button {
+      padding: 6px 16px;
+      background: #f0f0f0;
+      color: #000;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+
+      &:hover {
+        background: #e8e8e8;
+        border-color: #bbb;
+        color: #333;
+      }
+
+      &:active {
+        background: #ddd;
+        transform: translateY(1px);
       }
     }
   }

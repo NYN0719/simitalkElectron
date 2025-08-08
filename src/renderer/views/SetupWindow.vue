@@ -127,14 +127,29 @@ onMounted(async () => {
   position: relative;
 
   .toolbar {
+    width: 110px;
     height: 40px;
     display: flex;
     align-items: center;
     -webkit-app-region: drag;
     background: #fff;
     justify-content: flex-start;
-    border-bottom: 1px solid #e6e6e6;
+    // border-bottom: 1px solid #e6e6e6;
     z-index: 10;
+    position: relative;
+
+    // 伪类元素填充剩余宽度，透明且可拖拽
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 100%; // 从toolbar右侧开始
+      width: calc(100vw - 110px); // 剩余宽度
+      height: 100%;
+      background: transparent;
+      -webkit-app-region: drag;
+      pointer-events: auto;
+    }
   }
 
   .main-content {
@@ -145,7 +160,7 @@ onMounted(async () => {
     .sidebar {
       width: 170px;
       background: #fff;
-      border-right: 1px solid #e6e6e6;
+      // border-right: 1px solid #e6e6e6;
       display: flex;
       flex-direction: column;
       -webkit-app-region: no-drag;
