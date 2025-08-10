@@ -144,7 +144,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
+import { ref, onMounted, onBeforeUnmount, computed } from "vue";
 import useI18nPath from "@/hook/useI18n";
 import { setState, getState } from "@/store";
 
@@ -342,6 +342,79 @@ const saveShortcutsToLocal = () => {
   }
 };
 
+// 同步发送方式到editor组件
+const syncSendMethodToEditor = async (method) => {
+  try {
+    let editorSendType = 1; // 默认Enter发送
+    
+    switch (method) {
+      case "button_only":
+        editorSendType = 0;
+        break;
+      case "enter":
+        editorSendType = 1;
+        break;
+      case "ctrl_enter":
+        editorSendType = 2;
+        break;
+    }
+    
+    // 保存到editor的配置中
+    setState(editorSendType, "editorSendType");
+    console.log("同步发送方式到editor:", editorSendType);
+  } catch (error) {
+    console.error("同步发送方式到editor失败:", error);
+  }
+};
+
+// 从editor配置加载发送方式
+const loadSendMethodFromEditor = async () => {
+  try {
+    const editorSendType = await getState("editorSendType");
+    if (editorSendType !== undefined) {
+      let method = "enter"; // 默认
+      
+      switch (editorSendType) {
+        case 0:
+          method = "button_only";
+          break;
+        case 1:
+          method = "enter";
+          break;
+        case 2:
+          method = "ctrl_enter";
+          break;
+      }
+      
+      // 如果当前选择的方式与editor不同，则同步
+      if (selectedSendMethod.value !== method) {
+        selectedSendMethod.value = method;
+        
+        // 更新快捷键配置
+        const sendMessageShortcut = windowShortcuts.value.find(
+          (s) => s.key === "sendMessage"
+        );
+        if (sendMessageShortcut) {
+          const option = sendMessageOptions.value.find((opt) => opt.value === method);
+          if (option) {
+            sendMessageShortcut.keys = option.keys;
+            sendMessageShortcut.displayValue = formatShortcutDisplay(option.keys);
+            sendMessageShortcut.conflict = false;
+            sendMessageShortcut.conflictMsg = "";
+            sendMessageShortcut.showConflictTip = false;
+          }
+        }
+        
+        // 保存配置
+        saveShortcutsToLocal();
+        console.log("从editor同步发送方式:", method);
+      }
+    }
+  } catch (error) {
+    console.error("从editor加载发送方式失败:", error);
+  }
+};
+
 // 从本地加载快捷键配置
 const loadShortcutsFromLocal = async () => {
   try {
@@ -480,6 +553,9 @@ const selectSendMethod = (method) => {
 
   // 保存到本地配置
   saveShortcutsToLocal();
+  
+  // 同步到editor组件
+  syncSendMethodToEditor(method);
 };
 
 // 编辑快捷键
@@ -1003,6 +1079,9 @@ const resetToDefault = () => {
   }
 
   saveShortcutsToLocal();
+  
+  // 同步到editor
+  syncSendMethodToEditor("enter");
 };
 
 onMounted(async () => {
@@ -1017,6 +1096,31 @@ onMounted(async () => {
       windowShortcuts.value = getDefaultShortcuts();
       initShortcutDisplayValues();
     }
+    
+    // 监听editor发送方式的变化
+    loadSendMethodFromEditor();
+    
+    // 使用定时器定期检查editor配置变化
+    let lastEditorSendType = null;
+    const checkEditorConfigChange = async () => {
+      try {
+        const currentEditorSendType = await getState("editorSendType");
+        if (currentEditorSendType !== lastEditorSendType && currentEditorSendType !== undefined) {
+          lastEditorSendType = currentEditorSendType;
+          await loadSendMethodFromEditor();
+        }
+      } catch (error) {
+        console.error("检查editor配置变化失败:", error);
+      }
+    };
+    
+    // 每500ms检查一次配置变化
+    const checkInterval = setInterval(checkEditorConfigChange, 500);
+    
+    // 组件卸载时清除定时器
+    onBeforeUnmount(() => {
+      clearInterval(checkInterval);
+    });
   } catch (error) {
     console.error("获取系统信息失败:", error);
     windowShortcuts.value = getDefaultShortcuts();
