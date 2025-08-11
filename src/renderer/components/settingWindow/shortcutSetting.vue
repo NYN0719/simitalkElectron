@@ -119,11 +119,11 @@
                   padding: 4px 10px;
                   font-size: 12px;
                   z-index: 10;
-                  white-space: nowrap;
+                  white-space:wrap;
                   box-shadow: 0 2px 8px rgba(255, 77, 79, 0.08);
                 "
               >
-                {{ shortcut.conflictMsg || getI18nPath("shortcutConflict") }}
+                {{  getI18nPath("shortcutConflict") }}
               </div>
               <!-- 有快捷键时显示清除按钮，但只读快捷键不显示 -->
               <div

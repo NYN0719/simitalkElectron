@@ -3,191 +3,9 @@ const { execSync, exec } = require("child_process");
 const path = require("path");
 const fs = require("fs");
 
-// Windows API 相关
-const ffi = require("ffi-napi");
-const ref = require("ref-napi");
+// 移除 ffi-napi 依赖，使用纯 Electron 方案
 
-// Windows API 常量
-const MOD_ALT = 0x0001;
-const MOD_CONTROL = 0x0002;
-const MOD_SHIFT = 0x0004;
-const MOD_WIN = 0x0008;
-const ERROR_HOTKEY_ALREADY_REGISTERED = 1409;
-
-// 定义 Windows API 函数
-let user32, kernel32;
-
-if (process.platform === "win32") {
-  try {
-    user32 = ffi.Library("user32", {
-      RegisterHotKey: ["bool", ["pointer", "int", "uint", "uint"]],
-      UnregisterHotKey: ["bool", ["pointer", "int"]],
-    });
-
-    kernel32 = ffi.Library("kernel32", {
-      GetLastError: ["uint32", []],
-    });
-  } catch (error) {
-    console.error("Failed to load Windows API libraries:", error);
-  }
-}
-
-/**
- * 将快捷键字符串转换为 Windows API 所需的修饰符和虚拟键码
- * @param {Array} keys - 快捷键数组，如 ['Ctrl', 'Shift', 'A']
- * @returns {Object} - { modifiers, vkCode }
- */
-function parseHotkey(keys) {
-  let modifiers = 0;
-  let vkCode = 0;
-
-  for (const key of keys) {
-    switch (key.toLowerCase()) {
-      case "ctrl":
-      case "control":
-        modifiers |= MOD_CONTROL;
-        break;
-      case "alt":
-        modifiers |= MOD_ALT;
-        break;
-      case "shift":
-        modifiers |= MOD_SHIFT;
-        break;
-      case "win":
-      case "cmd":
-      case "⌘":
-        modifiers |= MOD_WIN;
-        break;
-      default:
-        // 处理字母和数字键
-        if (key.length === 1) {
-          const char = key.toUpperCase();
-          if (char >= "A" && char <= "Z") {
-            vkCode = char.charCodeAt(0);
-          } else if (char >= "0" && char <= "9") {
-            vkCode = char.charCodeAt(0);
-          }
-        } else {
-          // 处理特殊键
-          switch (key.toLowerCase()) {
-            case "enter":
-            case "↵":
-              vkCode = 0x0d; // VK_RETURN
-              break;
-            case "space":
-              vkCode = 0x20; // VK_SPACE
-              break;
-            case "tab":
-              vkCode = 0x09; // VK_TAB
-              break;
-            case "esc":
-            case "escape":
-              vkCode = 0x1b; // VK_ESCAPE
-              break;
-            case "f1":
-              vkCode = 0x70; // VK_F1
-              break;
-            case "f2":
-              vkCode = 0x71; // VK_F2
-              break;
-            case "f3":
-              vkCode = 0x72; // VK_F3
-              break;
-            case "f4":
-              vkCode = 0x73; // VK_F4
-              break;
-            case "f5":
-              vkCode = 0x74; // VK_F5
-              break;
-            case "f6":
-              vkCode = 0x75; // VK_F6
-              break;
-            case "f7":
-              vkCode = 0x76; // VK_F7
-              break;
-            case "f8":
-              vkCode = 0x77; // VK_F8
-              break;
-            case "f9":
-              vkCode = 0x78; // VK_F9
-              break;
-            case "f10":
-              vkCode = 0x79; // VK_F10
-              break;
-            case "f11":
-              vkCode = 0x7a; // VK_F11
-              break;
-            case "f12":
-              vkCode = 0x7b; // VK_F12
-              break;
-            case "`":
-            case "~":
-              vkCode = 0xc0; // VK_OEM_3
-              break;
-            case "-":
-            case "_":
-              vkCode = 0xbd; // VK_OEM_MINUS
-              break;
-            case "=":
-            case "+":
-              vkCode = 0xbb; // VK_OEM_PLUS
-              break;
-            case "[":
-            case "{":
-              vkCode = 0xdb; // VK_OEM_4
-              break;
-            case "]":
-            case "}":
-              vkCode = 0xdd; // VK_OEM_6
-              break;
-            case "\\":
-            case "|":
-              vkCode = 0xdc; // VK_OEM_5
-              break;
-            case ";":
-            case ":":
-              vkCode = 0xba; // VK_OEM_1
-              break;
-            case "'":
-            case '"':
-              vkCode = 0xde; // VK_OEM_7
-              break;
-            case ",":
-            case "<":
-              vkCode = 0xbc; // VK_OEM_COMMA
-              break;
-            case ".":
-            case ">":
-              vkCode = 0xbe; // VK_OEM_PERIOD
-              break;
-            case "/":
-            case "?":
-              vkCode = 0xbf; // VK_OEM_2
-              break;
-            case "arrowup":
-            case "↑":
-              vkCode = 0x26; // VK_UP
-              break;
-            case "arrowdown":
-            case "↓":
-              vkCode = 0x28; // VK_DOWN
-              break;
-            case "arrowleft":
-            case "←":
-              vkCode = 0x25; // VK_LEFT
-              break;
-            case "arrowright":
-            case "→":
-              vkCode = 0x27; // VK_RIGHT
-              break;
-          }
-        }
-        break;
-    }
-  }
-
-  return { modifiers, vkCode };
-}
+// parseHotkey 函数已移除，现在使用 Electron 的 globalShortcut API
 
 /**
  * macOS 快捷键冲突检测
@@ -443,55 +261,34 @@ async function checkHotkeyConflict(keys) {
 }
 
 /**
- * Windows 快捷键冲突检测（原有实现）
+ * Windows 快捷键冲突检测（使用 Electron globalShortcut API）
  */
 async function checkHotkeyConflictWindows(keys) {
   return new Promise((resolve) => {
-    // 检查是否成功加载了 Windows API
-    if (!user32 || !kernel32) {
-      resolve({ hasConflict: false, error: "Windows API not available" });
-      return;
-    }
-
     try {
-      const { modifiers, vkCode } = parseHotkey(keys);
+      // 将键位数组转换为 Electron 格式
+      const electronFormat = convertToElectronFormat(keys);
 
-      // 如果没有有效的虚拟键码，则认为没有冲突
-      if (vkCode === 0) {
+      if (!electronFormat) {
         resolve({ hasConflict: false, error: "Invalid key combination" });
         return;
       }
 
-      // 使用一个唯一的 ID 来注册热键
-      const hotkeyId = Math.floor(Math.random() * 10000) + 1000;
-
-      // 尝试注册热键
-      const success = user32.RegisterHotKey(
-        ref.NULL,
-        hotkeyId,
-        modifiers,
-        vkCode
-      );
+      // 尝试注册全局快捷键
+      const success = globalShortcut.register(electronFormat, () => {
+        // 空回调函数
+      });
 
       if (success) {
         // 注册成功，立即取消注册
-        user32.UnregisterHotKey(ref.NULL, hotkeyId);
+        globalShortcut.unregister(electronFormat);
         resolve({ hasConflict: false });
       } else {
-        // 注册失败，检查错误码
-        const lastError = kernel32.GetLastError();
-
-        if (lastError === ERROR_HOTKEY_ALREADY_REGISTERED) {
-          resolve({
-            hasConflict: true,
-            error: "Hotkey already registered by another application",
-          });
-        } else {
-          resolve({
-            hasConflict: false,
-            error: `Registration failed with error code: ${lastError}`,
-          });
-        }
+        // 注册失败，可能是冲突
+        resolve({
+          hasConflict: true,
+          error: "Hotkey already registered by another application",
+        });
       }
     } catch (error) {
       resolve({
@@ -524,5 +321,4 @@ async function checkMultipleHotkeyConflicts(hotkeyList) {
 module.exports = {
   checkHotkeyConflict,
   checkMultipleHotkeyConflicts,
-  parseHotkey,
 };
