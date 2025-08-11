@@ -276,14 +276,13 @@ const showMore = async () => {
 
     try {
       let groupInfoCentent = null;
-      const res = await apiController.request("simpleGroupInfo", reData);
+      const res = await useAsyncData("simpleGroupInfo", reData);
       if (res.resultCode == 200) {
         // 获取群成员列表,每次从表查
         const currentGroupUserList = await ipcRenderer.invoke(
           "getGroupAllUsersByGroupId",
           chatStore.nowSession.thirdID
         );
-        
         groupInfoWithUserList.value = res.content?.groupInfo ?? {};
         if(currentGroupUserList&&currentGroupUserList.length){
           groupInfoWithUserList.value.userList = currentGroupUserList;
@@ -291,6 +290,7 @@ const showMore = async () => {
         groupInfoCentent = JSON.parse(
           JSON.stringify(groupInfoWithUserList.value)
         );
+        console.log(333,groupInfoCentent)
         //如果在当前群主内
         moredrawerObj.value = groupInfoCentent;
         groupDetails.value = false;
@@ -1189,7 +1189,7 @@ const changeNewSession = (session) => {
                 v-if="
                   !typeShow &&
                   nowSession.thirdType === 1 &&
-                  moredrawerObj.userList.length > 19 &&
+                  moredrawerObj?.userList.length > 19 &&
                   !searchGroupName
                 "
                 @click="typeShow = true"
