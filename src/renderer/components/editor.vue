@@ -488,15 +488,19 @@ onMounted(async () => {
   }
 
   loadSendTypeFromShortcuts();
-  
+
   // 监听shortcutSetting配置变化
   let lastShortcutsConfig = null;
   const checkShortcutsConfigChange = async () => {
     try {
       const currentConfig = await getState("getDefaultShortcuts");
-      const currentConfigStr = JSON.stringify(currentConfig?.shortcuts?.sendMessage);
-      const lastConfigStr = JSON.stringify(lastShortcutsConfig?.shortcuts?.sendMessage);
-      
+      const currentConfigStr = JSON.stringify(
+        currentConfig?.shortcuts?.sendMessage
+      );
+      const lastConfigStr = JSON.stringify(
+        lastShortcutsConfig?.shortcuts?.sendMessage
+      );
+
       if (currentConfigStr !== lastConfigStr && currentConfig) {
         lastShortcutsConfig = currentConfig;
         await loadSendTypeFromShortcuts();
@@ -505,17 +509,17 @@ onMounted(async () => {
       console.error("检查shortcuts配置变化失败:", error);
     }
   };
-  
+
   // 每500ms检查一次配置变化
   const shortcutsCheckInterval = setInterval(checkShortcutsConfigChange, 500);
-  
+
   // 在组件卸载时清除定时器
   const originalOnBeforeUnmount = onBeforeUnmount;
   onBeforeUnmount(() => {
     clearInterval(shortcutsCheckInterval);
     document.removeEventListener("click", closeContextMenu);
   });
-  
+
   getState(EDITOR_SEND_TIPS).then(async (value) => {
     const userInfo = await getUserInfo();
     if (!value || !Array.isArray(value) || !value.includes(userInfo.id)) {
@@ -916,6 +920,15 @@ watch(sendType, (newValue, oldValue) => {
   if (newValue !== oldValue) {
     syncSendTypeToShortcuts(newValue);
   }
+});
+
+// 发送方式显示文本
+const sendTypeDisplayText = computed(() => {
+  return {
+    enter: isMac.value ? "↵" : "Enter",
+    ctrlEnter: isMac.value ? "⌘ + ↵" : "Ctrl + Enter",
+    button: "按钮发送",
+  };
 });
 
 // 切换发送方式
@@ -1412,22 +1425,20 @@ const getDraft = function () {
                     <span class="send-icon-check"
                       ><el-icon v-if="sendType == 1"><Check /></el-icon
                     ></span>
-                    {{ getI18nPath("enterSend") }}</el-dropdown-item
-                  >
+                    {{ sendTypeDisplayText.enter }}
+                  </el-dropdown-item>
                   <el-dropdown-item command="2">
                     <span class="send-icon-check"
                       ><el-icon v-if="sendType == 2"><Check /></el-icon
                     ></span>
-                    {{
-                      getI18nPath(isMac ? "commandEnterSend" : "ctrlEnterSend")
-                    }}</el-dropdown-item
-                  >
+                    {{ sendTypeDisplayText.ctrlEnter }}
+                  </el-dropdown-item>
                   <el-dropdown-item command="0">
                     <span class="send-icon-check"
                       ><el-icon v-if="sendType == 0"><Check /></el-icon
                     ></span>
-                    {{ getI18nPath("buttonSend") }}</el-dropdown-item
-                  >
+                    {{ sendTypeDisplayText.button }}
+                  </el-dropdown-item>
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
