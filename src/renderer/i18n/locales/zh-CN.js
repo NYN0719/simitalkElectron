@@ -281,6 +281,7 @@ export default {
           questionFeedbackFailed: "问题反馈失败:",
           builtInDisplay: "内置显示屏",
           operationTooFrequent: "操作太频繁，请稍后重试！",
+          pleaseQuestion:'请输入问题描述'
         },
         addFriend: {
           //通讯录 搜索添加好友
@@ -911,7 +912,22 @@ export default {
           lockScreen: '锁定',
           lockScreenDesc: '锁定应用程序',
           openSettings: '打开设置',
-          openSettingsDesc: '打开应用设置窗口'
+          openSettingsDesc: '打开应用设置窗口',
+          // 快捷键设置页面专用
+          clickToSet: '点击设置',
+          pressKeys: '请按下键位',
+          conflictDetecting: '检测冲突中...',
+          shortcutConflict: '快捷键冲突，可修改以恢复使用',
+          restoreDefaults: '恢复默认设置',
+          shortcutConflictWith: '与"{name}"冲突',
+          invalidKeyCombo: '无效的按键组合',
+          shortcutTooShort: '快捷键至少需要2个按键',
+          shortcutTooLong: '快捷键最多支持3个按键',
+          needModifierKey: '快捷键需要包含修饰键（Ctrl、Alt、Shift等）',
+          systemShortcutConflict: '与系统快捷键冲突',
+          shortcutSaved: '快捷键设置已保存',
+          shortcutCleared: '快捷键已清除',
+          buttonSend: '按钮发送'
         }
       },
     },

@@ -945,7 +945,7 @@ const sendTypeDisplayText = computed(() => {
   return {
     enter: isMac.value ? "↵" : "Enter",
     ctrlEnter: isMac.value ? "⌘ + ↵" : "Ctrl + Enter",
-    button: "按钮发送",
+    button: getI18nPath('buttonSend'),
   };
 });
 

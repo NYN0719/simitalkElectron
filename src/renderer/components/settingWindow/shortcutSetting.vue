@@ -87,16 +87,22 @@
                   'shortcut-input',
                   {
                     editing: editingShortcut === shortcut,
-                    'no-clear-padding': shortcut.displayValue === '点击设置',
+                    'no-clear-padding':
+                      shortcut.displayValue === getClickToSetText(),
                     'readonly-shortcut': isReadOnlyShortcut(shortcut),
                   },
                 ]"
-                :placeholder="editingShortcut === shortcut ? '请按下键位' : ''"
+                :placeholder="
+                  editingShortcut === shortcut ? getI18nPath('pressKeys') : ''
+                "
                 :readonly="
                   editingShortcut !== shortcut || isReadOnlyShortcut(shortcut)
                 "
                 :size="
-                  Math.max(8, (shortcut.displayValue || '点击设置').length)
+                  Math.max(
+                    8,
+                    (shortcut.displayValue || getClickToSetText()).length
+                  )
                 "
               />
               <div
@@ -117,13 +123,13 @@
                   box-shadow: 0 2px 8px rgba(255, 77, 79, 0.08);
                 "
               >
-                {{ shortcut.conflictMsg || "快捷键冲突，可修改以恢复使用" }}
+                {{ shortcut.conflictMsg || getI18nPath("shortcutConflict") }}
               </div>
               <!-- 有快捷键时显示清除按钮，但只读快捷键不显示 -->
               <div
                 v-if="
                   shortcut.displayValue &&
-                  shortcut.displayValue !== '点击设置' &&
+                  shortcut.displayValue !== getClickToSetText() &&
                   editingShortcut !== shortcut &&
                   !isReadOnlyShortcut(shortcut)
                 "
@@ -153,7 +159,7 @@
         <!-- 恢复默认设置按钮 -->
         <div class="reset-button-container">
           <button class="reset-button" @click="resetToDefault">
-            恢复默认设置
+            {{ getI18nPath("restoreDefaults") }}
           </button>
         </div>
       </div>
@@ -190,7 +196,7 @@ const sendMessageOptions = computed(() => [
   },
   {
     value: "button_only",
-    label: "按钮发送",
+    label: getI18nPath("buttonSend"),
     keys: [],
   },
 ]);
@@ -498,7 +504,7 @@ const loadShortcutsFromLocal = async () => {
         if (shortcut.keys && shortcut.keys.length > 0) {
           shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
         } else if (shortcut.key !== "sendMessage") {
-          shortcut.displayValue = "点击设置";
+          shortcut.displayValue = getClickToSetText();
         }
 
         loadedShortcuts.push(shortcut);
@@ -548,7 +554,7 @@ const initShortcutDisplayValues = () => {
       if (shortcut.keys && shortcut.keys.length > 0) {
         shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
       } else {
-        shortcut.displayValue = "点击设置";
+        shortcut.displayValue = getClickToSetText();
       }
     }
   });
@@ -764,10 +770,11 @@ const handleKeyDown = (event, shortcut) => {
           (conflictResult.error &&
             conflictResult.error.includes("Invalid key combination"))
         ) {
-          shortcut.displayValue = "请按下键位";
+          shortcut.displayValue = getI18nPath("pressKeys");
           shortcut.keys = [];
           shortcut.conflict = true;
-          shortcut.conflictMsg = conflictResult.error || "快捷键冲突";
+          shortcut.conflictMsg =
+            conflictResult.error || getI18nPath("shortcutConflict");
           // 保存冲突状态到本地
           saveShortcutsToLocal();
           return;
@@ -878,10 +885,11 @@ const handleKeyUp = (event, shortcut) => {
             (conflictResult.error &&
               conflictResult.error.includes("Invalid key combination"))
           ) {
-            shortcut.displayValue = "请按下键位";
+            shortcut.displayValue = getI18nPath("pressKeys");
             shortcut.keys = [];
             shortcut.conflict = true;
-            shortcut.conflictMsg = conflictResult.error || "快捷键冲突";
+            shortcut.conflictMsg =
+              conflictResult.error || getI18nPath("shortcutConflict");
             // 保存冲突状态到本地
             saveShortcutsToLocal();
           } else {
@@ -923,7 +931,10 @@ const checkInternalConflict = (currentShortcut, keys) => {
         return {
           hasConflict: true,
           conflictWith: shortcut.name,
-          error: `与"${getI18nPath(shortcut.name)}"冲突`,
+          error: getI18nPath("shortcutConflictWith").replace(
+            "{name}",
+            getI18nPath(shortcut.name)
+          ),
         };
       }
     }
@@ -975,7 +986,7 @@ const handleInputBlur = async (shortcut) => {
       shortcut.displayValue &&
       !shortcut.displayValue.includes("检测") &&
       !shortcut.displayValue.includes("冲突") &&
-      shortcut.displayValue !== "请按下键位"
+      shortcut.displayValue !== getPressKeysText()
     ) {
       const currentKeys = shortcut.displayValue
         .split(" + ")
@@ -989,7 +1000,7 @@ const handleInputBlur = async (shortcut) => {
         if (shortcut.keys && shortcut.keys.length > 0) {
           shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
         } else {
-          shortcut.displayValue = "点击设置";
+          shortcut.displayValue = getClickToSetText();
         }
         return;
       }
@@ -1004,7 +1015,7 @@ const handleInputBlur = async (shortcut) => {
       .filter((k) => k.trim());
     const isValidShortcut = currentKeys.length >= 2 && currentKeys.length <= 3;
 
-    if (shortcut.displayValue && shortcut.displayValue !== "请按下键位") {
+    if (shortcut.displayValue && shortcut.displayValue !== getPressKeysText()) {
       if (isValidShortcut) {
         const keysForConflictCheck = currentKeys.map((k) => {
           switch (k) {
@@ -1023,7 +1034,7 @@ const handleInputBlur = async (shortcut) => {
           }
         });
 
-        shortcut.displayValue = "检测冲突中...";
+        shortcut.displayValue = getConflictDetectingText();
 
         try {
           const conflictResult = await checkHotkeyConflict(
@@ -1036,10 +1047,11 @@ const handleInputBlur = async (shortcut) => {
             (conflictResult.error &&
               conflictResult.error.includes("Invalid key combination"))
           ) {
-            shortcut.displayValue = "请按下键位";
+            shortcut.displayValue = getI18nPath("pressKeys");
             shortcut.keys = [];
             shortcut.conflict = true;
-            shortcut.conflictMsg = conflictResult.error || "快捷键冲突";
+            shortcut.conflictMsg =
+              conflictResult.error || getI18nPath("shortcutConflict");
             // 保存冲突状态到本地
             saveShortcutsToLocal();
             return;
@@ -1055,21 +1067,21 @@ const handleInputBlur = async (shortcut) => {
           if (shortcut.keys && shortcut.keys.length > 0) {
             shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
           } else {
-            shortcut.displayValue = "点击设置";
+            shortcut.displayValue = getClickToSetText();
           }
         }
       } else {
         if (shortcut.keys && shortcut.keys.length > 0) {
           shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
         } else {
-          shortcut.displayValue = "点击设置";
+          shortcut.displayValue = getClickToSetText();
         }
       }
     } else {
       if (shortcut.keys && shortcut.keys.length > 0) {
         shortcut.displayValue = formatShortcutDisplay(shortcut.keys);
       } else {
-        shortcut.displayValue = "点击设置";
+        shortcut.displayValue = getClickToSetText();
       }
     }
   }
@@ -1077,7 +1089,7 @@ const handleInputBlur = async (shortcut) => {
 
 // 清除快捷键
 const clearShortcut = (shortcut) => {
-  shortcut.displayValue = "点击设置";
+  shortcut.displayValue = getClickToSetText();
   shortcut.keys = [];
   // 清除冲突状态
   shortcut.conflict = false;
@@ -1098,6 +1110,21 @@ const clearShortcut = (shortcut) => {
 const isReadOnlyShortcut = (shortcut) => {
   const readOnlyKeys = ["zoomWindow", "shrinkWindow", "resetZoom"];
   return readOnlyKeys.includes(shortcut.key);
+};
+
+// 获取getClickToSetText()的国际化文本
+const getClickToSetText = () => {
+  return getI18nPath("clickToSet");
+};
+
+// 获取getPressKeysText()的国际化文本
+const getPressKeysText = () => {
+  return getI18nPath("pressKeys");
+};
+
+// 获取"检测冲突中"的国际化文本
+const getConflictDetectingText = () => {
+  return getI18nPath("conflictDetecting");
 };
 
 // 重置到默认设置
@@ -1124,6 +1151,9 @@ const resetToDefault = () => {
   // 同步到editor
   syncSendMethodToEditor("enter");
 };
+
+// 定时器引用
+const checkInterval = ref(null);
 
 onMounted(async () => {
   try {
@@ -1158,16 +1188,19 @@ onMounted(async () => {
     };
 
     // 每500ms检查一次配置变化
-    const checkInterval = setInterval(checkEditorConfigChange, 500);
-
-    // 组件卸载时清除定时器
-    onBeforeUnmount(() => {
-      clearInterval(checkInterval);
-    });
+    checkInterval.value = setInterval(checkEditorConfigChange, 500);
   } catch (error) {
     console.error("获取系统信息失败:", error);
     windowShortcuts.value = getDefaultShortcuts();
     initShortcutDisplayValues();
+  }
+});
+
+// 组件卸载时清除定时器
+onBeforeUnmount(() => {
+  if (checkInterval.value) {
+    clearInterval(checkInterval.value);
+    checkInterval.value = null;
   }
 });
 </script>
@@ -1354,7 +1387,7 @@ onMounted(async () => {
 
           .shortcut-input {
             width: auto; // 自适应内容宽度
-            min-width: 80px; // 最小宽度（容纳"点击设置"）
+            min-width: 80px; // 最小宽度（容纳getClickToSetText()）
             max-width: none; // 移除最大宽度限制，让内容完全显示
             height: 28px;
             padding: 0 22px 0 8px; // 右侧留出空间给清除图标
@@ -1384,7 +1417,7 @@ onMounted(async () => {
             }
 
             &.no-clear-padding {
-              padding: 0 12px !important; // 显示"点击设置"时移除右侧预留空间
+              padding: 0 12px !important; // 显示getClickToSetText()时移除右侧预留空间
             }
 
             &.conflict {
