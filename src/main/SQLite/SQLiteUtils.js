@@ -831,6 +831,40 @@ async function checkTableIsExist(tableName){
   const result = await asyncSql(db, sql,'all');
   return result.length > 0;
 }
+
+async function checkAndAddColumnsIfNeeded(
+  tableName,
+  columnsMap
+) {
+  // 查询表结构，获取已有字段
+  const getColumnsSql = `PRAGMA table_info(${tableName})`;
+  const existingColumns = await new Promise((resolve, reject) => {
+    db?.all(getColumnsSql, (err, rows) => {
+      if (err) {
+        console.error("checkAndAddColumnsIfNeeded PRAGMA error:", err);
+        reject(err);
+      } else {
+        resolve(rows.map((row) => row.name));
+      }
+    });
+  });
+  for (const column in columnsMap) {
+    if (existingColumns.includes(column)) {
+      continue; // 已存在则跳过
+    }
+    const sql = `ALTER TABLE ${tableName} ADD COLUMN ${column} ${columnsMap[column]}`;
+    await new Promise((resolve, reject) => {
+      db?.run(sql, (err) => {
+        if (err) {
+          console.error(`checkAndAddColumnsIfNeeded error:`, err);
+          reject(err);
+        } else {
+          resolve();
+        }
+      });
+    });
+  }
+}
 export {
   initDB,
   closeDB,
@@ -856,5 +890,6 @@ export {
   getChatTableLatest,
   getChatGroupTableLatest,
   getAllChatTableNames,
-  repaceColumn2NewColumn
+  repaceColumn2NewColumn,
+  checkAndAddColumnsIfNeeded
 };
