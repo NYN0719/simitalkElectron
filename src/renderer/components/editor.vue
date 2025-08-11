@@ -488,6 +488,7 @@ onMounted(async () => {
   }
 
   loadSendTypeFromShortcuts();
+  loadScreenshotShortcut();
 
   // 监听shortcutSetting配置变化
   let lastShortcutsConfig = null;
@@ -505,6 +506,18 @@ onMounted(async () => {
         lastShortcutsConfig = currentConfig;
         await loadSendTypeFromShortcuts();
       }
+
+      // 检查截图快捷键是否变化
+      const currentScreenshotStr = JSON.stringify(
+        currentConfig?.shortcuts?.screenshot
+      );
+      const lastScreenshotStr = JSON.stringify(
+        lastShortcutsConfig?.shortcuts?.screenshot
+      );
+
+      if (currentScreenshotStr !== lastScreenshotStr && currentConfig) {
+        await loadScreenshotShortcut();
+      }
     } catch (error) {
       console.error("检查shortcuts配置变化失败:", error);
     }
@@ -513,12 +526,8 @@ onMounted(async () => {
   // 每500ms检查一次配置变化
   const shortcutsCheckInterval = setInterval(checkShortcutsConfigChange, 500);
 
-  // 在组件卸载时清除定时器
-  const originalOnBeforeUnmount = onBeforeUnmount;
-  onBeforeUnmount(() => {
-    clearInterval(shortcutsCheckInterval);
-    document.removeEventListener("click", closeContextMenu);
-  });
+  // 存储定时器引用，以便在组件卸载时清除
+  window.editorShortcutsCheckInterval = shortcutsCheckInterval;
 
   getState(EDITOR_SEND_TIPS).then(async (value) => {
     const userInfo = await getUserInfo();
@@ -537,7 +546,16 @@ onMounted(async () => {
   });
 });
 
-// onBeforeUnmount已在上面的onMounted中处理
+// 组件卸载时清理资源
+onBeforeUnmount(() => {
+  // 清除定时器
+  if (window.editorShortcutsCheckInterval) {
+    clearInterval(window.editorShortcutsCheckInterval);
+    delete window.editorShortcutsCheckInterval;
+  }
+  // 移除事件监听器
+  document.removeEventListener("click", closeContextMenu);
+});
 
 const handlePaste = (event) => {
   event.preventDefault();
@@ -927,9 +945,65 @@ const sendTypeDisplayText = computed(() => {
   return {
     enter: isMac.value ? "↵" : "Enter",
     ctrlEnter: isMac.value ? "⌘ + ↵" : "Ctrl + Enter",
-    button: "按钮发送",
+    button: getI18nPath('buttonSend'),
   };
 });
+
+// 截图快捷键显示文本
+const screenshotShortcutText = ref("");
+
+// 加载截图快捷键配置
+const loadScreenshotShortcut = async () => {
+  try {
+    const shortcutsConfig = await getState("getDefaultShortcuts");
+    if (
+      shortcutsConfig &&
+      shortcutsConfig.shortcuts &&
+      shortcutsConfig.shortcuts.screenshot &&
+      shortcutsConfig.shortcuts.screenshot.keys &&
+      shortcutsConfig.shortcuts.screenshot.keys.length > 0
+    ) {
+      const keys = shortcutsConfig.shortcuts.screenshot.keys;
+      // 转换按键显示格式
+      const displayKeys = keys.map((key) => {
+        switch (key) {
+          case "⌘":
+          case "Cmd":
+            return isMac.value ? "⌘" : "Win";
+          case "Ctrl":
+          case "Control":
+            return isMac.value ? "Control" : "Ctrl";
+          case "⌥":
+          case "Alt":
+            return isMac.value ? "⌥" : "Alt";
+          case "Shift":
+            return "Shift";
+          case "↵":
+          case "Enter":
+            return isMac.value ? "↵" : "Enter";
+          default:
+            return key;
+        }
+      });
+
+      const shortcutDisplay = displayKeys.join(" + ");
+      const baseText = isMac.value
+        ? getI18nPath("screenShotMac")
+        : getI18nPath("screenShotWin");
+      screenshotShortcutText.value = `${baseText} (${shortcutDisplay})`;
+    } else {
+      // 如果没有设置快捷键，显示默认文本
+      screenshotShortcutText.value = isMac.value
+        ? getI18nPath("screenShotMac")
+        : getI18nPath("screenShotWin");
+    }
+  } catch (error) {
+    console.error("加载截图快捷键配置失败:", error);
+    screenshotShortcutText.value = isMac.value
+      ? getI18nPath("screenShotMac")
+      : getI18nPath("screenShotWin");
+  }
+};
 
 // 切换发送方式
 const changeSendType = (type) => {
@@ -1341,11 +1415,7 @@ const getDraft = function () {
                 : getI18nPath('screenShotWin')
             "
             @click="screenshots"
-            :title="
-              isMac
-                ? getI18nPath('screenShotMac')
-                : getI18nPath('screenShotWin')
-            "
+            :title="screenshotShortcutText"
           />
         </div>
         <!-- <div class="tool-right">

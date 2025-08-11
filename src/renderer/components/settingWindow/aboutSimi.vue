@@ -233,12 +233,13 @@ const openUserService = async () => {
   let groupValue = "";
   if (import.meta.env.VITE_APP_TYPE == "global") {
     groupValue =
-      locale.value == "en-US"
+      locale.value == "en_US"
         ? "simiworld_user_service_agreement_english"
         : "simiworld_user_service_agreement";
+        console.log(groupValue)
   } else {
     groupValue =
-      locale.value == "en-US"
+      locale.value == "en_US"
         ? "simitalk_user_service_agreement_english"
         : "simitalk_user_service_agreement";
   }
@@ -277,12 +278,12 @@ const openPrivacyPolicy = async () => {
   let groupValue = "";
   if (import.meta.env.VITE_APP_TYPE == "global") {
     groupValue =
-      locale.value == "en-US"
+      locale.value == "en_US"
         ? "simiworld_user_privacy_policy_english"
         : "simiworld_user_privacy_policy";
   } else {
     groupValue =
-      locale.value == "en-US"
+      locale.value == "en_US"
         ? "simitalk_user_privacy_policy_english"
         : "simitalk_user_privacy_policy";
   }
@@ -312,7 +313,7 @@ const getLogFileUrl = async () => {
 // 提交问题反馈
 const submitQuestion = async () => {
   if (!question.value.trim()) {
-    createMessage("请输入问题描述");
+    createMessage(getI18nPath('pleaseQuestion'));
     return;
   }
 
