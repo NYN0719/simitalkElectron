@@ -56,8 +56,15 @@ export default class FileDownloader {
                         reject()
                     });
 
-                }else {
-                    reject()
+                } else {
+                    // 检查是否是因为请求被取消
+                    if (this.abortController.signal.aborted) {
+                        console.log('文件下载被取消');
+                        reject(new Error('Download cancelled'));
+                    } else {
+                        console.log('文件下载返回空数据，可能是网络问题');
+                        reject(new Error('Download returned null data'));
+                    }
                 }
 
             } catch (error) {

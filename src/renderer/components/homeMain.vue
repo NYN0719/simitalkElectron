@@ -483,9 +483,9 @@ const filteredList = computed(() => {
       );
     });
     if (searchGroupName.value.trim() === "" && !typeShow.value) {
-      return list.slice(0, 20);
+      return list?.slice(0, 20) || [];
     }
-    return list;
+    return list || [];
   }
 });
 //输入框校验状态
@@ -1359,7 +1359,7 @@ const changeNewSession = (session) => {
       :userInfoMsg="userInfoMsg"
       :isGroupMaster="moredrawerObj.isGroupMaster"
       :noticeMsg="noticeMsg"
-      :isDeputyGroupMaster="filteredList.some(
+      :isDeputyGroupMaster="(filteredList || []).some(
       (item) =>
         item.isDeputyGroupMaster == 1 && item.userId == chatStore.userInfo?.id
     )"

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch,onMounted } from "vue";
+import { ref, computed, watch, onMounted } from "vue";
 import draggableRegion from "@/components/draggableRegion.vue";
 import homeMain from "@/components/homeMain.vue";
 import friendList from "@/components/friendList.vue";
@@ -8,7 +8,7 @@ import userInfoCard from "@/components/userInfoCard.vue";
 import prviewDialong from "@/components/prviewDialong.vue";
 import { useChatStore } from "@/store/pinia";
 import { useWhiteListStore } from "@/store/whiteList";
-import { setState } from "@/store";
+import { setState, getState } from "@/store";
 import { useOnline } from "@/store/store";
 const useOnlineStore = useOnline();
 const whiteListStore = useWhiteListStore();
@@ -20,22 +20,25 @@ import useTranslate from "@/hook/useTranslate";
 // 监听网络状态变化 
 ipcRenderer.on('network-status-changed', (event, isOnline) => {
   // 存储到pinia
-  useOnlineStore.setIsOnline(isOnline)
+  useOnlineStore.setIsOnline(isOnline);
   // 存储到本地文件
-  setState(isOnline, 'isOnline')
-})
+  setState(isOnline, "isOnline");
+});
 
 //切换nav
 const navIndex = computed(() => {
   return ref(chatStore.navInd).value;
 });
-watch(()=>navIndex.value, (newVal,oldVal) => {
-  if (newVal !== oldVal) {
-    chatStore.setMultiSelect(false);
+watch(
+  () => navIndex.value,
+  (newVal, oldVal) => {
+    if (newVal !== oldVal) {
+      chatStore.setMultiSelect(false);
+    }
   }
-})
+);
 
-if(import.meta.env.VITE_APP_TYPE !== 'global'){
+if (import.meta.env.VITE_APP_TYPE !== "global") {
   whiteListStore.init();
 }
 // 初始化翻译语言
@@ -43,18 +46,56 @@ const initTranslateLanguage = async () => {
   // 获取翻译语言列表
   const res = await useAsyncData("translateLanguageList");
   if (res.resultCode == 200 && res.content.data.length) {
-    setState(res.content.data, 'state.translateLanguageList')
+    setState(res.content.data, "state.translateLanguageList");
+    // 只在没有现有快捷键配置时才设置默认值
+    const existingShortcuts = await getState("getDefaultShortcuts");
+    if (!existingShortcuts || !existingShortcuts.shortcuts) {
+      setState(
+        {
+          shortcuts: {
+            sendMessage: {
+              keys: ["Enter"],
+              conflict: false,
+            },
+            screenshot: {
+              keys: ["CommandOrControl", "Shift", "A"],
+              conflict: false,
+            },
+            showHideWindow: {
+              keys: ["CommandOrControl", "W"],
+              conflict: false,
+            },
+            zoomWindow: {
+              keys: ["CommandOrControl", "Plus"],
+              conflict: false,
+            },
+            shrinkWindow: {
+              keys: ["CommandOrControl", "Minus"],
+              conflict: false,
+            },
+            resetZoom: {
+              keys: ["CommandOrControl", "0"],
+              conflict: false,
+            },
+          },
+        },
+        "getDefaultShortcuts"
+      );
+      console.log("🔧 初始化默认快捷键配置");
+    } else {
+      console.log("✅ 已存在快捷键配置，跳过初始化");
+    }
   }
 
-  const { getUserTranslateLanguage } = useTranslate()
+  const { getUserTranslateLanguage } = useTranslate();
   // 设置国际化语言
-  let language = localStorage.getItem('language') || 'zh_CN'
+  let language = localStorage.getItem("language") || "zh_CN";
   // 兼容旧版本
-  language = language.replace("-","_")
-  setState(language, 'state.language')
-  localStorage.setItem('language', language)
-  getUserTranslateLanguage()
-}
+  language = language.replace("-", "_");
+  setState(language, "state.language");
+  localStorage.setItem("language", language);
+  getUserTranslateLanguage();
+};
 onMounted(() => {
   initTranslateLanguage()
   if (process.env.NODE_ENV === 'development') {
