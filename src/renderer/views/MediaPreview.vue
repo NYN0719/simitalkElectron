@@ -155,16 +155,12 @@ const dragStart = ref({ x: 0, y: 0 });
 const showNavigation = ref(false);
 
 let player = null;
-const currentSession = ref({})
 const msgSource = ref('')
 // 初始化URL和获取媒体列表
 const initUrl = async (query) => {
-  const { url, type, tableName, source, clientMsgID, thirdID, thirdType } = query;
+  const { url, type, source, clientMsgID, thirdID, thirdType } = query;
   msgSource.value = source
-  currentSession.value = {
-    chartType:thirdType,
-    thirdID:thirdID
-  }
+
   mediaUrl.value = `file://${decodeURIComponent(url)}`;
   mediaType.value = type || "image";
 
@@ -192,6 +188,7 @@ const initUrl = async (query) => {
     currentIndex.value = currentMediaList.value.findIndex(
       (item) => item.clientMsgID == clientMsgID
     );
+    console.log(222222,currentIndex.value,clientMsgID)
   }
   getCurrentImageIsBigImage()
 };
@@ -597,7 +594,7 @@ watch(()=>currentIndex.value,(val)=>{
 const isMac = ref(true);
 const downLoadBigImage = async () => {
   const index = currentIndex.value
-  const res = await ipcRenderer.invoke("downLoadBigImage", {...currentMedia.value},{...currentSession.value});
+  const res = await ipcRenderer.invoke("downLoadBigImage", {...currentMedia.value});
   const query = {...route.query}
   query.url = res
   await initUrl(query);

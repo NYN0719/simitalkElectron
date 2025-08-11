@@ -216,8 +216,6 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf,fromSer
       const quoteDataClientMsgId = msgData.quoteData._id;
       //从数据库获取数据
       const quoteData = await getDataFromTable({
-        thirdID,
-        thirdType,
         id: quoteDataClientMsgId,
       });
       if (quoteData) {

@@ -94,7 +94,7 @@ function callback(msgItem) {
   };
   handleReadCallback(reData);
 }
-async function downloadBigImage(msgData, session) {
+async function downloadBigImage(msgData) {
   const parseMsgContent = JSON.parse(msgData.msgContent);
   const fileSliceDownloader = new FileDownloader({
     fileName: `${msgData.clientMsgID}.${parseMsgContent.picSuffix}`,
@@ -107,7 +107,7 @@ async function downloadBigImage(msgData, session) {
   }
   msgData.msgContent = JSON.stringify(parseMsgContent);
   updateDataChat({
-    thirdID: session.thirdID,
+    thirdID: msgData.sessionID,
     clientMsgID: msgData.clientMsgID,
     msgContent: msgData.msgContent,
   });

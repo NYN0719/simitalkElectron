@@ -203,7 +203,7 @@ ipcMain.on("pause-down-flie", async (event, arg) => {
       if(isForward){
         // 转发数据
         // 根据originClientMsgID，找到外层的数据，然后更新
-        const originMsgs = await getDataFromTable({...arg,id:originClientMsgID})
+        const originMsgs = await getDataFromTable({id:originClientMsgID})
         if(originMsgs){
           const originMsg = originMsgs
           const originMsgContent = JSON.parse(originMsg.msgContent)

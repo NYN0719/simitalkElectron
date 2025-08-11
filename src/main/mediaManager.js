@@ -1,6 +1,5 @@
 import { ipcMain, dialog } from "electron";
 import fs from "fs/promises";
-import { selectTable, getDataFromTableRow } from "./SQLite/SQLiteUtils";
 import ChatManager from "./SQLite/chatManager";
 // 异步检查文件是否存在
 const checkFileExists = async (filePath) => {
@@ -32,6 +31,7 @@ export async function getMediaList({ source, clientMsgID, thirdID:sessionID, thi
         console.error("sessionID is required");
         return [];
       }
+      console.log(sessionID,222222)
       results = await ChatManager.getMediaList(sessionID);
     }
 

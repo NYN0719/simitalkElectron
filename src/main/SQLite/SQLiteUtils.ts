@@ -115,92 +115,6 @@ function closeDB() {
   }
 }
 
-/**
- * [createTable 创建表]
- * @param  {string} sql sql语句
- */
-function createTable(sql: string) {
-  return new Promise<void>((resolve, reject) => {
-    db?.run(sql, (err) => {
-      if (err) {
-        reject(err);
-      } else {
-        resolve();
-      }
-    });
-  });
-}
-
-
-
-/**
- * 从指定表格中根据键值对获取数据
- * @param {string} tableName 表格名称
- * @param {string} key 键名
- * @param {string} value 键对应的值
- * @returns {Promise} 返回一个Promise对象，成功时解析为查询到的行数据数组，失败时reject错误对象
- */
-async function getDataFromTable(tableName, key, value) {
-  return new Promise((resolve, reject) => {
-    db?.all(
-      `SELECT * FROM ${tableName} WHERE ${key} = ?`,
-      [value],
-      (err, rows) => {
-        if (err) {
-          reject(err);
-          return;
-        }
-        resolve(rows);
-      }
-    );
-  });
-}
-
-async function getDataFromTableRow(tableName, key, value) {
-  return new Promise((resolve, reject) => {
-    db?.get(
-      `SELECT * FROM ${tableName} WHERE ${key} = ?`,
-      value,
-      (err, result) => {
-        if (err) {
-          console.log(err);
-          resolve([]);
-        } else {
-          resolve(result ? [result] : []);
-        }
-      }
-    );
-  });
-}
-
-
-/**
- * 查询表中所有数据
- * @param {*} tableName
- * @returns
- */
-function selectTable(tableName, column, sort) {
-  return new Promise((resolve, reject) => {
-    db?.all(
-      `SELECT * FROM ${tableName} ORDER BY ${column} ${sort}`,
-      function (err, row) {
-        if (err) {
-          console.error("Error in selectTable:", err.message);
-          reject(err);
-        } else {
-          if (row) {
-            resolve(row);
-          } else {
-            resolve([]);
-          }
-        }
-      }
-    );
-  });
-}
-
-
-
 // 获取所有聊天表名 
 function getAllOldChatTableNames(): Promise<string[]> {
   let sql = `SELECT name FROM sqlite_master 
@@ -448,10 +362,6 @@ function sleep(ms: number): Promise<void> {
 export {
   initDB,
   closeDB,
-  createTable,
-  getDataFromTable,
-  selectTable,
-  getDataFromTableRow,
   getAllOldChatTableNames,
   checkAndAddColumnsIfNeeded,
   deleteEmptyTablesOptimized,

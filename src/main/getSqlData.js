@@ -59,8 +59,6 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
       const quoteDataClientMsgId = item.quoteData._id;
       //从数据库获取数据
       const quoteData = await getDataFromTable({
-        thirdID,
-        thirdType,
         id: quoteDataClientMsgId,
       });
       if (quoteData) {

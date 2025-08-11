@@ -3,6 +3,9 @@ import ChatManager from "../SQLite/chatManager"
 export async function getDataFromTable({ id }) {
     let data = null;
     data = await ChatManager.getChatDataByClientMsgID(id)
+    if(!data){
+      return null
+    }
     try {
         const { msgContent } = data
         if(msgContent){

@@ -5,7 +5,7 @@
 import { store } from "../ele-store";
 import { notifyRendererSession } from "../handleMessage/session";
 import { sendMsg } from "../socket";
-import SessionManager from '../SQLite/sessionManager.ts'
+import SessionManager from '../SQLite/sessionManager'
 
 type UserSessionSettings = {
     "disturbSetting": {
