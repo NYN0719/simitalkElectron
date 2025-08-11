@@ -114,8 +114,6 @@ onMounted(async () => {
   if (systemInfo.osName !== "macOS") {
     isMac.value = false;
   }
-  const global = await getState();
-  console.log(global,'11111')
 });
 </script>
 

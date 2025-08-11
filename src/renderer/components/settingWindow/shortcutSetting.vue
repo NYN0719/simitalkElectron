@@ -65,19 +65,36 @@
               </span>
               <input
                 v-model="shortcut.displayValue"
-                @click="editShortcut(shortcut)"
-                @keydown="handleKeyDown($event, shortcut)"
-                @keyup="handleKeyUp($event, shortcut)"
-                @blur="handleInputBlur(shortcut)"
+                @click="
+                  isReadOnlyShortcut(shortcut) ? null : editShortcut(shortcut)
+                "
+                @keydown="
+                  isReadOnlyShortcut(shortcut)
+                    ? null
+                    : handleKeyDown($event, shortcut)
+                "
+                @keyup="
+                  isReadOnlyShortcut(shortcut)
+                    ? null
+                    : handleKeyUp($event, shortcut)
+                "
+                @blur="
+                  isReadOnlyShortcut(shortcut)
+                    ? null
+                    : handleInputBlur(shortcut)
+                "
                 :class="[
                   'shortcut-input',
                   {
                     editing: editingShortcut === shortcut,
                     'no-clear-padding': shortcut.displayValue === '点击设置',
+                    'readonly-shortcut': isReadOnlyShortcut(shortcut),
                   },
                 ]"
                 :placeholder="editingShortcut === shortcut ? '请按下键位' : ''"
-                :readonly="editingShortcut !== shortcut"
+                :readonly="
+                  editingShortcut !== shortcut || isReadOnlyShortcut(shortcut)
+                "
                 :size="
                   Math.max(8, (shortcut.displayValue || '点击设置').length)
                 "
@@ -102,12 +119,13 @@
               >
                 {{ shortcut.conflictMsg || "快捷键冲突，可修改以恢复使用" }}
               </div>
-              <!-- 有快捷键时显示清除按钮 -->
+              <!-- 有快捷键时显示清除按钮，但只读快捷键不显示 -->
               <div
                 v-if="
                   shortcut.displayValue &&
                   shortcut.displayValue !== '点击设置' &&
-                  editingShortcut !== shortcut
+                  editingShortcut !== shortcut &&
+                  !isReadOnlyShortcut(shortcut)
                 "
                 class="clear-icon"
                 @click="clearShortcut(shortcut)"
@@ -147,9 +165,11 @@
 import { ref, onMounted, onBeforeUnmount, computed } from "vue";
 import useI18nPath from "@/hook/useI18n";
 import { setState, getState } from "@/store";
+import { useAppShortcuts } from "@/composables/useAppShortcuts";
 
 const { getI18nPath } = useI18nPath("message.renderer.views.SetupWindow");
 const ipcRenderer = window.electron.ipcRenderer;
+const { reloadShortcuts } = useAppShortcuts();
 
 const isMac = ref(true);
 const editingShortcut = ref(null);
@@ -320,7 +340,7 @@ const getDefaultShortcuts = () => [
 const windowShortcuts = ref([]);
 
 // 保存快捷键配置到本地
-const saveShortcutsToLocal = () => {
+const saveShortcutsToLocal = async () => {
   try {
     const shortcutsConfig = {
       shortcuts: {},
@@ -335,8 +355,25 @@ const saveShortcutsToLocal = () => {
       };
     });
 
-    setState(shortcutsConfig, "getDefaultShortcuts");
-    console.log("保存快捷键配置:", shortcutsConfig);
+    // 使用同步方式保存配置
+    await window.electron.ipcRenderer.invoke(
+      "update-state-sync",
+      shortcutsConfig,
+      "getDefaultShortcuts"
+    );
+
+    // 重新加载应用内快捷键（异步执行）
+    reloadShortcuts()
+      .then(() => {
+        // 验证是否成功加载
+        setTimeout(async () => {
+          const shortcuts =
+            await window.electron.ipcRenderer.invoke("get-app-shortcuts");
+        }, 1000);
+      })
+      .catch((error) => {
+        console.error("reloadShortcuts 失败:", error);
+      });
   } catch (error) {
     console.error("❌ 保存快捷键配置失败:", error);
   }
@@ -346,7 +383,7 @@ const saveShortcutsToLocal = () => {
 const syncSendMethodToEditor = async (method) => {
   try {
     let editorSendType = 1; // 默认Enter发送
-    
+
     switch (method) {
       case "button_only":
         editorSendType = 0;
@@ -358,10 +395,9 @@ const syncSendMethodToEditor = async (method) => {
         editorSendType = 2;
         break;
     }
-    
+
     // 保存到editor的配置中
     setState(editorSendType, "editorSendType");
-    console.log("同步发送方式到editor:", editorSendType);
   } catch (error) {
     console.error("同步发送方式到editor失败:", error);
   }
@@ -373,7 +409,7 @@ const loadSendMethodFromEditor = async () => {
     const editorSendType = await getState("editorSendType");
     if (editorSendType !== undefined) {
       let method = "enter"; // 默认
-      
+
       switch (editorSendType) {
         case 0:
           method = "button_only";
@@ -385,29 +421,32 @@ const loadSendMethodFromEditor = async () => {
           method = "ctrl_enter";
           break;
       }
-      
+
       // 如果当前选择的方式与editor不同，则同步
       if (selectedSendMethod.value !== method) {
         selectedSendMethod.value = method;
-        
+
         // 更新快捷键配置
         const sendMessageShortcut = windowShortcuts.value.find(
           (s) => s.key === "sendMessage"
         );
         if (sendMessageShortcut) {
-          const option = sendMessageOptions.value.find((opt) => opt.value === method);
+          const option = sendMessageOptions.value.find(
+            (opt) => opt.value === method
+          );
           if (option) {
             sendMessageShortcut.keys = option.keys;
-            sendMessageShortcut.displayValue = formatShortcutDisplay(option.keys);
+            sendMessageShortcut.displayValue = formatShortcutDisplay(
+              option.keys
+            );
             sendMessageShortcut.conflict = false;
             sendMessageShortcut.conflictMsg = "";
             sendMessageShortcut.showConflictTip = false;
           }
         }
-        
+
         // 保存配置
         saveShortcutsToLocal();
-        console.log("从editor同步发送方式:", method);
       }
     }
   } catch (error) {
@@ -419,11 +458,9 @@ const loadSendMethodFromEditor = async () => {
 const loadShortcutsFromLocal = async () => {
   try {
     const localConfig = await getState("getDefaultShortcuts");
-    console.log("从本地加载快捷键配置:", localConfig);
 
     if (localConfig && localConfig.shortcuts) {
       const shortcuts = localConfig.shortcuts;
-      console.log("找到本地快捷键配置:", shortcuts);
 
       // 基于本地配置创建快捷键数组
       const loadedShortcuts = [];
@@ -485,7 +522,7 @@ const loadShortcutsFromLocal = async () => {
       }
 
       windowShortcuts.value = loadedShortcuts;
-      console.log("快捷键配置已从本地加载并应用:", windowShortcuts.value);
+      // console.log("快捷键配置已从本地加载并应用:", windowShortcuts.value);
       return true;
     } else {
       console.log("未找到本地快捷键配置，将使用默认配置");
@@ -531,7 +568,7 @@ const getSendMessageDisplayText = () => {
 };
 
 // 选择发送方式
-const selectSendMethod = (method) => {
+const selectSendMethod = async (method) => {
   selectedSendMethod.value = method;
   showSendMessageDropdown.value = false;
 
@@ -552,8 +589,8 @@ const selectSendMethod = (method) => {
   }
 
   // 保存到本地配置
-  saveShortcutsToLocal();
-  
+  await saveShortcutsToLocal();
+
   // 同步到editor组件
   syncSendMethodToEditor(method);
 };
@@ -563,15 +600,15 @@ const editShortcut = (shortcut) => {
   editingShortcut.value = shortcut;
   shortcut.displayValue = "";
   currentPressedKeys.value.clear();
-  
+
   // 清除冲突状态，准备重新检测
   shortcut.conflict = false;
   shortcut.conflictMsg = "";
   shortcut.showConflictTip = false;
-  
+
   // 立即保存清除冲突状态后的配置
   saveShortcutsToLocal();
-  
+
   if (keyPressTimer.value) {
     clearTimeout(keyPressTimer.value);
   }
@@ -749,7 +786,7 @@ const handleKeyDown = (event, shortcut) => {
         if (input) {
           input.blur();
         }
-        
+
         // 保存成功设置的快捷键到本地
         saveShortcutsToLocal();
       } catch (error) {
@@ -1046,7 +1083,7 @@ const clearShortcut = (shortcut) => {
   shortcut.conflict = false;
   shortcut.conflictMsg = "";
   shortcut.showConflictTip = false;
-  
+
   if (editingShortcut.value === shortcut) {
     editingShortcut.value = null;
     currentPressedKeys.value.clear();
@@ -1057,16 +1094,20 @@ const clearShortcut = (shortcut) => {
   saveShortcutsToLocal();
 };
 
+// 判断是否为只读快捷键
+const isReadOnlyShortcut = (shortcut) => {
+  const readOnlyKeys = ["zoomWindow", "shrinkWindow", "resetZoom"];
+  return readOnlyKeys.includes(shortcut.key);
+};
+
 // 重置到默认设置
 const resetToDefault = () => {
-  console.log("重置到默认设置");
-
   windowShortcuts.value = getDefaultShortcuts();
   selectedSendMethod.value = "enter";
   initShortcutDisplayValues();
 
   // 清除所有冲突状态
-  windowShortcuts.value.forEach(shortcut => {
+  windowShortcuts.value.forEach((shortcut) => {
     shortcut.conflict = false;
     shortcut.conflictMsg = "";
     shortcut.showConflictTip = false;
@@ -1079,7 +1120,7 @@ const resetToDefault = () => {
   }
 
   saveShortcutsToLocal();
-  
+
   // 同步到editor
   syncSendMethodToEditor("enter");
 };
@@ -1092,20 +1133,22 @@ onMounted(async () => {
     const hasLocalConfig = await loadShortcutsFromLocal();
 
     if (!hasLocalConfig) {
-      console.log("使用默认快捷键配置");
       windowShortcuts.value = getDefaultShortcuts();
       initShortcutDisplayValues();
     }
-    
+
     // 监听editor发送方式的变化
     loadSendMethodFromEditor();
-    
+
     // 使用定时器定期检查editor配置变化
     let lastEditorSendType = null;
     const checkEditorConfigChange = async () => {
       try {
         const currentEditorSendType = await getState("editorSendType");
-        if (currentEditorSendType !== lastEditorSendType && currentEditorSendType !== undefined) {
+        if (
+          currentEditorSendType !== lastEditorSendType &&
+          currentEditorSendType !== undefined
+        ) {
           lastEditorSendType = currentEditorSendType;
           await loadSendMethodFromEditor();
         }
@@ -1113,10 +1156,10 @@ onMounted(async () => {
         console.error("检查editor配置变化失败:", error);
       }
     };
-    
+
     // 每500ms检查一次配置变化
     const checkInterval = setInterval(checkEditorConfigChange, 500);
-    
+
     // 组件卸载时清除定时器
     onBeforeUnmount(() => {
       clearInterval(checkInterval);
@@ -1361,6 +1404,27 @@ onMounted(async () => {
             &::placeholder {
               color: #999;
             }
+
+            &.readonly-shortcut {
+              background: #f5f5f5;
+              color: #999;
+              cursor: not-allowed;
+              border-color: #e8e8e8;
+              padding: 0 12px !important; // 确保只读状态下文字居中
+              text-align: center;
+
+              &:hover {
+                border-color: #e8e8e8;
+                background: #f5f5f5;
+              }
+
+              &:focus {
+                outline: none;
+                border-color: #e8e8e8;
+                background: #f5f5f5;
+                box-shadow: none;
+              }
+            }
           }
 
           .shortcut-conflict-icon {
@@ -1475,4 +1539,3 @@ onMounted(async () => {
   }
 }
 </style>
-

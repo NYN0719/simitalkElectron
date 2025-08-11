@@ -17,6 +17,7 @@ const { ipcRenderer } = window.electron;
 import { useAsyncData } from "@/api";
 import useTranslate from "@/hook/useTranslate";
 import init from "@/common/utils/init";
+import { useGlobalAppShortcuts } from "@/composables/useAppShortcuts";
 // 监听网络状态变化
 ipcRenderer.on("network-status-changed", (event, isOnline) => {
   // 存储到pinia
@@ -41,6 +42,9 @@ watch(
 if (import.meta.env.VITE_APP_TYPE !== "global") {
   whiteListStore.init();
 }
+
+// 初始化应用内快捷键
+const { reloadShortcuts } = useGlobalAppShortcuts();
 // 初始化翻译语言
 const initTranslateLanguage = async () => {
   // 获取翻译语言列表
@@ -83,7 +87,6 @@ const initTranslateLanguage = async () => {
       );
       console.log("🔧 初始化默认快捷键配置");
     } else {
-      console.log("✅ 已存在快捷键配置，跳过初始化");
     }
   }
 
