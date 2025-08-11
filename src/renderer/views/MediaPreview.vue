@@ -188,7 +188,6 @@ const initUrl = async (query) => {
     currentIndex.value = currentMediaList.value.findIndex(
       (item) => item.clientMsgID == clientMsgID
     );
-    console.log(222222,currentIndex.value,clientMsgID)
   }
   getCurrentImageIsBigImage()
 };

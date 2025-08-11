@@ -283,8 +283,11 @@ const showMore = async () => {
           "getGroupAllUsersByGroupId",
           chatStore.nowSession.thirdID
         );
+        
         groupInfoWithUserList.value = res.content?.groupInfo ?? {};
-        groupInfoWithUserList.value.userList = currentGroupUserList;
+        if(currentGroupUserList&&currentGroupUserList.length){
+          groupInfoWithUserList.value.userList = currentGroupUserList;
+        }
         groupInfoCentent = JSON.parse(
           JSON.stringify(groupInfoWithUserList.value)
         );
@@ -931,7 +934,6 @@ const changeNewSession = (session) => {
   const id = session.id;
   const newSession = chatStore.sessionList.find(item=>item.thirdID === id)
   newSession && sessionListRef.value.selectSession(newSession)
-  console.log(newSession)
 }
 </script>
 <template>

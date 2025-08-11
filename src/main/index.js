@@ -504,6 +504,10 @@ if (!gotTheLock) {
     console.log("开始执行API和Socket检查");
     checkApi();
     checkSocket();
+    // 删除旧文件的配置 
+    store.delete(`groupList`)
+	  store.delete(`fiendList`)
+    store.delete(`sessionListMap`)
     // 监听计算机的睡眠事件
     powerMonitor.on("suspend", () => {
       console.log("The system is going to sleep");

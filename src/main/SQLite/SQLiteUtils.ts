@@ -17,6 +17,7 @@ let db: sqlite.Database | undefined = undefined;
  * @param  {type} userID 用户id，每一个用户独立对应一个数据库
  */
 function initDB(event, userId) {
+  
   let userid = userId || store.get(`state.userInfo.id`);
   // 获取应用缓存目录
   const userDataPath = app.getPath("userData");

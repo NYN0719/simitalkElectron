@@ -31,7 +31,6 @@ export async function getMediaList({ source, clientMsgID, thirdID:sessionID, thi
         console.error("sessionID is required");
         return [];
       }
-      console.log(sessionID,222222)
       results = await ChatManager.getMediaList(sessionID);
     }
 
