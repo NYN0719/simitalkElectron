@@ -3,7 +3,6 @@
     <!-- 顶部工具栏 -->
     <div
       class="toolbar"
-      :style="{ paddingLeft: isMac ? '80px' : '20px' }"
     ></div>
 
     <!-- 主要内容区域 -->
@@ -130,6 +129,7 @@ onMounted(async () => {
   .toolbar {
     width: 110px;
     height: 40px;
+    padding-left: 80px;
     display: flex;
     align-items: center;
     -webkit-app-region: drag;
@@ -145,7 +145,7 @@ onMounted(async () => {
       position: absolute;
       top: 0;
       left: 100%; // 从toolbar右侧开始
-      width: calc(100vw - 110px); // 剩余宽度
+      width: calc(100vw - 170px); // 剩余宽度
       height: 100%;
       background: transparent;
       -webkit-app-region: drag;
