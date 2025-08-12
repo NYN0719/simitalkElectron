@@ -15,18 +15,29 @@ const setupWindowOptions = {
   titleBarOverlay: {
     color: "transparent",
   },
-  resizable:false,
+  resizable: true, // 允许调整大小，但有最小尺寸限制
+  webPreferences: {
+    // 确保快捷键功能正常工作，但保持安全性
+    nodeIntegration: true,
+    contextIsolation: true,
+    enableRemoteModule: false,
+    // preload 会由 windowManager 自动设置
+  },
 };
 
 // 监听打开设置窗口请求
 ipcMain.on("open-setup-window", (event) => {
   // 使用窗口管理器创建设置窗口
-  windowManager.createWindow(
+  const setupWindow = windowManager.createWindow(
     "setup-window", // 窗口唯一标识名
     setupWindowOptions,
     "setup", // 路由路径
     {} // URL查询参数
   );
+
+
+
+  // SetupWindow 使用全局快捷键系统，不需要单独的快捷键处理
 });
 
 // 监听窗口操作请求

@@ -1,7 +1,7 @@
 // 应用内快捷键组合式函数
 import { onMounted, onBeforeUnmount } from 'vue';
 
-const { ipcRenderer } = window.electron;
+const ipcRenderer = window.electron?.ipcRenderer;
 
 export function useAppShortcuts() {
   let keydownHandler = null;
@@ -10,6 +10,11 @@ export function useAppShortcuts() {
 
   // 初始化快捷键监听
   const initShortcuts = async () => {
+    // 检查 ipcRenderer 是否可用
+    if (!ipcRenderer) {
+      console.error('ipcRenderer 不可用，快捷键系统无法初始化');
+      return;
+    }
     
     // 加载快捷键配置
     await loadShortcutsConfig();
@@ -53,10 +58,26 @@ export function useAppShortcuts() {
     const keys = getKeysFromEvent(event);
     const keyString = keys.join('+');
     
+    // 临时调试：打印缩放相关的键盘事件
+    if (keyString.includes('+') || keyString.includes('-') || keyString.includes('0')) {
+      console.log(`渲染进程缩放键盘事件: ${keyString}`, 'key:', event.key, 'code:', event.code, 'ctrlKey:', event.ctrlKey, 'metaKey:', event.metaKey);
+    }
+    
+    // 特别调试 - 键的处理
+    if ((event.ctrlKey || event.metaKey) && (event.key === '-' || event.key === '_' || event.code === 'Minus')) {
+      console.log('检测到减号键:', {
+        key: event.key,
+        code: event.code,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
+        shiftKey: event.shiftKey,
+        keyString: keyString,
+        getMainKeyResult: getMainKey(event)
+      });
+    }
     
     // 避免重复触发
     if (currentPressedKeys.has(keyString)) {
-      console.log('Key combination already pressed, ignoring:', keyString);
       return;
     }
     
@@ -69,7 +90,6 @@ export function useAppShortcuts() {
       target: event.target.tagName,
       isInput: isInInputElement(event.target)
     });
-    
 
     // 立即从集合中移除，避免阻塞后续相同按键
     currentPressedKeys.delete(keyString);
@@ -142,7 +162,29 @@ export function useAppShortcuts() {
         return 'ArrowLeft';
       case 'ArrowRight':
         return 'ArrowRight';
+      // 缩放相关的符号键 - 特别处理
+      case '=':
+        // 在很多键盘上，+ 实际上是 = + Shift，但我们统一处理为 +
+        return '+';
+      case '+':
+        return '+';
+      case '-':
+      case '_':
+        return '-';
+      case '0':
+        return '0';
       default:
+        // 特殊处理：根据 code 来识别某些键
+        if (code === 'Minus') {
+          return '-';
+        }
+        if (code === 'Equal') {
+          return '+';
+        }
+        if (code === 'Digit0') {
+          return '0';
+        }
+        
         // 字母和数字
         if (key.length === 1 && key.match(/[a-zA-Z0-9]/)) {
           return key.toUpperCase();
@@ -178,10 +220,10 @@ export function useAppShortcuts() {
       'Cmd+Shift+A',  // 截图 (Mac)
       'Ctrl+W',       // 显示/隐藏窗口
       'Cmd+W',        // 显示/隐藏窗口 (Mac)
-      'Ctrl+Plus',    // 放大
-      'Cmd+Plus',     // 放大 (Mac)
-      'Ctrl+Minus',   // 缩小
-      'Cmd+Minus',    // 缩小 (Mac)
+      'Ctrl++',       // 放大
+      'Cmd++',        // 放大 (Mac)
+      'Ctrl+-',       // 缩小
+      'Cmd+-',        // 缩小 (Mac)
       'Ctrl+0',       // 重置缩放
       'Cmd+0'         // 重置缩放 (Mac)
     ];
