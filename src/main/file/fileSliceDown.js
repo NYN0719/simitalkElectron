@@ -129,7 +129,8 @@ export default class FileSliceDownloader extends EventEmitter {
         if (!this.isCancelled) {
             //获取当前时间戳
             const userDataPath = app.getPath('userData');
-            const finalFilePath = path.join(userDataPath, 'downloads', `${this.fileName}`); // 最终文件路径
+            const mouth = new Date().getFullYear() + '-' + (new Date().getMonth() + 1);
+            const finalFilePath = path.join(userDataPath, 'downloads', `${mouth}`, `${this.fileName}`); // 最终文件路径
             await this.mergeChunks(finalFilePath);
         }
 
@@ -348,7 +349,7 @@ export default class FileSliceDownloader extends EventEmitter {
             if(item){
                 const msgContent = JSON.parse(this.fileData.msgContent)
                 msgContent.percentage = item.percentage
-               this.fileData.msgContent  = JSON.stringify(msgContent) 
+                this.fileData.msgContent  = JSON.stringify(msgContent) 
             }
             await updateFileStateDB(this.fileData, 2)
         }
@@ -401,8 +402,8 @@ async function updateForwardFilePercent(fileData,percentage){
     let { thirdID, thirdType, clientMsgID, originClientMsgID } = fileData;
      // 根据originClientMsgID，找到外层的数据，然后更新
      const originMsgs = await getDataFromTable({...fileData,id:originClientMsgID})
-     if(originMsgs.length > 0){
-        const originMsg = originMsgs[0]
+     if(originMsgs){
+        const originMsg = originMsgs
         const originMsgContent = JSON.parse(originMsg.msgContent)
         originMsgContent.forEach(e=>{
             e.originClientMsgID = originClientMsgID
@@ -427,8 +428,8 @@ async function updateForwardFileState(fileData,fileState,finalFilePath = ''){
     let { thirdID, thirdType, clientMsgID, originClientMsgID } = fileData;
      // 根据originClientMsgID，找到外层的数据，然后更新
     const originMsgs = await getDataFromTable({...fileData,id:originClientMsgID})
-    if(originMsgs.length > 0){
-       const originMsg = originMsgs[0]
+    if(originMsgs){
+       const originMsg = originMsgs
        const originMsgContent = JSON.parse(originMsg.msgContent)
         originMsgContent.forEach(e=>{
             e.originClientMsgID = originClientMsgID

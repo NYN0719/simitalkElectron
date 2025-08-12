@@ -16,10 +16,9 @@ const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 import { useAsyncData } from "@/api";
 import useTranslate from "@/hook/useTranslate";
-import init from "@/common/utils/init";
 import { useGlobalAppShortcuts } from "@/composables/useAppShortcuts";
-// 监听网络状态变化
-ipcRenderer.on("network-status-changed", (event, isOnline) => {
+// 监听网络状态变化 
+ipcRenderer.on('network-status-changed', (event, isOnline) => {
   // 存储到pinia
   useOnlineStore.setIsOnline(isOnline);
   // 存储到本地文件
@@ -100,11 +99,11 @@ const initTranslateLanguage = async () => {
   getUserTranslateLanguage();
 };
 onMounted(() => {
-  initTranslateLanguage();
-  if (process.env.NODE_ENV === "development") {
-    init();
-  }
-});
+  initTranslateLanguage()
+  if (process.env.NODE_ENV === 'development') {
+    ipcRenderer.send("get-session-list");
+  }   
+})
 </script>
 <!-- 修改 -->
 

@@ -1,26 +1,26 @@
-/*
- * @Author: your name
- * @Date: 2024-12-23 18:21:46
- * @LastEditTime: 2024-12-25 12:51:34
- * @LastEditors: localhost
- * @Description: In User Settings Edit
- * @FilePath: /SimiTalk-electron/src/main/utils/index.js
- */
-import { getChatByclientMsgIDFromTable } from "../SQLite/chatSQLiteManager"
-import { getGroupChatByClientMsgIDFromTable } from "../SQLite/groupChatSQLiteManager"
-export async function getDataFromTable({ thirdID, thirdType, id }) {
+import ChatManager from "../SQLite/chatManager"
+const isJson = (str) => {
+  try {
+    JSON.parse(str);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+export async function getDataFromTable({ id }) {
     let data = null;
-    if (thirdType === 0) {
-        data = await getChatByclientMsgIDFromTable(thirdID, id)
-    } else if (thirdType === 1) {
-        data = await getGroupChatByClientMsgIDFromTable(thirdID, id)
+    data = await ChatManager.getChatDataByClientMsgID(id)
+    if(!data){
+      return null
     }
     try {
         const { msgContent } = data
-        const msgContentParse = JSON.parse(msgContent)
-        data = { ...data, ...msgContentParse }
+        if(msgContent&&isJson(msgContent)){
+            const msgContentParse = JSON.parse(msgContent)
+            data = { ...data, ...msgContentParse }
+        }
     } catch (error) {
-
+       console.log('parse msgContent error',error)
     }
     return data
 }

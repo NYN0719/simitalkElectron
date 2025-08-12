@@ -12,7 +12,6 @@ import {
   sendMessage,
   updateSessionobj,
 } from "@/common/utils/ipcRendererEvents";
-import { getGroupUserByGroupId } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";
 import { uploadFile, uploadImge, shengWangGetToken } from "@/api";
@@ -1170,12 +1169,6 @@ const fetchUserInfo = async (session) => {
   groupUserList.value = [];
   try {
     userInfo.value = await getUserInfo(); // 获取用户信息
-    // const localData = await getGroupUserByGroupId(session.thirdID);
-    // && props.groupDetail.groupCurrenPersonNum == localData.length
-    // if (localData.length == props.groupDetail.groupCurrenPersonNum) {
-    //   userListloading.value = false;
-    //   return (groupUserList.value = localData);
-    // } else {
     useAsyncData("getGroupInfo", {
       userId: userInfo.value.id,
       groupId: session.thirdID,
@@ -1187,18 +1180,6 @@ const fetchUserInfo = async (session) => {
         if (nowSession.value.thirdID == session.thirdID) {
           groupUserList.value = data.content?.groupInfo.userList || [];
         }
-        // groupUserList.value.forEach((ele) => {
-        //   setOrUpdateGroupUser({
-        //     groupId: nowSession.thirdID,
-        //     userId: ele.userId,
-        //     userHeadUrl: ele.userHeadUrl,
-        //     userMarkName: ele.userMarkName,
-        //     userNick: ele.userNick,
-        //     // userName: ele.userName,
-        //     // isDeputyGroupMaster: ele.isDeputyGroupMaster ? 0 : 1,
-        //     // isGroupMaster: ele.isGroupMaster ? 0 : 1,
-        //   });
-        // });
       })
       .catch((error) => {
         userListloading.value = false;

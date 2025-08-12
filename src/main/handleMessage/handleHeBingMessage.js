@@ -1,12 +1,10 @@
-import { insertChatToTable } from "../SQLite/chatSQLiteManager";
-import { insertGroupChatToTable, insertOrReplaceGroupChatToTable } from "../SQLite/groupChatSQLiteManager";
-import { aesDecrypt } from "../utils";
 import { handleReadCallback } from "../socket/readCallback";
-import { getState } from "../ele-store";
 import { pushDataChat } from "../ipcMain/ipcMainChat";
 import FileDownloader from "../file/fileDown";
 import path from 'path'
 import SensitiveWordsManager from "../sensitiveWordsManager";
+import ChatManager from '../SQLite/chatManager'
+import { genMsgData } from './msgDataFactory'
 async function handleHeBingMessage(msgItem, isHistory) {
   if (isHistory) {
     msgItem.messageBody.messageContent = JSON.stringify(
@@ -14,8 +12,6 @@ async function handleHeBingMessage(msgItem, isHistory) {
     );
   }
 
-  const global = await getState();
-  const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
   let messageList = JSON.parse(msgItem.messageBody.messageContent);
   if (messageList.length > 0) {
     // 使用 Promise.all 等待所有下载完成
@@ -86,53 +82,25 @@ async function handleHeBingMessage(msgItem, isHistory) {
       })
     );
   }
-  let msgData = {
-    clientMsgID: msgItem.messageBody.clientMessageId,
-    serverMsgID: msgItem.messageBody.messageId,
-    senderID: msgItem.isSelf?global.userInfo.id:senderID,
-    msgBelong: msgItem.isSelf || global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
-    msgType: msgItem.messageType,
-    msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
-    msgTime: msgItem.msgTime,
-    //文本消息内容
+  let msgData = Object.assign(await genMsgData(msgItem),{
     msgContent: JSON.stringify(messageList),
-  };
+  })
   // 敏感词检测这里逻辑是对的
   const msgContent = SensitiveWordsManager.checkMsg(msgData,msgItem.chartType===0?'user':'group')
   msgData.msgContent = msgContent
-  if (msgItem.chartType === 0) {
-    //chartType=0 私聊
-
-    //插入好友消息
-    try {
-      await insertChatToTable(msgItem.clientTableId, msgData);
-      pushDataChat({
-        thirdID: msgItem.clientTableId,
-        thirdType: msgItem.chartType,
-        msgData,
-      });
-      callback();
-    } catch (error) {
-      console.error("handleHeBingMessage insertChatToTable", error);
-    }
-  } else if (msgItem.chartType === 1) {
-    //chartType=1 群聊
-    msgData.callIdList = msgItem.messageBody.callIdList
-      ? JSON.stringify(msgItem.messageBody.callIdList)
-      : null;
-    try {
-      await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData);
-      pushDataChat({
-        thirdID: msgItem.groupId,
-        thirdType: msgItem.chartType,
-        msgData,
-      });
-      callback();
-    } catch (error) {
-      console.error("handleHeBingMessage insertGroupChatToTable error", error);
-    }
+  let thirdID = msgData.sessionID
+  try {
+    await ChatManager.insertChatData(msgData)
+    pushDataChat({
+      thirdID: thirdID,
+      thirdType: msgItem.chartType,
+      msgData,
+    });
+  } catch (error) {
+    console.error("handleHeBingMessage insertChatToTable", error);
   }
 
+  callback();
   function callback() {
     const reData = {
       objectType: 3,

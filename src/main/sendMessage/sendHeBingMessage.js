@@ -1,11 +1,11 @@
-import { insertChatToTable } from "../SQLite/chatSQLiteManager";
-import { insertOrReplaceGroupChatToTable } from "../SQLite/groupChatSQLiteManager";
+
 import { getState } from "../ele-store";
 import { pushDataChat } from "../ipcMain/ipcMainChat";
 import SensitiveWordsManager from "../sensitiveWordsManager";
 import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
-import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getSessionContent } from "../utils";
+import ChatManager from "../SQLite/chatManager";
+import SessionManager from '../SQLite/sessionManager.ts'
 
 async function sendHeBingMessage(msgItem, isHistory) {
   if (isHistory) {
@@ -37,7 +37,7 @@ async function sendHeBingMessage(msgItem, isHistory) {
     //chartType=0 私聊
     //插入好友消息
     try {
-      await insertChatToTable(msgItem.clientTableId, msgData);
+      await ChatManager.insertChatData({...msgData,sessionID:msgItem.clientTableId,chatType:0})
       pushDataChat({
         thirdID: msgItem.clientTableId,
         thirdType: msgItem.chartType,
@@ -53,7 +53,7 @@ async function sendHeBingMessage(msgItem, isHistory) {
       ? JSON.stringify(msgItem.messageBody.callIdList)
       : null;
     try {
-      await insertOrReplaceGroupChatToTable(msgItem.groupId, msgData);
+      await ChatManager.insertChatData({...msgData,sessionID:msgItem.groupId,chatType:1})
       pushDataChat({
         thirdID: msgItem.groupId,
         thirdType: msgItem.chartType,
@@ -64,7 +64,7 @@ async function sendHeBingMessage(msgItem, isHistory) {
       console.error("sendHeBingMessage insertGroupChatToTable error", error);
     }
   }
-  const localSession = await getSessionByThirIdFromTable(msgData.friendUserId || msgData.groupId) || [];
+  const localSession = await SessionManager.getSessionByThirdID(msgData.friendUserId || msgData.groupId) || [];
   let sessionItemData = {
     ...localSession[0],
     sessionContent: getSessionContent(msgData, localSession[0]),

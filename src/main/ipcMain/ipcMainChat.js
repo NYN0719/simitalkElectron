@@ -16,14 +16,6 @@ import { insertVideoToChatOrGroup } from "../sendMessage/sendVideoMsg";
 import { insertImageChat } from "../sendMessage/sendImageMsg";
 import { getGroupChat } from "../getSqlData";
 import { notifyRenderer } from "./ipcMainEvents";
-import {
-  clearChatGroupToTable,
-  deleteGroupChatFromTable,
-  updateGroupChatToTable,
-  updateGroupTableAllColumnValue
-} from "../SQLite/groupChatSQLiteManager";
-import { clearChat, deleteChatFromTable,updateChatToTable,updateChatTableAllColumnValue } from "../SQLite/chatSQLiteManager";
-import { getGroupUserByGroupIdAndUserIdFromTable } from "../SQLite/groupUserManager";
 import GroupUserManager from "../SQLite/groupUserManager.ts";
 import { getDataFromTable } from "../utils/index";
 import { getState, store } from "../ele-store";
@@ -31,11 +23,9 @@ import { notifyRendererSession } from "../handleMessage/session";
 import { getHistoryMessageList } from "../socket/index";
 import { myWindow } from "../index";
 import { useAsyncData } from "../http/index";
-import { insertOrReplaceGroupUserToTable } from "../SQLite/groupUserManager";
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import { getI18nMainPath } from "../utils/i18n";
-import { getAllChatTableNames } from "../SQLite/SQLiteUtils";
-import ChatManager from "../SQLite/chatManager";
+import ChatManager from "../SQLite/chatManager.ts";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
 import { transformGroupList, transformUserList } from "../utils/friendAndGroup";
@@ -79,10 +69,35 @@ ipcMain.handle("getChat", getChat);
  */
 ipcMain.handle("getGroupChat", getGroupChat);
 
+ipcMain.handle("getUnReadInfo", async (event, data) => {
+  const res = {
+    earliestUnreadMsg: "",
+    unreadCount: 0,
+    includeCallList: [],
+  }
+  const queries = [
+    ChatManager.getEarliestUnreadMsg(data.thirdID, data.thirdType),
+    ChatManager.getUnreadCount(data.thirdID, data.thirdType),
+    ChatManager.getUnreadCallList(data.thirdID, data.thirdType),
+  ];
+  const results = await Promise.all(queries).catch((error) => {
+    console.error("Error fetching unread count:", error);
+  });
+  const [earliestUnreadMsg, unreadCount, includeCallList] = results;
+  if(unreadCount){
+    ChatManager.setSessionMsgUnreadStatus(data.thirdID, data.thirdType, 0);
+  }
+  
+  res.earliestUnreadMsg = earliestUnreadMsg?.clientMsgID || "";
+  res.unreadCount = unreadCount;
+  res.includeCallList = includeCallList.map(item=> item.clientMsgID);
+  return res;
+
+})
+
 ipcMain.handle("getSingleChatById", async (event, data) => {
   console.log("getSingleChatById", data);
-  const chatManager = new ChatManager(data.thirdType, data.thirdID);
-  const msg = await chatManager.getChatDataByClientMsgID(data.msgId);
+  const msg = await ChatManager.getChatDataByClientMsgID(data.msgId);
   if(msg && msg.clientMsgID){
     if(data.thirdType==1){
       const userInfo = await GroupUserManager.getUserByGroupIdAndUserIds(data.thirdID, [msg.senderID]);
@@ -116,9 +131,9 @@ ipcMain.on("updateFileToChatOrGroup", (event, arg) => {
 ipcMain.on("updateChatMsgToTable", (event, arg) => {
   const { thirdType, thirdID, ...other } = arg
   if (thirdType === 1) {
-    updateGroupChatToTable(thirdID, other);
+    ChatManager.updateChatData(other.clientMsgID, other);
   } else if (thirdType === 0) {
-    updateChatToTable(thirdID, other);
+    ChatManager.updateChatData(other.clientMsgID, other);
   }
 });
 
@@ -127,31 +142,13 @@ ipcMain.on("updateChatMsgToTable", (event, arg) => {
  */
 ipcMain.handle("clearTableMsgTranslateStatus", async (event, arg) => {
   const { onlyCurrent, thirdType, thirdID, messageTranslateStatus } = arg;
-  const tableNames = await getAllChatTableNames();
-
   if (onlyCurrent && thirdType !== undefined && thirdID !== undefined) {
     // 只清除当前会话
-    let tableName = '';
-    if (thirdType === 0) {
-      tableName = `friend_msg_${thirdID}`;
-      updateChatTableAllColumnValue(thirdID, 'messageTranslateStatus', messageTranslateStatus);
-    } else if (thirdType === 1) {
-      tableName = `group_msg_${thirdID}`;
-      updateGroupTableAllColumnValue(thirdID, 'messageTranslateStatus', messageTranslateStatus);
-    }
+    ChatManager.updateChatDataAllColumnValueBySessionID(thirdID,'messageTranslateStatus', messageTranslateStatus)
     return true;
   }
-
-  // 否则清除所有会话
-  tableNames.forEach(tableName => {
-    let isFriendMsg = tableName.startsWith('friend_msg_');
-    let tableThirdID = tableName.split('_').pop();
-    if (isFriendMsg) {
-      updateChatTableAllColumnValue(tableThirdID, 'messageTranslateStatus', messageTranslateStatus);
-    } else {
-      updateGroupTableAllColumnValue(tableThirdID, 'messageTranslateStatus', messageTranslateStatus);
-    }
-  });
+ 
+  ChatManager.updateChatDataAllColumnValue('messageTranslateStatus', messageTranslateStatus)
   return true;
 });
 /*
@@ -172,35 +169,18 @@ ipcMain.handle("insertChatSync", (event, arg) => {
  * 清空聊天记录
  */
 ipcMain.on("delete-chat-all-from-table", async (event, args) => {
-  if (args.thirdType === 1) {
-    await clearChatGroupToTable(args.thirdID);
-  } else if (args.thirdType === 0) {
-    await clearChat(args.thirdID);
-  }
+  await ChatManager.deleteSessionChatData(args.thirdID)
   notifyRenderer("clearDataChat", { targetID: args.thirdID });
 });
 
 ipcMain.on("delete-chat-from-table", async (event, args) => {
-  const { thirdID, thirdType, msgID } = args;
-  if (thirdType === 1) {
-    try {
-      await deleteGroupChatFromTable(thirdID, msgID);
-      notifyRendererSession();
-      notifyRenderer("deleteDataChat", { thirdID, clientMsgID: msgID });
-    } catch (error) {
-      console.error(
-        "delete-chat-from-table deleteGroupChatFromTable  error",
-        error
-      );
-    }
-  } else if (thirdType === 0) {
-    try {
-      await deleteChatFromTable(thirdID, msgID);
-      notifyRendererSession();
-      notifyRenderer("deleteDataChat", { thirdID, clientMsgID: msgID });
-    } catch (error) {
-      console.error("delete-chat-from-table deleteChatFromTable error", error);
-    }
+  try {
+    const { thirdID, msgID } = args;
+    await ChatManager.deleteChatData(msgID)
+    notifyRendererSession();
+    notifyRenderer("deleteDataChat", { thirdID, clientMsgID: msgID });
+  } catch (error) {
+    console.error("delete-chat-from-table deleteChatData error", error);
   }
 });
 
@@ -216,7 +196,7 @@ ipcMain.on("renderUpdateGroupChatToTable", (event, arg) => {
     console.error('renderUpdateGroupChatToTable: groupId is null or undefined', arg);
     return;
   }
-  updateGroupChatToTable(groupId,rest);
+  ChatManager.updateChatData(rest.clientMsgID, rest);
 });
 
 export async function pushDataChat({ thirdID, thirdType, msgData, isSelf,fromServer }) {
@@ -236,17 +216,15 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf,fromSer
       const quoteDataClientMsgId = msgData.quoteData._id;
       //从数据库获取数据
       const quoteData = await getDataFromTable({
-        thirdID,
-        thirdType,
         id: quoteDataClientMsgId,
       });
-      if (quoteData && quoteData.length > 0) {
-        const { msgType, msgContent } = quoteData[0];
+      if (quoteData) {
+        const { msgType, msgContent } = quoteData;
         if (msgType === 9) {
-          msgData.qutamsg = getI18nMainPath('ipcMainChat.disappearMsg'); // 如果引用的消息是 msgType 9
+          msgData.qutamsg = getI18nMainPath('ipcMain.ipcMainChat.disappearMsg'); // 如果引用的消息是 msgType 9
         } else {
           msgData.qutamsg = msgContent; // 否则赋值找到的消息内容
-          let data = quoteData[0];
+          let data = quoteData;
           try {
             let msgContentParse = JSON.parse(data.msgContent);
             data = { ...data, ...msgContentParse };
@@ -254,14 +232,14 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf,fromSer
           msgData.quotedMsgInfo = data;
         }
       } else {
-        msgData.qutamsg = getI18nMainPath('ipcMainChat.disappearMsg'); // 否则赋予提示信息
+        msgData.qutamsg = getI18nMainPath('ipcMain.ipcMainChat.disappearMsg'); // 否则赋予提示信息
       }
     } catch (error) {
       console.log("error", error);
-      msgData.qutamsg = getI18nMainPath('ipcMainChat.noParseMsg');
+      msgData.qutamsg = getI18nMainPath('ipcMain.ipcMainChat.noParseMsg');
     }
   } else if (msgType === 9) {
-    msgData.qutamsg = getI18nMainPath('ipcMainChat.disappearMsg'); // 直接赋值
+    msgData.qutamsg = getI18nMainPath('ipcMain.ipcMainChat.disappearMsg'); // 直接赋值
   }
   await mergeAvatarAndName({ thirdID, thirdType, msgData });
   notifyRenderer("pushDataChat", { thirdID, msgData, isSelf,fromServer });
@@ -288,10 +266,7 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
         msgData.userName = "";
       }
     } else if (thirdType === 1) {
-      const data = await getGroupUserByGroupIdAndUserIdFromTable(
-        msgData.senderID,
-        thirdID
-      );
+      const data = await GroupUserManager.getUserByGroupIdAndUserIds(thirdID,[msgData.senderID]);
       if (data && data.length > 0) {
         const { userHeadUrl, userNick, userGroupNick, userMarkName, userName, isDeputyGroupMaster, isGroupMaster } =
           data[0];
@@ -328,16 +303,6 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
             //首先插入到数据库
             msgData.avatar = info.userHeadUrl;
             msgData.userName = info.userName;
-
-            insertOrReplaceGroupUserToTable({
-              groupId: thirdID,
-              userId: msgData.senderID,
-              userHeadUrl: info.userHeadUrl,
-              userNick: info.userNick,
-              // userName: info.userName,
-            });
-            msgData.avatar = info.userHeadUrl;
-            // msgData.userName = info.userName
             msgData.userNick = info.userNick;
             msgData.nickName = info.userNick;
           } else {

@@ -1,9 +1,23 @@
-import { getDatabaseConnection } from "./SQLiteUtils";
+import { getDatabaseConnection,checkAndAddColumnsIfNeeded } from "./SQLiteUtils";
 
 class GroupUserManager {
     tableName = "groupUserTable";
     private static instance: GroupUserManager;
-
+    fieldsMap = {
+        ID: "INTEGER",
+        groupId: "INTEGER",
+        userId: "INTEGER",
+        userHeadUrl: "TEXT",
+        userMarkName: "TEXT",
+        userNick: "TEXT",
+        userGroupNick: "TEXT",
+        userGroupHead: "TEXT",
+        isFriend: "INTEGER",
+        userName: "TEXT",
+        isDeputyGroupMaster: "INTEGER",
+        isGroupMaster: "INTEGER",
+        orderIndex:"INTEGER"
+    }
     static getInstance() {
         if (!GroupUserManager.instance) {
             GroupUserManager.instance = new GroupUserManager();
@@ -23,17 +37,18 @@ class GroupUserManager {
             userGroupHead TEXT,
             isFriend INTEGER,
             userName TEXT,
-            isDeputyGroupMaster TEXT,
-            isGroupMaster TEXT,
+            isDeputyGroupMaster INTEGER,
+            isGroupMaster INTEGER,
             UNIQUE(groupId,userId)
         )`;
         const db = getDatabaseConnection();
         return new Promise<void>((resolve, reject) => {
-            db.run(sql, (err) => {
+            db?.run(sql, (err) => {
                 if (err) {
                     reject(err);
                 } else {
                     resolve();
+                    checkAndAddColumnsIfNeeded(this.tableName,this.fieldsMap);
                 }
             });
         });
@@ -46,7 +61,7 @@ class GroupUserManager {
             const params = [groupId, ...userIds];
             const db = getDatabaseConnection();
             
-            db.all(sql, params, (err, rows) => {
+            db?.all(sql, params, (err, rows) => {
                 if (err) {
                     console.error("getUserByGroupIdAndUserIds error:", err);
                     reject(err);
@@ -64,7 +79,7 @@ class GroupUserManager {
             const params = [groupId, ...userIds];
             const db = getDatabaseConnection();
 
-            db.run(sql, params, function (err) {
+            db?.run(sql, params, function (err) {
                 if (err) {
                     console.error("deleteUserByGroupIdAndUserId error:", err);
                     reject(err);
@@ -80,11 +95,11 @@ class GroupUserManager {
 
         const db = getDatabaseConnection();
         return new Promise<void>((resolve, reject) => {
-            db.serialize(() => {
-                db.run("BEGIN TRANSACTION");
+            db?.serialize(() => {
+                db?.run("BEGIN TRANSACTION");
 
                 try {
-                    const stmt = db.prepare(
+                    const stmt = db?.prepare(
                         `INSERT OR REPLACE INTO ${this.tableName} 
                         (groupId, userId, userHeadUrl, userMarkName, userNick, userGroupNick, userGroupHead, isFriend,userName,isGroupMaster,isDeputyGroupMaster,orderIndex) 
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?,?,?,?,?)`
@@ -109,7 +124,7 @@ class GroupUserManager {
 
                     stmt.finalize();
 
-                    db.run("COMMIT", (err) => {
+                    db?.run("COMMIT", (err) => {
                         if (err) {
                             console.error("Transaction commit failed:", err);
                             reject(err);
@@ -118,7 +133,7 @@ class GroupUserManager {
                         }
                     });
                 } catch (err) {
-                    db.run("ROLLBACK", () => {
+                    db?.run("ROLLBACK", () => {
                         console.error("Transaction rolled back due to error:", err);
                         reject(err);
                     });
@@ -132,7 +147,7 @@ class GroupUserManager {
             const sql = `SELECT * FROM ${this.tableName} WHERE groupId = ? order by orderIndex asc`;
             const params = [groupId];
             const db = getDatabaseConnection();
-            db.all(sql, params, (err, rows) => {
+            db?.all(sql, params, (err, rows) => {
                 if (err) {
                     console.error("getGroupUserByGroupId error:", err);
                     reject(err);
@@ -145,14 +160,12 @@ class GroupUserManager {
     }
     // 删除群成员，然后插入新群成员batchInsertOrUpdateUsers
     async replaceGroupUsers(groupId:number,users:any[]): Promise<void> {
-        if(!users.length){
-            return 
-        }
+        if(!users.length) return;
         return new Promise((resolve, reject) => {
             const sql = `DELETE FROM ${this.tableName} WHERE groupId = ?`;
             const params = [groupId];
             const db = getDatabaseConnection();
-            db.run(sql, params, async (err) => {
+            db?.run(sql, params, async (err) => {
                 if (err) {
                     console.error("deleteGroupUser error:", err);
                     reject(err);

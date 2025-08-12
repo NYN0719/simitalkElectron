@@ -31,6 +31,10 @@ export function getGroupChat(data) {
     return ipcRenderer.invoke("getGroupChat", data)
 }
 
+export function getUnReadInfo(data){
+    return ipcRenderer.invoke("getUnReadInfo",data);
+}
+
 export function getSingleChatById(data) {
     return ipcRenderer.invoke("getSingleChatById", data);
 }
@@ -159,7 +163,17 @@ ipcRenderer.on('pushDataChat', async (event, data) => {
         chatStore.getNowSessionLatestChatList(data);
         return;
     }
-    if(!chatStore.chatListIsScrolledToBottom) return;
+    if(!chatStore.chatListIsScrolledToBottom){
+        console.log("chatStore.unreadInfo.unreadNewMsgCount",chatStore.unreadInfo.unreadNewMsgCount)
+        if(data.thirdID == chatStore.nowSession.thirdID){
+            chatStore.updateUnreadInfo({
+                unreadNewMsg: chatStore.unreadInfo.unreadNewMsg || data.msgData.clientMsgID,
+                unreadNewMsgCount: (chatStore.unreadInfo.unreadNewMsgCount || 0) + 1,
+            })
+        }
+        
+        return;
+    }
     if(data.thirdID !== chatStore.nowSession.thirdID) return;
     chatStore.getChaList({ 
         thirdID: chatStore.nowSession.thirdID, 
