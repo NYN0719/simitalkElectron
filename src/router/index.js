@@ -16,6 +16,21 @@ const routes = [
     path: '/details/:id',
     name: 'details',
     component: () => import('../views/detailsView.vue')
+  },
+  {
+    path: '/shareMedia',
+    name: 'shareMedia',
+    component: () => import('../views/shareMedia.vue')
+  },
+  {
+    path: '/shareFile',
+    name: 'shareFile',
+    component: () => import('../views/shareFile.vue')
+  },
+  {
+    path: '/shareArcitle',
+    name: 'shareArcitle',
+    component: () => import('../views/shareArcitle.vue')
   }
 ]
 
