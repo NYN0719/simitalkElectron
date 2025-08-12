@@ -80,9 +80,11 @@ watch(
 
 let isPinYin = false;
 const handleCompositionStart = () => {
+  console.log("Composition start - isPinYin set to true");
   isPinYin = true;
 };
 const handleCompositionEnd = (event) => {
+  console.log("Composition end - isPinYin set to false", event.data);
   isPinYin = false;
   if (nowSession.value?.thirdType == 0) return;
   if (event.data == "@") {
@@ -813,10 +815,10 @@ const handleKeyDown = (event) => {
       metaKey: event.metaKey,
       shiftKey: event.shiftKey,
       sendType: sendType.value,
-      isMac: isMac.value
+      isMac: isMac.value,
     });
   }
-  
+
   // 支持 Shift+Enter、Command+Enter（Mac）、Ctrl+Enter（Win）换行
   if (
     event.key === "Enter" &&
@@ -852,10 +854,30 @@ const handleKeyDown = (event) => {
     }
 
     // eventBus.emit("scrollToBottom");
-    if (!isPinYin) {
+    console.log("准备发送消息:", {
+      isPinYin,
+      sendType: sendType.value,
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+    });
+
+    // 对于 Ctrl+Enter 或 Cmd+Enter 强制发送，即使在拼音输入状态
+    const isForceShortcut =
+      (isMac.value && event.metaKey) || (!isMac.value && event.ctrlKey);
+
+    if (!isPinYin || (sendType.value === 2 && isForceShortcut)) {
+      // 如果是强制快捷键，先重置拼音状态
+      if (isPinYin && isForceShortcut) {
+        console.log("强制发送消息，重置拼音状态");
+        isPinYin = false;
+      }
+
       // 阻止默认行为
       event.preventDefault();
+      console.log("发送消息");
       sendContent(nowSession.value);
+    } else {
+      console.log("拼音输入中，不发送消息");
     }
     return;
   }
@@ -956,7 +978,7 @@ const sendTypeDisplayText = computed(() => {
   return {
     enter: isMac.value ? "↵" : "Enter",
     ctrlEnter: isMac.value ? "⌘ + ↵" : "Ctrl + Enter",
-    button: getI18nPath('buttonSend'),
+    button: getI18nPath("buttonSend"),
   };
 });
 
