@@ -334,21 +334,29 @@ function createWindow() {
 
   // 注册本地窗口快捷键
   mainWindow.webContents.on("before-input-event", (event, input) => {
-    // 只在按下 Command 键时处理
-    if (input.control || input.meta) {
+    // 只处理缩放相关的快捷键，让其他快捷键（如 Ctrl+Enter）正常传递
+    if (
+      (input.control || input.meta) &&
+      (input.key === "=" || input.key === "-" || input.key === "0") &&
+      input.type === "keyDown"
+    ) {
       if (input.key === "=") {
         zoomLevel += 0.5;
         mainWindow.webContents.setZoomLevel(zoomLevel);
+        event.preventDefault();
       } else if (input.key === "-") {
         if (zoomLevel > minZoomLevel) {
           zoomLevel -= 0.5;
           mainWindow.webContents.setZoomLevel(zoomLevel);
         }
+        event.preventDefault();
       } else if (input.key === "0") {
         zoomLevel = 0;
         mainWindow.webContents.setZoomLevel(zoomLevel);
+        event.preventDefault();
       }
     }
+    // 其他所有快捷键（包括 Ctrl+Enter）都会正常传递到渲染进程
   });
 
   // 保存窗口状态
@@ -514,10 +522,10 @@ if (!gotTheLock) {
     console.log("开始执行API和Socket检查");
     checkApi();
     checkSocket();
-    // 删除旧文件的配置 
-    store.delete(`groupList`)
-	  store.delete(`fiendList`)
-    store.delete(`sessionListMap`)
+    // 删除旧文件的配置
+    store.delete(`groupList`);
+    store.delete(`fiendList`);
+    store.delete(`sessionListMap`);
     // 监听计算机的睡眠事件
     powerMonitor.on("suspend", () => {
       console.log("The system is going to sleep");

@@ -86,50 +86,55 @@ class WindowManager {
     const window = new BrowserWindow(windowOptions);
 
     // 禁用默认的缩放快捷键，让我们的快捷键系统处理
-    window.webContents.on("before-input-event", (event, input) => {
-      // 拦截默认的缩放快捷键
-      if (
-        (input.control || input.meta) &&
-        (input.key === "=" ||
-          input.key === "+" ||
-          input.key === "-" ||
-          input.key === "0")
-      ) {
-        console.log(
-          "窗口级别拦截到缩放快捷键:",
-          input.key,
-          "control:",
-          input.control,
-          "meta:",
-          input.meta
-        );
+    // 但是跳过设置窗口，因为设置窗口有自己的缩放处理逻辑
+    if (name !== "setup-window") {
+      window.webContents.on("before-input-event", (event, input) => {
+        // 只拦截缩放相关的快捷键，确保其他快捷键（如 Ctrl+Enter）能正常传递
+        if (
+          (input.control || input.meta) &&
+          (input.key === "=" ||
+            input.key === "+" ||
+            input.key === "-" ||
+            input.key === "0") &&
+          input.type === "keyDown" // 只处理按下事件
+        ) {
+          console.log(
+            "窗口级别拦截到缩放快捷键:",
+            input.key,
+            "control:",
+            input.control,
+            "meta:",
+            input.meta
+          );
 
-        // 特别处理缩小键 - 直接在这里处理，因为它可能被系统拦截
-        if (input.key === "-") {
-          console.log("直接处理缩小快捷键");
-          const currentZoom = window.webContents.getZoomFactor();
-          window.webContents.setZoomFactor(Math.max(currentZoom - 0.1, 0.3));
-          event.preventDefault();
-          return;
-        }
+          // 特别处理缩小键 - 直接在这里处理，因为它可能被系统拦截
+          if (input.key === "-") {
+            console.log("直接处理缩小快捷键");
+            const currentZoom = window.webContents.getZoomFactor();
+            window.webContents.setZoomFactor(Math.max(currentZoom - 0.1, 0.3));
+            event.preventDefault();
+            return;
+          }
 
-        // 其他缩放键也可以在这里直接处理
-        if (input.key === "=" || input.key === "+") {
-          console.log("直接处理放大快捷键");
-          const currentZoom = window.webContents.getZoomFactor();
-          window.webContents.setZoomFactor(Math.min(currentZoom + 0.1, 3.0));
-          event.preventDefault();
-          return;
-        }
+          // 其他缩放键也可以在这里直接处理
+          if (input.key === "=" || input.key === "+") {
+            console.log("直接处理放大快捷键");
+            const currentZoom = window.webContents.getZoomFactor();
+            window.webContents.setZoomFactor(Math.min(currentZoom + 0.1, 3.0));
+            event.preventDefault();
+            return;
+          }
 
-        if (input.key === "0") {
-          console.log("直接处理重置缩放快捷键");
-          window.webContents.setZoomFactor(1.0);
-          event.preventDefault();
-          return;
+          if (input.key === "0") {
+            console.log("直接处理重置缩放快捷键");
+            window.webContents.setZoomFactor(1.0);
+            event.preventDefault();
+            return;
+          }
         }
-      }
-    });
+        // 其他所有快捷键（包括 Ctrl+Enter）都会正常传递到渲染进程
+      });
+    }
 
     // 构建查询字符串
 
