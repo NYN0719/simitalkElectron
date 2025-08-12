@@ -164,7 +164,7 @@ const syncSendTypeToShortcuts = async (newSendType) => {
         newKeys = ["Enter"];
         break;
       case 2: // Ctrl/Cmd + Enter发送
-        newKeys = [isMac ? "⌘" : "Ctrl", "Enter"];
+        newKeys = [isMac.value ? "⌘" : "Ctrl", "Enter"];
         break;
     }
 
@@ -484,8 +484,15 @@ onMounted(async () => {
   try {
     const systemInfo = await ipcRenderer.invoke("get-system-info");
     isMac.value = systemInfo.osName === "macOS";
+    console.log("系统信息:", { osName: systemInfo.osName, isMac: isMac.value });
   } catch (error) {
     console.error("获取系统信息失败:", error);
+    // 如果获取失败，使用 navigator 作为备选
+    isMac.value = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
+    console.log("使用备选方法检测系统:", {
+      platform: navigator.platform,
+      isMac: isMac.value,
+    });
   }
 
   loadSendTypeFromShortcuts();
@@ -847,10 +854,11 @@ const handleKeyDown = (event) => {
     selection.addRange(newRange);
   } else if (event.key === "Enter") {
     if (sendType.value == 0) return;
-    if (sendType.value == 1 && (isMac ? event.metaKey : event.ctrlKey)) return;
+    if (sendType.value == 1 && (isMac.value ? event.metaKey : event.ctrlKey))
+      return;
     if (sendType.value == 2) {
-      if (isMac && !event.metaKey) return;
-      if (!isMac && !event.ctrlKey) return;
+      if (isMac.value && !event.metaKey) return;
+      if (!isMac.value && !event.ctrlKey) return;
     }
 
     // eventBus.emit("scrollToBottom");
