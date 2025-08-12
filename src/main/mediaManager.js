@@ -37,8 +37,10 @@ export async function getMediaList({ source, clientMsgID, thirdID:sessionID, thi
     const mediaItems = [];
 
     for (const item of results) {
+      // 合并转发messageType
+      let magType = item.msgType||item.messageType
       try {
-        if (item.msgType !== 1 && item.msgType !== 13) continue;
+        if (magType !== 1 && magType !== 13) continue;
 
         const content = item.msgContent ? JSON.parse(item.msgContent) : {};
 
@@ -50,7 +52,7 @@ export async function getMediaList({ source, clientMsgID, thirdID:sessionID, thi
         mediaItems.push({
           ...item,
           localUrl: content.localUrl,
-          type: item.msgType === 1 ? "image" : "video",
+          type: magType === 1 ? "image" : "video",
         });
       } catch (error) {
         console.error("Parse message content error:", error);
