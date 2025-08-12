@@ -45,6 +45,7 @@ import reportSessionSetting from "./reportSessionSetting";
 import AvatarDownloader from "./utils/avatarDownloader";
 import MessageStatusManager from "./utils/messageStatusManager";
 import './ipcMain/ipcMainPreview';
+import './ipcMain/ipcMainVoiceCall';
 import { registerMediaHandlers } from './mediaManager';
 let myWindow = null;
 let searchWindow = null;

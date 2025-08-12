@@ -1126,6 +1126,10 @@ const changeSendType = (command)=>{
   sendType.value = command;
 }
 
+function startVoiceCall(){
+  ipcRenderer.send('start-voice-call', { thirdID: nowSession.value.thirdID  });
+}
+
 </script>
 <template>
   <div class="editor" :style="{ height: `${sidebarHeight}px` }">
@@ -1152,6 +1156,8 @@ const changeSendType = (command)=>{
             @click="screenshots"
             :title="isMac ? getI18nPath('screenShotMac') : getI18nPath('screenShotWin')"
           />
+          <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/emoji.svg" alt="" @click="startVoiceCall" />
+
         </div>
         <!-- <div class="tool-right">
           <img
