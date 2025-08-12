@@ -332,32 +332,10 @@ function createWindow() {
   let zoomLevel = 0;
   const minZoomLevel = 0;
 
-  // 注册本地窗口快捷键
-  mainWindow.webContents.on("before-input-event", (event, input) => {
-    // 只处理缩放相关的快捷键，让其他快捷键（如 Ctrl+Enter）正常传递
-    if (
-      (input.control || input.meta) &&
-      (input.key === "=" || input.key === "-" || input.key === "0") &&
-      input.type === "keyDown"
-    ) {
-      if (input.key === "=") {
-        zoomLevel += 0.5;
-        mainWindow.webContents.setZoomLevel(zoomLevel);
-        event.preventDefault();
-      } else if (input.key === "-") {
-        if (zoomLevel > minZoomLevel) {
-          zoomLevel -= 0.5;
-          mainWindow.webContents.setZoomLevel(zoomLevel);
-        }
-        event.preventDefault();
-      } else if (input.key === "0") {
-        zoomLevel = 0;
-        mainWindow.webContents.setZoomLevel(zoomLevel);
-        event.preventDefault();
-      }
-    }
-    // 其他所有快捷键（包括 Ctrl+Enter）都会正常传递到渲染进程
-  });
+  // 缩放处理已经在 windowManager 中统一处理，这里不需要重复处理
+  // 主窗口的缩放级别变量供 windowManager 使用
+  mainWindow.zoomLevel = 0;
+  mainWindow.minZoomLevel = 0;
 
   // 保存窗口状态
   function saveWindowState() {

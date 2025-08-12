@@ -107,27 +107,28 @@ class WindowManager {
             input.meta
           );
 
-          // 特别处理缩小键 - 直接在这里处理，因为它可能被系统拦截
-          if (input.key === "-") {
-            console.log("直接处理缩小快捷键");
-            const currentZoom = window.webContents.getZoomFactor();
-            window.webContents.setZoomFactor(Math.max(currentZoom - 0.1, 0.3));
-            event.preventDefault();
-            return;
+          // 初始化缩放级别变量（如果不存在）
+          if (typeof window.zoomLevel === 'undefined') {
+            window.zoomLevel = 0;
+            window.minZoomLevel = 0;
           }
 
-          // 其他缩放键也可以在这里直接处理
-          if (input.key === "=" || input.key === "+") {
-            console.log("直接处理放大快捷键");
-            const currentZoom = window.webContents.getZoomFactor();
-            window.webContents.setZoomFactor(Math.min(currentZoom + 0.1, 3.0));
+          // 处理缩放快捷键
+          if (input.key === "=") {
+            window.zoomLevel += 0.5;
+            window.webContents.setZoomLevel(window.zoomLevel);
             event.preventDefault();
             return;
-          }
-
-          if (input.key === "0") {
-            console.log("直接处理重置缩放快捷键");
-            window.webContents.setZoomFactor(1.0);
+          } else if (input.key === "-") {
+            if (window.zoomLevel > window.minZoomLevel) {
+              window.zoomLevel -= 0.5;
+              window.webContents.setZoomLevel(window.zoomLevel);
+            }
+            event.preventDefault();
+            return;
+          } else if (input.key === "0") {
+            window.zoomLevel = 0;
+            window.webContents.setZoomLevel(window.zoomLevel);
             event.preventDefault();
             return;
           }

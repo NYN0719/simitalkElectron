@@ -805,6 +805,18 @@ function decodeHtml(html) {
 }
 // 处理回车键事件
 const handleKeyDown = (event) => {
+  // 调试信息：检查 Ctrl+Enter 是否正确传递
+  if (event.key === "Enter") {
+    console.log("Editor handleKeyDown:", {
+      key: event.key,
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+      shiftKey: event.shiftKey,
+      sendType: sendType.value,
+      isMac: isMac.value
+    });
+  }
+  
   // 支持 Shift+Enter、Command+Enter（Mac）、Ctrl+Enter（Win）换行
   if (
     event.key === "Enter" &&
