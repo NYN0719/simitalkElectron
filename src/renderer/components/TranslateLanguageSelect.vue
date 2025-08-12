@@ -1,27 +1,48 @@
 <template>
-  <div class="translate-language-selector">
-    <div 
+   <div v-if="type != 'setting'">
+    <el-dropdown @command="handleCommand">
+      <span class="el-dropdown-link">
+        {{ currentLanguage }}
+        <el-icon class="el-icon--right">
+          <arrow-down />
+        </el-icon>
+      </span>
+      <template #dropdown>
+        <el-dropdown-menu>
+          <el-dropdown-item
+            v-for="item in languageList"
+            :key="item.languageCode"
+            :command="item.languageCode"
+            >{{ item.languageName }}</el-dropdown-item
+          >
+        </el-dropdown-menu>
+      </template>
+    </el-dropdown>
+  </div>
+  <div class="translate-language-selector" v-else>
+    <div
       class="selector-display"
       @click="toggleDropdown"
-      :class="{ 'active': showDropdown }"
+      :class="{ active: showDropdown }"
     >
       <span>{{ currentLanguage }}</span>
-      <div class="custom-dropdown-icon" :class="{ 'rotate': showDropdown }">
-        <img src="@/assets/images/cletct.png" alt="">
+      <div class="custom-dropdown-icon" :class="{ rotate: showDropdown }">
+        <img src="@/assets/images/cletct.png" alt="" />
       </div>
     </div>
     <div v-if="showDropdown" class="dropdown-menu">
-      <div 
-        v-for="item in languageList" 
+      <div
+        v-for="item in languageList"
         :key="item.languageCode"
         class="dropdown-item"
-        :class="{ 'selected': language === item.languageCode }"
+        :class="{ selected: language === item.languageCode }"
         @click="handleCommand(item.languageCode)"
       >
         <span class="option-text">{{ item.languageName }}</span>
       </div>
     </div>
   </div>
+ 
 </template>
 
 <script setup>
@@ -30,14 +51,14 @@ import { setState, getState } from "@/store";
 import { useAsyncData } from "@/api";
 import useTranslate from "@/hook/useTranslate";
 
-const { getUserTranslateLanguage } = useTranslate()
-const emit = defineEmits(['change'])
-const showDropdown = ref(false)
+const { getUserTranslateLanguage } = useTranslate();
+const emit = defineEmits(["change"]);
+const showDropdown = ref(false);
 
 const props = defineProps({
   type: {
     type: String,
-    default: 'setting', // setting | chatItem 区分设置和消息翻译中
+    default: "setting", // setting | chatItem 区分设置和消息翻译中
   },
 });
 
@@ -45,7 +66,7 @@ const currentLanguage = computed(() => {
   const languageName = languageList.value.find(
     (item) => item.languageCode === language.value
   )?.languageName;
-  return languageName || '中文';
+  return languageName || "中文";
 });
 
 // 默认中文
@@ -54,32 +75,33 @@ const languageList = ref([]);
 
 // 切换下拉菜单
 const toggleDropdown = () => {
-  showDropdown.value = !showDropdown.value
-}
+  showDropdown.value = !showDropdown.value;
+};
 
 const handleCommand = async (command) => {
-  showDropdown.value = false
-  
+  showDropdown.value = false;
+
   if (command === language.value) {
-    return
+    return;
   }
-  
+
   language.value = command;
   // 翻译目标语言
   localStorage.setItem("translateTargetLanguage", command);
   setState(command, "state.translateTargetLanguage");
   const params = {
     translateLanguage: command,
-  }
+  };
   await useAsyncData("updateTranslateLanguage", params);
-  getUserTranslateLanguage()
-  
+  getUserTranslateLanguage();
+
   emit("change", command);
 };
 
 // 获取翻译语言列表
 const getTranslateLanguageList = async () => {
-  const translateLanguageList = await getState("state.translateLanguageList") || []
+  const translateLanguageList =
+    (await getState("state.translateLanguageList")) || [];
   languageList.value = translateLanguageList.map((item) => {
     return {
       languageCode: item.code,
@@ -90,25 +112,27 @@ const getTranslateLanguageList = async () => {
 
 // 获取用户翻译语言
 const getUserTranslateLanguageData = async () => {
-  const translateTargetLanguage = await getState("state.translateTargetLanguage")
-  language.value = translateTargetLanguage
-}
+  const translateTargetLanguage = await getState(
+    "state.translateTargetLanguage"
+  );
+  language.value = translateTargetLanguage;
+};
 
 getTranslateLanguageList();
-getUserTranslateLanguageData()
+getUserTranslateLanguageData();
 
 // 点击外部关闭下拉菜单
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('.translate-language-selector')) {
-    showDropdown.value = false
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".translate-language-selector")) {
+    showDropdown.value = false;
   }
-})
+});
 </script>
 
 <style scoped lang="less">
 .translate-language-selector {
   position: relative;
-  
+
   .selector-display {
     width: fit-content;
     height: 32px;
@@ -195,4 +219,22 @@ document.addEventListener('click', (e) => {
     }
   }
 }
+.el-dropdown-link {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  color: var(--el-text-color-primary);
+}
+.el-dropdown-link {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.el-dropdown-link:hover,
+.el-dropdown-link:focus {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
 </style>

@@ -7,6 +7,14 @@ import { getFriendReq } from '@/api/addressBook'
 import { getInitHistoryChat } from "@/common/utils/ipcRender/ipcRenderChat"
 const { ipcRenderer } = window.electron
 
+// 监听主进程的刷新好友群组列表请求
+ipcRenderer.on('refresh-friend-group-list', () => {
+  console.log('收到主进程刷新好友群组列表请求');
+  getFriendListAndGroupList().catch(error => {
+    console.error('刷新好友群组列表失败:', error);
+  });
+});
+
 // 在获取用户信息之后做的初始化操作
 async function init(id) {
   try {

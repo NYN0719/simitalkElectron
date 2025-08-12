@@ -24,7 +24,7 @@
           </span>
         </div>
         <div class="setting-control">
-          <TranslateLanguageSelect @change="handleTranslateLanguageChange" />
+          <TranslateLanguageSelect @change="handleTranslateLanguageChange" type="setting" />
         </div>
       </div>
     </div>
