@@ -290,7 +290,6 @@ const showMore = async () => {
         groupInfoCentent = JSON.parse(
           JSON.stringify(groupInfoWithUserList.value)
         );
-        console.log(333,groupInfoCentent)
         //如果在当前群主内
         moredrawerObj.value = groupInfoCentent;
         groupDetails.value = false;

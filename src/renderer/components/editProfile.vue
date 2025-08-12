@@ -187,7 +187,6 @@ import { useAsyncData } from "@/api";
 import { getState, setState } from "@/store";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { displacementDecrypt } from "@/common/utils/encrypt";
-import { disableLogUpload } from "agora-rtc-sdk-ng/esm";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
