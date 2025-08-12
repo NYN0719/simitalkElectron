@@ -1,5 +1,12 @@
 import ChatManager from "../SQLite/chatManager"
-
+const isJson = (str) => {
+  try {
+    JSON.parse(str);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 export async function getDataFromTable({ id }) {
     let data = null;
     data = await ChatManager.getChatDataByClientMsgID(id)
@@ -8,7 +15,7 @@ export async function getDataFromTable({ id }) {
     }
     try {
         const { msgContent } = data
-        if(msgContent){
+        if(msgContent&&isJson(msgContent)){
             const msgContentParse = JSON.parse(msgContent)
             data = { ...data, ...msgContentParse }
         }
