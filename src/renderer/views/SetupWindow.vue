@@ -1,9 +1,7 @@
 <template>
   <div class="setup-window">
     <!-- 顶部工具栏 -->
-    <div
-      class="toolbar"
-    ></div>
+    <div class="toolbar"></div>
 
     <!-- 主要内容区域 -->
     <div class="main-content">
@@ -50,9 +48,10 @@
 </template>
 
 <script setup>
-import { onMounted, ref, markRaw } from "vue";
+import { onMounted, onBeforeUnmount, ref, markRaw } from "vue";
 import { getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
+import { useGlobalAppShortcuts } from "@/composables/useAppShortcuts";
 import {
   Setting,
   Bell,
@@ -67,9 +66,11 @@ import GeneralSetting from "@/components/settingWindow/generalSetting.vue";
 import NoticeSetting from "@/components/settingWindow/noticeSetting.vue";
 import ShortcutSetting from "@/components/settingWindow/shortcutSetting.vue";
 import AboutSimi from "@/components/settingWindow/aboutSimi.vue";
-import { setState, getState } from "@/store";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
-const ipcRenderer = window.electron.ipcRenderer;
+const ipcRenderer = window.electron?.ipcRenderer;
+
+// 初始化快捷键支持
+const { reloadShortcuts } = useGlobalAppShortcuts();
 
 const userInfoObj = ref({});
 const isMac = ref(true);
@@ -105,14 +106,36 @@ const tabs = ref([
 ]);
 
 onMounted(async () => {
+  // 检查 ipcRenderer 是否可用
+  if (!ipcRenderer) {
+    console.error("SetupWindow: ipcRenderer 不可用");
+    return;
+  }
+
   const userInfo = await getUserInfo();
   userInfoObj.value = userInfo;
 
   // 检测系统类型
-  const systemInfo = await ipcRenderer.invoke("get-system-info");
-  if (systemInfo.osName !== "macOS") {
-    isMac.value = false;
+  try {
+    const systemInfo = await ipcRenderer.invoke("get-system-info");
+    if (systemInfo.osName !== "macOS") {
+      isMac.value = false;
+    }
+  } catch (error) {
+    console.error("获取系统信息失败:", error);
   }
+
+  // 监听截图结果事件
+  ipcRenderer.on("screenshots-result", (event, data) => {
+    console.log("SetupWindow 收到截图结果:", data);
+    // 这里可以添加处理截图结果的逻辑
+    // 比如显示通知或者保存截图
+  });
+});
+
+// 组件卸载时清理事件监听器
+onBeforeUnmount(() => {
+  ipcRenderer.removeAllListeners("screenshots-result");
 });
 </script>
 

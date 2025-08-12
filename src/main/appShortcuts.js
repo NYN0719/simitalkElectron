@@ -89,6 +89,14 @@ class AppShortcutsManager {
     const normalizedKeys = this.normalizeKeys(keys);
     const keyString = normalizedKeys.join("+");
 
+    // 临时调试：打印缩放相关的键盘事件
+    if (keyString.includes('+') || keyString.includes('-') || keyString.includes('0')) {
+      console.log(`缩放键盘事件: ${keyString} (原始: ${keys.join('+')})`);
+      console.log('已注册的缩放快捷键:', Array.from(this.shortcuts.entries())
+        .filter(([id]) => ['zoomWindow', 'shrinkWindow', 'resetZoom'].includes(id))
+        .map(([id, shortcut]) => `${id}: ${shortcut.keys.join('+')}`));
+    }
+
     // 查找匹配的快捷键
     for (const [id, shortcut] of this.shortcuts) {
       if (!shortcut.enabled) continue;
@@ -96,7 +104,7 @@ class AppShortcutsManager {
       const shortcutKeyString = shortcut.keys.join("+");
 
       if (keyString === shortcutKeyString) {
-        console.log(`Executing app shortcut: ${id}`);
+        console.log(`执行快捷键: ${id}`);
         this.executeShortcut(shortcut, sender);
         return true; // 阻止默认行为
       }
@@ -217,9 +225,15 @@ class AppShortcutsManager {
 
   // 标准化按键
   normalizeKeys(keys) {
+    const { platform } = require('os');
+    const isMac = platform() === 'darwin';
+    
     return keys
       .map((key) => {
         switch (key.toLowerCase()) {
+          case "commandorcontrol":
+            // 根据平台转换 CommandOrControl
+            return isMac ? "Cmd" : "Ctrl";
           case "control":
           case "ctrl":
             return "Ctrl";
@@ -243,6 +257,15 @@ class AppShortcutsManager {
           case "escape":
           case "esc":
             return "Escape";
+          // 缩放相关符号键
+          case "=":
+          case "+":
+          case "plus":
+            return "+";
+          case "-":
+          case "_":
+          case "minus":
+            return "-";
           default:
             return key.toUpperCase();
         }
@@ -280,7 +303,7 @@ class AppShortcutsManager {
             });
           } else {
             // console.log(
-            //   `Skipping shortcut: ${key} - keys: ${shortcutConfig.keys}, conflict: ${shortcutConfig.conflict}`
+            //   `跳过快捷键: ${key} - keys: ${shortcutConfig.keys}, conflict: ${shortcutConfig.conflict}`
             // );
           }
         }
