@@ -10,38 +10,51 @@
     >
       <div class="content" v-loading="pageLoading">
         <div class="contentFrientList">
-          <el-input v-model="searkey" :placeholder="getI18nPath('search')"> </el-input>
+          <el-input
+            v-model="searkey"
+            :placeholder="getI18nPath('search')"
+            @input="updateSearch"
+          >
+          </el-input>
           <div class="frientListArr">
-            <div
-              v-for="(data, i) in filteredList"
-              :key="i"
-              class="contentListItem"
+            <RecycleScroller
+              class="scroller"
+              :items="filteredList"
+              :item-size="71"
+              key-field="uniqueKey"
+              :buffer="200"
+              :prerender="10"
+              v-slot="{ item, index }"
             >
-              <div class="checkBox">
-                <el-checkbox
-                  v-model="data.checkBox"
-                  @change="checkChange(data, i)"
-                >
-                  <div class="header-box">
-                    <CommonAvatarImage
-                      class="header"
-                      :url="data.userHeadUrl || data.groupHeadUrl"
-                      :name="
-                        data.userHeadUrl
-                          ? `user-${data.userId}`
-                          : `group-${data.id}`
-                      "
-                      style="width: 100%; height: 100%"
-                    />
-                  </div>
-                  <span>{{ data.markName || data.groupName || data.userNick}}</span>
-                </el-checkbox>
+              <div class="contentListItem">
+                <div class="checkBox">
+                  <el-checkbox
+                    v-model="item.checkBox"
+                    @change="checkChange(item, index)"
+                  >
+                    <div class="header-box">
+                      <CommonAvatarImage
+                        class="header"
+                        :url="item.userHeadUrl || item.groupHeadUrl"
+                        :name="
+                          item.userHeadUrl
+                            ? `user-${item.userId}`
+                            : `group-${item.id}`
+                        "
+                        style="width: 100%; height: 100%"
+                      />
+                    </div>
+                    <span>{{
+                      item.markName || item.groupName || item.userNick
+                    }}</span>
+                  </el-checkbox>
+                </div>
               </div>
-            </div>
+            </RecycleScroller>
           </div>
         </div>
         <div class="selectFriient">
-          <div class="selectTitle">{{ getI18nPath('sendUser') }}</div>
+          <div class="selectTitle">{{ getI18nPath("sendUser") }}</div>
           <div class="frientListArr" ref="selectedListRef">
             <div
               v-for="(data, i) in selectList"
@@ -66,7 +79,9 @@
                   style="width: 100%; height: 100%"
                 />
               </div>
-              <span>{{ data.markName || data.groupName || data.userNick }}</span>
+              <span>{{
+                data.markName || data.groupName || data.userNick
+              }}</span>
               <div class="deleicon" @click="deleSelectFriend(data, i)">
                 <el-icon>
                   <CircleClose />
@@ -129,20 +144,20 @@
                     <img
                       :src="`file://${item.localUrl}`"
                       fit="cover"
-                      style="width: 60px; height: 60px;object-fit: contain;"
+                      style="width: 60px; height: 60px; object-fit: contain"
                     />
                   </div>
                   <div v-if="item.msgType == 2" class="contentClass">
-                    {{ getI18nPath('voiceMsg') }}
+                    {{ getI18nPath("voiceMsg") }}
                   </div>
                   <div v-if="item.msgType == 13" class="contentClass">
-                    {{ getI18nPath('audioMsg') }}
+                    {{ getI18nPath("audioMsg") }}
                   </div>
                   <div v-if="item.msgType == 5" class="contentClass">
-                    {{ item.fileName }} {{ getI18nPath('file') }}
+                    {{ item.fileName }} {{ getI18nPath("file") }}
                   </div>
                   <div v-if="item.msgType == 70" class="contentClass">
-                    {{ getI18nPath('outLink') }}
+                    {{ getI18nPath("outLink") }}
                   </div>
                 </div>
               </div>
@@ -151,7 +166,8 @@
             <div v-if="forwardMsgType == FORWARD_MSG_TYPE.ONE_BY_ONE">
               <div class="forward-msg-item">
                 <div class="contentClass">
-                  {{ getI18nPath('forwardMsg1') }} {{ forwardMsgList.length }} {{ getI18nPath('forwardMsg2') }}
+                  {{ getI18nPath("forwardMsg1") }} {{ forwardMsgList.length }}
+                  {{ getI18nPath("forwardMsg2") }}
                 </div>
               </div>
             </div>
@@ -171,7 +187,7 @@
             <div class="messageInput">
               <el-input
                 v-model="leaveMessage"
-                :placeholder="getI18nPath('friendMsg')" 
+                :placeholder="getI18nPath('friendMsg')"
                 style="border-radius: 32px"
               >
               </el-input>
@@ -180,20 +196,22 @@
         </div>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="cancle" :loading="loading">{{ getI18nPath('cancel') }}</el-button>
+        <el-button @click="cancle" :loading="loading">{{
+          getI18nPath("cancel")
+        }}</el-button>
         <el-button
           type="primary"
           @click="submit"
           :loading="loading"
           :disabled="selectList.length == 0"
-          >{{ getI18nPath('confirm') }}</el-button
+          >{{ getI18nPath("confirm") }}</el-button
         >
       </span>
     </el-dialog>
   </div>
 </template>
 <script setup>
-import { ref, computed, onMounted, nextTick } from "vue";
+import { ref, computed, onMounted, nextTick, watch } from "vue";
 import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
@@ -201,6 +219,8 @@ import { ElMessage } from "element-plus";
 import { MessageManager } from "@/common/utils/message";
 import { FORWARD_MSG_TYPE, MESSAGE_TYPE } from "@/constants";
 import { messageIdGenerator } from "@/common/utils/encrypt";
+import { RecycleScroller } from "vue-virtual-scroller";
+import "vue-virtual-scroller/dist/vue-virtual-scroller.css";
 const { getImageBase64 } = window.api;
 import useNowSession from "@/hook/useNowSeesion";
 const { nowSession } = useNowSession();
@@ -209,6 +229,27 @@ import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const searkey = ref(""); // 搜索
+const debouncedSearchKey = ref(""); // 防抖后的搜索关键字
+
+// 搜索防抖
+let searchTimeout = null;
+const updateSearch = (value) => {
+  if (searchTimeout) {
+    clearTimeout(searchTimeout);
+  }
+  searchTimeout = setTimeout(() => {
+    debouncedSearchKey.value = value;
+  }, 300);
+};
+
+// 监听搜索输入变化
+watch(
+  searkey,
+  (newValue) => {
+    updateSearch(newValue);
+  },
+  { immediate: true }
+);
 const selectList = ref([]); // 选中的好友列表
 const friendList = ref([]); // 好友列表
 const loading = ref(false);
@@ -231,8 +272,8 @@ const initFriendList = async () => {
     // });
     pageLoading.value = false;
     // 获取所有的群
-    const groupListObj = await window.api.getGroupListOriginal()
-    const friendListObj = await window.api.getFriendListOriginal()
+    const groupListObj = await window.api.getGroupListOriginal();
+    const friendListObj = await window.api.getFriendListOriginal();
     friendList.value = [...friendListObj, ...groupListObj];
   } catch {
     pageLoading.value = false;
@@ -333,24 +374,39 @@ function deleSelectFriend(data, i) {
     }
   });
 }
+// 创建选中状态的映射，提高查找性能
+const selectedMap = computed(() => {
+  const map = new Map();
+  selectList.value.forEach((selected) => {
+    const key = selected.userId || selected.id;
+    if (key) {
+      map.set(key, true);
+    }
+  });
+  return map;
+});
+
 // 过滤好友列表
 const filteredList = computed(() => {
-  const searchKeyLower = searkey.value.toLowerCase();
+  const searchKeyLower = debouncedSearchKey.value.toLowerCase();
+  const selectedMapValue = selectedMap.value;
 
   const fList = friendList.value
     .map((item) => {
       // 保留原始选中状态
       const filteredData = item.data
-        .map((ele) => ({
-          ...ele,
-          checkBox: selectList.value.some(
-            (selected) =>
-              (ele.userId && ele.userId === selected.userId) ||
-              (ele.id && ele.id === selected.id)
-          ),
-        }))
+        .map((ele) => {
+          const key = ele.userId || ele.id;
+          return {
+            ...ele,
+            checkBox: selectedMapValue.has(key),
+            // 为虚拟滚动添加唯一key
+            uniqueKey: ele.userId ? `user-${ele.userId}` : `group-${ele.id}`,
+          };
+        })
         .filter(
           (ele) =>
+            !searchKeyLower ||
             ele.markName?.toLowerCase().includes(searchKeyLower) ||
             ele.groupName?.toLowerCase().includes(searchKeyLower) ||
             ele.userNick?.toLowerCase().includes(searchKeyLower)
@@ -358,46 +414,38 @@ const filteredList = computed(() => {
 
       return filteredData;
     })
-    .reduce((p, c, index) => {
-      return p.concat(c);
-    }, []);
+    .reduce((p, c) => p.concat(c), []);
 
-  return fList
-    .sort((a, b) => {
-      let bIndex = sessionList.value.findIndex(
-        (s) => s.thirdID == b.userId || s.thirdID == b.id
-      );
-      let aIndex = sessionList.value.findIndex(
-        (s) => s.thirdID == a.userId || s.thirdID == a.id
-      );
+  // 优化排序逻辑
+  const sessionMap = new Map();
+  sessionList.value.forEach((session, index) => {
+    sessionMap.set(session.thirdID, { index, session });
+  });
 
-      if (aIndex === -1) {
-        aIndex = sessionList.value.length + fList.indexOf(a);
-      }
-      if (bIndex === -1) {
-        bIndex = sessionList.value.length + fList.indexOf(b);
-      }
+  return fList.sort((a, b) => {
+    const aKey = a.userId || a.id;
+    const bKey = b.userId || b.id;
 
-      return aIndex - bIndex;
-    })
-    .sort((a, b) => {
-      const sa = sessionList.value.find(
-        (s) => s.thirdID == a.userId || s.thirdID == a.id
-      );
-      const sb = sessionList.value.find(
-        (s) => s.thirdID == b.userId || s.thirdID == b.id
-      );
-      
-      if (sa && sb){
-        if(sa.isTop == sb.isTop){
-          return sb.sessionTime - sa.sessionTime;
-        }else{
-          return sb.isTop - sa.isTop;
-        }
+    const aSession = sessionMap.get(aKey);
+    const bSession = sessionMap.get(bKey);
+
+    // 如果都在会话列表中
+    if (aSession && bSession) {
+      // 先按置顶排序
+      if (aSession.session.isTop !== bSession.session.isTop) {
+        return bSession.session.isTop - aSession.session.isTop;
       }
-      
-      return 0;
-    });
+      // 再按时间排序
+      return bSession.session.sessionTime - aSession.session.sessionTime;
+    }
+
+    // 会话列表中的项目优先
+    if (aSession && !bSession) return -1;
+    if (!aSession && bSession) return 1;
+
+    // 都不在会话列表中，保持原顺序
+    return 0;
+  });
 });
 const submit = async () => {
   if (forwardMsgType.value == FORWARD_MSG_TYPE.MERGED) {
@@ -453,7 +501,7 @@ const submitForwardOneByOne = async () => {
   chatStore.setMultiSelect(false);
   ElMessage({
     type: "success",
-    message: getI18nPath('forwardSuccess'),
+    message: getI18nPath("forwardSuccess"),
   });
 };
 
@@ -521,7 +569,7 @@ const submitForwardMerged = async () => {
   chatStore.setMultiSelect(false);
   ElMessage({
     type: "success",
-    message: getI18nPath('forwardSuccess'),
+    message: getI18nPath("forwardSuccess"),
   });
 };
 // 转发消息类型
@@ -632,7 +680,7 @@ onMounted(async () => {
   width: 36px;
   height: 36px;
 }
-.header{
+.header {
   border-radius: 20px;
 }
 .contentListItem {
@@ -670,6 +718,19 @@ onMounted(async () => {
   flex: 1;
   overflow-x: hidden;
   overflow-y: auto;
+
+  .scroller {
+    height: 100%;
+
+    // 优化虚拟滚动的性能
+    :deep(.vue-recycle-scroller__item-wrapper) {
+      overflow: visible;
+    }
+
+    :deep(.vue-recycle-scroller__item-view) {
+      overflow: visible;
+    }
+  }
 }
 
 .selectFriient {
