@@ -56,6 +56,11 @@ const userAvatar = ref("");
 const path = api.getAvatarPath(`user-${thirdID}`, '');
 userAvatar.value = `file://${path}`;
 
+let rtc = {
+    localAudioTrack: null,
+    client: null
+};
+
 
 let options = {
     // Pass your App ID here.
