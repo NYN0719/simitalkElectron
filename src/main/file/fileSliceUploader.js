@@ -252,7 +252,6 @@ export default class FileSliceUploader {
             console.log('reslut', result)
             if (result.resultCode == 200) {
                 const multipartUploadPartSummaryList  = result?.content?.multipartUploadPartSummaryList??[]
-
                 this.computedTotalChunks()
                 for (let i = 0; i < this.totalChunks; i++) {
                     if (multipartUploadPartSummaryList.filter((item) => item.partNumber === i + 1).length === 0) {

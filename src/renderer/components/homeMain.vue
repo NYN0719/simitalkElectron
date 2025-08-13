@@ -68,29 +68,7 @@ watch(
     }
   }
 );
-const debouncedGetChaList = debounce(() => {
-  chatStore.getChaList({
-    thirdID: nowSession.value.thirdID,
-    isFirst: true,
-    watchOnline: true,
-  });
-}, 300); // 300ms 防抖
 
-let hasExecutedOnline = false; // 标志：网络恢复时是否已执行
-let hasExecutedOffline = false; // 标志：网络断开时是否已执行
-
-watch(online, (newValue) => {
-  console.log('网络change',newValue)
-  // 网络恢复
-  if (!hasExecutedOnline) {
-    // 只在未执行过的情况下执行
-    console.log("网络恢复");
-    chatStore.setSessionState();
-    debouncedGetChaList(); // 直接获取聊天列表
-    hasExecutedOnline = true; // 设置状态标志
-  }
-  hasExecutedOffline = false; // 重置离线状态标志
-});
 //窗口可拖动
 const isDragging = ref(false);
 const dragBarwidth = ref(2);
@@ -298,7 +276,7 @@ const showMore = async () => {
 
     try {
       let groupInfoCentent = null;
-      const res = await apiController.request("simpleGroupInfo", reData);
+      const res = await useAsyncData("simpleGroupInfo", reData);
       if (res.resultCode == 200) {
         // 获取群成员列表,每次从表查
         const currentGroupUserList = await ipcRenderer.invoke(
@@ -306,7 +284,9 @@ const showMore = async () => {
           chatStore.nowSession.thirdID
         );
         groupInfoWithUserList.value = res.content?.groupInfo ?? {};
-        groupInfoWithUserList.value.userList = currentGroupUserList;
+        if(currentGroupUserList&&currentGroupUserList.length){
+          groupInfoWithUserList.value.userList = currentGroupUserList;
+        }
         groupInfoCentent = JSON.parse(
           JSON.stringify(groupInfoWithUserList.value)
         );
@@ -953,7 +933,6 @@ const changeNewSession = (session) => {
   const id = session.id;
   const newSession = chatStore.sessionList.find(item=>item.thirdID === id)
   newSession && sessionListRef.value.selectSession(newSession)
-  console.log(newSession)
 }
 </script>
 <template>
@@ -1209,7 +1188,7 @@ const changeNewSession = (session) => {
                 v-if="
                   !typeShow &&
                   nowSession.thirdType === 1 &&
-                  moredrawerObj.userList.length > 19 &&
+                  moredrawerObj?.userList.length > 19 &&
                   !searchGroupName
                 "
                 @click="typeShow = true"

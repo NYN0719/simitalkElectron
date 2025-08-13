@@ -3,6 +3,8 @@ import axios from "axios";
 import { updateState } from "./ele-store";
 import NetworkService from "./utils/networkService";
 import { notifyRenderer } from "./ipcMain/ipcMainEvents";
+import { fileSliceUploaderMap, fileSliceDownloaderMap } from './ipcMain/ipcMainFile'
+import ChatManager from './SQLite/chatManager' 
 function setState(newGlobal, attribute) {
   try {
     updateState("update-state", newGlobal, attribute);
@@ -14,8 +16,25 @@ function setState(newGlobal, attribute) {
 // 启动网络监听
 const startNetworkService = function (url) {
   const networkService = new NetworkService(url);
-  networkService.on('networkChanged', (isOnline) => {
+  networkService.on('networkChanged', async (isOnline) => {
       notifyRenderer('network-status-changed', isOnline);
+      // 网络状态改变，停止上传或者下载，删除任务
+      for (const [key, uploader] of fileSliceUploaderMap.entries()) {
+          uploader.cancelOrPause()
+          fileSliceUploaderMap.delete(key)
+          const currentMsg = await ChatManager.getChatDataByClientMsgID(key)
+          const parsedContent = JSON.parse(currentMsg.msgContent)||{}
+          parsedContent.fileState = 2
+          await ChatManager.updateChatData(key, { msgContent: JSON.stringify(parsedContent),msgState: 3 })
+      }
+      for (const [key, downloader] of fileSliceDownloaderMap.entries()) {
+          downloader.cancelOrPause()
+          fileSliceUploaderMap.delete(key)
+          const currentMsg = await ChatManager.getChatDataByClientMsgID(key)
+          const parsedContent = JSON.parse(currentMsg.msgContent)||{}
+          parsedContent.fileState = 2
+          await ChatManager.updateChatData(key, { msgContent: JSON.stringify(parsedContent),msgState: 3 })
+      }
   });
 }
 const requests = function (list,type="api") {

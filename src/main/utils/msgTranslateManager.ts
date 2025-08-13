@@ -1,10 +1,9 @@
 import { MESSAGE_TRANSLATE_STATUS } from '../constant';
 import { updateDataChat } from '../ipcMain/ipcMainChat';
-import { updateChatToTable } from '../SQLite/chatSQLiteManager';
-import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager';
 import { useAsyncData } from "../http/index";
 import { getState } from '../ele-store';
 import { aesEncrypt,aesDecrypt } from '../utils';
+import ChatManager from '../SQLite/chatManager';
 interface TranslateTask {
   clientMsgID: string;
   content: string;
@@ -135,11 +134,7 @@ class MessageTranslateManager {
     };
 
     try {
-      if (task.thirdType === 0) {
-        await updateChatToTable(task.thirdID, msgData);
-      } else if (task.thirdType === 1) {
-        await updateGroupChatToTable(task.thirdID, msgData);
-      }
+      await ChatManager.updateChatData(task.clientMsgID, msgData);
       // 通知渲染进程更新UI
       updateDataChat({
         thirdID: task.thirdID,

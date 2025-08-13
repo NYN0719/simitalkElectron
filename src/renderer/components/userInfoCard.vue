@@ -79,17 +79,6 @@ const updateFriendMarkName = async () => {
 
   // 如果是群聊中修改备注，需要更新群组用户信息
   if (chatStore.nowSession.thirdType === 1) {
-    // 更新群组用户表中的信息
-    ipcRenderer.send('setOrUpdateGroupUser', {
-      groupId: chatStore.nowSession.thirdID,
-      userId: userInfoCardObj.value.userInfo.userId,
-      userHeadUrl: userInfoCardObj.value.userInfo.userHeadUrl,
-      userMarkName: markName,
-      userNick: userInfoCardObj.value.userInfo.userNick,
-      userName: userInfoCardObj.value.userInfo.userName,
-      isDeputyGroupMaster: userInfoCardObj.value.userInfo.isDeputyGroupMaster,
-      isGroupMaster: userInfoCardObj.value.userInfo.isGroupMaster
-    });
     // 更新当前聊天列表中的用户信息
     const groupUserList = [{
       userId: userInfoCardObj.value.userInfo.userId,

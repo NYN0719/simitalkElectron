@@ -1,6 +1,6 @@
-const { BrowserWindow } = require('electron');
-const path = require('path');
-const { join } = require('path');
+const { BrowserWindow } = require("electron");
+const path = require("path");
+const { join } = require("path");
 import { is } from "@electron-toolkit/utils";
 
 class WindowManager {
@@ -16,17 +16,17 @@ class WindowManager {
    * @param {Object} query - URL查询参数
    * @returns {BrowserWindow} 返回创建的窗口实例
    */
-  createWindow(name, options = {}, routePath = '', query = {}) {
+  createWindow(name, options = {}, routePath = "", query = {}) {
     const queryString = Object.keys(query)
-    .map(key => `${key}=${encodeURIComponent(query[key])}`)
-    .join('&');
-  
-    let url =`${process.env['ELECTRON_RENDERER_URL']}/#/${routePath}?${queryString}`
+      .map((key) => `${key}=${encodeURIComponent(query[key])}`)
+      .join("&");
+
+    let url = `${process.env["ELECTRON_RENDERER_URL"]}/#/${routePath}?${queryString}`;
     // 构建完整URL
-    if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
-      url = `${process.env['ELECTRON_RENDERER_URL']}/#/${routePath}?${queryString}`
+    if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
+      url = `${process.env["ELECTRON_RENDERER_URL"]}/#/${routePath}?${queryString}`;
     } else {
-      url = `file://${path.join(__dirname, '../renderer/index.html')}#/${routePath}?${queryString}`;
+      url = `file://${path.join(__dirname, "../renderer/index.html")}#/${routePath}?${queryString}`;
     }
     // 如果窗口已存在，激活并返回
     if (this.windows.has(name)) {
@@ -35,18 +35,18 @@ class WindowManager {
         // 重置窗口大小
         existingWindow.setSize(options.width, options.height);
         // 设置新的url
-        existingWindow.webContents.send('update-window-url', queryString);
-        
+        existingWindow.webContents.send("update-window-url", queryString);
+
         // 处理最小化状态
         if (existingWindow.isMinimized()) {
-           existingWindow.restore();
+          existingWindow.restore();
         }
-        
+
         // 处理隐藏状态
         if (!existingWindow.isVisible()) {
           existingWindow.show();
         }
-        
+
         existingWindow.center();
         existingWindow.focus();
 
@@ -69,29 +69,86 @@ class WindowManager {
         nodeIntegrationInWorker: true,
       },
       show: false,
-      backgroundColor: '#ffffff',
+      backgroundColor: "#ffffff",
     };
 
-    // 合并配置
+    // 合并配置，确保 webPreferences 也进行深度合并
     const windowOptions = {
       ...defaultOptions,
       ...options,
+      webPreferences: {
+        ...defaultOptions.webPreferences,
+        ...(options.webPreferences || {}),
+      },
     };
 
     // 创建窗口
     const window = new BrowserWindow(windowOptions);
+
+    // 禁用默认的缩放快捷键，让我们的快捷键系统处理
+    // 但是跳过设置窗口，因为设置窗口有自己的缩放处理逻辑
+    if (name !== "setup-window") {
+      window.webContents.on("before-input-event", (event, input) => {
+        // 只拦截缩放相关的快捷键，确保其他快捷键（如 Ctrl+Enter）能正常传递
+        if (
+          (input.control || input.meta) &&
+          (input.key === "=" ||
+            input.key === "+" ||
+            input.key === "-" ||
+            input.key === "0") &&
+          input.type === "keyDown" // 只处理按下事件
+        ) {
+          console.log(
+            "窗口级别拦截到缩放快捷键:",
+            input.key,
+            "control:",
+            input.control,
+            "meta:",
+            input.meta
+          );
+
+          // 初始化缩放级别变量（如果不存在）
+          if (typeof window.zoomLevel === 'undefined') {
+            window.zoomLevel = 0;
+            window.minZoomLevel = 0;
+          }
+
+          // 处理缩放快捷键
+          if (input.key === "=") {
+            window.zoomLevel += 0.5;
+            window.webContents.setZoomLevel(window.zoomLevel);
+            event.preventDefault();
+            return;
+          } else if (input.key === "-") {
+            if (window.zoomLevel > window.minZoomLevel) {
+              window.zoomLevel -= 0.5;
+              window.webContents.setZoomLevel(window.zoomLevel);
+            }
+            event.preventDefault();
+            return;
+          } else if (input.key === "0") {
+            window.zoomLevel = 0;
+            window.webContents.setZoomLevel(window.zoomLevel);
+            event.preventDefault();
+            return;
+          }
+        }
+        // 其他所有快捷键（包括 Ctrl+Enter）都会正常传递到渲染进程
+      });
+    }
+
     // 构建查询字符串
- 
+
     // 加载页面
     window.loadURL(url);
 
     // 窗口准备好时显示
-    window.once('ready-to-show', () => {
+    window.once("ready-to-show", () => {
       window.show();
     });
 
     // 窗口关闭时从Map中移除
-    window.on('closed', () => {
+    window.on("closed", () => {
       this.windows.delete(name);
       this.closeWindow(name);
     });
@@ -138,7 +195,6 @@ class WindowManager {
     }
     this.windows.clear();
   }
-
 }
 
 // 创建单例

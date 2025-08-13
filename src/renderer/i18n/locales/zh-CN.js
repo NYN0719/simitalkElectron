@@ -899,7 +899,7 @@ export default {
           pasteDesc: '粘贴剪贴板内容',
           cut: '剪切',
           cutDesc: '剪切选中的内容',
-          showHideWindow: '显示/隐藏窗口',
+          showHideWindow: '隐藏窗口',
           showHideWindowDesc: '切换窗口显示状态',
           zoomWindow: '放大窗口内容',
           zoomWindowDesc: '放大窗口显示内容',

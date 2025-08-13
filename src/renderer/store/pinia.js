@@ -5,6 +5,7 @@ import {
   getChat,
   getGroupChat,
   getHistoryChat,
+  getUnReadInfo
 } from "@/common/utils/ipcRender/ipcRenderChat";
 import eventBus from "@/common/utils/eventBus";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
@@ -19,7 +20,6 @@ const { ipcRenderer } = window.electron;
 export const useChatStore = defineStore("SimiTalk", () => {
   const translateMsgMap = ref({});
   const userInfo = ref({});
-  const sessionStateSet = ref(new Set());
   const sessionCallIds = ref(new Set());
   const sessionList = ref([]);
   const chatList = ref([]);
@@ -61,6 +61,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const checkSessionStatusId = ref(null); // 需要检查会话状态的id
   const hasRevokePermission = ref(false) //当前会话的角色 0普通,1管理员,2群主
   const isGetChatListFinish = ref(true) // 获取聊天列表是否完成
+  const unreadInfo = ref({
+    unreadNewMsg: "", // 最新未读消息ID
+    unreadNewMsgCount: 0, // 未读消息数量
+  }); // 未读消息信息
 
   // 合并消息查看
   const hebingMsgData = ref({
@@ -86,12 +90,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
     return total;
   });
 
-  // Actions
-  function setSessionState() {
-    sessionList.value.forEach((item) => {
-      sessionStateSet.value.add(item.thirdID);
-    });
-  }
 
   async function setSessionList(list) {
     const sessionListMap = (await getUserState("sessionListMap")) || {};
@@ -123,25 +121,18 @@ export const useChatStore = defineStore("SimiTalk", () => {
   }
 
   async function getChaList(data) {
-    // console.log('getChaList111111',Date.now())
+    console.log("getChaList", data);
     isGetChatListFinish.value = false
     const { thirdID, thirdType } = nowSession.value;
     if (data.thirdID === thirdID) {
-      let netChange = false;
-      if (sessionStateSet.value.has(thirdID)) {
-        netChange = true;
-        sessionStateSet.value.delete(thirdID);
-      }
       const msgTime = data.msgTime ? data.msgTime : new Date().getTime();
-
       const params = {
         thirdID,
-        netChange,
         msgTime,
         pageSize: 20,
         locateMsgId: data.locateMsgId,
         beforeOrAfter: data.beforeOrAfter,
-        latest:data.latest,
+        latest: data.latest,
       };
 
       if (data.watchOnline) {
@@ -151,27 +142,23 @@ export const useChatStore = defineStore("SimiTalk", () => {
         chatList.value = [];
       }
 
-      // if (data.isFirst || data.beforeOrAfter === "before") {
-      //   try {
-      //     getHistoryChat({ msgTime, thirdID, thirdType });
-      //   } catch (error) {
-      //     console.log("getChaList", error);
-      //   }
-      // }
-
       let list = [];
       if (thirdType === 0) {
         list = await getChat(params);
       } else if (thirdType === 1) {
-        // console.log('getGroupChat',Date.now())
         list = await getGroupChat(params);
       }
+      if(data.isFirst ){
+        getUnReadInfo({...params,thirdType}).then((unreadInfo) => {
+          updateUnreadInfo(unreadInfo);
+        });
+      }
+      
 
       if (list && list.length) {
         if (data.isFirst) {
           if (data.thirdID === nowSession.value.thirdID) {
             chatList.value = list;
-            // console.log('赋值',Date.now())
           }
         } else {
           if (data.thirdID === nowSession.value.thirdID) {
@@ -202,7 +189,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
     const { thirdID, thirdType } = nowSession.value;
     const params = {
       thirdID,
-      netChange: false,
       latest:true,
       pageSize: chatList.value.length + 1 > 30 ? 20 : chatList.value.length + 1,
       beforeOrAfter: "before",
@@ -377,6 +363,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
 
   async function setNowSession(item) {
     // await getHistoryChat({ msgTime:Date.now(), thirdID: item.thirdID, thirdType: item.msgType });
+    // updateUnreadInfo({
+    //   unreadNewMsg: "",
+    //   unreadNewMsgCount: 0,
+    // });
     nowSession.value = item;
   }
 
@@ -738,11 +728,13 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const setHasRevokePermission = (value)=>{
     hasRevokePermission.value = !!value;
   }
+  const updateUnreadInfo = (data) => {
+    unreadInfo.value = { ...unreadInfo.value, ...data };
+  };
 
   return {
     // State
     userInfo,
-    sessionStateSet,
     sessionCallIds,
     sessionList,
     chatList,
@@ -780,7 +772,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
     // Actions
     setHasRevokePermission,
     setCheckSessionStatusId,
-    setSessionState,
     setSessionList,
     getChaList,
     clearChatList,
@@ -825,5 +816,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     clearTableMsgTranslateStatus,
     setAvatarImgV,
     getAvatarImgV,
+    unreadInfo,
+    updateUnreadInfo,
   };
 });

@@ -332,24 +332,10 @@ function createWindow() {
   let zoomLevel = 0;
   const minZoomLevel = 0;
 
-  // 注册本地窗口快捷键
-  mainWindow.webContents.on("before-input-event", (event, input) => {
-    // 只在按下 Command 键时处理
-    if (input.control || input.meta) {
-      if (input.key === "=") {
-        zoomLevel += 0.5;
-        mainWindow.webContents.setZoomLevel(zoomLevel);
-      } else if (input.key === "-") {
-        if (zoomLevel > minZoomLevel) {
-          zoomLevel -= 0.5;
-          mainWindow.webContents.setZoomLevel(zoomLevel);
-        }
-      } else if (input.key === "0") {
-        zoomLevel = 0;
-        mainWindow.webContents.setZoomLevel(zoomLevel);
-      }
-    }
-  });
+  // 缩放处理已经在 windowManager 中统一处理，这里不需要重复处理
+  // 主窗口的缩放级别变量供 windowManager 使用
+  mainWindow.zoomLevel = 0;
+  mainWindow.minZoomLevel = 0;
 
   // 保存窗口状态
   function saveWindowState() {
@@ -514,6 +500,10 @@ if (!gotTheLock) {
     console.log("开始执行API和Socket检查");
     checkApi();
     checkSocket();
+    // 删除旧文件的配置
+    store.delete(`groupList`);
+    store.delete(`fiendList`);
+    store.delete(`sessionListMap`);
     // 监听计算机的睡眠事件
     powerMonitor.on("suspend", () => {
       console.log("The system is going to sleep");

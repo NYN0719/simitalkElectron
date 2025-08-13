@@ -15,18 +15,47 @@ const setupWindowOptions = {
   titleBarOverlay: {
     color: "transparent",
   },
-  resizable:false,
+  resizable: true, // 允许调整大小，但有最小尺寸限制
+  webPreferences: {
+    // 确保快捷键功能正常工作，但保持安全性
+    nodeIntegration: true,
+    contextIsolation: true,
+    enableRemoteModule: false,
+    // preload 会由 windowManager 自动设置
+  },
 };
 
 // 监听打开设置窗口请求
 ipcMain.on("open-setup-window", (event) => {
   // 使用窗口管理器创建设置窗口
-  windowManager.createWindow(
+  const setupWindow = windowManager.createWindow(
     "setup-window", // 窗口唯一标识名
     setupWindowOptions,
     "setup", // 路由路径
     {} // URL查询参数
   );
+
+
+
+  // 为设置窗口禁用所有缩放快捷键
+  if (setupWindow && !setupWindow.isDestroyed()) {
+    setupWindow.webContents.on("before-input-event", (event, input) => {
+      // 拦截所有缩放相关的快捷键，让其他快捷键正常传递
+      if (
+        (input.control || input.meta) &&
+        (input.key === "=" || input.key === "+" || input.key === "-" || input.key === "0") &&
+        input.type === "keyDown"
+      ) {
+        console.log("设置窗口拦截缩放快捷键:", input.key);
+        // 完全阻止缩放快捷键
+        event.preventDefault();
+        return;
+      }
+      // 其他所有快捷键（包括 Ctrl+Enter）都会正常传递到渲染进程
+    });
+  }
+
+  // SetupWindow 使用全局快捷键系统，不需要单独的快捷键处理
 });
 
 // 监听窗口操作请求

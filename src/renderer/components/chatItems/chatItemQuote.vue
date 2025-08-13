@@ -300,26 +300,14 @@
             trigger="hover"
             popper-class="quote-tooltip"
           >
-            <!-- <template #content>
-              <div class="qutaQuatText quote-content-popover-box">
-              <pre
-                v-if="!chatItem.revoked"
-                style="white-space: normal"
-                class="quoteUserName"
-              >
-               {{ parsedData.quoteData.text }}
-                </pre
-              >
-              <p v-else>{{ chatItem.qutamsg }}</p>
-              </div>
-            </template> -->
+          
             <template #content>
               <div class="quote-content-popover-box">
                 <pre
                   style="white-space: pre-wrap"
                   class="quoteUserName"
                   v-if="!chatItem.revoked"
-                  >{{ `${parsedData.quoteData.text}` }}</pre
+                  >{{ `${filterQuoteText(parsedData.quoteData.text)}` }}</pre
                 >
                 <p v-else>{{ chatItem.qutamsg }}</p>
               </div>
@@ -330,7 +318,7 @@
                 style="white-space: normal"
                 class="quoteUserName"
               >
-                {{nowSession.thirdType == 0 ? parsedData.quoteData?.user.name || chatItem.nickName : chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}}: {{ parsedData.quoteData.text }}
+                {{nowSession.thirdType == 0 ? parsedData.quoteData?.user.name || chatItem.nickName : chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}}: {{ filterQuoteText(parsedData.quoteData.text) }}
               </pre>
               <p v-else>{{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}</p>
             </div>
@@ -903,6 +891,10 @@ const handleClickPreviewImage = async(localUrl)=>{
       });
     }
 };
+// 过滤 '*\n'
+const filterQuoteText = (text)=>{
+  return text.replace(/\*\\n/g, '');
+}
 onMounted(() => {
   // 监听预览图片的右键事件
   const previewContainer = document.querySelector(".el-image-viewer__wrapper");

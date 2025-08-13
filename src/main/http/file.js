@@ -93,15 +93,13 @@ export async function getFileDownHeaders(headers, url) {
             method: 'HEAD',
             url,
             headers,
-            timeout: 5000,
+            timeout: 30000,
         })
         if (response.status === 200) {
             return response.headers;
         } else {
             throw new Error(`downLoadChunkOracle Unexpected status code: ${response.status}`);
         }
-
-
     } catch (error) {
         throw error;
     }

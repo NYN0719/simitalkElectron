@@ -1,76 +1,25 @@
-import { insertChatToTable } from '../SQLite/chatSQLiteManager'
-import { insertGroupChatToTable } from '../SQLite/groupChatSQLiteManager'
-import { handleReadCallback } from '../socket/readCallback'
-import { getState } from '../ele-store'
-import { pushDataChat } from '../ipcMain/ipcMainChat'
 
+import { handleReadCallback } from '../socket/readCallback'
+import { pushDataChat } from '../ipcMain/ipcMainChat'
+import ChatManager from '../SQLite/chatManager'
+import { genMsgData } from './msgDataFactory'
 
 async function handCardMessage(msgItem, isHistory) {
-	const global = await getState()
-	const senderID = Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
-	if (msgItem.chartType === 0) {
-		const visitingCard = JSON.parse(msgItem.messageBody.visitingCard)
-		//chartType=0 私聊
-		const msgData = {
-			clientMsgID: msgItem.messageBody.clientMessageId,
-			serverMsgID: msgItem.messageBody.messageId,
-			senderID: msgItem.isSelf?global.userInfo.id:senderID,
-			msgBelong: msgItem.isSelf || global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
-			msgType: msgItem.messageType,
-			msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
-			msgTime: msgItem.msgTime,
-			msgContent: JSON.stringify({
-				cardNick: visitingCard.userNick,
-				cardName: visitingCard.userName,
-				cardAvatarURL: visitingCard.userHeadUrl,
-				cardID: visitingCard.userId,
-				cardAccount: '',
-
-			})
-		}
-		//插入好友消息
-		try {
-			await insertChatToTable(msgItem.clientTableId, msgData)
-			if (!isHistory) {
-				pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData,fromServer:true })
-			}
-		} catch (error) {
-			console.error(`handCardMessage  insertChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
-		}
-		callback()
-	} else if (msgItem.chartType === 1) {
-		const visitingCard = JSON.parse(msgItem.messageBody.visitingCard)
-		//chartType=1 群聊
-		const msgData = {
-			clientMsgID: msgItem.messageBody.clientMessageId,
-			serverMsgID: msgItem.messageBody.messageId,
-			senderID: senderID,
-			msgBelong: global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
-			msgType: msgItem.messageType,
-			msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
-			msgTime: msgItem.msgTime,
-			msgContent: JSON.stringify({
-				cardNick: visitingCard.userNick,
-				cardName: visitingCard.userName,
-				cardAvatarURL: visitingCard.userHeadUrl,
-				cardID: visitingCard.userId,
-				cardAccount: '',
-			}),
-			callIdList: msgItem.messageBody.callIdList ? JSON.stringify(msgItem.messageBody.callIdList) : null,
-		}
-		try {
-			await insertGroupChatToTable(msgItem.groupId, msgData)
-			//入库成功 渲染页面
-			if (!isHistory) {
-				pushDataChat({ thirdID: msgItem.groupId, thirdType: msgItem.chartType, msgData,fromServer:true })
-
-			}
-		} catch (error) {
-			console.error(`handCardMessage insertGroupChatToTable error clientMsgID:${msgData.clientMsgID}`, error)
-		}
-		callback()
+	const visitingCard = JSON.parse(msgItem.messageBody.visitingCard)
+	let msgData = Object.assign(await genMsgData(msgItem),{
+		msgContent: JSON.stringify({
+			cardNick: visitingCard.userNick,
+			cardName: visitingCard.userName,
+			cardAvatarURL: visitingCard.userHeadUrl,
+			cardID: visitingCard.userId,
+			cardAccount: '',
+	  })
+	})
+	await ChatManager.insertChatData(msgData)
+	if (!isHistory) {
+		pushDataChat({ thirdID: msgData.sessionID, thirdType: msgItem.chartType, msgData})
 	}
-
+	callback()
 	function callback() {
 		const reData = {
 			objectType: 3,

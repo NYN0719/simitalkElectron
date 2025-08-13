@@ -1,7 +1,6 @@
 import { updateDataChat } from '../ipcMain/ipcMainChat'
-import { updateChatToTable } from '../SQLite/chatSQLiteManager';
-import { updateGroupChatToTable } from '../SQLite/groupChatSQLiteManager';
-import {MESSAGETYPE} from "../constant.js";
+import { MESSAGETYPE } from "../constant.js";
+import ChatManager from '../SQLite/chatManager';
 export default class MessageStatusManager {
     messages = new Map()
     // 默认超时时间35秒
@@ -54,14 +53,8 @@ export default class MessageStatusManager {
     }
     async changeMsgStatus(data){
         //消息状态  0原生  1  发送中  2 成功  3 失败
-        if(data.chartType == 0){
-            //好友
-            await updateChatToTable(data.friendUserId, { clientMsgID: data.messageBody.clientMessageId, serverMsgID: null, msgState: 3 })
-            updateDataChat({ thirdID: data.friendUserId, clientMsgID: data.messageBody.clientMessageId, msgState: 3 })
-        }else if(data.chartType == 1){
-            //群
-            await updateGroupChatToTable(data.groupId, { clientMsgID: data.messageBody.clientMessageId, serverMsgID: null, msgState: 3 })
-            updateDataChat({ thirdID: data.groupId, clientMsgID: data.messageBody.clientMessageId, msgState: 3 })
-        }
+        const thirdID = data.chartType === 0 ? data.friendUserId : data.groupId
+        await ChatManager.updateChatData(data.messageBody.clientMessageId, { serverMsgID: null, msgState: 3 })
+        updateDataChat({ thirdID, clientMsgID: data.messageBody.clientMessageId, msgState: 3 })
     }
 }

@@ -1,30 +1,31 @@
-import { getDatabaseConnection } from "../SQLite/SQLiteUtils";
+import { getDatabaseConnection,checkAndAddColumnsIfNeeded } from "./SQLiteUtils";
 /**
  * 自己好友表
  */
 class FriendManager {
     tableName = "friendTable";
-    fields = [
-        "userId",
-        "userSex",
-        "redWalletMin",
-        "notActive",
-        "isOpenDisturb",
-        "userName",
-        "artificialLanguage",
-        "userPk",
-        "userHeadUrl",
-        "userCode",
-        "artificialType",
-        "redWalletMax",
-        "userNick",
-        "markName",
-        "userSign",
-        "createTime",
-        "userAccount",
-        "friendNickLetter",
-        "userQrcodeUrl"
-    ]   
+     
+    fieldsMap = {
+        userId: "INTEGER",
+        userSex: "INTEGER",
+        redWalletMin: "INTEGER",
+        notActive: "INTEGER",
+        isOpenDisturb: "INTEGER",
+        userName: "TEXT",
+        artificialLanguage: "INTEGER",
+        userPk: "TEXT",
+        userHeadUrl: "TEXT",
+        userCode: "TEXT",
+        artificialType: "INTEGER",
+        redWalletMax: "INTEGER",
+        userNick: "TEXT",
+        markName: "TEXT",
+        userSign: "TEXT",
+        createTime: "TEXT",
+        userAccount: "TEXT",
+        friendNickLetter: "TEXT",
+        userQrcodeUrl: "TEXT"
+    }
     private static instance: FriendManager;
     static getInstance() {
         if (!FriendManager.instance) {
@@ -58,11 +59,12 @@ class FriendManager {
         )`;
         return new Promise<void>((resolve, reject) => {
             const db = getDatabaseConnection()
-            db.run(sql, (err) => {
+            db?.run(sql, (err) => {
                 if (err) {
                     reject(err);
                 } else {
                     resolve();
+                    checkAndAddColumnsIfNeeded(this.tableName,this.fieldsMap);
                 }
             });
         });
@@ -72,7 +74,7 @@ class FriendManager {
         return new Promise((resolve, reject) => {
             const sql = `SELECT * FROM ${this.tableName} WHERE userId = ?`;
             const db = getDatabaseConnection()
-            db.all(sql, [userId], (err, rows) => {
+            db?.all(sql, [userId], (err, rows) => {
                 if (err) {
                     console.error("getFriendByUserId error:", err);
                     reject(err);
@@ -91,7 +93,7 @@ class FriendManager {
         const sql = `DELETE FROM ${this.tableName}`;
         const db = getDatabaseConnection()
         return new Promise<void>((resolve, reject) => {
-            db.run(sql, (err) => {
+            db?.run(sql, (err) => {
                 if (err) {  
                     console.error("clearTableData error:", err);
                     reject(err);
@@ -104,11 +106,13 @@ class FriendManager {
     // 批量插入或更新好友
     async batchInsertOrUpdateFriends(users:any[]): Promise<void> {
         if (!users.length) return;
+        await this.clearTableData()
+        const fields = Object.keys(this.fieldsMap);
         const db = getDatabaseConnection()
         return new Promise<void>((resolve, reject) => {
-            db.serialize(() => {
-                db.run("BEGIN TRANSACTION");
-                const sql = `INSERT OR REPLACE INTO ${this.tableName} (${this.fields.join(",")}) VALUES (${this.fields.map(() => "?").join(",")})`
+            db?.serialize(() => {
+                db?.run("BEGIN TRANSACTION");
+                const sql = `INSERT OR REPLACE INTO ${this.tableName} (${fields.join(",")}) VALUES (${fields.map(() => "?").join(",")})`
                 try {
                     const stmt = db.prepare(sql);
                     for (const user of users) {
@@ -164,7 +168,7 @@ class FriendManager {
         return new Promise((resolve, reject) => {
             const sql = `SELECT * FROM ${this.tableName}`;
             const db = getDatabaseConnection()
-            db.all(sql, (err, rows) => {
+            db?.all(sql, (err, rows) => {
                 if (err) {
                     console.error("getAllFriends error:", err);
                     reject(err);
@@ -178,7 +182,7 @@ class FriendManager {
         const sql = `DROP TABLE IF EXISTS ${this.tableName}`;
         const db = getDatabaseConnection()
         return new Promise<void>((resolve, reject) => {
-            db.run(sql, (err) => {
+            db?.run(sql, (err) => {
                 if (err) {
                     console.error("deleteTable error:", err);
                     reject(err);

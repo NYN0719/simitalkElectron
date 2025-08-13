@@ -75,13 +75,6 @@ const sessionList = computed(() => {
   
   return ref(list).value;
 });
-watch(
-  () => sessionList.value.length,
-  async (newLength, oldLength) => {
-    await getFriendListAndGroupList();
-    // 在这里可以执行其他操作，比如更新 UI 或者发送请求
-  }
-);
 
 watch(()=>props.groupDetail?.groupType,()=>{
   if(!props.groupDetail?.groupType){

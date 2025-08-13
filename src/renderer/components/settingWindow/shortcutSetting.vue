@@ -119,11 +119,11 @@
                   padding: 4px 10px;
                   font-size: 12px;
                   z-index: 10;
-                  white-space: nowrap;
+                  white-space: wrap;
                   box-shadow: 0 2px 8px rgba(255, 77, 79, 0.08);
                 "
               >
-                {{ shortcut.conflictMsg || getI18nPath("shortcutConflict") }}
+                {{ getI18nPath("shortcutConflict") }}
               </div>
               <!-- 有快捷键时显示清除按钮，但只读快捷键不显示 -->
               <div
@@ -1157,6 +1157,7 @@ const checkInterval = ref(null);
 
 onMounted(async () => {
   try {
+    showSendMessageDropdown.value = false
     const systemInfo = await ipcRenderer.invoke("get-system-info");
     isMac.value = systemInfo.osName === "macOS";
 
@@ -1281,23 +1282,25 @@ onBeforeUnmount(() => {
         // 发送消息选择器样式
         .send-message-selector {
           position: relative;
+          width: fit-content;
+
           .selector-display {
-            width: auto; // 改为auto，更好的自适应
-            // min-width: 80px; // 设置最小宽度
-            height: 26px;
-            padding: 0 12px;
+            width: 100%;
+            min-width: 80px; // 确保有足够宽度显示英文文本
+            height: 28px; // 与其他输入框保持一致
+            padding: 0 30px 0 12px; // 右侧留出空间给下拉图标
             border: 1px solid #ddd;
             border-radius: 6px;
             background: #fff;
             cursor: pointer;
             display: flex;
             align-items: center;
-            justify-content: flex-start; // 改为左对齐，避免内容被挤压
-            gap: 8px; // 添加间距
+            justify-content: space-between;
             font-size: 12px;
-            color: #666;
+            color: #000;
             transition: all 0.2s;
-            white-space: nowrap; // 防止文字换行
+            white-space: nowrap;
+            box-sizing: border-box;
 
             &:hover {
               border-color: #409eff;
@@ -1308,13 +1311,25 @@ onBeforeUnmount(() => {
               box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.1);
             }
 
+            span {
+              flex: 1;
+              text-align: left;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            }
+
             .custom-dropdown-icon {
+              position: absolute;
+              right: 8px;
+              top: 50%;
+              transform: translateY(-50%);
               display: flex;
               align-items: center;
               justify-content: center;
               color: #666;
               transition: transform 0.2s;
-              flex-shrink: 0; // 防止图标被压缩
+
+
               img {
                 width: 16px;
                 height: 16px;
@@ -1324,11 +1339,11 @@ onBeforeUnmount(() => {
           }
 
           .dropdown-menu {
-            min-width: 80px;
+            min-width: 80px; // 增加最小宽度以适应英文文本
+            // width: 100%;
             position: absolute;
             top: 100%;
             left: 0;
-            right: 0;
             background: #fff;
             border: 1px solid #ddd;
             border-radius: 6px;
@@ -1336,15 +1351,15 @@ onBeforeUnmount(() => {
             z-index: 1000;
             margin-top: 4px;
             overflow: hidden;
-
             .dropdown-item {
-              padding: 8px 12px;
+              padding: 10px 12px;
               cursor: pointer;
               display: flex;
               align-items: center;
-              justify-content: space-between;
+              justify-content: center; // 居中显示
               transition: all 0.2s;
               font-size: 12px;
+              white-space: nowrap;
 
               &:hover {
                 background: #f5f5f5;
@@ -1356,15 +1371,10 @@ onBeforeUnmount(() => {
               }
 
               .option-text {
-                flex: 1;
                 color: #333;
-              }
-
-              .option-shortcut {
-                color: #999;
-                font-family:
-                  "SF Mono", "Monaco", "Inconsolata", "Roboto Mono", monospace;
-                font-size: 11px;
+                font-weight: 500;
+                text-align: center;
+                width: 100%;
               }
 
               &.selected .option-text {

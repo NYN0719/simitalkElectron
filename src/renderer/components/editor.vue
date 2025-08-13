@@ -12,7 +12,6 @@ import {
   sendMessage,
   updateSessionobj,
 } from "@/common/utils/ipcRendererEvents";
-import { getGroupUserByGroupId } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";
 import { uploadFile, uploadImge, shengWangGetToken } from "@/api";
@@ -80,9 +79,11 @@ watch(
 
 let isPinYin = false;
 const handleCompositionStart = () => {
+  console.log("Composition start - isPinYin set to true");
   isPinYin = true;
 };
 const handleCompositionEnd = (event) => {
+  console.log("Composition end - isPinYin set to false", event.data);
   isPinYin = false;
   if (nowSession.value?.thirdType == 0) return;
   if (event.data == "@") {
@@ -162,7 +163,7 @@ const syncSendTypeToShortcuts = async (newSendType) => {
         newKeys = ["Enter"];
         break;
       case 2: // Ctrl/Cmd + Enter发送
-        newKeys = [isMac ? "⌘" : "Ctrl", "Enter"];
+        newKeys = [isMac.value ? "⌘" : "Ctrl", "Enter"];
         break;
     }
 
@@ -482,8 +483,15 @@ onMounted(async () => {
   try {
     const systemInfo = await ipcRenderer.invoke("get-system-info");
     isMac.value = systemInfo.osName === "macOS";
+    console.log("系统信息:", { osName: systemInfo.osName, isMac: isMac.value });
   } catch (error) {
     console.error("获取系统信息失败:", error);
+    // 如果获取失败，使用 navigator 作为备选
+    isMac.value = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
+    console.log("使用备选方法检测系统:", {
+      platform: navigator.platform,
+      isMac: isMac.value,
+    });
   }
 
   loadSendTypeFromShortcuts();
@@ -805,6 +813,18 @@ function decodeHtml(html) {
 }
 // 处理回车键事件
 const handleKeyDown = (event) => {
+  // 调试信息：检查 Ctrl+Enter 是否正确传递
+  if (event.key === "Enter") {
+    console.log("Editor handleKeyDown:", {
+      key: event.key,
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+      shiftKey: event.shiftKey,
+      sendType: sendType.value,
+      isMac: isMac.value,
+    });
+  }
+
   // 支持 Shift+Enter、Command+Enter（Mac）、Ctrl+Enter（Win）换行
   if (
     event.key === "Enter" &&
@@ -833,17 +853,38 @@ const handleKeyDown = (event) => {
     selection.addRange(newRange);
   } else if (event.key === "Enter") {
     if (sendType.value == 0) return;
-    if (sendType.value == 1 && (isMac ? event.metaKey : event.ctrlKey)) return;
+    if (sendType.value == 1 && (isMac.value ? event.metaKey : event.ctrlKey))
+      return;
     if (sendType.value == 2) {
-      if (isMac && !event.metaKey) return;
-      if (!isMac && !event.ctrlKey) return;
+      if (isMac.value && !event.metaKey) return;
+      if (!isMac.value && !event.ctrlKey) return;
     }
 
     // eventBus.emit("scrollToBottom");
-    if (!isPinYin) {
+    console.log("准备发送消息:", {
+      isPinYin,
+      sendType: sendType.value,
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+    });
+
+    // 对于 Ctrl+Enter 或 Cmd+Enter 强制发送，即使在拼音输入状态
+    const isForceShortcut =
+      (isMac.value && event.metaKey) || (!isMac.value && event.ctrlKey);
+
+    if (!isPinYin || (sendType.value === 2 && isForceShortcut)) {
+      // 如果是强制快捷键，先重置拼音状态
+      if (isPinYin && isForceShortcut) {
+        console.log("强制发送消息，重置拼音状态");
+        isPinYin = false;
+      }
+
       // 阻止默认行为
       event.preventDefault();
+      console.log("发送消息");
       sendContent(nowSession.value);
+    } else {
+      console.log("拼音输入中，不发送消息");
     }
     return;
   }
@@ -944,7 +985,7 @@ const sendTypeDisplayText = computed(() => {
   return {
     enter: isMac.value ? "↵" : "Enter",
     ctrlEnter: isMac.value ? "⌘ + ↵" : "Ctrl + Enter",
-    button: getI18nPath('buttonSend'),
+    button: getI18nPath("buttonSend"),
   };
 });
 
@@ -1149,12 +1190,6 @@ const fetchUserInfo = async (session) => {
   groupUserList.value = [];
   try {
     userInfo.value = await getUserInfo(); // 获取用户信息
-    // const localData = await getGroupUserByGroupId(session.thirdID);
-    // && props.groupDetail.groupCurrenPersonNum == localData.length
-    // if (localData.length == props.groupDetail.groupCurrenPersonNum) {
-    //   userListloading.value = false;
-    //   return (groupUserList.value = localData);
-    // } else {
     useAsyncData("getGroupInfo", {
       userId: userInfo.value.id,
       groupId: session.thirdID,
@@ -1166,18 +1201,6 @@ const fetchUserInfo = async (session) => {
         if (nowSession.value.thirdID == session.thirdID) {
           groupUserList.value = data.content?.groupInfo.userList || [];
         }
-        // groupUserList.value.forEach((ele) => {
-        //   setOrUpdateGroupUser({
-        //     groupId: nowSession.thirdID,
-        //     userId: ele.userId,
-        //     userHeadUrl: ele.userHeadUrl,
-        //     userMarkName: ele.userMarkName,
-        //     userNick: ele.userNick,
-        //     // userName: ele.userName,
-        //     // isDeputyGroupMaster: ele.isDeputyGroupMaster ? 0 : 1,
-        //     // isGroupMaster: ele.isGroupMaster ? 0 : 1,
-        //   });
-        // });
       })
       .catch((error) => {
         userListloading.value = false;
