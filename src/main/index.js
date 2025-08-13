@@ -332,10 +332,43 @@ function createWindow() {
   let zoomLevel = 0;
   const minZoomLevel = 0;
 
-  // 缩放处理已经在 windowManager 中统一处理，这里不需要重复处理
-  // 主窗口的缩放级别变量供 windowManager 使用
+  // 为主窗口添加缩放处理（主窗口不通过 windowManager 创建，需要单独处理）
   mainWindow.zoomLevel = 0;
   mainWindow.minZoomLevel = 0;
+
+  mainWindow.webContents.on("before-input-event", (event, input) => {
+    // 只拦截缩放相关的快捷键，确保其他快捷键（如 Ctrl+Enter）能正常传递
+    if (
+      (input.control || input.meta) &&
+      (input.key === "=" ||
+        input.key === "+" ||
+        input.key === "-" ||
+        input.key === "0") &&
+      input.type === "keyDown"
+    ) {
+      console.log("主窗口拦截到缩放快捷键:", input.key);
+
+      // 处理缩放快捷键
+      if (input.key === "=" || input.key === "+") {
+        mainWindow.zoomLevel += 0.5;
+        mainWindow.webContents.setZoomLevel(mainWindow.zoomLevel);
+        event.preventDefault();
+        return;
+      } else if (input.key === "-") {
+        if (mainWindow.zoomLevel > mainWindow.minZoomLevel) {
+          mainWindow.zoomLevel -= 0.5;
+          mainWindow.webContents.setZoomLevel(mainWindow.zoomLevel);
+        }
+        event.preventDefault();
+        return;
+      } else if (input.key === "0") {
+        mainWindow.zoomLevel = 0;
+        mainWindow.webContents.setZoomLevel(mainWindow.zoomLevel);
+        event.preventDefault();
+        return;
+      }
+    }
+  });
 
   // 保存窗口状态
   function saveWindowState() {
