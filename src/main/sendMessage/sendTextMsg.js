@@ -71,7 +71,6 @@ async function sendTextMsg(data) {
       isTop: localSession[0].isTop,
       sessionContent: data.msgContent,
       sessionTime: timestamp,
-      unreadNum: 0,
       show: 0,
       disturbSetting: localSession[0].disturbSetting,
     };
@@ -138,7 +137,6 @@ async function sendTextMsg(data) {
       isTop: localSession[0].isTop,
       sessionContent: data.msgContent,
       sessionTime: timestamp,
-      unreadNum: 0,
       show: 0,
       disturbSetting: localSession[0].disturbSetting,
     };
@@ -155,7 +153,6 @@ async function updateChartSession(data) {
     thirdType: data.chartType,
     sessionContent: data.msgContent,
     sessionTime: timestamp,
-    unreadNum: 0,
     show: 0,
   };
   if (data.chartType === 0) {

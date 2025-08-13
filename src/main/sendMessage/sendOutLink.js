@@ -66,7 +66,6 @@ async function updateOutLinkSession(data) {
     thirdType: data.chartType,
     sessionContent: getI18nMainPath('sendMessage.sendOutLinkMsg.outLink'),
     sessionTime: timestamp,
-    unreadNum: 0,
     show: 0,
   };
   if (data.chartType === 0) {

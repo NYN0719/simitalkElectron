@@ -51,7 +51,6 @@ export async function insertVideoToChatOrGroup(data) {
             sessionName: friend.markName || friend.userNick,
             sessionContent: getI18nMainPath('sendMessage.sendVideoMsg.video'),
             sessionTime: msgTime,
-            unreadNum: 0,
             show: 0,
         };
        await updateSessionToTableAndNotifyRenderer(sessionItem);
@@ -72,7 +71,6 @@ export async function insertVideoToChatOrGroup(data) {
             sessionName: group.groupName,
             sessionContent: getI18nMainPath('sendMessage.sendVideoMsg.video'),
             sessionTime: msgTime,
-            unreadNum: 0,
             show: 0,
         };
         await updateSessionToTableAndNotifyRenderer(sessionItem);

@@ -78,7 +78,6 @@ async function sendQuoteMessage(data) {
         thirdType: data.chartType,
         sessionContent: getI18nMainPath('sendMessage.sendQuoteMessage.quoteMsg'),
         sessionTime: new Date().getTime(),
-        unreadNum: 0,
         show: 0,
     }
     // 单聊

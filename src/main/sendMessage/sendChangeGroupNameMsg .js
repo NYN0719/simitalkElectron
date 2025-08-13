@@ -54,7 +54,6 @@ export default async function sendChangeGroupNameMsg(data) {
     sessionName: data.messageBody.groupName,
     sessionContent: data.messageBody.message,
     sessionTime: timestamp,
-    unreadNum: 0,
     show: 0,
   }
  await updateSessionToTableAndNotifyRenderer(sessionItem)

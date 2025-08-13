@@ -69,7 +69,6 @@ async function sendHeBingMessage(msgItem, isHistory) {
     ...localSession[0],
     sessionContent: getSessionContent(msgData, localSession[0]),
     sessionTime: Date.now(),
-    unreadNum: 0,
     show: 0,
   }
   await updateSessionToTableAndNotifyRenderer(sessionItemData)

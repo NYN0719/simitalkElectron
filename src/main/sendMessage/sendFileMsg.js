@@ -76,7 +76,6 @@ async function insertFileChat(data) {
       sessionName: friend.markName || friend.userNick,
       sessionContent: getI18nMainPath('sendMessage.sendFileMsg.file'),
       sessionTime: timestamp,
-      unreadNum: 0,
       show: 0,
     };
    await updateSessionToTableAndNotifyRenderer(sessionItem);
@@ -97,7 +96,6 @@ async function insertFileChat(data) {
       sessionName: group.groupName,
       sessionContent: getI18nMainPath('sendMessage.sendFileMsg.file'),
       sessionTime: timestamp,
-      unreadNum: 0,
       show: 0,
     };
    await updateSessionToTableAndNotifyRenderer(sessionItem);

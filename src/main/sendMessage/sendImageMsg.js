@@ -99,7 +99,6 @@ async function insertImageChat(data) {
       sessionName: friend.markName || friend.userNick,
       sessionContent: getI18nMainPath('sendMessage.sendImageMsg.image'),
       sessionTime: timestamp,
-      unreadNum: 0,
       show: 0
     }
    await updateSessionToTableAndNotifyRenderer(sessionItem)
@@ -132,7 +131,6 @@ async function insertImageChat(data) {
       sessionName: group.groupName,
       sessionContent: getI18nMainPath('sendMessage.sendImageMsg.image'),
       sessionTime: timestamp,
-      unreadNum: 0,
       show: 0
     }
     await updateSessionToTableAndNotifyRenderer(sessionItem)
@@ -183,7 +181,6 @@ async function updateImageChat(data) {
       sessionName: friend.markName || friend.userNick,
       sessionContent: getI18nMainPath('sendMessage.sendImageMsg.image'),
       sessionTime: timestamp,
-      unreadNum: 0,
     }
    await updateSessionToTableAndNotifyRenderer(sessionItem)
   } else if (thirdType === 1) {
@@ -199,7 +196,6 @@ async function updateImageChat(data) {
       sessionName: group.groupName,
       sessionContent: getI18nMainPath('sendMessage.sendImageMsg.image'),
       sessionTime: timestamp,
-      unreadNum: 0,
       show: 0
     }
    await updateSessionToTableAndNotifyRenderer(sessionItem)
