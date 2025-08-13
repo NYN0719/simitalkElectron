@@ -246,13 +246,18 @@ class SessionManager {
                 content[i].isCallShow = false;
                 if (content[i].unreadNum != 0) {
                     const userInfo = store.get(`state.userInfo`);
-                    const callIdList = JSON.parse(data.callIdList);
-                    if (
-                        callIdList.some(
-                        (item) => typeof item === 'string' && item.includes("isCallAll") || item === userInfo.id
-                        )
-                    ) {
-                        content[i].isCallShow = true;
+                    try {
+                        const callIdList = JSON.parse(data.callIdList);
+                        // 确保 callIdList 是数组
+                        if (Array.isArray(callIdList) && 
+                            callIdList.some(
+                                (item) => typeof item === 'string' && item.includes("isCallAll") || item === userInfo.id
+                            )
+                        ) {
+                            content[i].isCallShow = true;
+                        }
+                    } catch (parseError) {
+                        console.error('解析 callIdList 失败:', parseError, 'data.callIdList:', data.callIdList);
                     }
                 }
                 }

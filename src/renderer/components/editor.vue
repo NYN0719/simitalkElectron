@@ -79,11 +79,9 @@ watch(
 
 let isPinYin = false;
 const handleCompositionStart = () => {
-  console.log("Composition start - isPinYin set to true");
   isPinYin = true;
 };
 const handleCompositionEnd = (event) => {
-  console.log("Composition end - isPinYin set to false", event.data);
   isPinYin = false;
   if (nowSession.value?.thirdType == 0) return;
   if (event.data == "@") {
@@ -483,7 +481,6 @@ onMounted(async () => {
   try {
     const systemInfo = await ipcRenderer.invoke("get-system-info");
     isMac.value = systemInfo.osName === "macOS";
-    console.log("系统信息:", { osName: systemInfo.osName, isMac: isMac.value });
   } catch (error) {
     console.error("获取系统信息失败:", error);
     // 如果获取失败，使用 navigator 作为备选
