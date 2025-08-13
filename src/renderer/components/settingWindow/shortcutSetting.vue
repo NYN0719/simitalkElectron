@@ -112,20 +112,6 @@
                   editingShortcut !== shortcut
                 "
                 class="shortcut-conflict-tip"
-                style="
-                  position: absolute;
-                  left: -60px;
-                  top: 36px;
-                  background: #fff2f0;
-                  color: #ff4d4f;
-                  border: 1px solid #ff4d4f;
-                  border-radius: 4px;
-                  padding: 4px 10px;
-                  font-size: 12px;
-                  z-index: 10;
-                  white-space: wrap;
-                  box-shadow: 0 2px 8px rgba(255, 77, 79, 0.08);
-                "
               >
                 {{ getI18nPath("shortcutConflict") }}
               </div>
@@ -635,8 +621,6 @@ const keyPressTimer = ref(null);
 
 // 处理按键释放完成后的逻辑
 const handleKeyUpComplete = (shortcut) => {
-
-
   // 立即进行校验，不使用延迟
   const currentKeys = shortcut.displayValue
     .split(" + ")
@@ -651,7 +635,6 @@ const handleKeyUpComplete = (shortcut) => {
     currentKeys.length >= 2 && currentKeys.length <= 3 && hasMainKey;
 
   if (isValidShortcut) {
-
     const keysForConflictCheck = currentKeys.map((k) => {
       switch (k) {
         case "⌘":
@@ -854,8 +837,6 @@ const handleKeyUp = (event, shortcut) => {
   const key = event.key;
   let displayKey = key;
 
-
-
   switch (key) {
     case "Control":
       const ctrlKey = isMac.value ? "Control" : "Ctrl";
@@ -884,8 +865,6 @@ const handleKeyUp = (event, shortcut) => {
       currentPressedKeys.value.delete(upperKey);
   }
 
-
-
   // 检查是否释放了主要按键（非修饰键）
   const isMainKey = !["Control", "Meta", "Alt", "Shift"].includes(key);
 
@@ -895,8 +874,6 @@ const handleKeyUp = (event, shortcut) => {
     (k) => !["⌘", "Control", "Ctrl", "⌥", "Alt", "Shift", "Win"].includes(k)
   );
 
-
-
   // 当释放主要按键时，或者所有按键都释放时，或者只剩下主要按键时，开始校验并退出编辑状态
   if (
     (isMainKey ||
@@ -904,7 +881,6 @@ const handleKeyUp = (event, shortcut) => {
       (currentPressedKeys.value.size <= 1 && hasOnlyMainKeys)) &&
     editingShortcut.value === shortcut
   ) {
-
     // 清除超时定时器
     if (keyPressTimer.value) {
       clearTimeout(keyPressTimer.value);
@@ -1501,22 +1477,21 @@ onBeforeUnmount(() => {
             }
           }
 
-          // .shortcut-conflict-tip {
-          //   position: absolute;
-          //   right: 0;
-          //   top: 36px;
-          //   background: #fff2f0;
-          //   color: #ff4d4f;
-          //   border: 1px solid #ff4d4f;
-          //   border-radius: 4px;
-          //   padding: 4px 10px;
-          //   font-size: 12px;
-          //   z-index: 99999;
-          //   white-space: nowrap;
-          //   box-shadow: 0 2px 8px rgba(255, 77, 79, 0.08);
-          //   width: fit-content;
-          //   word-break: break-all;
-          // }
+          .shortcut-conflict-tip {
+            position: absolute;
+            left: -60px;
+            top: 36px;
+            background: #fff2f0;
+            color: #ff4d4f;
+            border: 1px solid #ff4d4f;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 12px;
+            z-index: 10;
+            line-height: 1.5;
+            white-space: wrap;
+            box-shadow: 0 2px 8px rgba(255, 77, 79, 0.08);
+          }
 
           .clear-icon {
             position: absolute;
