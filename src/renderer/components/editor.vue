@@ -22,7 +22,6 @@ import { messageIdGenerator } from "@/common/utils/encrypt";
 import emojiList from "@/common/utils/emoji";
 import { useAsyncData } from "@/api";
 import { getUserInfo } from "@/store";
-import { initAgora } from "@/common/utils/basicEngagement";
 import useQuote from "@/hook/useQuote.js";
 import useFile from "@/hook/useFile";
 import eventBus from "@/common/utils/eventBus";
@@ -1048,27 +1047,7 @@ ipcRenderer.on("screenshots-result", (event, data) => {
   }
 });
 
-const voiceCall = async (type) => {
-  const userInfo = await getUserInfo();
-  const channel = `simi${userInfo.id}-${nowSession.value.thirdID}`;
-  //获取音视频通话token
-  const reData = {
-    uid: userInfo.id,
-    channelName: channel,
-    role: 1,
-  };
-  const shengWangGetTokenObj = await shengWangGetToken(reData);
-  if (shengWangGetTokenObj.code === "200") {
-    const data = {
-      token: shengWangGetTokenObj.token,
-      channel: channel,
-      uid: userInfo.id,
-    };
-    initAgora(data);
-  } else {
-    $message.error(getI18nPath("getTokenFailed"));
-  }
-};
+
 // 删除引用
 const delQute = async () => {
   quoteObj.value = {};

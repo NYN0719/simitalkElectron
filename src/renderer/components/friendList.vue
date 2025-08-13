@@ -5,7 +5,6 @@ import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
 import CommonAvatarImage from "./commonAvatarImage.vue"
 const chatStore = useChatStore();
-import { initAgora } from "@/common/utils/basicEngagement";
 import addFriend from "./addFriend.vue";
 import useNowSession from "@/hook/useNowSeesion";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
@@ -200,27 +199,7 @@ function copyOrderNumber(val) {
     createMessage(getI18nPath('copySuccess'))
   });
 }
-const voiceCall = async (type) => {
-  const userInfo = await getUserInfo();
-  const channel = `simi${userInfo.id}-${selectedfriend.value.userId}`;
-  //获取音视频通话token
-  const reData = {
-    uid: userInfo.id,
-    channelName: channel,
-    role: 1,
-  };
-  const shengWangGetTokenObj = await shengWangGetToken(reData);
-  if (shengWangGetTokenObj.code === "200") {
-    const data = {
-      token: shengWangGetTokenObj.token,
-      channel: channel,
-      uid: userInfo.id,
-    };
-    initAgora(data);
-  } else {
-    createMessage(getI18nPath('getTokenFailed'));
-  }
-};
+
 const filteredData = computed(() => {
   if (searchText.value === "") {
     return friendList.value;
