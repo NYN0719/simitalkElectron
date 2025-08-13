@@ -14,13 +14,14 @@ async function handleRevokeMessage(msgItem, isHistory) {
     const senderID =Number(msgItem.sendUserId || msgItem.friendUserId || msgItem.userId);
     const clientMessageId = msgItem.messageBody.withdrawMessageId;
 
-    const msgData = Object.assign(await genMsgData(msgItem),{
+    const originMsg = await genMsgData(msgItem);
+    const msgData = Object.assign(originMsg,{
       clientMsgID: clientMessageId,
       senderID: senderID,
       msgTime: msgItem.messageBody.withdrawTime,
       //文本消息内容
       msgContent: '',
-      isUnRead: 0,
+      isUnread: 0,
     })
     try {
       await ChatManager.insertChatData(msgData);
@@ -42,14 +43,15 @@ async function handleRevokeMessage(msgItem, isHistory) {
     const clientMessageId = msgItem.messageBody.withdrawMessageId || msgItem.messageBody.revokeMessageId;
 
     const oldData = await ChatManager.getChatDataByClientMsgID(clientMessageId);
-    const msgData = Object.assign(await genMsgData(msgItem),{
+    const originMsg = await genMsgData(msgItem);
+    const msgData = Object.assign(originMsg,{
       clientMsgID: clientMessageId,
       senderID: msgItem.isSelf?global.userInfo.id:senderID,
       msgBelong: msgItem.isSelf || global.userInfo.id === senderID ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
       msgTime: msgItem.messageBody.withdrawTime || msgItem.messageBody.msgTime || oldData?.msgTime,
       //文本消息内容
       msgContent: '',
-      isUnRead: 0,
+      isUnread: 0,
     })
     try {
       await ChatManager.insertChatData(msgData);
