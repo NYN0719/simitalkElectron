@@ -133,6 +133,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
         locateMsgId: data.locateMsgId,
         beforeOrAfter: data.beforeOrAfter,
         latest: data.latest,
+        isFirst: data.isFirst,
       };
 
       if (data.watchOnline) {

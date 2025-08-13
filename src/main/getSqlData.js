@@ -177,11 +177,11 @@ export async function modifyChatItem(item, nowSession,userInfo,) {
 //所有单聊的数据都在这里处理
 export const getChat = async (
   event,
-  { thirdID: friendID, msgTime, pageSize,locateMsgId,beforeOrAfter,latest }
+  { thirdID: friendID, msgTime, pageSize,locateMsgId,beforeOrAfter,isFirst,latest }
 ) => {
   try {
     // 获取好友的所有聊天记录
-    const args = { friendID, msgTime,locateMsgId,beforeOrAfter,latest,sessionID:friendID };
+    const args = { friendID, msgTime,locateMsgId,beforeOrAfter,latest,sessionID:friendID ,isFirst};
     if (pageSize) {
       args.pageSize = pageSize;
     }
@@ -303,11 +303,11 @@ async function modifyGroupItem(item, nowSession,userInfo) {
 
 export const getGroupChat = async (
   event,
-  { thirdID: groupID, pageSize, msgTime,locateMsgId,beforeOrAfter,forcePage,latest }
+  { thirdID: groupID, pageSize, msgTime,locateMsgId,beforeOrAfter,forcePage,latest,isFirst }
 ) => {
   // 获取信息
-  const args = { groupId: groupID, msgTime,locateMsgId,beforeOrAfter,latest,sessionID:groupID };
-  if (pageSize && (forcePage || latest)) {
+  const args = { groupId: groupID, msgTime,locateMsgId,beforeOrAfter,latest,sessionID:groupID ,isFirst};
+  if (pageSize && (forcePage || latest || isFirst)) {
     args.pageSize = pageSize;
   }
   // console.time('获取群聊数据')
@@ -383,7 +383,7 @@ async function getChatDataFromTable(data,chatType) {
   if(data.beforeOrAfter === "after"){
     return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.sessionID,chatType})
   }
-  if(data.latest){
+  if(data.latest||data.isFirst){
     return ChatManager.getChatTableLatest({sessionID:data.sessionID,pageSize:data.pageSize,chatType})
   }
   return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.sessionID,chatType})
