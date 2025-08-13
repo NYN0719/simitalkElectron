@@ -98,7 +98,10 @@ ipcMain.handle("getUnReadInfo", async (event, data) => {
 
 ipcMain.on("clearSessionMsgUnreadStatus", async (event, data) => {
   ChatManager.clearSessionMsgUnreadStatus(data.thirdID, data.thirdType);
-  SessionManager.updateSessionByThirdID(data.thirdID,{unreadNum:0});
+  if(data.clearSessionCount){
+    SessionManager.updateSessionByThirdID(data.thirdID,{unreadNum:0});
+  }
+  
 });
 
 ipcMain.handle("getSingleChatById", async (event, data) => {
