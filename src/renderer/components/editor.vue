@@ -34,6 +34,7 @@ import useI18nPath from "@/hook/useI18n";
 import { createMessage } from "@/common/plugins/globalMessage";
 import { getState, setState } from "@/store";
 import { Check, Warning, CircleClose } from "@element-plus/icons-vue";
+import { useAppShortcuts } from "@/composables/useAppShortcuts";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { saveImageByBase64, screenshots } = window.api;
 const { ipcRenderer } = window.electron;
@@ -41,6 +42,9 @@ const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
 const chatStore = useChatStore();
 const { sendQuoteMessage, quoteObj } = useQuote();
+
+// 快捷键管理器
+const { resetShortcutState, updateScreenshotShortcut } = useAppShortcuts();
 
 // 检测操作系统
 const isMac = ref(true);
@@ -521,6 +525,12 @@ onMounted(async () => {
 
       if (currentScreenshotStr !== lastScreenshotStr && currentConfig) {
         await loadScreenshotShortcut();
+        // 同时更新快捷键管理器中的截图快捷键缓存
+        try {
+          await updateScreenshotShortcut();
+        } catch (error) {
+          console.error("更新截图快捷键缓存失败:", error);
+        }
       }
     } catch (error) {
       console.error("检查shortcuts配置变化失败:", error);
@@ -661,9 +671,9 @@ const sendContent = async (nowSession) => {
     thirdType: nowSession.thirdType,
   });
   chatStore.updateUnreadInfo({
-    unreadNewMsg:"",
-    unreadNewMsgCount:0,
-  })
+    unreadNewMsg: "",
+    unreadNewMsgCount: 0,
+  });
 
   // 先处理文本消息
   if (savedTextContent) {
@@ -790,6 +800,13 @@ const sendContent = async (nowSession) => {
     }
   }
   chatStore.clearCallListArr();
+
+  // 重置快捷键状态，确保后续快捷键能正常工作
+  try {
+    resetShortcutState();
+  } catch (error) {
+    console.error("重置快捷键状态失败:", error);
+  }
 };
 
 const parseMessages = (messageContent) => {
@@ -1088,7 +1105,6 @@ ipcRenderer.on("screenshots-result", (event, data) => {
     updateDraft();
   }
 });
-
 
 // 删除引用
 const delQute = async () => {

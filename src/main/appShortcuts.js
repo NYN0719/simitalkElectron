@@ -71,7 +71,7 @@ class AppShortcutsManager {
   unregisterShortcut(shortcutId) {
     if (this.shortcuts.has(shortcutId)) {
       this.shortcuts.delete(shortcutId);
-    //   console.log(`Unregistered app shortcut: ${shortcutId}`);
+      //   console.log(`Unregistered app shortcut: ${shortcutId}`);
       return { success: true };
     }
     return { success: false, error: "Shortcut not found" };
@@ -79,7 +79,9 @@ class AppShortcutsManager {
 
   // 处理键盘事件
   handleKeyboardEvent(keyEvent, sender) {
-    if (!this.isEnabled) return false;
+    if (!this.isEnabled) {
+      return false;
+    }
 
     const { keys, type } = keyEvent;
 
@@ -89,14 +91,6 @@ class AppShortcutsManager {
     const normalizedKeys = this.normalizeKeys(keys);
     const keyString = normalizedKeys.join("+");
 
-    // 临时调试：打印缩放相关的键盘事件
-    if (keyString.includes('+') || keyString.includes('-') || keyString.includes('0')) {
-      console.log(`缩放键盘事件: ${keyString} (原始: ${keys.join('+')})`);
-      console.log('已注册的缩放快捷键:', Array.from(this.shortcuts.entries())
-        .filter(([id]) => ['zoomWindow', 'shrinkWindow', 'resetZoom'].includes(id))
-        .map(([id, shortcut]) => `${id}: ${shortcut.keys.join('+')}`));
-    }
-
     // 查找匹配的快捷键
     for (const [id, shortcut] of this.shortcuts) {
       if (!shortcut.enabled) continue;
@@ -104,11 +98,11 @@ class AppShortcutsManager {
       const shortcutKeyString = shortcut.keys.join("+");
 
       if (keyString === shortcutKeyString) {
-        console.log(`执行快捷键: ${id}`);
         this.executeShortcut(shortcut, sender);
         return true; // 阻止默认行为
       }
     }
+
     return false;
   }
 
@@ -160,11 +154,26 @@ class AppShortcutsManager {
           notifyRenderer("screenshots-result", data);
         } catch (error) {
           console.error("Error processing screenshot via shortcut:", error);
+        } finally {
+          // 确保清理截图实例
+          try {
+            screenshotInstance.removeAllListeners();
+          } catch (cleanupError) {
+            console.error(
+              "Error cleaning up screenshot instance:",
+              cleanupError
+            );
+          }
         }
       });
 
       screenshotInstance.once("cancel", () => {
-        console.log("Screenshot cancelled via shortcut");
+        // 确保清理截图实例
+        try {
+          screenshotInstance.removeAllListeners();
+        } catch (cleanupError) {
+          console.error("Error cleaning up screenshot instance:", cleanupError);
+        }
       });
 
       // 启动截图
@@ -196,10 +205,7 @@ class AppShortcutsManager {
         setTimeout(() => {
           window.setAlwaysOnTop(false);
         }, 100);
-
       }
-    } else {
-      console.log("No window found for sender");
     }
   }
 
@@ -225,9 +231,9 @@ class AppShortcutsManager {
 
   // 标准化按键
   normalizeKeys(keys) {
-    const { platform } = require('os');
-    const isMac = platform() === 'darwin';
-    
+    const { platform } = require("os");
+    const isMac = platform() === "darwin";
+
     return keys
       .map((key) => {
         switch (key.toLowerCase()) {
