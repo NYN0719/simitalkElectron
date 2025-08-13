@@ -26,6 +26,7 @@ import { useAsyncData } from "../http/index";
 import SensitiveWordsManager from '../sensitiveWordsManager'
 import { getI18nMainPath } from "../utils/i18n";
 import ChatManager from "../SQLite/chatManager.ts";
+import SessionManager from '../SQLite/sessionManager.ts'
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
 import { transformGroupList, transformUserList } from "../utils/friendAndGroup";
@@ -85,7 +86,7 @@ ipcMain.handle("getUnReadInfo", async (event, data) => {
   });
   const [earliestUnreadMsg, unreadCount, includeCallList] = results;
   if(unreadCount){
-    ChatManager.setSessionMsgUnreadStatus(data.thirdID, data.thirdType, 0);
+    ChatManager.clearSessionMsgUnreadStatus(data.thirdID, data.thirdType);
   }
   
   res.earliestUnreadMsg = earliestUnreadMsg?.clientMsgID || "";
@@ -94,6 +95,11 @@ ipcMain.handle("getUnReadInfo", async (event, data) => {
   return res;
 
 })
+
+ipcMain.on("clearSessionMsgUnreadStatus", async (event, data) => {
+  ChatManager.clearSessionMsgUnreadStatus(data.thirdID, data.thirdType);
+  SessionManager.updateSessionByThirdID(data.thirdID,{unreadNum:0});
+});
 
 ipcMain.handle("getSingleChatById", async (event, data) => {
   console.log("getSingleChatById", data);

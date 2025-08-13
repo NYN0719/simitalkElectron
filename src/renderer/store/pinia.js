@@ -133,6 +133,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
         locateMsgId: data.locateMsgId,
         beforeOrAfter: data.beforeOrAfter,
         latest: data.latest,
+        isFirst: data.isFirst,
       };
 
       if (data.watchOnline) {
@@ -605,7 +606,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     locateClientMsgId.value = locateMsgId;
     setTimeout(() => {
       document.querySelector(`[data-session-id="${thirdID}"]`).scrollIntoView({behavior:"smooth",block:"center"});
-    }, 100);
+    }, 200);
   }
 
   function setMultiSelect(val) {
@@ -731,6 +732,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
   const updateUnreadInfo = (data) => {
     unreadInfo.value = { ...unreadInfo.value, ...data };
   };
+  const clearUnreadInfo = () => {
+    unreadInfo.value = {};
+  };
 
   return {
     // State
@@ -818,5 +822,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
     getAvatarImgV,
     unreadInfo,
     updateUnreadInfo,
+    clearUnreadInfo,
   };
 });

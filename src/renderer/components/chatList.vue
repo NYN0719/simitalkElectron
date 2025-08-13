@@ -21,7 +21,7 @@
         <SensitiveWordsCheck :msg="itemData" />
       </template>
     </VirtList>
-    <div v-if="chatStore.unreadInfo.unreadCount > showElementCounts || chatStore.unreadInfo.unreadCount > 10" class="unread-reminder" @click="locateUnreadMsg">
+    <div v-if="chatStore.unreadInfo.unreadCount > 4" class="unread-reminder" @click="locateUnreadMsg">
       <img src="@/assets/doubleArrow.svg" />
       {{unreadInfo.unreadCount>99?'99+':unreadInfo.unreadCount}}条未读消息
     </div>
