@@ -164,7 +164,7 @@ ipcRenderer.on('pushDataChat', async (event, data) => {
         return;
     }
     if(!chatStore.chatListIsScrolledToBottom){
-        console.log("chatStore.unreadInfo.unreadNewMsgCount",chatStore.unreadInfo.unreadNewMsgCount)
+        // console.log("chatStore.unreadInfo.unreadNewMsgCount",chatStore.unreadInfo.unreadNewMsgCount)
         if(data.thirdID == chatStore.nowSession.thirdID){
             ipcRenderer.send('clearSessionMsgUnreadStatus', { thirdID: chatStore.nowSession.thirdID, thirdType: chatStore.nowSession.thirdType })
             chatStore.updateUnreadInfo({
