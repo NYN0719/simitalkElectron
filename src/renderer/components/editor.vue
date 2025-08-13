@@ -1136,7 +1136,7 @@ function startVoiceCall(){
             @click="screenshots"
             :title="isMac ? getI18nPath('screenShotMac') : getI18nPath('screenShotWin')"
           />
-          <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/emoji.svg" alt="" @click="startVoiceCall" />
+          <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/call.svg" alt="" @click="startVoiceCall" />
 
         </div>
         <!-- <div class="tool-right">

@@ -10,11 +10,7 @@ const previewWindowOptions = {
   titleBarStyle: 'hidden',
   titleBarOverlay:{
     color: 'transparent'
-  },
-  webPreferences: {
-    nodeIntegration: true,
-    contextIsolation: false,
-    },
+  }
 
 };
 

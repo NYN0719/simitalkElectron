@@ -22,15 +22,21 @@
             </div>
             <div class="controls">
                 <div>
-                    <div class="icon"></div>
+                    <div class="icon">
+                        <img src="@/assets/images/voice/mkf.png" alt="">
+                    </div>
                     <div class="text">麦克风已开</div>
                 </div>
                 <div>
-                    <div class="icon red"></div>
+                    <div class="icon">
+                        <img src="@/assets/images/voice/reject.png" alt="">
+                    </div>
                     <div class="text">取消</div>
                 </div>
                 <div>
-                    <div class="icon"></div>
+                    <div class="icon">
+                        <img src="@/assets/images/voice/ysq.png" alt="">
+                    </div>
                     <div class="text">扬声器</div>
                 </div>
             </div>
@@ -41,7 +47,7 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useRoute } from "vue-router";
-import {createAgoraRtcEngine} from "agora-electron-sdk";
+import AgoraRTC from "agora-rtc-sdk-ng"
 
 const route = useRoute();
 const thirdID = route.query.thirdID || 0;
@@ -51,67 +57,50 @@ const path = api.getAvatarPath(`user-${thirdID}`, '');
 userAvatar.value = `file://${path}`;
 
 
-let rtcEngine;
-let localVideoContainer;
-let remoteVideoContainer;
-// 填入你的 App ID
-const APPID = "<-- Insert App Id -->";
-// 填入你的临时 Token
-let token = "<-- Insert Token -->";
-// 填入生成 Token 时使用的频道名
-const channel = "<-- Insert Channel Name -->";
-// 用户 ID，并确保其在频道内的唯一性
-let uid = 123;
-
-const EventHandles = {
-    // 监听本地用户加入频道事件
-    onJoinChannelSuccess: ({ channelId, localUid }, elapsed) => {
-        console.log('成功加入频道：' + channelId);
-    },
-
-    // 监听远端用户加入频道事件
-    onUserJoined: ({ channelId, localUid }, remoteUid, elapsed) => {
-        console.log('远端用户 ' + remoteUid + ' 已加入');
-    },
-    
-        // 监听用户离开频道事件
-    onUserOffline: ( { channelId, localUid }, remoteUid, reason ) => {
-        console.log('远端用户 ' + remoteUid + ' 已离开频道');
-    },
+let options = {
+    // Pass your App ID here.
+    appId: "0cbc092eaeac4d77a28414f9c5e35f66",
+    // Set the channel name.
+    channel: "test",
+    // Pass your temp token here.
+    token: "007eJxTYDD8znii66LfskJFlkdH/m1fFpy88BtjmOqJadUnSo/1/pigwGCQnJRsYGmUmpiamGySYm6eaGRhYmiSZplsmmpsmmZm1h00J6MhkJFh77oaBkYoBPFZGEpSi0sYGAAAqiIo",
+    // Set the user ID.
+    uid: thirdID,
 };
 
-onMounted(() => {
-    const os = require("os");
-    const path = require("path");
+async function startCall(){
+    rtc.client = AgoraRTC.createClient({mode: "rtc", codec: "vp8"});
 
-    localVideoContainer = document.getElementById("join-channel-local-video");
-    remoteVideoContainer = document.getElementById("join-channel-remote-video");
-    const sdkLogPath = path.resolve(os.homedir(), "./test.log");
+    rtc.client.on("user-published", async (user, mediaType) => {
+        await rtc.client.subscribe(user, mediaType);
+        console.log("subscribe success");
 
-    // 创建 RtcEngine 实例
-    rtcEngine = createAgoraRtcEngine();
+        if (mediaType === "audio") {
+            // Get the RemoteAudioTrack object in the AgoraRTCRemoteUser object.
+            const remoteAudioTrack = user.audioTrack;
+            // Play the remote audio track.
+            remoteAudioTrack.play();
+        }
 
-    // 初始化 RtcEngine 实例
-    rtcEngine.initialize({
-        appId: APPID,
-        logConfig: { filePath: sdkLogPath }
+    })
+
+    rtc.client.on("user-unpublished", async (user) => {
+        // Unsubscribe from the tracks of the remote user.
+        await rtc.client.unsubscribe(user);
     });
 
-    // 注册事件回调
-    rtcEngine.registerEventHandler(EventHandles);
+    await rtc.client.join(options.appId, options.channel, options.token, options.uid);
+    rtc.localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack();
+    await rtc.client.publish([rtc.localAudioTrack]);
+    console.log("publish success!");
 
-    // 使用临时 Token 加入频道
-    rtcEngine.joinChannel(token, channel, uid, {
-        // 设置频道场景为直播场景
-        channelProfile: ChannelProfileType.ChannelProfileLiveBroadcasting,
-        // 设置用户角色为主播；如果要将用户角色设置为观众，保持默认值即可
-        clientRoleType: ClientRoleType.ClientRoleBroadcaster,
-        // 发布麦克风采集的音频
-        publishMicrophoneTrack: true,
-        // 自动订阅所有音频流
-        autoSubscribeAudio: true,
-    });
+    //rtc.localAudioTrack.close();
+    //await rtc.client.leave();
+}
 
+
+onMounted(async () => {
+    startCall();
 });
 
 </script>
@@ -122,6 +111,7 @@ onMounted(() => {
     height: 100vh;
     app-region: drag;
     position: relative;
+    font-family: "PingFang SC";
 }
 .bg{
     img{
@@ -151,9 +141,11 @@ onMounted(() => {
     gap:10px;
     display: flex;
     flex-flow: column;
+    align-items: center;
     img{
-        width: 100px;
-        height: 100px;
+        width: 80px;
+        height: 80px;
+        border-radius: 4px;
     }
 }
 .controls{
@@ -163,7 +155,8 @@ onMounted(() => {
     left: 50%;
     transform: translateX(-50%);
     color: #FFF;
-    font-size: 12px;
+    font-weight: 400;
+    font-size: 14px;
     text-align: center;
     app-region: no-drag;
     &>div{
@@ -171,13 +164,17 @@ onMounted(() => {
         display: flex;
         flex-flow: column;
         align-items: center;
-        gap: 5px;
+        gap: 15px;
     }
     .icon{
-        width: 40px;
-        height: 40px;
-        background: #FFF;
+        width: 55px;
+        height: 55px;
+        background: transparent;
         border-radius: 50%;
+        img{
+            width: 100%;
+            height: 100%;
+        }
         &.red{
             background: red;
         }

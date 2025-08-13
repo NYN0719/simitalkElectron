@@ -43,7 +43,7 @@
     "@element-plus/icons-vue": "^2.3.1",
     "@vue/shared": "^3.5.18",
     "@vueuse/core": "^11.3.0",
-    "agora-electron-sdk": "^4.5.2",
+    "agora-rtc-sdk-ng": "latest",
     "axios": "^1.6.8",
     "crypto-js": "^4.2.0",
     "dompurify": "^3.2.6",
@@ -139,9 +139,5 @@
   },
   "peerDependencies": {
     "element-plus": "2.10.4"
-  },
-  "agora_electron": {
-    "prebuilt": true
-  },
-  "packageManager": "yarn@4.9.2"
+  }
 }
