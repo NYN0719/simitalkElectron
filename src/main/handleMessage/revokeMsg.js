@@ -20,7 +20,7 @@ async function handleRevokeMessage(msgItem, isHistory) {
       msgTime: msgItem.messageBody.withdrawTime,
       //文本消息内容
       msgContent: '',
-      isUnRead: false,
+      isUnRead: 0,
     })
     try {
       await ChatManager.insertChatData(msgData);
@@ -49,7 +49,7 @@ async function handleRevokeMessage(msgItem, isHistory) {
       msgTime: msgItem.messageBody.withdrawTime || msgItem.messageBody.msgTime || oldData?.msgTime,
       //文本消息内容
       msgContent: '',
-      isUnRead: false,
+      isUnRead: 0,
     })
     try {
       await ChatManager.insertChatData(msgData);
