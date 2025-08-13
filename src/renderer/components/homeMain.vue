@@ -882,7 +882,7 @@ const getGroupInfoWithUserList = async () => {
       groupId: nowSession.value.thirdID,
       userId: userInfo.id,
     });
-    if (res.resultCode == 200) {
+    if (res && res.resultCode == 200) {
       groupInfoWithUserList.value = res.content.groupInfo;
       replaceGroupUsers({
         groupInfo: res.content.groupInfo,
