@@ -262,7 +262,7 @@ class ChatManager {
         item.messageTranslateContent,
         item.messageTranslateStatus,
         item.callIdList || "",
-        item?.isUnread || 0,
+        item.msgBelong ==0?0:(item?.isUnread || 0),
       ];
       const db = getDatabaseConnection();
       db?.run(sql, params, function (err) {
@@ -801,17 +801,16 @@ class ChatManager {
       });
     });
   }
-  async setSessionMsgUnreadStatus(
+  async clearSessionMsgUnreadStatus(
     sessionID: number,
-    chatType: number,
-    isUnread: number
+    chatType: number
   ): Promise<void> {
-    const sql = `UPDATE ${this.tableName} SET isUnread = ? WHERE sessionID = ? AND chatType = ?`;
+    const sql = `UPDATE ${this.tableName} SET isUnread = 0 WHERE sessionID = ? AND chatType = ? AND isUnread = 1`;
     const db = getDatabaseConnection();
     return new Promise<void>((resolve, reject) => {
-      db?.run(sql, [isUnread, sessionID, chatType], (err) => {
+      db?.run(sql, [sessionID, chatType], (err) => {
         if (err) {
-          console.error("setSessionMsgUnreadStatus error:", err);
+          console.error("clearSessionMsgUnreadStatus error:", err);
           reject(err);
         } else {
           resolve();

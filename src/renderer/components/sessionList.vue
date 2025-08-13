@@ -109,6 +109,9 @@ const selectSession = async (items) => {
   const now = Date.now();
   if (now - lastSelectedTime.value <= 300) return; // 防抖
   const lastSelectedThirdID = chatStore.lastSelectedThirdID;
+  //清空所有未读消息
+  ipcRenderer.send("clearSessionMsgUnreadStatus", { thirdID: chatStore.nowSession.thirdID, thirdType: chatStore.nowSession.thirdType });
+  chatStore.clearUnreadInfo();
   if(chatStore.nowSession.thirdID == items.thirdID){
     chatStore.setNowSession({})
     chatStore.setLastSelectedThirdID(null);

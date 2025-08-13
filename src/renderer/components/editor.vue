@@ -663,6 +663,10 @@ const sendContent = async (nowSession) => {
     thirdID: nowSession.thirdID,
     thirdType: nowSession.thirdType,
   });
+  chatStore.updateUnreadInfo({
+    unreadNewMsg:"",
+    unreadNewMsgCount:0,
+  })
 
   // 先处理文本消息
   if (savedTextContent) {
