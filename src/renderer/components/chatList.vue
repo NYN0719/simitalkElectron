@@ -23,11 +23,11 @@
     </VirtList>
     <div v-if="chatStore.unreadInfo.unreadCount > 4" class="unread-reminder" @click="locateUnreadMsg">
       <img src="@/assets/doubleArrow.svg" />
-      {{unreadInfo.unreadCount>99?'99+':unreadInfo.unreadCount}}条未读消息
+      {{unreadInfo.unreadCount>99?'99+':unreadInfo.unreadCount}} {{ getI18nPath("unreadMsg") }}
     </div>
     <div v-if="unreadInfo.unreadNewMsgCount > 0" class="newMsg-reminder" @click="locateNewMsg">
       <img src="@/assets/doubleArrow.svg" />
-      {{unreadInfo.unreadNewMsgCount>99?'99+':unreadInfo.unreadNewMsgCount}}条新消息
+      {{unreadInfo.unreadNewMsgCount>99?'99+':unreadInfo.unreadNewMsgCount}} {{ getI18nPath("newMsg") }}
     </div>
   </div>
 </template>
@@ -48,6 +48,8 @@ import LoadingComponent from "./LoadingComponent.vue";
 import SensitiveWordsCheck from "./sensitiveWordsCheck.vue";
 import eventBus from "../common/utils/eventBus.js";
 import { VirtList } from "vue-virt-list";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const scroller = ref(null);
 const chatStore = useChatStore();
 const chatListObj = computed(() => chatStore.chatList);
