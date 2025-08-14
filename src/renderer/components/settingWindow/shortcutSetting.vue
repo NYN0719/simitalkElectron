@@ -553,6 +553,14 @@ const toggleSendMessageDropdown = () => {
   showSendMessageDropdown.value = !showSendMessageDropdown.value;
 };
 
+// 处理点击外部关闭下拉菜单
+const handleClickOutside = (event) => {
+  const dropdownContainer = document.querySelector('.send-message-selector');
+  if (dropdownContainer && !dropdownContainer.contains(event.target)) {
+    showSendMessageDropdown.value = false;
+  }
+};
+
 // 获取发送消息显示文本
 const getSendMessageDisplayText = () => {
   const option = sendMessageOptions.value.find(
@@ -1174,6 +1182,9 @@ onMounted(async () => {
 
     // 每500ms检查一次配置变化
     checkInterval.value = setInterval(checkEditorConfigChange, 500);
+
+    // 添加全局点击事件监听器
+    document.addEventListener('click', handleClickOutside);
   } catch (error) {
     console.error("获取系统信息失败:", error);
     windowShortcuts.value = getDefaultShortcuts();
@@ -1187,6 +1198,9 @@ onBeforeUnmount(() => {
     clearInterval(checkInterval.value);
     checkInterval.value = null;
   }
+  
+  // 移除全局点击事件监听器
+  document.removeEventListener('click', handleClickOutside);
 });
 </script>
 
