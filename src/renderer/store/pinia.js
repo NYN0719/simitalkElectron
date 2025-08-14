@@ -121,7 +121,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   }
 
   async function getChaList(data) {
-    console.log("getChaList", data);
+    // console.log("getChaList", data);
     isGetChatListFinish.value = false
     const { thirdID, thirdType } = nowSession.value;
     if (data.thirdID === thirdID) {
@@ -730,11 +730,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
     hasRevokePermission.value = !!value;
   }
   const updateUnreadInfo = (data) => {
-    console.log("updateUnreadInfo", data);
+    // console.log("updateUnreadInfo", data);
     unreadInfo.value = { ...unreadInfo.value, ...data };
   };
   const clearUnreadInfo = () => {
-    console.log("clearUnreadInfo");
+    // console.log("clearUnreadInfo");
     unreadInfo.value = {};
   };
 
