@@ -100,7 +100,7 @@
                 "
                 :size="
                   Math.max(
-                    8,
+                    isMac ? 8 : 12,
                     (shortcut.displayValue || getClickToSetText()).length
                   )
                 "
