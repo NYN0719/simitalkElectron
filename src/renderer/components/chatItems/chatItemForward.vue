@@ -33,7 +33,7 @@
     </div>
     <!-- 兼容之前的老数据 -->
     <div v-else>
-      {{ getI18nPath('unsupportedMobile') }}
+      {{ getI18nPath('noSupportMsgTips') }}
     </div>
   </div>
 </template>
@@ -69,7 +69,7 @@ const handleForwardClick = (num) => {
 const chatStore = useChatStore();
 
 const messages = computed(() => {
-  if (props.chatItem.msgType == 30 && props.chatItem.msgContent) {
+  if (props.chatItem&&props.chatItem.msgType == 30 && props.chatItem.msgContent) {
     try {
       // 检查msgContent是否为字符串类型
       if (typeof props.chatItem.msgContent !== "string") {
