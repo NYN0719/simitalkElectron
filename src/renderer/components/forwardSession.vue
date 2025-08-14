@@ -833,11 +833,14 @@ onMounted(async () => {
   justify-content: space-between;
 
   .sessionMsgContent {
-    white-space: nowrap;
+    line-height: 1.5;
     /* 确保文本在一行内显示 */
     overflow: hidden;
     /* 隐藏超出div范围的文本 */
     text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     /* 超出的文本部分显示为点点点 */
   }
 }
