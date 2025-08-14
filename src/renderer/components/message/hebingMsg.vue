@@ -30,7 +30,7 @@
             <!-- 文本 -->
             <textHebingMsg :msg="msg" v-if="msg.messageType == 0" />
             <!-- 图片 -->
-            <imgHebingMsg :msg="msg" v-else-if="msg.messageType == 1" />
+            <imgHebingMsg :msg="msg" :chatItemData="chatItemData" v-else-if="msg.messageType == 1" />
             <!-- 视频 -->
             <videoHebingMsg
               :msg="msg"
