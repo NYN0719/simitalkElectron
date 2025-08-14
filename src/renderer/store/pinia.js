@@ -151,7 +151,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
       }
       if(data.isFirst ){
         getUnReadInfo({...params,thirdType}).then((unreadInfo) => {
-          updateUnreadInfo(unreadInfo);
+          if(unreadInfo.thirdID === nowSession.value.thirdID){
+            updateUnreadInfo(unreadInfo);
+          }
+
         });
       }
       
