@@ -16,6 +16,11 @@
             :placeholder="getI18nPath('search')"
             @input="updateSearch"
           >
+            <template #prefix>
+              <el-icon class="search-icon">
+                <Search />
+              </el-icon>
+            </template>
           </el-input>
           <div style="margin: 10px 0 ; color: #000;"> {{ getI18nPath('recentlyChat') }}</div>
           <div class="frientListArr">
@@ -61,7 +66,7 @@
         </div>
         <div class="selectFriient">
           <div class="selectTitle">{{ getI18nPath("sendUser") }}</div>
-          <div class="frientListArr" ref="selectedListRef">
+          <div class="frientListArr" ref="selectedListRef" style="border-bottom:solid 1px #eaeaea;">
             <div
               v-for="(data, i) in selectList"
               :key="i"
@@ -177,9 +182,9 @@
               </div>
             </div>
             <!-- 合并转发 -->
-            <div v-if="forwardMsgType == FORWARD_MSG_TYPE.MERGED">
+            <div v-if="forwardMsgType == FORWARD_MSG_TYPE.MERGED" class="forwardMessageClass">
               <div class="forward-msg-item">
-                <div class="contentClass">
+                <div class="contentClass" style="margin: 0;">
                   <ChatItemForward
                     v-if="mergedForwardMsg"
                     :chatItem="mergedForwardMsg"
@@ -223,6 +228,7 @@ import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 import { ElMessage } from "element-plus";
+import { Search, CircleClose } from "@element-plus/icons-vue";
 import { MessageManager } from "@/common/utils/message";
 import { FORWARD_MSG_TYPE, MESSAGE_TYPE } from "@/constants";
 import { messageIdGenerator } from "@/common/utils/encrypt";
@@ -666,6 +672,9 @@ onMounted(async () => {
 </script>
 
 <style scoped lang="less">
+.friendBox {
+  border-radius: 12px;
+}
 .markNameClass {
   color: #000;
 }
@@ -675,7 +684,7 @@ onMounted(async () => {
 
 .content {
   display: flex;
-  height: 480px;
+  height: 500px;
 }
 
 .contentFrientList {
@@ -685,11 +694,12 @@ onMounted(async () => {
   padding-right: 24px;
   display: flex;
   flex-direction: column;
+  padding: 30px 15px 30px 15px;
 }
 
 .contentFrientMsg {
   padding: 0 54px;
-  border-left: #d6d6d6 1px solid;
+  border-left: #ffffff 1px solid;
 }
 
 .dialog-footer {
@@ -790,11 +800,12 @@ onMounted(async () => {
   flex: 1;
   width: 0;
   overflow: hidden;
-  padding: 0 24px;
-  border-left: solid 1px #d6d6d6;
+  // border-left: solid 1px #d6d6d6;
   display: flex;
   flex-direction: column;
-  // background-color: #ffffff;
+  background-color: #ffffff;
+  padding: 30px 20px 20px 20px;
+  border-radius: 0px 12px 12px 0;
 
   .selectTitle {
     padding-bottom: 20px;
@@ -815,7 +826,7 @@ onMounted(async () => {
 }
 
 .sessionMsg {
-  border-top: 1px #d6d6d6 solid;
+  border-top: 1px #ffffff solid;
   padding: 20px 0;
   display: flex;
   align-items: center;
@@ -841,7 +852,7 @@ onMounted(async () => {
   margin-top: 10px;
   padding: 10px 0;
   min-height: 30px;
-  border-top: solid 1px #d6d6d6;
+  border-top: solid 1px #ffffff;
 }
 .image-content {
   text-align: center;
@@ -854,6 +865,7 @@ onMounted(async () => {
 
 .friendBox .el-dialog {
   background-color: #f7f7f7;
+  padding: 0 !important;
 }
 
 .contentFrientList .el-input {
@@ -889,16 +901,31 @@ onMounted(async () => {
   border-radius: 50% !important; /* 设置为圆形 */
   border: 1px solid #b0b0b0;
 }
+.forwardMessageClass{
+  border: #f2f2f2 solid 1px;
+}
 </style>
 <style>
 .friendBox .el-dialog {
   background-color: #f7f7f7;
+  padding: 0 !important;
 }
 
 .contentFrientList .el-input {
   background-color: #eaeaea;
 }
+.friendBox :deep(.el-dialog__header) {
+  padding: 0 !important;
+}
 
+/* 备用方案，增加更高的优先级 */
+.friendBox :deep(.el-dialog .el-dialog__header) {
+  padding: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
 .header-box .el-image {
   border-radius: 20px;
 }
@@ -907,14 +934,15 @@ onMounted(async () => {
   :deep(.el-dialog) {
     background: #c8c8c8 !important;
   }
+  
+  :deep(.el-dialog__header) {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
 }
 
 :deep(.el-input__wrapper) {
   border-radius: 15px !important;
-}
-
-:deep(.el-dialog__header) {
-  padding-bottom: 0 !important;
 }
 .el-popper.is-tooltip_customized1 {
   max-width: 20%;
@@ -929,5 +957,17 @@ onMounted(async () => {
 .el-popper.is-tooltip_customized1 .el-popper__arrow::before {
   border: 1px solid #e4e7ed;
   background: #ffffff;
+}
+
+/* 强制设置 dialog header 的 padding */
+.friendBox .el-dialog .el-dialog__header {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* 搜索图标样式 */
+.search-icon {
+  color: #909399;
+  font-size: 16px;
 }
 </style>
