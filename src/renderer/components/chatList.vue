@@ -278,7 +278,7 @@ watch(chatListObj, (newVal) => {
 
 function locateUnreadMsg() {
   if (unreadInfo.value.unreadCount > 0) {
-
+    const sessionID = chatStore.nowSession.thirdID;
     const chatList = chatStore.chatList;
     const loadedMsg = chatList.find((item) => item.clientMsgID === unreadInfo.value.earliestUnreadMsg);
     if(loadedMsg){
@@ -290,7 +290,9 @@ function locateUnreadMsg() {
     setTimeout(()=>{
       chatStore.updateUnreadInfo({
         earliestUnreadMsg: "",
-        unreadCount: 0
+        unreadCount: 0,
+        thirdID:sessionID,
+        checkThirdID: true
       });
     },1000)
   }

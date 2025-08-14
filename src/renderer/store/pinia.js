@@ -734,6 +734,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
   }
   const updateUnreadInfo = (data) => {
     // console.log("updateUnreadInfo", data);
+    if(data.checkThirdID && data.thirdID != unreadInfo.value.thirdID) return;
     unreadInfo.value = { ...unreadInfo.value, ...data };
   };
   const clearUnreadInfo = (thirdID) => {
