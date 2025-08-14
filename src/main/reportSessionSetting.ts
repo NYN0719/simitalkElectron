@@ -1,7 +1,7 @@
-import { getAllSessionData } from "./SQLite/sessionSQLiteManager";
+
 import {useAsyncData} from './http'
 import {store} from './ele-store';
-
+import SessionManager from './SQLite/sessionManager';
 /**
  * 更新用户配置，只在1.0.4版本更新后运行一次
  */
@@ -12,7 +12,7 @@ export default async function reportSessionSetting(){
         return;
     };
     store.set('userSessionSettingReported',true);
-    const sessions:SessionItemType[] = await getAllSessionData();
+    const sessions:SessionItemType[] = await SessionManager.getAllSessionsFromTable() as SessionItemType[];
     const data = {
         openDisturbUserIdList:[] as number[],
         openDisturbGroupIdList:[] as number[],

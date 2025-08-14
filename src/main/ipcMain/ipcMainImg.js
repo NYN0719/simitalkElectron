@@ -23,6 +23,6 @@ ipcMain.on("updateImageChat", (event, arg) => {
     updateImageChat(arg);
 })
 
-ipcMain.handle("downLoadBigImage", async (event, arg,session) => {
-   return await downloadBigImage(arg,session);
+ipcMain.handle("downLoadBigImage", async (event, arg) => {
+   return await downloadBigImage(arg);
 })

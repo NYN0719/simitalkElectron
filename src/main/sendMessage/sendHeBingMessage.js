@@ -3,9 +3,10 @@ import { getState } from "../ele-store";
 import { pushDataChat } from "../ipcMain/ipcMainChat";
 import SensitiveWordsManager from "../sensitiveWordsManager";
 import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
-import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getSessionContent } from "../utils";
 import ChatManager from "../SQLite/chatManager";
+import SessionManager from '../SQLite/sessionManager.ts'
+
 async function sendHeBingMessage(msgItem, isHistory) {
   if (isHistory) {
     msgItem.messageBody.messageContent = JSON.stringify(
@@ -63,12 +64,11 @@ async function sendHeBingMessage(msgItem, isHistory) {
       console.error("sendHeBingMessage insertGroupChatToTable error", error);
     }
   }
-  const localSession = await getSessionByThirIdFromTable(msgData.friendUserId || msgData.groupId) || [];
+  const localSession = await SessionManager.getSessionByThirdID(msgData.friendUserId || msgData.groupId) || [];
   let sessionItemData = {
     ...localSession[0],
     sessionContent: getSessionContent(msgData, localSession[0]),
     sessionTime: Date.now(),
-    unreadNum: 0,
     show: 0,
   }
   await updateSessionToTableAndNotifyRenderer(sessionItemData)

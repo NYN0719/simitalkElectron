@@ -1,5 +1,21 @@
 import {getDatabaseConnection} from "./SQLiteUtils";
-
+import ChatManager from "./chatManager";
+import { getSessionContent } from "../utils";
+import { store } from "../ele-store";
+/**
+ * [createSessionTable 创建会话表]
+ *
+ * {[ID]}                 [主键]
+ * {[thirdID]}            [会话人ID]
+ * {[thirdType]}          [好友类型  0单聊   1群聊  CSR(客服) 放第一3  marketing channel(客服) 放第二 4]
+ * {[sessionPic]}         [会话人头像地址]
+ * {[sessionName]}        [会话人昵称]
+ * {[isTop]}              [是否置顶  0 不置顶  1 置顶]
+ * {[sessionContent]}     [会话内容]
+ * {[sessionTime]}        [会话时间戳]
+ * {[unreadNum]}          [未读消息条数]
+ * {[show]}               []
+ */
 class SessionManager {
     tableName = "sessionList";
     private static instance: SessionManager;
@@ -14,22 +30,22 @@ class SessionManager {
     async createTable() {
         const sql = `CREATE TABLE IF NOT EXISTS ${this.tableName}
         (
-            ID INTEGER PRIMARY KEY, 
-            thirdID INTEGER, 
-            thirdType INTEGER, 
-            sessionPic TEXT, 
-            sessionName TEXT, 
-            isTop INTEGER, 
-            sessionContent TEXT, 
-            sessionTime INTEGER, 
-            unreadNum INTEGER, 
-            show INTEGER, 
-            disturbSetting TEXT, 
-            UNIQUE ( thirdID)
+            ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            thirdID INTEGER,
+            thirdType INTEGER,
+            sessionPic VARCHAR,
+            sessionName VARCHAR,
+            isTop INTEGER,
+            sessionContent VARCHAR,
+            sessionTime INTEGER,
+            unreadNum INTEGER,
+            show INTEGER,
+            disturbSetting VARCHAR,
+            CONSTRAINT isunone UNIQUE (thirdID,thirdType)
         )`;
         const db = getDatabaseConnection();
         return new Promise<void>((resolve, reject) => {
-            db.run(sql, (err) => {
+            db?.run(sql, (err) => {
                 if (err) {
                     reject(err);
                 } else {
@@ -39,25 +55,37 @@ class SessionManager {
         });
     }
 
-    getAllSessionsFromTable() {
+    async getAllSessionsFromTable():Promise<any[]> {
         const db = getDatabaseConnection();
         return new Promise((resolve, reject) => {
-            db.all(
+            db?.all(
                 `SELECT * FROM ${this.tableName} ORDER BY sessionTime DESC`,
                 function (err, row) {
                     if (err) {
                         console.error("Error in getAllSessionsFromTable:", err.message);
                         reject(err);
                     } else {
-                        if (row) {
-                            resolve(row);
-                        } else {
-                            resolve([]);
-                        }
+                        resolve(row || []);
                     }
                 }
             );
         });
+    }
+
+    async insertSessionToTable(data:any){
+        const db = getDatabaseConnection();
+        return new Promise<void>((resolve, reject) => {
+            const keys = Object.keys(data);
+            const values = Object.values(data);
+            const sql = `INSERT OR REPLACE INTO ${this.tableName} (${keys.join(",")}) VALUES (${values.map((v) => "?").join(",")})`;
+            db?.run(sql, values, function (err) {
+              if (err) {
+                reject(err);
+              } else {
+                resolve();
+              }
+            });
+          });
     }
 
     async batchInsertOrUpdateSessions(sessions): Promise<void> {
@@ -65,11 +93,11 @@ class SessionManager {
 
         const db = getDatabaseConnection();
         return new Promise<void>((resolve, reject) => {
-            db.serialize(() => {
-                db.run("BEGIN TRANSACTION");
+            db?.serialize(() => {
+                db?.run("BEGIN TRANSACTION");
 
                 try {
-                    const stmt = db.prepare(
+                    const stmt = db?.prepare(
                         `INSERT OR REPLACE INTO ${this.tableName} 
                         ( thirdID, thirdType, sessionPic, sessionName, isTop, sessionContent, sessionTime, unreadNum, show, disturbSetting)
                         VALUES
@@ -93,7 +121,7 @@ class SessionManager {
 
                     stmt.finalize();
 
-                    db.run("COMMIT", (err) => {
+                    db?.run("COMMIT", (err) => {
                         if (err) {
                             console.error("Transaction commit failed:", err);
                             reject(err);
@@ -102,7 +130,7 @@ class SessionManager {
                         }
                     });
                 } catch (err) {
-                    db.run("ROLLBACK", () => {
+                    db?.run("ROLLBACK", () => {
                         console.error("Transaction rolled back due to error:", err);
                         reject(err);
                     });
@@ -116,13 +144,27 @@ class SessionManager {
         const sql = `SELECT * FROM ${this.tableName} WHERE thirdID = ?`;
 
         return new Promise<any | null>((resolve, reject) => {
-            db.get(sql, [thirdID], (err, row: any) => {
+            db?.get(sql, [thirdID], (err, row: any) => {
                 if (err) {
                     console.error("getSessionByThirdID error:", err);
-                    reject(err);
+                    resolve([]);
                 } else {
-                    resolve(row || null);
+                    resolve(row ? [row] : []);
                 }
+            });
+        });
+    }
+
+    async getSessionsByThirdIDs(thirdIDs: number[]): Promise<any[] | null> {
+        const db = getDatabaseConnection();
+        const placeholders = thirdIDs.map(() => '?').join(',');
+        return new Promise((resolve, reject) => {
+            db?.all(`SELECT * FROM ${this.tableName} WHERE thirdID IN (${placeholders})`, thirdIDs, (err, rows) => {
+            if (err) {
+                reject(err);
+                return;
+            }
+            resolve(rows);
             });
         });
     }
@@ -141,7 +183,7 @@ class SessionManager {
         const sql = `UPDATE ${this.tableName} SET ${setClause} WHERE thirdID = ?`;
 
         return new Promise<void>((resolve, reject) => {
-            db.run(sql, params, function(err) {
+            db?.run(sql, params, function(err) {
                 if (err) {
                     console.error("updateSessionByThirdID error:", err);
                     reject(err);
@@ -152,12 +194,18 @@ class SessionManager {
         });
     }
 
+    async updateSessionsToTable(list:any[]){
+        for (const item of list) {
+            await this.updateSessionByThirdID(item.thirdID, item);
+        }
+    }
+
     async deleteSessionByThirdID(thirdID: number): Promise<void> {
         const db = getDatabaseConnection();
         const sql = `DELETE FROM ${this.tableName} WHERE thirdID = ?`;
 
         return new Promise<void>((resolve, reject) => {
-            db.run(sql, [thirdID], function(err) {
+            db?.run(sql, [thirdID], function(err) {
                 if (err) {
                     console.error("deleteSessionByThirdID error:", err);
                     reject(err);
@@ -166,6 +214,60 @@ class SessionManager {
                 }
             });
         });
+    }
+    async addSessionColumn(data:any){
+        const db = getDatabaseConnection();
+        const sql = `ALTER TABLE ${this.tableName} ADD COLUMN ${data.name} ${data.type}`;
+        return new Promise<void>((resolve, reject) => {
+            db?.run(sql, (err) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }
+    async getSessionAllFromTable():Promise<any[]> {
+        //获取到所有会话
+        let content = await this.getAllSessionsFromTable() as any[]
+        content = content.filter(item => (item.thirdID !== null && item.sessionPic != ''));
+        try {
+            for (let i = 0; i < content.length; i++) {
+            const data = await ChatManager.getLastItemChatData(content[i].thirdID);
+            if (data && data.msgContent) {
+                content[i].sessionContent = await getSessionContent(
+                data,
+                content[i]
+                );
+                // 更新会话时间
+                content[i].sessionTime = data.msgTime
+                if (data.callIdList) {
+                content[i].isCallShow = false;
+                if (content[i].unreadNum != 0) {
+                    const userInfo = store.get(`state.userInfo`);
+                    try {
+                        const callIdList = JSON.parse(data.callIdList);
+                        // 确保 callIdList 是数组
+                        if (Array.isArray(callIdList) && 
+                            callIdList.some(
+                                (item) => typeof item === 'string' && item.includes("isCallAll") || item === userInfo.id
+                            )
+                        ) {
+                            content[i].isCallShow = true;
+                        }
+                    } catch (parseError) {
+                        console.error('解析 callIdList 失败:', parseError, 'data.callIdList:', data.callIdList);
+                    }
+                }
+                }
+            }
+            }
+            await this.batchInsertOrUpdateSessions(content);
+        } catch (error) {
+            console.log('getSessionAllFromTable error',error)
+        }
+        return content;
     }
 }
 

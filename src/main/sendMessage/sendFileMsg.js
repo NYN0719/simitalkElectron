@@ -4,11 +4,11 @@ import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session"
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat'
 import { fileMsgBodyToMsgContent } from "./uitls/msgBodyToMsgContent.js"
 import {fileMsgToSocketMsg} from "./uitls/msgToSocketMsg.js"
-import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
 import ChatManager from "../SQLite/chatManager";
+import SessionManager from '../SQLite/sessionManager.ts'
 
 async function sendFileMsg(data) {
   //修改图片消息数据
@@ -67,7 +67,7 @@ async function insertFileChat(data) {
       console.error('insertFileChat error', error)
     }
     const friend = await FriendManager.getFriendByUserId(data.targetID)
-    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
+    const localSession = await SessionManager.getSessionByThirdID(data.targetID) || [];
     const sessionItem = {
       ...localSession[0],
       thirdID: data.targetID,
@@ -76,7 +76,6 @@ async function insertFileChat(data) {
       sessionName: friend.markName || friend.userNick,
       sessionContent: getI18nMainPath('sendMessage.sendFileMsg.file'),
       sessionTime: timestamp,
-      unreadNum: 0,
       show: 0,
     };
    await updateSessionToTableAndNotifyRenderer(sessionItem);
@@ -88,7 +87,7 @@ async function insertFileChat(data) {
       console.error('insertOrReplaceGroupChatToTable error', error)
     }
     const group = await GroupManager.getGroupById(data.targetID)
-    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
+    const localSession = await SessionManager.getSessionByThirdID(data.targetID) || [];
     const sessionItem = {
       ...localSession[0],
       thirdID: data.targetID,
@@ -97,7 +96,6 @@ async function insertFileChat(data) {
       sessionName: group.groupName,
       sessionContent: getI18nMainPath('sendMessage.sendFileMsg.file'),
       sessionTime: timestamp,
-      unreadNum: 0,
       show: 0,
     };
    await updateSessionToTableAndNotifyRenderer(sessionItem);

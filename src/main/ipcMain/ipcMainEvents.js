@@ -2,14 +2,6 @@ import { app, dialog, ipcMain, shell } from 'electron'
 import path from 'path'
 import https from 'https'
 import {getSearchWindow, myWindow, searchWindow,updateUnreadCount} from '../index'
-import {
-  updateSessionToTable,
-  updateSessionToTable2,
-  insertOrReplaceSessionToTable,
-  deleteSessionFromTable,
-  addSessionColumn,
-  getSessionByThirIdFromTable
-} from '../SQLite/sessionSQLiteManager'
 import { notifyRendererSession } from '../handleMessage/session'
 import changeFileState from '../handleMessage/changeFileState'
 import { downloadFile, saveImageByBase64, openFile } from '../utils'
@@ -25,12 +17,12 @@ import './ipcMainUserStore'
 import sensitiveWordsManager from '../sensitiveWordsManager'
 import {changeSessionStatus} from '../utils/session'
 import mainSearch, {searchChatDetails, searchChatHistory} from "../mainSearch/mainSearch";
-import { execSync } from 'child_process'
 import { downloadVideoImage } from '../handleMessage/videoMessage'
 import { aesEncrypt, aesDecrypt } from '../utils'
 import statistics from "../statistics";
 import FriendManager from '../SQLite/friendManager'
 import GroupManager from '../SQLite/groupManager'
+import SessionManager from '../SQLite/sessionManager.ts'
 
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
@@ -111,13 +103,12 @@ function sendRefreshToken(data) {
 }
 
 ipcMain.handle('getSessionByThirIdFromTable', (event, args) => {
-  console.log('args==>qweqw', args)
-  return getSessionByThirIdFromTable(args.thirdID)
+  return SessionManager.getSessionByThirdID(args.thirdID)
 })
 
 ipcMain.on('changeSessionTable', async (event, args) => {
   try {
-    await updateSessionToTable(args)
+    await SessionManager.updateSessionByThirdID(args.thirdID,args)
     notifyRendererSession()
   } catch (error) {
     console.error('ipcMain changeSessionTable error:', error);
@@ -126,7 +117,8 @@ ipcMain.on('changeSessionTable', async (event, args) => {
 })
 ipcMain.on('changeSessionTable2', async (event, args) => {
   try {
-    updateSessionToTable2(args)
+    await SessionManager.addSessionColumn({name: "disturbSetting", type: "VARCHAR"})
+    await SessionManager.updateSessionByThirdID(args.thirdID,args)
     notifyRendererSession()
   } catch (error) {
     console.error('ipcMain changeSessionTable2 error:', error);
@@ -135,19 +127,19 @@ ipcMain.on('changeSessionTable2', async (event, args) => {
 })
 //添加session表字段
 ipcMain.handle('addSessionColumn', async (event, args) => {
-  await addSessionColumn(args)
+  await SessionManager.addSessionColumn(args)
 })
 
 ipcMain.on('insertOrReplaceSessionToTable', async (event, args) => {
   try {
     let session;
     if(args.thirdID){
-      const sessions = await getSessionByThirIdFromTable(args.thirdID);
+      const sessions = await SessionManager.getSessionByThirdID(args.thirdID);
       if(sessions.length>0){
         session = sessions[0]
       }
     }
-    await insertOrReplaceSessionToTable({...session,...args})
+    await SessionManager.insertSessionToTable({...session,...args})
     notifyRendererSession()
   } catch (error) {
     console.error('insertOrReplaceSessionToTable error', error)
@@ -157,12 +149,12 @@ ipcMain.handle('syncInsertOrReplaceSessionToTable', async (event, args) => {
   try {
     let session;
     if(args.thirdID){
-      const sessions = await getSessionByThirIdFromTable(args.thirdID);
+      const sessions = await SessionManager.getSessionByThirdID(args.thirdID);
       if(sessions.length>0){
         session = sessions[0]
       }
     }
-    await insertOrReplaceSessionToTable({...session,...args})
+    await SessionManager.insertSessionToTable({...session,...args})
     notifyRendererSession()
   } catch (error) {
     console.error('insertOrReplaceSessionToTable error', error)
@@ -276,7 +268,8 @@ ipcMain.on('update-sessionobj', async (event, data) => {
 
   try {
     delete data.isCallShow
-    await updateSessionToTable(data)
+    await SessionManager.updateSessionByThirdID(data.thirdID,data)
+
     notifyRendererSession()
   } catch (error) {
     console.error('ipcMain: update-sessionobj error', error);
@@ -287,7 +280,7 @@ ipcMain.on('update-sessionobj', async (event, data) => {
 // 删除左侧会话
 ipcMain.on('delete-session-group', async (event, data) => {
   try {
-    await deleteSessionFromTable(data.thirdID)
+    await SessionManager.deleteSessionByThirdID(data.thirdID)
     notifyRendererSession()
     notifyRenderer('renderChatPage', { targetID: data.thirdID })
   } catch (error) {

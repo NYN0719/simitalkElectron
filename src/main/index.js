@@ -9,24 +9,25 @@ import {
   ipcMain,
   powerMonitor,
   dialog,
-  screen, session,
+  screen,
+  session,
 } from "electron";
 const path = require("path");
 
 // ====== 开发/生产环境隔离设置 ======
-const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development"
-const appName = import.meta.env.VITE_APP_NAME
+const isDev = import.meta.env.VITE_ENVIRMENT_NAME === "development";
+const appName = import.meta.env.VITE_APP_NAME;
 const appId = isDev ? `com.electron.${appName}.dev` : `com.electron.${appName}`;
 // 设置 userData 路径隔离
 if (isDev) {
-  app.setPath('userData', path.join(app.getPath('appData'), `${appName}Dev`));
+  app.setPath("userData", path.join(app.getPath("appData"), `${appName}Dev`));
   app.setName(`${appName} Dev`); // 仅 macOS 有效
 } else {
-  app.setPath('userData', path.join(app.getPath('appData'), appName));
+  app.setPath("userData", path.join(app.getPath("appData"), appName));
   app.setName(appName);
 }
 // ====== END ======
-import './utils/ffmpegUtils'
+import "./utils/ffmpegUtils";
 import fs from "fs";
 const os = require("os");
 import https from "https";
@@ -35,10 +36,10 @@ import { electronApp, optimizer, is } from "@electron-toolkit/utils";
 import icon from "../../resources/icon.png";
 import { notifyRendererSession } from "./handleMessage/session";
 import { notifyRenderer } from "./ipcMain/ipcMainEvents";
-import { doScreenShot } from "./screenshots";
+import { doScreenShot, initScreenshotsOnly } from "./screenshots";
 import "./sendMessage/index.js";
 import "./log.js";
-import { getState,store } from "./ele-store";
+import { getState, store } from "./ele-store";
 const log = require("electron-log");
 import { checkApi, checkSocket } from "./network-check";
 import reportSessionSetting from "./reportSessionSetting";
@@ -46,7 +47,10 @@ import AvatarDownloader from "./utils/avatarDownloader";
 import MessageStatusManager from "./utils/messageStatusManager";
 import './ipcMain/ipcMainPreview';
 import './ipcMain/ipcMainVoiceCall';
-import { registerMediaHandlers } from './mediaManager';
+import "./ipcMain/ipcMainSetup";
+import { registerMediaHandlers } from "./mediaManager";
+import { registerHotkeyIpcHandlers } from "./ipcMain/ipcMainHotKey.js";
+import "./appShortcuts.js"; // 导入应用内快捷键管理器
 let myWindow = null;
 let searchWindow = null;
 let tray = null;
@@ -55,12 +59,14 @@ let unreadCount = 0; // 未读消息计数
 import "./update";
 import { getI18nMainPath } from "./utils/i18n";
 
-const avatarDownloader = new AvatarDownloader()
+const avatarDownloader = new AvatarDownloader();
 export const messageStatusManager = new MessageStatusManager();
-const IconPath = import.meta.env.VITE_APP_TYPE == 'global'?path.join(__dirname, "../../resources/simitalk.png"):path.join(__dirname, "../../resources/icon.png")
+const IconPath =
+  import.meta.env.VITE_APP_TYPE == "global"
+    ? path.join(__dirname, "../../resources/simitalk.png")
+    : path.join(__dirname, "../../resources/icon.png");
 
 console.log("app start");
-
 
 app.isQuiting = false; // 初始化退出标志
 
@@ -83,7 +89,7 @@ async function playNotificationSound(msgBelong) {
   //   console.log('应用未完全初始化或窗口未就绪，不播放声音');
   //   return;
   // }
-  
+
   const state = await getState("state");
   if (state?.notificationSound === 1) return;
   if (!myWindow || msgBelong === 0) return;
@@ -120,24 +126,24 @@ async function playNotificationSound(msgBelong) {
     // 如果音频文件不存在，则从应用资源目录复制
     if (!fs.existsSync(soundPath)) {
       try {
-        let srcPath = ''
+        let srcPath = "";
         const devSoundPath = path.join(
-         app.getAppPath(),
-         "resources/sounds/ringTone.mp3"
+          app.getAppPath(),
+          "resources/sounds/ringTone.mp3"
         );
-       
-        if(is.dev) {
+
+        if (is.dev) {
           srcPath = devSoundPath;
-        }else{
+        } else {
           const appPath = app.getAppPath();
           const parentDir = path.dirname(appPath);
           // 拼接跨平台路径
           const prodSoundPath = path.join(
             parentDir,
-            'app.asar.unpacked',
-            'resources',
-            'sounds',
-            'ringTone.mp3'
+            "app.asar.unpacked",
+            "resources",
+            "sounds",
+            "ringTone.mp3"
           );
           srcPath = prodSoundPath;
         }
@@ -203,9 +209,7 @@ function updateUnreadCount(count, msgBelong = 1) {
           if (isVisible) {
             tray.setImage(nativeImage.createEmpty());
           } else {
-            tray.setImage(
-              nativeImage.createFromPath(IconPath)
-            );
+            tray.setImage(nativeImage.createFromPath(IconPath));
           }
           isVisible = !isVisible;
         }, 500);
@@ -220,9 +224,7 @@ function updateUnreadCount(count, msgBelong = 1) {
         clearInterval(flashInterval);
         flashInterval = null;
         if (tray) {
-          tray.setImage(
-            nativeImage.createFromPath(IconPath)
-          );
+          tray.setImage(nativeImage.createFromPath(IconPath));
         }
       }
       if (myWindow) {
@@ -232,11 +234,11 @@ function updateUnreadCount(count, msgBelong = 1) {
   }
 }
 function createWindow() {
-  const windowState = store.get('windowState', {
+  const windowState = store.get("windowState", {
     width: 900,
     height: 700,
     x: undefined,
-    y: undefined
+    y: undefined,
   });
   const mainWindow = new BrowserWindow({
     width: windowState.width,
@@ -248,12 +250,12 @@ function createWindow() {
     show: false,
     autoHideMenuBar: true,
     icon,
-    titleBarStyle: 'hidden',
-    titleBarOverlay:{
-      color: 'transparent'
+    titleBarStyle: "hidden",
+    titleBarOverlay: {
+      color: "transparent",
     },
-    ...(process.platform !== 'darwin' ? { titleBarOverlay: true } : {}),
-    title: "私米",
+    ...(process.platform !== "darwin" ? { titleBarOverlay: true } : {}),
+    title: "SimiTalk",
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
       sandbox: false,
@@ -264,22 +266,22 @@ function createWindow() {
     },
   });
   // 监听窗口移动和调整大小，保存状态
-  mainWindow.on('resize', saveWindowState);
-  mainWindow.on('move', saveWindowState);
+  mainWindow.on("resize", saveWindowState);
+  mainWindow.on("move", saveWindowState);
 
   mainWindow.setIcon(IconPath);
   mainWindow.on("ready-to-show", () => {
     mainWindow.show();
   });
- 
+
   // 监听窗口获得焦点事件
   mainWindow.on("focus", () => {
     // 清除未读消息计数
     // updateUnreadCount(0);
   });
-  mainWindow.on("blur",()=>{
-    notifyRenderer("windowBlur",{})
-  })
+  mainWindow.on("blur", () => {
+    notifyRenderer("windowBlur", {});
+  });
   //
   mainWindow.webContents.openDevTools({ mode: "bottom" });
 
@@ -331,21 +333,40 @@ function createWindow() {
   let zoomLevel = 0;
   const minZoomLevel = 0;
 
-  // 注册本地窗口快捷键
+  // 为主窗口添加缩放处理（主窗口不通过 windowManager 创建，需要单独处理）
+  mainWindow.zoomLevel = 0;
+  mainWindow.minZoomLevel = 0;
+
   mainWindow.webContents.on("before-input-event", (event, input) => {
-    // 只在按下 Command 键时处理
-    if (input.control || input.meta) {
-      if (input.key === "=") {
-        zoomLevel += 0.5;
-        mainWindow.webContents.setZoomLevel(zoomLevel);
+    // 只拦截缩放相关的快捷键，确保其他快捷键（如 Ctrl+Enter）能正常传递
+    if (
+      (input.control || input.meta) &&
+      (input.key === "=" ||
+        input.key === "+" ||
+        input.key === "-" ||
+        input.key === "0") &&
+      input.type === "keyDown"
+    ) {
+      console.log("主窗口拦截到缩放快捷键:", input.key);
+
+      // 处理缩放快捷键
+      if (input.key === "=" || input.key === "+") {
+        mainWindow.zoomLevel += 0.5;
+        mainWindow.webContents.setZoomLevel(mainWindow.zoomLevel);
+        event.preventDefault();
+        return;
       } else if (input.key === "-") {
-        if (zoomLevel > minZoomLevel) {
-          zoomLevel -= 0.5;
-          mainWindow.webContents.setZoomLevel(zoomLevel);
+        if (mainWindow.zoomLevel > mainWindow.minZoomLevel) {
+          mainWindow.zoomLevel -= 0.5;
+          mainWindow.webContents.setZoomLevel(mainWindow.zoomLevel);
         }
-      }else if(input.key === "0"){
-        zoomLevel = 0;
-        mainWindow.webContents.setZoomLevel(zoomLevel);
+        event.preventDefault();
+        return;
+      } else if (input.key === "0") {
+        mainWindow.zoomLevel = 0;
+        mainWindow.webContents.setZoomLevel(mainWindow.zoomLevel);
+        event.preventDefault();
+        return;
       }
     }
   });
@@ -354,20 +375,24 @@ function createWindow() {
   function saveWindowState() {
     if (!mainWindow) return;
     const bounds = mainWindow.getBounds();
-    store.set('windowState', {
+    store.set("windowState", {
       x: bounds.x,
       y: bounds.y,
       width: bounds.width,
-      height: bounds.height
+      height: bounds.height,
     });
   }
 
   // 加载扩展
-  if(is.dev) {
-    const extensionPath = path.join(__dirname, "../../devtools/vue-js-devtools");
-    session.defaultSession.loadExtension(extensionPath, {allowFileAccess: true})
-        .then(() => console.log('Extension loaded successfully'))
-        .catch(err => console.error('Failed to load extension:', err));
+  if (is.dev) {
+    const extensionPath = path.join(
+      __dirname,
+      "../../devtools/vue-js-devtools"
+    );
+    session.defaultSession
+      .loadExtension(extensionPath, { allowFileAccess: true })
+      .then(() => console.log("Extension loaded successfully"))
+      .catch((err) => console.error("Failed to load extension:", err));
   }
   return mainWindow;
 }
@@ -376,16 +401,16 @@ async function createTray() {
   let trayIconPath;
   if (process.platform === "darwin") {
     // macOS: 下载托盘图标
-    if(import.meta.env.VITE_APP_TYPE == 'global'){
+    if (import.meta.env.VITE_APP_TYPE == "global") {
       trayIconPath = path.join(__dirname, "../../resources/simitalk_tray.png");
-    }else{
+    } else {
       trayIconPath = path.join(__dirname, "../../resources/tray.png");
     }
   } else {
     // Windows: 使用本地图标
-    if(import.meta.env.VITE_APP_TYPE == 'global'){
+    if (import.meta.env.VITE_APP_TYPE == "global") {
       trayIconPath = path.join(__dirname, "../../resources/simitalk.png");
-    }else{
+    } else {
       trayIconPath = path.join(__dirname, "../../resources/icon.png");
     }
   }
@@ -404,7 +429,7 @@ async function createTray() {
       },
     },
     {
-      label: "退出私米",
+      label: "退出SimiTalk",
       click: function () {
         app.isQuiting = true; // 设置退出标志
         myWindow.close(); // 关闭窗口
@@ -412,7 +437,7 @@ async function createTray() {
     },
   ]);
 
-  tray.setToolTip("私米");
+  tray.setToolTip("SimiTalk");
   tray.setContextMenu(contextMenu);
   tray.on("click", () => {
     myWindow.isVisible()
@@ -484,7 +509,7 @@ if (!gotTheLock) {
   app.whenReady().then(async () => {
     console.log("app when ready");
     app.setAboutPanelOptions({
-      applicationName: "私米",
+      applicationName: "SimiTalk",
       applicationVersion: getState("", "appVersion"), // 从getState获取版本号，如果不存在则使用默认值
       copyright:
         "版权所有© 2025 私米.com，保留所有权利。北京隋唐史信息科技有限公司 All rights reserved.", // 这里设置你的版权信息
@@ -500,11 +525,19 @@ if (!gotTheLock) {
 
     myWindow = createWindow();
     createTray();
-  
+
     registerMediaHandlers(); // 注册媒体处理函数
+
+    // 初始化截图功能（不启动截图，只初始化）
+    initScreenshotsOnly();
+
     console.log("开始执行API和Socket检查");
     checkApi();
     checkSocket();
+    // 删除旧文件的配置
+    store.delete(`groupList`);
+    store.delete(`fiendList`);
+    store.delete(`sessionListMap`);
     // 监听计算机的睡眠事件
     powerMonitor.on("suspend", () => {
       console.log("The system is going to sleep");
@@ -528,15 +561,14 @@ if (!gotTheLock) {
       app.quit();
       // 例如，保存用户数据或状态
     });
-    // 截图功能
-    doScreenShot();
+    // 截图功能将在需要时初始化
     // 另存为
     ipcMain.on("save-file", async (event, filePath, fileName) => {
       // 首先检查源文件是否存在
       if (!fs.existsSync(filePath)) {
         event.reply("save-file-response", {
           success: false,
-          error: getI18nMainPath('index.noFileUrl'),
+          error: getI18nMainPath("index.noFileUrl"),
           fileState: 0, // 重置为未下载状态
           needRedownload: true, // 标记需要重新下载
           noFileUrl: true,
@@ -551,7 +583,7 @@ if (!gotTheLock) {
       }
 
       const result = await dialog.showSaveDialog({
-        title: getI18nMainPath('index.saveFile'),
+        title: getI18nMainPath("index.saveFile"),
         defaultPath: cleanFileName, // 使用处理后的文件名
       });
 
@@ -563,7 +595,7 @@ if (!gotTheLock) {
           if (err) {
             event.reply("save-file-response", {
               success: false,
-              error: getI18nMainPath('index.noFileUrl'),
+              error: getI18nMainPath("index.noFileUrl"),
               fileState: 0, // 重置为未下载状态
               needRedownload: true, // 标记需要重新下载
               noFileUrl: true,
@@ -581,7 +613,7 @@ if (!gotTheLock) {
       } else {
         event.reply("file-location-response", {
           success: false,
-          message: getI18nMainPath('index.reDownFile'),
+          message: getI18nMainPath("index.reDownFile"),
           fileState: 0, // 重置为未下载状态
           needRedownload: true, // 标记需要重新下载
         });
@@ -619,15 +651,22 @@ if (!gotTheLock) {
     };
     return systemInfo;
   });
-  ipcMain.on('reportSessionSetting',()=>{
+
+  // 快捷键冲突检测 - 内联实现
+  // const checkHotkeyConflict = async (keys) => { ... }
+  // const checkMultipleHotkeyConflicts = async (hotkeyList) => { ... }
+  // ipcMain.handle("check-hotkey-conflict", ...)
+  // ipcMain.handle("check-multiple-hotkey-conflicts", ...)
+  registerHotkeyIpcHandlers();
+  ipcMain.on("reportSessionSetting", () => {
     reportSessionSetting();
-  })
-  ipcMain.on('getUserDataPath', (event) => {
-    event.returnValue = app.getPath('userData');
   });
-  ipcMain.on('downloadUserAvatar', async (event,data) => {
-    avatarDownloader.push(data.url,data.name)
-  })
+  ipcMain.on("getUserDataPath", (event) => {
+    event.returnValue = app.getPath("userData");
+  });
+  ipcMain.on("downloadUserAvatar", async (event, data) => {
+    avatarDownloader.push(data.url, data.name);
+  });
 }
 // 获取网络信息的函数
 function getNetworkInfo() {
@@ -733,30 +772,29 @@ function getChipType() {
 }
 // 导出 myWindow 以供其他模块使用
 
-
-export function getSearchWindow(initData){
-  if(searchWindow){
-    if(searchWindow.isMinimized()){
+export function getSearchWindow(initData) {
+  if (searchWindow) {
+    if (searchWindow.isMinimized()) {
       searchWindow.restore();
     }
     searchWindow.focus();
-    if(initData){
-      searchWindow.webContents.send("initData",initData);
+    if (initData) {
+      searchWindow.webContents.send("initData", initData);
     }
     return searchWindow;
   }
-  searchWindow =  new BrowserWindow({
+  searchWindow = new BrowserWindow({
     width: 800,
     height: 500,
     minWidth: 800,
     minHeight: 500,
-    x: myWindow.getBounds().x +350,
-    y: myWindow.getBounds().y +150,
+    x: myWindow.getBounds().x + 350,
+    y: myWindow.getBounds().y + 150,
     show: false,
     autoHideMenuBar: true,
     frame: true,
     title: "搜索聊天记录",
-    icon:IconPath,
+    icon: IconPath,
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
       sandbox: false,
@@ -764,30 +802,34 @@ export function getSearchWindow(initData){
       devTools: is.dev ? true : false,
       nodeIntegration: true,
       nodeIntegrationInWorker: true,
-    }
-  })
+    },
+  });
 
   searchWindow.on("ready-to-show", () => {
     searchWindow.show();
-    searchWindow.webContents.send("initData",initData);
+    searchWindow.webContents.send("initData", initData);
   });
   searchWindow.on("closed", () => {
     searchWindow = null;
-  })
+  });
 
-  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
-    searchWindow.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/#/searchWindow`)
+  if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
+    searchWindow.loadURL(
+      `${process.env["ELECTRON_RENDERER_URL"]}/#/searchWindow`
+    );
   } else {
-    searchWindow.loadURL(`file://${path.join(__dirname, '../renderer/index.html')}#/searchWindow`);
+    searchWindow.loadURL(
+      `file://${path.join(__dirname, "../renderer/index.html")}#/searchWindow`
+    );
   }
   return searchWindow;
 }
 // 重启系统
-ipcMain.on('language-change-restart-system', () => {
-  // 重启应用 
+ipcMain.on("language-change-restart-system", () => {
+  // 重启应用
   app.relaunch();
   // 退出当前实例
   app.exit(0);
-})
+});
 
 export { myWindow, searchWindow, updateUnreadCount };

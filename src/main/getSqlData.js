@@ -1,4 +1,4 @@
-import { getSessionByThirIdFromTable } from "./SQLite/sessionSQLiteManager";
+
 import { getState } from "./ele-store";
 import { setOrUpdateGroupUserAll } from "./ipcMain/ipcMainGroupUser";
 import { notifyRenderer } from "./ipcMain/ipcMainEvents";
@@ -15,6 +15,7 @@ import { sendMsg } from "./socket";
 import FriendManager from "./SQLite/friendManager";
 import ChatManager from "./SQLite/chatManager";
 import GroupUserManager from "./SQLite/groupUserManager.ts";
+import SessionManager from "./SQLite/sessionManager";
 // 计算一个文字等于两个字符
 const calculateEffectiveLength = (str) => {
   str = str ? str : "";
@@ -58,8 +59,6 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
       const quoteDataClientMsgId = item.quoteData._id;
       //从数据库获取数据
       const quoteData = await getDataFromTable({
-        thirdID,
-        thirdType,
         id: quoteDataClientMsgId,
       });
       if (quoteData) {
@@ -178,16 +177,16 @@ export async function modifyChatItem(item, nowSession,userInfo,) {
 //所有单聊的数据都在这里处理
 export const getChat = async (
   event,
-  { thirdID: friendID, msgTime, pageSize,locateMsgId,beforeOrAfter,latest }
+  { thirdID: friendID, msgTime, pageSize,locateMsgId,beforeOrAfter,isFirst,latest }
 ) => {
   try {
     // 获取好友的所有聊天记录
-    const args = { friendID, msgTime,locateMsgId,beforeOrAfter,latest,sessionID:friendID };
+    const args = { friendID, msgTime,locateMsgId,beforeOrAfter,latest,sessionID:friendID ,isFirst};
     if (pageSize) {
       args.pageSize = pageSize;
     }
     const data = await getChatDataFromTable(args,0); //获取当前会话数据
-    const nowSession = await getSessionByThirIdFromTable(friendID);
+    const nowSession = await SessionManager.getSessionByThirdID(friendID);
     const { userInfo } = getState();
     if(latest&&data.length>0){
       setMsgReadStatusToServer({
@@ -304,21 +303,17 @@ async function modifyGroupItem(item, nowSession,userInfo) {
 
 export const getGroupChat = async (
   event,
-  { thirdID: groupID, pageSize, msgTime,locateMsgId,beforeOrAfter,forcePage,latest }
+  { thirdID: groupID, pageSize, msgTime,locateMsgId,beforeOrAfter,forcePage,latest,isFirst }
 ) => {
   // 获取信息
-  const args = { groupId: groupID, msgTime,locateMsgId,beforeOrAfter,latest,sessionID:groupID };
-  if (pageSize && (forcePage || latest)) {
+  const args = { groupId: groupID, msgTime,locateMsgId,beforeOrAfter,latest,sessionID:groupID ,isFirst};
+  if (pageSize && (forcePage || latest || isFirst)) {
     args.pageSize = pageSize;
   }
-  console.time('获取群聊数据')
-  console.log('------------------',Date.now())
-  console.log('查询群聊',Date.now())
+  // console.time('获取群聊数据')
   let groupInfo = await getChatDataFromTable(args,1);
-  console.log('数据拿到',Date.now())
   // 查询用户信息开始
   const { userInfo } = getState();
-  console.log('userInfo',Date.now())
   if(latest&&groupInfo.length>0){
     setMsgReadStatusToServer({
       msg:groupInfo[groupInfo.length-1],
@@ -346,9 +341,7 @@ export const getGroupChat = async (
     }
   });
   // 查询用户信息结束
-  console.log('数据处理1',Date.now())
   if (groupInfo && groupInfo.length) {
-    // console.log('数据处理1.1',Date.now())
     for (let i = 0; i < groupInfo.length; i++) {
       const item = await generateNewChatMsgData(groupInfo[i]);
       await modifyGroupItem(item, { thirdID: groupID, thirdType: 1 },userInfo);
@@ -358,8 +351,7 @@ export const getGroupChat = async (
       }
     }
   }
-  console.log('数据处理2',Date.now())
-  console.timeEnd('获取群聊数据')
+  // console.timeEnd('获取群聊数据')
   return groupInfo;
 };
 // 消息数据处理,将数据表的数据二次处理，供渲染进程使用
@@ -391,7 +383,7 @@ async function getChatDataFromTable(data,chatType) {
   if(data.beforeOrAfter === "after"){
     return ChatManager.getChatInfoTableAfter({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.sessionID,chatType})
   }
-  if(data.latest){
+  if(data.latest||data.isFirst){
     return ChatManager.getChatTableLatest({sessionID:data.sessionID,pageSize:data.pageSize,chatType})
   }
   return ChatManager.getChatInfoTable({pageSize:data.pageSize,msgTime:data.msgTime,sessionID:data.sessionID,chatType})

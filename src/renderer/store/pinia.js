@@ -133,6 +133,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
         locateMsgId: data.locateMsgId,
         beforeOrAfter: data.beforeOrAfter,
         latest: data.latest,
+        isFirst: data.isFirst,
       };
 
       if (data.watchOnline) {
@@ -149,8 +150,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
         list = await getGroupChat(params);
       }
       if(data.isFirst ){
-        const unreadInfo = getUnReadInfo({...params,thirdType});
-        updateUnreadInfo(unreadInfo);
+        getUnReadInfo({...params,thirdType}).then((unreadInfo) => {
+          updateUnreadInfo(unreadInfo);
+        });
       }
       
 
@@ -728,7 +730,12 @@ export const useChatStore = defineStore("SimiTalk", () => {
     hasRevokePermission.value = !!value;
   }
   const updateUnreadInfo = (data) => {
+    console.log("updateUnreadInfo", data);
     unreadInfo.value = { ...unreadInfo.value, ...data };
+  };
+  const clearUnreadInfo = () => {
+    console.log("clearUnreadInfo");
+    unreadInfo.value = {};
   };
 
   return {
@@ -817,5 +824,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
     getAvatarImgV,
     unreadInfo,
     updateUnreadInfo,
+    clearUnreadInfo,
   };
 });

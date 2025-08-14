@@ -16,6 +16,7 @@ class GroupUserManager {
         userName: "TEXT",
         isDeputyGroupMaster: "INTEGER",
         isGroupMaster: "INTEGER",
+        orderIndex:"INTEGER"
     }
     static getInstance() {
         if (!GroupUserManager.instance) {

@@ -4,6 +4,7 @@ import Home from '@/views/home/home.vue'
 import Search from '@/views/searchWindow.vue';
 import MediaPreview from '@/views/MediaPreview.vue';
 import VoiceCall from '@/views/voiceCall.vue';
+import SetupWindow from '@/views/SetupWindow.vue';
 const routes = [
 	{ path: '/', name: 'start', component: Start, exact: true },
 	{ path: '/home', name: 'home', component: Home, exact: true },
@@ -23,6 +24,12 @@ const routes = [
 		path: '/voiceCall',
 		name: 'voiceCall',
 		component: VoiceCall,
+	},
+	// 添加设置窗口路由
+	{
+		path: '/setup',
+		name: 'Setup',
+		component: SetupWindow,
 		exact: true
 	}
 ]

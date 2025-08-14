@@ -1,27 +1,27 @@
-import { handleTextMessage } from './textMsg'
-import { handleImageMessage } from './imageMsg'
-import { handleFileMessage } from './fileMsg'
-import { handleRevokeMessage } from './revokeMsg'
-import { handleVoiceMessage } from './voiceMessage'
-import { handCardMessage } from './cardMessage'
-import { handArticleMessage } from './articleMessage'
-import { handleVideoMessage } from './videoMessage'
-import { handleQuoteMessage } from './quoteMessage'
-import { handleGroupAnnouncementMessage } from './groupAnnouncementMessage'
-import {setSession} from './session'
-import { MESSAGETYPE } from '../constant'
-import { callback } from './temporary'
-import { notifyRenderer } from '../ipcMain/ipcMainEvents'
-import handleTelMessage from './telMessage'
-import handleHeBingMessage from './handleHeBingMessage'
-import handleChangeChatGroupName from './handleChangeChatGroupName.js'
+import { handleTextMessage } from "./textMsg";
+import { handleImageMessage } from "./imageMsg";
+import { handleFileMessage } from "./fileMsg";
+import { handleRevokeMessage } from "./revokeMsg";
+import { handleVoiceMessage } from "./voiceMessage";
+import { handCardMessage } from "./cardMessage";
+import { handArticleMessage } from "./articleMessage";
+import { handleVideoMessage } from "./videoMessage";
+import { handleQuoteMessage } from "./quoteMessage";
+import { handleGroupAnnouncementMessage } from "./groupAnnouncementMessage";
+import { setSession } from "./session";
+import { MESSAGETYPE } from "../constant";
+import { callback } from "./temporary";
+import { notifyRenderer } from "../ipcMain/ipcMainEvents";
+import handleTelMessage from "./telMessage";
+import handleHeBingMessage from "./handleHeBingMessage";
+import handleChangeChatGroupName from "./handleChangeChatGroupName.js";
 import handleGroupManagerChange from "./handleGroupManagerChange";
 import GroupUserManager from "../SQLite/groupUserManager.ts";
 import ChatManager from "../SQLite/chatManager.ts";
-import {pushDataChat} from "../ipcMain/ipcMainChat.js"
-import {sendMsg,getHistoryMessageList} from "../socket";
-import { handleOutLinkMessage } from './outLink.js'
-
+import { pushDataChat } from "../ipcMain/ipcMainChat.js";
+import { sendMsg, getHistoryMessageList } from "../socket";
+import { handleOutLinkMessage } from "./outLink.js";
+import { refreshFriendListAndGroupList } from "../utils/friendGroupManager";
 /**
  * 并行处理好友消息的函数。
  * 该函数首先检查未读消息列表是否为空，然后使用 Promise.all 并行处理列表中的每个好友的消息。
@@ -32,51 +32,55 @@ import { handleOutLinkMessage } from './outLink.js'
  */
 async function handleFirendMessage(unreadList, isHistory) {
   if (!unreadList && unreadList.length == 0) {
-    return
+    return;
   }
 
   for (let i = 0; i < unreadList.length; i++) {
-    const element = unreadList[i]
-    // 创建好友消息表
+    const element = unreadList[i];
     // 排序
-    element.chartList.sort((a, b) => a.msgTime - b.msgTime)
+    element.chartList.sort((a, b) => a.msgTime - b.msgTime);
     // 过滤撤回消息
-    let revokeMsg = [],revokeMsgIds=[];
-    element.chartList.forEach(item => {
+    let revokeMsg = [],
+      revokeMsgIds = [];
+    element.chartList.forEach((item) => {
       if (item.messageType == MESSAGETYPE.REVOKE) {
         revokeMsg.push(item);
       }
     });
     // 过滤掉被撤回的消息
-    element.chartList = element.chartList.filter(item => {
+    element.chartList = element.chartList.filter((item) => {
       revokeMsgIds.push(item.messageBody.messageId);
-      return !revokeMsg.some(item2 => item2.messageBody.withdrawMessageId === item.messageBody.clientMessageId)
+      return !revokeMsg.some(
+        (item2) =>
+          item2.messageBody.withdrawMessageId ===
+          item.messageBody.clientMessageId
+      );
     });
-    const promises = element.chartList.map(item => {
-      const { clientTableId } = item
+    const promises = element.chartList.map((item) => {
+      const { clientTableId } = item;
       if (!clientTableId) {
-        item.clientTableId = Number(item.sendUserId || item.friendUserId)
+        item.clientTableId = Number(item.sendUserId || item.friendUserId);
       }
-      item.chartType = 0
-      item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
+      item.chartType = 0;
+      item.messageType = Number(item.messageType); //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
       if (!item.isSelf) {
-        item.userId = item.friendUserId
+        item.userId = item.friendUserId;
       }
-      return identifyMessageType(item,isHistory)
-    })
+      return identifyMessageType(item, isHistory);
+    });
 
-    const promises2 = revokeMsgIds.map(item => {
-      return new Promise(resolve => {
+    const promises2 = revokeMsgIds.map((item) => {
+      return new Promise((resolve) => {
         sendMsg({
           objectType: 3,
           chartType: 0,
           messageId: item,
-        })
+        });
         resolve();
-      })
-    })
-    await Promise.all([...promises,...promises2])
-    await unreadSetSession(element.chartList, isHistory)
+      });
+    });
+    await Promise.all([...promises, ...promises2]);
+    await unreadSetSession(element.chartList, isHistory);
   }
 }
 
@@ -87,50 +91,55 @@ async function handleFirendMessage(unreadList, isHistory) {
  */
 async function handleGroupMessage(unreadList, isHistory) {
   if (!unreadList && unreadList.length === 0) {
-    return
+    return;
   }
   try {
     // 使用 Promise.all 来并行处理 unreadList 中的好友消息, 不要并行处理
     for (let i = 0; i < unreadList.length; i++) {
-      const element = unreadList[i]
+      const element = unreadList[i];
       // 创建群组消息表
       element.chartList.sort((a, b) => a.msgTime - b.msgTime);
       // 过滤撤回消息
-      let revokeMsg = [],revokeMsgIds=[];
-      element.chartList.forEach(item => {
+      let revokeMsg = [],
+        revokeMsgIds = [];
+      element.chartList.forEach((item) => {
         if (item.messageType == MESSAGETYPE.REVOKE) {
-          revokeMsg.push(item)
+          revokeMsg.push(item);
         }
-      })
+      });
       if (revokeMsg.length > 0) {
-        element.chartList = element.chartList.filter(item => {
+        element.chartList = element.chartList.filter((item) => {
           revokeMsgIds.push(item.messageBody.messageId);
-          return revokeMsg.some(item2 => item2.messageBody.withdrawMessageId != item.messageBody.clientMessageId)
-        })
+          return revokeMsg.some(
+            (item2) =>
+              item2.messageBody.withdrawMessageId !=
+              item.messageBody.clientMessageId
+          );
+        });
       }
 
       // 将 chartList 处理转换为 Promise 数组
-      const promises = element.chartList.map(item => {
-        item.chartType = 1
-        item.messageType = Number(item.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
-        return identifyMessageType(item, isHistory)
-      })
-      const promises2 = revokeMsgIds.map(item => {
-        return new Promise(resolve => {
+      const promises = element.chartList.map((item) => {
+        item.chartType = 1;
+        item.messageType = Number(item.messageType); //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
+        return identifyMessageType(item, isHistory);
+      });
+      const promises2 = revokeMsgIds.map((item) => {
+        return new Promise((resolve) => {
           sendMsg({
             objectType: 3,
             chartType: 0,
             messageId: item,
-          })
+          });
           resolve();
-        })
-      })
-      await Promise.all([...promises, ...promises2])
-      await unreadSetSession(element.chartList, isHistory)
+        });
+      });
+      await Promise.all([...promises, ...promises2]);
+      await unreadSetSession(element.chartList, isHistory);
     }
   } catch (error) {
     // 错误处理逻辑
-    console.error('An error occurred while handling group messages:', error)
+    console.error("An error occurred while handling group messages:", error);
   }
 }
 
@@ -143,74 +152,81 @@ async function handleGroupMessage(unreadList, isHistory) {
  */
 async function handleChatMessage(chatObj) {
   if (chatObj.messageType !== 130 && chatObj.messageType !== 131) {
-    if (!chatObj || typeof chatObj !== 'object') {
-      throw new Error('Invalid chat object')
+    if (!chatObj || typeof chatObj !== "object") {
+      throw new Error("Invalid chat object");
     }
-    chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
-    chatObj.messageType = Number(chatObj.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
-    const { chartType, sendUserId, groupId, clientTableId } = chatObj
-    const finallSendUserId = sendUserId || chatObj.friendUserId
-    if (typeof chartType !== 'number' || (!finallSendUserId && chartType === 0) || (!groupId && chartType !== 0)) {
-      throw new Error('Invalid chat object properties')
+    chatObj.chartType = Number(chatObj.chartType); //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
+    chatObj.messageType = Number(chatObj.messageType); //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
+    const { chartType, sendUserId, groupId, clientTableId } = chatObj;
+    const finallSendUserId = sendUserId || chatObj.friendUserId;
+    if (
+      typeof chartType !== "number" ||
+      (!finallSendUserId && chartType === 0) ||
+      (!groupId && chartType !== 0)
+    ) {
+      throw new Error("Invalid chat object properties");
     }
     if (chatObj.chartType === 0) {
       if (!clientTableId) {
-        chatObj.clientTableId = Number(chatObj.finallSendUserId)
+        chatObj.clientTableId = Number(chatObj.finallSendUserId);
       }
-      chatObj.friendUserId = chatObj.finallSendUserId //为了兼容未读消息的格式做的妥协
+      chatObj.friendUserId = chatObj.finallSendUserId; //为了兼容未读消息的格式做的妥协
       // 创建好友消息表
     } 
 
-    await identifyMessageType(chatObj)
+    await identifyMessageType(chatObj);
 
     if (chatObj.messageType != MESSAGETYPE.NEWFRIEND) {
-      await setSession(chatObj)
+      await setSession(chatObj);
     }
   }
-
 }
 
 async function telMessage(chatObj) {
-  if (!chatObj || typeof chatObj !== 'object') {
-    throw new Error('Invalid chat object')
+  if (!chatObj || typeof chatObj !== "object") {
+    throw new Error("Invalid chat object");
   }
 
-  chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
-  chatObj.messageType = Number(chatObj.messageType)
+  chatObj.chartType = Number(chatObj.chartType); //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
+  chatObj.messageType = Number(chatObj.messageType);
   if (chatObj.messageType === 18) {
-    return
+    return;
   }
   //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
   if (chatObj.chartType === 0) {
-    chatObj.friendUserId = chatObj.userBody.userId
-    chatObj.sendUserId = chatObj.userBody.userId
+    chatObj.friendUserId = chatObj.userBody.userId;
+    chatObj.sendUserId = chatObj.userBody.userId;
     if (!chatObj.clientTableId) {
-      chatObj.clientTableId = Number(chatObj.sendUserId || chatObj.friendUserId)
+      chatObj.clientTableId = Number(
+        chatObj.sendUserId || chatObj.friendUserId
+      );
     } else {
-      chatObj.clientTableId = Number(chatObj.clientTableId)
+      chatObj.clientTableId = Number(chatObj.clientTableId);
     }
     await identifyMessageType(chatObj)
     if (chatObj.messageType != MESSAGETYPE.NEWFRIEND) {
       chatObj.friendUserId = chatObj.userBody.userId;
-      await setSession(chatObj)
+      await setSession(chatObj);
     }
   }
 }
 
 async function handleChatRevokeMessage(chatObj) {
-  if (!chatObj || typeof chatObj !== 'object') {
-    throw new Error('Invalid chat object')
+  if (!chatObj || typeof chatObj !== "object") {
+    throw new Error("Invalid chat object");
   }
-  chatObj.chartType = Number(chatObj.chartType) //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
-  chatObj.messageType = Number(chatObj.messageType) //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
+  chatObj.chartType = Number(chatObj.chartType); //丑陋的兼容 群聊返回的chartType是string，单聊返回的chartType是number
+  chatObj.messageType = Number(chatObj.messageType); //丑陋的兼容 未读消息返回的messageType是string ，聊天返回的messageType是number
   if (chatObj.chartType === 0 || chatObj.chartType === 1) {
     if (!chatObj.clientTableId) {
-      chatObj.clientTableId = Number(chatObj.sendUserId || chatObj.friendUserId)
+      chatObj.clientTableId = Number(
+        chatObj.sendUserId || chatObj.friendUserId
+      );
     }
   }
-  await identifyMessageType(chatObj)
+  await identifyMessageType(chatObj);
   //处理会话消息
-  await setSession(chatObj)
+  await setSession(chatObj);
 }
 
 export async function handleAddGroup(msg,isHistory){
@@ -220,9 +236,9 @@ export async function handleAddGroup(msg,isHistory){
     clientMsgID: msg.messageBody.clientMessageId,
     serverMsgID: msg.messageBody.messageId,
     senderID: msg.sendUserId,
-    msgBelong: 2, 
+    msgBelong: 2,
     msgType: msg.messageType,
-    msgState: 2, 
+    msgState: 2,
     msgTime: msg.msgTime,
     msgContent: JSON.stringify(msg.messageBody),
   }
@@ -231,7 +247,8 @@ export async function handleAddGroup(msg,isHistory){
   if(!isHistory){
     await handleGroupManagerChange(msg,true);
   }
-  await setSession(data)
+  refreshFriendListAndGroupList();
+  await setSession(data);
 }
 
 export async function handleExitGroup(msg){
@@ -241,9 +258,9 @@ export async function handleExitGroup(msg){
     clientMsgID: msg.messageBody.clientMessageId,
     serverMsgID: msg.messageBody.messageId,
     senderID: msg.sendUserId,
-    msgBelong: 2, 
+    msgBelong: 2,
     msgType: msg.messageType,
-    msgState: 2, 
+    msgState: 2,
     msgTime: msg.msgTime,
     msgContent: JSON.stringify(msg.messageBody),
   }
@@ -255,7 +272,7 @@ export async function handleExitGroup(msg){
   }else if(typeof msg.messageBody.outGroupMessage.userIDs === "string"){
     userIDs = msg.messageBody.outGroupMessage.userIDs.split(",")
   }
-  GroupUserManager.deleteUserByGroupIdAndUserIds(msg.groupId, userIDs)
+  GroupUserManager.deleteUserByGroupIdAndUserIds(msg.groupId, userIDs);
 }
 
 /**
@@ -266,88 +283,87 @@ export async function handleExitGroup(msg){
 async function identifyMessageType(item, isHistory) {
   switch (item.messageType) {
     case MESSAGETYPE.TEXT:
-      await handleTextMessage(item, isHistory)
-      break
+      await handleTextMessage(item, isHistory);
+      break;
     case MESSAGETYPE.IMAGE:
-      await handleImageMessage(item, isHistory)
-      break
+      await handleImageMessage(item, isHistory);
+      break;
     case MESSAGETYPE.VOICE:
-      await handleVoiceMessage(item, isHistory)
-      callback(item,isHistory);
-      break
+      await handleVoiceMessage(item, isHistory);
+      callback(item, isHistory);
+      break;
     case MESSAGETYPE.RED_PACKET:
-      callback(item, isHistory)
-      break
+      callback(item, isHistory);
+      break;
     case MESSAGETYPE.FILE:
-      await handleFileMessage(item, isHistory)
-      break
+      await handleFileMessage(item, isHistory);
+      break;
     case MESSAGETYPE.REVOKE:
     case MESSAGETYPE.REVOKE_MANAGER:
-      await handleRevokeMessage(item, isHistory)
-      break
+      await handleRevokeMessage(item, isHistory);
+      break;
     case MESSAGETYPE.GROUPANNOUNCEMENT:
-      await handleGroupAnnouncementMessage(item, isHistory)
-      break
+      await handleGroupAnnouncementMessage(item, isHistory);
+      break;
     case MESSAGETYPE.ADDGROUP:
-      
-      await handleAddGroup(item,isHistory);
-      callback(item, isHistory)
-      break
+      await handleAddGroup(item, isHistory);
+      callback(item, isHistory);
+      break;
     case MESSAGETYPE.CARD:
       //名片
-      await handCardMessage(item, isHistory)
-      break
+      await handCardMessage(item, isHistory);
+      break;
     case MESSAGETYPE.ARTICLE:
-      await handArticleMessage(item, isHistory)
-      break
+      await handArticleMessage(item, isHistory);
+      break;
     case MESSAGETYPE.VIDEO:
-      await handleVideoMessage(item, isHistory)
-      break
+      await handleVideoMessage(item, isHistory);
+      break;
     case MESSAGETYPE.EXITGROUP:
       await handleExitGroup(item);
-      callback(item, isHistory)
-      break
+      callback(item, isHistory);
+      break;
     case MESSAGETYPE.NEWFRIEND:
       //新朋友 告诉渲染进程做相应处理
-      notifyRenderer('send-friend-request', {})
-      callback(item, isHistory)
-      break
+      notifyRenderer("send-friend-request", {});
+      callback(item, isHistory);
+      break;
     case MESSAGETYPE.QUOTE:
       //引用消息
-      await handleQuoteMessage(item, isHistory)
-      break
+      await handleQuoteMessage(item, isHistory);
+      break;
     // 电话消息
     case 18:
-      await handleTelMessage(item, isHistory)
-      break
+      await handleTelMessage(item, isHistory);
+      break;
     // 退群消息
     case MESSAGETYPE.INFORMEXITGROUP:
       // handleTelMessage(item, isHistory)
       await handleExitGroup(item);
       callback(item);
-      break
+      break;
     // 合并消息
     case 30:
-      await handleHeBingMessage(item, isHistory)
-      break
+      await handleHeBingMessage(item, isHistory);
+      break;
 
     case MESSAGETYPE.CHANGEDGROUPNAME:
       //群聊名称修改
-      await handleChangeChatGroupName(item, isHistory)
-      break
+      await handleChangeChatGroupName(item, isHistory);
+      break;
     case MESSAGETYPE.INTOGROUP:
     case MESSAGETYPE.BANADMIN:
       // 修改管理员
-      await handleGroupManagerChange(item)
+      await handleGroupManagerChange(item);
       callback(item);
-      break; 
+      break;
     case MESSAGETYPE.OUTLINK:
       // 外链分享
-      await handleOutLinkMessage(item)
-      break
+      await handleOutLinkMessage(item);
+      break;
     default:
-      callback(item, isHistory)
-      console.log(`identifyMessageType switch default:${item.messageType}`)
+      callback(item, isHistory);
+      console.log(`identifyMessageType switch default:${item.messageType}`);
   }
 }
 
@@ -369,26 +385,33 @@ async function unreadSetSession(chartList, isBatch = false) {
   }
 }
 
-async function getAllUnreadMessages(message){
+async function getAllUnreadMessages(message) {
   const pageSize = 50;
-  if(message.unreadGroupList){
-    for(let i=0;i<message.unreadGroupList.length;i++){
-      
+  if (message.unreadGroupList) {
+    for (let i = 0; i < message.unreadGroupList.length; i++) {
       const group = message.unreadGroupList[i];
-      let revokeMsg = [],revokeMsgIds=[];
-      
-      try{
+      let revokeMsg = [],
+        revokeMsgIds = [];
+
+      try {
         // 过滤撤回消息
-        
-        group.chartList.forEach(item => {
-          if (item.messageType == MESSAGETYPE.REVOKE || item.messageType == MESSAGETYPE.REVOKE_MANAGER) {
+
+        group.chartList.forEach((item) => {
+          if (
+            item.messageType == MESSAGETYPE.REVOKE ||
+            item.messageType == MESSAGETYPE.REVOKE_MANAGER
+          ) {
             revokeMsg.push(item);
           }
         });
         // 过滤掉被撤回的消息
-        group.chartList = group.chartList.filter(item => {
+        group.chartList = group.chartList.filter((item) => {
           revokeMsgIds.push(item.messageBody.messageId);
-          return !revokeMsg.some(item2 => item2.messageBody.withdrawMessageId === item.messageBody.clientMessageId)
+          return !revokeMsg.some(
+            (item2) =>
+              item2.messageBody.withdrawMessageId ===
+              item.messageBody.clientMessageId
+          );
         });
 
         const promises = group.chartList.map(item => {
@@ -402,64 +425,80 @@ async function getAllUnreadMessages(message){
               objectType: 3,
               chartType: 1,
               messageId: item,
-            })
+            });
             resolve();
-          })
-        })
-        await Promise.all([...promises,...promises2]).catch(e=>{
-          console.log("save data error",e);
+          });
         });
-      }catch(e){
-        console.log("处理未读消息错误",e)
+        await Promise.all([...promises, ...promises2]).catch((e) => {
+          console.log("save data error", e);
+        });
+      } catch (e) {
+        console.log("处理未读消息错误", e);
       }
 
       // console.log("getAllUnreadMessages 1111",group.groupId,group.unreadCount,group.chartList.length)
-      group.chartList.sort((a,b)=>{
-          return a.msgTime - b.msgTime
-        })
-      if(message.sortType ==="all" && group.unreadCount>0){
-        setSession(group.chartList[group.chartList.length-1],group.unreadCount,true)
+      group.chartList.sort((a, b) => {
+        return a.msgTime - b.msgTime;
+      });
+      if (message.sortType === "all" && group.unreadCount > 0) {
+        setSession(
+          group.chartList[group.chartList.length - 1],
+          group.unreadCount,
+          true
+        );
       }
-      if(message.sortType === "all" && group.unreadCount>40 && group.unreadCount > group.chartList.length){
-        
+      if (
+        message.sortType === "all" &&
+        group.unreadCount > 40 &&
+        group.unreadCount > group.chartList.length
+      ) {
         getHistoryMessageList({
           sortType: "desc",
           listCount: pageSize,
           msgTime: group.chartList[20].msgTime,
           thirdID: group.groupId,
           thirdType: 1,
-        })
-      }else if(message.sortType === 'desc' && group.chartList.length==pageSize){
-        
+        });
+      } else if (
+        message.sortType === "desc" &&
+        group.chartList.length == pageSize
+      ) {
         getHistoryMessageList({
           sortType: "desc",
           listCount: pageSize,
           msgTime: group.chartList[0].msgTime,
           thirdID: group.groupId,
           thirdType: 1,
-        })
+        });
       }
     }
   }
 
-  if(message.unreadFriendList){
-    for(let i=0;i<message.unreadFriendList.length;i++){
-      
+  if (message.unreadFriendList) {
+    for (let i = 0; i < message.unreadFriendList.length; i++) {
       const friend = message.unreadFriendList[i];
-      let revokeMsg = [],revokeMsgIds=[];
-      
-      try{
+      let revokeMsg = [],
+        revokeMsgIds = [];
+
+      try {
         // 过滤撤回消息
-        
-        friend.chartList.forEach(item => {
-          if (item.messageType == MESSAGETYPE.REVOKE || item.messageType == MESSAGETYPE.REVOKE_MANAGER) {
+
+        friend.chartList.forEach((item) => {
+          if (
+            item.messageType == MESSAGETYPE.REVOKE ||
+            item.messageType == MESSAGETYPE.REVOKE_MANAGER
+          ) {
             revokeMsg.push(item);
           }
         });
         // 过滤掉被撤回的消息
-        friend.chartList = friend.chartList.filter(item => {
+        friend.chartList = friend.chartList.filter((item) => {
           revokeMsgIds.push(item.messageBody.messageId);
-          return !revokeMsg.some(item2 => item2.messageBody.withdrawMessageId === item.messageBody.clientMessageId)
+          return !revokeMsg.some(
+            (item2) =>
+              item2.messageBody.withdrawMessageId ===
+              item.messageBody.clientMessageId
+          );
         });
 
         const promises = friend.chartList.map(item => {
@@ -473,45 +512,59 @@ async function getAllUnreadMessages(message){
               objectType: 3,
               chartType: 0,
               messageId: item,
-            })
+            });
             resolve();
-          })
-        })
-        await Promise.all([...promises,...promises2]).catch(e=>{
-          console.log("save data error",e);
+          });
         });
-      }catch(e){
-        console.log("处理未读消息错误",e)
+        await Promise.all([...promises, ...promises2]).catch((e) => {
+          console.log("save data error", e);
+        });
+      } catch (e) {
+        console.log("处理未读消息错误", e);
       }
 
-      
-      friend.chartList.sort((a,b)=>{
-          return a.msgTime - b.msgTime
-        })
-      if(message.sortType ==="all" && friend.unreadCount>0){
-        setSession(friend.chartList[friend.chartList.length-1],friend.unreadCount,true)
+      friend.chartList.sort((a, b) => {
+        return a.msgTime - b.msgTime;
+      });
+      if (message.sortType === "all" && friend.unreadCount > 0) {
+        setSession(
+          friend.chartList[friend.chartList.length - 1],
+          friend.unreadCount,
+          true
+        );
       }
-      if(message.sortType === "all" && friend.unreadCount>40 && friend.unreadCount > friend.chartList.length){
-        
+      if (
+        message.sortType === "all" &&
+        friend.unreadCount > 40 &&
+        friend.unreadCount > friend.chartList.length
+      ) {
         getHistoryMessageList({
           sortType: "desc",
           listCount: pageSize,
           msgTime: friend.chartList[20].msgTime,
           thirdID: friend.friendUserId,
           thirdType: 0,
-        })
-      }else if(message.sortType === 'desc' && friend.chartList.length==pageSize){
-        
+        });
+      } else if (
+        message.sortType === "desc" &&
+        friend.chartList.length == pageSize
+      ) {
         getHistoryMessageList({
           sortType: "desc",
           listCount: pageSize,
           msgTime: friend.chartList[0].msgTime,
           thirdID: friend.friendUserId,
           thirdType: 0,
-        })
+        });
       }
     }
   }
-
 }
-export { handleFirendMessage, handleGroupMessage, handleChatMessage, handleChatRevokeMessage, telMessage,getAllUnreadMessages }
+export {
+  handleFirendMessage,
+  handleGroupMessage,
+  handleChatMessage,
+  handleChatRevokeMessage,
+  telMessage,
+  getAllUnreadMessages,
+};

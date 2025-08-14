@@ -128,6 +128,8 @@ import videojs from "video.js";
 import "video.js/dist/video-js.css";
 import useI18nPath from "@/hook/useI18n";
 import VirtualGrid from "@/components/VirtualGrid.vue";
+import { PREVIEW_SOURCE } from "@/constants/index";
+
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron.ipcRenderer;
 const mediaUrl = ref("");
@@ -155,16 +157,12 @@ const dragStart = ref({ x: 0, y: 0 });
 const showNavigation = ref(false);
 
 let player = null;
-const currentSession = ref({})
 const msgSource = ref('')
 // 初始化URL和获取媒体列表
 const initUrl = async (query) => {
-  const { url, type, tableName, source, clientMsgID } = query;
+  const { url, type, source, clientMsgID, thirdID, thirdType, id } = query;
   msgSource.value = source
-  currentSession.value = {
-    chartType:tableName.includes('friend')?0:1,
-    thirdID:tableName.split('_').pop()
-  }
+
   mediaUrl.value = `file://${decodeURIComponent(url)}`;
   mediaType.value = type || "image";
 
@@ -176,7 +174,8 @@ const initUrl = async (query) => {
 
   // 从主进程获取媒体列表
   const result = await ipcRenderer.invoke("get-media-list", {
-    tableName,
+    thirdID,
+    thirdType,
     source,
     clientMsgID,
   });
@@ -188,9 +187,15 @@ const initUrl = async (query) => {
       type: item.type,
     }));
     // 找到当前媒体在列表中的索引
-    currentIndex.value = currentMediaList.value.findIndex(
-      (item) => item.clientMsgID == clientMsgID
-    );
+    if(source===PREVIEW_SOURCE.CHAT){
+        currentIndex.value = currentMediaList.value.findIndex(
+        (item) => item.clientMsgID == clientMsgID
+      );
+    }else{
+        currentIndex.value = currentMediaList.value.findIndex(
+        (item) => item._id == id
+      );
+    }
   }
   getCurrentImageIsBigImage()
 };
@@ -596,7 +601,7 @@ watch(()=>currentIndex.value,(val)=>{
 const isMac = ref(true);
 const downLoadBigImage = async () => {
   const index = currentIndex.value
-  const res = await ipcRenderer.invoke("downLoadBigImage", {...currentMedia.value},{...currentSession.value});
+  const res = await ipcRenderer.invoke("downLoadBigImage", {...currentMedia.value});
   const query = {...route.query}
   query.url = res
   await initUrl(query);

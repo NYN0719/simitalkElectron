@@ -91,9 +91,9 @@ let schemaPopoverData = reactive({
 const openUserService = async () => {
   let groupValue = '';
   if(import.meta.env.VITE_APP_TYPE == 'global'){
-    groupValue = locale.value == 'en-US' ? 'simiworld_user_service_agreement_english' : 'simiworld_user_service_agreement'
+    groupValue = locale.value == 'en_US' ? 'simiworld_user_service_agreement_english' : 'simiworld_user_service_agreement'
   }else{
-    groupValue = locale.value == 'en-US' ? 'simitalk_user_service_agreement_english' : 'simitalk_user_service_agreement'
+    groupValue = locale.value == 'en_US' ? 'simitalk_user_service_agreement_english' : 'simitalk_user_service_agreement'
   }
   const config = await useAsyncData("getConfig",{
     group:groupValue
@@ -104,9 +104,9 @@ const openUserService = async () => {
 const openPrivacyPolicy = async () => {
   let groupValue = '';
   if(import.meta.env.VITE_APP_TYPE == 'global'){
-    groupValue = locale.value == 'en-US' ? 'simiworld_user_privacy_policy_english' : 'simiworld_user_privacy_policy'
+    groupValue = locale.value == 'en_US' ? 'simiworld_user_privacy_policy_english' : 'simiworld_user_privacy_policy'
   }else{
-    groupValue = locale.value == 'en-US' ? 'simitalk_user_privacy_policy_english' : 'simitalk_user_privacy_policy'
+    groupValue = locale.value == 'en_US' ? 'simitalk_user_privacy_policy_english' : 'simitalk_user_privacy_policy'
   }
   const config = await useAsyncData("getConfig",{
     group:groupValue

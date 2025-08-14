@@ -83,37 +83,6 @@ class GroupManager {
             });
         });
     }
-    async checkAndAddColumnsIfNeeded(columnsMap: Record<string, string>) {
-        const db = getDatabaseConnection();
-        // 查询表结构，获取已有字段
-        const getColumnsSql = `PRAGMA table_info(${this.tableName})`;
-        const existingColumns: string[] = await new Promise((resolve, reject) => {
-            db?.all(getColumnsSql, (err, rows) => {
-                if (err) {
-                    console.error('checkAndAddColumnsIfNeeded PRAGMA error:', err);
-                    reject(err);
-                } else {
-                    resolve(rows.map((row: any) => row.name));
-                }
-            });
-        });
-        for (const column in columnsMap) {
-            if (existingColumns.includes(column)) {
-                continue; // 已存在则跳过
-            }
-            const sql = `ALTER TABLE ${this.tableName} ADD COLUMN ${column} ${columnsMap[column]}`;
-            await new Promise<void>((resolve, reject) => {
-                db?.run(sql, (err) => {
-                    if (err) {
-                        console.error(`checkAndAddColumnsIfNeeded error:`, err);
-                        reject(err);
-                    } else {
-                        resolve();
-                    }
-                });
-            });
-        }
-    }
     async getGroupById(id:number): Promise<any | null> {
         return new Promise((resolve, reject) => {
             const sql = `SELECT * FROM ${this.tableName} WHERE id = ?`;
