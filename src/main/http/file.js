@@ -101,7 +101,7 @@ export async function getFileDownHeaders(headers, url) {
             throw new Error(`downLoadChunkOracle Unexpected status code: ${response.status}`);
         }
     } catch (error) {
-        throw error;
+        throw error?.message;
     }
 }
 
@@ -146,7 +146,7 @@ export async function downLoadChunkOracle(data) {
         console.log(`downLoadChunkOracle error for ${newUrl}:`, error?.message);
         
         // 其他错误抛出异常，让上层处理重试逻辑
-        throw error;
+        throw error?.message;
     }
 }
 

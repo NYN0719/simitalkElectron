@@ -19,6 +19,8 @@ async function handleHeBingMessage(msgItem, isHistory) {
       messageList.map(async (item) => {
         // 下载图片
         if (item.messageType == 1) {
+          const parseMsgContent = item.msgContent ? JSON.parse(item.msgContent) : {}
+          item.msgContent = JSON.stringify(Object.assign(parseMsgContent,{localUrl:''}))
           const fileSliceDownloader = new FileDownloader({
             fileName: `${item._id}.${item.picSuffix}`,
             fileUrl: item.image,
@@ -26,16 +28,29 @@ async function handleHeBingMessage(msgItem, isHistory) {
           try {
             const res = await fileSliceDownloader.downloadFile();
             item.localUrl = res;
-            const parseMsgContent = item.msgContent ? JSON.parse(item.msgContent) : {}
             item.msgContent = JSON.stringify(Object.assign(parseMsgContent,{localUrl:res}))
           } catch (error) {
-            console.error("Download file error:", error);
+            console.error("Download file error:", error?.message);
           }
         }
         // 下载视频
         if (item.messageType == 13) {
           try {
             if(!item.videoImage){return}
+            item.percentage = 0
+            item.fileState = 0
+            item.msgContent = JSON.stringify({
+              fileURL:item.video,
+              fileName: item.fileName,
+              fileSuffix: item.fileSuffix,
+              fileType: 5,
+              fileState:item.fileState,
+              videoImageUrl:item.video,
+              percentage:0,
+              localUrl:'',
+              fileSize:item.fileSize,
+              videoImageLocalUrl:'',
+            })
             const parsedUrl = new URL(item.videoImage);
             const fileNameWithExt = path.basename(parsedUrl.pathname);
             const fileSliceDownloader = new FileDownloader({
@@ -44,8 +59,7 @@ async function handleHeBingMessage(msgItem, isHistory) {
             });
             const res = await fileSliceDownloader.downloadFile();
             item.videoImageLocalUrl = res;
-            item.percentage = 0
-            item.fileState = 0
+          
             item.msgContent = JSON.stringify({
               fileURL:item.video,
               fileName: item.fileName,

@@ -128,6 +128,8 @@ import videojs from "video.js";
 import "video.js/dist/video-js.css";
 import useI18nPath from "@/hook/useI18n";
 import VirtualGrid from "@/components/VirtualGrid.vue";
+import { PREVIEW_SOURCE } from "@/constants/index";
+
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron.ipcRenderer;
 const mediaUrl = ref("");
@@ -158,7 +160,7 @@ let player = null;
 const msgSource = ref('')
 // 初始化URL和获取媒体列表
 const initUrl = async (query) => {
-  const { url, type, source, clientMsgID, thirdID, thirdType } = query;
+  const { url, type, source, clientMsgID, thirdID, thirdType, id } = query;
   msgSource.value = source
 
   mediaUrl.value = `file://${decodeURIComponent(url)}`;
@@ -185,9 +187,15 @@ const initUrl = async (query) => {
       type: item.type,
     }));
     // 找到当前媒体在列表中的索引
-    currentIndex.value = currentMediaList.value.findIndex(
-      (item) => item.clientMsgID == clientMsgID
-    );
+    if(source===PREVIEW_SOURCE.CHAT){
+        currentIndex.value = currentMediaList.value.findIndex(
+        (item) => item.clientMsgID == clientMsgID
+      );
+    }else{
+        currentIndex.value = currentMediaList.value.findIndex(
+        (item) => item._id == id
+      );
+    }
   }
   getCurrentImageIsBigImage()
 };
