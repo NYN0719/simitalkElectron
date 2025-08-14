@@ -1,6 +1,9 @@
 // 应用内快捷键管理器
 import { ipcMain, BrowserWindow } from "electron";
 import { getState } from "./ele-store";
+import { notifyRenderer } from "./ipcMain/ipcMainEvents";
+import Screenshots from "electron-screenshots";
+import { platform } from "os";
 
 class AppShortcutsManager {
   constructor() {
@@ -137,7 +140,6 @@ class AppShortcutsManager {
   handleScreenshot(sender) {
     try {
       // 直接创建Screenshots实例，使用与IPC相同的方式
-      const Screenshots = require("electron-screenshots");
       const screenshotInstance = new Screenshots();
 
       // 设置一次性事件监听器
@@ -149,8 +151,6 @@ class AppShortcutsManager {
           const dataUrl = `data:image/png;base64,${base64String}`;
           const data = { dataUrl, bounds };
 
-          // 导入notifyRenderer函数
-          const { notifyRenderer } = require("./ipcMain/ipcMainEvents");
           notifyRenderer("screenshots-result", data);
         } catch (error) {
           console.error("Error processing screenshot via shortcut:", error);
@@ -231,7 +231,6 @@ class AppShortcutsManager {
 
   // 标准化按键
   normalizeKeys(keys) {
-    const { platform } = require("os");
     const isMac = platform() === "darwin";
 
     return keys
