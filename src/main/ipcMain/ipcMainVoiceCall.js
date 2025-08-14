@@ -20,10 +20,12 @@ app.allowRendererProcessReuse = false;
 // 监听预览请求
 ipcMain.on('start-voice-call', async (event, data) => {
   const { userInfo } = getState();
-  const channel = `${userInfo.id}-${thirdID}`
   const { thirdID } = data;
 
-  sendMessage(thirdID);
+  const channel = `${userInfo.id}-${thirdID}`
+  
+
+  sendMessage(thirdID,channel);
   
   openVoiceWindow({thirdID,channel})
 });
@@ -40,17 +42,17 @@ function openVoiceWindow(data){
   );
 }
 
-function sendMessage(thirdID) {
+function sendMessage(thirdID,channel) {
   const socketMsg = {
     sendUserId: 600,
     clientTableId: thirdID,
     messageType: 131,
     messageBody: {
       friendId: thirdID,
-      callData: JSON.stringify({"callState":1,"callTime":0,"channelName":`${userInfo.id}-${thirdID}`}),
+      callData: JSON.stringify({"callState":1,"callTime":0,"channelName":channel}),
       msgTime: Date.now(),
       messageId: '504e96af4c524401b4216400d1a54002',
-      channelName: `${userInfo.id}-${thirdID}`,
+      channelName: channel,
       isNew: true,
     },
     chartType: 0,
