@@ -17,7 +17,9 @@ export default defineConfig({
         input: {
           index: resolve(__dirname, 'src/main/index.js'),
           // 假设你的 worker 文件在 src/main/workers 目录下
-          'workers/sensitiveWordsWorker': resolve(__dirname, 'src/main/workers/sensitiveWordsWorker.js')
+          'workers/sensitiveWordsWorker': resolve(__dirname, 'src/main/workers/sensitiveWordsWorker.js'),
+          // 添加快捷键冲突检测工具
+          'utils/hotkeyConflictDetector': resolve(__dirname, 'src/main/utils/hotkeyConflictDetector.js')
         },
       }
     },

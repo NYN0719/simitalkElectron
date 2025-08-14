@@ -400,7 +400,7 @@ const sendMsg = async (obj) => {
                         style="width: 100%; height: 100%"
                       />
                     </div>
-                    <span style="padding: 1px 0">{{
+                    <span style="padding: 1px 0;color: #000;">{{
                       data.markName || data.userMarkName || data.userNick
                     }}</span>
                   </el-checkbox>
@@ -426,7 +426,7 @@ const sendMsg = async (obj) => {
                   style="width: 100%; height: 100%;border-radius: 20px;"
                 />
               </div>
-              <span style="padding: 1px 0">{{
+              <span style="padding: 1px 0; color: #000;">{{
                 data.markName || data.userNick
               }}</span>
               <div class="deleicon" @click="deleSelectFriend(data, i)">
@@ -534,6 +534,7 @@ const sendMsg = async (obj) => {
   .selectTitle {
     /* margin-bottom: 46px; */
     padding-bottom: 20px;
+    color: #000;
   }
 
   .deleicon {
@@ -541,11 +542,18 @@ const sendMsg = async (obj) => {
   }
 }
 :deep(.el-checkbox__label) {
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 50%;
   display: flex !important;
   align-items: center !important;
   width: 100% !important;
 }
-
+:deep(.el-checkbox__inner) {
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 50% !important; /* 设置为圆形 */
+}
 </style>
 <style>
 .friendBox .el-dialog {

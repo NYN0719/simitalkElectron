@@ -94,7 +94,8 @@ function callback(msgItem) {
   };
   handleReadCallback(reData);
 }
-async function downloadBigImage(msgData, session) {
+async function downloadBigImage(msgData) {
+  console.log('开始下载大图')
   const parseMsgContent = JSON.parse(msgData.msgContent);
   const fileSliceDownloader = new FileDownloader({
     fileName: `${msgData.clientMsgID}.${parseMsgContent.picSuffix}`,
@@ -104,10 +105,11 @@ async function downloadBigImage(msgData, session) {
   if (res) {
     parseMsgContent.localUrl = res;
     parseMsgContent.isDownloadBigImage = 1;
+    console.log('下载大图成功')
   }
   msgData.msgContent = JSON.stringify(parseMsgContent);
   updateDataChat({
-    thirdID: session.thirdID,
+    thirdID: msgData.sessionID,
     clientMsgID: msgData.clientMsgID,
     msgContent: msgData.msgContent,
   });

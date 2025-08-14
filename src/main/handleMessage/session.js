@@ -1,15 +1,14 @@
-import { getSessionByThirIdFromTable, insertSessionToTable, updateSessionToTable, getSessionAllFromTable, insertOrReplaceSessionToTable } from '../SQLite/sessionSQLiteManager'
 import { notifyRenderer, updateFriendList } from '../ipcMain/ipcMainEvents'
 import { store } from '../ele-store'
 import { getSessionContent } from "../utils"
-import { updateUnreadCount } from '../index'
 const userId = store.get(`state.userInfo.id`)
 import { MESSAGETYPE } from "../constant";
 import { debounce } from '../utils/index'
-// @/common/utils/init
 import { useAsyncData } from "../http/index";
 import FriendManager from "../SQLite/friendManager";
 import ChatManager from "../SQLite/chatManager";
+import SessionManager from '../SQLite/sessionManager.ts'
+
 /**
  * 设置会话信息。
  * @param {Object} item 包含会话相关数据的对象
@@ -23,7 +22,7 @@ async function setSession(item, length,forceAdd) {
   // 根据新建项目类型获取相应的ID
   const thirdID = newItem.groupId || newItem.clientTableId
   // 从会话表中根据thirdID获取会话信息
-  const sessionArr = await getSessionByThirIdFromTable(thirdID)
+  const sessionArr = await SessionManager.getSessionByThirdID(thirdID)
   // 处理获取的会话信息，确保其为单个对象或null
   const sessionObj = sessionArr && sessionArr[0] ? sessionArr[0] : null;
   // 初始化会话图片和名称变量
@@ -83,7 +82,7 @@ async function setSession(item, length,forceAdd) {
     sessionObj.sessionTime = newItem.msgTime || new Date().getTime()
   
     // 将更新后的会话对象写回会话表
-    await updateSessionToTable(sessionObj)
+    await SessionManager.updateSessionByThirdID(sessionObj.thirdID,sessionObj)
     await notifyRendererSession()
     return ({ type: 1 })
   } else {
@@ -176,11 +175,11 @@ async function setSession(item, length,forceAdd) {
       sessionObj.sessionName = newItem.messageBody.groupName
     }
     try {
-      await insertSessionToTable(sqlData)
+      SessionManager.insertSessionToTable(sqlData)
       await notifyRendererSession()
       return ({ type: 1 })
     } catch (error) {
-      console.error('setSession insertSessionToTable error', error)
+      console.error('SessionManager.insertSessionToTable error', error)
     }
   }
 }
@@ -199,7 +198,7 @@ async function notifyRendererSession() {
     // 消息在0.1秒内不重复通知
     if(new Date().getTime() - lastNotifyTime < 100||oneForwarding){
       // console.log('0.1秒内不重复通知')
-      sessionArr = await getSessionAllFromTable()
+      sessionArr = await SessionManager.getSessionAllFromTable()
       // 以sessionArr构建Map，方便查找
       const sessionMap = new Map(sessionArr.map(item => [item.thirdID, item]))
       const newSessionList = []
@@ -225,7 +224,7 @@ async function notifyRendererSession() {
       debounceNotifyRendererSession()
     }else{
       // console.log('排序')
-      sessionArr = await getSessionAllFromTable()
+      sessionArr = await SessionManager.getSessionAllFromTable()
       oldSessionArr = sessionArr
       sessionArr = sessionArr.sort((a, b) => a.thirdID - b.thirdID)
       notifyRenderer('notifyRendererSession', sessionArr)
@@ -244,7 +243,7 @@ async function notifyRendererSession() {
 
 const debounceNotifyRendererSession = debounce(async()=>{
   // console.log('防抖')
-  const sessionArr = await getSessionAllFromTable()
+  const sessionArr = await SessionManager.getSessionAllFromTable()
   oldSessionArr = sessionArr
   notifyRenderer('notifyRendererSession', sessionArr)
   lastNotifyTime = new Date().getTime()
@@ -252,7 +251,7 @@ const debounceNotifyRendererSession = debounce(async()=>{
 
 async function updateSessionToTableAndNotifyRenderer(data) {
   try {
-    await insertOrReplaceSessionToTable(data)
+    await SessionManager.insertSessionToTable(data)
     await notifyRendererSession()
   } catch (error) {
     console.error('updateSessionToTableAndNotifyRenderer error', error)

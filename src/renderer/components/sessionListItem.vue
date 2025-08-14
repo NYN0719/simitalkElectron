@@ -10,12 +10,12 @@
     :data-session-id="item.thirdID"
   >
     <div class="img-head">
-      <el-badge is-dot :hidden="!item.disturbSetting || item.unreadNum==0">
+      <el-badge is-dot :hidden="!item.disturbSetting || !item.unreadNum || item.unreadNum==0">
         <SessionAvatar :sessionItem="item" />
       </el-badge>
       <i
         class="session-list-info-unread"
-        v-if="item.unreadNum !== 0 && item.disturbSetting != 1"
+        v-if="item.unreadNum && item.unreadNum !== 0 && item.disturbSetting != 1"
         >{{ item.unreadNum > 99 ? "..." : item.unreadNum }}</i
       >
     </div>

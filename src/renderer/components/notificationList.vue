@@ -9,6 +9,8 @@ const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
 
 import { useChatStore } from "@/store/pinia";
+import { sendMessage } from "@/common/utils/ipcRendererEvents";
+import { messageIdGenerator } from "@/common/utils/encrypt";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
 const props = defineProps({
@@ -36,7 +38,7 @@ const handleFriendReq = async (id, ind, item) => {
   const userVerifyFriendObj = await useAsyncData("userVerifyFriend", reData);
   if (userVerifyFriendObj.resultCode === "200") {
     props.notificationListObj[ind].reqState = 1;
-    $message.success(getI18nPath('added'));
+    $message.success(getI18nPath("added"));
     cancelAddFriend();
     getFriendListAndGroupList();
     sendMsg(item);
@@ -54,10 +56,37 @@ const sendMsg = async (item) => {
     unreadNum: 0,
     show: 0,
   };
+
+  // 设置导航和会话
   chatStore.setNavInd(1);
   ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
   chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
   chatStore.getChaList({ thirdID: thirdID, isFirst: true });
+
+  // 发送欢迎消息
+  try {
+    const welcomeMessage = "我已成为你的好友，可以进行聊天了！";
+    const clientMessageId = messageIdGenerator();
+
+    const messageData = {
+      messageType: 0, // 文本消息
+      chartType: 0, // 好友消息
+      msgContent: welcomeMessage,
+      groupId: thirdID,
+      targetID: thirdID,
+      disturbSetting: 0,
+      isTop: 0,
+      messageBody: {
+        clientMessageId,
+      },
+    };
+
+    // 发送消息
+    await sendMessage(messageData);
+    console.log("欢迎消息发送成功");
+  } catch (error) {
+    console.error("发送欢迎消息失败:", error);
+  }
 };
 </script>
 <template>
@@ -82,11 +111,11 @@ const sendMsg = async (item) => {
           class="notification-btn"
           v-if="item.reqState === 0"
           @click="handleFriendReq(item.requestUserId, index, item)"
-          >{{ getI18nPath('accept') }}</el-button
+          >{{ getI18nPath("accept") }}</el-button
         >
-        <el-button type="info" link disabled class="notification-btn" v-else
-          >{{ getI18nPath('added') }}</el-button
-        >
+        <el-button type="info" link disabled class="notification-btn" v-else>{{
+          getI18nPath("added")
+        }}</el-button>
         <!-- <span v-else>已添加</span> -->
       </li>
       <li v-if="notificationListObj.length === 0" class="disCenter">
@@ -151,5 +180,7 @@ const sendMsg = async (item) => {
 }
 </style>
 <style>
-.add-friend-dialog{app-region: no-drag;}
+.add-friend-dialog {
+  app-region: no-drag;
+}
 </style>

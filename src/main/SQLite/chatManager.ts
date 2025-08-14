@@ -262,7 +262,7 @@ class ChatManager {
         item.messageTranslateContent,
         item.messageTranslateStatus,
         item.callIdList || "",
-        item?.isUnread || 0,
+        item.msgBelong ==0?0:(item?.isUnread || 0),
       ];
       const db = getDatabaseConnection();
       db?.run(sql, params, function (err) {
@@ -786,18 +786,31 @@ class ChatManager {
       );
     });
   }
-
-  async setSessionMsgUnreadStatus(
+  // 获取媒体列表
+  async getMediaList(sessionID: number, msgTypes=[1,13]) {
+    const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND msgType IN (${msgTypes.join(",")}) ORDER BY msgTime ASC`;
+    const db = getDatabaseConnection();
+    return new Promise<ChatDataStruct[]>((resolve, reject) => {
+      db?.all(sql, [sessionID], (err, rows: ChatDataStruct[]) => {
+        if (err) {
+          console.error("getMediaList error:", err);
+          reject(err);
+        } else {
+          resolve(rows || []);
+        }
+      });
+    });
+  }
+  async clearSessionMsgUnreadStatus(
     sessionID: number,
-    chatType: number,
-    isUnread: number
+    chatType: number
   ): Promise<void> {
-    const sql = `UPDATE ${this.tableName} SET isUnread = ? WHERE sessionID = ? AND chatType = ?`;
+    const sql = `UPDATE ${this.tableName} SET isUnread = 0 WHERE sessionID = ? AND chatType = ? AND isUnread = 1`;
     const db = getDatabaseConnection();
     return new Promise<void>((resolve, reject) => {
-      db?.run(sql, [isUnread, sessionID, chatType], (err) => {
+      db?.run(sql, [sessionID, chatType], (err) => {
         if (err) {
-          console.error("setSessionMsgUnreadStatus error:", err);
+          console.error("clearSessionMsgUnreadStatus error:", err);
           reject(err);
         } else {
           resolve();

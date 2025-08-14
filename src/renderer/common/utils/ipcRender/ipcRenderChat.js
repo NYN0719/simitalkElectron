@@ -164,12 +164,16 @@ ipcRenderer.on('pushDataChat', async (event, data) => {
         return;
     }
     if(!chatStore.chatListIsScrolledToBottom){
-        console.log("chatStore.unreadInfo.unreadNewMsgCount",chatStore.unreadInfo.unreadNewMsgCount)
+        // console.log("chatStore.unreadInfo.unreadNewMsgCount",chatStore.unreadInfo.unreadNewMsgCount)
         if(data.thirdID == chatStore.nowSession.thirdID){
-            chatStore.updateUnreadInfo({
-                unreadNewMsg: chatStore.unreadInfo.unreadNewMsg || data.msgData.clientMsgID,
-                unreadNewMsgCount: (chatStore.unreadInfo.unreadNewMsgCount || 0) + 1,
-            })
+            ipcRenderer.send('clearSessionMsgUnreadStatus', { thirdID: chatStore.nowSession.thirdID, thirdType: chatStore.nowSession.thirdType })
+            if(data.msgData.senderID != chatStore.userInfo.id){
+                chatStore.updateUnreadInfo({
+                    unreadNewMsg: chatStore.unreadInfo.unreadNewMsg || data.msgData.clientMsgID,
+                    unreadNewMsgCount: (chatStore.unreadInfo.unreadNewMsgCount || 0) + 1,
+                })
+            }
+
         }
         
         return;

@@ -12,11 +12,12 @@ import { updateSessionToTableAndNotifyRenderer } from "../handleMessage/session.
 import { pushDataChat, updateDataChat } from '../ipcMain/ipcMainChat.js'
 import { videoMsgBodyToMsgContent } from './uitls/msgBodyToMsgContent.js'
 import { videoMsgToSocketMsg } from "./uitls/msgToSocketMsg.js";
-import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
 import ChatManager from "../SQLite/chatManager";
+import SessionManager from '../SQLite/sessionManager.ts'
+
 export async function insertVideoToChatOrGroup(data) {
     const { messageType, chartType, messageBody } = data;
     const userInfo = store.get(`state.userInfo`);
@@ -41,7 +42,7 @@ export async function insertVideoToChatOrGroup(data) {
             console.error('insertFileChat error', error)
         }
         const friend = await FriendManager.getFriendByUserId(data.targetID)
-        const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
+        const localSession = await SessionManager.getSessionByThirdID(data.targetID) || [];
         const sessionItem = {
             ...localSession[0],
             thirdID: data.targetID,
@@ -50,7 +51,6 @@ export async function insertVideoToChatOrGroup(data) {
             sessionName: friend.markName || friend.userNick,
             sessionContent: getI18nMainPath('sendMessage.sendVideoMsg.video'),
             sessionTime: msgTime,
-            unreadNum: 0,
             show: 0,
         };
        await updateSessionToTableAndNotifyRenderer(sessionItem);
@@ -62,7 +62,7 @@ export async function insertVideoToChatOrGroup(data) {
             console.error('insertOrReplaceGroupChatToTable error', error)
         }
         const group = await GroupManager.getGroupById(data.targetID)
-        const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
+        const localSession = await SessionManager.getSessionByThirdID(data.targetID) || [];
         const sessionItem = {
             ...localSession[0],
             thirdID: data.targetID,
@@ -71,7 +71,6 @@ export async function insertVideoToChatOrGroup(data) {
             sessionName: group.groupName,
             sessionContent: getI18nMainPath('sendMessage.sendVideoMsg.video'),
             sessionTime: msgTime,
-            unreadNum: 0,
             show: 0,
         };
         await updateSessionToTableAndNotifyRenderer(sessionItem);

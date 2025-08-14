@@ -15,7 +15,7 @@ import {
 import { insertImageChat } from "../common/utils/ipcRender/ipcRenderImg";
 import { useChatStore } from "@/store/pinia";
 import { uploadFile, uploadImge, shengWangGetToken } from "@/api";
-import { formatBytes, isEmptyObj,formatString } from "@/common/utils";
+import { formatBytes, isEmptyObj, formatString } from "@/common/utils";
 import base64ToFile from "@/common/utils/base64ToFile";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import emojiList from "@/common/utils/emoji";
@@ -25,12 +25,17 @@ import { getUserInfo } from "@/store";
 import useQuote from "@/hook/useQuote.js";
 import useFile from "@/hook/useFile";
 import eventBus from "@/common/utils/eventBus";
-import { updateFileToChatOrGroup,getSingleChatById } from "@/common/utils/ipcRender/ipcRenderChat";
+import {
+  updateFileToChatOrGroup,
+  getSingleChatById,
+} from "@/common/utils/ipcRender/ipcRenderChat";
 import CommonAvatarImage from "./commonAvatarImage.vue";
 import { MESSAGE_MAX_LENGTH } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 import { createMessage } from "@/common/plugins/globalMessage";
-import { getState,setState } from '@/store';
+import { getState, setState } from "@/store";
+import { Check, Warning, CircleClose } from "@element-plus/icons-vue";
+import { useAppShortcuts } from "@/composables/useAppShortcuts";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { saveImageByBase64, screenshots } = window.api;
 const { ipcRenderer } = window.electron;
@@ -38,6 +43,12 @@ const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
 const chatStore = useChatStore();
 const { sendQuoteMessage, quoteObj } = useQuote();
+
+// 快捷键管理器
+const { resetShortcutState, updateScreenshotShortcut } = useAppShortcuts();
+
+// 检测操作系统
+const isMac = ref(true);
 
 // 文件hook
 const {
@@ -77,13 +88,12 @@ const handleCompositionStart = () => {
 };
 const handleCompositionEnd = (event) => {
   isPinYin = false;
-  if(nowSession.value?.thirdType ==0) return
+  if (nowSession.value?.thirdType == 0) return;
   if (event.data == "@") {
     fetchUserInfo(nowSession.value);
     showSuggestions.value = true;
   }
 };
-
 
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
@@ -98,6 +108,82 @@ const sendType = ref(1);
 const showSendTips = ref(false);
 const EDITOR_SEND_TYPE = "editorSendType";
 const EDITOR_SEND_TIPS = "editorSendTipsList";
+
+// 从shortcutSetting加载发送方式配置
+const loadSendTypeFromShortcuts = async () => {
+  try {
+    const shortcutsConfig = await getState("getDefaultShortcuts");
+    if (
+      shortcutsConfig &&
+      shortcutsConfig.shortcuts &&
+      shortcutsConfig.shortcuts.sendMessage
+    ) {
+      const sendMessageKeys = shortcutsConfig.shortcuts.sendMessage.keys;
+
+      // 根据快捷键配置确定发送方式
+      if (sendMessageKeys.length === 0) {
+        sendType.value = 0; // 按钮发送
+      } else if (
+        sendMessageKeys.length === 1 &&
+        sendMessageKeys[0] === "Enter"
+      ) {
+        sendType.value = 1; // Enter发送
+      } else if (
+        sendMessageKeys.length === 2 &&
+        (sendMessageKeys.includes("⌘") || sendMessageKeys.includes("Ctrl")) &&
+        sendMessageKeys.includes("Enter")
+      ) {
+        sendType.value = 2; // Ctrl/Cmd + Enter发送
+      }
+
+      // 同步到editor的本地存储
+      setState(sendType.value, EDITOR_SEND_TYPE);
+    } else {
+      // 如果没有shortcuts配置，从editor本地配置加载
+      const editorSendType = await getState(EDITOR_SEND_TYPE);
+      sendType.value = editorSendType == undefined ? 1 : editorSendType;
+    }
+  } catch (error) {
+    console.error("加载发送方式配置失败:", error);
+    sendType.value = 1; // 默认值
+  }
+};
+
+// 监听发送方式变化，同步到shortcutSetting
+const syncSendTypeToShortcuts = async (newSendType) => {
+  try {
+    const shortcutsConfig = (await getState("getDefaultShortcuts")) || {
+      shortcuts: {},
+    };
+
+    // 根据发送方式更新快捷键配置
+    let newKeys = [];
+    switch (newSendType) {
+      case 0: // 按钮发送
+        newKeys = [];
+        break;
+      case 1: // Enter发送
+        newKeys = ["Enter"];
+        break;
+      case 2: // Ctrl/Cmd + Enter发送
+        newKeys = [isMac.value ? "⌘" : "Ctrl", "Enter"];
+        break;
+    }
+
+    if (!shortcutsConfig.shortcuts.sendMessage) {
+      shortcutsConfig.shortcuts.sendMessage = {};
+    }
+
+    shortcutsConfig.shortcuts.sendMessage.keys = newKeys;
+    shortcutsConfig.shortcuts.sendMessage.conflict = false;
+    shortcutsConfig.shortcuts.sendMessage.conflictMsg = "";
+
+    // 保存到shortcuts配置
+    setState(shortcutsConfig, "getDefaultShortcuts");
+  } catch (error) {
+    console.error("同步发送方式到快捷键设置失败:", error);
+  }
+};
 
 let isInserting = false; // 标志位
 let isDeleting = false; // 标志位，指示是否正在删除
@@ -176,7 +262,6 @@ function setCursorPosition(editor, targetPosition) {
 watch(
   () => chatStore.callListArr.length,
   (newLength, oldLength) => {
-    
     if (newLength < oldLength) {
       isDeleting = true;
     } else {
@@ -394,41 +479,107 @@ const closeContextMenu = () => {
 };
 
 // 添加和移除全局点击事件监听
-onMounted(() => {
+onMounted(async () => {
   document.addEventListener("click", closeContextMenu);
-  getState(EDITOR_SEND_TYPE).then(value=>{
-    sendType.value = value == undefined?1:value;
-  })
-  getState(EDITOR_SEND_TIPS).then(async value=>{
+
+  // 获取系统信息
+  try {
+    const systemInfo = await ipcRenderer.invoke("get-system-info");
+    isMac.value = systemInfo.osName === "macOS";
+  } catch (error) {
+    console.error("获取系统信息失败:", error);
+    // 如果获取失败，使用 navigator 作为备选
+    isMac.value = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
+    console.log("使用备选方法检测系统:", {
+      platform: navigator.platform,
+      isMac: isMac.value,
+    });
+  }
+
+  loadSendTypeFromShortcuts();
+  loadScreenshotShortcut();
+
+  // 监听shortcutSetting配置变化
+  let lastShortcutsConfig = null;
+  const checkShortcutsConfigChange = async () => {
+    try {
+      const currentConfig = await getState("getDefaultShortcuts");
+      const currentConfigStr = JSON.stringify(
+        currentConfig?.shortcuts?.sendMessage
+      );
+      const lastConfigStr = JSON.stringify(
+        lastShortcutsConfig?.shortcuts?.sendMessage
+      );
+
+      if (currentConfigStr !== lastConfigStr && currentConfig) {
+        lastShortcutsConfig = currentConfig;
+        await loadSendTypeFromShortcuts();
+      }
+
+      // 检查截图快捷键是否变化
+      const currentScreenshotStr = JSON.stringify(
+        currentConfig?.shortcuts?.screenshot
+      );
+      const lastScreenshotStr = JSON.stringify(
+        lastShortcutsConfig?.shortcuts?.screenshot
+      );
+
+      if (currentScreenshotStr !== lastScreenshotStr && currentConfig) {
+        await loadScreenshotShortcut();
+        // 同时更新快捷键管理器中的截图快捷键缓存
+        try {
+          await updateScreenshotShortcut();
+        } catch (error) {
+          console.error("更新截图快捷键缓存失败:", error);
+        }
+      }
+    } catch (error) {
+      console.error("检查shortcuts配置变化失败:", error);
+    }
+  };
+
+  // 每500ms检查一次配置变化
+  const shortcutsCheckInterval = setInterval(checkShortcutsConfigChange, 500);
+
+  // 存储定时器引用，以便在组件卸载时清除
+  window.editorShortcutsCheckInterval = shortcutsCheckInterval;
+
+  getState(EDITOR_SEND_TIPS).then(async (value) => {
     const userInfo = await getUserInfo();
-    if(!value || !Array.isArray(value) || !value.includes(userInfo.id)){
+    if (!value || !Array.isArray(value) || !value.includes(userInfo.id)) {
       showSendTips.value = true;
       let list = value;
-      if(!list || !Array.isArray(list)){
+      if (!list || !Array.isArray(list)) {
         list = [];
       }
-      list.push(userInfo.id)
-      setState(list,EDITOR_SEND_TIPS);
-      
+      list.push(userInfo.id);
+      setState(list, EDITOR_SEND_TIPS);
     }
     setTimeout(() => {
       showSendTips.value = false;
     }, 5000);
-  })
+  });
 });
 
+// 组件卸载时清理资源
 onBeforeUnmount(() => {
+  // 清除定时器
+  if (window.editorShortcutsCheckInterval) {
+    clearInterval(window.editorShortcutsCheckInterval);
+    delete window.editorShortcutsCheckInterval;
+  }
+  // 移除事件监听器
   document.removeEventListener("click", closeContextMenu);
 });
 
 const handlePaste = (event) => {
   event.preventDefault();
   const items = (event.clipboardData || window.clipboardData).items;
-  
+
   // 检查是否有富文本内容
-  const hasHtml = event.clipboardData.getData('text/html');
-  const hasText = event.clipboardData.getData('text/plain');
-  
+  const hasHtml = event.clipboardData.getData("text/html");
+  const hasText = event.clipboardData.getData("text/plain");
+
   if (hasHtml) {
     // 如果是 Word 内容，优先使用纯文本
     if (hasText) {
@@ -474,6 +625,63 @@ const scrollToBottom = () => {
     editor.value.scrollTop = editor.value.scrollHeight; // 设置滚动位置为内容的高度
   }
 };
+
+// 滚动到光标位置
+const scrollToCursor = () => {
+  if (!editor.value) return;
+  
+  const selection = window.getSelection();
+  if (!selection.rangeCount) return;
+  
+  // 创建一个临时元素来获取光标位置
+  const range = selection.getRangeAt(0);
+  const tempSpan = document.createElement('span');
+  tempSpan.style.position = 'absolute';
+  tempSpan.style.visibility = 'hidden';
+  tempSpan.innerHTML = '|'; // 插入一个字符来获取位置
+  
+  try {
+    range.insertNode(tempSpan);
+    
+    // 获取临时元素相对于编辑器的位置
+    const spanRect = tempSpan.getBoundingClientRect();
+    const editorRect = editor.value.getBoundingClientRect();
+    
+    // 计算光标在编辑器内容中的绝对位置
+    const cursorTopInEditor = spanRect.top - editorRect.top + editor.value.scrollTop;
+    const cursorBottomInEditor = cursorTopInEditor + spanRect.height;
+    
+    // 获取编辑器的可视区域
+    const viewTop = editor.value.scrollTop;
+    const viewBottom = viewTop + editor.value.clientHeight;
+    
+    // 判断是否需要滚动
+    const margin = 20; // 边距
+    
+    if (cursorBottomInEditor > viewBottom - margin) {
+      // 光标在可视区域下方，向下滚动
+      const newScrollTop = cursorBottomInEditor - editor.value.clientHeight + margin;
+      editor.value.scrollTop = Math.min(newScrollTop, editor.value.scrollHeight - editor.value.clientHeight);
+    } else if (cursorTopInEditor < viewTop + margin) {
+      // 光标在可视区域上方，向上滚动
+      const newScrollTop = cursorTopInEditor - margin;
+      editor.value.scrollTop = Math.max(newScrollTop, 0);
+    }
+    
+  } finally {
+    // 清理临时元素
+    if (tempSpan.parentNode) {
+      tempSpan.parentNode.removeChild(tempSpan);
+    }
+    
+    // 恢复光标位置
+    const newRange = document.createRange();
+    newRange.setStart(range.startContainer, range.startOffset);
+    newRange.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(newRange);
+  }
+};
 const insertNodeAtCaret = (node) => {
   const sel = window.getSelection();
   if (sel.rangeCount) {
@@ -516,17 +724,28 @@ const sendContent = async (nowSession) => {
   // 清理状态
 
   chatStore.setQuoteContent({});
-  chatStore.delSessionDraft({thirdID:nowSession.thirdID,thirdType:nowSession.thirdType});
+  chatStore.delSessionDraft({
+    thirdID: nowSession.thirdID,
+    thirdType: nowSession.thirdType,
+  });
+  chatStore.updateUnreadInfo({
+    unreadNewMsg: "",
+    unreadNewMsgCount: 0,
+  });
 
   // 先处理文本消息
   if (savedTextContent) {
     const clientMessageId = messageIdGenerator();
     if (savedTextContent.length > MESSAGE_MAX_LENGTH) {
-      $message.error(getI18nPath('messageTooLong'));
+      $message.error(getI18nPath("messageTooLong"));
       return false;
     }
 
-    if (quoteObj.value.clientMsgID && quoteObj.value.msgState!=4 && quoteObj.value.msgType!=9) {
+    if (
+      quoteObj.value.clientMsgID &&
+      quoteObj.value.msgState != 4 &&
+      quoteObj.value.msgType != 9
+    ) {
       // 发送引用消息
       await sendQuoteMessage(
         nowSession,
@@ -553,7 +772,10 @@ const sendContent = async (nowSession) => {
         },
       };
       await sendMessage(sendData);
-      _stat.push("sendMessage",`${nowSession.thirdType==1?'group':'friend'}_${nowSession.thirdID}`);
+      _stat.push(
+        "sendMessage",
+        `${nowSession.thirdType == 1 ? "group" : "friend"}_${nowSession.thirdID}`
+      );
       // eventBus.emit("scrollToBottom");
     }
   }
@@ -579,7 +801,7 @@ const sendContent = async (nowSession) => {
               messageBody: {
                 clientMessageId,
                 localUrl: saveData.filePath,
-                isDownloadBigImage:1
+                isDownloadBigImage: 1,
               },
             };
             await insertImageChat(localSendData);
@@ -605,12 +827,12 @@ const sendContent = async (nowSession) => {
                   imageWide: userUploadIOSFileObj.content.fileWidth,
                   imageHeight: userUploadIOSFileObj.content.fileHeight,
                   imageSuffix: userUploadIOSFileObj.content.fileSuffix,
-                  isDownloadBigImage:1
+                  isDownloadBigImage: 1,
                 },
               };
               await sendMessage(serverSendData);
             } else {
-              $message.error(getI18nPath('imageUploadFailed'));
+              $message.error(getI18nPath("imageUploadFailed"));
             }
           }
         } catch (error) {
@@ -632,10 +854,17 @@ const sendContent = async (nowSession) => {
       await Promise.all(imagePromises);
     } catch (error) {
       console.error("批量处理图片时发生错误:", error);
-      $message.error(getI18nPath('batchImageProcessingFailed'));
+      $message.error(getI18nPath("batchImageProcessingFailed"));
     }
   }
   chatStore.clearCallListArr();
+
+  // 重置快捷键状态，确保后续快捷键能正常工作
+  try {
+    resetShortcutState();
+  } catch (error) {
+    console.error("重置快捷键状态失败:", error);
+  }
 };
 
 const parseMessages = (messageContent) => {
@@ -660,41 +889,87 @@ function decodeHtml(html) {
 }
 // 处理回车键事件
 const handleKeyDown = (event) => {
-  // 支持 Shift+Enter、Command+Enter（Mac）、Ctrl+Enter（Win）换行
-  if (
-    event.key === "Enter" && (event.shiftKey || (sendType.value != 1 && !(event.metaKey || event.ctrlKey)) || ((sendType.value == 1 || sendType.value == 0) && (event.metaKey || event.ctrlKey)))
-  ) {
+  // 只处理 Enter 键
+  if (event.key !== "Enter") return;
+
+  // 处理换行的情况
+  const shouldLineBreak = event.key === "Enter" && (
+    event.shiftKey || // Shift+Enter 总是换行
+    (sendType.value === 0) || // 按钮发送模式，Enter 换行
+    (sendType.value === 1 && (event.metaKey || event.ctrlKey)) || // Enter发送模式，Cmd/Ctrl+Enter 换行
+    (sendType.value === 2 && !event.metaKey && !event.ctrlKey) // Cmd+Enter发送模式，单独Enter 换行
+  );
+
+
+
+  if (shouldLineBreak) {
     event.preventDefault();
+    
+    // 使用更简单可靠的方法：直接插入换行符
     const selection = window.getSelection();
     if (!selection.rangeCount) return;
+    
     const range = selection.getRangeAt(0);
-
+    
+    // 删除选中的内容（如果有）
+    range.deleteContents();
+    
+    // 创建换行元素
     const br = document.createElement("br");
     range.insertNode(br);
     
+    // 在换行符后面插入一个零宽度空格，确保光标可见
+    const textNode = document.createTextNode('\u200B'); // 零宽度空格
     range.setStartAfter(br);
-    range.setEndAfter(br);
-    if(!br.nextElementSibling ){
-      const br2 = document.createElement("br");
-      range.insertNode(br2);
-    }
+    range.insertNode(textNode);
+    
+    // 设置光标位置到零宽度空格之后
+    range.setStartAfter(textNode);
+    range.collapse(true);
+    
+    // 更新选择
     selection.removeAllRanges();
-    const newRange = document.createRange();
-    newRange.setStartAfter(br);
-    selection.addRange(newRange);
-  }else if (event.key === "Enter") {
-    if(sendType.value == 0) return;
-    if(sendType.value == 1 && (isMac?event.metaKey:event.ctrlKey)) return;
-    if(sendType.value == 2){
-      if(isMac && !event.metaKey) return;
-      if(!isMac && !event.ctrlKey) return;
-    };
+    selection.addRange(range);
+    
+
+    
+    // 换行后滚动到光标位置
+    
+    // 使用 requestAnimationFrame 确保 DOM 更新完成后再滚动
+    requestAnimationFrame(() => {
+      scrollToCursor();
+    });
+  } else if (event.key === "Enter") {
+    // 处理发送消息的情况
+    const shouldSendMessage = (
+      (sendType.value === 1 && !event.metaKey && !event.ctrlKey) || // Enter发送模式，单独Enter发送
+      (sendType.value === 2 && (event.metaKey || event.ctrlKey)) // Cmd+Enter发送模式，Cmd/Ctrl+Enter发送
+    );
+
+
+
+    if (!shouldSendMessage) return;
 
     // eventBus.emit("scrollToBottom");
-    if(!isPinYin){
+
+
+    // 对于 Ctrl+Enter 或 Cmd+Enter 强制发送，即使在拼音输入状态
+    const isForceShortcut =
+      (isMac.value && event.metaKey) || (!isMac.value && event.ctrlKey);
+
+    if (!isPinYin || (sendType.value === 2 && isForceShortcut)) {
+      // 如果是强制快捷键，先重置拼音状态
+      if (isPinYin && isForceShortcut) {
+        console.log("强制发送消息，重置拼音状态");
+        isPinYin = false;
+      }
+
       // 阻止默认行为
       event.preventDefault();
+      console.log("发送消息");
       sendContent(nowSession.value);
+    } else {
+      console.log("拼音输入中，不发送消息");
     }
     return;
   }
@@ -728,33 +1003,36 @@ const addEmoji = (item) => {
   chatStore.setHistoryEmoji(item);
   closeEmoji();
 };
-watch(() => reEditChatItem.value, async (newValue) => {
-  if (newValue) {
-    chatStore.setReEditChatItem(null);
-    
-    let isJSON = false,jsonData=null;
-    try{
-      jsonData = JSON.parse(newValue.msgContent);
-      isJSON = typeof jsonData === 'object' && jsonData !== null;
-    }catch (e){
-      isJSON = false;
-    }
-    if(!isJSON) {
-      editor.value.innerHTML = newValue.msgContent;
-    }else{
-      editor.value.innerHTML = jsonData.text;
-      const quoteData = await getSingleChatById({
-        thirdType: nowSession.value.thirdType,
-        thirdID: nowSession.value.thirdID,
-        msgId: jsonData.quoteData._id,
-      })
-      if(quoteData && quoteData.clientMsgID){
-        chatStore.setQuoteContent(quoteData);
+watch(
+  () => reEditChatItem.value,
+  async (newValue) => {
+    if (newValue) {
+      chatStore.setReEditChatItem(null);
+
+      let isJSON = false,
+        jsonData = null;
+      try {
+        jsonData = JSON.parse(newValue.msgContent);
+        isJSON = typeof jsonData === "object" && jsonData !== null;
+      } catch (e) {
+        isJSON = false;
       }
+      if (!isJSON) {
+        editor.value.innerHTML = newValue.msgContent;
+      } else {
+        editor.value.innerHTML = jsonData.text;
+        const quoteData = await getSingleChatById({
+          thirdType: nowSession.value.thirdType,
+          thirdID: nowSession.value.thirdID,
+          msgId: jsonData.quoteData._id,
+        });
+        if (quoteData && quoteData.clientMsgID) {
+          chatStore.setQuoteContent(quoteData);
+        }
+      }
+      setFocusToEnd();
     }
-    setFocusToEnd();
-  }
-},
+  },
   { immediate: true } // 立即执行
 );
 watch(
@@ -779,6 +1057,85 @@ watch(
     }
   }
 );
+
+// 监听发送方式变化，同步到shortcutSetting
+watch(sendType, (newValue, oldValue) => {
+  if (newValue !== oldValue) {
+    syncSendTypeToShortcuts(newValue);
+  }
+});
+
+// 发送方式显示文本
+const sendTypeDisplayText = computed(() => {
+  return {
+    enter: isMac.value ? "↵" : "Enter",
+    ctrlEnter: isMac.value ? "⌘ + ↵" : "Ctrl + Enter",
+    button: getI18nPath("buttonSend"),
+  };
+});
+
+// 截图快捷键显示文本
+const screenshotShortcutText = ref("");
+
+// 加载截图快捷键配置
+const loadScreenshotShortcut = async () => {
+  try {
+    const shortcutsConfig = await getState("getDefaultShortcuts");
+    if (
+      shortcutsConfig &&
+      shortcutsConfig.shortcuts &&
+      shortcutsConfig.shortcuts.screenshot &&
+      shortcutsConfig.shortcuts.screenshot.keys &&
+      shortcutsConfig.shortcuts.screenshot.keys.length > 0
+    ) {
+      const keys = shortcutsConfig.shortcuts.screenshot.keys;
+      // 转换按键显示格式
+      const displayKeys = keys.map((key) => {
+        switch (key) {
+          case "⌘":
+          case "Cmd":
+            return isMac.value ? "⌘" : "Win";
+          case "Ctrl":
+          case "Control":
+            return isMac.value ? "Control" : "Ctrl";
+          case "⌥":
+          case "Alt":
+            return isMac.value ? "⌥" : "Alt";
+          case "Shift":
+            return "Shift";
+          case "↵":
+          case "Enter":
+            return isMac.value ? "↵" : "Enter";
+          default:
+            return key;
+        }
+      });
+
+      const shortcutDisplay = displayKeys.join(" + ");
+      const baseText = isMac.value
+        ? getI18nPath("screenShotMac")
+        : getI18nPath("screenShotWin");
+      screenshotShortcutText.value = `${baseText} (${shortcutDisplay})`;
+    } else {
+      // 如果没有设置快捷键，显示默认文本
+      screenshotShortcutText.value = isMac.value
+        ? getI18nPath("screenShotMac")
+        : getI18nPath("screenShotWin");
+    }
+  } catch (error) {
+    console.error("加载截图快捷键配置失败:", error);
+    screenshotShortcutText.value = isMac.value
+      ? getI18nPath("screenShotMac")
+      : getI18nPath("screenShotWin");
+  }
+};
+
+// 切换发送方式
+const changeSendType = (type) => {
+  const newType = parseInt(type);
+  sendType.value = newType; // 这会触发watch，自动调用syncSendTypeToShortcuts
+  setState(newType, EDITOR_SEND_TYPE);
+};
 // watch(
 //   () => props.groupDetail.groupCurrenPersonNum,
 //   (newLength) => {
@@ -896,7 +1253,7 @@ const handleInput = (event) => {
   }
 };
 const selectPerson = (item) => {
-  if(item.notActive == 1) return createMessage(getI18nPath('notActive'))
+  if (item.notActive == 1) return createMessage(getI18nPath("notActive"));
   isDeleting = false; // 设置标志位为 true
   const newCallItem = {
     userNick: item.userNick,
@@ -953,14 +1310,17 @@ const filteredUserList = computed(() => {
     );
   });
   // 检查 userInfo.value.id 是否在 groupUserId 中或者是否是群管理员
-  if (props.groupDetail.groupUserId === userInfo.value.id || 
-      groupUserList.value.find(user => user.userId === userInfo.value.id)?.isDeputyGroupMaster) {
+  if (
+    props.groupDetail.groupUserId === userInfo.value.id ||
+    groupUserList.value.find((user) => user.userId === userInfo.value.id)
+      ?.isDeputyGroupMaster
+  ) {
     // 如果是群主或群管理员，推入"所有人"选项到数组的第一项
     filteredList.unshift({
       userHeadUrl:
         "https://dcdn.simitalk.com/n/cnv0rhttwcqq/b/bucket-im-test/o/im-images/2024-12-06/283f9-1733471937273-1733471937266syr_thumbnail.png",
-      userMarkName: getI18nPath('allUser'),
-      userNick: getI18nPath('allUser'),
+      userMarkName: getI18nPath("allUser"),
+      userNick: getI18nPath("allUser"),
       userId: `isCallAll${nowSession.value.thirdID}`,
     });
   }
@@ -985,7 +1345,9 @@ function getOrder(name) {
 const isDragging = ref(false);
 const startY = ref(0);
 const startHeight = ref(220); // 初始高度
-const sidebarHeight = localStorage.getItem('sidebarHeight') ? ref(parseInt(localStorage.getItem('sidebarHeight'))) : ref(220); // 当前高度
+const sidebarHeight = localStorage.getItem("sidebarHeight")
+  ? ref(parseInt(localStorage.getItem("sidebarHeight")))
+  : ref(220); // 当前高度
 const minHeight = 200; // 最小高度
 const maxHeight = 600; // 最大高度
 
@@ -1012,7 +1374,7 @@ const doDrag = (event) => {
 
     // 限制高度在最小和最大范围内
     sidebarHeight.value = Math.min(maxHeight, Math.max(minHeight, newHeight));
-    localStorage.setItem('sidebarHeight', sidebarHeight.value);
+    localStorage.setItem("sidebarHeight", sidebarHeight.value);
   }
 };
 
@@ -1034,10 +1396,8 @@ const getFileTypeIcon = (fileName) => {
     ).href;
   } catch (e) {
     // If the specific icon is not found, return a default icon
-    return new URL(
-      "../assets/images/filetype/filetype_5.png",
-      import.meta.url
-    ).href;
+    return new URL("../assets/images/filetype/filetype_5.png", import.meta.url)
+      .href;
   }
 };
 // 点击任意地方清除消息未读数
@@ -1046,80 +1406,90 @@ const getFileTypeIcon = (fileName) => {
 //   updateSessionobj(nowSession.value)
 //   chatStore.clearsessionCallIds(nowSession.value.thirdID);
 // }
-// 判断是否是Mac
-const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
+// 判断是否是Mac (已在前面声明为ref)
 
-watch(()=>quoteObj.value,(newVal,oldVal)=>{
-  updateDraft();
-})
-const updateDraft = function(){
-  if(!editor.value || editor.value.innerHTML.trim()==="<br>"){
-    chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
+watch(
+  () => quoteObj.value,
+  (newVal, oldVal) => {
+    updateDraft();
+  }
+);
+const updateDraft = function () {
+  if (!editor.value || editor.value.innerHTML.trim() === "<br>") {
+    chatStore.delSessionDraft({
+      thirdID: nowSession.value.thirdID,
+      thirdType: nowSession.value.thirdType,
+    });
     return;
   }
 
   let value = editor.value.innerHTML.trim();
-  if(!value && isEmptyObj(quoteObj.value)){
-    chatStore.delSessionDraft({thirdID:nowSession.value.thirdID,thirdType:nowSession.value.thirdType});
+  if (!value && isEmptyObj(quoteObj.value)) {
+    chatStore.delSessionDraft({
+      thirdID: nowSession.value.thirdID,
+      thirdType: nowSession.value.thirdType,
+    });
     return;
-  };
-  
+  }
+
   chatStore.updateSessionDraft({
     thirdID: nowSession.value.thirdID,
     thirdType: nowSession.value.thirdType,
     content: value,
     quoteObj: quoteObj.value,
     callListArr: chatStore.callListArr,
-    time:Date.now(),
-  })
-}
+    time: Date.now(),
+  });
+};
 
-watch(()=>nowSession.value.thirdID,(newVal,oldVal)=>{
-  getDraft();
-})
+watch(
+  () => nowSession.value.thirdID,
+  (newVal, oldVal) => {
+    getDraft();
+  }
+);
 
 onMounted(async () => {
   getDraft();
-})
+});
 
-const getDraft = function(){
+const getDraft = function () {
   const draftList = chatStore.draftList;
-  const draft = draftList.find(item=> item.thirdType === nowSession.value.thirdType && item.thirdID === nowSession.value.thirdID);
-  if(draft){
+  const draft = draftList.find(
+    (item) =>
+      item.thirdType === nowSession.value.thirdType &&
+      item.thirdID === nowSession.value.thirdID
+  );
+  if (draft) {
     chatStore.setQuoteContent(draft.quoteObj);
     chatStore.callListArr = draft.callListArr;
-    
-    nextTick(()=>{
-      if(!editor.value) return;
+
+    nextTick(() => {
+      if (!editor.value) return;
       editor.value.innerHTML = draft.content;
-      
-      nextTick(()=>{
+
+      nextTick(() => {
         setCursorPosition(editor.value, draft.content.length);
-      })
-    })
+      });
+    });
   }
-}
-
-
-const changeSendType = (command)=>{
-  setState(command,EDITOR_SEND_TYPE)
-  sendType.value = command;
 }
 
 function startVoiceCall(){
   ipcRenderer.send('start-voice-call', { thirdID: nowSession.value.thirdID  });
 }
 
+
 </script>
 <template>
   <div class="editor" :style="{ height: `${sidebarHeight}px` }">
-    <div class="startLine" >
+    <div class="startLine">
       <div @mousedown="startDrag" @touchstart="startDrag"></div>
     </div>
     <!-- 判断是否有群详情id -->
     <div
       v-if="groupDetail?.groupType"
-      style="position: relative;"
+      style="position: relative"
       @contextmenu.prevent="showMenu($event)"
     >
       <div class="tool">
@@ -1132,9 +1502,13 @@ function startVoiceCall(){
           />
           <img
             src="../assets/images/svg/jq.svg"
-            :alt="isMac ? getI18nPath('screenShotMac') : getI18nPath('screenShotWin')"
+            :alt="
+              isMac
+                ? getI18nPath('screenShotMac')
+                : getI18nPath('screenShotWin')
+            "
             @click="screenshots"
-            :title="isMac ? getI18nPath('screenShotMac') : getI18nPath('screenShotWin')"
+            :title="screenshotShortcutText"
           />
           <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/call.svg" alt="" @click="startVoiceCall" />
 
@@ -1167,14 +1541,14 @@ function startVoiceCall(){
           :class="{ disabled: !setContextMenu.hasContent }"
           style="padding: 8px 12px"
         >
-          {{ getI18nPath('paste') }}
+          {{ getI18nPath("paste") }}
         </div>
       </div>
       <div
         ref="editor"
         contenteditable="true"
         @paste="handlePaste"
-        @keydown.enter.prevent="handleKeyDown"
+        @keydown="handleKeyDown"
         @compositionstart="handleCompositionStart"
         @compositionend="handleCompositionEnd"
         @dragover.prevent="handleDragOver"
@@ -1193,48 +1567,74 @@ function startVoiceCall(){
         :style="{ marginTop: quoteObj.clientMsgID ? '0px' : '-30px' }"
       >
         <div class="submit">
-          <el-tooltip 
-            :visible="showSendTips" 
+          <el-tooltip
+            :visible="showSendTips"
             :content="getI18nPath('sendTips')"
             effect="light"
             placement="top-end"
             :arrow-offset="195"
           >
-            <el-dropdown 
-              split-button 
+            <el-dropdown
+              split-button
               class="submit-button"
-              type="primary" 
+              type="primary"
               placement="top-end"
               trigger="click"
               @click="sendContent(nowSession)"
               @command="changeSendType"
-              
             >
-              {{ getI18nPath('send') }}
+              {{ getI18nPath("send") }}
               <template #dropdown>
                 <el-dropdown-menu>
-                  <el-dropdown-item command="1"> <span class="send-icon-check"><el-icon v-if="sendType == 1"><Check /></el-icon></span> {{ getI18nPath('enterSend') }}</el-dropdown-item>
-                  <el-dropdown-item command="2"> <span class="send-icon-check"><el-icon v-if="sendType == 2"><Check /></el-icon></span> {{ getI18nPath(isMac?'commandEnterSend':'ctrlEnterSend') }}</el-dropdown-item>
-                  <el-dropdown-item command="0"> <span class="send-icon-check"><el-icon v-if="sendType == 0"><Check /></el-icon></span> {{ getI18nPath('buttonSend') }}</el-dropdown-item>
+                  <el-dropdown-item command="1">
+                    <span class="send-icon-check"
+                      ><el-icon v-if="sendType == 1"><Check /></el-icon
+                    ></span>
+                    {{ sendTypeDisplayText.enter }}
+                  </el-dropdown-item>
+                  <el-dropdown-item command="2">
+                    <span class="send-icon-check"
+                      ><el-icon v-if="sendType == 2"><Check /></el-icon
+                    ></span>
+                    {{ sendTypeDisplayText.ctrlEnter }}
+                  </el-dropdown-item>
+                  <el-dropdown-item command="0">
+                    <span class="send-icon-check"
+                      ><el-icon v-if="sendType == 0"><Check /></el-icon
+                    ></span>
+                    {{ sendTypeDisplayText.button }}
+                  </el-dropdown-item>
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
           </el-tooltip>
         </div>
-        <div class="quoteClass" v-if="quoteObj.clientMsgID && quoteObj.msgState!=4 && quoteObj.msgType!=9">
+        <div
+          class="quoteClass"
+          v-if="
+            quoteObj.clientMsgID &&
+            quoteObj.msgState != 4 &&
+            quoteObj.msgType != 9
+          "
+        >
           <div class="quoteClassName"></div>
           <div class="quoteClassMsg">
             <div class="quoteClassMsg-text" v-if="quoteObj.msgType == 0">
-              <span style="white-space: nowrap">{{  quoteObj.userNick || quoteObj.nickName }}</span
+              <span style="white-space: nowrap">{{
+                quoteObj.userNick || quoteObj.nickName
+              }}</span
               >:<span class="qutaMsgContent">{{ quoteObj.msgContent }}</span>
             </div>
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 11"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('quoteAnnouncement') }} <br />{{
-                quoteObj.groupNotice
-              }}</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+                getI18nPath("quoteAnnouncement")
+              }}
+              <br />{{ quoteObj.groupNotice }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 6"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('quotePersonalCard') }}</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+                getI18nPath("quotePersonalCard")
+              }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 25"
               >{{ quoteObj.userNick || quoteObj.nickName }}:{{
@@ -1242,40 +1642,49 @@ function startVoiceCall(){
               }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 5"
-              >{{ quoteObj.userNick || quoteObj.nickName }}：{{ getI18nPath('quoteFile') }}
+              >{{ quoteObj.userNick || quoteObj.nickName }}：{{
+                getI18nPath("quoteFile")
+              }}
             </span>
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 1">
-              {{  quoteObj.userNick || quoteObj.nickName }}：{{ getI18nPath('quoteImage') }}
+              {{ quoteObj.userNick || quoteObj.nickName }}：{{
+                getI18nPath("quoteImage")
+              }}
             </span>
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 2"
-              >{{  quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('quoteVoice') }}</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+                getI18nPath("quoteVoice")
+              }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 13"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('quoteAudio') }}</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+                getI18nPath("quoteAudio")
+              }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 69"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('quoteArticles') }}</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+                getI18nPath("quoteArticles")
+              }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 30"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('quoteChatHistory') }}</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+                getI18nPath("quoteChatHistory")
+              }}</span
             >
             <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 70"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{ getI18nPath('outLink') }}</span
+              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+                getI18nPath("outLink")
+              }}</span
             >
           </div>
           <span class="quoteClassMsg-icon" @click="delQute">
             <el-icon size="18"><CircleClose /></el-icon>
           </span>
         </div>
-        
       </div>
     </div>
-    <div
-      class="editGround"
-      v-else-if="!groupDetail?.groupType"
-      @click.stop
-    >
-      <el-icon><Warning /></el-icon>{{ getI18nPath('quitGroupTips') }}
+    <div class="editGround" v-else-if="!groupDetail?.groupType" @click.stop>
+      <el-icon><Warning /></el-icon>{{ getI18nPath("quitGroupTips") }}
     </div>
 
     <!-- <input
@@ -1294,7 +1703,16 @@ function startVoiceCall(){
     >
       <div>
         <div class="user-info">
-          <CommonAvatarImage :url="nowSession.sessionPic" :name="nowSession.thirdType==1?`group-${nowSession.thirdID}`:`user-${nowSession.thirdID}`" alt="" class="user-avatar" />
+          <CommonAvatarImage
+            :url="nowSession.sessionPic"
+            :name="
+              nowSession.thirdType == 1
+                ? `group-${nowSession.thirdID}`
+                : `user-${nowSession.thirdID}`
+            "
+            alt=""
+            class="user-avatar"
+          />
           <p class="user-nick">{{ nowSession.sessionName }}</p>
         </div>
         <ul class="file-list">
@@ -1309,7 +1727,7 @@ function startVoiceCall(){
               <span class="file-name">{{
                 fileItem && fileItem.name
                   ? formatString(fileItem.name, 28)
-                  : getI18nPath('file1')
+                  : getI18nPath("file1")
               }}</span>
               <span class="file-size">{{
                 fileItem && fileItem.size ? formatBytes(fileItem.size) : "1mb"
@@ -1324,15 +1742,20 @@ function startVoiceCall(){
           v-model="fileMessage"
         />
         <div class="btn-group">
-          <el-button type="primary" class="btn-send" @click="selectAndSendFile"
-            >{{ getI18nPath('send') }}</el-button
+          <el-button
+            type="primary"
+            class="btn-send"
+            @click="selectAndSendFile"
+            >{{ getI18nPath("send") }}</el-button
           >
-          <el-button class="btn-cancel" @click="cancelSendFile">{{ getI18nPath('cancel') }}</el-button>
+          <el-button class="btn-cancel" @click="cancelSendFile">{{
+            getI18nPath("cancel")
+          }}</el-button>
         </div>
       </div>
     </el-dialog>
     <div class="emoji-box" v-if="emojiDisabled">
-      <p class="emoji-box-title">{{ getI18nPath('recentUse') }}</p>
+      <p class="emoji-box-title">{{ getI18nPath("recentUse") }}</p>
       <ul class="emoji-list history-list">
         <li v-if="historyEmoji.length === 0"></li>
         <li
@@ -1344,7 +1767,7 @@ function startVoiceCall(){
           {{ item }}
         </li>
       </ul>
-      <p class="emoji-box-title">{{ getI18nPath('allEmoji') }}</p>
+      <p class="emoji-box-title">{{ getI18nPath("allEmoji") }}</p>
       <ul class="emoji-list">
         <li
           class="emoji-list-main"
@@ -1383,13 +1806,16 @@ function startVoiceCall(){
           class="userListClass"
           @click="selectPerson(item)"
           :class="{
-            'border-bottom': item.userNick.includes(getI18nPath('allUser')) && index === 0,
+            'border-bottom':
+              item.userNick.includes(getI18nPath('allUser')) && index === 0,
           }"
         >
           <div class="headerImg"><img :src="item.userHeadUrl" alt="" /></div>
           <div class="userName">{{ item.userMarkName || item.userNick }}</div>
           <!-- 未注册 -->
-          <div class="unregistered" v-if="item.notActive == 1">{{ getI18nPath('notActive') }}</div>
+          <div class="unregistered" v-if="item.notActive == 1">
+            {{ getI18nPath("notActive") }}
+          </div>
         </div>
       </div>
     </el-dialog>
@@ -1399,7 +1825,7 @@ function startVoiceCall(){
   </div>
 </template>
 <style scoped lang="less">
-.unregistered{
+.unregistered {
   margin-left: auto;
 }
 .constMenu {
@@ -1431,16 +1857,15 @@ function startVoiceCall(){
     border-top: 2px solid #e0e0e0;
     padding: 4px 0;
     position: relative;
-    div{
+    div {
       cursor: ns-resize;
       position: absolute;
-      left: 0; 
+      left: 0;
       right: 0;
       top: -8px;
       height: 18px;
       z-index: 1000;
     }
-    
   }
   .tool {
     display: flex;
@@ -1826,7 +2251,7 @@ function startVoiceCall(){
 </style>
 
 <style scoped>
-.send-icon-check{
+.send-icon-check {
   display: inline-block;
   width: 14px;
   margin-right: 5px;

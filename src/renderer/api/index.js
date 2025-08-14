@@ -34,71 +34,74 @@ const initAxios = async() => {
     baseURL: url,
     timeout: 30000,
   })
+  setInterceptors()
+}
+
+const setInterceptors = ()=>{
+  // 为刷新token和登录接口设置特殊的超时时间
+  $axios.interceptors.request.use(config => {
+  
+    const specialTimeoutUrls =  import.meta.env.VITE_APP_TYPE === 'global' ? [
+      '/v1/user/getToken',
+      '/v1/user/signIn'
+    ]:[
+      '/v1/user/refreshToken',
+      '/v1/user/loginByChainless'
+    ]
+    
+    if (specialTimeoutUrls.some(url => config.url.includes(url))) {
+      config.timeout = 5000 // 5秒超时
+    }
+    return config
+  })
+
+  $axios.interceptors.response.use(
+    async response => {
+      if (isUrlExcluded(response.config.url)) {
+        const originalRequest = response.config
+        if (response.data.resultCode === '401' && !originalRequest._retry) {
+          if (isRefreshing) {
+            // 等待刷新完成后重新发送请求
+            return new Promise(resolve => {
+              subscribeTokenRefresh(() => {
+                originalRequest._retry = true
+                resolve($axios(originalRequest))
+              })
+            })
+          }
+          isRefreshing = true
+          originalRequest._retry = true
+
+          try {
+            // 发送请求刷新访问令牌
+            const refreshTokenObj = await refreshToken()
+            if (refreshTokenObj.type === 1) {
+              // 将所有待重新发送的请求重新发送
+              onRrefreshed()
+              const newConfig = await handleConfig(originalRequest)
+              return $axios(newConfig)
+            } else if (refreshTokenObj.type === 0) {
+              router.push({ name: 'start', replace: true })
+            }
+
+
+          } catch (refreshError) {
+            return Promise.reject(refreshError)
+          } finally {
+            isRefreshing = false
+          }
+        }
+        return response
+      } else {
+        return response
+      }
+    },
+    error => {
+      return error
+    }
+  )
 }
 initAxios()
-
-// 为刷新token和登录接口设置特殊的超时时间
-$axios.interceptors.request.use(config => {
- 
-  const specialTimeoutUrls =  import.meta.env.VITE_APP_TYPE === 'global' ? [
-    '/v1/user/getToken',
-    '/v1/user/signIn'
-  ]:[
-    '/v1/user/refreshToken',
-    '/v1/user/loginByChainless'
-  ]
-  
-  if (specialTimeoutUrls.some(url => config.url.includes(url))) {
-    config.timeout = 5000 // 5秒超时
-  }
-  return config
-})
-
-$axios.interceptors.response.use(
-  async response => {
-    if (isUrlExcluded(response.config.url)) {
-      const originalRequest = response.config
-      if (response.data.resultCode === '401' && !originalRequest._retry) {
-        if (isRefreshing) {
-          // 等待刷新完成后重新发送请求
-          return new Promise(resolve => {
-            subscribeTokenRefresh(() => {
-              originalRequest._retry = true
-              resolve($axios(originalRequest))
-            })
-          })
-        }
-        isRefreshing = true
-        originalRequest._retry = true
-
-        try {
-          // 发送请求刷新访问令牌
-          const refreshTokenObj = await refreshToken()
-          if (refreshTokenObj.type === 1) {
-            // 将所有待重新发送的请求重新发送
-            onRrefreshed()
-            const newConfig = await handleConfig(originalRequest)
-            return $axios(newConfig)
-          } else if (refreshTokenObj.type === 0) {
-            router.push({ name: 'start', replace: true })
-          }
-
-
-        } catch (refreshError) {
-          return Promise.reject(refreshError)
-        } finally {
-          isRefreshing = false
-        }
-      }
-      return response
-    } else {
-      return response
-    }
-  },
-  error => {
-    return error
-  }
-)
 
 function isUrlExcluded(url) {
   for (const key in notTokenUrl) {

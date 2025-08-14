@@ -18,11 +18,12 @@ import { updateSessionToTableAndNotifyRenderer } from '../handleMessage/session'
 import { aesEncrypt } from '../utils'
 import { pushDataChat } from '../ipcMain/ipcMainChat'
 import SensitiveWordsManager from '../sensitiveWordsManager'
-import {getSessionByThirIdFromTable} from "../SQLite/sessionSQLiteManager";
 import { getI18nMainPath } from "../utils/i18n";
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
 import ChatManager from "../SQLite/chatManager";
+import SessionManager from '../SQLite/sessionManager.ts'
+
 const Adaptation = (messageText, callIdList) => {
     const callSign = '\u00A0';
     try {
@@ -70,14 +71,13 @@ async function sendQuoteMessage(data) {
         objectType: 1,
     }
 
-    const localSession = await getSessionByThirIdFromTable(data.targetID) || [];
+    const localSession = await SessionManager.getSessionByThirdID(data.targetID) || [];
     let sessionItemData = {
         ...localSession[0],
         thirdID: data.targetID,
         thirdType: data.chartType,
         sessionContent: getI18nMainPath('sendMessage.sendQuoteMessage.quoteMsg'),
         sessionTime: new Date().getTime(),
-        unreadNum: 0,
         show: 0,
     }
     // 单聊
@@ -97,8 +97,10 @@ async function sendQuoteMessage(data) {
         socketMsg.groupId = data.targetID;
         // session
         const group = await GroupManager.getGroupById(data.targetID)
-        const groupInfo = { sessionPic: group.groupHeadUrl, sessionName: group.groupName }
-        sessionItemData = { ...sessionItemData, ...groupInfo }
+        if(group){
+            const groupInfo = { sessionPic: group.groupHeadUrl, sessionName: group.groupName }
+            sessionItemData = { ...sessionItemData, ...groupInfo }
+        }
     }
     // 引用消息的类型
     const quoteDataObj = JSON.parse(data.messageBody.quoteData);

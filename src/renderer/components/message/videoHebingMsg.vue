@@ -5,7 +5,6 @@
     @click="handleVideoClick"
     :class="{
       videoItemHasImg: videoCoverImage && videoImageExists,
-      videoNotDownload: !isVideoDownload,
     }"
     :style="{
       width: videoItemWidth + 'px',
@@ -14,47 +13,58 @@
       maxHeight: maxH + 'px',
     }"
   >
+   
+  <template v-if="videoCoverImage&&videoImageExists">
     <img
-      v-if="videoCoverImage&&videoImageExists"
-      :src="videoCoverImage"
-      ref="imgRef"
-      alt=""
-      class="videoCoverImage"
-      @load="onImgLoad"
-    />
-    <div class="playClass-container" v-if="msg.msgContentJson.fileState == 1">
-      <div class="playClass"></div>
-    </div>
-    <el-progress
-      type="circle"
-      :width="33"
-      :stroke-width="4"
-      :percentage="msg.msgContentJson.percentage"
-      class="videoProGress"
-       :color="colors"
-      v-else
-    >
-      <template #default="{ percentage }">
-        <div class="icon-container">
-          <img
-            src="../../assets/images/upload.png"
-            v-if="
-              (msg.msgContentJson.fileState == 0 && percentage == 0) ||
-              msg.msgContentJson.fileState == 2
-            "
-            alt=""
-            class="uploadIcon"
-            style="width: 15px; height: 15px"
-          />
-          <img
-            src="../../assets/images/pause.png"
-            v-if="msg.msgContentJson.fileState == 0 && percentage > 0"
-            alt=""
-            style="width: 15px; height: 15px"
-          />
-        </div>
-      </template>
-    </el-progress>
+        :src="videoCoverImage"
+        ref="imgRef"
+        alt=""
+        class="videoCoverImage"
+        @load="onImgLoad"
+        @error="handleImageError"
+      />
+      <div class="playClass-container" v-if="msg.msgContentJson.fileState == 1">
+        <div class="playClass"></div>
+      </div>
+      <el-progress
+        type="circle"
+        :width="33"
+        :stroke-width="4"
+        :percentage="msg.msgContentJson.percentage"
+        class="videoProGress"
+        :color="colors"
+        v-else
+      >
+        <template #default="{ percentage }">
+          <div class="icon-container">
+            <img
+              src="../../assets/images/upload.png"
+              v-if="
+                (msg.msgContentJson.fileState == 0 && percentage == 0) ||
+                msg.msgContentJson.fileState == 2
+              "
+              alt=""
+              class="uploadIcon"
+              style="width: 15px; height: 15px"
+            />
+            <img
+              src="../../assets/images/pause.png"
+              v-if="msg.msgContentJson.fileState == 0 && percentage > 0"
+              alt=""
+              style="width: 15px; height: 15px"
+            />
+          </div>
+        </template>
+      </el-progress>
+    </template>
+    <template v-else>
+      <div class="no-local-url" @click="downloadImgAgain"  >
+       <div class="container">
+        <el-icon v-if="downLoading" class="loading-spin"><Loading /></el-icon>
+        <el-icon v-else  class="refresh-icon"><Refresh /></el-icon>
+       </div>
+      </div>
+    </template>
   </div>
 </template>
 <script setup>
@@ -81,9 +91,11 @@ const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
 });
 const handleVideoClick = async () => {
+  if(!videoImageExists.value){
+    return
+  }
   chatStore.chatPrviewObj = {};
   if (props.msg.msgContentJson.fileState == 1) {
-    if (props.msg.messageType === 13) {
       // 检查视频文件是否存在
       const data = await window.api.checkFileExists(
         props.msg.msgContentJson.localUrl
@@ -102,13 +114,13 @@ const handleVideoClick = async () => {
       } else {
         window.electron.ipcRenderer.send('open-media-preview', {
           clientMsgID: props.msg.originClientMsgID,//合并转发消息的原始消息id
+          id:props.msg._id,
           url: props.msg.msgContentJson.localUrl,
           type: 'video',
           source: PREVIEW_SOURCE.HEBING_MSG,
           nowSession: JSON.parse(JSON.stringify(nowSession.value))
         });
       }
-    }
   } else if (
     (props.msg.msgContentJson.fileState == 0 &&
       props.msg.msgContentJson.percentage == 0) ||
@@ -182,6 +194,43 @@ const videoCoverImage = computed(() => {
 });
 const videoImageExists = ref(false);
 const isVideoDownload = ref(false);
+
+const downLoading = ref(false)
+const downloadImgAgain = async() => {
+  downLoading.value = true
+  try {
+    // https://objectstorage.ap-tokyo-1.oraclecloud.com/n/idpdeuxb29fz/b/im-test-private/o/im-files/2025-08-13/td7pr-1755070467393-mrousavy-8747607222106949096.mp4_thumbnail.jpg
+    const picSuffix = props.msg.videoImage.split('.').pop()||'jpg'
+    const {forwardMsgList}  = await window.api.downloadForwardImage({msgItem:{
+        clientMsgID:props.chatItemData.clientMsgID,
+        msgContent:props.chatItemData.msgContent,
+        thirdID:props.chatItemData.sessionID
+      },imgData:{
+        clientMsgID:props.msg._id,
+        picSuffix:picSuffix,
+        thumbURL:props.msg.videoImage
+      } 
+    })
+    if(forwardMsgList&&forwardMsgList.length){
+      forwardMsgList.forEach(item=>{
+        if(item._id===props.msg._id){
+          props.msg.videoImageLocalUrl = item.videoImageLocalUrl
+          props.msg.msgContentJson.percentage = 0
+          props.msg.msgContentJson.fileState = 0
+          videoImageExists.value = true
+        }
+      })
+    } 
+  } catch (error) {
+    console.log('转发视频封面下载失败',error)
+  }finally{
+    downLoading.value = false
+  }
+  
+}
+const handleImageError = () => {
+  videoImageExists.value = false
+}
 onMounted(async () => {
   const videoImageLocalUrl = props.msg.videoImageLocalUrl;
   try {
@@ -244,23 +293,7 @@ watch(
     z-index: 2;
   }
 }
-.videoNotDownload {
-  // 视频未下载 增加一个黑色透明遮罩层
-  height: 100%;
-  width: 100%;
-  position: relative;
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    right: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.4);
-  }
-}
+
 
 .playClass-container {
   position: absolute;
@@ -308,5 +341,33 @@ video {
   display: flex;
   justify-content: center;
   align-items: center;
+}
+.no-local-url{
+  z-index: 2;
+  height: 100%;
+  width: 100%;
+  position: relative;
+  cursor: pointer;
+  background: #ccc;
+  .container{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+  }
+  .loading-spin{
+    font-size: 20px;
+    animation: loading-rotate 1s linear infinite;
+    margin: 0 auto;
+  }
+  @keyframes loading-rotate {
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+  .refresh-icon{
+    font-size: 18px;
+  }
 }
 </style>

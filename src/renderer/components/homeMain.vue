@@ -276,7 +276,7 @@ const showMore = async () => {
 
     try {
       let groupInfoCentent = null;
-      const res = await apiController.request("simpleGroupInfo", reData);
+      const res = await useAsyncData("simpleGroupInfo", reData);
       if (res.resultCode == 200) {
         // 获取群成员列表,每次从表查
         const currentGroupUserList = await ipcRenderer.invoke(
@@ -284,7 +284,9 @@ const showMore = async () => {
           chatStore.nowSession.thirdID
         );
         groupInfoWithUserList.value = res.content?.groupInfo ?? {};
-        groupInfoWithUserList.value.userList = currentGroupUserList;
+        if(currentGroupUserList&&currentGroupUserList.length){
+          groupInfoWithUserList.value.userList = currentGroupUserList;
+        }
         groupInfoCentent = JSON.parse(
           JSON.stringify(groupInfoWithUserList.value)
         );
@@ -480,9 +482,9 @@ const filteredList = computed(() => {
       );
     });
     if (searchGroupName.value.trim() === "" && !typeShow.value) {
-      return list.slice(0, 20);
+      return list?.slice(0, 20) || [];
     }
-    return list;
+    return list || [];
   }
 });
 //输入框校验状态
@@ -880,7 +882,7 @@ const getGroupInfoWithUserList = async () => {
       groupId: nowSession.value.thirdID,
       userId: userInfo.id,
     });
-    if (res.resultCode == 200) {
+    if (res && res.resultCode == 200) {
       groupInfoWithUserList.value = res.content.groupInfo;
       replaceGroupUsers({
         groupInfo: res.content.groupInfo,
@@ -931,7 +933,6 @@ const changeNewSession = (session) => {
   const id = session.id;
   const newSession = chatStore.sessionList.find(item=>item.thirdID === id)
   newSession && sessionListRef.value.selectSession(newSession)
-  console.log(newSession)
 }
 </script>
 <template>
@@ -1187,7 +1188,7 @@ const changeNewSession = (session) => {
                 v-if="
                   !typeShow &&
                   nowSession.thirdType === 1 &&
-                  moredrawerObj.userList.length > 19 &&
+                  moredrawerObj?.userList.length > 19 &&
                   !searchGroupName
                 "
                 @click="typeShow = true"
@@ -1357,7 +1358,7 @@ const changeNewSession = (session) => {
       :userInfoMsg="userInfoMsg"
       :isGroupMaster="moredrawerObj.isGroupMaster"
       :noticeMsg="noticeMsg"
-      :isDeputyGroupMaster="filteredList.some(
+      :isDeputyGroupMaster="(filteredList || []).some(
       (item) =>
         item.isDeputyGroupMaster == 1 && item.userId == chatStore.userInfo?.id
     )"
