@@ -115,7 +115,7 @@ const selectSession = async (items) => {
     thirdType: chatStore.nowSession.thirdType ,
     clearSessionCount: true,
   });
-  chatStore.clearUnreadInfo();
+  chatStore.clearUnreadInfo(chatStore.nowSession.thirdID);
   if(chatStore.nowSession.thirdID == items.thirdID){
     chatStore.setNowSession({})
     chatStore.setLastSelectedThirdID(null);
