@@ -624,6 +624,63 @@ const scrollToBottom = () => {
     editor.value.scrollTop = editor.value.scrollHeight; // 设置滚动位置为内容的高度
   }
 };
+
+// 滚动到光标位置
+const scrollToCursor = () => {
+  if (!editor.value) return;
+  
+  const selection = window.getSelection();
+  if (!selection.rangeCount) return;
+  
+  // 创建一个临时元素来获取光标位置
+  const range = selection.getRangeAt(0);
+  const tempSpan = document.createElement('span');
+  tempSpan.style.position = 'absolute';
+  tempSpan.style.visibility = 'hidden';
+  tempSpan.innerHTML = '|'; // 插入一个字符来获取位置
+  
+  try {
+    range.insertNode(tempSpan);
+    
+    // 获取临时元素相对于编辑器的位置
+    const spanRect = tempSpan.getBoundingClientRect();
+    const editorRect = editor.value.getBoundingClientRect();
+    
+    // 计算光标在编辑器内容中的绝对位置
+    const cursorTopInEditor = spanRect.top - editorRect.top + editor.value.scrollTop;
+    const cursorBottomInEditor = cursorTopInEditor + spanRect.height;
+    
+    // 获取编辑器的可视区域
+    const viewTop = editor.value.scrollTop;
+    const viewBottom = viewTop + editor.value.clientHeight;
+    
+    // 判断是否需要滚动
+    const margin = 20; // 边距
+    
+    if (cursorBottomInEditor > viewBottom - margin) {
+      // 光标在可视区域下方，向下滚动
+      const newScrollTop = cursorBottomInEditor - editor.value.clientHeight + margin;
+      editor.value.scrollTop = Math.min(newScrollTop, editor.value.scrollHeight - editor.value.clientHeight);
+    } else if (cursorTopInEditor < viewTop + margin) {
+      // 光标在可视区域上方，向上滚动
+      const newScrollTop = cursorTopInEditor - margin;
+      editor.value.scrollTop = Math.max(newScrollTop, 0);
+    }
+    
+  } finally {
+    // 清理临时元素
+    if (tempSpan.parentNode) {
+      tempSpan.parentNode.removeChild(tempSpan);
+    }
+    
+    // 恢复光标位置
+    const newRange = document.createRange();
+    newRange.setStart(range.startContainer, range.startOffset);
+    newRange.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(newRange);
+  }
+};
 const insertNodeAtCaret = (node) => {
   const sel = window.getSelection();
   if (sel.rangeCount) {
@@ -831,60 +888,69 @@ function decodeHtml(html) {
 }
 // 处理回车键事件
 const handleKeyDown = (event) => {
-  // 调试信息：检查 Ctrl+Enter 是否正确传递
-  if (event.key === "Enter") {
-    console.log("Editor handleKeyDown:", {
-      key: event.key,
-      ctrlKey: event.ctrlKey,
-      metaKey: event.metaKey,
-      shiftKey: event.shiftKey,
-      sendType: sendType.value,
-      isMac: isMac.value,
-    });
-  }
+  // 只处理 Enter 键
+  if (event.key !== "Enter") return;
 
-  // 支持 Shift+Enter、Command+Enter（Mac）、Ctrl+Enter（Win）换行
-  if (
-    event.key === "Enter" &&
-    (event.shiftKey ||
-      (sendType.value != 1 && !(event.metaKey || event.ctrlKey)) ||
-      ((sendType.value == 1 || sendType.value == 0) &&
-        (event.metaKey || event.ctrlKey)))
-  ) {
+  // 处理换行的情况
+  const shouldLineBreak = event.key === "Enter" && (
+    event.shiftKey || // Shift+Enter 总是换行
+    (sendType.value === 0) || // 按钮发送模式，Enter 换行
+    (sendType.value === 1 && (event.metaKey || event.ctrlKey)) || // Enter发送模式，Cmd/Ctrl+Enter 换行
+    (sendType.value === 2 && !event.metaKey && !event.ctrlKey) // Cmd+Enter发送模式，单独Enter 换行
+  );
+
+
+
+  if (shouldLineBreak) {
     event.preventDefault();
+    
+    // 使用更简单可靠的方法：直接插入换行符
     const selection = window.getSelection();
     if (!selection.rangeCount) return;
+    
     const range = selection.getRangeAt(0);
-
+    
+    // 删除选中的内容（如果有）
+    range.deleteContents();
+    
+    // 创建换行元素
     const br = document.createElement("br");
     range.insertNode(br);
-
+    
+    // 在换行符后面插入一个零宽度空格，确保光标可见
+    const textNode = document.createTextNode('\u200B'); // 零宽度空格
     range.setStartAfter(br);
-    range.setEndAfter(br);
-    if (!br.nextElementSibling) {
-      const br2 = document.createElement("br");
-      range.insertNode(br2);
-    }
+    range.insertNode(textNode);
+    
+    // 设置光标位置到零宽度空格之后
+    range.setStartAfter(textNode);
+    range.collapse(true);
+    
+    // 更新选择
     selection.removeAllRanges();
-    const newRange = document.createRange();
-    newRange.setStartAfter(br);
-    selection.addRange(newRange);
+    selection.addRange(range);
+    
+
+    
+    // 换行后滚动到光标位置
+    
+    // 使用 requestAnimationFrame 确保 DOM 更新完成后再滚动
+    requestAnimationFrame(() => {
+      scrollToCursor();
+    });
   } else if (event.key === "Enter") {
-    if (sendType.value == 0) return;
-    if (sendType.value == 1 && (isMac.value ? event.metaKey : event.ctrlKey))
-      return;
-    if (sendType.value == 2) {
-      if (isMac.value && !event.metaKey) return;
-      if (!isMac.value && !event.ctrlKey) return;
-    }
+    // 处理发送消息的情况
+    const shouldSendMessage = (
+      (sendType.value === 1 && !event.metaKey && !event.ctrlKey) || // Enter发送模式，单独Enter发送
+      (sendType.value === 2 && (event.metaKey || event.ctrlKey)) // Cmd+Enter发送模式，Cmd/Ctrl+Enter发送
+    );
+
+
+
+    if (!shouldSendMessage) return;
 
     // eventBus.emit("scrollToBottom");
-    console.log("准备发送消息:", {
-      isPinYin,
-      sendType: sendType.value,
-      ctrlKey: event.ctrlKey,
-      metaKey: event.metaKey,
-    });
+
 
     // 对于 Ctrl+Enter 或 Cmd+Enter 强制发送，即使在拼音输入状态
     const isForceShortcut =
@@ -1472,7 +1538,7 @@ const getDraft = function () {
         ref="editor"
         contenteditable="true"
         @paste="handlePaste"
-        @keydown.enter.prevent="handleKeyDown"
+        @keydown="handleKeyDown"
         @compositionstart="handleCompositionStart"
         @compositionend="handleCompositionEnd"
         @dragover.prevent="handleDragOver"

@@ -497,6 +497,7 @@ export default {
           forwardSuccess: "Forward successful",
           file: "File",
           outLink: "Out forward message",
+          recentlyChat:"Recently chatting"
         },
         friendList: {
           //Friend list

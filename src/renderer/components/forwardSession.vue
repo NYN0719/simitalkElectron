@@ -11,26 +11,32 @@
       <div class="content" v-loading="pageLoading">
         <div class="contentFrientList">
           <el-input
+            ref="searchInputRef"
             v-model="searkey"
             :placeholder="getI18nPath('search')"
             @input="updateSearch"
           >
           </el-input>
+          <div style="margin: 10px 0 ;"> {{ getI18nPath('recentlyChat') }}</div>
           <div class="frientListArr">
             <RecycleScroller
               class="scroller"
               :items="filteredList"
-              :item-size="71"
+              :item-size="64"
               key-field="uniqueKey"
               :buffer="200"
               :prerender="10"
               v-slot="{ item, index }"
             >
-              <div class="contentListItem">
+              <div
+                class="contentListItem"
+                @click="toggleItemCheck(item, index)"
+              >
                 <div class="checkBox">
                   <el-checkbox
                     v-model="item.checkBox"
                     @change="checkChange(item, index)"
+                    @click.stop
                   >
                     <div class="header-box">
                       <CommonAvatarImage
@@ -44,7 +50,7 @@
                         style="width: 100%; height: 100%"
                       />
                     </div>
-                    <span>{{
+                    <span class="markNameClass">{{
                       item.markName || item.groupName || item.userNick
                     }}</span>
                   </el-checkbox>
@@ -60,7 +66,6 @@
               v-for="(data, i) in selectList"
               :key="i"
               class="contentListItem"
-              style="margin-top: 20px"
             >
               <div class="header-box">
                 <!-- <el-image
@@ -79,7 +84,7 @@
                   style="width: 100%; height: 100%"
                 />
               </div>
-              <span>{{
+              <span class="markNameClass">{{
                 data.markName || data.groupName || data.userNick
               }}</span>
               <div class="deleicon" @click="deleSelectFriend(data, i)">
@@ -89,7 +94,7 @@
               </div>
             </div>
           </div>
-          <div v-if="selectList.length > 0">
+          <div>
             <!-- 转发消息列表 -->
             <!-- 单条转发 -->
             <div
@@ -230,6 +235,7 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const searkey = ref(""); // 搜索
 const debouncedSearchKey = ref(""); // 防抖后的搜索关键字
+const searchInputRef = ref(null); // 搜索输入框的引用
 
 // 搜索防抖
 let searchTimeout = null;
@@ -250,6 +256,7 @@ watch(
   },
   { immediate: true }
 );
+
 const selectList = ref([]); // 选中的好友列表
 const friendList = ref([]); // 好友列表
 const loading = ref(false);
@@ -293,6 +300,32 @@ const props = defineProps({
 
 const emit = defineEmits(["update:forwardSessionShow"]);
 
+// 监听对话框显示状态，打开时聚焦搜索框
+watch(
+  () => props.forwardSessionShow,
+  (newValue, oldValue) => {
+    if (newValue) {
+      // 对话框打开时，延迟聚焦搜索框
+      setTimeout(() => {
+        try {
+          if (searchInputRef.value) {
+            // Element Plus 输入框需要通过 input 属性访问原生输入框
+            const inputElement =
+              searchInputRef.value.input ||
+              searchInputRef.value.$el?.querySelector("input");
+            if (inputElement && inputElement.focus) {
+              inputElement.focus();
+            } 
+          }
+        } catch (error) {
+          console.warn("聚焦搜索框失败:", error);
+        }
+      }, 200); // 增加延迟时间
+    }
+  },
+  { immediate: true }
+);
+
 const parsedData = (item) => {
   try {
     if (item?.msgType == 25) {
@@ -322,6 +355,12 @@ const getUrl = async (localUrl) => {
 const cancle = async () => {
   emit("update:forwardSessionShow", false);
 };
+// 点击整行切换选中状态
+function toggleItemCheck(item, index) {
+  item.checkBox = !item.checkBox;
+  checkChange(item, index);
+}
+
 // 点击复选框
 function checkChange(val, i) {
   if (val.checkBox) {
@@ -630,6 +669,9 @@ onMounted(async () => {
 </script>
 
 <style scoped lang="less">
+.markNameClass {
+  color: #000;
+}
 .mt-10 {
   margin-bottom: 20px;
 }
@@ -682,14 +724,23 @@ onMounted(async () => {
 }
 .header {
   border-radius: 20px;
+  margin-bottom: 12px;
 }
 .contentListItem {
   display: flex;
-  margin-top: 35px;
+  // margin-top: 12px;
   align-items: center;
   max-width: 100%;
   /* 确保不超出父容器 */
   overflow: hidden;
+  padding: 8px 12px;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #ccc;
+  }
 
   /* 隐藏超出部分 */
   span {
@@ -712,12 +763,14 @@ onMounted(async () => {
   margin-right: 10px;
   display: flex;
   padding: 2px 0;
+  width: 100%;
 }
 
 .frientListArr {
   flex: 1;
   overflow-x: hidden;
   overflow-y: auto;
+  // background-color: #f7f7f7;
 
   .scroller {
     height: 100%;
@@ -741,9 +794,11 @@ onMounted(async () => {
   border-left: solid 1px #d6d6d6;
   display: flex;
   flex-direction: column;
+  // background-color: #ffffff;
 
   .selectTitle {
     padding-bottom: 20px;
+    color: #000;
   }
 
   .frientListArr {
@@ -803,6 +858,7 @@ onMounted(async () => {
 
 .contentFrientList .el-input {
   background-color: #eaeaea;
+  margin-bottom: 12px;
 }
 
 .header-box .el-image {
@@ -820,13 +876,17 @@ onMounted(async () => {
 .messageInput {
   // margin-top: 10px;
   padding: 10px 0;
-  border-top: 1px solid #e7e7e7;
 }
 
 :deep(.forward-message) {
   padding: 10px;
   width: 220px;
   // margin-bottom: 10px;
+}
+:deep(.el-checkbox__inner) {
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 50% !important; /* 设置为圆形 */
 }
 </style>
 <style>
@@ -846,34 +906,27 @@ onMounted(async () => {
   :deep(.el-dialog) {
     background: #c8c8c8 !important;
   }
-
-  :deep(.el-input__wrapper) {
-    border-radius: 15px !important;
-  }
-
-  :deep(.el-dialog__header) {
-    padding-bottom: 0 !important;
-  }
-
-  :deep(.el-checkbox__inner) {
-    width: 15px !important;
-    height: 15px !important;
-    margin-right: 10px;
-  }
 }
 
+:deep(.el-input__wrapper) {
+  border-radius: 15px !important;
+}
+
+:deep(.el-dialog__header) {
+  padding-bottom: 0 !important;
+}
 .el-popper.is-tooltip_customized1 {
   max-width: 20%;
-  background: #f3f3f3;
+  background: #ffffff;
   border-radius: 12px;
-  box-shadow: 0 0 6px 1px #b0b0b0;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
   margin-left: 10px;
   max-height: 400px;
-  /* overflow-y: scroll; */
+  border: 1px solid #e4e7ed;
 }
 
 .el-popper.is-tooltip_customized1 .el-popper__arrow::before {
-  border: 1px solid #c4c1c1;
-  background: #f3f3f3;
+  border: 1px solid #e4e7ed;
+  background: #ffffff;
 }
 </style>

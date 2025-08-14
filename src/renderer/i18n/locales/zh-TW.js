@@ -493,6 +493,7 @@ export default {
           forwardSuccess: "轉發成功",
           file: "文件",
           outLink: "外部轉發消息",
+          recentlyChat:'最近聊天'
         },
         friendList: {
           //好友列表
