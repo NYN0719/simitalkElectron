@@ -8,8 +8,8 @@
       :show-close="false"
       @close="cancle"
     >
-      <div class="content" v-loading="pageLoading">
-        <div class="contentFrientList">
+      <div class="content">
+        <div class="contentFrientList" v-loading="pageLoading">
           <el-input
             ref="searchInputRef"
             v-model="searkey"
@@ -266,23 +266,18 @@ const chatStore = useChatStore();
 const tooltipvisible = ref(false);
 // 获取当前会话列表
 const sessionList = ref(chatStore.sessionList);
-const allFriendList = ref([]);
 const selectedListRef = ref(null);
 
 // 获取好友列表
 const initFriendList = async () => {
   try {
-    const global = await getState();
-    // 获取所有好友
-    // const userFiendListArr = await useAsyncData("userFiendList", {
-    //   userId: global.userInfo.id,
-    // });
-    pageLoading.value = false;
-    // 获取所有的群
-    const groupListObj = await window.api.getGroupListOriginal();
-    const friendListObj = await window.api.getFriendListOriginal();
+    pageLoading.value = true;
+    // console.time('加载')
+    const groupListObj = await window.api.getGroupListOriginal()||[];
+    const friendListObj = await window.api.getFriendListOriginal()||[];
     friendList.value = [...friendListObj, ...groupListObj];
-  } catch {
+    // console.timeEnd('加载')
+  } finally{
     pageLoading.value = false;
   }
 };
