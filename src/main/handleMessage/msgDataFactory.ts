@@ -1,5 +1,11 @@
 import { getState } from "../ele-store";
-
+function messageIdGenerator() {
+	return 'xxxxxxxxxxxx4xxxyxxxyyxxxxxxxxyx'.replace(/[xy]/g, c => {
+		let r = (Math.random() * 16) | 0,
+			v = c == 'x' ? r : (r & 0x3) | 0x8
+		return v.toString(16)
+	})
+}
 const genMsgData = async (msgItem: any) => {
   const global = await getState();
   const senderID = Number(
@@ -7,12 +13,17 @@ const genMsgData = async (msgItem: any) => {
   );
   const isGroup = msgItem.chartType === 1;
   const msgBelong = msgItem.isSelf || global.userInfo.id === senderID ? 0 : 1;
+  let clientMsgID = msgItem.messageBody.clientMessageId
+  // 重新生成ID，因为移动端转发多个会话的id 会重复（pc是唯一值），所以需要重新生成
+  if(clientMsgID.includes('_forword')){
+    clientMsgID = messageIdGenerator()+'_forword'
+  }
   const msgData = {
     sessionID: isGroup
       ? msgItem.groupId
       : msgItem.clientTableId,
     chatType: isGroup ? 1 : 0,
-    clientMsgID: msgItem.messageBody.clientMessageId,
+    clientMsgID: clientMsgID,
     serverMsgID: msgItem.messageBody.messageId,
     senderID: senderID,
     msgBelong: msgBelong, //谁发送的   0 自己  1 朋友  2 提醒消息
