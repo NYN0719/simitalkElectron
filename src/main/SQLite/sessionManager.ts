@@ -244,6 +244,7 @@ class SessionManager {
                 content[i].sessionTime = data.msgTime
                 if (data.callIdList) {
                 content[i].isCallShow = false;
+                if(content[i].unreadNum === null) content[i].unreadNum = 0;
                 if (content[i].unreadNum != 0) {
                     const userInfo = store.get(`state.userInfo`);
                     try {
