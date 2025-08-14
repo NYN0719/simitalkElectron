@@ -8,11 +8,14 @@ function messageIdGenerator() {
 }
 const genMsgData = async (msgItem: any) => {
   const global = await getState();
-  const senderID = Number(
+  let senderID = Number(
     msgItem.sendUserId || msgItem.friendUserId || msgItem.userId
   );
+  console.log('343434senderID',msgItem.sendUserId , msgItem.friendUserId , msgItem.userId)
+
   const isGroup = msgItem.chartType === 1;
   const msgBelong = msgItem.isSelf || global.userInfo.id === senderID ? 0 : 1;
+  senderID = msgBelong === 0 ? global.userInfo.id : senderID
   let clientMsgID = msgItem.messageBody.clientMessageId
   // 重新生成ID，因为移动端转发多个会话的id 会重复（pc是唯一值），所以需要重新生成
   if(clientMsgID.includes('_forword')){
