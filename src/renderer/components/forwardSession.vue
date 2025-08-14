@@ -17,7 +17,7 @@
             @input="updateSearch"
           >
           </el-input>
-          <div style="margin: 10px 0 ;"> {{ getI18nPath('recentlyChat') }}</div>
+          <div style="margin: 10px 0 ; color: #000;"> {{ getI18nPath('recentlyChat') }}</div>
           <div class="frientListArr">
             <RecycleScroller
               class="scroller"
@@ -199,10 +199,8 @@
               </el-input>
             </div>
           </div>
-        </div>
-      </div>
-      <span slot="footer" class="dialog-footer">
-        <el-button @click="cancle" :loading="loading">{{
+          <span slot="footer" class="dialog-footer">
+        <el-button @click="cancle" :loading="loading" class="cancel-btn">{{
           getI18nPath("cancel")
         }}</el-button>
         <el-button
@@ -213,6 +211,9 @@
           >{{ getI18nPath("confirm") }}</el-button
         >
       </span>
+        </div>
+      </div>
+      
     </el-dialog>
   </div>
 </template>
@@ -674,7 +675,7 @@ onMounted(async () => {
 
 .content {
   display: flex;
-  height: 450px;
+  height: 480px;
 }
 
 .contentFrientList {
@@ -695,6 +696,9 @@ onMounted(async () => {
   display: flex;
   justify-content: flex-end;
   margin-top: 10px;
+}
+.el-button {
+ width: 95%;
 }
 
 .contentList {
@@ -719,7 +723,7 @@ onMounted(async () => {
   height: 36px;
 }
 .header {
-  border-radius: 20px;
+  border-radius: 12px;
   margin-bottom: 12px;
 }
 .contentListItem {
@@ -735,7 +739,7 @@ onMounted(async () => {
   cursor: pointer;
 
   &:hover {
-    background-color: #ccc;
+    background-color: #eaeaea;
   }
 
   /* 隐藏超出部分 */
@@ -858,7 +862,7 @@ onMounted(async () => {
 }
 
 .header-box .el-image {
-  border-radius: 20px;
+  border-radius: 3px;
   width: 36px;
   height: 36px;
 }
@@ -883,6 +887,7 @@ onMounted(async () => {
   width: 18px !important;
   height: 18px !important;
   border-radius: 50% !important; /* 设置为圆形 */
+  border: 1px solid #b0b0b0;
 }
 </style>
 <style>
