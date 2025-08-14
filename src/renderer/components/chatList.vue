@@ -208,7 +208,7 @@ watch(() => chatStore.locateClientMsgId, (newVal, oldVal) => {
               setTimeout(()=>{
                 chatStore.locateClientMsgId = null; // 清除定位ID
               },1000)
-            },0)
+            },50)
 
         } else {
           // 如果没有找到目标元素，100ms后再次尝试
