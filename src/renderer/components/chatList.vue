@@ -54,7 +54,6 @@ const chatListObj = computed(() => chatStore.chatList);
 const nowSession = computed(() => chatStore.nowSession);
 const unreadInfo = computed(() => chatStore.unreadInfo);
 const observer = ref(null);
-const showElementCounts = ref(0);
 
 const loading = ref(false);
 
@@ -206,12 +205,12 @@ watch(() => chatStore.locateClientMsgId, (newVal, oldVal) => {
           },1000)
         } else {
           // 如果没有找到目标元素，100ms后再次尝试
-          setTimeout(scrollToTarget, 50);
+          setTimeout(scrollToTarget, 20);
         }
     };
 
     // 开始检测
-    setTimeout(scrollToTarget, 50);
+    setTimeout(scrollToTarget, 20);
 
     });
   }
@@ -310,29 +309,6 @@ function locateNewMsg(){
   
 }
 
-function isInViewport(el) {
-  const rect = el.getBoundingClientRect();
-  return (
-    rect.top < window.innerHeight &&
-    rect.bottom > 0 &&
-    rect.left < window.innerWidth &&
-    rect.right > 0
-  );
-}
-
-watch(()=>chatStore.nowSession.thirdID, async (newVal, oldVal) => {
-  await delay(1000);
-  const elements = document.querySelectorAll(".chat-item-box");
-  let count = 0;
-
-  elements.forEach(el => {
-    if (isInViewport(el)) {
-      count++;
-    }
-  });
-  showElementCounts.value = count;
-  console.log("当前可见元素数量:", count);
-}, { immediate: true });
 </script>
 
 <style scoped lang="less">

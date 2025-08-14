@@ -730,9 +730,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
     hasRevokePermission.value = !!value;
   }
   const updateUnreadInfo = (data) => {
+    console.log("updateUnreadInfo", data);
     unreadInfo.value = { ...unreadInfo.value, ...data };
   };
   const clearUnreadInfo = () => {
+    console.log("clearUnreadInfo");
     unreadInfo.value = {};
   };
 
