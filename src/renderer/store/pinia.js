@@ -606,7 +606,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     locateClientMsgId.value = locateMsgId;
     setTimeout(() => {
       document.querySelector(`[data-session-id="${thirdID}"]`).scrollIntoView({behavior:"smooth",block:"center"});
-    }, 300);
+    }, 100);
   }
 
   function setMultiSelect(val) {
