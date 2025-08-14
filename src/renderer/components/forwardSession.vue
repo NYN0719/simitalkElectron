@@ -181,6 +181,7 @@
               <div class="forward-msg-item">
                 <div class="contentClass">
                   <ChatItemForward
+                    v-if="mergedForwardMsg"
                     :chatItem="mergedForwardMsg"
                     :nowSession="nowSession"
                     :multiSelect="chatStore.multiSelect"
