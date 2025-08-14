@@ -54,7 +54,6 @@ const chatListObj = computed(() => chatStore.chatList);
 const nowSession = computed(() => chatStore.nowSession);
 const unreadInfo = computed(() => chatStore.unreadInfo);
 const observer = ref(null);
-const showElementCounts = ref(0);
 
 const loading = ref(false);
 
@@ -83,6 +82,10 @@ const handleMediaLoaded = () => {
 // 判断是否滚动到底部
 // 优化的滚动到底部方法
 const scrollToBottom = async (force = false) => {
+    chatStore.updateUnreadInfo({
+        unreadNewMsg: "",
+        unreadNewMsgCount: 0,
+    })
   if (!scroller.value) {
     console.error("scroller is null");
     return;
@@ -194,19 +197,32 @@ onBeforeUnmount(() => {
 
 watch(() => chatStore.locateClientMsgId, (newVal, oldVal) => {
   if(newVal && newVal !== oldVal) {
-    console.log("定位到消息ID:", newVal);
-    nextTick(() => {
-      setTimeout(() => {
-        document.getElementById(newVal).scrollIntoView({ block: 'center',inline: 'nearest' });  
-        setTimeout(()=>{
-          chatStore.locateClientMsgId = null; // 清除定位ID
-        },1000)
-      }, 100);
-    });
+    console.log("定位消息ID:", newVal);
+        // 循环检测直到页面上出现要查找的节点，然后滚动到视口内
+    const scrollToTarget = () => {
+      const targetElement = document.getElementById(newVal);
+        if (targetElement) {
+            console.log("定位到消息ID:", newVal);
+            setTimeout(()=>{
+                targetElement.scrollIntoView({inline: 'nearest',block:"center"});
+              setTimeout(()=>{
+                chatStore.locateClientMsgId = null; // 清除定位ID
+              },1000)
+            },50)
+
+        } else {
+          // 如果没有找到目标元素，100ms后再次尝试
+          setTimeout(scrollToTarget, 20);
+        }
+    };
+
+    // 开始检测
+    setTimeout(scrollToTarget, 20);
   }
 });
 
 function scrollerItemResize(){
+    return;
     if(chatStore.locateClientMsgId){
       setTimeout(() => {
         document.getElementById(chatStore.locateClientMsgId).scrollIntoView({ block: 'center',inline: 'nearest' });
@@ -299,29 +315,6 @@ function locateNewMsg(){
   
 }
 
-function isInViewport(el) {
-  const rect = el.getBoundingClientRect();
-  return (
-    rect.top < window.innerHeight &&
-    rect.bottom > 0 &&
-    rect.left < window.innerWidth &&
-    rect.right > 0
-  );
-}
-
-watch(()=>chatStore.nowSession.thirdID, async (newVal, oldVal) => {
-  await delay(1000);
-  const elements = document.querySelectorAll(".chat-item-box");
-  let count = 0;
-
-  elements.forEach(el => {
-    if (isInViewport(el)) {
-      count++;
-    }
-  });
-  showElementCounts.value = count;
-  console.log("当前可见元素数量:", count);
-}, { immediate: true });
 </script>
 
 <style scoped lang="less">

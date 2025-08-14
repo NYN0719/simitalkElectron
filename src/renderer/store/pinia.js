@@ -606,7 +606,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     locateClientMsgId.value = locateMsgId;
     setTimeout(() => {
       document.querySelector(`[data-session-id="${thirdID}"]`).scrollIntoView({behavior:"smooth",block:"center"});
-    }, 200);
+    }, 100);
   }
 
   function setMultiSelect(val) {
@@ -730,9 +730,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
     hasRevokePermission.value = !!value;
   }
   const updateUnreadInfo = (data) => {
+    console.log("updateUnreadInfo", data);
     unreadInfo.value = { ...unreadInfo.value, ...data };
   };
   const clearUnreadInfo = () => {
+    console.log("clearUnreadInfo");
     unreadInfo.value = {};
   };
 
