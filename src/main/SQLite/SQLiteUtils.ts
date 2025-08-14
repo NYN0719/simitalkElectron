@@ -2,6 +2,7 @@ import { app } from "electron";
 import sqlite from "sqlite3";
 import { store } from "../ele-store.js";
 import { resolve } from "path";
+import { copyFileSync, unlinkSync, existsSync } from "fs";
 import FriendManager from "./friendManager";
 import GroupManager from "./groupManager";
 import GroupUserManager from "./groupUserManager";
@@ -17,7 +18,6 @@ let db: sqlite.Database | undefined = undefined;
  * @param  {type} userID 用户id，每一个用户独立对应一个数据库
  */
 function initDB(event, userId) {
-  
   let userid = userId || store.get(`state.userInfo.id`);
   // 获取应用缓存目录
   const userDataPath = app.getPath("userData");
@@ -44,28 +44,48 @@ function initDB(event, userId) {
           FriendManager.createTable(),
           GroupManager.createTable(),
         ]);
+
         // mockInsertData()
         // await ChatManager.rebuildMsgTableWithUnique();
         const oldTables = await getAllOldChatTableNames();
         if (oldTables.length) {
-          console.time("表迁移时间");
+          // 备份数据库 dbPath
+          let backupPath = "";
           try {
-            console.log('开始迁移旧数据')
+            backupPath = backupDatabase(dbPath);
+          } catch (backupError) {
+            console.error("❌ 数据库备份失败，跳过迁移:", backupError);
+            return;
+          }
+
+          console.time("表迁移时间");
+          let migrationSuccess = false;
+          try {
+            console.log(`开始迁移旧数据用户${userid}'`);
             // 使用智能迁移助手
             const { performSmartMigration } = await import("./tableMigration");
-            const result:any = await performSmartMigration();
-            console.log(result.message);
-            console.log('✅迁移旧数据完成')
+            const result: any = await performSmartMigration();
+            console.log("迁移结果", result.message);
+            console.log(`用户${userid} ✅迁移旧数据完成`);
             if (!result.success && result.errors.length > 0) {
               console.warn("迁移错误详情:", result.errors.slice(0, 3));
             }
+            migrationSuccess = result.success;
           } catch (migrationError) {
             console.error("❌ 智能迁移失败:", migrationError);
+            migrationSuccess = false;
           }
 
           console.timeEnd("表迁移时间");
-        }else{
-          console.log('✅无需迁移旧数据')
+
+          // 迁移成功后删除备份
+          if (migrationSuccess && backupPath) {
+            deleteBackup(backupPath);
+          } else if (backupPath) {
+            console.log(`⚠️ 迁移未完全成功，保留备份文件: ${backupPath}`);
+          }
+        } else {
+          console.log("✅无需迁移旧数据");
         }
         // 版本检查和一次性任务
         const currentVersion = store.get("appVersion");
@@ -89,6 +109,45 @@ function initDB(event, userId) {
 
 export function getDatabaseConnection() {
   return db;
+}
+
+/**
+ * 备份数据库文件
+ * @param dbPath 数据库文件路径
+ * @returns 备份文件路径
+ */
+function backupDatabase(dbPath: string): string {
+  const backupPath = `${dbPath}.backup_${Date.now()}`;
+  try {
+    if (existsSync(dbPath)) {
+      copyFileSync(dbPath, backupPath);
+      console.log(`✅ 数据库备份成功: ${backupPath}`);
+      return backupPath;
+    } else {
+      console.warn(`⚠️ 数据库文件不存在: ${dbPath}`);
+      return "";
+    }
+  } catch (error: any) {
+    console.error(`❌ 数据库备份失败: ${error.message}`);
+    throw error;
+  }
+}
+
+/**
+ * 删除备份文件
+ * @param backupPath 备份文件路径
+ */
+function deleteBackup(backupPath: string): void {
+  try {
+    if (backupPath && existsSync(backupPath)) {
+      unlinkSync(backupPath);
+      console.log(`✅ 备份文件删除成功: ${backupPath}`);
+    } else {
+      console.warn(`⚠️ 备份文件不存在或路径为空: ${backupPath}`);
+    }
+  } catch (error: any) {
+    console.error(`❌ 删除备份文件失败: ${error.message}`);
+  }
 }
 
 /**
@@ -116,7 +175,7 @@ function closeDB() {
   }
 }
 
-// 获取所有聊天表名 
+// 获取所有聊天表名
 function getAllOldChatTableNames(): Promise<string[]> {
   let sql = `SELECT name FROM sqlite_master 
        WHERE type='table' AND 
@@ -167,11 +226,11 @@ async function checkAndAddColumnsIfNeeded(
  * 使用COUNT查询和批量删除，避免锁定问题
  */
 async function deleteEmptyTablesOptimized() {
-  console.log('开始删除旧的表')
+  console.log("开始删除旧的表");
   const tables = await getAllOldChatTableNames();
   if (!tables.length) {
     console.log("没有找到聊天表");
-    console.log('结束删除旧的表')
+    console.log("结束删除旧的表");
     return { deleted: 0, errors: 0 };
   }
 
@@ -366,4 +425,6 @@ export {
   getAllOldChatTableNames,
   checkAndAddColumnsIfNeeded,
   deleteEmptyTablesOptimized,
+  backupDatabase,
+  deleteBackup,
 };
