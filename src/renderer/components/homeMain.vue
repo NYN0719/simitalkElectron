@@ -164,12 +164,13 @@ const sessionGG = async (nowSession) => {
             .request("getGroupNotice", reData)
             .then(async (getGroupNotice) => {
               groupLog.value = getGroupNotice.content?.data;
-              const sessionListMap = (await getUserState("sessionListMap")) || {};
-              if(sessionListMap[nowSession.thirdID]){
+              const sessionListMap =
+                (await getUserState("sessionListMap")) || {};
+              if (sessionListMap[nowSession.thirdID]) {
                 sessionListMap[nowSession.thirdID].groupLog =
                   getGroupNotice.content?.data;
-                  setUserState("sessionListMap",sessionListMap);
-                }
+                setUserState("sessionListMap", sessionListMap);
+              }
             })
             .catch((error) => {
               if (error.code !== "ERR_CANCELED") {
@@ -284,7 +285,7 @@ const showMore = async () => {
           chatStore.nowSession.thirdID
         );
         groupInfoWithUserList.value = res.content?.groupInfo ?? {};
-        if(currentGroupUserList&&currentGroupUserList.length){
+        if (currentGroupUserList && currentGroupUserList.length) {
           groupInfoWithUserList.value.userList = currentGroupUserList;
         }
         groupInfoCentent = JSON.parse(
@@ -400,6 +401,25 @@ const addblackClick = async () => {
   moredrawer.value = false;
   addblack(); // 加入黑名单
 };
+// 显示群二维码
+const showGroupQrCode = async () => {
+  moredrawer.value = false;
+
+  // 获取群信息
+  const groupInfo = groupDetail.value;
+  if (!groupInfo || !groupInfo.groupQrcodeUrl) {
+    createMessage("群二维码不存在");
+    return;
+  }
+
+  // 发送打开二维码预览窗口的请求
+  ipcRenderer.send("open-qr-code-preview", {
+    groupName: nowSession.value.sessionName,
+    faceURL: nowSession.value.sessionPic,
+    groupQrcodeUrl: groupInfo.groupQrcodeUrl,
+  });
+};
+
 // 举报
 const reportShow = ref(false);
 const reportclcik = async () => {
@@ -592,7 +612,7 @@ const showCard = async (event, id, objInfo) => {
   if (userInfo.id === id) {
     return false;
   }
-  const friend = await window.api.getFriendByUserId(id)
+  const friend = await window.api.getFriendByUserId(id);
   chatStore.setUserInfoCard({
     show: true,
     x: event.pageX - 300,
@@ -959,10 +979,9 @@ const changeNewSession = (session) => {
         :groupDetail="groupDetail"
       />
     </div>
-    <div
-      class="drag-bar"
-      :style="{ width: `${dragBarwidth}px` }"
-    ><div @mousedown="startDrag" @touchstart="startDrag" /></div>
+    <div class="drag-bar" :style="{ width: `${dragBarwidth}px` }">
+      <div @mousedown="startDrag" @touchstart="startDrag" />
+    </div>
     <div
       class="main"
       :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }"
@@ -1251,6 +1270,12 @@ const changeNewSession = (session) => {
               </div>
               <img src="../assets/images/icon_arrow.png" alt="" />
             </div> -->
+              <div v-if="nowSession.thirdType === 1" @click="showGroupQrCode">
+                <div>
+                  <p class="top-box-title">{{ getI18nPath("groupQrCode") }}</p>
+                </div>
+                <img src="../assets/images/icon_arrow.png" alt="" />
+              </div>
               <div @click="reportclcik">
                 <div>
                   <p class="top-box-title">{{ getI18nPath("report") }}</p>
@@ -1423,7 +1448,7 @@ const changeNewSession = (session) => {
     height: 100%;
     background-color: #e0e0e0;
     position: relative;
-    div{
+    div {
       cursor: ew-resize;
       z-index: 1000;
       content: "";
@@ -1433,7 +1458,7 @@ const changeNewSession = (session) => {
       width: 18px;
       height: 100%;
       background-color: transparent;
-    }  
+    }
   }
 
   .main {
@@ -1643,7 +1668,6 @@ const changeNewSession = (session) => {
               flex: 1;
               width: 100%;
               margin-left: auto;
-              
             }
             .top-box-content {
               width: 250px; /* 或其他合适的宽度 */
