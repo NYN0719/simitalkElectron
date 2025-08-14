@@ -21,6 +21,7 @@ import ChatManager from "../SQLite/chatManager.ts";
 import {pushDataChat} from "../ipcMain/ipcMainChat.js"
 import {sendMsg,getHistoryMessageList} from "../socket";
 import { handleOutLinkMessage } from './outLink.js'
+import { handleVoiceCallMessage } from '../ipcMain/ipcMainVoiceCall.js'
 
 /**
  * 并行处理好友消息的函数。
@@ -166,6 +167,8 @@ async function handleChatMessage(chatObj) {
     if (chatObj.messageType != MESSAGETYPE.NEWFRIEND) {
       await setSession(chatObj)
     }
+  }else{
+    handleVoiceCallMessage(chatobj);
   }
 
 }

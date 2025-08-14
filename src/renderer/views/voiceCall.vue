@@ -48,9 +48,11 @@
 import { onMounted, ref } from 'vue';
 import { useRoute } from "vue-router";
 import AgoraRTC from "agora-rtc-sdk-ng"
+import { useAsyncData } from '@/api'
 
 const route = useRoute();
 const thirdID = route.query.thirdID || 0;
+const channel = route.query.channel || '';
 const userAvatar = ref("");
 
 const path = api.getAvatarPath(`user-${thirdID}`, '');
@@ -61,12 +63,21 @@ let rtc = {
     client: null
 };
 
+async function getToken() {
+    const info = await useAsyncData("shengWangGetToken", {
+        uid: thirdID,
+        channelName: `test`,
+        role: 1,
+    })
+    console.log(info);
+}
+
 
 let options = {
     // Pass your App ID here.
     appId: "0cbc092eaeac4d77a28414f9c5e35f66",
     // Set the channel name.
-    channel: "test",
+    channel,
     // Pass your temp token here.
     token: "007eJxTYDD8znii66LfskJFlkdH/m1fFpy88BtjmOqJadUnSo/1/pigwGCQnJRsYGmUmpiamGySYm6eaGRhYmiSZplsmmpsmmZm1h00J6MhkJFh77oaBkYoBPFZGEpSi0sYGAAAqiIo",
     // Set the user ID.
@@ -105,6 +116,7 @@ async function startCall(){
 
 
 onMounted(async () => {
+    getToken();
     startCall();
 });
 

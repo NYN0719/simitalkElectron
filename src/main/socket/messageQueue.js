@@ -90,6 +90,9 @@ export default class MessageQueue {
                 break
             case OBJECTTYPE.CHAT:
                 console.log("ws message.chat:", `sendUserId:${message.sendUserId},groupId:${message.groupId},time:${message.msgTime}`)
+                if(message.sendUserId == 600){
+                    console.log("ws message.chat voice call:", message)
+                }
                 // 1代表聊天
                 await handleChatMessage(message)
                 // 消息比撤回慢，需要处理撤回消息
