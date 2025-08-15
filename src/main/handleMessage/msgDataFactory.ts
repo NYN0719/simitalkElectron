@@ -7,7 +7,6 @@ function messageIdGenerator() {
 	})
 }
 const genMsgData = async (msgItem: any) => {
-  console.log('msgItem12312', msgItem);
   const global = await getState();
   let senderID = Number(
     msgItem.sendUserId || msgItem.friendUserId || msgItem.userId
