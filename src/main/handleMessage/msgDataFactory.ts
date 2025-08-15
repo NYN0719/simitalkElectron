@@ -15,7 +15,7 @@ const genMsgData = async (msgItem: any) => {
   const isGroup = msgItem.chartType === 1;
   const msgBelong = msgItem.isSelf || global.userInfo.id === senderID ? 0 : 1;
   senderID = msgBelong === 0 ? global.userInfo.id : senderID
-  let clientMsgID = msgItem.messageBody?.clientMessageId || ''
+  let clientMsgID = msgItem.messageBody?.clientMessageId || msgItem.messageBody?.withdrawMessageId || ''
   
   // 重新生成ID，因为移动端转发多个会话的id 会重复（pc是唯一值），所以需要重新生成
   if(clientMsgID && typeof clientMsgID === 'string' && clientMsgID.includes('_forword')){
