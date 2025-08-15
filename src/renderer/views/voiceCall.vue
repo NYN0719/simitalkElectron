@@ -8,6 +8,7 @@
                 draggable="false"
             />
         </div>
+        <div class="dragArea"></div>
         <div class="content">
             <div class="userInfo">
                 <img
@@ -398,6 +399,14 @@ function handleImageError(event) {
         object-fit: cover;
     }
 }
+.dragArea{
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    app-region: drag;
+}
 .content{
     background: rgba(0,0,0,0.4);
     position: absolute;
@@ -473,6 +482,7 @@ function handleImageError(event) {
 <style lang="less">
 // 全局设备弹窗样式
 .device-popover {
+    app-region: no-drag;
     background: rgba(0, 0, 0, 0.95) !important;
     backdrop-filter: blur(20px);
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
