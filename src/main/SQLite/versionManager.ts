@@ -68,7 +68,6 @@ class VersionManager {
           console.error("获取当前版本失败:", err);
           reject(err);
         } else {
-            console.log(22222,row)
           resolve(row ? row.version : null);
         }
       });

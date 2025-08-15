@@ -39,7 +39,7 @@ export default class LogFileSliceUploader {
             //获取当前时间戳
             const timestamp = new Date().getTime();
             const result = await createChatFileMultipartUpload({ fileName: `${timestamp}.${this.fileData.fileName}` })
-            if (result.resultCode == 200) {
+            if (result?.resultCode == 200) {
                 const { uploadId, fileName } = result.content
                 this.taskFileName = fileName
                 this.uploadId = uploadId

@@ -99,7 +99,7 @@ function initDB(event, userId) {
           
           // 迁移成功后删除备份
           if (migrationSuccess && backupPath) {
-            deleteBackup(backupPath);
+            // deleteBackup(backupPath);
           } else if (backupPath) {
             console.log(`⚠️ 迁移未完全成功，保留备份文件: ${backupPath}`);
           }
