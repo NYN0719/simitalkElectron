@@ -57,14 +57,28 @@ import { useRoute } from "vue-router";
 import AgoraRTC from "agora-rtc-sdk-ng"
 import { useAsyncData } from '@/api'
 
+const {ipcRenderer} = window.electron
 const route = useRoute();
 const thirdID = route.query.thirdID || 0;
+const userId = route.query.userId || 0;
 const channel = route.query.channel || '';
 const isSelf = ref(route.query.isSelf === "true");
 const userAvatar = ref("");
 const isAccept = ref(false);
 const time = ref(0);
 let timeInterval = null;
+
+let options = {
+    // Pass your App ID here.
+    appId: "849fee055d194a29bb241ef6a9297367",
+    // Set the channel name.
+    channel,
+    // Pass your temp token here.
+    token: "",
+    // Set the user ID.
+    uid: thirdID,
+};
+
 
 const formatedTime = computed(() => {
     const minutes = Math.floor(time.value / 60);
@@ -81,17 +95,20 @@ let rtc = {
 };
 
 async function getToken() {
-    const info = await useAsyncData("shengWangGetToken", {
-        uid: thirdID,
-        channelName: `test`,
-        role: 1,
+    const res = await useAsyncData("voiceToken", {
+        uid: isSelf?userId:thirdID,
+        channelName: channel,
+        role: isSelf.value ? 1 : 2,
     })
-    console.log(info);
+    if(res && res.resultCode == 200){
+        options.token = res.content.token
+        startCall();
+    }
+    console.log(res);
 }
 
 onMounted(async () => {
     getToken();
-    startCall();
 });
 
 onUnmounted(() => {
@@ -102,24 +119,14 @@ onUnmounted(() => {
 });
 
 
-let options = {
-    // Pass your App ID here.
-    appId: "0cbc092eaeac4d77a28414f9c5e35f66",
-    // Set the channel name.
-    channel,
-    // Pass your temp token here.
-    token: "007eJxTYDD8znii66LfskJFlkdH/m1fFpy88BtjmOqJadUnSo/1/pigwGCQnJRsYGmUmpiamGySYm6eaGRhYmiSZplsmmpsmmZm1h00J6MhkJFh77oaBkYoBPFZGEpSi0sYGAAAqiIo",
-    // Set the user ID.
-    uid: thirdID,
-};
-
 async function startCall(){
+    console.log("voice: options", options);
     rtc.client = AgoraRTC.createClient({mode: "rtc", codec: "vp8"});
 
     rtc.client.on("user-published", async (user, mediaType) => {
         await rtc.client.subscribe(user, mediaType);
-        console.log("subscribe success");
-
+        console.log("voice: subscribe success");
+        startCountTime();
         if (mediaType === "audio") {
             // Get the RemoteAudioTrack object in the AgoraRTCRemoteUser object.
             const remoteAudioTrack = user.audioTrack;
@@ -138,7 +145,7 @@ async function startCall(){
     await rtc.client.join(options.appId, options.channel, options.token, options.uid);
     rtc.localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack();
     await rtc.client.publish([rtc.localAudioTrack]);
-    console.log("publish success!");
+    console.log("voice: publish success!");
 
     //rtc.localAudioTrack.close();
     //await rtc.client.leave();
@@ -146,15 +153,24 @@ async function startCall(){
 
 function acceptCall(){
     isAccept.value =  true;
-    startCall();
-    startCountTime();
+    getToken();
+    
 }
 
-function cancelCall(){
+async function cancelCall(){
     if (timeInterval) {
         clearInterval(timeInterval);
         timeInterval = null;
     }
+    if(isAccept.value || time.value > 0){
+        rtc.localAudioTrack.close();
+        await rtc.client.leave();
+        
+    }
+    ipcRenderer.send("voice-call-stop",{
+        time: time.value,
+        isAccept: isAccept.value
+    })
 }
 
 function startCountTime() {

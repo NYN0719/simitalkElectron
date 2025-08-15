@@ -4,6 +4,7 @@ import { getState } from "../ele-store";
 import { sendMsg } from "../socket/index.js";
 import { genMsgData } from '../handleMessage/msgDataFactory';
 import ChatManager from '../SQLite/chatManager.ts';
+import { updateDataChat,pushDataChat } from "./ipcMainChat";
 
 /**
  * callState
@@ -22,7 +23,7 @@ app.allowRendererProcessReuse = false;
 let voiceCall = null;
 
 // 监听预览请求
-ipcMain.on('start-voice-call', async (event, data) => {
+ipcMain.on('voice-call-start', async (event, data) => {
     const { userInfo } = getState();
     const { thirdID } = data;
 
@@ -38,6 +39,15 @@ ipcMain.on('start-voice-call', async (event, data) => {
     voiceCall.addLocalData();
     voiceCall.openVoiceWindow()
 });
+
+ipcMain.on('voice-call-stop', async (event, data) => {
+    console.log(data);
+    if(!voiceCall) return;
+    if(!data.isAccept){
+        voiceCall.updateLocalData(voiceCall.isSelf ? '对方拒绝通话' : '通话已结束');
+        return;
+    }
+})
 
 export function handleVoiceCallMessage(message) {
     console.log('Handling voice call message:', message);
@@ -68,6 +78,7 @@ class VoiceCall {
     channel = "";
     previewWindowOptions = {}
     messageId = "";
+    window = null;
     constructor() {
         this.previewWindowOptions = {
             width: 1000 || 360,
@@ -82,15 +93,16 @@ class VoiceCall {
 
         };
     }
-    openVoiceWindow(data) {
-        windowManager.createWindow(
+    openVoiceWindow() {
+        this.window = windowManager.createWindow(
             'voice-call', // 窗口唯一标识名
             this.previewWindowOptions,
             'voiceCall', // 路由路径
             {
                 thirdID: this.thirdID,
                 channel: this.channel,
-                isSelf: this.isSelf
+                isSelf: this.isSelf,
+                userId: this.currentUser.id
             }
         );
     }
@@ -114,7 +126,7 @@ class VoiceCall {
         sendMsg(socketMsg);
     }
 
-    addLocalData() {
+    async addLocalData() {
         const msgData = {
             clientMsgID: this.messageId,
             serverMsgID: "",
@@ -126,8 +138,21 @@ class VoiceCall {
             //文本消息内容
             msgContent: "语音通话",
         };
-        ChatManager.insertChatData({ ...msgData, sessionID: this.thirdID, chatType: 0 })
+        await ChatManager.insertChatData({ ...msgData, sessionID: this.thirdID, chatType: 0 })
+        pushDataChat({ msgData, thirdID: this.thirdID, isSelf: this.isSelf })
     }
+
+    async updateLocalData(content) {
+        await ChatManager.updateChatData(this.messageId, {
+            msgContent: content
+        })
+        const newData = await ChatManager.getChatDataByClientMsgID(this.messageId);
+        updateDataChat({
+            thirdID: this.thirdID,
+            ...newData
+        })
+    }
+
 }
 
 

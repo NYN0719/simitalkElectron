@@ -2,7 +2,7 @@
   <div>
     <!-- 语音通话/视频通话消息 -->
     <div class="content-call">
-      {{ getI18nPath('cllMsgType') }}
+      {{ chatItem.msgContent }}
     </div>
   </div>
 </template>
@@ -25,7 +25,7 @@ const props = defineProps({
 <style scoped lang="less">
 .content-call {
   font-size: var(--global-font-size);
-  color: #1a1a1a;
+  color: #FFF;
   line-height: 20px;
 }
 </style> 

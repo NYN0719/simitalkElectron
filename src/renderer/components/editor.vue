@@ -1519,7 +1519,7 @@ const getDraft = function () {
 }
 
 function startVoiceCall(){
-  ipcRenderer.send('start-voice-call', { thirdID: nowSession.value.thirdID  });
+  ipcRenderer.send('voice-call-start', { thirdID: nowSession.value.thirdID  });
 }
 
 

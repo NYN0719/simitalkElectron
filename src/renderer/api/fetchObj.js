@@ -350,5 +350,10 @@ export default {
     method:"post",
     url: '/v1/group/revokeGroupMessage',
     glbUrl: '/v1/group/revokeGroupMessage'
+  },
+  voiceToken:{
+    method:"post",
+    url: '/v1/voice/init',
+    glbUrl: '/v1/voice/init'
   }
 };
