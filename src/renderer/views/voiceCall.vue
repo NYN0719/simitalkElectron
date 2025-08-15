@@ -478,7 +478,6 @@ function handleImageError(event) {
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-radius: 12px !important;
     padding: 0 !important;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8) !important;
     
     .el-popper__arrow::before {
         background: rgba(0, 0, 0, 0.95) !important;
