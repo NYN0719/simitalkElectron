@@ -22,11 +22,34 @@
                 <div v-if="isAccept">{{ formatedTime }}</div>
             </div>
             <div class="controls">
-                <div v-if="isSelf || isAccept">
-                    <div class="icon">
-                        <img src="@/assets/images/voice/mkf.png" alt="">
-                    </div>
-                    <div class="text">麦克风已开</div>
+                <div v-if="isSelf || isAccept" class="device-control">
+                    <el-popover
+                        placement="top"
+                        :width="220"
+                        trigger="hover"
+                        popper-class="device-popover"
+                        effect="dark"
+                    >
+                        <template #reference>
+                            <div class="control-item">
+                                <div class="icon">
+                                    <img src="@/assets/images/voice/mkf.png" alt="">
+                                </div>
+                                <div class="text">麦克风已开</div>
+                            </div>
+                        </template>
+                        <div class="device-list">
+                            <div class="device-list-header">选择麦克风设备</div>
+                            <div 
+                                v-for="device in microphoneDevices" 
+                                :key="device.deviceId"
+                                :class="['device-item', { active: currentMicrophoneId === device.deviceId }]"
+                                @click="switchMicrophone(device.deviceId)"
+                            >
+                                {{ device.label || `麦克风 ${device.deviceId.slice(-4)}` }}
+                            </div>
+                        </div>
+                    </el-popover>
                 </div>
                 <div @click="cancelCall">
                     <div class="icon">
@@ -40,11 +63,34 @@
                     </div>
                     <div class="text">接听</div>
                 </div>
-                <div v-if="isSelf || isAccept">
-                    <div class="icon">
-                        <img src="@/assets/images/voice/ysq.png" alt="">
-                    </div>
-                    <div class="text">扬声器</div>
+                <div v-if="isSelf || isAccept" class="device-control">
+                    <el-popover
+                        placement="top"
+                        :width="220"
+                        trigger="hover"
+                        popper-class="device-popover"
+                        effect="dark"
+                    >
+                        <template #reference>
+                            <div class="control-item">
+                                <div class="icon">
+                                    <img src="@/assets/images/voice/ysq.png" alt="">
+                                </div>
+                                <div class="text">扬声器</div>
+                            </div>
+                        </template>
+                        <div class="device-list">
+                            <div class="device-list-header">选择扬声器设备</div>
+                            <div 
+                                v-for="device in speakerDevices" 
+                                :key="device.deviceId"
+                                :class="['device-item', { active: currentSpeakerId === device.deviceId }]"
+                                @click="switchSpeaker(device.deviceId)"
+                            >
+                                {{ device.label || `扬声器 ${device.deviceId.slice(-4)}` }}
+                            </div>
+                        </div>
+                    </el-popover>
                 </div>
             </div>
         </div>
@@ -67,6 +113,12 @@ const userAvatar = ref("");
 const isAccept = ref(false);
 const time = ref(0);
 let timeInterval = null;
+
+// 设备相关状态
+const microphoneDevices = ref([]);
+const speakerDevices = ref([]);
+const currentMicrophoneId = ref('');
+const currentSpeakerId = ref('');
 
 let options = {
     // Pass your App ID here.
@@ -108,6 +160,7 @@ async function getToken() {
 }
 
 onMounted(async () => {
+    await getDeviceList();
     getToken();
 });
 
@@ -117,6 +170,74 @@ onUnmounted(() => {
         timeInterval = null;
     }
 });
+
+// 获取设备列表
+async function getDeviceList() {
+    try {
+        const devices = await AgoraRTC.getDevices();
+        
+        // 过滤麦克风设备
+        microphoneDevices.value = devices.filter(device => device.kind === 'audioinput');
+        // 过滤扬声器设备
+        speakerDevices.value = devices.filter(device => device.kind === 'audiooutput');
+        
+        // 设置默认设备
+        if (microphoneDevices.value.length > 0) {
+            currentMicrophoneId.value = microphoneDevices.value[0].deviceId;
+        }
+        if (speakerDevices.value.length > 0) {
+            currentSpeakerId.value = speakerDevices.value[0].deviceId;
+        }
+        
+        console.log('麦克风设备:', microphoneDevices.value);
+        console.log('扬声器设备:', speakerDevices.value);
+    } catch (error) {
+        console.error('获取设备列表失败:', error);
+    }
+}
+
+// 切换麦克风设备
+async function switchMicrophone(deviceId) {
+    try {
+        currentMicrophoneId.value = deviceId;
+        
+        // 如果当前有音频轨道，需要重新创建
+        if (rtc.localAudioTrack) {
+            rtc.localAudioTrack.close();
+            rtc.localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack({
+                microphoneId: deviceId
+            });
+            
+            // 重新发布音频轨道
+            if (rtc.client) {
+                await rtc.client.publish([rtc.localAudioTrack]);
+            }
+        }
+        
+        console.log('切换麦克风设备到:', deviceId);
+    } catch (error) {
+        console.error('切换麦克风设备失败:', error);
+    }
+}
+
+// 切换扬声器设备
+async function switchSpeaker(deviceId) {
+    try {
+        currentSpeakerId.value = deviceId;
+        
+        // 获取当前播放的远程音频轨道并切换输出设备
+        const remoteUsers = rtc.client?.remoteUsers || [];
+        for (const user of remoteUsers) {
+            if (user.audioTrack) {
+                await user.audioTrack.setPlaybackDevice(deviceId);
+            }
+        }
+        
+        console.log('切换扬声器设备到:', deviceId);
+    } catch (error) {
+        console.error('切换扬声器设备失败:', error);
+    }
+}
 
 
 async function startCall(){
@@ -130,6 +251,14 @@ async function startCall(){
         if (mediaType === "audio") {
             // Get the RemoteAudioTrack object in the AgoraRTCRemoteUser object.
             const remoteAudioTrack = user.audioTrack;
+            // 如果有选定的扬声器设备，设置播放设备
+            if (currentSpeakerId.value) {
+                try {
+                    await remoteAudioTrack.setPlaybackDevice(currentSpeakerId.value);
+                } catch (error) {
+                    console.warn('设置扬声器设备失败:', error);
+                }
+            }
             // Play the remote audio track.
             remoteAudioTrack.play();
         }
@@ -143,7 +272,13 @@ async function startCall(){
     });
 
     await rtc.client.join(options.appId, options.channel, options.token, options.uid);
-    rtc.localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack();
+    
+    // 使用指定的麦克风设备创建音频轨道
+    const microphoneConfig = currentMicrophoneId.value ? 
+        { microphoneId: currentMicrophoneId.value } : 
+        undefined;
+    
+    rtc.localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack(microphoneConfig);
     await rtc.client.publish([rtc.localAudioTrack]);
     console.log("voice: publish success!");
 
@@ -182,13 +317,19 @@ function startCountTime() {
     }, 1000);
 }
 
+// 处理图片加载错误
+function handleImageError(event) {
+    console.error('头像加载失败:', event);
+    // 可以设置默认头像
+    event.target.src = '/path/to/default/avatar.png';
+}
+
 </script>
 
 <style scoped lang="less">
 .container{
     width: 100vw;
     height: 100vh;
-    app-region: drag;
     position: relative;
     font-family: "PingFang SC";
 }
@@ -237,7 +378,7 @@ function startCountTime() {
     font-weight: 400;
     font-size: 14px;
     text-align: center;
-    app-region: no-drag;
+    -webkit-app-region: no-drag;
     &>div{
         width: 100px;
         display: flex;
@@ -245,6 +386,18 @@ function startCountTime() {
         align-items: center;
         gap: 15px;
         cursor: pointer;
+        
+        &.device-control {
+            position: relative;
+            
+            .control-item {
+                display: flex;
+                flex-flow: column;
+                align-items: center;
+                gap: 15px;
+                cursor: pointer;
+            }
+        }
     }
     .icon{
         width: 55px;
@@ -257,6 +410,98 @@ function startCountTime() {
         }
         &.red{
             background: red;
+        }
+    }
+}
+</style>
+
+<style lang="less">
+// 全局设备弹窗样式
+.device-popover {
+    background: rgba(0, 0, 0, 0.95) !important;
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 12px !important;
+    padding: 0 !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8) !important;
+    
+    .el-popper__arrow::before {
+        background: rgba(0, 0, 0, 0.95) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    
+    .device-list {
+        .device-list-header {
+            padding: 16px 20px 12px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            margin-bottom: 0;
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .device-item {
+            padding: 14px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.85);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: left;
+            margin: 0;
+            position: relative;
+            border-left: 3px solid transparent;
+            
+            &:hover {
+                background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04));
+                color: rgba(255, 255, 255, 0.95);
+                border-left-color: rgba(64, 158, 255, 0.3);
+                transform: translateX(2px);
+            }
+            
+            &.active {
+                background: linear-gradient(90deg, rgba(64, 158, 255, 0.15), rgba(64, 158, 255, 0.08));
+                color: #64B5F6;
+                border-left-color: #409EFF;
+                font-weight: 500;
+                
+                &::before {
+                    content: '';
+                    position: absolute;
+                    left: 0;
+                    top: 0;
+                    bottom: 0;
+                    width: 3px;
+                    background: linear-gradient(180deg, #409EFF, #64B5F6);
+                    box-shadow: 0 0 8px rgba(64, 158, 255, 0.4);
+                }
+                
+                &::after {
+                    content: '✓';
+                    position: absolute;
+                    right: 20px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    color: #64B5F6;
+                    font-weight: bold;
+                    font-size: 16px;
+                    text-shadow: 0 0 4px rgba(100, 181, 246, 0.3);
+                }
+                
+                &:hover {
+                    background: linear-gradient(90deg, rgba(64, 158, 255, 0.2), rgba(64, 158, 255, 0.12));
+                    transform: translateX(0);
+                }
+            }
+            
+            &:last-child {
+                border-radius: 0 0 12px 12px;
+            }
+            
+            &:first-child:not(.device-list-header + *) {
+                border-radius: 12px 12px 0 0;
+            }
         }
     }
 }
