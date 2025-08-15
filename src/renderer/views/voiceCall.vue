@@ -31,11 +31,11 @@
                         effect="dark"
                     >
                         <template #reference>
-                            <div class="control-item">
-                                <div class="icon">
-                                    <img src="@/assets/images/voice/mkf.png" alt="">
+                            <div class="control-item" @click="toggleMicrophoneMute">
+                                <div :class="['icon']">
+                                    <img :src="microphoneIcon" alt="麦克风">
                                 </div>
-                                <div class="text">麦克风已开</div>
+                                <div :class="['text']">{{ isMicrophoneMuted ? '麦克风已关' : '麦克风已开' }}</div>
                             </div>
                         </template>
                         <div class="device-list">
@@ -53,13 +53,13 @@
                 </div>
                 <div @click="cancelCall">
                     <div class="icon">
-                        <img src="@/assets/images/voice/reject.png" alt="">
+                        <img :src="rejectIcon" alt="取消" >
                     </div>
                     <div class="text">取消</div>
                 </div>
                 <div @click="acceptCall" v-if="!isSelf && !isAccept">
                     <div class="icon">
-                        <img src="@/assets/images/voice/accept.png" alt="">
+                        <img :src="acceptIcon" alt="接听">
                     </div>
                     <div class="text">接听</div>
                 </div>
@@ -72,11 +72,11 @@
                         effect="dark"
                     >
                         <template #reference>
-                            <div class="control-item">
-                                <div class="icon">
-                                    <img src="@/assets/images/voice/ysq.png" alt="">
+                            <div class="control-item" @click="toggleSpeakerMute">
+                                <div :class="['icon']">
+                                    <img :src="speakerIcon" alt="扬声器">
                                 </div>
-                                <div class="text">扬声器</div>
+                                <div :class="['text']">{{ isSpeakerMuted ? '扬声器已关' : '扬声器已开' }}</div>
                             </div>
                         </template>
                         <div class="device-list">
@@ -103,6 +103,14 @@ import { useRoute } from "vue-router";
 import AgoraRTC from "agora-rtc-sdk-ng"
 import { useAsyncData } from '@/api'
 
+// 导入图标 - 使用绝对路径从 src/renderer 开始
+import mkfIcon from '@/assets/images/voice/mkf.png'
+import mkfMuteIcon from '@/assets/images/voice/mkf_mute.png'
+import ysqIcon from '@/assets/images/voice/ysq.png'
+import ysqMuteIcon from '@/assets/images/voice/ysq_mute.png'
+import rejectIcon from '@/assets/images/voice/reject.png'
+import acceptIcon from '@/assets/images/voice/accept.png'
+
 const {ipcRenderer} = window.electron
 const route = useRoute();
 const thirdID = route.query.thirdID || 0;
@@ -119,6 +127,19 @@ const microphoneDevices = ref([]);
 const speakerDevices = ref([]);
 const currentMicrophoneId = ref('');
 const currentSpeakerId = ref('');
+
+// 音频控制状态
+const isMicrophoneMuted = ref(false);
+const isSpeakerMuted = ref(false);
+
+// 计算属性 - 动态图标路径
+const microphoneIcon = computed(() => 
+    isMicrophoneMuted.value ? mkfMuteIcon : mkfIcon
+);
+
+const speakerIcon = computed(() => 
+    isSpeakerMuted.value ? ysqMuteIcon : ysqIcon
+);
 
 let options = {
     // Pass your App ID here.
@@ -239,6 +260,38 @@ async function switchSpeaker(deviceId) {
     }
 }
 
+// 切换麦克风静音状态
+async function toggleMicrophoneMute() {
+    try {
+        if (rtc.localAudioTrack) {
+            isMicrophoneMuted.value = !isMicrophoneMuted.value;
+            await rtc.localAudioTrack.setMuted(isMicrophoneMuted.value);
+            console.log('麦克风静音状态:', isMicrophoneMuted.value ? '已静音' : '已开启');
+        }
+    } catch (error) {
+        console.error('切换麦克风静音状态失败:', error);
+    }
+}
+
+// 切换扬声器静音状态
+async function toggleSpeakerMute() {
+    try {
+        isSpeakerMuted.value = !isSpeakerMuted.value;
+        
+        // 获取当前播放的远程音频轨道并设置静音
+        const remoteUsers = rtc.client?.remoteUsers || [];
+        for (const user of remoteUsers) {
+            if (user.audioTrack) {
+                user.audioTrack.setVolume(isSpeakerMuted.value ? 0 : 100);
+            }
+        }
+        
+        console.log('扬声器静音状态:', isSpeakerMuted.value ? '已静音' : '已开启');
+    } catch (error) {
+        console.error('切换扬声器静音状态失败:', error);
+    }
+}
+
 
 async function startCall(){
     console.log("voice: options", options);
@@ -302,6 +355,11 @@ async function cancelCall(){
         await rtc.client.leave();
         
     }
+    
+    // 重置静音状态
+    isMicrophoneMuted.value = false;
+    isSpeakerMuted.value = false;
+    
     ipcRenderer.send("voice-call-stop",{
         time: time.value,
         isAccept: isAccept.value
@@ -407,9 +465,6 @@ function handleImageError(event) {
         img{
             width: 100%;
             height: 100%;
-        }
-        &.red{
-            background: red;
         }
     }
 }
