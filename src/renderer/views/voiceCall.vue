@@ -343,7 +343,7 @@ async function startCall(){
 function acceptCall(){
     isAccept.value =  true;
     getToken();
-    
+    ipcRenderer.send("voice-call-accept", {});
 }
 
 async function cancelCall(){

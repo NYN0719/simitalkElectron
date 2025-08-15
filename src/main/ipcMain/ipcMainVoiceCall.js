@@ -4,7 +4,7 @@ import { getState } from "../ele-store";
 import { sendMsg } from "../socket/index.js";
 import { genMsgData } from '../handleMessage/msgDataFactory';
 import ChatManager from '../SQLite/chatManager.ts';
-import { updateDataChat,pushDataChat } from "./ipcMainChat";
+import { updateDataChat, pushDataChat } from "./ipcMainChat";
 
 /**
  * callState
@@ -42,12 +42,29 @@ ipcMain.on('voice-call-start', async (event, data) => {
 
 ipcMain.on('voice-call-stop', async (event, data) => {
     console.log(data);
-    if(!voiceCall) return;
-    if(!data.isAccept){
-        voiceCall.updateLocalData(voiceCall.isSelf ? '对方拒绝通话' : '通话已结束');
+    if (!voiceCall) return;
+    if (!data.isAccept) {
+        voiceCall.updateLocalData(voiceCall.isSelf ? '取消通话' : '已拒绝通话');
+        voiceCall.window.close();
+        voiceCall.sendMessage({
+            state: voiceCall.isSelf ? 5 : 3,
+            time: 0,
+            isNew: false
+        });
         return;
     }
+    if (data.time && data.time > 0) {
+        voiceCall.updateLocalData(`通话时长：${formatTime(data.time)}`);
+    }
 })
+
+ipcMain.on('voice-call-accept', async (event, data) => {
+    voiceCall.sendMessage({
+        state: 2,
+        time: 0,
+        isNew: false
+    });
+});
 
 export function handleVoiceCallMessage(message) {
     console.log('Handling voice call message:', message);
@@ -58,15 +75,64 @@ export function handleVoiceCallMessage(message) {
         console.error('Error parsing call data:', e);
     }
 
-    voiceCall = new VoiceCall();
-    voiceCall.isSelf = false;
-    voiceCall.currentUser = userInfo;
-    voiceCall.channel = message.messageBody.channelName;
-    voiceCall.thirdID = message.sendUserId;
-    voiceCall.messageId = message.messageBody.messageId;
-    // voiceCall.sendMessage();
-    voiceCall.addLocalData();
-    voiceCall.openVoiceWindow()
+    switch (callData.callState) {
+        case 1:
+            if(voiceCall){
+                voiceCall.sendMessage({
+                    state: 4,
+                    time: 0,
+                    isNew: false
+                });
+                return;
+            }
+            voiceCall = new VoiceCall();
+            voiceCall.isSelf = false;
+            voiceCall.currentUser = userInfo;
+            voiceCall.channel = message.messageBody.channelName;
+            voiceCall.thirdID = message.sendUserId;
+            voiceCall.messageId = message.messageBody.messageId;
+            // voiceCall.sendMessage();
+            voiceCall.addLocalData();
+            voiceCall.openVoiceWindow()
+            break;
+        case 2:
+            // 对方接听,不采取操作
+            break;
+        case 3:
+            voiceCall.updateLocalData('已拒绝通话');
+            voiceCall.window.close();
+            voiceCall = null;
+            break;
+        case 4:
+            voiceCall.updateLocalData(voiceCall.isSelf ? '对方占线' : '通话中');
+            voiceCall.window.close();
+            voiceCall = null;
+            break;
+        case 5:
+            voiceCall.updateLocalData(voiceCall.isSelf ? '取消通话' : '通话已结束');
+            voiceCall.window.close();
+            voiceCall = null;
+            break;
+        case 6:
+            voiceCall.updateLocalData(voiceCall.isSelf ? '超时未接听' : '通话已结束');
+            voiceCall.window.close();
+            voiceCall = null;
+            break;
+        case 7:
+            // 什么时候会触发
+            voiceCall.updateLocalData(voiceCall.isSelf ? '通话中断' : '通话已结束');
+            voiceCall.window.close();
+            voiceCall = null;
+            break;
+        case 8:
+            voiceCall.updateLocalData(`通话时长：${formatTime(callData.time)}`);
+            voiceCall.window.close();
+            voiceCall = null;   
+            break;
+        case 9:
+            // 什么时候会触发
+            break;
+    }
 }
 
 
@@ -107,18 +173,18 @@ class VoiceCall {
         );
     }
 
-    sendMessage() {
+    sendMessage({state,time,isNew=true}) {
         const socketMsg = {
             sendUserId: this.currentUser.id,
             clientTableId: this.thirdID,
             messageType: 131,
             messageBody: {
                 friendId: this.thirdID,
-                callData: JSON.stringify({ "callState": 1, "callTime": 0, "channelName": this.channel }),
+                callData: JSON.stringify({ "callState": state || 1, "callTime": time || 0, "channelName": this.channel }),
                 msgTime: Date.now(),
                 messageId: this.messageId,
                 channelName: this.channel,
-                isNew: true,
+                isNew: isNew,
             },
             chartType: 0,
             objectType: '1',
@@ -162,4 +228,10 @@ function messageIdGenerator() {
             v = c == 'x' ? r : (r & 0x3) | 0x8
         return v.toString(16)
     })
+}
+
+function formatTime(time) {
+    const minutes = Math.floor(time / 60);
+    const seconds = time % 60;
+    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 }
