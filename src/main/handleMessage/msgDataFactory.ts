@@ -11,7 +11,6 @@ const genMsgData = async (msgItem: any) => {
   let senderID = Number(
     msgItem.sendUserId || msgItem.friendUserId || msgItem.userId
   );
-  console.log('343434senderID',msgItem.sendUserId , msgItem.friendUserId , msgItem.userId)
 
   const isGroup = msgItem.chartType === 1;
   const msgBelong = msgItem.isSelf || global.userInfo.id === senderID ? 0 : 1;

@@ -1,5 +1,5 @@
 import { getDatabaseConnection, getAllOldChatTableNames } from "./SQLiteUtils";
-
+import { notifyRenderer } from "../ipcMain/ipcMainEvents";
 /**
  * 简化的表迁移管理器
  * 将聊天表数据迁移到msgTable，成功后删除原表，失败则保留原表
@@ -10,6 +10,9 @@ class TableMigrationManager {
   constructor() {
     this.db = getDatabaseConnection();
   }
+  hasOldTableCount = 0
+  successCount = 0
+  errorCount = 0
 
   /**
    * 智能迁移所有聊天表到msgTable
@@ -46,7 +49,7 @@ class TableMigrationManager {
         tablesToMigrate = await this.filterNonEmptyTables(tables);
         console.log(`📋 过滤后需要迁移 ${tablesToMigrate.length} 个非空表`);
       }
-
+      this.hasOldTableCount = tablesToMigrate.length
       // 3. 执行迁移
       const migrationResult = await this.performMigration(
         tablesToMigrate,
@@ -146,7 +149,7 @@ class TableMigrationManager {
         `📦 迁移第 ${i + 1}/${batches.length} 批 (${batch.length} 个表)`
       );
 
-      const batchResult = await this.migrateBatch(batch);
+      const batchResult = await this.migrateBatch(batch,i);
       successfulTables.push(...batchResult.successful);
       errors.push(...batchResult.errors);
       migrated += batchResult.successful.length;
@@ -154,6 +157,7 @@ class TableMigrationManager {
       // 显示进度
       const progress = (((i + 1) / batches.length) * 100).toFixed(1);
       console.log(`⏳ 进度: ${progress}% (已迁移 ${migrated} 个表)`);
+      
     }
 
     return {
@@ -167,7 +171,7 @@ class TableMigrationManager {
   /**
    * 迁移单个批次
    */
-  private async migrateBatch(tables: string[]) {
+  private async migrateBatch(tables: string[],i:number) {
     const successful: string[] = [];
     const errors: string[] = [];
 
@@ -191,8 +195,13 @@ class TableMigrationManager {
                   const result = await this.migrateTable(table, stmt);
                   if (result.success) {
                     successful.push(table);
-                    console.log(`✅ ${table}: ${result.rowCount} 条记录`);
+                    this.successCount++
+                    let progress = (((this.successCount + this.errorCount) / this.hasOldTableCount) * 100).toFixed(0);
+                    console.log(`✅ ${table}: ${result.rowCount} 条记录`,'progress:',progress);
+
+                    notifyRenderer('data-update-percentage',progress)
                   } else {
+                    this.errorCount++
                     errors.push(`${table}: ${result.error}`);
                   }
                 } catch (error) {

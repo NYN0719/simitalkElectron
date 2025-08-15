@@ -8,6 +8,8 @@ import GroupManager from "./groupManager";
 import GroupUserManager from "./groupUserManager";
 import SessionManager from "./sessionManager";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
+import { notifyRenderer } from "../ipcMain/ipcMainEvents";
+
 // import {mockInsertData} from './mockData'
 
 const sqlite3 = sqlite.verbose();
@@ -33,7 +35,13 @@ function initDB(event, userId) {
       });
     } else {
       try {
+        console.log("数据库链接成功");
+       
         console.time("Database initialization");
+        const hasMsgTable = await checkHasMsgTable();
+        console.log("hasMsgTable", hasMsgTable);
+        // 没有hasMsgTable，需要迁移
+        await notifyRenderer("checkMigrationNeeded", !hasMsgTable);
         // 删除空表
         await deleteEmptyTablesOptimized();
         // 创建必要表
@@ -75,9 +83,9 @@ function initDB(event, userId) {
             console.error("❌ 智能迁移失败:", migrationError);
             migrationSuccess = false;
           }
-
+          notifyRenderer("data-update-percentage", 100);
           console.timeEnd("表迁移时间");
-
+          
           // 迁移成功后删除备份
           if (migrationSuccess && backupPath) {
             deleteBackup(backupPath);
@@ -184,6 +192,27 @@ function getAllOldChatTableNames(): Promise<string[]> {
     db?.all(sql, (err, rows) => {
       if (err) reject(err);
       else resolve(rows.map((row: any) => row.name));
+    });
+  });
+}
+// 检查是否有msgTable 表
+function checkHasMsgTable() {
+  return new Promise((resolve) => {
+    console.time("检查msgTable耗时");
+    console.log("开始查询");
+
+    // 先尝试最简单的方法：直接查询 PRAGMA table_info
+    db?.get("PRAGMA table_info(msgTable)", (err, row) => {
+      console.timeEnd("检查msgTable耗时");
+
+      if (err) {
+        console.warn("检查msgTable时出现错误:", err.message);
+        resolve(false);
+      } else {
+        const exists = !!row;
+        console.log(exists ? "找到msgTable表" : "msgTable表不存在");
+        resolve(exists);
+      }
     });
   });
 }
@@ -427,4 +456,5 @@ export {
   deleteEmptyTablesOptimized,
   backupDatabase,
   deleteBackup,
+  checkHasMsgTable,
 };

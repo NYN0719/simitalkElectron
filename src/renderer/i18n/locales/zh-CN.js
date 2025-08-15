@@ -800,6 +800,7 @@ export default {
             loading: "加载中",
             simi: "SimiTalk",
             seeLog: "查看日志",
+            dataUpdating:"数据模块升级，请稍候"
           },
         },
         searchWindow: {
