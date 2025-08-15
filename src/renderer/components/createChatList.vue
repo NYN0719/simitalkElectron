@@ -423,7 +423,7 @@ const sendMsg = async (obj) => {
                   class="header"
                   :url="data.userHeadUrl"
                   :name="`user-${data.userId}`"
-                  style="width: 100%; height: 100%;border-radius: 20px;"
+                  style="width: 100%; height: 100%;border-radius: 12px;"
                 />
               </div>
               <span style="padding: 1px 0; color: #000;">{{
@@ -439,7 +439,7 @@ const sendMsg = async (obj) => {
         </div>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="cancle" :disabled="loading">{{ getI18nPath('cancel') }}</el-button>
+        <el-button  @click="cancle" :disabled="loading">{{ getI18nPath('cancel') }}</el-button>
         <el-button
           type="primary"
           @click="submit"
@@ -484,7 +484,7 @@ const sendMsg = async (obj) => {
   img {
     width: 30px;
     height: 30px;
-    border-radius: 20px;
+    border-radius: 12px;
   }
 }
 
@@ -536,6 +536,9 @@ const sendMsg = async (obj) => {
     padding-bottom: 20px;
     color: #000;
   }
+  .header{
+    border-radius: 12px;
+  }
 
   .deleicon {
     margin-left: auto;
@@ -553,6 +556,7 @@ const sendMsg = async (obj) => {
   width: 18px !important;
   height: 18px !important;
   border-radius: 50% !important; /* 设置为圆形 */
+  border: 1px solid #b0b0b0;
 }
 </style>
 <style>

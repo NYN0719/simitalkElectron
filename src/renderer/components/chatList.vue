@@ -23,11 +23,11 @@
     </VirtList>
     <div v-if="chatStore.unreadInfo.unreadCount > 4" class="unread-reminder" @click="locateUnreadMsg">
       <img src="@/assets/doubleArrow.svg" />
-      {{unreadInfo.unreadCount>99?'99+':unreadInfo.unreadCount}}条未读消息
+      {{unreadInfo.unreadCount>99?'99+':unreadInfo.unreadCount}} {{ getI18nPath("unreadMsg") }}
     </div>
     <div v-if="unreadInfo.unreadNewMsgCount > 0" class="newMsg-reminder" @click="locateNewMsg">
       <img src="@/assets/doubleArrow.svg" />
-      {{unreadInfo.unreadNewMsgCount>99?'99+':unreadInfo.unreadNewMsgCount}}条新消息
+      {{unreadInfo.unreadNewMsgCount>99?'99+':unreadInfo.unreadNewMsgCount}} {{ getI18nPath("newMsg") }}
     </div>
   </div>
 </template>
@@ -48,6 +48,8 @@ import LoadingComponent from "./LoadingComponent.vue";
 import SensitiveWordsCheck from "./sensitiveWordsCheck.vue";
 import eventBus from "../common/utils/eventBus.js";
 import { VirtList } from "vue-virt-list";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const scroller = ref(null);
 const chatStore = useChatStore();
 const chatListObj = computed(() => chatStore.chatList);
@@ -208,7 +210,7 @@ watch(() => chatStore.locateClientMsgId, (newVal, oldVal) => {
               setTimeout(()=>{
                 chatStore.locateClientMsgId = null; // 清除定位ID
               },1000)
-            },0)
+            },50)
 
         } else {
           // 如果没有找到目标元素，100ms后再次尝试
@@ -276,7 +278,7 @@ watch(chatListObj, (newVal) => {
 
 function locateUnreadMsg() {
   if (unreadInfo.value.unreadCount > 0) {
-
+    const sessionID = chatStore.nowSession.thirdID;
     const chatList = chatStore.chatList;
     const loadedMsg = chatList.find((item) => item.clientMsgID === unreadInfo.value.earliestUnreadMsg);
     if(loadedMsg){
@@ -288,7 +290,9 @@ function locateUnreadMsg() {
     setTimeout(()=>{
       chatStore.updateUnreadInfo({
         earliestUnreadMsg: "",
-        unreadCount: 0
+        unreadCount: 0,
+        thirdID:sessionID,
+        checkThirdID: true
       });
     },1000)
   }

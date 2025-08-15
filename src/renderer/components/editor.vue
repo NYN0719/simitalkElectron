@@ -717,6 +717,26 @@ const sendContent = async (nowSession) => {
   const imageElements = Array.from(images);
   const savedTextContent = textContent;
 
+  // 检查是否有实际内容（文本或图片）
+  // 移除零宽度空格和其他不可见字符
+  const cleanTextContent = savedTextContent.replace(/[\u200B\u200C\u200D\uFEFF]/g, '').trim();
+  
+  console.log("sendContent 检查内容:", {
+    savedTextContent,
+    cleanTextContent,
+    textContentLength: savedTextContent.length,
+    cleanTextContentLength: cleanTextContent.length,
+    hasImages,
+    innerHTML: editor.value.innerHTML,
+    innerText: editor.value.innerText
+  });
+  
+  if (!cleanTextContent && !hasImages) {
+    // 如果既没有文本内容也没有图片，不发送消息
+    console.log("sendContent: 没有内容，不发送消息");
+    return false;
+  }
+
   // 立即清空编辑器并重新获得焦点
   editor.value.innerHTML = "";
   editor.value.focus();
@@ -733,10 +753,10 @@ const sendContent = async (nowSession) => {
     unreadNewMsgCount: 0,
   });
 
-  // 先处理文本消息
-  if (savedTextContent) {
+  // 先处理文本消息 - 只有当有实际文字内容时才发送
+  if (cleanTextContent) {
     const clientMessageId = messageIdGenerator();
-    if (savedTextContent.length > MESSAGE_MAX_LENGTH) {
+    if (cleanTextContent.length > MESSAGE_MAX_LENGTH) {
       $message.error(getI18nPath("messageTooLong"));
       return false;
     }
@@ -749,7 +769,7 @@ const sendContent = async (nowSession) => {
       // 发送引用消息
       await sendQuoteMessage(
         nowSession,
-        { type: "text", content: savedTextContent },
+        { type: "text", content: cleanTextContent },
         {
           callIdList: chatStore.callListArr.map((item) => item.userId),
           callNameList: chatStore.callListArr.map((item) => item.userNick),
@@ -760,7 +780,7 @@ const sendContent = async (nowSession) => {
       const sendData = {
         messageType: 0,
         chartType: nowSession.thirdType,
-        msgContent: savedTextContent,
+        msgContent: cleanTextContent,
         groupId: nowSession.thirdID,
         targetID: nowSession.thirdID,
         disturbSetting: nowSession.disturbSetting,
@@ -962,6 +982,29 @@ const handleKeyDown = (event) => {
       if (isPinYin && isForceShortcut) {
         console.log("强制发送消息，重置拼音状态");
         isPinYin = false;
+      }
+
+      // 检查是否有实际内容
+      const textContent = editor.value.innerText.trim();
+      // 移除零宽度空格和其他不可见字符
+      const cleanTextContent = textContent.replace(/[\u200B\u200C\u200D\uFEFF]/g, '').trim();
+      const images = editor.value.getElementsByTagName("img");
+      const hasImages = images.length > 0;
+      
+      console.log("handleKeyDown 检查内容:", {
+        textContent,
+        cleanTextContent,
+        textContentLength: textContent.length,
+        cleanTextContentLength: cleanTextContent.length,
+        hasImages,
+        innerHTML: editor.value.innerHTML,
+        innerText: editor.value.innerText
+      });
+      
+      if (!cleanTextContent && !hasImages) {
+        // 如果既没有文本内容也没有图片，不发送消息
+        console.log("handleKeyDown: 没有内容，不发送消息");
+        return;
       }
 
       // 阻止默认行为
@@ -1580,7 +1623,32 @@ function startVoiceCall(){
               type="primary"
               placement="top-end"
               trigger="click"
-              @click="sendContent(nowSession)"
+              @click="() => {
+                // 检查是否有实际内容
+                const textContent = editor.innerText.trim();
+                // 移除零宽度空格和其他不可见字符
+                const cleanTextContent = textContent.replace(/[\u200B\u200C\u200D\uFEFF]/g, '').trim();
+                const images = editor.getElementsByTagName('img');
+                const hasImages = images.length > 0;
+                
+                console.log('按钮点击检查内容:', {
+                  textContent,
+                  cleanTextContent,
+                  textContentLength: textContent.length,
+                  cleanTextContentLength: cleanTextContent.length,
+                  hasImages,
+                  innerHTML: editor.innerHTML,
+                  innerText: editor.innerText
+                });
+                
+                if (!cleanTextContent && !hasImages) {
+                  // 如果既没有文本内容也没有图片，不发送消息
+                  console.log('按钮点击: 没有内容，不发送消息');
+                  return;
+                }
+                
+                sendContent(nowSession);
+              }"
               @command="changeSendType"
             >
               {{ getI18nPath("send") }}

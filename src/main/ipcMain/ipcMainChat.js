@@ -75,6 +75,7 @@ ipcMain.handle("getUnReadInfo", async (event, data) => {
     earliestUnreadMsg: "",
     unreadCount: 0,
     includeCallList: [],
+    thirdID: data.thirdID,
   }
   const queries = [
     ChatManager.getEarliestUnreadMsg(data.thirdID, data.thirdType),

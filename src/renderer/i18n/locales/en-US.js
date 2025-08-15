@@ -92,6 +92,10 @@ export default {
     },
     renderer: {
       components: {
+        chatList:{
+          unreadMsg: `unread messages`,
+          newMsg: `new messages`,
+        },
         chatItemDisplay: {
           articleNode: {
             tips: "Please view on mobile",

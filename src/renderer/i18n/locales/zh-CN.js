@@ -92,6 +92,10 @@ export default {
     },
     renderer: {
       components: {
+        chatList:{
+          unreadMsg: `条未读消息`,
+          newMsg: `条新消息`,
+        },
         chatItemDisplay: {
           articleNode: {
             tips: "请前往手机端查看",
