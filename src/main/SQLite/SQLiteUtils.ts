@@ -40,6 +40,16 @@ function initDB(event, userId) {
        
         console.time("Database initialization");
         const hasMsgTable = await checkHasMsgTable();
+        if(!hasMsgTable){
+          // 备份数据库 dbPath
+          let backupPath = "";
+          try {
+            backupPath = backupDatabase(dbPath);
+          } catch (backupError) {
+            console.error("❌ 数据库备份失败，跳过迁移:", backupError);
+            return;
+          }
+        }
         console.log("hasMsgTable", hasMsgTable);
         // 没有hasMsgTable，需要迁移
         await notifyRenderer("checkMigrationNeeded", !hasMsgTable);
@@ -68,14 +78,7 @@ function initDB(event, userId) {
         // await ChatManager.rebuildMsgTableWithUnique();
         const oldTables = await getAllOldChatTableNames();
         if (oldTables.length) {
-          // 备份数据库 dbPath
-          let backupPath = "";
-          try {
-            backupPath = backupDatabase(dbPath);
-          } catch (backupError) {
-            console.error("❌ 数据库备份失败，跳过迁移:", backupError);
-            return;
-          }
+          
 
           console.time("表迁移时间");
           let migrationSuccess = false;
