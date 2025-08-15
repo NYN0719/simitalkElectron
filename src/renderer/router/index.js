@@ -3,6 +3,7 @@ import Start from '@/views/start/start.vue'
 import Home from '@/views/home/home.vue'
 import Search from '@/views/searchWindow.vue';
 import MediaPreview from '@/views/MediaPreview.vue';
+import QrCodePreview from '@/views/QrCodePreview.vue';
 import VoiceCall from '@/views/voiceCall.vue';
 import SetupWindow from '@/views/SetupWindow.vue';
 const routes = [
@@ -18,6 +19,13 @@ const routes = [
 		path: '/preview',
 		name: 'Preview',
 		component: MediaPreview,
+		exact: true
+	},
+	// 添加二维码预览页面路由
+	{
+		path: '/QrCodePreview',
+		name: 'QrCodePreview',
+		component: QrCodePreview,
 		exact: true
 	},
 	{

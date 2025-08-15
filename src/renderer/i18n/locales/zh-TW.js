@@ -556,6 +556,7 @@ export default {
           inputRemark: "請輸入備註",
           groupAnnouncement: "群組公告",
           ownerNotSet: "群組主未設置群公告",
+          groupQrCode: "群組二維碼",
           report: "舉報",
           pinChat: "置頂聊天",
           msgNoRemind: "消息免打擾",

@@ -565,6 +565,7 @@ export default {
           inputRemark: "Please enter note",
           groupAnnouncement: "Group announcement",
           ownerNotSet: "Group owner has not set the group announcement",
+          groupQrCode: "Group QR Code",
           report: "Report",
           pinChat: "Pin chat",
           msgNoRemind: "Message do not disturb",
