@@ -37,12 +37,12 @@ function initDB(event, userId) {
     } else {
       try {
         console.log("数据库链接成功");
-       
+        let backupPath = "";
+
         console.time("Database initialization");
         const hasMsgTable = await checkHasMsgTable();
         if(!hasMsgTable){
           // 备份数据库 dbPath
-          let backupPath = "";
           try {
             backupPath = backupDatabase(dbPath);
           } catch (backupError) {
