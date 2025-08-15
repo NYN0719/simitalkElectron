@@ -181,7 +181,7 @@ async function handleChatMessage(chatObj) {
       await setSession(chatObj);
     }
   }else{
-    handleVoiceCallMessage(chatobj);
+    handleVoiceCallMessage(chatObj);
   }
 }
 

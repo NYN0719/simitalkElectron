@@ -18,22 +18,29 @@
                     @error="handleImageError"
                 />
                 <div>用户昵称</div>
-                <div>等待接受邀请</div>
+                <div v-if="isSelf">等待接受邀请</div>
+                <div v-if="isAccept">{{ formatedTime }}</div>
             </div>
             <div class="controls">
-                <div>
+                <div v-if="isSelf || isAccept">
                     <div class="icon">
                         <img src="@/assets/images/voice/mkf.png" alt="">
                     </div>
                     <div class="text">麦克风已开</div>
                 </div>
-                <div>
+                <div @click="cancelCall">
                     <div class="icon">
                         <img src="@/assets/images/voice/reject.png" alt="">
                     </div>
                     <div class="text">取消</div>
                 </div>
-                <div>
+                <div @click="acceptCall" v-if="!isSelf && !isAccept">
+                    <div class="icon">
+                        <img src="@/assets/images/voice/accept.png" alt="">
+                    </div>
+                    <div class="text">接听</div>
+                </div>
+                <div v-if="isSelf || isAccept">
                     <div class="icon">
                         <img src="@/assets/images/voice/ysq.png" alt="">
                     </div>
@@ -45,7 +52,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute } from "vue-router";
 import AgoraRTC from "agora-rtc-sdk-ng"
 import { useAsyncData } from '@/api'
@@ -53,7 +60,17 @@ import { useAsyncData } from '@/api'
 const route = useRoute();
 const thirdID = route.query.thirdID || 0;
 const channel = route.query.channel || '';
+const isSelf = ref(route.query.isSelf === "true");
 const userAvatar = ref("");
+const isAccept = ref(false);
+const time = ref(0);
+let timeInterval = null;
+
+const formatedTime = computed(() => {
+    const minutes = Math.floor(time.value / 60);
+    const seconds = time.value % 60;
+    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+});
 
 const path = api.getAvatarPath(`user-${thirdID}`, '');
 userAvatar.value = `file://${path}`;
@@ -71,6 +88,18 @@ async function getToken() {
     })
     console.log(info);
 }
+
+onMounted(async () => {
+    getToken();
+    startCall();
+});
+
+onUnmounted(() => {
+    if (timeInterval) {
+        clearInterval(timeInterval);
+        timeInterval = null;
+    }
+});
 
 
 let options = {
@@ -97,6 +126,7 @@ async function startCall(){
             // Play the remote audio track.
             remoteAudioTrack.play();
         }
+        startCountTime();
 
     })
 
@@ -114,11 +144,27 @@ async function startCall(){
     //await rtc.client.leave();
 }
 
-
-onMounted(async () => {
-    getToken();
+function acceptCall(){
+    isAccept.value =  true;
     startCall();
-});
+    startCountTime();
+}
+
+function cancelCall(){
+    if (timeInterval) {
+        clearInterval(timeInterval);
+        timeInterval = null;
+    }
+}
+
+function startCountTime() {
+    if (timeInterval) {
+        clearInterval(timeInterval);
+    }
+    timeInterval = setInterval(() => {
+        time.value++;
+    }, 1000);
+}
 
 </script>
 
@@ -182,6 +228,7 @@ onMounted(async () => {
         flex-flow: column;
         align-items: center;
         gap: 15px;
+        cursor: pointer;
     }
     .icon{
         width: 55px;
