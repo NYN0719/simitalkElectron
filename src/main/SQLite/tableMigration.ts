@@ -1,5 +1,13 @@
 import { getDatabaseConnection, getAllOldChatTableNames } from "./SQLiteUtils";
 import { notifyRenderer } from "../ipcMain/ipcMainEvents";
+
+function messageIdGenerator() {
+	return 'xxxxxxxxxxxx4xxxyxxxyyxxxxxxxxyx'.replace(/[xy]/g, c => {
+		let r = (Math.random() * 16) | 0,
+			v = c == 'x' ? r : (r & 0x3) | 0x8
+		return v.toString(16)
+	})
+}
 /**
  * 简化的表迁移管理器
  * 将聊天表数据迁移到msgTable，成功后删除原表，失败则保留原表
@@ -253,8 +261,7 @@ class TableMigrationManager {
                 stmt.run([
                   sessionID,
                   chatType,
-                  row.clientMsgID ||
-                    `clientMsgID_${Date.now()}_${Math.random()}`,
+                  row.clientMsgID ||messageIdGenerator(),
                   row.serverMsgID || null,
                   row.senderID || null,
                   row.msgBelong,
