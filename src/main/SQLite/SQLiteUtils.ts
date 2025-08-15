@@ -7,6 +7,7 @@ import FriendManager from "./friendManager";
 import GroupManager from "./groupManager";
 import GroupUserManager from "./groupUserManager";
 import SessionManager from "./sessionManager";
+import VersionManager from "./versionManager"
 import oneTimeJobs from "../utils/oneTimeJobs.js";
 import { notifyRenderer } from "../ipcMain/ipcMainEvents";
 
@@ -51,8 +52,18 @@ function initDB(event, userId) {
           ChatManager.createTable(),
           FriendManager.createTable(),
           GroupManager.createTable(),
+          VersionManager.createTable(),
         ]);
-
+        if(hasMsgTable){
+         const version = await VersionManager.getCurrentVersion()
+         if(!version){
+          VersionManager.setVersion('2.0', `
+            1、将旧的数据迁移到msgTable
+            2、删除原本每个用户和群建的表
+            3、新增verionTable管理数据库版本
+            `)
+         }
+        }
         // mockInsertData()
         // await ChatManager.rebuildMsgTableWithUnique();
         const oldTables = await getAllOldChatTableNames();
