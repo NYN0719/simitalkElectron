@@ -134,7 +134,7 @@ class MessageTranslateManager {
     };
 
     try {
-      await ChatManager.updateChatData(task.clientMsgID, msgData);
+      await ChatManager.updateChatData(task.clientMsgID,task.thirdID as string, msgData);
       // 通知渲染进程更新UI
       updateDataChat({
         thirdID: task.thirdID,

@@ -60,6 +60,7 @@ export async function commonModifyItem(item, { thirdID, thirdType }) {
       //从数据库获取数据
       const quoteData = await getDataFromTable({
         id: quoteDataClientMsgId,
+        sessionID: thirdID,
       });
       if (quoteData) {
         const { msgType, msgContent } = quoteData;

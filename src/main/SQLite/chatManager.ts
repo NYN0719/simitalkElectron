@@ -360,6 +360,7 @@ class ChatManager {
 
   async updateChatData(
     clientMsgID: string,
+    sessionID: string,
     data: Partial<ChatDataStruct>
   ): Promise<void> {
     const fields = Object.keys(data) as (keyof ChatDataStruct)[];
@@ -370,8 +371,8 @@ class ChatManager {
     const setClause = fields.map((field) => `${field} = ?`).join(", ");
     const params = fields.map((key) => data[key]);
     params.push(clientMsgID);
-
-    const sql = `UPDATE ${this.tableName} SET ${setClause} WHERE clientMsgID = ?`;
+    params.push(sessionID);
+    const sql = `UPDATE ${this.tableName} SET ${setClause} WHERE clientMsgID = ? AND sessionID = ?`;
     const db = getDatabaseConnection();
     return new Promise<void>((resolve, reject) => {
       db?.run(sql, params, function (err) {
@@ -385,11 +386,12 @@ class ChatManager {
     });
   }
 
-  async deleteChatData(clientMsgID: string): Promise<void> {
-    const sql = `DELETE FROM ${this.tableName} WHERE clientMsgID = ?`;
+  async deleteChatData(clientMsgID: string,sessionID: string): Promise<void> {
+    let sql = `DELETE FROM ${this.tableName} WHERE clientMsgID = ? AND sessionID = ?`;
+    let params = [clientMsgID,sessionID];
     const db = getDatabaseConnection();
     return new Promise<void>((resolve, reject) => {
-      db?.run(sql, [clientMsgID], function (err) {
+      db?.run(sql, params, function (err) {
         if (err) {
           console.error("deleteChatData error:", err);
           reject(err);
@@ -399,15 +401,20 @@ class ChatManager {
       });
     });
   }
-  // 单条数据
+  // 单条数据 clientMsgID 可能存在重复，所以需要sessionID来区分,改造完
   async getChatDataByClientMsgID(
-    clientMsgID: string
+    clientMsgID: string,
+    sessionID?: string,
   ): Promise<ChatDataStruct | null> {
     let sql = `SELECT * FROM ${this.tableName} WHERE clientMsgID = ?`;
-
+    let params = [clientMsgID];
+    if (sessionID) {
+      sql += ` AND sessionID = ?`;
+      params.push(sessionID);
+    }
     const db = getDatabaseConnection();
     return new Promise<ChatDataStruct | null>((resolve, reject) => {
-      db?.get(sql, [clientMsgID], (err, row: ChatDataStruct) => {
+      db?.get(sql, params, (err, row: ChatDataStruct) => {
         if (err) {
           console.error("getChatDataByClientMsgID error:", err);
           reject(err);

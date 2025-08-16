@@ -37,7 +37,7 @@ async function downloadImage(msgItem, isHistory, msgData) {
         clientMsgID: msgItem.messageBody.clientMessageId,
         msgContent: msgData.msgContent,
       });
-     await ChatManager.updateChatData(msgData.clientMsgID,{msgContent:msgData.msgContent})
+     await ChatManager.updateChatData(msgData.clientMsgID,msgItem.clientTableId,{msgContent:msgData.msgContent})
 
     } else if (msgItem.chartType === 1) {
       updateDataChat({
@@ -45,7 +45,7 @@ async function downloadImage(msgItem, isHistory, msgData) {
         clientMsgID: msgItem.messageBody.clientMessageId,
         msgContent: msgData.msgContent,
       });
-      await ChatManager.updateChatData(msgData.clientMsgID,{msgContent:msgData.msgContent})
+      await ChatManager.updateChatData(msgData.clientMsgID,msgItem.groupId,{msgContent:msgData.msgContent})
     }
   }
 }
@@ -113,7 +113,7 @@ async function downloadBigImage(msgData) {
     clientMsgID: msgData.clientMsgID,
     msgContent: msgData.msgContent,
   });
-  await ChatManager.updateChatData(msgData.clientMsgID,{msgContent:msgData.msgContent})
+  await ChatManager.updateChatData(msgData.clientMsgID,msgData.sessionID,{msgContent:msgData.msgContent})
   return res;
 }
 export { handleImageMessage, downloadBigImage };
