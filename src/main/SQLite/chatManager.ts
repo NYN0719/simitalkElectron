@@ -202,7 +202,8 @@ class ChatManager {
             messageTranslateContent VARCHAR,
             messageTranslateStatus INTEGER,
             callIdList TEXT,
-            isUnread INTEGER
+            isUnread INTEGER,
+            UNIQUE(sessionID, clientMsgID)
         )`;
     // 需要创建的索引
     const indexSqls = [
@@ -386,9 +387,9 @@ class ChatManager {
     });
   }
 
-  async deleteChatData(clientMsgID: string,sessionID: string): Promise<void> {
+  async deleteChatData(clientMsgID: string, sessionID: string): Promise<void> {
     let sql = `DELETE FROM ${this.tableName} WHERE clientMsgID = ? AND sessionID = ?`;
-    let params = [clientMsgID,sessionID];
+    let params = [clientMsgID, sessionID];
     const db = getDatabaseConnection();
     return new Promise<void>((resolve, reject) => {
       db?.run(sql, params, function (err) {
@@ -404,7 +405,7 @@ class ChatManager {
   // 单条数据 clientMsgID 可能存在重复，所以需要sessionID来区分,改造完
   async getChatDataByClientMsgID(
     clientMsgID: string,
-    sessionID?: string,
+    sessionID?: string
   ): Promise<ChatDataStruct | null> {
     let sql = `SELECT * FROM ${this.tableName} WHERE clientMsgID = ?`;
     let params = [clientMsgID];
@@ -903,8 +904,8 @@ class ChatManager {
       });
     });
   }
-  // 重建msgTable表，并移除唯一约束,部分用户建立了unique，需要检查并去掉
-  async rebuildMsgTableRemoveUnique() {
+  // 重建msgTable表，并移除唯一约束,部分用户建立了unique，需要检查重建
+  async rebuildMsgTable() {
     const db = getDatabaseConnection();
     // 1. 检查是否有建立了唯一约束 clientMsgID
 

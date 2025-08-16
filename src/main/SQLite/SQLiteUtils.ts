@@ -7,7 +7,7 @@ import FriendManager from "./friendManager";
 import GroupManager from "./groupManager";
 import GroupUserManager from "./groupUserManager";
 import SessionManager from "./sessionManager";
-import VersionManager from "./versionManager"
+import VersionManager from "./versionManager";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
 import { notifyRenderer } from "../ipcMain/ipcMainEvents";
 
@@ -38,18 +38,8 @@ function initDB(event, userId) {
       try {
         console.log("数据库链接成功");
         let backupPath = "";
-
         console.time("Database initialization");
         const hasMsgTable = await checkHasMsgTable();
-        if(!hasMsgTable){
-          // 备份数据库 dbPath
-          try {
-            backupPath = backupDatabase(dbPath);
-          } catch (backupError) {
-            console.error("❌ 数据库备份失败，跳过迁移:", backupError);
-            return;
-          }
-        }
         console.log("hasMsgTable", hasMsgTable);
         // 没有hasMsgTable，需要迁移
         await notifyRenderer("checkMigrationNeeded", !hasMsgTable);
@@ -64,23 +54,26 @@ function initDB(event, userId) {
           GroupManager.createTable(),
           VersionManager.createTable(),
         ]);
-         const version = await VersionManager.getCurrentVersion()
-         if(!version){
-          VersionManager.setVersion('2.0', `
+
+        const version = await VersionManager.getCurrentVersion();
+        if (!version) {
+          VersionManager.setVersion(
+            "2.0",
+            `
             1、将旧的数据迁移到msgTable
             2、删除原本每个用户和群建的表
             3、新增versionTable管理数据库版本
-            `)
-         
-         const clientMsgIsUnique = await ChatManager.checkClientMsgIsUnique()
-         if(clientMsgIsUnique){
-          await ChatManager.rebuildMsgTableRemoveUnique()
-         }
+            `
+          );
         }
-        // mockInsertData()
-        // await ChatManager.rebuildMsgTableWithUnique();
         const oldTables = await getAllOldChatTableNames();
         if (oldTables.length) {
+          try {
+            backupPath = backupDatabase(dbPath);
+          } catch (backupError) {
+            console.error("❌ 数据库备份失败，跳过迁移:", backupError);
+            return;
+          }
           console.time("表迁移时间");
           let migrationSuccess = false;
           try {
@@ -100,7 +93,7 @@ function initDB(event, userId) {
           }
           notifyRenderer("data-update-percentage", 100);
           console.timeEnd("表迁移时间");
-          
+
           // 迁移成功后删除备份
           if (migrationSuccess && backupPath) {
             // deleteBackup(backupPath);
@@ -109,6 +102,12 @@ function initDB(event, userId) {
           }
         } else {
           console.log("✅无需迁移旧数据");
+          const isNeedRebuildMsgTable = await ChatManager.checkClientMsgIsUnique()
+          console.log("检查是否需要重构新表",isNeedRebuildMsgTable);
+          if(isNeedRebuildMsgTable){
+            backupPath = backupDatabase(dbPath);
+            await ChatManager.rebuildMsgTable()
+          }
         }
         // 版本检查和一次性任务
         const currentVersion = store.get("appVersion");
