@@ -64,22 +64,23 @@ function initDB(event, userId) {
           GroupManager.createTable(),
           VersionManager.createTable(),
         ]);
-        if(hasMsgTable){
          const version = await VersionManager.getCurrentVersion()
          if(!version){
           VersionManager.setVersion('2.0', `
             1、将旧的数据迁移到msgTable
             2、删除原本每个用户和群建的表
-            3、新增verionTable管理数据库版本
+            3、新增versionTable管理数据库版本
             `)
+         
+         const clientMsgIsUnique = await ChatManager.checkClientMsgIsUnique()
+         if(clientMsgIsUnique){
+          await ChatManager.rebuildMsgTableRemoveUnique()
          }
         }
         // mockInsertData()
         // await ChatManager.rebuildMsgTableWithUnique();
         const oldTables = await getAllOldChatTableNames();
         if (oldTables.length) {
-          
-
           console.time("表迁移时间");
           let migrationSuccess = false;
           try {

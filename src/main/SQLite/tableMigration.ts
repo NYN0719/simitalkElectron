@@ -2,11 +2,11 @@ import { getDatabaseConnection, getAllOldChatTableNames } from "./SQLiteUtils";
 import { notifyRenderer } from "../ipcMain/ipcMainEvents";
 
 function messageIdGenerator() {
-	return 'xxxxxxxxxxxx4xxxyxxxyyxxxxxxxxyx'.replace(/[xy]/g, c => {
-		let r = (Math.random() * 16) | 0,
-			v = c == 'x' ? r : (r & 0x3) | 0x8
-		return v.toString(16)
-	})
+  return "xxxxxxxxxxxx4xxxyxxxyyxxxxxxxxyx".replace(/[xy]/g, (c) => {
+    let r = (Math.random() * 16) | 0,
+      v = c == "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
 }
 /**
  * 简化的表迁移管理器
@@ -18,9 +18,9 @@ class TableMigrationManager {
   constructor() {
     this.db = getDatabaseConnection();
   }
-  hasOldTableCount = 0
-  successCount = 0
-  errorCount = 0
+  hasOldTableCount = 0;
+  successCount = 0;
+  errorCount = 0;
 
   /**
    * 智能迁移所有聊天表到msgTable
@@ -57,27 +57,53 @@ class TableMigrationManager {
         tablesToMigrate = await this.filterNonEmptyTables(tables);
         console.log(`📋 过滤后需要迁移 ${tablesToMigrate.length} 个非空表`);
       }
-      this.hasOldTableCount = tablesToMigrate.length
+      this.hasOldTableCount = tablesToMigrate.length;
       // 3. 执行迁移
       const migrationResult = await this.performMigration(
         tablesToMigrate,
         batchSize
       );
 
-      // 4. 只有迁移完全成功才删除原表
-      let deletionResult:any = { deleted: 0, errors: [] };
+      // 4. 同步数据到磁盘
+      console.log("🔄 同步数据到磁盘...");
+      await new Promise<void>((resolve, reject) => {
+        this.db.serialize(() => {
+          // 强制将 WAL 数据写入主数据库文件
+          this.db.run("PRAGMA wal_checkpoint(FULL)");
+          // 确保数据完全同步到磁盘
+          this.db.run("PRAGMA synchronous = FULL");
+          // 执行一个简单查询确保所有操作完成
+          this.db.get("SELECT 1", (err: Error) => {
+            if (err) reject(err);
+            else resolve();
+          });
+        });
+      });
+      // 5. 验证迁移结果
+      console.log("🔍 验证迁移结果...");
+      const validationResult = await this.validateMigration(tablesToMigrate);
+      notifyRenderer("data-update-percentage", 100);
+
+      // 6. 只有迁移完全成功且验证通过才删除原表
+      let deletionResult: any = { deleted: 0, errors: [] };
       if (
         migrationResult.success &&
-        migrationResult.successfulTables.length > 0
+        migrationResult.successfulTables.length > 0 &&
+        validationResult.missingRecords === 0
       ) {
         console.log(
-          `✅ 迁移成功，开始删除 ${migrationResult.successfulTables.length} 个原表...`
+          `✅ 迁移和验证成功，开始删除 ${migrationResult.successfulTables.length} 个原表...`
         );
         deletionResult = await this.deleteOriginalTables(
           migrationResult.successfulTables
         );
-      } else if (migrationResult.errors.length > 0) {
-        console.warn(`⚠️  迁移有错误，保留所有原表不删除`);
+      } else {
+        if (migrationResult.errors.length > 0) {
+          console.warn(`⚠️  迁移有错误，保留所有原表不删除`);
+        }
+        if (validationResult.missingRecords > 0) {
+          console.warn(`⚠️  检测到数据丢失，保留所有原表不删除`);
+        }
       }
 
       console.timeEnd("迁移总时间");
@@ -157,7 +183,7 @@ class TableMigrationManager {
         `📦 迁移第 ${i + 1}/${batches.length} 批 (${batch.length} 个表)`
       );
 
-      const batchResult = await this.migrateBatch(batch,i);
+      const batchResult = await this.migrateBatch(batch);
       successfulTables.push(...batchResult.successful);
       errors.push(...batchResult.errors);
       migrated += batchResult.successful.length;
@@ -165,7 +191,6 @@ class TableMigrationManager {
       // 显示进度
       const progress = (((i + 1) / batches.length) * 100).toFixed(1);
       console.log(`⏳ 进度: ${progress}% (已迁移 ${migrated} 个表)`);
-      
     }
 
     return {
@@ -179,7 +204,7 @@ class TableMigrationManager {
   /**
    * 迁移单个批次
    */
-  private async migrateBatch(tables: string[],i:number) {
+  private async migrateBatch(tables: string[]) {
     const successful: string[] = [];
     const errors: string[] = [];
 
@@ -189,7 +214,7 @@ class TableMigrationManager {
           this.db.run("BEGIN IMMEDIATE TRANSACTION");
 
           const stmt = this.db.prepare(
-            `INSERT OR IGNORE INTO msgTable (
+            `INSERT INTO msgTable (
                         sessionID, chatType, clientMsgID, serverMsgID, senderID, msgBelong, 
                         msgType, msgState, msgTime, msgRiskInfo, msgContent, 
                         messageTranslateContent, messageTranslateStatus, callIdList, isUnread
@@ -203,13 +228,21 @@ class TableMigrationManager {
                   const result = await this.migrateTable(table, stmt);
                   if (result.success) {
                     successful.push(table);
-                    this.successCount++
-                    let progress = (((this.successCount + this.errorCount) / this.hasOldTableCount) * 100).toFixed(0);
-                    console.log(`✅ ${table}: ${result.rowCount} 条记录`,'progress:',progress);
+                    this.successCount++;
+                    let progress = Math.floor((
+                      ((this.successCount + this.errorCount) /
+                        this.hasOldTableCount) *
+                      100
+                    ))
+                    console.log(
+                      `✅ ${table}: ${result.rowCount} 条记录`,
+                      "progress:",
+                      progress
+                    );
 
-                    notifyRenderer('data-update-percentage',progress)
+                    notifyRenderer("data-update-percentage", progress>=100?99:progress);
                   } else {
-                    this.errorCount++
+                    this.errorCount++;
                     errors.push(`${table}: ${result.error}`);
                   }
                 } catch (error) {
@@ -258,10 +291,13 @@ class TableMigrationManager {
 
             for (const row of rows) {
               try {
+                // 生成 clientMsgID（如果为空）
+                let clientMsgID = row.clientMsgID || messageIdGenerator();
+
                 stmt.run([
                   sessionID,
                   chatType,
-                  row.clientMsgID ||messageIdGenerator(),
+                  clientMsgID,
                   row.serverMsgID || null,
                   row.senderID || null,
                   row.msgBelong,
@@ -277,7 +313,9 @@ class TableMigrationManager {
                 ]);
                 insertedCount++;
               } catch (insertError) {
-                console.warn(`插入记录失败 (${tableName}):`, insertError);
+                console.error(`❌ 插入记录失败 (${tableName}):`, insertError);
+                // 记录失败但继续处理，避免整个表迁移失败
+                // 可以考虑将失败的记录保存到错误日志中
               }
             }
 
@@ -324,6 +362,72 @@ class TableMigrationManager {
     }
 
     return { deleted, errors };
+  }
+
+  /**
+   * 验证迁移结果 - 检查数据完整性
+   */
+  async validateMigration(originalTables: string[]) {
+    console.log("🔍 开始验证迁移结果...");
+
+    const validation = {
+      totalOriginalRecords: 0,
+      totalMigratedRecords: 0,
+      missingRecords: 0,
+      duplicateRecords: 0,
+      errors: [] as string[],
+    };
+
+    try {
+      // 统计原表总记录数
+      for (const table of originalTables) {
+        try {
+          const count = await new Promise<number>((resolve) => {
+            this.db.get(
+              `SELECT COUNT(*) as count FROM ${table}`,
+              (err: any, row: any) => {
+                resolve(err ? 0 : row.count);
+              }
+            );
+          });
+          validation.totalOriginalRecords += count;
+        } catch (error) {
+          validation.errors.push(`统计原表 ${table} 失败: ${error}`);
+        }
+      }
+
+      // 统计新表记录数
+      const migratedCount = await new Promise<number>((resolve) => {
+        this.db.get(
+          `SELECT COUNT(*) as count FROM msgTable`,
+          (err: any, row: any) => {
+            resolve(err ? 0 : row.count);
+          }
+        );
+      });
+      validation.totalMigratedRecords = migratedCount;
+
+      validation.missingRecords = Math.max(
+        0,
+        validation.totalOriginalRecords - validation.totalMigratedRecords
+      );
+
+      console.log(`📊 验证结果:`);
+      console.log(`   原始记录: ${validation.totalOriginalRecords}`);
+      console.log(`   迁移记录: ${validation.totalMigratedRecords}`);
+      console.log(`   丢失记录: ${validation.missingRecords}`);
+
+      if (validation.missingRecords > 0) {
+        console.warn(
+          `⚠️  检测到 ${validation.missingRecords} 条记录可能丢失！`
+        );
+      }
+
+      return validation;
+    } catch (error) {
+      validation.errors.push(`验证过程失败: ${error}`);
+      return validation;
+    }
   }
 
   /**

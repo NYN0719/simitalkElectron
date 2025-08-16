@@ -54,7 +54,6 @@ async function init(id,updateDataDialogVisible) {
     // 跳转到主页 
     console.log('提前进入主页')
     router.push({ name: 'home', replace: true })
-
     // 3.并行获取历史聊天记录和好友/群组列表
     Promise.all([
       getInitHistoryChat(),
