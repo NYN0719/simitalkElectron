@@ -1,4 +1,5 @@
 import { getState } from "../ele-store";
+import { MESSAGETYPE } from "../constant.js"
 const genMsgData = async (msgItem: any) => {
   const global = await getState();
   let senderID = Number(
@@ -12,7 +13,8 @@ const genMsgData = async (msgItem: any) => {
   const sessionID = isGroup? msgItem.groupId: msgItem.clientTableId
 
   // 重新生成ID，因为移动端转发多个会话的id 会重复（pc是唯一值），所以需要sessionID避免重复
-  if(clientMsgID && typeof clientMsgID === 'string' && clientMsgID.includes('_forword')){
+  if((clientMsgID && typeof clientMsgID === 'string' && clientMsgID.includes('_forword'))||
+  msgItem.messageType==MESSAGETYPE.FORWARD){
     clientMsgID = `${clientMsgID}_${sessionID}`
   }
 
