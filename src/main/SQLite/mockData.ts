@@ -8,14 +8,15 @@ function generateSecureId(): string {
 }
 
 const mockInsertData = async () => {
-    const BATCH_SIZE = 1000; // 每批插入1000条
-    const TOTAL_RECORDS = 1000;
+    const BATCH_SIZE = 10000; // 每批插入1000条
+    const TOTAL_RECORDS = 10000000;
     const totalBatches = Math.ceil(TOTAL_RECORDS / BATCH_SIZE);
     
     console.log(`开始批量插入 ${TOTAL_RECORDS} 条数据，分 ${totalBatches} 批处理，每批 ${BATCH_SIZE} 条`);
     
     const startTime = Date.now();
-    
+    // 群聊
+    const sessionIDs = [251,794,736,250,257]
     for (let batch = 0; batch < totalBatches; batch++) {
         const batchData: any[] = [];
         const currentBatchSize = Math.min(BATCH_SIZE, TOTAL_RECORDS - batch * BATCH_SIZE);
@@ -23,7 +24,7 @@ const mockInsertData = async () => {
         // 生成当前批次的数据
         for (let i = 0; i < currentBatchSize; i++) {
             const item = {
-                sessionID: 251,
+                sessionID: sessionIDs[i%10],
                 chatType: 1,
                 clientMsgID: generateSecureId(),
                 serverMsgID: generateSecureId(),

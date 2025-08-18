@@ -11,7 +11,7 @@ import VersionManager from "./versionManager";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
 import { notifyRenderer } from "../ipcMain/ipcMainEvents";
 
-// import {mockInsertData} from './mockData'
+import {mockInsertData} from './mockData'
 
 const sqlite3 = sqlite.verbose();
 import ChatManager from "./chatManager.js";
@@ -116,6 +116,7 @@ function initDB(event, userId) {
           oneTimeJobs[currentVersion] && oneTimeJobs[currentVersion](db);
         }
         console.timeEnd("Database initialization");
+        // await mockInsertData()
         // 发送初始化完成事件
         event.sender.send("initDB-complete", { success: true });
       } catch (error: any) {

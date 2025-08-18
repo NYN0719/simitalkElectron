@@ -21,7 +21,7 @@ async function handleTextMessage(msgItem, isHistory) {
     try {
       await ChatManager.insertChatData(msgData);
       if (!isHistory) {
-        pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData,fromServer:true })
+        pushDataChat({ thirdID: msgData.sessionID, thirdType: msgItem.chartType, msgData,fromServer:true })
       }
     //  只翻译好友消息
      if(msgData.msgBelong === 1){

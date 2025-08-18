@@ -10,7 +10,7 @@ const genMsgData = async (msgItem: any) => {
   const msgBelong = msgItem.isSelf || global.userInfo.id === senderID ? 0 : 1;
   senderID = msgBelong === 0 ? global.userInfo.id : senderID
   let clientMsgID = msgItem.messageBody?.clientMessageId || msgItem.messageBody?.withdrawMessageId || ''
-  const sessionID = isGroup? msgItem.groupId: msgItem.clientTableId
+  const sessionID = isGroup? msgItem.groupId: msgItem.clientTableId||senderID
 
   // 重新生成ID，因为移动端转发多个会话的id 会重复（pc是唯一值），所以需要sessionID避免重复
   if((clientMsgID && typeof clientMsgID === 'string' && clientMsgID.includes('_forword'))||
@@ -23,7 +23,7 @@ const genMsgData = async (msgItem: any) => {
     sessionID: sessionID,
     chatType: isGroup ? 1 : 0,
     clientMsgID: clientMsgID,
-    serverMsgID: msgItem.messageBody?.messageId || '',
+    serverMsgID: msgItem.messageBody?.messageId || clientMsgID,
     senderID: senderID,
     msgBelong: msgBelong, //谁发送的   0 自己  1 朋友  2 提醒消息
     msgType: msgItem.messageType,
