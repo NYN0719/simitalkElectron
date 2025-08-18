@@ -358,6 +358,9 @@ async function cancelCall(){
         
     }
     
+    rtc.localAudioTrack.close();
+    await rtc.client.leave();
+
     // 重置静音状态
     isMicrophoneMuted.value = false;
     isSpeakerMuted.value = false;
