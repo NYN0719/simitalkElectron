@@ -184,7 +184,11 @@ async function getToken() {
 
 onMounted(async () => {
     await getDeviceList();
-    getToken();
+    if(isSelf.value) getToken();
+
+    // ipcRenderer.on("startCountTime", () => {
+    //     startCountTime();
+    // });
 });
 
 onUnmounted(() => {
@@ -192,6 +196,7 @@ onUnmounted(() => {
         clearInterval(timeInterval);
         timeInterval = null;
     }
+    
 });
 
 // 获取设备列表
@@ -317,7 +322,7 @@ async function startCall(){
             // Play the remote audio track.
             remoteAudioTrack.play();
         }
-        startCountTime();
+        // startCountTime();
 
     })
 
@@ -345,6 +350,7 @@ function acceptCall(){
     isAccept.value =  true;
     getToken();
     ipcRenderer.send("voice-call-accept", {});
+    startCountTime();
 }
 
 async function cancelCall(){
@@ -358,8 +364,11 @@ async function cancelCall(){
         
     }
     
-    rtc.localAudioTrack.close();
-    await rtc.client.leave();
+    if(rtc.client){
+        rtc.localAudioTrack.close();
+        await rtc.client.leave();
+    }
+    
 
     // 重置静音状态
     isMicrophoneMuted.value = false;
@@ -372,6 +381,10 @@ async function cancelCall(){
 }
 
 function startCountTime() {
+    // 大于0 代表已经开始计时
+    if(time.value > 0) {
+        return;
+    }
     if (timeInterval) {
         clearInterval(timeInterval);
     }

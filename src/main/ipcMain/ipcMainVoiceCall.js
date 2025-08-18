@@ -17,6 +17,7 @@ import { updateDataChat, pushDataChat } from "./ipcMainChat";
  * 7:通话中断
  * 8:接听后对方挂断
  * 9:接听后自己挂断
+ * 10: 其它端接听通话
  */
 
 app.allowRendererProcessReuse = false;
@@ -55,7 +56,13 @@ ipcMain.on('voice-call-stop', async (event, data) => {
     }
     if (data.time && data.time > 0) {
         voiceCall.updateLocalData(`通话时长：${formatTime(data.time)}`);
+        voiceCall.sendMessage({
+            state: 7,
+            time: 0,
+            isNew: false
+        });
     }
+    voiceCall.window.close();
 })
 
 ipcMain.on('voice-call-accept', async (event, data) => {
@@ -69,6 +76,8 @@ ipcMain.on('voice-call-accept', async (event, data) => {
 export function handleVoiceCallMessage(message) {
     console.log('Handling voice call message:', message);
     let callData = {};
+    const { userInfo } = getState();
+
     try {
         callData = JSON.parse(message.messageBody.callData);
     } catch (e) {
@@ -85,7 +94,7 @@ export function handleVoiceCallMessage(message) {
                 });
                 return;
             }
-            const { userInfo } = getState();
+            
             voiceCall = new VoiceCall();
             voiceCall.isSelf = false;
             voiceCall.currentUser = userInfo;
@@ -98,6 +107,14 @@ export function handleVoiceCallMessage(message) {
             break;
         case 2:
             // 对方接听,不采取操作
+
+            // 自己接听
+            if(message.sendUserId === userInfo.id) {
+                voiceCall.updateLocalData('已在移动端接听');
+                voiceCall.window.close();
+                voiceCall = null;
+            }
+            
             break;
         case 3:
             voiceCall.updateLocalData('已拒绝通话');
