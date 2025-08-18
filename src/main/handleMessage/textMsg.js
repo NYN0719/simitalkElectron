@@ -54,7 +54,7 @@ async function handleTextMessage(msgItem, isHistory) {
       const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? false
       const messageTranslateContent = msgItem.messageBody.messageTranslateContent
       if(autoTranslate&&messageTranslateStatus != 1&&!isSameLanguage&&messageTranslateContent){
-        msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, messageTranslateContent):''
+        msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgItem.messageBody.clientMessageId, messageTranslateContent):''
         // 如果翻译结果和原文一样，则不翻译
         if(msgContent.trim() === msgData.messageTranslateContent.trim()){
           msgData.messageTranslateStatus = MESSAGE_TRANSLATE_STATUS.NOT_TRANSLATE

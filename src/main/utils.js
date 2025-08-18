@@ -119,6 +119,9 @@ function aesDecrypt(msgId, pass) {
 
   if (msgId.includes('_forword')) {
     msgId = msgId.replace('_forword', '')
+    if(msgId.includes('_')){
+      msgId = msgId.split('_')[0]
+    }
   }
 
   const theKey = displacementEncrypt(msgId)
