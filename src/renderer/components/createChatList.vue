@@ -458,6 +458,7 @@ const sendMsg = async (obj) => {
 .content {
   display: flex;
   min-height: 350px;
+  padding: 20px;
 }
 
 .contentFrientList {
@@ -474,6 +475,7 @@ const sendMsg = async (obj) => {
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
+  padding: 0 20px 20px 0;
 }
 
 .contentList {
@@ -562,6 +564,7 @@ const sendMsg = async (obj) => {
 <style>
 .friendBox .el-dialog {
   background-color: #f7f7f7;
+  
 }
 
 .contentFrientList .el-input {
@@ -574,5 +577,6 @@ const sendMsg = async (obj) => {
 }
 .friendBox .el-loading-mask {
   background-color: #f7f7f7 !important;
+  border-radius: 12px 12px 0  0;
 }
 </style>
