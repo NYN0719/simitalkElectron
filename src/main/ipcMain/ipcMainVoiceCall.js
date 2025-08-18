@@ -181,6 +181,7 @@ class VoiceCall {
         const socketMsg = {
             sendUserId: this.currentUser.id,
             clientTableId: this.thirdID,
+            friendUserId: this.thirdID,
             messageType: 131,
             messageBody: {
                 friendId: this.thirdID,
