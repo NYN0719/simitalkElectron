@@ -149,7 +149,7 @@ class MessageTranslateManager {
   // 调用翻译API的方法
   private async callTranslateAPI(clientMsgID: string,content: string): Promise<{success:boolean,translatedContent:string,content:any}> {
     // 转发的，翻译要去掉_forword
-    const noForwardClientMsgID = clientMsgID.replace('_forword','')
+    const noForwardClientMsgID = clientMsgID.split('_')[0]
     const targetLanguage = getState('','state.translateTargetLanguage')
     const aesContent = aesEncrypt(noForwardClientMsgID, content);
     const res:any = await useAsyncData('translate', {

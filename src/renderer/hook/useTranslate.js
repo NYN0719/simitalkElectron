@@ -9,7 +9,7 @@ import eventBus from "@/common/utils/eventBus.js";
 const { ipcRenderer } = window.electron;
 // 加密，解密转发消息，去掉_forword
 const replaceForwardMessageId = (messageId) => {
-  return messageId.replace("_forword", "");
+  return messageId.split('_')[0]
 };
 const useTranslate = () => {
   const chatStore = useChatStore();
