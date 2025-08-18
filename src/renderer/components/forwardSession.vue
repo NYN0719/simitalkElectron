@@ -1,5 +1,5 @@
 <template>
-  <div class="friendBox">
+  <div class="friendBox forward">
     <el-dialog
       :model-value="forwardSessionShow"
       width="600px"
@@ -910,20 +910,20 @@ onMounted(async () => {
 }
 </style>
 <style>
-.friendBox .el-dialog {
+.forward .el-dialog {
   background-color: #f7f7f7;
-  padding: 0 !important;
+  padding: 0;
 }
 
 .contentFrientList .el-input {
   background-color: #eaeaea;
 }
-.friendBox :deep(.el-dialog__header) {
+.forward :deep(.el-dialog__header) {
   padding: 0 !important;
 }
 
 /* 备用方案，增加更高的优先级 */
-.friendBox :deep(.el-dialog .el-dialog__header) {
+.forward :deep(.el-dialog .el-dialog__header) {
   padding: 0 !important;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
@@ -934,9 +934,10 @@ onMounted(async () => {
   border-radius: 20px;
 }
 
-.friendBox {
+.forward {
   :deep(.el-dialog) {
     background: #c8c8c8 !important;
+    padding: 0;
   }
   
   :deep(.el-dialog__header) {
@@ -964,7 +965,7 @@ onMounted(async () => {
 }
 
 /* 强制设置 dialog header 的 padding */
-.friendBox .el-dialog .el-dialog__header {
+.forward .el-dialog .el-dialog__header {
   padding: 0 !important;
   margin: 0 !important;
 }
