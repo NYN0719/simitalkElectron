@@ -47,6 +47,7 @@ onMounted(()=>{
 .avatar-image {
   width: 36px;
   height: 36px;
+  object-fit: cover;
 }
 
 </style>

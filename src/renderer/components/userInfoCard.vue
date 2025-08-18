@@ -440,6 +440,7 @@ const handleInputBlur = (event) => {
           height: 52px;
           border-radius: 15px;
           flex-shrink: 0;
+          object-fit: cover;
         }
         .userinfo-box {
           display: flex;

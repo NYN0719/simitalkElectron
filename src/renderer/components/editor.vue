@@ -1309,48 +1309,66 @@ const userListloading = ref(false);
 const fetchUserInfo = async (session) => {
   userListloading.value = true;
   groupUserList.value = [];
+  userInfo.value = await getUserInfo(); // 获取用户信息
   try {
-    userInfo.value = await getUserInfo(); // 获取用户信息
-    useAsyncData("getGroupInfo", {
-      userId: userInfo.value.id,
-      groupId: session.thirdID,
-      isSort: 1,
-    })
-      .then((data) => {
-        userListloading.value = false;
-        if (data.resultCode != 200) return;
-        if (nowSession.value.thirdID == session.thirdID) {
-          groupUserList.value = data.content?.groupInfo.userList || [];
-        }
-      })
-      .catch((error) => {
-        userListloading.value = false;
+    // 首先尝试从本地数据库获取
+    const currentGroupUserList = await ipcRenderer.invoke(
+      "getGroupAllUsersByGroupId",
+      session.thirdID
+    );
+    
+    if (currentGroupUserList.length > 0) {
+      // 如果本地有数据，直接使用
+      groupUserList.value = currentGroupUserList;
+    } else {
+      // 如果本地没有数据，从服务器获取
+     
+      const data = await useAsyncData("getGroupInfo", {
+        userId: userInfo.value.id,
+        groupId: session.thirdID,
+        isSort: 1,
       });
-    // }
+      
+      if (data.resultCode === 200 && nowSession.value.thirdID === session.thirdID) {
+        groupUserList.value = data.content?.groupInfo.userList || [];
+      }
+    }
   } catch (error) {
     console.error("Error fetching user info:", error);
-    userListloading.value = false;
     // 这里可以添加更多的错误处理逻辑
+  } finally {
+    userListloading.value = false; // 无论成功或失败都重置加载状态
   }
 };
 // fetchUserInfo(nowSession.value);
 const filteredUserList = computed(() => {
   // 过滤用户列表
   const filteredList = groupUserList.value.filter((item) => {
+    // 确保userInfo.value.id存在
+    const currentUserId = userInfo.value?.id;
+    
+    // 确保userMarkName和userNick存在且是字符串
+    const userMarkName = item.userMarkName || '';
+    const userNick = item.userNick || '';
+    const searchKey = userSearchKey.value.toLowerCase();
+    
     return (
-      userInfo.value.id !== item.userId &&
-      (item.userMarkName
-        .toLowerCase()
-        .includes(userSearchKey.value.toLowerCase()) ||
-        item.userNick.toLowerCase().includes(userSearchKey.value.toLowerCase()))
+      currentUserId !== item.userId &&
+      (userMarkName.toLowerCase().includes(searchKey) ||
+       userNick.toLowerCase().includes(searchKey))
     );
   });
-  // 检查 userInfo.value.id 是否在 groupUserId 中或者是否是群管理员
-  if (
-    props.groupDetail.groupUserId === userInfo.value.id ||
-    groupUserList.value.find((user) => user.userId === userInfo.value.id)
-      ?.isDeputyGroupMaster
-  ) {
+// 检查当前用户是否是群主或群管理员
+const currentUserId = userInfo.value?.id;
+const isGroupOwner = groupUserList.value.find(
+  user => user.userId === currentUserId
+)?.isGroupMaster == 1;
+// 检查当前用户是否是群管理员（isDeputyGroupMaster === 1）
+const isGroupAdmin = groupUserList.value.find(
+  user => user.userId === currentUserId
+)?.isDeputyGroupMaster == 1;
+  // 如果是群主或群管理员，添加"所有人"选项
+  if (isGroupOwner || isGroupAdmin) {
     // 如果是群主或群管理员，推入"所有人"选项到数组的第一项
     filteredList.unshift({
       userHeadUrl:
