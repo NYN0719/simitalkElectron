@@ -242,6 +242,13 @@ class VoiceCall {
         })
     }
 
+    async playSound(){
+        const resourceDir = path.join(app.getPath("userData"), "resources/sounds");
+        this.window.webContents.send('play-sound', {
+            soundPath: path.join(resourceDir, "ringTone.mp3")
+        })
+    }
+
 }
 
 

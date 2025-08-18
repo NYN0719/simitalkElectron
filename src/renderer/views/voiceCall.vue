@@ -169,6 +169,8 @@ let rtc = {
     client: null
 };
 
+const audio = new Audio();
+
 async function getToken() {
     const res = await useAsyncData("voiceToken", {
         uid: options.uid,
@@ -186,9 +188,11 @@ onMounted(async () => {
     await getDeviceList();
     if(isSelf.value) getToken();
 
-    // ipcRenderer.on("startCountTime", () => {
-    //     startCountTime();
-    // });
+    ipcRenderer.on("play-sound", (data) => {
+        audio.src = data.soundPath;
+        audio.loop = true;
+        audio.play();
+    });
 });
 
 onUnmounted(() => {
@@ -347,6 +351,7 @@ async function startCall(){
 }
 
 function acceptCall(){
+    audio.pause();
     isAccept.value =  true;
     getToken();
     ipcRenderer.send("voice-call-accept", {});
