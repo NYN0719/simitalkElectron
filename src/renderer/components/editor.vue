@@ -1906,7 +1906,15 @@ const getDraft = function () {
               item.userNick.includes(getI18nPath('allUser')) && index === 0,
           }"
         >
-          <div class="headerImg"><img :src="item.userHeadUrl" alt="" /></div>
+          <div class="headerImg">
+            <!-- <img :src="item.userHeadUrl" alt="" /> -->
+            <CommonAvatarImage
+            :url="item.userHeadUrl"
+            :name="`user-${item.userId}`"
+            alt=""
+            class="user-avatar"
+          />
+          </div>
           <div class="userName">{{ item.userMarkName || item.userNick }}</div>
           <!-- 未注册 -->
           <div class="unregistered" v-if="item.notActive == 1">
@@ -2037,6 +2045,7 @@ const getDraft = function () {
         width: 36px;
         height: 36px;
         border-radius: 12px;
+        object-fit: cover;
       }
       .user-nick {
         font-size: calc(var(--global-font-size) * 0.9375);
