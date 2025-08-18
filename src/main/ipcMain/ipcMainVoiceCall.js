@@ -234,7 +234,7 @@ class VoiceCall {
         pushDataChat({ msgData, thirdID: this.thirdID, isSelf: this.isSelf })
     }
 
-    async updateLocalData(content) {
+    async updateLocalData(content="") {
         await ChatManager.updateChatData(this.messageId, {
             msgContent: content
         })
@@ -246,9 +246,9 @@ class VoiceCall {
     }
 
     async playSound(){
-        const resourceDir = path.join(app.getPath("userData"), "resources/sounds");
+        const resource = path.join(app.getPath("userData"), "resources/sounds/ringTone.mp3");
         this.window.webContents.send('play-sound', {
-            soundPath: path.join(resourceDir, "ringTone.mp3")
+            soundPath: resource
         })
     }
 
