@@ -1303,6 +1303,15 @@ const selectPerson = (item) => {
 const userInfo = ref({});
 const groupUserList = ref([]);
 const userListloading = ref(false);
+
+// 虚拟滚动相关状态
+const virtualScrollContainer = ref(null);
+const itemHeight = 50; // 每个用户项的高度
+const containerHeight = 300; // 容器高度
+const visibleCount = Math.ceil(containerHeight / itemHeight); // 可见项目数量
+const scrollTop = ref(0);
+const startIndex = ref(0);
+const endIndex = ref(visibleCount);
 // 获取@用户列表
 const fetchUserInfo = async (session) => {
   userListloading.value = true;
@@ -1310,11 +1319,12 @@ const fetchUserInfo = async (session) => {
   userInfo.value = await getUserInfo(); // 获取用户信息
   try {
     // 首先尝试从本地数据库获取
+    // console.time('获取')
     const currentGroupUserList = await ipcRenderer.invoke(
       "getGroupAllUsersByGroupId",
       session.thirdID
     );
-    
+    // console.timeEnd('获取')
     if (currentGroupUserList.length > 0) {
       // 如果本地有数据，直接使用
       groupUserList.value = currentGroupUserList;
@@ -1327,7 +1337,7 @@ const fetchUserInfo = async (session) => {
         isSort: 1,
       });
       
-      if (data.resultCode === 200 && nowSession.value.thirdID === session.thirdID) {
+      if (Number(data.resultCode) === '200' && nowSession.value.thirdID === session.thirdID) {
         groupUserList.value = data.content?.groupInfo.userList || [];
       }
     }
@@ -1379,6 +1389,57 @@ const isGroupAdmin = groupUserList.value.find(
 
   // 返回排序后的列表
   return filteredList;
+});
+
+// 虚拟滚动相关计算属性
+const visibleItems = computed(() => {
+  const list = filteredUserList.value;
+  const start = Math.max(0, startIndex.value - 2); // 预渲染前2项
+  const end = Math.min(list.length, endIndex.value + 2); // 预渲染后2项
+  
+  return list.slice(start, end).map((item, index) => ({
+    ...item,
+    index: start + index,
+    top: (start + index) * itemHeight
+  }));
+});
+
+const totalHeight = computed(() => {
+  return filteredUserList.value.length * itemHeight;
+});
+
+// 处理滚动事件
+const handleScroll = (event) => {
+  scrollTop.value = event.target.scrollTop;
+  startIndex.value = Math.floor(scrollTop.value / itemHeight);
+  endIndex.value = Math.min(
+    filteredUserList.value.length,
+    startIndex.value + visibleCount
+  );
+};
+
+// 重置虚拟滚动位置
+const resetVirtualScroll = () => {
+  scrollTop.value = 0;
+  startIndex.value = 0;
+  endIndex.value = visibleCount;
+  if (virtualScrollContainer.value) {
+    virtualScrollContainer.value.scrollTop = 0;
+  }
+};
+
+// 监听搜索关键词变化，重置滚动位置
+watch(userSearchKey, () => {
+  resetVirtualScroll();
+});
+
+// 监听显示建议框状态变化，重置滚动位置
+watch(showSuggestions, (newVal) => {
+  if (newVal) {
+    nextTick(() => {
+      resetVirtualScroll();
+    });
+  }
 });
 
 // 获取字符的排序顺序
@@ -1895,30 +1956,46 @@ const getDraft = function () {
           </template>
         </el-input>
       </div>
-      <div class="userListArr" v-loading="userListloading">
-        <div
-          v-for="(item, index) in filteredUserList"
-          :key="index"
-          class="userListClass"
-          @click="selectPerson(item)"
-          :class="{
-            'border-bottom':
-              item.userNick.includes(getI18nPath('allUser')) && index === 0,
-          }"
+      <div 
+        class="userListArr" 
+        v-loading="userListloading"
+        ref="virtualScrollContainer"
+        @scroll="handleScroll"
+      >
+        <div 
+          class="virtual-scroll-container"
+          :style="{ height: totalHeight + 'px', position: 'relative' }"
         >
-          <div class="headerImg">
-            <!-- <img :src="item.userHeadUrl" alt="" /> -->
-            <CommonAvatarImage
-            :url="item.userHeadUrl"
-            :name="`user-${item.userId}`"
-            alt=""
-            class="user-avatar"
-          />
-          </div>
-          <div class="userName">{{ item.userMarkName || item.userNick }}</div>
-          <!-- 未注册 -->
-          <div class="unregistered" v-if="item.notActive == 1">
-            {{ getI18nPath("notActive") }}
+          <div
+            v-for="item in visibleItems"
+            :key="item.userId"
+            class="userListClass"
+            @click="selectPerson(item)"
+            :class="{
+              'border-bottom':
+                item.userNick.includes(getI18nPath('allUser')) && item.index === 0,
+            }"
+            :style="{
+              position: 'absolute',
+              top: item.top + 'px',
+              left: '0',
+              right: '0',
+              height: itemHeight + 'px'
+            }"
+          >
+            <div class="headerImg">
+              <CommonAvatarImage
+                :url="item.userHeadUrl"
+                :name="`user-${item.userId}`"
+                alt=""
+                class="user-avatar"
+              />
+            </div>
+            <div class="userName">{{ item.userMarkName || item.userNick }}</div>
+            <!-- 未注册 -->
+            <div class="unregistered" v-if="item.notActive == 1">
+              {{ getI18nPath("notActive") }}
+            </div>
           </div>
         </div>
       </div>
@@ -1929,9 +2006,7 @@ const getDraft = function () {
   </div>
 </template>
 <style scoped lang="less">
-.unregistered {
-  margin-left: auto;
-}
+
 .constMenu {
   position: absolute;
   background: #fff;
@@ -2304,7 +2379,12 @@ const getDraft = function () {
 }
 .userListArr {
   height: 300px;
-  overflow-y: scroll;
+  overflow-y: auto;
+  position: relative;
+}
+
+.virtual-scroll-container {
+  width: 100%;
 }
 .searchUserkey {
   margin: 10px 0 20px;
@@ -2312,15 +2392,27 @@ const getDraft = function () {
 .userListClass {
   display: flex;
   align-items: center;
-  margin-bottom: 10px;
-  cursor: pointer; /* 鼠标指针 */
-  padding-bottom: 10px;
-  // min-height:200px;
+  cursor: pointer;
+  padding: 10px;
+  box-sizing: border-box;
+  transition: background-color 0.2s ease;
+  
+  &:hover {
+    background-color: #f5f5f5;
+  }
+  
   .headerImg {
     width: 30px;
     height: 30px;
     margin-right: 10px;
     flex-shrink: 0;
+    
+    .user-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+    }
+    
     img {
       width: 100%;
       height: 100%;
@@ -2328,10 +2420,16 @@ const getDraft = function () {
     }
   }
   .userName {
-    white-space: nowrap; /* 不换行 */
-    overflow: hidden; /* 隐藏溢出部分 */
-    text-overflow: ellipsis; /* 显示省略号 */
-    padding: 1px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+  }
+  .unregistered {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: calc(var(--global-font-size) * 0.875);
+    color: #999;
   }
 }
 .border-bottom {
