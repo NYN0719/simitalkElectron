@@ -40,6 +40,22 @@ const isLoading = ref(false) // 下载/唤起加载状态
 
 // 页面加载时解析URL
 onMounted(() => {
+  // 添加调试信息
+  console.log('页面加载完成，开始检查Safari智能横幅')
+  
+  // 检查meta标签
+  const metaTag = document.querySelector('meta[name="apple-itunes-app"]')
+  if (metaTag) {
+    console.log('找到apple-itunes-app meta标签:', metaTag.outerHTML)
+    console.log('meta标签内容:', metaTag.content)
+  } else {
+    console.log('未找到apple-itunes-app meta标签')
+  }
+  
+  // 检查设备类型
+  const device = detectDevice()
+  console.log('当前设备类型:', device)
+  
   parseUrlId()
   // 页面载入后立即检测设备并直接尝试唤起App
   setTimeout(() => {
@@ -643,8 +659,8 @@ const updateMetaTag = (communityId) => {
       document.head.appendChild(metaTag)
     }
     
-    // 更新content属性，包含communityId
-    metaTag.content = `app-id=6739809806, app-argument=k9j36d://community?communityId=${communityId}`
+    // 更新content属性，包含communityId参数
+    metaTag.content = `app-id=6739809806, app-argument=simi://community?communityId=${communityId}`
     
     // 存储当前的communityId
     currentCommunityId.value = communityId
@@ -668,7 +684,7 @@ const autoLaunchApp = () => {
 
 // 定义应用 URL Scheme（需替换为实际值）
 const APP_SCHEME_ANDROID = "simi://open"
-const APP_SCHEME_IOS = "k9j36d://"
+const APP_SCHEME_IOS = "simi://open"
 
 // 存储当前的communityId
 const currentCommunityId = ref('')
@@ -699,17 +715,37 @@ const handleDownload = () => {
     return;
   }
 
-      // 根据contentType构建不同的URL Scheme
+  if (device === 'ios') {
+    // iOS设备：使用系统级弹窗方式
     let scheme;
     if (shareInfo.value?.contentType === 'community' && currentCommunityId.value) {
       // 如果是社区文章，使用包含communityId的URL
-      scheme = device === 'ios' 
-        ? `k9j36d://community?communityId=${currentCommunityId.value}`
-        : `simi://community?communityId=${currentCommunityId.value}`;
+      scheme = `simi://community?communityId=${currentCommunityId.value}`;
     } else {
       // 其他情况使用默认的URL Scheme
-      scheme = device === 'ios' ? APP_SCHEME_IOS : APP_SCHEME_ANDROID;
+      scheme = APP_SCHEME_IOS;
     }
+    
+    // 使用系统级弹窗方式
+    window.location.href = scheme;
+    
+    // 设置超时重置
+    setTimeout(() => {
+      isLoading.value = false;
+    }, 2000);
+    
+    return;
+  }
+
+  // Android设备：使用原来的逻辑
+  let scheme;
+  if (shareInfo.value?.contentType === 'community' && currentCommunityId.value) {
+    // 如果是社区文章，使用包含communityId的URL
+    scheme = `simi://community?communityId=${currentCommunityId.value}`;
+  } else {
+    // 其他情况使用默认的URL Scheme
+    scheme = APP_SCHEME_ANDROID;
+  }
   
   let timer;
 
