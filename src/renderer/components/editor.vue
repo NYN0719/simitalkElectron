@@ -919,8 +919,6 @@ const handleKeyDown = (event) => {
     (sendType.value === 2 && !event.metaKey && !event.ctrlKey) // Cmd+Enter发送模式，单独Enter 换行
   );
 
-
-
   if (shouldLineBreak) {
     event.preventDefault();
     
@@ -950,10 +948,7 @@ const handleKeyDown = (event) => {
     selection.removeAllRanges();
     selection.addRange(range);
     
-
-    
     // 换行后滚动到光标位置
-    
     // 使用 requestAnimationFrame 确保 DOM 更新完成后再滚动
     requestAnimationFrame(() => {
       scrollToCursor();
@@ -965,12 +960,7 @@ const handleKeyDown = (event) => {
       (sendType.value === 2 && (event.metaKey || event.ctrlKey)) // Cmd+Enter发送模式，Cmd/Ctrl+Enter发送
     );
 
-
-
     if (!shouldSendMessage) return;
-
-    // eventBus.emit("scrollToBottom");
-
 
     // 对于 Ctrl+Enter 或 Cmd+Enter 强制发送，即使在拼音输入状态
     const isForceShortcut =
@@ -1251,7 +1241,10 @@ const handleInput = (event) => {
   const content = editor.value.innerText;
   const lastAtIndex = content.lastIndexOf("@");
 
-  if (content.trim() === "") {
+  // 检查是否为空内容：移除所有不可见字符后是否为空
+  const cleanContent = content.replace(/[\u200B\u200C\u200D\uFEFF]/g, '').trim();
+  
+  if (cleanContent === "") {
     chatStore.clearCallListArr();
     showSuggestions.value = false; // 隐藏建议框
     return;
@@ -1456,7 +1449,33 @@ watch(
   }
 );
 const updateDraft = function () {
-  if (!editor.value || editor.value.innerHTML.trim() === "<br>") {
+  if (!editor.value) return;
+  
+  // 获取编辑器的实际内容
+  const innerHTML = editor.value.innerHTML.trim();
+  const innerText = editor.value.innerText.trim();
+  
+  // 检查是否为空内容：移除所有 HTML 标签和不可见字符后是否为空
+  const cleanText = innerText.replace(/[\u200B\u200C\u200D\uFEFF]/g, '').trim();
+  const hasImages = editor.value.getElementsByTagName("img").length > 0;
+  
+  // 如果既没有文本内容也没有图片，删除草稿
+  if (!cleanText && !hasImages) {
+    chatStore.delSessionDraft({
+      thirdID: nowSession.value.thirdID,
+      thirdType: nowSession.value.thirdType,
+    });
+    return;
+  }
+  
+  // 检查是否只包含空的 div 或 br 标签
+  const isEmptyDivs = innerHTML === "<div></div>" || 
+                     innerHTML === "<div><br></div>" || 
+                     innerHTML === "<br>" ||
+                     innerHTML === "<div><br></div><div></div>" ||
+                     innerHTML === "<div></div><div></div>";
+  
+  if (isEmptyDivs) {
     chatStore.delSessionDraft({
       thirdID: nowSession.value.thirdID,
       thirdType: nowSession.value.thirdType,
@@ -1464,8 +1483,8 @@ const updateDraft = function () {
     return;
   }
 
-  let value = editor.value.innerHTML.trim();
-  if (!value && isEmptyObj(quoteObj.value)) {
+  // 检查引用对象是否为空
+  if (!cleanText && !hasImages && isEmptyObj(quoteObj.value)) {
     chatStore.delSessionDraft({
       thirdID: nowSession.value.thirdID,
       thirdType: nowSession.value.thirdType,
@@ -1473,10 +1492,11 @@ const updateDraft = function () {
     return;
   }
 
+  // 保存草稿
   chatStore.updateSessionDraft({
     thirdID: nowSession.value.thirdID,
     thirdType: nowSession.value.thirdType,
-    content: value,
+    content: innerHTML,
     quoteObj: quoteObj.value,
     callListArr: chatStore.callListArr,
     time: Date.now(),
