@@ -1797,6 +1797,9 @@ const changeNewSession = (session) => {
 }
 .userHead {
   position: relative;
+  .header{
+    object-fit: cover;
+  }
 }
 .notActive {
   width: 100%;

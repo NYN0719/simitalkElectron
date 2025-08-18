@@ -672,10 +672,10 @@ const isHasTranslateContent = computed(()=>{
       margin: 6px;
       overflow: hidden;
       flex-shrink: 0;
-
       img {
         width: 100%;
         height: 100%;
+        object-fit: cover;
       }
     }
     .content-box-wrapper{

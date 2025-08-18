@@ -570,6 +570,7 @@ const sendMsg = async (obj) => {
 
 .header-box .el-image {
   border-radius: 20px;
+  object-fit: cover;
 }
 .friendBox .el-loading-mask {
   background-color: #f7f7f7 !important;

@@ -101,6 +101,7 @@ li{
       width: 100%;
       height: 100%;
       border-radius: 12px;
+      object-fit: cover;
     }
     .session-list-info-unread {
       position: absolute;

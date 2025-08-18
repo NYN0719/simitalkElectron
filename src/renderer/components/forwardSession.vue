@@ -880,6 +880,7 @@ onMounted(async () => {
   border-radius: 3px;
   width: 36px;
   height: 36px;
+  object-fit: cover;
 }
 
 .forward-msg-list {
