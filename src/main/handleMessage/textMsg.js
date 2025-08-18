@@ -21,7 +21,7 @@ async function handleTextMessage(msgItem, isHistory) {
     try {
       await ChatManager.insertChatData(msgData);
       if (!isHistory) {
-        pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData,fromServer:true })
+        pushDataChat({ thirdID: msgData.sessionID, thirdType: msgItem.chartType, msgData,fromServer:true })
       }
     //  只翻译好友消息
      if(msgData.msgBelong === 1){
@@ -54,7 +54,7 @@ async function handleTextMessage(msgItem, isHistory) {
       const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? false
       const messageTranslateContent = msgItem.messageBody.messageTranslateContent
       if(autoTranslate&&messageTranslateStatus != 1&&!isSameLanguage&&messageTranslateContent){
-        msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgData.clientMsgID, messageTranslateContent):''
+        msgData.messageTranslateContent = messageTranslateContent? aesDecrypt(msgItem.messageBody.clientMessageId, messageTranslateContent):''
         // 如果翻译结果和原文一样，则不翻译
         if(msgContent.trim() === msgData.messageTranslateContent.trim()){
           msgData.messageTranslateStatus = MESSAGE_TRANSLATE_STATUS.NOT_TRANSLATE

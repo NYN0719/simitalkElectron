@@ -107,7 +107,7 @@ ipcMain.on("clearSessionMsgUnreadStatus", async (event, data) => {
 
 ipcMain.handle("getSingleChatById", async (event, data) => {
   console.log("getSingleChatById", data);
-  const msg = await ChatManager.getChatDataByClientMsgID(data.msgId);
+  const msg = await ChatManager.getChatDataByClientMsgID(data.msgId,data.thirdID);
   if(msg && msg.clientMsgID){
     if(data.thirdType==1){
       const userInfo = await GroupUserManager.getUserByGroupIdAndUserIds(data.thirdID, [msg.senderID]);
@@ -140,11 +140,7 @@ ipcMain.on("updateFileToChatOrGroup", (event, arg) => {
  */
 ipcMain.on("updateChatMsgToTable", (event, arg) => {
   const { thirdType, thirdID, ...other } = arg
-  if (thirdType === 1) {
-    ChatManager.updateChatData(other.clientMsgID, other);
-  } else if (thirdType === 0) {
-    ChatManager.updateChatData(other.clientMsgID, other);
-  }
+    ChatManager.updateChatData(other.clientMsgID, thirdID, other);  
 });
 
 /**
@@ -186,7 +182,7 @@ ipcMain.on("delete-chat-all-from-table", async (event, args) => {
 ipcMain.on("delete-chat-from-table", async (event, args) => {
   try {
     const { thirdID, msgID } = args;
-    await ChatManager.deleteChatData(msgID)
+    await ChatManager.deleteChatData(msgID,thirdID)
     notifyRendererSession();
     notifyRenderer("deleteDataChat", { thirdID, clientMsgID: msgID });
   } catch (error) {
@@ -206,7 +202,7 @@ ipcMain.on("renderUpdateGroupChatToTable", (event, arg) => {
     console.error('renderUpdateGroupChatToTable: groupId is null or undefined', arg);
     return;
   }
-  ChatManager.updateChatData(rest.clientMsgID, rest);
+  ChatManager.updateChatData(rest.clientMsgID,groupId, rest);
 });
 
 export async function pushDataChat({ thirdID, thirdType, msgData, isSelf,fromServer }) {
@@ -227,6 +223,7 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf,fromSer
       //从数据库获取数据
       const quoteData = await getDataFromTable({
         id: quoteDataClientMsgId,
+        sessionID: thirdID,
       });
       if (quoteData) {
         const { msgType, msgContent } = quoteData;

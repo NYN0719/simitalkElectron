@@ -801,6 +801,7 @@ export default {
             loading: "載入中",
             simi: "SimiTalk",
             seeLog: "查看日誌",
+            dataUpdating:"數據模塊升級，請稍候"
           },
         },
         searchWindow: {

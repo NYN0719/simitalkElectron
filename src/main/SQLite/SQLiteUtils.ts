@@ -7,8 +7,11 @@ import FriendManager from "./friendManager";
 import GroupManager from "./groupManager";
 import GroupUserManager from "./groupUserManager";
 import SessionManager from "./sessionManager";
+import VersionManager from "./versionManager";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
-// import {mockInsertData} from './mockData'
+import { notifyRenderer } from "../ipcMain/ipcMainEvents";
+
+import {mockInsertData} from './mockData'
 
 const sqlite3 = sqlite.verbose();
 import ChatManager from "./chatManager.js";
@@ -33,7 +36,13 @@ function initDB(event, userId) {
       });
     } else {
       try {
+        console.log("数据库链接成功");
+        let backupPath = "";
         console.time("Database initialization");
+        const hasMsgTable = await checkHasMsgTable();
+        console.log("hasMsgTable", hasMsgTable);
+        // 没有hasMsgTable，需要迁移
+        await notifyRenderer("checkMigrationNeeded", !hasMsgTable);
         // 删除空表
         await deleteEmptyTablesOptimized();
         // 创建必要表
@@ -43,21 +52,28 @@ function initDB(event, userId) {
           ChatManager.createTable(),
           FriendManager.createTable(),
           GroupManager.createTable(),
+          VersionManager.createTable(),
         ]);
 
-        // mockInsertData()
-        // await ChatManager.rebuildMsgTableWithUnique();
+        const version = await VersionManager.getCurrentVersion();
+        if (!version) {
+          VersionManager.setVersion(
+            "2.0",
+            `
+            1、将旧的数据迁移到msgTable
+            2、删除原本每个用户和群建的表
+            3、新增versionTable管理数据库版本
+            `
+          );
+        }
         const oldTables = await getAllOldChatTableNames();
         if (oldTables.length) {
-          // 备份数据库 dbPath
-          let backupPath = "";
           try {
             backupPath = backupDatabase(dbPath);
           } catch (backupError) {
             console.error("❌ 数据库备份失败，跳过迁移:", backupError);
             return;
           }
-
           console.time("表迁移时间");
           let migrationSuccess = false;
           try {
@@ -75,17 +91,23 @@ function initDB(event, userId) {
             console.error("❌ 智能迁移失败:", migrationError);
             migrationSuccess = false;
           }
-
+          notifyRenderer("data-update-percentage", 100);
           console.timeEnd("表迁移时间");
 
           // 迁移成功后删除备份
           if (migrationSuccess && backupPath) {
-            deleteBackup(backupPath);
+            // deleteBackup(backupPath);
           } else if (backupPath) {
             console.log(`⚠️ 迁移未完全成功，保留备份文件: ${backupPath}`);
           }
         } else {
           console.log("✅无需迁移旧数据");
+          const isNeedRebuildMsgTable = await ChatManager.checkClientMsgIsUnique()
+          console.log("检查是否需要重构新表",isNeedRebuildMsgTable);
+          if(isNeedRebuildMsgTable){
+            backupPath = backupDatabase(dbPath);
+            await ChatManager.rebuildMsgTable()
+          }
         }
         // 版本检查和一次性任务
         const currentVersion = store.get("appVersion");
@@ -94,6 +116,7 @@ function initDB(event, userId) {
           oneTimeJobs[currentVersion] && oneTimeJobs[currentVersion](db);
         }
         console.timeEnd("Database initialization");
+        // await mockInsertData()
         // 发送初始化完成事件
         event.sender.send("initDB-complete", { success: true });
       } catch (error: any) {
@@ -184,6 +207,27 @@ function getAllOldChatTableNames(): Promise<string[]> {
     db?.all(sql, (err, rows) => {
       if (err) reject(err);
       else resolve(rows.map((row: any) => row.name));
+    });
+  });
+}
+// 检查是否有msgTable 表
+function checkHasMsgTable() {
+  return new Promise((resolve) => {
+    console.time("检查msgTable耗时");
+    console.log("开始查询");
+
+    // 先尝试最简单的方法：直接查询 PRAGMA table_info
+    db?.get("PRAGMA table_info(msgTable)", (err, row) => {
+      console.timeEnd("检查msgTable耗时");
+
+      if (err) {
+        console.warn("检查msgTable时出现错误:", err.message);
+        resolve(false);
+      } else {
+        const exists = !!row;
+        console.log(exists ? "找到msgTable表" : "msgTable表不存在");
+        resolve(exists);
+      }
     });
   });
 }
@@ -427,4 +471,5 @@ export {
   deleteEmptyTablesOptimized,
   backupDatabase,
   deleteBackup,
+  checkHasMsgTable,
 };

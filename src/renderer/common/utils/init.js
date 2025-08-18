@@ -16,18 +16,27 @@ ipcRenderer.on('refresh-friend-group-list', () => {
 });
 
 // 在获取用户信息之后做的初始化操作
-async function init(id) {
+async function init(id,updateDataDialogVisible) {
   try {
     ipcRenderer.send("initUserStore",id);
     // 1.先初始化数据库
-    await new Promise((resolve, reject) => {
+    await new Promise(async(resolve, reject) => {
       ipcRenderer.send('initDB', id)
+      console.log('initDB')
+      ipcRenderer.once('checkMigrationNeeded',(event,result)=>{
+        console.log('migrationResult',result)
+        if(result){
+          updateDataDialogVisible(true)
+        }
+      })
+      
       if(import.meta.env.VITE_APP_TYPE !== "global"){
         ipcRenderer.send('initSensitiveWords')
       }
-
+    
       // 监听数据库初始化完成事件
       ipcRenderer.once('initDB-complete', (event, result) => {
+         updateDataDialogVisible(false)
         if (result.success) {
           //上报用户配置
           ipcRenderer.send("reportSessionSetting");
@@ -45,7 +54,6 @@ async function init(id) {
     // 跳转到主页 
     console.log('提前进入主页')
     router.push({ name: 'home', replace: true })
-
     // 3.并行获取历史聊天记录和好友/群组列表
     Promise.all([
       getInitHistoryChat(),

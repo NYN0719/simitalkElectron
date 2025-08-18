@@ -16,7 +16,7 @@ async function sendRevokeMsg(data) {
     if (data.chatData.msgType === MESSAGETYPE.TEXT || data.chatData.msgType === MESSAGETYPE.QUOTE) {
       updateData.msgState = 4
     }
-    await ChatManager.updateChatData(data.chatData.clientMsgID, updateData)
+    await ChatManager.updateChatData(data.chatData.clientMsgID,targetId, updateData)
     //入库成功 渲染页面
     updateDataChat({ thirdID: targetId, ...updateData, qutamsg: getI18nMainPath('sendMessage.sendRevokeMsg.recallMsg'), })
 
@@ -42,7 +42,7 @@ async function sendRevokeMsg(data) {
     if (data.chatData.msgType === MESSAGETYPE.TEXT || data.chatData.msgType === MESSAGETYPE.QUOTE) {
       updateData.msgState = 4
     }
-    await ChatManager.updateChatData(data.chatData.clientMsgID, updateData)
+    await ChatManager.updateChatData(data.chatData.clientMsgID,targetId, updateData)
     updateDataChat({ thirdID: targetId, ...updateData, qutamsg: getI18nMainPath('sendMessage.sendRevokeMsg.recoverMsg') })
     sessionItem = {
       messageType: data.messageType,
