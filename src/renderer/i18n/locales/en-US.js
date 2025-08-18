@@ -272,9 +272,9 @@ export default {
           privacyPolicy: "Privacy policy",
           viewLog: "View log",
           commpany:
-            "Copyright © Beijing Suitangshi Information Technology Co., Ltd.",
-          copyRight1: "Copyright",
-          copyRight2: "2025 SimiTalk.com, All Rights Reserved",
+            "Copyright",
+          copyRight1: "2025 NEXTAURA TECHNOLOGY",
+          copyRight2: "All right reserved",
           versionInfo: "Version information",
           copyVersion: "Copy version information",
           cancel: "Cancel",
