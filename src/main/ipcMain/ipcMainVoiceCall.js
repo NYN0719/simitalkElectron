@@ -30,6 +30,7 @@ ipcMain.on('voice-call-start', async (event, data) => {
     const { thirdID } = data;
 
     const channel = `${userInfo.id}-${thirdID}`
+    console.log(data);
 
     voiceCall = new VoiceCall();
     voiceCall.isSelf = true;
@@ -37,7 +38,10 @@ ipcMain.on('voice-call-start', async (event, data) => {
     voiceCall.channel = channel;
     voiceCall.thirdID = thirdID;
     voiceCall.messageId = messageIdGenerator();
-    voiceCall.sendMessage({});
+    voiceCall.sendMessage({
+        state:1,
+        time:0,
+    });
     voiceCall.addLocalData();
     voiceCall.openVoiceWindow()
 });
@@ -205,7 +209,7 @@ class VoiceCall {
             messageType: 131,
             messageBody: {
                 friendId: this.thirdID,
-                callData: JSON.stringify({ "callState": state || 1, "callTime": time || 0, "channelName": this.channel }),
+                callData: JSON.stringify({ "callState": state, "callTime": time || 0, "channelName": this.channel }),
                 msgTime: Date.now(),
                 messageId: this.messageId,
                 channelName: this.channel,
