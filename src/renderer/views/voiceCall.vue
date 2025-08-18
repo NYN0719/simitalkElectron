@@ -18,8 +18,9 @@
                     draggable="false"
                     @error="handleImageError"
                 />
-                <div>用户昵称</div>
-                <div v-if="isSelf">等待接受邀请</div>
+                <div>{{ friendName }}</div>
+                <div v-if="!isAccept && isSelf">等待接受邀请</div>
+                <div v-if="isAccept">正在通话中</div>
                 <div v-if="isAccept">{{ formatedTime }}</div>
             </div>
             <div class="controls">
@@ -115,6 +116,7 @@ import acceptIcon from '@/assets/images/voice/accept.png'
 const {ipcRenderer} = window.electron
 const route = useRoute();
 const thirdID = route.query.thirdID || 0;
+const friendName = route.query.friendName || 0;
 const userId = route.query.userId || 0;
 const channel = route.query.channel || '';
 const isSelf = ref(route.query.isSelf === "true");
@@ -169,6 +171,8 @@ let rtc = {
     client: null
 };
 
+const audio = new Audio();
+
 async function getToken() {
     const res = await useAsyncData("voiceToken", {
         uid: options.uid,
@@ -184,7 +188,13 @@ async function getToken() {
 
 onMounted(async () => {
     await getDeviceList();
-    getToken();
+    if(isSelf.value) getToken();
+
+    ipcRenderer.on("play-sound", (data) => {
+        audio.src = data.soundPath;
+        audio.loop = true;
+        audio.play();
+    });
 });
 
 onUnmounted(() => {
@@ -192,6 +202,7 @@ onUnmounted(() => {
         clearInterval(timeInterval);
         timeInterval = null;
     }
+    
 });
 
 // 获取设备列表
@@ -303,6 +314,9 @@ async function startCall(){
         await rtc.client.subscribe(user, mediaType);
         console.log("voice: subscribe success");
         startCountTime();
+        isAccept.value = true;
+        audio.pause();
+        
         if (mediaType === "audio") {
             // Get the RemoteAudioTrack object in the AgoraRTCRemoteUser object.
             const remoteAudioTrack = user.audioTrack;
@@ -317,7 +331,7 @@ async function startCall(){
             // Play the remote audio track.
             remoteAudioTrack.play();
         }
-        startCountTime();
+        // startCountTime();
 
     })
 
@@ -342,9 +356,11 @@ async function startCall(){
 }
 
 function acceptCall(){
+    audio.pause();
     isAccept.value =  true;
     getToken();
     ipcRenderer.send("voice-call-accept", {});
+    startCountTime();
 }
 
 async function cancelCall(){
@@ -358,8 +374,11 @@ async function cancelCall(){
         
     }
     
-    rtc.localAudioTrack.close();
-    await rtc.client.leave();
+    if(rtc.client){
+        rtc.localAudioTrack.close();
+        await rtc.client.leave();
+    }
+    
 
     // 重置静音状态
     isMicrophoneMuted.value = false;
@@ -372,6 +391,10 @@ async function cancelCall(){
 }
 
 function startCountTime() {
+    // 大于0 代表已经开始计时
+    if(time.value > 0) {
+        return;
+    }
     if (timeInterval) {
         clearInterval(timeInterval);
     }

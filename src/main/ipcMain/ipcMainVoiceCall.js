@@ -4,6 +4,7 @@ import { getState } from "../ele-store";
 import { sendMsg } from "../socket/index.js";
 import { genMsgData } from '../handleMessage/msgDataFactory';
 import ChatManager from '../SQLite/chatManager.ts';
+import FriendManager from '../SQLite/friendManager.ts';
 import { updateDataChat, pushDataChat } from "./ipcMainChat";
 
 /**
@@ -17,6 +18,7 @@ import { updateDataChat, pushDataChat } from "./ipcMainChat";
  * 7:通话中断
  * 8:接听后对方挂断
  * 9:接听后自己挂断
+ * 10: 其它端接听通话
  */
 
 app.allowRendererProcessReuse = false;
@@ -28,6 +30,7 @@ ipcMain.on('voice-call-start', async (event, data) => {
     const { thirdID } = data;
 
     const channel = `${userInfo.id}-${thirdID}`
+    console.log(data);
 
     voiceCall = new VoiceCall();
     voiceCall.isSelf = true;
@@ -35,7 +38,10 @@ ipcMain.on('voice-call-start', async (event, data) => {
     voiceCall.channel = channel;
     voiceCall.thirdID = thirdID;
     voiceCall.messageId = messageIdGenerator();
-    voiceCall.sendMessage({});
+    voiceCall.sendMessage({
+        state:1,
+        time:0,
+    });
     voiceCall.addLocalData();
     voiceCall.openVoiceWindow()
 });
@@ -55,7 +61,13 @@ ipcMain.on('voice-call-stop', async (event, data) => {
     }
     if (data.time && data.time > 0) {
         voiceCall.updateLocalData(`通话时长：${formatTime(data.time)}`);
+        voiceCall.sendMessage({
+            state: 7,
+            time: 0,
+            isNew: false
+        });
     }
+    voiceCall.window.close();
 })
 
 ipcMain.on('voice-call-accept', async (event, data) => {
@@ -69,6 +81,8 @@ ipcMain.on('voice-call-accept', async (event, data) => {
 export function handleVoiceCallMessage(message) {
     console.log('Handling voice call message:', message);
     let callData = {};
+    const { userInfo } = getState();
+
     try {
         callData = JSON.parse(message.messageBody.callData);
     } catch (e) {
@@ -85,7 +99,7 @@ export function handleVoiceCallMessage(message) {
                 });
                 return;
             }
-            const { userInfo } = getState();
+            
             voiceCall = new VoiceCall();
             voiceCall.isSelf = false;
             voiceCall.currentUser = userInfo;
@@ -98,6 +112,14 @@ export function handleVoiceCallMessage(message) {
             break;
         case 2:
             // 对方接听,不采取操作
+
+            // 自己接听
+            if(message.sendUserId === userInfo.id) {
+                voiceCall.updateLocalData('已在移动端接听');
+                voiceCall.window.close();
+                voiceCall = null;
+            }
+            
             break;
         case 3:
             voiceCall.updateLocalData('已拒绝通话');
@@ -160,16 +182,18 @@ class VoiceCall {
 
         };
     }
-    openVoiceWindow() {
+    async openVoiceWindow() {
+        const friendInfo = await FriendManager.getFriendByUserId(this.thirdID);
         this.window = windowManager.createWindow(
             'voice-call', // 窗口唯一标识名
             this.previewWindowOptions,
             'voiceCall', // 路由路径
             {
+                friendName: friendInfo.markName || friendInfo.userName,
                 thirdID: this.thirdID,
                 channel: this.channel,
                 isSelf: this.isSelf,
-                userId: this.currentUser.id
+                userId: this.currentUser.id,
             }
         );
         this.window.on('close',()=>{
@@ -185,7 +209,7 @@ class VoiceCall {
             messageType: 131,
             messageBody: {
                 friendId: this.thirdID,
-                callData: JSON.stringify({ "callState": state || 1, "callTime": time || 0, "channelName": this.channel }),
+                callData: JSON.stringify({ "callState": state, "callTime": time || 0, "channelName": this.channel }),
                 msgTime: Date.now(),
                 messageId: this.messageId,
                 channelName: this.channel,
@@ -214,7 +238,7 @@ class VoiceCall {
         pushDataChat({ msgData, thirdID: this.thirdID, isSelf: this.isSelf })
     }
 
-    async updateLocalData(content) {
+    async updateLocalData(content="") {
         await ChatManager.updateChatData(this.messageId, {
             msgContent: content
         })
@@ -222,6 +246,13 @@ class VoiceCall {
         updateDataChat({
             thirdID: this.thirdID,
             ...newData
+        })
+    }
+
+    async playSound(){
+        const resource = path.join(app.getPath("userData"), "resources/sounds/ringTone.mp3");
+        this.window.webContents.send('play-sound', {
+            soundPath: resource
         })
     }
 
