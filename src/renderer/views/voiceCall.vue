@@ -145,12 +145,13 @@ const speakerIcon = computed(() =>
 let options = {
     // Pass your App ID here.
     appId: "849fee055d194a29bb241ef6a9297367",
+    // appId: "0cbc092eaeac4d77a28414f9c5e35f66",
     // Set the channel name.
     channel,
     // Pass your temp token here.
     token: "",
     // Set the user ID.
-    uid: thirdID,
+    uid: `self${userId}`,
 };
 
 
@@ -170,7 +171,7 @@ let rtc = {
 
 async function getToken() {
     const res = await useAsyncData("voiceToken", {
-        uid: isSelf?userId:thirdID,
+        uid: options.uid,
         channelName: channel,
         role: isSelf.value ? 1 : 2,
     })
@@ -178,7 +179,7 @@ async function getToken() {
         options.token = res.content.token
         startCall();
     }
-    console.log(res);
+    // console.log(res);
 }
 
 onMounted(async () => {

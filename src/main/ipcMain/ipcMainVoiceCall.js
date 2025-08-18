@@ -35,7 +35,7 @@ ipcMain.on('voice-call-start', async (event, data) => {
     voiceCall.channel = channel;
     voiceCall.thirdID = thirdID;
     voiceCall.messageId = messageIdGenerator();
-    voiceCall.sendMessage();
+    voiceCall.sendMessage({});
     voiceCall.addLocalData();
     voiceCall.openVoiceWindow()
 });
@@ -85,6 +85,7 @@ export function handleVoiceCallMessage(message) {
                 });
                 return;
             }
+            const { userInfo } = getState();
             voiceCall = new VoiceCall();
             voiceCall.isSelf = false;
             voiceCall.currentUser = userInfo;
@@ -171,6 +172,9 @@ class VoiceCall {
                 userId: this.currentUser.id
             }
         );
+        this.window.on('close',()=>{
+            voiceCall = null;
+        })
     }
 
     sendMessage({state,time,isNew=true}) {
@@ -184,11 +188,12 @@ class VoiceCall {
                 msgTime: Date.now(),
                 messageId: this.messageId,
                 channelName: this.channel,
-                isNew: isNew,
+                isNew: true,
             },
             chartType: 0,
             objectType: '1',
         }
+        console.log('send voice msg',socketMsg)
         sendMsg(socketMsg);
     }
 
