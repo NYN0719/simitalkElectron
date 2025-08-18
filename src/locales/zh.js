@@ -46,6 +46,12 @@ export default {
       title: "请下载 App 参与互动",
       desc: "为了带来更完整的社区体验，请下载 SimiTalk App 后继续操作。",
       btnText: "知道了"
+    },
+    shareToUser:{
+      title:"好友邀请",
+      download:'下载',
+      goToApp:'前往查看'
     }
+
     
 }
