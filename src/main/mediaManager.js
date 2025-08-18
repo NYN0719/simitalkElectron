@@ -18,8 +18,9 @@ export async function getMediaList({ source, clientMsgID, thirdID:sessionID, thi
   try {
     if (source === "hebingMsg") {
       const chatInfo = await ChatManager.getChatDataByClientMsgID(
-        clientMsgID
+        clientMsgID,sessionID,
       );
+     
       if (chatInfo) {
         results = chatInfo.msgContent
           ? JSON.parse(chatInfo.msgContent)

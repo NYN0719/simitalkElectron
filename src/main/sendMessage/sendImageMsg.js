@@ -14,7 +14,7 @@ async function sendImageMsg(data) {
   const { msgContentString,msgContent } = imgMsgBodyToMsgContent(data)
   if (data.chartType === 0) {
     //修改图片消息数据
-    await ChatManager.updateChatData(data.messageBody.clientMessageId, { msgContent: msgContentString })
+    await ChatManager.updateChatData(data.messageBody.clientMessageId,data.targetID, { msgContent: msgContentString })
     let socketMsg = {
       objectType: 1,
       chartType: data.chartType,
@@ -36,7 +36,7 @@ async function sendImageMsg(data) {
     sendMsg(socketMsg)
   } else if (data.chartType === 1) {
     //修改图片消息数据
-    await ChatManager.updateChatData(data.messageBody.clientMessageId, { msgContent: msgContentString })
+    await ChatManager.updateChatData(data.messageBody.clientMessageId,data.targetID, { msgContent: msgContentString })
     const socketMsg = {
       objectType: 1,
       chartType: data.chartType,
@@ -169,7 +169,7 @@ async function updateImageChat(data) {
   const timestamp = new Date().getTime()
   const { thirdType, thirdID, ...other } = data
   if (thirdType === 0) {
-    await ChatManager.updateChatData(other.clientMsgID, { ...other, msgTime: timestamp })
+    await ChatManager.updateChatData(other.clientMsgID,thirdID, { ...other, msgTime: timestamp })
     updateDataChat({ thirdID, ...other, msgTime: timestamp })
     const friend = await FriendManager.getFriendByUserId(data.thirdID)
     const localSession = await SessionManager.getSessionByThirdID(data.thirdID) || [];
@@ -184,7 +184,7 @@ async function updateImageChat(data) {
     }
    await updateSessionToTableAndNotifyRenderer(sessionItem)
   } else if (thirdType === 1) {
-    await ChatManager.updateChatData(other.clientMsgID, { ...other, msgTime: timestamp })
+    await ChatManager.updateChatData(other.clientMsgID,thirdID, { ...other, msgTime: timestamp })
     updateDataChat({ thirdID, ...other, msgTime: timestamp })
     const group = await GroupManager.getGroupById(data.thirdID)
     const localSession = await SessionManager.getSessionByThirdID(data.thirdID) || [];

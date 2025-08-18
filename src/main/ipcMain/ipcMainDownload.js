@@ -36,7 +36,7 @@ ipcMain.handle("download-image", async (event, msgItem) => {
         msgContent: msgItem.msgContent,
         msgState: 2,
       });
-      await ChatManager.updateChatData(msgItem.clientMsgID,{msgContent:msgItem.msgContent})
+      await ChatManager.updateChatData(msgItem.clientMsgID,msgItem.thirdID,{msgContent:msgItem.msgContent})
       .catch((error) => {
         console.error(
           "imageMsg downloadImage insertOrReplaceChatToTable error",
@@ -117,7 +117,7 @@ ipcMain.handle("download-forward-image", async (event, {msgItem,imgData}) => {
         msgContent: msgItem.msgContent,
       });
        
-      await ChatManager.updateChatData(msgItem.clientMsgID,{msgContent:msgItem.msgContent})
+      await ChatManager.updateChatData(msgItem.clientMsgID,msgItem.thirdID,{msgContent:msgItem.msgContent})
       .catch((error) => {
         console.error(
           "imageMsg downloadImage insertOrReplaceChatToTable error",

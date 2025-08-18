@@ -1,35 +1,29 @@
 import { getState } from "../ele-store";
-function messageIdGenerator() {
-	return 'xxxxxxxxxxxx4xxxyxxxyyxxxxxxxxyx'.replace(/[xy]/g, c => {
-		let r = (Math.random() * 16) | 0,
-			v = c == 'x' ? r : (r & 0x3) | 0x8
-		return v.toString(16)
-	})
-}
+import { MESSAGETYPE } from "../constant.js"
 const genMsgData = async (msgItem: any) => {
   const global = await getState();
   let senderID = Number(
     msgItem.sendUserId || msgItem.friendUserId || msgItem.userId
   );
-  console.log('343434senderID',msgItem.sendUserId , msgItem.friendUserId , msgItem.userId)
 
   const isGroup = msgItem.chartType === 1;
   const msgBelong = msgItem.isSelf || global.userInfo.id === senderID ? 0 : 1;
   senderID = msgBelong === 0 ? global.userInfo.id : senderID
   let clientMsgID = msgItem.messageBody?.clientMessageId || msgItem.messageBody?.withdrawMessageId || ''
-  
-  // 重新生成ID，因为移动端转发多个会话的id 会重复（pc是唯一值），所以需要重新生成
-  if(clientMsgID && typeof clientMsgID === 'string' && clientMsgID.includes('_forword')){
-    clientMsgID = messageIdGenerator()+'_forword'
+  const sessionID = isGroup? msgItem.groupId: msgItem.clientTableId||senderID
+
+  // 重新生成ID，因为移动端转发多个会话的id 会重复（pc是唯一值），所以需要sessionID避免重复
+  if((clientMsgID && typeof clientMsgID === 'string' && clientMsgID.includes('_forword'))||
+  msgItem.messageType==MESSAGETYPE.FORWARD){
+    clientMsgID = `${clientMsgID}_${sessionID}`
   }
+
   
   const msgData = {
-    sessionID: isGroup
-      ? msgItem.groupId
-      : msgItem.clientTableId,
+    sessionID: sessionID,
     chatType: isGroup ? 1 : 0,
     clientMsgID: clientMsgID,
-    serverMsgID: msgItem.messageBody?.messageId || '',
+    serverMsgID: msgItem.messageBody?.messageId || clientMsgID,
     senderID: senderID,
     msgBelong: msgBelong, //谁发送的   0 自己  1 朋友  2 提醒消息
     msgType: msgItem.messageType,

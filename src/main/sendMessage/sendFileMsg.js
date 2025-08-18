@@ -13,17 +13,9 @@ import SessionManager from '../SQLite/sessionManager.ts'
 async function sendFileMsg(data) {
   //修改图片消息数据
   const { msgContentString } = fileMsgBodyToMsgContent(data.messageBody)
-  if (data.chartType === 0) {
-    // 更新
-    await ChatManager.updateChatData(data.messageBody.clientMessageId, {
-      msgContent: msgContentString,
-    });
-  } else if (data.chartType === 1) {
-    // 更新
-    await ChatManager.updateChatData(data.messageBody.clientMessageId, {
-      msgContent: msgContentString,
-    });
-  }
+  await ChatManager.updateChatData(data.messageBody.clientMessageId,data.targetID, {
+    msgContent: msgContentString,
+  });
   updateDataChat({ thirdID: data.targetID, clientMsgID: data.messageBody.clientMessageId, msgContent:msgContentString })
   const socketMsg = fileMsgToSocketMsg(data);
   sendMsg(socketMsg);
@@ -104,14 +96,18 @@ async function insertFileChat(data) {
 
 async function updateFileToChatOrGroup(data) {
   const { thirdType, thirdID, ...other } = data
-  if (thirdType === 0) {
-    await ChatManager.updateChatData(other.clientMsgID, { ...other })
-  } else if (thirdType === 1) {
-    await ChatManager.updateChatData(other.clientMsgID, { ...other })
-  }
+  const fieldsMap = ChatManager.fieldsMap 
+  const fields = Object.keys(fieldsMap)
+  const updateData = {}
+  fields.forEach(field => {
+    if (other[field]) {
+      updateData[field] = other[field]
+    }
+  })
+  await ChatManager.updateChatData(other.clientMsgID,thirdID, { ...updateData })
   updateDataChat({
     thirdID: data.thirdID,
-    ...other,
+    ...updateData,
   })
 }
 

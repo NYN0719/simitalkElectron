@@ -35,7 +35,7 @@ export async function downloadVideoImage(msgItem, msgData) {
 	} finally {
 		const thirdID = msgItem.chartType === 0?msgItem.clientTableId:msgItem.groupId
 		updateDataChat({ thirdID: thirdID, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
-		await ChatManager.updateChatData(msgItem.messageBody.clientMessageId, {msgContent:msgData.msgContent})
+		await ChatManager.updateChatData(msgItem.messageBody.clientMessageId, thirdID, {msgContent:msgData.msgContent})
 		console.log('视频缩略图下载成功，已更新数据库')
 	}
 }

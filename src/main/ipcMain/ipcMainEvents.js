@@ -3,7 +3,6 @@ import path from 'path'
 import https from 'https'
 import {getSearchWindow, myWindow, searchWindow,updateUnreadCount} from '../index'
 import { notifyRendererSession } from '../handleMessage/session'
-import changeFileState from '../handleMessage/changeFileState'
 import { downloadFile, saveImageByBase64, openFile } from '../utils'
 import { createWebSocket, Offline } from '../socket'
 import { updateState, getState, updateStateNoFilter } from '../ele-store'
@@ -258,7 +257,6 @@ ipcMain.handle('download-chat-file', async (event, item) => {
     });
   });
 });
-ipcMain.on('changeFileState', changeFileState)
 ipcMain.on('open-file', openFile)
 
 

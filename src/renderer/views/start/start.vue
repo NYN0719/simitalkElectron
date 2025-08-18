@@ -6,7 +6,7 @@ import {
   reactive,
   onMounted,
   onUnmounted,
-  computed,
+  computed,  
 } from "vue";
 const { ipcRenderer } = window.electron;
 import { useRouter } from "vue-router";
@@ -58,6 +58,9 @@ onMounted(() => {
   }
   // 调用初始化函数
   initialize();
+  ipcRenderer.on('data-update-percentage',(event,percentage)=>{
+      dateUpdatePercentage.value = Number(percentage)
+  })
 });
 
 onUnmounted(function () {
@@ -66,6 +69,7 @@ onUnmounted(function () {
     documentClickEvt,
     false
   );
+  ipcRenderer.removeAllListeners('data-update-percentage')
 });
 
 const router = useRouter();
@@ -181,7 +185,9 @@ const onLogin = async () => {
       newGlobal.userInfo = loginObj.content.data;
       setState(newGlobal, "state");
       setState({}, "selectedfriend");
-      await init(loginObj.content.data.id);
+      await init(loginObj.content.data.id,(visible)=>{
+        dataUpdataDialogVisible.value = visible
+      });
       localStorage.setItem("phoneNumber", loginUsername.value);
       localStorage.setItem("countryCode", schemaPopoverData.default);
       loading.value = false;
@@ -263,7 +269,9 @@ const onSignup = async () => {
       newGlobal.refreshToken = registerObj.content.refreshToken;
       newGlobal.userInfo = registerObj.content.data;
       setState(newGlobal, "state");
-      await init(registerObj.content.data.id);
+      await init(registerObj.content.data.id,(visible)=>{
+        dataUpdataDialogVisible.value = visible
+      });
       router.push({ name: "home", replace: true });
     } else {
       loading.value = false;
@@ -367,7 +375,9 @@ const handleUpdateLater = async () => {
   const global = await getState(); // 获取全局状态
   if (global && global.userInfo) {
     console.log("稍后更新，继续进入应用");
-    await init(global.userInfo.id);
+    await init(global.userInfo.id,(visible)=>{
+      dataUpdataDialogVisible.value = visible
+    });
   } else {
     console.log("未登录状态，显示登录界面");
     showLogin.value = true;
@@ -406,7 +416,9 @@ const checkToken = async () => {
     // 处理token刷新结果
     if (refreshTokenObj.type === 1) {
       if (global?.userInfo?.id) {
-        await init(global.userInfo.id);
+        await init(global.userInfo.id,(visible)=>{
+          dataUpdataDialogVisible.value = visible
+        });
       }
     } else {
       showLogin.value = true;
@@ -458,6 +470,11 @@ import globalLogo from '@/assets/images/globalLogo.png'
 import defaultLogo from '@/assets/images/logo.png'
 const appType = import.meta.env.VITE_APP_TYPE
 const logo = appType === 'global' ? globalLogo : defaultLogo
+
+const dataUpdataDialogVisible = ref(false)
+const dateUpdatePercentage = ref(1)
+
+
 </script>
 <template>
 <div>
@@ -681,6 +698,22 @@ const logo = appType === 'global' ? globalLogo : defaultLogo
       ref="updateNotificationRef"
       @update-later="handleUpdateLater"
     />
+    <!-- 数据迁移中 -->
+    <el-dialog
+      v-model="dataUpdataDialogVisible"
+      title=""
+      width="500"
+      align-center
+      :show-close="false"
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
+    >
+     <div class="data-updating">
+        <p>{{getI18nPath('dataUpdating')}}</p>
+        <el-progress  :stroke-width="16" :percentage="dateUpdatePercentage" />
+     </div>
+  </el-dialog>
+    
 </div>
 </template>
 <style lang="less">
@@ -993,6 +1026,12 @@ input[type="number"] {
     &:hover {
       color: #3d8af5;
     }
+  }
+}
+
+.data-updating{
+  p{
+    margin-bottom: 20px;
   }
 }
 </style>

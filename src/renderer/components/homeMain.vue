@@ -196,7 +196,7 @@ const sessionGG = async (nowSession) => {
         .then(async (userUserInfo) => {
           //更新本地 store
               const fiendInfo = await window.api.getFriendByUserId(thirdID)
-              if (!fiendInfo) return;
+              if (!fiendInfo||!userUserInfo?.content) return;
               if (
                 fiendInfo.userNick !== userUserInfo.content.data?.userNick ||
                 fiendInfo.userHeadUrl !==

@@ -7,9 +7,9 @@ const isJson = (str) => {
     return false;
   }
 }
-export async function getDataFromTable({ id }) {
+export async function getDataFromTable({ id,sessionID }) {
     let data = null;
-    data = await ChatManager.getChatDataByClientMsgID(id)
+    data = await ChatManager.getChatDataByClientMsgID(id,sessionID)
     if(!data){
       return null
     }
