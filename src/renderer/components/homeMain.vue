@@ -401,6 +401,10 @@ const addblackClick = async () => {
   moredrawer.value = false;
   addblack(); // 加入黑名单
 };
+// 关闭群邀请确认时候 展示
+const groupQrCodeVisible = computed(()=>{
+  return nowSession.thirdType === 1
+})
 // 显示群二维码
 const showGroupQrCode = async () => {
   moredrawer.value = false;
@@ -417,6 +421,7 @@ const showGroupQrCode = async () => {
     groupName: nowSession.value.sessionName,
     faceURL: nowSession.value.sessionPic,
     groupQrcodeUrl: groupInfo.groupQrcodeUrl,
+    groupUserCount: groupInfo.groupCurrenPersonNum
   });
 };
 
@@ -954,6 +959,9 @@ const changeNewSession = (session) => {
   const newSession = chatStore.sessionList.find(item=>item.thirdID === id)
   newSession && sessionListRef.value.selectSession(newSession)
 }
+
+
+
 </script>
 <template>
   <div class="homemain">
@@ -1270,7 +1278,7 @@ const changeNewSession = (session) => {
               </div>
               <img src="../assets/images/icon_arrow.png" alt="" />
             </div> -->
-              <div v-if="nowSession.thirdType === 1" @click="showGroupQrCode">
+              <div v-if="groupQrCodeVisible" @click="showGroupQrCode">
                 <div>
                   <p class="top-box-title">{{ getI18nPath("groupQrCode") }}</p>
                 </div>

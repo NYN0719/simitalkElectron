@@ -15,6 +15,10 @@ export default {
           tittle: "Select save folder",
           saveFile: "Save here",
         },
+        ipcMainPreview:{
+          saveQrCode:"Save QR code",
+          userCancelSave:"User cancelled save"
+        }
       },
       sendMessage: {
         sendFileMsg: {
@@ -836,6 +840,7 @@ export default {
           alreadyFirst:'Already the first',
           alreadyLast:'Already the last',
           viewBigImage:'View original image',
+          saveSuccess:'Save success'
         },
         SetupWindow: {
           set: 'Settings',
@@ -986,9 +991,19 @@ export default {
           openSettings: 'Open Settings',
           openSettingsDesc: 'Open application settings window',
           uploadingLogs: 'Uploading logs...',
+        },
+        QrCodePreview:{
+          title:"Group QR Code",
+          qrCodeLoadError:"QR code failed to load",
+          qrCodeNotLoad:"QR code not loaded yet",
+          saveSuccess:"Save successful",
+          saveFail: "Save failed",
+          joinGroup:"Scan to join group chat",
+          saveImage:"Save image",
+          group:"Group chat",
+          qrCode:"QR code"
         }
       },
-      
     },
     index: {
       tittle: "SimiTalk",

@@ -15,6 +15,10 @@ export default {
           tittle: "選擇保存資料夾",
           saveFile: "保存到這裡",
         },
+        ipcMainPreview:{
+          saveQrCode:"儲存二維碼",
+          userCancelSave:"用戶取消儲存"
+        }
       },
       sendMessage: {
         sendFileMsg: {
@@ -818,6 +822,7 @@ export default {
           alreadyFirst: "已是第一張",
           alreadyLast: "已是最後一張",
           viewBigImage: "查看原圖",
+          saveSuccess: "保存成功"
         },
         SetupWindow: {
           set: '設置',
@@ -936,6 +941,17 @@ export default {
           shortcutCleared: '快捷鍵已清除',
           buttonSend: '按鈕發送'
         },
+        QrCodePreview:{
+          title:"群二維碼",
+          qrCodeLoadError:"二維碼載入失敗",
+          qrCodeNotLoad:"二維碼未載入完成",
+          saveSuccess:"儲存成功",
+          saveFail: "儲存失敗",
+          joinGroup:"掃一掃加入群聊",
+          saveImage:"儲存圖片",
+          group:"群聊",
+          qrCode:"二維碼"
+        }
       },
     },
     index: {
