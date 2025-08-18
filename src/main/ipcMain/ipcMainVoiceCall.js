@@ -45,12 +45,12 @@ ipcMain.on('voice-call-stop', async (event, data) => {
     if (!voiceCall) return;
     if (!data.isAccept) {
         voiceCall.updateLocalData(voiceCall.isSelf ? '取消通话' : '已拒绝通话');
-        voiceCall.window.close();
         voiceCall.sendMessage({
             state: voiceCall.isSelf ? 5 : 3,
             time: 0,
             isNew: false
         });
+        voiceCall.window.close();
         return;
     }
     if (data.time && data.time > 0) {
