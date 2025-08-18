@@ -4,6 +4,7 @@ import { getState } from "../ele-store";
 import { sendMsg } from "../socket/index.js";
 import { genMsgData } from '../handleMessage/msgDataFactory';
 import ChatManager from '../SQLite/chatManager.ts';
+import FriendManager from '../SQLite/friendManager.ts';
 import { updateDataChat, pushDataChat } from "./ipcMainChat";
 
 /**
@@ -177,16 +178,18 @@ class VoiceCall {
 
         };
     }
-    openVoiceWindow() {
+    async openVoiceWindow() {
+        const friendInfo = await FriendManager.getFriendByUserId(this.thirdID);
         this.window = windowManager.createWindow(
             'voice-call', // 窗口唯一标识名
             this.previewWindowOptions,
             'voiceCall', // 路由路径
             {
+                friendName: friendInfo.markName || friendInfo.userName,
                 thirdID: this.thirdID,
                 channel: this.channel,
                 isSelf: this.isSelf,
-                userId: this.currentUser.id
+                userId: this.currentUser.id,
             }
         );
         this.window.on('close',()=>{

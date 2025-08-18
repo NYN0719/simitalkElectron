@@ -18,8 +18,9 @@
                     draggable="false"
                     @error="handleImageError"
                 />
-                <div>用户昵称</div>
-                <div v-if="isSelf">等待接受邀请</div>
+                <div>{{ friendName }}</div>
+                <div v-if="!isAccept && isSelf">等待接受邀请</div>
+                <div v-if="isAccept">正在通话中</div>
                 <div v-if="isAccept">{{ formatedTime }}</div>
             </div>
             <div class="controls">
@@ -115,6 +116,7 @@ import acceptIcon from '@/assets/images/voice/accept.png'
 const {ipcRenderer} = window.electron
 const route = useRoute();
 const thirdID = route.query.thirdID || 0;
+const friendName = route.query.friendName || 0;
 const userId = route.query.userId || 0;
 const channel = route.query.channel || '';
 const isSelf = ref(route.query.isSelf === "true");
@@ -312,6 +314,9 @@ async function startCall(){
         await rtc.client.subscribe(user, mediaType);
         console.log("voice: subscribe success");
         startCountTime();
+        isAccept.value = true;
+        audio.pause();
+        
         if (mediaType === "audio") {
             // Get the RemoteAudioTrack object in the AgoraRTCRemoteUser object.
             const remoteAudioTrack = user.audioTrack;
