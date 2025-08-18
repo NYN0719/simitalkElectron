@@ -558,7 +558,7 @@ const updateFriendMarkName = async () => {
       });
     });
     nowSession.value.sessionName = newGroupName.value;
-    ipcRenderer.send('createGroupTables', groupListObj)
+    await ipcRenderer.invoke('syncCreateGroupTables', groupListObj)
     const data = {
       messageType: 15,
       chartType: nowSession.value.thirdType,
