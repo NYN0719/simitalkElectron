@@ -46,3 +46,18 @@ export function getCommentList(articleId) {
 export function getLikeUserList(articleId) {
   return request.post('/webApi/getLikeUserList', null, { params: { articleId } })
 } 
+
+
+
+//获取分享数据
+export function getUserShareInfo(shareId) {
+  return request.post(
+    '/webApi/getUserShareInfo',
+    qs.stringify({ shareId }),
+    {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      }
+    }
+  )
+}

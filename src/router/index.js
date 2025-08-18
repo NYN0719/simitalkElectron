@@ -9,7 +9,7 @@ const routes = [
   ,
   {
     path: '/download',
-    name: 'download',
+    name: 'downloadPage',
     component: () => import('../views/downView.vue')
   },
   {
@@ -18,19 +18,14 @@ const routes = [
     component: () => import('../views/detailsView.vue')
   },
   {
-    path: '/shareMedia',
-    name: 'shareMedia',
-    component: () => import('../views/shareMedia.vue')
+    path: '/sharePreview',
+    name: 'sharePreview',
+    component: () => import('../views/sharePreview.vue')
   },
   {
-    path: '/shareFile',
-    name: 'shareFile',
-    component: () => import('../views/shareFile.vue')
-  },
-  {
-    path: '/shareArcitle',
-    name: 'shareArcitle',
-    component: () => import('../views/shareArcitle.vue')
+    path: '/shareToUser',
+    name: 'shareToUser',
+    component: () => import('../views/shareToUser.vue')
   }
 ]
 
