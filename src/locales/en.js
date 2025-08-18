@@ -43,5 +43,11 @@ export default {
       title: "Download the App to Interact",
       desc: "To enjoy the full community experience, please download the SimiTalk App to continue.",
       btnText: "Got it"
+    },
+    shareToUser:{
+      title:"Invite Friends",
+      download:'Download',
+      goToApp:'Go to View'
     }
+
 }

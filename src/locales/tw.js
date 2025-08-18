@@ -43,5 +43,11 @@ export default {
       title: "請下載 App 參與互動",
       desc: "為了帶來更完整的社區體驗，請下載 SimiTalk App 後繼續操作。",
       btnText: "知道了"
+    },
+    shareToUser:{
+      title:"好友邀請",
+      download:'下載',
+      goToApp:'前往查看'
     }
+
 }

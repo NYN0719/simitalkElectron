@@ -778,7 +778,7 @@ const handleDownload = () => {
       <div class="box">
         <div class="header">
             <div class="title">
-                好友邀请
+              {{t('shareToUser.title')}}
             </div>
             <img src="@/assets/images/share-back.png" class="back-icon" @click="goBack">
         </div>
@@ -792,7 +792,7 @@ const handleDownload = () => {
           <!-- <template v-if="isLoading">
             正在加载...
           </template> -->
-                    下载
+          {{t('shareToUser.download')}}
           <!-- <template v-else>
             下载
           </template> -->
@@ -935,10 +935,14 @@ const handleDownload = () => {
           <!-- 评论/点赞Tab切换 -->
           <div class="comments-likes">
             <div class="comment-Details" @click="activeTab = 'comment'">
-              <span class="comment-text" :class="{ underline: activeTab === 'comment' }">评论</span>
+              <span class="comment-text" :class="{ underline: activeTab === 'comment' }">
+                {{t('detailsView.comment')}}
+              </span>
             </div>
             <div class="like-Details" @click="activeTab = 'like'">
-              <span class="like-text" :class="{ underline: activeTab === 'like' }">点赞</span>
+              <span class="like-text" :class="{ underline: activeTab === 'like' }">
+                {{t('detailsView.like')}}
+              </span>
             </div>
           </div>
           <!-- 评论内容 -->
@@ -988,7 +992,7 @@ const handleDownload = () => {
         </template>
             <div class="two-btn">
           <div class="go-app" @click="handleDownload">
-                    前往查看
+                    {{t('shareToUser.goToApp')}}
             </div>
         </div>
 
