@@ -151,7 +151,7 @@ let options = {
     // Pass your temp token here.
     token: "",
     // Set the user ID.
-    uid: `self${userId}`,
+    uid: `${userId}`,
 };
 
 
@@ -173,7 +173,7 @@ async function getToken() {
     const res = await useAsyncData("voiceToken", {
         uid: options.uid,
         channelName: channel,
-        role: isSelf.value ? 1 : 2,
+        role: 1,
     })
     if(res && res.resultCode == 200){
         options.token = res.content.token
