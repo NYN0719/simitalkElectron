@@ -95,6 +95,16 @@ export default {
       },
     },
     renderer: {
+      groupManagement: {
+        groupManagementTitle: 'Group Management',
+        inviteConfirmation: 'Invite Confirmation',
+        inviteConfirmationDesc: 'After enabling, group members need to be confirmed by the group owner or administrator to invite friends to join the group. Scanning QR code to join the group will be disabled at the same time.',
+        pendingConfirmation: 'Pending Confirmation',
+        accept: 'Accept',
+        groupSettings: 'Group Settings',
+        muteManagement: 'Mute Management',
+        disbandGroup: 'Disband Group'
+      },
       components: {
         chatList:{
           unreadMsg: `unread messages`,
@@ -586,6 +596,11 @@ export default {
           notReg:'NotReg',
           deleteGroup:'Delete group chat',
           deletePeople:'Delete',
+          groupManagement: 'Group Management',
+          inviteConfirmation: 'Invite Confirmation',
+          groupSettings: 'Group Management Settings',
+          muteManagement: 'Mute Management',
+          disbandGroup: 'Disband Group',
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",
@@ -762,6 +777,16 @@ export default {
         },
         chatTranslateBtn: {
           translate: "Translate",
+        },
+         groupManagement: {
+          InviteConfirmation: {
+          },
+          GroupSettings: {
+          },
+          MuteManagement: {
+          },
+          DisbandGroup: {
+          },
         }
       },
       hook: {
@@ -1002,7 +1027,17 @@ export default {
           saveImage:"Save image",
           group:"Group chat",
           qrCode:"QR code"
-        }
+        },
+        groupManagement: {
+          inviteConfirmation: 'Invite Confirmation',
+          inviteConfirmationDesc: 'After enabling, group members need group owner or administrator confirmation to invite friends to the group. Scanning QR code to join group will also be disabled.',
+          pendingConfirmation: 'Pending Confirmation',
+          accept: 'Accept',
+          groupSettings: 'Group Management Settings',
+          muteManagement: 'Mute Management',
+          disbandGroup: 'Disband Group',
+          title:'Group Management',
+        },
       },
     },
     index: {

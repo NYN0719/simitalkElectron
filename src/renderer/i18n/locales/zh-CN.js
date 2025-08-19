@@ -576,6 +576,11 @@ export default {
           notReg:'未注册',
           deleteGroup:'删除群聊',
           deletePeople:'删除',
+          groupManagement: '群组管理',
+          inviteConfirmation: '邀请确认',
+          groupSettings: '群组管理设置',
+          muteManagement: '禁言管理',
+          disbandGroup: '解散该群聊',
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",
@@ -748,6 +753,16 @@ export default {
         },
         chatTranslateBtn: {
           translate: "翻译",
+        },
+        groupManagement: {
+          InviteConfirmation: {
+          },
+          GroupSettings: {
+          },
+          MuteManagement: {
+          },
+          DisbandGroup: {
+          },
         }
       },
       hook: {
@@ -952,7 +967,17 @@ export default {
           saveImage:"保存图片",
           group:"群聊",
           qrCode:"二维码"
-        }
+        },
+        GroupManagement: {
+          inviteConfirmation: "邀请确认",
+          inviteConfirmationDesc: "启用后，群成员需群主或群管理员确认才能邀请朋友进群。扫描二维码进群将同时停用。",
+          pendingConfirmation: "待确认",
+          accept: "接受",
+          groupSettings: "群组管理设置",
+          muteManagement: "禁言管理",
+          disbandGroup: "解散该群聊",
+          title:'群组管理',
+        },  
       },
     },
     index: {

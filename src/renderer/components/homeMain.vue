@@ -258,6 +258,7 @@ const showMore = async () => {
       noticeContent: "",
     },
     isGroupMaster: false,
+    isDeputyGroupMaster: false,
   };
 
   searchGroupName.value = ""; // 清空筛选条件的值
@@ -293,6 +294,10 @@ const showMore = async () => {
         );
         //如果在当前群主内
         moredrawerObj.value = groupInfoCentent;
+        moredrawerObj.value.isDeputyGroupMaster = currentGroupUserList.find(
+              user => user.userId === userInfo.id
+            )?.isDeputyGroupMaster == 1;
+
         groupDetails.value = false;
         showMoreLoading.value = false;
         api.downloadAvatar(
@@ -401,9 +406,8 @@ const addblackClick = async () => {
   moredrawer.value = false;
   addblack(); // 加入黑名单
 };
-// 关闭群邀请确认时候 展示
 const groupQrCodeVisible = computed(()=>{
-  return nowSession.thirdType === 1
+  return nowSession.value.thirdType === 1
 })
 // 显示群二维码
 const showGroupQrCode = async () => {
@@ -422,6 +426,23 @@ const showGroupQrCode = async () => {
     faceURL: nowSession.value.sessionPic,
     groupQrcodeUrl: groupInfo.groupQrcodeUrl,
     groupUserCount: groupInfo.groupCurrenPersonNum
+  });
+};
+
+const groupManagementVisible = computed(()=>{
+  return nowSession.value.thirdType === 1&&
+  (moredrawerObj.value.isGroupMaster||moredrawerObj.value.isDeputyGroupMaster) 
+})
+// 显示群组管理
+const showGroupManagement = async () => {
+  moredrawer.value = false;
+  
+  // 发送打开群管理窗口的请求
+  ipcRenderer.send("open-group-management", {
+    groupId: nowSession.value.thirdID,
+    groupName: nowSession.value.sessionName,
+    isGroupMaster: moredrawerObj.value.isGroupMaster,
+    isDeputyGroupMaster: moredrawerObj.value.isDeputyGroupMaster,
   });
 };
 
@@ -1311,6 +1332,13 @@ const changeNewSession = (session) => {
                 </div>
                 <img src="../assets/images/icon_arrow.png" alt="" />
               </div>
+              <div v-if="groupManagementVisible" @click="showGroupManagement">
+                <div>
+                  <p class="top-box-title">{{ getI18nPath("groupManagement") }}</p>
+                </div>
+                <img src="../assets/images/icon_arrow.png" alt="" />
+              </div>
+              
               <div @click="reportclcik">
                 <div>
                   <p class="top-box-title">{{ getI18nPath("report") }}</p>

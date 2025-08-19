@@ -576,6 +576,12 @@ export default {
           groupNameLengthLimit: "群聊名稱不能超過36個字符",
           notReg: "未註冊",
           deletePeople: "刪除",
+          groupManagement: '群組管理',
+          inviteConfirmation: '邀請確認',
+          groupSettings: '群組管理設置',
+          muteManagement: '禁言管理',
+          disbandGroup: '解散該群聊',
+          title:'群組管理',
         },
         MultiSelectBar: {
           choseMsgTips: "請至少選擇一條消息",
@@ -749,6 +755,16 @@ export default {
         chatTranslateBtn: {
           translate: "翻譯",
         },
+        groupManagement: {
+          InviteConfirmation: {
+          },
+          GroupSettings: {
+          },
+          MuteManagement: {
+          },
+          DisbandGroup: {
+          },
+        }
       },
       hook: {
         useBlack: {
@@ -951,6 +967,15 @@ export default {
           saveImage:"儲存圖片",
           group:"群聊",
           qrCode:"二維碼"
+        },
+        groupManagement: {
+          inviteConfirmation: '邀請確認',
+          inviteConfirmationDesc: '啟用後，群成員需群主或管理員確認才能邀請朋友進群。掃描二維碼進群將同時停用。',
+          pendingConfirmation: '待確認',
+          accept: '接受',
+          groupSettings: '群組管理設置',
+          muteManagement: '禁言管理',
+          disbandGroup: '解散該群聊'
         }
       },
     },
