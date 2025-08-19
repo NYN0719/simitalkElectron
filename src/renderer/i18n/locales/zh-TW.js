@@ -15,6 +15,10 @@ export default {
           tittle: "選擇保存資料夾",
           saveFile: "保存到這裡",
         },
+        ipcMainPreview:{
+          saveQrCode:"儲存二維碼",
+          userCancelSave:"用戶取消儲存"
+        }
       },
       sendMessage: {
         sendFileMsg: {
@@ -278,9 +282,9 @@ export default {
           serviceAgreement: "服務協議",
           privacyPolicy: "隱私政策",
           viewLog: "查看日誌",
-          commpany: "北京隋唐史信息科技有限公司版權所有",
-          copyRight1: "Copyright",
-          copyRight2: "2025SimiTalk com，All Rights Reserved",
+          commpany: "版權所有",
+          copyRight1: "2025 NEXTAURA TECHNOLOGY",
+          copyRight2: "保留所有權利",
           versionInfo: "版本信息",
           copyVersion: "複製版本信息",
           cancel: "取消",
@@ -827,6 +831,7 @@ export default {
           alreadyFirst: "已是第一張",
           alreadyLast: "已是最後一張",
           viewBigImage: "查看原圖",
+          saveSuccess: "保存成功"
         },
         SetupWindow: {
           set: '設置',
@@ -945,6 +950,17 @@ export default {
           shortcutCleared: '快捷鍵已清除',
           buttonSend: '按鈕發送'
         },
+        QrCodePreview:{
+          title:"群二維碼",
+          qrCodeLoadError:"二維碼載入失敗",
+          qrCodeNotLoad:"二維碼未載入完成",
+          saveSuccess:"儲存成功",
+          saveFail: "儲存失敗",
+          joinGroup:"掃一掃加入群聊",
+          saveImage:"儲存圖片",
+          group:"群聊",
+          qrCode:"二維碼"
+        }
       },
     },
     index: {

@@ -361,7 +361,7 @@ const sendMsg = async (obj) => {
 };
 </script>
 <template>
-  <div class="friendBox">
+  <div class="friendBox createFriend">
     <el-dialog
       :model-value="addFriendShow"
       style="border-radius: 15px; width: 600px"
@@ -458,6 +458,7 @@ const sendMsg = async (obj) => {
 .content {
   display: flex;
   min-height: 350px;
+  padding: 15px 0;
 }
 
 .contentFrientList {
@@ -474,6 +475,7 @@ const sendMsg = async (obj) => {
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
+  /* padding: 0 20px 20px 0; */
 }
 
 .contentList {
@@ -560,8 +562,9 @@ const sendMsg = async (obj) => {
 }
 </style>
 <style>
-.friendBox .el-dialog {
+.createFriend .el-dialog {
   background-color: #f7f7f7;
+  
 }
 
 .contentFrientList .el-input {
@@ -570,8 +573,13 @@ const sendMsg = async (obj) => {
 
 .header-box .el-image {
   border-radius: 20px;
+  object-fit: cover;
 }
-.friendBox .el-loading-mask {
+.createFriend .el-loading-mask {
   background-color: #f7f7f7 !important;
+  border-radius: 12px 12px 0  0;
+}
+.createFriend .el-dialog__header{
+  padding: 0;
 }
 </style>

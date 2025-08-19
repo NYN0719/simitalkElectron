@@ -401,6 +401,10 @@ const addblackClick = async () => {
   moredrawer.value = false;
   addblack(); // 加入黑名单
 };
+// 关闭群邀请确认时候 展示
+const groupQrCodeVisible = computed(()=>{
+  return nowSession.thirdType === 1
+})
 // 显示群二维码
 const showGroupQrCode = async () => {
   moredrawer.value = false;
@@ -417,6 +421,7 @@ const showGroupQrCode = async () => {
     groupName: nowSession.value.sessionName,
     faceURL: nowSession.value.sessionPic,
     groupQrcodeUrl: groupInfo.groupQrcodeUrl,
+    groupUserCount: groupInfo.groupCurrenPersonNum
   });
 };
 
@@ -578,7 +583,7 @@ const updateFriendMarkName = async () => {
       });
     });
     nowSession.value.sessionName = newGroupName.value;
-    ipcRenderer.send('createGroupTables', groupListObj)
+    await ipcRenderer.invoke('syncCreateGroupTables', groupListObj)
     const data = {
       messageType: 15,
       chartType: nowSession.value.thirdType,
@@ -954,6 +959,9 @@ const changeNewSession = (session) => {
   const newSession = chatStore.sessionList.find(item=>item.thirdID === id)
   newSession && sessionListRef.value.selectSession(newSession)
 }
+
+
+
 </script>
 <template>
   <div class="homemain">
@@ -1117,7 +1125,6 @@ const changeNewSession = (session) => {
         <div
           class="moredrawer"
           v-if="!groupDetails"
-          v-loading="showMoreLoading"
         >
           <div class="moredrawer-input">
             <el-input
@@ -1131,31 +1138,40 @@ const changeNewSession = (session) => {
           <div class="moredrawer-top">
             <ul class="moredrawer-userlist">
               <!-- 加上添加按钮显示20个 初始展示20个 查看更多全部展示 -->
-              <li
-                v-for="(item, index) in filteredList"
-                v-show="typeShow ? true : index < isShow"
-                :key="index"
-                @click.stop="handleUserHeadClick($event, item)"
-              >
-                <div class="userHead">
-                  <CommonAvatarImage
-                    class="header"
-                    :style="{
-                      border: item.isDeputyGroupMaster
-                        ? '3px solid #07C160'
-                        : item.isGroupMaster
-                          ? '3px solid #EF872B'
-                          : 'none',
-                    }"
-                    :url="item.userHeadUrl"
-                    :name="`user-${item.userId}`"
-                  />
-                  <div class="notActive" v-if="item.notActive == 1">
-                    {{ getI18nPath("notReg") }}
+              <template v-if="!showMoreLoading">
+                <li
+                  v-for="(item, index) in filteredList"
+                  v-show="typeShow ? true : index < isShow"
+                  :key="index"
+                  @click.stop="handleUserHeadClick($event, item)"
+                >
+                  <div class="userHead">
+                    <CommonAvatarImage
+                      class="header"
+                      :style="{
+                        border: item.isDeputyGroupMaster
+                          ? '3px solid #07C160'
+                          : item.isGroupMaster
+                            ? '3px solid #EF872B'
+                            : 'none',
+                      }"
+                      :url="item.userHeadUrl"
+                      :name="`user-${item.userId}`"
+                    />
+                    <div class="notActive" v-if="item.notActive == 1">
+                      {{ getI18nPath("notReg") }}
+                    </div>
                   </div>
-                </div>
-                <span> {{ item.userMarkName || item.userNick }}</span>
-              </li>
+                  <span> {{ item.userMarkName || item.userNick }}</span>
+                </li>
+              </template>
+              <template v-else>
+                <!-- 骨架屏显示 -->
+                <li v-for="i in 12" :key="`skeleton-${i}`" class="skeleton-item">
+                  <div class="skeleton-avatar"></div>
+                  <div class="skeleton-text"></div>
+                </li>
+              </template>
               <!-- isGroupMaster是否群主 -->
               <!-- groupUserReport 是否需要审核 -->
               <!-- thirdType 好友类型  0单聊   1群聊 -->
@@ -1216,53 +1232,72 @@ const changeNewSession = (session) => {
               </div>
             </ul>
             <div class="moredrawer-top-box">
-              <div v-if="nowSession.thirdType === 1">
-                <div class="top-box-title" style="width: 30%; font-weight: 600;">
-                {{ getI18nPath("groupName") }}
+              <!-- 群组名称部分 -->
+              <template v-if="!showMoreLoading">
+                <div v-if="nowSession.thirdType === 1">
+                  <div class="top-box-title" style="width: 30%; font-weight: 600;">
+                  {{ getI18nPath("groupName") }}
+                  </div>
+                  <div style="justify-content: flex-end">
+                    <p
+                      @click="toggleMarkNameInput"
+                      v-if="!inputMarkName"
+                      class="seesionName"
+                    >
+                      {{ nowSession.sessionName }}
+                    </p>
+                    <el-input
+                      v-else
+                      v-model="newGroupName"
+                      :placeholder="getI18nPath('inputRemark')"
+                      class="remark-input"
+                      style="width: 100%"
+                      @blur="updateFriendMarkName"
+                      @input="handleInput"
+                    />
+                  </div>
                 </div>
-                <div style="justify-content: flex-end">
-                  <p
-                    @click="toggleMarkNameInput"
-                    v-if="!inputMarkName"
-                    class="seesionName"
-                  >
-                    {{ nowSession.sessionName }}
-                  </p>
-                  <el-input
-                    v-else
-                    v-model="newGroupName"
-                    :placeholder="getI18nPath('inputRemark')"
-                    class="remark-input"
-                    style="width: 100%"
-                    @blur="updateFriendMarkName"
-                    @input="handleInput"
-                  />
-                </div>
+              </template>
+              <!-- 骨架屏显示 -->
+              <div v-if="showMoreLoading && nowSession.thirdType === 1" class="skeleton-box">
+                <div class="skeleton-title"></div>
+                <div class="skeleton-content"></div>
               </div>
-              <div
-                v-if="nowSession.thirdType === 1"
-                @click="announcementClick(1, {})"
-              >
-                <div style="overflow: hidden">
-                  <p class="top-box-title">
-                    {{ getI18nPath("groupAnnouncement") }}
-                  </p>
-                  <p
-                    class="top-box-content"
-                    v-if="!moredrawerObj.groupNoticeLog.noticeContent"
-                  >
-                    {{ getI18nPath("ownerNotSet") }}
-                  </p>
-                  <p class="top-box-content" v-else>
-                    {{
-                      moredrawerObj.groupNoticeLog.noticeContent.replace(
-                        /\\n/g,
-                        "\n"
-                      )
-                    }}
-                  </p>
+              <!-- 群公告部分 -->
+              <template v-if="!showMoreLoading">
+                <div
+                  v-if="nowSession.thirdType === 1"
+                  @click="announcementClick(1, {})"
+                >
+                  <div style="overflow: hidden">
+                    <p class="top-box-title">
+                      {{ getI18nPath("groupAnnouncement") }}
+                    </p>
+                    <p
+                      class="top-box-content"
+                      v-if="!moredrawerObj.groupNoticeLog.noticeContent"
+                    >
+                      {{ getI18nPath("ownerNotSet") }}
+                    </p>
+                    <p class="top-box-content" v-else>
+                      {{
+                        moredrawerObj.groupNoticeLog.noticeContent.replace(
+                          /\\n/g,
+                          "\n"
+                        )
+                      }}
+                    </p>
+                  </div>
+                  <img src="../assets/images/icon_arrow.png" alt="" />
                 </div>
-                <img src="../assets/images/icon_arrow.png" alt="" />
+              </template>
+              <!-- 群公告骨架屏 -->
+              <div v-if="showMoreLoading && nowSession.thirdType === 1" class="skeleton-box">
+                <div>
+                  <div class="skeleton-title" style="margin-bottom: 8px;"></div>
+                  <div class="skeleton-content" style="width: 180px;"></div>
+                </div>
+                <div class="skeleton-arrow"></div>
               </div>
               <!-- <div v-if="nowSession.thirdType === 1" @click="groupFileClick">
               <div>
@@ -1270,7 +1305,7 @@ const changeNewSession = (session) => {
               </div>
               <img src="../assets/images/icon_arrow.png" alt="" />
             </div> -->
-              <div v-if="nowSession.thirdType === 1" @click="showGroupQrCode">
+              <div v-if="groupQrCodeVisible" @click="showGroupQrCode">
                 <div>
                   <p class="top-box-title">{{ getI18nPath("groupQrCode") }}</p>
                 </div>
@@ -1821,6 +1856,9 @@ const changeNewSession = (session) => {
 }
 .userHead {
   position: relative;
+  .header{
+    object-fit: cover;
+  }
 }
 .notActive {
   width: 100%;
@@ -1835,6 +1873,80 @@ const changeNewSession = (session) => {
   padding: 2px 0;
   opacity: 0.7;
   border-radius: 0px 0px 10px 10px;
+}
+
+/* 骨架屏样式 */
+.skeleton-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 25%;
+  margin-bottom: 17px;
+}
+
+.skeleton-avatar {
+  width: 33px;
+  height: 33px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.skeleton-text {
+  width: 50px;
+  height: 12px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* 群组信息骨架屏 */
+.skeleton-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  width: 100%;
+}
+
+.skeleton-title {
+  width: 80px;
+  height: 16px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.skeleton-content {
+  width: 120px;
+  height: 16px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.skeleton-arrow {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
 }
 :deep(.el-input__inner) {
   height: 32px;

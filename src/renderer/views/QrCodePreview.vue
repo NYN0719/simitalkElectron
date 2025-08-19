@@ -3,7 +3,7 @@
     <!-- 顶部工具栏 -->
     <div class="toolbar">
       <div class="toolbar-center">
-        <span class="title">群二维码</span>
+        <span class="title">{{ getI18nPath('title') }}</span>
       </div>
     </div>
 
@@ -15,38 +15,36 @@
           <div class="group-avatar">
             <img :src="groupInfo.faceURL || defaultAvatar" :alt="groupInfo.groupName" />
           </div>
-          <div class="group-name">{{ groupInfo.groupName }}</div>
-          <div class="group-user-count">({{ groupInfo.groupUserCount }})</div>
+          <div class="group-name">{{ groupInfo.groupName }} <span style="white-space: nowrap;">({{ groupInfo.groupUserCount }})</span></div>
         </div>
+        <el-divider style="margin: 0"/>
 
         <!-- 提示文字 -->
-        <div class="tip-text">访问SimiTalk.top下载SimiTalk扫码</div>
+        <div class="tip-text">{{ getI18nPath('tips') }}</div>
 
         <!-- 二维码区域 -->
         <div class="qr-code-container" ref="qrCodeContainer">
           <img 
             v-if="qrCodeUrl" 
             :src="qrCodeUrl" 
-            alt="群二维码" 
+            :alt="getI18nPath('title')" 
             class="qr-code-image"
             @error="onQrCodeError"
           />
           <div v-else class="qr-code-loading">
             <el-icon class="loading-icon"><Loading /></el-icon>
-            <span>加载中...</span>
           </div>
         </div>
-
-        <!-- 底部文字 -->
-        <div class="bottom-text">扫一扫加入群聊</div>
-
-        <!-- 保存按钮 -->
-        <div class="save-button-container">
-          <el-button type="text"  @click="saveQrCode" class="save-button">
-            保存图片
-          </el-button>
-        </div>
       </div>
+    </div>
+    <!-- 底部文字 -->
+    <div class="bottom-text">{{ getI18nPath('joinGroup') }}</div>
+
+    <!-- 保存按钮 -->
+    <div class="save-button-container">
+      <el-button type="text" @click="saveQrCode" class="save-button">
+        {{ getI18nPath('saveImage') }}
+      </el-button>
     </div>
   </div>
 </template>
@@ -54,7 +52,7 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
-import { Download, Loading } from '@element-plus/icons-vue'
+import { Loading } from '@element-plus/icons-vue'
 import { createMessage } from '@/common/plugins/globalMessage'
 import useI18nPath from '@/hook/useI18n'
 
@@ -93,22 +91,22 @@ const initQrCode = (query) => {
 // 二维码加载错误处理
 const onQrCodeError = (e) => {
   console.error('QR code load error:', e)
-  createMessage('二维码加载失败')
+  createMessage(getI18nPath('qrCodeLoadError'))
 }
 
 // 保存二维码图片
 const saveQrCode = async () => {
   if (!qrCodeUrl.value) {
-    createMessage('二维码未加载完成')
+    createMessage(getI18nPath('qrCodeNotLoad'))
     return
   }
 
   try {
     const handleSaveFileResponse = async (_, response) => {
       if (response.success) {
-        createMessage('保存成功')
+        createMessage(getI18nPath('saveSuccess'))
       } else {
-        createMessage(response.error || '保存失败')
+        createMessage(response.error || getI18nPath('saveFail'))
       }
       ipcRenderer.removeListener('save-qr-code-response', handleSaveFileResponse)
     }
@@ -116,7 +114,7 @@ const saveQrCode = async () => {
     ipcRenderer.on('save-qr-code-response', handleSaveFileResponse)
     
     // 生成文件名
-    const fileName = `${groupInfo.value.groupName || '群聊'}_二维码.png`
+    const fileName = `${groupInfo.value.groupName || getI18nPath('group')}_${getI18nPath('qrCode')}.png`
     
     // 发送保存请求
     ipcRenderer.send('save-qr-code', {
@@ -125,7 +123,7 @@ const saveQrCode = async () => {
     })
   } catch (error) {
     console.error('Save QR code error:', error)
-    createMessage('保存失败')
+    createMessage(getI18nPath('saveFail'))
   }
 }
 
@@ -160,17 +158,17 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   position: relative;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-
+  align-items: center;
   .toolbar {
     height: 40px;
+    width: 100%;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     -webkit-app-region: drag;
     background: #fff;
     border-bottom: 1px solid #e5e5e5;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 
     .toolbar-center {
       display: flex;
@@ -186,60 +184,50 @@ onBeforeUnmount(() => {
   }
 
   .content-container {
-    flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
-    overflow: auto;
+    margin-top: 30px;
 
     .qr-content {
       background: #fff;
       border-radius: 12px;
-      padding: 40px;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
       text-align: center;
-      max-width: 400px;
-      width: 100%;
-
+      padding: 25px 50px;
       .group-info {
         display: flex;
         align-items: center;
-        margin-bottom: 30px;
+        margin-bottom: 15px;
 
         .group-avatar {
-          width: 60px;
-          height: 60px;
-          border-radius: 12px;
-          overflow: hidden;
-          margin-bottom: 12px;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+          width: 50px;
+          height: 50px;
 
           img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            border-radius: 8px;
           }
         }
 
         .group-name {
-          font-size: 18px;
+          font-size: 16px;
           font-weight: 600;
-          color: #333;
-          max-width: 300px;
-          word-break: break-word;
-        }
-        .group-user-count{
-          font-size: 14px;
-          color: #666;
-          margin-top: 10px;
+          color: #1A1A1A;
+          max-width: 150px;
+          word-break: break-all;
+          margin-left: 10px;
+          text-align: left;
         }
       }
 
       .tip-text {
-        font-size: 14px;
-        color: #666;
-        margin-bottom: 30px;
+        font-size: 13px;
+        color: #181818;
+        margin-bottom: 16px;
+        margin-top: 12px;
         line-height: 1.4;
       }
 
@@ -247,7 +235,6 @@ onBeforeUnmount(() => {
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-bottom: 30px;
         min-height: 200px;
 
         .qr-code-image {
@@ -276,24 +263,27 @@ onBeforeUnmount(() => {
         }
       }
 
-      .bottom-text {
-        font-size: 16px;
-        color: #666;
-        margin-bottom: 20px;
-        font-weight: 500;
-      }
+     
+    }
+    
+  }
+  .bottom-text {
+      font-size: 12px;
+      color: #333;
+      margin-top: 15px;
+      font-weight: 500;
+    }
 
-      .save-button-container {
-        .save-button {
-          padding: 12px 32px;
-          font-size: 14px;
-          border-radius: 8px;
-          font-weight: 500;
-          min-width: 120px;
-        }
+    .save-button-container {
+      margin-top: 6px;
+      .save-button {
+        padding: 12px 32px;
+        font-size: 14px;
+        border-radius: 8px;
+        font-weight: 500;
+        min-width: 120px;
       }
     }
-  }
 }
 
 @keyframes rotate {
@@ -302,27 +292,6 @@ onBeforeUnmount(() => {
   }
   to {
     transform: rotate(360deg);
-  }
-}
-
-// 响应式设计
-@media (max-width: 480px) {
-  .qr-code-preview {
-    .content-container {
-      padding: 10px;
-
-      .qr-content {
-        padding: 20px;
-        margin: 0;
-
-        .qr-code-container {
-          .qr-code-image {
-            width: 160px;
-            height: 160px;
-          }
-        }
-      }
-    }
   }
 }
 </style>

@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 import windowManager from '../utils/windowManager';
+import { getI18nMainPath } from "../utils/i18n";
 
 const previewWindowOptions = {
   width: 1000,
@@ -20,7 +21,7 @@ const previewWindowOptions = {
 
 const qrCodeWindowOptions = {
   width: 380,
-  height: 500,
+  height: 510,
   backgroundColor: '#f5f5f5',
   frame: true,
   autoHideMenuBar: true,
@@ -28,7 +29,7 @@ const qrCodeWindowOptions = {
   titleBarOverlay:{
     color: 'transparent'
   },
-  resizable: true,
+  resizable: false,
 };
 
 // 监听预览请求
@@ -47,14 +48,14 @@ ipcMain.on('open-media-preview', (event, query) => {
 
 // 监听二维码预览请求
 ipcMain.on('open-qr-code-preview', (event, query) => {
-  const { groupName, faceURL, groupQrcodeUrl } = query;
+  const { groupName, faceURL, groupQrcodeUrl,groupUserCount } = query;
   
   // 使用窗口管理器创建二维码预览窗口
   windowManager.createWindow(
     'qr-code-preview', // 窗口唯一标识名
     qrCodeWindowOptions,
     'QrCodePreview', // 路由路径
-    { groupName, faceURL, groupQrcodeUrl } // URL查询参数
+    { groupName, faceURL, groupQrcodeUrl,groupUserCount } // URL查询参数
   );
 });
 
@@ -63,7 +64,7 @@ ipcMain.on('save-qr-code', async (event, { url, fileName }) => {
   try {
     // 显示保存对话框
     const result = await dialog.showSaveDialog({
-      title: '保存二维码',
+      title: getI18nMainPath('ipcMain.ipcMainPreview.saveQrCode'),
       defaultPath: fileName,
       filters: [
         { name: 'PNG Images', extensions: ['png'] },
@@ -72,7 +73,7 @@ ipcMain.on('save-qr-code', async (event, { url, fileName }) => {
     });
 
     if (result.canceled) {
-      event.reply('save-qr-code-response', { success: false, error: '用户取消保存' });
+      event.reply('save-qr-code-response', { success: false, error: getI18nMainPath('ipcMain.ipcMainPreview.userCancelSave') });
       return;
     }
 

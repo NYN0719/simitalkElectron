@@ -1305,52 +1305,80 @@ const selectPerson = (item) => {
 const userInfo = ref({});
 const groupUserList = ref([]);
 const userListloading = ref(false);
+
+// 虚拟滚动相关状态
+const virtualScrollContainer = ref(null);
+const itemHeight = 50; // 每个用户项的高度
+const containerHeight = 300; // 容器高度
+const visibleCount = Math.ceil(containerHeight / itemHeight); // 可见项目数量
+const scrollTop = ref(0);
+const startIndex = ref(0);
+const endIndex = ref(visibleCount);
 // 获取@用户列表
 const fetchUserInfo = async (session) => {
   userListloading.value = true;
   groupUserList.value = [];
+  userInfo.value = await getUserInfo(); // 获取用户信息
   try {
-    userInfo.value = await getUserInfo(); // 获取用户信息
-    useAsyncData("getGroupInfo", {
-      userId: userInfo.value.id,
-      groupId: session.thirdID,
-      isSort: 1,
-    })
-      .then((data) => {
-        userListloading.value = false;
-        if (data.resultCode != 200) return;
-        if (nowSession.value.thirdID == session.thirdID) {
-          groupUserList.value = data.content?.groupInfo.userList || [];
-        }
-      })
-      .catch((error) => {
-        userListloading.value = false;
+    // 首先尝试从本地数据库获取
+    // console.time('获取')
+    const currentGroupUserList = await ipcRenderer.invoke(
+      "getGroupAllUsersByGroupId",
+      session.thirdID
+    );
+    // console.timeEnd('获取')
+    if (currentGroupUserList.length > 0) {
+      // 如果本地有数据，直接使用
+      groupUserList.value = currentGroupUserList;
+    } else {
+      // 如果本地没有数据，从服务器获取
+     
+      const data = await useAsyncData("getGroupInfo", {
+        userId: userInfo.value.id,
+        groupId: session.thirdID,
+        isSort: 1,
       });
-    // }
+      
+      if (Number(data.resultCode) === '200' && nowSession.value.thirdID === session.thirdID) {
+        groupUserList.value = data.content?.groupInfo.userList || [];
+      }
+    }
   } catch (error) {
     console.error("Error fetching user info:", error);
-    userListloading.value = false;
     // 这里可以添加更多的错误处理逻辑
+  } finally {
+    userListloading.value = false; // 无论成功或失败都重置加载状态
   }
 };
 // fetchUserInfo(nowSession.value);
 const filteredUserList = computed(() => {
   // 过滤用户列表
   const filteredList = groupUserList.value.filter((item) => {
+    // 确保userInfo.value.id存在
+    const currentUserId = userInfo.value?.id;
+    
+    // 确保userMarkName和userNick存在且是字符串
+    const userMarkName = item.userMarkName || '';
+    const userNick = item.userNick || '';
+    const searchKey = userSearchKey.value.toLowerCase();
+    
     return (
-      userInfo.value.id !== item.userId &&
-      (item.userMarkName
-        .toLowerCase()
-        .includes(userSearchKey.value.toLowerCase()) ||
-        item.userNick.toLowerCase().includes(userSearchKey.value.toLowerCase()))
+      currentUserId !== item.userId &&
+      (userMarkName.toLowerCase().includes(searchKey) ||
+       userNick.toLowerCase().includes(searchKey))
     );
   });
-  // 检查 userInfo.value.id 是否在 groupUserId 中或者是否是群管理员
-  if (
-    props.groupDetail.groupUserId === userInfo.value.id ||
-    groupUserList.value.find((user) => user.userId === userInfo.value.id)
-      ?.isDeputyGroupMaster
-  ) {
+// 检查当前用户是否是群主或群管理员
+const currentUserId = userInfo.value?.id;
+const isGroupOwner = groupUserList.value.find(
+  user => user.userId === currentUserId
+)?.isGroupMaster == 1;
+// 检查当前用户是否是群管理员（isDeputyGroupMaster === 1）
+const isGroupAdmin = groupUserList.value.find(
+  user => user.userId === currentUserId
+)?.isDeputyGroupMaster == 1;
+  // 如果是群主或群管理员，添加"所有人"选项
+  if (isGroupOwner || isGroupAdmin) {
     // 如果是群主或群管理员，推入"所有人"选项到数组的第一项
     filteredList.unshift({
       userHeadUrl:
@@ -1363,6 +1391,57 @@ const filteredUserList = computed(() => {
 
   // 返回排序后的列表
   return filteredList;
+});
+
+// 虚拟滚动相关计算属性
+const visibleItems = computed(() => {
+  const list = filteredUserList.value;
+  const start = Math.max(0, startIndex.value - 2); // 预渲染前2项
+  const end = Math.min(list.length, endIndex.value + 2); // 预渲染后2项
+  
+  return list.slice(start, end).map((item, index) => ({
+    ...item,
+    index: start + index,
+    top: (start + index) * itemHeight
+  }));
+});
+
+const totalHeight = computed(() => {
+  return filteredUserList.value.length * itemHeight;
+});
+
+// 处理滚动事件
+const handleScroll = (event) => {
+  scrollTop.value = event.target.scrollTop;
+  startIndex.value = Math.floor(scrollTop.value / itemHeight);
+  endIndex.value = Math.min(
+    filteredUserList.value.length,
+    startIndex.value + visibleCount
+  );
+};
+
+// 重置虚拟滚动位置
+const resetVirtualScroll = () => {
+  scrollTop.value = 0;
+  startIndex.value = 0;
+  endIndex.value = visibleCount;
+  if (virtualScrollContainer.value) {
+    virtualScrollContainer.value.scrollTop = 0;
+  }
+};
+
+// 监听搜索关键词变化，重置滚动位置
+watch(userSearchKey, () => {
+  resetVirtualScroll();
+});
+
+// 监听显示建议框状态变化，重置滚动位置
+watch(showSuggestions, (newVal) => {
+  if (newVal) {
+    nextTick(() => {
+      resetVirtualScroll();
+    });
+  }
 });
 
 // 获取字符的排序顺序
@@ -1887,22 +1966,46 @@ function startVoiceCall(){
           </template>
         </el-input>
       </div>
-      <div class="userListArr" v-loading="userListloading">
-        <div
-          v-for="(item, index) in filteredUserList"
-          :key="index"
-          class="userListClass"
-          @click="selectPerson(item)"
-          :class="{
-            'border-bottom':
-              item.userNick.includes(getI18nPath('allUser')) && index === 0,
-          }"
+      <div 
+        class="userListArr" 
+        v-loading="userListloading"
+        ref="virtualScrollContainer"
+        @scroll="handleScroll"
+      >
+        <div 
+          class="virtual-scroll-container"
+          :style="{ height: totalHeight + 'px', position: 'relative' }"
         >
-          <div class="headerImg"><img :src="item.userHeadUrl" alt="" /></div>
-          <div class="userName">{{ item.userMarkName || item.userNick }}</div>
-          <!-- 未注册 -->
-          <div class="unregistered" v-if="item.notActive == 1">
-            {{ getI18nPath("notActive") }}
+          <div
+            v-for="item in visibleItems"
+            :key="item.userId"
+            class="userListClass"
+            @click="selectPerson(item)"
+            :class="{
+              'border-bottom':
+                item.userNick.includes(getI18nPath('allUser')) && item.index === 0,
+            }"
+            :style="{
+              position: 'absolute',
+              top: item.top + 'px',
+              left: '0',
+              right: '0',
+              height: itemHeight + 'px'
+            }"
+          >
+            <div class="headerImg">
+              <CommonAvatarImage
+                :url="item.userHeadUrl"
+                :name="`user-${item.userId}`"
+                alt=""
+                class="user-avatar"
+              />
+            </div>
+            <div class="userName">{{ item.userMarkName || item.userNick }}</div>
+            <!-- 未注册 -->
+            <div class="unregistered" v-if="item.notActive == 1">
+              {{ getI18nPath("notActive") }}
+            </div>
           </div>
         </div>
       </div>
@@ -1913,9 +2016,7 @@ function startVoiceCall(){
   </div>
 </template>
 <style scoped lang="less">
-.unregistered {
-  margin-left: auto;
-}
+
 .constMenu {
   position: absolute;
   background: #fff;
@@ -2029,6 +2130,7 @@ function startVoiceCall(){
         width: 36px;
         height: 36px;
         border-radius: 12px;
+        object-fit: cover;
       }
       .user-nick {
         font-size: calc(var(--global-font-size) * 0.9375);
@@ -2287,7 +2389,12 @@ function startVoiceCall(){
 }
 .userListArr {
   height: 300px;
-  overflow-y: scroll;
+  overflow-y: auto;
+  position: relative;
+}
+
+.virtual-scroll-container {
+  width: 100%;
 }
 .searchUserkey {
   margin: 10px 0 20px;
@@ -2295,15 +2402,27 @@ function startVoiceCall(){
 .userListClass {
   display: flex;
   align-items: center;
-  margin-bottom: 10px;
-  cursor: pointer; /* 鼠标指针 */
-  padding-bottom: 10px;
-  // min-height:200px;
+  cursor: pointer;
+  padding: 10px;
+  box-sizing: border-box;
+  transition: background-color 0.2s ease;
+  
+  &:hover {
+    background-color: #f5f5f5;
+  }
+  
   .headerImg {
     width: 30px;
     height: 30px;
     margin-right: 10px;
     flex-shrink: 0;
+    
+    .user-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+    }
+    
     img {
       width: 100%;
       height: 100%;
@@ -2311,10 +2430,16 @@ function startVoiceCall(){
     }
   }
   .userName {
-    white-space: nowrap; /* 不换行 */
-    overflow: hidden; /* 隐藏溢出部分 */
-    text-overflow: ellipsis; /* 显示省略号 */
-    padding: 1px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+  }
+  .unregistered {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: calc(var(--global-font-size) * 0.875);
+    color: #999;
   }
 }
 .border-bottom {

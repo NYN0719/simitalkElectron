@@ -15,6 +15,10 @@ export default {
           tittle: "Select save folder",
           saveFile: "Save here",
         },
+        ipcMainPreview:{
+          saveQrCode:"Save QR code",
+          userCancelSave:"User cancelled save"
+        }
       },
       sendMessage: {
         sendFileMsg: {
@@ -281,9 +285,9 @@ export default {
           privacyPolicy: "Privacy policy",
           viewLog: "View log",
           commpany:
-            "Copyright © Beijing Suitangshi Information Technology Co., Ltd.",
-          copyRight1: "Copyright",
-          copyRight2: "2025 SimiTalk.com, All Rights Reserved",
+            "Copyright",
+          copyRight1: "2025 NEXTAURA TECHNOLOGY",
+          copyRight2: "All right reserved",
           versionInfo: "Version information",
           copyVersion: "Copy version information",
           cancel: "Cancel",
@@ -845,6 +849,7 @@ export default {
           alreadyFirst:'Already the first',
           alreadyLast:'Already the last',
           viewBigImage:'View original image',
+          saveSuccess:'Save success'
         },
         SetupWindow: {
           set: 'Settings',
@@ -995,9 +1000,19 @@ export default {
           openSettings: 'Open Settings',
           openSettingsDesc: 'Open application settings window',
           uploadingLogs: 'Uploading logs...',
+        },
+        QrCodePreview:{
+          title:"Group QR Code",
+          qrCodeLoadError:"QR code failed to load",
+          qrCodeNotLoad:"QR code not loaded yet",
+          saveSuccess:"Save successful",
+          saveFail: "Save failed",
+          joinGroup:"Scan to join group chat",
+          saveImage:"Save image",
+          group:"Group chat",
+          qrCode:"QR code"
         }
       },
-      
     },
     index: {
       tittle: "SimiTalk",
