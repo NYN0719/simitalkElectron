@@ -875,7 +875,7 @@ const handleDownload = () => {
             <div class="share-info">
                 <div class="name-avatar">
                     <div class="avatar">
-              <img :src="userHeadUrl" class="avatar" />
+              <img v-lazy="userHeadUrl" class="avatar" />
                     </div>
                     <div class="name">
               {{ userNick }}
@@ -1547,6 +1547,10 @@ font-weight: 400;
   /* 137.5% */
   width: 95%;
   margin: 0 auto;
+  word-break: break-word;          /* 或者 break-all，不含空格的字符串也可断行 */
+  overflow-wrap: anywhere;         /* 更激进的断行，现代浏览器支持更好 */
+  box-sizing: border-box;          /* 避免未来加内边距时的视觉超宽 */
+  max-width: 95%;                 /* 进一步限制 */
 }
 
 .card-text-topic {
@@ -1571,7 +1575,7 @@ font-weight: 400;
 
 .card-img-icon {
   width: 100%;
-  height: 500px;
+  /* height: 450px; */
 }
 
 .card-menu {
@@ -1847,7 +1851,7 @@ font-weight: 400;
 
 .card-swiper {
   width: 100%;
-  height: 551px;
+  /* height: auto; */
 }
 
 ::v-deep .swiper-pagination-bullet {

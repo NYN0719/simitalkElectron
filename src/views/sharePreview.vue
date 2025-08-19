@@ -170,7 +170,7 @@ function goBack() {
         <div class="share-info">
           <div class="name-avatar">
             <div class="avatar">
-              <img :src="userHeadUrl" class="avatar" />
+              <img v-lazy="userHeadUrl" class="avatar" />
             </div>
             <div class="name">
               {{ userNick  }}

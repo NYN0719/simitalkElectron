@@ -12,6 +12,24 @@ const isLoading = ref(false)
 // 仅当 contentType 为 none（通过路由参数传入 ct=none）时展示顶部提示
 const showDownTips = computed(() => route.query?.ct === 'none')
 
+// 与 shareToUser 的文案逻辑保持一致
+function getShareText() {
+  const q = route?.query || {}
+  const ct = (q.contentType || q.type || '').toString()
+  switch (ct) {
+    case 'image':
+      return '给你分享了一个图片'
+    case 'file':
+      return '给你分享了一个文件'
+    case 'video':
+      return '给你分享了一个视频'
+    case 'community':
+      return '给你分享了一个文章'
+    default:
+      return ''
+  }
+}
+
 // 定义应用 URL Scheme（需替换为实际值）
 const APP_SCHEME_ANDROID = "simi://open"
 const APP_SCHEME_IOS = "k9j36d://"
@@ -87,7 +105,7 @@ const handleDownload = () => {
                 </div>
             </div>
             <div class="down-doc">
-        {{ shareText || '我在用 Simitalk 聊天，等你上线一起聊～' }}
+              {{ getShareText() || '我在用 Simitalk 聊天，等你上线一起聊～' }}
             </div>
         </div>
         <div class="line">

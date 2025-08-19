@@ -424,6 +424,10 @@ function handleForward() {
   font-style: normal;
   font-weight: 400;
   line-height: 22px; /* 137.5% */
+  word-break: break-word;          /* 或者 break-all，不含空格的字符串也可断行 */
+  overflow-wrap: anywhere;         /* 更激进的断行，现代浏览器支持更好 */
+  box-sizing: border-box;          /* 避免未来加内边距时的视觉超宽 */
+  max-width: 100%;                 /* 进一步限制 */
 }
 
 .card-text-topic {
