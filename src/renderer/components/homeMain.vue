@@ -1695,7 +1695,10 @@ const changeNewSession = (session) => {
         width: 100%;
         padding: 12px 0;
         border-bottom: 1px solid #ebebeb;
-
+        .top-box-title {
+            font-weight: 600;
+            flex-shrink: 0;
+          }
         div {
           display: flex;
           align-items: center;
@@ -1713,11 +1716,7 @@ const changeNewSession = (session) => {
             color: #191919;
             max-width: 90%;
             // flex-shrink: 0;
-            .top-box-title {
-              font-weight: 600;
-              // font-size: calc(var(--global-font-size) * 0.875);
-              // color: #191919;
-            }
+          
             .seesionName {
               // margin-left: 10px;
               white-space: nowrap;

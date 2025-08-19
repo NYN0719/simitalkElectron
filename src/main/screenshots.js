@@ -103,14 +103,15 @@ function setupScreenshotEvents() {
   // });
 
 }
-
+let screenshotInstance = null;
 // 注册IPC处理器
 ipcMain.handle('screenshots', async (event, data) => {
   try {
-    
+    if(screenshotInstance){
+      screenshotInstance.removeAllListeners();
+    }
     // 直接在这里创建和使用Screenshots实例
-    const screenshotInstance = new Screenshots();
-    
+    screenshotInstance = new Screenshots();
     // 设置一次性事件监听器
     screenshotInstance.once("ok", (e, buffer, bounds) => {
       
@@ -120,7 +121,7 @@ ipcMain.handle('screenshots', async (event, data) => {
         const base64String = buffers.toString('base64');
         const dataUrl = `data:image/png;base64,${base64String}`;
         const data = { dataUrl, bounds }
-        
+
         notifyRenderer("screenshots-result", data);
       } catch (error) {
         console.error("Error processing screenshot via IPC:", error);
