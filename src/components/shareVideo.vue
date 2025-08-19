@@ -59,6 +59,10 @@ function onPlay() {
   isPlaying.value = true
 }
 
+function onPause() {
+  isPlaying.value = false
+}
+
 function playVideo() {
   const video = videoRef.value
   if (!video) return
@@ -73,9 +77,9 @@ function playVideo() {
         <div class="share-content">
             <div class="share-media">
                 <div class="video-wrapper">
-                    <video controls width="100%" height="100%" :src="props.src" ref="videoRef"
+                    <video :controls="isPlaying" width="100%" height="100%" :src="props.src" ref="videoRef"
                         :poster="videoPoster" preload="metadata" muted playsinline webkit-playsinline
-                        @loadedmetadata="onLoadedMetadata" @loadeddata="onLoadedData" @canplay="onCanPlay" @play="onPlay">
+                        @loadedmetadata="onLoadedMetadata" @loadeddata="onLoadedData" @canplay="onCanPlay" @play="onPlay" @pause="onPause">
                     </video>
                     <img v-if="!isPlaying && posterReady" :src="videoPoster" class="video-poster-overlay" />
                     <button v-if="!isPlaying" class="video-play-overlay" @click="playVideo"

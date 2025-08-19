@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory,createWebHashHistory } from 'vue-router'
+import { getUserShareInfo } from '@/api/home'
 
 const routes = [
   {
@@ -25,7 +26,25 @@ const routes = [
   {
     path: '/shareToUser',
     name: 'shareToUser',
-    component: () => import('../views/shareToUser.vue')
+    component: () => import('../views/shareToUser.vue'),
+    beforeEnter: async (to, from, next) => {
+      try {
+        let id = to.query?.id
+        if (!id && typeof window !== 'undefined') {
+          const match = window.location.href.match(/[?&]id=([^&#]*)/)
+          if (match) id = match[1]
+        }
+        if (!id) return next()
+        const res = await getUserShareInfo(id)
+        const contentType = res?.data?.content?.contentType
+        if (contentType === 'none') {
+          return next({ path: '/download', query: { ct: 'none' }, replace: true })
+        }
+        return next()
+      } catch (e) {
+        return next()
+      }
+    }
   }
 ]
 

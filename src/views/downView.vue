@@ -1,11 +1,16 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useI18n } from "vue-i18n";
+import { useRoute } from 'vue-router'
 import { isMobile } from '@/utils/isMobile'
 
 const { t } = useI18n();
+const route = useRoute()
 const isAppInstalled = ref(false)
 const isLoading = ref(false)
+
+// 仅当 contentType 为 none（通过路由参数传入 ct=none）时展示顶部提示
+const showDownTips = computed(() => route.query?.ct === 'none')
 
 // 定义应用 URL Scheme（需替换为实际值）
 const APP_SCHEME_ANDROID = "simi://open"
@@ -55,9 +60,9 @@ const handleDownload = () => {
     document.removeEventListener('visibilitychange', onVisibilityChange);
     isLoading.value = false;
     if (device === 'ios') {
-      window.location.href = DOWNLOAD_IOS;
+      // window.location.href = DOWNLOAD_IOS;
     } else if (device === 'android') {
-      window.location.href = DOWNLOAD_ANDROID;
+      // window.location.href = DOWNLOAD_ANDROID;
     }
   }, 2000);
 };
@@ -65,6 +70,28 @@ const handleDownload = () => {
 
 <template>
   <div class="box">
+    <div class="down-tips" v-if="showDownTips">
+            <div class="down-top">
+                <div class="app-info">
+                    <img src="@/assets/images/down-tips.png" class="down-tips-icon">
+                    SimiTalk
+                </div>
+        <div class="down-btn" @click="handleDownload">
+          <!-- <template v-if="isLoading">
+            正在加载...
+          </template> -->
+          {{t('shareToUser.download')}}
+          <!-- <template v-else>
+            下载
+          </template> -->
+                </div>
+            </div>
+            <div class="down-doc">
+        {{ shareText || '我在用 Simitalk 聊天，等你上线一起聊～' }}
+            </div>
+        </div>
+        <div class="line">
+        </div>
     <div class="header">
       <div class="header_logo">
         <img src="../assets/images/icon.png" class="icon-img" />
@@ -133,6 +160,83 @@ html, body, #app {
   flex-direction: column;
   // background:#fff;
 }
+
+.down-tips {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 0px;
+  background: #FFF;
+  // margin-top: 50px;
+}
+
+.line {
+    width: 100%;
+    height: 10px;
+    background-color: #F8F8F8;
+}
+
+.down-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 95%;
+
+  color: #3D8AF5;
+font-family: "PingFang SC";
+font-size: 16px;
+font-style: normal;
+font-weight: 600;
+  line-height: 150%;
+  /* 24px */
+}
+
+.app-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+}
+
+.down-tips-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.down-btn {
+    color: #FFF;
+    font-family: "PingFang SC";
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+  line-height: 150%;
+  /* 21px */
+
+    border-radius: 24px;
+    background: #3D8AF5;
+    padding: 5px 20px;
+}
+
+.down-doc {
+  width: 95%;
+    margin-top: 8px;
+
+    color: #000;
+font-family: "PingFang SC";
+font-size: 14px;
+font-style: normal;
+font-weight: 400;
+  line-height: 150%;
+  /* 21px */
+
+}
+
+
+
+
+
 .header {
   display: flex;
   align-items: center;

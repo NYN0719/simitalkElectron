@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, onMounted, nextTick ,computed} from 'vue'
 import { getUserShareInfo, getCommunityInfo, getCommentList, getLikeUserList } from '@/api/home'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import 'swiper/css'
@@ -170,8 +170,8 @@ async function fetchShareInfo(shareId) {
 
         // 当contentType为none时，跳转到downView页面
         if (contentType === 'none') {
-          console.log('contentType为none，跳转到downView页面')
-          router.push('/download')
+          console.log('contentType为none，直接进入downView页面')
+          router.replace({ path: '/download', query: { ct: 'none' } })
           return
         }
 
@@ -235,9 +235,9 @@ async function fetchShareInfo(shareId) {
         }
       } else {
         // 当contentType为none时，跳转到downView页面
-        console.log('contentType为none或未定义，跳转到downView页面')
-        router.push('/download')
-        // 跳转前也触发系统弹窗
+        console.log('contentType为none或未定义，直接进入downView页面')
+        router.replace({ path: '/download', query: { ct: 'none' } })
+        // 跳转前也触发系统弹窗（可按需保留/移除）
         setTimeout(() => {
           autoLaunchApp()
         }, 1000)
@@ -631,7 +631,11 @@ function playVideo() {
 
 // 返回上一页
 function goBack() {
-  window.history.back()
+  if (window.history.length > 1) {
+    window.history.back()
+  } else {
+    window.location.replace(window.location.origin)
+  }
 }
 
 const showDialog = ref(false)
@@ -1567,7 +1571,7 @@ font-weight: 400;
 
 .card-img-icon {
   width: 100%;
-  height: 551px;
+  height: 500px;
 }
 
 .card-menu {
