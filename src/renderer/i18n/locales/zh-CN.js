@@ -576,7 +576,7 @@ export default {
           notReg:'未注册',
           deleteGroup:'删除群聊',
           deletePeople:'删除',
-          groupManagement: '群组管理',
+          groupManagement: '群管理',
           inviteConfirmation: '邀请确认',
           groupSettings: '群组管理设置',
           muteManagement: '禁言管理',
@@ -758,6 +758,11 @@ export default {
           InviteConfirmation: {
           },
           GroupSettings: {
+            introduction:'管理员可以协助群主管理群聊，包括发布公告 删除群成员等功能',
+            tips:'只有群主有权分配管理员和解散群聊',
+            addUser:'添加群成员',
+            remove:'移除',
+            removeUserMsg:'撤销群成员消息',
           },
           MuteManagement: {
           },

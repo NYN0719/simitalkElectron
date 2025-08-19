@@ -2,9 +2,9 @@ const { ipcMain } = require('electron');
 import windowManager from '../utils/windowManager';
 
 const groupManagementWindowOptions = {
-  width: 900,
+  width: 800,
   height: 600,
-  minWidth: 800,
+  minWidth: 650,
   minHeight: 500,
   backgroundColor: '#f5f5f5',
   frame: true,
@@ -13,7 +13,7 @@ const groupManagementWindowOptions = {
   titleBarOverlay: {
     color: 'transparent'
   },
-  resizable: true,
+  resizable: false,
 };
 
 // 监听群管理窗口打开请求
