@@ -388,6 +388,10 @@ function handleShowDialog() {
   line-height: 22px; /* 137.5% */
   width: 95%;
   margin: 0 auto;
+  word-break: break-word;          /* 或者 break-all，不含空格的字符串也可断行 */
+  overflow-wrap: anywhere;         /* 更激进的断行，现代浏览器支持更好 */
+  box-sizing: border-box;          /* 避免未来加内边距时的视觉超宽 */
+  max-width: 100%;                 /* 进一步限制 */
 }
 
 .card-text-topic {
@@ -411,7 +415,7 @@ function handleShowDialog() {
 
 .card-img-icon {
   width: 100%;
-  height: 551px;
+  height: 428px;
 }
 
 .card-menu {

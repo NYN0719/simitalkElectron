@@ -105,6 +105,7 @@ const currentDate = computed(() => {
     font-weight: 400;
   line-height: 18.75px;
   width: 200%;
+  text-align: center;
   /* 156.25% */
 }
 </style>
