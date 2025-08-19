@@ -43,9 +43,9 @@
 
       <!-- 版权信息 -->
       <div class="copyright">
-        <div class="company">{{ getI18nPath("commpany") }}</div>
+        <!-- <div class="company">{{ getI18nPath("commpany") }}</div> -->
         <div class="copyright-text">
-          {{ getI18nPath("copyRight1") }} ©️ {{ getI18nPath("copyRight2") }}
+          {{ getI18nPath("commpany") }}©️{{ getI18nPath("copyRight1") }} {{ getI18nPath("copyRight2") }}
         </div>
       </div>
     </div>
