@@ -153,6 +153,7 @@ export default {
             voiceStatus7: 'Interrupted',
             voiceStatus8: 'Ended',
             voiceStatus9: 'Ended',
+            voiceStatus10: 'Answered on mobile',
           },
           chatItemCard: {
             //Business card message

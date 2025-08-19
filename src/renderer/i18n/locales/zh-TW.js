@@ -152,6 +152,7 @@ export default {
             voiceStatus7: '通話中斷',
             voiceStatus8: '已掛斷',
             voiceStatus9: '已掛斷',
+            voiceStatus10: '已在移動端接聽',
           },
           chatItemCard: {
             //名片消息
