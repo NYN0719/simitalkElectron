@@ -153,7 +153,7 @@ let options = {
     // Pass your temp token here.
     token: "",
     // Set the user ID.
-    uid: `${userId}`,
+    uid: Number(userId),
 };
 
 
@@ -308,6 +308,8 @@ async function toggleSpeakerMute() {
 
 async function startCall(){
     console.log("voice: options", options);
+    AgoraRTC.enableLogUpload();
+    AgoraRTC.setLogLevel(1);
     rtc.client = AgoraRTC.createClient({mode: "rtc", codec: "vp8"});
 
     rtc.client.on("user-published", async (user, mediaType) => {
@@ -322,6 +324,7 @@ async function startCall(){
             // Get the RemoteAudioTrack object in the AgoraRTCRemoteUser object.
             const remoteAudioTrack = user.audioTrack;
             // 如果有选定的扬声器设备，设置播放设备
+            console.log('voice: 当前扬声器设备ID:', currentSpeakerId.value);
             if (currentSpeakerId.value) {
                 try {
                     await remoteAudioTrack.setPlaybackDevice(currentSpeakerId.value);
