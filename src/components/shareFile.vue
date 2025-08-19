@@ -1,8 +1,19 @@
 <script setup>
+import { computed } from 'vue'
+
 const props = defineProps({
   src: { type: String, default: '' },
   name: { type: String, default: '' },
   size: { type: String, default: '' }
+})
+
+// 获取当前日期
+const currentDate = computed(() => {
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
 })
 </script>
 
@@ -19,7 +30,7 @@ const props = defineProps({
                 <img src="@/assets/images/file-icon.png" class="file-icon" />
             </div>
             <div class="file-time">
-                <span>2021-05-05</span>
+                <span>{{ currentDate }}</span>
             </div>
         </div>
     </div>
@@ -52,8 +63,12 @@ const props = defineProps({
     font-size: 17px;
     font-style: normal;
     font-weight: 400;
-  line-height: 18.75px;
-  /* 110.294% */
+    line-height: 18.75px;
+    /* 110.294% */
+    word-wrap: break-word;
+    word-break: break-all;
+    overflow-wrap: break-word;
+    max-width: 100%;
 }
 
 .file-size {

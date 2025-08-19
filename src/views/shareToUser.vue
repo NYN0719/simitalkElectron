@@ -13,6 +13,15 @@ import { useRouter } from 'vue-router'
 const { t } = useI18n()
 const router = useRouter()
 
+// 获取当前日期
+const currentDate = computed(() => {
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+})
+
 
 // 存储解析出的id值
 const urlId = ref('')
@@ -57,10 +66,7 @@ onMounted(() => {
   console.log('当前设备类型:', device)
   
   parseUrlId()
-  // 页面载入后立即检测设备并直接尝试唤起App
-  setTimeout(() => {
-    autoLaunchApp()
-  }, 500) // 延迟500ms，确保页面完全加载
+  // 移除自动触发系统弹窗，改为在数据加载完成后触发
 })
 // 解析URL参数获取id值
 function parseUrlId() {
@@ -112,9 +118,17 @@ function parseUrlId() {
       console.log('location.href:', window.location.href)
       console.log('location.hash:', window.location.hash)
       console.log('location.search:', window.location.search)
+      // 即使没有找到ID，也触发系统弹窗
+      setTimeout(() => {
+        autoLaunchApp()
+      }, 1000)
     }
   } catch (error) {
     console.error('解析URL时出错:', error)
+    // 即使解析出错，也触发系统弹窗
+    setTimeout(() => {
+      autoLaunchApp()
+    }, 1000)
   }
 }
 
@@ -170,21 +184,37 @@ async function fetchShareInfo(shareId) {
           const communityId = extractCommunityId(contentUrl)
           if (communityId) {
             updateMetaTag(communityId)
+            // 数据加载完成后，触发系统弹窗
+            setTimeout(() => {
+              autoLaunchApp()
+            }, 1000) // 延迟1秒，确保meta标签更新完成
           }
         } else if (contentType === 'community' && !contentUrl) {
           console.log('contentType为community但contentUrl为空或未定义')
+          // 即使没有contentUrl，也触发系统弹窗
+          setTimeout(() => {
+            autoLaunchApp()
+          }, 1000)
         }
 
         // 当contentType为image时，存储contentUrl
         if (contentType === 'image' && contentUrl) {
           imageUrl.value = contentUrl
           console.log('存储图片URL:', imageUrl.value)
+          // 数据加载完成后，触发系统弹窗
+          setTimeout(() => {
+            autoLaunchApp()
+          }, 1000)
         }
 
         // 当contentType为video时，存储contentUrl
         if (contentType === 'video' && contentUrl) {
           videoUrl.value = contentUrl
           console.log('存储视频URL:', videoUrl.value)
+          // 数据加载完成后，触发系统弹窗
+          setTimeout(() => {
+            autoLaunchApp()
+          }, 1000)
         }
 
         // 当contentType为file时，提取fileName和fileSize
@@ -197,12 +227,20 @@ async function fetchShareInfo(shareId) {
             fileSize.value = convertBitToMB(originalFileSize)
             console.log('原始文件大小(bits):', originalFileSize)
             console.log('转换后的文件大小:', fileSize.value)
+            // 数据加载完成后，触发系统弹窗
+            setTimeout(() => {
+              autoLaunchApp()
+            }, 1000)
           }
         }
       } else {
         // 当contentType为none时，跳转到downView页面
         console.log('contentType为none或未定义，跳转到downView页面')
         router.push('/download')
+        // 跳转前也触发系统弹窗
+        setTimeout(() => {
+          autoLaunchApp()
+        }, 1000)
       }
 
       if (contentUrl) {
@@ -212,9 +250,17 @@ async function fetchShareInfo(shareId) {
       console.log('未获取到分享信息数据')
       console.log('response.data:', response.data)
       console.log('response.data.content:', response.data?.content)
+      // 即使没有获取到分享信息，也触发系统弹窗
+      setTimeout(() => {
+        autoLaunchApp()
+      }, 1000)
     }
   } catch (error) {
     console.error('获取分享信息失败:', error)
+    // 即使出错，也触发系统弹窗
+    setTimeout(() => {
+      autoLaunchApp()
+    }, 1000)
   } finally {
     loading.value = false
   }
@@ -774,8 +820,8 @@ const handleDownload = () => {
 
 </script>
 
-  <template>
-      <div class="box">
+<template>
+    <div class="box">
         <div class="header">
             <div class="title">
               {{t('shareToUser.title')}}
@@ -847,7 +893,7 @@ const handleDownload = () => {
                         <img src="@/assets/images/file-icon.png" class="file-icon" />
                     </div>
                     <div class="file-time">
-                        <span>2021-05-05</span>
+                        <span>{{ currentDate }}</span>
                     </div>
           </div>
         </div>
@@ -896,7 +942,7 @@ const handleDownload = () => {
               <div class="card-menu-icon">
                 <img src="@/assets/images/card-menu.png" class="card-menu-img" />
             </div>
-            </div>
+                </div>
           </div>
           <div class="card-text">
             <div class="card-text-content">{{ communityDetail.content }}</div>
@@ -1232,8 +1278,12 @@ font-weight: 400;
     font-size: 17px;
     font-style: normal;
     font-weight: 400;
-  line-height: 18.75px;
-  /* 110.294% */
+    line-height: 18.75px;
+    /* 110.294% */
+    word-wrap: break-word;
+    word-break: break-all;
+    overflow-wrap: break-word;
+    max-width: 100%;
 }
 
 .file-size {
