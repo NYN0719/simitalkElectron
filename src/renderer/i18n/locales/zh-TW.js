@@ -139,6 +139,15 @@ export default {
           chatItemCall: {
             //語音通話
             cllMsgType: "[語音通話]",
+            voiceStatus1: '發起通話',
+            voiceStatus2: '通話中',
+            voiceStatus3: '已拒絕',
+            voiceStatus4: '忙線中',
+            voiceStatus5: '已取消',
+            voiceStatus6: '超時未接聽',
+            voiceStatus7: '通話中斷',
+            voiceStatus8: '已掛斷',
+            voiceStatus9: '已掛斷',
           },
           chatItemCard: {
             //名片消息

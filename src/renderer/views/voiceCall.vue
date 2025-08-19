@@ -311,6 +311,7 @@ async function startCall(){
     rtc.client = AgoraRTC.createClient({mode: "rtc", codec: "vp8"});
 
     rtc.client.on("user-published", async (user, mediaType) => {
+        console.log("voice: user-published", user, mediaType);
         await rtc.client.subscribe(user, mediaType);
         console.log("voice: subscribe success");
         startCountTime();

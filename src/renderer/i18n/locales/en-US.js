@@ -140,6 +140,15 @@ export default {
           chatItemCall: {
             //Voice call
             cllMsgType: "[Voice call]",
+            voiceStatus1: 'Initiated call',
+            voiceStatus2: 'In call',
+            voiceStatus3: 'Rejected',
+            voiceStatus4: 'Busy',
+            voiceStatus5: 'Cancelled',
+            voiceStatus6: 'Missed',
+            voiceStatus7: 'Interrupted',
+            voiceStatus8: 'Ended',
+            voiceStatus9: 'Ended',
           },
           chatItemCard: {
             //Business card message
