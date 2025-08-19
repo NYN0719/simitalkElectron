@@ -1377,7 +1377,7 @@ font-weight: 400;
 
 .video-el {
   width: 90%;
-  height: 380px;
+  height: 350px;
   border-radius: 14px;
   object-fit: cover;
   margin: 34px auto 0;
