@@ -67,6 +67,7 @@ class WindowManager {
         devTools: is.dev ? true : false,
         nodeIntegration: true,
         nodeIntegrationInWorker: true,
+        autoplayPolicy: 'no-user-gesture-required'
       },
       show: false,
       backgroundColor: "#ffffff",

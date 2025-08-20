@@ -172,6 +172,10 @@ let rtc = {
 };
 
 const audio = new Audio();
+audio.src = "../assets/voice.mp3";
+audio.loop = true;
+window.audio = audio;
+audio.play();
 
 async function getToken() {
     const res = await useAsyncData("voiceToken", {
@@ -189,12 +193,6 @@ async function getToken() {
 onMounted(async () => {
     await getDeviceList();
     if(isSelf.value) getToken();
-
-    ipcRenderer.on("play-sound", (data) => {
-        audio.src = data.soundPath;
-        audio.loop = true;
-        audio.play();
-    });
 });
 
 onUnmounted(() => {

@@ -7,6 +7,7 @@ import ChatManager from '../SQLite/chatManager.ts';
 import FriendManager from '../SQLite/friendManager.ts';
 import { updateDataChat, pushDataChat } from "./ipcMainChat";
 import moment from 'moment';
+import path from 'path';
 
 /**
  * callState
@@ -23,7 +24,7 @@ import moment from 'moment';
  */
 
 app.allowRendererProcessReuse = false;
-let voiceCall = null,waitTime = 0;
+let voiceCall = null;
 
 // 监听预览请求
 ipcMain.on('voice-call-start', async (event, data) => {
@@ -43,12 +44,19 @@ ipcMain.on('voice-call-start', async (event, data) => {
         time:0,
     });
     voiceCall.addLocalData({"callState":1,"callTime":0,"channelName":channel});
-    voiceCall.openVoiceWindow()
+    voiceCall.openVoiceWindow();
+    
+    // 启动30秒超时计时器
+    voiceCall.startTimeoutTimer();
 });
 
 ipcMain.on('voice-call-stop', async (event, data) => {
     console.log(data);
     if (!voiceCall) return;
+    
+    // 清除超时计时器
+    voiceCall.clearTimeoutTimer();
+    
     if (!data.isAccept) {
         voiceCall.updateLocalData({callState: voiceCall.isSelf ? 5 : 3,callTime:0});;
         voiceCall.sendMessage({
@@ -71,6 +79,11 @@ ipcMain.on('voice-call-stop', async (event, data) => {
 })
 
 ipcMain.on('voice-call-accept', async (event, data) => {
+    if (!voiceCall) return;
+    
+    // 清除超时计时器
+    voiceCall.clearTimeoutTimer();
+    
     voiceCall.sendMessage({
         state: 2,
         time: 0,
@@ -118,11 +131,15 @@ export function handleVoiceCallMessage(message) {
             voiceCall.messageId = message.messageBody.messageId;
             // voiceCall.sendMessage();
             voiceCall.addLocalData(callData);
-            voiceCall.openVoiceWindow()
+            voiceCall.openVoiceWindow();
+            
             break;
         case 2:
-            // 对方接听,不采取操作
-            voiceCall.updateLocalData(callData);
+            // 对方接听,不采取操作，清除超时计时器
+            if (voiceCall) {
+                voiceCall.clearTimeoutTimer();
+                voiceCall.updateLocalData(callData);
+            }
             break;
         case 3:
         case 4:
@@ -131,10 +148,12 @@ export function handleVoiceCallMessage(message) {
         case 7:
         case 8:
         case 10:
-            voiceCall.updateLocalData(callData);
-            voiceCall.window.close();
-            voiceCall = null;   
-            waitTime = 0;
+            if (voiceCall) {
+                voiceCall.clearTimeoutTimer();
+                voiceCall.updateLocalData(callData);
+                voiceCall.window.close();
+            }
+            voiceCall = null;
             break;
         case 9:
             // 什么时候会触发
@@ -152,6 +171,8 @@ class VoiceCall {
     previewWindowOptions = {}
     messageId = "";
     window = null;
+    timeoutTimer = null; // 超时计时器
+    
     constructor() {
         this.previewWindowOptions = {
             width: 1000 || 360,
@@ -181,9 +202,47 @@ class VoiceCall {
             }
         );
         this.window.on('close',()=>{
+            this.clearTimeoutTimer();
             voiceCall = null;
-            waitTime = 0;
         })
+    }
+
+    // 启动30秒超时计时器
+    startTimeoutTimer() {
+        this.clearTimeoutTimer(); // 清除之前的计时器
+        
+        this.timeoutTimer = setTimeout(() => {
+            console.log('通话超时，自动挂断');
+            
+            // 更新本地数据状态为超时未接听
+            this.updateLocalData({
+                callState: 6, // 超时对方未接听
+                callTime: 0
+            });
+            
+            // 发送超时消息
+            this.sendMessage({
+                state: 6,
+                time: 0,
+                isNew: false
+            });
+            
+            // 关闭窗口
+            if (this.window && !this.window.isDestroyed()) {
+                this.window.close();
+            }
+            
+            // 清理资源
+            voiceCall = null;
+        }, 30000); // 30秒超时
+    }
+
+    // 清除超时计时器
+    clearTimeoutTimer() {
+        if (this.timeoutTimer) {
+            clearTimeout(this.timeoutTimer);
+            this.timeoutTimer = null;
+        }
     }
 
     sendMessage({state,time,isNew=true}) {
@@ -235,14 +294,6 @@ class VoiceCall {
             ...newData
         })
     }
-
-    async playSound(){
-        const resource = path.join(app.getPath("userData"), "resources/sounds/ringTone.mp3");
-        this.window.webContents.send('play-sound', {
-            soundPath: resource
-        })
-    }
-
 }
 
 
@@ -252,10 +303,4 @@ function messageIdGenerator() {
             v = c == 'x' ? r : (r & 0x3) | 0x8
         return v.toString(16)
     })
-}
-
-function formatTime(time) {
-    const minutes = Math.floor(time / 60);
-    const seconds = time % 60;
-    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 }
