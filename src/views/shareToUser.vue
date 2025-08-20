@@ -1384,6 +1384,7 @@ font-weight: 400;
     flex-direction: column;
     justify-content: flex-start;
     align-items: flex-start;
+    flex-wrap: nowrap;
 }
 
 .file-name {
@@ -1434,10 +1435,8 @@ font-weight: 400;
     font-style: normal;
     font-weight: 400;
   line-height: 18.75px;
-  width: 200%;
-  text-align: center;
-  /* 156.25% */
-}
+  white-space: nowrap;
+  }
 
 .two-btn {
     display: flex;
