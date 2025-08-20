@@ -153,7 +153,7 @@ export default {
             voiceStatus7: 'Call duration: {time}',
             voiceStatus8: 'Call duration: {time}',
             voiceStatus9: 'Call duration: {time}',
-            voiceStatus10: 'Answered on mobile',
+            voiceStatus10: 'Answered on another device',
           },
           chatItemCard: {
             //Business card message
@@ -537,6 +537,7 @@ export default {
           notActive: "NoRegistered",
           noRegistered: "The user is not registered",
           contacts: "contacts",
+          startVoiceCall: "Voice Call",
         },
         groupFileList: {
           //Group files
@@ -753,6 +754,7 @@ export default {
           cancel: "Cancel",
           send: "Send",
           save: "Save",
+          startVoiceCall: "Voice Call",
         },
         virtuaScroller: {},
         WarnComponent: {

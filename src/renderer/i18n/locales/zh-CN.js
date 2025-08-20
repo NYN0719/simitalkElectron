@@ -152,7 +152,7 @@ export default {
             voiceStatus7: `通话时长: {time}`,
             voiceStatus8: `通话时长: {time}`,
             voiceStatus9: `通话时长: {time}`,
-            voiceStatus10: '已在移动端接听',
+            voiceStatus10: '已在其它设备接听',
           },
           chatItemCard: {
             //名片消息
@@ -533,6 +533,7 @@ export default {
           notActive: "未注册",
           noRegistered: "该用户未注册",
           contacts: "联系人",
+          startVoiceCall: "语音通话",
         },
         groupFileList: {
           //群文件
@@ -738,7 +739,8 @@ export default {
           setFriendRemark: "设置好友备注",
           cancel: "取消",
           send: "发送",
-          save:'保存'
+          save:'保存',
+          startVoiceCall: "语音通话",
         },
         virtuaScroller: {},
         WarnComponent: {

@@ -280,6 +280,10 @@ watch(
 watch(groupCollapse, (val) => {
   localStorage.setItem(GROUP_COLLAPSE_KEY, JSON.stringify(val));
 }, { deep: true });
+
+function startVoiceCall(){
+  ipcRenderer.send('voice-call-start', { thirdID: nowSession.value.thirdID  });
+}
 </script>
 <template>
   <div class="friendList">
@@ -436,6 +440,14 @@ watch(groupCollapse, (val) => {
               class="icon-operating"
             />
             <p>{{ getI18nPath('sendMsg') }}</p>
+          </li>
+          <li @click="startVoiceCall">
+            <img
+              src="../assets/images/svg/call.svg"
+              alt=""
+              class="icon-operating"
+            />
+            <p>{{ getI18nPath('startVoiceCall') }}</p>
           </li>
           <!-- <li @click="voiceCall">
             <img

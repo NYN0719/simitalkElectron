@@ -207,6 +207,10 @@ const handleInputBlur = (event) => {
   }
   inputMarkName.value = false;
 };
+
+function startVoiceCall(){
+  ipcRenderer.send('voice-call-start', { thirdID: chatStore.nowSession.thirdID  });
+}
 </script>
 <template>
   <div class="userinfo-card" v-if="userInfoCardObj.show">
@@ -353,6 +357,14 @@ const handleInputBlur = (event) => {
               class="icon-operating"
             />
             <p>{{getI18nPath('sendMsg')}}</p>
+          </li>
+          <li @click="startVoiceCall()">
+            <img
+              src="../assets/images/svg/call.svg"
+              alt=""
+              class="icon-operating"
+            />
+            <p>{{getI18nPath('startVoiceCall')}}</p>
           </li>
           <!-- <li>
           <img src="../assets/images/dianhua.png" alt="" class="icon-operating">
