@@ -4,7 +4,7 @@
     <div class="version-card">
       <div class="version-info">
         <div class="version-title">{{ getI18nPath("versionTittle") }}</div>
-        <div class="version-number">{{ version }}{{ CHILD_VERSION }}</div>
+        <div class="version-number">{{ versionName }}</div>
       </div>
       <div class="check-update-btn" @click="checkUpdates">
         {{ getI18nPath("checkUpdate") }}
@@ -90,7 +90,7 @@
         <div class="userSystemClass-title">
           {{ getI18nPath("appVersion") }}:
         </div>
-        <div class="userSystemClass-msg">V{{ version }}{{ CHILD_VERSION }}</div>
+        <div class="userSystemClass-msg">V{{ versionName }}</div>
       </div>
       <div class="userSystemClass">
         <div class="userSystemClass-title">
@@ -165,7 +165,7 @@
 import { ref, onMounted } from "vue";
 import { getState } from "@/store";
 import { useAsyncData } from "@/api";
-import { CHILD_VERSION } from "@/constants/config";
+import { VERSION_BETA } from "@/constants/config";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath("message.renderer.components.aboutUsModel");
 import { useI18n } from "vue-i18n";
@@ -200,7 +200,7 @@ ${getI18nPath("chip")}: ${systemInfo.value.chip}
 ${getI18nPath("cpu")}: ${systemInfo.value.architecture}
 ${getI18nPath("systeamVersion")}: ${systemInfo.value.release}
 ${getI18nPath("systeamLanguage")}: ${systemInfo.value.language}
-${getI18nPath("appVersion")}: v${version}${CHILD_VERSION}
+${getI18nPath("appVersion")}: v${versionName.value}
 ${getI18nPath("networkInfo")}: ${systemInfo.value.network && systemInfo.value.network.length > 0 ? systemInfo.value.network[0].type : "无网络信息"}
 ${getI18nPath("resolution")}: ${systemInfo.value.displays.map((item) => `(${item.size.width}x${item.size.height}/${item.label || "内置显示屏"})`).join(", ")}
       `;
@@ -217,13 +217,15 @@ ${getI18nPath("resolution")}: ${systemInfo.value.displays.map((item) => `(${item
       console.error("复制失败:", err);
     });
 };
+const versionName = ref('')
 // 获取版本信息
 const getVersion = async () => {
   try {
     const appVersion = await getState("appVersion");
-    if (appVersion) {
+    if(appVersion) {
       version.value = appVersion;
     }
+    versionName.value= VERSION_BETA?VERSION_BETA:appVersion
   } catch (error) {
     console.log("获取版本信息失败:", error);
   }
