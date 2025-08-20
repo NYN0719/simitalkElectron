@@ -95,7 +95,7 @@ const handleDownload = () => {
                 </div>
             </div>
             <div class="down-doc">
-              {{ shareText || '我在用 Simitalk 聊天，等你上线一起聊～' }}
+        {{ shareText || '我在用 Simitalk 聊天，等你上线一起聊～' }}
             </div>
         </div>
         <div class="line">

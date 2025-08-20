@@ -156,7 +156,7 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
                 relativeTime: item.relativeTime,
                 contentPreview: item.contentPreview,
                 topics: item.topics,
-                imagesPreview: Array.isArray(item.imagesPreview) ? item.imagesPreview : [item.imagesPreview].filter(Boolean),
+                thumbnailImages: Array.isArray(item.thumbnailImages) ? item.thumbnailImages : [item.thumbnailImages].filter(Boolean),
                 likeCount: item.likeCount,
                 commentCount: item.commentCount,
                 forwardCount: item.forwardCount,
@@ -248,7 +248,7 @@ const changeImage = (postIndex, direction) => {
         currentImageIndex.value[postIndex] = 0
     }
     const post = userInfo.value[postIndex]
-    const totalImages = post.imagesPreview.length
+    const totalImages = post.thumbnailImages.length
     
     if (direction === 'next') {
         currentImageIndex.value[postIndex] = (currentImageIndex.value[postIndex] + 1) % totalImages
@@ -515,15 +515,15 @@ function handleShowDialog() {
                         <!-- <br> -->
                         <div class="card-text-topic" v-for="(topic, idx) in item.topics" :key="idx">#{{ topic }}</div>
                     </div>
-                    <div class="card-img" v-if="item.imagesPreview && item.imagesPreview.length">
+                    <div class="card-img" v-if="item.thumbnailImages && item.thumbnailImages.length">
                         <Swiper
                         :slides-per-view="1"
-                        :loop="item.imagesPreview.length > 1"
+                        :loop="item.thumbnailImages.length > 1"
                         :modules="[Pagination]"
                         :pagination="{ clickable: true }"
                         class="card-swiper"
                         >
-                        <SwiperSlide v-for="(img, imgIndex) in item.imagesPreview" :key="imgIndex">
+                        <SwiperSlide v-for="(img, imgIndex) in item.thumbnailImages" :key="imgIndex">
                             <img :src="img" class="card-img-icon" />
                         </SwiperSlide>
                         </Swiper>
@@ -1503,7 +1503,7 @@ function handleShowDialog() {
 }
 .card-swiper {
   width: 100%;
-  height: 551px;
+  /* height: 551px; */
 }
 /* Swiper 分页小圆点样式 */
 ::v-deep .swiper-pagination-bullet {

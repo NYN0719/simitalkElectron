@@ -54,7 +54,7 @@ onMounted(() => {
       const qsSizeBits = Number.isFinite(qsSizeNum) ? qsSizeNum : null // 若传的是字节请改为 qsSizeNum * 8
 
       fileName.value = name || decodeURIComponent(qsName)
-      fileSizeText.value = convertBitToHuman(sizeBits ?? qsSizeBits)
+      fileSizeText.value = convertBytesToHuman(sizeBits ?? qsSizeBits)
     }
 
     console.log('解析到的分享参数:', {
@@ -124,15 +124,13 @@ function parseFileInfoFromUrl(rawUrl) {
 }
 
 // bit -> 人类可读（KB/MB）
-function convertBitToHuman(bitSize) {
-  if (!bitSize || isNaN(bitSize)) return ''
-  const mb = bitSize / (1024 * 1024 * 8)
+function convertBytesToHuman(byteSize) {
+  if (!byteSize || isNaN(byteSize)) return ''
+  const mb = byteSize / (1024 * 1024)
   if (mb >= 1) return `${mb.toFixed(2)} MB`
-  const kb = bitSize / (1024 * 8)
+  const kb = byteSize / 1024
   if (kb >= 1) return `${kb.toFixed(2)} KB`
-  // 小于1KB时显示字节（bits -> bytes）
-  const bytes = Math.floor(bitSize / 8)
-  return `${bytes} B`
+  return `${byteSize} B`
 }
 
 function goBack() {

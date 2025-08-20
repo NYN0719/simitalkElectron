@@ -224,7 +224,7 @@ async function fetchShareInfo(shareId) {
             fileName.value = fileData.fileName || '未知文件'
             // 将bit转换为MB
             const originalFileSize = fileData.fileSize
-            fileSize.value = convertBitToMB(originalFileSize)
+            fileSize.value = convertBytesToHuman(originalFileSize)
             console.log('原始文件大小(bits):', originalFileSize)
             console.log('转换后的文件大小:', fileSize.value)
             // 数据加载完成后，触发系统弹窗
@@ -446,21 +446,16 @@ function formatTime(ts) {
   return `${y}-${m}-${d} ${h}:${min}`;
 }
 
-// 文件大小转换函数：bit转MB
-function convertBitToMB(bitSize) {
-  if (!bitSize || isNaN(bitSize)) return '未知大小';
+// 文件大小转换函数：bytes转MB/KB
+function convertBytesToHuman(byteSize) {
+  if (!byteSize || isNaN(byteSize)) return '未知大小';
 
-  // 1 MB = 8,388,608 bits (1024 * 1024 * 8)
-  const mbSize = bitSize / (1024 * 1024 * 8);
-
-  if (mbSize < 1) {
-    // 如果小于1MB，显示为KB
-    const kbSize = bitSize / (1024 * 8);
-    return `${kbSize.toFixed(2)} KB`;
-  } else {
-    // 大于等于1MB，显示为MB
-    return `${mbSize.toFixed(2)} MB`;
+  const mb = byteSize / (1024 * 1024);
+  if (mb >= 1) {
+    return `${mb.toFixed(2)} MB`;
   }
+  const kb = byteSize / 1024;
+  return `${kb.toFixed(2)} KB`;
 }
 
 // 文件下载函数

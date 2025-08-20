@@ -46,9 +46,9 @@ const fetchData = async () => {
         relativeTime: item.relativeTime,
         content: item.content,
         topics: item.topics,
-        images: Array.isArray(item.images)
-          ? item.images
-          : [item.images].filter(Boolean),
+        images: Array.isArray(item.thumbnailImages)
+          ? item.thumbnailImages
+          : [item.thumbnailImages].filter(Boolean),
         likeCount: item.likeCount,
         commentCount: item.commentCount,
         forwardCount: item.forwardCount,
@@ -453,8 +453,8 @@ function handleForward() {
   width: 100%;
   height: auto;
   max-height: 551px;
-  object-fit: contain;
-  border-radius: 8px;
+  object-fit: cover;
+  /* border-radius: 8px; */
 }
 
 .card-menu {
@@ -706,7 +706,7 @@ function handleForward() {
 }
 .card-swiper {
   width: 100%;
-  height: 551px;
+  /* height: 551px; */
 }
 ::v-deep .swiper-pagination-bullet {
   background: #3d8af5;

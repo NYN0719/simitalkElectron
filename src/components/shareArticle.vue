@@ -674,7 +674,7 @@ function handleShowDialog() {
 }
 .card-swiper {
   width: 100%;
-  height: 551px;
+  /* height: 551px; */
 }
 
 ::v-deep .swiper-pagination-bullet {
