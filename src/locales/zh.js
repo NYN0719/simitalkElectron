@@ -50,7 +50,8 @@ export default {
     shareToUser:{
       title:"好友邀请",
       download:'下载',
-      goToApp:'前往查看'
+      goToApp:'前往查看',
+      downTips:'文件已开始下载，请在浏览器中查看'
     }
 
     

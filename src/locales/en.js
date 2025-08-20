@@ -47,7 +47,8 @@ export default {
     shareToUser:{
       title:"Invite Friends",
       download:'Download',
-      goToApp:'Go to View'
+      goToApp:'Go to View',
+      downTips:'File has started downloading, please check in the browser'
     }
 
 }

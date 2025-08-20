@@ -531,7 +531,7 @@ function downloadFile() {
   try {
     console.log('准备下载文件，文件名:', fileName.value)
     console.log('下载地址:', shareInfo.value.contentUrl)
-    handleShowToast('文件已开始下载，请在浏览器中查看')
+    handleShowToast(t('shareToUser.downTips'))
 
     // 使用fetch下载文件，解决跨域文件名问题
     fetch(shareInfo.value.contentUrl)
