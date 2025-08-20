@@ -415,10 +415,10 @@ function handleShowDialog() {
 
 .card-img-icon {
   width: 100%;
-  height: auto;
-  max-height: 330px;
-  object-fit: contain;
-  border-radius: 8px;
+  /* height: auto; */
+  max-height: 551px;
+  object-fit: cover;
+  /* border-radius: 8px; */
 }
 
 .card-menu {

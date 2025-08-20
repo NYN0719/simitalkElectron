@@ -1242,10 +1242,10 @@ function handleShowDialog() {
 }
 .card-img-icon{
     width: 100%;
-    height: auto;
+    /* height: auto; */
     max-height: 551px;
-    object-fit: contain;
-    border-radius: 8px;
+    object-fit: cover;
+    /* border-radius: 8px; */
 }
 .card-menu{
     display: flex;
@@ -1276,7 +1276,7 @@ function handleShowDialog() {
     cursor: grabbing;
 }
 
-.card-img-icon {
+/* .card-img-icon {
     width: 100%;
     height: auto;
     max-height: 551px;
@@ -1285,7 +1285,7 @@ function handleShowDialog() {
     user-select: none;
     -webkit-user-drag: none;
     border-radius: 8px;
-}
+} */
 
 .image-indicators {
     position: absolute;
