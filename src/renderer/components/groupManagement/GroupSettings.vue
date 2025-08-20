@@ -5,26 +5,44 @@
       <p class="title">{{ getI18nPath('tips') }}</p>
     </div>
     <div class="user-container">
-     <div class="add-user-container">
+     <div class="add-user-container" @click="addUser">
         <el-icon style="font-size: 20px;margin-right: 15px"><CirclePlusFilled /></el-icon>   
         <span>{{ getI18nPath('addUser') }}</span>
      </div>
     </div>
+    <GroupUserManageDialog :userList="groupUserList" :visible.sync="visible" />
   </div>
 </template>
 
 <script setup>
 import useI18nPath from "@/hook/useI18n";
-
+import { onMounted,ref } from "vue";
+const { ipcRenderer } = window.electron;
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
-
+import GroupUserManageDialog from './components/GroupUserManageDialog.vue'
 // 接收父组件传递的群组ID
-defineProps({
+const props = defineProps({
   groupId: {
     type: String,
     required: true
   }
 });
+const groupUserList = ref([])
+const duptyGroupList = ref([])
+const getDuptyGroupList = async () => {
+  const res = await ipcRenderer.invoke("getGroupAllUsersByGroupId", props.groupId);
+  groupUserList.value = res
+  duptyGroupList.value = res.filter(e=>e.isDeputyGroupMaster)
+  console.log(res)
+}
+
+const visible = ref(false)
+const addUser = () => {
+  visible.value = true
+}
+onMounted(() => {
+  getDuptyGroupList()
+})
 </script>
 
 <style scoped lang="less">

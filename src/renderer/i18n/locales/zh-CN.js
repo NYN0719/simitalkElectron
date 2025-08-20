@@ -1,3 +1,4 @@
+
 export default {
   message: {
     main: {
@@ -755,6 +756,14 @@ export default {
           translate: "翻译",
         },
         groupManagement: {
+          components:{
+            GroupUserManageDialog:{
+                choseFriend: "选择的群成员",
+                cancel: "取消",
+                confirm: "确定",
+                search: "搜索群成员",
+            }
+          },
           InviteConfirmation: {
           },
           GroupSettings: {
@@ -763,6 +772,7 @@ export default {
             addUser:'添加群成员',
             remove:'移除',
             removeUserMsg:'撤销群成员消息',
+            
           },
           MuteManagement: {
           },
