@@ -214,7 +214,7 @@ class TableMigrationManager {
           this.db.run("BEGIN IMMEDIATE TRANSACTION");
 
           const stmt = this.db.prepare(
-            `INSERT INTO msgTable (
+            `INSERT OR IGNORE INTO msgTable (
                         sessionID, chatType, clientMsgID, serverMsgID, senderID, msgBelong, 
                         msgType, msgState, msgTime, msgRiskInfo, msgContent, 
                         messageTranslateContent, messageTranslateStatus, callIdList, isUnread
