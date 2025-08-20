@@ -37,8 +37,18 @@ const routes = [
         if (!id) return next()
         const res = await getUserShareInfo(id)
         const contentType = res?.data?.content?.contentType
+        const contentData = res?.data?.content
         if (contentType === 'none') {
-          return next({ path: '/download', query: { ct: 'none' }, replace: true })
+          return next({ 
+            path: '/download', 
+            query: { 
+              ct: 'none',
+              shareText: contentData?.sareText || '',
+              userNick: contentData?.userNick || '',
+              userHeadUrl: contentData?.userHeadUrl || ''
+            }, 
+            replace: true 
+          })
         }
         return next()
       } catch (e) {

@@ -13,6 +13,29 @@ import { useRouter } from 'vue-router'
 const { t } = useI18n()
 const router = useRouter()
 
+// minimal timing logger (fix pageStartMs undefined)
+const pageStartMs = ref(0)
+function logStep(message) {
+  try {
+    const base = pageStartMs.value || performance.now()
+    const delta = (performance.now() - base).toFixed(1)
+    console.log(`[shareToUser][+${delta}ms] ${message}`)
+  } catch {
+    // no-op
+  }
+}
+
+// OSS 加速域名替换
+const OSS_WEB_URL = 'https://oss-ga.simitalk.top'
+function replaceOssHost(url) {
+  try {
+    const u = new URL(url)
+    return `${OSS_WEB_URL}${u.pathname}${u.search}${u.hash}`
+  } catch (e) {
+    return url
+  }
+}
+
 // 获取当前日期
 const currentDate = computed(() => {
   const now = new Date()
@@ -21,6 +44,10 @@ const currentDate = computed(() => {
   const day = String(now.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
 })
+
+// const originalWebSite = url.split('/n')[0]
+//     const newUrl = url.replace(originalWebSite,OSS_WEB_URL)
+//     OSS_WEB_URL = 'https://oss-ga.simitalk.top'
 
 
 // 存储解析出的id值
@@ -49,6 +76,16 @@ const isLoading = ref(false) // 下载/唤起加载状态
 
 // 页面加载时解析URL
 onMounted(() => {
+  pageStartMs.value = performance.now()
+  logStep('mounted')
+  // 预连接 OSS 加速域，降低握手延迟
+  try {
+    const link = document.createElement('link')
+    link.rel = 'preconnect'
+    link.href = OSS_WEB_URL
+    link.crossOrigin = 'anonymous'
+    document.head.appendChild(link)
+  } catch {}
   // 添加调试信息
   console.log('页面加载完成，开始检查Safari智能横幅')
   
@@ -199,8 +236,16 @@ async function fetchShareInfo(shareId) {
 
         // 当contentType为image时，存储contentUrl
         if (contentType === 'image' && contentUrl) {
-          imageUrl.value = contentUrl
-          console.log('存储图片URL:', imageUrl.value)
+          const replaced = replaceOssHost(contentUrl)
+          const replacedFlag = replaced !== contentUrl
+          console.log(`[oss] image replace=${replacedFlag} url=${replaced}`)
+          // imageFetchStartMs.value = performance.now() // This line was removed from the new_code, so it's removed here.
+          // 强制使用新地址重新发起请求：先清空再赋值
+          imageUrl.value = ''
+          await nextTick()
+          imageUrl.value = replaced
+          // 轻量预取，确保请求已发起
+          prefetchImage(replaced)
           // 数据加载完成后，触发系统弹窗
           setTimeout(() => {
             autoLaunchApp()
@@ -209,8 +254,16 @@ async function fetchShareInfo(shareId) {
 
         // 当contentType为video时，存储contentUrl
         if (contentType === 'video' && contentUrl) {
-          videoUrl.value = contentUrl
-          console.log('存储视频URL:', videoUrl.value)
+          const replaced = replaceOssHost(contentUrl)
+          const replacedFlag = replaced !== contentUrl
+          console.log(`[oss] video replace=${replacedFlag} url=${replaced}`)
+          // videoFetchStartMs.value = performance.now() // This line was removed from the new_code, so it's removed here.
+          // 强制使用新地址重新发起请求：先清空再赋值
+          videoUrl.value = ''
+          await nextTick()
+          videoUrl.value = replaced
+          // 轻量预取
+          prefetchVideoMetadata(replaced)
           // 数据加载完成后，触发系统弹窗
           setTimeout(() => {
             autoLaunchApp()
@@ -222,10 +275,14 @@ async function fetchShareInfo(shareId) {
           const fileData = response.data?.content
           if (fileData) {
             fileName.value = fileData.fileName || '未知文件'
-            // 将bit转换为MB
+            // 将字节转换为人类可读
             const originalFileSize = fileData.fileSize
             fileSize.value = convertBytesToHuman(originalFileSize)
-            console.log('原始文件大小(bits):', originalFileSize)
+            // 替换文件直链域名
+            if (fileData.contentUrl) {
+              shareInfo.value.contentUrl = replaceOssHost(fileData.contentUrl)
+            }
+            console.log('原始文件大小(bytes):', originalFileSize)
             console.log('转换后的文件大小:', fileSize.value)
             // 数据加载完成后，触发系统弹窗
             setTimeout(() => {
@@ -326,8 +383,8 @@ async function fetchCommunityDetail(contentUrl) {
           content: item.content,
           topics: item.topics,
           images: Array.isArray(item.images)
-            ? item.images
-            : [item.images].filter(Boolean),
+            ? item.images.map((u) => replaceOssHost(u))
+            : [item.images].filter(Boolean).map((u) => replaceOssHost(u)),
           likeCount: item.likeCount,
           commentCount: item.commentCount,
           forwardCount: item.forwardCount,
@@ -336,6 +393,8 @@ async function fetchCommunityDetail(contentUrl) {
           userName: item.userName,
         }
         console.log('帖子详情数据:', communityDetail.value)
+        // 社区图片：清空再赋值强制请求，并预取
+        await forceReloadCommunityImages()
 
         // 获取到帖子详情后，自动获取评论和点赞信息
         await getComments()
@@ -380,8 +439,8 @@ async function fetchCommunityDetail(contentUrl) {
             content: item.content,
             topics: item.topics,
             images: Array.isArray(item.images)
-              ? item.images
-              : [item.images].filter(Boolean),
+              ? item.images.map((u) => replaceOssHost(u))
+              : [item.images].filter(Boolean).map((u) => replaceOssHost(u)),
             likeCount: item.likeCount,
             commentCount: item.commentCount,
             forwardCount: item.forwardCount,
@@ -390,6 +449,8 @@ async function fetchCommunityDetail(contentUrl) {
             userName: item.userName,
           }
           console.log('帖子详情数据:', communityDetail.value)
+          // 社区图片：清空再赋值强制请求，并预取
+          await forceReloadCommunityImages()
         }
       }
     }
@@ -470,6 +531,7 @@ function downloadFile() {
   try {
     console.log('准备下载文件，文件名:', fileName.value)
     console.log('下载地址:', shareInfo.value.contentUrl)
+    handleShowToast('文件已开始下载，请在浏览器中查看')
 
     // 使用fetch下载文件，解决跨域文件名问题
     fetch(shareInfo.value.contentUrl)
@@ -541,8 +603,36 @@ function getShareText() {
 
 // 添加缺失的函数
 function handleShowToast(message) {
-  console.log('Toast message:', message)
-  // 这里可以集成toast组件
+  try {
+    const id = 'global-simple-toast'
+    let toast = document.getElementById(id)
+    if (!toast) {
+      toast = document.createElement('div')
+      toast.id = id
+      toast.style.position = 'fixed'
+      toast.style.left = '50%'
+      toast.style.bottom = '80px'
+      toast.style.transform = 'translateX(-50%)'
+      toast.style.background = 'rgba(0,0,0,0.8)'
+      toast.style.color = '#fff'
+      toast.style.fontSize = '14px'
+      toast.style.padding = '10px 14px'
+      toast.style.borderRadius = '8px'
+      toast.style.zIndex = '99999'
+      toast.style.maxWidth = '80vw'
+      toast.style.textAlign = 'center'
+      toast.style.wordBreak = 'break-word'
+      document.body.appendChild(toast)
+    }
+    toast.textContent = message || ''
+    toast.style.display = 'block'
+    clearTimeout((toast).hideTimer)
+    ;(toast).hideTimer = setTimeout(() => {
+      toast && (toast.style.display = 'none')
+    }, 2000)
+  } catch (e) {
+    console.log('Toast:', message)
+  }
 }
 
 function openPreview(url) {
@@ -817,6 +907,32 @@ const handleDownload = () => {
   }, 2000);
 };
 
+// 轻量级预取（可选）
+function prefetchImage(url) {
+  try { const img = new Image(); img.referrerPolicy = 'no-referrer'; img.src = url } catch {}
+}
+function prefetchVideoMetadata(url) {
+  try {
+    const v = document.createElement('video')
+    v.preload = 'metadata'
+    v.src = url
+    // 触发浏览器建连即可，不插入 DOM
+  } catch {}
+}
+
+// 强制使用替换后的社区图片重新发起请求并预取
+async function forceReloadCommunityImages() {
+  try {
+    const imgs = Array.isArray(communityDetail.value?.images) ? communityDetail.value.images : []
+    // 清空再赋值，强制用新域名发起请求
+    communityDetail.value.images = []
+    await nextTick()
+    communityDetail.value.images = imgs
+    imgs.forEach((u) => prefetchImage(u))
+    console.log(`[oss] community images requested count=${imgs.length}`)
+  } catch {}
+}
+
 </script>
 
 <template>
@@ -897,7 +1013,7 @@ const handleDownload = () => {
           </div>
         </div>
         <div class="share-img" v-if="shareInfo && shareInfo.contentType === 'image'">
-          <img :src="imageUrl" class="share-img-icon" alt="分享的图片" @click="openPreview(imageUrl)" />
+          <img :src="imageUrl" class="share-img-icon" alt="分享的图片" referrerpolicy="no-referrer" crossorigin="anonymous" @click="openPreview(imageUrl)" />
         </div>
         <transition name="fade">
           <div v-if="showImagePreview" class="preview-mask" @click.self="closePreview">

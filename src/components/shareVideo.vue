@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, nextTick } from 'vue'
 
 // 生成视频首帧作为封面
 const videoRef = ref(null)
@@ -11,6 +11,39 @@ const posterReady = ref(false)
 const props = defineProps({
   src: { type: String, default: '' }
 })
+
+// OSS 加速域名
+const OSS_WEB_URL = 'https://oss-ga.simitalk.top'
+function replaceOssHost(url) {
+  try {
+    const u = new URL(url)
+    return `${OSS_WEB_URL}${u.pathname}${u.search}${u.hash}`
+  } catch {
+    return url
+  }
+}
+
+// 轻量预取
+function prefetchVideoMetadata(url) {
+  try {
+    const v = document.createElement('video')
+    v.preload = 'metadata'
+    v.src = url
+  } catch {}
+}
+
+const videoSrc = ref('')
+
+async function applyOssAndReload(rawUrl) {
+  const replaced = replaceOssHost(rawUrl)
+  videoSrc.value = ''
+  await nextTick()
+  videoSrc.value = replaced
+  prefetchVideoMetadata(replaced)
+}
+
+// 初始化
+applyOssAndReload(props.src)
 
 function captureFirstFrame() {
   const video = videoRef.value
@@ -73,24 +106,25 @@ function playVideo() {
 
 
 <template>
-    <div class="box">
-        <div class="share-content">
-            <div class="share-media">
-                <div class="video-wrapper">
-                    <video :controls="isPlaying" width="100%" height="100%" :src="props.src" ref="videoRef"
-                        :poster="videoPoster" preload="metadata" muted playsinline webkit-playsinline
-                        @loadedmetadata="onLoadedMetadata" @loadeddata="onLoadedData" @canplay="onCanPlay" @play="onPlay" @pause="onPause">
-                    </video>
-                    <img v-if="!isPlaying && posterReady" :src="videoPoster" class="video-poster-overlay" />
-                    <button v-if="!isPlaying" class="video-play-overlay" @click="playVideo"
-                        aria-label="Play video"></button>
-                </div>
-            </div>
+  <div class="box">
+    <div class="share-content">
+      <div class="share-media">
+        <div class="video-wrapper">
+          <video :controls="isPlaying" width="100%" height="100%" :src="videoSrc" ref="videoRef"
+            :poster="videoPoster" preload="metadata" muted playsinline webkit-playsinline
+            @loadedmetadata="onLoadedMetadata" @loadeddata="onLoadedData" @canplay="onCanPlay" @play="onPlay" @pause="onPause">
+          </video>
+          <img v-if="!isPlaying && posterReady" :src="videoPoster" class="video-poster-overlay" />
+          <button v-if="!isPlaying" class="video-play-overlay" @click="playVideo"
+            aria-label="Play video"></button>
         </div>
+      </div>
     </div>
+  </div>
 </template>
 
 <style scoped>
+/* keep existing styles */
 .share-content{
   display: flex;
   align-items: flex-start;
@@ -98,71 +132,70 @@ function playVideo() {
   margin-top: 26px;
 }
 .share-media{
-    width: 90%;
-    height: 380px;
-    margin: 0 auto;
-    margin-top: 28px;
-    border-radius: 14px;
-    box-shadow: 0 4.232px 14.705px 0 rgba(0, 0, 0, 0.15);
+  width: 90%;
+  height: 380px;
+  margin: 0 auto;
+  margin-top: 28px;
+  border-radius: 14px;
+  box-shadow: 0 4.232px 14.705px 0 rgba(0, 0, 0, 0.15);
 }
 /* 视频封面覆盖层 */
 .video-wrapper {
-    position: relative;
-    width: 100%;
-    height: 100%;
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 .video-poster-overlay {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
 }
 .video-play-overlay {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(0,0,0,0.45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0,0,0,0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 .video-play-overlay::before {
-    content: '';
-    display: block;
-    width: 0;
-    height: 0;
-    border-top: 12px solid transparent;
-    border-bottom: 12px solid transparent;
-    border-left: 18px solid #fff;
-    margin-left: 4px;
+  content: '';
+  display: block;
+  width: 0;
+  height: 0;
+  border-top: 12px solid transparent;
+  border-bottom: 12px solid transparent;
+  border-left: 18px solid #fff;
+  margin-left: 4px;
 }
 
 /* 移除视频边框/描边/阴影 */
 .share-content video {
-    border: none;
-    outline: none;
-    box-shadow: none;
-    background: transparent;
-    border-radius: 0;
-    -webkit-appearance: none;
-    appearance: none;
-    display: block;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  border-radius: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
 }
 /* 尝试移除 WebKit/Chromium 控制栏的渐变背景（不同浏览器支持度不同） */
 .share-content video::-webkit-media-controls-panel {
-    background: transparent !important;
+  background: transparent !important;
 }
 .share-content video::-webkit-media-controls-enclosure {
-    background: transparent !important;
-    box-shadow: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
-
 </style>

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, nextTick } from 'vue'
 import { getCommunityInfo, getCommentList, getLikeUserList } from '@/api/home'
 import { useI18n } from "vue-i18n"
 import { Swiper, SwiperSlide } from 'swiper/vue'
@@ -18,6 +18,20 @@ const loading = ref(false)
 const comments = ref([])
 const likeUsers = ref([])
 const activeTab = ref('comment')
+
+// OSS 加速域名
+const OSS_WEB_URL = 'https://oss-ga.simitalk.top'
+function replaceOssHost(url) {
+  try {
+    const u = new URL(url)
+    return `${OSS_WEB_URL}${u.pathname}${u.search}${u.hash}`
+  } catch {
+    return url
+  }
+}
+function prefetchImage(url) {
+  try { const img = new Image(); img.referrerPolicy = 'no-referrer'; img.src = url } catch {}
+}
 
 // 组件挂载时获取帖子详情
 onMounted(() => {
@@ -79,15 +93,17 @@ async function fetchCommunityDetail(linkUrl) {
       if (response.data?.content?.data) {
         const item = response.data.content.data
         // 使用与detailsView.vue相同的key结构存储帖子详情
+        const images = Array.isArray(item.images)
+          ? item.images
+          : [item.images].filter(Boolean)
+        const replacedImages = images.map((u) => replaceOssHost(u))
         detail.value = {
           userHeadUrl: item.userHeadUrl,
           userNick: item.userNick,
           relativeTime: item.relativeTime,
           content: item.content,
           topics: item.topics,
-          images: Array.isArray(item.images)
-            ? item.images
-            : [item.images].filter(Boolean),
+          images: replacedImages,
           likeCount: item.likeCount,
           commentCount: item.commentCount,
           forwardCount: item.forwardCount,
@@ -96,6 +112,13 @@ async function fetchCommunityDetail(linkUrl) {
           userName: item.userName,
         }
         console.log('帖子详情数据:', detail.value)
+
+        // 强制用新域名重新发起请求 & 预取
+        const tmp = detail.value.images
+        detail.value.images = []
+        await nextTick()
+        detail.value.images = tmp
+        tmp.forEach((u) => prefetchImage(u))
         
         // 获取到帖子详情后，自动获取评论和点赞信息
         await getComments(articleId)
