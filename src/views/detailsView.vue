@@ -450,8 +450,11 @@ function handleForward() {
 }
 
 .card-img-icon {
-  width: 452px;
-  height: 551px;
+  width: 100%;
+  height: auto;
+  max-height: 551px;
+  object-fit: contain;
+  border-radius: 8px;
 }
 
 .card-menu {

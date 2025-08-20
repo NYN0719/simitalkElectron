@@ -1241,8 +1241,11 @@ function handleShowDialog() {
     width: 105%;
 }
 .card-img-icon{
-    width: 452px;
-    height: 551px;
+    width: 100%;
+    height: auto;
+    max-height: 551px;
+    object-fit: contain;
+    border-radius: 8px;
 }
 .card-menu{
     display: flex;
@@ -1275,11 +1278,13 @@ function handleShowDialog() {
 
 .card-img-icon {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
+    max-height: 551px;
+    object-fit: contain;
     transition: transform 0.3s ease;
     user-select: none;
     -webkit-user-drag: none;
+    border-radius: 8px;
 }
 
 .image-indicators {

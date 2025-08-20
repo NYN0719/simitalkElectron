@@ -1373,11 +1373,12 @@ font-weight: 400;
   display: flex;
   align-items: center;
   justify-content: center;
+  /* margin-bottom: 50px; */
 }
 
 .video-el {
   width: 90%;
-  height: 350px;
+  height: 320px;
   border-radius: 14px;
   object-fit: cover;
   margin: 34px auto 0;
@@ -1575,7 +1576,10 @@ font-weight: 400;
 
 .card-img-icon {
   width: 100%;
-  /* height: 450px; */
+  height: auto;
+  max-height: 330px;
+  object-fit: contain;
+  border-radius: 8px;
 }
 
 .card-menu {
