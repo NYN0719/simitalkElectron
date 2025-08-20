@@ -830,7 +830,7 @@ const handleDownload = () => {
             <div class="title">
               {{t('shareToUser.title')}}
             </div>
-            <img src="@/assets/images/share-back.png" class="back-icon" @click="goBack">
+            <!-- <img src="@/assets/images/share-back.png" class="back-icon" @click="goBack"> -->
         </div>
         <div class="down-tips">
             <div class="down-top">
