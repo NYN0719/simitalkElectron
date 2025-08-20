@@ -59,8 +59,7 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHistory('/h5/community/chainless'),
-  routes
+  history: createWebHashHistory(),
 })
 
 export default router 
