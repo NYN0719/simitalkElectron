@@ -799,6 +799,20 @@ export default {
         },
       },
       views: {
+        voiceCall:{
+          speakerOn: "Speaker on",
+          speakerOff: "Speaker off",
+          microphoneOn: "Microphone on",
+          microphoneOff: "Microphone off",
+          mic: "Mic",
+          selectMicrophoneDevice: "Select microphone device",
+          speaker: "Speaker",
+          selectSpeakerDevice: "Select speaker device",
+          answer: "Answer",
+          cancel: "Cancel",
+          waitingForAnswer: "Waiting for answer",
+          onCall: "On call",
+        },
         start:{
           start: {
             noPhoneTips: "Phone number not registered",

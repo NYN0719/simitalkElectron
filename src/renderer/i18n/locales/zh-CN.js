@@ -783,6 +783,20 @@ export default {
         },
       },
       views: {
+        voiceCall:{
+          speakerOn: "扬声器已开",
+          speakerOff: "扬声器已关",
+          microphoneOn: "麦克风已开",
+          microphoneOff: "麦克风已关",
+          mic: "麦克风",
+          selectMicrophoneDevice: "选择麦克风设备",
+          speaker: "扬声器",
+          selectSpeakerDevice: "选择扬声器设备",
+          answer: "接听",
+          cancel: "取消",
+          waitingForAnswer: "等待接受邀请",
+          onCall: "正在通话中",
+        },
         start:{
           start: {
             noPhoneTips: "手机号未注册",
