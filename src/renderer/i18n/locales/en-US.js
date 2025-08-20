@@ -150,9 +150,9 @@ export default {
             voiceStatus4: 'Busy',
             voiceStatus5: 'Cancelled',
             voiceStatus6: 'Missed',
-            voiceStatus7: 'Interrupted',
-            voiceStatus8: 'Ended',
-            voiceStatus9: 'Ended',
+            voiceStatus7: 'Call duration: {time}',
+            voiceStatus8: 'Call duration: {time}',
+            voiceStatus9: 'Call duration: {time}',
             voiceStatus10: 'Answered on mobile',
           },
           chatItemCard: {

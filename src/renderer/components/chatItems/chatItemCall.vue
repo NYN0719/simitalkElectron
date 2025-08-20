@@ -37,26 +37,9 @@ function getRenderText(data){
   }catch(e){
     console.error('Error parsing JSON:', e);
   }
-  switch(obj.callState){
-    case 1:
-      return getI18nPath('voiceStatus1')
-    case 2:
-      return getI18nPath('voiceStatus2')
-    case 3:
-      return getI18nPath('voiceStatus3')
-    case 4:
-      return getI18nPath('voiceStatus4')
-    case 5:
-      return getI18nPath('voiceStatus5')
-    case 6:
-      return getI18nPath('voiceStatus6')
-    case 7:
-      return getI18nPath('voiceStatus7')
-    case 8:
-      return getI18nPath('voiceStatus8')
-    case 9:
-      return getI18nPath('voiceStatus9')
-  }
+  return getI18nPath(`voiceStatus${obj.callState}`, {
+    time: formatTime(obj.callTime)
+  });
 }
 
 function formatTime(time) {

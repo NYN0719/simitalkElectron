@@ -149,9 +149,9 @@ export default {
             voiceStatus4: '对方占线',
             voiceStatus5: '已取消',
             voiceStatus6: '超时未接听',
-            voiceStatus7: '通话中断',
-            voiceStatus8: '已挂断',
-            voiceStatus9: '已挂断',
+            voiceStatus7: `通话时长: {time}`,
+            voiceStatus8: `通话时长: {time}`,
+            voiceStatus9: `通话时长: {time}`,
             voiceStatus10: '已在移动端接听',
           },
           chatItemCard: {

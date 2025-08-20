@@ -23,7 +23,7 @@ import moment from 'moment';
  */
 
 app.allowRendererProcessReuse = false;
-let voiceCall = null;
+let voiceCall = null,waitTime = 0;
 
 // 监听预览请求
 ipcMain.on('voice-call-start', async (event, data) => {
@@ -50,7 +50,7 @@ ipcMain.on('voice-call-stop', async (event, data) => {
     console.log(data);
     if (!voiceCall) return;
     if (!data.isAccept) {
-        voiceCall.updateLocalData({callState: voiceCall.isSelf ? 5 : 3,time:0});;
+        voiceCall.updateLocalData({callState: voiceCall.isSelf ? 5 : 3,callTime:0});;
         voiceCall.sendMessage({
             state: voiceCall.isSelf ? 5 : 3,
             time: 0,
@@ -60,7 +60,7 @@ ipcMain.on('voice-call-stop', async (event, data) => {
         return;
     }
     if (data.time && data.time > 0) {
-        voiceCall.updateLocalData({callState: 8,time:data.time});
+        voiceCall.updateLocalData({callState: 8,callTime:data.time});
         voiceCall.sendMessage({
             state: 7,
             time: 0,
@@ -134,6 +134,7 @@ export function handleVoiceCallMessage(message) {
             voiceCall.updateLocalData(callData);
             voiceCall.window.close();
             voiceCall = null;   
+            waitTime = 0;
             break;
         case 9:
             // 什么时候会触发
@@ -181,6 +182,7 @@ class VoiceCall {
         );
         this.window.on('close',()=>{
             voiceCall = null;
+            waitTime = 0;
         })
     }
 
