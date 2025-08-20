@@ -90,6 +90,39 @@ ipcMain.on('voice-call-accept', async (event, data) => {
         isNew: false
     });
 });
+let offlineTimeout;
+export async function handleOfflineMessage(message){
+    clearTimeout(offlineTimeout);
+    const voiceCall = new VoiceCall();
+    const localData = await ChatManager.getChatDataByClientMsgID(message.messageBody.clientMessageId,message.clientTableId);
+    if(!localData){
+        await voiceCall.addLocalData(JSON.parse(message.messageBody.callData))
+    }else{
+        await voiceCall.updateLocalData(JSON.parse(message.messageBody.callData));
+    }
+    offlineTimeout = setTimeout(() => {
+        console.log("process ",message)
+        const { userInfo } = getState();
+        let callData = {};
+        try {
+            callData = JSON.parse(message.messageBody.callData);
+        } catch (e) {
+            console.error('Error parsing call offline data:', e);
+        }
+        // TODO: 离线消息类型是5,6
+        if (callData.callState == 1) {
+            if(message.userBody.userId === userInfo.id){
+                return;
+            }
+            voiceCall.isSelf = false;
+            voiceCall.currentUser = userInfo;
+            voiceCall.channel = message.messageBody.channelName;
+            voiceCall.thirdID = message.clientTableId;
+            voiceCall.messageId = message.messageBody.messageId;
+            voiceCall.openVoiceWindow();
+        }
+    }, 1000*2);
+}
 
 export function handleVoiceCallMessage(message) {
     console.log('Handling voice call message:', message);
