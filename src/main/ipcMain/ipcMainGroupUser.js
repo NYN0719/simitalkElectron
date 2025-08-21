@@ -35,6 +35,8 @@ const handleGroupUserAllData = async ({ groupInfo, thirdID }) => {
             isDeputyGroupMaster: ele.isDeputyGroupMaster,
             isGroupMaster: ele.isGroupMaster,
             orderIndex:index,
+            revokePermissions:ele.revokePermissions?1:0,
+            userWordsState:ele.userWordsState?1:0
         }
         return data;
     });
@@ -93,4 +95,8 @@ ipcMain.on('replaceGroupUsers', async (event, {groupInfo,thirdID}) => {
     })
     notifyRendererSession();
     return groupUserManager.replaceGroupUsers(thirdID,saveData)
+})
+ipcMain.handle('syncReplaceGroupUsers', async (event, {groupId,groupInfo}) => {
+    const saveData = await handleGroupUserAllData({ groupInfo, thirdID: groupId });
+    return await groupUserManager.replaceGroupUsers(groupId,saveData)
 })

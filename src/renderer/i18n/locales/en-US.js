@@ -95,16 +95,6 @@ export default {
       },
     },
     renderer: {
-      groupManagement: {
-        groupManagementTitle: 'Group Management',
-        inviteConfirmation: 'Invite Confirmation',
-        inviteConfirmationDesc: 'After enabling, group members need to be confirmed by the group owner or administrator to invite friends to join the group. Scanning QR code to join the group will be disabled at the same time.',
-        pendingConfirmation: 'Pending Confirmation',
-        accept: 'Accept',
-        groupSettings: 'Group Settings',
-        muteManagement: 'Mute Management',
-        disbandGroup: 'Disband Group'
-      },
       components: {
         chatList:{
           unreadMsg: `unread messages`,
@@ -467,6 +457,7 @@ export default {
           ctrlEnterSend: 'Press Ctrl + Enter to send',
           commandEnterSend: 'Press Command + Enter to send',
           buttonSend: 'Only use the send button to send',
+          isMute: 'You are muted, you cannot send messages',
         },
         editProfile: {
           //  Personal profile
@@ -779,13 +770,37 @@ export default {
           translate: "Translate",
         },
          groupManagement: {
+          components:{
+            GroupUserManageDialog:{
+                choseFriend: "Selected group members",
+                cancel: "Cancel",
+                confirm: "Confirm",
+                search: "Search group members",
+            }
+          },
           InviteConfirmation: {
           },
           GroupSettings: {
+            introduction:'Administrators can help the group owner manage the group chat, including publishing announcements, deleting group members, etc.',
+            tips:'Only the group owner has the right to assign administrators and disband the group chat',
+            addUser:'Add group member',
+            remove:'Remove',
+            removeUserMsg:'Revoke group member messages',
           },
           MuteManagement: {
+            search:'Search',
+            master:'Group owner',
+            deputyMaster:'Administrators',
+            member:'Group members',
+            muteAll:'Mute all',
+            cancelMuteAll:'Cancel mute all',
           },
           DisbandGroup: {
+            disbandGroup:'Disband group',
+            disbandGroupTips:'Are you sure you want to disband the group chat?',
+            disbandGroupSuccess:'Disband group chat successfully',
+            confirm:'Confirm',
+            cancel:'Cancel',
           },
         }
       },
@@ -1028,7 +1043,7 @@ export default {
           group:"Group chat",
           qrCode:"QR code"
         },
-        groupManagement: {
+        GroupManagement: {
           inviteConfirmation: 'Invite Confirmation',
           inviteConfirmationDesc: 'After enabling, group members need group owner or administrator confirmation to invite friends to the group. Scanning QR code to join group will also be disabled.',
           pendingConfirmation: 'Pending Confirmation',

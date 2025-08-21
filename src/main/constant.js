@@ -80,6 +80,11 @@ const MESSAGETYPE = {
    */
   QUOTE:25,
   /**
+   * 群禁言
+   */
+  USERMUTE:27,
+
+  /**
    * 群成员邀请进群提示
    */
   INTOGROUP:28,

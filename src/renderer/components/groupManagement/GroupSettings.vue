@@ -5,12 +5,29 @@
       <p class="title">{{ getI18nPath('tips') }}</p>
     </div>
     <div class="user-container">
-     <div class="add-user-container" @click="addUser">
+      <div class="add-user-container" @click="addUser">
         <el-icon style="font-size: 20px;margin-right: 15px"><CirclePlusFilled /></el-icon>   
         <span>{{ getI18nPath('addUser') }}</span>
+      </div>
+      <div class="user-list">
+        <div class="user-item" v-for="item in duptyGroupList" :key="item.userId">
+          <div class="user-info">
+            <CommonAvatarImage  
+              class="user-avatar"
+              :url="item.userHeadUrl"
+              :name="`user-${item.userId}`"
+              />
+            <span class="user-name">{{ item.markName || item.userMarkName || item.userNick }}</span> 
+            <span class="remove-btn" @click="handleRemoveUser(item)">{{ getI18nPath('remove') }}</span>
+          </div>
+          <div class="remove-user-msg">
+            <span>{{ getI18nPath('removeUserMsg') }}</span>
+            <el-switch v-model="item.revokePermissions" :active-value="1" :inactive-value="0" @change="handleRemoveUserMsgChange(item)" />
+          </div>
+        </div>
      </div>
     </div>
-    <GroupUserManageDialog :userList="groupUserList" :visible.sync="visible" />
+    <GroupUserManageDialog :list="leftUserList" @refresh="getDuptyGroupList" :groupId="groupId" v-model:visible="visible" />
   </div>
 </template>
 
@@ -20,6 +37,11 @@ import { onMounted,ref } from "vue";
 const { ipcRenderer } = window.electron;
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import GroupUserManageDialog from './components/GroupUserManageDialog.vue'
+import CommonAvatarImage from "@/components/commonAvatarImage.vue"
+import { useAsyncData } from "@/api";
+import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
+import { getUserInfo } from "@/store";
+
 // 接收父组件传递的群组ID
 const props = defineProps({
   groupId: {
@@ -29,16 +51,42 @@ const props = defineProps({
 });
 const groupUserList = ref([])
 const duptyGroupList = ref([])
+const leftUserList = ref([])
 const getDuptyGroupList = async () => {
   const res = await ipcRenderer.invoke("getGroupAllUsersByGroupId", props.groupId);
+  res.forEach(item => {
+    item.revokePermissions = item.revokePermissions || 0
+  })
   groupUserList.value = res
   duptyGroupList.value = res.filter(e=>e.isDeputyGroupMaster)
-  console.log(res)
+  leftUserList.value = res.filter(e=>!e.isDeputyGroupMaster&&!e.isGroupMaster)
+  console.log(duptyGroupList.value)
 }
+
 
 const visible = ref(false)
 const addUser = () => {
   visible.value = true
+}
+const handleRemoveUserMsgChange = async (item) => {
+  console.log(8888,item)
+  await useAsyncData('updateGroupRevokePermissions',{
+    groupId: item.groupId,
+    userId: item.userId,
+    open: !!item.revokePermissions,
+  })
+  await syncReplaceGroupUsers(props.groupId)
+  getDuptyGroupList()
+}
+const handleRemoveUser = async (item) => {
+  const userInfo = await getUserInfo();
+  await useAsyncData('delGroupDeputyMaster',{
+    groupId: props.groupId,
+    userId: userInfo.id,
+    deputyUserList:[item.userId]
+  })
+  await syncReplaceGroupUsers(props.groupId)
+  getDuptyGroupList()
 }
 onMounted(() => {
   getDuptyGroupList()
@@ -58,6 +106,7 @@ onMounted(() => {
   }
   .user-container {
     display: flex;
+    flex-direction: column;
     margin: 0 20px;
     background: #F7F7F7;
     min-height: 200px;
@@ -65,7 +114,6 @@ onMounted(() => {
     border: 1px solid #C8C8C8;
     padding: 15px;
     .add-user-container {
-      width: 100%;
       height: 50px;
       display: flex;
       align-items: center;
@@ -75,6 +123,49 @@ onMounted(() => {
       border: 1px solid #C8C8C8;
       font-size: 16px;
       cursor: pointer;
+    }
+    .user-list{
+      margin-top: 30px;
+      height: calc(100vh - 300px);
+      overflow-y: auto;
+     
+      .user-item{
+        display: flex;
+        flex-direction: column;
+        border-radius: 10px;
+        background: #fff;
+        padding: 15px;
+        border: 1px solid #C8C8C8;
+        margin-bottom: 10px;
+        .user-info{
+          flex: 1;
+          display: flex;
+          align-items: center;
+          
+          .user-name{
+            margin-left: 10px;
+            flex: 1;
+            word-break: break-word;
+          }
+          .remove-btn{
+            color: #FF4D4F;
+            cursor: pointer;
+            flex-shrink: 0;
+          }
+          .user-avatar{
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+          }
+        }
+        
+        .remove-user-msg{
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-top: 5px;
+        }
+      }
     }
   }
 }

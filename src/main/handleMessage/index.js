@@ -279,6 +279,17 @@ export async function handleExitGroup(msg){
 }
 
 /**
+ * 处理群禁言消息
+ * @param {Object} item - 消息对象，包含消息类型和消息内容。
+ * @returns {Promise<void>} 不返回任何内容。
+ */
+async function handleUserMuteMessage(item) {
+  console.log("handleUserMuteMessage", item);
+
+ notifyRenderer("user-mute", item);
+}
+
+/**
  * 根据消息类型识别并处理消息。
  * @param {Object} item - 消息对象，包含消息类型和消息内容。
  * @returns {Promise<void>} 不返回任何内容。
@@ -364,6 +375,11 @@ async function identifyMessageType(item, isHistory) {
       // 外链分享
       await handleOutLinkMessage(item);
       break;
+    case MESSAGETYPE.USERMUTE:
+      // 群禁言
+      await handleUserMuteMessage(item);
+      break;
+
     default:
       callback(item, isHistory);
       console.log(`identifyMessageType switch default:${item.messageType}`);

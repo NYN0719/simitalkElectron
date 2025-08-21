@@ -454,7 +454,8 @@ export default {
           ctrlEnterSend: '按 Ctrl + Enter 发送',
           commandEnterSend: '按 Command + Enter 发送',
           buttonSend: '仅使用发送按钮发送',
-        },
+          isMute:'您已被禁言,无法发送消息',
+        },  
         editProfile: {
           //  个人资料
           editProfileTittle: "个人资料",
@@ -772,11 +773,21 @@ export default {
             addUser:'添加群成员',
             remove:'移除',
             removeUserMsg:'撤销群成员消息',
-            
           },
           MuteManagement: {
+            search:'搜索',
+            master:'群主',
+            deputyMaster:'管理员',
+            member:'群成员',
+            muteAll:'全部禁言',
+            cancelMuteAll:'取消全部禁言',
           },
           DisbandGroup: {
+            disbandGroup:'解散群聊',
+            disbandGroupTips:'确定解散群聊吗？',
+            disbandGroupSuccess:'解散群聊成功',
+            confirm:'确定',
+            cancel:'取消',
           },
         }
       },

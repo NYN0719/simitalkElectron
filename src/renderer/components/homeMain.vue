@@ -473,9 +473,6 @@ const exitChat = async () => {
   moredrawer.value = false;
   const userInfo = await getUserInfo();
   const msg = ref(getI18nPath("exitGroup"));
-  if (moredrawerObj.value.isGroupMaster) {
-    msg.value = getI18nPath("dismissGroup");
-  }
   ElMessageBox.confirm(msg.value, {
     confirmButtonText: getI18nPath("confirm"),
     cancelButtonText: getI18nPath("cancel"),
@@ -485,11 +482,8 @@ const exitChat = async () => {
       userId: userInfo.id,
       groupId: nowSession.value.thirdID,
     };
-    if (moredrawerObj.value.isGroupMaster) {
-      const editRespones = await apiController.request("dissGroup", data);
-    } else {
-      const editRespones = await apiController.request("signOutGroup", data);
-    }
+  
+    await apiController.request("signOutGroup", data);
     ElMessage({
       type: "success",
       message: getI18nPath("success"),
@@ -903,6 +897,12 @@ const handleSidebarMouseEnter = () => {
 
 onMounted(async () => {
   chatStore.userInfo = await getUserInfo();
+  ipcRenderer.on("refreshGroupDetail", () => {
+    sessionGG(nowSession.value)
+  });
+  ipcRenderer.on("user-mute", (event, data) => {
+    sessionGG(nowSession.value)
+  })
 });
 const noChatBg = computed(() =>
   import.meta.env.VITE_APP_TYPE === "global"
@@ -1393,13 +1393,11 @@ const changeNewSession = (session) => {
           <!-- <p class="moredrawer-btn" @click="deleFriend">删除好友</p> -->
           <p
             class="moredrawer-btn"
-            v-if="nowSession.thirdType === 1"
+            v-if="nowSession.thirdType === 1&& !moredrawerObj.isGroupMaster"
             @click="exitChat()"
           >
             {{
-              moredrawerObj.isGroupMaster
-                ? getI18nPath("dismissGroup")
-                : getI18nPath("exitGroup")
+              getI18nPath("exitGroup")
             }}
           </p>
           <p class="moredrawer-btn" @click="clearMsg()">

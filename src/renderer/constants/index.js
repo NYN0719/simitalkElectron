@@ -112,6 +112,10 @@ const MESSAGE_TYPE = {
    * 外链分享
    */
   OUTLINK:70,
+  /**
+   * 群禁言
+   */
+  USERMUTE:27,
 };
 const PROGRESS_COLORS = [
   { color: "#f56c6c", percentage: 25 },

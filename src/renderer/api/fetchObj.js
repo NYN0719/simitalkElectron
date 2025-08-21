@@ -355,5 +355,29 @@ export default {
     method:"post",
     url: '/v1/voice/init',
     glbUrl: '/v1/voice/init'
+  },
+  // 添加群副主
+  addGroupDeputyMaster:{
+    method:"post",
+    url: '/v1/group/addGroupDeputyMaster',
+    glbUrl: '/v1/group/addDeputyManager'
+  },
+  // 删除群副主
+  delGroupDeputyMaster:{
+    method:"post",
+    url: '/v1/group/delGroupDeputyMaster',
+    glbUrl: '/v1/group/deleteDeputyManager'
+  },
+  // 更新群权限
+  updateGroupRevokePermissions:{
+    method:"post",
+    url: '/v1/group/updateGroupRevokePermissions',
+    glbUrl: '/v1/group/updateGroupRevokePermissions'
+  },
+  // 更新用户禁言状态
+  updateUserWordsState:{
+    method:"post",
+    url: '/v1/group/updateUserWordsState',
+    glbUrl: '/v1/group/setBannedFromSpeaking'
   }
 };

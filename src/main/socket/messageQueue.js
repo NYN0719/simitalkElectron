@@ -74,6 +74,7 @@ export default class MessageQueue {
     }
 
     async handleMessage(message) {
+        console.log("22222ws message:", message)
         if (Number(message.objectType) !== 100) {
             console.log("ws message objectType:", message.objectType)
         }

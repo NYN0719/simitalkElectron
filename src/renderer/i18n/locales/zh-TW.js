@@ -453,7 +453,8 @@ export default {
           ctrlEnterSend: "按 Ctrl + Enter 發送",
           commandEnterSend: "按 Command + Enter 發送",
           buttonSend: "僅適用發送按鈕發送",
-        },
+          isMute:'您已被禁言,無法發送消息',
+        },  
         editProfile: {
           //  個人資料
           editProfileTittle: "個人資料",
@@ -756,13 +757,37 @@ export default {
           translate: "翻譯",
         },
         groupManagement: {
+          components:{
+            GroupUserManageDialog:{
+                choseFriend: "選擇群成員",
+                cancel: "取消",
+                confirm: "確定",
+                search: "搜索群成員",
+            }
+          },
           InviteConfirmation: {
           },
           GroupSettings: {
+            introduction:'群管理員可以幫助群群主管理群聊，包括發布公告、刪除群成員等。',
+            tips:'只有群群主才有權限分配群管理員和解散群聊',
+            addUser:'添加群成員',
+            remove:'移除',
+            removeUserMsg:'撤銷群成員消息',
           },
           MuteManagement: {
+            search: '搜尋',
+            master: '群主',
+            deputyMaster: '管理員',
+            member: '群成員',
+            muteAll: '全體禁言',
+            cancelMuteAll: '取消全體禁言'
           },
           DisbandGroup: {
+            disbandGroup:'解散群聊',
+            disbandGroupTips:'確認解散群聊嗎？',
+            disbandGroupSuccess:'解散群聊成功',
+            confirm:'確認',
+            cancel:'取消',
           },
         }
       },

@@ -75,6 +75,9 @@ const props = defineProps({
 watch(
   () => props.changFileValue,
   (newValue, oldValue) => {
+    if(props.groupDetail?.userWordsState == 1||!props.groupDetail?.groupType){
+      return
+    }
     file.value = newValue;
     sendFileVisible.value = true;
     // 在这里处理 changFileValue 变化的逻辑
@@ -1629,227 +1632,232 @@ function startVoiceCall(){
       <div @mousedown="startDrag" @touchstart="startDrag"></div>
     </div>
     <!-- 判断是否有群详情id -->
-    <div
-      v-if="groupDetail?.groupType"
-      style="position: relative"
-      @contextmenu.prevent="showMenu($event)"
-    >
-      <div class="tool">
-        <div class="tool-left">
-          <img src="../assets/images/svg/emoji.svg" alt="" @click="openEmoji" />
-          <img
-            src="../assets/images/svg/folder.svg"
-            alt=""
-            @click="triggerFileInput"
-          />
-          <img
-            src="../assets/images/svg/jq.svg"
-            :alt="
-              isMac
-                ? getI18nPath('screenShotMac')
-                : getI18nPath('screenShotWin')
-            "
-            @click="screenshots"
-            :title="screenshotShortcutText"
-          />
-          <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/call.svg" alt="" @click="startVoiceCall" />
+     <template v-if="groupDetail?.groupType">
+      <div class="editGround" v-if="groupDetail?.userWordsState == 1">
+         <el-icon><Warning /></el-icon>{{ getI18nPath("isMute") }}
+      </div>
+      <div
+        v-else
+        style="position: relative"
+        @contextmenu.prevent="showMenu($event)"
+      >
+        <div class="tool">
+          <div class="tool-left">
+            <img src="../assets/images/svg/emoji.svg" alt="" @click="openEmoji" />
+            <img
+              src="../assets/images/svg/folder.svg"
+              alt=""
+              @click="triggerFileInput"
+            />
+            <img
+              src="../assets/images/svg/jq.svg"
+              :alt="
+                isMac
+                  ? getI18nPath('screenShotMac')
+                  : getI18nPath('screenShotWin')
+              "
+              @click="screenshots"
+              :title="screenshotShortcutText"
+            />
+            <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/call.svg" alt="" @click="startVoiceCall" />
 
-        </div>
-        <!-- <div class="tool-right">
-          <img
-            src="../assets/images/svg/call.svg"
-            alt="语音通话"
-            @click="voiceCall('voice')"
-          />
-          <img
-            src="../assets/images/svg/videocall.svg"
-            alt="视频通话"
-            @click="voiceCall('video')"
-          />
-        </div> -->
-      </div>
-      <div
-        class="constMenu"
-        v-if="setContextMenu.show"
-        :style="{
-          position: 'absolute',
-          top: `${setContextMenu.y + 40}px`,
-          left: `${setContextMenu.x}px`,
-          zIndex: 1000,
-        }"
-      >
-        <div
-          @click="handleContextPaste"
-          :class="{ disabled: !setContextMenu.hasContent }"
-          style="padding: 8px 12px"
-        >
-          {{ getI18nPath("paste") }}
-        </div>
-      </div>
-      <div
-        ref="editor"
-        contenteditable="true"
-        @paste="handlePaste"
-        @keydown="handleKeyDown"
-        @compositionstart="handleCompositionStart"
-        @compositionend="handleCompositionEnd"
-        @dragover.prevent="handleDragOver"
-        class="editormain"
-        :style="{
-          height: quoteObj.clientMsgID
-            ? sidebarHeight - 130 + 'px'
-            : sidebarHeight - 100 + 'px',
-        }"
-        @input="handleInput"
-        @blur="fouceBlurNum"
-        id="editorContain"
-      ></div>
-      <div
-        class="footerBtn"
-        :style="{ marginTop: quoteObj.clientMsgID ? '0px' : '-30px' }"
-      >
-        <div class="submit">
-          <el-tooltip
-            :visible="showSendTips"
-            :content="getI18nPath('sendTips')"
-            effect="light"
-            placement="top-end"
-            :arrow-offset="195"
-          >
-            <el-dropdown
-              split-button
-              class="submit-button"
-              type="primary"
-              placement="top-end"
-              trigger="click"
-              @click="() => {
-                // 检查是否有实际内容
-                const textContent = editor.innerText.trim();
-                // 移除零宽度空格和其他不可见字符
-                const cleanTextContent = textContent.replace(/[\u200B\u200C\u200D\uFEFF]/g, '').trim();
-                const images = editor.getElementsByTagName('img');
-                const hasImages = images.length > 0;
-                
-                console.log('按钮点击检查内容:', {
-                  textContent,
-                  cleanTextContent,
-                  textContentLength: textContent.length,
-                  cleanTextContentLength: cleanTextContent.length,
-                  hasImages,
-                  innerHTML: editor.innerHTML,
-                  innerText: editor.innerText
-                });
-                
-                if (!cleanTextContent && !hasImages) {
-                  // 如果既没有文本内容也没有图片，不发送消息
-                  console.log('按钮点击: 没有内容，不发送消息');
-                  return;
-                }
-                
-                sendContent(nowSession);
-              }"
-              @command="changeSendType"
-            >
-              {{ getI18nPath("send") }}
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item command="1">
-                    <span class="send-icon-check"
-                      ><el-icon v-if="sendType == 1"><Check /></el-icon
-                    ></span>
-                    {{ sendTypeDisplayText.enter }}
-                  </el-dropdown-item>
-                  <el-dropdown-item command="2">
-                    <span class="send-icon-check"
-                      ><el-icon v-if="sendType == 2"><Check /></el-icon
-                    ></span>
-                    {{ sendTypeDisplayText.ctrlEnter }}
-                  </el-dropdown-item>
-                  <el-dropdown-item command="0">
-                    <span class="send-icon-check"
-                      ><el-icon v-if="sendType == 0"><Check /></el-icon
-                    ></span>
-                    {{ sendTypeDisplayText.button }}
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-          </el-tooltip>
-        </div>
-        <div
-          class="quoteClass"
-          v-if="
-            quoteObj.clientMsgID &&
-            quoteObj.msgState != 4 &&
-            quoteObj.msgType != 9
-          "
-        >
-          <div class="quoteClassName"></div>
-          <div class="quoteClassMsg">
-            <div class="quoteClassMsg-text" v-if="quoteObj.msgType == 0">
-              <span style="white-space: nowrap">{{
-                quoteObj.userNick || quoteObj.nickName
-              }}</span
-              >:<span class="qutaMsgContent">{{ quoteObj.msgContent }}</span>
-            </div>
-            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 11"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
-                getI18nPath("quoteAnnouncement")
-              }}
-              <br />{{ quoteObj.groupNotice }}</span
-            >
-            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 6"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
-                getI18nPath("quotePersonalCard")
-              }}</span
-            >
-            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 25"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
-                parsedData.text || quoteObj.msgContent
-              }}</span
-            >
-            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 5"
-              >{{ quoteObj.userNick || quoteObj.nickName }}：{{
-                getI18nPath("quoteFile")
-              }}
-            </span>
-            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 1">
-              {{ quoteObj.userNick || quoteObj.nickName }}：{{
-                getI18nPath("quoteImage")
-              }}
-            </span>
-            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 2"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
-                getI18nPath("quoteVoice")
-              }}</span
-            >
-            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 13"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
-                getI18nPath("quoteAudio")
-              }}</span
-            >
-            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 69"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
-                getI18nPath("quoteArticles")
-              }}</span
-            >
-            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 30"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
-                getI18nPath("quoteChatHistory")
-              }}</span
-            >
-            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 70"
-              >{{ quoteObj.userNick || quoteObj.nickName }}:{{
-                getI18nPath("outLink")
-              }}</span
-            >
           </div>
-          <span class="quoteClassMsg-icon" @click="delQute">
-            <el-icon size="18"><CircleClose /></el-icon>
-          </span>
+          <!-- <div class="tool-right">
+            <img
+              src="../assets/images/svg/call.svg"
+              alt="语音通话"
+              @click="voiceCall('voice')"
+            />
+            <img
+              src="../assets/images/svg/videocall.svg"
+              alt="视频通话"
+              @click="voiceCall('video')"
+            />
+          </div> -->
+        </div>
+        <div
+          class="constMenu"
+          v-if="setContextMenu.show"
+          :style="{
+            position: 'absolute',
+            top: `${setContextMenu.y + 40}px`,
+            left: `${setContextMenu.x}px`,
+            zIndex: 1000,
+          }"
+        >
+          <div
+            @click="handleContextPaste"
+            :class="{ disabled: !setContextMenu.hasContent }"
+            style="padding: 8px 12px"
+          >
+            {{ getI18nPath("paste") }}
+          </div>
+        </div>
+        <div
+          ref="editor"
+          contenteditable="true"
+          @paste="handlePaste"
+          @keydown="handleKeyDown"
+          @compositionstart="handleCompositionStart"
+          @compositionend="handleCompositionEnd"
+          @dragover.prevent="handleDragOver"
+          class="editormain"
+          :style="{
+            height: quoteObj.clientMsgID
+              ? sidebarHeight - 130 + 'px'
+              : sidebarHeight - 100 + 'px',
+          }"
+          @input="handleInput"
+          @blur="fouceBlurNum"
+          id="editorContain"
+        ></div>
+        <div
+          class="footerBtn"
+          :style="{ marginTop: quoteObj.clientMsgID ? '0px' : '-30px' }"
+        >
+          <div class="submit">
+            <el-tooltip
+              :visible="showSendTips"
+              :content="getI18nPath('sendTips')"
+              effect="light"
+              placement="top-end"
+              :arrow-offset="195"
+            >
+              <el-dropdown
+                split-button
+                class="submit-button"
+                type="primary"
+                placement="top-end"
+                trigger="click"
+                @click="() => {
+                  // 检查是否有实际内容
+                  const textContent = editor.innerText.trim();
+                  // 移除零宽度空格和其他不可见字符
+                  const cleanTextContent = textContent.replace(/[\u200B\u200C\u200D\uFEFF]/g, '').trim();
+                  const images = editor.getElementsByTagName('img');
+                  const hasImages = images.length > 0;
+                  
+                  console.log('按钮点击检查内容:', {
+                    textContent,
+                    cleanTextContent,
+                    textContentLength: textContent.length,
+                    cleanTextContentLength: cleanTextContent.length,
+                    hasImages,
+                    innerHTML: editor.innerHTML,
+                    innerText: editor.innerText
+                  });
+                  
+                  if (!cleanTextContent && !hasImages) {
+                    // 如果既没有文本内容也没有图片，不发送消息
+                    console.log('按钮点击: 没有内容，不发送消息');
+                    return;
+                  }
+                  
+                  sendContent(nowSession);
+                }"
+                @command="changeSendType"
+              >
+                {{ getI18nPath("send") }}
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item command="1">
+                      <span class="send-icon-check"
+                        ><el-icon v-if="sendType == 1"><Check /></el-icon
+                      ></span>
+                      {{ sendTypeDisplayText.enter }}
+                    </el-dropdown-item>
+                    <el-dropdown-item command="2">
+                      <span class="send-icon-check"
+                        ><el-icon v-if="sendType == 2"><Check /></el-icon
+                      ></span>
+                      {{ sendTypeDisplayText.ctrlEnter }}
+                    </el-dropdown-item>
+                    <el-dropdown-item command="0">
+                      <span class="send-icon-check"
+                        ><el-icon v-if="sendType == 0"><Check /></el-icon
+                      ></span>
+                      {{ sendTypeDisplayText.button }}
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </el-tooltip>
+          </div>
+          <div
+            class="quoteClass"
+            v-if="
+              quoteObj.clientMsgID &&
+              quoteObj.msgState != 4 &&
+              quoteObj.msgType != 9
+            "
+          >
+            <div class="quoteClassName"></div>
+            <div class="quoteClassMsg">
+              <div class="quoteClassMsg-text" v-if="quoteObj.msgType == 0">
+                <span style="white-space: nowrap">{{
+                  quoteObj.userNick || quoteObj.nickName
+                }}</span
+                >:<span class="qutaMsgContent">{{ quoteObj.msgContent }}</span>
+              </div>
+              <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 11"
+                >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+                  getI18nPath("quoteAnnouncement")
+                }}
+                <br />{{ quoteObj.groupNotice }}</span
+              >
+              <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 6"
+                >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+                  getI18nPath("quotePersonalCard")
+                }}</span
+              >
+              <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 25"
+                >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+                  parsedData.text || quoteObj.msgContent
+                }}</span
+              >
+              <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 5"
+                >{{ quoteObj.userNick || quoteObj.nickName }}：{{
+                  getI18nPath("quoteFile")
+                }}
+              </span>
+              <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 1">
+                {{ quoteObj.userNick || quoteObj.nickName }}：{{
+                  getI18nPath("quoteImage")
+                }}
+              </span>
+              <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 2"
+                >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+                  getI18nPath("quoteVoice")
+                }}</span
+              >
+              <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 13"
+                >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+                  getI18nPath("quoteAudio")
+                }}</span
+              >
+              <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 69"
+                >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+                  getI18nPath("quoteArticles")
+                }}</span
+              >
+              <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 30"
+                >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+                  getI18nPath("quoteChatHistory")
+                }}</span
+              >
+              <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 70"
+                >{{ quoteObj.userNick || quoteObj.nickName }}:{{
+                  getI18nPath("outLink")
+                }}</span
+              >
+            </div>
+            <span class="quoteClassMsg-icon" @click="delQute">
+              <el-icon size="18"><CircleClose /></el-icon>
+            </span>
+          </div>
         </div>
       </div>
-    </div>
+    </template>
     <div class="editGround" v-else-if="!groupDetail?.groupType" @click.stop>
       <el-icon><Warning /></el-icon>{{ getI18nPath("quitGroupTips") }}
     </div>

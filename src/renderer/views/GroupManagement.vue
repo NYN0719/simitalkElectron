@@ -18,6 +18,8 @@
         <component 
           :is="activeComponent" 
           :groupId="groupId" 
+          :isGroupMaster="isGroupMaster"
+          :isDeputyGroupMaster="isDeputyGroupMaster"
           :key="activeTab"
         />
       </div>
@@ -74,6 +76,7 @@ const initQrCode = (query) => {
   groupName.value = query.groupName || '';
   isGroupMaster.value = query.isGroupMaster === 'true';
   isDeputyGroupMaster.value = query.isDeputyGroupMaster === 'true';
+  activeTab.value = 'inviteConfirmation';
 }
 
 // 从路由参数获取数据

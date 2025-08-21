@@ -1,38 +1,30 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 import { getUserInfo } from "@/store";
-import { useChatStore } from "@/store/pinia";
-const chatStore = useChatStore();
 import CommonAvatarImage from "@/components/commonAvatarImage.vue"
+import { useAsyncData } from "@/api";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 const searkey = ref(""); // 搜索
 const selectList = ref([]); // 选中的好友列表
-const friendList = ref([]); // 好友列表
 const loading = ref(false);
-import { getFriendListAndGroupList } from "@/common/utils/init";
+
 const props = defineProps({
   visible: {
     type: Boolean,
     default: false,
   },
-  mutualFriend: {
+  list: {
     type: Array,
+    default: () => [],
   },
-  thirdType: {
-    type: Number,
-  },
-  nowSession: {
-    type: Object,
-  },
-  addFrientType: {
-    type: Number,
-  },
-  filteredList: {
-    type: Array,
-  },
+  groupId: {
+    type: String,
+    default: '',
+  }
 });
-const emit = defineEmits(["update:modelValue", "getList"]);
+const emit = defineEmits(["update:modelValue", "update:visible"]);
 const cancle = async () => {
   emit("update:visible", false);
 };
@@ -50,17 +42,11 @@ function checkChange(val, i) {
 }
 // 点击删除左侧取消选中并且右边删除
 function deleSelectFriend(data, i) {
-  // 提取 friendList 的数据
-  const friends = friendList.value;
+  const leftList = props.list;
   // 遍历每个 friendList 项
-  friends.forEach((ele) => {
-    // 查找匹配的用户
-    const matchedFriend = ele.data.find(
-      (res) => data.checkBox && data.userId === res.userId
-    );
-    // 如果找到了匹配的用户
-    if (matchedFriend) {
-      matchedFriend.checkBox = false; // 取消选中
+  leftList.forEach((ele) => {
+    if (data.checkBox && data.userId === ele.userId) {
+      ele.checkBox = false; // 取消选中
     }
   });
   // 更新 selectList，移除对应的项
@@ -70,105 +56,68 @@ function deleSelectFriend(data, i) {
 const filteredList = computed(() => {
   // 确保 searkey 已定义并且是字符串
   const searchKeyLower = (searkey.value || "").toLowerCase(); // 将搜索关键字转换为小写
-  const filterData = (data) => {
-    return data
-      .map((ele) => {
-        // 从 selectList 中获取当前选中状态
-        const isSelected = selectList.value.some(
-          (selected) => selected.userId === ele.userId
-        );
-        // 返回新对象确保不修改原始数据
-        return {
-          ...ele,
-          checkBox: ele.checkBox || isSelected // 优先使用初始化状态
-        };
-      })
-      .filter((item) => {
-        if (searchKeyLower === "") return true;
-        const markName = (item.markName || "").toLowerCase();
-        const userMarkName = (item.userMarkName || "").toLowerCase();
-        const userNick = (item.userNick || "").toLowerCase();
-        return (
-          markName.includes(searchKeyLower) ||
-          userMarkName.includes(searchKeyLower) ||
-          userNick.includes(searchKeyLower)
-        );
-      });
-  };
-  return friendList.value
-    .map((item) => {
-      const filteredData = filterData(item.data); // 过滤每个 item.data 中的元素
-      return {
-        ...item,
-        data: filteredData, // 更新 data 为过滤后的结果
-      };
-    })
-    .filter((item) => item.data.length > 0); // 只保留有匹配数据的项
+  return props.list.filter((item) => {
+    if (searchKeyLower === "") return true;
+    const markName = (item.markName || "").toLowerCase();
+    const userMarkName = (item.userMarkName || "").toLowerCase();
+    const userNick = (item.userNick || "").toLowerCase();
+    return (
+      markName.includes(searchKeyLower) ||
+      userMarkName.includes(searchKeyLower) ||
+      userNick.includes(searchKeyLower)
+    );
+  })
 });
-// 添加群成员
 const submit = async () => {
-  let isCreateGroup = false;
   loading.value = true;
   const userInfo = await getUserInfo();
-  const data = {
-    userId: userInfo.id,
-    groupId: props.nowSession.thirdID,
-    userList: selectList.value.map((item) => item.userId),
-    kickedUserIdList: selectList.value.map((item) => item.userId),
-  };
- 
-  if(!isCreateGroup){
-    await getFriendListAndGroupList();
-    const nowGroup = await window.api.getGroupByGroupId(props.nowSession.thirdID)
-    chatStore.setNowGroup(nowGroup);
-    emit("getList");
+  try {
+    const data = {
+      userId: userInfo.id,
+      groupId: props.groupId,
+      deputyUserList: selectList.value.map((item) => item.userId),
+    };
+    await useAsyncData('addGroupDeputyMaster', data)
+    await syncReplaceGroupUsers(props.groupId)
+    emit("refresh");
     cancle();
+  } catch (error) {
+    console.log('添加群副主失败', error)
+  } finally {
+    loading.value = false;
   }
 }
+watch(() => props.visible, async (val) => {
+  if (val) {
+    selectList.value = []
+    searkey.value = ''
+    props.list.forEach((item) => {
+      item.checkBox = false;
+    })
+  }
+})
 </script>
 <template>
   <div class="group-user-manage">
-    <el-dialog
-      :model-value="visible"
-      style="border-radius: 15px; width: 600px"
-      center
-      :show-close="false"
-      :close-on-click-modal="false"
-      @close="cancle"
-    >
+    <el-dialog :model-value="visible" style="border-radius: 15px; width: 600px" align-center :show-close="false"
+      :close-on-click-modal="false" @close="cancle">
       <div class="content" v-loading="loading">
         <div class="contentFrientList">
           <el-input v-model="searkey" :placeholder="getI18nPath('search')">
           </el-input>
           <div class="frientListArr">
-            <div
-              class="contentList"
-              v-for="(item, index) in filteredList"
-              :key="index"
-            >
-              <div
-                v-for="(data, i) in item.data"
-                :key="i"
-                class="contentListItem"
-              >
+            <div class="contentList" v-for="(data, index) in filteredList" :key="index">
+              <div :key="data.userId" class="contentListItem">
                 <div class="checkBox">
-                  <el-checkbox
-                    v-model="data.checkBox"
-                    size="default"
-                    @change="checkChange(data, i)"
-                    :disabled="data.disAble"
-                  >
+                  <el-checkbox v-model="data.checkBox" size="default" @change="checkChange(data, i)"
+                    :disabled="data.disAble">
                     <div class="header-box">
-                      <CommonAvatarImage
-                        class="header"
-                        :url="data.userHeadUrl"
-                        :name="`user-${data.userId}`"
-                        style="width: 100%; height: 100%"
-                      />
+                      <CommonAvatarImage class="header" :url="data.userHeadUrl" :name="`user-${data.userId}`"
+                        style="width: 100%; height: 100%" />
                     </div>
                     <span style="padding: 1px 0;color: #000;">{{
                       data.markName || data.userMarkName || data.userNick
-                    }}</span>
+                      }}</span>
                   </el-checkbox>
                 </div>
               </div>
@@ -178,23 +127,14 @@ const submit = async () => {
         <div class="selectFriient" style="min-height: 300px; max-height: 300px">
           <div class="selectTitle">{{ getI18nPath('choseFriend') }}</div>
           <div class="frientListArr">
-            <div
-              v-for="(data, i) in selectList"
-              :key="i"
-              class="contentListItem mt-10"
-              style="margin-top: 20px"
-            >
+            <div v-for="(data, i) in selectList" :key="i" class="contentListItem mt-10" style="margin-top: 20px">
               <div class="header-box">
-                <CommonAvatarImage
-                  class="header"
-                  :url="data.userHeadUrl"
-                  :name="`user-${data.userId}`"
-                  style="width: 100%; height: 100%;border-radius: 12px;"
-                />
+                <CommonAvatarImage class="header" :url="data.userHeadUrl" :name="`user-${data.userId}`"
+                  style="width: 100%; height: 100%;border-radius: 12px;" />
               </div>
               <span style="padding: 1px 0; color: #000;">{{
-                data.markName || data.userNick
-              }}</span>
+                data.markName || data.userMarkName || data.userNick
+                }}</span>
               <div class="deleicon" @click="deleSelectFriend(data, i)">
                 <el-icon>
                   <CircleClose />
@@ -205,13 +145,9 @@ const submit = async () => {
         </div>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button  @click="cancle" :disabled="loading">{{ getI18nPath('cancel') }}</el-button>
-        <el-button
-          type="primary"
-          @click="submit"
-          :disabled="selectList.length == 0 || loading"
-          >{{ getI18nPath('confirm') }}</el-button
-        >
+        <el-button @click="cancle" :disabled="loading">{{ getI18nPath('cancel') }}</el-button>
+        <el-button type="primary" @click="submit" :disabled="selectList.length == 0 || loading">{{
+          getI18nPath('confirm') }}</el-button>
       </span>
     </el-dialog>
   </div>
@@ -223,7 +159,7 @@ const submit = async () => {
 
 .content {
   display: flex;
-  min-height: 350px;
+  height: 400px;
   padding: 15px 0;
 }
 
@@ -263,16 +199,24 @@ const submit = async () => {
 
 .contentListItem {
   display: flex;
-  margin-top: 35px;
+  margin-top: 30px;
   align-items: center;
-  max-width: 100%; /* 确保不超出父容器 */
-  overflow: hidden; /* 隐藏超出部分 */
+  max-width: 100%;
+  /* 确保不超出父容器 */
+  overflow: hidden;
+
+  /* 隐藏超出部分 */
   span {
-    white-space: nowrap; /* 不换行 */
-    overflow: hidden; /* 隐藏超出部分 */
-    text-overflow: ellipsis; /* 超出部分显示为省略号 */
-    display: inline-block; /* 使得 text-overflow 生效 */
-    max-width: 170px; /* 设置最大宽度，根据需要调整 */
+    white-space: nowrap;
+    /* 不换行 */
+    overflow: hidden;
+    /* 隐藏超出部分 */
+    text-overflow: ellipsis;
+    /* 超出部分显示为省略号 */
+    display: inline-block;
+    /* 使得 text-overflow 生效 */
+    max-width: 170px;
+    /* 设置最大宽度，根据需要调整 */
     flex: 1;
     margin-left: 10px;
   }
@@ -285,7 +229,7 @@ const submit = async () => {
 }
 
 .frientListArr {
-  max-height: 400px;
+  height: 370px;
   overflow-y: scroll;
 }
 
@@ -299,14 +243,17 @@ const submit = async () => {
     padding-bottom: 20px;
     color: #000;
   }
-  .header{
+
+  .header {
     border-radius: 12px;
   }
 
   .deleicon {
     margin-left: auto;
+    cursor: pointer;
   }
 }
+
 :deep(.el-checkbox__label) {
   width: 18px !important;
   height: 18px !important;
@@ -315,17 +262,19 @@ const submit = async () => {
   align-items: center !important;
   width: 100% !important;
 }
+
 :deep(.el-checkbox__inner) {
   width: 18px !important;
   height: 18px !important;
-  border-radius: 50% !important; /* 设置为圆形 */
+  border-radius: 50% !important;
+  /* 设置为圆形 */
   border: 1px solid #b0b0b0;
 }
 </style>
 <style>
 .group-user-manage .el-dialog {
   background-color: #f7f7f7;
-  
+
 }
 
 .contentFrientList .el-input {
@@ -336,11 +285,13 @@ const submit = async () => {
   border-radius: 20px;
   object-fit: cover;
 }
+
 .group-user-manage .el-loading-mask {
   background-color: #f7f7f7 !important;
-  border-radius: 12px 12px 0  0;
+  border-radius: 12px 12px 0 0;
 }
-.group-user-manage .el-dialog__header{
+
+.group-user-manage .el-dialog__header {
   padding: 0;
 }
 </style>

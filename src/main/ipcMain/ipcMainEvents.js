@@ -361,8 +361,12 @@ ipcMain.on("_stat",(e,data)=>{
   }
   statistics[data.method](data.data)
 })
-
-
+// 接收渲染进程发送的消息,通知渲染进程 
+ipcMain.on("messageToMain", (e, data) => {
+  if (data.type) {
+    notifyRenderer(data.type,data?.data);
+  }
+});
 
 
 export {

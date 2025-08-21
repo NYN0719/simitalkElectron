@@ -427,7 +427,7 @@ const sendMsg = async (obj) => {
                 />
               </div>
               <span style="padding: 1px 0; color: #000;">{{
-                data.markName || data.userNick
+              data.markName || data.userMarkName || data.userNick
               }}</span>
               <div class="deleicon" @click="deleSelectFriend(data, i)">
                 <el-icon>
@@ -524,7 +524,7 @@ const sendMsg = async (obj) => {
 }
 
 .frientListArr {
-  max-height: 400px;
+  height: 400px;
   overflow-y: scroll;
 }
 
