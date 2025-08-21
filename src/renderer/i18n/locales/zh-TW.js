@@ -1020,7 +1020,7 @@ export default {
           group:"群聊",
           qrCode:"二維碼"
         },
-        groupManagement: {
+        GroupManagement: {
           inviteConfirmation: '邀請確認',
           inviteConfirmationDesc: '啟用後，群成員需群主或管理員確認才能邀請朋友進群。掃描二維碼進群將同時停用。',
           pendingConfirmation: '待確認',

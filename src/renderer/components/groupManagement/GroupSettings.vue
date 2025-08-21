@@ -71,7 +71,6 @@ const addUser = () => {
   visible.value = true
 }
 const handleRemoveUserMsgChange = async (item) => {
-  console.log(8888,item)
   await useAsyncData('updateGroupRevokePermissions',{
     groupId: item.groupId,
     userId: item.userId,
@@ -99,10 +98,10 @@ onMounted(() => {
 .group-settings {
   min-height: 400px;
   .container {
-    padding: 20px;
+    padding: 5px 20px ;
   } 
   .title {
-    font-size: 16px;
+    font-size: 14px;
     margin-bottom: 15px;
     line-height: 20px;
   }

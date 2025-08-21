@@ -37,7 +37,7 @@
 
 <script setup>
 import useI18nPath from "@/hook/useI18n";
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, computed } from 'vue'
 import { Search } from '@element-plus/icons-vue'
 import CommonAvatarImage from "@/components/commonAvatarImage.vue"
 import { useAsyncData } from "@/api";
@@ -62,6 +62,9 @@ const props = defineProps({
     default: false
   }
 });
+const allMuteUserIds = computed(() => {
+  return groupsMembers.value.flatMap(item => item.list.filter(user => user.userWordsState === 1).map(user => user.userId));
+})
 const masterMembers = ref({
   tag: 'master',
   name: getI18nPath('master'),
@@ -116,28 +119,33 @@ const hasMuteUser = (list) => {
   return isHasMuteUser;
 }
 const handleMuteChange = async () => {
-  const flatList = groupsMembers.value.flatMap(item => item.list.map(user => user));
-  const userIdList = flatList.filter(item => item.userWordsState == 1).map(item => item.userId);
+  const userIdList = allMuteUserIds.value;
   await useAsyncData('updateUserWordsState', {
     groupId: props.groupId,
-    userIdList: userIdList
+    userIdList: userIdList?.length > 0 ? userIdList : ''
   })
   await syncReplaceGroupUsers(props.groupId);
 }
 const muteAllChange = async (item, isMute) => {
   const { list, tag } = item;
-  const userIdList = list.map(item => item.userId);
+  const userIds= list.map(item => item.userId);
+  console.log('isMute', isMute)
+  let userIdList = []
+  if(!isMute) {
+    userIdList = [...new Set([...allMuteUserIds.value, ...userIds])];
+  } else {
+    userIdList = allMuteUserIds.value.filter(item => !userIds.includes(item));
+  }
+  console.log('userIdList', userIdList)
   await useAsyncData('updateUserWordsState', {
     groupId: props.groupId,
-    userIdList: userIdList
+    userIdList: userIdList.length > 0 ? userIdList : ''
   })
   await syncReplaceGroupUsers(props.groupId);
   groupsMembers.value.forEach(item => {
     if (item.tag === tag) {
       item.list.forEach(user => {
-        if (userIdList.includes(user.userId)) {
-          user.userWordsState = isMute ? 0 : 1;
-        }
+        user.userWordsState = isMute ? 0 : 1;
       })
     }
   })

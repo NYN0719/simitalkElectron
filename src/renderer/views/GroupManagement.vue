@@ -111,7 +111,7 @@ onMounted(() => {
 }
 
 .tab-sidebar {
-  width: 200px;
+  width: 230px;
   background-color: #fff;
   border-right: 1px solid #c8c8c8;
   box-sizing: border-box;
@@ -122,6 +122,9 @@ onMounted(() => {
 
 .tab-item {
   height: 40px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   line-height: 40px;
   text-align: left;
   cursor: pointer;

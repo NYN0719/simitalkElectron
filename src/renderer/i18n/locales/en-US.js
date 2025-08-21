@@ -1075,7 +1075,7 @@ export default {
           inviteConfirmationDesc: 'After enabling, group members need group owner or administrator confirmation to invite friends to the group. Scanning QR code to join group will also be disabled.',
           pendingConfirmation: 'Pending Confirmation',
           accept: 'Accept',
-          groupSettings: 'Group Management Settings',
+          groupSettings: 'Management Settings',
           muteManagement: 'Mute Management',
           disbandGroup: 'Disband Group',
           title:'Group Management',
