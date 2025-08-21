@@ -24,8 +24,10 @@ export default {
     },
   },
     detailsView:{
-      comment:"留言",
-      like:'按讚'
+      comment:"評論",
+      like:'點贊',
+      noComments:'暫無評論',
+      noLikes:'暫無點贊'
     },
     downView:{
       downTips:'下載SimiTalkApp',

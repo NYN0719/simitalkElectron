@@ -25,7 +25,9 @@ export default {
     },
     detailsView:{
         comment:"Comment",
-        like:'Like'
+        like:'Like',
+        noComments:'No comments yet',
+        noLikes:'No likes yet'
       },
     downView:{
         downTips:'Download SimiTalkApp',

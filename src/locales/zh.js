@@ -27,7 +27,9 @@ export default {
     },
     detailsView:{
         comment:"评论",
-        like:'点赞'
+        like:'点赞',
+        noComments:'暂无评论',
+        noLikes:'暂无点赞'
       },
     downView:{
         downTips:'下载SimiTalkApp',
