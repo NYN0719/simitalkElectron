@@ -4,6 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import BaseToast from "@/components/BaseToast.vue";
 import { useI18n } from "vue-i18n";
 import { getCommunityInfo, getCommentList, getLikeUserList } from "@/api/home";
+import { BASE_OSS_URL } from "@/config";
 import { Swiper, SwiperSlide } from "swiper/vue";
 import "swiper/css";
 import "swiper/css/pagination";
@@ -41,14 +42,14 @@ const fetchData = async () => {
     const item = response.data?.content?.data;
     if (item) {
       detail.value = {
-        userHeadUrl: item.userHeadUrl,
+        userHeadUrl: item.userHeadUrl ? item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL) : item.userHeadUrl,
         userNick: item.userNick,
         relativeTime: item.relativeTime,
         content: item.content,
         topics: item.topics,
         images: Array.isArray(item.thumbnailImages)
-          ? item.thumbnailImages
-          : [item.thumbnailImages].filter(Boolean),
+          ? item.thumbnailImages.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img)
+          : [item.thumbnailImages].filter(Boolean).map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img),
         likeCount: item.likeCount,
         commentCount: item.commentCount,
         forwardCount: item.forwardCount,
@@ -74,7 +75,7 @@ const getComments = async () => {
     const list = response.data?.content?.data?.list || [];
     comments.value = list.map((item) => ({
       userNick: item.userNick,
-      userHeadUrl: item.userHeadUrl,
+      userHeadUrl: item.userHeadUrl ? item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL) : item.userHeadUrl,
       content: item.content,
       likeCount: item.likeCount,
       createTime: formatTime(item.createTime),
@@ -91,7 +92,7 @@ const getLikeUsers = async () => {
     const response = await getLikeUserList(detail.value.articleId);
     const list = response.data?.content?.data?.list || [];
     likeUsers.value = list.map((item) => ({
-      userHeaderUrl: item.userHeaderUrl,
+      userHeaderUrl: item.userHeaderUrl ? item.userHeaderUrl.replace(item.userHeaderUrl.split('/n')[0], BASE_OSS_URL) : item.userHeaderUrl,
       likeTime: item.likeTime,
       userNick: item.userNick,
     }));

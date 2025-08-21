@@ -1,5 +1,6 @@
 <script setup>
 import { ref, nextTick } from 'vue'
+import { BASE_OSS_URL } from "@/config";
 
 // 生成视频首帧作为封面
 const videoRef = ref(null)
@@ -13,11 +14,11 @@ const props = defineProps({
 })
 
 // OSS 加速域名
-const OSS_WEB_URL = 'https://oss-ga.simitalk.top'
+
 function replaceOssHost(url) {
   try {
     const u = new URL(url)
-    return `${OSS_WEB_URL}${u.pathname}${u.search}${u.hash}`
+    return `${BASE_OSS_URL}${u.pathname}${u.search}${u.hash}`
   } catch {
     return url
   }
@@ -112,6 +113,7 @@ function playVideo() {
         <div class="video-wrapper">
           <video :controls="isPlaying" width="100%" height="100%" :src="videoSrc" ref="videoRef"
             :poster="videoPoster" preload="metadata" muted playsinline webkit-playsinline
+            
             @loadedmetadata="onLoadedMetadata" @loadeddata="onLoadedData" @canplay="onCanPlay" @play="onPlay" @pause="onPause">
           </video>
           <img v-if="!isPlaying && posterReady" :src="videoPoster" class="video-poster-overlay" />
@@ -133,25 +135,39 @@ function playVideo() {
 }
 .share-media{
   width: 90%;
-  height: 380px;
+  max-height: 500px;
   margin: 0 auto;
   margin-top: 28px;
   border-radius: 14px;
   box-shadow: 0 4.232px 14.705px 0 rgba(0, 0, 0, 0.15);
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 /* 视频封面覆盖层 */
 .video-wrapper {
   position: relative;
   width: 100%;
   height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
 }
 .video-poster-overlay {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  max-width: 100%;
+  max-height: 500px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
   pointer-events: none;
+  margin: auto;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
 }
 .video-play-overlay {
   position: absolute;
@@ -185,10 +201,15 @@ function playVideo() {
   outline: none;
   box-shadow: none;
   background: transparent;
-  border-radius: 0;
+  border-radius: 14px;
   -webkit-appearance: none;
   appearance: none;
   display: block;
+  max-width: 100%;
+  max-height: 500px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
 }
 /* 尝试移除 WebKit/Chromium 控制栏的渐变背景（不同浏览器支持度不同） */
 .share-content video::-webkit-media-controls-panel {

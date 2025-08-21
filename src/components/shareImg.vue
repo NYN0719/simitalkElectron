@@ -1,5 +1,6 @@
 <script setup>
 import { ref, nextTick } from 'vue'
+import { BASE_OSS_URL } from "@/config";
 
 const showImagePreview = ref(false)
 const previewImageUrl = ref('')
@@ -9,11 +10,10 @@ const props = defineProps({
 })
 
 // OSS 加速域名
-const OSS_WEB_URL = 'https://oss-ga.simitalk.top'
 function replaceOssHost(url) {
   try {
     const u = new URL(url)
-    return `${OSS_WEB_URL}${u.pathname}${u.search}${u.hash}`
+    return `${BASE_OSS_URL}${u.pathname}${u.search}${u.hash}`
   } catch {
     return url
   }

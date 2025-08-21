@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import BaseToast from '@/components/BaseToast.vue'
 import { getTopicList, getCommunityList, getRecommendList } from '@/api/home'
+import { BASE_OSS_URL } from '@/config'
 // Swiper 相关引入
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import 'swiper/css';
@@ -156,7 +157,9 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
                 relativeTime: item.relativeTime,
                 contentPreview: item.contentPreview,
                 topics: item.topics,
-                thumbnailImages: Array.isArray(item.thumbnailImages) ? item.thumbnailImages : [item.thumbnailImages].filter(Boolean),
+                thumbnailImages: Array.isArray(item.thumbnailImages) 
+                  ? item.thumbnailImages.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img) 
+                  : [item.thumbnailImages].filter(Boolean).map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img),
                 likeCount: item.likeCount,
                 commentCount: item.commentCount,
                 forwardCount: item.forwardCount,
@@ -303,7 +306,7 @@ const fetchRecommend = async () => {
     if (Array.isArray(list)) {
       recommendList.value = list.map(item => ({
         userNick: item.userNick,
-        userHeadUrl: item.userHeadUrl
+        userHeadUrl: item.userHeadUrl?.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL)
       }))
     } else {
       recommendList.value = []

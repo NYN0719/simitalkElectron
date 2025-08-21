@@ -8,6 +8,7 @@ import { Pagination } from 'swiper/modules'
 import AppDialog from '@/components/AppDialog.vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import { BASE_OSS_URL } from "@/config";
 
 
 const { t } = useI18n()
@@ -26,11 +27,10 @@ function logStep(message) {
 }
 
 // OSS 加速域名替换
-const OSS_WEB_URL = 'https://oss-ga.simitalk.top'
 function replaceOssHost(url) {
   try {
     const u = new URL(url)
-    return `${OSS_WEB_URL}${u.pathname}${u.search}${u.hash}`
+    return `${BASE_OSS_URL}${u.pathname}${u.search}${u.hash}`
   } catch (e) {
     return url
   }
@@ -86,21 +86,8 @@ onMounted(() => {
     link.crossOrigin = 'anonymous'
     document.head.appendChild(link)
   } catch {}
-  // 添加调试信息
-  console.log('页面加载完成，开始检查Safari智能横幅')
-  
-  // 检查meta标签
-  const metaTag = document.querySelector('meta[name="apple-itunes-app"]')
-  if (metaTag) {
-    console.log('找到apple-itunes-app meta标签:', metaTag.outerHTML)
-    console.log('meta标签内容:', metaTag.content)
-  } else {
-    console.log('未找到apple-itunes-app meta标签')
-  }
-  
   // 检查设备类型
   const device = detectDevice()
-  console.log('当前设备类型:', device)
   
   parseUrlId()
   // 移除自动触发系统弹窗，改为在数据加载完成后触发
@@ -111,7 +98,6 @@ function parseUrlId() {
     // 获取完整的URL
     const fullUrl = window.location.href
     currentUrl.value = fullUrl
-    console.log('完整URL:', fullUrl)
     
     // 处理hash路由中的参数
     let id = null
@@ -119,12 +105,10 @@ function parseUrlId() {
     // 方法1: 尝试从hash中解析参数
     if (fullUrl.includes('#')) {
       const hashPart = fullUrl.split('#')[1]
-      console.log('Hash部分:', hashPart)
       
       if (hashPart.includes('?')) {
         const params = new URLSearchParams(hashPart.split('?')[1])
         id = params.get('id')
-        console.log('从hash中获取到的ID:', id)
       }
     }
     
@@ -132,7 +116,6 @@ function parseUrlId() {
     if (!id) {
       const urlParams = new URLSearchParams(window.location.search)
       id = urlParams.get('id')
-      console.log('从search中获取到的ID:', id)
     }
     
     // 方法3: 使用正则表达式直接匹配
@@ -140,28 +123,20 @@ function parseUrlId() {
       const match = fullUrl.match(/[?&]id=([^&#]*)/)
       if (match) {
         id = match[1]
-        console.log('通过正则匹配到的ID:', id)
       }
     }
     
     if (id) {
       urlId.value = id
-      console.log('最终获取到的ID值:', id)
       // 获取到ID后，调用getUserShareInfo函数
       fetchShareInfo(id)
     } else {
-      console.log('URL中没有找到id参数')
-      console.log('尝试分析URL结构...')
-      console.log('location.href:', window.location.href)
-      console.log('location.hash:', window.location.hash)
-      console.log('location.search:', window.location.search)
       // 即使没有找到ID，也触发系统弹窗
       setTimeout(() => {
         autoLaunchApp()
       }, 1000)
     }
   } catch (error) {
-    console.error('解析URL时出错:', error)
     // 即使解析出错，也触发系统弹窗
     setTimeout(() => {
       autoLaunchApp()
@@ -174,21 +149,13 @@ async function fetchShareInfo(shareId) {
   try {
     loading.value = true
     const response = await getUserShareInfo(shareId)
-    console.log('获取到的分享信息:', response)
-    console.log('完整的response数据结构:', JSON.stringify(response, null, 2))
 
     if (response.data?.content) {
       shareInfo.value = response.data.content
-      console.log('shareInfo.value:', shareInfo.value)
 
       // 提取contentType和contentUrl
       const contentType = response.data?.content?.contentType
       const contentUrl = response.data?.content?.contentUrl
-
-      console.log('内容类型:', contentType)
-      console.log('内容链接:', contentUrl)
-      console.log('contentUrl的类型:', typeof contentUrl)
-      console.log('contentUrl是否为空:', !contentUrl)
 
       // 无论contentType是什么，都存储通用信息
       const contentData = response.data?.content
@@ -196,25 +163,18 @@ async function fetchShareInfo(shareId) {
         shareText.value = contentData.sareText || ''
         userNick.value = contentData.userNick || ''
         userHeadUrl.value = contentData.userHeadUrl || ''
-        console.log('存储分享文本:', shareText.value)
-        console.log('存储用户昵称:', userNick.value)
-        console.log('存储用户头像URL:', userHeadUrl.value)
       }
 
       // 可以根据contentType做不同的处理
       if (contentType) {
-        console.log('分享内容类型为:', contentType)
-
         // 当contentType为none时，跳转到downView页面
         if (contentType === 'none') {
-          console.log('contentType为none，直接进入downView页面')
           router.replace({ path: '/download', query: { ct: 'none' } })
           return
         }
 
         // 当contentType为community时，解析contentUrl中的id并获取帖子详情
         if (contentType === 'community' && contentUrl) {
-          console.log('准备调用fetchCommunityDetail，contentUrl:', contentUrl)
           await fetchCommunityDetail(contentUrl)
           
           // 提取communityId并更新meta标签
@@ -227,7 +187,6 @@ async function fetchShareInfo(shareId) {
             }, 1000) // 延迟1秒，确保meta标签更新完成
           }
         } else if (contentType === 'community' && !contentUrl) {
-          console.log('contentType为community但contentUrl为空或未定义')
           // 即使没有contentUrl，也触发系统弹窗
           setTimeout(() => {
             autoLaunchApp()
@@ -237,9 +196,6 @@ async function fetchShareInfo(shareId) {
         // 当contentType为image时，存储contentUrl
         if (contentType === 'image' && contentUrl) {
           const replaced = replaceOssHost(contentUrl)
-          const replacedFlag = replaced !== contentUrl
-          console.log(`[oss] image replace=${replacedFlag} url=${replaced}`)
-          // imageFetchStartMs.value = performance.now() // This line was removed from the new_code, so it's removed here.
           // 强制使用新地址重新发起请求：先清空再赋值
           imageUrl.value = ''
           await nextTick()
@@ -255,9 +211,6 @@ async function fetchShareInfo(shareId) {
         // 当contentType为video时，存储contentUrl
         if (contentType === 'video' && contentUrl) {
           const replaced = replaceOssHost(contentUrl)
-          const replacedFlag = replaced !== contentUrl
-          console.log(`[oss] video replace=${replacedFlag} url=${replaced}`)
-          // videoFetchStartMs.value = performance.now() // This line was removed from the new_code, so it's removed here.
           // 强制使用新地址重新发起请求：先清空再赋值
           videoUrl.value = ''
           await nextTick()
@@ -282,8 +235,6 @@ async function fetchShareInfo(shareId) {
             if (fileData.contentUrl) {
               shareInfo.value.contentUrl = replaceOssHost(fileData.contentUrl)
             }
-            console.log('原始文件大小(bytes):', originalFileSize)
-            console.log('转换后的文件大小:', fileSize.value)
             // 数据加载完成后，触发系统弹窗
             setTimeout(() => {
               autoLaunchApp()
@@ -292,28 +243,19 @@ async function fetchShareInfo(shareId) {
         }
       } else {
         // 当contentType为none时，跳转到downView页面
-        console.log('contentType为none或未定义，直接进入downView页面')
         router.replace({ path: '/download', query: { ct: 'none' } })
         // 跳转前也触发系统弹窗（可按需保留/移除）
         setTimeout(() => {
           autoLaunchApp()
         }, 1000)
       }
-
-      if (contentUrl) {
-        console.log('分享内容链接为:', contentUrl)
-      }
     } else {
-      console.log('未获取到分享信息数据')
-      console.log('response.data:', response.data)
-      console.log('response.data.content:', response.data?.content)
       // 即使没有获取到分享信息，也触发系统弹窗
       setTimeout(() => {
         autoLaunchApp()
       }, 1000)
     }
   } catch (error) {
-    console.error('获取分享信息失败:', error)
     // 即使出错，也触发系统弹窗
     setTimeout(() => {
       autoLaunchApp()
@@ -326,52 +268,38 @@ async function fetchShareInfo(shareId) {
 // 解析contentUrl中的id并获取帖子详情
 async function fetchCommunityDetail(contentUrl) {
   try {
-    console.log('开始解析contentUrl:', contentUrl)
-
     // 解析contentUrl中的id
     let articleId = null
 
     // 尝试从URL中提取id参数
     if (contentUrl.includes('id=')) {
-      console.log('URL包含id参数，开始解析...')
       const match = contentUrl.match(/[?&]id=([^&#]*)/)
       if (match) {
         articleId = match[1]
-        console.log('从contentUrl中解析到的文章ID:', articleId)
-      } else {
-        console.log('正则匹配失败，尝试其他方法...')
       }
     }
 
     // 如果URL中没有id参数，尝试从路径中提取
     if (!articleId && contentUrl.includes('/details/')) {
-      console.log('尝试从路径中提取ID...')
       const match = contentUrl.match(/\/details\/([^\/\?#]+)/)
       if (match) {
         articleId = match[1]
-        console.log('从contentUrl路径中解析到的文章ID:', articleId)
       }
     }
 
     // 如果还是没找到，尝试使用URLSearchParams
     if (!articleId) {
-      console.log('尝试使用URLSearchParams解析...')
       try {
         const url = new URL(contentUrl)
         articleId = url.searchParams.get('id')
-        if (articleId) {
-          console.log('使用URLSearchParams解析到的文章ID:', articleId)
-        }
       } catch (urlError) {
-        console.log('URLSearchParams解析失败:', urlError)
+        // URLSearchParams解析失败
       }
     }
 
     if (articleId) {
-      console.log('最终获取到的文章ID:', articleId)
       // 调用getCommunityInfo获取帖子详情
       const response = await getCommunityInfo(articleId)
-      console.log('获取到的帖子详情:', response)
 
       if (response.data?.content?.data) {
         const item = response.data.content.data
@@ -392,42 +320,31 @@ async function fetchCommunityDetail(contentUrl) {
           articleId: item.articleId,
           userName: item.userName,
         }
-        console.log('帖子详情数据:', communityDetail.value)
         // 社区图片：清空再赋值强制请求，并预取
         await forceReloadCommunityImages()
 
         // 获取到帖子详情后，自动获取评论和点赞信息
         await getComments()
         await getLikeUsers()
-      } else {
-        console.log('未获取到帖子详情数据')
       }
     } else {
-      console.log('无法从contentUrl中解析到文章ID')
-      console.log('contentUrl内容:', contentUrl)
-      console.log('尝试手动解析...')
-
       // 手动解析的最后尝试
       const urlParts = contentUrl.split('?')
       if (urlParts.length > 1) {
         const queryString = urlParts[1]
-        console.log('查询字符串:', queryString)
 
         const params = queryString.split('&')
         for (const param of params) {
           const [key, value] = param.split('=')
           if (key === 'id') {
             articleId = value
-            console.log('手动解析到的文章ID:', articleId)
             break
           }
         }
       }
 
       if (articleId) {
-        console.log('手动解析成功，开始获取帖子详情...')
         const response = await getCommunityInfo(articleId)
-        console.log('获取到的帖子详情:', response)
 
         if (response.data?.content?.data) {
           const item = response.data.content.data
@@ -448,14 +365,13 @@ async function fetchCommunityDetail(contentUrl) {
             articleId: item.articleId,
             userName: item.userName,
           }
-          console.log('帖子详情数据:', communityDetail.value)
           // 社区图片：清空再赋值强制请求，并预取
           await forceReloadCommunityImages()
         }
       }
     }
   } catch (error) {
-    console.error('获取帖子详情失败:', error)
+    // 获取帖子详情失败
   }
 }
 
@@ -473,7 +389,6 @@ const getComments = async () => {
       createTime: formatTime(item.createTime),
     }));
   } catch (e) {
-    console.error("获取评论失败", e);
     comments.value = [];
   }
 };
@@ -490,7 +405,6 @@ const getLikeUsers = async () => {
       userNick: item.userNick,
     }));
   } catch (e) {
-    console.error("获取点赞用户失败", e);
     likeUsers.value = [];
   }
 };
@@ -522,15 +436,10 @@ function convertBytesToHuman(byteSize) {
 // 文件下载函数
 function downloadFile() {
   if (!shareInfo.value?.contentUrl || !fileName.value) {
-    console.log('文件下载信息不完整')
-    console.log('contentUrl:', shareInfo.value?.contentUrl)
-    console.log('fileName:', fileName.value)
     return
   }
 
   try {
-    console.log('准备下载文件，文件名:', fileName.value)
-    console.log('下载地址:', shareInfo.value.contentUrl)
     handleShowToast('文件已开始下载，请在浏览器中查看')
 
     // 使用fetch下载文件，解决跨域文件名问题
@@ -558,13 +467,9 @@ function downloadFile() {
         // 清理DOM和blob URL
         document.body.removeChild(link)
         window.URL.revokeObjectURL(url)
-
-        console.log('文件下载成功:', fileName.value)
       })
       .catch(error => {
-        console.error('文件下载失败:', error)
         // 如果fetch失败，回退到原来的方法
-        console.log('尝试使用原始下载方法...')
         const link = document.createElement('a')
         link.href = shareInfo.value.contentUrl
         link.download = fileName.value
@@ -575,7 +480,7 @@ function downloadFile() {
       })
 
   } catch (error) {
-    console.error('文件下载失败:', error)
+    // 文件下载失败
   }
 }
 
@@ -648,19 +553,17 @@ function closePreview() {
 
 // 视频事件处理
 function onVideoLoadedMetadata() {
-  console.log('视频元数据加载完成')
   try {
     if (videoRef.value) {
       // 移动端Safari有时需要先设置到一个很小的时间点再触发seeked
       videoRef.value.currentTime = 0.1
     }
   } catch (e) {
-    console.warn('设置currentTime失败:', e)
+    // 设置currentTime失败
   }
 }
 
 function onVideoCanPlay() {
-  console.log('视频可以播放')
   if (!videoPoster.value) {
     // 若还没有封面，尝试捕获
     captureFirstFrame()
@@ -669,12 +572,10 @@ function onVideoCanPlay() {
 
 function onVideoPlay() {
   isPlaying.value = true
-  console.log('视频开始播放')
 }
 
 function onVideoPause() {
   isPlaying.value = false
-  console.log('视频暂停')
 }
 
 function onVideoSeeked() {
@@ -699,11 +600,9 @@ function captureFirstFrame() {
     const dataUrl = canvas.toDataURL('image/jpeg')
     if (dataUrl && dataUrl.startsWith('data:image')) {
       videoPoster.value = dataUrl
-      console.log('生成视频封面成功')
     }
   } catch (error) {
     // 跨域或其他原因会失败，安全降级，不中断
-    console.warn('生成视频封面失败(可能是CORS限制):', error)
   }
 }
 
@@ -726,9 +625,7 @@ function goBack() {
 const showDialog = ref(false)
 
 function handleShowDialog() {
-  console.log('handleShowDialog called, current showDialog:', showDialog.value)
   showDialog.value = true
-  console.log('showDialog set to true:', showDialog.value)
 }
 
 // 提取communityId的函数
@@ -799,10 +696,8 @@ const updateMetaTag = (communityId) => {
     
     // 存储当前的communityId
     currentCommunityId.value = communityId
-    
-    console.log('已更新meta标签，communityId:', communityId)
   } catch (error) {
-    console.error('更新meta标签失败:', error)
+    // 更新meta标签失败
   }
 }
 
@@ -929,7 +824,6 @@ async function forceReloadCommunityImages() {
     await nextTick()
     communityDetail.value.images = imgs
     imgs.forEach((u) => prefetchImage(u))
-    console.log(`[oss] community images requested count=${imgs.length}`)
   } catch {}
 }
 
@@ -1489,9 +1383,12 @@ font-weight: 400;
 
 .video-el {
   width: 90%;
-  height: 320px;
+  max-width: 100%;
+  max-height: 500px;
+  /* width: auto; */
+  height: auto;
   border-radius: 14px;
-  object-fit: cover;
+  object-fit: contain;
   margin: 34px auto 0;
 }
 
@@ -1503,6 +1400,7 @@ font-weight: 400;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
 .video-overlay {

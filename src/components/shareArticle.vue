@@ -6,6 +6,7 @@ import { Swiper, SwiperSlide } from 'swiper/vue'
 import 'swiper/css'
 import 'swiper/css/pagination'
 import { Pagination } from 'swiper/modules'
+import { BASE_OSS_URL } from '@/config'
 
 const { t } = useI18n()
 
@@ -20,11 +21,10 @@ const likeUsers = ref([])
 const activeTab = ref('comment')
 
 // OSS 加速域名
-const OSS_WEB_URL = 'https://oss-ga.simitalk.top'
 function replaceOssHost(url) {
   try {
     const u = new URL(url)
-    return `${OSS_WEB_URL}${u.pathname}${u.search}${u.hash}`
+    return `${BASE_OSS_URL}${u.pathname}${u.search}${u.hash}`
   } catch {
     return url
   }
