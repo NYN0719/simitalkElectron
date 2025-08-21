@@ -24,7 +24,7 @@ const online = useOnlineStore.getterIsOnline
 const chatStore = useChatStore();
 import { ElMessage } from "element-plus";
 import UpdateNotification from "@/components/UpdateNotification.vue";
-import { CHILD_VERSION } from "@/constants/config";
+import { VERSION_BETA } from "@/constants/config";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
 import { useI18n } from 'vue-i18n';
@@ -453,8 +453,10 @@ const viewClick = () => {
   ipcRenderer.send("open-log-folder");
 };
 const version = ref("1.0.0");
+const versionName = ref('')
 const getVersion = async () => {
-  version.value = await getState("appVersion");
+   version.value = await getState("appVersion");
+   versionName.value = VERSION_BETA?VERSION_BETA:version.value
 };
 const showPassword = ref(false);
 
@@ -689,7 +691,7 @@ const dateUpdatePercentage = ref(1)
           ><span>·</span><span>·</span><span>·</span></span
         >
       </div>
-      <p class="version">{{getI18nPath('simi')}} {{ version }}{{ CHILD_VERSION }}</p>
+      <p class="version">{{getI18nPath('simi')}} {{ versionName }}</p>
       <p class="viewLog" @click="viewClick()">{{getI18nPath('seeLog')}}</p>
     </div>
     

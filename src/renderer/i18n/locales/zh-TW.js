@@ -143,6 +143,16 @@ export default {
           chatItemCall: {
             //語音通話
             cllMsgType: "[語音通話]",
+            voiceStatus1: '發起通話',
+            voiceStatus2: '通話中',
+            voiceStatus3: '已拒絕',
+            voiceStatus4: '忙線中',
+            voiceStatus5: '已取消',
+            voiceStatus6: '超時未接聽',
+            voiceStatus7: '通話時長: {time}',
+            voiceStatus8: '通話時長: {time}',
+            voiceStatus9: '通話時長: {time}',
+            voiceStatus10: '已在其它設備接聽',
           },
           chatItemCard: {
             //名片消息
@@ -524,6 +534,7 @@ export default {
           notActive: "未註冊",
           noRegistered: "該用戶未註冊",
           contacts: "聯絡人",
+          startVoiceCall: "語音通話",
         },
         groupFileList: {
           //群組文件
@@ -736,6 +747,7 @@ export default {
           cancel: "取消",
           send: "發送",
           save: "保存",
+          startVoiceCall: "語音通話",
         },
         virtuaScroller: {},
         WarnComponent: {
@@ -812,6 +824,20 @@ export default {
         },
       },
       views: {
+        voiceCall:{
+          speakerOn: "揚聲器已開",
+          speakerOff: "揚聲器已關",
+          microphoneOn: "麥克風已開",
+          microphoneOff: "麥克風已關",
+          mic: "麥克風",
+          selectMicrophoneDevice: "選擇麥克風設備",
+          speaker: "揚聲器",
+          selectSpeakerDevice: "選擇揚聲器設備",
+          answer: "接聽",
+          cancel: "取消",
+          waitingForAnswer: "等待接受邀請",
+          onCall: "正在通話中",
+        },
         start: {
           start: {
             noPhoneTips: "手機號未註冊",

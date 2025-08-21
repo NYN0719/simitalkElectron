@@ -30,9 +30,9 @@
             popper-class="quote-tooltip"
           >
             <template #content>
-              <div class="quote-content-popover-box" >
+              <div class="quote-content-popover-box">
                 <pre
-                  style="white-space: pre-wrap"
+                  style="white-space: pre-wrap; max-height: none; overflow: visible;"
                   class="quoteUserName"
                   >{{ `${chatItem.qutamsg}` }}</pre
                 >
@@ -1110,11 +1110,12 @@ pre {
   // white-space: pre-wrap;
 }
 .quote-content-popover-box {
-  max-width: 200px;
-  max-height: 600px;
-  overflow: auto;
+  max-width: 280px;
+  max-height: none;
+  overflow: visible;
   font-size: calc(var(--global-font-size) * 0.8125);
   line-height: 1.4;
+  padding: 5px;
 }
 </style>
 
@@ -1133,6 +1134,7 @@ pre {
   margin-left: 10px;
   border-radius: 8px;
   box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+  padding: 8px;
 }
 
 .el-popper.is-light .el-popper__content {
@@ -1153,8 +1155,8 @@ pre {
   white-space: pre-wrap !important;
   word-break: break-word !important;
   max-width: 280px;
-  max-height: 300px;
-  overflow: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 .el-popper.is-light pre {

@@ -19,8 +19,8 @@
                     @error="handleImageError"
                 />
                 <div>{{ friendName }}</div>
-                <div v-if="!isAccept && isSelf">等待接受邀请</div>
-                <div v-if="isAccept">正在通话中</div>
+                <div v-if="!isAccept && isSelf">{{ getI18nPath('waitingForAnswer') }}</div>
+                <div v-if="isAccept">{{ getI18nPath('onCall') }}</div>
                 <div v-if="isAccept">{{ formatedTime }}</div>
             </div>
             <div class="controls">
@@ -35,35 +35,35 @@
                         <template #reference>
                             <div class="control-item" @click="toggleMicrophoneMute">
                                 <div :class="['icon']">
-                                    <img :src="microphoneIcon" alt="麦克风">
+                                    <img :src="microphoneIcon">
                                 </div>
-                                <div :class="['text']">{{ isMicrophoneMuted ? '麦克风已关' : '麦克风已开' }}</div>
+                                <div :class="['text']">{{ isMicrophoneMuted ? getI18nPath('microphoneOff') : getI18nPath('microphoneOn') }}</div>
                             </div>
                         </template>
                         <div class="device-list">
-                            <div class="device-list-header">选择麦克风设备</div>
-                            <div 
-                                v-for="device in microphoneDevices" 
+                            <div class="device-list-header">{{ getI18nPath('selectMicrophoneDevice') }}</div>
+                            <div
+                                v-for="device in microphoneDevices"
                                 :key="device.deviceId"
                                 :class="['device-item', { active: currentMicrophoneId === device.deviceId }]"
                                 @click="switchMicrophone(device.deviceId)"
                             >
-                                {{ device.label || `麦克风 ${device.deviceId.slice(-4)}` }}
+                                {{ device.label || `${getI18nPath('mic')} ${device.deviceId.slice(-4)}` }}
                             </div>
                         </div>
                     </el-popover>
                 </div>
                 <div @click="cancelCall">
                     <div class="icon">
-                        <img :src="rejectIcon" alt="取消" >
+                        <img :src="rejectIcon" >
                     </div>
-                    <div class="text">取消</div>
+                    <div class="text">{{getI18nPath('cancel')}}</div>
                 </div>
                 <div @click="acceptCall" v-if="!isSelf && !isAccept">
                     <div class="icon">
-                        <img :src="acceptIcon" alt="接听">
+                        <img :src="acceptIcon">
                     </div>
-                    <div class="text">接听</div>
+                    <div class="text">{{getI18nPath('answer')}}</div>
                 </div>
                 <div v-if="isSelf || isAccept" class="device-control">
                     <el-popover
@@ -78,18 +78,18 @@
                                 <div :class="['icon']">
                                     <img :src="speakerIcon" alt="扬声器">
                                 </div>
-                                <div :class="['text']">{{ isSpeakerMuted ? '扬声器已关' : '扬声器已开' }}</div>
+                                <div :class="['text']">{{ isSpeakerMuted ? getI18nPath('speakerOff') : getI18nPath('speakerOn') }}</div>
                             </div>
                         </template>
                         <div class="device-list">
-                            <div class="device-list-header">选择扬声器设备</div>
-                            <div 
-                                v-for="device in speakerDevices" 
+                            <div class="device-list-header">{{ getI18nPath('selectSpeakerDevice') }}</div>
+                            <div
+                                v-for="device in speakerDevices"
                                 :key="device.deviceId"
                                 :class="['device-item', { active: currentSpeakerId === device.deviceId }]"
                                 @click="switchSpeaker(device.deviceId)"
                             >
-                                {{ device.label || `扬声器 ${device.deviceId.slice(-4)}` }}
+                                {{ device.label || `${getI18nPath('speaker')} ${device.deviceId.slice(-4)}` }}
                             </div>
                         </div>
                     </el-popover>
@@ -104,6 +104,8 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute } from "vue-router";
 import AgoraRTC from "agora-rtc-sdk-ng"
 import { useAsyncData } from '@/api'
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
 // 导入图标 - 使用绝对路径从 src/renderer 开始
 import mkfIcon from '@/assets/images/voice/mkf.png'
@@ -153,7 +155,7 @@ let options = {
     // Pass your temp token here.
     token: "",
     // Set the user ID.
-    uid: `${userId}`,
+    uid: Number(userId),
 };
 
 
@@ -172,6 +174,10 @@ let rtc = {
 };
 
 const audio = new Audio();
+audio.src = "../assets/voice.mp3";
+audio.loop = true;
+window.audio = audio;
+audio.play();
 
 async function getToken() {
     const res = await useAsyncData("voiceToken", {
@@ -189,12 +195,6 @@ async function getToken() {
 onMounted(async () => {
     await getDeviceList();
     if(isSelf.value) getToken();
-
-    ipcRenderer.on("play-sound", (data) => {
-        audio.src = data.soundPath;
-        audio.loop = true;
-        audio.play();
-    });
 });
 
 onUnmounted(() => {
@@ -308,9 +308,12 @@ async function toggleSpeakerMute() {
 
 async function startCall(){
     console.log("voice: options", options);
+    AgoraRTC.enableLogUpload();
+    AgoraRTC.setLogLevel(1);
     rtc.client = AgoraRTC.createClient({mode: "rtc", codec: "vp8"});
 
     rtc.client.on("user-published", async (user, mediaType) => {
+        console.log("voice: user-published", user, mediaType);
         await rtc.client.subscribe(user, mediaType);
         console.log("voice: subscribe success");
         startCountTime();
@@ -321,6 +324,7 @@ async function startCall(){
             // Get the RemoteAudioTrack object in the AgoraRTCRemoteUser object.
             const remoteAudioTrack = user.audioTrack;
             // 如果有选定的扬声器设备，设置播放设备
+            console.log('voice: 当前扬声器设备ID:', currentSpeakerId.value);
             if (currentSpeakerId.value) {
                 try {
                     await remoteAudioTrack.setPlaybackDevice(currentSpeakerId.value);

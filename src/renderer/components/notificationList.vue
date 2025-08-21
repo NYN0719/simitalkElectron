@@ -40,7 +40,7 @@ const handleFriendReq = async (id, ind, item) => {
     props.notificationListObj[ind].reqState = 1;
     $message.success(getI18nPath("added"));
     cancelAddFriend();
-    getFriendListAndGroupList();
+    await getFriendListAndGroupList();
     sendMsg(item);
   }
 };

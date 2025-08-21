@@ -144,6 +144,16 @@ export default {
           chatItemCall: {
             //Voice call
             cllMsgType: "[Voice call]",
+            voiceStatus1: 'Initiated call',
+            voiceStatus2: 'In call',
+            voiceStatus3: 'Rejected',
+            voiceStatus4: 'Busy',
+            voiceStatus5: 'Cancelled',
+            voiceStatus6: 'Missed',
+            voiceStatus7: 'Call duration: {time}',
+            voiceStatus8: 'Call duration: {time}',
+            voiceStatus9: 'Call duration: {time}',
+            voiceStatus10: 'Answered on another device',
           },
           chatItemCard: {
             //Business card message
@@ -528,6 +538,7 @@ export default {
           notActive: "NoRegistered",
           noRegistered: "The user is not registered",
           contacts: "contacts",
+          startVoiceCall: "Voice Call",
         },
         groupFileList: {
           //Group files
@@ -749,6 +760,7 @@ export default {
           cancel: "Cancel",
           send: "Send",
           save: "Save",
+          startVoiceCall: "Voice Call",
         },
         virtuaScroller: {},
         WarnComponent: {
@@ -827,6 +839,20 @@ export default {
         },
       },
       views: {
+        voiceCall:{
+          speakerOn: "Speaker on",
+          speakerOff: "Speaker off",
+          microphoneOn: "Microphone on",
+          microphoneOff: "Microphone off",
+          mic: "Mic",
+          selectMicrophoneDevice: "Select microphone device",
+          speaker: "Speaker",
+          selectSpeakerDevice: "Select speaker device",
+          answer: "Answer",
+          cancel: "Cancel",
+          waitingForAnswer: "Waiting for answer",
+          onCall: "On call",
+        },
         start:{
           start: {
             noPhoneTips: "Phone number not registered",

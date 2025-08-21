@@ -119,7 +119,7 @@ export async function modifyChatItem(item, nowSession,userInfo,) {
     item.avatar = userInfo.userHeadUrl;
     item.nickName = userInfo.userName;
   }
-  if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 29 && item.msgType !== 131) {
+  if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 29) {
     try {
       const parsedContent = JSON.parse(item.msgContent) || {};
       if (parsedContent && (item.msgType === 5 || item.msgType === 13)) {

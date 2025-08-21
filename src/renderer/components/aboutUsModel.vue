@@ -7,7 +7,7 @@ const { ipcRenderer } = window.electron;
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 import UpdateNotification from "./UpdateNotification.vue";
-import { CHILD_VERSION } from "@/constants/config";
+import { VERSION_BETA } from "@/constants/config";
 import { createMessage } from "@/common/plugins/globalMessage";
 const chatStore = useChatStore();
 import useI18nPath from "@/hook/useI18n";
@@ -38,9 +38,11 @@ const getObjInfo = async () => {
   }
 };
 getObjInfo();
-const version = ref("2.6.0");
+const version = ref("");
+const versionName = ref('')
 const getVersion = async () => {
   version.value = await getState("appVersion");
+  versionName.value = VERSION_BETA?VERSION_BETA:version.value
 };
 getVersion();
 const emit = defineEmits(["update:modelValue"]);
@@ -85,7 +87,7 @@ ${getI18nPath('chip')}: ${systemInfo.value.chip}
 ${getI18nPath('cpu')}: ${systemInfo.value.architecture}
 ${getI18nPath('systeamVersion')}: ${systemInfo.value.release}
 ${getI18nPath('systeamLanguage')}: ${systemInfo.value.language}
-${getI18nPath('appVersion')}: v${version}${CHILD_VERSION}
+${getI18nPath('appVersion')}: v${versionName.value}
 ${getI18nPath('networkInfo')}: ${systemInfo.value.network && systemInfo.value.network.length > 0 ? systemInfo.value.network[0].type : "无网络信息"}
 ${getI18nPath('resolution')}: ${systemInfo.value.displays.map((item) => `(${item.size.width}x${item.size.height}/${item.label || "内置显示屏"})`).join(", ")}
       `;
@@ -199,7 +201,7 @@ const handleCloseQuestionDialog = () => {
         <div class="versionMsg">
           <p class="versionMsg-title">{{ getI18nPath('versionTittle') }}</p>
           <p class="versionMsg-version">
-            V{{ version }}{{ CHILD_VERSION }}
+            V{{ versionName }}
             <span v-if="nodeEnvTitle"> {{ nodeEnvTitle }}</span>
           </p>
         </div>
@@ -252,7 +254,7 @@ const handleCloseQuestionDialog = () => {
       </div>
       <div class="userSystemClass">
         <div class="userSystemClass-title">{{ getI18nPath('appVersion') }}:</div>
-        <div class="userSystemClass-msg">V{{ version }}{{ CHILD_VERSION }}</div>
+        <div class="userSystemClass-msg">V{{ versionName }}</div>
       </div>
       <div class="userSystemClass">
         <div class="userSystemClass-title">{{ getI18nPath('networkInfo') }}:</div>

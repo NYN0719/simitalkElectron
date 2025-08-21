@@ -211,7 +211,7 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf,fromSer
     const msgContentDataParse = JSON.parse(msgData.msgContent);
     msgData = { ...msgData, ...msgContentDataParse };
   } catch (error) {
-    if (msgType !== 0 && msgType !== 131) {
+    if (msgType !== 0) {
       console.log("pushDataChat 解析失败", error);
     }
   }
