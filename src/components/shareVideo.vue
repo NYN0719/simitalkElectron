@@ -135,7 +135,7 @@ function playVideo() {
 }
 .share-media{
   width: 90%;
-  max-height: 350px;
+  max-height: 300px;
   margin: 0 auto;
   margin-top: 28px;
   border-radius: 14px;
@@ -158,7 +158,7 @@ function playVideo() {
   position: absolute;
   inset: 0;
   max-width: 100%;
-  max-height: 500px;
+  max-height: 300px;
   width: auto;
   height: auto;
   object-fit: contain;
@@ -206,7 +206,7 @@ function playVideo() {
   appearance: none;
   display: block;
   max-width: 100%;
-  max-height: 500px;
+  max-height: 300px;
   width: auto;
   height: auto;
   object-fit: contain;

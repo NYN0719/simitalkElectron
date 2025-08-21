@@ -1491,7 +1491,7 @@ async function forceReloadCommunityImages() {
 .video-el {
   width: 90%;
   max-width: 100%;
-  max-height: 350px;
+  max-height: 300px; /*部分浏览器视频过高会盖住 前往查看按钮，故调整为350px */
   /* width: auto; */
   height: auto;
   border-radius: 14px;
