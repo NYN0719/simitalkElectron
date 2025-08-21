@@ -135,7 +135,7 @@ function playVideo() {
 }
 .share-media{
   width: 90%;
-  max-height: 500px;
+  max-height: 350px;
   margin: 0 auto;
   margin-top: 28px;
   border-radius: 14px;

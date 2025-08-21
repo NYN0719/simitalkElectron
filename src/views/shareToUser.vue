@@ -1491,7 +1491,7 @@ async function forceReloadCommunityImages() {
 .video-el {
   width: 90%;
   max-width: 100%;
-  max-height: 500px;
+  max-height: 350px;
   /* width: auto; */
   height: auto;
   border-radius: 14px;
