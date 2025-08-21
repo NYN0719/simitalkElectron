@@ -493,15 +493,15 @@ function getShareText() {
   const contentType = shareInfo.value.contentType
   switch (contentType) {
     case 'image':
-      return '给你分享了一个图片'
+      return t('shareToUser.shareTypes.image')
     case 'file':
-      return '给你分享了一个文件'
+      return t('shareToUser.shareTypes.file')
     case 'video':
-      return '给你分享了一个视频'
+      return t('shareToUser.shareTypes.video')
     case 'community':
-      return '给你分享了一个文章'
+      return t('shareToUser.shareTypes.community')
     default:
-      return ''
+      return t('shareToUser.shareTypes.default')
   }
 }
 
@@ -1000,46 +1000,61 @@ async function forceReloadCommunityImages() {
             </div>
           </div>
           <!-- 评论内容 -->
-          <div class="more-comments" v-if="activeTab === 'comment' && comments.length">
-            <div v-for="(comment, idx) in comments" :key="idx" class="comment-item">
-              <div class="people-info">
-                <div class="comment-avatar">
-                  <img :src="comment.userHeadUrl" class="comment-avatar-img" />
-                </div>
-                <div class="comment-name-time">
-                  <div class="comment-name">
-                    <span>{{ comment.userNick }}</span>
+          <div class="more-comments" v-if="activeTab === 'comment'">
+            <template v-if="comments.length">
+              <div v-for="(comment, idx) in comments" :key="idx" class="comment-item">
+                <div class="people-info">
+                  <div class="comment-avatar">
+                    <img :src="comment.userHeadUrl" class="comment-avatar-img" />
                   </div>
-                  <div class="comment-time">
-                    <span>{{ comment.createTime }}</span>
+                  <div class="comment-name-time">
+                    <div class="comment-name">
+                      <span>{{ comment.userNick }}</span>
+                    </div>
+                    <div class="comment-time">
+                      <span>{{ comment.createTime }}</span>
+                    </div>
                   </div>
                 </div>
+                <div class="comment-content">
+                  {{ comment.content }}
+                </div>
+                <div class="comment-like-icon">
+                  <img src="../assets/images/comment-like.png" class="comment-like" />
+                  <p class="like-num">{{ comment.likeCount }}</p>
+                </div>
+                <div class="comment-line"></div>
               </div>
-              <div class="comment-content">
-                {{ comment.content }}
+            </template>
+            <div v-else class="empty-state">
+              <div class="empty-icon">
+                <img src="../assets/images/comment-icon.png" alt="no comments" />
               </div>
-              <div class="comment-like-icon">
-                <img src="../assets/images/comment-like.png" class="comment-like" />
-                <p class="like-num">{{ comment.likeCount }}</p>
-              </div>
-              <div class="comment-line"></div>
+              <div class="empty-text">{{ $t('detailsView.noComments') }}</div>
             </div>
           </div>
           <!-- 点赞内容 -->
           <div class="more-like" v-if="activeTab === 'like'">
-            <div v-if="likeUsers.length === 0" style="color: #999; padding: 16px 0"></div>
-            <div class="likepeople-info" v-for="(user, idx) in likeUsers" :key="idx">
-              <div class="avatar">
-                <img :src="user.userHeaderUrl" class="like-avatar" />
-              </div>
-              <div class="like-name-time">
-                <div class="like-name">
-                  <span>{{ user.userNick }}</span>
+            <template v-if="likeUsers.length">
+              <div class="likepeople-info" v-for="(user, idx) in likeUsers" :key="idx">
+                <div class="avatar">
+                  <img :src="user.userHeaderUrl" class="like-avatar" />
                 </div>
-                <div class="like-time">
-                  <span>{{ user.likeTime }}</span>
+                <div class="like-name-time">
+                  <div class="like-name">
+                    <span>{{ user.userNick }}</span>
+                  </div>
+                  <div class="like-time">
+                    <span>{{ user.likeTime }}</span>
+                  </div>
                 </div>
               </div>
+            </template>
+            <div v-else class="empty-state">
+              <div class="empty-icon">
+                <img src="../assets/images/nolike-icon.png" alt="no likes" />
+              </div>
+              <div class="empty-text">{{ $t('detailsView.noLikes') }}</div>
             </div>
           </div>
         </div>
@@ -1860,6 +1875,33 @@ font-weight: 400;
   font-style: normal;
   font-weight: 400;
   line-height: normal;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+  width: 100%;
+}
+
+.empty-icon {
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.empty-icon img {
+  width: 40px;
+  height: 40px;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 14px;
+  color: #999;
 }
 
 .card-swiper {

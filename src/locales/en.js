@@ -50,7 +50,14 @@ export default {
       title:"Invite Friends",
       download:'Download',
       goToApp:'Go to View',
-      downTips:'File has started downloading, please check in the browser'
+      downTips:'File has started downloading, please check in the browser',
+      shareTypes: {
+        image: 'Shared an image with you',
+        file: 'Shared a file with you',
+        video: 'Shared a video with you',
+        community: 'Shared an article with you',
+        default: ''
+      }
     }
 
 }

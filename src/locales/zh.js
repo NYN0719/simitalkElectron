@@ -53,7 +53,14 @@ export default {
       title:"好友邀请",
       download:'下载',
       goToApp:'前往查看',
-      downTips:'文件已开始下载，请在浏览器中查看'
+      downTips:'文件已开始下载，请在浏览器中查看',
+      shareTypes: {
+        image: '给你分享了一个图片',
+        file: '给你分享了一个文件',
+        video: '给你分享了一个视频',
+        community: '给你分享了一个文章',
+        default: ''
+      }
     }
 
     
