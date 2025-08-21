@@ -464,7 +464,7 @@ export default {
           ctrlEnterSend: '按 Ctrl + Enter 发送',
           commandEnterSend: '按 Command + Enter 发送',
           buttonSend: '仅使用发送按钮发送',
-          isMute:'您已被禁言,无法发送消息',
+          isMute:'您已被禁言，无法发送消息',
         },  
         editProfile: {
           //  个人资料

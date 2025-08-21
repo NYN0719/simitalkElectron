@@ -960,6 +960,9 @@ watch(
   () => nowSession.value.thirdID,
   (newVal, oldVal) => {
     if (newVal) {
+      groupDetail.value = {
+        groupType: true,
+      }
       groupInfoWithUserList.value = null;
       apiController.abortAll();
       moredrawer.value = false;
