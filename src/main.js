@@ -1,4 +1,5 @@
 import { createApp } from 'vue'
+import { initOssBaseUrl } from './config'
 import App from './App.vue'
 import router from './router'
 import './assets/styles/reset.css'
@@ -12,16 +13,15 @@ import { getUrlParam } from '@/utils/getUrlParam'
 axios.defaults.headers.post['Content-Type'] = 'application/json'
 axios.defaults.timeout = 10000
 
-// 创建 Vue 实例
-const app = createApp(App)
-app.use(i18n)  
-app.use(VueLazyLoad, {
-    error: '/h5/community/chainless/default.png',
-    loading: '/h5/community/chainless/default.png',
+// 在应用挂载前等待地址初始化，确保渲染前就已替换
+initOssBaseUrl().finally(() => {
+    const app = createApp(App)
+    app.use(i18n)
+    app.use(VueLazyLoad, {
+        error: '/h5/community/chainless/default.png',
+        loading: '/h5/community/chainless/default.png',
+    })
+    app.use(router)
+    app.config.globalProperties.$getUrlParam = getUrlParam
+    app.mount('#app')
 })
-// 使用路由
-app.use(router)
-app.config.globalProperties.$getUrlParam = getUrlParam
-
-// 挂载应用
-app.mount('#app')

@@ -1,26 +1,30 @@
 <script setup>
-import { ref, onMounted, nextTick ,computed} from 'vue'
-import { getUserShareInfo, getCommunityInfo, getCommentList, getLikeUserList } from '@/api/home'
-import { Swiper, SwiperSlide } from 'swiper/vue'
-import 'swiper/css'
-import 'swiper/css/pagination'
-import { Pagination } from 'swiper/modules'
-import AppDialog from '@/components/AppDialog.vue'
-import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { ref, onMounted, nextTick, computed } from "vue";
+import {
+  getUserShareInfo,
+  getCommunityInfo,
+  getCommentList,
+  getLikeUserList,
+} from "@/api/home";
+import { Swiper, SwiperSlide } from "swiper/vue";
+import "swiper/css";
+import "swiper/css/pagination";
+import { Pagination } from "swiper/modules";
+import AppDialog from "@/components/AppDialog.vue";
+import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 import { BASE_OSS_URL } from "@/config";
 
-
-const { t } = useI18n()
-const router = useRouter()
+const { t } = useI18n();
+const router = useRouter();
 
 // minimal timing logger (fix pageStartMs undefined)
-const pageStartMs = ref(0)
+const pageStartMs = ref(0);
 function logStep(message) {
   try {
-    const base = pageStartMs.value || performance.now()
-    const delta = (performance.now() - base).toFixed(1)
-    console.log(`[shareToUser][+${delta}ms] ${message}`)
+    const base = pageStartMs.value || performance.now();
+    const delta = (performance.now() - base).toFixed(1);
+    console.log(`[shareToUser][+${delta}ms] ${message}`);
   } catch {
     // no-op
   }
@@ -29,239 +33,237 @@ function logStep(message) {
 // OSS 加速域名替换
 function replaceOssHost(url) {
   try {
-    const u = new URL(url)
-    return `${BASE_OSS_URL}${u.pathname}${u.search}${u.hash}`
+    const u = new URL(url);
+    return `${BASE_OSS_URL}${u.pathname}${u.search}${u.hash}`;
   } catch (e) {
-    return url
+    return url;
   }
 }
 
 // 获取当前日期
 const currentDate = computed(() => {
-  const now = new Date()
-  const year = now.getFullYear()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-})
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+});
 
 // const originalWebSite = url.split('/n')[0]
 //     const newUrl = url.replace(originalWebSite,OSS_WEB_URL)
 //     OSS_WEB_URL = 'https://oss-ga.simitalk.top'
 
-
 // 存储解析出的id值
-const urlId = ref('')
-const currentUrl = ref('')
-const shareInfo = ref(null)
-const loading = ref(false)
-const communityDetail = ref(null) // 存储帖子详情数据
-const comments = ref([]) // 评论列表
-const likeUsers = ref([]) // 点赞用户列表
-const activeTab = ref('comment') // 默认展示评论
-const imageUrl = ref('') // 存储图片的contentUrl
-const videoUrl = ref('') // 存储视频的contentUrl
-const fileName = ref('') // 存储文件名
-const fileSize = ref('') // 存储文件大小
-const shareText = ref('') // 存储分享文本
-const userNick = ref('') // 存储用户昵称
-const userHeadUrl = ref('') // 存储用户头像URL
-const showImagePreview = ref(false) // 图片预览开关
-const previewImageUrl = ref('') // 图片预览地址
-const videoRef = ref(null) // 视频引用
-const videoPoster = ref('') // 视频封面
-const isPlaying = ref(false) // 是否正在播放
-const isLoading = ref(false) // 下载/唤起加载状态
-
+const urlId = ref("");
+const currentUrl = ref("");
+const shareInfo = ref(null);
+const loading = ref(false);
+const communityDetail = ref(null); // 存储帖子详情数据
+const comments = ref([]); // 评论列表
+const likeUsers = ref([]); // 点赞用户列表
+const activeTab = ref("comment"); // 默认展示评论
+const imageUrl = ref(""); // 存储图片的contentUrl
+const videoUrl = ref(""); // 存储视频的contentUrl
+const fileName = ref(""); // 存储文件名
+const fileSize = ref(""); // 存储文件大小
+const shareText = ref(""); // 存储分享文本
+const userNick = ref(""); // 存储用户昵称
+const userHeadUrl = ref(""); // 存储用户头像URL
+const showImagePreview = ref(false); // 图片预览开关
+const previewImageUrl = ref(""); // 图片预览地址
+const videoRef = ref(null); // 视频引用
+const videoPoster = ref(""); // 视频封面
+const isPlaying = ref(false); // 是否正在播放
+const isLoading = ref(false); // 下载/唤起加载状态
 
 // 页面加载时解析URL
 onMounted(() => {
-  pageStartMs.value = performance.now()
-  logStep('mounted')
+  pageStartMs.value = performance.now();
+  logStep("mounted");
   // 预连接 OSS 加速域，降低握手延迟
   try {
-    const link = document.createElement('link')
-    link.rel = 'preconnect'
-    link.href = OSS_WEB_URL
-    link.crossOrigin = 'anonymous'
-    document.head.appendChild(link)
+    const link = document.createElement("link");
+    link.rel = "preconnect";
+    link.href = OSS_WEB_URL;
+    link.crossOrigin = "anonymous";
+    document.head.appendChild(link);
   } catch {}
   // 检查设备类型
-  const device = detectDevice()
-  
-  parseUrlId()
+  const device = detectDevice();
+
+  parseUrlId();
   // 移除自动触发系统弹窗，改为在数据加载完成后触发
-})
+});
 // 解析URL参数获取id值
 function parseUrlId() {
   try {
     // 获取完整的URL
-    const fullUrl = window.location.href
-    currentUrl.value = fullUrl
-    
+    const fullUrl = window.location.href;
+    currentUrl.value = fullUrl;
+
     // 处理hash路由中的参数
-    let id = null
-    
+    let id = null;
+
     // 方法1: 尝试从hash中解析参数
-    if (fullUrl.includes('#')) {
-      const hashPart = fullUrl.split('#')[1]
-      
-      if (hashPart.includes('?')) {
-        const params = new URLSearchParams(hashPart.split('?')[1])
-        id = params.get('id')
+    if (fullUrl.includes("#")) {
+      const hashPart = fullUrl.split("#")[1];
+
+      if (hashPart.includes("?")) {
+        const params = new URLSearchParams(hashPart.split("?")[1]);
+        id = params.get("id");
       }
     }
-    
+
     // 方法2: 如果hash中没有，尝试从search中获取
     if (!id) {
-      const urlParams = new URLSearchParams(window.location.search)
-      id = urlParams.get('id')
+      const urlParams = new URLSearchParams(window.location.search);
+      id = urlParams.get("id");
     }
-    
+
     // 方法3: 使用正则表达式直接匹配
     if (!id) {
-      const match = fullUrl.match(/[?&]id=([^&#]*)/)
+      const match = fullUrl.match(/[?&]id=([^&#]*)/);
       if (match) {
-        id = match[1]
+        id = match[1];
       }
     }
-    
+
     if (id) {
-      urlId.value = id
+      urlId.value = id;
       // 获取到ID后，调用getUserShareInfo函数
-      fetchShareInfo(id)
+      fetchShareInfo(id);
     } else {
       // 即使没有找到ID，也触发系统弹窗
       setTimeout(() => {
-        autoLaunchApp()
-      }, 1000)
+        autoLaunchApp();
+      }, 1000);
     }
   } catch (error) {
     // 即使解析出错，也触发系统弹窗
     setTimeout(() => {
-      autoLaunchApp()
-    }, 1000)
+      autoLaunchApp();
+    }, 1000);
   }
 }
 
 // 调用getUserShareInfo函数获取分享信息
 async function fetchShareInfo(shareId) {
   try {
-    loading.value = true
-    const response = await getUserShareInfo(shareId)
+    loading.value = true;
+    const response = await getUserShareInfo(shareId);
 
     if (response.data?.content) {
-      shareInfo.value = response.data.content
+      shareInfo.value = response.data.content;
 
       // 提取contentType和contentUrl
-      const contentType = response.data?.content?.contentType
-      const contentUrl = response.data?.content?.contentUrl
+      const contentType = response.data?.content?.contentType;
+      const contentUrl = response.data?.content?.contentUrl;
 
       // 无论contentType是什么，都存储通用信息
-      const contentData = response.data?.content
+      const contentData = response.data?.content;
       if (contentData) {
-        shareText.value = contentData.sareText || ''
-        userNick.value = contentData.userNick || ''
-        userHeadUrl.value = contentData.userHeadUrl || ''
+        shareText.value = contentData.sareText || "";
+        userNick.value = contentData.userNick || "";
+        userHeadUrl.value = contentData.userHeadUrl || "";
       }
 
       // 可以根据contentType做不同的处理
       if (contentType) {
         // 当contentType为none时，跳转到downView页面
-        if (contentType === 'none') {
-          router.replace({ path: '/download', query: { ct: 'none' } })
-          return
+        if (contentType === "none") {
+          router.replace({ path: "/download", query: { ct: "none" } });
+          return;
         }
 
         // 当contentType为community时，解析contentUrl中的id并获取帖子详情
-        if (contentType === 'community' && contentUrl) {
-          await fetchCommunityDetail(contentUrl)
-          
+        if (contentType === "community" && contentUrl) {
+          await fetchCommunityDetail(contentUrl);
+
           // 提取communityId并更新meta标签
-          const communityId = extractCommunityId(contentUrl)
+          const communityId = extractCommunityId(contentUrl);
           if (communityId) {
-            updateMetaTag(communityId)
+            updateMetaTag(communityId);
             // 数据加载完成后，触发系统弹窗
             setTimeout(() => {
-              autoLaunchApp()
-            }, 1000) // 延迟1秒，确保meta标签更新完成
+              autoLaunchApp();
+            }, 1000); // 延迟1秒，确保meta标签更新完成
           }
-        } else if (contentType === 'community' && !contentUrl) {
+        } else if (contentType === "community" && !contentUrl) {
           // 即使没有contentUrl，也触发系统弹窗
           setTimeout(() => {
-            autoLaunchApp()
-          }, 1000)
+            autoLaunchApp();
+          }, 1000);
         }
 
         // 当contentType为image时，存储contentUrl
-        if (contentType === 'image' && contentUrl) {
-          const replaced = replaceOssHost(contentUrl)
+        if (contentType === "image" && contentUrl) {
+          const replaced = replaceOssHost(contentUrl);
           // 强制使用新地址重新发起请求：先清空再赋值
-          imageUrl.value = ''
-          await nextTick()
-          imageUrl.value = replaced
+          imageUrl.value = "";
+          await nextTick();
+          imageUrl.value = replaced;
           // 轻量预取，确保请求已发起
-          prefetchImage(replaced)
+          prefetchImage(replaced);
           // 数据加载完成后，触发系统弹窗
           setTimeout(() => {
-            autoLaunchApp()
-          }, 1000)
+            autoLaunchApp();
+          }, 1000);
         }
 
         // 当contentType为video时，存储contentUrl
-        if (contentType === 'video' && contentUrl) {
-          const replaced = replaceOssHost(contentUrl)
+        if (contentType === "video" && contentUrl) {
+          const replaced = replaceOssHost(contentUrl);
           // 强制使用新地址重新发起请求：先清空再赋值
-          videoUrl.value = ''
-          await nextTick()
-          videoUrl.value = replaced
+          videoUrl.value = "";
+          await nextTick();
+          videoUrl.value = replaced;
           // 轻量预取
-          prefetchVideoMetadata(replaced)
+          prefetchVideoMetadata(replaced);
           // 数据加载完成后，触发系统弹窗
           setTimeout(() => {
-            autoLaunchApp()
-          }, 1000)
+            autoLaunchApp();
+          }, 1000);
         }
 
         // 当contentType为file时，提取fileName和fileSize
-        if (contentType === 'file') {
-          const fileData = response.data?.content
+        if (contentType === "file") {
+          const fileData = response.data?.content;
           if (fileData) {
-            fileName.value = fileData.fileName || '未知文件'
+            fileName.value = fileData.fileName || "未知文件";
             // 将字节转换为人类可读
-            const originalFileSize = fileData.fileSize
-            fileSize.value = convertBytesToHuman(originalFileSize)
+            const originalFileSize = fileData.fileSize;
+            fileSize.value = convertBytesToHuman(originalFileSize);
             // 替换文件直链域名
             if (fileData.contentUrl) {
-              shareInfo.value.contentUrl = replaceOssHost(fileData.contentUrl)
+              shareInfo.value.contentUrl = replaceOssHost(fileData.contentUrl);
             }
             // 数据加载完成后，触发系统弹窗
             setTimeout(() => {
-              autoLaunchApp()
-            }, 1000)
+              autoLaunchApp();
+            }, 1000);
           }
         }
       } else {
         // 当contentType为none时，跳转到downView页面
-        router.replace({ path: '/download', query: { ct: 'none' } })
+        router.replace({ path: "/download", query: { ct: "none" } });
         // 跳转前也触发系统弹窗（可按需保留/移除）
         setTimeout(() => {
-          autoLaunchApp()
-        }, 1000)
+          autoLaunchApp();
+        }, 1000);
       }
     } else {
       // 即使没有获取到分享信息，也触发系统弹窗
       setTimeout(() => {
-        autoLaunchApp()
-      }, 1000)
+        autoLaunchApp();
+      }, 1000);
     }
   } catch (error) {
     // 即使出错，也触发系统弹窗
     setTimeout(() => {
-      autoLaunchApp()
-    }, 1000)
+      autoLaunchApp();
+    }, 1000);
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
@@ -269,29 +271,29 @@ async function fetchShareInfo(shareId) {
 async function fetchCommunityDetail(contentUrl) {
   try {
     // 解析contentUrl中的id
-    let articleId = null
+    let articleId = null;
 
     // 尝试从URL中提取id参数
-    if (contentUrl.includes('id=')) {
-      const match = contentUrl.match(/[?&]id=([^&#]*)/)
+    if (contentUrl.includes("id=")) {
+      const match = contentUrl.match(/[?&]id=([^&#]*)/);
       if (match) {
-        articleId = match[1]
+        articleId = match[1];
       }
     }
 
     // 如果URL中没有id参数，尝试从路径中提取
-    if (!articleId && contentUrl.includes('/details/')) {
-      const match = contentUrl.match(/\/details\/([^\/\?#]+)/)
+    if (!articleId && contentUrl.includes("/details/")) {
+      const match = contentUrl.match(/\/details\/([^\/\?#]+)/);
       if (match) {
-        articleId = match[1]
+        articleId = match[1];
       }
     }
 
     // 如果还是没找到，尝试使用URLSearchParams
     if (!articleId) {
       try {
-        const url = new URL(contentUrl)
-        articleId = url.searchParams.get('id')
+        const url = new URL(contentUrl);
+        articleId = url.searchParams.get("id");
       } catch (urlError) {
         // URLSearchParams解析失败
       }
@@ -299,10 +301,10 @@ async function fetchCommunityDetail(contentUrl) {
 
     if (articleId) {
       // 调用getCommunityInfo获取帖子详情
-      const response = await getCommunityInfo(articleId)
+      const response = await getCommunityInfo(articleId);
 
       if (response.data?.content?.data) {
-        const item = response.data.content.data
+        const item = response.data.content.data;
         // 使用与detailsView.vue相同的key结构存储帖子详情
         communityDetail.value = {
           userHeadUrl: item.userHeadUrl,
@@ -319,35 +321,35 @@ async function fetchCommunityDetail(contentUrl) {
           browseCount: item.browseCount,
           articleId: item.articleId,
           userName: item.userName,
-        }
+        };
         // 社区图片：清空再赋值强制请求，并预取
-        await forceReloadCommunityImages()
+        await forceReloadCommunityImages();
 
         // 获取到帖子详情后，自动获取评论和点赞信息
-        await getComments()
-        await getLikeUsers()
+        await getComments();
+        await getLikeUsers();
       }
     } else {
       // 手动解析的最后尝试
-      const urlParts = contentUrl.split('?')
+      const urlParts = contentUrl.split("?");
       if (urlParts.length > 1) {
-        const queryString = urlParts[1]
+        const queryString = urlParts[1];
 
-        const params = queryString.split('&')
+        const params = queryString.split("&");
         for (const param of params) {
-          const [key, value] = param.split('=')
-          if (key === 'id') {
-            articleId = value
-            break
+          const [key, value] = param.split("=");
+          if (key === "id") {
+            articleId = value;
+            break;
           }
         }
       }
 
       if (articleId) {
-        const response = await getCommunityInfo(articleId)
+        const response = await getCommunityInfo(articleId);
 
         if (response.data?.content?.data) {
-          const item = response.data.content.data
+          const item = response.data.content.data;
           // 使用与detailsView.vue相同的key结构存储帖子详情
           communityDetail.value = {
             userHeadUrl: item.userHeadUrl,
@@ -364,9 +366,9 @@ async function fetchCommunityDetail(contentUrl) {
             browseCount: item.browseCount,
             articleId: item.articleId,
             userName: item.userName,
-          }
+          };
           // 社区图片：清空再赋值强制请求，并预取
-          await forceReloadCommunityImages()
+          await forceReloadCommunityImages();
         }
       }
     }
@@ -423,7 +425,7 @@ function formatTime(ts) {
 
 // 文件大小转换函数：bytes转MB/KB
 function convertBytesToHuman(byteSize) {
-  if (!byteSize || isNaN(byteSize)) return '未知大小';
+  if (!byteSize || isNaN(byteSize)) return "未知大小";
 
   const mb = byteSize / (1024 * 1024);
   if (mb >= 1) {
@@ -436,48 +438,47 @@ function convertBytesToHuman(byteSize) {
 // 文件下载函数
 function downloadFile() {
   if (!shareInfo.value?.contentUrl || !fileName.value) {
-    return
+    return;
   }
 
   try {
-   handleShowToast(t('shareToUser.downTips'))
+    handleShowToast(t("shareToUser.downTips"));
     // 使用fetch下载文件，解决跨域文件名问题
     fetch(shareInfo.value.contentUrl)
-      .then(response => {
+      .then((response) => {
         if (!response.ok) {
-          throw new Error('网络响应错误')
+          throw new Error("网络响应错误");
         }
-        return response.blob()
+        return response.blob();
       })
-      .then(blob => {
+      .then((blob) => {
         // 创建blob URL
-        const url = window.URL.createObjectURL(blob)
+        const url = window.URL.createObjectURL(blob);
 
         // 创建下载链接
-        const link = document.createElement('a')
-        link.href = url
-        link.download = fileName.value // 设置下载后的文件名
-        link.style.display = 'none'
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileName.value; // 设置下载后的文件名
+        link.style.display = "none";
 
         // 添加到DOM中并触发点击
-        document.body.appendChild(link)
-        link.click()
+        document.body.appendChild(link);
+        link.click();
 
         // 清理DOM和blob URL
-        document.body.removeChild(link)
-        window.URL.revokeObjectURL(url)
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
       })
-      .catch(error => {
+      .catch((error) => {
         // 如果fetch失败，回退到原来的方法
-        const link = document.createElement('a')
-        link.href = shareInfo.value.contentUrl
-        link.download = fileName.value
-        link.target = '_blank'
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-      })
-
+        const link = document.createElement("a");
+        link.href = shareInfo.value.contentUrl;
+        link.download = fileName.value;
+        link.target = "_blank";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
   } catch (error) {
     // 文件下载失败
   }
@@ -487,67 +488,67 @@ function downloadFile() {
 // 根据contentType获取分享文本
 function getShareText() {
   if (!shareInfo.value) {
-    return ''
+    return "";
   }
 
-  const contentType = shareInfo.value.contentType
+  const contentType = shareInfo.value.contentType;
   switch (contentType) {
-    case 'image':
-      return t('shareToUser.shareTypes.image')
-    case 'file':
-      return t('shareToUser.shareTypes.file')
-    case 'video':
-      return t('shareToUser.shareTypes.video')
-    case 'community':
-      return t('shareToUser.shareTypes.community')
+    case "image":
+      return t("shareToUser.shareTypes.image");
+    case "file":
+      return t("shareToUser.shareTypes.file");
+    case "video":
+      return t("shareToUser.shareTypes.video");
+    case "community":
+      return t("shareToUser.shareTypes.community");
     default:
-      return t('shareToUser.shareTypes.default')
+      return t("shareToUser.shareTypes.default");
   }
 }
 
 // 添加缺失的函数
 function handleShowToast(message) {
   try {
-    const id = 'global-simple-toast'
-    let toast = document.getElementById(id)
+    const id = "global-simple-toast";
+    let toast = document.getElementById(id);
     if (!toast) {
-      toast = document.createElement('div')
-      toast.id = id
-      toast.style.position = 'fixed'
-      toast.style.left = '50%'
-      toast.style.bottom = '80px'
-      toast.style.transform = 'translateX(-50%)'
-      toast.style.background = 'rgba(0,0,0,0.8)'
-      toast.style.color = '#fff'
-      toast.style.fontSize = '14px'
-      toast.style.padding = '10px 14px'
-      toast.style.borderRadius = '8px'
-      toast.style.zIndex = '99999'
-      toast.style.maxWidth = '80vw'
-      toast.style.textAlign = 'center'
-      toast.style.wordBreak = 'break-word'
-      document.body.appendChild(toast)
+      toast = document.createElement("div");
+      toast.id = id;
+      toast.style.position = "fixed";
+      toast.style.left = "50%";
+      toast.style.bottom = "80px";
+      toast.style.transform = "translateX(-50%)";
+      toast.style.background = "rgba(0,0,0,0.8)";
+      toast.style.color = "#fff";
+      toast.style.fontSize = "14px";
+      toast.style.padding = "10px 14px";
+      toast.style.borderRadius = "8px";
+      toast.style.zIndex = "99999";
+      toast.style.maxWidth = "80vw";
+      toast.style.textAlign = "center";
+      toast.style.wordBreak = "break-word";
+      document.body.appendChild(toast);
     }
-    toast.textContent = message || ''
-    toast.style.display = 'block'
-    clearTimeout((toast).hideTimer)
-    ;(toast).hideTimer = setTimeout(() => {
-      toast && (toast.style.display = 'none')
-    }, 2000)
+    toast.textContent = message || "";
+    toast.style.display = "block";
+    clearTimeout(toast.hideTimer);
+    toast.hideTimer = setTimeout(() => {
+      toast && (toast.style.display = "none");
+    }, 2000);
   } catch (e) {
-    console.log('Toast:', message)
+    console.log("Toast:", message);
   }
 }
 
 function openPreview(url) {
-  if (!url) return
-  previewImageUrl.value = url
-  showImagePreview.value = true
+  if (!url) return;
+  previewImageUrl.value = url;
+  showImagePreview.value = true;
 }
 
 function closePreview() {
-  showImagePreview.value = false
-  previewImageUrl.value = ''
+  showImagePreview.value = false;
+  previewImageUrl.value = "";
 }
 
 // 视频事件处理
@@ -555,7 +556,7 @@ function onVideoLoadedMetadata() {
   try {
     if (videoRef.value) {
       // 移动端Safari有时需要先设置到一个很小的时间点再触发seeked
-      videoRef.value.currentTime = 0.1
+      videoRef.value.currentTime = 0.1;
     }
   } catch (e) {
     // 设置currentTime失败
@@ -565,40 +566,40 @@ function onVideoLoadedMetadata() {
 function onVideoCanPlay() {
   if (!videoPoster.value) {
     // 若还没有封面，尝试捕获
-    captureFirstFrame()
+    captureFirstFrame();
   }
 }
 
 function onVideoPlay() {
-  isPlaying.value = true
+  isPlaying.value = true;
 }
 
 function onVideoPause() {
-  isPlaying.value = false
+  isPlaying.value = false;
 }
 
 function onVideoSeeked() {
   // seeked后再抓取，成功率更高
   if (!videoPoster.value) {
-    captureFirstFrame()
+    captureFirstFrame();
   }
 }
 
 function captureFirstFrame() {
-  if (!videoRef.value) return
+  if (!videoRef.value) return;
   try {
-    const v = videoRef.value
-    const width = v.videoWidth || 0
-    const height = v.videoHeight || 0
-    if (!width || !height) return
-    const canvas = document.createElement('canvas')
-    canvas.width = width
-    canvas.height = height
-    const ctx = canvas.getContext('2d')
-    ctx.drawImage(v, 0, 0, width, height)
-    const dataUrl = canvas.toDataURL('image/jpeg')
-    if (dataUrl && dataUrl.startsWith('data:image')) {
-      videoPoster.value = dataUrl
+    const v = videoRef.value;
+    const width = v.videoWidth || 0;
+    const height = v.videoHeight || 0;
+    if (!width || !height) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(v, 0, 0, width, height);
+    const dataUrl = canvas.toDataURL("image/jpeg");
+    if (dataUrl && dataUrl.startsWith("data:image")) {
+      videoPoster.value = dataUrl;
     }
   } catch (error) {
     // 跨域或其他原因会失败，安全降级，不中断
@@ -607,128 +608,128 @@ function captureFirstFrame() {
 
 function playVideo() {
   if (videoRef.value) {
-    videoRef.value.play()
+    videoRef.value.play();
   }
 }
-
 
 // 返回上一页
 function goBack() {
   if (window.history.length > 1) {
-    window.history.back()
+    window.history.back();
   } else {
-    window.location.replace(window.location.origin)
+    window.location.replace(window.location.origin);
   }
 }
 
-const showDialog = ref(false)
+const showDialog = ref(false);
 
 function handleShowDialog() {
-  showDialog.value = true
+  showDialog.value = true;
 }
 
 // 提取communityId的函数
 const extractCommunityId = (contentUrl) => {
   try {
     // 尝试从URL中提取id参数
-    if (contentUrl.includes('id=')) {
-      const match = contentUrl.match(/[?&]id=([^&#]*)/)
+    if (contentUrl.includes("id=")) {
+      const match = contentUrl.match(/[?&]id=([^&#]*)/);
       if (match) {
-        return match[1]
+        return match[1];
       }
     }
-    
+
     // 如果URL中没有id参数，尝试从路径中提取
-    if (contentUrl.includes('/details/')) {
-      const match = contentUrl.match(/\/details\/([^\/\?#]+)/)
+    if (contentUrl.includes("/details/")) {
+      const match = contentUrl.match(/\/details\/([^\/\?#]+)/);
       if (match) {
-        return match[1]
+        return match[1];
       }
     }
-    
+
     // 如果还是没找到，尝试使用URLSearchParams
     try {
-      const url = new URL(contentUrl)
-      const id = url.searchParams.get('id')
+      const url = new URL(contentUrl);
+      const id = url.searchParams.get("id");
       if (id) {
-        return id
+        return id;
       }
     } catch (urlError) {
-      console.log('URLSearchParams解析失败:', urlError)
+      console.log("URLSearchParams解析失败:", urlError);
     }
-    
+
     // 手动解析的最后尝试
-    const urlParts = contentUrl.split('?')
+    const urlParts = contentUrl.split("?");
     if (urlParts.length > 1) {
-      const queryString = urlParts[1]
-      const params = queryString.split('&')
+      const queryString = urlParts[1];
+      const params = queryString.split("&");
       for (const param of params) {
-        const [key, value] = param.split('=')
-        if (key === 'id') {
-          return value
+        const [key, value] = param.split("=");
+        if (key === "id") {
+          return value;
         }
       }
     }
-    
-    return null
+
+    return null;
   } catch (error) {
-    console.error('提取communityId失败:', error)
-    return null
+    console.error("提取communityId失败:", error);
+    return null;
   }
-}
+};
 
 // 更新meta标签的函数
 const updateMetaTag = (communityId) => {
   try {
     // 查找现有的apple-itunes-app meta标签
-    let metaTag = document.querySelector('meta[name="apple-itunes-app"]')
-    
+    let metaTag = document.querySelector('meta[name="apple-itunes-app"]');
+
     if (!metaTag) {
       // 如果不存在，创建一个新的
-      metaTag = document.createElement('meta')
-      metaTag.name = 'apple-itunes-app'
-      document.head.appendChild(metaTag)
+      metaTag = document.createElement("meta");
+      metaTag.name = "apple-itunes-app";
+      document.head.appendChild(metaTag);
     }
-    
+
     // 更新content属性，包含communityId参数
-    metaTag.content = `app-id=6739809806, app-argument=simi://community?communityId=${communityId}`
-    
+    metaTag.content = `app-id=6739809806, app-argument=simi://community?communityId=${communityId}`;
+
     // 存储当前的communityId
-    currentCommunityId.value = communityId
+    currentCommunityId.value = communityId;
   } catch (error) {
     // 更新meta标签失败
   }
-}
+};
 
 // 自动唤起App（使用系统级弹窗）
 const autoLaunchApp = () => {
   const device = detectDevice();
-  const isMobile = device === 'ios' || device === 'android';
-  
+  const isMobile = device === "ios" || device === "android";
+
   if (isMobile) {
     // 移动端设备，直接尝试唤起App，让系统处理确认弹窗
     handleDownload();
   }
-}
+};
 
 // 定义应用 URL Scheme（需替换为实际值）
-const APP_SCHEME_ANDROID = "simi://open"
-const APP_SCHEME_IOS = "simi://open"
+const APP_SCHEME_ANDROID = "simi://open";
+const APP_SCHEME_IOS = "simi://open";
 
 // 存储当前的communityId
-const currentCommunityId = ref('')
+const currentCommunityId = ref("");
 
 // 定义下载链接
-const DOWNLOAD_IOS = 'https://simitalk.top/downLoad'
-const DOWNLOAD_ANDROID = 'https://idpdeuxb29fz.objectstorage.ap-tokyo-1.oci.customer-oci.com/n/idpdeuxb29fz/b/bucket-im/o/package/simitalk_release.apk'
+const DOWNLOAD_IOS = "https://simitalk.top/downLoad";
+const DOWNLOAD_ANDROID =
+  "https://idpdeuxb29fz.objectstorage.ap-tokyo-1.oci.customer-oci.com/n/idpdeuxb29fz/b/bucket-im/o/package/simitalk_release.apk";
 
 // 设备类型检测
 const detectDevice = () => {
-  const ua = navigator.userAgent.toLowerCase()
-  if (/iphone|ipad|ipod/.test(ua)) return 'ios'
-  if (/android/.test(ua)) return 'android'
-  return 'other'
-}
+  const ua = navigator.userAgent.toLowerCase();
+  if (/iphone|ipad|ipod/.test(ua)) return "ios";
+  if (/android/.test(ua)) return "android";
+  return "other";
+};
 
 // 应用打开判断逻辑
 const handleDownload = () => {
@@ -736,7 +737,7 @@ const handleDownload = () => {
   isLoading.value = true;
 
   const device = detectDevice();
-  const isMobile = device === 'ios' || device === 'android';
+  const isMobile = device === "ios" || device === "android";
 
   if (!isMobile) {
     window.location.href = DOWNLOAD_IOS;
@@ -744,58 +745,64 @@ const handleDownload = () => {
     return;
   }
 
-  if (device === 'ios') {
+  if (device === "ios") {
     // iOS设备：使用系统级弹窗方式
     let scheme;
-    if (shareInfo.value?.contentType === 'community' && currentCommunityId.value) {
+    if (
+      shareInfo.value?.contentType === "community" &&
+      currentCommunityId.value
+    ) {
       // 如果是社区文章，使用包含communityId的URL
       scheme = `simi://community?communityId=${currentCommunityId.value}`;
     } else {
       // 其他情况使用默认的URL Scheme
       scheme = APP_SCHEME_IOS;
     }
-    
+
     // 使用系统级弹窗方式
     window.location.href = scheme;
-    
+
     // 设置超时重置
     setTimeout(() => {
       isLoading.value = false;
     }, 2000);
-    
+
     return;
   }
 
   // Android设备：使用原来的逻辑
   let scheme;
-  if (shareInfo.value?.contentType === 'community' && currentCommunityId.value) {
+  if (
+    shareInfo.value?.contentType === "community" &&
+    currentCommunityId.value
+  ) {
     // 如果是社区文章，使用包含communityId的URL
     scheme = `simi://community?communityId=${currentCommunityId.value}`;
   } else {
     // 其他情况使用默认的URL Scheme
     scheme = APP_SCHEME_ANDROID;
   }
-  
+
   let timer;
 
   function onVisibilityChange() {
-    if (document.visibilityState === 'hidden') {
+    if (document.visibilityState === "hidden") {
       clearTimeout(timer);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       isLoading.value = false;
     }
   }
 
-  document.addEventListener('visibilitychange', onVisibilityChange);
+  document.addEventListener("visibilitychange", onVisibilityChange);
   window.location.href = scheme;
 
   // 添加超时重置，确保isLoading状态能正确重置
   timer = setTimeout(() => {
-    document.removeEventListener('visibilitychange', onVisibilityChange);
+    document.removeEventListener("visibilitychange", onVisibilityChange);
     isLoading.value = false;
-    if (device === 'ios') {
+    if (device === "ios") {
       // window.location.href = DOWNLOAD_IOS;
-    } else if (device === 'android') {
+    } else if (device === "android") {
       // window.location.href = DOWNLOAD_ANDROID;
     }
   }, 2000);
@@ -803,13 +810,17 @@ const handleDownload = () => {
 
 // 轻量级预取（可选）
 function prefetchImage(url) {
-  try { const img = new Image(); img.referrerPolicy = 'no-referrer'; img.src = url } catch {}
+  try {
+    const img = new Image();
+    img.referrerPolicy = "no-referrer";
+    img.src = url;
+  } catch {}
 }
 function prefetchVideoMetadata(url) {
   try {
-    const v = document.createElement('video')
-    v.preload = 'metadata'
-    v.src = url
+    const v = document.createElement("video");
+    v.preload = "metadata";
+    v.src = url;
     // 触发浏览器建连即可，不插入 DOM
   } catch {}
 }
@@ -817,48 +828,48 @@ function prefetchVideoMetadata(url) {
 // 强制使用替换后的社区图片重新发起请求并预取
 async function forceReloadCommunityImages() {
   try {
-    const imgs = Array.isArray(communityDetail.value?.images) ? communityDetail.value.images : []
+    const imgs = Array.isArray(communityDetail.value?.images)
+      ? communityDetail.value.images
+      : [];
     // 清空再赋值，强制用新域名发起请求
-    communityDetail.value.images = []
-    await nextTick()
-    communityDetail.value.images = imgs
-    imgs.forEach((u) => prefetchImage(u))
+    communityDetail.value.images = [];
+    await nextTick();
+    communityDetail.value.images = imgs;
+    imgs.forEach((u) => prefetchImage(u));
   } catch {}
 }
-
 </script>
 
 <template>
-    <div class="box">
-        <div class="header">
-            <div class="title">
-              {{t('shareToUser.title')}}
-            </div>
-            <!-- <img src="@/assets/images/share-back.png" class="back-icon" @click="goBack"> -->
+  <div class="box">
+    <div class="header">
+      <div class="title">
+        {{ t("shareToUser.title") }}
+      </div>
+      <!-- <img src="@/assets/images/share-back.png" class="back-icon" @click="goBack"> -->
+    </div>
+    <div class="down-tips">
+      <div class="down-top">
+        <div class="app-info">
+          <img src="@/assets/images/down-tips.png" class="down-tips-icon" />
+          SimiTalk
         </div>
-        <div class="down-tips">
-            <div class="down-top">
-                <div class="app-info">
-                    <img src="@/assets/images/down-tips.png" class="down-tips-icon">
-                    SimiTalk
-                </div>
         <div class="down-btn" @click="handleDownload">
           <!-- <template v-if="isLoading">
             正在加载...
           </template> -->
-          {{t('shareToUser.download')}}
+          {{ t("shareToUser.download") }}
           <!-- <template v-else>
             下载
           </template> -->
-                </div>
-            </div>
-            <div class="down-doc">
-        {{ shareText || '我在用 Simitalk 聊天，等你上线一起聊～' }}
-            </div>
         </div>
-        <div class="line">
-        </div>
-        <div class="content">
+      </div>
+      <div class="down-doc">
+        {{ shareText || "我在用 Simitalk 聊天，等你上线一起聊～" }}
+      </div>
+    </div>
+    <div class="line"></div>
+    <div class="content">
       <!-- 整体骨架屏 -->
       <template v-if="loading">
         <div class="skeleton-share-info">
@@ -876,50 +887,83 @@ async function forceReloadCommunityImages() {
         </div>
       </template>
       <template v-else>
-            <div class="share-info">
-                <div class="name-avatar">
-                    <div class="avatar">
+        <div class="share-info">
+          <div class="name-avatar">
+            <div class="avatar">
               <img v-lazy="userHeadUrl" class="avatar" />
-                    </div>
-                    <div class="name">
-              {{ userNick }}
-                    </div>
-                </div>
-                <div class="share-text">
-            {{ getShareText() }}
-                </div>
             </div>
-        <div class="share-file" v-if="shareInfo && shareInfo.contentType === 'file'" @click="downloadFile">
-                <div class="share-left">
-                   
-            <div class="file-name">{{ fileName }}</div>
-            <div class="file-size">{{ fileSize }}</div>
-                   
-                </div>
-                <div class="share-right">
-                    <div class="file-icon">
-                        <img src="@/assets/images/file-icon.png" class="file-icon" />
-                    </div>
-                    <div class="file-time">
-                        <span>{{ currentDate }}</span>
-                    </div>
+            <div class="name">
+              {{ userNick }}
+            </div>
+          </div>
+          <div class="share-text">
+            {{ getShareText() }}
           </div>
         </div>
-        <div class="share-img" v-if="shareInfo && shareInfo.contentType === 'image'">
-          <img :src="imageUrl" class="share-img-icon" alt="分享的图片" referrerpolicy="no-referrer" crossorigin="anonymous" @click="openPreview(imageUrl)" />
+        <div
+          class="share-file"
+          v-if="shareInfo && shareInfo.contentType === 'file'"
+          @click="downloadFile"
+        >
+          <div class="share-left">
+            <div class="file-name">{{ fileName }}</div>
+            <div class="file-size">{{ fileSize }}</div>
+          </div>
+          <div class="share-right">
+            <div class="file-icon">
+              <img src="@/assets/images/file-icon.png" class="file-icon" />
+            </div>
+            <div class="file-time">
+              <span>{{ currentDate }}</span>
+            </div>
+          </div>
+        </div>
+        <div
+          class="share-img"
+          v-if="shareInfo && shareInfo.contentType === 'image'"
+        >
+          <img
+            :src="imageUrl"
+            class="share-img-icon"
+            alt="分享的图片"
+            referrerpolicy="no-referrer"
+            crossorigin="anonymous"
+            @click="openPreview(imageUrl)"
+          />
         </div>
         <transition name="fade">
-          <div v-if="showImagePreview" class="preview-mask" @click.self="closePreview">
+          <div
+            v-if="showImagePreview"
+            class="preview-mask"
+            @click.self="closePreview"
+          >
             <img :src="previewImageUrl" class="preview-img" @click.stop />
             <button class="preview-close" @click="closePreview">×</button>
           </div>
         </transition>
-        <div class="share-video" v-if="shareInfo && shareInfo.contentType === 'video'">
+        <div
+          class="share-video"
+          v-if="shareInfo && shareInfo.contentType === 'video'"
+        >
           <div class="video-wrapper">
-            <video ref="videoRef" :src="videoUrl" :poster="videoPoster" crossOrigin="anonymous" class="video-el"
-              controls preload="metadata" muted playsinline webkit-playsinline @loadedmetadata="onVideoLoadedMetadata"
-              @loadeddata="onVideoCanPlay" @canplay="onVideoCanPlay" @play="onVideoPlay" @pause="onVideoPause"
-              @seeked="onVideoSeeked">
+            <video
+              ref="videoRef"
+              :src="videoUrl"
+              :poster="videoPoster"
+              crossOrigin="anonymous"
+              class="video-el"
+              controls
+              preload="metadata"
+              muted
+              playsinline
+              webkit-playsinline
+              @loadedmetadata="onVideoLoadedMetadata"
+              @loadeddata="onVideoCanPlay"
+              @canplay="onVideoCanPlay"
+              @play="onVideoPlay"
+              @pause="onVideoPause"
+              @seeked="onVideoSeeked"
+            >
               您的浏览器不支持视频播放
             </video>
             <!-- 播放按钮遮罩 -->
@@ -934,9 +978,19 @@ async function forceReloadCommunityImages() {
         <!-- <div v-if="shareInfo && shareInfo.contentType === 'community' && !communityDetail && loading" class="loading-tip">
         正在加载帖子详情...
       </div>  -->
-        <div class="share-article" v-if="shareInfo && shareInfo.contentType === 'community' && communityDetail">
+        <div
+          class="share-article"
+          v-if="
+            shareInfo &&
+            shareInfo.contentType === 'community' &&
+            communityDetail
+          "
+        >
           <div class="card-header">
-            <div class="personal-info" @click="handleShowToast(t('homeView.message.downAppTips'))">
+            <div
+              class="personal-info"
+              @click="handleShowToast(t('homeView.message.downAppTips'))"
+            >
               <img v-lazy="communityDetail.userHeadUrl" class="avatar-img" />
               <div class="name-time">
                 <span class="name">{{ communityDetail.userNick }}</span>
@@ -948,21 +1002,39 @@ async function forceReloadCommunityImages() {
               <span class="follow-text">关注</span>
             </div> -->
               <div class="card-menu-icon">
-                <img src="@/assets/images/card-menu.png" class="card-menu-img" />
+                <img
+                  src="@/assets/images/card-menu.png"
+                  class="card-menu-img"
+                />
+              </div>
             </div>
-                </div>
           </div>
           <div class="card-text">
             <div class="card-text-content">{{ communityDetail.content }}</div>
             <!-- <br> -->
-            <div class="card-text-topic" v-for="(topic, idx) in communityDetail.topics" :key="idx">
+            <div
+              class="card-text-topic"
+              v-for="(topic, idx) in communityDetail.topics"
+              :key="idx"
+            >
               #{{ topic }}
             </div>
           </div>
-          <div class="card-img" v-if="communityDetail.images && communityDetail.images.length">
-            <Swiper :slides-per-view="1" :loop="communityDetail.images.length > 1" :modules="[Pagination]"
-              :pagination="{ clickable: true }" class="card-swiper">
-              <SwiperSlide v-for="(img, imgIndex) in communityDetail.images" :key="imgIndex">
+          <div
+            class="card-img"
+            v-if="communityDetail.images && communityDetail.images.length"
+          >
+            <Swiper
+              :slides-per-view="1"
+              :loop="communityDetail.images.length > 1"
+              :modules="[Pagination]"
+              :pagination="{ clickable: true }"
+              class="card-swiper"
+            >
+              <SwiperSlide
+                v-for="(img, imgIndex) in communityDetail.images"
+                :key="imgIndex"
+              >
                 <img :src="img" class="card-img-icon" />
               </SwiperSlide>
             </Swiper>
@@ -989,23 +1061,36 @@ async function forceReloadCommunityImages() {
           <!-- 评论/点赞Tab切换 -->
           <div class="comments-likes">
             <div class="comment-Details" @click="activeTab = 'comment'">
-              <span class="comment-text" :class="{ underline: activeTab === 'comment' }">
-                {{t('detailsView.comment')}}
+              <span
+                class="comment-text"
+                :class="{ underline: activeTab === 'comment' }"
+              >
+                {{ t("detailsView.comment") }}
               </span>
             </div>
             <div class="like-Details" @click="activeTab = 'like'">
-              <span class="like-text" :class="{ underline: activeTab === 'like' }">
-                {{t('detailsView.like')}}
+              <span
+                class="like-text"
+                :class="{ underline: activeTab === 'like' }"
+              >
+                {{ t("detailsView.like") }}
               </span>
             </div>
           </div>
           <!-- 评论内容 -->
           <div class="more-comments" v-if="activeTab === 'comment'">
             <template v-if="comments.length">
-              <div v-for="(comment, idx) in comments" :key="idx" class="comment-item">
+              <div
+                v-for="(comment, idx) in comments"
+                :key="idx"
+                class="comment-item"
+              >
                 <div class="people-info">
                   <div class="comment-avatar">
-                    <img :src="comment.userHeadUrl" class="comment-avatar-img" />
+                    <img
+                      :src="comment.userHeadUrl"
+                      class="comment-avatar-img"
+                    />
                   </div>
                   <div class="comment-name-time">
                     <div class="comment-name">
@@ -1020,7 +1105,10 @@ async function forceReloadCommunityImages() {
                   {{ comment.content }}
                 </div>
                 <div class="comment-like-icon">
-                  <img src="../assets/images/comment-like.png" class="comment-like" />
+                  <img
+                    src="../assets/images/comment-like.png"
+                    class="comment-like"
+                  />
                   <p class="like-num">{{ comment.likeCount }}</p>
                 </div>
                 <div class="comment-line"></div>
@@ -1028,15 +1116,22 @@ async function forceReloadCommunityImages() {
             </template>
             <div v-else class="empty-state">
               <div class="empty-icon">
-                <img src="../assets/images/comment-icon.png" alt="no comments" />
+                <img
+                  src="../assets/images/comment-icon.png"
+                  alt="no comments"
+                />
               </div>
-              <div class="empty-text">{{ $t('detailsView.noComments') }}</div>
+              <div class="empty-text">{{ $t("detailsView.noComments") }}</div>
             </div>
           </div>
           <!-- 点赞内容 -->
           <div class="more-like" v-if="activeTab === 'like'">
             <template v-if="likeUsers.length">
-              <div class="likepeople-info" v-for="(user, idx) in likeUsers" :key="idx">
+              <div
+                class="likepeople-info"
+                v-for="(user, idx) in likeUsers"
+                :key="idx"
+              >
                 <div class="avatar">
                   <img :src="user.userHeaderUrl" class="like-avatar" />
                 </div>
@@ -1054,40 +1149,43 @@ async function forceReloadCommunityImages() {
               <div class="empty-icon">
                 <img src="../assets/images/nolike-icon.png" alt="no likes" />
               </div>
-              <div class="empty-text">{{ $t('detailsView.noLikes') }}</div>
+              <div class="empty-text">{{ $t("detailsView.noLikes") }}</div>
             </div>
           </div>
         </div>
-        </template>
-            <div class="two-btn">
-          <div class="go-app" @click="handleDownload">
-                    {{t('shareToUser.goToApp')}}
-            </div>
+      </template>
+      <div class="two-btn">
+        <div class="go-app" @click="handleDownload">
+          {{ t("shareToUser.goToApp") }}
         </div>
-
+      </div>
     </div>
-    <AppDialog v-model="showDialog" :title="t('AppDialog.title')" :desc="t('AppDialog.desc')"
-      :btnText="t('AppDialog.btnText')" />
-    </div>
+    <AppDialog
+      v-model="showDialog"
+      :title="t('AppDialog.title')"
+      :desc="t('AppDialog.desc')"
+      :btnText="t('AppDialog.btnText')"
+    />
+  </div>
 </template>
 
 <style scoped>
 .box {
-    width: 100%;
-    height: 100vh;
-    overflow: auto;
-    max-width: 768px;
-    margin: 0 auto;
-    background: #F8F8F8;
+  width: 100%;
+  height: 100vh;
+  overflow: auto;
+  max-width: 768px;
+  margin: 0 auto;
+  background: #f8f8f8;
 }
 
 .header {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #000;
-    position: relative;
-    padding: 14px 0px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  position: relative;
+  padding: 14px 0px;
   position: fixed;
   top: 0;
   left: 0;
@@ -1098,23 +1196,22 @@ async function forceReloadCommunityImages() {
 }
 
 .back-icon {
-    width: 22px;
-    height: 22px;
-    position: absolute;
-    top: translateY(-50%);
-    left: 10px;
+  width: 22px;
+  height: 22px;
+  position: absolute;
+  top: translateY(-50%);
+  left: 10px;
 }
 
 .title {
-    color: #EDEDED;
-    font-family: "PingFang SC";
-    font-size: 18.75px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: 34.943px;
+  color: #ededed;
+  font-family: "PingFang SC";
+  font-size: 18.75px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 34.943px;
 
-
-    /* 186.364% */
+  /* 186.364% */
 }
 
 .down-tips {
@@ -1123,14 +1220,14 @@ async function forceReloadCommunityImages() {
   align-items: center;
   justify-content: center;
   padding: 12px 0px;
-  background: #FFF;
+  background: #fff;
   margin-top: 50px;
 }
 
 .line {
-    width: 100%;
-    height: 10px;
-    background-color: #F8F8F8;
+  width: 100%;
+  height: 10px;
+  background-color: #f8f8f8;
 }
 
 .down-top {
@@ -1139,21 +1236,20 @@ async function forceReloadCommunityImages() {
   align-items: center;
   width: 95%;
 
-  color: #3D8AF5;
-font-family: "PingFang SC";
-font-size: 16px;
-font-style: normal;
-font-weight: 600;
+  color: #3d8af5;
+  font-family: "PingFang SC";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
   line-height: 150%;
   /* 24px */
 }
 
 .app-info {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
 .down-tips-icon {
@@ -1162,38 +1258,37 @@ font-weight: 600;
 }
 
 .down-btn {
-    color: #FFF;
-    font-family: "PingFang SC";
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 500;
+  color: #fff;
+  font-family: "PingFang SC";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
   line-height: 150%;
   /* 21px */
 
-    border-radius: 24px;
-    background: #3D8AF5;
-    padding: 5px 20px;
+  border-radius: 24px;
+  background: #3d8af5;
+  padding: 5px 20px;
 }
 
 .down-doc {
   width: 95%;
-    margin-top: 8px;
+  margin-top: 8px;
 
-    color: #000;
-font-family: "PingFang SC";
-font-size: 14px;
-font-style: normal;
-font-weight: 400;
+  color: #000;
+  font-family: "PingFang SC";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
   line-height: 150%;
   /* 21px */
-
 }
 
 .content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .share-info {
@@ -1201,11 +1296,11 @@ font-weight: 400;
   background-color: #fff;
   width: 100%;
   position: relative;
-  border-bottom: 1px solid #D3D3D3;
+  border-bottom: 1px solid #d3d3d3;
 }
 
 .share-info::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: -10px;
   left: 9%;
@@ -1214,11 +1309,11 @@ font-weight: 400;
   height: 0;
   border-left: 10px solid transparent;
   border-right: 10px solid transparent;
-  border-top: 10px solid #D3D3D3;
+  border-top: 10px solid #d3d3d3;
 }
 
 .share-info::before {
-  content: '';
+  content: "";
   position: absolute;
   bottom: -9px;
   left: 9%;
@@ -1232,153 +1327,150 @@ font-weight: 400;
 }
 
 .name-avatar {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
   width: 95%;
-    margin: 0 auto;
-   
+  margin: 0 auto;
 }
 
 .avatar {
-    border-radius: 14px;
-    height: 37px;
-    width: 37px;
+  border-radius: 14px;
+  height: 37px;
+  width: 37px;
 }
 
 .name {
-    color: #000;
-    font-family: "PingFang SC";
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: 150%;
-    /* 24px */
+  color: #000;
+  font-family: "PingFang SC";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 150%;
+  /* 24px */
 }
 
 .share-text {
-    color: #000;
-    font-family: "PingFang SC";
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: 150%;
-    /* 24px */
+  color: #000;
+  font-family: "PingFang SC";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 150%;
+  /* 24px */
 
-
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
   width: 95%;
-    margin: 0 auto;
-    margin-top: 10px;
+  margin: 0 auto;
+  margin-top: 10px;
 }
 
 .share-file {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    width: 90%;
-    margin: 0 auto;
-    padding: 15px;
-    background-color: #fff;
-    border-radius: 12px;
-    margin-top: 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 90%;
+  margin: 0 auto;
+  padding: 15px;
+  background-color: #fff;
+  border-radius: 12px;
+  margin-top: 25px;
 }
 
 .share-left {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: flex-start;
-    flex-wrap: nowrap;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  flex-wrap: nowrap;
 }
 
 .file-name {
-    color: #1A1A1A;
-    font-feature-settings: 'liga' off, 'clig' off;
-    font-family: "SF Pro";
-    font-size: 17px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 18.75px;
-    /* 110.294% */
-    word-wrap: break-word;
-    word-break: break-all;
-    overflow-wrap: break-word;
-    max-width: 100%;
+  color: #1a1a1a;
+  font-feature-settings: "liga" off, "clig" off;
+  font-family: "SF Pro";
+  font-size: 17px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 18.75px;
+  /* 110.294% */
+  word-wrap: break-word;
+  word-break: break-all;
+  overflow-wrap: break-word;
+  max-width: 100%;
 }
 
 .file-size {
-    color: #838993;
-    font-feature-settings: 'liga' off, 'clig' off;
-    font-family: "SF Pro";
-    font-size: 13px;
-    font-style: normal;
-    font-weight: 400;
+  color: #838993;
+  font-feature-settings: "liga" off, "clig" off;
+  font-family: "SF Pro";
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 400;
   line-height: 18.75px;
   /* 144.231% */
 }
 
 .share-right {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   align-items: center;
   width: 22%;
 }
 
 .file-icon {
-    width: 40px;
-    height: 52px;
-    margin-bottom: 15px;
+  width: 40px;
+  height: 52px;
+  margin-bottom: 15px;
 }
 
 .file-time {
-    color: #838993;
-    font-feature-settings: 'liga' off, 'clig' off;
-    font-family: "SF Pro";
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 400;
+  color: #838993;
+  font-feature-settings: "liga" off, "clig" off;
+  font-family: "SF Pro";
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
   line-height: 18.75px;
   white-space: nowrap;
-  }
+}
 
 .two-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 75%;
-    position: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 75%;
+  position: fixed;
   bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 100;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
 }
 
 .go-app {
-    color: #EDEDED;
-    font-family: "PingFang SC";
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 500;
+  color: #ededed;
+  font-family: "PingFang SC";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
   line-height: 150%;
   /* 24px */
-    border-radius: 24px;
+  border-radius: 24px;
 
-    background: #3D8AF5;
-    padding: 11px 38px;
+  background: #3d8af5;
+  padding: 11px 38px;
 }
 
-
 .share-img {
-    width: 323px;
-    height: 428px;
-    border-radius: 14px;
-    margin-top: 34px;
-    box-shadow: 0 4px 13.9px 0 rgba(0, 0, 0, 0.15);
+  width: 323px;
+  height: 428px;
+  border-radius: 14px;
+  margin-top: 34px;
+  box-shadow: 0 4px 13.9px 0 rgba(0, 0, 0, 0.15);
 }
 
 .share-img-icon {
@@ -1471,7 +1563,6 @@ font-weight: 400;
 /* margin-top: 20px;
   text-align: center;
 } */
-
 
 /* 文章样式 */
 .card-header {
@@ -1572,10 +1663,10 @@ font-weight: 400;
   /* 137.5% */
   width: 95%;
   margin: 0 auto;
-  word-break: break-word;          /* 或者 break-all，不含空格的字符串也可断行 */
-  overflow-wrap: anywhere;         /* 更激进的断行，现代浏览器支持更好 */
-  box-sizing: border-box;          /* 避免未来加内边距时的视觉超宽 */
-  max-width: 95%;                 /* 进一步限制 */
+  word-break: break-word; /* 或者 break-all，不含空格的字符串也可断行 */
+  overflow-wrap: anywhere; /* 更激进的断行，现代浏览器支持更好 */
+  box-sizing: border-box; /* 避免未来加内边距时的视觉超宽 */
+  max-width: 95%; /* 进一步限制 */
 }
 
 .card-text-topic {
@@ -2066,7 +2157,7 @@ font-weight: 400;
 /* 过渡动画 */
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity .2s;
+  transition: opacity 0.2s;
 }
 
 .fade-enter-from,
@@ -2103,7 +2194,7 @@ font-weight: 400;
 
 .app-prompt-header {
   width: 100%;
-  background: #F5F8FE;
+  background: #f5f8fe;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -2159,7 +2250,7 @@ font-weight: 400;
 }
 
 .app-prompt-btn.confirm {
-  background: #256DFF;
+  background: #256dff;
   color: #fff;
 }
 
