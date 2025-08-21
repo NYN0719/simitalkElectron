@@ -1652,21 +1652,17 @@ function startVoiceCall(){
             @click="screenshots"
             :title="screenshotShortcutText"
           />
-          <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/call.svg" alt="" @click="startVoiceCall" />
+          
 
         </div>
-        <!-- <div class="tool-right">
-          <img
-            src="../assets/images/svg/call.svg"
-            alt="语音通话"
-            @click="voiceCall('voice')"
-          />
-          <img
+        <div class="tool-right">
+          <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/call.svg" alt="" @click="startVoiceCall" />
+          <!-- <img
             src="../assets/images/svg/videocall.svg"
             alt="视频通话"
             @click="voiceCall('video')"
-          />
-        </div> -->
+          /> -->
+        </div>
       </div>
       <div
         class="constMenu"
