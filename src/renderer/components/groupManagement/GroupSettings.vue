@@ -10,21 +10,24 @@
         <span>{{ getI18nPath('addUser') }}</span>
       </div>
       <div class="user-list">
-        <div class="user-item" v-for="item in duptyGroupList" :key="item.userId">
-          <div class="user-info">
-            <CommonAvatarImage  
-              class="user-avatar"
-              :url="item.userHeadUrl"
-              :name="`user-${item.userId}`"
-              />
-            <span class="user-name">{{ item.markName || item.userMarkName || item.userNick }}</span> 
-            <span class="remove-btn" @click="handleRemoveUser(item)">{{ getI18nPath('remove') }}</span>
+         <RecycleScroller class="scroller" :items="duptyGroupList" :item-size="120" key-field="userId" :buffer="200"
+            :prerender="10" v-slot="{ item }">
+          <div class="user-item" :key="item.userId">
+            <div class="user-info">
+              <CommonAvatarImage  
+                class="user-avatar"
+                :url="item.userHeadUrl"
+                :name="`user-${item.userId}`"
+                />
+              <span class="user-name">{{ item.markName || item.userMarkName || item.userNick }}</span> 
+              <span class="remove-btn" @click="handleRemoveUser(item)">{{ getI18nPath('remove') }}</span>
+            </div>
+            <div class="remove-user-msg">
+              <span>{{ getI18nPath('removeUserMsg') }}</span>
+              <el-switch v-model="item.revokePermissions" :active-value="1" :inactive-value="0" @change="handleRemoveUserMsgChange(item)" />
+            </div>
           </div>
-          <div class="remove-user-msg">
-            <span>{{ getI18nPath('removeUserMsg') }}</span>
-            <el-switch v-model="item.revokePermissions" :active-value="1" :inactive-value="0" @change="handleRemoveUserMsgChange(item)" />
-          </div>
-        </div>
+        </RecycleScroller>
      </div>
     </div>
     <GroupUserManageDialog :list="leftUserList" @refresh="getDuptyGroupList" :groupId="groupId" v-model:visible="visible" />
@@ -60,7 +63,6 @@ const getDuptyGroupList = async () => {
   groupUserList.value = res
   duptyGroupList.value = res.filter(e=>e.isDeputyGroupMaster)
   leftUserList.value = res.filter(e=>!e.isDeputyGroupMaster&&!e.isGroupMaster)
-  console.log(duptyGroupList.value)
 }
 
 

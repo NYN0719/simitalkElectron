@@ -792,7 +792,8 @@ export default {
             deputyMaster: '管理員',
             member: '群成員',
             muteAll: '全體禁言',
-            cancelMuteAll: '取消全體禁言'
+            cancelMuteAll: '取消全體禁言',
+            noData:'暂无数据'
           },
           DisbandGroup: {
             disbandGroup:'解散群聊',

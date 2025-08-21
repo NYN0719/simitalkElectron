@@ -6,8 +6,10 @@ import { useAsyncData } from "@/api";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
+import { RecycleScroller } from "vue-virtual-scroller";
+
 const searkey = ref(""); // 搜索
-const selectList = ref([]); // 选中的好友列表
+const selectList = ref([]); 
 const loading = ref(false);
 
 const props = defineProps({
@@ -105,23 +107,26 @@ watch(() => props.visible, async (val) => {
         <div class="contentFrientList">
           <el-input v-model="searkey" :placeholder="getI18nPath('search')">
           </el-input>
-          <div class="frientListArr">
-            <div class="contentList" v-for="(data, index) in filteredList" :key="index">
-              <div :key="data.userId" class="contentListItem">
-                <div class="checkBox">
-                  <el-checkbox v-model="data.checkBox" size="default" @change="checkChange(data, i)"
-                    :disabled="data.disAble">
-                    <div class="header-box">
-                      <CommonAvatarImage class="header" :url="data.userHeadUrl" :name="`user-${data.userId}`"
-                        style="width: 100%; height: 100%" />
-                    </div>
-                    <span style="padding: 1px 0;color: #000;">{{
-                      data.markName || data.userMarkName || data.userNick
+          <div class="frientListArr" >
+            <RecycleScroller class="scroller" :items="filteredList" :item-size="50" key-field="userId" :buffer="200"
+              :prerender="10" v-slot="{ item: data, index }">
+              <div class="contentList" :key="index">
+                <div :key="data.userId" class="contentListItem">
+                  <div class="checkBox">
+                    <el-checkbox v-model="data.checkBox" size="default" @change="checkChange(data, i)"
+                      >
+                      <div class="header-box">
+                        <CommonAvatarImage class="header" :url="data.userHeadUrl" :name="`user-${data.userId}`"
+                          style="width: 100%; height: 100%" />
+                      </div>
+                      <span style="padding: 1px 0;color: #000;">{{
+                        data.markName || data.userMarkName || data.userNick
                       }}</span>
-                  </el-checkbox>
+                    </el-checkbox>
+                  </div>
                 </div>
               </div>
-            </div>
+            </RecycleScroller>
           </div>
         </div>
         <div class="selectFriient" style="min-height: 300px; max-height: 300px">
@@ -134,7 +139,7 @@ watch(() => props.visible, async (val) => {
               </div>
               <span style="padding: 1px 0; color: #000;">{{
                 data.markName || data.userMarkName || data.userNick
-                }}</span>
+              }}</span>
               <div class="deleicon" @click="deleSelectFriend(data, i)">
                 <el-icon>
                   <CircleClose />
@@ -152,7 +157,7 @@ watch(() => props.visible, async (val) => {
     </el-dialog>
   </div>
 </template>
-<style scoped>
+<style scoped lang="less">
 .mt-10 {
   margin-bottom: 20px;
 }
@@ -199,7 +204,7 @@ watch(() => props.visible, async (val) => {
 
 .contentListItem {
   display: flex;
-  margin-top: 30px;
+  margin-top: 10px;
   align-items: center;
   max-width: 100%;
   /* 确保不超出父容器 */
@@ -270,6 +275,18 @@ watch(() => props.visible, async (val) => {
   /* 设置为圆形 */
   border: 1px solid #b0b0b0;
 }
+  .scroller {
+    height: 100%;
+
+    // 优化虚拟滚动的性能
+    :deep(.vue-recycle-scroller__item-wrapper) {
+      overflow: visible;
+    }
+
+    :deep(.vue-recycle-scroller__item-view) {
+      overflow: visible;
+    }
+  }
 </style>
 <style>
 .group-user-manage .el-dialog {

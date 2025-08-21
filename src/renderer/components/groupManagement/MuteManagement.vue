@@ -1,8 +1,12 @@
 <template>
   <div class="mute-management">
-    <el-input class="search-input" v-model="searchText" @input="debounceSearch" :placeholder="getI18nPath('search')"
+    <el-input class="search-input" 
+      clearable
+      v-model="searchText" @input="debounceSearch" :placeholder="getI18nPath('search')"
       :prefix-icon="Search" />
-    <div class="user-container">
+    <div class="user-container" v-loading="loading"
+     element-loading-background="rgba(255, 255, 255, 0.3)"
+    >
       <div v-for="item in groupsMembers" :key="item.name" class="user-item">
         <div class="title-box">
           {{ item.name }}
@@ -10,16 +14,23 @@
             {{ hasMuteUser(item.list) ? getI18nPath('cancelMuteAll') : getI18nPath('muteAll') }}
           </el-link>
         </div>
-
-        <ul class="user-list">
-          <li v-for="user in item.list" :key="user.userId" class="user-list-item">
-            <CommonAvatarImage class="user-avatar" :url="user.userHeadUrl" :name="`user-${user.userId}`" />
-            <span class="user-name">{{ user.markName || user.userMarkName || user.userNick }}</span>
-            <el-switch v-if="item.tag !== 'master'" v-model="user.userWordsState" :active-value="1" :inactive-value="0"
-              @change="handleMuteChange(user)" />
-          </li>
+        <ul class="user-list" :style="{ height: item.list.length * 70 + 'px', maxHeight: '350px' }">
+          <RecycleScroller class="scroller" :items="item.list" :item-size="70" key-field="userId" :buffer="200"
+            :prerender="10" v-slot="{ item: user }">
+            <li :key="user.userId" class="user-list-item">
+              <CommonAvatarImage class="user-avatar" :url="user.userHeadUrl" :name="`user-${user.userId}`" />
+              <span class="user-name">{{ user.markName || user.userMarkName || user.userNick }}</span>
+              <el-switch v-if="item.tag !== 'master'" v-model="user.userWordsState" :active-value="1"
+                :inactive-value="0" @change="handleMuteChange(user)" />
+            </li>
+          </RecycleScroller>
         </ul>
       </div>
+      <el-empty
+        style="margin-top: 50px"
+        :description="getI18nPath('noData')"
+        v-if="groupsMembers.length === 0"
+      />
     </div>
   </div>
 </template>
@@ -32,10 +43,11 @@ import CommonAvatarImage from "@/components/commonAvatarImage.vue"
 import { useAsyncData } from "@/api";
 import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { debounce } from "@/common/utils";
+import { RecycleScroller } from "vue-virtual-scroller";
+
 const { ipcRenderer } = window.electron;
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const searchText = ref('');
-
 const props = defineProps({
   groupId: {
     type: String,
@@ -67,7 +79,9 @@ const normalMembers = ref({
 });
 const groupsMembers = ref([]);
 const AllMembers = ref([]);
+const loading = ref(false);
 const getAllUserList = async () => {
+  loading.value = true;
   groupsMembers.value = [];
   masterMembers.value.list = [];
   deputyMembers.value.list = [];
@@ -88,6 +102,7 @@ const getAllUserList = async () => {
   } else {
     groupsMembers.value = [normalMembers.value];
   }
+  loading.value = false;
   AllMembers.value = JSON.parse(JSON.stringify(groupsMembers.value));
   filterNoData()
 }
@@ -129,18 +144,23 @@ const muteAllChange = async (item, isMute) => {
 }
 const handleSearch = () => {
   if (searchText.value) {
+    loading.value = true;
+    const searchTextLower = searchText.value.toLowerCase();
     groupsMembers.value = AllMembers.value.map(item => {
       return {
         ...item,
         list: item.list.filter(user => {
-          const userName = user.userName || '';
-          const userMarkName = user.userMarkName || '';
-          const userNick = user.userNick || '';
-          return userName.includes(searchText.value) || userMarkName.includes(searchText.value) || userNick.includes(searchText.value);
+          const userName = (user.userName || '').toLowerCase();
+          const userMarkName = (user.userMarkName || '').toLowerCase();
+          const userNick = (user.userNick || '').toLowerCase();
+          return userName.includes(searchTextLower) || 
+          userMarkName.includes(searchTextLower) ||
+           userNick.includes(searchTextLower);
         })
       }
     })
     filterNoData()
+    loading.value = false;
   } else {
     getAllUserList();
   }
@@ -179,7 +199,7 @@ onMounted(() => {
 
     .user-item {
       .title-box {
-        font-size: 16px;
+        font-size: calc(var(--global-font-size));
         line-height: 20px;
         display: flex;
         justify-content: space-between;
@@ -218,6 +238,19 @@ onMounted(() => {
           border-bottom: none;
         }
       }
+    }
+  }
+
+  .scroller {
+    height: 100%;
+
+    // 优化虚拟滚动的性能
+    :deep(.vue-recycle-scroller__item-wrapper) {
+      overflow: visible;
+    }
+
+    :deep(.vue-recycle-scroller__item-view) {
+      overflow: visible;
     }
   }
 }

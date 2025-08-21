@@ -26,6 +26,7 @@ const props = defineProps({
 const handleDisbandGroup = async () => {
   const msg = getI18nPath("disbandGroupTips");
   ElMessageBox.confirm(msg, {
+    type: 'warning',
     confirmButtonText: getI18nPath("confirm"),
     cancelButtonText: getI18nPath("cancel"),
   }).then(async () => {

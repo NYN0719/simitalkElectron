@@ -793,6 +793,7 @@ export default {
             member:'群成员',
             muteAll:'全部禁言',
             cancelMuteAll:'取消全部禁言',
+            noData:'暂无数据'
           },
           DisbandGroup: {
             disbandGroup:'解散群聊',

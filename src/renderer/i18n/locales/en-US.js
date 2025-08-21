@@ -806,6 +806,7 @@ export default {
             member:'Group members',
             muteAll:'Mute all',
             cancelMuteAll:'Cancel mute all',
+            noData:'No data',
           },
           DisbandGroup: {
             disbandGroup:'Disband group',
