@@ -54,7 +54,8 @@ function closePreview() {
   <div class="box">
     <div class="share-content">
       <div class="share-media">
-        <img :src="imgSrc" class="share-img" referrerpolicy="no-referrer" @click="openPreview(imgSrc)" />
+        <img v-if="imgSrc" :src="imgSrc" class="share-img" referrerpolicy="no-referrer" @click="openPreview(imgSrc)" />
+        <div v-else class="share-img placeholder"></div>
       </div>
     </div>
     <!-- 预览层 -->
@@ -86,6 +87,9 @@ function closePreview() {
   width: 100%;
   height: 100%;
   border-radius: 14px;
+}
+.placeholder{
+  background: #f2f2f2;
 }
 
 /* 预览层样式 */

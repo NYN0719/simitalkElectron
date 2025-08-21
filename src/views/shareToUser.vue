@@ -440,8 +440,7 @@ function downloadFile() {
   }
 
   try {
-    handleShowToast('文件已开始下载，请在浏览器中查看')
-
+   handleShowToast(t('shareToUser.downTips'))
     // 使用fetch下载文件，解决跨域文件名问题
     fetch(shareInfo.value.contentUrl)
       .then(response => {
@@ -1278,6 +1277,7 @@ font-weight: 400;
     flex-direction: column;
     justify-content: flex-start;
     align-items: flex-start;
+    flex-wrap: nowrap;
 }
 
 .file-name {
@@ -1328,8 +1328,8 @@ font-weight: 400;
     font-style: normal;
     font-weight: 400;
   line-height: 18.75px;
-  /* 156.25% */
-}
+  white-space: nowrap;
+  }
 
 .two-btn {
     display: flex;
