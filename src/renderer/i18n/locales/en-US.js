@@ -817,7 +817,8 @@ export default {
             loading: "Loading",
             simi: "SimiTalk",
             seeLog: "View log",
-            dataUpdating:"Data module upgrade, please wait"
+            dataUpdating:"Data module upgrade, please wait",
+            doNotClose:"Do not close"
           },
         },
         
