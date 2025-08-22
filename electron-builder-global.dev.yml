@@ -26,6 +26,10 @@ nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   include: build/installer.nsh
+  deleteAppDataOnUninstall: false
+  runAfterFinish: false
+  createStartMenuShortcut: true
+  menuCategory: false
 mac:
   target:
     - target: dmg
