@@ -25,9 +25,7 @@ nsis:
   createDesktopShortcut: always
   oneClick: false
   allowToChangeInstallationDirectory: true
-  include: build/installer-advanced.nsh
-  uninstallPreviousVersion: true
-  deleteAppDataOnUninstall: true
+  include: build/installer-global.nsh
 mac:
   target:
     - target: dmg

@@ -123,8 +123,7 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "uninstallPreviousVersion":true
+      "allowToChangeInstallationDirectory": true
     },
     "linux": {
       "icon": "resources/icon.png"
