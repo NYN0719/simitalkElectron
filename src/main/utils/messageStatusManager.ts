@@ -34,10 +34,21 @@ export default class MessageStatusManager {
      * @param data
      */
     addForwardSingleMessage(data): void {
+        const chartType = data.chartType;
+        const friendUserId = data.friendUserId;
+        const groupId = data.groupId;
         data.messageList.forEach((messageArray) => {
             messageArray.forEach((message) => {
+                // 补充上下文，确保后续 changeMsgState 能拿到会话ID
+                message.chartType = message.chartType ?? chartType;
+                if (message.chartType === 0 && !message.friendUserId) {
+                    message.friendUserId = friendUserId;
+                }
+                if (message.chartType === 1 && !message.groupId) {
+                    message.groupId = groupId;
+                }
                 // 逐条转发视频,不设置超时, 视频已经单独处理发送socket消息
-                if(message.messageType !== MESSAGETYPE.VIDEO){
+                if (message.messageType !== MESSAGETYPE.VIDEO) {
                     this.addMessage(message);
                 }
             })
