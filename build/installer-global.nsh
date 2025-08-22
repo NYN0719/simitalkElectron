@@ -17,25 +17,35 @@ Var /GLOBAL machineUninstaller
 
 !macro _FindByKey ROOT KEYNAME
   ClearErrors
+  DetailPrint "读取注册表: ${ROOT} Software\Microsoft\Windows\CurrentVersion\Uninstall\${KEYNAME}"
   ReadRegStr $R1 ${ROOT} "Software\Microsoft\Windows\CurrentVersion\Uninstall\${KEYNAME}" "InstallLocation"
   ${IfNot} ${Errors}
+    DetailPrint "找到InstallLocation: $R1"
     StrCpy $R9 "found"
     ReadRegStr $R2 ${ROOT} "Software\Microsoft\Windows\CurrentVersion\Uninstall\${KEYNAME}" "UninstallString"
+    DetailPrint "找到UninstallString: $R2"
+  ${Else}
+    DetailPrint "未找到InstallLocation或发生错误"
   ${EndIf}
 !macroend
 
 !macro _FindByDisplayName ROOT
   ClearErrors
+  DetailPrint "通过DisplayName查找: ${UNINSTALL_DISPLAY_NAME}"
   StrCpy $3 0
   loop_${ROOT}:
     EnumRegKey $4 ${ROOT} "Software\Microsoft\Windows\CurrentVersion\Uninstall" $3
     ${If} $4 == ""
+      DetailPrint "枚举完成，未找到匹配的DisplayName"
       Goto end_${ROOT}
     ${EndIf}
     ReadRegStr $5 ${ROOT} "Software\Microsoft\Windows\CurrentVersion\Uninstall\$4" "DisplayName"
+    DetailPrint "检查: $4, DisplayName: $5"
     ${If} $5 == "${UNINSTALL_DISPLAY_NAME}"
+      DetailPrint "找到匹配的DisplayName: $5"
       ReadRegStr $R1 ${ROOT} "Software\Microsoft\Windows\CurrentVersion\Uninstall\$4" "InstallLocation"
       ReadRegStr $R2 ${ROOT} "Software\Microsoft\Windows\CurrentVersion\Uninstall\$4" "UninstallString"
+      DetailPrint "InstallLocation: $R1, UninstallString: $R2"
       StrCpy $R9 "found"
       Goto end_${ROOT}
     ${EndIf}
@@ -50,53 +60,75 @@ Function FindAllExistingInstalls
   StrCpy $machineInstallPath ""
   StrCpy $machineUninstaller ""
 
+  DetailPrint "开始检测现有安装..."
+  
   StrCpy $6 0
   view_loop:
     ${If} $6 = 0
       SetRegView 64
+      DetailPrint "检查64位注册表视图"
     ${Else}
       SetRegView 32
+      DetailPrint "检查32位注册表视图"
     ${EndIf}
 
     ; HKCU
+    DetailPrint "检查HKCU注册表项: ${UNINSTALL_APP_KEY}"
     StrCpy $R9 ""
     !insertmacro _FindByKey HKCU "${UNINSTALL_APP_KEY}"
     ${If} $R9 != "found"
+      DetailPrint "未找到HKCU/${UNINSTALL_APP_KEY}，尝试检查: ${APP_ID}"
       !insertmacro _FindByKey HKCU "${APP_ID}"
     ${EndIf}
     ${If} $R9 != "found"
+      DetailPrint "未找到HKCU/${APP_ID}，尝试通过DisplayName查找"
       !insertmacro _FindByDisplayName HKCU
     ${EndIf}
     ${If} $R9 == "found"
+      DetailPrint "在HKCU中找到安装: $R1"
       ${If} $userInstallPath == ""
         StrCpy $userInstallPath $R1
         StrCpy $userUninstaller $R2
+        DetailPrint "设置用户安装路径: $userInstallPath"
+        DetailPrint "设置用户卸载程序: $userUninstaller"
       ${EndIf}
     ${EndIf}
 
     ; HKLM
+    DetailPrint "检查HKLM注册表项: ${UNINSTALL_APP_KEY}"
     StrCpy $R9 ""
     !insertmacro _FindByKey HKLM "${UNINSTALL_APP_KEY}"
     ${If} $R9 != "found"
+      DetailPrint "未找到HKLM/${UNINSTALL_APP_KEY}，尝试检查: ${APP_ID}"
       !insertmacro _FindByKey HKLM "${APP_ID}"
     ${EndIf}
     ${If} $R9 != "found"
+      DetailPrint "未找到HKLM/${APP_ID}，尝试通过DisplayName查找"
       !insertmacro _FindByDisplayName HKLM
     ${EndIf}
     ${If} $R9 == "found"
+      DetailPrint "在HKLM中找到安装: $R1"
       ${If} $machineInstallPath == ""
         StrCpy $machineInstallPath $R1
         StrCpy $machineUninstaller $R2
+        DetailPrint "设置系统安装路径: $machineInstallPath"
+        DetailPrint "设置系统卸载程序: $machineUninstaller"
       ${EndIf}
     ${EndIf}
 
     IntOp $6 $6 + 1
     ${IfThen} $6 < 2 ${|} Goto view_loop ${|}
+    
+  DetailPrint "检测完成，用户安装路径: $userInstallPath，系统安装路径: $machineInstallPath"
 FunctionEnd
 
 !macro _ShowUninstallDialog
   ${If} $userInstallPath != ""
   ${OrIf} $machineInstallPath != ""
+    DetailPrint "检测到现有安装，准备显示卸载对话框"
+    DetailPrint "用户安装路径: $userInstallPath"
+    DetailPrint "系统安装路径: $machineInstallPath"
+    
     StrCpy $0 "检测到 SimiTalk 已安装:$\r$\n"
     StrCpy $0 "$0$\r$\n"
     ${If} $userInstallPath != ""
@@ -107,10 +139,14 @@ FunctionEnd
     ${EndIf}
     StrCpy $0 "$0$\r$\n继续安装前需要卸载所有现有版本。$\r$\n$\r$\n是否现在卸载? (是=卸载并继续 / 否=退出)"
 
-    MessageBox MB_YESNO|MB_ICONEXCLAMATION "$0" IDYES do_uninstall IDNO abort_install
-    Goto abort_install
+    MessageBox MB_YESNO|MB_ICONEXCLAMATION "$0" IDYES do_uninstall IDNO exit_install
+
+    exit_install:
+      DetailPrint "用户选择不卸载，退出安装"
+      Abort
 
     do_uninstall:
+      DetailPrint "用户选择卸载并继续安装"
       ${If} $userInstallPath != ""
         DetailPrint "正在卸载用户范围安装: $userInstallPath"
         DetailPrint "卸载命令: $userUninstaller"
@@ -208,7 +244,7 @@ FunctionEnd
         Call FindAllExistingInstalls
         ${If} $userInstallPath != ""
         ${OrIf} $machineInstallPath != ""
-          MessageBox MB_YESNO|MB_ICONEXCLAMATION "仍检测到历史安装，是否再次尝试卸载？否将退出安装。" IDYES do_uninstall IDNO abort_install
+          MessageBox MB_YESNO|MB_ICONEXCLAMATION "仍检测到历史安装，是否再次尝试卸载？否将退出安装。" IDYES do_uninstall IDNO exit_install_final
         ${Else}
           DetailPrint "注册表项已成功删除，旧版本卸载完成"
           Goto continue_install
@@ -218,7 +254,7 @@ FunctionEnd
         Goto continue_install
       ${EndIf}
 
-    abort_install:
+    exit_install_final:
       Abort
 
     continue_install:
@@ -238,6 +274,16 @@ FunctionEnd
   WriteRegExpandStr HKCU "${INSTALL_REGISTRY_KEY}" InstallLocation  $INSTDIR
 
   ; 检查并提示卸载历史版本
+  DetailPrint "开始检查历史版本..."
   Call FindAllExistingInstalls
+  DetailPrint "检查完成，用户安装路径: $userInstallPath，系统安装路径: $machineInstallPath"
+  
+  ${If} $userInstallPath != ""
+    DetailPrint "发现用户安装: $userInstallPath"
+  ${EndIf}
+  ${If} $machineInstallPath != ""
+    DetailPrint "发现系统安装: $machineInstallPath"
+  ${EndIf}
+  
   !insertmacro _ShowUninstallDialog
 !macroend
