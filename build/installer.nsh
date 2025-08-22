@@ -16,13 +16,13 @@ Var foundInstallations
   StrCpy $machineInstallPath ""
   
   ; 检查用户级安装 (HKCU)
-  ReadRegStr $userInstallPath HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}" "InstallLocation"
+  ReadRegStr $userInstallPath HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_APP_KEY}" "InstallLocation"
   ${If} $userInstallPath != ""
     StrCpy $foundInstallations "$foundInstallations用户级安装: $userInstallPath$\n"
   ${EndIf}
   
   ; 检查系统级安装 (HKLM)  
-  ReadRegStr $machineInstallPath HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}" "InstallLocation"
+  ReadRegStr $machineInstallPath HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_APP_KEY}" "InstallLocation"
   ${If} $machineInstallPath != ""
     StrCpy $foundInstallations "$foundInstallations系统级安装: $machineInstallPath$\n"
   ${EndIf}
@@ -36,7 +36,7 @@ Var foundInstallations
     uninstallAllMacro:
       ; 卸载用户级安装
       ${If} $userInstallPath != ""
-        ReadRegStr $R0 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}" "UninstallString"
+        ReadRegStr $R0 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_APP_KEY}" "UninstallString"
         ${If} $R0 != ""
           ExecWait '"$R0" /S'
           Sleep 2000
@@ -45,7 +45,7 @@ Var foundInstallations
       
       ; 卸载系统级安装
       ${If} $machineInstallPath != ""
-        ReadRegStr $R1 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}" "UninstallString"
+        ReadRegStr $R1 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_APP_KEY}" "UninstallString"
         ${If} $R1 != ""
           ExecWait '"$R1" /S'
           Sleep 2000
@@ -53,8 +53,8 @@ Var foundInstallations
       ${EndIf}
       
       ; 验证卸载是否成功
-      ReadRegStr $R2 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}" "InstallLocation"
-      ReadRegStr $R3 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}" "InstallLocation"
+      ReadRegStr $R2 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_APP_KEY}" "InstallLocation"
+      ReadRegStr $R3 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_APP_KEY}" "InstallLocation"
       
       ${If} $R2 != ""
       ${OrIf} $R3 != ""
