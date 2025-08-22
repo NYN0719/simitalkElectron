@@ -1,6 +1,5 @@
 !include "LogicLib.nsh"
 !include "x64.nsh"
-!include "MUI2.nsh"
 
 ; 定义变量
 Var /GLOBAL installMutexHandle
