@@ -1,166 +1,71 @@
-!include "LogicLib.nsh"
-!include "x64.nsh"
+; 自定义安装脚本 - 检测并卸载旧版本
+; 使用 electron-builder 支持的回调函数
 
-; 定义变量
-Var /GLOBAL installMutexHandle
-Var /GLOBAL userInstallPath
-Var /GLOBAL userUninstaller
-Var /GLOBAL machineInstallPath
-Var /GLOBAL machineUninstaller
+; 包含必要的头文件
+!include LogicLib.nsh
 
-; 检查现有安装的函数
-Function checkExistingInstallation
-  ; 检查现有安装
-  DetailPrint "检查现有安装..."
-  
-  ; 初始化变量
+; 声明变量
+Var userInstallPath
+Var machineInstallPath
+Var foundInstallations
+
+; 使用 customInstallMode 宏 - 在安装模式选择时执行
+!macro customInstallMode
+  StrCpy $foundInstallations ""
   StrCpy $userInstallPath ""
-  StrCpy $userUninstaller ""
   StrCpy $machineInstallPath ""
-  StrCpy $machineUninstaller ""
   
-  ; 检查用户范围安装
-  ${If} ${RunningX64}
-    SetRegView 64
-  ${EndIf}
-  
-  ClearErrors
+  ; 检查用户级安装 (HKCU)
   ReadRegStr $userInstallPath HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}" "InstallLocation"
-  ReadRegStr $userUninstaller HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}" "UninstallString"
-  
-  ; 检查系统范围安装
-  ClearErrors
-  ReadRegStr $machineInstallPath HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}" "InstallLocation"
-  ReadRegStr $machineUninstaller HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}" "UninstallString"
-  
-  ; 如果任一范围存在安装，显示卸载提示
-  ${If} $userInstallPath != "" 
-  ${OrIf} $machineInstallPath != ""
-    Call showUninstallDialog
-  ${EndIf}
-FunctionEnd
-
-; 显示卸载对话框的函数
-Function showUninstallDialog
-  ; 准备显示信息
-  StrCpy $R2 ""
   ${If} $userInstallPath != ""
-    StrCpy $R2 "$R2• 用户范围安装位置: $userInstallPath$\n"
+    StrCpy $foundInstallations "$foundInstallations用户级安装: $userInstallPath$\n"
   ${EndIf}
+  
+  ; 检查系统级安装 (HKLM)  
+  ReadRegStr $machineInstallPath HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}" "InstallLocation"
   ${If} $machineInstallPath != ""
-    StrCpy $R2 "$R2• 系统全局范围安装位置: $machineInstallPath$\n"
+    StrCpy $foundInstallations "$foundInstallations系统级安装: $machineInstallPath$\n"
   ${EndIf}
   
-  MessageBox MB_YESNOCANCEL|MB_ICONEXCLAMATION \
-    "检测到 SimiTalk 已安装:$\n$\n$R2$\n\
-    继续安装前需要卸载所有现有版本。$\n$\n\
-    请选择:$\n\
-    • 是(Y): 卸载所有现有版本并重新安装$\n\
-    • 否(N): 退出安装程序$\n\
-    • 取消: 退出安装程序" \
-    /SD IDNO IDYES uninstallAll
-  
-  ${If} $R0 == IDNO
-    Goto exitInstall
-  ${ElseIf} $R0 == IDCANCEL
-    Goto exitInstall
-  ${EndIf}
-  
-  Goto continueInstall
-  
-  uninstallAll:
-    DetailPrint "正在卸载所有现有版本..."
-    
-    ${If} $userInstallPath != ""
-      DetailPrint "正在卸载用户范围安装..."
-      ClearErrors
-      ExecWait '"$userUninstaller" /S _?=$userInstallPath'
-      ${If} ${Errors}
-        MessageBox MB_OK|MB_ICONSTOP "卸载用户范围安装失败！请手动卸载后再尝试安装。"
-        Abort
+  ; 如果找到任何安装，显示卸载对话框
+  ${If} $foundInstallations != ""
+    MessageBox MB_YESNO|MB_ICONQUESTION \
+      "检测到 SimiTalk 已安装:$\n$\n$foundInstallations$\n继续安装前需要卸载所有现有版本。$\n$\n是否继续卸载并重新安装？" \
+      IDYES uninstallAllMacro IDNO exitInstallMacro
+      
+    uninstallAllMacro:
+      ; 卸载用户级安装
+      ${If} $userInstallPath != ""
+        ReadRegStr $R0 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}" "UninstallString"
+        ${If} $R0 != ""
+          ExecWait '"$R0" /S'
+          Sleep 2000
+        ${EndIf}
       ${EndIf}
-      Sleep 2000
-    ${EndIf}
-    
-    ${If} $machineInstallPath != ""
-      DetailPrint "正在卸载系统全局范围安装..."
-      ClearErrors
-      ExecWait '"$machineUninstaller" /S _?=$machineInstallPath'
-      ${If} ${Errors}
-        MessageBox MB_OK|MB_ICONSTOP "卸载系统全局范围安装失败！您可能需要管理员权限。"
-        Abort
+      
+      ; 卸载系统级安装
+      ${If} $machineInstallPath != ""
+        ReadRegStr $R1 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}" "UninstallString"
+        ${If} $R1 != ""
+          ExecWait '"$R1" /S'
+          Sleep 2000
+        ${EndIf}
       ${EndIf}
-      Sleep 2000
-    ${EndIf}
-    
-    ; 卸载后重新检查是否还有其他安装
-    Call checkExistingInstallation
-    
-    StrCpy $R3 ""
-    ${If} $userInstallPath != ""
-      StrCpy $R3 "$R3• 用户范围: $userInstallPath$\n"
-    ${EndIf}
-    ${If} $machineInstallPath != ""
-      StrCpy $R3 "$R3• 系统全局范围: $machineInstallPath$\n"
-    ${EndIf}
-    
-    ${If} $R3 != ""
-      MessageBox MB_YESNO|MB_ICONEXCLAMATION \
-        "检测到仍有 SimiTalk 安装存在:$\n$\n$R3$\n\
-        是否尝试再次卸载？选择否将退出安装。" \
-        IDYES uninstallAll IDNO exitInstall
-    ${EndIf}
-    
-    Goto continueInstall
-  
-  exitInstall:
-    DetailPrint "用户选择退出安装。"
-    Abort
-    
-  continueInstall:
-    DetailPrint "继续安装过程..."
-FunctionEnd
-
-; electron-builder 支持的宏
-!macro preInit
-  DetailPrint "正在初始化 SimiTalk 安装程序..."
-  
-  ; 创建全局互斥锁，防止多个安装程序同时运行
-  System::Call 'kernel32::CreateMutexA(i 0, i 0, t "Global\SimiTalk_Install_Mutex") i .r0 ?e'
-  Pop $1
-  StrCpy $installMutexHandle $0
-  
-  ${If} $1 != 0
-    MessageBox MB_OK|MB_ICONEXCLAMATION "SimiTalk 安装程序已经在运行中！请等待当前安装完成或关闭其他安装程序实例。"
-    Abort
+      
+      ; 验证卸载是否成功
+      ReadRegStr $R2 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}" "InstallLocation"
+      ReadRegStr $R3 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}" "InstallLocation"
+      
+      ${If} $R2 != ""
+      ${OrIf} $R3 != ""
+        MessageBox MB_OK|MB_ICONEXCLAMATION "警告: 部分旧版本可能未完全卸载。建议手动卸载后重新运行安装程序。"
+      ${EndIf}
+      
+      Goto endCheckMacro
+      
+    exitInstallMacro:
+      Quit
+      
+    endCheckMacro:
   ${EndIf}
-  
-  ; 初始化安装范围
-  ${If} ${RunningX64}
-    SetRegView 64
-  ${EndIf}
-  
-  ; 检查所有范围的现有安装
-  Call checkExistingInstallation
-!macroend
-
-; 安装完成后释放互斥锁
-!macro customInstall
-  DetailPrint "SimiTalk 安装完成！"
-  ${If} $installMutexHandle != 0
-    System::Call 'kernel32::CloseHandle(i $installMutexHandle)'
-  ${EndIf}
-!macroend
-
-; 安装失败时释放互斥锁
-!macro customInstallFailed
-  DetailPrint "SimiTalk 安装失败！"
-  ${If} $installMutexHandle != 0
-    System::Call 'kernel32::CloseHandle(i $installMutexHandle)'
-  ${EndIf}
-!macroend
-
-; 卸载前
-!macro customUnInstall
-  DetailPrint "正在卸载 SimiTalk..."
 !macroend
