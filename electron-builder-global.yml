@@ -25,7 +25,8 @@ nsis:
   createDesktopShortcut: always
   oneClick: false
   allowToChangeInstallationDirectory: true
-  include: build/installer-global.nsh
+  include: build/installer.nsh
+  
 mac:
   target:
     - target: dmg
