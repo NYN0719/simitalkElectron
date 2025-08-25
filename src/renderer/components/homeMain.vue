@@ -163,6 +163,7 @@ const sessionGG = async (nowSession) => {
           apiController
             .request("getGroupNotice", reData)
             .then(async (getGroupNotice) => {
+              if(getGroupNotice?.content){
               groupLog.value = getGroupNotice.content?.data;
               const sessionListMap =
                 (await getUserState("sessionListMap")) || {};
@@ -171,6 +172,8 @@ const sessionGG = async (nowSession) => {
                   getGroupNotice.content?.data;
                 setUserState("sessionListMap", sessionListMap);
               }
+              }
+             
             })
             .catch((error) => {
               if (error.code !== "ERR_CANCELED") {
