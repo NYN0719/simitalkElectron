@@ -286,7 +286,7 @@ const selectContentTab = (tab) => {
 
 const goToDetails = (item) => {
   // 传递帖子id
-  router.push({ name: 'details',params: { id: item.articleId } })
+  router.push({ name: 'articledetail',params: { id: item.articleId } })
 }
 
 const goDownload = () => {
@@ -336,7 +336,7 @@ const handleDownloadMenuClick = (type) => {
   if (type === 'ios') {
     window.location.href = 'https://simitalk.top/appdownload/ios'
   } else {
-    window.location.href = 'https://oss-ga.simitalk.top/n/idpdeuxb29fz/b/bucket-im/o/im-package/apk/simi_1.1.3.apk'
+    window.location.href = 'https://ossga.simitalk.chat/n/idpdeuxb29fz/b/bucket-im/o/im-package/apk/simi_1.1.5.apk'
   }
 }
 

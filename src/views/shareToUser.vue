@@ -283,7 +283,7 @@ async function fetchCommunityDetail(contentUrl) {
 
     // 如果URL中没有id参数，尝试从路径中提取
     if (!articleId && contentUrl.includes("/articledetail/")) {
-      const match = contentUrl.match(/\/details\/([^\/\?#]+)/);
+      const match = contentUrl.match(/\/articledetail\/([^\/\?#]+)/);
       if (match) {
         articleId = match[1];
       }
