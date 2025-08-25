@@ -150,6 +150,7 @@ export default {
             noNetworkTips: "請連接網路後重試",
             downFailed: "下載失敗",
             noFileTips: "文件不存在,請重新下載",
+            openFileFailed:'打開文件失敗',
           },
           chatItemForward: {
             //轉發消息

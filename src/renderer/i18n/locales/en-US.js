@@ -63,6 +63,7 @@ export default {
         startDown: "Start downloading file:",
         downFailed: "Download failed, status code",
         downDone: "Download completed",
+        openFileFailed:'fail to open file'
       },
       utils: {
         removeChat:'Withdrew a message',

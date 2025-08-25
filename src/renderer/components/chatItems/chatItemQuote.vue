@@ -845,7 +845,10 @@ const handleQuoteFileClick = async (item) => {
       }
 
       // 文件存在，尝试打开
-      window.electron.ipcRenderer.send("open-file", item.localUrl);
+      const result = await window.electron.ipcRenderer.invoke("open-file", item.localUrl);
+      if (!result.success) {
+        throw new Error(result.error);
+      }
     } catch (error) {
       console.error("打开文件失败:", error);
       ElMessage.error(error.message || getI18nPath("openFileFail"));

@@ -101,7 +101,20 @@ const fileIcons = computed(() => {
   });
 });
 const downFile = async (data) => {
-  ipcRenderer.send('open-file', data.fileUrl)
+  try {
+    const result = await ipcRenderer.invoke('open-file', data.fileUrl);
+    if (!result.success) {
+      ElMessage({
+        type: "error",
+        message: `打开文件失败: ${result.error}`,
+      });
+    }
+  } catch (error) {
+    ElMessage({
+      type: "error",
+      message: `打开文件失败: ${error.message}`,
+    });
+  }
   // if (fileState.value == 1) {
   //   const item = {
   //     fileName: data.fileName,

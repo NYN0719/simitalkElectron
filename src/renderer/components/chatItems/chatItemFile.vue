@@ -236,15 +236,24 @@ const handleFileClick = async () => {
     const data = await window.api.checkFileExists(props.chatItem.localUrl);
     if (data.exists) {
       try {
-        window.api.openFile(props.chatItem.localUrl);
+        console.log("尝试打开文件:", props.chatItem.localUrl);
+        // 直接使用 ipcRenderer.invoke，避免 preload 缓存问题
+        const result = await window.electron.ipcRenderer.invoke('open-file', props.chatItem.localUrl);
+        if (result.success) {
+          console.log("文件打开成功");
+        } else {
+          throw new Error(result.error);
+        }
       } catch (error) {
+        console.error("打开文件失败:", error);
         ElMessage({
           type: "error",
-          message: getI18nPath("openFileFailed"),
+          message: `${getI18nPath("openFileFailed")}`,
         });
         props.chatItem.fileState = 0;
         props.chatItem.isUpload = false;
         props.chatItem.percentage = 0;
+        // 不重置文件状态，因为文件确实存在，只是打开失败
       }
     } else {
       ElMessage({
