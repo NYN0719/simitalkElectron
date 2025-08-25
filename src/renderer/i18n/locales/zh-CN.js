@@ -61,7 +61,7 @@ export default {
       },
       updata: {
         startDown: "开始下载文件:",
-        downFailed: "下载失败,状态码",
+        downFailed: "下载失败",
         downDone: "下载完成",
       },
       utils: {

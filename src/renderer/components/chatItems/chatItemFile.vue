@@ -202,6 +202,9 @@ const props = defineProps({
 const processFileName = (fileName, fileSuffix) => {
   if (!fileName) return "";
   // 如果文件名已经包含后缀，则直接返回文件名
+  if (fileName.includes("+filePath:")) {
+    fileName = fileName.split("+filePath:")[0];
+  }
   if (fileName.toLowerCase().endsWith(`.${fileSuffix.toLowerCase()}`)) {
     return fileName;
   }
@@ -211,54 +214,63 @@ const processFileName = (fileName, fileSuffix) => {
 
 // 处理文件点击事件
 const handleFileClick = async () => {
-  const percentage = props.chatItem.percentage??0
+  const percentage = props.chatItem.percentage ?? 0;
   if (props.multiSelect) {
     return null;
   }
+  if (!online.value) {
+    return ElMessage({
+      type: "error",
+      message: getI18nPath("noNetworkTips"),
+    });
+  }
   // 文件已下载 检查并打开
   if (Number(props.chatItem.fileState) === 1) {
-    if (!online.value) {
-      return ElMessage({
-        type: "error",
-        message: getI18nPath('noNetwork'),
-      });
-    }
     if (!props.chatItem.fileURL) {
       return ElMessage({
         type: "error",
-        message: getI18nPath('downloadFailed'),
+        message: getI18nPath("downFailed"),
       });
     }
     // 打开文件
-    const data = await window.api.checkFileExists(
-      props.chatItem.localUrl 
-    );
+    const data = await window.api.checkFileExists(props.chatItem.localUrl);
     if (data.exists) {
-      window.electron.ipcRenderer.send(
-        "open-file",
-        props.chatItem.localUrl 
-      );
+      try {
+        window.api.openFile(props.chatItem.localUrl);
+      } catch (error) {
+        ElMessage({
+          type: "error",
+          message: getI18nPath("openFileFailed"),
+        });
+        props.chatItem.fileState = 0;
+        props.chatItem.isUpload = false;
+        props.chatItem.percentage = 0;
+      }
     } else {
       ElMessage({
         type: "error",
-        message: getI18nPath('noFileTips'),
+        message: getI18nPath("noFileTips"),
       });
       props.chatItem.fileState = 0;
       props.chatItem.isUpload = false;
       props.chatItem.percentage = 0;
     }
   } else if (
-      (props.chatItem.fileState == 0 && percentage == 0) ||
-      (props.chatItem.fileState == 2 && !fileLoading.value)
-    ) {
-      continueFile(props.chatItem.isUpload, percentage);
-  } else if (props.chatItem.fileState == 0 && percentage > 0 && !fileLoading.value) {
+    (props.chatItem.fileState == 0 && percentage == 0) ||
+    (props.chatItem.fileState == 2 && !fileLoading.value)
+  ) {
+    continueFile(props.chatItem.isUpload, percentage);
+  } else if (
+    props.chatItem.fileState == 0 &&
+    percentage > 0 &&
+    !fileLoading.value
+  ) {
     pauseFile(props.chatItem.isUpload);
   }
 };
 
 const { nowSession } = useNowSession();
-const online = useOnlineStore.getterIsOnline
+const online = useOnlineStore.getterIsOnline;
 const fileLoading = ref(false);
 const colors = ref(PROGRESS_COLORS);
 const isDownloading = ref(false);
@@ -378,9 +390,7 @@ const pauseFileSync = (item) => {
 // 多选时检查文件是否存在
 const multiSelectCheckFileExists = async () => {
   if (Number(props.chatItem.fileState) === 1) {
-    const data = await window.api.checkFileExists(
-      props.chatItem.localUrl
-    );
+    const data = await window.api.checkFileExists(props.chatItem.localUrl);
     if (!data.exists) {
       props.chatItem.fileState = 0;
       props.chatItem.isUpload = false;

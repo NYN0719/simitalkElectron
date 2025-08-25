@@ -151,6 +151,7 @@ export default {
             noNetworkTips: "Please connect to network and try again",
             downFailed: "Download failed",
             noFileTips: "File does not exist, please re-download",
+            
           },
           chatItemForward: {
             //Forward message
