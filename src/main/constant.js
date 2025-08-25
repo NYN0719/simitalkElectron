@@ -267,7 +267,7 @@ async function initOssBaseUrl() {
   } catch (error) {
     console.error('IP检测失败，使用默认国际OSS地址:', error)
   }
-
+  console.log('最终OSS地址:', OSS_WEB_URL)
   return OSS_WEB_URL
 }
 
