@@ -407,7 +407,7 @@ const addblackClick = async () => {
   addblack(); // 加入黑名单
 };
 const groupQrCodeVisible = computed(()=>{
-  return nowSession.value.thirdType === 1
+  return nowSession.value.thirdType === 1 && moredrawerObj.value?.groupUserReport
 })
 // 显示群二维码
 const showGroupQrCode = async () => {
@@ -416,7 +416,6 @@ const showGroupQrCode = async () => {
   // 获取群信息
   const groupInfo = groupDetail.value;
   if (!groupInfo || !groupInfo.groupQrcodeUrl) {
-    createMessage("群二维码不存在");
     return;
   }
 
