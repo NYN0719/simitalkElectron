@@ -43,7 +43,7 @@ const handleLogoError = () => {
 
 <style scoped lang="less">
   .out-link {
-    width: 256px;
+    // width: 256px;
     background-color: #fff;
     cursor: pointer;
    
