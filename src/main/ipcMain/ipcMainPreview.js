@@ -48,14 +48,14 @@ ipcMain.on('open-media-preview', (event, query) => {
 
 // 监听二维码预览请求
 ipcMain.on('open-qr-code-preview', (event, query) => {
-  const { groupName, faceURL, groupQrcodeUrl,groupUserCount } = query;
+  const { groupName, faceURL, groupQrcodeUrl,groupUserCount,groupUserReport } = query;
   
   // 使用窗口管理器创建二维码预览窗口
   windowManager.createWindow(
     'qr-code-preview', // 窗口唯一标识名
     qrCodeWindowOptions,
     'QrCodePreview', // 路由路径
-    { groupName, faceURL, groupQrcodeUrl,groupUserCount } // URL查询参数
+    { groupName, faceURL, groupQrcodeUrl,groupUserCount,groupUserReport } // URL查询参数
   );
 });
 

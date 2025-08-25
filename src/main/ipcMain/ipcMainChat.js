@@ -30,6 +30,8 @@ import SessionManager from '../SQLite/sessionManager.ts'
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
 import { transformGroupList, transformUserList } from "../utils/friendAndGroup";
+import { MESSAGETYPE } from "../constant.js";
+import { insertGroupUserMuteMsg } from "../sendMessage/sendGroupUserMute";
 // 处理获取最近消息的请求
 ipcMain.handle("getRecentHistoryChat", async (event, { limit = 50 }) => {
   const data = {
@@ -162,12 +164,14 @@ ipcMain.handle("clearTableMsgTranslateStatus", async (event, arg) => {
  */
 ipcMain.handle("insertChatSync", (event, arg) => {
   const { messageType } = arg;
-  if (messageType === 5) {
+  if (messageType === MESSAGETYPE.FILE) {
     return insertFileChat(arg);
-  } else if (messageType === 13) {
+  } else if (messageType === MESSAGETYPE.VIDEO) {
     return insertVideoToChatOrGroup(arg);
-  } else if (messageType === 1) {
+  } else if (messageType === MESSAGETYPE.IMAGE) {
     return insertImageChat(arg);
+  } else if(messageType === MESSAGETYPE.USERMUTE){
+    return insertGroupUserMuteMsg(arg)
   }
 });
 

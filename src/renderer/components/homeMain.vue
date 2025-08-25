@@ -410,7 +410,7 @@ const addblackClick = async () => {
   addblack(); // 加入黑名单
 };
 const groupQrCodeVisible = computed(()=>{
-  return nowSession.value.thirdType === 1 && moredrawerObj.value?.groupUserReport
+  return nowSession.value.thirdType === 1 
 })
 // 显示群二维码
 const showGroupQrCode = async () => {
@@ -427,7 +427,8 @@ const showGroupQrCode = async () => {
     groupName: nowSession.value.sessionName,
     faceURL: nowSession.value.sessionPic,
     groupQrcodeUrl: groupInfo.groupQrcodeUrl,
-    groupUserCount: groupInfo.groupCurrenPersonNum
+    groupUserCount: groupInfo.groupCurrenPersonNum,
+    groupUserReport: moredrawerObj.value?.groupUserReport?1:0,
   });
 };
 

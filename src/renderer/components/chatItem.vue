@@ -30,6 +30,7 @@ import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { checkStrIsCurrentLanguage } from "@/common/utils/checkStrIsCurrentLanguage";
+import UserSetting from "./settingWindow/userSetting.vue";
 const isShowTime = ref(false);
 const timeout = 2 * 60 * 1000;
 if (props.lastItemTime === false) {
@@ -311,6 +312,22 @@ function getExitGroupMsg(){
   const data = JSON.parse(props.chatItem.msgContent);
   return `"${data.outGroupMessage.userNicks}" ${getI18nPath('youOut')}`
 }
+function getGroupUserMuteMsg(){
+  const data = JSON.parse(props.chatItem.msgContent);
+  let users = data?.changeUsers||[]
+  if(users.length === 0){
+    return ''
+  }
+  let isLimit = false
+  // 截取前5
+  if(users.length>5){
+    users = users.slice(0,5)
+    isLimit = true
+  }
+  const status = data?.status
+  const userNames = users.map(item=>item.markName||item.userMarkName||item.userNick)
+  return `${status === 1 ? getI18nPath('muteUser') : getI18nPath('cancelMute')} ${userNames.join(',')} ${isLimit ? '...':''}`
+}
 // 非国际化语言，别人发的，显示翻译按钮
 const isNotViewLanguage = computed(()=>{
   let msgContent = props.chatItem.msgContent
@@ -372,6 +389,9 @@ const isHasTranslateContent = computed(()=>{
     </div>
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.INFORMEXITGROUP || chatItem.msgType === MESSAGE_TYPE.EXITGROUP" class="chat-item-revoke">
       <p>{{ getExitGroupMsg() }}</p>
+    </div>
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.USERMUTE" class="chat-item-revoke">
+      <p>{{ getGroupUserMuteMsg() }}</p>
     </div>
     <div
       v-else-if="

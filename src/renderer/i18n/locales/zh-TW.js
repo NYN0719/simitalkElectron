@@ -351,6 +351,8 @@ export default {
           joinGroup: "加入了群聊",
           youOut: "被踢出了群組",
           userRevoke: "該消息已被 {user} 撤回",
+          muteUser: '您禁言了',
+          cancelMute: '您取消禁言了',
         },
         contextMenu: {
           //消息交互&添加群組好友
@@ -793,7 +795,11 @@ export default {
             member: '群成員',
             muteAll: '全體禁言',
             cancelMuteAll: '取消全體禁言',
-            noData:'暂无数据'
+            noData:'暂无数据',
+            isConfirmMute:'確認禁言?',
+            isConfirmCancelMute:'確認取消禁言?',
+            confirm:'確認',
+            cancel:'取消',
           },
           DisbandGroup: {
             disbandGroup:'解散群聊',
@@ -1018,7 +1024,8 @@ export default {
           joinGroup:"掃一掃加入群聊",
           saveImage:"儲存圖片",
           group:"群聊",
-          qrCode:"二維碼"
+          qrCode:"二維碼",
+          checkTips:'該群已經開啟進群驗證',
         },
         GroupManagement: {
           inviteConfirmation: '邀請確認',

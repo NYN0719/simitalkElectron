@@ -1,12 +1,8 @@
 <template>
   <div class="mute-management">
-    <el-input class="search-input" 
-      clearable
-      v-model="searchText" @input="debounceSearch" :placeholder="getI18nPath('search')"
-      :prefix-icon="Search" />
-    <div class="user-container" v-loading="loading"
-     element-loading-background="rgba(255, 255, 255, 0.3)"
-    >
+    <el-input class="search-input" clearable v-model="searchText" @input="debounceSearch"
+      :placeholder="getI18nPath('search')" :prefix-icon="Search" />
+    <div class="user-container" v-loading="loading" element-loading-background="rgba(255, 255, 255, 0.3)">
       <div v-for="item in groupsMembers" :key="item.name" class="user-item">
         <div class="title-box">
           {{ item.name }}
@@ -21,16 +17,12 @@
               <CommonAvatarImage class="user-avatar" :url="user.userHeadUrl" :name="`user-${user.userId}`" />
               <span class="user-name">{{ user.markName || user.userMarkName || user.userNick }}</span>
               <el-switch v-if="item.tag !== 'master'" v-model="user.userWordsState" :active-value="1"
-                :inactive-value="0" @change="handleMuteChange(user)" />
+                :inactive-value="0" @change="handleMuteChange(user)" :before-change="() => beforeChange(user)" />
             </li>
           </RecycleScroller>
         </ul>
       </div>
-      <el-empty
-        style="margin-top: 50px"
-        :description="getI18nPath('noData')"
-        v-if="groupsMembers.length === 0"
-      />
+      <el-empty style="margin-top: 50px" :description="getI18nPath('noData')" v-if="groupsMembers.length === 0" />
     </div>
   </div>
 </template>
@@ -44,7 +36,9 @@ import { useAsyncData } from "@/api";
 import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { debounce } from "@/common/utils";
 import { RecycleScroller } from "vue-virtual-scroller";
-
+import { ElMessageBox } from "element-plus";
+import { insertChatSync } from "@/common/utils/ipcRender/ipcRenderChat";
+import { MESSAGE_TYPE } from "@/constants";
 const { ipcRenderer } = window.electron;
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const searchText = ref('');
@@ -62,9 +56,7 @@ const props = defineProps({
     default: false
   }
 });
-const allMuteUserIds = computed(() => {
-  return groupsMembers.value.flatMap(item => item.list.filter(user => user.userWordsState === 1).map(user => user.userId));
-})
+
 const masterMembers = ref({
   tag: 'master',
   name: getI18nPath('master'),
@@ -81,8 +73,10 @@ const normalMembers = ref({
   list: []
 });
 const groupsMembers = ref([]);
-const AllMembers = ref([]);
+const allMembers = ref([]);
 const loading = ref(false);
+const originMuteUserIds = ref([])
+const originGroupUsers = ref([])
 const getAllUserList = async () => {
   loading.value = true;
   groupsMembers.value = [];
@@ -90,6 +84,7 @@ const getAllUserList = async () => {
   deputyMembers.value.list = [];
   normalMembers.value.list = [];
   const res = await ipcRenderer.invoke("getGroupAllUsersByGroupId", props.groupId);
+  let muteUserIds = []
   res.forEach(item => {
     item.userWordsState = item.userWordsState || 0
     if (item.isGroupMaster) {
@@ -99,6 +94,9 @@ const getAllUserList = async () => {
     } else {
       normalMembers.value.list.push(item);
     }
+    if(item.userWordsState === 1){
+      muteUserIds.push(item.userId)
+    }
   })
   if (props.isGroupMaster) {
     groupsMembers.value = [masterMembers.value, deputyMembers.value, normalMembers.value];
@@ -106,7 +104,9 @@ const getAllUserList = async () => {
     groupsMembers.value = [normalMembers.value];
   }
   loading.value = false;
-  AllMembers.value = JSON.parse(JSON.stringify(groupsMembers.value));
+  allMembers.value = JSON.parse(JSON.stringify(groupsMembers.value));
+  originGroupUsers.value = res
+  originMuteUserIds.value = muteUserIds
   filterNoData()
 }
 const hasMuteUser = (list) => {
@@ -118,50 +118,76 @@ const hasMuteUser = (list) => {
   })
   return isHasMuteUser;
 }
-const handleMuteChange = async () => {
-  const userIdList = allMuteUserIds.value;
+const beforeChange = (newVal, oldVal) => {
+  const isMute = newVal.userWordsState === 1;
+  return ElMessageBox.confirm(isMute ? getI18nPath('isConfirmCancelMute') : getI18nPath('isConfirmMute'), {
+    type: 'warning',
+    confirmButtonText: getI18nPath("confirm"),
+    cancelButtonText: getI18nPath("cancel"),
+  }).then(() => {
+    return true;
+  }).catch(() => {
+    return false;
+  });
+}
+const handleMuteChange = async (user) => {
+  let userIdList = JSON.parse(JSON.stringify(originMuteUserIds.value));
+  let isMute = user.userWordsState === 1;
+  if(isMute){
+    userIdList.push(user.userId)
+  }else{
+    userIdList = userIdList.filter(item => item !== user.userId)
+  }
   await useAsyncData('updateUserWordsState', {
     groupId: props.groupId,
     userIdList: userIdList?.length > 0 ? userIdList : ''
   })
   await syncReplaceGroupUsers(props.groupId);
+  await insertMsg(userIdList,isMute)
+  originMuteUserIds.value = userIdList
 }
 const muteAllChange = async (item, isMute) => {
   const { list, tag } = item;
-  const userIds= list.map(item => item.userId);
-  console.log('isMute', isMute)
+  const userIds = list.map(item => item.userId);
   let userIdList = []
-  if(!isMute) {
-    userIdList = [...new Set([...allMuteUserIds.value, ...userIds])];
+  if (!isMute) {
+    userIdList = [...new Set([...originMuteUserIds.value, ...userIds])];
   } else {
-    userIdList = allMuteUserIds.value.filter(item => !userIds.includes(item));
+    userIdList = originMuteUserIds.value.filter(item => !userIds.includes(item));
   }
-  console.log('userIdList', userIdList)
-  await useAsyncData('updateUserWordsState', {
-    groupId: props.groupId,
-    userIdList: userIdList.length > 0 ? userIdList : ''
-  })
-  await syncReplaceGroupUsers(props.groupId);
-  groupsMembers.value.forEach(item => {
-    if (item.tag === tag) {
-      item.list.forEach(user => {
-        user.userWordsState = isMute ? 0 : 1;
-      })
-    }
+  ElMessageBox.confirm(isMute ? getI18nPath('isConfirmCancelMute') : getI18nPath('isConfirmMute'), {
+    type: 'warning',
+    confirmButtonText: getI18nPath("confirm"),
+    cancelButtonText: getI18nPath("cancel"),
+  }).then(async () => {
+    await useAsyncData('updateUserWordsState', {
+      groupId: props.groupId,
+      userIdList: userIdList.length > 0 ? userIdList : ''
+    })
+    await syncReplaceGroupUsers(props.groupId);
+    groupsMembers.value.forEach(item => {
+      if (item.tag === tag) {
+        item.list.forEach(user => {
+          user.userWordsState = isMute ? 0 : 1;
+        })
+      }
+    })
+    await insertMsg(userIdList, !isMute)
+    originMuteUserIds.value = userIdList
   })
 }
 const handleSearch = () => {
   if (searchText.value) {
     loading.value = true;
     const searchTextLower = searchText.value.toLowerCase();
-    groupsMembers.value = AllMembers.value.map(item => {
+    groupsMembers.value = allMembers.value.map(item => {
       return {
         ...item,
         list: item.list.filter(user => {
           const userMarkName = (user.userMarkName || '').toLowerCase();
           const userNick = (user.userNick || '').toLowerCase();
           return userMarkName.includes(searchTextLower) ||
-           userNick.includes(searchTextLower);
+            userNick.includes(searchTextLower);
         })
       }
     })
@@ -175,6 +201,31 @@ const debounceSearch = debounce(handleSearch, 100);
 
 const filterNoData = () => {
   groupsMembers.value = groupsMembers.value.filter(item => item.list.length > 0);
+}
+const insertMsg = async (userIdList,isMute) => {
+  const allOriginMuteUserIds = originMuteUserIds.value
+  let status = 0
+  let changeUsers = []
+
+  if (isMute) {
+    status = 1
+    const addUsers = userIdList.filter(e => !allOriginMuteUserIds.includes(e))
+    // console.log('originGroupUsers', originGroupUsers.value)
+    changeUsers = originGroupUsers.value.filter(e => addUsers.includes(e.userId))
+  } else {
+    status = -1
+    const removeUsers = allOriginMuteUserIds.filter(e => !userIdList.includes(e))
+    changeUsers = originGroupUsers.value.filter(e => removeUsers.includes(e.userId))
+  }
+  // status = -1 取消禁言 1 禁言
+  await insertChatSync({
+    messageType:MESSAGE_TYPE.USERMUTE,
+    sessionID: props.groupId,
+    msgContent: JSON.stringify({
+      status: status,
+      changeUsers: changeUsers
+    })
+  })
 }
 onMounted(() => {
   getAllUserList();

@@ -23,25 +23,26 @@
         <div class="tip-text">{{ getI18nPath('tips') }}</div>
 
         <!-- 二维码区域 -->
-        <div class="qr-code-container" ref="qrCodeContainer">
+        <div class="qr-code-container" ref="qrCodeContainer" >
           <img 
             v-if="qrCodeUrl" 
             :src="qrCodeUrl" 
             :alt="getI18nPath('title')" 
             class="qr-code-image"
             @error="onQrCodeError"
+            :class="{'whiteMask':groupInfo.groupUserReport==0}"
           />
           <div v-else class="qr-code-loading">
             <el-icon class="loading-icon"><Loading /></el-icon>
           </div>
+          <p v-if="groupInfo.groupUserReport==0" class="checkTips">{{ getI18nPath('checkTips') }}</p>
         </div>
       </div>
     </div>
     <!-- 底部文字 -->
     <div class="bottom-text">{{ getI18nPath('joinGroup') }}</div>
-
     <!-- 保存按钮 -->
-    <div class="save-button-container">
+    <div class="save-button-container" v-if="groupInfo.groupUserReport==1">
       <el-button type="text" @click="saveQrCode" class="save-button">
         {{ getI18nPath('saveImage') }}
       </el-button>
@@ -73,13 +74,14 @@ const defaultAvatar = ref(new URL('../assets/def.png', import.meta.url).href)
 
 // 初始化数据
 const initQrCode = (query) => {
-  const { groupName, faceURL, groupQrcodeUrl, groupUserCount } = query
+  const { groupName, faceURL, groupQrcodeUrl, groupUserCount,groupUserReport } = query
   
   groupInfo.value = {
     groupName: decodeURIComponent(groupName || ''),
     faceURL: decodeURIComponent(faceURL || ''),
     groupQrcodeUrl: decodeURIComponent(groupQrcodeUrl || ''),
-    groupUserCount: decodeURIComponent(groupUserCount || '')
+    groupUserCount: decodeURIComponent(groupUserCount || ''),
+    groupUserReport: decodeURIComponent(groupUserReport || ''),
   }
   
   // 设置二维码URL
@@ -236,7 +238,7 @@ onBeforeUnmount(() => {
         align-items: center;
         justify-content: center;
         min-height: 200px;
-
+        position: relative;
         .qr-code-image {
           width: 200px;
           height: 200px;
@@ -262,10 +264,13 @@ onBeforeUnmount(() => {
           }
         }
       }
-
-     
+      .whiteMask {
+        filter: blur(5px) opacity(0.5);
+      }
+      .checkTips {
+        position: absolute;
+      }
     }
-    
   }
   .bottom-text {
       font-size: 12px;

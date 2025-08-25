@@ -355,6 +355,8 @@ export default {
           joinGroup: "joined the group chat",
           youOut: "was kicked out of the group chat",
           userRevoke: 'message revoked by {user}',
+          muteUser: 'You muted',
+          cancelMute: 'You unmuted',
         },
         contextMenu: {
           //Message interaction & add group friends
@@ -807,6 +809,10 @@ export default {
             muteAll:'Mute all',
             cancelMuteAll:'Cancel mute all',
             noData:'No data',
+            isConfirmMute:'Confirm mute?',
+            isConfirmCancelMute:'Confirm cancel mute?',
+            confirm:'Confirm',
+            cancel:'Cancel',
           },
           DisbandGroup: {
             disbandGroup:'Disband group',
@@ -1068,7 +1074,8 @@ export default {
           joinGroup:"Scan to join group chat",
           saveImage:"Save image",
           group:"Group chat",
-          qrCode:"QR code"
+          qrCode:"QR code",
+          checkTips:'This group has enabled join group verification',
         },
         GroupManagement: {
           inviteConfirmation: 'Invite Confirmation',
