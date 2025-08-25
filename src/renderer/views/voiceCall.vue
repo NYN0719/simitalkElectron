@@ -308,8 +308,8 @@ async function toggleSpeakerMute() {
 
 async function startCall(){
     console.log("voice: options", options);
-    AgoraRTC.enableLogUpload();
-    AgoraRTC.setLogLevel(1);
+    // AgoraRTC.enableLogUpload();
+    AgoraRTC.setLogLevel(3);
     rtc.client = AgoraRTC.createClient({mode: "rtc", codec: "vp8"});
 
     rtc.client.on("user-published", async (user, mediaType) => {
@@ -337,6 +337,14 @@ async function startCall(){
         }
         // startCountTime();
 
+    })
+
+    rtc.client.on("user-left",()=>{
+        console.log("voice: user-left");
+        ipcRenderer.send("voice-call-stop",{
+            time: time.value,
+            isAccept: isAccept.value
+        })
     })
 
     rtc.client.on("user-unpublished", async (user) => {

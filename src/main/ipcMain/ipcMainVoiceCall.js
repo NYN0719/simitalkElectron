@@ -70,8 +70,8 @@ ipcMain.on('voice-call-stop', async (event, data) => {
     if (data.time && data.time > 0) {
         voiceCall.updateLocalData({callState: 8,callTime:data.time});
         voiceCall.sendMessage({
-            state: 7,
-            time: 0,
+            state: 9,
+            time: data.time,
             isNew: false
         });
     }
@@ -125,7 +125,7 @@ export async function handleOfflineMessage(message){
 }
 
 export function handleVoiceCallMessage(message) {
-    console.log('Handling voice call message:', message);
+    console.log('Handling voice call message:', JSON.stringify(message));
     let callData = {};
     const { userInfo } = getState();
 
@@ -180,6 +180,7 @@ export function handleVoiceCallMessage(message) {
         case 6:
         case 7:
         case 8:
+        case 9:
         case 10:
             if (voiceCall) {
                 voiceCall.clearTimeoutTimer();
@@ -187,9 +188,6 @@ export function handleVoiceCallMessage(message) {
                 voiceCall.window.close();
             }
             voiceCall = null;
-            break;
-        case 9:
-            // 什么时候会触发
             break;
     }
 }
