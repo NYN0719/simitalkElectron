@@ -171,7 +171,7 @@ async function fetchShareInfo(shareId) {
       if (contentType) {
         // 当contentType为none时，跳转到downView页面
         if (contentType === "none") {
-          router.replace({ path: "/download", query: { ct: "none" } });
+          router.replace({ path: "/appdownload", query: { ct: "none" } });
           return;
         }
 
@@ -245,7 +245,7 @@ async function fetchShareInfo(shareId) {
         }
       } else {
         // 当contentType为none时，跳转到downView页面
-        router.replace({ path: "/download", query: { ct: "none" } });
+        router.replace({ path: "/appdownload", query: { ct: "none" } });
         // 跳转前也触发系统弹窗（可按需保留/移除）
         setTimeout(() => {
           autoLaunchApp();
@@ -282,7 +282,7 @@ async function fetchCommunityDetail(contentUrl) {
     }
 
     // 如果URL中没有id参数，尝试从路径中提取
-    if (!articleId && contentUrl.includes("/details/")) {
+    if (!articleId && contentUrl.includes("/articledetail/")) {
       const match = contentUrl.match(/\/details\/([^\/\?#]+)/);
       if (match) {
         articleId = match[1];
@@ -639,8 +639,8 @@ const extractCommunityId = (contentUrl) => {
     }
 
     // 如果URL中没有id参数，尝试从路径中提取
-    if (contentUrl.includes("/details/")) {
-      const match = contentUrl.match(/\/details\/([^\/\?#]+)/);
+    if (contentUrl.includes("/articledetail/")) {
+      const match = contentUrl.match(/\/articledetail\/([^\/\?#]+)/);
       if (match) {
         return match[1];
       }
@@ -719,7 +719,7 @@ const APP_SCHEME_IOS = "simi://open";
 const currentCommunityId = ref("");
 
 // 定义下载链接
-const DOWNLOAD_IOS = "https://simitalk.top/downLoad";
+const DOWNLOAD_IOS = "https://simitalk.top/appdownload/ios";
 const DOWNLOAD_ANDROID =
   "https://idpdeuxb29fz.objectstorage.ap-tokyo-1.oci.customer-oci.com/n/idpdeuxb29fz/b/bucket-im/o/package/simitalk_release.apk";
 

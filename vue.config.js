@@ -1,21 +1,27 @@
-const { defineConfig } = require('@vue/cli-service')
+const { defineConfig } = require("@vue/cli-service");
 module.exports = defineConfig({
   lintOnSave: false,
   transpileDependencies: true,
-  publicPath: '/h5/community/chainless/',
+  publicPath: "/h5/community/chainless",
   devServer: {
     port: 8083,
+    historyApiFallback: {
+      index: "/h5/community/chainless/index.html",
+    },
     proxy: {
-      '/api': {
-        target: 'http://192.168.1.21:16010/stage-api/', // 后端服务器地址
+      "/api": {
+        target: "http://192.168.1.21:16010/stage-api/", // 后端服务器地址
         changeOrigin: true, // 允许跨域
         pathRewrite: {
-          '^/api': ''
+          "^/api": "",
         },
-        logLevel: 'debug'  // 添加调试日志
-      }
-    }
-  }
-})
-
-
+        logLevel: "debug", // 添加调试日志
+      },
+      "/webApi": {
+        target: "http://192.168.1.21:16010/stage-api/", // 后端服务器地址
+        changeOrigin: true, // 允许跨域
+        logLevel: "debug", // 添加调试日志
+      },
+    },
+  },
+});

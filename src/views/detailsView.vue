@@ -132,7 +132,7 @@ function handleShowToast(msg) {
 
 function handleForward() {
   // 构造当前详情页链接
-  const url = window.location.origin + "/details/" + detail.value.articleId;
+  const url = window.location.origin + "/articledetail/" + detail.value.articleId;
   if (navigator.clipboard) {
     navigator.clipboard.writeText(url).then(() => {
       handleShowToast(t("homeView.message.shareTips"));

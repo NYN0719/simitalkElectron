@@ -62,9 +62,9 @@ async function fetchCommunityDetail(linkUrl) {
       }
     }
     // 如果URL中没有id参数，尝试从路径中提取
-    else if (linkUrl.includes('/details/')) {
+    else if (linkUrl.includes('/articledetail/')) {
       console.log('尝试从路径中提取ID...')
-      const match = linkUrl.match(/\/details\/([^\/\?#]+)/)
+      const match = linkUrl.match(/\/articledetail\/([^\/\?#]+)/)
       if (match) {
         articleId = match[1]
         console.log('从linkUrl路径中解析到的文章ID:', articleId)

@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory,createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import { getUserShareInfo } from '@/api/home'
 
 const routes = [
@@ -9,13 +9,13 @@ const routes = [
   }
   ,
   {
-    path: '/download',
-    name: 'downloadPage',
+    path: '/appdownload',
+    name: 'appdownload',
     component: () => import('../views/downView.vue')
   },
   {
-    path: '/details/:id',
-    name: 'details',
+    path: '/articledetail/:id',
+    name: 'articledetail',
     component: () => import('../views/detailsView.vue')
   },
   {
@@ -24,8 +24,8 @@ const routes = [
     component: () => import('../views/sharePreview.vue')
   },
   {
-    path: '/shareToUser',
-    name: 'shareToUser',
+    path: '/sharetarget',
+    name: 'sharetarget',
     component: () => import('../views/shareToUser.vue'),
     beforeEnter: async (to, from, next) => {
       try {
@@ -59,7 +59,7 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHashHistory(),
+  history: createWebHistory('/h5/community/chainless/'),
   routes
 })
 

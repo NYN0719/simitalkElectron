@@ -25,7 +25,7 @@ const APP_SCHEME_ANDROID = "simi://open"
 const APP_SCHEME_IOS = "k9j36d://"
 
 // 定义下载链接
-const DOWNLOAD_IOS = 'https://simitalk.top/downLoad'
+const DOWNLOAD_IOS = 'https://simitalk.top/appdownload/ios'
 const DOWNLOAD_ANDROID = 'https://idpdeuxb29fz.objectstorage.ap-tokyo-1.oci.customer-oci.com/n/idpdeuxb29fz/b/bucket-im/o/package/simitalk_release.apk'
 
 // 设备类型检测

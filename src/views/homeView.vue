@@ -62,9 +62,9 @@ function handleShowToast(msg) {
     } 
   if (msg === t('homeView.message.downAppTips')) {
     if (isMobile()) {
-      router.push('/download');
+      router.push('/appdownload');
     } else {
-      window.open('http://simitalk.top/download', '_blank');
+      window.open('http://simitalk.top/appdownload/ios', '_blank');
     }
     return;
   }
@@ -76,7 +76,7 @@ function showMoreContent(item) {
 
 function handleForward(item) {
   // 构造帖子详情页链接
-  const url = window.location.origin + '/details/' + item.articleId
+  const url = window.location.origin + '/articledetail/' + item.articleId
   if (navigator.clipboard) {
     navigator.clipboard.writeText(url).then(() => {
       handleShowToast( t('homeView.message.shareTips'))
@@ -291,9 +291,9 @@ const goToDetails = (item) => {
 
 const goDownload = () => {
     if (isMobile()) {
-        router.push('/download')
+        router.push('/appdownload')
     } else {
-        window.open('http://simitalk.top/download', '_blank');
+        window.open('http://simitalk.top/appdownload/ios', '_blank');
     }
 }
 
@@ -334,7 +334,7 @@ const showDownloadMenu = ref(false)
 const handleDownloadMenuClick = (type) => {
   showDownloadMenu.value = false
   if (type === 'ios') {
-    window.location.href = 'https://simitalk.top/download'
+    window.location.href = 'https://simitalk.top/appdownload/ios'
   } else {
     window.location.href = 'https://oss-ga.simitalk.top/n/idpdeuxb29fz/b/bucket-im/o/im-package/apk/simi_1.1.3.apk'
   }
