@@ -80,6 +80,11 @@ const MESSAGETYPE = {
    */
   QUOTE:25,
   /**
+   * 群禁言
+   */
+  USERMUTE:27,
+
+  /**
    * 群成员邀请进群提示
    */
   INTOGROUP:28,
@@ -146,6 +151,10 @@ const OBJECTTYPE = {
    * 添加好友
    */
   AddFRIEND:8,
+  /**
+   * 群聊邀请确认通知
+   */
+  GROUP_INVITE_REQUEST: 10,
   /**
    * 获取聊天室未读消息
    */

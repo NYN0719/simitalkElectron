@@ -1,0 +1,88 @@
+<template>
+  <div class="disband-group">
+    <div class="container">
+      <span class="title-text"> {{ getI18nPath('disbandGroup') }}</span>
+      <span class="btn" @click="handleDisbandGroup"> {{ getI18nPath('disbandGroup') }}</span>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import useI18nPath from "@/hook/useI18n";
+import { useAsyncData } from "@/api";
+import { getUserInfo } from "@/store";
+import { ElMessageBox } from "element-plus";
+import { createMessage } from "@/common/plugins/globalMessage";
+const { ipcRenderer } = window.electron;
+
+const { getI18nPath, code2Translate } = useI18nPath(__I18N_PATH__);
+const props = defineProps({
+  groupId: {
+    type: String,
+    required: true
+  }
+});
+
+const handleDisbandGroup = async () => {
+  const msg = getI18nPath("disbandGroupTips");
+  ElMessageBox.confirm(msg, {
+    type: 'warning',
+    confirmButtonText: getI18nPath("confirm"),
+    cancelButtonText: getI18nPath("cancel"),
+  }).then(async () => {
+    const userInfo = await getUserInfo();
+    const res = await useAsyncData('dissGroup', {
+      userId: userInfo.id,
+      groupId: props.groupId,
+    })
+    if (res?.resultCode == 200) {
+      createMessage(getI18nPath('disbandGroupSuccess'))
+      ipcRenderer.send("messageToMain", {
+        type: "refreshGroupDetail",
+      });
+      setTimeout(() => {
+        window.close();
+      }, 500);
+    } else {
+      createMessage(code2Translate(res?.resultCode))
+    }
+  })
+}
+</script>
+
+<style scoped lang="less">
+.disband-group {
+  min-height: 400px;
+  padding: 20px;
+
+  .container {
+    height: 65px;
+    display: flex;
+    align-items: center;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid #C8C8C8;
+    justify-content: space-between;
+    padding: 0 20px;
+
+    .title-text {
+      font-size: 16px;
+      color: #333;
+    }
+
+    .btn {
+      font-size: 14px;
+      color: #333;
+      background: #EAEAEA;
+      ;
+      border-radius: 6px;
+      padding: 10px 13px;
+      cursor: pointer;
+
+      &:hover {
+        background: #d6d6d6;
+      }
+    }
+  }
+}
+</style>

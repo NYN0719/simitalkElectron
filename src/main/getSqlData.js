@@ -274,7 +274,7 @@ async function modifyGroupItem(item, nowSession,userInfo) {
     item.nickName = item.userNick ? item.userNick : "";
     item.markName = item.markName ? item.markName : "";
   }
-  if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 15 && item.msgType !== 29) {
+  if (item.msgType !== 0 && item.msgType !== 9 && item.msgType !== 15 && item.msgType !== 29&&item.msgType !== 50) {
     try {
       const parsedContent = JSON.parse(item.msgContent) || {};
       if (parsedContent && (item.msgType === 5 || item.msgType === 13)) {

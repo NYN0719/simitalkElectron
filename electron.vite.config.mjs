@@ -13,7 +13,7 @@ export default defineConfig({
       },
       buildOnHMR: false,
       rollupOptions: {
-        external: ['electron'],
+        external: ['electron','agora-electron-sdk'],
         input: {
           index: resolve(__dirname, 'src/main/index.js'),
           // 假设你的 worker 文件在 src/main/workers 目录下

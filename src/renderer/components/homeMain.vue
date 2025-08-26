@@ -54,6 +54,7 @@ const nowGroup = computed(() => {
 
 const forwardSessionShow = ref(false);
 const chatHistoryloading = ref(false);
+
 const forwardMsgList = computed(() => {
   return chatStore.forwardMsgList;
 });
@@ -163,13 +164,17 @@ const sessionGG = async (nowSession) => {
           apiController
             .request("getGroupNotice", reData)
             .then(async (getGroupNotice) => {
+              if(getGroupNotice?.content){
               groupLog.value = getGroupNotice.content?.data;
-              const sessionListMap = (await getUserState("sessionListMap")) || {};
-              if(sessionListMap[nowSession.thirdID]){
+              const sessionListMap =
+                (await getUserState("sessionListMap")) || {};
+              if (sessionListMap[nowSession.thirdID]) {
                 sessionListMap[nowSession.thirdID].groupLog =
                   getGroupNotice.content?.data;
-                  setUserState("sessionListMap",sessionListMap);
-                }
+                setUserState("sessionListMap", sessionListMap);
+              }
+              }
+             
             })
             .catch((error) => {
               if (error.code !== "ERR_CANCELED") {
@@ -257,6 +262,7 @@ const showMore = async () => {
       noticeContent: "",
     },
     isGroupMaster: false,
+    isDeputyGroupMaster: false,
   };
 
   searchGroupName.value = ""; // 清空筛选条件的值
@@ -284,7 +290,7 @@ const showMore = async () => {
           chatStore.nowSession.thirdID
         );
         groupInfoWithUserList.value = res.content?.groupInfo ?? {};
-        if(currentGroupUserList&&currentGroupUserList.length){
+        if (currentGroupUserList && currentGroupUserList.length) {
           groupInfoWithUserList.value.userList = currentGroupUserList;
         }
         groupInfoCentent = JSON.parse(
@@ -292,6 +298,10 @@ const showMore = async () => {
         );
         //如果在当前群主内
         moredrawerObj.value = groupInfoCentent;
+        moredrawerObj.value.isDeputyGroupMaster = currentGroupUserList.find(
+              user => user.userId === userInfo.id
+            )?.isDeputyGroupMaster == 1;
+
         groupDetails.value = false;
         showMoreLoading.value = false;
         api.downloadAvatar(
@@ -400,6 +410,49 @@ const addblackClick = async () => {
   moredrawer.value = false;
   addblack(); // 加入黑名单
 };
+const groupQrCodeVisible = computed(()=>{
+  return nowSession.value.thirdType === 1 
+})
+// 显示群二维码
+const showGroupQrCode = async () => {
+  moredrawer.value = false;
+
+  // 获取群信息
+  const groupInfo = groupDetail.value;
+  if (!groupInfo || !groupInfo.groupQrcodeUrl) {
+    return;
+  }
+
+  // 发送打开二维码预览窗口的请求
+  ipcRenderer.send("open-qr-code-preview", {
+    groupName: nowSession.value.sessionName,
+    faceURL: nowSession.value.sessionPic,
+    groupQrcodeUrl: groupInfo.groupQrcodeUrl,
+    groupUserCount: groupInfo.groupCurrenPersonNum,
+    groupUserReport: moredrawerObj.value?.groupUserReport?1:0,
+  });
+};
+
+const groupManagementVisible = computed(()=>{
+  return nowSession.value.thirdType === 1&&
+  (moredrawerObj.value.isGroupMaster||moredrawerObj.value.isDeputyGroupMaster) 
+})
+// 显示群组管理
+const showGroupManagement = async () => {
+  
+  moredrawer.value = false;
+  
+  // 发送打开群管理窗口的请求
+  const data = {
+    groupId: nowSession.value.thirdID,
+    groupName: nowSession.value.sessionName,
+    isGroupMaster: moredrawerObj.value.isGroupMaster,
+    isDeputyGroupMaster: moredrawerObj.value.isDeputyGroupMaster,
+  };
+  
+  ipcRenderer.send("open-group-management", data);
+};
+
 // 举报
 const reportShow = ref(false);
 const reportclcik = async () => {
@@ -427,9 +480,6 @@ const exitChat = async () => {
   moredrawer.value = false;
   const userInfo = await getUserInfo();
   const msg = ref(getI18nPath("exitGroup"));
-  if (moredrawerObj.value.isGroupMaster) {
-    msg.value = getI18nPath("dismissGroup");
-  }
   ElMessageBox.confirm(msg.value, {
     confirmButtonText: getI18nPath("confirm"),
     cancelButtonText: getI18nPath("cancel"),
@@ -439,11 +489,8 @@ const exitChat = async () => {
       userId: userInfo.id,
       groupId: nowSession.value.thirdID,
     };
-    if (moredrawerObj.value.isGroupMaster) {
-      const editRespones = await apiController.request("dissGroup", data);
-    } else {
-      const editRespones = await apiController.request("signOutGroup", data);
-    }
+  
+    await apiController.request("signOutGroup", data);
     ElMessage({
       type: "success",
       message: getI18nPath("success"),
@@ -592,7 +639,7 @@ const showCard = async (event, id, objInfo) => {
   if (userInfo.id === id) {
     return false;
   }
-  const friend = await window.api.getFriendByUserId(id)
+  const friend = await window.api.getFriendByUserId(id);
   chatStore.setUserInfoCard({
     show: true,
     x: event.pageX - 300,
@@ -857,6 +904,37 @@ const handleSidebarMouseEnter = () => {
 
 onMounted(async () => {
   chatStore.userInfo = await getUserInfo();
+  // 监听群邀请横幅事件
+  ipcRenderer.on('group-invite-banner', (event, data) => {
+
+    
+    // 无论是否为当前会话，均更新到全局 banner 状态，供会话列表展示
+    chatStore.setGroupInviteBanner(data);
+  });
+  
+  // 测试监听器：监听所有特殊事件
+  ipcRenderer.on('execute-special-event', (event, data) => {
+
+    
+    // 测试：只要是objectType为10就显示提示
+    if (data.objectType === 10) {
+      // 无论是否为当前会话，均更新到全局 banner 状态，供会话列表展示
+      chatStore.setGroupInviteBanner({
+        groupId: data.groupId,
+        sendUserId: data.sendUserId,
+        userIdList: [],
+        messageId: data.messageId
+      });
+    }
+  });
+  
+  ipcRenderer.on("refreshGroupDetail", () => {
+    sessionGG(nowSession.value)
+  });
+  
+  ipcRenderer.on("user-mute", (event, data) => {
+    sessionGG(nowSession.value)
+  })
 });
 const noChatBg = computed(() =>
   import.meta.env.VITE_APP_TYPE === "global"
@@ -871,6 +949,9 @@ const getGroupLogFromLocal = async () => {
   }
 };
 const groupInfoWithUserList = ref({});
+const isGroupMasterRef = ref(false);
+const isDeputyGroupMasterRef = ref(false);
+const inviteConfirmEnabled = ref(false);
 const apiController = new UseAsyncDataController();
 const getGroupInfoWithUserList = async () => {
   if (nowSession.value.thirdType !== 1) {
@@ -888,10 +969,36 @@ const getGroupInfoWithUserList = async () => {
         groupInfo: res.content.groupInfo,
         thirdID: nowSession.value.thirdID,
       });
+             // 同步群邀请确认开关：后端布尔，true=开启，false=关闭（严格按 content.groupInfo.groupUserReport 布尔取值）
+       const rawReport = res?.content?.groupInfo?.groupUserReport;
+       const serverInviteConfirm = rawReport === true;
+       inviteConfirmEnabled.value = serverInviteConfirm;
+       // 同步到全局状态，便于其他组件直接读取
+       try { await setState(serverInviteConfirm, 'currentGroupInviteConfirmEnabled'); } catch(_) {}
+       try {
+         const sessionListMap = (await getUserState('sessionListMap')) || {};
+         const thirdID = nowSession.value.thirdID;
+         sessionListMap[thirdID] = { ...(sessionListMap[thirdID] || {}), inviteConfirmEnabled: serverInviteConfirm };
+         await setUserState('sessionListMap', sessionListMap);
+       } catch (_) {}
       const resUser = res.content.groupInfo.userList.find(
         (item) => item.userId === userInfo.id
       );
+      // 保存权限标志（1 表示真）
+      isGroupMasterRef.value = resUser?.isGroupMaster == 1;
+      isDeputyGroupMasterRef.value = resUser?.isDeputyGroupMaster == 1;
       chatStore.setHasRevokePermission(!!resUser.revokePermissions);
+
+      // 登录后或切换到该群时，主动拉取待确认邀请列表，决定是否展示横幅
+      try {
+        const pending = await apiController.request('groupRequestList', {
+          groupId: nowSession.value.thirdID,
+          userId: userInfo.id,
+        });
+        const pendingList = pending?.content?.data || pending?.content || pending?.data || [];
+        // 保持横幅可见性由用户点击控制：不在切换会话时主动隐藏，只有点击横幅时隐藏；收到新的待确认邀请事件时再显示
+      } catch (_) {}
+
     }
   } catch (e) {
     groupInfoWithUserList.value = null;
@@ -914,6 +1021,9 @@ watch(
   () => nowSession.value.thirdID,
   (newVal, oldVal) => {
     if (newVal) {
+      groupDetail.value = {
+        groupType: true,
+      }
       groupInfoWithUserList.value = null;
       apiController.abortAll();
       moredrawer.value = false;
@@ -934,6 +1044,21 @@ const changeNewSession = (session) => {
   const newSession = chatStore.sessionList.find(item=>item.thirdID === id)
   newSession && sessionListRef.value.selectSession(newSession)
 }
+
+// 处理横幅点击事件
+const handleBannerClick = (event) => {
+
+  
+  // 隐藏当前用户的横幅
+  chatStore.hideGroupInviteBanner(nowSession.value.thirdID);
+
+  
+  // 打开群管理功能
+  showGroupManagement();
+};
+
+
+
 </script>
 <template>
   <div class="homemain">
@@ -959,10 +1084,9 @@ const changeNewSession = (session) => {
         :groupDetail="groupDetail"
       />
     </div>
-    <div
-      class="drag-bar"
-      :style="{ width: `${dragBarwidth}px` }"
-    ><div @mousedown="startDrag" @touchstart="startDrag" /></div>
+    <div class="drag-bar" :style="{ width: `${dragBarwidth}px` }">
+      <div @mousedown="startDrag" @touchstart="startDrag" />
+    </div>
     <div
       class="main"
       :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }"
@@ -1007,6 +1131,16 @@ const changeNewSession = (session) => {
               class="icon_more"
               @click="showMore"
             />
+          </div>
+          <div class="group-invite-tips" 
+               v-if="chatStore.isGroupInviteBannerVisible(nowSession.thirdID)" 
+               @click="handleBannerClick"
+               @touchstart="handleBannerClick"
+               @touchend="handleBannerClick"
+               style="app-region: no-drag;"
+               :data-debug="`show: ${chatStore.isGroupInviteBannerVisible(nowSession.thirdID)}, thirdID: ${nowSession.thirdID}`">
+            <img src="../assets/images/group-invite.png" class="group-invite-icon">
+            <span>{{ getI18nPath("newInviteGroup") }}</span>
           </div>
           <el-tooltip
             effect="tooltip_customized"
@@ -1278,6 +1412,19 @@ const changeNewSession = (session) => {
               </div>
               <img src="../assets/images/icon_arrow.png" alt="" />
             </div> -->
+              <div v-if="groupQrCodeVisible" @click="showGroupQrCode">
+                <div>
+                  <p class="top-box-title">{{ getI18nPath("groupQrCode") }}</p>
+                </div>
+                <img src="../assets/images/icon_arrow.png" alt="" />
+              </div>
+              <div v-if="groupManagementVisible" @click="showGroupManagement">
+                <div>
+                  <p class="top-box-title">{{ getI18nPath("groupManagement") }}</p>
+                </div>
+                <img src="../assets/images/icon_arrow.png" alt="" />
+              </div>
+              
               <div @click="reportclcik">
                 <div>
                   <p class="top-box-title">{{ getI18nPath("report") }}</p>
@@ -1332,13 +1479,11 @@ const changeNewSession = (session) => {
           <!-- <p class="moredrawer-btn" @click="deleFriend">删除好友</p> -->
           <p
             class="moredrawer-btn"
-            v-if="nowSession.thirdType === 1"
+            v-if="nowSession.thirdType === 1&& !moredrawerObj.isGroupMaster"
             @click="exitChat()"
           >
             {{
-              moredrawerObj.isGroupMaster
-                ? getI18nPath("dismissGroup")
-                : getI18nPath("exitGroup")
+              getI18nPath("exitGroup")
             }}
           </p>
           <p class="moredrawer-btn" @click="clearMsg()">
@@ -1450,7 +1595,7 @@ const changeNewSession = (session) => {
     height: 100%;
     background-color: #e0e0e0;
     position: relative;
-    div{
+    div {
       cursor: ew-resize;
       z-index: 1000;
       content: "";
@@ -1460,7 +1605,7 @@ const changeNewSession = (session) => {
       width: 18px;
       height: 100%;
       background-color: transparent;
-    }  
+    }
   }
 
   .main {
@@ -1551,6 +1696,33 @@ const changeNewSession = (session) => {
           margin-right: 30px;
           cursor: pointer;
           app-region: no-drag;
+        }
+        .group-invite-tips {
+          display: flex;
+          align-items: center;
+          background-color: #fff;
+          font-family: PingFang SC;
+          font-weight: 400;
+          font-size: 13px;
+          color: #000000;
+          width: 300px;
+          max-width: 300px;
+          border-radius: 8px;
+          padding: 5px 0px;
+          margin-bottom: 5px;
+          cursor: pointer;
+          /* 触摸设备优化 */
+          -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+          -webkit-touch-callout: none;
+          -webkit-user-select: none;
+          user-select: none;
+          touch-action: manipulation;
+        }
+        .group-invite-icon {
+          width: 24px;
+          height: 24px;
+          margin-right: 5px;
+          margin-left: 6px;
         }
       }
 
@@ -1669,7 +1841,6 @@ const changeNewSession = (session) => {
               flex: 1;
               width: 100%;
               margin-left: auto;
-              
             }
             .top-box-content {
               width: 250px; /* 或其他合适的宽度 */

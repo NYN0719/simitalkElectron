@@ -15,6 +15,10 @@ export default {
           tittle: "選擇保存資料夾",
           saveFile: "保存到這裡",
         },
+        ipcMainPreview:{
+          saveQrCode:"儲存二維碼",
+          userCancelSave:"用戶取消儲存"
+        }
       },
       sendMessage: {
         sendFileMsg: {
@@ -139,6 +143,16 @@ export default {
           chatItemCall: {
             //語音通話
             cllMsgType: "[語音通話]",
+            voiceStatus1: '發起通話',
+            voiceStatus2: '通話中',
+            voiceStatus3: '已拒絕',
+            voiceStatus4: '忙線中',
+            voiceStatus5: '已取消',
+            voiceStatus6: '超時未接聽',
+            voiceStatus7: '通話時長: {time}',
+            voiceStatus8: '通話時長: {time}',
+            voiceStatus9: '通話時長: {time}',
+            voiceStatus10: '已在其它設備接聽',
           },
           chatItemCard: {
             //名片消息
@@ -338,6 +352,10 @@ export default {
           joinGroup: "加入了群聊",
           youOut: "被踢出了群組",
           userRevoke: "該消息已被 {user} 撤回",
+          muteUser: '您禁言了',
+          cancelMute: '您取消禁言了',
+          becomeAdmin: '{user}成為管理员',
+          cancelAdmin: '{user}被移除管理员',
         },
         contextMenu: {
           //消息交互&添加群組好友
@@ -450,7 +468,8 @@ export default {
           ctrlEnterSend: "按 Ctrl + Enter 發送",
           commandEnterSend: "按 Command + Enter 發送",
           buttonSend: "僅適用發送按鈕發送",
-        },
+          isMute:'您已被禁言,無法發送消息',
+        },  
         editProfile: {
           //  個人資料
           editProfileTittle: "個人資料",
@@ -520,6 +539,7 @@ export default {
           notActive: "未註冊",
           noRegistered: "該用戶未註冊",
           contacts: "聯絡人",
+          startVoiceCall: "語音通話",
         },
         groupFileList: {
           //群組文件
@@ -561,6 +581,7 @@ export default {
           inputRemark: "請輸入備註",
           groupAnnouncement: "群組公告",
           ownerNotSet: "群組主未設置群公告",
+          groupQrCode: "群組二維碼",
           report: "舉報",
           pinChat: "置頂聊天",
           msgNoRemind: "消息免打擾",
@@ -572,6 +593,13 @@ export default {
           groupNameLengthLimit: "群聊名稱不能超過36個字符",
           notReg: "未註冊",
           deletePeople: "刪除",
+          groupManagement: '群組管理',
+          inviteConfirmation: '邀請確認',
+          groupSettings: '群組管理設置',
+          muteManagement: '禁言管理',
+          disbandGroup: '解散該群聊',
+          title:'群組管理',
+          newInviteGroup:'新邀請進群申請',
         },
         MultiSelectBar: {
           choseMsgTips: "請至少選擇一條消息",
@@ -649,6 +677,7 @@ export default {
           atMe: "有人{'@'}我",
           draft: "草稿",
           image: "圖片",
+          inviteGroup:"進群申請信息",
         },
         sessionMenu: {
           cancelPinChat: "取消置頂",
@@ -725,6 +754,7 @@ export default {
           cancel: "取消",
           send: "發送",
           save: "保存",
+          startVoiceCall: "語音通話",
         },
         virtuaScroller: {},
         WarnComponent: {
@@ -745,6 +775,54 @@ export default {
         chatTranslateBtn: {
           translate: "翻譯",
         },
+        groupManagement: {
+          components:{
+            GroupUserManageDialog:{
+                choseFriend: "選擇群成員",
+                cancel: "取消",
+                confirm: "確定",
+                search: "搜索群成員",
+            }
+          },
+          InviteConfirmation: {
+             inviteConfirm:'群聊邀請確認',
+             inviteConfrm:'群聊邀請確認',
+             inviteConfirmDesc:'啟用後，群成員需群主或群管理員確認才能邀請朋友進群。掃描二維碼進群將同時停用。',
+             toBeConfirmed:'待確認',
+             Invited:'邀請了',
+             accept:'接受',
+             confirmed:'已確認',
+             invalid:'已失效',
+             removeGroup:'曾被移除群聊',
+          },
+          GroupSettings: {
+            introduction:'群管理員可以幫助群群主管理群聊，包括發布公告、刪除群成員等。',
+            tips:'只有群群主才有權限分配群管理員和解散群聊',
+            addUser:'添加群成員',
+            remove:'移除',
+            removeUserMsg:'撤銷群成員消息',
+          },
+          MuteManagement: {
+            search: '搜尋',
+            master: '群主',
+            deputyMaster: '管理員',
+            member: '群成員',
+            muteAll: '全體禁言',
+            cancelMuteAll: '取消全體禁言',
+            noData:'暂无数据',
+            isConfirmMute:'確認禁言?',
+            isConfirmCancelMute:'確認取消禁言?',
+            confirm:'確認',
+            cancel:'取消',
+          },
+          DisbandGroup: {
+            disbandGroup:'解散群聊',
+            disbandGroupTips:'確認解散群聊嗎？',
+            disbandGroupSuccess:'解散群聊成功',
+            confirm:'確認',
+            cancel:'取消',
+          },
+        }
       },
       hook: {
         useBlack: {
@@ -767,6 +845,20 @@ export default {
         },
       },
       views: {
+        voiceCall:{
+          speakerOn: "揚聲器已開",
+          speakerOff: "揚聲器已關",
+          microphoneOn: "麥克風已開",
+          microphoneOff: "麥克風已關",
+          mic: "麥克風",
+          selectMicrophoneDevice: "選擇麥克風設備",
+          speaker: "揚聲器",
+          selectSpeakerDevice: "選擇揚聲器設備",
+          answer: "接聽",
+          cancel: "取消",
+          waitingForAnswer: "等待接受邀請",
+          onCall: "正在通話中",
+        },
         start: {
           start: {
             noPhoneTips: "手機號未註冊",
@@ -819,6 +911,7 @@ export default {
           alreadyFirst: "已是第一張",
           alreadyLast: "已是最後一張",
           viewBigImage: "查看原圖",
+          saveSuccess: "保存成功"
         },
         SetupWindow: {
           set: '設置',
@@ -937,6 +1030,27 @@ export default {
           shortcutCleared: '快捷鍵已清除',
           buttonSend: '按鈕發送'
         },
+        QrCodePreview:{
+          title:"群二維碼",
+          qrCodeLoadError:"二維碼載入失敗",
+          qrCodeNotLoad:"二維碼未載入完成",
+          saveSuccess:"儲存成功",
+          saveFail: "儲存失敗",
+          joinGroup:"掃一掃加入群聊",
+          saveImage:"儲存圖片",
+          group:"群聊",
+          qrCode:"二維碼",
+          checkTips:'該群已經開啟進群驗證',
+        },
+        GroupManagement: {
+          inviteConfirmation: '邀請確認',
+          inviteConfirmationDesc: '啟用後，群成員需群主或管理員確認才能邀請朋友進群。掃描二維碼進群將同時停用。',
+          pendingConfirmation: '待確認',
+          accept: '接受',
+          groupSettings: '群組管理設置',
+          muteManagement: '禁言管理',
+          disbandGroup: '解散該群聊'
+        }
       },
     },
     index: {

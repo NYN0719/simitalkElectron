@@ -21,6 +21,7 @@ import { messageIdGenerator } from "@/common/utils/encrypt";
 import emojiList from "@/common/utils/emoji";
 import { useAsyncData } from "@/api";
 import { getUserInfo } from "@/store";
+
 import useQuote from "@/hook/useQuote.js";
 import useFile from "@/hook/useFile";
 import eventBus from "@/common/utils/eventBus";
@@ -74,6 +75,9 @@ const props = defineProps({
 watch(
   () => props.changFileValue,
   (newValue, oldValue) => {
+    if(props.groupDetail?.userWordsState == 1||!props.groupDetail?.groupType){
+      return
+    }
     file.value = newValue;
     sendFileVisible.value = true;
     // 在这里处理 changFileValue 变化的逻辑
@@ -1205,6 +1209,7 @@ ipcRenderer.on("screenshots-result", (event, data) => {
   }
 });
 
+
 // 删除引用
 const delQute = async () => {
   quoteObj.value = {};
@@ -1613,7 +1618,13 @@ const getDraft = function () {
       });
     });
   }
-};
+}
+
+function startVoiceCall(){
+  ipcRenderer.send('voice-call-start', { thirdID: nowSession.value.thirdID  });
+}
+
+
 </script>
 <template>
   <div class="editor" :style="{ height: `${sidebarHeight}px` }">
@@ -1621,8 +1632,11 @@ const getDraft = function () {
       <div @mousedown="startDrag" @touchstart="startDrag"></div>
     </div>
     <!-- 判断是否有群详情id -->
+    <div class="editGround" v-if="groupDetail?.userWordsState == 1">
+      <el-icon><Warning /></el-icon>{{ getI18nPath("isMute") }}
+    </div>
     <div
-      v-if="groupDetail?.groupType"
+      v-else-if="groupDetail?.groupType"
       style="position: relative"
       @contextmenu.prevent="showMenu($event)"
     >
@@ -1644,19 +1658,17 @@ const getDraft = function () {
             @click="screenshots"
             :title="screenshotShortcutText"
           />
+          
+
         </div>
-        <!-- <div class="tool-right">
-          <img
-            src="../assets/images/svg/call.svg"
-            alt="语音通话"
-            @click="voiceCall('voice')"
-          />
-          <img
+        <div class="tool-right">
+          <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/call.svg" alt="" @click="startVoiceCall" />
+          <!-- <img
             src="../assets/images/svg/videocall.svg"
             alt="视频通话"
             @click="voiceCall('video')"
-          />
-        </div> -->
+          /> -->
+        </div>
       </div>
       <div
         class="constMenu"

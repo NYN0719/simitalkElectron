@@ -22,6 +22,7 @@ import { pushDataChat } from "../ipcMain/ipcMainChat.js";
 import { sendMsg, getHistoryMessageList } from "../socket";
 import { handleOutLinkMessage } from "./outLink.js";
 import { refreshFriendListAndGroupList } from "../utils/friendGroupManager";
+import { handleVoiceCallMessage, handleOfflineMessage } from '../ipcMain/ipcMainVoiceCall.js'
 /**
  * 并行处理好友消息的函数。
  * 该函数首先检查未读消息列表是否为空，然后使用 Promise.all 并行处理列表中的每个好友的消息。
@@ -179,6 +180,8 @@ async function handleChatMessage(chatObj) {
     if (chatObj.messageType != MESSAGETYPE.NEWFRIEND) {
       await setSession(chatObj);
     }
+  }else{
+    handleVoiceCallMessage(chatObj);
   }
 }
 
@@ -276,6 +279,17 @@ export async function handleExitGroup(msg){
 }
 
 /**
+ * 处理群禁言消息
+ * @param {Object} item - 消息对象，包含消息类型和消息内容。
+ * @returns {Promise<void>} 不返回任何内容。
+ */
+async function handleUserMuteMessage(item) {
+  console.log("handleUserMuteMessage", item);
+
+ notifyRenderer("user-mute", item);
+}
+
+/**
  * 根据消息类型识别并处理消息。
  * @param {Object} item - 消息对象，包含消息类型和消息内容。
  * @returns {Promise<void>} 不返回任何内容。
@@ -361,6 +375,11 @@ async function identifyMessageType(item, isHistory) {
       // 外链分享
       await handleOutLinkMessage(item);
       break;
+    case MESSAGETYPE.USERMUTE:
+      // 群禁言
+      await handleUserMuteMessage(item);
+      break;
+
     default:
       callback(item, isHistory);
       console.log(`identifyMessageType switch default:${item.messageType}`);
@@ -504,6 +523,9 @@ async function getAllUnreadMessages(message) {
         const promises = friend.chartList.map(item => {
           item.chartType = 0
           item.messageType = Number(item.messageType)
+          if(item.messageType == 131){
+            return handleOfflineMessage(item);
+          }
           return identifyMessageType(item, true)
         })
         const promises2 = revokeMsgIds.map(item => {

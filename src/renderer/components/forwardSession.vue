@@ -154,14 +154,29 @@
                     <img
                       :src="`file://${item.localUrl}`"
                       fit="cover"
-                      style="width: 60px; height: 60px; object-fit: contain"
+                      style="width: 120px; height: 120px; object-fit: contain; cursor: pointer"
+                      @click="handlePreviewImage(item)"
                     />
                   </div>
                   <div v-if="item.msgType == 2" class="contentClass">
                     {{ getI18nPath("voiceMsg") }}
                   </div>
-                  <div v-if="item.msgType == 13" class="contentClass">
-                    {{ getI18nPath("audioMsg") }}
+                  <div v-if="item.msgType == 13" class="contentClass video-content" @click="handlePreviewVideo(item)" style="cursor: pointer;">
+                    <div v-if="getVideoImageUrl(item)" class="video-thumbnail">
+                      <img
+                        :src="`file://${getVideoImageUrl(item)}`"
+                        fit="cover"
+                        style="width: 120px; height: 120px; object-fit: cover; border-radius: 4px;"
+                        @error="handleVideoImageError"
+                      />
+                      <div class="video-play-icon">
+                        <el-icon><VideoPlay /></el-icon>
+                      </div>
+                    </div>
+                    <div v-else class="video-placeholder">
+                      <el-icon class="video-icon"><VideoPlay /></el-icon>
+                      <span>{{ getI18nPath("audioMsg") }}</span>
+                    </div>
                   </div>
                   <div v-if="item.msgType == 5" class="contentClass">
                     {{ item.fileName }} {{ getI18nPath("file") }}
@@ -228,7 +243,7 @@ import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 import { ElMessage } from "element-plus";
-import { Search, CircleClose } from "@element-plus/icons-vue";
+import { Search, CircleClose, VideoPlay } from "@element-plus/icons-vue";
 import { MessageManager } from "@/common/utils/message";
 import { FORWARD_MSG_TYPE, MESSAGE_TYPE } from "@/constants";
 import { messageIdGenerator } from "@/common/utils/encrypt";
@@ -241,6 +256,7 @@ import ChatItemForward from "@/components/chatItems/chatItemForward.vue";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+import { PREVIEW_SOURCE } from "@/constants/index";
 const searkey = ref(""); // 搜索
 const debouncedSearchKey = ref(""); // 防抖后的搜索关键字
 const searchInputRef = ref(null); // 搜索输入框的引用
@@ -287,8 +303,12 @@ const initFriendList = async () => {
   try {
     pageLoading.value = true;
     // console.time('加载')
-    const groupListObj = await window.api.getGroupListOriginal()||[];
+    let groupListObj = await window.api.getGroupListOriginal()||[];
     const friendListObj = await window.api.getFriendListOriginal()||[];
+    // 过滤掉群中被禁言的群
+    groupListObj.forEach(e=>{
+      e.data = e.data.filter(item=>item.userWordsState!==1)
+    })
     friendList.value = [...friendListObj, ...groupListObj];
     // console.timeEnd('加载')
   } finally{
@@ -350,6 +370,66 @@ const getUrl = async (localUrl) => {
     return message.data;
   } else {
     return "";
+  }
+};
+const handlePreviewImage = async (item) => {
+  if (!item || !item.localUrl) return;
+  try {
+    const result = await window.api.checkFileExists(item.localUrl);
+    if (result && result.exists) {
+      window.electron.ipcRenderer.send("open-media-preview", {
+        clientMsgID: item.clientMsgID,
+        url: item.localUrl,
+        type: "image",
+        nowSession: JSON.parse(JSON.stringify(nowSession?.value ?? nowSession)),
+        source: PREVIEW_SOURCE.CHAT,
+      });
+    }
+  } catch (e) {}
+};
+const handlePreviewVideo = async (item) => {
+  if (!item || !item.localUrl) return;
+  try {
+    const result = await window.api.checkFileExists(item.localUrl);
+    if (result && result.exists) {
+      window.electron.ipcRenderer.send("open-media-preview", {
+        clientMsgID: item.clientMsgID,
+        url: item.localUrl,
+        type: "video",
+        nowSession: JSON.parse(JSON.stringify(nowSession?.value ?? nowSession)),
+        source: PREVIEW_SOURCE.CHAT,
+      });
+    }
+  } catch (e) {}
+};
+
+// 获取视频缩略图URL
+const getVideoImageUrl = (item) => {
+  try {
+    if (item.msgType === 13) {
+      const msgContent = JSON.parse(item.msgContent);
+      return msgContent.videoImageLocalUrl || msgContent.videoImageUrl;
+    }
+    return null;
+  } catch (e) {
+    console.error('解析视频消息内容失败:', e);
+    return null;
+  }
+};
+
+// 处理视频缩略图加载错误
+const handleVideoImageError = (event) => {
+  // 隐藏错误的图片，显示占位符
+  const imgElement = event.target;
+  if (imgElement) {
+    imgElement.style.display = 'none';
+    const parent = imgElement.parentElement;
+    if (parent) {
+      const placeholder = parent.querySelector('.video-placeholder');
+      if (placeholder) {
+        placeholder.style.display = 'flex';
+      }
+    }
   }
 };
 // const imgUrl = ref("");
@@ -898,6 +978,58 @@ onMounted(async () => {
   }
 }
 
+.video-content {
+  text-align: center;
+  margin-top: 0px;
+  
+  .video-thumbnail {
+    position: relative;
+    display: inline-block;
+    
+    .video-play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: rgba(0, 0, 0, 0.3);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      .el-icon {
+        color: white;
+        font-size: 20px;
+      }
+    }
+  }
+  
+  .video-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    height: 90px;
+    background-color: #f5f5f5;
+    border-radius: 4px;
+    margin: 0 auto;
+    
+    .video-icon {
+      font-size: 24px;
+      color: #999;
+      margin-bottom: 8px;
+    }
+    
+    span {
+      font-size: 12px;
+      color: #666;
+    }
+  }
+}
+
 .friendBox .el-dialog {
   background-color: #f7f7f7;
   padding: 0 !important;
@@ -916,8 +1048,8 @@ onMounted(async () => {
 }
 
 .forward-msg-list {
-  max-height: 100px;
-  overflow-y: auto;
+  max-height: 120px;
+  // overflow-y: auto; 取消上下滑动，长图也可正常展示。增加了最大高度。
   margin-bottom: 10px;
 }
 

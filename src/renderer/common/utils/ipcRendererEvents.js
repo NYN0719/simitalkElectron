@@ -219,6 +219,9 @@ async function sendMessage(data) {
         case 70:
             sendData = data;
             break;
+        case 50:
+            sendData = data;
+            break;
     }
     await ipcRenderer.invoke("sendMessage", sendData);
 }

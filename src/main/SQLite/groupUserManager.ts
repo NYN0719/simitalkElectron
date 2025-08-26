@@ -4,7 +4,6 @@ class GroupUserManager {
     tableName = "groupUserTable";
     private static instance: GroupUserManager;
     fieldsMap = {
-        ID: "INTEGER",
         groupId: "INTEGER",
         userId: "INTEGER",
         userHeadUrl: "TEXT",
@@ -16,7 +15,9 @@ class GroupUserManager {
         userName: "TEXT",
         isDeputyGroupMaster: "INTEGER",
         isGroupMaster: "INTEGER",
-        orderIndex:"INTEGER"
+        orderIndex:"INTEGER",
+        revokePermissions:"INTEGER",//撤回权限 1 有 0 无
+        userWordsState:"INTEGER",//用户禁言状态 1 禁言 0 未禁言
     }
     static getInstance() {
         if (!GroupUserManager.instance) {
@@ -26,19 +27,10 @@ class GroupUserManager {
     }
 
     async createTable() {
+       let sqlStr = Object.keys(this.fieldsMap).map(key => `${key} ${this.fieldsMap[key]}`).join(",");
         const sql = `CREATE TABLE IF NOT EXISTS ${this.tableName}(
-            ID INTEGER PRIMARY KEY,
-            groupId INTEGER,
-            userId INTEGER,
-            userHeadUrl TEXT,
-            userMarkName TEXT,
-            userNick TEXT,
-            userGroupNick TEXT,
-            userGroupHead TEXT,
-            isFriend INTEGER,
-            userName TEXT,
-            isDeputyGroupMaster INTEGER,
-            isGroupMaster INTEGER,
+            ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            ${sqlStr},
             UNIQUE(groupId,userId)
         )`;
         const db = getDatabaseConnection();
@@ -99,27 +91,18 @@ class GroupUserManager {
                 db?.run("BEGIN TRANSACTION");
 
                 try {
+                    let sqlStr = Object.keys(this.fieldsMap).map(key => `${key}`).join(",");
+                    let sqlValues = Object.keys(this.fieldsMap).map(key => `?`).join(",");
                     const stmt = db?.prepare(
                         `INSERT OR REPLACE INTO ${this.tableName} 
-                        (groupId, userId, userHeadUrl, userMarkName, userNick, userGroupNick, userGroupHead, isFriend,userName,isGroupMaster,isDeputyGroupMaster,orderIndex) 
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?,?,?,?,?)`
+                        (${sqlStr}) 
+                        VALUES (${sqlValues})`
                     );
+                    
 
                     for (const user of users) {
-                        stmt.run([
-                            user.groupId,
-                            user.userId,
-                            user.userHeadUrl || null,
-                            user.userMarkName || null,
-                            user.userNick || null,
-                            user.userGroupNick || null,
-                            user.userGroupHead || null,
-                            user.isFriend || 0,
-                            user.userName || null,
-                            user.isGroupMaster || null,
-                            user.isDeputyGroupMaster || null,
-                            user.orderIndex || null,
-                        ]);
+                        let params = Object.keys(this.fieldsMap).map(key => user[key] || null);
+                        stmt.run(params);
                     }
 
                     stmt.finalize();

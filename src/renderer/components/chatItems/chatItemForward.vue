@@ -144,7 +144,7 @@ const openHebingMsg = (num) => {
 const getMessageSenders = computed(() => {
   // 处理普通合并转发消息
   if (!messages.value || messages.value.length === 0) return "";
-  const hasGroupNick = messages.value.some((msg) => msg.user.userGroupNick);
+  const hasGroupNick = messages.value.some((msg) => msg.user?.userGroupNick);
   if (hasGroupNick) {
     return getI18nPath('groupChat');
   }

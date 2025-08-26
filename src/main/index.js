@@ -45,8 +45,10 @@ import { checkApi, checkSocket } from "./network-check";
 import reportSessionSetting from "./reportSessionSetting";
 import AvatarDownloader from "./utils/avatarDownloader";
 import MessageStatusManager from "./utils/messageStatusManager";
-import "./ipcMain/ipcMainPreview";
+import './ipcMain/ipcMainPreview';
+import './ipcMain/ipcMainVoiceCall';
 import "./ipcMain/ipcMainSetup";
+import './ipcMain/ipcMainGroupManagement';
 import { registerMediaHandlers } from "./mediaManager";
 import { registerHotkeyIpcHandlers } from "./ipcMain/ipcMainHotKey.js";
 import "./appShortcuts.js"; // 导入应用内快捷键管理器

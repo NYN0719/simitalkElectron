@@ -75,8 +75,11 @@ export default class MessageQueue {
 
     async handleMessage(message) {
         if (Number(message.objectType) !== 100) {
-            console.log("ws message objectType:", message.objectType)
         }
+        
+
+        
+        
         switch (Number(message.objectType)) {
             case OBJECTTYPE.HEART:
                 // 100代表心跳
@@ -86,10 +89,22 @@ export default class MessageQueue {
                 //可以在这里运行初始化代码
                 break
             case OBJECTTYPE.OFFLINE:
-                // console.log(`get messageString (time: ${new Date().toLocaleString()}) :xia xian le`)
                 break
             case OBJECTTYPE.CHAT:
                 console.log("ws message.chat:", `sendUserId:${message.sendUserId},groupId:${message.groupId},time:${message.msgTime},clientMessageId:${message.messageBody.clientMessageId}`)
+                // 检测邀请横幅提示消息
+                if (Number(message.chartType) === 1 && Number(message.messageType) === 28) {
+                    
+                    // 通知渲染进程显示邀请横幅（权限检查在渲染进程中进行）
+                    await notifyRenderer('group-invite-banner', {
+                        groupId: message.groupId,
+                        sendUserId: message.sendUserId,
+                        userIdList: message.messageBody?.userIdList || [],
+                        messageId: message.messageBody?.messageId,
+                        messageBody: message.messageBody,
+                        ...message
+                    });
+                }
                 // 1代表聊天
                 await handleChatMessage(message)
                 // 消息比撤回慢，需要处理撤回消息
@@ -99,7 +114,6 @@ export default class MessageQueue {
                  }
                 break
             case OBJECTTYPE.REVOKE:
-                console.log("ws message.revoke", `sendUserId:${message.sendUserId},groupId:${message.groupId}`)
                 // 2代表撤回
                 if(message.messageBody.withdrawMessageId){
                   revokeMap.set(message.messageBody.withdrawMessageId,message)
@@ -184,7 +198,8 @@ export default class MessageQueue {
             case OBJECTTYPE.STATUS_READ:
                 break;
             default:
-                console.log('unHandle message', message.objectType)
+                console.log('❌ 未处理的消息类型:', message.objectType);
+                console.log('❌ 消息内容:', JSON.stringify(message, null, 2));
                 break
         }
     }

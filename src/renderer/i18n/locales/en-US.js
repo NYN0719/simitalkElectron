@@ -15,6 +15,10 @@ export default {
           tittle: "Select save folder",
           saveFile: "Save here",
         },
+        ipcMainPreview:{
+          saveQrCode:"Save QR code",
+          userCancelSave:"User cancelled save"
+        }
       },
       sendMessage: {
         sendFileMsg: {
@@ -141,6 +145,16 @@ export default {
           chatItemCall: {
             //Voice call
             cllMsgType: "[Voice call]",
+            voiceStatus1: 'Initiated call',
+            voiceStatus2: 'In call',
+            voiceStatus3: 'Rejected',
+            voiceStatus4: 'Busy',
+            voiceStatus5: 'Cancelled',
+            voiceStatus6: 'Missed',
+            voiceStatus7: 'Call duration: {time}',
+            voiceStatus8: 'Call duration: {time}',
+            voiceStatus9: 'Call duration: {time}',
+            voiceStatus10: 'Answered on another device',
           },
           chatItemCard: {
             //Business card message
@@ -343,6 +357,10 @@ export default {
           joinGroup: "joined the group chat",
           youOut: "was kicked out of the group chat",
           userRevoke: 'message revoked by {user}',
+          muteUser: 'You muted',
+          cancelMute: 'You unmuted',
+          becomeAdmin: '{user} became an admin',
+          cancelAdmin: '{user} was removed from admin',
         },
         contextMenu: {
           //Message interaction & add group friends
@@ -455,6 +473,7 @@ export default {
           ctrlEnterSend: 'Press Ctrl + Enter to send',
           commandEnterSend: 'Press Command + Enter to send',
           buttonSend: 'Only use the send button to send',
+          isMute: 'You are muted, you cannot send messages',
         },
         editProfile: {
           //  Personal profile
@@ -525,6 +544,7 @@ export default {
           notActive: "NoRegistered",
           noRegistered: "The user is not registered",
           contacts: "contacts",
+          startVoiceCall: "Voice Call",
         },
         groupFileList: {
           //Group files
@@ -571,6 +591,7 @@ export default {
           inputRemark: "Please enter note",
           groupAnnouncement: "Group announcement",
           ownerNotSet: "Group owner has not set the group announcement",
+          groupQrCode: "Group QR Code",
           report: "Report",
           pinChat: "Pin chat",
           msgNoRemind: "Message do not disturb",
@@ -583,6 +604,12 @@ export default {
           notReg:'NotReg',
           deleteGroup:'Delete group chat',
           deletePeople:'Delete',
+          groupManagement: 'Group Management',
+          inviteConfirmation: 'Invite Confirmation',
+          groupSettings: 'Group Management Settings',
+          muteManagement: 'Mute Management',
+          disbandGroup: 'Disband Group',
+          newInviteGroup:'New Request to Join Group',
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",
@@ -661,7 +688,8 @@ export default {
           unreadNum: "Strip",
           atMe: "Someone{'@'}me",
           draft:"draft",
-          image: "Image"
+          image: "Image",
+          inviteGroup:"Group Application Info",
         },
         sessionMenu: {
           cancelPinChat: "Cancel pin",
@@ -740,6 +768,7 @@ export default {
           cancel: "Cancel",
           send: "Send",
           save: "Save",
+          startVoiceCall: "Voice Call",
         },
         virtuaScroller: {},
         WarnComponent: {
@@ -759,6 +788,53 @@ export default {
         },
         chatTranslateBtn: {
           translate: "Translate",
+        },
+         groupManagement: {
+          components:{
+            GroupUserManageDialog:{
+                choseFriend: "Selected group members",
+                cancel: "Cancel",
+                confirm: "Confirm",
+                search: "Search group members",
+            }
+          },
+          InviteConfirmation: {
+            inviteConfirm:'Group chat invitation confirmation',
+            inviteConfirmDesc:'After activation, group members need confirmation from the group owner or administrator before inviting friends to join the group. Scanning the QR code to join the group will be disabled at the same time.',
+            toBeConfirmed:'To be confirmed',
+            Invited:'invited',
+            accept:'Accept',
+            confirmed:'Confirmed',
+            invalid:'Invalid',
+            removeGroup:'Previously removed from the group',
+          },
+          GroupSettings: {
+            introduction:'Administrators can help the group owner manage the group chat, including publishing announcements, deleting group members, etc.',
+            tips:'Only the group owner has the right to assign administrators and disband the group chat',
+            addUser:'Add group member',
+            remove:'Remove',
+            removeUserMsg:'Revoke group member messages',
+          },
+          MuteManagement: {
+            search:'Search',
+            master:'Group owner',
+            deputyMaster:'Administrators',
+            member:'Group members',
+            muteAll:'Mute all',
+            cancelMuteAll:'Cancel mute all',
+            noData:'No data',
+            isConfirmMute:'Confirm mute?',
+            isConfirmCancelMute:'Confirm cancel mute?',
+            confirm:'Confirm',
+            cancel:'Cancel',
+          },
+          DisbandGroup: {
+            disbandGroup:'Disband group',
+            disbandGroupTips:'Are you sure you want to disband the group chat?',
+            disbandGroupSuccess:'Disband group chat successfully',
+            confirm:'Confirm',
+            cancel:'Cancel',
+          },
         }
       },
       hook: {
@@ -784,6 +860,20 @@ export default {
         },
       },
       views: {
+        voiceCall:{
+          speakerOn: "Speaker on",
+          speakerOff: "Speaker off",
+          microphoneOn: "Microphone on",
+          microphoneOff: "Microphone off",
+          mic: "Mic",
+          selectMicrophoneDevice: "Select microphone device",
+          speaker: "Speaker",
+          selectSpeakerDevice: "Select speaker device",
+          answer: "Answer",
+          cancel: "Cancel",
+          waitingForAnswer: "Waiting for answer",
+          onCall: "On call",
+        },
         start:{
           start: {
             noPhoneTips: "Phone number not registered",
@@ -838,6 +928,7 @@ export default {
           alreadyFirst:'Already the first',
           alreadyLast:'Already the last',
           viewBigImage:'View original image',
+          saveSuccess:'Save success'
         },
         SetupWindow: {
           set: 'Settings',
@@ -988,9 +1079,30 @@ export default {
           openSettings: 'Open Settings',
           openSettingsDesc: 'Open application settings window',
           uploadingLogs: 'Uploading logs...',
-        }
+        },
+        QrCodePreview:{
+          title:"Group QR Code",
+          qrCodeLoadError:"QR code failed to load",
+          qrCodeNotLoad:"QR code not loaded yet",
+          saveSuccess:"Save successful",
+          saveFail: "Save failed",
+          joinGroup:"Scan to join group chat",
+          saveImage:"Save image",
+          group:"Group chat",
+          qrCode:"QR code",
+          checkTips:'This group has enabled join group verification',
+        },
+        GroupManagement: {
+          inviteConfirmation: 'Invite Confirmation',
+          inviteConfirmationDesc: 'After enabling, group members need group owner or administrator confirmation to invite friends to the group. Scanning QR code to join group will also be disabled.',
+          pendingConfirmation: 'Pending Confirmation',
+          accept: 'Accept',
+          groupSettings: 'Management Settings',
+          muteManagement: 'Mute Management',
+          disbandGroup: 'Disband Group',
+          title:'Group Management',
+        },
       },
-      
     },
     index: {
       tittle: "SimiTalk",

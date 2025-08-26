@@ -1,3 +1,4 @@
+
 export default {
   message: {
     main: {
@@ -15,6 +16,10 @@ export default {
           tittle: "选择保存文件夹",
           saveFile: "保存到这里",
         },
+        ipcMainPreview:{
+          saveQrCode:"保存二维码",
+          userCancelSave:"用户取消保存"
+        }
       },
       sendMessage: {
         sendFileMsg: {
@@ -139,6 +144,16 @@ export default {
           chatItemCall: {
             //语音通话
             cllMsgType: "[语音通话]",
+            voiceStatus1: '发起通话',
+            voiceStatus2: '接听中',
+            voiceStatus3: '已拒绝',
+            voiceStatus4: '对方占线',
+            voiceStatus5: '已取消',
+            voiceStatus6: '超时未接听',
+            voiceStatus7: `通话时长: {time}`,
+            voiceStatus8: `通话时长: {time}`,
+            voiceStatus9: `通话时长: {time}`,
+            voiceStatus10: '已在其它设备接听',
           },
           chatItemCard: {
             //名片消息
@@ -338,6 +353,10 @@ export default {
           joinGroup: "加入了群聊",
           youOut: "被踢出了群聊",
           userRevoke: '该消息已被 {user} 撤回',
+          muteUser: '您禁言了',
+          cancelMute: '您取消禁言了',
+          becomeAdmin: '{user}成为管理员',
+          cancelAdmin: '{user}被移除管理员',
         },
         contextMenu: {
           //消息交互&添加群好友
@@ -450,7 +469,8 @@ export default {
           ctrlEnterSend: '按 Ctrl + Enter 发送',
           commandEnterSend: '按 Command + Enter 发送',
           buttonSend: '仅使用发送按钮发送',
-        },
+          isMute:'您已被禁言，无法发送消息',
+        },  
         editProfile: {
           //  个人资料
           editProfileTittle: "个人资料",
@@ -520,6 +540,7 @@ export default {
           notActive: "未注册",
           noRegistered: "该用户未注册",
           contacts: "联系人",
+          startVoiceCall: "语音通话",
         },
         groupFileList: {
           //群文件
@@ -561,6 +582,7 @@ export default {
           inputRemark: "请输入备注",
           groupAnnouncement: "群公告",
           ownerNotSet: "群主未设置群公告",
+          groupQrCode: "群二维码",
           report: "举报",
           pinChat: "置顶聊天",
           msgNoRemind: "消息免打扰",
@@ -572,6 +594,12 @@ export default {
           notReg:'未注册',
           deleteGroup:'删除群聊',
           deletePeople:'删除',
+          groupManagement: '群管理',
+          inviteConfirmation: '邀请确认',
+          groupSettings: '群组管理设置',
+          muteManagement: '禁言管理',
+          disbandGroup: '解散该群聊',
+          newInviteGroup:'新邀请进群申请',
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",
@@ -648,7 +676,8 @@ export default {
           unreadNum: "条",
           atMe: "有人{'@'}我",
           draft:"草稿",
-          image: "图片"
+          image: "图片",
+          inviteGroup:"进群申请信息",
         },
         sessionMenu: {
           cancelPinChat: "取消置顶",
@@ -724,7 +753,8 @@ export default {
           setFriendRemark: "设置好友备注",
           cancel: "取消",
           send: "发送",
-          save:'保存'
+          save:'保存',
+          startVoiceCall: "语音通话",
         },
         virtuaScroller: {},
         WarnComponent: {
@@ -744,6 +774,53 @@ export default {
         },
         chatTranslateBtn: {
           translate: "翻译",
+        },
+        groupManagement: {
+          components:{
+            GroupUserManageDialog:{
+                choseFriend: "选择的群成员",
+                cancel: "取消",
+                confirm: "确定",
+                search: "搜索群成员",
+            }
+          },
+          InviteConfirmation: {
+            inviteConfirm:'群聊邀请确认',
+            inviteConfirmDesc:'启用后，群成员需群主或群管理员确认才能邀请朋友进群。扫描二维码进群将同时停用。',
+            toBeConfirmed:'待确认',
+            Invited:'邀请了',
+            accept:'接受',
+            confirmed:'已确认',
+            invalid:'已失效',
+            removeGroup:'曾被移除群聊',
+          },
+          GroupSettings: {
+            introduction:'管理员可以协助群主管理群聊，包括发布公告 删除群成员等功能',
+            tips:'只有群主有权分配管理员和解散群聊',
+            addUser:'添加群成员',
+            remove:'移除',
+            removeUserMsg:'撤销群成员消息',
+          },
+          MuteManagement: {
+            search:'搜索',
+            master:'群主',
+            deputyMaster:'管理员',
+            member:'群成员',
+            muteAll:'全部禁言',
+            cancelMuteAll:'取消全部禁言',
+            noData:'暂无数据',
+            isConfirmMute:'确定禁言吗？',
+            isConfirmCancelMute:'确定取消禁言吗？',
+            confirm:'确定',
+            cancel:'取消',
+          },
+          DisbandGroup: {
+            disbandGroup:'解散群聊',
+            disbandGroupTips:'确定解散群聊吗？',
+            disbandGroupSuccess:'解散群聊成功',
+            confirm:'确定',
+            cancel:'取消',
+          },
         }
       },
       hook: {
@@ -767,6 +844,20 @@ export default {
         },
       },
       views: {
+        voiceCall:{
+          speakerOn: "扬声器已开",
+          speakerOff: "扬声器已关",
+          microphoneOn: "麦克风已开",
+          microphoneOff: "麦克风已关",
+          mic: "麦克风",
+          selectMicrophoneDevice: "选择麦克风设备",
+          speaker: "扬声器",
+          selectSpeakerDevice: "选择扬声器设备",
+          answer: "接听",
+          cancel: "取消",
+          waitingForAnswer: "等待接受邀请",
+          onCall: "正在通话中",
+        },
         start:{
           start: {
             noPhoneTips: "手机号未注册",
@@ -819,6 +910,7 @@ export default {
           alreadyFirst:'已是第一张',
           alreadyLast:'已是最后一张',
           viewBigImage:'查看原图',
+          saveSuccess:'保存成功'
         },
         SetupWindow: {
           set: '设置',
@@ -936,7 +1028,30 @@ export default {
           shortcutSaved: '快捷键设置已保存',
           shortcutCleared: '快捷键已清除',
           buttonSend: '按钮发送'
-        }
+        },
+        QrCodePreview:{
+          title:"群二维码",
+          tips:"访问SimiTalk.top下载SimiTalk扫码",
+          qrCodeLoadError:"二维码加载失败",
+          qrCodeNotLoad:"二维码未加载完成",
+          saveSuccess:"保存成功",
+          saveFail: "保存失败",
+          joinGroup:"扫一扫加入群聊",
+          saveImage:"保存图片",
+          group:"群聊",
+          qrCode:"二维码",
+          checkTips:'该群已经开启进群验证',
+        },
+        GroupManagement: {
+          inviteConfirmation: "邀请确认",
+          inviteConfirmationDesc: "启用后，群成员需群主或群管理员确认才能邀请朋友进群。扫描二维码进群将同时停用。",
+          pendingConfirmation: "待确认",
+          accept: "接受",
+          groupSettings: "群组管理设置",
+          muteManagement: "禁言管理",
+          disbandGroup: "解散该群聊",
+          title:'群组管理',
+        },  
       },
     },
     index: {

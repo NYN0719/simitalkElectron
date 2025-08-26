@@ -4,6 +4,9 @@ import {notifyRenderer} from "../ipcMain/ipcMainEvents";
 import {useAsyncData} from "../http";
 import GroupManager from "../SQLite/groupManager";
 import GroupUserManager from "../SQLite/groupUserManager.ts";
+import ChatManager from "../SQLite/chatManager.ts";
+import { MESSAGETYPE } from "../constant.js"
+import { pushDataChat } from "../ipcMain/ipcMainChat.js";
 const reqCache = new Set();
 
 export default async function handleGroupManagerChange(message,force) {
@@ -12,6 +15,22 @@ export default async function handleGroupManagerChange(message,force) {
     if(!group){
         return;
     }
+    const msgData = {
+        sessionID: message.groupId,
+        msgType: MESSAGETYPE.BANADMIN,
+        chatType: 1,
+        clientMsgID: message.messageBody.clientMessageId,
+        serverMsgID: message.messageBody?.messageId || message.messageBody.clientMessageId,
+        senderID: message.sendUserId,
+        msgBelong: message.sendUserId == userInfo.id ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
+        msgState: 2, 
+        msgTime: message.msgTime,
+        msgContent: JSON.stringify(message.messageBody?.groupMasterMessage) || '',
+        isUnread: 0,
+    }
+    ChatManager.insertChatData(msgData)
+    pushDataChat({ thirdID: msgData.sessionID, thirdType: msgData.chatType, msgData:msgData,isSelf:message.sendUserId == userInfo.id })
+
     GroupUserManager.getGroupAllUsersByGroupId(message.groupId).then(async (groupUserList) => {
         if(reqCache.has(message.groupId)){
             return;

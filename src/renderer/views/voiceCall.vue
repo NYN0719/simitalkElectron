@@ -1,0 +1,603 @@
+<template>
+    <div class="container">
+        <div class="bg">
+            <img
+                :src="userAvatar"
+                class="bg-image"
+                alt=""
+                draggable="false"
+            />
+        </div>
+        <div class="dragArea"></div>
+        <div class="content">
+            <div class="userInfo">
+                <img
+                    :src="userAvatar"
+                    class="avatar-image"
+                    alt=""
+                    draggable="false"
+                    @error="handleImageError"
+                />
+                <div>{{ friendName }}</div>
+                <div v-if="!isAccept && isSelf">{{ getI18nPath('waitingForAnswer') }}</div>
+                <div v-if="isAccept">{{ getI18nPath('onCall') }}</div>
+                <div v-if="isAccept">{{ formatedTime }}</div>
+            </div>
+            <div class="controls">
+                <div v-if="isSelf || isAccept" class="device-control">
+                    <el-popover
+                        placement="top"
+                        :width="220"
+                        trigger="hover"
+                        popper-class="device-popover"
+                        effect="dark"
+                    >
+                        <template #reference>
+                            <div class="control-item" @click="toggleMicrophoneMute">
+                                <div :class="['icon']">
+                                    <img :src="microphoneIcon">
+                                </div>
+                                <div :class="['text']">{{ isMicrophoneMuted ? getI18nPath('microphoneOff') : getI18nPath('microphoneOn') }}</div>
+                            </div>
+                        </template>
+                        <div class="device-list">
+                            <div class="device-list-header">{{ getI18nPath('selectMicrophoneDevice') }}</div>
+                            <div
+                                v-for="device in microphoneDevices"
+                                :key="device.deviceId"
+                                :class="['device-item', { active: currentMicrophoneId === device.deviceId }]"
+                                @click="switchMicrophone(device.deviceId)"
+                            >
+                                {{ device.label || `${getI18nPath('mic')} ${device.deviceId.slice(-4)}` }}
+                            </div>
+                        </div>
+                    </el-popover>
+                </div>
+                <div @click="cancelCall">
+                    <div class="icon">
+                        <img :src="rejectIcon" >
+                    </div>
+                    <div class="text">{{getI18nPath('cancel')}}</div>
+                </div>
+                <div @click="acceptCall" v-if="!isSelf && !isAccept">
+                    <div class="icon">
+                        <img :src="acceptIcon">
+                    </div>
+                    <div class="text">{{getI18nPath('answer')}}</div>
+                </div>
+                <div v-if="isSelf || isAccept" class="device-control">
+                    <el-popover
+                        placement="top"
+                        :width="220"
+                        trigger="hover"
+                        popper-class="device-popover"
+                        effect="dark"
+                    >
+                        <template #reference>
+                            <div class="control-item" @click="toggleSpeakerMute">
+                                <div :class="['icon']">
+                                    <img :src="speakerIcon" alt="扬声器">
+                                </div>
+                                <div :class="['text']">{{ isSpeakerMuted ? getI18nPath('speakerOff') : getI18nPath('speakerOn') }}</div>
+                            </div>
+                        </template>
+                        <div class="device-list">
+                            <div class="device-list-header">{{ getI18nPath('selectSpeakerDevice') }}</div>
+                            <div
+                                v-for="device in speakerDevices"
+                                :key="device.deviceId"
+                                :class="['device-item', { active: currentSpeakerId === device.deviceId }]"
+                                @click="switchSpeaker(device.deviceId)"
+                            >
+                                {{ device.label || `${getI18nPath('speaker')} ${device.deviceId.slice(-4)}` }}
+                            </div>
+                        </div>
+                    </el-popover>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { useRoute } from "vue-router";
+import AgoraRTC from "agora-rtc-sdk-ng"
+import { useAsyncData } from '@/api'
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+
+// 导入图标 - 使用绝对路径从 src/renderer 开始
+import mkfIcon from '@/assets/images/voice/mkf.png'
+import mkfMuteIcon from '@/assets/images/voice/mkf_mute.png'
+import ysqIcon from '@/assets/images/voice/ysq.png'
+import ysqMuteIcon from '@/assets/images/voice/ysq_mute.png'
+import rejectIcon from '@/assets/images/voice/reject.png'
+import acceptIcon from '@/assets/images/voice/accept.png'
+
+const {ipcRenderer} = window.electron
+const route = useRoute();
+const thirdID = route.query.thirdID || 0;
+const friendName = route.query.friendName || 0;
+const userId = route.query.userId || 0;
+const channel = route.query.channel || '';
+const isSelf = ref(route.query.isSelf === "true");
+const userAvatar = ref("");
+const isAccept = ref(false);
+const time = ref(0);
+let timeInterval = null;
+
+// 设备相关状态
+const microphoneDevices = ref([]);
+const speakerDevices = ref([]);
+const currentMicrophoneId = ref('');
+const currentSpeakerId = ref('');
+
+// 音频控制状态
+const isMicrophoneMuted = ref(false);
+const isSpeakerMuted = ref(false);
+
+// 计算属性 - 动态图标路径
+const microphoneIcon = computed(() => 
+    isMicrophoneMuted.value ? mkfMuteIcon : mkfIcon
+);
+
+const speakerIcon = computed(() => 
+    isSpeakerMuted.value ? ysqMuteIcon : ysqIcon
+);
+
+let options = {
+    // Pass your App ID here.
+    appId: "849fee055d194a29bb241ef6a9297367",
+    // appId: "0cbc092eaeac4d77a28414f9c5e35f66",
+    // Set the channel name.
+    channel,
+    // Pass your temp token here.
+    token: "",
+    // Set the user ID.
+    uid: Number(userId),
+};
+
+
+const formatedTime = computed(() => {
+    const minutes = Math.floor(time.value / 60);
+    const seconds = time.value % 60;
+    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+});
+
+const path = api.getAvatarPath(`user-${thirdID}`, '');
+userAvatar.value = `file://${path}`;
+
+let rtc = {
+    localAudioTrack: null,
+    client: null
+};
+
+const audio = new Audio();
+audio.src = "../assets/voice.mp3";
+audio.loop = true;
+window.audio = audio;
+audio.play();
+
+async function getToken() {
+    const res = await useAsyncData("voiceToken", {
+        uid: options.uid,
+        channelName: channel,
+        role: 1,
+    })
+    if(res && res.resultCode == 200){
+        options.token = res.content.token
+        startCall();
+    }
+    // console.log(res);
+}
+
+onMounted(async () => {
+    await getDeviceList();
+    if(isSelf.value) getToken();
+});
+
+onUnmounted(() => {
+    if (timeInterval) {
+        clearInterval(timeInterval);
+        timeInterval = null;
+    }
+    
+});
+
+// 获取设备列表
+async function getDeviceList() {
+    try {
+        const devices = await AgoraRTC.getDevices();
+        
+        // 过滤麦克风设备
+        microphoneDevices.value = devices.filter(device => device.kind === 'audioinput');
+        // 过滤扬声器设备
+        speakerDevices.value = devices.filter(device => device.kind === 'audiooutput');
+        
+        // 设置默认设备
+        if (microphoneDevices.value.length > 0) {
+            currentMicrophoneId.value = microphoneDevices.value[0].deviceId;
+        }
+        if (speakerDevices.value.length > 0) {
+            currentSpeakerId.value = speakerDevices.value[0].deviceId;
+        }
+        
+        console.log('麦克风设备:', microphoneDevices.value);
+        console.log('扬声器设备:', speakerDevices.value);
+    } catch (error) {
+        console.error('获取设备列表失败:', error);
+    }
+}
+
+// 切换麦克风设备
+async function switchMicrophone(deviceId) {
+    try {
+        currentMicrophoneId.value = deviceId;
+        
+        // 如果当前有音频轨道，需要重新创建
+        if (rtc.localAudioTrack) {
+            rtc.localAudioTrack.close();
+            rtc.localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack({
+                microphoneId: deviceId
+            });
+            
+            // 重新发布音频轨道
+            if (rtc.client) {
+                await rtc.client.publish([rtc.localAudioTrack]);
+            }
+        }
+        
+        console.log('切换麦克风设备到:', deviceId);
+    } catch (error) {
+        console.error('切换麦克风设备失败:', error);
+    }
+}
+
+// 切换扬声器设备
+async function switchSpeaker(deviceId) {
+    try {
+        currentSpeakerId.value = deviceId;
+        
+        // 获取当前播放的远程音频轨道并切换输出设备
+        const remoteUsers = rtc.client?.remoteUsers || [];
+        for (const user of remoteUsers) {
+            if (user.audioTrack) {
+                await user.audioTrack.setPlaybackDevice(deviceId);
+            }
+        }
+        
+        console.log('切换扬声器设备到:', deviceId);
+    } catch (error) {
+        console.error('切换扬声器设备失败:', error);
+    }
+}
+
+// 切换麦克风静音状态
+async function toggleMicrophoneMute() {
+    try {
+        if (rtc.localAudioTrack) {
+            isMicrophoneMuted.value = !isMicrophoneMuted.value;
+            await rtc.localAudioTrack.setMuted(isMicrophoneMuted.value);
+            console.log('麦克风静音状态:', isMicrophoneMuted.value ? '已静音' : '已开启');
+        }
+    } catch (error) {
+        console.error('切换麦克风静音状态失败:', error);
+    }
+}
+
+// 切换扬声器静音状态
+async function toggleSpeakerMute() {
+    try {
+        isSpeakerMuted.value = !isSpeakerMuted.value;
+        
+        // 获取当前播放的远程音频轨道并设置静音
+        const remoteUsers = rtc.client?.remoteUsers || [];
+        for (const user of remoteUsers) {
+            if (user.audioTrack) {
+                user.audioTrack.setVolume(isSpeakerMuted.value ? 0 : 100);
+            }
+        }
+        
+        console.log('扬声器静音状态:', isSpeakerMuted.value ? '已静音' : '已开启');
+    } catch (error) {
+        console.error('切换扬声器静音状态失败:', error);
+    }
+}
+
+
+async function startCall(){
+    console.log("voice: options", options);
+    AgoraRTC.enableLogUpload();
+    AgoraRTC.setLogLevel(1);
+    rtc.client = AgoraRTC.createClient({mode: "rtc", codec: "vp8"});
+
+    rtc.client.on("user-published", async (user, mediaType) => {
+        console.log("voice: user-published", user, mediaType);
+        await rtc.client.subscribe(user, mediaType);
+        console.log("voice: subscribe success");
+        startCountTime();
+        isAccept.value = true;
+        audio.pause();
+        
+        if (mediaType === "audio") {
+            // Get the RemoteAudioTrack object in the AgoraRTCRemoteUser object.
+            const remoteAudioTrack = user.audioTrack;
+            // 如果有选定的扬声器设备，设置播放设备
+            console.log('voice: 当前扬声器设备ID:', currentSpeakerId.value);
+            if (currentSpeakerId.value) {
+                try {
+                    await remoteAudioTrack.setPlaybackDevice(currentSpeakerId.value);
+                } catch (error) {
+                    console.warn('设置扬声器设备失败:', error);
+                }
+            }
+            // Play the remote audio track.
+            remoteAudioTrack.play();
+        }
+        // startCountTime();
+
+    })
+
+    rtc.client.on("user-unpublished", async (user) => {
+        // Unsubscribe from the tracks of the remote user.
+        await rtc.client.unsubscribe(user);
+    });
+
+    await rtc.client.join(options.appId, options.channel, options.token, options.uid);
+    
+    // 使用指定的麦克风设备创建音频轨道
+    const microphoneConfig = currentMicrophoneId.value ? 
+        { microphoneId: currentMicrophoneId.value } : 
+        undefined;
+    
+    rtc.localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack(microphoneConfig);
+    await rtc.client.publish([rtc.localAudioTrack]);
+    console.log("voice: publish success!");
+
+    //rtc.localAudioTrack.close();
+    //await rtc.client.leave();
+}
+
+function acceptCall(){
+    audio.pause();
+    isAccept.value =  true;
+    getToken();
+    ipcRenderer.send("voice-call-accept", {});
+    startCountTime();
+}
+
+async function cancelCall(){
+    if (timeInterval) {
+        clearInterval(timeInterval);
+        timeInterval = null;
+    }
+    if(isAccept.value || time.value > 0){
+        rtc.localAudioTrack.close();
+        await rtc.client.leave();
+        
+    }
+    
+    if(rtc.client){
+        rtc.localAudioTrack.close();
+        await rtc.client.leave();
+    }
+    
+
+    // 重置静音状态
+    isMicrophoneMuted.value = false;
+    isSpeakerMuted.value = false;
+    
+    ipcRenderer.send("voice-call-stop",{
+        time: time.value,
+        isAccept: isAccept.value
+    })
+}
+
+function startCountTime() {
+    // 大于0 代表已经开始计时
+    if(time.value > 0) {
+        return;
+    }
+    if (timeInterval) {
+        clearInterval(timeInterval);
+    }
+    timeInterval = setInterval(() => {
+        time.value++;
+    }, 1000);
+}
+
+// 处理图片加载错误
+function handleImageError(event) {
+    console.error('头像加载失败:', event);
+    // 可以设置默认头像
+    event.target.src = '/path/to/default/avatar.png';
+}
+
+</script>
+
+<style scoped lang="less">
+.container{
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    font-family: "PingFang SC";
+}
+.bg{
+    img{
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+.dragArea{
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    app-region: drag;
+}
+.content{
+    background: rgba(0,0,0,0.4);
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    backdrop-filter: blur(40px);
+}
+.userInfo{
+    flex: 1;
+    position: absolute;
+    top:100px;
+    left:50%;
+    transform: translateX(-50%);
+    color: #FFF;
+    font-size: 14px;
+    text-align: center;
+    gap:10px;
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    img{
+        width: 80px;
+        height: 80px;
+        border-radius: 4px;
+    }
+}
+.controls{
+    display: flex;
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #FFF;
+    font-weight: 400;
+    font-size: 14px;
+    text-align: center;
+    -webkit-app-region: no-drag;
+    &>div{
+        width: 100px;
+        display: flex;
+        flex-flow: column;
+        align-items: center;
+        gap: 15px;
+        cursor: pointer;
+        
+        &.device-control {
+            position: relative;
+            
+            .control-item {
+                display: flex;
+                flex-flow: column;
+                align-items: center;
+                gap: 15px;
+                cursor: pointer;
+            }
+        }
+    }
+    .icon{
+        width: 55px;
+        height: 55px;
+        background: transparent;
+        border-radius: 50%;
+        img{
+            width: 100%;
+            height: 100%;
+        }
+    }
+}
+</style>
+
+<style lang="less">
+// 全局设备弹窗样式
+.device-popover {
+    app-region: no-drag;
+    background: rgba(0, 0, 0, 0.95) !important;
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 12px !important;
+    padding: 0 !important;
+    
+    .el-popper__arrow::before {
+        background: rgba(0, 0, 0, 0.95) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    
+    .device-list {
+        .device-list-header {
+            padding: 16px 20px 12px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            margin-bottom: 0;
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .device-item {
+            padding: 14px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.85);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: left;
+            margin: 0;
+            position: relative;
+            border-left: 3px solid transparent;
+            
+            &:hover {
+                background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04));
+                color: rgba(255, 255, 255, 0.95);
+                border-left-color: rgba(64, 158, 255, 0.3);
+                transform: translateX(2px);
+            }
+            
+            &.active {
+                background: linear-gradient(90deg, rgba(64, 158, 255, 0.15), rgba(64, 158, 255, 0.08));
+                color: #64B5F6;
+                border-left-color: #409EFF;
+                font-weight: 500;
+                
+                &::before {
+                    content: '';
+                    position: absolute;
+                    left: 0;
+                    top: 0;
+                    bottom: 0;
+                    width: 3px;
+                    background: linear-gradient(180deg, #409EFF, #64B5F6);
+                    box-shadow: 0 0 8px rgba(64, 158, 255, 0.4);
+                }
+                
+                &::after {
+                    content: '✓';
+                    position: absolute;
+                    right: 20px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    color: #64B5F6;
+                    font-weight: bold;
+                    font-size: 16px;
+                    text-shadow: 0 0 4px rgba(100, 181, 246, 0.3);
+                }
+                
+                &:hover {
+                    background: linear-gradient(90deg, rgba(64, 158, 255, 0.2), rgba(64, 158, 255, 0.12));
+                    transform: translateX(0);
+                }
+            }
+            
+            &:last-child {
+                border-radius: 0 0 12px 12px;
+            }
+            
+            &:first-child:not(.device-list-header + *) {
+                border-radius: 12px 12px 0 0;
+            }
+        }
+    }
+}
+</style>

@@ -1,0 +1,339 @@
+import { ipcMain, app } from 'electron';
+import windowManager from '../utils/windowManager';
+import { getState } from "../ele-store";
+import { sendMsg } from "../socket/index.js";
+import { genMsgData } from '../handleMessage/msgDataFactory';
+import ChatManager from '../SQLite/chatManager.ts';
+import FriendManager from '../SQLite/friendManager.ts';
+import { updateDataChat, pushDataChat } from "./ipcMainChat";
+import moment from 'moment';
+import path from 'path';
+
+/**
+ * callState
+ * 1:自己邀请通话
+ * 2:对方接听
+ * 3:对方拒接
+ * 4:对方占线
+ * 5:自己取消
+ * 6:超时对方未接听
+ * 7:通话中断
+ * 8:接听后对方挂断
+ * 9:接听后自己挂断
+ * 10: 其它端接听通话
+ */
+
+app.allowRendererProcessReuse = false;
+let voiceCall = null;
+
+// 监听预览请求
+ipcMain.on('voice-call-start', async (event, data) => {
+    const { userInfo } = getState();
+    const { thirdID } = data;
+
+    const channel = `${import.meta.env.VITE_ENVIRMENT_NAME === "development"?`simiTest`:`simi`}${userInfo.id}-${thirdID}`;
+
+    voiceCall = new VoiceCall();
+    voiceCall.isSelf = true;
+    voiceCall.currentUser = userInfo;
+    voiceCall.channel = channel;
+    voiceCall.thirdID = thirdID;
+    voiceCall.messageId = messageIdGenerator();
+    voiceCall.sendMessage({
+        state:1,
+        time:0,
+    });
+    voiceCall.addLocalData({"callState":1,"callTime":0,"channelName":channel});
+    voiceCall.openVoiceWindow();
+    
+    // 启动30秒超时计时器
+    voiceCall.startTimeoutTimer();
+});
+
+ipcMain.on('voice-call-stop', async (event, data) => {
+    console.log(data);
+    if (!voiceCall) return;
+    
+    // 清除超时计时器
+    voiceCall.clearTimeoutTimer();
+    
+    if (!data.isAccept) {
+        voiceCall.updateLocalData({callState: voiceCall.isSelf ? 5 : 3,callTime:0});;
+        voiceCall.sendMessage({
+            state: voiceCall.isSelf ? 5 : 3,
+            time: 0,
+            isNew: false
+        });
+        voiceCall.window.close();
+        return;
+    }
+    if (data.time && data.time > 0) {
+        voiceCall.updateLocalData({callState: 8,callTime:data.time});
+        voiceCall.sendMessage({
+            state: 7,
+            time: 0,
+            isNew: false
+        });
+    }
+    voiceCall.window.close();
+})
+
+ipcMain.on('voice-call-accept', async (event, data) => {
+    if (!voiceCall) return;
+    
+    // 清除超时计时器
+    voiceCall.clearTimeoutTimer();
+    
+    voiceCall.sendMessage({
+        state: 2,
+        time: 0,
+        isNew: false
+    });
+});
+let offlineTimeout;
+export async function handleOfflineMessage(message){
+    clearTimeout(offlineTimeout);
+    const voiceCall = new VoiceCall();
+    const localData = await ChatManager.getChatDataByClientMsgID(message.messageBody.clientMessageId,message.clientTableId);
+    if(!localData){
+        await voiceCall.addLocalData(JSON.parse(message.messageBody.callData))
+    }else{
+        await voiceCall.updateLocalData(JSON.parse(message.messageBody.callData));
+    }
+    offlineTimeout = setTimeout(() => {
+        console.log("process ",message)
+        const { userInfo } = getState();
+        let callData = {};
+        try {
+            callData = JSON.parse(message.messageBody.callData);
+        } catch (e) {
+            console.error('Error parsing call offline data:', e);
+        }
+        // TODO: 离线消息类型是5,6
+        if (callData.callState == 1) {
+            if(message.userBody.userId === userInfo.id){
+                return;
+            }
+            voiceCall.isSelf = false;
+            voiceCall.currentUser = userInfo;
+            voiceCall.channel = message.messageBody.channelName;
+            voiceCall.thirdID = message.clientTableId;
+            voiceCall.messageId = message.messageBody.messageId;
+            voiceCall.openVoiceWindow();
+        }
+    }, 1000*2);
+}
+
+export function handleVoiceCallMessage(message) {
+    console.log('Handling voice call message:', message);
+    let callData = {};
+    const { userInfo } = getState();
+
+    try {
+        callData = JSON.parse(message.messageBody.callData);
+    } catch (e) {
+        console.error('Error parsing call data:', e);
+    }
+
+    const oldData = ChatManager.getChatDataByClientMsgID(message.messageBody.messageId,message.clientTableId);
+    if(oldData && oldData.msgContent){
+        const d = JSON.parse(oldData.msgContent);
+        if(d.callState && d.callState > callData.callState){
+            // 旧数据的通话状态大于新数据的通话状态，忽略新数据
+            console.log('old voice status skip', callData.callState, d.callState);
+            return;
+        }
+    }
+
+    switch (callData.callState) {
+        case 1:
+            if(voiceCall){
+                voiceCall.sendMessage({
+                    state: 4,
+                    time: 0,
+                    isNew: false
+                });
+                return;
+            }
+            
+            voiceCall = new VoiceCall();
+            voiceCall.isSelf = false;
+            voiceCall.currentUser = userInfo;
+            voiceCall.channel = message.messageBody.channelName;
+            voiceCall.thirdID = message.sendUserId;
+            voiceCall.messageId = message.messageBody.messageId;
+            // voiceCall.sendMessage();
+            voiceCall.addLocalData(callData);
+            voiceCall.openVoiceWindow();
+            
+            break;
+        case 2:
+            // 对方接听,不采取操作，清除超时计时器
+            if (voiceCall) {
+                voiceCall.clearTimeoutTimer();
+                voiceCall.updateLocalData(callData);
+            }
+            break;
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 10:
+            if (voiceCall) {
+                voiceCall.clearTimeoutTimer();
+                voiceCall.updateLocalData(callData);
+                voiceCall.window.close();
+            }
+            voiceCall = null;
+            break;
+        case 9:
+            // 什么时候会触发
+            break;
+    }
+}
+
+
+class VoiceCall {
+    // 是否自己发起
+    isSelf = false;
+    currentUser = null;
+    thirdID = "";
+    channel = "";
+    previewWindowOptions = {}
+    messageId = "";
+    window = null;
+    timeoutTimer = null; // 超时计时器
+    
+    constructor() {
+        this.previewWindowOptions = {
+            width: 1000 || 360,
+            height: 640,
+            backgroundColor: '#f7f7f7',
+            frame: true,
+            autoHideMenuBar: true,
+            titleBarStyle: 'hidden',
+            titleBarOverlay: {
+                color: 'transparent'
+            }
+
+        };
+    }
+    async openVoiceWindow() {
+        const friendInfo = await FriendManager.getFriendByUserId(this.thirdID);
+        this.window = windowManager.createWindow(
+            'voice-call', // 窗口唯一标识名
+            this.previewWindowOptions,
+            'voiceCall', // 路由路径
+            {
+                friendName: friendInfo.markName || friendInfo.userName,
+                thirdID: this.thirdID,
+                channel: this.channel,
+                isSelf: this.isSelf,
+                userId: this.currentUser.id,
+            }
+        );
+        this.window.on('close',()=>{
+            this.clearTimeoutTimer();
+            voiceCall = null;
+        })
+    }
+
+    // 启动30秒超时计时器
+    startTimeoutTimer() {
+        this.clearTimeoutTimer(); // 清除之前的计时器
+        
+        this.timeoutTimer = setTimeout(() => {
+            console.log('通话超时，自动挂断');
+            
+            // 更新本地数据状态为超时未接听
+            this.updateLocalData({
+                callState: 6, // 超时对方未接听
+                callTime: 0
+            });
+            
+            // 发送超时消息
+            this.sendMessage({
+                state: 6,
+                time: 0,
+                isNew: false
+            });
+            
+            // 关闭窗口
+            if (this.window && !this.window.isDestroyed()) {
+                this.window.close();
+            }
+            
+            // 清理资源
+            voiceCall = null;
+        }, 30000); // 30秒超时
+    }
+
+    // 清除超时计时器
+    clearTimeoutTimer() {
+        if (this.timeoutTimer) {
+            clearTimeout(this.timeoutTimer);
+            this.timeoutTimer = null;
+        }
+    }
+
+    sendMessage({state,time,isNew=true}) {
+        const socketMsg = {
+            sendUserId: this.currentUser.id,
+            clientTableId: this.thirdID,
+            friendUserId: this.thirdID,
+            messageType: 131,
+            messageBody: {
+                recordID: this.messageId,
+                friendId: this.thirdID,
+                callData: JSON.stringify({ "callState": state, "callTime": time || 0, "channelName": this.channel }),
+                msgTime: Date.now(),
+                messageId: this.messageId,
+                channelName: this.channel,
+                isNew: true,
+                messageDatetime: moment(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+            },
+            chartType: 0,
+            objectType: '1',
+        }
+        console.log('send voice msg',socketMsg)
+        sendMsg(socketMsg);
+    }
+
+    async addLocalData(content={}) {
+        const msgData = {
+            clientMsgID: this.messageId,
+            serverMsgID: "",
+            senderID: this.isSelf ? this.currentUser.id : this.thirdID,
+            msgBelong: this.isSelf ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
+            msgType: 131,
+            msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
+            msgTime: Date.now(),
+            //文本消息内容
+            msgContent: JSON.stringify(content),
+        };
+        await ChatManager.insertChatData({ ...msgData, sessionID: this.thirdID, chatType: 0 })
+        pushDataChat({ msgData, thirdID: this.thirdID, isSelf: this.isSelf })
+    }
+
+    async updateLocalData(content={}) {
+        await ChatManager.updateChatData(this.messageId, this.thirdID, {
+            msgContent: JSON.stringify(content)
+        })
+        const newData = await ChatManager.getChatDataByClientMsgID(this.messageId);
+        updateDataChat({
+            thirdID: this.thirdID,
+            ...newData
+        })
+    }
+}
+
+
+function messageIdGenerator() {
+    return 'xxxxxxxxxxxx4xxxyxxxyyxxxxxxxxyx'.replace(/[xy]/g, c => {
+        let r = (Math.random() * 16) | 0,
+            v = c == 'x' ? r : (r & 0x3) | 0x8
+        return v.toString(16)
+    })
+}

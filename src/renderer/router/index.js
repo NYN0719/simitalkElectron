@@ -3,6 +3,8 @@ import Start from '@/views/start/start.vue'
 import Home from '@/views/home/home.vue'
 import Search from '@/views/searchWindow.vue';
 import MediaPreview from '@/views/MediaPreview.vue';
+import QrCodePreview from '@/views/QrCodePreview.vue';
+import VoiceCall from '@/views/voiceCall.vue';
 import SetupWindow from '@/views/SetupWindow.vue';
 const routes = [
 	{ path: '/', name: 'start', component: Start, exact: true },
@@ -19,11 +21,30 @@ const routes = [
 		component: MediaPreview,
 		exact: true
 	},
+	// 添加二维码预览页面路由
+	{
+		path: '/QrCodePreview',
+		name: 'QrCodePreview',
+		component: QrCodePreview,
+		exact: true
+	},
+	{
+		path: '/voiceCall',
+		name: 'voiceCall',
+		component: VoiceCall,
+	},
 	// 添加设置窗口路由
 	{
 		path: '/setup',
 		name: 'Setup',
 		component: SetupWindow,
+		exact: true
+	},
+	// 添加群管理窗口路由
+	{
+		path: '/groupManagement',
+		name: 'GroupManagement',
+		component: () => import('@/views/GroupManagement.vue'),
 		exact: true
 	}
 ]
