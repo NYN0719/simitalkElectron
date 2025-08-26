@@ -6,37 +6,36 @@
     </div>
     <div class="user-container">
       <div class="add-user-container" @click="addUser">
-        <el-icon style="font-size: 20px;margin-right: 15px"><CirclePlusFilled /></el-icon>   
+        <el-icon style="font-size: 20px;margin-right: 15px">
+          <CirclePlusFilled />
+        </el-icon>
         <span>{{ getI18nPath('addUser') }}</span>
       </div>
       <div class="user-list">
-         <RecycleScroller class="scroller" :items="duptyGroupList" :item-size="120" key-field="userId" :buffer="200"
-            :prerender="10" v-slot="{ item }">
+        <RecycleScroller class="scroller" :items="duptyGroupList" :item-size="120" key-field="userId" :buffer="200"
+          :prerender="10" v-slot="{ item }">
           <div class="user-item" :key="item.userId">
             <div class="user-info">
-              <CommonAvatarImage  
-                class="user-avatar"
-                :url="item.userHeadUrl"
-                :name="`user-${item.userId}`"
-                />
-              <span class="user-name">{{ item.markName || item.userMarkName || item.userNick }}</span> 
+              <CommonAvatarImage class="user-avatar" :url="item.userHeadUrl" :name="`user-${item.userId}`" />
+              <span class="user-name">{{ item.markName || item.userMarkName || item.userNick }}</span>
               <span class="remove-btn" @click="handleRemoveUser(item)">{{ getI18nPath('remove') }}</span>
             </div>
             <div class="remove-user-msg">
               <span>{{ getI18nPath('removeUserMsg') }}</span>
-              <el-switch v-model="item.revokePermissions" :active-value="1" :inactive-value="0" @change="handleRemoveUserMsgChange(item)" />
+              <el-switch v-model="item.revokePermissions" :active-value="1" :inactive-value="0"
+                @change="handleRemoveUserMsgChange(item)" />
             </div>
           </div>
         </RecycleScroller>
-     </div>
+      </div>
     </div>
-    <GroupUserManageDialog :list="leftUserList" @refresh="getDuptyGroupList" :groupId="groupId" v-model:visible="visible" />
+    <GroupUserManageDialog :list="leftUserList" @refresh="refreshList" :groupId="groupId" v-model:visible="visible" />
   </div>
 </template>
 
 <script setup>
 import useI18nPath from "@/hook/useI18n";
-import { onMounted,ref } from "vue";
+import { onMounted, ref } from "vue";
 const { ipcRenderer } = window.electron;
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import GroupUserManageDialog from './components/GroupUserManageDialog.vue'
@@ -44,8 +43,8 @@ import CommonAvatarImage from "@/components/commonAvatarImage.vue"
 import { useAsyncData } from "@/api";
 import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { getUserInfo } from "@/store";
-
-// 接收父组件传递的群组ID
+import { sendMessage } from "@/common/utils/ipcRendererEvents";
+import { messageIdGenerator } from "@/common/utils/encrypt";
 const props = defineProps({
   groupId: {
     type: String,
@@ -55,23 +54,50 @@ const props = defineProps({
 const groupUserList = ref([])
 const duptyGroupList = ref([])
 const leftUserList = ref([])
-const getDuptyGroupList = async () => {
+const getDuptyGroupList = async (list) => {
   const res = await ipcRenderer.invoke("getGroupAllUsersByGroupId", props.groupId);
   res.forEach(item => {
     item.revokePermissions = item.revokePermissions || 0
   })
   groupUserList.value = res
-  duptyGroupList.value = res.filter(e=>e.isDeputyGroupMaster)
-  leftUserList.value = res.filter(e=>!e.isDeputyGroupMaster&&!e.isGroupMaster)
-}
+  duptyGroupList.value = res.filter(e => e.isDeputyGroupMaster)
+  leftUserList.value = res.filter(e => !e.isDeputyGroupMaster && !e.isGroupMaster)
 
+}
+const refreshList = async (list) => {
+  console.log(list)
+  await getDuptyGroupList()
+  sendSocket(list, 1)
+}
+const sendSocket = async (data, type) => {
+  const userInfo = await getUserInfo();
+  let userNicks = data.map(e => e.userNick)
+  let managerUserID = data.map(e => e.userId)
+  sendMessage({
+    "objectType": 1,
+    "chartType": 1,
+    "messageType": 50,
+    "groupId": props.groupId,
+    "sendUserId": userInfo.id,
+    "messageBody": {
+      "clientMessageId": messageIdGenerator(),
+      "messageId": messageIdGenerator(),
+      "groupMasterMessage": {
+        "managerUserID": managerUserID,
+        "userNicks": userNicks,
+        "type": type
+      }
+    },
+    "msgTime": Date.now()
+  })
+}
 
 const visible = ref(false)
 const addUser = () => {
   visible.value = true
 }
 const handleRemoveUserMsgChange = async (item) => {
-  await useAsyncData('updateGroupRevokePermissions',{
+  await useAsyncData('updateGroupRevokePermissions', {
     groupId: item.groupId,
     userId: item.userId,
     open: !!item.revokePermissions,
@@ -81,13 +107,14 @@ const handleRemoveUserMsgChange = async (item) => {
 }
 const handleRemoveUser = async (item) => {
   const userInfo = await getUserInfo();
-  await useAsyncData('delGroupDeputyMaster',{
+  await useAsyncData('delGroupDeputyMaster', {
     groupId: props.groupId,
     userId: userInfo.id,
-    deputyUserList:[item.userId]
+    deputyUserList: [item.userId]
   })
   await syncReplaceGroupUsers(props.groupId)
   getDuptyGroupList()
+  sendSocket([item], 0)
 }
 onMounted(() => {
   getDuptyGroupList()
@@ -97,14 +124,17 @@ onMounted(() => {
 <style scoped lang="less">
 .group-settings {
   min-height: 400px;
+
   .container {
-    padding: 5px 20px ;
-  } 
+    padding: 5px 20px;
+  }
+
   .title {
     font-size: 14px;
     margin-bottom: 15px;
     line-height: 20px;
   }
+
   .user-container {
     display: flex;
     flex-direction: column;
@@ -114,6 +144,7 @@ onMounted(() => {
     border-radius: 10px;
     border: 1px solid #C8C8C8;
     padding: 15px;
+
     .add-user-container {
       height: 50px;
       display: flex;
@@ -125,12 +156,13 @@ onMounted(() => {
       font-size: 16px;
       cursor: pointer;
     }
-    .user-list{
+
+    .user-list {
       margin-top: 30px;
       height: calc(100vh - 300px);
       overflow-y: auto;
-     
-      .user-item{
+
+      .user-item {
         display: flex;
         flex-direction: column;
         border-radius: 10px;
@@ -138,29 +170,32 @@ onMounted(() => {
         padding: 15px;
         border: 1px solid #C8C8C8;
         margin-bottom: 10px;
-        .user-info{
+
+        .user-info {
           flex: 1;
           display: flex;
           align-items: center;
-          
-          .user-name{
+
+          .user-name {
             margin-left: 10px;
             flex: 1;
             word-break: break-word;
           }
-          .remove-btn{
+
+          .remove-btn {
             color: #FF4D4F;
             cursor: pointer;
             flex-shrink: 0;
           }
-          .user-avatar{
+
+          .user-avatar {
             width: 40px;
             height: 40px;
             border-radius: 10px;
           }
         }
-        
-        .remove-user-msg{
+
+        .remove-user-msg {
           display: flex;
           align-items: center;
           justify-content: space-between;

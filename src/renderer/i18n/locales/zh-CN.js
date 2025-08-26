@@ -354,6 +354,8 @@ export default {
           userRevoke: '该消息已被 {user} 撤回',
           muteUser: '您禁言了',
           cancelMute: '您取消禁言了',
+          becomeAdmin: '{user}成为管理员',
+          cancelAdmin: '{user}被移除管理员',
         },
         contextMenu: {
           //消息交互&添加群好友

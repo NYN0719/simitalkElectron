@@ -328,6 +328,31 @@ function getGroupUserMuteMsg(){
   const userNames = users.map(item=>item.markName||item.userMarkName||item.userNick)
   return `${status === 1 ? getI18nPath('muteUser') : getI18nPath('cancelMute')} ${userNames.join(',')} ${isLimit ? '...':''}`
 }
+
+function getGroupDuptyMsg(){
+  try {
+    const data = JSON.parse(props.chatItem.msgContent);
+    if(!data.userNicks){
+      return ''
+    }
+    const userNicks = data.userNicks
+    const type = data?.type
+    let str = ''
+    let isLimit = false
+    if(Array.isArray(userNicks)){
+      if(userNicks.length>5){
+        userNicks = userNicks.slice(0,5)
+        isLimit = true
+      }
+      str = `${userNicks.join(',')} ${isLimit ? '...':''}`
+    }else{
+      str = userNicks
+    }
+    return `${type === 1 ? getI18nPath('becomeAdmin',{user:str}) : getI18nPath('cancelAdmin',{user:str})}`
+  } catch (error) {
+    return ''
+  }
+}
 // 非国际化语言，别人发的，显示翻译按钮
 const isNotViewLanguage = computed(()=>{
   let msgContent = props.chatItem.msgContent
@@ -392,6 +417,9 @@ const isHasTranslateContent = computed(()=>{
     </div>
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.USERMUTE" class="chat-item-revoke">
       <p>{{ getGroupUserMuteMsg() }}</p>
+    </div>
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.BANADMIN" class="chat-item-revoke">
+      <p>{{ getGroupDuptyMsg() }}</p>
     </div>
     <div
       v-else-if="

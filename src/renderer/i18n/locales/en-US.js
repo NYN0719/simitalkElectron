@@ -357,6 +357,8 @@ export default {
           userRevoke: 'message revoked by {user}',
           muteUser: 'You muted',
           cancelMute: 'You unmuted',
+          becomeAdmin: '{user} became an admin',
+          cancelAdmin: '{user} was removed from admin',
         },
         contextMenu: {
           //Message interaction & add group friends

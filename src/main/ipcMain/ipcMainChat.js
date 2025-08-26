@@ -209,7 +209,7 @@ ipcMain.on("renderUpdateGroupChatToTable", (event, arg) => {
   ChatManager.updateChatData(rest.clientMsgID,groupId, rest);
 });
 
-export async function pushDataChat({ thirdID, thirdType, msgData, isSelf,fromServer }) {
+export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
   const { msgType } = msgData;
   try {
     const msgContentDataParse = JSON.parse(msgData.msgContent);
@@ -253,7 +253,7 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf,fromSer
     msgData.qutamsg = getI18nMainPath('ipcMain.ipcMainChat.disappearMsg'); // 直接赋值
   }
   await mergeAvatarAndName({ thirdID, thirdType, msgData });
-  notifyRenderer("pushDataChat", { thirdID, msgData, isSelf,fromServer });
+  notifyRenderer("pushDataChat", { thirdID, msgData, isSelf });
 }
 
 async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {

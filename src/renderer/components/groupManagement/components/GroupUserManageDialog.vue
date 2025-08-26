@@ -81,7 +81,7 @@ const submit = async () => {
     };
     await useAsyncData('addGroupDeputyMaster', data)
     await syncReplaceGroupUsers(props.groupId)
-    emit("refresh");
+    emit("refresh",selectList.value);
     cancle();
   } catch (error) {
     console.log('添加群副主失败', error)

@@ -6,6 +6,8 @@ import { sendFileMsg } from "./sendFileMsg";
 import { sendRevokeMsg } from "./sendRevokeMsg";
 import { sendForward } from "./sendForward";
 import { sendQuoteMessage } from "./sendQuoteMessage";
+import { sendBanAdminMsg } from "./sendGroupDuptyManage";
+
 import sendAddFriendMsg from "./sendAddFriendMsg";
 import sendGroupAnnouncement from "./sendGroupAnnouncement";
 import sendChangeGroupNameMsg from "./sendChangeGroupNameMsg ";
@@ -41,6 +43,8 @@ ipcMain.handle("sendMessage",async (event, arg) => {
       break;
     case MESSAGETYPE.CHANGEDGROUPNAME:
       return sendChangeGroupNameMsg(arg);
+    case MESSAGETYPE.BANADMIN:
+      return sendBanAdminMsg(arg);
   }
 });
 

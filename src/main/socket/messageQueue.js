@@ -89,6 +89,7 @@ export default class MessageQueue {
                 // console.log(`get messageString (time: ${new Date().toLocaleString()}) :xia xian le`)
                 break
             case OBJECTTYPE.CHAT:
+                console.log('message',message)
                 console.log("ws message.chat:", `sendUserId:${message.sendUserId},groupId:${message.groupId},time:${message.msgTime},clientMessageId:${message.messageBody.clientMessageId}`)
                 // 1代表聊天
                 await handleChatMessage(message)
