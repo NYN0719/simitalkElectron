@@ -29,19 +29,34 @@ const cancelAddFriend = async () => {
 };
 //验证好友请求
 const handleFriendReq = async (id, ind, item) => {
-  const global = await getState();
-  const reData = {
-    userId: global.userInfo.id,
-    friendUserId: id,
-    verifyState: 1, //验证状态(1:同意，2:拒绝)
-  };
-  const userVerifyFriendObj = await useAsyncData("userVerifyFriend", reData);
-  if (userVerifyFriendObj.resultCode === "200") {
-    props.notificationListObj[ind].reqState = 1;
-    $message.success(getI18nPath("added"));
-    cancelAddFriend();
-    await getFriendListAndGroupList();
-    sendMsg(item);
+  try {
+    const global = await getState();
+    const reData = {
+      userId: global.userInfo.id,
+      friendUserId: id,
+      verifyState: 1, //验证状态(1:同意，2:拒绝)
+    };
+
+    const userVerifyFriendObj = await useAsyncData("userVerifyFriend", reData);
+    if (userVerifyFriendObj.resultCode === "200") {
+      props.notificationListObj[ind].reqState = 1;
+      $message.success(getI18nPath("added"));
+
+      // 先刷新好友列表和群组列表
+      await getFriendListAndGroupList();
+
+      // 延迟关闭对话框，确保数据更新完成
+      setTimeout(() => {
+        cancelAddFriend();
+        // 发送欢迎消息
+        sendMsg(item);
+      }, 500);
+    } else {
+      $message.error("添加好友失败，请重试");
+    }
+  } catch (error) {
+    console.error("处理好友请求失败:", error);
+    $message.error("添加好友失败，请重试");
   }
 };
 const sendMsg = async (item) => {

@@ -93,6 +93,8 @@ export default {
         newMsg: "[New message]",
         kickout: "[Kickout member]",
         outLink: "[Out forward]",
+        addDupty: "[Add administrator]",
+        removeDupty: "[Remove administrator]",
       },
     },
     renderer: {
@@ -796,6 +798,7 @@ export default {
                 cancel: "Cancel",
                 confirm: "Confirm",
                 search: "Search group members",
+                maxNum:'You can select up to {limit} group members',
             }
           },
           InviteConfirmation: {
@@ -814,6 +817,9 @@ export default {
             addUser:'Add group member',
             remove:'Remove',
             removeUserMsg:'Revoke group member messages',
+            confirmRemove:'Are you sure you want to remove the administrator?',
+            confirm:'Confirm',
+            cancel:'Cancel',
           },
           MuteManagement: {
             search:'Search',

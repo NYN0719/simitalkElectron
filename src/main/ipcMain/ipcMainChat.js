@@ -208,12 +208,21 @@ ipcMain.on("renderUpdateGroupChatToTable", (event, arg) => {
   }
   ChatManager.updateChatData(rest.clientMsgID,groupId, rest);
 });
-
+const isJsonString = (str) => {
+  try {
+    JSON.parse(str);
+  } catch (e) {
+    return false;
+  }
+  return true;
+}
 export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
   const { msgType } = msgData;
   try {
-    const msgContentDataParse = JSON.parse(msgData.msgContent);
-    msgData = { ...msgData, ...msgContentDataParse };
+    if(msgData.msgContent && isJsonString(msgData.msgContent)){
+      const msgContentDataParse = JSON.parse(msgData.msgContent);
+      msgData = { ...msgData, ...msgContentDataParse };
+    }
   } catch (error) {
     if (msgType !== 0) {
       console.log("pushDataChat 解析失败", error);

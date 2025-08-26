@@ -46,7 +46,6 @@ async function setSession(item, length,forceAdd) {
     }
     // 如果会话中的时间晚于新消息时间，则不更新会话
     // 批量逐条转发后台过来的消息不一定按时间推送
-    const clientMessageId = newItem.messageBody.withdrawMessageId ||newItem.messageBody.clientMessageId
     //消息时间判断
     let latestMsg = null;
 

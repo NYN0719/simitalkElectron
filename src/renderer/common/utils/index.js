@@ -249,9 +249,12 @@ function logoutFunction() {
   chatStore.clearPinia()
   ipcRenderer.send('Offline')
   ipcRenderer.send('closeDB')
-  router.push({ name: 'start', replace: true })
+  router.push({ name: 'login', replace: true })
   // 清除 groupCollapse 状态
   localStorage.removeItem('groupCollapseState');
+  setTimeout(() => {
+    ipcRenderer.send('closeOtherWindow')
+  }, 100);
 }
 
 function formatBytes(bytes) {
@@ -411,6 +414,7 @@ export function isEmptyObj(obj){
 }
 
 export function getChatItemContent(chatItem){
+  console.log('1111chatItem',chatItem)
   let type = chatItem.msgType
   if (type === undefined) {
     type = chatItem.messageType
@@ -464,6 +468,13 @@ export function getChatItemContent(chatItem){
       return $t('message.main.utils.forward')
     case MESSAGE_TYPE.OUTLINK:
       return $t('message.main.utils.outLink')
+    case MESSAGE_TYPE.BANADMIN:
+      const msgContent = JSON.parse(item.msgContent)
+      if(msgContent?.type==1){
+        return $t('message.main.utils.addDupty')
+      }else{
+        return $t('message.main.utils.removeDupty')
+      }
     default:
       return $t('message.main.utils.newMsg')
   }

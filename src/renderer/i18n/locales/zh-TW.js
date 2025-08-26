@@ -92,6 +92,8 @@ export default {
         newMsg: "[新消息]",
         kickout: "[踢出成員]",
         outLink: "[外部转发]",
+        addDupty: "[新增管理員]",
+        removeDupty: "[移除管理員]",
       },
     },
     renderer: {
@@ -782,6 +784,7 @@ export default {
                 cancel: "取消",
                 confirm: "確定",
                 search: "搜索群成員",
+                maxNum:'最多選擇{limit}個群成員',
             }
           },
           InviteConfirmation: {
@@ -801,6 +804,9 @@ export default {
             addUser:'添加群成員',
             remove:'移除',
             removeUserMsg:'撤銷群成員消息',
+            confirmRemove:'確認移除群管理員嗎？',
+            confirm:'確認',
+            cancel:'取消',
           },
           MuteManagement: {
             search: '搜尋',
