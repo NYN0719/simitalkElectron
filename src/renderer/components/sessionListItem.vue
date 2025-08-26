@@ -72,10 +72,9 @@ const { ipcRenderer } = window.electron;
 const seenKey = computed(() => `invite_seen_${props.item?.thirdID}`);
 
 const showInviteFlag = computed(()=>{
-  // 非当前会话 + 有横幅 + 未被本地标记“已查看” 才显示标签
+  // 当前/非当前都显示：有横幅 + 未被本地标记“已查看” 才显示标签
   return (
     props.item?.thirdType === 1 &&
-    props.nowSession?.thirdID !== props.item.thirdID &&
     chatStore.isGroupInviteBannerVisible(props.item.thirdID) &&
     !localStorage.getItem(seenKey.value)
   );
