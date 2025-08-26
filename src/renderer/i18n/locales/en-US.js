@@ -607,6 +607,7 @@ export default {
           groupSettings: 'Group Management Settings',
           muteManagement: 'Mute Management',
           disbandGroup: 'Disband Group',
+          newInviteGroup:'New Request to Join Group',
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",
@@ -685,7 +686,8 @@ export default {
           unreadNum: "Strip",
           atMe: "Someone{'@'}me",
           draft:"draft",
-          image: "Image"
+          image: "Image",
+          inviteGroup:"Group Application Info",
         },
         sessionMenu: {
           cancelPinChat: "Cancel pin",
@@ -795,6 +797,14 @@ export default {
             }
           },
           InviteConfirmation: {
+            inviteConfirm:'Group chat invitation confirmation',
+            inviteConfirmDesc:'After activation, group members need confirmation from the group owner or administrator before inviting friends to join the group. Scanning the QR code to join the group will be disabled at the same time.',
+            toBeConfirmed:'To be confirmed',
+            Invited:'invited',
+            accept:'Accept',
+            confirmed:'Confirmed',
+            invalid:'Invalid',
+            removeGroup:'Previously removed from the group',
           },
           GroupSettings: {
             introduction:'Administrators can help the group owner manage the group chat, including publishing announcements, deleting group members, etc.',

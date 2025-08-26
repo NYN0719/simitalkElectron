@@ -10,7 +10,7 @@ import {
 import eventBus from "@/common/utils/eventBus";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
 import { getState } from "@/store";
-import { getUserState } from "@/store/userStore";
+import { getUserState, setUserState } from "@/store/userStore";
 import useI18nPath from "@/hook/useI18n";
 import { MESSAGE_TYPE, MESSAGE_TRANSLATE_STATUS } from "@/constants";
 const { getI18nPath } = useI18nPath("message.renderer.store.pinia");
@@ -78,6 +78,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
 
   const multiSelect = ref(false); // 多选
   const multiSelectMessages = ref([]); // 多选列表
+  
+  // 群邀请横幅状态 - 使用 Map 来管理每个群组的横幅状态
+  const groupInviteBanners = ref(new Map()); // key: groupId, value: { show: boolean, data: object }
+  
   // Getters
   const unreadNumber = computed(() => {
     const total = sessionList.value.reduce((acc, cur) => {
@@ -745,6 +749,71 @@ export const useChatStore = defineStore("SimiTalk", () => {
 
   };
 
+  // 群邀请横幅相关方法
+  const setGroupInviteBanner = async (data) => {
+    const groupId = String(data.groupId); // 统一转换为字符串
+    // 读取本地已处理的 messageId，避免重复展示
+    try {
+      const sessionListMap = (await getUserState('sessionListMap')) || {};
+      const lastHandledId = sessionListMap[groupId]?.lastInviteBannerMessageId;
+      const incomingId = data?.messageId != null ? String(data.messageId) : 'PENDING';
+      if (lastHandledId && String(lastHandledId) === incomingId) {
+        // 已处理过该条请求，更新数据但不展示
+        if (!groupInviteBanners.value.has(groupId)) {
+          groupInviteBanners.value.set(groupId, { show: false, data: { groupId: data.groupId, sendUserId: data.sendUserId, userIdList: data.userIdList || [], messageId: data.messageId } });
+        } else {
+          const existingHidden = groupInviteBanners.value.get(groupId);
+          existingHidden.show = false;
+          existingHidden.data = { groupId: data.groupId, sendUserId: data.sendUserId, userIdList: data.userIdList || [], messageId: data.messageId };
+        }
+        return;
+      }
+    } catch (_) {}
+
+    const next = {
+      show: true,
+      data: {
+        groupId: data.groupId,
+        sendUserId: data.sendUserId,
+        userIdList: data.userIdList || [],
+        messageId: data.messageId
+      }
+    };
+    groupInviteBanners.value = new Map(groupInviteBanners.value).set(groupId, next);
+    
+  };
+
+  // 隐藏指定群组的横幅
+  const hideGroupInviteBanner = async (groupId) => {
+    const key = String(groupId); // 统一转换为字符串
+    if (groupInviteBanners.value.has(key)) {
+      const banner = groupInviteBanners.value.get(key);
+      // 记录已处理的 messageId 到本地，避免后续重复展示
+      try {
+        const sessionListMap = (await getUserState('sessionListMap')) || {};
+        sessionListMap[key] = { ...(sessionListMap[key] || {}), lastInviteBannerMessageId: banner?.data?.messageId != null ? String(banner.data.messageId) : sessionListMap[key]?.lastInviteBannerMessageId };
+        await setUserState('sessionListMap', sessionListMap);
+        console.log('💾 记录 lastInviteBannerMessageId:', sessionListMap[key]?.lastInviteBannerMessageId, 'for group', key);
+      } catch (_) {}
+      const next = { show: false, data: banner.data };
+      groupInviteBanners.value = new Map(groupInviteBanners.value).set(key, next);
+      console.log('✅ 隐藏群组横幅:', key);
+    }
+  };
+
+  // 获取指定群组的横幅状态
+  const getGroupInviteBanner = (groupId) => {
+    const key = String(groupId); // 统一转换为字符串
+    return groupInviteBanners.value.get(key) || { show: false, data: null };
+  };
+
+  // 检查指定群组是否显示横幅
+  const isGroupInviteBannerVisible = (groupId) => {
+    const key = String(groupId); // 统一转换为字符串
+    const banner = groupInviteBanners.value.get(key);
+    return banner ? banner.show : false;
+  };
+
   return {
     // State
     userInfo,
@@ -832,5 +901,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
     unreadInfo,
     updateUnreadInfo,
     clearUnreadInfo,
+    // 群邀请横幅相关
+    groupInviteBanners,
+    setGroupInviteBanner,
+    hideGroupInviteBanner,
+    getGroupInviteBanner,
+    isGroupInviteBannerVisible,
   };
 });

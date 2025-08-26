@@ -152,6 +152,10 @@ const OBJECTTYPE = {
    */
   AddFRIEND:8,
   /**
+   * 群聊邀请确认通知
+   */
+  GROUP_INVITE_REQUEST: 10,
+  /**
    * 获取聊天室未读消息
    */
   ROOMCHAT:21, 

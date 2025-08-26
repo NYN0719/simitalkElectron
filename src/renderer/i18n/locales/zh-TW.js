@@ -598,6 +598,7 @@ export default {
           muteManagement: '禁言管理',
           disbandGroup: '解散該群聊',
           title:'群組管理',
+          newInviteGroup:'新邀請進群申請',
         },
         MultiSelectBar: {
           choseMsgTips: "請至少選擇一條消息",
@@ -675,6 +676,7 @@ export default {
           atMe: "有人{'@'}我",
           draft: "草稿",
           image: "圖片",
+          inviteGroup:"進群申請信息",
         },
         sessionMenu: {
           cancelPinChat: "取消置頂",
@@ -782,6 +784,15 @@ export default {
             }
           },
           InviteConfirmation: {
+             inviteConfirm:'群聊邀請確認',
+             inviteConfrm:'群聊邀請確認',
+             inviteConfirmDesc:'啟用後，群成員需群主或群管理員確認才能邀請朋友進群。掃描二維碼進群將同時停用。',
+             toBeConfirmed:'待確認',
+             Invited:'邀請了',
+             accept:'接受',
+             confirmed:'已確認',
+             invalid:'已失效',
+             removeGroup:'曾被移除群聊',
           },
           GroupSettings: {
             introduction:'群管理員可以幫助群群主管理群聊，包括發布公告、刪除群成員等。',
