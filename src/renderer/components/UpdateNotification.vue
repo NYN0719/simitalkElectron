@@ -8,11 +8,7 @@
       :close-on-press-escape="false"
       :show-close="!chatStore.versionInfo?.forciblyUpdate"
       :before-close="handleClose"
-      style="
-        border-radius: 10px;
-        width: 500px;
-        padding: 20px 30px;
-      "
+      style="border-radius: 10px; width: 500px; padding: 20px 30px"
       :append-to-body="true"
     >
       <div class="content_logo">
@@ -196,7 +192,7 @@ const getObjInfo = async () => {
 getObjInfo();
 
 // 实现立即更新功能
-const nowUpdate = () => {
+const nowUpdate = async () => {
   if (status.value === "available" || status.value === "error") {
     // 完全重置下载状态
     status.value = "downloading";
@@ -228,7 +224,17 @@ const nowUpdate = () => {
       ipcRenderer.send("download-update", downloadUrl);
     }, 300); // 添加延迟确保清理完成
   } else if (status.value === "downloaded") {
-    ipcRenderer.send("open-file", downloadedFilePath.value);
+    try {
+      const result = await ipcRenderer.invoke(
+        "open-file",
+        downloadedFilePath.value
+      );
+      if (!result.success) {
+        showMessage("error", `打开安装文件失败: ${result.error}`);
+      }
+    } catch (error) {
+      showMessage("error", `打开安装文件失败: ${error.message}`);
+    }
     // 安装更新并重启应用
     // ipcRenderer.send("open-downloaded-file");
     // if (downloadedFilePath.value) {
@@ -432,13 +438,11 @@ ipcRenderer.on("download-canceled", () => {
     margin-top: 10px;
     font-size: var(--global-font-size);
   }
-
-  
 }
 .dialog-footer {
-    display: flex;
-    justify-content: center;
-  }
+  display: flex;
+  justify-content: center;
+}
 .btn-default {
   width: 40%;
   height: 40px;

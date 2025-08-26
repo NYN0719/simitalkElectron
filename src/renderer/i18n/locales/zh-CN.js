@@ -61,7 +61,7 @@ export default {
       },
       updata: {
         startDown: "开始下载文件:",
-        downFailed: "下载失败,状态码",
+        downFailed: "下载失败",
         downDone: "下载完成",
       },
       utils: {
@@ -150,6 +150,7 @@ export default {
             noNetworkTips: "请连接网络后重试",
             downFailed: "下载失败",
             noFileTips: "文件不存在,请重新下载",
+            openFileFailed:'打开文件失败',
           },
           chatItemForward: {
             //转发消息
