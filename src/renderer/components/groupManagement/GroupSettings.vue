@@ -29,7 +29,7 @@
         </RecycleScroller>
       </div>
     </div>
-    <GroupUserManageDialog :list="leftUserList" @refresh="refreshList" :groupId="groupId" v-model:visible="visible" />
+    <GroupUserManageDialog :list="leftUserList" @refresh="refreshList" :duptyGroupList="duptyGroupList" :groupId="groupId" v-model:visible="visible" />
   </div>
 </template>
 
@@ -45,6 +45,8 @@ import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUs
 import { getUserInfo } from "@/store";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import { messageIdGenerator } from "@/common/utils/encrypt";
+import { ElMessageBox } from "element-plus";
+
 const props = defineProps({
   groupId: {
     type: String,
@@ -97,6 +99,7 @@ const addUser = () => {
   visible.value = true
 }
 const handleRemoveUserMsgChange = async (item) => {
+
   await useAsyncData('updateGroupRevokePermissions', {
     groupId: item.groupId,
     userId: item.userId,
@@ -106,6 +109,11 @@ const handleRemoveUserMsgChange = async (item) => {
   getDuptyGroupList()
 }
 const handleRemoveUser = async (item) => {
+  await ElMessageBox.confirm( getI18nPath('confirmRemove'), {
+    type: 'warning',
+    confirmButtonText: getI18nPath("confirm"),
+    cancelButtonText: getI18nPath("cancel"),
+  })
   const userInfo = await getUserInfo();
   await useAsyncData('delGroupDeputyMaster', {
     groupId: props.groupId,

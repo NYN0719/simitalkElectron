@@ -7,6 +7,7 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { RecycleScroller } from "vue-virtual-scroller";
+import { ElMessage } from "element-plus";
 
 const searkey = ref(""); // 搜索
 const selectList = ref([]); 
@@ -24,6 +25,10 @@ const props = defineProps({
   groupId: {
     type: String,
     default: '',
+  },
+  duptyGroupList: {
+    type: Array,
+    default: () => [],
   }
 });
 const emit = defineEmits(["update:modelValue", "update:visible"]);
@@ -71,6 +76,16 @@ const filteredList = computed(() => {
   })
 });
 const submit = async () => {
+  // 最多20个群管理
+  const limit = 20
+  if(selectList.value.length+props.duptyGroupList.length>limit){
+    ElMessage({
+      message: getI18nPath('maxNum',{limit}),
+      type: 'warning',
+    })
+    return
+  }
+
   loading.value = true;
   const userInfo = await getUserInfo();
   try {

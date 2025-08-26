@@ -782,6 +782,7 @@ export default {
                 cancel: "取消",
                 confirm: "确定",
                 search: "搜索群成员",
+                maxNum:'最多选择{limit}个群成员',
             }
           },
           InviteConfirmation: {
@@ -800,6 +801,9 @@ export default {
             addUser:'添加群成员',
             remove:'移除',
             removeUserMsg:'撤销群成员消息',
+            confirmRemove:'确定移除管理员吗？',
+            confirm:'确定',
+            cancel:'取消',
           },
           MuteManagement: {
             search:'搜索',
