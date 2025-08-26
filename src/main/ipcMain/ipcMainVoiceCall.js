@@ -163,7 +163,7 @@ export function handleVoiceCallMessage(message) {
             voiceCall.thirdID = message.sendUserId;
             voiceCall.messageId = message.messageBody.messageId;
             // voiceCall.sendMessage();
-            voiceCall.addLocalData(callData);
+            // voiceCall.addLocalData(callData);
             voiceCall.openVoiceWindow();
             
             break;
@@ -171,7 +171,7 @@ export function handleVoiceCallMessage(message) {
             // 对方接听,不采取操作，清除超时计时器
             if (voiceCall) {
                 voiceCall.clearTimeoutTimer();
-                voiceCall.updateLocalData(callData);
+                // voiceCall.updateLocalData(callData);
             }
             break;
         case 3:
@@ -316,7 +316,7 @@ class VoiceCall {
     }
 
     async updateLocalData(content={}) {
-        await ChatManager.updateChatData(this.messageId, this.thirdID, {
+        await ChatManager.insertChatData(this.messageId, this.thirdID, {
             msgContent: JSON.stringify(content)
         })
         const newData = await ChatManager.getChatDataByClientMsgID(this.messageId);
