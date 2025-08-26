@@ -74,12 +74,6 @@ export default class MessageQueue {
     }
 
     async handleMessage(message) {
-        if (Number(message.objectType) !== 100) {
-        }
-        
-
-        
-        
         switch (Number(message.objectType)) {
             case OBJECTTYPE.HEART:
                 // 100代表心跳

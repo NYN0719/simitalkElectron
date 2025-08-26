@@ -23,6 +23,9 @@ import { sendMsg, getHistoryMessageList } from "../socket";
 import { handleOutLinkMessage } from "./outLink.js";
 import { refreshFriendListAndGroupList } from "../utils/friendGroupManager";
 import { handleVoiceCallMessage, handleOfflineMessage } from '../ipcMain/ipcMainVoiceCall.js'
+import { useAsyncData } from "../http/index";
+import { getState } from "../ele-store";
+import { createGroupTables } from "../ipcMain/ipcMainEvents.js"
 /**
  * 并行处理好友消息的函数。
  * 该函数首先检查未读消息列表是否为空，然后使用 Promise.all 并行处理列表中的每个好友的消息。
@@ -285,6 +288,12 @@ export async function handleExitGroup(msg){
  */
 async function handleUserMuteMessage(item) {
  notifyRenderer("user-mute", item);
+  // 更新数据库群列表，
+  const global = await getState();
+  const data = await useAsyncData('groupGroupList',{
+    userId: global.userInfo.id,
+  })
+  createGroupTables('',data?.content?.data || [])
 }
 
 /**
