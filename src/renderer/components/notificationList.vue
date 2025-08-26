@@ -73,54 +73,35 @@ const sendMsg = async (item) => {
   };
 
   // 设置导航和会话
+  chatStore.setNavInd(1);
+  ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
+  chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
+  chatStore.getChaList({ thirdID: thirdID, isFirst: true });
 
-  // 等待一段时间确保好友关系建立完成
-  setTimeout(async () => {
-    const clientMessageId = messageIdGenerator();
+  // 发送欢迎消息
+  try {
     const welcomeMessage = "我已成为你的好友，可以进行聊天了！";
+    const clientMessageId = messageIdGenerator();
+
     const messageData = {
-        messageType: 0, // 文本消息
-        chartType: 0, // 好友消息
-        msgContent: welcomeMessage,
-        targetID: thirdID,
-        disturbSetting: 0,
-        isTop: 0,
-        messageBody: {
-          clientMessageId,
-        },
-      };
-    try {
-      console.log("准备发送欢迎消息给用户:", thirdID);
-      // 发送消息
-      const result = await sendMessage(messageData);
-      console.log("欢迎消息发送成功，结果:", result);
+      messageType: 0, // 文本消息
+      chartType: 0, // 好友消息
+      msgContent: welcomeMessage,
+      groupId: thirdID,
+      targetID: thirdID,
+      disturbSetting: 0,
+      isTop: 0,
+      messageBody: {
+        clientMessageId,
+      },
+    };
 
-      // 更新会话内容
-      const updatedSessionItem = {
-        ...sessionItem,
-        sessionContent: welcomeMessage,
-        sessionTime: new Date().getTime(),
-      };
-
-      // 更新会话列表
-      ipcRenderer.send("insertOrReplaceSessionToTable", updatedSessionItem);
-
-      console.log("会话列表更新完成");
-    } catch (error) {
-      console.error("发送欢迎消息失败:", error);
-      // 如果发送失败，可以尝试重新发送
-      setTimeout(() => {
-        console.log("尝试重新发送欢迎消息...");
-        sendMessage(messageData).catch((err) => {
-          console.error("重试发送欢迎消息失败:", err);
-        });
-      }, 2000);
-    }
-    chatStore.setNavInd(1);
-    ipcRenderer.send("insertOrReplaceSessionToTable", sessionItem);
-    chatStore.setNowSession(Object.assign({ ID: 9999 }, sessionItem));
-    chatStore.getChaList({ thirdID: thirdID, isFirst: true });
-  }, 1000); // 延迟1秒发送，确保好友关系建立完成
+    // 发送消息
+    await sendMessage(messageData);
+    console.log("欢迎消息发送成功");
+  } catch (error) {
+    console.error("发送欢迎消息失败:", error);
+  }
 };
 </script>
 <template>
