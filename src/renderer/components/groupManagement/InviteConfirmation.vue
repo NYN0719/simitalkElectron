@@ -85,6 +85,17 @@ const props = defineProps({
 
 
 const value = ref(false);
+// 本地缓存键（按群维度）
+const getLocalKey = () => `inviteConfirm.${props.groupId || ''}`;
+// 同步读取本地缓存，避免初次渲染闪烁
+const initLocalInviteConfirm = () => {
+  try {
+    const ls = localStorage.getItem(getLocalKey());
+    if (ls === 'true' || ls === 'false') {
+      value.value = (ls === 'true');
+    }
+  } catch (_) {}
+};
 
 // 存储群邀请列表数据
 const groupRequestList = ref([]);
@@ -166,6 +177,8 @@ const getGroupInfo = async () => {
       
       // 设置开关状态：true表示启用，false表示禁用
       value.value = groupUserReport === true;
+      // 服务端校准后同步写入本地，保证下次打开直接使用最新值
+      try { localStorage.setItem(getLocalKey(), String(value.value)); } catch(_) {}
     } else {
       console.error('获取群组信息失败:', response.message);
     }
@@ -186,6 +199,9 @@ const handleSwitchChange = async (newValue) => {
       groupUserReport: newValue ? 1 : 0,
     };
 
+    // 乐观写入本地，避免切换时闪烁
+    try { localStorage.setItem(getLocalKey(), String(newValue)); } catch(_) {}
+ 
     let response;
     try {
       // 使用已在 fetchObj 中定义的键名调用接口
@@ -210,6 +226,8 @@ const handleSwitchChange = async (newValue) => {
   } catch (error) {
     console.error('更新群邀请确认设置出错:', error);
     value.value = prev; // 回滚
+    // 回滚本地
+    try { localStorage.setItem(getLocalKey(), String(prev)); } catch(_) {}
   }
 };
 
@@ -244,7 +262,8 @@ const handleAccept = async (item) => {
         }
       } catch (e) {}
       const time = Date.now();
-      ipcRenderer.send("inviteUserIntoGroup", {
+      const clientId = messageIdGenerator();
+      const payload = {
         sendUserId: item.invitationUserId,
         messageType: MESSAGE_TYPE.ADDGROUP,
         messageBody: {
@@ -258,13 +277,31 @@ const handleAccept = async (item) => {
               userGroupNick: item.invitationUserNick
             }
           },
-          clientMessageId: messageIdGenerator()
+          clientMessageId: clientId,
+          messageId: clientId,
         },
-        groupId: props.groupId,
+        groupId: Number(props.groupId),
         chartType: 1,
         msgTime: time,
         objectType: 1
-      });
+      };
+      try { ipcRenderer && ipcRenderer.send && ipcRenderer.send("inviteUserIntoGroup", payload); } catch(_) {}
+      try { window.api && window.api.inviteUserIntoGroup && window.api.inviteUserIntoGroup(payload); } catch(_) {}
+      // 本地即时插入一条入群系统消息，保证立刻可见
+      try {
+        window.electron.ipcRenderer.send('insertChatSync', {
+          messageType: MESSAGE_TYPE.ADDGROUP,
+          sessionID: Number(props.groupId),
+          chatType: 1,
+          clientMsgID: clientId,
+          serverMsgID: clientId,
+          senderID: item.invitationUserId,
+          msgBelong: 2,
+          msgState: 2,
+          msgTime: time,
+          msgContent: JSON.stringify(payload.messageBody),
+        });
+      } catch(_) {}
       await getGroupRequestList();
       return;
     }
@@ -283,13 +320,9 @@ const handleAccept = async (item) => {
 
       // 复用正常入群的 socket 与本地通知链路
       const time = Date.now();
-      console.log('发送入群系统通知 IPC', {
-        inviterId: item.invitationUserId,
-        beInviteUserId: item.userId,
-        groupId: props.groupId
-      });
-      ipcRenderer.send("inviteUserIntoGroup", {
-        sendUserId: item.invitationUserId, // 使用原始邀请人
+      const clientId2 = messageIdGenerator();
+      const payload2 = {
+        sendUserId: item.invitationUserId,
         messageType: MESSAGE_TYPE.ADDGROUP,
         messageBody: {
           msgTime: time,
@@ -302,13 +335,32 @@ const handleAccept = async (item) => {
               userGroupNick: item.invitationUserNick
             }
           },
-          clientMessageId: messageIdGenerator()
+          clientMessageId: clientId2,
+          messageId: clientId2,
         },
-        groupId: props.groupId,
+        groupId: Number(props.groupId),
         chartType: 1,
         msgTime: time,
         objectType: 1
-      });
+      };
+      try { console.log('发送入群系统通知 IPC', { inviterId: item.invitationUserId, beInviteUserId: item.userId, groupId: Number(props.groupId) }); } catch(_) {}
+      try { ipcRenderer && ipcRenderer.send && ipcRenderer.send("inviteUserIntoGroup", payload2); } catch(_) {}
+      try { window.api && window.api.inviteUserIntoGroup && window.api.inviteUserIntoGroup(payload2); } catch(_) {}
+      // 本地即时插入一条入群系统消息，保证立刻可见
+      try {
+        window.electron.ipcRenderer.send('insertChatSync', {
+          messageType: MESSAGE_TYPE.ADDGROUP,
+          sessionID: Number(props.groupId),
+          chatType: 1,
+          clientMsgID: clientId2,
+          serverMsgID: clientId2,
+          senderID: item.invitationUserId,
+          msgBelong: 2,
+          msgState: 2,
+          msgTime: time,
+          msgContent: JSON.stringify(payload2.messageBody),
+        });
+      } catch(_) {}
       // 重新获取群邀请列表以更新状态
       await getGroupRequestList();
     } else {
@@ -326,6 +378,8 @@ const handleAccept = async (item) => {
 // 监听props变化
 watch(() => props.groupId, (newGroupId, oldGroupId) => {
   if (newGroupId && newGroupId !== oldGroupId) {
+    // 切换群时也先用本地值填充
+    initLocalInviteConfirm();
     getGroupRequestList();
     // 同步拉取群组信息以更新开关状态
     getGroupInfo();
@@ -338,6 +392,8 @@ onMounted(() => {
   
   // 如果groupId已经存在，立即获取数据
   if (props.groupId) {
+    // 先加载本地，避免初次渲染闪烁
+    initLocalInviteConfirm();
     getGroupRequestList();
     // 同步拉取群组信息以更新开关状态
     getGroupInfo();
