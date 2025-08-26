@@ -57,6 +57,8 @@ const api = {
   },
   //选择文件
   openFileDialog: (data) => ipcRenderer.invoke('open-file-dialog', data),
+  //打开文件
+  openFile: (filePath) => ipcRenderer.invoke('open-file', filePath),
   //开始上传
   startUploadFile: (data) => { ipcRenderer.send('start-upload-file', data) },
   //取消上传

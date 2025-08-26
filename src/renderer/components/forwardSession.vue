@@ -286,6 +286,12 @@ const friendList = ref([]); // 好友列表
 const loading = ref(false);
 const pageLoading = ref(true);
 const leaveMessage = ref(""); // 给朋友留言
+// 判断文本是否为空（支持全角空格、零宽空格等）
+const normalizeBlank = (text) => {
+  const raw = (text ?? "").toString();
+  // 去除常见不可见字符与零宽字符，然后再 trim
+  return raw.replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+};
 const chatStore = useChatStore();
 const tooltipvisible = ref(false);
 // 获取当前会话列表
@@ -574,16 +580,11 @@ const submit = async () => {
 };
 const submitForwardOneByOne = async () => {
   const messageManager = new MessageManager();
+  
   //获取转发消息
   const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
-  const messageList = props.forwardMsgList;
-  if (leaveMessage && leaveMessage.value) {
-    messageList.push({
-      msgType: MESSAGE_TYPE.TEXT,
-      messageType: MESSAGE_TYPE.TEXT,
-      msgContent: leaveMessage.value,
-    });
-  }
+  // 使用独立副本，避免修改 props
+  const messageList = JSON.parse(JSON.stringify(props.forwardMsgList));
   for (let i = 0; i < messageList.length; i++) {
     const { msgContent, msgType, localUrl } = messageList[i];
     // 获取转发消息的类型和内容
@@ -613,8 +614,34 @@ const submitForwardOneByOne = async () => {
       sendForwardMessage.messageList[i].push(message);
     });
   }
-  //发送消息
+  //发送消息（逐条转发）
   messageManager.sendMessage(sendForwardMessage);
+
+  // 单独发送留言为普通文本，避免走30通道导致回执不匹配
+  const trimmedLeaveMessage = (leaveMessage && leaveMessage.value)
+    ? normalizeBlank(leaveMessage.value)
+    : "";
+  if (trimmedLeaveMessage) {
+    const leaveMsgManager = new MessageManager();
+    // 为每个目标单独发送一条文本消息（0）
+    selectList.value.forEach((ele) => {
+      const data = {
+        msgType: MESSAGE_TYPE.TEXT,
+        msgContent: trimmedLeaveMessage,
+      };
+      if (ele.markName || ele.userNick) {
+        data.chartType = 0;
+        data.targetID = ele.userId;
+      } else if (ele.groupName) {
+        data.chartType = 1;
+        data.targetID = ele.id;
+      }
+      const textMsg = leaveMsgManager.getMessage(data);
+      leaveMsgManager.sendMessage(textMsg);
+    });
+  }
+  // 清空留言
+  leaveMessage.value = "";
   cancle();
   chatStore.setMultiSelect(false);
   ElMessage({
@@ -656,7 +683,10 @@ const submitForwardMerged = async () => {
   sendForwardMessage.forwardMsgType = FORWARD_MSG_TYPE.MERGED;
   messageManager.sendMessage(JSON.parse(JSON.stringify(sendForwardMessage)));
   // 单独发送留言
-  if (leaveMessage && leaveMessage.value) {
+  const trimmedLeaveMessage = (leaveMessage && leaveMessage.value)
+    ? normalizeBlank(leaveMessage.value)
+    : "";
+  if (trimmedLeaveMessage) {
     //  单独发送
     const messageManager = new MessageManager();
     //获取转发消息
@@ -667,7 +697,7 @@ const submitForwardMerged = async () => {
       // 判断是群还是好友聊天
       const data = {
         msgType: 0,
-        msgContent: leaveMessage.value,
+        msgContent: trimmedLeaveMessage,
       };
       if (ele.markName || ele.userNick) {
         // 好友聊天
@@ -683,6 +713,8 @@ const submitForwardMerged = async () => {
     });
     messageManager.sendMessage(sendForwardMessage);
   }
+  // 清空留言
+  leaveMessage.value = "";
   cancle();
   chatStore.setMultiSelect(false);
   ElMessage({

@@ -257,7 +257,15 @@ ipcMain.handle('download-chat-file', async (event, item) => {
     });
   });
 });
-ipcMain.on('open-file', openFile)
+ipcMain.handle('open-file', async (event, filePath) => {
+  try {
+    await openFile(event, filePath);
+    return { success: true };
+  } catch (error) {
+    console.error('打开文件失败:', error);
+    return { success: false, error: error.message };
+  }
+});
 
 
 // 更新群名称

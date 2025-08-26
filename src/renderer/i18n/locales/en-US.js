@@ -67,6 +67,7 @@ export default {
         startDown: "Start downloading file:",
         downFailed: "Download failed, status code",
         downDone: "Download completed",
+        openFileFailed:'fail to open file'
       },
       utils: {
         removeChat:'Withdrew a message',
@@ -165,6 +166,7 @@ export default {
             noNetworkTips: "Please connect to network and try again",
             downFailed: "Download failed",
             noFileTips: "File does not exist, please re-download",
+            openFileFailed:'fail to open file'
           },
           chatItemForward: {
             //Forward message
@@ -907,7 +909,8 @@ export default {
             loading: "Loading",
             simi: "SimiTalk",
             seeLog: "View log",
-            dataUpdating:"Data module upgrade, please wait"
+            dataUpdating:"Data module upgrade, please wait",
+            doNotClose:"Do not close"
           },
         },
         

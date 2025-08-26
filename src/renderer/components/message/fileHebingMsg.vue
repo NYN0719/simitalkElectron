@@ -110,10 +110,20 @@ const handleFileClick = async () => {
       props.msg.msgContentJson.localUrl 
     );
     if (data.exists) {
-      ipcRenderer.send(
-        "open-file",
-        props.msg.msgContentJson.localUrl 
-      );
+      try {
+        const result = await ipcRenderer.invoke('open-file', props.msg.msgContentJson.localUrl);
+        if (!result.success) {
+          ElMessage({
+            type: "error",
+            message: `打开文件失败: ${result.error}`,
+          });
+        }
+      } catch (error) {
+        ElMessage({
+          type: "error",
+          message: `打开文件失败: ${error.message}`,
+        });
+      }
     } else {
       ElMessage({
         type: "error",

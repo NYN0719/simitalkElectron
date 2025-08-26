@@ -8,7 +8,11 @@ async function changeMsgState(msgItem) {
   //{"objectType":"3","chartType":"0","friendUserId":"360","clientMessageId":"904934226e7d43ff93ec8beed67762a5","messageId":"2355c623dfca453ab2e9dc3eed3a8e68","sendState":"200","stateDescribe":"鎴愬姛"}
   const clientMessageId = msgItem.clientMessageId;
   const messageId = msgItem.messageId;
-  const sessionID = Number(msgItem.chartType) === 0 ? msgItem.friendUserId : msgItem.groupId;
+  // 兼容不同回执字段：优先 friendUserId/groupId，其次 clientTableId
+  let sessionID = Number(msgItem.chartType) === 0 ? msgItem.friendUserId : msgItem.groupId;
+  if (!sessionID && msgItem.clientTableId) {
+    sessionID = msgItem.clientTableId;
+  }
   await ChatManager.updateChatData(clientMessageId, sessionID, {
     clientMsgID: clientMessageId,
     serverMsgID: messageId,

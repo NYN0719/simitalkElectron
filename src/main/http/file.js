@@ -8,7 +8,7 @@
  */
 import { useAsyncData } from "./index.js"
 import axios from 'axios'
-import { OSS_WEB_URL } from '../constant.js'
+import { getOssBaseUrl,initOssBaseUrl } from '../constant.js'
 //创建上传文件认证信息
 export function createUploadChatFileAuthenticationInfo(data) {
     return useAsyncData('createUploadChatFileAuthenticationInfo', data)
@@ -52,10 +52,11 @@ export async function getPrivateFileSignature(data) {
 
 // 上传文件 oracle (带进度)
 export async function uploadOracleAddProgress(data, retries = 3) {
+    // 每次上传前重新检测IP并获取最新的OSS基础URL
+    const ossBaseUrl = await initOssBaseUrl()
     let { arrayBuffer, url, headers, signal } = data
     const originalWebSite = url.split('/n')[0]
-    const newUrl = url.replace(originalWebSite,OSS_WEB_URL)
-    
+    const newUrl = url.replace(originalWebSite, ossBaseUrl)
     for (let i = 0; i < retries; i++) {
         try {
             const response = await axios({
@@ -110,9 +111,11 @@ export async function getFileDownHeaders(headers, url) {
 
 //下载loadChunk
 export async function downLoadChunkOracle(data) {
+    // 每次下载前重新检测IP并获取最新的OSS基础URL
+    const ossBaseUrl = await initOssBaseUrl()
     const { url, headers, signal, responseType } = data
     const originalWebSite = url.split('/n')[0]
-    const newUrl = url.replace(originalWebSite,OSS_WEB_URL)
+    const newUrl = url.replace(originalWebSite, ossBaseUrl)
     try {
         const params = {
             method: 'get',

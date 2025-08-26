@@ -247,6 +247,52 @@ const MESSAGE_TRANSLATE_STATUS = {
 }
 
 // oss 加速地址，在下载资源时候，替换的地址
-const OSS_WEB_URL = 'https://oss.simitalk.chat'
+// let OSS_WEB_URL = 'https://oss.simitalk.chat'
+// 全局配置文件
+const CHINA_OSS_URL = 'https://oss.simitalk.chat'
+const GLOBAL_OSS_URL = 'https://oss-ga.simitalk.top'
 
-export { MESSAGETYPE,OBJECTTYPE,API_IP_LIST,SOCKET_IP_LIST,MESSAGE_TRANSLATE_STATUS,OSS_WEB_URL }
+// 默认使用国际版URL
+let OSS_WEB_URL = GLOBAL_OSS_URL
+let LAST_COUNTRY_CODE = null
+
+// 检测IP地址是否来自中国大陆并设置正确的OSS URL（无缓存，渲染前调用）
+async function initOssBaseUrl() {
+  try {
+    // 使用 ipinfo 接口
+    const response = await fetch('https://ipinfo.io/json', { cache: 'no-store' })
+    const data = await response.json()
+    const countryCode = data && data.country
+
+    if (countryCode) {
+      console.log('IP检测结果:', countryCode, countryCode === 'CN' ? '中国大陆' : '非中国大陆')
+    }
+
+    if (countryCode === 'CN') {
+      OSS_WEB_URL = CHINA_OSS_URL
+      console.log('检测到中国大陆IP，使用国内OSS地址:', OSS_WEB_URL)
+    }
+    LAST_COUNTRY_CODE = countryCode || null
+  } catch (error) {
+    console.error('IP检测失败，使用默认国际OSS地址:', error)
+  }
+  console.log('最终OSS地址:', OSS_WEB_URL)
+  return OSS_WEB_URL
+}
+
+// 动态获取当前 OSS 基础域名，避免被打包期静态化
+function getOssBaseUrl() {
+  return OSS_WEB_URL
+}
+
+function setOssBaseUrlByCountry(countryCode) {
+  if (countryCode === 'CN') {
+    OSS_WEB_URL = CHINA_OSS_URL
+  } else {
+    OSS_WEB_URL = GLOBAL_OSS_URL
+  }
+  LAST_COUNTRY_CODE = countryCode || null
+  return OSS_WEB_URL
+}
+
+export { MESSAGETYPE,OBJECTTYPE,API_IP_LIST,SOCKET_IP_LIST,MESSAGE_TRANSLATE_STATUS,OSS_WEB_URL, initOssBaseUrl, getOssBaseUrl, setOssBaseUrlByCountry }

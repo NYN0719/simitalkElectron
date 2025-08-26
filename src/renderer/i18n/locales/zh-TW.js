@@ -164,6 +164,7 @@ export default {
             noNetworkTips: "請連接網路後重試",
             downFailed: "下載失敗",
             noFileTips: "文件不存在,請重新下載",
+            openFileFailed:'打開文件失敗',
           },
           chatItemForward: {
             //轉發消息
@@ -892,7 +893,8 @@ export default {
             loading: "載入中",
             simi: "SimiTalk",
             seeLog: "查看日誌",
-            dataUpdating:"數據模塊升級，請稍候"
+            dataUpdating:"數據模塊升級，請稍候",
+            doNotClose:"請勿關閉應用！"
           },
         },
         searchWindow: {

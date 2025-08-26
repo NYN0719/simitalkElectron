@@ -8,6 +8,7 @@ import { store } from './ele-store'
 import { MESSAGETYPE, OBJECTTYPE } from './constant'
 import { getI18nMainPath } from './utils/i18n'
 import GroupUserManager from './SQLite/groupUserManager.ts'
+import { notifyRenderer } from './ipcMain/ipcMainEvents.js'
 const { spawn } = require('child_process');
 
 const key = 'PRooC73BjLKokdQF'
@@ -244,20 +245,42 @@ function saveImageByBase64(base64Data) {
 }
 
 function openFile(event, filePath) {
-  switch (process.platform) {
-    case 'darwin': // macOS
-      spawn('open', [filePath], { stdio: 'ignore', detached: true }).unref();
-      break;
-    case 'win32': // Windows
-      spawn('cmd', ['/c', 'start', '', filePath], { stdio: 'ignore', detached: true }).unref();
-      break;
-    case 'linux': // Linux
-      spawn('xdg-open', [filePath], { stdio: 'ignore', detached: true }).unref();
-      break;
-    default:
-      console.error('Unsupported platform:', process.platform);
-      return;
-  }
+  return new Promise((resolve, reject) => {
+    try {
+      let child;
+      switch (process.platform) {
+        case 'darwin': // macOS
+          child = spawn('open', [filePath], { stdio: 'ignore', detached: true });
+          break;
+        case 'win32': // Windows
+          child = spawn('cmd', ['/c', 'start', '', filePath], { stdio: 'ignore', detached: true });
+          break;
+        case 'linux': // Linux
+          child = spawn('xdg-open', [filePath], { stdio: 'ignore', detached: true });
+          break;
+        default:
+          reject(new Error(`Unsupported platform: ${process.platform}`));
+          return;
+      }
+      
+      child.on('error', (error) => {
+        console.error('打开文件失败:', error);
+        reject(new Error(`打开文件失败: ${error.message}`));
+      });
+      
+      child.on('exit', (code) => {
+        if (code === 0) {
+          resolve();
+        } else {
+          reject(new Error(`打开文件失败`));
+        }
+      });
+      
+      child.unref();
+    } catch (error) {
+      reject(new Error(`打开文件失败: ${error.message}`));
+    }
+  });
 }
 
 async function resolveName(item, session) {

@@ -126,11 +126,22 @@ export default class MessageQueue {
                     return;
                 }
                 if (messageStatusManager.hasMessage(message.clientMessageId)) {
+                    // 取出登记时的原始发送数据，补全上下文（chartType、friendUserId/groupId等）
+                    const original = messageStatusManager.messages.get(message.clientMessageId);
                     messageStatusManager.deleteMessage(message.clientMessageId);
+                    const merged = {
+                        ...message,
+                        chartType: message.chartType ?? original?.chartType,
+                        friendUserId: message.friendUserId ?? original?.friendUserId,
+                        groupId: message.groupId ?? original?.groupId,
+                        clientTableId: message.clientTableId ?? original?.clientTableId,
+                    };
                     //根据好友ID确认修改的表名，消息Id修改消息发送状态 msgState  //消息状态  0原生  1  发送中  2 成功  3 失败
-                    await changeMsgState(message)
+                    await changeMsgState(merged)
                 } else {
-                    
+                    console.log("消息回执未登记，直接应用成功状态:", message);
+                    // 防御性处理：即使未登记，也根据回执直接更新为成功
+                    await changeMsgState(message)
                 }
                 break
             case OBJECTTYPE.UNREADMSG:

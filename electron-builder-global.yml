@@ -1,6 +1,6 @@
 appId: com.simitalk-global.app
 productName: SimiTalk
-buildVersion: 1.0.0
+buildVersion: 1.0.2
 directories:
   buildResources: build
 files:
