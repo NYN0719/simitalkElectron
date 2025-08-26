@@ -284,8 +284,6 @@ export async function handleExitGroup(msg){
  * @returns {Promise<void>} 不返回任何内容。
  */
 async function handleUserMuteMessage(item) {
-  console.log("handleUserMuteMessage", item);
-
  notifyRenderer("user-mute", item);
 }
 
