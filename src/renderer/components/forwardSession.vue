@@ -303,8 +303,12 @@ const initFriendList = async () => {
   try {
     pageLoading.value = true;
     // console.time('加载')
-    const groupListObj = await window.api.getGroupListOriginal()||[];
+    let groupListObj = await window.api.getGroupListOriginal()||[];
     const friendListObj = await window.api.getFriendListOriginal()||[];
+    // 过滤掉群中被禁言的群
+    groupListObj.forEach(e=>{
+      e.data = e.data.filter(item=>item.userWordsState!==1)
+    })
     friendList.value = [...friendListObj, ...groupListObj];
     // console.timeEnd('加载')
   } finally{
