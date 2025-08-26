@@ -249,9 +249,12 @@ function logoutFunction() {
   chatStore.clearPinia()
   ipcRenderer.send('Offline')
   ipcRenderer.send('closeDB')
-  router.push({ name: 'start', replace: true })
+  router.push({ name: 'login', replace: true })
   // 清除 groupCollapse 状态
   localStorage.removeItem('groupCollapseState');
+  setTimeout(() => {
+    ipcRenderer.send('closeOtherWindow')
+  }, 100);
 }
 
 function formatBytes(bytes) {

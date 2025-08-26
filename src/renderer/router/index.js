@@ -8,6 +8,7 @@ import VoiceCall from '@/views/voiceCall.vue';
 import SetupWindow from '@/views/SetupWindow.vue';
 const routes = [
 	{ path: '/', name: 'start', component: Start, exact: true },
+	{ path: '/login', name: 'login', component: Start, exact: true },
 	{ path: '/home', name: 'home', component: Home, exact: true },
 	{ path: '/searchWindow', name: 'searchWindow', component: Search, exact: true },
 	// 空hash，则跳转至Login页面
