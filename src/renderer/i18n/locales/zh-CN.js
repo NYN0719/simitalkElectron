@@ -95,6 +95,10 @@ export default {
         outLink: "[外部转发]",
         addDupty:"[新增管理员]",
         removeDupty:"[移除管理员]",
+        muteMyself:"[您已被禁言]",
+        unmuteMyself:"[您已取消禁言]",
+        muteOther:"[您禁言了成员]",
+        unmuteOther:"[您取消禁言了成员]",
       },
     },
     renderer: {
@@ -359,6 +363,8 @@ export default {
           cancelMute: '您取消禁言了',
           becomeAdmin: '{user}成为管理员',
           cancelAdmin: '{user}被移除管理员',
+          muteMyself: '您已被禁言',
+          cancelMuteMyself: '您已被取消禁言',
         },
         contextMenu: {
           //消息交互&添加群好友
@@ -800,7 +806,7 @@ export default {
           GroupSettings: {
             introduction:'管理员可以协助群主管理群聊，包括发布公告 删除群成员等功能',
             tips:'只有群主有权分配管理员和解散群聊',
-            addUser:'添加群成员',
+            addUser:'添加群管理',
             remove:'移除',
             removeUserMsg:'撤销群成员消息',
             confirmRemove:'确定移除管理员吗？',

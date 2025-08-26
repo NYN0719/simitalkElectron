@@ -161,6 +161,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   position: relative;
   align-items: center;
+  overflow: hidden;
   .toolbar {
     height: 40px;
     width: 100%;
@@ -230,7 +231,7 @@ onBeforeUnmount(() => {
         color: #181818;
         margin-bottom: 16px;
         margin-top: 12px;
-        line-height: 1.4;
+        line-height: 1;
       }
 
       .qr-code-container {

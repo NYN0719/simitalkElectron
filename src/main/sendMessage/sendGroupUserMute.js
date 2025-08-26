@@ -3,6 +3,7 @@ import { store } from "../ele-store";
 import ChatManager from "../SQLite/chatManager";
 import { messageIdGenerator } from '../utils/index.js'
 import { MESSAGETYPE } from '../constant.js';
+import { notifyRendererSession } from '../handleMessage/session.js';
 async function insertGroupUserMuteMsg(data) {
   const userInfo = store.get(`state.userInfo`)
   const timestamp = new Date().getTime()
@@ -21,6 +22,7 @@ async function insertGroupUserMuteMsg(data) {
   }
   await ChatManager.insertChatData(msgData)
   pushDataChat({ msgData: { ...msgData, }, thirdID: sessionID, isSelf: true })
+  notifyRendererSession()
 }
 
 export { insertGroupUserMuteMsg }

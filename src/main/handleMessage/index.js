@@ -293,6 +293,18 @@ async function handleUserMuteMessage(item) {
   const data = await useAsyncData('groupGroupList',{
     userId: global.userInfo.id,
   })
+  ChatManager.insertChatData({
+    sessionID: item.groupId,
+    chatType: 1,
+    clientMsgID: item.messageBody.clientMessageId,
+    serverMsgID: item.messageBody.messageId||item.messageBody.clientMessageId,
+    senderID: item.sendUserId,
+    msgBelong: 2,
+    msgType: MESSAGETYPE.USERMUTE,
+    msgState: 2,
+    msgTime: item.msgTime,
+    msgContent: JSON.stringify(item.messageBody),
+  })
   createGroupTables('',data?.content?.data || [])
 }
 

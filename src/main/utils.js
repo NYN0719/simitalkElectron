@@ -364,6 +364,31 @@ async function getSessionContent(item, session) {
       }else{
         return getI18nMainPath('utils.removeDupty')
       }
+      break
+      case MESSAGETYPE.USERMUTE:
+        try {
+          if(item.msgContent){
+            let msgContent = JSON.parse(item.msgContent)
+            // 自己被禁言，或者取消禁言
+            if(msgContent.groupName){
+              if(msgContent?.userWordsState==1){
+                return getI18nMainPath('utils.muteMyself')
+              }else{
+                return getI18nMainPath('utils.unmuteMyself')
+              }
+            }else{
+              // 禁言别人
+              if(msgContent?.status==1){
+                return getI18nMainPath('utils.muteOther')
+              }else{
+                return getI18nMainPath('utils.unmuteOther')
+              }
+            }
+          }
+        } catch (error) {
+          console.log('error',error)
+        }
+        break
     default:
       return getI18nMainPath('utils.newMsg')
   }
