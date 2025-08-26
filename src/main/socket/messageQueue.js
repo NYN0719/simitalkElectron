@@ -198,8 +198,8 @@ export default class MessageQueue {
             case OBJECTTYPE.STATUS_READ:
                 break;
             default:
-                console.log('❌ 未处理的消息类型:', message.objectType);
-                console.log('❌ 消息内容:', JSON.stringify(message, null, 2));
+                // console.log('❌ 未处理的消息类型:', message.objectType);
+                // console.log('❌ 消息内容:', JSON.stringify(message, null, 2));
                 break
         }
     }
