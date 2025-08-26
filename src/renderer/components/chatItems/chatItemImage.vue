@@ -160,8 +160,8 @@ const imageStyle = computed(() => {
     };
   }
   return {
-    width: "auto",
-    height: "auto",
+    width: '100px',
+    height: "100px",
     cursor: "pointer",
     display: "flex",
     alignItems: "center",

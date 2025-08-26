@@ -295,17 +295,45 @@ const updateChatItemSelected = (item) => {
 
 function getAddGroupMsg(){
   const data = JSON.parse(props.chatItem.msgContent);
-  const inviteUser = data.inviteUser || data.joinGroupMessage.inviteUser;
-  const beInviteUser = data.beInviteUser || data.joinGroupMessage.beInviteUser;
+  
+  console.log('getAddGroupMsg 原始数据:', data); //群聊确认通过的相关代码
+  
+  // 由于 pushDataChat 会将 msgContent 解析后展开到顶层，
+  // 所以 joinGroupMessage 可能在顶层，也可能在嵌套结构中
+  let joinGroupMessage = data.joinGroupMessage;
+  let inviteUser, beInviteUser;
+  
+  if (joinGroupMessage) {
+    // 直接结构（pushDataChat 展开后）
+    inviteUser = joinGroupMessage.inviteUser;
+    beInviteUser = joinGroupMessage.beInviteUser;
+    console.log('getAddGroupMsg: 找到顶层 joinGroupMessage', joinGroupMessage);
+  } else if (data.messageBody && data.messageBody.joinGroupMessage) {
+    // 嵌套在 messageBody 中的结构
+    joinGroupMessage = data.messageBody.joinGroupMessage;
+    inviteUser = joinGroupMessage.inviteUser;
+    beInviteUser = joinGroupMessage.beInviteUser;
+    console.log('getAddGroupMsg: 找到嵌套 joinGroupMessage', joinGroupMessage);
+  } else {
+    console.warn('getAddGroupMsg: 未找到 joinGroupMessage', data);
+  }
+  
+  // 确保数据存在
+  if (!inviteUser || !beInviteUser || !Array.isArray(beInviteUser)) {
+    console.warn('getAddGroupMsg: 消息结构不完整', { inviteUser, beInviteUser, data });
+    return '用户加入群聊';
+  }
+
+  console.log('getAddGroupMsg: 最终数据', { inviteUser, beInviteUser });
 
   if(chatStore.userInfo.id === inviteUser?.userId){
-    return `${getI18nPath('youInvite')}"${data.joinGroupMessage.beInviteUser.map(item=>item.userGroupNick)}"${getI18nPath('joinGroup')}`
+    return `${getI18nPath('youInvite')}"${beInviteUser.map(item=>item.userGroupNick).join('、')}"${getI18nPath('joinGroup')}`
   }
   if(!inviteUser||!inviteUser.userGroupNick){
-    return `"${beInviteUser.map(item=>item.userGroupNick)}" ${getI18nPath('joinGroup')}`
+    return `"${beInviteUser.map(item=>item.userGroupNick).join('、')}" ${getI18nPath('joinGroup')}`
   }
-  return `"${inviteUser.userGroupNick}"${getI18nPath('invite')}"${beInviteUser.map(item=>item.userGroupNick)}"${getI18nPath('joinGroup')}`
-}
+  return `"${inviteUser.userGroupNick}"${getI18nPath('invite')}"${beInviteUser.map(item=>item.userGroupNick).join('、')}"${getI18nPath('joinGroup')}`
+}//群聊确认通过的相关代码
 
 function getExitGroupMsg(){
   const data = JSON.parse(props.chatItem.msgContent);
@@ -672,10 +700,10 @@ const isHasTranslateContent = computed(()=>{
       margin: 6px;
       overflow: hidden;
       flex-shrink: 0;
-
       img {
         width: 100%;
         height: 100%;
+        object-fit: cover;
       }
     }
     .content-box-wrapper{

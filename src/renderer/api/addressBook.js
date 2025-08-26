@@ -9,7 +9,7 @@
 import { useAsyncData } from '@/api'
 import { useChatStore } from '@/store/pinia'
 import { getUserInfo } from '@/store'
-import { setState, setStateSync } from '@/store'
+const { ipcRenderer } = window.electron
 
 /**
  * @description: 获取好友请求

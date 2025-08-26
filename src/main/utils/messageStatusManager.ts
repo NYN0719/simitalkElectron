@@ -54,7 +54,7 @@ export default class MessageStatusManager {
     async changeMsgStatus(data){
         //消息状态  0原生  1  发送中  2 成功  3 失败
         const thirdID = data.chartType === 0 ? data.friendUserId : data.groupId
-        await ChatManager.updateChatData(data.messageBody.clientMessageId, { serverMsgID: null, msgState: 3 })
+        await ChatManager.updateChatData(data.messageBody.clientMessageId,thirdID, { serverMsgID: null, msgState: 3 })
         updateDataChat({ thirdID, clientMsgID: data.messageBody.clientMessageId, msgState: 3 })
     }
 }

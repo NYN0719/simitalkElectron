@@ -15,6 +15,10 @@ export default {
           tittle: "Select save folder",
           saveFile: "Save here",
         },
+        ipcMainPreview:{
+          saveQrCode:"Save QR code",
+          userCancelSave:"User cancelled save"
+        }
       },
       sendMessage: {
         sendFileMsg: {
@@ -91,6 +95,27 @@ export default {
       },
     },
     renderer: {
+      groupManagement: {
+        groupManagementTitle: 'Group Management',
+        inviteConfirmation: 'Invite Confirmation',
+        inviteConfirmationDesc: 'After enabling, group members need to be confirmed by the group owner or administrator to invite friends to join the group. Scanning QR code to join the group will be disabled at the same time.',
+        pendingConfirmation: 'Pending Confirmation',
+        accept: 'Accept',
+        groupSettings: 'Group Settings',
+        muteManagement: 'Mute Management',
+        disbandGroup: 'Disband Group'
+      },
+      InviteConfirmation: {
+        inviteConfirm: 'Group chat invitation confirmation',
+        inviteConfrm: 'Group chat invitation confirmation',
+        inviteConfirmDesc: 'After activation, group members need confirmation from the group owner or administrator before inviting friends to join the group. Scanning the QR code to join the group will be disabled at the same time.',
+        toBeConfirmed: 'Pending confirmation',
+        Invited: 'invited',
+        accept: 'Accept',
+        confirmed: 'Confirmed',
+        invalid: 'Invalid',
+        removeGroup: 'Previously removed from the group'
+      },
       components: {
         chatList:{
           unreadMsg: `unread messages`,
@@ -272,9 +297,9 @@ export default {
           privacyPolicy: "Privacy policy",
           viewLog: "View log",
           commpany:
-            "Copyright © Beijing Suitangshi Information Technology Co., Ltd.",
-          copyRight1: "Copyright",
-          copyRight2: "2025 SimiTalk.com, All Rights Reserved",
+            "Copyright",
+          copyRight1: "2025 NEXTAURA TECHNOLOGY",
+          copyRight2: "All right reserved",
           versionInfo: "Version information",
           copyVersion: "Copy version information",
           cancel: "Cancel",
@@ -582,6 +607,12 @@ export default {
           notReg:'NotReg',
           deleteGroup:'Delete group chat',
           deletePeople:'Delete',
+          groupManagement: 'Group Management',
+          inviteConfirmation: 'Invite Confirmation',
+          groupSettings: 'Group Management Settings',
+          muteManagement: 'Mute Management',
+          disbandGroup: 'Disband Group',
+          newInviteGroup:'New Request to Join Group',
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",
@@ -660,7 +691,8 @@ export default {
           unreadNum: "Strip",
           atMe: "Someone{'@'}me",
           draft:"draft",
-          image: "Image"
+          image: "Image",
+          inviteGroup:"Group Application Info",
         },
         sessionMenu: {
           cancelPinChat: "Cancel pin",
@@ -758,6 +790,24 @@ export default {
         },
         chatTranslateBtn: {
           translate: "Translate",
+        },
+        groupManagement: {
+          InviteConfirmation: {
+            inviteConfirm:'Group chat invitation confirmation',
+            inviteConfirmDesc:'After activation, group members need confirmation from the group owner or administrator before inviting friends to join the group. Scanning the QR code to join the group will be disabled at the same time.',
+            toBeConfirmed:'To be confirmed',
+            Invited:'invited',
+            accept:'Accept',
+            confirmed:'Confirmed',
+            invalid:'Invalid',
+            removeGroup:'Previously removed from the group',
+          },
+          GroupSettings: {
+          },
+          MuteManagement: {
+          },
+          DisbandGroup: {
+          },
         }
       },
       hook: {
@@ -818,6 +868,7 @@ export default {
             loading: "Loading",
             simi: "SimiTalk",
             seeLog: "View log",
+            dataUpdating:"Data module upgrade, please wait"
           },
         },
         
@@ -835,6 +886,7 @@ export default {
           alreadyFirst:'Already the first',
           alreadyLast:'Already the last',
           viewBigImage:'View original image',
+          saveSuccess:'Save success'
         },
         SetupWindow: {
           set: 'Settings',
@@ -985,9 +1037,29 @@ export default {
           openSettings: 'Open Settings',
           openSettingsDesc: 'Open application settings window',
           uploadingLogs: 'Uploading logs...',
-        }
+        },
+        QrCodePreview:{
+          title:"Group QR Code",
+          qrCodeLoadError:"QR code failed to load",
+          qrCodeNotLoad:"QR code not loaded yet",
+          saveSuccess:"Save successful",
+          saveFail: "Save failed",
+          joinGroup:"Scan to join group chat",
+          saveImage:"Save image",
+          group:"Group chat",
+          qrCode:"QR code"
+        },
+        groupManagement: {
+          inviteConfirmation: 'Invite Confirmation',
+          inviteConfirmationDesc: 'After enabling, group members need group owner or administrator confirmation to invite friends to the group. Scanning QR code to join group will also be disabled.',
+          pendingConfirmation: 'Pending Confirmation',
+          accept: 'Accept',
+          groupSettings: 'Group Management Settings',
+          muteManagement: 'Mute Management',
+          disbandGroup: 'Disband Group',
+          title:'Group Management',
+        },
       },
-      
     },
     index: {
       tittle: "SimiTalk",

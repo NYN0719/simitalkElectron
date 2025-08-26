@@ -164,7 +164,7 @@ class ChatManager {
     ID: "INTEGER",
     sessionID: "INTEGER",
     chatType: "INTEGER",
-    clientMsgID: "VARCHAR UNIQUE",
+    clientMsgID: "VARCHAR",
     serverMsgID: "VARCHAR",
     senderID: "INTEGER",
     msgBelong: "INTEGER",
@@ -190,7 +190,7 @@ class ChatManager {
             ID INTEGER PRIMARY KEY AUTOINCREMENT,
             sessionID INTEGER,
             chatType INTEGER,
-            clientMsgID VARCHAR UNIQUE,
+            clientMsgID VARCHAR,
             serverMsgID VARCHAR,
             senderID INTEGER,
             msgBelong INTEGER,
@@ -202,13 +202,14 @@ class ChatManager {
             messageTranslateContent VARCHAR,
             messageTranslateStatus INTEGER,
             callIdList TEXT,
-            isUnread INTEGER
+            isUnread INTEGER,
+            UNIQUE(sessionID, clientMsgID)
         )`;
     // 需要创建的索引
     const indexSqls = [
       `CREATE INDEX IF NOT EXISTS idx_session_id ON ${this.tableName}(sessionID)`,
       `CREATE INDEX IF NOT EXISTS idx_chat_type ON ${this.tableName}(chatType)`,
-      `CREATE UNIQUE INDEX IF NOT EXISTS idx_client_msg ON ${this.tableName}(clientMsgID)`,
+      `CREATE INDEX IF NOT EXISTS idx_client_msg ON ${this.tableName}(clientMsgID)`,
       `CREATE INDEX IF NOT EXISTS idx_msg_time ON ${this.tableName}(msgTime)`,
       // 复合索引大幅提升查询性能
       `CREATE INDEX IF NOT EXISTS idx_session_chat_time ON ${this.tableName}(sessionID, chatType, msgTime DESC)`,
@@ -262,7 +263,7 @@ class ChatManager {
         item.messageTranslateContent,
         item.messageTranslateStatus,
         item.callIdList || "",
-        item.msgBelong ==0?0:(item?.isUnread || 0),
+        item.msgBelong == 0 ? 0 : item?.isUnread || 0,
       ];
       const db = getDatabaseConnection();
       db?.run(sql, params, function (err) {
@@ -360,6 +361,7 @@ class ChatManager {
 
   async updateChatData(
     clientMsgID: string,
+    sessionID: string,
     data: Partial<ChatDataStruct>
   ): Promise<void> {
     const fields = Object.keys(data) as (keyof ChatDataStruct)[];
@@ -370,8 +372,8 @@ class ChatManager {
     const setClause = fields.map((field) => `${field} = ?`).join(", ");
     const params = fields.map((key) => data[key]);
     params.push(clientMsgID);
-
-    const sql = `UPDATE ${this.tableName} SET ${setClause} WHERE clientMsgID = ?`;
+    params.push(sessionID);
+    const sql = `UPDATE ${this.tableName} SET ${setClause} WHERE clientMsgID = ? AND sessionID = ?`;
     const db = getDatabaseConnection();
     return new Promise<void>((resolve, reject) => {
       db?.run(sql, params, function (err) {
@@ -385,11 +387,12 @@ class ChatManager {
     });
   }
 
-  async deleteChatData(clientMsgID: string): Promise<void> {
-    const sql = `DELETE FROM ${this.tableName} WHERE clientMsgID = ?`;
+  async deleteChatData(clientMsgID: string, sessionID: string): Promise<void> {
+    let sql = `DELETE FROM ${this.tableName} WHERE clientMsgID = ? AND sessionID = ?`;
+    let params = [clientMsgID, sessionID];
     const db = getDatabaseConnection();
     return new Promise<void>((resolve, reject) => {
-      db?.run(sql, [clientMsgID], function (err) {
+      db?.run(sql, params, function (err) {
         if (err) {
           console.error("deleteChatData error:", err);
           reject(err);
@@ -399,15 +402,20 @@ class ChatManager {
       });
     });
   }
-  // 单条数据
+  // 单条数据 clientMsgID 可能存在重复，所以需要sessionID来区分,改造完
   async getChatDataByClientMsgID(
-    clientMsgID: string
+    clientMsgID: string,
+    sessionID?: string
   ): Promise<ChatDataStruct | null> {
     let sql = `SELECT * FROM ${this.tableName} WHERE clientMsgID = ?`;
-
+    let params = [clientMsgID];
+    if (sessionID) {
+      sql += ` AND sessionID = ?`;
+      params.push(sessionID);
+    }
     const db = getDatabaseConnection();
     return new Promise<ChatDataStruct | null>((resolve, reject) => {
-      db?.get(sql, [clientMsgID], (err, row: ChatDataStruct) => {
+      db?.get(sql, params, (err, row: ChatDataStruct) => {
         if (err) {
           console.error("getChatDataByClientMsgID error:", err);
           reject(err);
@@ -787,7 +795,7 @@ class ChatManager {
     });
   }
   // 获取媒体列表
-  async getMediaList(sessionID: number, msgTypes=[1,13]) {
+  async getMediaList(sessionID: number, msgTypes = [1, 13]) {
     const sql = `SELECT * FROM ${this.tableName} WHERE sessionID = ? AND msgType IN (${msgTypes.join(",")}) ORDER BY msgTime ASC`;
     const db = getDatabaseConnection();
     return new Promise<ChatDataStruct[]>((resolve, reject) => {
@@ -896,30 +904,10 @@ class ChatManager {
       });
     });
   }
-  // 重建msgTable表，并添加唯一索引,删除重复数据, 仅开发用，之前未加唯一索引，生产删除即可（也可以增加修改字段）
-  async rebuildMsgTableWithUnique() {
+  // 重建msgTable表，并移除唯一约束,部分用户建立了unique，需要检查重建
+  async rebuildMsgTable() {
     const db = getDatabaseConnection();
-    // 1. 清理重复
-    await new Promise<void>((resolve, reject) => {
-      db?.run(
-        `
-            DELETE FROM msgTable
-            WHERE rowid NOT IN (
-              SELECT MIN(rowid)
-              FROM msgTable
-              GROUP BY clientMsgID
-            );
-          `,
-        (err) => {
-          if (err) {
-            console.error("rebuildMsgTableWithUnique error:", err);
-            reject(err);
-          } else {
-            resolve();
-          }
-        }
-      );
-    });
+    // 1. 检查是否有建立了唯一约束 clientMsgID
 
     // 2. 重命名
     await new Promise<void>((resolve, reject) => {
@@ -949,6 +937,25 @@ class ChatManager {
       db?.run(`DROP TABLE msgTable_old;`, (err) =>
         err ? reject(err) : resolve()
       );
+    });
+  }
+  // 检查表clientMsgID是否唯一约束
+  async checkClientMsgIsUnique(): Promise<boolean> {
+    const db = getDatabaseConnection();
+    return new Promise<boolean>((resolve, reject) => {
+      // 查询表的索引信息，检查是否存在clientMsgID的唯一约束
+      const sql = `SELECT sql FROM sqlite_master WHERE type='index' AND tbl_name='${this.tableName}' AND sql LIKE '%clientMsgID%' AND sql LIKE '%UNIQUE%'`;
+
+      db?.all(sql, (err, rows: any[]) => {
+        if (err) {
+          console.error("checkClientMsgIsUnique error:", err);
+          reject(err);
+        } else {
+          // 如果查询到结果，说明存在唯一约束
+          const hasUniqueConstraint = rows && rows.length > 0;
+          resolve(hasUniqueConstraint);
+        }
+      });
     });
   }
 }

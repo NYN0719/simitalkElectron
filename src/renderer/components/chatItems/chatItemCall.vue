@@ -1,15 +1,19 @@
 <template>
   <div>
     <!-- 语音通话/视频通话消息 -->
-    <div class="content-call">
-      {{ chatItem.msgContent }}
+    <div class="content-call" @click="startVoiceCall">
+      <img class="icon-white" src="../../assets/images/svg/call.svg" alt=""  /> {{ chatItem.msgContent }}
     </div>
   </div>
 </template>
 
 <script setup>
 import useI18nPath from "@/hook/useI18n";
+import { useChatStore } from "@/store/pinia";
+
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+
+const chatStore = useChatStore();
 const props = defineProps({
   chatItem: {
     type: Object,
@@ -20,6 +24,10 @@ const props = defineProps({
     default: false
   }
 });
+
+function startVoiceCall(){
+  window.electron.ipcRenderer.send('voice-call-start', { thirdID: chatStore.nowSession.thirdID  });
+}
 </script>
 
 <style scoped lang="less">
@@ -27,5 +35,15 @@ const props = defineProps({
   font-size: var(--global-font-size);
   color: #FFF;
   line-height: 20px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+
+  img.icon-white{
+    width: 20px;height: 20px;margin-right: 4px;
+    /* make raster/SVG icons render white */
+    filter: invert(1) grayscale(1) brightness(2);
+    -webkit-filter: invert(1) grayscale(1) brightness(2);
+  }
 }
 </style> 

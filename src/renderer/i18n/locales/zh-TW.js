@@ -15,6 +15,10 @@ export default {
           tittle: "選擇保存資料夾",
           saveFile: "保存到這裡",
         },
+        ipcMainPreview:{
+          saveQrCode:"儲存二維碼",
+          userCancelSave:"用戶取消儲存"
+        }
       },
       sendMessage: {
         sendFileMsg: {
@@ -269,9 +273,9 @@ export default {
           serviceAgreement: "服務協議",
           privacyPolicy: "隱私政策",
           viewLog: "查看日誌",
-          commpany: "北京隋唐史信息科技有限公司版權所有",
-          copyRight1: "Copyright",
-          copyRight2: "2025SimiTalk com，All Rights Reserved",
+          commpany: "版權所有",
+          copyRight1: "2025 NEXTAURA TECHNOLOGY",
+          copyRight2: "保留所有權利",
           versionInfo: "版本信息",
           copyVersion: "複製版本信息",
           cancel: "取消",
@@ -572,6 +576,13 @@ export default {
           groupNameLengthLimit: "群聊名稱不能超過36個字符",
           notReg: "未註冊",
           deletePeople: "刪除",
+          groupManagement: '群組管理',
+          inviteConfirmation: '邀請確認',
+          groupSettings: '群組管理設置',
+          muteManagement: '禁言管理',
+          disbandGroup: '解散該群聊',
+          title:'群組管理',
+          newInviteGroup:'新邀請進群申請',
         },
         MultiSelectBar: {
           choseMsgTips: "請至少選擇一條消息",
@@ -649,6 +660,7 @@ export default {
           atMe: "有人{'@'}我",
           draft: "草稿",
           image: "圖片",
+          inviteGroup:"進群申請信息",
         },
         sessionMenu: {
           cancelPinChat: "取消置頂",
@@ -745,6 +757,25 @@ export default {
         chatTranslateBtn: {
           translate: "翻譯",
         },
+        groupManagement: {
+          InviteConfirmation: {
+             inviteConfirm:'群聊邀請確認',
+             inviteConfrm:'群聊邀請確認',
+             inviteConfirmDesc:'啟用後，群成員需群主或群管理員確認才能邀請朋友進群。掃描二維碼進群將同時停用。',
+             toBeConfirmed:'待確認',
+             Invited:'邀請了',
+             accept:'接受',
+             confirmed:'已確認',
+             invalid:'已失效',
+             removeGroup:'曾被移除群聊',
+          },
+          GroupSettings: {
+          },
+          MuteManagement: {
+          },
+          DisbandGroup: {
+          },
+        }
       },
       hook: {
         useBlack: {
@@ -801,6 +832,7 @@ export default {
             loading: "載入中",
             simi: "SimiTalk",
             seeLog: "查看日誌",
+            dataUpdating:"數據模塊升級，請稍候"
           },
         },
         searchWindow: {
@@ -817,6 +849,7 @@ export default {
           alreadyFirst: "已是第一張",
           alreadyLast: "已是最後一張",
           viewBigImage: "查看原圖",
+          saveSuccess: "保存成功"
         },
         SetupWindow: {
           set: '設置',
@@ -935,6 +968,26 @@ export default {
           shortcutCleared: '快捷鍵已清除',
           buttonSend: '按鈕發送'
         },
+        QrCodePreview:{
+          title:"群二維碼",
+          qrCodeLoadError:"二維碼載入失敗",
+          qrCodeNotLoad:"二維碼未載入完成",
+          saveSuccess:"儲存成功",
+          saveFail: "儲存失敗",
+          joinGroup:"掃一掃加入群聊",
+          saveImage:"儲存圖片",
+          group:"群聊",
+          qrCode:"二維碼"
+        },
+        groupManagement: {
+          inviteConfirmation: '邀請確認',
+          inviteConfirmationDesc: '啟用後，群成員需群主或管理員確認才能邀請朋友進群。掃描二維碼進群將同時停用。',
+          pendingConfirmation: '待確認',
+          accept: '接受',
+          groupSettings: '群組管理設置',
+          muteManagement: '禁言管理',
+          disbandGroup: '解散該群聊'
+        }
       },
     },
     index: {

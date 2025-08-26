@@ -544,9 +544,11 @@ watch(groupCollapse, (val) => {
             flex-wrap: wrap;
             width: 36px;
             height: 36px;
+            object-fit: cover;
             .header {
               width: 36px;
               height: 36px;
+              object-fit: cover;
             }
           }
           .nick-name {
@@ -625,6 +627,7 @@ watch(groupCollapse, (val) => {
             height: 65px;
             border-radius: 16px;
             flex-shrink: 0;
+            object-fit: cover;
           }
           .friend-info-box {
             display: flex;

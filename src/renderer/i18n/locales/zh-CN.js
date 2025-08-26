@@ -1,3 +1,4 @@
+
 export default {
   message: {
     main: {
@@ -15,6 +16,10 @@ export default {
           tittle: "选择保存文件夹",
           saveFile: "保存到这里",
         },
+        ipcMainPreview:{
+          saveQrCode:"保存二维码",
+          userCancelSave:"用户取消保存"
+        }
       },
       sendMessage: {
         sendFileMsg: {
@@ -270,9 +275,9 @@ export default {
           serviceAgreement: "服务协议",
           privacyPolicy: "隐私政策",
           viewLog: "查看日志",
-          commpany: "北京隋唐史信息科技有限公司版权所有",
-          copyRight1: "Copyright",
-          copyRight2: "2025私米 com，All Rights Reserved",
+          commpany: "版权所有",
+          copyRight1: "2025 NEXTAURA TECHNOLOGY",
+          copyRight2: "保留所有权利",
           versionInfo: "版本信息",
           copyVersion: "复制版本信息",
           cancel: "取消",
@@ -572,6 +577,12 @@ export default {
           notReg:'未注册',
           deleteGroup:'删除群聊',
           deletePeople:'删除',
+          groupManagement: '群管理',
+          inviteConfirmation: '邀请确认',
+          groupSettings: '群组管理设置',
+          muteManagement: '禁言管理',
+          disbandGroup: '解散该群聊',
+          newInviteGroup:'新邀请进群申请',
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",
@@ -648,7 +659,8 @@ export default {
           unreadNum: "条",
           atMe: "有人{'@'}我",
           draft:"草稿",
-          image: "图片"
+          image: "图片",
+          inviteGroup:"进群申请信息",
         },
         sessionMenu: {
           cancelPinChat: "取消置顶",
@@ -744,6 +756,38 @@ export default {
         },
         chatTranslateBtn: {
           translate: "翻译",
+        },
+        groupManagement: {
+          components:{
+            GroupUserManageDialog:{
+                choseFriend: "选择的群成员",
+                cancel: "取消",
+                confirm: "确定",
+                search: "搜索群成员",
+            }
+          },
+          InviteConfirmation: {
+            inviteConfirm:'群聊邀请确认',
+            inviteConfirmDesc:'启用后，群成员需群主或群管理员确认才能邀请朋友进群。扫描二维码进群将同时停用。',
+            toBeConfirmed:'待确认',
+            Invited:'邀请了',
+            accept:'接受',
+            confirmed:'已确认',
+            invalid:'已失效',
+            removeGroup:'曾被移除群聊',
+          },
+          GroupSettings: {
+            introduction:'管理员可以协助群主管理群聊，包括发布公告 删除群成员等功能',
+            tips:'只有群主有权分配管理员和解散群聊',
+            addUser:'添加群成员',
+            remove:'移除',
+            removeUserMsg:'撤销群成员消息',
+            
+          },
+          MuteManagement: {
+          },
+          DisbandGroup: {
+          },
         }
       },
       hook: {
@@ -801,6 +845,7 @@ export default {
             loading: "加载中",
             simi: "SimiTalk",
             seeLog: "查看日志",
+            dataUpdating:"数据模块升级，请稍候"
           },
         },
         searchWindow: {
@@ -817,6 +862,7 @@ export default {
           alreadyFirst:'已是第一张',
           alreadyLast:'已是最后一张',
           viewBigImage:'查看原图',
+          saveSuccess:'保存成功'
         },
         SetupWindow: {
           set: '设置',
@@ -934,7 +980,29 @@ export default {
           shortcutSaved: '快捷键设置已保存',
           shortcutCleared: '快捷键已清除',
           buttonSend: '按钮发送'
-        }
+        },
+        QrCodePreview:{
+          title:"群二维码",
+          tips:"访问SimiTalk.top下载SimiTalk扫码",
+          qrCodeLoadError:"二维码加载失败",
+          qrCodeNotLoad:"二维码未加载完成",
+          saveSuccess:"保存成功",
+          saveFail: "保存失败",
+          joinGroup:"扫一扫加入群聊",
+          saveImage:"保存图片",
+          group:"群聊",
+          qrCode:"二维码"
+        },
+        GroupManagement: {
+          inviteConfirmation: "邀请确认",
+          inviteConfirmationDesc: "启用后，群成员需群主或群管理员确认才能邀请朋友进群。扫描二维码进群将同时停用。",
+          pendingConfirmation: "待确认",
+          accept: "接受",
+          groupSettings: "群组管理设置",
+          muteManagement: "禁言管理",
+          disbandGroup: "解散该群聊",
+          title:'群组管理',
+        },  
       },
     },
     index: {

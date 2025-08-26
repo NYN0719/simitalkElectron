@@ -39,6 +39,13 @@ const routes = [
 		name: 'Setup',
 		component: SetupWindow,
 		exact: true
+	},
+	// 添加群管理窗口路由
+	{
+		path: '/groupManagement',
+		name: 'GroupManagement',
+		component: () => import('@/views/GroupManagement.vue'),
+		exact: true
 	}
 ]
 

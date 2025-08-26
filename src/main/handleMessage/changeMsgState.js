@@ -8,7 +8,8 @@ async function changeMsgState(msgItem) {
   //{"objectType":"3","chartType":"0","friendUserId":"360","clientMessageId":"904934226e7d43ff93ec8beed67762a5","messageId":"2355c623dfca453ab2e9dc3eed3a8e68","sendState":"200","stateDescribe":"鎴愬姛"}
   const clientMessageId = msgItem.clientMessageId;
   const messageId = msgItem.messageId;
-  await ChatManager.updateChatData(clientMessageId, {
+  const sessionID = Number(msgItem.chartType) === 0 ? msgItem.friendUserId : msgItem.groupId;
+  await ChatManager.updateChatData(clientMessageId, sessionID, {
     clientMsgID: clientMessageId,
     serverMsgID: messageId,
     msgState: 2,

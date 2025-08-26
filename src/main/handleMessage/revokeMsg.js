@@ -42,7 +42,7 @@ async function handleRevokeMessage(msgItem, isHistory) {
     const targetId = Number(msgItem.groupId);
     const clientMessageId = msgItem.messageBody.withdrawMessageId || msgItem.messageBody.revokeMessageId;
 
-    const oldData = await ChatManager.getChatDataByClientMsgID(clientMessageId);
+    const oldData = await ChatManager.getChatDataByClientMsgID(clientMessageId,targetId);
     const originMsg = await genMsgData(msgItem);
     const msgData = Object.assign(originMsg,{
       clientMsgID: clientMessageId,

@@ -3,19 +3,13 @@ import { store, getState } from '../ele-store'
 import { getRequestString, getHeader } from '../utils'
 
 import { OBJECTTYPE } from '../constant'
-import {
-	getHistoryChatResult,
-	getAllHistoryChatResult
-} from "../ipcMain/ipcMainChat"
-import { sendRefreshToken, notifyRenderer } from '../ipcMain/ipcMainEvents'
-import changeMsgState from '../handleMessage/changeMsgState'
+
+import { sendRefreshToken } from '../ipcMain/ipcMainEvents'
 import MessageQueue from './messageQueue'
 const WebSocket = require('ws')
 const { powerMonitor } = require('electron');
 import { fileSliceUploaderMap, fileSliceDownloaderMap } from '../ipcMain/ipcMainFile'
-import {batchUpdateSessionStatus,batchUpdateTopOrDisturb} from '../utils/session';
-import {messageStatusManager} from "../index";
-import {MESSAGETYPE} from "../constant";
+import { messageStatusManager } from "../index";
 const url = import.meta.env.VITE_SOCKET_URL
 const wsUrl = url;
 let ws = null

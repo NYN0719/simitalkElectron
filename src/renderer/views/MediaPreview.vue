@@ -443,7 +443,7 @@ const onImageError = (e) => {
 const saveMedia = async () => {
   const handleSaveFileResponse = async (_, response) => {
     if (response.success) {
-      createMessage("保存成功");
+      createMessage(getI18nPath("saveSuccess"));
     } else {
       createMessage(response.error);
     }
