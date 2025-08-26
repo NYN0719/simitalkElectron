@@ -24,7 +24,7 @@
               <span class="message-text">{{ msg.text }}</span>
             </div>
             <div class="forward-text" v-else>
-              {{ msg.user.userNick || '' }}：{{ getMessageTypeText(msg.messageType) }}
+              {{ msg?.user?.userNick || '' }}：{{ getMessageTypeText(msg.messageType) }}
             </div>
           </div>
         </div>
