@@ -76,6 +76,8 @@ const sendMsg = async (item) => {
 
   // 等待一段时间确保好友关系建立完成
   setTimeout(async () => {
+    const clientMessageId = messageIdGenerator();
+    const welcomeMessage = "我已成为你的好友，可以进行聊天了！";
     const messageData = {
         messageType: 0, // 文本消息
         chartType: 0, // 好友消息
@@ -89,8 +91,6 @@ const sendMsg = async (item) => {
       };
     try {
       console.log("准备发送欢迎消息给用户:", thirdID);
-      const welcomeMessage = "我已成为你的好友，可以进行聊天了！";
-      const clientMessageId = messageIdGenerator();
       // 发送消息
       const result = await sendMessage(messageData);
       console.log("欢迎消息发送成功，结果:", result);
