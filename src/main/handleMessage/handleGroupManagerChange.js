@@ -7,6 +7,8 @@ import GroupUserManager from "../SQLite/groupUserManager.ts";
 import ChatManager from "../SQLite/chatManager.ts";
 import { MESSAGETYPE } from "../constant.js"
 import { pushDataChat } from "../ipcMain/ipcMainChat.js";
+import { setSession } from "../handleMessage/session";
+
 const reqCache = new Set();
 
 export default async function handleGroupManagerChange(message,force) {
@@ -26,11 +28,14 @@ export default async function handleGroupManagerChange(message,force) {
         msgState: 2, 
         msgTime: message.msgTime,
         msgContent: JSON.stringify(message.messageBody?.groupMasterMessage) || '',
-        isUnread: 0,
+        isUnread: 1,
     }
     ChatManager.insertChatData(msgData)
     pushDataChat({ thirdID: msgData.sessionID, thirdType: msgData.chatType, msgData:msgData,isSelf:message.sendUserId == userInfo.id })
-
+    setSession(Object.assign(msgData,{
+        groupId: msgData.sessionID,
+        clientMessageId: msgData.clientMsgID,
+    }))
     GroupUserManager.getGroupAllUsersByGroupId(message.groupId).then(async (groupUserList) => {
         if(reqCache.has(message.groupId)){
             return;

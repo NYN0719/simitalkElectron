@@ -93,6 +93,8 @@ export default {
         newMsg: "[新消息]",
         kickout: "[踢出成员]",
         outLink: "[外部转发]",
+        addDupty:"[新增管理员]",
+        removeDupty:"[移除管理员]",
       },
     },
     renderer: {

@@ -93,6 +93,8 @@ export default {
         newMsg: "[New message]",
         kickout: "[Kickout member]",
         outLink: "[Out forward]",
+        addDupty: "[Add administrator]",
+        removeDupty: "[Remove administrator]",
       },
     },
     renderer: {

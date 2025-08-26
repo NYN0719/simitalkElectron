@@ -142,8 +142,8 @@ const handleMuteChange = async (user) => {
     groupId: props.groupId,
     userIdList: userIdList?.length > 0 ? userIdList : ''
   })
+  insertMsg(userIdList,isMute)
   await syncReplaceGroupUsers(props.groupId);
-  await insertMsg(userIdList,isMute)
   originMuteUserIds.value = userIdList
 }
 const muteAllChange = async (item, isMute) => {
