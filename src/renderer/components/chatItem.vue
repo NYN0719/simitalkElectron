@@ -297,7 +297,7 @@ const updateChatItemSelected = (item) => {
 function getAddGroupMsg(){
   const data = JSON.parse(props.chatItem.msgContent);
   
-  console.log('getAddGroupMsg 原始数据:', data); //群聊确认通过的相关代码
+  // console.log('getAddGroupMsg 原始数据:', data); //群聊确认通过的相关代码
   
   // 由于 pushDataChat 会将 msgContent 解析后展开到顶层，
   // 所以 joinGroupMessage 可能在顶层，也可能在嵌套结构中
@@ -308,13 +308,13 @@ function getAddGroupMsg(){
     // 直接结构（pushDataChat 展开后）
     inviteUser = joinGroupMessage.inviteUser;
     beInviteUser = joinGroupMessage.beInviteUser;
-    console.log('getAddGroupMsg: 找到顶层 joinGroupMessage', joinGroupMessage);
+    // console.log('getAddGroupMsg: 找到顶层 joinGroupMessage', joinGroupMessage);
   } else if (data.messageBody && data.messageBody.joinGroupMessage) {
     // 嵌套在 messageBody 中的结构
     joinGroupMessage = data.messageBody.joinGroupMessage;
     inviteUser = joinGroupMessage.inviteUser;
     beInviteUser = joinGroupMessage.beInviteUser;
-    console.log('getAddGroupMsg: 找到嵌套 joinGroupMessage', joinGroupMessage);
+    // console.log('getAddGroupMsg: 找到嵌套 joinGroupMessage', joinGroupMessage);
   } else {
     console.warn('getAddGroupMsg: 未找到 joinGroupMessage', data);
   }
@@ -325,7 +325,7 @@ function getAddGroupMsg(){
     return '用户加入群聊';
   }
 
-  console.log('getAddGroupMsg: 最终数据', { inviteUser, beInviteUser });
+  // console.log('getAddGroupMsg: 最终数据', { inviteUser, beInviteUser });
 
   if(chatStore.userInfo.id === inviteUser?.userId){
     return `${getI18nPath('youInvite')}"${beInviteUser.map(item=>item.userGroupNick).join('、')}"${getI18nPath('joinGroup')}`
