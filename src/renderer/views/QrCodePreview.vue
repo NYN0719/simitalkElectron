@@ -30,19 +30,19 @@
             :alt="getI18nPath('title')" 
             class="qr-code-image"
             @error="onQrCodeError"
-            :class="{'whiteMask':groupInfo.groupUserReport==0}"
+            :class="{'whiteMask':groupInfo.groupUserReport==1}"
           />
           <div v-else class="qr-code-loading">
             <el-icon class="loading-icon"><Loading /></el-icon>
           </div>
-          <p v-if="groupInfo.groupUserReport==0" class="checkTips">{{ getI18nPath('checkTips') }}</p>
+          <p v-if="groupInfo.groupUserReport==1" class="checkTips">{{ getI18nPath('checkTips') }}</p>
         </div>
       </div>
     </div>
     <!-- 底部文字 -->
     <div class="bottom-text">{{ getI18nPath('joinGroup') }}</div>
     <!-- 保存按钮 -->
-    <div class="save-button-container" v-if="groupInfo.groupUserReport==1">
+    <div class="save-button-container" v-if="groupInfo.groupUserReport==0">
       <el-button type="text" @click="saveQrCode" class="save-button">
         {{ getI18nPath('saveImage') }}
       </el-button>

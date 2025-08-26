@@ -593,7 +593,7 @@ export default {
           groupNameLengthLimit: "群聊名稱不能超過36個字符",
           notReg: "未註冊",
           deletePeople: "刪除",
-          groupManagement: '群組管理',
+          groupManagement: '群管理',
           inviteConfirmation: '邀請確認',
           groupSettings: '群組管理設置',
           muteManagement: '禁言管理',
