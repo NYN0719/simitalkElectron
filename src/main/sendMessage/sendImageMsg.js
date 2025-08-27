@@ -62,7 +62,9 @@ async function sendImageMsg(data) {
   updateDataChat({
     thirdID: data.targetID,
     clientMsgID: data.messageBody.clientMessageId,
-    msgContent: msgContentString, ...msgContent
+    msgContent: msgContentString, 
+    msgState: 2, // 更新消息状态为发送成功
+    ...msgContent
   })
 }
 
