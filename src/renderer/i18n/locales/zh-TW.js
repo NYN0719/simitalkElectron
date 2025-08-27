@@ -153,6 +153,7 @@ export default {
             voiceStatus8: '通話時長: {time}',
             voiceStatus9: '通話時長: {time}',
             voiceStatus10: '已在其它設備接聽',
+            other: '對方',
           },
           chatItemCard: {
             //名片消息

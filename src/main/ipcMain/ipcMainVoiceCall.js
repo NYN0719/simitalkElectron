@@ -8,6 +8,7 @@ import FriendManager from '../SQLite/friendManager.ts';
 import { updateDataChat, pushDataChat } from "./ipcMainChat";
 import moment from 'moment';
 import path from 'path';
+import {setSession} from '../handleMessage/session';
 
 /**
  * callState
@@ -70,7 +71,7 @@ ipcMain.on('voice-call-stop', async (event, data) => {
     if (data.time && data.time > 0) {
         voiceCall.updateLocalData({callState: 8,callTime:data.time});
         voiceCall.sendMessage({
-            state: 9,
+            state: 8,
             time: data.time,
             isNew: false
         });
@@ -125,7 +126,7 @@ export async function handleOfflineMessage(message){
 }
 
 export async function handleVoiceCallMessage(message) {
-    console.log('Handling voice call message:', JSON.stringify(message));
+    console.log('Handling voice call message:', message);
     let callData = {};
     const { userInfo } = getState();
 
@@ -134,20 +135,21 @@ export async function handleVoiceCallMessage(message) {
     } catch (e) {
         console.error('Error parsing call data:', e);
     }
-    if(message.sendUserId === userInfo.id && callData.state != 10) return;
+    
 
-    const oldData = ChatManager.getChatDataByClientMsgID(message.messageBody.messageId,message.clientTableId);
-    if(oldData && oldData.msgContent){
-        const d = JSON.parse(oldData.msgContent);
-        if(d.callState && d.callState > callData.callState){
-            // 旧数据的通话状态大于新数据的通话状态，忽略新数据
-            console.log('old voice status skip', callData.callState, d.callState);
-            return;
-        }
-    }
+    // const oldData = ChatManager.getChatDataByClientMsgID(message.messageBody.messageId,message.clientTableId);
+    // if(oldData && oldData.msgContent){
+    //     const d = JSON.parse(oldData.msgContent);
+    //     if(d.callState && d.callState > callData.callState){
+    //         // 旧数据的通话状态大于新数据的通话状态，忽略新数据
+    //         console.log('old voice status skip', callData.callState, d.callState);
+    //         return;
+    //     }
+    // }
 
     switch (callData.callState) {
         case 1:
+            if(message.sendUserId === userInfo.id) return;
             if(voiceCall){
                 voiceCall.sendMessage({
                     state: 4,
@@ -188,6 +190,15 @@ export async function handleVoiceCallMessage(message) {
                 voiceCall.clearTimeoutTimer();
                 voiceCall.updateLocalData(callData);
                 voiceCall.window.close();
+            }else{
+                // 兼容同步移动端消息
+                voiceCall = new VoiceCall();
+                voiceCall.isSelf = message.sendUserId === userInfo.id;
+                voiceCall.currentUser = userInfo;
+                voiceCall.channel = message.messageBody.channelName;
+                voiceCall.thirdID = message.sendUserId;
+                voiceCall.messageId = message.messageBody.messageId;
+                await voiceCall.updateLocalData(callData);
             }
             voiceCall = null;
             await setSession(message);

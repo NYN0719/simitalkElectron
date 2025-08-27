@@ -31,15 +31,33 @@ function startVoiceCall(){
 
 function getRenderText(data){
   if(!data) return "";
+  const chatItem = props.chatItem;
   let obj = {};
   try{
     obj = JSON.parse(data);
   }catch(e){
     console.error('Error parsing JSON:', e);
   }
-  return getI18nPath(`voiceStatus${obj.callState}`, {
-    time: formatTime(obj.callTime)
-  });
+  let msg = "";
+  switch(obj.callState){
+    case 3:
+    case 6:
+      msg = getI18nPath(`voiceStatus${obj.callState}`);
+      if(chatItem.msgBelong == 0){
+        return getI18nPath(`other`)+msg;
+      }
+      return msg;
+    case 5:
+      msg = getI18nPath(`voiceStatus${obj.callState}`);
+      if(chatItem.msgBelong == 1){
+        return getI18nPath(`other`)+msg;
+      }
+      return msg;
+    default:
+      return getI18nPath(`voiceStatus${obj.callState}`, {
+        time: formatTime(obj.callTime)
+      });      
+  }
 }
 
 function formatTime(time) {

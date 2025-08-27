@@ -333,6 +333,8 @@ async function getSessionContent(item, session) {
       return getI18nMainPath('utils.forward')
     case MESSAGETYPE.OUTLINK:
       return getI18nMainPath('utils.outLink')
+    case MESSAGETYPE.CALL:
+      return getI18nMainPath('utils.voiceCall')
     default:
       return getI18nMainPath('utils.newMsg')
   }

@@ -154,6 +154,7 @@ export default {
             voiceStatus8: 'Call duration: {time}',
             voiceStatus9: 'Call duration: {time}',
             voiceStatus10: 'Answered on another device',
+            other: 'The other',
           },
           chatItemCard: {
             //Business card message
