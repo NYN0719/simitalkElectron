@@ -13,6 +13,9 @@ import {handleAddGroup,handleExitGroup} from "../handleMessage/index.js";
 import groupUserManager from '../SQLite/groupUserManager.ts';
 import sessionManager from '../SQLite/sessionManager.ts';
 import {notifyRendererSession}  from "../handleMessage/session.js";
+import { MESSAGETYPE } from "../constant.js";
+import ChatManager from "../SQLite/chatManager";
+import { pushDataChat } from "./ipcMainChat";
 
 
 /**
@@ -52,6 +55,28 @@ export async function setOrUpdateGroupUserAll({ groupInfo, thirdID }){
  * 邀请人进群
  */
 ipcMain.on("inviteUserIntoGroup",(e,data)=>{
+  // 对于仅用于本地提示的 INTOGROUP，不再走 socket/handleAddGroup，避免重复
+  if (Number(data?.messageType) === MESSAGETYPE.INTOGROUP) {
+    try {
+      const time = Number(data?.msgTime) || Date.now();
+      const clientMsgID = data?.messageBody?.clientMessageId || `${time}_${Math.random().toString(36).slice(2,8)}`;
+      const msgData = {
+        sessionID: Number(data.groupId),
+        chatType: Number(data.chartType) || 1,
+        clientMsgID,
+        serverMsgID: clientMsgID,
+        senderID: Number(data.sendUserId) || 0,
+        msgBelong: 2,
+        msgType: MESSAGETYPE.INTOGROUP,
+        msgState: 2,
+        msgTime: time,
+        msgContent: JSON.stringify(data?.messageBody || { msgTime: time }),
+      };
+      ChatManager.insertChatData(msgData);
+      pushDataChat({ thirdID: Number(data.groupId), thirdType: 1, msgData });
+    } catch (_) {}
+    return;
+  }
   sendMsg(data);
   handleAddGroup(data);
 })
