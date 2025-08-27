@@ -19,7 +19,7 @@ const inviteMessage = ref(""); // 邀请留言
 const inviteConfirmEnabled = ref(false); // 群聊邀请确认是否开启
 const isCurrentUserGroupMaster = ref(false); // 当前用户是否为群主
 const isCurrentUserDeputyGroupMaster = ref(false); // 当前用户是否为副群主
-import { getFriendListAndGroupList } from "@/common/utils/init";
+import { getGroupList } from "@/common/utils/init";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import {setOrUpdateGroupUserAll} from "@/common/utils/ipcRender/ipcRenderGroupUser";
 
@@ -427,7 +427,6 @@ const submit = async () => {
     }
   }
   if(!isCreateGroup){
-    await getFriendListAndGroupList();
     const nowGroup = await window.api.getGroupByGroupId(props.nowSession.thirdID)
     chatStore.setNowGroup(nowGroup);
     emit("getList");

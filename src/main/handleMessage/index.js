@@ -21,7 +21,7 @@ import ChatManager from "../SQLite/chatManager.ts";
 import { pushDataChat } from "../ipcMain/ipcMainChat.js";
 import { sendMsg, getHistoryMessageList } from "../socket";
 import { handleOutLinkMessage } from "./outLink.js";
-import { refreshFriendListAndGroupList } from "../utils/friendGroupManager";
+import { refreshGroupList } from "../utils/friendGroupManager";
 import { handleVoiceCallMessage, handleOfflineMessage } from '../ipcMain/ipcMainVoiceCall.js'
 import { useAsyncData } from "../http/index";
 import { getState } from "../ele-store";
@@ -255,7 +255,7 @@ export async function handleAddGroup(msg,isHistory){
   if(!isHistory){
     await handleGroupManagerChange(msg,true);
   }
-  refreshFriendListAndGroupList();
+  refreshGroupList();
   await setSession(data);
 }
 

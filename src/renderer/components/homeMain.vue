@@ -17,7 +17,7 @@ import editor from "@/components/editor.vue";
 import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
 import { ElMessageBox, ElMessage } from "element-plus";
-import { getFriendListAndGroupList } from "@/common/utils/init";
+import { getGroupList } from "@/common/utils/init";
 import ChatWarning from "./chatWarning.vue";
 import { updateSessionStatus } from "@/api/session";
 import MultiSelectBar from "@/components/MultiSelectBar.vue";
@@ -503,7 +503,7 @@ const exitChat = async () => {
       type: "success",
       message: getI18nPath("success"),
     });
-    getFriendListAndGroupList();
+    getGroupList();
     sessionGG(nowSession.value);
   });
 };

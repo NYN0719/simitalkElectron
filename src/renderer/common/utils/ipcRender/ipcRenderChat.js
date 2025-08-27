@@ -7,7 +7,7 @@
  * @FilePath: /SimiTalk-electron/src/renderer/common/utils/ipcRender/ipcRenderChat.js
  */
 import { getState } from "@/store/index";
-import { getFriendListAndGroupList } from "../init";
+import { getFriendListAndGroupList,getGroupList } from "../init";
 //聊天室相关 ipc
 
 const { ipcRenderer } = window.electron;
@@ -157,7 +157,7 @@ ipcRenderer.on('pushDataChat', async (event, data) => {
         },100)
         // 退群 添加群 主动退群，更新群信息
         if(chatStore.nowSession.thirdID == data.thirdID){
-            await getFriendListAndGroupList();
+            await getGroupList();
             const nowGroup = await window.api.getGroupByGroupId(data.thirdID)
             chatStore.setNowGroup(nowGroup);
         }

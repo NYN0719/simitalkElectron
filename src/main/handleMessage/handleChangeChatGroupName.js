@@ -14,8 +14,8 @@ export default async function handleChangeChatGroupName(msgItem, isHistory) {
         pushDataChat({ thirdID: msgData.sessionID, thirdType: msgItem.chartType, msgData})
     }
     callback()
-    // 刷新好友列表和群列表
-    notifyRenderer('refreshFriendListAndGroupList', {})
+    // 刷新群列表
+    notifyRenderer('getGroupList', {})
     function callback() {
         const reData = {
             objectType: 3,
