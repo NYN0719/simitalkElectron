@@ -409,7 +409,7 @@ const isHasTranslateContent = computed(()=>{
     v-if="chatItem"
     :id="chatItem.clientMsgID"
     :class="{
-      'flash-highlight': chatItem.clientMsgID === chatStore.locateClientMsgId,
+      'flash-highlight': chatItem.clientMsgID === chatStore.locateClientMsgId && chatItem.msgType !== MESSAGE_TYPE.INTOGROUP,
     }"
   >
     <p
@@ -453,6 +453,9 @@ const isHasTranslateContent = computed(()=>{
     </div>
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.BANADMIN" class="chat-item-revoke">
       <p>{{ getGroupDuptyMsg() }}</p>
+    </div>
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.INTOGROUP" class="chat-item-revoke">
+      <p>邀请已发送群主及管理员，请等待确认</p>
     </div>
     <div
       v-else-if="
