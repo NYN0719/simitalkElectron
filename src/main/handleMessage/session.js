@@ -1,5 +1,5 @@
 import { notifyRenderer, updateFriendList } from '../ipcMain/ipcMainEvents'
-import { store } from '../ele-store'
+import { getState,store } from '../ele-store'
 import { getSessionContent } from "../utils"
 const userId = store.get(`state.userInfo.id`)
 import { MESSAGETYPE } from "../constant";
@@ -28,10 +28,13 @@ async function setSession(item, length,forceAdd) {
   // 初始化会话图片和名称变量
   let sessionPic = 'defultImg.png';
   let sessionName = '';
-  
+  const { userInfo } = getState();
+  //  自己发的
+  if(userInfo.id == newItem?.senderID){
+    newItem.isSelf = true
+  }
   // 如果存在会话对象，更新会话信息
   if (sessionObj) {
-    
     if (!(newItem.isSelf || userId === (newItem.sendUserId || newItem.userBody?.userId || newItem.userId)) ) {
       
       if(addLength === 1 && newItem.messageType !== MESSAGETYPE.REVOKE && newItem.messageType !== MESSAGETYPE.REVOKE_MANAGER ){

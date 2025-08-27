@@ -52,6 +52,7 @@ export async function handleGroupManagerDupty(message,force) {
     if(!group){
         return;
     }
+
     const msgData = {
         sessionID: message.groupId,
         msgType: MESSAGETYPE.BANADMIN,
@@ -63,7 +64,7 @@ export async function handleGroupManagerDupty(message,force) {
         msgState: 2, 
         msgTime: message.msgTime,
         msgContent: JSON.stringify(message.messageBody?.groupMasterMessage) || '',
-        isUnread: 1,
+        isUnread: 1
     }
     await ChatManager.insertChatData(msgData)
     await pushDataChat({ thirdID: msgData.sessionID, thirdType: msgData.chatType, msgData:msgData,isSelf:message.sendUserId == userInfo.id })
