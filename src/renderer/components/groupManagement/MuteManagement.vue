@@ -94,7 +94,7 @@ const getAllUserList = async () => {
     } else {
       normalMembers.value.list.push(item);
     }
-    if(item.userWordsState === 1){
+    if (item.userWordsState === 1) {
       muteUserIds.push(item.userId)
     }
   })
@@ -133,16 +133,17 @@ const beforeChange = (newVal, oldVal) => {
 const handleMuteChange = async (user) => {
   let userIdList = JSON.parse(JSON.stringify(originMuteUserIds.value));
   let isMute = user.userWordsState === 1;
-  if(isMute){
+  if (isMute) {
     userIdList.push(user.userId)
-  }else{
+  } else {
     userIdList = userIdList.filter(item => item !== user.userId)
   }
   await useAsyncData('updateUserWordsState', {
     groupId: props.groupId,
     userIdList: userIdList?.length > 0 ? userIdList : ''
   })
-  insertMsg(userIdList,isMute)
+  insertMsg(userIdList, isMute)
+  refreshAllMembersData(user)
   await syncReplaceGroupUsers(props.groupId);
   originMuteUserIds.value = userIdList
 }
@@ -165,10 +166,21 @@ const muteAllChange = async (item, isMute) => {
       userIdList: userIdList.length > 0 ? userIdList : ''
     })
     await syncReplaceGroupUsers(props.groupId);
+    let groupsMembersList = []
     groupsMembers.value.forEach(item => {
       if (item.tag === tag) {
+        groupsMembersList = item.list
         item.list.forEach(user => {
           user.userWordsState = isMute ? 0 : 1;
+        })
+      }
+    })
+    allMembers.value.forEach(item => {
+      if (item.tag === tag) {
+        item.list.forEach(user => {
+          if (groupsMembersList.includes(user)) {
+            user.userWordsState = isMute ? 0 : 1;
+          }
         })
       }
     })
@@ -202,7 +214,7 @@ const debounceSearch = debounce(handleSearch, 100);
 const filterNoData = () => {
   groupsMembers.value = groupsMembers.value.filter(item => item.list.length > 0);
 }
-const insertMsg = async (userIdList,isMute) => {
+const insertMsg = async (userIdList, isMute) => {
   const allOriginMuteUserIds = originMuteUserIds.value
   let status = 0
   let changeUsers = []
@@ -219,13 +231,26 @@ const insertMsg = async (userIdList,isMute) => {
   }
   // status = -1 取消禁言 1 禁言
   await insertChatSync({
-    messageType:MESSAGE_TYPE.USERMUTE,
+    messageType: MESSAGE_TYPE.USERMUTE,
     sessionID: props.groupId,
     msgContent: JSON.stringify({
       status: status,
       changeUsers: changeUsers
     })
   })
+}
+const refreshAllMembersData = (data) => {
+  if (!searchText.value) {
+    allMembers.value = JSON.parse(JSON.stringify(groupsMembers.value));
+  } else {
+    allMembers.value.forEach(item => {
+      item.list.forEach(user => {
+        if (user.userId === data.userId) {
+          user.userWordsState = data.userWordsState
+        }
+      })
+    })
+  }
 }
 onMounted(() => {
   getAllUserList();
