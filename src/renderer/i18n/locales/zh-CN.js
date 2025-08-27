@@ -96,7 +96,7 @@ export default {
         addDupty:"[新增管理员]",
         removeDupty:"[移除管理员]",
         muteMyself:"[您已被禁言]",
-        unmuteMyself:"[您已取消禁言]",
+        unmuteMyself:"[您已被取消禁言]",
         muteOther:"[您禁言了成员]",
         unmuteOther:"[您取消禁言了成员]",
       },

@@ -318,7 +318,7 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
           const result = await useAsyncData("userUserInfo", {
             userId: msgData.senderID,
           });
-          if (result.resultCode == 200) {
+          if (result?.resultCode == 200) {
             const info = result.content.data;
             //首先插入到数据库
             msgData.avatar = info.userHeadUrl;
