@@ -975,6 +975,10 @@ const getGroupInfoWithUserList = async () => {
     });
     if (res && res.resultCode == 200) {
       groupInfoWithUserList.value = res.content.groupInfo;
+      ipcRenderer.send('update-group-info', {
+        id: nowSession.value.thirdID,
+        groupData: res.content.groupInfo,
+      });
       replaceGroupUsers({
         groupInfo: res.content.groupInfo,
         thirdID: nowSession.value.thirdID,
