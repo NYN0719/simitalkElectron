@@ -65,8 +65,8 @@ export async function handleGroupManagerDupty(message,force) {
         msgContent: JSON.stringify(message.messageBody?.groupMasterMessage) || '',
         isUnread: 1,
     }
-    ChatManager.insertChatData(msgData)
-    pushDataChat({ thirdID: msgData.sessionID, thirdType: msgData.chatType, msgData:msgData,isSelf:message.sendUserId == userInfo.id })
+    await ChatManager.insertChatData(msgData)
+    await pushDataChat({ thirdID: msgData.sessionID, thirdType: msgData.chatType, msgData:msgData,isSelf:message.sendUserId == userInfo.id })
     setSession(Object.assign(msgData,{
         groupId: msgData.sessionID,
         clientMessageId: msgData.clientMsgID,
