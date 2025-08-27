@@ -123,7 +123,7 @@ watch(() => props.visible, async (val) => {
           <el-input v-model="searkey" :placeholder="getI18nPath('search')">
           </el-input>
           <div class="frientListArr" >
-            <RecycleScroller class="scroller" :items="filteredList" :item-size="50" key-field="userId" :buffer="200"
+            <RecycleScroller class="scroller" :items="filteredList" :item-size="60" key-field="userId" :buffer="200"
               :prerender="10" v-slot="{ item: data, index }">
               <div class="contentList" :key="index">
                 <div :key="data.userId" class="contentListItem">
@@ -224,6 +224,7 @@ watch(() => props.visible, async (val) => {
   max-width: 100%;
   /* 确保不超出父容器 */
   overflow: hidden;
+  margin-top: 20px;
 
   /* 隐藏超出部分 */
   span {

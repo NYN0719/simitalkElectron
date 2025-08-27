@@ -67,10 +67,7 @@ export async function handleGroupManagerDupty(message,force) {
     }
     await ChatManager.insertChatData(msgData)
     await pushDataChat({ thirdID: msgData.sessionID, thirdType: msgData.chatType, msgData:msgData,isSelf:message.sendUserId == userInfo.id })
-    setSession(Object.assign(msgData,{
-        groupId: msgData.sessionID,
-        clientMessageId: msgData.clientMsgID,
-    }))
+  
     GroupUserManager.getGroupAllUsersByGroupId(message.groupId).then(async (groupUserList) => {
         if(reqCache.has(message.groupId)){
             return;
