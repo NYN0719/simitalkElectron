@@ -33,7 +33,17 @@ async function sendImageMsg(data) {
         ...data.messageBody
       },
     };
-    sendMsg(socketMsg)
+    // 发送消息
+    await sendMsg(socketMsg)
+    
+    // 私聊消息发送后更新状态
+    updateDataChat({
+      thirdID: data.targetID,
+      clientMsgID: data.messageBody.clientMessageId,
+      msgContent: msgContentString, 
+      msgState: 2, // 更新消息状态为发送成功
+      ...msgContent
+    })
   } else if (data.chartType === 1) {
     //修改图片消息数据
     await ChatManager.updateChatData(data.messageBody.clientMessageId,data.targetID, { msgContent: msgContentString })
@@ -57,15 +67,18 @@ async function sendImageMsg(data) {
       },
     }
 
-    sendMsg(socketMsg)
+    // 发送消息
+    await sendMsg(socketMsg)
+    
+    // 群聊消息发送后更新状态
+    updateDataChat({
+      thirdID: data.targetID,
+      clientMsgID: data.messageBody.clientMessageId,
+      msgContent: msgContentString, 
+      msgState: 2, // 更新消息状态为发送成功
+      ...msgContent
+    })
   }
-  updateDataChat({
-    thirdID: data.targetID,
-    clientMsgID: data.messageBody.clientMessageId,
-    msgContent: msgContentString, 
-    msgState: 2, // 更新消息状态为发送成功
-    ...msgContent
-  })
 }
 
 async function insertImageChat(data) {
