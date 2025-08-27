@@ -22,6 +22,8 @@ import ChatWarning from "./chatWarning.vue";
 import { updateSessionStatus } from "@/api/session";
 import MultiSelectBar from "@/components/MultiSelectBar.vue";
 import SaveFileDialog from "@/components/SaveFileDialog.vue";
+import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
+
 const { ipcRenderer } = window.electron;
 import {
   setOrUpdateGroupUserAll,
@@ -456,6 +458,7 @@ const showGroupManagement = async () => {
   };
   
   ipcRenderer.send("open-group-management", data);
+  await syncReplaceGroupUsers(nowSession.value.thirdID)
 };
 
 // 举报
