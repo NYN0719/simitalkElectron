@@ -166,10 +166,10 @@ const muteAllChange = async (item, isMute) => {
       userIdList: userIdList.length > 0 ? userIdList : ''
     })
     await syncReplaceGroupUsers(props.groupId);
-    let groupsMembersList = []
+    let groupsMembersUids = []
     groupsMembers.value.forEach(item => {
       if (item.tag === tag) {
-        groupsMembersList = item.list
+        groupsMembersUids = item.list.map(item => item.userId)
         item.list.forEach(user => {
           user.userWordsState = isMute ? 0 : 1;
         })
@@ -178,7 +178,7 @@ const muteAllChange = async (item, isMute) => {
     allMembers.value.forEach(item => {
       if (item.tag === tag) {
         item.list.forEach(user => {
-          if (groupsMembersList.includes(user)) {
+          if (groupsMembersUids.includes(user.userId)) {
             user.userWordsState = isMute ? 0 : 1;
           }
         })
