@@ -43,10 +43,10 @@ ipcMain.on('voice-call-start', async (event, data) => {
         state:1,
         time:0,
     });
-    voiceCall.addLocalData({"callState":1,"callTime":0,"channelName":channel});
+    // voiceCall.addLocalData({"callState":1,"callTime":0,"channelName":channel});
     voiceCall.openVoiceWindow();
     
-    // 启动30秒超时计时器
+    // 启动60秒超时计时器
     voiceCall.startTimeoutTimer();
 });
 
@@ -124,7 +124,7 @@ export async function handleOfflineMessage(message){
     }, 1000*2);
 }
 
-export function handleVoiceCallMessage(message) {
+export async function handleVoiceCallMessage(message) {
     console.log('Handling voice call message:', JSON.stringify(message));
     let callData = {};
     const { userInfo } = getState();
@@ -134,6 +134,7 @@ export function handleVoiceCallMessage(message) {
     } catch (e) {
         console.error('Error parsing call data:', e);
     }
+    if(message.sendUserId === userInfo.id && callData.state != 10) return;
 
     const oldData = ChatManager.getChatDataByClientMsgID(message.messageBody.messageId,message.clientTableId);
     if(oldData && oldData.msgContent){
@@ -153,6 +154,7 @@ export function handleVoiceCallMessage(message) {
                     time: 0,
                     isNew: false
                 });
+                
                 return;
             }
             
@@ -188,6 +190,7 @@ export function handleVoiceCallMessage(message) {
                 voiceCall.window.close();
             }
             voiceCall = null;
+            await setSession(message);
             break;
     }
 }
@@ -238,7 +241,7 @@ class VoiceCall {
         })
     }
 
-    // 启动30秒超时计时器
+    // 启动60秒超时计时器
     startTimeoutTimer() {
         this.clearTimeoutTimer(); // 清除之前的计时器
         
@@ -265,7 +268,7 @@ class VoiceCall {
             
             // 清理资源
             voiceCall = null;
-        }, 30000); // 30秒超时
+        }, 60000); // 60秒超时
     }
 
     // 清除超时计时器
@@ -316,14 +319,24 @@ class VoiceCall {
     }
 
     async updateLocalData(content={}) {
-        await ChatManager.insertChatData(this.messageId, this.thirdID, {
-            msgContent: JSON.stringify(content)
-        })
-        const newData = await ChatManager.getChatDataByClientMsgID(this.messageId);
-        updateDataChat({
-            thirdID: this.thirdID,
-            ...newData
-        })
+        const msgData = {
+            clientMsgID: this.messageId,
+            serverMsgID: "",
+            senderID: this.isSelf ? this.currentUser.id : this.thirdID,
+            msgBelong: this.isSelf ? 0 : 1, //谁发送的   0 自己  1 朋友  2 提醒消息
+            msgType: 131,
+            msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
+            msgTime: Date.now(),
+            //文本消息内容
+            msgContent: JSON.stringify(content),
+        };
+        await ChatManager.insertChatData({ ...msgData, sessionID: this.thirdID, chatType: 0 })
+        pushDataChat({ msgData, thirdID: this.thirdID, isSelf: this.isSelf })
+        // const newData = await ChatManager.getChatDataByClientMsgID(this.messageId);
+        // updateDataChat({
+        //     thirdID: this.thirdID,
+        //     ...msgData
+        // })
     }
 }
 
