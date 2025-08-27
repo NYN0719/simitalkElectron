@@ -364,6 +364,8 @@ export default {
           cancelAdmin: '{user}被移除管理员',
           muteMyself: '您已被禁言',
           cancelMuteMyself: '您已被取消禁言',
+          inviteTips:'群聊邀請已發送給群主及管理員，請等待群主及群管理員的確認',
+
         },
         contextMenu: {
           //消息交互&添加群組好友

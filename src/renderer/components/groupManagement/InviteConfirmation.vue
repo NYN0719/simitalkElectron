@@ -71,6 +71,7 @@ import { getUserInfo } from '@/store';
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import { MESSAGE_TYPE } from "@/constants/index";
 import { messageIdGenerator } from "@/common/utils/encrypt";
+import { ElMessage } from 'element-plus';
 const { ipcRenderer } = window.electron;
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
@@ -238,6 +239,19 @@ const handleAccept = async (item) => {
     if (item._accepting || item.joinGroupStatus !== 5 || item.isExpire) {
       return;
     }
+    // 点击时先校验：该用户是否已经在群内
+    try {
+      const currentUser = await getUserInfo();
+      const groupData = await useAsyncData('getGroupInfo', { userId: currentUser.id, groupId: props.groupId });
+      const members = groupData?.content?.groupInfo?.userList || [];
+      const alreadyIn = members.some(u => String(u.userId) === String(item.userId));
+      if (alreadyIn) {
+        ElMessage({ message: '用户已进群', type: 'warning' });
+        // 本地更新为已确认，切换按钮展示
+        item.joinGroupStatus = 1;
+        return;
+      }
+    } catch(_) {}
     item._accepting = true;
     item.joinGroupStatus = 1;
     

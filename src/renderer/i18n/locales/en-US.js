@@ -369,6 +369,8 @@ export default {
           cancelAdmin: '{user} was removed from admin',
           muteMyself: 'You were muted',
           cancelMuteMyself: 'You were unmuted',
+          inviteTips:'The group invite has been sent to the group owner and admins. Please wait for their confirmation.',
+
         },
         contextMenu: {
           //Message interaction & add group friends
