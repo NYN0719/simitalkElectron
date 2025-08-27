@@ -390,6 +390,10 @@ async function identifyMessageType(item, isHistory) {
       await handleChangeChatGroupName(item, isHistory);
       break;
     case MESSAGETYPE.INTOGROUP:
+      // 入群消息
+      await handleGroupManagerChange(item, isHistory);
+      callback(item, isHistory);
+      break;
     case MESSAGETYPE.BANADMIN:
       await handleGroupManagerDupty(item)
       callback(item);

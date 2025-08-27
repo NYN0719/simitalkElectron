@@ -116,7 +116,6 @@ ipcMain.on('changeSessionTable', async (event, args) => {
 })
 ipcMain.on('changeSessionTable2', async (event, args) => {
   try {
-    await SessionManager.addSessionColumn({name: "disturbSetting", type: "VARCHAR"})
     await SessionManager.updateSessionByThirdID(args.thirdID,args)
     notifyRendererSession()
   } catch (error) {

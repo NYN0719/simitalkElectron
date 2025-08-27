@@ -503,8 +503,8 @@ onMounted(() => {
   gap: 5px;
 }
 .avatar{
-  width: 60px;
-  height: 60px;
+  width: 40px;
+  height: 40px;
   border-radius: 8px;
 }
 .name-reason{
@@ -512,7 +512,7 @@ onMounted(() => {
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  height: 50px;
+  height: 40px;
   flex: 1;
   min-width: 0;
 }
