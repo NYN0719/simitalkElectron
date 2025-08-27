@@ -11,7 +11,7 @@
           </div>
         </div>
         <div class="content-top-right">
-          <el-switch v-model="value" @change="handleSwitchChange" />
+          <el-switch v-model="value" :loading="savingInviteConfirm" :disabled="savingInviteConfirm" @change="handleSwitchChangeDebounced" />
         </div>
        </div>
     </div>
@@ -86,6 +86,7 @@ const props = defineProps({
 
 
 const value = ref(false);
+const savingInviteConfirm = ref(false);
 // 本地缓存键（按群维度）
 const getLocalKey = () => `inviteConfirm.${props.groupId || ''}`;
 // 同步读取本地缓存，避免初次渲染闪烁
@@ -100,6 +101,42 @@ const initLocalInviteConfirm = () => {
 
 // 存储群邀请列表数据
 const groupRequestList = ref([]);
+
+// 轻量节流（首击触发、期间忽略）
+const debounce = (fn, wait = 800, { leading = true, trailing = false } = {}) => {
+  let timer = null;
+  let invoked = false;
+  return function(...args) {
+    if (!timer) {
+      if (leading && !invoked) {
+        invoked = true;
+        fn.apply(this, args);
+      }
+      timer = setTimeout(() => {
+        timer = null;
+        invoked = false;
+        if (trailing) {
+          fn.apply(this, args);
+        }
+      }, wait);
+    }
+  };
+};
+
+// 针对 el-switch 的防抖+锁包装
+const handleSwitchChangeDebounced = debounce(async (newValue) => {
+  if (savingInviteConfirm.value) {
+    // 回退视觉状态
+    value.value = !newValue;
+    return;
+  }
+  savingInviteConfirm.value = true;
+  try {
+    await handleSwitchChange(newValue);
+  } finally {
+    savingInviteConfirm.value = false;
+  }
+}, 800, { leading: true, trailing: false });
 
 // 获取群邀请列表
 const getGroupRequestList = async () => {
