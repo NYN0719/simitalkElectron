@@ -724,19 +724,8 @@ const sendContent = async (nowSession) => {
   // 移除零宽度空格和其他不可见字符
   const cleanTextContent = savedTextContent.replace(/[\u200B\u200C\u200D\uFEFF]/g, '').trim();
   
-  console.log("sendContent 检查内容:", {
-    savedTextContent,
-    cleanTextContent,
-    textContentLength: savedTextContent.length,
-    cleanTextContentLength: cleanTextContent.length,
-    hasImages,
-    innerHTML: editor.value.innerHTML,
-    innerText: editor.value.innerText
-  });
-  
   if (!cleanTextContent && !hasImages) {
     // 如果既没有文本内容也没有图片，不发送消息
-    console.log("sendContent: 没有内容，不发送消息");
     return false;
   }
 
@@ -984,25 +973,14 @@ const handleKeyDown = (event) => {
       const images = editor.value.getElementsByTagName("img");
       const hasImages = images.length > 0;
       
-      console.log("handleKeyDown 检查内容:", {
-        textContent,
-        cleanTextContent,
-        textContentLength: textContent.length,
-        cleanTextContentLength: cleanTextContent.length,
-        hasImages,
-        innerHTML: editor.value.innerHTML,
-        innerText: editor.value.innerText
-      });
       
       if (!cleanTextContent && !hasImages) {
         // 如果既没有文本内容也没有图片，不发送消息
-        console.log("handleKeyDown: 没有内容，不发送消息");
         return;
       }
 
       // 阻止默认行为
       event.preventDefault();
-      console.log("发送消息");
       sendContent(nowSession.value);
     } else {
       console.log("拼音输入中，不发送消息");
