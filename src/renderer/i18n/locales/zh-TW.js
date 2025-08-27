@@ -94,6 +94,10 @@ export default {
         outLink: "[外部转发]",
         addDupty: "[新增管理員]",
         removeDupty: "[移除管理員]",
+        muteMyself:"[您已被禁言]",
+        unmuteMyself:"[您已被取消禁言]",
+        muteOther:"[您禁言了成員]",
+        unmuteOther:"[您取消禁言了成員]",
       },
     },
     renderer: {
@@ -358,6 +362,8 @@ export default {
           cancelMute: '您取消禁言了',
           becomeAdmin: '{user}成為管理员',
           cancelAdmin: '{user}被移除管理员',
+          muteMyself: '您已被禁言',
+          cancelMuteMyself: '您已被取消禁言',
         },
         contextMenu: {
           //消息交互&添加群組好友
@@ -801,7 +807,7 @@ export default {
           GroupSettings: {
             introduction:'群管理員可以幫助群群主管理群聊，包括發布公告、刪除群成員等。',
             tips:'只有群群主才有權限分配群管理員和解散群聊',
-            addUser:'添加群成員',
+            addUser:'添加群管理',
             remove:'移除',
             removeUserMsg:'撤銷群成員消息',
             confirmRemove:'確認移除群管理員嗎？',
@@ -1038,6 +1044,7 @@ export default {
         },
         QrCodePreview:{
           title:"群二維碼",
+          tips:"訪問SimiTalk.top下載SimiTalk掃描",
           qrCodeLoadError:"二維碼載入失敗",
           qrCodeNotLoad:"二維碼未載入完成",
           saveSuccess:"儲存成功",

@@ -342,6 +342,11 @@ function getExitGroupMsg(){
 }
 function getGroupUserMuteMsg(){
   const data = JSON.parse(props.chatItem.msgContent);
+  // 自己被禁言或者取消禁言
+  if(data.groupName){
+    const text = data?.userWordsState ==1?`${getI18nPath('muteMyself')}`:`${getI18nPath('cancelMuteMyself')}`
+    return text
+  }
   let users = data?.changeUsers||[]
   if(users.length === 0){
     return ''
@@ -404,7 +409,7 @@ const isHasTranslateContent = computed(()=>{
     v-if="chatItem"
     :id="chatItem.clientMsgID"
     :class="{
-      'flash-highlight': chatItem.clientMsgID === chatStore.locateClientMsgId,
+      'flash-highlight': chatItem.clientMsgID === chatStore.locateClientMsgId && chatItem.msgType !== MESSAGE_TYPE.INTOGROUP,
     }"
   >
     <p

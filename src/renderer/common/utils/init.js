@@ -107,9 +107,32 @@ const getFriendListAndGroupList = async () => {
     throw error
   }
 }
+const getGroupList = async () => {
+  try {
+    const global = await getState()
+    if (!global) {
+      return
+    }
+    const reData = {
+      userId: global.userInfo.id,
+    }
+    console.log('getGroupList:获取群组列表start')
+    // 并行获取好友列表和群组列表
+    const [groupGroupListObj] = await Promise.all([
+      useAsyncData('groupGroupList', reData)
+    ])
+    console.log('getGroupList:获取群组列表end')
+    await ipcRenderer.invoke('syncCreateGroupTables', groupGroupListObj?.content?.data || [])
+    return { groupGroupListObj }
+  } catch (error) {
+    console.error('获取群组列表失败:', error)
+    throw error
+  }
+}
 
 export default init
 
 export {
-  getFriendListAndGroupList
+  getFriendListAndGroupList,
+  getGroupList
 }

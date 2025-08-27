@@ -243,7 +243,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
  }
   function pushDataChat(data) {
     const { thirdID, msgData, isSelf } = data;
-    if (nowSession.value.thirdID === thirdID) {
+    if (String(nowSession.value.thirdID) === String(thirdID)) {
       chatList.value.push(msgData);
       checkScrollToBottom()
       if (data.msgBelong !== 0) {

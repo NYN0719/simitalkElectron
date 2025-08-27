@@ -95,6 +95,10 @@ export default {
         outLink: "[Out forward]",
         addDupty: "[Add administrator]",
         removeDupty: "[Remove administrator]",
+        muteMyself: "[You have been muted]",
+        unmuteMyself: "[You have unmuted]",
+        muteOther:"[You muted members]",
+        unmuteOther:"[You unmuted members]",
       },
     },
     renderer: {
@@ -363,6 +367,8 @@ export default {
           cancelMute: 'You unmuted',
           becomeAdmin: '{user} became an admin',
           cancelAdmin: '{user} was removed from admin',
+          muteMyself: 'You were muted',
+          cancelMuteMyself: 'You were unmuted',
         },
         contextMenu: {
           //Message interaction & add group friends
@@ -814,7 +820,7 @@ export default {
           GroupSettings: {
             introduction:'Administrators can help the group owner manage the group chat, including publishing announcements, deleting group members, etc.',
             tips:'Only the group owner has the right to assign administrators and disband the group chat',
-            addUser:'Add group member',
+            addUser:'Add group dupty manager',
             remove:'Remove',
             removeUserMsg:'Revoke group member messages',
             confirmRemove:'Are you sure you want to remove the administrator?',
@@ -1088,6 +1094,7 @@ export default {
         },
         QrCodePreview:{
           title:"Group QR Code",
+          tips:"Search SimiTalk.top to download SimiTalk to scan",
           qrCodeLoadError:"QR code failed to load",
           qrCodeNotLoad:"QR code not loaded yet",
           saveSuccess:"Save successful",

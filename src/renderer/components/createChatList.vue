@@ -320,8 +320,8 @@ const submit = async () => {
       try {
         const respones = await useAsyncData("addUser", data);
         if (respones.resultCode == 200) {
-          if (inviteConfirmEnabled.value) {
-            // 开启邀请确认：在聊天区插入一条本地系统消息（仅本地提示等待确认）
+          if (inviteConfirmEnabled.value && !isCurrentUserGroupMaster.value && !isCurrentUserDeputyGroupMaster.value) {
+            // 开启邀请确认且当前用户为普通成员：在聊天区插入一条本地系统消息（仅本地提示等待确认）
             const time = Date.now();
             try {
               ipcRenderer.send("inviteUserIntoGroup", {
@@ -451,7 +451,7 @@ const sendMsg = async (obj) => {
   chatStore.setNavInd(1);
 
   await ipcRenderer.invoke("syncInsertOrReplaceSessionToTable", sessionItem); 
-  await getFriendListAndGroupList();
+  await getGroupList();
   const nowGroup = await window.api.getGroupByGroupId(thirdID)
   chatStore.setNowGroup(nowGroup);
 };
