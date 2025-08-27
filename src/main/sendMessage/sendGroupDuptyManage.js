@@ -1,9 +1,10 @@
 import ChatManager from "../SQLite/chatManager.ts";
-import {getState,store} from "../ele-store";
-import {setOrUpdateGroupUserAll} from "../ipcMain/ipcMainGroupUser";
-import {notifyRenderer} from "../ipcMain/ipcMainEvents";
+import { getState } from "../ele-store";
 import GroupManager from "../SQLite/groupManager";
 import { sendMsg } from '../socket/index.js'
+import { MESSAGETYPE } from "../constant.js";
+import { pushDataChat } from '../ipcMain/ipcMainChat'
+import { setSession } from "../handleMessage/session";
 const sendBanAdminMsg = async (message) => {
   sendMsg(message)
   const {userInfo} = getState();
