@@ -33,35 +33,6 @@ const initFriendList = async () => {
   isCurrentUserGroupMaster.value = currentUserInGroup?.isGroupMaster === 1;
   // 判断当前用户是否是管理员 - 从filteredList中查找当前用户的isDeputyGroupMaster字段
   isCurrentUserDeputyGroupMaster.value = currentUserInGroup?.isDeputyGroupMaster === 1;
-  
-  // 添加调试信息
-  console.log('权限判断调试:', {
-    currentUserId: userInfo.id,
-    currentUserInGroup: currentUserInGroup,
-    isGroupMaster: isCurrentUserGroupMaster.value,
-    isDeputyGroupMaster: isCurrentUserDeputyGroupMaster.value
-  });
-  
-  // 添加更详细的调试信息
-  console.log('nowSession 详细信息:', props.nowSession);
-  console.log('filteredList 详细信息:', props.filteredList);
-  console.log('props 详细信息:', {
-    thirdType: props.thirdType,
-    addFrientType: props.addFrientType,
-    nowSession: props.nowSession,
-    filteredList: props.filteredList
-  });
-  
-  // 添加留言框显示条件的调试信息
-  console.log('留言框显示条件调试:', {
-    inviteConfirmEnabled: inviteConfirmEnabled.value,
-    thirdType: props.thirdType,
-    addFrientType: props.addFrientType,
-    isCurrentUserGroupMaster: isCurrentUserGroupMaster.value,
-    isCurrentUserDeputyGroupMaster: isCurrentUserDeputyGroupMaster.value,
-    shouldShowMessageBox: inviteConfirmEnabled.value && props.thirdType == 1 && props.addFrientType == 0 && !isCurrentUserGroupMaster.value && !isCurrentUserDeputyGroupMaster.value
-  });
-
   // 获取群聊邀请确认状态
   if (props.thirdType == 1 && props.addFrientType == 0) {
     try {
@@ -454,13 +425,115 @@ const sendMsg = async (obj) => {
   const nowGroup = await window.api.getGroupByGroupId(thirdID)
   chatStore.setNowGroup(nowGroup);
 };
+// 使用分页加载替代虚拟滚动，避免抖动问题
+const virtualScrollContainer = ref(null);
+const pageSize = 50; // 每页显示数量
+const currentPage = ref(1);
+const isLoadingMore = ref(false);
+const totalItems = ref(0);
+
+// 计算总项目数
+const calculateTotalItems = () => {
+  let total = 0;
+  filteredList.value.forEach(item => {
+    total += item.data.length;
+  });
+  totalItems.value = total;
+};
+
+// 分页加载数据
+const paginatedFilteredList = computed(() => {
+  const list = filteredList.value;
+  const result = [];
+  let itemsToShow = pageSize * currentPage.value;
+  let count = 0;
+  
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i];
+    // 计算这个分组应该显示多少项
+    const itemsToTake = Math.min(item.data.length, itemsToShow - count);
+    
+    if (itemsToTake <= 0) break;
+    
+    const slicedData = item.data.slice(0, itemsToTake);
+    result.push({
+      ...item,
+      data: slicedData
+    });
+    
+    count += slicedData.length;
+    if (count >= itemsToShow) break;
+  }
+  
+  return result;
+});
+
+// 处理滚动事件 - 实现滚动到底部加载更多
+const handleScroll = () => {
+  if (!virtualScrollContainer.value || isLoadingMore.value) return;
+  
+  const { scrollTop, scrollHeight, clientHeight } = virtualScrollContainer.value;
+  // 当滚动到距离底部50px时加载更多
+  if (scrollHeight - scrollTop - clientHeight < 50) {
+    loadMoreItems();
+  }
+};
+
+// 加载更多项目
+const loadMoreItems = async () => {
+  if (isLoadingMore.value) return;
+  if (pageSize * currentPage.value >= totalItems.value) return;
+  
+  isLoadingMore.value = true;
+  
+  // 模拟异步加载，实际上是同步的
+  await nextTick();
+  currentPage.value++;
+  
+  isLoadingMore.value = false;
+};
+
+// 重置分页状态
+const resetPagination = () => {
+  currentPage.value = 1;
+  if (virtualScrollContainer.value) {
+    virtualScrollContainer.value.scrollTop = 0;
+  }
+};
+
+// 监听搜索关键词变化，重置分页
+watch(searkey, () => {
+  resetPagination();
+});
+
+// 监听filteredList变化，重新计算总项目数
+watch(filteredList, () => {
+  calculateTotalItems();
+}, { deep: true });
+
+// 组件挂载后添加滚动事件监听和计算总项目数
+import { onMounted, onBeforeUnmount } from 'vue';
+onMounted(() => {
+  calculateTotalItems();
+  if (virtualScrollContainer.value) {
+    virtualScrollContainer.value.addEventListener('scroll', handleScroll);
+  }
+});
+
+// 组件卸载前移除滚动事件监听
+onBeforeUnmount(() => {
+  if (virtualScrollContainer.value) {
+    virtualScrollContainer.value.removeEventListener('scroll', handleScroll);
+  }
+});
 </script>
 <template>
   <div class="friendBox createFriend">
     <el-dialog
       :model-value="addFriendShow"
-      style="border-radius: 15px; width: 600px"
+      width="600px"
       center
+      style="border-radius: 15px"
       :show-close="false"
       :close-on-click-modal="false"
       @close="cancle"
@@ -468,24 +541,27 @@ const sendMsg = async (obj) => {
       <div class="content" v-loading="loading">
         <div class="contentFrientList">
           <el-input v-model="searkey" :placeholder="getI18nPath('search')">
+            <template #prefix>
+              <el-icon class="search-icon">
+                <Search />
+              </el-icon>
+            </template>
           </el-input>
-          <div class="frientListArr">
-            <div
-              class="contentList"
-              v-for="(item, index) in filteredList"
-              :key="index"
-            >
-              <div
-                v-for="(data, i) in item.data"
-                :key="i"
-                class="contentListItem"
-              >
+          <div class="frientListArr" ref="virtualScrollContainer" @scroll="handleScroll">
+            <div class="contentList" v-for="(item, index) in paginatedFilteredList" :key="index">
+                  <div
+                    v-for="(data, i) in item.data"
+                    :key="i"
+                    class="contentListItem"
+                    @click="data.disAble ? null : (data.checkBox = !data.checkBox, checkChange(data, i))"
+                  >
                 <div class="checkBox">
                   <el-checkbox
                     v-model="data.checkBox"
                     size="default"
                     @change="checkChange(data, i)"
                     :disabled="data.disAble"
+                    @click.stop
                   >
                     <div class="header-box">
                       <CommonAvatarImage
@@ -495,33 +571,32 @@ const sendMsg = async (obj) => {
                         style="width: 100%; height: 100%"
                       />
                     </div>
-                    <span style="padding: 1px 0;color: #000;">{{
+                    <span class="markNameClass">{{
                       data.markName || data.userMarkName || data.userNick
                     }}</span>
                   </el-checkbox>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
           </div>
         </div>
-        <div class="selectFriient" style="min-height: 300px; max-height: 300px">
+        <div class="selectFriient">
           <div class="selectTitle">{{ getI18nPath('choseFriend') }}</div>
           <div class="frientListArr">
             <div
               v-for="(data, i) in selectList"
               :key="i"
-              class="contentListItem mt-10"
-              style="margin-top: 20px"
+              class="contentListItem"
             >
               <div class="header-box">
                 <CommonAvatarImage
                   class="header"
                   :url="data.userHeadUrl"
                   :name="`user-${data.userId}`"
-                  style="width: 100%; height: 100%;border-radius: 12px;"
+                  style="width: 100%; height: 100%"
                 />
               </div>
-              <span style="padding: 1px 0; color: #000;">{{
+              <span class="markNameClass">{{
               data.markName || data.userMarkName || data.userNick
               }}</span>
               <div class="deleicon" @click="deleSelectFriend(data, i)">
@@ -540,57 +615,67 @@ const sendMsg = async (obj) => {
             >
             </el-input>
           </div>
+          <span slot="footer" class="dialog-footer">
+            <el-button @click="cancle" :disabled="loading" class="cancel-btn">{{ getI18nPath('cancel') }}</el-button>
+            <el-button
+              type="primary"
+              @click="submit"
+              :disabled="selectList.length == 0 || loading"
+              >{{ getI18nPath('confirm') }}</el-button>
+          </span>
         </div>
       </div>
-      <span slot="footer" class="dialog-footer">
-        <el-button  @click="cancle" :disabled="loading">{{ getI18nPath('cancel') }}</el-button>
-        <el-button
-          type="primary"
-          @click="submit"
-          :disabled="selectList.length == 0 || loading"
-          >{{ getI18nPath('confirm') }}</el-button
-        >
-      </span>
     </el-dialog>
   </div>
 </template>
-<style scoped>
+<style scoped lang="less">
+.friendBox {
+  border-radius: 12px;
+}
+
+.markNameClass {
+  color: #000;
+}
+
 .mt-10 {
   margin-bottom: 20px;
 }
 
 .content {
   display: flex;
-  min-height: 350px;
-  padding: 15px 0;
+  height: 500px;
 }
 
 .contentFrientList {
-  width: 50%;
+  width: 45%;
+  flex-grow: 0;
+  flex-shrink: 0;
   padding-right: 24px;
-  border-right: solid 1px #d6d6d6;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 15px 30px 15px;
 }
 
 .contentFrientMsg {
   padding: 0 54px;
-  border-left: #d6d6d6 1px solid;
+  border-left: #ffffff 1px solid;
 }
 
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
-  /* padding: 0 20px 20px 0; */
+  margin-top: 10px;
+}
+
+.el-button {
+  width: 95%;
 }
 
 .contentList {
-  /* margin: 35px 0;
-  display: flex;
-  align-items: center; */
-
   img {
     width: 30px;
     height: 30px;
-    border-radius: 12px;
+    border-radius: 20px;
   }
 }
 
@@ -604,20 +689,34 @@ const sendMsg = async (obj) => {
   height: 36px;
 }
 
+.header {
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
 .contentListItem {
   display: flex;
-  margin-top: 35px;
   align-items: center;
-  max-width: 100%; /* 确保不超出父容器 */
-  overflow: hidden; /* 隐藏超出部分 */
+  max-width: 100%;
+  overflow: hidden;
+  padding: 8px 12px;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #eaeaea;
+  }
+
   span {
-    white-space: nowrap; /* 不换行 */
-    overflow: hidden; /* 隐藏超出部分 */
-    text-overflow: ellipsis; /* 超出部分显示为省略号 */
-    display: inline-block; /* 使得 text-overflow 生效 */
-    max-width: 170px; /* 设置最大宽度，根据需要调整 */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+    max-width: 165px;
     flex: 1;
     margin-left: 10px;
+    color: #000;
   }
 }
 
@@ -625,44 +724,66 @@ const sendMsg = async (obj) => {
   margin-right: 10px;
   display: flex;
   padding: 2px 0;
+  width: 100%;
 }
 
 .frientListArr {
-  height: 400px;
-  overflow-y: scroll;
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .selectFriient {
-  width: 50%;
   flex: 1;
-  padding: 0 30px;
+  width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  padding: 30px 20px 20px 20px;
+  border-radius: 0px 12px 12px 0;
 
   .selectTitle {
-    /* margin-bottom: 46px; */
     padding-bottom: 20px;
     color: #000;
   }
-  .header{
+
+  .frientListArr {
+    height: 150px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  
+  .header {
     border-radius: 12px;
   }
 
   .deleicon {
     margin-left: auto;
+    cursor: pointer;
+    color: #909399;
+    padding: 4px;
+    border-radius: 50%;
+    transition: background-color 0.1s;
+    
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.1);
+      color: #F56C6C;
+    }
   }
 
   .messageInput {
     padding: 10px 0;
-    margin-top: -43px;
+    margin-top: 10px;
   }
 }
+
 :deep(.el-checkbox__label) {
-  width: 18px !important;
-  height: 18px !important;
-  border-radius: 50%;
   display: flex !important;
   align-items: center !important;
   width: 100% !important;
 }
+
 :deep(.el-checkbox__inner) {
   width: 18px !important;
   height: 18px !important;
@@ -670,25 +791,60 @@ const sendMsg = async (obj) => {
   border: 1px solid #b0b0b0;
 }
 </style>
+
 <style>
 .createFriend .el-dialog {
   background-color: #f7f7f7;
-  
+  padding: 0;
 }
 
 .contentFrientList .el-input {
   background-color: #eaeaea;
+  margin-bottom: 12px;
 }
 
 .header-box .el-image {
   border-radius: 20px;
   object-fit: cover;
 }
+
 .createFriend .el-loading-mask {
   background-color: #f7f7f7 !important;
-  border-radius: 12px 12px 0  0;
+  border-radius: 12px 12px 0 0;
 }
-.createFriend .el-dialog__header{
+
+.createFriend .el-dialog__header {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.createFriend {
+  --el-dialog-bg-color: #f7f7f7 !important;
+}
+
+.createFriend :deep(.el-dialog) {
+  background: #c8c8c8 !important;
   padding: 0;
+}
+
+.createFriend :deep(.el-dialog__header) {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+:deep(.el-input__wrapper) {
+  border-radius: 15px !important;
+}
+
+/* 强制设置 dialog header 的 padding */
+.createFriend .el-dialog .el-dialog__header {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* 搜索图标样式 */
+.search-icon {
+  color: #909399;
+  font-size: 16px;
 }
 </style>

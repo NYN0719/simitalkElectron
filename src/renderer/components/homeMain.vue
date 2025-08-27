@@ -818,6 +818,8 @@ const clearUnderNum = () => {
   updateSessionobj(newSession);
   // 清除@人标识
   chatStore.clearsessionCallIds(nowSession.value.thirdID);
+  // 同步清除该群的 [进群申请信息]，与清除@逻辑复用同一入口（仅列表标签消失，不隐藏横幅）
+  try { localStorage.setItem(`invite_seen_${nowSession.value.thirdID}`, '1'); } catch(_) {}
 };
 // 获取群消息后，重新检查群组未读消息的风险检查
 const getUserOrGroupInfo = async () => {
