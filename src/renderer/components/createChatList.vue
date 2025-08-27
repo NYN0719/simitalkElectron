@@ -15,7 +15,7 @@ const searkey = ref(""); // 搜索
 const selectList = ref([]); // 选中的好友列表
 const friendList = ref([]); // 好友列表
 const loading = ref(false);
-import { getFriendListAndGroupList } from "@/common/utils/init";
+import { getFriendListAndGroupList, getGroupList } from "@/common/utils/init";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import {setOrUpdateGroupUserAll} from "@/common/utils/ipcRender/ipcRenderGroupUser";
 
@@ -355,7 +355,7 @@ const sendMsg = async (obj) => {
   chatStore.setNavInd(1);
 
   await ipcRenderer.invoke("syncInsertOrReplaceSessionToTable", sessionItem); 
-  await getFriendListAndGroupList();
+  await getGroupList();
   const nowGroup = await window.api.getGroupByGroupId(thirdID)
   chatStore.setNowGroup(nowGroup);
 };
