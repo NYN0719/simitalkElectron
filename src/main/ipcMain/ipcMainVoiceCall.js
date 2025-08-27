@@ -94,35 +94,35 @@ ipcMain.on('voice-call-accept', async (event, data) => {
 let offlineTimeout;
 export async function handleOfflineMessage(message){
     clearTimeout(offlineTimeout);
-    const voiceCall = new VoiceCall();
-    const localData = await ChatManager.getChatDataByClientMsgID(message.messageBody.clientMessageId,message.clientTableId);
-    if(!localData){
-        await voiceCall.addLocalData(JSON.parse(message.messageBody.callData))
-    }else{
-        await voiceCall.updateLocalData(JSON.parse(message.messageBody.callData));
+    const { userInfo } = getState();
+    let voiceCall = new VoiceCall();
+
+    voiceCall.isSelf = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
+    voiceCall.currentUser = userInfo;
+    voiceCall.channel = message.messageBody.channelName;
+    voiceCall.thirdID = message.clientTableId;
+    voiceCall.messageId = message.messageBody.messageId;
+    
+        
+    console.log("process ",message)
+    
+    let callData = {};
+    try {
+        callData = JSON.parse(message.messageBody.callData);
+    } catch (e) {
+        console.error('Error parsing call offline data:', e);
     }
-    offlineTimeout = setTimeout(() => {
-        console.log("process ",message)
-        const { userInfo } = getState();
-        let callData = {};
-        try {
-            callData = JSON.parse(message.messageBody.callData);
-        } catch (e) {
-            console.error('Error parsing call offline data:', e);
+    // TODO: 离线消息类型是5,6
+    if (callData.callState == 1) {
+        if(message.userBody.userId === userInfo.id){
+            return;
         }
-        // TODO: 离线消息类型是5,6
-        if (callData.callState == 1) {
-            if(message.userBody.userId === userInfo.id){
-                return;
-            }
-            voiceCall.isSelf = false;
-            voiceCall.currentUser = userInfo;
-            voiceCall.channel = message.messageBody.channelName;
-            voiceCall.thirdID = message.clientTableId;
-            voiceCall.messageId = message.messageBody.messageId;
-            voiceCall.openVoiceWindow();
-        }
-    }, 1000*2);
+        voiceCall.openVoiceWindow();
+    }else if(callData.callState >2){
+        await voiceCall.updateLocalData(callData);
+        voiceCall.window && voiceCall.window.close();
+        voiceCall = null
+    }
 }
 
 export async function handleVoiceCallMessage(message) {
@@ -164,7 +164,7 @@ export async function handleVoiceCallMessage(message) {
             voiceCall.isSelf = false;
             voiceCall.currentUser = userInfo;
             voiceCall.channel = message.messageBody.channelName;
-            voiceCall.thirdID = message.sendUserId;
+            voiceCall.thirdID = message.sendUserId || message.clientTableId;
             voiceCall.messageId = message.messageBody.messageId;
             // voiceCall.sendMessage();
             // voiceCall.addLocalData(callData);
@@ -189,14 +189,14 @@ export async function handleVoiceCallMessage(message) {
             if (voiceCall) {
                 voiceCall.clearTimeoutTimer();
                 voiceCall.updateLocalData(callData);
-                voiceCall.window.close();
+                voiceCall.window && voiceCall.window.close();
             }else{
                 // 兼容同步移动端消息
                 voiceCall = new VoiceCall();
                 voiceCall.isSelf = message.sendUserId === userInfo.id;
                 voiceCall.currentUser = userInfo;
                 voiceCall.channel = message.messageBody.channelName;
-                voiceCall.thirdID = message.sendUserId;
+                voiceCall.thirdID = message.clientTableId;
                 voiceCall.messageId = message.messageBody.messageId;
                 await voiceCall.updateLocalData(callData);
             }
@@ -309,7 +309,6 @@ class VoiceCall {
             chartType: 0,
             objectType: '1',
         }
-        console.log('send voice msg',socketMsg)
         sendMsg(socketMsg);
     }
 

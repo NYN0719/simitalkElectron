@@ -74,6 +74,7 @@ export default class MessageQueue {
     }
 
     async handleMessage(message) {
+        
         if (Number(message.objectType) !== 100) {
             console.log("ws message objectType:", message.objectType)
         }
@@ -89,7 +90,7 @@ export default class MessageQueue {
                 // console.log(`get messageString (time: ${new Date().toLocaleString()}) :xia xian le`)
                 break
             case OBJECTTYPE.CHAT:
-                console.log("ws message.chat:", `sendUserId:${message.sendUserId},groupId:${message.groupId},time:${message.msgTime},clientMessageId:${message.messageBody.clientMessageId}`)
+                console.log("ws message.chat:", `messageType:${message.messageType}, sendUserId:${message.sendUserId},groupId:${message.groupId},time:${message.msgTime},clientMessageId:${message.messageBody.clientMessageId}`)
                 // 1代表聊天
                 await handleChatMessage(message)
                 // 消息比撤回慢，需要处理撤回消息
