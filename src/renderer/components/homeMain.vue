@@ -416,20 +416,25 @@ const groupQrCodeVisible = computed(()=>{
 // 显示群二维码
 const showGroupQrCode = async () => {
   moredrawer.value = false;
-
   // 获取群信息
-  const groupInfo = groupDetail.value;
+  // const groupInfo = nowGroup.value || groupDetail.value;
+  let groupInfo = {}
+  if(groupDetail.value.id){
+    groupInfo =  groupDetail.value
+  }else{
+    // 从通讯录进入该群后 群详情接口防抖没有数据所以取pinia的
+    groupInfo = nowGroup.value 
+  }
   if (!groupInfo || !groupInfo.groupQrcodeUrl) {
     return;
   }
-
   // 发送打开二维码预览窗口的请求
   ipcRenderer.send("open-qr-code-preview", {
     groupName: nowSession.value.sessionName,
     faceURL: nowSession.value.sessionPic,
     groupQrcodeUrl: groupInfo.groupQrcodeUrl,
     groupUserCount: groupInfo.groupCurrenPersonNum,
-    groupUserReport: moredrawerObj.value?.groupUserReport?1:0,
+    groupUserReport: moredrawerObj.value?.groupUserReport?1:0 || groupInfo?.groupUserReport?1:0,
   });
 };
 
