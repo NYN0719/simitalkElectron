@@ -4,7 +4,6 @@ import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
-import { ElMessageBox, ElMessage } from "element-plus";
 import CommonAvatarImage from "./commonAvatarImage.vue"
 import {MESSAGE_TYPE} from "../constants/index";
 import { messageIdGenerator } from "@/common/utils/encrypt";
@@ -19,11 +18,10 @@ const inviteMessage = ref(""); // 邀请留言
 const inviteConfirmEnabled = ref(false); // 群聊邀请确认是否开启
 const isCurrentUserGroupMaster = ref(false); // 当前用户是否为群主
 const isCurrentUserDeputyGroupMaster = ref(false); // 当前用户是否为副群主
-import { getFriendListAndGroupList } from "@/common/utils/init";
+import { getGroupList } from "@/common/utils/init";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import {setOrUpdateGroupUserAll} from "@/common/utils/ipcRender/ipcRenderGroupUser";
-
-
+import { createMessage } from "@/common/plugins/globalMessage";
 // 获取好友列表
 const initFriendList = async () => {
   const fiendListObj = await window.api.getFriendListOriginal()
@@ -229,10 +227,7 @@ const submit = async () => {
   
   // 验证留言长度
   if (inviteConfirmEnabled.value && inviteMessage.value.length > 200) {
-    ElMessage({
-      message: getI18nPath('inviteMessageTooLong'),
-      type: "error",
-    });
+    createMessage(getI18nPath('inviteMessageTooLong'))
     loading.value = false;
     return;
   }
@@ -251,10 +246,7 @@ const submit = async () => {
     try {
       const respones = await useAsyncData("kickOutGroupUser", data);
       if (respones.resultCode == 200) {
-        ElMessage({
-          message: getI18nPath('deleteUserSuces'),
-          type: "success",
-        });
+        createMessage(getI18nPath('deleteUserSuces'))
         updateSessionobj(props.nowSession);
         const time = Date.now();
         ipcRenderer.send("kickOutGroupUser",{
@@ -307,37 +299,33 @@ const submit = async () => {
                 objectType: 1
               });
             } catch (e) {}
-          } else {
-            ElMessage({
-              message: getI18nPath('addUserSuces'),
-              type: "success",
-            });
-            const time = Date.now();
-            ipcRenderer.send("inviteUserIntoGroup",{
-              "sendUserId": userInfo.id,
-              "messageType": MESSAGE_TYPE.ADDGROUP,
-              "messageBody": {
-                "msgTime": time,
-                "joinGroupMessage": {
-                  "beInviteUser": selectList.value.map((item) => {
-                    return {
-                      userId: item.userId,
-                      userGroupNick: item.userNick,
-                    }
-                  }),
-                  "inviteUser": {
-                    "userId": userInfo.id,
-                    "userGroupNick": userInfo.userNick
-                  }
-                },
-                "clientMessageId": messageIdGenerator()
-              },
-              "groupId": props.nowSession.thirdID,
-              "chartType": 1,
+                  } else {
+          const time = Date.now();
+          ipcRenderer.send("inviteUserIntoGroup",{
+            "sendUserId": userInfo.id,
+            "messageType": MESSAGE_TYPE.ADDGROUP,
+            "messageBody": {
               "msgTime": time,
-              "objectType": 1
-            })
-          }
+              "joinGroupMessage": {
+                "beInviteUser": selectList.value.map((item) => {
+                  return {
+                    userId: item.userId,
+                    userGroupNick: item.userNick,
+                  }
+                }),
+                "inviteUser": {
+                  "userId": userInfo.id,
+                  "userGroupNick": userInfo.userNick
+                }
+              },
+              "clientMessageId": messageIdGenerator()
+            },
+            "groupId": props.nowSession.thirdID,
+            "chartType": 1,
+            "msgTime": time,
+            "objectType": 1
+          })
+        }
         }
         const groupData = await useAsyncData("getGroupInfo", {
           userId:userInfo.id,
@@ -379,29 +367,37 @@ const submit = async () => {
       try {
         const respones = await useAsyncData("create", obj);
         if (respones.resultCode == 200) {
-          ElMessage({
-            message: getI18nPath('creatChatSuces'),
-            type: "success",
-          });
           isCreateGroup = true;
           await sendMsg(respones.content.groupInfo);
           loading.value = false;
           emit('changeNewSession',respones.content.groupInfo)
+          
+          // 在关闭窗口后显示成功提示
+          setTimeout(() => {
+            createMessage(getI18nPath('creatChatSuces'));
+          }, 100); // 延迟100ms确保窗口已关闭
         }
       } catch (error) {
         console.log(error)
-        ElMessage({
-          message: getI18nPath('creatChatFail'),
-          type: "error",
-        });
+        createMessage(getI18nPath('creatChatFail'))
       }
     }
   }
   if(!isCreateGroup){
-    await getFriendListAndGroupList();
     const nowGroup = await window.api.getGroupByGroupId(props.nowSession.thirdID)
     chatStore.setNowGroup(nowGroup);
     emit("getList");
+    
+    // 在关闭窗口后显示成功提示
+    setTimeout(() => {
+      if (props.addFrientType == 1) {
+        // 踢人成功
+        createMessage(getI18nPath('deleteUserSuces'));
+      } else if (props.thirdType == 1) {
+        // 添加群成员成功
+        createMessage(getI18nPath('addUserSuces'));
+      }
+    }, 100); // 延迟100ms确保窗口已关闭
   }
   cancle();
 

@@ -5,6 +5,8 @@ import router from '@/router'
 import { getSessionList } from '@/common/utils/ipcRendererEvents'
 import { getFriendReq } from '@/api/addressBook'
 import { getInitHistoryChat } from "@/common/utils/ipcRender/ipcRenderChat"
+import { debounce } from "@/common/utils";
+
 const { ipcRenderer } = window.electron
 
 // 监听主进程的刷新好友群组列表请求
@@ -13,6 +15,15 @@ ipcRenderer.on('refresh-friend-group-list', () => {
   getFriendListAndGroupList().catch(error => {
     console.error('刷新好友群组列表失败:', error);
   });
+});
+// 监听主进程的刷新群组列表请求
+ipcRenderer.on('refresh-group-list', () => {
+  console.log('收到主进程刷新群组列表请求');
+  debounce(()=>{
+    getGroupList().catch(error => {
+      console.error('刷新群组列表失败:', error);
+    });
+  },100)
 });
 
 // 在获取用户信息之后做的初始化操作

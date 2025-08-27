@@ -387,6 +387,14 @@ ipcMain.on('closeOtherWindow', () => {
     }
   });
 })
+// 更新群信息
+ipcMain.on('update-group-info', async (event, data) => {
+  try {
+    await GroupManager.updateGroupById(data.id, data.groupData);
+  } catch (error) {
+    console.error('更新群信息失败:', error);
+  }
+});
 export {
   notifyRenderer,
   createFriendTables,

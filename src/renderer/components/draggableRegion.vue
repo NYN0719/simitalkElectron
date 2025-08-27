@@ -14,7 +14,7 @@ import { getState, setState,getUserInfo } from "@/store";
 import { debounce, logoutFunction } from "@/common/utils";
 import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
-import { getFriendListAndGroupList } from "@/common/utils/init";
+import { getFriendListAndGroupList,getGroupList } from "@/common/utils/init";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import notificationList from "@/components/notificationList.vue";
@@ -86,8 +86,8 @@ const jumpUnreadSession = ()=>{
       }
   }
 }
-ipcRenderer.on('refreshFriendListAndGroupList', (event, msgItem) => {
-  getFriendListAndGroupList()
+ipcRenderer.on('getGroupList', () => {
+  getGroupList()
 })
 
 const friendReqNum = computed(() => {

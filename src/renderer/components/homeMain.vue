@@ -17,7 +17,7 @@ import editor from "@/components/editor.vue";
 import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
 import { ElMessageBox, ElMessage } from "element-plus";
-import { getFriendListAndGroupList } from "@/common/utils/init";
+import { getGroupList } from "@/common/utils/init";
 import ChatWarning from "./chatWarning.vue";
 import { updateSessionStatus } from "@/api/session";
 import MultiSelectBar from "@/components/MultiSelectBar.vue";
@@ -503,7 +503,7 @@ const exitChat = async () => {
       type: "success",
       message: getI18nPath("success"),
     });
-    getFriendListAndGroupList();
+    getGroupList();
     sessionGG(nowSession.value);
   });
 };
@@ -975,6 +975,10 @@ const getGroupInfoWithUserList = async () => {
     });
     if (res && res.resultCode == 200) {
       groupInfoWithUserList.value = res.content.groupInfo;
+      ipcRenderer.send('update-group-info', {
+        id: nowSession.value.thirdID,
+        groupData: res.content.groupInfo,
+      });
       replaceGroupUsers({
         groupInfo: res.content.groupInfo,
         thirdID: nowSession.value.thirdID,

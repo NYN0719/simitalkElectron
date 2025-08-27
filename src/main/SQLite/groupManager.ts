@@ -214,6 +214,29 @@ class GroupManager {
             });
         });
     }   
+    // 更新群信息
+    async updateGroupById(id:number,groupData:Object){
+        if(!id||!groupData||Object.keys(groupData).length==0) return;
+        const keys = Object.keys(this.fieldsMap);
+        const updateObj = {}
+        Object.keys(groupData).forEach(key => {
+            if(keys.includes(key)){
+                updateObj[key] = groupData[key]
+            }
+        })
+        const sql = `UPDATE ${this.tableName} SET ${Object.keys(updateObj).map(key => `${key} = ?`).join(",")} WHERE id = ?`;
+        const db = getDatabaseConnection()
+        return new Promise<void>((resolve, reject) => {
+            db?.run(sql, [...Object.values(updateObj), id], (err) => {
+                if (err) {
+                    console.error("updateGroup error:", err);
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }
 }
 
 export default GroupManager.getInstance();
