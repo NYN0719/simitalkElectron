@@ -449,6 +449,9 @@ const isHasTranslateContent = computed(()=>{
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.BANADMIN" class="chat-item-revoke">
       <p>{{ getGroupDuptyMsg() }}</p>
     </div>
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.INTOGROUP" class="chat-item-revoke">
+      <p>邀请已发送群主及管理员，请等待确认</p>
+    </div>
     <div
       v-else-if="
         chatItem.msgType !== MESSAGE_TYPE.REVOKE &&

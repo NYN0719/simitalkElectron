@@ -15,6 +15,10 @@ const searkey = ref(""); // 搜索
 const selectList = ref([]); // 选中的好友列表
 const friendList = ref([]); // 好友列表
 const loading = ref(false);
+const inviteMessage = ref(""); // 邀请留言
+const inviteConfirmEnabled = ref(false); // 群聊邀请确认是否开启
+const isCurrentUserGroupMaster = ref(false); // 当前用户是否为群主
+const isCurrentUserDeputyGroupMaster = ref(false); // 当前用户是否为副群主
 import { getFriendListAndGroupList } from "@/common/utils/init";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import {setOrUpdateGroupUserAll} from "@/common/utils/ipcRender/ipcRenderGroupUser";
@@ -24,10 +28,56 @@ import {setOrUpdateGroupUserAll} from "@/common/utils/ipcRender/ipcRenderGroupUs
 const initFriendList = async () => {
   const fiendListObj = await window.api.getFriendListOriginal()
   const userInfo = await getUserInfo();
-  // 判断当前用户是否是群主
-  const isGroupMaster = props.nowSession.groupUserId === userInfo.id;
-  // 判断当前用户是否是管理员
-  const isDeputyGroupMaster = props.filteredList.find(e => e.userId === userInfo.id)?.isDeputyGroupMaster;
+  // 判断当前用户是否是群主 - 从filteredList中查找当前用户的isGroupMaster字段
+  const currentUserInGroup = props.filteredList.find(e => e.userId === userInfo.id);
+  isCurrentUserGroupMaster.value = currentUserInGroup?.isGroupMaster === 1;
+  // 判断当前用户是否是管理员 - 从filteredList中查找当前用户的isDeputyGroupMaster字段
+  isCurrentUserDeputyGroupMaster.value = currentUserInGroup?.isDeputyGroupMaster === 1;
+  
+  // 添加调试信息
+  console.log('权限判断调试:', {
+    currentUserId: userInfo.id,
+    currentUserInGroup: currentUserInGroup,
+    isGroupMaster: isCurrentUserGroupMaster.value,
+    isDeputyGroupMaster: isCurrentUserDeputyGroupMaster.value
+  });
+  
+  // 添加更详细的调试信息
+  console.log('nowSession 详细信息:', props.nowSession);
+  console.log('filteredList 详细信息:', props.filteredList);
+  console.log('props 详细信息:', {
+    thirdType: props.thirdType,
+    addFrientType: props.addFrientType,
+    nowSession: props.nowSession,
+    filteredList: props.filteredList
+  });
+  
+  // 添加留言框显示条件的调试信息
+  console.log('留言框显示条件调试:', {
+    inviteConfirmEnabled: inviteConfirmEnabled.value,
+    thirdType: props.thirdType,
+    addFrientType: props.addFrientType,
+    isCurrentUserGroupMaster: isCurrentUserGroupMaster.value,
+    isCurrentUserDeputyGroupMaster: isCurrentUserDeputyGroupMaster.value,
+    shouldShowMessageBox: inviteConfirmEnabled.value && props.thirdType == 1 && props.addFrientType == 0 && !isCurrentUserGroupMaster.value && !isCurrentUserDeputyGroupMaster.value
+  });
+
+  // 获取群聊邀请确认状态
+  if (props.thirdType == 1 && props.addFrientType == 0) {
+    try {
+      const groupData = await useAsyncData("getGroupInfo", {
+        userId: userInfo.id,
+        groupId: props.nowSession.thirdID,
+      });
+      if (groupData?.resultCode == 200) {
+        // 从返回数据中获取groupUserReport状态
+        const groupUserReport = groupData.content?.groupInfo?.groupUserReport;
+        inviteConfirmEnabled.value = groupUserReport === true;
+      }
+    } catch (error) {
+      console.error('获取群聊邀请确认状态失败:', error);
+    }
+  }
 
   if (fiendListObj && fiendListObj.length > 0) {
     // 群聊添加成员
@@ -38,7 +88,7 @@ const initFriendList = async () => {
       fiendListObj.forEach((ele) => {
         ele.data = ele.data.map((item) => {
           // 如果我是群主，只禁用已在群里的人
-          if (isGroupMaster) {
+          if (isCurrentUserGroupMaster.value) {
             return {
               ...item,
               checkBox: mutualFriendIds.has(item.userId),
@@ -46,7 +96,7 @@ const initFriendList = async () => {
             };
           }
           // 如果我是管理员，禁用所有管理员和已在群里的人
-          if (isDeputyGroupMaster) {
+          if (isCurrentUserDeputyGroupMaster.value) {
             return {
               ...item,
               checkBox: mutualFriendIds.has(item.userId),
@@ -65,12 +115,11 @@ const initFriendList = async () => {
       // 群主踢人：所有人都可踢（不禁用）
       // 管理员踢人：管理员、群主和自己直接过滤掉
       const userInfo = await getUserInfo();
-      const isGroupMaster = props.nowSession.groupUserId === userInfo.id;
-      const isDeputyGroupMaster = props.filteredList.find(e => e.userId === userInfo.id)?.isDeputyGroupMaster;
+      // 使用已经设置的权限变量
       let filtereduserID = props.filteredList.filter(
         (e) => e.userId !== userInfo.id
       ); // 过滤掉本人
-      if (isDeputyGroupMaster) {
+      if (isCurrentUserDeputyGroupMaster.value) {
         // 管理员不能踢管理员和群主
         filtereduserID = filtereduserID.filter(item => !item.isDeputyGroupMaster && !item.isGroupMaster);
       }
@@ -95,7 +144,7 @@ const initFriendList = async () => {
     }
   }
 };
-initFriendList();
+
 const props = defineProps({
   addFriendShow: {
     type: Boolean,
@@ -118,7 +167,18 @@ const props = defineProps({
   },
 });
 const emit = defineEmits(["update:modelValue", "getList"]);
+
+// 监听props变化，初始化好友列表
+import { watch } from 'vue';
+watch(() => [props.thirdType, props.addFrientType, props.nowSession, props.filteredList], () => {
+  if (props.thirdType !== undefined && props.addFrientType !== undefined && props.nowSession && props.filteredList) {
+    initFriendList();
+  }
+}, { immediate: true });
+
 const cancle = async () => {
+  // 清空留言
+  inviteMessage.value = "";
   emit("update:addFriendShow", false);
 };
 // 点击复选框
@@ -195,6 +255,17 @@ const selectListCopy = ref([]); // 拷贝一份选中列表
 const submit = async () => {
   let isCreateGroup = false;
   loading.value = true;
+  
+  // 验证留言长度
+  if (inviteConfirmEnabled.value && inviteMessage.value.length > 200) {
+    ElMessage({
+      message: getI18nPath('inviteMessageTooLong'),
+      type: "error",
+    });
+    loading.value = false;
+    return;
+  }
+  
   const userInfo = await getUserInfo();
   const data = {
     userId: userInfo.id,
@@ -242,13 +313,60 @@ const submit = async () => {
     // 如果是添加的话 判断当前是群聊还是私聊 如果是群聊直接添加 如果是私聊的话创建群聊
     if (props.thirdType == 1) {
       delete data.kickedUserIdList;
+      // 如果群聊邀请确认开启，添加留言参数
+      if (inviteConfirmEnabled.value) {
+        data.invitationReason = inviteMessage.value;
+      }
       try {
         const respones = await useAsyncData("addUser", data);
         if (respones.resultCode == 200) {
-          ElMessage({
-            message: getI18nPath('addUserSuces'),
-            type: "success",
-          });
+          if (inviteConfirmEnabled.value) {
+            // 开启邀请确认：在聊天区插入一条本地系统消息（仅本地提示等待确认）
+            const time = Date.now();
+            try {
+              ipcRenderer.send("inviteUserIntoGroup", {
+                sendUserId: userInfo.id,
+                messageType: MESSAGE_TYPE.INTOGROUP,
+                messageBody: {
+                  msgTime: time
+                },
+                groupId: props.nowSession.thirdID,
+                chartType: 1,
+                msgTime: time,
+                objectType: 1
+              });
+            } catch (e) {}
+          } else {
+            ElMessage({
+              message: getI18nPath('addUserSuces'),
+              type: "success",
+            });
+            const time = Date.now();
+            ipcRenderer.send("inviteUserIntoGroup",{
+              "sendUserId": userInfo.id,
+              "messageType": MESSAGE_TYPE.ADDGROUP,
+              "messageBody": {
+                "msgTime": time,
+                "joinGroupMessage": {
+                  "beInviteUser": selectList.value.map((item) => {
+                    return {
+                      userId: item.userId,
+                      userGroupNick: item.userNick,
+                    }
+                  }),
+                  "inviteUser": {
+                    "userId": userInfo.id,
+                    "userGroupNick": userInfo.userNick
+                  }
+                },
+                "clientMessageId": messageIdGenerator()
+              },
+              "groupId": props.nowSession.thirdID,
+              "chartType": 1,
+              "msgTime": time,
+              "objectType": 1
+            })
+          }
         }
         const groupData = await useAsyncData("getGroupInfo", {
           userId:userInfo.id,
@@ -259,31 +377,9 @@ const submit = async () => {
             thirdID: props.nowSession.thirdID,
         })
         loading.value = false;
-        const time = Date.now();
-        ipcRenderer.send("inviteUserIntoGroup",{
-          "sendUserId": userInfo.id,
-          "messageType": MESSAGE_TYPE.ADDGROUP,
-          "messageBody": {
-            "msgTime": time,
-            "joinGroupMessage": {
-              "beInviteUser": selectList.value.map((item) => {
-                return {
-                  userId: item.userId,
-                  userGroupNick: item.userNick,
-                }
-              }),
-              "inviteUser": {
-                "userId": userInfo.id,
-                "userGroupNick": userInfo.userNick
-              }
-            },
-            "clientMessageId": messageIdGenerator()
-          },
-          "groupId": props.nowSession.thirdID,
-          "chartType": 1,
-          "msgTime": time,
-          "objectType": 1
-        })
+        // 移除原先无条件发送 ADDGROUP 的逻辑
+        // const time = Date.now();
+        // ipcRenderer.send("inviteUserIntoGroup",{ ... })
       } catch(e) {
         console.log(e);
         loading.value = false;
@@ -436,6 +532,15 @@ const sendMsg = async (obj) => {
               </div>
             </div>
           </div>
+          <!-- 群聊邀请确认开启时显示留言输入框 -->
+          <div v-if="inviteConfirmEnabled && thirdType == 1 && addFrientType == 0 && !isCurrentUserGroupMaster && !isCurrentUserDeputyGroupMaster" class="messageInput">
+            <el-input
+              v-model="inviteMessage"
+              placeholder="输入您的留言"
+              style="border-radius: 32px"
+            >
+            </el-input>
+          </div>
         </div>
       </div>
       <span slot="footer" class="dialog-footer">
@@ -544,6 +649,11 @@ const sendMsg = async (obj) => {
 
   .deleicon {
     margin-left: auto;
+  }
+
+  .messageInput {
+    padding: 10px 0;
+    margin-top: -43px;
   }
 }
 :deep(.el-checkbox__label) {
