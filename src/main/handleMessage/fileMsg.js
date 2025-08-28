@@ -4,12 +4,14 @@ import ChatManager from "../SQLite/chatManager";
 import { genMsgData } from "./msgDataFactory";
 async function handleFileMessage(msgItem, isHistory) {
   let fileName = msgItem.messageBody.fileName;
-  if (msgItem.chartType === 1) {
-    if (fileName.includes("+filePath:")) {
-      const fileNameArr = fileName.split("+filePath:");
-      // 使用 +filePath: 后面的部分作为实际文件名，而不是前面的完整路径
-      fileName = fileNameArr[0] || fileNameArr[1];
-    }
+  if (fileName.includes("+filePath:")) {
+    const fileNameArr = fileName.split("+filePath:");
+    // 使用 +filePath: 后面的部分作为实际文件名，而不是前面的完整路径
+    fileName = fileNameArr[0] || fileNameArr[1];
+  }
+  if (fileName.includes("_$outside$_")) {
+    const fileNameArr = fileName.split("_$outside$_");
+    fileName = fileNameArr[1];
   }
   let msgData = Object.assign(await genMsgData(msgItem), {
     msgContent: JSON.stringify({
