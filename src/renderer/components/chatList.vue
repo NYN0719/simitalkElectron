@@ -2,7 +2,7 @@
   <div class="chat-list" id="chat-list">
     <LoadingComponent v-if="loading" style="position:absolute;width:100%" />
     <VirtList
-      itemKey="itemKey"
+      itemKey="clientMsgID"
       :list="chatListObj"
       :minSize="50"
       ref="scroller"
@@ -52,12 +52,7 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const scroller = ref(null);
 const chatStore = useChatStore();
-const chatListObj = computed(() => {
-  return chatStore.chatList.map(item => {
-   item.itemKey = item.clientMsgID+item.msgState
-    return item
-  })
-});
+const chatListObj = computed(() => chatStore.chatList);
 const nowSession = computed(() => chatStore.nowSession);
 const unreadInfo = computed(() => chatStore.unreadInfo);
 const observer = ref(null);
