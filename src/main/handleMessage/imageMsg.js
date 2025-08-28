@@ -25,6 +25,7 @@ async function downloadImage(msgItem, isHistory, msgData) {
     if (!res) {
       // msgItem.msgState = 3;
       // msgContent.msgState = 3;
+      msgContent.downloadStatus = 0;
     } else {
       msgContent.localUrl = res;
       msgContent.msgState = 2;
