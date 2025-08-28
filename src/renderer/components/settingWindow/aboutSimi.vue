@@ -411,7 +411,7 @@ onMounted(() => {
   .check-update-btn {
     padding: 8px 16px;
     background: #f0f0f0;
-    color: #666;
+    color: #000;
     font-size: 14px;
     border-radius: 6px;
     cursor: pointer;
