@@ -153,9 +153,8 @@ const imageStyle = computed(() => {
       width = height * ratio;
     }
     // 确保宽高不小于最小值
-    width = Math.max(width, 100);
-    height = Math.max(height, 100);
-    
+    // width = Math.max(width, 100);
+    // height = Math.max(height, 100);image.png
     return {
       width: width + "px",
       height: height + "px",

@@ -237,6 +237,8 @@ onBeforeUnmount(() => {
           word-break: break-all;
           margin-left: 10px;
           text-align: left;
+          user-select: text;
+          line-height: 1.5;
         }
       }
 
@@ -246,6 +248,7 @@ onBeforeUnmount(() => {
         margin-bottom: 16px;
         margin-top: 12px;
         line-height: 1;
+        user-select: text;
       }
 
       .qr-code-container {
