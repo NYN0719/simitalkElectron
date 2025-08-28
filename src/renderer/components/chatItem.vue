@@ -308,15 +308,17 @@ function getAddGroupMsg(){
     // 直接结构（pushDataChat 展开后）
     inviteUser = joinGroupMessage.inviteUser;
     beInviteUser = joinGroupMessage.beInviteUser;
-    // console.log('getAddGroupMsg: 找到顶层 joinGroupMessage', joinGroupMessage);
   } else if (data.messageBody && data.messageBody.joinGroupMessage) {
     // 嵌套在 messageBody 中的结构
     joinGroupMessage = data.messageBody.joinGroupMessage;
     inviteUser = joinGroupMessage.inviteUser;
     beInviteUser = joinGroupMessage.beInviteUser;
-    // console.log('getAddGroupMsg: 找到嵌套 joinGroupMessage', joinGroupMessage);
+  } else if (data.beInviteUser && data.inviteUser) {
+    // 历史消息：后端直接把邀请结构平铺在顶层（无 joinGroupMessage 包裹）
+    inviteUser = data.inviteUser;
+    beInviteUser = data.beInviteUser;
   } else {
-    console.warn('getAddGroupMsg: 未找到 joinGroupMessage', data);
+    console.warn('getAddGroupMsg: 未找到邀请结构', data);
   }
   
   // 确保数据存在
