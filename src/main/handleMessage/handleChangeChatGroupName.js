@@ -3,6 +3,7 @@ import { handleReadCallback } from '../socket/readCallback'
 import { notifyRenderer } from '../ipcMain/ipcMainEvents'
 import ChatManager from '../SQLite/chatManager'
 import { genMsgData } from './msgDataFactory'
+import { pushDataChat } from '../ipcMain/ipcMainChat'
 
 export default async function handleChangeChatGroupName(msgItem, isHistory) {   
     let msgContent = msgItem.messageBody.message;
