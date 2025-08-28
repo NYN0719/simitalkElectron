@@ -1160,7 +1160,7 @@ const handleBannerClick = (event) => {
               alt=""
               class="icon_more"
               @click="showMore"
-              :style="!isMac ? 'marginTop: 10px;' : '0'"
+              :style="{marginTop:!isMac ? '10px' : '0px'}"
             />
           </div>
           <div class="group-invite-tips" 
