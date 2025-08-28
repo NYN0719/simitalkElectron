@@ -37,11 +37,6 @@ import { getGroupList } from "@/common/utils/init";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import {setOrUpdateGroupUserAll} from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { createMessage } from "@/common/plugins/globalMessage";
-import { ElMessage } from 'element-plus'
-// 统一样式的成功提示（与全局保持一致）；并提供去重控制
-const showToast = (msg) => {
-  ElMessage({ message: msg, type: 'success', duration: 2000 });
-};
 // 获取好友列表
 const initFriendList = async () => {
   try {
@@ -314,14 +309,12 @@ const filteredList = computed(() => {
 const selectListCopy = ref([]); // 拷贝一份选中列表
 // 添加群成员
 const submit = async () => {
-  // 去重标记，防止同一次流程多处触发重复 toast
-  let toastShown = false;
   let isCreateGroup = false;
   loading.value = true;
   
   // 验证留言长度
   if (inviteConfirmEnabled.value && inviteMessage.value.length > 200) {
-    showToast(getI18nPath('inviteMessageTooLong'))
+    createMessage(getI18nPath('inviteMessageTooLong'))
     loading.value = false;
     return;
   }
@@ -340,7 +333,6 @@ const submit = async () => {
     try {
       const respones = await useAsyncData("kickOutGroupUser", data);
       if (respones.resultCode == 200) {
-        if (!toastShown) { showToast(getI18nPath('deleteUserSuces')); toastShown = true; }
         updateSessionobj(props.nowSession);
         const time = Date.now();
         ipcRenderer.send("kickOutGroupUser",{
@@ -471,12 +463,12 @@ const submit = async () => {
           
           // 在关闭窗口后显示成功提示
           setTimeout(() => {
-            if (!toastShown) { showToast(getI18nPath('creatChatSuces')); toastShown = true; }
+            createMessage(getI18nPath('creatChatSuces'));
           }, 100); // 延迟100ms确保窗口已关闭
         }
       } catch (error) {
         console.log(error)
-        if (!toastShown) { showToast(getI18nPath('creatChatFail')); toastShown = true; }
+        createMessage(getI18nPath('creatChatFail'))
       }
     }
   }
@@ -489,10 +481,10 @@ const submit = async () => {
     setTimeout(() => {
       if (props.addFrientType == 1) {
         // 踢人成功
-        if (!toastShown) { showToast(getI18nPath('deleteUserSuces')); toastShown = true; }
+        createMessage(getI18nPath('deleteUserSuces'));
       } else if (props.thirdType == 1) {
         // 添加群成员成功
-        if (!toastShown) { showToast(getI18nPath('addUserSuces')); toastShown = true; }
+        createMessage(getI18nPath('addUserSuces'));
       }
     }, 100); // 延迟100ms确保窗口已关闭
   }
