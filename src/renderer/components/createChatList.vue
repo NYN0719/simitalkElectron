@@ -279,6 +279,17 @@ const submit = async () => {
       // 如果群聊邀请确认开启，添加留言参数
       if (inviteConfirmEnabled.value) {
         data.invitationReason = inviteMessage.value;
+        // 打印权限和留言框状态
+        console.log('🔍 邀请用户入群:', {
+          isCurrentUserGroupMaster: isCurrentUserGroupMaster.value,
+          showMessageInput: true
+        });
+      } else {
+        // 打印权限和留言框状态
+        console.log('🔍 邀请用户入群:', {
+          isCurrentUserGroupMaster: isCurrentUserGroupMaster.value,
+          showMessageInput: false
+        });
       }
       try {
         const respones = await useAsyncData("addUser", data);
