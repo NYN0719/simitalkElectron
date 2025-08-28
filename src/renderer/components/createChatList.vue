@@ -24,29 +24,44 @@ import {setOrUpdateGroupUserAll} from "@/common/utils/ipcRender/ipcRenderGroupUs
 import { createMessage } from "@/common/plugins/globalMessage";
 // 获取好友列表
 const initFriendList = async () => {
-  const fiendListObj = await window.api.getFriendListOriginal()
-  const userInfo = await getUserInfo();
-  // 判断当前用户是否是群主 - 从filteredList中查找当前用户的isGroupMaster字段
-  const currentUserInGroup = props.filteredList.find(e => e.userId === userInfo.id);
-  isCurrentUserGroupMaster.value = currentUserInGroup?.isGroupMaster === 1;
-  // 判断当前用户是否是管理员 - 从filteredList中查找当前用户的isDeputyGroupMaster字段
-  isCurrentUserDeputyGroupMaster.value = currentUserInGroup?.isDeputyGroupMaster === 1;
-  // 获取群聊邀请确认状态
-  if (props.thirdType == 1 && props.addFrientType == 0) {
-    try {
-      const groupData = await useAsyncData("getGroupInfo", {
-        userId: userInfo.id,
-        groupId: props.nowSession.thirdID,
+  try {
+    // 并行加载数据，减少等待时间
+    const [fiendListObj, userInfo] = await Promise.all([
+      window.api.getFriendListOriginal(),
+      getUserInfo()
+    ]);
+    
+    console.log('🚀 通讯录数据加载完成:', {
+      fiendListObj: fiendListObj?.length || 0,
+      userInfo: userInfo?.id,
+      timestamp: new Date().toLocaleTimeString()
+    });
+    
+    // 判断当前用户是否是群主 - 从filteredList中查找当前用户的isGroupMaster字段
+    const currentUserInGroup = props.filteredList.find(e => e.userId === userInfo.id);
+    isCurrentUserGroupMaster.value = currentUserInGroup?.isGroupMaster === 1;
+    // 判断当前用户是否是管理员 - 从filteredList中查找当前用户的isDeputyGroupMaster字段
+    isCurrentUserDeputyGroupMaster.value = currentUserInGroup?.isDeputyGroupMaster === 1;
+    
+    // 获取群聊邀请确认状态 - 异步获取，不阻塞主流程
+    if (props.thirdType == 1 && props.addFrientType == 0) {
+      // 使用 Promise.resolve().then() 异步获取，不阻塞主流程
+      Promise.resolve().then(async () => {
+        try {
+          const groupData = await useAsyncData("getGroupInfo", {
+            userId: userInfo.id,
+            groupId: props.nowSession.thirdID,
+          });
+          if (groupData?.resultCode == 200) {
+            // 从返回数据中获取groupUserReport状态
+            const groupUserReport = groupData.content?.groupInfo?.groupUserReport;
+            inviteConfirmEnabled.value = groupUserReport === true;
+          }
+        } catch (error) {
+          console.error('获取群聊邀请确认状态失败:', error);
+        }
       });
-      if (groupData?.resultCode == 200) {
-        // 从返回数据中获取groupUserReport状态
-        const groupUserReport = groupData.content?.groupInfo?.groupUserReport;
-        inviteConfirmEnabled.value = groupUserReport === true;
-      }
-    } catch (error) {
-      console.error('获取群聊邀请确认状态失败:', error);
     }
-  }
 
   if (fiendListObj && fiendListObj.length > 0) {
     // 群聊添加成员
@@ -112,6 +127,12 @@ const initFriendList = async () => {
       friendList.value = fiendListObj;
     }
   }
+  
+  console.log('✅ friendList 设置完成:', friendList.value?.length || 0);
+  
+  } catch (error) {
+    console.error('❌ 初始化好友列表失败:', error);
+  }
 };
 
 const props = defineProps({
@@ -144,6 +165,20 @@ watch(() => [props.thirdType, props.addFrientType, props.nowSession, props.filte
     initFriendList();
   }
 }, { immediate: true });
+
+// 监听对话框显示状态，提前预加载通讯录数据
+watch(() => props.addFriendShow, (newVal, oldVal) => {
+  if (newVal && !oldVal) {
+    console.log('🎯 对话框打开，开始预加载通讯录数据');
+    // 对话框刚打开时，立即开始加载通讯录数据
+    if (props.thirdType !== undefined && props.addFrientType !== undefined && props.nowSession && props.filteredList) {
+      // 使用 nextTick 确保在下一个 tick 执行，避免阻塞 UI
+      nextTick(() => {
+        initFriendList();
+      });
+    }
+  }
+});
 
 const cancle = async () => {
   // 清空留言
