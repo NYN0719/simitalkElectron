@@ -911,6 +911,8 @@ const handleSidebarMouseEnter = () => {
     sidebar.style.overflow = "auto";
   }
 };
+ 
+const isMac = ref(false);
 
 onMounted(async () => {
   chatStore.userInfo = await getUserInfo();
@@ -945,6 +947,20 @@ onMounted(async () => {
   ipcRenderer.on("user-mute", (event, data) => {
     sessionGG(nowSession.value)
   })
+  // 获取系统信息
+  try {
+    const systemInfo = await ipcRenderer.invoke("get-system-info");
+    isMac.value = systemInfo.osName === "macOS";
+  } catch (error) {
+    console.error("获取系统信息失败:", error);
+    // 如果获取失败，使用 navigator 作为备选
+    isMac.value = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
+    console.log("使用备选方法检测系统:", {
+      platform: navigator.platform,
+      isMac: isMac.value,
+    });
+  }
+
 });
 const noChatBg = computed(() =>
   import.meta.env.VITE_APP_TYPE === "global"
@@ -1144,6 +1160,7 @@ const handleBannerClick = (event) => {
               alt=""
               class="icon_more"
               @click="showMore"
+              :style="!isMac ? 'marginTop: 10px;' : '0'"
             />
           </div>
           <div class="group-invite-tips" 
@@ -1670,18 +1687,18 @@ const handleBannerClick = (event) => {
       }
       .main-box-top {
         app-region: drag;
-        width: 100%;
+        width: 99%;
         /* height: 66px; */
         background-color: #f3f3f3;
         border-bottom: 1px solid #e0e0e0;
         display: flex;
         /* align-items: center; */
         justify-content: flex-start;
-        padding-left: 27px;
+        // padding-left: 27px;
         position: relative;
         flex-direction: column;
-        padding: 25px 0 5px 25px;
-
+        padding:20px 0 5px 25px;
+        min-height: 39px;
         .main-box-top-title {
           line-height: 22px;
           font-weight: 500;
