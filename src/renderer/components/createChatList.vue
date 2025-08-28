@@ -280,15 +280,24 @@ const submit = async () => {
       if (inviteConfirmEnabled.value) {
         data.invitationReason = inviteMessage.value;
         // 打印权限和留言框状态
-        console.log('🔍 邀请用户入群:', {
-          isCurrentUserGroupMaster: isCurrentUserGroupMaster.value,
-          showMessageInput: true
+        console.log('🔍 邀请用户入群 - 权限详情:', {
+          '当前用户身份': isCurrentUserGroupMaster.value ? '群主' : (isCurrentUserDeputyGroupMaster.value ? '副群主' : '普通成员'),
+          '群主权限': isCurrentUserGroupMaster.value,
+          '副群主权限': isCurrentUserDeputyGroupMaster.value,
+          '留言框状态': (isCurrentUserGroupMaster.value || isCurrentUserDeputyGroupMaster.value) ? '不显示(群主/副群主)' : '显示(普通成员)',
+          '留言内容': inviteMessage.value || '无',
+          '群聊邀请确认': '已开启',
+          '留言框显示条件': `inviteConfirmEnabled: ${inviteConfirmEnabled.value}, thirdType: ${props.thirdType}, addFrientType: ${props.addFrientType}, !isGroupMaster: ${!isCurrentUserGroupMaster.value}, !isDeputyGroupMaster: ${!isCurrentUserDeputyGroupMaster.value}`
         });
       } else {
         // 打印权限和留言框状态
-        console.log('🔍 邀请用户入群:', {
-          isCurrentUserGroupMaster: isCurrentUserGroupMaster.value,
-          showMessageInput: false
+        console.log('🔍 邀请用户入群 - 权限详情:', {
+          '当前用户身份': isCurrentUserGroupMaster.value ? '群主' : (isCurrentUserDeputyGroupMaster.value ? '副群主' : '普通成员'),
+          '群主权限': isCurrentUserGroupMaster.value,
+          '副群主权限': isCurrentUserDeputyGroupMaster.value,
+          '留言框状态': '隐藏(群聊邀请确认已关闭)',
+          '群聊邀请确认': '已关闭',
+          '留言框显示条件': `inviteConfirmEnabled: ${inviteConfirmEnabled.value}, thirdType: ${props.thirdType}, addFrientType: ${props.addFrientType}`
         });
       }
       try {
