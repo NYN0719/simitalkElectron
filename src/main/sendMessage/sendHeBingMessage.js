@@ -54,14 +54,12 @@ async function sendHeBingMessage(msgItem, isHistory) {
       : null;
     try {
       await ChatManager.insertChatData({...msgData,sessionID:msgItem.groupId,chatType:1})
-      setTimeout(()=>{
-        pushDataChat({
-          thirdID: msgItem.groupId,
-          thirdType: msgItem.chartType,
-          msgData,
-          isSelf: true
-        });
-      },100)
+      pushDataChat({
+        thirdID: msgItem.groupId,
+        thirdType: msgItem.chartType,
+        msgData,
+        isSelf: true
+      });
     } catch (error) {
       console.error("sendHeBingMessage insertGroupChatToTable error", error);
     }

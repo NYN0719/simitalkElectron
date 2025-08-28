@@ -1,8 +1,8 @@
 <template>
   <div class="chat-list" id="chat-list">
-    <LoadingComponent v-if="loading" style="position:absolute;width:100%" />
+    <LoadingComponent v-if="loading" style="position: absolute; width: 100%" />
     <VirtList
-      itemKey="itemKey"
+      itemKey="clientMsgID"
       :list="chatListObj"
       :minSize="50"
       ref="scroller"
@@ -21,13 +21,25 @@
         <SensitiveWordsCheck :msg="itemData" />
       </template>
     </VirtList>
-    <div v-if="chatStore.unreadInfo.unreadCount > 4" class="unread-reminder" @click="locateUnreadMsg">
+    <div
+      v-if="chatStore.unreadInfo.unreadCount > 4"
+      class="unread-reminder"
+      @click="locateUnreadMsg"
+    >
       <img src="@/assets/doubleArrow.svg" />
-      {{unreadInfo.unreadCount>99?'99+':unreadInfo.unreadCount}} {{ getI18nPath("unreadMsg") }}
+      {{ unreadInfo.unreadCount > 99 ? "99+" : unreadInfo.unreadCount }}
+      {{ getI18nPath("unreadMsg") }}
     </div>
-    <div v-if="unreadInfo.unreadNewMsgCount > 0" class="newMsg-reminder" @click="locateNewMsg">
+    <div
+      v-if="unreadInfo.unreadNewMsgCount > 0"
+      class="newMsg-reminder"
+      @click="locateNewMsg"
+    >
       <img src="@/assets/doubleArrow.svg" />
-      {{unreadInfo.unreadNewMsgCount>99?'99+':unreadInfo.unreadNewMsgCount}} {{ getI18nPath("newMsg") }}
+      {{
+        unreadInfo.unreadNewMsgCount > 99 ? "99+" : unreadInfo.unreadNewMsgCount
+      }}
+      {{ getI18nPath("newMsg") }}
     </div>
   </div>
 </template>
@@ -39,7 +51,7 @@ import {
   nextTick,
   onMounted,
   onBeforeUnmount,
-  watch
+  watch,
 } from "vue";
 import { useChatStore } from "@/store/pinia";
 import { delay } from "../common/utils";
@@ -52,12 +64,7 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const scroller = ref(null);
 const chatStore = useChatStore();
-const chatListObj = computed(() => {
-  return chatStore.chatList.map(item => {
-   item.itemKey = item.clientMsgID+item.msgState
-    return item
-  })
-});
+const chatListObj = computed(() => chatStore.chatList);
 const nowSession = computed(() => chatStore.nowSession);
 const unreadInfo = computed(() => chatStore.unreadInfo);
 const observer = ref(null);
@@ -88,28 +95,24 @@ const handleMediaLoaded = () => {
 // };
 // 判断是否滚动到底部
 // 优化的滚动到底部方法
-const scrollToBottom = async (force = false) => {
-    chatStore.updateUnreadInfo({
-        unreadNewMsg: "",
-        unreadNewMsgCount: 0,
-    })
+const scrollToBottom = async () => {
+  chatStore.updateUnreadInfo({
+    unreadNewMsg: "",
+    unreadNewMsgCount: 0,
+  });
+
   if (!scroller.value) {
     console.error("scroller is null");
     return;
   }
+
   lastScrollTop = 0;
   loading.value = false;
   await nextTick();
-  document.getElementById('chat-list-vir').scrollTop = 9999999
 
-  // scroller.value.scrollToBottom();
-  // chatStore.chatListIsScrolledToBottom = true;
-  // 添加延迟，确保媒体内容已加载
-  setTimeout(() => {
-    scroller.value?.scrollToBottom();
-    document.getElementById('chat-list-vir').scrollTop = 9999999
-    chatStore.chatListIsScrolledToBottom = true;
-  },50)
+  // 统一使用虚拟滚动组件的方法
+  scroller.value.scrollToBottom();
+  chatStore.chatListIsScrolledToBottom = true;
 };
 
 // 优化的防抖函数
@@ -128,7 +131,7 @@ const debounce = (func, wait, immediate = false) => {
 };
 
 /**
- * 
+ *
  * @param type after | before 默认before
  */
 const loadMore = async (type) => {
@@ -137,24 +140,29 @@ const loadMore = async (type) => {
     loading.value = true;
     if (!chatListObj?.value[0]?.msgTime) return;
 
-    const msgTime = type==="after"?chatListObj.value[chatListObj.value.length-1].msgTime:chatListObj.value[0].msgTime;
+    const msgTime =
+      type === "after"
+        ? chatListObj.value[chatListObj.value.length - 1].msgTime
+        : chatListObj.value[0].msgTime;
     const list = await chatStore.getChaList({
       msgTime,
       thirdID: nowSession.value.thirdID,
-      beforeOrAfter: type
+      beforeOrAfter: type,
     });
 
     if (type != "after" && list?.length && scroller.value) {
       await nextTick();
       // 不用组件scrollToIndex，因为组件会计算位置，导致多选消息跳转位置上移
       // scroller.value.scrollToIndex(list.length);
-      if(list.length > 0){
-        const last = chatListObj.value[list.length-1]
-        document.getElementById(last.clientMsgID).scrollIntoView({ block: 'start',inline: 'nearest' })
+      if (list.length > 0) {
+        const last = chatListObj.value[list.length - 1];
+        document
+          .getElementById(last.clientMsgID)
+          .scrollIntoView({ block: "start", inline: "nearest" });
       }
     }
   } catch (error) {
-    console.error('加载消息失败:', error);
+    console.error("加载消息失败:", error);
   } finally {
     loading.value = false;
   }
@@ -166,26 +174,41 @@ const debouncedLoadMore = debounce(loadMore, 200);
 // 优化的滚动处理函数
 let lastScrollTop = 0;
 const handleScroll = (event) => {
-  if(!isMounted.value) return;
+  if (!isMounted.value) return;
   const { scrollTop, scrollHeight, clientHeight } = event.target;
   const scrollDiff = lastScrollTop - scrollTop;
-  // 检测是否滚动到底部
-  chatStore.chatListIsScrolledToBottom = Math.abs(scrollHeight - clientHeight - scrollTop) < 10;
+  // 检测是否滚动到底部（使用更宽松的阈值）
+  chatStore.chatListIsScrolledToBottom =
+    Math.abs(scrollHeight - clientHeight - scrollTop) < 100;
   if (scrollDiff > 0 && scrollDiff < 200 && scrollTop <= 50) {
     debouncedLoadMore("before");
-  }else if(scrollDiff<0 && scrollDiff > -100 && chatStore.chatListIsScrolledToBottom){
+  } else if (
+    scrollDiff < 0 &&
+    scrollDiff > -100 &&
+    chatStore.chatListIsScrolledToBottom
+  ) {
     debouncedLoadMore("after");
   }
   lastScrollTop = scrollTop;
 };
 const scrollToMessage = (clientMsgID) => {
-  const message = chatListObj.value.find(item => item.clientMsgID === clientMsgID);
-  if(message){
+  const messageIndex = chatListObj.value.findIndex(
+    (item) => item.clientMsgID === clientMsgID
+  );
+  if (messageIndex !== -1) {
     nextTick(() => {
-      document.getElementById(message.clientMsgID).scrollIntoView({ block: 'start',inline: 'nearest' })
-    })
+      // 优先使用虚拟滚动组件的方法
+      scroller.value?.scrollToIndex(messageIndex);
+      // 备用方案：直接滚动到元素
+      setTimeout(() => {
+        const element = document.getElementById(clientMsgID);
+        if (element) {
+          element.scrollIntoView({ block: "center", inline: "nearest" });
+        }
+      }, 100);
+    });
   }
-}
+};
 
 onMounted(() => {
   eventBus.on("scrollToBottom", scrollToBottom);
@@ -193,7 +216,7 @@ onMounted(() => {
 
   // 初始化时滚动到底部
   nextTick(() => {
-    scrollToBottom(true);
+    scrollToBottom();
   });
 });
 
@@ -202,128 +225,135 @@ onBeforeUnmount(() => {
   eventBus.off("scrollToMessage", scrollToMessage);
 });
 
-watch(() => chatStore.locateClientMsgId, (newVal, oldVal) => {
-  if(newVal && newVal !== oldVal) {
-    console.log("定位消息ID:", newVal);
-        // 循环检测直到页面上出现要查找的节点，然后滚动到视口内
-    const scrollToTarget = () => {
-      const targetElement = document.getElementById(newVal);
-        if (targetElement) {
-            console.log("定位到消息ID:", newVal);
-            setTimeout(()=>{
-                targetElement.scrollIntoView({inline: 'nearest',block:"center"});
-              setTimeout(()=>{
-                chatStore.locateClientMsgId = null; // 清除定位ID
-              },1000)
-            },50)
+watch(
+  () => chatStore.locateClientMsgId,
+  (locateId, oldVal) => {
+    if (locateId && locateId !== oldVal) {
+      console.log("定位消息ID:", locateId);
 
-        } else {
-          // 如果没有找到目标元素，100ms后再次尝试
-          setTimeout(scrollToTarget, 20);
-        }
-    };
+      // 使用统一的滚动方法
+      scrollToMessage(locateId);
 
-    // 开始检测
-    setTimeout(scrollToTarget, 20);
-  }
-});
-
-function scrollerItemResize(){
-    return;
-    if(chatStore.locateClientMsgId){
+      // 清除定位ID
       setTimeout(() => {
-        document.getElementById(chatStore.locateClientMsgId).scrollIntoView({ block: 'center',inline: 'nearest' });
-      },10)
+        chatStore.locateClientMsgId = null;
+      }, 1000);
     }
+  }
+);
+
+function scrollerItemResize() {
+  // 当虚拟滚动项目大小改变时，如果有定位需求则重新定位
+  if (chatStore.locateClientMsgId) {
+    setTimeout(() => {
+      scrollToMessage(chatStore.locateClientMsgId);
+    }, 10);
+  }
 }
 const isMounted = ref(false);
 // 是否渲染完成，用于判断是否可以监听滚动
-watch(()=>chatStore.isGetChatListFinish,(val)=>{
-  if(val){
-    isMounted.value = false;
-    setTimeout(()=>{
-      isMounted.value = true;
-    },100)
+watch(
+  () => chatStore.isGetChatListFinish,
+  (val) => {
+    if (val) {
+      isMounted.value = false;
+      setTimeout(() => {
+        isMounted.value = true;
+      }, 100);
+    }
+  },
+  {
+    immediate: true,
   }
-},{
-  immediate: true
-})
+);
 
-watch(chatListObj, (newVal) => {
-    observer.value = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting || entry.intersectionRatio > 0) {
-          // console.log('元素进入视口',entry.target.id,chatStore.unreadInfo.unreadNewMsg);
-          if(entry.target.id === chatStore.unreadInfo.earliestUnreadMsg){
-            chatStore.updateUnreadInfo({
-              earliestUnreadMsg: "",
-              unreadCount: 0
-            });
+watch(
+  chatListObj,
+  (newVal) => {
+    observer.value = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting || entry.intersectionRatio > 0) {
+            // console.log('元素进入视口',entry.target.id,chatStore.unreadInfo.unreadNewMsg);
+            if (entry.target.id === chatStore.unreadInfo.earliestUnreadMsg) {
+              chatStore.updateUnreadInfo({
+                earliestUnreadMsg: "",
+                unreadCount: 0,
+              });
+            }
+            if (entry.target.id === chatStore.unreadInfo.unreadNewMsg) {
+              console.log("clear new msg");
+              chatStore.updateUnreadInfo({
+                unreadNewMsg: "",
+                unreadNewMsgCount: 0,
+              });
+            }
+          } else {
+            // console.log('元素离开视口');
           }
-          if(entry.target.id === chatStore.unreadInfo.unreadNewMsg){
-            console.log('clear new msg');
-            chatStore.updateUnreadInfo({
-              unreadNewMsg: "",
-              unreadNewMsgCount: 0
-            });
-          }
-        } else {
-          // console.log('元素离开视口');
-        }
-      });
-    }, {
-      threshold: 0 // 0表示只要有像素进入视口就触发
-    });
-  
+        });
+      },
+      {
+        threshold: 0, // 0表示只要有像素进入视口就触发
+      }
+    );
+
     nextTick(() => {
-      const elements = document.querySelectorAll('.chat-item-box');
-      elements.forEach(element => observer.value.observe(element));
+      const elements = document.querySelectorAll(".chat-item-box");
+      elements.forEach((element) => observer.value.observe(element));
     });
-}, { immediate: true });
+  },
+  { immediate: true }
+);
 
 function locateUnreadMsg() {
   if (unreadInfo.value.unreadCount > 0) {
     const sessionID = chatStore.nowSession.thirdID;
     const chatList = chatStore.chatList;
-    const loadedMsg = chatList.find((item) => item.clientMsgID === unreadInfo.value.earliestUnreadMsg);
-    if(loadedMsg){
+    const loadedMsg = chatList.find(
+      (item) => item.clientMsgID === unreadInfo.value.earliestUnreadMsg
+    );
+    if (loadedMsg) {
       chatStore.locateClientMsgId = loadedMsg.clientMsgID;
-    }else{
-      chatStore.getChaList({ thirdID:chatStore.nowSession.thirdID, isFirst: true, locateMsgId: unreadInfo.value.earliestUnreadMsg});
+    } else {
+      chatStore.getChaList({
+        thirdID: chatStore.nowSession.thirdID,
+        isFirst: true,
+        locateMsgId: unreadInfo.value.earliestUnreadMsg,
+      });
       chatStore.locateClientMsgId = unreadInfo.value.earliestUnreadMsg;
     }
-    setTimeout(()=>{
+    setTimeout(() => {
       chatStore.updateUnreadInfo({
         earliestUnreadMsg: "",
         unreadCount: 0,
-        thirdID:sessionID,
-        checkThirdID: true
+        thirdID: sessionID,
+        checkThirdID: true,
       });
-    },1000)
+    }, 1000);
   }
 }
 
-function locateNewMsg(){
-    
-    const chatList = chatStore.chatList;
-    const loadedMsg = chatList.find((item) => item.clientMsgID === unreadInfo.value.unreadNewMsg);
-    if(loadedMsg){
-      chatStore.locateClientMsgId = loadedMsg.clientMsgID;
-    }else{
-      // chatStore.getChaList({ thirdID:chatStore.nowSession.thirdID, isFirst: true, locateMsgId: unreadInfo.value.unreadNewMsg});
-      // chatStore.locateClientMsgId = unreadInfo.value.unreadNewMsg;
-      chatStore.changeNowSession({
-        thirdID: chatStore.nowSession.thirdID,
-        chartType: chatStore.nowSession.thirdType,
-        sessionPic: chatStore.nowSession.sessionPic,
-        sessionName: chatStore.nowSession.sessionName,
-        locateMsgId: unreadInfo.value.unreadNewMsg,
-        isFirst: true
-      });
-    }
-  
+function locateNewMsg() {
+  const chatList = chatStore.chatList;
+  const loadedMsg = chatList.find(
+    (item) => item.clientMsgID === unreadInfo.value.unreadNewMsg
+  );
+  if (loadedMsg) {
+    chatStore.locateClientMsgId = loadedMsg.clientMsgID;
+  } else {
+    // chatStore.getChaList({ thirdID:chatStore.nowSession.thirdID, isFirst: true, locateMsgId: unreadInfo.value.unreadNewMsg});
+    // chatStore.locateClientMsgId = unreadInfo.value.unreadNewMsg;
+    chatStore.changeNowSession({
+      thirdID: chatStore.nowSession.thirdID,
+      chartType: chatStore.nowSession.thirdType,
+      sessionPic: chatStore.nowSession.sessionPic,
+      sessionName: chatStore.nowSession.sessionName,
+      locateMsgId: unreadInfo.value.unreadNewMsg,
+      isFirst: true,
+    });
+  }
 }
-
 </script>
 
 <style scoped lang="less">
@@ -336,32 +366,33 @@ function locateNewMsg(){
   position: relative;
 }
 
-.unread-reminder,.newMsg-reminder {
+.unread-reminder,
+.newMsg-reminder {
   position: absolute;
   top: 16px;
   right: 0;
-  background: #FFF;
+  background: #fff;
   color: #1677ff;
   padding: 8px 10px 8px 20px;
   border-radius: 16px 0 0 16px;
   font-size: 16px;
   font-weight: 400;
   z-index: 10;
-  box-shadow: 0 2px 8px rgba(22,119,255,0.12);
+  box-shadow: 0 2px 8px rgba(22, 119, 255, 0.12);
   display: flex;
   align-items: center;
   cursor: pointer;
-  img{
+  img {
     width: 20px;
     height: 20px;
   }
 }
 
-.newMsg-reminder{
+.newMsg-reminder {
   top: auto;
   bottom: 16px;
 }
-.newMsg-reminder img{
+.newMsg-reminder img {
   transform: rotate(180deg);
 }
 </style>

@@ -9,7 +9,8 @@ async function changeMsgState(msgItem) {
   const clientMessageId = msgItem.clientMessageId;
   const messageId = msgItem.messageId;
   // 兼容不同回执字段：优先 friendUserId/groupId，其次 clientTableId
-  let sessionID = Number(msgItem.chartType) === 0 ? msgItem.friendUserId : msgItem.groupId;
+  let sessionID =
+    Number(msgItem.chartType) === 0 ? msgItem.friendUserId : msgItem.groupId;
   if (!sessionID && msgItem.clientTableId) {
     sessionID = msgItem.clientTableId;
   }
@@ -25,7 +26,7 @@ async function changeMsgState(msgItem) {
     }
   } else if (Number(msgItem.chartType) === 1) {
     //{"objectType":"3","chartType":"1","groupId":"203","clientMessageId":"46d4b7545a06436781468be8c6d402b1","messageId":"774a80ea9f0348e99604e0c7edc5596a","sendState":"200","stateDescribe":"鎴愬姛","responseTime":1716189110802}
-     targetId = Number(msgItem.groupId);
+    targetId = Number(msgItem.groupId);
   }
   updateDataChat({
     thirdID: targetId,
