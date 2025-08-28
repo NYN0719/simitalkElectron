@@ -229,8 +229,15 @@ export const useChatStore = defineStore("SimiTalk", () => {
     chatList.value = data;
   }
  function checkScrollToBottom(){
-   // 对于虚拟滚动，如果用户在底部附近，就自动滚动到底部
-   if (chatListIsScrolledToBottom.value) {
+   //检查滚动高度
+   const chatListNode = document.getElementById("chat-list-vir");
+   if (
+     chatListNode &&
+     chatListNode.children[0].clientHeight -
+       chatListNode.clientHeight -
+       chatListNode.scrollTop <
+       50
+   ) {
      eventBus.emit("scrollToBottom");
    }
  }
@@ -238,7 +245,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     const { thirdID, msgData, isSelf } = data;
     if (String(nowSession.value.thirdID) === String(thirdID)) {
       chatList.value.push(msgData);
-      
+      checkScrollToBottom()
       if (data.msgBelong !== 0) {
         chatList.value = Array.from(
           new Map(chatList.value.map((item) => [item.msgTime, item])).values()
@@ -246,22 +253,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
       }
 
       if (isSelf) {
-        // 自己发送的消息总是滚动到底部
-        nextTick(() => {
-          eventBus.emit("scrollToBottom");
-        });
-        
-        // 如果是转发消息，设置一个延迟滚动，确保状态更新后也能滚动
-        if (msgData.msgType === 30) {
-          setTimeout(() => {
-            if (chatListIsScrolledToBottom.value) {
-              eventBus.emit("scrollToBottom");
-            }
-          }, 2000); // 2秒后再次检查并滚动
-        }
-      } else {
-        // 别人发送的消息，只有在底部附近才滚动
-        checkScrollToBottom();
+        // eventBus.emit("scrollToBottom");
+        // 当用户在群聊中发送消息时，清除该群的@提醒状态
+        // if (sessionCallIds.value.has(thirdID)) {
+        //   sessionCallIds.value.delete(thirdID);
+        // }
       }
     }
   }
@@ -351,35 +347,14 @@ export const useChatStore = defineStore("SimiTalk", () => {
         }
       }
       if (updated) {
-        // 强制触发响应式更新
-        chatList.value = [...chatList.value];
-        
-        // 检查是否需要滚动到底部
-        const shouldScrollToBottom = () => {
-          // 如果用户不在底部附近，不自动滚动
-          if (!chatListIsScrolledToBottom.value) return false;
-          
-          // 检查最后几条消息
-          const lastMessages = chatList.value.slice(-10);
-          const updatedMessage = lastMessages.find(msg => msg.clientMsgID === clientMsgID);
-          
-          // 如果更新的是自己发送的消息
-          if (updatedMessage && updatedMessage.msgBelong === 0) {
-            // 检查最后5条消息是否都是成功状态的自己发送的消息
-            const recentSelfMessages = chatList.value.slice(-5).filter(msg => msg.msgBelong === 0);
-            const allSuccess = recentSelfMessages.every(msg => msg.msgState === 2);
-            
-            // 如果最近的自己发送的消息都成功了，或者这是最后一条消息，就滚动
-            return allSuccess || updatedMessage === chatList.value[chatList.value.length - 1];
-          }
-          
-          return false;
-        };
-        
-        if (shouldScrollToBottom()) {
-          nextTick(() => {
-            eventBus.emit("scrollToBottom");
-          });
+        if(chatList.value.length == 1){
+          let item = chatList.value[0];
+          chatList.value = [];
+          setTimeout(() => {
+            chatList.value = [item];
+          }, 0);
+        }else{
+          chatList.value = [...chatList.value];
         }
       }
     }
