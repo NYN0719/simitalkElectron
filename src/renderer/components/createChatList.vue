@@ -15,13 +15,18 @@ const selectList = ref([]); // 选中的好友列表
 const friendList = ref([]); // 好友列表
 const loading = ref(false);
 const inviteMessage = ref(""); // 邀请留言
-const inviteConfirmEnabled = ref(false); // 群聊邀请确认是否开启
+const inviteConfirmEnabled = ref(""); // 群聊邀请确认是否开启
 const isCurrentUserGroupMaster = ref(false); // 当前用户是否为群主
 const isCurrentUserDeputyGroupMaster = ref(false); // 当前用户是否为副群主
+// 最小改动：请求序号 + 群ID 校验，避免其他群回包污染
+let reqSeq = 0;
+// 服务端就绪门控：至少有一次当前群的有效回包才允许显示留言框
+const inviteReadyFromServer = ref(false);
 
 // 计算属性：确保权限状态的稳定性
 const shouldShowMessageInput = computed(() => {
-  const showInput = inviteConfirmEnabled.value && 
+  const showInput = inviteReadyFromServer.value &&
+                   inviteConfirmEnabled.value && 
                    props.thirdType === 1 && 
                    props.addFrientType === 0 && 
                    !isCurrentUserGroupMaster.value && 
@@ -51,27 +56,56 @@ const initFriendList = async () => {
   // 设置权限状态，添加类型转换确保是布尔值
   isCurrentUserGroupMaster.value = Boolean(currentUserInGroup?.isGroupMaster === 1);
   isCurrentUserDeputyGroupMaster.value = Boolean(currentUserInGroup?.isDeputyGroupMaster === 1);
+  // 标记角色信息已就绪
+  // roleReady.value = true; // 移除旧的 roleReady
   
 
     
     // 获取群聊邀请确认状态 - 异步获取，不阻塞主流程
     if (props.thirdType == 1 && props.addFrientType == 0) {
       // 使用 Promise.resolve().then() 异步获取，不阻塞主流程
+      // 重置门控，等待一次当前群有效回包
+      inviteReadyFromServer.value = false;
       Promise.resolve().then(async () => {
         try {
+          // 记录请求序号与目标群ID
+          const targetGroupId = props.nowSession.thirdID;
+          const myReq = ++reqSeq;
           const groupData = await useAsyncData("getGroupInfo", {
             userId: userInfo.id,
-            groupId: props.nowSession.thirdID,
+            groupId: targetGroupId,
           });
+          // 回包校验：仅处理最新请求，且群ID一致，且回包群ID匹配
+          if (myReq !== reqSeq) return;
+          if (targetGroupId !== props.nowSession.thirdID) return;
+          const respGroupId = groupData?.content?.groupInfo?.id ?? groupData?.content?.groupInfo?.groupId;
+          if (respGroupId !== targetGroupId) return;
           if (groupData?.resultCode == 200) {
             // 从返回数据中获取groupUserReport状态
             const groupUserReport = groupData.content?.groupInfo?.groupUserReport;
             inviteConfirmEnabled.value = groupUserReport === true;
+            // 以服务端为准校准角色
+            const serverUserList = groupData.content?.groupInfo?.userList || [];
+            const meOnServer = serverUserList.find((u) => u.userId === userInfo.id);
+            if (meOnServer) {
+              isCurrentUserDeputyGroupMaster.value = meOnServer.isDeputyGroupMaster == 1;
+            }
+            if (groupData.content?.groupInfo?.groupUserId) {
+              isCurrentUserGroupMaster.value = groupData.content.groupInfo.groupUserId === userInfo.id;
+            }
           }
+          // 通过一次有效回包后允许显示
+          inviteReadyFromServer.value = true;
         } catch (error) {
           console.error('获取群聊邀请确认状态失败:', error);
+          // 失败也抬起门控，但不开启留言框
+          inviteConfirmEnabled.value = false;
+          inviteReadyFromServer.value = true;
         }
       });
+    } else {
+      // 非群聊添加成员场景，直接标记就绪，避免阻塞 UI
+      // inviteReady.value = true; // 移除旧的 inviteReady
     }
 
   if (fiendListObj && fiendListObj.length > 0) {
@@ -173,6 +207,10 @@ const emit = defineEmits(["update:modelValue", "getList"]);
 import { watch } from 'vue';
 watch(() => [props.thirdType, props.addFrientType, props.nowSession, props.filteredList], () => {
   if (props.thirdType !== undefined && props.addFrientType !== undefined && props.nowSession && props.filteredList) {
+    // 重置就绪态与请求序号，避免使用上一次的状态
+    // roleReady.value = false; // 移除旧的 roleReady
+    // inviteReady.value = false; // 移除旧的 inviteReady
+    // groupInfoRequestId++; // 移除旧的 groupInfoRequestId
     initFriendList();
   }
 }, { immediate: true });
@@ -184,6 +222,10 @@ watch(() => props.addFriendShow, (newVal, oldVal) => {
     if (props.thirdType !== undefined && props.addFrientType !== undefined && props.nowSession && props.filteredList) {
       // 使用 nextTick 确保在下一个 tick 执行，避免阻塞 UI
       nextTick(() => {
+        // 打开时同样重置就绪态，确保显示判断基于新一轮数据
+        // roleReady.value = false; // 移除旧的 roleReady
+        // inviteReady.value = false; // 移除旧的 inviteReady
+        // groupInfoRequestId++; // 移除旧的 groupInfoRequestId
         initFriendList();
       });
     }
