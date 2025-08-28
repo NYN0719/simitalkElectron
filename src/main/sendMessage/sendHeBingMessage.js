@@ -53,6 +53,7 @@ async function sendHeBingMessage(msgItem, isHistory) {
       ? JSON.stringify(msgItem.messageBody.callIdList)
       : null;
     try {
+      console.log('msgItem',msgItem)
       await ChatManager.insertChatData({...msgData,sessionID:msgItem.groupId,chatType:1})
       pushDataChat({
         thirdID: msgItem.groupId,
@@ -64,7 +65,13 @@ async function sendHeBingMessage(msgItem, isHistory) {
       console.error("sendHeBingMessage insertGroupChatToTable error", error);
     }
   }
-  const localSession = await SessionManager.getSessionByThirdID(msgData.friendUserId || msgData.groupId) || [];
+  let targetId;
+  if (msgItem.chartType === 0) {
+    targetId = msgItem.friendUserId || msgItem.clientTableId;
+  } else {
+    targetId = msgItem.groupId || msgItem.clientTableId;
+  }
+  const localSession = await SessionManager.getSessionByThirdID(targetId) || [];
   let sessionItemData = {
     ...localSession[0],
     sessionContent: getSessionContent(msgData, localSession[0]),
