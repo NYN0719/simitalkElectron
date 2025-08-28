@@ -6,47 +6,45 @@
         <span class="title">{{ getI18nPath('title') }}</span>
       </div>
     </div>
-
-    <!-- 主内容区域 -->
-    <div class="content-container">
-      <div class="qr-content">
-        <!-- 群信息 -->
-        <div class="group-info">
-          <div class="group-avatar">
-            <img :src="groupInfo.faceURL || defaultAvatar" :alt="groupInfo.groupName" />
+    <div class="out-container">
+      <!-- 主内容区域 -->
+      <div class="content-container">
+        <div class="qr-content">
+          <!-- 群信息 -->
+          <div class="group-info">
+            <div class="group-avatar">
+              <img :src="groupInfo.faceURL || defaultAvatar" :alt="groupInfo.groupName" />
+            </div>
+            <div class="group-name">{{ groupInfo.groupName }} </div>
           </div>
-          <div class="group-name">{{ groupInfo.groupName }} <span style="white-space: nowrap;">({{ groupInfo.groupUserCount }})</span></div>
-        </div>
-        <el-divider style="margin: 0"/>
+          <el-divider style="margin: 0" />
 
-        <!-- 提示文字 -->
-        <div class="tip-text">{{ getI18nPath('tips') }}</div>
+          <!-- 提示文字 -->
+          <div class="tip-text">{{ getI18nPath('tips') }}</div>
 
-        <!-- 二维码区域 -->
-        <div class="qr-code-container" ref="qrCodeContainer" >
-          <img 
-            v-if="qrCodeUrl" 
-            :src="qrCodeUrl" 
-            :alt="getI18nPath('title')" 
-            class="qr-code-image"
-            @error="onQrCodeError"
-            :class="{'whiteMask':groupInfo.groupUserReport==1}"
-          />
-          <div v-else class="qr-code-loading">
-            <el-icon class="loading-icon"><Loading /></el-icon>
+          <!-- 二维码区域 -->
+          <div class="qr-code-container" ref="qrCodeContainer">
+            <img v-if="qrCodeUrl" :src="qrCodeUrl" :alt="getI18nPath('title')" class="qr-code-image"
+              @error="onQrCodeError" :class="{ 'whiteMask': groupInfo.groupUserReport == 1 }" />
+            <div v-else class="qr-code-loading">
+              <el-icon class="loading-icon">
+                <Loading />
+              </el-icon>
+            </div>
+            <p v-if="groupInfo.groupUserReport == 1" class="checkTips">{{ getI18nPath('checkTips') }}</p>
           </div>
-          <p v-if="groupInfo.groupUserReport==1" class="checkTips">{{ getI18nPath('checkTips') }}</p>
         </div>
       </div>
+      <!-- 底部文字 -->
+      <div class="bottom-text">{{ getI18nPath('joinGroup') }}</div>
+      <!-- 保存按钮 -->
+      <div class="save-button-container" v-if="groupInfo.groupUserReport == 0">
+        <el-button type="text" @click="saveQrCode" class="save-button">
+          {{ getI18nPath('saveImage') }}
+        </el-button>
+      </div>
     </div>
-    <!-- 底部文字 -->
-    <div class="bottom-text">{{ getI18nPath('joinGroup') }}</div>
-    <!-- 保存按钮 -->
-    <div class="save-button-container" v-if="groupInfo.groupUserReport==0">
-      <el-button type="text" @click="saveQrCode" class="save-button">
-        {{ getI18nPath('saveImage') }}
-      </el-button>
-    </div>
+
   </div>
 </template>
 
@@ -74,8 +72,8 @@ const defaultAvatar = ref(new URL('../assets/def.png', import.meta.url).href)
 
 // 初始化数据
 const initQrCode = (query) => {
-  const { groupName, faceURL, groupQrcodeUrl, groupUserCount,groupUserReport } = query
-  
+  const { groupName, faceURL, groupQrcodeUrl, groupUserCount, groupUserReport } = query
+
   groupInfo.value = {
     groupName: decodeURIComponent(groupName || ''),
     faceURL: decodeURIComponent(faceURL || ''),
@@ -83,7 +81,7 @@ const initQrCode = (query) => {
     groupUserCount: decodeURIComponent(groupUserCount || ''),
     groupUserReport: decodeURIComponent(groupUserReport || ''),
   }
-  
+
   // 设置二维码URL
   if (groupInfo.value.groupQrcodeUrl) {
     qrCodeUrl.value = groupInfo.value.groupQrcodeUrl
@@ -112,16 +110,30 @@ const saveQrCode = async () => {
       }
       ipcRenderer.removeListener('save-qr-code-response', handleSaveFileResponse)
     }
-    
+
     ipcRenderer.on('save-qr-code-response', handleSaveFileResponse)
-    
+
+    // 获取content-container元素的位置和尺寸
+    const contentContainer = document.querySelector('.content-container')
+    if (!contentContainer) {
+      createMessage(getI18nPath('saveFail'))
+      return
+    }
+
+    const rect = contentContainer.getBoundingClientRect()
+
     // 生成文件名
     const fileName = `${groupInfo.value.groupName || getI18nPath('group')}_${getI18nPath('qrCode')}.png`
-    
-    // 发送保存请求
+
+    // 发送保存请求，包含截图区域信息
     ipcRenderer.send('save-qr-code', {
-      url: qrCodeUrl.value,
-      fileName: fileName
+      fileName: fileName,
+      captureArea: {
+        x: Math.round(rect.x),
+        y: Math.round(rect.y),
+        width: Math.round(rect.width),
+        height: Math.round(rect.height)
+      }
     })
   } catch (error) {
     console.error('Save QR code error:', error)
@@ -136,7 +148,7 @@ onMounted(async () => {
   if (route.query) {
     initQrCode(route.query)
   }
-  
+
   // 监听窗口URL更新
   ipcRenderer.on('update-window-url', (_, query) => {
     const queryObj = Object.fromEntries(new URLSearchParams(query))
@@ -162,6 +174,7 @@ onBeforeUnmount(() => {
   position: relative;
   align-items: center;
   overflow: hidden;
+
   .toolbar {
     height: 40px;
     width: 100%;
@@ -170,7 +183,7 @@ onBeforeUnmount(() => {
     align-items: center;
     justify-content: center;
     -webkit-app-region: drag;
-    background: #fff;
+    background: transparent;
     border-bottom: 1px solid #e5e5e5;
 
     .toolbar-center {
@@ -185,7 +198,11 @@ onBeforeUnmount(() => {
       }
     }
   }
-
+  .out-container{
+    overflow: auto;
+    flex: 1;
+   
+  }
   .content-container {
     display: flex;
     align-items: center;
@@ -198,10 +215,11 @@ onBeforeUnmount(() => {
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
       text-align: center;
       padding: 25px 50px;
+
       .group-info {
         display: flex;
+        flex-direction: column;
         align-items: center;
-        margin-bottom: 15px;
 
         .group-avatar {
           width: 50px;
@@ -216,13 +234,15 @@ onBeforeUnmount(() => {
         }
 
         .group-name {
-          font-size: 16px;
-          font-weight: 600;
+          font-size: 14px;
+          font-weight: 500;
           color: #1A1A1A;
-          max-width: 150px;
           word-break: break-all;
-          margin-left: 10px;
-          text-align: left;
+          text-align: center;
+          user-select: text;
+          line-height: 1.1;
+          padding: 10px 0;
+          width: 200px;
         }
       }
 
@@ -232,6 +252,8 @@ onBeforeUnmount(() => {
         margin-bottom: 16px;
         margin-top: 12px;
         line-height: 1;
+        user-select: text;
+        width: 208px;
       }
 
       .qr-code-container {
@@ -240,6 +262,7 @@ onBeforeUnmount(() => {
         justify-content: center;
         min-height: 200px;
         position: relative;
+
         .qr-code-image {
           width: 200px;
           height: 200px;
@@ -265,37 +288,43 @@ onBeforeUnmount(() => {
           }
         }
       }
+
       .whiteMask {
         filter: blur(5px) opacity(0.5);
       }
+
       .checkTips {
         position: absolute;
       }
     }
   }
-  .bottom-text {
-      font-size: 12px;
-      color: #333;
-      margin-top: 15px;
-      font-weight: 500;
-    }
 
-    .save-button-container {
-      margin-top: 6px;
-      .save-button {
-        padding: 12px 32px;
-        font-size: 14px;
-        border-radius: 8px;
-        font-weight: 500;
-        min-width: 120px;
-      }
+  .bottom-text {
+    font-size: 12px;
+    color: #333;
+    margin-top: 15px;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .save-button-container {
+    margin-top: 2px;
+    text-align: center;
+    .save-button {
+      padding: 12px 32px;
+      font-size: 14px;
+      border-radius: 8px;
+      font-weight: 500;
+      min-width: 120px;
     }
+  }
 }
 
 @keyframes rotate {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }

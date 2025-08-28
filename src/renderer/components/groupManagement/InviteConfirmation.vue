@@ -11,7 +11,7 @@
           </div>
         </div>
         <div class="content-top-right">
-          <el-switch v-model="value" :loading="savingInviteConfirm" :disabled="savingInviteConfirm" @change="handleSwitchChangeDebounced" />
+          <el-switch v-model="value" :disabled="savingInviteConfirm" @change="handleSwitchChangeDebounced" />
         </div>
        </div>
     </div>
