@@ -21,7 +21,7 @@ const previewWindowOptions = {
 
 const qrCodeWindowOptions = {
   width: 380,
-  height: 510,
+  height: 540,
   backgroundColor: '#f5f5f5',
   frame: true,
   autoHideMenuBar: true,
