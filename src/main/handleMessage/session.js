@@ -33,7 +33,6 @@ async function setSession(item, length,forceAdd) {
   if(userInfo.id == newItem?.senderID){
     newItem.isSelf = true
   }
-  console.log("session.js",sessionObj,newItem)
   // 如果存在会话对象，更新会话信息
   if (sessionObj && sessionObj.sessionName) {
     if (!(newItem.isSelf || userId === (newItem.sendUserId || newItem.userBody?.userId || newItem.userId)) ) {
