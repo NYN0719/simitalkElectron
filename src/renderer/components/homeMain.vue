@@ -436,7 +436,7 @@ const showGroupQrCode = async () => {
     faceURL: nowSession.value.sessionPic,
     groupQrcodeUrl: groupInfo.groupQrcodeUrl,
     groupUserCount: groupInfo.groupCurrenPersonNum,
-    groupUserReport: moredrawerObj.value?.groupUserReport?1:0 || groupInfo?.groupUserReport?1:0,
+    groupUserReport:moredrawerObj.value?.groupUserReport?1:0,
   });
 };
 
@@ -446,14 +446,12 @@ const groupManagementVisible = computed(()=>{
 })
 // 显示群组管理
 const showGroupManagement = async () => {
-  
   moredrawer.value = false;
-  
   // 发送打开群管理窗口的请求
   const data = {
     groupId: nowSession.value.thirdID,
     groupName: nowSession.value.sessionName,
-    isGroupMaster: moredrawerObj.value.isGroupMaster,
+    isGroupMaster:  moredrawerObj.value.isGroupMaster,
     isDeputyGroupMaster: moredrawerObj.value.isDeputyGroupMaster,
   };
   
