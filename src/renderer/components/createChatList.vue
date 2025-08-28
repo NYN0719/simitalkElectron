@@ -18,6 +18,26 @@ const inviteMessage = ref(""); // 邀请留言
 const inviteConfirmEnabled = ref(false); // 群聊邀请确认是否开启
 const isCurrentUserGroupMaster = ref(false); // 当前用户是否为群主
 const isCurrentUserDeputyGroupMaster = ref(false); // 当前用户是否为副群主
+
+// 计算属性：确保权限状态的稳定性
+const shouldShowMessageInput = computed(() => {
+  const showInput = inviteConfirmEnabled.value && 
+                   props.thirdType === 1 && 
+                   props.addFrientType === 0 && 
+                   !isCurrentUserGroupMaster.value && 
+                   !isCurrentUserDeputyGroupMaster.value;
+  
+  console.log('🔍 留言框显示计算:', {
+    'inviteConfirmEnabled': inviteConfirmEnabled.value,
+    'thirdType': props.thirdType,
+    'addFrientType': props.addFrientType,
+    '!isGroupMaster': !isCurrentUserGroupMaster.value,
+    '!isDeputyGroupMaster': !isCurrentUserDeputyGroupMaster.value,
+    '最终结果': showInput
+  });
+  
+  return showInput;
+});
 import { getGroupList } from "@/common/utils/init";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import {setOrUpdateGroupUserAll} from "@/common/utils/ipcRender/ipcRenderGroupUser";
@@ -37,11 +57,28 @@ const initFriendList = async () => {
       timestamp: new Date().toLocaleTimeString()
     });
     
-    // 判断当前用户是否是群主 - 从filteredList中查找当前用户的isGroupMaster字段
-    const currentUserInGroup = props.filteredList.find(e => e.userId === userInfo.id);
-    isCurrentUserGroupMaster.value = currentUserInGroup?.isGroupMaster === 1;
-    // 判断当前用户是否是管理员 - 从filteredList中查找当前用户的isDeputyGroupMaster字段
-    isCurrentUserDeputyGroupMaster.value = currentUserInGroup?.isDeputyGroupMaster === 1;
+      // 判断当前用户是否是群主 - 从filteredList中查找当前用户的isGroupMaster字段
+  const currentUserInGroup = props.filteredList.find(e => e.userId === userInfo.id);
+  
+  // 添加详细的权限调试信息
+  console.log('🔍 权限状态检查:', {
+    '用户ID': userInfo.id,
+    'filteredList长度': props.filteredList?.length || 0,
+    '找到的用户信息': currentUserInGroup,
+    '原始群主状态': currentUserInGroup?.isGroupMaster,
+    '原始副群主状态': currentUserInGroup?.isDeputyGroupMaster,
+    'filteredList数据': props.filteredList?.slice(0, 3) // 只显示前3条用于调试
+  });
+  
+  // 设置权限状态，添加类型转换确保是布尔值
+  isCurrentUserGroupMaster.value = Boolean(currentUserInGroup?.isGroupMaster === 1);
+  isCurrentUserDeputyGroupMaster.value = Boolean(currentUserInGroup?.isDeputyGroupMaster === 1);
+  
+  console.log('✅ 权限状态设置完成:', {
+    '群主权限': isCurrentUserGroupMaster.value,
+    '副群主权限': isCurrentUserDeputyGroupMaster.value,
+    '用户身份': isCurrentUserGroupMaster.value ? '群主' : (isCurrentUserDeputyGroupMaster.value ? '副群主' : '普通成员')
+  });
     
     // 获取群聊邀请确认状态 - 异步获取，不阻塞主流程
     if (props.thirdType == 1 && props.addFrientType == 0) {
@@ -659,13 +696,21 @@ onBeforeUnmount(() => {
             </div>
           </div>
           <!-- 群聊邀请确认开启时显示留言输入框 -->
-          <div v-if="inviteConfirmEnabled && thirdType == 1 && addFrientType == 0 && !isCurrentUserGroupMaster && !isCurrentUserDeputyGroupMaster" class="messageInput">
+          <div v-if="shouldShowMessageInput" class="messageInput">
             <el-input
               v-model="inviteMessage"
               placeholder="输入您的留言"
               style="border-radius: 32px"
             >
             </el-input>
+          </div>
+          <!-- 调试信息：显示当前权限状态 -->
+          <div v-if="inviteConfirmEnabled && thirdType == 1 && addFrientType == 0" class="debug-info" style="font-size: 12px; color: #999; padding: 5px 0;">
+            <div>调试信息:</div>
+            <div>群主权限: {{ isCurrentUserGroupMaster }} ({{ isCurrentUserGroupMaster ? '是' : '否' }})</div>
+            <div>副群主权限: {{ isCurrentUserDeputyGroupMaster }} ({{ isCurrentUserDeputyGroupMaster ? '是' : '否' }})</div>
+            <div>留言框显示: {{ shouldShowMessageInput ? '是' : '否' }}</div>
+            <div>计算属性结果: {{ shouldShowMessageInput }}</div>
           </div>
           <span slot="footer" class="dialog-footer">
             <el-button @click="cancle" :disabled="loading" class="cancel-btn">{{ getI18nPath('cancel') }}</el-button>
