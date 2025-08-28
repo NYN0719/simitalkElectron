@@ -1476,7 +1476,6 @@ const handleBannerClick = (event) => {
                 </div>
                 <el-switch
                   :model-value="nowSession.isTop == 1"
-                  style="--el-switch-on-color: #13ce66"
                   @change="changeGroupUserSetting(1)"
                 />
               </div>
@@ -1486,7 +1485,6 @@ const handleBannerClick = (event) => {
                 </div>
                 <el-switch
                   :model-value="nowSession.disturbSetting == 1"
-                  style="--el-switch-on-color: #13ce66"
                   @change="changeGroupUserSetting(2)"
                 />
               </div>
@@ -1498,7 +1496,6 @@ const handleBannerClick = (event) => {
               </div>
               <el-switch
                 v-model="moredrawerObj.groupUserReport"
-                style="--el-switch-on-color: #13ce66"
                 @change="changeGroupSetting"
               />
             </div> -->
