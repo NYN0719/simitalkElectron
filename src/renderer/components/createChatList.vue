@@ -26,16 +26,6 @@ const shouldShowMessageInput = computed(() => {
                    props.addFrientType === 0 && 
                    !isCurrentUserGroupMaster.value && 
                    !isCurrentUserDeputyGroupMaster.value;
-  
-  console.log('🔍 留言框显示计算:', {
-    'inviteConfirmEnabled': inviteConfirmEnabled.value,
-    'thirdType': props.thirdType,
-    'addFrientType': props.addFrientType,
-    '!isGroupMaster': !isCurrentUserGroupMaster.value,
-    '!isDeputyGroupMaster': !isCurrentUserDeputyGroupMaster.value,
-    '最终结果': showInput
-  });
-  
   return showInput;
 });
 import { getGroupList } from "@/common/utils/init";
@@ -51,34 +41,18 @@ const initFriendList = async () => {
       getUserInfo()
     ]);
     
-    console.log('🚀 通讯录数据加载完成:', {
-      fiendListObj: fiendListObj?.length || 0,
-      userInfo: userInfo?.id,
-      timestamp: new Date().toLocaleTimeString()
-    });
+
     
       // 判断当前用户是否是群主 - 从filteredList中查找当前用户的isGroupMaster字段
   const currentUserInGroup = props.filteredList.find(e => e.userId === userInfo.id);
   
-  // 添加详细的权限调试信息
-  console.log('🔍 权限状态检查:', {
-    '用户ID': userInfo.id,
-    'filteredList长度': props.filteredList?.length || 0,
-    '找到的用户信息': currentUserInGroup,
-    '原始群主状态': currentUserInGroup?.isGroupMaster,
-    '原始副群主状态': currentUserInGroup?.isDeputyGroupMaster,
-    'filteredList数据': props.filteredList?.slice(0, 3) // 只显示前3条用于调试
-  });
+
   
   // 设置权限状态，添加类型转换确保是布尔值
   isCurrentUserGroupMaster.value = Boolean(currentUserInGroup?.isGroupMaster === 1);
   isCurrentUserDeputyGroupMaster.value = Boolean(currentUserInGroup?.isDeputyGroupMaster === 1);
   
-  console.log('✅ 权限状态设置完成:', {
-    '群主权限': isCurrentUserGroupMaster.value,
-    '副群主权限': isCurrentUserDeputyGroupMaster.value,
-    '用户身份': isCurrentUserGroupMaster.value ? '群主' : (isCurrentUserDeputyGroupMaster.value ? '副群主' : '普通成员')
-  });
+
     
     // 获取群聊邀请确认状态 - 异步获取，不阻塞主流程
     if (props.thirdType == 1 && props.addFrientType == 0) {
@@ -165,7 +139,7 @@ const initFriendList = async () => {
     }
   }
   
-  console.log('✅ friendList 设置完成:', friendList.value?.length || 0);
+
   
   } catch (error) {
     console.error('❌ 初始化好友列表失败:', error);
@@ -206,8 +180,7 @@ watch(() => [props.thirdType, props.addFrientType, props.nowSession, props.filte
 // 监听对话框显示状态，提前预加载通讯录数据
 watch(() => props.addFriendShow, (newVal, oldVal) => {
   if (newVal && !oldVal) {
-    console.log('🎯 对话框打开，开始预加载通讯录数据');
-    // 对话框刚打开时，立即开始加载通讯录数据
+        // 对话框刚打开时，立即开始加载通讯录数据
     if (props.thirdType !== undefined && props.addFrientType !== undefined && props.nowSession && props.filteredList) {
       // 使用 nextTick 确保在下一个 tick 执行，避免阻塞 UI
       nextTick(() => {
@@ -351,26 +324,9 @@ const submit = async () => {
       // 如果群聊邀请确认开启，添加留言参数
       if (inviteConfirmEnabled.value) {
         data.invitationReason = inviteMessage.value;
-        // 打印权限和留言框状态
-        console.log('🔍 邀请用户入群 - 权限详情:', {
-          '当前用户身份': isCurrentUserGroupMaster.value ? '群主' : (isCurrentUserDeputyGroupMaster.value ? '副群主' : '普通成员'),
-          '群主权限': isCurrentUserGroupMaster.value,
-          '副群主权限': isCurrentUserDeputyGroupMaster.value,
-          '留言框状态': (isCurrentUserGroupMaster.value || isCurrentUserDeputyGroupMaster.value) ? '不显示(群主/副群主)' : '显示(普通成员)',
-          '留言内容': inviteMessage.value || '无',
-          '群聊邀请确认': '已开启',
-          '留言框显示条件': `inviteConfirmEnabled: ${inviteConfirmEnabled.value}, thirdType: ${props.thirdType}, addFrientType: ${props.addFrientType}, !isGroupMaster: ${!isCurrentUserGroupMaster.value}, !isDeputyGroupMaster: ${!isCurrentUserDeputyGroupMaster.value}`
-        });
+        // 打印权限和留言框状态;
       } else {
-        // 打印权限和留言框状态
-        console.log('🔍 邀请用户入群 - 权限详情:', {
-          '当前用户身份': isCurrentUserGroupMaster.value ? '群主' : (isCurrentUserDeputyGroupMaster.value ? '副群主' : '普通成员'),
-          '群主权限': isCurrentUserGroupMaster.value,
-          '副群主权限': isCurrentUserDeputyGroupMaster.value,
-          '留言框状态': '隐藏(群聊邀请确认已关闭)',
-          '群聊邀请确认': '已关闭',
-          '留言框显示条件': `inviteConfirmEnabled: ${inviteConfirmEnabled.value}, thirdType: ${props.thirdType}, addFrientType: ${props.addFrientType}`
-        });
+        // 打印权限和留言框状态;
       }
       try {
         const respones = await useAsyncData("addUser", data);
@@ -703,14 +659,6 @@ onBeforeUnmount(() => {
               style="border-radius: 32px"
             >
             </el-input>
-          </div>
-          <!-- 调试信息：显示当前权限状态 -->
-          <div v-if="inviteConfirmEnabled && thirdType == 1 && addFrientType == 0" class="debug-info" style="font-size: 12px; color: #999; padding: 5px 0;">
-            <div>调试信息:</div>
-            <div>群主权限: {{ isCurrentUserGroupMaster }} ({{ isCurrentUserGroupMaster ? '是' : '否' }})</div>
-            <div>副群主权限: {{ isCurrentUserDeputyGroupMaster }} ({{ isCurrentUserDeputyGroupMaster ? '是' : '否' }})</div>
-            <div>留言框显示: {{ shouldShowMessageInput ? '是' : '否' }}</div>
-            <div>计算属性结果: {{ shouldShowMessageInput }}</div>
           </div>
           <span slot="footer" class="dialog-footer">
             <el-button @click="cancle" :disabled="loading" class="cancel-btn">{{ getI18nPath('cancel') }}</el-button>
