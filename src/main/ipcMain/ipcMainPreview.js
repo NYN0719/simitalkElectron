@@ -60,7 +60,7 @@ ipcMain.on('open-qr-code-preview', (event, query) => {
 });
 
 // 处理二维码保存
-ipcMain.on('save-qr-code', async (event, { url, fileName }) => {
+ipcMain.on('save-qr-code', async (event, { fileName, captureArea }) => {
   try {
     // 显示保存对话框
     const result = await dialog.showSaveDialog({
@@ -78,36 +78,28 @@ ipcMain.on('save-qr-code', async (event, { url, fileName }) => {
     }
 
     const savePath = result.filePath;
-
-    // 如果是网络URL，下载图片
-    if (url.startsWith('http://') || url.startsWith('https://')) {
-      const file = fs.createWriteStream(savePath);
-      
-      https.get(url, (response) => {
-        response.pipe(file);
-        
-        file.on('finish', () => {
-          file.close();
-          event.reply('save-qr-code-response', { success: true });
-        });
-        
-        file.on('error', (err) => {
-          fs.unlink(savePath, () => {}); // 删除不完整的文件
-          event.reply('save-qr-code-response', { success: false, error: err.message });
-        });
-      }).on('error', (err) => {
+    
+    // 获取发送事件的窗口
+    const webContents = event.sender;
+    
+    // 截取指定区域的屏幕截图
+    const image = await webContents.capturePage({
+      x: captureArea.x,
+      y: captureArea.y,
+      width: captureArea.width,
+      height: captureArea.height
+    });
+    
+    // 将截图保存为PNG文件
+    const buffer = image.toPNG();
+    fs.writeFile(savePath, buffer, (err) => {
+      if (err) {
         event.reply('save-qr-code-response', { success: false, error: err.message });
-      });
-    } else {
-      // 如果是本地文件，直接复制
-      fs.copyFile(url.replace('file://', ''), savePath, (err) => {
-        if (err) {
-          event.reply('save-qr-code-response', { success: false, error: err.message });
-        } else {
-          event.reply('save-qr-code-response', { success: true });
-        }
-      });
-    }
+      } else {
+        event.reply('save-qr-code-response', { success: true });
+      }
+    });
+    
   } catch (error) {
     event.reply('save-qr-code-response', { success: false, error: error.message });
   }

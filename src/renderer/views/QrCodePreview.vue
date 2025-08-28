@@ -115,13 +115,27 @@ const saveQrCode = async () => {
     
     ipcRenderer.on('save-qr-code-response', handleSaveFileResponse)
     
+    // 获取content-container元素的位置和尺寸
+    const contentContainer = document.querySelector('.content-container')
+    if (!contentContainer) {
+      createMessage(getI18nPath('saveFail'))
+      return
+    }
+    
+    const rect = contentContainer.getBoundingClientRect()
+    
     // 生成文件名
     const fileName = `${groupInfo.value.groupName || getI18nPath('group')}_${getI18nPath('qrCode')}.png`
     
-    // 发送保存请求
+    // 发送保存请求，包含截图区域信息
     ipcRenderer.send('save-qr-code', {
-      url: qrCodeUrl.value,
-      fileName: fileName
+      fileName: fileName,
+      captureArea: {
+        x: Math.round(rect.x),
+        y: Math.round(rect.y),
+        width: Math.round(rect.width),
+        height: Math.round(rect.height)
+      }
     })
   } catch (error) {
     console.error('Save QR code error:', error)
