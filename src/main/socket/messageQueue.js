@@ -16,6 +16,7 @@ import changeMsgState from "../handleMessage/changeMsgState";
 import { messageStatusManager } from "../index";
 import { sendMsg } from './index'
 const revokeMap = new Map()
+import notification from "../utils/notification";
 
 export default class MessageQueue {
     queue = new Set()
@@ -86,6 +87,7 @@ export default class MessageQueue {
                 break
             case OBJECTTYPE.CHAT:
                 console.log("ws message.chat:", `sendUserId:${message.sendUserId},groupId:${message.groupId},time:${message.msgTime},clientMessageId:${message.messageBody.clientMessageId}`)
+                notification.processMessage(message)
                 // 检测邀请横幅提示消息
                 if (Number(message.chartType) === 1 && Number(message.messageType) === 28) {
                     
