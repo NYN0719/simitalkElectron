@@ -53,7 +53,6 @@ async function sendHeBingMessage(msgItem, isHistory) {
       ? JSON.stringify(msgItem.messageBody.callIdList)
       : null;
     try {
-      console.log('msgItem',msgItem)
       await ChatManager.insertChatData({...msgData,sessionID:msgItem.groupId,chatType:1})
       setTimeout(()=>{
         pushDataChat({
