@@ -18,10 +18,16 @@ const inviteMessage = ref(""); // 邀请留言
 const inviteConfirmEnabled = ref(false); // 群聊邀请确认是否开启
 const isCurrentUserGroupMaster = ref(false); // 当前用户是否为群主
 const isCurrentUserDeputyGroupMaster = ref(false); // 当前用户是否为副群主
+// 新增：就绪标记与请求序号，避免竞态与闪现
+const roleReady = ref(false);
+const inviteReady = ref(false);
+let groupInfoRequestId = 0;
 
 // 计算属性：确保权限状态的稳定性
 const shouldShowMessageInput = computed(() => {
-  const showInput = inviteConfirmEnabled.value && 
+  const showInput = inviteReady.value &&
+                   roleReady.value &&
+                   inviteConfirmEnabled.value && 
                    props.thirdType === 1 && 
                    props.addFrientType === 0 && 
                    !isCurrentUserGroupMaster.value && 
@@ -51,6 +57,8 @@ const initFriendList = async () => {
   // 设置权限状态，添加类型转换确保是布尔值
   isCurrentUserGroupMaster.value = Boolean(currentUserInGroup?.isGroupMaster === 1);
   isCurrentUserDeputyGroupMaster.value = Boolean(currentUserInGroup?.isDeputyGroupMaster === 1);
+  // 标记角色信息已就绪
+  roleReady.value = true;
   
 
     
@@ -59,19 +67,31 @@ const initFriendList = async () => {
       // 使用 Promise.resolve().then() 异步获取，不阻塞主流程
       Promise.resolve().then(async () => {
         try {
+          // 发起请求前自增请求序号
+          const reqId = ++groupInfoRequestId;
           const groupData = await useAsyncData("getGroupInfo", {
             userId: userInfo.id,
             groupId: props.nowSession.thirdID,
           });
+          // 若返回时请求序号已变化，丢弃旧响应
+          if (reqId !== groupInfoRequestId) return;
           if (groupData?.resultCode == 200) {
             // 从返回数据中获取groupUserReport状态
             const groupUserReport = groupData.content?.groupInfo?.groupUserReport;
             inviteConfirmEnabled.value = groupUserReport === true;
           }
+          // 标记邀请确认就绪（无论是否成功拿到值，都避免 UI 闪现）
+          inviteReady.value = true;
         } catch (error) {
           console.error('获取群聊邀请确认状态失败:', error);
+          // 失败也标记就绪，防止 UI 抖动；默认不显示
+          inviteConfirmEnabled.value = false;
+          inviteReady.value = true;
         }
       });
+    } else {
+      // 非群聊添加成员场景，直接标记就绪，避免阻塞 UI
+      inviteReady.value = true;
     }
 
   if (fiendListObj && fiendListObj.length > 0) {
@@ -173,6 +193,10 @@ const emit = defineEmits(["update:modelValue", "getList"]);
 import { watch } from 'vue';
 watch(() => [props.thirdType, props.addFrientType, props.nowSession, props.filteredList], () => {
   if (props.thirdType !== undefined && props.addFrientType !== undefined && props.nowSession && props.filteredList) {
+    // 重置就绪态与请求序号，避免使用上一次的状态
+    roleReady.value = false;
+    inviteReady.value = false;
+    groupInfoRequestId++;
     initFriendList();
   }
 }, { immediate: true });
@@ -184,6 +208,10 @@ watch(() => props.addFriendShow, (newVal, oldVal) => {
     if (props.thirdType !== undefined && props.addFrientType !== undefined && props.nowSession && props.filteredList) {
       // 使用 nextTick 确保在下一个 tick 执行，避免阻塞 UI
       nextTick(() => {
+        // 打开时同样重置就绪态，确保显示判断基于新一轮数据
+        roleReady.value = false;
+        inviteReady.value = false;
+        groupInfoRequestId++;
         initFriendList();
       });
     }
