@@ -8,7 +8,7 @@ import { useAsyncData } from "../http/index";
 import FriendManager from "../SQLite/friendManager";
 import ChatManager from "../SQLite/chatManager";
 import SessionManager from '../SQLite/sessionManager.ts'
-
+import { delay } from '../utils'
 /**
  * 设置会话信息。
  * @param {Object} item 包含会话相关数据的对象
@@ -33,8 +33,9 @@ async function setSession(item, length,forceAdd) {
   if(userInfo.id == newItem?.senderID){
     newItem.isSelf = true
   }
+  console.log("session.js",sessionObj,newItem)
   // 如果存在会话对象，更新会话信息
-  if (sessionObj) {
+  if (sessionObj && sessionObj.sessionName) {
     if (!(newItem.isSelf || userId === (newItem.sendUserId || newItem.userBody?.userId || newItem.userId)) ) {
       
       if(addLength === 1 && newItem.messageType !== MESSAGETYPE.REVOKE && newItem.messageType !== MESSAGETYPE.REVOKE_MANAGER ){
@@ -110,16 +111,20 @@ async function setSession(item, length,forceAdd) {
     } else if (newItem.chartType === 0) {
       const thirdID2 = newItem.clientTableId
       const friendInfo = await FriendManager.getFriendByUserId(thirdID2)
+      
       if (friendInfo && friendInfo.userHeadUrl && friendInfo.markName) {
         sessionPic = friendInfo.userHeadUrl
         sessionName = friendInfo.markName
       } else {
         //重新获取 friendList
+        await delay(1000)
         await updateFriendList()
+        await delay(500)
         const friendInfo = await FriendManager.getFriendByUserId(thirdID2)
+        console.log("friendInfo2",friendInfo)
         if (friendInfo) {
           sessionPic = friendInfo.userHeadUrl
-          sessionName = friendInfo.markName
+          sessionName = friendInfo.markName || friendInfo.userName || friendInfo.userNick || friendInfo.userId
         }
       }
 
