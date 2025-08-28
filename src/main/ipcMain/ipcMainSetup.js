@@ -81,31 +81,3 @@ ipcMain.on("show-window", (event) => {
   }
 });
 
-// 监听从设置窗口发起的退出登录请求
-ipcMain.on("logout-from-settings", (event) => {
-  const { BrowserWindow } = require("electron");
-
-  // 获取所有窗口，找到主窗口（通常是第一个创建的窗口，或者URL包含home的窗口）
-  const allWindows = BrowserWindow.getAllWindows();
-  const mainWindow =
-    allWindows.find((win) => {
-      if (win.isDestroyed()) return false;
-      try {
-        const url = win.webContents.getURL();
-        // 主窗口通常包含 home 路径，或者是最大的窗口
-        return (
-          url.includes("home") ||
-          (url.includes("#/") &&
-            !url.includes("setup") &&
-            !url.includes("preview"))
-        );
-      } catch (error) {
-        return false;
-      }
-    }) || allWindows[0]; // 如果找不到，使用第一个窗口作为备选
-
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    // 向主窗口发送退出登录消息
-    mainWindow.webContents.send("execute-logout");
-  }
-});
