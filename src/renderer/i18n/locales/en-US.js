@@ -829,8 +829,8 @@ export default {
             confirm:'Confirm',
             cancel:'Cancel',
           },
-          MuteManagement: {
-            search:'Search',
+            MuteManagement: {
+            search:'Support search by remark, nickname, CID',
             master:'Group owner',
             deputyMaster:'Administrators',
             member:'Group members',

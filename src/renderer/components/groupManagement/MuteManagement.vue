@@ -198,8 +198,12 @@ const handleSearch = () => {
         list: item.list.filter(user => {
           const userMarkName = (user.userMarkName || '').toLowerCase();
           const userNick = (user.userNick || '').toLowerCase();
+          const markName = (user.markName || '').toLowerCase();
+          const userName = (user.userName || '').toLowerCase();
           return userMarkName.includes(searchTextLower) ||
-            userNick.includes(searchTextLower);
+            userNick.includes(searchTextLower) ||
+            markName.includes(searchTextLower) ||
+            userName.includes(searchTextLower);
         })
       }
     })
