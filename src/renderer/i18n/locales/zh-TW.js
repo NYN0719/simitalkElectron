@@ -599,7 +599,7 @@ export default {
           cleanMsgHistory: "清空聊天記錄",
           deleteGroup: "刪除群組",
           dismissGroup: "解散群組",
-          exitGroup: "退出群組",
+          exitGroup: "退出群聊",
           groupNameLengthLimit: "群聊名稱不能超過36個字符",
           notReg: "未註冊",
           deletePeople: "刪除",
