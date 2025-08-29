@@ -442,7 +442,7 @@ export default {
           canel: "Cancel",
           confirm: "Confirm",
           editProfile: "Edit profile",
-          newFriend: "New message notification",
+          newFriend: "New message",
           aboutSimi: "About SimiTalk",
           set: "Settings",
         },

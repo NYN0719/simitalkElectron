@@ -341,15 +341,15 @@ onBeforeUnmount(() => {
       />
       <span class="badge" v-if="friendReqNum > 0"></span>
       <div class="menu-list-edit" v-if="setMsgShow">
-        <div @click="handleSelect('6')">
-          {{ getI18nPath('set') }}
+        <div @click="handleSelect('1')">
+          {{ getI18nPath('editProfile') }}
         </div>
         <div @click="handleSelect('3')" class="notifiBase">
          {{ getI18nPath('newFriend') }}
           <span class="notifiBaseNum" v-if="friendReqNum > 0"></span>
         </div>
-        <div @click="handleSelect('1')">
-          {{ getI18nPath('editProfile') }}
+        <div @click="handleSelect('6')">
+          {{ getI18nPath('set') }}
         </div>
       </div>
       <!-- 修改个人资料 -->
@@ -468,7 +468,7 @@ onBeforeUnmount(() => {
     .menu-list-edit {
       position: absolute;
       left: 140%;
-      min-width: 100px;
+      min-width: 110px;
       bottom: 20px;
       background: #fff;
       border-radius:8px;
@@ -476,12 +476,12 @@ onBeforeUnmount(() => {
       div {
         display: flex;
         height: 40px;
-        line-height: 40px;
+        // line-height: 40px;
         align-items: center;
         // line-height: 30px;
         align-items: center;
         justify-content: flex-start;
-        padding-left: 10px;
+        padding: 0 10px;
         color: #000;
         // margin-bottom: 20px;
         font-size: calc(var(--global-font-size) * 0.875);
