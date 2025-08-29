@@ -817,7 +817,7 @@ export default {
             cancel:'取消',
           },
           MuteManagement: {
-            search:'支持備註、暱稱、CID搜索',
+            search:'支持備註、暱稱搜索',
             master: '群主',
             deputyMaster: '管理員',
             member: '群成員',

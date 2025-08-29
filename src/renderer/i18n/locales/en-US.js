@@ -830,7 +830,7 @@ export default {
             cancel:'Cancel',
           },
             MuteManagement: {
-            search:'Support search by remark, nickname, CID',
+            search:'Support search by remark, nickname',
             master:'Group owner',
             deputyMaster:'Administrators',
             member:'Group members',
