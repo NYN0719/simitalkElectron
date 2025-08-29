@@ -254,7 +254,6 @@ function createWindow() {
     titleBarStyle: "hidden",
     titleBarOverlay: process.platform !== "darwin" ? {
       color: "#00000000",
-      symbolColor: "#74b1be",
       height: 30
     } : {
       color: "transparent",
