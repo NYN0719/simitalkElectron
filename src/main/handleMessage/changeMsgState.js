@@ -22,6 +22,7 @@ async function changeMsgState(msgItem) {
   if (Number(msgItem.chartType) === 0) {
     if (!msgItem.clientTableId) {
       msgItem.clientTableId = Number(msgItem.friendUserId);
+      targetId = Number(msgItem.friendUserId);
     }
   } else if (Number(msgItem.chartType) === 1) {
     //{"objectType":"3","chartType":"1","groupId":"203","clientMessageId":"46d4b7545a06436781468be8c6d402b1","messageId":"774a80ea9f0348e99604e0c7edc5596a","sendState":"200","stateDescribe":"鎴愬姛","responseTime":1716189110802}
