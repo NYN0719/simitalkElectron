@@ -13,7 +13,10 @@
           <!-- 群信息 -->
           <div class="group-info">
             <div class="group-avatar">
-              <img :src="groupInfo.faceURL || defaultAvatar" :alt="groupInfo.groupName" />
+              <!-- 群头像骨架屏 -->
+              <div v-if="!avatarLoaded" class="avatar-skeleton"></div>
+              <img v-show="avatarLoaded" :src="groupInfo.faceURL || defaultAvatar" :alt="groupInfo.groupName" 
+                   @load="onAvatarLoad" @error="onAvatarError" />
             </div>
             <div class="group-name">{{ groupInfo.groupName }} </div>
           </div>
@@ -24,13 +27,17 @@
 
           <!-- 二维码区域 -->
           <div class="qr-code-container" ref="qrCodeContainer">
-            <img v-if="qrCodeUrl" :src="qrCodeUrl" :alt="getI18nPath('title')" class="qr-code-image"
-              @error="onQrCodeError" :class="{ 'whiteMask': groupInfo.groupUserReport == 1 }" />
-            <div v-else class="qr-code-loading">
+            <!-- 二维码骨架屏 -->
+            <div v-if="!qrCodeLoaded && qrCodeUrl" class="qr-code-skeleton"></div>
+            <!-- 二维码加载中状态 -->
+            <div v-else-if="!qrCodeUrl" class="qr-code-loading">
               <el-icon class="loading-icon">
                 <Loading />
               </el-icon>
             </div>
+            <!-- 实际二维码 -->
+            <img v-show="qrCodeLoaded && qrCodeUrl" :src="qrCodeUrl" :alt="getI18nPath('title')" class="qr-code-image"
+              @load="onQrCodeLoad" @error="onQrCodeError" :class="{ 'whiteMask': groupInfo.groupUserReport == 1 }" />
             <p v-if="groupInfo.groupUserReport == 1" class="checkTips">{{ getI18nPath('checkTips') }}</p>
           </div>
         </div>
@@ -69,6 +76,8 @@ const groupInfo = ref({
 })
 const qrCodeContainer = ref(null)
 const defaultAvatar = ref(new URL('../assets/def.png', import.meta.url).href)
+const avatarLoaded = ref(false)
+const qrCodeLoaded = ref(false)
 
 // 初始化数据
 const initQrCode = (query) => {
@@ -82,15 +91,35 @@ const initQrCode = (query) => {
     groupUserReport: decodeURIComponent(groupUserReport || ''),
   }
 
+  // 重置加载状态
+  avatarLoaded.value = false
+  qrCodeLoaded.value = false
+
   // 设置二维码URL
   if (groupInfo.value.groupQrcodeUrl) {
     qrCodeUrl.value = groupInfo.value.groupQrcodeUrl
   }
 }
 
+// 头像加载完成处理
+const onAvatarLoad = () => {
+  avatarLoaded.value = true
+}
+
+// 头像加载错误处理
+const onAvatarError = () => {
+  avatarLoaded.value = true // 显示默认头像
+}
+
+// 二维码加载完成处理
+const onQrCodeLoad = () => {
+  qrCodeLoaded.value = true
+}
+
 // 二维码加载错误处理
 const onQrCodeError = (e) => {
   console.error('QR code load error:', e)
+  qrCodeLoaded.value = true // 停止显示骨架屏
   createMessage(getI18nPath('qrCodeLoadError'))
 }
 
@@ -224,12 +253,22 @@ onBeforeUnmount(() => {
         .group-avatar {
           width: 50px;
           height: 50px;
+          position: relative;
 
           img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             border-radius: 8px;
+          }
+
+          .avatar-skeleton {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            border-radius: 8px;
+            animation: skeleton-loading 1.5s infinite;
           }
         }
 
@@ -268,6 +307,16 @@ onBeforeUnmount(() => {
           height: 200px;
           border-radius: 8px;
           box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .qr-code-skeleton {
+          width: 200px;
+          height: 200px;
+          background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+          background-size: 200% 100%;
+          border-radius: 8px;
+          box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+          animation: skeleton-loading 1.5s infinite;
         }
 
         .qr-code-loading {
@@ -327,6 +376,15 @@ onBeforeUnmount(() => {
 
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
   }
 }
 </style>
