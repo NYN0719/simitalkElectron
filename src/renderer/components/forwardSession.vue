@@ -537,7 +537,7 @@ const filteredList = computed(() => {
             !searchKeyLower ||
             ele.markName?.toLowerCase().includes(searchKeyLower) ||
             ele.groupName?.toLowerCase().includes(searchKeyLower) ||
-            ele.userNick?.toLowerCase().includes(searchKeyLower)
+            ele.userNick?.toLowerCase().includes(searchKeyLower) 
         );
 
       return filteredData;

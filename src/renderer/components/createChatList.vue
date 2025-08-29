@@ -289,10 +289,12 @@ const filteredList = computed(() => {
         const markName = (item.markName || "").toLowerCase();
         const userMarkName = (item.userMarkName || "").toLowerCase();
         const userNick = (item.userNick || "").toLowerCase();
+        const userName = (item.userName || "").toLowerCase();
         return (
           markName.includes(searchKeyLower) ||
           userMarkName.includes(searchKeyLower) ||
-          userNick.includes(searchKeyLower)
+          userNick.includes(searchKeyLower) ||
+          userName.includes(searchKeyLower)
         );
       });
   };
@@ -874,7 +876,25 @@ onBeforeUnmount(() => {
   width: 18px !important;
   height: 18px !important;
   border-radius: 50% !important; /* 设置为圆形 */
-  border: 1px solid #b0b0b0;
+  border: 1px solid #666;
+}
+
+/* 禁用状态的复选框样式 */
+:deep(.el-checkbox.is-disabled .el-checkbox__inner) {
+  background-color: #409EFF !important; /* 纯蓝色背景 */
+  border-color: #409EFF !important;
+  color: #fff !important;
+  opacity: 0.6 !important; /* 降低透明度，显示禁用状态 */
+}
+
+:deep(.el-checkbox.is-disabled .el-checkbox__inner::after) {
+  border-color: #fff !important; /* 勾选标记为白色 */
+}
+
+/* 禁用状态的标签文字样式 */
+:deep(.el-checkbox.is-disabled .el-checkbox__label) {
+  color: #999 !important; /* 禁用状态的文字颜色变灰 */
+  cursor: not-allowed !important; /* 鼠标悬停显示禁用光标 */
 }
 </style>
 

@@ -426,7 +426,7 @@ export default {
           choseFriend: "選擇的聯絡人",
           cancel: "取消",
           confirm: "確定",
-          search: "搜索聯絡人",
+          search: "支持備註、暱稱、CID搜索",
         },
         draggableRegion: {
           //側邊欄
@@ -514,7 +514,7 @@ export default {
         },
         forwardSession: {
           //轉發
-          search: "支持搜索備註/暱稱/群名稱",
+          search: "支持備註、暱稱、群名稱搜索",
           sendUser: "發送給",
           voiceMsg: "語音消息",
           audioMsg: "視頻消息",

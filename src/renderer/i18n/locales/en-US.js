@@ -431,7 +431,7 @@ export default {
           choseFriend: "Selected contacts",
           cancel: "Cancel",
           confirm: "Confirm",
-          search: "Search contacts",
+          search: "Support search by remark、nickname、CID",
         },
         draggableRegion: {
           //Sidebar
@@ -519,7 +519,7 @@ export default {
         },
         forwardSession: {
           //Forward
-          search: "Support search by remark/nickname/group name",
+          search: "Support search by remark、nickname、group name",
           sendUser: "Send to",
           voiceMsg: "Voice message",
           audioMsg: "Video message",
