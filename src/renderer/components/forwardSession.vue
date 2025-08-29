@@ -789,6 +789,7 @@ onMounted(async () => {
 }
 .markNameClass {
   color: #000;
+  padding-bottom: 2px;
 }
 .mt-10 {
   margin-bottom: 20px;

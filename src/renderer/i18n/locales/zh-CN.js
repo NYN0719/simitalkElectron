@@ -514,7 +514,7 @@ export default {
         },
         forwardSession: {
           //转发
-          search: "搜索",
+          search: "支持搜索备注/昵称/群名称",
           sendUser: "发送给",
           voiceMsg: "语音消息",
           audioMsg: "视频消息",

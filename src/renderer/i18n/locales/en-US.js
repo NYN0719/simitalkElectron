@@ -519,7 +519,7 @@ export default {
         },
         forwardSession: {
           //Forward
-          search: "Search",
+          search: "Support search by remark/nickname/group name",
           sendUser: "Send to",
           voiceMsg: "Voice message",
           audioMsg: "Video message",
