@@ -583,7 +583,7 @@ export default {
           all: "共",
           number: "条",
           networkTips: "当前网络不可用，需检查你的网络设置。",
-          searchGroupUser: "搜索群成员",
+          searchGroupUser: "支持备注、昵称、CID搜索",
           add: "添加",
           delete: "删除",
           seeMore: "查看更多",
