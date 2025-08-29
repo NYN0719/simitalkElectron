@@ -305,6 +305,7 @@ function handleSearchResultsMouseLeave(){
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
+                padding-bottom: 2px;
             }
             .includeInfo{
                 color: #737373; font-size: calc(var(--global-font-size) * 0.75); margin-top: 10px;

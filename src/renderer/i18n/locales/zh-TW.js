@@ -427,6 +427,7 @@ export default {
           cancel: "取消",
           confirm: "確定",
           search: "支持備註、暱稱、CID搜索",
+          inputMessage: "輸入您的留言",
         },
         draggableRegion: {
           //側邊欄
