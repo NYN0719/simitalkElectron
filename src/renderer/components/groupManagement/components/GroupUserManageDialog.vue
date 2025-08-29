@@ -1,17 +1,17 @@
 <script setup>
 import { ref, computed, watch } from "vue";
 import { getUserInfo } from "@/store";
-import CommonAvatarImage from "@/components/commonAvatarImage.vue"
+import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import { useAsyncData } from "@/api";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { RecycleScroller } from "vue-virtual-scroller";
 import { ElMessage } from "element-plus";
-import { Search } from '@element-plus/icons-vue'
+import { Search } from "@element-plus/icons-vue";
 
 const searkey = ref(""); // 搜索
-const selectList = ref([]); 
+const selectList = ref([]);
 const loading = ref(false);
 
 const props = defineProps({
@@ -25,12 +25,12 @@ const props = defineProps({
   },
   groupId: {
     type: String,
-    default: '',
+    default: "",
   },
   duptyGroupList: {
     type: Array,
     default: () => [],
-  }
+  },
 });
 const emit = defineEmits(["update:modelValue", "update:visible"]);
 const cancle = async () => {
@@ -47,6 +47,12 @@ function checkChange(val, i) {
       }
     });
   }
+}
+
+// 点击整行切换复选框状态
+function toggleCheckbox(data) {
+  data.checkBox = !data.checkBox;
+  checkChange(data);
 }
 // 点击删除左侧取消选中并且右边删除
 function deleSelectFriend(data, i) {
@@ -74,17 +80,17 @@ const filteredList = computed(() => {
       userMarkName.includes(searchKeyLower) ||
       userNick.includes(searchKeyLower)
     );
-  })
+  });
 });
 const submit = async () => {
   // 最多20个群管理
-  const limit = 20
-  if(selectList.value.length+props.duptyGroupList.length>limit){
+  const limit = 20;
+  if (selectList.value.length + props.duptyGroupList.length > limit) {
     ElMessage({
-      message: getI18nPath('maxNum',{limit}),
-      type: 'warning',
-    })
-    return
+      message: getI18nPath("maxNum", { limit }),
+      type: "warning",
+    });
+    return;
   }
 
   loading.value = true;
@@ -95,81 +101,132 @@ const submit = async () => {
       groupId: props.groupId,
       deputyUserList: selectList.value.map((item) => item.userId),
     };
-    await useAsyncData('addGroupDeputyMaster', data)
-    await syncReplaceGroupUsers(props.groupId)
-    emit("refresh",selectList.value);
+    await useAsyncData("addGroupDeputyMaster", data);
+    await syncReplaceGroupUsers(props.groupId);
+    emit("refresh", selectList.value);
     cancle();
   } catch (error) {
-    console.log('添加群副主失败', error)
+    console.log("添加群副主失败", error);
   } finally {
     loading.value = false;
   }
-}
-watch(() => props.visible, async (val) => {
-  if (val) {
-    selectList.value = []
-    searkey.value = ''
-    props.list.forEach((item) => {
-      item.checkBox = false;
-    })
+};
+watch(
+  () => props.visible,
+  async (val) => {
+    if (val) {
+      selectList.value = [];
+      searkey.value = "";
+      props.list.forEach((item) => {
+        item.checkBox = false;
+      });
+    }
   }
-})
+);
 </script>
 <template>
   <div class="group-user-manage">
-    <el-dialog :model-value="visible" style="border-radius: 15px; width: 600px" align-center :show-close="false"
-      :close-on-click-modal="false" @close="cancle">
+    <el-dialog
+      :model-value="visible"
+      style="border-radius: 8px; width: 600px"
+      align-center
+      :show-close="false"
+      :close-on-click-modal="false"
+      @close="cancle"
+    >
       <div class="content" v-loading="loading">
         <div class="contentFrientList">
-          <el-input v-model="searkey" :placeholder="getI18nPath('search')" :prefix-icon="Search" clearable>
+          <el-input
+            v-model="searkey"
+            :placeholder="getI18nPath('search')"
+            clearable
+          >
+            <template #prefix>
+              <el-icon class="search-icon">
+                <Search />
+              </el-icon>
+            </template>
           </el-input>
-          <div class="frientListArr" >
-            <RecycleScroller class="scroller" :items="filteredList" :item-size="60" key-field="userId" :buffer="200"
-              :prerender="10" v-slot="{ item: data, index }">
+          <div class="frientListArr">
+            <RecycleScroller
+              class="scroller"
+              :items="filteredList"
+              :item-size="60"
+              key-field="userId"
+              :buffer="200"
+              :prerender="10"
+              v-slot="{ item: data, index }"
+            >
               <div class="contentList" :key="index">
-                <div :key="data.userId" class="contentListItem">
-                  <div class="checkBox">
-                    <el-checkbox v-model="data.checkBox" size="default" @change="checkChange(data, i)"
-                      >
-                      <div class="header-box">
-                        <CommonAvatarImage class="header" :url="data.userHeadUrl" :name="`user-${data.userId}`"
-                          style="width: 100%; height: 100%" />
-                      </div>
-                      <span style="padding: 1px 0;color: #000;">{{
-                        data.markName || data.userMarkName || data.userNick
-                      }}</span>
-                    </el-checkbox>
-                  </div>
-                </div>
+                                 <div 
+                   :key="data.userId" 
+                   class="contentListItem"
+                   @click="toggleCheckbox(data)"
+                 >
+                   <div class="checkBox">
+                     <el-checkbox
+                       v-model="data.checkBox"
+                       size="default"
+                       @change="checkChange(data, i)"
+                       @click.stop
+                     >
+                       <div class="header-box">
+                         <CommonAvatarImage
+                           class="header"
+                           :url="data.userHeadUrl"
+                           :name="`user-${data.userId}`"
+                           style="width: 100%; height: 100%"
+                         />
+                       </div>
+                       <span style="padding-bottom:2px; color: #000">{{
+                         data.markName || data.userMarkName || data.userNick
+                       }}</span>
+                     </el-checkbox>
+                   </div>
+                 </div>
               </div>
             </RecycleScroller>
           </div>
         </div>
-        <div class="selectFriient" style="min-height: 300px; max-height: 300px">
-          <div class="selectTitle">{{ getI18nPath('choseFriend') }}</div>
+        <div class="selectFriient">
+          <div class="selectTitle">{{ getI18nPath("choseFriend") }}</div>
           <div class="frientListArr">
-            <div v-for="(data, i) in selectList" :key="i" class="contentListItem mt-10" style="margin-top: 20px">
-              <div class="header-box">
-                <CommonAvatarImage class="header" :url="data.userHeadUrl" :name="`user-${data.userId}`"
-                  style="width: 100%; height: 100%;border-radius: 12px;" />
-              </div>
-              <span style="padding: 1px 0; color: #000;">{{
-                data.markName || data.userMarkName || data.userNick
-              }}</span>
-              <div class="deleicon" @click="deleSelectFriend(data, i)">
-                <el-icon>
-                  <CircleClose />
-                </el-icon>
-              </div>
-            </div>
+                         <div
+               v-for="(data, i) in selectList"
+               :key="i"
+               class="contentListItem mt-10"
+             >
+               <div class="header-box">
+                 <CommonAvatarImage
+                   class="header"
+                   :url="data.userHeadUrl"
+                   :name="`user-${data.userId}`"
+                   style="width: 100%; height: 100%"
+                 />
+               </div>
+               <span style="padding-bottom:2px; color: #000">{{
+                 data.markName || data.userMarkName || data.userNick
+               }}</span>
+               <div class="deleicon" @click.stop="deleSelectFriend(data, i)">
+                 <el-icon>
+                   <CircleClose />
+                 </el-icon>
+               </div>
+             </div>
           </div>
+          <span slot="footer" class="dialog-footer">
+            <el-button @click="cancle" :disabled="loading" class="cancel-btn">{{
+              getI18nPath("cancel")
+            }}</el-button>
+            <el-button
+              type="primary"
+              @click="submit"
+              :disabled="selectList.length == 0 || loading"
+              >{{ getI18nPath("confirm") }}</el-button
+            >
+          </span>
         </div>
       </div>
-      <span slot="footer" class="dialog-footer">
-        <el-button @click="cancle" :disabled="loading">{{ getI18nPath('cancel') }}</el-button>
-        <el-button type="primary" @click="submit" :disabled="selectList.length == 0 || loading">{{
-          getI18nPath('confirm') }}</el-button>
-      </span>
     </el-dialog>
   </div>
 </template>
@@ -180,31 +237,41 @@ watch(() => props.visible, async (val) => {
 
 .content {
   display: flex;
-  height: 400px;
-  padding: 15px 0;
+  height: 500px;
 }
 
 .contentFrientList {
-  width: 50%;
+  width: 45%;
+  flex-grow: 0;
+  flex-shrink: 0;
   padding-right: 24px;
-  border-right: solid 1px #d6d6d6;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 15px 30px 15px;
+  background-color: #f5f5f5;
+  border-radius: 8px 0 0 8px;
 }
 
 .contentFrientMsg {
   padding: 0 54px;
-  border-left: #d6d6d6 1px solid;
+  border-left: #ffffff 1px solid;
 }
 
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.el-button {
+  width: 95%;
 }
 
 .contentList {
   img {
     width: 30px;
     height: 30px;
-    border-radius: 12px;
+    border-radius: 20px;
   }
 }
 
@@ -220,27 +287,27 @@ watch(() => props.visible, async (val) => {
 
 .contentListItem {
   display: flex;
-  margin-top: 10px;
   align-items: center;
   max-width: 100%;
-  /* 确保不超出父容器 */
   overflow: hidden;
-  margin-top: 20px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
 
-  /* 隐藏超出部分 */
+  &:hover {
+    background-color: #eaeaea;
+  }
+
   span {
     white-space: nowrap;
-    /* 不换行 */
     overflow: hidden;
-    /* 隐藏超出部分 */
     text-overflow: ellipsis;
-    /* 超出部分显示为省略号 */
     display: inline-block;
-    /* 使得 text-overflow 生效 */
-    max-width: 170px;
-    /* 设置最大宽度，根据需要调整 */
+    max-width: 165px;
     flex: 1;
     margin-left: 10px;
+    color: #000;
   }
 }
 
@@ -248,22 +315,35 @@ watch(() => props.visible, async (val) => {
   margin-right: 10px;
   display: flex;
   padding: 2px 0;
+  width: 100%;
 }
 
 .frientListArr {
-  height: 370px;
-  overflow-y: scroll;
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .selectFriient {
-  width: 50%;
   flex: 1;
-  padding: 0 30px;
+  width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  padding: 30px 20px 20px 20px;
+  border-radius: 0px 8px 8px 0;
+  border-left: 1px solid #e0e0e0;
 
   .selectTitle {
-    /* margin-bottom: 46px; */
     padding-bottom: 20px;
     color: #000;
+  }
+
+  .frientListArr {
+    height: 150px;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   .header {
@@ -273,13 +353,19 @@ watch(() => props.visible, async (val) => {
   .deleicon {
     margin-left: auto;
     cursor: pointer;
+    color: #909399;
+    padding: 4px;
+    border-radius: 50%;
+    transition: background-color 0.1s;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.1);
+      color: #f56c6c;
+    }
   }
 }
 
 :deep(.el-checkbox__label) {
-  width: 18px !important;
-  height: 18px !important;
-  border-radius: 50%;
   display: flex !important;
   align-items: center !important;
   width: 100% !important;
@@ -289,29 +375,50 @@ watch(() => props.visible, async (val) => {
   width: 18px !important;
   height: 18px !important;
   border-radius: 50% !important;
-  /* 设置为圆形 */
-  border: 1px solid #b0b0b0;
+  border: 1px solid #666;
 }
-  .scroller {
-    height: 100%;
 
-    // 优化虚拟滚动的性能
-    :deep(.vue-recycle-scroller__item-wrapper) {
-      overflow: visible;
-    }
+/* 禁用状态的复选框样式 */
+:deep(.el-checkbox.is-disabled .el-checkbox__inner) {
+  background-color: #409eff !important;
+  border-color: #409eff !important;
+  color: #fff !important;
+  opacity: 0.6 !important;
+}
 
-    :deep(.vue-recycle-scroller__item-view) {
-      overflow: visible;
-    }
+:deep(.el-checkbox.is-disabled .el-checkbox__inner::after) {
+  border-color: #fff !important;
+}
+
+/* 禁用状态的标签文字样式 */
+:deep(.el-checkbox.is-disabled .el-checkbox__label) {
+  color: #999 !important;
+  cursor: not-allowed !important;
+}
+
+.scroller {
+  height: 100%;
+
+  // 优化虚拟滚动的性能
+  :deep(.vue-recycle-scroller__item-wrapper) {
+    overflow: visible;
   }
+
+  :deep(.vue-recycle-scroller__item-view) {
+    overflow: visible;
+  }
+}
 </style>
 <style lang="less">
 .group-user-manage {
   .el-dialog {
     background-color: #f7f7f7;
+    padding: 0;
   }
+
   .contentFrientList .el-input {
-    background-color: #eaeaea;
+    background-color: #ffffff;
+    margin-bottom: 12px;
   }
 
   .header-box .el-image {
@@ -321,11 +428,40 @@ watch(() => props.visible, async (val) => {
 
   .el-loading-mask {
     background-color: #f7f7f7 !important;
-    border-radius: 12px 12px 0 0;
+    border-radius: 8px 8px 0 0;
   }
 
-.el-dialog__header {
+  .el-dialog__header {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  --el-dialog-bg-color: #f7f7f7 !important;
+
+  :deep(.el-dialog) {
+    background: #f7f7f7 !important;
     padding: 0;
+  }
+
+  :deep(.el-dialog__header) {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  :deep(.el-input__wrapper) {
+    border-radius: 8px !important;
+  }
+
+  /* 强制设置 dialog header 的 padding */
+  .el-dialog .el-dialog__header {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* 搜索图标样式 */
+  .search-icon {
+    color: #909399;
+    font-size: 16px;
   }
 }
 </style>

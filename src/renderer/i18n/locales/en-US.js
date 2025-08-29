@@ -432,6 +432,7 @@ export default {
           cancel: "Cancel",
           confirm: "Confirm",
           search: "Support search by remark、nickname、CID",
+          inputMessage: "Please enter your message",
         },
         draggableRegion: {
           //Sidebar
