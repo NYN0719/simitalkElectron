@@ -395,6 +395,29 @@ ipcMain.on('update-group-info', async (event, data) => {
     console.error('更新群信息失败:', error);
   }
 });
+
+// Windows窗口控制
+ipcMain.on('window-minimize', () => {
+  if (myWindow && !myWindow.isDestroyed()) {
+    myWindow.minimize();
+  }
+});
+
+ipcMain.on('window-maximize', () => {
+  if (myWindow && !myWindow.isDestroyed()) {
+    if (myWindow.isMaximized()) {
+      myWindow.unmaximize();
+    } else {
+      myWindow.maximize();
+    }
+  }
+});
+
+ipcMain.on('window-close', () => {
+  if (myWindow && !myWindow.isDestroyed()) {
+    myWindow.close();
+  }
+});
 export {
   notifyRenderer,
   createFriendTables,

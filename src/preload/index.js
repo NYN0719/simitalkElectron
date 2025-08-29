@@ -91,6 +91,11 @@ const api = {
   getFileBaseName: (filePath) => ipcRenderer.invoke('get-file-base-name', filePath),
   // 批量保存文件
   saveBatchFileToComputer: (fileList) => ipcRenderer.invoke('save-batch-file-to-computer', fileList),
+  // Windows窗口控制
+  windowMinimize: () => ipcRenderer.send('window-minimize'),
+  windowMaximize: () => ipcRenderer.send('window-maximize'),
+  windowClose: () => ipcRenderer.send('window-close'),
+  
   getAvatarPath(name,url) {
     let userDataPath = this.userDataPath;
     if(!userDataPath) {

@@ -25,6 +25,9 @@ import eventBus from "../hook/eventBus.js";
 import CommonAvatarImage from "./commonAvatarImage.vue";
 const { ipcRenderer } = window.electron;
 
+// 检测是否为Windows系统
+const isWindows = ref(navigator.platform.indexOf('Win') !== -1);
+
 const menuRef = ref(null);
 
 
@@ -292,8 +295,45 @@ onBeforeUnmount(() => {
   // 清理 IPC 监听器
   ipcRenderer.removeAllListeners('execute-logout');
 });
+
+// Windows窗口控制方法
+const minimizeWindow = () => {
+  if (window.api && window.api.windowMinimize) {
+    window.api.windowMinimize();
+  }
+};
+
+const maximizeWindow = () => {
+  if (window.api && window.api.windowMaximize) {
+    window.api.windowMaximize();
+  }
+};
+
+const closeWindow = () => {
+  if (window.api && window.api.windowClose) {
+    window.api.windowClose();
+  }
+};
 </script>
 <template>
+  <!-- Windows专用标题栏 -->
+  <div v-if="isWindows" class="windows-title-bar">
+    <div class="title-bar-left">
+      <span class="app-title">SimiTalk</span>
+    </div>
+    <div class="title-bar-right">
+      <button class="title-bar-btn minimize-btn" @click="minimizeWindow">
+        <span>─</span>
+      </button>
+      <button class="title-bar-btn maximize-btn" @click="maximizeWindow">
+        <span>□</span>
+      </button>
+      <button class="title-bar-btn close-btn" @click="closeWindow">
+        <span>×</span>
+      </button>
+    </div>
+  </div>
+  
   <div class="menu" ref="menuRef">
     <ul class="menu-list">
       <li @click="showCard($event, userInfo.id,true)">
@@ -709,6 +749,67 @@ onBeforeUnmount(() => {
     flex: 0 0 auto;
   }
 }
+
+/* Windows标题栏样式 */
+.windows-title-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 32px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  z-index: 9999;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+.title-bar-left {
+  display: flex;
+  align-items: center;
+}
+
+.app-title {
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.title-bar-right {
+  display: flex;
+  align-items: center;
+  -webkit-app-region: no-drag;
+}
+
+.title-bar-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+  
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+  
+  &:active {
+    background-color: rgba(255, 255, 255, 0.2);
+  }
+}
+
+.close-btn:hover {
+  background-color: #e81123 !important;
+}
+
 :deep(.el-drawer__body) {
   padding: 0 !important;
 }
