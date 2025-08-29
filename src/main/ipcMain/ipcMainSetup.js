@@ -14,8 +14,6 @@ const setupWindowOptions = {
   fullscreenable: false,
   titleBarOverlay: {
     color: "transparent",
-    symbolColor: "transparent", // 按钮图标颜色透明
-    height: 32, // 标题栏高度
   },
   resizable: true, // 允许调整大小，但有最小尺寸限制
   webPreferences: {

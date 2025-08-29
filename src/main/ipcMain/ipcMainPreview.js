@@ -15,9 +15,7 @@ const previewWindowOptions = {
   autoHideMenuBar: true,
   titleBarStyle: 'hidden',
   titleBarOverlay:{
-    color: 'transparent',
-    symbolColor: 'transparent', // 按钮图标颜色透明
-    height: 32, // 标题栏高度
+    color: 'transparent'
   },
 };
 
@@ -29,9 +27,7 @@ const qrCodeWindowOptions = {
   autoHideMenuBar: true,
   titleBarStyle: 'hidden',
   titleBarOverlay:{
-    color: 'transparent',
-    symbolColor: 'transparent', // 按钮图标颜色透明
-    height: 32, // 标题栏高度
+    color: 'transparent'
   },
   resizable: false,
 };
