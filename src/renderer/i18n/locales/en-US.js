@@ -533,7 +533,8 @@ export default {
           forwardSuccess: "Forward successful",
           file: "File",
           outLink: "Out forward message",
-          recentlyChat:"Recently chatting"
+          recentlyChat:"Recently chatting",
+          preview:'Click to preview',
         },
         friendList: {
           //Friend list

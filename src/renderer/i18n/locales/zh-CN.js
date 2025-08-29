@@ -528,7 +528,8 @@ export default {
           forwardSuccess: "转发成功",
           file: "文件",
           outLink: "外部转发消息",
-          recentlyChat:'最近聊天'
+          recentlyChat:'最近聊天',
+          preview:'点击可预览',
         },
         friendList: {
           //好友列表

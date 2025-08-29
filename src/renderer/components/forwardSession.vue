@@ -209,6 +209,9 @@
                 </div>
               </div>
             </div>
+            <div v-if="shouldShowPreviewBtn" class="preview-btn">
+              {{getI18nPath('preview')}}
+            </div>
             <!-- 留言 -->
             <div class="messageInput">
               <el-input
@@ -328,6 +331,14 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["update:forwardSessionShow"]);
+
+// 计算属性：判断是否应该显示预览按钮
+const shouldShowPreviewBtn = computed(() => {
+  // 检查转发消息列表中是否有图片或视频消息
+  return props.forwardMsgList.some(item => 
+    item.msgType === 1 || item.msgType === 13
+  );
+});
 
 // 监听对话框显示状态，打开时聚焦搜索框
 watch(
@@ -1139,5 +1150,12 @@ onMounted(async () => {
 .search-icon {
   color: #909399;
   font-size: 16px;
+}
+.preview-btn{
+  color: #000;
+  font-size: 14px;
+  text-align: center;
+  margin-top: 20px;
+  cursor: pointer;
 }
 </style>
