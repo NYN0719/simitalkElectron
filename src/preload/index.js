@@ -114,6 +114,11 @@ const api = {
   getGroupByGroupId: (groupId) => ipcRenderer.invoke('get-group-by-group-id', groupId),
   getFriendListOriginal: () => ipcRenderer.invoke('get-friend-list-original'),
   getGroupListOriginal: () => ipcRenderer.invoke('get-group-list-original'),
+  // 窗口控制
+  windowMinimize: () => ipcRenderer.send('window-minimize'),
+  windowMaximize: () => ipcRenderer.send('window-maximize'),
+  windowClose: () => ipcRenderer.send('window-close'),
+  setTitleBarStyle: (style) => ipcRenderer.send('set-titlebar-style', style),
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

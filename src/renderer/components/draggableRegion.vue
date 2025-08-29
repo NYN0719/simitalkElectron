@@ -287,6 +287,16 @@ onMounted(() => {
   });
 });
 
+// 测试标题栏样式
+const testTitleBarStyle = () => {
+  try {
+    window.api.setTitleBarStyle('transparent');
+    console.log('设置标题栏透明成功');
+  } catch (error) {
+    console.error('设置标题栏样式失败:', error);
+  }
+};
+
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleClickOutside);
   // 清理 IPC 监听器
@@ -359,6 +369,10 @@ onBeforeUnmount(() => {
         </div> -->
         <div @click="handleSelect('6')">
           <el-icon><Tools /></el-icon>{{ getI18nPath('set') }}
+        </div>
+        <!-- 测试标题栏样式 -->
+        <div @click="testTitleBarStyle">
+          <el-icon><Setting /></el-icon>测试标题栏透明
         </div>
       </div>
       <!-- 修改个人资料 -->

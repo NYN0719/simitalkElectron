@@ -61,3 +61,30 @@ body,
 ::-webkit-scrollbar-thumb:hover {
 	background: rgba(0, 0, 0, 0.2); /* 鼠标悬停时滑块颜色 */
 }
+
+/* Windows 标题栏透明样式 */
+@media screen and (-webkit-min-device-pixel-ratio: 0) {
+  /* 检测Windows系统 */
+  .platform-win32 {
+    /* 标题栏背景透明 */
+    -webkit-app-region: drag;
+  }
+}
+
+/* 强制Windows标题栏按钮透明 */
+@media screen and (-webkit-min-device-pixel-ratio: 0) {
+  /* 标题栏按钮背景透明 */
+  ::-webkit-scrollbar-track {
+    background: transparent !important;
+  }
+  
+  /* 窗口控制按钮透明 */
+  .titlebar-button {
+    background: transparent !important;
+  }
+  
+  /* 系统标题栏透明 */
+  .titlebar {
+    background: transparent !important;
+  }
+}

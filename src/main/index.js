@@ -251,11 +251,23 @@ function createWindow() {
     show: false,
     autoHideMenuBar: true,
     icon,
-    titleBarStyle: "hidden",
-    titleBarOverlay: {
-      color: "transparent",
-    },
-    ...(process.platform !== "darwin" ? { titleBarOverlay: true } : {}),
+    ...(process.platform === "darwin" ? {
+      // macOS: 隐藏标题栏
+      titleBarStyle: "hidden",
+      titleBarOverlay: {
+        color: "transparent",
+      },
+    } : {
+      // Windows/Linux: 完全自定义标题栏，实现真正的透明
+      frame: false,
+      titleBarStyle: "hidden",
+      titleBarOverlay: {
+        color: "transparent",
+        symbolColor: "transparent",
+        height: 32,
+      },
+      autoHideMenuBar: true, // 隐藏菜单栏
+    }),
     title: "SimiTalk",
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
