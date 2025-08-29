@@ -437,7 +437,7 @@ export default {
           canel: "取消",
           confirm: "確定",
           editProfile: "編輯個人資料",
-          newFriend: "新的朋友",
+          newFriend: "新消息通知",
           aboutSimi: "關於SimiTalk",
           set: "設置",
         },

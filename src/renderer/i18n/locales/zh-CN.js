@@ -437,7 +437,7 @@ export default {
           canel: "取消",
           confirm: "确定",
           editProfile: "编辑个人资料",
-          newFriend: "新的朋友",
+          newFriend: "新消息通知",
           aboutSimi: "关于私米",
           set: "设置",
         },

@@ -459,6 +459,7 @@ onMounted(async() => {
       text-overflow: ellipsis;
       white-space: nowrap;
       margin-left: 160px;
+      padding-bottom: 2px;
       img {
         width: 70px;
         height: 70px;

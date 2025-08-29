@@ -339,26 +339,17 @@ onBeforeUnmount(() => {
         src="../assets/images/svg/menu.svg"
         @click="setMsgShow = !setMsgShow"
       />
-
       <span class="badge" v-if="friendReqNum > 0"></span>
       <div class="menu-list-edit" v-if="setMsgShow">
-        <div @click="handleSelect('1')">
-          {{ getI18nPath('editProfile') }}
+        <div @click="handleSelect('6')">
+          {{ getI18nPath('set') }}
         </div>
         <div @click="handleSelect('3')" class="notifiBase">
          {{ getI18nPath('newFriend') }}
-          <!-- {{friendReqNum > 99 ? "99+" : friendReqNum}} -->
           <span class="notifiBaseNum" v-if="friendReqNum > 0"></span>
         </div>
-        <!-- <div @click="handleSelect('4')">
-          <el-icon><HomeFilled /></el-icon>
-          {{ getI18nPath('aboutSimi') }}
-        </div> -->
-        <!-- <div @click="handleSelect('5')">
-          <el-icon><SwitchButton /></el-icon>退出登录
-        </div> -->
-        <div @click="handleSelect('6')">
-          {{ getI18nPath('set') }}
+        <div @click="handleSelect('1')">
+          {{ getI18nPath('editProfile') }}
         </div>
       </div>
       <!-- 修改个人资料 -->
@@ -373,136 +364,12 @@ onBeforeUnmount(() => {
         v-model:innerDrawer="innerDrawer"
         :notificationListObj="notificationListObj"
       ></notification-list>
-      <!-- 关于我们 -->
-      <!-- <aboutUsModel
-        v-if="aboutUsModelShow"
-        v-model:aboutUsModelShow="aboutUsModelShow"
-      /> -->
       <!-- 设置 -->
       <setingUp  v-if="setUpModelShow"
       v-model:setUpModelShow="setUpModelShow"></setingUp>
     </div>
 
-    <!-- 菜单组件 -->
-    <!-- <el-drawer
-      v-model="drawer"
-      direction="ltr"
-      :with-header="false"
-      class="menu-drawer"
-    >
-      <template #default>
-        <div class="menu-box">
-          <div class="userinfo">
-            <el-image
-              class="img-head"
-              :src="userInfo.userHeadUrl"
-              fit="cover"
-            />
-            <p class="username">{{ userInfo.userNick }}</p>
-          </div>
-          <el-menu @select="handleSelect" active-text-color="#303133">
-            <el-menu-item index="1">
-              <el-icon><DocumentCopy /></el-icon>
-              <span>编辑个人资料</span>
-            </el-menu-item>
-            <el-menu-item index="3">
-              <el-icon><Bell /></el-icon>
-              <span>通知提醒</span>
-              <span class="badge" v-if="friendReqNum > 0">{{
-                friendReqNum > 99 ? "99+" : friendReqNum
-              }}</span>
-            </el-menu-item>
-            <el-menu-item index="5">
-              <el-icon><SwitchButton /></el-icon>
-              <span>退出登录</span>
-            </el-menu-item>
-          </el-menu>
-          <el-drawer
-            size="70%"
-            v-if="innerDrawer"
-            title="通知提醒"
-            :append-to-body="true"
-            class="notification-drawer"
-          >
-            <template #default>
-              <notification-list 
-                :notificationListObj="notificationListObj"
-              ></notification-list>
-            </template>
-          </el-drawer>
-        </div>
-      </template>
-      <template #footer>
-        <span>version:{{ version }}beta</span>
-      </template>
-    </el-drawer> -->
-
-    <!-- 菜单组件 -->
-
-    <!-- 搜索并添加好友弹窗 -->
-    <!-- <el-dialog
-      class="add-friend-dialog"
-      style="border-radius: 20px;width: 35%;"
-      v-model="addFriendDialogTableVisible"
-      title="搜索并添加好友"
-      @close="cancelAddFriend"
-    >
-      <el-input
-        v-model="keyWord"
-        class="addFriend-search"
-        placeholder="请输入关键字"
-        prefix-icon="Search"
-        @input="keyWordChange"
-      ></el-input>
-      <ul class="add-friend-list">
-        <li v-for="item in addFriendSearchResultList">
-          <el-image class="img-head" :src="item.userHeadUrl" fit="cover" />
-          <div>
-            <p class="username">{{ item.userNick }}</p>
-            <el-tooltip
-              :content="item.userSign"
-              placement="bottom"
-              effect="light"
-              v-if="item.userSign"
-            >
-              <p class="userdesc">{{ item.userSign }}</p>
-            </el-tooltip>
-          </div>
-          <el-button
-            type="success"
-            round
-            class="notification-btn"
-            @click="
-              (sendAddFriendDialogTableVisible = true),
-                (friendUserId = item.userId)
-            "
-            >+ 添加好友</el-button
-          >
-        </li>
-      </ul>
-      <el-dialog
-        v-model="sendAddFriendDialogTableVisible"
-        title="发送好友申请信息"
-        append-to-body
-        align-center
-		    style="width: 30%;"
-      >
-        <el-space direction="vertical" alignment="start">
-          <el-input v-model="greetWord" placeholder="跟新朋友打个招呼吧！">
-            <template #prepend>问候</template>
-          </el-input>
-          <el-input v-model="notesWord" placeholder="设置好友备注">
-            <template #prepend>备注</template>
-          </el-input>
-        </el-space>
-        <template #footer>
-          <div class="dialog-footer">
-            <el-button @click="cancelAddFriend">取消</el-button>
-            <el-button type="primary" @click="addFriend"> 发送 </el-button>
-          </div>
-        </template>
-      </el-dialog>
-    </el-dialog> -->
+   
     <!-- 搜索并添加好友弹窗 -->
   </div>
 </template>
@@ -600,30 +467,30 @@ onBeforeUnmount(() => {
     }
     .menu-list-edit {
       position: absolute;
-      left: 160%;
-      min-width: 120px;
+      left: 140%;
+      min-width: 100px;
       bottom: 20px;
-      background: #e0e1e2;
-      border-radius: 0 8px 8px 0;
+      background: #fff;
+      border-radius:8px;
+      padding: 10px;
       div {
         display: flex;
-        height: 50px;
+        height: 40px;
+        line-height: 40px;
         align-items: center;
-        padding-left: 20px;
-        line-height: 30px;
+        // line-height: 30px;
         align-items: center;
         justify-content: flex-start;
-        text-align: center;
+        padding-left: 10px;
+        color: #000;
         // margin-bottom: 20px;
         font-size: calc(var(--global-font-size) * 0.875);
-        .el-icon {
-          margin-right: 5px;
-          padding-left: 10px;
-        }
       }
       div:hover {
-        background: #dedede;
-        border-radius: 0 8px 8px 0;
+        background: #3d8af5;
+        // margin: 0 10px;
+        border-radius: 4px;
+        color: #fff;
       }
     }
   }
