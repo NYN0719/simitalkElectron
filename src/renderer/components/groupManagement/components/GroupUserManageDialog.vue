@@ -8,6 +8,7 @@ const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { syncReplaceGroupUsers } from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { RecycleScroller } from "vue-virtual-scroller";
 import { ElMessage } from "element-plus";
+import { Search } from '@element-plus/icons-vue'
 
 const searkey = ref(""); // 搜索
 const selectList = ref([]); 
@@ -120,7 +121,7 @@ watch(() => props.visible, async (val) => {
       :close-on-click-modal="false" @close="cancle">
       <div class="content" v-loading="loading">
         <div class="contentFrientList">
-          <el-input v-model="searkey" :placeholder="getI18nPath('search')">
+          <el-input v-model="searkey" :placeholder="getI18nPath('search')" :prefix-icon="Search" clearable>
           </el-input>
           <div class="frientListArr" >
             <RecycleScroller class="scroller" :items="filteredList" :item-size="60" key-field="userId" :buffer="200"
@@ -304,27 +305,27 @@ watch(() => props.visible, async (val) => {
     }
   }
 </style>
-<style>
-.group-user-manage .el-dialog {
-  background-color: #f7f7f7;
+<style lang="less">
+.group-user-manage {
+  .el-dialog {
+    background-color: #f7f7f7;
+  }
+  .contentFrientList .el-input {
+    background-color: #eaeaea;
+  }
 
-}
+  .header-box .el-image {
+    border-radius: 20px;
+    object-fit: cover;
+  }
 
-.contentFrientList .el-input {
-  background-color: #eaeaea;
-}
+  .el-loading-mask {
+    background-color: #f7f7f7 !important;
+    border-radius: 12px 12px 0 0;
+  }
 
-.header-box .el-image {
-  border-radius: 20px;
-  object-fit: cover;
-}
-
-.group-user-manage .el-loading-mask {
-  background-color: #f7f7f7 !important;
-  border-radius: 12px 12px 0 0;
-}
-
-.group-user-manage .el-dialog__header {
-  padding: 0;
+.el-dialog__header {
+    padding: 0;
+  }
 }
 </style>

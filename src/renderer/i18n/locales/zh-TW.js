@@ -791,7 +791,7 @@ export default {
                 choseFriend: "選擇群成員",
                 cancel: "取消",
                 confirm: "確定",
-                search: "搜索群成員",
+                search: "支持備註、暱稱搜索",
                 maxNum:'最多選擇{limit}個群成員',
             }
           },

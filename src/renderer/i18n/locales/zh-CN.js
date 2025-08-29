@@ -790,7 +790,7 @@ export default {
                 choseFriend: "选择的群成员",
                 cancel: "取消",
                 confirm: "确定",
-                search: "搜索群成员",
+                search: "支持备注、昵称搜索",
                 maxNum:'最多选择{limit}个群成员',
             }
           },

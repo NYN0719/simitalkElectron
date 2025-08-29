@@ -265,14 +265,13 @@ onMounted(() => {
 .mute-management {
   min-height: 400px;
   padding: 20px;
-
+  font-size: 14px;
   .search-input {
     margin-bottom: 20px;
     height: 50px;
 
     :deep(.el-input__wrapper) {
       border-radius: 10px;
-
       .el-input__icon {
         font-size: 18px;
       }
@@ -285,7 +284,7 @@ onMounted(() => {
 
     .user-item {
       .title-box {
-        font-size: calc(var(--global-font-size));
+        font-size: calc(var(--global-font-size) * 0.875);
         line-height: 20px;
         display: flex;
         justify-content: space-between;
@@ -312,7 +311,6 @@ onMounted(() => {
           }
 
           .user-name {
-            font-size: 16px;
             line-height: 20px;
             margin-left: 10px;
             flex: 1;

@@ -805,7 +805,7 @@ export default {
                 choseFriend: "Selected group members",
                 cancel: "Cancel",
                 confirm: "Confirm",
-                search: "Search group members",
+                search: "Support remark, nickname search",
                 maxNum:'You can select up to {limit} group members',
             }
           },
