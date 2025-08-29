@@ -347,15 +347,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
         }
       }
       if (updated) {
-        if(chatList.value.length == 1){
-          let item = chatList.value[0];
-          chatList.value = [];
-          setTimeout(() => {
-            chatList.value = [item];
-          }, 0);
-        }else{
-          chatList.value = [...chatList.value];
-        }
+        chatList.value = chatList.value.filter(item => item.clientMsgID !== 123)  ;
+        chatList.value = [...chatList.value,{clientMsgID:123}];
+        
       }
     }
   }
