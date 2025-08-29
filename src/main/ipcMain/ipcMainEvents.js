@@ -395,29 +395,6 @@ ipcMain.on('update-group-info', async (event, data) => {
     console.error('更新群信息失败:', error);
   }
 });
-// 设置标题栏样式
-ipcMain.on('set-titlebar-style', (event, style) => {
-  if (myWindow && !myWindow.isDestroyed()) {
-    try {
-      // 动态设置标题栏样式
-      if (style === 'transparent') {
-        myWindow.setTitleBarStyle('hidden');
-        // 设置overlay样式
-        myWindow.setTitleBarOverlay({
-          color: 'transparent',
-          symbolColor: 'transparent',
-          height: 32
-        });
-      } else if (style === 'default') {
-        myWindow.setTitleBarStyle('default');
-        myWindow.setTitleBarOverlay(false);
-      }
-    } catch (error) {
-      console.error('设置标题栏样式失败:', error);
-    }
-  }
-});
-
 export {
   notifyRenderer,
   createFriendTables,
