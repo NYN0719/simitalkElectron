@@ -221,7 +221,8 @@ onBeforeUnmount(() => {
 
           .nav-text {
             font-size: 14px;
-            font-weight: 400;
+            font-weight: 500;
+            color: #000;
           }
         }
       }
