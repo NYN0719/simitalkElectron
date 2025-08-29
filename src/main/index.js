@@ -252,10 +252,13 @@ function createWindow() {
     autoHideMenuBar: true,
     icon,
     titleBarStyle: "hidden",
-    titleBarOverlay: {
+    titleBarOverlay: process.platform !== "darwin" ? {
+      color: "#00000000",
+      symbolColor: "#74b1be",
+      height: 30
+    } : {
       color: "transparent",
     },
-    ...(process.platform !== "darwin" ? { titleBarOverlay: true } : {}),
     title: "SimiTalk",
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
