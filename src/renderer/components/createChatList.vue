@@ -698,7 +698,7 @@ onBeforeUnmount(() => {
           <div v-if="shouldShowMessageInput" class="messageInput">
             <el-input
               v-model="inviteMessage"
-              placeholder="输入您的留言"
+              :placeholder="getI18nPath('inputMessage')"
               style="border-radius: 32px"
             >
             </el-input>

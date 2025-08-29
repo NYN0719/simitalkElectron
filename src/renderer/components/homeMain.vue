@@ -709,7 +709,7 @@ const isShow = computed(() => {
     filteredList.value &&
     filteredList.value.some(
       (item) =>
-        item.isDeputyGroupMaster == 1 && item.userId == chatStore.userInfo?.id
+        (item.isDeputyGroupMaster == 1 && item.userId == chatStore.userInfo?.id )|| (item.isGroupMaster == 1 && item.userId == chatStore.userInfo?.id)
     )
   ) {
     return 14;
