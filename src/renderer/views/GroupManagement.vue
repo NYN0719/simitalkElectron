@@ -10,7 +10,8 @@
           :class="['tab-item', { 'active': activeTab === tab.name }]"
           @click="activeTab = tab.name"
         >
-         <el-icon style="font-size: 20px;margin:0 5px"><component :is="tab.icon" ></component></el-icon> 
+         <img v-if="tab.img" :src="tab.img" alt="" style="width: 30px;height: 30px;">
+         <el-icon v-else style="font-size: 20px;margin:0 5px"><component :is="tab.icon" ></component></el-icon> 
          {{ getI18nPath(tab.name) }}
         </div>
       </div>
@@ -36,7 +37,7 @@ import MuteManagement from '@/components/groupManagement/MuteManagement.vue';
 import DisbandGroup from '@/components/groupManagement/DisbandGroup.vue';
 import useI18nPath from "@/hook/useI18n";
 const { ipcRenderer } = window.electron;
-
+import mute from '@/assets/mute.png'
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const route = useRoute();
 
@@ -52,13 +53,13 @@ const isDeputyGroupMaster = ref(false);
 const tabs = computed(() => {
   let baseTabs = [
     { name: 'inviteConfirmation', icon: 'User', component: InviteConfirmation },
-    { name: 'muteManagement', icon: 'MuteNotification', component: MuteManagement },
+    { name: 'muteManagement', img: mute, component: MuteManagement },
   ];
   if (isGroupMaster.value) {
     baseTabs = [
     { name: 'inviteConfirmation', icon: 'User', component: InviteConfirmation },
     { name: 'groupSettings', icon: 'Setting', component: GroupSettings },
-    { name: 'muteManagement', icon: 'MuteNotification', component: MuteManagement },
+    { name: 'muteManagement', img: mute, component: MuteManagement },
     { name: 'disbandGroup', icon: 'CircleClose', component: DisbandGroup }
   ];
   }

@@ -12,8 +12,8 @@
         </div>
         <ul class="user-list" :style="{ height: item.list.length * 70 + 'px', maxHeight: '350px' }">
           <RecycleScroller class="scroller" :items="item.list" :item-size="70" key-field="userId" :buffer="200"
-            :prerender="10" v-slot="{ item: user }">
-            <li :key="user.userId" class="user-list-item">
+            :prerender="10" v-slot="{ item: user,index }">
+            <li :key="user.userId" class="user-list-item" :style="{borderBottom: index === item.list.length - 1 ? 'none' : '1px solid #c8c8c8'}">
               <CommonAvatarImage class="user-avatar" :url="user.userHeadUrl" :name="`user-${user.userId}`" />
               <span class="user-name">{{ user.markName || user.userMarkName || user.userNick }}</span>
               <el-switch v-if="item.tag !== 'master'" v-model="user.userWordsState" :active-value="1"
