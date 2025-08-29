@@ -343,10 +343,10 @@ onBeforeUnmount(() => {
       <span class="badge" v-if="friendReqNum > 0"></span>
       <div class="menu-list-edit" v-if="setMsgShow">
         <div @click="handleSelect('1')">
-          <el-icon><DocumentCopy /></el-icon>{{ getI18nPath('editProfile') }}
+          {{ getI18nPath('editProfile') }}
         </div>
         <div @click="handleSelect('3')" class="notifiBase">
-          <el-icon><Bell /> </el-icon>{{ getI18nPath('newFriend') }}
+         {{ getI18nPath('newFriend') }}
           <!-- {{friendReqNum > 99 ? "99+" : friendReqNum}} -->
           <span class="notifiBaseNum" v-if="friendReqNum > 0"></span>
         </div>
@@ -358,7 +358,7 @@ onBeforeUnmount(() => {
           <el-icon><SwitchButton /></el-icon>退出登录
         </div> -->
         <div @click="handleSelect('6')">
-          <el-icon><Tools /></el-icon>{{ getI18nPath('set') }}
+          {{ getI18nPath('set') }}
         </div>
       </div>
       <!-- 修改个人资料 -->
@@ -601,7 +601,7 @@ onBeforeUnmount(() => {
     .menu-list-edit {
       position: absolute;
       left: 160%;
-      min-width: 155px;
+      min-width: 120px;
       bottom: 20px;
       background: #e0e1e2;
       border-radius: 0 8px 8px 0;
@@ -609,8 +609,11 @@ onBeforeUnmount(() => {
         display: flex;
         height: 50px;
         align-items: center;
-        padding-right: 10px;
+        padding-left: 20px;
         line-height: 30px;
+        align-items: center;
+        justify-content: flex-start;
+        text-align: center;
         // margin-bottom: 20px;
         font-size: calc(var(--global-font-size) * 0.875);
         .el-icon {
