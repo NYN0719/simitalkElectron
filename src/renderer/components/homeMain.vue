@@ -531,6 +531,9 @@ const filteredList = computed(() => {
           .includes(searchGroupName.value.toLowerCase()) ||
         item.userNick
           .toLowerCase()
+          .includes(searchGroupName.value.toLowerCase()) || 
+          item.userName
+          .toLowerCase()
           .includes(searchGroupName.value.toLowerCase())
       );
     });
@@ -2124,6 +2127,11 @@ const handleBannerClick = (event) => {
 :deep(.el-input__inner::placeholder) {
   font-size: calc(var(--global-font-size) * 0.8125);
   line-height: 32px !important;
+}
+:deep(.el-input__wrapper) {
+    background: #eaeaea !important;
+    border-radius: 6px !important;
+    outline: none !important;
 }
 </style>
 <style>

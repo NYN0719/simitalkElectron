@@ -593,7 +593,7 @@ export default {
           number: "items",
           networkTips:
             "Current network is unavailable, please check your network settings.",
-          searchGroupUser: "Search group members",
+          searchGroupUser: "Support search by remark、nickname、CID",
           add: "Add",
           delete: "Delete",
           seeMore: "See more",

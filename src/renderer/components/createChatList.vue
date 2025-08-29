@@ -723,6 +723,7 @@ onBeforeUnmount(() => {
 
 .markNameClass {
   color: #000;
+  padding-bottom: 2px;
 }
 
 .mt-10 {
