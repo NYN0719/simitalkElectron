@@ -453,14 +453,8 @@ onBeforeUnmount(() => {
       justify-content: center;
       width: 8px;
       height: 8px;
-      // font-size: 12px;
-      // font-weight: 600;
-      // color: #fff;
       background-color: #ff0000;
       border-radius: 50%;
-      // text-align: center;
-      // line-height: 18px;
-      // margin-left: 5px;
       position: absolute;
       top: 2px;
       right: -2px;

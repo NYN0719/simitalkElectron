@@ -534,7 +534,7 @@ export default {
           file: "File",
           outLink: "Out forward message",
           recentlyChat:"Recently chatting",
-          preview:'Click to preview',
+          preview:'Click image/video to preview',
         },
         friendList: {
           //Friend list

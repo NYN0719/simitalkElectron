@@ -210,7 +210,12 @@
               </div>
             </div>
             <div v-if="shouldShowPreviewBtn" class="preview-btn">
-              {{getI18nPath('preview')}}
+              <span v-if="hasImageMessage" @click="handlePreviewImage(getFirstImageMessage())">
+                {{getI18nPath('preview')}}
+              </span>
+              <span v-else-if="hasVideoMessage" @click="handlePreviewVideo(getFirstVideoMessage())">
+                {{getI18nPath('preview')}}
+              </span>
             </div>
             <!-- 留言 -->
             <div class="messageInput">
@@ -339,6 +344,26 @@ const shouldShowPreviewBtn = computed(() => {
     item.msgType === 1 || item.msgType === 13
   );
 });
+
+// 计算属性：判断是否有图片消息
+const hasImageMessage = computed(() => {
+  return props.forwardMsgList.some(item => item.msgType === 1);
+});
+
+// 计算属性：判断是否有视频消息
+const hasVideoMessage = computed(() => {
+  return props.forwardMsgList.some(item => item.msgType === 13);
+});
+
+// 获取第一个图片消息
+const getFirstImageMessage = () => {
+  return props.forwardMsgList.find(item => item.msgType === 1);
+};
+
+// 获取第一个视频消息
+const getFirstVideoMessage = () => {
+  return props.forwardMsgList.find(item => item.msgType === 13);
+};
 
 // 监听对话框显示状态，打开时聚焦搜索框
 watch(
@@ -1153,9 +1178,15 @@ onMounted(async () => {
 }
 .preview-btn{
   color: #000;
-  font-size: 14px;
   text-align: center;
   margin-top: 20px;
   cursor: pointer;
+  span{
+    color: #000;
+    font-size: calc(var(--el-font-size-base) *.8);
+    text-align: center;
+    margin-top: 20px;
+    cursor: pointer;
+  }
 }
 </style>
