@@ -121,6 +121,7 @@ function copyOrderNumber(val) {
       align-items: center;
       gap: 6px;
       cursor: pointer;
+      padding-bottom: 3px;
 
       .copy-icon {
         font-size: 14px;
