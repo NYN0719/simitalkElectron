@@ -75,10 +75,12 @@ const filteredList = computed(() => {
     const markName = (item.markName || "").toLowerCase();
     const userMarkName = (item.userMarkName || "").toLowerCase();
     const userNick = (item.userNick || "").toLowerCase();
+    const userName = (item.userName || "").toLowerCase();
     return (
       markName.includes(searchKeyLower) ||
       userMarkName.includes(searchKeyLower) ||
-      userNick.includes(searchKeyLower)
+      userNick.includes(searchKeyLower) || 
+      userName.includes(searchKeyLower)
     );
   });
 });

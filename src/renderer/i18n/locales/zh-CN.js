@@ -792,7 +792,7 @@ export default {
                 choseFriend: "选择的群成员",
                 cancel: "取消",
                 confirm: "确定",
-                search: "支持备注、昵称搜索",
+                search: "支持备注、昵称、CID搜索",
                 maxNum:'最多选择{limit}个群成员',
             }
           },
@@ -817,7 +817,7 @@ export default {
             cancel:'取消',
           },
           MuteManagement: {
-            search:'支持备注、昵称搜索',
+            search:'支持备注、昵称、CID搜索',
             master:'群主',
             deputyMaster:'管理员',
             member:'群成员',

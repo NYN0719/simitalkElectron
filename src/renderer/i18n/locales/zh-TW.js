@@ -793,7 +793,7 @@ export default {
                 choseFriend: "選擇群成員",
                 cancel: "取消",
                 confirm: "確定",
-                search: "支持備註、暱稱搜索",
+                search: "支持備註、暱稱、CID搜索",
                 maxNum:'最多選擇{limit}個群成員',
             }
           },
@@ -819,7 +819,7 @@ export default {
             cancel:'取消',
           },
           MuteManagement: {
-            search:'支持備註、暱稱搜索',
+            search:'支持備註、暱稱、CID搜索',
             master: '群主',
             deputyMaster: '管理員',
             member: '群成員',

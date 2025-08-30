@@ -807,7 +807,7 @@ export default {
                 choseFriend: "Selected group members",
                 cancel: "Cancel",
                 confirm: "Confirm",
-                search: "Support remark, nickname search",
+                search: "Support remark, nickname,CID search",
                 maxNum:'You can select up to {limit} group members',
             }
           },
@@ -832,7 +832,7 @@ export default {
             cancel:'Cancel',
           },
             MuteManagement: {
-            search:'Support search by remark, nickname',
+            search:'Support search by remark, nickname,CID',
             master:'Group owner',
             deputyMaster:'Administrators',
             member:'Group members',
