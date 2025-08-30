@@ -63,7 +63,7 @@ const getDuptyGroupList = async (list) => {
   })
   groupUserList.value = res
   duptyGroupList.value = res.filter(e => e.isDeputyGroupMaster)
-  leftUserList.value = res.filter(e => !e.isDeputyGroupMaster && !e.isGroupMaster)
+  leftUserList.value = res.filter(e =>!e.isGroupMaster)
 
 }
 const refreshList = async (list) => {

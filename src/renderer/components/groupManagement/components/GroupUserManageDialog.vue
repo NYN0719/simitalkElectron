@@ -118,7 +118,12 @@ watch(
       selectList.value = [];
       searkey.value = "";
       props.list.forEach((item) => {
-        item.checkBox = false;
+        // 如果用户已经是群副主，则设置为选中状态
+        if (item.isDeputyGroupMaster == 1) {
+          item.checkBox = true;
+        } else {
+          item.checkBox = false;
+        }
       });
     }
   }
@@ -169,6 +174,7 @@ watch(
                        size="default"
                        @change="checkChange(data, i)"
                        @click.stop
+                       :disabled="data.isDeputyGroupMaster == 1"
                      >
                        <div class="header-box">
                          <CommonAvatarImage
@@ -385,9 +391,9 @@ watch(
   color: #fff !important;
   opacity: 0.6 !important;
 }
-
 :deep(.el-checkbox.is-disabled .el-checkbox__inner::after) {
-  border-color: #fff !important;
+  border-color: #fff !important; /* 勾选标记为白色 */
+  color: #fff !important;
 }
 
 /* 禁用状态的标签文字样式 */
@@ -408,6 +414,7 @@ watch(
     overflow: visible;
   }
 }
+
 </style>
 <style lang="less">
 .group-user-manage {
