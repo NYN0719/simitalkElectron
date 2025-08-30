@@ -152,15 +152,23 @@ const reStart = async () => {
       break;
     }
     case MESSAGE_TYPE.VIDEO: {
-      // 没有上传封面，消息没有发送出去，重新上传
-      if(props.chatItem.fileState==0&&!props.chatItem.videoImageUrl){
+      // 处理视频消息重试
+      if(props.chatItem.msgState === 3){
         isClick.value = true
+        // 将消息状态重置为发送中
         props.chatItem.msgState = 2
+        props.chatItem.fileState = 0
+        props.chatItem.isUpload = true
+        props.chatItem.percentage = 0
         const data = {
           ...props.chatItem,
           ...props.nowSession,
         }
         retrySendVideoMsg(data);
+        // 防止重复点击，2秒后重置
+        setTimeout(() => {
+          isClick.value = false
+        }, 2000)
       }
       break;
     }
