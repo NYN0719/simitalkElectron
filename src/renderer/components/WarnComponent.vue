@@ -117,18 +117,59 @@ const reStart = async () => {
       break;
     }
     case MESSAGE_TYPE.FILE: {
-      if (props.chatItem.isUpload) {
-        window.api.continueUploadFile({
-          ...props.chatItem,
-          ...chatStore.nowSession,
-        });
-      } else {
-        window.api.continueDownFile({
-          ...props.chatItem,
-          ...chatStore.nowSession,
-          fileName: props.chatItem.fileName,
-          fileUrl: props.chatItem.fileURL,
-        });
+      // 处理文件消息重试
+      if (props.chatItem.msgState === 3) {
+        if (isClick.value) {
+          return;
+        }
+        isClick.value = true;
+        
+        // 重置消息状态为发送中
+        props.chatItem.msgState = 2;
+        props.chatItem.fileState = 0;
+        props.chatItem.isUpload = true;
+        props.chatItem.percentage = 1
+        if(props.chatItem.isUpload){
+          console.log('重新上传文件')
+          
+          // 构建正确的 fileData 结构
+          const fileData = {
+            chartType: props.nowSession.thirdType,
+            targetID: props.nowSession.thirdID,
+            messageType: props.chatItem.msgType,
+            msgState: 2, // 发送中
+            clientMsgID: props.chatItem.clientMsgID,
+            messageBody: {
+              clientMessageId: props.chatItem.clientMsgID,
+              localUrl: props.chatItem.localUrl,
+              fileName: props.chatItem.fileName,
+              fileUrl: props.chatItem.fileURL || props.chatItem.fileUrl,
+              fileUrlCdn: "",
+              fileType: props.chatItem.fileType,
+              fileSuffix: props.chatItem.fileSuffix,
+              fileSize: props.chatItem.fileSize,
+              fileState: 0, // 未上传
+              percentage: 0, // 进度重置
+              isUpload: true,
+            }
+          };
+          
+          window.api.startUploadFile({
+            clientMsgID: props.chatItem.clientMsgID,
+            fileData: JSON.stringify(fileData),
+            filePath: props.chatItem.localUrl || props.chatItem.fileUrl,
+            fileName: props.chatItem.fileName,
+            thirdID: props.nowSession.thirdID,
+            thirdType: props.nowSession.thirdType,
+          });
+        } else {
+          props.chatItem.isUpload = false;
+          window.api.startDownFile({
+            ...props.chatItem,
+            ...props.nowSession,
+            
+          });
+        }
       }
       break;
     }
