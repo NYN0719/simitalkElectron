@@ -15,7 +15,7 @@
             :class="{ active: activeTab === tab.key }"
             @click="activeTab = tab.key"
           >
-            <img :src="tab.img" alt="" v-if="tab.img" style="width: 24px;height: 24px;margin:0 10px 0 -4px;">
+            <img :src="tab.img" alt="" v-if="tab.img" style="width: 26px;height: 26px;margin:0 10px 0 -4px;">
             <el-icon class="nav-icon" v-else>
               <component :is="tab.icon" />
             </el-icon>
@@ -70,6 +70,7 @@ import AboutSimi from "@/components/settingWindow/aboutSimi.vue";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron?.ipcRenderer;
 import account from '@/assets/account.png'
+import kjj from '@/assets/kjj.png'
 
 // 初始化快捷键支持
 const { reloadShortcuts } = useGlobalAppShortcuts();
@@ -95,6 +96,7 @@ const tabs = ref([
     key: "shortcuts",
     label: "shortcuts",
     icon: markRaw(Operation),
+    img: kjj
   },
   {
     key: "notice",
