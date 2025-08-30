@@ -68,7 +68,7 @@ async function setSession(item, length,forceAdd) {
         userId:userId,
         groupId: newItem.groupId,
       })
-      if(groupInfoObj){
+      if(groupInfoObj?.content?.groupInfo){
          sessionObj.sessionPic = groupInfoObj.content.groupInfo.groupHeadUrl 
       }else{
         sessionObj.sessionPic= sessionPic
