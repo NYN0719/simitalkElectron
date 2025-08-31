@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useI18n } from "vue-i18n";
 import { useRoute } from 'vue-router'
 import { isMobile } from '@/utils/isMobile'
@@ -18,8 +18,6 @@ const shareText = computed(() => {
   return (q.shareText || '').toString()
 })
 
-
-
 // 定义应用 URL Scheme（需替换为实际值）
 const APP_SCHEME_ANDROID = "simi://open"
 const APP_SCHEME_IOS = "k9j36d://"
@@ -35,6 +33,62 @@ const detectDevice = () => {
   if (/android/.test(ua)) return 'android'
   return 'other'
 }
+
+// 检测是否安装了 App
+const checkAppInstalled = () => {
+  const device = detectDevice()
+  if (device === 'ios' || device === 'android') {
+    // 移动端设备，尝试检测 App
+    const scheme = device === 'ios' ? APP_SCHEME_IOS : APP_SCHEME_ANDROID
+    
+    // 使用 iframe 方式检测（iOS 兼容性更好）
+    const iframe = document.createElement('iframe')
+    iframe.style.display = 'none'
+    iframe.src = scheme
+    
+    const startTime = Date.now()
+    
+    iframe.onload = () => {
+      const endTime = Date.now()
+      // 如果加载时间很短，说明 App 已安装
+      if (endTime - startTime < 100) {
+        isAppInstalled.value = true
+        // 使用浏览器原生 confirm 弹窗
+        if (confirm('检测到您已安装 SimiTalk，是否直接打开应用？')) {
+          handleDownload()
+        }
+      }
+    }
+    
+    iframe.onerror = () => {
+      // 加载失败，说明 App 未安装
+      isAppInstalled.value = false
+    }
+    
+    // 设置超时检测
+    setTimeout(() => {
+      if (iframe.parentNode) {
+        iframe.parentNode.removeChild(iframe)
+      }
+      // 超时后也尝试显示提示
+      if (!isAppInstalled.value) {
+        if (confirm('是否尝试打开 SimiTalk 应用？')) {
+          handleDownload()
+        }
+      }
+    }, 300)
+    
+    document.body.appendChild(iframe)
+  }
+}
+
+// 页面加载时检测 App
+onMounted(() => {
+  // 减少延迟时间，让弹窗更快显示
+  setTimeout(() => {
+    checkAppInstalled()
+  }, 100)
+})
 
 // 应用打开判断逻辑
 const handleDownload = () => {

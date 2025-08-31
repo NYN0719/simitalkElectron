@@ -46,7 +46,7 @@ const routes = [
         if (contentType === 'none' || !contentType || !res?.data?.content) {
           
           return next({ 
-            path: '/download', 
+            path: '/appdownload', 
             query: { 
               ct: 'none',
               shareText: contentData?.sareText || '',
