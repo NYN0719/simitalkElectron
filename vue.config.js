@@ -2,7 +2,7 @@ const { defineConfig } = require("@vue/cli-service");
 module.exports = defineConfig({
   lintOnSave: false,
   transpileDependencies: true,
-  publicPath: "/h5/community/chainless",
+  publicPath: "/h5/community/chainless/",
   devServer: {
     port: 8083,
     historyApiFallback: {

@@ -14,10 +14,6 @@ const routes = [
     component: () => import('../views/downView.vue')
   },
   {
-    path: '/download',
-    redirect: '/appdownload'
-  },
-  {
     path: '/articledetail/:id',
     name: 'articledetail',
     component: () => import('../views/detailsView.vue')
@@ -50,7 +46,7 @@ const routes = [
         if (contentType === 'none' || !contentType || !res?.data?.content) {
           
           return next({ 
-            path: '/appdownload', 
+            name: 'appdownload', 
             query: { 
               ct: 'none',
               shareText: contentData?.sareText || '',
