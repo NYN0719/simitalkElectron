@@ -4,8 +4,23 @@ import CryptoJS from 'crypto-js'
 import { getApiConfig } from '@/config/api'
 
 // 创建 axios 实例
+const getBaseURL = () => {
+  // 直接检测当前域名
+  const hostname = window.location.hostname
+  console.log('当前域名:', hostname)
+  
+  // 生产环境检测
+  if (hostname === 'www.simitalk.top' || hostname === 'simitalk.top') {
+    console.log('检测到生产环境，使用:', 'https://imadmin.simitalk.top/prod-api')
+    return 'https://imadmin.simitalk.top/prod-api'
+  }
+  
+  console.log('使用开发环境baseURL:', '/')
+  return '/'
+}
+
 const service = axios.create({
-  baseURL: getApiConfig().baseURL,
+  baseURL: getBaseURL(),
   timeout: 10000
   // baseURL 可选，通常用代理
 })
