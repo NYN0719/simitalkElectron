@@ -1,10 +1,11 @@
 // src/api/request.js
 import axios from 'axios'
 import CryptoJS from 'crypto-js'
+import { getApiConfig } from '@/config/api'
 
 // 创建 axios 实例
 const service = axios.create({
-  baseURL: '/',
+  baseURL: getApiConfig().baseURL,
   timeout: 10000
   // baseURL 可选，通常用代理
 })
