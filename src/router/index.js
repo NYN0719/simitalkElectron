@@ -14,6 +14,10 @@ const routes = [
     component: () => import('../views/downView.vue')
   },
   {
+    path: '/download',
+    redirect: '/appdownload'
+  },
+  {
     path: '/articledetail/:id',
     name: 'articledetail',
     component: () => import('../views/detailsView.vue')
