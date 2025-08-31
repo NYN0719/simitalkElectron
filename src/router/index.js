@@ -28,17 +28,33 @@ const routes = [
     name: 'shareToUser',
     component: () => import('../views/shareToUser.vue'),
     beforeEnter: async (to, from, next) => {
+      console.log('[ROUTER DEBUG] beforeEnter triggered, to=', to.path, 'query=', to.query)
       try {
         let id = to.query?.id
+        console.log('[ROUTER DEBUG] initial id from query:', id)
         if (!id && typeof window !== 'undefined') {
           const match = window.location.href.match(/[?&]id=([^&#]*)/)
           if (match) id = match[1]
+          console.log('[ROUTER DEBUG] id from URL match:', id)
         }
-        if (!id) return next()
+        if (!id) {
+          console.log('[ROUTER DEBUG] no id found, continuing')
+          return next()
+        }
+        console.log('[ROUTER DEBUG] calling getUserShareInfo with id:', id)
         const res = await getUserShareInfo(id)
+        console.log('[ROUTER DEBUG] API response:', res?.data?.content?.contentType)
+        console.log('[ROUTER DEBUG] Full API response:', res)
         const contentType = res?.data?.content?.contentType
         const contentData = res?.data?.content
-        if (contentType === 'none') {
+        
+        // 当contentType为none或API返回异常数据时，都跳转到download页面
+        if (contentType === 'none' || !contentType || !res?.data?.content) {
+          console.log('[ROUTER DEBUG] contentType invalid, redirecting all devices to download')
+          console.log('[ROUTER DEBUG] contentData:', contentData)
+          console.log('[ROUTER DEBUG] sareText value:', contentData?.sareText)
+          console.log('[ROUTER DEBUG] userNick value:', contentData?.userNick)
+          console.log('[ROUTER DEBUG] userHeadUrl value:', contentData?.userHeadUrl)
           return next({ 
             path: '/download', 
             query: { 

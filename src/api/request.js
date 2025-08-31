@@ -4,7 +4,7 @@ import CryptoJS from 'crypto-js'
 
 // 创建 axios 实例
 const service = axios.create({
-  baseURL: '/',
+  baseURL: process.env.VUE_APP_API_BASE_URL,
   timeout: 10000
   // baseURL 可选，通常用代理
 })
