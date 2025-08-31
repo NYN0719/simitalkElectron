@@ -34,11 +34,17 @@ const routes = [
           const match = window.location.href.match(/[?&]id=([^&#]*)/)
           if (match) id = match[1]
         }
-        if (!id) return next()
+        if (!id) {
+          return next()
+        }
         const res = await getUserShareInfo(id)
+        
         const contentType = res?.data?.content?.contentType
         const contentData = res?.data?.content
-        if (contentType === 'none') {
+        
+        // 当contentType为none或API返回异常数据时，都跳转到download页面
+        if (contentType === 'none' || !contentType || !res?.data?.content) {
+          
           return next({ 
             path: '/download', 
             query: { 

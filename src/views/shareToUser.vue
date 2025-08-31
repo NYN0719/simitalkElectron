@@ -76,6 +76,27 @@ const videoPoster = ref(""); // 视频封面
 const isPlaying = ref(false); // 是否正在播放
 const isLoading = ref(false); // 下载/唤起加载状态
 
+// 首帧/手势即唤起：非社区先行，社区等待 communityId
+const launchedGeneral = ref(false)
+const launchedCommunity = ref(false)
+function tryLaunchGeneral() {
+  // 必须已拿到分享信息，且非社区内容才触发通用唤起
+  if (!shareInfo.value) return
+  if (shareInfo.value?.contentType === 'community') return
+  if (launchedGeneral.value) return
+  launchedGeneral.value = true
+  handleDownload()
+}
+function tryLaunchCommunity() {
+  if (!currentCommunityId.value) return
+  if (launchedCommunity.value) return
+  launchedCommunity.value = true
+  handleDownload()
+}
+function triggerPromptSoon() {
+  try { requestAnimationFrame(() => tryLaunchGeneral()) } catch { tryLaunchGeneral() }
+}
+
 // 页面加载时解析URL
 onMounted(() => {
   pageStartMs.value = performance.now();
@@ -88,9 +109,13 @@ onMounted(() => {
     link.crossOrigin = "anonymous";
     document.head.appendChild(link);
   } catch {}
-  // 检查设备类型
-  const device = detectDevice();
-
+  // 首帧即尝试（仅非社区）
+  triggerPromptSoon()
+  // 用户首次点击/触摸兜底（非社区立即，社区在拿到ID后由 tryLaunchCommunity 触发）
+  const once = () => { tryLaunchGeneral() }
+  window.addEventListener('touchstart', once, { once: true, passive: true, capture: true })
+  window.addEventListener('click', once, { once: true, passive: true, capture: true })
+  // 并行解析与加载内容
   parseUrlId();
   // 移除自动触发系统弹窗，改为在数据加载完成后触发
 });
@@ -100,26 +125,26 @@ function parseUrlId() {
     // 获取完整的URL
     const fullUrl = window.location.href;
     currentUrl.value = fullUrl;
-
+    
     // 处理hash路由中的参数
     let id = null;
-
+    
     // 方法1: 尝试从hash中解析参数
     if (fullUrl.includes("#")) {
       const hashPart = fullUrl.split("#")[1];
-
+      
       if (hashPart.includes("?")) {
         const params = new URLSearchParams(hashPart.split("?")[1]);
         id = params.get("id");
       }
     }
-
+    
     // 方法2: 如果hash中没有，尝试从search中获取
     if (!id) {
       const urlParams = new URLSearchParams(window.location.search);
       id = urlParams.get("id");
     }
-
+    
     // 方法3: 使用正则表达式直接匹配
     if (!id) {
       const match = fullUrl.match(/[?&]id=([^&#]*)/);
@@ -127,22 +152,18 @@ function parseUrlId() {
         id = match[1];
       }
     }
-
+    
     if (id) {
       urlId.value = id;
       // 获取到ID后，调用getUserShareInfo函数
       fetchShareInfo(id);
     } else {
       // 即使没有找到ID，也触发系统弹窗
-      setTimeout(() => {
-        autoLaunchApp();
-      }, 1000);
+      triggerPromptSoon()
     }
   } catch (error) {
     // 即使解析出错，也触发系统弹窗
-    setTimeout(() => {
-      autoLaunchApp();
-    }, 1000);
+    triggerPromptSoon()
   }
 }
 
@@ -169,7 +190,7 @@ async function fetchShareInfo(shareId) {
 
       // 可以根据contentType做不同的处理
       if (contentType) {
-        // 当contentType为none时，跳转到downView页面
+        // 当contentType为none时，路由守卫已经处理跳转，这里不需要额外处理
         if (contentType === "none") {
           router.replace({ path: "/appdownload", query: { ct: "none" } });
           return;
@@ -178,21 +199,17 @@ async function fetchShareInfo(shareId) {
         // 当contentType为community时，解析contentUrl中的id并获取帖子详情
         if (contentType === "community" && contentUrl) {
           await fetchCommunityDetail(contentUrl);
-
+          
           // 提取communityId并更新meta标签
           const communityId = extractCommunityId(contentUrl);
           if (communityId) {
             updateMetaTag(communityId);
-            // 数据加载完成后，触发系统弹窗
-            setTimeout(() => {
-              autoLaunchApp();
-            }, 1000); // 延迟1秒，确保meta标签更新完成
+            // 获取到 communityId 后，社区场景立刻唤起
+            tryLaunchCommunity()
           }
         } else if (contentType === "community" && !contentUrl) {
-          // 即使没有contentUrl，也触发系统弹窗
-          setTimeout(() => {
-            autoLaunchApp();
-          }, 1000);
+          // 即使没有contentUrl，也触发系统弹窗（社区等待ID，这里不触发）
+          // no-op for community until ID ready
         }
 
         // 当contentType为image时，存储contentUrl
@@ -204,10 +221,8 @@ async function fetchShareInfo(shareId) {
           imageUrl.value = replaced;
           // 轻量预取，确保请求已发起
           prefetchImage(replaced);
-          // 数据加载完成后，触发系统弹窗
-          setTimeout(() => {
-            autoLaunchApp();
-          }, 1000);
+          // 数据加载完成后，触发系统弹窗（仅非社区）
+          triggerPromptSoon()
         }
 
         // 当contentType为video时，存储contentUrl
@@ -219,10 +234,8 @@ async function fetchShareInfo(shareId) {
           videoUrl.value = replaced;
           // 轻量预取
           prefetchVideoMetadata(replaced);
-          // 数据加载完成后，触发系统弹窗
-          setTimeout(() => {
-            autoLaunchApp();
-          }, 1000);
+          // 数据加载完成后，触发系统弹窗（仅非社区）
+          triggerPromptSoon()
         }
 
         // 当contentType为file时，提取fileName和fileSize
@@ -237,10 +250,8 @@ async function fetchShareInfo(shareId) {
             if (fileData.contentUrl) {
               shareInfo.value.contentUrl = replaceOssHost(fileData.contentUrl);
             }
-            // 数据加载完成后，触发系统弹窗
-            setTimeout(() => {
-              autoLaunchApp();
-            }, 1000);
+            // 数据加载完成后，触发系统弹窗（仅非社区）
+            triggerPromptSoon()
           }
         }
       } else {
@@ -252,16 +263,12 @@ async function fetchShareInfo(shareId) {
         }, 1000);
       }
     } else {
-      // 即使没有获取到分享信息，也触发系统弹窗
-      setTimeout(() => {
-        autoLaunchApp();
-      }, 1000);
+      // 即使没有获取到分享信息，也尝试（非社区）
+      triggerPromptSoon()
     }
   } catch (error) {
-    // 即使出错，也触发系统弹窗
-    setTimeout(() => {
-      autoLaunchApp();
-    }, 1000);
+    // 即使出错，也尝试（非社区）
+    triggerPromptSoon()
   } finally {
     loading.value = false;
   }
@@ -637,7 +644,7 @@ const extractCommunityId = (contentUrl) => {
         return match[1];
       }
     }
-
+    
     // 如果URL中没有id参数，尝试从路径中提取
     if (contentUrl.includes("/articledetail/")) {
       const match = contentUrl.match(/\/articledetail\/([^\/\?#]+)/);
@@ -645,7 +652,7 @@ const extractCommunityId = (contentUrl) => {
         return match[1];
       }
     }
-
+    
     // 如果还是没找到，尝试使用URLSearchParams
     try {
       const url = new URL(contentUrl);
@@ -656,7 +663,7 @@ const extractCommunityId = (contentUrl) => {
     } catch (urlError) {
       console.log("URLSearchParams解析失败:", urlError);
     }
-
+    
     // 手动解析的最后尝试
     const urlParts = contentUrl.split("?");
     if (urlParts.length > 1) {
@@ -669,7 +676,7 @@ const extractCommunityId = (contentUrl) => {
         }
       }
     }
-
+    
     return null;
   } catch (error) {
     console.error("提取communityId失败:", error);
@@ -682,17 +689,17 @@ const updateMetaTag = (communityId) => {
   try {
     // 查找现有的apple-itunes-app meta标签
     let metaTag = document.querySelector('meta[name="apple-itunes-app"]');
-
+    
     if (!metaTag) {
       // 如果不存在，创建一个新的
       metaTag = document.createElement("meta");
       metaTag.name = "apple-itunes-app";
       document.head.appendChild(metaTag);
     }
-
+    
     // 更新content属性，包含communityId参数
     metaTag.content = `app-id=6739809806, app-argument=simi://community?communityId=${communityId}`;
-
+    
     // 存储当前的communityId
     currentCommunityId.value = communityId;
   } catch (error) {
@@ -704,7 +711,7 @@ const updateMetaTag = (communityId) => {
 const autoLaunchApp = () => {
   const device = detectDevice();
   const isMobile = device === "ios" || device === "android";
-
+  
   if (isMobile) {
     // 移动端设备，直接尝试唤起App，让系统处理确认弹窗
     handleDownload();
@@ -740,7 +747,8 @@ const handleDownload = () => {
   const isMobile = device === "ios" || device === "android";
 
   if (!isMobile) {
-    window.location.href = DOWNLOAD_IOS;
+    // PC端不自动跳转，只展示内容
+    console.log('[DEBUG] PC device detected, not redirecting')
     isLoading.value = false;
     return;
   }
@@ -758,15 +766,15 @@ const handleDownload = () => {
       // 其他情况使用默认的URL Scheme
       scheme = APP_SCHEME_IOS;
     }
-
+    
     // 使用系统级弹窗方式
     window.location.href = scheme;
-
+    
     // 设置超时重置
     setTimeout(() => {
       isLoading.value = false;
     }, 2000);
-
+    
     return;
   }
 
@@ -782,7 +790,7 @@ const handleDownload = () => {
     // 其他情况使用默认的URL Scheme
     scheme = APP_SCHEME_ANDROID;
   }
-
+  
   let timer;
 
   function onVisibilityChange() {
@@ -841,19 +849,19 @@ async function forceReloadCommunityImages() {
 </script>
 
 <template>
-  <div class="box">
-    <div class="header">
-      <div class="title">
+    <div class="box">
+        <div class="header">
+            <div class="title">
         {{ t("shareToUser.title") }}
-      </div>
-      <!-- <img src="@/assets/images/share-back.png" class="back-icon" @click="goBack"> -->
-    </div>
-    <div class="down-tips">
-      <div class="down-top">
-        <div class="app-info">
-          <img src="@/assets/images/down-tips.png" class="down-tips-icon" />
-          SimiTalk
+            </div>
+            <!-- <img src="@/assets/images/share-back.png" class="back-icon" @click="goBack"> -->
         </div>
+        <div class="down-tips">
+            <div class="down-top">
+                <div class="app-info">
+          <img src="@/assets/images/down-tips.png" class="down-tips-icon" />
+                    SimiTalk
+                </div>
         <div class="down-btn" @click="handleDownload">
           <!-- <template v-if="isLoading">
             正在加载...
@@ -862,14 +870,14 @@ async function forceReloadCommunityImages() {
           <!-- <template v-else>
             下载
           </template> -->
+                </div>
+            </div>
+            <div class="down-doc">
+        {{ shareText}}
+            </div>
         </div>
-      </div>
-      <div class="down-doc">
-        {{ shareText || "我在用 Simitalk 聊天，等你上线一起聊～" }}
-      </div>
-    </div>
     <div class="line"></div>
-    <div class="content">
+        <div class="content">
       <!-- 整体骨架屏 -->
       <template v-if="loading">
         <div class="skeleton-share-info">
@@ -887,35 +895,35 @@ async function forceReloadCommunityImages() {
         </div>
       </template>
       <template v-else>
-        <div class="share-info">
-          <div class="name-avatar">
-            <div class="avatar">
+            <div class="share-info">
+                <div class="name-avatar">
+                    <div class="avatar">
               <img v-lazy="userHeadUrl" class="avatar" />
-            </div>
-            <div class="name">
+                    </div>
+                    <div class="name">
               {{ userNick }}
-            </div>
-          </div>
-          <div class="share-text">
+                    </div>
+                </div>
+                <div class="share-text">
             {{ getShareText() }}
-          </div>
-        </div>
+                </div>
+            </div>
         <div
           class="share-file"
           v-if="shareInfo && shareInfo.contentType === 'file'"
           @click="downloadFile"
         >
-          <div class="share-left">
+                <div class="share-left">
             <div class="file-name">{{ fileName }}</div>
             <div class="file-size">{{ fileSize }}</div>
-          </div>
-          <div class="share-right">
-            <div class="file-icon">
-              <img src="@/assets/images/file-icon.png" class="file-icon" />
-            </div>
-            <div class="file-time">
-              <span>{{ currentDate }}</span>
-            </div>
+                </div>
+                <div class="share-right">
+                    <div class="file-icon">
+                        <img src="@/assets/images/file-icon.png" class="file-icon" />
+                    </div>
+                    <div class="file-time">
+                        <span>{{ currentDate }}</span>
+                    </div>
           </div>
         </div>
         <div
@@ -1006,8 +1014,8 @@ async function forceReloadCommunityImages() {
                   src="@/assets/images/card-menu.png"
                   class="card-menu-img"
                 />
-              </div>
             </div>
+                </div>
           </div>
           <div class="card-text">
             <div class="card-text-content">{{ communityDetail.content }}</div>
@@ -1085,33 +1093,33 @@ async function forceReloadCommunityImages() {
                 :key="idx"
                 class="comment-item"
               >
-                <div class="people-info">
-                  <div class="comment-avatar">
+              <div class="people-info">
+                <div class="comment-avatar">
                     <img
                       :src="comment.userHeadUrl"
                       class="comment-avatar-img"
                     />
+                </div>
+                <div class="comment-name-time">
+                  <div class="comment-name">
+                    <span>{{ comment.userNick }}</span>
                   </div>
-                  <div class="comment-name-time">
-                    <div class="comment-name">
-                      <span>{{ comment.userNick }}</span>
-                    </div>
-                    <div class="comment-time">
-                      <span>{{ comment.createTime }}</span>
-                    </div>
+                  <div class="comment-time">
+                    <span>{{ comment.createTime }}</span>
                   </div>
                 </div>
-                <div class="comment-content">
-                  {{ comment.content }}
-                </div>
-                <div class="comment-like-icon">
+              </div>
+              <div class="comment-content">
+                {{ comment.content }}
+              </div>
+              <div class="comment-like-icon">
                   <img
                     src="../assets/images/comment-like.png"
                     class="comment-like"
                   />
-                  <p class="like-num">{{ comment.likeCount }}</p>
-                </div>
-                <div class="comment-line"></div>
+                <p class="like-num">{{ comment.likeCount }}</p>
+              </div>
+              <div class="comment-line"></div>
               </div>
             </template>
             <div v-else class="empty-state">
@@ -1132,18 +1140,18 @@ async function forceReloadCommunityImages() {
                 v-for="(user, idx) in likeUsers"
                 :key="idx"
               >
-                <div class="avatar">
-                  <img :src="user.userHeaderUrl" class="like-avatar" />
+              <div class="avatar">
+                <img :src="user.userHeaderUrl" class="like-avatar" />
+              </div>
+              <div class="like-name-time">
+                <div class="like-name">
+                  <span>{{ user.userNick }}</span>
                 </div>
-                <div class="like-name-time">
-                  <div class="like-name">
-                    <span>{{ user.userNick }}</span>
-                  </div>
-                  <div class="like-time">
-                    <span>{{ user.likeTime }}</span>
-                  </div>
+                <div class="like-time">
+                  <span>{{ user.likeTime }}</span>
                 </div>
               </div>
+            </div>
             </template>
             <div v-else class="empty-state">
               <div class="empty-icon">
@@ -1153,12 +1161,12 @@ async function forceReloadCommunityImages() {
             </div>
           </div>
         </div>
-      </template>
-      <div class="two-btn">
-        <div class="go-app" @click="handleDownload">
+        </template>
+            <div class="two-btn">
+          <div class="go-app" @click="handleDownload">
           {{ t("shareToUser.goToApp") }}
+            </div>
         </div>
-      </div>
     </div>
     <AppDialog
       v-model="showDialog"
@@ -1166,26 +1174,26 @@ async function forceReloadCommunityImages() {
       :desc="t('AppDialog.desc')"
       :btnText="t('AppDialog.btnText')"
     />
-  </div>
+    </div>
 </template>
 
 <style scoped>
 .box {
-  width: 100%;
-  height: 100vh;
-  overflow: auto;
-  max-width: 768px;
-  margin: 0 auto;
+    width: 100%;
+    height: 100vh;
+    overflow: auto;
+    max-width: 768px;
+    margin: 0 auto;
   background: #f8f8f8;
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #000;
-  position: relative;
-  padding: 14px 0px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    position: relative;
+    padding: 14px 0px;
   position: fixed;
   top: 0;
   left: 0;
@@ -1196,22 +1204,22 @@ async function forceReloadCommunityImages() {
 }
 
 .back-icon {
-  width: 22px;
-  height: 22px;
-  position: absolute;
-  top: translateY(-50%);
-  left: 10px;
+    width: 22px;
+    height: 22px;
+    position: absolute;
+    top: translateY(-50%);
+    left: 10px;
 }
 
 .title {
   color: #ededed;
-  font-family: "PingFang SC";
-  font-size: 18.75px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 34.943px;
+    font-family: "PingFang SC";
+    font-size: 18.75px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 34.943px;
 
-  /* 186.364% */
+    /* 186.364% */
 }
 
 .down-tips {
@@ -1225,8 +1233,8 @@ async function forceReloadCommunityImages() {
 }
 
 .line {
-  width: 100%;
-  height: 10px;
+    width: 100%;
+    height: 10px;
   background-color: #f8f8f8;
 }
 
@@ -1237,19 +1245,19 @@ async function forceReloadCommunityImages() {
   width: 95%;
 
   color: #3d8af5;
-  font-family: "PingFang SC";
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 600;
+font-family: "PingFang SC";
+font-size: 16px;
+font-style: normal;
+font-weight: 600;
   line-height: 150%;
   /* 24px */
 }
 
 .app-info {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
 }
 
 .down-tips-icon {
@@ -1259,36 +1267,36 @@ async function forceReloadCommunityImages() {
 
 .down-btn {
   color: #fff;
-  font-family: "PingFang SC";
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 500;
+    font-family: "PingFang SC";
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
   line-height: 150%;
   /* 21px */
 
-  border-radius: 24px;
+    border-radius: 24px;
   background: #3d8af5;
-  padding: 5px 20px;
+    padding: 5px 20px;
 }
 
 .down-doc {
   width: 95%;
-  margin-top: 8px;
+    margin-top: 8px;
 
-  color: #000;
-  font-family: "PingFang SC";
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 400;
+    color: #000;
+font-family: "PingFang SC";
+font-size: 14px;
+font-style: normal;
+font-weight: 400;
   line-height: 150%;
   /* 21px */
 }
 
 .content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
 .share-info {
@@ -1327,150 +1335,150 @@ async function forceReloadCommunityImages() {
 }
 
 .name-avatar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
   width: 95%;
-  margin: 0 auto;
+    margin: 0 auto;
 }
 
 .avatar {
-  border-radius: 14px;
-  height: 37px;
-  width: 37px;
+    border-radius: 14px;
+    height: 37px;
+    width: 37px;
 }
 
 .name {
-  color: #000;
-  font-family: "PingFang SC";
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 150%;
-  /* 24px */
+    color: #000;
+    font-family: "PingFang SC";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 150%;
+    /* 24px */
 }
 
 .share-text {
-  color: #000;
-  font-family: "PingFang SC";
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 150%;
-  /* 24px */
+    color: #000;
+    font-family: "PingFang SC";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 150%;
+    /* 24px */
 
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
   width: 95%;
-  margin: 0 auto;
-  margin-top: 10px;
+    margin: 0 auto;
+    margin-top: 10px;
 }
 
 .share-file {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  width: 90%;
-  margin: 0 auto;
-  padding: 15px;
-  background-color: #fff;
-  border-radius: 12px;
-  margin-top: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 90%;
+    margin: 0 auto;
+    padding: 15px;
+    background-color: #fff;
+    border-radius: 12px;
+    margin-top: 25px;
 }
 
 .share-left {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
   flex-wrap: nowrap;
 }
 
 .file-name {
   color: #1a1a1a;
   font-feature-settings: "liga" off, "clig" off;
-  font-family: "SF Pro";
-  font-size: 17px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 18.75px;
-  /* 110.294% */
-  word-wrap: break-word;
-  word-break: break-all;
-  overflow-wrap: break-word;
-  max-width: 100%;
+    font-family: "SF Pro";
+    font-size: 17px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 18.75px;
+    /* 110.294% */
+    word-wrap: break-word;
+    word-break: break-all;
+    overflow-wrap: break-word;
+    max-width: 100%;
 }
 
 .file-size {
-  color: #838993;
+    color: #838993;
   font-feature-settings: "liga" off, "clig" off;
-  font-family: "SF Pro";
-  font-size: 13px;
-  font-style: normal;
-  font-weight: 400;
+    font-family: "SF Pro";
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 400;
   line-height: 18.75px;
   /* 144.231% */
 }
 
 .share-right {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
   align-items: center;
   width: 22%;
 }
 
 .file-icon {
-  width: 40px;
-  height: 52px;
-  margin-bottom: 15px;
+    width: 40px;
+    height: 52px;
+    margin-bottom: 15px;
 }
 
 .file-time {
-  color: #838993;
+    color: #838993;
   font-feature-settings: "liga" off, "clig" off;
-  font-family: "SF Pro";
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 400;
+    font-family: "SF Pro";
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
   line-height: 18.75px;
   white-space: nowrap;
 }
 
 .two-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 75%;
-  position: fixed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 75%;
+    position: fixed;
   bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 100;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
 }
 
 .go-app {
   color: #ededed;
-  font-family: "PingFang SC";
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 500;
+    font-family: "PingFang SC";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
   line-height: 150%;
   /* 24px */
-  border-radius: 24px;
+    border-radius: 24px;
 
   background: #3d8af5;
-  padding: 11px 38px;
+    padding: 11px 38px;
 }
 
 .share-img {
-  width: 323px;
-  height: 428px;
-  border-radius: 14px;
-  margin-top: 34px;
-  box-shadow: 0 4px 13.9px 0 rgba(0, 0, 0, 0.15);
+    width: 323px;
+    height: 428px;
+    border-radius: 14px;
+    margin-top: 34px;
+    box-shadow: 0 4px 13.9px 0 rgba(0, 0, 0, 0.15);
 }
 
 .share-img-icon {
