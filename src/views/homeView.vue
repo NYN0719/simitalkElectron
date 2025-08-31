@@ -3,7 +3,7 @@ import { ref,onMounted,onUnmounted,computed} from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import BaseToast from '@/components/BaseToast.vue'
-import { getTopicList, getCommunityList, getRecommendList } from '@/api/home'
+import { getTopicList, getCommunityList, getRecommendList, getDownloadUrl } from '@/api/home'
 import { BASE_OSS_URL } from '@/config'
 // Swiper 相关引入
 import { Swiper, SwiperSlide } from 'swiper/vue';
@@ -331,12 +331,14 @@ const selectAllTopic = () => {
 
 
 const showDownloadMenu = ref(false)
-const handleDownloadMenuClick = (type) => {
+
+const handleDownloadMenuClick = async (type) => {
   showDownloadMenu.value = false
   if (type === 'ios') {
     window.location.href = 'https://simitalk.top/appdownload/ios'
   } else {
-    window.location.href = 'https://ossga.simitalk.chat/n/idpdeuxb29fz/b/bucket-im/o/im-package/apk/simi_1.1.5.apk'
+    // const response = await getDownloadUrl()
+    window.location.href =  'https://ossga.simitalk.chat/n/idpdeuxb29fz/b/bucket-im/o/package/SimiTalk_1.1.6.apk'
   }
 }
 

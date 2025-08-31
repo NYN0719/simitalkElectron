@@ -61,3 +61,12 @@ export function getUserShareInfo(shareId) {
     }
   )
 }
+export function getDownloadUrl() {
+  return request({
+      url: '/webApi/getOfficialWebsiteDownloadInfo',
+      method: 'post',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      }
+  })
+}
