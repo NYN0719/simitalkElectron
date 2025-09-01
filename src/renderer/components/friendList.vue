@@ -592,6 +592,8 @@ function startVoiceCall(){
     height: 100%;
     background-color: #e0e0e0;
     position: relative;
+    app-region: drag;
+    
     div{
       cursor: ew-resize;
       z-index: 1000;
@@ -605,6 +607,7 @@ function startVoiceCall(){
     } 
   }
   .friend-detail {
+    app-region: drag;
     display: flex;
     flex-direction: column;
     align-items: center;
