@@ -76,6 +76,7 @@ import { PROGRESS_COLORS,PREVIEW_SOURCE } from "@/constants";
 import { ElMessage } from "element-plus";
 import { retrySendVideoMsg } from "@/common/utils/retrySendMsg";
 import useI18nPath from "@/hook/useI18n";
+import { encodeFileUrl } from "@/common/utils";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
 const chatStore = useChatStore();
@@ -393,7 +394,7 @@ watch(
 );
 const videoCoverImage = computed(() => {
   return props.chatItem.videoImageLocalUrl
-    ? `file://${props.chatItem.videoImageLocalUrl}`
+    ? encodeFileUrl(props.chatItem.videoImageLocalUrl)
     : '';
 });
 onMounted(async () => {

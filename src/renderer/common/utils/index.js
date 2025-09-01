@@ -413,6 +413,32 @@ export function isEmptyObj(obj){
   return Object.getOwnPropertyNames(obj).length === 0
 }
 
+/**
+ * 将本地文件路径转换为正确编码的 file:// URL
+ * @param {string} filePath - 本地文件路径
+ * @returns {string} 编码后的 file:// URL，如果路径为空则返回空字符串
+ */
+export function encodeFileUrl(filePath) {
+  if (!filePath) {
+    return '';
+  }
+  
+  // 如果已经是 file:// 开头的 URL，先解码再重新编码以避免双重编码
+  if (filePath.startsWith('file://')) {
+    try {
+      filePath = decodeURIComponent(filePath.replace('file://', ''));
+    } catch (e) {
+      // 如果解码失败，直接使用原路径去掉 file:// 前缀
+      filePath = filePath.replace('file://', '');
+    }
+  }
+  
+  // 对路径进行 URI 编码，但保留路径分隔符
+  const encodedPath = filePath.split('/').map(segment => encodeURIComponent(segment)).join('/');
+  
+  return `file://${encodedPath}`;
+}
+
 export function getChatItemContent(chatItem){
   console.log('1111chatItem',chatItem)
   let type = chatItem.msgType

@@ -73,6 +73,7 @@ import { useChatStore } from "@/store/pinia";
 import { ref, onMounted, computed, watch } from "vue";
 import { PROGRESS_COLORS,PREVIEW_SOURCE } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
+import { encodeFileUrl } from "@/common/utils";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   msg: {
@@ -189,7 +190,7 @@ function onImgLoad() {
 
 const videoCoverImage = computed(() => {
   return props.msg.videoImageLocalUrl
-    ? `file://${props.msg.videoImageLocalUrl}`
+    ? encodeFileUrl(props.msg.videoImageLocalUrl)
     : '';
 });
 const videoImageExists = ref(false);

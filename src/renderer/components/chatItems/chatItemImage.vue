@@ -24,7 +24,7 @@
     <div v-else>
       <img
         :style="imageStyle"
-        :src="`file://${chatItem.localUrl}`"
+        :src="encodeFileUrl(chatItem.localUrl)"
         class="content-img"
         fit="cover"
         @click="handlePreviewClick"
@@ -38,6 +38,7 @@
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import { ref, watch, computed } from "vue";
 import { PREVIEW_SOURCE } from "@/constants/index";
+import { encodeFileUrl } from "@/common/utils";
 const emit = defineEmits(['updateChatItemSelected'])
 
 const props = defineProps({
