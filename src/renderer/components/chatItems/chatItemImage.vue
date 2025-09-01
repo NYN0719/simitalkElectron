@@ -25,7 +25,7 @@
       <div v-else :key="'image'">
         <img
           :style="imageStyle"
-          :src="`file://${chatItem.localUrl}`"
+          :src="encodeFileUrl(chatItem.localUrl)"
           class="content-img"
           fit="cover"
           @click="handlePreviewClick"
