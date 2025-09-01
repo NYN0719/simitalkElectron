@@ -299,7 +299,8 @@ export default {
   },
   setFriendTopChat: {
     method: 'post',
-    url: '/v2/userfriend/setFriendTopChat'
+    url: '/v2/userfriend/setFriendTopChat',
+    glbUrl: '/v2/friend/changeTopChat'
   },
   setFriendDisturb:{
     method: 'post',
