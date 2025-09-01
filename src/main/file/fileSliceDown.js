@@ -59,6 +59,7 @@ export default class FileSliceDownloader extends EventEmitter {
         this.fileData = fileData
         this.getPrivateFileSignatureResult = null;
         this.downloadErrorChunks = [];
+        this.prefix = Date.now()+'_'
        }
     //开始下载和继续下载一个逻辑
     async downloadFile(fileInfo) {
@@ -75,7 +76,8 @@ export default class FileSliceDownloader extends EventEmitter {
         this.downQueue = [];
         const { fileName, fileUrl } = fileInfo;
         // 文件名 添加时间戳,防止文件名重复，同时下载，下载合并失败的情况
-        this.fileName = Date.now()+fileName;
+        
+        this.fileName = this.prefix+fileName;
         this.fileUrl = fileUrl;
         try {
             const signature = await this.getPrivateFileHeadSignature();
@@ -130,7 +132,24 @@ export default class FileSliceDownloader extends EventEmitter {
             //获取当前时间戳
             const userDataPath = app.getPath('userData');
             const mouth = new Date().getFullYear() + '-' + (new Date().getMonth() + 1);
-            const finalFilePath = path.join(userDataPath, 'downloads', `${mouth}`, `${this.fileName}`); // 最终文件路径
+            let finalFilePath = path.join(userDataPath, 'downloads', `${mouth}`, `${this.fileName}`); // 最终文件路径
+            console.log('prefix',this.prefix,finalFilePath)
+            finalFilePath = finalFilePath.replace(this.prefix, '')
+            // 检查是否存在
+            if (fs.existsSync(finalFilePath)) {
+                // 存在重复的文件，后缀拼接（2）递增
+                let suffix = 2;
+                let fileName = this.fileName;
+                fileName = fileName.replace(this.prefix, '')
+                const originalFileName = fileName;
+                const { name: baseName, ext: extension } = path.parse(originalFileName);
+                
+                while (fs.existsSync(finalFilePath)) {
+                    const newFileName = `${baseName}（${suffix}）${extension}`;
+                    finalFilePath = path.join(path.dirname(finalFilePath), newFileName);
+                    suffix++;
+                }
+            }
             await this.mergeChunks(finalFilePath);
         }
 

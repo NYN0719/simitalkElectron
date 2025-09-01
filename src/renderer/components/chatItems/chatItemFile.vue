@@ -61,7 +61,7 @@
         </div>
       </div>
       <div class="content-file-info">
-        <p class="filename" v-if="chatItem.fileName">
+        <p class="filename" v-if="chatItem.fileName" :title="chatItem.fileName">
           {{ formatString(chatItem.fileName, 20) }}
         </p>
         <p class="filesize" v-if="Number(chatItem.fileSize) > 0">
