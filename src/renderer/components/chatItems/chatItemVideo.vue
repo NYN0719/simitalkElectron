@@ -61,7 +61,8 @@
   <template v-else>
     <!-- 没有封面 -->
     <div class="noVideoImage">
-     <el-icon class="common-icon loading-icon" v-if="imgDownloading"><Loading /></el-icon>
+     <!-- <el-icon class="common-icon loading-icon" v-if="imgDownloading"><Loading /></el-icon> -->
+      <img src="@/assets/images/emptyVideo.png" alt="" v-if="imgDownloading">
      <el-icon v-else class="common-icon"><Refresh /></el-icon>
     </div>
   </template>
@@ -298,6 +299,7 @@ const prviewChat = async (chatItem) => {
   });
 };
 const imgDownloading = ref(false)
+const imgDownloadFailed = ref(false)
 const downloadVideoImage = async () => {
   try {
     // 从 msgContent 中解析 videoImageUrl
@@ -321,18 +323,24 @@ const downloadVideoImage = async () => {
         msgContent: props.chatItem.msgContent,
       }
       imgDownloading.value = true
+      imgDownloadFailed.value = false
       const result = await window.api.downloadVideoImage(downloadParams,msgData);
       if (result.success) {
         console.log('视频缩略图下载成功:', result.localUrl);
         // 更新本地状态
         props.chatItem.videoImageLocalUrl = result.localUrl;
         videoImageExists.value = true;
-      } 
+        imgDownloadFailed.value = false
+      } else {
+        console.log('视频缩略图下载失败');
+        imgDownloadFailed.value = true
+      }
     } else {
       console.log('视频缩略图URL不存在，跳过下载');
     }
   } catch (error) {
     console.error('下载视频缩略图时出错:', error);
+    imgDownloadFailed.value = true
   }
   imgDownloading.value = false
 }
@@ -455,6 +463,11 @@ onMounted(async () => {
     height: 100%;
     background: rgba(0, 0, 0, 0.4);
   }
+  
+  // 当正在下载时使用白色背景
+  &.downloading::before {
+    background: #fff;
+  }
 }
 .videoItemHasImg {
   cursor: pointer;
@@ -517,6 +530,12 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
+  background: #fff !important;
+  border-radius: 12px;
+  img{
+    width: 30px;
+    height: 25px;
+  }
 }
 .common-icon{
   font-size: 20px;

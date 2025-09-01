@@ -7,30 +7,32 @@
       position: relative;
     "
   >
-    <div v-if="!chatItem.localUrl" @click="againLocalUrl" class="empty-image" :style="imageStyle">
-      <!-- <img
-        style="width: 100px; height: 100px"
-        src="@/assets/def.png"
-        class="content-img"
-        fit="cover"
-        :lazy="true"
-      /> -->
-
-      <div class="again-local-url">
-        <el-icon v-if="chatItem.downloadStatus == 0"><Refresh /></el-icon>
-        <el-icon v-else class="loading-spin" @click.top><Loading /></el-icon>
+    <transition name="image-switch" mode="out-in">
+      <div v-if="!chatItem.localUrl" @click="againLocalUrl" class="empty-image" :style="imageStyle" :key="'empty'">
+        <!-- <img
+          style="width: 100px; height: 100px"
+          src="@/assets/def.png"
+          class="content-img"
+          fit="cover"
+          :lazy="true"
+        /> -->
+        <div class="again-local-url">
+          <el-icon v-if="chatItem.downloadStatus == 0"><Refresh /></el-icon>
+          <img src="@/assets/images/emptyImg.png" alt="" v-else>
+          <!-- <el-icon v-else class="loading-spin" @click.top><Loading /></el-icon> -->
+        </div>
       </div>
-    </div>
-    <div v-else>
-      <img
-        :style="imageStyle"
-        :src="`file://${chatItem.localUrl}`"
-        class="content-img"
-        fit="cover"
-        @click="handlePreviewClick"
-        @error="handleImageError"
-      />
-    </div>
+      <div v-else :key="'image'">
+        <img
+          :style="imageStyle"
+          :src="`file://${chatItem.localUrl}`"
+          class="content-img"
+          fit="cover"
+          @click="handlePreviewClick"
+          @error="handleImageError"
+        />
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -208,8 +210,9 @@ const imageStyle = computed(() => {
 }
 .empty-image {
   position: relative;
-  background: rgba(0, 0, 0, .2);
-  border-radius: 10px;
+  // background: rgba(0, 0, 0, .2);
+  background: #fff;
+  border-radius: 12px;
 }
 .again-local-url {
   position: absolute;
@@ -218,6 +221,10 @@ const imageStyle = computed(() => {
   transform: translate(-50%, -50%);
   font-size: calc(var(--global-font-size) * 1.25);
   cursor: pointer;
+  img{
+    width: 30px;
+    height: 25px;
+  }
 }
 .loading-spin {
   display: inline-block;
@@ -227,5 +234,27 @@ const imageStyle = computed(() => {
   100% {
     transform: rotate(360deg);
   }
+}
+
+/* 图片切换动画 - 微信风格从上到下 */
+.image-switch-enter-active,
+.image-switch-leave-active {
+  transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.image-switch-enter-from {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+.image-switch-leave-to {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.image-switch-enter-to,
+.image-switch-leave-from {
+  opacity: 1;
+  transform: translateY(0);
 }
 </style>
