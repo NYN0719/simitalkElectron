@@ -192,6 +192,23 @@ ipcMain.handle('download-video-image', async (event, msgItem,msgData) => {
 ipcMain.handle('open-external', (event, url) => {
   shell.openExternal(url);
 });
+
+// 打开系统通知设置
+ipcMain.on('open-system-notification-settings', (event) => {
+  const { shell } = require('electron');
+  
+  // 根据不同操作系统打开相应的设置页面
+  if (process.platform === 'darwin') {
+    // macOS - 打开系统偏好设置 > 通知与专注模式
+    shell.openExternal('x-apple.systempreferences:com.apple.preference.notifications');
+  } else if (process.platform === 'win32') {
+    // Windows - 打开设置 > 系统 > 通知
+    shell.openExternal('ms-settings:notifications');
+  } else {
+    // Linux - 尝试打开设置面板
+    shell.openExternal('gnome-control-center');
+  }
+});
 ipcMain.handle('request-image-base64', (event, imagePath) => {
 
   function getMimeType(imagePath) {

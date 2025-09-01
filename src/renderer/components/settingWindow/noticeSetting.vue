@@ -1,20 +1,78 @@
 <template>
   <div class="tab-content">
     <div class="setting-group">
+      <!-- 合并的通知设置项 -->
+      <div class="setting-item combined-setting">
+        <!-- 通知显示消息详情 - 在上方 -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-label">
+              {{ getI18nPath("notificationDetail") }}
+            </span>
+            <span class="setting-desc">
+              {{ getI18nPath("notificationDetailDesc") }}
+            </span>
+          </div>
+          <el-select
+            v-model="notificationDetail"
+            @change="handleDetailChange"
+            class="setting-control notification-select"
+            placeholder="选择通知详情级别"
+          >
+            <el-option
+              :label="getI18nPath('notificationDetailOption1')"
+              :value="1"
+            />
+            <el-option
+              :label="getI18nPath('notificationDetailOption2')"
+              :value="2"
+            />
+            <el-option
+              :label="getI18nPath('notificationDetailOption3')"
+              :value="3"
+            />
+          </el-select>
+        </div>
+        
+        <!-- 分隔线 -->
+        <div class="setting-divider"></div>
+        
+        <!-- 新消息提示音 - 在下方 -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-label">
+              {{ getI18nPath("newMsgVoice") }}
+            </span>
+            <span class="setting-desc">
+              {{ getI18nPath("newMsgVoiceDesc") }}
+            </span>
+          </div>
+          <el-switch
+            v-model="notificationSound"
+            @change="handleSoundChange"
+            class="setting-control"
+          />
+        </div>
+      </div>
+      
+      <!-- 消息横幅设置项 -->
       <div class="setting-item">
         <div class="setting-info">
           <span class="setting-label">
-            {{ getI18nPath("newMsgVoice") }}
+            {{ getI18nPath("msgBanner") }}
           </span>
           <span class="setting-desc">
-            {{ getI18nPath("newMsgVoiceDesc") }}
+            {{ getI18nPath("msgBannerDesc") }}
           </span>
         </div>
-        <el-switch
-          v-model="notificationSound"
-          @change="handleSoundChange"
-          class="setting-control"
-        />
+        <el-button
+          type="primary"
+          size="small"
+          @click="openSystemNotificationSettings"
+          class="setting-control system-settings-btn"
+        >
+          {{ getI18nPath("goToSystemSettings") }}
+        </el-button>
       </div>
     </div>
   </div>
@@ -28,11 +86,27 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath('message.renderer.views.SetupWindow');
 const notificationSound = ref(false);
 
+const notificationDetail = ref(1);
+
 // 处理声音开关
 const handleSoundChange = async (value) => {
   const global = await getState();
   let newGlobal = Object.assign({}, global);
   newGlobal.notificationSound = value ? 0 : 1;
+  setState(newGlobal, "state");
+};
+
+// 打开系统通知设置
+const openSystemNotificationSettings = () => {
+  const { ipcRenderer } = window.electron;
+  ipcRenderer.send('open-system-notification-settings');
+};
+
+// 处理通知详情开关
+const handleDetailChange = async (value) => {
+  const global = await getState();
+  let newGlobal = Object.assign({}, global);
+  newGlobal.notificationDetail = value;
   setState(newGlobal, "state");
 };
 
@@ -43,8 +117,25 @@ const getSoundSetting = async () => {
   notificationSound.value = sound.notificationSound == 0 ? true : false;
 };
 
+
+
+// 获取通知详情设置
+const getDetailSetting = async () => {
+  const state = await getState("state");
+  // 默认设置为仅显示「你收到了一条消息」（枚举值1）
+  notificationDetail.value = state.notificationDetail !== undefined ? state.notificationDetail : 1;
+};
+
+// 初始化所有设置
+const initSettings = async () => {
+  await Promise.all([
+    getSoundSetting(),
+    getDetailSetting()
+  ]);
+};
+
 onMounted(() => {
-  getSoundSetting();
+  initSettings();
 });
 </script>
 
@@ -75,6 +166,26 @@ onMounted(() => {
       margin-bottom: 0;
     }
 
+    // 合并设置项的特殊样式
+    &.combined-setting {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 0;
+
+      .setting-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px;
+      }
+
+      .setting-divider {
+        height: 1px;
+        background: #e8e8e8;
+        margin: 0 20px;
+      }
+    }
+
     .setting-info {
       flex: 1;
       margin-right: 16px;
@@ -97,6 +208,43 @@ onMounted(() => {
 
     .setting-control {
       flex-shrink: 0;
+    }
+
+    // 通知详情下拉框样式
+    .notification-select {
+      width: 200px;
+      
+      :deep(.el-input__wrapper) {
+        border-radius: 8px;
+        border: 1px solid #e1e1e1;
+        transition: all 0.2s;
+        
+        &:hover {
+          border-color: #c0c4cc;
+        }
+      }
+      
+      :deep(.el-input__inner) {
+        font-size: 13px;
+        color: #333;
+      }
+    }
+
+    // 系统设置按钮样式
+    .system-settings-btn {
+      padding: 8px 16px;
+      font-size: 13px;
+      border-radius: 8px;
+      transition: all 0.2s;
+      
+      &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
+      }
+      
+      &:active {
+        transform: translateY(0);
+      }
     }
   }
 }
