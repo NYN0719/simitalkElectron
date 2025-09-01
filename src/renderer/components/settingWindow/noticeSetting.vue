@@ -212,7 +212,7 @@ onMounted(() => {
 
     // 通知详情下拉框样式
     .notification-select {
-      width: 200px;
+      width: 100px;
       
       :deep(.el-input__wrapper) {
         border-radius: 8px;
