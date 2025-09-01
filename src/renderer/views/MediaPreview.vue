@@ -129,6 +129,7 @@ import "video.js/dist/video-js.css";
 import useI18nPath from "@/hook/useI18n";
 import VirtualGrid from "@/components/VirtualGrid.vue";
 import { PREVIEW_SOURCE } from "@/constants/index";
+import { encodeFileUrl } from "@/common/utils";
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron.ipcRenderer;
@@ -163,7 +164,7 @@ const initUrl = async (query) => {
   const { url, type, source, clientMsgID, thirdID, thirdType, id } = query;
   msgSource.value = source
 
-  mediaUrl.value = `file://${decodeURIComponent(url)}`;
+  mediaUrl.value = encodeFileUrl(url);
   mediaType.value = type || "image";
 
   // 重置图片样式
