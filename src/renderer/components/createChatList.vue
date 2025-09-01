@@ -15,38 +15,98 @@ const selectList = ref([]); // 选中的好友列表
 const friendList = ref([]); // 好友列表
 const loading = ref(false);
 const inviteMessage = ref(""); // 邀请留言
-const inviteConfirmEnabled = ref(false); // 群聊邀请确认是否开启
+const inviteConfirmEnabled = ref(""); // 群聊邀请确认是否开启
 const isCurrentUserGroupMaster = ref(false); // 当前用户是否为群主
 const isCurrentUserDeputyGroupMaster = ref(false); // 当前用户是否为副群主
+// 最小改动：请求序号 + 群ID 校验，避免其他群回包污染
+let reqSeq = 0;
+// 服务端就绪门控：至少有一次当前群的有效回包才允许显示留言框
+const inviteReadyFromServer = ref(false);
+
+// 计算属性：确保权限状态的稳定性
+const shouldShowMessageInput = computed(() => {
+  const showInput = inviteReadyFromServer.value &&
+                   inviteConfirmEnabled.value && 
+                   props.thirdType === 1 && 
+                   props.addFrientType === 0 && 
+                   !isCurrentUserGroupMaster.value && 
+                   !isCurrentUserDeputyGroupMaster.value;
+  return showInput;
+});
 import { getGroupList } from "@/common/utils/init";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import {setOrUpdateGroupUserAll} from "@/common/utils/ipcRender/ipcRenderGroupUser";
 import { createMessage } from "@/common/plugins/globalMessage";
 // 获取好友列表
 const initFriendList = async () => {
-  const fiendListObj = await window.api.getFriendListOriginal()
-  const userInfo = await getUserInfo();
-  // 判断当前用户是否是群主 - 从filteredList中查找当前用户的isGroupMaster字段
+  try {
+    // 并行加载数据，减少等待时间
+    const [fiendListObj, userInfo] = await Promise.all([
+      window.api.getFriendListOriginal(),
+      getUserInfo()
+    ]);
+    
+
+    
+      // 判断当前用户是否是群主 - 从filteredList中查找当前用户的isGroupMaster字段
   const currentUserInGroup = props.filteredList.find(e => e.userId === userInfo.id);
-  isCurrentUserGroupMaster.value = currentUserInGroup?.isGroupMaster === 1;
-  // 判断当前用户是否是管理员 - 从filteredList中查找当前用户的isDeputyGroupMaster字段
-  isCurrentUserDeputyGroupMaster.value = currentUserInGroup?.isDeputyGroupMaster === 1;
-  // 获取群聊邀请确认状态
-  if (props.thirdType == 1 && props.addFrientType == 0) {
-    try {
-      const groupData = await useAsyncData("getGroupInfo", {
-        userId: userInfo.id,
-        groupId: props.nowSession.thirdID,
+  
+
+  
+  // 设置权限状态，添加类型转换确保是布尔值
+  isCurrentUserGroupMaster.value = Boolean(currentUserInGroup?.isGroupMaster === 1);
+  isCurrentUserDeputyGroupMaster.value = Boolean(currentUserInGroup?.isDeputyGroupMaster === 1);
+  // 标记角色信息已就绪
+  // roleReady.value = true; // 移除旧的 roleReady
+  
+
+    
+    // 获取群聊邀请确认状态 - 异步获取，不阻塞主流程
+    if (props.thirdType == 1 && props.addFrientType == 0) {
+      // 使用 Promise.resolve().then() 异步获取，不阻塞主流程
+      // 重置门控，等待一次当前群有效回包
+      inviteReadyFromServer.value = false;
+      Promise.resolve().then(async () => {
+        try {
+          // 记录请求序号与目标群ID
+          const targetGroupId = props.nowSession.thirdID;
+          const myReq = ++reqSeq;
+          const groupData = await useAsyncData("getGroupInfo", {
+            userId: userInfo.id,
+            groupId: targetGroupId,
+          });
+          // 回包校验：仅处理最新请求，且群ID一致，且回包群ID匹配
+          if (myReq !== reqSeq) return;
+          if (targetGroupId !== props.nowSession.thirdID) return;
+          const respGroupId = groupData?.content?.groupInfo?.id ?? groupData?.content?.groupInfo?.groupId;
+          if (respGroupId !== targetGroupId) return;
+          if (groupData?.resultCode == 200) {
+            // 从返回数据中获取groupUserReport状态
+            const groupUserReport = groupData.content?.groupInfo?.groupUserReport;
+            inviteConfirmEnabled.value = groupUserReport === true;
+            // 以服务端为准校准角色
+            const serverUserList = groupData.content?.groupInfo?.userList || [];
+            const meOnServer = serverUserList.find((u) => u.userId === userInfo.id);
+            if (meOnServer) {
+              isCurrentUserDeputyGroupMaster.value = meOnServer.isDeputyGroupMaster == 1;
+            }
+            if (groupData.content?.groupInfo?.groupUserId) {
+              isCurrentUserGroupMaster.value = groupData.content.groupInfo.groupUserId === userInfo.id;
+            }
+          }
+          // 通过一次有效回包后允许显示
+          inviteReadyFromServer.value = true;
+        } catch (error) {
+          console.error('获取群聊邀请确认状态失败:', error);
+          // 失败也抬起门控，但不开启留言框
+          inviteConfirmEnabled.value = false;
+          inviteReadyFromServer.value = true;
+        }
       });
-      if (groupData?.resultCode == 200) {
-        // 从返回数据中获取groupUserReport状态
-        const groupUserReport = groupData.content?.groupInfo?.groupUserReport;
-        inviteConfirmEnabled.value = groupUserReport === true;
-      }
-    } catch (error) {
-      console.error('获取群聊邀请确认状态失败:', error);
+    } else {
+      // 非群聊添加成员场景，直接标记就绪，避免阻塞 UI
+      // inviteReady.value = true; // 移除旧的 inviteReady
     }
-  }
 
   if (fiendListObj && fiendListObj.length > 0) {
     // 群聊添加成员
@@ -112,6 +172,12 @@ const initFriendList = async () => {
       friendList.value = fiendListObj;
     }
   }
+  
+
+  
+  } catch (error) {
+    console.error('❌ 初始化好友列表失败:', error);
+  }
 };
 
 const props = defineProps({
@@ -141,9 +207,30 @@ const emit = defineEmits(["update:modelValue", "getList"]);
 import { watch } from 'vue';
 watch(() => [props.thirdType, props.addFrientType, props.nowSession, props.filteredList], () => {
   if (props.thirdType !== undefined && props.addFrientType !== undefined && props.nowSession && props.filteredList) {
+    // 重置就绪态与请求序号，避免使用上一次的状态
+    // roleReady.value = false; // 移除旧的 roleReady
+    // inviteReady.value = false; // 移除旧的 inviteReady
+    // groupInfoRequestId++; // 移除旧的 groupInfoRequestId
     initFriendList();
   }
 }, { immediate: true });
+
+// 监听对话框显示状态，提前预加载通讯录数据
+watch(() => props.addFriendShow, (newVal, oldVal) => {
+  if (newVal && !oldVal) {
+        // 对话框刚打开时，立即开始加载通讯录数据
+    if (props.thirdType !== undefined && props.addFrientType !== undefined && props.nowSession && props.filteredList) {
+      // 使用 nextTick 确保在下一个 tick 执行，避免阻塞 UI
+      nextTick(() => {
+        // 打开时同样重置就绪态，确保显示判断基于新一轮数据
+        // roleReady.value = false; // 移除旧的 roleReady
+        // inviteReady.value = false; // 移除旧的 inviteReady
+        // groupInfoRequestId++; // 移除旧的 groupInfoRequestId
+        initFriendList();
+      });
+    }
+  }
+});
 
 const cancle = async () => {
   // 清空留言
@@ -202,10 +289,12 @@ const filteredList = computed(() => {
         const markName = (item.markName || "").toLowerCase();
         const userMarkName = (item.userMarkName || "").toLowerCase();
         const userNick = (item.userNick || "").toLowerCase();
+        const userName = (item.userName || "").toLowerCase();
         return (
           markName.includes(searchKeyLower) ||
           userMarkName.includes(searchKeyLower) ||
-          userNick.includes(searchKeyLower)
+          userNick.includes(searchKeyLower) ||
+          userName.includes(searchKeyLower)
         );
       });
   };
@@ -246,7 +335,6 @@ const submit = async () => {
     try {
       const respones = await useAsyncData("kickOutGroupUser", data);
       if (respones.resultCode == 200) {
-        createMessage(getI18nPath('deleteUserSuces'))
         updateSessionobj(props.nowSession);
         const time = Date.now();
         ipcRenderer.send("kickOutGroupUser",{
@@ -279,6 +367,9 @@ const submit = async () => {
       // 如果群聊邀请确认开启，添加留言参数
       if (inviteConfirmEnabled.value) {
         data.invitationReason = inviteMessage.value;
+        // 打印权限和留言框状态;
+      } else {
+        // 打印权限和留言框状态;
       }
       try {
         const respones = await useAsyncData("addUser", data);
@@ -604,10 +695,10 @@ onBeforeUnmount(() => {
             </div>
           </div>
           <!-- 群聊邀请确认开启时显示留言输入框 -->
-          <div v-if="inviteConfirmEnabled && thirdType == 1 && addFrientType == 0 && !isCurrentUserGroupMaster && !isCurrentUserDeputyGroupMaster" class="messageInput">
+          <div v-if="shouldShowMessageInput" class="messageInput">
             <el-input
               v-model="inviteMessage"
-              placeholder="输入您的留言"
+              :placeholder="getI18nPath('inputMessage')"
               style="border-radius: 32px"
             >
             </el-input>
@@ -632,6 +723,7 @@ onBeforeUnmount(() => {
 
 .markNameClass {
   color: #000;
+  padding-bottom: 2px;
 }
 
 .mt-10 {
@@ -785,7 +877,25 @@ onBeforeUnmount(() => {
   width: 18px !important;
   height: 18px !important;
   border-radius: 50% !important; /* 设置为圆形 */
-  border: 1px solid #b0b0b0;
+  border: 1px solid #666;
+}
+
+/* 禁用状态的复选框样式 */
+:deep(.el-checkbox.is-disabled .el-checkbox__inner) {
+  background-color: #409EFF !important; /* 纯蓝色背景 */
+  border-color: #409EFF !important;
+  color: #fff !important;
+  opacity: 0.6 !important; /* 降低透明度，显示禁用状态 */
+}
+
+:deep(.el-checkbox.is-disabled .el-checkbox__inner::after) {
+  border-color: #fff !important; /* 勾选标记为白色 */
+}
+
+/* 禁用状态的标签文字样式 */
+:deep(.el-checkbox.is-disabled .el-checkbox__label) {
+  color: #999 !important; /* 禁用状态的文字颜色变灰 */
+  cursor: not-allowed !important; /* 鼠标悬停显示禁用光标 */
 }
 </style>
 

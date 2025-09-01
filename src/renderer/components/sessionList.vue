@@ -159,6 +159,7 @@ const selectSession = async (items) => {
     const nowGroup = await window.api.getGroupByGroupId(items.thirdID)
     if (nowGroup) {
       chatStore.setNowGroup(nowGroup);
+      await nextTick();
     }
   }
   // 加载消息列表

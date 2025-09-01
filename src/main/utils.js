@@ -190,6 +190,10 @@ function isInGroup(item) {
   }
 }
 
+export function delay(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 function downloadFile(fileUrl) {
   return new Promise((resolve, reject) => {
     const userDataPath = app.getPath('userData');

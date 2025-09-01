@@ -10,8 +10,11 @@ const groupManagementWindowOptions = {
   frame: true,
   autoHideMenuBar: true,
   titleBarStyle: 'hidden',
-  titleBarOverlay: {
-    color: 'transparent'
+  titleBarOverlay: process.platform !== "darwin" ? {
+    color: "#00000000",
+    height: 30
+  } : {
+    color: "transparent",
   },
   resizable: false,
 };

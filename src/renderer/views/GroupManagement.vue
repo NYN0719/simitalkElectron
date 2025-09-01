@@ -10,7 +10,8 @@
           :class="['tab-item', { 'active': activeTab === tab.name }]"
           @click="activeTab = tab.name"
         >
-         <el-icon style="font-size: 20px;margin:0 5px"><component :is="tab.icon" ></component></el-icon> 
+         <img v-if="tab.img" :src="tab.img" alt="" style="width: 28px;height: 28px;margin:0 2px 0 1px;">
+         <el-icon v-else style="font-size: 20px;margin:0 5px"><component :is="tab.icon" ></component></el-icon> 
          {{ getI18nPath(tab.name) }}
         </div>
       </div>
@@ -36,7 +37,8 @@ import MuteManagement from '@/components/groupManagement/MuteManagement.vue';
 import DisbandGroup from '@/components/groupManagement/DisbandGroup.vue';
 import useI18nPath from "@/hook/useI18n";
 const { ipcRenderer } = window.electron;
-
+import mute from '@/assets/mute.png'
+import account from '@/assets/account.png'
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const route = useRoute();
 
@@ -51,14 +53,14 @@ const isDeputyGroupMaster = ref(false);
 // 标签页配置
 const tabs = computed(() => {
   let baseTabs = [
-    { name: 'inviteConfirmation', icon: 'User', component: InviteConfirmation },
-    { name: 'muteManagement', icon: 'MuteNotification', component: MuteManagement },
+    { name: 'inviteConfirmation', img: account, component: InviteConfirmation },
+    { name: 'muteManagement', img: mute, component: MuteManagement },
   ];
   if (isGroupMaster.value) {
     baseTabs = [
-    { name: 'inviteConfirmation', icon: 'User', component: InviteConfirmation },
+    { name: 'inviteConfirmation', img: account, component: InviteConfirmation },
     { name: 'groupSettings', icon: 'Setting', component: GroupSettings },
-    { name: 'muteManagement', icon: 'MuteNotification', component: MuteManagement },
+    { name: 'muteManagement', img: mute, component: MuteManagement },
     { name: 'disbandGroup', icon: 'CircleClose', component: DisbandGroup }
   ];
   }
@@ -136,6 +138,7 @@ onMounted(() => {
   align-items: center;
   justify-content: flex-start;
   -webkit-app-region: no-drag;
+  font-size: 14px;
   &.active {
     background-color: #e9e9e9;
     font-weight: 500;

@@ -1045,6 +1045,11 @@ watch(
         }
       }
       setFocusToEnd();
+      
+      // 重新编辑后滚动到光标位置
+      nextTick(() => {
+        scrollToCursor();
+      });
     }
   },
   { immediate: true } // 立即执行

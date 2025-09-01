@@ -63,7 +63,7 @@ const getDuptyGroupList = async (list) => {
   })
   groupUserList.value = res
   duptyGroupList.value = res.filter(e => e.isDeputyGroupMaster)
-  leftUserList.value = res.filter(e => !e.isDeputyGroupMaster && !e.isGroupMaster)
+  leftUserList.value = res.filter(e =>!e.isGroupMaster)
 
 }
 const refreshList = async (list) => {
@@ -132,7 +132,7 @@ onMounted(() => {
 <style scoped lang="less">
 .group-settings {
   min-height: 400px;
-
+  font-size: 14px;
   .container {
     padding: 5px 20px;
   }
@@ -161,7 +161,6 @@ onMounted(() => {
       border-radius: 10px;
       background: #fff;
       border: 1px solid #C8C8C8;
-      font-size: 16px;
       cursor: pointer;
     }
 

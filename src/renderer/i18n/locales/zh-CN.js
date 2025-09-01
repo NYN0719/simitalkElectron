@@ -426,7 +426,8 @@ export default {
           choseFriend: "选择的联系人",
           cancel: "取消",
           confirm: "确定",
-          search: "搜索联系人",
+          search: "支持备注、昵称、CID搜索",
+          inputMessage: "输入您的留言",
         },
         draggableRegion: {
           //侧边栏
@@ -436,7 +437,7 @@ export default {
           canel: "取消",
           confirm: "确定",
           editProfile: "编辑个人资料",
-          newFriend: "新的朋友",
+          newFriend: "新消息通知",
           aboutSimi: "关于私米",
           set: "设置",
         },
@@ -514,7 +515,7 @@ export default {
         },
         forwardSession: {
           //转发
-          search: "搜索",
+          search: "支持备注、昵称、群名称搜索",
           sendUser: "发送给",
           voiceMsg: "语音消息",
           audioMsg: "视频消息",
@@ -527,7 +528,8 @@ export default {
           forwardSuccess: "转发成功",
           file: "文件",
           outLink: "外部转发消息",
-          recentlyChat:'最近聊天'
+          recentlyChat:'最近聊天',
+          preview:'点击图片/视频可预览'
         },
         friendList: {
           //好友列表
@@ -583,7 +585,7 @@ export default {
           all: "共",
           number: "条",
           networkTips: "当前网络不可用，需检查你的网络设置。",
-          searchGroupUser: "搜索群成员",
+          searchGroupUser: "支持备注、昵称、CID搜索",
           add: "添加",
           delete: "删除",
           seeMore: "查看更多",
@@ -597,8 +599,8 @@ export default {
           msgNoRemind: "消息免打扰",
           deleteSession: "删除会话",
           cleanMsgHistory: "清空聊天记录",
-          exitGroup:'退出群组',
-          dismissGroup:'解散群组',
+          exitGroup:'退出群聊',
+          dismissGroup:'解散群聊',
           groupNameLengthLimit:'群聊名称不能超过36个字符',
           notReg:'未注册',
           deleteGroup:'删除群聊',
@@ -790,7 +792,7 @@ export default {
                 choseFriend: "选择的群成员",
                 cancel: "取消",
                 confirm: "确定",
-                search: "搜索群成员",
+                search: "支持备注、昵称、CID搜索",
                 maxNum:'最多选择{limit}个群成员',
             }
           },
@@ -815,7 +817,7 @@ export default {
             cancel:'取消',
           },
           MuteManagement: {
-            search:'搜索',
+            search:'支持备注、昵称、CID搜索',
             master:'群主',
             deputyMaster:'管理员',
             member:'群成员',

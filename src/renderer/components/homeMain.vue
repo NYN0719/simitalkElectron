@@ -436,7 +436,7 @@ const showGroupQrCode = async () => {
     faceURL: nowSession.value.sessionPic,
     groupQrcodeUrl: groupInfo.groupQrcodeUrl,
     groupUserCount: groupInfo.groupCurrenPersonNum,
-    groupUserReport: moredrawerObj.value?.groupUserReport?1:0 || groupInfo?.groupUserReport?1:0,
+    groupUserReport:moredrawerObj.value?.groupUserReport?1:0,
   });
 };
 
@@ -446,14 +446,12 @@ const groupManagementVisible = computed(()=>{
 })
 // 显示群组管理
 const showGroupManagement = async () => {
-  
   moredrawer.value = false;
-  
   // 发送打开群管理窗口的请求
   const data = {
     groupId: nowSession.value.thirdID,
     groupName: nowSession.value.sessionName,
-    isGroupMaster: moredrawerObj.value.isGroupMaster,
+    isGroupMaster:  moredrawerObj.value.isGroupMaster,
     isDeputyGroupMaster: moredrawerObj.value.isDeputyGroupMaster,
   };
   
@@ -532,6 +530,9 @@ const filteredList = computed(() => {
           ?.toLowerCase()
           .includes(searchGroupName.value.toLowerCase()) ||
         item.userNick
+          .toLowerCase()
+          .includes(searchGroupName.value.toLowerCase()) || 
+          item.userName
           .toLowerCase()
           .includes(searchGroupName.value.toLowerCase())
       );
@@ -708,12 +709,12 @@ const isShow = computed(() => {
     filteredList.value &&
     filteredList.value.some(
       (item) =>
-        item.isDeputyGroupMaster == 1 && item.userId == chatStore.userInfo?.id
+        (item.isDeputyGroupMaster == 1 && item.userId == chatStore.userInfo?.id )|| (item.isGroupMaster == 1 && item.userId == chatStore.userInfo?.id)
     )
   ) {
-    return 18;
+    return 14;
   } else {
-    return 19;
+    return 15;
   }
 });
 const delSession = async () => {
@@ -1305,7 +1306,7 @@ const handleBannerClick = (event) => {
               </template>
               <template v-else>
                 <!-- 骨架屏显示 -->
-                <li v-for="i in 12" :key="`skeleton-${i}`" class="skeleton-item">
+                <li v-for="i in 14" :key="`skeleton-${i}`" class="skeleton-item">
                   <div class="skeleton-avatar"></div>
                   <div class="skeleton-text"></div>
                 </li>
@@ -1361,12 +1362,13 @@ const handleBannerClick = (event) => {
                 v-if="
                   !typeShow &&
                   nowSession.thirdType === 1 &&
-                  moredrawerObj?.userList.length > 19 &&
+                  moredrawerObj?.userList.length > 14 &&
                   !searchGroupName
                 "
                 @click="typeShow = true"
               >
-                {{ getI18nPath("seeMore") }}>
+                {{ getI18nPath("seeMore") }}
+                <img src="../assets/images/icon_arrow.png" alt="" style="width: 12px; height: 12px; transform: rotate(90deg);"/>
               </div>
             </ul>
             <div class="moredrawer-top-box">
@@ -1476,7 +1478,6 @@ const handleBannerClick = (event) => {
                 </div>
                 <el-switch
                   :model-value="nowSession.isTop == 1"
-                  style="--el-switch-on-color: #13ce66"
                   @change="changeGroupUserSetting(1)"
                 />
               </div>
@@ -1486,7 +1487,6 @@ const handleBannerClick = (event) => {
                 </div>
                 <el-switch
                   :model-value="nowSession.disturbSetting == 1"
-                  style="--el-switch-on-color: #13ce66"
                   @change="changeGroupUserSetting(2)"
                 />
               </div>
@@ -1498,7 +1498,6 @@ const handleBannerClick = (event) => {
               </div>
               <el-switch
                 v-model="moredrawerObj.groupUserReport"
-                style="--el-switch-on-color: #13ce66"
                 @change="changeGroupSetting"
               />
             </div> -->
@@ -1781,11 +1780,11 @@ const handleBannerClick = (event) => {
       z-index: 9999;
     }
     .moredrawer-top {
-      padding: 0px 18px 20px;
+      padding: 0px 18px 0px;
       box-sizing: border-box;
       .moredrawer-userlist {
         width: 100%;
-        padding: 20px 0;
+        padding-top: 15px;
         /* box-sizing: border-box; */
         border-bottom: 1px solid #ebebeb;
         display: flex;
@@ -1799,7 +1798,7 @@ const handleBannerClick = (event) => {
           align-items: center;
           justify-content: center;
           width: 25%;
-          margin-bottom: 17px;
+          margin-bottom: 12px;
           position: relative;
 
           img {
@@ -1835,7 +1834,7 @@ const handleBannerClick = (event) => {
 
       .moredrawer-top-box {
         width: 100%;
-        padding: 12px 0;
+        padding: 10px 0;
         border-bottom: 1px solid #ebebeb;
         .top-box-title {
             font-weight: 600;
@@ -1919,6 +1918,7 @@ const handleBannerClick = (event) => {
     display: flex;
     align-items: center;
     justify-content: center;
+    cursor: pointer;
   }
 }
 
@@ -2127,6 +2127,11 @@ const handleBannerClick = (event) => {
 :deep(.el-input__inner::placeholder) {
   font-size: calc(var(--global-font-size) * 0.8125);
   line-height: 32px !important;
+}
+:deep(.el-input__wrapper) {
+    background: #eaeaea !important;
+    border-radius: 6px !important;
+    outline: none !important;
 }
 </style>
 <style>

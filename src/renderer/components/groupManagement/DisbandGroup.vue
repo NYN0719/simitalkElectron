@@ -54,6 +54,7 @@ const handleDisbandGroup = async () => {
 .disband-group {
   min-height: 400px;
   padding: 20px;
+  font-size: 14px;
 
   .container {
     height: 65px;
@@ -66,7 +67,6 @@ const handleDisbandGroup = async () => {
     padding: 0 20px;
 
     .title-text {
-      font-size: 16px;
       color: #333;
     }
 
@@ -74,7 +74,6 @@ const handleDisbandGroup = async () => {
       font-size: 14px;
       color: #333;
       background: #EAEAEA;
-      ;
       border-radius: 6px;
       padding: 10px 13px;
       cursor: pointer;

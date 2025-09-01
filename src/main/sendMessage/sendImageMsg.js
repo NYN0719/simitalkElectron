@@ -142,8 +142,8 @@ async function insertImageChat(data) {
       ...localSession[0],
       thirdID: data.targetID,
       thirdType: data.chartType,
-      sessionPic: group.groupHeadUrl,
-      sessionName: group.groupName,
+      sessionPic: group?.groupHeadUrl || '',
+      sessionName: group?.groupName || '',
       sessionContent: getI18nMainPath('sendMessage.sendImageMsg.image'),
       sessionTime: timestamp,
       show: 0
@@ -207,8 +207,8 @@ async function updateImageChat(data) {
       ...localSession[0],
       thirdID: data.thirdID,
       thirdType: data.thirdType,
-      sessionPic: group.groupHeadUrl,
-      sessionName: group.groupName,
+      sessionPic: group?.groupHeadUrl || '',
+      sessionName: group?.groupName || '',
       sessionContent: getI18nMainPath('sendMessage.sendImageMsg.image'),
       sessionTime: timestamp,
       show: 0

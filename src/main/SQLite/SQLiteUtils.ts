@@ -109,6 +109,8 @@ function initDB(event, userId) {
             await ChatManager.rebuildMsgTable()
           }
         }
+        // 清洗之前错误的文件数据
+        await ChatManager.cleanFileData()
         // 版本检查和一次性任务
         const currentVersion = store.get("appVersion");
         if (store.get("oneTimeJob") != currentVersion) {

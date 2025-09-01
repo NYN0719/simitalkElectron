@@ -15,7 +15,8 @@
             :class="{ active: activeTab === tab.key }"
             @click="activeTab = tab.key"
           >
-            <el-icon class="nav-icon">
+            <img :src="tab.img" alt="" v-if="tab.img" style="width: 26px;height: 26px;margin:0 10px 0 -4px;">
+            <el-icon class="nav-icon" v-else>
               <component :is="tab.icon" />
             </el-icon>
             <span class="nav-text">{{ getI18nPath(tab.label) }}</span>
@@ -68,6 +69,8 @@ import ShortcutSetting from "@/components/settingWindow/shortcutSetting.vue";
 import AboutSimi from "@/components/settingWindow/aboutSimi.vue";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron?.ipcRenderer;
+import account from '@/assets/account.png'
+import kjj from '@/assets/kjj.png'
 
 // 初始化快捷键支持
 const { reloadShortcuts } = useGlobalAppShortcuts();
@@ -82,6 +85,7 @@ const tabs = ref([
     key: "phoneNumber",
     label: "phoneNumber",
     icon: markRaw(User),
+    img: account
   },
   {
     key: "general",
@@ -92,6 +96,7 @@ const tabs = ref([
     key: "shortcuts",
     label: "shortcuts",
     icon: markRaw(Operation),
+    img: kjj
   },
   {
     key: "notice",
@@ -221,7 +226,8 @@ onBeforeUnmount(() => {
 
           .nav-text {
             font-size: 14px;
-            font-weight: 400;
+            font-weight: 500;
+            color: #000;
           }
         }
       }

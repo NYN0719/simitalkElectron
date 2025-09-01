@@ -194,7 +194,7 @@ onMounted(() => {
         display: block;
         font-size: 14px;
         font-weight: 500;
-        color: #333;
+        color: #000;
         margin-bottom: 4px;
       }
 

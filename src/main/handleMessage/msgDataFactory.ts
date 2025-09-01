@@ -12,12 +12,6 @@ const genMsgData = async (msgItem: any) => {
   let clientMsgID = msgItem.messageBody?.clientMessageId || msgItem.messageBody?.withdrawMessageId || ''
   const sessionID = isGroup? msgItem.groupId: msgItem.clientTableId||senderID
 
-  // 重新生成ID，因为移动端转发多个会话的id 会重复（pc是唯一值），所以需要sessionID避免重复
-  if((clientMsgID && typeof clientMsgID === 'string' && clientMsgID.includes('_forword'))||
-  msgItem.messageType==MESSAGETYPE.FORWARD){
-    clientMsgID = `${clientMsgID}_${sessionID}`
-  }
-
   
   const msgData = {
     sessionID: sessionID,

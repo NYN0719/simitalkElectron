@@ -304,7 +304,7 @@ const onSignup = async () => {
 // 去登录
 const gotoLogin = () => {
   showPassword.value = false;
-  goRotate();
+  // goRotate();
   setTimeout(() => {
     tabBar.value = 1;
   }, 200);
@@ -312,14 +312,14 @@ const gotoLogin = () => {
 // 注册新账号
 const gotoSignup = () => {
   showPassword.value = false;
-  goRotate();
+  // goRotate();
   setTimeout(() => {
     tabBar.value = 2;
   }, 200);
 };
 // 忘记密码
 const gotoForgot = () => {
-  goRotate();
+  // goRotate();
   setTimeout(() => {
     tabBar.value = 3;
   }, 200);

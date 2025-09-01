@@ -70,7 +70,25 @@ ipcMain.handle("open-file-dialog", async (event, options) => {
  */
 ipcMain.on(`start-upload-file`, async (event, arg) => {
   let { clientMsgID, fileData, filePath, fileName } = arg;
-  fileData = JSON.parse(fileData);
+  
+  // 验证必需参数
+  if (!clientMsgID || !fileData || !filePath || !fileName) {
+    console.error('start-upload-file: 缺少必需参数', {
+      clientMsgID,
+      fileData: typeof fileData,
+      filePath,
+      fileName
+    });
+    return;
+  }
+  
+  try {
+    fileData = JSON.parse(fileData);
+  } catch (error) {
+    console.error('start-upload-file: fileData JSON 解析失败', error, { fileData });
+    return;
+  }
+  
   const fileSliceUploader = new FileSliceUploader(filePath);
   fileSliceUploaderMap.set(clientMsgID, fileSliceUploader);
   fileSliceUploader

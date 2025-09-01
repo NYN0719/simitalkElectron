@@ -12,8 +12,8 @@
         </div>
         <ul class="user-list" :style="{ height: item.list.length * 70 + 'px', maxHeight: '350px' }">
           <RecycleScroller class="scroller" :items="item.list" :item-size="70" key-field="userId" :buffer="200"
-            :prerender="10" v-slot="{ item: user }">
-            <li :key="user.userId" class="user-list-item">
+            :prerender="10" v-slot="{ item: user,index }">
+            <li :key="user.userId" class="user-list-item" :style="{borderBottom: index === item.list.length - 1 ? 'none' : '1px solid #c8c8c8'}">
               <CommonAvatarImage class="user-avatar" :url="user.userHeadUrl" :name="`user-${user.userId}`" />
               <span class="user-name">{{ user.markName || user.userMarkName || user.userNick }}</span>
               <el-switch v-if="item.tag !== 'master'" v-model="user.userWordsState" :active-value="1"
@@ -198,8 +198,12 @@ const handleSearch = () => {
         list: item.list.filter(user => {
           const userMarkName = (user.userMarkName || '').toLowerCase();
           const userNick = (user.userNick || '').toLowerCase();
+          const markName = (user.markName || '').toLowerCase();
+          const userName = (user.userName || '').toLowerCase();
           return userMarkName.includes(searchTextLower) ||
-            userNick.includes(searchTextLower);
+            userNick.includes(searchTextLower) ||
+            markName.includes(searchTextLower) ||
+            userName.includes(searchTextLower);
         })
       }
     })
@@ -261,14 +265,13 @@ onMounted(() => {
 .mute-management {
   min-height: 400px;
   padding: 20px;
-
+  font-size: 14px;
   .search-input {
     margin-bottom: 20px;
     height: 50px;
 
     :deep(.el-input__wrapper) {
       border-radius: 10px;
-
       .el-input__icon {
         font-size: 18px;
       }
@@ -281,7 +284,7 @@ onMounted(() => {
 
     .user-item {
       .title-box {
-        font-size: calc(var(--global-font-size));
+        font-size: calc(var(--global-font-size) * 0.875);
         line-height: 20px;
         display: flex;
         justify-content: space-between;
@@ -308,7 +311,6 @@ onMounted(() => {
           }
 
           .user-name {
-            font-size: 16px;
             line-height: 20px;
             margin-left: 10px;
             flex: 1;

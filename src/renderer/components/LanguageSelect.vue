@@ -106,7 +106,7 @@ document.addEventListener('click', (e) => {
     align-items: center;
     justify-content: space-between;
     font-size: 12px;
-    color: #666;
+    color: #000;
     transition: all 0.2s;
 
     &:hover {

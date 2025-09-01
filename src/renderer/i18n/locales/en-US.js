@@ -431,7 +431,8 @@ export default {
           choseFriend: "Selected contacts",
           cancel: "Cancel",
           confirm: "Confirm",
-          search: "Search contacts",
+          search: "Support search by remark、nickname、CID",
+          inputMessage: "Please enter your message",
         },
         draggableRegion: {
           //Sidebar
@@ -441,7 +442,7 @@ export default {
           canel: "Cancel",
           confirm: "Confirm",
           editProfile: "Edit profile",
-          newFriend: "New friends",
+          newFriend: "New message",
           aboutSimi: "About SimiTalk",
           set: "Settings",
         },
@@ -519,7 +520,7 @@ export default {
         },
         forwardSession: {
           //Forward
-          search: "Search",
+          search: "Support search by remark、nickname、group name",
           sendUser: "Send to",
           voiceMsg: "Voice message",
           audioMsg: "Video message",
@@ -532,7 +533,8 @@ export default {
           forwardSuccess: "Forward successful",
           file: "File",
           outLink: "Out forward message",
-          recentlyChat:"Recently chatting"
+          recentlyChat:"Recently chatting",
+          preview:'Click image/video to preview',
         },
         friendList: {
           //Friend list
@@ -593,7 +595,7 @@ export default {
           number: "items",
           networkTips:
             "Current network is unavailable, please check your network settings.",
-          searchGroupUser: "Search group members",
+          searchGroupUser: "Support search by remark、nickname、CID",
           add: "Add",
           delete: "Delete",
           seeMore: "See more",
@@ -805,7 +807,7 @@ export default {
                 choseFriend: "Selected group members",
                 cancel: "Cancel",
                 confirm: "Confirm",
-                search: "Search group members",
+                search: "Support remark, nickname,CID search",
                 maxNum:'You can select up to {limit} group members',
             }
           },
@@ -829,8 +831,8 @@ export default {
             confirm:'Confirm',
             cancel:'Cancel',
           },
-          MuteManagement: {
-            search:'Search',
+            MuteManagement: {
+            search:'Support search by remark, nickname,CID',
             master:'Group owner',
             deputyMaster:'Administrators',
             member:'Group members',

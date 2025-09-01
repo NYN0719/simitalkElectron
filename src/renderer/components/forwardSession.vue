@@ -209,6 +209,14 @@
                 </div>
               </div>
             </div>
+            <div v-if="shouldShowPreviewBtn" class="preview-btn">
+              <span v-if="hasImageMessage" @click="handlePreviewImage(getFirstImageMessage())">
+                {{getI18nPath('preview')}}
+              </span>
+              <span v-else-if="hasVideoMessage" @click="handlePreviewVideo(getFirstVideoMessage())">
+                {{getI18nPath('preview')}}
+              </span>
+            </div>
             <!-- 留言 -->
             <div class="messageInput">
               <el-input
@@ -328,6 +336,34 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["update:forwardSessionShow"]);
+
+// 计算属性：判断是否应该显示预览按钮
+const shouldShowPreviewBtn = computed(() => {
+  // 检查转发消息列表中是否有图片或视频消息
+  return props.forwardMsgList.some(item => 
+    item.msgType === 1 || item.msgType === 13
+  );
+});
+
+// 计算属性：判断是否有图片消息
+const hasImageMessage = computed(() => {
+  return props.forwardMsgList.some(item => item.msgType === 1);
+});
+
+// 计算属性：判断是否有视频消息
+const hasVideoMessage = computed(() => {
+  return props.forwardMsgList.some(item => item.msgType === 13);
+});
+
+// 获取第一个图片消息
+const getFirstImageMessage = () => {
+  return props.forwardMsgList.find(item => item.msgType === 1);
+};
+
+// 获取第一个视频消息
+const getFirstVideoMessage = () => {
+  return props.forwardMsgList.find(item => item.msgType === 13);
+};
 
 // 监听对话框显示状态，打开时聚焦搜索框
 watch(
@@ -537,7 +573,7 @@ const filteredList = computed(() => {
             !searchKeyLower ||
             ele.markName?.toLowerCase().includes(searchKeyLower) ||
             ele.groupName?.toLowerCase().includes(searchKeyLower) ||
-            ele.userNick?.toLowerCase().includes(searchKeyLower)
+            ele.userNick?.toLowerCase().includes(searchKeyLower) 
         );
 
       return filteredData;
@@ -789,6 +825,7 @@ onMounted(async () => {
 }
 .markNameClass {
   color: #000;
+  padding-bottom: 2px;
 }
 .mt-10 {
   margin-bottom: 20px;
@@ -1138,5 +1175,18 @@ onMounted(async () => {
 .search-icon {
   color: #909399;
   font-size: 16px;
+}
+.preview-btn{
+  color: #000;
+  text-align: center;
+  margin-top: 20px;
+  cursor: pointer;
+  span{
+    color: #000;
+    font-size: calc(var(--el-font-size-base) *.8);
+    text-align: center;
+    margin-top: 20px;
+    cursor: pointer;
+  }
 }
 </style>

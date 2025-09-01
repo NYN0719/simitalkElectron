@@ -320,7 +320,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
         } else if (item.msgType === 30) {
           // 转发
           if (data.clientMsgID === item.clientMsgID) {
-            item.msgContent = data.msgContent;
+            if(data.msgContent){
+              item.msgContent = data.msgContent;
+            }
             const copyHebingData = JSON.parse(
               JSON.stringify(hebingMsgData.value)
             );
@@ -347,7 +349,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
         }
       }
       if (updated) {
-        chatList.value = [...chatList.value];
+        chatList.value = chatList.value.filter(item => item.clientMsgID !== 123)  ;
+        chatList.value = [...chatList.value,{clientMsgID:123}];
+        
       }
     }
   }

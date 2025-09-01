@@ -23,7 +23,7 @@ ipcRenderer.on('refresh-group-list', () => {
     getGroupList().catch(error => {
       console.error('刷新群组列表失败:', error);
     });
-  },100)
+  },100)()
 });
 
 // 在获取用户信息之后做的初始化操作
@@ -121,6 +121,7 @@ const getFriendListAndGroupList = async () => {
 const getGroupList = async () => {
   try {
     const global = await getState()
+    console.log('22222',global)
     if (!global) {
       return
     }

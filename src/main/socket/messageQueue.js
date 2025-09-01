@@ -86,7 +86,12 @@ export default class MessageQueue {
             case OBJECTTYPE.OFFLINE:
                 break
             case OBJECTTYPE.CHAT:
-                console.log("ws message.chat:", `sendUserId:${message.sendUserId},groupId:${message.groupId},time:${message.msgTime},clientMessageId:${message.messageBody.clientMessageId}`)
+                console.log("ws message.chat:", `sendUserId:${message.sendUserId},
+                    groupId:${message.groupId},
+                    time:${message.msgTime},
+                    clientMessageId:${message.messageBody.clientMessageId},
+                    messageType:${message.messageType},
+                    `)
                 notification.processMessage(message)
                 // 检测邀请横幅提示消息
                 if (Number(message.chartType) === 1 && Number(message.messageType) === 28) {

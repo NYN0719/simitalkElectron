@@ -426,7 +426,8 @@ export default {
           choseFriend: "選擇的聯絡人",
           cancel: "取消",
           confirm: "確定",
-          search: "搜索聯絡人",
+          search: "支持備註、暱稱、CID搜索",
+          inputMessage: "輸入您的留言",
         },
         draggableRegion: {
           //側邊欄
@@ -436,7 +437,7 @@ export default {
           canel: "取消",
           confirm: "確定",
           editProfile: "編輯個人資料",
-          newFriend: "新的朋友",
+          newFriend: "新消息通知",
           aboutSimi: "關於SimiTalk",
           set: "設置",
         },
@@ -514,7 +515,7 @@ export default {
         },
         forwardSession: {
           //轉發
-          search: "搜索",
+          search: "支持備註、暱稱、群名稱搜索",
           sendUser: "發送給",
           voiceMsg: "語音消息",
           audioMsg: "視頻消息",
@@ -527,7 +528,8 @@ export default {
           forwardSuccess: "轉發成功",
           file: "文件",
           outLink: "外部轉發消息",
-          recentlyChat:'最近聊天'
+          recentlyChat: "最近聊天",
+          preview:'點擊圖片/視頻可預覽',
         },
         friendList: {
           //好友列表
@@ -583,7 +585,7 @@ export default {
           all: "共",
           number: "條",
           networkTips: "當前網路不可用，需檢查你的網路設置。",
-          searchGroupUser: "搜索群組成員",
+          searchGroupUser: "支持備註、暱稱、CID搜索",
           add: "添加",
           delete: "刪除",
           seeMore: "查看更多",
@@ -599,7 +601,7 @@ export default {
           cleanMsgHistory: "清空聊天記錄",
           deleteGroup: "刪除群組",
           dismissGroup: "解散群組",
-          exitGroup: "退出群組",
+          exitGroup: "退出群聊",
           groupNameLengthLimit: "群聊名稱不能超過36個字符",
           notReg: "未註冊",
           deletePeople: "刪除",
@@ -791,7 +793,7 @@ export default {
                 choseFriend: "選擇群成員",
                 cancel: "取消",
                 confirm: "確定",
-                search: "搜索群成員",
+                search: "支持備註、暱稱、CID搜索",
                 maxNum:'最多選擇{limit}個群成員',
             }
           },
@@ -817,7 +819,7 @@ export default {
             cancel:'取消',
           },
           MuteManagement: {
-            search: '搜尋',
+            search:'支持備註、暱稱、CID搜索',
             master: '群主',
             deputyMaster: '管理員',
             member: '群成員',

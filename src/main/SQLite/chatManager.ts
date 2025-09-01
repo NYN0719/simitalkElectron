@@ -2,6 +2,9 @@ import {
   checkAndAddColumnsIfNeeded,
   getDatabaseConnection,
 } from "./SQLiteUtils";
+import { MESSAGETYPE } from "../constant.js"
+import { userStore } from '../ipcMain/ipcMainUserStore'
+
 // 原本私聊字段
 /**
   *   createChatTable     创建聊天表,每一位好友都有一个聊天表
@@ -957,6 +960,45 @@ class ChatManager {
         }
       });
     });
+  }
+  // 清洗文件类型数据，将文件名称存在_$outside$_的文件数据 查询出来，并过滤掉这个
+  async cleanFileData() {
+    const isCleanFileData = await userStore.getState('isCleanFileData')
+    if(isCleanFileData===1){
+      return
+    }
+    const filterPrefix = '_$outside$_'
+    // 1. 查询所有文件类型数据
+    const db = getDatabaseConnection();
+    const fileData = await new Promise<any[]>((resolve, reject) => {
+      db?.all(
+        `SELECT * FROM ${this.tableName} WHERE msgType = ${MESSAGETYPE.FILE}`,
+        (err, rows: any[]) => {
+          if (err) {
+            console.error("cleanFileData error:", err);
+            reject(err);
+          } else {
+            resolve(rows);
+          }
+        }
+      );
+    });
+    // 2. 过滤掉msgContent文件名称存在_$outside$_的文件数据
+    try {
+      const errorFileRows = fileData.filter((row)=>{
+        let parseMsgContent = row?.msgContent?JSON.parse(row.msgContent):{}
+        return parseMsgContent.fileName.includes(filterPrefix)
+       })
+       for(let i = 0; i<errorFileRows.length;i++){
+        let row = errorFileRows[i]
+        let parseMsgContent = row?.msgContent?JSON.parse(row.msgContent):{}
+        parseMsgContent.fileName = parseMsgContent.fileName.replace(filterPrefix,'')
+        await this.updateChatData(row.clientMsgID,row.sessionID,{msgContent:JSON.stringify(parseMsgContent)})
+       }
+      await userStore.updateState('isCleanFileData',1)
+    } catch (error) {
+      console.log("cleanFileData error:", error);
+    }
   }
 }
 
