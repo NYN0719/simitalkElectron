@@ -533,8 +533,8 @@ onMounted(async () => {
   background: #fff !important;
   border-radius: 12px;
   img{
-    width: 30px;
-    height: 25px;
+    width: 37px;
+    height: 37px;
   }
 }
 .common-icon{

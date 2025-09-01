@@ -222,8 +222,8 @@ const imageStyle = computed(() => {
   font-size: calc(var(--global-font-size) * 1.25);
   cursor: pointer;
   img{
-    width: 30px;
-    height: 25px;
+    width: 37px;
+    height: 37px;
   }
 }
 .loading-spin {
