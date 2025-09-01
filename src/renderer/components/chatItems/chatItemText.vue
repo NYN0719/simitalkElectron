@@ -14,7 +14,7 @@
       <span
         class="more"
         @click="multiSelect ? null : showMore()"
-        v-if="chatItem.msgContent.length > 300"
+        v-if="chatItem.msgContent.length > 300 && !hasUrls"
         >{{ moreText }}</span
       >
     </div>
@@ -37,6 +37,13 @@ const props = defineProps({
   }
 });
 const foldedLength = ref(28);
+
+// 检查消息是否包含URL链接
+const hasUrls = computed(() => {
+  if (!props.chatItem.msgContent) return false;
+  const urlRegex = /(ftps?|https?:\/\/)([-\w]+(?:\.\w[-\w]*)+)(:\d+)?(\/[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]*(?:[.!,?]+[^.!,?"<>\[\]{}\x00-\x1F\s\x7F-\xFF]+)*)?/g;
+  return urlRegex.test(props.chatItem.msgContent);
+});
 
 const formattedMessage = computed(() => {
   if (props.chatItem.msgType !== 0 || !props.chatItem.msgContent) {
@@ -73,6 +80,11 @@ const truncatedMessage = computed(() => {
 
   // 如果已展开，返回完整内容
   if (foldedLength.value >= props.chatItem.msgContent.length) {
+    return formattedMessage.value;
+  }
+
+  // 如果包含URL链接，直接返回完整内容，不进行截断
+  if (hasUrls.value) {
     return formattedMessage.value;
   }
 
