@@ -393,7 +393,8 @@ function isMsgCanSelect(chatItem) {
     msgType === MESSAGE_TYPE.QUOTE ||
     (msgType === MESSAGE_TYPE.FILE && fileState === 1) ||
     (msgType === MESSAGE_TYPE.VIDEO && fileState === 1)|| 
-    msgType === MESSAGE_TYPE.OUTLINK
+    msgType === MESSAGE_TYPE.OUTLINK || 
+    msgType === MESSAGE_TYPE.VOICECALL
   ) {
     return true;
   }
@@ -501,6 +502,8 @@ export function getChatItemContent(chatItem){
       }else{
         return $t('message.main.utils.removeDupty')
       }
+    case MESSAGE_TYPE.VOICECALL:
+      return $t('message.main.utils.voiceCall')
     default:
       return $t('message.main.utils.newMsg')
   }

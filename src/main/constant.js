@@ -54,7 +54,7 @@ const MESSAGETYPE = {
   /**
    * 语音通话
    */
-  VOICECALL:16,
+  VOICECALL:131,
   /**
    * 群主开启/关闭禁言
    */

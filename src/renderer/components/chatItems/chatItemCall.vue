@@ -77,7 +77,7 @@ function formatTime(time) {
   cursor: pointer;
 
   .icon{
-    width: 20px;height: 20px;margin-right: 4px;
+    width: 20px;height: 20px;margin-right: 4px; transform: rotate(133deg);
   }
   
   &.self{

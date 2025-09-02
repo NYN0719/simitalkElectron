@@ -265,6 +265,7 @@ import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { PREVIEW_SOURCE } from "@/constants/index";
+import { getChatItemContent } from "@/common/utils/index";
 const searkey = ref(""); // 搜索
 const debouncedSearchKey = ref(""); // 防抖后的搜索关键字
 const searchInputRef = ref(null); // 搜索输入框的引用
@@ -650,6 +651,12 @@ const submitForwardOneByOne = async () => {
         data.msgType = 0;
         data.msgContent = JSON.parse(data.msgContent).text;
       }
+      
+      if (msgType === 131) {
+        data.msgContent = getChatItemContent(data);
+        data.msgType = 0;
+      }
+      console.log('data',data)
       const message = messageManager.getMessage(data);
       sendForwardMessage.messageList[i].push(message);
     });

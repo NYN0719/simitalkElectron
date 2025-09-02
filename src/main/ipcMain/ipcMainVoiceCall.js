@@ -8,7 +8,7 @@ import FriendManager from '../SQLite/friendManager.ts';
 import { updateDataChat, pushDataChat } from "./ipcMainChat";
 import moment from 'moment';
 import { getI18nMainPath } from "../utils/i18n";
-import {setSession} from '../handleMessage/session';
+import { setSession } from '../handleMessage/session';
 import { myWindow } from '../index.js';
 
 /**
@@ -30,14 +30,14 @@ let voiceCall = null;
 
 // 监听预览请求
 ipcMain.on('voice-call-start', async (event, data) => {
-    if(voiceCall){
+    if (voiceCall) {
         myWindow.webContents.send('global-message', getI18nMainPath("utils.onCall"));
         return;
     };
     const { userInfo } = getState();
     const { thirdID } = data;
 
-    const channel = `${import.meta.env.VITE_ENVIRMENT_NAME === "development"?`simiTest`:`simi`}${userInfo.id}-${thirdID}`;
+    const channel = `${import.meta.env.VITE_ENVIRMENT_NAME === "development" ? `simiTest` : `simi`}${userInfo.id}-${thirdID}`;
 
     voiceCall = new VoiceCall();
     voiceCall.isSelf = true;
@@ -46,12 +46,12 @@ ipcMain.on('voice-call-start', async (event, data) => {
     voiceCall.thirdID = thirdID;
     voiceCall.messageId = messageIdGenerator();
     voiceCall.sendMessage({
-        state:1,
-        time:0,
+        state: 1,
+        time: 0,
     });
     // voiceCall.addLocalData({"callState":1,"callTime":0,"channelName":channel});
     voiceCall.openVoiceWindow();
-    
+
     // 启动60秒超时计时器
     voiceCall.startTimeoutTimer();
 });
@@ -59,12 +59,12 @@ ipcMain.on('voice-call-start', async (event, data) => {
 ipcMain.on('voice-call-stop', async (event, data) => {
     console.log(data);
     if (!voiceCall) return;
-    
+
     // 清除超时计时器
     voiceCall.clearTimeoutTimer();
-    
+
     if (!data.isAccept) {
-        voiceCall.updateLocalData({callState: voiceCall.isSelf ? 5 : 3,callTime:0});;
+        voiceCall.updateLocalData({ callState: voiceCall.isSelf ? 5 : 3, callTime: 0 });;
         voiceCall.sendMessage({
             state: voiceCall.isSelf ? 5 : 3,
             time: 0,
@@ -74,7 +74,7 @@ ipcMain.on('voice-call-stop', async (event, data) => {
         return;
     }
     if (data.time && data.time > 0) {
-        voiceCall.updateLocalData({callState: 8,callTime:data.time});
+        voiceCall.updateLocalData({ callState: 8, callTime: data.time });
         voiceCall.sendMessage({
             state: 8,
             time: data.time,
@@ -86,10 +86,10 @@ ipcMain.on('voice-call-stop', async (event, data) => {
 
 ipcMain.on('voice-call-accept', async (event, data) => {
     if (!voiceCall) return;
-    
+
     // 清除超时计时器
     voiceCall.clearTimeoutTimer();
-    
+
     voiceCall.sendMessage({
         state: 2,
         time: 0,
@@ -97,7 +97,7 @@ ipcMain.on('voice-call-accept', async (event, data) => {
     });
 });
 let offlineTimeout;
-export async function handleOfflineMessage(message){
+export async function handleOfflineMessage(message) {
     clearTimeout(offlineTimeout);
     const { userInfo } = getState();
     let voiceCall = new VoiceCall();
@@ -106,11 +106,11 @@ export async function handleOfflineMessage(message){
     voiceCall.currentUser = userInfo;
     voiceCall.channel = message.messageBody.channelName;
     voiceCall.thirdID = message.clientTableId;
-    voiceCall.messageId = message.messageBody.messageId;
-    
-        
-    console.log("process ",message)
-    
+    voiceCall.messageId = message.messageBody.recordID;
+
+
+    console.log("process ", message)
+
     let callData = {};
     try {
         callData = JSON.parse(message.messageBody.callData);
@@ -119,11 +119,11 @@ export async function handleOfflineMessage(message){
     }
     // TODO: 离线消息类型是5,6
     if (callData.callState == 1) {
-        if(message.userBody.userId === userInfo.id){
+        if (message.userBody.userId === userInfo.id) {
             return;
         }
         voiceCall.openVoiceWindow();
-    }else if(callData.callState >2){
+    } else if (callData.callState > 2) {
         await voiceCall.updateLocalData(callData);
         voiceCall.window && voiceCall.window.close();
         voiceCall = null
@@ -140,7 +140,7 @@ export async function handleVoiceCallMessage(message) {
     } catch (e) {
         console.error('Error parsing call data:', e);
     }
-    
+
 
     // const oldData = ChatManager.getChatDataByClientMsgID(message.messageBody.messageId,message.clientTableId);
     // if(oldData && oldData.msgContent){
@@ -154,29 +154,29 @@ export async function handleVoiceCallMessage(message) {
 
     switch (callData.callState) {
         case 1:
-            if(message.sendUserId === userInfo.id){
+            if (message.sendUserId === userInfo.id) {
                 return;
             };
-            if(voiceCall){
+            if (voiceCall) {
                 voiceCall.sendMessage({
                     state: 4,
                     time: 0,
                     isNew: false
                 });
-                
+
                 return;
             }
-            
+
             voiceCall = new VoiceCall();
             voiceCall.isSelf = false;
             voiceCall.currentUser = userInfo;
             voiceCall.channel = message.messageBody.channelName;
             voiceCall.thirdID = message.sendUserId || message.clientTableId;
-            voiceCall.messageId = message.messageBody.messageId;
+            voiceCall.messageId = message.messageBody.recordID;
             // voiceCall.sendMessage();
             // voiceCall.addLocalData(callData);
             voiceCall.openVoiceWindow();
-            
+
             break;
         case 2:
             // 对方接听,不采取操作，清除超时计时器
@@ -197,14 +197,14 @@ export async function handleVoiceCallMessage(message) {
                 voiceCall.clearTimeoutTimer();
                 voiceCall.updateLocalData(callData);
                 voiceCall.window && voiceCall.window.close();
-            }else{
+            } else {
                 // 兼容同步移动端消息
                 voiceCall = new VoiceCall();
                 voiceCall.isSelf = message.sendUserId === userInfo.id;
                 voiceCall.currentUser = userInfo;
                 voiceCall.channel = message.messageBody.channelName;
                 voiceCall.thirdID = message.clientTableId;
-                voiceCall.messageId = message.messageBody.messageId;
+                voiceCall.messageId = message.messageBody.recordID;
                 await voiceCall.updateLocalData(callData);
             }
             voiceCall = null;
@@ -224,18 +224,21 @@ class VoiceCall {
     messageId = "";
     window = null;
     timeoutTimer = null; // 超时计时器
-    
+
     constructor() {
         this.previewWindowOptions = {
-            width: 1000 || 360,
+            width: 360,
             height: 640,
             backgroundColor: '#f7f7f7',
             frame: true,
             autoHideMenuBar: true,
-            titleBarStyle: 'hidden',
-            titleBarOverlay: {
-                color: 'transparent'
-            }
+            titleBarStyle: "hidden",
+            titleBarOverlay: process.platform !== "darwin" ? {
+                color: "#00000000",
+                height: 30
+            } : {
+                color: "transparent",
+            },
 
         };
     }
@@ -253,7 +256,7 @@ class VoiceCall {
                 userId: this.currentUser.id,
             }
         );
-        this.window.on('close',()=>{
+        this.window.on('close', () => {
             this.clearTimeoutTimer();
             voiceCall = null;
         })
@@ -262,28 +265,28 @@ class VoiceCall {
     // 启动60秒超时计时器
     startTimeoutTimer() {
         this.clearTimeoutTimer(); // 清除之前的计时器
-        
+
         this.timeoutTimer = setTimeout(() => {
             console.log('通话超时，自动挂断');
-            
+
             // 更新本地数据状态为超时未接听
             this.updateLocalData({
                 callState: 6, // 超时对方未接听
                 callTime: 0
             });
-            
+
             // 发送超时消息
             this.sendMessage({
                 state: 6,
                 time: 0,
                 isNew: false
             });
-            
+
             // 关闭窗口
             if (this.window && !this.window.isDestroyed()) {
                 this.window.close();
             }
-            
+
             // 清理资源
             voiceCall = null;
         }, 60000); // 60秒超时
@@ -297,7 +300,7 @@ class VoiceCall {
         }
     }
 
-    sendMessage({state,time,isNew=true}) {
+    sendMessage({ state, time, isNew = true }) {
         const socketMsg = {
             sendUserId: this.currentUser.id,
             clientTableId: this.thirdID,
@@ -319,7 +322,7 @@ class VoiceCall {
         sendMsg(socketMsg);
     }
 
-    async addLocalData(content={}) {
+    async addLocalData(content = {}) {
         const msgData = {
             clientMsgID: this.messageId,
             serverMsgID: "",
@@ -335,7 +338,7 @@ class VoiceCall {
         pushDataChat({ msgData, thirdID: this.thirdID, isSelf: this.isSelf })
     }
 
-    async updateLocalData(content={}) {
+    async updateLocalData(content = {}) {
         const msgData = {
             clientMsgID: this.messageId,
             serverMsgID: "",
