@@ -200,7 +200,7 @@ export async function handleVoiceCallMessage(message) {
             } else {
                 // 兼容同步移动端消息
                 voiceCall = new VoiceCall();
-                voiceCall.isSelf = message.sendUserId === userInfo.id;
+                voiceCall.isSelf = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
                 voiceCall.currentUser = userInfo;
                 voiceCall.channel = message.messageBody.channelName;
                 voiceCall.thirdID = message.clientTableId;
