@@ -1,5 +1,6 @@
 import { createVNode, render } from 'vue';
 import GlobalMessage from '../../components/GlobalMessage.vue';
+const { ipcRenderer } = window.electron;
 
 let messageInstance = null;
 
@@ -41,6 +42,10 @@ const globalMessage = {
     app.config.globalProperties.$globalMsg = createMessage;
   }
 };
+
+ipcRenderer.on('global-message', (event, options) => {
+  createMessage(options);
+});
 
 export { createMessage };
 export default globalMessage;

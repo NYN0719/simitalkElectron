@@ -69,6 +69,7 @@ export default {
         downDone: "下載完成",
       },
       utils: {
+        onCall: "正在通話中",
         removeChat: "撤回了一條消息",
         usRemoveMsg: "[你撤回了一條消息]",
         otherRemoveMsg: "[對方撤回了一條消息]",

@@ -70,6 +70,7 @@ export default {
         openFileFailed:'fail to open file'
       },
       utils: {
+        onCall: "On call",
         removeChat:'Withdrew a message',
         usRemoveMsg: "[You recalled a message]",
         otherRemoveMsg: "[The other party recalled a message]",

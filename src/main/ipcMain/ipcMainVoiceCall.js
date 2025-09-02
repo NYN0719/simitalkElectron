@@ -7,8 +7,9 @@ import ChatManager from '../SQLite/chatManager.ts';
 import FriendManager from '../SQLite/friendManager.ts';
 import { updateDataChat, pushDataChat } from "./ipcMainChat";
 import moment from 'moment';
-import path from 'path';
+import { getI18nMainPath } from "../utils/i18n";
 import {setSession} from '../handleMessage/session';
+import { myWindow } from '../index.js';
 
 /**
  * callState
@@ -29,6 +30,10 @@ let voiceCall = null;
 
 // 监听预览请求
 ipcMain.on('voice-call-start', async (event, data) => {
+    if(voiceCall){
+        myWindow.webContents.send('global-message', getI18nMainPath("utils.onCall"));
+        return;
+    };
     const { userInfo } = getState();
     const { thirdID } = data;
 
@@ -149,7 +154,9 @@ export async function handleVoiceCallMessage(message) {
 
     switch (callData.callState) {
         case 1:
-            if(message.sendUserId === userInfo.id) return;
+            if(message.sendUserId === userInfo.id){
+                return;
+            };
             if(voiceCall){
                 voiceCall.sendMessage({
                     state: 4,

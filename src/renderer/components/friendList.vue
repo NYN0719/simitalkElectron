@@ -441,14 +441,14 @@ function startVoiceCall(){
             />
             <p>{{ getI18nPath('sendMsg') }}</p>
           </li>
-          <!-- <li @click="startVoiceCall">
+          <li @click="startVoiceCall">
             <img
               src="../assets/images/svg/call.svg"
               alt=""
               class="icon-operating"
             />
             <p>{{ getI18nPath('startVoiceCall') }}</p>
-          </li> -->
+          </li>
           <!-- <li @click="voiceCall">
             <img
               src="../assets/images/dianhua.png"

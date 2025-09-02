@@ -1645,7 +1645,7 @@ function startVoiceCall(){
 
         </div>
         <div class="tool-right">
-          <!-- <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/call.svg" alt="" @click="startVoiceCall" /> -->
+          <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/call.svg" alt="" @click="startVoiceCall" />
           <!-- <img
             src="../assets/images/svg/videocall.svg"
             alt="视频通话"

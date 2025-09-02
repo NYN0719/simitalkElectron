@@ -70,6 +70,7 @@ export default {
         downDone: "下载完成",
       },
       utils: {
+        onCall: "正在通话中",
         removeChat:"撤回了一条消息",
         usRemoveMsg: "[你撤回了一条消息]",
         otherRemoveMsg: "[对方撤回了一条消息]",
