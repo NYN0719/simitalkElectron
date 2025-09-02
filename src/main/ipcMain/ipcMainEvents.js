@@ -2,6 +2,7 @@ import { app, dialog, ipcMain, shell } from 'electron'
 import path from 'path'
 import https from 'https'
 import {getSearchWindow, myWindow, searchWindow,updateUnreadCount} from '../index'
+import windowManager from '../utils/windowManager.js'
 import { notifyRendererSession } from '../handleMessage/session'
 import { downloadFile, saveImageByBase64, openFile } from '../utils'
 import { createWebSocket, Offline } from '../socket'
@@ -410,6 +411,60 @@ ipcMain.on('update-group-info', async (event, data) => {
     await GroupManager.updateGroupById(data.id, data.groupData);
   } catch (error) {
     console.error('更新群信息失败:', error);
+  }
+});
+
+// 托盘悬停窗口相关事件
+ipcMain.on('show-main-window', () => {
+  if (myWindow) {
+    if (myWindow.isMinimized()) {
+      myWindow.restore();
+    }
+    if (!myWindow.isVisible()) {
+      myWindow.show();
+    }
+    myWindow.focus();
+  }
+});
+
+ipcMain.on('get-app-status', (event) => {
+  const trayHoverWindow = windowManager.getWindow('tray-hover');
+  if (trayHoverWindow && !trayHoverWindow.isDestroyed()) {
+    // 发送当前应用状态
+    trayHoverWindow.webContents.send('unread-count-updated', getState('messages', 'unreadCount') || 0);
+    trayHoverWindow.webContents.send('online-status-changed', true); // 这里可以根据实际在线状态调整
+  }
+});
+
+// 从托盘选择会话
+ipcMain.on('select-session-from-tray', (event, sessionData) => {
+  if (myWindow && !myWindow.isDestroyed()) {
+    // 通知主窗口切换到指定会话
+    myWindow.webContents.send('change-session-from-tray', sessionData);
+  }
+});
+
+// 添加新消息sessionID到托盘状态
+ipcMain.on('add-new-message-session', (event, sessionId) => {
+  const trayHoverWindow = windowManager.getWindow('tray-hover');
+  if (trayHoverWindow && !trayHoverWindow.isDestroyed()) {
+    trayHoverWindow.webContents.send('add-new-message-session', sessionId);
+  }
+});
+
+// 移除新消息sessionID从托盘状态
+ipcMain.on('remove-new-message-session', (event, sessionId) => {
+  const trayHoverWindow = windowManager.getWindow('tray-hover');
+  if (trayHoverWindow && !trayHoverWindow.isDestroyed()) {
+    trayHoverWindow.webContents.send('remove-new-message-session', sessionId);
+  }
+});
+
+// 清空所有新消息sessionID
+ipcMain.on('clear-new-message-sessions', (event) => {
+  const trayHoverWindow = windowManager.getWindow('tray-hover');
+  if (trayHoverWindow && !trayHoverWindow.isDestroyed()) {
+    trayHoverWindow.webContents.send('clear-new-message-sessions');
   }
 });
 export {

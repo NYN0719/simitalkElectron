@@ -102,7 +102,18 @@ onMounted(() => {
   initTranslateLanguage()
   if (process.env.NODE_ENV === 'development') {
     ipcRenderer.send("get-session-list");
-  }   
+  }
+  
+  // 监听从托盘切换会话的事件
+  ipcRenderer.on('change-session-from-tray', (event, sessionData) => {
+    // 使用chatStore的changeNowSession方法切换会话
+    chatStore.changeNowSession({
+      thirdID: sessionData.thirdID,
+      chartType: sessionData.thirdType,
+      sessionPic: sessionData.sessionPic,
+      sessionName: sessionData.sessionName
+    });
+  });
 })
 </script>
 <!-- 修改 -->
