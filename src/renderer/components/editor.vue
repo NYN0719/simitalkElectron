@@ -75,6 +75,9 @@ const props = defineProps({
 watch(
   () => props.changFileValue,
   (newValue, oldValue) => {
+    if(props.groupDetail?.userWordsState == 1||!props.groupDetail?.groupType){
+      return
+    }
     file.value = newValue;
     sendFileVisible.value = true;
     // 在这里处理 changFileValue 变化的逻辑
@@ -721,19 +724,8 @@ const sendContent = async (nowSession) => {
   // 移除零宽度空格和其他不可见字符
   const cleanTextContent = savedTextContent.replace(/[\u200B\u200C\u200D\uFEFF]/g, '').trim();
   
-  console.log("sendContent 检查内容:", {
-    savedTextContent,
-    cleanTextContent,
-    textContentLength: savedTextContent.length,
-    cleanTextContentLength: cleanTextContent.length,
-    hasImages,
-    innerHTML: editor.value.innerHTML,
-    innerText: editor.value.innerText
-  });
-  
   if (!cleanTextContent && !hasImages) {
     // 如果既没有文本内容也没有图片，不发送消息
-    console.log("sendContent: 没有内容，不发送消息");
     return false;
   }
 
@@ -981,25 +973,14 @@ const handleKeyDown = (event) => {
       const images = editor.value.getElementsByTagName("img");
       const hasImages = images.length > 0;
       
-      console.log("handleKeyDown 检查内容:", {
-        textContent,
-        cleanTextContent,
-        textContentLength: textContent.length,
-        cleanTextContentLength: cleanTextContent.length,
-        hasImages,
-        innerHTML: editor.value.innerHTML,
-        innerText: editor.value.innerText
-      });
       
       if (!cleanTextContent && !hasImages) {
         // 如果既没有文本内容也没有图片，不发送消息
-        console.log("handleKeyDown: 没有内容，不发送消息");
         return;
       }
 
       // 阻止默认行为
       event.preventDefault();
-      console.log("发送消息");
       sendContent(nowSession.value);
     } else {
       console.log("拼音输入中，不发送消息");
@@ -1064,6 +1045,11 @@ watch(
         }
       }
       setFocusToEnd();
+      
+      // 重新编辑后滚动到光标位置
+      nextTick(() => {
+        scrollToCursor();
+      });
     }
   },
   { immediate: true } // 立即执行
@@ -1629,8 +1615,11 @@ function startVoiceCall(){
       <div @mousedown="startDrag" @touchstart="startDrag"></div>
     </div>
     <!-- 判断是否有群详情id -->
+    <div class="editGround" v-if="groupDetail?.userWordsState == 1">
+      <el-icon><Warning /></el-icon>{{ getI18nPath("isMute") }}
+    </div>
     <div
-      v-if="groupDetail?.groupType"
+      v-else-if="groupDetail?.groupType"
       style="position: relative"
       @contextmenu.prevent="showMenu($event)"
     >
@@ -1656,7 +1645,7 @@ function startVoiceCall(){
 
         </div>
         <div class="tool-right">
-          <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/call.svg" alt="" @click="startVoiceCall" />
+          <!-- <img v-if="nowSession.thirdType == 0" src="../assets/images/svg/call.svg" alt="" @click="startVoiceCall" /> -->
           <!-- <img
             src="../assets/images/svg/videocall.svg"
             alt="视频通话"

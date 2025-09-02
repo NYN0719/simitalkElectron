@@ -1,5 +1,5 @@
 import { notifyRenderer, updateFriendList } from '../ipcMain/ipcMainEvents'
-import { store } from '../ele-store'
+import { getState,store } from '../ele-store'
 import { getSessionContent } from "../utils"
 const userId = store.get(`state.userInfo.id`)
 import { MESSAGETYPE } from "../constant";
@@ -8,7 +8,7 @@ import { useAsyncData } from "../http/index";
 import FriendManager from "../SQLite/friendManager";
 import ChatManager from "../SQLite/chatManager";
 import SessionManager from '../SQLite/sessionManager.ts'
-
+import { delay } from '../utils'
 /**
  * 设置会话信息。
  * @param {Object} item 包含会话相关数据的对象
@@ -28,33 +28,29 @@ async function setSession(item, length,forceAdd) {
   // 初始化会话图片和名称变量
   let sessionPic = 'defultImg.png';
   let sessionName = '';
-  
+  const { userInfo } = getState();
+  //  自己发的
+  if(userInfo.id == newItem?.senderID){
+    newItem.isSelf = true
+  }
   // 如果存在会话对象，更新会话信息
-  if (sessionObj) {
-    
+  if (sessionObj && sessionObj.sessionName) {
     if (!(newItem.isSelf || userId === (newItem.sendUserId || newItem.userBody?.userId || newItem.userId)) ) {
       
-      if(addLength === 1 && newItem.messageType !== MESSAGETYPE.REVOKE && newItem.messageType !== MESSAGETYPE.REVOKE_MANAGER && newItem.messageType!=MESSAGETYPE.BANADMIN ){
+      if(addLength === 1 && newItem.messageType !== MESSAGETYPE.REVOKE && newItem.messageType !== MESSAGETYPE.REVOKE_MANAGER ){
         // 如果是单条数据且
         // 如果是自己发送的消息，不增加未读数
-        // 管理员变化，不累积消息数
         sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
       }else if(addLength>1 || forceAdd){
         sessionObj.unreadNum = isAddUnreadNum ? (sessionObj.unreadNum || 0) + addLength : (sessionObj.unreadNum || 0);
       }
-      
     }
     // 如果会话中的时间晚于新消息时间，则不更新会话
     // 批量逐条转发后台过来的消息不一定按时间推送
-    const clientMessageId = newItem.messageBody.withdrawMessageId ||newItem.messageBody.clientMessageId
     //消息时间判断
     let latestMsg = null;
 
     latestMsg = await ChatManager.getLastItemChatData(sessionObj.thirdID);
-    // if(sessionObj.thirdID == 2605){
-    //   console.log('setSession',latestMsg.msgTime,newItem.msgTime,latestMsg.msgTime>newItem.msgTime,length,sessionObj.unreadNum)
-    //   console.log('1111',JSON.stringify(newItem,null,2))
-    // }
     
     if (length && length>1 && latestMsg && latestMsg.msgTime > (newItem.msgTime || new Date().getTime())) {
       return false
@@ -72,12 +68,11 @@ async function setSession(item, length,forceAdd) {
         userId:userId,
         groupId: newItem.groupId,
       })
-      if(groupInfoObj){
+      if(groupInfoObj?.content?.groupInfo){
          sessionObj.sessionPic = groupInfoObj.content.groupInfo.groupHeadUrl 
       }else{
         sessionObj.sessionPic= sessionPic
       }
-     
     }
     sessionObj.sessionTime = newItem.msgTime || new Date().getTime()
   
@@ -115,16 +110,20 @@ async function setSession(item, length,forceAdd) {
     } else if (newItem.chartType === 0) {
       const thirdID2 = newItem.clientTableId
       const friendInfo = await FriendManager.getFriendByUserId(thirdID2)
+      
       if (friendInfo && friendInfo.userHeadUrl && friendInfo.markName) {
         sessionPic = friendInfo.userHeadUrl
         sessionName = friendInfo.markName
       } else {
         //重新获取 friendList
+        await delay(1000)
         await updateFriendList()
+        await delay(500)
         const friendInfo = await FriendManager.getFriendByUserId(thirdID2)
+        console.log("friendInfo2",friendInfo)
         if (friendInfo) {
           sessionPic = friendInfo.userHeadUrl
-          sessionName = friendInfo.markName
+          sessionName = friendInfo.markName || friendInfo.userName || friendInfo.userNick || friendInfo.userId
         }
       }
 

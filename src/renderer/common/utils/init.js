@@ -5,6 +5,8 @@ import router from '@/router'
 import { getSessionList } from '@/common/utils/ipcRendererEvents'
 import { getFriendReq } from '@/api/addressBook'
 import { getInitHistoryChat } from "@/common/utils/ipcRender/ipcRenderChat"
+import { debounce } from "@/common/utils";
+
 const { ipcRenderer } = window.electron
 
 // 监听主进程的刷新好友群组列表请求
@@ -13,6 +15,15 @@ ipcRenderer.on('refresh-friend-group-list', () => {
   getFriendListAndGroupList().catch(error => {
     console.error('刷新好友群组列表失败:', error);
   });
+});
+// 监听主进程的刷新群组列表请求
+ipcRenderer.on('refresh-group-list', () => {
+  console.log('收到主进程刷新群组列表请求');
+  debounce(()=>{
+    getGroupList().catch(error => {
+      console.error('刷新群组列表失败:', error);
+    });
+  },100)()
 });
 
 // 在获取用户信息之后做的初始化操作
@@ -107,9 +118,33 @@ const getFriendListAndGroupList = async () => {
     throw error
   }
 }
+const getGroupList = async () => {
+  try {
+    const global = await getState()
+    console.log('22222',global)
+    if (!global) {
+      return
+    }
+    const reData = {
+      userId: global.userInfo.id,
+    }
+    console.log('getGroupList:获取群组列表start')
+    // 并行获取好友列表和群组列表
+    const [groupGroupListObj] = await Promise.all([
+      useAsyncData('groupGroupList', reData)
+    ])
+    console.log('getGroupList:获取群组列表end')
+    await ipcRenderer.invoke('syncCreateGroupTables', groupGroupListObj?.content?.data || [])
+    return { groupGroupListObj }
+  } catch (error) {
+    console.error('获取群组列表失败:', error)
+    throw error
+  }
+}
 
 export default init
 
 export {
-  getFriendListAndGroupList
+  getFriendListAndGroupList,
+  getGroupList
 }

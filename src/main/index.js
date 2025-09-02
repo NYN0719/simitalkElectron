@@ -48,6 +48,7 @@ import MessageStatusManager from "./utils/messageStatusManager";
 import './ipcMain/ipcMainPreview';
 import './ipcMain/ipcMainVoiceCall';
 import "./ipcMain/ipcMainSetup";
+import './ipcMain/ipcMainGroupManagement';
 import { registerMediaHandlers } from "./mediaManager";
 import { registerHotkeyIpcHandlers } from "./ipcMain/ipcMainHotKey.js";
 import "./appShortcuts.js"; // 导入应用内快捷键管理器
@@ -251,10 +252,12 @@ function createWindow() {
     autoHideMenuBar: true,
     icon,
     titleBarStyle: "hidden",
-    titleBarOverlay: {
+    titleBarOverlay: process.platform !== "darwin" ? {
+      color: "#00000000",
+      height: 30
+    } : {
       color: "transparent",
     },
-    ...(process.platform !== "darwin" ? { titleBarOverlay: true } : {}),
     title: "SimiTalk",
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),

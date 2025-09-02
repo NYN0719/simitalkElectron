@@ -299,7 +299,8 @@ export default {
   },
   setFriendTopChat: {
     method: 'post',
-    url: '/v2/userfriend/setFriendTopChat'
+    url: '/v2/userfriend/setFriendTopChat',
+    glbUrl: '/v2/friend/changeTopChat'
   },
   setFriendDisturb:{
     method: 'post',
@@ -355,5 +356,54 @@ export default {
     method:"post",
     url: '/v1/voice/init',
     glbUrl: '/v1/voice/init'
+  },
+  // 添加群副主
+  addGroupDeputyMaster:{
+    method:"post",
+    url: '/v1/group/addGroupDeputyMaster',
+    glbUrl: '/v1/group/addDeputyManager'
+  },
+  // 删除群副主
+  delGroupDeputyMaster:{
+    method:"post",
+    url: '/v1/group/delGroupDeputyMaster',
+    glbUrl: '/v1/group/deleteDeputyManager'
+  },
+  // 更新群权限
+  updateGroupRevokePermissions:{
+    method:"post",
+    url: '/v1/group/updateGroupRevokePermissions',
+    glbUrl: '/v1/group/updateGroupRevokePermissions'
+  },
+  // 更新用户禁言状态
+  updateUserWordsState:{
+    method:"post",
+    url: '/v1/group/updateUserWordsState',
+    glbUrl: '/v1/group/setBannedFromSpeaking'
+  },
+  //群邀请确认变更接口
+  getGroupInviteConfirmation: {
+    method: 'post',
+    url: '/v1/group/getGroupInviteConfirmation',
+    glbUrl: '/v1/group/getGroupInviteConfirmation'
+  },
+  //群邀请确认变更接口----管理员端
+  changeGroupInviteConfirmation: {
+    method: 'post',
+    url:'/v1/group/changeClass',
+    glbUrl: '/v1/group/changeClass'
+  },
+  //获取群邀请列表
+  groupRequestList: {
+    method: 'post',
+    url: '/v1/group/getGroupInvitationList',
+    glbUrl: '/v1/group/requestSet'
+  },
+
+  //用户申请入群邀请处理
+  groupRequestHandle: {
+    method: 'post',
+    url: 'v1/group/dealUserGroupInvitation',
+    glbUrl: '/v1/group/requestHandle'
   }
 };

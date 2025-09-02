@@ -1,3 +1,4 @@
+
 export default {
   message: {
     main: {
@@ -65,7 +66,7 @@ export default {
       },
       updata: {
         startDown: "开始下载文件:",
-        downFailed: "下载失败,状态码",
+        downFailed: "下载失败",
         downDone: "下载完成",
       },
       utils: {
@@ -92,6 +93,12 @@ export default {
         newMsg: "[新消息]",
         kickout: "[踢出成员]",
         outLink: "[外部转发]",
+        addDupty:"[新增管理员]",
+        removeDupty:"[移除管理员]",
+        muteMyself:"[您已被禁言]",
+        unmuteMyself:"[您已被取消禁言]",
+        muteOther:"[您禁言了成员]",
+        unmuteOther:"[您取消禁言了成员]",
       },
     },
     renderer: {
@@ -165,6 +172,7 @@ export default {
             noNetworkTips: "请连接网络后重试",
             downFailed: "下载失败",
             noFileTips: "文件不存在,请重新下载",
+            openFileFailed:'打开文件失败',
           },
           chatItemForward: {
             //转发消息
@@ -352,6 +360,13 @@ export default {
           joinGroup: "加入了群聊",
           youOut: "被踢出了群聊",
           userRevoke: '该消息已被 {user} 撤回',
+          muteUser: '您禁言了',
+          cancelMute: '您取消禁言了',
+          becomeAdmin: '{user}成为管理员',
+          cancelAdmin: '{user}被移除管理员',
+          muteMyself: '您已被禁言',
+          cancelMuteMyself: '您已被取消禁言',
+          inviteTips:'群聊邀请已发送给群主及管理员，请等待群主及群管理员的确认',
         },
         contextMenu: {
           //消息交互&添加群好友
@@ -412,7 +427,8 @@ export default {
           choseFriend: "选择的联系人",
           cancel: "取消",
           confirm: "确定",
-          search: "搜索联系人",
+          search: "支持备注、昵称、CID搜索",
+          inputMessage: "输入您的留言",
         },
         draggableRegion: {
           //侧边栏
@@ -422,7 +438,7 @@ export default {
           canel: "取消",
           confirm: "确定",
           editProfile: "编辑个人资料",
-          newFriend: "新的朋友",
+          newFriend: "新消息通知",
           aboutSimi: "关于私米",
           set: "设置",
         },
@@ -464,7 +480,8 @@ export default {
           ctrlEnterSend: '按 Ctrl + Enter 发送',
           commandEnterSend: '按 Command + Enter 发送',
           buttonSend: '仅使用发送按钮发送',
-        },
+          isMute:'您已被禁言，无法发送消息',
+        },  
         editProfile: {
           //  个人资料
           editProfileTittle: "个人资料",
@@ -499,7 +516,7 @@ export default {
         },
         forwardSession: {
           //转发
-          search: "搜索",
+          search: "支持备注、昵称、群名称搜索",
           sendUser: "发送给",
           voiceMsg: "语音消息",
           audioMsg: "视频消息",
@@ -512,7 +529,8 @@ export default {
           forwardSuccess: "转发成功",
           file: "文件",
           outLink: "外部转发消息",
-          recentlyChat:'最近聊天'
+          recentlyChat:'最近聊天',
+          preview:'点击图片/视频可预览'
         },
         friendList: {
           //好友列表
@@ -568,7 +586,7 @@ export default {
           all: "共",
           number: "条",
           networkTips: "当前网络不可用，需检查你的网络设置。",
-          searchGroupUser: "搜索群成员",
+          searchGroupUser: "支持备注、昵称、CID搜索",
           add: "添加",
           delete: "删除",
           seeMore: "查看更多",
@@ -582,12 +600,18 @@ export default {
           msgNoRemind: "消息免打扰",
           deleteSession: "删除会话",
           cleanMsgHistory: "清空聊天记录",
-          exitGroup:'退出群组',
-          dismissGroup:'解散群组',
+          exitGroup:'退出群聊',
+          dismissGroup:'解散群聊',
           groupNameLengthLimit:'群聊名称不能超过36个字符',
           notReg:'未注册',
           deleteGroup:'删除群聊',
           deletePeople:'删除',
+          groupManagement: '群管理',
+          inviteConfirmation: '邀请确认',
+          groupSettings: '群组管理设置',
+          muteManagement: '禁言管理',
+          disbandGroup: '解散该群聊',
+          newInviteGroup:'新邀请进群申请',
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",
@@ -664,7 +688,8 @@ export default {
           unreadNum: "条",
           atMe: "有人{'@'}我",
           draft:"草稿",
-          image: "图片"
+          image: "图片",
+          inviteGroup:"进群申请信息",
         },
         sessionMenu: {
           cancelPinChat: "取消置顶",
@@ -761,6 +786,57 @@ export default {
         },
         chatTranslateBtn: {
           translate: "翻译",
+        },
+        groupManagement: {
+          components:{
+            GroupUserManageDialog:{
+                choseFriend: "选择的群成员",
+                cancel: "取消",
+                confirm: "确定",
+                search: "支持备注、昵称、CID搜索",
+                maxNum:'最多选择{limit}个群成员',
+            }
+          },
+          InviteConfirmation: {
+            inviteConfirm:'群聊邀请确认',
+            inviteConfirmDesc:'启用后，群成员需群主或群管理员确认才能邀请朋友进群。扫描二维码进群将同时停用。',
+            toBeConfirmed:'待确认',
+            Invited:'邀请了',
+            accept:'接受',
+            confirmed:'已确认',
+            invalid:'已失效',
+            removeGroup:'曾被移除群聊',
+          },
+          GroupSettings: {
+            introduction:'管理员可以协助群主管理群聊，包括发布公告 删除群成员等功能',
+            tips:'只有群主有权分配管理员和解散群聊',
+            addUser:'添加群管理',
+            remove:'移除',
+            removeUserMsg:'撤销群成员消息',
+            confirmRemove:'确定移除管理员吗？',
+            confirm:'确定',
+            cancel:'取消',
+          },
+          MuteManagement: {
+            search:'支持备注、昵称、CID搜索',
+            master:'群主',
+            deputyMaster:'管理员',
+            member:'群成员',
+            muteAll:'全部禁言',
+            cancelMuteAll:'取消全部禁言',
+            noData:'暂无数据',
+            isConfirmMute:'确定禁言吗？',
+            isConfirmCancelMute:'确定取消禁言吗？',
+            confirm:'确定',
+            cancel:'取消',
+          },
+          DisbandGroup: {
+            disbandGroup:'解散群聊',
+            disbandGroupTips:'确定解散群聊吗？',
+            disbandGroupSuccess:'解散群聊成功',
+            confirm:'确定',
+            cancel:'取消',
+          },
         }
       },
       hook: {
@@ -832,7 +908,8 @@ export default {
             loading: "加载中",
             simi: "SimiTalk",
             seeLog: "查看日志",
-            dataUpdating:"数据模块升级，请稍候"
+            dataUpdating:"数据模块升级，请稍候",
+            doNotClose:"请勿关闭应用！"
           },
         },
         searchWindow: {
@@ -978,8 +1055,19 @@ export default {
           joinGroup:"扫一扫加入群聊",
           saveImage:"保存图片",
           group:"群聊",
-          qrCode:"二维码"
-        }
+          qrCode:"二维码",
+          checkTips:'该群已经开启进群验证',
+        },
+        GroupManagement: {
+          inviteConfirmation: "邀请确认",
+          inviteConfirmationDesc: "启用后，群成员需群主或群管理员确认才能邀请朋友进群。扫描二维码进群将同时停用。",
+          pendingConfirmation: "待确认",
+          accept: "接受",
+          groupSettings: "群组管理设置",
+          muteManagement: "禁言管理",
+          disbandGroup: "解散该群聊",
+          title:'群组管理',
+        },  
       },
     },
     index: {

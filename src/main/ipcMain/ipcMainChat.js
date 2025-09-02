@@ -30,6 +30,8 @@ import SessionManager from '../SQLite/sessionManager.ts'
 import FriendManager from "../SQLite/friendManager";
 import GroupManager from "../SQLite/groupManager";
 import { transformGroupList, transformUserList } from "../utils/friendAndGroup";
+import { MESSAGETYPE } from "../constant.js";
+import { insertGroupUserMuteMsg } from "../sendMessage/sendGroupUserMute";
 // 处理获取最近消息的请求
 ipcMain.handle("getRecentHistoryChat", async (event, { limit = 50 }) => {
   const data = {
@@ -162,12 +164,14 @@ ipcMain.handle("clearTableMsgTranslateStatus", async (event, arg) => {
  */
 ipcMain.handle("insertChatSync", (event, arg) => {
   const { messageType } = arg;
-  if (messageType === 5) {
+  if (messageType === MESSAGETYPE.FILE) {
     return insertFileChat(arg);
-  } else if (messageType === 13) {
+  } else if (messageType === MESSAGETYPE.VIDEO) {
     return insertVideoToChatOrGroup(arg);
-  } else if (messageType === 1) {
+  } else if (messageType === MESSAGETYPE.IMAGE) {
     return insertImageChat(arg);
+  } else if(messageType === MESSAGETYPE.USERMUTE){
+    return insertGroupUserMuteMsg(arg)
   }
 });
 
@@ -204,12 +208,21 @@ ipcMain.on("renderUpdateGroupChatToTable", (event, arg) => {
   }
   ChatManager.updateChatData(rest.clientMsgID,groupId, rest);
 });
-
-export async function pushDataChat({ thirdID, thirdType, msgData, isSelf,fromServer }) {
+const isJsonString = (str) => {
+  try {
+    JSON.parse(str);
+  } catch (e) {
+    return false;
+  }
+  return true;
+}
+export async function pushDataChat({ thirdID, thirdType, msgData, isSelf }) {
   const { msgType } = msgData;
   try {
-    const msgContentDataParse = JSON.parse(msgData.msgContent);
-    msgData = { ...msgData, ...msgContentDataParse };
+    if(msgData.msgContent && isJsonString(msgData.msgContent)){
+      const msgContentDataParse = JSON.parse(msgData.msgContent);
+      msgData = { ...msgData, ...msgContentDataParse };
+    }
   } catch (error) {
     if (msgType !== 0) {
       console.log("pushDataChat 解析失败", error);
@@ -249,7 +262,7 @@ export async function pushDataChat({ thirdID, thirdType, msgData, isSelf,fromSer
     msgData.qutamsg = getI18nMainPath('ipcMain.ipcMainChat.disappearMsg'); // 直接赋值
   }
   await mergeAvatarAndName({ thirdID, thirdType, msgData });
-  notifyRenderer("pushDataChat", { thirdID, msgData, isSelf,fromServer });
+  notifyRenderer("pushDataChat", { thirdID, msgData, isSelf });
 }
 
 async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
@@ -305,7 +318,7 @@ async function mergeAvatarAndName({ thirdID, thirdType, msgData }) {
           const result = await useAsyncData("userUserInfo", {
             userId: msgData.senderID,
           });
-          if (result.resultCode == 200) {
+          if (result?.resultCode == 200) {
             const info = result.content.data;
             //首先插入到数据库
             msgData.avatar = info.userHeadUrl;

@@ -30,6 +30,7 @@ import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { checkStrIsCurrentLanguage } from "@/common/utils/checkStrIsCurrentLanguage";
+import UserSetting from "./settingWindow/userSetting.vue";
 const isShowTime = ref(false);
 const timeout = 2 * 60 * 1000;
 if (props.lastItemTime === false) {
@@ -295,21 +296,97 @@ const updateChatItemSelected = (item) => {
 
 function getAddGroupMsg(){
   const data = JSON.parse(props.chatItem.msgContent);
-  const inviteUser = data.inviteUser || data.joinGroupMessage.inviteUser;
-  const beInviteUser = data.beInviteUser || data.joinGroupMessage.beInviteUser;
+  
+  // console.log('getAddGroupMsg 原始数据:', data); //群聊确认通过的相关代码
+  
+  // 由于 pushDataChat 会将 msgContent 解析后展开到顶层，
+  // 所以 joinGroupMessage 可能在顶层，也可能在嵌套结构中
+  let joinGroupMessage = data.joinGroupMessage;
+  let inviteUser, beInviteUser;
+  
+  if (joinGroupMessage) {
+    // 直接结构（pushDataChat 展开后）
+    inviteUser = joinGroupMessage.inviteUser;
+    beInviteUser = joinGroupMessage.beInviteUser;
+  } else if (data.messageBody && data.messageBody.joinGroupMessage) {
+    // 嵌套在 messageBody 中的结构
+    joinGroupMessage = data.messageBody.joinGroupMessage;
+    inviteUser = joinGroupMessage.inviteUser;
+    beInviteUser = joinGroupMessage.beInviteUser;
+  } else if (data.beInviteUser && data.inviteUser) {
+    // 历史消息：后端直接把邀请结构平铺在顶层（无 joinGroupMessage 包裹）
+    inviteUser = data.inviteUser;
+    beInviteUser = data.beInviteUser;
+  } else {
+    console.warn('getAddGroupMsg: 未找到邀请结构', data);
+  }
+  
+  // 确保数据存在
+  if (!inviteUser || !beInviteUser || !Array.isArray(beInviteUser)) {
+    console.warn('getAddGroupMsg: 消息结构不完整', { inviteUser, beInviteUser, data });
+    return '用户加入群聊';
+  }
+
+  // console.log('getAddGroupMsg: 最终数据', { inviteUser, beInviteUser });
 
   if(chatStore.userInfo.id === inviteUser?.userId){
-    return `${getI18nPath('youInvite')}"${data.joinGroupMessage.beInviteUser.map(item=>item.userGroupNick)}"${getI18nPath('joinGroup')}`
+    return `${getI18nPath('youInvite')}"${beInviteUser.map(item=>item.userGroupNick).join('、')}"${getI18nPath('joinGroup')}`
   }
   if(!inviteUser||!inviteUser.userGroupNick){
-    return `"${beInviteUser.map(item=>item.userGroupNick)}" ${getI18nPath('joinGroup')}`
+    return `"${beInviteUser.map(item=>item.userGroupNick).join('、')}" ${getI18nPath('joinGroup')}`
   }
-  return `"${inviteUser.userGroupNick}"${getI18nPath('invite')}"${beInviteUser.map(item=>item.userGroupNick)}"${getI18nPath('joinGroup')}`
-}
+  return `"${inviteUser.userGroupNick}"${getI18nPath('invite')}"${beInviteUser.map(item=>item.userGroupNick).join('、')}"${getI18nPath('joinGroup')}`
+}//群聊确认通过的相关代码
 
 function getExitGroupMsg(){
   const data = JSON.parse(props.chatItem.msgContent);
   return `"${data.outGroupMessage.userNicks}" ${getI18nPath('youOut')}`
+}
+function getGroupUserMuteMsg(){
+  const data = JSON.parse(props.chatItem.msgContent);
+  // 自己被禁言或者取消禁言
+  if(data.groupName){
+    const text = data?.userWordsState ==1?`${getI18nPath('muteMyself')}`:`${getI18nPath('cancelMuteMyself')}`
+    return text
+  }
+  let users = data?.changeUsers||[]
+  if(users.length === 0){
+    return ''
+  }
+  let isLimit = false
+  // 截取前5
+  if(users.length>5){
+    users = users.slice(0,5)
+    isLimit = true
+  }
+  const status = data?.status
+  const userNames = users.map(item=>item.markName||item.userMarkName||item.userNick)
+  return `${status === 1 ? getI18nPath('muteUser') : getI18nPath('cancelMute')} ${userNames.join(',')} ${isLimit ? '...':''}`
+}
+
+function getGroupDuptyMsg(){
+  try {
+    const data = JSON.parse(props.chatItem.msgContent);
+    if(!data.userNicks){
+      return ''
+    }
+    const userNicks = data.userNicks
+    const type = data?.type
+    let str = ''
+    let isLimit = false
+    if(Array.isArray(userNicks)){
+      if(userNicks.length>5){
+        userNicks = userNicks.slice(0,5)
+        isLimit = true
+      }
+      str = `${userNicks.join(',')} ${isLimit ? '...':''}`
+    }else{
+      str = userNicks
+    }
+    return `${type === 1 ? getI18nPath('becomeAdmin',{user:str}) : getI18nPath('cancelAdmin',{user:str})}`
+  } catch (error) {
+    return ''
+  }
 }
 // 非国际化语言，别人发的，显示翻译按钮
 const isNotViewLanguage = computed(()=>{
@@ -334,7 +411,7 @@ const isHasTranslateContent = computed(()=>{
     v-if="chatItem"
     :id="chatItem.clientMsgID"
     :class="{
-      'flash-highlight': chatItem.clientMsgID === chatStore.locateClientMsgId,
+      'flash-highlight': chatItem.clientMsgID === chatStore.locateClientMsgId && chatItem.msgType !== MESSAGE_TYPE.INTOGROUP,
     }"
   >
     <p
@@ -372,6 +449,15 @@ const isHasTranslateContent = computed(()=>{
     </div>
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.INFORMEXITGROUP || chatItem.msgType === MESSAGE_TYPE.EXITGROUP" class="chat-item-revoke">
       <p>{{ getExitGroupMsg() }}</p>
+    </div>
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.USERMUTE" class="chat-item-revoke">
+      <p>{{ getGroupUserMuteMsg() }}</p>
+    </div>
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.BANADMIN" class="chat-item-revoke">
+      <p>{{ getGroupDuptyMsg() }}</p>
+    </div>
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.INTOGROUP" class="chat-item-revoke">
+      <p>{{getI18nPath('inviteTips')}}</p>
     </div>
     <div
       v-else-if="

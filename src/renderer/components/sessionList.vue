@@ -7,7 +7,6 @@ import { useAsyncData } from "@/api";
 import { changeSessionTable } from "@/common/utils/ipcRendererEvents";
 import playvoice from "@/components/playvoice.vue";
 import SessionAvatar from "@/components/SessionAvatar.vue";
-import { getFriendListAndGroupList } from "@/common/utils/init";
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from "vue";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import SessionMenu from "./sessionMenu.vue";
@@ -160,6 +159,7 @@ const selectSession = async (items) => {
     const nowGroup = await window.api.getGroupByGroupId(items.thirdID)
     if (nowGroup) {
       chatStore.setNowGroup(nowGroup);
+      await nextTick();
     }
   }
   // 加载消息列表

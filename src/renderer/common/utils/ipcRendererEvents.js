@@ -41,10 +41,18 @@ ipcRenderer.on("updateFriendList", async (event, data) => {
 /**
  * 渲染进程中监听session列表, 更新pinaia中的sessionList
  */
+// 防抖更新会话列表，避免批量消息触发左侧频繁重排闪动
+let __notifySessionTimer = null;
+let __pendingSessionData = null;
 ipcRenderer.on("notifyRendererSession", (event, data) => {
-    // console.log('------------notifyRendererSession', data)
     const chatStore = useChatStore();
-    chatStore.setSessionList(data);
+    __pendingSessionData = data;
+    if (__notifySessionTimer) clearTimeout(__notifySessionTimer);
+    __notifySessionTimer = setTimeout(() => {
+        chatStore.setSessionList(__pendingSessionData);
+        __pendingSessionData = null;
+        __notifySessionTimer = null;
+    }, 120);
 });
 
 ipcRenderer.on("changeNowSession",(e,data)=>{
@@ -209,6 +217,9 @@ async function sendMessage(data) {
             sendData = data;
             break;
         case 70:
+            sendData = data;
+            break;
+        case 50:
             sendData = data;
             break;
     }

@@ -8,6 +8,7 @@ import { store } from './ele-store'
 import { MESSAGETYPE, OBJECTTYPE } from './constant'
 import { getI18nMainPath } from './utils/i18n'
 import GroupUserManager from './SQLite/groupUserManager.ts'
+import { notifyRenderer } from './ipcMain/ipcMainEvents.js'
 const { spawn } = require('child_process');
 
 const key = 'PRooC73BjLKokdQF'
@@ -189,6 +190,10 @@ function isInGroup(item) {
   }
 }
 
+export function delay(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 function downloadFile(fileUrl) {
   return new Promise((resolve, reject) => {
     const userDataPath = app.getPath('userData');
@@ -244,20 +249,42 @@ function saveImageByBase64(base64Data) {
 }
 
 function openFile(event, filePath) {
-  switch (process.platform) {
-    case 'darwin': // macOS
-      spawn('open', [filePath], { stdio: 'ignore', detached: true }).unref();
-      break;
-    case 'win32': // Windows
-      spawn('cmd', ['/c', 'start', '', filePath], { stdio: 'ignore', detached: true }).unref();
-      break;
-    case 'linux': // Linux
-      spawn('xdg-open', [filePath], { stdio: 'ignore', detached: true }).unref();
-      break;
-    default:
-      console.error('Unsupported platform:', process.platform);
-      return;
-  }
+  return new Promise((resolve, reject) => {
+    try {
+      let child;
+      switch (process.platform) {
+        case 'darwin': // macOS
+          child = spawn('open', [filePath], { stdio: 'ignore', detached: true });
+          break;
+        case 'win32': // Windows
+          child = spawn('cmd', ['/c', 'start', '', filePath], { stdio: 'ignore', detached: true });
+          break;
+        case 'linux': // Linux
+          child = spawn('xdg-open', [filePath], { stdio: 'ignore', detached: true });
+          break;
+        default:
+          reject(new Error(`Unsupported platform: ${process.platform}`));
+          return;
+      }
+      
+      child.on('error', (error) => {
+        console.error('打开文件失败:', error);
+        reject(new Error(`打开文件失败: ${error.message}`));
+      });
+      
+      child.on('exit', (code) => {
+        if (code === 0) {
+          resolve();
+        } else {
+          reject(new Error(`打开文件失败`));
+        }
+      });
+      
+      child.unref();
+    } catch (error) {
+      reject(new Error(`打开文件失败: ${error.message}`));
+    }
+  });
 }
 
 async function resolveName(item, session) {
@@ -335,6 +362,39 @@ async function getSessionContent(item, session) {
       return getI18nMainPath('utils.outLink')
     case MESSAGETYPE.CALL:
       return getI18nMainPath('utils.voiceCall')
+    case MESSAGETYPE.BANADMIN:
+      if(!item.msgContent) return getI18nMainPath("utils.newMsg");
+      const msgContent = JSON.parse(item.msgContent)
+      if(msgContent?.type==1){
+        return getI18nMainPath('utils.addDupty')
+      }else{
+        return getI18nMainPath('utils.removeDupty')
+      }
+      break
+      case MESSAGETYPE.USERMUTE:
+        try {
+          if(item.msgContent){
+            let msgContent = JSON.parse(item.msgContent)
+            // 自己被禁言，或者取消禁言
+            if(msgContent.groupName){
+              if(msgContent?.userWordsState==1){
+                return getI18nMainPath('utils.muteMyself')
+              }else{
+                return getI18nMainPath('utils.unmuteMyself')
+              }
+            }else{
+              // 禁言别人
+              if(msgContent?.status==1){
+                return getI18nMainPath('utils.muteOther')
+              }else{
+                return getI18nMainPath('utils.unmuteOther')
+              }
+            }
+          }
+        } catch (error) {
+          console.log('error',error)
+        }
+        break
     default:
       return getI18nMainPath('utils.newMsg')
   }

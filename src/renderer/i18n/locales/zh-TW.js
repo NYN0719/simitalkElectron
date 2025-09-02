@@ -92,6 +92,12 @@ export default {
         newMsg: "[新消息]",
         kickout: "[踢出成員]",
         outLink: "[外部转发]",
+        addDupty: "[新增管理員]",
+        removeDupty: "[移除管理員]",
+        muteMyself:"[您已被禁言]",
+        unmuteMyself:"[您已被取消禁言]",
+        muteOther:"[您禁言了成員]",
+        unmuteOther:"[您取消禁言了成員]",
       },
     },
     renderer: {
@@ -165,6 +171,7 @@ export default {
             noNetworkTips: "請連接網路後重試",
             downFailed: "下載失敗",
             noFileTips: "文件不存在,請重新下載",
+            openFileFailed:'打開文件失敗',
           },
           chatItemForward: {
             //轉發消息
@@ -352,6 +359,14 @@ export default {
           joinGroup: "加入了群聊",
           youOut: "被踢出了群組",
           userRevoke: "該消息已被 {user} 撤回",
+          muteUser: '您禁言了',
+          cancelMute: '您取消禁言了',
+          becomeAdmin: '{user}成為管理员',
+          cancelAdmin: '{user}被移除管理员',
+          muteMyself: '您已被禁言',
+          cancelMuteMyself: '您已被取消禁言',
+          inviteTips:'群聊邀請已發送給群主及管理員，請等待群主及群管理員的確認',
+
         },
         contextMenu: {
           //消息交互&添加群組好友
@@ -412,7 +427,8 @@ export default {
           choseFriend: "選擇的聯絡人",
           cancel: "取消",
           confirm: "確定",
-          search: "搜索聯絡人",
+          search: "支持備註、暱稱、CID搜索",
+          inputMessage: "輸入您的留言",
         },
         draggableRegion: {
           //側邊欄
@@ -422,7 +438,7 @@ export default {
           canel: "取消",
           confirm: "確定",
           editProfile: "編輯個人資料",
-          newFriend: "新的朋友",
+          newFriend: "新消息通知",
           aboutSimi: "關於SimiTalk",
           set: "設置",
         },
@@ -464,7 +480,8 @@ export default {
           ctrlEnterSend: "按 Ctrl + Enter 發送",
           commandEnterSend: "按 Command + Enter 發送",
           buttonSend: "僅適用發送按鈕發送",
-        },
+          isMute:'您已被禁言,無法發送消息',
+        },  
         editProfile: {
           //  個人資料
           editProfileTittle: "個人資料",
@@ -499,7 +516,7 @@ export default {
         },
         forwardSession: {
           //轉發
-          search: "搜索",
+          search: "支持備註、暱稱、群名稱搜索",
           sendUser: "發送給",
           voiceMsg: "語音消息",
           audioMsg: "視頻消息",
@@ -512,7 +529,8 @@ export default {
           forwardSuccess: "轉發成功",
           file: "文件",
           outLink: "外部轉發消息",
-          recentlyChat:'最近聊天'
+          recentlyChat: "最近聊天",
+          preview:'點擊圖片/視頻可預覽',
         },
         friendList: {
           //好友列表
@@ -568,7 +586,7 @@ export default {
           all: "共",
           number: "條",
           networkTips: "當前網路不可用，需檢查你的網路設置。",
-          searchGroupUser: "搜索群組成員",
+          searchGroupUser: "支持備註、暱稱、CID搜索",
           add: "添加",
           delete: "刪除",
           seeMore: "查看更多",
@@ -584,10 +602,17 @@ export default {
           cleanMsgHistory: "清空聊天記錄",
           deleteGroup: "刪除群組",
           dismissGroup: "解散群組",
-          exitGroup: "退出群組",
+          exitGroup: "退出群聊",
           groupNameLengthLimit: "群聊名稱不能超過36個字符",
           notReg: "未註冊",
           deletePeople: "刪除",
+          groupManagement: '群管理',
+          inviteConfirmation: '邀請確認',
+          groupSettings: '群組管理設置',
+          muteManagement: '禁言管理',
+          disbandGroup: '解散該群聊',
+          title:'群組管理',
+          newInviteGroup:'新邀請進群申請',
         },
         MultiSelectBar: {
           choseMsgTips: "請至少選擇一條消息",
@@ -665,6 +690,7 @@ export default {
           atMe: "有人{'@'}我",
           draft: "草稿",
           image: "圖片",
+          inviteGroup:"進群申請信息",
         },
         sessionMenu: {
           cancelPinChat: "取消置頂",
@@ -762,6 +788,58 @@ export default {
         chatTranslateBtn: {
           translate: "翻譯",
         },
+        groupManagement: {
+          components:{
+            GroupUserManageDialog:{
+                choseFriend: "選擇群成員",
+                cancel: "取消",
+                confirm: "確定",
+                search: "支持備註、暱稱、CID搜索",
+                maxNum:'最多選擇{limit}個群成員',
+            }
+          },
+          InviteConfirmation: {
+             inviteConfirm:'群聊邀請確認',
+             inviteConfrm:'群聊邀請確認',
+             inviteConfirmDesc:'啟用後，群成員需群主或群管理員確認才能邀請朋友進群。掃描二維碼進群將同時停用。',
+             toBeConfirmed:'待確認',
+             Invited:'邀請了',
+             accept:'接受',
+             confirmed:'已確認',
+             invalid:'已失效',
+             removeGroup:'曾被移除群聊',
+          },
+          GroupSettings: {
+            introduction:'群管理員可以幫助群群主管理群聊，包括發布公告、刪除群成員等。',
+            tips:'只有群群主才有權限分配群管理員和解散群聊',
+            addUser:'添加群管理',
+            remove:'移除',
+            removeUserMsg:'撤銷群成員消息',
+            confirmRemove:'確認移除群管理員嗎？',
+            confirm:'確認',
+            cancel:'取消',
+          },
+          MuteManagement: {
+            search:'支持備註、暱稱、CID搜索',
+            master: '群主',
+            deputyMaster: '管理員',
+            member: '群成員',
+            muteAll: '全體禁言',
+            cancelMuteAll: '取消全體禁言',
+            noData:'暂无数据',
+            isConfirmMute:'確認禁言?',
+            isConfirmCancelMute:'確認取消禁言?',
+            confirm:'確認',
+            cancel:'取消',
+          },
+          DisbandGroup: {
+            disbandGroup:'解散群聊',
+            disbandGroupTips:'確認解散群聊嗎？',
+            disbandGroupSuccess:'解散群聊成功',
+            confirm:'確認',
+            cancel:'取消',
+          },
+        }
       },
       hook: {
         useBlack: {
@@ -832,7 +910,8 @@ export default {
             loading: "載入中",
             simi: "SimiTalk",
             seeLog: "查看日誌",
-            dataUpdating:"數據模塊升級，請稍候"
+            dataUpdating:"數據模塊升級，請稍候",
+            doNotClose:"請勿關閉應用！"
           },
         },
         searchWindow: {
@@ -970,6 +1049,7 @@ export default {
         },
         QrCodePreview:{
           title:"群二維碼",
+          tips:"訪問SimiTalk.top下載SimiTalk掃描",
           qrCodeLoadError:"二維碼載入失敗",
           qrCodeNotLoad:"二維碼未載入完成",
           saveSuccess:"儲存成功",
@@ -977,7 +1057,17 @@ export default {
           joinGroup:"掃一掃加入群聊",
           saveImage:"儲存圖片",
           group:"群聊",
-          qrCode:"二維碼"
+          qrCode:"二維碼",
+          checkTips:'該群已經開啟進群驗證',
+        },
+        GroupManagement: {
+          inviteConfirmation: '邀請確認',
+          inviteConfirmationDesc: '啟用後，群成員需群主或管理員確認才能邀請朋友進群。掃描二維碼進群將同時停用。',
+          pendingConfirmation: '待確認',
+          accept: '接受',
+          groupSettings: '群組管理設置',
+          muteManagement: '禁言管理',
+          disbandGroup: '解散該群聊'
         }
       },
     },

@@ -80,6 +80,11 @@ const MESSAGETYPE = {
    */
   QUOTE:25,
   /**
+   * 群禁言
+   */
+  USERMUTE:27,
+
+  /**
    * 群成员邀请进群提示
    */
   INTOGROUP:28,
@@ -151,6 +156,10 @@ const OBJECTTYPE = {
    * 添加好友
    */
   AddFRIEND:8,
+  /**
+   * 群聊邀请确认通知
+   */
+  GROUP_INVITE_REQUEST: 10,
   /**
    * 获取聊天室未读消息
    */
@@ -243,6 +252,69 @@ const MESSAGE_TRANSLATE_STATUS = {
 }
 
 // oss 加速地址，在下载资源时候，替换的地址
-const OSS_WEB_URL = 'https://oss.simitalk.chat'
+// let OSS_WEB_URL = 'https://oss.simitalk.chat'
+// 全局配置文件
+const CHINA_OSS_URL = 'https://oss.simitalk.chat'
+const GLOBAL_OSS_URL = 'https://oss-ga.simitalk.top'
 
-export { MESSAGETYPE,OBJECTTYPE,API_IP_LIST,SOCKET_IP_LIST,MESSAGE_TRANSLATE_STATUS,OSS_WEB_URL }
+// 默认使用国际版URL
+let OSS_WEB_URL 
+let lastIpCheckTime = 0 // 上次IP检测时间
+let ipCheckCache = null // IP检测结果缓存
+const IP_CHECK_CACHE_DURATION = 2 * 60 * 1000 // IP检测缓存时间：2分钟
+
+// 检测IP地址是否来自中国大陆并设置正确的OSS URL（带缓存和失败重试机制）
+async function initOssBaseUrl(forceCheck = false) {
+  const now = Date.now()
+  
+  // 如果有缓存且未过期，直接返回缓存结果
+  if (!forceCheck && ipCheckCache && (now - lastIpCheckTime) < IP_CHECK_CACHE_DURATION) {
+    return OSS_WEB_URL
+  }
+  
+  try {
+    // 使用 ipinfo 接口
+    const response = await fetch('https://ipinfo.io/json', { 
+      cache: 'no-store',
+      timeout: 5000 // 10秒超时
+    })
+    const data = await response.json()
+    const countryCode = data && data.country
+    
+    if (countryCode == 'CN') {
+      // 中国大陆用户使用国内OSS
+      OSS_WEB_URL = CHINA_OSS_URL
+      console.log('IP检测结果: 中国大陆，使用国内OSS')
+    } else {
+      // 海外用户使用海外OSS
+      OSS_WEB_URL = GLOBAL_OSS_URL
+      console.log('IP检测结果: 海外，使用海外OSS')
+    }
+    
+    // 更新缓存
+    ipCheckCache = OSS_WEB_URL
+    lastIpCheckTime = now
+    
+  } catch (error) {
+    console.warn('IP检测失败，使用默认国内OSS地址:', error.message)
+    // 如果ipinfo.io 接口失败，则使用默认国内OSS地址
+    OSS_WEB_URL = CHINA_OSS_URL
+    ipCheckCache = OSS_WEB_URL
+    lastIpCheckTime = now
+  }
+  
+  console.log('当前OSS地址:', OSS_WEB_URL)
+  return OSS_WEB_URL
+}
+
+// 强制重新检测IP地址（用于失败重试）
+async function forceRecheckOssBaseUrl() {
+  return await initOssBaseUrl(true)
+}
+
+// 动态获取当前 OSS 基础域名，避免被打包期静态化
+function getOssBaseUrl() {
+  return OSS_WEB_URL
+}
+
+export { MESSAGETYPE,OBJECTTYPE,API_IP_LIST,SOCKET_IP_LIST,MESSAGE_TRANSLATE_STATUS,OSS_WEB_URL, initOssBaseUrl, forceRecheckOssBaseUrl, getOssBaseUrl }

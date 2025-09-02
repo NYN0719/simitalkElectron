@@ -15,14 +15,19 @@ import { notifyRenderer } from "../ipcMain/ipcMainEvents";
 import handleTelMessage from "./telMessage";
 import handleHeBingMessage from "./handleHeBingMessage";
 import handleChangeChatGroupName from "./handleChangeChatGroupName.js";
-import handleGroupManagerChange from "./handleGroupManagerChange";
+import handleGroupManagerChange,{handleGroupManagerDupty} from "./handleGroupManagerChange";
 import GroupUserManager from "../SQLite/groupUserManager.ts";
 import ChatManager from "../SQLite/chatManager.ts";
 import { pushDataChat } from "../ipcMain/ipcMainChat.js";
 import { sendMsg, getHistoryMessageList } from "../socket";
 import { handleOutLinkMessage } from "./outLink.js";
-import { refreshFriendListAndGroupList } from "../utils/friendGroupManager";
+import { refreshGroupList } from "../utils/friendGroupManager";
 import { handleVoiceCallMessage, handleOfflineMessage } from '../ipcMain/ipcMainVoiceCall.js'
+import { useAsyncData } from "../http/index";
+import { getState } from "../ele-store";
+import { createGroupTables } from "../ipcMain/ipcMainEvents.js"
+import { notifyRendererSession } from "./session";
+
 /**
  * 并行处理好友消息的函数。
  * 该函数首先检查未读消息列表是否为空，然后使用 Promise.all 并行处理列表中的每个好友的消息。
@@ -250,7 +255,7 @@ export async function handleAddGroup(msg,isHistory){
   if(!isHistory){
     await handleGroupManagerChange(msg,true);
   }
-  refreshFriendListAndGroupList();
+  refreshGroupList();
   await setSession(data);
 }
 
@@ -276,6 +281,36 @@ export async function handleExitGroup(msg){
     userIDs = msg.messageBody.outGroupMessage.userIDs.split(",")
   }
   GroupUserManager.deleteUserByGroupIdAndUserIds(msg.groupId, userIDs);
+}
+
+/**
+ * 处理群禁言消息
+ * @param {Object} item - 消息对象，包含消息类型和消息内容。
+ * @returns {Promise<void>} 不返回任何内容。
+ */
+async function handleUserMuteMessage(item) {
+  notifyRenderer("user-mute", item);
+  const chatData = {
+    sessionID: item.groupId,
+    chatType: 1,
+    clientMsgID: item.messageBody.clientMessageId,
+    serverMsgID: item.messageBody.messageId||item.messageBody.clientMessageId,
+    senderID: item.sendUserId,
+    msgBelong: 2,
+    msgType: MESSAGETYPE.USERMUTE,
+    msgState: 2,
+    msgTime: item.msgTime,
+    msgContent: JSON.stringify(item.messageBody),
+  } 
+  await ChatManager.insertChatData(chatData)
+  await pushDataChat({ thirdID: item.groupId, thirdType: 1, msgData:chatData })
+  notifyRendererSession()
+   // 更新数据库群列表，
+  const global = await getState();
+  const data = await useAsyncData('groupGroupList',{
+   userId: global.userInfo.id,
+  })
+  createGroupTables('',data?.content?.data || [])
 }
 
 /**
@@ -355,15 +390,23 @@ async function identifyMessageType(item, isHistory) {
       await handleChangeChatGroupName(item, isHistory);
       break;
     case MESSAGETYPE.INTOGROUP:
+      // 入群消息
+      await handleGroupManagerChange(item, isHistory);
+      callback(item, isHistory);
+      break;
     case MESSAGETYPE.BANADMIN:
-      // 修改管理员
-      await handleGroupManagerChange(item);
+      await handleGroupManagerDupty(item)
       callback(item);
       break;
     case MESSAGETYPE.OUTLINK:
       // 外链分享
       await handleOutLinkMessage(item);
       break;
+    case MESSAGETYPE.USERMUTE:
+      // 群禁言
+      await handleUserMuteMessage(item);
+      break;
+
     default:
       callback(item, isHistory);
       console.log(`identifyMessageType switch default:${item.messageType}`);

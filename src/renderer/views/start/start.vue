@@ -6,7 +6,7 @@ import {
   reactive,
   onMounted,
   onUnmounted,
-  computed,  
+  computed,
 } from "vue";
 const { ipcRenderer } = window.electron;
 import { useRouter } from "vue-router";
@@ -20,14 +20,14 @@ import { md5 } from "js-md5";
 import { useChatStore } from "@/store/pinia";
 import { useOnline } from "@/store/store";
 const useOnlineStore = useOnline();
-const online = useOnlineStore.getterIsOnline
+const online = useOnlineStore.getterIsOnline;
 const chatStore = useChatStore();
 import { ElMessage } from "element-plus";
 import UpdateNotification from "@/components/UpdateNotification.vue";
 import { VERSION_BETA } from "@/constants/config";
 import useI18nPath from "@/hook/useI18n";
-const { getI18nPath,code2Translate } = useI18nPath(__I18N_PATH__);
-import { useI18n } from 'vue-i18n';
+const { getI18nPath, code2Translate } = useI18nPath(__I18N_PATH__);
+import { useI18n } from "vue-i18n";
 import countryIntlConfig from "@/common/utils/countryIntlConfig";
 const { locale } = useI18n();
 
@@ -58,9 +58,9 @@ onMounted(() => {
   }
   // 调用初始化函数
   initialize();
-  ipcRenderer.on('data-update-percentage',(event,percentage)=>{
-      dateUpdatePercentage.value = Number(percentage)
-  })
+  ipcRenderer.on("data-update-percentage", (event, percentage) => {
+    dateUpdatePercentage.value = Number(percentage);
+  });
 });
 
 onUnmounted(function () {
@@ -69,7 +69,7 @@ onUnmounted(function () {
     documentClickEvt,
     false
   );
-  ipcRenderer.removeAllListeners('data-update-percentage')
+  ipcRenderer.removeAllListeners("data-update-percentage");
 });
 
 const router = useRouter();
@@ -93,41 +93,55 @@ let schemaPopoverData = reactive({
 });
 
 const openUserService = async () => {
-  let groupValue = '';
-  if(import.meta.env.VITE_APP_TYPE == 'global'){
-    groupValue = locale.value == 'en_US' ? 'simiworld_user_service_agreement_english' : 'simiworld_user_service_agreement'
-  }else{
-    groupValue = locale.value == 'en_US' ? 'simitalk_user_service_agreement_english' : 'simitalk_user_service_agreement'
+  let groupValue = "";
+  if (import.meta.env.VITE_APP_TYPE == "global") {
+    groupValue =
+      locale.value == "en_US"
+        ? "simiworld_user_service_agreement_english"
+        : "simiworld_user_service_agreement";
+  } else {
+    groupValue =
+      locale.value == "en_US"
+        ? "simitalk_user_service_agreement_english"
+        : "simitalk_user_service_agreement";
   }
-  const config = await useAsyncData("getConfig",{
-    group:groupValue
+  const config = await useAsyncData("getConfig", {
+    group: groupValue,
   });
   await window.api.openExternal(config.content.data);
 };
 
 const openPrivacyPolicy = async () => {
-  let groupValue = '';
-  if(import.meta.env.VITE_APP_TYPE == 'global'){
-    groupValue = locale.value == 'en_US' ? 'simiworld_user_privacy_policy_english' : 'simiworld_user_privacy_policy'
-  }else{
-    groupValue = locale.value == 'en_US' ? 'simitalk_user_privacy_policy_english' : 'simitalk_user_privacy_policy'
+  let groupValue = "";
+  if (import.meta.env.VITE_APP_TYPE == "global") {
+    groupValue =
+      locale.value == "en_US"
+        ? "simiworld_user_privacy_policy_english"
+        : "simiworld_user_privacy_policy";
+  } else {
+    groupValue =
+      locale.value == "en_US"
+        ? "simitalk_user_privacy_policy_english"
+        : "simitalk_user_privacy_policy";
   }
-  const config = await useAsyncData("getConfig",{
-    group:groupValue
+  const config = await useAsyncData("getConfig", {
+    group: groupValue,
   });
   await window.api.openExternal(config.content.data);
 };
 
 // 使用国家排序函数
 const sort = computed(() => {
-  return countryIntlConfig.getSortFunction(countryIntlConfig.getCurrentLanguage());
+  return countryIntlConfig.getSortFunction(
+    countryIntlConfig.getCurrentLanguage()
+  );
 });
 
 // 手机未注册弹窗展示内容
 const popupData = ref({
-  popupTitle: getI18nPath('noPhoneTips'),
-  popupMessage: getI18nPath('registPhoneTips'),
-  confirmText: getI18nPath('goRegister'),
+  popupTitle: getI18nPath("noPhoneTips"),
+  popupMessage: getI18nPath("registPhoneTips"),
+  confirmText: getI18nPath("goRegister"),
   callback: () => {
     dialogVisible.value = false;
     gotoSignup();
@@ -138,22 +152,22 @@ const popupData = ref({
 const onLogin = async () => {
   try {
     if (!online.value) {
-      $message.error(getI18nPath('checkNetwork'));
+      $message.error(getI18nPath("checkNetwork"));
       return;
     }
 
     if (!privacyCheck.value) {
-      $message.error(getI18nPath('checkAgreement'));
+      $message.error(getI18nPath("checkAgreement"));
       return;
     }
 
     if (!loginUsername.value) {
-      $message.error(getI18nPath('inputPhone'));
+      $message.error(getI18nPath("inputPhone"));
       return;
     }
 
     if (!loginPassword.value) {
-      $message.error(getI18nPath('inputPwd'));
+      $message.error(getI18nPath("inputPwd"));
       return;
     }
 
@@ -185,21 +199,21 @@ const onLogin = async () => {
       newGlobal.userInfo = loginObj.content.data;
       setState(newGlobal, "state");
       setState({}, "selectedfriend");
-      await init(loginObj.content.data.id,(visible)=>{
-        dataUpdataDialogVisible.value = visible
+      await init(loginObj.content.data.id, (visible) => {
+        dataUpdataDialogVisible.value = visible;
       });
       localStorage.setItem("phoneNumber", loginUsername.value);
       localStorage.setItem("countryCode", schemaPopoverData.default);
       loading.value = false;
     } else {
-      const { resultCode, resultDesc } = loginObj
-      $message.error(code2Translate(resultCode,resultDesc));
+      const { resultCode, resultDesc } = loginObj;
+      $message.error(code2Translate(resultCode, resultDesc));
       loading.value = false;
     }
   } catch (error) {
     loading.value = false;
     console.error("登录过程中发生错误:", error);
-    $message.error(getI18nPath('loginFail'));
+    $message.error(getI18nPath("loginFail"));
 
     ipcRenderer.invoke("check-network");
   }
@@ -213,32 +227,32 @@ const signupCode = ref("");
 const onSignup = async () => {
   try {
     if (!online.value) {
-      $message.error(getI18nPath('checkNetwork'));
+      $message.error(getI18nPath("checkNetwork"));
       return;
     }
 
     // 注册
     if (!privacyCheck.value) {
       // 是否勾选了隐私协议
-      $message.error(getI18nPath('checkAgreement'));
+      $message.error(getI18nPath("checkAgreement"));
       return;
     }
 
     if (!signupUsername.value) {
       // 判断手机号是否合法
-      $message.error(getI18nPath('inputPhone'));
+      $message.error(getI18nPath("inputPhone"));
       return;
     }
 
     if (signupCode.value.length !== 6) {
       // 判断验证码是否是6位
-      $message.error(getI18nPath('reInputCode'));
+      $message.error(getI18nPath("reInputCode"));
       return;
     }
 
     if (signupPassword.value.length < 6) {
       // 判断密码是否合法
-      $message.error(getI18nPath('pwdLong'));
+      $message.error(getI18nPath("pwdLong"));
       return;
     }
 
@@ -257,7 +271,7 @@ const onSignup = async () => {
     if (registerObj.resultCode === 200) {
       loading.value = false;
       $message({
-        message: code2Translate(registerObj.resultCode,registerObj.resultDesc),
+        message: code2Translate(registerObj.resultCode, registerObj.resultDesc),
         type: "success",
       });
 
@@ -269,28 +283,28 @@ const onSignup = async () => {
       newGlobal.refreshToken = registerObj.content.refreshToken;
       newGlobal.userInfo = registerObj.content.data;
       setState(newGlobal, "state");
-      await init(registerObj.content.data.id,(visible)=>{
-        dataUpdataDialogVisible.value = visible
+      await init(registerObj.content.data.id, (visible) => {
+        dataUpdataDialogVisible.value = visible;
       });
       router.push({ name: "home", replace: true });
     } else {
       loading.value = false;
-      const { resultCode, resultDesc } = registerObj
+      const { resultCode, resultDesc } = registerObj;
       $message({
-        message: code2Translate(resultCode,resultDesc),
+        message: code2Translate(resultCode, resultDesc),
         type: "warning",
       });
     }
   } catch (error) {
     loading.value = false; // 确保在发生错误时停止加载状态
     console.error("注册过程中发生错误:", error); // 打印错误信息
-    $message.error(getI18nPath('registFail')); // 提示用户
+    $message.error(getI18nPath("registFail")); // 提示用户
   }
 };
 // 去登录
 const gotoLogin = () => {
   showPassword.value = false;
-  goRotate();
+  // goRotate();
   setTimeout(() => {
     tabBar.value = 1;
   }, 200);
@@ -298,14 +312,14 @@ const gotoLogin = () => {
 // 注册新账号
 const gotoSignup = () => {
   showPassword.value = false;
-  goRotate();
+  // goRotate();
   setTimeout(() => {
     tabBar.value = 2;
   }, 200);
 };
 // 忘记密码
 const gotoForgot = () => {
-  goRotate();
+  // goRotate();
   setTimeout(() => {
     tabBar.value = 3;
   }, 200);
@@ -328,7 +342,8 @@ const checkUpdates = (callback) => {
   useAsyncData("upgradeVersion", {
     type: "pc",
     appVersion: version.value,
-    language:locale.value == 'en_US' ? 'en' : locale.value == 'zh_CN' ? 'zh' : 'tw'
+    language:
+      locale.value == "en_US" ? "en" : locale.value == "zh_CN" ? "zh" : "tw",
   })
     .then((res) => {
       if (res.resultCode == 200) {
@@ -354,7 +369,7 @@ const checkUpdates = (callback) => {
           if (callback) callback(true);
         }
       } else {
-        ElMessage.error(res.resultMsg || getI18nPath('checkUpdateFail'));
+        ElMessage.error(res.resultMsg || getI18nPath("checkUpdateFail"));
         // 检查失败，继续执行回调
         if (callback) callback(true);
       }
@@ -375,8 +390,8 @@ const handleUpdateLater = async () => {
   const global = await getState(); // 获取全局状态
   if (global && global.userInfo) {
     console.log("稍后更新，继续进入应用");
-    await init(global.userInfo.id,(visible)=>{
-      dataUpdataDialogVisible.value = visible
+    await init(global.userInfo.id, (visible) => {
+      dataUpdataDialogVisible.value = visible;
     });
   } else {
     console.log("未登录状态，显示登录界面");
@@ -416,8 +431,8 @@ const checkToken = async () => {
     // 处理token刷新结果
     if (refreshTokenObj.type === 1) {
       if (global?.userInfo?.id) {
-        await init(global.userInfo.id,(visible)=>{
-          dataUpdataDialogVisible.value = visible
+        await init(global.userInfo.id, (visible) => {
+          dataUpdataDialogVisible.value = visible;
         });
       }
     } else {
@@ -453,10 +468,10 @@ const viewClick = () => {
   ipcRenderer.send("open-log-folder");
 };
 const version = ref("1.0.0");
-const versionName = ref('')
+const versionName = ref("");
 const getVersion = async () => {
-   version.value = await getState("appVersion");
-   versionName.value = VERSION_BETA?VERSION_BETA:version.value
+  version.value = await getState("appVersion");
+  versionName.value = VERSION_BETA ? VERSION_BETA : version.value;
 };
 const showPassword = ref(false);
 
@@ -468,38 +483,125 @@ const togglePasswordVisibility = () => {
 getVersion();
 
 // 添加国际化logo
-import globalLogo from '@/assets/images/globalLogo.png'
-import defaultLogo from '@/assets/images/logo.png'
-const appType = import.meta.env.VITE_APP_TYPE
-const logo = appType === 'global' ? globalLogo : defaultLogo
+import globalLogo from "@/assets/images/globalLogo.png";
+import defaultLogo from "@/assets/images/logo.png";
+const appType = import.meta.env.VITE_APP_TYPE;
+const logo = appType === "global" ? globalLogo : defaultLogo;
 
-const dataUpdataDialogVisible = ref(false)
-const dateUpdatePercentage = ref(1)
-
-
+const dataUpdataDialogVisible = ref(false);
+const dateUpdatePercentage = ref(1);
 </script>
+
 <template>
-<div>
-  <div class="start" :class="{ 'show-login': showLogin }">
-    <div class="start-content">
-      <img :src="logo" alt="" class="logo" />
-      <p class="app-slogan">{{getI18nPath('slogan')}}</p>
-    </div>
-    <div class="login-area" :class="{ rotate: isRotate }">
-      <div class="box" v-if="tabBar === 1">
-        <vue3-country-intl
-          schema="popover"
-          popover-class="popover-class1111"
-          v-model="schemaPopoverData.default"
-          v-model:visible="schemaPopoverData.defaultVisible2"
-          :use-chinese="countryIntlConfigData.useChinese"
-          :sort="sort"
-          :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
-        >
-          <div>
+  <div>
+    <div class="start" :class="{ 'show-login': showLogin }">
+      <div class="start-content">
+        <img :src="logo" alt="" class="logo" />
+        <p class="app-slogan">{{ getI18nPath("slogan") }}</p>
+      </div>
+      <div class="login-area" :class="{ rotate: isRotate }">
+        <div class="box" v-if="tabBar === 1">
+          <vue3-country-intl
+            schema="popover"
+            popover-class="popover-class1111"
+            v-model="schemaPopoverData.default"
+            v-model:visible="schemaPopoverData.defaultVisible2"
+            :use-chinese="countryIntlConfigData.useChinese"
+            :sort="sort"
+            :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
+          >
+            <div>
+              <button
+                type="button"
+                @click="
+                  schemaPopoverData.defaultVisible2 =
+                    !schemaPopoverData.defaultVisible2
+                "
+                class="btn-popover"
+              >
+                +{{ schemaPopoverData.default }}
+                <el-icon v-if="schemaPopoverData.defaultVisible2"
+                  ><ArrowUp
+                /></el-icon>
+                <el-icon v-else><ArrowDown /></el-icon>
+              </button>
+            </div>
+          </vue3-country-intl>
+          <p class="box-title">{{ getI18nPath("loginNumber") }}</p>
+          <input
+            type="text"
+            :placeholder="getI18nPath('account')"
+            v-model="loginUsername"
+            class="accountNumber"
+            @input="validateInput"
+            @keyup.enter="onLogin"
+          />
+          <div class="password-container">
+            <input
+              :type="showPassword ? 'text' : 'password'"
+              :placeholder="getI18nPath('inputPwd')"
+              v-model="loginPassword"
+              @keyup.enter="onLogin"
+              style="padding-right: 35px"
+            />
+            <div class="password-toggle" @click="togglePasswordVisibility">
+              <el-icon v-if="showPassword"><View /></el-icon>
+              <el-icon v-else><Hide /></el-icon>
+            </div>
+          </div>
+          <el-button @click="onLogin" :loading="loading">{{
+            getI18nPath("login")
+          }}</el-button>
+          <div class="options">
+            <span @click="gotoForgot">
+              <!-- 忘记密码 -->
+            </span>
+            <!-- |  -->
+            <span @click="gotoSignup">{{
+              getI18nPath("registNewAccount")
+            }}</span>
+          </div>
+          <p class="privacy-check">
+            <!-- 选中 -->
+            <el-icon
+              color="#3D8AF5"
+              size="16px"
+              @click="privacyCheck = false"
+              v-if="privacyCheck"
+              ><CircleCheckFilled
+            /></el-icon>
+            <el-icon
+              color="#3D8AF5"
+              size="16px"
+              @click="privacyCheck = true"
+              v-else
+              ><CircleCheck
+            /></el-icon>
+            <span
+              >{{ getI18nPath("iRead")
+              }}<span class="user-service" @click="openUserService">{{
+                getI18nPath("userService")
+              }}</span>
+              <span class="privacy-policy" @click="openPrivacyPolicy">{{
+                getI18nPath("privacy")
+              }}</span
+              >{{ getI18nPath("iKnow") }}</span
+            >
+          </p>
+        </div>
+        <div class="box" v-else-if="tabBar === 2">
+          <vue3-country-intl
+            schema="popover"
+            popover-class="popover-class1111"
+            v-model="schemaPopoverData.default"
+            v-model:visible="schemaPopoverData.defaultVisible2"
+            :use-chinese="countryIntlConfigData.useChinese"
+            :sort="sort"
+            :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
+          >
             <button
               type="button"
-              @click="
+              @click.stop="
                 schemaPopoverData.defaultVisible2 =
                   !schemaPopoverData.defaultVisible2
               "
@@ -511,192 +613,114 @@ const dateUpdatePercentage = ref(1)
               /></el-icon>
               <el-icon v-else><ArrowDown /></el-icon>
             </button>
-          </div>
-        </vue3-country-intl>
-        <p class="box-title">{{getI18nPath('loginNumber')}}</p>
-        <input
-          type="text"
-          :placeholder="getI18nPath('account')"
-          v-model="loginUsername"
-          class="accountNumber"
-          @input="validateInput"
-          @keyup.enter="onLogin"
-        />
-        <div class="password-container">
-          <input
-            :type="showPassword ? 'text' : 'password'"
-            :placeholder="getI18nPath('inputPwd')"
-            v-model="loginPassword"
-            @keyup.enter="onLogin"
-            style="padding-right: 35px"
-          />
-          <div class="password-toggle" @click="togglePasswordVisibility">
-            <el-icon v-if="showPassword"><View /></el-icon>
-            <el-icon v-else><Hide /></el-icon>
-          </div>
-        </div>
-        <el-button @click="onLogin" :loading="loading">{{getI18nPath('login')}}</el-button>
-        <div class="options">
-          <span @click="gotoForgot">
-            <!-- 忘记密码 -->
-          </span>
-          <!-- |  -->
-          <span @click="gotoSignup">{{getI18nPath('registNewAccount')}}</span>
-        </div>
-        <p class="privacy-check">
-          <!-- 选中 -->
-          <el-icon
-            color="#3D8AF5"
-            size="16px"
-            @click="privacyCheck = false"
-            v-if="privacyCheck"
-            ><CircleCheckFilled
-          /></el-icon>
-          <el-icon
-            color="#3D8AF5"
-            size="16px"
-            @click="privacyCheck = true"
-            v-else
-            ><CircleCheck
-          /></el-icon>
-          <span
-            >{{getI18nPath('iRead')}}<span
-              class="user-service"
-              @click="openUserService"
-              >{{getI18nPath('userService')}}</span
-            >
-            <span class="privacy-policy" @click="openPrivacyPolicy"
-              >{{getI18nPath('privacy')}}</span
-            >{{getI18nPath('iKnow')}}</span
-          >
-        </p>
-      </div>
-      <div class="box" v-else-if="tabBar === 2">
-        <vue3-country-intl
-          schema="popover"
-          popover-class="popover-class1111"
-          v-model="schemaPopoverData.default"
-          v-model:visible="schemaPopoverData.defaultVisible2"
-          :use-chinese="countryIntlConfigData.useChinese"
-          :sort="sort"
-          :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
-        >
-          <button
-            type="button"
-            @click.stop="
-              schemaPopoverData.defaultVisible2 =
-                !schemaPopoverData.defaultVisible2
-            "
-            class="btn-popover"
-          >
-            +{{ schemaPopoverData.default }}
-            <el-icon v-if="schemaPopoverData.defaultVisible2"
-              ><ArrowUp
-            /></el-icon>
-            <el-icon v-else><ArrowDown /></el-icon>
-          </button>
-        </vue3-country-intl>
-        <p class="box-title">{{ getI18nPath('registAccount') }}</p>
-        <input
-          type="text"
-          @input="resgisInput"
-          :placeholder="getI18nPath('inputPhone')"
-          v-model="signupUsername"
-          class="accountNumber"
-        />
-        <div class="input-box">
+          </vue3-country-intl>
+          <p class="box-title">{{ getI18nPath("registAccount") }}</p>
           <input
             type="text"
-            max="6"
-            :placeholder="getI18nPath('inputCode')"
-            v-model="signupCode"
+            @input="resgisInput"
+            :placeholder="getI18nPath('inputPhone')"
+            v-model="signupUsername"
+            class="accountNumber"
           />
-          <send-code
-            class="sendCode"
-            :phone="signupUsername"
-            :type="1"
-            :countryCode="'86'"
-          ></send-code>
-        </div>
-        <div class="password-container">
-          <input
-            :type="showPassword ? 'text' : 'password'"
-            :placeholder="getI18nPath('inputPwd')"
-            v-model="signupPassword"
-            style="padding-right: 35px"
-          />
-          <div class="password-toggle" @click="togglePasswordVisibility">
-            <el-icon v-if="showPassword"><View /></el-icon>
-            <el-icon v-else><Hide /></el-icon>
+          <div class="input-box">
+            <input
+              type="text"
+              max="6"
+              :placeholder="getI18nPath('inputCode')"
+              v-model="signupCode"
+            />
+            <send-code
+              class="sendCode"
+              :phone="signupUsername"
+              :type="1"
+              :countryCode="'86'"
+            ></send-code>
           </div>
-        </div>
-        <!-- <input
+          <div class="password-container">
+            <input
+              :type="showPassword ? 'text' : 'password'"
+              :placeholder="getI18nPath('inputPwd')"
+              v-model="signupPassword"
+              style="padding-right: 35px"
+            />
+            <div class="password-toggle" @click="togglePasswordVisibility">
+              <el-icon v-if="showPassword"><View /></el-icon>
+              <el-icon v-else><Hide /></el-icon>
+            </div>
+          </div>
+          <!-- <input
           type="password"
           placeholder="请输入密码"
          
         /> -->
-        <el-button @click="onSignup" :loading="loading">{{getI18nPath('regist')}}</el-button>
-        <p class="tologin" @click="gotoLogin">{{getI18nPath('registed')}}</p>
-        <p class="privacy-check">
-          <el-icon
-            color="#3D8AF5"
-            size="16px"
-            v-if="!privacyCheck"
-            @click="privacyCheck = true"
-            ><CircleCheck
-          /></el-icon>
-          <el-icon
-            color="#3D8AF5"
-            size="16px"
-            v-else
-            @click="privacyCheck = false"
-            ><CircleCheckFilled
-          /></el-icon>
-          <span
-            >{{getI18nPath('iRead')}}<span
-              class="user-service"
-              @click="openUserService"
-              >{{getI18nPath('userService')}}</span
+          <el-button @click="onSignup" :loading="loading">{{
+            getI18nPath("regist")
+          }}</el-button>
+          <p class="tologin" @click="gotoLogin">
+            {{ getI18nPath("registed") }}
+          </p>
+          <p class="privacy-check">
+            <el-icon
+              color="#3D8AF5"
+              size="16px"
+              v-if="!privacyCheck"
+              @click="privacyCheck = true"
+              ><CircleCheck
+            /></el-icon>
+            <el-icon
+              color="#3D8AF5"
+              size="16px"
+              v-else
+              @click="privacyCheck = false"
+              ><CircleCheckFilled
+            /></el-icon>
+            <span
+              >{{ getI18nPath("iRead")
+              }}<span class="user-service" @click="openUserService">{{
+                getI18nPath("userService")
+              }}</span>
+              <span class="privacy-policy" @click="openPrivacyPolicy">{{
+                getI18nPath("privacy")
+              }}</span
+              >{{ getI18nPath("iKnow") }}</span
             >
-            <span class="privacy-policy" @click="openPrivacyPolicy"
-              >{{getI18nPath('privacy')}}</span
-            >{{getI18nPath('iKnow')}}</span
-          >
-        </p>
-      </div>
-      <div class="box" v-else-if="tabBar === 3">
-        <p class="box-title">{{getI18nPath('forgetPwd')}}</p>
-      </div>
-    </div>
-    <el-dialog
-      v-model="dialogVisible"
-      :title="popupData.popupTitle"
-      style="width: 30%"
-      center
-    >
-      <span>{{ popupData.popupMessage }}</span>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">{{getI18nPath('cancel')}}</el-button>
-          <el-button type="primary" @click="popupData.callback">
-            {{ popupData.confirmText }}
-          </el-button>
+          </p>
         </div>
-      </template>
-    </el-dialog>
-
-    <div class="footer">
-      <div class="dataLoading" v-if="!showLogin">
-        {{getI18nPath('loading')}}<span class="loading-dots"
-          ><span>·</span><span>·</span><span>·</span></span
-        >
+        <div class="box" v-else-if="tabBar === 3">
+          <p class="box-title">{{ getI18nPath("forgetPwd") }}</p>
+        </div>
       </div>
-      <p class="version">{{getI18nPath('simi')}} {{ versionName }}</p>
-      <p class="viewLog" @click="viewClick()">{{getI18nPath('seeLog')}}</p>
+      <el-dialog
+        v-model="dialogVisible"
+        :title="popupData.popupTitle"
+        style="width: 30%"
+        center
+      >
+        <span>{{ popupData.popupMessage }}</span>
+        <template #footer>
+          <div class="dialog-footer">
+            <el-button @click="dialogVisible = false">{{
+              getI18nPath("cancel")
+            }}</el-button>
+            <el-button type="primary" @click="popupData.callback">
+              {{ popupData.confirmText }}
+            </el-button>
+          </div>
+        </template>
+      </el-dialog>
+
+      <div class="footer">
+        <div class="dataLoading" v-if="!showLogin">
+          {{ getI18nPath("loading")
+          }}<span class="loading-dots"
+            ><span>·</span><span>·</span><span>·</span></span
+          >
+        </div>
+        <p class="version">{{ getI18nPath("simi") }} {{ versionName }}</p>
+        <p class="viewLog" @click="viewClick()">{{ getI18nPath("seeLog") }}</p>
+      </div>
     </div>
-    
-  </div>
-  <UpdateNotification
+    <UpdateNotification
       ref="updateNotificationRef"
       @update-later="handleUpdateLater"
     />
@@ -709,14 +733,26 @@ const dateUpdatePercentage = ref(1)
       :show-close="false"
       :close-on-click-modal="false"
       :close-on-press-escape="false"
+      class="data-update-dialog"
     >
-     <div class="data-updating">
-        <p>{{getI18nPath('dataUpdating')}}</p>
-        <el-progress  :stroke-width="16" :percentage="dateUpdatePercentage" />
-     </div>
-  </el-dialog>
-    
-</div>
+      <div class="data-updating">
+        <div class="update-icon">
+          <img src="@/assets/images/qgicon.png" alt="">
+        </div>
+        <div class="progress-container">
+          <el-progress
+            :stroke-width="8"
+            :percentage="dateUpdatePercentage"
+            :show-text="false"
+            class="update-progress"
+          />
+          <div class="progress-text">{{ dateUpdatePercentage }}%</div>
+        </div>
+        <p class="update-title">{{ getI18nPath("dataUpdating") }}</p>
+        <p class="update-subtitle">{{ getI18nPath("doNotClose") }}</p>
+      </div>
+    </el-dialog>
+  </div>
 </template>
 <style lang="less">
 .iti-flag {
@@ -1031,9 +1067,74 @@ input[type="number"] {
   }
 }
 
-.data-updating{
-  p{
+.data-update-dialog {
+  border-radius: 12px;
+  .el-dialog__body {
+    padding: 30px;
+  }
+}
+
+.data-updating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20px 0;
+
+  .update-icon {
+    display: flex;
+    justify-content: center;
     margin-bottom: 20px;
+
+    .data-animation {
+      width: 150px;
+      height: 150px;
+      border: none;
+    }
+  }
+
+  .update-title {
+    font-size: 18px;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 10px;
+    margin-top: 20px;
+  }
+
+  .update-subtitle {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 30px;
+  }
+
+  .progress-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    .update-progress {
+      width: 100%;
+
+      :deep(.el-progress-bar__outer) {
+        background-color: #e9e9e9;
+        border-radius: 8px;
+      }
+
+      :deep(.el-progress-bar__inner) {
+        background-color: #3d8af5;
+        border-radius: 8px;
+      }
+    }
+
+    .progress-text {
+      margin-top: 20px;
+      font-size: 14px;
+      color: #657787;
+      font-weight: 500;
+      text-align: center;
+      font-weight: 500;
+    }
   }
 }
 </style>

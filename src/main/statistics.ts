@@ -141,7 +141,7 @@ export default {
         const hk0 = this.genKeyHash(JSON.stringify(data));
         const encryptKey = hk0.substring(0, 48);
         const sg = this.genSg(JSON.stringify(data), encryptKey);
-
+        // console.log('stat', JSON.stringify(data));
         axios.post(
             `${import.meta.env.VITE_URL_Statistics}/api/v1/pcEvent`,
             {

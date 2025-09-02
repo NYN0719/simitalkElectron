@@ -5,7 +5,7 @@
       act1: item.isTop === 1,
     }"
     v-show="item.sessionPic"
-    @click="selectSession(item,type)"
+    @click="handleClick"
     @contextmenu="showSessionMenu($event, item)"
     :data-session-id="item.thirdID"
   >
@@ -28,7 +28,8 @@
       </p>
       <div class="sessionMsg">
         <p class="session-list-msg">
-          <span style="color: red" v-if="sessionCallIds.has(item.thirdID) && item.sessionContent">[{{ getI18nPath('atMe') }}]</span>
+          <span v-if="showInviteFlag" style="color: red; margin-right: 6px;">[{{getI18nPath('inviteGroup')}}]</span>
+          <span style="color: red" v-if="!showInviteFlag && sessionCallIds.has(item.thirdID) && item.sessionContent">[{{ getI18nPath('atMe') }}]</span>
           <span v-if="nowSession.thirdID !== item.thirdID && item.draft && !sessionCallIds.has(item.thirdID)" style="color: red">[{{ getI18nPath('draft') }}]</span>
           <span v-if="item.disturbSetting && item.unreadNum>0">[{{item.unreadNum}}{{ getI18nPath('unreadNum') }}]</span> 
           
@@ -49,12 +50,13 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import SessionAvatar from '@/components/SessionAvatar.vue';
 import { formatTimestamp } from '@/common/utils';
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { translateSessionContent } from '@/common/utils/translate';
+import { useChatStore } from '@/store/pinia';
 const props = defineProps({
   item: Object,
   nowSession: Object,
@@ -64,7 +66,50 @@ const props = defineProps({
   type:String,
   allUtilsTransData:Object
 });
+const chatStore = useChatStore();
+const { ipcRenderer } = window.electron;
 
+const seenKey = computed(() => `invite_seen_${props.item?.thirdID}`);
+
+const showInviteFlag = computed(()=>{
+  // 当前/非当前都显示：有横幅 + 未被本地标记“已查看” 才显示标签
+  return (
+    props.item?.thirdType === 1 &&
+    chatStore.isGroupInviteBannerVisible(props.item.thirdID) &&
+    !localStorage.getItem(seenKey.value)
+  );
+});
+
+const handleClick = (e) => {
+  try { localStorage.setItem(seenKey.value, '1'); } catch(_) {}
+  props.selectSession(props.item, props.type);
+};
+
+onMounted(() => {
+  // 收到新的待确认邀请时，清除该群的“已查看”标记，使列表标签重新出现
+  const onBanner = (_event, data) => {
+    try {
+      if (String(data?.groupId) === String(props.item?.thirdID)) {
+        localStorage.removeItem(seenKey.value);
+      }
+    } catch(_) {}
+  };
+  ipcRenderer.on('group-invite-banner', onBanner);
+  // 存在测试事件也一并处理
+  const onSpecial = (_event, data) => {
+    try {
+      if (data?.objectType === 10 && String(data?.groupId) === String(props.item?.thirdID)) {
+        localStorage.removeItem(seenKey.value);
+      }
+    } catch(_) {}
+  };
+  ipcRenderer.on('execute-special-event', onSpecial);
+  // 解绑
+  onBeforeUnmount(() => {
+    ipcRenderer.removeListener('group-invite-banner', onBanner);
+    ipcRenderer.removeListener('execute-special-event', onSpecial);
+  });
+});
 
 </script>
 

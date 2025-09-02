@@ -33,7 +33,18 @@ async function sendImageMsg(data) {
         ...data.messageBody
       },
     };
-    sendMsg(socketMsg)
+    
+      // 发送消息
+      await sendMsg(socketMsg)
+      // 私聊消息发送后更新状态
+      await updateDataChat({
+        thirdID: data.targetID,
+        clientMsgID: data.messageBody.clientMessageId,
+        msgContent: msgContentString, 
+        msgState: 2, // 更新消息状态为发送成功
+        ...msgContent
+      })
+    
   } else if (data.chartType === 1) {
     //修改图片消息数据
     await ChatManager.updateChatData(data.messageBody.clientMessageId,data.targetID, { msgContent: msgContentString })
@@ -56,14 +67,18 @@ async function sendImageMsg(data) {
         ...data.messageBody
       },
     }
-
-    sendMsg(socketMsg)
+      // 发送消息
+      await sendMsg(socketMsg)
+      // 群聊消息发送后更新状态
+      await updateDataChat({
+        thirdID: data.targetID,
+        clientMsgID: data.messageBody.clientMessageId,
+        msgContent: msgContentString, 
+        msgState: 2, // 更新消息状态为发送成功
+        ...msgContent
+      })
+    
   }
-  updateDataChat({
-    thirdID: data.targetID,
-    clientMsgID: data.messageBody.clientMessageId,
-    msgContent: msgContentString, ...msgContent
-  })
 }
 
 async function insertImageChat(data) {
@@ -127,8 +142,8 @@ async function insertImageChat(data) {
       ...localSession[0],
       thirdID: data.targetID,
       thirdType: data.chartType,
-      sessionPic: group.groupHeadUrl,
-      sessionName: group.groupName,
+      sessionPic: group?.groupHeadUrl || '',
+      sessionName: group?.groupName || '',
       sessionContent: getI18nMainPath('sendMessage.sendImageMsg.image'),
       sessionTime: timestamp,
       show: 0
@@ -192,8 +207,8 @@ async function updateImageChat(data) {
       ...localSession[0],
       thirdID: data.thirdID,
       thirdType: data.thirdType,
-      sessionPic: group.groupHeadUrl,
-      sessionName: group.groupName,
+      sessionPic: group?.groupHeadUrl || '',
+      sessionName: group?.groupName || '',
       sessionContent: getI18nMainPath('sendMessage.sendImageMsg.image'),
       sessionTime: timestamp,
       show: 0

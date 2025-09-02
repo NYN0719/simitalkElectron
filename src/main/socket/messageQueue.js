@@ -87,10 +87,27 @@ export default class MessageQueue {
                 //可以在这里运行初始化代码
                 break
             case OBJECTTYPE.OFFLINE:
-                // console.log(`get messageString (time: ${new Date().toLocaleString()}) :xia xian le`)
                 break
             case OBJECTTYPE.CHAT:
-                console.log("ws message.chat:", `messageType:${message.messageType}, sendUserId:${message.sendUserId},groupId:${message.groupId},time:${message.msgTime},clientMessageId:${message.messageBody.clientMessageId}`)
+                console.log("ws message.chat:", `sendUserId:${message.sendUserId},
+                    groupId:${message.groupId},
+                    time:${message.msgTime},
+                    clientMessageId:${message.messageBody.clientMessageId},
+                    messageType:${message.messageType},
+                    `)
+                // 检测邀请横幅提示消息
+                if (Number(message.chartType) === 1 && Number(message.messageType) === 28) {
+                    
+                    // 通知渲染进程显示邀请横幅（权限检查在渲染进程中进行）
+                    await notifyRenderer('group-invite-banner', {
+                        groupId: message.groupId,
+                        sendUserId: message.sendUserId,
+                        userIdList: message.messageBody?.userIdList || [],
+                        messageId: message.messageBody?.messageId,
+                        messageBody: message.messageBody,
+                        ...message
+                    });
+                }
                 // 1代表聊天
                 await handleChatMessage(message)
                 // 消息比撤回慢，需要处理撤回消息
@@ -100,7 +117,6 @@ export default class MessageQueue {
                  }
                 break
             case OBJECTTYPE.REVOKE:
-                console.log("ws message.revoke", `sendUserId:${message.sendUserId},groupId:${message.groupId}`)
                 // 2代表撤回
                 if(message.messageBody.withdrawMessageId){
                   revokeMap.set(message.messageBody.withdrawMessageId,message)
@@ -113,11 +129,22 @@ export default class MessageQueue {
                     return;
                 }
                 if (messageStatusManager.hasMessage(message.clientMessageId)) {
+                    // 取出登记时的原始发送数据，补全上下文（chartType、friendUserId/groupId等）
+                    const original = messageStatusManager.messages.get(message.clientMessageId);
                     messageStatusManager.deleteMessage(message.clientMessageId);
+                    const merged = {
+                        ...message,
+                        chartType: message.chartType ?? original?.chartType,
+                        friendUserId: message.friendUserId ?? original?.friendUserId,
+                        groupId: message.groupId ?? original?.groupId,
+                        clientTableId: message.clientTableId ?? original?.clientTableId,
+                    };
                     //根据好友ID确认修改的表名，消息Id修改消息发送状态 msgState  //消息状态  0原生  1  发送中  2 成功  3 失败
-                    await changeMsgState(message)
+                    await changeMsgState(merged)
                 } else {
-                    console.log("消息回执错误:", message);
+                    console.log("消息回执未登记，直接应用成功状态:", message);
+                    // 防御性处理：即使未登记，也根据回执直接更新为成功
+                    await changeMsgState(message)
                 }
                 break
             case OBJECTTYPE.UNREADMSG:
@@ -174,7 +201,8 @@ export default class MessageQueue {
             case OBJECTTYPE.STATUS_READ:
                 break;
             default:
-                console.log('unHandle message', message.objectType)
+                // console.log('❌ 未处理的消息类型:', message.objectType);
+                // console.log('❌ 消息内容:', JSON.stringify(message, null, 2));
                 break
         }
     }

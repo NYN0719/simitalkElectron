@@ -23,7 +23,8 @@ const props = defineProps({
   },
   // 是否群主
   isGroupMaster: {
-    type: String,
+    type: Boolean,
+    default: false,
   },
   // 是从群详情进来还是查看
   noticeMsg: {

@@ -67,6 +67,7 @@ export default {
         startDown: "Start downloading file:",
         downFailed: "Download failed, status code",
         downDone: "Download completed",
+        openFileFailed:'fail to open file'
       },
       utils: {
         removeChat:'Withdrew a message',
@@ -92,6 +93,12 @@ export default {
         newMsg: "[New message]",
         kickout: "[Kickout member]",
         outLink: "[Out forward]",
+        addDupty: "[Add administrator]",
+        removeDupty: "[Remove administrator]",
+        muteMyself: "[You have been muted]",
+        unmuteMyself: "[You have unmuted]",
+        muteOther:"[You muted members]",
+        unmuteOther:"[You unmuted members]",
       },
     },
     renderer: {
@@ -166,6 +173,7 @@ export default {
             noNetworkTips: "Please connect to network and try again",
             downFailed: "Download failed",
             noFileTips: "File does not exist, please re-download",
+            openFileFailed:'fail to open file'
           },
           chatItemForward: {
             //Forward message
@@ -356,6 +364,14 @@ export default {
           joinGroup: "joined the group chat",
           youOut: "was kicked out of the group chat",
           userRevoke: 'message revoked by {user}',
+          muteUser: 'You muted',
+          cancelMute: 'You unmuted',
+          becomeAdmin: '{user} became an admin',
+          cancelAdmin: '{user} was removed from admin',
+          muteMyself: 'You were muted',
+          cancelMuteMyself: 'You were unmuted',
+          inviteTips:'The group invite has been sent to the group owner and admins. Please wait for their confirmation.',
+
         },
         contextMenu: {
           //Message interaction & add group friends
@@ -416,7 +432,8 @@ export default {
           choseFriend: "Selected contacts",
           cancel: "Cancel",
           confirm: "Confirm",
-          search: "Search contacts",
+          search: "Support search by remark、nickname、CID",
+          inputMessage: "Please enter your message",
         },
         draggableRegion: {
           //Sidebar
@@ -426,7 +443,7 @@ export default {
           canel: "Cancel",
           confirm: "Confirm",
           editProfile: "Edit profile",
-          newFriend: "New friends",
+          newFriend: "New message",
           aboutSimi: "About SimiTalk",
           set: "Settings",
         },
@@ -468,6 +485,7 @@ export default {
           ctrlEnterSend: 'Press Ctrl + Enter to send',
           commandEnterSend: 'Press Command + Enter to send',
           buttonSend: 'Only use the send button to send',
+          isMute: 'You are muted, you cannot send messages',
         },
         editProfile: {
           //  Personal profile
@@ -503,7 +521,7 @@ export default {
         },
         forwardSession: {
           //Forward
-          search: "Search",
+          search: "Support search by remark、nickname、group name",
           sendUser: "Send to",
           voiceMsg: "Voice message",
           audioMsg: "Video message",
@@ -516,7 +534,8 @@ export default {
           forwardSuccess: "Forward successful",
           file: "File",
           outLink: "Out forward message",
-          recentlyChat:"Recently chatting"
+          recentlyChat:"Recently chatting",
+          preview:'Click image/video to preview',
         },
         friendList: {
           //Friend list
@@ -577,7 +596,7 @@ export default {
           number: "items",
           networkTips:
             "Current network is unavailable, please check your network settings.",
-          searchGroupUser: "Search group members",
+          searchGroupUser: "Support search by remark、nickname、CID",
           add: "Add",
           delete: "Delete",
           seeMore: "See more",
@@ -598,6 +617,12 @@ export default {
           notReg:'NotReg',
           deleteGroup:'Delete group chat',
           deletePeople:'Delete',
+          groupManagement: 'Group Management',
+          inviteConfirmation: 'Invite Confirmation',
+          groupSettings: 'Group Management Settings',
+          muteManagement: 'Mute Management',
+          disbandGroup: 'Disband Group',
+          newInviteGroup:'New Request to Join Group',
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",
@@ -676,7 +701,8 @@ export default {
           unreadNum: "Strip",
           atMe: "Someone{'@'}me",
           draft:"draft",
-          image: "Image"
+          image: "Image",
+          inviteGroup:"Group Application Info",
         },
         sessionMenu: {
           cancelPinChat: "Cancel pin",
@@ -775,6 +801,57 @@ export default {
         },
         chatTranslateBtn: {
           translate: "Translate",
+        },
+         groupManagement: {
+          components:{
+            GroupUserManageDialog:{
+                choseFriend: "Selected group members",
+                cancel: "Cancel",
+                confirm: "Confirm",
+                search: "Support remark, nickname,CID search",
+                maxNum:'You can select up to {limit} group members',
+            }
+          },
+          InviteConfirmation: {
+            inviteConfirm:'Group chat invitation confirmation',
+            inviteConfirmDesc:'After activation, group members need confirmation from the group owner or administrator before inviting friends to join the group. Scanning the QR code to join the group will be disabled at the same time.',
+            toBeConfirmed:'To be confirmed',
+            Invited:'invited',
+            accept:'Accept',
+            confirmed:'Confirmed',
+            invalid:'Invalid',
+            removeGroup:'Previously removed from the group',
+          },
+          GroupSettings: {
+            introduction:'Administrators can help the group owner manage the group chat, including publishing announcements, deleting group members, etc.',
+            tips:'Only the group owner has the right to assign administrators and disband the group chat',
+            addUser:'Add group dupty manager',
+            remove:'Remove',
+            removeUserMsg:'Revoke group member messages',
+            confirmRemove:'Are you sure you want to remove the administrator?',
+            confirm:'Confirm',
+            cancel:'Cancel',
+          },
+            MuteManagement: {
+            search:'Support search by remark, nickname,CID',
+            master:'Group owner',
+            deputyMaster:'Administrators',
+            member:'Group members',
+            muteAll:'Mute all',
+            cancelMuteAll:'Cancel mute all',
+            noData:'No data',
+            isConfirmMute:'Confirm mute?',
+            isConfirmCancelMute:'Confirm cancel mute?',
+            confirm:'Confirm',
+            cancel:'Cancel',
+          },
+          DisbandGroup: {
+            disbandGroup:'Disband group',
+            disbandGroupTips:'Are you sure you want to disband the group chat?',
+            disbandGroupSuccess:'Disband group chat successfully',
+            confirm:'Confirm',
+            cancel:'Cancel',
+          },
         }
       },
       hook: {
@@ -849,7 +926,8 @@ export default {
             loading: "Loading",
             simi: "SimiTalk",
             seeLog: "View log",
-            dataUpdating:"Data module upgrade, please wait"
+            dataUpdating:"Data module upgrade, please wait",
+            doNotClose:"Do not close"
           },
         },
         
@@ -1021,6 +1099,7 @@ export default {
         },
         QrCodePreview:{
           title:"Group QR Code",
+          tips:"Search SimiTalk.top to download SimiTalk to scan",
           qrCodeLoadError:"QR code failed to load",
           qrCodeNotLoad:"QR code not loaded yet",
           saveSuccess:"Save successful",
@@ -1028,8 +1107,19 @@ export default {
           joinGroup:"Scan to join group chat",
           saveImage:"Save image",
           group:"Group chat",
-          qrCode:"QR code"
-        }
+          qrCode:"QR code",
+          checkTips:'This group has enabled join group verification',
+        },
+        GroupManagement: {
+          inviteConfirmation: 'Invite Confirmation',
+          inviteConfirmationDesc: 'After enabling, group members need group owner or administrator confirmation to invite friends to the group. Scanning QR code to join group will also be disabled.',
+          pendingConfirmation: 'Pending Confirmation',
+          accept: 'Accept',
+          groupSettings: 'Management Settings',
+          muteManagement: 'Mute Management',
+          disbandGroup: 'Disband Group',
+          title:'Group Management',
+        },
       },
     },
     index: {

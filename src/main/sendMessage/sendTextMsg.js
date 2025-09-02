@@ -73,6 +73,7 @@ async function sendTextMsg(data) {
       sessionTime: timestamp,
       show: 0,
       disturbSetting: localSession[0].disturbSetting,
+      unreadNum: 0
     };
     // 更新会话列表
    await updateSessionToTableAndNotifyRenderer(sessionItem);

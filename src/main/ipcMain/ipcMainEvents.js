@@ -116,7 +116,6 @@ ipcMain.on('changeSessionTable', async (event, args) => {
 })
 ipcMain.on('changeSessionTable2', async (event, args) => {
   try {
-    await SessionManager.addSessionColumn({name: "disturbSetting", type: "VARCHAR"})
     await SessionManager.updateSessionByThirdID(args.thirdID,args)
     notifyRendererSession()
   } catch (error) {
@@ -257,7 +256,15 @@ ipcMain.handle('download-chat-file', async (event, item) => {
     });
   });
 });
-ipcMain.on('open-file', openFile)
+ipcMain.handle('open-file', async (event, filePath) => {
+  try {
+    await openFile(event, filePath);
+    return { success: true };
+  } catch (error) {
+    console.error('打开文件失败:', error);
+    return { success: false, error: error.message };
+  }
+});
 
 
 // 更新群名称
@@ -361,10 +368,33 @@ ipcMain.on("_stat",(e,data)=>{
   }
   statistics[data.method](data.data)
 })
-
-
-
-
+// 接收渲染进程发送的消息,通知渲染进程 
+ipcMain.on("messageToMain", (e, data) => {
+  if (data.type) {
+    notifyRenderer(data.type,data?.data);
+  }
+});
+// 关闭其他窗口
+ipcMain.on('closeOtherWindow', () => {
+  const { BrowserWindow } = require("electron");
+  // 获取所有窗口，找到主窗口（通常是第一个创建的窗口，或者URL包含home的窗口）
+  const allWindows = BrowserWindow.getAllWindows();
+   // 关闭所有其他窗口
+  allWindows.forEach((win) => {
+    const url = win.webContents.getURL();
+    if (!url.includes("login") ) {
+      win.close();
+    }
+  });
+})
+// 更新群信息
+ipcMain.on('update-group-info', async (event, data) => {
+  try {
+    await GroupManager.updateGroupById(data.id, data.groupData);
+  } catch (error) {
+    console.error('更新群信息失败:', error);
+  }
+});
 export {
   notifyRenderer,
   createFriendTables,

@@ -10,6 +10,7 @@ const WebSocket = require('ws')
 const { powerMonitor } = require('electron');
 import { fileSliceUploaderMap, fileSliceDownloaderMap } from '../ipcMain/ipcMainFile'
 import { messageStatusManager } from "../index";
+import statistics from '../statistics'
 const url = import.meta.env.VITE_SOCKET_URL
 const wsUrl = url;
 let ws = null
@@ -36,7 +37,10 @@ async function refreshToken(time) {
 				console.log('No valid user state found, skipping token refresh');
 				return;
 			}
+			let startTime = Date.now();
 			const res = await sendRefreshToken({});
+			const endTime = Date.now();
+			statistics.push({eventName:"refresh_token",value:{start:startTime,end:endTime,time:endTime-startTime}})
 			if (res.type === 2) {
 				console.log('Token refresh returned type 2, retrying...');
 				await refreshToken(Math.min(time + 1000, 5000));
@@ -93,6 +97,7 @@ powerMonitor.on('suspend', () => {
 
 let connectionTimeout = null;
 async function createWebSocket(event, config) {
+	let startTime = Date.now();
 	accident = true;
 	// 创建一个WebSocket实例
 	let socketIp = getState('','socketIp');
@@ -159,6 +164,9 @@ async function createWebSocket(event, config) {
 		console.log(`WebSocket连接成功! 连接时间: ${new Date().toLocaleString()}`);
 		console.log(`WebSocket URL: ${url}`);
 		console.log('WebSocket状态: ' + ws.readyState);
+		let endTime = Date.now();
+		statistics.push({eventName:"socket_connect",value:{start:startTime,end:endTime,time:endTime-startTime}})
+
 		reconnectAttempts = 0;
 		messageQueue.reset(); // 重置消息队列
 		getOnlineHistroyMessageList({ sortType: 'all', listCount: histroyListCount });

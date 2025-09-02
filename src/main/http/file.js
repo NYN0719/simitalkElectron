@@ -8,7 +8,7 @@
  */
 import { useAsyncData } from "./index.js"
 import axios from 'axios'
-import { OSS_WEB_URL } from '../constant.js'
+import { getOssBaseUrl, initOssBaseUrl, forceRecheckOssBaseUrl } from '../constant.js'
 //创建上传文件认证信息
 export function createUploadChatFileAuthenticationInfo(data) {
     return useAsyncData('createUploadChatFileAuthenticationInfo', data)
@@ -50,11 +50,12 @@ export async function getPrivateFileSignature(data) {
     return useAsyncData('getPrivateFileSignature', data)
 }
 
-// 上传文件 oracle (带进度)
+// 上传文件 oracle (带进度和智能IP检测)
 export async function uploadOracleAddProgress(data, retries = 3) {
     let { arrayBuffer, url, headers, signal } = data
-    const originalWebSite = url.split('/n')[0]
-    const newUrl = url.replace(originalWebSite,OSS_WEB_URL)
+    let ossBaseUrl = await initOssBaseUrl() // 首次使用缓存的IP
+    let originalWebSite = url.split('/n')[0]
+    let newUrl = url.replace(originalWebSite, ossBaseUrl)
     
     for (let i = 0; i < retries; i++) {
         try {
@@ -78,9 +79,22 @@ export async function uploadOracleAddProgress(data, retries = 3) {
                 console.log(`请求被取消: ${newUrl}`);
                 return; // 如果请求被取消，直接返回
             } else if (i < retries - 1) {
-                console.log(`请求失败，正在重试... (${i + 1}/${retries})`,error.message);
+                console.log(`上传失败，正在重试... (${i + 1}/${retries})`, error.message);
+                
+                // 如果是网络错误且还有重试机会，尝试重新检测IP
+                if (i === 0 && (error.code === 'ECONNREFUSED' || error.code === 'ENOTFOUND' || error.code === 'ETIMEDOUT')) {
+                    console.log('检测到网络错误，尝试重新检测IP地址...');
+                    try {
+                        ossBaseUrl = await forceRecheckOssBaseUrl(); // 强制重新检测IP
+                        originalWebSite = url.split('/n')[0];
+                        newUrl = url.replace(originalWebSite, ossBaseUrl);
+                        console.log(`切换到新的OSS地址: ${ossBaseUrl}`);
+                    } catch (ipCheckError) {
+                        console.warn('重新检测IP失败，继续使用当前地址:', ipCheckError.message);
+                    }
+                }
             } else {
-                console.error(`请求失败: ${newUrl}`, error.name);
+                console.error(`上传失败: ${newUrl}`, error.name);
             }
         }
     }
@@ -108,12 +122,15 @@ export async function getFileDownHeaders(headers, url) {
 
 
 
-//下载loadChunk
+//下载loadChunk (带智能IP检测)
 export async function downLoadChunkOracle(data) {
-    const { url, headers, signal, responseType } = data
-    const originalWebSite = url.split('/n')[0]
-    const newUrl = url.replace(originalWebSite,OSS_WEB_URL)
+    let { url, headers, signal, responseType } = data
+    let ossBaseUrl = await initOssBaseUrl() // 首次使用缓存的IP
+    let originalWebSite = url.split('/n')[0]
+    let newUrl = url.replace(originalWebSite, ossBaseUrl)
+    
     try {
+        console.log(`尝试从OSS地址下载: ${ossBaseUrl}`)
         const params = {
             method: 'get',
             url: newUrl,
@@ -131,6 +148,7 @@ export async function downLoadChunkOracle(data) {
         }
         const response = await axios(params)
         if (response.status === 206 || response.status === 200) {
+            console.log('下载成功')
             return response.data;
         } else {
             throw new Error(`downLoadChunkOracle Unexpected status code: ${response.status}`);
@@ -144,6 +162,27 @@ export async function downLoadChunkOracle(data) {
         
         // 记录其他类型的错误
         console.log(`downLoadChunkOracle error for ${newUrl}:`, error?.message);
+        
+        // 如果是网络错误，尝试重新检测IP并重试一次
+        if (error.code === 'ECONNREFUSED' || error.code === 'ENOTFOUND' || error.code === 'ETIMEDOUT') {
+            console.log('检测到网络错误，尝试重新检测IP地址...');
+            try {
+                ossBaseUrl = await forceRecheckOssBaseUrl(); // 强制重新检测IP
+                originalWebSite = url.split('/n')[0];
+                newUrl = url.replace(originalWebSite, ossBaseUrl);
+                console.log(`切换到新的OSS地址: ${ossBaseUrl}`);
+                
+                // 重试下载
+                const retryParams = { ...params, url: newUrl };
+                const retryResponse = await axios(retryParams);
+                if (retryResponse.status === 206 || retryResponse.status === 200) {
+                    console.log('重试下载成功')
+                    return retryResponse.data;
+                }
+            } catch (ipCheckError) {
+                console.warn('重新检测IP或重试下载失败:', ipCheckError.message);
+            }
+        }
         
         // 其他错误抛出异常，让上层处理重试逻辑
         throw error?.message;

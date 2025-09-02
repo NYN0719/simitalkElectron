@@ -27,7 +27,7 @@ async function handleQuoteMessage(msgItem,isHistory) {
         pushDataChat({ thirdID: msgItem.clientTableId, thirdType: msgItem.chartType, msgData })
       }
       if(msgData.msgBelong === 1){
-        const listMap = await userStore.getState('','sessionListMap') ?? {}
+        const listMap = await userStore.getState('sessionListMap') ?? {}
         const autoTranslate = listMap[msgItem.clientTableId]?.autoTranslate ?? false
         if(autoTranslate){
           MessageTranslateManager.addTranslateTask({
@@ -45,7 +45,7 @@ async function handleQuoteMessage(msgItem,isHistory) {
   } else if (msgItem.chartType === 1) {
     //chartType=1 群聊
     if(msgData.msgBelong === 1){
-      const listMap = await userStore.getState('','sessionListMap') ?? {}
+      const listMap = await userStore.getState('sessionListMap') ?? {}
       const autoTranslate = listMap[msgItem.groupId]?.autoTranslate ?? false
       const messageTranslateStatus = msgItem.messageBody.messageTranslateStatus
       const {contentLanguage,translationLanguage} = msgItem.messageBody

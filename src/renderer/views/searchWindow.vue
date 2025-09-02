@@ -255,11 +255,13 @@ function locate(item){
     }
 
     .historyList{
+        
         background: #f3f3f3;  width: calc(100% - 200px); padding: 0 0 10px; overflow-x: hidden; overflow-y: auto; user-select: text;
         .topInfo{
             display: flex; justify-content: space-between; align-items: center; color: #737373; font-size: calc(var(--global-font-size) * 0.875); padding: 20px 16px 20px 20px; position: sticky; top: 0; background: #f3f3f3; z-index: 1;
-            div{display: flex; align-items: center;}
+            div{display: flex; align-items: center; span{padding-bottom: 2px;}}
             div:nth-child(2){cursor: pointer;}
+           
         }
         ul{padding: 10px 20px;}
         li{

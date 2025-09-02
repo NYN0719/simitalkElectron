@@ -17,6 +17,15 @@ export function refreshFriendListAndGroupList() {
     console.error('通知渲染进程刷新好友群组列表失败:', error);
   }
 }
+export function refreshGroupList(){
+   try {
+    // 通过 IPC 通知渲染进程执行刷新操作
+    notifyRenderer('refresh-group-list', {});
+    console.log('已通知渲染进程刷新群组列表');
+  } catch (error) {
+    console.error('通知渲染进程刷新群组列表失败:', error);
+  }
+}
 
 /**
  * 批量通知渲染进程刷新（防止频繁调用）

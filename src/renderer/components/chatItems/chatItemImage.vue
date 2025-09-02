@@ -136,6 +136,7 @@ watch(()=>props.chatItem.isSelected, (val) => {
   }
 });
 const imageStyle = computed(() => {
+  // 无论消息状态如何，始终使用相同的尺寸计算逻辑
   if (props.chatItem.picWidth && props.chatItem.picHeight) {
     // 如果图片有宽高，则使用图片的宽高, 最大宽高为250px, 最小宽高为100px
     const maxWidth = 250;
@@ -151,6 +152,9 @@ const imageStyle = computed(() => {
       height = maxHeight;
       width = height * ratio;
     }
+    // 确保宽高不小于最小值
+    // width = Math.max(width, 100);
+    // height = Math.max(height, 100);image.png
     return {
       width: width + "px",
       height: height + "px",
@@ -159,9 +163,10 @@ const imageStyle = computed(() => {
       alignItems: "center",
     };
   }
+  // 如果没有宽高信息，使用默认尺寸
   return {
-    width: '100px',
-    height: "100px",
+    width: '100%', // 增加默认尺寸，避免太小
+    height: "100%",
     cursor: "pointer",
     display: "flex",
     alignItems: "center",

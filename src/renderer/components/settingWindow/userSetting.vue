@@ -33,7 +33,6 @@ import { CopyDocument } from "@element-plus/icons-vue";
 import AvatarImage from "@/components/AvatarImage.vue";
 import { createMessage } from "@/common/plugins/globalMessage";
 import useI18nPath from "@/hook/useI18n";
-
 const { getI18nPath } = useI18nPath("message.renderer.views.SetupWindow");
 const ipcRenderer = window.electron.ipcRenderer;
 
@@ -53,7 +52,9 @@ const logout = () => {
   })
     .then(() => {
       // 通过 IPC 通知主进程执行退出登录
-      ipcRenderer.send("logout-from-settings");
+      ipcRenderer.send("messageToMain", {
+        type: "execute-logout",
+      });
       // 关闭设置窗口
       window.close();
     })
@@ -120,6 +121,7 @@ function copyOrderNumber(val) {
       align-items: center;
       gap: 6px;
       cursor: pointer;
+      padding-bottom: 3px;
 
       .copy-icon {
         font-size: 14px;

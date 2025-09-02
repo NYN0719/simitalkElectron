@@ -154,14 +154,29 @@
                     <img
                       :src="`file://${item.localUrl}`"
                       fit="cover"
-                      style="width: 60px; height: 60px; object-fit: contain"
+                      style="width: 120px; height: 120px; object-fit: contain; cursor: pointer"
+                      @click="handlePreviewImage(item)"
                     />
                   </div>
                   <div v-if="item.msgType == 2" class="contentClass">
                     {{ getI18nPath("voiceMsg") }}
                   </div>
-                  <div v-if="item.msgType == 13" class="contentClass">
-                    {{ getI18nPath("audioMsg") }}
+                  <div v-if="item.msgType == 13" class="contentClass video-content" @click="handlePreviewVideo(item)" style="cursor: pointer;">
+                    <div v-if="getVideoImageUrl(item)" class="video-thumbnail">
+                      <img
+                        :src="`file://${getVideoImageUrl(item)}`"
+                        fit="cover"
+                        style="width: 120px; height: 120px; object-fit: cover; border-radius: 4px;"
+                        @error="handleVideoImageError"
+                      />
+                      <div class="video-play-icon">
+                        <el-icon><VideoPlay /></el-icon>
+                      </div>
+                    </div>
+                    <div v-else class="video-placeholder">
+                      <el-icon class="video-icon"><VideoPlay /></el-icon>
+                      <span>{{ getI18nPath("audioMsg") }}</span>
+                    </div>
                   </div>
                   <div v-if="item.msgType == 5" class="contentClass">
                     {{ item.fileName }} {{ getI18nPath("file") }}
@@ -193,6 +208,14 @@
                   />
                 </div>
               </div>
+            </div>
+            <div v-if="shouldShowPreviewBtn" class="preview-btn">
+              <span v-if="hasImageMessage" @click="handlePreviewImage(getFirstImageMessage())">
+                {{getI18nPath('preview')}}
+              </span>
+              <span v-else-if="hasVideoMessage" @click="handlePreviewVideo(getFirstVideoMessage())">
+                {{getI18nPath('preview')}}
+              </span>
             </div>
             <!-- 留言 -->
             <div class="messageInput">
@@ -228,7 +251,7 @@ import { getState, getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 import { ElMessage } from "element-plus";
-import { Search, CircleClose } from "@element-plus/icons-vue";
+import { Search, CircleClose, VideoPlay } from "@element-plus/icons-vue";
 import { MessageManager } from "@/common/utils/message";
 import { FORWARD_MSG_TYPE, MESSAGE_TYPE } from "@/constants";
 import { messageIdGenerator } from "@/common/utils/encrypt";
@@ -241,6 +264,7 @@ import ChatItemForward from "@/components/chatItems/chatItemForward.vue";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+import { PREVIEW_SOURCE } from "@/constants/index";
 const searkey = ref(""); // 搜索
 const debouncedSearchKey = ref(""); // 防抖后的搜索关键字
 const searchInputRef = ref(null); // 搜索输入框的引用
@@ -270,6 +294,12 @@ const friendList = ref([]); // 好友列表
 const loading = ref(false);
 const pageLoading = ref(true);
 const leaveMessage = ref(""); // 给朋友留言
+// 判断文本是否为空（支持全角空格、零宽空格等）
+const normalizeBlank = (text) => {
+  const raw = (text ?? "").toString();
+  // 去除常见不可见字符与零宽字符，然后再 trim
+  return raw.replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+};
 const chatStore = useChatStore();
 const tooltipvisible = ref(false);
 // 获取当前会话列表
@@ -281,8 +311,12 @@ const initFriendList = async () => {
   try {
     pageLoading.value = true;
     // console.time('加载')
-    const groupListObj = await window.api.getGroupListOriginal()||[];
+    let groupListObj = await window.api.getGroupListOriginal()||[];
     const friendListObj = await window.api.getFriendListOriginal()||[];
+    // 过滤掉群中被禁言的群
+    groupListObj.forEach(e=>{
+      e.data = e.data.filter(item=>item.userWordsState!==1)
+    })
     friendList.value = [...friendListObj, ...groupListObj];
     // console.timeEnd('加载')
   } finally{
@@ -302,6 +336,34 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["update:forwardSessionShow"]);
+
+// 计算属性：判断是否应该显示预览按钮
+const shouldShowPreviewBtn = computed(() => {
+  // 检查转发消息列表中是否有图片或视频消息
+  return props.forwardMsgList.some(item => 
+    item.msgType === 1 || item.msgType === 13
+  );
+});
+
+// 计算属性：判断是否有图片消息
+const hasImageMessage = computed(() => {
+  return props.forwardMsgList.some(item => item.msgType === 1);
+});
+
+// 计算属性：判断是否有视频消息
+const hasVideoMessage = computed(() => {
+  return props.forwardMsgList.some(item => item.msgType === 13);
+});
+
+// 获取第一个图片消息
+const getFirstImageMessage = () => {
+  return props.forwardMsgList.find(item => item.msgType === 1);
+};
+
+// 获取第一个视频消息
+const getFirstVideoMessage = () => {
+  return props.forwardMsgList.find(item => item.msgType === 13);
+};
 
 // 监听对话框显示状态，打开时聚焦搜索框
 watch(
@@ -344,6 +406,66 @@ const getUrl = async (localUrl) => {
     return message.data;
   } else {
     return "";
+  }
+};
+const handlePreviewImage = async (item) => {
+  if (!item || !item.localUrl) return;
+  try {
+    const result = await window.api.checkFileExists(item.localUrl);
+    if (result && result.exists) {
+      window.electron.ipcRenderer.send("open-media-preview", {
+        clientMsgID: item.clientMsgID,
+        url: item.localUrl,
+        type: "image",
+        nowSession: JSON.parse(JSON.stringify(nowSession?.value ?? nowSession)),
+        source: PREVIEW_SOURCE.CHAT,
+      });
+    }
+  } catch (e) {}
+};
+const handlePreviewVideo = async (item) => {
+  if (!item || !item.localUrl) return;
+  try {
+    const result = await window.api.checkFileExists(item.localUrl);
+    if (result && result.exists) {
+      window.electron.ipcRenderer.send("open-media-preview", {
+        clientMsgID: item.clientMsgID,
+        url: item.localUrl,
+        type: "video",
+        nowSession: JSON.parse(JSON.stringify(nowSession?.value ?? nowSession)),
+        source: PREVIEW_SOURCE.CHAT,
+      });
+    }
+  } catch (e) {}
+};
+
+// 获取视频缩略图URL
+const getVideoImageUrl = (item) => {
+  try {
+    if (item.msgType === 13) {
+      const msgContent = JSON.parse(item.msgContent);
+      return msgContent.videoImageLocalUrl || msgContent.videoImageUrl;
+    }
+    return null;
+  } catch (e) {
+    console.error('解析视频消息内容失败:', e);
+    return null;
+  }
+};
+
+// 处理视频缩略图加载错误
+const handleVideoImageError = (event) => {
+  // 隐藏错误的图片，显示占位符
+  const imgElement = event.target;
+  if (imgElement) {
+    imgElement.style.display = 'none';
+    const parent = imgElement.parentElement;
+    if (parent) {
+      const placeholder = parent.querySelector('.video-placeholder');
+      if (placeholder) {
+        placeholder.style.display = 'flex';
+      }
+    }
   }
 };
 // const imgUrl = ref("");
@@ -451,7 +573,7 @@ const filteredList = computed(() => {
             !searchKeyLower ||
             ele.markName?.toLowerCase().includes(searchKeyLower) ||
             ele.groupName?.toLowerCase().includes(searchKeyLower) ||
-            ele.userNick?.toLowerCase().includes(searchKeyLower)
+            ele.userNick?.toLowerCase().includes(searchKeyLower) 
         );
 
       return filteredData;
@@ -498,16 +620,11 @@ const submit = async () => {
 };
 const submitForwardOneByOne = async () => {
   const messageManager = new MessageManager();
+  
   //获取转发消息
   const sendForwardMessage = messageManager.getMessage({ msgType: 30 });
-  const messageList = props.forwardMsgList;
-  if (leaveMessage && leaveMessage.value) {
-    messageList.push({
-      msgType: MESSAGE_TYPE.TEXT,
-      messageType: MESSAGE_TYPE.TEXT,
-      msgContent: leaveMessage.value,
-    });
-  }
+  // 使用独立副本，避免修改 props
+  const messageList = JSON.parse(JSON.stringify(props.forwardMsgList));
   for (let i = 0; i < messageList.length; i++) {
     const { msgContent, msgType, localUrl } = messageList[i];
     // 获取转发消息的类型和内容
@@ -537,8 +654,34 @@ const submitForwardOneByOne = async () => {
       sendForwardMessage.messageList[i].push(message);
     });
   }
-  //发送消息
+  //发送消息（逐条转发）
   messageManager.sendMessage(sendForwardMessage);
+
+  // 单独发送留言为普通文本，避免走30通道导致回执不匹配
+  const trimmedLeaveMessage = (leaveMessage && leaveMessage.value)
+    ? normalizeBlank(leaveMessage.value)
+    : "";
+  if (trimmedLeaveMessage) {
+    const leaveMsgManager = new MessageManager();
+    // 为每个目标单独发送一条文本消息（0）
+    selectList.value.forEach((ele) => {
+      const data = {
+        msgType: MESSAGE_TYPE.TEXT,
+        msgContent: trimmedLeaveMessage,
+      };
+      if (ele.markName || ele.userNick) {
+        data.chartType = 0;
+        data.targetID = ele.userId;
+      } else if (ele.groupName) {
+        data.chartType = 1;
+        data.targetID = ele.id;
+      }
+      const textMsg = leaveMsgManager.getMessage(data);
+      leaveMsgManager.sendMessage(textMsg);
+    });
+  }
+  // 清空留言
+  leaveMessage.value = "";
   cancle();
   chatStore.setMultiSelect(false);
   ElMessage({
@@ -580,7 +723,10 @@ const submitForwardMerged = async () => {
   sendForwardMessage.forwardMsgType = FORWARD_MSG_TYPE.MERGED;
   messageManager.sendMessage(JSON.parse(JSON.stringify(sendForwardMessage)));
   // 单独发送留言
-  if (leaveMessage && leaveMessage.value) {
+  const trimmedLeaveMessage = (leaveMessage && leaveMessage.value)
+    ? normalizeBlank(leaveMessage.value)
+    : "";
+  if (trimmedLeaveMessage) {
     //  单独发送
     const messageManager = new MessageManager();
     //获取转发消息
@@ -591,7 +737,7 @@ const submitForwardMerged = async () => {
       // 判断是群还是好友聊天
       const data = {
         msgType: 0,
-        msgContent: leaveMessage.value,
+        msgContent: trimmedLeaveMessage,
       };
       if (ele.markName || ele.userNick) {
         // 好友聊天
@@ -607,6 +753,8 @@ const submitForwardMerged = async () => {
     });
     messageManager.sendMessage(sendForwardMessage);
   }
+  // 清空留言
+  leaveMessage.value = "";
   cancle();
   chatStore.setMultiSelect(false);
   ElMessage({
@@ -677,6 +825,7 @@ onMounted(async () => {
 }
 .markNameClass {
   color: #000;
+  padding-bottom: 2px;
 }
 .mt-10 {
   margin-bottom: 20px;
@@ -866,6 +1015,58 @@ onMounted(async () => {
   }
 }
 
+.video-content {
+  text-align: center;
+  margin-top: 0px;
+  
+  .video-thumbnail {
+    position: relative;
+    display: inline-block;
+    
+    .video-play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: rgba(0, 0, 0, 0.3);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      .el-icon {
+        color: white;
+        font-size: 20px;
+      }
+    }
+  }
+  
+  .video-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    height: 90px;
+    background-color: #f5f5f5;
+    border-radius: 4px;
+    margin: 0 auto;
+    
+    .video-icon {
+      font-size: 24px;
+      color: #999;
+      margin-bottom: 8px;
+    }
+    
+    span {
+      font-size: 12px;
+      color: #666;
+    }
+  }
+}
+
 .friendBox .el-dialog {
   background-color: #f7f7f7;
   padding: 0 !important;
@@ -884,8 +1085,8 @@ onMounted(async () => {
 }
 
 .forward-msg-list {
-  max-height: 100px;
-  overflow-y: auto;
+  max-height: 120px;
+  // overflow-y: auto; 取消上下滑动，长图也可正常展示。增加了最大高度。
   margin-bottom: 10px;
 }
 
@@ -974,5 +1175,18 @@ onMounted(async () => {
 .search-icon {
   color: #909399;
   font-size: 16px;
+}
+.preview-btn{
+  color: #000;
+  text-align: center;
+  margin-top: 20px;
+  cursor: pointer;
+  span{
+    color: #000;
+    font-size: calc(var(--el-font-size-base) *.8);
+    text-align: center;
+    margin-top: 20px;
+    cursor: pointer;
+  }
 }
 </style>

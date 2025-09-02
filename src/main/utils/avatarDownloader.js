@@ -3,7 +3,7 @@ import {app} from "electron";
 import path from "path";
 import axios from "axios";
 import {notifyRenderer} from "../ipcMain/ipcMainEvents";
-import {OSS_WEB_URL} from "../constant.js";
+import {initOssBaseUrl} from "../constant.js";
 
 export default class AvatarDownloader {
     downloadList = new Map();
@@ -33,8 +33,9 @@ export default class AvatarDownloader {
                 // 替换 URL 地址
                 let downloadUrl = value;
                 if (value) {
+                    const ossBaseUrl = await initOssBaseUrl()
                     const originalWebSite = value.split('/n')[0];
-                    downloadUrl = value.replace(originalWebSite, OSS_WEB_URL);
+                    downloadUrl = value.replace(originalWebSite, ossBaseUrl);
                 }
                 
                 const response = await axios.get(downloadUrl, {
