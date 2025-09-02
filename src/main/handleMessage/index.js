@@ -157,7 +157,7 @@ async function handleGroupMessage(unreadList, isHistory) {
  * @throws {Error} 如果chatObj不是对象或其属性不符合要求，则抛出错误。
  */
 async function handleChatMessage(chatObj) {
-  if (chatObj.messageType !== 130 && chatObj.messageType !== 131) {
+  if (chatObj.messageType != 130 && chatObj.messageType != 131) {
     if (!chatObj || typeof chatObj !== "object") {
       throw new Error("Invalid chat object");
     }

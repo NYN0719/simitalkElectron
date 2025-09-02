@@ -116,6 +116,11 @@ const MESSAGETYPE = {
    * 外链分享
    */
   OUTLINK:70,
+
+  /**
+   * 语音通话
+   */
+  CALL:131
 }
 
 const OBJECTTYPE = {

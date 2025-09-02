@@ -795,7 +795,7 @@ const clearTranslate = async()=>{
         <li
           @click="revoke"
           v-if="
-            (chatItemObj.msgBelong === 0 &&
+            (chatItemObj.msgType !== 131 && chatItemObj.msgBelong === 0 &&
             showRevoke &&
             chatItemObj.msgState == 2) ||
             (!chatItemObj.isQuoteMessage && chatStore.hasRevokePermission)

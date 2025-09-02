@@ -30,7 +30,7 @@
                         :width="220"
                         trigger="hover"
                         popper-class="device-popover"
-                        effect="dark"
+                        effect="light"
                     >
                         <template #reference>
                             <div class="control-item" @click="toggleMicrophoneMute">
@@ -71,7 +71,7 @@
                         :width="220"
                         trigger="hover"
                         popper-class="device-popover"
-                        effect="dark"
+                        effect="light"
                     >
                         <template #reference>
                             <div class="control-item" @click="toggleSpeakerMute">
@@ -308,8 +308,8 @@ async function toggleSpeakerMute() {
 
 async function startCall(){
     console.log("voice: options", options);
-    AgoraRTC.enableLogUpload();
-    AgoraRTC.setLogLevel(1);
+    // AgoraRTC.enableLogUpload();
+    AgoraRTC.setLogLevel(3);
     rtc.client = AgoraRTC.createClient({mode: "rtc", codec: "vp8"});
 
     rtc.client.on("user-published", async (user, mediaType) => {
@@ -337,6 +337,14 @@ async function startCall(){
         }
         // startCountTime();
 
+    })
+
+    rtc.client.on("user-left",()=>{
+        console.log("voice: user-left");
+        ipcRenderer.send("voice-call-stop",{
+            time: time.value,
+            isAccept: isAccept.value
+        })
     })
 
     rtc.client.on("user-unpublished", async (user) => {
@@ -521,27 +529,25 @@ function handleImageError(event) {
     padding: 0 !important;
     
     .el-popper__arrow::before {
-        background: rgba(0, 0, 0, 0.95) !important;
         border: 1px solid rgba(255, 255, 255, 0.08) !important;
     }
     
     .device-list {
+        color: #1a1a1a;
         .device-list-header {
             padding: 16px 20px 12px;
             font-size: 14px;
-            color: rgba(255, 255, 255, 0.9);
+            
             border-bottom: 1px solid rgba(255, 255, 255, 0.06);
             margin-bottom: 0;
             font-weight: 600;
-            background: rgba(0, 0, 0, 0.3);
             border-radius: 12px 12px 0 0;
         }
         
         .device-item {
-            padding: 14px 20px;
+            padding: 8px 14px;
             cursor: pointer;
             font-size: 14px;
-            color: rgba(255, 255, 255, 0.85);
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             text-align: left;
             margin: 0;
@@ -549,31 +555,19 @@ function handleImageError(event) {
             border-left: 3px solid transparent;
             
             &:hover {
-                background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04));
+                background: #054ea8d0;
                 color: rgba(255, 255, 255, 0.95);
-                border-left-color: rgba(64, 158, 255, 0.3);
-                transform: translateX(2px);
+                
             }
             
             &.active {
-                background: linear-gradient(90deg, rgba(64, 158, 255, 0.15), rgba(64, 158, 255, 0.08));
-                color: #64B5F6;
+                background: #054ea8d0;
+                color: #FFF;
                 border-left-color: #409EFF;
                 font-weight: 500;
                 
-                &::before {
-                    content: '';
-                    position: absolute;
-                    left: 0;
-                    top: 0;
-                    bottom: 0;
-                    width: 3px;
-                    background: linear-gradient(180deg, #409EFF, #64B5F6);
-                    box-shadow: 0 0 8px rgba(64, 158, 255, 0.4);
-                }
-                
                 &::after {
-                    content: '✓';
+                    content: '';
                     position: absolute;
                     right: 20px;
                     top: 50%;
@@ -583,11 +577,7 @@ function handleImageError(event) {
                     font-size: 16px;
                     text-shadow: 0 0 4px rgba(100, 181, 246, 0.3);
                 }
-                
-                &:hover {
-                    background: linear-gradient(90deg, rgba(64, 158, 255, 0.2), rgba(64, 158, 255, 0.12));
-                    transform: translateX(0);
-                }
+            
             }
             
             &:last-child {
