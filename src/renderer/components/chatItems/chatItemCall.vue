@@ -2,7 +2,7 @@
   <div>
     <!-- 语音通话/视频通话消息 -->
     <div :class="`${chatItem.msgBelong === 0 ? 'self' : ''} content-call`" @click="startVoiceCall">
-      <img class="icon" src="../../assets/images/svg/call.svg" alt=""  /> {{ getRenderText(chatItem.msgContent) }}
+      <img :class="{'reject': getRejectStatus(),icon:true}" src="../../assets/images/svg/call.svg" alt=""  /> {{ getRenderText(chatItem.msgContent) }}
     </div>
   </div>
 </template>
@@ -27,6 +27,19 @@ const props = defineProps({
 
 function startVoiceCall(){
   window.electron.ipcRenderer.send('voice-call-start', { thirdID: chatStore.nowSession.thirdID  });
+}
+
+function getRejectStatus(){
+  const chatItem = props.chatItem;
+  let obj = {};
+  try{
+    obj = JSON.parse(chatItem.msgContent);
+  }catch(e){
+    console.error('Error parsing JSON:', e);
+    return false;
+  }
+  
+  return obj.callTime <= 0;
 }
 
 function getRenderText(data){
@@ -77,7 +90,8 @@ function formatTime(time) {
   cursor: pointer;
 
   .icon{
-    width: 20px;height: 20px;margin-right: 4px; transform: rotate(133deg);
+    width: 20px;height: 20px;margin-right: 4px;
+    &.reject{transform: rotate(133deg);}
   }
   
   &.self{

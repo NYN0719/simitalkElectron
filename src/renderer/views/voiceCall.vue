@@ -187,7 +187,12 @@ async function getToken() {
     })
     if(res && res.resultCode == 200){
         options.token = res.content.token
-        startCall();
+        if(rtc.client){
+            rtc.client.renewToken(options.token);
+        }else{
+            startCall();
+        }
+        
     }
     // console.log(res);
 }
@@ -339,12 +344,17 @@ async function startCall(){
 
     })
 
-    rtc.client.on("user-left",()=>{
-        console.log("voice: user-left");
-        ipcRenderer.send("voice-call-stop",{
-            time: time.value,
-            isAccept: isAccept.value
-        })
+    rtc.client.on("user-left",(user,reason)=>{
+        console.log("voice: user-left",reason);
+        // ipcRenderer.send("voice-call-stop",{
+        //     time: time.value,
+        //     isAccept: isAccept.value
+        // })
+    })
+
+    rtc.client.on("token-privilege-will-expire",(data)=>{
+        console.log("voice: token-privilege-will-expire",data);
+        getToken();
     })
 
     rtc.client.on("user-unpublished", async (user) => {
@@ -376,6 +386,7 @@ function acceptCall(){
 }
 
 async function cancelCall(){
+    console.log("voice: cancelCall");
     if (timeInterval) {
         clearInterval(timeInterval);
         timeInterval = null;
