@@ -60,7 +60,8 @@
     <template v-else>
       <div class="no-local-url" @click="downloadImgAgain"  >
        <div class="container">
-        <el-icon v-if="downLoading" class="loading-spin"><Loading /></el-icon>
+        <!-- <el-icon v-if="downLoading" class="loading-spin"><Loading /></el-icon> -->
+         <img src="@/assets/images/emptyVideo.png" alt="" v-if="downLoading" />
         <el-icon v-else  class="refresh-icon"><Refresh /></el-icon>
        </div>
       </div>

@@ -10,62 +10,67 @@
     :class="{
       videoItemHasImg: videoCoverImage && videoImageExists,
       videoNotDownload: !isVideoDownload,
+      downloading: !isVideoDownload && imgDownloading,
     }"
     @click="handleVideoClick"
   >
-  <template v-if="videoCoverImage&&videoImageExists">
-    <img
-      ref="imgRef"
-      @error="() => handleQuoteVideoImageError(chatItem.videoImageLocalUrl)"
-      @load="onImgLoad"
-      :src="videoCoverImage"
-      class="videoCoverImage"
-    />
-    <div class="playClass-container" v-if="chatItem.fileState == 1">
-      <div class="playClass"></div>
-    </div>
-    <el-progress
-      type="circle"
-      :width="33"
-      :stroke-width="4"
-      :percentage="chatItem.percentage"
-      :color="colors"
-      class="videoProGress"
-      v-else
-    >
-      <template #default="{ percentage }">
-        <div class="icon-container">
-          <img
-            src="@/assets/images/upload.png"
-            v-if="
-              (chatItem.fileState == 0 && percentage == 0) ||
-              (chatItem.fileState == 2 && !fileLoading)
-            "
-            alt=""
-            style="width: 15px; height: 15px"
-            :class="{ rotated: !chatItem.isUpload }"
-          />
-          <img
-            src="@/assets/images/pause.png"
-            v-if="chatItem.fileState == 0 && percentage > 0 && !fileLoading"
-            alt=""
-            style="width: 15px; height: 15px"
-          />
-          <el-icon v-if="fileLoading && percentage > 0" size="20"
-            ><Loading
-          /></el-icon>
-        </div>
-      </template>
-    </el-progress>
-  </template>
-  <template v-else>
-    <!-- 没有封面 -->
-    <div class="noVideoImage">
-     <!-- <el-icon class="common-icon loading-icon" v-if="imgDownloading"><Loading /></el-icon> -->
-      <img src="@/assets/images/emptyVideo.png" alt="" v-if="imgDownloading">
-     <el-icon v-else class="common-icon"><Refresh /></el-icon>
-    </div>
-  </template>
+    <template v-if="videoCoverImage && videoImageExists">
+      <img
+        ref="imgRef"
+        @error="() => handleQuoteVideoImageError(chatItem.videoImageLocalUrl)"
+        @load="onImgLoad"
+        :src="videoCoverImage"
+        class="videoCoverImage"
+      />
+      <div class="playClass-container" v-if="chatItem.fileState == 1">
+        <div class="playClass"></div>
+      </div>
+      <el-progress
+        type="circle"
+        :width="33"
+        :stroke-width="4"
+        :percentage="chatItem.percentage"
+        :color="colors"
+        class="videoProGress"
+        v-else
+      >
+        <template #default="{ percentage }">
+          <div class="icon-container">
+            <img
+              src="@/assets/images/upload.png"
+              v-if="
+                (chatItem.fileState == 0 && percentage == 0) ||
+                (chatItem.fileState == 2 && !fileLoading)
+              "
+              alt=""
+              style="width: 15px; height: 15px"
+              :class="{ rotated: !chatItem.isUpload }"
+            />
+            <img
+              src="@/assets/images/pause.png"
+              v-if="chatItem.fileState == 0 && percentage > 0 && !fileLoading"
+              alt=""
+              style="width: 15px; height: 15px"
+            />
+            <el-icon v-if="fileLoading && percentage > 0" size="20"
+              ><Loading
+            /></el-icon>
+          </div>
+        </template>
+      </el-progress>
+    </template>
+    <template v-else>
+      <!-- 没有封面 -->
+      <div class="noVideoImage">
+        <!-- <el-icon class="common-icon loading-icon" v-if="imgDownloading"><Loading /></el-icon> -->
+        <img
+          src="@/assets/images/emptyVideo.png"
+          alt=""
+          v-if="imgDownloading"
+        />
+        <el-icon v-else class="common-icon"><Refresh /></el-icon>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -73,7 +78,7 @@
 import { ref, watch, onMounted, computed } from "vue";
 import { updateFileToChatOrGroup } from "@/common/utils/ipcRender/ipcRenderChat";
 import { useChatStore } from "@/store/pinia";
-import { PROGRESS_COLORS,PREVIEW_SOURCE } from "@/constants";
+import { PROGRESS_COLORS, PREVIEW_SOURCE } from "@/constants";
 import { ElMessage } from "element-plus";
 import { retrySendVideoMsg } from "@/common/utils/retrySendMsg";
 import useI18nPath from "@/hook/useI18n";
@@ -98,15 +103,20 @@ const props = defineProps({
 
 const emit = defineEmits(["updateChatItemSelected"]);
 const handleVideoClick = async () => {
-  if(!videoCoverImage.value&&!videoImageExists.value){
-    downloadVideoImage()
-    return
+  if (!videoCoverImage.value && !videoImageExists.value) {
+    downloadVideoImage();
+    return;
   }
   //  自己发的是上传，别人发的是下载，因为props.chatItem.msgBelong 存在undefined 的情况
-  let isUpload = props.chatItem.isUpload!==undefined?props.chatItem.isUpload:props.chatItem.msgBelong == 0? true:false
+  let isUpload =
+    props.chatItem.isUpload !== undefined
+      ? props.chatItem.isUpload
+      : props.chatItem.msgBelong == 0
+        ? true
+        : false;
   const result = await window.api.checkFileExists(props.chatItem.localUrl);
-  if(!result.exists){
-    isUpload =  false
+  if (!result.exists) {
+    isUpload = false;
   }
   if (props.multiSelect) {
     return null;
@@ -118,7 +128,7 @@ const handleVideoClick = async () => {
     (props.chatItem.fileState == 0 && props.chatItem.percentage == 0) ||
     props.chatItem.fileState == 2
   ) {
-    console.log('continueFile', props.chatItem)
+    console.log("continueFile", props.chatItem);
     return continueFile(isUpload, props.chatItem.percentage);
   } else if (props.chatItem.fileState == 0 && props.chatItem.percentage > 0) {
     return pauseFile(isUpload);
@@ -156,7 +166,7 @@ function onImgLoad() {
   if (hasVideoImageWidthAndHeight.value) {
     return;
   }
-  
+
   const img = imgRef.value;
   if (img && img.naturalWidth && img.naturalHeight) {
     const ratio = img.naturalWidth / img.naturalHeight;
@@ -172,7 +182,7 @@ function onImgLoad() {
 }
 const hasVideoImageWidthAndHeight = ref(false);
 const setVideoImageItemWidthAndHeight = () => {
-  hasVideoImageWidthAndHeight.value = false
+  hasVideoImageWidthAndHeight.value = false;
   const { videoImageHeight, videoImageWidth } = props.chatItem;
   if (videoImageHeight && videoImageWidth) {
     const ratio = videoImageWidth / videoImageHeight;
@@ -186,11 +196,15 @@ const setVideoImageItemWidthAndHeight = () => {
     videoItemHeight.value = height;
     hasVideoImageWidthAndHeight.value = true;
   }
-}
+};
 // 没有发送出去  // 没有上传封面，消息没有发送出去
-const isNotSend = computed(()=>{
-  return props.chatItem.msgState === 3&&props.chatItem.fileState==0&&!props.chatItem.videoImageUrl
-})
+const isNotSend = computed(() => {
+  return (
+    props.chatItem.msgState === 3 &&
+    props.chatItem.fileState == 0 &&
+    !props.chatItem.videoImageUrl
+  );
+});
 
 // 暂停下载
 const fileLoading = ref(false);
@@ -198,11 +212,11 @@ const pauseFile = (isUpload) => {
   if (fileLoading.value) return; // 如果正在加载，直接返回
   fileLoading.value = true; // 设置加载状态为 true
   if (isUpload) {
-    if(isNotSend.value){
-      fileLoading.value = false
-      props.chatItem.percentage = 0
-      props.chatItem.isUpload = true
-      return
+    if (isNotSend.value) {
+      fileLoading.value = false;
+      props.chatItem.percentage = 0;
+      props.chatItem.isUpload = true;
+      return;
     }
     window.api.pauseUploadFile({
       ...props.chatItem,
@@ -220,23 +234,23 @@ const pauseFile = (isUpload) => {
     fileLoading.value = false;
   }, 1000);
 };
-const reUploadLoading = ref(false)
+const reUploadLoading = ref(false);
 const continueFile = async (isUpload, num) => {
   if (fileLoading.value) return;
   fileLoading.value = true;
   if (isUpload) {
-    if(isNotSend.value&&!reUploadLoading.value){
-      reUploadLoading.value = true
-      props.chatItem.percentage = 1
-      props.chatItem.fileState = 0
-     // 重新上传视频
+    if (isNotSend.value && !reUploadLoading.value) {
+      reUploadLoading.value = true;
+      props.chatItem.percentage = 1;
+      props.chatItem.fileState = 0;
+      // 重新上传视频
       await retrySendVideoMsg({
         ...props.chatItem,
         ...props.nowSession,
-      })
-      fileLoading.value = false
-      reUploadLoading.value = false
-      return
+      });
+      fileLoading.value = false;
+      reUploadLoading.value = false;
+      return;
     }
     window.api.continueUploadFile({
       ...props.chatItem,
@@ -271,7 +285,7 @@ const prviewChat = async (chatItem) => {
   if (!data.exists) {
     ElMessage({
       type: "error",
-      message: getI18nPath('noVideo'),
+      message: getI18nPath("noVideo"),
     });
     // 重置视频状态
     chatItem.fileState = 0;
@@ -289,26 +303,26 @@ const prviewChat = async (chatItem) => {
     });
     return;
   }
-  
+
   // 使用新窗口预览视频
-  window.electron.ipcRenderer.send('open-media-preview', {
+  window.electron.ipcRenderer.send("open-media-preview", {
     clientMsgID: chatItem.clientMsgID,
     url: chatItem.localUrl,
-    type: 'video',
+    type: "video",
     nowSession: JSON.parse(JSON.stringify(props.nowSession)),
     source: PREVIEW_SOURCE.CHAT,
   });
 };
-const imgDownloading = ref(false)
-const imgDownloadFailed = ref(false)
+const imgDownloading = ref(false);
+const imgDownloadFailed = ref(false);
 const downloadVideoImage = async () => {
   try {
     // 从 msgContent 中解析 videoImageUrl
     const msgContentObj = JSON.parse(props.chatItem.msgContent);
     const videoImageUrl = msgContentObj.videoImageUrl;
-    
+
     if (videoImageUrl) {
-      console.log('开始下载视频缩略图...', videoImageUrl);
+      console.log("开始下载视频缩略图...", videoImageUrl);
       const downloadParams = {
         messageBody: {
           videoImageUrl: videoImageUrl,
@@ -316,35 +330,39 @@ const downloadVideoImage = async () => {
         },
         chartType: props.nowSession.thirdType,
         clientTableId: props.nowSession.thirdID,
-        groupId: props.nowSession.thirdType === 1 ? props.nowSession.thirdID : null,
+        groupId:
+          props.nowSession.thirdType === 1 ? props.nowSession.thirdID : null,
         msgContent: props.chatItem.msgContent,
       };
       const msgData = {
         clientMsgID: props.nowSession.clientMsgID,
         msgContent: props.chatItem.msgContent,
-      }
-      imgDownloading.value = true
-      imgDownloadFailed.value = false
-      const result = await window.api.downloadVideoImage(downloadParams,msgData);
+      };
+      imgDownloading.value = true;
+      imgDownloadFailed.value = false;
+      const result = await window.api.downloadVideoImage(
+        downloadParams,
+        msgData
+      );
       if (result.success) {
-        console.log('视频缩略图下载成功:', result.localUrl);
+        console.log("视频缩略图下载成功:", result.localUrl);
         // 更新本地状态
         props.chatItem.videoImageLocalUrl = result.localUrl;
         videoImageExists.value = true;
-        imgDownloadFailed.value = false
+        imgDownloadFailed.value = false;
       } else {
-        console.log('视频缩略图下载失败');
-        imgDownloadFailed.value = true
+        console.log("视频缩略图下载失败");
+        imgDownloadFailed.value = true;
       }
     } else {
-      console.log('视频缩略图URL不存在，跳过下载');
+      console.log("视频缩略图URL不存在，跳过下载");
     }
   } catch (error) {
-    console.error('下载视频缩略图时出错:', error);
-    imgDownloadFailed.value = true
+    console.error("下载视频缩略图时出错:", error);
+    imgDownloadFailed.value = true;
   }
-  imgDownloading.value = false
-}
+  imgDownloading.value = false;
+};
 // 监听 chatItem.videoImageLocalUrl 的变化
 watch(
   () => props.chatItem.videoImageLocalUrl,
@@ -353,11 +371,19 @@ watch(
       try {
         const result = await window.api.checkFileExists(newVal);
         videoImageExists.value = result.exists;
-        setVideoImageItemWidthAndHeight()
+        setVideoImageItemWidthAndHeight();
+
+        // 如果缩略图存在，重置下载状态
+        if (result.exists) {
+          imgDownloading.value = false;
+        }
       } catch (error) {
         console.error("检查文件是否存在时出错:", error);
         videoImageExists.value = false;
       }
+    } else {
+      // 如果没有缩略图URL，也重置下载状态
+      imgDownloading.value = false;
     }
   },
   { immediate: true }
@@ -403,14 +429,26 @@ watch(
 const videoCoverImage = computed(() => {
   return props.chatItem.videoImageLocalUrl
     ? encodeFileUrl(props.chatItem.videoImageLocalUrl)
-    : '';
+    : "";
 });
 onMounted(async () => {
   setVideoImageItemWidthAndHeight();
-  const videoImageDownloadStatus = JSON.parse(props.chatItem.msgContent).videoImageDownloadStatus
-  if(videoImageDownloadStatus == 0){
-    imgDownloading.value = true
+
+  // 检查视频缩略图下载状态
+  try {
+    const msgContentObj = JSON.parse(props.chatItem.msgContent);
+    const videoImageDownloadStatus = msgContentObj.videoImageDownloadStatus;
+
+    // 只有在状态为0（下载中）且缩略图不存在时才设置为下载中
+    if (videoImageDownloadStatus == 0 && !props.chatItem.videoImageLocalUrl) {
+      imgDownloading.value = true;
+    } else {
+      imgDownloading.value = false;
+    }
+  } catch (error) {
+    imgDownloading.value = false;
   }
+
   try {
     if (props.chatItem.localUrl) {
       const videoResult = await window.api.checkFileExists(
@@ -464,10 +502,10 @@ onMounted(async () => {
     height: 100%;
     background: rgba(0, 0, 0, 0.4);
   }
-  
+
   // 当正在下载时使用白色背景
   &.downloading::before {
-    background: #fff;
+    background:none;
   }
 }
 .videoItemHasImg {
@@ -491,28 +529,28 @@ onMounted(async () => {
   transform: translate(-50%, -50%);
 }
 .playClass-container {
+  cursor: pointer;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #fff;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  .playClass {
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent; /* 上边框透明 */
+    border-bottom: 8px solid transparent; /* 下边框透明 */
+    border-left: 12px solid white; /* 左边框为白色，形成三角形 */
     cursor: pointer;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);  
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: 1px solid #fff;
-    background: rgba(0, 0, 0, 0.3);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    .playClass {
-      width: 0;
-      height: 0;
-      border-top: 8px solid transparent; /* 上边框透明 */
-      border-bottom: 8px solid transparent; /* 下边框透明 */
-      border-left: 12px solid white; /* 左边框为白色，形成三角形 */
-      cursor: pointer;
-      transform: translate(1px);
-    }
+    transform: translate(1px);
+  }
 }
 
 .icon-container {
@@ -525,7 +563,7 @@ onMounted(async () => {
 .rotated {
   transform: rotate(180deg);
 }
-.noVideoImage{
+.noVideoImage {
   width: 100%;
   height: 100%;
   display: flex;
@@ -533,24 +571,24 @@ onMounted(async () => {
   justify-content: center;
   background: #fff !important;
   border-radius: 12px;
-  img{
+  img {
     width: 37px;
     height: 37px;
   }
 }
-.common-icon{
+.common-icon {
   font-size: 20px;
   color: #fff;
 }
 .loading-icon {
-    animation: loading 2s linear infinite;
+  animation: loading 2s linear infinite;
+}
+@keyframes loading {
+  0% {
+    transform: rotate(0deg);
   }
-  @keyframes loading {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
+  100% {
+    transform: rotate(360deg);
   }
+}
 </style>
