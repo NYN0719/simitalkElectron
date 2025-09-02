@@ -12,7 +12,10 @@ const setupWindowOptions = {
   autoHideMenuBar: true,
   titleBarStyle: "hidden",
   fullscreenable: false,
-  titleBarOverlay: {
+  titleBarOverlay: process.platform !== "darwin" ? {
+    color: "#00000000",
+    height: 30
+  } : {
     color: "transparent",
   },
   resizable: true, // 允许调整大小，但有最小尺寸限制
