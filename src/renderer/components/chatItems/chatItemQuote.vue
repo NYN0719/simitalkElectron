@@ -32,7 +32,11 @@
             <template #content>
               <div class="quote-content-popover-box">
                 <pre
-                  style="white-space: pre-wrap; max-height: none; overflow: visible;"
+                  style="
+                    white-space: pre-wrap;
+                    max-height: none;
+                    overflow: visible;
+                  "
                   class="quoteUserName"
                   >{{ `${chatItem.qutamsg}` }}</pre
                 >
@@ -69,7 +73,9 @@
                 parsedData.quoteData?.user.name
               }}:</span
             >
-            <span v-if="chatItem.qutamsg !== getI18nPath('disappearMsg')">{{ getI18nPath("voiceCall") }}</span>
+            <span v-if="isQuoteMessageNotDeleted">{{
+              getI18nPath("voiceCall")
+            }}</span>
             <span v-else>{{ chatItem.qutamsg }}</span>
           </p>
         </div>
@@ -82,10 +88,13 @@
         >
           <p class="quoteUserName">
             <span>
-              {{ chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}}:
+              {{
+                chatItem.quotedMsgInfo?.userNick ||
+                parsedData.quoteData?.user.name
+              }}:
             </span>
-            <span v-if="chatItem.revoked">
-              {{chatItem.qutamsg}}
+            <span v-if="!isQuoteMessageNotDeleted">
+              {{ chatItem.qutamsg }}
             </span>
             <span v-else>
               {{ formatString(parsedData.quoteData?.File.fileName) }}
@@ -93,49 +102,49 @@
           </p>
           <img
             v-if="
-              parsedData.quoteData?.File.type == 0 && !chatItem.revoked
+              parsedData.quoteData?.File.type == 0 && isQuoteMessageNotDeleted
             "
             src="../../assets/images/filetype/filetype_0.png"
             alt=""
           />
           <img
             v-if="
-              parsedData.quoteData?.File.type == 1 && !chatItem.revoked
+              parsedData.quoteData?.File.type == 1 && isQuoteMessageNotDeleted
             "
             src="../../assets/images/filetype/filetype_1.png"
             alt=""
           />
           <img
             v-if="
-              parsedData.quoteData?.File.type == 2 && !chatItem.revoked
+              parsedData.quoteData?.File.type == 2 && isQuoteMessageNotDeleted
             "
             src="../../assets/images/filetype/filetype_2.png"
             alt=""
           />
           <img
             v-if="
-              parsedData.quoteData?.File.type == 3 && !chatItem.revoked
+              parsedData.quoteData?.File.type == 3 && isQuoteMessageNotDeleted
             "
             src="../../assets/images/filetype/filetype_3.png"
             alt=""
           />
           <img
             v-if="
-              parsedData.quoteData?.File.type == 4 && !chatItem.revoked
+              parsedData.quoteData?.File.type == 4 && isQuoteMessageNotDeleted
             "
             src="../../assets/images/filetype/filetype_4.png"
             alt=""
           />
           <img
             v-if="
-              parsedData.quoteData?.File.type == 5 && !chatItem.revoked
+              parsedData.quoteData?.File.type == 5 && isQuoteMessageNotDeleted
             "
             src="../../assets/images/filetype/filetype_5.png"
             alt=""
           />
           <img
             v-if="
-              parsedData.quoteData?.File.type == 6 && !chatItem.revoked
+              parsedData.quoteData?.File.type == 6 && isQuoteMessageNotDeleted
             "
             src="../../assets/images/filetype/filetype_6.png"
             alt=""
@@ -147,15 +156,12 @@
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 1"
         >
-          <div
-            v-if="!chatItem.revoked"
-            class="quoteUserName"
-          >
+          <div v-if="isQuoteMessageNotDeleted" class="quoteUserName">
             {{
               `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name}： `
             }}
           </div>
-          <div v-if="!chatItem.revoked">
+          <div v-if="isQuoteMessageNotDeleted">
             <img
               ref="imageRef"
               v-if="parsedQutamsg?.localUrl"
@@ -169,7 +175,9 @@
             />
           </div>
           <div v-else>
-            {{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}
+            {{
+              `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
+            }}
           </div>
         </div>
 
@@ -179,18 +187,12 @@
           v-else-if="parsedData.quoteData?.messageType == 13"
           @click.stop="locateMsgVideo(chatItem.quotedMsgInfo)"
         >
-          <div
-            v-if="!chatItem.revoked"
-            class="quoteUserName"
-          >
+          <div v-if="isQuoteMessageNotDeleted" class="quoteUserName">
             {{
               `${chatItem.quotedMsgInfo?.userNick || chatItem.quotedMsgInfo?.nickName || parsedData.quoteData?.user.name}： `
             }}
           </div>
-          <div
-            v-if="!chatItem.revoked"
-            class="qutavideoItem"
-          >
+          <div v-if="isQuoteMessageNotDeleted" class="qutavideoItem">
             <img
               v-if="
                 (chatItem.quotedMsgInfo?.videoImageLocalUrl ||
@@ -251,7 +253,9 @@
             </el-progress>
           </div>
           <div v-else>
-            {{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}
+            {{
+              `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
+            }}
           </div>
         </div>
 
@@ -261,10 +265,7 @@
           v-else-if="parsedData.quoteData?.messageType == 2"
           @click="locateMsg(chatItem.quotedMsgInfo)"
         >
-          <div
-            v-if="!chatItem.revoked"
-            class="quoteUserName"
-          >
+          <div v-if="isQuoteMessageNotDeleted" class="quoteUserName">
             {{
               `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}： `
             }}
@@ -273,7 +274,7 @@
             :style="{
               width: `${(parsedData.quoteData.voiceTime / 45) * 100 + 40}px`,
             }"
-            v-if="!chatItem.revoked"
+            v-if="isQuoteMessageNotDeleted"
           >
             <img
               class="qutaVoice"
@@ -281,11 +282,15 @@
               alt=""
             />
             <p class="voice-time" style="float: right">
-              {{ parsedQutamsg?.voiceTime ? parsedQutamsg.voiceTime + "″" : "" }}
+              {{
+                parsedQutamsg?.voiceTime ? parsedQutamsg.voiceTime + "″" : ""
+              }}
             </p>
           </div>
           <div v-else>
-            {{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}
+            {{
+              `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
+            }}
           </div>
         </div>
 
@@ -301,27 +306,35 @@
             trigger="hover"
             popper-class="quote-tooltip"
           >
-          
             <template #content>
               <div class="quote-content-popover-box">
                 <pre
                   style="white-space: pre-wrap"
                   class="quoteUserName"
-                  v-if="!chatItem.revoked"
+                  v-if="isQuoteMessageNotDeleted"
                   >{{ `${filterQuoteText(parsedData.quoteData.text)}` }}</pre
                 >
                 <p v-else>{{ chatItem.qutamsg }}</p>
               </div>
             </template>
-            <div class="qutaQuatText" >
+            <div class="qutaQuatText">
               <pre
-                v-if="!chatItem.revoked"
+                v-if="isQuoteMessageNotDeleted"
                 style="white-space: normal"
                 class="quoteUserName"
               >
-                {{nowSession.thirdType == 0 ? parsedData.quoteData?.user.name || chatItem.nickName : chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}}: {{ filterQuoteText(parsedData.quoteData.text) }}
+                {{
+                  nowSession.thirdType == 0
+                    ? parsedData.quoteData?.user.name || chatItem.nickName
+                    : chatItem.quotedMsgInfo?.userNick ||
+                      parsedData.quoteData?.user.name
+                }}: {{ filterQuoteText(parsedData.quoteData.text) }}
               </pre>
-              <p v-else>{{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}</p>
+              <p v-else>
+                {{
+                  `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
+                }}
+              </p>
             </div>
           </el-tooltip>
         </div>
@@ -336,10 +349,12 @@
             {{ `${parsedData.quoteData?.user.name || chatItem.nickName}： ` }}
           </div>
           <div v-else class="quoteUserName">
-            {{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}： ` }}
+            {{
+              `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name}： `
+            }}
           </div>
           <div>
-            <p v-if="!chatItem.revoked">
+            <p v-if="isQuoteMessageNotDeleted">
               {{ getI18nPath("userCard") }}
             </p>
             <p v-else>{{ `${chatItem.qutamsg}` }}</p>
@@ -362,7 +377,7 @@
             }}
           </div>
           <div>
-            <p v-if="!chatItem.revoked">
+            <p v-if="isQuoteMessageNotDeleted">
               {{ getI18nPath("articleMsg") }}
             </p>
             <p v-else>{{ `${chatItem.qutamsg}` }}</p>
@@ -374,23 +389,24 @@
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 30"
         >
-          <div
-            v-if="!chatItem.revoked"
-            class="quoteUserName"
-          >
+          <div v-if="isQuoteMessageNotDeleted" class="quoteUserName">
             {{
               `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || ""} `
             }}：
           </div>
           <div>
             <p
-              v-if="!chatItem.revoked"
+              v-if="isQuoteMessageNotDeleted"
               @click="handleHebingMsgClick('2', chatItem)"
               style="white-space: wrap"
             >
               {{ `${getMessageSenders}${getI18nPath("userMsgHistory")}` }}
             </p>
-            <p v-else>{{ `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}` }}</p>
+            <p v-else>
+              {{
+                `${chatItem.quotedMsgInfo?.userNick || parsedData.quoteData?.user.name} : ${chatItem.qutamsg}`
+              }}
+            </p>
           </div>
         </div>
         <!-- 外部分享链接 -->
@@ -398,10 +414,12 @@
           class="qutedata"
           v-else-if="parsedData.quoteData?.messageType == 70"
         >
-        {{ `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || ""} `}}：
+          {{
+            `${parsedData.quoteData?.user.userNick || parsedData.quoteData?.user.name || ""} `
+          }}：
 
-          <p v-if="!chatItem.revoked" @click="handleClickOutLink()">
-            {{ getI18nPath('outLink') }}
+          <p v-if="isQuoteMessageNotDeleted" @click="handleClickOutLink()">
+            {{ getI18nPath("outLink") }}
           </p>
           <p v-else>{{ chatItem.qutamsg }}</p>
         </div>
@@ -440,6 +458,11 @@ const props = defineProps({
 
 const chatStore = useChatStore();
 const videoExistsQute = ref(false);
+
+// 计算属性：判断引用消息是否未被删除
+const isQuoteMessageNotDeleted = computed(() => {
+  return props.chatItem.qutamsg != getI18nPath("disappearMsg");
+});
 
 // 点击消息定位
 function locateMsg(locateMsg) {
@@ -506,11 +529,11 @@ function locateMsgVideo(videoItem) {
         }
         return;
       }
-       // 使用新窗口预览视频
-      window.electron.ipcRenderer.send('open-media-preview', {
+      // 使用新窗口预览视频
+      window.electron.ipcRenderer.send("open-media-preview", {
         clientMsgID: videoItem.clientMsgID,
         url: videoItem.localUrl,
-        type: 'video',
+        type: "video",
         nowSession: JSON.parse(JSON.stringify(props.nowSession)),
         source: PREVIEW_SOURCE.CHAT,
       });
@@ -534,7 +557,7 @@ const parsedData = computed(() => {
 
 // 安全地解析qutamsg，避免撤回消息的JSON解析错误
 const parsedQutamsg = computed(() => {
-  if (props.chatItem.qutamsg === getI18nPath('disappearMsg')) {
+  if (props.chatItem.qutamsg === getI18nPath("disappearMsg")) {
     return null;
   }
   try {
@@ -567,9 +590,9 @@ const formattedQuoteText = computed(() => {
   });
 
   // 使用DOMPurify消毒HTML内容
-  return DOMPurify.sanitize(formattedText,{
-    ALLOWED_TAGS: ['a'], // 空数组表示不允许任何标签
-    KEEP_CONTENT: true // 保留标签内的文本内容
+  return DOMPurify.sanitize(formattedText, {
+    ALLOWED_TAGS: ["a"], // 空数组表示不允许任何标签
+    KEEP_CONTENT: true, // 保留标签内的文本内容
   });
 });
 
@@ -639,7 +662,6 @@ const pauseFileVideo = (item) => {
     fileUrl: item.fileURL,
   });
 };
-
 
 // 打开引用的合并转发
 const openHebingMsg = (num, itemObj) => {
@@ -846,7 +868,10 @@ const handleQuoteFileClick = async (item) => {
       }
 
       // 文件存在，尝试打开
-      const result = await window.electron.ipcRenderer.invoke("open-file", item.localUrl);
+      const result = await window.electron.ipcRenderer.invoke(
+        "open-file",
+        item.localUrl
+      );
       if (!result.success) {
         throw new Error(result.error);
       }
@@ -856,7 +881,6 @@ const handleQuoteFileClick = async (item) => {
     }
   }
 };
-
 
 //右键增强菜单
 const showMenu = (event, item) => {
@@ -875,30 +899,30 @@ const handlePreviewContextMenu = (e) => {
   e.stopPropagation();
 };
 
-const handleClickOutLink = ()=>{
-  const quotedMsgInfo = props.chatItem.quotedMsgInfo
-  const msgContent = quotedMsgInfo.msgContent
-  const parseMsgContent = JSON.parse(msgContent)
-  if(parseMsgContent){
-    window.open(parseMsgContent.content, '_blank');
+const handleClickOutLink = () => {
+  const quotedMsgInfo = props.chatItem.quotedMsgInfo;
+  const msgContent = quotedMsgInfo.msgContent;
+  const parseMsgContent = JSON.parse(msgContent);
+  if (parseMsgContent) {
+    window.open(parseMsgContent.content, "_blank");
   }
-}
-const handleClickPreviewImage = async(localUrl)=>{
+};
+const handleClickPreviewImage = async (localUrl) => {
   const result = await window.api.checkFileExists(localUrl);
-    if(result.exists){
-      window.electron.ipcRenderer.send('open-media-preview', {
-        clientMsgID: props.chatItem.clientMsgID,
-        url: localUrl,
-        type: 'image',
-        nowSession: JSON.parse(JSON.stringify(props.nowSession)),
-        source: PREVIEW_SOURCE.CHAT,
-      });
-    }
+  if (result.exists) {
+    window.electron.ipcRenderer.send("open-media-preview", {
+      clientMsgID: props.chatItem.clientMsgID,
+      url: localUrl,
+      type: "image",
+      nowSession: JSON.parse(JSON.stringify(props.nowSession)),
+      source: PREVIEW_SOURCE.CHAT,
+    });
+  }
 };
 // 过滤 '*\n'
-const filterQuoteText = (text)=>{
-  return text.replace(/\*\\n/g, '');
-}
+const filterQuoteText = (text) => {
+  return text.replace(/\*\\n/g, "");
+};
 onMounted(() => {
   // 监听预览图片的右键事件
   const previewContainer = document.querySelector(".el-image-viewer__wrapper");
@@ -920,7 +944,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped lang="less">
-
 .quote-box {
   text-align: left;
   user-select: text;
@@ -1124,7 +1147,7 @@ pre {
 </style>
 
 <style>
-.el-image-viewer__close{
+.el-image-viewer__close {
   app-region: no-drag !important;
 }
 /* 添加全局样式 */
@@ -1188,7 +1211,7 @@ pre {
   pointer-events: auto !important;
 }
 /* 取消tooltip的动画 */
-.quote-tooltip{
+.quote-tooltip {
   transition: none !important;
 }
 /* 容器的隐藏时 隐藏tooltip */
