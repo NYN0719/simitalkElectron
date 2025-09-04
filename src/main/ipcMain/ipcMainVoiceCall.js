@@ -167,7 +167,6 @@ export async function handleVoiceCallMessage(message) {
             if (message.sendUserId === userInfo.id) {
                 return;
             };
-            console.log('callState 1', !!voiceCall);
             if (voiceCall) {
                 const { userInfo } = getState();
                 const content = JSON.stringify({ "callState": 4, "callTime": 0, "channelName": message.messageBody.channelName });
