@@ -107,7 +107,7 @@
             <div class="dialog-close">
                 <div class="d1">{{getI18nPath('endCall')}}</div>
                 <div class="d2">{{getI18nPath('closeWindowToEndCall')}}</div>
-                <div class="buttons">
+                <div class="buttons" slot="footer">
                     <el-button type="primary" @click="cancelCall">{{getI18nPath('endCall')}}</el-button>
                     <el-button  @click="dialogVisible = false">{{getI18nPath('cancel')}}</el-button>
                 </div>
@@ -541,21 +541,30 @@ function handleImageError(event) {
     -webkit-app-region: no-drag;
     &>div{
         width: 100px;
+        height: 100px;
         display: flex;
         flex-flow: column;
         align-items: center;
+        justify-content: center;
         gap: 15px;
         cursor: pointer;
+        padding: 10px;
+        box-sizing: border-box;
         
         &.device-control {
             position: relative;
             
             .control-item {
+                width: 100%;
+                height: 100%;
                 display: flex;
                 flex-flow: column;
                 align-items: center;
+                justify-content: center;
                 gap: 15px;
                 cursor: pointer;
+                padding: 10px;
+                box-sizing: border-box;
             }
         }
     }
@@ -564,20 +573,62 @@ function handleImageError(event) {
         height: 55px;
         background: transparent;
         border-radius: 50%;
+        transition: all 0.2s ease;
+        
         img{
             width: 100%;
             height: 100%;
+            transition: all 0.2s ease;
+        }
+    }
+    
+    // 为所有按钮添加悬停效果
+    &>div:hover {
+        .icon {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
         }
     }
 }
 
 .dialog-close{
-    text-align: center; app-region: no-drag;
-    .d1{font-size: 16px;font-weight: 600;}
-    .d2{font-size: 14px;color: #999; margin: 20px 0;}
+    text-align: center; 
+    app-region: no-drag;
+    
+    .d1{
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    
+    .d2{
+        font-size: 14px;
+        color: #999; 
+        margin: 20px 0;
+    }
+    
     .buttons{
-        display:flex;justify-content: center;gap: 10px; app-region: no-drag;
-        button{app-region: no-drag;}
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        // gap: 15px;
+        margin-top: 20px;
+        
+        .el-button {
+            min-width: 120px;
+            height: 44px;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
     }
 }
 </style>
