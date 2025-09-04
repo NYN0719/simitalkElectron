@@ -69,7 +69,8 @@
                 parsedData.quoteData?.user.name
               }}:</span
             >
-            <span>{{ getI18nPath("voiceCall") }}</span>
+            <span v-if="chatItem.qutamsg !== getI18nPath('disappearMsg')">{{ getI18nPath("voiceCall") }}</span>
+            <span v-else>{{ chatItem.qutamsg }}</span>
           </p>
         </div>
 

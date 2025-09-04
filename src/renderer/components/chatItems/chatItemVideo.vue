@@ -66,9 +66,9 @@
         <img
           src="@/assets/images/emptyVideo.png"
           alt=""
-          v-if="imgDownloading"
+          v-if="chatItem.videoImageDownloadStatus === undefined || chatItem.videoImageDownloadStatus === null || chatItem.videoImageDownloadStatus == 1"
         />
-        <el-icon v-else class="common-icon"><Refresh /></el-icon>
+        <el-icon v-else-if="chatItem.videoImageDownloadStatus === 0" class="common-icon"><Refresh /></el-icon>
       </div>
     </template>
   </div>
@@ -435,19 +435,18 @@ onMounted(async () => {
   setVideoImageItemWidthAndHeight();
 
   // 检查视频缩略图下载状态
-  try {
-    const msgContentObj = JSON.parse(props.chatItem.msgContent);
-    const videoImageDownloadStatus = msgContentObj.videoImageDownloadStatus;
-
-    // 只有在状态为0（下载中）且缩略图不存在时才设置为下载中
-    if (videoImageDownloadStatus == 0 && !props.chatItem.videoImageLocalUrl) {
-      imgDownloading.value = true;
-    } else {
-      imgDownloading.value = false;
-    }
-  } catch (error) {
-    imgDownloading.value = false;
-  }
+  // try {
+  //   const msgContentObj = JSON.parse(props.chatItem.msgContent);
+  //   const videoImageDownloadStatus = msgContentObj.videoImageDownloadStatus;
+  //   // 只有在状态为0（下载中）且缩略图不存在时才设置为下载中
+  //   if (videoImageDownloadStatus == 0 && !props.chatItem.videoImageLocalUrl) {
+  //     imgDownloading.value = true;
+  //   } else {
+  //     imgDownloading.value = false;
+  //   }
+  // } catch (error) {
+  //   imgDownloading.value = false;
+  // }
 
   try {
     if (props.chatItem.localUrl) {
