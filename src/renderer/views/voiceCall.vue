@@ -144,6 +144,7 @@ const isAccept = ref(false);
 const time = ref(0);
 const dialogVisible = ref(false);
 let timeInterval = null;
+let offlineTimeout = ref(null);
 
 // 设备相关状态
 const microphoneDevices = ref([]);
@@ -393,6 +394,14 @@ async function startCall(){
 
     rtc.client.on("connection-state-change",(newState, oldState,reason)=>{
         console.log("voice: connection-state-change",newState, oldState,reason);
+        if(newState === "CONNECTED"){
+            clearTimeout(offlineTimeout.value);
+        }
+        if(newState === "DISCONNECTED" || newState === "RECONNECTING"){
+            offlineTimeout.value = setTimeout(() => {
+                cancelCall();
+            }, 1000*20);
+        }
     })
 
     rtc.client.on("token-privilege-will-expire",(data)=>{

@@ -169,6 +169,7 @@ export async function handleVoiceCallMessage(message) {
             console.log('callState 1', !!voiceCall);
             if (voiceCall) {
                 const { userInfo } = getState();
+                const content = JSON.stringify({ "callState": 4, "callTime": 0, "channelName": message.messageBody.channelName });
                 const socketMsg = {
                     sendUserId: userInfo.id,
                     clientTableId: userInfo.id,
@@ -177,7 +178,7 @@ export async function handleVoiceCallMessage(message) {
                     messageBody: {
                         recordID: message.messageBody.recordID,
                         friendId: message.sendUserId,
-                        callData: JSON.stringify({ "callState": 4, "callTime": 0, "channelName": message.messageBody.channelName }),
+                        callData: content,
                         msgTime: Date.now(),
                         messageId: message.messageBody.recordID,
                         channelName: message.messageBody.channelName,
@@ -189,6 +190,20 @@ export async function handleVoiceCallMessage(message) {
                 }
                 sendMsg(socketMsg);
 
+
+                const msgData = {
+                    clientMsgID: message.messageBody.recordID,
+                    serverMsgID: "",
+                    senderID: message.sendUserId,
+                    msgBelong: 1, //谁发送的   0 自己  1 朋友  2 提醒消息
+                    msgType: 131,
+                    msgState: 2, //消息状态  0原生  1  发送中  2 成功 3 失败
+                    msgTime: Date.now(),
+                    //文本消息内容
+                    msgContent: content
+                };
+                await ChatManager.insertChatData({ ...msgData, sessionID: message.sendUserId, chatType: 0 })
+                pushDataChat({ msgData, thirdID: message.sendUserId, isSelf: false })
                 return;
             }
 
