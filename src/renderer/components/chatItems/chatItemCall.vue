@@ -12,6 +12,10 @@ import useI18nPath from "@/hook/useI18n";
 import { useChatStore } from "@/store/pinia";
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+import { useOnline } from "@/store/store";
+import { createMessage } from "@/common/plugins/globalMessage";
+const useOnlineStore = useOnline();
+const online = useOnlineStore.getterIsOnline;
 
 const chatStore = useChatStore();
 const props = defineProps({
@@ -26,6 +30,13 @@ const props = defineProps({
 });
 
 function startVoiceCall(){
+  // 多选状态下不允许回拨
+  if (props.multiSelect) {
+    return;
+  }
+  if(!online.value){
+    return createMessage(getI18nPath("noNetwork"));
+  }
   window.electron.ipcRenderer.send('voice-call-start', { thirdID: chatStore.nowSession.thirdID  });
 }
 

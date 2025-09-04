@@ -161,6 +161,7 @@ export default {
             voiceStatus9: '通話時長: {time}',
             voiceStatus10: '已在其它設備接聽',
             other: '對方',
+            noNetwork: "當前網路不可用，無法語音聊天，檢查網路設置後再試",
           },
           chatItemCard: {
             //名片消息

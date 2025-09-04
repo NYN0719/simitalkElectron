@@ -163,6 +163,7 @@ export default {
             voiceStatus9: 'Call duration: {time}',
             voiceStatus10: 'Answered on another device',
             other: 'The other',
+            noNetwork: "Current network is unavailable, cannot voice chat, please check network settings and try again",
           },
           chatItemCard: {
             //Business card message

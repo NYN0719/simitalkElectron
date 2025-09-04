@@ -163,6 +163,7 @@ export default {
             voiceStatus9: `通话时长: {time}`,
             voiceStatus10: '已在其它设备接听',
             other: '对方',
+            noNetwork: "当前网络不可用，无法语音聊天，检查网络设置后再试",
           },
           chatItemCard: {
             //名片消息
