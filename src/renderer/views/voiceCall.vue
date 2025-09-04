@@ -31,6 +31,7 @@
                         trigger="hover"
                         popper-class="device-popover"
                         effect="light"
+                        :disabled="microphoneDevices.length <= 1"
                     >
                         <template #reference>
                             <div class="control-item" @click="toggleMicrophoneMute">
@@ -40,7 +41,7 @@
                                 <div :class="['text']">{{ isMicrophoneMuted ? getI18nPath('microphoneOff') : getI18nPath('microphoneOn') }}</div>
                             </div>
                         </template>
-                        <div class="device-list" v-if="microphoneDevices.length > 1">
+                        <div class="device-list">
                             <div class="device-list-header">{{ getI18nPath('selectMicrophoneDevice') }}</div>
                             <div
                                 v-for="device in microphoneDevices"
@@ -57,7 +58,7 @@
                     <div class="icon">
                         <img :src="rejectIcon" >
                     </div>
-                    <div class="text">{{isAccept ? getI18nPath('hangUp') : getI18nPath('cancel')}}</div>
+                    <div class="text">{{isAccept || !isSelf ? getI18nPath('hangUp') : getI18nPath('cancel')}}</div>
                 </div>
                 <div @click="acceptCall" v-if="!isSelf && !isAccept">
                     <div class="icon">
@@ -72,6 +73,7 @@
                         trigger="hover"
                         popper-class="device-popover"
                         effect="light"
+                        :disabled="speakerDevices.length <= 1"
                     >
                         <template #reference>
                             <div class="control-item" @click="toggleSpeakerMute">
@@ -81,7 +83,7 @@
                                 <div :class="['text']">{{ isSpeakerMuted ? getI18nPath('speakerOff') : getI18nPath('speakerOn') }}</div>
                             </div>
                         </template>
-                        <div class="device-list" v-if="speakerDevices.length > 1">
+                        <div class="device-list">
                             <div class="device-list-header">{{ getI18nPath('selectSpeakerDevice') }}</div>
                             <div
                                 v-for="device in speakerDevices"
@@ -100,7 +102,7 @@
             v-model="dialogVisible"
             :show-close="false"
             :align-center="true"
-            width="70%"
+            width="250"
         >
             <div class="dialog-close">
                 <div class="d1">{{getI18nPath('endCall')}}</div>
@@ -209,6 +211,11 @@ async function getToken() {
             startCall();
         }
         
+    }else{
+        setTimeout(() => {
+            cancelCall();    
+        }, 1000);
+        
     }
     // console.log(res);
 }
@@ -222,6 +229,11 @@ onMounted(async () => {
         // 如果你想阻止关闭，可以取消默认行为
         event.preventDefault();
         dialogVisible.value = true;
+    });
+
+    ipcRenderer.on("execute-logout", () => {
+        console.log("voice:execute-logout");
+        cancelCall();
     });
 });
 
@@ -237,7 +249,6 @@ onUnmounted(() => {
 async function getDeviceList() {
     try {
         const devices = await AgoraRTC.getDevices();
-        console.log('voice: getDeviceList', devices);
     
         // 过滤麦克风设备
         microphoneDevices.value = devices.filter(device => device.kind === 'audioinput' && device.deviceId !== 'default');
@@ -378,6 +389,10 @@ async function startCall(){
             time: time.value,
             isAccept: isAccept.value
         })
+    })
+
+    rtc.client.on("connection-state-change",(newState, oldState,reason)=>{
+        console.log("voice: connection-state-change",newState, oldState,reason);
     })
 
     rtc.client.on("token-privilege-will-expire",(data)=>{
@@ -560,7 +575,10 @@ function handleImageError(event) {
     text-align: center; app-region: no-drag;
     .d1{font-size: 16px;font-weight: 600;}
     .d2{font-size: 14px;color: #999; margin: 20px 0;}
-    .buttons{display:flex;justify-content: center;gap: 10px;}
+    .buttons{
+        display:flex;justify-content: center;gap: 10px; app-region: no-drag;
+        button{app-region: no-drag;}
+    }
 }
 </style>
 

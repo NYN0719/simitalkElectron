@@ -52,6 +52,13 @@ const logout = () => {
   })
     .then(() => {
       // 通过 IPC 通知主进程执行退出登录
+      
+      ipcRenderer.send("sendMessageToWindowByName", {
+        name: "voice-call",
+        data: {
+          type: "execute-logout",
+        },
+      });
       ipcRenderer.send("messageToMain", {
         type: "execute-logout",
       });
