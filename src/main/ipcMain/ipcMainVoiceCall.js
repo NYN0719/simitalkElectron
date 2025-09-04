@@ -11,6 +11,7 @@ import { getI18nMainPath } from "../utils/i18n";
 import { setSession } from '../handleMessage/session';
 import { myWindow } from '../index.js';
 import { useAsyncData } from "../http/index";
+import { delay } from "../utils.js";
 
 /**
  * callState
@@ -211,6 +212,7 @@ export async function handleVoiceCallMessage(message) {
             break;
         case 3:
         case 4:
+            await delay(2000);
         case 5:
         case 6:
         case 7:
