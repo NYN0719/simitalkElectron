@@ -892,6 +892,9 @@ export default {
           cancel: "Cancel",
           waitingForAnswer: "Waiting for answer",
           onCall: "On call",
+          endCall: "End call",
+          closeWindowToEndCall: "Close window to end call",
+          hangUp: "Hang up",
         },
         start:{
           start: {

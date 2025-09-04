@@ -57,7 +57,7 @@
                     <div class="icon">
                         <img :src="rejectIcon" >
                     </div>
-                    <div class="text">{{getI18nPath('cancel')}}</div>
+                    <div class="text">{{isAccept ? getI18nPath('hangUp') : getI18nPath('cancel')}}</div>
                 </div>
                 <div @click="acceptCall" v-if="!isSelf && !isAccept">
                     <div class="icon">
@@ -103,11 +103,11 @@
             width="70%"
         >
             <div class="dialog-close">
-                <div class="d1">结束通话</div>
-                <div class="d2">关闭窗口将结束通话</div>
+                <div class="d1">{{getI18nPath('endCall')}}</div>
+                <div class="d2">{{getI18nPath('closeWindowToEndCall')}}</div>
                 <div class="buttons">
-                    <el-button type="primary" @click="cancelCall">结束通话</el-button>
-                    <el-button  @click="dialogVisible = false">取消</el-button>
+                    <el-button type="primary" @click="cancelCall">{{getI18nPath('endCall')}}</el-button>
+                    <el-button  @click="dialogVisible = false">{{getI18nPath('cancel')}}</el-button>
                 </div>
             </div>
         </el-dialog>

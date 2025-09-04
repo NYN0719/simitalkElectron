@@ -875,6 +875,9 @@ export default {
           cancel: "取消",
           waitingForAnswer: "等待接受邀请",
           onCall: "正在通话中",
+          endCall: "结束通话",
+          closeWindowToEndCall: "关闭窗口将结束通话",
+          hangUp: "挂断",
         },
         start:{
           start: {
