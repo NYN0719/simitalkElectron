@@ -189,6 +189,7 @@ export async function handleVoiceCallMessage(message) {
                     objectType: '1',
                 }
                 sendMsg(socketMsg);
+                await setSession(message);
 
 
                 const msgData = {
