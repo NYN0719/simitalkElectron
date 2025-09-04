@@ -102,7 +102,7 @@
             v-model="dialogVisible"
             :show-close="false"
             :align-center="true"
-            width="250"
+            width="280"
         >
             <div class="dialog-close">
                 <div class="d1">{{getI18nPath('endCall')}}</div>
@@ -144,7 +144,6 @@ const isAccept = ref(false);
 const time = ref(0);
 const dialogVisible = ref(false);
 let timeInterval = null;
-let offlineTimeout = ref(null);
 
 // 设备相关状态
 const microphoneDevices = ref([]);
@@ -394,14 +393,6 @@ async function startCall(){
 
     rtc.client.on("connection-state-change",(newState, oldState,reason)=>{
         console.log("voice: connection-state-change",newState, oldState,reason);
-        if(newState === "CONNECTED"){
-            clearTimeout(offlineTimeout.value);
-        }
-        if(newState === "DISCONNECTED" || newState === "RECONNECTING"){
-            offlineTimeout.value = setTimeout(() => {
-                cancelCall();
-            }, 1000*20);
-        }
     })
 
     rtc.client.on("token-privilege-will-expire",(data)=>{
@@ -603,7 +594,6 @@ function handleImageError(event) {
 .dialog-close{
     text-align: center; 
     app-region: no-drag;
-    
     .d1{
         font-size: 16px;
         font-weight: 600;
@@ -619,7 +609,7 @@ function handleImageError(event) {
     .buttons{
         display: flex;
         justify-content: center;
-        align-items: center;
+        // align-items: center;
         // gap: 15px;
         margin-top: 20px;
         
