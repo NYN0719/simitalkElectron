@@ -16,6 +16,9 @@ const { ipcRenderer } = window.electron;
 const { getNowSessionItem } = useNowSession();
 import { createMessage } from "@/common/plugins/globalMessage";
 import { ArrowDown, ArrowRight } from '@element-plus/icons-vue';
+import { useOnline } from "@/store/store";
+const useOnlineStore = useOnline();
+const online = useOnlineStore.getterIsOnline
 
 const GROUPTITLEMAP = {
   isMaster: getI18nPath('haveGroupList'),
@@ -282,6 +285,9 @@ watch(groupCollapse, (val) => {
 }, { deep: true });
 
 function startVoiceCall(){
+  if(!online.value){
+    return createMessage(getI18nPath("netWorkTip"));
+  }
   ipcRenderer.send('voice-call-start', { thirdID: selectedfriend.value.userId  });
 }
 </script>

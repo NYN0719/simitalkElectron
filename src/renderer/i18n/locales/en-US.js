@@ -488,6 +488,7 @@ export default {
           commandEnterSend: 'Press Command + Enter to send',
           buttonSend: 'Only use the send button to send',
           isMute: 'You are muted, you cannot send messages',
+          netWorkTip:'Current network is unavailable, cannot voice chat, please check network settings and try again',
         },
         editProfile: {
           //  Personal profile
@@ -560,6 +561,7 @@ export default {
           noRegistered: "The user is not registered",
           contacts: "contacts",
           startVoiceCall: "Voice Call",
+          netWorkTip:'Current network is unavailable, cannot voice chat, please check network settings and try again',
         },
         groupFileList: {
           //Group files
@@ -784,6 +786,7 @@ export default {
           send: "Send",
           save: "Save",
           startVoiceCall: "Voice Call",
+          netWorkTip:'Current network is unavailable, cannot voice chat, please check network settings and try again',
         },
         virtuaScroller: {},
         WarnComponent: {
