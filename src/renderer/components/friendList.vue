@@ -282,7 +282,7 @@ watch(groupCollapse, (val) => {
 }, { deep: true });
 
 function startVoiceCall(){
-  ipcRenderer.send('voice-call-start', { thirdID: nowSession.value.thirdID  });
+  ipcRenderer.send('voice-call-start', { thirdID: selectedfriend.value.userId  });
 }
 </script>
 <template>
