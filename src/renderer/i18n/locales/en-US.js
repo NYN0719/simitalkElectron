@@ -466,6 +466,7 @@ export default {
           quoteImage: "【Image】",
           quoteArticles: "【Article message】",
           quoteChatHistory: "【Chat history】",
+          quoteVoiceCall: "[Voice call]",
           send: "Send",
           quitGroupTips: "Cannot send messages in disbanded/left group chat",
           sendUser: "Send to",

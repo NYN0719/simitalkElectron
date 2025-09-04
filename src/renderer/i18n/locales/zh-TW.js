@@ -461,6 +461,7 @@ export default {
           quoteImage: "[圖片]",
           quoteArticles: "[文章消息]",
           quoteChatHistory: "[聊天記錄]",
+          quoteVoiceCall: "[語音通話]",
           send: "發送",
           quitGroupTips: "無法在已解散/退出的群組聊天中發送消息",
           sendUser: "發送給",

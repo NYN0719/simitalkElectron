@@ -1828,6 +1828,11 @@ function startVoiceCall(){
                 getI18nPath("outLink")
               }}</span
             >
+            <span class="quoteClassMsg-text" v-if="quoteObj.msgType == 131"
+              >{{ quoteObj.userNick || quoteObj.nickName }}:
+                {{ getI18nPath("quoteVoiceCall") }}
+              </span
+            >
           </div>
           <span class="quoteClassMsg-icon" @click="delQute">
             <el-icon size="18"><CircleClose /></el-icon>
