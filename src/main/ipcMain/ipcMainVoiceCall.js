@@ -107,6 +107,7 @@ ipcMain.on('voice-call-accept', async (event, data) => {
 });
 let offlineTimeout;
 export async function handleOfflineMessage(message) {
+    console.log("voice:handleOfflineMessage", message);
     clearTimeout(offlineTimeout);
     const { userInfo } = getState();
     let voiceCall = new VoiceCall();
@@ -208,6 +209,10 @@ export async function handleVoiceCallMessage(message) {
                 return;
             }
 
+            const isSelfMsg = message.messageBody.channelName.split("-")[0].includes(userInfo.id);
+            if(isSelfMsg){
+                return;
+            }
             voiceCall = new VoiceCall();
             voiceCall.isSelf = false;
             voiceCall.currentUser = userInfo;
