@@ -157,12 +157,28 @@ export async function handleVoiceCallMessage(message) {
             if (message.sendUserId === userInfo.id) {
                 return;
             };
+            console.log('callState 1', !!voiceCall);
             if (voiceCall) {
-                voiceCall.sendMessage({
-                    state: 4,
-                    time: 0,
-                    isNew: false
-                });
+                const { userInfo } = getState();
+                const socketMsg = {
+                    sendUserId: userInfo.id,
+                    clientTableId: userInfo.id,
+                    friendUserId: message.sendUserId,
+                    messageType: 131,
+                    messageBody: {
+                        recordID: message.messageBody.recordID,
+                        friendId: message.sendUserId,
+                        callData: JSON.stringify({ "callState": 4, "callTime": 0, "channelName": message.messageBody.channelName }),
+                        msgTime: Date.now(),
+                        messageId: message.messageBody.recordID,
+                        channelName: message.messageBody.channelName,
+                        isNew: true,
+                        messageDatetime: moment(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+                    },
+                    chartType: 0,
+                    objectType: '1',
+                }
+                sendMsg(socketMsg);
 
                 return;
             }
