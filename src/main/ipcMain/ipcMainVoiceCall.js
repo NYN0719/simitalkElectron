@@ -10,6 +10,8 @@ import moment from 'moment';
 import { getI18nMainPath } from "../utils/i18n";
 import { setSession } from '../handleMessage/session';
 import { myWindow } from '../index.js';
+import { useAsyncData } from "../http/index";
+import { delay } from "../utils.js";
 
 /**
  * callState
@@ -34,10 +36,17 @@ ipcMain.on('voice-call-start', async (event, data) => {
         myWindow.webContents.send('global-message', getI18nMainPath("utils.onCall"));
         return;
     };
+    
     const { userInfo } = getState();
     const { thirdID } = data;
 
     const channel = `${import.meta.env.VITE_ENVIRMENT_NAME === "development" ? `simiTest` : `simi`}${userInfo.id}-${thirdID}`;
+
+    const isOnline = await isOnlineTest(userInfo.id,channel);
+    if(!isOnline){
+        myWindow.webContents.send('global-message', getI18nMainPath("utils.noNetwork"));
+        return;
+    }
 
     voiceCall = new VoiceCall();
     voiceCall.isSelf = true;
@@ -142,15 +151,15 @@ export async function handleVoiceCallMessage(message) {
     }
 
 
-    // const oldData = ChatManager.getChatDataByClientMsgID(message.messageBody.messageId,message.clientTableId);
-    // if(oldData && oldData.msgContent){
-    //     const d = JSON.parse(oldData.msgContent);
-    //     if(d.callState && d.callState > callData.callState){
-    //         // 旧数据的通话状态大于新数据的通话状态，忽略新数据
-    //         console.log('old voice status skip', callData.callState, d.callState);
-    //         return;
-    //     }
-    // }
+    const oldData = ChatManager.getChatDataByClientMsgID(message.messageBody.messageId,message.clientTableId);
+    if(oldData && oldData.msgContent){
+        const d = JSON.parse(oldData.msgContent);
+        if(d.callState && d.callState > callData.callState){
+            // 旧数据的通话状态大于新数据的通话状态，忽略新数据
+            console.log('old voice status skip', callData.callState, d.callState);
+            return;
+        }
+    }
 
     switch (callData.callState) {
         case 1:
@@ -203,6 +212,7 @@ export async function handleVoiceCallMessage(message) {
             break;
         case 3:
         case 4:
+            await delay(2000);
         case 5:
         case 6:
         case 7:
@@ -386,4 +396,13 @@ function messageIdGenerator() {
             v = c == 'x' ? r : (r & 0x3) | 0x8
         return v.toString(16)
     })
+}
+
+async function isOnlineTest(id,channel) {
+    const res = await useAsyncData("voiceToken", {
+        uid: id,
+        channelName: channel,
+        role: 1,
+    })
+    return !!res;
 }

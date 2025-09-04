@@ -157,7 +157,7 @@ export default {
             voiceStatus3: 'Rejected',
             voiceStatus4: 'Busy',
             voiceStatus5: 'Cancelled',
-            voiceStatus6: 'Missed',
+            voiceStatus6: 'Not answered',
             voiceStatus7: 'Call duration: {time}',
             voiceStatus8: 'Call duration: {time}',
             voiceStatus9: 'Call duration: {time}',

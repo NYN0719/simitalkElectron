@@ -71,6 +71,7 @@ export default {
       },
       utils: {
         onCall: "正在通话中",
+        noNetwork: "当前网络不可用，无法语音聊天，检查网络设置后再试",
         removeChat:"撤回了一条消息",
         usRemoveMsg: "[你撤回了一条消息]",
         otherRemoveMsg: "[对方撤回了一条消息]",
@@ -156,7 +157,7 @@ export default {
             voiceStatus3: '已拒绝',
             voiceStatus4: '忙线中',
             voiceStatus5: '已取消',
-            voiceStatus6: '超时未接听',
+            voiceStatus6: '未应答',
             voiceStatus7: `通话时长: {time}`,
             voiceStatus8: `通话时长: {time}`,
             voiceStatus9: `通话时长: {time}`,

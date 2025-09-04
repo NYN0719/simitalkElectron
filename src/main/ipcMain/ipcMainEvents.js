@@ -22,6 +22,7 @@ import statistics from "../statistics";
 import FriendManager from '../SQLite/friendManager'
 import GroupManager from '../SQLite/groupManager'
 import SessionManager from '../SQLite/sessionManager.ts'
+import windowManager from '../utils/windowManager'
 
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
@@ -373,6 +374,13 @@ ipcMain.on("messageToMain", (e, data) => {
   if (data.type) {
     notifyRenderer(data.type,data?.data);
   }
+});
+ipcMain.on("sendMessageToWindowByName", (e, data) => {
+  if(!data.name || !data.data || !data.data.type) return;
+  console.log("sendMessageToWindowByName",data);
+  if(!windowManager.getWindow(data.name)) return;
+
+  windowManager.getWindow(data.name).webContents.send(data.data.type,data.data.data || {});
 });
 // 关闭其他窗口
 ipcMain.on('closeOtherWindow', () => {
