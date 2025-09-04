@@ -540,7 +540,7 @@ function handleImageError(event) {
     text-align: center;
     -webkit-app-region: no-drag;
     &>div{
-        width: 100px;
+        width: 110px;
         height: 100px;
         display: flex;
         flex-flow: column;
