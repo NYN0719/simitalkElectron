@@ -484,6 +484,7 @@ export default {
           commandEnterSend: '按 Command + Enter 发送',
           buttonSend: '仅使用发送按钮发送',
           isMute:'您已被禁言，无法发送消息',
+          netWorkTip:'当前网络不可用，无法语音聊天，检查网络设置后再试'
         },  
         editProfile: {
           //  个人资料
@@ -556,6 +557,7 @@ export default {
           noRegistered: "该用户未注册",
           contacts: "联系人",
           startVoiceCall: "语音通话",
+          netWorkTip:'当前网络不可用，无法语音聊天，检查网络设置后再试',
         },
         groupFileList: {
           //群文件
@@ -770,6 +772,7 @@ export default {
           send: "发送",
           save:'保存',
           startVoiceCall: "语音通话",
+          netWorkTip:'当前网络不可用，无法语音聊天，检查网络设置后再试',
         },
         virtuaScroller: {},
         WarnComponent: {

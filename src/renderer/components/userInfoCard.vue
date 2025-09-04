@@ -16,6 +16,9 @@ const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 const chatStore = useChatStore();
 const { ipcRenderer } = window.electron;
+import { useOnline } from "@/store/store";
+const useOnlineStore = useOnline();
+const online = useOnlineStore.getterIsOnline
 const userInfoCardObj = computed(() => {
   return ref(chatStore.userInfoCard).value;
 });
@@ -209,6 +212,9 @@ const handleInputBlur = (event) => {
 };
 
 function startVoiceCall(){
+  if(!online.value){
+    return createMessage(getI18nPath("netWorkTip"));
+  }
   ipcRenderer.send('voice-call-start', { thirdID: userInfoCardObj.value.userInfo.userId  });
 }
 </script>

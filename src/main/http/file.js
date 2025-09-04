@@ -130,7 +130,6 @@ export async function downLoadChunkOracle(data) {
     let newUrl = url.replace(originalWebSite, ossBaseUrl)
     
     try {
-        console.log(`尝试从OSS地址下载: ${ossBaseUrl}`)
         const params = {
             method: 'get',
             url: newUrl,

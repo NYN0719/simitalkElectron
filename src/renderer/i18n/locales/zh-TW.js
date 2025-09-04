@@ -483,6 +483,7 @@ export default {
           commandEnterSend: "按 Command + Enter 發送",
           buttonSend: "僅適用發送按鈕發送",
           isMute:'您已被禁言,無法發送消息',
+          netWorkTip:'當前網路不可用，無法語音聊天，檢查網路設置後再試',
         },  
         editProfile: {
           //  個人資料
@@ -555,6 +556,7 @@ export default {
           noRegistered: "該用戶未註冊",
           contacts: "聯絡人",
           startVoiceCall: "語音通話",
+          netWorkTip:'當前網路不可用，無法語音聊天，檢查網路設置後再試',
         },
         groupFileList: {
           //群組文件
@@ -770,6 +772,7 @@ export default {
           send: "發送",
           save: "保存",
           startVoiceCall: "語音通話",
+          netWorkTip:'當前網路不可用，無法語音聊天，檢查網路設置後再試',
         },
         virtuaScroller: {},
         WarnComponent: {

@@ -43,6 +43,9 @@ const { proxy } = getCurrentInstance();
 const $message = proxy?.$message;
 const chatStore = useChatStore();
 const { sendQuoteMessage, quoteObj } = useQuote();
+import { useOnline } from "@/store/store";
+const useOnlineStore = useOnline();
+const online = useOnlineStore.getterIsOnline
 
 // 快捷键管理器
 const { resetShortcutState, updateScreenshotShortcut } = useAppShortcuts();
@@ -1604,6 +1607,9 @@ const getDraft = function () {
 }
 
 function startVoiceCall(){
+  if(!online.value){
+    return createMessage(getI18nPath("netWorkTip"));
+  }
   ipcRenderer.send('voice-call-start', { thirdID: nowSession.value.thirdID  });
 }
 
