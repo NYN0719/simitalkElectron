@@ -12,31 +12,50 @@ export async function downloadVideoImage(msgItem, msgData) {
 		return Promise.resolve({ success: false, message: '视频缩略图URL不存在' });
 	}
 
+	const msgContentString = msgData.msgContent;
+	const msgContent = JSON.parse(msgContentString);
+	msgContent.videoImageDownloadStatus = 1; // 0 下载失败 1 下载成功
+	
+	let res = null;
+	
 	try {
 		const parsedUrl = new URL(msgItem.messageBody.videoImageUrl);
 		const fileNameWithExt = path.basename(parsedUrl.pathname);
-		const fileSliceDownloader = new FileDownloader({ fileName: `${fileNameWithExt}`, fileUrl: msgItem.messageBody.videoImageUrl })
-		const msgContentString = msgData.msgContent
-		const msgContent = JSON.parse(msgContentString)
-		msgContent.videoImageDownloadStatus = 0
-		const res = await fileSliceDownloader.downloadFile()
-		msgContent.videoImageLocalUrl = res
-		msgContent.videoImageDownloadStatus = 1
-
-		const { width, height } = await getImageWidthAndHeight(res)
-		msgContent.videoImageWidth = width
-		msgContent.videoImageHeight = height
-		msgData.msgContent = JSON.stringify(msgContent)
-		return { success: true, localUrl: res };
+		const fileSliceDownloader = new FileDownloader({ fileName: `${fileNameWithExt}`, fileUrl: msgItem.messageBody.videoImageUrl });
+		
+		res = await fileSliceDownloader.downloadFile();
 		
 	} catch (error) {
-		console.error(`无效的视频缩略图URL: ${msgItem.messageBody.videoImageUrl}`, error);
-		return Promise.resolve({ success: false, error: error.message });
+		console.error("videoMessage downloadVideoImage fileSliceDownloader error", error);
+		msgContent.videoImageDownloadStatus = 0;
 	} finally {
-		const thirdID = msgItem.chartType === 0?msgItem.clientTableId:msgItem.groupId
-		updateDataChat({ thirdID: thirdID, clientMsgID: msgItem.messageBody.clientMessageId, msgContent: msgData.msgContent })
-		await ChatManager.updateChatData(msgItem.messageBody.clientMessageId, thirdID, {msgContent:msgData.msgContent})
-		console.log('视频缩略图下载成功，已更新数据库')
+		if (!res) {
+			msgContent.videoImageDownloadStatus = 0;
+		} else {
+			msgContent.videoImageLocalUrl = res;
+			msgContent.msgState = 2;
+			
+			// 获取图片尺寸
+			try {
+				const { width, height } = await getImageWidthAndHeight(res);
+				msgContent.videoImageWidth = width;
+				msgContent.videoImageHeight = height;
+			} catch (error) {
+				console.error("获取视频缩略图尺寸失败", error);
+			}
+		}
+		
+		msgData.msgContent = JSON.stringify(msgContent);
+		
+		const thirdID = msgItem.chartType === 0 ? msgItem.clientTableId : msgItem.groupId;
+		updateDataChat({ 
+			thirdID: thirdID, 
+			clientMsgID: msgItem.messageBody.clientMessageId, 
+			msgContent: msgData.msgContent 
+		});
+		await ChatManager.updateChatData(msgItem.messageBody.clientMessageId, thirdID, {msgContent: msgData.msgContent});
+		
+		console.log('视频缩略图下载完成，已更新数据库');
 	}
 }
 
@@ -63,7 +82,7 @@ async function handleVideoMessage(msgItem, isHistory) {
 			localUrl: '',
 			videoImageWidth:msgItem.messageBody.videoImageWidth,
 			videoImageHeight:msgItem.messageBody.videoImageHeight,
-			videoImageDownloadStatus:0
+			videoImageDownloadStatus: undefined // undefined: 加载中, 1: 成功, 0: 失败
 		})
 	})
 	//插入好友消息
