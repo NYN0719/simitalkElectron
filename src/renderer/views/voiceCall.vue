@@ -40,7 +40,7 @@
                                 <div :class="['text']">{{ isMicrophoneMuted ? getI18nPath('microphoneOff') : getI18nPath('microphoneOn') }}</div>
                             </div>
                         </template>
-                        <div class="device-list">
+                        <div class="device-list" v-if="microphoneDevices.length > 1">
                             <div class="device-list-header">{{ getI18nPath('selectMicrophoneDevice') }}</div>
                             <div
                                 v-for="device in microphoneDevices"
@@ -81,7 +81,7 @@
                                 <div :class="['text']">{{ isSpeakerMuted ? getI18nPath('speakerOff') : getI18nPath('speakerOn') }}</div>
                             </div>
                         </template>
-                        <div class="device-list">
+                        <div class="device-list" v-if="speakerDevices.length > 1">
                             <div class="device-list-header">{{ getI18nPath('selectSpeakerDevice') }}</div>
                             <div
                                 v-for="device in speakerDevices"
@@ -96,6 +96,21 @@
                 </div>
             </div>
         </div>
+        <el-dialog
+            v-model="dialogVisible"
+            :show-close="false"
+            :align-center="true"
+            width="70%"
+        >
+            <div class="dialog-close">
+                <div class="d1">结束通话</div>
+                <div class="d2">关闭窗口将结束通话</div>
+                <div class="buttons">
+                    <el-button type="primary" @click="cancelCall">结束通话</el-button>
+                    <el-button  @click="dialogVisible = false">取消</el-button>
+                </div>
+            </div>
+        </el-dialog>
     </div>
 </template>
 
@@ -125,6 +140,7 @@ const isSelf = ref(route.query.isSelf === "true");
 const userAvatar = ref("");
 const isAccept = ref(false);
 const time = ref(0);
+const dialogVisible = ref(false);
 let timeInterval = null;
 
 // 设备相关状态
@@ -200,6 +216,13 @@ async function getToken() {
 onMounted(async () => {
     await getDeviceList();
     if(isSelf.value) getToken();
+
+    window.addEventListener('beforeunload', (event) => {
+        console.log('渲染进程即将关闭',event);
+        // 如果你想阻止关闭，可以取消默认行为
+        event.preventDefault();
+        dialogVisible.value = true;
+    });
 });
 
 onUnmounted(() => {
@@ -214,19 +237,24 @@ onUnmounted(() => {
 async function getDeviceList() {
     try {
         const devices = await AgoraRTC.getDevices();
-        
+        console.log('voice: getDeviceList', devices);
+    
         // 过滤麦克风设备
-        microphoneDevices.value = devices.filter(device => device.kind === 'audioinput');
+        microphoneDevices.value = devices.filter(device => device.kind === 'audioinput' && device.deviceId !== 'default');
         // 过滤扬声器设备
-        speakerDevices.value = devices.filter(device => device.kind === 'audiooutput');
+        speakerDevices.value = devices.filter(device => device.kind === 'audiooutput' && device.deviceId !== 'default');
         
         // 设置默认设备
         if (microphoneDevices.value.length > 0) {
-            currentMicrophoneId.value = microphoneDevices.value[0].deviceId;
+            const defaultMicrophone = devices.find(device => device.deviceId === 'default' && device.kind === 'audioinput');
+            currentMicrophoneId.value = microphoneDevices.value.find(device => defaultMicrophone.label.includes(device.label)).deviceId;
         }
         if (speakerDevices.value.length > 0) {
-            currentSpeakerId.value = speakerDevices.value[0].deviceId;
+            const defaultSpeaker = devices.find(device => device.deviceId === 'default' && device.kind === 'audiooutput');
+            currentSpeakerId.value = speakerDevices.value.find(device => defaultSpeaker.label.includes(device.label)).deviceId;
         }
+
+        
         
         console.log('麦克风设备:', microphoneDevices.value);
         console.log('扬声器设备:', speakerDevices.value);
@@ -526,6 +554,13 @@ function handleImageError(event) {
             height: 100%;
         }
     }
+}
+
+.dialog-close{
+    text-align: center; app-region: no-drag;
+    .d1{font-size: 16px;font-weight: 600;}
+    .d2{font-size: 14px;color: #999; margin: 20px 0;}
+    .buttons{display:flex;justify-content: center;gap: 10px;}
 }
 </style>
 

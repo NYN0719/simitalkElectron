@@ -70,7 +70,7 @@ ipcMain.on('voice-call-stop', async (event, data) => {
             time: 0,
             isNew: false
         });
-        voiceCall.window.close();
+        voiceCall.window.destroy();
         return;
     }
     if (data.time && data.time > 0) {
@@ -81,7 +81,7 @@ ipcMain.on('voice-call-stop', async (event, data) => {
             isNew: false
         });
     }
-    voiceCall.window.close();
+    voiceCall.window.destroy();
 })
 
 ipcMain.on('voice-call-accept', async (event, data) => {
@@ -125,7 +125,7 @@ export async function handleOfflineMessage(message) {
         voiceCall.openVoiceWindow();
     } else if (callData.callState > 2) {
         await voiceCall.updateLocalData(callData);
-        voiceCall.window && voiceCall.window.close();
+        voiceCall.window && voiceCall.window.destroy();
         voiceCall = null
     }
 }
@@ -196,7 +196,7 @@ export async function handleVoiceCallMessage(message) {
             if (voiceCall) {
                 voiceCall.clearTimeoutTimer();
                 voiceCall.updateLocalData(callData);
-                voiceCall.window && voiceCall.window.close();
+                voiceCall.window && voiceCall.window.destroy();
             } else {
                 // 兼容同步移动端消息
                 voiceCall = new VoiceCall();
@@ -229,6 +229,8 @@ class VoiceCall {
         this.previewWindowOptions = {
             width: 360,
             height: 640,
+            x: myWindow.getBounds().x+400,
+            y: myWindow.getBounds().y+100,
             backgroundColor: '#f7f7f7',
             frame: true,
             autoHideMenuBar: true,
@@ -256,7 +258,7 @@ class VoiceCall {
                 userId: this.currentUser.id,
             }
         );
-        this.window.on('close', () => {
+        this.window.on('closed', () => {
             this.clearTimeoutTimer();
             voiceCall = null;
         })
@@ -284,7 +286,7 @@ class VoiceCall {
 
             // 关闭窗口
             if (this.window && !this.window.isDestroyed()) {
-                this.window.close();
+                this.window.destroy();
             }
 
             // 清理资源
