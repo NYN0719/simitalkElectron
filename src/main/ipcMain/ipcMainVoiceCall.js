@@ -250,6 +250,7 @@ class VoiceCall {
             backgroundColor: '#f7f7f7',
             frame: true,
             autoHideMenuBar: true,
+            alwaysOnTop: true,
             titleBarStyle: "hidden",
             titleBarOverlay: process.platform !== "darwin" ? {
                 color: "#00000000",
