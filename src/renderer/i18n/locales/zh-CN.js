@@ -154,7 +154,7 @@ export default {
             voiceStatus1: '发起通话',
             voiceStatus2: '接听中',
             voiceStatus3: '已拒绝',
-            voiceStatus4: '对方占线',
+            voiceStatus4: '忙线中',
             voiceStatus5: '已取消',
             voiceStatus6: '超时未接听',
             voiceStatus7: `通话时长: {time}`,
