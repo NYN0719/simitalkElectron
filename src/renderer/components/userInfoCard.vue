@@ -209,7 +209,7 @@ const handleInputBlur = (event) => {
 };
 
 function startVoiceCall(){
-  ipcRenderer.send('voice-call-start', { thirdID: chatStore.nowSession.thirdID  });
+  ipcRenderer.send('voice-call-start', { thirdID: userInfoCardObj.value.userInfo.userId  });
 }
 </script>
 <template>
