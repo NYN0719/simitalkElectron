@@ -26,7 +26,7 @@
             <div class="controls">
                 <div v-if="isSelf || isAccept" class="device-control">
                     <el-popover
-                        placement="top"
+                        placement="top-start"
                         :width="220"
                         trigger="hover"
                         popper-class="device-popover"
@@ -67,7 +67,7 @@
                 </div>
                 <div v-if="isSelf || isAccept" class="device-control">
                     <el-popover
-                        placement="top"
+                        placement="top-end"
                         :width="220"
                         trigger="hover"
                         popper-class="device-popover"
