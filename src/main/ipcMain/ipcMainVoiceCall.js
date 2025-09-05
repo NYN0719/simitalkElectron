@@ -248,6 +248,7 @@ export async function handleVoiceCallMessage(message) {
             if (voiceCall) {
                 voiceCall.clearTimeoutTimer();
                 // voiceCall.updateLocalData(callData);
+                voiceCall.isOnCall = true;
             }
             break;
         case 3:
