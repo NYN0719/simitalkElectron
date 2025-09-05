@@ -139,13 +139,22 @@ export async function handleOfflineMessage(message) {
     } catch (e) {
         console.error('Error parsing call offline data:', e);
     }
-    // TODO: 离线消息类型是5,6
+
     if (callData.callState == 1) {
         if (message.userBody.userId === userInfo.id) {
             return;
         }
         voiceCall.openVoiceWindow();
     } else if (callData.callState > 2) {
+        const oldData = await ChatManager.getChatDataByClientMsgID(message.messageBody.recordID);
+        if(oldData && oldData.msgContent){
+            const d = JSON.parse(oldData.msgContent);
+            if(d.callState && d.callState > callData.callState){
+                // 旧数据的通话状态大于新数据的通话状态，忽略新数据
+                console.log('offline old voice status skip', callData.callState, d.callState);
+                return;
+            }
+        }
         await voiceCall.updateLocalData(callData);
         voiceCall.window && voiceCall.window.destroy();
         voiceCall = null
