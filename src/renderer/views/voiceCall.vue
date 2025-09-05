@@ -188,7 +188,8 @@ userAvatar.value = `file://${path}`;
 
 let rtc = {
     localAudioTrack: null,
-    client: null
+    client: null,
+    remoteAudioTrack: null,
 };
 
 const audio = new Audio();
@@ -242,6 +243,21 @@ onMounted(async () => {
         console.log("voice:execute-logout");
         cancelCall();
     });
+
+    AgoraRTC.on("microphone-changed",async (e)=>{
+        console.log("voice:microphone-changed");
+        getDeviceList();
+        try {
+            await rtc.remoteAudioTrack.setPlaybackDevice(currentSpeakerId.value);
+
+            const microphoneConfig = currentMicrophoneId.value ?
+                { microphoneId: currentMicrophoneId.value } :
+                undefined;
+            rtc.localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack(microphoneConfig);
+        } catch (error) {
+            console.warn('设置扬声器或麦克风设备失败:', error);
+        }
+    })
 });
 
 onUnmounted(() => {
@@ -379,6 +395,7 @@ async function startCall(){
             if (currentSpeakerId.value) {
                 try {
                     await remoteAudioTrack.setPlaybackDevice(currentSpeakerId.value);
+                    rtc.remoteAudioTrack = remoteAudioTrack;
                 } catch (error) {
                     console.warn('设置扬声器设备失败:', error);
                 }
