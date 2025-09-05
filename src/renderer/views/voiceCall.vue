@@ -231,6 +231,13 @@ onMounted(async () => {
         dialogVisible.value = true;
     });
 
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        console.log('麦克风权限已获取', stream)
+    } catch (err) {
+        console.error('获取麦克风失败', err)
+    }
+
     ipcRenderer.on("execute-logout", () => {
         console.log("voice:execute-logout");
         cancelCall();
