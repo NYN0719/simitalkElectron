@@ -152,9 +152,11 @@ export async function handleVoiceCallMessage(message) {
     }
 
 
-    const oldData = ChatManager.getChatDataByClientMsgID(message.messageBody.recordID,message.clientTableId);
+    const oldData = await ChatManager.getChatDataByClientMsgID(message.messageBody.recordID);
+    console.log(oldData);
     if(oldData && oldData.msgContent){
         const d = JSON.parse(oldData.msgContent);
+        console.log(123,d,callData)
         if(d.callState && d.callState > callData.callState){
             // 旧数据的通话状态大于新数据的通话状态，忽略新数据
             console.log('old voice status skip', callData.callState, d.callState);
