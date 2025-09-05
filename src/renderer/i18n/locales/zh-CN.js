@@ -474,7 +474,7 @@ export default {
           cancel: "取消",
           recentUse: "最近使用",
           allEmoji: "全部表情",
-          search: "搜索",
+          search: "支持备注、昵称、CID搜索",
           allUser: "所有人",
           messageTooLong:'消息过长，请重新输入！',
           notActive:'未注册',

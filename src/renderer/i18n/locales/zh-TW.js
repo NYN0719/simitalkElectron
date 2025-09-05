@@ -473,7 +473,7 @@ export default {
           cancel: "取消",
           recentUse: "最近使用",
           allEmoji: "全部表情",
-          search: "搜索",
+          search: "支持備註、暱稱、CID搜索",
           allUser: "所有人",
           messageTooLong: "消息過長，請重新輸入！",
           notActive: "未注册",

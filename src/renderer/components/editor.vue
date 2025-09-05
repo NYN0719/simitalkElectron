@@ -1349,12 +1349,14 @@ const filteredUserList = computed(() => {
     // 确保userMarkName和userNick存在且是字符串
     const userMarkName = item.userMarkName || '';
     const userNick = item.userNick || '';
+    const userName = item.userName || '';
     const searchKey = userSearchKey.value.toLowerCase();
     
     return (
       currentUserId !== item.userId &&
       (userMarkName.toLowerCase().includes(searchKey) ||
-       userNick.toLowerCase().includes(searchKey))
+       userNick.toLowerCase().includes(searchKey)) || 
+       userName.toLowerCase().includes(searchKey)
     );
   });
 // 检查当前用户是否是群主或群管理员
@@ -2430,6 +2432,7 @@ function startVoiceCall(){
     overflow: hidden;
     text-overflow: ellipsis;
     flex: 1;
+    padding-bottom: 2px;
   }
   .unregistered {
     margin-left: auto;
