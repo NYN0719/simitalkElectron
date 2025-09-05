@@ -11,8 +11,9 @@
         <div class="dragArea"></div>
         <div class="content">
             <div class="userInfo">
-                <img
-                    :src="userAvatar"
+                <CommonAvatarImage
+                    :url="userAvatar"
+                    :name="`user-${route.query.thirdID}`"
                     class="avatar-image"
                     alt=""
                     draggable="false"
@@ -131,6 +132,8 @@ import ysqIcon from '@/assets/images/voice/ysq.png'
 import ysqMuteIcon from '@/assets/images/voice/ysq_mute.png'
 import rejectIcon from '@/assets/images/voice/reject.png'
 import acceptIcon from '@/assets/images/voice/accept.png'
+import ring from '@/assets/voice.mp3';
+import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 
 const {ipcRenderer} = window.electron
 const route = useRoute();
@@ -184,7 +187,7 @@ const formatedTime = computed(() => {
 });
 
 const path = api.getAvatarPath(`user-${thirdID}`, '');
-userAvatar.value = `file://${path}`;
+userAvatar.value = path;
 
 let rtc = {
     localAudioTrack: null,
@@ -192,10 +195,11 @@ let rtc = {
 };
 
 const audio = new Audio();
-audio.src = "../assets/voice.mp3";
+audio.src = ring;
 audio.loop = true;
 window.audio = audio;
 audio.play();
+
 
 async function getToken() {
     const res = await useAsyncData("voiceToken", {
