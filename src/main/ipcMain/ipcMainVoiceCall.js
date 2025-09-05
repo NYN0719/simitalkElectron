@@ -47,6 +47,11 @@ ipcMain.on('voice-call-start', async (event, data) => {
         myWindow.webContents.send('global-message', getI18nMainPath("utils.noNetwork"));
         return;
     }
+    try {
+        await systemPreferences.askForMediaAccess('microphone')
+    }catch(e){
+        console.error('请求权限错误', e);
+    }
 
     voiceCall = new VoiceCall();
     voiceCall.isSelf = true;
