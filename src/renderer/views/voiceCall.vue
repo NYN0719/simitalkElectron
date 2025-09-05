@@ -247,16 +247,16 @@ onMounted(async () => {
     AgoraRTC.on("microphone-changed",async (e)=>{
         console.log("voice:microphone-changed");
         getDeviceList();
-        try {
-            await rtc.remoteAudioTrack.setPlaybackDevice(currentSpeakerId.value);
-
-            const microphoneConfig = currentMicrophoneId.value ?
-                { microphoneId: currentMicrophoneId.value } :
-                undefined;
-            rtc.localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack(microphoneConfig);
-        } catch (error) {
-            console.warn('设置扬声器或麦克风设备失败:', error);
-        }
+        // try {
+        //     await rtc.remoteAudioTrack.setPlaybackDevice(currentSpeakerId.value);
+        //
+        //     const microphoneConfig = currentMicrophoneId.value ?
+        //         { microphoneId: currentMicrophoneId.value } :
+        //         undefined;
+        //     rtc.localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack(microphoneConfig);
+        // } catch (error) {
+        //     console.warn('设置扬声器或麦克风设备失败:', error);
+        // }
     })
 });
 
