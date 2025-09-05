@@ -323,5 +323,12 @@ export default {
     method:"post",
     url: '/v1/group/revokeGroupMessage',
     glbUrl: '/v1/group/revokeGroupMessage'
-  }
+  },
+  // 我的收藏增量接口 id page limit 国内不维护
+  getMyCollectionList: {
+    method: 'post',
+    url: '/v2/friend/incrementCollectList',
+    glbUrl: '/v2/friend/incrementCollectList'
+  },
+  
 };

@@ -1,0 +1,419 @@
+
+
+<template>
+  <div class="collect">
+    <!-- 左侧分类导航 -->
+    <div class="collect-sidebar" v-loading="syncLoading">
+      <div class="sidebar-header">
+        <!-- 搜索框 -->
+        <div class="search-box">
+          <el-input
+            v-model="searchKeyword"
+            :placeholder="getI18nPath('search')"
+            prefix-icon="Search"
+            clearable
+            @input="handleSearch"
+          />
+        </div>
+      </div>
+      
+      <div class="category-list">
+        <div
+          v-for="category in categoryList"
+          :key="category.type"
+          :class="['category-item', { active: activeCategory === category.type }]"
+          @click="switchCategory(category.type)"
+        >
+          <div class="category-icon">
+            <img :src="category.icon" alt="">
+          </div>
+          <div class="category-info">
+            <div class="category-name">{{ category.label }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧内容区域 -->
+    <div class="collect-main">
+      <!-- 顶部标题栏 -->
+      <div class="main-header">
+        <div class="header-title">
+          <h2>{{ getCurrentCategoryLabel() }}</h2>
+        </div>
+      </div>
+
+      <!-- 收藏内容列表 -->
+      <div class="collect-content" v-loading="loading">
+        <div v-if="collectionList.length === 0" class="empty-state">
+          <el-empty description="暂无收藏内容" />
+        </div>
+        
+        <div v-else class="collection-list">
+          <div 
+            v-for="item in collectionList" 
+            :key="item.id" 
+            class="collection-list-item"
+            @contextmenu="handleContextMenu($event, item)"
+          >
+            <!-- 图片与视频 -->
+            <ImageVideoItem
+              v-if="item.fileType === '6' || item.fileType === '12'"
+              :item="item"
+              @click="handleCardClick(item)"
+            />
+
+            <!-- 文件 -->
+            <FileItem
+              v-else-if="item.fileType === '7'"
+              :item="item"
+              @click="handleCardClick(item)"
+            />
+
+            <!-- 链接 -->
+            <LinkItem
+              v-else-if="item.fileType === '8'"
+              :item="item"
+              @click="handleCardClick(item)"
+            />
+
+            <!-- 聊天记录 -->
+            <ChatItem
+              v-else-if="item.fileType === '9' || item.fileType === '10'"
+              :item="item"
+              @click="handleCardClick(item)"
+            />
+
+            <!-- 其他类型，使用文件组件 -->
+            <FileItem
+              v-else
+              :item="item"
+              @click="handleCardClick(item)"
+            />
+            <div class="item-info">
+                <div class="sender-name">{{ item.sendUserName }}</div>
+                <div class="create-time">{{ formatDay(item.createTime) }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 右键菜单 -->
+    <CollectionContextMenu
+      ref="contextMenuRef"
+      :item="currentContextItem"
+      @delete="handleDeleteCollection"
+      @forward="handleForwardCollection"
+      @close="handleCloseContextMenu"
+    />
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted } from 'vue'
+import { useCollection } from '@/composables/useCollection'
+import { ImageVideoItem, FileItem, LinkItem, ChatItem } from './MessageTypes'
+import CollectionContextMenu from './CollectionContextMenu.vue'
+import all from '@/assets/images/collect/all.png'
+import recent from '@/assets/images/collect/recent.png'
+import link from '@/assets/images/collect/link.png'
+import img from '@/assets/images/collect/img.png'
+import message from '@/assets/images/collect/message.png'
+import file from '@/assets/images/collect/file.png'
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+import { formatDay } from '@/common/utils/time'
+import { ElMessage } from 'element-plus'
+
+// 使用收藏管理 composable
+const {
+  loading,
+  collections,
+  getCollectionsByType,
+  updateOperateTime,
+  searchCollections,
+  filterByType,
+  syncCollectToTable,
+  syncLoading,
+  removeCollection
+} = useCollection()
+
+// 响应式数据
+const searchKeyword = ref('')
+const activeCategory = ref('all')
+
+// 右键菜单相关
+const contextMenuRef = ref(null)
+const currentContextItem = ref(null)
+
+// 计算属性
+const collectionList = computed(() => collections.value)
+
+// 分类配置
+const categoryList = ref([
+  { type: 'all', label: getI18nPath('all'), icon: all },
+  { type: 'recent', label: getI18nPath('recent'), icon: recent },
+  { type: '8', label: getI18nPath('link'), icon: link },
+  { type: '6', label: getI18nPath('img'), icon: img },
+  { type: '9', label: getI18nPath('message'), icon: message },
+  { type: '7', label: getI18nPath('file'), icon: file }
+])
+
+// 获取当前分类标签
+const getCurrentCategoryLabel = () => {
+  const category = categoryList.value.find(cat => cat.type === activeCategory.value)
+  return category ? category.label : getI18nPath('all')
+}
+
+// 获取收藏列表
+const getCollectionListByType = async () => {
+  const params = activeCategory.value
+  await getCollectionsByType(params)
+}
+
+
+
+// 切换分类
+const switchCategory = async (type) => {
+  activeCategory.value = type
+  await filterByType(type === 'all' ? null : type)
+}
+
+// 搜索处理
+const handleSearch = async () => {
+  await searchCollections(searchKeyword.value)
+}
+
+
+// 处理卡片点击事件
+const handleCardClick = async (item) => {
+  // 点击卡片直接更新操作时间
+  await handleUpdateOperateTime(item.id)
+}
+
+// 更新操作时间
+const handleUpdateOperateTime = async (id) => {
+  const success = await updateOperateTime(id)
+  if (success) {
+    getCollectionListByType()
+  }
+}
+
+// 处理右键菜单
+const handleContextMenu = (event, item) => {
+  event.preventDefault()
+  event.stopPropagation()
+  currentContextItem.value = item
+  contextMenuRef.value?.show(event, item)
+}
+
+// 处理删除收藏
+const handleDeleteCollection = async (item) => {
+  try {
+    const success = await removeCollection(item.id)
+    if (success) {
+      ElMessage.success('删除成功')
+      await getCollectionListByType()
+    } else {
+      ElMessage.error('删除失败')
+    }
+  } catch (error) {
+    console.error('删除收藏失败:', error)
+    ElMessage.error('删除失败')
+  }
+}
+
+// 处理转发收藏
+const handleForwardCollection = (item) => {
+  // TODO: 实现转发功能
+  ElMessage.info('转发功能待实现')
+  console.log('转发收藏:', item)
+}
+
+// 关闭右键菜单
+const handleCloseContextMenu = () => {
+  currentContextItem.value = null
+}
+
+
+// 组件挂载时获取数据
+onMounted(async() => {
+ await syncCollectToTable()
+ getCollectionListByType()
+})
+
+</script>
+
+<style lang="less" scoped>
+.collect {
+  width: 100%;
+  height: 100%;
+  background-color: #F7F7F7;
+  display: flex;
+}
+
+// 左侧分类导航
+.collect-sidebar {
+  width: 240px;
+  height: 100%;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  
+  .sidebar-header {
+    padding: 16px 16px;
+    border-bottom: 1px solid #dddddd;
+    :deep(.el-input__wrapper) {
+        background: #eaeaea !important;
+        font-size: 12px;
+    }
+  }
+  
+  .category-list {
+    flex: 1;
+    padding: 0;
+    overflow-y: auto;
+    
+    .category-item {
+      display: flex;
+      align-items: center;
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-radius: 0;
+      margin: 0;
+      
+      &:hover {
+        background-color: #f8f9fa;
+      }
+      
+      &.active {
+        background-color: #DEDEDE;
+        
+        .category-name {
+          color: #1890ff;
+          font-weight: 500;
+        }
+      }
+      
+      .category-icon {
+        margin-right: 12px;
+        color: #666666;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        img {
+            width: 20px;
+            height: 20px;
+          }
+      }
+      
+      .category-info {
+        flex: 1;
+        
+        .category-name {
+          font-size: 14px;
+          color: #333333;
+          font-weight: 400;
+        }
+      }
+    }
+  }
+}
+
+// 右侧主内容区
+.collect-main {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #EDEDED;
+  margin-left: 1px;
+  
+  .main-header {
+    padding: 24px 32px 20px;
+    background-color: #EDEDED;
+    border-bottom: 1px solid #D5D5D5;
+    .header-title {
+      h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 500;
+        color: #333333;
+      }
+    }
+  }
+  
+  .collect-content {
+    flex: 1;
+    padding: 16px 6%;
+    overflow-y: auto;
+    background-color: #EDEDED;
+    
+    .empty-state {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 400px;
+    }
+    
+    .collection-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      &-item {
+        width: 100%;
+        min-width: 0;
+        background-color: #ffffff;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        cursor: pointer;
+        
+        &:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transform: translateY(-1px);
+        }
+        .item-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            
+            .sender-name {
+                font-size: 14px;
+                color: #999999;
+                flex: 1;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            
+            .create-time {
+                font-size: 12px;
+                color: #cccccc;
+                margin-left: 8px;
+                flex-shrink: 0;
+            }
+        }
+      }
+    }
+  }
+}
+
+
+
+.empty-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 300px;
+}
+</style>

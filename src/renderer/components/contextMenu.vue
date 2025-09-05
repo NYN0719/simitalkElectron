@@ -40,6 +40,7 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const menuRef = ref(null);
 import useTranslate from "@/hook/useTranslate";
+import { collectMessage, canCollectMessage } from "@/composables/useCollection";
 // 用于计算菜单的位置，确保不超出屏幕边界
 const calculateMenuPosition = (x, y) => {
   const windowWidth = window.innerWidth;
@@ -747,6 +748,22 @@ const clearTranslate = async()=>{
  await chatStore.clearTableMsgTranslateStatus(true)
  hideMenu()
 }
+
+// 收藏消息
+const collectCurrentMessage = async () => {
+  try {
+    await collectMessage(chatItemObj.value, nowSession.value)
+    createMessage(getI18nPath('collectSuccess'))
+  } catch (error) {
+    createMessage(error.message || getI18nPath('collectFailed'))
+  }
+  hideMenu()
+}
+
+// 检查是否可以收藏
+const canCollect = computed(() => {
+  return canCollectMessage(chatItemObj.value)
+})
 </script>
 <template>
   <div class="context-menu-box" v-if="contextMenuObj.show">
@@ -780,6 +797,9 @@ const clearTranslate = async()=>{
         <li @click="multiSelect" v-if="showMultiSelect">{{ getI18nPath('multiSelect') }}</li>
         <li @click="quote" v-if="isMenuShow || canQuoteMessage">
           {{ getI18nPath('quote') }}
+        </li>
+        <li @click="collectCurrentMessage" v-if="canCollect">
+          {{ getI18nPath('collect') }}
         </li>
         <li
           @click="saveFile"

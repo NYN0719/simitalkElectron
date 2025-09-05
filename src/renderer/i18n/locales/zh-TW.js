@@ -416,6 +416,9 @@ export default {
           confirmRevoke: "確定撤回消息嗎",
           messageContent: "消息內容",
           inputRevokeReason: "請輸入撤回原因",
+          collect: "收藏",
+          collectSuccess: "收藏成功",
+          collectFailed: "收藏失敗",
         },
         createChatList: {
           //創建會話&群組聊天添加刪除
@@ -624,6 +627,8 @@ export default {
           forwardMsgAll: "合併轉發",
           save: "保存",
           delete: "刪除",
+          collect: "收藏",
+          collectSuccess: "收藏成功"
         },
         notificationList: {
           //添加好友提示
@@ -838,6 +843,17 @@ export default {
             confirm:'確認',
             cancel:'取消',
           },
+        },
+        collect:{
+          index:{
+            search:'搜尋文件、連結、圖片與視頻、聊天記錄',
+            all:'全部收藏',
+            recent:'最近使用',
+            link:'連結',
+            img:'圖片與視頻',
+            message:'聊天記錄',
+            file:'文件'
+          }
         }
       },
       hook: {
@@ -1069,6 +1085,12 @@ export default {
           disbandGroup: '解散該群聊'
         }
       },
+      composables: {
+        useCollection: {
+          chatMessages: '{friendName}與{userName}的聊天記錄',
+          groupChatMessages: '群聊的聊天記錄',
+        }
+      }
     },
     index: {
       tittle: "SimiTalk",

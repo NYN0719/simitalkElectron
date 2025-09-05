@@ -6,6 +6,7 @@ import { FORWARD_MSG_TYPE } from "@/constants";
 import { deleteChatFromTable } from "@/common/utils/ipcRendererEvents";
 import { createMessage } from "@/common/plugins/globalMessage";
 import useI18nPath from "@/hook/useI18n";
+import { collectMultipleMessages } from "@/composables/useCollection";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const emit = defineEmits([
   "saveDialogVisible",
@@ -114,6 +115,16 @@ const deleteMessages = () => {
       // 取消删除操作
     });
 };
+const collect = async () => {
+  if (selectedCount.value === 0) {
+    createMessage(getI18nPath('choseMsgTips'));
+    return;
+  }
+  const list = chatStore.multiSelectMessages
+  await collectMultipleMessages(list,chatStore.nowSession)
+  createMessage(getI18nPath('collectSuccess'))
+  chatStore.setMultiSelect(false)
+};
 </script>
 <template>
   <div class="multi-select-bar-container" :style="{ height: `${sidebarHeight}px` }">
@@ -137,7 +148,12 @@ const deleteMessages = () => {
             </div>
             <span>{{ getI18nPath('forwardMsgAll') }}</span>
           </div>
-    
+          <div class="action-item" @click="collect">
+            <div class="action-icon">
+              <img src="@/assets/images/forward/collect.png" :alt="getI18nPath('collect')" />
+            </div>
+            <span>{{ getI18nPath('collect') }}</span>
+          </div>
           <div class="action-item" @click="saveToComputer">
             <div class="action-icon">
               <img src="@/assets/images/forward/save.png" :alt="getI18nPath('save')" />

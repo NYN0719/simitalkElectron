@@ -1,4 +1,3 @@
-
 export default {
   message: {
     main: {
@@ -416,6 +415,9 @@ export default {
           confirmRevoke:'确定撤回消息吗',
           messageContent:'消息内容',
           inputRevokeReason:'请输入撤回原因',
+          collect: "收藏",
+          collectSuccess: "收藏成功",
+          collectFailed: "收藏失败",
         },
         createChatList: {
           //创建会话&群聊添加删除
@@ -623,6 +625,8 @@ export default {
           forwardMsgAll: "合并转发",
           save: "保存",
           delete: "删除",
+          collect: "收藏",
+          collectSuccess: "收藏成功"
         },
         notificationList: {
           //添加好友提示
@@ -836,6 +840,17 @@ export default {
             confirm:'确定',
             cancel:'取消',
           },
+        },
+        collect:{
+          index:{
+            search:'搜索文件、链接、图片与视频、聊天记录',
+            all:'全部收藏',
+            recent:'最近使用',
+            link:'链接',
+            img:'图片与视频',
+            message:'聊天记录',
+            file:'文件'
+          }
         }
       },
       hook: {
@@ -1068,6 +1083,12 @@ export default {
           title:'群组管理',
         },  
       },
+      composables: {
+        useCollection: {
+          chatMessages: '{friendName}与{userName}的聊天记录',
+          groupChatMessages: '群聊的聊天记录',
+        }
+      }
     },
     index: {
       tittle: "私米",

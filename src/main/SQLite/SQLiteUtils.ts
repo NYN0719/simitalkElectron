@@ -8,10 +8,11 @@ import GroupManager from "./groupManager";
 import GroupUserManager from "./groupUserManager";
 import SessionManager from "./sessionManager";
 import VersionManager from "./versionManager";
+import CollectionManager from "./collectionManager";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
 import { notifyRenderer } from "../ipcMain/ipcMainEvents";
 
-import {mockInsertData} from './mockData'
+// import {mockInsertData} from './mockData'
 
 const sqlite3 = sqlite.verbose();
 import ChatManager from "./chatManager.js";
@@ -53,6 +54,7 @@ function initDB(event, userId) {
           FriendManager.createTable(),
           GroupManager.createTable(),
           VersionManager.createTable(),
+          CollectionManager.createTable(),
         ]);
 
         const version = await VersionManager.getCurrentVersion();

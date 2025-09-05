@@ -421,6 +421,9 @@ export default {
           confirmRevoke:'Confirm revoke',
           messageContent:'Message content',
           inputRevokeReason:'Please input revoke reason',
+          collect: "Collect",
+          collectSuccess: "Collected successfully",
+          collectFailed: "Collection failed",
         },
         createChatList: {
           //Create conversation & group chat add/remove
@@ -635,6 +638,8 @@ export default {
           forwardMsgAll: "Combined and forward",
           save: "Save",
           delete: "Delete",
+          collect: "Collect",
+          collectSuccess:'Collect Success'
         },
         notificationList: {
           //Add friend tips
@@ -851,6 +856,17 @@ export default {
             confirm:'Confirm',
             cancel:'Cancel',
           },
+        },
+        collect:{
+          index:{
+            search:'Search files, links, images & videos, chat records',
+            all:'All Collections',
+            recent:'Recently Used',
+            link:'Links',
+            img:'Images & Videos',
+            message:'Chat Records',
+            file:'Files'
+          }
         }
       },
       hook: {
@@ -1120,6 +1136,12 @@ export default {
           title:'Group Management',
         },
       },
+      composables: {
+        useCollection: {
+          chatMessages: 'Chat history between {friendName} and {userName}',
+          groupChatMessages: 'Group chat history',
+        }
+      }
     },
     index: {
       tittle: "SimiTalk",

@@ -301,18 +301,10 @@ onBeforeUnmount(() => {
       </li>
       <li>
         <img
-          v-if="navInd === 1"
-          src="../assets/images/chaticon-chat.png"
+          :src="`../assets/images/${navInd === 1?'chaticon-chat.png':'chaticon.png'}`"
           alt=""
           class="icon-nav"
-          @click="jumpUnreadSession"
-        />
-        <img
-          v-else
-          src="../assets/images/chaticon.png"
-          alt=""
-          class="icon-nav"
-          @click="toggleNav(1)"
+          @click="navInd === 1?jumpUnreadSession:toggleNav(1)"
         />
         <i class="unread" v-if="unreadNum > 0">{{
           unreadNum <= 99 ? unreadNum : "..."
@@ -320,17 +312,18 @@ onBeforeUnmount(() => {
       </li>
       <li>
         <img
-          v-if="navInd === 2"
-          src="../assets/images/txl_click-chat.png"
+          :src="`../assets/images/${navInd === 2?'txl_click-chat.png':'txl_click.png'}`"
           alt=""
           class="icon-nav"
+          @click="navInd === 2?'':toggleNav(2)"
         />
+      </li>
+      <li>
         <img
-          v-else
-          src="../assets/images/txl_click.png"
+          :src="`../assets/images/${navInd === 3?'collect-select.png':'collect.png'}`"
           alt=""
           class="icon-nav"
-          @click="toggleNav(2)"
+          @click="navInd === 3?'':toggleNav(3)"
         />
       </li>
     </ul>
@@ -383,6 +376,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   align-items: center;
   position: relative;
+  flex-shrink: 0;
   app-region: drag;
   .draggable-region {
     width: 100%;

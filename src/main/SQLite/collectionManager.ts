@@ -1,0 +1,299 @@
+import {
+  checkAndAddColumnsIfNeeded,
+  getDatabaseConnection,
+} from "./SQLiteUtils";
+
+interface CollectionDataStruct {
+  id?: number;
+  sendUserId: number; // 发送者用户ID
+  userId: number; // 收藏者用户ID
+  fileName: string; // 文件名
+  fileType: string; // 文件类型
+  fileSizeStr: string; // 文件大小字符串
+  fileSize?: number; // 文件大小
+  oriFileUrl: string; // 原始文件URL
+  fileUrl?: string; // 文件URL
+  linkIconUrl?: string; // 链接图标URL
+  content?: string; // 内容
+  width?: string; // 宽度
+  height?: string; // 高度
+  createTime: string; // 创建时间
+  operateTime?: string; // 操作时间
+  sendUserName: string; // 发送者用户名
+  extractChatContent?: string; // 提取的聊天内容
+  extractUserName?: string; // 提取的用户名
+  firstChatMessage?: string; // 第一条聊天消息
+  iconType?: string; // 图标类型
+  isDeleted: boolean; // 是否删除
+}
+
+class CollectionManager {
+  private tableName: string = "collectionTable";
+  private static instance: CollectionManager;
+
+  // 表的字段
+  fieldsMap = {
+    id: "INTEGER",
+    sendUserId: "INTEGER",
+    userId: "INTEGER",
+    fileName: "VARCHAR",
+    fileType: "VARCHAR",
+    fileSizeStr: "VARCHAR",
+    fileSize: "INTEGER",
+    oriFileUrl: "TEXT",
+    fileUrl: "TEXT",
+    linkIconUrl: "TEXT",
+    content: "TEXT",
+    width: "VARCHAR",
+    height: "VARCHAR",
+    createTime: "VARCHAR",
+    operateTime: "VARCHAR",
+    sendUserName: "VARCHAR",
+    extractChatContent: "TEXT",
+    extractUserName: "VARCHAR",
+    firstChatMessage: "TEXT",
+    iconType: "VARCHAR",
+    isDeleted: "INTEGER",
+    videoImageUrl:"VARCHAR",
+    localUrl:"VARCHAR"
+  };
+
+  constructor() {}
+
+  static getInstance() {
+    if (!CollectionManager.instance) {
+      CollectionManager.instance = new CollectionManager();
+    }
+    return CollectionManager.instance;
+  }
+
+  async createTable() {
+    const createTableSql = `CREATE TABLE IF NOT EXISTS ${this.tableName}(
+      id INTEGER PRIMARY KEY UNIQUE,
+      sendUserId INTEGER,
+      userId INTEGER,
+      fileName VARCHAR,
+      fileType VARCHAR,
+      fileSizeStr VARCHAR,
+      fileSize INTEGER,
+      oriFileUrl TEXT,
+      fileUrl TEXT,
+      linkIconUrl TEXT,
+      content TEXT,
+      width VARCHAR,
+      height VARCHAR,
+      createTime VARCHAR,
+      operateTime VARCHAR,
+      sendUserName VARCHAR,
+      extractChatContent TEXT,
+      extractUserName VARCHAR,
+      firstChatMessage TEXT,
+      iconType VARCHAR,
+      isDeleted INTEGER DEFAULT 0,
+      videoImageUrl VARCHAR,
+      localUrl VARCHAR
+    )`;
+
+    const db = getDatabaseConnection();
+    return new Promise<void>((resolve, reject) => {
+      db?.run(createTableSql, (err) => {
+        if (err) {
+          reject(err);
+        } else {
+          checkAndAddColumnsIfNeeded(this.tableName, this.fieldsMap);
+          resolve();
+        }
+      });
+    });
+  }
+
+  // 添加收藏
+  async addCollection(item: CollectionDataStruct): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      const sql = `INSERT OR REPLACE INTO ${this.tableName} 
+        (id,sendUserId, userId, fileName, fileType, fileSizeStr, fileSize, oriFileUrl, fileUrl, linkIconUrl, content, width, height, createTime, operateTime, sendUserName, extractChatContent, extractUserName, firstChatMessage, iconType, isDeleted) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+
+      const params = [
+        item.id || null,
+        item.sendUserId,
+        item.userId,
+        item.fileName || "",
+        item.fileType || "",
+        item.fileSizeStr || "",
+        item.fileSize || null,
+        item.oriFileUrl || "",
+        item.fileUrl || "",
+        item.linkIconUrl || "",
+        item.content || "",
+        item.width || "",
+        item.height || "",
+        item.createTime,
+        item.operateTime || null,
+        item.sendUserName,
+        item.extractChatContent || null,
+        item.extractUserName || null,
+        item.firstChatMessage || null,
+        item.iconType || null,
+        item.isDeleted ? 1 : 0,
+      ];
+
+      const db = getDatabaseConnection();
+      db?.run(sql, params, function (err) {
+        if (err) {
+          console.error("addCollection error:", err);
+          reject(err);
+        } else {
+          resolve();
+        }
+      });
+    });
+  }
+  // 批量插入
+  async batchAddCollection(items: CollectionDataStruct[]): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      const db = getDatabaseConnection();
+      db?.serialize(() => {
+        const insertSql = `INSERT OR REPLACE INTO ${this.tableName}
+          (id,sendUserId, userId, fileName, fileType, fileSizeStr, fileSize, oriFileUrl, fileUrl, linkIconUrl, content, width, height, createTime, operateTime, sendUserName, extractChatContent, extractUserName, firstChatMessage, iconType, isDeleted)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+
+        items.forEach((item) => {
+          const params = [
+            item.id || null,
+            item.sendUserId,
+            item.userId,
+            item.fileName || "",
+            item.fileType || "",
+            item.fileSizeStr || "",
+            item.fileSize || null,
+            item.oriFileUrl || "",
+            item.fileUrl || "",
+            item.linkIconUrl || "",
+            item.content || "",
+            item.width || "",
+            item.height || "",
+            item.createTime,
+            item.operateTime || null,
+            item.sendUserName,
+            item.extractChatContent || null,
+            item.extractUserName || null,
+            item.firstChatMessage || null,
+            item.iconType || null,
+            item.isDeleted ? 1 : 0,
+          ];
+
+          db?.run(insertSql, params, function (err) {
+            if (err) {
+              console.error("batchAddCollection error:", err);
+              reject(err);
+            }
+          });
+        });
+        resolve();
+      });
+    });
+  }
+
+  // 删除收藏
+  async removeCollection(id: number): Promise<void> {
+    const sql = `UPDATE ${this.tableName} SET isDeleted = 1 WHERE id = ?`;
+    const db = getDatabaseConnection();
+    return new Promise<void>((resolve, reject) => {
+      db?.run(sql, [id], function (err) {
+        if (err) {
+          console.error("removeCollection error:", err);
+          reject(err);
+        } else {
+          resolve();
+        }
+      });
+    });
+  }
+
+  // 获取收藏列表
+  async getCollectionListByType(
+    fileType: string = "all"
+  ): Promise<CollectionDataStruct[]> {
+    let whereClause = "WHERE isDeleted = 0";
+    const queryParams: any[] = [];
+
+    // 按文件类型筛选
+    if (fileType && fileType != "all") {
+      // 最近使用，判断逻辑operateTime和createTime 都存在且不相等
+      if(fileType == 'recent'){
+        whereClause += " AND (operateTime IS NOT NULL AND createTime IS NOT NULL AND operateTime != createTime)";
+      }else{
+        if (fileType == "6") {
+          // 图片与视频包含类型6和12
+          whereClause += " AND (fileType = '6' OR fileType = '12')";
+        } else {
+          whereClause += " AND fileType = ?";
+          queryParams.push(fileType);
+        }
+      }
+      
+    }
+
+    const sql = `SELECT * FROM ${this.tableName} ${whereClause} ORDER BY 
+      CASE WHEN operateTime IS NOT NULL THEN operateTime ELSE createTime END DESC`;
+
+    const db = getDatabaseConnection();
+
+    return new Promise((resolve, reject) => {
+      db?.all(sql, queryParams, (err, rows: any[]) => {
+        if (err) {
+          console.error("getCollectionList error:", err);
+          reject(err);
+        } else {
+          // 转换数据类型
+          const collections = rows.map((row) => ({
+            ...row,
+            isDeleted: row.isDeleted === 1,
+          }));
+          resolve(collections);
+        }
+      });
+    });
+  }
+
+  // 更新操作时间
+  async updateOperateTime(id: number): Promise<void> {
+    const operateTime = new Date()
+      .toISOString()
+      .replace("T", " ")
+      .substring(0, 19);
+    const sql = `UPDATE ${this.tableName} SET operateTime = ? WHERE id = ? AND isDeleted = 0`;
+    const db = getDatabaseConnection();
+
+    return new Promise<void>((resolve, reject) => {
+      db?.run(sql, [operateTime, id], function (err) {
+        if (err) {
+          console.error("updateOperateTime error:", err);
+          reject(err);
+        } else {
+          resolve();
+        }
+      });
+    });
+  }
+
+  // 获取id最大的收藏
+  async getLastRowId(): Promise<number> {
+    const sql = `SELECT id FROM ${this.tableName} ORDER BY id DESC LIMIT 1`;
+    const db = getDatabaseConnection();
+    return new Promise((resolve, reject) => {
+      db?.get(sql, (err, row: any) => {
+        if (err) {
+          console.error("getLastRowId error:", err);
+          reject(err);
+        } else {
+          resolve(row?.id || null);
+        }
+      });
+    });
+  }
+}
+
+export default CollectionManager.getInstance();
+export type { CollectionDataStruct };

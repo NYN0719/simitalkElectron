@@ -6,6 +6,7 @@ import friendList from "@/components/friendList.vue";
 import contextMenu from "@/components/contextMenu.vue";
 import userInfoCard from "@/components/userInfoCard.vue";
 import prviewDialong from "@/components/prviewDialong.vue";
+import Collect from "@/components/collect/index.vue";
 import { useChatStore } from "@/store/pinia";
 import { useWhiteListStore } from "@/store/whiteList";
 import { setState, getState } from "@/store";
@@ -112,6 +113,7 @@ onMounted(() => {
     <draggable-region></draggable-region>
     <home-main v-show="navIndex === 1"></home-main>
     <friend-list v-if="navIndex === 2"></friend-list>
+    <Collect v-if="navIndex === 3"></Collect>
     <context-menu></context-menu>
     <user-info-card></user-info-card>
     <prviewDialong></prviewDialong>
