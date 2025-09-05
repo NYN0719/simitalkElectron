@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+
+  <!-- 允许网络访问（如果需要联网） -->
+  <key>com.apple.security.network.client</key>
+  <true/>
+
+  <!-- 允许读取用户下载、文稿等目录（可选，根据需要） -->
+  <key>com.apple.security.files.user-selected.read-write</key>
+  <true/>
+
+  <!-- 允许使用麦克风 -->
+  <key>com.apple.security.device.microphone</key>
+  <true/>
+
+
+  <!-- 如果需要 Apple Events（如控制其他应用） -->
+  <!-- <key>com.apple.security.automation.apple-events</key>
+  <true/> -->
+</dict>
+</plist>

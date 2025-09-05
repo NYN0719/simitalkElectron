@@ -38,7 +38,7 @@ mac:
     - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
   notarize: false
   identity: null
-  hardenedRuntime: false
+  hardenedRuntime: true
 dmg:
   artifactName: ${name}-GLOBAL-${buildVersion}-dev.${ext}
 linux:
