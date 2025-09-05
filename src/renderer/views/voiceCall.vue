@@ -109,7 +109,7 @@
                 <div class="d2">{{getI18nPath('closeWindowToEndCall')}}</div>
                 <div class="buttons" slot="footer">
                     <el-button type="primary" @click="cancelCall">{{getI18nPath('endCall')}}</el-button>
-                    <el-button  @click="dialogVisible = false">{{getI18nPath('cancel')}}</el-button>
+                    <el-button  type="text" @click="dialogVisible = false">{{getI18nPath('cancel')}}</el-button>
                 </div>
             </div>
         </el-dialog>
@@ -627,6 +627,51 @@ function handleImageError(event) {
             align-items: center;
             justify-content: center;
             user-select: none;
+            box-sizing: border-box;
+            position: relative;
+            
+            &:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            }
+            
+            &:active {
+                transform: translateY(0);
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            
+            &.el-button--primary {
+                background-color: #409EFF;
+                border-color: #409EFF;
+                color: #fff;
+                
+                &:hover {
+                    background-color: #66b1ff;
+                    border-color: #66b1ff;
+                }
+                
+                &:active {
+                    background-color: #3a8ee6;
+                    border-color: #3a8ee6;
+                }
+            }
+            
+            &:not(.el-button--primary) {
+                background-color: #fff;
+                border-color: #dcdfe6;
+                color: #606266;
+                
+                &:hover {
+                    background-color: #f5f7fa;
+                    border-color: #c0c4cc;
+                    color: #409EFF;
+                }
+                
+                &:active {
+                    background-color: #ecf5ff;
+                    border-color: #b3d8ff;
+                }
+            }
         }
     }
 }
