@@ -109,7 +109,14 @@ ipcMain.on('voice-call-accept', async (event, data) => {
         time: 0,
         isNew: false
     });
+    voiceCall.isOnCall = true;
 });
+
+ipcMain.on('voice-call-status', async (event, data) => {
+    if(data.isOnCall && voiceCall){
+        voiceCall.isOnCall = data.isOnCall;
+    }
+})
 let offlineTimeout;
 export async function handleOfflineMessage(message) {
     console.log("voice:handleOfflineMessage", message);
@@ -246,7 +253,7 @@ export async function handleVoiceCallMessage(message) {
         case 3:
         case 4:
             await delay(2000);
-            if(voiceCall && voiceCall.thirdID === message.clientTableId) {
+            if(voiceCall && voiceCall.isOnCall && voiceCall.thirdID === message.clientTableId) {
                 break;
             }
         case 5:
@@ -286,6 +293,7 @@ class VoiceCall {
     messageId = "";
     window = null;
     timeoutTimer = null; // 超时计时器
+    isOnCall = false; //是否正在通话中
 
     constructor() {
         this.previewWindowOptions = {

@@ -134,6 +134,7 @@ import rejectIcon from '@/assets/images/voice/reject.png'
 import acceptIcon from '@/assets/images/voice/accept.png'
 import ring from '@/assets/voice.mp3';
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import {ipcMain} from "electron";
 
 const {ipcRenderer} = window.electron
 const route = useRoute();
@@ -494,6 +495,9 @@ function startCountTime() {
     timeInterval = setInterval(() => {
         time.value++;
     }, 1000);
+    ipcMain.send("voice-call-status",{
+        isOnCall: true,
+    })
 }
 
 // 处理图片加载错误
