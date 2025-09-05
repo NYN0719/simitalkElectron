@@ -214,7 +214,12 @@ export async function handleVoiceCallMessage(message) {
                 return;
             }
 
-            await systemPreferences.askForMediaAccess('microphone')
+            try {
+                await systemPreferences.askForMediaAccess('microphone')
+            }catch(e){
+                console.error('请求权限错误', e);
+            }
+
             voiceCall = new VoiceCall();
             voiceCall.isSelf = false;
             voiceCall.currentUser = userInfo;
