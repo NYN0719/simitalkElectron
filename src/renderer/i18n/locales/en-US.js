@@ -478,7 +478,7 @@ export default {
           cancel: "Cancel",
           recentUse: "Recently used",
           allEmoji: "All emojis",
-          search: "Search",
+          search: "Support search by remark、nickname、CID",
           allUser: "Everyone",
           messageTooLong:'Message too long, please re-enter!',
           notActive:'Unregistered',
