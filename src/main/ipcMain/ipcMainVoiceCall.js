@@ -235,6 +235,9 @@ export async function handleVoiceCallMessage(message) {
         case 3:
         case 4:
             await delay(2000);
+            if(voiceCall && voiceCall.thirdID === message.clientTableId) {
+                break;
+            }
         case 5:
         case 6:
         case 7:
