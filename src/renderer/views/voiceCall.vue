@@ -189,7 +189,6 @@ userAvatar.value = `file://${path}`;
 let rtc = {
     localAudioTrack: null,
     client: null,
-    remoteAudioTrack: null,
 };
 
 const audio = new Audio();
@@ -453,7 +452,7 @@ function acceptCall(){
 }
 
 async function cancelCall(){
-    console.log("voice: cancelCall");
+    console.trace("voice: cancelCall");
     if (timeInterval) {
         clearInterval(timeInterval);
         timeInterval = null;

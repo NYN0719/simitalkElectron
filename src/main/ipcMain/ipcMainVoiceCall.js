@@ -189,7 +189,7 @@ export async function handleVoiceCallMessage(message) {
                     objectType: '1',
                 }
                 sendMsg(socketMsg);
-                await setSession(message,1,true);
+
 
 
                 const msgData = {
@@ -205,6 +205,7 @@ export async function handleVoiceCallMessage(message) {
                 };
                 await ChatManager.insertChatData({ ...msgData, sessionID: message.sendUserId, chatType: 0 })
                 pushDataChat({ msgData, thirdID: message.sendUserId, isSelf: false })
+                await setSession(message,1,true);
                 return;
             }
 
