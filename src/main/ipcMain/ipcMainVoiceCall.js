@@ -1,4 +1,4 @@
-import { ipcMain, app } from 'electron';
+import {ipcMain, app, session} from 'electron';
 import windowManager from '../utils/windowManager';
 import { getState } from "../ele-store";
 import { sendMsg } from "../socket/index.js";
@@ -212,6 +212,15 @@ export async function handleVoiceCallMessage(message) {
             if(isSelfMsg){
                 return;
             }
+
+            session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
+                if (permission === 'media') {
+                  // 允许麦克风、摄像头权限
+                  callback(true)
+                } else {
+                  callback(false)
+                }
+            })
             voiceCall = new VoiceCall();
             voiceCall.isSelf = false;
             voiceCall.currentUser = userInfo;
