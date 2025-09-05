@@ -152,7 +152,7 @@ export async function handleVoiceCallMessage(message) {
     }
 
 
-    const oldData = ChatManager.getChatDataByClientMsgID(message.messageBody.messageId,message.clientTableId);
+    const oldData = ChatManager.getChatDataByClientMsgID(message.messageBody.recordID,message.clientTableId);
     if(oldData && oldData.msgContent){
         const d = JSON.parse(oldData.msgContent);
         if(d.callState && d.callState > callData.callState){
