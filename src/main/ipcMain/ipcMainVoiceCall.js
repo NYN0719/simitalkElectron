@@ -1,4 +1,4 @@
-import {ipcMain, app, systemPreferences} from 'electron';
+import {ipcMain, app, systemPreferences, powerMonitor} from 'electron';
 import windowManager from '../utils/windowManager';
 import { getState } from "../ele-store";
 import { sendMsg } from "../socket/index.js";
@@ -117,6 +117,13 @@ ipcMain.on('voice-call-status', async (event, data) => {
         voiceCall.isOnCall = data.isOnCall;
     }
 })
+powerMonitor.on('suspend', () => {
+    if(voiceCall) {
+        voiceCall.clearTimeoutTimer();
+        voiceCall.window.destroy();
+    }
+});
+
 let offlineTimeout;
 export async function handleOfflineMessage(message) {
     console.log("voice:handleOfflineMessage", message);
@@ -324,6 +331,8 @@ class VoiceCall {
             },
 
         };
+
+
     }
     async openVoiceWindow() {
         const friendInfo = await FriendManager.getFriendByUserId(this.thirdID);
