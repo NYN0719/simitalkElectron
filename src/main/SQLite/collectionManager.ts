@@ -54,8 +54,10 @@ class CollectionManager {
     firstChatMessage: "TEXT",
     iconType: "VARCHAR",
     isDeleted: "INTEGER",
-    videoImageUrl:"VARCHAR",
-    localUrl:"VARCHAR"
+    videoImageLocalUrl: "VARCHAR", //以下是新增字段
+    videoImageDownloadStatus: "VARCHAR",
+    localUrl: "VARCHAR",
+    downloadStatus: "VARCHAR",
   };
 
   constructor() {}
@@ -90,8 +92,10 @@ class CollectionManager {
       firstChatMessage TEXT,
       iconType VARCHAR,
       isDeleted INTEGER DEFAULT 0,
-      videoImageUrl VARCHAR,
-      localUrl VARCHAR
+      videoImageLocalUrl VARCHAR,
+      videoImageDownloadStatus VARCHAR,
+      localUrl VARCHAR,
+      downloadStatus VARCHAR
     )`;
 
     const db = getDatabaseConnection();
@@ -111,8 +115,8 @@ class CollectionManager {
   async addCollection(item: CollectionDataStruct): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       const sql = `INSERT OR REPLACE INTO ${this.tableName} 
-        (id,sendUserId, userId, fileName, fileType, fileSizeStr, fileSize, oriFileUrl, fileUrl, linkIconUrl, content, width, height, createTime, operateTime, sendUserName, extractChatContent, extractUserName, firstChatMessage, iconType, isDeleted) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+        (id,sendUserId, userId, fileName, fileType, fileSizeStr, fileSize, oriFileUrl, fileUrl, linkIconUrl, content, width, height, createTime, operateTime, sendUserName, extractChatContent, extractUserName, firstChatMessage, iconType, isDeleted, downloadStatus) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
       const params = [
         item.id || null,
@@ -136,6 +140,7 @@ class CollectionManager {
         item.firstChatMessage || null,
         item.iconType || null,
         item.isDeleted ? 1 : 0,
+        "silence",
       ];
 
       const db = getDatabaseConnection();
@@ -154,9 +159,34 @@ class CollectionManager {
     return new Promise<void>((resolve, reject) => {
       const db = getDatabaseConnection();
       db?.serialize(() => {
-        const insertSql = `INSERT OR REPLACE INTO ${this.tableName}
-          (id,sendUserId, userId, fileName, fileType, fileSizeStr, fileSize, oriFileUrl, fileUrl, linkIconUrl, content, width, height, createTime, operateTime, sendUserName, extractChatContent, extractUserName, firstChatMessage, iconType, isDeleted)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+        // 使用 UPSERT 语法，保留指定字段的原值
+        const upsertSql = `INSERT INTO ${this.tableName} 
+          (id, sendUserId, userId, fileName, fileType, fileSizeStr, fileSize, oriFileUrl, fileUrl, linkIconUrl, content, width, height, createTime, operateTime, sendUserName, extractChatContent, extractUserName, firstChatMessage, iconType, isDeleted)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(id) DO UPDATE SET
+            sendUserId = excluded.sendUserId,
+            userId = excluded.userId,
+            fileName = excluded.fileName,
+            fileType = excluded.fileType,
+            fileSizeStr = excluded.fileSizeStr,
+            fileSize = excluded.fileSize,
+            oriFileUrl = excluded.oriFileUrl,
+            fileUrl = excluded.fileUrl,
+            linkIconUrl = excluded.linkIconUrl,
+            content = excluded.content,
+            width = excluded.width,
+            height = excluded.height,
+            createTime = excluded.createTime,
+            operateTime = excluded.operateTime,
+            sendUserName = excluded.sendUserName,
+            extractChatContent = excluded.extractChatContent,
+            extractUserName = excluded.extractUserName,
+            firstChatMessage = excluded.firstChatMessage,
+            iconType = excluded.iconType,
+            isDeleted = excluded.isDeleted`;
+
+        let completedCount = 0;
+        const totalCount = items.length;
 
         items.forEach((item) => {
           const params = [
@@ -183,14 +213,24 @@ class CollectionManager {
             item.isDeleted ? 1 : 0,
           ];
 
-          db?.run(insertSql, params, function (err) {
+          db?.run(upsertSql, params, function (err) {
             if (err) {
               console.error("batchAddCollection error:", err);
               reject(err);
+              return;
+            }
+
+            completedCount++;
+            if (completedCount === totalCount) {
+              resolve();
             }
           });
         });
-        resolve();
+
+        // 如果没有数据需要处理，直接resolve
+        if (totalCount === 0) {
+          resolve();
+        }
       });
     });
   }
@@ -221,9 +261,10 @@ class CollectionManager {
     // 按文件类型筛选
     if (fileType && fileType != "all") {
       // 最近使用，判断逻辑operateTime和createTime 都存在且不相等
-      if(fileType == 'recent'){
-        whereClause += " AND (operateTime IS NOT NULL AND createTime IS NOT NULL AND operateTime != createTime)";
-      }else{
+      if (fileType == "recent") {
+        whereClause +=
+          " AND (operateTime IS NOT NULL AND createTime IS NOT NULL AND operateTime != createTime)";
+      } else {
         if (fileType == "6") {
           // 图片与视频包含类型6和12
           whereClause += " AND (fileType = '6' OR fileType = '12')";
@@ -232,7 +273,6 @@ class CollectionManager {
           queryParams.push(fileType);
         }
       }
-      
     }
 
     const sql = `SELECT * FROM ${this.tableName} ${whereClause} ORDER BY 
@@ -278,17 +318,50 @@ class CollectionManager {
     });
   }
 
-  // 获取id最大的收藏
-  async getLastRowId(): Promise<number> {
-    const sql = `SELECT id FROM ${this.tableName} ORDER BY id DESC LIMIT 1`;
+  // 更新数据根据id
+  async updateCollectionById(
+    id: number,
+    data: CollectionDataStruct
+  ): Promise<void> {
+    const keys = Object.keys(this.fieldsMap);
+    const updateObj = {};
+    Object.keys(data).forEach((key) => {
+      if (keys.includes(key)) {
+        updateObj[key] = data[key];
+      }
+    });
+    const sql = `UPDATE ${this.tableName} SET ${Object.keys(updateObj)
+      .map((key) => `${key} = ?`)
+      .join(",")} WHERE id = ?`;
     const db = getDatabaseConnection();
-    return new Promise((resolve, reject) => {
-      db?.get(sql, (err, row: any) => {
+    return new Promise<void>((resolve, reject) => {
+      db?.run(sql, [...Object.values(updateObj), id], function (err) {
         if (err) {
-          console.error("getLastRowId error:", err);
+          console.error("updateCollectionById error:", err);
           reject(err);
         } else {
-          resolve(row?.id || null);
+          resolve();
+        }
+      });
+    });
+  }
+  // 获取type 6 和 12 的数据
+  async getMediaList(){
+    const sql = `SELECT * FROM ${this.tableName} WHERE fileType IN ('6', '12') AND isDeleted = 0 ORDER BY
+      CASE WHEN operateTime IS NOT NULL THEN operateTime ELSE createTime END DESC`;
+    const db = getDatabaseConnection();
+    return new Promise((resolve, reject) => {
+      db?.all(sql, (err, rows: any[]) => {
+        if (err) {
+          console.error("getMediaList error:", err);
+          reject(err);
+        } else {
+          // 转换数据类型
+          const collections = rows.map((row) => ({
+            ...row,
+            isDeleted: row.isDeleted === 1,
+          }));
+          resolve(collections);
         }
       });
     });

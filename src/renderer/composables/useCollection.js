@@ -1,4 +1,4 @@
-import { ref, reactive } from 'vue'
+import { ref, reactive,onUnmounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useAsyncData } from '@/api'
 const { ipcRenderer } = window.electron;
@@ -25,7 +25,7 @@ export function useCollection() {
     loading.value = true
     try {
       const list = await ipcRenderer.invoke('getCollectionListByType', type)
-      collections.value = list 
+      collections.value = list
     } catch (error) {
       console.error('获取收藏列表错误:', error)
       return null
@@ -157,6 +157,17 @@ export function useCollection() {
       syncLoading.value = false
     }
   }
+  // 更新数据
+  ipcRenderer.on('updateCollectData',(event,params)=>{
+    console.log('updateCollectData', params)
+    const index = collections.value.findIndex(item => item.id === params.collectId)
+    if (index > -1) {
+      collections.value[index] = Object.assign(collections.value[index], params)
+    }
+  })
+  onUnmounted(()=>{
+    ipcRenderer.removeAllListeners('updateCollectData')
+  })
 
   return {
     // 响应式数据

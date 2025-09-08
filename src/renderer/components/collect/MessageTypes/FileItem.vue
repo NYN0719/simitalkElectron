@@ -6,15 +6,32 @@
     </div>
     
     <div class="item-right">
-      <div class="item-icon" >
+      <div class="item-icon">
         <img v-if="fileTypeIcon" :src="fileTypeIcon" alt="" />
+        <div class="download-icon-box" v-if="!isHasAndExistLocalFile">
+          <img
+          class="download"
+          src="@/assets/images/upload.png"
+          alt=""
+          v-if="!item.downloadStatus||item.downloadStatus == DOWNLOAD_STATUS.SILENCE"
+        />
+        
+        <div v-if="item.downloadStatus == DOWNLOAD_STATUS.PENDING||
+        item.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING">
+          <el-progress type="circle" :percentage="item.progress" :show-text="false" :stroke-width="3" :width="32" class="progress" />
+        </div>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, watch, ref } from 'vue'
+import { encodeFileUrl } from "@/common/utils";
+import { DOWNLOAD_STATUS } from "./index"
+const { ipcRenderer } = window.electron;
+
 const fileTypeImages = {
   0: new URL("@/assets/images/filetype/filetype_0.png", import.meta.url).href,
   1: new URL("@/assets/images/filetype/filetype_1.png", import.meta.url).href,
@@ -48,12 +65,54 @@ const props = defineProps({
 
 const emit = defineEmits(['click', 'update-time'])
 
-const handleClick = () => {
-  emit('click', props.item)
-  // 调用更新最新时间的接口
-  emit('update-time', props.item.id)
+const isHasAndExistLocalFile = ref(true)
+const handleClick = async() => {
+  if(!isHasAndExistLocalFile.value){
+    if(props.item.downloadStatus != DOWNLOAD_STATUS.SILENCE
+    ){
+      return
+    }
+    let fileName = props.item.fileName?props.item.fileName:props.item.oriFileUrl.split('/').pop()
+    ipcRenderer.send('startDownloadCollect',{
+      collectId:props.item.id,
+      fileUrl:props.item.oriFileUrl,
+      fileName:fileName,
+      updateDbKey:'localUrl'
+    })
+  }else{
+    emit('click', props.item)
+    // 调用更新最新时间的接口
+    emit('update-time', props.item.id)
+    const result = await window.electron.ipcRenderer.invoke('open-file', encodeFileUrl(props.item.localUrl));
+    if (result.success) {
+      console.log("文件打开成功");
+    } else {
+      throw new Error(result.error);
+    }
+  }
 }
-
+const checkLocalFileExist = async () => {
+  if (props.item.localUrl) {
+    const result = await window.api.checkFileExists(props.item.localUrl);
+    if (result.exists) {
+      isHasAndExistLocalFile.value = true
+    }else{
+      isHasAndExistLocalFile.value = false
+      props.item.downloadStatus = DOWNLOAD_STATUS.SILENCE
+    }
+  }else{
+    isHasAndExistLocalFile.value = false
+    props.item.downloadStatus = DOWNLOAD_STATUS.SILENCE
+  }
+}
+watch(()=>props.item.downloadStatus,(val)=>{
+  if(val == DOWNLOAD_STATUS.COMPLETED){
+    checkLocalFileExist()
+  }
+})
+onMounted(() => {
+  checkLocalFileExist()
+})
 
 
 </script>
@@ -108,8 +167,29 @@ const handleClick = () => {
       width: 48px;
       height: 48px;
       border-radius: 8px;
+      position: relative;
       img{
         width: 40px;
+      }
+      .download-icon-box {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.2);
+        border-radius: 8px;
+        z-index: 9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      
+        .download {
+          width: 15px;
+          height: 15px;
+          transform: rotate(180deg);
+          padding: 8px;
+          border-radius: 50%;
+          background-color: rgba(0, 0, 0, 0.4);
+        }
       }
     }
   }

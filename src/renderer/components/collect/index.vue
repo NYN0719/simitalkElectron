@@ -57,8 +57,13 @@
             @contextmenu="handleContextMenu($event, item)"
           >
             <!-- 图片与视频 -->
-            <ImageVideoItem
-              v-if="item.fileType === '6' || item.fileType === '12'"
+            <ImageItem
+              v-if="item.fileType === '6'"
+              :item="item"
+              @click="handleCardClick(item)"
+            />
+            <VideoItem
+              v-else-if="item.fileType === '12'"
               :item="item"
               @click="handleCardClick(item)"
             />
@@ -113,7 +118,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useCollection } from '@/composables/useCollection'
-import { ImageVideoItem, FileItem, LinkItem, ChatItem } from './MessageTypes'
+import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem } from './MessageTypes'
 import CollectionContextMenu from './CollectionContextMenu.vue'
 import all from '@/assets/images/collect/all.png'
 import recent from '@/assets/images/collect/recent.png'
@@ -366,7 +371,6 @@ onMounted(async() => {
       flex-direction: column;
       gap: 16px;
       &-item {
-        width: 100%;
         min-width: 0;
         background-color: #ffffff;
         border-radius: 8px;
@@ -380,7 +384,6 @@ onMounted(async() => {
         
         &:hover {
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            transform: translateY(-1px);
         }
         .item-info {
             display: flex;

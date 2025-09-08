@@ -128,7 +128,7 @@ import videojs from "video.js";
 import "video.js/dist/video-js.css";
 import useI18nPath from "@/hook/useI18n";
 import VirtualGrid from "@/components/VirtualGrid.vue";
-import { PREVIEW_SOURCE } from "@/constants/index";
+import { PREVIEW_SOURCE , PREVIEW_MODULE } from "@/constants/index";
 import { encodeFileUrl } from "@/common/utils";
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
@@ -153,7 +153,7 @@ const rotation = ref(0);
 const position = ref({ x: 0, y: 0 });
 const isDragging = ref(false);
 const dragStart = ref({ x: 0, y: 0 });
-
+const moduleName= ref('')
 // 控制导航按钮显示
 const showNavigation = ref(false);
 
@@ -200,6 +200,38 @@ const initUrl = async (query) => {
   }
   getCurrentImageIsBigImage()
 };
+
+const initCollectMedia = async ()=>{
+  const query = {...route.query}
+  const { url, type, id, module } = query;
+
+  mediaUrl.value = encodeFileUrl(url);
+  mediaType.value = type || "image";
+
+  // 重置图片样式
+  scale.value = 1;
+  rotation.value = 0;
+  position.value = { x: 0, y: 0 };
+  updateImageStyle();
+
+  // 从主进程获取媒体列表
+  const result = await ipcRenderer.invoke("get-media-list", {
+    id,
+    module,
+  });
+  console.log(1111,result)
+  if (result && result.length > 0) {
+    currentMediaList.value = result.map((item) => ({
+      ...item,
+      src: `file://${decodeURIComponent(item.localUrl)}`,
+      type: item.type,
+    }));
+    // 找到当前媒体在列表中的索引
+    currentIndex.value = currentMediaList.value.findIndex(
+        (item) => item.id == id
+      );
+  }
+}
 const currentMedia = computed(() => {
   return currentMediaList.value[currentIndex.value];
 });
@@ -563,7 +595,17 @@ onBeforeUnmount(() => {
 });
 
 const initMedia = async (query) => {
-  await initUrl(query);
+  // 区分模块，聊天module默认为空，收藏collect
+  const { module=PREVIEW_MODULE.CHAT } = query
+  console.log(23243234,module)
+
+  if(module&&module === PREVIEW_MODULE.COLLECT){
+    await initCollectMedia(query)
+  }else{
+    await initUrl(query);
+  }
+  moduleName.value = module
+ 
   if (mediaType.value === "video") {
     readyShow.value = false;
     await nextTick();
@@ -573,6 +615,7 @@ const initMedia = async (query) => {
     });
   }
 };
+
 const isShowExpand = ref(false);
 const showAllMedia = () => {
   isShowExpand.value = !isShowExpand.value;
@@ -595,7 +638,7 @@ const getCurrentImageIsBigImage = () => {
   }
 }
 watch(()=>currentIndex.value,(val)=>{
-  if(val !== -1&&currentMediaList.value.length){
+  if(val !== -1&&currentMediaList.value.length&&moduleName.value==PREVIEW_MODULE.CHAT){
     getCurrentImageIsBigImage()
   }
 })
