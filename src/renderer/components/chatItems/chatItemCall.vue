@@ -50,7 +50,7 @@ function getRejectStatus(){
     return false;
   }
   
-  return obj.callTime <= 0;
+  return [3,4,5,6,10].includes(obj.callState);
 }
 
 function getRenderText(data){
