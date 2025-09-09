@@ -34,7 +34,7 @@ const qrCodeWindowOptions = {
 
 // 监听预览请求
 ipcMain.on('open-media-preview', (event, {module='chat',...query}) => {
-  console.log(9999,module)
+  console.log(9999,query)
   if(module==='collect'){
     const { url, type, id} = query;
     windowManager.createWindow(

@@ -31,29 +31,28 @@ import { computed, onMounted, watch, ref } from 'vue'
 import { encodeFileUrl } from "@/common/utils";
 import { DOWNLOAD_STATUS } from "./index"
 const { ipcRenderer } = window.electron;
-
+const defaultImage = new URL("@/assets/images/filetype/filetype_5.png", import.meta.url).href
 const fileTypeImages = {
-  0: new URL("@/assets/images/filetype/filetype_0.png", import.meta.url).href,
-  1: new URL("@/assets/images/filetype/filetype_1.png", import.meta.url).href,
-  2: new URL("@/assets/images/filetype/filetype_2.png", import.meta.url).href,
-  3: new URL("@/assets/images/filetype/filetype_3.png", import.meta.url).href,
-  4: new URL("@/assets/images/filetype/filetype_4.png", import.meta.url).href,
-  5: new URL("@/assets/images/filetype/filetype_5.png", import.meta.url).href,
-  6: new URL("@/assets/images/filetype/filetype_6.png", import.meta.url).href,
+  'docx,doc': new URL("@/assets/images/filetype/filetype_2.png", import.meta.url).href,
+  'xlsx,xls': new URL("@/assets/images/filetype/filetype_3.png", import.meta.url).href,
+  'pdf': new URL("@/assets/images/filetype/filetype_4.png", import.meta.url).href,
+  'zip': new URL("@/assets/images/filetype/filetype_6.png", import.meta.url).href,
 };
 
 // 添加文件类型图标计算属性
 const fileTypeIcon = computed(() => {
   try {
-    const fileType = Number(props.item.fileType);
-    if (fileType >= 0 && fileType <= 6) {
-      return fileTypeImages[fileType];
-    }
-    // 默认返回5
-    return fileTypeImages[5];
+    const fileSuffix = props.item?.oriFileUrl.split('.').pop().toLowerCase();
+    let result = defaultImage
+    Object.keys(fileTypeImages).forEach((key) => {
+      const suffixes = key.split(',');
+      if (suffixes.includes(fileSuffix)) {
+        result = fileTypeImages[key];
+      }
+    });
+    return result
   } catch (error) {
-    console.error("获取文件类型图标时出错:", error);
-    return fileTypeImages[5];
+    return fresult
   }
 })
 const props = defineProps({

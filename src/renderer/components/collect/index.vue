@@ -1,9 +1,9 @@
 
 
 <template>
-  <div class="collect">
+  <div class="collect" v-loading="syncLoading">
     <!-- 左侧分类导航 -->
-    <div class="collect-sidebar" v-loading="syncLoading">
+    <div class="collect-sidebar" >
       <div class="sidebar-header">
         <!-- 搜索框 -->
         <div class="search-box">

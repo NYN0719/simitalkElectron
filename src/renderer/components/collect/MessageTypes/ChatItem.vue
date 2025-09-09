@@ -8,7 +8,7 @@
           :key="msg.name"
           class="chat-preview"
         >
-          <span class="sender">{{ msg.name }}:</span>
+          <span class="sender">{{ msg.name }}</span>
           <span class="text">{{ msg.text }}</span>
         </div>
       </div>

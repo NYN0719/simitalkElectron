@@ -52,7 +52,7 @@ ipcMain.handle("syncCollectToTable", async (event) => {
 
       console.log(`正在同步第 ${currentPage} 页数据...`);
       const response = await useAsyncData('getMyCollectionList', requestParams);
-
+      console.log(121212,response.content?.page.list)
       if (response?.resultCode === '200') {
         const lastUpdateTime = response.content?.lastUpdateTime
         userStore.updateState('collectLastUpdateTime',lastUpdateTime)

@@ -43,7 +43,11 @@ export default class FileSliceDownloader extends EventEmitter {
         // 文件ulr
         this.fileUrl = fileUrl
         // 文件
-        this.fileName = fileName
+        this.fileName = fileName?fileName:'collect_'+Date.now()
+        // 保证有文件后缀
+        if(!this.fileName.includes('.')){
+            this.fileName = `${this.fileName}.${fileUrl.split('.').pop()}`
+        }
         this.signatureUrl = '';
         this.completedChunks = 0; // Track completed chunks
         this.getPrivateFileSignatureResult = null;

@@ -153,7 +153,7 @@ onMounted(async () => {
   .item-preview {
     width: 100px;
     height: 100px;
-    border-radius: 8px;
+    border-radius: 2px;
     overflow: hidden;
     margin-bottom: 12px;
     position: relative;

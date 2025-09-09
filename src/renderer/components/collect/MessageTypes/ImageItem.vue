@@ -103,7 +103,7 @@ onMounted(() => {
     overflow: hidden;
     margin-bottom: 12px;
     position: relative;
-    border-radius: 4px;
+    border-radius: 2px;
     background-color: #f5f5f5;
     img {
       width: 100px;

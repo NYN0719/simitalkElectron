@@ -139,7 +139,6 @@ export function registerMediaHandlers() {
   ipcMain.handle(
     "get-media-list",
     async (event, {module='chat',...rest}) => {
-      console.log(222,module)
       const { id } = rest
       if(module=='collect'){
         return await getCollectMediaList((id))

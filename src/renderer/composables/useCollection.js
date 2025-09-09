@@ -24,6 +24,9 @@ export function useCollection() {
   const getCollectionsByType = async (type) => {
     loading.value = true
     try {
+      if(type==='recent'){
+        await syncCollectToTable()
+      }
       const list = await ipcRenderer.invoke('getCollectionListByType', type)
       collections.value = list
     } catch (error) {
@@ -206,7 +209,7 @@ export async function collectMessage(chatItem, nowSession) {
       sendUserId: chatItem.senderID,
       userId: userInfo.id,
       fileName: getFileName(chatItem),
-      type: getMsgType(chatItem),
+      type: getMsgType(chatItem,nowSession),
       fileSizeStr: getFileSizeStr(chatItem),
       oriFileUrl: getOriFileUrl(chatItem),
       linkIconUrl: getLinkIconUrl(chatItem),
@@ -323,22 +326,22 @@ function getFileName(chatItem) {
 /**
  * 获取文件类型
  */
-function getMsgType(chatItem) {
+function getMsgType(chatItem,nowSession) {
   switch (chatItem.msgType) {
     case 0: // 文本消息
-    case 25: // 自定义文本
-    case 70: // 引用消息
+    case 25: // 引用
       return '9' // 聊天记录类型
     case 1: // 图片
       return '6' // 图片类型
     case 5: // 文件
       return '7' // 文件类型
-    case 8: // 链接
+    case 70: // 链接
       return '8' // 链接类型
     case 13: // 视频
       return '12' // 视频类型
     case 69: // 合并转发
-      return '9' // 聊天记录类型
+     const isGroup = nowSession.thirdType==1
+      return isGroup?'10':'9' // 聊天记录类型
     default:
       return '7' // 默认文件类型
   }

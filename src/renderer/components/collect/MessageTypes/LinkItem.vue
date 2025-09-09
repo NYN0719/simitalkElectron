@@ -5,17 +5,14 @@
     </div>
     
     <div class="item-right">
-      <div class="item-icon">
-        <el-icon size="24">
-          <Link />
-        </el-icon>
-      </div>
+        <img :src="logo" class="logo" alt="" @error="handleLogoError"/>
     </div>
   </div>
 </template>
 
 <script setup>
-import { Link } from '@element-plus/icons-vue'
+import defaultLogo from '@/assets/collect-link.png'
+import { ref, onMounted } from 'vue'
 
 const props = defineProps({
   item: {
@@ -30,18 +27,24 @@ const handleClick = () => {
   emit('click', props.item)
   // 调用更新最新时间的接口
   emit('update-time', props.item.id)
+  window.open(props.item.oriFileUrl, '_blank');
 }
-
+const logo = ref(defaultLogo)
+const handleLogoError = () => {
+  logo.value = defaultLogo
+}
+onMounted(() => {
+  logo.value = props.item.linkIconUrl
+})
 
 </script>
 
 <style lang="less" scoped>
 .link-item {
   display: flex;
-  flex-direction: column;
   position: relative;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  
+  justify-content: space-between;
+  margin-bottom: 10px;
   .item-content {
     flex: 1;
     margin-bottom: 12px;
@@ -61,23 +64,10 @@ const handleClick = () => {
   }
   
   .item-right {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    
-    .item-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 48px;
-      height: 48px;
-      border-radius: 8px;
-      border: 2px dashed #d9d9d9;
-      background-color: #fafafa;
-      
-      .el-icon {
-        color: #999999;
-      }
+    .logo{
+      width: 56px;
+      height: 56px;
+      border-radius: 2px;
     }
   }
 }

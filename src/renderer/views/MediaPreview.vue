@@ -201,10 +201,8 @@ const initUrl = async (query) => {
   getCurrentImageIsBigImage()
 };
 
-const initCollectMedia = async ()=>{
-  const query = {...route.query}
+const initCollectMedia = async (query)=>{
   const { url, type, id, module } = query;
-
   mediaUrl.value = encodeFileUrl(url);
   mediaType.value = type || "image";
 
@@ -219,7 +217,6 @@ const initCollectMedia = async ()=>{
     id,
     module,
   });
-  console.log(1111,result)
   if (result && result.length > 0) {
     currentMediaList.value = result.map((item) => ({
       ...item,
@@ -483,28 +480,35 @@ const saveMedia = async () => {
     ipcRenderer.removeListener("save-file-response", handleSaveFileResponse);
   };
   ipcRenderer.on("save-file-response", handleSaveFileResponse);
-
-  let fileName = await window.api.getFileBaseName(mediaUrl.value);
+  let fileName = ''
   const localUrl = currentMedia.value.localUrl;
-  if (mediaType.value === "video" && currentMedia.value) {
-    const msgContent = currentMedia.value.msgContent
-      ? JSON.parse(currentMedia.value.msgContent)
-      : {};
-    const fileSuffix = msgContent.fileSuffix;
 
-    if (fileSuffix && !fileName.includes(".")) {
-      fileName = `${fileName}.${fileSuffix}`;
-    } else if (fileSuffix && !fileName.endsWith(`.${fileSuffix}`)) {
-      // 如果文件名有后缀但不是正确的后缀，替换为正确的后缀
-      const lastDotIndex = fileName.lastIndexOf(".");
-      if (lastDotIndex > 0) {
-        fileName = fileName.substring(0, lastDotIndex) + `.${fileSuffix}`;
-      } else {
+  if(moduleName.value===PREVIEW_MODULE.COLLECT){
+    fileName = currentMedia.value.fileName
+    if(!fileName.includes(".")){
+      fileName=fileName+'.'+currentMedia.value.oriFileUrl.split('.').pop()
+    }
+  }else{
+    fileName = await window.api.getFileBaseName(mediaUrl.value);
+    if (mediaType.value === "video" && currentMedia.value) {
+      const msgContent = currentMedia.value.msgContent
+        ? JSON.parse(currentMedia.value.msgContent)
+        : {};
+      const fileSuffix = msgContent.fileSuffix;
+
+      if (fileSuffix && !fileName.includes(".")) {
         fileName = `${fileName}.${fileSuffix}`;
+      } else if (fileSuffix && !fileName.endsWith(`.${fileSuffix}`)) {
+        // 如果文件名有后缀但不是正确的后缀，替换为正确的后缀
+        const lastDotIndex = fileName.lastIndexOf(".");
+        if (lastDotIndex > 0) {
+          fileName = fileName.substring(0, lastDotIndex) + `.${fileSuffix}`;
+        } else {
+          fileName = `${fileName}.${fileSuffix}`;
+        }
       }
     }
   }
-
   ipcRenderer.send("save-file", localUrl, fileName);
 };
 
@@ -597,9 +601,7 @@ onBeforeUnmount(() => {
 const initMedia = async (query) => {
   // 区分模块，聊天module默认为空，收藏collect
   const { module=PREVIEW_MODULE.CHAT } = query
-  console.log(23243234,module)
-
-  if(module&&module === PREVIEW_MODULE.COLLECT){
+  if(module === PREVIEW_MODULE.COLLECT){
     await initCollectMedia(query)
   }else{
     await initUrl(query);
