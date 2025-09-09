@@ -7,6 +7,7 @@ import { MESSAGETYPE } from "../constant";
 import FriendManager from "../SQLite/friendManager";
 import SessionManager from "../SQLite/sessionManager";
 import { getSessionContent,aesDecrypt } from "../utils"
+import { getState, store } from "../ele-store"
 
 /**
  * 系统通知工具类
@@ -80,7 +81,7 @@ class SystemNotification {
     async processMessage(message) {
         try {
             // 只处理非自己发送的消息
-            const { userInfo } = await import('../ele-store').then(module => module.getState());
+            const { userInfo } = getState();
             const isFromSelf = message.sendUserId === userInfo.id || message.userId === userInfo.id || message.friendUserId === userInfo.id;
             
             if (isFromSelf) {
@@ -167,7 +168,7 @@ class SystemNotification {
      */
     async isMessageDoNotDisturb(message) {
         try {
-            const { store } = await import('../ele-store');
+            // store 已通过静态导入获得
             const userSessionSettings = store.get('userSessionSettiongs');
             
             console.log('检查免打扰设置 - 消息对象:', message);
@@ -227,7 +228,7 @@ class SystemNotification {
     async formatNotificationContent(message, senderName, sessionName, formattedContent) {
         try {
             // 获取通知详情设置
-            const { getState } = await import('../ele-store');
+            // getState 已通过静态导入获得
             const state = getState('state');
             const notificationDetail = state?.notificationDetail || 1;
 

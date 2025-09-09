@@ -27,6 +27,7 @@ import { useAsyncData } from "../http/index";
 import { getState } from "../ele-store";
 import { createGroupTables } from "../ipcMain/ipcMainEvents.js"
 import { notifyRendererSession } from "./session";
+import SystemNotification from "../utils/notification.js";
 
 /**
  * 并行处理好友消息的函数。
@@ -421,7 +422,6 @@ async function identifyMessageType(item, isHistory) {
         thirdID:item.thirdID ||item.sendUserId || item.clientTableId || item.friendUserId || item.groupId
       };
       
-      const SystemNotification = (await import("../utils/notification.js")).default;
       await SystemNotification.processMessage(processedMessage);
     } catch (error) {
       console.error('处理消息通知失败:', error);
