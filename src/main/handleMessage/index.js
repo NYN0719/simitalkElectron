@@ -411,6 +411,22 @@ async function identifyMessageType(item, isHistory) {
       callback(item, isHistory);
       console.log(`identifyMessageType switch default:${item.messageType}`);
   }
+  
+  // 处理系统通知 - 只处理非历史消息
+  if (!isHistory) {
+    try {
+      // 确保消息对象包含正确的 thirdID
+      const processedMessage = {
+        ...item,
+        thirdID:item.thirdID ||item.sendUserId || item.clientTableId || item.friendUserId || item.groupId
+      };
+      
+      const SystemNotification = (await import("../utils/notification.js")).default;
+      await SystemNotification.processMessage(processedMessage);
+    } catch (error) {
+      console.error('处理消息通知失败:', error);
+    }
+  }
 }
 
 async function unreadSetSession(chartList, isBatch = false) {
