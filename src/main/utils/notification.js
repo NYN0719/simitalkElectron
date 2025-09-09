@@ -87,9 +87,9 @@ class SystemNotification {
                 return; // 不显示自己发送的消息通知
             }
 
-            // 检查应用窗口是否聚焦，如果聚焦则不显示系统通知
-            if (this.isMainWindowFocused()) {
-                console.log('应用窗口已聚焦，不显示系统通知');
+            // 检查应用窗口是否不可见（最小化或关闭），只有不可见时才显示系统通知
+            if (!this.isMainWindowMinimized()) {
+                console.log('应用窗口可见，不显示系统通知');
                 return;
             }
 
@@ -138,17 +138,25 @@ class SystemNotification {
     }
 
     /**
-     * 检查主窗口是否聚焦
-     * @returns {boolean} 窗口是否聚焦
+     * 检查主窗口是否不可见（最小化或关闭）
+     * @returns {boolean} 窗口是否不可见
      */
-    isMainWindowFocused() {
+    isMainWindowMinimized() {
         try {
             const { BrowserWindow } = require('electron');
-            const mainWindow = BrowserWindow.getFocusedWindow();
-            return mainWindow && mainWindow.isFocused();
+            const mainWindow = BrowserWindow.getAllWindows().find(win => 
+                win.webContents.getURL().includes('home') || 
+                win.webContents.getURL().includes('start') ||
+                !win.webContents.getURL().includes('preview') &&
+                !win.webContents.getURL().includes('setup') &&
+                !win.webContents.getURL().includes('tray')
+            );
+            
+            // 返回窗口是否不可见（最小化或关闭），不可见时返回 true（需要推送通知）
+            return mainWindow ? (mainWindow.isMinimized() || !mainWindow.isVisible()) : true;
         } catch (error) {
-            console.error('检查窗口聚焦状态失败:', error);
-            return false;
+            console.error('检查窗口可见性状态失败:', error);
+            return true; // 出错时默认推送通知
         }
     }
 
