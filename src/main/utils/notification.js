@@ -86,6 +86,19 @@ class SystemNotification {
             if (isFromSelf) {
                 return; // 不显示自己发送的消息通知
             }
+
+            // 检查应用窗口是否聚焦，如果聚焦则不显示系统通知
+            if (this.isMainWindowFocused()) {
+                console.log('应用窗口已聚焦，不显示系统通知');
+                return;
+            }
+
+            // 检查消息免打扰设置
+            if (await this.isMessageDoNotDisturb(message)) {
+                console.log('消息免打扰已开启，不显示系统通知');
+                return;
+            }
+
             console.log(message)
             // 获取会话信息和发送者信息
             const { senderName, sessionName, avatar } = await this.extractMessageInfo(message);
@@ -100,25 +113,162 @@ class SystemNotification {
                     formattedContent = await getSessionContent(message,{});
             }
 
-            // 确定通知标题 - 对于群聊显示群名称，对于私聊显示好友名称
-            let notificationTitle = sessionName || senderName || "";
+            // 根据通知详情设置确定通知内容
+            const notificationContent = await this.formatNotificationContent(message, senderName, sessionName, formattedContent);
+            console.log('formatNotificationContent返回的结果:', notificationContent);
             
+            const { title, body } = notificationContent;
 
-            // 确定通知内容
-            let notificationBody;
-            if (message.chartType === 1) {
-                // 群聊：显示"发送者: 消息内容"
-                notificationBody = senderName ? `${senderName}: ${formattedContent}` : formattedContent;
-            } else {
-                // 私聊：直接显示消息内容
-                notificationBody = formattedContent;
-            }
+            console.log('准备显示通知:');
+            console.log(`- 标题: "${title}"`);
+            console.log(`- 内容: "${body}"`);
+            console.log(`- 发送者: "${senderName}"`);
+            console.log(`- 会话: "${sessionName}"`);
 
-            // 显示通知
-            return this.show(notificationTitle, formattedContent, {});
+            // 显示通知，传递消息信息用于点击跳转
+            return this.show(title, body, {
+                onClick: (notification) => {
+                    this.handleNotificationClick(message, senderName, sessionName);
+                }
+            });
 
         } catch (error) {
             console.error('处理消息通知失败:', error);
+        }
+    }
+
+    /**
+     * 检查主窗口是否聚焦
+     * @returns {boolean} 窗口是否聚焦
+     */
+    isMainWindowFocused() {
+        try {
+            const { BrowserWindow } = require('electron');
+            const mainWindow = BrowserWindow.getFocusedWindow();
+            return mainWindow && mainWindow.isFocused();
+        } catch (error) {
+            console.error('检查窗口聚焦状态失败:', error);
+            return false;
+        }
+    }
+
+    /**
+     * 检查消息是否开启了免打扰
+     * @param {Object} message - 消息对象
+     * @returns {boolean} 是否开启了免打扰
+     */
+    async isMessageDoNotDisturb(message) {
+        try {
+            const { store } = await import('../ele-store');
+            const userSessionSettings = store.get('userSessionSettiongs');
+            
+            console.log('检查免打扰设置 - 消息对象:', message);
+            console.log('检查免打扰设置 - 用户会话设置:', userSessionSettings);
+            
+            if (!userSessionSettings || !userSessionSettings.disturbSetting) {
+                console.log('没有找到免打扰设置，默认不开启免打扰');
+                return false; // 如果没有设置，默认不开启免打扰
+            }
+
+            const { disturbSetting } = userSessionSettings;
+            const isGroup = message.chartType === 1;
+            
+            console.log('消息类型:', isGroup ? '群聊' : '私聊');
+            console.log('免打扰设置:', disturbSetting);
+            
+            if (isGroup) {
+                // 群聊消息
+                const groupId = message.groupId;
+                console.log('群组ID:', groupId);
+                console.log('群组免打扰列表:', disturbSetting.openDisturbGroups);
+                
+                if (groupId && disturbSetting.openDisturbGroups) {
+                    const isInDisturbList = disturbSetting.openDisturbGroups.includes(Number(groupId));
+                    console.log(`群组 ${groupId} 是否在免打扰列表中:`, isInDisturbList);
+                    return isInDisturbList;
+                }
+            } else {
+                // 私聊消息
+                const friendId = message.sendUserId || message.clientTableId || message.friendUserId;
+                console.log('好友ID:', friendId);
+                console.log('好友免打扰列表:', disturbSetting.openDisturbFriends);
+                
+                if (friendId && disturbSetting.openDisturbFriends) {
+                    const isInDisturbList = disturbSetting.openDisturbFriends.includes(Number(friendId));
+                    console.log(`好友 ${friendId} 是否在免打扰列表中:`, isInDisturbList);
+                    return isInDisturbList;
+                }
+            }
+            
+            console.log('未找到匹配的免打扰设置，默认不开启免打扰');
+            return false;
+        } catch (error) {
+            console.error('检查消息免打扰设置失败:', error);
+            return false; // 出错时默认不开启免打扰
+        }
+    }
+
+    /**
+     * 根据通知详情设置格式化通知内容
+     * @param {Object} message - 消息对象
+     * @param {string} senderName - 发送者名称
+     * @param {string} sessionName - 会话名称
+     * @param {string} formattedContent - 格式化后的消息内容
+     * @returns {Object} 包含标题和内容的通知对象
+     */
+    async formatNotificationContent(message, senderName, sessionName, formattedContent) {
+        try {
+            // 获取通知详情设置
+            const { getState } = await import('../ele-store');
+            const state = getState('state');
+            const notificationDetail = state?.notificationDetail || 1;
+
+            console.log('通知详情设置:', notificationDetail);
+            console.log('当前状态:', state);
+            console.log('senderName:', senderName);
+            console.log('sessionName:', sessionName);
+
+            let title = sessionName || senderName || "SimiTalk";
+            let body = "";
+            switch (notificationDetail) {
+                case 1:
+                    // 仅显示「你收到了一条消息」
+                    body = "你收到了一条消息";
+                    console.log('使用级别1，设置body为:', body);
+                    break;
+                case 2:
+                    // 显示发送者和消息类型
+                    if (message.chartType === 1) {
+                        // 群聊
+                        body = ''
+                    } else {
+                        // 私聊
+                        body = ''
+                    }
+                    console.log('使用级别2，设置body为:', body);
+                    break;
+                case 3:
+                    // 显示完整消息内容
+                    if (message.chartType === 1) {
+                        // 群聊：显示"发送者: 消息内容"
+                        body = formattedContent
+                    } else {
+                        // 私聊：直接显示消息内容
+                        body = formattedContent;
+                    }
+                    console.log('使用级别3，设置body为:', body);
+                    break;
+                default:
+                    body = "你收到了一条消息";
+                    console.log('使用默认级别，设置body为:', body);
+            }
+
+            return { title, body };
+        } catch (error) {
+            return {
+                title: sessionName || senderName || "SimiTalk",
+                body: "你收到了一条消息"
+            };
         }
     }
 
@@ -209,14 +359,21 @@ class SystemNotification {
         // 设置事件监听
         notification.on('show', () => {
             console.log(`通知已显示:`, notificationOptions);
+            console.log(`通知标题: "${notificationOptions.title}"`);
+            console.log(`通知内容: "${notificationOptions.body}"`);
             if (options.onShow) options.onShow(notification);
         });
 
         notification.on('click', () => {
             console.log(`通知被点击: ${id}`);
+            console.log('通知选项:', options);
+            console.log('是否有onClick回调:', !!options.onClick);
+            
             if (options.onClick) {
+                console.log('执行自定义onClick回调');
                 options.onClick(notification);
             } else {
+                console.log('执行默认行为：激活主窗口');
                 // 默认行为：激活主窗口
                 this.focusMainWindow();
             }
@@ -252,6 +409,102 @@ class SystemNotification {
         return { id, notification };
     }
 
+
+    /**
+     * 处理通知点击事件
+     * @param {Object} message - 消息对象
+     * @param {string} senderName - 发送者名称
+     * @param {string} sessionName - 会话名称
+     */
+    handleNotificationClick(message, senderName, sessionName) {
+        try {
+            console.log('=== 开始处理通知点击 ===');
+            console.log('消息对象:', message);
+            console.log('发送者名称:', senderName);
+            console.log('会话名称:', sessionName);
+            console.log('消息类型 (chartType):', message.chartType);
+            
+            // 激活主窗口
+            console.log('激活主窗口...');
+            this.focusMainWindow();
+            
+            // 根据消息类型跳转到对应会话
+            if (message.chartType === 1) {
+                // 群聊消息
+                console.log('处理群聊消息跳转');
+                console.log('群组ID:', message.groupId);
+                this.navigateToGroupChat(message.groupId, sessionName);
+            } else {
+                // 私聊消息
+                console.log('处理私聊消息跳转');
+                const friendId = message.sendUserId || message.clientTableId || message.friendUserId;
+                console.log('好友ID:', friendId);
+                this.navigateToPrivateChat(friendId, senderName);
+            }
+            
+            console.log('=== 通知点击处理完成 ===');
+        } catch (error) {
+            console.error('处理通知点击失败:', error);
+            // 如果出错，至少激活主窗口
+            this.focusMainWindow();
+        }
+    }
+
+    /**
+     * 跳转到群聊
+     * @param {string|number} groupId - 群组ID
+     * @param {string} sessionName - 会话名称
+     */
+    navigateToGroupChat(groupId, sessionName) {
+        try {
+            console.log(`=== 跳转到群聊 ===`);
+            console.log(`群组ID: ${groupId}`);
+            console.log(`会话名称: ${sessionName}`);
+            
+            const data = {
+                type: 'group',
+                id: groupId,
+                name: sessionName
+            };
+            
+            console.log('发送跳转数据:', data);
+            
+            // 通知渲染进程跳转到群聊
+            notifyRenderer('navigate-to-session', data);
+            
+            console.log('群聊跳转通知已发送');
+        } catch (error) {
+            console.error('跳转到群聊失败:', error);
+        }
+    }
+
+    /**
+     * 跳转到私聊
+     * @param {string|number} friendId - 好友ID
+     * @param {string} senderName - 发送者名称
+     */
+    navigateToPrivateChat(friendId, senderName) {
+        try {
+            console.log(`=== 跳转到私聊 ===`);
+            console.log(`好友ID: ${friendId}`);
+            console.log(`发送者名称: ${senderName}`);
+            
+            const data = {
+                type: 'private',
+                id: friendId,
+                name: senderName
+            };
+            
+            console.log('发送跳转数据:', data);
+            
+            // 通知渲染进程跳转到私聊
+            notifyRenderer('navigate-to-session', data);
+            
+            console.log('私聊跳转通知已发送');
+        } catch (error) {
+            console.error('跳转到私聊失败:', error);
+        }
+    }
 
     /**
      * 激活主窗口
