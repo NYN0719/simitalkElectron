@@ -53,13 +53,14 @@ import { registerMediaHandlers } from "./mediaManager";
 import { registerHotkeyIpcHandlers } from "./ipcMain/ipcMainHotKey.js";
 import "./appShortcuts.js"; // 导入应用内快捷键管理器
 import windowManager from "./utils/windowManager.js"; // 导入窗口管理器
+import { initTrayHoverWindow } from "./trayUtils";
+
 let myWindow = null;
 let searchWindow = null;
 let tray = null;
 let flashInterval = null; // 用于Windows托盘图标闪烁
 let unreadCount = 0; // 未读消息计数
-let trayHoverWindow = null; // 托盘悬停窗口
-let trayHoverTimer = null; // 托盘悬停延时器
+
 import "./update";
 import { getI18nMainPath } from "./utils/i18n";
 
@@ -181,11 +182,6 @@ function updateUnreadCount(count, msgBelong = 1) {
     playNotificationSound(msgBelong);
   }
   unreadCount = count;
-  
-  // 通知托盘悬停窗口更新未读消息数量
-  if (trayHoverWindow && !trayHoverWindow.isDestroyed()) {
-    trayHoverWindow.webContents.send('unread-count-updated', count);
-  }
   
   if (process.platform === "darwin") {
     // macOS: 设置Dock图标和托盘图标的未读计数
@@ -409,87 +405,6 @@ function createWindow() {
   return mainWindow;
 }
 
-// 创建托盘悬停窗口
-function createTrayHoverWindow() {
-  if (trayHoverWindow && !trayHoverWindow.isDestroyed()) {
-    return trayHoverWindow;
-  }
-
-  trayHoverWindow = windowManager.createWindow('TrayHover', {
-    width: 200,
-    height: 300,
-    maxHeight: 500,
-    minHeight: 150,
-    frame: false,
-    alwaysOnTop: true,
-    resizable: false,
-    skipTaskbar: true,
-    focusable: true,
-    show: false,
-  }, 'tray-hover');
-
-  // 失去焦点时隐藏窗口
-  trayHoverWindow.on('blur', () => {
-    hideTrayHoverWindow();
-  });
-
-  return trayHoverWindow;
-}
-
-// 显示托盘悬停窗口
-function showTrayHoverWindow() {
-  if (!tray) return;
-
-  const trayBounds = tray.getBounds();
-  const window = createTrayHoverWindow();
-  
-  if (!window || window.isDestroyed()) return;
-
-  // 获取屏幕信息
-  const displays = screen.getAllDisplays();
-  const currentDisplay = screen.getDisplayNearestPoint({
-    x: trayBounds.x,
-    y: trayBounds.y
-  });
-
-  let x, y;
-  
-  if (process.platform === 'darwin') {
-    // macOS: 托盘在顶部
-    x = trayBounds.x + trayBounds.width / 2 - 100; // 居中对齐，窗口宽度200，所以减去100
-    y = trayBounds.y + trayBounds.height + 5; // 托盘下方5像素
-  } else {
-    // Windows/Linux: 托盘通常在底部
-    x = trayBounds.x + trayBounds.width / 2 - 100;
-    y = trayBounds.y - window.getBounds().height - 5; // 托盘上方，使用实际窗口高度 + 5像素间距
-  }
-
-  // 确保窗口不超出屏幕边界
-  const windowWidth = 200;
-  const windowHeight = window.getBounds().height; // 使用实际窗口高度
-  
-  if (x < currentDisplay.bounds.x) {
-    x = currentDisplay.bounds.x + 5;
-  } else if (x + windowWidth > currentDisplay.bounds.x + currentDisplay.bounds.width) {
-    x = currentDisplay.bounds.x + currentDisplay.bounds.width - windowWidth - 5;
-  }
-  
-  if (y < currentDisplay.bounds.y) {
-    y = currentDisplay.bounds.y + 5;
-  } else if (y + windowHeight > currentDisplay.bounds.y + currentDisplay.bounds.height) {
-    y = currentDisplay.bounds.y + currentDisplay.bounds.height - windowHeight - 5;
-  }
-
-  window.setPosition(Math.round(x), Math.round(y));
-  window.show();
-}
-
-// 隐藏托盘悬停窗口
-function hideTrayHoverWindow() {
-  if (trayHoverWindow && !trayHoverWindow.isDestroyed()) {
-    trayHoverWindow.hide();
-  }
-}
 
 async function createTray() {
   let trayIconPath;
@@ -541,35 +456,7 @@ async function createTray() {
       : myWindow.show();
   });
 
-  setTimeout(() => {
-    showTrayHoverWindow();
-
-  }, 1000);
-
-  // 添加鼠标悬停事件
-  tray.on('mouse-enter', () => {
-    // 清除之前的定时器
-    if (trayHoverTimer) {
-      clearTimeout(trayHoverTimer);
-    }
-    // 延迟显示悬停窗口
-    trayHoverTimer = setTimeout(() => {
-      showTrayHoverWindow();
-    }, 500); // 500ms延迟
-  });
-
-  tray.on('mouse-leave', () => {
-    // 清除定时器
-    if (trayHoverTimer) {
-      clearTimeout(trayHoverTimer);
-      trayHoverTimer = null;
-    }
-    // 延迟隐藏悬停窗口
-    setTimeout(() => {
-      hideTrayHoverWindow();
-    }, 200); // 200ms延迟，给用户时间移动到窗口上
-  });
-
+  initTrayHoverWindow();
   return tray;
 }
 
@@ -681,15 +568,7 @@ if (!gotTheLock) {
       }
     });
     app.on("before-quit", () => {
-      // 清理托盘悬停窗口相关资源
-      if (trayHoverTimer) {
-        clearTimeout(trayHoverTimer);
-        trayHoverTimer = null;
-      }
-      if (trayHoverWindow && !trayHoverWindow.isDestroyed()) {
-        trayHoverWindow.close();
-        trayHoverWindow = null;
-      }
+
       // 在这里执行清理或保存状态
       app.quit();
       // 例如，保存用户数据或状态
@@ -965,4 +844,4 @@ ipcMain.on("language-change-restart-system", () => {
   app.exit(0);
 });
 
-export { myWindow, searchWindow, updateUnreadCount };
+export { myWindow, searchWindow, updateUnreadCount, tray };

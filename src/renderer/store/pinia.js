@@ -559,6 +559,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     sessionName,
     locateMsgId,
   }) {
+    console.log("changeNowSession", thirdID, chartType, sessionPic, sessionName, locateMsgId)
     const existingSession = sessionList.value.some(
       (session) => session.thirdID === thirdID
     );
