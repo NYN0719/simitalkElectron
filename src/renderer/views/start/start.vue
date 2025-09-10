@@ -222,6 +222,7 @@ const onLogin = async () => {
 // 注册用到的变量
 const signupUsername = ref("");
 const signupPassword = ref("");
+const resetConfirmPassword = ref("");
 const signupCode = ref("");
 //注册
 const onSignup = async () => {
@@ -322,6 +323,17 @@ const gotoForgot = () => {
   // goRotate();
   setTimeout(() => {
     tabBar.value = 3;
+  }, 200);
+};
+
+const gotoResetPassword = () => { //跳转到重置密码窗口
+  setTimeout(() => {
+    tabBar.value = 4;
+  }, 200);
+};
+const gotoCodeLogin = () => { //跳转到验证码登陆窗口
+  setTimeout(() => {
+    tabBar.value = 5;
   }, 200);
 };
 const goRotate = () => {
@@ -479,6 +491,17 @@ const showPassword = ref(false);
 const togglePasswordVisibility = () => {
   showPassword.value = !showPassword.value;
 };
+// 重置密码页：分别控制两个输入框的明文/密文显示
+const showResetPassword = ref(false);
+const showResetConfirmPassword = ref(false);
+
+const toggleResetPasswordVisibility = () => {
+  showResetPassword.value = !showResetPassword.value;
+};
+
+const toggleResetConfirmPasswordVisibility = () => {
+  showResetConfirmPassword.value = !showResetConfirmPassword.value;
+};
 // 获取版本号
 getVersion();
 
@@ -490,6 +513,204 @@ const logo = appType === "global" ? globalLogo : defaultLogo;
 
 const dataUpdataDialogVisible = ref(false);
 const dateUpdatePercentage = ref(1);
+
+// 忘记密码页验证码（从子组件读取）
+const sendCodeRef = ref(null)
+// 通过“下一步”校验成功后缓存验证码，供重置密码使用
+const verifiedCode = ref("")
+
+// 账号是否已注册标记（用于控制忘记密码按钮）
+const isAccountRegistered = ref(false)
+
+// 短信验证码登录用的ref
+const sendLoginCodeRef = ref(null)
+
+// 短信验证码登录
+const onCodeLogin = async () => {
+  try {
+    if (!online.value) {
+      $message.error(getI18nPath("checkNetwork"));
+      return;
+    }
+    if (!privacyCheck.value) {
+      $message.error(getI18nPath("checkAgreement"));
+      return;
+    }
+    if (!loginUsername.value) {
+      $message.error(getI18nPath("inputPhone"));
+      return;
+    }
+
+    const code = sendLoginCodeRef.value?.getCode?.() || ""
+    if (!code || code.length !== 6) {
+      $message.error(getI18nPath("reInputCode"));
+      return;
+    }
+
+    if (loading.value) return;
+    loading.value = true;
+
+    const reData = {
+      userName: displacementEncrypt(String(loginUsername.value)),
+      smsCode: code,
+      deviceType: 2,
+      countryCode: schemaPopoverData.default,
+    };
+
+    let loginObj = await useAsyncData("userLoginByChainless", reData);
+
+    if (loginObj.resultCode === "345") {
+      dialogVisible.value = true;
+      loading.value = false;
+    } else if (loginObj.resultCode === "200") {
+      const global = await getState();
+      let newGlobal = Object.assign({}, global);
+      newGlobal.token = loginObj.content.token;
+      newGlobal.notificationSound = newGlobal.notificationSound ?? 1;
+      newGlobal.refreshToken = loginObj.content.refreshToken;
+      newGlobal.userInfo = loginObj.content.data;
+      setState(newGlobal, "state");
+      setState({}, "selectedfriend");
+      await init(loginObj.content.data.id, (visible) => {
+        dataUpdataDialogVisible.value = visible;
+      });
+      localStorage.setItem("phoneNumber", loginUsername.value);
+      localStorage.setItem("countryCode", schemaPopoverData.default);
+      loading.value = false;
+    } else {
+      const { resultCode, resultDesc } = loginObj;
+      $message.error(code2Translate(resultCode, resultDesc));
+      loading.value = false;
+    }
+  } catch (error) {
+    loading.value = false;
+    console.error("验证码登录过程中发生错误:", error);
+    $message.error(getI18nPath("loginFail"));
+    ipcRenderer.invoke("check-network");
+  }
+};
+
+const onForgotNext = async () => {
+  try {
+    if (!online.value) {
+      $message.error(getI18nPath("checkNetwork"));
+      return;
+    }
+    if (!loginUsername.value) {
+      $message.error(getI18nPath("inputPhone"));
+      return;
+    }
+
+    const code = sendCodeRef.value?.getCode?.() || ""
+    if (!code || code.length !== 6) {
+      $message.error(getI18nPath("reInputCode"));
+      return;
+    }
+
+    const reData = {
+      countryCode: schemaPopoverData.default,
+      userName: displacementEncrypt(String(loginUsername.value)),
+      smsCode: code,
+    };
+
+    const res = await useAsyncData("checkVerificationCode", reData)
+    if (res?.resultCode === 200 || res?.resultCode === "200") {
+      verifiedCode.value = code
+      gotoResetPassword()
+    } else {
+      const { resultCode, resultDesc } = res || {}
+      $message.error(code2Translate?.(resultCode, resultDesc) || getI18nPath('verifyFail'))
+    }
+  } catch (e) {
+    console.error("校验验证码失败:", e)
+    $message.error(getI18nPath('verifyFail'))
+  }
+}
+
+const onResetDone = async () => {
+  try {
+    if (!online.value) {
+      $message.error(getI18nPath("checkNetwork"));
+      return;
+    }
+    if (!loginUsername.value) {
+      $message.error(getI18nPath("inputPhone"));
+      return;
+    }
+    if (!signupPassword.value || signupPassword.value.length < 6) {
+      $message.error(getI18nPath("pwdLong"));
+      return;
+    }
+    if (signupPassword.value !== resetConfirmPassword.value) {
+      $message.error(getI18nPath('pwdNotMatch'));
+      return;
+    }
+
+    const code = verifiedCode.value
+    if (!code || code.length !== 6) {
+      $message.error(getI18nPath("reInputCode"));
+      return;
+    }
+
+    const reData = {
+      countryCode: schemaPopoverData.default,
+      userAccount: displacementEncrypt(String(loginUsername.value)),
+      userPassWord: md5(signupPassword.value),
+      smsCode: code,
+    };
+
+    const res = await useAsyncData("userResetPassword", reData)
+    if (res?.resultCode === 200 || res?.resultCode === "200") {
+      $message({ type: 'success', message: getI18nPath('resetSuccess') })
+      // 可选：跳转到登录
+      setTimeout(() => {
+        tabBar.value = 1
+      }, 500)
+    } else {
+      const { resultCode, resultDesc } = res || {}
+      $message.error(code2Translate?.(resultCode, resultDesc) || getI18nPath('resetFail'))
+    }
+  } catch (e) {
+    console.error("重置密码失败:", e)
+    $message.error(getI18nPath('resetFail'))
+  }
+}
+
+
+// 失去焦点检测账号是否存在
+const onCheckAccountExist = async (phone, countryCode) => {
+  try {
+    const userName = displacementEncrypt(String(phone)) 
+    if (!userName) {
+      isAccountRegistered.value = false
+      return
+    }
+    const params = { userName, countryCode }
+    const res = await useAsyncData('checkAccountExist', params)
+    const rc = res?.resultCode
+    
+    if (rc === 346 || rc === "346") {
+      // 账号已注册
+      isAccountRegistered.value = true
+    } else if (rc === 345 || rc === "345") {
+      // 账号未注册
+      isAccountRegistered.value = false
+      ElMessage.error(getI18nPath('noPhoneTips'))
+    } else if (rc === "ER531") {
+      // 账号被封禁
+      isAccountRegistered.value = false
+      ElMessage.error(getI18nPath('banedUser'))
+    } else {
+      // 其他情况
+      isAccountRegistered.value = false
+    }
+    
+    console.log('checkAccountExist:', res)
+  } catch (e) {
+    isAccountRegistered.value = false
+    console.error('checkAccountExist error:', e)
+  }
+}
 </script>
 
 <template>
@@ -535,6 +756,7 @@ const dateUpdatePercentage = ref(1);
             class="accountNumber"
             @input="validateInput"
             @keyup.enter="onLogin"
+            @blur="onCheckAccountExist(loginUsername, schemaPopoverData.default)"
           />
           <div class="password-container">
             <input
@@ -547,6 +769,18 @@ const dateUpdatePercentage = ref(1);
             <div class="password-toggle" @click="togglePasswordVisibility">
               <el-icon v-if="showPassword"><View /></el-icon>
               <el-icon v-else><Hide /></el-icon>
+            </div>
+          </div>
+          <div class="login-options">
+            <div class="code-login" @click="gotoCodeLogin">
+             {{ getI18nPath('codeLogin') }}
+            </div>
+            <div
+              class="forget-password"
+              v-if="isAccountRegistered"
+              @click="gotoForgot"
+            >
+              {{ getI18nPath('forgetPwd') }}
             </div>
           </div>
           <el-button @click="onLogin" :loading="loading">{{
@@ -634,6 +868,7 @@ const dateUpdatePercentage = ref(1);
               :phone="signupUsername"
               :type="1"
               :countryCode="'86'"
+              :isSignup="true"
             ></send-code>
           </div>
           <div class="password-container">
@@ -686,8 +921,176 @@ const dateUpdatePercentage = ref(1);
             >
           </p>
         </div>
-        <div class="box" v-else-if="tabBar === 3">
+        <div class="box" v-else-if="tabBar === 3"> <!--忘记密码窗口-->
           <p class="box-title">{{ getI18nPath("forgetPwd") }}</p>
+          <vue3-country-intl
+            schema="popover"
+            popover-class="popover-class1111"
+            v-model="schemaPopoverData.default"
+            v-model:visible="schemaPopoverData.defaultVisible2"
+            :use-chinese="countryIntlConfigData.useChinese"
+            :sort="sort"
+            :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
+          >
+            <div>
+              <button
+                type="button"
+                @click="
+                  schemaPopoverData.defaultVisible2 =
+                    !schemaPopoverData.defaultVisible2
+                "
+                class="btn-popover"
+              >
+                +{{ schemaPopoverData.default }}
+                <el-icon v-if="schemaPopoverData.defaultVisible2"
+                  ><ArrowUp
+                /></el-icon>
+                <el-icon v-else><ArrowDown /></el-icon>
+              </button>
+            </div>
+          </vue3-country-intl>
+          <input
+            type="text"
+            :placeholder="getI18nPath('account')"
+            v-model="loginUsername"
+            class="accountNumber"
+            @input="validateInput"
+            @keyup.enter="onLogin"
+            @blur="onCheckAccountExist(loginUsername, schemaPopoverData.default)"
+          />
+          <div class="code-container">
+            <sendCode 
+              ref="sendCodeRef"
+              :phone="loginUsername" 
+              :type="1" 
+              :countryCode="schemaPopoverData.default"
+            />
+          </div>
+          <div class="next-btn" @click="onForgotNext">
+            <span>{{ getI18nPath('nextBtn') }}</span>
+          </div>
+          <div class="code-tips">
+            <img src="@/assets/images/code-tips.png" class="code-tips-icon">
+            <span>    
+              {{ getI18nPath('forgetPwdTips1') }}
+              <br/>
+              {{ getI18nPath('forgetPwdTips2') }}
+              <br/>
+              {{ getI18nPath('forgetPwdTips3') }}
+              <br/>
+              {{ getI18nPath('forgetPwdTips4') }}
+            </span>
+          </div>
+          
+        </div>
+        <div class="box" v-else-if="tabBar === 4">  <!--重置密码窗口-->
+          <div class="reset-psw">
+            <p class="box-title">{{ getI18nPath('resetPwd') }}</p>
+          </div>
+          <div class="password-container">
+            <input
+              :type="showResetPassword ? 'text' : 'password'"
+              :placeholder="getI18nPath('newPwdTips')"
+              v-model="signupPassword"
+              style="padding-right: 35px"
+            />
+            <div class="password-toggle" @click="toggleResetPasswordVisibility">
+              <el-icon v-if="showResetPassword"><View /></el-icon>
+              <el-icon v-else><Hide /></el-icon>
+          </div>
+          </div>
+          <div class="password-container">
+            <input
+              :type="showResetConfirmPassword ? 'text' : 'password'"
+              :placeholder="getI18nPath('confirmPwdTips')"
+              v-model="resetConfirmPassword"
+              style="padding-right: 35px"
+            />
+            <div class="password-toggle" @click="toggleResetConfirmPasswordVisibility">
+              <el-icon v-if="showResetConfirmPassword"><View /></el-icon>
+              <el-icon v-else><Hide /></el-icon>
+            </div>
+          </div>
+          <div class="reset-done" @click="onResetDone">
+            <span>{{ getI18nPath('resetDone') }}</span>
+          </div>
+        </div>
+        <div class="box" v-else-if="tabBar === 5">  <!--验证码登陆窗口-->
+          <div class="code-login-title">
+            <p class="box-title">{{ getI18nPath('codeLogin') }}</p>
+          </div>
+          <vue3-country-intl
+            schema="popover"
+            popover-class="popover-class1111"
+            v-model="schemaPopoverData.default"
+            v-model:visible="schemaPopoverData.defaultVisible2"
+            :use-chinese="countryIntlConfigData.useChinese"
+            :sort="sort"
+            :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
+          >
+            <div>
+              <button
+                type="button"
+                @click="
+                  schemaPopoverData.defaultVisible2 =
+                    !schemaPopoverData.defaultVisible2
+                "
+                class="btn-popover"
+              >
+                +{{ schemaPopoverData.default }}
+                <el-icon v-if="schemaPopoverData.defaultVisible2"
+                  ><ArrowUp
+                /></el-icon>
+                <el-icon v-else><ArrowDown /></el-icon>
+              </button>
+            </div>
+          </vue3-country-intl>
+          <input
+            type="text"
+            :placeholder="getI18nPath('account')"
+            v-model="loginUsername"
+            class="accountNumber"
+            @input="validateInput"
+            @keyup.enter="onLogin"
+          />
+          <div class="code-container">
+            <sendCode 
+              ref="sendLoginCodeRef"
+              :phone="loginUsername" 
+              :type="1" 
+              :countryCode="schemaPopoverData.default"
+            />
+          </div>
+          <div class="code-login-btn" @click="onCodeLogin">
+            <span>{{ getI18nPath('login') }}</span>
+          </div>    
+          <p class="privacy-check">
+            <!-- 选中 -->
+            <el-icon
+              color="#3D8AF5"
+              size="16px"
+              @click="privacyCheck = false"
+              v-if="privacyCheck"
+              ><CircleCheckFilled
+            /></el-icon>
+            <el-icon
+              color="#3D8AF5"
+              size="16px"
+              @click="privacyCheck = true"
+              v-else
+              ><CircleCheck
+            /></el-icon>
+            <span
+              >{{ getI18nPath("iRead")
+              }}<span class="user-service" @click="openUserService">{{
+                getI18nPath("userService")
+              }}</span>
+              <span class="privacy-policy" @click="openPrivacyPolicy">{{
+                getI18nPath("privacy")
+              }}</span
+              >{{ getI18nPath("iKnow") }}</span
+            >
+          </p>      
         </div>
       </div>
       <el-dialog
@@ -1045,7 +1448,7 @@ input[type="number"] {
 .password-container {
   position: relative;
   width: 288px;
-  margin-bottom: 25px;
+  // margin-bottom: 25px;
 
   input {
     width: 100%;
@@ -1065,6 +1468,90 @@ input[type="number"] {
       color: #3d8af5;
     }
   }
+}
+/* 仅占位符右对齐，输入文字保持左对齐 */
+.code-container input::placeholder {
+  text-align: right;
+}
+.login-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 40px;
+  font-family: PingFang SC;
+font-weight: 400;
+font-size: 16px;
+color: #3D8AF5;
+}
+.next-btn{
+  background: #3D8AF5;
+  border-radius: 23px;
+  width: 288px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  font-family: PingFang SC;
+  font-weight: 500;
+  font-size: calc(var(--global-font-size) * 1.125);
+  color: #FFFFFF;
+}
+ .code-tips{
+   margin-top: 20px;
+   border-radius: 12px;
+   border: 1px dashed #3D8AF5;
+   padding: 13px;
+   display: flex;
+   justify-content: center;
+ 
+   font-family: PingFang SC;
+   font-weight: 500;
+   font-size: 11px;
+   color: #585E6D;
+   line-height: 17px;
+ }
+ .code-login-btn{
+  background: #3D8AF5;
+  border-radius: 23px;
+  width: 288px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-family: PingFang SC;
+  font-weight: 500;
+  font-size: calc(var(--global-font-size) * 1.125);
+  color: #FFFFFF;
+  margin-bottom: 80px;
+
+ }
+ .reset-done{
+  background: #3D8AF5;
+  border-radius: 23px;
+  width: 288px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-family: PingFang SC;
+  font-weight: 500;
+  font-size: calc(var(--global-font-size) * 1.125);
+  color: #FFFFFF; }
+.code-tips-icon{
+  width: 16px;
+  height: 16px;
+  margin-right: 5px;
+}
+.forget-password  {
+  cursor: pointer;
+}
+.code-login{
+  cursor: pointer;
 }
 
 .data-update-dialog {
@@ -1136,5 +1623,15 @@ input[type="number"] {
       font-weight: 500;
     }
   }
+}
+/* 仅作用于验证码登陆里的区号下拉 */
+.popover-class1111 {
+  position: absolute !important;
+  
+  top: 200px !important;         /* 调整到输入框正下方，按需微调数值 */
+  transform: none !important;   /* 取消默认位移 */
+  width: 288px !important;  
+  right: 220px!important;    /* 如需与输入框等宽可保留，按需修改 */
+  z-index: 9999;                /* 覆盖层级问题 */
 }
 </style>

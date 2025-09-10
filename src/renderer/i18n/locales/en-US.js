@@ -691,9 +691,13 @@ export default {
         },
         sendCode: {
           //Send verification code
-          sendCode: "Send verification code",
+          sendCode: "Send code",
           phoneErrorTips: "Phone number format is incorrect, please re-enter!",
           reSend: "Resend",
+          sendSuccess: "Verification code sent",
+          VerifyError: "Verification failed, please try again",
+          verifyTittle: "Please complete the puzzle verification",
+          verifyTips: "Swipe right to complete the puzzle",
         },
         sensitiveWordsCheck: {
           //Sensitive words check
@@ -939,7 +943,21 @@ export default {
             simi: "SimiTalk",
             seeLog: "View log",
             dataUpdating:"Data module upgrade, please wait",
-            doNotClose:"Do not close"
+            doNotClose:"Do not close",
+            resetSuccess: "Reset successfully",
+            resetFail: "Reset failed",
+            banedUser: "User has been banned",
+            codeLogin: "SMS code ",
+            forgetPwdTips1:"If you didn't receive the verification code, check the following reasons:",
+            forgetPwdTips2:'1.Check the phone number for accuracy',
+            forgetPwdTips3:'2.Check the spam folder to prevent false filtering of the code',
+            forgetPwdTips4:'3.Check your network to ensure your phone is connected',
+            resetPwd: "Reset password",
+            newPwdTips:'Enter 6-16 digit password',
+            confirmPwdTips:'Confirm new password',
+            resetDone:'Done',
+            nextBtn:'Next',
+            pwdNotMatch:'Password does not match',
           },
         },
         
