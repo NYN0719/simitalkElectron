@@ -682,6 +682,10 @@ export default {
           sendCode: "發送驗證碼",
           phoneErrorTips: "手機號格式不正確，請重新輸入！",
           reSend: "重新發送",
+          sendSuccess: "驗證碼已發送",
+          VerifyError: "驗證失敗，請重試",
+          verifyTittle: "請完成拼圖驗證",
+          verifyTips: "向右滑動完成拼圖",
         },
         sensitiveWordsCheck: {
           //敏感詞檢測
@@ -923,7 +927,21 @@ export default {
             simi: "SimiTalk",
             seeLog: "查看日誌",
             dataUpdating:"數據模塊升級，請稍候",
-            doNotClose:"請勿關閉應用！"
+            doNotClose:"請勿關閉應用！",
+            resetSuccess: "重置成功",
+            resetFail: "重置失敗",
+            banedUser: "用戶已被封禁",
+            codeLogin: "驗證碼登錄",
+            forgetPwdTips1:'如果末能收到驗證碼，請排查以下原因：',
+            forgetPwdTips2:'1.核對手機號，請確保輸入的手機號準確；',
+            forgetPwdTips3:'2查看垃圾短信箱，防止验证码被误判；',
+            forgetPwdTips4:'3.檢查網路情況，確保您的手機處於正常網路下',
+            resetPwd: "重置密碼",
+            newPwdTips:'請輸入6-16位新密碼',
+            confirmPwdTips:'請確認新密碼',
+            resetDone:'完成',
+            nextBtn:'下一步',
+            pwdNotMatch:'密碼不一致',
           },
         },
         searchWindow: {
