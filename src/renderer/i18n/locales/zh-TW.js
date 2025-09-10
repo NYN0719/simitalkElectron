@@ -99,6 +99,7 @@ export default {
         unmuteMyself:"[您已被取消禁言]",
         muteOther:"[您禁言了成員]",
         unmuteOther:"[您取消禁言了成員]",
+        youReceivedMessage: "你收到了一條消息",
       },
     },
     renderer: {
