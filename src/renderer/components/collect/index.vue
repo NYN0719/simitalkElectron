@@ -161,7 +161,7 @@ const categoryList = ref([
   { type: 'recent', label: getI18nPath('recent'), icon: recent },
   { type: '8', label: getI18nPath('link'), icon: link },
   { type: '6', label: getI18nPath('img'), icon: img },
-  { type: '9', label: getI18nPath('message'), icon: message },
+  { type: 'message', label: getI18nPath('message'), icon: message },
   { type: '7', label: getI18nPath('file'), icon: file }
 ])
 

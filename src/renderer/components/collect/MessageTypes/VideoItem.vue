@@ -14,7 +14,7 @@
           />
           <div v-if="item.downloadStatus == DOWNLOAD_STATUS.PENDING||
           item.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING">
-            <el-progress type="circle" :percentage="item.progress" :show-text="false" :stroke-width="4" :width="50" class="progress" />
+            <el-progress type="circle" :percentage="item.progress" :show-text="false" :stroke-width="3" :width="50" class="progress" />
           </div>
         </div>
       </div>
@@ -29,7 +29,7 @@
         />
         <div v-if="!item.videoImageDownloadStatus||item.videoImageDownloadStatus == DOWNLOAD_STATUS.PENDING||
         item.videoImageDownloadStatus == DOWNLOAD_STATUS.DOWNLOADING">
-          <el-progress type="circle" :percentage="item.progress" :show-text="false" :stroke-width="4" :width="50" class="progress" />
+          <el-progress type="circle" :percentage="item.progress" :show-text="false" :stroke-width="3" :width="50" class="progress" />
         </div>
       </div>
     </div>
@@ -80,8 +80,8 @@ const downloadVideoImage = ()=>{
       collectId:props.item.id,
       fileUrl:props.item.linkIconUrl,
       fileName:fileName,
-      statusKey:'videoImageDownloadStatus',
-      updateDbKey:'videoImageLocalUrl'
+      updateStatusDbKey:'videoImageDownloadStatus',
+      updateUrlDbKey:'videoImageLocalUrl'
     })
 }
 const downloadVideo = ()=>{
@@ -94,7 +94,8 @@ const downloadVideo = ()=>{
       collectId:props.item.id,
       fileUrl:props.item.oriFileUrl,
       fileName:fileName,
-      updateDbKey:'localUrl'
+      updateStatusDbKey:'downloadStatus',
+      updateUrlDbKey:'localUrl'
     })
 }
 watch(()=>props.item.downloadStatus,(val)=>{
@@ -178,7 +179,7 @@ onMounted(async () => {
           width: 20px;
           height: 20px;
           transform: rotate(180deg);
-          padding: 14px;
+          padding: 8px;
           border-radius: 50%;
           background-color: rgba(0, 0, 0, 0.4);
           border: 2px solid #fff;
@@ -232,6 +233,7 @@ onMounted(async () => {
         padding: 14px;
         border-radius: 50%;
         background-color: rgba(0, 0, 0, 0.4);
+        border: 2px solid #fff;
       }
     }
     

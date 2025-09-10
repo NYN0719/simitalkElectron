@@ -41,9 +41,9 @@ const fileTypeImages = {
 
 // 添加文件类型图标计算属性
 const fileTypeIcon = computed(() => {
+  let result = defaultImage
   try {
     const fileSuffix = props.item?.oriFileUrl.split('.').pop().toLowerCase();
-    let result = defaultImage
     Object.keys(fileTypeImages).forEach((key) => {
       const suffixes = key.split(',');
       if (suffixes.includes(fileSuffix)) {
@@ -76,7 +76,8 @@ const handleClick = async() => {
       collectId:props.item.id,
       fileUrl:props.item.oriFileUrl,
       fileName:fileName,
-      updateDbKey:'localUrl'
+      updateUrlDbKey:'localUrl',
+      updateStatusDbKey:'downloadStatus'
     })
   }else{
     emit('click', props.item)
@@ -185,9 +186,10 @@ onMounted(() => {
           width: 15px;
           height: 15px;
           transform: rotate(180deg);
-          padding: 8px;
+          padding: 5px;
           border-radius: 50%;
           background-color: rgba(0, 0, 0, 0.4);
+          border: 2px solid #fff;
         }
       }
     }

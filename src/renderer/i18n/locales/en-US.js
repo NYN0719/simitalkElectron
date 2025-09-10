@@ -1135,6 +1135,9 @@ export default {
           disbandGroup: 'Disband Group',
           title:'Group Management',
         },
+        ChatMessagesPreview:{
+          noSupportMsgType:'This message type is not supported'
+        }
       },
       composables: {
         useCollection: {

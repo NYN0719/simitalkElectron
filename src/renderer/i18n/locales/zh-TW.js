@@ -1083,6 +1083,9 @@ export default {
           groupSettings: '群組管理設置',
           muteManagement: '禁言管理',
           disbandGroup: '解散該群聊'
+        },
+        ChatMessagesPreview:{
+          noSupportMsgType:'暫不支持該消息類型'
         }
       },
       composables: {

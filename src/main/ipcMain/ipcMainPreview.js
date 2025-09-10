@@ -34,14 +34,14 @@ const qrCodeWindowOptions = {
 
 // 监听预览请求
 ipcMain.on('open-media-preview', (event, {module='chat',...query}) => {
-  console.log(9999,query)
   if(module==='collect'){
-    const { url, type, id} = query;
+    // source 确定来源是合并转发还是消息数据
+    const { url, type, source='chat', id } = query;
     windowManager.createWindow(
       'media-preview', // 窗口唯一标识名
       previewWindowOptions,
       'preview', // 路由路径
-      { url, type, id, module } // URL查询参数
+      { url, type, id, module, source } // URL查询参数
     );
   } else{
     const { url, type, clientMsgID ,nowSession, source, id} = query;

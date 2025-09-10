@@ -1,0 +1,208 @@
+<template>
+  <div class="file-item" @click="handleClick">
+    <div class="item-content">
+      <div class="item-title">{{ msg.fileName }}</div>
+      <p class="file-size">{{ msg.fileSize }}</p>
+    </div>
+    
+    <div class="item-right">
+      <div class="item-icon">
+        <img v-if="fileTypeIcon" :src="fileTypeIcon" alt="" />
+        <div class="download-icon-box" v-if="!isHasAndExistLocalFile">
+          <img
+          class="download"
+          src="@/assets/images/upload.png"
+          alt=""
+          v-if="!msg.downloadStatus||msg.downloadStatus == DOWNLOAD_STATUS.SILENCE"
+        />
+        
+        <div v-if="msg.downloadStatus == DOWNLOAD_STATUS.PENDING||
+        msg.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING">
+          <el-progress type="circle" :percentage="msg.progress" :show-text="false" :stroke-width="3" :width="32" class="progress" />
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed, onMounted, watch, ref } from 'vue'
+import { encodeFileUrl } from "@/common/utils";
+import { DOWNLOAD_STATUS } from "../MessageTypes/index"
+const { ipcRenderer } = window.electron;
+const defaultImage = new URL("@/assets/images/filetype/filetype_5.png", import.meta.url).href
+const fileTypeImages = {
+  'docx,doc': new URL("@/assets/images/filetype/filetype_2.png", import.meta.url).href,
+  'xlsx,xls': new URL("@/assets/images/filetype/filetype_3.png", import.meta.url).href,
+  'pdf': new URL("@/assets/images/filetype/filetype_4.png", import.meta.url).href,
+  'zip': new URL("@/assets/images/filetype/filetype_6.png", import.meta.url).href,
+};
+
+// 添加文件类型图标计算属性
+const fileTypeIcon = computed(() => {
+  let result = defaultImage
+  try {
+    const fileSuffix = props.msg?.fileURL.split('.').pop().toLowerCase();
+    Object.keys(fileTypeImages).forEach((key) => {
+      const suffixes = key.split(',');
+      if (suffixes.includes(fileSuffix)) {
+        result = fileTypeImages[key];
+      }
+    });
+    return result
+  } catch (error) {
+    return result
+  }
+})
+const props = defineProps({
+  msg: {
+    type: Object,
+    required: true
+  },
+  collectId:{
+    type: [String,Number],
+    required: true
+  }
+})
+
+const emit = defineEmits(['click', 'update-time'])
+
+const isHasAndExistLocalFile = ref(true)
+const handleClick = async() => {
+  if(!isHasAndExistLocalFile.value){
+    if(props.msg.downloadStatus != DOWNLOAD_STATUS.SILENCE
+    ){
+      return
+    }
+    let fileName = props.msg.fileName?props.msg.fileName:props.msg.fileURL.split('/').pop()
+    ipcRenderer.send('startDownloadCollect',{
+      type:'hebing',
+      hebingId:props.msg._id,
+      collectId:props.collectId,
+      fileUrl:props.msg.fileURL,
+      fileName:fileName,
+      updateUrlDbKey:'localUrl',
+      updateStatusDbKey:'downloadStatus'
+    })
+  }else{
+    emit('click', props.msg)
+    // 调用更新最新时间的接口
+    emit('update-time', props.msg.id)
+    const result = await window.electron.ipcRenderer.invoke('open-file', encodeFileUrl(props.msg.localUrl));
+    if (result.success) {
+      console.log("文件打开成功");
+    } else {
+      throw new Error(result.error);
+    }
+  }
+}
+const checkLocalFileExist = async () => {
+  if (props.msg.localUrl) {
+    const result = await window.api.checkFileExists(props.msg.localUrl);
+    if (result.exists) {
+      isHasAndExistLocalFile.value = true
+    }else{
+      isHasAndExistLocalFile.value = false
+      props.msg.downloadStatus = DOWNLOAD_STATUS.SILENCE
+    }
+  }else{
+    isHasAndExistLocalFile.value = false
+    props.msg.downloadStatus = DOWNLOAD_STATUS.SILENCE
+  }
+}
+watch(()=>props.msg.downloadStatus,(val)=>{
+  if(val == DOWNLOAD_STATUS.COMPLETED){
+    checkLocalFileExist()
+  }
+})
+onMounted(() => {
+  checkLocalFileExist()
+})
+
+
+</script>
+
+<style lang="less" scoped>
+.file-item {
+  display: flex;
+  position: relative;
+  width: 300px;
+  background: #fff;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  .item-content {
+    flex: 1;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    min-width: 0; /* 关键：允许flex项目收缩到内容宽度以下 */
+    
+    .item-title {
+      font-weight: 500;
+      font-size: 16px;
+      color: #333333;
+      line-height: 20px;
+      margin-bottom: 8px;
+      width: 100%;
+    }
+    .file-size {
+      font-size: 14px;
+      color: #999999;
+    }
+     
+    .item-preview {
+      width: 100px;
+      .file-url {
+        font-size: 13px;
+        color: #666666;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: block;
+        line-height: 1.3;
+      }
+    }
+  }
+  
+  .item-right {
+    margin-left: auto;
+    padding-bottom: 20px;
+    .item-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      position: relative;
+      img{
+        width: 40px;
+      }
+      .download-icon-box {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.2);
+        border-radius: 8px;
+        z-index: 9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      
+        .download {
+          width: 15px;
+          height: 15px;
+          transform: rotate(180deg);
+          padding: 5px;
+          border-radius: 50%;
+          background-color: rgba(0, 0, 0, 0.4);
+          border: 2px solid #fff;
+        }
+      }
+    }
+  }
+}
+</style>

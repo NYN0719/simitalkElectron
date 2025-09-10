@@ -26,7 +26,15 @@ const props = defineProps({
 
 const emit = defineEmits(['click', 'update-time'])
 
+const { ipcRenderer } = window.electron;
+
 const handleClick = () => {
+  // 打开新的聊天预览窗口
+  ipcRenderer.send('open-chat-preview-window', {
+    chatId: props.item.id,
+    title: props.item.fileName
+  });
+  
   emit('click', props.item)
   // 调用更新最新时间的接口
   emit('update-time', props.item.id)

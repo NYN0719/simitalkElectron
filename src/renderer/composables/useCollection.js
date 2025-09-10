@@ -5,7 +5,8 @@ const { ipcRenderer } = window.electron;
 import { MESSAGE_TYPE } from '@/constants'
 import { getState, getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
-const { getI18nPath } = useI18nPath('message.renderer.composables.useCollection');
+const { getI18nPath,code2Translate } = useI18nPath('message.renderer.composables.useCollection');
+import { createMessage } from "@/common/plugins/globalMessage";
 
 export function useCollection() {
   const loading = ref(false)
@@ -162,7 +163,6 @@ export function useCollection() {
   }
   // 更新数据
   ipcRenderer.on('updateCollectData',(event,params)=>{
-    console.log('updateCollectData', params)
     const index = collections.value.findIndex(item => item.id === params.collectId)
     if (index > -1) {
       collections.value[index] = Object.assign(collections.value[index], params)
@@ -264,16 +264,82 @@ export async function collectMultipleMessages(chatItems, nowSession) {
         userNick: item.userNick ?? "",
       };
     }
-    if (item.msgType === MESSAGE_TYPE.QUOTE) {
-      item.msgType = 0;
-      item.msgContent = JSON.parse(item.msgContent).text;
+    // 
+    let quoteData = item.quoteData??''
+    if(quoteData){
+      // 别人引用的可能是加密的，使用解密后的重新赋值
+      if(quoteData.text&&Array.isArray(quoteData .text)&&item.quotedMsgInfo){
+        quoteData.text = item.quotedMsgInfo.msgContent
+      }
+      quoteData.revoked = item.revoked
     }
+
     const target = {
+      _id: item.clientMsgID,
       messageType: item.msgType,
       text: item.msgType === 0 ? item.msgContent : "",
+      createdAt: item.msgTime,
+      msgTime:item.msgTime,
       user,
-      quoteData: item.quoteData ? JSON.stringify(item.quoteData) : null,
+      quoteData:JSON.stringify(item.quoteData)
     };
+    // 图片
+    if (item.msgContent) {
+      if (item.msgType === MESSAGE_TYPE.IMAGE) {
+        const parseMsgContent = JSON.parse(item.msgContent);
+        const imageMsg = {
+          ...item,
+          image: parseMsgContent.thumbURL,
+          imageHeight: parseMsgContent.picHeight,
+          imageWidth: parseMsgContent.picWidth,
+          originalURL: parseMsgContent.picOriginalURL,
+          thumbWidth: parseMsgContent.thumbWidth,
+          thumbHeight: parseMsgContent.thumbHeight,
+          picSuffix: parseMsgContent.picSuffix,
+          // pc没有这两个字段, 不加的话，移动端点击大图不显示，暂时使用picOriginalURL
+          fileReduceUrl: parseMsgContent.picOriginalURL,
+          // picName:parseMsgContent.picName,
+          localUrl:parseMsgContent.localUrl
+        };
+        Object.assign(target, imageMsg);
+      } else if (item.msgType === MESSAGE_TYPE.VIDEO) {
+        const fileSuffix = item.fileSuffix
+        let videoName = item.fileName
+        if(!videoName.includes(fileSuffix)){
+          videoName = videoName+'.'+fileSuffix
+        }
+        const videoMsg = {
+          ...item,
+          video: item.fileURL,
+          videoImage: item.videoImageUrl,
+          fileSize: item.fileSize,
+          videoImageHeight: 1920,
+          videoImageWidth: 1080,
+          videoName: videoName,
+          isState: item.msgState,
+        };
+        Object.assign(target, videoMsg);
+      } else if (item.msgType === MESSAGE_TYPE.FILE) {
+        const fileMsg = {
+          ...item,
+          File:{
+            ...item.File,
+            fileName: item.fileName,
+            fileSize: item.fileSize,
+            fileSuffix: item.fileSuffix,
+            type: item.fileType,
+            uri: item.fileURL,
+          },
+        };
+        Object.assign(target, fileMsg);
+      } else if (item.msgType === MESSAGE_TYPE.OUTLINK) {
+        const outLinkMsg = {
+          MESSAGE_TYPE: item.msgType,
+          linkContent: item.msgContent,
+        };
+        Object.assign(target, outLinkMsg);
+      }
+    }
     return target;
   });
   let fileName = nowSession.sessionNam
@@ -299,6 +365,7 @@ export async function collectMultipleMessages(chatItems, nowSession) {
   if (response?.resultCode === '200') {
     return true
   } else {
+    createMessage(code2Translate(response.resultCode,'收藏失败'))
     throw new Error(response?.resultDesc || '收藏失败')
   }
 }

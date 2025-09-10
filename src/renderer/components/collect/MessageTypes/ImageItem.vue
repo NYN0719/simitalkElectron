@@ -65,7 +65,8 @@ const handleClick = () => {
       collectId:props.item.id,
       fileUrl:props.item.oriFileUrl,
       fileName:fileName,
-      updateDbKey:'localUrl'
+      updateUrlDbKey:'localUrl',
+      updateStatusDbKey:'downloadStatus'
     })
   }else{
     emit('click', props.item)
@@ -81,7 +82,6 @@ const handleClick = () => {
   }
 }
 watch(()=>props.item.downloadStatus,(val)=>{
-  console.log('downloadStatus',val)
   if(val == DOWNLOAD_STATUS.COMPLETED){
     checkLocalFileExist()
   }
@@ -134,9 +134,10 @@ onMounted(() => {
         width: 20px;
         height: 20px;
         transform: rotate(180deg);
-        padding: 14px;
+        padding: 10px;
         border-radius: 50%;
         background-color: rgba(0, 0, 0, 0.4);
+        border: 2px solid #fff;
       }
     }
   }

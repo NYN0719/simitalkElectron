@@ -6,6 +6,7 @@ import MediaPreview from '@/views/MediaPreview.vue';
 import QrCodePreview from '@/views/QrCodePreview.vue';
 import VoiceCall from '@/views/voiceCall.vue';
 import SetupWindow from '@/views/SetupWindow.vue';
+import ChatMessagesPreview from '@/views/ChatMessagesPreview.vue';
 const routes = [
 	{ path: '/', name: 'start', component: Start, exact: true },
 	{ path: '/login', name: 'login', component: Start, exact: true },
@@ -46,6 +47,13 @@ const routes = [
 		path: '/groupManagement',
 		name: 'GroupManagement',
 		component: () => import('@/views/GroupManagement.vue'),
+		exact: true
+	},
+	// 添加聊天记录预览窗口路由
+	{
+		path: '/chatPreview',
+		name: 'ChatPreview',
+		component: ChatMessagesPreview,
 		exact: true
 	}
 ]

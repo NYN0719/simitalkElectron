@@ -1082,6 +1082,9 @@ export default {
           disbandGroup: "解散该群聊",
           title:'群组管理',
         },  
+        ChatMessagesPreview:{
+          noSupportMsgType:'暂不支持该消息类型'
+        }
       },
       composables: {
         useCollection: {

@@ -39,9 +39,9 @@ const code2TranslateConfig  = {
     "zh_TW": "用戶短信驗證碼輸入錯誤",
   },
   E001: {
-    "zh_CN": "翻译失败",
-    "en_US": "Translation failed",
-    "zh_TW": "翻譯失敗",
+    "zh_CN": "系统异常",
+    "en_US": "System Error",
+    "zh_TW": "系統異常",
   },
 }
 const useI18nPath = (currentPath) => {

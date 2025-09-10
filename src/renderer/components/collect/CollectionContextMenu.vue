@@ -6,11 +6,9 @@
     @click.stop
   >
     <div class="menu-item" @click="handleForward">
-      <el-icon><Share /></el-icon>
       <span>转发</span>
     </div>
     <div class="menu-item delete" @click="handleDelete">
-      <el-icon><Delete /></el-icon>
       <span>删除</span>
     </div>
   </div>
@@ -26,7 +24,6 @@
 
 <script setup>
 import { ref, reactive, nextTick } from 'vue'
-import { Share, Delete } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 
 const props = defineProps({
@@ -145,25 +142,6 @@ defineExpose({
     
     &:hover {
       background-color: #f5f7fa;
-    }
-    
-    &.delete {
-      color: #f56c6c;
-      
-      &:hover {
-        background-color: #fef0f0;
-        color: #f56c6c;
-      }
-    }
-    
-    .el-icon {
-      margin-right: 10px;
-      font-size: 16px;
-      width: 16px;
-      height: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
     
     span {

@@ -185,7 +185,6 @@ class CollectionManager {
             sendUserName = excluded.sendUserName,
             extractChatContent = excluded.extractChatContent,
             extractUserName = excluded.extractUserName,
-            chatContent = excluded.chatContent,
             firstChatMessage = excluded.firstChatMessage,
             iconType = excluded.iconType,
             isDeleted = excluded.isDeleted`;
@@ -270,7 +269,10 @@ class CollectionManager {
       if (fileType == "recent") {
         whereClause +=
           " AND (operateTime IS NOT NULL AND createTime IS NOT NULL AND operateTime != createTime)";
-      } else {
+      } else if(fileType == "message"){
+        // 9 和 10 类型
+        whereClause += " AND (fileType = '9' OR fileType = '10')";
+      }else {
         if (fileType == "6") {
           // 图片与视频包含类型6和12
           whereClause += " AND (fileType = '6' OR fileType = '12')";
@@ -368,6 +370,32 @@ class CollectionManager {
             isDeleted: row.isDeleted === 1,
           }));
           resolve(collections);
+        }
+      });
+    });
+  }
+
+  // 根据ID获取单个收藏记录
+  async getCollectionById(id: number): Promise<CollectionDataStruct | null> {
+    const sql = `SELECT * FROM ${this.tableName} WHERE id = ? AND isDeleted = 0`;
+    const db = getDatabaseConnection();
+    
+    return new Promise((resolve, reject) => {
+      db?.get(sql, [id], (err, row: any) => {
+        if (err) {
+          console.error("getCollectionById error:", err);
+          reject(err);
+        } else {
+          if (row) {
+            // 转换数据类型
+            const collection = {
+              ...row,
+              isDeleted: row.isDeleted === 1,
+            };
+            resolve(collection);
+          } else {
+            resolve(null);
+          }
         }
       });
     });

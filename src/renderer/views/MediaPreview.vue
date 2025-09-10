@@ -202,7 +202,7 @@ const initUrl = async (query) => {
 };
 
 const initCollectMedia = async (query)=>{
-  const { url, type, id, module } = query;
+  const { url, type, id, module, source } = query;
   mediaUrl.value = encodeFileUrl(url);
   mediaType.value = type || "image";
 
@@ -216,6 +216,7 @@ const initCollectMedia = async (query)=>{
   const result = await ipcRenderer.invoke("get-media-list", {
     id,
     module,
+    source
   });
   if (result && result.length > 0) {
     currentMediaList.value = result.map((item) => ({
