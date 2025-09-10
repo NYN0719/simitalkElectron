@@ -100,13 +100,15 @@ class SystemNotification {
                 return;
             }
 
-            console.log(message)
+            
             // 获取会话信息和发送者信息
             const { senderName, sessionName, avatar } = await this.extractMessageInfo(message);
             
             // 格式化消息内容
             let formattedContent = "";
             switch (message.messageType) {
+                case MESSAGETYPE.VOICECALL:
+                    break
                 case MESSAGETYPE.TEXT:
                     formattedContent = aesDecrypt(message.messageBody.clientMessageId, message.messageBody.clientMessageContent[0]);
                     break;
@@ -116,15 +118,8 @@ class SystemNotification {
 
             // 根据通知详情设置确定通知内容
             const notificationContent = await this.formatNotificationContent(message, senderName, sessionName, formattedContent);
-            console.log('formatNotificationContent返回的结果:', notificationContent);
             
             const { title, body } = notificationContent;
-
-            console.log('准备显示通知:');
-            console.log(`- 标题: "${title}"`);
-            console.log(`- 内容: "${body}"`);
-            console.log(`- 发送者: "${senderName}"`);
-            console.log(`- 会话: "${sessionName}"`);
 
             // 显示通知，传递消息信息用于点击跳转
             return this.show(title, body, {
@@ -171,9 +166,6 @@ class SystemNotification {
             // store 已通过静态导入获得
             const userSessionSettings = store.get('userSessionSettiongs');
             
-            console.log('检查免打扰设置 - 消息对象:', message);
-            console.log('检查免打扰设置 - 用户会话设置:', userSessionSettings);
-            
             if (!userSessionSettings || !userSessionSettings.disturbSetting) {
                 console.log('没有找到免打扰设置，默认不开启免打扰');
                 return false; // 如果没有设置，默认不开启免打扰
@@ -182,14 +174,9 @@ class SystemNotification {
             const { disturbSetting } = userSessionSettings;
             const isGroup = message.chartType === 1;
             
-            console.log('消息类型:', isGroup ? '群聊' : '私聊');
-            console.log('免打扰设置:', disturbSetting);
-            
             if (isGroup) {
                 // 群聊消息
                 const groupId = message.groupId;
-                console.log('群组ID:', groupId);
-                console.log('群组免打扰列表:', disturbSetting.openDisturbGroups);
                 
                 if (groupId && disturbSetting.openDisturbGroups) {
                     const isInDisturbList = disturbSetting.openDisturbGroups.includes(Number(groupId));
@@ -199,8 +186,6 @@ class SystemNotification {
             } else {
                 // 私聊消息
                 const friendId = message.sendUserId || message.clientTableId || message.friendUserId;
-                console.log('好友ID:', friendId);
-                console.log('好友免打扰列表:', disturbSetting.openDisturbFriends);
                 
                 if (friendId && disturbSetting.openDisturbFriends) {
                     const isInDisturbList = disturbSetting.openDisturbFriends.includes(Number(friendId));
@@ -232,18 +217,12 @@ class SystemNotification {
             const state = getState('state');
             const notificationDetail = state?.notificationDetail || 1;
 
-            console.log('通知详情设置:', notificationDetail);
-            console.log('当前状态:', state);
-            console.log('senderName:', senderName);
-            console.log('sessionName:', sessionName);
-
             let title = sessionName || senderName || "SimiTalk";
             let body = "";
             switch (notificationDetail) {
                 case 1:
                     // 仅显示「你收到了一条消息」
                     body = "你收到了一条消息";
-                    console.log('使用级别1，设置body为:', body);
                     break;
                 case 2:
                     // 显示发送者和消息类型
@@ -254,7 +233,6 @@ class SystemNotification {
                         // 私聊
                         body = ''
                     }
-                    console.log('使用级别2，设置body为:', body);
                     break;
                 case 3:
                     // 显示完整消息内容
@@ -265,11 +243,9 @@ class SystemNotification {
                         // 私聊：直接显示消息内容
                         body = formattedContent;
                     }
-                    console.log('使用级别3，设置body为:', body);
                     break;
                 default:
                     body = "你收到了一条消息";
-                    console.log('使用默认级别，设置body为:', body);
             }
 
             return { title, body };
@@ -367,16 +343,10 @@ class SystemNotification {
 
         // 设置事件监听
         notification.on('show', () => {
-            console.log(`通知已显示:`, notificationOptions);
-            console.log(`通知标题: "${notificationOptions.title}"`);
-            console.log(`通知内容: "${notificationOptions.body}"`);
             if (options.onShow) options.onShow(notification);
         });
 
         notification.on('click', () => {
-            console.log(`通知被点击: ${id}`);
-            console.log('通知选项:', options);
-            console.log('是否有onClick回调:', !!options.onClick);
             
             if (options.onClick) {
                 console.log('执行自定义onClick回调');
@@ -427,42 +397,19 @@ class SystemNotification {
      */
     handleNotificationClick(message, senderName, sessionName) {
         try {
-            console.log('=== 开始处理通知点击 ===');
-            console.log('消息对象:', message);
-            console.log('发送者名称:', senderName);
-            console.log('会话名称:', sessionName);
-            console.log('消息类型 (chatType):', message);
-            console.log('消息类型 (chartType):', message.chartType);
-            
-            // 激活主窗口
-            console.log('激活主窗口...');
             this.focusMainWindow();
             
             // 根据消息类型跳转到对应会话
             // chartType: 1=群聊, 2=私聊 (使用chartType字段)
             if (message.chartType === 1) {
-                // 群聊消息 - 使用 thirdID 作为群组ID
-                console.log('处理群聊消息跳转 (chartType=1)');
-                console.log('群组ID (thirdID):', message.thirdID);
-                console.log('原 groupId:', message.groupId);
                 this.navigateToGroupChat(message.groupId, sessionName);
             } else if (message.chartType === 0) {
-                // 私聊消息 - 需要确定正确的好友ID
-                console.log('处理私聊消息跳转');
-                console.log('消息对象完整信息:', message);
-                console.log('thirdID:', message.thirdID);
-                console.log('sendUserId:', message.sendUserId);
-                console.log('clientTableId:', message.clientTableId);
-                console.log('friendUserId:', message.friendUserId);
-                
                 // 尝试多个可能的ID字段
                 const friendId = message.sendUserId 
-                console.log('最终使用的好友ID:', friendId);
                 
                 this.navigateToPrivateChat(friendId, senderName);
             }
             
-            console.log('=== 通知点击处理完成 ===');
         } catch (error) {
             console.error('处理通知点击失败:', error);
             // 如果出错，至少激活主窗口
@@ -477,10 +424,6 @@ class SystemNotification {
      */
     navigateToGroupChat(groupId, sessionName) {
         try {
-            console.log(`=== 跳转到群聊 ===`);
-            console.log(`群组ID: ${groupId} (类型: ${typeof groupId})`);
-            console.log(`会话名称: ${sessionName}`);
-            
             // 确保ID是字符串格式
             const normalizedId = String(groupId);
             
@@ -490,12 +433,9 @@ class SystemNotification {
                 name: sessionName || '群聊'
             };
             
-            console.log('发送跳转数据:', data);
-            
             // 通知渲染进程跳转到群聊
             notifyRenderer('navigate-to-session', data);
             
-            console.log('群聊跳转通知已发送');
         } catch (error) {
             console.error('跳转到群聊失败:', error);
         }
@@ -508,9 +448,6 @@ class SystemNotification {
      */
     navigateToPrivateChat(friendId, senderName) {
         try {
-            console.log(`=== 跳转到私聊 ===`);
-            console.log(`好友ID: ${friendId} (类型: ${typeof friendId})`);
-            console.log(`发送者名称: ${senderName}`);
             
             // 检查ID是否有效
             if (!friendId || friendId === 'undefined' || friendId === undefined) {
@@ -527,12 +464,8 @@ class SystemNotification {
                 name: senderName || '私聊'
             };
             
-            console.log('发送跳转数据:', data);
-            
             // 通知渲染进程跳转到私聊
             notifyRenderer('navigate-to-session', data);
-            
-            console.log('私聊跳转通知已发送');
         } catch (error) {
             console.error('跳转到私聊失败:', error);
         }
@@ -572,7 +505,6 @@ class SystemNotification {
                     app.focus();
                 }
                 
-                console.log('主窗口已激活');
             } else {
                 console.warn('未找到主窗口');
             }
