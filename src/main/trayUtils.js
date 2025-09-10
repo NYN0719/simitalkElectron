@@ -10,7 +10,10 @@ let sessionList = [];
 let windowWidth = 250;
 
 ipcMain.on('tray-hover-window-mouseenter', () => {
-    clearTimeout(trayHoverTimer);
+    setTimeout(() => {
+        clearTimeout(trayHoverTimer);    
+    }, 300);
+    
 });
 
 ipcMain.on('tray-hover-window-mouseleave', () => {
