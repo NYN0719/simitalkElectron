@@ -167,9 +167,9 @@ export function createTrayHoverWindow() {
 async function getSessionList() {
     let sessionList = [],sql;
     if(sessionTime) {
-        sql = `SELECT * FROM sessionList WHERE thirdID IS NOT NULL AND unreadNum > 0 AND sessionTime > ${sessionTime}`;
+        sql = `SELECT * FROM sessionList WHERE thirdID IS NOT NULL AND show IS NOT NULL AND disturbSetting != 1 AND unreadNum > 0 AND sessionTime > ${sessionTime}`;
     } else {
-        sql = `SELECT * FROM sessionList WHERE thirdID IS NOT NULL AND unreadNum > 0 ORDER BY sessionTime DESC`;
+        sql = `SELECT * FROM sessionList WHERE thirdID IS NOT NULL AND show IS NOT NULL AND disturbSetting != 1 AND unreadNum > 0 ORDER BY sessionTime DESC`;
     }
     try {
         sessionList = await runSql(sql);

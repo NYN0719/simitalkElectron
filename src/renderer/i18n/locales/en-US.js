@@ -100,6 +100,7 @@ export default {
         unmuteMyself: "[You have unmuted]",
         muteOther:"[You muted members]",
         unmuteOther:"[You unmuted members]",
+        youReceivedMessage: "You received a message",
       },
     },
     renderer: {
