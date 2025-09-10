@@ -42,6 +42,8 @@ ipcMain.on('tray-hover-window-ignore', () => {
 
 export function initTrayHoverWindow() {
     // 添加鼠标悬停事件
+    trayHoverWindow = createTrayHoverWindow();
+    
     tray.on('mouse-enter', async () => {
         clearTimeout(trayHoverTimer);
         sessionList = await getSessionList();
@@ -77,7 +79,7 @@ export function initTrayHoverWindow() {
 
 export function showTrayHoverWindow() {
     if (!tray) return;
-    trayHoverWindow = createTrayHoverWindow();
+    
     rePositionTrayHoverWindow();
     trayHoverWindow.show();
 }
