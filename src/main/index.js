@@ -456,7 +456,9 @@ async function createTray() {
       : myWindow.show();
   });
 
-  initTrayHoverWindow();
+  if(getOSName() == "Windows") {
+    initTrayHoverWindow();
+  }
   return tray;
 }
 
