@@ -958,6 +958,7 @@ export default {
             resetDone:'Done',
             nextBtn:'Next',
             pwdNotMatch:'Password does not match',
+            loginPwd:'Login' 
           },
         },
         

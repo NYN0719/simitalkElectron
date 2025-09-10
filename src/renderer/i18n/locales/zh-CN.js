@@ -941,6 +941,7 @@ export default {
             resetDone:'完成',
             nextBtn:'下一步',
             pwdNotMatch:'密码不一致',
+            loginPwd:'密码登录' 
           },
         },
         searchWindow: {

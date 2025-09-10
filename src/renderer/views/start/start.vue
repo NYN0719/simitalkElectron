@@ -973,6 +973,18 @@ const onCheckAccountExist = async (phone, countryCode) => {
               :countryCode="schemaPopoverData.default"
             />
           </div>
+          <div class="login-options">
+            <div class="code-login" @click="gotoCodeLogin">
+             {{ getI18nPath('codeLogin') }}
+            </div>
+            <div
+              class="forget-password"
+             
+              @click="goToLogin"
+            >
+              密码登录
+            </div>
+          </div>
           <div class="next-btn" @click="onForgotNext">
             <span>{{ getI18nPath('nextBtn') }}</span>
           </div>
