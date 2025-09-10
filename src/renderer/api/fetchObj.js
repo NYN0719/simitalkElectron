@@ -405,5 +405,19 @@ export default {
     method: 'post',
     url: 'v1/group/dealUserGroupInvitation',
     glbUrl: '/v1/group/requestHandle'
+  },
+
+  //校验验证码
+  checkVerificationCode: {
+    method: 'post',
+    url: '/v1/user/checkSmsCodeByRegister',
+    glbUrl: '/v1/user/checkSmsCodeByRegister'
+  },
+
+  //检测账号是否存在
+  checkAccountExist: {
+    method: 'post',
+    url: '/v1/user/loginPhoneCheck',      //国内无该功能，和国外接口保持一致
+    glbUrl: '/v1/user/loginPhoneCheck'
   }
 };

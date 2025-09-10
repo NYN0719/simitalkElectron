@@ -672,6 +672,10 @@ export default {
           sendCode: "发送验证码",
           phoneErrorTips: "手机号格式不正确，请重新输入！",
           reSend: "重新发送",
+          sendSuccess: "验证码已发送",
+          VerifyError: "验证失败，请重试",
+          verifyTittle: "请完成拼图验证",
+          verifyTips: "向右滑动完成拼图",
         },
         sensitiveWordsCheck: {
           //敏感词检测
@@ -908,7 +912,21 @@ export default {
             simi: "SimiTalk",
             seeLog: "查看日志",
             dataUpdating:"数据模块升级，请稍候",
-            doNotClose:"请勿关闭应用！"
+            doNotClose:"请勿关闭应用！",
+            resetSuccess: "重置成功",
+            resetFail: "重置失败",
+            banedUser: "用戶已被封禁",
+            codeLogin: "验证码登录",
+            forgetPwdTips1:'如果末能收到验证码，请排查以下原因：',
+            forgetPwdTips2:'1.核对手机号，请确保输入的手机号准确；',
+            forgetPwdTips3:'2查看垃圾短信箱，防止验证码被误判；',
+            forgetPwdTips4:'3.检查网络情况，确保您的手机处于正常网络下',
+            resetPwd: "重置密码",
+            newPwdTips:'请输入6-16位新密码',
+            confirmPwdTips:'请确认新密码',
+            resetDone:'完成',
+            nextBtn:'下一步',
+            pwdNotMatch:'密码不一致',
           },
         },
         searchWindow: {
