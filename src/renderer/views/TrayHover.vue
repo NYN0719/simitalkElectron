@@ -15,7 +15,7 @@
       </li>
     </ul>
     <div class="buttons">
-      <div type="primary" @click="ignore">暂不处理</div>
+      <div type="primary" @click="ignore">{{getI18nPath('ignore')}}</div>
     </div>
   </div>
 </template>
@@ -25,6 +25,8 @@ import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { useChatStore } from '@/store/pinia'
 import CommonAvatarImage from '@/components/commonAvatarImage.vue'
 import { nextTick } from 'process';
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
 const { ipcRenderer } = window.electron
 
@@ -78,14 +80,14 @@ function getAvatarName(item){
 
 <style scoped lang="less">
 ::-webkit-scrollbar {
-	width: 5px;
+	width: 8px;
 }
 
 .container{
   padding-top: 10px;
 }
 .sessionList{
-  max-height: 230px; overflow-y: auto;
+  max-height: 230px; overflow-y: auto; margin-right: 5px;;
   li{
     display: flex; padding: 10px 15px; align-items: center; gap: 10px; cursor: pointer;
     img{width: 36px; height: 36px; border-radius: 12px;}

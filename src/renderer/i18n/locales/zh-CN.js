@@ -877,6 +877,9 @@ export default {
         },
       },
       views: {
+        TrayHover: {
+          ignore: "暂不处理",
+        },
         voiceCall:{
           speakerOn: "扬声器已开",
           speakerOff: "扬声器已关",

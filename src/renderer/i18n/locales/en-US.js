@@ -893,6 +893,9 @@ export default {
         },
       },
       views: {
+        TrayHover: {
+          ignore: "Ignore",
+        },
         voiceCall:{
           speakerOn: "Speaker on",
           speakerOff: "Speaker off",
