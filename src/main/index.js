@@ -52,11 +52,15 @@ import './ipcMain/ipcMainGroupManagement';
 import { registerMediaHandlers } from "./mediaManager";
 import { registerHotkeyIpcHandlers } from "./ipcMain/ipcMainHotKey.js";
 import "./appShortcuts.js"; // 导入应用内快捷键管理器
+import windowManager from "./utils/windowManager.js"; // 导入窗口管理器
+import { initTrayHoverWindow } from "./trayUtils";
+
 let myWindow = null;
 let searchWindow = null;
 let tray = null;
 let flashInterval = null; // 用于Windows托盘图标闪烁
 let unreadCount = 0; // 未读消息计数
+
 import "./update";
 import { getI18nMainPath } from "./utils/i18n";
 
@@ -178,6 +182,7 @@ function updateUnreadCount(count, msgBelong = 1) {
     playNotificationSound(msgBelong);
   }
   unreadCount = count;
+  
   if (process.platform === "darwin") {
     // macOS: 设置Dock图标和托盘图标的未读计数
     if (count > 99) {
@@ -400,6 +405,7 @@ function createWindow() {
   return mainWindow;
 }
 
+
 async function createTray() {
   let trayIconPath;
   if (process.platform === "darwin") {
@@ -449,6 +455,8 @@ async function createTray() {
         : myWindow.focus()
       : myWindow.show();
   });
+
+  initTrayHoverWindow();
   return tray;
 }
 
@@ -560,6 +568,7 @@ if (!gotTheLock) {
       }
     });
     app.on("before-quit", () => {
+
       // 在这里执行清理或保存状态
       app.quit();
       // 例如，保存用户数据或状态
@@ -835,4 +844,4 @@ ipcMain.on("language-change-restart-system", () => {
   app.exit(0);
 });
 
-export { myWindow, searchWindow, updateUnreadCount };
+export { myWindow, searchWindow, updateUnreadCount, tray };

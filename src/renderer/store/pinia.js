@@ -82,6 +82,9 @@ export const useChatStore = defineStore("SimiTalk", () => {
   // 群邀请横幅状态 - 使用 Map 来管理每个群组的横幅状态
   const groupInviteBanners = ref(new Map()); // key: groupId, value: { show: boolean, data: object }
   
+  // 新消息会话ID列表 - 存储软件打开后接收到新消息的sessionID
+  const newMessageSessionIds = ref(new Set()); // 存储有新消息的sessionID
+  
   // Getters
   const unreadNumber = computed(() => {
     const total = sessionList.value.reduce((acc, cur) => {
@@ -260,6 +263,13 @@ export const useChatStore = defineStore("SimiTalk", () => {
         // }
       }
     }
+    
+    // 如果不是自己发送的消息，并且不是当前正在查看的会话，则添加到新消息sessionID列表
+    if (!isSelf && String(nowSession.value.thirdID) !== String(thirdID)) {
+      addNewMessageSessionId(thirdID);
+      // 通知主进程添加新消息sessionID到托盘状态
+      ipcRenderer.send('add-new-message-session', thirdID);
+    }
   }
 
   async function updateDataChat(data) {
@@ -380,6 +390,13 @@ export const useChatStore = defineStore("SimiTalk", () => {
     //   unreadNewMsgCount: 0,
     // });
     nowSession.value = item;
+    
+    // 当切换到某个会话时，从新消息列表中移除该sessionID
+    if (item.thirdID) {
+      removeNewMessageSessionId(item.thirdID);
+      // 通知主进程移除新消息sessionID从托盘状态
+      ipcRenderer.send('remove-new-message-session', item.thirdID);
+    }
   }
 
   function setNowGroup(item) {
@@ -411,6 +428,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
     lastSelectedThirdID.value = null;
     multiSelect.value = false;
     multiSelectMessages.value = [];
+    // 清空新消息sessionID列表
+    clearNewMessageSessionIds();
+    // 通知主进程清空托盘状态
+    ipcRenderer.send('clear-new-message-sessions');
   }
 
   function setHistoryEmoji(emoji) {
@@ -538,6 +559,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     sessionName,
     locateMsgId,
   }) {
+    console.log("changeNowSession", thirdID, chartType, sessionPic, sessionName, locateMsgId)
     const existingSession = sessionList.value.some(
       (session) => session.thirdID === thirdID
     );
@@ -818,6 +840,29 @@ export const useChatStore = defineStore("SimiTalk", () => {
     return banner ? banner.show : false;
   };
 
+  // 新消息sessionID管理方法
+  // 添加新消息的sessionID
+  const addNewMessageSessionId = (sessionId) => {
+    newMessageSessionIds.value.add(String(sessionId));
+  };
+
+  // 移除新消息的sessionID
+  const removeNewMessageSessionId = (sessionId) => {
+    newMessageSessionIds.value.delete(String(sessionId));
+  };
+
+  // 清空所有新消息sessionID
+  const clearNewMessageSessionIds = () => {
+    newMessageSessionIds.value.clear();
+  };
+
+  // 获取有新消息的会话列表
+  const getNewMessageSessions = computed(() => {
+    return sessionList.value.filter(session => 
+      newMessageSessionIds.value.has(String(session.thirdID))
+    );
+  });
+
   return {
     // State
     userInfo,
@@ -911,5 +956,11 @@ export const useChatStore = defineStore("SimiTalk", () => {
     hideGroupInviteBanner,
     getGroupInviteBanner,
     isGroupInviteBannerVisible,
+    // 新消息sessionID相关
+    newMessageSessionIds,
+    addNewMessageSessionId,
+    removeNewMessageSessionId,
+    clearNewMessageSessionIds,
+    getNewMessageSessions,
   };
 });

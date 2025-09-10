@@ -1,0 +1,96 @@
+<template>
+  <div class="container" id="container">
+    <ul class="sessionList">
+      <li v-for="item in sessionList" :key="item.thirdType+'_'+item.thirdID" @click="selectSession(item)">
+        <el-badge :value="item.unreadNum > 99 ? '99+' : item.unreadNum">
+          <CommonAvatarImage 
+            :url="item.sessionPic" 
+            :name="getAvatarName(item)" 
+          />
+        </el-badge>
+        
+        <div class="sessionName">
+          {{ item.sessionName }}
+        </div>
+      </li>
+    </ul>
+    <div class="buttons">
+      <el-button type="primary" @click="ignore">
+        暂不处理
+      </el-button>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
+import { useChatStore } from '@/store/pinia'
+import CommonAvatarImage from '@/components/commonAvatarImage.vue'
+import { nextTick } from 'process';
+
+const { ipcRenderer } = window.electron
+
+const sessionList = ref([]);
+
+onMounted(() => {
+  ipcRenderer.on('tray-hover-window-session-list', (event, data) => {
+    sessionList.value = data
+    nextTick(() => {
+      const height = document.getElementById("container").clientHeight
+      ipcRenderer.send('tray-hover-window-session-list-ready', height)
+    })
+  })
+
+  document.addEventListener('mouseenter', () => {
+    ipcRenderer.send('tray-hover-window-mouseenter')
+  })
+
+  document.addEventListener('mouseleave', () => {
+    ipcRenderer.send('tray-hover-window-mouseleave')
+  })
+})
+
+function ignore(){
+  ipcRenderer.send('tray-hover-window-ignore')
+}
+
+
+function selectSession(item){
+  ipcRenderer.send('tray-hover-window-select-session', {})
+  ipcRenderer.send("notifyMainWindow",{
+    method: "changeNowSession",
+    focus: true,
+    data: {
+        thirdID: item.thirdID,
+        chartType: item.thirdType,
+        sessionPic: item.sessionPic,
+        sessionName: item.sessionName,
+    }
+  })
+}
+
+function getAvatarName(item){
+  if(item.thirdType==1){
+    return `group-${item.thirdID}`
+  }else{
+    return `user-${item.thirdID}`
+  }
+}
+</script>
+
+<style scoped lang="less">
+.sessionList{
+  max-height: 230px; overflow-y: auto;
+  li{
+    display: flex; padding: 10px 15px; align-items: center; gap: 10px; cursor: pointer;
+    img{width: 36px; height: 36px; border-radius: 12px;}
+  }
+  .sessionName{overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+}
+.buttons{
+  text-align: right; padding: 10px; border-top: 1px solid #ccc;
+  button{
+    width: 100px; height: 40px; border-radius: 5px;
+  }
+}
+</style>
