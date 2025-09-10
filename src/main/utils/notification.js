@@ -122,10 +122,13 @@ class SystemNotification {
             const { title, body } = notificationContent;
 
             // 显示通知，传递消息信息用于点击跳转
+            // 在 macOS 上设置系统通知为静音，避免与自定义提示音重复
+            const isMacOS = process.platform === 'darwin';
             return this.show(title, body, {
                 onClick: (notification) => {
                     this.handleNotificationClick(message, senderName, sessionName);
-                }
+                },
+                silent: isMacOS // 在 macOS 上静音系统通知，只使用自定义提示音
             });
 
         } catch (error) {
