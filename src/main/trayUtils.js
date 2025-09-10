@@ -7,7 +7,7 @@ let trayHoverWindow = null;
 let trayHoverTimer = null;
 let sessionTime = null;
 let sessionList = [];
-let windowWidth = 200;
+let windowWidth = 250;
 
 ipcMain.on('tray-hover-window-mouseenter', () => {
     clearTimeout(trayHoverTimer);
@@ -132,7 +132,7 @@ export function createTrayHoverWindow() {
         height: 300,
         minWidth: 100,
         maxHeight: 500,
-        minHeight: 150,
+        minHeight: 50,
         frame: false,
         alwaysOnTop: true,
         resizable: false,

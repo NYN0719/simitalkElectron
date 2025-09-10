@@ -15,9 +15,7 @@
       </li>
     </ul>
     <div class="buttons">
-      <el-button type="primary" @click="ignore">
-        暂不处理
-      </el-button>
+      <div type="primary" @click="ignore">暂不处理</div>
     </div>
   </div>
 </template>
@@ -79,6 +77,9 @@ function getAvatarName(item){
 </script>
 
 <style scoped lang="less">
+.container{
+  padding-top: 10px;
+}
 .sessionList{
   max-height: 230px; overflow-y: auto;
   li{
@@ -88,9 +89,9 @@ function getAvatarName(item){
   .sessionName{overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 }
 .buttons{
-  text-align: right; padding: 10px; border-top: 1px solid #ccc;
-  button{
-    width: 100px; height: 40px; border-radius: 5px;
+  text-align: right; padding: 15px 15px 20px; border-top: 1px solid #e0e0e0; color: #5B6B92;
+  div{
+    cursor: pointer;
   }
 }
 </style>
