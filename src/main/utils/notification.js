@@ -108,12 +108,28 @@ class SystemNotification {
             let formattedContent = "";
             switch (message.messageType) {
                 case MESSAGETYPE.VOICECALL:
+                case MESSAGETYPE.CHANGEDGROUPNAME:
+                case MESSAGETYPE.RED_PACKET:
+                case MESSAGETYPE.ADDGROUP:
+                case MESSAGETYPE.REVOKE:
+                case MESSAGETYPE.REVOKE_MANAGER:
+                case MESSAGETYPE.GROUPANNOUNCEMENT:
+                case MESSAGETYPE.CHANGEDBAN:
+                case MESSAGETYPE.EXITGROUP:
+                case MESSAGETYPE.BANADMIN:
+                case MESSAGETYPE.USERMUTE:
+                case MESSAGETYPE.GROUPAVATAR:
+                
                     break
                 case MESSAGETYPE.TEXT:
                     formattedContent = aesDecrypt(message.messageBody.clientMessageId, message.messageBody.clientMessageContent[0]);
                     break;
                 default:
                     formattedContent = await getSessionContent(message,{});
+            }
+
+            if(!formattedContent) {
+                return;
             }
 
             // 根据通知详情设置确定通知内容
