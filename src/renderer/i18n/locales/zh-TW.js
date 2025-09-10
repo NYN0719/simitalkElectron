@@ -680,13 +680,15 @@ export default {
         },
         sendCode: {
           //發送驗證碼
-          sendCode: "發送驗證碼",
+          sendCode: "獲取驗證碼",
           phoneErrorTips: "手機號格式不正確，請重新輸入！",
           reSend: "重新發送",
           sendSuccess: "驗證碼已發送",
           VerifyError: "驗證失敗，請重試",
           verifyTittle: "請完成拼圖驗證",
           verifyTips: "向右滑動完成拼圖",
+          enterCode: "請輸入驗證碼",
+          getCode:'取得驗證碼'
         },
         sensitiveWordsCheck: {
           //敏感詞檢測
@@ -943,7 +945,8 @@ export default {
             resetDone:'完成',
             nextBtn:'下一步',
             pwdNotMatch:'密碼不一致',
-            loginPwd:'密碼登入'
+            loginPwd:'密碼登入',
+             back:'回上一頁'
           },
         },
         searchWindow: {

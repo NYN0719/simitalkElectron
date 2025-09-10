@@ -680,13 +680,15 @@ export default {
         },
         sendCode: {
           //发送验证码
-          sendCode: "发送验证码",
+          sendCode: "获取验证码",
           phoneErrorTips: "手机号格式不正确，请重新输入！",
           reSend: "重新发送",
           sendSuccess: "验证码已发送",
           VerifyError: "验证失败，请重试",
           verifyTittle: "请完成拼图验证",
           verifyTips: "向右滑动完成拼图",
+          enterCode: "请输入验证码",
+          getCode:'获取验证码'
         },
         sensitiveWordsCheck: {
           //敏感词检测
@@ -942,7 +944,8 @@ export default {
             resetDone:'完成',
             nextBtn:'下一步',
             pwdNotMatch:'密码不一致',
-            loginPwd:'密码登录' 
+            loginPwd:'密码登录',
+            back:'返回上一页'
           },
         },
         searchWindow: {
