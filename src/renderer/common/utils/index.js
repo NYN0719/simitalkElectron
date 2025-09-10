@@ -434,8 +434,12 @@ export function encodeFileUrl(filePath) {
     }
   }
   
+  // 统一路径分隔符为 Unix 风格（正斜杠），因为 file:// URL 标准使用正斜杠
+  // 在 Windows 上，将反斜杠转换为正斜杠
+  const normalizedPath = filePath.replace(/\\/g, '/');
+  
   // 对路径进行 URI 编码，但保留路径分隔符
-  const encodedPath = filePath.split('/').map(segment => encodeURIComponent(segment)).join('/');
+  const encodedPath = normalizedPath.split('/').map(segment => encodeURIComponent(segment)).join('/');
   
   return `file://${encodedPath}`;
 }
