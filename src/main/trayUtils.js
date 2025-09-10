@@ -29,7 +29,10 @@ ipcMain.on('tray-hover-window-select-session', () => {
 ipcMain.on('tray-hover-window-session-list-ready', (e,data) => {
     if(!trayHoverWindow || trayHoverWindow.isDestroyed()) return;
     const [width] = trayHoverWindow.getSize()
+    trayHoverWindow.setResizable(true);
     trayHoverWindow.setSize(width, data)
+    trayHoverWindow.setResizable(false);
+    rePositionTrayHoverWindow();
 });
 
 ipcMain.on('tray-hover-window-ignore', () => {
@@ -74,45 +77,9 @@ export function initTrayHoverWindow() {
 
 export function showTrayHoverWindow() {
     if (!tray) return;
-    const trayBounds = tray.getBounds();
-    const window = createTrayHoverWindow();
-
-
-    // 获取屏幕信息
-    const currentDisplay = screen.getDisplayNearestPoint({
-        x: trayBounds.x,
-        y: trayBounds.y
-    });
-
-    let x, y;
-
-    if (process.platform === 'darwin') {
-        // macOS: 托盘在顶部
-        x = trayBounds.x + trayBounds.width / 2 - 100; // 居中对齐，窗口宽度200，所以减去100
-        y = trayBounds.y + trayBounds.height + 5; // 托盘下方5像素
-    } else {
-        // Windows/Linux: 托盘通常在底部
-        x = trayBounds.x + trayBounds.width / 2 - 100;
-        y = trayBounds.y - window.getBounds().height - 5; // 托盘上方，使用实际窗口高度 + 5像素间距
-    }
-
-    // 确保窗口不超出屏幕边界
-    const windowHeight = window.getBounds().height; // 使用实际窗口高度
-
-    if (x < currentDisplay.bounds.x) {
-        x = currentDisplay.bounds.x + 5;
-    } else if (x + windowWidth > currentDisplay.bounds.x + currentDisplay.bounds.width) {
-        x = currentDisplay.bounds.x + currentDisplay.bounds.width - windowWidth - 5;
-    }
-
-    if (y < currentDisplay.bounds.y) {
-        y = currentDisplay.bounds.y + 5;
-    } else if (y + windowHeight > currentDisplay.bounds.y + currentDisplay.bounds.height) {
-        y = currentDisplay.bounds.y + currentDisplay.bounds.height - windowHeight - 5;
-    }
-
-    window.setPosition(Math.round(x), Math.round(y));
-    window.show();
+    trayHoverWindow = createTrayHoverWindow();
+    rePositionTrayHoverWindow();
+    trayHoverWindow.show();
 }
 
 export function hideTrayHoverWindow() {
@@ -167,9 +134,9 @@ export function createTrayHoverWindow() {
 async function getSessionList() {
     let sessionList = [],sql;
     if(sessionTime) {
-        sql = `SELECT * FROM sessionList WHERE thirdID IS NOT NULL AND sessionName IS NOT NULL AND disturbSetting != 1 AND unreadNum > 0 AND sessionTime > ${sessionTime}`;
+        sql = `SELECT * FROM sessionList WHERE thirdID IS NOT NULL AND sessionName IS NOT NULL AND sessionName != '' AND disturbSetting != 1 AND unreadNum > 0 AND sessionTime > ${sessionTime}`;
     } else {
-        sql = `SELECT * FROM sessionList WHERE thirdID IS NOT NULL AND sessionName IS NOT NULL AND disturbSetting != 1 AND unreadNum > 0 ORDER BY sessionTime DESC`;
+        sql = `SELECT * FROM sessionList WHERE thirdID IS NOT NULL AND sessionName IS NOT NULL AND sessionName != '' AND disturbSetting != 1 AND unreadNum > 0 ORDER BY sessionTime DESC`;
     }
     try {
         sessionList = await runSql(sql);
@@ -198,4 +165,42 @@ function notifyTrayRender(type,data){
     if(trayHoverWindow && !trayHoverWindow.isDestroyed()){
         trayHoverWindow.webContents.send(type, data);
     }
+}
+
+function rePositionTrayHoverWindow(){
+    const trayBounds = tray.getBounds();
+    // 获取屏幕信息
+    const currentDisplay = screen.getDisplayNearestPoint({
+        x: trayBounds.x,
+        y: trayBounds.y
+    });
+
+    let x, y;
+
+    if (process.platform === 'darwin') {
+        // macOS: 托盘在顶部
+        x = trayBounds.x + trayBounds.width / 2 - 100; // 居中对齐，窗口宽度200，所以减去100
+        y = trayBounds.y + trayBounds.height + 5; // 托盘下方5像素
+    } else {
+        // Windows/Linux: 托盘通常在底部
+        x = trayBounds.x + trayBounds.width / 2 - 100;
+        y = trayBounds.y - trayHoverWindow.getBounds().height - 5; // 托盘上方，使用实际窗口高度 + 5像素间距
+    }
+
+    // 确保窗口不超出屏幕边界
+    const windowHeight = trayHoverWindow.getBounds().height; // 使用实际窗口高度
+
+    if (x < currentDisplay.bounds.x) {
+        x = currentDisplay.bounds.x + 5;
+    } else if (x + windowWidth > currentDisplay.bounds.x + currentDisplay.bounds.width) {
+        x = currentDisplay.bounds.x + currentDisplay.bounds.width - windowWidth - 5;
+    }
+
+    if (y < currentDisplay.bounds.y) {
+        y = currentDisplay.bounds.y + 5;
+    } else if (y + windowHeight > currentDisplay.bounds.y + currentDisplay.bounds.height) {
+        y = currentDisplay.bounds.y + currentDisplay.bounds.height - windowHeight - 5;
+    }
+
+    trayHoverWindow.setPosition(Math.round(x), Math.round(y));
 }
