@@ -77,6 +77,10 @@ function getAvatarName(item){
 </script>
 
 <style scoped lang="less">
+::-webkit-scrollbar {
+	width: 5px;
+}
+
 .container{
   padding-top: 10px;
 }
