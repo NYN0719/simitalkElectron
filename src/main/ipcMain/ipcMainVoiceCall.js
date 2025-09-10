@@ -126,6 +126,7 @@ powerMonitor.on('suspend', () => {
 
 let offlineTimeout;
 export async function handleOfflineMessage(message) {
+    return;
     console.log("voice:handleOfflineMessage", message);
     clearTimeout(offlineTimeout);
     const { userInfo } = getState();
@@ -169,6 +170,7 @@ export async function handleOfflineMessage(message) {
 }
 
 export async function handleVoiceCallMessage(message) {
+    return;
     console.log('Handling voice call message:', message);
     let callData = {};
     const { userInfo } = getState();

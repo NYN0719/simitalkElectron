@@ -364,14 +364,14 @@ function startVoiceCall(){
             />
             <p>{{getI18nPath('sendMsg')}}</p>
           </li>
-          <li @click="startVoiceCall()">
+          <!-- <li @click="startVoiceCall()">
             <img
               src="../assets/images/svg/call.svg"
               alt=""
               class="icon-operating"
             />
             <p>{{getI18nPath('startVoiceCall')}}</p>
-          </li>
+          </li> -->
           <!-- <li>
           <img src="../assets/images/dianhua.png" alt="" class="icon-operating">
           <p>打电话</p>

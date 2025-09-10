@@ -23,7 +23,6 @@ import statistics from "../statistics";
 import FriendManager from '../SQLite/friendManager'
 import GroupManager from '../SQLite/groupManager'
 import SessionManager from '../SQLite/sessionManager.ts'
-import windowManager from '../utils/windowManager'
 
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
