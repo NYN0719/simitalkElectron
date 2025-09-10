@@ -89,7 +89,7 @@ class SystemNotification {
             }
 
             // 在Windows平台上，不走系统通知逻辑，而是走托盘悬停窗口逻辑
-            if (process.platform === "win32") {
+            if (process.platform === "win32" || process.platform === "linux") {
                 return;
             }
 

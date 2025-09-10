@@ -456,7 +456,7 @@ async function createTray() {
       : myWindow.show();
   });
 
-  if(getOSName() == "Windows") {
+  if(getOSName() == "Windows" || getOSName() == "Linux") {
     initTrayHoverWindow();
   }
   return tray;
