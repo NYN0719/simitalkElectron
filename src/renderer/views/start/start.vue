@@ -557,7 +557,7 @@ const onCodeLogin = async () => {
       return;
     }
 
-    const code = sendLoginCodeRef.value?.getCode?.() || ""
+    const code = signupCode.value || ""
     if (!code || code.length !== 6) {
       $message.error(getI18nPath("reInputCode"));
       return;
@@ -617,7 +617,7 @@ const onForgotNext = async () => {
       return;
     }
 
-    const code = sendCodeRef.value?.getCode?.() || ""
+    const code = signupCode.value || ""
     if (!code || code.length !== 6) {
       $message.error(getI18nPath("reInputCode"));
       return;
@@ -891,7 +891,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
               class="sendCode"
               :phone="signupUsername"
               :type="1"
-              :countryCode="'86'"
+              :countryCode="schemaPopoverData.default"
               :isSignup="true"
             ></send-code>
           </div>
@@ -960,11 +960,10 @@ const onCheckAccountExist = async (phone, countryCode) => {
             <div>
               <button
                 type="button"
-                @click="
-                  schemaPopoverData.defaultVisible2 =
-                    !schemaPopoverData.defaultVisible2
-                "
+                @click.stop.prevent="() => {}"
                 class="btn-popover"
+                :disabled="true"
+                style="cursor: not-allowed;"
               >
                 +{{ schemaPopoverData.default }}
                 <el-icon v-if="schemaPopoverData.defaultVisible2"
@@ -979,11 +978,19 @@ const onCheckAccountExist = async (phone, countryCode) => {
             :placeholder="getI18nPath('account')"
             v-model="loginUsername"
             class="accountNumber"
+            :readonly="true"
             @input="validateInput"
             @keyup.enter="onLogin"
             @blur="onCheckAccountExist(loginUsername, schemaPopoverData.default)"
           />
-          <div class="code-container">
+          <div class="input-box">
+            <input
+              type="text"
+              max="6"
+              :placeholder="getI18nPath('inputCode')"
+              v-model="signupCode"
+              @keyup.enter="onSignup"
+            />
             <sendCode 
               ref="sendCodeRef"
               :phone="loginUsername" 
@@ -1102,7 +1109,14 @@ const onCheckAccountExist = async (phone, countryCode) => {
             @input="validateInput"
             @keyup.enter="onLogin"
           />
-          <div class="code-container">
+          <div class="input-box">
+            <input
+              type="text"
+              max="6"
+              :placeholder="getI18nPath('inputCode')"
+              v-model="signupCode"
+              @keyup.enter="onSignup"
+            />
             <sendCode 
               ref="sendLoginCodeRef"
               :phone="loginUsername" 

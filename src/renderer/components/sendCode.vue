@@ -29,20 +29,13 @@ function openCaptchaThenSend() {
 		return
 	}
 	
-	// 添加手机号格式验证
-	const phoneRegex = /^1[3-9]\d{9}$/
-	if (!phoneRegex.test(props.phone)) {
-		ElMessage.error('手机号格式不正确，请输入11位手机号')
-		return
-	}
-	
 	// 开启拼图滑动验证码
 	showCaptcha.value = true
 }
 
 const onCaptchaSuccess = () => {
 	showCaptcha.value = false
-	ElMessage.success(getI18nPath('sendSuccess'))
+	// 成功提示改为在接口返回200后再提示
 	sendCode()
 }
 
@@ -67,7 +60,9 @@ const sendCode = async () => {
 		let sendSmsCodeObj = await useAsyncData('userSendSmsCodeByChainless', reData)
 		console.log('sendSmsCodeObj==>', sendSmsCodeObj)
 		if (sendSmsCodeObj?.resultCode === 'ER558') {
-			ElMessage.error('操作太频繁，请1分钟后重试')
+			ElMessage.error(getI18nPath('reGetCodeTips'))
+		} else if (sendSmsCodeObj?.resultCode === '200') {
+			ElMessage.success(getI18nPath('sendSuccess'))
 		}
 	} else {
 		ElMessage.error(getI18nPath('phoneErrorTips'))
@@ -99,7 +94,7 @@ defineExpose({
 		<div class="input-wrapper">
 			<input 
 				type="text" 
-				:placeholder="getI18nPath('enterCode')" 
+			
 				v-model="sendCodeInput" 
 				@input="handleCodeInput"
 				@keyup.enter="openCaptchaThenSend"
@@ -111,7 +106,7 @@ defineExpose({
 			<div 
 				class="clickable-text" 
 				:class="{ disabled: isDisabled }"
-				:style="{ top: props.isSignup ? '50%' : '34%' }"
+				:style="{ top: props.isSignup ? '50%' : '50%' }"
 				@click="openCaptchaThenSend"
 			>
 				{{ btnText }}
@@ -168,7 +163,7 @@ defineExpose({
 
 .clickable-text {
 	position: absolute;
-	right: 15px;
+	right: 80px;
 	top: 34%;
 	transform: translateY(-50%);
 	color: #000;
@@ -176,8 +171,6 @@ defineExpose({
 	cursor: pointer;
 	user-select: none;
 	pointer-events: auto;
-	display: flex;
-	justify-content: space-between;
 	
 	&:hover {
 		color: #3D8AF5;
