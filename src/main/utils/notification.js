@@ -151,8 +151,23 @@ class SystemNotification {
                 !win.webContents.getURL().includes('tray')
             );
             
-            // 返回窗口是否不可见（最小化或关闭），不可见时返回 true（需要推送通知）
-            return mainWindow ? (mainWindow.isMinimized() || !mainWindow.isVisible()) : true;
+            if (!mainWindow) {
+                return true; // 没有找到主窗口，需要推送通知
+            }
+            
+            // 检查窗口是否不可见（最小化或关闭）
+            const isMinimizedOrHidden = mainWindow.isMinimized() || !mainWindow.isVisible();
+            
+            // 检查窗口是否聚焦
+            const isFocused = mainWindow.isFocused();
+            
+            // 在 macOS 上，如果窗口可见但没有聚焦，也需要推送通知
+            // 在其他系统上，只检查窗口是否最小化或隐藏
+            if (process.platform === 'darwin') {
+                return isMinimizedOrHidden || !isFocused;
+            } else {
+                return isMinimizedOrHidden;
+            }
         } catch (error) {
             console.error('检查窗口可见性状态失败:', error);
             return true; // 出错时默认推送通知
