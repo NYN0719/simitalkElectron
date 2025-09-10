@@ -167,7 +167,6 @@ class SystemNotification {
             const userSessionSettings = store.get('userSessionSettiongs');
             
             if (!userSessionSettings || !userSessionSettings.disturbSetting) {
-                console.log('没有找到免打扰设置，默认不开启免打扰');
                 return false; // 如果没有设置，默认不开启免打扰
             }
 
@@ -180,7 +179,6 @@ class SystemNotification {
                 
                 if (groupId && disturbSetting.openDisturbGroups) {
                     const isInDisturbList = disturbSetting.openDisturbGroups.includes(Number(groupId));
-                    console.log(`群组 ${groupId} 是否在免打扰列表中:`, isInDisturbList);
                     return isInDisturbList;
                 }
             } else {
@@ -189,12 +187,10 @@ class SystemNotification {
                 
                 if (friendId && disturbSetting.openDisturbFriends) {
                     const isInDisturbList = disturbSetting.openDisturbFriends.includes(Number(friendId));
-                    console.log(`好友 ${friendId} 是否在免打扰列表中:`, isInDisturbList);
                     return isInDisturbList;
                 }
             }
             
-            console.log('未找到匹配的免打扰设置，默认不开启免打扰');
             return false;
         } catch (error) {
             console.error('检查消息免打扰设置失败:', error);
@@ -349,10 +345,8 @@ class SystemNotification {
         notification.on('click', () => {
             
             if (options.onClick) {
-                console.log('执行自定义onClick回调');
                 options.onClick(notification);
             } else {
-                console.log('执行默认行为：激活主窗口');
                 // 默认行为：激活主窗口
                 this.focusMainWindow();
             }
@@ -360,18 +354,15 @@ class SystemNotification {
         });
 
         notification.on('close', () => {
-            console.log(`通知已关闭: ${id}`);
             if (options.onClose) options.onClose(notification);
             this.removeNotification(id);
         });
 
         notification.on('reply', (event, reply) => {
-            console.log(`通知回复: ${id}`, reply);
             if (options.onReply) options.onReply(notification, reply);
         });
 
         notification.on('action', (event, index) => {
-            console.log(`通知操作: ${id}`, index);
             if (options.onAction) options.onAction(notification, index);
         });
 
