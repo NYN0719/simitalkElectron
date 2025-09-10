@@ -688,7 +688,8 @@ export default {
           verifyTittle: "請完成拼圖驗證",
           verifyTips: "向右滑動完成拼圖",
           enterCode: "請輸入驗證碼",
-          getCode:'取得驗證碼'
+          getCode:'取得驗證碼',
+          reGetCodeTips: '操作太頻繁，請1分鐘後重試',
         },
         sensitiveWordsCheck: {
           //敏感詞檢測

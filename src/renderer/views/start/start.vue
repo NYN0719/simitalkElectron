@@ -320,6 +320,11 @@ const gotoSignup = () => {
 };
 // 忘记密码
 const gotoForgot = () => {
+  // 如果已检查且未注册，提示并阻止进入
+  if (hasCheckedAccount.value && !isAccountRegistered.value) {
+    $message.error(getI18nPath("noPhoneTips"))
+    return
+  }
   // goRotate();
   setTimeout(() => {
     tabBar.value = 3;
@@ -332,6 +337,11 @@ const gotoResetPassword = () => { //跳转到重置密码窗口
   }, 200);
 };
 const gotoCodeLogin = () => { //跳转到验证码登陆窗口
+  // 如果已检查且未注册，提示并阻止进入
+  if (hasCheckedAccount.value && !isAccountRegistered.value) {
+    $message.error(getI18nPath("noPhoneTips"))
+    return
+  }
   setTimeout(() => {
     tabBar.value = 5;
   }, 200);
@@ -525,6 +535,8 @@ const verifiedCode = ref("")
 
 // 账号是否已注册标记（用于控制忘记密码按钮）
 const isAccountRegistered = ref(false)
+// 是否已进行过账号注册校验
+const hasCheckedAccount = ref(false)
 
 // 短信验证码登录用的ref
 const sendLoginCodeRef = ref(null)
@@ -687,6 +699,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
     const userName = displacementEncrypt(String(phone)) 
     if (!userName) {
       isAccountRegistered.value = false
+      hasCheckedAccount.value = false
       return
     }
     const params = { userName, countryCode }
@@ -696,22 +709,27 @@ const onCheckAccountExist = async (phone, countryCode) => {
     if (rc === 346 || rc === "346") {
       // 账号已注册
       isAccountRegistered.value = true
+      hasCheckedAccount.value = true
     } else if (rc === 345 || rc === "345") {
       // 账号未注册
       isAccountRegistered.value = false
+      hasCheckedAccount.value = true
       ElMessage.error(getI18nPath('noPhoneTips'))
     } else if (rc === "ER531") {
       // 账号被封禁
       isAccountRegistered.value = false
+      hasCheckedAccount.value = true
       ElMessage.error(getI18nPath('banedUser'))
     } else {
       // 其他情况
       isAccountRegistered.value = false
+      hasCheckedAccount.value = true
     }
     
     console.log('checkAccountExist:', res)
   } catch (e) {
     isAccountRegistered.value = false
+    hasCheckedAccount.value = false
     console.error('checkAccountExist error:', e)
   }
 }
