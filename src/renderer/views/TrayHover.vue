@@ -57,6 +57,9 @@ function ignore(){
 
 function selectSession(item){
   ipcRenderer.send('tray-hover-window-select-session', {})
+  if(sessionList.value.length === 1){
+    ipcRenderer.send('stop-tray-flash');
+  }
   ipcRenderer.send("notifyMainWindow",{
     method: "changeNowSession",
     focus: true,
