@@ -88,15 +88,18 @@ class SystemNotification {
                 return; // 不显示自己发送的消息通知
             }
 
+            // 在Windows平台上，不走系统通知逻辑，而是走托盘悬停窗口逻辑
+            if (process.platform === "win32" || process.platform === "linux") {
+                return;
+            }
+
             // 检查应用窗口是否不可见（最小化或关闭），只有不可见时才显示系统通知
             if (!this.isMainWindowMinimized()) {
-                console.log('应用窗口可见，不显示系统通知');
                 return;
             }
 
             // 检查消息免打扰设置
             if (await this.isMessageDoNotDisturb(message)) {
-                console.log('消息免打扰已开启，不显示系统通知');
                 return;
             }
 

@@ -38,10 +38,18 @@ ipcMain.on('tray-hover-window-session-list-ready', (e,data) => {
 ipcMain.on('tray-hover-window-ignore', () => {
     sessionTime = Date.now();
     hideTrayHoverWindow();
+    
+    // 在Windows平台上停止托盘图标闪烁
+    if (process.platform === "win32") {
+        // 发送停止闪烁的信号给主进程
+        ipcMain.emit('stop-tray-flash');
+    }
 });
 
 export function initTrayHoverWindow() {
     // 添加鼠标悬停事件
+    trayHoverWindow = createTrayHoverWindow();
+    
     tray.on('mouse-enter', async () => {
         clearTimeout(trayHoverTimer);
         sessionList = await getSessionList();
@@ -77,7 +85,7 @@ export function initTrayHoverWindow() {
 
 export function showTrayHoverWindow() {
     if (!tray) return;
-    trayHoverWindow = createTrayHoverWindow();
+    
     rePositionTrayHoverWindow();
     trayHoverWindow.show();
 }
@@ -101,7 +109,7 @@ export function createTrayHoverWindow() {
         width: windowWidth,
         height: 300,
         minWidth: 100,
-        maxHeight: 500,
+        maxHeight: windowWidth,
         minHeight: 50,
         frame: false,
         alwaysOnTop: true,
