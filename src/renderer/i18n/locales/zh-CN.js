@@ -618,6 +618,9 @@ export default {
           muteManagement: '禁言管理',
           disbandGroup: '解散该群聊',
           newInviteGroup:'新邀请进群申请',
+          groupNameNoChange:'修改群名称？',
+          submit:'修改',
+          cancel:'取消',
         },
         MultiSelectBar: {
           choseMsgTips: "请至少选择一条消息",

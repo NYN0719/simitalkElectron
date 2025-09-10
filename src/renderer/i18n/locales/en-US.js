@@ -628,6 +628,9 @@ export default {
           muteManagement: 'Mute Management',
           disbandGroup: 'Disband Group',
           newInviteGroup:'New Request to Join Group',
+          groupNameNoChange:'Modify group name?',
+          submit:'Modify',
+          cancel:'Cancel',
         },
         MultiSelectBar: {
           choseMsgTips: "Please select at least one message",

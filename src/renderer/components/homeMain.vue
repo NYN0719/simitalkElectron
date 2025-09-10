@@ -588,45 +588,105 @@ const truncateToValidLength = (str, maxLength) => {
   }
   return result;
 };
+// 防止重复调用的标志位
+let isProcessing = false;
+
+// 处理输入框失焦事件
+const handleBlur = () => {
+  // 延迟执行，避免与回车键事件冲突
+  setTimeout(() => {
+    if (inputMarkName.value && !isProcessing) {
+      updateFriendMarkName();
+    }
+  }, 100);
+};
+
+// 处理回车键事件
+const handleEnter = () => {
+  // 直接执行，不需要延迟
+  if (!isProcessing) {
+    updateFriendMarkName();
+  }
+};
+
 const updateFriendMarkName = async () => {
-  if (newGroupName.value.trim() === "") {
-    ElMessage.error(getI18nPath("groupNameNull"));
-  } else if (currentLength.value > 36) {
-    ElMessage.error(getI18nPath("groupNameLengthLimit"));
-  } else {
-    // 更新备注名称的逻辑
-    inputMarkName.value = false;
-    const userInfo = await getUserInfo();
-    const updateRepones = await apiController.request("updateGroupName", {
-      userId: userInfo.id,
-      groupId: nowSession.value.thirdID,
-      groupName: newGroupName.value,
-    });
+  // 防止重复调用
+  if (isProcessing) {
+    return;
+  }
+  
+  isProcessing = true;
+  
+  try {
+    if (newGroupName.value.trim() === "") {
+      ElMessage.error(getI18nPath("groupNameNull"));
+    } else if (currentLength.value > 36) {
+      ElMessage.error(getI18nPath("groupNameLengthLimit"));
+    } else if(newGroupName.value.trim() === nowSession.value.sessionName.trim()){
+      inputMarkName.value = false;
+      return;
+    }
+    else {
+      
+      // 显示二次确认框
+      try {
+        await ElMessageBox.confirm(
+          getI18nPath("groupNameNoChange"),
+          {
+            confirmButtonText: getI18nPath("submit"),
+            cancelButtonText: getI18nPath("cancel"),
+            center: true,
+            customClass: 'group-name-confirm-dialog'
+          }
+        );
+        
+        // 用户点击确认后执行修改逻辑
+        inputMarkName.value = false;
+        const userInfo = await getUserInfo();
+        const updateRepones = await apiController.request("updateGroupName", {
+          userId: userInfo.id,
+          groupId: nowSession.value.thirdID,
+          groupName: newGroupName.value,
+        });
 
-    const groupListObj = await window.api.getGroupListOriginal()
-    groupListObj.forEach((ele) => {
-      const targetId = nowSession.value.thirdID;
-      ele.data = ele.data.map((item) => {
-        if (item.id === targetId) {
-          return { ...item, groupName: newGroupName.value };
-        }
-        return item;
-      });
-    });
-    nowSession.value.sessionName = newGroupName.value;
-    await ipcRenderer.invoke('syncCreateGroupTables', groupListObj)
-    const data = {
-      messageType: 15,
-      chartType: nowSession.value.thirdType,
-      targetID: nowSession.value.thirdID,
-      msgState: 1,
-      messageBody: {
-        groupName: newGroupName.value,
-        message: getI18nPath("editGroupName"),
-      },
-    };
+        const groupListObj = await window.api.getGroupListOriginal()
+        groupListObj.forEach((ele) => {
+          const targetId = nowSession.value.thirdID;
+          ele.data = ele.data.map((item) => {
+            if (item.id === targetId) {
+              return { ...item, groupName: newGroupName.value };
+            }
+            return item;
+          });
+        });
+        nowSession.value.sessionName = newGroupName.value;
+        await ipcRenderer.invoke('syncCreateGroupTables', groupListObj)
+        const data = {
+          messageType: 15,
+          chartType: nowSession.value.thirdType,
+          targetID: nowSession.value.thirdID,
+          msgState: 1,
+          messageBody: {
+            groupName: newGroupName.value,
+            message: getI18nPath("editGroupName"),
+          },
+        };
 
-    sendMessage(data);
+        sendMessage(data);
+      } catch (error) {
+        // 用户点击取消或关闭对话框的回调处理
+        console.log('用户取消了群名称修改');
+        
+        // 重置输入框状态
+        inputMarkName.value = false;
+        
+        // 恢复原始群名称
+        newGroupName.value = nowSession.value.sessionName;
+      }
+    }
+  } finally {
+    // 重置处理标志位
+    isProcessing = false;
   }
 };
 
@@ -1392,8 +1452,9 @@ const handleBannerClick = (event) => {
                       :placeholder="getI18nPath('inputRemark')"
                       class="remark-input"
                       style="width: 100%"
-                      @blur="updateFriendMarkName"
+                      @blur="handleBlur"
                       @input="handleInput"
+                      @keyup.enter="handleEnter"
                     />
                   </div>
                 </div>
@@ -2133,6 +2194,9 @@ const handleBannerClick = (event) => {
     border-radius: 6px !important;
     outline: none !important;
 }
+.group-name-confirm-dialog{
+  padding-top: 20px;
+}
 </style>
 <style>
 .el-popper.is-tooltip_customized {
@@ -2145,5 +2209,34 @@ const handleBannerClick = (event) => {
 .el-popper.is-tooltip_customized .el-popper__arrow::before {
   border: 1px solid #c4c1c1;
   background: #f3f3f3;
+}
+
+/* 群名称修改确认对话框样式 */
+.group-name-confirm-dialog {
+  text-align: center;
+  width: 350px;
+}
+
+.group-name-confirm-dialog .el-message-box__title {
+  text-align: center;
+
+  font-weight: bold;
+}
+
+.group-name-confirm-dialog .el-message-box__content {
+  text-align: center;
+  font-weight: bold;
+  color: #000;
+  font-size: 16px;
+}
+
+.group-name-confirm-dialog .el-message-box__btns {
+  text-align: center;
+  padding-top: 40px;
+}
+
+.group-name-confirm-dialog .el-button {
+  margin: 0 10px;
+  width: 40%;
 }
 </style>

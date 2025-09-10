@@ -618,6 +618,9 @@ export default {
           disbandGroup: '解散該群聊',
           title:'群組管理',
           newInviteGroup:'新邀請進群申請',
+          groupNameNoChange:'修改群名稱？',
+          submit:'修改',
+          cancel:'取消',
         },
         MultiSelectBar: {
           choseMsgTips: "請至少選擇一條消息",
