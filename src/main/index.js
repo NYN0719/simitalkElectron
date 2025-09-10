@@ -446,7 +446,7 @@ async function createTray() {
     },
   ]);
 
-  tray.setToolTip("SimiTalk");
+  // tray.setToolTip("SimiTalk");
   tray.setContextMenu(contextMenu);
   tray.on("click", () => {
     myWindow.isVisible()
@@ -456,7 +456,7 @@ async function createTray() {
       : myWindow.show();
   });
 
-  if(getOSName() == "Windows") {
+  if(true ||getOSName() == "Windows") {
     initTrayHoverWindow();
   }
   return tray;
