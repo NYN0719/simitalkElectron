@@ -14,7 +14,9 @@ ipcMain.on('tray-hover-window-mouseenter', () => {
 });
 
 ipcMain.on('tray-hover-window-mouseleave', () => {
-    hideTrayHoverWindow();
+    trayHoverTimer = setTimeout(() => {
+        hideTrayHoverWindow();
+    }, 500);
 });
 
 ipcMain.on('tray-hover-window-select-session', () => {
@@ -24,7 +26,6 @@ ipcMain.on('tray-hover-window-select-session', () => {
 ipcMain.on('tray-hover-window-session-list-ready', (e,data) => {
     if(!trayHoverWindow || trayHoverWindow.isDestroyed()) return;
     const [width] = trayHoverWindow.getSize()
-    console.log('tray-hover-window-session-list-ready',width, data)
     trayHoverWindow.setSize(width, data)
 });
 
@@ -36,6 +37,7 @@ ipcMain.on('tray-hover-window-ignore', () => {
 export function initTrayHoverWindow() {
     // 添加鼠标悬停事件
     tray.on('mouse-enter', async () => {
+        clearTimeout(trayHoverTimer);
         sessionList = await getSessionList();
         if(sessionList.length > 0) {
             showTrayHoverWindow();
@@ -71,14 +73,6 @@ export function showTrayHoverWindow() {
     if (!tray) return;
     const trayBounds = tray.getBounds();
     const window = createTrayHoverWindow();
-
-    window.on("ready-to-show", () => {
-        notifyTrayRender('tray-hover-window-session-list', sessionList);    
-    });
-
-    window.on("show", () => {
-        notifyTrayRender('tray-hover-window-session-list', sessionList);    
-    });
 
 
     // 获取屏幕信息
@@ -156,6 +150,14 @@ export function createTrayHoverWindow() {
         hideTrayHoverWindow();
     });
 
+    trayHoverWindow.on("ready-to-show", () => {
+        notifyTrayRender('tray-hover-window-session-list', sessionList);    
+    });
+
+    trayHoverWindow.on("show", () => {
+        notifyTrayRender('tray-hover-window-session-list', sessionList);    
+    });
+
     return trayHoverWindow;
 }
 
@@ -171,7 +173,7 @@ async function getSessionList() {
     } catch (error) {
         console.error('getSessionList error',error)
     }
-    console.log('getSessionList sessionList',sessionList)
+    // console.log('getSessionList sessionList',sessionList)
     return sessionList;
 }
 

@@ -9,7 +9,7 @@
           />
         </el-badge>
         
-        <div class="session-list-box">
+        <div class="sessionName">
           {{ item.sessionName }}
         </div>
       </li>
@@ -33,12 +33,10 @@ const { ipcRenderer } = window.electron
 const sessionList = ref([]);
 
 onMounted(() => {
-  // console.log('onMounted')
   ipcRenderer.on('tray-hover-window-session-list', (event, data) => {
     sessionList.value = data
     nextTick(() => {
       const height = document.getElementById("container").clientHeight
-      console.log('send height',height)
       ipcRenderer.send('tray-hover-window-session-list-ready', height)
     })
   })
@@ -87,6 +85,7 @@ function getAvatarName(item){
     display: flex; padding: 10px 15px; align-items: center; gap: 10px; cursor: pointer;
     img{width: 36px; height: 36px; border-radius: 12px;}
   }
+  .sessionName{overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 }
 .buttons{
   text-align: right; padding: 10px; border-top: 1px solid #ccc;
