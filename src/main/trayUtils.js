@@ -109,7 +109,7 @@ export function createTrayHoverWindow() {
         width: windowWidth,
         height: 300,
         minWidth: 100,
-        maxHeight: 500,
+        maxHeight: windowWidth,
         minHeight: 50,
         frame: false,
         alwaysOnTop: true,
