@@ -3,8 +3,8 @@
     <div class="setting-group">
       <!-- 合并的通知设置项 -->
       <div class="setting-item combined-setting">
-        <!-- 通知显示消息详情 - 在上方 -->
-        <div class="setting-row">
+        <!-- 通知显示消息详情 - 在上方，仅在 macOS 显示 -->
+        <div v-if="isMacOS" class="setting-row">
           <div class="setting-info">
             <span class="setting-label">
               {{ getI18nPath("notificationDetail") }}
@@ -34,8 +34,8 @@
           </el-select>
         </div>
         
-        <!-- 分隔线 -->
-        <div class="setting-divider"></div>
+        <!-- 分隔线，仅在 macOS 显示 -->
+        <div v-if="isMacOS" class="setting-divider"></div>
         
         <!-- 新消息提示音 - 在下方 -->
         <div class="setting-row">
@@ -55,8 +55,8 @@
         </div>
       </div>
       
-      <!-- 消息横幅设置项 -->
-      <div class="setting-item">
+      <!-- 消息横幅设置项，仅在 macOS 显示 -->
+      <div v-if="isMacOS" class="setting-item">
         <div class="setting-info">
           <span class="setting-label">
             {{ getI18nPath("msgBanner") }}
@@ -79,7 +79,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import { getState, setState } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 
@@ -87,6 +87,27 @@ const { getI18nPath } = useI18nPath('message.renderer.views.SetupWindow');
 const notificationSound = ref(false);
 
 const notificationDetail = ref(1);
+
+// 检查是否为 macOS
+const isMacOS = computed(() => {
+  try {
+    // 尝试使用 process.platform
+    if (typeof process !== 'undefined' && process.platform) {
+      return process.platform === 'darwin';
+    }
+    
+    // 如果 process 不可用，使用 Electron API
+    if (window.electron && window.electron.process) {
+      return window.electron.process.platform === 'darwin';
+    }
+    
+    // 如果都不可用，使用 navigator.platform 作为备选
+    return navigator.platform.toLowerCase().includes('mac');
+  } catch (error) {
+    console.warn('无法检测平台信息，默认显示所有设置项:', error);
+    return true; // 默认显示所有设置项
+  }
+});
 
 // 处理声音开关
 const handleSoundChange = async (value) => {

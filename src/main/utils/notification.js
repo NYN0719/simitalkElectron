@@ -7,6 +7,7 @@ import { MESSAGETYPE } from "../constant";
 import FriendManager from "../SQLite/friendManager";
 import SessionManager from "../SQLite/sessionManager";
 import { getSessionContent,aesDecrypt } from "../utils"
+import { getState, store } from "../ele-store"
 
 /**
  * 系统通知工具类
@@ -80,16 +81,16 @@ class SystemNotification {
     async processMessage(message) {
         try {
             // 只处理非自己发送的消息
-            const { userInfo } = await import('../ele-store').then(module => module.getState());
+            const { userInfo } = getState();
             const isFromSelf = message.sendUserId === userInfo.id || message.userId === userInfo.id || message.friendUserId === userInfo.id;
             
             if (isFromSelf) {
                 return; // 不显示自己发送的消息通知
             }
 
-            // 检查应用窗口是否聚焦，如果聚焦则不显示系统通知
-            if (this.isMainWindowFocused()) {
-                console.log('应用窗口已聚焦，不显示系统通知');
+            // 检查应用窗口是否不可见（最小化或关闭），只有不可见时才显示系统通知
+            if (!this.isMainWindowMinimized()) {
+                console.log('应用窗口可见，不显示系统通知');
                 return;
             }
 
@@ -138,17 +139,25 @@ class SystemNotification {
     }
 
     /**
-     * 检查主窗口是否聚焦
-     * @returns {boolean} 窗口是否聚焦
+     * 检查主窗口是否不可见（最小化或关闭）
+     * @returns {boolean} 窗口是否不可见
      */
-    isMainWindowFocused() {
+    isMainWindowMinimized() {
         try {
             const { BrowserWindow } = require('electron');
-            const mainWindow = BrowserWindow.getFocusedWindow();
-            return mainWindow && mainWindow.isFocused();
+            const mainWindow = BrowserWindow.getAllWindows().find(win => 
+                win.webContents.getURL().includes('home') || 
+                win.webContents.getURL().includes('start') ||
+                !win.webContents.getURL().includes('preview') &&
+                !win.webContents.getURL().includes('setup') &&
+                !win.webContents.getURL().includes('tray')
+            );
+            
+            // 返回窗口是否不可见（最小化或关闭），不可见时返回 true（需要推送通知）
+            return mainWindow ? (mainWindow.isMinimized() || !mainWindow.isVisible()) : true;
         } catch (error) {
-            console.error('检查窗口聚焦状态失败:', error);
-            return false;
+            console.error('检查窗口可见性状态失败:', error);
+            return true; // 出错时默认推送通知
         }
     }
 
@@ -159,7 +168,7 @@ class SystemNotification {
      */
     async isMessageDoNotDisturb(message) {
         try {
-            const { store } = await import('../ele-store');
+            // store 已通过静态导入获得
             const userSessionSettings = store.get('userSessionSettiongs');
             
             console.log('检查免打扰设置 - 消息对象:', message);
@@ -219,7 +228,7 @@ class SystemNotification {
     async formatNotificationContent(message, senderName, sessionName, formattedContent) {
         try {
             // 获取通知详情设置
-            const { getState } = await import('../ele-store');
+            // getState 已通过静态导入获得
             const state = getState('state');
             const notificationDetail = state?.notificationDetail || 1;
 
@@ -422,6 +431,7 @@ class SystemNotification {
             console.log('消息对象:', message);
             console.log('发送者名称:', senderName);
             console.log('会话名称:', sessionName);
+            console.log('消息类型 (chatType):', message);
             console.log('消息类型 (chartType):', message.chartType);
             
             // 激活主窗口
@@ -429,16 +439,26 @@ class SystemNotification {
             this.focusMainWindow();
             
             // 根据消息类型跳转到对应会话
+            // chartType: 1=群聊, 2=私聊 (使用chartType字段)
             if (message.chartType === 1) {
-                // 群聊消息
-                console.log('处理群聊消息跳转');
-                console.log('群组ID:', message.groupId);
+                // 群聊消息 - 使用 thirdID 作为群组ID
+                console.log('处理群聊消息跳转 (chartType=1)');
+                console.log('群组ID (thirdID):', message.thirdID);
+                console.log('原 groupId:', message.groupId);
                 this.navigateToGroupChat(message.groupId, sessionName);
-            } else {
-                // 私聊消息
+            } else if (message.chartType === 0) {
+                // 私聊消息 - 需要确定正确的好友ID
                 console.log('处理私聊消息跳转');
-                const friendId = message.sendUserId || message.clientTableId || message.friendUserId;
-                console.log('好友ID:', friendId);
+                console.log('消息对象完整信息:', message);
+                console.log('thirdID:', message.thirdID);
+                console.log('sendUserId:', message.sendUserId);
+                console.log('clientTableId:', message.clientTableId);
+                console.log('friendUserId:', message.friendUserId);
+                
+                // 尝试多个可能的ID字段
+                const friendId = message.sendUserId 
+                console.log('最终使用的好友ID:', friendId);
+                
                 this.navigateToPrivateChat(friendId, senderName);
             }
             
@@ -458,13 +478,16 @@ class SystemNotification {
     navigateToGroupChat(groupId, sessionName) {
         try {
             console.log(`=== 跳转到群聊 ===`);
-            console.log(`群组ID: ${groupId}`);
+            console.log(`群组ID: ${groupId} (类型: ${typeof groupId})`);
             console.log(`会话名称: ${sessionName}`);
+            
+            // 确保ID是字符串格式
+            const normalizedId = String(groupId);
             
             const data = {
                 type: 'group',
-                id: groupId,
-                name: sessionName
+                id: normalizedId,
+                name: sessionName || '群聊'
             };
             
             console.log('发送跳转数据:', data);
@@ -486,13 +509,22 @@ class SystemNotification {
     navigateToPrivateChat(friendId, senderName) {
         try {
             console.log(`=== 跳转到私聊 ===`);
-            console.log(`好友ID: ${friendId}`);
+            console.log(`好友ID: ${friendId} (类型: ${typeof friendId})`);
             console.log(`发送者名称: ${senderName}`);
+            
+            // 检查ID是否有效
+            if (!friendId || friendId === 'undefined' || friendId === undefined) {
+                console.error('好友ID无效，无法跳转到私聊');
+                return;
+            }
+            
+            // 确保ID是字符串格式
+            const normalizedId = String(friendId);
             
             const data = {
                 type: 'private',
-                id: friendId,
-                name: senderName
+                id: normalizedId,
+                name: senderName || '私聊'
             };
             
             console.log('发送跳转数据:', data);
@@ -511,7 +543,41 @@ class SystemNotification {
      */
     focusMainWindow() {
         try {
-            // 通知渲染进程激活窗口
+            const { BrowserWindow } = require('electron');
+            const mainWindow = BrowserWindow.getAllWindows().find(win => 
+                win.webContents.getURL().includes('home') || 
+                win.webContents.getURL().includes('start') ||
+                !win.webContents.getURL().includes('preview') &&
+                !win.webContents.getURL().includes('setup') &&
+                !win.webContents.getURL().includes('tray')
+            );
+            
+            if (mainWindow && !mainWindow.isDestroyed()) {
+                // 如果窗口最小化，先恢复
+                if (mainWindow.isMinimized()) {
+                    mainWindow.restore();
+                }
+                
+                // 显示窗口
+                if (!mainWindow.isVisible()) {
+                    mainWindow.show();
+                }
+                
+                // 聚焦窗口
+                mainWindow.focus();
+                
+                // 在 macOS 上，确保应用程序在 Dock 中激活
+                if (process.platform === 'darwin') {
+                    const { app } = require('electron');
+                    app.focus();
+                }
+                
+                console.log('主窗口已激活');
+            } else {
+                console.warn('未找到主窗口');
+            }
+            
+            // 同时通知渲染进程
             notifyRenderer('focus-main-window', {});
         } catch (error) {
             console.warn("激活主窗口失败:", error);
