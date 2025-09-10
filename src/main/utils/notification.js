@@ -253,17 +253,11 @@ class SystemNotification {
                 case 1:
                     title = "SimiTalk";
                     // 仅显示「你收到了一条消息」
-                    body = "你收到了一条消息";
+                    body = getI18nMainPath("utils.youReceivedMessage");
                     break;
                 case 2:
                     // 显示发送者和消息类型
-                    if (message.chartType === 1) {
-                        // 群聊
-                        body = ''
-                    } else {
-                        // 私聊
-                        body = ''
-                    }
+                    body = getI18nMainPath("utils.youReceivedMessage");
                     break;
                 case 3:
                     // 显示完整消息内容
@@ -276,14 +270,14 @@ class SystemNotification {
                     }
                     break;
                 default:
-                    body = "你收到了一条消息";
+                    body = getI18nMainPath("utils.youReceivedMessage");
             }
 
             return { title, body };
         } catch (error) {
             return {
                 title: sessionName || senderName || "SimiTalk",
-                body: "你收到了一条消息"
+                body: getI18nMainPath("utils.youReceivedMessage")
             };
         }
     }
