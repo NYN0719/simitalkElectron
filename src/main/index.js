@@ -681,6 +681,20 @@ if (!gotTheLock) {
   ipcMain.on("downloadUserAvatar", async (event, data) => {
     avatarDownloader.push(data.url, data.name);
   });
+
+  // 监听停止托盘闪烁事件
+  ipcMain.on("stop-tray-flash", () => {
+    if (process.platform === "win32" && flashInterval) {
+      clearInterval(flashInterval);
+      flashInterval = null;
+      if (tray) {
+        tray.setImage(nativeImage.createFromPath(IconPath));
+      }
+      if (myWindow) {
+        myWindow.flashFrame(false);
+      }
+    }
+  });
 }
 // 获取网络信息的函数
 function getNetworkInfo() {

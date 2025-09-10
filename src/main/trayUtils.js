@@ -38,6 +38,12 @@ ipcMain.on('tray-hover-window-session-list-ready', (e,data) => {
 ipcMain.on('tray-hover-window-ignore', () => {
     sessionTime = Date.now();
     hideTrayHoverWindow();
+    
+    // 在Windows平台上停止托盘图标闪烁
+    if (process.platform === "win32") {
+        // 发送停止闪烁的信号给主进程
+        ipcMain.emit('stop-tray-flash');
+    }
 });
 
 export function initTrayHoverWindow() {
