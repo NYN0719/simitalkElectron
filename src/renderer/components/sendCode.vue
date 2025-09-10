@@ -96,7 +96,7 @@ defineExpose({
 		<div class="input-wrapper">
 			<input 
 				type="text" 
-				placeholder="" 
+				:placeholder="getI18nPath('getCode')" 
 				v-model="sendCodeInput" 
 				@input="handleCodeInput"
 				@keyup.enter="openCaptchaThenSend"
@@ -141,7 +141,7 @@ defineExpose({
 
 .send-code-input {
 	width: 100%;
-	height: 46px;
+	// height: 46px;
 	border: 1px solid #3D8AF5;
 	border-radius: 20px;
 	padding: 0 15px;
@@ -158,6 +158,8 @@ defineExpose({
 	
 	&::placeholder {
 		color: #657787;
+		font-size: 16px;
+		text-align: left !important;
 	}
 }
 
@@ -166,11 +168,13 @@ defineExpose({
 	right: 15px;
 	top: 34%;
 	transform: translateY(-50%);
-	color: #657787;
+	color: #000;
 	font-size: 16px;
 	cursor: pointer;
 	user-select: none;
 	pointer-events: auto;
+	display: flex;
+	justify-content: space-between;
 	
 	&:hover {
 		color: #3D8AF5;

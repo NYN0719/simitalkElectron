@@ -691,13 +691,15 @@ export default {
         },
         sendCode: {
           //Send verification code
-          sendCode: "Send code",
+          sendCode: "Get code",
           phoneErrorTips: "Phone number format is incorrect, please re-enter!",
           reSend: "Resend",
           sendSuccess: "Verification code sent",
           VerifyError: "Verification failed, please try again",
           verifyTittle: "Please complete the puzzle verification",
           verifyTips: "Swipe right to complete the puzzle",
+          enterCode: "Enter code",
+           getCode:'Get code'
         },
         sensitiveWordsCheck: {
           //Sensitive words check
@@ -958,7 +960,8 @@ export default {
             resetDone:'Done',
             nextBtn:'Next',
             pwdNotMatch:'Password does not match',
-            loginPwd:'Login' 
+            loginPwd:'Login',
+             back:'Back'
           },
         },
         

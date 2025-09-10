@@ -982,12 +982,21 @@ const onCheckAccountExist = async (phone, countryCode) => {
              
               @click="goToLogin"
             >
-              密码登录
+             {{getI18nPath('loginPwd')}}
             </div>
           </div>
           <div class="next-btn" @click="onForgotNext">
             <span>{{ getI18nPath('nextBtn') }}</span>
           </div>
+          <div class="options">
+            <span @click="gotoForgot">
+              <!-- 忘记密码 -->
+            </span>
+            <!-- |  -->
+            <span @click="gotoSignup">{{
+              getI18nPath("registNewAccount")
+            }}</span>
+          </div> 
           <div class="code-tips">
             <img src="@/assets/images/code-tips.png" class="code-tips-icon">
             <span>    
@@ -1030,6 +1039,9 @@ const onCheckAccountExist = async (phone, countryCode) => {
               <el-icon v-else><Hide /></el-icon>
             </div>
           </div>
+          <div class="back" @click="gotoForgot">
+            <span >{{getI18nPath('back')}}</span>
+          </div> 
           <div class="reset-done" @click="onResetDone">
             <span>{{ getI18nPath('resetDone') }}</span>
           </div>
@@ -1079,7 +1091,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
               :type="1" 
               :countryCode="schemaPopoverData.default"
             />
-            <div class="goToLogin" @click="goToLogin">密码登录</div>
+            <div class="goToLogin" @click="goToLogin">{{getI18nPath('loginPwd')}}</div>
           </div>
           <div class="code-login-btn" @click="onCodeLogin">
             <span>{{ getI18nPath('login') }}</span>
@@ -1507,7 +1519,7 @@ input[type="number"] {
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  margin-bottom: 40px;
+  margin-bottom: 20px;
   font-family: PingFang SC;
 font-weight: 400;
 font-size: 16px;
@@ -1529,6 +1541,7 @@ margin-bottom: 20px;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  margin-bottom: 25px;
 
   font-family: PingFang SC;
   font-weight: 500;
@@ -1536,7 +1549,7 @@ margin-bottom: 20px;
   color: #FFFFFF;
 }
  .code-tips{
-   margin-top: 20px;
+   margin-top: -40px;
    border-radius: 12px;
    border: 1px dashed #3D8AF5;
    padding: 13px;
@@ -1562,7 +1575,7 @@ margin-bottom: 20px;
   font-weight: 500;
   font-size: calc(var(--global-font-size) * 1.125);
   color: #FFFFFF;
-  margin-bottom: 80px;
+  margin-bottom: 25px;
 
  }
  .reset-done{
@@ -1669,5 +1682,14 @@ margin-bottom: 20px;
   width: 288px !important;  
   right: 220px!important;    /* 如需与输入框等宽可保留，按需修改 */
   z-index: 9999;                /* 覆盖层级问题 */
+}
+
+.back{
+  font-family: PingFang SC;
+font-weight: 400;
+font-size: 16px;
+color: #3D8AF5;
+margin-bottom: 20px;
+cursor: pointer;
 }
 </style>
