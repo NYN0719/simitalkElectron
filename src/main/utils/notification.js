@@ -251,6 +251,7 @@ class SystemNotification {
             let body = "";
             switch (notificationDetail) {
                 case 1:
+                    title = "SimiTalk";
                     // 仅显示「你收到了一条消息」
                     body = "你收到了一条消息";
                     break;
