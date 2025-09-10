@@ -336,6 +336,10 @@ const gotoCodeLogin = () => { //跳转到验证码登陆窗口
     tabBar.value = 5;
   }, 200);
 };
+// 新增：从验证码登录返回密码登录
+const goToLogin = () => {
+  gotoLogin();
+};
 const goRotate = () => {
   isRotate.value = true;
   schemaPopoverData.default = "86";
@@ -777,7 +781,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
             </div>
             <div
               class="forget-password"
-              v-if="isAccountRegistered"
+             
               @click="gotoForgot"
             >
               {{ getI18nPath('forgetPwd') }}
@@ -855,6 +859,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
             :placeholder="getI18nPath('inputPhone')"
             v-model="signupUsername"
             class="accountNumber"
+            @keyup.enter="onSignup"
           />
           <div class="input-box">
             <input
@@ -862,6 +867,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
               max="6"
               :placeholder="getI18nPath('inputCode')"
               v-model="signupCode"
+              @keyup.enter="onSignup"
             />
             <send-code
               class="sendCode"
@@ -877,6 +883,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
               :placeholder="getI18nPath('inputPwd')"
               v-model="signupPassword"
               style="padding-right: 35px"
+              @keyup.enter="onSignup"
             />
             <div class="password-toggle" @click="togglePasswordVisibility">
               <el-icon v-if="showPassword"><View /></el-icon>
@@ -965,6 +972,18 @@ const onCheckAccountExist = async (phone, countryCode) => {
               :type="1" 
               :countryCode="schemaPopoverData.default"
             />
+          </div>
+          <div class="login-options">
+            <div class="code-login" @click="gotoCodeLogin">
+             {{ getI18nPath('codeLogin') }}
+            </div>
+            <div
+              class="forget-password"
+             
+              @click="goToLogin"
+            >
+              密码登录
+            </div>
           </div>
           <div class="next-btn" @click="onForgotNext">
             <span>{{ getI18nPath('nextBtn') }}</span>
@@ -1060,10 +1079,20 @@ const onCheckAccountExist = async (phone, countryCode) => {
               :type="1" 
               :countryCode="schemaPopoverData.default"
             />
+            <div class="goToLogin" @click="goToLogin">密码登录</div>
           </div>
           <div class="code-login-btn" @click="onCodeLogin">
             <span>{{ getI18nPath('login') }}</span>
-          </div>    
+          </div>  
+          <div class="options">
+            <span @click="gotoForgot">
+              <!-- 忘记密码 -->
+            </span>
+            <!-- |  -->
+            <span @click="gotoSignup">{{
+              getI18nPath("registNewAccount")
+            }}</span>
+          </div>   
           <p class="privacy-check">
             <!-- 选中 -->
             <el-icon
@@ -1090,7 +1119,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
               }}</span
               >{{ getI18nPath("iKnow") }}</span
             >
-          </p>      
+          </p>     
         </div>
       </div>
       <el-dialog
@@ -1268,7 +1297,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
           outline: none;
         }
         .sendCode {
-          //  width: 30%;
+          width: 45%;
           position: absolute;
           right: 0;
           button {
@@ -1483,6 +1512,13 @@ input[type="number"] {
 font-weight: 400;
 font-size: 16px;
 color: #3D8AF5;
+}
+.goToLogin{
+  font-family: PingFang SC;
+font-weight: 400;
+font-size: 16px;
+color: #3D8AF5;
+margin-bottom: 20px;
 }
 .next-btn{
   background: #3D8AF5;

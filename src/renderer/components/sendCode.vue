@@ -50,6 +50,12 @@ const onCaptchaFail = () => {
 	ElMessage.error(getI18nPath('VerifyError'))
 }
 
+// 仅允许数字，且最多6位
+function handleCodeInput(event) {
+	const raw = event?.target?.value ?? ''
+	sendCodeInput.value = String(raw).replace(/\D/g, '').slice(0, 6)
+}
+
 const sendCode = async () => {
 	if (props.phone) {
 		countdown(60)
@@ -92,8 +98,12 @@ defineExpose({
 				type="text" 
 				placeholder="" 
 				v-model="sendCodeInput" 
+				@input="handleCodeInput"
 				@keyup.enter="openCaptchaThenSend"
 				class="send-code-input"
+				maxlength="6"
+				inputmode="numeric"
+				pattern="\\d*"
 			/>
 			<div 
 				class="clickable-text" 
