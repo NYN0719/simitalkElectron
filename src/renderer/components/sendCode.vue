@@ -66,6 +66,9 @@ const sendCode = async () => {
 		}
 		let sendSmsCodeObj = await useAsyncData('userSendSmsCodeByChainless', reData)
 		console.log('sendSmsCodeObj==>', sendSmsCodeObj)
+		if (sendSmsCodeObj?.resultCode === 'ER558') {
+			ElMessage.error('操作太频繁，请1分钟后重试')
+		}
 	} else {
 		ElMessage.error(getI18nPath('phoneErrorTips'))
 	}
@@ -96,7 +99,7 @@ defineExpose({
 		<div class="input-wrapper">
 			<input 
 				type="text" 
-				:placeholder="getI18nPath('getCode')" 
+				:placeholder="getI18nPath('enterCode')" 
 				v-model="sendCodeInput" 
 				@input="handleCodeInput"
 				@keyup.enter="openCaptchaThenSend"

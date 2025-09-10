@@ -700,7 +700,8 @@ export default {
           verifyTittle: "Please complete the puzzle verification",
           verifyTips: "Swipe right to complete the puzzle",
           enterCode: "Enter code",
-           getCode:'Get code'
+           getCode:'Get code',
+           reGetCodeTips: 'Operation too frequent, please try again in 1 minute',
         },
         sensitiveWordsCheck: {
           //Sensitive words check
