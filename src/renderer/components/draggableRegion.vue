@@ -346,7 +346,7 @@ onBeforeUnmount(() => {
         </div>
         <div @click="handleSelect('3')" class="notifiBase">
          {{ getI18nPath('newFriend') }}
-          <span class="notifiBaseNum" v-if="friendReqNum > 0"></span>
+          <span class="notifiBaseNum" v-if="friendReqNum >0"></span>
         </div>
         <div @click="handleSelect('6')">
           {{ getI18nPath('set') }}
@@ -584,8 +584,8 @@ onBeforeUnmount(() => {
     background-color: #ff0000;
     border-radius: 50%;
     position: absolute;
-    top: 14px;
-    right: 28px;
+    top: 10px;
+    right: 20px;
   }
 }
 </style>
