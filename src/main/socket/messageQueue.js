@@ -17,6 +17,7 @@ import { messageStatusManager } from "../index";
 import { sendMsg } from './index'
 const revokeMap = new Map()
 import notification from "../utils/notification";
+import { platform } from "os";
 
 export default class MessageQueue {
     queue = new Set()
@@ -96,7 +97,10 @@ export default class MessageQueue {
                     clientMessageId:${message.messageBody.clientMessageId},
                     messageType:${message.messageType},
                     `)
-                notification.processMessage(message)
+                if(platform() === "darwin") {
+                    notification.processMessage(message)
+                }
+                
                 // 检测邀请横幅提示消息
                 if (Number(message.chartType) === 1 && Number(message.messageType) === 28) {
                     
