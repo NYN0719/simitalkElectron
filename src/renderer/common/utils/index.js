@@ -435,8 +435,16 @@ export function encodeFileUrl(filePath) {
   }
   
   // 对路径进行 URI 编码，但保留路径分隔符
-  const encodedPath = filePath.split('/').map(segment => encodeURIComponent(segment)).join('/');
-  
+  const isWindows = filePath.includes('\\');
+
+  let encodedPath;
+  if (isWindows) {
+    // Windows 路径：按反斜杠分割，编码每个部分，然后用反斜杠重新连接
+    encodedPath = filePath.split('\\').map(segment => encodeURIComponent(segment)).join('\\');
+  } else {
+    // Unix/Linux/macOS 路径：按正斜杠分割，编码每个部分，然后用正斜杠重新连接
+    encodedPath = filePath.split('/').map(segment => encodeURIComponent(segment)).join('/');
+  }
   return `file://${encodedPath}`;
 }
 
