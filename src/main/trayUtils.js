@@ -12,15 +12,18 @@ let windowWidth = 250;
 let flashInterval = null;
 let trayVisible = true;
 let hoverTimeout = 400;
+let isOnWindow = false;
 
 ipcMain.on('tray-hover-window-mouseenter', () => {
-    setTimeout(() => {
-        clearTimeout(trayHoverTimer);
-    }, 300);
-
+    isOnWindow = true;
+    clearTimeout(trayHoverTimer);
 });
 
 ipcMain.on('tray-hover-window-mouseleave', () => {
+    isOnWindow = false;
+    if(trayHoverTimer) {
+        clearTimeout(trayHoverTimer);
+    }
     trayHoverTimer = setTimeout(() => {
         hideTrayHoverWindow();
     }, hoverTimeout);
@@ -69,6 +72,9 @@ export function initTrayHoverWindow() {
         if (trayHoverTimer) {
             clearTimeout(trayHoverTimer);
             trayHoverTimer = null;
+        }
+        if(isOnWindow) {
+            return;
         }
         // 延迟隐藏悬停窗口
         trayHoverTimer = setTimeout(() => {
