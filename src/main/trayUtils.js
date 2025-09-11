@@ -232,10 +232,15 @@ function rePositionTrayHoverWindow() {
 function stopTrayFlash() {
     if (tray) {
         tray.setImage(nativeImage.createFromPath(IconPath));
+        clearInterval(flashInterval);
+        flashInterval = null;
     }
 }
 
 function startTrayFlash() {
+    if (flashInterval) {
+        return;
+    }
     flashInterval = setInterval(() => {
         if (trayVisible) {
             tray.setImage(nativeImage.createEmpty());
