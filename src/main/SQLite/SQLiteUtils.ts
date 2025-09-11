@@ -10,7 +10,7 @@ import SessionManager from "./sessionManager";
 import VersionManager from "./versionManager";
 import oneTimeJobs from "../utils/oneTimeJobs.js";
 import { notifyRenderer } from "../ipcMain/ipcMainEvents";
-
+import { updateSessionList } from "../trayUtils";
 import {mockInsertData} from './mockData'
 
 const sqlite3 = sqlite.verbose();
@@ -34,6 +34,7 @@ function initDB(event, userId) {
         success: false,
         error: err.message,
       });
+      updateSessionList();
     } else {
       try {
         console.log("数据库链接成功");
