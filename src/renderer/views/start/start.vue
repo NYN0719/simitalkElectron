@@ -346,6 +346,8 @@ const gotoForgot = async () => {
 };
 
 const gotoResetPassword = () => { //跳转到重置密码窗口
+  signupPassword.value = "";
+  resetConfirmPassword.value = "";
   setTimeout(() => {
     tabBar.value = 4;
   }, 200);
