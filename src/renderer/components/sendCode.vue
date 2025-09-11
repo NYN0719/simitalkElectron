@@ -106,7 +106,7 @@ defineExpose({
 			<div 
 				class="clickable-text" 
 				:class="{ disabled: isDisabled }"
-				:style="{ top: props.isSignup ? '50%' : '50%' }"
+				:style="{ top: props.isSignup ? '50%' : '50%', right: props.isSignup ? '15px' : '80px' }"
 				@click="openCaptchaThenSend"
 			>
 				{{ btnText }}

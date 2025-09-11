@@ -949,7 +949,8 @@ export default {
             nextBtn:'下一步',
             pwdNotMatch:'密码不一致',
             loginPwd:'密码登录',
-            back:'返回上一页'
+            back:'返回上一页',
+            noFixPhone:'当前手机号无法修改'
           },
         },
         searchWindow: {

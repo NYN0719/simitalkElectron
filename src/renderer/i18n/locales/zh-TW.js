@@ -950,7 +950,8 @@ export default {
             nextBtn:'下一步',
             pwdNotMatch:'密碼不一致',
             loginPwd:'密碼登入',
-             back:'回上一頁'
+             back:'回上一頁',
+            noFixPhone:'目前手機號無法修改'
           },
         },
         searchWindow: {

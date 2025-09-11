@@ -319,12 +319,22 @@ const gotoSignup = () => {
   }, 200);
 };
 // 忘记密码
-const gotoForgot = () => {
+const gotoForgot = async () => {
+  // 如果手机号为空，提示输入手机号
+  if (!loginUsername.value) {
+    $message.error(getI18nPath("inputPhone"));
+    return;
+  }
+  
+  // 校验手机号是否注册
+  await onCheckAccountExist(loginUsername.value, schemaPopoverData.default);
+  
   // 如果已检查且未注册，提示并阻止进入
   if (hasCheckedAccount.value && !isAccountRegistered.value) {
-    $message.error(getI18nPath("noPhoneTips"))
+    // $message.error(getI18nPath("noPhoneTips"))
     return
   }
+  
   // goRotate();
   setTimeout(() => {
     tabBar.value = 3;
@@ -336,12 +346,22 @@ const gotoResetPassword = () => { //跳转到重置密码窗口
     tabBar.value = 4;
   }, 200);
 };
-const gotoCodeLogin = () => { //跳转到验证码登陆窗口
+const gotoCodeLogin = async () => { //跳转到验证码登陆窗口
+  // 如果手机号为空，提示输入手机号
+  if (!loginUsername.value) {
+    $message.error(getI18nPath("inputPhone"));
+    return;
+  }
+  
+  // 校验手机号是否注册
+  await onCheckAccountExist(loginUsername.value, schemaPopoverData.default);
+  
   // 如果已检查且未注册，提示并阻止进入
   if (hasCheckedAccount.value && !isAccountRegistered.value) {
-    $message.error(getI18nPath("noPhoneTips"))
+    // $message.error(getI18nPath("noPhoneTips"))
     return
   }
+  
   setTimeout(() => {
     tabBar.value = 5;
   }, 200);
@@ -778,7 +798,6 @@ const onCheckAccountExist = async (phone, countryCode) => {
             class="accountNumber"
             @input="validateInput"
             @keyup.enter="onLogin"
-            @blur="onCheckAccountExist(loginUsername, schemaPopoverData.default)"
           />
           <div class="password-container">
             <input
@@ -797,10 +816,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
             <div class="code-login" @click="gotoCodeLogin">
              {{ getI18nPath('codeLogin') }}
             </div>
-            <div
-              class="forget-password"
-             
-              @click="gotoForgot"
+            <div class="forget-password" @click="gotoForgot"
             >
               {{ getI18nPath('forgetPwd') }}
             </div>
@@ -981,7 +997,8 @@ const onCheckAccountExist = async (phone, countryCode) => {
             :readonly="true"
             @input="validateInput"
             @keyup.enter="onLogin"
-            @blur="onCheckAccountExist(loginUsername, schemaPopoverData.default)"
+            @click="$message.info(getI18nPath('noFixPhone'))"
+            style="cursor: pointer;"
           />
           <div class="input-box">
             <input
@@ -1123,8 +1140,8 @@ const onCheckAccountExist = async (phone, countryCode) => {
               :type="1" 
               :countryCode="schemaPopoverData.default"
             />
-            <div class="goToLogin" @click="goToLogin">{{getI18nPath('loginPwd')}}</div>
           </div>
+          <div class="goToLogin" @click="goToLogin">{{getI18nPath('loginPwd')}}</div>
           <div class="code-login-btn" @click="onCodeLogin">
             <span>{{ getI18nPath('login') }}</span>
           </div>  
@@ -1563,6 +1580,8 @@ font-weight: 400;
 font-size: 16px;
 color: #3D8AF5;
 margin-bottom: 20px;
+text-align: left;
+width: 100%;
 }
 .next-btn{
   background: #3D8AF5;
