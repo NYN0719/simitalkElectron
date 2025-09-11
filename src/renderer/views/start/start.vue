@@ -50,6 +50,26 @@ let documentClickEvt = function (event) {
   }, 100);
 };
 
+// 监听区号变化，确保选择后下拉框关闭
+const handleCountryCodeChange = (newCode) => {
+  console.log('Country code changed to:', newCode);
+  // 无论选择什么，都关闭下拉框
+  schemaPopoverData.defaultVisible2 = false;
+};
+
+// 处理国家选择，先清空再赋值
+const handleCountrySelect = (newCode) => {
+  console.log('Country selected:', newCode);
+  // 先清空当前值
+  schemaPopoverData.default = '';
+  // 然后赋值新值
+  setTimeout(() => {
+    schemaPopoverData.default = newCode;
+    // 关闭下拉框
+    schemaPopoverData.defaultVisible2 = false;
+  }, 10);
+};
+
 onMounted(() => {
   setTimeout(() => {
     document.documentElement.addEventListener("click", documentClickEvt, false);
@@ -783,6 +803,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
             popover-class="popover-class1111"
             v-model="schemaPopoverData.default"
             v-model:visible="schemaPopoverData.defaultVisible2"
+            @update:modelValue="handleCountrySelect"
             :use-chinese="countryIntlConfigData.useChinese"
             :sort="sort"
             :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
@@ -881,6 +902,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
             popover-class="popover-class1111"
             v-model="schemaPopoverData.default"
             v-model:visible="schemaPopoverData.defaultVisible2"
+            @update:modelValue="handleCountrySelect"
             :use-chinese="countryIntlConfigData.useChinese"
             :sort="sort"
             :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
@@ -983,6 +1005,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
             popover-class="popover-class1111"
             v-model="schemaPopoverData.default"
             v-model:visible="schemaPopoverData.defaultVisible2"
+            @update:modelValue="handleCountrySelect"
             :use-chinese="countryIntlConfigData.useChinese"
             :sort="sort"
             :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
@@ -1111,6 +1134,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
             popover-class="popover-class1111"
             v-model="schemaPopoverData.default"
             v-model:visible="schemaPopoverData.defaultVisible2"
+            @update:modelValue="handleCountrySelect"
             :use-chinese="countryIntlConfigData.useChinese"
             :sort="sort"
             :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
