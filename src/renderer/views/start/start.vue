@@ -308,6 +308,7 @@ const onSignup = async () => {
 const gotoLogin = () => {
   showPassword.value = false;
   // goRotate();
+  
   setTimeout(() => {
     tabBar.value = 1;
   }, 200);
@@ -350,6 +351,7 @@ const gotoResetPassword = () => { //跳转到重置密码窗口
   }, 200);
 };
 const gotoCodeLogin = async () => { //跳转到验证码登陆窗口
+  signupCode.value = "";
   // 如果手机号为空，提示输入手机号
   if (!loginUsername.value) {
     createMessage(getI18nPath("inputPhone"));
