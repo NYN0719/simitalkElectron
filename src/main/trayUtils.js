@@ -52,7 +52,7 @@ ipcMain.on('tray-hover-window-ignore', () => {
 });
 
 export function initTrayHoverWindow() {
-    updateSessionList();
+    // updateSessionList();
     // 添加鼠标悬停事件
     trayHoverWindow = createTrayHoverWindow();
 
