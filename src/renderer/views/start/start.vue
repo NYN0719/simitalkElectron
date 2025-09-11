@@ -30,6 +30,8 @@ const { getI18nPath, code2Translate } = useI18nPath(__I18N_PATH__);
 import { useI18n } from "vue-i18n";
 import countryIntlConfig from "@/common/utils/countryIntlConfig";
 const { locale } = useI18n();
+import { createMessage } from "@/common/plugins/globalMessage";
+
 
 // 计算属性：根据当前语言获取 vue3-country-intl 配置
 const countryIntlConfigData = computed(() => {
@@ -152,22 +154,22 @@ const popupData = ref({
 const onLogin = async () => {
   try {
     if (!online.value) {
-      $message.error(getI18nPath("checkNetwork"));
+      createMessage(getI18nPath("checkNetwork"))
       return;
     }
 
     if (!privacyCheck.value) {
-      $message.error(getI18nPath("checkAgreement"));
+      createMessage(getI18nPath("checkAgreement"));
       return;
     }
 
     if (!loginUsername.value) {
-      $message.error(getI18nPath("inputPhone"));
+      createMessage(getI18nPath("inputPhone"));
       return;
     }
 
     if (!loginPassword.value) {
-      $message.error(getI18nPath("inputPwd"));
+      createMessage(getI18nPath("inputPwd"));
       return;
     }
 
@@ -228,32 +230,32 @@ const signupCode = ref("");
 const onSignup = async () => {
   try {
     if (!online.value) {
-      $message.error(getI18nPath("checkNetwork"));
+      createMessage(getI18nPath("checkNetwork"))
       return;
     }
 
     // 注册
     if (!privacyCheck.value) {
       // 是否勾选了隐私协议
-      $message.error(getI18nPath("checkAgreement"));
+      createMessage(getI18nPath("checkAgreement"));
       return;
     }
 
     if (!signupUsername.value) {
       // 判断手机号是否合法
-      $message.error(getI18nPath("inputPhone"));
+      createMessage(getI18nPath("inputPhone"));
       return;
     }
 
     if (signupCode.value.length !== 6) {
       // 判断验证码是否是6位
-      $message.error(getI18nPath("reInputCode"));
+      createMessage(getI18nPath("reInputCode"));
       return;
     }
 
     if (signupPassword.value.length < 6) {
       // 判断密码是否合法
-      $message.error(getI18nPath("pwdLong"));
+      createMessage(getI18nPath("pwdLong"));
       return;
     }
 
@@ -313,6 +315,7 @@ const gotoLogin = () => {
 // 注册新账号
 const gotoSignup = () => {
   showPassword.value = false;
+  signupCode.value = "";
   // goRotate();
   setTimeout(() => {
     tabBar.value = 2;
@@ -322,7 +325,7 @@ const gotoSignup = () => {
 const gotoForgot = async () => {
   // 如果手机号为空，提示输入手机号
   if (!loginUsername.value) {
-    $message.error(getI18nPath("inputPhone"));
+    createMessage(getI18nPath("inputPhone"));
     return;
   }
   
@@ -349,7 +352,7 @@ const gotoResetPassword = () => { //跳转到重置密码窗口
 const gotoCodeLogin = async () => { //跳转到验证码登陆窗口
   // 如果手机号为空，提示输入手机号
   if (!loginUsername.value) {
-    $message.error(getI18nPath("inputPhone"));
+    createMessage(getI18nPath("inputPhone"));
     return;
   }
   
@@ -415,7 +418,8 @@ const checkUpdates = (callback) => {
           if (callback) callback(true);
         }
       } else {
-        ElMessage.error(res.resultMsg || getI18nPath("checkUpdateFail"));
+        // ElMessage.error(res.resultMsg || getI18nPath("checkUpdateFail"));
+        createMessage("error",res.resultMsg || getI18nPath("checkUpdateFail"))
         // 检查失败，继续执行回调
         if (callback) callback(true);
       }
@@ -536,6 +540,8 @@ const toggleResetPasswordVisibility = () => {
 const toggleResetConfirmPasswordVisibility = () => {
   showResetConfirmPassword.value = !showResetConfirmPassword.value;
 };
+
+
 // 获取版本号
 getVersion();
 
@@ -565,21 +571,21 @@ const sendLoginCodeRef = ref(null)
 const onCodeLogin = async () => {
   try {
     if (!online.value) {
-      $message.error(getI18nPath("checkNetwork"));
+      createMessage(getI18nPath("checkNetwork"));
       return;
     }
     if (!privacyCheck.value) {
-      $message.error(getI18nPath("checkAgreement"));
+      createMessage(getI18nPath("checkAgreement"));
       return;
     }
     if (!loginUsername.value) {
-      $message.error(getI18nPath("inputPhone"));
+      createMessage(getI18nPath("inputPhone"));
       return;
     }
 
     const code = signupCode.value || ""
     if (!code || code.length !== 6) {
-      $message.error(getI18nPath("reInputCode"));
+      createMessage(getI18nPath("reInputCode"));
       return;
     }
 
@@ -629,17 +635,17 @@ const onCodeLogin = async () => {
 const onForgotNext = async () => {
   try {
     if (!online.value) {
-      $message.error(getI18nPath("checkNetwork"));
+      createMessage(getI18nPath("checkNetwork"));
       return;
     }
     if (!loginUsername.value) {
-      $message.error(getI18nPath("inputPhone"));
+      createMessage(getI18nPath("inputPhone"));
       return;
     }
 
     const code = signupCode.value || ""
     if (!code || code.length !== 6) {
-      $message.error(getI18nPath("reInputCode"));
+      createMessage(getI18nPath("reInputCode"));
       return;
     }
 
@@ -655,36 +661,36 @@ const onForgotNext = async () => {
       gotoResetPassword()
     } else {
       const { resultCode, resultDesc } = res || {}
-      $message.error(code2Translate?.(resultCode, resultDesc) || getI18nPath('verifyFail'))
+      // $message.error(code2Translate?.(resultCode, resultDesc) || getI18nPath('verifyFail'))
+      createMessage(getI18nPath('verifyFail'))
     }
   } catch (e) {
     console.error("校验验证码失败:", e)
-    $message.error(getI18nPath('verifyFail'))
   }
 }
 
 const onResetDone = async () => {
   try {
     if (!online.value) {
-      $message.error(getI18nPath("checkNetwork"));
+      createMessage(getI18nPath("checkNetwork"));
       return;
     }
     if (!loginUsername.value) {
-      $message.error(getI18nPath("inputPhone"));
+      createMessage(getI18nPath("inputPhone"));
       return;
     }
     if (!signupPassword.value || signupPassword.value.length < 6) {
-      $message.error(getI18nPath("pwdLong"));
+      createMessage(getI18nPath("pwdLong"))
       return;
     }
     if (signupPassword.value !== resetConfirmPassword.value) {
-      $message.error(getI18nPath('pwdNotMatch'));
+      createMessage(getI18nPath('pwdNotMatch'))
       return;
     }
 
     const code = verifiedCode.value
     if (!code || code.length !== 6) {
-      $message.error(getI18nPath("reInputCode"));
+      createMessage(getI18nPath("reInputCode"))
       return;
     }
 
@@ -697,14 +703,16 @@ const onResetDone = async () => {
 
     const res = await useAsyncData("userResetPassword", reData)
     if (res?.resultCode === 200 || res?.resultCode === "200") {
-      $message({ type: 'success', message: getI18nPath('resetSuccess') })
+      // $message({ type: 'success', message: getI18nPath('resetSuccess') })
+      createMessage(getI18nPath('resetSuccess'))
       // 可选：跳转到登录
       setTimeout(() => {
         tabBar.value = 1
       }, 500)
     } else {
       const { resultCode, resultDesc } = res || {}
-      $message.error(code2Translate?.(resultCode, resultDesc) || getI18nPath('resetFail'))
+      // $message.error(code2Translate?.(resultCode, resultDesc) || getI18nPath('resetFail'))
+      createMessage(getI18nPath('resetFail'))
     }
   } catch (e) {
     console.error("重置密码失败:", e)
@@ -734,12 +742,14 @@ const onCheckAccountExist = async (phone, countryCode) => {
       // 账号未注册
       isAccountRegistered.value = false
       hasCheckedAccount.value = true
-      ElMessage.error(getI18nPath('noPhoneTips'))
+      // ElMessage.error(getI18nPath('noPhoneTips'))
+      createMessage(getI18nPath('noPhoneTips'))
     } else if (rc === "ER531") {
       // 账号被封禁
       isAccountRegistered.value = false
       hasCheckedAccount.value = true
-      ElMessage.error(getI18nPath('banedUser'))
+      // ElMessage.error(getI18nPath('banedUser'))
+      createMessage(getI18nPath('banedUser'))
     } else {
       // 其他情况
       isAccountRegistered.value = false
@@ -997,7 +1007,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
             :readonly="true"
             @input="validateInput"
             @keyup.enter="onLogin"
-            @click="$message.info(getI18nPath('noFixPhone'))"
+            @click="createMessage(getI18nPath('noFixPhone'))"
             style="cursor: pointer;"
           />
           <div class="input-box">

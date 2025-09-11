@@ -166,15 +166,12 @@ defineExpose({
 	right: 80px;
 	top: 34%;
 	transform: translateY(-50%);
-	color: #000;
+	color: #3D8AF5;
 	font-size: 16px;
 	cursor: pointer;
 	user-select: none;
 	pointer-events: auto;
 	
-	&:hover {
-		color: #3D8AF5;
-	}
 	&.disabled {
 		color: #c0c4cc;
 		cursor: not-allowed;
