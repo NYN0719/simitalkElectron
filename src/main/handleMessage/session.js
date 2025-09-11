@@ -9,6 +9,7 @@ import FriendManager from "../SQLite/friendManager";
 import ChatManager from "../SQLite/chatManager";
 import SessionManager from '../SQLite/sessionManager.ts'
 import { delay } from '../utils'
+import {updateSessionList} from '../trayUtils'
 /**
  * 设置会话信息。
  * @param {Object} item 包含会话相关数据的对象
@@ -246,6 +247,7 @@ const debounceNotifyRendererSession = debounce(async()=>{
   oldSessionArr = sessionArr
   notifyRenderer('notifyRendererSession', sessionArr)
   lastNotifyTime = new Date().getTime()
+  updateSessionList()
 }, 300)
 
 async function updateSessionToTableAndNotifyRenderer(data) {
