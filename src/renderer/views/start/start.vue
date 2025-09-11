@@ -1740,12 +1740,12 @@ width: 100%;
 }
 /* 仅作用于验证码登陆里的区号下拉 */
 .popover-class1111 {
-  position: absolute !important;
+  // position: absolute !important;
   
-  top: 200px !important;         /* 调整到输入框正下方，按需微调数值 */
+  // top: 200px !important;         /* 调整到输入框正下方，按需微调数值 */
   transform: none !important;   /* 取消默认位移 */
   width: 288px !important;  
-  right: 220px!important;    /* 如需与输入框等宽可保留，按需修改 */
+  // right: 220px!important;    /* 如需与输入框等宽可保留，按需修改 */
   z-index: 9999;                /* 覆盖层级问题 */
 }
 
