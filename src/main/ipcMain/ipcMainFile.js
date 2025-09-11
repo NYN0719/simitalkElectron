@@ -213,7 +213,6 @@ ipcMain.on("start-down-flie", (event, arg) => {
 
 ipcMain.on("pause-down-flie", async (event, arg) => {
   let { clientMsgID, isForward, thirdType,thirdID, originClientMsgID } = arg;
-  console.log("暂停下载isForward",isForward,arg);
   try {
     if (fileSliceDownloaderMap.has(clientMsgID)) {
       await fileSliceDownloaderMap.get(clientMsgID).cancelOrPause({}, arg);
