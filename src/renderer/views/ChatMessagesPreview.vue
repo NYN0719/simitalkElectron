@@ -5,10 +5,7 @@
         </div>
 
         <div class="hebing-messages">
-            <div v-if="messages.length === 0" class="empty-state">
-                <p>暂无聊天记录</p>
-            </div>
-            <template v-else>
+            <template v-if="messages.length">
                 <div v-for="(msg, index) in messages" :key="index" class="message-item">
                     <div class="message-header-left" v-if="!isSameUserAsPrevious(index)">
                         <CommonAvatarImage class="message-header-left_img" :url="msg.user.avatar"
@@ -45,6 +42,9 @@
                     </div>
                 </div>
             </template>
+            <div v-else class="empty-state">
+                <p>暂无聊天记录</p>
+            </div>
         </div>
     </div>
 </template>

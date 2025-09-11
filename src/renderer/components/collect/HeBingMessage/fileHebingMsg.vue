@@ -1,8 +1,8 @@
 <template>
   <div class="file-item" @click="handleClick">
     <div class="item-content">
-      <div class="item-title">{{ msg.fileName }}</div>
-      <p class="file-size">{{ msg.fileSize }}</p>
+      <div class="item-title">{{ msgData.fileName }}</div>
+      <p class="file-size">{{ msgData.fileSize }}</p>
     </div>
     
     <div class="item-right">
@@ -36,14 +36,15 @@ const fileTypeImages = {
   'docx,doc': new URL("@/assets/images/filetype/filetype_2.png", import.meta.url).href,
   'xlsx,xls': new URL("@/assets/images/filetype/filetype_3.png", import.meta.url).href,
   'pdf': new URL("@/assets/images/filetype/filetype_4.png", import.meta.url).href,
-  'zip': new URL("@/assets/images/filetype/filetype_6.png", import.meta.url).href,
+  'zip,7z': new URL("@/assets/images/filetype/filetype_6.png", import.meta.url).href,
 };
 
 // 添加文件类型图标计算属性
 const fileTypeIcon = computed(() => {
   let result = defaultImage
   try {
-    const fileSuffix = props.msg?.fileURL.split('.').pop().toLowerCase();
+    const fileURL = msgData.value.fileURL?msgData.value.fileURL:msgData.value.uri
+    const fileSuffix = fileURL.split('.').pop().toLowerCase();
     Object.keys(fileTypeImages).forEach((key) => {
       const suffixes = key.split(',');
       if (suffixes.includes(fileSuffix)) {
@@ -65,7 +66,9 @@ const props = defineProps({
     required: true
   }
 })
-
+const msgData = computed(() => {
+  return Object.assign(props.msg, {...props.msg?.File})
+})
 const emit = defineEmits(['click', 'update-time'])
 
 const isHasAndExistLocalFile = ref(true)
@@ -75,12 +78,13 @@ const handleClick = async() => {
     ){
       return
     }
-    let fileName = props.msg.fileName?props.msg.fileName:props.msg.fileURL.split('/').pop()
+    const fileUrl = msgData.value.fileURL?msgData.value.fileURL:msgData.value.uri
+    let fileName = msgData.value?msgData.value.fileName:fileUrl.split('/').pop()
     ipcRenderer.send('startDownloadCollect',{
       type:'hebing',
       hebingId:props.msg._id,
       collectId:props.collectId,
-      fileUrl:props.msg.fileURL,
+      fileUrl:fileUrl,
       fileName:fileName,
       updateUrlDbKey:'localUrl',
       updateStatusDbKey:'downloadStatus'
@@ -127,7 +131,7 @@ onMounted(() => {
 .file-item {
   display: flex;
   position: relative;
-  width: 300px;
+  width: 260px;
   background: #fff;
   padding: 10px;
   border-radius: 10px;
@@ -174,12 +178,10 @@ onMounted(() => {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 48px;
-      height: 48px;
       border-radius: 8px;
       position: relative;
       img{
-        width: 40px;
+        width: 50px;
       }
       .download-icon-box {
         position: absolute;
@@ -187,6 +189,7 @@ onMounted(() => {
         height: 100%;
         background-color: rgba(0, 0, 0, 0.2);
         border-radius: 8px;
+        padding: 5px;
         z-index: 9;
         display: flex;
         align-items: center;

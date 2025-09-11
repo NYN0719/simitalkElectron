@@ -34,10 +34,12 @@ const props = defineProps({
   collectId:{
     type: [String,Number],
     required: true
+  },
+  canPreview:{
+    type:Boolean,
+    default:true
   }
 })
-
-const emit = defineEmits(['click', 'update-time'])
 
 const displayUrl = computed(() => {
   return encodeFileUrl(props.msg.localUrl)
@@ -64,20 +66,11 @@ const handleClick = () => {
     ){
       return
     }
-    let fileName = props.msg.picName?props.msg.picName:props.msg.originalURL.split('/').pop()
-    ipcRenderer.send('startDownloadCollect',{
-      type:'hebing',
-      hebingId:props.msg._id,
-      collectId:props.collectId,
-      fileUrl:props.msg.originalURL,
-      fileName:fileName,
-      updateUrlDbKey:'localUrl',
-      updateStatusDbKey:'downloadStatus'
-    })
+    downloadFile()
   }else{
-    emit('click', props.msg)
-    // 调用更新最新时间的接口
-    emit('update-time', props.msg.id)
+    if(!props.canPreview){
+      return
+    }
       // 使用新窗口预览视频
     window.electron.ipcRenderer.send("open-media-preview", {
       module: 'collect',
@@ -88,13 +81,28 @@ const handleClick = () => {
     });
   }
 }
+const downloadFile = async () => {
+  let fileName = props.msg.picName?props.msg.picName:props.msg.originalURL.split('/').pop()
+    ipcRenderer.send('startDownloadCollect',{
+      type:'hebing',
+      hebingId:props.msg._id,
+      collectId:props.collectId,
+      fileUrl:props.msg.originalURL,
+      fileName:fileName,
+      updateUrlDbKey:'localUrl',
+      updateStatusDbKey:'downloadStatus'
+    })
+}
 watch(()=>props.msg?.downloadStatus,(val)=>{
-  if(val == DOWNLOAD_STATUS.COMPLETED){
+  if(val == DOWNLOAD_STATUS.SILENCE||val == DOWNLOAD_STATUS.COMPLETED){
     checkLocalFileExist()
   }
 })
 onMounted(() => {
   checkLocalFileExist()
+  if(!props.msg.localUrl){
+    downloadFile()
+  }
 })
 </script>
 

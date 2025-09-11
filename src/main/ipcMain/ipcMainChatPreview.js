@@ -61,11 +61,11 @@ ipcMain.handle("get-collected-chat-messages", async (event, chatId) => {
             // 补充缺失字段
             if(!message.downloadStatus){
               message.downloadStatus = 'silence'
-              message.localUrl = ''
+              message.localUrl = message.localUrl??''
             }
             if(!message.videoImageDownloadStatus){
               message.videoImageDownloadStatus = 'silence'
-              message.videoImageLocalUrl = ''
+              message.videoImageLocalUrl = message.videoImageLocalUrl??''
             }
           });
         }
@@ -80,16 +80,13 @@ ipcMain.handle("get-collected-chat-messages", async (event, chatId) => {
       messages: messages,
       data: {
         collectionItem: collectionItem
-      },
-      nowSession: {
-        // 这里可以根据需要添加会话信息
       }
     };
     
     return result;
   } catch (error) {
     console.error('获取聊天记录失败:', error);
-    return { messages: [], data: {}, nowSession: {} };
+    return { messages: [], data: {} };
   }
 });
 const getChatPreviewWindow = () => {

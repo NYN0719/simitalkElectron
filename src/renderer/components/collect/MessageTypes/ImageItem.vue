@@ -51,6 +51,7 @@ const checkLocalFileExist = async () => {
   }else{
     props.item.downloadStatus = DOWNLOAD_STATUS.SILENCE
     isHasAndExistLocalFile.value = false
+    startDownFile()
   }
 }
 
@@ -60,14 +61,7 @@ const handleClick = () => {
     ){
       return
     }
-    let fileName = props.item.fileName?props.item.fileName:props.item.oriFileUrl.split('/').pop()
-    ipcRenderer.send('startDownloadCollect',{
-      collectId:props.item.id,
-      fileUrl:props.item.oriFileUrl,
-      fileName:fileName,
-      updateUrlDbKey:'localUrl',
-      updateStatusDbKey:'downloadStatus'
-    })
+    startDownFile()
   }else{
     emit('click', props.item)
     // 调用更新最新时间的接口
@@ -80,6 +74,17 @@ const handleClick = () => {
       id: props.item.id
     });
   }
+}
+
+const startDownFile = async()=>{
+  let fileName = props.item.fileName?props.item.fileName:props.item.oriFileUrl.split('/').pop()
+    ipcRenderer.send('startDownloadCollect',{
+      collectId:props.item.id,
+      fileUrl:props.item.oriFileUrl,
+      fileName:fileName,
+      updateUrlDbKey:'localUrl',
+      updateStatusDbKey:'downloadStatus'
+    })
 }
 watch(()=>props.item.downloadStatus,(val)=>{
   if(val == DOWNLOAD_STATUS.COMPLETED){

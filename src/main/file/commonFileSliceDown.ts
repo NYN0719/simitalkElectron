@@ -396,7 +396,7 @@ export default class FileSliceDownloader extends EventEmitter {
   }
 
   // 取消下载 或取消
-  async cancelOrPause(): Promise<void> {
+  async cancelOrPause(cb:Function): Promise<void> {
     console.log("file down pause or cancel 下载暂停或取消");
     this.isCancelled = true;
     this.abortController.abort(); // 取消所有上传请求
@@ -406,5 +406,7 @@ export default class FileSliceDownloader extends EventEmitter {
     this.completedChunks = 0; // 重置已完成的切片计数
     this.fileSize = 0; // 重置文件大小
     this.totalChunks = 0; // 重置总切片数
+    fileSliceDownloaderMap.delete(this.downloadId);
+    cb && typeof cb === 'function'&& cb()
   }
 }

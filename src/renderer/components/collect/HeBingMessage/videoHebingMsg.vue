@@ -49,6 +49,10 @@ const props = defineProps({
   collectId:{
     type: [String,Number],
     required: true
+  },
+  canPreview:{
+    type:Boolean,
+    default:true
   }
 })
 
@@ -57,14 +61,15 @@ const displayVideoImageUrl = computed(() => {
   return encodeFileUrl(props.msg.videoImageLocalUrl)
 })
 const handleClick = () => {
+  if(!props.canPreview){
+    return
+  }
   if(!isHasAndExistVideoImage.value){
     downloadVideoImage()
   }else{
     if(!isHasAndExistLocalFile.value){
       downloadVideo()
     }else{
-      emit('click', props.msg)
-      emit('update-time', props.msg.id)
       window.electron.ipcRenderer.send("open-media-preview", {
         module: 'collect',
         source:'hebingMsg',
@@ -80,12 +85,13 @@ const downloadVideoImage = ()=>{
     ){
       return
     }
-    let fileName = props.msg.videoImageUrl.split('/').pop()
+    const videoImageUrl = props.msg.videoImageUrl?props.msg.videoImageUrl:props.msg.videoImage
+    let fileName = videoImageUrl.split('/').pop()
     ipcRenderer.send('startDownloadCollect',{
       type:'hebing',
       hebingId:props.msg._id,
       collectId:props.collectId,
-      fileUrl:props.msg.videoImageUrl,
+      fileUrl:videoImageUrl,
       fileName:fileName,
       updateStatusDbKey:'videoImageDownloadStatus',
       updateUrlDbKey:'videoImageLocalUrl'
@@ -96,24 +102,25 @@ const downloadVideo = ()=>{
     ){
       return
     }
-    let fileName = props.msg.fileName?props.msg.fileName:props.msg.fileURL.split('/').pop()
+    const videoUrl = props.msg.fileName? props.msg.fileName: props.msg.video 
+    let fileName = props.msg.fileName?props.msg.fileName:videoUrl.split('/').pop()
     ipcRenderer.send('startDownloadCollect',{
       type:'hebing',
       hebingId:props.msg._id,
       collectId:props.collectId,
-      fileUrl:props.msg.fileURL,
+      fileUrl:videoUrl,
       fileName:fileName,
       updateStatusDbKey:'downloadStatus',
       updateUrlDbKey:'localUrl'
     })
 }
 watch(()=>props.msg.downloadStatus,(val)=>{
-  if(val == DOWNLOAD_STATUS.COMPLETED){
+  if(val == DOWNLOAD_STATUS.SILENCE||val == DOWNLOAD_STATUS.COMPLETED){
     checkLocalFileExist()
   }
 })
 watch(()=>props.msg.videoImageDownloadStatus,(val)=>{
-  if(val == DOWNLOAD_STATUS.COMPLETED){
+  if(val == DOWNLOAD_STATUS.SILENCE||val == DOWNLOAD_STATUS.COMPLETED){
     checkVideoImageExist()
   }
 })
@@ -150,6 +157,9 @@ const checkLocalFileExist = async () => {
 onMounted(async () => {
   await checkVideoImageExist()
   checkLocalFileExist()
+  if(!props.msg.videoImageLocalUrl){
+    downloadVideoImage()
+  }
 })
 
 </script>

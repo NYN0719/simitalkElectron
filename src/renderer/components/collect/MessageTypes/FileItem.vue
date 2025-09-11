@@ -15,9 +15,22 @@
           alt=""
           v-if="!item.downloadStatus||item.downloadStatus == DOWNLOAD_STATUS.SILENCE"
         />
-        
-        <div v-if="item.downloadStatus == DOWNLOAD_STATUS.PENDING||
-        item.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING">
+       
+        <div class="progress-box" v-if="item.downloadStatus == DOWNLOAD_STATUS.PENDING||
+        item.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING||item.downloadStatus == DOWNLOAD_STATUS.PAUSED"
+        >
+        <img
+          class="download"
+          src="@/assets/images/upload.png"
+          alt=""
+          v-if="item.downloadStatus == DOWNLOAD_STATUS.PAUSED"
+        />
+          <img
+          class="pause"
+          src="@/assets/images/pause.png"
+          alt=""
+          v-else
+        />
           <el-progress type="circle" :percentage="item.progress" :show-text="false" :stroke-width="3" :width="32" class="progress" />
         </div>
         </div>
@@ -36,7 +49,7 @@ const fileTypeImages = {
   'docx,doc': new URL("@/assets/images/filetype/filetype_2.png", import.meta.url).href,
   'xlsx,xls': new URL("@/assets/images/filetype/filetype_3.png", import.meta.url).href,
   'pdf': new URL("@/assets/images/filetype/filetype_4.png", import.meta.url).href,
-  'zip': new URL("@/assets/images/filetype/filetype_6.png", import.meta.url).href,
+  'zip,7z': new URL("@/assets/images/filetype/filetype_6.png", import.meta.url).href,
 };
 
 // 添加文件类型图标计算属性
@@ -67,8 +80,13 @@ const emit = defineEmits(['click', 'update-time'])
 const isHasAndExistLocalFile = ref(true)
 const handleClick = async() => {
   if(!isHasAndExistLocalFile.value){
-    if(props.item.downloadStatus != DOWNLOAD_STATUS.SILENCE
+    if(props.item.downloadStatus == DOWNLOAD_STATUS.PENDING||
+      props.item.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING
     ){
+      ipcRenderer.send('pauseDownloadCollect',{
+        collectId:props.item.id,
+        updateStatusDbKey:'downloadStatus'
+      })
       return
     }
     let fileName = props.item.fileName?props.item.fileName:props.item.oriFileUrl.split('/').pop()
@@ -164,18 +182,17 @@ onMounted(() => {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 48px;
-      height: 48px;
       border-radius: 8px;
       position: relative;
       img{
-        width: 40px;
+        width: 50px;
       }
       .download-icon-box {
         position: absolute;
         width: 100%;
         height: 100%;
         background-color: rgba(0, 0, 0, 0.2);
+        padding: 5px;
         border-radius: 8px;
         z-index: 9;
         display: flex;
@@ -190,6 +207,20 @@ onMounted(() => {
           border-radius: 50%;
           background-color: rgba(0, 0, 0, 0.4);
           border: 2px solid #fff;
+        }
+        
+        .progress-box{
+          position: relative;
+          .progress {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+          }
+          .pause {
+            width: 15px;
+            height: 15px;
+          }
         }
       }
     }

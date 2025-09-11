@@ -35,7 +35,7 @@
     </div>
 
     <!-- 右侧内容区域 -->
-    <div class="collect-main">
+    <div class="collect-main" >
       <!-- 顶部标题栏 -->
       <div class="main-header">
         <div class="header-title">
@@ -44,7 +44,7 @@
       </div>
 
       <!-- 收藏内容列表 -->
-      <div class="collect-content" v-loading="loading">
+      <div class="collect-content" v-loading="loading" ref="collectConentRef">
         <div v-if="collectionList.length === 0" class="empty-state">
           <el-empty description="暂无收藏内容" />
         </div>
@@ -116,7 +116,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
 import { useCollection } from '@/composables/useCollection'
 import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem } from './MessageTypes'
 import CollectionContextMenu from './CollectionContextMenu.vue'
@@ -175,14 +175,17 @@ const getCurrentCategoryLabel = () => {
 const getCollectionListByType = async () => {
   const params = activeCategory.value
   await getCollectionsByType(params)
+ 
 }
-
-
-
+const collectConentRef = ref(null)
 // 切换分类
 const switchCategory = async (type) => {
   activeCategory.value = type
   await filterByType(type === 'all' ? null : type)
+   nextTick(() => {
+    // 滚动到顶部
+    collectConentRef.value.scrollTop = 0
+  })
 }
 
 // 搜索处理

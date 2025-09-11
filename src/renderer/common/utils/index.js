@@ -316,11 +316,11 @@ function viewDataMergeNowSession(data, nowSession) {
 // 定义一个函数来判断文件是否是视频文件
 function isVideoFile(ext) {
   // 定义一个包含常见视频文件后缀的数组
-  const videoExtensions = ['mp4','mov', 'mkv', 'webm'];
-  
+  const videoExtensions = ['mp4', 'mov', 'mkv', 'webm'];
+
   // 将传入的扩展名转换为小写
   const lowerCaseExt = ext.toLowerCase();
-  
+
   // 检查后缀名是否在数组中
   return videoExtensions.includes(lowerCaseExt);
 }
@@ -329,16 +329,16 @@ function isVideoFile(ext) {
 function isImgFile(ext) {
   // 定义一个包含常见图片文件后缀的数组
   const imgExtensions = ['png', 'jpg', 'jpeg', 'gif', 'bmp'];
-  
+
   // 将传入的扩展名转换为小写
   const lowerCaseExt = ext.toLowerCase();
-  
+
   // 检查后缀名是否在数组中
   return imgExtensions.includes(lowerCaseExt);
 }
 
 
-export function searchAndHighlight(searchText,container,filters) {
+export function searchAndHighlight(searchText, container, filters) {
   // 清除之前的高亮
   document.querySelectorAll('mark').forEach(mark => {
     const parent = mark.parentNode;
@@ -358,11 +358,11 @@ export function searchAndHighlight(searchText,container,filters) {
   let node;
   while ((node = walker.nextNode())) {
     const textNodes = Array.from(node.childNodes).filter(child =>
-      child.nodeType === Node.TEXT_NODE 
+      child.nodeType === Node.TEXT_NODE
     );
     nodes.push(...textNodes);
   }
-  
+
   nodes.forEach(node => {
     const matches = node.nodeValue.match(regex);
     if (matches) {
@@ -392,7 +392,7 @@ function isMsgCanSelect(chatItem) {
     (msgType === MESSAGE_TYPE.IMAGE && msgState !== 3 && chatItem.localUrl) ||
     msgType === MESSAGE_TYPE.QUOTE ||
     (msgType === MESSAGE_TYPE.FILE && fileState === 1) ||
-    (msgType === MESSAGE_TYPE.VIDEO && fileState === 1)|| 
+    (msgType === MESSAGE_TYPE.VIDEO && fileState === 1) ||
     msgType === MESSAGE_TYPE.OUTLINK
   ) {
     return true;
@@ -400,16 +400,16 @@ function isMsgCanSelect(chatItem) {
   return false;
 }
 
-export function delay(time){
-  return new Promise((resolve,reject)=>{
+export function delay(time) {
+  return new Promise((resolve, reject) => {
     setTimeout(() => {
       resolve();
     }, time);
   })
 }
 
-export function isEmptyObj(obj){
-  if(!obj) return true;
+export function isEmptyObj(obj) {
+  if (!obj) return true;
   return Object.getOwnPropertyNames(obj).length === 0
 }
 
@@ -422,7 +422,7 @@ export function encodeFileUrl(filePath) {
   if (!filePath) {
     return '';
   }
-  
+
   // 如果已经是 file:// 开头的 URL，先解码再重新编码以避免双重编码
   if (filePath.startsWith('file://')) {
     try {
@@ -432,15 +432,24 @@ export function encodeFileUrl(filePath) {
       filePath = filePath.replace('file://', '');
     }
   }
-  
-  // 对路径进行 URI 编码，但保留路径分隔符
-  const encodedPath = filePath.split('/').map(segment => encodeURIComponent(segment)).join('/');
-  
+
+  // 检测是否为 Windows 路径
+  const isWindows = filePath.includes('\\');
+
+  let encodedPath;
+  if (isWindows) {
+    // Windows 路径：按反斜杠分割，编码每个部分，然后用反斜杠重新连接
+    encodedPath = filePath.split('\\').map(segment => encodeURIComponent(segment)).join('\\');
+  } else {
+    // Unix/Linux/macOS 路径：按正斜杠分割，编码每个部分，然后用正斜杠重新连接
+    encodedPath = filePath.split('/').map(segment => encodeURIComponent(segment)).join('/');
+  }
+
   return `file://${encodedPath}`;
 }
 
-export function getChatItemContent(chatItem){
-  console.log('1111chatItem',chatItem)
+export function getChatItemContent(chatItem) {
+  console.log('1111chatItem', chatItem)
   let type = chatItem.msgType
   if (type === undefined) {
     type = chatItem.messageType
@@ -473,13 +482,13 @@ export function getChatItemContent(chatItem){
     case MESSAGE_TYPE.ADMINSPEAKS:
       return $t('message.main.utils.breakCall')
     case MESSAGE_TYPE.INFORMEXITGROUP:
-      try{
+      try {
         const msgContent = JSON.parse(item.msgContent)
-        if(msgContent.outGroupMessage){
+        if (msgContent.outGroupMessage) {
           return $t('message.main.utils.kickout')
         }
         return $t('message.main.utils.voiceCall')
-      }catch(e){
+      } catch (e) {
         return $t('message.main.utils.voiceCall')
       }
     case MESSAGE_TYPE.CHANGEDBAN:
@@ -496,9 +505,9 @@ export function getChatItemContent(chatItem){
       return $t('message.main.utils.outLink')
     case MESSAGE_TYPE.BANADMIN:
       const msgContent = JSON.parse(item.msgContent)
-      if(msgContent?.type==1){
+      if (msgContent?.type == 1) {
         return $t('message.main.utils.addDupty')
-      }else{
+      } else {
         return $t('message.main.utils.removeDupty')
       }
     default:

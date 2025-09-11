@@ -121,6 +121,7 @@ const checkVideoImageExist = async () => {
   }else{
     isHasAndExistVideoImage.value = false
     props.item.videoImageDownloadStatus = DOWNLOAD_STATUS.SILENCE
+    downloadVideoImage()
   }
 }
 const isHasAndExistLocalFile = ref(true)

@@ -1,18 +1,18 @@
-import { ref, reactive,onUnmounted } from 'vue'
+import { ref, reactive, onUnmounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useAsyncData } from '@/api'
 const { ipcRenderer } = window.electron;
 import { MESSAGE_TYPE } from '@/constants'
 import { getState, getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
-const { getI18nPath,code2Translate } = useI18nPath('message.renderer.composables.useCollection');
+const { getI18nPath, code2Translate } = useI18nPath('message.renderer.composables.useCollection');
 import { createMessage } from "@/common/plugins/globalMessage";
 
 export function useCollection() {
   const loading = ref(false)
   const collections = ref([])
   const total = ref(0)
-  
+
   // 筛选参数
   const filters = reactive({
     type: null,
@@ -25,7 +25,7 @@ export function useCollection() {
   const getCollectionsByType = async (type) => {
     loading.value = true
     try {
-      if(type==='recent'){
+      if (type === 'recent') {
         await syncCollectToTable()
       }
       const list = await ipcRenderer.invoke('getCollectionListByType', type)
@@ -44,7 +44,7 @@ export function useCollection() {
   const addCollection = async (data) => {
     try {
       const response = await useAsyncData('collectFile', data)
-      
+
       if (response?.resultCode === '200') {
         ElMessage.success('收藏成功')
         return true
@@ -67,7 +67,7 @@ export function useCollection() {
         cancelButtonText: '取消',
         type: 'warning'
       })
-      
+
       return await removeCollection(id)
     } catch (error) {
       if (error !== 'cancel') {
@@ -82,10 +82,10 @@ export function useCollection() {
    */
   const removeCollection = async (id) => {
     try {
-      const respose =await useAsyncData('removePerFile', {
-          id:id
+      const respose = await useAsyncData('removePerFile', {
+        id: id
       })
-      if(respose?.resultCode === '200'){
+      if (respose?.resultCode === '200') {
         const result = await ipcRenderer.invoke('removeFromCollection', id)
         if (result?.success) {
           // 从列表中移除
@@ -147,12 +147,12 @@ export function useCollection() {
   const refresh = () => {
     return getCollectionsByType()
   }
-  
+
   /**
    * 同步收藏到表格
    */
   const syncLoading = ref(false)
-  const syncCollectToTable = async ()=>{
+  const syncCollectToTable = async () => {
     try {
       syncLoading.value = true
       await ipcRenderer.invoke('syncCollectToTable')
@@ -162,13 +162,13 @@ export function useCollection() {
     }
   }
   // 更新数据
-  ipcRenderer.on('updateCollectData',(event,params)=>{
+  ipcRenderer.on('updateCollectData', (event, params) => {
     const index = collections.value.findIndex(item => item.id === params.collectId)
     if (index > -1) {
       collections.value[index] = Object.assign(collections.value[index], params)
     }
   })
-  onUnmounted(()=>{
+  onUnmounted(() => {
     ipcRenderer.removeAllListeners('updateCollectData')
   })
 
@@ -203,24 +203,24 @@ export function useCollection() {
 export async function collectMessage(chatItem, nowSession) {
   try {
     const userInfo = await getUserInfo()
-    
+
     // 构建收藏数据
     const collectData = {
       sendUserId: chatItem.senderID,
       userId: userInfo.id,
       fileName: getFileName(chatItem),
-      type: getMsgType(chatItem,nowSession),
+      type: getMsgType(chatItem, nowSession),
       fileSizeStr: getFileSizeStr(chatItem),
       oriFileUrl: getOriFileUrl(chatItem),
       linkIconUrl: getLinkIconUrl(chatItem),
       content: getChatContent(chatItem, nowSession),
-      width:'',
-      height:''
+      width: '',
+      height: ''
     }
-    console.log('collectData',collectData,chatItem)
+    console.log('collectData', collectData, chatItem)
     // return
     const response = await useAsyncData('collectFile', collectData)
-    
+
     if (response?.resultCode === '200') {
       return true
     } else {
@@ -249,7 +249,7 @@ export async function collectMultipleMessages(chatItems, nowSession) {
     if (item.msgBelong === 0) {
       user = {
         _id: userInfo.id,
-        name: userInfo.userName,
+        name: userInfo.userNick,
         avatar: userInfo.userHeadUrl,
         userGroupNick: "",
         userNick: userInfo.userNick,
@@ -258,17 +258,17 @@ export async function collectMultipleMessages(chatItems, nowSession) {
       // 别人发的
       user = {
         _id: item.userId ? item.userId : item.senderID,
-        name: item.userName ?? item.nickName,
+        name: item.userNick ?? item.userNick,
         avatar: item.userHeadUrl ?? item.avatar,
         userGroupNick: item.userGroupNick ?? "",
         userNick: item.userNick ?? "",
       };
     }
-    // 
-    let quoteData = item.quoteData??''
-    if(quoteData){
+
+    let quoteData = item.quoteData ?? ''
+    if (quoteData) {
       // 别人引用的可能是加密的，使用解密后的重新赋值
-      if(quoteData.text&&Array.isArray(quoteData .text)&&item.quotedMsgInfo){
+      if (quoteData.text && Array.isArray(quoteData.text) && item.quotedMsgInfo) {
         quoteData.text = item.quotedMsgInfo.msgContent
       }
       quoteData.revoked = item.revoked
@@ -279,10 +279,11 @@ export async function collectMultipleMessages(chatItems, nowSession) {
       messageType: item.msgType,
       text: item.msgType === 0 ? item.msgContent : "",
       createdAt: item.msgTime,
-      msgTime:item.msgTime,
+      msgTime: item.msgTime,
       user,
-      quoteData:JSON.stringify(item.quoteData)
+      quoteData: JSON.stringify(item.quoteData)
     };
+
     // 图片
     if (item.msgContent) {
       if (item.msgType === MESSAGE_TYPE.IMAGE) {
@@ -299,14 +300,14 @@ export async function collectMultipleMessages(chatItems, nowSession) {
           // pc没有这两个字段, 不加的话，移动端点击大图不显示，暂时使用picOriginalURL
           fileReduceUrl: parseMsgContent.picOriginalURL,
           // picName:parseMsgContent.picName,
-          localUrl:parseMsgContent.localUrl
+          localUrl: parseMsgContent.localUrl
         };
         Object.assign(target, imageMsg);
       } else if (item.msgType === MESSAGE_TYPE.VIDEO) {
         const fileSuffix = item.fileSuffix
         let videoName = item.fileName
-        if(!videoName.includes(fileSuffix)){
-          videoName = videoName+'.'+fileSuffix
+        if (!videoName.includes(fileSuffix)) {
+          videoName = videoName + '.' + fileSuffix
         }
         const videoMsg = {
           ...item,
@@ -322,7 +323,7 @@ export async function collectMultipleMessages(chatItems, nowSession) {
       } else if (item.msgType === MESSAGE_TYPE.FILE) {
         const fileMsg = {
           ...item,
-          File:{
+          File: {
             ...item.File,
             fileName: item.fileName,
             fileSize: item.fileSize,
@@ -339,33 +340,55 @@ export async function collectMultipleMessages(chatItems, nowSession) {
         };
         Object.assign(target, outLinkMsg);
       }
+      else if (item.msgType === MESSAGE_TYPE.QUOTE) {
+        const quoteMsg = {
+          messageType: MESSAGE_TYPE.TEXT,
+          text: JSON.parse(item.msgContent).text,
+        }
+        Object.assign(target, quoteMsg);
+      }
     }
     return target;
   });
   let fileName = nowSession.sessionNam
-  if(nowSession.thirdType==0){
+  if (nowSession.thirdType == 0) {
     const friend = await window.api.getFriendByUserId(nowSession.thirdID)
-    fileName = `${getI18nPath('chatMessages',{friendName:friend.userNick,userName:userInfo.userNick})}`
-  }else{
-    fileName = `${getI18nPath('groupChatMessages')}` 
+    fileName = `${getI18nPath('chatMessages', { friendName: friend.userNick, userName: userInfo.userNick })}`
+  } else {
+    fileName = `${getI18nPath('groupChatMessages')}`
   }
+  const firstMessage = msgList[0]
+  const isFirstImage = firstMessage?.messageType === MESSAGE_TYPE.IMAGE
+  const isFirstVideo = firstMessage?.messageType === MESSAGE_TYPE.Video
+  let linkIconUrl = '', oriFileUrl = '', iconType = ''
+  if (isFirstImage) {
+    oriFileUrl = firstMessage.originalURL
+    linkIconUrl = firstMessage.originalURL
+    iconType = 1
+  } else if (isFirstVideo) {
+    linkIconUrl = firstMessage.videoImage
+    oriFileUrl = firstMessage.video
+    iconType = 2
+  } 
+
   const collectData = {
     sendUserId: nowSession.thirdID,
     userId: userInfo.id,
     fileName: fileName,
-    type: nowSession.thirdType==0?9:10,
+    type: nowSession.thirdType == 0 ? 9 : 10,
     fileSizeStr: '',
-    oriFileUrl: '',
-    linkIconUrl: '',
+    oriFileUrl: oriFileUrl,
+    linkIconUrl: linkIconUrl,
     content: JSON.stringify(msgList),
-    width:'',
-    height:''
+    iconType: iconType,
+    width: '',
+    height: ''
   };
   const response = await useAsyncData('collectFile', collectData)
   if (response?.resultCode === '200') {
     return true
   } else {
-    createMessage(code2Translate(response.resultCode,'收藏失败'))
+    createMessage(code2Translate(response.resultCode, '收藏失败'))
     throw new Error(response?.resultDesc || '收藏失败')
   }
 }
@@ -379,9 +402,9 @@ function getFileName(chatItem) {
       return chatItem?.picOriginalURL.split('/').pop() || ''
     case MESSAGE_TYPE.FILE: // 文件
       return chatItem.fileName || ''
-    case MESSAGE_TYPE.VIDEO: 
+    case MESSAGE_TYPE.VIDEO:
       return chatItem.fileName || ''
-    case MESSAGE_TYPE.FORWARD: 
+    case MESSAGE_TYPE.FORWARD:
       return '聊天记录'
     case MESSAGE_TYPE.OUTLINK:
       return chatItem.name || ''
@@ -393,7 +416,7 @@ function getFileName(chatItem) {
 /**
  * 获取文件类型
  */
-function getMsgType(chatItem,nowSession) {
+function getMsgType(chatItem, nowSession) {
   switch (chatItem.msgType) {
     case 0: // 文本消息
     case 25: // 引用
@@ -407,8 +430,8 @@ function getMsgType(chatItem,nowSession) {
     case 13: // 视频
       return '12' // 视频类型
     case 69: // 合并转发
-     const isGroup = nowSession.thirdType==1
-      return isGroup?'10':'9' // 聊天记录类型
+      const isGroup = nowSession.thirdType == 1
+      return isGroup ? '10' : '9' // 聊天记录类型
     default:
       return '7' // 默认文件类型
   }
@@ -425,7 +448,7 @@ function getFileSizeStr(chatItem) {
     } catch {
       return ''
     }
-  }else{
+  } else {
     return ''
   }
 }
@@ -435,10 +458,10 @@ function getFileSizeStr(chatItem) {
  */
 function getOriFileUrl(chatItem) {
   if (chatItem.msgType === MESSAGE_TYPE.FILE || chatItem.msgType === MESSAGE_TYPE.VIDEO) {
-    return chatItem.fileURL 
+    return chatItem.fileURL
   }
   if (chatItem.msgType === MESSAGE_TYPE.IMAGE) {
-    return chatItem.picOriginalURL 
+    return chatItem.picOriginalURL
   }
   if (chatItem.msgType === MESSAGE_TYPE.OUTLINK) {
     return chatItem.content || ''
@@ -460,33 +483,6 @@ function getLinkIconUrl(chatItem) {
   return ''
 }
 
-/**
- * 获取聊天记录预览
- */
-function getFirstChatMessage(chatItem) {
-  if (chatItem.msgType === 0 || chatItem.msgType === 25) {
-    // 文本消息
-    return JSON.stringify([{
-      name: chatItem.senderNick || chatItem.senderName || '未知用户',
-      text: chatItem.msgContent?.substring(0, 100) || ''
-    }])
-  }
-  
-  if (chatItem.msgType === 70) {
-    // 引用消息
-    try {
-      const quoteContent = JSON.parse(chatItem.msgContent || '{}')
-      return JSON.stringify([{
-        name: chatItem.senderNick || chatItem.senderName || '未知用户',
-        text: quoteContent.text?.substring(0, 100) || ''
-      }])
-    } catch {
-      return JSON.stringify([])
-    }
-  }
-  
-  return JSON.stringify([])
-}
 
 /**
  * 获取完整聊天内容
@@ -544,41 +540,26 @@ function getChatContent(chatItem, nowSession) {
 }
 
 /**
- * 获取URL标题
- */
-function getUrlTitle(chatItem) {
-  if (chatItem.msgType === 8) {
-    try {
-      const msgContent = JSON.parse(chatItem.msgContent || '{}')
-      return msgContent.title || msgContent.url || ''
-    } catch {
-      return ''
-    }
-  }
-  return ''
-}
-
-/**
  * 检查消息是否可以收藏
  */
 export function canCollectMessage(chatItem) {
   // 支持收藏的消息类型
   const supportedTypes = [0, 1, 5, 13, 25, 30, 70]
-  
+
   // 检查消息类型
   if (!supportedTypes.includes(chatItem.msgType)) {
     return false
   }
-  
+
   // 检查消息状态（必须是已发送成功的消息）
   if (chatItem.msgState !== 2) {
     return false
   }
-  
+
   // 对于文件和视频，检查是否已下载
   if ((chatItem.msgType === 5 || chatItem.msgType === 13) && chatItem.fileState !== 1) {
     return false
   }
-  
+
   return true
 }

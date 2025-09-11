@@ -5,10 +5,11 @@ import CommonFileSliceDownader from "../file/commonFileSliceDown";
 import { notifyRenderer } from "../ipcMain/ipcMainEvents";
 import { getChatPreviewWindow } from './ipcMainChatPreview'
 import { userStore } from "../ipcMain/ipcMainUserStore";
+import { fileSliceDownloaderMap } from "../ipcMain/ipcMainFile";
 
 function notifyChatPreviewRenderer(methodName, data) {
   const chatWindow = getChatPreviewWindow();
-  chatWindow.webContents.send(methodName, data);
+  chatWindow?.webContents.send(methodName, data);
 }
 const STATUS = {
   SILENCE: "silence",
@@ -116,6 +117,7 @@ ipcMain.handle("updateCollectOperateTime", async (event, collectionId) => {
 
 // 下载收藏文件
 ipcMain.on("startDownloadCollect", async (event, params) => {
+  // type normal 或者 hebing
   const { collectId, fileUrl, fileName, updateUrlDbKey, updateStatusDbKey, type = 'normal', hebingId } = params;
   let chatContent = []
   let currentCollectData = {}
@@ -235,4 +237,40 @@ ipcMain.on("startDownloadCollect", async (event, params) => {
   });
 
   FileSliceDownloader.downloadFile();
+});
+// 暂停下载
+ipcMain.on("pauseDownloadCollect", async (event, params) => {
+  const { collectId, type = 'normal', hebingId,updateStatusDbKey } = params;
+  let chatContent = []
+  let currentCollectData = {}
+  if (type === 'hebing') {
+    currentCollectData = await CollectionManager.getCollectionById(collectId);
+    chatContent = currentCollectData.chatContent ? JSON.parse(currentCollectData.chatContent) : [];
+  } 
+  if(fileSliceDownloaderMap.has(collectId)) {
+    fileSliceDownloaderMap.get(collectId).cancelOrPause(()=>{
+      if(type=='hebing'){
+        chatContent.forEach((item) => {
+          if (item._id === hebingId) {
+            item[updateStatusDbKey] = STATUS.PAUSED
+          }
+        })
+        CollectionManager.updateCollectionById(collectId, {
+          chatContent: JSON.stringify(chatContent),
+        });
+        notifyChatPreviewRenderer("updateCollectData", {
+          collectId: collectId,
+          chatContent: chatContent,
+        });
+      }else{
+        CollectionManager.updateCollectionById(collectId, {
+          [updateStatusDbKey]: STATUS.PAUSED,
+        });
+        notifyRenderer("updateCollectData", {
+          collectId: collectId,
+          [updateStatusDbKey]: STATUS.PAUSED,
+        });
+      }
+    });
+  }
 });
