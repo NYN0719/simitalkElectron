@@ -46,6 +46,7 @@ ipcMain.on('tray-hover-window-ignore', () => {
     sessionTime = Date.now();
     hideTrayHoverWindow();
     stopTrayFlash();
+    updateSessionList();
 
     // 在Windows平台上停止托盘图标闪烁
     if (process.platform === "win32") {
