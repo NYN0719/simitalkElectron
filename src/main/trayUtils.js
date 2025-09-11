@@ -11,12 +11,12 @@ let sessionList = [];
 let windowWidth = 250;
 let flashInterval = null;
 let trayVisible = true;
-let hoverTimeout = 200;
+let hoverTimeout = 400;
 
 ipcMain.on('tray-hover-window-mouseenter', () => {
     setTimeout(() => {
         clearTimeout(trayHoverTimer);
-    }, 100);
+    }, 300);
 
 });
 
