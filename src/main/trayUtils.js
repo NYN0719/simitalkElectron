@@ -2,6 +2,7 @@ import { app, screen, ipcMain, nativeImage } from "electron";
 import { tray, IconPath } from "./index";
 import windowManager from "./utils/windowManager.js";
 import { getDatabaseConnection } from "./SQLite/SQLiteUtils.ts";
+import os from "os";
 
 let trayHoverWindow = null;
 let trayHoverTimer = null;

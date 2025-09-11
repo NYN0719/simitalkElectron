@@ -228,6 +228,7 @@ async function notifyRendererSession() {
       oldSessionArr = sessionArr
       sessionArr = sessionArr.sort((a, b) => a.thirdID - b.thirdID)
       notifyRenderer('notifyRendererSession', sessionArr)
+      updateSessionList();
     }
     lastNotifyTime = new Date().getTime()
     // 更新未读消息总数
