@@ -434,8 +434,19 @@ export function encodeFileUrl(filePath) {
     }
   }
   
+  // 统一处理路径分隔符：将Windows的反斜杠转换为正斜杠
+  let normalizedPath = filePath.replace(/\\/g, '/');
+  
+  // Windows绝对路径处理：如果是盘符开头（如 C:/），在前面添加斜杠
+  if (/^[A-Za-z]:/.test(normalizedPath)) {
+    normalizedPath = '/' + normalizedPath;
+  }
+  
   // 对路径进行 URI 编码，但保留路径分隔符
-  const encodedPath = filePath.split('/').map(segment => encodeURIComponent(segment)).join('/');
+  const encodedPath = normalizedPath.split('/').map(segment => {
+    // 空字符串不需要编码（路径开头的斜杠会产生空字符串）
+    return segment === '' ? '' : encodeURIComponent(segment);
+  }).join('/');
   
   return `file://${encodedPath}`;
 }
