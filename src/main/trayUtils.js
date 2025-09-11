@@ -33,9 +33,8 @@ ipcMain.on('tray-hover-window-select-session', () => {
 
 ipcMain.on('tray-hover-window-session-list-ready', (e, data) => {
     if (!trayHoverWindow || trayHoverWindow.isDestroyed()) return;
-    const [width] = trayHoverWindow.getSize()
     trayHoverWindow.setResizable(true);
-    trayHoverWindow.setSize(width, data)
+    trayHoverWindow.setSize(windowWidth, data)
     trayHoverWindow.setResizable(false);
     rePositionTrayHoverWindow();
 });
