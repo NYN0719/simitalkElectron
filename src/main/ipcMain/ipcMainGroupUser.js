@@ -23,10 +23,20 @@ import { pushDataChat } from "./ipcMainChat";
 */
 
 ipcMain.on('setOrUpdateGroupUserAll', async (event, { groupInfo, thirdID }) => {
-    await setOrUpdateGroupUserAll({ groupInfo, thirdID });
+    try {
+        await setOrUpdateGroupUserAll({ groupInfo, thirdID });
+    } catch (error) {
+        console.error('IPC setOrUpdateGroupUserAll error:', error, { groupInfo, thirdID });
+    }
 })
 
 const handleGroupUserAllData = async ({ groupInfo, thirdID }) => {
+    // 添加安全检查，确保 groupInfo 和 userList 存在
+    if (!groupInfo || !groupInfo.userList || !Array.isArray(groupInfo.userList)) {
+        console.warn('handleGroupUserAllData: groupInfo.userList is not a valid array', { groupInfo, thirdID });
+        return [];
+    }
+    
     const saveData = groupInfo.userList.map((ele,index) => {
         const data = {
             groupId: thirdID,
@@ -46,8 +56,16 @@ const handleGroupUserAllData = async ({ groupInfo, thirdID }) => {
     return saveData;
 }
 export async function setOrUpdateGroupUserAll({ groupInfo, thirdID }){
-    const saveData = await handleGroupUserAllData({ groupInfo, thirdID });
-    groupUserManager.batchInsertOrUpdateUsers(saveData);
+    try {
+        const saveData = await handleGroupUserAllData({ groupInfo, thirdID });
+        if (saveData && saveData.length > 0) {
+            groupUserManager.batchInsertOrUpdateUsers(saveData);
+        } else {
+            console.warn('setOrUpdateGroupUserAll: No data to save', { groupInfo, thirdID });
+        }
+    } catch (error) {
+        console.error('setOrUpdateGroupUserAll error:', error, { groupInfo, thirdID });
+    }
 }
 
 
