@@ -2,10 +2,10 @@
 import { ref } from 'vue'
 import { useAsyncData } from '@/api'
 import { displacementEncrypt } from '@/common/utils/encrypt'
-import { ElMessage } from 'element-plus'
 import useI18nPath from "@/hook/useI18n";
 import SlideVerifyImg  from 'vue3-slide-verify'
 import 'vue3-slide-verify/dist/style.css'
+import { createMessage } from '@/common/plugins/globalMessage'
 
 import verify01 from '@/assets/images/verify-01.png'
 import verify02 from '@/assets/images/verify-02.png'
@@ -25,14 +25,7 @@ const showCaptcha = ref(false)
 function openCaptchaThenSend() {
 	if (isDisabled.value) return
 	if (!props.phone) {
-		ElMessage.error(getI18nPath('phoneErrorTips'))
-		return
-	}
-	
-	// 添加手机号格式验证
-	const phoneRegex = /^1[3-9]\d{9}$/
-	if (!phoneRegex.test(props.phone)) {
-		ElMessage.error('手机号格式不正确，请输入11位手机号')
+		createMessage(getI18nPath('phoneErrorTips'))
 		return
 	}
 	
@@ -42,12 +35,12 @@ function openCaptchaThenSend() {
 
 const onCaptchaSuccess = () => {
 	showCaptcha.value = false
-	ElMessage.success(getI18nPath('sendSuccess'))
+	// 成功提示改为在接口返回200后再提示
 	sendCode()
 }
 
 const onCaptchaFail = () => {
-	ElMessage.error(getI18nPath('VerifyError'))
+	createMessage(getI18nPath('VerifyError'))
 }
 
 // 仅允许数字，且最多6位
@@ -67,10 +60,12 @@ const sendCode = async () => {
 		let sendSmsCodeObj = await useAsyncData('userSendSmsCodeByChainless', reData)
 		console.log('sendSmsCodeObj==>', sendSmsCodeObj)
 		if (sendSmsCodeObj?.resultCode === 'ER558') {
-			ElMessage.error('操作太频繁，请1分钟后重试')
+			createMessage(getI18nPath('reGetCodeTips'))
+		} else if (sendSmsCodeObj?.resultCode === '200') {
+			createMessage(getI18nPath('sendSuccess'))
 		}
 	} else {
-		ElMessage.error(getI18nPath('phoneErrorTips'))
+		createMessage(getI18nPath('phoneErrorTips'))
 	}
 }
 
@@ -99,7 +94,7 @@ defineExpose({
 		<div class="input-wrapper">
 			<input 
 				type="text" 
-				:placeholder="getI18nPath('enterCode')" 
+			
 				v-model="sendCodeInput" 
 				@input="handleCodeInput"
 				@keyup.enter="openCaptchaThenSend"
@@ -111,7 +106,7 @@ defineExpose({
 			<div 
 				class="clickable-text" 
 				:class="{ disabled: isDisabled }"
-				:style="{ top: props.isSignup ? '50%' : '34%' }"
+				:style="{ top: props.isSignup ? '50%' : '50%', right: props.isSignup ? '15px' : '80px' }"
 				@click="openCaptchaThenSend"
 			>
 				{{ btnText }}
@@ -168,20 +163,15 @@ defineExpose({
 
 .clickable-text {
 	position: absolute;
-	right: 15px;
+	right: 80px;
 	top: 34%;
 	transform: translateY(-50%);
-	color: #000;
+	color: #3D8AF5;
 	font-size: 16px;
 	cursor: pointer;
 	user-select: none;
 	pointer-events: auto;
-	display: flex;
-	justify-content: space-between;
 	
-	&:hover {
-		color: #3D8AF5;
-	}
 	&.disabled {
 		color: #c0c4cc;
 		cursor: not-allowed;

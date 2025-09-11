@@ -966,7 +966,8 @@ export default {
             nextBtn:'Next',
             pwdNotMatch:'Password does not match',
             loginPwd:'Login',
-             back:'Back'
+             back:'Back',
+              noFixPhone:'Current phone number cannot be changed.'
           },
         },
         
