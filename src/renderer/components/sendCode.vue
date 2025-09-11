@@ -2,10 +2,10 @@
 import { ref } from 'vue'
 import { useAsyncData } from '@/api'
 import { displacementEncrypt } from '@/common/utils/encrypt'
-import { ElMessage } from 'element-plus'
 import useI18nPath from "@/hook/useI18n";
 import SlideVerifyImg  from 'vue3-slide-verify'
 import 'vue3-slide-verify/dist/style.css'
+import { createMessage } from '@/common/plugins/globalMessage'
 
 import verify01 from '@/assets/images/verify-01.png'
 import verify02 from '@/assets/images/verify-02.png'
@@ -25,7 +25,7 @@ const showCaptcha = ref(false)
 function openCaptchaThenSend() {
 	if (isDisabled.value) return
 	if (!props.phone) {
-		ElMessage.error(getI18nPath('phoneErrorTips'))
+		createMessage(getI18nPath('phoneErrorTips'))
 		return
 	}
 	
@@ -40,7 +40,7 @@ const onCaptchaSuccess = () => {
 }
 
 const onCaptchaFail = () => {
-	ElMessage.error(getI18nPath('VerifyError'))
+	createMessage(getI18nPath('VerifyError'))
 }
 
 // 仅允许数字，且最多6位
@@ -60,12 +60,12 @@ const sendCode = async () => {
 		let sendSmsCodeObj = await useAsyncData('userSendSmsCodeByChainless', reData)
 		console.log('sendSmsCodeObj==>', sendSmsCodeObj)
 		if (sendSmsCodeObj?.resultCode === 'ER558') {
-			ElMessage.error(getI18nPath('reGetCodeTips'))
+			createMessage(getI18nPath('reGetCodeTips'))
 		} else if (sendSmsCodeObj?.resultCode === '200') {
-			ElMessage.success(getI18nPath('sendSuccess'))
+			createMessage(getI18nPath('sendSuccess'))
 		}
 	} else {
-		ElMessage.error(getI18nPath('phoneErrorTips'))
+		createMessage(getI18nPath('phoneErrorTips'))
 	}
 }
 
