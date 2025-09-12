@@ -103,7 +103,10 @@ export function initTrayHoverWindow() {
 
 export function showTrayHoverWindow() {
     if (!tray) return;
-
+    if(!trayHoverWindow || trayHoverWindow.isDestroyed()) {
+        trayHoverWindow = createTrayHoverWindow();
+        // return;
+    }
     rePositionTrayHoverWindow();
     trayHoverWindow.show();
 }
@@ -234,7 +237,9 @@ function rePositionTrayHoverWindow() {
         y = currentDisplay.bounds.y + currentDisplay.bounds.height - windowHeight - 5;
     }
 
-    trayHoverWindow.setPosition(Math.round(x), Math.round(y));
+    if(trayHoverWindow && !trayHoverWindow.isDestroyed()) {
+        trayHoverWindow.setPosition(Math.round(x), Math.round(y));
+    }
 }
 
 function stopTrayFlash() {
@@ -257,4 +262,8 @@ function startTrayFlash() {
         }
         trayVisible = !trayVisible;
     }, 500);
+}
+
+export function resetSessionList() {
+    sessionList = [];
 }
