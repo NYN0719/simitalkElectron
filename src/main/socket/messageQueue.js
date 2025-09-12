@@ -97,9 +97,9 @@ export default class MessageQueue {
                     clientMessageId:${message.messageBody.clientMessageId},
                     messageType:${message.messageType},
                     `)
-                if(platform() === "darwin") {
-                    notification.processMessage(message)
-                }
+                // if(platform() === "darwin") {
+                //     notification.processMessage(message)
+                // }
                 
                 // 检测邀请横幅提示消息
                 if (Number(message.chartType) === 1 && Number(message.messageType) === 28) {
