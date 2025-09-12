@@ -256,20 +256,10 @@ onMounted(() => {
       border-radius: 6px;
       border: none;
       background-color: #f5f5f5;
-      color: #666;
+      color: #000;
       cursor: pointer;
       transition: all 0.2s;
       font-weight: 500;
-      
-      &:hover {
-        background-color: #e8e8e8;
-        color: #333;
-      }
-      
-      &:active {
-        background-color: #ddd;
-        transform: translateY(1px);
-      }
     }
   }
 }
