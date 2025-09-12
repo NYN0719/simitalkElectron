@@ -6,6 +6,7 @@ import { getFriendListAndGroupList } from "@/common/utils/init";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { proxy } = getCurrentInstance();
+import CommonAvatarImage from "@/components/commonAvatarImage.vue";
 const $message = proxy?.$message;
 
 import { useChatStore } from "@/store/pinia";
@@ -115,7 +116,8 @@ const sendMsg = async (item) => {
   >
     <ul class="notification-list">
       <li v-for="(item, index) in notificationListObj" :key="item.id">
-        <el-image class="img-head" :src="item.userHeadUrl" fit="cover" />
+        <!-- <el-image class="img-head" :src="item.userHeadUrl" fit="cover" /> -->
+        <CommonAvatarImage class="img-head" :url="item.userHeadUrl" :name="`user-${item.requestUserId}`" />
         <div class="notification-content">
           <p>{{ item.userNick }}</p>
           <p>{{ item.reqContent }}</p>
@@ -154,10 +156,11 @@ const sendMsg = async (item) => {
     border-bottom: 1px solid rgba(0, 0, 0, 0.2);
     padding: 12px 0;
     .img-head {
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
       margin-right: 10px;
+      object-fit: cover;
     }
     .notification-content {
       width: 390px;

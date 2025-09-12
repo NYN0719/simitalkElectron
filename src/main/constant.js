@@ -279,16 +279,24 @@ async function initOssBaseUrl(forceCheck = false) {
       timeout: 5000 // 10秒超时
     })
     const data = await response.json()
+    
+    // 检查API是否返回错误
+    if (data.status && data.status !== 200) {
+      // console.warn('IP检测API返回错误:', data.status, data.error?.message)
+      throw new Error(`IP检测API错误: ${data.status} - ${data.error?.message}`)
+    }
+    
     const countryCode = data && data.country
     
     if (countryCode == 'CN') {
       // 中国大陆用户使用国内OSS
       OSS_WEB_URL = CHINA_OSS_URL
-      console.log('IP检测结果: 中国大陆，使用国内OSS')
-    } else {
+    } else if (countryCode) {
       // 海外用户使用海外OSS
       OSS_WEB_URL = GLOBAL_OSS_URL
-      console.log('IP检测结果: 海外，使用海外OSS')
+    } else {
+      // 无法获取国家代码，使用默认国内OSS
+      throw new Error('无法获取国家代码')
     }
     
     // 更新缓存
@@ -296,7 +304,6 @@ async function initOssBaseUrl(forceCheck = false) {
     lastIpCheckTime = now
     
   } catch (error) {
-    console.warn('IP检测失败，使用默认国内OSS地址:', error.message)
     // 如果ipinfo.io 接口失败，则使用默认国内OSS地址
     OSS_WEB_URL = CHINA_OSS_URL
     ipCheckCache = OSS_WEB_URL

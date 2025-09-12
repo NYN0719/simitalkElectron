@@ -25,7 +25,19 @@ class FileHandler {
       const originalFileName = path.basename(sourcePath);
       // 如果是视频文件，不添加时间戳
       // const isVideo = originalFileName.toLowerCase().endsWith('.mp4');
-      const targetPath = path.join(filesDir, `${new Date().getTime()}-${originalFileName}`);
+      let targetPath = path.join(filesDir, `${originalFileName}`);
+
+      if (fs.existsSync(targetPath)) {
+        // 存在重复的文件，后缀拼接（2）递增
+        let suffix = 2;
+        const { name: baseName, ext: extension } = path.parse(targetPath);
+        
+        while (fs.existsSync(targetPath)) {
+            const newFileName = `${baseName}（${suffix}）${extension}`;
+            targetPath = path.join(path.dirname(targetPath), newFileName);
+            suffix++;
+        }
+      }
 
       // 使用 promises API 进行文件复制
       await fs.promises.copyFile(sourcePath, targetPath);

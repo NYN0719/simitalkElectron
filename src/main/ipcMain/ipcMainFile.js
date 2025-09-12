@@ -237,7 +237,7 @@ ipcMain.on("pause-down-flie", async (event, arg) => {
             })
             updateDataChat({
               thirdID: arg.thirdID,
-              clientMsgID: arg.clientMsgID,
+              clientMsgID: arg.originClientMsgID,
               msgContent: JSON.stringify(originMsgContent),
               ...arg
             });

@@ -50,6 +50,26 @@ let documentClickEvt = function (event) {
   }, 100);
 };
 
+// 监听区号变化，确保选择后下拉框关闭
+const handleCountryCodeChange = (newCode) => {
+  console.log('Country code changed to:', newCode);
+  // 无论选择什么，都关闭下拉框
+  schemaPopoverData.defaultVisible2 = false;
+};
+
+// 处理国家选择，先清空再赋值
+const handleCountrySelect = (newCode) => {
+  console.log('Country selected:', newCode);
+  // 先清空当前值
+  schemaPopoverData.default = '';
+  // 然后赋值新值
+  setTimeout(() => {
+    schemaPopoverData.default = newCode;
+    // 关闭下拉框
+    schemaPopoverData.defaultVisible2 = false;
+  }, 10);
+};
+
 onMounted(() => {
   setTimeout(() => {
     document.documentElement.addEventListener("click", documentClickEvt, false);
@@ -773,7 +793,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
 <template>
   <div>
     <div class="start" :class="{ 'show-login': showLogin }">
-      <div class="start-content">
+      <div class="start-content drag-region">
         <img :src="logo" alt="" class="logo" />
         <p class="app-slogan">{{ getI18nPath("slogan") }}</p>
       </div>
@@ -784,6 +804,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
             popover-class="popover-class1111"
             v-model="schemaPopoverData.default"
             v-model:visible="schemaPopoverData.defaultVisible2"
+            @update:modelValue="handleCountrySelect"
             :use-chinese="countryIntlConfigData.useChinese"
             :sort="sort"
             :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
@@ -883,6 +904,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
             popover-class="popover-class1111"
             v-model="schemaPopoverData.default"
             v-model:visible="schemaPopoverData.defaultVisible2"
+            @update:modelValue="handleCountrySelect"
             :use-chinese="countryIntlConfigData.useChinese"
             :sort="sort"
             :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
@@ -986,6 +1008,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
             popover-class="popover-class1111"
             v-model="schemaPopoverData.default"
             v-model:visible="schemaPopoverData.defaultVisible2"
+            @update:modelValue="handleCountrySelect"
             :use-chinese="countryIntlConfigData.useChinese"
             :sort="sort"
             :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
@@ -1114,6 +1137,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
             popover-class="popover-class1111"
             v-model="schemaPopoverData.default"
             v-model:visible="schemaPopoverData.defaultVisible2"
+            @update:modelValue="handleCountrySelect"
             :use-chinese="countryIntlConfigData.useChinese"
             :sort="sort"
             :searchInputPlaceholder="countryIntlConfigData.searchPlaceholder"
@@ -1346,6 +1370,11 @@ const onCheckAccountExist = async (phone, countryCode) => {
       color: #fff;
     }
   }
+  
+  .drag-region {
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
   .login-area {
     width: 357px;
     background-color: #fff;
@@ -1356,6 +1385,8 @@ const onCheckAccountExist = async (phone, countryCode) => {
     position: absolute;
     right: -100%;
     transition: right 0.5s ease-in-out;
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
     .box {
       display: flex;
       flex-direction: column;
@@ -1756,12 +1787,12 @@ width: 100%;
 }
 /* 仅作用于验证码登陆里的区号下拉 */
 .popover-class1111 {
-  position: absolute !important;
+  // position: absolute !important;
   
-  top: 200px !important;         /* 调整到输入框正下方，按需微调数值 */
+  // top: 200px !important;         /* 调整到输入框正下方，按需微调数值 */
   transform: none !important;   /* 取消默认位移 */
   width: 288px !important;  
-  right: 220px!important;    /* 如需与输入框等宽可保留，按需修改 */
+  // right: 220px!important;    /* 如需与输入框等宽可保留，按需修改 */
   z-index: 9999;                /* 覆盖层级问题 */
 }
 

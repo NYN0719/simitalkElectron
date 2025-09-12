@@ -1,36 +1,45 @@
-import { app, screen,ipcMain } from "electron";
-import { tray } from "./index";
+import { app, screen, ipcMain, nativeImage } from "electron";
+import { tray, IconPath, myWindow } from "./index";
 import windowManager from "./utils/windowManager.js";
 import { getDatabaseConnection } from "./SQLite/SQLiteUtils.ts";
+import os from "os";
 
 let trayHoverWindow = null;
 let trayHoverTimer = null;
 let sessionTime = null;
 let sessionList = [];
 let windowWidth = 250;
+let flashInterval = null;
+let trayVisible = true;
+let hoverTimeout = 400;
+let isOnWindow = false;
 
 ipcMain.on('tray-hover-window-mouseenter', () => {
-    setTimeout(() => {
-        clearTimeout(trayHoverTimer);    
-    }, 300);
-    
+    isOnWindow = true;
+    clearTimeout(trayHoverTimer);
 });
 
 ipcMain.on('tray-hover-window-mouseleave', () => {
+    isOnWindow = false;
+    if(trayHoverTimer) {
+        clearTimeout(trayHoverTimer);
+    }
     trayHoverTimer = setTimeout(() => {
         hideTrayHoverWindow();
-    }, 500);
+    }, hoverTimeout);
 });
 
 ipcMain.on('tray-hover-window-select-session', () => {
     hideTrayHoverWindow();
+    updateSessionList();
+    myWindow.show()
+    myWindow.focus()
 });
 
-ipcMain.on('tray-hover-window-session-list-ready', (e,data) => {
-    if(!trayHoverWindow || trayHoverWindow.isDestroyed()) return;
-    const [width] = trayHoverWindow.getSize()
+ipcMain.on('tray-hover-window-session-list-ready', (e, data) => {
+    if (!trayHoverWindow || trayHoverWindow.isDestroyed()) return;
     trayHoverWindow.setResizable(true);
-    trayHoverWindow.setSize(width, data)
+    trayHoverWindow.setSize(windowWidth, data)
     trayHoverWindow.setResizable(false);
     rePositionTrayHoverWindow();
 });
@@ -38,7 +47,9 @@ ipcMain.on('tray-hover-window-session-list-ready', (e,data) => {
 ipcMain.on('tray-hover-window-ignore', () => {
     sessionTime = Date.now();
     hideTrayHoverWindow();
-    
+    stopTrayFlash();
+    updateSessionList();
+
     // 在Windows平台上停止托盘图标闪烁
     if (process.platform === "win32") {
         // 发送停止闪烁的信号给主进程
@@ -47,15 +58,15 @@ ipcMain.on('tray-hover-window-ignore', () => {
 });
 
 export function initTrayHoverWindow() {
+    // updateSessionList();
     // 添加鼠标悬停事件
     trayHoverWindow = createTrayHoverWindow();
-    
+
     tray.on('mouse-enter', async () => {
         clearTimeout(trayHoverTimer);
-        sessionList = await getSessionList();
-        if(sessionList.length > 0) {
+        if (sessionList.length > 0) {
             showTrayHoverWindow();
-            
+
         }
     });
 
@@ -65,13 +76,20 @@ export function initTrayHoverWindow() {
             clearTimeout(trayHoverTimer);
             trayHoverTimer = null;
         }
+        if(isOnWindow) {
+            return;
+        }
         // 延迟隐藏悬停窗口
         trayHoverTimer = setTimeout(() => {
             hideTrayHoverWindow();
-        }, 500);
+        }, hoverTimeout);
     });
 
     app.on('before-quit', () => {
+        if (flashInterval) {
+            clearInterval(flashInterval);
+            flashInterval = null;
+        }
         if (trayHoverTimer) {
             clearTimeout(trayHoverTimer);
             trayHoverTimer = null;
@@ -85,7 +103,10 @@ export function initTrayHoverWindow() {
 
 export function showTrayHoverWindow() {
     if (!tray) return;
-    
+    if(!trayHoverWindow || trayHoverWindow.isDestroyed()) {
+        trayHoverWindow = createTrayHoverWindow();
+        // return;
+    }
     rePositionTrayHoverWindow();
     trayHoverWindow.show();
 }
@@ -118,7 +139,7 @@ export function createTrayHoverWindow() {
         focusable: true,
         show: false,
         alwaysOnTop: true,
-        webPreferences:{
+        webPreferences: {
             devTools: false,
         }
     }, 'tray-hover');
@@ -129,53 +150,59 @@ export function createTrayHoverWindow() {
     });
 
     trayHoverWindow.on("ready-to-show", () => {
-        notifyTrayRender('tray-hover-window-session-list', sessionList);    
+        notifyTrayRender('tray-hover-window-session-list', sessionList);
     });
 
     trayHoverWindow.on("show", () => {
-        notifyTrayRender('tray-hover-window-session-list', sessionList);    
+        notifyTrayRender('tray-hover-window-session-list', sessionList);
     });
 
     return trayHoverWindow;
 }
 
-async function getSessionList() {
-    let sessionList = [],sql;
-    if(sessionTime) {
+export async function updateSessionList() {
+    let sql;
+    if (sessionTime) {
         sql = `SELECT * FROM sessionList WHERE thirdID IS NOT NULL AND sessionName IS NOT NULL AND sessionName != '' AND disturbSetting != 1 AND unreadNum > 0 AND sessionTime > ${sessionTime}`;
     } else {
         sql = `SELECT * FROM sessionList WHERE thirdID IS NOT NULL AND sessionName IS NOT NULL AND sessionName != '' AND disturbSetting != 1 AND unreadNum > 0 ORDER BY sessionTime DESC`;
     }
     try {
         sessionList = await runSql(sql);
+
+        if(os.platform() === "win32") {
+            if (sessionList.length > 0) {
+                startTrayFlash();
+            } else {
+                stopTrayFlash();
+            }
+        }
     } catch (error) {
-        console.error('getSessionList error',error)
+        console.error('getSessionList error', error)
     }
-    // console.log('getSessionList sessionList',sessionList)
-    return sessionList;
 }
 
 async function runSql(sql) {
     const db = getDatabaseConnection();
     return new Promise((resolve, reject) => {
-        db.all(sql,function(err,rows){
-            if(err) {
-                console.error('runSql error',err)
+        db.all(sql, function (err, rows) {
+            if (err) {
+                console.error('runSql error', err)
                 resolve([])
             } else {
                 resolve(rows);
             }
         });
-    }) 
+    })
 }
 
-function notifyTrayRender(type,data){
-    if(trayHoverWindow && !trayHoverWindow.isDestroyed()){
+function notifyTrayRender(type, data) {
+    if (trayHoverWindow && !trayHoverWindow.isDestroyed()) {
         trayHoverWindow.webContents.send(type, data);
     }
 }
 
-function rePositionTrayHoverWindow(){
+function rePositionTrayHoverWindow() {
     const trayBounds = tray.getBounds();
     // 获取屏幕信息
     const currentDisplay = screen.getDisplayNearestPoint({
@@ -210,5 +237,33 @@ function rePositionTrayHoverWindow(){
         y = currentDisplay.bounds.y + currentDisplay.bounds.height - windowHeight - 5;
     }
 
-    trayHoverWindow.setPosition(Math.round(x), Math.round(y));
+    if(trayHoverWindow && !trayHoverWindow.isDestroyed()) {
+        trayHoverWindow.setPosition(Math.round(x), Math.round(y));
+    }
+}
+
+function stopTrayFlash() {
+    if (tray) {
+        tray.setImage(nativeImage.createFromPath(IconPath));
+        clearInterval(flashInterval);
+        flashInterval = null;
+    }
+}
+
+function startTrayFlash() {
+    if (flashInterval) {
+        return;
+    }
+    flashInterval = setInterval(() => {
+        if (trayVisible) {
+            tray.setImage(nativeImage.createEmpty());
+        } else {
+            tray.setImage(nativeImage.createFromPath(IconPath));
+        }
+        trayVisible = !trayVisible;
+    }, 500);
+}
+
+export function resetSessionList() {
+    sessionList = [];
 }

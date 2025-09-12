@@ -58,7 +58,6 @@ import { initTrayHoverWindow } from "./trayUtils";
 let myWindow = null;
 let searchWindow = null;
 let tray = null;
-let flashInterval = null; // 用于Windows托盘图标闪烁
 let unreadCount = 0; // 未读消息计数
 
 import "./update";
@@ -200,41 +199,6 @@ function updateUnreadCount(count, msgBelong = 1) {
       app.setBadgeCount(0);
       if (tray) {
         tray.setTitle("");
-      }
-    }
-  } else if (process.platform === "win32") {
-    // Windows: 当有未读消息时闪烁托盘图标和主窗口图标
-    if (unreadCount > 0) {
-      // 播放Windows系统提示音
-      // const { shell } = require('electron');
-      // shell.beep();
-      // 闪烁托盘图标
-      if (tray && !flashInterval) {
-        let isVisible = true;
-        flashInterval = setInterval(() => {
-          if (isVisible) {
-            tray.setImage(nativeImage.createEmpty());
-          } else {
-            tray.setImage(nativeImage.createFromPath(IconPath));
-          }
-          isVisible = !isVisible;
-        }, 500);
-      }
-      // 闪烁主窗口图标
-      if (myWindow && !myWindow.isFocused()) {
-        myWindow.flashFrame(true);
-      }
-    } else {
-      // 停止闪烁
-      if (flashInterval) {
-        clearInterval(flashInterval);
-        flashInterval = null;
-        if (tray) {
-          tray.setImage(nativeImage.createFromPath(IconPath));
-        }
-      }
-      if (myWindow) {
-        myWindow.flashFrame(false);
       }
     }
   }
@@ -402,6 +366,10 @@ function createWindow() {
       .then(() => console.log("Extension loaded successfully"))
       .catch((err) => console.error("Failed to load extension:", err));
   }
+  
+  // 设置主窗口引用到 windowManager，让子窗口跟随主窗口在同一个显示器上
+  windowManager.setMainWindow(mainWindow);
+  
   return mainWindow;
 }
 
@@ -681,20 +649,6 @@ if (!gotTheLock) {
   ipcMain.on("downloadUserAvatar", async (event, data) => {
     avatarDownloader.push(data.url, data.name);
   });
-
-  // 监听停止托盘闪烁事件
-  ipcMain.on("stop-tray-flash", () => {
-    if (process.platform === "win32" && flashInterval) {
-      clearInterval(flashInterval);
-      flashInterval = null;
-      if (tray) {
-        tray.setImage(nativeImage.createFromPath(IconPath));
-      }
-      if (myWindow) {
-        myWindow.flashFrame(false);
-      }
-    }
-  });
 }
 // 获取网络信息的函数
 function getNetworkInfo() {
@@ -860,4 +814,4 @@ ipcMain.on("language-change-restart-system", () => {
   app.exit(0);
 });
 
-export { myWindow, searchWindow, updateUnreadCount, tray };
+export { myWindow, searchWindow, updateUnreadCount, tray,IconPath };

@@ -23,6 +23,7 @@ import statistics from "../statistics";
 import FriendManager from '../SQLite/friendManager'
 import GroupManager from '../SQLite/groupManager'
 import SessionManager from '../SQLite/sessionManager.ts'
+import { resetSessionList } from '../trayUtils'
 
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
@@ -411,6 +412,7 @@ ipcMain.on('closeOtherWindow', () => {
       win.close();
     }
   });
+  resetSessionList();
 })
 // 更新群信息
 ipcMain.on('update-group-info', async (event, data) => {
