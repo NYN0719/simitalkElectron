@@ -344,6 +344,7 @@ const gotoSignup = () => {
 };
 // 忘记密码
 const gotoForgot = async () => {
+   signupCode.value = "";
   // 如果手机号为空，提示输入手机号
   if (!loginUsername.value) {
     createMessage(getI18nPath("inputPhone"));
@@ -892,7 +893,8 @@ const onCheckAccountExist = async (phone, countryCode) => {
               <span class="privacy-policy" @click="openPrivacyPolicy">{{
                 getI18nPath("privacy")
               }}</span
-              >{{ getI18nPath("iKnow") }}</span
+              >
+              {{ getI18nPath("iKnow") }}</span
             >
           </p>
         </div>
@@ -994,7 +996,8 @@ const onCheckAccountExist = async (phone, countryCode) => {
               <span class="privacy-policy" @click="openPrivacyPolicy">{{
                 getI18nPath("privacy")
               }}</span
-              >{{ getI18nPath("iKnow") }}</span
+              >
+              {{ getI18nPath("iKnow") }}</span
             >
           </p>
         </div>
@@ -1192,6 +1195,18 @@ const onCheckAccountExist = async (phone, countryCode) => {
               getI18nPath("registNewAccount")
             }}</span>
           </div>   
+                    <div class="code-tips">
+            <img src="@/assets/images/code-tips.png" class="code-tips-icon">
+            <span>    
+              {{ getI18nPath('forgetPwdTips1') }}
+              <br/>
+              {{ getI18nPath('forgetPwdTips2') }}
+              <br/>
+              {{ getI18nPath('forgetPwdTips3') }}
+              <br/>
+              {{ getI18nPath('forgetPwdTips4') }}
+            </span>
+          </div>
           <p class="privacy-check">
             <!-- 选中 -->
             <el-icon
@@ -1216,7 +1231,8 @@ const onCheckAccountExist = async (phone, countryCode) => {
               <span class="privacy-policy" @click="openPrivacyPolicy">{{
                 getI18nPath("privacy")
               }}</span
-              >{{ getI18nPath("iKnow") }}</span
+              >
+                {{ getI18nPath("iKnow") }}</span
             >
           </p>     
         </div>

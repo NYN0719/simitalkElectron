@@ -1425,7 +1425,7 @@ const handleBannerClick = (event) => {
                 v-if="
                   !typeShow &&
                   nowSession.thirdType === 1 &&
-                  moredrawerObj?.userList.length > 14 &&
+                  moredrawerObj?.userList?.length > 14 &&
                   !searchGroupName
                 "
                 @click="typeShow = true"
