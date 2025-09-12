@@ -1,5 +1,5 @@
 import { app, screen, ipcMain, nativeImage } from "electron";
-import { tray, IconPath } from "./index";
+import { tray, IconPath, myWindow } from "./index";
 import windowManager from "./utils/windowManager.js";
 import { getDatabaseConnection } from "./SQLite/SQLiteUtils.ts";
 import os from "os";
@@ -32,6 +32,8 @@ ipcMain.on('tray-hover-window-mouseleave', () => {
 ipcMain.on('tray-hover-window-select-session', () => {
     hideTrayHoverWindow();
     updateSessionList();
+    myWindow.show()
+    myWindow.focus()
 });
 
 ipcMain.on('tray-hover-window-session-list-ready', (e, data) => {
