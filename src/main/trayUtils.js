@@ -1,5 +1,5 @@
 import { app, screen, ipcMain, nativeImage } from "electron";
-import { tray, IconPath } from "./index";
+import { tray, IconPath, myWindow } from "./index";
 import windowManager from "./utils/windowManager.js";
 import { getDatabaseConnection } from "./SQLite/SQLiteUtils.ts";
 import os from "os";
@@ -32,6 +32,8 @@ ipcMain.on('tray-hover-window-mouseleave', () => {
 ipcMain.on('tray-hover-window-select-session', () => {
     hideTrayHoverWindow();
     updateSessionList();
+    myWindow.show()
+    myWindow.focus()
 });
 
 ipcMain.on('tray-hover-window-session-list-ready', (e, data) => {
@@ -101,7 +103,10 @@ export function initTrayHoverWindow() {
 
 export function showTrayHoverWindow() {
     if (!tray) return;
-
+    if(!trayHoverWindow || trayHoverWindow.isDestroyed()) {
+        trayHoverWindow = createTrayHoverWindow();
+        // return;
+    }
     rePositionTrayHoverWindow();
     trayHoverWindow.show();
 }
@@ -232,7 +237,9 @@ function rePositionTrayHoverWindow() {
         y = currentDisplay.bounds.y + currentDisplay.bounds.height - windowHeight - 5;
     }
 
-    trayHoverWindow.setPosition(Math.round(x), Math.round(y));
+    if(trayHoverWindow && !trayHoverWindow.isDestroyed()) {
+        trayHoverWindow.setPosition(Math.round(x), Math.round(y));
+    }
 }
 
 function stopTrayFlash() {
@@ -255,4 +262,8 @@ function startTrayFlash() {
         }
         trayVisible = !trayVisible;
     }, 500);
+}
+
+export function resetSessionList() {
+    sessionList = [];
 }
