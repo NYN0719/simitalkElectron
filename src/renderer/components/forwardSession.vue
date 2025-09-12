@@ -333,6 +333,10 @@ const props = defineProps({
     type: Array,
     default: [],
   },
+  forwardType:{
+    type:String,
+    default:''
+  }
 });
 
 const emit = defineEmits(["update:forwardSessionShow"]);
@@ -764,7 +768,7 @@ const submitForwardMerged = async () => {
 };
 // 转发消息类型
 const forwardMsgType = computed(() => {
-  return chatStore.forwardMsgType;
+  return props.forwardType || chatStore.forwardMsgType;
 });
 // 合并转发消息 给组件展示使用
 const mergedForwardMsg = ref(null);

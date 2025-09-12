@@ -2,11 +2,12 @@ import { ref, reactive, onUnmounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useAsyncData } from '@/api'
 const { ipcRenderer } = window.electron;
-import { MESSAGE_TYPE } from '@/constants'
+import { MESSAGE_TYPE ,FORWARD_MSG_TYPE} from '@/constants'
 import { getState, getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath, code2Translate } = useI18nPath('message.renderer.composables.useCollection');
 import { createMessage } from "@/common/plugins/globalMessage";
+import { messageIdGenerator } from "@/common/utils/encrypt";
 
 export function useCollection() {
   const loading = ref(false)
@@ -168,6 +169,53 @@ export function useCollection() {
       collections.value[index] = Object.assign(collections.value[index], params)
     }
   })
+  const forwardMsgList = ref([])
+  const forwardSessionShow = ref(false)
+  const forwardType = ref(FORWARD_MSG_TYPE.SINGLE)
+  const getMsgList = async (item) => {
+    forwardType.value = FORWARD_MSG_TYPE.SINGLE
+    try {
+      const userInfo = await getUserInfo()
+
+      switch (item.fileType) {
+        case '6': // 图片类型
+          forwardMsgList.value = createImageMessage(item, userInfo)
+          break
+        case '7': // 文件类型
+          forwardMsgList.value = createFileMessage(item, userInfo)
+          break
+        case '8': // 链接类型
+          forwardMsgList.value = createLinkMessage(item, userInfo)
+          break
+        case '9': // 单聊聊天记录
+        case '10': // 群聊聊天记录
+          forwardType.value = FORWARD_MSG_TYPE.MERGED
+          forwardMsgList.value = createChatMessage(item, userInfo)
+          break
+        case '12': // 视频类型
+          forwardMsgList.value = createVideoMessage(item, userInfo)
+          break
+        default:
+          // 默认作为文本消息处理
+          forwardMsgList.value = createTextMessage(item, userInfo)
+          break
+      }
+    } catch (error) {
+      console.error('构建转发消息列表失败:', error)
+      forwardMsgList.value = []
+    }
+  }
+  // 处理转发收藏
+  const handleForwardCollection = async (item) => {
+    try {
+      console.log('转发收藏:', item)
+      await getMsgList(item)
+      forwardSessionShow.value = true
+    } catch (error) {
+      console.error('处理转发收藏失败:', error)
+    }
+  }
+
   onUnmounted(() => {
     ipcRenderer.removeAllListeners('updateCollectData')
   })
@@ -179,6 +227,9 @@ export function useCollection() {
     total,
     filters,
     syncLoading,
+    forwardMsgList,
+    forwardSessionShow,
+    forwardType,
     // 方法
     getCollectionsByType,
     addCollection,
@@ -189,8 +240,219 @@ export function useCollection() {
     filterByType,
     resetFilters,
     refresh,
-    syncCollectToTable
+    syncCollectToTable,
+    handleForwardCollection
   }
+}
+
+/**
+ * 创建图片消息结构
+ */
+function createImageMessage(item, userInfo) {
+  const msgTime = Date.now()
+  const clientMsgID = messageIdGenerator()
+  return [{
+    _id: clientMsgID,
+    messageType: MESSAGE_TYPE.IMAGE,
+    msgType: MESSAGE_TYPE.IMAGE,
+    createdAt: msgTime,
+    msgTime: msgTime,
+    user: {
+      _id: userInfo.id,
+      name: userInfo.userNick,
+      avatar: userInfo.userHeadUrl,
+      userGroupNick: '',
+      userNick: userInfo.userNick,
+    },
+    localUrl:item.localUrl,
+    msgContent:JSON.stringify({
+      picWidth: item.height || 200,
+      picHeight: item.width || 200,
+      picSuffix: item.oriFileUrl.split('.').pop(),
+      thumbWidth: item.width || 200,
+      thumbHeight: item.height || 200,
+      thumbURL: item.oriFileUrl,
+      picOriginalURL: item.oriFileUrl,
+    })
+  }]
+}
+
+/**
+ * 创建文件消息结构
+ */
+function createFileMessage(item, userInfo) {
+  const msgTime = Date.now()
+  const clientMsgID = messageIdGenerator()
+
+  return [{
+    _id: clientMsgID,
+    messageType: MESSAGE_TYPE.FILE,
+    msgType: MESSAGE_TYPE.FILE,
+    createdAt: msgTime,
+    msgTime: msgTime,
+    user: {
+      _id: userInfo.id,
+      name: userInfo.userNick,
+      avatar: userInfo.userHeadUrl,
+      userGroupNick: '',
+      userNick: userInfo.userNick,
+    },
+    localUrl: item.localUrl,
+    msgContent:JSON.stringify({
+      fileName: item.fileName,
+      fileSize: item.fileSize||item.fileSizeStr,
+      fileSuffix: getFileSuffix(item.fileName),
+      fileType: getFileType(item.fileName),
+      localUrl: item.localUrl,
+      fileURL: item.oriFileUrl,
+    })
+  }]
+}
+
+/**
+ * 创建视频消息结构
+ */
+function createVideoMessage(item, userInfo) {
+  const msgTime = Date.now()
+  const clientMsgID = messageIdGenerator()
+
+  return [{
+    _id: clientMsgID,
+    messageType: MESSAGE_TYPE.VIDEO,
+    msgType: MESSAGE_TYPE.VIDEO,
+    createdAt: msgTime,
+    msgTime: msgTime,
+    user: {
+      _id: userInfo.id,
+      name: userInfo.userNick,
+      avatar: userInfo.userHeadUrl,
+      userGroupNick: '',
+      userNick: userInfo.userNick,
+    },
+    localUrl: item.localUrl,
+    msgContent:JSON.stringify({
+      fileName: item.fileName,
+      fileSize: item.fileSizeStr,
+      fileSuffix: getFileSuffix(item.fileName),
+      fileType: getFileType(item.fileName),
+      videoImageLocalUrl: item.videoImageLocalUrl,
+      localUrl: item.localUrl,
+      fileURL: item.oriFileUrl,
+      videoImageUrl: item.linkIconUrl,
+      videoImageHeight: item.height || 1920,
+      videoImageWidth: item.width || 1080,
+    })
+  }]
+}
+
+/**
+ * 创建链接消息结构
+ */
+function createLinkMessage(item, userInfo) {
+  const msgTime = Date.now()
+  const clientMsgID = messageIdGenerator()
+
+  return [{
+    _id: clientMsgID,
+    messageType: MESSAGE_TYPE.OUTLINK,
+    msgType: MESSAGE_TYPE.OUTLINK,
+    createdAt: msgTime,
+    msgTime: msgTime,
+    user: {
+      _id: userInfo.id,
+      name: userInfo.userNick,
+      avatar: userInfo.userHeadUrl,
+      userGroupNick: '',
+      userNick: userInfo.userNick,
+    },
+    msgContent:JSON.stringify({
+      content: item.oriFileUrl,
+      name: item.fileName,
+      logo: item.linkIconUrl,
+    })
+  }]
+}
+
+/**
+ * 创建聊天记录消息结构
+ */
+function createChatMessage(item) {
+  try {
+    // 如果content是字符串，尝试解析为JSON
+    let msgList = []
+    if (typeof item.chatContent === 'string') {
+      msgList = JSON.parse(item.chatContent)
+    } else if (Array.isArray(item.chatContent)) {
+      msgList = item.chatContent
+    }
+    // 确保每条消息都有正确的结构
+    return msgList.map(e=>{
+      if(e.messageType===MESSAGE_TYPE.TEXT){
+        return {
+          ...e,
+          ...e.user,
+          msgType:e.messageType,
+          msgContent:e.text
+        }
+      }else{
+        return {
+          ...e,
+          ...e.user,
+          msgType:e.messageType,
+        }
+      }
+    })
+  } catch (error) {
+    console.error('解析聊天记录失败:', error)
+  }
+}
+
+/**
+ * 创建文本消息结构
+ */
+function createTextMessage(item, userInfo) {
+  const msgTime = Date.now()
+  const clientMsgID = `${userInfo.id}_${msgTime}_${Math.random().toString(36).substr(2, 9)}`
+
+  return [{
+    _id: clientMsgID,
+    messageType: MESSAGE_TYPE.TEXT,
+    text: item.fileName || '收藏内容',
+    createdAt: msgTime,
+    msgTime: msgTime,
+    user: {
+      _id: userInfo.id,
+      name: userInfo.userNick,
+      avatar: userInfo.userHeadUrl,
+      userGroupNick: '',
+      userNick: userInfo.userNick,
+    },
+    quoteData: ''
+  }]
+}
+
+/**
+ * 获取文件后缀
+ */
+function getFileSuffix(fileName) {
+  if (!fileName) return ''
+  const lastDotIndex = fileName.lastIndexOf('.')
+  return lastDotIndex > -1 ? fileName.substring(lastDotIndex + 1) : ''
+}
+
+/**
+ * 获取文件类型
+ */
+function getFileType(fileName) {
+  const suffix = getFileSuffix(fileName).toLowerCase()
+  const imageTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp']
+  const videoTypes = ['mp4', 'avi', 'mov', 'wmv', 'flv', 'mkv']
+  const audioTypes = ['mp3', 'wav', 'flac', 'aac', 'ogg']
+
+  if (imageTypes.includes(suffix)) return 'image'
+  if (videoTypes.includes(suffix)) return 'video'
+  if (audioTypes.includes(suffix)) return 'audio'
+  return 'file'
 }
 
 
@@ -369,7 +631,7 @@ export async function collectMultipleMessages(chatItems, nowSession) {
     linkIconUrl = firstMessage.videoImage
     oriFileUrl = firstMessage.video
     iconType = 2
-  } 
+  }
 
   const collectData = {
     sendUserId: nowSession.thirdID,
@@ -544,7 +806,7 @@ function getChatContent(chatItem, nowSession) {
  */
 export function canCollectMessage(chatItem) {
   // 支持收藏的消息类型
-  const supportedTypes = [0, 1, 5, 13, 25, 30, 70]
+  const supportedTypes = [0, 1, 5, 13, 25, 70]
 
   // 检查消息类型
   if (!supportedTypes.includes(chatItem.msgType)) {

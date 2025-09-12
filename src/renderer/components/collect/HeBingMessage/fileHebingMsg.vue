@@ -32,7 +32,7 @@
           alt=""
           v-else
         />
-          <el-progress type="circle" :percentage="msg.progress" :show-text="false" :stroke-width="3" :width="40" class="progress" />
+          <el-progress type="circle" :percentage="msg.progress" :show-text="false" :stroke-width="2" :width="32" class="progress" />
         </div>
         </div>
       </div>

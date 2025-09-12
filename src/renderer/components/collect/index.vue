@@ -112,6 +112,12 @@
       @forward="handleForwardCollection"
       @close="handleCloseContextMenu"
     />
+    <forwardSession
+      v-if="forwardSessionShow"
+      v-model:forwardSessionShow="forwardSessionShow"
+      :forwardMsgList="forwardMsgList"
+      :forwardType="forwardType"
+    ></forwardSession>
   </div>
 </template>
 
@@ -130,6 +136,7 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { formatDay } from '@/common/utils/time'
 import { ElMessage } from 'element-plus'
+import forwardSession from "@/components/forwardSession.vue"; // 转发
 
 // 使用收藏管理 composable
 const {
@@ -141,7 +148,11 @@ const {
   filterByType,
   syncCollectToTable,
   syncLoading,
-  removeCollection
+  removeCollection,
+  forwardSessionShow,
+  forwardMsgList,
+  forwardType,
+  handleForwardCollection
 } = useCollection()
 
 // 响应式数据
@@ -230,13 +241,6 @@ const handleDeleteCollection = async (item) => {
     console.error('删除收藏失败:', error)
     ElMessage.error('删除失败')
   }
-}
-
-// 处理转发收藏
-const handleForwardCollection = (item) => {
-  // TODO: 实现转发功能
-  ElMessage.info('转发功能待实现')
-  console.log('转发收藏:', item)
 }
 
 // 关闭右键菜单
