@@ -792,7 +792,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
 <template>
   <div>
     <div class="start" :class="{ 'show-login': showLogin }">
-      <div class="start-content">
+      <div class="start-content drag-region">
         <img :src="logo" alt="" class="logo" />
         <p class="app-slogan">{{ getI18nPath("slogan") }}</p>
       </div>
@@ -1354,6 +1354,11 @@ const onCheckAccountExist = async (phone, countryCode) => {
       color: #fff;
     }
   }
+  
+  .drag-region {
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
   .login-area {
     width: 357px;
     background-color: #fff;
@@ -1364,6 +1369,8 @@ const onCheckAccountExist = async (phone, countryCode) => {
     position: absolute;
     right: -100%;
     transition: right 0.5s ease-in-out;
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
     .box {
       display: flex;
       flex-direction: column;
