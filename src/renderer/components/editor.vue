@@ -2088,7 +2088,7 @@ function startVoiceCall(){
   }
 
   .editormain {
-    width: 100%;
+    // width: 100%;
     // height: calc(174px - 100px);
     border: none;
     outline: none;
@@ -2098,6 +2098,7 @@ function startVoiceCall(){
     font-size: var(--global-font-size);
     color: #1a1a1a;
     margin-bottom: 20px;
+    margin-right: 5px;
     line-height: 24px;
     // overflow-y: scroll;
     white-space: pre-wrap; /* 保留换行符并自动换行 */
@@ -2469,6 +2470,7 @@ function startVoiceCall(){
   margin-right: 5px;
   display: flex;
 }
+
 
 ::-webkit-scrollbar {
 	width: 8px;
