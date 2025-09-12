@@ -31,7 +31,7 @@
           alt=""
           v-else
         />
-          <el-progress type="circle" :percentage="item.progress" :show-text="false" :stroke-width="3" :width="32" class="progress" />
+          <el-progress type="circle" :percentage="item.progress" :show-text="false" :stroke-width="3" :width="40" class="progress" />
         </div>
         </div>
       </div>
@@ -112,15 +112,9 @@ const handleClick = async() => {
 const checkLocalFileExist = async () => {
   if (props.item.localUrl) {
     const result = await window.api.checkFileExists(props.item.localUrl);
-    if (result.exists) {
-      isHasAndExistLocalFile.value = true
-    }else{
-      isHasAndExistLocalFile.value = false
-      props.item.downloadStatus = DOWNLOAD_STATUS.SILENCE
-    }
+    isHasAndExistLocalFile.value = result.exists
   }else{
     isHasAndExistLocalFile.value = false
-    props.item.downloadStatus = DOWNLOAD_STATUS.SILENCE
   }
 }
 watch(()=>props.item.downloadStatus,(val)=>{
@@ -192,7 +186,7 @@ onMounted(() => {
         width: 100%;
         height: 100%;
         background-color: rgba(0, 0, 0, 0.2);
-        padding: 5px;
+        padding: 6px;
         border-radius: 8px;
         z-index: 9;
         display: flex;
@@ -220,6 +214,9 @@ onMounted(() => {
           .pause {
             width: 15px;
             height: 15px;
+          }
+          .download{
+            border: 0;
           }
         }
       }

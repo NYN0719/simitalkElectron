@@ -61,6 +61,9 @@ const checkLocalFileExist = async () => {
 }
 
 const handleClick = () => {
+  if(!props.canPreview){
+      return
+    }
   if(!isHasAndExistLocalFile.value){
     if(props.msg.downloadStatus != DOWNLOAD_STATUS.SILENCE
     ){
@@ -68,10 +71,7 @@ const handleClick = () => {
     }
     downloadFile()
   }else{
-    if(!props.canPreview){
-      return
-    }
-      // 使用新窗口预览视频
+    // 使用新窗口预览视频
     window.electron.ipcRenderer.send("open-media-preview", {
       module: 'collect',
       source:'hebingMsg',

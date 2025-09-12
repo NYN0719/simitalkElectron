@@ -114,142 +114,181 @@ ipcMain.handle("updateCollectOperateTime", async (event, collectionId) => {
     return { success: false, error: error.message };
   }
 });
-
+// 获取收藏的聊天记录类似数据
+const getHebingCollectData = async(collectId)=>{
+  const currentCollectData = await CollectionManager.getCollectionById(collectId);
+  const chatContent = currentCollectData.chatContent ? JSON.parse(currentCollectData.chatContent) : [];
+  return chatContent
+}
 // 下载收藏文件
 ipcMain.on("startDownloadCollect", async (event, params) => {
   // type normal 或者 hebing
   const { collectId, fileUrl, fileName, updateUrlDbKey, updateStatusDbKey, type = 'normal', hebingId } = params;
-  let chatContent = []
-  let currentCollectData = {}
+  let downloadId = collectId 
   if (type === 'hebing') {
-    currentCollectData = await CollectionManager.getCollectionById(collectId);
-    chatContent = currentCollectData.chatContent ? JSON.parse(currentCollectData.chatContent) : [];
+    downloadId = hebingId 
   }
-  const FileSliceDownloader = new CommonFileSliceDownader({
-    downloadId: collectId,
-    fileUrl,
-    fileName,
-    downloadPath: "collect",
-    downloadStartFunc: async () => {
-      if (type === 'hebing') {
-        chatContent.forEach((item) => {
-          if (item._id === hebingId) {
-            item[updateStatusDbKey] = STATUS.PENDING
-            item.progress = 1
-          }
-        })
-        CollectionManager.updateCollectionById(collectId, {
-          chatContent: JSON.stringify(chatContent),
-        });
-        notifyChatPreviewRenderer("updateCollectData", {
-          collectId: collectId,
-          chatContent: chatContent,
-        });
-      } else {
-        CollectionManager.updateCollectionById(collectId, {
-          [updateStatusDbKey]: STATUS.PENDING,
-        });
-        notifyRenderer("updateCollectData", {
-          collectId: collectId,
-          [updateStatusDbKey]: STATUS.PENDING,
-          progress: 1,
-        });
-      }
-    },
-    downloadingFunc: async (progress) => {
-      if (type === 'hebing') {
-        chatContent.forEach((item) => {
-          if (item._id === hebingId) {
-            item[updateStatusDbKey] = STATUS.DOWNLOADING,
+  
+  // 首先尝试继续现有下载
+  const canContinue = await CommonFileSliceDownader.continueDownloadIfExists(downloadId);
+  console.log('canContinue',canContinue,downloadId)
+  if (!canContinue) {
+    const FileSliceDownloader = new CommonFileSliceDownader({
+      downloadId,
+      fileUrl,
+      fileName,
+      downloadPath: "collect",
+      downloadStartFunc: async () => {
+        if (type === 'hebing') {
+          const chatContent = await getHebingCollectData(collectId)
+          chatContent.forEach((item) => {
+            if (item._id === hebingId) {
+              item[updateStatusDbKey] = STATUS.PENDING
+              item.progress = 1
+            }
+          })
+          CollectionManager.updateCollectionById(collectId, {
+            chatContent: JSON.stringify(chatContent),
+          });
+          notifyChatPreviewRenderer("updateCollectData", {
+            collectId: collectId,
+            chatContent: chatContent,
+          });
+        } else {
+          CollectionManager.updateCollectionById(collectId, {
+            [updateStatusDbKey]: STATUS.PENDING,
+          });
+          notifyRenderer("updateCollectData", {
+            collectId: collectId,
+            [updateStatusDbKey]: STATUS.PENDING,
+            progress: 1,
+          });
+        }
+      },
+      downloadContinueFunc: async () => {
+        if (type === 'hebing') {
+          const chatContent = await getHebingCollectData(collectId)
+          chatContent.forEach((item) => {
+            if (item._id === hebingId) {
+              item[updateStatusDbKey] = STATUS.DOWNLOADING
+            }
+          })
+          CollectionManager.updateCollectionById(collectId, {
+            chatContent: JSON.stringify(chatContent),
+          });
+          notifyChatPreviewRenderer("updateCollectData", {
+            collectId: collectId,
+            chatContent: chatContent,
+          });
+        } else {
+          CollectionManager.updateCollectionById(collectId, {
+            [updateStatusDbKey]: STATUS.DOWNLOADING,
+          });
+          notifyRenderer("updateCollectData", {
+            collectId: collectId,
+            [updateStatusDbKey]: STATUS.DOWNLOADING,
+          });
+        }
+      },
+      downloadingFunc: async (progress) => {
+        if (type === 'hebing') {
+          const chatContent = await getHebingCollectData(collectId)
+          chatContent.forEach((item) => {
+            if (item._id === hebingId) {
+              item[updateStatusDbKey] = STATUS.DOWNLOADING,
               item.progress = progress
-          }
-        })
-        CollectionManager.updateCollectionById(collectId, {
-          chatContent: JSON.stringify(chatContent),
-        });
-        notifyChatPreviewRenderer("updateCollectData", {
-          collectId: collectId,
-          chatContent: chatContent,
-        });
-      } else {
-        notifyRenderer("updateCollectData", {
-          collectId: collectId,
-          [updateStatusDbKey]: STATUS.DOWNLOADING,
-          progress: progress,
-        });
-        CollectionManager.updateCollectionById(collectId, {
-          [updateStatusDbKey]: STATUS.DOWNLOADING,
-        });
-      }
-    },
-    downloadComplateFunc: async (finalFilePath) => {
-      if (type === 'hebing') {
-        chatContent.forEach((item) => {
-          if (item._id === hebingId) {
-            item[updateStatusDbKey] = STATUS.COMPLETED,
-              item[updateUrlDbKey] = finalFilePath
-          }
-        })
-        CollectionManager.updateCollectionById(collectId, {
-          chatContent: JSON.stringify(chatContent),
-        });
-        notifyChatPreviewRenderer("updateCollectData", {
-          collectId: collectId,
-          chatContent: chatContent,
-        });
-      } else {
-        CollectionManager.updateCollectionById(collectId, {
-          [updateUrlDbKey]: finalFilePath,
-          [updateStatusDbKey]: STATUS.COMPLETED,
-        });
-        notifyRenderer("updateCollectData", {
-          collectId: collectId,
-          [updateStatusDbKey]: STATUS.COMPLETED,
-          [updateUrlDbKey]: finalFilePath,
-        });
-      }
-    },
-    downloadErrorFunc: async (error) => {
-      console.log('收藏文件下载失败：collectId',collectId,type)
-      if (type === 'hebing') {
-        chatContent.forEach((item) => {
-          if (item._id === hebingId) {
-            item[updateStatusDbKey] = STATUS.SILENCE
-          }
-        })
-        CollectionManager.updateCollectionById(collectId, {
-          chatContent: JSON.stringify(chatContent),
-        });
-        notifyChatPreviewRenderer("updateCollectData", {
-          collectId: collectId,
-          chatContent: chatContent,
-        });
-      } else {
-        CollectionManager.updateCollectionById(collectId, {
-          [updateStatusDbKey]: STATUS.SILENCE,
-        });
-        notifyRenderer("updateCollectData", {
-          collectId: collectId,
-          [updateStatusDbKey]: STATUS.SILENCE,
-        });
-      }
-    },
-  });
-
-  FileSliceDownloader.downloadFile();
+            }
+          })
+          CollectionManager.updateCollectionById(collectId, {
+            chatContent: JSON.stringify(chatContent),
+          });
+          notifyChatPreviewRenderer("updateCollectData", {
+            collectId: collectId,
+            chatContent: chatContent,
+          });
+        } else {
+          notifyRenderer("updateCollectData", {
+            collectId: collectId,
+            [updateStatusDbKey]: STATUS.DOWNLOADING,
+            progress: progress,
+          });
+          CollectionManager.updateCollectionById(collectId, {
+            [updateStatusDbKey]: STATUS.DOWNLOADING,
+          });
+        }
+      },
+      downloadComplateFunc: async (finalFilePath) => {
+        if (type === 'hebing') {
+          const chatContent = await getHebingCollectData(collectId)
+          chatContent.forEach((item) => {
+            if (item._id === hebingId) {
+              item[updateStatusDbKey] = STATUS.COMPLETED,
+                item[updateUrlDbKey] = finalFilePath
+            }
+          })
+          CollectionManager.updateCollectionById(collectId, {
+            chatContent: JSON.stringify(chatContent),
+          });
+          notifyChatPreviewRenderer("updateCollectData", {
+            collectId: collectId,
+            chatContent: chatContent,
+          });
+        } else {
+          CollectionManager.updateCollectionById(collectId, {
+            [updateUrlDbKey]: finalFilePath,
+            [updateStatusDbKey]: STATUS.COMPLETED,
+          });
+          notifyRenderer("updateCollectData", {
+            collectId: collectId,
+            [updateStatusDbKey]: STATUS.COMPLETED,
+            [updateUrlDbKey]: finalFilePath,
+          });
+        }
+      },
+      downloadErrorFunc: async (error) => {
+        console.log('收藏文件下载失败：collectId',collectId,type)
+        if (type === 'hebing') {
+          const chatContent = await getHebingCollectData(collectId)
+          chatContent.forEach((item) => {
+            if (item._id === hebingId) {
+              item[updateStatusDbKey] = STATUS.SILENCE
+            }
+          })
+          CollectionManager.updateCollectionById(collectId, {
+            chatContent: JSON.stringify(chatContent),
+          });
+          notifyChatPreviewRenderer("updateCollectData", {
+            collectId: collectId,
+            chatContent: chatContent,
+          });
+        } else {
+          CollectionManager.updateCollectionById(collectId, {
+            [updateStatusDbKey]: STATUS.SILENCE,
+          });
+          notifyRenderer("updateCollectData", {
+            collectId: collectId,
+            [updateStatusDbKey]: STATUS.SILENCE,
+          });
+        }
+      },
+    });
+    // 如果没有可继续的下载，开始新下载
+    console.log('开始新的下载');
+    await FileSliceDownloader.start();
+  }
 });
+
 // 暂停下载
 ipcMain.on("pauseDownloadCollect", async (event, params) => {
-  const { collectId, type = 'normal', hebingId,updateStatusDbKey } = params;
-  let chatContent = []
-  let currentCollectData = {}
+  const { collectId, type = 'normal', hebingId, updateStatusDbKey } = params;
+  let downloadId = collectId
   if (type === 'hebing') {
-    currentCollectData = await CollectionManager.getCollectionById(collectId);
-    chatContent = currentCollectData.chatContent ? JSON.parse(currentCollectData.chatContent) : [];
+    downloadId = hebingId
   } 
-  if(fileSliceDownloaderMap.has(collectId)) {
-    fileSliceDownloaderMap.get(collectId).cancelOrPause(()=>{
+  if(fileSliceDownloaderMap.has(downloadId)) {
+    fileSliceDownloaderMap.get(downloadId).pause(async()=>{
       if(type=='hebing'){
+        const chatContent = await getHebingCollectData(collectId)
         chatContent.forEach((item) => {
           if (item._id === hebingId) {
             item[updateStatusDbKey] = STATUS.PAUSED

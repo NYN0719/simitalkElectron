@@ -82,7 +82,6 @@ export async function getCollectMediaList({id,source}) {
     }else {
       results = await CollectionManager.getMediaList();
     }
-    console.log(1222,results)
     const mediaItems = [];
     for (const item of results) {
       // 合并转发messageType

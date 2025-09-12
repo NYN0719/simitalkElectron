@@ -17,8 +17,22 @@
         />
         
         <div v-if="msg.downloadStatus == DOWNLOAD_STATUS.PENDING||
-        msg.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING">
-          <el-progress type="circle" :percentage="msg.progress" :show-text="false" :stroke-width="3" :width="32" class="progress" />
+        msg.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING||msg.downloadStatus == DOWNLOAD_STATUS.PAUSED"
+        class="progress-box"
+        >
+        <img
+          class="download"
+          src="@/assets/images/upload.png"
+          alt=""
+          v-if="msg.downloadStatus == DOWNLOAD_STATUS.PAUSED"
+        />
+          <img
+          class="pause"
+          src="@/assets/images/pause.png"
+          alt=""
+          v-else
+        />
+          <el-progress type="circle" :percentage="msg.progress" :show-text="false" :stroke-width="3" :width="40" class="progress" />
         </div>
         </div>
       </div>
@@ -74,8 +88,15 @@ const emit = defineEmits(['click', 'update-time'])
 const isHasAndExistLocalFile = ref(true)
 const handleClick = async() => {
   if(!isHasAndExistLocalFile.value){
-    if(props.msg.downloadStatus != DOWNLOAD_STATUS.SILENCE
+    if(props.msg.downloadStatus == DOWNLOAD_STATUS.PENDING||
+      props.msg.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING
     ){
+      ipcRenderer.send('pauseDownloadCollect',{
+        type:'hebing',
+        hebingId:props.msg._id,
+        collectId:props.collectId,
+        updateStatusDbKey:'downloadStatus'
+      })
       return
     }
     const fileUrl = msgData.value.fileURL?msgData.value.fileURL:msgData.value.uri
@@ -104,15 +125,9 @@ const handleClick = async() => {
 const checkLocalFileExist = async () => {
   if (props.msg.localUrl) {
     const result = await window.api.checkFileExists(props.msg.localUrl);
-    if (result.exists) {
-      isHasAndExistLocalFile.value = true
-    }else{
-      isHasAndExistLocalFile.value = false
-      props.msg.downloadStatus = DOWNLOAD_STATUS.SILENCE
-    }
+    isHasAndExistLocalFile.value = result.exists
   }else{
     isHasAndExistLocalFile.value = false
-    props.msg.downloadStatus = DOWNLOAD_STATUS.SILENCE
   }
 }
 watch(()=>props.msg.downloadStatus,(val)=>{
@@ -199,10 +214,26 @@ onMounted(() => {
           width: 15px;
           height: 15px;
           transform: rotate(180deg);
-          padding: 5px;
+          padding: 6px;
           border-radius: 50%;
           background-color: rgba(0, 0, 0, 0.4);
           border: 2px solid #fff;
+        }
+        .progress-box{
+          position: relative;
+          .progress {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+          }
+          .pause {
+            width: 15px;
+            height: 15px;
+          }
+          .download{
+            border: 0;
+          }
         }
       }
     }

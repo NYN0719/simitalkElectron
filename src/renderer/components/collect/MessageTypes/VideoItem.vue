@@ -6,15 +6,30 @@
         <div v-if="isHasAndExistLocalFile" class="playClass-container">
             <div class="playClass"></div>
         </div>
-        <div v-else class="upload-video-placeholder">
+        <div v-else class="download-video-placeholder">
           <img
            v-if="!item.downloadStatus||item.downloadStatus == DOWNLOAD_STATUS.SILENCE" class="download-icon"
             src="@/assets/images/upload.png"
             alt=""
           />
           <div v-if="item.downloadStatus == DOWNLOAD_STATUS.PENDING||
-          item.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING">
-            <el-progress type="circle" :percentage="item.progress" :show-text="false" :stroke-width="3" :width="50" class="progress" />
+            item.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING||
+            item.downloadStatus == DOWNLOAD_STATUS.PAUSED"
+            class="progress-box"
+          >
+              <img
+              class="download"
+              src="@/assets/images/upload.png"
+              alt=""
+              v-if="item.downloadStatus == DOWNLOAD_STATUS.PAUSED"
+            />
+              <img
+              class="pause"
+              src="@/assets/images/pause.png"
+              alt=""
+              v-else
+            />
+            <el-progress type="circle" :percentage="item.progress" :show-text="false" :stroke-width="3" :width="40" class="progress" />
           </div>
         </div>
       </div>
@@ -28,7 +43,9 @@
           alt=""
         />
         <div v-if="!item.videoImageDownloadStatus||item.videoImageDownloadStatus == DOWNLOAD_STATUS.PENDING||
-        item.videoImageDownloadStatus == DOWNLOAD_STATUS.DOWNLOADING">
+        item.videoImageDownloadStatus == DOWNLOAD_STATUS.DOWNLOADING"
+        class="img-progress-box"
+        >
           <el-progress type="circle" :percentage="item.progress" :show-text="false" :stroke-width="3" :width="50" class="progress" />
         </div>
       </div>
@@ -85,8 +102,13 @@ const downloadVideoImage = ()=>{
     })
 }
 const downloadVideo = ()=>{
-  if(props.item.downloadStatus != DOWNLOAD_STATUS.SILENCE
+  if(props.item.downloadStatus == DOWNLOAD_STATUS.PENDING||
+      props.item.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING
     ){
+      ipcRenderer.send('pauseDownloadCollect',{
+        collectId:props.item.id,
+        updateStatusDbKey:'downloadStatus'
+      })
       return
     }
     let fileName = props.item.fileName?props.item.fileName:props.item.oriFileUrl.split('/').pop()
@@ -121,27 +143,23 @@ const checkVideoImageExist = async () => {
   }else{
     isHasAndExistVideoImage.value = false
     props.item.videoImageDownloadStatus = DOWNLOAD_STATUS.SILENCE
-    downloadVideoImage()
   }
 }
 const isHasAndExistLocalFile = ref(true)
 const checkLocalFileExist = async () => {
   if (props.item.localUrl) {
     const result = await window.api.checkFileExists(props.item.localUrl);
-    if (result.exists) {
-      isHasAndExistLocalFile.value = true
-    }else{
-      isHasAndExistLocalFile.value = false
-      props.item.downloadStatus = DOWNLOAD_STATUS.SILENCE
-    }
+    isHasAndExistLocalFile.value = result.exists
   }else{
     isHasAndExistLocalFile.value = false
-    props.item.downloadStatus = DOWNLOAD_STATUS.SILENCE
   }
 }
 onMounted(async () => {
   await checkVideoImageExist()
   checkLocalFileExist()
+  if(!props.item.videoImageLocalUrl){
+    downloadVideoImage();
+  }
 })
 
 </script>
@@ -164,7 +182,7 @@ onMounted(async () => {
       width: 100%;
       height: 100%;
       position: relative;
-      .upload-video-placeholder{
+      .download-video-placeholder{
         position: absolute;
         top: 0;
         left: 0;
@@ -211,7 +229,7 @@ onMounted(async () => {
         }
       }
     }
-    img,.video-img {
+    .video-img {
       width: 100px;
       height: 100px;
       object-fit: cover;
@@ -236,16 +254,29 @@ onMounted(async () => {
         background-color: rgba(0, 0, 0, 0.4);
         border: 2px solid #fff;
       }
+      .img-progress-box{
+        position: absolute;
+      }
     }
-    
-    .progress {
-        color: #999999;
+    .progress-box{
+      position: relative;
+      .progress {
         position: absolute;
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        font-size: 20px;
       }
+      .pause {
+        width: 18px;
+        height: 18px;
+      }
+      .download{
+        border: 0;
+        width: 18px;
+        height: 18px;
+        transform: rotate(180deg);
+      }
+    }
   }
 }
 </style>

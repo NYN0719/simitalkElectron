@@ -19,6 +19,7 @@ interface ConstructorParams {
   fileName?: string;
   downloadPath?: string;
   downloadStartFunc?: Function;
+  downloadContinueFunc?: Function;
   downloadingFunc?: Function;
   downloadComplateFunc?: Function;
   downloadErrorFunc?: Function;
@@ -30,6 +31,37 @@ interface SignatureResult {
 }
 
 export default class FileSliceDownloader extends EventEmitter {
+  // 静态方法：检查是否有正在进行的下载并继续
+  static async continueDownloadIfExists(downloadId: string): Promise<boolean> {
+    if (fileSliceDownloaderMap.has(downloadId)) {
+      const downloader = fileSliceDownloaderMap.get(downloadId);
+      if (downloader) {
+        console.log(`找到下载实例 ${downloadId}，继续下载`);
+        await downloader.continue();
+        return true;
+      }
+    }
+    console.log(`未找到下载实例 ${downloadId}`);
+    return false;
+  }
+
+  // 静态方法：获取下载进度
+  static getDownloadProgress(downloadId: string): { completed: number; total: number; percentage: number } | null {
+    if (fileSliceDownloaderMap.has(downloadId)) {
+      const downloader = fileSliceDownloaderMap.get(downloadId);
+      if (downloader) {
+        const percentage = downloader.totalChunks > 0
+          ? Math.floor((downloader.completedChunks / downloader.totalChunks) * 100)
+          : 0;
+        return {
+          completed: downloader.completedChunks,
+          total: downloader.totalChunks,
+          percentage
+        };
+      }
+    }
+    return null;
+  }
   private abortController: AbortController;
   private chunkSize: number;
   private totalChunks: number;
@@ -47,6 +79,7 @@ export default class FileSliceDownloader extends EventEmitter {
   private downloadId: string;
   private downloadPath: string;
   private downloadStartFunc?: Function;
+  private downloadContinueFunc?: Function;
   private downloadingFunc?: Function;
   private downloadComplateFunc?: Function;
   private downloadErrorFunc?: Function;
@@ -56,6 +89,7 @@ export default class FileSliceDownloader extends EventEmitter {
     fileName,
     downloadPath = "downloads",
     downloadStartFunc,
+    downloadContinueFunc,
     downloadingFunc,
     downloadComplateFunc,
     downloadErrorFunc,
@@ -89,17 +123,19 @@ export default class FileSliceDownloader extends EventEmitter {
     this.downloadErrorChunks = [];
     this.prefix = Date.now() + "_";
     this.downloadStartFunc = downloadStartFunc;
+    this.downloadContinueFunc = downloadContinueFunc
     this.downloadingFunc = downloadingFunc;
     this.downloadComplateFunc = downloadComplateFunc;
     this.downloadErrorFunc = downloadErrorFunc;
   }
-  //开始下载和继续下载一个逻辑
-  async downloadFile(): Promise<void> {
+  // 开始新的下载
+  async start(): Promise<void> {
     this.isCancelled = false;
     this.downQueue = [];
     // 文件名 添加时间戳,防止文件名重复，同时下载，下载合并失败的情况
     this.fileName = this.prefix + this.fileName;
     this.downloadStartFunc ? this.downloadStartFunc() : "";
+
     if (fileSliceDownloaderMap.has(this.downloadId)) {
       fileSliceDownloaderMap.delete(this.downloadId);
     }
@@ -123,14 +159,65 @@ export default class FileSliceDownloader extends EventEmitter {
       this.downloadErrorFunc ? this.downloadErrorFunc(error) : "";
     }
   }
+
+  // 继续下载（断点续传）
+  async continue(): Promise<void> {
+    console.log("开始继续下载，从断点恢复");
+    this.isCancelled = false;
+
+    // 重新创建 AbortController，因为之前可能被取消了
+    this.abortController = new AbortController();
+
+    this.downloadContinueFunc ? this.downloadContinueFunc() : "";
+
+    // 确保实例在 Map 中
+    if (!fileSliceDownloaderMap.has(this.downloadId)) {
+      fileSliceDownloaderMap.set(this.downloadId, this);
+    }
+
+    try {
+      // 如果文件信息不完整，重新获取
+      if (this.fileSize === 0 || this.totalChunks === 0) {
+        console.log("文件信息不完整，重新获取文件头信息");
+        const signature = await this.getPrivateFileHeadSignature();
+        const signatureHeaders = signature.headers;
+        this.signatureUrl = signature.url;
+        const headers = await this.getFileHeaders(
+          signature.url,
+          signatureHeaders
+        );
+        this.fileSize = parseInt(headers["content-length"], 10);
+        this.computedTotalChunks();
+      }
+
+      // 重新扫描已下载的切片并构建下载队列
+      this.rescanAndBuildQueue();
+
+      // 如果所有切片都已下载完成，直接合并
+      if (this.downQueue.length === 0 && this.completedChunks === this.totalChunks) {
+        console.log("所有切片已下载完成，开始合并文件");
+        await this.performMerge();
+        return;
+      }
+
+      console.log(`继续下载，剩余 ${this.downQueue.length} 个切片，已完成 ${this.completedChunks}/${this.totalChunks}`);
+      await this.processQueue();
+    } catch (error: any) {
+      console.log("继续下载出现错误", error.message);
+      fileSliceDownloaderMap.delete(this.downloadId);
+      this.downloadErrorFunc ? this.downloadErrorFunc(error) : "";
+    }
+  }
   // 计算总切片数
   private computedTotalChunks(): void {
     ///总切片
     this.totalChunks = Math.ceil(this.fileSize / this.chunkSize);
   }
 
+  // 初始下载时构建队列（所有切片都需要下载）
   private getDownQueue(): void {
     this.downQueue = [];
+    this.completedChunks = 0;
     const userDataPath = app.getPath("userData"); // 获取用户数据路径
     for (let i = 0; i < this.totalChunks; i++) {
       const tempFilePath = path.join(
@@ -145,6 +232,41 @@ export default class FileSliceDownloader extends EventEmitter {
         this.completedChunks++; // 如果切片已存在，增加已完成的切片计数
       }
     }
+  }
+
+  // 继续下载时重新扫描并构建队列
+  private rescanAndBuildQueue(): void {
+    this.downQueue = [];
+    let completedChunks = 0;
+    const userDataPath = app.getPath("userData");
+
+    console.log(`重新扫描切片文件，总切片数: ${this.totalChunks}`);
+
+    for (let i = 0; i < this.totalChunks; i++) {
+      const tempFilePath = path.join(
+        userDataPath,
+        "temp",
+        `${this.fileName}.part${i}`
+      );
+
+      // 检查切片文件是否存在且有效
+      if (fs.existsSync(tempFilePath)) {
+        const stats = fs.statSync(tempFilePath);
+        if (stats.size > 0) {
+          completedChunks++;
+          console.log(`切片 ${i} 已存在，大小: ${stats.size} 字节`);
+        } else {
+          // 文件存在但大小为0，需要重新下载
+          console.log(`切片 ${i} 文件损坏（大小为0），需要重新下载`);
+          this.downQueue.push(i);
+        }
+      } else {
+        console.log(`切片 ${i} 不存在，需要下载`);
+        this.downQueue.push(i);
+      }
+    }
+    this.completedChunks = completedChunks
+    console.log(`扫描完成，已完成: ${this.completedChunks}，待下载: ${this.downQueue.length}`);
   }
 
   private async processQueue(): Promise<void> {
@@ -173,34 +295,7 @@ export default class FileSliceDownloader extends EventEmitter {
     }
     // 所有切片下载完成后合并
     if (!this.isCancelled) {
-      //获取当前时间戳
-      const userDataPath = app.getPath("userData");
-      const mouth =
-        new Date().getFullYear() + "-" + (new Date().getMonth() + 1);
-      let finalFilePath = path.join(
-        userDataPath,
-        this.downloadPath,
-        `${mouth}`,
-        `${this.fileName}`
-      ); // 最终文件路径
-      console.log("prefix", this.prefix, finalFilePath);
-      finalFilePath = finalFilePath.replace(this.prefix, "");
-      // 检查是否存在
-      if (fs.existsSync(finalFilePath)) {
-        // 存在重复的文件，后缀拼接（2）递增
-        let suffix = 2;
-        let fileName = this.fileName;
-        fileName = fileName.replace(this.prefix, "");
-        const originalFileName = fileName;
-        const { name: baseName, ext: extension } = path.parse(originalFileName);
-
-        while (fs.existsSync(finalFilePath)) {
-          const newFileName = `${baseName}（${suffix}）${extension}`;
-          finalFilePath = path.join(path.dirname(finalFilePath), newFileName);
-          suffix++;
-        }
-      }
-      await this.mergeChunks(finalFilePath);
+      await this.performMerge();
     }
   }
   private async getPrivateFileSignature(): Promise<SignatureResult> {
@@ -300,6 +395,7 @@ export default class FileSliceDownloader extends EventEmitter {
   }
 
   private logProgress(): void {
+    console.log('completedChunks',this.completedChunks)
     const progressPercentage = Math.floor(
       (this.completedChunks / this.totalChunks) * 100
     );
@@ -395,18 +491,66 @@ export default class FileSliceDownloader extends EventEmitter {
     return await getFileDownHeaders(headers, url);
   }
 
-  // 取消下载 或取消
-  async cancelOrPause(cb:Function): Promise<void> {
-    console.log("file down pause or cancel 下载暂停或取消");
+  // 暂停下载（保留状态以便继续）
+  async pause(cb?: Function): Promise<void> {
+    console.log("暂停下载，保留状态以便继续");
     this.isCancelled = true;
-    this.abortController.abort(); // 取消所有上传请求
-    // this.fileData = fileData;
-    // 释放实例的其他资源
-    this.downQueue = []; // 清空下载队列
-    this.completedChunks = 0; // 重置已完成的切片计数
-    this.fileSize = 0; // 重置文件大小
-    this.totalChunks = 0; // 重置总切片数
+    this.abortController.abort(); // 取消所有下载请求
+    // 暂停时不清空状态，保留以便继续下载
+    this.downQueue = []; // 只清空当前队列
+    cb && typeof cb === 'function' && cb();
+  }
+
+  // 完全取消下载（清理所有状态和临时文件）
+  async cancel(cb?: Function): Promise<void> {
+    console.log("完全取消下载，清理所有临时文件和状态");
+    this.isCancelled = true;
+    this.abortController.abort();
+
+    // 清理临时文件
+    this.cleanUp();
+
+    // 重置所有状态
+    this.downQueue = [];
+    this.completedChunks = 0;
+    this.fileSize = 0;
+    this.totalChunks = 0;
+    this.getPrivateFileSignatureResult = null;
+    this.downloadErrorChunks = [];
+
+    // 从 Map 中删除实例
     fileSliceDownloaderMap.delete(this.downloadId);
-    cb && typeof cb === 'function'&& cb()
+
+    cb && typeof cb === 'function' && cb();
+  }
+
+  // 执行文件合并的通用方法
+  private async performMerge(): Promise<void> {
+    const userDataPath = app.getPath("userData");
+    const mouth = new Date().getFullYear() + "-" + (new Date().getMonth() + 1);
+    let finalFilePath = path.join(
+      userDataPath,
+      this.downloadPath,
+      `${mouth}`,
+      `${this.fileName}`
+    );
+
+    console.log("prefix", this.prefix, finalFilePath);
+    finalFilePath = finalFilePath.replace(this.prefix, "");
+
+    // 检查是否存在重复文件
+    if (fs.existsSync(finalFilePath)) {
+      let suffix = 2;
+      let fileName = this.fileName.replace(this.prefix, "");
+      const { name: baseName, ext: extension } = path.parse(fileName);
+
+      while (fs.existsSync(finalFilePath)) {
+        const newFileName = `${baseName}（${suffix}）${extension}`;
+        finalFilePath = path.join(path.dirname(finalFilePath), newFileName);
+        suffix++;
+      }
+    }
+
+    await this.mergeChunks(finalFilePath);
   }
 }

@@ -13,8 +13,22 @@
             alt=""
           />
           <div v-if="msg.downloadStatus == DOWNLOAD_STATUS.PENDING||
-          msg.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING">
-            <el-progress type="circle" :percentage="msg.progress" :show-text="false" :stroke-width="3" :width="50" class="progress" />
+            msg.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING||
+            msg.downloadStatus == DOWNLOAD_STATUS.PAUSED" 
+           class="progress-box">
+           <img
+              class="download"
+              src="@/assets/images/upload.png"
+              alt=""
+              v-if="msg.downloadStatus == DOWNLOAD_STATUS.PAUSED"
+            />
+              <img
+              class="pause"
+              src="@/assets/images/pause.png"
+              alt=""
+              v-else
+            />
+            <el-progress type="circle" :percentage="msg.progress" :show-text="false" :stroke-width="3" :width="40" class="progress" />
           </div>
         </div>
       </div>
@@ -28,7 +42,9 @@
           alt=""
         />
         <div v-if="!msg.videoImageDownloadStatus||msg.videoImageDownloadStatus == DOWNLOAD_STATUS.PENDING||
-        msg.videoImageDownloadStatus == DOWNLOAD_STATUS.DOWNLOADING">
+        msg.videoImageDownloadStatus == DOWNLOAD_STATUS.DOWNLOADING"
+         class="img-progress-box"
+        >
           <el-progress type="circle" :percentage="msg.progress" :show-text="false" :stroke-width="3" :width="50" class="progress" />
         </div>
       </div>
@@ -75,7 +91,7 @@ const handleClick = () => {
         source:'hebingMsg',
         url: props.msg.localUrl,
         type: "video",
-        id: props.msg.id
+        id: props.collectId
       });
     }
   }
@@ -98,8 +114,15 @@ const downloadVideoImage = ()=>{
     })
 }
 const downloadVideo = ()=>{
-  if(props.msg.downloadStatus != DOWNLOAD_STATUS.SILENCE
+  if(props.msg.downloadStatus == DOWNLOAD_STATUS.PENDING||
+      props.msg.downloadStatus == DOWNLOAD_STATUS.DOWNLOADING
     ){
+      ipcRenderer.send('pauseDownloadCollect',{
+        type:'hebing',
+        hebingId:props.msg._id,
+        collectId:props.collectId,
+        updateStatusDbKey:'downloadStatus',
+      })
       return
     }
     const videoUrl = props.msg.fileName? props.msg.fileName: props.msg.video 
@@ -128,30 +151,18 @@ const isHasAndExistVideoImage = ref(true)
 const checkVideoImageExist = async () => {
   if (props.msg.videoImageLocalUrl) {
     const result = await window.api.checkFileExists(props.msg.videoImageLocalUrl);
-    if (result.exists) {
-      isHasAndExistVideoImage.value = true
-    }else{
-      isHasAndExistVideoImage.value = false
-      props.msg.videoImageDownloadStatus = DOWNLOAD_STATUS.SILENCE
-    }
+    isHasAndExistVideoImage.value = result.exists
   }else{
     isHasAndExistVideoImage.value = false
-    props.msg.videoImageDownloadStatus = DOWNLOAD_STATUS.SILENCE
   }
 }
 const isHasAndExistLocalFile = ref(true)
 const checkLocalFileExist = async () => {
   if (props.msg.localUrl) {
     const result = await window.api.checkFileExists(props.msg.localUrl);
-    if (result.exists) {
-      isHasAndExistLocalFile.value = true
-    }else{
-      isHasAndExistLocalFile.value = false
-      props.msg.downloadStatus = DOWNLOAD_STATUS.SILENCE
-    }
+    isHasAndExistLocalFile.value = result.exists
   }else{
     isHasAndExistLocalFile.value = false
-    props.msg.downloadStatus = DOWNLOAD_STATUS.SILENCE
   }
 }
 onMounted(async () => {
@@ -229,7 +240,7 @@ onMounted(async () => {
         }
       }
     }
-    img,.video-img {
+    .video-img {
       width: 100px;
       height: 100px;
       object-fit: cover;
@@ -254,16 +265,30 @@ onMounted(async () => {
         background-color: rgba(0, 0, 0, 0.4);
         border: 2px solid #fff;
       }
+      .img-progress-box{
+        position: absolute;
+      }
     }
     
-    .progress {
-        color: #999999;
+    .progress-box{
+      position: relative;
+      .progress {
         position: absolute;
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        font-size: 20px;
       }
+      .pause {
+        width: 18px;
+        height: 18px;
+      }
+      .download{
+        border: 0;
+        width: 18px;
+        height: 18px;
+        transform: rotate(180deg);
+      }
+    }
   }
 }
 </style>
