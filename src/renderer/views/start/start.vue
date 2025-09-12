@@ -793,7 +793,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
 <template>
   <div>
     <div class="start" :class="{ 'show-login': showLogin }">
-      <div class="start-content drag-region">
+      <div class="start-content">
         <img :src="logo" alt="" class="logo" />
         <p class="app-slogan">{{ getI18nPath("slogan") }}</p>
       </div>
