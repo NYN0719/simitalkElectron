@@ -366,6 +366,10 @@ function createWindow() {
       .then(() => console.log("Extension loaded successfully"))
       .catch((err) => console.error("Failed to load extension:", err));
   }
+  
+  // 设置主窗口引用到 windowManager，让子窗口跟随主窗口在同一个显示器上
+  windowManager.setMainWindow(mainWindow);
+  
   return mainWindow;
 }
 

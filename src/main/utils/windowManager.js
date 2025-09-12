@@ -1,4 +1,4 @@
-const { BrowserWindow } = require("electron");
+const { BrowserWindow, screen } = require("electron");
 const path = require("path");
 const { join } = require("path");
 import { is } from "@electron-toolkit/utils";
@@ -6,6 +6,15 @@ import { is } from "@electron-toolkit/utils";
 class WindowManager {
   constructor() {
     this.windows = new Map();
+    this.mainWindow = null; // 存储主窗口引用
+  }
+
+  /**
+   * 设置主窗口引用
+   * @param {BrowserWindow} mainWindow - 主窗口实例
+   */
+  setMainWindow(mainWindow) {
+    this.mainWindow = mainWindow;
   }
 
   /**
@@ -82,6 +91,27 @@ class WindowManager {
         ...(options.webPreferences || {}),
       },
     };
+
+    // 如果存在主窗口，让子窗口跟随主窗口在同一个显示器上
+    if (this.mainWindow && !this.mainWindow.isDestroyed()) {
+      const mainBounds = this.mainWindow.getBounds();
+      const mainDisplay = screen.getDisplayNearestPoint({
+        x: mainBounds.x + mainBounds.width / 2,
+        y: mainBounds.y + mainBounds.height / 2
+      });
+
+      // 计算子窗口的位置，使其相对于主窗口居中
+      const centerX = mainBounds.x + (mainBounds.width - windowOptions.width) / 2;
+      const centerY = mainBounds.y + (mainBounds.height - windowOptions.height) / 2;
+
+      // 确保窗口在显示器范围内
+      const displayBounds = mainDisplay.bounds;
+      const finalX = Math.max(displayBounds.x, Math.min(centerX, displayBounds.x + displayBounds.width - windowOptions.width));
+      const finalY = Math.max(displayBounds.y, Math.min(centerY, displayBounds.y + displayBounds.height - windowOptions.height));
+
+      windowOptions.x = finalX;
+      windowOptions.y = finalY;
+    }
 
     // 创建窗口
     const window = new BrowserWindow(windowOptions);
