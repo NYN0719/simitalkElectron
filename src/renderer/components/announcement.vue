@@ -223,7 +223,7 @@ const flagShow = () => {
               {{ item.noticeCreateTime }}
             </div>
             <div class="contentListItem-title">
-              <div style="overflow: auto">{{ item.groupNotice }}</div>
+              <div style="overflow: auto; user-select: text; -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text;">{{ item.groupNotice }}</div>
               <div
                 class="icon"
                 @click.stop="clickFlg(item)"
@@ -359,6 +359,10 @@ const flagShow = () => {
       line-height: 1.5;
       font-size: calc(var(--global-font-size) * 0.875);
       color: #1a1a1a;
+      user-select: text;
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
 
       .icon {
         position: relative;

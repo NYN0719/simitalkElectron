@@ -15,10 +15,10 @@
             :class="{ active: activeTab === tab.key }"
             @click="activeTab = tab.key"
           >
-            <img :src="tab.img" alt="" v-if="tab.img" style="width: 26px;height: 26px;margin:0 10px 0 -4px;">
-            <el-icon class="nav-icon" v-else>
+            <img :src="tab.img" alt=""  class="nav-img">
+            <!-- <el-icon class="nav-icon" v-else>
               <component :is="tab.icon" />
-            </el-icon>
+            </el-icon> -->
             <span class="nav-text">{{ getI18nPath(tab.label) }}</span>
           </div>
         </div>
@@ -53,13 +53,6 @@ import { onMounted, onBeforeUnmount, ref, markRaw } from "vue";
 import { getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 import { useGlobalAppShortcuts } from "@/composables/useAppShortcuts";
-import {
-  Setting,
-  Bell,
-  User,
-  Warning,
-  Operation,
-} from "@element-plus/icons-vue";
 
 // 导入拆分的组件
 import UserSetting from "@/components/settingWindow/userSetting.vue";
@@ -71,7 +64,9 @@ const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const ipcRenderer = window.electron?.ipcRenderer;
 import account from '@/assets/account.png'
 import kjj from '@/assets/kjj.png'
-
+import aet from '@/assets/aet.png'
+import tongzhi from '@/assets/tongzhi.png'
+import gy from '@/assets/gy.png'
 // 初始化快捷键支持
 const { reloadShortcuts } = useGlobalAppShortcuts();
 
@@ -84,29 +79,27 @@ const tabs = ref([
   {
     key: "phoneNumber",
     label: "phoneNumber",
-    icon: markRaw(User),
     img: account
   },
   {
     key: "general",
     label: "generalSettings",
-    icon: markRaw(Setting),
+    img: aet
   },
   {
     key: "shortcuts",
     label: "shortcuts",
-    icon: markRaw(Operation),
     img: kjj
   },
   {
     key: "notice",
     label: "notice",
-    icon: markRaw(Bell),
+    img: tongzhi
   },
   {
     key: "aboutUs",
     label: "aboutUs",
-    icon: markRaw(Warning),
+    img: gy
   },
 ]);
 
@@ -222,6 +215,13 @@ onBeforeUnmount(() => {
             margin-right: 12px;
             width: 18px;
             height: 18px;
+          }
+
+          .nav-img {
+            width: 24px;
+            height: 24px;
+            margin-right: 12px;
+            object-fit: contain;
           }
 
           .nav-text {

@@ -65,14 +65,12 @@
             {{ getI18nPath("msgBannerDesc") }}
           </span>
         </div>
-        <el-button
-          type="primary"
-          size="small"
+        <button
           @click="openSystemNotificationSettings"
           class="setting-control system-settings-btn"
         >
           {{ getI18nPath("goToSystemSettings") }}
-        </el-button>
+        </button>
       </div>
     </div>
   </div>
@@ -233,7 +231,7 @@ onMounted(() => {
 
     // 通知详情下拉框样式
     .notification-select {
-      width: 100px;
+      width: 150px;
       
       :deep(.el-input__wrapper) {
         border-radius: 8px;
@@ -255,17 +253,13 @@ onMounted(() => {
     .system-settings-btn {
       padding: 8px 16px;
       font-size: 13px;
-      border-radius: 8px;
+      border-radius: 6px;
+      border: none;
+      background-color: #f5f5f5;
+      color: #000;
+      cursor: pointer;
       transition: all 0.2s;
-      
-      &:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
-      }
-      
-      &:active {
-        transform: translateY(0);
-      }
+      font-weight: 500;
     }
   }
 }

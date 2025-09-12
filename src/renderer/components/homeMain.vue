@@ -471,6 +471,7 @@ function clearMsg() {
   ElMessageBox.confirm(getI18nPath("cleanMsgHistoryTips"), {
     confirmButtonText: getI18nPath("confirm"),
     cancelButtonText: getI18nPath("cancel"),
+    showClose: true,
   }).then(() => {
     deleteSessionHistory(nowSession.value);
     nowSession.value.sessionContent = "";
@@ -635,8 +636,10 @@ const updateFriendMarkName = async () => {
           {
             confirmButtonText: getI18nPath("submit"),
             cancelButtonText: getI18nPath("cancel"),
+            showClose: true,
             center: true,
-            customClass: 'group-name-confirm-dialog'
+            customClass: 'group-name-confirm-dialog',
+
           }
         );
         
@@ -2194,9 +2197,6 @@ const handleBannerClick = (event) => {
     border-radius: 6px !important;
     outline: none !important;
 }
-.group-name-confirm-dialog{
-  padding-top: 20px;
-}
 </style>
 <style>
 .el-popper.is-tooltip_customized {
@@ -2214,13 +2214,14 @@ const handleBannerClick = (event) => {
 /* 群名称修改确认对话框样式 */
 .group-name-confirm-dialog {
   text-align: center;
-  width: 350px;
+  width: 281px;
+  border-radius: 10px;
 }
 
 .group-name-confirm-dialog .el-message-box__title {
   text-align: center;
-
   font-weight: bold;
+  margin-top: 10px;
 }
 
 .group-name-confirm-dialog .el-message-box__content {
@@ -2232,7 +2233,8 @@ const handleBannerClick = (event) => {
 
 .group-name-confirm-dialog .el-message-box__btns {
   text-align: center;
-  padding-top: 40px;
+  padding-bottom:15px;
+  padding-top: 30px;
 }
 
 .group-name-confirm-dialog .el-button {
