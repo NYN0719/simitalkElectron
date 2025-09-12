@@ -2469,4 +2469,8 @@ function startVoiceCall(){
   margin-right: 5px;
   display: flex;
 }
+
+::-webkit-scrollbar {
+	width: 8px;
+}
 </style>
