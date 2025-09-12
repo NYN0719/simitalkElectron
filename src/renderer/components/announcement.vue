@@ -188,7 +188,7 @@ const flagShow = () => {
           <div class="mb-10">
             <el-input
               ref="textArea"
-              :disabled="noticeMsg.type == 2"
+              :readonly="noticeMsg.type == 2"
               v-model="textarea"
               resize="none"
               show-word-limit
