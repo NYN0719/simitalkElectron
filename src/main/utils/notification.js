@@ -99,7 +99,7 @@ class SystemNotification {
             }
 
             // 检查消息免打扰设置
-            if (await this.isMessageDoNotDisturb(message)) {
+            if (this.isMessageDoNotDisturb(message)) {
                 return;
             }
 
@@ -198,7 +198,7 @@ class SystemNotification {
      * @param {Object} message - 消息对象
      * @returns {boolean} 是否开启了免打扰
      */
-    async isMessageDoNotDisturb(message) {
+    isMessageDoNotDisturb(message) {
         try {
             // store 已通过静态导入获得
             const userSessionSettings = store.get('userSessionSettiongs');
@@ -208,7 +208,7 @@ class SystemNotification {
             }
 
             const { disturbSetting } = userSessionSettings;
-            const isGroup = message.chartType === 1;
+            const isGroup = message.chartType == 1;
             
             if (isGroup) {
                 // 群聊消息
