@@ -370,7 +370,7 @@ function getGroupDuptyMsg(){
     if(!data.userNicks){
       return ''
     }
-    const userNicks = data.userNicks
+    let userNicks = data.userNicks
     const type = data?.type
     let str = ''
     let isLimit = false
