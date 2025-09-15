@@ -251,7 +251,7 @@ const newGroupName = ref("");
 const showMoreLoading = ref(false);
 const showMore = async () => {
   inputMarkName.value = false;
-  
+  showEditIcon.value = false;
   if (moredrawer.value) {
     moredrawer.value = false;
     return;
@@ -546,6 +546,8 @@ const filteredList = computed(() => {
 });
 //输入框校验状态
 const inputMarkName = ref(false);
+//编辑图标显示状态
+const showEditIcon = ref(false);
 //好友列表
 const currentLength = ref(null); //输入的群名称长度
 // 输入焦点更新群名称
@@ -682,6 +684,7 @@ const updateFriendMarkName = async () => {
         
         // 重置输入框状态
         inputMarkName.value = false;
+        showEditIcon.value = false;
         
         // 恢复原始群名称
         newGroupName.value = nowSession.value.sessionName;
@@ -704,6 +707,26 @@ const toggleMarkNameInput = async (event) => {
       showCancelButton: false,
     }).then(async () => {});
   }
+};
+
+// 鼠标悬停显示编辑图标
+const handleMouseEnter = () => {
+  showEditIcon.value = true;
+};
+
+// 鼠标离开隐藏编辑图标
+const handleMouseLeave = (event) => {
+  // 检查鼠标是否移动到编辑图标上
+  const editIcon = event.relatedTarget;
+  if (editIcon && editIcon.closest('.edit-icon')) {
+    return; // 如果移动到编辑图标上，不隐藏
+  }
+  showEditIcon.value = false;
+};
+
+// 编辑图标鼠标离开事件
+const handleEditIconMouseLeave = () => {
+  showEditIcon.value = false;
 };
 // 群列表点击联系人头像
 const showCard = async (event, id, objInfo) => {
@@ -1442,13 +1465,17 @@ const handleBannerClick = (event) => {
                   {{ getI18nPath("groupName") }}
                   </div>
                   <div style="justify-content: flex-end">
-                    <p
+                    <div
                       @click="toggleMarkNameInput"
+                      @mouseenter="handleMouseEnter"
+                      @mouseleave="handleMouseLeave"
                       v-if="!inputMarkName"
-                      class="seesionName"
+                      class="seesionName-container"
                     >
-                      {{ nowSession.sessionName }}
-                    </p>
+                      <p class="seesionName">
+                        {{ nowSession.sessionName }} 
+                      </p>
+                    </div>
                     <el-input
                       v-else
                       v-model="newGroupName"
@@ -1460,6 +1487,7 @@ const handleBannerClick = (event) => {
                       @keyup.enter="handleEnter"
                     />
                   </div>
+                  <el-icon @click="toggleMarkNameInput" v-show="showEditIcon" class="edit-icon" style="cursor: pointer;" @mouseleave="handleEditIconMouseLeave"><EditPen /></el-icon>
                 </div>
               </template>
               <!-- 骨架屏显示 -->
@@ -1922,8 +1950,22 @@ const handleBannerClick = (event) => {
             max-width: 90%;
             // flex-shrink: 0;
           
+            .seesionName-container {
+              display: flex;
+              align-items: center;
+              justify-content: flex-end;
+              width: 100%;
+              cursor: pointer;
+              transition: all 0.2s ease;
+              padding: 4px 8px;
+              border-radius: 4px;
+              
+              &:hover {
+                background-color: rgba(0, 0, 0, 0.05);
+              }
+            }
+            
             .seesionName {
-              // margin-left: 10px;
               white-space: nowrap;
               /* 确保文本在一行内显示 */
               overflow: hidden;
@@ -1933,8 +1975,19 @@ const handleBannerClick = (event) => {
               color: #7f7f7f;
               text-align: right;
               flex: 1;
-              width: 100%;
-              margin-left: auto;
+              margin-right: 8px;
+            }
+            
+            .edit-icon {
+              width: 14px;
+              height: 14px;
+              opacity: 0.6;
+              transition: opacity 0.2s ease;
+              cursor: pointer;
+              margin-left: 8px;
+              &:hover {
+                opacity: 1;
+              }
             }
             .top-box-content {
               width: 250px; /* 或其他合适的宽度 */
