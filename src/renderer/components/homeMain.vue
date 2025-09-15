@@ -62,6 +62,7 @@ const forwardMsgList = computed(() => {
 });
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const groupNameInputRef = ref(null);
 
 watch(
   () => forwardMsgList.value,
@@ -701,6 +702,9 @@ const toggleMarkNameInput = async (event) => {
   if (moredrawerObj.value.isGroupMaster) {
     newGroupName.value = nowSession.value.sessionName;
     inputMarkName.value = true;
+    // 等待DOM更新后再聚焦输入框
+    await nextTick();
+    groupNameInputRef.value?.focus();
   } else {
     ElMessageBox.confirm(getI18nPath("editGroupTips"), {
       confirmButtonText: getI18nPath("confirm"),
@@ -1460,34 +1464,40 @@ const handleBannerClick = (event) => {
             <div class="moredrawer-top-box">
               <!-- 群组名称部分 -->
               <template v-if="!showMoreLoading">
-                <div v-if="nowSession.thirdType === 1">
-                  <div class="top-box-title" style="width: 30%; font-weight: 600;">
+                <div v-if="nowSession.thirdType === 1" class="groupNameContainer">
+                  <div class="top-box-title">
                   {{ getI18nPath("groupName") }}
                   </div>
                   <div style="justify-content: flex-end">
                     <div
-                      @click="toggleMarkNameInput"
-                      @mouseenter="handleMouseEnter"
-                      @mouseleave="handleMouseLeave"
                       v-if="!inputMarkName"
                       class="seesionName-container"
                     >
                       <p class="seesionName">
                         {{ nowSession.sessionName }} 
                       </p>
+                      <el-icon
+                        size="16"
+                        v-show="moredrawerObj.isGroupMaster"
+                        style="cursor: pointer; color: #7f7f7f;"
+                        @click="toggleMarkNameInput"
+                        ><Edit
+                      /></el-icon>
                     </div>
-                    <el-input
+                    <input
                       v-else
                       v-model="newGroupName"
                       :placeholder="getI18nPath('inputRemark')"
                       class="remark-input"
-                      style="width: 100%"
+                      style="width: 100%;"
+                      size="small"
+                      ref="groupNameInputRef"
                       @blur="handleBlur"
                       @input="handleInput"
                       @keyup.enter="handleEnter"
                     />
                   </div>
-                  <el-icon @click="toggleMarkNameInput" v-show="showEditIcon" class="edit-icon" style="cursor: pointer;" @mouseleave="handleEditIconMouseLeave"><EditPen /></el-icon>
+                  
                 </div>
               </template>
               <!-- 骨架屏显示 -->
@@ -1928,6 +1938,7 @@ const handleBannerClick = (event) => {
         width: 100%;
         padding: 10px 0;
         border-bottom: 1px solid #ebebeb;
+        
         .top-box-title {
             font-weight: 600;
             flex-shrink: 0;
@@ -1971,7 +1982,7 @@ const handleBannerClick = (event) => {
               overflow: hidden;
               /* 超出部分隐藏 */
               text-overflow: ellipsis;
-              font-size: calc(var(--global-font-size) * 0.875);
+              font-size: 14px;
               color: #7f7f7f;
               text-align: right;
               flex: 1;
@@ -2007,6 +2018,27 @@ const handleBannerClick = (event) => {
           img {
             width: 20px;
             height: 20px;
+          }
+        }
+        .groupNameContainer{
+          display: block;
+          .top-box-title{margin-bottom: 10px;}
+          .seesionName-container{
+            align-items: start;
+            padding: 0;
+            flex-direction: row;
+            justify-content: start;
+            p{flex: none!important;}
+            &:hover{
+              background-color: transparent;
+            }
+            
+          }
+          input{
+            padding:0; border: none; font-size: 14px; background: rgba(0, 0, 0, 0.05);
+            &:focus{
+              outline: none;
+            }
           }
         }
       }
