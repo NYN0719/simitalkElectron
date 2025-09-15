@@ -524,9 +524,32 @@ if (!gotTheLock) {
       console.log("The system is going to sleep");
     });
     // 监听计算机的唤醒事件
-    powerMonitor.on("resume", () => {
+    powerMonitor.on("resume", async () => {
       console.log("The system has resumed");
-      notifyRendererSession();
+      // 系统唤醒后，重新获取历史消息以确保不遗漏睡眠期间的消息
+      try {
+        // 等待网络恢复和WebSocket重连
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        
+        // 重新获取历史消息
+        const { getOnlineHistroyMessageList } = await import('./socket/index.js');
+        if (getOnlineHistroyMessageList) {
+          console.log("Requesting history messages after system resume...");
+          getOnlineHistroyMessageList({ sortType: 'all', listCount: 50 });
+          
+          // 延迟更新会话列表，确保消息处理完成
+          setTimeout(() => {
+            notifyRendererSession();
+          }, 1000);
+        } else {
+          // 如果无法获取历史消息，至少更新会话列表
+          notifyRendererSession();
+        }
+      } catch (error) {
+        console.error("Error handling system resume:", error);
+        // 即使出错也要更新会话列表
+        notifyRendererSession();
+      }
     });
 
     app.on("activate", function () {

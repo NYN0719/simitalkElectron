@@ -365,4 +365,4 @@ function sendMsg(data) {
 	}
 }
 
-export { createWebSocket, sendMsg, Offline, getHistoryMessageList }
+export { createWebSocket, sendMsg, Offline, getHistoryMessageList, getOnlineHistroyMessageList }
