@@ -113,7 +113,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
           sessionCallIds.value.add(ele.thirdID);
         }
       }
-      if (ele.thirdID == nowSession.value.thirdID) {
+      if (nowSession.value && ele.thirdID == nowSession.value.thirdID) {
         setNowSession(ele);
       }
       // 最后点击时间大于sessionTime
