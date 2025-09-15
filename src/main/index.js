@@ -527,6 +527,7 @@ if (!gotTheLock) {
     powerMonitor.on("resume", () => {
       console.log("The system has resumed");
       notifyRendererSession();
+      myWindow.webContents.send("system-resume", {});
     });
 
     app.on("activate", function () {

@@ -224,10 +224,7 @@ ipcRenderer.on("updateGroupUserInfo",(event, {thirdID,groupUserList})=>{
     chatStore.updateChatList(list);
 })
 
-
-
-
-
-
-
-
+ipcRenderer.on("system-resume", () => {
+    const chatStore = useChatStore();
+    chatStore.setNowSession();
+})

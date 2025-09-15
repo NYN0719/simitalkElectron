@@ -2028,6 +2028,7 @@ const handleBannerClick = (event) => {
             padding: 0;
             flex-direction: row;
             justify-content: start;
+            .seesionName{max-width: 90%;}
             p{flex: none!important;}
             &:hover{
               background-color: transparent;
