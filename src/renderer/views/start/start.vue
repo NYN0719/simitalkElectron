@@ -849,9 +849,9 @@ const onCheckAccountExist = async (phone, countryCode) => {
             </div>
           </div>
           <div class="login-options">
-            <div class="code-login" @click="gotoCodeLogin">
+            <!-- <div class="code-login" @click="gotoCodeLogin">
              {{ getI18nPath('codeLogin') }}
-            </div>
+            </div> -->
             <div class="forget-password" @click="gotoForgot"
             >
               {{ getI18nPath('forgetPwd') }}
@@ -1056,9 +1056,9 @@ const onCheckAccountExist = async (phone, countryCode) => {
             />
           </div>
           <div class="login-options">
-            <div class="code-login" @click="gotoCodeLogin">
+            <!-- <div class="code-login" @click="gotoCodeLogin">
              {{ getI18nPath('codeLogin') }}
-            </div>
+            </div> -->
             <div
               class="forget-password"
              
@@ -1128,7 +1128,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
             <span>{{ getI18nPath('resetDone') }}</span>
           </div>
         </div>
-        <div class="box" v-else-if="tabBar === 5">  <!--验证码登陆窗口-->
+        <!-- <div class="box" v-else-if="tabBar === 5">  
           <div class="code-login-title">
             <p class="box-title">{{ getI18nPath('codeLogin') }}</p>
           </div>
@@ -1188,10 +1188,10 @@ const onCheckAccountExist = async (phone, countryCode) => {
           </div>  
           <div class="options">
             <span @click="gotoForgot">
-              <!-- 忘记密码 -->
+            
             </span>
             <!-- |  -->
-            <span @click="gotoSignup">{{
+            <!-- <span @click="gotoSignup">{{
               getI18nPath("registNewAccount")
             }}</span>
           </div>   
@@ -1208,7 +1208,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
             </span>
           </div>
           <p class="privacy-check">
-            <!-- 选中 -->
+           
             <el-icon
               color="#3D8AF5"
               size="16px"
@@ -1235,7 +1235,7 @@ const onCheckAccountExist = async (phone, countryCode) => {
                 {{ getI18nPath("iKnow") }}</span
             >
           </p>     
-        </div>
+        </div>  -->
       </div>
       <el-dialog
         v-model="dialogVisible"
