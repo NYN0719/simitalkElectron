@@ -257,66 +257,38 @@ const MESSAGE_TRANSLATE_STATUS = {
 const CHINA_OSS_URL = 'https://oss.simitalk.chat'
 const GLOBAL_OSS_URL = 'https://oss-ga.simitalk.top'
 
-// 默认使用国际版URL
-let OSS_WEB_URL 
-let lastIpCheckTime = 0 // 上次IP检测时间
-let ipCheckCache = null // IP检测结果缓存
-const IP_CHECK_CACHE_DURATION = 2 * 60 * 1000 // IP检测缓存时间：2分钟
+// 默认使用国内OSS地址
+let OSS_WEB_URL = CHINA_OSS_URL
+let hasSwitchedToGlobal = false // 标记是否已经切换到海外OSS
 
-// 检测IP地址是否来自中国大陆并设置正确的OSS URL（带缓存和失败重试机制）
-async function initOssBaseUrl(forceCheck = false) {
-  const now = Date.now()
-  
-  // 如果有缓存且未过期，直接返回缓存结果
-  if (!forceCheck && ipCheckCache && (now - lastIpCheckTime) < IP_CHECK_CACHE_DURATION) {
-    return OSS_WEB_URL
-  }
-  
-  try {
-    // 使用 ipinfo 接口
-    const response = await fetch('https://ipinfo.io/json', { 
-      cache: 'no-store',
-      timeout: 5000 // 10秒超时
-    })
-    const data = await response.json()
-    
-    // 检查API是否返回错误
-    if (data.status && data.status !== 200) {
-      // console.warn('IP检测API返回错误:', data.status, data.error?.message)
-      throw new Error(`IP检测API错误: ${data.status} - ${data.error?.message}`)
-    }
-    
-    const countryCode = data && data.country
-    
-    if (countryCode == 'CN') {
-      // 中国大陆用户使用国内OSS
-      OSS_WEB_URL = CHINA_OSS_URL
-    } else if (countryCode) {
-      // 海外用户使用海外OSS
-      OSS_WEB_URL = GLOBAL_OSS_URL
-    } else {
-      // 无法获取国家代码，使用默认国内OSS
-      throw new Error('无法获取国家代码')
-    }
-    
-    // 更新缓存
-    ipCheckCache = OSS_WEB_URL
-    lastIpCheckTime = now
-    
-  } catch (error) {
-    // 如果ipinfo.io 接口失败，则使用默认国内OSS地址
-    OSS_WEB_URL = CHINA_OSS_URL
-    ipCheckCache = OSS_WEB_URL
-    lastIpCheckTime = now
-  }
-  
-  console.log('当前OSS地址:', OSS_WEB_URL)
+// 初始化OSS URL，优先使用国内地址
+function initOssBaseUrl() {
+  OSS_WEB_URL = CHINA_OSS_URL
+  console.log('当前OSS地址（优先国内）:', OSS_WEB_URL)
   return OSS_WEB_URL
 }
 
-// 强制重新检测IP地址（用于失败重试）
-async function forceRecheckOssBaseUrl() {
-  return await initOssBaseUrl(true)
+// 当文件上传或下载失败时，自动切换到海外OSS地址
+function switchToGlobalOssUrl() {
+  if (!hasSwitchedToGlobal && OSS_WEB_URL === CHINA_OSS_URL) {
+    OSS_WEB_URL = GLOBAL_OSS_URL
+    hasSwitchedToGlobal = true
+    console.log('文件操作失败，已切换到海外OSS地址:', OSS_WEB_URL)
+    return true // 表示已切换
+  }
+  return false // 表示已经切换过或无需切换
+}
+
+// 重置为国内OSS地址（用于重新尝试）
+function resetToChinaOssUrl() {
+  OSS_WEB_URL = CHINA_OSS_URL
+  hasSwitchedToGlobal = false
+  console.log('已重置为国内OSS地址:', OSS_WEB_URL)
+}
+
+// 检查是否已经切换到海外OSS
+function isSwitchedToGlobal() {
+  return hasSwitchedToGlobal
 }
 
 // 动态获取当前 OSS 基础域名，避免被打包期静态化
@@ -324,4 +296,4 @@ function getOssBaseUrl() {
   return OSS_WEB_URL
 }
 
-export { MESSAGETYPE,OBJECTTYPE,API_IP_LIST,SOCKET_IP_LIST,MESSAGE_TRANSLATE_STATUS,OSS_WEB_URL, initOssBaseUrl, forceRecheckOssBaseUrl, getOssBaseUrl }
+export { MESSAGETYPE,OBJECTTYPE,API_IP_LIST,SOCKET_IP_LIST,MESSAGE_TRANSLATE_STATUS,OSS_WEB_URL, initOssBaseUrl, getOssBaseUrl, switchToGlobalOssUrl, resetToChinaOssUrl, isSwitchedToGlobal }
