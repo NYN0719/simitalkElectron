@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed,nextTick } from "vue";
 import { useAsyncData } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
@@ -24,6 +24,7 @@ const userInfoCardObj = computed(() => {
 });
 const inputMarkName = ref(false);
 const showEditIcon = ref(false);
+const markNameInputRef = ref(null);
 
 // 计算字符长度，中文算2个字符，其他算1个
 const calculateCharLength = (str) => {
@@ -217,6 +218,12 @@ function startVoiceCall(){
   }
   ipcRenderer.send('voice-call-start', { thirdID: userInfoCardObj.value.userInfo.userId  });
 }
+
+async function editMarkName(){
+  inputMarkName.value = true;
+  await nextTick();
+  markNameInputRef.value?.focus();
+}
 </script>
 <template>
   <div class="userinfo-card" v-if="userInfoCardObj.show">
@@ -310,6 +317,7 @@ function startVoiceCall(){
             class="remark-input"
             v-if="inputMarkName"
             @blur="handleInputBlur"
+            ref="markNameInputRef"
           />
           <p
             class="userinfo-value"
@@ -325,7 +333,7 @@ function startVoiceCall(){
             size="16"
             v-show="!inputMarkName"
             style="margin-left: auto; cursor: pointer"
-             @click="inputMarkName = true"
+             @click="editMarkName"
             ><Edit
           /></el-icon>
           <!-- <el-button
