@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch,onMounted } from "vue";
+import { ref, computed, watch, onMounted, nextTick } from "vue";
 import { useAsyncData, shengWangGetToken } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
@@ -11,11 +11,13 @@ import useNowSession from "@/hook/useNowSeesion";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
 import SearchComponent from "@/components/searchComponent.vue";
 import useI18nPath from "@/hook/useI18n";
+import { useI18n } from 'vue-i18n';
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { t: $t } = useI18n();
 const { ipcRenderer } = window.electron;
 const { getNowSessionItem } = useNowSession();
 import { createMessage } from "@/common/plugins/globalMessage";
-import { ArrowDown, ArrowRight } from '@element-plus/icons-vue';
+import { ArrowDown, ArrowRight, Edit } from '@element-plus/icons-vue';
 import { useOnline } from "@/store/store";
 const useOnlineStore = useOnline();
 const online = useOnlineStore.getterIsOnline
@@ -32,6 +34,7 @@ const sessionList = computed(() => {
   return ref(chatStore.sessionList).value;
 });
 const inputMarkName = ref(false);
+const markNameInputRef = ref(null);
 //窗口可拖动
 const isDragging = ref(false);
 const dragBarwidth = ref(2);
@@ -167,6 +170,13 @@ const truncateToValidLength = (str, maxLength) => {
 const toggleMarkNameInput = async (event) => {
   inputMarkName.value = true;
 };
+
+//编辑备注
+async function editMarkName(){
+  inputMarkName.value = true;
+  await nextTick();
+  markNameInputRef.value?.focus();
+}
 //更新好友备注
 const updateFriendMarkName = async () => {
   const global = await getState();
@@ -283,6 +293,14 @@ watch(
 watch(groupCollapse, (val) => {
   localStorage.setItem(GROUP_COLLAPSE_KEY, JSON.stringify(val));
 }, { deep: true });
+
+// 监听 inputMarkName 变化，自动聚焦输入框
+watch(inputMarkName, async (newVal) => {
+  if (newVal) {
+    await nextTick();
+    markNameInputRef.value?.focus();
+  }
+});
 
 function startVoiceCall(){
   if(!online.value){
@@ -414,7 +432,7 @@ function startVoiceCall(){
               </p>
             </div>
           </li>
-          <li style="align-items: center">
+          <li style="align-items: center" @click="!inputMarkName && (inputMarkName = true)" :style="{ cursor: inputMarkName ? 'default' : 'pointer' }">
             <p class="friend-info-title">{{ getI18nPath('remark') }}</p>
             <el-input
               v-model="selectedfriend.markName"
@@ -423,13 +441,21 @@ function startVoiceCall(){
               v-if="inputMarkName"
               @blur="updateFriendMarkName"
               @input="handleInput"
+              ref="markNameInputRef"
+              @click.stop
             />
-            <p class="friend-info-value" v-else @dblclick="toggleMarkNameInput">
+            <p class="friend-info-value" v-else>
               <span v-if="selectedfriend.markName">{{
                 selectedfriend.markName
               }}</span>
-              <span class="mark" v-else>{{ getI18nPath('addRemark') }}</span>
+              <span class="mark" v-else>{{ selectedfriend.userNick }}</span>
             </p>
+            <el-icon
+              size="16"
+              v-show="!inputMarkName"
+              style="margin-left: auto; cursor: pointer"
+            ><Edit /></el-icon>
+            <div class="updateBtn" @mousedown.prevent="updateFriendMarkName" v-show="inputMarkName" @click.stop>{{ getI18nPath('save') }}</div>
           </li>
 
           <!-- 产品说先不展示 -->
@@ -682,6 +708,11 @@ function startVoiceCall(){
               font-size: calc(var(--global-font-size) * 0.9375);
               color: #bababa;
             }
+          }
+          .updateBtn {
+            color: #3d8af5;
+            cursor: pointer;
+            margin-left: 15px;
           }
         }
       }

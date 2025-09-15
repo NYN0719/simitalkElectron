@@ -561,6 +561,7 @@ export default {
           contacts: "联系人",
           startVoiceCall: "语音通话",
           netWorkTip:'当前网络不可用，无法语音聊天，检查网络设置后再试',
+          save: "保存",
         },
         groupFileList: {
           //群文件
