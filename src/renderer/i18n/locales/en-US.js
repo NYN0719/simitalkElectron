@@ -565,6 +565,7 @@ export default {
           contacts: "contacts",
           startVoiceCall: "Voice Call",
           netWorkTip:'Current network is unavailable, cannot voice chat, please check network settings and try again',
+          save: "Save",
         },
         groupFileList: {
           //Group files

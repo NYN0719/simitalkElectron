@@ -560,6 +560,7 @@ export default {
           contacts: "聯絡人",
           startVoiceCall: "語音通話",
           netWorkTip:'當前網路不可用，無法語音聊天，檢查網路設置後再試',
+          save: "保存",
         },
         groupFileList: {
           //群組文件
