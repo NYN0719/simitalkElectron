@@ -134,15 +134,9 @@ const isHasAndExistVideoImage = ref(true)
 const checkVideoImageExist = async () => {
   if (props.item.videoImageLocalUrl) {
     const result = await window.api.checkFileExists(props.item.videoImageLocalUrl);
-    if (result.exists) {
-      isHasAndExistVideoImage.value = true
-    }else{
-      isHasAndExistVideoImage.value = false
-      props.item.videoImageDownloadStatus = DOWNLOAD_STATUS.SILENCE
-    }
+    isHasAndExistVideoImage.value = result.exists
   }else{
     isHasAndExistVideoImage.value = false
-    props.item.videoImageDownloadStatus = DOWNLOAD_STATUS.SILENCE
   }
 }
 const isHasAndExistLocalFile = ref(true)
@@ -230,8 +224,8 @@ onMounted(async () => {
       }
     }
     .video-img {
-      width: 100px;
-      height: 100px;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
     }
     

@@ -133,7 +133,6 @@ onMounted(() => {
 .file-item {
   display: flex;
   position: relative;
-  
   .item-content {
     flex: 1;
     margin-bottom: 12px;

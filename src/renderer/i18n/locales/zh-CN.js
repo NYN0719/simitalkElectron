@@ -843,13 +843,33 @@ export default {
         },
         collect:{
           index:{
-            search:'搜索文件、链接、图片与视频、聊天记录',
+            search:'搜索文件、链接、聊天记录',
             all:'全部收藏',
             recent:'最近使用',
             link:'链接',
             img:'图片与视频',
             message:'聊天记录',
-            file:'文件'
+            file:'文件',
+            deleteSuccess:'删除成功',
+            deleteFail:'删除失败',
+            noData:'暂无收藏内容'
+          },
+          CollectionContextMenu:{
+            forward:"转发",
+            delete:" 删除",
+            deleteTips: "确定要删除这条收藏吗？",
+            cancel:"取消",
+            confirm:"确定",
+          },
+          SearchResult:{
+            searchResult:'“{searchKeyword}”的搜索结果',
+            searchRange:'搜索范围：',
+            image:'图片',
+            video:'视频',
+            file:'文件',
+            link:'链接',
+            message:'聊天记录',
+            all:'全部收藏',
           }
         }
       },

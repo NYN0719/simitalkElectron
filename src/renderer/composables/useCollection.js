@@ -179,6 +179,11 @@ export function useCollection() {
             return chatList.some(chat => {
               const text = chat.text??''
               const user = chat.user.name??''
+              // 文件名搜索
+              if(chat.messageType==MESSAGE_TYPE.FILE){
+                const fileName = chat?.File?.fileName??''
+                return text.toLowerCase().includes(lowerKeyword)||user.toLowerCase().includes(lowerKeyword)||fileName.toLowerCase().includes(lowerKeyword)
+              }
               return text.toLowerCase().includes(lowerKeyword)||user.toLowerCase().includes(lowerKeyword)
             })
           }

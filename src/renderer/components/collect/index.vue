@@ -12,7 +12,7 @@
             :placeholder="getI18nPath('search')"
             prefix-icon="Search"
             clearable
-            @input="handleSearch"
+            @input="debounce(handleSearch, 100)()"
           />
         </div>
       </div>
@@ -58,7 +58,7 @@
         <!-- 收藏内容列表 -->
         <div class="collect-content" v-loading="loading" ref="collectConentRef">
         <div v-if="collectionList.length === 0" class="empty-state">
-          <el-empty description="暂无收藏内容" />
+          <el-empty :description="getI18nPath('noData')" />
         </div>
         
         <div v-else class="collection-list">
@@ -149,9 +149,9 @@ import file from '@/assets/images/collect/file.png'
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { formatDay } from '@/common/utils/time'
-import { ElMessage } from 'element-plus'
+import { createMessage } from "@/common/plugins/globalMessage";
 import forwardSession from "@/components/forwardSession.vue"; // 转发
-
+import { debounce } from "@/common/utils";
 // 使用收藏管理 composable
 const {
   loading,
@@ -230,9 +230,9 @@ const handleSearch = async () => {
     await searchCollections(searchKeyword.value)
   }else{
      activeCategory.value = 'all'
+     getCollectionListByType()
   }
 }
-
 
 // 处理卡片点击事件
 const handleCardClick = async (item) => {
@@ -264,18 +264,17 @@ const handleDeleteCollection = async (item) => {
   try {
     const success = await removeCollection(item.id)
     if (success) {
-      ElMessage.success('删除成功')
+     createMessage(getI18nPath('deleteSuccess'))
       if(searchKeyword.value){
         await handleSearch()
       }else{
         await getCollectionListByType()
       }
     } else {
-      ElMessage.error('删除失败')
+      createMessage(getI18nPath('deleteFail'))
     }
   } catch (error) {
     console.error('删除收藏失败:', error)
-    ElMessage.error('删除失败')
   }
 }
 
@@ -283,15 +282,6 @@ const handleDeleteCollection = async (item) => {
 const handleCloseContextMenu = () => {
   currentContextItem.value = null
 }
-
-
-// 监听搜索关键词变化
-watch(searchKeyword, (newVal) => {
-  // 如果搜索框被清空，重新加载当前分类的数据
-  if (!newVal || newVal.trim() === '') {
-    getCollectionListByType()
-  }
-})
 
 // 组件挂载时获取数据
 onMounted(async() => {
@@ -428,7 +418,7 @@ onMounted(async() => {
         overflow: hidden;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         transition: all 0.2s;
-        padding: 16px;
+        padding: 20px;
         display: flex;
         flex-direction: column;
         cursor: pointer;
@@ -440,10 +430,10 @@ onMounted(async() => {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            
+            margin-top: 12px;
             .sender-name {
-                font-size: 14px;
-                color: #999999;
+                font-size: 16px;
+                color: #9E9E9E;
                 flex: 1;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -451,8 +441,8 @@ onMounted(async() => {
             }
             
             .create-time {
-                font-size: 12px;
-                color: #cccccc;
+                font-size: 16px;
+                color: #9E9E9E;
                 margin-left: 8px;
                 flex-shrink: 0;
             }

@@ -6,10 +6,10 @@
     @click.stop
   >
     <div class="menu-item" @click="handleForward">
-      <span>转发</span>
+      <span>{{ getI18nPath('forward') }}</span>
     </div>
     <div class="menu-item delete" @click="handleDelete">
-      <span>删除</span>
+      <span>{{ getI18nPath('delete') }}</span>
     </div>
   </div>
   
@@ -24,8 +24,9 @@
 
 <script setup>
 import { ref, reactive, nextTick } from 'vue'
-import { ElMessageBox, ElMessage } from 'element-plus'
-
+import { ElMessageBox } from 'element-plus'
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   item: {
     type: Object,
@@ -77,13 +78,11 @@ const handleForward = () => {
 const handleDelete = async () => {
   try {
     await ElMessageBox.confirm(
-      '确定要删除这条收藏吗？删除后无法恢复。',
-      '删除确认',
+      getI18nPath('deleteTips'),
       {
-        confirmButtonText: '删除',
-        cancelButtonText: '取消',
+        confirmButtonText: getI18nPath('delete'),
+        cancelButtonText: getI18nPath('cancel'),
         type: 'warning',
-        confirmButtonClass: 'el-button--danger'
       }
     )
     

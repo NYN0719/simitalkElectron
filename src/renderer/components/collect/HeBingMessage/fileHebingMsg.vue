@@ -148,7 +148,7 @@ onMounted(() => {
   position: relative;
   width: 260px;
   background: #fff;
-  padding: 10px;
+  padding: 10px 12px;
   border-radius: 10px;
   cursor: pointer;
   .item-content {
@@ -188,7 +188,6 @@ onMounted(() => {
   
   .item-right {
     margin-left: auto;
-    padding-bottom: 20px;
     .item-icon {
       display: flex;
       align-items: center;

@@ -111,8 +111,8 @@ onMounted(() => {
     border-radius: 2px;
     background-color: #f5f5f5;
     img {
-      width: 100px;
-      height: 100px;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
     }
     

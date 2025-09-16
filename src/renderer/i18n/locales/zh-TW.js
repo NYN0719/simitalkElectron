@@ -846,13 +846,33 @@ export default {
         },
         collect:{
           index:{
-            search:'搜尋文件、連結、圖片與視頻、聊天記錄',
+            search:'搜尋文件、連結、聊天記錄',
             all:'全部收藏',
             recent:'最近使用',
             link:'連結',
             img:'圖片與視頻',
             message:'聊天記錄',
-            file:'文件'
+            file:'文件',
+            deleteSuccess:'刪除成功',
+            deleteFail:'刪除失敗',
+            noData:'暫無收藏內容',
+          },
+          CollectionContextMenu:{
+            forward:"轉發",
+            delete:" 刪除",
+            deleteTips: "確定要刪除這條收藏嗎？",
+            cancel:"取消",
+            confirm:"確定",
+          },
+          SearchResult:{
+            searchResult:'“{searchKeyword}”的搜索结果',
+            searchRange:'搜索范围：',
+            image:'圖片',
+            video:'視頻',
+            file:'文件',
+            link:'連結',
+            message:'聊天記錄',
+            all:'全部收藏',
           }
         }
       },

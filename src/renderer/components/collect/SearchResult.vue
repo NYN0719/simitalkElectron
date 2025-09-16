@@ -2,12 +2,12 @@
   <div class="search-result">
     <!-- 搜索结果标题 -->
     <div class="search-header">
-      <h3>"{{ searchKeyword }}"的搜索结果</h3>
+      <h3> {{ getI18nPath('searchResult',{searchKeyword}) }}</h3>
     </div>
 
     <!-- 搜索范围筛选 -->
     <div class="search-filters" v-if="availableFilters.length > 1">
-      <span class="filter-label">搜索范围：</span>
+      <span class="filter-label">{{ getI18nPath('searchRange') }}</span>
       <div class="filter-buttons">
         <button 
           v-for="filter in availableFilters"
@@ -89,7 +89,8 @@ import { ref, computed, watch, nextTick, onMounted } from 'vue'
 import { ElEmpty } from 'element-plus'
 import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem } from './MessageTypes'
 import { formatDay } from '@/common/utils/time'
-
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
   searchKeyword: {
     type: String,
@@ -121,11 +122,11 @@ const setActiveFilter = (filter) => {
 
 // 文件类型映射
 const fileTypeMap = {
-  '6': { key: 'image', label: '图片', filter: (item) => item.fileType === '6' },
-  '12': { key: 'video', label: '视频', filter: (item) => item.fileType === '12' },
-  '7': { key: 'file', label: '文件', filter: (item) => item.fileType === '7' },
-  '8': { key: 'link', label: '链接', filter: (item) => item.fileType === '8' },
-  'message': { key: 'message', label: '聊天记录', filter: (item) => item.fileType === '9' || item.fileType === '10' }
+  '6': { key: 'image', label: getI18nPath('image'), filter: (item) => item.fileType === '6' },
+  '12': { key: 'video', label: getI18nPath('video'), filter: (item) => item.fileType === '12' },
+  '7': { key: 'file', label: getI18nPath('file'), filter: (item) => item.fileType === '7' },
+  '8': { key: 'link', label: getI18nPath('link'), filter: (item) => item.fileType === '8' },
+  'message': { key: 'message', label: getI18nPath('message'), filter: (item) => item.fileType === '9' || item.fileType === '10' }
 }
 
 // 计算可用的筛选器
@@ -140,7 +141,7 @@ const availableFilters = computed(() => {
   // 总是添加"全部"选项
   filters.push({
     key: 'all',
-    label: '全部收藏'
+    label: getI18nPath('all')
   });
 
   // 根据实际存在的类型添加筛选器

@@ -17,7 +17,7 @@
       </div>
     </div>
     <!-- 第一条消息是图片或者视频 -->
-    <div v-if="isFirstImg || isFirstVideo" class="firstPreview" @click.capture>
+    <div v-if="isFirstImg || isFirstVideo" class="first-preview" @click.capture>
       <ImgHebingMsg
         :msg="firstChatContent"
         :collectId="item.id"
@@ -40,6 +40,8 @@ import {
   ImgHebingMsg,
   VideoHebingMsg,
 } from "@/components/collect/HeBingMessage/index";
+import { DOWNLOAD_STATUS } from "./index"
+
 const { ipcRenderer } = window.electron;
 
 const props = defineProps({
@@ -54,7 +56,12 @@ const parseChatContent = computed(() => {
   return JSON.parse(props.item.chatContent);
 });
 const firstChatContent = computed(() => {
-  return parseChatContent.value.length ? parseChatContent.value[0] : {};
+  const res = parseChatContent.value.length ? parseChatContent.value[0] : {};
+  res.downloadStatus = res.downloadStatus ?? DOWNLOAD_STATUS.SILENCE
+   if(isFirstVideo){
+    res.videoImageDownloadStatus = res.videoImageDownloadStatus ?? DOWNLOAD_STATUS.SILENCE
+  }
+  return res
 });
 const isFirstImg = computed(() => {
   if (parseChatContent.value.length === 0) return false;
@@ -133,6 +140,14 @@ const parseFirstChatMessage = (firstChatMessage) => {
   }
   .first-preview {
     pointer-events: none;
+    :deep(.item-preview){
+      width: 76px;
+      height: 76px;
+      .video-img{
+        width: 100%;
+        height: 100%
+      }
+    }
   }
 }
 </style>

@@ -20,7 +20,7 @@
                             <div class="user-time">{{ chatFormatTimestamp(msg.createdAt) }}</div>
                         </div>
                         <div class="message-header-right_bot"
-                            @contextmenu.prevent="(e) => handleContextMenu(e, msg)">
+                           >
                             <!-- 文本 -->
                             <TextHebingMsg :msg="msg" v-if="msg.messageType == 0" />
                             <!-- 图片 -->

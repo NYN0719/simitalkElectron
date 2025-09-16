@@ -859,13 +859,33 @@ export default {
         },
         collect:{
           index:{
-            search:'Search files, links, images & videos, chat records',
+            search:'Search files, links, chat records',
             all:'All Collections',
             recent:'Recently Used',
             link:'Links',
             img:'Images & Videos',
             message:'Chat Records',
-            file:'Files'
+            file:'Files',
+            deleteSuccess:'Delete successfully',
+            deleteFail:'Delete failed',
+            noData:'No collections',
+          },
+          CollectionContextMenu:{
+            forward:"Forward",
+            delete:" Delete",
+            deleteTips:"Are you sure you want to delete this collection?",
+            cancel:"Cancel",
+            confirm:"Confirm",
+          },
+          SearchResult:{
+            searchResult:'search result for "{searchKeyword}"',
+            searchRange:'Search range:',
+            image:'Images',
+            video:'Videos',
+            file:'Files',
+            link:'Links',
+            message:'Chat Records',
+            all:'All Collections',
           }
         }
       },
