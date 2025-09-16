@@ -370,6 +370,7 @@ export default {
           muteMyself: '您已被禁言',
           cancelMuteMyself: '您已被取消禁言',
           inviteTips:'群聊邀請已發送給群主及管理員，請等待群主及群管理員的確認',
+          changedGroupName: "群主修改了群聊名稱",
 
         },
         contextMenu: {

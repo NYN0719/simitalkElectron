@@ -375,6 +375,7 @@ export default {
           muteMyself: 'You were muted',
           cancelMuteMyself: 'You were unmuted',
           inviteTips:'The group invite has been sent to the group owner and admins. Please wait for their confirmation.',
+          changedGroupName: "The group owner modified the group name",
 
         },
         contextMenu: {

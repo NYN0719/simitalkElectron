@@ -444,6 +444,9 @@ const isHasTranslateContent = computed(()=>{
         
       </p>
     </div>
+    <div v-else-if="chatItem.msgType === MESSAGE_TYPE.CHANGEDGROUPNAME" class="chat-item-revoke">
+      <p>{{ getI18nPath('changedGroupName') }}</p>
+    </div>
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.ADDGROUP" class="chat-item-revoke">
       <p>{{ getAddGroupMsg() }}</p>
     </div>
