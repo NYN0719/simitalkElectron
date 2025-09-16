@@ -400,6 +400,27 @@ class CollectionManager {
       });
     });
   }
+  // 获取全部数据 未删除的数据
+  async getAllCollectionList(){
+    const sql = `SELECT * FROM ${this.tableName} WHERE isDeleted = 0 ORDER BY
+      CASE WHEN operateTime IS NOT NULL THEN operateTime ELSE createTime END DESC`;
+    const db = getDatabaseConnection();
+    return new Promise((resolve, reject) => {
+      db?.all(sql, (err, rows: any[]) => {
+        if (err) {
+          console.error("getAllCollectionList error:", err);
+          reject(err);
+        } else {
+          // 转换数据类型
+          const collections = rows.map((row) => ({
+            ...row,
+            isDeleted: row.isDeleted === 1,
+          }));
+          resolve(collections);
+        }
+      });
+    });
+  }
 }
 
 export default CollectionManager.getInstance();

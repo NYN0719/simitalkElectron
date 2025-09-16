@@ -36,15 +36,27 @@
 
     <!-- 右侧内容区域 -->
     <div class="collect-main" >
-      <!-- 顶部标题栏 -->
-      <div class="main-header">
-        <div class="header-title">
-          <h2>{{ getCurrentCategoryLabel() }}</h2>
+      <!-- 搜索结果页面 -->
+      <SearchResult 
+        v-if="showSearchResult"
+        :search-keyword="searchKeyword"
+        :search-results="collectionList"
+        :loading="loading"
+        @item-click="handleCardClick"
+        @contextmenu="handleSearchResultContextMenu"
+      />
+      
+      <!-- 正常收藏列表页面 -->
+      <template v-else>
+        <!-- 顶部标题栏 -->
+        <div class="main-header">
+          <div class="header-title">
+            <h2>{{ getCurrentCategoryLabel() }}</h2>
+          </div>
         </div>
-      </div>
 
-      <!-- 收藏内容列表 -->
-      <div class="collect-content" v-loading="loading" ref="collectConentRef">
+        <!-- 收藏内容列表 -->
+        <div class="collect-content" v-loading="loading" ref="collectConentRef">
         <div v-if="collectionList.length === 0" class="empty-state">
           <el-empty description="暂无收藏内容" />
         </div>
@@ -101,7 +113,8 @@
             </div>
           </div>
         </div>
-      </div>
+        </div>
+      </template>
     </div>
     
     <!-- 右键菜单 -->
@@ -122,10 +135,11 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, nextTick, watch } from 'vue'
 import { useCollection } from '@/composables/useCollection'
 import { VideoItem, ImageItem, FileItem, LinkItem, ChatItem } from './MessageTypes'
 import CollectionContextMenu from './CollectionContextMenu.vue'
+import SearchResult from './SearchResult.vue'
 import all from '@/assets/images/collect/all.png'
 import recent from '@/assets/images/collect/recent.png'
 import link from '@/assets/images/collect/link.png'
@@ -158,6 +172,11 @@ const {
 // 响应式数据
 const searchKeyword = ref('')
 const activeCategory = ref('all')
+
+// 计算是否显示搜索结果页面
+const showSearchResult = computed(() => {
+  return searchKeyword.value && searchKeyword.value.trim() !== ''
+})
 
 // 右键菜单相关
 const contextMenuRef = ref(null)
@@ -192,16 +211,26 @@ const collectConentRef = ref(null)
 // 切换分类
 const switchCategory = async (type) => {
   activeCategory.value = type
+  // 如果在搜索状态下切换分类，清空搜索
+  if (searchKeyword.value && searchKeyword.value.trim() !== '') {
+    searchKeyword.value = ''
+  }
   await filterByType(type === 'all' ? null : type)
    nextTick(() => {
     // 滚动到顶部
-    collectConentRef.value.scrollTop = 0
+    collectConentRef.value?.scrollTop && (collectConentRef.value.scrollTop = 0)
   })
 }
 
 // 搜索处理
 const handleSearch = async () => {
-  await searchCollections(searchKeyword.value)
+  // 如果有搜索关键词，重置分类选择
+  if (searchKeyword.value && searchKeyword.value.trim() !== '') {
+    activeCategory.value = 'search'
+    await searchCollections(searchKeyword.value)
+  }else{
+     activeCategory.value = 'all'
+  }
 }
 
 
@@ -226,6 +255,9 @@ const handleContextMenu = (event, item) => {
   currentContextItem.value = item
   contextMenuRef.value?.show(event, item)
 }
+const handleSearchResultContextMenu = ({event,item})=>{
+  handleContextMenu(event, item)
+}
 
 // 处理删除收藏
 const handleDeleteCollection = async (item) => {
@@ -233,7 +265,11 @@ const handleDeleteCollection = async (item) => {
     const success = await removeCollection(item.id)
     if (success) {
       ElMessage.success('删除成功')
-      await getCollectionListByType()
+      if(searchKeyword.value){
+        await handleSearch()
+      }else{
+        await getCollectionListByType()
+      }
     } else {
       ElMessage.error('删除失败')
     }
@@ -248,6 +284,14 @@ const handleCloseContextMenu = () => {
   currentContextItem.value = null
 }
 
+
+// 监听搜索关键词变化
+watch(searchKeyword, (newVal) => {
+  // 如果搜索框被清空，重新加载当前分类的数据
+  if (!newVal || newVal.trim() === '') {
+    getCollectionListByType()
+  }
+})
 
 // 组件挂载时获取数据
 onMounted(async() => {

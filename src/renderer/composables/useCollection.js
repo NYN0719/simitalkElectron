@@ -2,13 +2,20 @@ import { ref, reactive, onUnmounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useAsyncData } from '@/api'
 const { ipcRenderer } = window.electron;
-import { MESSAGE_TYPE ,FORWARD_MSG_TYPE} from '@/constants'
+import { MESSAGE_TYPE, FORWARD_MSG_TYPE } from '@/constants'
 import { getState, getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath, code2Translate } = useI18nPath('message.renderer.composables.useCollection');
 import { createMessage } from "@/common/plugins/globalMessage";
 import { messageIdGenerator } from "@/common/utils/encrypt";
-
+const FILE_TYPE = {
+  IMAGE: '6',
+  VIDEO: '12',
+  FILE: '7',
+  LINK: '8',
+  SINGLE_CHAT: '9',
+  GROUP_CHAT: '10',
+}
 export function useCollection() {
   const loading = ref(false)
   const collections = ref([])
@@ -124,7 +131,64 @@ export function useCollection() {
    */
   const searchCollections = async (keyword) => {
     filters.keyword = keyword
-    return await getCollectionsByType()
+    if (!keyword || keyword.trim() === '') {
+      // 如果没有搜索关键词，返回当前类型的数据
+      return await getCollectionsByType()
+    }
+
+    // 有搜索关键词时，获取全量数据进行搜索
+    loading.value = true
+    try {
+      const allData = await ipcRenderer.invoke('getAllCollectionList')
+      const searchResults = filterCollectionsByKeyword(allData, keyword.trim())
+      collections.value = searchResults
+      return searchResults
+    } catch (error) {
+      console.error('搜索收藏错误:', error)
+      return []
+    } finally {
+      loading.value = false
+    }
+  }
+
+  /**
+   * 根据关键词过滤收藏数据
+   */
+  const filterCollectionsByKeyword = (data, keyword) => {
+    if (!keyword) return data
+
+    const lowerKeyword = keyword.toLowerCase()
+
+    return data.filter(item => {
+      item.fileType = String(item.fileType)
+      // 搜索用户名
+      if (item.sendUserName && item.sendUserName.toLowerCase().includes(lowerKeyword)) {
+        return true
+      }
+
+      // 搜索文件名
+      if (![FILE_TYPE.IMAGE, FILE_TYPE.VIDEO].includes(item.fileType) && item.fileName && item.fileName.toLowerCase().includes(lowerKeyword)) {
+        return true
+      }
+
+      // 搜索聊天记录内容
+      if (item.chatContent&&[FILE_TYPE.SINGLE_CHAT, FILE_TYPE.GROUP_CHAT].includes(item.fileType)) {
+        try {
+          const chatList = JSON.parse(item.chatContent)
+          if (Array.isArray(chatList)) {
+            return chatList.some(chat => {
+              const text = chat.text??''
+              const user = chat.user.name??''
+              return text.toLowerCase().includes(lowerKeyword)||user.toLowerCase().includes(lowerKeyword)
+            })
+          }
+        } catch (error) {
+          console.log('chatContent解析失败',error)
+        }
+      }
+
+      return false
+    })
   }
 
   /**
@@ -241,7 +305,8 @@ export function useCollection() {
     resetFilters,
     refresh,
     syncCollectToTable,
-    handleForwardCollection
+    handleForwardCollection,
+    filterCollectionsByKeyword
   }
 }
 
@@ -264,8 +329,8 @@ function createImageMessage(item, userInfo) {
       userGroupNick: '',
       userNick: userInfo.userNick,
     },
-    localUrl:item.localUrl,
-    msgContent:JSON.stringify({
+    localUrl: item.localUrl,
+    msgContent: JSON.stringify({
       picWidth: item.height || 200,
       picHeight: item.width || 200,
       picSuffix: item.oriFileUrl.split('.').pop(),
@@ -298,9 +363,9 @@ function createFileMessage(item, userInfo) {
       userNick: userInfo.userNick,
     },
     localUrl: item.localUrl,
-    msgContent:JSON.stringify({
+    msgContent: JSON.stringify({
       fileName: item.fileName,
-      fileSize: item.fileSize||item.fileSizeStr,
+      fileSize: item.fileSize || item.fileSizeStr,
       fileSuffix: getFileSuffix(item.fileName),
       fileType: getFileType(item.fileName),
       localUrl: item.localUrl,
@@ -330,7 +395,7 @@ function createVideoMessage(item, userInfo) {
       userNick: userInfo.userNick,
     },
     localUrl: item.localUrl,
-    msgContent:JSON.stringify({
+    msgContent: JSON.stringify({
       fileName: item.fileName,
       fileSize: item.fileSizeStr,
       fileSuffix: getFileSuffix(item.fileName),
@@ -365,7 +430,7 @@ function createLinkMessage(item, userInfo) {
       userGroupNick: '',
       userNick: userInfo.userNick,
     },
-    msgContent:JSON.stringify({
+    msgContent: JSON.stringify({
       content: item.oriFileUrl,
       name: item.fileName,
       logo: item.linkIconUrl,
@@ -386,19 +451,19 @@ function createChatMessage(item) {
       msgList = item.chatContent
     }
     // 确保每条消息都有正确的结构
-    return msgList.map(e=>{
-      if(e.messageType===MESSAGE_TYPE.TEXT){
+    return msgList.map(e => {
+      if (e.messageType === MESSAGE_TYPE.TEXT) {
         return {
           ...e,
           ...e.user,
-          msgType:e.messageType,
-          msgContent:e.text
+          msgType: e.messageType,
+          msgContent: e.text
         }
-      }else{
+      } else {
         return {
           ...e,
           ...e.user,
-          msgType:e.messageType,
+          msgType: e.messageType,
         }
       }
     })

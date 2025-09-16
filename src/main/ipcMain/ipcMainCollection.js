@@ -114,6 +114,17 @@ ipcMain.handle("updateCollectOperateTime", async (event, collectionId) => {
     return { success: false, error: error.message };
   }
 });
+
+// 获取全部收藏数据
+ipcMain.handle("getAllCollectionList", async (event) => {
+  try {
+    const result = await CollectionManager.getAllCollectionList();
+    return result;
+  } catch (error) {
+    console.error("getAllCollectionList error:", error);
+    return [];
+  }
+});
 // 获取收藏的聊天记录类似数据
 const getHebingCollectData = async(collectId)=>{
   const currentCollectData = await CollectionManager.getCollectionById(collectId);
