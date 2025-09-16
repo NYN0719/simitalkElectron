@@ -4,7 +4,7 @@
             <h2>{{ chatTitle }}</h2>
         </div>
 
-        <div class="hebing-messages">
+        <div class="hebing-messages" v-loading="loading">
             <template v-if="messages.length">
                 <div v-for="(msg, index) in messages" :key="index" class="message-item">
                     <div class="message-header-left" v-if="!isSameUserAsPrevious(index)">
@@ -42,9 +42,6 @@
                     </div>
                 </div>
             </template>
-            <div v-else class="empty-state">
-                <p>暂无聊天记录</p>
-            </div>
         </div>
     </div>
 </template>
@@ -87,9 +84,11 @@ onMounted(async () => {
     })
 });
 
+const loading = ref(false)
 // 加载聊天消息
 const loadChatMessages = async (chatId) => {
     try {
+        loading.value = true
         const result = await ipcRenderer.invoke('get-collected-chat-messages', chatId);
         if (result && result.messages) {
             messages.value = result.messages;
@@ -97,6 +96,8 @@ const loadChatMessages = async (chatId) => {
         }
     } catch (error) {
         console.error('加载聊天记录失败:', error);
+    } finally{
+        loading.value = false
     }
 };
 
@@ -239,15 +240,4 @@ const isSameUserAsPrevious = (currentIndex) => {
     font-style: italic;
 }
 
-.empty-state {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 200px;
-
-    p {
-        color: #999;
-        font-size: 16px;
-    }
-}
 </style>

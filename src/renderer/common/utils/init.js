@@ -121,7 +121,6 @@ const getFriendListAndGroupList = async () => {
 const getGroupList = async () => {
   try {
     const global = await getState()
-    console.log('22222',global)
     if (!global) {
       return
     }
