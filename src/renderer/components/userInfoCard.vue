@@ -502,7 +502,7 @@ async function editMarkName(){
           min-width: 30px;
           font-size: calc(var(--global-font-size) * 0.75);
           color: #7f7f7f;
-          width: 20%;
+          width: 25%;
         }
         .remark-input {
           height: 18px;
