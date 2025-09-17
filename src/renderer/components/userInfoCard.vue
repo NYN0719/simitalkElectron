@@ -6,6 +6,7 @@ import { useChatStore } from "@/store/pinia";
 import { ElMessage } from "element-plus";
 import { MoreFilled } from "@element-plus/icons-vue";
 import UserMenuDropdown from "./userMenuDropdown.vue";
+import ReportItem from "./reportItem.vue";
 import { displacementDecrypt } from "@/common/utils/encrypt";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
@@ -28,6 +29,7 @@ const inputMarkName = ref(false);
 const showEditIcon = ref(false);
 const markNameInputRef = ref(null);
 const showMenu = ref(false);
+const reportShow = ref(false);
 
 // 计算字符长度，中文算2个字符，其他算1个
 const calculateCharLength = (str) => {
@@ -248,6 +250,7 @@ function toggleMenu() {
 function closeMenu() {
   showMenu.value = false;
 }
+
 </script>
 <template>
   <div class="userinfo-card" v-if="userInfoCardObj.show">
@@ -269,6 +272,7 @@ function closeMenu() {
           :visible="showMenu"
           :userId="Number(userInfoCardObj?.userInfo?.userId)"
           @close="closeMenu"
+          @hideCard="hideCard"
         />
       </div>
 

@@ -147,6 +147,18 @@ export default {
     url: "/v1/user/addBlackList",
     glbUrl: "/v1/user/addBlackCollection",
   },
+  // 黑名单列表
+  blackList: {
+    method: "get",
+    url: "/v1/user/blackList",
+    glbUrl: "/v1/user/blackSet",
+  },
+  // 移除黑名单
+  removeBlackList: {
+    method: "post",
+    url: "/v1/user/removeBlackList",
+    glbUrl: "/v1/user/deleteBlackCollection",
+  },
   //   新增举报
   addReport: {
     method: "post",
@@ -419,5 +431,11 @@ export default {
     method: 'post',
     url: '/v1/user/loginPhoneCheck',      //国内无该功能，和国外接口保持一致
     glbUrl: '/v1/user/loginPhoneCheck'
-  }
+  },
+  // 删除联系人
+  deleteFriend: {
+    method: 'post',
+    url: '/v1/user/deleteFriend',
+    glbUrl: '/v1/user/deleteFriend'
+  },
 };
