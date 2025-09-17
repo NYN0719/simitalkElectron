@@ -333,12 +333,17 @@ onMounted(() => {
   padding: 24px 32px 16px;
   background-color: #EDEDED;
   border-bottom: 1px solid #D5D5D5;
-  
+  max-width: calc(100vw - 305px);
+  box-sizing: border-box;
   h3 {
     margin: 0;
     font-size: 20px;
     font-weight: 500;
     color: #333333;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
