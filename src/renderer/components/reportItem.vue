@@ -32,7 +32,7 @@ const isDisabled = computed(() => {
   return reportName.value && textarea.value;
 });
 const getReportList = async () => {
-  const reportReasonRes = await useAsyncData("reportReasonList",{systemLanguage:locale.value == 'zh_CN' ? 'zh-CN': locale.value == 'zh_TW' ? 'zh-Hant-tw':'en-us'});
+  const reportReasonRes = await useAsyncData("reportReasonList",{systemLanguage:locale.value == 'zh_CN' ? 'zh-CN': locale.value == 'zh_TW' ? 'zh-Hant-tw':locale.value == 'ru' ? 'ru' : 'en-us'});
   reportList.value = reportReasonRes.content.data;
 };
 getReportList();
