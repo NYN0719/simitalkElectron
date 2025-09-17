@@ -14,6 +14,7 @@ files:
   - 'resources/**'
   - 'out/**'
   - 'build/**'
+  - 'package.json'
 # asar: true
 asarUnpack:
   - resources/**
@@ -41,7 +42,9 @@ mac:
   # notarize: 
   #   - teamId: 6X97AH5URL
   hardenedRuntime: true
-  # identity: "Developer ID Installer: NEXTAURA TECHNOLOGY COMPANY LIMITED (6X97AH5URL)"
+  identity: "NEXTAURA TECHNOLOGY COMPANY LIMITED (6X97AH5URL)"
+  gatekeeperAssess: false
+  type: distribution
 dmg:
   artifactName: ${name}-GLOBAL-${buildVersion}-dev.${ext}
 linux:
