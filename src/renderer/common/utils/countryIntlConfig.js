@@ -42,6 +42,7 @@ class CountryIntlConfig {
       zh_CN: "输入国家/地区名称",
       zh_TW: "輸入國家/地區名稱",
       en_US: "Enter country/region name",
+      ru: "Введите название страны/региона",
     };
     return placeholders[language] || placeholders["en_US"];
   }

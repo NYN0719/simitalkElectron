@@ -49,7 +49,8 @@ const props = defineProps({
 const languageOptions = [
   { value: 'zh_CN', label: '简体中文' },
   { value: 'zh_TW', label: '繁體中文' },
-  { value: 'en_US', label: 'English' }
+  { value: 'en_US', label: 'English' },
+  { value: 'ru', label: 'Русский' }
 ]
 
 const currentLanguage = computed(() => {
