@@ -85,6 +85,7 @@
   },
   "devDependencies": {
     "@electron-toolkit/eslint-config": "^1.0.1",
+    "@electron/notarize": "^3.1.0",
     "@rushstack/eslint-patch": "^1.6.1",
     "@types/node": "^24.0.1",
     "@vitejs/plugin-vue": "^5.0.3",
@@ -99,44 +100,6 @@
     "vite": "^5.0.12",
     "vue": "^3.4.15",
     "vue-router": "^4.3.0"
-  },
-  "build": {
-    "productName": "私米",
-    "files": [
-      "!**/devtools/**",
-      "!**/vue-js-devtools/**"
-    ],
-    "mac": {
-      "appId": "com.simitalk.app",
-      "icon": "resources/icon.icns",
-      "identity": null,
-      "hardenedRuntime": false,
-      "target": [
-        {
-          "target": "dmg"
-        }
-      ]
-    },
-    "win": {
-      "target": "nsis",
-      "icon": "resources/icon.ico",
-      "sign": false
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true
-    },
-    "linux": {
-      "icon": "resources/icon.png"
-    },
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "CLChater",
-        "repo": "私米",
-        "channel": "beta"
-      }
-    ]
   },
   "peerDependencies": {
     "element-plus": "2.10.4"
