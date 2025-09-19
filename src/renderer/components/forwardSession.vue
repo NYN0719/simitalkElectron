@@ -181,6 +181,22 @@
                   <div v-if="item.msgType == 5" class="contentClass">
                     {{ item.fileName }} {{ getI18nPath("file") }}
                   </div>
+                  <div v-if="item.msgType == 6" class="contentClass">
+                    <div class="userInfoCard">
+                      <div class="card-content">
+                        <div class="card-header">
+                          <img :src="parsedData(item).userHeadUrl" alt="card avatar">
+                        </div>
+                        <div class="card-body">
+                          <div class="card-title">{{ parsedData(item).userNick }}</div>
+                          <div>{{ parsedData(item).userName }}</div>
+                        </div>
+                      </div>
+                      <div class="card-footer">
+                        个人名片
+                      </div>
+                    </div>
+                  </div>
                   <div v-if="item.msgType == 70" class="contentClass">
                     {{ getI18nPath("outLink") }}
                   </div>
@@ -394,7 +410,7 @@ watch(
 
 const parsedData = (item) => {
   try {
-    if (item?.msgType == 25) {
+    if (item?.msgType == 25 || item?.msgType == 6) {
       return JSON.parse(item?.msgContent);
     }
   } catch (e) {
@@ -656,7 +672,8 @@ const submitForwardOneByOne = async () => {
         data.msgContent = getChatItemContent(data);
         data.msgType = 0;
       }
-      console.log('data',data)
+      
+      
       const message = messageManager.getMessage(data);
       sendForwardMessage.messageList[i].push(message);
     });
@@ -1115,6 +1132,54 @@ onMounted(async () => {
 }
 .forwardMessageClass{
   border: #f2f2f2 solid 1px;
+}
+
+.userInfoCard{
+  width: 200px;
+  border: #eaeaea solid 1px;
+  border-radius: 10px;
+  padding: 10px;
+  margin: 0 auto;
+  .card-content{
+    display: flex;
+  }
+  .card-header{
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    overflow: hidden;
+    img{
+      width: 100%;
+      height: 100%;
+    }
+  }
+  .card-body{
+    margin-left: 10px;
+    color: #999;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    .card-title{
+      color: #000;
+      font-size: 16px;
+    }
+    .card-id{
+      font-size: 14px;
+      color: #999;
+    }
+    .card-name{
+      font-size: 16px;
+      font-weight: bold;
+    }
+  }
+  .card-footer{
+    font-size: 14px;
+    color: #999;
+    text-align: left;
+    margin-top: 10px;
+    border-top: #eaeaea solid 1px;
+    padding-top: 10px;
+  }
 }
 </style>
 <style>

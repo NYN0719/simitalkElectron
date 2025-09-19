@@ -17,6 +17,7 @@ import { getOutLinkMsg,insertOutLinkChart,updateOutLinkSession } from "./sendOut
 import { store } from "../ele-store";
 import sendHeBingMessage from "./sendHeBingMessage.js";
 import { msgRiskInfoToEarlywarningKeyword } from "../sensitiveWordsManager";
+import { getCardMsg,insertCardMsg } from "./sendCardMsg";
 // 逐条转发 单条转发
 async function sendForward(data) {
   const { forwardMsgType } = data;
@@ -54,10 +55,26 @@ async function sendForwardOneByOne(data) {
           await insertOutLinkChart(value[i]);
           await updateOutLinkSession(value[i]);
           value[i] = getOutLinkMsg(value[i]);
+        }else if (value[i].messageType === MESSAGETYPE.CARD) {
+          const visitingCard = JSON.parse(value[i].msgContent);
+          const localData = {...value[i]};
+          localData.msgContent = JSON.stringify({
+            cardNick: visitingCard.userNick,
+            cardName: visitingCard.userName,
+            cardAvatarURL: visitingCard.userHeadUrl,
+            cardID: visitingCard.userId,
+            cardAccount: '',
+          })
+          await insertChart(localData);
+          await updateChartSession(localData);
+          console.log('value[i]',getCardMsg(value[i]))
+          value[i] = getCardMsg(value[i]);
         }
       }
     }
+    
     const socketMsg = getSendForwardMessage(messageList);
+    console.log('socketMsg',JSON.stringify(socketMsg))
     sendMsg(socketMsg);
   } catch (error) {
     console.error('sendForwardOneByOne error', error)

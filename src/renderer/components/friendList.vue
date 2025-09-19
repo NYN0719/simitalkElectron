@@ -490,7 +490,7 @@ function closeFriendMenu() {
                   <el-icon><MoreFilled /></el-icon>
                   <UserMenuDropdown
                     :visible="showFriendMenu"
-                    :userId="Number(selectedfriend?.userId)"
+                    :userInfo="selectedfriend"
                     @close="closeFriendMenu"
                   />
                 </div>

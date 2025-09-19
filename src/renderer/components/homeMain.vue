@@ -1559,7 +1559,7 @@ const handleBannerClick = (event) => {
                 </div>
                 <img src="../assets/images/icon_arrow.png" alt="" />
               </div>
-              
+              <!-- 举报 -->
               <div @click="reportclcik">
                 <div>
                   <p class="top-box-title">{{ getI18nPath("report") }}</p>

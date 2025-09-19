@@ -270,7 +270,7 @@ function closeMenu() {
         <el-icon><MoreFilled /></el-icon>
         <UserMenuDropdown
           :visible="showMenu"
-          :userId="Number(userInfoCardObj?.userInfo?.userId)"
+          :user-info="userInfoCardObj?.userInfo"
           @close="closeMenu"
           @hideCard="hideCard"
         />
