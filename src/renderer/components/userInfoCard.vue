@@ -28,6 +28,7 @@ const userInfoCardObj = computed(() => {
 const inputMarkName = ref(false);
 const showEditIcon = ref(false);
 const markNameInputRef = ref(null);
+const tempMarkName = ref(''); // 临时存储编辑中的备注名
 const showMenu = ref(false);
 const reportShow = ref(false);
 
@@ -53,7 +54,7 @@ const toggleMarkNameInput = async (event) => {
   inputMarkName.value = true;
 };
 const updateFriendMarkName = async () => {
-  const markName = userInfoCardObj.value.userInfo.markName;
+  const markName = tempMarkName.value;
   const charLength = calculateCharLength(markName);
   if (charLength > 20) {
     createMessage(getI18nPath("remarkLongTips"));
@@ -82,14 +83,15 @@ const updateFriendMarkName = async () => {
   const reData = {
     userId: userInfo.id,
     friendUserId: userInfoCardObj.value.userInfo.userId,
-    friendMarkName:
-      userInfoCardObj.value.userInfo.markName ||
-      userInfoCardObj.value.userInfo.userNick,
+    friendMarkName: markName || userInfoCardObj.value.userInfo.userNick,
   };
   const userUpdateFriendMarkNameObj = await useAsyncData(
     "userUpdateFriendMarkName",
     reData
   );
+  
+  // 保存成功后更新原始数据
+  userInfoCardObj.value.userInfo.markName = markName;
   inputMarkName.value = false;
 
   getFriendListAndGroupList();
@@ -225,6 +227,8 @@ const handleInputBlur = (event) => {
   if (event.relatedTarget && event.relatedTarget.tagName === "BUTTON") {
     return;
   }
+  // 失去焦点时恢复原始值
+  tempMarkName.value = userInfoCardObj.value.userInfo.markName || '';
   inputMarkName.value = false;
 };
 
@@ -238,6 +242,8 @@ function startVoiceCall() {
 }
 
 async function editMarkName() {
+  // 初始化临时变量为当前备注名
+  tempMarkName.value = userInfoCardObj.value.userInfo.markName || '';
   inputMarkName.value = true;
   await nextTick();
   markNameInputRef.value?.focus();
@@ -346,7 +352,7 @@ function closeMenu() {
         >
           <p class="userinfo-title">{{ getI18nPath("remark") }}</p>
           <el-input
-            v-model="userInfoCardObj.userInfo.markName"
+            v-model="tempMarkName"
             :placeholder="getI18nPath('iuputRemark')"
             class="remark-input"
             v-if="inputMarkName"

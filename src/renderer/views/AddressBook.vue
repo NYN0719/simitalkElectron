@@ -30,7 +30,7 @@
           <div class="search-box">
             <el-input
               v-model="searchKeyword"
-              placeholder="搜索"
+              placeholder="支持搜索昵称、备注、CID"
               prefix-icon="Search"
               clearable
               @input="handleSearch"
@@ -92,7 +92,7 @@
         <div class="footer-actions" v-show="selectedCount > 0">
           <div class="selection-info">
             <span>已选择 {{ selectedCount }} 人</span>
-            <el-link @click="clearSelection" v-if="selectedCount > 0">
+            <el-link @click="clearSelection" v-if="selectedCount > 0" style="color: #5E6B8F;">
               取消选择
             </el-link>
           </div>
@@ -124,8 +124,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch, nextTick } from "vue";
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ref, computed, onMounted, watch,nextTick,h } from "vue";
+import { ElMessage, ElMessageBox, ElCheckbox } from "element-plus";
 import { useAsyncData } from "@/api";
 import { getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
@@ -133,7 +133,6 @@ import useBlack from "@/hook/useBlack";
 const { batchAddBlack, batchRemoveBlack } = useBlack();
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
-import { getFriendList as syncFriendListToDB } from "@/common/utils/init";
 
 // 响应式数据
 const activeTab = ref("all");
@@ -252,7 +251,7 @@ const handleBlacklistAction = async (type = "add") => {
   );
 
   if (selectedContacts.length === 0) {
-    ElMessage.warning("请先选择要操作的联系人");
+    createMessage("请先选择要操作的联系人");
     return;
   }
 
@@ -274,27 +273,50 @@ const handleDeleteAction = async () => {
   );
 
   if (selectedContacts.length === 0) {
-    ElMessage.warning("请先选择要操作的联系人");
+    createMessage("请先选择要操作的联系人");
     return;
   }
-
+  const checkboxStateExit = ref(true); // 使用响应式变量
   try {
-    await ElMessageBox.confirm(
-      `确定要删除选中的 ${selectedContacts.length} 个联系人吗？此操作不可恢复！`,
-      "确认删除",
-      {
-        confirmButtonText: "确定删除",
+    await ElMessageBox.confirm('', `确定要删除选中的 ${selectedContacts.length} 个联系人吗？此操作不可恢复！`, {
+        confirmButtonText: "确定",
         cancelButtonText: "取消",
-        type: "error",
+        showClose: false,
+        center: true,
+        customClass: "group-name-confirm-dialogFriendList",
+        lockScroll: false,
+        modal: true,
+        distinguishCancelAndClose: true,
+        dangerouslyUseHTMLString: false,
+        message: () => h('div', { 
+          style: 'display:flex;flex-direction:column;align-items:flex-start;width:100%;max-width:400px;' 
+        }, [
+          h(ElCheckbox, { 
+            modelValue: checkboxStateExit.value, 
+            'onUpdate:modelValue': (val) => (checkboxStateExit.value = val),
+            style: '--el-checkbox-border-radius: 50%;'
+          }, () => h('span', { 
+            style: 'line-height:1.5;word-wrap:break-word;white-space:normal;' 
+          }, '清理聊天记录同时删除本地图片/视频/文件'))
+        ])
       }
-    );
+    ).then(async () => {
+      if (checkboxStateExit.value) {
+        // 这里调用实际的API
+        // for (const contact of selectedContacts) {
+        //   await deleteContact(contact.id);
+        // }
+      }
+    }).catch(() => {
+      // 用户取消操作
+    });
 
     // 这里调用实际的API
     for (const contact of selectedContacts) {
       // await deleteContact(contact.id);
     }
 
-    ElMessage.success("删除成功");
+    createMessage("删除成功");
     clearSelection();
   } catch {
     // 用户取消操作
@@ -395,12 +417,12 @@ onMounted(async () => {
         app-region: drag;
       }
       .nav-item {
-        padding: 18px 20px;
+        padding: 16px 20px;
         cursor: pointer;
         color: #666;
         font-size: 14px;
         transition: all 0.2s;
-        border-bottom: 1px solid #e0e0e0;
+        // border-bottom: 1px solid #e0e0e0;
 
         &:hover {
           background-color: #e8e8e8;
@@ -423,10 +445,11 @@ onMounted(async () => {
       .top-bar {
         height: 48px;
         background-color: #fff;
-        border-bottom: 1px solid #e0e0e0;
+        // border-bottom: 1px solid #e0e0e0;
         display: flex;
         align-items: center;
         padding: 0 20px;
+        color: #000;
         justify-content: space-between;
         app-region: drag;
         .title {
@@ -466,9 +489,9 @@ onMounted(async () => {
         .list-header {
           display: flex;
           align-items: center;
-          padding: 5px 20px;
-          background-color: #fafafa;
-          border-bottom: 1px solid #e0e0e0;
+          padding: 3px 20px;
+          // background-color: #fafafa;
+          border-bottom: 1px solid #ededed;
           font-weight: 500;
           color: #666;
           font-size: 14px;
@@ -486,15 +509,18 @@ onMounted(async () => {
           .nickname-column {
             width: 200px;
             margin-left: 10px;
+            color: #000;
           }
 
           .remark-column {
             flex: 1;
             margin-left: 70px;
+            color: #000;
           }
 
           .cid-column {
             width: 150px;
+            color: #000;
           }
         }
 
@@ -502,8 +528,19 @@ onMounted(async () => {
           display: flex;
           align-items: center;
           padding: 12px 20px;
-          border-bottom: 1px solid #f0f0f0;
           transition: background-color 0.2s;
+          position: relative;
+          
+          // 使用伪元素创建从昵称开始的连续边框
+          &::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 90px; // 复选框(50px) + 头像(40px)
+            right: 0;
+            height: 1px;
+            background-color: #f0f0f0;
+          }
 
           &:hover {
             background-color: #f9f9f9;
@@ -534,18 +571,18 @@ onMounted(async () => {
             width: 200px;
             margin-left: 10px;
             font-weight: 500;
-            color: #333;
+            color: #000;
           }
 
           .remark-column {
             flex: 1;
             margin-left: 20px;
-            color: #666;
+            color: #000;
           }
 
           .cid-column {
             width: 150px;
-            color: #999;
+            color: #000;
             font-family: monospace;
             font-size: 13px;
           }
@@ -564,7 +601,7 @@ onMounted(async () => {
           display: flex;
           align-items: center;
           gap: 10px;
-          color: #666;
+          color: #000;
           font-size: 14px;
         }
 
