@@ -92,7 +92,7 @@
         <div class="footer-actions" v-show="selectedCount > 0">
           <div class="selection-info">
             <span>已选择 {{ selectedCount }} 人</span>
-            <el-link @click="clearSelection" v-if="selectedCount > 0">
+            <el-link @click="clearSelection" v-if="selectedCount > 0" style="color: #5E6B8F;">
               取消选择
             </el-link>
           </div>
@@ -421,7 +421,7 @@ onMounted(async () => {
         color: #666;
         font-size: 14px;
         transition: all 0.2s;
-        border-bottom: 1px solid #e0e0e0;
+        // border-bottom: 1px solid #e0e0e0;
 
         &:hover {
           background-color: #e8e8e8;
@@ -444,10 +444,11 @@ onMounted(async () => {
       .top-bar {
         height: 48px;
         background-color: #fff;
-        border-bottom: 1px solid #e0e0e0;
+        // border-bottom: 1px solid #e0e0e0;
         display: flex;
         align-items: center;
         padding: 0 20px;
+        color: #000;
         justify-content: space-between;
         app-region: drag;
         .title {
@@ -487,8 +488,8 @@ onMounted(async () => {
         .list-header {
           display: flex;
           align-items: center;
-          padding: 5px 20px;
-          background-color: #fafafa;
+          padding: 3px 20px;
+          // background-color: #fafafa;
           border-bottom: 1px solid #e0e0e0;
           font-weight: 500;
           color: #666;
@@ -503,15 +504,18 @@ onMounted(async () => {
           .nickname-column {
             width: 200px;
             margin-left: 10px;
+            color: #000;
           }
 
           .remark-column {
             flex: 1;
             margin-left: 70px;
+            color: #000;
           }
 
           .cid-column {
             width: 150px;
+            color: #000;
           }
         }
 
@@ -519,8 +523,19 @@ onMounted(async () => {
           display: flex;
           align-items: center;
           padding: 12px 20px;
-          border-bottom: 1px solid #f0f0f0;
           transition: background-color 0.2s;
+          position: relative;
+          
+          // 使用伪元素创建从昵称开始的连续边框
+          &::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 90px; // 复选框(50px) + 头像(40px)
+            right: 0;
+            height: 1px;
+            background-color: #f0f0f0;
+          }
 
           &:hover {
             background-color: #f9f9f9;
@@ -551,18 +566,18 @@ onMounted(async () => {
             width: 200px;
             margin-left: 10px;
             font-weight: 500;
-            color: #333;
+            color: #000;
           }
 
           .remark-column {
             flex: 1;
             margin-left: 20px;
-            color: #666;
+            color: #000;
           }
 
           .cid-column {
             width: 150px;
-            color: #999;
+            color: #000;
             font-family: monospace;
             font-size: 13px;
           }
@@ -581,7 +596,7 @@ onMounted(async () => {
           display: flex;
           align-items: center;
           gap: 10px;
-          color: #666;
+          color: #000;
           font-size: 14px;
         }
 
