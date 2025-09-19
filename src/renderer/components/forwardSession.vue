@@ -185,7 +185,11 @@
                     <div class="userInfoCard">
                       <div class="card-content">
                         <div class="card-header">
-                          <img :src="parsedData(item).userHeadUrl" alt="card avatar">
+                          <CommonAvatarImage 
+                            :url="getParseDataProp(item,'userHeadUrl')" 
+                            :name="`user-${getParseDataProp(item,'userId')}`" 
+                            alt="card avatar" 
+                          />
                         </div>
                         <div class="card-body">
                           <div class="card-title">{{ parsedData(item).userNick }}</div>
@@ -417,6 +421,11 @@ const parsedData = (item) => {
     return item?.msgContent;
   }
 };
+
+const getParseDataProp = (item,prop) => {
+  return parsedData(item)[prop];
+}
+
 const getUrl = async (localUrl) => {
   const message = await getImageBase64(localUrl);
   if (message.code == 200) {
@@ -575,7 +584,7 @@ const filteredList = computed(() => {
   const fList = friendList.value
     .map((item) => {
       // 保留原始选中状态
-      const filteredData = item.data
+      let filteredData = item.data
         .map((ele) => {
           const key = ele.userId || ele.id;
           return {
@@ -592,6 +601,11 @@ const filteredList = computed(() => {
             ele.groupName?.toLowerCase().includes(searchKeyLower) ||
             ele.userNick?.toLowerCase().includes(searchKeyLower) 
         );
+
+      if(props.forwardMsgList.length == 1 && props.forwardMsgList[0].msgType == 6){
+        const userInfo = JSON.parse(props.forwardMsgList[0].msgContent);
+        filteredData = filteredData.filter(ele => ele.userId != userInfo.userId);
+      }
 
       return filteredData;
     })
@@ -1148,6 +1162,7 @@ onMounted(async () => {
     height: 40px;
     border-radius: 13px;
     overflow: hidden;
+    min-width: 40px;
     img{
       width: 100%;
       height: 100%;

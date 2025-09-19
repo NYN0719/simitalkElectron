@@ -49,24 +49,14 @@ const chatStore = useChatStore();
 const nowSession = computed(() => chatStore.nowSession);
 const nowGroup = computed(() => chatStore.nowGroup);
 
-const forwardSessionShow = ref(false);
+
 const chatHistoryloading = ref(false);
 
-const forwardMsgList = computed(() => {
-  return chatStore.forwardMsgList;
-});
+
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const groupNameInputRef = ref(null);
 
-watch(
-  () => forwardMsgList.value,
-  (newText) => {
-    if (newText.length > 0) {
-      forwardSessionShow.value = true;
-    }
-  }
-);
 
 //窗口可拖动
 const isDragging = ref(false);
@@ -1705,12 +1695,7 @@ const handleBannerClick = (event) => {
       v-model:groupFileShow="groupFileShow"
       :nowSession="nowSession"
     ></groupFileList>
-    <!-- 转发 -->
-    <forwardSession
-      v-if="forwardSessionShow"
-      v-model:forwardSessionShow="forwardSessionShow"
-      :forwardMsgList="forwardMsgList"
-    ></forwardSession>
+    
     <hebingMsg v-if="chatStore.hebingMsgData.show" />
     <save-file-dialog
       v-if="saveDialogVisible"
