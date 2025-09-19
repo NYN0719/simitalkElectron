@@ -419,5 +419,13 @@ export default {
     method: 'post',
     url: '/v1/user/loginPhoneCheck',      //国内无该功能，和国外接口保持一致
     glbUrl: '/v1/user/loginPhoneCheck'
+  },
+
+  //官方标识接口
+  getUserAuth:{ 
+    method: 'get',
+    url: '/v1/user/getAuth',     //国内无该功能，和国外接口保持一致
+    glbUrl: '/v1/user/getAuth'
   }
+
 };

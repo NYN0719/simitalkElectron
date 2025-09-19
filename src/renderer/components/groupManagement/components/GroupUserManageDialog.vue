@@ -2,6 +2,7 @@
 import { ref, computed, watch } from "vue";
 import { getUserInfo } from "@/store";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import AuthBadge from "@/components/AuthBadge.vue";
 import { useAsyncData } from "@/api";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
@@ -186,9 +187,12 @@ watch(
                            style="width: 100%; height: 100%"
                          />
                        </div>
-                       <span style="padding-bottom:2px; color: #000">{{
-                         data.markName || data.userMarkName || data.userNick
-                       }}</span>
+                       <AuthBadge 
+                         :nickname="data.markName || data.userMarkName || data.userNick"
+                         :userId="data.userId"
+                         type="user"
+                         style="padding-bottom:2px;"
+                       />
                      </el-checkbox>
                    </div>
                  </div>
@@ -212,9 +216,12 @@ watch(
                    style="width: 100%; height: 100%"
                  />
                </div>
-               <span style="padding-bottom:2px; color: #000">{{
-                 data.markName || data.userMarkName || data.userNick
-               }}</span>
+               <AuthBadge 
+                 :nickname="data.markName || data.userMarkName || data.userNick"
+                 :userId="data.userId"
+                 type="user"
+                 style="padding-bottom:2px;"
+               />
                <div class="deleicon" @click.stop="deleSelectFriend(data, i)">
                  <el-icon>
                    <CircleClose />
@@ -291,6 +298,7 @@ watch(
 .header-box {
   width: 36px;
   height: 36px;
+  margin-right: 2px;
 }
 
 .contentListItem {

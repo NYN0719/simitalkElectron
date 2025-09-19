@@ -55,9 +55,13 @@
                         style="width: 100%; height: 100%"
                       />
                     </div>
-                    <span class="markNameClass">{{
-                      item.markName || item.groupName || item.userNick
-                    }}</span>
+                    <AuthBadge 
+                      class="markNameClass"
+                      :nickname="item.markName || item.groupName || item.userNick"
+                      :userId="item.userHeadUrl ? item.userId : null"
+                      :groupId="item.userHeadUrl ? null : item.id"
+                      :type="item.userHeadUrl ? 'user' : 'group'"
+                    />
                   </el-checkbox>
                 </div>
               </div>
@@ -89,9 +93,13 @@
                   style="width: 100%; height: 100%"
                 />
               </div>
-              <span class="markNameClass">{{
-                data.markName || data.groupName || data.userNick
-              }}</span>
+              <AuthBadge 
+                class="markNameClass"
+                :nickname="data.markName || data.groupName || data.userNick"
+                :userId="data.userHeadUrl ? data.userId : null"
+                :groupId="data.userHeadUrl ? null : data.id"
+                :type="data.userHeadUrl ? 'user' : 'group'"
+              />
               <div class="deleicon" @click="deleSelectFriend(data, i)">
                 <el-icon>
                   <CircleClose />
@@ -262,6 +270,7 @@ import useNowSession from "@/hook/useNowSeesion";
 const { nowSession } = useNowSession();
 import ChatItemForward from "@/components/chatItems/chatItemForward.vue";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import AuthBadge from "@/components/AuthBadge.vue";
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { PREVIEW_SOURCE } from "@/constants/index";
@@ -834,6 +843,23 @@ onMounted(async () => {
   color: #000;
   padding-bottom: 2px;
 }
+
+// AuthBadge 组件样式 - 边框宽度跟随昵称长度
+:deep(.auth-container) {
+  display: inline-flex !important;
+  width: auto !important;
+  margin-left: 5px;
+  max-width: 165px;
+  
+  .nickname {
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+.deleicon{
+  margin-left: auto;
+}
 .mt-10 {
   margin-bottom: 20px;
 }
@@ -887,6 +913,7 @@ onMounted(async () => {
 .header-box {
   width: 36px;
   height: 36px;
+  margin-right: 2px;
 }
 .header {
   border-radius: 12px;
@@ -899,7 +926,7 @@ onMounted(async () => {
   max-width: 100%;
   /* 确保不超出父容器 */
   overflow: hidden;
-  padding: 8px 12px;
+  padding: 8px 10px;
   border-radius: 8px;
   transition: background-color 0.2s ease;
   cursor: pointer;
