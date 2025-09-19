@@ -30,7 +30,7 @@
           <div class="search-box">
             <el-input
               v-model="searchKeyword"
-              placeholder="搜索"
+              placeholder="支持搜索昵称、备注、CID"
               prefix-icon="Search"
               clearable
               @input="handleSearch"
@@ -124,8 +124,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch,nextTick } from "vue";
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ref, computed, onMounted, watch,nextTick,h } from "vue";
+import { ElMessage, ElMessageBox, ElCheckbox } from "element-plus";
 import { useAsyncData } from "@/api";
 import { getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
@@ -134,6 +134,7 @@ const { batchAddBlack, batchRemoveBlack } = useBlack();
 
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
+import { createMessage } from "@/common/plugins/globalMessage";
 
 // 响应式数据
 const activeTab = ref("all");
@@ -249,7 +250,7 @@ const handleBlacklistAction = async (type = "add") => {
   );
 
   if (selectedContacts.length === 0) {
-    ElMessage.warning("请先选择要操作的联系人");
+    createMessage("请先选择要操作的联系人");
     return;
   }
 
@@ -274,27 +275,50 @@ const handleDeleteAction = async () => {
   );
 
   if (selectedContacts.length === 0) {
-    ElMessage.warning("请先选择要操作的联系人");
+    createMessage("请先选择要操作的联系人");
     return;
   }
-
+  const checkboxStateExit = ref(true); // 使用响应式变量
   try {
-    await ElMessageBox.confirm(
-      `确定要删除选中的 ${selectedContacts.length} 个联系人吗？此操作不可恢复！`,
-      "确认删除",
-      {
-        confirmButtonText: "确定删除",
+    await ElMessageBox.confirm('', `确定要删除选中的 ${selectedContacts.length} 个联系人吗？此操作不可恢复！`, {
+        confirmButtonText: "确定",
         cancelButtonText: "取消",
-        type: "error",
+        showClose: false,
+        center: true,
+        customClass: "group-name-confirm-dialogFriendList",
+        lockScroll: false,
+        modal: true,
+        distinguishCancelAndClose: true,
+        dangerouslyUseHTMLString: false,
+        message: () => h('div', { 
+          style: 'display:flex;flex-direction:column;align-items:flex-start;width:100%;max-width:400px;' 
+        }, [
+          h(ElCheckbox, { 
+            modelValue: checkboxStateExit.value, 
+            'onUpdate:modelValue': (val) => (checkboxStateExit.value = val),
+            style: '--el-checkbox-border-radius: 50%;'
+          }, () => h('span', { 
+            style: 'line-height:1.5;word-wrap:break-word;white-space:normal;' 
+          }, '清理聊天记录同时删除本地图片/视频/文件'))
+        ])
       }
-    );
+    ).then(async () => {
+      if (checkboxStateExit.value) {
+        // 这里调用实际的API
+        // for (const contact of selectedContacts) {
+        //   await deleteContact(contact.id);
+        // }
+      }
+    }).catch(() => {
+      // 用户取消操作
+    });
 
     // 这里调用实际的API
     for (const contact of selectedContacts) {
       // await deleteContact(contact.id);
     }
 
-    ElMessage.success("删除成功");
+    createMessage("删除成功");
     clearSelection();
   } catch {
     // 用户取消操作
