@@ -130,6 +130,7 @@ import { useAsyncData } from "@/api";
 import { getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 import useBlack from "@/hook/useBlack";
+import { showDeleteContactsConfirm } from "@/common/utils/confirmDialog";
 const { batchAddBlack, batchRemoveBlack } = useBlack();
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
@@ -277,50 +278,27 @@ const handleDeleteAction = async () => {
     createMessage("请先选择要操作的联系人");
     return;
   }
-  const checkboxStateExit = ref(true); // 使用响应式变量
+
   try {
-    await ElMessageBox.confirm('', `确定要删除选中的 ${selectedContacts.length} 个联系人吗？此操作不可恢复！`, {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        showClose: false,
-        center: true,
-        customClass: "group-name-confirm-dialogFriendList",
-        lockScroll: false,
-        modal: true,
-        distinguishCancelAndClose: true,
-        dangerouslyUseHTMLString: false,
-        message: () => h('div', { 
-          style: 'display:flex;flex-direction:column;align-items:flex-start;width:100%;max-width:400px;' 
-        }, [
-          h(ElCheckbox, { 
-            modelValue: checkboxStateExit.value, 
-            'onUpdate:modelValue': (val) => (checkboxStateExit.value = val),
-            style: '--el-checkbox-border-radius: 50%;'
-          }, () => h('span', { 
-            style: 'line-height:1.5;word-wrap:break-word;white-space:normal;' 
-          }, '清理聊天记录同时删除本地图片/视频/文件'))
-        ])
+    const result = await showDeleteContactsConfirm(selectedContacts.length);
+    if (result.confirmed) {
+      // 这里调用实际的API
+      for (const contact of selectedContacts) {
+        // await deleteContact(contact.id);
       }
-    ).then(async () => {
-      if (checkboxStateExit.value) {
-        // 这里调用实际的API
-        // for (const contact of selectedContacts) {
-        //   await deleteContact(contact.id);
-        // }
-      }
-    }).catch(() => {
-      // 用户取消操作
-    });
 
-    // 这里调用实际的API
-    for (const contact of selectedContacts) {
-      // await deleteContact(contact.id);
+      if (result.checkboxValue) {
+        console.log("删除联系人并清理聊天记录和本地文件");
+        // 清理聊天记录和本地文件的逻辑
+      } else {
+        console.log("删除联系人但保留聊天记录");
+      }
+
+      createMessage("删除成功");
+      clearSelection();
     }
-
-    createMessage("删除成功");
-    clearSelection();
-  } catch {
-    // 用户取消操作
+  } catch (error) {
+    console.error("删除联系人失败:", error);
   }
 };
 const getBlackList = async () => {
