@@ -38,7 +38,6 @@ import {
   changeSessionTableDist,
   sendMessage,
 } from "@/common/utils/ipcRendererEvents.js";
-import useBlack from "@/hook/useBlack";
 import { useOnline } from "@/store/store";
 import useTranslate from "@/hook/useTranslate";
 import { debounce } from "@/common/utils";
@@ -46,7 +45,6 @@ import { debounce } from "@/common/utils";
 const useOnlineStore = useOnline();
 const online = useOnlineStore.getterIsOnline;
 const chatStore = useChatStore();
-const { addblack } = useBlack();
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
 });
@@ -389,11 +387,7 @@ const addFriendClcik = async (val, num) => {
   moredrawer.value = false;
   addFriendShow.value = true;
 };
-// 黑名单
-const addblackClick = async () => {
-  moredrawer.value = false;
-  addblack(); // 加入黑名单
-};
+
 const groupQrCodeVisible = computed(()=>{
   return nowSession.value.thirdType === 1
 })
@@ -1637,12 +1631,7 @@ const handleBannerClick = (event) => {
                 </div>
                 <img src="../assets/images/icon_arrow.png" alt="" />
               </div>
-              <!-- <div @click="addblackClick" v-if="nowSession.thirdType !== 1">
-              <div>
-                <p class="top-box-title">黑名单</p>
-              </div>
-              <img src="../assets/images/icon_arrow.png" alt="" />
-            </div> -->
+            
             </div>
             <div class="moredrawer-top-box">
               <div>

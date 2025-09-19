@@ -1,0 +1,591 @@
+<template>
+  <div class="address-book">
+    <div class="main-content">
+      <!-- 左侧导航栏 -->
+      <div class="sidebar">
+        <div class="title">
+          <h3 v-show="!isMac">通讯录管理</h3>
+        </div>
+        <div
+          class="nav-item"
+          :class="{ active: activeTab === 'all' }"
+          @click="activeTab = 'all'"
+        >
+          全部({{ allContacts.length }})
+        </div>
+        <div
+          class="nav-item"
+          :class="{ active: activeTab === 'blacklist' }"
+          @click="activeTab = 'blacklist'"
+        >
+          黑名单({{ blacklistContacts.length }})
+        </div>
+      </div>
+
+      <!-- 右侧内容区域 -->
+      <div class="content">
+        <!-- 顶部标题栏 -->
+        <div class="top-bar">
+          <div class="title" v-show="isMac">通讯录管理</div>
+          <div class="search-box">
+            <el-input
+              v-model="searchKeyword"
+              placeholder="搜索"
+              prefix-icon="Search"
+              clearable
+              @input="handleSearch"
+            />
+          </div>
+        </div>
+        <!-- 联系人列表 -->
+        <div class="contact-list">
+          <div class="list-header">
+            <div class="checkbox-column">
+              <el-checkbox
+                class="address-checkbox"
+                v-model="selectAll"
+                @change="handleSelectAll"
+                :indeterminate="isIndeterminate"
+              />
+            </div>
+            <div class="nickname-column">昵称</div>
+            <div class="remark-column">备注</div>
+            <div class="cid-column">CID</div>
+          </div>
+
+          <div
+            v-for="contact in filteredContacts"
+            :key="contact.id"
+            class="contact-item"
+            :class="{ selected: contact.selected }"
+            @click="contact.selected = !contact.selected"
+          >
+            <div class="checkbox-column">
+              <el-checkbox
+                class="address-checkbox"
+                v-model="contact.selected"
+                @click.stop
+              />
+            </div>
+            <div class="avatar-column">
+              <el-avatar :size="32" :src="contact.avatar" shape="square">
+                {{ contact.nickname?.charAt(0) || "U" }}
+              </el-avatar>
+            </div>
+            <div class="nickname-column">{{ contact.nickname }}</div>
+            <div class="remark-column" @click.stop="focusRemark(contact)">
+              <el-input
+                :ref="(el) => setItemRef(el,contact)"
+                v-if="contact.editRemark"
+                v-model="contact.remark"
+                @blur="blurRemark(contact)"
+                @keyup.enter="saveRemark(contact)"
+                @click.stop
+              />
+              <span v-else>{{ contact.remark || "-" }}</span>
+            </div>
+            <div class="cid-column">{{ contact.cid }}</div>
+          </div>
+        </div>
+
+        <!-- 底部操作栏 -->
+        <div class="footer-actions" v-show="selectedCount > 0">
+          <div class="selection-info">
+            <span>已选择 {{ selectedCount }} 人</span>
+            <el-link @click="clearSelection" v-if="selectedCount > 0">
+              取消选择
+            </el-link>
+          </div>
+
+          <div class="action-buttons">
+            <div
+              class="btn-item"
+              @click="
+                handleBlacklistAction(activeTab === 'all' ? 'add' : 'remove')
+              "
+            >
+              <img src="../assets/images/addressBook/black.png" alt="" />
+              <span>{{ activeTab === "all" ? "黑名单" : "移出黑名单" }}</span>
+            </div>
+
+            <div
+              class="btn-item"
+              @click="handleDeleteAction"
+              v-if="activeTab === 'all'"
+            >
+              <img src="../assets/images/addressBook/delete.png" alt="" />
+              <span>删除</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted, watch,nextTick } from "vue";
+import { ElMessage, ElMessageBox } from "element-plus";
+import { useAsyncData } from "@/api";
+import { getUserInfo } from "@/store";
+import useI18nPath from "@/hook/useI18n";
+import useBlack from "@/hook/useBlack";
+const { batchAddBlack, batchRemoveBlack } = useBlack();
+
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
+const { ipcRenderer } = window.electron;
+
+// 响应式数据
+const activeTab = ref("all");
+const searchKeyword = ref("");
+const selectAll = ref(false);
+const isIndeterminate = ref(false);
+const remarkInputRef = ref({});
+
+// 联系人数据
+const allContacts = ref([]);
+
+const blacklistContacts = ref([]);
+
+// 计算属性
+const filteredContacts = computed(() => {
+  let contacts =
+    activeTab.value === "all" ? allContacts.value : blacklistContacts.value;
+
+  if (searchKeyword.value) {
+    contacts = contacts.filter(
+      (contact) =>
+        contact.nickname
+          .toLowerCase()
+          .includes(searchKeyword.value.toLowerCase()) ||
+        contact.remark
+          .toLowerCase()
+          .includes(searchKeyword.value.toLowerCase()) ||
+        contact.cid.toLowerCase().includes(searchKeyword.value.toLowerCase())
+    );
+  }
+
+  return contacts;
+});
+
+const selectedCount = computed(() => {
+  return filteredContacts.value.filter((contact) => contact.selected).length;
+});
+const setItemRef = (el,item)=>{
+  remarkInputRef.value[item.id] = el
+}
+const focusRemark = (contact) => {
+  const copyRemark = contact.remark
+  filteredContacts.value.forEach((contact) => {
+    contact.editRemark = false;
+  });
+  contact.editRemark = true;
+  contact.copyRemark = copyRemark;
+  nextTick(() => {
+    remarkInputRef.value[contact.id]?.focus();
+  });
+};
+const blurRemark = (contact) => {
+  console.log(contact);
+  contact.editRemark = false;
+  contact.remark = contact.copyRemark;
+};
+const saveRemark = async (contact) => {
+  console.log(1111,contact)
+  const userInfo = await getUserInfo();
+  const reData = {
+    userId: userInfo.id,
+    friendUserId: contact.id,
+    friendMarkName: contact.remark
+  };
+  await useAsyncData(
+    "userUpdateFriendMarkName",
+    reData
+  );
+  contact.editRemark = false;
+};
+// 方法
+const handleSearch = () => {
+  // 搜索逻辑已在计算属性中处理
+};
+
+const handleSelectAll = (checked) => {
+  filteredContacts.value.forEach((contact) => {
+    contact.selected = checked;
+  });
+  updateSelectAllState();
+};
+
+
+const updateSelectAllState = () => {
+  const selectedContacts = filteredContacts.value.filter(
+    (contact) => contact.selected
+  );
+  const totalContacts = filteredContacts.value.length;
+
+  if (selectedContacts.length === 0) {
+    selectAll.value = false;
+    isIndeterminate.value = false;
+  } else if (selectedContacts.length === totalContacts) {
+    selectAll.value = true;
+    isIndeterminate.value = false;
+  } else {
+    selectAll.value = false;
+    isIndeterminate.value = true;
+  }
+};
+
+const clearSelection = () => {
+  filteredContacts.value.forEach((contact) => {
+    contact.selected = false;
+  });
+  selectAll.value = false;
+  isIndeterminate.value = false;
+};
+
+const handleBlacklistAction = async (type = "add") => {
+  const selectedContacts = filteredContacts.value.filter(
+    (contact) => contact.selected
+  );
+
+  if (selectedContacts.length === 0) {
+    ElMessage.warning("请先选择要操作的联系人");
+    return;
+  }
+
+  try {
+    const userIds = selectedContacts.map((contact) => contact.id);
+    if (type === "add") {
+      // 这里调用实际的API
+      await batchAddBlack(userIds);
+    } else {
+      // 这里调用实际的API
+      await batchRemoveBlack(userIds);
+    }
+    clearSelection();
+  } catch {
+    // 用户取消操作
+  }
+};
+
+const handleDeleteAction = async () => {
+  const selectedContacts = filteredContacts.value.filter(
+    (contact) => contact.selected
+  );
+
+  if (selectedContacts.length === 0) {
+    ElMessage.warning("请先选择要操作的联系人");
+    return;
+  }
+
+  try {
+    await ElMessageBox.confirm(
+      `确定要删除选中的 ${selectedContacts.length} 个联系人吗？此操作不可恢复！`,
+      "确认删除",
+      {
+        confirmButtonText: "确定删除",
+        cancelButtonText: "取消",
+        type: "error",
+      }
+    );
+
+    // 这里调用实际的API
+    for (const contact of selectedContacts) {
+      // await deleteContact(contact.id);
+    }
+
+    ElMessage.success("删除成功");
+    clearSelection();
+  } catch {
+    // 用户取消操作
+  }
+};
+const getBlackList = async () => {
+  const userInfo = await getUserInfo();
+  const params = {
+    userId: userInfo.id,
+  };
+  const data = await useAsyncData("blackList", params);
+  const blackListData = data?.content?.data;
+  blacklistContacts.value = blackListData
+    .flatMap((e) => e.data)
+    .map((friend) => genFriendData(friend));
+};
+
+watch(
+  () => activeTab.value,
+  () => {
+    if (activeTab.value === "blacklist") {
+      getBlackList();
+    }else{
+      getALlFriendList();
+    }
+    clearSelection();
+  }
+);
+const isMac = ref(false);
+const genFriendData = (friend) => {
+  return {
+    id: friend.userId,
+    nickname: friend.userNick,
+    remark: friend.markName,
+    cid: friend.userName,
+    avatar: friend.userHeadUrl,
+    selected: false,
+    editRemark: false,
+  };
+};
+const getALlFriendList = async () => {
+   // 加载联系人数据
+   try {
+    const friendListData = await window.api.getFriendListOriginal();
+    if (friendListData && friendListData.length > 0) {
+      // 将好友数据转换为通讯录格式
+      const contacts = [];
+      friendListData.forEach((group) => {
+        group.data.forEach((friend) => {
+          contacts.push(genFriendData(friend));
+        });
+      });
+      allContacts.value = contacts;
+    }
+  } catch (error) {
+    console.error("加载联系人数据失败:", error);
+  }
+};
+// 生命周期
+onMounted(async () => {
+  getALlFriendList();
+  getBlackList();
+  const systemInfo = await ipcRenderer.invoke("get-system-info");
+  if (systemInfo.osName !== "macOS") {
+    isMac.value = false;
+  } else {
+    isMac.value = true;
+  }
+});
+</script>
+
+<style scoped lang="less">
+.address-book {
+  height: 100vh;
+  background-color: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+
+  .main-content {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+
+    .sidebar {
+      width: 240px;
+      background-color: #ededed;
+      padding: 0;
+      .title {
+        height: 48px;
+        line-height: 48px;
+        font-size: 16px;
+        padding-left: 20px;
+        font-weight: 600;
+        color: #333;
+        app-region: drag;
+      }
+      .nav-item {
+        padding: 15px 20px;
+        cursor: pointer;
+        color: #666;
+        font-size: 14px;
+        transition: all 0.2s;
+        border-bottom: 1px solid #e0e0e0;
+
+        &:hover {
+          background-color: #e8e8e8;
+        }
+
+        &.active {
+          background-color: #fff;
+          color: #333;
+          font-weight: 500;
+        }
+      }
+    }
+
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background-color: #fff;
+      .top-bar {
+        height: 48px;
+        background-color: #fff;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        align-items: center;
+        padding: 0 20px;
+        justify-content: space-between;
+        app-region: drag;
+        .title {
+          font-size: 18px;
+          font-weight: 600;
+          color: #333;
+        }
+
+        .search-box {
+          width: 300px;
+          app-region: no-drag;
+          :deep(.el-input__wrapper) {
+            background-color: #eaeaea;
+            border: none;
+            box-shadow: none;
+          }
+        }
+      }
+      .address-checkbox {
+        margin: 6px 5px 0 5px;
+        :deep(.el-checkbox__inner) {
+          width: 20px;
+          height: 20px;
+          border-radius: 20px !important;
+          // 取消原本动画
+          transition: all 0s !important;
+          &::after {
+            // 取消原本动画
+            transition: all 0s !important;
+          }
+        }
+      }
+      .contact-list {
+        flex: 1;
+        overflow-y: auto;
+
+        .list-header {
+          display: flex;
+          align-items: center;
+          padding: 5px 20px;
+          background-color: #fafafa;
+          border-bottom: 1px solid #e0e0e0;
+          font-weight: 500;
+          color: #666;
+          font-size: 14px;
+
+          .checkbox-column {
+            width: 50px;
+            display: flex;
+            justify-content: center;
+          }
+
+          .nickname-column {
+            width: 200px;
+            margin-left: 10px;
+          }
+
+          .remark-column {
+            flex: 1;
+            margin-left: 70px;
+          }
+
+          .cid-column {
+            width: 150px;
+          }
+        }
+
+        .contact-item {
+          display: flex;
+          align-items: center;
+          padding: 12px 20px;
+          border-bottom: 1px solid #f0f0f0;
+          transition: background-color 0.2s;
+
+          &:hover {
+            background-color: #f9f9f9;
+          }
+
+          &.selected {
+            background-color: #f2f2f2 !important;
+          }
+
+          .checkbox-column {
+            width: 50px;
+            display: flex;
+            justify-content: center;
+          }
+
+          .avatar-column {
+            width: 40px;
+            margin-left: 10px;
+
+            .el-avatar {
+              background-color: #ddd;
+              color: #666;
+              font-size: 14px;
+            }
+          }
+
+          .nickname-column {
+            width: 200px;
+            margin-left: 10px;
+            font-weight: 500;
+            color: #333;
+          }
+
+          .remark-column {
+            flex: 1;
+            margin-left: 20px;
+            color: #666;
+          }
+
+          .cid-column {
+            width: 150px;
+            color: #999;
+            font-family: monospace;
+            font-size: 13px;
+          }
+        }
+      }
+
+      .footer-actions {
+        height: 150px;
+        background-color: #ededed;
+        border-top: 1px solid #e0e0e0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        .selection-info {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          color: #666;
+          font-size: 14px;
+        }
+
+        .action-buttons {
+          display: flex;
+
+          .btn-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 58px;
+            margin: 10px 13px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #191919;
+            img {
+              width: 36px;
+              height: 36px;
+              padding: 10px;
+              border-radius: 50%;
+              background: #fff;
+              margin-bottom: 10px;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+</style>

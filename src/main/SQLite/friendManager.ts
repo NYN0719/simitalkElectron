@@ -1,4 +1,5 @@
 import { getDatabaseConnection,checkAndAddColumnsIfNeeded } from "./SQLiteUtils";
+import BlacklistManager from "./blacklistManager";
 /**
  * 自己好友表
  */
@@ -74,15 +75,21 @@ class FriendManager {
         return new Promise((resolve, reject) => {
             const sql = `SELECT * FROM ${this.tableName} WHERE userId = ?`;
             const db = getDatabaseConnection()
-            db?.all(sql, [userId], (err, rows) => {
+            db?.all(sql, [userId], async(err, rows:{}[]) => {
                 if (err) {
                     console.error("getFriendByUserId error:", err);
                     reject(err);
                 } else {
                     if(rows.length){
-                        resolve(rows[0]);   
+                        resolve({...rows[0], isBlacklisted: false});   
                     }else{
-                        resolve(null);
+                         // 如果好友表中没有，尝试从黑名单表获取
+                        const blacklistUser = await BlacklistManager.getBlacklistUserByUserId(userId);
+                        if (blacklistUser) {
+                            resolve({ ...blacklistUser, isBlacklisted: true });
+                        }else{
+                            resolve(null)
+                        }
                     }
                 }
             });

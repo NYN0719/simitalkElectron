@@ -647,6 +647,9 @@ function toggleFriendMenu() {
 function closeFriendMenu() {
   showFriendMenu.value = false;
 }
+function openAddressBook() {
+  ipcRenderer.send('open-address-book');
+}
 </script>
 <template>
   <div class="friendList">
@@ -662,6 +665,11 @@ function closeFriendMenu() {
           v-if="addFriendShow"
           v-model:addFriendShow="addFriendShow"
         ></addFriend>
+        <!-- 通讯录管理 -->
+        <div class="address-book-btn" @click="openAddressBook">
+          <img src="../assets/images/addressBook/address.png" alt="">
+          <span>通讯录管理</span>
+        </div>
         <!-- 群组分组折叠（独立控制） -->
         <li v-for="item in groupListData" :key="item.title">
           <p
@@ -946,6 +954,33 @@ function closeFriendMenu() {
         width: 18px;
         height: 18px;
       }
+    }
+  }
+  
+  .address-book-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 15px;
+    margin: 10px 15px;
+    background: #fff;
+    border-radius:8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    
+    &:hover {
+      background: #ececec;
+    }
+    
+    img {
+      width: 28px;
+      height: 28px;
+      margin-right: 6px;
+    }
+    
+    span {
+      font-size: 14px;
+      color: #333;
     }
   }
   :deep(.el-input__wrapper) {
