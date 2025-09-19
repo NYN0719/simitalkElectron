@@ -133,6 +133,7 @@ import useBlack from "@/hook/useBlack";
 const { batchAddBlack, batchRemoveBlack } = useBlack();
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
+import { getFriendList as syncFriendListToDB } from "@/common/utils/init";
 
 // 响应式数据
 const activeTab = ref("all");
