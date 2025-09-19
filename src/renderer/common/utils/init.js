@@ -154,7 +154,7 @@ const getFriendList = async () => {
     const userFiendListObj = await useAsyncData('userFiendList', reData)
     console.log('getFriendList:获取好友列表end')
     ipcRenderer.invoke('syncCreateFriendTables', userFiendListObj?.content?.data || [])
-
+    return userFiendListObj?.content?.data || []
   }catch(error){
     console.error('获取好友列表失败:', error)
     throw error

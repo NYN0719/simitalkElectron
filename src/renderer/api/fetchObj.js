@@ -438,4 +438,22 @@ export default {
     url: '/v1/user/deleteFriend',
     glbUrl: '/v1/user/deleteFriend'
   },
+  // 批量删除联系人
+  batchDeleteFriend: {
+    method: 'post',
+    url: '/v1/user/deleteFriendList',
+    glbUrl: '/v1/user/deleteFriendList'
+  },
+  // 批量移除黑名单
+  batchRemoveBlackList: {
+    method: 'post',
+    url: '/v1/user/removeBlackLists',
+    glbUrl: '/v1/user/deleteBlackCollections'
+  },
+  // 批量添加黑名单
+  batchAddBlackList: {
+    method: 'post',
+    url: '/v1/user/addBlackLists',
+    glbUrl: '/v1/user/addBlackCollections'
+  },
 };

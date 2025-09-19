@@ -33,7 +33,6 @@
               placeholder="支持搜索昵称、备注、CID"
               prefix-icon="Search"
               clearable
-              @input="handleSearch"
             />
           </div>
         </div>
@@ -77,6 +76,7 @@
               <el-input
                 :ref="(el) => setItemRef(el, contact)"
                 v-if="contact.editRemark"
+                :maxlength="18"
                 v-model="contact.remark"
                 @blur="blurRemark(contact)"
                 @keyup.enter="saveRemark(contact)"
@@ -124,7 +124,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch,nextTick,h } from "vue";
+import { ref, computed, onMounted, watch, nextTick,h } from "vue";
 import { ElMessage, ElMessageBox, ElCheckbox } from "element-plus";
 import { useAsyncData } from "@/api";
 import { getUserInfo } from "@/store";
@@ -134,6 +134,7 @@ const { batchAddBlack, batchRemoveBlack } = useBlack();
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
 import { getFriendList as syncFriendListToDB } from "@/common/utils/init";
+import { createMessage } from "@/common/plugins/globalMessage";
 
 // 响应式数据
 const activeTab = ref("all");
@@ -149,23 +150,25 @@ const blacklistContacts = ref([]);
 
 // 计算属性
 const filteredContacts = computed(() => {
-  let contacts =
-    activeTab.value === "all" ? allContacts.value : blacklistContacts.value;
+  const contacts = activeTab.value === "all" ? allContacts.value : blacklistContacts.value;
 
-  if (searchKeyword.value) {
-    contacts = contacts.filter(
-      (contact) =>
-        contact.nickname
-          .toLowerCase()
-          .includes(searchKeyword.value.toLowerCase()) ||
-        contact.remark
-          .toLowerCase()
-          .includes(searchKeyword.value.toLowerCase()) ||
-        contact.cid.toLowerCase().includes(searchKeyword.value.toLowerCase())
-    );
+  if (!searchKeyword.value?.trim()) {
+    return contacts;
   }
 
-  return contacts;
+  // 优化：预处理搜索关键词，避免重复转换
+  const searchTerm = searchKeyword.value.toLowerCase().trim();
+  
+  return contacts.filter((contact) => {
+    // 优化：添加空值检查并使用可选链操作符
+    const nickname = contact.nickname?.toLowerCase() || '';
+    const remark = contact.remark?.toLowerCase() || '';
+    const cid = contact.cid?.toLowerCase() || '';
+    
+    return nickname.includes(searchTerm) || 
+           remark.includes(searchTerm) || 
+           cid.includes(searchTerm);
+  });
 });
 
 const selectedCount = computed(() => {
@@ -190,28 +193,31 @@ const blurRemark = (contact) => {
   contact.remark = contact.copyRemark;
 };
 const saveRemark = async (contact) => {
-  const userInfo = await getUserInfo();
   const reData = {
-    userId: userInfo.id,
+    userId: userInfo.value.id,
     friendUserId: contact.id,
-    friendMarkName: contact.remark,
+    friendMarkName: contact.remark ? contact.remark : contact.nickname
   };
-  await useAsyncData("userUpdateFriendMarkName", reData);
-  syncFriendListToDB();
-  contact.editRemark = false;
-  // 通知主渲染进程更新会话
-  ipcRenderer.send("messageToMain", {
-    type: "refreshSessionItem",
-    data: {
-      thirdID: contact.id,
-      sessionName: contact.remark ? contact.remark : contact.nickname,
-    },
-  });
+  contact.remark = contact.remark ? contact.remark : contact.nickname;
+  const res = await useAsyncData("userUpdateFriendMarkName", reData);
+  if (res.resultCode !== "200") {
+    createMessage("保存备注失败");
+    return;
+  }else{
+    createMessage("备注修改成功");
+    syncFriendListToDB();
+    contact.editRemark = false;
+    // 通知主渲染进程更新会话
+    ipcRenderer.send("messageToMain", {
+      type: "refreshSessionItem",
+      data: {
+        thirdID: contact.id,
+        sessionName: contact.remark ? contact.remark : contact.nickname,
+      },
+    });
+  }
 };
-// 方法
-const handleSearch = () => {
-  // 搜索逻辑已在计算属性中处理
-};
+
 
 const handleSelectAll = (checked) => {
   filteredContacts.value.forEach((contact) => {
@@ -278,61 +284,80 @@ const handleDeleteAction = async () => {
     return;
   }
   const checkboxStateExit = ref(true); // 使用响应式变量
-  try {
-    await ElMessageBox.confirm('', `确定要删除选中的 ${selectedContacts.length} 个联系人吗？此操作不可恢复！`, {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        showClose: false,
-        center: true,
-        customClass: "group-name-confirm-dialogFriendList",
-        lockScroll: false,
-        modal: true,
-        distinguishCancelAndClose: true,
-        dangerouslyUseHTMLString: false,
-        message: () => h('div', { 
-          style: 'display:flex;flex-direction:column;align-items:flex-start;width:100%;max-width:400px;' 
-        }, [
-          h(ElCheckbox, { 
-            modelValue: checkboxStateExit.value, 
-            'onUpdate:modelValue': (val) => (checkboxStateExit.value = val),
-            style: '--el-checkbox-border-radius: 50%;'
-          }, () => h('span', { 
-            style: 'line-height:1.5;word-wrap:break-word;white-space:normal;' 
-          }, '清理聊天记录同时删除本地图片/视频/文件'))
-        ])
-      }
-    ).then(async () => {
-      if (checkboxStateExit.value) {
-        // 这里调用实际的API
-        // for (const contact of selectedContacts) {
-        //   await deleteContact(contact.id);
-        // }
-      }
-    }).catch(() => {
-      // 用户取消操作
-    });
-
-    // 这里调用实际的API
-    for (const contact of selectedContacts) {
-      // await deleteContact(contact.id);
+  await ElMessageBox.confirm('', `确定要删除选中的 ${selectedContacts.length} 个联系人吗？此操作不可恢复！`, {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      showClose: false,
+      center: true,
+      customClass: "group-name-confirm-dialogFriendList",
+      lockScroll: false,
+      modal: true,
+      distinguishCancelAndClose: true,
+      dangerouslyUseHTMLString: false,
+      message: () => h('div', { 
+        style: 'display:flex;flex-direction:column;align-items:flex-start;width:100%;max-width:400px;' 
+      }, [
+        h(ElCheckbox, { 
+          modelValue: checkboxStateExit.value, 
+          'onUpdate:modelValue': (val) => (checkboxStateExit.value = val),
+          style: '--el-checkbox-border-radius: 50%;'
+        }, () => h('span', { 
+          style: 'line-height:1.5;word-wrap:break-word;white-space:normal;' 
+        }, '清理聊天记录同时删除本地图片/视频/文件'))
+      ])
     }
-
+  ).then(async () => {
+    const friendUserIds = selectedContacts.map((contact) => contact.id)
+    const reData = {
+        userId: userInfo.value.id,
+        friendUserIds: friendUserIds,
+      };
+    await useAsyncData("batchDeleteFriend", reData);
+     // 清空记录
+     if (checkboxStateExit.value) {
+      ipcRenderer.send("messageToMain", {
+        type: "batchClearFriendAndHistory",
+        data: {
+          friendUserIds: friendUserIds,
+        },
+      });
+    }
     createMessage("删除成功");
     clearSelection();
-  } catch {
+    await syncFriendListToDB()
+    setTimeout(() => {
+    getAllFriendList()
+      ipcRenderer.send("messageToMain", {
+          type: "refreshAddressBook",
+        });
+    }, 50);
+   
+  }).catch(() => {
     // 用户取消操作
-  }
+  });
+   
 };
 const getBlackList = async () => {
-  const userInfo = await getUserInfo();
-  const params = {
-    userId: userInfo.id,
-  };
-  const data = await useAsyncData("blackList", params);
-  const blackListData = data?.content?.data;
-  blacklistContacts.value = blackListData
-    .flatMap((e) => e.data)
-    .map((friend) => genFriendData(friend));
+  try {
+    const params = { userId: userInfo.value.id };
+    const data = await useAsyncData("blackList", params);
+    const blackListData = data?.content?.data;
+    
+    // 优化：添加数据验证和错误处理
+    if (Array.isArray(blackListData) && blackListData.length > 0) {
+      const contacts = blackListData
+        .flatMap((e) => Array.isArray(e?.data) ? e.data : [])
+        .map((friend) => genFriendData(friend))
+        .filter(contact => contact !== null);
+      
+      blacklistContacts.value = contacts;
+    } else {
+      blacklistContacts.value = [];
+    }
+  } catch (error) {
+    console.error('获取黑名单失败:', error);
+    blacklistContacts.value = [];
+  }
 };
 
 watch(
@@ -341,7 +366,7 @@ watch(
     if (activeTab.value === "blacklist") {
       getBlackList();
     } else {
-      getALlFriendList();
+      getAllFriendList();
     }
     clearSelection();
   }
@@ -358,31 +383,46 @@ const genFriendData = (friend) => {
     editRemark: false,
   };
 };
-const getALlFriendList = async () => {
-  // 加载联系人数据
+const getAllFriendList = async () => {
   try {
-    const friendListData = await window.api.getFriendListOriginal();
-    if (friendListData && friendListData.length > 0) {
-      // 将好友数据转换为通讯录格式
-      const contacts = [];
-      friendListData.forEach((group) => {
-        group.data.forEach((friend) => {
-          contacts.push(genFriendData(friend));
-        });
-      });
-      allContacts.value = contacts;
+    const reData = {
+      userId: userInfo.value.id,
+    }
+    const data = await useAsyncData('userFiendList', reData)
+    const friendData = data?.content?.data || []
+    const friendListData = friendData.flatMap((e) => Array.isArray(e?.data) ? e.data : [])
+
+    if (Array.isArray(friendListData) && friendListData.length > 0) {
+      const result = [];
+      for (let i = 0; i < friendListData.length; i++) {
+        const item = friendListData[i];
+        if (!item || item.notActive === 1) {
+          continue;
+        }
+        const contact = genFriendData(item);
+        if (contact !== null) {
+          result.push(contact);
+        }
+      }
+      allContacts.value = result;
+    } else {
+      // 处理空数据情况
+      allContacts.value = [];
     }
   } catch (error) {
     console.error("加载联系人数据失败:", error);
+    allContacts.value = [];
   }
 };
 const initGetList = async () => {
-  getALlFriendList();
-  await getBlackList();
+  getAllFriendList();
+  getBlackList();
 };
+const userInfo = ref(null);
 // 生命周期
 onMounted(async () => {
-  await initGetList();
+  userInfo.value = await getUserInfo();
+  initGetList();
   const systemInfo = await ipcRenderer.invoke("get-system-info");
   if (systemInfo.osName !== "macOS") {
     isMac.value = false;
@@ -604,6 +644,8 @@ onMounted(async () => {
           gap: 10px;
           color: #000;
           font-size: 14px;
+          align-self: end;
+          margin-bottom: 30px;
         }
 
         .action-buttons {

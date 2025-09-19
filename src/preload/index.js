@@ -113,6 +113,7 @@ const api = {
   getFriendByUserId: (userId) => ipcRenderer.invoke('get-friend-by-user-id', userId),
   getGroupByGroupId: (groupId) => ipcRenderer.invoke('get-group-by-group-id', groupId),
   getFriendListOriginal: () => ipcRenderer.invoke('get-friend-list-original'),
+  getFriendList: () => ipcRenderer.invoke('get-friend-list'),
   getGroupListOriginal: () => ipcRenderer.invoke('get-group-list-original'),
 }
 

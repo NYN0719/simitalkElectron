@@ -2,6 +2,7 @@
 import { onMounted, onUnmounted } from 'vue'
 import { useChatStore } from '@/store/pinia'
 import { useRouter } from 'vue-router'
+import '@/common/utils/ipcRender/ipcRender'
 
 const chatStore = useChatStore()
 const router = useRouter()

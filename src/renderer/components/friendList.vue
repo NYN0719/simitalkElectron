@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted, nextTick, h } from "vue";
+import { ref, computed, watch, onMounted,onUnmounted, nextTick, h } from "vue";
 import { useAsyncData, shengWangGetToken, UseAsyncDataController } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
@@ -650,6 +650,13 @@ function closeFriendMenu() {
 function openAddressBook() {
   ipcRenderer.send('open-address-book');
 }
+
+onMounted(() => {
+  ipcRenderer.on("refreshAddressBook", initFriendList);
+});
+onUnmounted(() => {
+  ipcRenderer.removeListener("refreshAddressBook",initFriendList);
+});
 </script>
 <template>
   <div class="friendList">

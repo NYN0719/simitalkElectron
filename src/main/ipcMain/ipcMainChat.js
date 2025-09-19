@@ -375,3 +375,8 @@ ipcMain.handle('get-group-list-original', async (event) => {
   const groupList = await GroupManager.getAllGroups()
   return transformGroupList(groupList)  
 })
+
+ipcMain.handle('get-friend-list', async (event) => {
+  const friendList = await FriendManager.getAllFriends()
+  return friendList
+})
