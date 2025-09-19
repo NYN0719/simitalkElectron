@@ -18,6 +18,7 @@ import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
 import { ElMessageBox, ElMessage,ElCheckbox } from "element-plus";
 import { getGroupList } from "@/common/utils/init";
+import { showExitGroupConfirm, showDeleteSessionConfirm, showSimpleConfirm } from "@/common/utils/confirmDialog";
 import ChatWarning from "./chatWarning.vue";
 import { updateSessionStatus } from "@/api/session";
 import MultiSelectBar from "@/components/MultiSelectBar.vue";
@@ -45,31 +46,17 @@ import { debounce } from "@/common/utils";
 const useOnlineStore = useOnline();
 const online = useOnlineStore.getterIsOnline;
 const chatStore = useChatStore();
-const nowSession = computed(() => {
-  return ref(chatStore.nowSession).value;
-});
-const nowGroup = computed(() => {
-  return ref(chatStore.nowGroup).value;
-});
+const nowSession = computed(() => chatStore.nowSession);
+const nowGroup = computed(() => chatStore.nowGroup);
 
-const forwardSessionShow = ref(false);
+
 const chatHistoryloading = ref(false);
 
-const forwardMsgList = computed(() => {
-  return chatStore.forwardMsgList;
-});
+
 import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const groupNameInputRef = ref(null);
 
-watch(
-  () => forwardMsgList.value,
-  (newText) => {
-    if (newText.length > 0) {
-      forwardSessionShow.value = true;
-    }
-  }
-);
 
 //窗口可拖动
 const isDragging = ref(false);
@@ -466,64 +453,45 @@ function clearMsg() {
 }
 // 退出群聊
 const exitChat = async () => {
-  moredrawer.value = false;
-  const checkboxHomeMainStateExit = ref(true); // 使用响应式变量
-  ElMessageBox.confirm('', "您确定要退出群组吗？", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-    showClose: false,
-    center: true,
-    customClass: "group-name-confirm-dialogFriendList",
-    lockScroll: false,
-    modal: true,
-    distinguishCancelAndClose: true,
-    dangerouslyUseHTMLString: false,
-    message: () => h('div', [
-      h('div'),
-      h(ElCheckbox, { 
-        modelValue: checkboxHomeMainStateExit.value, 
-        'onUpdate:modelValue': (val) => (checkboxHomeMainStateExit.value = val),
-        style: '--el-checkbox-border-radius: 50%;'
-      }, () => h('span', { 
-        style: 'line-height:1.5;word-wrap:break-word;white-space:normal;' 
-      }, '清理聊天记录同时删除本地图片/视频/文件'))
-    ])
-  }).then(async () => {
-    // 后续逻辑保持不变
-    const userInfo = await getUserInfo();
-    const data = {
-      userId: userInfo.id,
-      groupId: nowSession.value.thirdID,
-    };
-    const res = await apiController.request("signOutGroup", data);
-    if (res?.resultCode == 200) {
-     
-      if (checkboxHomeMainStateExit.value) {
-        try {
-          deleteSessionHistory(nowSession.value);
-          deleteSessionGroud(nowSession.value);
-          console.log("清理会话数据成功");
-        } catch (error) {
-          console.error("清理会话数据失败:", error);
+  try {
+    const result = await showExitGroupConfirm();
+    
+    if (result.confirmed) {
+      moredrawer.value = false;
+      
+      // 后续逻辑保持不变
+      const userInfo = await getUserInfo();
+      const data = {
+        userId: userInfo.id,
+        groupId: nowSession.value.thirdID,
+      };
+      const res = await apiController.request("signOutGroup", data);
+      if (res?.resultCode == 200) {
+       
+        if (result.checkboxValue) {
+          try {
+            deleteSessionHistory(nowSession.value);
+            deleteSessionGroud(nowSession.value);
+            console.log("清理会话数据成功");
+          } catch (error) {
+            console.error("清理会话数据失败:", error);
+          }
+          chatStore.setNowSession({});
+          chatStore.setLastSelectedThirdID(null);
+          nowSession.value.ID = "";
+          nowSession.value.sessionContent = "";
+          setState({}, "selectedfriend");
+          // TODO: 清理本地文件的逻辑
         }
-        chatStore.setNowSession({});
-        chatStore.setLastSelectedThirdID(null);
-        nowSession.value.ID = "";
-        nowSession.value.sessionContent = "";
-        setState({}, "selectedfriend");
-        // TODO: 清理本地文件的逻辑
+        getGroupList();
+        sessionGG(nowSession.value);
+      } else {
+        createMessage("退出群聊失败");
       }
-      getGroupList();
-      sessionGG(nowSession.value);
-    } else {
-      createMessage("退出群聊失败");
     }
-  }).catch(() => {
-    // 用户点击取消，不做任何操作
-    console.log("用户取消退出群组操作");
-  });
-
-
+  } catch (error) {
+    console.error("退出群组操作失败:", error);
+  }
 };
 // 群公告
 const announcementShow = ref(false);
@@ -826,30 +794,11 @@ const isShow = computed(() => {
   }
 });
 const delSession = async () => {
-  const checkboxStateDelSession = ref(true);
-  ElMessageBox.confirm('', "是否删除这条对话？", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-    showClose: false,
-    center: true,
-    customClass: "group-name-confirm-dialogFriendList",
-    lockScroll: false,
-    modal: true,
-    distinguishCancelAndClose: true,
-    dangerouslyUseHTMLString: false,
-    message: () => h('div', [
-      h('div'),
-      h(ElCheckbox, {
-        modelValue: checkboxStateDelSession.value,
-        'onUpdate:modelValue': (val) => (checkboxStateDelSession.value = val),
-        style: '--el-checkbox-border-radius: 50%;'
-      }, () => h('span', {
-        style: 'line-height:1.5;word-wrap:break-word;white-space:normal;'
-      }, '清理聊天记录同时删除本地图片/视频/文件'))
-    ])
-  }).then(async () => {
-      if(checkboxStateDelSession.value){
-        console.log("删除会话");
+  try {
+    const result = await showDeleteSessionConfirm();
+    
+    if (result.confirmed) {
+      if (result.checkboxValue) {
         deleteSessionGroud(nowSession.value); // 删除会话
         moredrawer.value = false; // 关闭详情
         deleteSessionHistory(nowSession.value); // 删除会话历史
@@ -858,17 +807,17 @@ const delSession = async () => {
         chatStore.setNowSession({}); // 清空会话
         chatStore.setLastSelectedThirdID(null); // 清空最后选择的会话
         nowSession.value.ID = ""; // 清空会话ID
-      }else{
+      } else {
         deleteSessionGroud(nowSession.value);
         moredrawer.value = false;
         chatStore.setNowSession({});
         nowSession.value.ID = "";
         setState({}, "selectedfriend");
       }
-  }).catch(() => {
-    // 用户点击取消，不做任何操作
-    console.log("用户取消删除会话的操作");
-  });
+    }
+  } catch (error) {
+    console.error("删除会话操作失败:", error);
+  }
 }
 const deleteGrounp = () => {
   ElMessageBox.confirm(getI18nPath("deleteGroupTips"), {
@@ -1626,7 +1575,7 @@ const handleBannerClick = (event) => {
                 </div>
                 <img src="../assets/images/icon_arrow.png" alt="" />
               </div>
-
+              <!-- 举报 -->
               <div @click="reportclcik">
                 <div>
                   <p class="top-box-title">{{ getI18nPath("report") }}</p>
@@ -1737,12 +1686,7 @@ const handleBannerClick = (event) => {
       v-model:groupFileShow="groupFileShow"
       :nowSession="nowSession"
     ></groupFileList>
-    <!-- 转发 -->
-    <forwardSession
-      v-if="forwardSessionShow"
-      v-model:forwardSessionShow="forwardSessionShow"
-      :forwardMsgList="forwardMsgList"
-    ></forwardSession>
+    
     <hebingMsg v-if="chatStore.hebingMsgData.show" />
     <save-file-dialog
       v-if="saveDialogVisible"

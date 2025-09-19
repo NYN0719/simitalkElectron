@@ -17,6 +17,7 @@ const { ipcRenderer } = window.electron;
 import { useAsyncData } from "@/api";
 import useTranslate from "@/hook/useTranslate";
 import { useGlobalAppShortcuts } from "@/composables/useAppShortcuts";
+import forwardSession from "@/components/forwardSession.vue";
 // 监听网络状态变化 
 ipcRenderer.on('network-status-changed', (event, isOnline) => {
   // 存储到pinia
@@ -29,6 +30,21 @@ ipcRenderer.on('network-status-changed', (event, isOnline) => {
 const navIndex = computed(() => {
   return ref(chatStore.navInd).value;
 });
+
+const forwardSessionShow = ref(false);
+const forwardMsgList = computed(() => {
+  return chatStore.forwardMsgList;
+});
+
+watch(
+  () => forwardMsgList.value,
+  (newText) => {
+    if (newText.length > 0) {
+      forwardSessionShow.value = true;
+    }
+  }
+);
+
 watch(
   () => navIndex.value,
   (newVal, oldVal) => {
@@ -126,6 +142,12 @@ onMounted(() => {
     <context-menu></context-menu>
     <user-info-card></user-info-card>
     <prviewDialong></prviewDialong>
+    <!-- 转发 -->
+    <forwardSession
+      v-if="forwardSessionShow"
+      v-model:forwardSessionShow="forwardSessionShow"
+      :forwardMsgList="forwardMsgList"
+    ></forwardSession>
   </div>
 </template>
 

@@ -22,6 +22,12 @@
       </div>
     </div>
   </div>
+  <reportItem
+    v-if="reportShow"
+    v-model:reportShow="reportShow"
+    :nowSession="{thirdType:0,thirdID:props.userInfo.userId}"
+    @close="emit('close');emit('hideCard')"
+  />
 </template>
 
 <script setup>
@@ -30,18 +36,20 @@ import { ElMessageBox } from "element-plus";
 import { getUserInfo } from "@/store";
 import { useAsyncData } from "@/api";
 import { createMessage } from "@/common/plugins/globalMessage";
+import { useChatStore } from "@/store/pinia";
+import ReportItem from "./reportItem.vue";
+
+import { FORWARD_MSG_TYPE } from "@/constants";
+const chatStore = useChatStore();
 const props = defineProps({
   visible: {
     type: Boolean,
     default: false,
   },
-  userId: {
-    type: [String, Number],
-    default: "",
-  },
+  userInfo: Object
 });
 const emit = defineEmits(["delete", "close", "hideCard"]);
-
+const reportShow = ref(false);
 const dropdownRef = ref(null);
 //定位计算
 const dropdownStyle = computed(() => {
@@ -85,13 +93,30 @@ onUnmounted(() => {
 // 推荐好友
 const handleRecommend = () => {
   emit("close");
+  emit("hideCard");
+  const sendData = {
+    msgType: 6,
+    msgContent: JSON.stringify({
+      "userNick": props.userInfo.markName || props.userInfo.userNick,
+      "userName": props.userInfo.userName,
+      "userSex": props.userInfo.userSex,
+      "userHeadUrl": props.userInfo.userHeadUrl,
+      "userId": props.userInfo.userId,
+      "userCode":""
+    })
+  };
+  chatStore.setForwardMsgList([sendData],'single');
+  chatStore.setForwardMsgType(FORWARD_MSG_TYPE.SINGLE)
+  // sendMessage(sendData);
+  
 };
 // 举报
 const handleReport = async () => {
-  emit("close");
+  // emit("close");
   // 延迟隐藏用户信息卡片，确保举报弹窗先显示
-  await nextTick();
-  emit("hideCard");
+  // await nextTick();
+  // emit("hideCard");
+  reportShow.value = true;
 };
 // 加入黑名单
 const handleBlacklist = async () => {
@@ -113,7 +138,7 @@ const handleBlacklist = async () => {
     // 用户确认后，关闭下拉菜单并隐藏用户信息卡片
     const data = await useAsyncData("addBlackList", {
       userId: userInfo.id,
-      friendUserId: props.userId,
+      friendUserId: props.userInfo.userId,
     });
     if (data.resultCode == 200) {
       createMessage("加入黑名单成功");

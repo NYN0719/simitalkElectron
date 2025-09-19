@@ -21,6 +21,7 @@ import { ElMessageBox, ElCheckbox } from "element-plus";
 const apiController = new UseAsyncDataController();
 import { getGroupList } from "@/common/utils/init";
 import { deleteSessionHistory, deleteSessionGroud } from "@/common/utils/ipcRendererEvents";
+import { showExitGroupConfirm, showDissolveGroupConfirm, showDeleteFriendConfirm } from "@/common/utils/confirmDialog";
 import {
   ArrowDown,
   ArrowRight,
@@ -355,189 +356,141 @@ const handleGroupSendMessage = async (targetId) => {
 };
 
 const handleGroupExit = async (targetId) => {
-  const checkboxStateExit = ref(true); // 使用响应式变量
-  ElMessageBox.confirm('', "您确定要退出群组吗？", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-    showClose: false,
-    center: true,
-    customClass: "group-name-confirm-dialogFriendList",
-    lockScroll: false,
-    modal: true,
-    distinguishCancelAndClose: true,
-    dangerouslyUseHTMLString: false,
-    message: () => h('div', [
-      h('div'),
-      h(ElCheckbox, { 
-        modelValue: checkboxStateExit.value, 
-        'onUpdate:modelValue': (val) => (checkboxStateExit.value = val),
-        style: '--el-checkbox-border-radius: 50%;'
-      }, () => h('span', { 
-        style: 'line-height:1.5;word-wrap:break-word;white-space:normal;' 
-      }, '清理聊天记录同时删除本地图片/视频/文件'))
-    ])
-  }).then(async () => {
-    // 后续逻辑保持不变
-    const userInfo = await getUserInfo();
-    const data = {
-      userId: userInfo.id,
-      groupId: targetId,
-    };
-    const res = await apiController.request("signOutGroup", data);
-    if (res?.resultCode == 200) {
-      createMessage("退出群聊成功");
-      removeGroupLocally(targetId);
-      closeContextMenu();
-      await getGroupList();
-      if (checkboxStateExit.value) {
-        try {
-          deleteSessionHistory({
-            thirdID: targetId,
-            thirdType: 1,
-          });
-          deleteSessionGroud({
-            thirdID: targetId,
-            thirdType: 1,
-          });
-          console.log("清理会话数据成功");
-        } catch (error) {
-          console.error("清理会话数据失败:", error);
+  try {
+    const result = await showExitGroupConfirm();
+    
+    if (result.confirmed) {
+      const userInfo = await getUserInfo();
+      const data = {
+        userId: userInfo.id,
+        groupId: targetId,
+      };
+      const res = await apiController.request("signOutGroup", data);
+      
+      if (res?.resultCode == 200) {
+        createMessage("退出群聊成功");
+        removeGroupLocally(targetId);
+        closeContextMenu();
+        await getGroupList();
+        
+        if (result.checkboxValue) {
+          try {
+            deleteSessionHistory({
+              thirdID: targetId,
+              thirdType: 1,
+            });
+            deleteSessionGroud({
+              thirdID: targetId,
+              thirdType: 1,
+            });
+            console.log("清理会话数据成功");
+          } catch (error) {
+            console.error("清理会话数据失败:", error);
+          }
+          // TODO: 清理本地文件的逻辑
         }
-        // TODO: 清理本地文件的逻辑
+      } else {
+        createMessage("退出群聊失败");
       }
-    } else {
-      createMessage("退出群聊失败");
     }
-  }).catch(() => {
-    // 用户点击取消，不做任何操作
-    console.log("用户取消退出群组操作");
-  });
+  } catch (error) {
+    console.error("退出群组操作失败:", error);
+  }
 };
 
 
-const handleGroupDissolve = (targetId) => {
-  const checkboxStateDissolve = ref(true); // 使用响应式变量
-  ElMessageBox.confirm('', "您确定要解散组吗？", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-    showClose: false,
-    center: true,
-    customClass: "group-name-confirm-dialogFriendList",
-    lockScroll: false,
-    modal: true,
-    distinguishCancelAndClose: true,
-    dangerouslyUseHTMLString: false,
-    message: () => h('div', [
-      h('div'),
-      h(ElCheckbox, { 
-        modelValue: checkboxStateDissolve.value, 
-        'onUpdate:modelValue': (val) => (checkboxStateDissolve.value = val),
-        style: '--el-checkbox-border-radius: 50%;'
-      }, () => h('span', { 
-        style: 'line-height:1.5;word-wrap:break-word;white-space:normal;' 
-      }, '清理聊天记录同时删除本地图片/视频/文件'))
-    ])
-  }).then(async () => {
-    const userInfo = await getUserInfo();
-    const res = await useAsyncData("dissGroup", {
-      userId: userInfo.id,
-      groupId: targetId,
-    });
-    if (res?.resultCode == 200) {
-      createMessage("解散群聊成功");
-      // 本地移除，并关闭菜单
-      removeGroupLocally(targetId); // 本地移除
-      closeContextMenu(); // 关闭菜单
-      await getGroupList();
-      if (checkboxStateDissolve.value) {
-        try {
-          deleteSessionHistory({
-            thirdID: targetId,
-            thirdType: 1,
-          });
-          deleteSessionGroud({
-            thirdID: targetId,
-            thirdType: 1,
-          });
-          console.log("清理会话数据成功");
-        } catch (error) {
-          console.error("清理会话数据失败:", error);
+const handleGroupDissolve = async (targetId) => {
+  try {
+    const result = await showDissolveGroupConfirm();
+    
+    if (result.confirmed) {
+      const userInfo = await getUserInfo();
+      const res = await useAsyncData("dissGroup", {
+        userId: userInfo.id,
+        groupId: targetId,
+      });
+      
+      if (res?.resultCode == 200) {
+        createMessage("解散群聊成功");
+        // 本地移除，并关闭菜单
+        removeGroupLocally(targetId); // 本地移除
+        closeContextMenu(); // 关闭菜单
+        await getGroupList();
+        if (result.checkboxValue) {
+          try {
+            deleteSessionHistory({
+              thirdID: targetId,
+              thirdType: 1,
+            });
+            deleteSessionGroud({
+              thirdID: targetId,
+              thirdType: 1,
+            });
+            console.log("清理会话数据成功");
+          } catch (error) {
+            console.error("清理会话数据失败:", error);
+          }
+          
+          if(chatStore.nowSession.thirdID == targetId){
+            chatStore.setNowSession({});
+          }
+        } else {
+          // 如果不清理数据，但群组已解散，可以设置群组状态
+          // if(chatStore.nowSession.thirdID == targetId){
+          //   chatStore.setNowSession({
+          //     ...chatStore.nowSession,
+          //     groupStateType:true,
+          //   });
+          // }
         }
-        if(chatStore.nowSession.thirdID == targetId){
-          chatStore.setNowSession({});
-        }
-      }else{
-        // if(chatStore.nowSession.thirdID == targetId){
-        //   chatStore.setNowSession({
-        //     ...chatStore.nowSession,
-        //     groupStateType:true,
-        //   });
-        // }
+      } else {
+        createMessage("解散群聊失败");
       }
-    } else {
-      createMessage("解散群聊失败");
     }
-  }).catch(() => {
-    // 用户点击取消，不做任何操作
-    console.log("用户取消解散群组操作");
-  });
+  } catch (error) {
+    console.error("解散群组操作失败:", error);
+  }
 };
-const handleContactDelete = (targetId) => {
-  const checkboxStateDelete = ref(true); // 使用响应式变量
-  ElMessageBox.confirm('', "您确定删除好友吗？", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-    showClose: false,
-    center: true,
-    customClass: "group-name-confirm-dialogFriendList",
-    lockScroll: false,
-    modal: true,
-    distinguishCancelAndClose: true,
-    dangerouslyUseHTMLString: false,
-    message: () => h('div', [
-      h('div'),
-      h(ElCheckbox, { 
-        modelValue: checkboxStateDelete.value, 
-        'onUpdate:modelValue': (val) => (checkboxStateDelete.value = val),
-        style: '--el-checkbox-border-radius: 50%;'
-      }, () => h('span', { 
-        style: 'line-height:1.5;word-wrap:break-word;white-space:normal;' 
-      }, '清理聊天记录同时删除本地图片/视频/文件'))
-    ])
-  }).then(async () => {
-    const userInfo = await getUserInfo();
-    const res = await useAsyncData("deleteFriend", {
-      userId: userInfo.id,
-      friendUserId: targetId,
-    });
-    if (res?.resultCode == 200) {
-      createMessage("删除好友成功");
-      // 本地移除，并关闭菜单
-      removeGroupLocally(targetId); // 本地移除
-      closeContextMenu(); // 关闭菜单
-      await getGroupList();
-      if (checkboxStateDelete.value) {
-        try {
-          deleteSessionHistory({
-            thirdID: targetId,
-            thirdType: 0,
-          });
-          deleteSessionGroud({
-            thirdID: targetId,
-            thirdType: 0,
-          });
-          console.log("清理会话数据成功");
-        } catch (error) {
-          console.error("清理会话数据失败:", error);
+const handleContactDelete = async (targetId) => {
+  try {
+    const result = await showDeleteFriendConfirm();
+    
+    if (result.confirmed) {
+      const userInfo = await getUserInfo();
+      const res = await useAsyncData("deleteFriend", {
+        userId: userInfo.id,
+        friendUserId: targetId,
+      });
+      
+      if (res?.resultCode == 200) {
+        createMessage("删除好友成功");
+        // 本地移除，并关闭菜单
+        removeGroupLocally(targetId); // 本地移除
+        closeContextMenu(); // 关闭菜单
+        await getGroupList();
+        
+        if (result.checkboxValue) {
+          try {
+            deleteSessionHistory({
+              thirdID: targetId,
+              thirdType: 0,
+            });
+            deleteSessionGroud({
+              thirdID: targetId,
+              thirdType: 0,
+            });
+            console.log("清理会话数据成功");
+          } catch (error) {
+            console.error("清理会话数据失败:", error);
+          }
         }
+      } else {
+        createMessage("删除好友失败");
       }
-    } else {
-      createMessage("删除好友失败");
     }
-  }).catch(() => {
-    // 用户点击取消，不做任何操作
-    console.log("用户取消解散群组操作");
-  });
+  } catch (error) {
+    console.error("删除好友操作失败:", error);
+  }
 };
 // 联系人右键菜单处理函数
 const handleContactRightClick = (event, contact) => {
@@ -800,7 +753,7 @@ onUnmounted(() => {
                   <el-icon><MoreFilled /></el-icon>
                   <UserMenuDropdown
                     :visible="showFriendMenu"
-                    :userId="Number(selectedfriend?.userId)"
+                    :userInfo="selectedfriend"
                     @close="closeFriendMenu"
                     @deleteContact="handleContactDelete"
                   />
