@@ -24,6 +24,7 @@ import FriendManager from '../SQLite/friendManager'
 import GroupManager from '../SQLite/groupManager'
 import SessionManager from '../SQLite/sessionManager.ts'
 import { resetSessionList } from '../trayUtils'
+import BlacklistManager from '../SQLite/blacklistManager'
 
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
@@ -60,6 +61,22 @@ function updateFriendList() {
   })
 }
 
+async function createBlacklistTables(event, blacklistList) {
+  if(!blacklistList){
+    return
+  }
+  const blackFlatList = blacklistList.flatMap(item => {
+    if (!item || !Array.isArray(item.data) || item.data.length === 0) {
+      return []; 
+    }
+    return item.data
+  });
+  if (blackFlatList.length) {
+    BlacklistManager.replaceBlacklist(blackFlatList)
+  }
+  await BlacklistManager.replaceBlacklist(blackFlatList)
+}
+
 async function createFriendTables(event, friendList) {
   if(!friendList){
     return
@@ -74,6 +91,7 @@ async function createFriendTables(event, friendList) {
     FriendManager.replaceFriends(friendFlatList)
   }
 }
+
 
 async function createGroupTables(event, groupList) {
   if(!groupList){
@@ -476,10 +494,12 @@ ipcMain.on('clear-new-message-sessions', (event) => {
     trayHoverWindow.webContents.send('clear-new-message-sessions');
   }
 });
+ipcMain.handle('syncCreateBlacklistTables', createBlacklistTables)
 export {
   notifyRenderer,
   createFriendTables,
   createGroupTables,
+  createBlacklistTables,
   sendRefreshToken,
   getGroupInfo,
   updateFriendList,
