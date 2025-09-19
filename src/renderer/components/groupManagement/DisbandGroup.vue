@@ -14,6 +14,7 @@ import { getUserInfo } from "@/store";
 import { ElMessageBox } from "element-plus";
 import { createMessage } from "@/common/plugins/globalMessage";
 const { ipcRenderer } = window.electron;
+import { getGroupList } from "@/common/utils/init";
 
 const { getI18nPath, code2Translate } = useI18nPath(__I18N_PATH__);
 const props = defineProps({
@@ -46,6 +47,7 @@ const handleDisbandGroup = async () => {
       ipcRenderer.send("messageToMain", {
         type: "refreshGroupDetail",
       });
+      await getGroupList();
       setTimeout(() => {
         window.close();
       }, 500);
