@@ -1,6 +1,6 @@
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from "vue";
-import { useAsyncData, shengWangGetToken } from "@/api";
+import { ref, computed, watch, onMounted, nextTick, h } from "vue";
+import { useAsyncData, shengWangGetToken, UseAsyncDataController } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
 import CommonAvatarImage from "./commonAvatarImage.vue";
@@ -17,6 +17,11 @@ const { t: $t } = useI18n();
 const { ipcRenderer } = window.electron;
 const { getNowSessionItem } = useNowSession();
 import { createMessage } from "@/common/plugins/globalMessage";
+import { ElMessageBox, ElCheckbox } from "element-plus";
+const apiController = new UseAsyncDataController();
+import { getGroupList } from "@/common/utils/init";
+import { deleteSessionHistory, deleteSessionGroud } from "@/common/utils/ipcRendererEvents";
+import { showExitGroupConfirm, showDissolveGroupConfirm, showDeleteFriendConfirm } from "@/common/utils/confirmDialog";
 import {
   ArrowDown,
   ArrowRight,
@@ -25,6 +30,7 @@ import {
   User,
 } from "@element-plus/icons-vue";
 import UserMenuDropdown from "./userMenuDropdown.vue";
+import UniversalContextMenu from "./universalContextMenu.vue";
 import { useOnline } from "@/store/store";
 const useOnlineStore = useOnline();
 const online = useOnlineStore.getterIsOnline;
@@ -43,6 +49,15 @@ const sessionList = computed(() => {
 const inputMarkName = ref(false);
 const markNameInputRef = ref(null);
 const showFriendMenu = ref(false);
+
+// 右键菜单状态
+const contextMenu = ref({
+  visible: false,
+  type: "group", // 'group' 或 'contact'
+  isGroupOwner: false,
+  targetId: null,
+  position: { x: 0, y: 0 },
+});
 //窗口可拖动
 const isDragging = ref(false);
 const dragBarwidth = ref(2);
@@ -71,6 +86,24 @@ const doDrag = (event) => {
       : (sidebarWidth.value = Math.max(280, startWidth.value - offset));
   }
 };
+
+// 本地移除群（根据 groupId），用于操作后立即更新 UI
+function removeGroupLocally(groupId) {
+  try {
+    let changed = false;
+    groupList.value = groupList.value.map(section => {
+      const newData = section.data.filter(item => item.id !== groupId);
+      if (newData.length !== section.data.length) changed = true;
+      return { ...section, data: newData };
+    });
+    if (changed) {
+      // 如果当前选中的是被移除的群，清空选中
+      if (selectedfriend.value && selectedfriend.value.id === groupId) {
+        selectedfriend.value = {};
+      }
+    }
+  } catch {}
+}
 const stopDrag = () => {
   isDragging.value = false;
   document.body.style.cursor = "default";
@@ -107,19 +140,6 @@ const selectFriend = async (item) => {
     return;
   }
   const obj = JSON.parse(JSON.stringify(item));
-  // if (obj.id) {
-  //   const global = await getState();
-  //   const reData = {
-  //     userId: global.userInfo.id,
-  //     groupId: obj.id,
-  //     orderName: 4,
-  //   };
-  //   const groupGetGroupUserByOrderObj = await useAsyncData(
-  //     "groupGetGroupUserByOrder",
-  //     reData
-  //   );
-  //   obj.groupUser = groupGetGroupUserByOrderObj?.content.data;
-  // }
   selectedfriend.value = item;
   setState(obj, "selectedfriend");
 };
@@ -266,6 +286,248 @@ const addFriendShow = ref(false);
 function addFriendClick() {
   addFriendShow.value = true;
 }
+
+// 群聊右键菜单处理函数
+const handleGroupRightClick = (event, group, groupTitle) => {
+  event.preventDefault();
+  event.stopPropagation();
+
+  // 判断是否为群主（兼容多种字段）
+  // 可能字段：isMaster(1/true)、role==='owner'、groupRole===1、ownerId/createUserId 等
+  let isGroupOwner = false;
+  try {
+    const selfId = (getUserInfo && getUserInfo())?.id;
+    isGroupOwner = Boolean(
+      groupTitle === "isMaster" ||
+        group?.isMaster === 1 ||
+        group?.isMaster === true ||
+        group?.role === "owner" ||
+        group?.groupRole === 1 ||
+        (selfId &&
+          (group?.ownerId === selfId || group?.createUserId === selfId))
+    );
+  } catch (e) {
+    isGroupOwner = Boolean(
+      groupTitle === "isMaster" ||
+        group?.isMaster ||
+        group?.role === "owner" ||
+        group?.groupRole === 1
+    );
+  }
+
+  contextMenu.value = {
+    visible: true,
+    type: "group",
+    isGroupOwner: isGroupOwner,
+    targetId: group.id,
+    position: { x: event.clientX, y: event.clientY },
+  };
+};
+
+const closeContextMenu = () => {
+  contextMenu.value.visible = false;
+};
+
+// 统一派发“发送消息”事件，避免模板中三元函数引用不被调用
+const handleMenuSendMessage = async (targetId) => {
+  try {
+    if (contextMenu.value.type === "group") {
+      await handleGroupSendMessage(targetId);
+    } else {
+      await handleContactSendMessage(targetId);
+    }
+  } finally {
+    closeContextMenu();
+  }
+};
+
+const handleGroupSendMessage = async (targetId) => {
+  const group = groupList.value.find((g) =>
+    g.data.some((item) => item.id === targetId)
+  );
+  if (group) {
+    const targetGroup = group.data.find((item) => item.id === targetId);
+    if (targetGroup) {
+      await selectFriend(targetGroup);
+      // 调用 sendMsg 方法，1 表示群聊
+      await sendMsg(1);
+    }
+  }
+};
+
+const handleGroupExit = async (targetId) => {
+  try {
+    const result = await showExitGroupConfirm();
+    
+    if (result.confirmed) {
+      const userInfo = await getUserInfo();
+      const data = {
+        userId: userInfo.id,
+        groupId: targetId,
+      };
+      const res = await apiController.request("signOutGroup", data);
+      
+      if (res?.resultCode == 200) {
+        createMessage("退出群聊成功");
+        removeGroupLocally(targetId);
+        closeContextMenu();
+        await getGroupList();
+        
+        if (result.checkboxValue) {
+          try {
+            deleteSessionHistory({
+              thirdID: targetId,
+              thirdType: 1,
+            });
+            deleteSessionGroud({
+              thirdID: targetId,
+              thirdType: 1,
+            });
+            console.log("清理会话数据成功");
+          } catch (error) {
+            console.error("清理会话数据失败:", error);
+          }
+          // TODO: 清理本地文件的逻辑
+        }
+      } else {
+        createMessage("退出群聊失败");
+      }
+    }
+  } catch (error) {
+    console.error("退出群组操作失败:", error);
+  }
+};
+
+
+const handleGroupDissolve = async (targetId) => {
+  try {
+    const result = await showDissolveGroupConfirm();
+    
+    if (result.confirmed) {
+      const userInfo = await getUserInfo();
+      const res = await useAsyncData("dissGroup", {
+        userId: userInfo.id,
+        groupId: targetId,
+      });
+      
+      if (res?.resultCode == 200) {
+        createMessage("解散群聊成功");
+        // 本地移除，并关闭菜单
+        removeGroupLocally(targetId); // 本地移除
+        closeContextMenu(); // 关闭菜单
+        await getGroupList();
+        if (result.checkboxValue) {
+          try {
+            deleteSessionHistory({
+              thirdID: targetId,
+              thirdType: 1,
+            });
+            deleteSessionGroud({
+              thirdID: targetId,
+              thirdType: 1,
+            });
+            console.log("清理会话数据成功");
+          } catch (error) {
+            console.error("清理会话数据失败:", error);
+          }
+          
+          if(chatStore.nowSession.thirdID == targetId){
+            chatStore.setNowSession({});
+          }
+        } else {
+          // 如果不清理数据，但群组已解散，可以设置群组状态
+          // if(chatStore.nowSession.thirdID == targetId){
+          //   chatStore.setNowSession({
+          //     ...chatStore.nowSession,
+          //     groupStateType:true,
+          //   });
+          // }
+        }
+      } else {
+        createMessage("解散群聊失败");
+      }
+    }
+  } catch (error) {
+    console.error("解散群组操作失败:", error);
+  }
+};
+const handleContactDelete = async (targetId) => {
+  try {
+    const result = await showDeleteFriendConfirm();
+    
+    if (result.confirmed) {
+      const userInfo = await getUserInfo();
+      const res = await useAsyncData("deleteFriend", {
+        userId: userInfo.id,
+        friendUserId: targetId,
+      });
+      
+      if (res?.resultCode == 200) {
+        createMessage("删除好友成功");
+        // 本地移除，并关闭菜单
+        removeGroupLocally(targetId); // 本地移除
+        closeContextMenu(); // 关闭菜单
+        await getGroupList();
+        
+        if (result.checkboxValue) {
+          try {
+            deleteSessionHistory({
+              thirdID: targetId,
+              thirdType: 0,
+            });
+            deleteSessionGroud({
+              thirdID: targetId,
+              thirdType: 0,
+            });
+            console.log("清理会话数据成功");
+          } catch (error) {
+            console.error("清理会话数据失败:", error);
+          }
+        }
+      } else {
+        createMessage("删除好友失败");
+      }
+    }
+  } catch (error) {
+    console.error("删除好友操作失败:", error);
+  }
+};
+// 联系人右键菜单处理函数
+const handleContactRightClick = (event, contact) => {
+  event.preventDefault();
+  event.stopPropagation();
+
+  // 检查联系人是否已注册，未注册直接返回
+  if (contact.notActive === 1) {
+    return;
+  }
+
+  contextMenu.value = {
+    visible: true,
+    type: "contact",
+    isGroupOwner: false,
+    targetId: contact.userId || contact.id,
+    position: { x: event.clientX, y: event.clientY },
+  };
+};
+// 发送消息给联系人
+const handleContactSendMessage = async (targetId) => {
+  // 找到对应的联系人并选中，然后调用 sendMsg
+  const contact = friendList.value.find((friend) =>
+    friend.data.some((item) => (item.userId || item.id) === targetId)
+  );
+  if (contact) {
+    const targetContact = contact.data.find(
+      (item) => (item.userId || item.id) === targetId
+    );
+    if (targetContact) {
+      await selectFriend(targetContact);
+      await sendMsg(0);
+    }
+  }
+};
+
+
 const GROUP_COLLAPSE_KEY = "groupCollapseState";
 
 // 初始化 groupCollapse
@@ -335,28 +597,11 @@ function toggleFriendMenu() {
   showFriendMenu.value = !showFriendMenu.value;
 }
 
-function handleFriendRecommend() {
-  console.log("推荐名片给朋友");
-  // TODO: 实现推荐功能
-}
-
-function handleFriendReport() {
-  console.log("举报");
-  // TODO: 实现举报功能
-}
-
-function handleFriendBlacklist() {
-  console.log("加入黑名单");
-  // TODO: 实现黑名单功能
-}
-
-function handleFriendDelete() {
-  console.log("删除联系人");
-  // TODO: 实现删除功能
-}
-
 function closeFriendMenu() {
   showFriendMenu.value = false;
+}
+function openAddressBook() {
+  ipcRenderer.send('open-address-book');
 }
 </script>
 <template>
@@ -373,6 +618,11 @@ function closeFriendMenu() {
           v-if="addFriendShow"
           v-model:addFriendShow="addFriendShow"
         ></addFriend>
+        <!-- 通讯录管理 -->
+        <div class="address-book-btn" @click="openAddressBook">
+          <img src="../assets/images/addressBook/address.png" alt="">
+          <span>通讯录管理</span>
+        </div>
         <!-- 群组分组折叠（独立控制） -->
         <li v-for="item in groupListData" :key="item.title">
           <p
@@ -402,6 +652,7 @@ function closeFriendMenu() {
               v-for="data in item.data"
               :key="data.userId"
               @click="selectFriend(data)"
+              @contextmenu="handleGroupRightClick($event, data, item.title)"
             >
               <div class="header-box">
                 <CommonAvatarImage
@@ -446,6 +697,7 @@ function closeFriendMenu() {
                 v-for="data in item.data"
                 :key="data.userId"
                 @click="selectFriend(data)"
+                @contextmenu="handleContactRightClick($event, data)"
               >
                 <div class="header-box">
                   <CommonAvatarImage
@@ -486,12 +738,17 @@ function closeFriendMenu() {
                 <p class="friend-info-markName">
                   {{ selectedfriend.markName || selectedfriend.userNick }}
                 </p>
-                <div class="friend-menu-btn" @click="toggleFriendMenu" @click.stop>
+                <div
+                  class="friend-menu-btn"
+                  @click="toggleFriendMenu"
+                  @click.stop
+                >
                   <el-icon><MoreFilled /></el-icon>
                   <UserMenuDropdown
                     :visible="showFriendMenu"
                     :userInfo="selectedfriend"
                     @close="closeFriendMenu"
+                    @deleteContact="handleContactDelete"
                   />
                 </div>
               </div>
@@ -601,6 +858,20 @@ function closeFriendMenu() {
         <!-- <p class="group-del">删除并退出群聊</p> -->
       </div>
     </div>
+
+    <!-- 通用右键菜单 -->
+    <UniversalContextMenu
+      :visible="contextMenu.visible"
+      :type="contextMenu.type"
+      :isGroupOwner="contextMenu.isGroupOwner"
+      :targetId="contextMenu.targetId"
+      :position="contextMenu.position"
+      @close="closeContextMenu"
+      @sendMessage="handleMenuSendMessage"
+      @exitGroup="handleGroupExit"
+      @dissolveGroup="handleGroupDissolve"
+      @deleteContact="handleContactDelete"
+    />
   </div>
 </template>
 <style scoped lang="less">
@@ -636,6 +907,33 @@ function closeFriendMenu() {
         width: 18px;
         height: 18px;
       }
+    }
+  }
+  
+  .address-book-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 15px;
+    margin: 10px 15px;
+    background: #fff;
+    border-radius:8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    
+    &:hover {
+      background: #ececec;
+    }
+    
+    img {
+      width: 28px;
+      height: 28px;
+      margin-right: 6px;
+    }
+    
+    span {
+      font-size: 14px;
+      color: #333;
     }
   }
   :deep(.el-input__wrapper) {
@@ -941,5 +1239,80 @@ function closeFriendMenu() {
     color: #7b7b7b;
     margin-right: 15px;
   }
+}
+</style>
+<style>
+/* 确保消息框与遮罩不受窗口可拖拽区域影响，按钮可点击 */
+.el-overlay, .el-message-box, .el-message-box__btns, .el-message-box__btns .el-button,
+.group-name-confirm-dialogFriendList {
+  -webkit-app-region: no-drag;
+}
+
+/* 圆形复选框样式 */
+.group-name-confirm-dialogFriendList .el-checkbox__input .el-checkbox__inner {
+  border-radius: 50% !important;
+  width: 16px;
+  height: 16px;
+}
+
+.group-name-confirm-dialogFriendList .el-checkbox__input.is-checked .el-checkbox__inner {
+  border-radius: 50% !important;
+}
+
+.group-name-confirm-dialogFriendList .el-checkbox__input.is-checked .el-checkbox__inner::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 8px;
+  border: 2px solid white;
+  border-left: 0;
+  border-top: 0;
+  transform: translate(-50%, -60%) rotate(45deg);
+  background: transparent;
+}
+
+/* 确保对话框内容不出现滚动条 */
+.group-name-confirm-dialogFriendList .el-message-box__message {
+  max-width: none !important;
+  overflow: visible !important;
+}
+
+.group-name-confirm-dialogFriendList .el-message-box__content {
+  max-height: none !important;
+  overflow: visible !important;
+} 
+/* 群名称修改确认对话框样式 */
+.group-name-confirm-dialogFriendList {
+  text-align: center;
+  width: 350px;
+  border-radius: 10px;
+}
+
+.group-name-confirm-dialogFriendList .el-message-box__title {
+  text-align: center;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.group-name-confirm-dialogFriendList .el-message-box__content {
+  text-align: center;
+  font-weight: bold;
+  color: #000;
+  font-size: 16px;
+}
+
+.group-name-confirm-dialogFriendList .el-message-box__btns {
+  text-align: center;
+  padding-bottom:15px;
+  padding-top: 30px;
+}
+
+.group-name-confirm-dialogFriendList .el-button {
+  margin: 0 10px;
+  width: 40%;
+  /* border: none; */
+  outline: none;
 }
 </style>

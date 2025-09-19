@@ -69,6 +69,7 @@ async function init(id,updateDataDialogVisible) {
     Promise.all([
       getInitHistoryChat(),
       getFriendListAndGroupList(),
+      getBlacklistList(),
     ])
 
     // 4.并行处理好友请求和会话列表
@@ -121,7 +122,6 @@ const getFriendListAndGroupList = async () => {
 const getGroupList = async () => {
   try {
     const global = await getState()
-    console.log('22222',global)
     if (!global) {
       return
     }
@@ -141,10 +141,48 @@ const getGroupList = async () => {
     throw error
   }
 }
+const getFriendList = async () => {
+  try {
+    const global = await getState()
+    if (!global) {
+      return
+    }
+    const reData = {
+      userId: global.userInfo.id,
+    }
+    console.log('getFriendList:获取好友列表start')
+    const userFiendListObj = await useAsyncData('userFiendList', reData)
+    console.log('getFriendList:获取好友列表end')
+    ipcRenderer.invoke('syncCreateFriendTables', userFiendListObj?.content?.data || [])
+
+  }catch(error){
+    console.error('获取好友列表失败:', error)
+    throw error
+  }
+}
+const getBlacklistList = async () => {
+  try {
+    const global = await getState()
+    if (!global) {
+      return
+    }
+    const reData = {
+      userId: global.userInfo.id,
+    }
+    const data = await useAsyncData('blackList', reData)
+    await ipcRenderer.invoke('syncCreateBlacklistTables', data?.content?.data || [])
+    return { data }
+  }catch(error){
+    console.error('获取黑名单列表失败:', error)
+  }
+}
+
 
 export default init
 
 export {
   getFriendListAndGroupList,
-  getGroupList
+  getGroupList,
+  getFriendList,
+  getBlacklistList
 }
