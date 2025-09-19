@@ -1032,6 +1032,17 @@ onMounted(async () => {
   ipcRenderer.on("user-mute", (event, data) => {
     sessionGG(nowSession.value)
   })
+
+  ipcRenderer.on("refreshSessionItem", (event,data) => {
+    const sessionItem = chatStore.sessionList.find(
+      (item) => item.thirdID === data.thirdID
+    );
+    if (sessionItem) {
+      sessionItem.sessionName =
+        data.sessionName;
+      updateSessionobj(sessionItem);
+    }
+  });
   // 获取系统信息
   try {
     const systemInfo = await ipcRenderer.invoke("get-system-info");

@@ -141,6 +141,25 @@ const getGroupList = async () => {
     throw error
   }
 }
+const getFriendList = async () => {
+  try {
+    const global = await getState()
+    if (!global) {
+      return
+    }
+    const reData = {
+      userId: global.userInfo.id,
+    }
+    console.log('getFriendList:获取好友列表start')
+    const userFiendListObj = await useAsyncData('userFiendList', reData)
+    console.log('getFriendList:获取好友列表end')
+    ipcRenderer.invoke('syncCreateFriendTables', userFiendListObj?.content?.data || [])
+
+  }catch(error){
+    console.error('获取好友列表失败:', error)
+    throw error
+  }
+}
 const getBlacklistList = async () => {
   try {
     const global = await getState()
@@ -164,5 +183,6 @@ export default init
 export {
   getFriendListAndGroupList,
   getGroupList,
+  getFriendList,
   getBlacklistList
 }

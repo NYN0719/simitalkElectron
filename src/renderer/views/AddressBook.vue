@@ -75,7 +75,7 @@
             <div class="nickname-column">{{ contact.nickname }}</div>
             <div class="remark-column" @click.stop="focusRemark(contact)">
               <el-input
-                :ref="(el) => setItemRef(el,contact)"
+                :ref="(el) => setItemRef(el, contact)"
                 v-if="contact.editRemark"
                 v-model="contact.remark"
                 @blur="blurRemark(contact)"
@@ -124,16 +124,16 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch,nextTick } from "vue";
+import { ref, computed, onMounted, watch, nextTick } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { useAsyncData } from "@/api";
 import { getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 import useBlack from "@/hook/useBlack";
 const { batchAddBlack, batchRemoveBlack } = useBlack();
-
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
+import { getFriendList as syncFriendListToDB } from "@/common/utils/init";
 
 // 响应式数据
 const activeTab = ref("all");
@@ -171,11 +171,11 @@ const filteredContacts = computed(() => {
 const selectedCount = computed(() => {
   return filteredContacts.value.filter((contact) => contact.selected).length;
 });
-const setItemRef = (el,item)=>{
-  remarkInputRef.value[item.id] = el
-}
+const setItemRef = (el, item) => {
+  remarkInputRef.value[item.id] = el;
+};
 const focusRemark = (contact) => {
-  const copyRemark = contact.remark
+  const copyRemark = contact.remark;
   filteredContacts.value.forEach((contact) => {
     contact.editRemark = false;
   });
@@ -186,23 +186,27 @@ const focusRemark = (contact) => {
   });
 };
 const blurRemark = (contact) => {
-  console.log(contact);
   contact.editRemark = false;
   contact.remark = contact.copyRemark;
 };
 const saveRemark = async (contact) => {
-  console.log(1111,contact)
   const userInfo = await getUserInfo();
   const reData = {
     userId: userInfo.id,
     friendUserId: contact.id,
-    friendMarkName: contact.remark
+    friendMarkName: contact.remark,
   };
-  await useAsyncData(
-    "userUpdateFriendMarkName",
-    reData
-  );
+  await useAsyncData("userUpdateFriendMarkName", reData);
+  syncFriendListToDB();
   contact.editRemark = false;
+  // 通知主渲染进程更新会话
+  ipcRenderer.send("messageToMain", {
+    type: "refreshSessionItem",
+    data: {
+      thirdID: contact.id,
+      sessionName: contact.remark ? contact.remark : contact.nickname,
+    },
+  });
 };
 // 方法
 const handleSearch = () => {
@@ -215,7 +219,6 @@ const handleSelectAll = (checked) => {
   });
   updateSelectAllState();
 };
-
 
 const updateSelectAllState = () => {
   const selectedContacts = filteredContacts.value.filter(
@@ -253,19 +256,16 @@ const handleBlacklistAction = async (type = "add") => {
     return;
   }
 
-  try {
-    const userIds = selectedContacts.map((contact) => contact.id);
-    if (type === "add") {
-      // 这里调用实际的API
-      await batchAddBlack(userIds);
-    } else {
-      // 这里调用实际的API
-      await batchRemoveBlack(userIds);
-    }
-    clearSelection();
-  } catch {
-    // 用户取消操作
+  const userIds = selectedContacts.map((contact) => contact.id);
+  if (type === "add") {
+    await batchAddBlack(userIds);
+  } else {
+    await batchRemoveBlack(userIds);
   }
+  setTimeout(() => {
+    initGetList();
+  }, 50);
+  clearSelection();
 };
 
 const handleDeleteAction = async () => {
@@ -317,7 +317,7 @@ watch(
   () => {
     if (activeTab.value === "blacklist") {
       getBlackList();
-    }else{
+    } else {
       getALlFriendList();
     }
     clearSelection();
@@ -336,8 +336,8 @@ const genFriendData = (friend) => {
   };
 };
 const getALlFriendList = async () => {
-   // 加载联系人数据
-   try {
+  // 加载联系人数据
+  try {
     const friendListData = await window.api.getFriendListOriginal();
     if (friendListData && friendListData.length > 0) {
       // 将好友数据转换为通讯录格式
@@ -353,10 +353,13 @@ const getALlFriendList = async () => {
     console.error("加载联系人数据失败:", error);
   }
 };
+const initGetList = async () => {
+  getALlFriendList();
+  await getBlackList();
+};
 // 生命周期
 onMounted(async () => {
-  getALlFriendList();
-  getBlackList();
+  await initGetList();
   const systemInfo = await ipcRenderer.invoke("get-system-info");
   if (systemInfo.osName !== "macOS") {
     isMac.value = false;
@@ -392,7 +395,7 @@ onMounted(async () => {
         app-region: drag;
       }
       .nav-item {
-        padding: 15px 20px;
+        padding: 18px 20px;
         cursor: pointer;
         color: #666;
         font-size: 14px;
@@ -404,7 +407,7 @@ onMounted(async () => {
         }
 
         &.active {
-          background-color: #fff;
+          background-color: #e1e1e1;
           color: #333;
           font-weight: 500;
         }
@@ -469,6 +472,10 @@ onMounted(async () => {
           font-weight: 500;
           color: #666;
           font-size: 14px;
+          position: sticky;
+          top: 0;
+          background-color: #fff;
+          z-index: 10;
 
           .checkbox-column {
             width: 50px;
