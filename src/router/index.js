@@ -3,20 +3,20 @@ import { getUserShareInfo } from '@/api/home'
 
 const routes = [
   {
-    path: '/',
+    path: '/chainless',
     name: 'homeView',
-    component: () => import('../views/homeView.vue')
+    component: () => import('../views/chainless/homeView.vue')
   }
   ,
   {
-    path: '/appdownload',
+    path: '/chainless/appdownload',
     name: 'appdownload',
-    component: () => import('../views/downView.vue')
+    component: () => import('../views/chainless/downView.vue')
   },
   {
-    path: '/articledetail/:id',
+    path: '/chainless/articledetail/:id',
     name: 'articledetail',
-    component: () => import('../views/detailsView.vue')
+    component: () => import('../views/chainless/detailsView.vue')
   },
   {
     path: '/sharePreview',
@@ -65,7 +65,7 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHistory('/h5/community/chainless/'),
+  history: createWebHistory('/h5/community/'),
   routes
 })
 

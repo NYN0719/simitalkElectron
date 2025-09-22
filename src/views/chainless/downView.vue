@@ -156,7 +156,7 @@ const handleDownload = () => {
         </div>
     <div class="header">
       <div class="header_logo">
-        <img src="../assets/images/icon.png" class="icon-img" />
+        <img src="@/assets/images/icon.png" class="icon-img" />
       </div>
     </div>
     <div class="header_text">
@@ -164,10 +164,10 @@ const handleDownload = () => {
         <div class="header_text_desc">{{ t("downView.downAppTips") }}</div>
       </div>
     <div class="content">
-      <img src="../assets/images/downloadConten.png" alt="" />
+      <img src="@/assets/images/downloadConten.png" alt="" />
     </div>
     <div class="footer_bg">
-      <img src="../assets/images/Subtract.png" alt="" />
+      <img src="@/assets/images/Subtract.png" alt="" />
     </div>
     <div class="footer_down">
       <button type="button" class="down" @click="handleDownload" :disabled="isLoading">

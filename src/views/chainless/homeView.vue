@@ -2,7 +2,7 @@
 import { ref,onMounted,onUnmounted,computed} from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import BaseToast from '@/components/BaseToast.vue'
+import BaseToast from '@/components/simiPublic/BaseToast.vue'
 import { getTopicList, getCommunityList, getRecommendList, getDownloadUrl } from '@/api/home'
 import { BASE_OSS_URL } from '@/config'
 // Swiper 相关引入
@@ -12,7 +12,7 @@ import 'swiper/css/pagination';
 import { Pagination } from 'swiper/modules';
 import { getUrlParam } from '@/utils/getUrlParam'
 import { isMobile } from '@/utils/isMobile'
-import AppDialog from '@/components/AppDialog.vue'
+import AppDialog from '@/components/simiPublic/AppDialog.vue'
 const { t } = useI18n()
 const activeTab = ref('discover') // 默认为广场
 const activeContentTab = ref('featured') // 默认为广场精选
@@ -422,7 +422,7 @@ function handleShowDialog() {
 
             <div class="topic">
                 <span class="topic-text">{{t('homeView.message.topic')}}</span>
-                <img src="../assets/images/sort.png" class="sort-icon"  @click="handleShowDialog" />
+                <img src="@/assets/images/sort.png" class="sort-icon"  @click="handleShowDialog" />
             </div>
             <div class="topic-list">
                 <div class="all-topic" @click="selectAllTopic">
@@ -461,7 +461,7 @@ function handleShowDialog() {
                         </div>
                         <div class="time">
                             <span class="time-text" @click="showFilter = !showFilter">{{ currentSortLabel }}</span>
-                            <img src="../assets/images/down-arrow.png" class="down-arrow" />
+                            <img src="@/assets/images/down-arrow.png" class="down-arrow" />
                         </div>
                     </div>
                     <transition name="fade">
@@ -539,30 +539,30 @@ function handleShowDialog() {
                                 <img :src="item.groupHeadUrl" class="group-avatar" />
                                 <div class="group-name">
                                     <span>{{ item.groupName && item.groupName.length > 10 ? item.groupName.slice(0, 10) + '...' : item.groupName }}</span>
-                                    <img src="../assets/images/group-icon.png" class="group1" />
+                                    <img src="@/assets/images/group-icon.png" class="group1" />
                                 </div>
                             </div>
                             <div class="group-num">
                                 <span>{{t('homeView.message.member')}}({{item.groupCurrenPersonNum}})</span>
-                                <img src="../assets/images/group-icon2.png" class="group2" />
+                                <img src="@/assets/images/group-icon2.png" class="group2" />
                             </div>
                         </div>
                     </div>
                     <div class="card-menu">
                         <div class="like menu-div" @click="goToDetails(item)">
-                            <img src="../assets/images/nolike-icon.png" class="menu-icon" />
+                            <img src="@/assets/images/nolike-icon.png" class="menu-icon" />
                             <span class="menu-text">{{item.likeCount}}</span>
                         </div>
                         <div class="comment menu-div" @click="goToDetails(item)">
-                            <img src="../assets/images/comment-icon.png" class="menu-icon" />
+                            <img src="@/assets/images/comment-icon.png" class="menu-icon" />
                             <span class="menu-text">{{item.commentCount}}</span>
                         </div>
                         <div class="forward menu-div" @click="handleShowDialog">
-                            <img src="../assets/images/forward-icon.png" class="menu-icon" /> 
+                            <img src="@/assets/images/forward-icon.png" class="menu-icon" /> 
                             <span class="menu-text">{{item.forwardCount}}</span>
                         </div>
                         <div class="hot menu-div" @click="goToDetails(item)">
-                            <img src="../assets/images/hot-icon.png" class="menu-icon" />
+                            <img src="@/assets/images/hot-icon.png" class="menu-icon" />
                             <span class="menu-text">{{item.browseCount}}</span>
                         </div>
 

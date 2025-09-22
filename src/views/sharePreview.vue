@@ -2,11 +2,10 @@
 import { ref, onMounted } from 'vue';
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
-import avatar from '@/assets/images/like-icon.png'
-import shareArticle from '@/components/shareArticle.vue';
-import ShareImg from '@/components/shareImg.vue';
-import ShareVideo from '@/components/shareVideo.vue';
-import ShareFile from '@/components/shareFile.vue';
+import shareArticle from '@/components/simiPublic/shareArticle.vue';
+import ShareImg from '@/components/simiPublic/shareImg.vue';
+import ShareVideo from '@/components/simiPublic/shareVideo.vue';
+import ShareFile from '@/components/simiPublic/shareFile.vue';
 
 // 路由对象
 const route = useRoute();

@@ -1,5 +1,3 @@
-import AppDialog from "@/components/AppDialog.vue";
-
 export default {
     homeView:{
       message:{
@@ -61,7 +59,5 @@ export default {
         community: '给你分享了一个文章',
         default: ''
       }
-    }
-
-    
+    } 
 }

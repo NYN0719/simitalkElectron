@@ -233,19 +233,19 @@ function handleShowDialog() {
         </div>
         <div class="card-menu">
           <div class="like menu-div">
-            <img src="../assets/images/nolike-icon.png" class="menu-icon" />
+            <img src="@/assets/images/nolike-icon.png" class="menu-icon" />
             <span class="menu-text">{{ detail.likeCount }}</span>
           </div>
           <div class="comment menu-div">
-            <img src="../assets/images/comment-icon.png" class="menu-icon" />
+            <img src="@/assets/images/comment-icon.png" class="menu-icon" />
             <span class="menu-text">{{ detail.commentCount }}</span>
           </div>
           <div class="forward menu-div" @click.stop="handleShowDialog">
-            <img src="../assets/images/forward-icon.png" class="menu-icon" />
+            <img src="@/assets/images/forward-icon.png" class="menu-icon" />
             <span class="menu-text">{{ detail.forwardCount }}</span>
           </div>
           <div class="hot menu-div">
-            <img src="../assets/images/hot-icon.png" class="menu-icon" />
+            <img src="@/assets/images/hot-icon.png" class="menu-icon" />
             <span class="menu-text">{{ detail.browseCount }}</span>
           </div>
         </div>
@@ -281,7 +281,7 @@ function handleShowDialog() {
               {{ comment.content }}
             </div>
             <div class="comment-like-icon">
-              <img src="../assets/images/comment-like.png" class="comment-like" />
+              <img src="@/assets/images/comment-like.png" class="comment-like" />
               <p class="like-num">{{ comment.likeCount }}</p>
             </div>
             <div class="comment-line"></div>

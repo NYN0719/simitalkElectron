@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import BaseToast from "@/components/BaseToast.vue";
+import BaseToast from "@/components/simiPublic/BaseToast.vue";
 import { useI18n } from "vue-i18n";
 import { getCommunityInfo, getCommentList, getLikeUserList } from "@/api/home";
 import { BASE_OSS_URL } from "@/config";
@@ -9,7 +9,7 @@ import { Swiper, SwiperSlide } from "swiper/vue";
 import "swiper/css";
 import "swiper/css/pagination";
 import { Pagination } from "swiper/modules";
-import AppDialog from "@/components/AppDialog.vue";
+import AppDialog from "@/components/simiPublic/AppDialog.vue";
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
@@ -153,7 +153,7 @@ function handleForward() {
 <template>
   <div class="box">
     <div class="header" @click="goBack">
-      <img src="../assets/images/back.png" class="back-img" />
+      <img src="@/assets/images/back.png" class="back-img" />
     </div>
     <div class="content" v-if="detail">
       <div class="card-header">
@@ -202,19 +202,19 @@ function handleForward() {
       </div>
       <div class="card-menu">
         <div class="like menu-div">
-          <img src="../assets/images/nolike-icon.png" class="menu-icon" />
+          <img src="@/assets/images/nolike-icon.png" class="menu-icon" />
           <span class="menu-text">{{ detail.likeCount }}</span>
         </div>
         <div class="comment menu-div">
-          <img src="../assets/images/comment-icon.png" class="menu-icon" />
+          <img src="@/assets/images/comment-icon.png" class="menu-icon" />
           <span class="menu-text">{{ detail.commentCount }}</span>
         </div>
         <div class="forward menu-div" @click.stop="handleShowDialog">
-          <img src="../assets/images/forward-icon.png" class="menu-icon" />
+          <img src="@/assets/images/forward-icon.png" class="menu-icon" />
           <span class="menu-text">{{ detail.forwardCount }}</span>
         </div>
         <div class="hot menu-div">
-          <img src="../assets/images/hot-icon.png" class="menu-icon" />
+          <img src="@/assets/images/hot-icon.png" class="menu-icon" />
           <span class="menu-text">{{ detail.browseCount }}</span>
         </div>
       </div>
@@ -257,7 +257,7 @@ function handleForward() {
               {{ comment.content }}
             </div>
             <div class="comment-like-icon">
-              <img src="../assets/images/comment-like.png" class="comment-like" />
+              <img src="@/assets/images/comment-like.png" class="comment-like" />
               <p class="like-num">{{ comment.likeCount }}</p>
             </div>
             <div class="comment-line"></div>
@@ -265,7 +265,7 @@ function handleForward() {
         </template>
         <div v-else class="empty-state" style="margin-left: 0;">
           <div class="empty-icon">
-            <img src="../assets/images/comment-icon.png" alt="no comments" />
+            <img src="@/assets/images/comment-icon.png" alt="no comments" />
           </div>
           <div class="empty-text">{{ $t('detailsView.noComments') }}</div>
         </div>
@@ -289,7 +289,7 @@ function handleForward() {
         </template>
         <div v-else class="empty-state">
           <div class="empty-icon">
-            <img src="../assets/images/nolike-icon.png" alt="no likes" />
+            <img src="@/assets/images/nolike-icon.png" alt="no likes" />
           </div>
           <div class="empty-text">{{ $t('detailsView.noLikes') }}</div>
         </div>

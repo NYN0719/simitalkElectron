@@ -10,7 +10,7 @@ import { Swiper, SwiperSlide } from "swiper/vue";
 import "swiper/css";
 import "swiper/css/pagination";
 import { Pagination } from "swiper/modules";
-import AppDialog from "@/components/AppDialog.vue";
+import AppDialog from "@/components/simiPublic/AppDialog.vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { BASE_OSS_URL } from "@/config";
@@ -1049,19 +1049,19 @@ async function forceReloadCommunityImages() {
           </div>
           <div class="card-menu">
             <div class="like menu-div">
-              <img src="../assets/images/nolike-icon.png" class="menu-icon" />
+              <img src="@/assets/images/nolike-icon.png" class="menu-icon" />
               <span class="menu-text">{{ communityDetail.likeCount }}</span>
             </div>
             <div class="comment menu-div">
-              <img src="../assets/images/comment-icon.png" class="menu-icon" />
+              <img src="@/assets/images/comment-icon.png" class="menu-icon" />
               <span class="menu-text">{{ communityDetail.commentCount }}</span>
             </div>
             <div class="forward menu-div" @click.stop="handleShowDialog">
-              <img src="../assets/images/forward-icon.png" class="menu-icon" />
+              <img src="@/assets/images/forward-icon.png" class="menu-icon" />
               <span class="menu-text">{{ communityDetail.forwardCount }}</span>
             </div>
             <div class="hot menu-div">
-              <img src="../assets/images/hot-icon.png" class="menu-icon" />
+              <img src="@/assets/images/hot-icon.png" class="menu-icon" />
               <span class="menu-text">{{ communityDetail.browseCount }}</span>
             </div>
           </div>
@@ -1114,7 +1114,7 @@ async function forceReloadCommunityImages() {
               </div>
               <div class="comment-like-icon">
                   <img
-                    src="../assets/images/comment-like.png"
+                    src="@/assets/images/comment-like.png"
                     class="comment-like"
                   />
                 <p class="like-num">{{ comment.likeCount }}</p>
@@ -1125,7 +1125,7 @@ async function forceReloadCommunityImages() {
             <div v-else class="empty-state">
               <div class="empty-icon">
                 <img
-                  src="../assets/images/comment-icon.png"
+                  src="@/assets/images/comment-icon.png"
                   alt="no comments"
                 />
               </div>
@@ -1155,7 +1155,7 @@ async function forceReloadCommunityImages() {
             </template>
             <div v-else class="empty-state">
               <div class="empty-icon">
-                <img src="../assets/images/nolike-icon.png" alt="no likes" />
+                <img src="@/assets/images/nolike-icon.png" alt="no likes" />
               </div>
               <div class="empty-text">{{ $t("detailsView.noLikes") }}</div>
             </div>
