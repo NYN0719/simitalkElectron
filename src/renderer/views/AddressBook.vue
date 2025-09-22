@@ -142,6 +142,7 @@ import { getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 import useBlack from "@/hook/useBlack";
 import { showDeleteContactsConfirm } from "@/common/utils/confirmDialog";
+import { highlightTextInElements, clearHighlights } from "@/utils/domHighlight";
 const { batchAddBlack, batchRemoveBlack } = useBlack();
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
@@ -189,6 +190,43 @@ const filteredContacts = computed(() => {
 const selectedCount = computed(() => {
   return filteredContacts.value.filter((contact) => contact.selected).length;
 });
+
+// 高亮功能相关
+const originalTexts = ref(new Map()); // 存储原始文本内容
+
+// 应用高亮到联系人列表
+const applyHighlight = () => {
+  nextTick(() => {
+    // 清除之前的高亮
+    clearHighlights(document.querySelectorAll('.nickname-column, .remark-column, .cid-column'));
+    
+    if (!searchKeyword.value?.trim()) {
+      return;
+    }
+
+    // 为昵称列添加高亮
+    const nicknameElements = document.querySelectorAll('.nickname-column');
+    highlightTextInElements(nicknameElements, searchKeyword.value);
+
+    // 为备注列添加高亮
+    const remarkElements = document.querySelectorAll('.remark-column');
+    highlightTextInElements(remarkElements, searchKeyword.value);
+
+    // 为CID列添加高亮
+    const cidElements = document.querySelectorAll('.cid-column');
+    highlightTextInElements(cidElements, searchKeyword.value);
+  });
+};
+
+// 监听搜索关键词变化
+watch(searchKeyword, () => {
+  applyHighlight();
+});
+
+// 监听过滤后的联系人变化，重新应用高亮
+watch(filteredContacts, () => {
+  applyHighlight();
+}, { flush: 'post' });
 const setItemRef = (el, item) => {
   remarkInputRef.value[item.id] = el;
 };
@@ -675,4 +713,12 @@ onMounted(async () => {
     }
   }
 }
+
+// 搜索高亮样式
+:deep(.search-highlight) {
+  color: #397ff9 !important;
+  font-weight: bold !important;
+  transition: all 0.2s ease !important;
+}
+
 </style>
