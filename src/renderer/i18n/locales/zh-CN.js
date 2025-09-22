@@ -562,6 +562,7 @@ export default {
           startVoiceCall: "语音通话",
           netWorkTip:'当前网络不可用，无法语音聊天，检查网络设置后再试',
           save: "保存",
+          addressBook: "通讯录管理",
         },
         groupFileList: {
           //群文件
@@ -865,6 +866,9 @@ export default {
           addBlack: "加入黑名单",
           confirm: "确定",
           cancel: "取消",
+          removeBlackTips: "移除黑名单后，可以接收用户消息",
+          removeBlack: "移出黑名单",
+          operationSuccess: "操作成功",
         },
         useFile: {
           greaterThan:'一次最多只能发送9个文件',
@@ -1120,6 +1124,22 @@ export default {
           disbandGroup: "解散该群聊",
           title:'群组管理',
         },  
+        AddressBook: {
+          addressBook: "通讯录管理",
+          all: "全部",
+          blacklist: "黑名单",
+          nickname: "昵称",
+          remark: "备注",
+          cid: "CID",
+          search: "支持搜索昵称、备注、CID",
+          choosed: "已选择",
+          cancelChoose: "取消选择",
+          delete: "删除",
+          removeBlacklist: "移出黑名单",
+          saveRemarkFailed: "保存备注失败",
+          saveRemarkSuccess: "备注修改成功",
+          person: "人",
+        },
       },
     },
     index: {

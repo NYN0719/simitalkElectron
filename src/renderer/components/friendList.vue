@@ -628,7 +628,7 @@ onUnmounted(() => {
         <!-- 通讯录管理 -->
         <div class="address-book-btn" @click="openAddressBook">
           <img src="../assets/images/addressBook/address.png" alt="">
-          <span>通讯录管理</span>
+          <span>{{ getI18nPath("addressBook") }}</span>
         </div>
         <!-- 群组分组折叠（独立控制） -->
         <li v-for="item in groupListData" :key="item.title">

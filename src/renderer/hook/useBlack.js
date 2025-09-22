@@ -35,7 +35,7 @@ export default function useBlack() {
   }
 
   async function batchRemoveBlack(friendUserIds) {
-    await ElMessageBox.confirm("您确定要将选择的人移除黑名单吗？", "提示", {
+    await ElMessageBox.confirm(getI18nPath("removeBlackTips"), getI18nPath("removeBlack"), {
       confirmButtonText: getI18nPath("confirm"),
       cancelButtonText: getI18nPath("cancel"),
     });
@@ -47,7 +47,7 @@ export default function useBlack() {
       };
       await useAsyncData("batchRemoveBlackList", reData);
       await syncFriendListToDB();
-      createMessage("操作成功");
+      createMessage(getI18nPath("operationSuccess"));
       resolve();
     });
   }

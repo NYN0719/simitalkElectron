@@ -561,6 +561,7 @@ export default {
           startVoiceCall: "語音通話",
           netWorkTip:'當前網路不可用，無法語音聊天，檢查網路設置後再試',
           save: "保存",
+          addressBook: "通訊錄管理",
         },
         groupFileList: {
           //群組文件
@@ -866,6 +867,9 @@ export default {
           addBlack: "加入黑名單",
           confirm: "確定",
           cancel: "取消",
+          removeBlackTips: "移除黑名單後，可以接收用戶消息",
+          removeBlack: "移出黑名單",
+          operationSuccess: "操作成功",
         },
         useFile: {
           greaterThan: "一次最多只能發送9個文件",
@@ -1119,7 +1123,23 @@ export default {
           groupSettings: '群組管理設置',
           muteManagement: '禁言管理',
           disbandGroup: '解散該群聊'
-        }
+        },
+        AddressBook: {
+          addressBook: "通訊錄管理",
+          all: "全部",
+          blacklist: "黑名單",
+          nickname: "暱稱",
+          remark: "備註",
+          cid: "CID",
+          search: "支持搜索暱稱、備註、CID",
+          choosed: "已選擇",
+          cancelChoose: "取消選擇",
+          delete: "刪除",
+          removeBlacklist: "移出黑名單",
+          saveRemarkFailed: "保存备注失败",
+          saveRemarkSuccess: "备注修改成功",
+          person: "人",
+        },
       },
     },
     index: {

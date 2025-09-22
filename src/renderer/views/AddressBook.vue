@@ -4,21 +4,21 @@
       <!-- 左侧导航栏 -->
       <div class="sidebar">
         <div class="title">
-          <h3 v-show="!isMac">通讯录管理</h3>
+          <h3 v-show="!isMac">{{ getI18nPath("addressBook") }}</h3>
         </div>
         <div
           class="nav-item"
           :class="{ active: activeTab === 'all' }"
           @click="activeTab = 'all'"
         >
-          全部({{ allContacts.length }})
+          {{ getI18nPath("all") }} ({{ allContacts.length }})
         </div>
         <div
           class="nav-item"
           :class="{ active: activeTab === 'blacklist' }"
           @click="activeTab = 'blacklist'"
         >
-          黑名单({{ blacklistContacts.length }})
+          {{ getI18nPath("blacklist") }} ({{ blacklistContacts.length }})
         </div>
       </div>
 
@@ -26,11 +26,11 @@
       <div class="content">
         <!-- 顶部标题栏 -->
         <div class="top-bar">
-          <div class="title" v-show="isMac">通讯录管理</div>
+          <div class="title" v-show="isMac">{{ getI18nPath("addressBook") }}</div>
           <div class="search-box">
             <el-input
               v-model="searchKeyword"
-              placeholder="支持搜索昵称、备注、CID"
+              :placeholder="getI18nPath('search')"
               prefix-icon="Search"
               clearable
             />
@@ -47,9 +47,9 @@
                 :indeterminate="isIndeterminate"
               />
             </div>
-            <div class="nickname-column">昵称</div>
-            <div class="remark-column">备注</div>
-            <div class="cid-column">CID</div>
+            <div class="nickname-column">{{ getI18nPath("nickname") }}</div>
+            <div class="remark-column">{{ getI18nPath("remark") }}</div>
+            <div class="cid-column">{{ getI18nPath("cid") }}</div>
           </div>
           <div class="contact-list-container" v-loading="loading" element-loading-background="rgba(255, 255, 255, 0.3)" :style="{ height: filteredContacts.length * 62 + 'px', maxHeight: 'calc(100vh - 140px)' }">
             <RecycleScroller 
@@ -98,13 +98,13 @@
         <!-- 底部操作栏 -->
         <div class="footer-actions" v-show="selectedCount > 0">
           <div class="selection-info">
-            <span>已选择 {{ selectedCount }} 人</span>
+            <span>{{ getI18nPath("choosed") }} {{ selectedCount }} {{ getI18nPath("person") }}</span>
             <el-link
               @click="clearSelection"
               v-if="selectedCount > 0"
               style="color: #5e6b8f"
             >
-              取消选择
+              {{ getI18nPath("cancelChoose") }}
             </el-link>
           </div>
 
@@ -116,7 +116,7 @@
               "
             >
               <img src="../assets/images/addressBook/black.png" alt="" />
-              <span>{{ activeTab === "all" ? "黑名单" : "移出黑名单" }}</span>
+              <span>{{ activeTab === "all" ? getI18nPath("blacklist") : getI18nPath("removeBlacklist") }}</span>
             </div>
 
             <div
@@ -125,7 +125,7 @@
               v-if="activeTab === 'all'"
             >
               <img src="../assets/images/addressBook/delete.png" alt="" />
-              <span>删除</span>
+              <span>{{ getI18nPath("delete") }}</span>
             </div>
           </div>
         </div>
@@ -216,10 +216,10 @@ const saveRemark = async (contact) => {
   contact.remark = contact.remark ? contact.remark : contact.nickname;
   const res = await useAsyncData("userUpdateFriendMarkName", reData);
   if (res.resultCode !== "200") {
-    createMessage("保存备注失败");
+    createMessage(getI18nPath("saveRemarkFailed"));
     return;
   } else {
-    createMessage("备注修改成功");
+    createMessage(getI18nPath("saveRemarkSuccess"));
     syncFriendListToDB();
     contact.editRemark = false;
     // 通知主渲染进程更新会话
