@@ -15,6 +15,7 @@ export default function useBlack() {
       {
         confirmButtonText: getI18nPath("confirm"),
         cancelButtonText: getI18nPath("cancel"),
+        customClass: "group-name-confirm-dialog",
       }
     );
     const userInfo = await getUserInfo();
@@ -38,6 +39,7 @@ export default function useBlack() {
     await ElMessageBox.confirm(getI18nPath("removeBlackTips"), getI18nPath("removeBlack"), {
       confirmButtonText: getI18nPath("confirm"),
       cancelButtonText: getI18nPath("cancel"),
+      customClass: "group-name-confirm-dialog",
     });
     return new Promise(async (resolve, reject) => {
       const userInfo = await getUserInfo();

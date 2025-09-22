@@ -38,6 +38,8 @@ import { useAsyncData } from "@/api";
 import { createMessage } from "@/common/plugins/globalMessage";
 import { useChatStore } from "@/store/pinia";
 import ReportItem from "./reportItem.vue";
+import { showDeleteFriendConfirm } from "@/common/utils/confirmDialog";
+import { deleteSessionHistory, deleteSessionGroud } from "@/common/utils/ipcRendererEvents";
 
 import { FORWARD_MSG_TYPE } from "@/constants";
 const chatStore = useChatStore();
@@ -153,17 +155,39 @@ const handleBlacklist = async () => {
 const handleDelete = async () => {
   emit("close");
   emit("hideCard");
-  const msg = "即将删除联系人，并同时删除<br />与该联系人的聊天记录";
   try {
-    await ElMessageBox.confirm(msg, {
-      confirmButtonText: "确定",
-      cancelButtonText: "取消",
-      showClose: false,
-      center: true,
-      customClass: "group-name-confirm-dialog",
-      dangerouslyUseHTMLString: true,
-    });
-    // 用户确认后，关闭下拉菜单并隐藏用户信息卡片
+    const confirm = await showDeleteFriendConfirm()
+    if(confirm.confirmed){
+      const userInfo = await getUserInfo();
+      const res = await useAsyncData("deleteFriend", {
+        userId: userInfo.id,
+        friendUserId: props.userInfo.userId,
+      });
+      if(res.resultCode == 200){
+        createMessage("删除联系人成功");
+        
+        // removeGroupLocally(targetId);
+        // await getGroupList();
+        if (confirm.checkboxValue) {
+          try {
+            deleteSessionHistory({
+              thirdID: props.userInfo.userId,
+              thirdType: 0,
+            });
+            deleteSessionGroud({
+              thirdID: props.userInfo.userId,
+              thirdType: 0,
+            });
+            if(chatStore.nowSession.thirdID == props.userInfo.userId){
+              chatStore.setNowSession({});
+            }
+            console.log("清理会话数据成功");
+          } catch (error) {
+            console.error("清理会话数据失败:", error);
+          }
+        }
+      }
+    }
   } catch {
     // 用户取消，只关闭下拉菜单
     emit("close");

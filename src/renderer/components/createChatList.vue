@@ -656,7 +656,7 @@ onBeforeUnmount(() => {
                         class="header"
                         :url="data.userHeadUrl"
                         :name="`user-${data.userId}`"
-                        style="width: 100%; height: 100%"
+                        style="width: 100%; height: 100%;border-radius: 12px;"
                       />
                     </div>
                     <span class="markNameClass">{{

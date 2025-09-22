@@ -995,6 +995,15 @@ watch(
   },
   { deep: true }
 );
+watch(
+  () => chatStore.navInd,
+  (newVal) => {
+    if(nowSession?.value.thirdType == 1){
+      sessionGG(nowSession.value);
+    }
+  },
+  { deep: true }
+);
 
 const handleSidebarMouseEnter = () => {
   const sidebar = document.querySelector(".sidebar");
