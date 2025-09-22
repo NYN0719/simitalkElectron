@@ -51,40 +51,47 @@
             <div class="remark-column">备注</div>
             <div class="cid-column">CID</div>
           </div>
-
-          <div
-            v-for="contact in filteredContacts"
-            :key="contact.id"
-            class="contact-item"
-            :class="{ selected: contact.selected }"
-            @click="contact.selected = !contact.selected"
-          >
-            <div class="checkbox-column">
-              <el-checkbox
-                class="address-checkbox"
-                v-model="contact.selected"
-                @click.stop
-              />
+          <div class="contact-list-container" v-loading="loading" element-loading-background="rgba(255, 255, 255, 0.3)" :style="{ height: filteredContacts.length * 62 + 'px', maxHeight: 'calc(100vh - 140px)' }">
+            <RecycleScroller 
+            :items="filteredContacts" 
+            :item-size="60" key-field="id" :buffer="200"
+            :prerender="10" v-slot="{ item:contact }"
+            style="height: 100%"
+            >
+            <div
+              :key="contact.id"
+              class="contact-item"
+              :class="{ selected: contact.selected }"
+              @click="contact.selected = !contact.selected"
+            >
+              <div class="checkbox-column">
+                <el-checkbox
+                  class="address-checkbox"
+                  v-model="contact.selected"
+                  @click.stop
+                />
+              </div>
+              <div class="avatar-column">
+                <el-avatar :size="32" :src="contact.avatar" shape="square">
+                  {{ contact.nickname?.charAt(0) || "U" }}
+                </el-avatar>
+              </div>
+              <div class="nickname-column">{{ contact.nickname }}</div>
+              <div class="remark-column" @click.stop="focusRemark(contact)">
+                <el-input
+                  :ref="(el) => setItemRef(el, contact)"
+                  v-if="contact.editRemark"
+                  :maxlength="18"
+                  v-model="contact.remark"
+                  @blur="blurRemark(contact)"
+                  @keyup.enter="saveRemark(contact)"
+                  @click.stop
+                />
+                <span v-else>{{ contact.remark || "-" }}</span>
+              </div>
+              <div class="cid-column">{{ contact.cid }}</div>
             </div>
-            <div class="avatar-column">
-              <el-avatar :size="32" :src="contact.avatar" shape="square">
-                {{ contact.nickname?.charAt(0) || "U" }}
-              </el-avatar>
-            </div>
-            <div class="nickname-column">{{ contact.nickname }}</div>
-            <div class="remark-column" @click.stop="focusRemark(contact)">
-              <el-input
-                :ref="(el) => setItemRef(el, contact)"
-                v-if="contact.editRemark"
-                :maxlength="18"
-                v-model="contact.remark"
-                @blur="blurRemark(contact)"
-                @keyup.enter="saveRemark(contact)"
-                @click.stop
-              />
-              <span v-else>{{ contact.remark || "-" }}</span>
-            </div>
-            <div class="cid-column">{{ contact.cid }}</div>
+            </RecycleScroller>
           </div>
         </div>
 
@@ -147,7 +154,7 @@ const searchKeyword = ref("");
 const selectAll = ref(false);
 const isIndeterminate = ref(false);
 const remarkInputRef = ref({});
-
+const loading = ref(false);
 // 联系人数据
 const allContacts = ref([]);
 
@@ -369,6 +376,7 @@ const genFriendData = (friend) => {
   };
 };
 const getAllFriendList = async () => {
+  loading.value = true;
   try {
     const reData = {
       userId: userInfo.value.id,
@@ -399,6 +407,8 @@ const getAllFriendList = async () => {
   } catch (error) {
     console.error("加载联系人数据失败:", error);
     allContacts.value = [];
+  } finally {
+    loading.value = false;
   }
 };
 const initGetList = async () => {
@@ -509,6 +519,9 @@ onMounted(async () => {
             transition: all 0s !important;
           }
         }
+      }
+      .contact-list-container {
+        overflow-y: auto;
       }
       .contact-list {
         flex: 1;
