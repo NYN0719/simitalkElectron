@@ -73,6 +73,8 @@ async function createBlacklistTables(event, blacklistList) {
   });
   if (blackFlatList.length) {
     BlacklistManager.replaceBlacklist(blackFlatList)
+  }else{
+    BlacklistManager.clearBlacklistData()
   }
   await BlacklistManager.replaceBlacklist(blackFlatList)
 }

@@ -121,9 +121,12 @@ export function clearHighlight(element) {
   const highlightElements = element.querySelectorAll('.search-highlight');
   
   highlightElements.forEach(highlightEl => {
-    // 用文本节点替换高亮元素
-    const textNode = document.createTextNode(highlightEl.textContent);
-    highlightEl.parentNode.replaceChild(textNode, highlightEl);
+    // 检查父节点是否存在
+    if (highlightEl.parentNode) {
+      // 用文本节点替换高亮元素
+      const textNode = document.createTextNode(highlightEl.textContent);
+      highlightEl.parentNode.replaceChild(textNode, highlightEl);
+    }
   });
 }
 
@@ -148,4 +151,36 @@ export function restoreOriginalText(element, originalText) {
   if (!element || !originalText) return;
   
   element.textContent = originalText;
+}
+
+/**
+ * 安全地清除DOM节点中的高亮（增强版）
+ * @param {HTMLElement} element - 目标DOM元素
+ */
+export function safeClearHighlight(element) {
+  if (!element) return;
+  
+  try {
+    // 获取所有高亮元素
+    const highlightElements = element.querySelectorAll('.search-highlight');
+    
+    highlightElements.forEach(highlightEl => {
+      try {
+        // 检查父节点是否存在且仍在DOM中
+        if (highlightEl.parentNode && highlightEl.parentNode.contains(highlightEl)) {
+          // 用文本节点替换高亮元素
+          const textNode = document.createTextNode(highlightEl.textContent);
+          highlightEl.parentNode.replaceChild(textNode, highlightEl);
+        }
+      } catch (error) {
+        console.warn('清除高亮时出错:', error);
+        // 如果替换失败，直接移除高亮元素
+        if (highlightEl.parentNode) {
+          highlightEl.parentNode.removeChild(highlightEl);
+        }
+      }
+    });
+  } catch (error) {
+    console.warn('清除高亮时出错:', error);
+  }
 }

@@ -26,7 +26,9 @@
       <div class="content">
         <!-- 顶部标题栏 -->
         <div class="top-bar">
-          <div class="title" v-show="isMac">{{ getI18nPath("addressBook") }}</div>
+          <div class="title" v-show="isMac">
+            {{ getI18nPath("addressBook") }}
+          </div>
           <div class="search-box">
             <el-input
               v-model="searchKeyword"
@@ -51,46 +53,67 @@
             <div class="remark-column">{{ getI18nPath("remark") }}</div>
             <div class="cid-column">{{ getI18nPath("cid") }}</div>
           </div>
-          <div class="contact-list-container" v-loading="loading" element-loading-background="rgba(255, 255, 255, 0.3)" :style="{ height: filteredContacts.length * 62 + 'px', maxHeight: 'calc(100vh - 140px)' }">
-            <RecycleScroller 
-            :items="filteredContacts" 
-            :item-size="60" key-field="id" :buffer="200"
-            :prerender="10" v-slot="{ item:contact }"
-            style="height: 100%"
+          <div
+            class="contact-list-container"
+            v-loading="loading"
+            element-loading-background="rgba(255, 255, 255, 0.3)"
+            :style="{
+              height: filteredContacts.length * 62 + 'px',
+              maxHeight: 'calc(100vh - 110px)',
+            }"
+          >
+            <RecycleScroller
+              :items="filteredContacts"
+              :item-size="60"
+              key-field="id"
+              :buffer="200"
+              :prerender="10"
+              v-slot="{ item: contact }"
+              style="height: 100%"
             >
-            <div
-              :key="contact.id"
-              class="contact-item"
-              :class="{ selected: contact.selected }"
-              @click="contact.selected = !contact.selected"
-            >
-              <div class="checkbox-column">
-                <el-checkbox
-                  class="address-checkbox"
-                  v-model="contact.selected"
-                  @click.stop
-                />
+              <div
+                :key="contact.id"
+                class="contact-item"
+                :class="{ selected: contact.selected }"
+                @click="handleContactClick(contact)"
+              >
+                <div class="checkbox-column">
+                  <el-checkbox
+                    class="address-checkbox"
+                    v-model="contact.selected"
+                    :disabled="contact.artificialType == 2"
+                    @click.stop
+                  />
+                </div>
+                <div class="avatar-column">
+                  <el-avatar :size="32" :src="contact.avatar" shape="square">
+                    {{ contact.nickname?.charAt(0) || "U" }}
+                  </el-avatar>
+                </div>
+                <div
+                  class="nickname-column"
+                  v-html="getHighlightedText(contact.nickname)"
+                ></div>
+                <div class="remark-column" @click.stop="focusRemark(contact)">
+                  <el-input
+                    :ref="(el) => setItemRef(el, contact)"
+                    v-if="contact.editRemark"
+                    :maxlength="18"
+                    v-model="contact.remark"
+                    @blur="blurRemark(contact)"
+                    @keyup.enter="saveRemark(contact)"
+                    @click.stop
+                  />
+                  <span
+                    v-else
+                    v-html="getHighlightedText(contact.remark || '-')"
+                  ></span>
+                </div>
+                <div
+                  class="cid-column"
+                  v-html="getHighlightedText(contact.cid)"
+                ></div>
               </div>
-              <div class="avatar-column">
-                <el-avatar :size="32" :src="contact.avatar" shape="square">
-                  {{ contact.nickname?.charAt(0) || "U" }}
-                </el-avatar>
-              </div>
-              <div class="nickname-column">{{ contact.nickname }}</div>
-              <div class="remark-column" @click.stop="focusRemark(contact)">
-                <el-input
-                  :ref="(el) => setItemRef(el, contact)"
-                  v-if="contact.editRemark"
-                  :maxlength="18"
-                  v-model="contact.remark"
-                  @blur="blurRemark(contact)"
-                  @keyup.enter="saveRemark(contact)"
-                  @click.stop
-                />
-                <span v-else>{{ contact.remark || "-" }}</span>
-              </div>
-              <div class="cid-column">{{ contact.cid }}</div>
-            </div>
             </RecycleScroller>
           </div>
         </div>
@@ -98,7 +121,10 @@
         <!-- 底部操作栏 -->
         <div class="footer-actions" v-show="selectedCount > 0">
           <div class="selection-info">
-            <span>{{ getI18nPath("choosed") }} {{ selectedCount }} {{ getI18nPath("person") }}</span>
+            <span
+              >{{ getI18nPath("choosed") }} {{ selectedCount }}
+              {{ getI18nPath("person") }}</span
+            >
             <el-link
               @click="clearSelection"
               v-if="selectedCount > 0"
@@ -116,7 +142,11 @@
               "
             >
               <img src="../assets/images/addressBook/black.png" alt="" />
-              <span>{{ activeTab === "all" ? getI18nPath("blacklist") : getI18nPath("removeBlacklist") }}</span>
+              <span>{{
+                activeTab === "all"
+                  ? getI18nPath("blacklist")
+                  : getI18nPath("removeBlacklist")
+              }}</span>
             </div>
 
             <div
@@ -135,18 +165,20 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch, nextTick, h } from "vue";
-import { ElMessage, ElMessageBox, ElCheckbox } from "element-plus";
+import { ref, computed, onMounted, watch, nextTick } from "vue";
+import { ElCheckbox } from "element-plus";
 import { useAsyncData } from "@/api";
 import { getUserInfo } from "@/store";
 import useI18nPath from "@/hook/useI18n";
 import useBlack from "@/hook/useBlack";
 import { showDeleteContactsConfirm } from "@/common/utils/confirmDialog";
-import { highlightTextInElements, clearHighlights } from "@/utils/domHighlight";
 const { batchAddBlack, batchRemoveBlack } = useBlack();
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { ipcRenderer } = window.electron;
-import { getFriendList as syncFriendListToDB } from "@/common/utils/init";
+import {
+  getFriendList as syncFriendListToDB,
+  getBlacklistList as syncBlacklistListToDB,
+} from "@/common/utils/init";
 import { createMessage } from "@/common/plugins/globalMessage";
 
 // 响应式数据
@@ -191,42 +223,36 @@ const selectedCount = computed(() => {
   return filteredContacts.value.filter((contact) => contact.selected).length;
 });
 
-// 高亮功能相关
-const originalTexts = ref(new Map()); // 存储原始文本内容
+// 创建高亮HTML字符串
+const getHighlightedText = (text) => {
+  if (!text || !searchKeyword.value?.trim()) {
+    return text || "";
+  }
 
-// 应用高亮到联系人列表
-const applyHighlight = () => {
-  nextTick(() => {
-    // 清除之前的高亮
-    clearHighlights(document.querySelectorAll('.nickname-column, .remark-column, .cid-column'));
-    
-    if (!searchKeyword.value?.trim()) {
-      return;
-    }
+  const searchTerms = searchKeyword.value
+    .trim()
+    .split(/\s+/)
+    .filter((term) => term.length > 0);
+  if (searchTerms.length === 0) {
+    return text;
+  }
 
-    // 为昵称列添加高亮
-    const nicknameElements = document.querySelectorAll('.nickname-column');
-    highlightTextInElements(nicknameElements, searchKeyword.value);
+  let highlightedText = text.toString();
 
-    // 为备注列添加高亮
-    const remarkElements = document.querySelectorAll('.remark-column');
-    highlightTextInElements(remarkElements, searchKeyword.value);
-
-    // 为CID列添加高亮
-    const cidElements = document.querySelectorAll('.cid-column');
-    highlightTextInElements(cidElements, searchKeyword.value);
+  // 对每个搜索词进行高亮
+  searchTerms.forEach((term) => {
+    const regex = new RegExp(
+      `(${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`,
+      "gi"
+    );
+    highlightedText = highlightedText.replace(
+      regex,
+      '<span class="search-highlight">$1</span>'
+    );
   });
+
+  return highlightedText;
 };
-
-// 监听搜索关键词变化
-watch(searchKeyword, () => {
-  applyHighlight();
-});
-
-// 监听过滤后的联系人变化，重新应用高亮
-watch(filteredContacts, () => {
-  applyHighlight();
-}, { flush: 'post' });
 const setItemRef = (el, item) => {
   remarkInputRef.value[item.id] = el;
 };
@@ -273,14 +299,16 @@ const saveRemark = async (contact) => {
 
 const handleSelectAll = (checked) => {
   filteredContacts.value.forEach((contact) => {
-    contact.selected = checked;
+    if (contact.artificialType !== 2) {
+      contact.selected = checked;
+    }
   });
   updateSelectAllState();
 };
 
 const updateSelectAllState = () => {
   const selectedContacts = filteredContacts.value.filter(
-    (contact) => contact.selected
+    (contact) => contact.selected && contact.artificialType != 2
   );
   const totalContacts = filteredContacts.value.length;
 
@@ -306,36 +334,34 @@ const clearSelection = () => {
 
 const handleBlacklistAction = async (type = "add") => {
   const selectedContacts = filteredContacts.value.filter(
-    (contact) => contact.selected
+    (contact) => contact.selected && contact.artificialType != 2
   );
 
   if (selectedContacts.length === 0) {
-    createMessage("请先选择要操作的联系人");
     return;
   }
 
   const userIds = selectedContacts.map((contact) => contact.id);
   if (type === "add") {
-    await batchAddBlack(userIds);
+    const { friendList, blacklistList } = await batchAddBlack(userIds);
+    getAllFriendList(friendList);
+    getBlackList(blacklistList);
   } else {
-    await batchRemoveBlack(userIds);
+    const { friendList, blacklistList } = await batchRemoveBlack(userIds);
+    getAllFriendList(friendList);
+    getBlackList(blacklistList);
   }
-  setTimeout(() => {
-    initGetList();
-  }, 50);
   clearSelection();
 };
 
 const handleDeleteAction = async () => {
   const selectedContacts = filteredContacts.value.filter(
-    (contact) => contact.selected
+    (contact) => contact.selected && contact.artificialType != 2
   );
 
   if (selectedContacts.length === 0) {
-    createMessage("请先选择要操作的联系人");
     return;
   }
-  const checkboxStateExit = ref(true); // 使用响应式变量
 
   try {
     const result = await showDeleteContactsConfirm(selectedContacts.length);
@@ -355,7 +381,7 @@ const handleDeleteAction = async () => {
           },
         });
       }
-      createMessage("删除成功");
+      createMessage(getI18nPath("deleteSuccess"));
       clearSelection();
       syncFriendListToDB();
       getAllFriendList();
@@ -367,13 +393,16 @@ const handleDeleteAction = async () => {
     console.error("删除联系人失败:", error);
   }
 };
-const getBlackList = async () => {
+const getBlackList = async (inputData) => {
   try {
-    const params = { userId: userInfo.value.id };
-    const data = await useAsyncData("blackList", params);
-    const blackListData = data?.content?.data;
-
-    // 优化：添加数据验证和错误处理
+    let blackListData = [];
+    if (inputData) {
+      blackListData = inputData;
+    } else {
+      const params = { userId: userInfo.value.id };
+      const data = await useAsyncData("blackList", params);
+      blackListData = data?.content?.data;
+    }
     if (Array.isArray(blackListData) && blackListData.length > 0) {
       const contacts = blackListData
         .flatMap((e) => (Array.isArray(e?.data) ? e.data : []))
@@ -390,6 +419,13 @@ const getBlackList = async () => {
   }
 };
 
+const handleContactClick = (contact) => {
+  // 客服不允许删除和拉黑
+  if (contact.artificialType == 2) {
+    return;
+  }
+  contact.selected = !contact.selected;
+};
 watch(
   () => activeTab.value,
   () => {
@@ -409,22 +445,27 @@ const genFriendData = (friend) => {
     remark: friend.markName,
     cid: friend.userName,
     avatar: friend.userHeadUrl,
+    artificialType: friend.artificialType,
     selected: false,
     editRemark: false,
   };
 };
-const getAllFriendList = async () => {
+const getAllFriendList = async (inputData) => {
   loading.value = true;
   try {
-    const reData = {
-      userId: userInfo.value.id,
-    };
-    const data = await useAsyncData("userFiendList", reData);
-    const friendData = data?.content?.data || [];
+    let friendData = [];
+    if (inputData) {
+      friendData = inputData;
+    } else {
+      const reData = {
+        userId: userInfo.value.id,
+      };
+      const data = await useAsyncData("userFiendList", reData);
+      friendData = data?.content?.data || [];
+    }
     const friendListData = friendData.flatMap((e) =>
       Array.isArray(e?.data) ? e.data : []
     );
-
     if (Array.isArray(friendListData) && friendListData.length > 0) {
       const result = [];
       for (let i = 0; i < friendListData.length; i++) {
@@ -449,15 +490,19 @@ const getAllFriendList = async () => {
     loading.value = false;
   }
 };
-const initGetList = async () => {
-  getAllFriendList();
-  getBlackList();
+const initAndSyncDataDB = async () => {
+  const [friendList, blacklistList] = await Promise.all([
+    syncFriendListToDB(),
+    syncBlacklistListToDB(),
+  ]);
+  getAllFriendList(friendList);
+  getBlackList(blacklistList);
 };
 const userInfo = ref(null);
 // 生命周期
 onMounted(async () => {
   userInfo.value = await getUserInfo();
-  initGetList();
+  initAndSyncDataDB();
   const systemInfo = await ipcRenderer.invoke("get-system-info");
   if (systemInfo.osName !== "macOS") {
     isMac.value = false;
@@ -556,6 +601,9 @@ onMounted(async () => {
             // 取消原本动画
             transition: all 0s !important;
           }
+        }
+        :deep(.el-checkbox__input.is-indeterminate .el-checkbox__inner:before) {
+          top: 8px !important;
         }
       }
       .contact-list-container {
@@ -720,5 +768,4 @@ onMounted(async () => {
   font-weight: bold !important;
   transition: all 0.2s ease !important;
 }
-
 </style>

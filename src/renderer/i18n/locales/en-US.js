@@ -1190,6 +1190,7 @@ export default {
           saveRemarkFailed: "Save remark failed",
           saveRemarkSuccess: "Remark modified successfully",
           person: "Person",
+          deleteSuccess: "Delete successfully",
         },
       },
     },

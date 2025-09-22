@@ -1139,6 +1139,7 @@ export default {
           saveRemarkFailed: "保存备注失败",
           saveRemarkSuccess: "备注修改成功",
           person: "人",
+          deleteSuccess: "删除成功",
         },
       },
     },
