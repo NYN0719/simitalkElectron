@@ -1511,11 +1511,11 @@ function handleShowDialog() {
   /* height: 551px; */
 }
 /* Swiper 分页小圆点样式 */
-::v-deep .swiper-pagination-bullet {
+:deep(.swiper-pagination-bullet) {
   background: #3D8AF5;
   opacity: 0.5;
 }
-::v-deep .swiper-pagination-bullet-active {
+:deep(.swiper-pagination-bullet-active) {
   background: #3D8AF5;
   opacity: 1;
 }
