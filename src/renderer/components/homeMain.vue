@@ -998,7 +998,9 @@ watch(
 watch(
   () => chatStore.navInd,
   (newVal) => {
-    sessionGG(nowSession.value);
+    if(nowSession?.value.thirdType == 1){
+      sessionGG(nowSession.value);
+    }
   },
   { deep: true }
 );
