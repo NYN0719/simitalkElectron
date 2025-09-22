@@ -21,31 +21,21 @@ class UserAuthUtil {
    */
   async init() {
     if (this.isLoaded || this.loading) {
-      console.log('🔄 认证数据已加载或正在加载中，跳过初始化')
       return
     }
 
-    console.log('🚀 开始初始化认证数据...')
     this.loading = true
     
     try {
-      console.log('📡 调用 getUserAuth 接口')
-      
       // 调用接口获取所有认证信息
       const response = await useAsyncData('getUserAuth', {})
 
-      console.log('📥 接口响应:', JSON.stringify(response, null, 2))
-
       if (response && response.resultCode === '200' && response.content) {
-        console.log('✅ 接口调用成功，开始处理数据')
-        
         // 存储原始数据
         this.rawAuthData = response
         
         // 处理已认证用户
         if (response.content.users && Array.isArray(response.content.users)) {
-          console.log('👥 处理已认证用户，共', response.content.users.length, '个')
-          
           response.content.users.forEach(user => {
             const userId = String(user.id)
             // 向后兼容：存储到Set中
@@ -58,15 +48,10 @@ class UserAuthUtil {
               iconUrl: user.iconUrl
             })
           })
-          
-          console.log('💾 已认证用户ID:', Array.from(this.authenticatedUsers))
-          console.log('💾 用户认证详细信息:', Object.fromEntries(this.userAuthData))
         }
         
         // 处理已认证群组
         if (response.content.groups && Array.isArray(response.content.groups)) {
-          console.log('👥 处理已认证群组，共', response.content.groups.length, '个')
-          
           response.content.groups.forEach(group => {
             const groupId = String(group.id)
             // 向后兼容：存储到Set中
@@ -79,15 +64,9 @@ class UserAuthUtil {
               iconUrl: group.iconUrl
             })
           })
-          
-          console.log('💾 已认证群组ID:', Array.from(this.authenticatedGroups))
-          console.log('💾 群组认证详细信息:', Object.fromEntries(this.groupAuthData))
         }
         
         this.isLoaded = true
-        console.log('🎉 认证数据加载完成！')
-        console.log('📊 已认证用户数:', this.authenticatedUsers.size)
-        console.log('📊 已认证群组数:', this.authenticatedGroups.size)
       } else {
         console.warn('⚠️ 接口响应异常:', response)
       }
@@ -95,7 +74,6 @@ class UserAuthUtil {
       console.error('❌ 加载认证数据失败:', error)
     } finally {
       this.loading = false
-      console.log('🏁 认证数据初始化完成')
     }
   }
 

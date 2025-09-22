@@ -20,7 +20,7 @@
       >
     </div>
     <div class="session-list-box">
-      <p class="session-list-info">
+      <div class="session-list-info">
         <div class="session-list-info-name">
           <AuthBadge 
             :nickname="item.sessionName"
@@ -32,7 +32,7 @@
         <span class="session-list-info-time">{{
           formatTimestamp(item.sessionTime)
         }}</span>
-      </p>
+      </div>
       <div class="sessionMsg">
         <p class="session-list-msg">
           <span v-if="showInviteFlag" style="color: red; margin-right: 6px;">[{{getI18nPath('inviteGroup')}}]</span>

@@ -31,7 +31,6 @@ export default {
   mounted() {
     // 确保认证数据已经初始化
     if (!userAuthUtil.isReady()) {
-      console.log('认证数据未加载，开始初始化...')
       userAuthUtil.init()
     }
   },
