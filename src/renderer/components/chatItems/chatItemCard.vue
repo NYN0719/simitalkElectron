@@ -54,10 +54,12 @@ const cardInfoFun = async (event, cardInfo) => {
     userId: msgContent.cardID,
     addCardType: 0,
   };
+  console.log("cardInfo",cardInfo);
+  console.log("friend",friend);
   if (friend) {
     const userInfoCardObj = {
       show: true,
-      x: event.pageX - 100,
+      x: event.pageX -280,
       y: event.pageY,
       userInfo: {
         isFriend: true,
@@ -71,7 +73,7 @@ const cardInfoFun = async (event, cardInfo) => {
       show: true,
       x:
         userInfo.id != msgContent.cardID
-          ? event.pageX - 200
+          ? event.pageX - 280
           : event.pageX - 200,
       y: event.pageY,
       userInfo: {
