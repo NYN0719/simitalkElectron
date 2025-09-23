@@ -4,8 +4,8 @@ import windowManager from '../utils/windowManager';
 const addressBookWindowOptions = {
   width: 900,
   height: 700,
-  minWidth: 960,
-  minHeight: 600,
+  minWidth: 900,
+  minHeight: 700,
   backgroundColor: '#f5f5f5',
   frame: true,
   autoHideMenuBar: true,
