@@ -166,7 +166,7 @@ export default {
           },
           chatItemCard: {
             //名片消息
-            cid: "CID",
+            cid: "ID",
             userCard: "個人名片",
           },
           chatItemFile: {
@@ -431,7 +431,7 @@ export default {
           choseFriend: "選擇的聯絡人",
           cancel: "取消",
           confirm: "確定",
-          search: "支持備註、暱稱、CID搜索",
+          search: "支持備註、暱稱、ID搜索",
           inputMessage: "輸入您的留言",
         },
         draggableRegion: {
@@ -475,7 +475,7 @@ export default {
           cancel: "取消",
           recentUse: "最近使用",
           allEmoji: "全部表情",
-          search: "支持備註、暱稱、CID搜索",
+          search: "支持備註、暱稱、ID搜索",
           allUser: "所有人",
           messageTooLong: "消息過長，請重新輸入！",
           notActive: "未注册",
@@ -548,7 +548,7 @@ export default {
           getVoiceAudioTokenFailTips: "獲取音視頻通話token失敗！",
           search: "搜索",
           name: "暱稱",
-          cid: "CID",
+          cid: "ID",
           sign: "個性簽名：",
           remark: "備註：",
           inputRemark: "請輸入備註",
@@ -595,7 +595,7 @@ export default {
           all: "共",
           number: "條",
           networkTips: "當前網路不可用，需檢查你的網路設置。",
-          searchGroupUser: "支持備註、暱稱、CID搜索",
+          searchGroupUser: "支持備註、暱稱、ID搜索",
           add: "添加",
           delete: "刪除",
           seeMore: "查看更多",
@@ -814,7 +814,7 @@ export default {
                 choseFriend: "選擇群成員",
                 cancel: "取消",
                 confirm: "確定",
-                search: "支持備註、暱稱、CID搜索",
+                search: "支持備註、暱稱、ID搜索",
                 maxNum:'最多選擇{limit}個群成員',
             }
           },
@@ -840,7 +840,7 @@ export default {
             cancel:'取消',
           },
           MuteManagement: {
-            search:'支持備註、暱稱、CID搜索',
+            search:'支持備註、暱稱、ID搜索',
             master: '群主',
             deputyMaster: '管理員',
             member: '群成員',
@@ -1130,8 +1130,8 @@ export default {
           blacklist: "黑名單",
           nickname: "暱稱",
           remark: "備註",
-          cid: "CID",
-          search: "支持搜索暱稱、備註、CID",
+          cid: "ID",
+          search: "支持搜索暱稱、備註、ID",
           choosed: "已選擇",
           cancelChoose: "取消選擇",
           delete: "刪除",

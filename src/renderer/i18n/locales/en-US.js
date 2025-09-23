@@ -168,7 +168,7 @@ export default {
           },
           chatItemCard: {
             //Business card message
-            cid: "CID",
+            cid: "ID",
             userCard: "Personal card",
           },
           chatItemFile: {
@@ -436,7 +436,7 @@ export default {
           choseFriend: "Selected contacts",
           cancel: "Cancel",
           confirm: "Confirm",
-          search: "Support search by remark、nickname、CID",
+          search: "Support search by remark、nickname、ID",
           inputMessage: "Please enter your message",
         },
         draggableRegion: {
@@ -480,7 +480,7 @@ export default {
           cancel: "Cancel",
           recentUse: "Recently used",
           allEmoji: "All emojis",
-          search: "Support search by remark、nickname、CID",
+          search: "Support search by remark、nickname、ID",
           allUser: "Everyone",
           messageTooLong:'Message too long, please re-enter!',
           notActive:'Unregistered',
@@ -553,7 +553,7 @@ export default {
           getVoiceAudioTokenFailTips: "Failed to get audio/video call token!",
           search: "Search",
           name: "Nickname",
-          cid: "CID",
+          cid: "ID",
           sign: "Personal signature:",
           remark: "Note:",
           inputRemark: "Please enter note",
@@ -605,7 +605,7 @@ export default {
           number: "items",
           networkTips:
             "Current network is unavailable, please check your network settings.",
-          searchGroupUser: "Support search by remark、nickname、CID",
+          searchGroupUser: "Support search by remark、nickname、ID",
           add: "Add",
           delete: "Delete",
           seeMore: "See more",
@@ -828,7 +828,7 @@ export default {
                 choseFriend: "Selected group members",
                 cancel: "Cancel",
                 confirm: "Confirm",
-                search: "Support remark, nickname,CID search",
+                search: "Support remark, nickname,ID search",
                 maxNum:'You can select up to {limit} group members',
             }
           },
@@ -853,7 +853,7 @@ export default {
             cancel:'Cancel',
           },
             MuteManagement: {
-            search:'Support search by remark, nickname,CID',
+            search:'Support search by remark, nickname,ID',
             master:'Group owner',
             deputyMaster:'Administrators',
             member:'Group members',
@@ -1181,8 +1181,8 @@ export default {
           blacklist: "Blacklist",
           nickname: "Nickname",
           remark: "Remark",
-          cid: "CID",
-          search: "Support search by nickname, remark, CID",
+          cid: "ID",
+          search: "Support search by nickname, remark, ID",
           choosed: "Choosed",
           cancelChoose: "Cancel Choose",
           delete: "Delete",

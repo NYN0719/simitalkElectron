@@ -9,7 +9,7 @@
       <div class="user-info">
         <div class="user-name">{{ userInfoObj.userNick }}</div>
         <div class="user-id">
-          CID: {{ userInfoObj.userName }}
+          ID: {{ userInfoObj.userName }}
           <el-icon
             @click="copyOrderNumber(userInfoObj.userName)"
             class="copy-icon"

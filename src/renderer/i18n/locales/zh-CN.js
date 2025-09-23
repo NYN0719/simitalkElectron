@@ -168,7 +168,7 @@ export default {
           },
           chatItemCard: {
             //名片消息
-            cid: "CID",
+            cid: "ID",
             userCard: "个人名片",
           },
           chatItemFile: {
@@ -432,7 +432,7 @@ export default {
           choseFriend: "选择的联系人",
           cancel: "取消",
           confirm: "确定",
-          search: "支持备注、昵称、CID搜索",
+          search: "支持备注、昵称、ID搜索",
           inputMessage: "输入您的留言",
         },
         draggableRegion: {
@@ -476,7 +476,7 @@ export default {
           cancel: "取消",
           recentUse: "最近使用",
           allEmoji: "全部表情",
-          search: "支持备注、昵称、CID搜索",
+          search: "支持备注、昵称、ID搜索",
           allUser: "所有人",
           messageTooLong:'消息过长，请重新输入！',
           notActive:'未注册',
@@ -549,7 +549,7 @@ export default {
           getVoiceAudioTokenFailTips: "获取音视频通话token失败！",
           search: "搜索",
           name: "昵称",
-          cid: "CID",
+          cid: "ID",
           sign: "个性签名：",
           remark: "备注：",
           inputRemark: "请输入备注",
@@ -596,7 +596,7 @@ export default {
           all: "共",
           number: "条",
           networkTips: "当前网络不可用，需检查你的网络设置。",
-          searchGroupUser: "支持备注、昵称、CID搜索",
+          searchGroupUser: "支持备注、昵称、ID搜索",
           add: "添加",
           delete: "删除",
           seeMore: "查看更多",
@@ -814,7 +814,7 @@ export default {
                 choseFriend: "选择的群成员",
                 cancel: "取消",
                 confirm: "确定",
-                search: "支持备注、昵称、CID搜索",
+                search: "支持备注、昵称、ID搜索",
                 maxNum:'最多选择{limit}个群成员',
             }
           },
@@ -839,7 +839,7 @@ export default {
             cancel:'取消',
           },
           MuteManagement: {
-            search:'支持备注、昵称、CID搜索',
+            search:'支持备注、昵称、ID搜索',
             master:'群主',
             deputyMaster:'管理员',
             member:'群成员',
@@ -1130,8 +1130,8 @@ export default {
           blacklist: "黑名单",
           nickname: "昵称",
           remark: "备注",
-          cid: "CID",
-          search: "支持搜索昵称、备注、CID",
+          cid: "ID",
+          search: "支持搜索昵称、备注、ID",
           choosed: "已选择",
           cancelChoose: "取消选择",
           delete: "删除",

@@ -315,7 +315,7 @@ function closeMenu() {
                 >
               </p>
               <p class="userinfo-text" v-if="userInfoCardObj.userInfo.userName">
-                {{ `CID:${userInfoCardObj.userInfo.userName}` }}
+                {{ `ID:${userInfoCardObj.userInfo.userName}` }}
                 <el-icon
                   @click="copyOrderNumber(userInfoCardObj.userInfo.userName)"
                   style="
