@@ -1,5 +1,7 @@
 import { ref, h } from 'vue';
 import { ElMessageBox, ElCheckbox } from 'element-plus';
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath('message.renderer.utils.confirmDialog');
 
 /**
  * 创建带圆形复选框的确认对话框
@@ -16,11 +18,11 @@ import { ElMessageBox, ElCheckbox } from 'element-plus';
 export function showConfirmWithCheckbox(options = {}) {
   const {
     title = '',
-    message = '您确定要执行此操作吗？',
-    checkboxText = '清理聊天记录同时删除本地图片/视频/文件',
+    message = getI18nPath('showConfirmWithCheckboxTitle'),
+    checkboxText = getI18nPath('showConfirmWithCheckboxCheckboxText'),
     checkboxDefault = true,
-    confirmText = '确定',
-    cancelText = '取消',
+    confirmText = getI18nPath('confirm'),
+    cancelText = getI18nPath('cancel'),
     customClass = 'group-name-confirm-dialogFriendList'
   } = options;
 
@@ -74,12 +76,12 @@ export function showConfirmWithCheckbox(options = {}) {
  */
 export function showDeleteContactsConfirm(count = 1) {
   const message = count > 1 
-    ? `确定要删除选中的 ${count} 个联系人吗？此操作不可恢复！`
-    : '确定要删除此联系人吗？此操作不可恢复！';
+    ? getI18nPath('showDeleteContactsConfirmMessageBatch', { count })
+    : getI18nPath('showDeleteContactsConfirmMessage');
     
   return showConfirmWithCheckbox({
     message: message,
-    checkboxText: '清理聊天记录同时删除本地图片/视频/文件',
+    checkboxText: getI18nPath('showDeleteContactsConfirmCheckboxText'),
     checkboxDefault: true
   });
 }
@@ -91,12 +93,12 @@ export function showDeleteContactsConfirm(count = 1) {
  */
 export function showDeleteFriendConfirm(friendName = '') {
   const message = friendName 
-    ? `您确定删除好友"${friendName}"吗？`
-    : '您确定删除好友吗？';
+    ? getI18nPath('showDeleteFriendConfirmMessage', { friendName })
+    : getI18nPath('showDeleteFriendConfirmMessage');
     
   return showConfirmWithCheckbox({
     message: message,
-    checkboxText: '清理聊天记录同时删除本地图片/视频/文件',
+    checkboxText: getI18nPath('showDeleteFriendConfirmCheckboxText'),
     checkboxDefault: true
   });
 }
@@ -108,12 +110,12 @@ export function showDeleteFriendConfirm(friendName = '') {
  */
 export function showExitGroupConfirm(groupName = '') {
   const message = groupName 
-    ? `您确定要退出群组"${groupName}"吗？`
-    : '您确定要退出群组吗？';
+    ? getI18nPath('showExitGroupConfirmMessage', { groupName })
+    : getI18nPath('showExitGroupConfirmMessage');
     
   return showConfirmWithCheckbox({
     message: message,
-    checkboxText: '清理聊天记录同时删除本地图片/视频/文件',
+    checkboxText: getI18nPath('showExitGroupConfirmCheckboxText'),
     checkboxDefault: true
   });
 }
@@ -125,12 +127,12 @@ export function showExitGroupConfirm(groupName = '') {
  */
 export function showDissolveGroupConfirm(groupName = '') {
   const message = groupName 
-    ? `您确定要解散群组"${groupName}"吗？`
-    : '您确定要解散群组吗？';
+    ? getI18nPath('showDissolveGroupConfirmMessage', { groupName })
+    : getI18nPath('showDissolveGroupConfirmMessage');
     
   return showConfirmWithCheckbox({
     message: message,
-    checkboxText: '清理聊天记录同时删除本地图片/视频/文件',
+    checkboxText: getI18nPath('showDissolveGroupConfirmCheckboxText'),
     checkboxDefault: true
   });
 }
@@ -142,12 +144,12 @@ export function showDissolveGroupConfirm(groupName = '') {
  */
 export function showDeleteSessionConfirm(sessionName = '') {
   const message = sessionName 
-    ? `确定要删除与"${sessionName}"的会话吗？`
-    : '是否删除这条对话？';
+    ? getI18nPath('showDeleteSessionConfirmMessageWithName', { sessionName })
+    : getI18nPath('showDeleteSessionConfirmMessage');
     
   return showConfirmWithCheckbox({
     message: message,
-    checkboxText: '清理聊天记录同时删除本地图片/视频/文件',
+    checkboxText: getI18nPath('showDeleteSessionConfirmCheckboxText'),
     checkboxDefault: true
   });
 }
@@ -160,8 +162,8 @@ export function showDeleteSessionConfirm(sessionName = '') {
 export async function showSimpleConfirm(options) {
   try {
     await ElMessageBox.confirm(options.message || '', options.title || '', {
-      confirmButtonText: options.confirmButtonText || "确定",
-      cancelButtonText: options.cancelButtonText || "取消",
+      confirmButtonText: options.confirmButtonText || getI18nPath('confirm'),
+      cancelButtonText: options.cancelButtonText || getI18nPath('cancel'),
       showClose: options.showClose !== undefined ? options.showClose : false,
       center: options.center !== undefined ? options.center : true,
       customClass: options.customClass || "group-name-confirm-dialogFriendList",

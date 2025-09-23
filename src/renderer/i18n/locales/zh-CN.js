@@ -1142,6 +1142,26 @@ export default {
           deleteSuccess: "删除成功",
         },
       },
+      utils:{
+        confirmDialog:{
+          showConfirmWithCheckboxTitle: "您确定要执行此操作吗？",
+          showConfirmWithCheckboxCheckboxText: "清理聊天记录同时删除本地图片/视频/文件",
+          cancel: "取消",
+          confirm: "确定",
+          showDeleteContactsConfirmMessage: "确定要删除此联系人吗？此操作不可恢复！",
+          showDeleteContactsConfirmMessageBatch: "确定要删除选中的 {count} 个联系人吗？此操作不可恢复！",
+          showDeleteContactsConfirmCheckboxText: "清理聊天记录同时删除本地图片/视频/文件",
+          showDeleteFriendConfirmMessage: "确定要删除好友 {friendName} 吗？",
+          showDeleteFriendConfirmCheckboxText: "清理聊天记录同时删除本地图片/视频/文件",
+          showDeleteSessionConfirmMessage: "确定要删除这条对话吗？",
+          showDeleteSessionConfirmMessageWithName: "确定要删除与 {sessionName} 的会话吗？",
+          showDeleteSessionConfirmCheckboxText: "清理聊天记录同时删除本地图片/视频/文件",
+          showExitGroupConfirmMessage: "您确定要退出群组 {groupName} 吗？",
+          showExitGroupConfirmCheckboxText: "清理聊天记录同时删除本地图片/视频/文件",
+          showDissolveGroupConfirmMessage: "您确定要解散群组 {groupName} 吗？",
+          showDissolveGroupConfirmCheckboxText: "清理聊天记录同时删除本地图片/视频/文件",
+        }
+      }
     },
     index: {
       tittle: "私米",

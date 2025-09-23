@@ -1142,6 +1142,26 @@ export default {
           deleteSuccess: "刪除成功",
         },
       },
+      utils:{
+        confirmDialog:{
+          showConfirmWithCheckboxTitle: "您確定要執行此操作嗎？",
+          showConfirmWithCheckboxCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          cancel: "取消",
+          confirm: "確定",
+          showDeleteContactsConfirmMessage: "您確定要刪除此聯繫人嗎？此操作不可恢復！",
+          showDeleteContactsConfirmMessageBatch: "您確定要刪除選中的 {count} 個聯繫人嗎？此操作不可恢復！",
+          showDeleteContactsConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          showDeleteFriendConfirmMessage: "您確定要刪除好友 {friendName} 嗎？",
+          showDeleteFriendConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          showDeleteSessionConfirmMessage: "您確定要刪除這條對話嗎？",
+          showDeleteSessionConfirmMessageWithName: "您確定要刪除與 {sessionName} 的會話嗎？",
+          showDeleteSessionConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          showExitGroupConfirmMessage: "您確定要退出群組 {groupName} 嗎？",
+          showExitGroupConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          showDissolveGroupConfirmMessage: "您確定要解散群組 {groupName} 嗎？",
+          showDissolveGroupConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+        }
+      }
     },
     index: {
       tittle: "SimiTalk",

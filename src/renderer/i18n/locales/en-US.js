@@ -1193,6 +1193,26 @@ export default {
           deleteSuccess: "Delete successfully",
         },
       },
+      utils:{
+        confirmDialog:{
+          showConfirmWithCheckboxTitle: "Are you sure you want to execute this operation?",
+          showConfirmWithCheckboxCheckboxText: "Clean chat records and delete local images/videos/files",
+          cancel: "Cancel",
+          confirm: "Confirm",
+          showDeleteContactsConfirmMessage: "Are you sure you want to delete this contact? This operation cannot be restored!",
+          showDeleteContactsConfirmMessageBatch: "Are you sure you want to delete the selected {count} contacts? This operation cannot be restored!",
+          showDeleteContactsConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showDeleteFriendConfirmMessage: "Are you sure you want to delete the friend {friendName}?",
+          showDeleteFriendConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showDeleteSessionConfirmMessage: "Are you sure you want to delete this conversation?",
+          showDeleteSessionConfirmMessageWithName: "Are you sure you want to delete the session {sessionName}?",
+          showDeleteSessionConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showExitGroupConfirmMessage: "Are you sure you want to exit the group {groupName}?",
+          showExitGroupConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+          showDissolveGroupConfirmMessage: "Are you sure you want to dissolve the group {groupName}?",
+          showDissolveGroupConfirmCheckboxText: "Clean chat records and delete local images/videos/files",
+        }
+      }
     },
     index: {
       tittle: "SimiTalk",
