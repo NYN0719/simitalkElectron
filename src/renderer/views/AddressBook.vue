@@ -49,7 +49,10 @@
                 :indeterminate="isIndeterminate"
               />
             </div>
-            <div class="nickname-column">{{ getI18nPath("nickname") }}</div>
+            <div class="nickname-column">
+              
+
+              {{ getI18nPath("nickname") }}</div>
             <div class="remark-column">{{ getI18nPath("remark") }}</div>
             <div class="cid-column">{{ getI18nPath("cid") }}</div>
           </div>
@@ -90,10 +93,21 @@
                     {{ contact.nickname?.charAt(0) || "U" }}
                   </el-avatar>
                 </div>
-                <div
+                <!-- <div
                   class="nickname-column"
                   v-html="getHighlightedText(contact.nickname)"
-                ></div>
+                ></div> -->
+                <div class="nickname-column">
+                  <AuthBadge 
+                    :nickname="contact.nickname"
+                    :user-id="contact.id"
+                    type="user"
+                    :border-radius="20"
+                    custom-padding="4px 8px"
+                    :icon-size="16"
+                />
+                </div>
+                
                 <div class="remark-column" @click.stop="focusRemark(contact)">
                   <el-input
                     :ref="(el) => setItemRef(el, contact)"
@@ -180,6 +194,7 @@ import {
   getBlacklistList as syncBlacklistListToDB,
 } from "@/common/utils/init";
 import { createMessage } from "@/common/plugins/globalMessage";
+import AuthBadge from "@/components/authBadge.vue";
 
 // 响应式数据
 const activeTab = ref("all");
