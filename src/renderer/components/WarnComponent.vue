@@ -8,7 +8,7 @@
 -->
 <template>
   <div @click="reStart">
-    <img src="@/assets/warn.jpg" alt="" />
+    <img src="@/assets/images/retry.png" alt="" />
   </div>
 </template>
 <script setup>

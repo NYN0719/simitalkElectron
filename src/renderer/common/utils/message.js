@@ -85,6 +85,14 @@ class FileMsg extends BaseMsg {
     }
 }
 
+class CardMsg extends BaseMsg {
+    messageType = 6;
+    constructor(data) {
+        super(data);
+        this.msgContent = data.msgContent;
+    }
+}
+
 class VideoMsg extends BaseMsg {
     messageType = 13;
     constructor(data) {
@@ -241,6 +249,10 @@ class MessageManager {
             //文件   
             case 5:
                 message = new FileMsg(data);
+                break;
+            // 名片
+            case 6:
+                message = new CardMsg(data);
                 break;
             // 视频
             case 13:

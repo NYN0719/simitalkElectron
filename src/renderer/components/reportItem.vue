@@ -19,6 +19,7 @@ const props = defineProps({
 const emit = defineEmits(["update:modelValue"]);
 const cancle = async () => {
   emit("update:reportShow", false);
+  emit("close");
 };
 const reportList = ref([]);
 const reportIndex = ref(null);

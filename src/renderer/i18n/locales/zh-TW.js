@@ -166,7 +166,7 @@ export default {
           },
           chatItemCard: {
             //名片消息
-            cid: "CID",
+            cid: "ID",
             userCard: "個人名片",
           },
           chatItemFile: {
@@ -432,7 +432,7 @@ export default {
           choseFriend: "選擇的聯絡人",
           cancel: "取消",
           confirm: "確定",
-          search: "支持備註、暱稱、CID搜索",
+          search: "支持備註、暱稱、ID搜索",
           inputMessage: "輸入您的留言",
         },
         draggableRegion: {
@@ -476,7 +476,7 @@ export default {
           cancel: "取消",
           recentUse: "最近使用",
           allEmoji: "全部表情",
-          search: "支持備註、暱稱、CID搜索",
+          search: "支持備註、暱稱、ID搜索",
           allUser: "所有人",
           messageTooLong: "消息過長，請重新輸入！",
           notActive: "未注册",
@@ -549,7 +549,7 @@ export default {
           getVoiceAudioTokenFailTips: "獲取音視頻通話token失敗！",
           search: "搜索",
           name: "暱稱",
-          cid: "CID",
+          cid: "ID",
           sign: "個性簽名：",
           remark: "備註：",
           inputRemark: "請輸入備註",
@@ -562,6 +562,7 @@ export default {
           startVoiceCall: "語音通話",
           netWorkTip:'當前網路不可用，無法語音聊天，檢查網路設置後再試',
           save: "保存",
+          addressBook: "通訊錄管理",
         },
         groupFileList: {
           //群組文件
@@ -595,7 +596,7 @@ export default {
           all: "共",
           number: "條",
           networkTips: "當前網路不可用，需檢查你的網路設置。",
-          searchGroupUser: "支持備註、暱稱、CID搜索",
+          searchGroupUser: "支持備註、暱稱、ID搜索",
           add: "添加",
           delete: "刪除",
           seeMore: "查看更多",
@@ -814,7 +815,7 @@ export default {
                 choseFriend: "選擇群成員",
                 cancel: "取消",
                 confirm: "確定",
-                search: "支持備註、暱稱、CID搜索",
+                search: "支持備註、暱稱、ID搜索",
                 maxNum:'最多選擇{limit}個群成員',
             }
           },
@@ -840,7 +841,7 @@ export default {
             cancel:'取消',
           },
           MuteManagement: {
-            search:'支持備註、暱稱、CID搜索',
+            search:'支持備註、暱稱、ID搜索',
             master: '群主',
             deputyMaster: '管理員',
             member: '群成員',
@@ -867,6 +868,9 @@ export default {
           addBlack: "加入黑名單",
           confirm: "確定",
           cancel: "取消",
+          removeBlackTips: "移除黑名單後，可以接收用戶消息",
+          removeBlack: "移出黑名單",
+          operationSuccess: "操作成功",
         },
         useFile: {
           greaterThan: "一次最多只能發送9個文件",
@@ -1120,8 +1124,45 @@ export default {
           groupSettings: '群組管理設置',
           muteManagement: '禁言管理',
           disbandGroup: '解散該群聊'
-        }
+        },
+        AddressBook: {
+          addressBook: "通訊錄管理",
+          all: "全部",
+          blacklist: "黑名單",
+          nickname: "暱稱",
+          remark: "備註",
+          cid: "ID",
+          search: "支持搜索暱稱、備註、ID",
+          choosed: "已選擇",
+          cancelChoose: "取消選擇",
+          delete: "刪除",
+          removeBlacklist: "移出黑名單",
+          saveRemarkFailed: "保存备注失败",
+          saveRemarkSuccess: "备注修改成功",
+          person: "人",
+          deleteSuccess: "刪除成功",
+        },
       },
+      utils:{
+        confirmDialog:{
+          showConfirmWithCheckboxTitle: "您確定要執行此操作嗎？",
+          showConfirmWithCheckboxCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          cancel: "取消",
+          confirm: "確定",
+          showDeleteContactsConfirmMessage: "您確定要刪除此聯繫人嗎？此操作不可恢復！",
+          showDeleteContactsConfirmMessageBatch: "您確定要刪除選中的 {count} 個聯繫人嗎？此操作不可恢復！",
+          showDeleteContactsConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          showDeleteFriendConfirmMessage: "您確定要刪除好友 {friendName} 嗎？",
+          showDeleteFriendConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          showDeleteSessionConfirmMessage: "您確定要刪除這條對話嗎？",
+          showDeleteSessionConfirmMessageWithName: "您確定要刪除與 {sessionName} 的會話嗎？",
+          showDeleteSessionConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          showExitGroupConfirmMessage: "您確定要退出群組 {groupName} 嗎？",
+          showExitGroupConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+          showDissolveGroupConfirmMessage: "您確定要解散群組 {groupName} 嗎？",
+          showDissolveGroupConfirmCheckboxText: "清理聊天記錄同時刪除本地圖片/視頻/文件",
+        }
+      }
     },
     index: {
       tittle: "SimiTalk",

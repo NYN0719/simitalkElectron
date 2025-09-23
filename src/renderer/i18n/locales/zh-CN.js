@@ -168,7 +168,7 @@ export default {
           },
           chatItemCard: {
             //名片消息
-            cid: "CID",
+            cid: "ID",
             userCard: "个人名片",
           },
           chatItemFile: {
@@ -433,7 +433,7 @@ export default {
           choseFriend: "选择的联系人",
           cancel: "取消",
           confirm: "确定",
-          search: "支持备注、昵称、CID搜索",
+          search: "支持备注、昵称、ID搜索",
           inputMessage: "输入您的留言",
         },
         draggableRegion: {
@@ -477,7 +477,7 @@ export default {
           cancel: "取消",
           recentUse: "最近使用",
           allEmoji: "全部表情",
-          search: "支持备注、昵称、CID搜索",
+          search: "支持备注、昵称、ID搜索",
           allUser: "所有人",
           messageTooLong:'消息过长，请重新输入！',
           notActive:'未注册',
@@ -550,7 +550,7 @@ export default {
           getVoiceAudioTokenFailTips: "获取音视频通话token失败！",
           search: "搜索",
           name: "昵称",
-          cid: "CID",
+          cid: "ID",
           sign: "个性签名：",
           remark: "备注：",
           inputRemark: "请输入备注",
@@ -563,6 +563,7 @@ export default {
           startVoiceCall: "语音通话",
           netWorkTip:'当前网络不可用，无法语音聊天，检查网络设置后再试',
           save: "保存",
+          addressBook: "通讯录管理",
         },
         groupFileList: {
           //群文件
@@ -596,7 +597,7 @@ export default {
           all: "共",
           number: "条",
           networkTips: "当前网络不可用，需检查你的网络设置。",
-          searchGroupUser: "支持备注、昵称、CID搜索",
+          searchGroupUser: "支持备注、昵称、ID搜索",
           add: "添加",
           delete: "删除",
           seeMore: "查看更多",
@@ -814,7 +815,7 @@ export default {
                 choseFriend: "选择的群成员",
                 cancel: "取消",
                 confirm: "确定",
-                search: "支持备注、昵称、CID搜索",
+                search: "支持备注、昵称、ID搜索",
                 maxNum:'最多选择{limit}个群成员',
             }
           },
@@ -839,7 +840,7 @@ export default {
             cancel:'取消',
           },
           MuteManagement: {
-            search:'支持备注、昵称、CID搜索',
+            search:'支持备注、昵称、ID搜索',
             master:'群主',
             deputyMaster:'管理员',
             member:'群成员',
@@ -866,6 +867,9 @@ export default {
           addBlack: "加入黑名单",
           confirm: "确定",
           cancel: "取消",
+          removeBlackTips: "移除黑名单后，可以接收用户消息",
+          removeBlack: "移出黑名单",
+          operationSuccess: "操作成功",
         },
         useFile: {
           greaterThan:'一次最多只能发送9个文件',
@@ -1121,7 +1125,44 @@ export default {
           disbandGroup: "解散该群聊",
           title:'群组管理',
         },  
+        AddressBook: {
+          addressBook: "通讯录管理",
+          all: "全部",
+          blacklist: "黑名单",
+          nickname: "昵称",
+          remark: "备注",
+          cid: "ID",
+          search: "支持搜索昵称、备注、ID",
+          choosed: "已选择",
+          cancelChoose: "取消选择",
+          delete: "删除",
+          removeBlacklist: "移出黑名单",
+          saveRemarkFailed: "保存备注失败",
+          saveRemarkSuccess: "备注修改成功",
+          person: "人",
+          deleteSuccess: "删除成功",
+        },
       },
+      utils:{
+        confirmDialog:{
+          showConfirmWithCheckboxTitle: "您确定要执行此操作吗？",
+          showConfirmWithCheckboxCheckboxText: "清理聊天记录同时删除本地图片/视频/文件",
+          cancel: "取消",
+          confirm: "确定",
+          showDeleteContactsConfirmMessage: "确定要删除此联系人吗？此操作不可恢复！",
+          showDeleteContactsConfirmMessageBatch: "确定要删除选中的 {count} 个联系人吗？此操作不可恢复！",
+          showDeleteContactsConfirmCheckboxText: "清理聊天记录同时删除本地图片/视频/文件",
+          showDeleteFriendConfirmMessage: "确定要删除好友 {friendName} 吗？",
+          showDeleteFriendConfirmCheckboxText: "清理聊天记录同时删除本地图片/视频/文件",
+          showDeleteSessionConfirmMessage: "确定要删除这条对话吗？",
+          showDeleteSessionConfirmMessageWithName: "确定要删除与 {sessionName} 的会话吗？",
+          showDeleteSessionConfirmCheckboxText: "清理聊天记录同时删除本地图片/视频/文件",
+          showExitGroupConfirmMessage: "您确定要退出群组 {groupName} 吗？",
+          showExitGroupConfirmCheckboxText: "清理聊天记录同时删除本地图片/视频/文件",
+          showDissolveGroupConfirmMessage: "您确定要解散群组 {groupName} 吗？",
+          showDissolveGroupConfirmCheckboxText: "清理聊天记录同时删除本地图片/视频/文件",
+        }
+      }
     },
     index: {
       tittle: "私米",

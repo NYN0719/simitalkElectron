@@ -1,9 +1,9 @@
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from "vue";
-import { useAsyncData, shengWangGetToken } from "@/api";
+import { ref, computed, watch, onMounted,onUnmounted, nextTick, h } from "vue";
+import { useAsyncData, shengWangGetToken, UseAsyncDataController } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
-import CommonAvatarImage from "./commonAvatarImage.vue"
+import CommonAvatarImage from "./commonAvatarImage.vue";
 const chatStore = useChatStore();
 
 import addFriend from "./addFriend.vue";
@@ -11,21 +11,34 @@ import useNowSession from "@/hook/useNowSeesion";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents";
 import SearchComponent from "@/components/searchComponent.vue";
 import useI18nPath from "@/hook/useI18n";
-import { useI18n } from 'vue-i18n';
+import { useI18n } from "vue-i18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { t: $t } = useI18n();
 const { ipcRenderer } = window.electron;
 const { getNowSessionItem } = useNowSession();
 import { createMessage } from "@/common/plugins/globalMessage";
-import { ArrowDown, ArrowRight, Edit } from '@element-plus/icons-vue';
+import { ElMessageBox, ElCheckbox } from "element-plus";
+const apiController = new UseAsyncDataController();
+import { getGroupList } from "@/common/utils/init";
+import { deleteSessionHistory, deleteSessionGroud } from "@/common/utils/ipcRendererEvents";
+import { showExitGroupConfirm, showDissolveGroupConfirm, showDeleteFriendConfirm } from "@/common/utils/confirmDialog";
+import {
+  ArrowDown,
+  ArrowRight,
+  Edit,
+  MoreFilled,
+  User,
+} from "@element-plus/icons-vue";
+import UserMenuDropdown from "./userMenuDropdown.vue";
+import UniversalContextMenu from "./universalContextMenu.vue";
 import { useOnline } from "@/store/store";
 const useOnlineStore = useOnline();
-const online = useOnlineStore.getterIsOnline
+const online = useOnlineStore.getterIsOnline;
 
 const GROUPTITLEMAP = {
-  isMaster: getI18nPath('haveGroupList'),
-  isDeputyMaster: getI18nPath('mangeGroupList'),
-  isUser: getI18nPath('joinGroupList'),
+  isMaster: getI18nPath("haveGroupList"),
+  isDeputyMaster: getI18nPath("mangeGroupList"),
+  isUser: getI18nPath("joinGroupList"),
 };
 const nowSession = computed(() => {
   return ref(chatStore.nowSession).value;
@@ -35,6 +48,16 @@ const sessionList = computed(() => {
 });
 const inputMarkName = ref(false);
 const markNameInputRef = ref(null);
+const showFriendMenu = ref(false);
+
+// 右键菜单状态
+const contextMenu = ref({
+  visible: false,
+  type: "group", // 'group' 或 'contact'
+  isGroupOwner: false,
+  targetId: null,
+  position: { x: 0, y: 0 },
+});
 //窗口可拖动
 const isDragging = ref(false);
 const dragBarwidth = ref(2);
@@ -63,6 +86,24 @@ const doDrag = (event) => {
       : (sidebarWidth.value = Math.max(280, startWidth.value - offset));
   }
 };
+
+// 本地移除群（根据 groupId），用于操作后立即更新 UI
+function removeGroupLocally(groupId) {
+  try {
+    let changed = false;
+    groupList.value = groupList.value.map(section => {
+      const newData = section.data.filter(item => item.id !== groupId);
+      if (newData.length !== section.data.length) changed = true;
+      return { ...section, data: newData };
+    });
+    if (changed) {
+      // 如果当前选中的是被移除的群，清空选中
+      if (selectedfriend.value && selectedfriend.value.id === groupId) {
+        selectedfriend.value = {};
+      }
+    }
+  } catch {}
+}
 const stopDrag = () => {
   isDragging.value = false;
   document.body.style.cursor = "default";
@@ -79,8 +120,8 @@ const groupList = ref([]);
 //被选中好友、群
 const selectedfriend = ref({});
 const initFriendList = async () => {
-  const fiendListObj = await window.api.getFriendListOriginal()
-  const groupListObj = await window.api.getGroupListOriginal()
+  const fiendListObj = await window.api.getFriendListOriginal();
+  const groupListObj = await window.api.getGroupListOriginal();
   const selectedfriendObj = await getState("selectedfriend");
   if (fiendListObj && fiendListObj.length > 0) {
     friendList.value = fiendListObj;
@@ -94,45 +135,37 @@ const initFriendList = async () => {
 };
 initFriendList();
 const selectFriend = async (item) => {
-  if(item.notActive ==1){
-    createMessage(getI18nPath('noRegistered'))
-    return
+  if (item.notActive == 1) {
+    createMessage(getI18nPath("noRegistered"));
+    return;
   }
   const obj = JSON.parse(JSON.stringify(item));
-  // if (obj.id) {
-  //   const global = await getState();
-  //   const reData = {
-  //     userId: global.userInfo.id,
-  //     groupId: obj.id,
-  //     orderName: 4,
-  //   };
-  //   const groupGetGroupUserByOrderObj = await useAsyncData(
-  //     "groupGetGroupUserByOrder",
-  //     reData
-  //   );
-  //   obj.groupUser = groupGetGroupUserByOrderObj?.content.data;
-  // }
   selectedfriend.value = item;
   setState(obj, "selectedfriend");
 };
 
 const sendMsg = async (chartType) => {
- 
-  const thirdID = chartType === 0 ? selectedfriend.value.userId : selectedfriend.value.id;
+  const thirdID =
+    chartType === 0 ? selectedfriend.value.userId : selectedfriend.value.id;
   chatStore.changeNowSession({
-      thirdID,
-      chartType,
-      sessionPic: chartType === 0 ? selectedfriend.value.userHeadUrl : selectedfriend.value.groupHeadUrl,
-      sessionName: chartType === 0 ? selectedfriend.value.markName || selectedfriend.value.userNick : selectedfriend.value.groupName,
-  })
-
+    thirdID,
+    chartType,
+    sessionPic:
+      chartType === 0
+        ? selectedfriend.value.userHeadUrl
+        : selectedfriend.value.groupHeadUrl,
+    sessionName:
+      chartType === 0
+        ? selectedfriend.value.markName || selectedfriend.value.userNick
+        : selectedfriend.value.groupName,
+  });
 };
 const currentLength = ref(null); //输入的群名称长度
 const handleInput = (val) => {
   currentLength.value = calculateEffectiveLength(val);
   // 检查输入的有效性
   if (currentLength.value > 20) {
-    createMessage(getI18nPath('totalLengthTips'))
+    createMessage(getI18nPath("totalLengthTips"));
     selectedfriend.value.markName = truncateToValidLength(val, 20);
   }
 };
@@ -172,7 +205,7 @@ const toggleMarkNameInput = async (event) => {
 };
 
 //编辑备注
-async function editMarkName(){
+async function editMarkName() {
   inputMarkName.value = true;
   await nextTick();
   markNameInputRef.value?.focus();
@@ -192,7 +225,7 @@ const updateFriendMarkName = async () => {
   };
   const userFiendListObj = await useAsyncData("userFiendList", fiendListReData);
   friendList.value = userFiendListObj.content.data;
-  ipcRenderer.send('createFriendTables', userFiendListObj?.content.data)
+  ipcRenderer.send("createFriendTables", userFiendListObj?.content.data);
   // 更新 selectedfriend 的状态
   const updatedSelectedFriend = {
     ...selectedfriend.value,
@@ -210,7 +243,7 @@ const updateFriendMarkName = async () => {
 };
 function copyOrderNumber(val) {
   navigator.clipboard.writeText(val).then(() => {
-    createMessage(getI18nPath('copySuccess'))
+    createMessage(getI18nPath("copySuccess"));
   });
 }
 
@@ -253,12 +286,254 @@ const addFriendShow = ref(false);
 function addFriendClick() {
   addFriendShow.value = true;
 }
-const GROUP_COLLAPSE_KEY = 'groupCollapseState';
+
+// 群聊右键菜单处理函数
+const handleGroupRightClick = (event, group, groupTitle) => {
+  event.preventDefault();
+  event.stopPropagation();
+
+  // 判断是否为群主（兼容多种字段）
+  // 可能字段：isMaster(1/true)、role==='owner'、groupRole===1、ownerId/createUserId 等
+  let isGroupOwner = false;
+  try {
+    const selfId = (getUserInfo && getUserInfo())?.id;
+    isGroupOwner = Boolean(
+      groupTitle === "isMaster" ||
+        group?.isMaster === 1 ||
+        group?.isMaster === true ||
+        group?.role === "owner" ||
+        group?.groupRole === 1 ||
+        (selfId &&
+          (group?.ownerId === selfId || group?.createUserId === selfId))
+    );
+  } catch (e) {
+    isGroupOwner = Boolean(
+      groupTitle === "isMaster" ||
+        group?.isMaster ||
+        group?.role === "owner" ||
+        group?.groupRole === 1
+    );
+  }
+
+  contextMenu.value = {
+    visible: true,
+    type: "group",
+    isGroupOwner: isGroupOwner,
+    targetId: group.id,
+    position: { x: event.clientX, y: event.clientY },
+  };
+};
+
+const closeContextMenu = () => {
+  contextMenu.value.visible = false;
+};
+
+// 统一派发“发送消息”事件，避免模板中三元函数引用不被调用
+const handleMenuSendMessage = async (targetId) => {
+  try {
+    if (contextMenu.value.type === "group") {
+      await handleGroupSendMessage(targetId);
+    } else {
+      await handleContactSendMessage(targetId);
+    }
+  } finally {
+    closeContextMenu();
+  }
+};
+
+const handleGroupSendMessage = async (targetId) => {
+  const group = groupList.value.find((g) =>
+    g.data.some((item) => item.id === targetId)
+  );
+  if (group) {
+    const targetGroup = group.data.find((item) => item.id === targetId);
+    if (targetGroup) {
+      await selectFriend(targetGroup);
+      // 调用 sendMsg 方法，1 表示群聊
+      await sendMsg(1);
+    }
+  }
+};
+
+const handleGroupExit = async (targetId) => {
+  try {
+    const result = await showExitGroupConfirm();
+    
+    if (result.confirmed) {
+      const userInfo = await getUserInfo();
+      const data = {
+        userId: userInfo.id,
+        groupId: targetId,
+      };
+      const res = await apiController.request("signOutGroup", data);
+      
+      if (res?.resultCode == 200) {
+        createMessage("退出群聊成功");
+        removeGroupLocally(targetId);
+        closeContextMenu();
+        await getGroupList();
+        
+        if (result.checkboxValue) {
+          try {
+            deleteSessionHistory({
+              thirdID: targetId,
+              thirdType: 1,
+            });
+            deleteSessionGroud({
+              thirdID: targetId,
+              thirdType: 1,
+            });
+            console.log("清理会话数据成功");
+          } catch (error) {
+            console.error("清理会话数据失败:", error);
+          }
+          // TODO: 清理本地文件的逻辑
+        }
+      } else {
+        createMessage("退出群聊失败");
+      }
+    }
+  } catch (error) {
+    console.error("退出群组操作失败:", error);
+  }
+};
+
+
+const handleGroupDissolve = async (targetId) => {
+  try {
+    const result = await showDissolveGroupConfirm();
+    
+    if (result.confirmed) {
+      const userInfo = await getUserInfo();
+      const res = await useAsyncData("dissGroup", {
+        userId: userInfo.id,
+        groupId: targetId,
+      });
+      
+      if (res?.resultCode == 200) {
+        createMessage("解散群聊成功");
+        // 本地移除，并关闭菜单
+        removeGroupLocally(targetId); // 本地移除
+        closeContextMenu(); // 关闭菜单
+        await getGroupList();
+        if (result.checkboxValue) {
+          try {
+            deleteSessionHistory({
+              thirdID: targetId,
+              thirdType: 1,
+            });
+            deleteSessionGroud({
+              thirdID: targetId,
+              thirdType: 1,
+            });
+            console.log("清理会话数据成功");
+          } catch (error) {
+            console.error("清理会话数据失败:", error);
+          }
+          
+          if(chatStore.nowSession.thirdID == targetId){
+            chatStore.setNowSession({});
+          }
+        } else {
+          // 如果不清理数据，但群组已解散，可以设置群组状态
+          // if(chatStore.nowSession.thirdID == targetId){
+          //   chatStore.setNowSession({
+          //     ...chatStore.nowSession,
+          //     groupStateType:true,
+          //   });
+          // }
+        }
+      } else {
+        createMessage("解散群聊失败");
+      }
+    }
+  } catch (error) {
+    console.error("解散群组操作失败:", error);
+  }
+};
+const handleContactDelete = async (targetId) => {
+  try {
+    const result = await showDeleteFriendConfirm();
+    
+    if (result.confirmed) {
+      const userInfo = await getUserInfo();
+      const res = await useAsyncData("deleteFriend", {
+        userId: userInfo.id,
+        friendUserId: targetId,
+      });
+      
+      if (res?.resultCode == 200) {
+        createMessage("删除好友成功");
+        // 本地移除，并关闭菜单
+        removeGroupLocally(targetId); // 本地移除
+        closeContextMenu(); // 关闭菜单
+        await getGroupList();
+        
+        if (result.checkboxValue) {
+          try {
+            deleteSessionHistory({
+              thirdID: targetId,
+              thirdType: 0,
+            });
+            deleteSessionGroud({
+              thirdID: targetId,
+              thirdType: 0,
+            });
+            console.log("清理会话数据成功");
+          } catch (error) {
+            console.error("清理会话数据失败:", error);
+          }
+        }
+      } else {
+        createMessage("删除好友失败");
+      }
+    }
+  } catch (error) {
+    console.error("删除好友操作失败:", error);
+  }
+};
+// 联系人右键菜单处理函数
+const handleContactRightClick = (event, contact) => {
+  event.preventDefault();
+  event.stopPropagation();
+
+  // 检查联系人是否已注册，未注册直接返回
+  if (contact.notActive === 1) {
+    return;
+  }
+
+  contextMenu.value = {
+    visible: true,
+    type: "contact",
+    isGroupOwner: false,
+    targetId: contact.userId || contact.id,
+    position: { x: event.clientX, y: event.clientY },
+  };
+};
+// 发送消息给联系人
+const handleContactSendMessage = async (targetId) => {
+  // 找到对应的联系人并选中，然后调用 sendMsg
+  const contact = friendList.value.find((friend) =>
+    friend.data.some((item) => (item.userId || item.id) === targetId)
+  );
+  if (contact) {
+    const targetContact = contact.data.find(
+      (item) => (item.userId || item.id) === targetId
+    );
+    if (targetContact) {
+      await selectFriend(targetContact);
+      await sendMsg(0);
+    }
+  }
+};
+
+
+const GROUP_COLLAPSE_KEY = "groupCollapseState";
 
 // 初始化 groupCollapse
 const getDefaultGroupCollapse = () => {
   const obj = { friend: true };
-  groupListData.value.forEach(item => {
+  groupListData.value.forEach((item) => {
     obj[item.title] = true;
   });
   return obj;
@@ -276,23 +551,30 @@ watch(
   groupListData,
   (newVal) => {
     let changed = false;
-    newVal.forEach(item => {
+    newVal.forEach((item) => {
       if (!(item.title in groupCollapse.value)) {
         groupCollapse.value[item.title] = true;
         changed = true;
       }
     });
     if (changed) {
-      localStorage.setItem(GROUP_COLLAPSE_KEY, JSON.stringify(groupCollapse.value));
+      localStorage.setItem(
+        GROUP_COLLAPSE_KEY,
+        JSON.stringify(groupCollapse.value)
+      );
     }
   },
   { immediate: true }
 );
 
 // 用户主动折叠/展开时，依然持久化
-watch(groupCollapse, (val) => {
-  localStorage.setItem(GROUP_COLLAPSE_KEY, JSON.stringify(val));
-}, { deep: true });
+watch(
+  groupCollapse,
+  (val) => {
+    localStorage.setItem(GROUP_COLLAPSE_KEY, JSON.stringify(val));
+  },
+  { deep: true }
+);
 
 // 监听 inputMarkName 变化，自动聚焦输入框
 watch(inputMarkName, async (newVal) => {
@@ -302,12 +584,32 @@ watch(inputMarkName, async (newVal) => {
   }
 });
 
-function startVoiceCall(){
-  if(!online.value){
+function startVoiceCall() {
+  if (!online.value) {
     return createMessage(getI18nPath("netWorkTip"));
   }
-  ipcRenderer.send('voice-call-start', { thirdID: selectedfriend.value.userId  });
+  ipcRenderer.send("voice-call-start", {
+    thirdID: selectedfriend.value.userId,
+  });
 }
+
+function toggleFriendMenu() {
+  showFriendMenu.value = !showFriendMenu.value;
+}
+
+function closeFriendMenu() {
+  showFriendMenu.value = false;
+}
+function openAddressBook() {
+  ipcRenderer.send('open-address-book');
+}
+
+onMounted(() => {
+  ipcRenderer.on("refreshAddressBook", initFriendList);
+});
+onUnmounted(() => {
+  ipcRenderer.removeListener("refreshAddressBook",initFriendList);
+});
 </script>
 <template>
   <div class="friendList">
@@ -323,11 +625,26 @@ function startVoiceCall(){
           v-if="addFriendShow"
           v-model:addFriendShow="addFriendShow"
         ></addFriend>
+        <!-- 通讯录管理 -->
+        <div class="address-book-btn" @click="openAddressBook">
+          <img src="../assets/images/addressBook/address.png" alt="">
+          <span>{{ getI18nPath("addressBook") }}</span>
+        </div>
         <!-- 群组分组折叠（独立控制） -->
         <li v-for="item in groupListData" :key="item.title">
-          <p class="list-title" v-if="item.data.length > 0" @click="groupCollapse[item.title] = !groupCollapse[item.title]" style="cursor:pointer;">
+          <p
+            class="list-title"
+            v-if="item.data.length > 0"
+            @click="groupCollapse[item.title] = !groupCollapse[item.title]"
+            style="cursor: pointer"
+          >
             <span>
-              <el-icon v-if="groupCollapse[item.title]" color="#B5B5B5" size="18"><ArrowDown /></el-icon>
+              <el-icon
+                v-if="groupCollapse[item.title]"
+                color="#B5B5B5"
+                size="18"
+                ><ArrowDown
+              /></el-icon>
               <el-icon v-else color="#B5B5B5" size="18"><ArrowRight /></el-icon>
             </span>
             {{ GROUPTITLEMAP[item.title] }}
@@ -342,6 +659,7 @@ function startVoiceCall(){
               v-for="data in item.data"
               :key="data.userId"
               @click="selectFriend(data)"
+              @contextmenu="handleGroupRightClick($event, data, item.title)"
             >
               <div class="header-box">
                 <CommonAvatarImage
@@ -357,17 +675,27 @@ function startVoiceCall(){
         </li>
         <!-- 联系人分组折叠 -->
         <li>
-          <p class="list-title" @click="groupCollapse.friend = !groupCollapse.friend" style="cursor:pointer;">
+          <p
+            class="list-title"
+            @click="groupCollapse.friend = !groupCollapse.friend"
+            style="cursor: pointer"
+          >
             <span>
-              <el-icon v-if="groupCollapse.friend" color="#BABABA" size="18"><ArrowDown /></el-icon>
+              <el-icon v-if="groupCollapse.friend" color="#BABABA" size="18"
+                ><ArrowDown
+              /></el-icon>
               <el-icon v-else color="#BABABA" size="18"><ArrowRight /></el-icon>
             </span>
-            {{ getI18nPath('contacts') }}
-            <span class="grouplength">{{ filteredData.reduce((sum, group) => sum + group.data.length, 0) }}</span>
+            {{ getI18nPath("contacts") }}
+            <span class="grouplength">{{
+              filteredData.reduce((sum, group) => sum + group.data.length, 0)
+            }}</span>
           </p>
           <div v-show="groupCollapse.friend">
             <div v-for="item in filteredData" :key="item.friendNickLetter">
-              <p class="list-title" style="padding-left: 18px;">{{ item.friendNickLetter }}</p>
+              <p class="list-title" style="padding-left: 18px">
+                {{ item.friendNickLetter }}
+              </p>
               <div
                 :class="{
                   'friend-list-box': true,
@@ -376,6 +704,7 @@ function startVoiceCall(){
                 v-for="data in item.data"
                 :key="data.userId"
                 @click="selectFriend(data)"
+                @contextmenu="handleContactRightClick($event, data)"
               >
                 <div class="header-box">
                   <CommonAvatarImage
@@ -387,8 +716,8 @@ function startVoiceCall(){
                   />
                 </div>
                 <p class="nick-name">{{ data.markName || data.userNick }}</p>
-                <div class="notActive" v-if="data.notActive ==1">
-                  {{ getI18nPath('notActive') }}
+                <div class="notActive" v-if="data.notActive == 1">
+                  {{ getI18nPath("notActive") }}
                 </div>
               </div>
             </div>
@@ -396,10 +725,9 @@ function startVoiceCall(){
         </li>
       </ul>
     </div>
-    <div
-      class="drag-bar"
-      :style="{ width: `${dragBarwidth}px` }"
-    ><div @mousedown="startDrag" @touchstart="startDrag"></div></div>
+    <div class="drag-bar" :style="{ width: `${dragBarwidth}px` }">
+      <div @mousedown="startDrag" @touchstart="startDrag"></div>
+    </div>
     <div
       class="friend-detail"
       :style="{ width: `calc(100% - ${sidebarWidth + dragBarwidth}px)` }"
@@ -413,14 +741,29 @@ function startVoiceCall(){
               :name="`user-${selectedfriend.userId}`"
             />
             <div class="friend-info-box">
-              <p class="friend-info-markName">
-                {{ selectedfriend.markName || selectedfriend.userNick }}
+              <div class="friend-info-box-top">
+                <p class="friend-info-markName">
+                  {{ selectedfriend.markName || selectedfriend.userNick }}
+                </p>
+                <div
+                  class="friend-menu-btn"
+                  @click="toggleFriendMenu"
+                  @click.stop
+                >
+                  <el-icon><MoreFilled /></el-icon>
+                  <UserMenuDropdown
+                    :visible="showFriendMenu"
+                    :userInfo="selectedfriend"
+                    @close="closeFriendMenu"
+                    @deleteContact="handleContactDelete"
+                  />
+                </div>
+              </div>
+              <p class="friend-info-text">
+                {{ `${getI18nPath("name")} ${selectedfriend.userNick}` }}
               </p>
               <p class="friend-info-text">
-                {{ `${getI18nPath('name')} ${selectedfriend.userNick}` }}
-              </p>
-              <p class="friend-info-text">
-                {{ `${getI18nPath('cid')} ${selectedfriend.userName}` }}
+                {{ `${getI18nPath("cid")} ${selectedfriend.userName}` }}
                 <el-icon
                   @click="copyOrderNumber(selectedfriend.userName)"
                   style="cursor: pointer"
@@ -428,12 +771,16 @@ function startVoiceCall(){
                 /></el-icon>
               </p>
               <p class="friend-info-text" v-if="selectedfriend.userSign">
-                {{ `${getI18nPath('sign')} ${selectedfriend.userSign}` }}
+                {{ `${getI18nPath("sign")} ${selectedfriend.userSign}` }}
               </p>
             </div>
           </li>
-          <li style="align-items: center" @click="!inputMarkName && (inputMarkName = true)" :style="{ cursor: inputMarkName ? 'default' : 'pointer' }">
-            <p class="friend-info-title">{{ getI18nPath('remark') }}</p>
+          <li
+            style="align-items: center"
+            @click="!inputMarkName && (inputMarkName = true)"
+            :style="{ cursor: inputMarkName ? 'default' : 'pointer' }"
+          >
+            <p class="friend-info-title">{{ getI18nPath("remark") }}</p>
             <el-input
               v-model="selectedfriend.markName"
               :placeholder="getI18nPath('inputRemark')"
@@ -454,8 +801,16 @@ function startVoiceCall(){
               size="16"
               v-show="!inputMarkName"
               style="margin-left: auto; cursor: pointer"
-            ><Edit /></el-icon>
-            <div class="updateBtn" @mousedown.prevent="updateFriendMarkName" v-show="inputMarkName" @click.stop>{{ getI18nPath('save') }}</div>
+              ><Edit
+            /></el-icon>
+            <div
+              class="updateBtn"
+              @mousedown.prevent="updateFriendMarkName"
+              v-show="inputMarkName"
+              @click.stop
+            >
+              {{ getI18nPath("save") }}
+            </div>
           </li>
 
           <!-- 产品说先不展示 -->
@@ -471,7 +826,7 @@ function startVoiceCall(){
               alt=""
               class="icon-operating"
             />
-            <p>{{ getI18nPath('sendMsg') }}</p>
+            <p>{{ getI18nPath("sendMsg") }}</p>
           </li>
           <!-- <li @click="startVoiceCall">
             <img
@@ -504,10 +859,26 @@ function startVoiceCall(){
         <p class="group-name">
           {{ `${selectedfriend.groupName}` }}
         </p>
-        <p class="group-send-btn" @click="sendMsg(1)">{{ getI18nPath('joinGroup') }}</p>
+        <p class="group-send-btn" @click="sendMsg(1)">
+          {{ getI18nPath("joinGroup") }}
+        </p>
         <!-- <p class="group-del">删除并退出群聊</p> -->
       </div>
     </div>
+
+    <!-- 通用右键菜单 -->
+    <UniversalContextMenu
+      :visible="contextMenu.visible"
+      :type="contextMenu.type"
+      :isGroupOwner="contextMenu.isGroupOwner"
+      :targetId="contextMenu.targetId"
+      :position="contextMenu.position"
+      @close="closeContextMenu"
+      @sendMessage="handleMenuSendMessage"
+      @exitGroup="handleGroupExit"
+      @dissolveGroup="handleGroupDissolve"
+      @deleteContact="handleContactDelete"
+    />
   </div>
 </template>
 <style scoped lang="less">
@@ -545,6 +916,33 @@ function startVoiceCall(){
       }
     }
   }
+  
+  .address-book-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 15px;
+    margin: 10px 15px;
+    background: #fff;
+    border-radius:8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    
+    &:hover {
+      background: #ececec;
+    }
+    
+    img {
+      width: 28px;
+      height: 28px;
+      margin-right: 6px;
+    }
+    
+    span {
+      font-size: 14px;
+      color: #333;
+    }
+  }
   :deep(.el-input__wrapper) {
     background: #eaeaea !important;
     border-radius: 6px !important;
@@ -557,7 +955,7 @@ function startVoiceCall(){
     justify-content: flex-start;
     // max-width: 320px;
     height: 100%;
-    background-color: #F7F7F7;
+    background-color: #f7f7f7;
     overflow-y: scroll;
     .friend-list {
       width: 100%;
@@ -567,7 +965,7 @@ function startVoiceCall(){
           width: 100%;
           height: 40px;
           font-size: calc(var(--global-font-size) * 0.9);
-          color: #1A1A1A;
+          color: #1a1a1a;
           padding: 20px 0 0 10px;
           box-sizing: border-box;
           font-weight: 500;
@@ -607,14 +1005,14 @@ function startVoiceCall(){
           }
         }
         .friend-list-box:hover {
-          background-color: #DEDEDE;
+          background-color: #dedede;
           cursor: pointer;
         }
         .friend-list-box-act {
-          background-color: #DEDEDE;
+          background-color: #dedede;
         }
         .friend-list-box-act:hover {
-          background-color: #DEDEDE;
+          background-color: #dedede;
         }
       }
     }
@@ -625,8 +1023,8 @@ function startVoiceCall(){
     background-color: #e0e0e0;
     position: relative;
     // app-region: drag;
-    
-    div{
+
+    div {
       cursor: ew-resize;
       z-index: 1000;
       content: "";
@@ -636,7 +1034,7 @@ function startVoiceCall(){
       width: 18px;
       height: 100%;
       background-color: transparent;
-    } 
+    }
   }
   .friend-detail {
     // app-region: drag;
@@ -649,6 +1047,31 @@ function startVoiceCall(){
     white-space: nowrap; /*让文字不换行*/
     overflow: hidden; /*超出要隐藏*/
     background-color: #fff;
+    position: relative;
+
+    .friend-detail-menu-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background-color 0.2s ease;
+
+      &:hover {
+        background-color: #f5f5f5;
+      }
+
+      .el-icon {
+        font-size: 16px;
+        color: #666;
+      }
+    }
+
     .friend-box {
       display: flex;
       flex-direction: column;
@@ -658,6 +1081,30 @@ function startVoiceCall(){
       height: 100%;
       box-sizing: border-box;
       padding-top: 70px;
+      position: relative;
+
+      .friend-menu-btn {
+        position: relative;
+        right: 20px;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border-radius: 4px;
+        transition: background-color 0.2s ease;
+        z-index: 10000;
+
+        &:hover {
+          background-color: #f5f5f5;
+        }
+
+        .el-icon {
+          font-size: 16px;
+          color: #666;
+        }
+      }
       .friend-info-list {
         width: 100%;
         margin-bottom: 40px;
@@ -682,6 +1129,13 @@ function startVoiceCall(){
             align-items: flex-start;
             justify-content: flex-start;
             margin-left: 20px;
+            width: 100%;
+            .friend-info-box-top {
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              width: 100%;
+            }
             .friend-info-markName {
               font-weight: 600;
               font-size: calc(var(--global-font-size) * 1.0625);
@@ -785,12 +1239,87 @@ function startVoiceCall(){
     margin-left: auto;
     text-align: center;
   }
-  .grouplength{
+  .grouplength {
     font-size: calc(var(--global-font-size) * 0.875);
     margin-left: auto;
     text-align: center;
-    color: #7B7B7B;
+    color: #7b7b7b;
     margin-right: 15px;
   }
+}
+</style>
+<style>
+/* 确保消息框与遮罩不受窗口可拖拽区域影响，按钮可点击 */
+.el-overlay, .el-message-box, .el-message-box__btns, .el-message-box__btns .el-button,
+.group-name-confirm-dialogFriendList {
+  -webkit-app-region: no-drag;
+}
+
+/* 圆形复选框样式 */
+.group-name-confirm-dialogFriendList .el-checkbox__input .el-checkbox__inner {
+  border-radius: 50% !important;
+  width: 16px;
+  height: 16px;
+}
+
+.group-name-confirm-dialogFriendList .el-checkbox__input.is-checked .el-checkbox__inner {
+  border-radius: 50% !important;
+}
+
+.group-name-confirm-dialogFriendList .el-checkbox__input.is-checked .el-checkbox__inner::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 8px;
+  border: 2px solid white;
+  border-left: 0;
+  border-top: 0;
+  transform: translate(-50%, -60%) rotate(45deg);
+  background: transparent;
+}
+
+/* 确保对话框内容不出现滚动条 */
+.group-name-confirm-dialogFriendList .el-message-box__message {
+  max-width: none !important;
+  overflow: visible !important;
+}
+
+.group-name-confirm-dialogFriendList .el-message-box__content {
+  max-height: none !important;
+  overflow: visible !important;
+} 
+/* 群名称修改确认对话框样式 */
+.group-name-confirm-dialogFriendList {
+  text-align: center;
+  width: 350px;
+  border-radius: 10px;
+}
+
+.group-name-confirm-dialogFriendList .el-message-box__title {
+  text-align: center;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.group-name-confirm-dialogFriendList .el-message-box__content {
+  text-align: center;
+  font-weight: bold;
+  color: #000;
+  font-size: 16px;
+}
+
+.group-name-confirm-dialogFriendList .el-message-box__btns {
+  text-align: center;
+  padding-bottom:15px;
+  padding-top: 30px;
+}
+
+.group-name-confirm-dialogFriendList .el-button {
+  margin: 0 10px;
+  width: 40%;
+  /* border: none; */
+  outline: none;
 }
 </style>
