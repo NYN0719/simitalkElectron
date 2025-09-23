@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import useNowSession from "@/hook/useNowSeesion";
 import AvatarImage from "@/components/AvatarImage.vue";
+import AuthBadge from "@/components/authBadge.vue";
 import { useChatStore } from "@/store/pinia";
 import { chatFormatTimestamp, isMsgCanSelect } from "@/common/utils";
 import { useAsyncData } from "@/api";
@@ -559,8 +560,17 @@ const isHasTranslateContent = computed(()=>{
                   }"
                   >{{ chatItem.userName }}</span
                 >
-
-                {{ chatItem.markName || chatItem.nickName || chatItem.userNick }}
+                <div style="display: inline-block; margin-left: 2px;">
+                  <AuthBadge 
+                    :nickname="chatItem.markName || chatItem.nickName || chatItem.userNick"
+                    :user-id="chatItem.senderID"
+                    type="user"
+                    :border-radius="4"
+                    custom-padding="1px 2px"
+                    :icon-size="12"
+                    class="chat-item-auth-badge"
+                  />
+                </div>
               </div>
               <div
                 class="content-box"
@@ -785,6 +795,9 @@ const isHasTranslateContent = computed(()=>{
         padding: 6px 0 5px 0px;
         line-height: calc(var(--global-font-size) * 0.8125);
         user-select: text;
+        display: flex;
+        align-items: center;
+
       }
       .chatItemClass {
         max-width: 60%;

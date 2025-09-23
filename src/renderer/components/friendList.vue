@@ -3,7 +3,8 @@ import { ref, computed, watch, onMounted,onUnmounted, nextTick, h } from "vue";
 import { useAsyncData, shengWangGetToken, UseAsyncDataController } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
-import CommonAvatarImage from "./commonAvatarImage.vue";
+import CommonAvatarImage from "./commonAvatarImage.vue"
+import AuthBadge from "./AuthBadge.vue";
 const chatStore = useChatStore();
 
 import addFriend from "./addFriend.vue";
@@ -669,7 +670,13 @@ onUnmounted(() => {
                   :name="`group-${data.id}`"
                 />
               </div>
-              <p class="nick-name">{{ data.groupName }}</p>
+              <p class="nick-name">
+                <AuthBadge 
+                  :nickname="data.groupName"
+                  :groupId="data.id"
+                  type="group"
+                />
+              </p>
             </div>
           </div>
         </li>
@@ -715,9 +722,15 @@ onUnmounted(() => {
                     :name="`user-${data.userId}`"
                   />
                 </div>
-                <p class="nick-name">{{ data.markName || data.userNick }}</p>
-                <div class="notActive" v-if="data.notActive == 1">
-                  {{ getI18nPath("notActive") }}
+                <p class="nick-name">
+                  <AuthBadge 
+                    :nickname="data.markName || data.userNick"
+                    :userId="data.userId"
+                    type="user"
+                  />
+                </p>
+                <div class="notActive" v-if="data.notActive ==1">
+                  {{ getI18nPath('notActive') }}
                 </div>
               </div>
             </div>
@@ -741,26 +754,12 @@ onUnmounted(() => {
               :name="`user-${selectedfriend.userId}`"
             />
             <div class="friend-info-box">
-              <div class="friend-info-box-top">
-                <p class="friend-info-markName">
-                  {{ selectedfriend.markName || selectedfriend.userNick }}
-                </p>
-                <div
-                  class="friend-menu-btn"
-                  @click="toggleFriendMenu"
-                  @click.stop
-                >
-                  <el-icon><MoreFilled /></el-icon>
-                  <UserMenuDropdown
-                    :visible="showFriendMenu"
-                    :userInfo="selectedfriend"
-                    @close="closeFriendMenu"
-                    @deleteContact="handleContactDelete"
-                  />
-                </div>
-              </div>
-              <p class="friend-info-text">
-                {{ `${getI18nPath("name")} ${selectedfriend.userNick}` }}
+              <p class="friend-info-markName">
+                <AuthBadge 
+                  :nickname="selectedfriend.markName || selectedfriend.userNick"
+                  :userId="selectedfriend.userId"
+                  type="user"
+                />
               </p>
               <p class="friend-info-text">
                 {{ `${getI18nPath("cid")} ${selectedfriend.userName}` }}
@@ -857,7 +856,11 @@ onUnmounted(() => {
           :name="`group-${selectedfriend.id}`"
         />
         <p class="group-name">
-          {{ `${selectedfriend.groupName}` }}
+          <AuthBadge 
+            :nickname="selectedfriend.groupName"
+            :groupId="selectedfriend.id"
+            type="group"
+          />
         </p>
         <p class="group-send-btn" @click="sendMsg(1)">
           {{ getI18nPath("joinGroup") }}
@@ -1002,6 +1005,51 @@ onUnmounted(() => {
             white-space: nowrap; /*让文字不换行*/
             overflow: hidden; /*超出要隐藏*/
             padding-bottom: 2px;
+            
+            // AuthBadge 组件样式适配
+            :deep(.auth-container) {
+              
+              max-width: 100%;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+              overflow: hidden;
+              
+              .nickname {
+                font-size: var(--global-font-size);
+                font-weight: 500;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                overflow: hidden;
+                flex: 1;
+                min-width: 0;
+              }
+              
+              // 用户认证容器样式
+              &.user-auth {
+                max-width: 100%;
+                min-width: 0;
+                
+                .user-auth-icon {
+                  width: 16px;
+                  height: 16px;
+                  margin-right: 3px;
+                  flex-shrink: 0;
+                }
+                
+                .nickname {
+                  flex: 1;
+                  min-width: 0;
+                }
+              }
+              
+              // 群组认证样式
+              .group-auth-badge {
+                width: 16px;
+                height: 16px;
+                margin-left: 3px;
+                flex-shrink: 0;
+              }
+            }
           }
         }
         .friend-list-box:hover {
@@ -1141,6 +1189,17 @@ onUnmounted(() => {
               font-size: calc(var(--global-font-size) * 1.0625);
               color: #1a1a1a;
               margin: 8px 0;
+              
+              :deep(.auth-container) {
+                max-width: 100%;
+                overflow: hidden;
+                
+                .nickname {
+                  overflow: hidden;
+                  text-overflow: ellipsis;
+                  white-space: nowrap;
+                }
+              }
             }
             .friend-info-text {
               font-size: calc(var(--global-font-size) * 0.8125);
@@ -1214,6 +1273,17 @@ onUnmounted(() => {
         white-space: normal;
         line-height: 1.5;
         padding: 0 50px;
+        
+        :deep(.auth-container) {
+          max-width: 100%;
+          overflow: hidden;
+          
+          .nickname {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+        }
       }
       .group-send-btn {
         width: 151px;

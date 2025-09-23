@@ -7,6 +7,7 @@ import useI18nPath from "@/hook/useI18n";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 const { proxy } = getCurrentInstance();
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import AuthBadge from "@/components/AuthBadge.vue";
 const $message = proxy?.$message;
 
 import { useChatStore } from "@/store/pinia";
@@ -119,7 +120,11 @@ const sendMsg = async (item) => {
         <!-- <el-image class="img-head" :src="item.userHeadUrl" fit="cover" /> -->
         <CommonAvatarImage class="img-head" :url="item.userHeadUrl" :name="`user-${item.requestUserId}`" />
         <div class="notification-content">
-          <p>{{ item.userNick }}</p>
+          <AuthBadge 
+            :nickname="item.userNick"
+            :userId="item.requestUserId"
+            type="user"
+          />
           <p>{{ item.reqContent }}</p>
         </div>
         <el-button

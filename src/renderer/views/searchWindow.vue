@@ -27,7 +27,23 @@
                 <li v-for="item in countList" :key="item.id" @click="searchDetailList(item)" :class="{ current: selected && item.id === selected.id }">
                     <CommonAvatar :url="item.avatar" :name="`${item.type}-${item.id}`" />
                     <div>
-                        <div>{{ item.markName || item.nickName }}</div>
+                        <AuthBadge 
+                          v-if="item.type === 'friend'"
+                          :nickname="item.markName || item.nickName"
+                          :userId="item.id"
+                          type="user"
+                          :border-radius="12"
+                          custom-padding="1px 4px"
+                          :icon-size="14"
+                          class="search-user-badge"
+                        />
+                        <AuthBadge 
+                          v-else-if="item.type === 'group'"
+                          :nickname="item.markName || item.nickName"
+                          :groupId="item.id"
+                          type="group"
+                        />
+                        <span v-else>{{ item.markName || item.nickName }}</span>
                         <div>{{ item.count }}{{ getI18nPath('aboutMsgHistroy') }}</div>
                     </div>
                 </li>
@@ -43,8 +59,11 @@
                             <div>
                                 <div class="titArea">
                                     <div>
-                                        <span v-if="item.userInfo.markName && item.userInfo.markName != item.userInfo.userNick">{{ item.userInfo.markName }} ({{ item.userInfo.userNick }}) </span>
-                                        <span v-else>{{ item.userInfo.userNick }}</span>
+                                        <AuthBadge 
+                                          :nickname="item.userInfo.markName || item.userInfo.userNick"
+                                          :user-id="item.userInfo.userId"
+                                          type="user"
+                                        />
                                     </div>
                                     <div class="msgTime">{{ chatFormatTimestamp(item.msgTime) }}</div>
                                 </div>
@@ -91,6 +110,7 @@ import {useChatStore} from "@/store/pinia";
 import { MESSAGE_TYPE } from "@/constants";
 import { searchAndHighlight } from "@/common/utils";
 import CommonAvatar from "@/components/commonAvatarImage.vue";
+import AuthBadge from "@/components/authBadge.vue";
 import TextNode from "@/components/chatItemDisplay/textNode.vue";
 import ImageNode from "@/components/chatItemDisplay/imageNode.vue";
 import VideoNode from "@/components/chatItemDisplay/videoNode.vue";
@@ -240,7 +260,12 @@ function locate(item){
                 background-color: #e0e0e0;
                 border-radius: 4px;
             }
-            &>div{overflow: hidden;}
+            &>div{
+                overflow: visible; // 改为visible，让边框能够完整显示
+                flex: 1;
+                min-width: 0;
+                padding-right: 5px; // 为边框留出右侧空间
+            }
             &>div>div:nth-child(1){white-space: nowrap; overflow-x: hidden; text-overflow: ellipsis; line-height: normal;}
             &>div>div:nth-child(2){color: #737373; font-size: calc(var(--global-font-size) * 0.75); margin-top: 5px;}
             &:hover{
@@ -252,6 +277,38 @@ function locate(item){
 
         & > span {white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 
+        // AuthBadge 组件样式控制
+        :deep(.auth-container) {
+            max-width: calc(100% - 10px); // 为边框留出空间，防止截断
+            display: inline-flex;
+            
+            .nickname {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                flex: 1;
+                min-width: 0;
+            }
+            
+            &.user-auth .nickname {
+                max-width: none;
+            }
+        }
+        
+        // 搜索窗口中用户AuthBadge的特殊样式
+        .search-user-badge :deep(.auth-container.user-auth) {
+            border-width: 1.5px;
+            font-size: calc(var(--global-font-size) * 0.85);
+            max-width: calc(100% - 5px); // 确保边框不被截断
+            
+            .user-auth-icon {
+                margin-right: 3px;
+            }
+            
+            .nickname {
+                max-width: 120px; // 限制昵称最大宽度，超出显示省略号
+            }
+        }
     }
 
     .historyList{

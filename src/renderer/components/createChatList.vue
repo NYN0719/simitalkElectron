@@ -5,6 +5,7 @@ import { useAsyncData } from "@/api";
 import { useChatStore } from "@/store/pinia";
 const chatStore = useChatStore();
 import CommonAvatarImage from "./commonAvatarImage.vue"
+import AuthBadge from "./authBadge.vue"
 import {MESSAGE_TYPE} from "../constants/index";
 import { messageIdGenerator } from "@/common/utils/encrypt";
 import useI18nPath from "@/hook/useI18n";
@@ -659,9 +660,11 @@ onBeforeUnmount(() => {
                         style="width: 100%; height: 100%;border-radius: 12px;"
                       />
                     </div>
-                    <span class="markNameClass">{{
-                      data.markName || data.userMarkName || data.userNick
-                    }}</span>
+                    <AuthBadge 
+                      :nickname="data.markName || data.userMarkName || data.userNick"
+                      :user-id="data.userId"
+                      type="user"
+                    />
                   </el-checkbox>
                     </div>
                   </div>
@@ -684,9 +687,11 @@ onBeforeUnmount(() => {
                   style="width: 100%; height: 100%"
                 />
               </div>
-              <span class="markNameClass">{{
-              data.markName || data.userMarkName || data.userNick
-              }}</span>
+              <AuthBadge 
+                :nickname="data.markName || data.userMarkName || data.userNick"
+                :user-id="data.userId"
+                type="user"
+              />
               <div class="deleicon" @click="deleSelectFriend(data, i)">
                 <el-icon>
                   <CircleClose />
@@ -776,6 +781,7 @@ onBeforeUnmount(() => {
 .header-box {
   width: 36px;
   height: 36px;
+  margin-right: 4px;
 }
 
 .header {
@@ -806,6 +812,20 @@ onBeforeUnmount(() => {
     flex: 1;
     margin-left: 10px;
     color: #000;
+  }
+
+  // AuthBadge 组件样式
+  :deep(.auth-container) {
+    max-width: 165px;
+    margin-left: 5px;
+    display: inline-flex !important;
+    width: auto !important;
+    
+    .nickname {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 }
 

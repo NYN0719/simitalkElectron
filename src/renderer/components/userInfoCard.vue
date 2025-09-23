@@ -10,6 +10,7 @@ import ReportItem from "./reportItem.vue";
 import { displacementDecrypt } from "@/common/utils/encrypt";
 import { sendMessage } from "@/common/utils/ipcRendererEvents";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import AuthBadge from "@/components/AuthBadge.vue";
 import useNowSession from "@/hook/useNowSeesion";
 const { getNowSessionItem } = useNowSession();
 import { createMessage } from "@/common/plugins/globalMessage";
@@ -296,10 +297,17 @@ function closeMenu() {
             />
             <div class="userinfo-box">
               <p class="userinfo-markName">
-                <span class="text">{{
-                  userInfoCardObj.userInfo.markName ||
-                  userInfoCardObj.userInfo.userNick
-                }}</span>
+                <AuthBadge 
+                  :nickname="userInfoCardObj.userInfo.markName || userInfoCardObj.userInfo.userNick"
+                  :userId="userInfoCardObj.userInfo.userId"
+                  type="user"
+                />
+                <!-- <el-icon
+                  v-if="userInfoCardObj.userInfo.isFriend"
+                  style="cursor: pointer"
+                  @click="inputMarkName = true"
+                  ><EditPen
+                /></el-icon> -->
               </p>
               <p
                 class="userinfo-text"

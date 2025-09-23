@@ -30,6 +30,7 @@ import {
   getSingleChatById,
 } from "@/common/utils/ipcRender/ipcRenderChat";
 import CommonAvatarImage from "./commonAvatarImage.vue";
+import AuthBadge from "@/components/authBadge.vue";
 import { MESSAGE_MAX_LENGTH } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 import { createMessage } from "@/common/plugins/globalMessage";
@@ -1999,7 +2000,11 @@ function startVoiceCall(){
                 class="user-avatar"
               />
             </div>
-            <div class="userName">{{ item.userMarkName || item.userNick }}</div>
+            <AuthBadge 
+              :nickname="item.userMarkName || item.userNick"
+              :user-id="item.userId"
+              type="user"
+            />
             <!-- 未注册 -->
             <div class="unregistered" v-if="item.notActive == 1">
               {{ getI18nPath("notActive") }}

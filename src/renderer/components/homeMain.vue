@@ -13,6 +13,7 @@ import groupFileList from "@/components/groupFileList.vue"; // 群文件
 import forwardSession from "@/components/forwardSession.vue"; // 转发
 import hebingMsg from "@/components/message/hebingMsg.vue";
 import CommonAvatarImage from "@/components/commonAvatarImage.vue";
+import AuthBadge from "@/components/AuthBadge.vue";
 import editor from "@/components/editor.vue";
 import chatList from "@/components/chatList.vue";
 import { useChatStore } from "@/store/pinia";
@@ -1243,7 +1244,12 @@ const handleBannerClick = (event) => {
             }"
           >
             <p class="main-box-top-title" @click="showMore">
-              {{ nowSession.sessionName }}
+              <AuthBadge 
+                :nickname="nowSession.sessionName"
+                :userId="nowSession.thirdType === 0 ? nowSession.thirdID : null"
+                :groupId="nowSession.thirdType === 1 ? nowSession.thirdID : null"
+                :type="nowSession.thirdType === 0 ? 'user' : 'group'"
+              />
             </p>
             <span
               @click="showMore"
@@ -1401,7 +1407,11 @@ const handleBannerClick = (event) => {
                       {{ getI18nPath("notReg") }}
                     </div>
                   </div>
-                  <span> {{ item.userMarkName || item.userNick }}</span>
+                  <AuthBadge 
+                    :nickname="item.userMarkName || item.userNick"
+                    :userId="item.userId"
+                    type="user"
+                  />
                 </li>
               </template>
               <template v-else>
@@ -1429,7 +1439,13 @@ const handleBannerClick = (event) => {
                   :name="`user-${nowSession.thirdID}`"
                   alt=""
                 />
-                <span>{{ nowSession.sessionName }}</span>
+                <AuthBadge 
+                  :nickname="nowSession.sessionName"
+                  :userId="nowSession.thirdType === 0 ? nowSession.thirdID : null"
+                  :groupId="nowSession.thirdType === 1 ? nowSession.thirdID : null"
+                  :type="nowSession.thirdType === 0 ? 'user' : 'group'"
+                  class="session-list-info-name"
+                />
               </li>
               <li class="add" @click="addFriendClcik(nowSession.thirdType, 0)">
                 <img
@@ -1937,6 +1953,31 @@ const handleBannerClick = (event) => {
             margin-top: 8px;
             padding-bottom: 2px;
           }
+          
+          // AuthBadge 组件样式定制 - 与 session-list-info-name 保持一致
+          :deep(.auth-container) {
+          
+            justify-content: center;
+            margin-top: 2px;
+            max-width: 90%;
+            
+            
+            .nickname {
+              font-size: 12px;
+              text-align: center;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            }
+            &.user-auth {
+              padding: 2px ;            // 更大内边距
+            }
+            .user-auth-icon {
+              width: 12px;                 // 更小图标
+              height: 12px;
+              margin-right: 2px;           // 更大间距
+            }
+          }
         }
 
         li:nth-child(4n) {
@@ -1946,6 +1987,25 @@ const handleBannerClick = (event) => {
         li.add {
           img {
             border-radius: 10px;
+          }
+          .session-list-info-name{
+            font-size: 13px;
+            margin-top: 5px;
+            // width: 100%;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+            
+            :deep(.auth-container) {
+              max-width: 100%;
+              overflow: hidden;
+              
+              .nickname {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+              }
+            }
           }
         }
       }

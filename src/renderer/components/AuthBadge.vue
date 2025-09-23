@@ -1,0 +1,154 @@
+<template>
+  <div class="auth-container" :class="containerClass" :style="containerStyle">
+    <!-- 用户认证标志 - 在昵称前方 -->
+    <img 
+      v-if="isUser && authInfo" 
+      class="user-auth-icon"
+      :src="authInfo.iconUrl"
+      :style="userBadgeStyle"
+      alt="认证标志"
+    />
+    
+    <!-- 昵称 -->
+    <span class="nickname" :style="nicknameStyle">{{ nickname }}</span>
+    
+    <!-- 群组认证标志 - 在昵称后方 -->
+    <img 
+      v-if="isGroup && authInfo" 
+      class="group-auth-badge"
+      :src="authInfo.iconUrl"
+      :style="groupBadgeStyle"
+      alt="群组认证标志"
+    />
+  </div>
+</template>
+
+<script>
+import userAuthUtil from '../common/utils/userAuth'
+
+export default {
+  name: 'AuthBadge',
+  mounted() {
+    // 确保认证数据已经初始化
+    if (!userAuthUtil.isReady()) {
+      userAuthUtil.init()
+    }
+  },
+  props: {
+    // 昵称
+    nickname: {
+      type: String,
+      required: true
+    },
+    // 用户ID（用户类型时使用）
+    userId: {
+      type: [String, Number],
+      default: null
+    },
+    // 群组ID（群组类型时使用）
+    groupId: {
+      type: [String, Number],
+      default: null
+    },
+    // 类型：'user' 或 'group'
+    type: {
+      type: String,
+      required: true,
+      validator: (value) => ['user', 'group'].includes(value)
+    },
+    // 边框圆角（仅对用户认证生效）
+    borderRadius: {
+      type: [String, Number],
+      default: null
+    },
+    // 自定义padding（仅对用户认证生效）
+    customPadding: {
+      type: String,
+      default: null
+    },
+    // 自定义icon大小（仅对用户认证生效）
+    iconSize: {
+      type: [String, Number],
+      default: null
+    }
+  },
+  computed: {
+    isUser() {
+      return this.type === 'user'
+    },
+    isGroup() {
+      return this.type === 'group'
+    },
+    authInfo() {
+      if (this.isUser && this.userId) {
+        return userAuthUtil.getUserAuthInfo(this.userId)
+      }
+      if (this.isGroup && this.groupId) {
+        return userAuthUtil.getGroupAuthInfo(this.groupId)
+      }
+      return null
+    },
+    containerClass() {
+      // 只有有认证信息的用户才应用 user-auth 类（显示边框）
+      if (this.isUser && this.authInfo) {
+        return 'user-auth'
+      }
+      if (this.isGroup && this.authInfo) {
+        return 'group-auth'
+      }
+      return ''
+    },
+    containerStyle() {
+      // 用户认证时，边框颜色应用到容器上
+      if (this.isUser && this.authInfo) {
+        const style = {
+          borderColor: this.authInfo.color || '#F5993D'
+        }
+        // 如果传入了自定义边框圆角，则覆盖默认值
+        if (this.borderRadius !== null) {
+          style.borderRadius = typeof this.borderRadius === 'number' ? `${this.borderRadius}px` : this.borderRadius
+        }
+        // 如果传入了自定义padding，则覆盖默认值
+        if (this.customPadding !== null) {
+          style.padding = this.customPadding
+        }
+        return style
+      }
+      return {}
+    },
+    userBadgeStyle() {
+      if (!this.authInfo || !this.isUser) return {}
+      
+      const style = {}
+      
+      // 如果传入了自定义icon大小，则覆盖默认值
+      if (this.iconSize !== null) {
+        const size = typeof this.iconSize === 'number' ? `${this.iconSize}px` : this.iconSize
+        style.width = size
+        style.height = size
+      }
+      
+      return style
+    },
+    groupBadgeStyle() {
+      if (!this.authInfo || !this.isGroup) return {}
+      
+      return {}
+    },
+    nicknameStyle() {
+      // 只有用户类型且有认证信息时，才使用认证颜色作为字体颜色
+      // 群组类型保持默认颜色
+      if (this.isUser && this.authInfo && this.authInfo.color) {
+        return {
+          color: this.authInfo.color
+        }
+      }
+      return {}
+    }
+  }
+}
+</script>
+
+<style lang="less" scoped>
+@import '../common/styles/auth-badge.less';
+</style>
