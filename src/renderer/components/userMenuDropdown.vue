@@ -8,25 +8,26 @@
       :style="dropdownStyle"
     >
       <!-- 调试信息 -->
-      <div class="menu-item" @click="handleRecommend">
+      <div class="menu-item" @click.stop="handleRecommend">
         <span>推荐名片给朋友</span>
       </div>
-      <div class="menu-item" @click="handleReport">
+      <div class="menu-item" @click.stop="handleReport">
         <span>举报</span>
       </div>
-      <div class="menu-item" @click="handleBlacklist">
+      <div class="menu-item" @click.stop="handleBlacklist">
         <span>加入黑名单</span>
       </div>
-      <div class="menu-item danger" @click="handleDelete">
+      <div class="menu-item danger" @click.stop="handleDelete">
         <span>删除联系人</span>
       </div>
     </div>
   </div>
   <reportItem
-    v-if="reportShow"
-    v-model:reportShow="reportShow"
+    v-if="props.reportShow"
+    v-model:reportShow="props.reportShow"
     :nowSession="{thirdType:0,thirdID:props.userInfo.userId}"
-    @close="emit('close');emit('hideCard')"
+    @close="handleReportClose"
+    @update:reportShow="emit('update:reportShow', $event)"
   />
 </template>
 
@@ -48,10 +49,13 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  userInfo: Object
+  userInfo: Object,
+  reportShow: {
+    type: Boolean,
+    default: false,
+  }
 });
-const emit = defineEmits(["delete", "close", "hideCard"]);
-const reportShow = ref(false);
+const emit = defineEmits(["delete", "close", "hideCard", "update:reportShow"]);
 const dropdownRef = ref(null);
 //定位计算
 const dropdownStyle = computed(() => {
@@ -80,7 +84,7 @@ const dropdownStyle = computed(() => {
 
 // 点击外部区域关闭菜单
 const handleClickOutside = (event) => {
-  if (props.visible) {
+  if (props.visible && !reportShow.value) {
     emit("close");
   }
 };
@@ -94,12 +98,13 @@ onUnmounted(() => {
 });
 // 推荐好友
 const handleRecommend = () => {
+  console.log("handleRecommend");
   emit("close");
   emit("hideCard");
   const sendData = {
     msgType: 6,
     msgContent: JSON.stringify({
-      "userNick": props.userInfo.markName || props.userInfo.userNick,
+      "userNick": props.userInfo.userNick || props.userInfo.markName,
       "userName": props.userInfo.userName,
       "userSex": props.userInfo.userSex,
       "userHeadUrl": props.userInfo.userHeadUrl,
@@ -113,12 +118,24 @@ const handleRecommend = () => {
   
 };
 // 举报
-const handleReport = async () => {
-  // emit("close");
-  // 延迟隐藏用户信息卡片，确保举报弹窗先显示
-  // await nextTick();
-  // emit("hideCard");
-  reportShow.value = true;
+const handleReport = async (event) => {
+  event.preventDefault(); // 阻止默认行为
+  event.stopPropagation(); // 阻止事件冒泡
+  
+  // 立即关闭下拉菜单
+  emit("close");
+  
+  // 等待一个微任务，确保关闭事件被处理
+  await new Promise(resolve => setTimeout(resolve, 0));
+  
+  emit("update:reportShow", true);
+};
+
+// 处理举报框关闭
+const handleReportClose = () => {
+  emit("update:reportShow", false);
+  emit("close");
+  emit("hideCard");
 };
 // 加入黑名单
 const handleBlacklist = async () => {

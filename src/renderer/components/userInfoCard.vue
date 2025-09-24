@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, nextTick } from "vue";
+import { ref, computed, nextTick, watch } from "vue";
 import { useAsyncData } from "@/api";
 import { setState, getState, getUserInfo } from "@/store";
 import { useChatStore } from "@/store/pinia";
@@ -32,6 +32,7 @@ const markNameInputRef = ref(null);
 const tempMarkName = ref(''); // 临时存储编辑中的备注名
 const showMenu = ref(false);
 const reportShow = ref(false);
+const menuCooldown = ref(false); // 菜单冷却期标志
 
 // 计算字符长度，中文算2个字符，其他算1个
 const calculateCharLength = (str) => {
@@ -170,6 +171,8 @@ const hideCard = () => {
   });
   inputMarkName.value = false;
   showMenu.value = false;
+  reportShow.value = false; // 确保举报框状态也重置
+  menuCooldown.value = false; // 重置冷却期
 };
 const sendMoudleType = ref(false); // 添加好友弹框
 const greetWord = ref(""); // 添加好友问候
@@ -251,12 +254,38 @@ async function editMarkName() {
 }
 
 function toggleMenu() {
-  showMenu.value = !showMenu.value;
+  // 如果举报框正在显示或菜单处于冷却期，不切换菜单状态
+  if (reportShow.value || menuCooldown.value) {
+    return;
+  }
+  
+  // 确保菜单状态正确切换
+  const currentState = showMenu.value;
+  showMenu.value = !currentState;
 }
 
 function closeMenu() {
   showMenu.value = false;
 }
+
+// 监听举报框状态变化
+watch(reportShow, (newValue, oldValue) => {
+  if (oldValue === true && newValue === false) {
+    // 举报框从显示变为隐藏时，确保菜单状态重置
+    showMenu.value = false;
+    
+    // 激活冷却期，防止点击事件冒泡导致菜单重新打开
+    menuCooldown.value = true;
+    setTimeout(() => {
+      menuCooldown.value = false;
+    }, 200); // 200ms 冷却期
+    
+    // 使用 nextTick 确保状态更新完成
+    nextTick(() => {
+      // 状态更新完成
+    });
+  }
+});
 
 </script>
 <template>
@@ -278,8 +307,10 @@ function closeMenu() {
         <UserMenuDropdown
           :visible="showMenu"
           :user-info="userInfoCardObj?.userInfo"
+          :reportShow="reportShow"
           @close="closeMenu"
           @hideCard="hideCard"
+          @update:reportShow="reportShow = $event"
         />
       </div>
 
@@ -521,7 +552,7 @@ function closeMenu() {
 
     .userinfo-menu-btn {
       position: absolute;
-      top: 12px;
+      top: 20px;
       right: 12px;
       width: 24px;
       height: 24px;

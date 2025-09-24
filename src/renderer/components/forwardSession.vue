@@ -201,7 +201,7 @@
                         </div>
                         <div class="card-body">
                           <div class="card-title">{{ parsedData(item).userNick }}</div>
-                          <div>{{ parsedData(item).userName }}</div>
+                          <div>ID:{{ parsedData(item).userName }}</div>
                         </div>
                       </div>
                       <div class="card-footer">
@@ -1204,6 +1204,10 @@ onMounted(async () => {
     .card-title{
       color: #000;
       font-size: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 160px;
     }
     .card-id{
       font-size: 14px;
