@@ -26,9 +26,11 @@ import ChatItemForward from "./chatItems/chatItemForward.vue";
 import ChatItemQuote from "./chatItems/chatItemQuote.vue";
 import TranslateContent from "./translateContent.vue";
 import ChatTranslateBtn from "@/components/chatTranslateBtn.vue";
-import ChatItemOutLink from "./chatItems/chatItemOutLink.vue";
+import ChatItemOutLink from "./chatItems/chatItemOutLink.vue";  
+import AddFriendReqDialog from "./addFriendReqDialog.vue";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import useI18nPath from "@/hook/useI18n";
+import { createMessage } from "@/common/plugins/globalMessage";
 const { getI18nPath } = useI18nPath(__I18N_PATH__);
 import { checkStrIsCurrentLanguage } from "@/common/utils/checkStrIsCurrentLanguage";
 import UserSetting from "./settingWindow/userSetting.vue";
@@ -405,6 +407,14 @@ const isHasTranslateContent = computed(()=>{
   return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(props.chatItem.msgType)
 })
 
+const addFriendShow = ref(false);
+const addFriend = () => {
+  if(!chatStore.isFriend){
+    addFriendShow.value = true
+  } else{
+    createMessage(getI18nPath('isFriend'))
+  }
+}
 </script>
 <template>
   <div
@@ -463,8 +473,8 @@ const isHasTranslateContent = computed(()=>{
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.INTOGROUP" class="chat-item-revoke">
       <p>{{getI18nPath('inviteTips')}}</p>
     </div>
-    <div v-else-if="chatItem.msgType === LOCALMESSAGE.NOT_FRIEND" class="chat-item-revoke">
-      <p>{{getI18nPath('notFriend')}}</p>
+    <div v-else-if="chatItem.msgType === LOCALMESSAGE.NOT_FRIEND" class="chat-item-revoke" >
+      <p class="not-friend-msg" @click="addFriend">{{getI18nPath('notFriend')}}</p>
     </div>
     <div
       v-else-if="
@@ -665,8 +675,10 @@ const isHasTranslateContent = computed(()=>{
       </div>
     </div>
   </div>
+  <AddFriendReqDialog v-model:visible="addFriendShow" :userId="nowSession.thirdID" />
 </template>
 <style lang="less">
+
 .self-left {
   position: absolute;
   top: 50%;
@@ -758,7 +770,12 @@ const isHasTranslateContent = computed(()=>{
         cursor: pointer;
       }
     }
+    .not-friend-msg {
+      color: #409eff;
+      cursor: pointer;
+    }
   }
+  
 
   .chat-item {
     display: flex;
@@ -902,6 +919,7 @@ const isHasTranslateContent = computed(()=>{
     white-space: break-spaces;
   }
 }
+
 </style>
 <style>
 .el-message-box__message {

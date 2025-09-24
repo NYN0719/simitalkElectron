@@ -714,11 +714,12 @@ const insertTextAtCaret = (text) => {
   }
 };
 const sendContent = async (nowSession) => {
-  if(!chatStore.isFriend&&nowSession.thirdType==1){
+  if(!chatStore.isFriend&&nowSession.thirdType==0){
     ipcRenderer.send("insertLocalMessage", {
       messageType: LOCALMESSAGE.NOT_FRIEND,
       sessionID: nowSession.thirdID,
     });
+    editor.value.innerHTML = "";
     return;
   }
   // 获取所有图片元素和文本内容

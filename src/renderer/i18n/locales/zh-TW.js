@@ -331,6 +331,16 @@ export default {
           cancel: "取消",
           send: "發送",
         },
+        addFriendReqDialog: {
+          addFriendTittle: "發送好友申請信息",
+          sendGreet: "跟新朋友打個招呼吧!",
+          greet: "問候",
+          setFriendRemark: "設置好友備註",
+          remark: "備註",
+          cancel: "取消",
+          send: "發送",
+          sended: "已發送",
+        },
         announcement: {
           //群組公告
           dateInfo: "YYYY年MM月DD日",
@@ -372,6 +382,7 @@ export default {
           inviteTips:'群聊邀請已發送給群主及管理員，請等待群主及群管理員的確認',
           changedGroupName: "群主修改了群聊名稱",
           notFriend: "对方不是你的好友，無法發送消息，請先添加好友",
+          isFriend: "對方已經是你的好友，無法發送消息",
         },
         contextMenu: {
           //消息交互&添加群組好友
@@ -1141,6 +1152,7 @@ export default {
           saveRemarkSuccess: "备注修改成功",
           person: "人",
           deleteSuccess: "刪除成功",
+          addRemark: "添加備註",
         },
       },
       utils:{

@@ -314,25 +314,35 @@ export default {
             builtInDisplay: "Встроенный дисплей",
             operationTooFrequent: "Слишком частые операции, пожалуйста, попробуйте позже!",
             pleaseQuestion:'Пожалуйста, введите описание проблемы'
-          },
-          addFriend: {
-            //通讯录 搜索添加好友
-            addMyselfFriend: "Нельзя добавить себя в друзья",
-            sendSuccess: "Отправлено",
-            friendBoxtittle: "Поиск и добавление друзей",
-            searchTips: "Пожалуйста, введите ключевое слово",
-            search: "Поиск",
-            addFriend: "Добавить друга",
-            goChat: "Перейти к чату",
-            noUser: "Пока нет",
-            sendAddFriedn: "Отправить заявку в друзья",
-            sendGreet: "Поздоровайтесь с новым другом!",
-            greeting: "Приветствие",
-            setFriendNotes: "Установить заметку о друге",
-            friendNotes: "Заметка",
-            cancel: "Отмена",
-            send: "Отправить",
-          },
+        },
+        addFriend: {
+          //通讯录 搜索添加好友
+          addMyselfFriend: "Нельзя добавить себя в друзья",
+          sendSuccess: "Отправлено",
+          friendBoxtittle: "Поиск и добавление друзей",
+          searchTips: "Пожалуйста, введите ключевое слово",
+          search: "Поиск",
+          addFriend: "Добавить друга",
+          goChat: "Перейти к чату",
+          noUser: "Пока нет",
+          sendAddFriedn: "Отправить заявку в друзья",
+          sendGreet: "Поздоровайтесь с новым другом!",
+          greeting: "Приветствие",
+          setFriendNotes: "Установить заметку о друге",
+          friendNotes: "Заметка",
+          cancel: "Отмена",
+          send: "Отправить",
+        },
+        addFriendReqDialog: {
+          addFriendTittle: "Отправить заявку в друзья",
+          sendGreet: "Поздоровайтесь с новым другом!",
+          greet: "Приветствие",
+          setFriendRemark: "Установить заметку о друге",
+          remark: "Заметка",
+          cancel: "Отмена",
+          send: "Отправить",
+          sended: "Отправлено",
+        },
           announcement: {
             //群公告
             dateInfo: "YYYY年MM月DD日",
@@ -374,6 +384,7 @@ export default {
             inviteTips:'Приглашение в группу отправлено администратору и модераторам, пожалуйста, дождитесь подтверждения',
             changedGroupName: "Администратор изменил название группы",
             notFriend: "The other party is not your friend, cannot send messages, please add friend first",
+            isFriend: "The other party is your friend, cannot send messages",
           },
           contextMenu: {
             //消息交互&添加群好友
@@ -1142,6 +1153,7 @@ export default {
           saveRemarkSuccess: "Заметка успешно изменена",
           person: "человек",
           deleteSuccess: "Удалено успешно",
+          addRemark: "Добавить заметку",
         },
       },
       utils:{

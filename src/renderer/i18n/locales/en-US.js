@@ -377,6 +377,7 @@ export default {
           inviteTips:'The group invite has been sent to the group owner and admins. Please wait for their confirmation.',
           changedGroupName: "The group owner modified the group name",
           notFriend: "The other party is not your friend, cannot send messages, please add friend first",
+          isFriend: "The other party is your friend, cannot send messages",
         },
         contextMenu: {
           //Message interaction & add group friends
@@ -873,6 +874,16 @@ export default {
             confirm:'Confirm',
             cancel:'Cancel',
           },
+        },
+        addFriendReqDialog: {
+          addFriendTittle: "Send friend request message",
+          sendGreet: "Say hello to your new friend!",
+          greet: "Greeting",
+          setFriendRemark: "Set friend remark",
+          remark: "Remark",
+          cancel: "Cancel",
+          send: "Send",
+          sended: "Sent",
         }
       },
       hook: {
@@ -1192,6 +1203,7 @@ export default {
           saveRemarkSuccess: "Remark modified successfully",
           person: "Person",
           deleteSuccess: "Delete successfully",
+          addRemark: "Add remark",
         },
       },
       utils:{

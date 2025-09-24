@@ -113,15 +113,16 @@
                     :ref="(el) => setItemRef(el, contact)"
                     v-if="contact.editRemark"
                     :maxlength="18"
-                    v-model="contact.remark"
+                    v-model.trim="contact.remark"
                     @blur="blurRemark(contact)"
                     @keyup.enter="saveRemark(contact)"
                     @click.stop
                   />
                   <span
-                    v-else
-                    v-html="getHighlightedText(contact.remark || '-')"
+                    v-else-if="contact.remark"
+                    v-html="getHighlightedText(contact.remark || '')"
                   ></span>
+                  <span v-else class="add-remark">{{ getI18nPath('addRemark') }}</span>
                 </div>
                 <div
                   class="cid-column"
@@ -287,6 +288,10 @@ const blurRemark = (contact) => {
   contact.remark = contact.copyRemark;
 };
 const saveRemark = async (contact) => {
+  if(!contact.remark) {
+    blurRemark(contact);
+    return;
+  }
   const reData = {
     userId: userInfo.value.id,
     friendUserId: contact.id,
@@ -658,6 +663,11 @@ onMounted(async () => {
             flex: 1;
             margin-left: 70px;
             color: #000;
+           
+            .add-remark {
+              color: #5e6b8f;
+              cursor: pointer;
+            }
           }
 
           .cid-column {
@@ -720,6 +730,8 @@ onMounted(async () => {
             flex: 1;
             margin-left: 20px;
             color: #000;
+            min-width: 100px;
+            min-height: 16px;
           }
 
           .cid-column {

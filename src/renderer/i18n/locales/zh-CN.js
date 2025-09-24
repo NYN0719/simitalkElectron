@@ -374,6 +374,7 @@ export default {
           inviteTips:'群聊邀请已发送给群主及管理员，请等待群主及群管理员的确认',
           changedGroupName: "群主修改了群聊名称",
           notFriend: "对方不是你的好友，无法发送消息，请先添加好友",
+          isFriend: "对方已经是你的好友，无法发送消息",
         },
         contextMenu: {
           //消息交互&添加群好友
@@ -1142,6 +1143,7 @@ export default {
           saveRemarkSuccess: "备注修改成功",
           person: "人",
           deleteSuccess: "删除成功",
+          addRemark: "添加备注",
         },
       },
       utils:{
