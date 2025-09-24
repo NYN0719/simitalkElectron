@@ -373,8 +373,9 @@ export default {
           cancelMuteMyself: '您已被取消禁言',
           inviteTips:'群聊邀请已发送给群主及管理员，请等待群主及群管理员的确认',
           changedGroupName: "群主修改了群聊名称",
-          notFriend: "对方不是你的好友，无法发送消息，请先添加好友",
+          notFriend: "对方开启了朋友验证，你还不是他（她）朋友，请先发送朋友验证请求，对方验证通过后，才能聊天。",
           isFriend: "对方已经是你的好友，无法发送消息",
+          addFriend: "发送朋友验证",
         },
         contextMenu: {
           //消息交互&添加群好友
@@ -881,6 +882,16 @@ export default {
           dissolveGroup: "解散群聊",
           exitGroup: "退出群聊",
           deleteContact: "删除联系人",
+        },
+        addFriendReqDialog: {
+          addFriendTittle: "发送好友申请信息",
+          sendGreet: "跟新朋友打个招呼吧!",
+          greet: "问候",
+          setFriendRemark: "设置好友备注",
+          remark: "备注",
+          cancel: "取消",
+          send: "发送",
+          sended: "已发送",
         },
       },
       hook: {

@@ -381,8 +381,9 @@ export default {
           cancelMuteMyself: '您已被取消禁言',
           inviteTips:'群聊邀請已發送給群主及管理員，請等待群主及群管理員的確認',
           changedGroupName: "群主修改了群聊名稱",
-          notFriend: "对方不是你的好友，無法發送消息，請先添加好友",
+          notFriend: "对方開啟了朋友驗證，你還不是他（她）朋友，請先發送朋友驗證請求，對方驗證通過後，才能聊天。",
           isFriend: "對方已經是你的好友，無法發送消息",
+          addFriend: "發送朋友驗證",
         },
         contextMenu: {
           //消息交互&添加群組好友

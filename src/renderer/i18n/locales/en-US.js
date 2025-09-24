@@ -376,8 +376,9 @@ export default {
           cancelMuteMyself: 'You were unmuted',
           inviteTips:'The group invite has been sent to the group owner and admins. Please wait for their confirmation.',
           changedGroupName: "The group owner modified the group name",
-          notFriend: "The other party is not your friend, cannot send messages, please add friend first",
+          notFriend: "The other party has enabled friend verification. You are not yet friends, please send a friend request first. After the other party accepts your request, you can chat.",
           isFriend: "The other party is your friend, cannot send messages",
+          addFriend: "Send friend request",
         },
         contextMenu: {
           //Message interaction & add group friends

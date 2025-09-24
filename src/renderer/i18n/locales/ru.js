@@ -382,9 +382,10 @@ export default {
             muteMyself: 'Вы заблокированы',
             cancelMuteMyself: 'Ваша блокировка снята',
             inviteTips:'Приглашение в группу отправлено администратору и модераторам, пожалуйста, дождитесь подтверждения',
-            changedGroupName: "Администратор изменил название группы",
-            notFriend: "The other party is not your friend, cannot send messages, please add friend first",
-            isFriend: "The other party is your friend, cannot send messages",
+            changedGroupName: "Администратор изменил название группы",  
+            notFriend: "Противоположная сторона открыла проверку друга, вы еще не его (ее) друга, пожалуйста, сначала отправьте запрос проверки друга, другая сторона проверки после прохождения, прежде чем чат.",
+            isFriend: "Друзья не могут отправлять сообщения",
+            addFriend: "Отправить заявку в друзья",
           },
           contextMenu: {
             //消息交互&添加群好友

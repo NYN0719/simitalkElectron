@@ -474,7 +474,7 @@ const addFriend = () => {
       <p>{{getI18nPath('inviteTips')}}</p>
     </div>
     <div v-else-if="chatItem.msgType === LOCALMESSAGE.NOT_FRIEND" class="chat-item-revoke" >
-      <p class="not-friend-msg" @click="addFriend">{{getI18nPath('notFriend')}}</p>
+      <p>{{getI18nPath('notFriend')}} <span @click="addFriend" class="not-friend-msg">{{getI18nPath('addFriend')}}</span></p>
     </div>
     <div
       v-else-if="
@@ -754,8 +754,9 @@ const addFriend = () => {
   }
 
   .chat-item-revoke {
-    width: 100%;
+    width: 85%;
     text-align: center;
+    margin: 0 auto;
 
     p {
       width: 100%;
@@ -764,6 +765,7 @@ const addFriend = () => {
       line-height: var(--global-font-size);
       padding: 10px 0;
       white-space: pre-wrap;
+      line-height: 1.6;
       word-break: break-word;
       span {
         color: #3d8af5;
@@ -771,8 +773,10 @@ const addFriend = () => {
       }
     }
     .not-friend-msg {
+      // line-height: 1.6;
       color: #409eff;
       cursor: pointer;
+      margin: 0 10px;
     }
   }
   
