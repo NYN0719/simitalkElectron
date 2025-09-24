@@ -405,7 +405,7 @@ const isNotViewLanguage = computed(()=>{
 const isHasTranslateContent = computed(()=>{
   return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(props.chatItem.msgType)
 })
-
+const emit = defineEmits(["addFriend"])
 const addFriend = () => {
   if(!chatStore.isFriend){
     emit("addFriend")
