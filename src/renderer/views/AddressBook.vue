@@ -62,10 +62,11 @@
             element-loading-background="rgba(255, 255, 255, 0.3)"
             :style="{
               height: filteredContacts.length * 62 + 'px',
-              maxHeight: 'calc(100vh - 110px)',
+              maxHeight:selectedCount > 0 ? 'calc(100vh - 240px)' : 'calc(100vh - 130px)',
             }"
           >
             <RecycleScroller
+              ref="scrollerRef"
               :items="filteredContacts"
               :item-size="60"
               key-field="id"
@@ -203,6 +204,7 @@ const searchKeyword = ref("");
 const selectAll = ref(false);
 const isIndeterminate = ref(false);
 const remarkInputRef = ref({});
+const scrollerRef = ref(null);
 const loading = ref(false);
 // 联系人数据
 const allContacts = ref([]);
@@ -237,6 +239,40 @@ const filteredContacts = computed(() => {
 
 const selectedCount = computed(() => {
   return filteredContacts.value.filter((contact) => contact.selected).length;
+});
+
+// 滚动到选中的联系人
+const scrollToSelectedContact = () => {
+  if (!scrollerRef.value) return;
+  
+  const selectedContacts = filteredContacts.value.filter(contact => contact.selected);
+  if (selectedContacts.length === 0) return;
+  
+  // 找到第一个选中的联系人在列表中的索引
+  const firstSelectedIndex = filteredContacts.value.findIndex(contact => contact.selected);
+  if (firstSelectedIndex === -1) return;
+  
+  // 滚动到该位置
+  nextTick(() => {
+    if (scrollerRef.value) {
+      // 尝试不同的滚动方法
+      if (scrollerRef.value.scrollToItem) {
+        scrollerRef.value.scrollToItem(firstSelectedIndex);
+      } else if (scrollerRef.value.scrollToIndex) {
+        scrollerRef.value.scrollToIndex(firstSelectedIndex);
+      } else if (scrollerRef.value.scrollTo) {
+        scrollerRef.value.scrollTo(firstSelectedIndex * 62); // 60是item-size
+      }
+    }
+  });
+};
+
+// 监听选中状态变化，自动滚动到选中项
+watch(selectedCount, (newCount, oldCount) => {
+  if (newCount > 0 && oldCount === 0) {
+    // 从0个选中变为有选中时，滚动到选中项
+    scrollToSelectedContact();
+  }
 });
 
 // 创建高亮HTML字符串
@@ -744,7 +780,7 @@ onMounted(async () => {
       }
 
       .footer-actions {
-        height: 150px;
+        height: 146px;
         background-color: #ededed;
         border-top: 1px solid #e0e0e0;
         display: flex;
