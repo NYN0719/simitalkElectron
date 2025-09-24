@@ -599,7 +599,7 @@ function closeMenu() {
           height: 18px;
           font-size: calc(var(--global-font-size) * 0.75);
           color: #1a1a1a;
-          width: 60%;
+          width: 55%;
           height: 60%;
         }
         .userinfo-value {
