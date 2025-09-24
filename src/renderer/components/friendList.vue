@@ -922,11 +922,7 @@ onUnmounted(() => {
           :name="`group-${selectedfriend.id}`"
         />
         <p class="group-name">
-          <AuthBadge 
-            :nickname="selectedfriend.groupName"
-            :groupId="selectedfriend.id"
-            type="group"
-          />
+          {{ selectedfriend.groupName }}
         </p>
         <p class="group-send-btn" @click="sendMsg(1)">
           {{ getI18nPath("joinGroup") }}

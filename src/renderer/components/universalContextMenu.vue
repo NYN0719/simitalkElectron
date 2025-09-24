@@ -8,25 +8,25 @@
   >
     <!-- 发送消息 - 所有类型都显示 -->
     <div class="menu-item" @click="handleSendMessage">
-      <span>发送消息</span>
+      <span>{{ getI18nPath('sendMessage') }}</span>
     </div>
     <!-- 群聊相关菜单 -->
     <template v-if="type === 'group'">
       <!-- 群主显示解散群聊 -->
       <div class="menu-item danger" @click="handleDissolveGroup" v-if="isGroupOwner">
-        <span>解散群聊</span>
+        <span>{{ getI18nPath('dissolveGroup') }}</span>
       </div>
       
       <!-- 非群主显示退出群聊 -->
       <div class="menu-item danger" @click="handleExitGroup" v-if="!isGroupOwner">
-        <span>退出群聊</span>
+        <span>{{ getI18nPath('exitGroup') }}</span>
       </div>
     </template>
     
     <!-- 联系人相关菜单 -->
     <template v-if="type === 'contact'">
       <div class="menu-item danger" @click="handleDeleteContact">
-        <span>删除联系人</span>
+        <span>{{ getI18nPath('deleteContact') }}</span>
       </div>
     </template>
   </div>
@@ -34,6 +34,8 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
 const props = defineProps({
   visible: {

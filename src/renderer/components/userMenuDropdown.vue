@@ -9,16 +9,16 @@
     >
       <!-- 调试信息 -->
       <div class="menu-item" @click.stop="handleRecommend">
-        <span>推荐名片给朋友</span>
+        <span>{{ getI18nPath('recommendCard') }}</span>
       </div>
       <div class="menu-item" @click.stop="handleReport">
-        <span>举报</span>
+        <span>{{ getI18nPath('report') }}</span>
       </div>
       <div class="menu-item" @click.stop="handleBlacklist">
-        <span>加入黑名单</span>
+        <span>{{ getI18nPath('blacklist') }}</span>
       </div>
       <div class="menu-item danger" @click.stop="handleDelete">
-        <span>删除联系人</span>
+        <span>{{ getI18nPath('deleteContact') }}</span>
       </div>
     </div>
   </div>
@@ -41,6 +41,8 @@ import { useChatStore } from "@/store/pinia";
 import ReportItem from "./reportItem.vue";
 import { showDeleteFriendConfirm } from "@/common/utils/confirmDialog";
 import { deleteSessionHistory, deleteSessionGroud } from "@/common/utils/ipcRendererEvents";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
 import { FORWARD_MSG_TYPE } from "@/constants";
 const chatStore = useChatStore();
@@ -144,11 +146,11 @@ const handleBlacklist = async () => {
   const userInfo = await getUserInfo();
   try {
     await ElMessageBox.confirm(
-      "加入到黑名单，你将不再收到对方消息",
-      "加入黑名单",
+      getI18nPath('addBlackTips'),
+      getI18nPath('addBlack'),
       {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
+        confirmButtonText: getI18nPath('confirm'),
+        cancelButtonText: getI18nPath('cancel'),
         showClose: false,
         center: true,
         customClass: "group-name-confirm-dialog",
@@ -160,7 +162,7 @@ const handleBlacklist = async () => {
       friendUserId: props.userInfo.userId,
     });
     if (data.resultCode == 200) {
-      createMessage("加入黑名单成功");
+      createMessage(getI18nPath('operationSuccess'));
       emit("close");
     }
   } catch {
@@ -181,7 +183,7 @@ const handleDelete = async () => {
         friendUserId: props.userInfo.userId,
       });
       if(res.resultCode == 200){
-        createMessage("删除联系人成功");
+        createMessage(getI18nPath('operationSuccess'));
         
         // 触发删除联系人事件
         emit("deleteContact", props.userInfo.userId);
@@ -257,7 +259,7 @@ const handleDelete = async () => {
 .group-name-confirm-dialog {
   text-align: center;
   width: 320px;
-  height: 200px;
+  /* height: 200px; */
   border-radius: 10px;
 }
 

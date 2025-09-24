@@ -860,7 +860,27 @@ export default {
               confirm:'Подтвердить',
               cancel:'Отмена',
             },
-          }
+          },
+          userMenuDropdown: {
+            recommendCard: "Рекомендовать карту другу",
+            report: "Пожаловаться",
+            blacklist: "Добавить в черный список",
+            deleteContact: "Удалить контакт",
+            addBlackTips: "Добавить в черный список, вы больше не будете получать сообщения от этого человека",
+            addBlackTips: "Добавить в черный список, вы больше не будете получать сообщения от этого человека",
+            addBlack: "Добавить в черный список",
+            confirm: "Подтвердить",
+            cancel: "Отмена",
+            removeBlackTips: "После удаления из черного список, можно получать сообщения от пользователя",
+            removeBlack: "Удалить из черного списка",
+            operationSuccess: "Операция выполнена успешно",
+          },
+          universalContextMenu: {
+            sendMessage: "Отправить сообщение",
+            dissolveGroup: "Распустить группу",
+            exitGroup: "Выйти из группы",
+            deleteContact: "Удалить контакт",
+          },
         },
         hook: {
           useBlack: {
