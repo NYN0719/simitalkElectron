@@ -832,7 +832,6 @@ export default {
           },
           InviteConfirmation: {
              inviteConfirm:'群聊邀請確認',
-             inviteConfrm:'群聊邀請確認',
              inviteConfirmDesc:'啟用後，群成員需群主或群管理員確認才能邀請朋友進群。掃描二維碼進群將同時停用。',
              toBeConfirmed:'待確認',
              Invited:'邀請了',
