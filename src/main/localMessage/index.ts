@@ -24,11 +24,10 @@ const insertLocalMessage = async (data:any) => {
         msgState: 2, //消息状态  0原生  1  发送中  2 成功  3 失败
         msgTime: Date.now(),
         //文本消息内容
-        msgContent: '',
+        msgContent: '{}',//'{}'防止其他逻辑解析错误
         messageTranslateContent: '',
         messageTranslateStatus: 0,
         callIdList: '',
-
       };
       await ChatManager.insertChatData(msgData);
       pushDataChat({ thirdID: msgData.sessionID, thirdType: messageType, msgData })
