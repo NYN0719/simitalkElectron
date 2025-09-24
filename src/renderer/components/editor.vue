@@ -719,8 +719,6 @@ const sendContent = async (nowSession) => {
       messageType: LOCALMESSAGE.NOT_FRIEND,
       sessionID: nowSession.thirdID,
     });
-    editor.value.innerHTML = "";
-    return;
   }
   // 获取所有图片元素和文本内容
   eventBus.emit("scrollToBottom");
