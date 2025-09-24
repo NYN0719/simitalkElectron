@@ -25,7 +25,7 @@ import GroupManager from '../SQLite/groupManager'
 import SessionManager from '../SQLite/sessionManager.ts'
 import { resetSessionList } from '../trayUtils'
 import BlacklistManager from '../SQLite/blacklistManager'
-
+import '../localMessage/index'
 function notifyRenderer(methodName, data) {
   myWindow.webContents.send(methodName, data);
 }

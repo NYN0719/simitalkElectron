@@ -31,7 +31,7 @@ import {
 } from "@/common/utils/ipcRender/ipcRenderChat";
 import CommonAvatarImage from "./commonAvatarImage.vue";
 import AuthBadge from "@/components/authBadge.vue";
-import { MESSAGE_MAX_LENGTH } from "@/constants";
+import { MESSAGE_MAX_LENGTH,LOCALMESSAGE } from "@/constants";
 import useI18nPath from "@/hook/useI18n";
 import { createMessage } from "@/common/plugins/globalMessage";
 import { getState, setState } from "@/store";
@@ -714,6 +714,13 @@ const insertTextAtCaret = (text) => {
   }
 };
 const sendContent = async (nowSession) => {
+  if(!chatStore.isFriend&&nowSession.thirdType==1){
+    ipcRenderer.send("insertLocalMessage", {
+      messageType: LOCALMESSAGE.NOT_FRIEND,
+      sessionID: nowSession.thirdID,
+    });
+    return;
+  }
   // 获取所有图片元素和文本内容
   eventBus.emit("scrollToBottom");
   const images = editor.value.getElementsByTagName("img");

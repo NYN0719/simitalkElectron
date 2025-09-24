@@ -13,7 +13,7 @@ import { ElMessage } from "element-plus";
 const { nowSession } = useNowSession();
 const props = defineProps(["chatItem", "lastItemTime"]);
 const chatStore = useChatStore();
-import { MESSAGE_TYPE } from "@/constants";
+import { MESSAGE_TYPE , LOCALMESSAGE} from "@/constants";
 import ChatItemText from "./chatItems/chatItemText.vue";
 import ChatItemImage from "./chatItems/chatItemImage.vue";
 import ChatItemVideo from "./chatItems/chatItemVideo.vue";
@@ -462,6 +462,9 @@ const isHasTranslateContent = computed(()=>{
     </div>
     <div v-else-if="chatItem.msgType === MESSAGE_TYPE.INTOGROUP" class="chat-item-revoke">
       <p>{{getI18nPath('inviteTips')}}</p>
+    </div>
+    <div v-else-if="chatItem.msgType === LOCALMESSAGE.NOT_FRIEND" class="chat-item-revoke">
+      <p>{{getI18nPath('notFriend')}}</p>
     </div>
     <div
       v-else-if="

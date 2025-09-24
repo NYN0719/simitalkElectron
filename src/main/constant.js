@@ -122,7 +122,12 @@ const MESSAGETYPE = {
    */
   CALL:131
 }
-
+const LOCALMESSAGE = {
+  /**
+   * 对方不是你的好友
+   */
+  NOT_FRIEND: 'not_friend',
+}
 const OBJECTTYPE = {
   /**
    * 未读消息
@@ -296,4 +301,4 @@ function getOssBaseUrl() {
   return OSS_WEB_URL
 }
 
-export { MESSAGETYPE,OBJECTTYPE,API_IP_LIST,SOCKET_IP_LIST,MESSAGE_TRANSLATE_STATUS,OSS_WEB_URL, initOssBaseUrl, getOssBaseUrl, switchToGlobalOssUrl, resetToChinaOssUrl, isSwitchedToGlobal }
+export { MESSAGETYPE,OBJECTTYPE,API_IP_LIST,SOCKET_IP_LIST,MESSAGE_TRANSLATE_STATUS,OSS_WEB_URL, initOssBaseUrl, getOssBaseUrl, switchToGlobalOssUrl, resetToChinaOssUrl, isSwitchedToGlobal, LOCALMESSAGE }

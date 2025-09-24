@@ -376,7 +376,7 @@ export default {
           cancelMuteMyself: 'You were unmuted',
           inviteTips:'The group invite has been sent to the group owner and admins. Please wait for their confirmation.',
           changedGroupName: "The group owner modified the group name",
-
+          notFriend: "The other party is not your friend, cannot send messages, please add friend first",
         },
         contextMenu: {
           //Message interaction & add group friends

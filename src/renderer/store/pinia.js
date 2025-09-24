@@ -862,7 +862,10 @@ export const useChatStore = defineStore("SimiTalk", () => {
       newMessageSessionIds.value.has(String(session.thirdID))
     );
   });
-
+  const isFriend = ref(true);
+  const setIsFriend = (value) => {
+    isFriend.value = value;
+  };
   return {
     // State
     userInfo,
@@ -900,6 +903,7 @@ export const useChatStore = defineStore("SimiTalk", () => {
     autoTranslate,
     hasRevokePermission,
     isGetChatListFinish,
+    isFriend,
     // Actions
     setHasRevokePermission,
     setCheckSessionStatusId,
@@ -962,5 +966,6 @@ export const useChatStore = defineStore("SimiTalk", () => {
     removeNewMessageSessionId,
     clearNewMessageSessionIds,
     getNewMessageSessions,
+    setIsFriend,
   };
 });

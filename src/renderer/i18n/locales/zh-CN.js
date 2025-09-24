@@ -373,6 +373,7 @@ export default {
           cancelMuteMyself: '您已被取消禁言',
           inviteTips:'群聊邀请已发送给群主及管理员，请等待群主及群管理员的确认',
           changedGroupName: "群主修改了群聊名称",
+          notFriend: "对方不是你的好友，无法发送消息，请先添加好友",
         },
         contextMenu: {
           //消息交互&添加群好友
