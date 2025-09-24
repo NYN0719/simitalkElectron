@@ -599,7 +599,7 @@ watch(reportShow, (newValue, oldValue) => {
           .userinfo-markName {
             cursor: pointer;
             padding: 1px 0;
-            max-width: 160px;
+            max-width: 150px;
             font-weight: 600;
             font-size: calc(var(--global-font-size) * 0.875);
             color: #1a1a1a;

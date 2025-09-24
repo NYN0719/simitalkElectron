@@ -24,7 +24,7 @@
   </div>
   <reportItem
     v-if="props.reportShow"
-    v-model:reportShow="props.reportShow"
+    :reportShow="props.reportShow"
     :nowSession="{thirdType:0,thirdID:props.userInfo.userId}"
     @close="handleReportClose"
     @update:reportShow="emit('update:reportShow', $event)"
@@ -55,7 +55,7 @@ const props = defineProps({
     default: false,
   }
 });
-const emit = defineEmits(["delete", "close", "hideCard", "update:reportShow"]);
+const emit = defineEmits(["delete", "close", "hideCard", "update:reportShow", "deleteContact"]);
 const dropdownRef = ref(null);
 //定位计算
 const dropdownStyle = computed(() => {
@@ -98,7 +98,6 @@ onUnmounted(() => {
 });
 // 推荐好友
 const handleRecommend = () => {
-  console.log("handleRecommend");
   emit("close");
   emit("hideCard");
   const sendData = {
@@ -119,6 +118,7 @@ const handleRecommend = () => {
 };
 // 举报
 const handleReport = async (event) => {
+  console.log("handleReport");
   event.preventDefault(); // 阻止默认行为
   event.stopPropagation(); // 阻止事件冒泡
   
@@ -182,6 +182,9 @@ const handleDelete = async () => {
       });
       if(res.resultCode == 200){
         createMessage("删除联系人成功");
+        
+        // 触发删除联系人事件
+        emit("deleteContact", props.userInfo.userId);
         
         // removeGroupLocally(targetId);
         // await getGroupList();

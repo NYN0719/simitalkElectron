@@ -50,6 +50,8 @@ const sessionList = computed(() => {
 const inputMarkName = ref(false);
 const markNameInputRef = ref(null);
 const showFriendMenu = ref(false);
+const reportShow = ref(false);
+const menuCooldown = ref(false);
 
 // 右键菜单状态
 const contextMenu = ref({
@@ -140,6 +142,12 @@ const selectFriend = async (item) => {
     createMessage(getI18nPath("noRegistered"));
     return;
   }
+  
+  // 关闭下拉菜单和相关状态
+  showFriendMenu.value = false;
+  reportShow.value = false;
+  menuCooldown.value = false;
+  
   const obj = JSON.parse(JSON.stringify(item));
   selectedfriend.value = item;
   setState(obj, "selectedfriend");
@@ -594,22 +602,66 @@ function startVoiceCall() {
   });
 }
 
-function toggleFriendMenu() {
+function toggleFriendMenu(event) {
+  // 阻止事件冒泡，防止触发全局点击事件
+  if (event) {
+    event.stopPropagation();
+  }
+  
+  // 如果举报框正在显示或菜单处于冷却期，不切换菜单状态
+  if (reportShow.value || menuCooldown.value) {
+    return;
+  }
+  
   showFriendMenu.value = !showFriendMenu.value;
 }
 
 function closeFriendMenu() {
   showFriendMenu.value = false;
+  reportShow.value = false;
+  menuCooldown.value = false;
 }
 function openAddressBook() {
   ipcRenderer.send('open-address-book');
 }
 
+// 监听举报框状态变化
+watch(reportShow, (newValue, oldValue) => {
+  if (oldValue === true && newValue === false) {
+    // 举报框从显示变为隐藏时，确保菜单状态重置
+    showFriendMenu.value = false;
+    
+    // 激活冷却期，防止点击事件冒泡导致菜单重新打开
+    menuCooldown.value = true;
+    setTimeout(() => {
+      menuCooldown.value = false;
+    }, 200); // 200ms 冷却期
+    
+    // 使用 nextTick 确保状态更新完成
+    nextTick(() => {
+      // 状态更新完成
+    });
+  }
+});
+
+// 全局点击事件处理
+const handleGlobalClick = (event) => {
+  // 如果下拉菜单显示且不在冷却期，则关闭
+  if (showFriendMenu.value && !menuCooldown.value) {
+    showFriendMenu.value = false;
+  }
+};
+
 onMounted(() => {
   ipcRenderer.on("refreshAddressBook", initFriendList);
+  // 添加全局点击事件监听器
+  document.addEventListener('click', handleGlobalClick);
 });
+
 onUnmounted(() => {
   ipcRenderer.removeListener("refreshAddressBook",initFriendList);
+  // 移除全局点击事件监听器
+  document.removeEventListener('click', handleGlobalClick);
 });
 </script>
 <template>
@@ -670,13 +722,12 @@ onUnmounted(() => {
                   :name="`group-${data.id}`"
                 />
               </div>
-              <p class="nick-name">
                 <AuthBadge 
                   :nickname="data.groupName"
                   :groupId="data.id"
                   type="group"
+                  class="nick-name"
                 />
-              </p>
             </div>
           </div>
         </li>
@@ -722,13 +773,12 @@ onUnmounted(() => {
                     :name="`user-${data.userId}`"
                   />
                 </div>
-                <p class="nick-name">
                   <AuthBadge 
                     :nickname="data.markName || data.userNick"
                     :userId="data.userId"
                     type="user"
+                    class="nick-name"
                   />
-                </p>
                 <div class="notActive" v-if="data.notActive ==1">
                   {{ getI18nPath('notActive') }}
                 </div>
@@ -754,15 +804,31 @@ onUnmounted(() => {
               :name="`user-${selectedfriend.userId}`"
             />
             <div class="friend-info-box">
-              <p class="friend-info-markName">
-                <AuthBadge 
+              <div class="friend-info-box-top">
+                  <AuthBadge 
                   :nickname="selectedfriend.markName || selectedfriend.userNick"
                   :userId="selectedfriend.userId"
                   type="user"
+                  class="friend-info-markName"
                 />
-              </p>
+                <div
+                  class="friend-menu-btn"
+                  @click="toggleFriendMenu($event)"
+                  @click.stop
+                >
+                  <el-icon><MoreFilled /></el-icon>
+                  <UserMenuDropdown
+                    :visible="showFriendMenu"
+                    :userInfo="selectedfriend"
+                    :reportShow="reportShow"
+                    @close="closeFriendMenu"
+                    @deleteContact="handleContactDelete"
+                    @update:reportShow="reportShow = $event"
+                  />
+                </div>
+              </div>
               <p class="friend-info-text">
-                {{ `${getI18nPath("cid")} ${selectedfriend.userName}` }}
+                {{ `${getI18nPath("cid")}：${selectedfriend.userName}` }}
                 <el-icon
                   @click="copyOrderNumber(selectedfriend.userName)"
                   style="cursor: pointer"
@@ -997,7 +1063,8 @@ onUnmounted(() => {
             }
           }
           .nick-name {
-            width: 65%;
+            width: fit-content;
+            max-width: 65%;
             font-size: var(--global-font-size);
             color: #1a1a1a;
             margin-left: 5px;
