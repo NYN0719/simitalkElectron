@@ -27,7 +27,6 @@ import ChatItemQuote from "./chatItems/chatItemQuote.vue";
 import TranslateContent from "./translateContent.vue";
 import ChatTranslateBtn from "@/components/chatTranslateBtn.vue";
 import ChatItemOutLink from "./chatItems/chatItemOutLink.vue";  
-import AddFriendReqDialog from "./addFriendReqDialog.vue";
 import { updateSessionobj } from "@/common/utils/ipcRendererEvents.js";
 import useI18nPath from "@/hook/useI18n";
 import { createMessage } from "@/common/plugins/globalMessage";
@@ -407,10 +406,9 @@ const isHasTranslateContent = computed(()=>{
   return [MESSAGE_TYPE.TEXT,MESSAGE_TYPE.QUOTE].includes(props.chatItem.msgType)
 })
 
-const addFriendShow = ref(false);
 const addFriend = () => {
   if(!chatStore.isFriend){
-    addFriendShow.value = true
+    emit("addFriend")
   } else{
     createMessage(getI18nPath('isFriend'))
   }
@@ -675,7 +673,7 @@ const addFriend = () => {
       </div>
     </div>
   </div>
-  <AddFriendReqDialog v-model:visible="addFriendShow" :userId="nowSession.thirdID" />
+
 </template>
 <style lang="less">
 

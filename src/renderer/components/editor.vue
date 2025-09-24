@@ -714,11 +714,16 @@ const insertTextAtCaret = (text) => {
   }
 };
 const sendContent = async (nowSession) => {
+  let isFirend = true
   if(!chatStore.isFriend&&nowSession.thirdType==0){
-    ipcRenderer.send("insertLocalMessage", {
-      messageType: LOCALMESSAGE.NOT_FRIEND,
-      sessionID: nowSession.thirdID,
-    });
+    isFirend = false
+    // 滞后 插入本地消息
+    nextTick(()=>{
+      ipcRenderer.send("insertLocalMessage", {
+        messageType: LOCALMESSAGE.NOT_FRIEND,
+        sessionID: nowSession.thirdID,
+      });
+    })
   }
   // 获取所有图片元素和文本内容
   eventBus.emit("scrollToBottom");
@@ -787,6 +792,7 @@ const sendContent = async (nowSession) => {
         targetID: nowSession.thirdID,
         disturbSetting: nowSession.disturbSetting,
         isTop: nowSession.isTop,
+        msgState: isFirend?2:3,
         messageBody: {
           clientMessageId,
           callIdList: chatStore.callListArr.map((item) => item.userId),
@@ -798,6 +804,7 @@ const sendContent = async (nowSession) => {
         "sendMessage",
         `${nowSession.thirdType == 1 ? "group" : "friend"}_${nowSession.thirdID}`
       );
+      
       // eventBus.emit("scrollToBottom");
     }
   }

@@ -114,6 +114,7 @@ async function sendMessage(data) {
                 disturbSetting: data.disturbSetting,
                 isTop: data.isTop, //是否置顶
                 isReStart: data.isReStart, //是否重发
+                msgState: data.msgState
                 // messageBody: {
                 //   callNameList:JSON.stringify(data.messageBody.callNameList),
                 //   callIdList:JSON.stringify(data.messageBody.callIdList),
@@ -134,6 +135,7 @@ async function sendMessage(data) {
                 localUrl: data.localUrl,
                 disturbSetting: data.disturbSetting,
                 isTop: data.isTop, //是否置顶
+                msgState: data.msgState,
                 messageBody: {
                     ...data.messageBody,
                 },
@@ -155,6 +157,7 @@ async function sendMessage(data) {
                 targetID: data.targetID,
                 disturbSetting: data.disturbSetting,
                 isTop: data.isTop, //是否置顶
+                msgState: data.msgState,
                 messageBody: {
                     ...data.messageBody,
                 },
@@ -170,6 +173,7 @@ async function sendMessage(data) {
                 targetID: data.targetID,
                 chartType: data.chartType,
                 chatData: JSON.parse(JSON.stringify(data.chatData)),
+                msgState: data.msgState,
             };
             break;
         case 11:
@@ -179,6 +183,7 @@ async function sendMessage(data) {
                 msgID: messageIdGenerator(),
                 msgContent: data.msgContent,
                 targetID: data.targetID,
+                msgState: data.msgState,
                 messageBody: {
                     ...data.messageBody,
                 },
@@ -187,6 +192,7 @@ async function sendMessage(data) {
         case 13:
             sendData = {
                 ...data,
+                msgState: data.msgState,
             };
             break;
         case 21:
@@ -206,6 +212,7 @@ async function sendMessage(data) {
                 msgID: data.clientMsgID || messageIdGenerator(),
                 msgContent: data.msgContent,
                 targetID: data.targetID,
+                msgState: data.msgState,
                 messageBody: {
                     callIdList: JSON.stringify(callIdList),
                     callNameList: JSON.stringify(callNameList),

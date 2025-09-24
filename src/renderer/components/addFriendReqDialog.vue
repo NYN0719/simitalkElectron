@@ -6,7 +6,6 @@
     @close="cancle"
     append-to-body
   >
-  
     <div>
       <el-input
         v-model="greetWord"
