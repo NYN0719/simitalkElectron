@@ -1411,6 +1411,7 @@ const handleBannerClick = (event) => {
                     :nickname="item.userMarkName || item.userNick"
                     :userId="item.userId"
                     type="user"
+                    :border-radius="4"
                   />
                 </li>
               </template>

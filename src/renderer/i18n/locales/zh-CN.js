@@ -566,6 +566,7 @@ export default {
           netWorkTip:'当前网络不可用，无法语音聊天，检查网络设置后再试',
           save: "保存",
           addressBook: "通讯录管理",
+
         },
         groupFileList: {
           //群文件
@@ -861,7 +862,26 @@ export default {
             confirm:'确定',
             cancel:'取消',
           },
-        }
+        },
+        userMenuDropdown: {
+          recommendCard: "推荐名片给朋友",
+          report: "举报",
+          blacklist: "加入黑名单",
+          deleteContact: "删除联系人",
+          addBlackTips: "加入到黑名单，你将不再收到对方消息",
+          addBlack: "加入黑名单",
+          confirm: "确定",
+          cancel: "取消",
+          removeBlackTips: "移除黑名单后，可以接收用户消息",
+          removeBlack: "移出黑名单",
+          operationSuccess: "操作成功",
+        },
+        universalContextMenu: {
+          sendMessage: "发送消息",
+          dissolveGroup: "解散群聊",
+          exitGroup: "退出群聊",
+          deleteContact: "删除联系人",
+        },
       },
       hook: {
         useBlack: {

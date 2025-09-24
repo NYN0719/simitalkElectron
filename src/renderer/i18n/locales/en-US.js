@@ -884,7 +884,27 @@ export default {
           cancel: "Cancel",
           send: "Send",
           sended: "Sent",
-        }
+        },
+        userMenuDropdown: {
+          recommendCard: "Recommend card to friend",
+          report: "Report",
+          blacklist: "Add to blacklist",
+          deleteContact: "Delete contact",
+          addBlackTips: "Add to blacklist, you will no longer receive messages from this person",
+          addBlackTips: "Add to blacklist, you will no longer receive messages from this person",
+          addBlack: "Add to blacklist",
+          confirm: "Confirm",
+          cancel: "Cancel",
+          removeBlackTips: "Remove from blacklist, you can receive messages from this person",
+          removeBlack: "Remove from blacklist",
+          operationSuccess: "Operation successful",
+        },
+        universalContextMenu: {
+          sendMessage: "Send message",
+          dissolveGroup: "Dissolve group",
+          exitGroup: "Exit group",
+          deleteContact: "Delete contact",
+        },
       },
       hook: {
         useBlack: {

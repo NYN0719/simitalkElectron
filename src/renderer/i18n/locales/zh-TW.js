@@ -871,7 +871,26 @@ export default {
             confirm:'確認',
             cancel:'取消',
           },
-        }
+        },
+        userMenuDropdown: {
+          recommendCard: "推薦名片給朋友",
+          report: "舉報",
+          blacklist: "加入黑名單",
+          deleteContact: "刪除聯絡人",
+          addBlackTips: "加入到黑名單，你將不再收到對方消息",
+          addBlack: "加入黑名單",
+          confirm: "確定",
+          cancel: "取消",
+          removeBlackTips: "移除黑名單後，可以接收用戶消息",
+          removeBlack: "移出黑名單",
+          operationSuccess: "操作成功",
+        },
+        universalContextMenu: {
+          sendMessage: "發送消息",
+          dissolveGroup: "解散群聊",
+          exitGroup: "退出群聊",
+          deleteContact: "刪除聯絡人",
+        },
       },
       hook: {
         useBlack: {

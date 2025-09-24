@@ -8,25 +8,26 @@
       :style="dropdownStyle"
     >
       <!-- 调试信息 -->
-      <div class="menu-item" @click="handleRecommend">
-        <span>推荐名片给朋友</span>
+      <div class="menu-item" @click.stop="handleRecommend">
+        <span>{{ getI18nPath('recommendCard') }}</span>
       </div>
-      <div class="menu-item" @click="handleReport">
-        <span>举报</span>
+      <div class="menu-item" @click.stop="handleReport">
+        <span>{{ getI18nPath('report') }}</span>
       </div>
-      <div class="menu-item" @click="handleBlacklist">
-        <span>加入黑名单</span>
+      <div class="menu-item" @click.stop="handleBlacklist">
+        <span>{{ getI18nPath('blacklist') }}</span>
       </div>
-      <div class="menu-item danger" @click="handleDelete">
-        <span>删除联系人</span>
+      <div class="menu-item danger" @click.stop="handleDelete">
+        <span>{{ getI18nPath('deleteContact') }}</span>
       </div>
     </div>
   </div>
   <reportItem
-    v-if="reportShow"
-    v-model:reportShow="reportShow"
+    v-if="props.reportShow"
+    :reportShow="props.reportShow"
     :nowSession="{thirdType:0,thirdID:props.userInfo.userId}"
-    @close="emit('close');emit('hideCard')"
+    @close="handleReportClose"
+    @update:reportShow="emit('update:reportShow', $event)"
   />
 </template>
 
@@ -40,6 +41,8 @@ import { useChatStore } from "@/store/pinia";
 import ReportItem from "./reportItem.vue";
 import { showDeleteFriendConfirm } from "@/common/utils/confirmDialog";
 import { deleteSessionHistory, deleteSessionGroud } from "@/common/utils/ipcRendererEvents";
+import useI18nPath from "@/hook/useI18n";
+const { getI18nPath } = useI18nPath(__I18N_PATH__);
 
 import { FORWARD_MSG_TYPE } from "@/constants";
 const chatStore = useChatStore();
@@ -48,10 +51,13 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  userInfo: Object
+  userInfo: Object,
+  reportShow: {
+    type: Boolean,
+    default: false,
+  }
 });
-const emit = defineEmits(["delete", "close", "hideCard"]);
-const reportShow = ref(false);
+const emit = defineEmits(["delete", "close", "hideCard", "update:reportShow", "deleteContact"]);
 const dropdownRef = ref(null);
 //定位计算
 const dropdownStyle = computed(() => {
@@ -80,7 +86,7 @@ const dropdownStyle = computed(() => {
 
 // 点击外部区域关闭菜单
 const handleClickOutside = (event) => {
-  if (props.visible) {
+  if (props.visible && !reportShow.value) {
     emit("close");
   }
 };
@@ -99,7 +105,7 @@ const handleRecommend = () => {
   const sendData = {
     msgType: 6,
     msgContent: JSON.stringify({
-      "userNick": props.userInfo.markName || props.userInfo.userNick,
+      "userNick": props.userInfo.userNick || props.userInfo.markName,
       "userName": props.userInfo.userName,
       "userSex": props.userInfo.userSex,
       "userHeadUrl": props.userInfo.userHeadUrl,
@@ -113,12 +119,25 @@ const handleRecommend = () => {
   
 };
 // 举报
-const handleReport = async () => {
-  // emit("close");
-  // 延迟隐藏用户信息卡片，确保举报弹窗先显示
-  // await nextTick();
-  // emit("hideCard");
-  reportShow.value = true;
+const handleReport = async (event) => {
+  console.log("handleReport");
+  event.preventDefault(); // 阻止默认行为
+  event.stopPropagation(); // 阻止事件冒泡
+  
+  // 立即关闭下拉菜单
+  emit("close");
+  
+  // 等待一个微任务，确保关闭事件被处理
+  await new Promise(resolve => setTimeout(resolve, 0));
+  
+  emit("update:reportShow", true);
+};
+
+// 处理举报框关闭
+const handleReportClose = () => {
+  emit("update:reportShow", false);
+  emit("close");
+  emit("hideCard");
 };
 // 加入黑名单
 const handleBlacklist = async () => {
@@ -127,11 +146,11 @@ const handleBlacklist = async () => {
   const userInfo = await getUserInfo();
   try {
     await ElMessageBox.confirm(
-      "加入到黑名单，你将不再收到对方消息",
-      "加入黑名单",
+      getI18nPath('addBlackTips'),
+      getI18nPath('addBlack'),
       {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
+        confirmButtonText: getI18nPath('confirm'),
+        cancelButtonText: getI18nPath('cancel'),
         showClose: false,
         center: true,
         customClass: "group-name-confirm-dialog",
@@ -143,7 +162,7 @@ const handleBlacklist = async () => {
       friendUserId: props.userInfo.userId,
     });
     if (data.resultCode == 200) {
-      createMessage("加入黑名单成功");
+      createMessage(getI18nPath('operationSuccess'));
       emit("close");
     }
   } catch {
@@ -164,7 +183,10 @@ const handleDelete = async () => {
         friendUserId: props.userInfo.userId,
       });
       if(res.resultCode == 200){
-        createMessage("删除联系人成功");
+        createMessage(getI18nPath('operationSuccess'));
+        
+        // 触发删除联系人事件
+        emit("deleteContact", props.userInfo.userId);
         
         // removeGroupLocally(targetId);
         // await getGroupList();
@@ -237,7 +259,7 @@ const handleDelete = async () => {
 .group-name-confirm-dialog {
   text-align: center;
   width: 320px;
-  height: 200px;
+  /* height: 200px; */
   border-radius: 10px;
 }
 

@@ -43,6 +43,7 @@ const handleLogoError = () => {
     border-radius: 10px;
     margin-top: 5px;
     cursor: pointer;
+    margin-bottom: 10px;
    
     .card-content {
       width: 100%;

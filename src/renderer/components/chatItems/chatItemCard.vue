@@ -54,8 +54,6 @@ const cardInfoFun = async (event, cardInfo) => {
     userId: msgContent.cardID,
     addCardType: 0,
   };
-  console.log("cardInfo",cardInfo);
-  console.log("friend",friend);
   if (friend) {
     const userInfoCardObj = {
       show: true,
@@ -85,7 +83,7 @@ const cardInfoFun = async (event, cardInfo) => {
     chatStore.setUserInfoCard(userInfoCardObj);
   }
 };
-</script>
+</script> 
 
 <style scoped lang="less">
 .content-card {
