@@ -150,11 +150,23 @@ const handleLinkClick = (event, url) => {
 
 // 滚动按钮功能
 const showScrollButtons = ref(false)
+const showTopButton = ref(false)
+const showDownButton = ref(false)
 
 // 监听滚动显示/隐藏按钮
 const handleScrollButtonsVisibility = () => {
   const scrollTop = window.scrollY || document.documentElement.scrollTop
-  showScrollButtons.value = scrollTop > 60 // 滚动超过60px时显示按钮
+  const windowHeight = window.innerHeight
+  const docHeight = document.documentElement.scrollHeight
+  
+  // TOP按钮：滚动超过60px时显示
+  showTopButton.value = scrollTop > 60
+  
+  // 向下按钮：在页面顶部显示，距离底部100px时隐藏
+  showDownButton.value = scrollTop + windowHeight < docHeight - 100
+  
+  // 只有当至少有一个按钮需要显示时才显示按钮组
+  showScrollButtons.value = showTopButton.value || showDownButton.value
 }
 
 // 回到顶部
@@ -291,6 +303,8 @@ onMounted(() => {
   fetchMyCommunity()
   // 添加滚动监听
   window.addEventListener('scroll', handleScrollButtonsVisibility)
+  // 初始化滚动按钮状态
+  handleScrollButtonsVisibility()
 })
 
 // 页面卸载时移除监听器
@@ -304,6 +318,7 @@ onUnmounted(() => {
         <div class="content">
             <div class="back" @click="goBack">
                 <img src="@/assets/images/back.png" class="back-img">
+                <div class="back-title">个人中心</div>
             </div>
             <div class="people-info">
                 <div class="header">
@@ -551,12 +566,12 @@ onUnmounted(() => {
         <!-- 滚动按钮 -->
         <transition name="fade">
             <div v-if="showScrollButtons" class="scroll-buttons">
-                <div class="scroll-btn top-btn" @click="scrollToTop">
+                <div v-if="showTopButton" class="scroll-btn top-btn" @click="scrollToTop">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                         <path d="M12 4L6 10H10V20H14V10H18L12 4Z" fill="currentColor"/>
                     </svg>
                 </div>
-                <div class="scroll-btn down-btn" @click="scrollDown">
+                <div v-if="showDownButton" class="scroll-btn down-btn" @click="scrollDown">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                         <path d="M12 20L18 14H14V4H10V14H6L12 20Z" fill="currentColor"/>
                     </svg>
@@ -594,13 +609,23 @@ onUnmounted(() => {
     width: 95%;
     margin: 0 auto;
     padding-top: 15px;
+    display: flex;
+    align-items: center;
 }
 
 .back-img {
-    width: 20px;
-    height: 20px;
+    width: 14px;
+    height: 14px;
 }
-
+.back-title{    
+    color: #000;
+    font-family: "PingFang SC";
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    letter-spacing: 0.96px;
+}
 .header {
     width: 100px;
     height: 100px;

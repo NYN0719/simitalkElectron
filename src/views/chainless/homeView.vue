@@ -106,6 +106,8 @@ onMounted(() => {
     document.addEventListener('click', () => {
         showDownloadMenu.value = false
     })
+    // 初始化滚动按钮状态
+    handleScrollButtonsVisibility()
 })
 // 添加获取社区信息的函数
 const fetchCommunityInfo = async () => {
@@ -362,11 +364,23 @@ const handleLinkClick = (event, url) => {
 
 // 滚动按钮功能
 const showScrollButtons = ref(false)
+const showTopButton = ref(false)
+const showDownButton = ref(false)
 
 // 监听滚动显示/隐藏按钮
 const handleScrollButtonsVisibility = () => {
   const scrollTop = window.scrollY || document.documentElement.scrollTop
-  showScrollButtons.value = scrollTop > 60 // 滚动超过300px时显示按钮
+  const windowHeight = window.innerHeight
+  const docHeight = document.documentElement.scrollHeight
+  
+  // TOP按钮：滚动超过60px时显示
+  showTopButton.value = scrollTop > 60
+  
+  // 向下按钮：在页面顶部显示，距离底部100px时隐藏
+  showDownButton.value = scrollTop + windowHeight < docHeight - 100
+  
+  // 只有当至少有一个按钮需要显示时才显示按钮组
+  showScrollButtons.value = showTopButton.value || showDownButton.value
 }
 
 // 回到顶部
@@ -517,7 +531,7 @@ const scrollDown = () => {
                 <template v-else>
                     <div class="card" v-for="(item, index) in userInfo" :key="index">
                         <div class="card-header">
-                            <div class="personal-info" @click="handleShowDialog">
+                            <div class="personal-info"  @click="goDownload">
                                 <img v-lazy="item.userHeadUrl" class="avatar-img" />
                                 <div class="name-time">
                                         <div class="mark" v-if="item.authTypeInfo" :style="{ borderColor: item.authTypeInfo.color }">
@@ -534,10 +548,10 @@ const scrollDown = () => {
                                 </div>
                             </div>
                             <div class="follow-info">
-                                <div class="follow-btn" @click="handleShowDialog">
+                                <div class="follow-btn"  @click="goDownload">
                                     <span class="follow-text">{{ t('homeView.message.follow') }}</span>
                                 </div>
-                                <div class="card-menu-icon" @click="handleShowDialog">
+                                <div class="card-menu-icon"  @click="goDownload">
                                     <img src="@/assets/images/card-menu.png" class="card-menu-img" />
                                 </div>
                             </div>
@@ -638,20 +652,20 @@ const scrollDown = () => {
                     </div>
                 </template>
             </div>
-            <!-- <div class="down-tips" @click="goDownload" v-if="getUrlParam('source') != 1">
+            <div class="down-tips" @click="goDownload" v-if="getUrlParam('source') != 1">
                 <span class="downTips-text">{{ t('homeView.message.downTips') }}</span>
-            </div> -->
+            </div>
         </div>
         
         <!-- 滚动按钮 -->
         <transition name="fade">
             <div v-if="showScrollButtons" class="scroll-buttons">
-                <div class="scroll-btn top-btn" @click="scrollToTop">
+                <div v-if="showTopButton" class="scroll-btn top-btn" @click="scrollToTop">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                         <path d="M12 4L6 10H10V20H14V10H18L12 4Z" fill="currentColor"/>
                     </svg>
                 </div>
-                <div class="scroll-btn down-btn" @click="scrollDown">
+                <div v-if="showDownButton" class="scroll-btn down-btn" @click="scrollDown">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                         <path d="M12 20L18 14H14V4H10V14H6L12 20Z" fill="currentColor"/>
                     </svg>
