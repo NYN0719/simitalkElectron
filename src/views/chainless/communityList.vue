@@ -435,6 +435,7 @@ onUnmounted(() => {
 .back-img{
     width: 14px;
     height: 14px;
+    margin-right: 5px;
 }
 .title{
     color: #000;
@@ -454,7 +455,7 @@ onUnmounted(() => {
     width: 95%;
     margin: 0 auto;
     margin-top: 20px;
-    gap: 10px;
+    gap: 15px;
 }
 .item{ 
     display: flex;

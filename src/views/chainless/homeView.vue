@@ -495,7 +495,8 @@ const scrollDown = () => {
             <div class="content">
                 <div class="community-header">
                     <div class="top">
-                        <img v-lazy="communityInfo.headUrl" class="newTop">
+                        <!-- <img v-lazy="communityInfo.headUrl" class="newTop"> -->
+                        <img src="@/assets/images/NewCommunity.png" class="newTop">
                     </div>
                     <div class="center">
                         <div class="new-header">
@@ -1284,6 +1285,9 @@ const scrollDown = () => {
     justify-content: space-between;
     align-items: center;
     gap: 10px;
+    font-size: 14px;
+    color: #000;
+    font-weight: 500;
 }
 
 .time {
@@ -1294,7 +1298,7 @@ const scrollDown = () => {
 }
 
 .time-text {
-    color: #838993;
+    color: #000;
     text-align: center;
     font-feature-settings: 'liga' off, 'clig' off;
     font-family: "Helvetica Neue";
@@ -1304,6 +1308,7 @@ const scrollDown = () => {
     line-height: 21.154px;
     /* 151.099% */
     cursor: pointer;
+    font-weight: 500;
 }
 
 .filter-mask {
@@ -1946,7 +1951,7 @@ const scrollDown = () => {
 }
 .top{
     width: 100%;
-    height: 300px;
+    /* height: 300px; */
 }
 .newTop {
     width: 100%;
@@ -1959,14 +1964,14 @@ const scrollDown = () => {
     margin: 0 auto;
     display: flex;
     align-items: end;
-    margin-top: -40px;
+    margin-top: -28px;
 }
 
 .newHeader {
-    border-radius: 10px;
+    border-radius: 16px;
     border: 0 solid #FFF;
-    width: 100px;
-    height: 100px;
+    width: 80px;
+    height: 80px;
 }
 
 .community-info {
@@ -2068,7 +2073,7 @@ const scrollDown = () => {
 }
 
 .gps-icon {
-    width: 50%;
+    width: 60%;
 }
 
 .community-admin {
@@ -2083,6 +2088,7 @@ const scrollDown = () => {
     font-style: normal;
     font-weight: 400;
     line-height: normal;
+    white-space: nowrap;
 }
 
 .card-top {
