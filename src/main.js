@@ -18,8 +18,8 @@ initOssBaseUrl().finally(() => {
     const app = createApp(App)
     app.use(i18n)
     app.use(VueLazyLoad, {
-        error: '/h5/community/chainless/default.png',
-        loading: '/h5/community/chainless/default.png',
+        error: './default.png',
+        loading: './default.png',
     })
     app.use(router)
     app.config.globalProperties.$getUrlParam = getUrlParam

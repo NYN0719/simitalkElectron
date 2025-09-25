@@ -1,21 +1,14 @@
 <script setup>
-import { ref,onMounted,onUnmounted,computed} from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import BaseToast from '@/components/simiPublic/BaseToast.vue'
-import { getTopicList, getCommunityList, getRecommendList, getDownloadUrl } from '@/api/home'
+import { getTopicList, getCommunityById , getDownloadUrl, getCommunityListNew } from '@/api/home'
 import { BASE_OSS_URL } from '@/config'
-// Swiper 相关引入
-import { Swiper, SwiperSlide } from 'swiper/vue';
-import 'swiper/css';
-import 'swiper/css/pagination';
-import { Pagination } from 'swiper/modules';
 import { getUrlParam } from '@/utils/getUrlParam'
 import { isMobile } from '@/utils/isMobile'
 import AppDialog from '@/components/simiPublic/AppDialog.vue'
 const { t } = useI18n()
-const activeTab = ref('discover') // 默认为广场
-const activeContentTab = ref('featured') // 默认为广场精选
 const topicNames = ref([]) // 添加topicNames响应式变量
 const communityList = ref([]) // 添加communityList响应式变量
 const topicData = ref(null)
@@ -23,20 +16,37 @@ const loading = ref(true)
 const loading1 = ref(true)
 const userInfo = ref([])
 const currentImageIndex = ref({})   // 当前图片索引
-const touchStartX = ref({}) // 存储触摸/鼠标开始位置
-const isDragging = ref({}) // 是否正在拖动
 const page = ref(1)
 const pagesize = ref(10)
 const hasMore = ref(true)
 const router = useRouter()
 const selectTab = (tab) => {
-  activeTab.value = tab
+    activeTab.value = tab
 }
 const currentSortLabel = computed(() => {
-  const found = sortOptions.find(opt => opt.value === sortField.value)
-  return found ? found.label : ''
+    const found = sortOptions.find(opt => opt.value === sortField.value)
+    return found ? found.label : ''
 })
+const communityInfo = ref({}) // 存储社区信息
+const communityName = ref('') // 存储社区名称
+const communityHeadUrl = ref('') // 存储社区头像
+const userHeadUrlList = ref([]) // 存储用户头像列表
+const introduction = ref('') // 存储社区简介
+const communityCurrenPersonNum = ref(0) // 存储社区当前人数
 
+// 添加格式化成员数量的计算属性
+const formattedMemberCount = computed(() => {
+    const count = Number(communityInfo.value.currentNum || 0)
+    if (count >= 10000) {
+        const wan = Math.floor(count / 10000)
+        const remainder = Math.floor((count % 10000) / 1000)
+        if (remainder > 0) {
+            return `${wan}.${remainder}万`
+        }
+        return `${wan}万`
+    }
+    return count.toString()
+})
 const showToast = ref(false)
 const toastMsg = ref('')
 
@@ -44,95 +54,107 @@ const showFilter = ref(false)
 
 const sortField = ref(1) // 1:最新,2:点赞,3:评论,4:收藏,5:观看时长,6:浏览量
 const sortOptions = [
-  { label: t('homeView.message.new'), value: 1 },
-  { label: t('homeView.message.like'), value: 2 },
-  { label: t('homeView.message.comment'), value: 3 },
-  { label: t('homeView.message.collect'), value: 4 },
-  { label: t('homeView.message.watch'), value: 5 },
-  { label: t('homeView.message.views'), value: 6 },
+    { label: t('homeView.message.new'), value: 1 },
+    { label: t('homeView.message.like'), value: 2 },
+    { label: t('homeView.message.comment'), value: 3 },
+    { label: t('homeView.message.collect'), value: 4 },
+    { label: t('homeView.message.watch'), value: 5 },
+    { label: t('homeView.message.views'), value: 6 },
 ]
 const recommendList = ref([]) // 推荐用户列表
 const topicsParam = ref([]) // 选中的话题参数，初始为空数组
 
 function handleShowToast(msg) {
-    if(getUrlParam('source') ==1 ){
+    if (getUrlParam('source') == 1) {
         showToast.value = true;
         toastMsg.value = msg;
         return;
-    } 
-  if (msg === t('homeView.message.downAppTips')) {
-    if (isMobile()) {
-      router.push('/appdownload');
-    } else {
-      window.open('http://simitalk.top/appdownload/ios', '_blank');
     }
-    return;
-  }
+    if (msg === t('homeView.message.downAppTips')) {
+        if (isMobile()) {
+            router.push('/appdownload');
+        } else {
+            window.open('http://simitalk.top/appdownload/ios', '_blank');
+        }
+        return;
+    }
 }
 //   toastMsg.value = msg;
 function showMoreContent(item) {
-  return item.content && item.content.length > 300
+    return item.content && item.content.length > 300
 }
 
 function handleForward(item) {
-  // 构造帖子详情页链接
-  const url = window.location.origin + '/articledetail/' + item.articleId
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(url).then(() => {
-      handleShowToast( t('homeView.message.shareTips'))
-    })
-  } else {
-    // 兼容旧浏览器
-    const input = document.createElement('input')
-    input.value = url
-    document.body.appendChild(input)
-    input.select()
-    document.execCommand('copy')
-    document.body.removeChild(input)
-    handleShowToast( t('homeView.message.shareTips'))
-  }
+    // 构造帖子详情页链接
+    const url = window.location.origin + '/articledetail/' + item.articleId
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => {
+            handleShowToast(t('homeView.message.shareTips'))
+        })
+    } else {
+        // 兼容旧浏览器
+        const input = document.createElement('input')
+        input.value = url
+        document.body.appendChild(input)
+        input.select()
+        document.execCommand('copy')
+        document.body.removeChild(input)
+        handleShowToast(t('homeView.message.shareTips'))
+    }
 }
 
 onMounted(() => {
     fetchData()
     fetchData1(false)
-    fetchRecommend()
+    fetchCommunityInfo()
     window.addEventListener('scroll', handleScroll)
     document.addEventListener('click', () => {
-    showDownloadMenu.value = false
-  })
+        showDownloadMenu.value = false
+    })
 })
-
+// 添加获取社区信息的函数
+const fetchCommunityInfo = async () => {
+    try {
+        const response = await getCommunityById()
+        if (response?.data?.resultCode == '200') {
+            const data = response.data.content.data
+            data.headUrl = data?.headUrl?.replace(data.headUrl.split('/n')[0], BASE_OSS_URL)
+            communityInfo.value  = data
+        }
+    } catch (error) {
+        console.error('获取社区信息失败:', error)
+    }
+}
 onUnmounted(() => {
     window.removeEventListener('scroll', handleScroll)
     document.removeEventListener('click', () => {
-    showDownloadMenu.value = false
-  })
+        showDownloadMenu.value = false
+    })
 })
 
 // 获取话题
 const fetchData = async () => {
-  try {
-    const response = await getTopicList({ page: 1, size: 10 })
-    if (response.data && response.data.content) {
-      topicData.value = response.data.content
-      loading.value = false
-      // 提取topicName并只取前5个
-      topicNames.value = response.data.content.data.map(item => item.topicName)
+    try {
+        const response = await getTopicList({ page: 1, size: 10 })
+        if (response.data && response.data.content) {
+            topicData.value = response.data.content
+            loading.value = false
+            // 提取topicName并只取前5个
+            topicNames.value = response.data.content.data.map(item => item.topicName)
+        }
+    } catch (error) {
+        loading.value = true
+        if (error.response) {
+            console.error('错误状态码：', error.response.status)
+            console.error('错误信息：', error.response.data)
+        }
+    } finally {
+        loading.value = false
     }
-  } catch (error) {
-    loading.value = true
-    if (error.response) {
-      console.error('错误状态码：', error.response.status)
-      console.error('错误信息：', error.response.data)
-    }
-  } finally {
-    loading.value = false
-  }
 }
 
 //获取帖子列表
-const fetchData1 = async (isOfficial = false, isAppend = false) => { 
+const fetchData1 = async (isOfficial = false, isAppend = false) => {
     try {
         const params = {
             page: page.value,
@@ -141,13 +163,14 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
         }
         // 只有选中具体话题时才带topics参数
         if (topicsParam.value && Array.isArray(topicsParam.value) && topicsParam.value[0]) {
-          params.topics = topicsParam.value
+            params.topics = topicsParam.value
         }
         if (isOfficial) {
             params.official = "1"
         }
-        const response = await getCommunityList(params)
-        
+        // 使用新接口 getCommunityListNew 替换原来的 getCommunityList
+        const response = await getCommunityListNew(params)
+
         if (response.data && response.data.content) {
             const data = response.data.content.data
             communityList.value = Object.values(data)
@@ -157,18 +180,25 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
                 relativeTime: item.relativeTime,
                 contentPreview: item.contentPreview,
                 topics: item.topics,
-                thumbnailImages: Array.isArray(item.thumbnailImages) 
-                  ? item.thumbnailImages.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img) 
-                  : [item.thumbnailImages].filter(Boolean).map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img),
+                thumbnailImages: Array.isArray(item.thumbnailImages)
+                    ? item.thumbnailImages.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img)
+                    : [item.thumbnailImages].filter(Boolean).map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img),
                 likeCount: item.likeCount,
                 commentCount: item.commentCount,
                 forwardCount: item.forwardCount,
                 browseCount: item.browseCount,
                 articleId: item.articleId,
-                content:item.content,
-                groupName:item.groupName,
-                groupHeadUrl:item.groupHeadUrl,
-                groupCurrenPersonNum:item.groupCurrenPersonNum
+                content: item.content,
+                groupName: item.groupName,
+                groupHeadUrl: item.groupHeadUrl,
+                groupCurrenPersonNum: item.groupCurrenPersonNum,
+                userName: item.userName,
+                // 存储 authTypeInfo 信息
+                authTypeInfo: item.authTypeInfo ? {
+                    authType: item.authTypeInfo.authType,
+                    color: item.authTypeInfo.color,
+                    iconUrl: item.authTypeInfo.iconUrl
+                } : null
             }))
             if (isAppend) {
                 userInfo.value = userInfo.value.concat(newList)
@@ -192,58 +222,13 @@ const fetchData1 = async (isOfficial = false, isAppend = false) => {
 }
 
 const handleSort = (option) => {
-  sortField.value = option.value
-  showFilter.value = false
-  page.value = 1
-  fetchData1(activeContentTab.value === 'announcement', false)
+    sortField.value = option.value
+    showFilter.value = false
+    page.value = 1
+    // fetchData1(activeContentTab.value === 'announcement', false) // 注释掉原来的
+    fetchData1(false, false) // 添加这行，调用 communityListNew 接口
 }
 
-// 处理触摸/鼠标开始事件
-const handleStart = (event, postIndex) => {
-    isDragging.value[postIndex] = true
-    touchStartX.value[postIndex] = event.type === 'touchstart' ? event.touches[0].clientX : event.clientX
-}
-
-// 处理触摸/鼠标结束事件
-const handleEnd = (event, postIndex) => {
-    if (!isDragging.value[postIndex]) return
-    
-    isDragging.value[postIndex] = false
-    const endX = event.type === 'touchend' ? event.changedTouches[0].clientX : event.clientX
-    const diff = touchStartX.value[postIndex] - endX
-    
-    if (Math.abs(diff) > 50) { // 滑动距离超过50px才触发
-        if (diff > 0) {
-            // 向左滑动，显示下一张
-            changeImage(postIndex, 'next')
-        } else {
-            // 向右滑动，显示上一张
-            changeImage(postIndex, 'prev')
-        }
-    }
-}
-
-// 处理鼠标移动事件
-const handleMove = (event, postIndex) => {
-    if (!isDragging.value[postIndex]) return
-    
-    const currentX = event.clientX
-    const diff = touchStartX.value[postIndex] - currentX
-    
-    if (Math.abs(diff) > 50) {
-        if (diff > 0) {
-            changeImage(postIndex, 'next')
-        } else {
-            changeImage(postIndex, 'prev')
-        }
-        touchStartX.value[postIndex] = currentX
-    }
-}
-
-// 处理鼠标离开事件
-const handleLeave = (postIndex) => {
-    isDragging.value[postIndex] = false
-}
 
 // 切换图片的方法
 const changeImage = (postIndex, direction) => {
@@ -252,7 +237,7 @@ const changeImage = (postIndex, direction) => {
     }
     const post = userInfo.value[postIndex]
     const totalImages = post.thumbnailImages.length
-    
+
     if (direction === 'next') {
         currentImageIndex.value[postIndex] = (currentImageIndex.value[postIndex] + 1) % totalImages
     } else {
@@ -269,24 +254,41 @@ const handleScroll = () => {
     const docHeight = document.documentElement.scrollHeight
     if (scrollTop + windowHeight >= docHeight - 100) { // 距底100px时加载
         page.value++
-        fetchData1(activeContentTab.value === 'announcement', true)
+        // fetchData1(activeContentTab.value === 'announcement', true) // 注释掉原来的
+        fetchData1(false, true) // 添加这行，用于加载更多数据
     }
 }
 
 const selectContentTab = (tab) => {
-  activeContentTab.value = tab
-  page.value = 1
-  hasMore.value = true
-  if (tab === 'announcement') {
-    fetchData1(true, false)
-  } else {
-    fetchData1(false, false)
-  }
+    // activeContentTab.value = tab
+    page.value = 1
+    hasMore.value = true
+    if (tab === 'announcement') {
+        fetchData1(true, false)
+    } else {
+        fetchData1(false, false)
+    }
 }
 
 const goToDetails = (item) => {
-  // 传递帖子id
-  router.push({ name: 'articledetail',params: { id: item.articleId } })
+    // 传递帖子id
+    router.push({ name: 'articledetail', params: { id: item.articleId } })
+}
+
+const goToCommunityAdmin = () => {
+    router.push({ name: 'communityAdmin' })
+}
+
+const goToCommunityList = () => {
+    router.push({ name: 'communityList', params: { type: 'member' } })
+}
+
+const goToCommunityGroup = () => {
+    router.push({ name: 'communityList', params: { type: 'group' } })
+}
+
+const goToCommunityVip = () => {
+    router.push({ name: 'communityList', params: { type: 'vip' } })
 }
 
 const goDownload = () => {
@@ -297,60 +299,70 @@ const goDownload = () => {
     }
 }
 
-// 获取推荐用户
-const fetchRecommend = async () => {
-  try {
-    const response = await getRecommendList({ page: 1, size: 10 })
-    // 取 list 数组
-    const list = response.data?.content?.data?.list
-    if (Array.isArray(list)) {
-      recommendList.value = list.map(item => ({
-        userNick: item.userNick,
-        userHeadUrl: item.userHeadUrl?.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL)
-      }))
-    } else {
-      recommendList.value = []
-    }
-  } catch (error) {
-    recommendList.value = []
-  }
-}
+
 
 const selectTopic = (topic) => {
-  topicsParam.value = [topic]
-  page.value = 1
-  fetchData1(false, false)
+    topicsParam.value = [topic]
+    page.value = 1
+    fetchData1(false, false)
 }
 
 // 点击全部时重置topicsParam并刷新
 const selectAllTopic = () => {
-  topicsParam.value = []
-  page.value = 1
-  fetchData1(false, false)
+    topicsParam.value = []
+    page.value = 1
+    fetchData1(false, false)
 }
 
 
 const showDownloadMenu = ref(false)
 
 const handleDownloadMenuClick = async (type) => {
-  showDownloadMenu.value = false
-  if (type === 'ios') {
-    window.location.href = 'https://simitalk.top/appdownload/ios'
-  } else {
-    // const response = await getDownloadUrl()
-    window.location.href =  'https://ossga.simitalk.chat/n/idpdeuxb29fz/b/bucket-im/o/package/SimiTalk_1.1.6.apk'
-  }
+    showDownloadMenu.value = false
+    if (type === 'ios') {
+        window.location.href = 'https://simitalk.top/appdownload/ios'
+    } else {
+        // const response = await getDownloadUrl()
+        window.location.href = 'https://ossga.simitalk.chat/n/idpdeuxb29fz/b/bucket-im/o/package/SimiTalk_1.1.6.apk'
+    }
 }
 
 const showDialog = ref(false)
 function handleShowDialog() {
-  showDialog.value = true
+    showDialog.value = true
 }
+
+// 链接识别和处理 - 支持 http(s):// 和 www. 开头的链接
+const linkRegex = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/g
+
+// 处理文本中的链接
+const processTextWithLinks = (text) => {
+  if (!text) return text
+  
+  return text.replace(linkRegex, (url) => {
+    // 移除末尾的标点符号
+    const cleanUrl = url.replace(/[.,;!?]+$/, '')
+    const punctuation = url.slice(cleanUrl.length)
+    
+    // 如果是 www. 开头的链接，添加 https:// 前缀
+    const fullUrl = cleanUrl.startsWith('www.') ? `https://${cleanUrl}` : cleanUrl
+    
+    return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" class="text-link" onclick="event.stopPropagation()">${cleanUrl}</a>${punctuation}`
+  })
+}
+
+// 处理链接点击
+const handleLinkClick = (event, url) => {
+  event.stopPropagation()
+  window.open(url, '_blank', 'noopener,noreferrer')
+}
+
+
 </script>
 
 <template>
     <div class="box">
-        <div class="header-top">
+        <!-- <div class="header-top">
             <div class="header-top-content">
                 <div class="header-top-left">
                     <img src="@/assets/images/header-top-logo.png" class="logo-img">
@@ -376,17 +388,17 @@ function handleShowDialog() {
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="header-down">
+        </div> -->
+        <!-- <div class="header-down">
             <div class="header-down-text">
                 <span>{{t('headerTop.title')}}</span>
             </div>
             <div class="header-down-content-box">
                 <span>{{t('headerTop.desc')}}</span>
             </div>
-        </div>
+        </div> -->
         <div class="header-down-content">
-            <div class="header">
+            <!-- <div class="header">
                 <div class="left">
                     <div class="discover" @click="selectTab('discover')">
                         <span :class="{ 'active-tab': activeTab === 'discover' }">{{t('homeView.message.discover')}}</span>
@@ -397,14 +409,14 @@ function handleShowDialog() {
                         <span class="post-text">{{t('homeView.message.post')}}</span>
                     </div>
                 </div>
-            </div>
-            <div class="banner">
+            </div> -->
+            <!-- <div class="banner">
             <div class="bannerList">
-                <!-- 骨架屏：推荐用户 -->
+              
                 <template v-if="loading">
                 <div class="skeleton-avatar" v-for="n in 5" :key="n"></div>
                 </template>
-                <template v-else>
+<template v-else>
                 <div class="banner-info" @click="handleShowDialog" v-for="user in recommendList" :key="user.userNick + user.userHeadUrl">
                     <div class="avatar">
                         <img v-lazy="user.userHeadUrl" class="recommend-avatar">
@@ -414,13 +426,13 @@ function handleShowDialog() {
                     </div>
                 </div>
                 </template>
-            </div>
-                <div class="more" @click="handleShowDialog">         
-                    <span class="all">{{t('homeView.message.allPeople')}}</span>
-                </div>
-            </div>
+</div>
+<div class="more" @click="handleShowDialog">
+    <span class="all">{{t('homeView.message.allPeople')}}</span>
+</div>
+</div> -->
 
-            <div class="topic">
+            <!-- <div class="topic">
                 <span class="topic-text">{{t('homeView.message.topic')}}</span>
                 <img src="@/assets/images/sort.png" class="sort-icon"  @click="handleShowDialog" />
             </div>
@@ -431,7 +443,7 @@ function handleShowDialog() {
                     :class="{ 'active-topic': topicsParam.length === 0 }"
                     >{{t('homeView.message.allTopic')}}</span>
                 </div>
-                <!-- 骨架屏：话题区 -->
+                 
                 <template v-if="loading">
                 <div class="skeleton-topic" v-for="n in 5" :key="n"></div>
                 </template>
@@ -447,9 +459,9 @@ function handleShowDialog() {
                 <div class="topic-more" @click="handleShowDialog">
                     <span class="topic-more-text">{{t('homeView.message.moreTopic')}}</span>
                 </div>
-            </div>
+            </div>-->
             <div class="content">
-                <div class="tab">
+                <!-- <div class="tab">
                     <div class="tab-content">
                         <div class="tab-left">
                             <div class="Featured" @click="selectContentTab('featured')">
@@ -479,134 +491,250 @@ function handleShowDialog() {
                             </div>
                         </div>
                     </transition>
+                </div> -->
+                <div class="community-header">
+                    <div class="top">
+                        <img v-lazy="communityInfo.headUrl" class="newTop">
+                    </div>
+                    <div class="center">
+                        <div class="new-header">
+                            <img v-lazy="communityInfo.headUrl" class="newHeader">
+                        </div>
+                        <div class="community-info">
+                            <div class="community-name">
+                                {{ communityInfo.name }}
+                            </div>
+                            <div class="people-info">   
+                                <div class="people-num">
+                                    <img v-for="item in communityInfo?.userHeadUrlList" class="people-img" v-lazy="item" index="2" alt="">
+                                </div>
+                                <div class="people-num-text">{{ formattedMemberCount }}成员</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bottom">
+                        <div class="bottom-text">
+                            社区简介：{{ communityInfo.introduction }}
+                        </div>
+                        <!-- <img src="@/assets/images/newBack.png" class="group-icon2"> -->
+                    </div>
+                </div>
+                <div class="line">
+                </div>
+                <div class="gps">
+                    <div class="gps-name">
+                        快捷导航
+                    </div>
+                    <div class="gps-bottom">
+                        <div class="community-admin" @click="goToCommunityAdmin">
+                            <img src="@/assets/images/community-admin.png" class="gps-icon">
+                            社区主
+                        </div>
+                        <div class="community-admin" @click="goToCommunityGroup">
+                            <img src="@/assets/images/community-group.png" class="gps-icon">
+                            社区群
+                        </div>
+                        <div class="community-admin" @click="goToCommunityVip">
+                            <img src="@/assets/images/people-vip.png" class="gps-icon">
+                            社区大V
+                        </div>
+                        <div class="community-admin" @click="goToCommunityList">
+                            <img src="@/assets/images/people-list.png" class="gps-icon">
+                            成员列表
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-content">
+                    <div class="tab-left">
+                        全部
+                    </div>
+                    <div class="time">
+                        <div class="time-text" @click="showFilter = !showFilter">{{ currentSortLabel }}</div>
+                        <img src="@/assets/images/down-arrow.png" class="down-arrow" />
+                    </div>
+                    <transition name="fade">
+                        <div v-if="showFilter" class="filter-mask" @click="showFilter = false">
+                            <div class="filter" v-if="showFilter">
+                                <div class="fileter-menu fileter-line"></div>
+                                <div 
+                                v-for="option in sortOptions" 
+                                :key="option.value" 
+                                class="filter-menu"
+                                :class="{active: sortField === option.value}"
+                                @click="handleSort(option)"
+                                >{{ option.label }}</div>
+                                <div class="cancel" @click="showFilter = false">{{t('homeView.message.cancel')}}</div>
+                            </div>
+                        </div>
+                    </transition>
                 </div>
                 <!-- 骨架屏：帖子列表 -->
                 <template v-if="loading1">
-                <div class="skeleton-card" v-for="n in 3" :key="n">
-                    <div class="skeleton-header"></div>
-                    <div class="skeleton-text"></div>
-                    <div class="skeleton-img"></div>
-                    <div class="skeleton-footer"></div>
-                </div>
+                    <div class="skeleton-card" v-for="n in 3" :key="n">
+                        <div class="skeleton-header"></div>
+                        <div class="skeleton-text"></div>
+                        <div class="skeleton-img"></div>
+                        <div class="skeleton-footer"></div>
+                    </div>
                 </template>
                 <template v-else>
-                <div class="card" v-for="(item,index) in userInfo" :key="index" >
-                    <div class="card-header">
-                        <div class="personal-info" @click="handleShowDialog" >
-                            <img v-lazy="item.userHeadUrl" class="avatar-img" />
-                            <div class="name-time">
-                                <span class="name">{{ item.userNick }}</span>
-                                <span class="card-time">{{item.relativeTime}}</span>
-                            </div>
-                        </div>
-                        <div class="follow-info">
-                            <div class="follow-btn" @click="handleShowDialog">
-                                <span class="follow-text" >{{t('homeView.message.follow')}}</span>
-                            </div>
-                            <div class="card-menu-icon" @click="handleShowDialog">
-                                <img src="@/assets/images/card-menu.png" class="card-menu-img" />
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-text" @click="goToDetails(item)">
-                        <div class="card-text-content">
-                        {{ item.contentPreview }}
-                        <span
-                            v-if="showMoreContent(item)"
-                            class="more-text"
-                            @click.stop="goToDetails(item)"
-                        > ...More</span>
-                        </div>
-                        <!-- <br> -->
-                        <div class="card-text-topic" v-for="(topic, idx) in item.topics" :key="idx">#{{ topic }}</div>
-                    </div>
-                    <div class="card-img" v-if="item.thumbnailImages && item.thumbnailImages.length">
-                        <Swiper
-                        :slides-per-view="1"
-                        :loop="item.thumbnailImages.length > 1"
-                        :modules="[Pagination]"
-                        :pagination="{ clickable: true }"
-                        class="card-swiper"
-                        >
-                        <SwiperSlide v-for="(img, imgIndex) in item.thumbnailImages" :key="imgIndex">
-                            <img :src="img" class="card-img-icon" />
-                        </SwiperSlide>
-                        </Swiper>
-                    </div>
-                    <div class="card-group" v-if="item.groupHeadUrl && item.groupName && item.groupCurrenPersonNum" @click="handleShowToast(t('homeView.message.downAppTips'))">
-                        <div class="group-info">
-                            <div class="group-head">
-                                <img :src="item.groupHeadUrl" class="group-avatar" />
-                                <div class="group-name">
-                                    <span>{{ item.groupName && item.groupName.length > 10 ? item.groupName.slice(0, 10) + '...' : item.groupName }}</span>
-                                    <img src="@/assets/images/group-icon.png" class="group1" />
+                    <div class="card" v-for="(item, index) in userInfo" :key="index">
+                        <div class="card-header">
+                            <div class="personal-info" @click="handleShowDialog">
+                                <img v-lazy="item.userHeadUrl" class="avatar-img" />
+                                <div class="name-time">
+                                        <div class="mark" v-if="item.authTypeInfo" :style="{ borderColor: item.authTypeInfo.color }">
+                                         <img v-lazy="item.authTypeInfo.iconUrl" class="mark-img" />
+                                         <div class="name" :style="{ color: item.authTypeInfo.color }">
+                                             {{ item.userNick }}
+                                         </div>
+                                     </div>
+                                     <div class="name" v-else>
+                                         {{ item.userNick }}
+                                     </div>
+                                    <div class="card-time">ID:{{item.userName}}</div>
+                                    <div class="card-time">{{ item.relativeTime}}</div>
                                 </div>
                             </div>
-                            <div class="group-num">
-                                <span>{{t('homeView.message.member')}}({{item.groupCurrenPersonNum}})</span>
-                                <img src="@/assets/images/group-icon2.png" class="group2" />
+                            <div class="follow-info">
+                                <div class="follow-btn" @click="handleShowDialog">
+                                    <span class="follow-text">{{ t('homeView.message.follow') }}</span>
+                                </div>
+                                <div class="card-menu-icon" @click="handleShowDialog">
+                                    <img src="@/assets/images/card-menu.png" class="card-menu-img" />
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="card-menu">
-                        <div class="like menu-div" @click="goToDetails(item)">
-                            <img src="@/assets/images/nolike-icon.png" class="menu-icon" />
-                            <span class="menu-text">{{item.likeCount}}</span>
+                        <div class="card-text" @click="goToDetails(item)">
+                            <div class="card-text-content" v-html="processTextWithLinks(item.contentPreview)">
+                            </div>
+                            <span v-if="showMoreContent(item)" class="more-text" @click.stop="goToDetails(item)">
+                                ...More</span>
+                            <!-- <br> -->
+                            <div class="card-text-topic" v-for="(topic, idx) in item.topics" :key="idx">
+                                <div class="Newtopic">#</div>{{ topic }}
+                            </div>
                         </div>
-                        <div class="comment menu-div" @click="goToDetails(item)">
-                            <img src="@/assets/images/comment-icon.png" class="menu-icon" />
-                            <span class="menu-text">{{item.commentCount}}</span>
-                        </div>
-                        <div class="forward menu-div" @click="handleShowDialog">
-                            <img src="@/assets/images/forward-icon.png" class="menu-icon" /> 
-                            <span class="menu-text">{{item.forwardCount}}</span>
-                        </div>
-                        <div class="hot menu-div" @click="goToDetails(item)">
-                            <img src="@/assets/images/hot-icon.png" class="menu-icon" />
-                            <span class="menu-text">{{item.browseCount}}</span>
-                        </div>
+                        <div class="card-img" v-if="item.thumbnailImages && item.thumbnailImages.length"
+                            @click="goToDetails(item)">
+                            <!-- 单张图片 -->
+                            <div v-if="item.thumbnailImages.length === 1" class="single-image">
+                                <img v-lazy="item.thumbnailImages[0]" class="card-img-icon" />
+                            </div>
 
+                            <!-- 两张图片：左右平分 -->
+                            <div v-else-if="item.thumbnailImages.length === 2" class="two-images">
+                                <img v-lazy="item.thumbnailImages[0]" class="two-img-item" />
+                                <img v-lazy="item.thumbnailImages[1]" class="two-img-item" />
+                            </div>
+
+                            <!-- 三张图片：左边一张大图，右边两张小图上下排列 -->
+                            <div v-else-if="item.thumbnailImages.length === 3" class="three-images">
+                                <div class="three-left">
+                                    <img v-lazy="item.thumbnailImages[0]" class="three-left-img" />
+                                </div>
+                                <div class="three-right">
+                                    <img v-lazy="item.thumbnailImages[1]" class="three-right-img" />
+                                    <img v-lazy="item.thumbnailImages[2]" class="three-right-img" />
+                                </div>
+                            </div>
+
+                            <!-- 四张及以上图片：2x2网格，第四张显示剩余数量 -->
+                            <div v-else class="four-plus-images">
+                                <div class="grid-row">
+                                    <img v-lazy="item.thumbnailImages[0]" class="grid-img" />
+                                    <img v-lazy="item.thumbnailImages[1]" class="grid-img" />
+                                </div>
+                                <div class="grid-row">
+                                    <img v-lazy="item.thumbnailImages[2]" class="grid-img" />
+                                    <div v-if="item.thumbnailImages.length > 4" class="grid-img more-images-overlay">
+                                        <img v-lazy="item.thumbnailImages[3]" class="grid-img-bg" />
+                                        <div class="overlay-content">
+                                            <span class="more-count">+{{ item.thumbnailImages.length - 4 }}</span>
+                                        </div>
+                                    </div>
+                                    <img v-else v-lazy="item.thumbnailImages[3]" class="grid-img" />
+                                </div>
+                            </div>
+                        </div>
+                        <div 
+                            class="card-group" 
+                            v-if="item.groupHeadUrl && item.groupName && item.groupCurrenPersonNum"
+                            @click="goToDetails(item)"
+                        >
+                            <div class="group-info">
+                                <div class="group-head">
+                                    <img v-lazy="item.groupHeadUrl" class="group-avatar" />
+                                    <div class="group-name">
+                                        <span>{{ item.groupName && item.groupName.length > 10 ? item.groupName.slice(0,
+                                            10) + '...' : item.groupName }}</span>
+                                        <img src="@/assets/images/group-icon.png" class="group1" />
+                                    </div>
+                                </div>
+                                <div class="group-num">
+                                    <span>{{ t('homeView.message.member') }}({{ item.groupCurrenPersonNum }})</span>
+                                    <img src="@/assets/images/group-icon2.png" class="group2" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-menu">
+                            <div class="like menu-div" @click="goToDetails(item)">
+                                <img src="@/assets/images/nolike-icon.png" class="menu-icon" />
+                                <span class="menu-text">{{ item.likeCount }}</span>
+                            </div>
+                            <div class="comment menu-div" @click="goToDetails(item)">
+                                <img src="@/assets/images/comment-icon.png" class="menu-icon" />
+                                <span class="menu-text">{{ item.commentCount }}</span>
+                            </div>
+                            <div class="forward menu-div" @click="goToDetails(item)" >
+                                <img src="@/assets/images/forward-icon.png" class="menu-icon" />
+                                <span class="menu-text">{{ item.forwardCount }}</span>
+                            </div>
+                            <div class="hot menu-div" @click="goToDetails(item)">
+                                <img src="@/assets/images/hot-icon.png" class="menu-icon" />
+                                <span class="menu-text">{{ item.browseCount }}</span>
+                            </div>
+
+                        </div>
+                        <div class="line">
+                        </div>
                     </div>
-                    <div class="line">
-                    </div>
-                </div>
                 </template>
             </div>
-            <div class="down-tips" @click="goDownload" v-if="getUrlParam('source') !=1">
-                <span class="downTips-text">{{t('homeView.message.downTips')}}</span>
+            <div class="down-tips" @click="goDownload" v-if="getUrlParam('source') != 1">
+                <span class="downTips-text">{{ t('homeView.message.downTips') }}</span>
             </div>
         </div>
     </div>
     <!-- filepath: /Users/cuiqinglong/Desktop/Simi_PC/community-h5/src/views/homeView.vue -->
-<AppDialog
-  v-model="showDialog"
-   :title="t('AppDialog.title')"
-  :desc="t('AppDialog.desc')"
-  :btnText="t('AppDialog.btnText')"
-/>
+    <AppDialog v-model="showDialog" :title="t('AppDialog.title')" :desc="t('AppDialog.desc')"
+        :btnText="t('AppDialog.btnText')" />
     <BaseToast v-model="showToast" :message="toastMsg" />
 </template>
 
 <style scoped>
-.box{
+.box {
     width: 100%;
     height: 100%;
     overflow: auto;
     background-color: #F3F4F6;
 }
-.down-box{
+
+.down-box {
     width: 50%;
     height: 100%;
     margin: 0 auto;
 }
-.header-box{
+
+.header-box {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
     width: 100%;
 }
-.header-line{
+
+.header-line {
     width: 100%;
     height: 100%;
     background: #FFF;
@@ -615,7 +743,8 @@ function handleShowDialog() {
     align-items: center;
     justify-content: center;
 }
-.header-top{
+
+.header-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -626,7 +755,8 @@ function handleShowDialog() {
     background-color: #fff;
     box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.05);
 }
-.header-top-content{
+
+.header-top-content {
     display: flex;
     width: 90%;
     align-items: center;
@@ -634,7 +764,8 @@ function handleShowDialog() {
     margin: 0 auto;
     padding: 10px 0px;
 }
-.header-down{
+
+.header-down {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -643,31 +774,37 @@ function handleShowDialog() {
     margin-bottom: 10px;
 
 }
-.header-down-text{
+
+.header-down-text {
     color: #111827;
     text-align: center;
     font-family: Inter;
     font-size: 40px;
     font-style: normal;
     font-weight: 700;
-    line-height: 60px; /* 150% */
+    line-height: 60px;
+    /* 150% */
 }
-.header-down-content-box{
+
+.header-down-content-box {
     color: #4B5563;
     text-align: center;
     font-family: Inter;
     font-size: 16px;
     font-style: normal;
     font-weight: 400;
-    line-height: 24px; /* 150% */
+    line-height: 24px;
+    /* 150% */
     margin-top: 10px;
     width: 80%;
 }
-.logo-img{
+
+.logo-img {
     width: 207px;
     height: 56px;
 }
-.header-top-right{
+
+.header-top-right {
     display: flex;
     padding: 10px 13px 10px 14px;
     justify-content: center;
@@ -678,79 +815,92 @@ function handleShowDialog() {
     background: rgba(79, 70, 229, 0.10);
     position: relative;
 }
+
 .download-menu-card {
-  position: absolute;
-  top: 110%; /* 稍微下移，避免遮挡按钮 */
-  right: 0;
-  min-width: 160px;
-  background: #fff;
-  border-radius: 18px;
-  box-shadow: 0 4px 24px 0 rgba(0,0,0,0.08);
-  padding: 18px 0 10px 0;
-  z-index: 999;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
+    position: absolute;
+    top: 110%;
+    /* 稍微下移，避免遮挡按钮 */
+    right: 0;
+    min-width: 160px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 4px 24px 0 rgba(0, 0, 0, 0.08);
+    padding: 18px 0 10px 0;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
 }
+
 .download-menu-item {
-  font-family: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
-  font-size: 18px;
-  color: #222;
-  font-weight: 600;
-  padding: 12px 22px 12px 22px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  transition: background 0.2s;
+    font-family: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px;
+    color: #222;
+    font-weight: 600;
+    padding: 12px 22px 12px 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.2s;
 }
+
 .download-menu-item:hover {
-  background: #f5f6fa;
+    background: #f5f6fa;
 }
+
 .arrow {
-  font-size: 20px;
-  color: black;
-  margin-left: 8px;
+    font-size: 20px;
+    color: black;
+    margin-left: 8px;
 }
-.msg-img{
+
+.msg-img {
     width: 16px;
     height: 16px;
 }
-.msg-text{
+
+.msg-text {
     color: #4F46E5;
     text-align: center;
     font-family: Inter;
     font-size: 16px;
     font-style: normal;
     font-weight: 500;
-    line-height: 24px; /* 150% */
+    line-height: 24px;
+    /* 150% */
 }
-.down-arrow-img{
+
+.down-arrow-img {
     width: 12px;
     height: 8px;
 }
-.header-center{
+
+.header-center {
     color: #111827;
     text-align: center;
     font-family: Inter;
     font-size: 40px;
     font-style: normal;
     font-weight: 700;
-    line-height: 60px; /* 150% */
+    line-height: 60px;
+    /* 150% */
     display: flex;
     flex-direction: column;
 }
-.header-center-text2{
+
+.header-center-text2 {
     color: #4B5563;
     text-align: center;
     font-family: Inter;
     font-size: 16px;
     font-style: normal;
     font-weight: 400;
-    line-height: 24px; /* 150% */
+    line-height: 24px;
+    /* 150% */
 }
 
-.header-down-content{
+.header-down-content {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -763,15 +913,16 @@ function handleShowDialog() {
 
 
 
-.header { 
+.header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     width: 90%;
     margin: 0 auto;
-    margin-top:15px;
+    margin-top: 15px;
     margin-bottom: 20px;
 }
+
 .left {
     display: flex;
     align-items: center;
@@ -779,19 +930,24 @@ function handleShowDialog() {
     gap: 20px;
 }
 
-.discover span, .follow span {
-    color: grey; /* 未选中时为灰色 */
-    text-decoration: none; /* 未选中时无下划线 */
-    transition: all 0.3s ease; /* 添加过渡效果使切换更平滑 */
+.discover span,
+.follow span {
+    color: grey;
+    /* 未选中时为灰色 */
+    text-decoration: none;
+    /* 未选中时无下划线 */
+    transition: all 0.3s ease;
+    /* 添加过渡效果使切换更平滑 */
 }
 
 .active-tab {
-    color: #121212 !important; /* 选中时为黑色，!important 确保优先级 */
-    text-decoration-line: underline!important;
-    text-decoration-style: solid!important;
-    text-decoration-color: #3D8AF5!important;
-    text-decoration-thickness: 5px!important;
-    text-underline-offset: 2px!important;
+    color: #121212 !important;
+    /* 选中时为黑色，!important 确保优先级 */
+    text-decoration-line: underline !important;
+    text-decoration-style: solid !important;
+    text-decoration-color: #3D8AF5 !important;
+    text-decoration-thickness: 5px !important;
+    text-underline-offset: 2px !important;
     font-weight: 500;
     color: var(--Elements-Black, #121212);
     text-align: center;
@@ -808,20 +964,24 @@ function handleShowDialog() {
     justify-content: flex-end;
     gap: 12px;
 }
-.search-icon { 
+
+.search-icon {
     width: 18px;
     height: 19px;
 }
+
 .msg-icon {
     width: 17px;
     height: 18px;
 }
+
 .post {
     padding: 4px 10px;
     position: relative;
     z-index: 1;
     border-radius: 19px;
-    background: #fff; /* 内部背景色 */
+    background: #fff;
+    /* 内部背景色 */
     cursor: pointer;
     /* 取消原有border/border-image */
     border: none;
@@ -833,16 +993,18 @@ function handleShowDialog() {
     inset: 0;
     z-index: -1;
     border-radius: 19px;
-    padding: 2px; /* 边框宽度 */
+    padding: 2px;
+    /* 边框宽度 */
     background: linear-gradient(90deg, #3D8AF5, #3DF574);
     -webkit-mask:
-        linear-gradient(#fff 0 0) content-box, 
+        linear-gradient(#fff 0 0) content-box,
         linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     pointer-events: none;
 }
-.post-text{
+
+.post-text {
     color: #000;
     text-align: center;
     font-family: Helvetica;
@@ -851,7 +1013,8 @@ function handleShowDialog() {
     font-weight: 400;
     line-height: normal;
 }
-.banner{ 
+
+.banner {
     margin-top: 30px;
     display: flex;
     align-items: center;
@@ -859,37 +1022,46 @@ function handleShowDialog() {
     padding: 0 15px;
     width: 100%;
 }
-.bannerList{
+
+.bannerList {
     display: flex;
     justify-content: flex-start;
     align-items: center;
     overflow-x: scroll;
     width: 90%;
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE和Edge */
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* IE和Edge */
 }
+
 .bannerList::-webkit-scrollbar {
-    display: none; /* Chrome、Safari、Opera */
+    display: none;
+    /* Chrome、Safari、Opera */
 }
-.banner-info{
+
+.banner-info {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     margin-right: 15px;
-   
+
 }
-.recommend-avatar{
+
+.recommend-avatar {
     width: 64px;
     height: 64px;
     border-radius: 10px;
 }
-.recommend-name{
+
+.recommend-name {
     display: flex;
     justify-content: center;
     align-items: center;
 }
-.name-text{
+
+.name-text {
     color: #000;
     text-align: center;
     font-feature-settings: 'liga' off, 'clig' off;
@@ -897,9 +1069,11 @@ function handleShowDialog() {
     font-size: 13px;
     font-style: normal;
     font-weight: 400;
-    line-height: 22px; /* 162.722% */
+    line-height: 22px;
+    /* 162.722% */
 }
-.more{
+
+.more {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -909,12 +1083,13 @@ function handleShowDialog() {
     width: 10%;
     z-index: 2;
     box-shadow:
-                -24px 0 48px -24px rgba(0,0,0,0.08),
-                -8px 0 16px -8px rgba(0,0,0,0.04);
+        -24px 0 48px -24px rgba(0, 0, 0, 0.08),
+        -8px 0 16px -8px rgba(0, 0, 0, 0.04);
     background-color: #FFF;
     /* height: 100%; */
 }
-.all{
+
+.all {
     color: #3D8AF5;
     text-align: center;
     font-feature-settings: 'liga' off, 'clig' off;
@@ -925,7 +1100,8 @@ function handleShowDialog() {
     display: block;
     height: 100%;
 }
-.topic{
+
+.topic {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -933,7 +1109,8 @@ function handleShowDialog() {
     margin: 0 auto;
     margin-top: 15px;
 }
-.topic-text{ 
+
+.topic-text {
     color: #000;
     text-align: center;
     font-feature-settings: 'liga' off, 'clig' off;
@@ -941,12 +1118,15 @@ function handleShowDialog() {
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
-    line-height: 21.154px; /* 151.099% */
+    line-height: 21.154px;
+    /* 151.099% */
 }
-.sort-icon{
+
+.sort-icon {
     width: 16px;
     height: 16px;
 }
+
 .topic-list {
     display: flex;
     justify-content: flex-start;
@@ -957,14 +1137,17 @@ function handleShowDialog() {
     overflow-x: auto;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* IE and Edge */
     gap: 10px;
     padding: 5px 0;
 }
 
 .topic-list::-webkit-scrollbar {
-    display: none; /* Chrome, Safari, Opera */
+    display: none;
+    /* Chrome, Safari, Opera */
 }
 
 .topic-item {
@@ -975,7 +1158,7 @@ function handleShowDialog() {
     white-space: nowrap;
 }
 
-.topic-item-text{ 
+.topic-item-text {
     color: #1A1A1A;
     text-align: center;
     font-feature-settings: 'liga' off, 'clig' off;
@@ -985,15 +1168,19 @@ function handleShowDialog() {
     font-weight: 500;
     padding: 8px 10px;
 }
- .all-topic {
+
+.all-topic {
     flex-shrink: 0;
     display: flex;
     z-index: 3;
-} 
+}
+
 .all-topic-text {
     color: #1A1A1A;
-    background: #EDEDED; /* 默认灰色背景 */
-    border-radius: 18px; /* 和高亮时一致 */
+    background: #EDEDED;
+    /* 默认灰色背景 */
+    border-radius: 18px;
+    /* 和高亮时一致 */
     font-feature-settings: 'liga' off, 'clig' off;
     font-family: Inter;
     font-size: 12px;
@@ -1002,10 +1189,12 @@ function handleShowDialog() {
     padding: 8px 10px;
     transition: background 0.2s, color 0.2s;
 }
+
 .all-topic-text.active-topic {
     background: #3D8AF5;
     color: #fff;
 }
+
 .topic-more {
     flex-shrink: 0;
     color: #3D8AF5;
@@ -1018,7 +1207,8 @@ function handleShowDialog() {
     line-height: 21px;
     z-index: 3;
 }
-.content{
+
+.content {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -1028,29 +1218,38 @@ function handleShowDialog() {
     max-width: 768px;
     margin: 0 auto;
 }
-.tab{
+
+.tab {
     width: 100%;
     background: #F1F1F1;
 }
-.tab-content{
+
+.tab-content {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 10px 15px;
+    width: 100%;
+    margin: 0 auto;
+    background: #F6F6F6;
+    margin-top: 15px;
 }
-.tab-left{ 
+
+.tab-left {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
 }
-.time{
+
+.time {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 5px;
 }
-.time-text{
+
+.time-text {
     color: #838993;
     text-align: center;
     font-feature-settings: 'liga' off, 'clig' off;
@@ -1058,37 +1257,45 @@ function handleShowDialog() {
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
-    line-height: 21.154px; /* 151.099% */
+    line-height: 21.154px;
+    /* 151.099% */
     cursor: pointer;
 }
+
 .filter-mask {
-  position: fixed;
-  left: 0; right: 0; top: 0; bottom: 0;
-  background: rgba(0,0,0,0.05);
-  z-index: 1000;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.05);
+    z-index: 1000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
 }
+
 .filter {
-  width: 100vw;
-  background: #fff;
-  border-radius: 30px 30px 0 0;
-  box-shadow: 0 -2px 16px rgba(0,0,0,0.08);
-  padding: 10px 0 24px 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: none;
-  max-width: 768px;
-  margin: 0 auto;
+    width: 100vw;
+    background: #fff;
+    border-radius: 30px 30px 0 0;
+    box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.08);
+    padding: 10px 0 24px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: none;
+    max-width: 768px;
+    margin: 0 auto;
 }
-.down-arrow{ 
+
+.down-arrow {
     width: 11px;
     height: 6px;
 }
 
-.Featured-text, .announcement-text {
+.Featured-text,
+.announcement-text {
     color: #000;
     text-align: center;
     font-feature-settings: 'liga' off, 'clig' off;
@@ -1096,7 +1303,8 @@ function handleShowDialog() {
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
-    line-height: 21.154px; /* 151.099% */
+    line-height: 21.154px;
+    /* 151.099% */
     cursor: pointer;
 }
 
@@ -1104,7 +1312,7 @@ function handleShowDialog() {
     color: #3D8AF5 !important;
 }
 
-.down-tips { 
+.down-tips {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1119,9 +1327,9 @@ function handleShowDialog() {
     left: 50%;
     transform: translateX(-50%);
     cursor: pointer;
-}  
+}
 
-.downTips-text { 
+.downTips-text {
     color: #FFF;
     text-align: center;
     font-feature-settings: 'liga' off, 'clig' off;
@@ -1132,7 +1340,8 @@ function handleShowDialog() {
     line-height: 21px;
     white-space: nowrap;
 }
-.card{
+
+.card {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -1140,31 +1349,48 @@ function handleShowDialog() {
     width: 95%;
     margin: 0 auto;
 }
-.card-header { 
+
+.card-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     width: 100%;
     margin-top: 10px;
 }
-.personal-info { 
+
+.personal-info {
     display: flex;
     align-items: center;
     gap: 5px;
 }
-.name-time { 
+
+.name-time {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
     gap: 2px;
 }
-.avatar-img { 
-    width: 37px;
-    height: 37px;
+ .mark{
+     display: flex;
+     align-items: center;
+     border: 1px solid #3D8AF5;
+     border-radius: 30px;
+     padding: 2px 4px;
+     width: fit-content;
+ }
+.mark-img{
+    width:  18px;
+    height: 18px;
+    margin-right: 4px;
+}
+.avatar-img {
+    width: 50px;
+    height: 50px;
     border-radius: 10px;
 }
-.name{
+
+.name {
     color: #000;
     font-feature-settings: 'liga' off, 'clig' off;
     font-family: "Helvetica Neue";
@@ -1172,7 +1398,8 @@ function handleShowDialog() {
     font-style: normal;
     font-weight: 700;
 }
-.card-time{
+
+.card-time {
     color: #6E6E6E;
     font-feature-settings: 'liga' off, 'clig' off;
     font-family: "Helvetica Neue";
@@ -1180,13 +1407,15 @@ function handleShowDialog() {
     font-style: normal;
     font-weight: 400;
 }
-.follow-info{
+
+.follow-info {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 5px;
 }
-.follow-btn{ 
+
+.follow-btn {
     display: flex;
     border-radius: 19px;
     border: 1px solid #3D8AF5;
@@ -1195,7 +1424,8 @@ function handleShowDialog() {
     justify-content: center;
     align-items: center;
 }
-.follow-text{ 
+
+.follow-text {
     color: #FFF;
     font-feature-settings: 'liga' off, 'clig' off;
     font-family: Inter;
@@ -1203,14 +1433,17 @@ function handleShowDialog() {
     font-style: normal;
     font-weight: 500;
 }
-.card-menu-icon{
+
+.card-menu-icon {
     margin-top: 4px;
 }
-.card-menu-img{
+
+.card-menu-img {
     width: 24px;
     height: 24px;
 }
-.card-text{
+
+.card-text {
     /* display: flex; */
     justify-content: flex-start;
     align-items: flex-start;
@@ -1218,56 +1451,227 @@ function handleShowDialog() {
     width: 100%;
     margin-top: 10px;
 }
-.card-text-content{
+
+.card-text-content {
     color: #1A1A1A;
     font-feature-settings: 'liga' off, 'clig' off;
     font-family: Helvetica;
     font-size: 16px;
     font-style: normal;
     font-weight: 400;
-    line-height: 20px; /* 137.5% */
-    word-break: break-word;          /* 或者 break-all，不含空格的字符串也可断行 */
-  overflow-wrap: anywhere;         /* 更激进的断行，现代浏览器支持更好 */
-  box-sizing: border-box;          /* 避免未来加内边距时的视觉超宽 */
-  max-width: 100%;                 /* 进一步限制 */
+    line-height: 20px;
+    /* 137.5% */
+    word-break: break-word;
+    /* 或者 break-all，不含空格的字符串也可断行 */
+    overflow-wrap: anywhere;
+    /* 更激进的断行，现代浏览器支持更好 */
+    box-sizing: border-box;
+    /* 避免未来加内边距时的视觉超宽 */
+    max-width: 100%;
+    /* 进一步限制 */
 }
-.card-text-topic{
+
+.card-text-topic {
     color: #3D8AF5;
     font-feature-settings: 'liga' off, 'clig' off;
     font-family: Helvetica;
-    font-size: 15px;
+    font-size: 14px;
     font-style: normal;
     font-weight: 400;
     margin-top: 5px;
+
+    border-radius: 47px;
+    border: 1px solid rgba(61, 138, 245, 0.30);
+    width: fit-content;
+    padding: 6px;
+    display: flex;
+    align-items: center;
 }
-.card-img{
+.Newtopic{
+    color: #fff;
+    background-color: #3D8AF5;
+    border-radius: 50%;
+    width: fit-content;
+    padding: 2px 6px;
+    font-size: 14px;
+    margin-right: 2px;
+}
+.card-img {
     display: flex;
     margin-top: 20px;
-    width: 105%;
-}
-.card-img-icon{
     width: 100%;
-    /* height: auto; */
-    max-height: 551px;
-    object-fit: cover;
-    /* border-radius: 8px; */
+    max-height: 400px;
+    min-height: 200px;
+    cursor: pointer;
 }
-.card-menu{
+
+/* 单张图片样式 */
+.single-image {
+    width: 100%;
+}
+
+.card-img-icon {
+    width: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+    height: 100%;
+}
+
+/* 两张图片样式：左右平分 */
+.two-images {
+    display: flex;
+    gap: 2px;
+    width: 100%;
+    height: 200px;
+}
+
+.two-img-item {
+    width: 50%;
+    object-fit: cover;
+    height: 100%;
+}
+
+.two-img-item:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.two-img-item:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+/* 三张图片样式：左边大图，右边两张小图 */
+.three-images {
+    display: flex;
+    gap: 2px;
+    width: 100%;
+}
+
+.three-left {
+    width: 50%;
+    height: 100%;
+}
+
+.three-left-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px 0 0 8px;
+}
+
+.three-right {
+    width: 50%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.three-right-img:first-child {
+    width: 100%;
+    height: calc(50% - 1px);
+    object-fit: cover;
+    border-radius: 0 8px 0 0;
+}
+
+.three-right-img:last-child {
+    width: 100%;
+    height: calc(50% - 1px);
+    object-fit: cover;
+    border-radius: 0 0 8px 0;
+}
+
+/* 四张及以上图片样式：2x2网格 */
+.four-plus-images {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+}
+
+.grid-row {
+    display: flex;
+    gap: 2px;
+    height: calc(50% - 1px);
+}
+
+.grid-img {
+    width: 50%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 四宫格每个位置的圆角 */
+.grid-row:first-child .grid-img:first-child {
+    border-radius: 8px 0 0 0;
+    /* 左上角 */
+}
+
+.grid-row:first-child .grid-img:last-child {
+    border-radius: 0 8px 0 0;
+    /* 右上角 */
+}
+
+.grid-row:last-child .grid-img:first-child {
+    border-radius: 0 0 0 8px;
+    /* 左下角 */
+}
+
+.grid-row:last-child .grid-img:last-child {
+    border-radius: 0 0 8px 0;
+    /* 右下角 */
+}
+
+.more-images-overlay {
+    position: relative;
+    overflow: hidden;
+}
+
+.grid-img-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.overlay-content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0 0 8px 0;
+}
+
+.more-count {
+    color: #fff;
+    font-size: 24px;
+    font-weight: bold;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.card-menu {
     display: flex;
     justify-content: space-between;
     align-items: center;
     width: 100%;
     padding: 10px 0px;
 }
-.menu-icon{ 
+
+.menu-icon {
     width: 24px;
     height: 24px;
 }
-.line{
+
+.line {
     width: 105%;
     height: 10px;
-    background-color:#F1F1F1;;
+    background-color: #F1F1F1;
+    ;
 }
+
 .image-container {
     position: relative;
     width: 100%;
@@ -1317,15 +1721,18 @@ function handleShowDialog() {
     background: white;
     transform: scale(1.2);
 }
-.card-group{
+
+.card-group {
     display: flex;
     align-items: center;
     justify-content: flex-start;
     background-color: #F1F1F1;
-    width: 105%;
+    width: 100%;
     margin-top: 8px;
+    border-radius: 8px;
 }
-.group-info{
+
+.group-info {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1334,45 +1741,61 @@ function handleShowDialog() {
     width: 95%;
     padding: 5px 0px;
 }
-.group-head{
+
+.group-head {
     display: flex;
     align-items: center;
     justify-content: flex-start;
 }
-.group-name{
+
+.group-name {
     display: flex;
     align-items: center;
 }
-.group-avatar{
+
+.group-avatar {
     width: 37px;
     height: 37px;
     border-radius: 10px;
 }
-.group-name{
+
+.group-name {
     margin-left: 10px;
 }
-.group-num{
+
+.group-num {
     display: flex;
     align-items: center;
     margin-right: 10px;
     gap: 10px;
 }
-.group1{
+
+.group1 {
     width: 20px;
     height: 20px;
     margin-left: 10px;
 }
-.group2{
+
+.group2 {
     width: 7px;
     height: 14px;
 }
+
 .menu-div {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
 }
-.menu-text{
+
+.menu-div.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.menu-text {
     color: #000;
     font-feature-settings: 'liga' off, 'clig' off;
     font-family: Inter;
@@ -1381,6 +1804,7 @@ function handleShowDialog() {
     font-weight: 500;
     line-height: normal;
 }
+
 .more-text {
     color: #3D8AF5;
     cursor: pointer;
@@ -1390,46 +1814,64 @@ function handleShowDialog() {
     font-size: 16px;
     font-style: normal;
     font-weight: 400;
-    line-height: 1.2; /* 137.5% */
+    line-height: 1.2;
+    /* 137.5% */
 }
 
+.text-link {
+    color: #3D8AF5;
+    text-decoration: underline;
+    cursor: pointer;
+    word-break: break-all;
+    font-size: inherit;
+    font-family: inherit;
+}
+
+
 .filter {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1000;
-  background-color: #FFF;
-  border-radius: 20px 20px 0 0;
-  box-shadow: 0 -2px 16px rgba(0,0,0,0.08);
-  padding: 10px 0 30px 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: none;
-  gap: 25px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    background-color: #FFF;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.08);
+    padding: 10px 0 30px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: none;
+    gap: 25px;
 }
 
 /* 进入和离开动画 */
-.slide-up-enter-active, .slide-up-leave-active {
-  transition: transform 0.3s cubic-bezier(.25,.8,.25,1), opacity 0.3s;
+.slide-up-enter-active,
+.slide-up-leave-active {
+    transition: transform 0.3s cubic-bezier(.25, .8, .25, 1), opacity 0.3s;
 }
-.slide-up-enter-from, .slide-up-leave-to {
-  transform: translateY(100%);
-  opacity: 0;
+
+.slide-up-enter-from,
+.slide-up-leave-to {
+    transform: translateY(100%);
+    opacity: 0;
 }
-.slide-up-enter-to, .slide-up-leave-from {
-  transform: translateY(0);
-  opacity: 1;
+
+.slide-up-enter-to,
+.slide-up-leave-from {
+    transform: translateY(0);
+    opacity: 1;
 }
-.fileter-line{
+
+.fileter-line {
     background-color: #6E6E6E;
     width: 9%;
     height: 4px;
-    border-radius:  10px;
+    border-radius: 10px;
 
 }
-.cancel{
+
+.cancel {
     display: flex;
     background-color: #EDEDED;
     border-radius: 20px;
@@ -1439,85 +1881,266 @@ function handleShowDialog() {
     padding: 10px 0px;
     cursor: pointer;
 }
+
 .filter-menu.active {
-  color: #3D8AF5;
-  font-weight: bold;
+    color: #3D8AF5;
+    font-weight: bold;
 }
+
 .topic-item-text.active-topic {
     background: #3D8AF5;
     color: #fff;
     border-radius: 18px;
 }
+
+.community-header {
+   width: 100%;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+}
+.top{
+    width: 100%;
+    height: 300px;
+}
+.newTop {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.center {
+    width: 95%;
+    margin: 0 auto;
+    display: flex;
+    align-items: end;
+    margin-top: -40px;
+}
+
+.newHeader {
+    border-radius: 10px;
+    border: 0 solid #FFF;
+    width: 100px;
+    height: 100px;
+}
+
+.community-info {
+    margin-left: 10px;
+}
+
+.community-name {
+    color: #000;
+    font-family: "PingFang SC";
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+}
+
+.people-info {
+    color: #000;
+    font-family: "PingFang SC";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 300;
+    line-height: normal;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+.people-num{
+    display: flex;
+    align-items: center;
+}
+.people-img{
+    width: 20px;
+    border-radius: 50px;
+    border: 2px solid #FFF;
+    margin-right: -6px;
+}
+.people-num-text{
+    color: #000;
+    font-family: "PingFang SC";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 300;
+    line-height: normal;
+}
+.bottom {
+    width: 95%;
+    margin: 0 auto;
+    margin-top: 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.bottom-text{
+
+    color: #555;
+    font-family: "PingFang SC";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.2;
+
+}
+.group-icon2{
+    width: 14px;
+    height: 14px;
+}
+.line {
+    width: 100%;
+    height: 5px;
+    background: #F6F6F6;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.gps {
+    display: flex;
+    width: 95%;
+    flex-direction: column;
+}
+
+.gps-name {
+    color: #000;
+    font-family: "PingFang SC";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    margin-top: 10px;
+}
+
+.gps-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.gps-icon {
+    width: 50%;
+}
+
+.community-admin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 15%;
+
+    color: #000;
+    font-family: "PingFang SC";
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+}
+
+.card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 95%;
+    margin-top: 10px;
+}
+
+.new-sort {
+    width: 20px;
+    height: 20px;
+}
+
 .skeleton-avatar {
-  width: 64px;
-  height: 64px;
-  border-radius: 10px;
-  background: #eee;
-  margin-right: 15px;
-  animation: skeleton-loading 1.2s infinite linear;
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    background: #eee;
+    margin-right: 15px;
+    animation: skeleton-loading 1.2s infinite linear;
 }
+
 .skeleton-topic {
-  width: 60px;
-  height: 32px;
-  border-radius: 18px;
-  background: #eee;
-  margin-right: 10px;
-  display: inline-block;
-  animation: skeleton-loading 1.2s infinite linear;
+    width: 60px;
+    height: 32px;
+    border-radius: 18px;
+    background: #eee;
+    margin-right: 10px;
+    display: inline-block;
+    animation: skeleton-loading 1.2s infinite linear;
 }
+
 .skeleton-card {
-  width: 95%;
-  margin: 20px auto 0 auto;
-  background: #fff;
-  border-radius: 10px;
-  padding: 16px;
-  box-sizing: border-box;
-  animation: skeleton-loading 1.2s infinite linear;
+    width: 95%;
+    margin: 20px auto 0 auto;
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px;
+    box-sizing: border-box;
+    animation: skeleton-loading 1.2s infinite linear;
 }
+
 .skeleton-header {
-  width: 120px;
-  height: 20px;
-  background: #eee;
-  border-radius: 10px;
-  margin-bottom: 12px;
+    width: 120px;
+    height: 20px;
+    background: #eee;
+    border-radius: 10px;
+    margin-bottom: 12px;
 }
+
 .skeleton-text {
-  width: 100%;
-  height: 16px;
-  background: #eee;
-  border-radius: 8px;
-  margin-bottom: 12px;
+    width: 100%;
+    height: 16px;
+    background: #eee;
+    border-radius: 8px;
+    margin-bottom: 12px;
 }
+
 .skeleton-img {
-  width: 100%;
-  height: 180px;
-  background: #eee;
-  border-radius: 10px;
-  margin-bottom: 12px;
+    width: 100%;
+    height: 180px;
+    background: #eee;
+    border-radius: 10px;
+    margin-bottom: 12px;
 }
+
 .skeleton-footer {
-  width: 60%;
-  height: 16px;
-  background: #eee;
-  border-radius: 8px;
+    width: 60%;
+    height: 16px;
+    background: #eee;
+    border-radius: 8px;
 }
+
 @keyframes skeleton-loading {
-  0% { background-color: #eee; }
-  50% { background-color: #f5f5f5; }
-  100% { background-color: #eee; }
+    0% {
+        background-color: #eee;
+    }
+
+    50% {
+        background-color: #f5f5f5;
+    }
+
+    100% {
+        background-color: #eee;
+    }
 }
+
 .card-swiper {
-  width: 100%;
-  /* height: 551px; */
+    width: 100%;
+    /* height: 551px; */
 }
+
 /* Swiper 分页小圆点样式 */
 :deep(.swiper-pagination-bullet) {
-  background: #3D8AF5;
-  opacity: 0.5;
+    background: #3D8AF5;
+    opacity: 0.5;
 }
+
 :deep(.swiper-pagination-bullet-active) {
-  background: #3D8AF5;
-  opacity: 1;
+    background: #3D8AF5;
+    opacity: 1;
 }
 </style>
-

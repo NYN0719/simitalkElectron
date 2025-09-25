@@ -3,12 +3,9 @@ import { ref, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import BaseToast from "@/components/simiPublic/BaseToast.vue";
 import { useI18n } from "vue-i18n";
-import { getCommunityInfo, getCommentList, getLikeUserList } from "@/api/home";
+import { getCommunityInfo, getCommunityInfoNew, getCommentList, getLikeUserList } from "@/api/home";
 import { BASE_OSS_URL } from "@/config";
-import { Swiper, SwiperSlide } from "swiper/vue";
-import "swiper/css";
-import "swiper/css/pagination";
-import { Pagination } from "swiper/modules";
+
 import AppDialog from "@/components/simiPublic/AppDialog.vue";
 const { t } = useI18n();
 const route = useRoute();
@@ -27,6 +24,153 @@ function handleShowDialog() {
   showDialog.value = true;
 }
 
+// 链接识别和处理 - 支持 http(s):// 和 www. 开头的链接
+const linkRegex = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/g
+
+// 处理文本中的链接
+const processTextWithLinks = (text) => {
+  if (!text || typeof text !== 'string') return ''
+  
+  try {
+    // 移除所有可能导致问题的字符，包括Vue模板语法
+    let cleanText = text
+      .replace(/\{\{[^}]*\}\}/g, '') // 移除Vue插值语法
+      .replace(/\{[^}]*\}/g, '') // 移除其他大括号内容
+      .replace(/[<>]/g, '') // 移除尖括号
+      .trim()
+    
+    if (!cleanText) return ''
+    
+    // 转义HTML特殊字符
+    let processedText = cleanText
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#x27;')
+    
+    // 处理链接
+    return processedText.replace(linkRegex, (url) => {
+      try {
+        const cleanUrl = url.replace(/[.,;!?]+$/, '')
+        const punctuation = url.slice(cleanUrl.length)
+        
+        const fullUrl = cleanUrl.startsWith('www.') ? `https://${cleanUrl}` : cleanUrl
+        
+        // 验证URL格式
+        try {
+          new URL(fullUrl)
+        } catch {
+          return url // 如果不是有效URL，返回原文本
+        }
+        
+        const safeUrl = encodeURI(fullUrl)
+        const safeDisplayUrl = cleanUrl
+        
+        return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-link">${safeDisplayUrl}</a>${punctuation}`
+      } catch {
+        return url
+      }
+    })
+  } catch (error) {
+    console.error('链接处理出错:', error)
+    return text.replace(/[<>&"'{}]/g, '')
+  }
+}
+
+// 处理链接点击
+const handleLinkClick = (event, url) => {
+  event.stopPropagation()
+  window.open(url, '_blank', 'noopener,noreferrer')
+}
+
+// 图片预览相关
+const showImagePreview = ref(false)
+const previewImageUrl = ref('')
+
+const openImagePreview = (imageUrl, event) => {
+    event.stopPropagation()
+    previewImageUrl.value = imageUrl
+    showImagePreview.value = true
+}
+
+const closeImagePreview = () => {
+    showImagePreview.value = false
+    previewImageUrl.value = ''
+}
+
+// 添加分享相关的变量和函数
+const isLoading = ref(false)
+
+// 定义应用 URL Scheme
+const APP_SCHEME_ANDROID = "simi://open"
+const APP_SCHEME_IOS = "simi://open"
+
+// 设备类型检测
+const detectDevice = () => {
+    const ua = navigator.userAgent.toLowerCase()
+    if (/iphone|ipad|ipod/.test(ua)) return "ios"
+    if (/android/.test(ua)) return "android"
+    return "other"
+}
+
+// 分享文章逻辑
+const handleShare = () => {
+    if (isLoading.value || !detail.value) return
+    isLoading.value = true
+    
+    const device = detectDevice()
+    const isMobile = device === "ios" || device === "android"
+    
+    if (!isMobile) {
+        // PC端复制链接到剪贴板
+        handleForward()
+        isLoading.value = false
+        return
+    }
+    
+    // 构造App内的文章链接 - 使用communityId作为文章ID
+    const communityId = detail.value.articleId
+    let scheme
+    
+    if (device === "ios") {
+        // iOS设备：使用包含communityId的URL Scheme
+        scheme = `simi://community?communityId=${communityId}`
+        
+        // 使用系统级弹窗方式
+        window.location.href = scheme
+        
+        // 设置超时重置
+        setTimeout(() => {
+            isLoading.value = false
+        }, 2000)
+        
+        return
+    }
+    
+    // Android设备：使用visibilitychange检测逻辑
+    scheme = `simi://community?communityId=${communityId}`
+    
+    let timer
+    
+    function onVisibilityChange() {
+        if (document.visibilityState === "hidden") {
+            clearTimeout(timer)
+            document.removeEventListener("visibilitychange", onVisibilityChange)
+            isLoading.value = false
+        }
+    }
+    
+    document.addEventListener("visibilitychange", onVisibilityChange)
+    window.location.href = scheme
+    
+    // 添加超时重置，确保isLoading状态能正确重置
+    timer = setTimeout(() => {
+        document.removeEventListener("visibilitychange", onVisibilityChange)
+        isLoading.value = false
+        // 如果App没有安装，这里可以添加下载引导逻辑
+        // 但目前和首页保持一致，不自动跳转下载
+    }, 2000)
+}
+
 onMounted(async () => {
   await fetchData();
   await getComments();
@@ -37,25 +181,29 @@ const fetchData = async () => {
   error.value = null;
   try {
     const articleId = route.params.id;
-    const response = await getCommunityInfo(articleId);
-    // 假设接口返回的数据结构为 response.data.content.data
+    const response = await getCommunityInfoNew(articleId);
+    // 使用新接口的数据结构 response.data.content.data
     const item = response.data?.content?.data;
     if (item) {
       detail.value = {
         userHeadUrl: item.userHeadUrl ? item.userHeadUrl.replace(item.userHeadUrl.split('/n')[0], BASE_OSS_URL) : item.userHeadUrl,
-        userNick: item.userNick,
-        relativeTime: item.relativeTime,
-        content: item.content,
-        topics: item.topics,
+        userNick: item.userNick || '',
+        userName: item.userName || '',
+        content: item.content || '',
+        topics: item.topics || [],
         images: Array.isArray(item.thumbnailImages)
           ? item.thumbnailImages.map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img)
           : [item.thumbnailImages].filter(Boolean).map(img => img ? img.replace(img.split('/n')[0], BASE_OSS_URL) : img),
-        likeCount: item.likeCount,
-        commentCount: item.commentCount,
-        forwardCount: item.forwardCount,
-        browseCount: item.browseCount,
-        articleId: item.articleId,
-        userName: item.userName,
+        likeCount: item.likeCount || 0,
+        commentCount: item.commentCount || 0,
+        forwardCount: item.forwardCount || 0,
+        browseCount: item.browseCount || 0,
+        articleId: item.articleId || articleId,
+        groupName: item.groupName || '',
+        groupHeadUrl: item.groupHeadUrl ? item.groupHeadUrl.replace(item.groupHeadUrl.split('/n')[0], BASE_OSS_URL) : item.groupHeadUrl,
+        groupCurrenPersonNum: item.groupCurrenPersonNum || 0,
+        createTime: item.createTime,
+        relativeTime: item.relativeTime || '',
       };
     } else {
       error.value = "未获取到详情数据";
@@ -165,6 +313,7 @@ function handleForward() {
           <div class="name-time">
             <span class="name">{{ detail.userNick }}</span>
             <span class="card-time">ID:{{ detail.userName }}</span>
+            <div class="card-time">{{ formatTime(detail.createTime) }}</div>
           </div>
         </div>
         <div class="follow-info" @click="handleShowDialog">
@@ -176,29 +325,96 @@ function handleForward() {
           </div>
         </div>
       </div>
+      <div class="card-mark">
+                    <div class="mark-time">
+                       <img src="@/assets/images/communityMark.png" class="communityMark" />
+                       <div class="card-time">无链社区</div>
+                    </div>
+                </div>
       <div class="card-text">
-        <div class="card-text-content">{{ detail.content }}</div>
+        <div class="card-text-content" v-html="detail?.content ? processTextWithLinks(detail.content) : ''"></div>
         <!-- <br> -->
         <div
           class="card-text-topic"
           v-for="(topic, idx) in detail.topics"
           :key="idx"
         >
-          #{{ topic }}
+        <div class="Newtopic">#</div>{{ topic }}
         </div>
       </div>
       <div class="card-img" v-if="detail.images && detail.images.length">
-        <Swiper
-          :slides-per-view="1"
-          :loop="detail.images.length > 1"
-          :modules="[Pagination]"
-          :pagination="{ clickable: true }"
-          class="card-swiper"
-        >
-          <SwiperSlide v-for="(img, imgIndex) in detail.images" :key="imgIndex">
-            <img :src="img" class="card-img-icon" />
-          </SwiperSlide>
-        </Swiper>
+            <!-- 单张图片 -->
+            <div v-if="detail.images.length === 1" class="single-image">
+                <img :src="detail.images[0]" class="card-img-icon" @click="openImagePreview(detail.images[0], $event)" />
+            </div>
+
+            <!-- 两张图片：左右平分 -->
+            <div v-else-if="detail.images.length === 2" class="two-images">
+                <img :src="detail.images[0]" class="two-img-item" @click="openImagePreview(detail.images[0], $event)" />
+                <img :src="detail.images[1]" class="two-img-item" @click="openImagePreview(detail.images[1], $event)" />
+            </div>
+
+            <!-- 三张图片：左边一张大图，右边两张小图上下排列 -->
+            <div v-else-if="detail.images.length === 3" class="three-images">
+                <div class="three-left">
+                    <img :src="detail.images[0]" class="three-left-img" @click="openImagePreview(detail.images[0], $event)" />
+                </div>
+                <div class="three-right">
+                    <img :src="detail.images[1]" class="three-right-img" @click="openImagePreview(detail.images[1], $event)" />
+                    <img :src="detail.images[2]" class="three-right-img" @click="openImagePreview(detail.images[2], $event)" />
+                </div>
+            </div>
+
+            <!-- 四张图片：2x2网格 -->
+            <div v-else-if="detail.images.length === 4" class="four-images">
+                <div class="grid-row">
+                    <img :src="detail.images[0]" class="grid-img" @click="openImagePreview(detail.images[0], $event)" />
+                    <img :src="detail.images[1]" class="grid-img" @click="openImagePreview(detail.images[1], $event)" />
+                </div>
+                <div class="grid-row">
+                    <img :src="detail.images[2]" class="grid-img" @click="openImagePreview(detail.images[2], $event)" />
+                    <img :src="detail.images[3]" class="grid-img" @click="openImagePreview(detail.images[3], $event)" />
+                </div>
+            </div>
+
+            <!-- 大于4张图片：上中下，每个部分都2张图 -->
+            <div v-else class="more-than-four-images">
+                <div class="image-row">
+                    <img :src="detail.images[0]" class="row-img" @click="openImagePreview(detail.images[0], $event)" />
+                    <img :src="detail.images[1]" class="row-img" @click="openImagePreview(detail.images[1], $event)" />
+                </div>
+                <div class="image-row">
+                    <img :src="detail.images[2]" class="row-img" @click="openImagePreview(detail.images[2], $event)" />
+                    <img :src="detail.images[3]" class="row-img" @click="openImagePreview(detail.images[3], $event)" />
+                </div>
+                <div class="image-row">
+                    <img :src="detail.images[4]" class="row-img" @click="openImagePreview(detail.images[4], $event)" />
+                    <div v-if="detail.images.length > 6" class="row-img more-images-overlay" @click="openImagePreview(detail.images[5], $event)">
+                        <img :src="detail.images[5]" class="row-img-bg" />
+                        <div class="overlay-content">
+                            <span class="more-count">+{{ detail.images.length - 6 }}</span>
+                        </div>
+                    </div>
+                    <img v-else-if="detail.images.length > 5" :src="detail.images[5]" class="row-img" @click="openImagePreview(detail.images[5], $event)" />
+                </div>
+            </div>
+        </div>
+              <!-- 群组信息 -->
+      <div class="card-group" v-if="detail.groupHeadUrl && detail.groupName && detail.groupCurrenPersonNum"
+          @click="handleShowToast(t('homeView.message.downAppTips'))">
+          <div class="group-info">
+              <div class="group-head">
+                  <img :src="detail.groupHeadUrl" class="group-avatar" />
+                  <div class="group-name">
+                      <span>{{ detail.groupName && detail.groupName.length > 10 ? detail.groupName.slice(0, 10) + '...' : detail.groupName }}</span>
+                      <img src="@/assets/images/group-icon.png" class="group1" />
+                  </div>
+              </div>
+              <div class="group-num">
+                  <span>{{ t('homeView.message.member') }}({{ detail.groupCurrenPersonNum }})</span>
+                  <img src="@/assets/images/group-icon2.png" class="group2" />
+              </div>
+          </div>
       </div>
       <div class="card-menu">
         <div class="like menu-div">
@@ -209,7 +425,7 @@ function handleForward() {
           <img src="@/assets/images/comment-icon.png" class="menu-icon" />
           <span class="menu-text">{{ detail.commentCount }}</span>
         </div>
-        <div class="forward menu-div" @click.stop="handleShowDialog">
+        <div class="forward menu-div" @click="handleShare" :class="{ 'loading': isLoading }">
           <img src="@/assets/images/forward-icon.png" class="menu-icon" />
           <span class="menu-text">{{ detail.forwardCount }}</span>
         </div>
@@ -296,6 +512,15 @@ function handleForward() {
       </div>
     </div>
   </div>
+  
+  <!-- 图片预览弹窗 -->
+  <transition name="fade">
+      <div v-if="showImagePreview" class="preview-mask" @click.self="closeImagePreview">
+          <img :src="previewImageUrl" class="preview-img" @click.stop />
+          <button class="preview-close" @click="closeImagePreview">×</button>
+      </div>
+  </transition>
+  
   <AppDialog
     v-model="showDialog"
     :title="$t('AppDialog.title')"
@@ -413,7 +638,22 @@ function handleForward() {
   width: 24px;
   height: 24px;
 }
-
+.card-mark{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 8px;
+}
+.mark-time{
+    display: flex;
+    align-items: center;
+    margin-right: 2px;
+}
+.communityMark{
+    width: 12px;
+    height: 12px;
+}
 .card-text {
   /* display: flex; */
   justify-content: flex-start;
@@ -436,6 +676,15 @@ function handleForward() {
   max-width: 100%;                 /* 进一步限制 */
 }
 
+.text-link {
+  color: #3D8AF5;
+  text-decoration: underline;
+  cursor: pointer;
+  word-break: break-all;
+  font-size: inherit;
+  font-family: inherit;
+}
+
 .card-text-topic {
   color: #3d8af5;
   font-feature-settings: "liga" off, "clig" off;
@@ -444,8 +693,23 @@ function handleForward() {
   font-style: normal;
   font-weight: 400;
   margin-top: 5px;
-}
+  border-radius: 47px;
+    border: 1px solid rgba(61, 138, 245, 0.30);
+    width: fit-content;
+  padding: 6px;
+    display: flex;
+    align-items: center;
+    margin-right: 8px;
 
+}
+.Newtopic{
+    color: #fff;
+    background-color: #3D8AF5;
+    border-radius: 50%;
+    width: fit-content;
+    padding: 2px 6px;
+    margin-right: 2px;
+}
 .card-img {
   display: flex;
   margin-top: 20px;
@@ -737,21 +1001,268 @@ function handleForward() {
   font-size: 14px;
   color: #999;
 }
-.card-swiper {
+
+
+/* 群组信息样式 */
+.card-group {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  background-color: #F1F1F1;
   width: 100%;
-  /* height: 551px; */
+  margin-top: 8px;
+  border-radius: 8px;
 }
-:deep(.swiper-pagination-bullet) {
-  background: #3d8af5;
-  opacity: 0.5;
+
+.group-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #F1F1F1;
+  margin-left: 10px;
+  width: 95%;
+  padding: 5px 0px;
 }
-:deep(.swiper-pagination-bullet-active) {
-  background: #3d8af5;
-  opacity: 1;
+
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
 }
-.swiper-slide {
+
+.group-name {
+  display: flex;
+  align-items: center;
+  margin-left: 10px;
+}
+
+.group-avatar {
+  width: 37px;
+  height: 37px;
+  border-radius: 10px;
+}
+
+.group-num {
+  display: flex;
+  align-items: center;
+  margin-right: 10px;
+  gap: 10px;
+}
+
+.group1 {
+  width: 20px;
+  height: 20px;
+  margin-left: 10px;
+}
+
+.group2 {
+  width: 7px;
+  height: 14px;
+}
+
+/* 图片布局样式 */
+.card-img {
+  display: flex;
+  margin-top: 20px;
+  width: 100%;
+  cursor: pointer;
+}
+
+/* 单张图片样式 */
+.single-image {
+  width: 100%;
+}
+
+.card-img-icon {
+  width: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  height: 100%;
+}
+
+/* 两张图片样式：左右平分 */
+.two-images {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+}
+
+.two-img-item {
+  width: 50%;
+  object-fit: cover;
+}
+
+.two-img-item:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.two-img-item:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+/* 三张图片样式：左边大图，右边两张小图 */
+.three-images {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+}
+
+.three-left {
+  width: 50%;
+  height: 100%;
+}
+
+.three-left-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px 0 0 8px;
+}
+
+.three-right {
+  width: 50%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.three-right-img:first-child {
+  width: 100%;
+  height: calc(50% - 1px);
+  object-fit: cover;
+  border-radius: 0 8px 0 0;
+}
+
+.three-right-img:last-child {
+  width: 100%;
+  height: calc(50% - 1px);
+  object-fit: cover;
+  border-radius: 0 0 8px 0;
+}
+
+/* 四张图片样式：2x2网格 */
+.four-images {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+/* 大于4张图片样式：上中下布局 */
+.more-than-four-images {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+.image-row, .grid-row {
+  display: flex;
+  gap: 2px;
+  height: calc(33.33% - 2px);
+}
+
+.row-img, .grid-img {
+  width: 50%;
+  object-fit: cover;
+  height: 200px;
+}
+
+/* 网格和行图片的圆角 */
+.image-row:first-child .row-img:first-child,
+.grid-row:first-child .grid-img:first-child {
+  border-radius: 8px 0 0 0;
+}
+
+.image-row:first-child .row-img:last-child,
+.grid-row:first-child .grid-img:last-child {
+  border-radius: 0 8px 0 0;
+}
+
+.image-row:last-child .row-img:first-child,
+.grid-row:last-child .grid-img:first-child {
+  border-radius: 0 0 0 8px;
+}
+
+.image-row:last-child .row-img:last-child,
+.grid-row:last-child .grid-img:last-child {
+  border-radius: 0 0 8px 0;
+}
+
+.more-images-overlay {
+  position: relative;
+  overflow: hidden;
+}
+
+.row-img-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.overlay-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 0 0 8px 0;
+}
+
+.more-count {
+  color: #fff;
+  font-size: 24px;
+  font-weight: bold;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* 图片预览样式 */
+.preview-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.preview-img {
+    max-width: 92vw;
+    max-height: 86vh;
+    object-fit: contain;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+.preview-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-size: 22px;
+    line-height: 36px;
+    text-align: center;
+    cursor: pointer;
+}
+
+/* 过渡动画 */
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.2s;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
 }
 </style>

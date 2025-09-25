@@ -24,6 +24,16 @@ const routes = [
     component: () => import('../views/sharePreview.vue')
   },
   {
+    path:'/communityAdmin',
+    name: 'communityAdmin',
+    component: () => import('../views/chainless/communityAdmin.vue')
+  },
+  {
+    path:'/communityList/:type?',
+    name: 'communityList',
+    component: () => import('../views/chainless/communityList.vue')
+  },
+  {
     path: '/sharetarget',
     name: 'sharetarget',
     component: () => import('../views/shareToUser.vue'),

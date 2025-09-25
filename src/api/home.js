@@ -47,6 +47,18 @@ export function getLikeUserList(articleId) {
   return request.post('/webApi/getLikeUserList', null, { params: { articleId } })
 } 
 
+// 获取新版文章详情
+export function getCommunityInfoNew(articleId) {
+  return request.post('/webApi/communityInfoNew', 
+    qs.stringify({ articleId }),
+    {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      }
+    }
+  )
+}
+
 
 
 //获取分享数据
@@ -69,4 +81,109 @@ export function getDownloadUrl() {
         'Content-Type': 'application/x-www-form-urlencoded'
       }
   })
+}
+
+
+// 获取新版帖子列表
+export function getCommunityListNew(data) {
+  
+  return request.post('/webApi/communityListNew', 
+    qs.stringify(data), // 使用 qs.stringify 转换为表单格式
+    {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded' // 修改为表单格式
+      }
+    }
+  );
+}
+
+// 获取社区信息
+export function getCommunityById() {
+  
+  return request.post('/webApi/getCommunityById', 
+    qs.stringify({ id: 1 }), // 使用 qs.stringify 转换为表单格式，ID固定为1
+    {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded' // 表单格式
+      }
+    }
+  );
+}
+
+//社区主个人中心
+export function getUserInfo() {
+  return request.post('/webApi/getUserInfo', 
+    qs.stringify({ id: 1 }),
+    {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      }
+    }
+  );
+}
+
+//我的社区
+export function getMyCommunity() {
+  return request.post('/webApi/getMyCommunity', 
+    qs.stringify({ id: 1 }),
+    {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      }
+    }
+  );
+}
+
+//社区群组
+export function getCommunityGroupList(params = {}){
+  const defaultParams = {
+    id: 1,
+    page: 1,
+    size: 20
+  }
+  return request.post('/webApi/getCommunityGroupList', 
+    qs.stringify({ ...defaultParams, ...params }),
+    {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      }
+    }
+  );
+}
+
+
+//社区大V
+export function communityRecommend(params = {}){
+  const defaultParams = {
+    communityId: 1,
+    page: 1,
+    size: 20
+  }
+  return request.post('/webApi/communityRecommend', 
+    qs.stringify({ ...defaultParams, ...params }),
+    {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      }
+    }
+  );
+}
+
+
+
+//社区用户列表
+export function getCommunityUserList(params = {}){
+  const defaultParams = {
+    communityId: 1,
+    page: 1,
+    size: 20
+  }
+  return request.post('/webApi/getCommunityUserList', 
+    qs.stringify({ ...defaultParams, ...params }),
+    {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      }
+    }
+  );
 }

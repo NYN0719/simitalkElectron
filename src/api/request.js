@@ -40,40 +40,43 @@ service.interceptors.request.use(
     // 设置请求头
     config.headers["timestamp"] = timestamp
     config.headers["Authorization"] = Authorization
-      // 将 params 中的所有参数拼接到签名中
-      let paramsString = ''
+    
+    // 将 params 中的所有参数拼接到签名中
+    let paramsString = ''
 
-      if (config.params && Object.keys(config.params).length > 0) {
-        const sortedKeys = Object.keys(config.params).sort()
-        paramsString = sortedKeys.map(key => `${key}=${config.params[key]}`).join('&')
-      } else if (config.data) {
-        let dataObj = {}
-        if (typeof config.data === 'string') {
+    if (config.params && Object.keys(config.params).length > 0) {
+      const sortedKeys = Object.keys(config.params).sort()
+      paramsString = sortedKeys.map(key => `${key}=${config.params[key]}`).join('&')
+    } else if (config.data) {
+      let dataObj = {}
+      if (typeof config.data === 'string') {
+        try {
+          // 先尝试解析 JSON 字符串格式
+          dataObj = JSON.parse(config.data)
+        } catch (e) {
+          // 如果不是 JSON 格式，尝试解析为 URL 编码格式
           try {
-            // 先尝试解析 JSON 字符串格式
-            dataObj = JSON.parse(config.data)
-          } catch (e) {
-            // 如果不是 JSON 格式，尝试解析为 URL 编码格式
-            try {
-              const urlParams = new URLSearchParams(config.data)
-              for (const [key, value] of urlParams) {
-                dataObj[key] = value
-              }
-            } catch (e2) {
-              console.error('解析 config.data 失败:', e2)
+            const urlParams = new URLSearchParams(config.data)
+            for (const [key, value] of urlParams) {
+              dataObj[key] = value
             }
+          } catch (e2) {
+            console.error('解析 config.data 失败:', e2)
           }
-        } else if (typeof config.data === 'object') {
-          dataObj = config.data
         }
-        if (Object.keys(dataObj).length > 0) {
-          const sortedKeys = Object.keys(dataObj).sort()
-          paramsString = sortedKeys.map(key => `${key}=${dataObj[key]}`).join('&')
-        }
+      } else if (typeof config.data === 'object') {
+        dataObj = config.data
       }
-      config.headers["signature"] = CryptoJS.MD5(
-        `${paramsString}&${Authorization}&${tsString}&rFLvZ42CjpvjZ2sV`
-      ).toString()
+      if (Object.keys(dataObj).length > 0) {
+        const sortedKeys = Object.keys(dataObj).sort()
+        paramsString = sortedKeys.map(key => `${key}=${dataObj[key]}`).join('&')
+      }
+    }
+    config.headers["signature"] = CryptoJS.MD5(
+      `${paramsString}&${Authorization}&${tsString}&rFLvZ42CjpvjZ2sV`
+    ).toString()
+    
+    
     return config
   },
   error => {
